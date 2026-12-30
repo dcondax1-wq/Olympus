@@ -40,7 +40,7 @@ def firm(who):
     return name, (c or p or {}).get("client") or "", p or None
 def deal(name, slug):
     """what they took: from the last paper of theirs"""
-    return next((r["package"] for r in papers() if r.get("package") and (slug and r["client"] == slug or low(r.get("client_name")) == low(name))), "")
+    return next((r["package"] for r in papers() if r.get("package") and (slug and r["client"] == slug or low(r.get("client_name") or re.sub(r"^(?:an?|the) ", "", str(r.get("asked") or ""), flags=re.I)) == low(name))), "")
 def papers(): return sorted([r for r in store.find("invoice", scope="real", limit=5000) if r.get("number")] + [r for r in store.find("draft", scope="real", limit=5000) if r.get("type") in ("agreement", "quote", "receipt") and r.get("client_name") is not None], key=lambda r: -r["made"])
 
 
@@ -154,7 +154,7 @@ def quote_make(ctx, who="", what="", amount=""):
         w = what.strip(" ."); r = store.put("draft", {"type": "quote", "title": f"Quote{' for ' + name if name else ''}", "client_name": name, "person": (person or {}).get("name", ""), "lines": [[w[:1].upper() + w[1:] or "Website work", c / 100]], "total": c / 100, "currency": cur, "day": dt.date.today().isoformat(), "status": "draft", "sent": False, "notes": ["If it fits, answer yes."]}, client=slug, by=ctx["agent"], source="said")
         return give(r, f"A quote{' for ' + name if name else ''}: {MO.usd(c, cur)}.")
     if not k: which("For which one: starter, 3D or call engine?", "what", **({"who": who} if who else {}))
-    p, b = price(k), book(); a, z = halves(k); r = store.put("draft", {"type": "quote", "title": f"Quote: {SITE[k]}{' for ' + name if name else ''}", "client_name": name, "person": (person or {}).get("name", ""), "package": k, "lines": [[SITE[k] + (f", {p['pages']} pages" if p.get("pages") else ""), p["setup"]]], "total": p["setup"], "day": dt.date.today().isoformat(), "status": "draft", "sent": False,
+    p, b = price(k), book(); a, z = halves(k); r = store.put("draft", {"type": "quote", "title": f"Quote: {SITE[k]}{' for ' + name if name else ''}", "client_name": name, "asked": who, "person": (person or {}).get("name", ""), "package": k, "lines": [[SITE[k] + (f", {p['pages']} pages" if p.get("pages") else ""), p["setup"]]], "total": p["setup"], "day": dt.date.today().isoformat(), "status": "draft", "sent": False,
         "notes": [f"{num(a)} to start, {num(z)} on launch day. Then {num(p['monthly'])} a month" + (f", at least {p['min_months']} months." if p.get("min_months") else "."), *([f"Ready {p['days']} days after the first payment and your content."] if p.get("days") else []), f"{b['revision_rounds']} rounds of changes are included. If it fits, answer yes."]}, client=slug, by=ctx["agent"], source="said")
     return give(r, f"A quote{' for ' + name if name else ''}: {SITE[k]}, {num(p['setup'])}, then {num(p['monthly'])} a month.")
 @tool("agreement_make", "Write the agreement with a client from the price book, in plain words", AG, "write", {"who": T, "what": T})
@@ -200,11 +200,13 @@ def invoice_sent(ctx, what=""):
         raise Refused("I have no invoice of ours that waits. Say: I sent Cedar an invoice for $500 due Friday.", "bad_input")
     r = store.put("invoice", {"status": "sent", "sent": dt.date.today().isoformat(), "from": {k: v for k, v in mine().items() if k in ("name", "address", "person", "phone", "email", "pay")}}, id=r["id"], by="owner"); gaps = sheet(r)["blanks"]
     return {"say": f"Written down: invoice {r['number']} went to {r['client_name']} today. {MO.usd(r['cents'], r['currency'])} is open, due {soon(r['due'])}." + (f" Careful: it still had blanks, {join([SAYS[k] for k in gaps])}." if gaps else ""), "items": [r]}
-@tool("invoice_void", "Cancel an invoice: it keeps its number and says cancelled. A draft nobody saw is put away", G, "write", {"what": T, "away": {"type": "boolean"}})
-def invoice_void(ctx, what="", away=False):
+@tool("invoice_void", "Cancel an invoice: it keeps its number and says cancelled. A draft nobody saw is put away", G, "write", {"what": T, "away": {"type": "boolean"}, "paid": {"type": "boolean"}})
+def invoice_void(ctx, what="", away=False, paid=False):
     r = find(what)
     if not r: raise Refused("I have no such invoice.", "bad_input")
     if away and r["status"] == "draft" and not r.get("out"): store.drop(r["id"]); return {"say": f"Invoice {r['number']} for {r['client_name']} is put away. It never went out, so its number is free again. Say undo that, and it is back.", "items": [r]}
+    if r["status"] == "void": return {"say": f"Invoice {r['number']} for {r['client_name']} is cancelled already.", "items": [r]}
+    if not paid and (got := MO.settle(r)["got"]): raise Refused(f"{MO.usd(got, r['currency'])} came in for invoice {r['number']} from {r['client_name']}. Cancel it only when you gave that back. Cancel it anyway?", "which", args={"what": r["number"]}, yes={"paid": True})
     r = store.put("invoice", {"status": "void"}, id=r["id"], by="owner"); return {"say": f"Invoice {r['number']} for {r['client_name']} is cancelled. It keeps its number, so none is missing.", "items": [r]}
 @tool("invoice_change", "Change the amount or the due day of an invoice that is not out yet", G, "write", {"what": T, "amount": T, "due": T})
 def invoice_change(ctx, what="", amount="", due=""):
@@ -243,7 +245,9 @@ def paper_out(ctx, id):
 def part_paid(ctx, who, part="", amount=""):
     name, slug, _ = firm(who)
     if not name: from . import tools_paid; name = who = tools_paid.the_one()["client_name"]; slug = firm(who)[1]
-    if amount: return MO.money_in(ctx, amount, name or who)
+    if amount:
+        if (d := next((r for r in papers() if r["kind"] == "invoice" and low(r["client_name"]) == low(name)), None)) and d["status"] == "draft": store.put("invoice", {"status": "sent", "sent": dt.date.today().isoformat()}, id=d["id"], by="owner")      # money came for it, so it went out
+        return MO.money_in(ctx, amount, name or who)
     mine_ = [r for r in papers() if r["kind"] == "invoice" and r["status"] != "void" and (low(r["client_name"]) == low(name) or slug and r["client"] == slug)]; all_ = [(r, MO.settle(r)) for r in [*mine_, *(r for r in MO.S("invoice") if not r.get("number") and r.get("status") not in ("draft", "void", "replaced", "stopped") and (low(r.get("client_name")) == low(name) or slug and r["client"] == slug))]]
     want = "rest" if REST.search(part) else "first" if FIRST.search(part) else ""; L = [(r, b) for r, b in all_ if b["got"] < b["total"]]; L = [x for x in L if x[0].get("part") == want] or L
     if not L:

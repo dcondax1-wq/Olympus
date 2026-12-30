@@ -134,6 +134,7 @@ def one(kind, q, slot="", closed=False):
     alive = [r for r in L if (r.get("status") or "open") not in OVER] if not closed else L
     if kinds == ("event",) and len(alive) > 1: from . import connections as C; alive = [r for r in alive if r.get("start") and C.epoch(r.get("end") or r["start"]) > time.time()] or alive                   # what is still to come goes before what was
     if not alive and L and kinds == ("project",): which("project", L[:1], slot, f"{missions.name(L[0])} is {L[0]['status']}. Open it anyway?")
+    if not alive and kinds == ("contact",) and q and (c := next((r for r in store.find("company", scope="real", limit=5000) if words(str(r.get("name") or "")) == words(q) != []), None)): return c                        # a client he knows only by the name of the business
     if not alive and kinds == ("contact",) and q and not THAT.match(q.strip(" .?!").lower()): raise Refused(f"I do not know {'anybody called ' + what if len(what.split()) < 4 else 'that person'} yet. Say: add {what if len(what.split()) < 4 else 'Sam Reed'} to my contacts.", "bad_input")
     if not alive: raise Refused(f"I found no {what} like \"{q}\"." if q and not THAT.match(q.strip(" .?!").lower()) else "I do not know which one you mean. Say its name.", "bad_input")
     if len(alive) > 1 and (len(kinds) != 1 or kinds[0] not in ("mission", "brief", "file", "memory", "schedule")): which(what, alive, slot)

@@ -1,8 +1,8 @@
 """After the yes (core/tools_paid.py): paid, a discount, one more line, the month, what they sent, launch day, a no; and the sentences that must not write money down. python3 -m unittest tests.catalog.test_paid"""
 import datetime as dt
 from unittest import mock
-from core import brain, planner, store, tools_money as MO
-from tests.catalog.kit import Case, get, say, whole
+from core import brain, planner, store, tools, tools_money as MO
+from tests.catalog.kit import Case, get, say
 YEAR = dt.date.today().year
 
 
@@ -42,6 +42,24 @@ class Paid(Case):
     def test_no_and_stop(self):
         self.ok(say("make an invoice for harbor bakes 90")); say("harbor bakes said yes to the starter site"); self.ok(say("harbor bakes said no"), "The plan for them is off", "unsent invoice"); self.assertIn("no plan", say("go")["say"].lower()); self.assertEqual(1, len(self.inv()), "nothing is thrown away by a no"); self.ok(say("harbor bakes wants to cancel"), "before launch you keep the first payment", "30 days")
     def test_packages(self): r = self.ok(say("how much is the starter site"), "$1,500", "$750 to start", "$79 a month"); self.assertIn("Up to 5 pages", r["detail"]); self.ok(say("what does the call engine cost"), "$500", "$299 a month", "3 months"); self.assertEqual([], get("invoice"))
+    def test_part_and_late(self):
+        """a part of the money, a late invoice, the year, and an invoice that was paid is not cancelled by a slip"""
+        self.ok(say("make an invoice for harbor bakes for 300 dollars")); self.ok(say("harbor bakes paid 100"), "$100"); self.ok(say("has harbor bakes paid"), "Partly", "$200 open"); self.assertIn("None", say("which invoices are late")["say"]); i = self.inv()[0]; store.put("invoice", {"due": (dt.date.today() - dt.timedelta(3)).isoformat()}, id=i["id"]); self.ok(say("which invoices are late"), "Harbor Bakes, $200, 3 days late"); r = say("cancel the invoice"); self.assertIn("$100 came in", r["say"]); self.assertEqual("sent", store.get(i["id"])["status"]); self.ok(say("yes"), "is cancelled")
+        self.assertEqual("void", store.get(i["id"])["status"]); self.assertNotEqual("part_paid", planner.can("Sam paid 100")["tool"])
+    def test_year_and_clients(self): self.ok(say("cedar paid me $90")); self.ok(say("what did I earn this year"), "$90", str(YEAR)); self.assertIn("No payment", say("how much did I make in 2019")["say"]); self.yes(); self.ok(say("who are my clients"), "Garden & Stone, an invoice still to send"); self.ok(say("change the due date of the invoice to january 20"), "January 20"); self.ok(say("show me garden and stone's agreement"), "$1,500")
+    def test_every_part_starts(self): self.assertEqual({}, tools.BROKEN, "two tools with one name switch a whole file off")
+    def test_proposal(self): self.ok(say("write a quote for a dentist for the call engine"), "$500"); self.ok(say("dentist said yes"), "the invoice for $250"); self.assertIn("For which one", say("write a proposal for a roofer")["say"]); self.ok(say("starter"), "$1,500"); self.ok(say("start a project for the bakery"), "Saved: Bakery"); n = len(get("project")); say("start a project for the bakery"); self.assertEqual(n, len(get("project")))
+    def test_block_normal(self): r = self.ok(say("block tomorrow afternoon for the bakery site"), "The bakery site", "1:00 PM"); d = next(d for d in get("draft") if d.get("type") == "event"); self.assertEqual(4, round((dt.datetime.fromisoformat(d["end"]) - dt.datetime.fromisoformat(d["start"])).total_seconds() / 3600)); self.assertIn("BEGIN:VEVENT", str(r))
+    def test_block_edge(self): [self.assertNotEqual("part_block", planner.can(q)["tool"], q) for q in ("block the caller", "keep every friday free", "keep the morning clear for research", "keep the evening light on", "good evening")]
+    def test_expenses_and_the_price(self): self.ok(say("i paid $15 for hosting")); self.ok(say("show my expenses"), "$15"); self.assertIn("Compared to what", say("what do I say when they say it is too expensive")["say"])
+    def test_table_normal(self): self.ok(say("i paid $15 for hosting")); self.ok(say("cedar paid me $90")); f = self.ok(say("make a spreadsheet of my expenses"), "1 row")["files"][0]; self.assertTrue(f["name"].endswith(".csv")); self.assertIn("hosting,-15.00,USD", f["text"]); self.assertNotIn("90.00", f["text"]); self.ok(say("make an invoice for cedar 200")); f = self.ok(say("export my invoices"))["files"][0]; self.assertIn("Cedar", f["text"]); self.assertIn("200.00", f["text"])
+    def test_table_edge(self): self.assertNotIn("files", say("make a spreadsheet of my expenses")); MO.told("=HYPERLINK(1)", -500, "USD"); self.assertIn("'=HYPERLINK", say("export my expenses")["files"][0]["text"], "a name can not run as a formula")
+    def test_a_client_known_by_the_business(self):
+        """the yes knows only the name of the business: it is one name, and every tool finds it"""
+        self.ok(say("salt and pepper said yes to the starter site")); self.ok(say("yes")); self.work(); r = self.ok(say("text salt and pepper that the site is ready"), "Salt and Pepper", "The site is ready"); self.assertNotIn("And pepper", str(r)); self.ok(say("write salt and pepper that their site is ready"), "Salt and Pepper", "site is ready"); self.assertNotIn("do not know anybody", say("when did I last talk to salt and pepper")["say"]); self.assertNotIn("do not know anybody", say("salt and pepper went quiet")["say"])
+        self.assertIn("do not know", say("when did I last talk to mint and basil")["say"])
+    def test_change_normal(self): self.yes(); r = self.ok(say("garden and stone asked for a change"), "2 rounds of changes are included"); self.ok(say("garden and stone wants another page"), "another page"); self.assertEqual(2, len([t for t in get("task") if t["title"].startswith("Garden & Stone: ")])); self.ok(say("the garden and stone site is live")); self.ok(say("garden and stone wants new photos"), "30 minutes a month")
+    def test_change_edge(self): [self.assertNotEqual("client_change", planner.can(q)["tool"], q) for q in ("Mom wants new photos", "The garden needs more color")]; self.assertIn("not told me", say("can they pay by card")["say"]); self.ok(say("clients pay me by check")); self.ok(say("can they pay by card"), "Check", "I take no payments")
     def test_make_an_invoice_step_by_step(self): self.assertIn("For whom", say("make an invoice")["say"]); self.assertIn("How much", say("it is for cedar")["say"]); self.ok(say("500"), "Cedar", "$500")
 
     def test_they_paid_the_draft_i_just_made(self):
