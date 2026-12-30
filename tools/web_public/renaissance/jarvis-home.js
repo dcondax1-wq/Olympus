@@ -120,7 +120,7 @@ function lay() {
   R.style.setProperty('--shade', Math.round(clamp(h - dockTop, 200, h * 0.6)) + 'px');
   if (room) { try { room.space({ top: Math.round(head), bottom: Math.round(place === 'home' || place === 'think' ? Math.max(120, h - dockTop) : place === 'mission' && innerWidth > 1020 && innerWidth > h ? h - Math.min(dockTop, document.querySelector('.mi-h').getBoundingClientRect().top || dockTop) : h - head - band) }); if (front && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * 0.58); } } catch (e) { /* the band */ } }
   if (place !== 'think' && !(front && alive())) top = h * (place === 'mission' ? 0.36 : alive() ? 0.47 : 0.4);
-  R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => /jbell|jline2/.test(e.className) && !e.hidden) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
+  R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => /jbell|jline2|jvo|vdict/.test(e.className) && !e.hidden) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
 }
 const later1 = () => { lay(); setTimeout(lay, 420); setTimeout(lay, 1100); };
 function dim() { const y = Math.max(0, scrollY), h = vh(); R.style.setProperty('--dim', clamp((y - (place === 'home' ? 0 : 6)) / (h * (place === 'home' ? 0.34 : 0.2)), 0, 1).toFixed(3)); const d = $('desk').getBoundingClientRect().top < h * 0.55; if (d !== deskIn) { deskIn = d; $('toDesk').setAttribute('aria-label', d ? 'Back to the room' : 'Monitors, tools and settings'); R.classList.toggle('desk', d); run1(); } }

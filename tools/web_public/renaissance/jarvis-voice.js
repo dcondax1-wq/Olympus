@@ -1,5 +1,5 @@
 /* THE JARVIS PAGE'S VOICE AND EARS (2026-12-30). more.html asks and shows; this file speaks and listens.
- *   his voice    ../jarvis/say.js, the one way anything here is said. The sentence he is reading turns white in the answer; Pause, Back and Next stand under it
+ *   his voice    ../jarvis/say.js, the one way anything here is said. The sentence he is reading turns white in the answer; Pause, Back and Next stand over the field
  *   the mic      tap = one question (the phone's own dictation). Hold it, or hold the space bar while no field has the cursor = he hears only while it is held
  *                Words still being worked out are gray, sure ones white. Touch them while he listens: they wait in the field, are corrected there, and only that text is asked
  *   "Dictate"    "dictate a client update": the words stay through every pause, in a box he can edit. Nothing is kept until he taps Save
@@ -16,13 +16,13 @@ let ask = () => {}, rec = null, last = null;
 export const note = (t) => { hint.textContent = t || ''; hint.hidden = !t; };
 D.head.append(el('style', '', `
 .jvo{display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap;pointer-events:auto}.jvo[hidden]{display:none}[data-hs="jarvis"] .hs .jvo button,.jvo button{min-width:44px;min-height:44px;padding:0;text-align:left;background:none;border:0;color:var(--hs-ink2);font:600 17px/1.2 var(--hs-font);cursor:pointer}[data-hs="jarvis"] .hs .jvo button:active{color:var(--hs-acc)}
-.jvo p{flex-basis:100%;margin:0;font:500 17px/1.35 var(--hs-font);color:#FFF}.jvo p:empty{display:none}.jcap .jvo{justify-content:center;margin-top:4px}
+.jvo p{flex-basis:100%;margin:0;font:500 17px/1.35 var(--hs-font);color:#FFF}.jvo p:empty{display:none}.rm-dock>.jvo{margin:0 var(--hs-gut)}.jcap .jvo{justify-content:center;margin-top:4px}
 #ansa[data-reading]{color:#8E93A8}::highlight(jarvis-now){color:#FFF}
 #jline .mid{color:#8E93A8}#jhud[data-state="listening"] #jline{cursor:text;pointer-events:auto}
 #mic{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .vmeter{position:absolute;left:20px;right:20px;bottom:5px;height:2px;border-radius:1px;background:linear-gradient(90deg,#8F96A8,#F4F6FA);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}.vmeter[hidden]{display:none}
 .vload{font-variant-numeric:tabular-nums}
-.vdict{margin:0 var(--hs-gut);padding:14px 16px 6px;border-radius:16px;background:rgba(8,6,16,.96);box-shadow:inset 0 0 0 1px var(--hs-line);pointer-events:auto}.vdict[hidden]{display:none}.vdict label{font:600 15px/1.2 var(--hs-font);color:var(--hs-ink2)}
+.vdict{margin:0 var(--hs-gut);padding:14px 16px 6px;border-radius:16px;background:#080610;box-shadow:inset 0 0 0 1px var(--hs-line);pointer-events:auto}.vdict[hidden]{display:none}.vdict label{font:600 15px/1.2 var(--hs-font);color:var(--hs-ink2)}
 .vdict textarea{display:block;width:100%;min-height:104px;max-height:34vh;margin-top:6px;padding:0;border:0;outline:0;resize:none;background:none;color:#FFF;font:500 18px/1.45 var(--hs-font)}.vdict i{display:block;min-height:1.4em;font:500 17px/1.4 var(--hs-font);font-style:normal;color:#8E93A8}`));
 
 /* ------------------------------------------------------------------ his voice */
@@ -35,7 +35,7 @@ function light(text) {
   const i = all.indexOf(text); if (i < 0) return false; const r = new Range(), a = at[i], b = at[i + text.length - 1]; r.setStart(a[0], a[1]); r.setEnd(b[0], b[1] + 1); L.set('jarvis-now', new Highlight(r)); answer.dataset.reading = '1'; return true;
 }
 addEventListener('jarvis:saying', (e) => {
-  const d = e.detail, cap = !$('jcap').hidden, on = d.phase !== 'off'; if (on) (cap ? $('jcap') : $('atools')).after(bar); if (on && cap) $('jcap').append(bar);
+  const d = e.detail, cap = !$('jcap').hidden, on = d.phase !== 'off'; if (on) { if (cap) $('jcap').append(bar); else load.before(bar); }
   if (bar.hidden !== !on) { bar.hidden = !on; dispatchEvent(new Event('resize')); } hold.textContent = d.phase === 'paused' ? 'Go on' : 'Pause';
   const lit = on && !cap && light(d.text); if (!on) light(''); now.textContent = on && !cap && !lit ? d.text : '';
 });
