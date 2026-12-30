@@ -17,7 +17,7 @@ gone() { launchctl bootout "$ME/$LABEL" >/dev/null 2>&1; n=0; while launchctl pr
 
 [ "$(uname -s)" = "Darwin" ] || stop "this is for a Mac."
 if [ "${1:-}" = "remove" ]; then
-  gone; rm -f "$PLIST" "$BIN/olympus"; rm -rf "$HOME_O/app" "$HOME_O/app.old" "$HOME_O/app.new" "$HOME_O/py" "$HOME_O/python" "$HOME_O/uv-cache" "$HOME_O/Olympus Helper.app" "$HOME_O/site" "$HOME_O/screen"
+  gone; rm -f "$PLIST" "$BIN/olympus"; rm -rf "$HOME_O/app" "$HOME_O/app.old" "$HOME_O/app.new" "$HOME_O/py" "$HOME_O/python" "$HOME_O/uv-cache" "$HOME_O/Olympus Helper.app" "$HOME_O/helper.new" "$HOME_O/site" "$HOME_O/screen"
   say "Olympus is gone from this Mac. Your records stay in $HOME_O/core.db. To delete those too, move the folder $HOME_O to the Trash."; exit 0
 fi
 
@@ -59,6 +59,7 @@ up && stop "something else already answers at $URL. Close the window where Olymp
 n=0; until launchctl bootstrap "$ME" "$PLIST" 2>"$TMP/why"; do n=$((n + 1)); [ $n -ge 5 ] && stop "macOS did not take the login item: $(cat "$TMP/why")"; sleep 2; done
 n=0; until up; do n=$((n + 1)); [ $n -ge 40 ] && stop "Olympus did not start. Its last words: $(tail -n 3 "$HOME_O/core.log" 2>/dev/null)"; sleep 1; done
 ok "on now, at every login, and again after a stop"
+FINE=1; (cd "$HOME_O/app" && "$PY" -m core.mac.check) || FINE=
 
 say "4 of 4  The small helper app (claps, one look at the screen)"
 if xcode-select -p >/dev/null 2>&1; then
@@ -69,4 +70,5 @@ open "$URL"
 say "OLYMPUS IS ON: $URL
 Two claps: tell JARVIS   listen for two claps   and say Yes. macOS asks for the microphone once.
 From Terminal: ~/.olympus/bin/olympus status
-Take it away: the same line, with   -s -- remove   after the word bash."
+Take it away: the same line, with   olympus remove   after its last quote."
+[ -n "$FINE" ] || stop "Olympus is on, but not all of it works: see DOES NOT WORK above."

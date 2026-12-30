@@ -1,9 +1,10 @@
-"""python3 fetch.py HOME [branch]   puts the newest Olympus core in HOME/app: only the folders below, from the public repo, one fixed version, every file checked.
-The whole repo is 2 GB, so its ready-made tarball is no use here: GitHub lists the four folders and only their files are loaded (unchanged ones are taken from the copy
+"""python3 fetch.py HOME [branch]   puts the newest Olympus core in HOME/app: only the folders and files below, from the public repo, one fixed version, every file checked.
+The whole repo is 2 GB, so its ready-made tarball is no use here: GitHub lists the folders and only their files are loaded (unchanged ones are taken from the copy
 already here). The new copy replaces the old one only when it is complete and compiles; HOME/app.old is the one before. Standard library only: it runs before the core exists."""
 import concurrent.futures, hashlib, json, os, pathlib, py_compile, shutil, sys, time, urllib.error, urllib.parse, urllib.request
 
-REPO, FOLDERS, ALSO = "dcondax1-wq/Olympus", ("core", "connector", "friday", "agency/os"), ("agency/__init__.py",)
+REPO, FOLDERS = "dcondax1-wq/Olympus", ("core", "connector", "friday", "agency/os", "docs/os")
+ALSO = ("agency/__init__.py", "agency/pricing.json", "research/lit/mffu_rules.json", "research/lab/last_report.json", "trading_off.json")          # single files the core reads; one that is not there is left out
 API, RAW = os.environ.get("OLY_API", "https://api.github.com"), os.environ.get("OLY_RAW", "https://raw.githubusercontent.com"); KEY = os.environ.get("OLY_TOKEN")           # tests only
 
 
@@ -29,21 +30,23 @@ def main(home, ref="pc"):
         if t.get("truncated"): sys.exit("The list of files came in incomplete.")
         files.update({f"{d}/{f['path']}": f["sha"] for f in t["tree"] if f["type"] == "blob" and f["mode"] in ("100644", "100755")})          # no links
     if "core/__main__.py" not in files: sys.exit(f"The version {ref} has no Olympus core in it yet.")
-    if any(p.startswith("agency/") for p in files): files.update({p: None for p in ALSO})
+    files.update({p: None for p in ALSO})
     if any(".." in p.split("/") or p.startswith("/") or "\\" in p or ":" in p for p in files): sys.exit("The list of files looks wrong. Nothing was changed.")
     shutil.rmtree(new, True)
     def one(p):
         want, here = files[p], app / p; b = here.read_bytes() if here.is_file() else None
         if b is None or blob(b) != want: b = get(f"{RAW}/{REPO}/{sha}/{urllib.parse.quote(p)}")
+        if b is None and not want: return 0
         if b is None or want and blob(b) != want: raise ValueError(p)
         f = new / p; f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(b)
         if p.endswith(".py"): py_compile.compile(str(f), doraise=True, cfile=str(new / ".check" / (blob(p.encode()) + ".pyc")))
+        return 1
     try:
-        with concurrent.futures.ThreadPoolExecutor(8) as e: list(e.map(one, files))
+        with concurrent.futures.ThreadPoolExecutor(8) as e: n = sum(e.map(one, files))
     except (ValueError, py_compile.PyCompileError) as x: shutil.rmtree(new, True); sys.exit(f"A file came in damaged ({type(x).__name__}). Nothing was changed. Run the same line again.")
     shutil.rmtree(new / ".check", True); (new / "VERSION").write_text(f"{ref} {sha}\n"); shutil.rmtree(old, True)
     if app.exists(): app.rename(old)
-    new.rename(app); print(f"{len(files)} files, version {sha[:8]}")
+    new.rename(app); print(f"{n} files, version {sha[:8]}")
 
 
 if __name__ == "__main__": main(*sys.argv[1:3])

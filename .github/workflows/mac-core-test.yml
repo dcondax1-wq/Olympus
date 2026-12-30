@@ -19,12 +19,13 @@ jobs:
     steps:
       - &get
         uses: actions/checkout@v4
-        with: { sparse-checkout: "core\nconnector\nfriday\ndocs\nagency\nscripts/desk\ntests\ntools/web_public/renaissance/os" }
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/core/\n/connector/\n/friday/\n/docs/\n/agency/\n/scripts/desk/\n/tests/test_core*\n/tests/__init__.py\n/tools/web_public/**/*.html\n/tools/web_public/renaissance/*.js\n/tools/web_public/renaissance/os/\n/research/lit/mffu_rules.json\n/research/lab/last_report.json" }
       - name: the one line, twice
         run: |
           bash docs/mac/olympus.sh; echo "exit $?"
           bash docs/mac/olympus.sh | tail -8
           curl -s http://127.0.0.1:4870/api/status | python3 -c 'import json,sys; d=json.load(sys.stdin); print("broken:", d["broken"], d["tools"]); assert not d["broken"]'
+          O=~/.olympus/bin/olympus; $O say "add a task to call the shop tomorrow at 3pm"; $O say "what is on today"; $O say "morning brief"
           sleep 2; curl -s http://127.0.0.1:4870/api/stats | python3 -c 'import json,sys; d=json.load(sys.stdin); d["name"]=bool(d["name"]); print(d); assert None not in (d["cpu"], d["ram"], d["disk"], d["up"])'
       - name: starts again after a stop
         run: |
@@ -32,7 +33,8 @@ jobs:
       - name: helper app, screen, apps, network packet, notice
         if: always()
         run: |
-          cd ~/.olympus/app; codesign -dv ~/.olympus/"Olympus Helper.app" 2>&1 | grep -E 'Identifier|Signature'
+          cd ~/.olympus/app; xcrun --sdk macosx swiftc -O -swift-version 5 -o /tmp/h core/mac/helper.swift 2>&1 | grep -A3 'error:' | head -60 || true
+          codesign -dv ~/.olympus/"Olympus Helper.app" 2>&1 | grep -E 'Identifier|Signature' || true
           cat > /tmp/t.py <<'P'
           import json, time
           from core import store, tools, tools_mac as m
@@ -66,6 +68,7 @@ jobs:
         run: |
           & .\scripts\desk\core.ps1 -NoBrowser; & .\scripts\desk\core.ps1 -NoBrowser
           $s = Invoke-RestMethod http://127.0.0.1:4870/api/status; "broken: $($s.broken | ConvertTo-Json -Compress)"; $s.tools | ConvertTo-Json -Compress
+          $o = @('-m', 'core', 'say'); Push-Location $env:USERPROFILE\.olympus\app; foreach ($t in 'add a task to call the shop tomorrow at 3pm', 'what is on today', 'morning brief') { & ..\py\Scripts\python.exe @o $t }; Pop-Location
           Start-Sleep 2; $d = Invoke-RestMethod http://127.0.0.1:4870/api/stats; $d.name = [bool]$d.name; $d | ConvertTo-Json -Compress; if ($null -eq $d.cpu -or $null -eq $d.ram -or $null -eq $d.up) { exit 1 }
           Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { $_.CommandLine -match '-m core' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; Start-Sleep 25
           "again after a stop: $((Invoke-RestMethod http://127.0.0.1:4870/api/status).ok)"

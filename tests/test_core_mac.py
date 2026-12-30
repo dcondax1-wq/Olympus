@@ -1,5 +1,5 @@
 """python3 -m unittest tests.test_core_mac   (the bridge to the computer: stats, folders, focus, projects, screen, claps, installer)"""
-import array, json, math, os, pathlib, random, shutil, socket, struct, subprocess, sys, tempfile, threading, time, unittest
+import array, json, math, os, pathlib, random, re, shutil, socket, struct, subprocess, sys, tempfile, threading, time, unittest
 from unittest import mock
 os.environ["OLYMPUS_HOME"] = tempfile.mkdtemp()
 from core import store, tools, tools_mac as m
@@ -177,7 +177,7 @@ class Install(Base):
     """the real script on this Linux, with stand-ins for the Mac's own commands and a local copy of GitHub"""
     def test_new_twice_broken_and_removed(self):
         import http.server
-        files = {str(f.relative_to(ROOT)): f.read_bytes() for d in ("core", "connector") for f in (ROOT / d).rglob("*") if f.is_file() and "__pycache__" not in f.parts and ".venv" not in f.parts}; bad = set()
+        files = {str(f.relative_to(ROOT)): f.read_bytes() for d in ("core", "connector") for f in (ROOT / d).rglob("*") if f.is_file() and "__pycache__" not in f.parts and ".venv" not in f.parts}; files.update({p: (ROOT / p).read_bytes() for p in fetch.ALSO if p != "trading_off.json"}); bad = set()          # one is missing: no harm
         class Git(http.server.BaseHTTPRequestHandler):
             def log_message(self, *a): pass
             def do_GET(self):
@@ -203,11 +203,14 @@ esac""")
         self.addCleanup(lambda: (self.h / "pid").exists() and os.kill(int((self.h / "pid").read_text()), 9))
         sh = self.h / "olympus.sh"; sh.write_text((ROOT / "docs/mac/olympus.sh").read_text().replace(":4870", f":{n}")); env = {**os.environ, "HOME": str(self.h), "PATH": f"{fake}:/usr/bin:/bin", "OLY_RAW": u, "OLY_API": u, "OLYMPUS_PORT": str(n), "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}; env.pop("OLYMPUS_HOME")
         run = lambda *a: subprocess.run(["/bin/bash", str(sh), *a], env=env, capture_output=True, text=True, timeout=90); o = self.h / ".olympus"
-        r = run(); self.assertEqual(0, r.returncode, r.stdout + r.stderr); self.assertIn("OLYMPUS IS ON", r.stdout); self.assertIn(f"open http://127.0.0.1:{n}", log.read_text()); self.assertTrue((o / "core.db").is_file())
+        r = run(); self.assertEqual(0, r.returncode, r.stdout + r.stderr); self.assertIn("OLYMPUS IS ON", r.stdout); self.assertEqual((3, 0), (r.stdout.count("   works: "), r.stdout.count("DOES NOT")), r.stdout); self.assertIn(f"open http://127.0.0.1:{n}", log.read_text()); self.assertTrue((o / "core.db").is_file())
         self.assertIn("Tools ready", subprocess.run([str(o / "bin/olympus"), "status"], env=env, capture_output=True, text=True).stdout)
         v = (o / "app/core/store.py").stat().st_ino; r = run(); self.assertEqual(0, r.returncode, r.stdout + r.stderr); self.assertEqual(1, log.read_text().count("uv venv")); self.assertNotEqual(v, (o / "app/core/store.py").stat().st_ino)
         files["core/store.py"] += b"#"; bad.add("core/store.py"); r = run(); self.assertEqual(1, r.returncode); self.assertIn("damaged", r.stdout); self.assertTrue((o / "app/core/store.py").is_file()); self.assertFalse((o / "app.new").exists())
         r = run("remove"); self.assertEqual(0, r.returncode); self.assertTrue((o / "core.db").is_file()); self.assertFalse((o / "app").exists() or (o / "py").exists() or (self.h / "Library/LaunchAgents/io.github.dcondax1-wq.olympus.plist").exists())
+    def test_every_file_the_core_reads_comes_along(self):
+        for f in [f for d in fetch.FOLDERS for f in (ROOT / d).rglob("*.py") if ".venv" not in f.parts]:
+            for p in re.findall(r"""/ ["']((?:agency|research|docs|tools)/[\w./-]+\.\w+)["']""", f.read_text("utf-8")): self.assertTrue(p in fetch.ALSO or p.startswith(tuple(d + "/" for d in fetch.FOLDERS)) or p.startswith("tools/web_public/"), f"{f.name} reads {p}: add it to ALSO in core/mac/fetch.py")
     def test_windows_keeper_starts_it_again(self):
         n = []
         with mock.patch.object(keep, "HOME", self.h), mock.patch.object(keep.subprocess, "run", lambda c, **k: n.append(c)): keep.main(3, 0)

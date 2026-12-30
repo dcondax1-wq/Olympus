@@ -14,13 +14,13 @@ def app(): return store.home() / "Olympus Helper.app"
 def built(): f = app() / "Contents/Resources/source"; return f.is_file() and f.read_text() == hashlib.sha256(SOURCE.read_bytes()).hexdigest() and (app() / "Contents/MacOS/helper").is_file()
 def build():
     if built(): return app()
-    if not m.run(["/usr/bin/xcode-select", "-p"]).strip() or not (swift := m.run(["/usr/bin/xcrun", "--find", "swiftc"]).strip()): raise Refused(NO_TOOLS, "not_ready")
+    if not m.run(["/usr/bin/xcode-select", "-p"]).strip() or not m.run(["/usr/bin/xcrun", "--find", "swiftc"]).strip(): raise Refused(NO_TOOLS, "not_ready")
     new = store.home() / "helper.new"; shutil.rmtree(new, True); c = new / "Contents"
     for d in ("MacOS", "Resources"): (c / d).mkdir(parents=True)
     c.joinpath("Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": BUNDLE, "CFBundleName": "Olympus Helper", "CFBundleExecutable": "helper", "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "1", "CFBundleVersion": "1", "LSUIElement": True, "LSMinimumSystemVersion": "12.0",
         "NSMicrophoneUsageDescription": "To hear two claps and wake JARVIS. The sound stays on this Mac and is never stored.", "NSScreenCaptureUsageDescription": "To look at your screen once, when you ask JARVIS to."}))
-    r = subprocess.run([swift, "-O", "-swift-version", "5", "-o", str(c / "MacOS/helper"), str(SOURCE)], capture_output=True, text=True, timeout=240)
-    if r.returncode: store.log("jarvis", "The Mac helper did not build", level="error", why=r.stderr[-1500:]); raise Refused("The small Mac helper did not build. The reason is in the activity log.")
+    r = subprocess.run(["/usr/bin/xcrun", "--sdk", "macosx", "swiftc", "-O", "-swift-version", "5", "-o", str(c / "MacOS/helper"), str(SOURCE)], capture_output=True, text=True, timeout=240)
+    if r.returncode: store.log("jarvis", "The Mac helper did not build", level="error", why=r.stderr[-1500:]); raise Refused("The small Mac helper did not build. " + next((l.split("error:", 1)[1].strip() for l in r.stderr.splitlines() if "error:" in l), "The reason is in the activity log.")[:200])
     c.joinpath("Resources/source").write_text(hashlib.sha256(SOURCE.read_bytes()).hexdigest()); subprocess.run(["/usr/bin/codesign", "--force", "--sign", "-", str(new)], capture_output=True, timeout=60, check=True)
     shutil.rmtree(app(), True); new.rename(app())
     for w in ("Microphone", "ScreenCapture"): m.run(["/usr/bin/tccutil", "reset", w, BUNDLE])                              # an answer given to an older build no longer counts: ask again

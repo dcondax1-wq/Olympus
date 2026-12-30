@@ -52,10 +52,12 @@ function Install-Olympus {
     Start-Process -FilePath $w -ArgumentList ('"' + $Keep + '"') -WorkingDirectory $Base
     $n = 0; while (-not (Test-Core)) { $n++; if ($n -gt 40) { throw ('Olympus did not start. Its last words: ' + ((Get-Content -LiteralPath (Join-Path $Base 'core.log') -Tail 3 -ErrorAction SilentlyContinue) -join ' ')) }; Start-Sleep -Seconds 1 }
 
+    Push-Location (Join-Path $Base 'app'); & $Py -m core.mac.check; $fine = -not $LASTEXITCODE; Pop-Location
     if (-not $NoBrowser) { Start-Process $Url }
     Say ('OLYMPUS IS ON: ' + $Url) 'Green'
     $a = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' } | Sort-Object { $_.MediaType -ne '802.3' })
     if ($a.Count) { Say ('To let the MacBook wake this PC, tell JARVIS on the Mac:   my PC address is ' + $a[0].MacAddress); if ($a[0].MediaType -ne '802.3') { Say 'This PC is on Wi-Fi. Waking works reliably only with a network cable.' 'Yellow' } }
+    if (-not $fine) { throw 'Olympus is on, but not all of it works: see DOES NOT WORK above.' }
 }
 $Was = Get-Location
 try { Install-Olympus } catch { Write-Host ''; Say ('STOPPED: ' + $_.Exception.Message) 'Yellow'; Say 'Your records are untouched. Send Claude a photo of this window.' }

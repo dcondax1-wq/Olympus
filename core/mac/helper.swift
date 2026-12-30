@@ -8,6 +8,8 @@ import AVFoundation
 let args = CommandLine.arguments
 signal(SIGPIPE, SIG_IGN)
 
+final class Once { var given = false }
+
 final class Listener: NSObject, NSApplicationDelegate {
     let line = socket(AF_INET, SOCK_STREAM, 0), out = DispatchQueue(label: "out")
     var engine = AVAudioEngine(), item: NSStatusItem?, awake: NSObjectProtocol?
@@ -51,10 +53,10 @@ final class Listener: NSObject, NSApplicationDelegate {
               let change = AVAudioConverter(from: from, to: to) else { return end("E", "microphone") }
         engine.inputNode.installTap(onBus: 0, bufferSize: 4800, format: from) { sound, _ in
             guard let made = AVAudioPCMBuffer(pcmFormat: to, frameCapacity: AVAudioFrameCount(Double(sound.frameLength) * 16000 / from.sampleRate) + 64) else { return }
-            var given = false
+            let once = Once()
             change.convert(to: made, error: nil) { _, state in
-                if given { state.pointee = .noDataNow; return nil }
-                given = true; state.pointee = .haveData; return sound
+                if once.given { state.pointee = .noDataNow; return nil }
+                once.given = true; state.pointee = .haveData; return sound
             }
             if made.frameLength > 0, let x = made.int16ChannelData { self.send("A", Data(bytes: x[0], count: Int(made.frameLength) * 2)) }
         }

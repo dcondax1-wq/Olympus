@@ -1,7 +1,8 @@
 /* What JARVIS can do more of when the core runs on this computer (core/server.py; os.js mounts it on more.html). docs/os/MIND.md
  *   any question     what the page cannot answer goes to the core (core/brain.py); open questions go there first, his own numbers stay with the page
  *   my screen        "look at my screen": his Yes, the browser's own chooser, ONE still picture, the sharing ends at once, then Claude reads it
- *   two claps        wake him while this page is open. Off until he turns it on; the sound is measured here and never kept or sent
+ *   two claps        one switch. The computer's own listener where it can (core/tools_mac.py: claps_on, claps_off), then this page never opens the microphone for it;
+ *                    else this page listens while it is open. Off until he turns it on; the sound is measured here and never kept or sent
  *   simulations      the core works them out, the page's own glass draws them; a second picture (risks, months) is one tap away
  * mount(room, OS) -> { ask, look, claps }     OS = window.OS (os.js): run(tool, args), post(path, body)     Tests: tests/test_core_mind.cjs */
 const D = globalThis.document, $ = (id) => D.getElementById(id), KEY = 'jarvis.claps';
@@ -36,7 +37,7 @@ export async function still(media = navigator.mediaDevices) {
 
 /* ------------------------------------------------------------------ who answers what */
 const SCREEN = /\b(look at|see|read|check|what(?:'s| is) on|show you)\b.{0,16}\b(my|this|the) (screen|monitor|display)\b/i;
-const CORE = /\bsimulat|\b(my|quiz|flash) ?cards?\b|\bcards (about|on)\b|\b\d{1,2} ?(%|percent) sure\b|\bmy guess(es)?\b|\bpoke holes\b|\bargue against\b|\bcall(ing)? worth\b|\bread this\b.*:|\bask (claude|gpt|chat ?gpt)\b|\b(odds|chances?|probability) (of|that)\b.*\b(heads|tails|coins?|flips?|dice|rolls?|six|in a row|streak)\b|\bthink (hard|deep\w*)\b/i;
+const CORE = /\bsimulat|\bclaps?\b|\b(my|quiz|flash) ?cards?\b|\bcards (about|on)\b|\b\d{1,2} ?(%|percent) sure\b|\bmy guess(es)?\b|\bpoke holes\b|\bargue against\b|\bcall(ing)? worth\b|\bread this\b.*:|\bask (claude|gpt|chat ?gpt)\b|\b(odds|chances?|probability) (of|that)\b.*\b(heads|tails|coins?|flips?|dice|rolls?|six|in a row|streak)\b|\bthink (hard|deep\w*)\b/i;
 const OPEN = /^(why|how (do|does|did|is|are|can|could|would|to|many|much|long|old|far|big|tall)|who|what (is|are|was|were|does|did|if|happens|causes)|what's|where|when (did|was|were|is)|explain|write|draft|compare|translate|summari[sz]e|teach me|tell me (about|how|why)|give me|help me|is it|is there|can (a|you)|could|should|which|define)\b/i;
 const HIS = /\b(my|mine|our|i|we|me|us|accounts?|atlas|zlarior|lit|rapids?|evals?|payouts?|mffu|bots?|trad(e|es|ing)|nq|mnq|vix|gamma|cpi|fomc|fed|nfp|levels?|session|leads?|clients?|agency|planner|tasks?|reminders?|calendar|today|tonight|tomorrow|time|date|weather|page|olympus|jarvis|friday|edith|kalshi|stop|yes|no|send it)\b/i;
 const DO = /^(please |jarvis,? |hey )*(add (a )?task|(start|stop|end|pause|resume|cancel|retry|new|create)\b.*\b(mission|focus|project)\b|focus (on|for|session)\b|\d+[ -]?min\w* (of )?focus|launch \w|(clean|tidy|organi[sz]e)( up)? my\b|(run|check) .* (connection|in|on) \w|(draft|write|prepare)\b.*\bproposal\b|(find|look for|search for)\b.*\b(paid work|online work|freelance|gigs)\b|take a (screenshot|picture of my screen))/i;      // an action: the core has the tools for it
@@ -108,14 +109,16 @@ export function mount(room, OS) {
     if (!window.JASK || !window.JASK.open()) mic.click();
   }
   const row = OS.el('div', 'jplus'), css = OS.el('style', '', '.jplus{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 8px}.jplus button{min-height:44px;padding:8px 14px;font-size:15px}:root:not([data-jm=home]) .jplus{display:none}');
-  const see = btn('Look at my screen', () => again('look at my screen')), clap = btn('', () => claps2(!ear)); see.className = clap.className = 'rm-chip';
-  const mark = () => { clap.textContent = ear ? 'Two claps wake me: on' : 'Wake me with two claps'; clap.setAttribute('aria-pressed', ear ? 'true' : 'false'); };
+  const see = btn('Look at my screen', () => again('look at my screen')), clap = btn('', () => (mine ? claps3(!mine.on) : claps2(!ear))); let mine = null; see.className = clap.className = 'rm-chip';
+  const mark = () => { const on = mine ? mine.on : !!ear; clap.textContent = on ? 'Two claps wake me: on' : 'Wake me with two claps'; clap.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+  const same = async () => { const c = ((await OS.get('stats')) || {}).claps; mine = c && c.available ? c : null; if (mine && ear) await claps2(false); mark(); return mine; };          // the computer's own listener, when it has one
+  async function claps3(on) { if (on) again('listen for two claps'); else { say((await OS.run('claps_off')).say); await same(); } }          // on = his Yes, in the answer box like every other
   async function claps2(on) {
     if (!on) { if (ear) ear(); ear = null; try { localStorage.removeItem(KEY); } catch (e) { /* not kept */ } mark(); return false; }
     try { ear = await clapEar(wake, busy); try { localStorage.setItem(KEY, '1'); } catch (e) { /* this time only */ } say('Clap twice while this page is open. The sound stays on this computer.'); } catch (e) { ear = null; say('The microphone is blocked for this page, so I cannot hear claps.'); }
     mark(); return !!ear;
   }
   mark(); if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) row.append(see); row.append(clap); D.head.append(css); const hint = $('vhint'); if (hint) hint.before(row);
-  try { if (localStorage.getItem(KEY) === '1') claps2(true); } catch (e) { /* off */ }
+  same().then((c) => { try { if (!c && localStorage.getItem(KEY) === '1') claps2(true); } catch (e) { /* off */ } }); addEventListener('jarvis:reply', () => same());
   return (J.plus = { ask, look, claps: claps2, wake });
 }

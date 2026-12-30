@@ -75,13 +75,14 @@ def up():
 
 
 def stats():
-    """{name, system, cpu, ram, disk, battery} in percent, up in seconds, ram_gb, disk_free_gb, plugged. What cannot be read is None, never a guess."""
+    """{name, system, cpu, ram, disk, battery} in percent, up in seconds, ram_gb, disk_free_gb, plugged; claps: {available, on}. What cannot be read is None, never a guess."""
     def ask(fn):
         try: return fn()
         except (OSError, KeyError, TypeError, ValueError, AttributeError): return None
     m, b, d = ask(memory), ask(lambda: keep("batt", 30, battery)), ask(lambda: shutil.disk_usage(pathlib.Path.home()))
     return {"name": keep("name", 600, lambda: (MAC and run(["/usr/sbin/scutil", "--get", "ComputerName"]).strip()) or platform.node().split(".")[0]), "system": {"mac": "macOS", "win": "Windows"}.get(OS, platform.system()), "cpu": ask(cpu), "ram": m and round(100 * m[0] / m[1]), "ram_gb": m and round(m[1] / 2**30),
-            "disk": d and round(100 * (d.total - d.free) / d.total), "disk_free_gb": d and round(d.free / 1e9), "battery": b and b[0], "plugged": b and b[1], "up": ask(up)}
+            "disk": d and round(100 * (d.total - d.free) / d.total), "disk_free_gb": d and round(d.free / 1e9), "battery": b and b[0], "plugged": b and b[1], "up": ask(up),
+            "claps": {"available": keep("ears", 60, ears.ready) is True, "on": bool(store.meta("claps"))}}
 
 
 @tool("computer_stats", "Show how this computer is doing", "Mac and Olympus", hear=[r"(?:how is|how's|check) (?:my|the|this) (?:computer|mac(?:book)?|pc)", r"(?:computer|mac|pc|system) stats", r"battery"])
