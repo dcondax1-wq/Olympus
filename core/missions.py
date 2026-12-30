@@ -5,7 +5,7 @@ step: {"id", "tool", "args", "need": [step ids], "any": run even if a needed ste
        "status": todo|running|waiting|done|failed|skipped, "out", "why"}
 An input written "$find.items.0.link" is filled with that part of step "find"'s result; "Call {{find.name}}" puts it into a sentence. Changing a plan while it runs: core/plans.py."""
 import calendar, contextlib, datetime as dt, json, pathlib, re, secrets, threading, time
-from . import store, tools
+from . import aloud, store, tools
 
 LIMITS = {"calls": 600, "ai": 40, "usd": 0, "minutes": 15}           # a day: tool calls, AI questions, dollars; minutes for one step
 ID, OPEN, DAYS = re.compile(r"[a-z]+_[0-9a-f]{12,}"), ("queued", "running", "waiting"), ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
@@ -302,8 +302,9 @@ def live(m, events=40):
         S.append({"id": s["id"], "tool": s["tool"], "words": s.get("say") or t.get("say") or s["tool"], "level": t.get("level", ""), "status": st, "who": s.get("by") or m["agent"], "need": s["need"], "optional": bool(s.get("may")), "since": s.get("since"), "ended": s.get("ended"),
                   "seconds": round(max(0, (s.get("ended") or now) - s["since"]), 1) if s.get("since") and st in ("running", "done", "failed") else None, "tries": s["tries"], "why": s.get("why") or "", "say": (o.get("say") or "").split("\n")[0] if st == "done" else "", "links": L, "waits": a})
         R += [{**x, "step": s["id"], "made": t.get("level") in ("write", "ask")} for x in L if not any((x.get("id"), x.get("path")) == (y.get("id"), y.get("path")) for y in R)] if st == "done" else []
+    end = m.get("answer") or (next((s["say"] for s in reversed(S) if s["say"]), "") if over else "")
     return {"id": m["id"], "title": m["title"], "goal": m["goal"], "agent": m["agent"], "status": m["status"], "why": m.get("why") or "", "made": m["made"], "ended": m.get("ended"), "rev": m["rev"], "source": m["source"], "count": {"done": sum(s["status"] == "done" for s in S), "all": len(S)}, "steps": S, "waiting": W,
-            "sure": m.get("sure") or "", "result": {"say": m.get("answer") or (next((s["say"] for s in reversed(S) if s["say"]), "") if over else ""), "items": R[-40:]}, "events": [{"n": l["n"], "at": l["at"], "who": l["agent"], "what": l["what"], "level": l["level"], "step": l["data"].get("step")} for l in store.logs(ref=m["id"], limit=events)], "logged": logged(m["id"]),
+            "sure": m.get("sure") or "", "result": {"say": end, "aloud": aloud.said(end), "items": R[-40:]}, "events": [{"n": l["n"], "at": l["at"], "who": l["agent"], "what": l["what"], "level": l["level"], "step": l["data"].get("step")} for l in store.logs(ref=m["id"], limit=events)], "logged": logged(m["id"]),
             "can": {"queued": ["pause", "cancel", "edit"], "running": ["pause", "cancel", "edit"], "waiting": ["pause", "cancel", "edit"], "paused": ["resume", "cancel", "edit"], "preview": ["go", "edit"], "partly": ["retry", "undo"], "failed": ["retry", "undo"], "done": ["undo"]}.get(m["status"], [])}
 
 

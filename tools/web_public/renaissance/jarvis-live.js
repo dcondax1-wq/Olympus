@@ -57,7 +57,7 @@ function changed(was) {
   if (!was) tell('start' + d.id, OVER(d.status) ? `${d.title}. ${SAY[d.status]}.` : `Mission: ${d.title}. ${S.length} steps.`);
   for (const s of S) { const o = was && was.steps.find((x) => x.id === s.id); if (was && o && o.status !== s.status) { if (s.status === 'failed') tell(`f${d.id}${s.id}${s.tries}`, `${s.words}: did not work. ${s.why}`); if (s.status === 'waiting') tell(`w${d.id}${s.id}`, s.waits && s.waits.say || `${s.words} waits for you.`); } if (!was && s.status === 'waiting') tell(`w${d.id}${s.id}`, s.waits && s.waits.say || `${s.words} waits for you.`); }
   if (was && was.agent !== d.agent) { tell(`h${d.id}${d.rev}`, `${NAME[was.agent]} handed it to ${NAME[d.agent]}.`); hand(was.agent, d.agent); }
-  if (was && !OVER(was.status) && OVER(d.status)) { tell('end' + d.id + d.rev, `${SAY[d.status]}. ${d.result.say || d.why}`); if (sel && !S.find((s) => s.id === sel && s.status === 'failed')) sel = null; list(); }
+  if (was && !OVER(was.status) && OVER(d.status)) { tell('end' + d.id + d.rev, `${SAY[d.status]}. ${d.result.aloud || d.result.say || d.why}`); if (sel && !S.find((s) => s.id === sel && s.status === 'failed')) sel = null; list(); }
   if (V && was) V.moved(); if (sel && !S.some((s) => s.id === sel)) sel = null; draw(); ticking(); if (W.JHOME && W.JHOME.work) W.JHOME.work(!OVER(d.status) && /^(queued|running)$/.test(d.status));
 }
 
