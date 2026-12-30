@@ -12,11 +12,11 @@ def ours(who):
     except Refused: return None
     return next((r for r in D.papers() if n and D.low(r["client_name"]) == n), None)
 def percent(t): m = re.search(r"([\w.]+)[ -]?(?:%|percent)", MO.digits(t), re.I); n = m and (MO.TEEN.get(m[1].lower()) or (float(m[1]) if re.fullmatch(r"\d+(?:\.\d+)?", m[1]) else None)); return f"{n:g}" if n else ""
-def open_(): return [(r, b) for r in D.papers() if r["kind"] == "invoice" and r["status"] not in ("draft", "void") for b in [MO.settle(r)] if b["got"] < b["total"]]
+def open_(ready=True): return [(r, b) for r in D.papers() if r["kind"] == "invoice" and r["status"] != "void" and (r["status"] != "draft") == ready for b in [MO.settle(r)] if b["got"] < b["total"]]
 def the_one(what=""):
     """the open invoice he means; with several and no name he is asked"""
     if what and (r := D.find(what)): return r
-    L = open_()
+    L = open_() or open_(False)                                                   # nothing sent is open: then the draft, because they paid it
     if not L: raise Refused("No open invoice is on file, so I wrote nothing down. Say who paid and how much: Cedar paid me $500.", "bad_input")
     if len(L) > 1: raise Refused(f"Which one: {', '.join(r['client_name'] for r, _ in L[:5])}?", "which", slot="who", choices=[{"id": r["client_name"], "title": r["client_name"]} for r, _ in L[:5]])
     return L[0][0]

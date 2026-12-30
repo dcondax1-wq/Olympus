@@ -43,3 +43,8 @@ class Paid(Case):
         self.ok(say("make an invoice for harbor bakes 90")); say("harbor bakes said yes to the starter site"); self.ok(say("harbor bakes said no"), "The plan for them is off", "unsent invoice"); self.assertIn("no plan", say("go")["say"].lower()); self.assertEqual(1, len(self.inv()), "nothing is thrown away by a no"); self.ok(say("harbor bakes wants to cancel"), "before launch you keep the first payment", "30 days")
     def test_packages(self): r = self.ok(say("how much is the starter site"), "$1,500", "$750 to start", "$79 a month"); self.assertIn("Up to 5 pages", r["detail"]); self.ok(say("what does the call engine cost"), "$500", "$299 a month", "3 months"); self.assertEqual([], get("invoice"))
     def test_make_an_invoice_step_by_step(self): self.assertIn("For whom", say("make an invoice")["say"]); self.assertIn("How much", say("it is for cedar")["say"]); self.ok(say("500"), "Cedar", "$500")
+
+    def test_they_paid_the_draft_i_just_made(self):
+        """an invoice made a minute ago is still a draft here; "they paid" means that one, and with two he is asked"""
+        say("make an invoice for Birch Cafe for 500 for the website"); r = say("they paid"); self.assertIn("$500 from Birch Cafe", r["say"]); self.assertIn("paid in full", r["say"])
+        say("make an invoice for Oak Shop for 300 for a logo"); say("make an invoice for Pine Shop for 200 for a logo"); r = say("they paid"); self.assertIn("Which one", r["say"]); self.assertIn("Oak Shop", r["say"])

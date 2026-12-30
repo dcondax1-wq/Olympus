@@ -131,7 +131,7 @@ THEN = R((
     (r"did i miss (?:anything|something)(?: (?:overnight|last night|today|while i slept))?", "attention", {}), (r"what time (?:do i have|do i need) to (?:be out(?: the door)?|leave|go)|(?:when|what time) do i (?:have|need) to leave|how much time do i have (?:before|until) my first .+|who(?:'s| is) my next (?:meeting|call|appointment) with|what(?:'s| is) next", "next_up", {}),
     (r"(?:is there )?anything i (?:can't|cannot|must not) skip(?: today)?|give me the short version of (?:today|my day)|what does (?:today|my day) look like", "day_look", {"day": "today"}), (r"what can i (?:push|move|leave)(?: to| until| for)? (?:tomorrow|later)|i can't (?:do|finish|get) (?:all )?(?:of )?(?:this|that|it)(?: done)?(?: all)?(?: today)?", "can_wait", {}),
     (r"(?:is it )?(?:going to|gonna) be (?:freezing|cold|hot|warm|windy|sunny|nice)(?: (?:later|today|outside))?|is it (?:going to|gonna) be (?:freezing|cold|hot|warm|windy|sunny|nice)(?: (?:later|today|outside))?", "weather", {}), (rf"i'm (?:going to|gonna) be late(?: (?:to|for) (?:the|my) (?P<what>\w+))?|i'm (?:running )?late (?:to|for) (?:the|my) (?P<what2>\w+)", "late_for", {}),
-    (r"text me .+ when i (?:park|arrive|stop|get there)", "say_simple", {"what": "park"}), (r"tell me (?:the rest|more|that) when i(?:'m| get| am) .+", "say_simple", {"what": "there"}), (r"(?:just )?(?:tell|give) me one thing (?:to do|i can do)|what(?:'s| is) first|i don't know what to do(?: today| now| next)?", "first_what", {}),
+    (r"text me .+ when i (?:park|arrive|stop|get there)", "say_simple", {"what": "park"}), (r"tell me (?:the rest|more|that) when i(?:'m| get| am) .+", "say_simple", {"what": "there"}), (r"(?:just )?(?:tell|give) me one thing (?:to do|i can do)|what(?:'s| is) first|i don't know what to do(?: today| now| next)?|what (?:do|should|am|can|would) i (?:even |actually |really |gotta |supposed to |have to )*do(?: first| today| now| next| with my day)*", "first_what", {}),
     (r"what was i doing(?: (?:before|earlier|yesterday|this morning)\b.*)?|where did i leave off(?: .+)?|(?:ok(?:ay)? )?(?:i'm )?back", "pick_up", {}), (r"i forgot what i (?:was|wanted)\b.*", "say_simple", {"what": "gone"}), (rf"can i afford (?:a |an |the )?(?P<amount>{NUM}) (?P<what>.+)|can i afford (?:a |an |the )?(?P<what2>.+?) for (?P<amount2>{NUM})", "left_over", {}),
     (r"what(?:'s| is) left(?: over)? (?:after|when i paid) (?:the |my )?bills|am i (?:ok|okay|good|fine) (?:for|on|with) money(?: this month)?|can i afford .+", "left_over", {}), (rf"(?:put|log|add) (?P<amount>{NUM}) (?:for|on) (?P<what>.+)|spent (?P<amount2>{NUM}) (?:on|for|at) (?P<what2>.+)", "money_out", {}), (rf"i (?:just )?paid (?:the|my) (?P<what>[\w' ]*?bill)(?:,? (?P<amount>{NUM}))?", "bill_paid", {}),
     (r"(?:no )?(?:not that one )?the other one", "say_simple", {"what": "other"}), (r"is \$?\d[\d,]* (?:for|on) (?:a |the )?(?:web)?site (?:too )?(?:cheap|little|much|expensive|low|high|ok|enough)", "our_prices", {}),
@@ -184,10 +184,11 @@ def early_tired(text):
     if m := re.search(r"^remind me at (?:2[5-9]|[3-9]\d)(?::\d\d)?\b", t): return "say_simple", {"what": "hour"}
     if m := re.fullmatch(rf"(?:add|put) (?P<i>{FOOD}(?:(?:,? and |, | ){FOOD})+) (?:to|on) (?:the|my) list", t, re.I): return "list_put", {"items": ", ".join(re.findall(FOOD, m["i"], re.I))}
     return fit(E.everyday(t, FIRST) or E.everyday(LEAD.sub("", t), FIRST))
+def bare(t): return TAIL.sub("", LEAD.sub("", t)).strip(" ,.")                          # the sentence without the sigh in front and the "bro" behind
 def late_tired(text):
     t = " ".join(text.split()).strip(" .!?")
     if x := fit(E.everyday(t, [y for y in THEN if y[1] != "time_say"])): return x
     if m := re.fullmatch(r"what(?:'s| is) (\d[\d:]*(?: ?[ap]m)) (?:in )?([\w ]+?)(?: time)? in my time", t, re.I): return "time_say", {"at": f"{m[1]} {m[2]} time"}
-    s = TAIL.sub("", LEAD.sub("", t)).strip(" ,."); return tools.match(s) if s and s != t else None
+    s = bare(t); return tools.match(s) if s and s != t else None
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_tired"]; tools.EARLY.insert(0, early_tired)
 tools.LATE[:] = [f for f in tools.LATE if f.__name__ != "late_tired"]; tools.LATE.append(late_tired)
