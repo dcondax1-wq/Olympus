@@ -103,6 +103,7 @@ def task_set(ctx, task, due=None, **f):
     if due is not None:
         x = when(due)
         if due and not x: raise Refused("I did not understand the time.", "bad_input")
+        if x and r.get("ring") and r.get("due") and not re.search(r"\d ?(am|pm)|\d:\d\d|\bat \d|o'?clock|morning|noon|evening|night|\bin \d+ (min|hour)", due.lower()): old = dt.datetime.fromisoformat(r["due"]); x = x.replace(hour=old.hour, minute=old.minute); due = f"{x:%Y-%m-%d %H:%M}"                    # a reminder that moves to another day keeps its hour
         d["due"] = _end(f"{x:%Y-%m-%d}") if x and not re.search(r"\d ?(am|pm)|\d:\d\d|\bat \d|morning|noon|evening|night|\bin \d+ (min|hour)", due.lower()) else iso(x)
     r = store.put("task", d, id=r["id"], by="owner"); return {"say": f"Saved: {r['title']}" + (f", {plain(r['due']).replace(', 11:59 PM', '')}." if r.get("due") else "."), "task": r}
 

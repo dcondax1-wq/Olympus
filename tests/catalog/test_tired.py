@@ -4,6 +4,7 @@ from unittest import mock
 from core import brain, planner, store
 from tests.catalog.kit import Case, get, say, whole
 task = lambda w: next((t for t in get("task") if w in t["title"].lower()), None)
+CALL = "website call" if dt.datetime.now().hour < 21 else ""                 # late in the evening the invented call, two hours from now, is on the next day
 D = lambda n: (dt.date.today() + dt.timedelta(n)).isoformat()
 
 
@@ -13,9 +14,9 @@ class Tired(Case):
         for q, did, words in rows:
             with self.subTest(q): r = say(q); self.assertEqual(did, r.get("did") or r.get("route"), r["say"]); self.assertIn(words.lower(), (r["say"] + " " + whole(r)).lower()); ok is None or self.assertEqual(ok, r["ok"], r["say"])
     # ---- mornings, and in the car
-    def test_mornings(self): self.all(("ugh whats first today", "first_what", "mobile preview"), ("morning jarvis i barely slept", "feeling", "rest"), ("im running on 4 hours of sleep keep it short", "feeling", "rest"), ("did i miss anything overnight", "attention", "need you"), ("gimme the short version of today", "day_look", "website call"),
-        ("is there anything i cant skip today", "day_look", "website call"), ("what can i push to tomorrow", "can_wait", "hosting bill"), ("i cant do all this today", "can_wait", "hosting bill"), ("just tell me one thing to do", "first_what", "mobile preview"), ("idk what to do today", "first_what", "mobile preview"), ("theres nothing on my plate right", "day_look", "website call"))
-    def test_driving(self): self.all(("im driving, read me my day", "day_look", "website call"), ("im in the car whats next", "next_up", "website call"), ("whos my next meeting with", "next_up", "Maya Cole"), ("what time do i have to be out the door", "next_up", "website call"), ("how much time do i have before my first thing", "next_up", "website call"),
+    def test_mornings(self): self.all(("ugh whats first today", "first_what", "mobile preview"), ("pick one of my tasks for me", "first_what", "mobile preview"), ("morning jarvis i barely slept", "feeling", "rest"), ("im running on 4 hours of sleep keep it short", "feeling", "rest"), ("did i miss anything overnight", "attention", "need you"), ("gimme the short version of today", "day_look", CALL),
+        ("is there anything i cant skip today", "day_look", CALL), ("what can i push to tomorrow", "can_wait", "hosting bill"), ("i cant do all this today", "can_wait", "hosting bill"), ("just tell me one thing to do", "first_what", "mobile preview"), ("idk what to do today", "first_what", "mobile preview"), ("theres nothing on my plate right", "day_look", CALL))
+    def test_driving(self): self.all(("im driving, read me my day", "day_look", CALL), ("im in the car whats next", "next_up", "website call"), ("whos my next meeting with", "next_up", "Maya Cole"), ("what time do i have to be out the door", "next_up", "website call"), ("how much time do i have before my first thing", "next_up", "website call"),
         ("text me the address when i park", "say_simple", "do not see when you park"), ("tell me the rest when i get there", "say_simple", "do not see where you are"), ("where did i leave off yesterday", "pick_up", ""), ("hey can you check if im free at 6", "free_at", "6:00 PM"))
     def test_late_for_a_call(self):
         """the message is written for the person who waits, and it is not sent"""
@@ -30,11 +31,11 @@ class Tired(Case):
         store.put("subscription", {"title": "Hosting", "cents": 10000, "next": D(5)}, key="hosting"); self.ok(say("whats left after bills"), "$800")
     def test_a_paid_bill(self): r = self.ok(say("i paid the hosting bill 20 dollars"), "$20"); self.assertEqual("done", store.get(self.w["task2"]["id"])["status"]); self.ok(say("did i pay the hosting bill"), "says yes"); self.ok(say("did i already send the preview to maya"), "says no"); self.assertFalse(say("i paid the water bill")["ok"])
     # ---- a client who went quiet
-    def test_quiet_client(self): self.all(("maya cole went quiet what do i do", "last_talk", "booking button"), ("its been a week since i heard from maya cole", "last_talk", "booking button"), ("should i follow up with maya cole", "last_talk", ""), ("what did maya cole want again", "last_talk", "booking button"), ("has maya cole written back", "replied", "not answered"), ("whats maya cole's number", "person", "555-0101"), ("whens maya cole's deadline", "project_status", "mobile preview"),
+    def test_quiet_client(self): self.all(("maya cole went quiet what do i do", "client_word", "Next step"), ("its been a week since i heard from maya cole", "client_word", "booking button"), ("should i follow up with maya cole", "client_word", "short follow-up"), ("how long has maya cole been a client", "client_word", "The first thing I have"), ("whens the best time to call maya cole today", "client_word", "do not know when Maya picks up"), ("is maya cole mad at me", "client_word", "cannot see"), ("what did maya cole want again", "last_talk", "booking button"), ("has maya cole written back", "replied", "not answered"), ("whats maya cole's number", "person", "555-0101"), ("whens maya cole's deadline", "project_status", "mobile preview"),
         ("whats going on with the garden site", "project_status", "active"), ("is the garden site done", "project_status", "1 task open"), ("when does the garden project end", "project_status", "active"), ("reply yes to maya cole", "message_write", "You send it"), ("who hasnt answered me", "mail_waiting", ""), ("did tom email me", "mail_find", ""), ok=None)
     def test_only_names_he_has(self):
         """"the bakery went quiet" names nobody he knows, so nobody is looked up"""
-        for q in ("the bakery went quiet", "is my computer done", "names for my dog"): self.assertNotIn(say(q).get("did"), ("last_talk", "project_status", "site_tips"), q)
+        for q in ("the bakery went quiet", "is my computer done", "names for my dog"): self.assertNotIn(say(q).get("did"), ("last_talk", "client_word", "project_status", "site_tips"), q)
     # ---- websites, ideas, notes
     def test_ideas(self):
         self.ok(say("idea: a booking page for dog groomers"), "dog groomers"); self.ok(say("actually make that cat groomers"), "a booking page for cat groomers"); self.assertEqual(1, len([n for n in get("note") if "groomers" in n["text"]])); self.ok(say("what was that idea i had"), "cat groomers")
@@ -48,6 +49,9 @@ class Tired(Case):
         self.assertEqual(3, dt.date.fromisoformat(task("dentist")["due"][:10]).weekday()); self.ok(say("remind me end of the month to send invoices")); self.assertEqual(1, (dt.date.fromisoformat(task("send invoices")["due"][:10]) + dt.timedelta(1)).day); self.assertIn("What should I remind you", say("remind me in 45")["say"])
     def test_reminders_that_cannot_be(self):
         n = len(get("task")); self.all(("remind me at 25:00 to sleep", "say_simple", "no such hour"), ("remind me yesterday to buy milk", "say_simple", "over"), ("remind me every other friday to back up", "say_simple", "every Friday")); self.assertEqual(n, len(get("task")))
+    def test_a_moved_reminder_keeps_its_hour(self):
+        """it rang at a minute to midnight before"""
+        self.ok(say("remind me friday at 3 about the dentist checkup")); self.ok(say("move my dentist checkup reminder to monday"), "3 PM"); t = task("dentist checkup"); self.assertIn("T15:00", t["due"]); self.assertEqual(0, dt.date.fromisoformat(t["due"][:10]).weekday()); self.ok(say("cancel the dentist checkup reminder"), "Taken back"); self.assertIsNone(task("dentist checkup"))
     def test_before_the_meeting(self): self.ok(say("remind me 20 minutes before my next meeting"), "website call"); t = task("website call"); self.assertTrue(t["ring"]); self.assertAlmostEqual(100 * 60, dt.datetime.fromisoformat(t["due"]).timestamp() - dt.datetime.now().timestamp(), delta=150)
     def test_forget_and_cancel(self): self.assertIn("When should I remind you about the keys", say("dont let me forget the keys")["say"]); self.ok(say("in the morning"), "keys"); self.ok(say("cancel the keys reminder"), "Taken back"); self.assertFalse(say("kill that reminder")["ok"])
     def test_alarms(self):
@@ -58,8 +62,9 @@ class Tired(Case):
     # ---- lists, tasks, the day
     def test_lists(self): self.all(("add milk eggs and bread to the list", "list_put", "milk, eggs, bread"), ("add butter", "list_put", "butter"), ("take milk off", "list_off", "eggs, bread, butter"), ("one more thing add buy stamps", "task_said", "buy stamps"), ("cross off the hosting bill", "task_done", "hosting bill"))
     def test_days(self):
-        self.all(("whats tomorrow", "day_look", "mobile preview"), ("what does my weekend look like", "weekend", "Sunday"), ("book an hour friday to work on the garden site", "time_block", "1 hour"), ("block 2 hours tomorrow morning for work", "time_block", "2 hours")); n = len(get("event")); r = say("clear my day"); self.assertIn("I never delete an appointment", whole(r)); self.assertEqual(n, len(get("event")))
+        self.all(("whats tomorrow", "day_look", "mobile preview"), ("what does my weekend look like", "weekend", "Sunday"), ("book an hour friday to work on the garden site", "time_block", "1 hour"), ("block 2 hours tomorrow morning for work", "time_block", "2 hours")); n = len(get("event")); r = say("clear my day"); self.assertIn("I never delete an appointment" if CALL else "in your day", whole(r)); self.assertEqual(n, len(get("event")))
         r = say("move my 3 oclock to 4"); self.assertEqual("event_move", r["did"])
+    def test_the_day_after(self): self.ok(say("whats tomorrow"), "mobile preview"); self.assertEqual(D(2), self.ok(say("and the day after"))["day"]); self.assertEqual(D(3), self.ok(say("and the day after that"))["day"]); self.assertEqual(4, dt.date.fromisoformat(self.ok(say("and friday"))["day"]).weekday()); self.assertIn("slower, faster", say("read that again slower")["say"])
     def test_slips(self):
         """typing slips are read in the words an order is made of, and never in a name"""
         self.all(("shwo my taks", "task_list", "open task"), ("add a taks to emial tom", "task_add", "email tom"), ("remnid me at 5 to call mom", "task_add", "call mom"), ("opne the planner", "room_open", "Planner"), ("whats on my calender tmrw", "agenda_show", ""), ok=None); self.assertEqual("weather", say("wahts the weather").get("did"))
