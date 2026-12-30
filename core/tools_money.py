@@ -19,9 +19,22 @@ MOVE, BACK = re.compile(r"\btransfer|xfer|to savings|from savings|to checking|fr
 now = lambda: A._now(); today = lambda: now().date(); this = lambda: today().strftime("%Y-%m"); S = lambda k, **w: store.find(k, scope="real", limit=100000, **w)
 day = lambda s: dt.date.fromisoformat(s[:10]); nice = lambda s: clock.say(dt.datetime.combine(day(s), dt.time()), False).split(" ", 1)[1] if s else "no date"; low = lambda s: " ".join(re.findall(r"[a-z0-9&]+", str(s).lower()))
 def usd(c, u="USD"): return f"{'-' if c < 0 else ''}{SIGN.get(u, u + ' ')}{abs(c) / 100:,.2f}".removesuffix(".00")
+TEEN = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())} | {w: i * 10 for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)}
+def digits(t):
+    """number words as digits: "one thousand five hundred" -> 1500, "fifteen hundred" -> 1500, "seven fifty" stays two words. One small word alone ("one invoice") stays a word"""
+    w = "|".join([*TEEN, "hundred", "thousand"])
+    def one(m):
+        L = [x for x in re.findall(r"[a-z]+", m[0].lower()) if x != "and"]; all_ = n = 0; last = None
+        if len(L) < 2 or not any(x in ("hundred", "thousand") for x in L) and not (len(L) == 2 and TEEN[L[0]] >= 20 and TEEN[L[1]] < 10): return m[0]
+        for x in L:
+            if x == "hundred": n = (n or 1) * 100
+            elif x == "thousand": all_ += (n or 1) * 1000; n = 0
+            else: n += TEEN[x]
+        return str(all_ + n) + (" " if m[0].endswith(" ") else "")
+    return re.sub(rf"\b(?:{w})\b(?:[ -]+(?:and )?(?:{w})\b)+", one, str(t), flags=re.I)
 def cents(s):
     """"$1,500", "1.5k", "one million" -> (cents, currency) or a plain refusal"""
-    t = str(s).lower().strip(" ."); u = next((v for k, v in CUR.items() if k in t), "USD"); m = re.search(r"(\d[\d,]*(?:\.\d+)?)\s?([a-z]+)?", t); n = float(m[1].replace(",", "")) * UNIT.get(m[2] or "", 1) if m else 1
+    t = digits(s).lower().strip(" ."); u = next((v for k, v in CUR.items() if k in t), "USD"); m = re.search(r"(\d[\d,]*(?:\.\d+)?)\s?([a-z]+)?", t); n = float(m[1].replace(",", "")) * UNIT.get(m[2] or "", 1) if m else 1
     if not m:
         W = [w for w in re.findall(r"[a-z]+", t) if w in SMALL or w in UNIT]
         if not W: raise Refused(f"I see no amount in \"{s}\".", "bad_input")
@@ -102,6 +115,8 @@ def balance_note(ctx, name, amount, side=""): c, u = cents(amount); n = name.str
 def invoice_note(ctx, who, amount, due="", what=""):
     c, u = cents(amount); d = clock.at(due, now()) if due else None; n, W, cl = client_of(who)
     if due and not d: raise Refused(f"I do not understand the due date \"{due}\".", "bad_input")
+    if D := next((i for i in S("invoice") if i.get("status") == "draft" and i.get("number") and low(i.get("client_name")) == low(n) and i.get("cents") == c), None):              # the one I wrote, now it is out: no second one
+        store.put("invoice", {"due": d.start.date().isoformat()}, id=D["id"], by="owner") if d else None; from . import tools_deal; return tools_deal.invoice_sent(ctx, D["number"])
     r = store.put("invoice", {"title": f"{n}: {what or 'invoice'}", "client_name": n, "total": c / 100, "currency": u, "status": "sent", "sent": today().isoformat(), "due": d.start.date().isoformat() if d else "", "lines": [[what or "Work", c / 100]]}, client=cl, source="you", by="owner"); return {"say": f"Noted: {n} owes {usd(c, u)}" + (f", due {nice(r['due'])}." if r["due"] else ". No due date yet."), "id": r["id"]}
 @tool("payment_for", "Tie a payment to the invoice it belongs to", G, "write", {"amount": T, "who": T}, hear=[rf"(?:the|that) (?P<amount>{AMT}) (?:payment |deposit )?(?:was|is) (?:for|from) (?P<who>.+)"])
 def payment_for(ctx, amount, who):
@@ -184,6 +199,8 @@ def money_collected(ctx, month=""):
 @tool("who_owes", "Invoices that are not paid in full", G, "read", hear=[r"who (?:still )?owes (?:us|me)(?: money| anything)?", r"(?:what|which) invoices are (?:open|unpaid|outstanding)", r"(?:show )?(?:the |my )?(?:open|unpaid|outstanding) invoices"])
 def who_owes(ctx):
     L = [b for b in bills() if b["got"] < b["total"]]; L.sort(key=lambda b: b["due"] or "9")
+    D = [i for i in S("invoice") if i.get("status") == "draft" and i.get("number")]
+    if not L and D: return {"say": f"Nobody yet: invoice {D[0]['number']} for {D[0]['client_name']} is still a draft" + (f", and {len(D) - 1} more" if len(D) > 1 else "") + ". When it is out, say: I sent the invoice.", "items": []}
     if not L: return {"say": "Nobody: every invoice on file is paid." if bills() else "Nobody on file. No sent invoice is written down. Say: I sent Cedar an invoice for $500 due Friday.", "items": []}
     line = lambda b: f"{b['client']}: {usd(b['total'] - b['got'], b['currency'])}" + (f" of {usd(b['total'], b['currency'])}, {usd(b['got'], b['currency'])} came in" if b["got"] else "") + (f", {'was due' if day(b['due']) < today() else 'due'} {nice(b['due'])}" + (f", {ago(b['due'])} days late" if day(b["due"]) < today() else "") if b["due"] else ", no due date") + (f", {usd(b['pending'], b['currency'])} is on its way" if b["pending"] else "")
     return {"say": f"{usd(sum(b['total'] - b['got'] for b in L if b['currency'] == 'USD'))} is open. " + ". ".join(map(line, L[:6])) + "." + "".join(f" There is a payment of {usd(b['total'], b['currency'])} without a name that could be {b['client']}'s: tell me if it is." for b in L if b["maybe"] and not b["got"]), "items": [{**b, "payments": len(b["payments"]), "maybe": len(b["maybe"])} for b in L]}
