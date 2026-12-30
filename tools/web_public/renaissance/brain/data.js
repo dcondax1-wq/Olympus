@@ -9,7 +9,7 @@ async function open_() {
 }
 /** -> { mine, why, areas, folders: [name, area], N, title[], folder[], area[], links[], date[], line[], path[], E: Uint32Array [a,b,...], when: Float32Array, days: sorted dates, near(i) } */
 export async function load() {
-  let d = null, why = ''; if (hasKey()) { try { d = await (await import('../os/notes.js?v=3')).vaultMap(); } catch (e) { why = e.said || 'Your notes did not open. Check the connection.'; } } const mine = !!d; if (!d) d = await open_();
+  let d = null, why = ''; if (hasKey()) { try { d = await (await import('../os/notes.js?v=4')).vaultMap(); } catch (e) { why = e.said || 'Your notes did not open. Check the connection.'; } } const mine = !!d; if (!d) d = await open_();
   const N = d.n.length, E = Uint32Array.from(d.e), col = (k) => d.n.map((x) => x[k]), folder = col(1), date = col(3), o = { mine, why, areas: d.a, folders: d.g, N, title: col(0), folder, area: folder.map((f) => d.g[f][1]), links: col(2), date, line: col(4), path: col(5), E };
   // each note's links, once
   const at = new Uint32Array(N + 1); for (const x of E) at[x + 1]++; for (let i = 0; i < N; i++) at[i + 1] += at[i]; const fill = at.slice(), to = new Uint32Array(E.length), by = new Uint32Array(E.length); for (let k = 0; k < E.length; k += 2) { const a = E[k], b = E[k + 1]; to[fill[a]] = b; by[fill[a]++] = k / 2; to[fill[b]] = a; by[fill[b]++] = k / 2; }
