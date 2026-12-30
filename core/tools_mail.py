@@ -41,7 +41,7 @@ def facts(t):
     if not client: return "", out
     for k in ("draft", "deal", "quote", "file"):
         for r in store.find(k, scope="real", client=client, limit=100):
-            if r.get("status") in ("approved", "accepted", "won") or r.get("approved"): out += [(x, r["id"]) for x in (r.get("scope") if isinstance(r.get("scope"), list) else lines(body(r) or str(r.get("scope") or "")))]
+            if r.get("status") in ("approved", "accepted", "won") or r.get("approved"): out += [(x, r["id"]) for x in (lines(body(r)) or r.get("scope_lines") or [])]
     return client, out + [(r["title"], r["id"]) for r in store.find("decision", scope="real", client=client, limit=20)]
 
 
@@ -211,7 +211,7 @@ def replies_ready(ctx):
 
 
 # ------------------------------------------------------------------ calls and what people said
-@tool("call_note", "Log a call from one spoken line: who, how long, what came out", AG, "write", {"kind": T, "length": T, "person": T, "note": {"type": "string", "maxLength": 20000}, "phone": T}, hear=[r"log (?:a |an |my )?(?P<length>[\w-]+?[- ](?:min\w*|hour))?[ ]?(?P<kind>[a-z]+ )?call(?: with (?P<person>[^:]+?))?(?:: (?P<note>.+))?$"])
+@tool("call_note", "Log a call from one spoken line: who, how long, what came out", AG, "write", {"kind": T, "length": T, "person": T, "note": {"type": "string", "maxLength": 20000}, "phone": T}, hear=[r"log (?:a |an |my )?(?=[\w-]+[- ]\w+ (?:[a-z]+ )?call|(?!(?:a|an|my|call)\b)[a-z]+ call|call with)(?P<length>[\w-]+?[- ](?:min\w*|hour))?[ ]?(?P<kind>[a-z]+ )?call(?: with (?P<person>[^:]+?))?(?:: (?P<note>.+))?$"])
 def call_note(ctx, kind="", length="", person="", note="", phone=""):
     from agency.os import calls
     m = calls.match(phone, "", person, "real") if phone else {"contact": None, "maybe": []}

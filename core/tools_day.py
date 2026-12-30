@@ -158,6 +158,14 @@ def calendar_use(ctx, calendar):
     store.put("rule", {"about": "default calendar", "name": hit[0][1], "calendar": hit[0][0], "title": f"New appointments go in {hit[0][1]}"}, key="default calendar", by="owner"); return {"say": f"New appointments are prepared for {hit[0][1]} ({hit[0][2]}).", "calendar": hit[0][0]}
 
 
+CITY = {"california": "America/Los_Angeles", "la": "America/Los_Angeles", "san francisco": "America/Los_Angeles", "seattle": "America/Los_Angeles", "las vegas": "America/Los_Angeles", "texas": "America/Chicago", "dallas": "America/Chicago", "houston": "America/Chicago", "miami": "America/New_York", "florida": "America/New_York", "boston": "America/New_York", "washington": "America/New_York", "new york": "America/New_York", "india": "Asia/Kolkata", "mumbai": "Asia/Kolkata", "delhi": "Asia/Kolkata", "china": "Asia/Shanghai", "beijing": "Asia/Shanghai", "japan": "Asia/Tokyo", "germany": "Europe/Berlin", "france": "Europe/Paris", "spain": "Europe/Madrid", "italy": "Europe/Rome", "uk": "Europe/London", "england": "Europe/London", "australia": "Australia/Sydney", "brazil": "America/Sao_Paulo", "korea": "Asia/Seoul", "philippines": "Asia/Manila", "hawaii": "Pacific/Honolulu", "utc": "UTC", "gmt": "UTC"}
+@tool("time_in", "The time and day somewhere else, and how far that is from here", PLAN, "read", {"place": TEXT}, need=["place"], hear=[r"what(?:'s| is)? ?(?:the )?time (?:is it )?(?:now )?in (?P<place>[\w .'-]+)", r"what time is it (?:now )?in (?P<place>[\w .'-]+)"])
+def time_in(ctx, place):
+    import zoneinfo; k = re.sub(r"\s+(?:right )?now$", "", place.strip().lower()); z = CITY.get(k) or next((n for n in sorted(zoneinfo.available_timezones()) if n.split("/")[-1].lower().replace("_", " ") == k and "/" in n), None)
+    if not z: raise Refused(f"I do not know the time zone of {place}. Say a bigger city near it.", "bad_input")
+    now = A._now(); there = now.astimezone(zoneinfo.ZoneInfo(z)); d = (there.utcoffset() - now.utcoffset()).total_seconds() / 3600; return {"say": f"It is {clock.say(there)} in {place.strip().title()}" + (f", {abs(d):g} hour{'s' * (abs(d) != 1)} {'ahead of' if d > 0 else 'behind'} you." if d else ", the same as here."), "zone": z, "time": there.isoformat(timespec="minutes")}
+
+
 # ------------------------------------------------------------------ the whole day and week
 def _open_tasks(): return [t for t in store.find("task", scope="real", limit=2000) if t.get("status", "open") != "done"]
 def _size(t): return t.get("minutes") or clock.minutes(t["title"])

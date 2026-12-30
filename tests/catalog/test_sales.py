@@ -1,0 +1,81 @@
+"""J221-J240: the agency's sales desk."""
+import datetime as dt, pathlib, time
+from unittest import mock
+from agency.os import leads as L
+from core import store, tools_sales as S, tools_income as I
+from tests.catalog.kit import Case, cal, mail, run, say, get, NOW
+
+F = lambda code, fact, quote="", url="https://cedar.example/": {"code": code, "fact": fact, "quote": quote, "url": url}
+DEAD = F("dead_tap", "The phone number looks like a button, but tapping it does nothing.", "(503) 555-0142")
+def biz(name="Cedar Roofing", site="https://cedar.example/", facts=(DEAD,), email="info@cedar.example", contact="Ada Moss", **k):
+    k = {"type": "prospect", "stage": "ready", "score": 60, "miles": 4.0, "trade": "roofing", **k}; x = L.save({"name": name, "trade": "roofing", "town": k.pop("town", "Salem"), "state": "MD", "site": site, "phone": k.pop("phone", "5035550142"), "email": email, "contact": contact}, facts, source=site or name, **k)
+    return store.put("lead", {"offer": k.get("offer") or L.offer(list(facts)), "need": k.get("need") or (facts[0]["fact"] if facts else ""), **({"route": {"how": "email", "value": email, "url": f"{site}contact"}} if email else {})}, id=x["id"])
+def alive(x): L.add_alive(x["id"], "https://map.example/cedar", 40, 4.8, str(dt.date.today() - dt.timedelta(9)))
+def seen(found, up=True, why=""): return {"url": "https://cedar.example/", "checked": L.iso(), "up": up, "why": why, "found": found, "emails": {"info@cedar.example": "https://cedar.example/contact"}, "phones": [], "title": "", "pages": [], "no_mail": False}
+
+class Sales(Case):
+    def setUp(self): super().setUp(); L.start_lists()
+    def job(self, text, title="Fix a WordPress website form", i=1):
+        r, why = I.judge({"title": title, "text": text, "link": f"https://jobs.example/{i}", "client": "Hill Bakery", "site": "x"}, .06)
+        if r: store.put("opportunity", {**r, "okey": f"j{i}", "site": "WordPress jobs", "checked": I.day()}, key=f"j{i}")
+        return why
+    def test_J221_normal(self):
+        self.assertEqual("", self.job("Our WordPress website form does not arrive. Fixed budget: $450. AI tools are welcome.")); r = self.ok(say("Find paid website requests."), "1 paid request open", "$450", "Hill Bakery"); self.assertEqual("https://jobs.example/1", r["items"][0]["link"])
+    def test_J221_edge(self):
+        self.assertIn("contest", self.job("Design contest for our WordPress website. Budget $450. Best entry wins."))
+        store.put("opportunity", {**I.judge({"title": "WordPress website page", "text": "Fixed budget: $300 for one WordPress website page.", "link": "https://jobs.example/2", "client": "Oak"}, .06)[0], "title": "WordPress logo contest, winner gets paid", "okey": "j2", "site": "x", "checked": I.day()}, key="j2"); r = self.ok(say("Find paid website requests."), "no open request", "a contest or prize"); self.assertEqual([], r["items"])
+    def many(self, n): return [biz(f"{w} Roofing", f"https://{w.lower()}.example/", email=f"info@{w.lower()}.example", phone=f"50355501{i:02d}", score=60 - i) for i, w in enumerate("Ash Birch Cedar Dogwood Elm Fir".split()[:n])]
+    def test_J222_normal(self): self.many(6); r = self.ok(say("Find five businesses we can help."), "5 businesses"); self.assertEqual(["Ash Roofing", "Birch Roofing", "Cedar Roofing", "Dogwood Roofing", "Elm Roofing"], [i["title"] for i in r["items"]])
+    def test_J222_edge(self): self.many(2); biz("Far Roofing", "https://far.example/", email="a@far.example", phone="5035550188", miles=90.0); biz("Plain Roofing", "https://plain.example/", facts=(), email="a@plain.example", phone="5035550189"); r = self.ok(say("Find five businesses we can help."), "Only 2 meet", "2 did not qualify", "did not fill"); self.assertEqual(2, len(r["items"]))
+    def test_J223_normal(self):
+        a = biz(); store.put("company", {"name": "Cedar Roofing LLC", "site": "https://www.cedar.example", "phone": "", "town": "Salem"}, key="other"); r = self.ok(run("same_company", a=a["company"]), "one company", "website"); self.assertIs(True, r["same"])
+    def test_J223_edge(self):
+        a = biz(); biz("Cedar Roofing", "https://cedar-roof.example/", email="x@cedar-roof.example", phone="4105550199", town="Bowie"); self.ok(run("lead_show", lead=a["id"])); from core import context as X; r = self.ok(run("same_company", a=a["company"]), "two companies with a similar name", "Different: website"); self.assertIs(False, r["same"])
+    def test_J224_normal(self):
+        x = biz(facts=())
+        with mock.patch.object(L, "look", lambda u: seen([DEAD])), mock.patch.object(S, "shot", lambda u: "/tmp/x.png"): r = self.ok(say("Check this prospect's homepage."), "tapping it does nothing", "with a picture", "https://cedar.example/")
+        self.assertEqual("/tmp/x.png", L.evidence(x["id"])[0]["picture"])
+    def test_J224_edge(self):
+        x = biz(facts=())
+        with mock.patch.object(L, "look", lambda u: seen([], None, "it shows a robot check (\"one moment, please\"): open it by hand")): r = self.ok(say("Check this prospect's homepage."), "could not check", "robot check", "not proof of a fault")
+        self.assertEqual([], L.evidence(x["id"]))
+    def test_J225_normal(self): biz(); r = self.ok(say("Which offer fits this lead."), "working call button", "my estimate", "price book"); self.assertEqual(1, r["offer"]["hours"])
+    def test_J225_edge(self): biz(type="inquiry", facts=(F("asked", "They wrote to us.", "We need a phone app and a new website"), DEAD)); r = self.ok(say("Which offer fits this lead."), "do not offer mobile app"); self.assertEqual(["mobile app"], r["missing"]); self.assertIsNone(r["offer"])
+    def test_J226_normal(self): alive(biz()); r = self.ok(say("Can we contact this business."), "Yes, by email to info@cedar.example", "https://cedar.example/contact"); self.assertIs(True, r["may"])
+    def test_J226_edge(self): alive(biz()); L.suppress("info@cedar.example", "They wrote: stop."); r = self.ok(say("Can we contact this business."), "No. Cedar Roofing", "They wrote: stop."); self.assertIs(False, r["may"])
+    def test_J227_normal(self): self.many(3); r = self.ok(say("Why did this prospect rank first."), "Ash Roofing is number 1", "does nothing (45)", "4.0 miles away (18)"); self.assertEqual("https://cedar.example/", r["factors"][0]["proof"])
+    def test_J227_edge(self): biz(budget="$20,000"); r = self.ok(say("Why did this prospect rank first."), "$20,000 gave no points", "nobody there has said they want to buy"); self.assertFalse(r["asked_us"])
+    def test_J228_normal(self): biz(contact="Maya Stone"); store.drop(self.w["maya"]["id"]); store.drop(self.w["maya2"]["id"]); r = self.ok(say("Write an opening for Maya."), "It is a draft"); self.assertIn("tapping it does nothing", r["body"]); self.assertTrue(r["body"].startswith("Hi Maya,")); self.assertFalse(r["looked_again"])
+    def test_J228_edge(self):
+        x = biz(contact="Maya Stone"); store.drop(self.w["maya"]["id"]); store.drop(self.w["maya2"]["id"]); e = L.evidence(x["id"])[0]; store.put("evidence", {"checked": NOW(days=-20)}, id=e["id"]); new = F("no_form", "There is no request form on the home page.")
+        with mock.patch.object(L, "look", lambda u: seen([new, F("title", "The page title does not say what they do.")])): r = self.ok(say("Write an opening for Maya."), "I looked again", "gone:"); self.assertNotIn("does nothing", r["body"]); self.assertIn("no request form", r["body"])
+    def test_J229_normal(self): biz(); store.put("site", {"title": "Hill Roofing site", "trade": "roofing", "showcase": True}, key="h", client="hill"); r = self.ok(say("Which example should we include."), "Hill Roofing site", "said yes to showing it"); self.assertEqual("approved", r["kind"])
+    def test_J229_edge(self): biz(); s = store.put("site", {"title": "Hill Roofing site", "trade": "roofing"}, key="h", client="hill"); r = self.ok(say("Which example should we include."), "another client who has not said yes", "concept"); self.assertEqual(("concept", [s["id"]]), (r["kind"], r["held"])); self.assertNotIn("Hill", r["say"])
+    def note(self, s): return store.put("note", {"title": "Brief", "text": s}, key="b", client="garden")
+    def test_J230_normal(self): self.note("We want a home page and a photo gallery. We need a quote form."); r = self.ok(say("Turn this brief into a proposal."), "Home page", "Photo gallery", "my estimate", "$1,500"); [self.assertIn(w, r["text"]) for w in ("## Steps", "## What I assume", "## How we both know it is done", "2 rounds of changes")]; self.assertEqual(13, r["hours"])
+    def test_J230_edge(self): self.note("We want a home page. We need a Spanish translation of everything."); r = self.ok(say("Turn this brief into a proposal."), "No estimate yet for", "Spanish translation"); d = store.get(r["draft"]); self.assertEqual((None, "needs an estimate"), (d["price"], d["status"])); self.assertIn("no promise", r["text"])
+    def test_J231_normal(self): store.put("task", {"minutes": 60}, id=self.w["task"]["id"]); r = self.ok(say(f"Can we finish by next Friday."), "Yes", "about 1 hours"); self.assertTrue(r["can"])
+    def test_J231_edge(self): store.put("task", {"title": "Build the gallery, waiting for the photos", "status": "open", "due": "", "minutes": 60}, key="g", client="garden"); r = self.ok(say("Can we finish by next Friday."), "Still missing: photos"); self.assertFalse(r["can"])
+    def quote(self): return store.put("draft", {"type": "proposal", "title": "Proposal for Garden & Stone", "price": 1500, "scope_lines": ["Home page", "Photo gallery"], "hours": 9, "status": "draft", "text": "x"}, key="q", client="garden")
+    def test_J232_normal(self): d = self.quote(); store.put("cost", {"title": "Hosting", "price": "$60", "for": d["id"], "until": str(dt.date.today() + dt.timedelta(30))}, key="h"); r = self.ok(say("Explain the proposed fee."), "$1,500 for Home page", "Hosting $60", "$1,440 stays", "$160 an hour"); self.assertTrue(r["sure"])
+    def test_J232_edge(self): d = self.quote(); store.put("cost", {"title": "Photo licence", "price": "$60", "for": d["id"], "until": "2026-01-01"}, key="h"); r = self.ok(say("Explain the proposed fee."), "ran out on 2026-01-01", "not sure until then"); self.assertFalse(r["sure"])
+    def test_J233_normal(self): d = self.quote(); store.put("draft", {"text": "Price: $1,500.\n2 rounds of changes. Old rule."}, id=d["id"]); r = self.ok(say("Include one round of changes."), "1 round", "What counts as a change"); t = store.get(d["id"])["text"]; self.assertIn("1 round of changes. What counts", t); self.assertNotIn("Old rule", t); self.assertIn("Price: $1,500.", t)
+    def test_J233_edge(self): self.quote(); say("Include one round of changes."); r = self.ok(run("changes_rule", change="add a new page for weddings"), "new work, not a change"); self.assertFalse(r["counts"]); self.assertTrue(run("changes_rule", change="a darker green on the button")["counts"])
+    def test_J234_normal(self): x = biz(stage="talking"); r = self.ok(say("Move the lead to proposal review."), "talking to proposal"); s = store.get(x["id"])["stages"][0]; self.assertEqual(("talking", "proposal"), (s["from"], s["to"])); self.assertEqual([L.evidence(x["id"])[0]["id"]], s["proof"])
+    def test_J234_edge(self): x = biz(stage="talking"); say("Move the lead to proposal review."); r = run("lead_stage", stage="contacted", lead=x["id"], seen=NOW(days=-2)); self.assertFalse(r["ok"]); self.assertEqual("stale", r["kind"]); self.assertEqual("proposal", store.get(x["id"])["stage"])
+    def test_J235_normal(self): a = biz(stage="proposal"); b = biz("Ash Roofing", "https://ash.example/", email="a@ash.example", phone="5035550143", stage="talking"); c = biz("Elm Roofing", "https://elm.example/", email="a@elm.example", phone="5035550144", stage="talking", next="Call on Monday"); r = self.ok(say("Find opportunities with no next step."), "2 open ones", "send the proposal"); self.assertEqual([a["id"], b["id"]], [i["id"] for i in r["items"]])
+    def test_J235_edge(self): x = biz(stage="proposal"); run("lead_stage", stage="won", lead=x["id"]); r = self.ok(say("Find opportunities with no next step."), "Every open one has a next step"); self.assertEqual([], r["items"])
+    def lost(self, n, why): return biz(f"{'Ash Birch Cedar Dogwood Elm'.split()[n]} Roofing", f"https://l{n}.example/", email=f"a@l{n}.example", phone=f"50355502{n:02d}", stage="lost", reason=why)
+    def test_J236_normal(self): self.lost(0, "Too expensive for now"); self.lost(1, "The price was too high"); self.lost(2, "My nephew does it"); r = self.ok(say("Why are proposals stalling."), "3 proposals", "Price: 2, for example", "Someone else: 1"); self.assertEqual(2, len(r["groups"]["price"]))
+    def test_J236_edge(self): self.lost(0, "Too expensive"); self.lost(1, ""); self.lost(2, ""); r = self.ok(say("Why are proposals stalling."), "2 of them have no reason on file", "will not name a main reason"); self.assertEqual(2, r["without"])
+    def test_J237_normal(self):
+        self.ok(say("Practice a discovery call."), "invented buyer"); self.ok(say("Dana, what result do you want from the website?"), "More calls for big jobs"); self.ok(say("Dana, what budget do you have, and who decides with you?"), "My sister does the books"); r = self.ok(say("Score my practice call."), "3 of 6", "by when", "a clear next step"); self.assertEqual(3, r["score"])
+    def test_J237_edge(self):
+        n = {k: len(get(k, scope="real")) for k in ("lead", "contact", "company", "call", "task")}; say("Practice a discovery call."); say("Dana, what budget do you have?"); say("Score my practice call."); self.assertEqual(n, {k: len(get(k, scope="real")) for k in n}); self.assertEqual([], get("practice", scope="real")); self.assertNotIn("Dana", say("Show me the leads")["say"])
+    def test_J238_normal(self): biz(); mail("Your call button", ("me", "Tapping the number does nothing.", 100), ("Ada <info@cedar.example>", "x", 200)); mail("Your call button", ("Ada <info@cedar.example>", "Thanks, I will look.", 200), ("me", "Tapping the number does nothing.", 100)); r = self.ok(say("Prepare the next touch."), "9 to 11 in the morning", "have not answered since"); self.assertGreaterEqual(r["due"], str(dt.date.today())); self.assertLess(dt.date.fromisoformat(r["due"]).weekday(), 5)
+    def test_J238_edge(self): biz(); mail("Your call button", ("me", "Tapping the number does nothing.", 100), ("Ada <info@cedar.example>", "Please hold off until next month, we are busy.", 50)); r = self.ok(say("Prepare the next touch."), "asked to wait", "hold off until next month"); self.assertTrue(r["paused"]); self.assertIsNone(r["draft"])
+    def test_J239_normal(self): x = biz(stage="won"); d = store.put("draft", {"type": "proposal", "title": "Proposal", "status": "approved", "price": 1500, "scope_lines": ["Home page"]}, key="p"); store.link(d["id"], x["id"], "for"); r = self.ok(say("Convert this lead into a project."), "is a project now", "1 approved record"); p = store.get(r["project"]); self.assertEqual((1500, ["Home page"], x["id"]), (p["price"], p["scope_lines"], p["lead"])); self.assertIn(p["id"], [y["id"] for y in store.linked(x["id"], kind="project")]); self.assertEqual("won", store.get(x["id"])["stage"])
+    def test_J239_edge(self): biz(stage="won"); a = say("Convert this lead into a project."); r = self.ok(say("Convert this lead into a project."), "already has a project", "no second one"); self.assertEqual((a["project"], False), (r["project"], r["new"]))
+    def pay(self, x, v): i = store.put("invoice", {"title": "Start payment", "total": v, "status": "paid"}, key=f"i{v}"); store.link(i["id"], x["id"], "for")
+    def test_J240_normal(self): self.pay(biz(found=["openstreetmap"]), 750); self.pay(biz("Ash Roofing", "https://ash.example/", email="a@ash.example", phone="5035550143", found=["referral"]), 1500); r = self.ok(say("Which source led to paid work."), "$2,250 was collected", "referral: $1,500 from 1 client"); self.assertEqual(["referral"], r["sources"][0]["sources"])
+    def test_J240_edge(self): self.pay(biz(found=["openstreetmap", "referral"]), 750); r = self.ok(say("Which source led to paid work."), "openstreetmap and referral together: $750", "count the money once"); self.assertEqual(750, sum(s["money"] for s in r["sources"]))

@@ -127,6 +127,7 @@ def gpt(prompt, kind="quick", image=None):
     return {"say": r.get("answer") or r["say"], "sources": [s for s in r.get("sources") or [] if isinstance(s, dict) and str(s.get("url", "")).startswith("https://")], "route": "gpt", "model": r.get("model") or "GPT", "cost": r.get("cost")}
 
 
+phone = None                                                                        # inside the phone's page there is no Claude Code: jarvis/pocket/boot.py puts the free key he saved there here
 def spend():
     """count one question to an AI against today's cap (a loop can never eat his plan)"""
     day, cap = datetime.date.today().isoformat(), store.meta("brain.cap") or CAP
@@ -157,12 +158,12 @@ def ask(question, agent="jarvis", context=None):
     size = {"quick": "Answer in at most 90 words.", "web": "Search the web first, then answer in at most 130 words and link the pages you used.", "deep": "Think it through. At most 350 words. Search the web only if a fact may have changed."}[kind]
     p = store.clean("\n".join([f"Today is {datetime.date.today():%A, %B %d, %Y}. {size}"] + [f"<data>Earlier he asked: {a[:400]}\nYou said: {b[:900]}</data>" for a, b, _ in past] + ([f"<data>{str(c['data'])[:30000].replace('</data>', '')}</data>"] if c.get("data") else []) + ([f"This is a picture of his screen or a photo. Say first what it shows in one plain sentence, then answer. If something is too small to read, say so. Never repeat a password, a code or a full account number."] if img else []) + [f"His question: {q}"]))
     spend(); tried = []
-    for name, go in ([("claude", claude), ("gpt", gpt)] if not who or who[1].lower() == "claude" else [("gpt", gpt), ("claude", claude)]):
+    for name, go in ([("phone", phone)] if phone else [("claude", claude), ("gpt", gpt)] if not who or who[1].lower() == "claude" else [("gpt", gpt), ("claude", claude)]):
         try: r = go(p, kind, img)
         except Refused as e:
             if e.kind == "stopped": raise
             tried.append(str(e)); continue
-        label = {"claude": "Claude, on your own plan", "gpt": "GPT"}[name] + (f" (you asked for {'Claude' if who[1].lower() == 'claude' else 'GPT'}: {tried[0]})" if who and tried else ""); n = len(r["sources"])
+        label = {"claude": "Claude, on your own plan", "gpt": "GPT", "phone": "Your own key on this phone"}[name] + (f" (you asked for {'Claude' if who[1].lower() == 'claude' else 'GPT'}: {tried[0]})" if who and tried else ""); n = len(r["sources"])
         if r["route"] == "waiting": return out({**r, "from": "GPT, after your yes"})
         if not (img or c.get("data") or PRIVATE.search(q)): PAST[agent] = past[-3:] + [(q, hands(r["say"]), time.time())]
         r["say"] = hands(r["say"], bool(MARKET.search(q)) or bool(img)); return out({**r, "kind": kind, "from": " · ".join(x for x in (label, r["model"], (f"{n} web page{'s' * (n > 1)}" + ("" if r.get("cited", True) else " looked at")) if n else "from what it knows, not checked on the web" if kind == "web" else "") if x)})

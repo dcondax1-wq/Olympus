@@ -44,7 +44,7 @@ def zone():
 def label(r):
     """a name with what tells it apart from another with the same name"""
     start = r.get("start"); x = dt.datetime.fromisoformat(start).astimezone() if start and len(start) > 10 else None
-    more = [store.nice(x, "%a %b %d, %I:%M %p") if x else "", "with " + ", ".join(r["with"]) if r.get("with") else "", r.get("company") or "", r["client"] if r.get("client") and r["kind"] not in ("contact", "event") else "", r.get("path", "").replace("\\", "/").rsplit("/", 2)[-2:-1][0] if r["kind"] == "file" and r.get("path", "").count("/") > 1 else ""]
+    more = [store.nice(x, "%a %b %d, %I:%M %p") if x else "", "with " + ", ".join(r["with"]) if r.get("with") else "", "" if str(r.get("company")).startswith("company_") else r.get("company") or r.get("town") or "", r["client"] if r.get("client") and r["kind"] not in ("contact", "event") else "", r.get("path", "").replace("\\", "/").rsplit("/", 2)[-2:-1][0] if r["kind"] == "file" and r.get("path", "").count("/") > 1 else ""]
     return f"{missions.name(r)}" + (f" ({'; '.join(m for m in more if m)})" if any(more) else "")
 
 
