@@ -20,6 +20,7 @@ const HANDS = /\bphrase\b|START_BOT|\bby hand\b|\barm (it|the|your)\b|place (a|1
   await new Promise((g) => srv.listen(0, '127.0.0.1', g)); const O = 'http://127.0.0.1:' + srv.address().port, br = await pw.chromium.launch();
   async function open(pg, o = {}) {
     const c = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: o.rm ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
+    await c.addInitScript(() => { try { localStorage.setItem('jarvis.look', 'room'); } catch (e) {} });   /* the reactor opens first since 12-29; this file is about the room */
     await c.route('**/*', (r) => { const u = r.request().url();
       if (o.live && u.startsWith('https://ntfy.sh/')) { const t = LIVE / 1000 - 120, d = JSON.parse(JSON.stringify(POST)); for (const b of [d, d.reporter, d.pc_verdict, d.pc]) if (b) b.t = t; return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ id: 'x', time: t, event: 'message', topic: 't', message: JSON.stringify(d) }) + '\n' }); }
       if (!u.startsWith(O)) return r.abort(); const k = new URL(u).pathname.slice(1); if (o.live && k === 'home.json') return r.fulfill({ contentType: 'application/json', body: fs.readFileSync(path.join(HERE, 'fixtures', 'truth', 'site', 'home.json'), 'utf8') }); if (o.live && k === 'status_feed.json') return r.fulfill({ contentType: 'application/json', body: '{"ntfy":"https://ntfy.sh","topic":"t"}' });

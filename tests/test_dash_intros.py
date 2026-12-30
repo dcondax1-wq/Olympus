@@ -165,7 +165,10 @@ def films_browser():
                         p.wait_for_function(f"!({on})", timeout=1500, polling=30)
                     else:
                         p.wait_for_function(f"!({on})", timeout=9000, polling=30)
-                    p.wait_for_timeout(750)
+                    try:
+                        p.wait_for_function("!document.querySelector('.oly-intro, .dt-intro')", timeout=5000, polling=30)      # gone by itself; how fast depends on the machine (no graphics card here: 1-2 s)
+                    except Exception:
+                        pass
                     left = p.evaluate("document.querySelectorAll('.oly-intro, .dt-intro').length")
                     check(f"g. {t}: the film plays ({by}), one tap leaves it on, it ends and the page is back with nothing left over", still and left == 0, (still, left))
                 except Exception as e:

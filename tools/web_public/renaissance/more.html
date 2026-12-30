@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* which JARVIS he sees: the command room, or the reactor (the November look, owner 2026-12-29). ?look=reactor / ?look=room, kept on this device; the switch is in Settings below */
-(function(){try{var m=/[?&]look=(reactor|room)\b/.exec(location.search),L=localStorage;if(m)L.setItem("jarvis.look",m[1]);if((m?m[1]:L.getItem("jarvis.look"))==="reactor")document.documentElement.dataset.look="reactor";}catch(e){}})();</script>
+<script>/* which JARVIS he sees: the reactor (his October 7 one; opens first since 12-29, owner: "B should appear"), or the command room. ?look=reactor / ?look=room, kept on this device; the switch is in Settings below */
+(function(){var m=/[?&]look=(reactor|room)\b/.exec(location.search),k=m&&m[1];try{if(k)localStorage.setItem("jarvis.look",k);else k=localStorage.getItem("jarvis.look");}catch(e){}if(k!=="room")document.documentElement.dataset.look="reactor";})();</script>
 <script>/* on a computer JARVIS is the supercomputer, full screen (owner 2026-12-25); ?room=1 = this room and its settings; the reactor has its own wide page */
 (function(){try{if(top===self&&document.documentElement.dataset.look!=="reactor"&&matchMedia("(min-width:1021px) and (hover:hover) and (pointer:fine)").matches&&!/[?&]room=1/.test(location.search))location.replace("super.html"+location.search);}catch(e){}})();</script>
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
@@ -179,7 +179,7 @@
 <script type="module" src="../jarvis/answers.js?v=23"></script>
 <script src="hs.js?v=2"></script>
 <script src="jarvis-room.js?v=1" defer></script><!-- the command room's engine: window.ROOM -->
-<script src="jarvis-reactor.js?v=2" defer></script><!-- the reactor look's engine: takes over ROOM.mount when it is on -->
+<script src="jarvis-reactor.js?v=3" defer></script><!-- the reactor look's engine: takes over ROOM.mount when it is on -->
 <script type="module" src="jarvis-ask.js?v=3"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
 <script type="module" src="jarvis-home.js?v=12"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>

@@ -9,7 +9,7 @@
  *                  answer   the core goes small to the top and throws the picture on a pane of light, the words start under it
  *                  a computer: the same parts hang left and right as live screens instead of circling
  * The core is jarvis/core-visual.js with { hud: true } (three.js; without WebGL its flat 2D core). The pictures are the monitors' own draw() and
- * ROOM.paint, in the room's three inks, tinted here. On only when <html data-look="reactor"> (more.html's head: ?look=reactor, or the switch in Settings).
+ * ROOM.paint, in the room's three inks, tinted here. On when <html data-look="reactor"> (more.html's head: the default; ?look=room or the switch in Settings = the room).
  * 12-29 evening, from the real pictures of October (docs: the lead's STATE): the sky behind = reactor-scene.js (globe, dust, floor), the core = design "nexus",
  * the ring says CPU / RAM / DISK / POWER of the computer (reactor-stats.js; none = "computer not connected"), a computer also gets SYSTEM CORE (reactor-panels.js).
  * Black ground; violet and lilac are light, never paint. Nothing follows the gyro, nothing flashes. Test: tests/test_jarvis_reactor.cjs */
