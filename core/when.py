@@ -2,7 +2,7 @@
 
     at("next friday at nine")      -> When(start, end, day=False, words="next friday at nine")      None when no time is said
     minutes("an hour and a half")  -> 90                                                            None when no length is said
-    say(start)                     -> "Friday 8 January, 9:00 AM"   what is always said back, so a wrong guess is seen at once
+    say(start)                     -> "Friday, January 8, 9:00 AM"  what is always said back, so a wrong guess is seen at once
 
 "at nine" without AM or PM is the working day's nine: 7 to 11 = morning, 12 to 6 = afternoon. "next friday" = the Friday of next week, "friday" = the coming one."""
 import collections, datetime as dt, re, zoneinfo
@@ -112,7 +112,7 @@ def at(text, now=None):
 
 def say(t, clock=True):
     t = t if isinstance(t, dt.datetime) else dt.datetime.fromtimestamp(t).astimezone(); y = "" if t.year == dt.date.today().year or abs((t.date() - dt.date.today()).days) < 60 else f" {t.year}"
-    return f"{t:%A} {t.day} {t:%B}{y}" + (f", {t.hour % 12 or 12}:{t:%M} {'AM' if t.hour < 12 else 'PM'}" if clock else "")
+    return f"{t:%A}, {t:%B} {t.day}{y and ',' + y}" + (f", {t.hour % 12 or 12}:{t:%M} {'AM' if t.hour < 12 else 'PM'}" if clock else "")
 def length(n): h, m = divmod(round(n), 60); return " ".join(x for x in (f"{h} hour{'s' * (h != 1)}" if h else "", f"{m} minutes" if m or not h else "") if x)
 
 

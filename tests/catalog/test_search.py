@@ -108,5 +108,12 @@ class Search(Case):
     def test_J120_normal(self): self.file("Terms.md", "Two revisions agreed."); self.read(); say("find revisions"); r = self.ok(say("Save these results as a research packet."), "Saved"); t = pathlib.Path(r["path"]).read_text(encoding="utf-8"); self.assertIn("Terms.md", t); self.assertIn("> Two revisions agreed.", t); self.assertIn(str(dt.date.today().year), t); self.assertIn(str(self.g), t)
     def test_J120_edge(self): P("note", title="Private revision deal", text="revisions for a friend", restricted=True); say("find revisions"); r = self.ok(say("Save these results as a research packet."), "left out"); self.assertNotIn("friend", r["text"]); self.assertIn("left out", r["text"]); self.assertNotIn("Private revision deal", r["text"])
 
+    def test_years_of_the_same_words(self):
+        """a thousand newer records with the same words do not push out the old one that is called so"""
+        old = P("note", title="Garden invoice", text="The garden invoice of the first year.")
+        with store.db(): [P("note", title=f"Page {i}", text=f"walk lamp garden table {i} paint invoice door fence and much more of it") for i in range(1000)]
+        r = self.ok(say("find garden invoice")); self.assertEqual(old["id"], r["items"][0]["id"]); self.assertLessEqual(len(r["items"]), 30); store.drop(old["id"]); self.assertNotEqual(old["id"], say("find garden invoice")["items"][0]["id"])
+        store.put("note", {"text": "nothing any more"}, id=r["items"][1]["id"]); self.assertNotIn(r["items"][1]["id"], [x["id"] for x in say("find garden invoice")["items"]], "a changed record is found by its new words only")
+
 
 if __name__ == "__main__": unittest.main()

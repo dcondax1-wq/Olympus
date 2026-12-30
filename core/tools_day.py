@@ -5,7 +5,7 @@ from . import connections as C, store, tools_accounts as A, when as clock
 from .tools import Refused, tool
 
 PLAN, TEXT, DAY = "Planning", {"type": "string", "maxLength": 300}, 86400
-CLOCK = lambda t: clock.say(t).split(", ")[1]
+CLOCK = lambda t: clock.say(t).split(", ")[-1]
 _words = lambda s: {w for w in re.findall(r"[a-z0-9]+", (s or "").lower()) if len(w) > 2 and w not in ("the", "for", "and", "with", "this", "that", "client", "meeting", "call", "appointment", "next", "today", "tomorrow", "project", "check")}
 which = lambda what, L: {"ok": False, "kind": "which", "say": f"Which {what}: " + ", or ".join(x[1] for x in L[:4]) + "?", "options": [{"id": i, "title": t} for i, t in L], "choices": [{"id": i, "title": t} for i, t in L]}
 
