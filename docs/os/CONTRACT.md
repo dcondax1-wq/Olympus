@@ -8,7 +8,9 @@ store and the registry, no second database, no framework, no build step, no wrap
 | `core/store.py` | records, revisions, links, log, search, settings in `~/.olympus/core.db` | lead (frozen API) |
 | `core/tools.py` | `@tool`, input checks, levels read / write / ask, one-time approvals, stop switch | lead (frozen API) |
 | `core/missions.py` | goal -> steps -> queue, checkpoint, pause / resume / cancel, handoff, schedule, budget, morning brief | lead |
-| `core/brain.py` | words -> intent -> tool or mission; open questions -> Claude Code / GPT on this computer | lead |
+| `core/intent.py` | words -> tool call or mission (rules first, no cost) | lead |
+| `core/brain.py`, `core/tools_sim.py`, `os/jarvis-plus.js` | any open question -> Claude Code / GPT / the owner's free key on this computer; simulations; clap, voice, look at my screen | lane mind |
+| `renaissance/jarvis-reactor.*`, `jarvis/core-visual.js` | the real October reactor and background, with the computer's stats around it | lane reactor |
 | `core/server.py` | the API below + the Olympus pages on the same address, so every page can talk to the core | lead |
 | `core/tools_mac.py` | the Mac bridge: apps, rooms, folders, focus, screen, computer stats, clap wake | lane mac |
 | `core/tools_org.py`, `core/clean_mac.py`, `core/connections.py` | inventory, cleanup preview / run / undo, connections, calendar / mail / files adapters, today | lanes org, accounts |
