@@ -115,7 +115,7 @@ async function loadData(ms) {
   /* framed over a page that runs ren-live.js (same origin): its numbers (window.REN, once its module is in), never a second load in here */
   let pageRuns = false, R = null;
   try { pageRuns = FRAMED && !!(W.parent.REN || W.parent.document.querySelector('script[src*="ren-live"]')); } catch (e) { /* other origin */ }
-  if (!pageRuns) { try { await import('../ren-live.js?v=d22'); R = W.REN; } catch (e) { return null; } if (!R || !R.last) return null; }
+  if (!pageRuns) { try { await import('../ren-live.js?v=d23'); R = W.REN; } catch (e) { return null; } if (!R || !R.last) return null; }
   const lastOf = () => { try { const X = pageRuns ? W.parent.REN : R; return X ? X.last : null; } catch (e) { return null; } };
   return new Promise((res) => {
     let n = 0; const lim = Math.ceil(ms / 50);

@@ -175,10 +175,10 @@
     } catch (e) { /* */ }
   }
   var base = (D.currentScript && D.currentScript.src) || L.href;
-  if (H.hasAttribute('data-oc') && !D.body) load('chrome.js?v=25', true);
-  load('feel.js?v=21', api.kind === 'pop' || api.kind === 'tab');
+  if (H.hasAttribute('data-oc') && !D.body) load('chrome.js?v=26', true);
+  load('feel.js?v=22', api.kind === 'pop' || api.kind === 'tab');
   /* JARVIS on every page (anywhere.js keeps the list without him), in an idle moment */
-  function ask() { setTimeout(function () { (W.requestIdleCallback || setTimeout)(function () { load('../jarvis/anywhere.js?v=21'); }, { timeout: 3000 }); }, 700); }
+  function ask() { setTimeout(function () { (W.requestIdleCallback || setTimeout)(function () { load('../jarvis/anywhere.js?v=22'); }, { timeout: 3000 }); }, 700); }
   /* his work into his own Obsidian */
   if (!W.OLYMPUS_KEY && L.protocol !== 'file:') load('os/journal.js?v=2');
   if (D.readyState === 'complete') ask(); else W.addEventListener('load', ask);
