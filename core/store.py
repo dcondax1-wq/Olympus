@@ -16,7 +16,7 @@ CREATE TABLE links(a TEXT, b TEXT, rel TEXT, at REAL, PRIMARY KEY(a, b, rel));
 CREATE TABLE log(n INTEGER PRIMARY KEY AUTOINCREMENT, at REAL, agent TEXT, what TEXT, ref TEXT, level TEXT, data TEXT);
 CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE VIRTUAL TABLE words USING fts5(id UNINDEXED, text, tokenize='porter unicode61');
-"""]                                                    # append only: entry n+1 upgrades a file made by entry n
+""", "CREATE TABLE arrived(id TEXT PRIMARY KEY, at REAL, who TEXT, rev INTEGER);"]                                                    # append only: entry n+1 upgrades a file made by entry n
 SECRET = re.compile(r"(sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AIza[\w-]{30,}|AQ\.[\w-]{20,}|xox[abprs]-[\w-]{10,}|AKIA\w{16}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|"
                     r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)|(?i:(?:api[_-]?key|token|secret|password|authorization)[\"']?\s*[:=]\s*[\"']?(?:bearer\s+)?)[^\s\"',}]{8,})")
 _local, hush = threading.local(), False                   # hush: a temporary conversation is on, so the log says that something happened, not what
@@ -149,6 +149,25 @@ def drop(id):
     with db() as c:
         r = c.execute("SELECT kind, rev FROM records WHERE id=? AND gone IS NULL", (id,)).fetchone(); c.execute("UPDATE records SET gone=? WHERE id=?", (time.time(), id))
         if r: _touch(r["kind"], id, -1, r["rev"])
+
+
+def merge(x, who="", base=0):
+    """a record from his other device (core/sync.py) -> (its id here, "new" | "changed" | "same" | "away", the fields he wrote himself on both sides). The newest edit wins; what he
+    wrote himself wins over what a program wrote; nothing is deleted, and the version that loses stays in the history. Both sides come to the same record, whoever goes first"""
+    J = lambda v: json.dumps(v, sort_keys=True); data, theirs = x["data"], set(x["mine"])
+    with db() as c:
+        old = c.execute("SELECT * FROM records WHERE id=?", (x["id"],)).fetchone() or (c.execute("SELECT * FROM records WHERE kind=? AND scope='real' AND client=? AND key=?", (x["kind"], x["client"], x["key"])).fetchone() if x["key"] is not None else None)
+        if not old:
+            c.execute("INSERT INTO records VALUES(?,?,?,'real',?,?,?,?,?,1,NULL,?,?)", (x["id"], x["kind"], x["key"], x["client"], x["source"], x["by"], x["made"], x["at"], J(sorted(theirs)), json.dumps(data))); id, new, rev, state, clash = x["id"], data, 1, "new", []
+        else:
+            id, was, mine = old["id"], json.loads(old["data"]), set(json.loads(old["mine"])); clash = []
+            if old["gone"]: return id, "away", []
+            ours = (old["at"], J(was)) >= (x["at"], J(data)); win, lose, wm, lm = (was, data, mine, theirs) if ours else (data, was, theirs, mine); new = {**lose, **win, **{k: lose[k] for k in lm - wm if k in lose}}
+            if min(old["at"], x["at"]) > base: clash = [(k, was[k], data[k]) for k in sorted(mine & theirs) if k in was and k in data and was[k] != data[k]]
+            if J(new) == J(was): c.execute("UPDATE records SET mine=? WHERE id=?", (J(sorted(mine | theirs)), id)); return id, "same", clash
+            c.execute("INSERT INTO revisions VALUES(?,?,?,?,?)", (id, old["rev"], old["by"], old["at"], old["data"])); rev, state = old["rev"] + 1, "changed"
+            c.execute("UPDATE records SET data=?, mine=?, rev=?, at=?, by=? WHERE id=?", (json.dumps(new), J(sorted(mine | theirs)), rev, max(old["at"], x["at"]), old["by"] if ours else x["by"], id))
+        c.execute("INSERT OR REPLACE INTO arrived VALUES(?,?,?,?)", (id, time.time(), who if J(new) == J(data) else "", rev)); c.execute("DELETE FROM words WHERE id=?", (id,)); c.execute("INSERT INTO words VALUES(?,?)", (id, f"{x['kind']} {_words(new)}")); return id, state, clash
 
 
 def purge(id):

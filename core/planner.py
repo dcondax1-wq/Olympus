@@ -247,7 +247,7 @@ def answer(agent, text, page=False):
     store.log(agent, f"Answered a question ({out.get('route', 'none')})", ms=round((time.time() - t0) * 1000)); return out
 
 
-def run(name, args, agent): return {**tools.call(name, args, agent), "did": name}, {"tool": name, "args": args}
+def run(name, args, agent): tools.asked(name, args); return {**tools.call(name, args, agent), "did": name}, {"tool": name, "args": args}
 
 
 def only_time(t):
