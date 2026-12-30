@@ -42,7 +42,7 @@ addEventListener('online', said); addEventListener('offline', said);
 const P = {}; { const fh = $('jfacts'); for (const k of ['z', 'a', 'b', 'n', 'p']) { const p = el('div', 'jhud-p'), l = el('span', 'jhud-pl'), v = el('b', 'jhud-pv'), s = el('span', 'jhud-ps'); p.dataset.k = k; p.append(l, v, s); if (k === 'p') p.hidden = true; fh.append(p); P[k] = { p, l, v, s }; } }
 /** his own pause is no accident: a silent PC or a stopped bot reads PAUSED, calm. Red stays for a keep-alive trade that comes due while the PC says nothing */
 let rested = null; const calmed = (d) => { const b = rested && rested.paused && d.arcs.find((x) => x.k === 'b'); if (!b || !/^(DOWN|NT CLOSED|PC OFF|—)$/.test(b.big)) return d; const due = b.tone === 'bad' && rested.due !== null && rested.due <= 1; return { ...d, arcs: d.arcs.map((x) => (x !== b ? x : due ? { ...b, big: 'TRADE DUE', sub: `${rested.day}, PC silent`, tone: 'bad' } : { ...b, big: 'PAUSED', sub: `until ${rested.until}`, tone: 'off' })) }; };
-const askPause = () => import('./jarvis-screens.js?v=13').then((m) => m.pause()).then((p) => { rested = p; if (raw0) { setData(raw0); dispatchEvent(new Event('jarvis:numbers')); } }).catch(() => { /* the plain words stay */ }); let raw0 = null;
+const askPause = () => import('./jarvis-screens.js?v=14').then((m) => m.pause()).then((p) => { rested = p; if (raw0) { setData(raw0); dispatchEvent(new Event('jarvis:numbers')); } }).catch(() => { /* the plain words stay */ }); let raw0 = null;
 function setData(d) {
   if (!d || !Array.isArray(d.arcs)) return; raw0 = d; d = calmed(d); H.data = d; let rest = 0;
   for (const a of d.arcs) { const p = P[a.k]; if (p) { p.l.textContent = a.label; p.v.textContent = a.big; p.s.textContent = a.sub; p.p.dataset.tone = a.tone; } if (a.k === 'b') rest = a.tone === 'off' || /PAUSED|OFF|CLOSED/.test(a.big) ? 1 : 0; }
@@ -57,7 +57,7 @@ host.dataset.motion = H.motion;
 let scr = null, scrAt = 0, scrT = 0;
 async function walls() {
   if (Date.now() - scrAt < 4000) { clearTimeout(scrT); scrT = setTimeout(walls, 4200); return; } scrAt = Date.now();
-  if (!scr) scr = await import('./jarvis-screens.js?v=13').catch(() => null); if (!scr) return;
+  if (!scr) scr = await import('./jarvis-screens.js?v=14').catch(() => null); if (!scr) return;
   try { list = (await scr.screens()) || []; } catch (e) { return; }
   if (room) { try { room.screens(list); } catch (e) { /* bare glass */ } } const U = $('mons'), open = $('mon'); U.textContent = '';
   list.forEach((s) => { const li = el('li'), b = el('button'); b.type = 'button'; b.append(el('b', '', s.name)); if (s.say) b.append(el('span', '', s.say)); b.addEventListener('click', () => tapped(s.id)); li.append(b); U.append(li); });
