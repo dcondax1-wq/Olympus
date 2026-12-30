@@ -12,7 +12,7 @@ _day = lambda t: store.nice(dt.datetime.fromtimestamp(t), "%A, %b %d %Y, %I:%M %
 
 def mine(words="", states=missions.OPEN + ("paused",), what="mission"):
     """the mission his words mean: by name, or the newest one in one of these states"""
-    w = re.sub(r"\b(?:the|my|this|that|plan|mission|interrupted|running|stopped|last|it)\b", " ", words or "", flags=re.I).strip(" .!?"); L = [m for m in store.find("mission", limit=300) if m["status"] in states and m["source"] != "schedule"]; W = context.words(w)
+    states = ("paused",) if re.search(r"\bpaused\b", words or "", re.I) else states; w = re.sub(r"\b(?:the|my|this|that|plan|mission|interrupted|running|stopped|paused|unfinished|last|it)\b", " ", words or "", flags=re.I).strip(" .!?"); L = [m for m in store.find("mission", limit=300) if m["status"] in states and m["source"] != "schedule"]; W = context.words(w)
     if W: L = [m for m in L if all(any(x.startswith(y[:6]) for x in context.words(f"{m['title']} {m['goal']} " + " ".join(s["say"] for s in m["steps"]))) for y in W)]
     if not L: raise Refused(f"I found no {what} like \"{w}\"." if w else f"There is no {what} for that right now.", "bad_input")
     return L[0]
@@ -57,7 +57,7 @@ def mission_stop(ctx, mission):
     return {"say": f"Stopped: {m['title']}." + (f" {air[0]} was still in the air; its answer will be thrown away." if air else ""), "mission": m}
 
 
-@tool("mission_resume", "Go on with a mission that was interrupted, from its last good step", G, "write", {"mission": T}, hear=[r"^(?:resume|continue|go on with|carry on with) (?:my |the )?(?P<mission>(?:interrupted|stopped|paused|unfinished) .+?)[.!]?$", r"^(?:resume|continue)[.!]?$"])
+@tool("mission_resume", "Go on with a mission that was interrupted, from its last good step", G, "write", {"mission": T}, hear=[r"^(?:resume|continue|go on with|carry on with) (?:my |the )?(?P<mission>(?:interrupted|stopped|paused|unfinished) .+?)[.!]?$", r"^(?:resume|continue)(?: (?:this|that|it|the|my)(?: mission)?)?[.!]?$"])
 def mission_resume(ctx, mission=""):
     m, again = plans.resume(mine(mission, ("paused", "partly", "failed", "waiting", "queued"))["id"]); d = [s for s in m["steps"] if s["status"] == "done"]; return {"say": f"Going on with {m['title']}: {len(d)} of {len(m['steps'])} steps were done" + (f", the last one: {(d[-1]['say'] or d[-1]['tool'])}" if d else "") + "." + (f" {', '.join(s['say'] or s['tool'] for s in again)} was only half saved, so it runs again." if again else ""), "mission": m}
 
