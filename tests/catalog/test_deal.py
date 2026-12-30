@@ -73,6 +73,8 @@ class Deal(Case):
         t = self.ok(say("write the agreement for cedar for the call engine"))["paper"]["text"]; self.assertIn("At least 3 months", t); self.assertNotIn("12 months from launch day, then", t)
     def test_quote(self):
         r = self.ok(say("write a quote for a roofer for the 3d site"), "$2,500", "$79 a month"); self.assertIn("[BUSINESS NAME]", r["paper"]["to"]); self.assertIn("[DAY]", r["paper"]["text"], "how long it is good is his to say"); self.assertIn("starter", say("write a quote for cedar for the new site").get("say", "").lower() + "starter")
+    def test_quote_for_his_own_price(self):
+        r = self.ok(say("write a quote for cedar for 900 dollars"), "$900"); self.assertEqual("$900", r["paper"]["total"]); self.assertNotIn("a month", r["paper"]["text"]); self.assertIn("starter, 3D or call engine", say("write a quote for harbor bakes")["say"]); self.ok(say("the 3d one"), "$2,500")
     def test_receipt(self):
         self.ok(say("Cedar paid me $750")); r = self.ok(say("make a receipt for 750 from cedar"), "$750"); self.assertNotIn("not on file", r["say"]); self.assertEqual(1, len(MO.pays()))
         self.ok(say("make a receipt for 90 from harbor bakes"), "not on file yet"); self.assertEqual(1, len(MO.pays()), "a receipt writes no money down")
@@ -88,6 +90,16 @@ class Deal(Case):
         r = say("harbor bakes paid the deposit"); self.assertIn("How much came in", r["say"]); self.assertEqual(0, len(MO.pays())); self.ok(say("750"), "$750 from Harbor Bakes")
     def test_noted_by_hand_is_not_a_second_invoice(self):
         self.ok(say("make an invoice for cedar for $500")); self.ok(say("I sent Cedar an invoice for $500")); self.assertEqual(1, len(get("invoice"))); self.ok(say("Who owes me money?"), "$500 is open")
+
+    def test_a_draft_can_change_or_go(self):
+        r = self.ok(say("make an invoice for cedar 500")); self.ok(say("make it 600"), "$600"); self.ok(say("the invoice should be due Friday"), "Changed"); i = store.get(r["draft"]); self.assertEqual((60000, 4, [["Website work", 600]]), (i["cents"], dt.date.fromisoformat(i["due"]).weekday(), [list(x) for x in i["lines"]])); self.assertIn("number", say("send the invoice to cedar")["paper"]["text"].lower())
+        self.ok(say("delete the invoice"), "free again"); self.assertEqual([], self.inv()); self.ok(say("undo that")); self.assertEqual(1, len(self.inv())); self.ok(say("I sent the invoice")); self.assertIn("is out already", say("change the invoice to 900")["say"]); self.ok(say("delete the invoice"), "keeps its number"); self.assertEqual("void", self.inv()[0]["status"])
+    def test_half_of_a_plain_invoice(self):
+        self.ok(say("make an invoice for cedar 1200")); r = say("cedar paid the deposit"); self.assertIn("in one go", r["say"]); self.ok(say("500"), "$500"); self.ok(say("make an invoice for harbor bakes 400")); self.ok(say("harbor bakes paid half"), "$200", "Still open: $200")
+    def test_everyday_words(self):
+        for q, t in (("I need an invoice for cedar for 400", "invoice_make"), ("I need a contract", "agreement_make"), ("Who has not paid?", "debts_show"), ("how much is the deposit", "deposit_show"), ("how do I send an invoice", "paper_how"), ("cedar signed", "yes_plan"), ("we got a new client", "yes_plan"), ("change my business name to Peak Pages", "business_set"), ("write a payment reminder to cedar", "pay_reminder"), ("make a receipt for cedar", "receipt_make"), ("write a quote for cedar", "quote_make")): self.assertEqual((t, False), (planner.can(q)["tool"], planner.can(q)["weak"]), q)
+        for q in ("make it 7 pm", "she signed", "print this", "send the report to Sam", "make it shorter"): self.assertNotIn(planner.can(q)["tool"], ("invoice_change", "yes_plan", "paper_show", "invoice_make"), q)
+        self.ok(say("how much is the deposit"), "$750", "$1,250", "$250"); self.assertFalse(say("make a receipt")["ok"]); self.ok(say("Cedar paid me $90")); self.ok(say("make a receipt"), "Cedar", "$90"); r = say("my address is 12 Example Road, Sampletown"); self.assertEqual([], get("business")); self.assertIn("Shall I put", r["say"]); self.ok(say("yes"), "12 Example Road")
 
     # ---- they said yes
     def test_yes_is_one_plan_he_sees_first(self):
