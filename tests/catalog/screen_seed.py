@@ -1,0 +1,65 @@
+"""Records for the views of the JARVIS screen (test_views.cjs): one small invented case per view, on top of kit.world(). Each function returns what the test needs to know."""
+import datetime as dt, json, os, pathlib, time
+from core import connections as C, missions, store, tools
+from tests.catalog import kit
+P = store.put; day = lambda n=0: str(dt.date.today() + dt.timedelta(n)); at = lambda **k: (dt.datetime.now().astimezone() + dt.timedelta(**k)).isoformat(timespec="minutes")
+
+
+def boxes():
+    C.pulse("gmail:agency", account="hello@agency.example"); C.pulse("gmail:personal", account="me@home.example")
+    for n, t in (("agency", "The Agency\n555-0100"), ("personal", "Me")): P("rule", {"title": f"Signature {n}", "about": "signature", "name": n, "text": t}, key=f"signature {n}")
+def mail():
+    """a draft with two claims, each with the page it was read on; two versions"""
+    boxes(); L = P("lead", {"name": "Lowgear Cycle Repair", "status": "contacted", "email": "shop@lowgear.example"}, key="lowgear lead", client="lowgear")
+    a = P("observation", {"title": "No online booking", "fact": "The page has no way to book a repair online.", "url": "https://lowgear.example/services", "checked": day(-1)}, key="lowgear booking", client="lowgear"); b = P("observation", {"title": "Hours", "fact": "The hours page still shows last winter's times.", "url": "https://lowgear.example/hours", "checked": day(-1)}, key="lowgear hours", client="lowgear")
+    d = P("draft", {"title": "First email to Lowgear", "type": "mail", "status": "draft", "to": "shop@lowgear.example", "subject": "Booking repairs online", "body": "Hi there,\n\nI looked at your page. People cannot book a repair online yet.\nWould a short example help?", "attachments": [{"name": "Lowgear example.png"}], "box": "agency", "lead": L["id"], "evidence": [a["id"], b["id"]]}, key="lowgear mail", client="lowgear", by="jarvis")
+    store.link(d["id"], L["id"], "for"); time.sleep(0.02)
+    d = P("draft", {"body": "Hi there,\n\nI looked at your page. People cannot book a repair online yet, and the hours page still shows last winter's times.\nMay I send you a short example?", "attachments": [{"name": "Lowgear example v2.png"}]}, id=d["id"], by="jarvis"); return {"draft": d["id"], "a": a["id"], "b": b["id"], "lead": L["id"]}
+def approve_mail(id):
+    P("approval", {"title": "Send the email", "status": "yes", "tool": "mail_send", "args": {"draft": id}, "answered": time.time()}); time.sleep(0.02); return True
+def thread():
+    boxes(); t = kit.mail("Photos for the page", ("Maya Cole <maya@garden.example>", "Hi, can you send me the list of photos you need?", 50), ("me", "Sure: the shop from outside, the team, and three finished jobs.", 48))
+    k = P("task", {"title": "Ask Maya again about the photos", "status": "open", "due": at(days=2), "until_reply": t["id"], "why": "She has not answered yet"}, key="ask maya photos", client="garden"); return {"thread": t["id"], "task": k["id"]}
+def reply():
+    """Maya answers: the waiting reminder closes by itself, through the real import"""
+    kit.mail("Photos for the page", ("Maya Cole <maya@garden.example>", "Hi, can you send me the list of photos you need?", 50), ("me", "Sure: the shop from outside, the team, and three finished jobs.", 48), ("Maya Cole <maya@garden.example>", "Here they are, seven photos.", 0.01)); return True
+def posts():
+    X = [("Before and after: the oak table", "instagram", day(1) + "T17:00", "draft"), ("Three questions before you order a kitchen", "facebook", day(3) + "T10:00", "draft"), ("The workshop in one minute", "tiktok", day(3) + "T19:30", "draft"), ("How we oil a counter", "instagram", "", "draft")]
+    return [P("draft", {"title": t, "text": t + ". Invented words for a post.", "type": "post", "platform": p, "handle": "@cedar.example", "when": w, "status": s}, key=t, client="cedar")["id"] for t, p, w, s in X]
+def money():
+    m = day()[:7]; X = [("2x website, first half", "Garden & Stone", 90000, 2640, "settled", "02", "inv-1"), ("Website care", "Lund Dental", 7900, 259, "settled", "05", "inv-2"), ("Hosting", "Hosting", -1400, 0, "settled", "07", "h-1"), ("Website, first half", "Cedar Kitchens", 60000, 0, "pending", "28", "inv-3")]
+    for t, w, c, f, s, d, ref in X: P("payment", {"title": t, "who": w, "cents": c, "fee": f, "currency": "USD", "status": s, "date": f"{m}-{d}", "file": "payments.csv", "ref": ref}, key=f"csv {ref}", source="payments.csv")
+    return True
+def twice():
+    """the same receipt read a second time from another file: the same key, so it stays one payment"""
+    P("payment", {"title": "Website care", "who": "Lund Dental", "cents": 7900, "fee": 259, "currency": "USD", "status": "settled", "date": day()[:7] + "-05", "file": "payments again.csv", "ref": "inv-2"}, key="csv inv-2", source="payments.csv"); return True
+def runs():
+    s = P("schedule", {"title": "Morning brief", "steps": [], "when": {"every": "day", "at": "07:00"}, "agent": "jarvis", "on": True, "last": time.time()}, key="morning brief"); b = P("schedule", {"title": "Check the leads", "steps": [], "when": {"every": "day", "at": "09:00"}, "agent": "edith", "on": True, "last": time.time()}, key="check leads"); n = time.time(); ago = lambda h: int(n - h * 3600)
+    def one(s, t, st, ans, made=None, **k):
+        r = P("mission", {"title": s["title"], "status": st, "steps": [], "answer": ans, "agent": s["agent"], "goal": "", **k}, key=f"{s['id']}:{t}", source="schedule")
+        with store.db() as c: c.execute("UPDATE records SET made=? WHERE id=?", (made or t + 20, r["id"]))
+        return r
+    one(s, ago(26), "done", "Two meetings, one promise due."); one(b, ago(22), "partly", "Eleven of twelve leads were checked."); late = one(b, ago(9), "done", "Twelve leads, two new.", made=n - 3600, late=3); return {"late": late["id"], "s": s["id"]}
+def costs():
+    S = lambda i, say, tool, **out: {**missions.step(i, tool, {}, say=say), "state": "done", "tries": 1, "out": {"say": "Done.", **out}}
+    P("mission", {"title": "Rewrite the service page", "status": "done", "agent": "edith", "goal": "", "answer": "", "steps": [S("a", "Ask GPT for a review", "gpt_ask", model="gpt-5.5", usage={"input_tokens": 4200, "output_tokens": 900}, cost=0.0321, route="api"), S("b", "Second look", "gpt_ask", model="a new model", usage={"input_tokens": 1800, "output_tokens": 300}, route="api")]}, key="cost 1")
+    P("mission", {"title": "Compare three rivals", "status": "done", "agent": "edith", "goal": "", "answer": "", "steps": [S("a", "Claude reads the pages", "ask_anything", model="Claude", usage={"input_tokens": 9000, "output_tokens": 1200}, route="claude")]}, key="cost 2"); return True
+def trades(stale=False):
+    """one invented paper day: a signal, two fills, the way out; two bots on NQ, one on ES"""
+    from friday import journal as J, venues
+    n = time.time(); v = venues.get("futures"); base = n - 3 * 3600; e = lambda ty, t, **k: J.event(ty, base + t, k.pop("source", "paper.log"), "paper", acct=k.pop("acct", "PAPER-1"), bot=k.pop("bot", "Paper bot A"), instrument=k.pop("instrument", "MNQ"), **k)
+    E = [e("quote", 0, by="feed", source="NinjaTrader", bot="", acct="", last=21000.25), e("decision", 60, side="buy", qty=2, entry=21001, stop=20990, target=21040, why="Swept the low, came back", decision="d1"), e("order", 61, side="buy", qty=2, kind="limit", decision="d1", order="o1", by="bot"),
+         e("fill", 65, side="buy", qty=1, price=21001, fee=0.6, fill="f1", order="o1", decision="d1", by="broker"), e("fill", 70, side="buy", qty=1, price=21001.5, fee=0.6, fill="f2", order="o1", decision="d1", by="broker"), e("fill", 900, side="sell", qty=2, price=21040, fee=1.2, fill="f3", order="o2", decision="d1", by="broker"),
+         e("beat", 1000, bot="Paper bot B", acct="PAPER-2"), e("beat", 1000, bot="Paper bot C", acct="PAPER-3", instrument="MES"), e("quote", 3 * 3600 - 30, by="feed", source="NinjaTrader", bot="", acct="", instrument="MES", last=5900.5), e("quote", (3 * 3600 - (3000 if stale else 20)), by="feed", source="NinjaTrader", bot="", acct="", last=21012)]
+    if stale: E.append(e("down", 3 * 3600 - 2900, by="feed", source="NinjaTrader", bot="", acct="", why="The connection was cut"))
+    J.add(E, "real"); return {"n": len(E)}
+def deadlines():
+    a = P("task", {"title": "Garden site goes live", "status": "open", "due": day(4) + "T17:00", "why": "From the call", "room": "agency"}, key="garden live task", client="garden", source="call:1"); b = P("decision", {"title": "Garden site goes live", "status": "open", "due": day(6), "why": "Written in proposal v2"}, key="garden live decision", client="garden", source="file:Proposal v2.md"); return [a["id"], b["id"]]
+def tidy():
+    """a messy folder he approved: two photos with the same name, one already in the place it should go to"""
+    from core import clean_mac as K
+    d = store.home() / "Downloads"; d.mkdir(exist_ok=True); (d / "Invoice 1.pdf").write_bytes(b"%PDF-1.4 a"); (d / "Screenshot 1.png").write_bytes(b"\x89PNG a"); (d / "notes.txt").write_text("x", encoding="utf-8")
+    old = time.time() - 40 * 86400; [os.utime(f, (old, old)) for f in d.iterdir()]; store.meta("clean_folders", [str(d)]); return str(d)
+def secret():
+    """another client's private project that must never show in a search inside the garden project"""
+    P("project", {"title": "Lund private rebrand", "status": "active"}, key="lund private", client="lund"); return P("note", {"title": "Booking button for Lund", "text": "Private: the booking button of Lund Dental turns blue."}, key="lund booking", client="lund")["id"]
