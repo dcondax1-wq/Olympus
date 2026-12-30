@@ -209,7 +209,7 @@ const INTENTS = [
   ['settings', (q) => has(q, '^ (change|switch|set) (the )?(theme|look|colou?rs?)') || has(q, '\\b(turn on|enable|allow) (notifications|alerts)\\b')],
   ['nav', (q) => NAV_VERB.test(q) && !has(q, '\\b(high|low|level|price|balance|room|floor|news|when)\\b') && !!navOf(q)],
   ['kalshi', (q) => has(q, '\\b(kalshi|k8)\\b')],
-  ['agency', (q) => has(q, AGENCY_W) && !has(q, '\\b(nq|zlarior|atlas|bots?|trade|trades|payout split|evals?|mffu|builder|rapid)\\b') || has(q, '\\b(who should i call|what do i say|too expensive|calls? a day)\\b')],
+  ['agency', (q) => has(q, AGENCY_W) && !has(q, '\\b(nq|zlarior|atlas|bots?|trade|trades|payout split|evals?|mffu|builder|rapid)\\b') || has(q, '\\b(who should i (call|write to|e-?mail)|what do i say|too expensive|calls? a day)\\b')],
   ['tax', (q) => has(q, '\\b(tax|taxes|irs|set aside|estimated tax)\\b')],
   ['money', (q) => (has(q, '\\b(spent|spend|expenses?|costs?|net|paid out|been paid|ledger|sim profit|drafts?|approve|money summary|make a month|per month|monthly income)\\b') || has(q, '\\bhow much money\\b'))
     && !has(q, '\\b(today|this week|yesterday|eval cost|50 ?k cost|did the 50k|is a|25 ?k eval|rapid)\\b') && !ACC_LIT.test(q) && !ACC_ATL.test(q)],
