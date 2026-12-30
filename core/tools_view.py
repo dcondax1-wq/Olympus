@@ -11,7 +11,15 @@ def words(s): return re.findall(r"[a-z0-9][a-z0-9&'-]*", str(s).lower())
 
 
 # ------------------------------------------------------------------ what a command would touch
-DULL = set("a an and any are at be before by can check do does for from get go have her his how i in is it its jarvis edith friday last make me mail mails email call calls meeting meetings task tasks file files my new next of on open or our please project ready show send some that the their them then there this to today tomorrow up we what when where which who will with write you your".split())
+DULL = set("a about after all an and any are at be before by can check do does for from get go have her his how i in is it its jarvis edith friday last make me mail mails email call calls meeting meetings task tasks file files my new next of on open or our please project ready show send some that the their them then there this to today tomorrow up we what when where which who will with write you your add ask but clean create draft first just keep let like more now off out over prepare remind say see set start stop take tell these turn focus session minute minutes hour hours us was were week month yes".split())
+def near_day(x):
+    """"today, 6:07 AM", "tomorrow", "Fri Jan 02": short enough for a line under a name"""
+    x = str(x or "")
+    if not x: return ""
+    d = dt.datetime.fromisoformat(x); n = (d.date() - dt.date.today()).days; day = {0: "today", 1: "tomorrow", -1: "yesterday"}.get(n, nice_day(d)); late = d.hour == 23 and d.minute == 59
+    return day if len(x) <= 10 or late else f"{day}, {d.hour % 12 or 12}:{d:%M %p}"
+
+
 @tool("command_preview", "Show what a command would do and what it is about, before it is sent", ME, params={"text": {"type": "string", "maxLength": 4000}}, need=["text"])
 def command_preview(ctx, text):
     t = tools.POLITE.sub("", " ".join(text.split())); hit = tools.match(t); W = {w.removesuffix("'s") for w in words(t)} - DULL; W = {w for w in W if len(w) > 2}; G = {}
@@ -25,8 +33,8 @@ def command_preview(ctx, text):
         for p in J[:2]:
             if p.get("folder") and pathlib.Path(p["folder"]).is_dir(): F += sorted((f for f in pathlib.Path(p["folder"]).iterdir() if f.is_file() and not f.name.startswith(".")), key=lambda f: (-score(set(words(f.stem))), -f.stat().st_mtime))
         G = {"people": [{"id": c["id"], "title": c["name"], "more": c.get("company") or ""} for c in P[:3]], "projects": [{"id": p["id"], "title": p["title"], "more": ""} for p in J[:2]],
-             "meetings": [{"id": e["id"], "title": e["title"], "more": clock.say(dt.datetime.fromisoformat(e["start"])) if len(str(e["start"])) > 10 else str(e["start"])} for e in soon[:2]],
-             "tasks": [{"id": t["id"], "title": t["title"], "more": str(t.get("due") or "")[:10]} for t in store.find("task", scope="real", limit=2000) if not old(t) and near(t, f"{t['title']} {t.get('why') or ''}")][:3], "files": [{"path": str(f), "title": f.name, "more": ""} for f in F[:3]]}
+             "meetings": [{"id": e["id"], "title": e["title"], "more": near_day(e["start"])} for e in soon[:2]],
+             "tasks": [{"id": t["id"], "title": t["title"], "more": near_day(t.get("due"))} for t in store.find("task", scope="real", limit=2000) if not old(t) and near(t, f"{t['title']} {t.get('why') or ''}")][:3], "files": [{"path": str(f), "title": f.name, "more": ""} for f in F[:3]]}
     d = tools.TOOLS.get(hit[0]) if hit else None; n = sum(map(len, G.values()))
     return {"say": d["say"] if d else f"{n_(n, 'match', 'matches')}.", "does": {"tool": d["name"], "say": d["say"], "level": d["level"], "args": hit[1]} if d else None, "about": {k: v for k, v in G.items() if v}, "words": sorted(W), "which": len(G.get("people") or []) > 1}
 

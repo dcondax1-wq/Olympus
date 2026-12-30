@@ -176,7 +176,7 @@ async function openThing(x, li, b) {
   const r = x.path ? await OS.run('file_read', { path: x.path }) : await OS.get('record/' + x.id); h.textContent = ''; const v = await views(); h.append(r && r.ok !== false ? v.record(x.path ? { kind: 'file', title: x.title, path: x.path, text: r.text || r.say } : r, ctx) : el('p', 'bad', (r && r.say) || 'That is not here any more.'));
 }
 const views = () => (V ? Promise.resolve(V) : import('./jarvis-views.js?v=1').then((m) => (V = m)));
-const ctx = { get OS() { return OS; }, el, btn, things, facts, note, draft, calm, follow, get mission() { return cur; }, get asked() { return asked; } };
+const ctx = { get OS() { return OS; }, el, btn, things, facts, note, draft, calm, follow, go, get mission() { return cur; }, get asked() { return asked; } };
 
 /* ------------------------------------------------------------------ what came out */
 let outKey = '';
@@ -216,13 +216,20 @@ function pill() {
 }
 export function follow(x, opt = {}) {
   if (!x) return; if (id !== x) { id = x; cur = null; sel = null; at = null; hands = false; shape = needKey = outKey = actKey = inKey = ''; E = []; heard.clear(); rows.textContent = wires.textContent = ''; put(title, opt.title || 'Getting the plan'); put(state, 'Starting'); put(tm, ''); [need, out, insp, rew].forEach((e) => { e.hidden = true; }); acts.textContent = bar.textContent = ''; }
-  if (opt.quiet) { on = on && false; } else show(opt.from); keep({ id: x, on }); return pull();
+  if (opt.quiet) { on = on && false; } else show(opt.from); keep({ id: x, on, ...(opt.sel ? { sel: opt.sel, y: opt.y } : {}) }); return pull();
 }
 function show(from) {
   if (!id) return; on = true; box.hidden = false; card.dataset.empty = '1'; if (W.JHOME) W.JHOME.mission(true); keep({ id, on: true }); tab.hidden = true; draw(); ticking(); if (!wide()) scrollTo({ top: 0 }); if (from && !calm()) settle(from); else if (!from) title.focus({ preventScroll: true });
 }
 /** his words settle into the mission's name: from where he read them to where they stay (one move, transform only) */
 function settle(r) { const b = title.getBoundingClientRect(); if (!b.width || !r) return; const a = title.animate([{ transform: `translate(${r.left - b.left}px, ${r.top - b.top}px) scale(.72)`, opacity: .35, transformOrigin: '0 0' }, { transform: 'none', opacity: 1, transformOrigin: '0 0' }], { duration: 420, easing: 'cubic-bezier(.645,.045,.355,1)' }); a.id = 'settle'; }
+/** into a room with this very record in his hand (carry.js marks it there); the way back brings the same mission, step and scroll */
+const place = () => { if (id && on) keep({ id, on, sel, y: Math.round(scrollY), left: left.querySelector('.mi-plan').scrollTop }); };
+export async function go(room, x) {
+  place(); const rec = x || {}; let hash = ''; if (room === 'planner' && rec.id && OS) { try { await (await import('./os/today.js?v=1')).sync(OS); } catch (e) { /* the list stays as it is */ } const d = rec.due ? new Date(rec.due) : null; if (!d || d > new Date(new Date().setHours(23, 59, 59))) hash = '#tasks'; }
+  try { sessionStorage.setItem('olympus.carry', JSON.stringify({ room, id: String(rec.id || '').replace(/[^\w-]/g, '').slice(0, 40), kind: rec.kind, title: rec.title || rec.name || (cur && cur.title) || '', why: cur && on ? `From the mission "${cur.title}"` : 'From JARVIS', back: 1, at: Date.now() })); } catch (e) { /* the room opens without the mark */ } location.href = room + '.html' + hash;
+}
+addEventListener('pagehide', place);
 /** back to the reactor: the mission goes on and stays one tap away; keepIt = he is writing about it */
 export function fold(quiet) { if (!on) return; on = false; box.hidden = true; at = null; hands = false; actKey = ''; if (W.JHOME) W.JHOME.mission(false); keep({ id, on: false }); pill(); clearInterval(clk); if (!quiet) tab.focus({ preventScroll: true }); }
 function drop() { id = null; cur = null; keep(null); fold(true); tab.hidden = true; }
@@ -250,7 +257,7 @@ function meet(os) {
   if (OS || !os) return; OS = os; const say = os.say, run = os.run, asking = () => card.dataset.busy === '1', hear = (r) => { if (r && typeof r === 'object' && asking()) last = { r, at: Date.now() }; return r; };
   os.say = async (t) => hear(await say(t)); os.run = async (tool, a) => { const live = asking(), r = await run(tool, a); return live ? hear(r && { did: tool, ...r }) : r; };
   if (os.on) { let t = 0; os.on((m) => { if (m.ev === 'moved') { clearTimeout(t); t = setTimeout(() => { pull(); if (V) V.moved(); }, 60); } }); }
-  const k = keep(); (k && k.id ? follow(k.id, { quiet: !k.on || R.dataset.jm !== 'home' }) : Promise.resolve()).then(() => list()).then((L) => { if (!id && L) { const m = L.find((x) => /^(running|waiting|queued)$/.test(x.status) && x.source !== 'schedule'); if (m) follow(m.id, { quiet: true }); } });
+  const k = keep(); (k && k.id ? follow(k.id, { quiet: !k.on || R.dataset.jm !== 'home', sel: k.sel, y: k.y }).then(() => { if (!k.on || !cur) return; if (k.sel && cur.steps.some((s) => s.id === k.sel)) { sel = k.sel; draw(); } if (k.y || k.left) requestAnimationFrame(() => { scrollTo(0, k.y || 0); plan.scrollTop = k.left || 0; }); }) : Promise.resolve()).then(() => list()).then((L) => { if (!id && L) { const m = L.find((x) => /^(running|waiting|queued)$/.test(x.status) && x.source !== 'schedule'); if (m) follow(m.id, { quiet: true }); } });
 }
 addEventListener('jarvis:ask', (e) => { last = null; asked = String((e.detail && (e.detail.text || e.detail.q)) || $('ansq').textContent || ''); }); addEventListener('jarvis:reply', async () => {
   const r = last && Date.now() - last.at < 120000 ? last.r : null; last = null; card.querySelectorAll('.jobj').forEach((x) => x.remove()); if (!r) return; const m = r.mission && (r.mission.id || r.mission);
@@ -264,4 +271,4 @@ const wake = el('p', 'mi-wake'); wake.hidden = true; wake.setAttribute('role', '
 const load = () => { const d = W.OS_LOAD; if (!d) return; const go = !d.up && !d.off; if (wake.hidden === go) { wake.hidden = !go; dispatchEvent(new Event('resize')); } if (go) wake.lastChild.style.setProperty('--p', Math.max(.04, +d.part || 0)); };
 addEventListener('olympus:load', load); load();
 
-W.JLIVE = { follow, show, fold, draft, list, get data() { return cur; }, get on() { return on; }, get at() { return at; }, el: box };
+W.JLIVE = { follow, show, fold, draft, go, list, get data() { return cur; }, get on() { return on; }, get at() { return at; }, el: box };
