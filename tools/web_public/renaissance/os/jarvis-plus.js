@@ -50,7 +50,7 @@ export function mount(room, OS) {
   const here = OS.phone ? 'phone' : 'computer', page = J.ask.bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
   let held = null, extra = null, stopNow = null, ear = null;
   /** the core's answer in the page's own shape (docs/JARVIS_FULL.md "A reply") */
-  const shape = (r) => { const text = (r.opinion && r.opinion.answer) || r.say || 'Done.'; extra = r; return { text, say: firstWords(text), intent: 'core_' + (r.route || 'tool'), src: 'core', from: r.from || r.source || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined }; };
+  const shape = (r) => { const text = (r.opinion && r.opinion.answer) || r.say || 'Done.'; extra = r; return { text, say: r.read ? text : firstWords(text), intent: 'core_' + (r.route || 'tool'), src: 'core', from: r.from || r.source || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined, quiet: r.quiet || '', lang: r.lang || '' }; };
   const plain = (text, intent = 'core') => ({ text, say: text, intent, src: 'core', links: [], private: true });
   const hold = (text, yes) => { held = { yes, at: Date.now() }; const p = plain(text, 'core_ask'); p.pending = { summary: text }; return p; };
   const run = (tool, args, text) => { step(text || (OS.phone ? 'Working on it' : 'Asking the brain on this computer')); const slow = setTimeout(() => step('Still working on it'), 12000); return Promise.race([tool ? OS.run(tool, args) : OS.say(args), new Promise((ok) => { stopNow = () => ok({ ok: false, kind: 'stopped', say: 'Stopped.' }); })]).finally(() => { clearTimeout(slow); stopNow = null; }); };

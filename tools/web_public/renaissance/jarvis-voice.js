@@ -43,7 +43,7 @@ addEventListener('jarvis:saying', (e) => {
 export function say(words, o) {
   const x = o || {}, plain = typeof words === 'string'; if (plain) last = { text: words };
   const h = V.say(words, { ...x, onstart() { if (H() && !rec) H().setState('speaking'); tell('voice', { on: true }); if (x.onstart) x.onstart(); },
-    onend(r) { tell('voice', { on: false }); if (H() && !rec && !V.busy()) H().setState('idle'); if (r.why === 'blocked') note('Tap Listen and I read it to you.'); else if (r.why === 'silent') note(V.progress().line ? 'My voice is still on its way. The words are on the screen.' : 'I could not get my voice here. The words are on the screen.'); if (x.onend) x.onend(r); } });
+    onend(r) { tell('voice', { on: false }); if (H() && !rec && !V.busy()) H().setState('idle'); if (r.why === 'blocked') note('Tap Listen and I read it to you.'); else if (r.why === 'silent') note(x.lang && !/^en/i.test(x.lang) ? 'I speak English out loud. This answer is on the screen.' : V.progress().line ? 'My voice is still on its way. The words are on the screen.' : 'I could not get my voice here. The words are on the screen.'); if (x.onend) x.onend(r); } });
   return h;
 }
 export const hush = () => { V.stop(); tell('voice', { on: false }); }, isOn = V.isOn, unlock = V.unlock;

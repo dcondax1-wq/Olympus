@@ -107,7 +107,7 @@ function open() {
   page().unhand(); if (window.JHOME) window.JHOME.stop();
   if (!talk) {
     talk = VM.createConversation({ talker: VE.createTalker(), pickDevice: VE.pickDevice, hearing: VE.createHearing({ keys: keyOf }), wavOf: VE.wavOf, createLevels: VE.createLevels, createMic: VE.createMic,
-      answer: (t) => page().turn(t).then((r) => ({ text: (r && (r.say || r.text)) || '', private: !!(r && r.private), end: !!(r && r.control === 'stop') })) }); }
+      answer: (t) => page().turn(t).then((r) => ({ text: r && r.quiet ? '' : (r && (r.say || r.text)) || '', private: !!(r && r.private), end: !!(r && (r.quiet || r.control === 'stop')) })) }); }
   talk.tap();
 }
 $('mic').addEventListener('click', (e) => { if (!live()) return; e.stopImmediatePropagation(); talk.tap(); }, true);
