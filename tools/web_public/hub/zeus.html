@@ -52,14 +52,14 @@ body { font: 400 var(--ag-fs-body, .9375rem)/1.45 var(--ag-sans, -apple-system, 
 .zs-sub { margin: 2px 0 12px; color: var(--ag-soft, #b2c3cf); }
 .zs-h2 { margin: 22px 2px 8px; font: 700 var(--ag-fs-h2, 1.375rem)/1.15 var(--ag-serif, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif); color: var(--ag-gold-hi, #6eb0dc); border-bottom: 1px solid var(--ag-gold, #4a96c8); padding-bottom: 6px; }
 .zs-pc { transition: background-color .3s, border-color .3s; }
-.zs-pc { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border-radius: 14px; box-sizing: border-box; border: 1px solid var(--ag-line, #3a3228); background: var(--ag-s2, #221d17); }
+.zs-pc { display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 10px 14px; border-radius: 14px; box-sizing: border-box; border: 1px solid var(--ag-line, #3a3228); background: var(--ag-s2, #221d17); }
 .zs-pc b { font-weight: 700; overflow-wrap: anywhere; }
 .zs-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ag-muted, #a89c88); }
 .zs-pc.good b { color: var(--ag-olive-text, #a0ac6e); } .zs-pc.good .zs-dot { background: #8fbf6a; }
 .zs-pc.bad { background: #8f1d1d; border: 2px solid #ff5a4f; color: #fff; } .zs-pc.bad b { color: #fff; font-size: 1.05rem; } .zs-pc.bad .zs-dot { background: #ff5a4f; }
 .zs-accts { display: grid; gap: 10px; margin-top: 10px; }
 /* the Live feed strip (owner 2026-11-20): the newest entries and exits of every account, newest first; its height is held from the first paint */
-.zs-feed { margin-top: 10px; padding: 10px 14px 6px; border-radius: 14px; background: var(--ag-s1, #1b1713); border: 1px solid var(--ag-line, #3a3228); min-height: 92px; box-sizing: border-box; }
+.zs-feed { margin-top: 10px; padding: 10px 14px 6px; border-radius: 14px; background: var(--ag-s1, #1b1713); border: 1px solid var(--ag-line, #3a3228); min-height: 114px; box-sizing: border-box; }
 .zs-feed-h { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 700 .9375rem/1.2 var(--ag-sans, system-ui); color: var(--ag-soft, #b2c3cf); letter-spacing: .02em; }
 .zs-feed-h i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #8fbf6a; box-shadow: 0 0 0 0 rgba(143,191,106,.6); animation: zs-pulse 2.4s ease-out infinite; }
 .zs-feed.quiet .zs-feed-h i { background: var(--ag-muted, #a89c88); animation: none; }
