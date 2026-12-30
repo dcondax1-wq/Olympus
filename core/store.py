@@ -207,6 +207,23 @@ def find(kind=None, text=None, scope=None, client=None, limit=100, gone=False, b
     with db() as c: return [_row(r) for r in c.execute(f"SELECT r.* FROM records r WHERE {' AND '.join(q)} ORDER BY r.at DESC, r.rowid DESC LIMIT ?", (*a, limit))]
 
 
+def ids(words, scope=None, but=(), limit=1500):
+    """the ids of the newest records that hold any of these words, without reading the records: finding is fast, reading thousands of them is not (core/search.py)"""
+    m = " OR ".join("(" + " AND ".join(f'"{x}"*' for x in w) + ")" for t in words if (w := re.findall(r"\w+", t)))
+    if not m: return []
+    q = f"SELECT r.id FROM records r WHERE r.gone IS NULL{' AND r.scope=?' if scope else ''}{' AND r.kind NOT IN (' + ','.join('?' * len(but)) + ')' if but else ''} AND r.id IN (SELECT id FROM words WHERE words MATCH ?) ORDER BY r.at DESC, r.rowid DESC LIMIT ?"; a = (*([scope] if scope else []), *but, m, limit)
+    try:
+        with db() as c: return [r[0] for r in c.execute(q, a)]
+    except sqlite3.DatabaseError as e:
+        if not HURT.search(str(e)): raise
+        index_make()
+    with db() as c: return [r[0] for r in c.execute(q, a)]
+def some(ids):
+    """these records, in one read"""
+    L = list(ids)
+    with db() as c: return [_row(r) for i in range(0, len(L), 500) for r in c.execute(f"SELECT * FROM records WHERE id IN ({','.join('?' * len(L[i:i + 500]))})", L[i:i + 500])]
+
+
 def history(id):
     with db() as c: return [{"rev": r["rev"], "by": r["by"], "at": r["at"], "data": json.loads(r["data"])} for r in c.execute("SELECT * FROM revisions WHERE id=? ORDER BY rev", (id,))]
 
