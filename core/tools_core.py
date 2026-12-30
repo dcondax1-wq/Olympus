@@ -9,7 +9,9 @@ SPOT = {"morning": 9, "noon": 12, "afternoon": 15, "evening": 18, "tonight": 20,
 
 def when(text, now=None):
     """words -> a local datetime (core/when.py reads them); a day without a time is nine in the morning"""
-    if re.match(r"\s*\d{4}-\d\d-\d\d", text or ""):
+    z, said = clock.zone(text)
+    if said and z is None: raise Refused(f"I do not know the time zone \"{said}\", so I took no time from it. Say it like: Friday at 5 PM Pacific time.", "bad_input")
+    if re.match(r"\s*\d{4}-\d\d-\d\d", text or "") and not z:
         try: x = dt.datetime.fromisoformat(text.strip()); x = x.astimezone().replace(tzinfo=None) if x.tzinfo else x; return x.replace(hour=9) if len(text.strip()) == 10 else x
         except ValueError: return None
     w = clock.at(text, now and now.astimezone()) if text and not re.search(r"\b(?:tonight|morning|afternoon|evening|night|noon)\b", text, re.I) else None
@@ -73,11 +75,14 @@ def recall(ctx, q, kind=None):
     return {"say": say or f"Nothing saved about {q}.", "items": R}
 
 
-@tool("record_edit", "Change a saved record", "Missions and memory", "write", {**ID, "fields": {"type": "object"}}, need=["id", "fields"])
-def record_edit(ctx, id, fields):
+@tool("record_edit", "Change a saved record", "Missions and memory", "write", {**ID, "fields": {"type": "object"}, "rev": {"type": "integer"}}, need=["id", "fields"])
+def record_edit(ctx, id, fields, rev=None):
+    """rev = the version his window showed. Was it saved in another window since? Then what both changed is not written over: both versions stay and he chooses (note_review)"""
     r = store.get(id)
     if not r or r["kind"] in ("approval", "mission", "schedule"): raise Refused("That record cannot be changed by hand.", "bad_input")
-    return {"say": "Saved.", "record": store.put(r["kind"], fields, id=id, by="owner")}
+    late = rev is not None and rev < r["rev"]; was = next((v["data"] for v in store.history(id) if v["rev"] == rev), {}) if late else {}; both = [k for k, v in fields.items() if late and v != r.get(k) and was.get(k) != r.get(k)]; rest = {k: v for k, v in fields.items() if k not in both}
+    L = [store.put("review", {"title": f"Two versions: {missions.name(r)[:80]}", "of": id, "field": k, "kept": r.get(k), "other": fields[k], "status": "open"}, key=f"{id}:{k}", client=r["client"], by="owner", source="another window") for k in both]; r = store.put(r["kind"], rest, id=id, by="owner") if rest else r
+    return {"say": "This was changed in another window after you opened it. Nothing is lost: the newer version stands and yours is kept beside it. Say: show the two versions." if both else "Saved.", "record": r, "reviews": [x["id"] for x in L]}
 
 
 @tool("record_undo", "Bring back the version before", "Missions and memory", "write", ID, need=["id"])

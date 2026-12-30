@@ -2,7 +2,7 @@
 
 The site's Planner keeps its list in the browser: tasks_sync ties each of its tasks to one record (key "planner:<its id>"), both ways.
 A lead, call, invoice or any other record shows up here by itself when it has `follow` or `due` (a time) and is not finished."""
-import datetime as dt, json, pathlib, re, time
+import datetime as dt, hashlib, json, pathlib, re, time
 from . import clean_mac, store, tools, tools_mac
 from .tools import Refused, tool
 from .tools_core import iso, one, plain, when
@@ -110,21 +110,27 @@ def _planner(r):
     m = re.match(r"(\d{4}-\d\d-\d\d)(?:T(\d\d:\d\d))?", r.get("due") or ""); return {"text": r.get("title", "")[:200], "done": r.get("status") == "done", "due": m[1] if m else "", "time": m[2] if m and m[2] and m[2] != "23:59" else ""}
 
 
+PLANNER = set("id text done doneAt created due time prio dept tags ctx est actual project goal deps recur checklist status stage energy note waitFor block top prev history unknown".split())
 @tool("tasks_sync", "Make the Planner's list and Olympus' list one list", "Planning", "write", {"tasks": {"type": "array"}, "had": {"type": "array"}}, need=["tasks"])
 def tasks_sync(ctx, tasks, had=()):
     """tasks: the Planner's own list; had: the ids this browser held after the last sync (one of those missing now = he deleted it there).
     Per field: whoever changed it since the last sync wins, the Planner on a tie. Returns only what the browser has to change."""
-    out, gone, ids = [], [], []; site_tasks()
+    out, gone, ids, named = [], [], [], {}; site_tasks()
     with store.db():
         R = {r["pid"]: r for r in store.find("task", scope="real", limit=5000, gone=True) if r.get("pid")}; seen = set()
-        for t in tasks[:2000]:
+        for n, t in enumerate(tasks[:2000]):
             pid = str(t.get("id") or "")[:40] if isinstance(t, dict) else ""
+            if not pid and isinstance(t, dict) and t.get("text"):                                            # a list from an older Planner: the same task gets the same id every time, and the browser writes it down
+                pid = "old" + hashlib.sha256(f"{t['text']}|{t.get('created') or ''}".encode()).hexdigest()[:12]
+                while pid in seen: pid += "b"
+                named[str(n)] = pid
             if not pid or not t.get("text") or pid in seen: continue
             seen.add(pid); p = {"text": str(t["text"])[:200], "done": t.get("done") is True, "due": t["due"] if _end(t.get("due")) else "", "time": t["time"] if re.fullmatch(r"[0-2]\d:[0-5]\d", str(t.get("time") or "")) else ""}; r = R.get(pid)
             if r and r["gone"]: gone.append(pid); continue
             was = (r or {}).get("synced") or {}; c = _planner(r) if r else p; new = {k: p[k] if p[k] != was.get(k, p[k]) else c[k] for k in p}
             if not r and p["done"]: continue                    # his finished history stays in the Planner
             d = {"title": new["text"], "status": "done" if new["done"] else r["status"] if r and r["status"] != "done" else "doing" if t.get("stage") == "doing" else "open", "due": iso(dt.datetime.fromisoformat(f"{new['due']}T{new['time'] or '23:59'}")) if new["due"] else "", "pid": pid, "synced": new}
+            if x := {str(k)[:40]: v[:300] if isinstance(v, str) else v for k, v in t.items() if k not in PLANNER and isinstance(v, (str, int, float, bool)) and v != ""}: d["unknown"] = dict(list(x.items())[:12])           # fields nobody here knows (any more) are kept, not dropped
             if not r: d.update(why=str(t.get("note") or "")[:300], room=DEPT.get(t.get("dept"), "planner"))
             store.put("task", d, id=r and r["id"], key=None if r else f"planner:{pid}", source="Planner", by="owner" if new != c or not r else r["by"], keep=new != c); ids.append(pid)
             if new != p: out.append({"id": pid, **new})
@@ -134,7 +140,7 @@ def tasks_sync(ctx, tasks, had=()):
             if pid and pid in had and not r["status"] == "done": store.drop(r["id"]); continue
             if r.get("status") == "done": continue
             pid = pid or re.sub(r"[^\w-]", "", r["id"])[:40]; new = _planner(r); store.put("task", {"pid": pid, "synced": new}, id=r["id"], by=r["by"], keep=False); out.append({"id": pid, **new, "note": r.get("next") or r.get("why") or "", "dept": BACK.get(r.get("room"), ""), "new": True}); ids.append(pid)
-    return {"say": f"{len(ids)} open tasks, one list." if ids else "No open tasks.", "change": out, "remove": gone, "have": ids}
+    return {"say": f"{len(ids)} open tasks, one list." if ids else "No open tasks.", "change": out, "remove": gone, "have": ids, "named": named}
 
 
 # ---- one search
