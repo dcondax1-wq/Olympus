@@ -49,7 +49,7 @@ def static():
           re.search(r'href="agencybot\.css\?v=\d+"', html) and re.search(r'<script type="module" src="agencybot\.js\?v=\d+"></script>', html)
           and 'href="base.css"' in html and 'href="modern.css"' in html)
     check("a. the AI box still asks JARVIS: a form to more.html (method get), input #ask name q, the two chips",
-          'action="more.html" method="get"' in html and 'id="ask" name="q"' in html and html.count('class="m-chip"') == 2 and "Who should I call first?" in html)
+          'action="more.html" method="get"' in html and 'id="ask" name="q"' in html and html.count('class="m-chip"') == 2 and "Who should I write to first?" in html)
     check("a. the bot light (one 44 px placeholder + botlight.js), names.js, the agency name in one place (data-agency + [data-agency-name])",
           html.count("<div data-botlight") == 1 and 'style="min-height:44px"' in html and html.count('<script src="botlight.js?v=') == 1
           and '<script src="names.js"></script>' in html and 'data-agency="Your agency"' in html and "data-agency-name" in html)

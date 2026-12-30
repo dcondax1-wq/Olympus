@@ -152,7 +152,7 @@ def convert(ctx, n, a, b):
     if all(h): x = n if h[0] == h[1] else (n - 32) / 1.8 if h[0] == "f" else n * 1.8 + 32; N = {"f": "degrees Fahrenheit", "c": "degrees Celsius"}; return {"say": f"{num(n)} {N[h[0]]} is {num(round(x, 1))} {N[h[1]]}.", "value": x}
     if a not in U or b not in U or U[a][0] != U[b][0]: raise Refused(f"I cannot turn {a} into {b}.", "bad_input")
     x = n * U[a][1] / U[b][1]; return {"say": f"{num(n)} {a} is {num(round(x, 3 if abs(x) < 100 else 1))} {b}.", "value": x}
-HOLY = {"christmas": (12, 25), "christmas eve": (12, 24), "new year": (1, 1), "new years": (1, 1), "new year's": (1, 1), "new year's day": (1, 1), "new year's eve": (12, 31), "halloween": (10, 31), "valentine's day": (2, 14), "valentines day": (2, 14), "independence day": (7, 4), "the fourth of july": (7, 4)}
+HOLY = {"christmas": (12, 25), "christmas eve": (12, 24), "new year": (1, 1), "new years": (1, 1), "new years day": (1, 1), "new years eve": (12, 31), "new year's": (1, 1), "new year's day": (1, 1), "new year's eve": (12, 31), "halloween": (10, 31), "valentine's day": (2, 14), "valentines day": (2, 14), "independence day": (7, 4), "the fourth of july": (7, 4)}
 @tool("days_to", "How many days until a day, and which weekday it is", ME, "read", {"day": T}, need=["day"])
 def days_to(ctx, day):
     t, d = dt.date.today(), day.lower().strip(" ?."); w = None
