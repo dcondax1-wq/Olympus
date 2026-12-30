@@ -132,13 +132,13 @@ def friday_replay(ctx, day, fault="none", booking="own fills"):
 
 @tool("friday_experiments", "Experiments: what was tried, what was rejected and why", G, ready=_ready, hear=[r"^(?:show |list )?(?:the )?(?:trading )?experiments$", r"did the (?:repair|fix) (?:help|work)"])
 def friday_experiments(ctx):
-    R = store.find("experiment", scope="real", limit=200); W = {"accepted": "It helped", "rejected": "It did not help"}; good = [r["title"].split(": ")[-1] for r in R if r["verdict"] == "accepted"]
+    R = [r for r in store.find("experiment", scope="real", limit=200) if r.get("verdict")]; W = {"accepted": "It helped", "rejected": "It did not help"}; good = [r["title"].split(": ")[-1] for r in R if r.get("verdict") == "accepted"]
     return {"say": (f"Yes, one repair helped: {dict([('own fills', 'booking what each account really paid and got')]).get(good[0], good[0])}." if len(good) == 1 else f"{len(good)} of {len(R)} repairs helped.") + " Nothing is changed on a real account." + "".join(f"\n{r['title'].split(': ')[-1].capitalize()}. {W.get(r['verdict'], 'Not enough data yet')}: {r['why']}" for r in R[:6]) if R else "No experiment on file yet. Say: check trading.", "items": R}
 
 
 @tool("friday_brief", "The trading part of the morning report", G, ready=_ready, hear=[r"^trading (?:report|brief)"])
 def friday_brief(ctx):
-    h = friday_health(ctx); when = _f()["venues"].when; E = [r for r in store.find("experiment", scope="real") if r["verdict"] == "accepted"]
+    h = friday_health(ctx); when = _f()["venues"].when; E = [r for r in store.find("experiment", scope="real") if r.get("verdict") == "accepted"]
     return {"say": h["say"] + f" The newest record is from {when(h['read']['last'])}." + (" Trading is off, keep-alive only." if h["off"] else ""), "items": [{"title": r["title"], "state": r["next"] or r["status"], "evidence": r["say"], "id": r["id"]} for r in h["open"]] + [{"title": f"Experiment {r['title']}", "state": f"{r['verdict']}, {r['why']}", "evidence": f"{r['cases']} cases on record", "id": r["id"]} for r in E], "level": h["level"]}
 
 

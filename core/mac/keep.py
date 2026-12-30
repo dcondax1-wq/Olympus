@@ -7,7 +7,7 @@ def main(rounds=None, pause=10):
     log = HOME / "core.log"
     while rounds is None or rounds > 0:
         if log.is_file() and log.stat().st_size > 2_000_000: log.replace(HOME / "core.old.log")
-        with open(log, "ab") as f: subprocess.run([sys.executable, "-m", "core"], cwd=APP, stdin=subprocess.DEVNULL, stdout=f, stderr=f, creationflags=0x08000000 if os.name == "nt" else 0)
+        with open(log, "ab") as f: subprocess.run([sys.executable, "-m", "core"], cwd=APP, env={**os.environ, "OLYMPUS_KEPT": "1"}, stdin=subprocess.DEVNULL, stdout=f, stderr=f, creationflags=0x08000000 if os.name == "nt" else 0)
         time.sleep(pause); rounds = rounds and rounds - 1
 
 
