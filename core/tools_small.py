@@ -181,7 +181,7 @@ def small(text):
     """a word of politeness gets one back at once; None = it is something else"""
     t = re.sub(r"[.!?,]+", " ", text.lower()); t = " ".join(re.sub(r"\b(?:jarvis|friday|edith)\b", " ", t).split()); h = dt.datetime.now().hour; day = "morning" if h < 12 else "afternoon" if h < 18 else "evening"
     if re.fullmatch(r"(?:hey|hi|hello|yo|good (?:morning|afternoon|evening|day))(?: there)?", t) and t != "good morning": n = len(store.find("approval", limit=20, status="waiting")); return f"Good {day}." + (f" {n_(n, 'thing')} wait{'s' * (n == 1)} for your yes." if n else " All quiet. What do you need?")
-    if re.fullmatch(r"(?:thanks|thank you|thx|cheers|nice|great|perfect|good job|well done|good work)(?: (?:a lot|so much|very much|man|again))?", t): return random.choice(("Any time.", "At your service.", "My pleasure."))
+    if re.fullmatch(r"(?:(?:ok(?:ay)?|great|good|perfect|alright|all right),? )?(?:thanks|thank you|thx|cheers|nice|great|perfect|good job|well done|good work)(?: (?:a lot|so much|very much|man|again))?", t): return random.choice(("Any time.", "At your service.", "My pleasure."))
     if re.fullmatch(r"never ?mind|forget it|leave it|nothing|no thanks|no thank you", t): return "All right."
     if re.fullmatch(r"good night|sleep well", t): return "Good night. I keep watch."
     if re.fullmatch(r"how are you(?: doing| today| feeling)?|how do you feel|you ok(?:ay)?", t): return "Running, and at your service."

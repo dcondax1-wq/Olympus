@@ -62,7 +62,7 @@ def task_add(ctx, title, due="", why="", room="", ring="", another=False):
 def task_done(ctx, task): t = one("task", task); store.put("task", {"status": "done", "ended": iso(dt.datetime.now())}, id=t["id"], by=ctx["agent"]); return {"say": f"Done: {t['title']}.", "task": t["id"]}
 
 
-@tool("task_list", "Show open tasks", "Planning", "read", {}, hear=[r"(?:my|open|show|list).{0,12}tasks", r"to.?do list"])
+@tool("task_list", "Show open tasks", "Planning", "read", {}, hear=[r"(?:my|open|show|list).{0,12}tasks", r"how many (?:open )?tasks(?: are (?:there|open|left)| do i have| have i got)?(?: open| left| now| still)*", r"to.?do list"])
 def task_list(ctx):
     T = sorted((t for s in ("open", "doing") for t in store.find("task", scope="real", status=s, limit=20000)), key=lambda t: t.get("due") or "9"); return {"say": f"{len(T)} open task{'s' * (len(T) != 1)}." + (f" Next: {T[0]['title']}." if T else ""), "items": T}
 

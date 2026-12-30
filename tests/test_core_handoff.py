@@ -25,9 +25,9 @@ class Handoff(unittest.TestCase):
         self.assertIn("47 minutes old", a["say"]); self.assertIn("Too old to use", a["say"]); self.assertEqual(1, len(self.tasks()))
         self.down(); self.up()                                                    # the plug, before EDITH starts
         b = self.say("edith", "Continue that mission, write a short internal update and start a focus session"); self.assertEqual(mission, b["mission"], b); self.assertIn("internal update is written", b["say"]); self.assertIn("Focus on for 25 minutes", b["say"])
-        r = self.say("jarvis", "What happened?"); c = f"{r['say']} {r.get('detail') or ''}"; print("\n" + c)
+        c = self.say("jarvis", "What happened?"); c = c.get("detail") or c["say"]; print("\n" + c)
         for x in ("FRIDAY: Sample: the NQ price 27,913.50", "FRIDAY: Task added", "still open", "EDITH: The internal update is written", "EDITH: Focus on", "minutes left"): self.assertIn(x, c)
-        self.down(); self.up(); self.assertEqual(1, len(self.tasks())); self.assertEqual(r["say"].splitlines()[:4], self.say("jarvis", "what happened")["say"].splitlines()[:4])
+        self.down(); self.up(); self.assertEqual(1, len(self.tasks())); d = self.say("jarvis", "what happened"); self.assertEqual(c.splitlines()[:4], (d.get("detail") or d["say"]).splitlines()[:4])
         m = next(m for m in self.get("missions")["items"] if m["id"] == mission); self.assertEqual(["friday", "friday", "edith", "edith"], [s["by"] for s in m["steps"]]); self.assertEqual("done", m["status"]); self.assertEqual([1] * 4, [s["tries"] for s in m["steps"]])
         d = m["steps"][2]["out"]["text"]; self.assertIn("What we know", d); self.assertIn("Compare the NQ price", d.split("Open")[1])
         e = self.say("jarvis", "continue the mission and add a task to call the data support"); self.assertTrue(e["ok"], e); self.assertEqual(mission, e["mission"]); self.assertEqual(1, len(self.tasks()))      # it can go on, and nothing ran twice

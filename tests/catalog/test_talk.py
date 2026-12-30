@@ -20,6 +20,20 @@ class Talk(Case):
         r = self.go(*a, **k); self.n -= 1; return r
     def task(self, title): return next((t for t in get("task") if t["title"] == title), None)
 
+    def test_forty_more(self):
+        """the second long talk: a timer, a reminder before a meeting, a task built up piece by piece, a wrong one taken back, a list sorted"""
+        go, new, D = self.go, self.new, dt.date.today; iso = lambda n: (D() + dt.timedelta(n)).isoformat(); wd = lambda n: (D() + dt.timedelta(n)).strftime("%A");
+        new("Start a 25 minute timer", "25 minutes"); go("make it 40 minutes", "Changed", "40 minutes", did="timer_set"); go("how long is left?", "minutes left", did="timer_left"); go("stop it", "1 timer stopped")
+        new("Show my tasks", "2 open tasks"); go("sort them by date", "2: Send Maya the mobile preview"); go("which one is the oldest?", "mobile preview"); go("the hosting one", "hosting bill"); go(f"move it to {wd(3)}", did="task_set"); self.assertEqual(iso(3), self.task("Pay the hosting bill")["due"][:10]); go(f"actually {wd(4)}"); self.assertEqual(iso(4), self.task("Pay the hosting bill")["due"][:10])
+        new("Add a task to order the tiles", did="task_add"); go("for Garden", "Garden", did="file_under"); self.assertTrue(self.task("order the tiles")["project"]); go(f"due {wd(3)}"); self.assertEqual(iso(3), self.task("order the tiles")["due"][:10]); go("what was that again?", "order the tiles"); go("and how many tasks are open now?", "3 open tasks")
+        new("Show my tasks", "3 open tasks"); go("mark the first as done", "Done", did="task_done"); go("no, not that one", "Taken back", did="undo_last"); self.assertEqual(3, len(get("task", status="open"))); new("Show my tasks"); go("delete the second", "Off your list"); self.assertEqual(2, len(get("task", status="open"))); go("keep it", "Taken back"); self.assertEqual(3, len(get("task", status="open")))
+        new("What's on my calendar today?"); go("the dentist one", "Dentist")
+        r = go("remind me an hour before", "I remind you", "Dentist", did="remind_before"); go("no, two hours before", "Changed", "Dentist"); L = get("reminder"); self.assertEqual([120], [x["before"] for x in L]); self.assertEqual(get("event", "Dentist")[0]["id"], L[0]["of"])
+        new("Set a reminder to call the bank", "When should I remind you", ok=True); go("tomorrow at 10", "call the bank", "10 AM"); go("no, at 11", "11 AM"); go(f"and one for {wd(3)}", "call the bank", "11 AM"); self.assertEqual([iso(1), iso(3)], sorted(t["due"][:10] for t in get("task", status="open", title="call the bank")))
+        new("What did we decide about the garden?", "Two revision rounds"); go("when was that?", "oday"); go("ok thanks"); new("What should I do first?", "Start with"); go("and after that?", did="thing_tell")
+        r = say("and tomorrow?"); self.assertNotIn("called and tomorrow", whole(r))
+        r = say("Read my mail"); self.assertEqual("mail_today", r["did"]); r = say("Which of my projects is late?"); self.assertNotEqual("day_late", r.get("did"))
+
     def test_sixty_in_a_row(self):
         """a calendar, a list, a task, a person, a reminder, a draft, a sum, a question to the AI: 60 short sentences, one conversation"""
         go, new, D = self.go, self.new, dt.date.today; iso = lambda n: (D() + dt.timedelta(n)).isoformat(); wd = lambda n: (D() + dt.timedelta(n)).strftime("%A")

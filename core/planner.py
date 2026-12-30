@@ -222,8 +222,15 @@ def fix(text):
 def fresh(P, new, text, was=None):
     """the input of a tool that "40 minutes", "friday" or "call it X" changes, or None"""
     n = re.fullmatch(r"(?:for )?(\d+)(?:[ -]?(min(?:ute)?s?|hours?))?", new, re.I); from_name = re.search(r"\bcall (?:it|that|this)\b", text, re.I)
-    if n and (k := next((k for k in ("minutes", "days", "count") if k in P), None)): args = {k: int(n[1]) * (60 if (n[2] or "").startswith("hour") and k == "minutes" else 1)}
-    elif (k := next((k for k in TIME if k in P), None)) and context.fit("time", new) and not from_name: args = {k: f"at {new}" + (f" {m[1]}" if (m := re.search(r"\d ?([ap]m)\b", str((was or {}).get(k) or ""), re.I)) else "") if re.fullmatch(r"\d{1,2}(?::\d\d)?", new) else new}
+    clock_ = r"\b(?:at )?\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?(?![\d-])|\bat (?:noon|midnight)\b"
+    if n and n[2] and "length" in P and "minutes" not in P: args = {"length": new}
+    elif n and (k := next((k for k in ("minutes", "days", "count") if k in P), None)): args = {k: int(n[1]) * (60 if (n[2] or "").startswith("hour") and k == "minutes" else 1)}
+    elif (k := next((k for k in TIME if k in P), None)) and context.fit("time", new) and not from_name:
+        args = {k: f"at {new}" + (f" {m[1]}" if (m := re.search(r"\d ?([ap]m)\b", str((was or {}).get(k) or ""), re.I)) else "") if re.fullmatch(r"\d{1,2}(?::\d\d)?", new) else new}
+        old = str((was or {}).get(k) or "")
+        day_ = re.sub(clock_, "", old, flags=re.I).strip(" ,"); hour = re.search(clock_, old, re.I)      # "no, at 11" keeps the day he said, "no, friday" keeps the hour
+        if day_ and not re.search(r"\d{4}-", old) and re.fullmatch(clock_, args[k].strip(), re.I): args[k] = f"{day_} {args[k]}"
+        elif hour and not re.search(r"\d{4}-", old) and not re.search(r"\d|noon|midnight|\bin\b", new): args[k] = f"{new} {hour[0] if hour[0].lower().startswith('at') else 'at ' + hour[0]}"
     elif from_name and "title" in P: args = {"title": new}
     else: return None
     return args
@@ -357,7 +364,7 @@ def say(agent, text):
     from . import tools_follow
     BAD["why"], done = "", None
     if AGAIN.fullmatch(text) and not context.talk().get("ask") and not store.meta("stop"): agent, text, done = again_(agent, text)
-    context.keep(words=text); out, did = (done, None) if done else route(agent, text); out.setdefault("agent", agent); turn = out.pop("turn", None)
+    open_ = context.talk()["ask"]; context.keep(words=text); out, did = (done, None) if done else route(agent, text); out.setdefault("agent", agent); turn = out.pop("turn", None) or tools_follow.answered(open_, text, did)
     if long and "whole" not in out: out["say"] = f"{out.get('say', '')}\nYour message has {len(full):,} letters. I read the first 4,000 as what you want; the rest I kept, but did not read."
     if did or out.get("mission") or out.get("approval") or out.get("ask") or out.get("items"): context.heard(agent, text, out, did)
     else: context.keep(words=text, ask=None)

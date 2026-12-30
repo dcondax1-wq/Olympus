@@ -3,7 +3,7 @@
 meant(agent, text) says what it means, without asking an AI: ("say", the whole sentence he would have said) | ("run", tool, args) | ("ai", a question that carries its own context) | None (it is a sentence of its own).
 What was said before is kept in the talk memory (core/context.py): "turns" = the last sentences as they were meant, with what each did, said and held. After half an hour a short sentence starts afresh."""
 import datetime as dt, re, time
-from . import aloud, context, missions, store, tools
+from . import aloud, context, missions, search, store, tools, when as clock
 from .tools import Refused, tool
 
 ME, T = "Missions and memory", {"type": "string", "maxLength": 1500}
@@ -17,7 +17,7 @@ OTHER = re.compile(r"^(?:the )?other(?: one| two| person| maya)?$|^the other \w+
 AGAIN = re.compile(r"^(?:(?:show|tell|give|read)(?: me)? )?(?:them |it |that |all of them |all of it |the whole list |the list |everything )?(?:again|once more|one more time)$|^(?:show(?: me)? )?(?:all of them|them all|the whole list|the list)(?: again)?$", re.I)
 ONLY = re.compile(r"^(?:only|just|and only|and just|show only|show(?: me)? just)(?: show(?: me)?)?(?: the| those| my)?(?: ones?)?(?: (?:for|from|with|about|of|in|on))? (?P<x>.+?)(?: ones?| tasks?| meetings?| files?)?$", re.I)
 COUNT = re.compile(r"^(?:and )?how many(?: (?:is|are) (?:that|there|it|they|those|left)| \w+ (?:is|are) (?:that|there))?(?: in all| altogether)?$", re.I)
-ONE = re.compile(rf"^{LEAD}(?:and )?(?:(?P<do>(?:show|tell|give|open|read|play|take)(?: me)?) (?:about )?)?(?:the )?(?P<nth>{'|'.join(context.NTH)}|last|next|newer|newest|latest|older|oldest)(?: one| two)?$", re.I)
+ONE = re.compile(rf"^{LEAD}(?:and )?(?:(?P<do>(?:show|tell|give|open|read|play|take)(?: me)?) (?:about )?|which (?:one |of them )?(?:is|was) )?(?:the )?(?P<nth>{'|'.join(context.NTH)}|last|next|newer|newest|latest|older|oldest)(?: one| two)?$", re.I)
 ADD = re.compile(r"^(?:(?:and|also|plus|oh)[, ]+)+(?:(?:add |put )?(?:another|one)(?: more| one)?(?: task| note)? (?:to |for |about )|to )?(?P<x>.+?)(?: too| as well| also)?$|^another(?: one)? (?:to|for|about) (?P<y>.+)$", re.I)
 SUM = re.compile(r"^(?:and |now |then )*(?P<op>plus|minus|times|divided by|add|subtract|take away|take off|multiply (?:that|it|this) by|multiplied by|divide (?:that|it|this) by|double(?: (?:that|it))?|half(?: of)?(?: (?:that|it))?|halve (?:that|it))(?: (?P<n>[$€£]?[\d.,]+ ?%?)(?: (?:to|from) (?:that|it))?)?$", re.I)
 FIELD = [("with", r"who(?:'s| is| else is|'s all)? (?:in|on|at|coming to|part of) (?:it|that|there)|who(?:'s| is) (?:it with|coming|there)|with who(?:m)?"), ("where", r"where(?:'s| is| was) (?:it|that)(?: at)?|where|which (?:folder|place|room)"), ("long", r"(?:for )?how long(?: (?:is|does|will|was) (?:it|that)(?: take| last| go| be)?)?"), ("end", r"(?:when|what time) (?:does|will|is) (?:it|that) (?:end|over|finish|done)|until when"),
@@ -32,7 +32,7 @@ LANG = re.compile(r"^(?:(?:say|write|put) (?:it|that) |and |now )?in (?P<l>germa
 BACK = re.compile(r"^(?:no,? )?(?:go |let'?s go )?(?:back to |use |take |i (?:want|liked|like|prefer) )(?:the )?(?P<which>first|original|old|older|previous|last|earlier|longer|shorter|other) (?:one|version|draft|text)(?: (?:again|better|more))?$|^the (?P<which2>first|original|old|previous|earlier|longer|shorter) (?:one|version) was better$", re.I)
 KEEP = re.compile(r"^(?:no|wait|oh)?[, ]*(?:(?:do )?keep (?:it|that|them)|(?:bring|put|get) (?:it|that|them) back|don'?t (?:delete|remove|cancel|do) (?:it|that|them)|leave (?:it|that) (?:there|in|on))(?: please)?$", re.I)
 DROP = re.compile(r"^(?:please )?(?:(?P<c>cancel|scrap|forget)|delete|remove|drop|throw away|get rid of) (?:that|it|this|them)(?: (?:one|again|please|reminder|task))?$", re.I)
-DID = re.compile(r"^what did you (?:just )?(?:do|change|add|save|make)(?: just now| right now| there)?$|^what (?:just )?happened$", re.I); FIRST = re.compile(r"^what (?:did i (?:ask|say|want)(?: (?:you|from you))? (?:first|at the (?:start|beginning)|before that|earlier)|was (?:my|the) (?:first|earlier) (?:question|one))$", re.I)
+DID = re.compile(r"^what did you (?:just )?(?:do|change|add|save|make)(?: just now| right now| there)?$", re.I); FIRST = re.compile(r"^what (?:did i (?:ask|say|want)(?: (?:you|from you))? (?:first|at the (?:start|beginning)|before that|earlier)|was (?:my|the) (?:first|earlier) (?:question|one))$", re.I)
 WHY = re.compile(r"^(?:and |but )?(?:why(?: (?:that|this|so|is that|did you (?:write|say|do|pick|choose|suggest) (?:that|it|this)(?: one)?))?|how come|who (?:told you|says)(?: (?:that|so))?|says who|where did you (?:get|read|see) (?:that|it)(?: from)?|are you sure(?: about (?:that|it))?|how sure are you|is that (?:true|right|sure))$", re.I)
 PRONOUN = re.compile(r"\b(with|to|for|from|about|call|text|email|e-mail|message|tell|ask|see|meet) (him|her|them)\b(?! \w+'?s?\b(?<=mail|call|task|name|site|bill|card))", re.I)
 n_ = lambda n, w: f"{n} {w}{'' if n == 1 else 's'}"; bare = lambda t: re.sub(r"[.!?,\s]+$", "", " ".join(str(t).replace("’", "'").split()))
@@ -114,7 +114,7 @@ def span(r):
 def facts(r):
     """what I know about one thing, field by field; a field that is not there is not made up"""
     k = r["kind"]; w = ", ".join(map(str, r.get("with") or [])); p = store.get(r.get("project") or ""); folder = str(r.get("path") or r.get("folder") or "").replace("\\", "/").split("/"); c = next((x for x in store.find("contact", client=r["client"], limit=5)), None) if r.get("client") else None
-    return {"with": w, "where": r.get("place") or r.get("link") and "online" or (f"in {folder[-2]}" if len(folder) > 1 and k == "file" else ""), "long": span(r) if k == "event" else str(r.get("length") or ""), "end": day(r.get("end")) if k == "event" else "", "when": day(r.get("start") or r.get("due") or (r.get("at") if k in ("call", "decision") else "") or ""), "due": day(r.get("due") or ""), "phone": r.get("phone") or "", "email": r.get("email") or "",
+    return {"with": w, "where": r.get("place") or r.get("link") and "online" or (f"in {folder[-2]}" if len(folder) > 1 and k == "file" else ""), "long": span(r) if k == "event" else str(r.get("length") or ""), "end": day(r.get("end")) if k == "event" else "", "when": day(r.get("start") or r.get("due") or (dt.date.fromtimestamp(search.day(r)).isoformat() if k in ("call", "decision") else "") or ""), "due": day(r.get("due") or ""), "phone": r.get("phone") or "", "email": r.get("email") or "",
             "company": r.get("company") if k == "contact" else c and c.get("company") or "", "client": c and (c.get("company") or c.get("name")) or p and p["title"] or "", "why": r.get("why") or "", "status": str(r.get("status") or "")}
 NOT = {"with": "Nobody else is written on it.", "where": "No place is written on it.", "long": "How long it takes is not written down.", "end": "No end is written on it.", "when": "No day is set for it yet.", "due": "It has no day yet.", "phone": "I have no phone number for them.", "email": "I have no address for them.", "company": "No company is written down.", "client": "It belongs to no client.", "why": "Nobody wrote down why.", "status": "It has no status."}
 @tool("thing_tell", "Tell one thing out of the last answer: when it is, how long, where, with whom, a phone number", ME, "read", {"what": T, "field": {"type": "string", "enum": ["what", *NOT]}}, need=["what"])
@@ -139,10 +139,20 @@ def focus(field):
     """the one thing "it" is, for this question -> an id, or None; two that fit are a question back"""
     kinds = {"phone": ("contact",), "email": ("contact",), "company": ("contact",), "with": ("event",), "end": ("event",), "long": ("event", "task"), "due": ("task", "draft", "project"), "where": ("event", "file")}.get(field)
     for L in [context.talk()["things"], *[t["things"] for t in turns()[1:4]]]:
-        R = [r for x in L if (not kinds or x["kind"] in kinds) and (r := context.record(x))]
+        R = [r for x in L if (not kinds or x["kind"] in kinds) and (r := context.record(x))]; R = [r for r in R if r["kind"] == R[0]["kind"]]             # a decision and the call it came from: the decision
         if len(R) == 1: return R[0]["id"]
         if R: context.which("one", R, "what")
     return None
+
+
+def fitting(X, q):
+    """the things of a list his words fit: by name, client, people, kind, state or day"""
+    W = context.words(q); hay = lambda r: " ".join(map(str, (missions.name(r), r.get("client"), r.get("with"), r.get("company"), r["kind"], r.get("status"), r.get("room"), r.get("calendar"), day(r.get("due") or r.get("start") or ""), facts(r)["client"]))).lower()
+    return [r for x in X if (r := context.record(x)) and W and all(re.search(rf"\b{re.escape(w)}", hay(r)) for w in W)]
+def answered(ask, text, did):
+    """he answered my question: the sentence stays the one he began with, with his time in it"""
+    L = turns(); return {"q": f"{L[0]['q']} {bare(text)}" if ask.get("want") == "time" else L[0]["q"]} if ask and did and L and ask.get("tool") == did["tool"] else None
+STOP = {"timer_set": "timer_stop", "timer_left": "timer_stop", "focus_start": "focus_stop"}
 
 
 def meant(agent, text):
@@ -155,12 +165,18 @@ def meant(agent, text):
             n = re.findall(r"-?\d[\d,]*(?:\.\d+)?", a["say"]) if did and did["tool"] == "sum" else []; op = m["op"].lower()
             if n and (m["n"] or re.match("double|hal", op)): v = n[-1].replace(",", ""); return "run", "sum", {"q": f"{v} " + ("* 2" if op.startswith("double") else "/ 2" if op.startswith("hal") else f"{'+' if re.match('plus|add', op) else '-' if re.match('minus|sub|take', op) else '*' if re.match('times|multi', op) else '/'} {m['n']}")}
         if KEEP.match(t) and did and re.search(r"drop|delete|remove|undo|done$", did["tool"]): return "run", "undo_last", {}
+        if did and writes(a) and a["ok"] and not asked and did["tool"] != "undo_last" and re.fullmatch(r"(?:(?:no|nope|wait|stop|sorry|oh)[, ]+)*(?:not (?:that|this)(?: one)?|(?:that(?:'s| is| was) )?(?:the )?wrong(?: one)?)", low): return "run", "undo_last", {}
+        if (m := re.fullmatch(rf"(?:please )?(?:delete|remove|drop|scratch) (?:the )?(?P<n>{'|'.join(context.NTH)}|last)(?: one| task)?", low)) and not asked and (X := last_list()):
+            i = len(X) - 1 if m["n"] == "last" else context.NTH.index(m["n"])
+            if i >= len(X): raise Refused(f"There {'is' if len(X) == 1 else 'are'} only {len(X)}.", "bad_input")
+            return ("run", "task_drop", {"what": X[i]["id"]}) if X[i]["kind"] == "task" else None
         if (m := DROP.match(t)) and not m["c"] and not asked and len(held) == 1 and held[0]["kind"] == "task" and not writes(a): return "run", "task_drop", {"what": held[0]["id"]}
         if (m := DROP.match(t)) and not any(x["status"] in ("running", "queued") for x in store.find("mission", limit=20)) and writes(a) and a["ok"] and len(held) == 1:
             if m["c"] or held[0]["kind"] != "task": return "run", "undo_last", {}
             return "run", "task_drop", {"what": held[0]["id"]}
-        if DID.match(t): w = next((x for x in L if writes(x) and x["ok"]), None) or next(({"say": c["say"]} for c in store.find("chat", agent=agent, limit=80) if c.get("ok") and time.time() - c["made"] < 7200 and (tools.TOOLS.get(c.get("did") or "") or {}).get("level") in ("write", "ask")), None)
-        if DID.match(t) and (w or not tools.match(t)): return "tell", f"The last thing I did: {w['say'] if w else 'nothing yet, I only looked things up.'}" + (" After that I only looked things up." if w and w is not L[0] else "")
+        if re.fullmatch(r"(?:stop|cancel|end|turn off) (?:it|that)", t, re.I) and did and STOP.get(did["tool"]) in tools.TOOLS: return "run", STOP[did["tool"]], {}
+        if re.fullmatch(r"(?:and )?how (?:long|much)(?: time)? (?:is |do i have )?(?:left|still)", t, re.I) and any(z["did"] and z["did"]["tool"] == "timer_set" for z in L[:3]): return "run", "timer_left", {}
+        if DID.match(t): w = next((x for x in L if writes(x) and x["ok"]), None) or next(({"say": c["say"]} for c in store.find("chat", agent=agent, limit=80) if c.get("ok") and time.time() - c["made"] < 7200 and (tools.TOOLS.get(c.get("did") or "") or {}).get("level") in ("write", "ask")), None); return "tell", f"The last thing I did: {w['say'] if w else 'nothing yet, I only looked things up.'}" + (" After that I only looked things up." if w and w is not L[0] else "")
         if FIRST.match(t): C = store.find("chat", agent=agent, limit=200)[::-1]; k = max((i for i in range(1, len(C)) if C[i]["made"] - C[i - 1]["made"] > 7200), default=0); return "tell", f"You asked: \"{C[k]['text'] if 'before' not in low else L[1]['q'] if len(L) > 1 else L[0]['q']}\"." if C else "Nothing yet."
         if m := BACK.match(t):
             d = next((r for x in [*held, *[y for z in L for y in z["things"]]] if x["kind"] == "draft" and (r := context.record(x))), None)
@@ -168,6 +184,7 @@ def meant(agent, text):
                 now, k = str(d.get("body") or d.get("text") or ""), (m["which"] or m["which2"]).lower(); H = [h for h in H if h[1] and h[1] != now]
                 if H: return "run", "draft_back", {"id": d["id"], "rev": (max if k == "longer" else min)(H, key=lambda h: len(h[1]))[0] if k in ("longer", "shorter") else H[0][0] if k in ("first", "original") else H[-1][0]}
         if re.match(r"^read (?:it|that|this|them)(?: (?:all|out|aloud|out loud|to me|again|please))*$", t, re.I) and a["say"]: d = next((x for x in held if x["kind"] == "draft"), None); return ("run", "draft_read", {"draft": d["id"]}) if d and "draft_read" in tools.TOOLS else ("all", a["say"])
+        if m := re.fullmatch(r"(?:that(?:'s| is) |it(?:'s| is) )?(?:still )?(?:much |way |a bit |a little )?too (long|short|formal|stiff|cold|complicated|much)", t, re.I): t = {"long": "shorter", "much": "shorter", "short": "longer", "formal": "less formal", "stiff": "warmer", "cold": "warmer", "complicated": "simpler"}[m[1].lower()]
         if (m := STYLE.match(t)) and (a["ok"] or a["ai"]):
             how = m["how"].lower(); d = next((x for x in held if x["kind"] == "draft"), None)
             if d: return "run", "mail_rewrite", {"draft": d["id"], "how": how}
@@ -176,6 +193,7 @@ def meant(agent, text):
             return "ai", f"Say this answer again, {how}, with nothing new in it. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", aloud.said(a["say"], 110) if how == "shorter" else ""
         if MORE.match(t) and a["ai"] and not asked and not low.startswith("read"): return "ai", f"Go on from this answer: say what else matters, without repeating it. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", a["say"]
         if MORE.match(t) and not asked and (b := next((x for x in L if x["ok"] and x["did"]), None)): return ("all", b["say"]) if len(aloud.said(b["say"])) < len(b["say"]) - 20 else ("tell", "That is all I have on it.")
+        if re.fullmatch(r"(?:sorry,? )?what (?:was|is) that(?: again)?|(?:sorry|pardon|excuse me)(?:,? what)?|what did you (?:just )?say", t, re.I) and a["say"]: return "all", a["say"]
         if m := LANG.match(t): return "ai", f"Say this in {m['l'].title()}, nothing else: \"{a['say']}\"", ""
         if PLAIN.match(t) and (did or a["ai"]): return "ai", f"Explain this answer in plain, simple words, in two or three sentences. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", a["say"]
         if EXAMPLE.match(t): return "ai", f"Give one concrete example for this. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", ""
@@ -186,17 +204,21 @@ def meant(agent, text):
         if COUNT.match(t) and (X := last_list() or held): return "tell", f"{len(X)}: {aloud.said('; '.join(x['title'] for x in X) + '.')}"
         if AGAIN.match(t) and (x := next((x for x in L if x["did"] and not writes(x) and (len(x["things"]) > 1 or re.match("again|once|one more", low)) and not x.get("only")), None)): return "say", x["q"]
         if not asked and (f := next((f for f, p in FIELDS if p.match(t)), None)) and (r := focus(f)): return "run", "thing_tell", {"what": r, "field": f}
-        if (m := ONE.match(t)) and not asked and (X := last_list()):
-            k, R = m["nth"].lower(), [r for x in X if (r := context.record(x))]; i = None; at = next((i for i, r in enumerate(R) if len(held) == 1 and r["id"] == held[0].get("id")), -1); age = lambda r: str(r.get("changed") or r.get("mtime") or r.get("start") or r["at"])
+        if (m := re.fullmatch(r"(?:sort|order|put) (?:them|it|that|those)(?: in order)?(?: by (?:the )?(date|day|due date|name|title|time))?", t, re.I)) and not a["ai"] and len(X := last_list()) > 1:
+            R = [r for x in X if (r := context.record(x))]; R.sort(key=lambda r: missions.name(r).lower() if re.match("name|title", m[1] or "", re.I) else str(r.get("start") or r.get("due") or "9")); return "list", f"{len(R)}: " + "; ".join(missions.name(r) + (f", {day(w, False)}" if (w := r.get("start") or r.get("due")) else "") for r in R) + ".", R
+        if (m := re.fullmatch(r"(?:the|that) (.{2,40}?) one|the one (?:for|with|about|from|in) (.{2,40})", t, re.I)) and not ONE.match(t) and not OTHER.match(low) and not a["ai"] and not asked and (X := last_list(True)) and (R := fitting(X, m[1] or m[2])): return "run", "thing_tell", {"what": R[0]["id"] if len(R) == 1 else context.which("one", R, "what")}
+        if re.fullmatch(r"(?:and )?(?:what else|who else|what) (?:is|do i have)(?: there| happening| planned)?(?: on)? (?:that day|then|the same day)", t, re.I) and (r := next((r for z in L[:3] for x in z["things"] if (r := context.record(x)) and (r.get("start") or r.get("due"))), None)): return "run", "agenda_show", {"day": str(r.get("start") or r["due"])[:10]}
+        if (m := ONE.match(t) or re.fullmatch(r"and (?:after (?:that|this|it)|then)(?: what)?", t, re.I)) and not asked and not a["ai"] and (X := last_list()):
+            m = m.groupdict() or {"nth": "next", "do": ""}; k, R = m["nth"].lower(), [r for x in X if (r := context.record(x))]; i = None; at = next((i for i, r in enumerate(R) if len(held) == 1 and r["id"] == held[0].get("id")), 0 if k == "next" else -1); age = lambda r: str(r.get("changed") or r.get("mtime") or r.get("start") or r["at"])
             if k in ("newer", "newest", "latest", "older", "oldest"): return ("run", "thing_open" if re.match("open", m["do"] or "", re.I) else "thing_tell", {"what": sorted(R, key=age)[-1 if k[0] in "nl" else 0]["id"]}) if R else None
             if re.match("open", m["do"] or "", re.I): return None
             i = at + 1 if k == "next" else len(X) - 1 if k == "last" else context.NTH.index(k)
             if i >= len(X): raise Refused(f"There {'is' if len(X) == 1 else 'are'} only {len(X)}.", "bad_input")
             if not (r := context.record(X[i])): raise Refused(f"{X[i]['title']} is gone since I showed it to you.", "bad_input")
             return "run", "thing_tell", {"what": r["id"]}
-        if (m := ONLY.match(t)) and (X := last_list(True)) and not tools.match(t, True):
-            W = context.words(m["x"]); R = [r for x in X if (r := context.record(x))]; hay = lambda r: " ".join(map(str, (missions.name(r), r.get("client"), r.get("with"), r.get("company"), r["kind"], r.get("status"), r.get("room"), r.get("calendar"), day(r.get("due") or r.get("start") or ""), facts(r)["client"]))).lower()
-            if W: hit = [r for r in R if all(re.search(rf"\b{re.escape(w)}", hay(r)) for w in W)]; return "list", (f"{len(hit)} of {len(R)}: {'; '.join(missions.name(r) for r in hit)}." if hit else f"None of the {len(R)} fits {m['x']}."), hit
+        if (m := ONLY.match(t)) and not a["ai"] and not re.fullmatch(r"one|two|three|four|five|ten|\d+", m["x"], re.I) and (X := last_list(True)) and not tools.match(t, True):
+            if context.words(m["x"]): R, hit = X, fitting(X, m["x"]); return "list", (f"{len(hit)} of {len(R)}: {'; '.join(missions.name(r) for r in hit)}." if hit else f"None of the {len(R)} fits {m['x']}."), hit
+        if did and did["tool"] == "remind_before" and a["ok"] and (m := re.fullmatch(r"(?:no|actually|sorry|make (?:it|that))?,? ?(?P<x>(?:an? |half an |one |two |three |four |five |\d+ )(?:min\w*|hours?|days?|weeks?))(?: (?:before|earlier|ahead))?(?: (?:it|that))?", t, re.I)): return "run", "change_last", {"tool": "remind_before", "args": {**did["args"], "before": m["x"]}}
         if (m := NO.match(t)) and not (did and writes(a) and planner.fix(t)):
             x = bare(m["x"] or m["y"] or m["z"])
             if re.match(r"(?:i|we) (?:prefer|like|love|hate|want|always|never|don'?t|do not)\b", x, re.I): return "say", x          # "No, I prefer calls in the morning" is about him, not a new name for the last thing
@@ -207,16 +229,23 @@ def meant(agent, text):
             elif s := swapped(a["q"], x):
                 if r := right(a, x) if writes(a) and not re.fullmatch(rf"{DAY}|{CLOCK}", x, re.I) else ("say", s) if did and not writes(a) else None: return r
             if did and a["ok"] and not tools.match(x, True) and not re.fullmatch(rf"(?:on )?(?:{DAY}|{CLOCK}|\d+)", x, re.I) and (s := filled(did, a["q"], x)): return ("run", "change_last", {"tool": did["tool"], "args": tools.match(s)[1]}, s) if writes(a) else ("say", s)
+        if (m := re.fullmatch(rf"(?:and|also|plus)(?: also)?(?: another)? one (?:for |on |at )?(?P<x>{DAY}|{CLOCK})", t, re.I)) and did and re.search("remind|task_add", did["tool"]) and (s := swapped(a["q"], m["x"])): 
+            h = (tools.match(s) or ("", {}))[1]; w = h.get("when") or getattr(clock.at(h.get("what") or ""), "words", "") or ""
+            return "run", "task_add", {**({"title": re.sub(r"\s+(?:at|on|in|by)$", "", re.sub(re.escape(w), "", h["what"], flags=re.I).strip(" ,.")), "due": w or m["x"], "ring": "yes"} if "what" in h else h), "another": True}, s
+        if (m := re.match(r"^(?:and )?remind me (?:about (?:it|that) )?(?P<x>.{1,20}?) (?:before|earlier|ahead)(?: (?:it|that|then))?(?: starts| begins)?$", t, re.I)) and len(held) == 1 and (r := context.record(held[0])) and (r.get("start") or r.get("due")): return "say", f"remind me {m['x']} before the {missions.name(r)}", t
+        if (m := re.fullmatch(rf"(?:(?:and |also )?(?:it(?:'s| is)|that(?:'s| is)) )?(?:due|for|by|until|on)(?: on| by)? (?P<x>{DAY}|{CLOCK})", t, re.I)) and did and a["ok"] and not asked and len(T := [x for x in held if x["kind"] == "task"]) == 1: return "run", "task_set", {"task": T[0]["id"], "due": m["x"]}
+        if (m := re.fullmatch(r"(?:(?:and |also )?(?:it(?:'s| is)|that(?:'s| is)) )?(?:for|under|part of) (?:the |my )?(?P<x>[\w&.' -]{2,40}?)(?: project)?", t, re.I)) and did and did["tool"] in ("task_add", "task_set", "note_add", "note_write") and a["ok"] and len(held) == 1 and len(P := context.named(m["x"], ("project",))) == 1: return "run", "file_under", {"what": held[0]["id"], "project": P[0]["id"]}
         if (m := AND.match(t)) and not (did and writes(a) and re.search(r" (?:one|another)\b", low[:16])) or OTHER.match(low):
             x = bare(m["x"]) if m else low
+            if m and re.match(r"(?:how|what|who|when|where|why|which|is|are|was|do|does|did|can|will|should)\b(?:\W+\w+){2}", x, re.I): return ("say", x) if tools.match(x, True) else None      # "and how many are open now?" is a question of its own
             if OTHER.match(x) and (o := other(a, context.talk()["lists"])): return ("say", swapped(a["q"], o[0])) if o[1] and o[1]["kind"] == "contact" and spot(a["q"], names()) and did and did["tool"] != "person" else ("run", "thing_tell", {"what": o[1]["id"]})
             if (did or a["ai"]) and (s := swapped(a["q"], x)) and (did or not re.search(r"\b(?:it|that|this)\b", a["q"], re.I)):
                 if did and did["tool"] == "task_add" and re.search(r"\bagain\b|same|\btoo$|as well$", low) and (h := tools.match(s)) and h[0] == "task_add": return "run", "task_add", {**h[1], "another": True}, s
                 return "say", s
             if did and did["tool"] == "thing_tell" and (old := store.get(did["args"].get("what") or "")) and (R := context.named(re.sub(r"'s$", "", re.sub(r"^(?:the|my) ", "", x, flags=re.I)), (old["kind"],))) and len(R) < 4: return "run", "thing_tell", {**did["args"], "what": context.one(old["kind"], R[0]["id"] if len(R) == 1 else x, "what")["id"]}
             if x.lower() == "here" and did and did["tool"] == "time_in": return "say", "What time is it?"
-            if m and did and a["ok"] and not asked and not tools.match(x, True) and (s := filled(did, a["q"], x, m["p"])): return "say", s
-        if (m := PRONOUN.search(t)) and (P := next((c for z in L[:3] if (c := [x for x in z["things"] if x["kind"] == "contact"]) or z["things"]), [])) and len(P) == 1 and (m[2].lower() != "them" or len(held) == 1) and (c := store.get(P[0]["id"])): return "say", f"{t[:m.start(2)]}{c['name']}{t[m.end(2):]}"
+            if m and did and a["ok"] and not asked and not tools.match(x, True) and (s := filled(did, a["q"], x, m["p"])): return "say", s, t
+        if (m := PRONOUN.search(t)) and (P := next((c for z in L[:3] if (c := [x for x in z["things"] if x["kind"] == "contact"] or [{"id": y["id"]} for x in z["things"][:1] if (r := context.record(x)) and r.get("client") for y in store.find("contact", client=r["client"], limit=5)]) or z["things"]), [])) and len(P) == 1 and (m[2].lower() != "them" or len(held) == 1) and (c := store.get(P[0]["id"])): return "say", f"{t[:m.start(2)]}{c['name']}{t[m.end(2):]}"
         if (m := ADD.match(t)) and did and a["ok"] and did["tool"] in ("task_add", "task_dated", "note_add", "list_add", "shopping_add") and not tools.match(m["x"] or m["y"], True):
             x = m["x"] or m["y"]; old = next((v for v in did["args"].values() if isinstance(v, str) and v and v.lower() in a["q"].lower()), None)
             if old: return "say", a["q"][:a["q"].lower().index(old.lower())] + x
@@ -242,7 +271,9 @@ def do(agent, x):
     k, v, a = x[0], x[1], turns()[0]; here = lambda say, **m: {"ok": True, "say": say, "route": "this computer", **m}; same = {"q": a["q"], "did": a["did"], "things": a["things"], "ai": a["ai"]}
     if k == "say":
         deep[0] += 1
-        try: out, did = planner.route(agent, v)
+        try:
+            out, did = planner.route(agent, v)
+            if len(x) > 2 and not out.get("ok") and out.get("kind") == "bad_input": deep[0] += 1; v, (out, did) = x[2], planner.route(agent, x[2]); deep[0] -= 1             # "what about lunch?" after a time in Lisbon was something new after all
         finally: deep[0] -= 1
         return {"turn": {"q": v}, **out, "meant": v}, did
     if k == "run": out, did = planner.run(v, x[2], agent); return {**out, **({"turn": {"q": x[3]}} if len(x) > 3 else {})}, {"tool": x[2]["tool"], "args": x[2]["args"]} if v == "change_last" and out.get("ok") else did
