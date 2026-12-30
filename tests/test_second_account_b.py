@@ -178,9 +178,15 @@ def b_day(H, day, plan, label, sizing="need", prior=0.0, expect_hedge=False, exp
             usd = float(u.get("pnl_usd") if u.get("pnl_usd") is not None else u.get("pnl"))
             pnl_want = round(usd * int(q_want) / int(u["qty"]), 2)
             got = next((c[2] for c in B.closes if len(c) > 3 and int(c[3]) == et_), None)
-            okX = x is not None and x["reason"] == want and got is not None and abs(float(got) - pnl_want) <= max(0.05, 0.03 * int(q_want))
+            tol, real = max(0.05, 0.03 * int(q_want)), None
+            if x is not None and x.get("pnl_basis") == "fills":       # booked at account B's own fills (2026-12-29): exactly the broker's $, and that within 5 points of the research
+                from tests.test_combo_50k import broker_usd
+                real = broker_usd(B, et_)
+                okX = x["reason"] == want and got is not None and abs(float(got) - real) <= 0.02 and abs(real - pnl_want) <= 10 * int(q_want)
+            else:
+                okX = x is not None and x["reason"] == want and got is not None and abs(float(got) - pnl_want) <= tol
             check(f"{label}: B {u['key']} {hm(et_)} exit {want} with the research $ ({pnl_want:+,.2f}) booked on B's eval", okX,
-                  (x and {k: x.get(k) for k in ("t", "reason", "pnl", "pnl_est")}, got, u.get("exit_kind")))
+                  (x and {k: x.get(k) for k in ("t", "reason", "pnl", "pnl_est", "pnl_basis")}, got, real, u.get("exit_kind")))
             if want == "BE":
                 be = tick_px(float(u["entry"]) + d * 1.25, d)
                 check(f"{label}: B {u['key']} {hm(et_)} breakeven move routed on Sim102 (stop -> {be:,.2f})",
