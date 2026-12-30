@@ -13,7 +13,7 @@
   if (/\/os\//.test(location.pathname)) window.JARVIS_ANY = window.JARVIS_ANY || 1;          // no floating JARVIS button here: he is on top
   let desk = null; try { desk = parent !== window && parent.DESK; } catch (e) { /* another site's frame */ }
   if (desk) {                                              // the desk has the rooms, the agents and the light switch: the page's own copies go
-    const css = document.createElement('style'); css.textContent = 'nav.tabbar, nav.oc-tabbar, .m-side, .rm-top > a.rm-ic[href="home.html"], [data-theme-slot] { display: none !important; }'; document.head.append(css);
+    const css = document.createElement('style'); css.textContent = 'nav.tabbar, nav.oc-tabbar, .m-side, [data-theme-slot] { display: none !important; } .rm-top > a.rm-ic[href="home.html"] { visibility: hidden; }'; document.head.append(css);
     let out = false; const real = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden').get;                  // a page behind another rests exactly as in a hidden tab
     Object.defineProperty(document, 'hidden', { get: () => out || real.call(document) }); Object.defineProperty(document, 'visibilityState', { get: () => (document.hidden ? 'hidden' : 'visible') });
     OS.seen = (on) => { if (out === !on) return; out = !on; document.dispatchEvent(new Event('visibilitychange')); };
