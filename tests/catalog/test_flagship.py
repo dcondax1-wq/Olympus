@@ -29,6 +29,14 @@ class Flagship(Case):
     def test_J002_edge(self):
         r = self.meet(); missions.work(); missions.work(); self.assertEqual(1, len([x for x in get("task") if x["title"].startswith("Prepare for")])); store.meta("project_now", None); say("show my tasks"); self.boot(); missions.recover() if hasattr(missions, "recover") else None; self.work(); self.assertEqual("done", store.get(r["mission"])["status"]); self.assertEqual(1, len([x for x in get("task") if x["title"].startswith("Prepare for")])); r2 = self.meet(); self.work(); self.assertEqual(r["mission"], r2["mission"], "asked twice, prepared once"); self.assertEqual(1, len([x for x in get("task") if x["title"].startswith("Prepare for")])); self.assertEqual(1, len(get("brief", type="meeting")))
 
+    def test_J002_timer(self):
+        store.meta("focus.minutes", 40); r = self.meet(); self.work(); self.meet(); self.boot(); self.work(); F = get("event", what="focus"); self.assertEqual([40], [f["minutes"] for f in F]); self.assertTrue(F[0]["title"].startswith("Prepare for Garden")); store.drop(F[0]["id"])
+        store.put("event", {"start": NOW(minutes=14), "end": NOW(minutes=44)}, id=self.w["meeting"]["id"]); self.meet(); self.work(); f = get("event", what="focus")[0]; self.assertLess(f["minutes"], 10, "the timer ends before the meeting starts")
+    def test_J002_no_calendar(self):
+        """no calendar: he names the project, the rest works the same"""
+        [store.purge(e["id"]) for e in get("event")]; store.meta("pulse:apple-calendar", None); r = say("Prepare me for my next client meeting"); self.assertEqual(("which", "project"), (r["kind"], r["slot"])); self.assertIn("not read a calendar", r["say"]); r = say("Garden site"); self.assertTrue(r.get("mission"), r); self.work(); m = store.get(r["mission"]); self.assertEqual("done", m["status"], m["steps"])
+        b = get("brief", type="meeting")[0]; self.assertIn("mobile preview", b["text"]); self.assertIn("Garden site", b["title"]); self.assertEqual(1, len([x for x in get("task") if x["title"] == "Prepare for Garden site"])); self.assertEqual(1, len(get("event", what="focus")))
+
     def ago(self, r, s):
         with store.db() as c: c.execute("UPDATE records SET made=?, at=? WHERE id=?", (time.time() - s, time.time() - s, r["id"]))
     def left(self):

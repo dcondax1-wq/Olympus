@@ -16,6 +16,18 @@ Any question gets an honest answer, and the line under it says who gave it. Code
 | Neither can | The free key he keeps in JARVIS, in the page (`page`); the key never comes to the core | Yes, to that key's company |
 | Nobody can | It says so, and why (`none`) | No |
 
+## From a sentence to something done (`core/planner.py`)
+
+1. An open question first: "yes", "the second one", "at 3" answer what was asked last (ten minutes; `core/context.py`).
+2. The name of a protocol, or a word about something that runs by itself (`core/tools_protocol.py`).
+3. A correction: "actually make it 40 minutes" changes the last thing.
+4. The usual shapes without any AI: "X then Y", "if X then Y", "without sending", "at 6 pm X", "every morning at 8 X".
+5. One tool that surely fits (`tools.match`), or a small word (`tools_small.py`).
+6. A plan by Claude: it gets the sentence, the last turns, the project and only the tools that could fit, and answers with steps. **Code checks it**: known tools, valid inputs, no circle, at most 10 steps, "ask" steps wait for his yes. Bad JSON, an unknown tool or an order hidden in a mail runs nothing. It may look at the results and add steps, twice at most.
+7. Words (`brain.ask`). Everything above works without an AI except 6 and 7.
+
+A plan can be looked at first ("show me the plan"), changed while it runs, stopped, and undone where the tool can. **Manner** (`brain.manner`): calm, precise, one dry remark at most and never in a warning or about money lost; "be brief", "talk more", "no jokes" are kept.
+
 `brain.ask(question, agent, context)` returns `{say, sources, route, model, seconds, cost, from}`. `cost` is None when nothing was paid. A source is only ever a page the web search really returned; a made-up link is dropped.
 
 - **Quick / web / deep** is picked from the words: 45, 100 and 170 seconds at most. "Think hard" makes it deep.

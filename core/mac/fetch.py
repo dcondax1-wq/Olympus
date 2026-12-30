@@ -1,7 +1,8 @@
 """python3 fetch.py HOME [branch]   puts the newest Olympus core in HOME/app: only the folders below and what their NEEDS.txt lists name, from the public repo, one fixed version, every file checked.
 The whole repo is 2 GB, so its ready-made tarball is no use here: GitHub lists the folders and only those files are loaded (unchanged ones are taken from the copy
-already here). The new copy replaces the old one only when it is complete and compiles; HOME/app.old is the one before. Standard library only: it runs before the core exists."""
-import concurrent.futures, hashlib, json, os, pathlib, py_compile, shutil, sys, time, urllib.error, urllib.parse, urllib.request
+already here). The new copy replaces the old one only when it is complete, compiles and has opened a copy of his records; HOME/app.old is the one before.
+python3 fetch.py --back HOME   puts that one back. Standard library only: it runs before the core exists."""
+import concurrent.futures, contextlib, hashlib, json, os, pathlib, py_compile, shutil, sqlite3, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 
 REPO, FOLDERS = "dcondax1-wq/Olympus", ("core", "connector", "friday", "agency/os", "docs/os")          # plus what each one's NEEDS.txt names: one file, or one folder/ , per line
 API, RAW = os.environ.get("OLY_API", "https://api.github.com"), os.environ.get("OLY_RAW", "https://raw.githubusercontent.com"); KEY = os.environ.get("OLY_TOKEN")           # tests only
@@ -17,6 +18,29 @@ def get(url, tries=4):
         except OSError: pass
         time.sleep(n * 2)
     sys.exit("The download did not come through. Is this computer online? The old copy, if there is one, is untouched.")
+
+
+def trial(app, home):
+    """does this build start, and does it read his records? On a copy, so a bad build never touches them -> "" or its last words"""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+        if (home / "core.db").is_file():
+            with contextlib.closing(sqlite3.connect(home / "core.db")) as a, contextlib.closing(sqlite3.connect(pathlib.Path(t) / "core.db")) as b: a.backup(b)
+        try: r = subprocess.run([sys.executable, "-c", "from core import server, store, tools; tools.load(); store.find(limit=5); print('fine', len(tools.TOOLS))"], cwd=app, env={**os.environ, "OLYMPUS_HOME": t, "OLYMPUS_TEST": "1", "PYTHONDONTWRITEBYTECODE": "1"}, capture_output=True, text=True, timeout=180)
+        except (OSError, subprocess.TimeoutExpired) as e: return type(e).__name__
+        return "" if r.returncode == 0 and "fine" in r.stdout else ((r.stderr or r.stdout).strip().split("\n") or ["no words"])[-1][:200]
+
+
+def back(home):
+    """the build before this one, in one step; his records and settings are not in there, so they stay. A second "back" returns to the newer one"""
+    home = pathlib.Path(home); app, old, side = home / "app", home / "app.old", home / "app.side"
+    if not (old / "core").is_dir(): sys.exit("There is no version before this one on this computer.")
+    if (why := trial(old, home)): sys.exit(f"The version before does not start with your records ({why}). Nothing was changed.")
+    shutil.rmtree(side, True); os.chdir(home)
+    try: app.exists() and app.rename(side)
+    except OSError: sys.exit("Olympus is still running from that folder. Close it first (on Windows: sign out and in again), then say it again. Nothing was changed.")
+    old.rename(app)
+    if side.exists(): side.rename(old)
+    print(f"Back to version {(app / 'VERSION').read_text().split()[-1][:8] if (app / 'VERSION').is_file() else 'before'}")
 
 
 def blob(b): return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
@@ -46,9 +70,11 @@ def main(home, ref="pc"):
     try:
         with concurrent.futures.ThreadPoolExecutor(8) as e: n = sum(e.map(one, files))
     except (ValueError, py_compile.PyCompileError) as x: shutil.rmtree(new, True); sys.exit(f"A file came in damaged ({type(x).__name__}). Nothing was changed. Run the same line again.")
-    shutil.rmtree(new / ".check", True); (new / "VERSION").write_text(f"{ref} {sha}\n"); shutil.rmtree(old, True)
+    shutil.rmtree(new / ".check", True); (new / "VERSION").write_text(f"{ref} {sha}\n")
+    if (why := trial(new, home)): shutil.rmtree(new, True); sys.exit(f"The new version did not start ({why}). The one you have stays as it is.")
+    shutil.rmtree(old, True)
     if app.exists(): app.rename(old)
     new.rename(app); print(f"{n} files, version {sha[:8]}")
 
 
-if __name__ == "__main__": main(*sys.argv[1:3])
+if __name__ == "__main__": back(sys.argv[2]) if sys.argv[1:2] == ["--back"] else main(*sys.argv[1:3])

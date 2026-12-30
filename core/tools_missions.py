@@ -48,7 +48,7 @@ def mission_answer(ctx, mission, step, pick):
         m = plans.get(mission); s = next((s for s in m["steps"] if s["id"] == step), None)
         if not s or s["status"] != "waiting" or not s.get("ask"): raise Refused("That question is already answered.", "bad_input")
         if s["ask"]["slot"] == "half":                    # the computer stopped while it was written (core/missions.py, recover)
-            keep = pick == "keep"; s.update(status="done" if keep else "todo", ask=None, why="", **({"ended": time.time(), "out": {"ok": True, "say": "Kept what was already written.", "items": [r for i in s.get("left", []) if (r := store.get(i))]}} if keep else {}))
+            keep = pick == "keep"; sent = s.pop("unsure", False); s.update(status="done" if keep else "todo", ask=None, why="", **({"ended": time.time(), "out": {"ok": True, "say": "It went through, as you saw yourself." if sent else "Kept what was already written.", "items": [r for i in s.get("left", []) if (r := store.get(i))]}} if keep else {}))
         else: s["args"] = {**s["args"], s["ask"]["slot"]: pick}; s.update(status="todo", ask=None, why="")
         store.put("mission", {"steps": m["steps"], "status": "queued"}, id=mission, by="owner", keep=False)
     return planner.follow(mission, len(m["steps"]))
@@ -201,16 +201,17 @@ def mission_copy(ctx, client, mission=""):
 # ------------------------------------------------------------------ set times, triggers, quiet hours
 def last_said(): return next((c["text"] for c in store.find("chat", limit=10) if not re.search(r"^(?:run|do|repeat|yes|no|go|every)\b", c["text"], re.I)), "")
 def steps_for(ctx, what):
+    if m := re.match(r"(?:please )?remind me (?:to|that|about) (.+)$", what or "", re.I): return [missions.step("say", "remind_now", {"text": m[1].strip(" .")}, say=what)]
     P = planner.plan_of(ctx["agent"], what) if what else None
     if not P or P["do"] != "plan": raise Refused(f"I do not know how to do \"{what[:80]}\" by itself yet." if what else "What should run? Say it once, then say when.", "bad_input")
     return P["steps"] + ([missions.step("look1", "plan_look", {"request": what, "later": P["later"], "round": 1}, [s["id"] for s in P["steps"]], any=True, say="Read what came out")] if P["look"] else [])
 
 
-@tool("run_at", "Run something once at a set time", PLAN, "write", {"at": T, "what": T}, need=["at"], hear=[r"^(?:run|do|start) (?:this|that|it) (?P<at>(?:tomorrow|tonight|today|on |at |in |next |this |mon|tue|wed|thu|fri|sat|sun).*?)[.!]?$"])
+@tool("run_at", "Run something once at a set time", PLAN, "write", {"at": T, "what": T}, need=["at"], hear=[r"^(?P<at>(?:(?:tomorrow|today|tonight|on \w+day|(?:next |this )?(?:mon|tues|wednes|thurs|fri|satur|sun)day),? )?at \d[\d:]*(?: ?[ap]\.?m\.?)?(?: (?:tomorrow|today|tonight))?|at noon|in (?:an?|half an|\d+|two|three|five|ten|twenty|thirty) (?:min\w*|hours?)|tomorrow (?:morning|evening|night)?),? (?P<what>(?:tell|show|read|give|start|run|open|play|close|check|turn|pause|set|make|stop|lock|quit|launch|find|sort|clean)\b.+?)[.!]?$", r"^(?:run|do|start) (?:this|that|it) (?P<at>(?:tomorrow|tonight|today|on |at |in |next |this |mon|tue|wed|thu|fri|sat|sun).*?)[.!]?$"])
 def run_at(ctx, at, what=""):
     x = when(at)
     if not x: raise Refused("When should it run?", "which", slot="at", want="time")
-    what = what or last_said(); S = steps_for(ctx, what); s = missions.schedule(what[:80], S, {"once": x.timestamp()}, ctx["agent"], key=f"once:{what}:{x:%Y%m%d%H%M}", goal=what); z = context.zone()[0] or time.strftime("%Z"); return {"say": f"{what.rstrip('.')}: it runs {_day(x.timestamp())} ({z}). If the computer sleeps then, it runs once as soon as it wakes.", "schedule": s, "next": x.timestamp()}
+    what = what or last_said(); S = steps_for(ctx, what); s = missions.schedule(what[:80], S, {"once": x.timestamp()}, ctx["agent"], key=f"once:{what}:{x:%Y%m%d%H%M}", goal=what, loud=True); z = context.zone()[0] or time.strftime("%Z"); return {"say": f"{what.rstrip('.')}: it runs {_day(x.timestamp())} ({z}). If the computer sleeps then, it runs once as soon as it wakes.", "schedule": s, "next": x.timestamp()}
 
 
 @tool("routine_every", "Do something by itself: every morning, every Friday, the first weekday of the month", PLAN, "write", {"every": T, "what": T, "at": T}, need=["every"],
@@ -219,8 +220,9 @@ def routine_every(ctx, every, what="", at=""):
     e = every.lower(); what = what or last_said(); x = when(at if not at or re.search(r"[ap]m|:", at) else f"at {at}") if at else None; hour = f"{x:%H:%M}" if x else "20:00" if "evening" in e or "night" in e else "08:00"
     if at and not x: raise Refused("At what time?", "which", slot="at", want="time")
     if "morning" in e and x and x.hour >= 12: hour = f"{x.hour - 12:02d}:{x:%M}"
+    from .tools_protocol import every as every_
     d = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)\b|\bday (\d{1,2})\b", e); w = {"every": "month", "on": int(d[1] or d[2]) if d and 1 <= int(d[1] or d[2]) <= 31 else "last weekday" if "last" in e else "first weekday", "at": hour} if "month" in e else {"every": "hour", "at": "00:00"} if "hour" in e else {"every": "weekday", "at": hour} if "weekday" in e else {"every": next((d for d in missions.DAYS if re.search(rf"\b{d}", e)), "day"), "at": hour}
-    S = steps_for(ctx, what); s = missions.schedule(what[:80], S, w, ctx["agent"], key=f"every:{what.lower()[:120]}", goal=what); n = missions.coming(w); return {"say": f"{what.rstrip('.')}: {every.lower()} at {store.nice(dt.datetime.fromtimestamp(n), '%I:%M %p')}. The next time is {_day(n)}. Say what runs by itself to see or stop it.", "schedule": s, "next": n}
+    S = steps_for(ctx, what); s = missions.schedule(what[:80], S, w, ctx["agent"], key=f"every:{what.lower()[:120]}", goal=what, loud=True); n = missions.coming(w); return {"say": f"{what.rstrip('.')}: {every_(w)}. The next time is {_day(n)}. Say what runs by itself to see or stop it.", "schedule": s, "next": n}
 
 
 @tool("schedule_off", "Stop something that runs by itself", PLAN, "write", {"what": T, "on": {"type": "boolean"}}, need=["what"], hear=[r"^(?:stop|turn off|switch off|cancel) (?:the |my )?(?P<what>every .+|.+? (?:schedule|every (?:day|morning|week|month)))[.!]?$"])
