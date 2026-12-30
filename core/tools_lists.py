@@ -90,11 +90,9 @@ def invoices_all(ctx):
     f = lambda X: ", ".join(missions.name(i) for i in X[:4]) + (f" and {len(X) - 4} more" if len(X) > 4 else ""); return {"say": " ".join(s for s in (f"Open: {f(op)}." if op else "", f"Drafts, not sent: {f(D)}." if D else "", f"Paid: {f(paid)}." if paid else "") if s), "items": [*op, *D, *paid][:20]}
 @tool("best_client", "Who paid you the most", G, "read", {})
 def best_client(ctx):
-    D = {}
-    for i in range(12):
-        t = dt.date.today().replace(day=1); y, mo = divmod(t.year * 12 + t.month - 1 - i, 12)
-        for p in in_month(f"{y}-{mo + 1:02d}"):
-            if p["cents"] > 0: n = p.get("client_name") or p["text"]; D[n] = D.get(n, 0) + p["cents"]
+    D, since = {}, (dt.date.today() - dt.timedelta(365)).isoformat()
+    for p in in_month(None):
+        if p["cents"] > 0 and p["date"][:10] >= since: n = p.get("client_name") or p["text"]; D[n] = D.get(n, 0) + p["cents"]
     if not D: raise Refused("No payment from a client is on file. Say: Cedar paid me $500.", "not_ready")
     L = sorted(D.items(), key=lambda x: -x[1]); return {"say": f"{L[0][0]} paid the most in the last 12 months: {MO.usd(L[0][1])}." + (" Then " + ", ".join(f"{n} {MO.usd(c)}" for n, c in L[1:3]) + "." if L[1:] else "")}
 SUBS = {"netflix": "https://www.netflix.com/cancelplan", "spotify": "https://www.spotify.com/account", "hulu": "https://secure.hulu.com/account", "disney plus": "https://www.disneyplus.com/account", "amazon prime": "https://www.amazon.com/mc", "youtube premium": "https://www.youtube.com/paid_memberships", "icloud": "https://support.apple.com/billing", "apple music": "https://support.apple.com/billing", "audible": "https://www.audible.com/account", "canva": "https://www.canva.com/settings/billing", "max": "https://auth.max.com/subscription", "paypal": "https://www.paypal.com/myaccount/autopay"}

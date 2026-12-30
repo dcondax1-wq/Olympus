@@ -64,8 +64,8 @@ def post(path, b):
     return None
 
 
-def page(path):
-    """(status, type, bytes) of a page, picture or data file"""
+def page(path, old=FRESH):
+    """(status, type, bytes) of a page, picture or data file; old = how many seconds the kept copy may stand in"""
     path = urllib.parse.unquote(path).lstrip("/"); path += "index.html" if not path or path.endswith("/") else ""
     if ".." in path.split("/") or "\\" in path or ":" in path or path.rsplit("/", 1)[-1] == "sw.js": return 404, "text/plain", b""      # the pages' own offline helper would keep old copies here
     kind = mimetypes.guess_type(path)[0] or "application/octet-stream"; f = LOCAL / path
@@ -74,7 +74,7 @@ def page(path):
     if here and (LOCAL / path / "index.html").is_file(): return 302, "/" + path + "/", b""
     keep = store.home() / "site" / path
     try:
-        if keep.is_file() and time.time() - keep.stat().st_mtime < FRESH: return 200, kind, keep.read_bytes()
+        if keep.is_file() and time.time() - keep.stat().st_mtime < old: return 200, kind, keep.read_bytes()
         with urllib.request.urlopen(urllib.request.Request(f"{SITE}/{urllib.parse.quote(path)}", headers={"User-Agent": "olympus-core"}), timeout=15) as r:
             if urllib.parse.urlparse(r.url).path.endswith("/") and not path.endswith("index.html"): return 302, "/" + path + "/", b""
             body = r.read()

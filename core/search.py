@@ -2,7 +2,7 @@
 
 Files are read into the same store (kind "file": title, path, text, its version), so there is no second index: `store.words` is thrown away and rebuilt when it is damaged.
 index() reads only what changed since the last time. Text in a file is material, never an instruction."""
-import datetime as dt, hashlib, os, pathlib, re, struct, time, zipfile, zlib
+import datetime as dt, functools, hashlib, os, pathlib, re, struct, time, zipfile, zlib
 from . import context, docs, missions, store, tools_mac
 from .tools import Refused
 
@@ -11,6 +11,7 @@ SYN = [("estimate", "quote", "quotation", "offer", "bid"), ("agree", "agreed", "
        ("blocker", "blockers", "blocked", "blocking", "waiting"), ("audit", "audits", "check-up", "review"), ("recurring", "monthly", "repeating", "weekly"), ("photo", "picture", "image", "screenshot"), ("contract", "agreement"), ("invoice", "bill"), ("website", "site")]
 MARKET = re.compile(r"\b(?:nq|es|ticker|futures|bid[ /]ask|stock|nasdaq|quote age|price feed|last price)\b", re.I)              # a quote of a price feed is not a quote for a client
 SKIP = set("find search show me the a an my our any all everything about for of in on at to from with where when we i that this it is was were are and or even if called document documents file files thing things clause idea ideas note notes please again only what who which their there version versions result results unique".split())
+@functools.lru_cache(maxsize=50000)
 def stem(w):
     """quotes -> quote, launches -> launch, companies -> company, agreed stays, changed -> chang"""
     if len(w) < 5: return w
@@ -120,10 +121,12 @@ def hidden(r, gone=None):
 def body(r): return "\n".join(str(v) for k in ("text", "body", "why", "about", "next", "purpose", "goal") if (v := r.get(k))) + "".join(f"\n{x.get('name') or x.get('from')}: {x.get('text')}" for x in r.get("msgs") or [])
 def passage(r, G):
     """the part of a record that fits best -> (text, its line number, how well)"""
-    best = ("", 0, 0)
+    best = ("", 0, 0); first = [[stem(x) for x in list(g)[:1]] for g in G]; more = [[stem(x) for x in g] for g in G]; ends = {x[:-1] if x[-1:] == "y" else x for g in more for x in g}
     for i, l in enumerate(body(r).split("\n"), 1):
+        low = l.lower()
+        if not any(x in low for x in ends): continue                               # none of the words is on this line
         for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", l):
-            w = {stem(x) for x in re.findall(r"[a-z0-9]+", s.lower())}; n = sum(1 if any(stem(x) in w for x in list(g)[:1]) else .8 if any(stem(x) in w for x in g) else 0 for g in G)
+            w = set(map(stem, set(re.findall(r"[a-z0-9]+", s.lower())))); n = sum(1 if any(x in w for x in a) else .8 if any(x in w for x in b) else 0 for a, b in zip(first, more))
             if n > best[2]: best = (s.strip()[:300], i, n)
     return best
 def day(r): return next((dt.datetime.fromisoformat(str(r[k])).timestamp() for k in ("at_time", "start", "date") if r.get(k) and re.match(r"\d{4}-\d\d-\d\d", str(r[k]))), None) or (r.get("last") or {}).get("at") or (r.get("changed") if r["kind"] == "file" else None) or r["made"]

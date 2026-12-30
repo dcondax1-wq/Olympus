@@ -29,13 +29,18 @@ class Mask:
     LINE = re.compile(r"(?P<Link>https?://[^\s)>\"']+)|(?P<Mail>[\w.+-]+@[\w-]+(?:\.[\w-]+)+)|(?P<Phone>\+?\d?[ .-]?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}|\b555-\d{4}\b)")
     def __init__(self): self.out, self.names = {}, self._names()
     def _names(self):
+        with store.db() as c: of = (store._local.path, *c.execute("SELECT MAX(at), COUNT(*) FROM records WHERE kind IN ('contact', 'company', 'lead')").fetchone())
+        if Mask.was[0] != of: Mask.was = of, *self._read()                             # read again only when a person or a business changed
+        return Mask.was[1]
+    was = (None, {})
+    def _read(self):
         N = {}
         for k, f, s in (("contact", "name", "Person"), ("contact", "company", "Company"), ("company", "title", "Company"), ("lead", "title", "Company"), ("lead", "name", "Company")):
             for r in store.find(k, limit=3000):
                 v = str(r.get(f) or "").strip()
                 if len(v) > 2: N[v.lower()] = s
                 if s == "Person" and len(v.split()) > 1 and len(v.split()[0]) > 2: N[v.split()[0].lower()] = s
-        self.re = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(N, key=len, reverse=True))) + r")(?!\w)", re.I) if N else None; return N
+        return (N,)
     def _swap(self, kind, v): return next((k for k, x in self.out.items() if x.lower() == v.lower()), None) or self.out.setdefault(k := f"{kind}{len(self.out) + 1}", v) and k
     def _name(self, v):
         """"Maya" next to "Maya Cole" = First1 next to Person1: the same person, most likely, and the AI may know that much"""
@@ -44,9 +49,11 @@ class Mask:
         return self._swap(k, v)
     def hide(self, text):
         t = self.LINE.sub(lambda m: self._swap(m.lastgroup, m[0]), store.clean(str(text)))
-        if not self.re: return t
-        for m in self.re.finditer(t): self.names[m[0].lower()] == "Person" and " " in m[0] and self._swap("Person", m[0])                          # the full names first
-        return self.re.sub(lambda m: self._name(m[0]), t)
+        low = t.lower(); N = sorted((n for n in self.names if n in low), key=len, reverse=True)                               # thousands of names, a handful in one text: only those make the pattern
+        if not N: return t
+        names = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, N)) + r")(?!\w)", re.I)
+        for m in names.finditer(t): self.names[m[0].lower()] == "Person" and " " in m[0] and self._swap("Person", m[0])                          # the full names first
+        return names.sub(lambda m: self._name(m[0]), t)
     def show(self, x):
         if isinstance(x, dict): return {k: self.show(v) for k, v in x.items()}
         if isinstance(x, list): return [self.show(v) for v in x]
