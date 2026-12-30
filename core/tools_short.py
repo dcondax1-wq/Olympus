@@ -61,7 +61,9 @@ def age_of(ctx, year):
     return {"say": f"{n} by the end of this year, {n - 1} until their birthday." if n else "Born this year: not one yet.", "age": n}
 @tool("weeks_to", "How many weeks until a day", ME, "read", {"day": T}, need=["day"])
 def weeks_to(ctx, day):
-    n = (dt.date.fromisoformat(call("days_to", {"day": day}, ctx["agent"], ctx["mission"], ctx["step"])["date"]) - dt.date.today()).days; w, d = divmod(abs(n), 7); return {"say": (E.n_(w, "week") if w else "") + (" and " if w and d else "") + (E.n_(d, "day") if d or not w else "") + (" until then." if n >= 0 else " ago."), "days": n}
+    r = call("days_to", {"day": day}, ctx["agent"], ctx["mission"], ctx["step"])
+    if not r.get("ok"): return r
+    n = (dt.date.fromisoformat(r["date"]) - dt.date.today()).days; w, d = divmod(abs(n), 7); return {"say": (E.n_(w, "week") if w else "") + (" and " if w and d else "") + (E.n_(d, "day") if d or not w else "") + (" until then." if n >= 0 else " ago."), "days": n}
 @tool("bmi", "Your body mass index from weight and height", ME, "read", {"weight": N, "feet": N, "inches": N, "kg": N, "cm": N})
 def bmi(ctx, weight=None, feet=None, inches=0, kg=None, cm=None):
     lb = weight or (kg or 0) * 2.20462; h = (feet or 0) * 12 + (inches or 0) or (cm or 0) / 2.54

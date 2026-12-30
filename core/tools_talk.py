@@ -14,7 +14,7 @@ def remind_ask(ctx, what="", when=""):
     what = re.sub(r"^(?:to|about|that|remind me (?:to|about)) ", "", what.strip(" ."), flags=re.I)
     if what and not when and (w := clock.at(what)) and w.words and (rest := re.sub(re.escape(w.words), "", what, flags=re.I).strip(" ,.")): what, when = re.sub(r"\s+(?:at|on|in|by)$", "", rest), w.words
     if not what: return ask("What should I remind you of?", "remind_ask", "what", **({"when": when} if when else {}))
-    if not when: return ask(f"When should I remind you to {what}?", "remind_ask", "when", "time", what=what)
+    if not when: return ask(f"When should I remind you {'about' if re.match('(?:the|my|our) ', what) else 'to'} {what}?", "remind_ask", "when", "time", what=what)
     return call("task_add", {"title": what, "due": when, "ring": "yes"}, ctx["agent"], ctx["mission"], ctx["step"])
 @tool("notes_drop", "Put your notes about something away; undo brings them back", ME, "write", {"about": T}, need=["about"])
 def notes_drop(ctx, about):

@@ -5,7 +5,7 @@
 
 What the AI gets: his sentence, the last two turns, a short list of tools that could fit. Names, companies, addresses, numbers and links are swapped for stand-ins first (Person1, Link2)
 and put back here. What it may do is fixed before it sees any result: new steps after a look at the results are reads, or the changes it named in the first plan. docs/os/MIND.md"""
-import json, math, os, re, time
+import datetime as dt, json, math, os, re, time
 from . import aloud, brain, context, missions, store, tools, when as clock
 from .tools import Refused
 
@@ -144,7 +144,7 @@ def think(text, extra=""):
     """his sentence -> a checked plan {"do", "title", "steps", "look", "later"} | {"do": "ask"|"talk"}; None = no AI, or nothing usable came back. Two tries at most"""
     if SECRET.search(text) and not store.meta("brain.private"): return None
     M = Mask(); C = [c for c in store.find("chat", limit=6) if time.time() - c["made"] < 1800 and not SECRET.search(c["text"] + c["say"])][:2][::-1]; p = context.project(); L = shortlist(text); t = context.talk()
-    now = "\n".join([f"Now: {store.nice(__import__('datetime').datetime.now(), '%A %b %d %Y, %I:%M %p')}{', ' + context.zone()[0] if context.zone()[0] else ''}.", *([f"Project he is in: {p['title']}"] if p else []), *([f"On his screen: " + "; ".join(f"{i}. {x['title']} ({x['kind']}, {x.get('id') or 'file'})" for i, x in enumerate(t["things"][:8], 1))] if t["things"] else []), *[f"He said: {c['text'][:200]} / you did: {c['say'][:200]}" for c in C]])
+    now = "\n".join([f"Now: {store.nice(dt.datetime.now(), '%A %b %d %Y, %I:%M %p')}{', ' + context.zone()[0] if context.zone()[0] else ''}.", *([f"Project he is in: {p['title']}"] if p else []), *([f"On his screen: " + "; ".join(f"{i}. {x['title']} ({x['kind']}, {x.get('id') or 'file'})" for i, x in enumerate(t["things"][:8], 1))] if t["things"] else []), *[f"He said: {c['text'][:200]} / you did: {c['say'][:200]}" for c in C]])
     prompt = M.hide(f"Tools:\n" + "\n".join(map(card, L)) + f"\n\n<data>\n{now}\n</data>\n{extra}\nHis request: {text}"); why = ""
     for _ in range(2):
         try: d = read(mind(prompt + (f"\n\nYour last plan was refused: {why} Send a corrected one." if why else "")))
@@ -191,9 +191,22 @@ def look(ctx, request, later=(), round=1):
 UNSENT = re.compile(r"[, ]*\b(?:but )?(?:without (?:sending|posting|publishing)(?: (?:it|them|anything))?|(?:do not|don'?t|never) (?:send|post|publish)(?: (?:it|them|anything))?(?: yet)?)\b", re.I)
 IF = re.compile(r"^(?:if|once|when) (?P<if>.+?)(?:,? then |, )(?P<do>.+)$|^(?:if|once|when) (?P<if2>.+?(?:replie[ds]|answere?d?|wrote back|answers|is (?:free|done|ready|late|open)|has (?:replied|answered))) (?P<do2>.+)$", re.I)
 UNITS = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(); TENS = {"thirty": 30, "forty": 40, "forty-five": 45, "fifty": 50, "sixty": 60, "ninety": 90, "twenty-five": 25, "thirty-five": 35, "fifty-five": 55}
+SLIP = {"tmrw": "tomorrow", "tmr": "tomorrow", "tomorow": "tomorrow", "tommorow": "tomorrow", "tommorrow": "tomorrow", "2moro": "tomorrow", "rn": "right now", "calender": "calendar", "thurs": "Thursday", "thur": "Thursday", "tues": "Tuesday", "nvm": "never mind", "idk": "I don't know", "gimme": "give me", "gonna": "going to", "wanna": "want to", "im": "I'm", "ive": "I've", "pls": "please", "remeber": "remember", "recieve": "receive", "appointmnet": "appointment"}
+KEYS = {"".join(sorted(w)): w for w in "show task tasks email remind reminder open what whats weather timer calendar tomorrow meeting message planner alarm please today cancel".split()}
+def slips(t):
+    """typing slips of the words an order is made of, never a name: "remnid me tmrw" """
+    t = re.sub(r"\bmy taks\b", "my tasks", t); t = re.sub(rf"(?<![\w'\"])(?:{'|'.join(SLIP)})(?![\w'\"])", lambda m: SLIP[m[0].lower()], t, flags=re.I); return re.sub(r"(?<![\w'\"])[a-z]{4,9}(?![\w'\"])", lambda m: w if (w := KEYS.get("".join(sorted(m[0])))) and w[0] == m[0][0] else m[0], t)
+def spoken(t):
+    """times as he says them: "quarter to seven", "half past 9", "6 45"; and in a reminder the days no calendar names"""
+    n = {**{w: i for i, w in enumerate(UNITS[:12], 1)}, **{str(i): i for i in range(1, 13)}}; H = "|".join(sorted(n, key=len, reverse=True))
+    t = re.sub(rf"\b(?:(?:a )?(quarter|half)|(?<=at )(ten|twenty|five)) (to|past|till|after) ({H})(?=[.!?]?$| (?:to|on|in|am|pm|tomorrow|today|tonight|for|every))", lambda m: (lambda k, back, h: f"{(h - 2) % 12 + 1 if back else h}:{60 - k if back else k:02d}")({"quarter": 15, "half": 30, "ten": 10, "twenty": 20, "five": 5}[(m[1] or m[2]).lower()], m[3].lower() in ("to", "till"), n[m[4].lower()]), t, flags=re.I)
+    t = re.sub(r"\b(at|by|until|till|alarm for|up at) (\d{1,2}) ([0-5]\d)(?=[.!?]?$| (?:to|on|am|pm|tomorrow|today|tonight)\b)", r"\1 \2:\3", t, flags=re.I)
+    if not re.match(r"\W*remind me\b", t, re.I): return t
+    d = dt.date.today(); last = (d.replace(day=28) + dt.timedelta(4)).replace(day=1) - dt.timedelta(1); t = re.sub(r"\b(?:on )?the day after tomorrow\b", f"on {d + dt.timedelta(2):%A}", t, flags=re.I)
+    t = re.sub(r"\b(?:at )?(?:the )?end of (?:the |this )?month\b", f"on the {last.day}{'st' if last.day == 31 else 'th'}", t, flags=re.I); return re.sub(r"^(\W*remind me (?:tomorrow|today|(?:on )?\w+day)) (\d{1,2}(?::\d\d)?)(?= )", r"\1 at \2", t, flags=re.I)
 def plain(text):
     """the same sentence with times as numbers: "a quarter-hour block" -> "a 15-minute block", "at nine" -> "at 9" """
-    t = " ".join(text.replace("’", "'").split()); t = re.sub(r"\b(what|who|where|how|when|that|there)s\b(?! \w+'s\b)", r"\1's", t, flags=re.I); t = re.sub(r"\b(do|does|did|ca|wo|is|are|was|could|would|should|have|has)nt\b", r"\1n't", t, flags=re.I); U = r"[- ]?(minutes?|mins?|hours?|days?|weeks?)\b"
+    t = spoken(slips(" ".join(text.replace("’", "'").split()))); t = re.sub(r"\b(what|who|where|how|when|that|there)s\b(?! \w+'s\b)", r"\1's", t, flags=re.I); t = re.sub(r"\b(do|does|did|ca|wo|is|are|was|could|would|should|have|has)nt\b", r"\1n't", t, flags=re.I); U = r"[- ]?(minutes?|mins?|hours?|days?|weeks?)\b"
     t = re.sub(r"\b(?:an? )?quarter(?: of an|[- ]an)?[- ]hour\b", "15 minute", t, flags=re.I); t = re.sub(r"\ban hour and a half\b|\bone and a half hours\b", "90 minutes", t, flags=re.I); t = re.sub(r"\bthree[- ]quarters of an hour\b", "45 minutes", t, flags=re.I); t = re.sub(r"\b(?:an? )?half(?:[- ]an?)?[- ]hour\b", "30 minute", t, flags=re.I)
     N = {w: i for i, w in enumerate(UNITS, 1)} | TENS; w = "|".join(sorted(N, key=len, reverse=True)); t = re.sub(rf"\b({w})\b(?={U})", lambda m: str(N[m[1].lower()]), t, flags=re.I); return re.sub(rf"\b(at|for|to|by) ({w})(?=[.!?]?$| (?:on|in|am|pm|o'clock))\b", lambda m: f"{m[1]} {N[m[2].lower()]}", t, flags=re.I)
 
@@ -233,7 +246,7 @@ def fix(text):
     if not m or re.search(r"\bi (?:now )?(?:prefer|like)\b", text, re.I) and any((f(text) or [""])[0] == "prefer" for f in tools.LATE): return None                    # "no, I prefer calls in the morning" is a wish for good
     new, t = (m["a"] or m["b"] or m["c"]).strip(), context.talk(); last = next((d for d in t["did"] if time.time() - d["at"] < context.KEEP and d["tool"] in tools.TOOLS), None)
     if t["ask"] and t["ask"].get("tool"): last = {**t["ask"], "open": True}
-    if not last: return None
+    if not last or last["tool"] == "note_write" and re.match(r"(?:actually|no|wait)[, ]+make (?:that|it) ", text, re.I): return None                                    # a word inside the note changes, not the whole note (tools_tired.note_fix)
     if last["tool"] == "plan_show" and (m := next((m for m in store.find("mission", limit=20) if m["status"] == "preview"), None)):               # the plan he looks at, not a thing that ran
         for s in m["steps"]:
             if args := fresh(tools.TOOLS[s["tool"]]["params"], new, text): return "mission_edit", {"do": "change", "mission": m["id"], "step": s["id"], "args": args}, {"plan": True}
@@ -347,7 +360,7 @@ def route(agent, text):
         if any(brain.trade(x) for x, _ in commands(t)): return {"ok": False, "code": "denied", "say": f"{brain.NOT_MINE} So I started nothing of that.", "route": "this computer"}, None
         return follow(make(agent, text, S)["id"], len(S)), None
     hit = tools.match(t)
-    if not hit and (x := tools_small.small(text) or tools_talk.word(text)): return {"ok": True, "say": x, "route": "this computer"}, None
+    if not hit and (x := tools_small.small(text) or tools_small.small(t) or tools_talk.word(text)): return {"ok": True, "say": x, "route": "this computer"}, None
     if hit: from .tools_quick import famous, instead; hit = None if famous(hit, t) else instead(hit)
     if hit and hit[0] in ("app_open", "room_open") and (r := (context.thing if hit[0] == "app_open" else context.alias)(next(iter(hit[1].values()), ""))): hit = ("thing_open", {"what": r["id"]})         # his own name for something
     if hit and (brain.claude_ready() is not True or hit[0] not in tools.WEAK and not tools.half(t, hit[0])): return run(*hit, agent)
