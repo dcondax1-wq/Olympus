@@ -1,6 +1,6 @@
-# JARVIS: 730 of 732 tasks proven
+# JARVIS: 731 of 732 tasks proven
 
-Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 07:04. Proven = the task's normal case and its hard case both pass here, with invented data. What only the owner's own Mac, phone or accounts can show is in `needs.json`.
+Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 09:59. Proven = the task's normal case and its hard case both pass here, with invented data. What only the owner's own Mac, phone or accounts can show is in `needs.json`.
 
 | Section | Proven | Part | Red | Open |
 |---|---|---|---|---|
@@ -35,14 +35,13 @@ Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 07:04. Proven =
 | Documents and delivery packages | 16 | 0 | 0 | 0 |
 | Research and source checks | 16 | 0 | 0 | 0 |
 | Daily life and planning | 16 | 0 | 0 | 0 |
-| Visual feedback and interaction | 39 | 1 | 0 | 0 |
+| Visual feedback and interaction | 40 | 0 | 0 | 0 |
 | Architecture and access tests | 12 | 0 | 0 | 0 |
 | Model and connector tests | 12 | 0 | 0 | 0 |
 | Responsiveness and performance | 12 | 0 | 0 | 0 |
 | Failure recovery and reliability | 12 | 0 | 0 | 0 |
 | System integration and release checks | 12 | 0 | 0 | 0 |
-| The 32 extra builds | 31 | 0 | 0 | 1 |
+| The 32 extra builds | 31 | 1 | 0 | 0 |
 
 ## Not proven yet
-- J611 Morning briefing in the interface: part
-- X10 Learn a workflow by demonstration: open
+- X29 The daily change report: part

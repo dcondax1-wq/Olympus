@@ -7975,11 +7975,10 @@
 "J611": {
 "title": "Morning briefing in the interface",
 "section": "Visual feedback and interaction",
-"state": "part",
+"state": "proven",
 "normal": {
-"ok": false,
-"test": "test_screen_rooms.cjs",
-"why": "[[\"Garden page, new text: The link checker is not there.\",\"Garden page, new text: A step before it did not work.\",\"FRIDAY could not answer: The trading records were not read yet. Say: check trading.\",\"Call the printer back\",\"Price feed is 14 minutes old\",\"\",\"\",\"\",\"\",\"\",\"\",\"The garden project\",\"New headline for the shop\",\"0 businesses worth writing to, 0 turned down. 0 emails waiting, 0 ready for your yes, 0 sent. The agency day has not run yet. Next for you: Bring over the do-not-contact lists,"
+"ok": true,
+"test": "test_screen_rooms.cjs"
 },
 "edge": {
 "ok": true,
@@ -9269,7 +9268,15 @@
 "X10": {
 "title": "Learn a workflow by demonstration",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_x_learn.Learn.test_X10_edge_rules"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_x_learn.Learn.test_X10_normal"
+}
 },
 "X11": {
 "title": "A skill library that gets better",
@@ -9508,14 +9515,15 @@
 "X29": {
 "title": "The daily change report",
 "section": "The 32 extra builds",
-"state": "proven",
+"state": "part",
 "normal": {
 "ok": true,
 "test": "test_views.cjs"
 },
 "edge": {
-"ok": true,
-"test": "test_views.cjs"
+"ok": false,
+"test": "test_views.cjs",
+"why": "[\"Garden site goes live Task · Wed, Dec 30, 4:57 AM Due: Sun Jan 3, 5:00 PM to Fri Jan 8, 5:00 PM\",[\"Garden site goes live Task · Wed, Dec 30, 4:57 AM Due: Sun Jan 3, 5:00 PM to Fri Jan 8, 5:00 PM\"]]"
 }
 },
 "X30": {
