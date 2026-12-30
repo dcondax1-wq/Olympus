@@ -11,6 +11,7 @@ T = {"type": "string"}; AG, PLAN, PROJ, ME, G, DAY = "Agency", "Planning", "Proj
 n_ = A._n; fn = lambda name: tools.TOOLS[name]["fn"]
 MAYBE = re.compile(r"\b(?:maybe|might|perhaps|could|possibly|not sure|thinking (?:about|of)|some ?day|later on|if we|what if|would be nice|a guess|roughly|around \$)\b", re.I)
 WANT = re.compile(r"\b(?:wants?|needs?|asked (?:for|us)|would like|please|should|has to|must|add|change|replace|move|make)\b", re.I)
+LATER = re.compile(r"\b(?:(?:wants?|needs?|would like|asked|prefers?|would rather|has|have)\b[^.!?]{0,40}\b(?:think (?:about )?(?:it|this)|think it over|sleep on it|decide|talk (?:it|this|to|with)|ask (?:her|his|their|the) (?:partner|boss|wife|husband|accountant))\b|(?:decides?|decision|answer)\b[^.!?]{0,20}\b(?:later|after|next|in|once|when)\b|gets? back to (?:us|me)|(?:puts?|holds?) (?:it|this|off|on hold)\b[^.!?]{0,20}|hold off|not (?:right now|ready|yet)\b|not before\b|wait(?:s|ing)? (?:until|till|with)|lets? (?:us|me) know)", re.I)
 said = lambda t: [x.strip(" -*•\t") for x in re.split(r"(?<=[.!?])\s+|\n+", t or "") if len(x.strip(" -*•\t")) > 3]
 def join(L): L = [str(x) for x in L]; return L[0] if len(L) == 1 else ", ".join(L[:-1]) + f" and {L[-1]}" if L else ""
 def cut(t, n=120): t = re.sub(r"\s+", " ", str(t or "")).strip(); return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
@@ -22,6 +23,7 @@ def firm(c):
     return r or (store.put("company", {"name": p.get("company") or p["name"], "title": p.get("company") or p["name"], "slug": c, "trade": p.get("trade", ""), "stage": "client", "phone": p.get("phone", ""), "email": p.get("email", "")}, key=c, client=c, by="edith", source=p["id"]) if p else None)
 def call_of(who=""):
     """the call he means: on the screen, or this person's last one. Two people with that name who both called = one question"""
+    if who.startswith("call_") and (r := store.get(who)): return r
     if not who and (P := context.pointed("this call", ("call",))): return P[0]
     L = sorted((c for c in store.find("call", scope="real", limit=2000)), key=lambda c: str(c.get("at") or c.get("start") or ""), reverse=True)
     if who:
@@ -32,8 +34,17 @@ def call_of(who=""):
 def words_of(c): return c.get("text") or c.get("note") or ""
 def split_call(c):
     """what was agreed, what was only a thought, what we promised, what they asked for -> each a list of their own sentences"""
-    S_ = said(words_of(c)); ours = re.compile(r"\b(?:i|we)(?: have|'ve)? (?:promised|will|'ll|agreed to send|am going to)\b|\bi(?:'ll| will)\b", re.I); maybe = [s for s in S_ if MAYBE.search(s)]; firm_ = [s for s in S_ if s not in maybe]
-    return {"maybe": maybe, "promised": [s for s in firm_ if ours.search(s)], "wants": [s for s in firm_ if WANT.search(s) and not ours.search(s)], "rest": [s for s in firm_ if not ours.search(s) and not WANT.search(s)]}
+    S_ = said(words_of(c)); ours = re.compile(r"\b(?:i|we)(?: have|'ve)? (?:promised|will|'ll|agreed to send|am going to)\b|\bi(?:'ll| will)\b", re.I); later = [s for s in S_ if LATER.search(s) and not ours.search(s)]; maybe = [s for s in S_ if MAYBE.search(s) and s not in later]; firm_ = [s for s in S_ if s not in maybe and s not in later]; wants = [s for s in firm_ if WANT.search(s) and not ours.search(s)]
+    return {"maybe": maybe + (wants if later else []), "promised": [s for s in firm_ if ours.search(s)], "wants": [] if later else wants, "rest": [s for s in firm_ if not ours.search(s) and not WANT.search(s)], "later": later}          # later = they decide another day: then what they would like is a thought too
+def plan(c):
+    """the work a call really asks for -> [{"title", "why", "due", "said"}]: our promises, what they asked for, and asking again when they wanted to decide later"""
+    from . import tools_call as K
+    q = split_call(c); f = firm(c["client"]); name = (f or {}).get("name") or missions.name(c); out = []; base = dt.datetime.fromisoformat(c["began"]) if c.get("began") else A._now()
+    for x in q["promised"]:
+        what = re.sub(r"^(?:and |so )?(?:i|we)(?: have|'ve)? ?(?:promised|will|'ll|agreed to)(?: to)?(?: send| make| give)?\s+", "", x, flags=re.I).strip(" ."); w = clock.at(x, base); L = K.days_of(x, base); d = (c.get("settled") or {}).get(x); out.append({"title": f"{name}: {what}", "why": f"Promised on the call: {cut(x)}", "due": d or (w.start.isoformat(timespec="minutes") if w else L[0][0].isoformat() if L else ""), "said": x})
+    for x in q["wants"]: out.append({"title": f"{name}: {cut(re.sub(r'^(?:she|he|they|maya) (?:wants?|needs?|would like) ', '', x, flags=re.I), 110)}", "why": f"Asked for on the call: {cut(x)}", "due": "", "said": x})
+    for x in q["later"][:1]: m = re.search(r"\b(" + "|".join(clock.MONTHS) + r")\b(?! \d)", x, re.I); L = K.days_of(x, base) or ([(clock._month(m[1].lower(), 1, None, base.date()), m[1])] if m else []); out.append({"title": f"{name}: ask what they decided", "why": f"They wanted to decide later: {cut(x)}", "due": L[0][0].isoformat() if len(L) == 1 else "", "said": x})
+    return out
 def price_said(c):
     """an amount both agreed on, or None; a "maybe $400" never counts"""
     for s in said(words_of(c)):
@@ -41,7 +52,7 @@ def price_said(c):
     return None
 def mine(c, words, title, why, due="", room="agency"):
     """one task for this piece of work: the open one that says the same, else a new one tied to the call"""
-    W = {w for w in context.words(words) if len(w) > 3}; best = max(((len(W & set(context.words(t["title"]))), t) for t in store.find("task", scope="real", limit=3000) if t.get("status") != "done" and c["client"] and t["client"] == c["client"]), key=lambda x: x[0], default=(0, None))
+    W = {w for w in context.words(words) if len(w) > 3}; best = max(((len(W & set(context.words(t["title"]))), t) for t in store.find("task", scope="real", limit=3000) if t.get("status") != "done" and c["client"] and t["client"] == c["client"] and not (due and t.get("due") and t["due"][:10] != due[:10])), key=lambda x: x[0], default=(0, None))          # another day = another promise
     t = best[1] if best[0] >= 2 else store.put("task", {"title": title[:160], "status": "open", "due": due, "why": why[:200], "room": room}, key=f"{c['id']}:{hashlib.sha1(title.lower().encode()).hexdigest()[:10]}", client=c["client"], source=c["id"], by="edith"); store.link(t["id"], c["id"], "from"); return t
 
 
@@ -161,11 +172,12 @@ def launch_ok(ctx, site=""):
 # ------------------------------------------------------------------ the work from this call
 @tool("call_work", "Turn a call into its work: promises as tasks, a project brief, a price draft and a review, thoughts kept apart", AG, "write", {"who": T}, hear=[r"^(?:handle|do|take care of|sort out|prepare) (?:the |all (?:the )?)?(?:work|things|tasks|to-?dos|follow-?up) from (?:this|the|that|my)(?: last)? call(?: with (?P<who>.+))?$"])
 def call_work(ctx, who=""):
-    c = call_of(who); q = split_call(c); cl = c["client"]; f = firm(cl); p = person(cl); name = (f or {}).get("name") or missions.name(c); T_ = []
-    for x in q["promised"]:
-        w = clock.at(x, A._now()); what = re.sub(r"^(?:and |so )?(?:i|we)(?: have|'ve)? ?(?:promised|will|'ll|agreed to)(?: to)?(?: send| make| give)?\s+", "", x, flags=re.I).strip(" ."); T_.append(mine(c, x, f"{name}: {what}", f"Promised on the call: {cut(x)}", w.start.isoformat(timespec="minutes") if w else ""))
-    for x in q["wants"]: T_.append(mine(c, x, f"{name}: {cut(re.sub(r'^(?:she|he|they|maya) (?:wants?|needs?|would like) ', '', x, flags=re.I), 110)}", f"Asked for on the call: {cut(x)}"))
-    T_ = list({t["id"]: t for t in T_}.values()); price = price_said(c); from .tools_sales import HOURS; got = [(t, h) for s in q["wants"] for rx, t, h in HOURS if re.search(rx, s, re.I)]; book = json.loads((pathlib.Path(tools.__file__).resolve().parent.parent / "agency" / "pricebook.json").read_text("utf-8")); pk = book["packages"][0]; cost = price[0] if price else pk["setup"]; src = f"agreed on the call: “{cut(price[1])}”" if price else f"the price book, {pk['name']}: no price was agreed on the call"
+    from . import tools_call as K
+    c = call_of(who); q = split_call(c); cl = c["client"]; f = firm(cl); p = person(cl); name = (f or {}).get("name") or missions.name(c); W = plan(c)
+    if x := next(iter(K.settle(c)), None): return fn("call_end")(ctx, c["id"])                       # a day that can mean two days: asked first
+    T_ = list({t["id"]: t for t in (mine(c, x["said"], x["title"], x["why"], x["due"]) for x in W)}.values())
+    if q["later"]: return {"say": f"{name}: {n_(len(T_), 'task')} ({join([cut(t['title'], 60) for t in T_[:3]])}). They decide later, so there is no brief, no quote and no price." + (f" Not agreed: {' '.join(q['maybe'][:3])}" if q["maybe"] else ""), "tasks": [t["id"] for t in T_], "brief": None, "draft": None, "agreed": False, "deferred": q["later"], "thoughts": q["maybe"], "items": T_[:4]}
+    price = price_said(c); from .tools_sales import HOURS; got = [(t, h) for s in q["wants"] for rx, t, h in HOURS if re.search(rx, s, re.I)]; book = json.loads((pathlib.Path(tools.__file__).resolve().parent.parent / "agency" / "pricebook.json").read_text("utf-8")); pk = book["packages"][0]; cost = price[0] if price else pk["setup"]; src = f"agreed on the call: “{cut(price[1])}”" if price else f"the price book, {pk['name']}: no price was agreed on the call"
     b = store.put("brief", {"title": f"Project brief: {name}", "type": "project", "text": "\n".join([f"# {name}: what we do", f"From: {missions.name(c)}, {str(c.get('at') or c.get('start') or '')[:10]}", "", "## They asked for", *([f"- {x}" for x in q["wants"]] or ["- Nothing clear."]), "", "## We promised", *([f"- {x}" for x in q["promised"]] or ["- Nothing."]), "", "## Price", f"- ${cost:,} ({src})", "", "## Only a thought, not agreed and not in the work", *([f"- {x}" for x in q["maybe"]] or ["- Nothing."])])}, key=f"work:{c['id']}", client=cl, by="edith", source=c["id"])
     first = (p or {}).get("name", "").split(" ")[0]; d = store.put("draft", {"type": "mail", "title": f"Quote for {name}", "to": (p or {}).get("email", ""), "body": f"Hi{' ' + first if first else ''},\n\nThank you for the call. This is what I understood:\n" + "\n".join(f"- {x}" for x in q["wants"] or ["[what you asked for]"]) + f"\n\nPrice: ${cost:,}, {book['deposit_pct']}% to start and the rest at launch, then ${pk['monthly']} a month.\n{book['revision_rounds']} rounds of changes are included.\n\nIs that right for you?\n", "status": "draft", "sent": False, "price": cost, "price_from": src}, key=f"quote:{c['id']}", client=cl, source=c["id"], by="edith"); [store.link(d["id"], x["id"], "from") for x in (c, b)]
     due = min((t["due"] for t in T_ if t.get("due")), default=""); rv, note = None, ""
