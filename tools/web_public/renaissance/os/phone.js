@@ -25,8 +25,8 @@ function reach(OS) {
 /** asked in the first seconds, while the engine still wakes up: what the page cannot answer by itself waits for the engine instead of ending in "that is not in your files" */
 let up; const awake = new Promise((ok) => { up = ok; });
 async function early() {
-  const { LOST } = await import('./jarvis-plus.js?v=5'), J = W.JARVIS_SMART || await new Promise((ok) => addEventListener('jarvis:smart', () => ok(W.JARVIS_SMART), { once: true })); if (J.plus || W.OS) return; const was = J.ask;
-  J.ask = async (t, op = {}) => { const p = await was.call(J, t, op); if (!LOST(p)) return p; const s = 'Waking up, a few seconds'; dispatchEvent(new CustomEvent('jarvis:step', { detail: { text: s } })); const plus = await Promise.race([awake, new Promise((ok) => setTimeout(ok, 30000))]); return plus ? plus.ask(t, op) : p; };
+  const { GAVE_UP } = await import('./jarvis-plus.js?v=5'), J = W.JARVIS_SMART || await new Promise((ok) => addEventListener('jarvis:smart', () => ok(W.JARVIS_SMART), { once: true })); if (J.plus || W.OS) return; const was = J.ask;
+  J.ask = async (t, op = {}) => { const p = await was.call(J, t, op); if (!GAVE_UP(String(t || ''), p)) return p; const s = 'Waking up, a few seconds'; dispatchEvent(new CustomEvent('jarvis:step', { detail: { text: s } })); const plus = await Promise.race([awake, new Promise((ok) => setTimeout(ok, 30000))]); return plus ? plus.ask(t, op) : p; };
   J.asleep = () => { J.ask = was; delete J.asleep; };
 }
 async function start() {

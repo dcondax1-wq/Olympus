@@ -14,6 +14,13 @@ class Flagship(Case):
     def steps(self, r): return {s["id"]: s for s in store.get(r["mission"])["steps"]}
     def files(self): store.meta("folders", [str(self.w["folder"])]); S.index(True)
 
+    def test_the_power_goes_in_the_instant_the_timer_is_written(self):
+        """the timer is on file, the step is not marked: it is finished once, without a question and without a second timer"""
+        r = self.meet(); m = store.get(r["mission"]); store.db()
+        S = [dict(s, status="done", ended=1.0) if s["id"] in ("edith", "task") else dict(s, status="running", since=0) if s["id"] == "timer" else dict(s, status="todo") for s in m["steps"]]; old = get("event", what="focus")
+        [store.drop(x["id"]) for x in old]; t = next(s for s in S if s["id"] == "timer"); store.put("event", {"title": t["args"]["title"], "what": "focus", "status": "running", "start": "2026-12-30T09:00:00"}, by=t["by"]); store.put("mission", {"steps": S, "status": "running"}, id=m["id"])
+        missions.recover(); now = {s["id"]: s for s in store.get(m["id"])["steps"]}; self.assertEqual("done", now["timer"]["status"]); self.assertIsNone(now["timer"].get("ask")); self.assertEqual(1, len([x for x in store.find("event") if x.get("what") == "focus"]))
+
     def test_J001_normal(self):
         self.agents(); store.meta("focus.minutes", 40); r = say("Get me ready for work."); self.work(); m = store.get(r["mission"]); s = self.steps(r); self.assertEqual("done", m["status"], m["steps"]); self.assertEqual({"day", "friday", "edith", "next", "timer"}, set(s)); self.assertIn("Price feed is 14 minutes old", m["answer"]); self.assertIn("Trading is quiet.", m["answer"]); self.assertIn("Two drafts wait.", m["answer"])
         o = s["next"]["out"]; self.assertTrue(o["open"].startswith("/")); f = get("event", what="focus")[0]; self.assertEqual((40, "running"), (f["minutes"], f["status"])); self.assertEqual(o["title"], f["title"]); self.assertGreaterEqual(s["next"]["since"], max(s[k]["ended"] for k in ("day", "friday", "edith")))
