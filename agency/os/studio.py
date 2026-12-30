@@ -192,8 +192,8 @@ def why(site, section, rev=None):
     if not x: raise Refused("That section is not on this page.", "bad_input")
     out = []
     for k in sections.uses(x):
-        f = p["facts"].get(k) or {}; c = store.get(f.get("source") or "")
-        if f: out.append({"fact": k, "value": f["value"], "quote": f.get("quote", ""), "who": f.get("who", ""), "checked": f.get("checked", ""), "call": c["id"] if c and c["kind"] == "call" and c["client"] == s["client"] else "", "said": (c or {}).get("said", [])})
+        f = p["facts"].get(k) or {}; c = store.get(f.get("source") or ""); c = c if c and c["kind"] == "call" and c["client"] == s["client"] else None; whose = c and (store.get(c.get("contact")) or store.get(c.get("company")))
+        if f: out.append({"fact": k, "value": f["value"], "quote": f.get("quote", ""), "who": whose["name"] if whose else f.get("who", ""), "checked": c["start"] if c else f.get("checked", ""), "call": c["id"] if c else "", "said": (c or {}).get("said", [])})
     return {"section": sections.fill(x.get("head") or x["type"], p["facts"]), "because": out, "unsure": bool(x.get("unsure"))}
 
 
@@ -222,9 +222,10 @@ def client_say(code, section, text):
     """a client's comment, tied to the exact version they looked at; one that is outside the agreed work says so instead of being promised"""
     v = client_view(code); s = next(iter(store.find("site", code=code, limit=1))); pr = next(iter(store.find("project", scope=s["scope"], client=s["client"], limit=1)), None)
     agreed = " ".join((pr or {}).get("scope_lines", [])).lower(); more = next(((n, h) for p, (n, h) in EXTRA.items() if re.search(p, text, re.I) and not re.search(p, agreed, re.I)), None)
+    said = store.find("note", scope=s["scope"], client=s["client"], site=s["id"], rev_of=v["rev"])
     n = store.put("note", {"text": text.strip()[:2000], "site": s["id"], "section": section, "rev_of": v["rev"], "extra": more[0] if more else "", "hours": more[1] if more else 0, "status": "open"}, key=hashlib.sha1(f"{s['id']}{section}{v['rev']}{text.strip()}".encode()).hexdigest(), scope=s["scope"], client=s["client"], source="client", by="edith")
     store.put("task", {"title": f"{s['title']} asks for {'something extra: ' + more[0] if more else 'a change'}", "status": "open", "due": "", "next": "Open the comment", "why": text.strip()[:140], "room": "Agency"}, key=f"{n['id']}:next", **kw(s), source=n["id"])
-    if pr and not more and n["rev"] == 1: store.put("project", {"rounds_used": pr["rounds_used"] + (0 if any(x["rev_of"] == v["rev"] and x["id"] != n["id"] and not x["extra"] for x in store.find("note", scope=s["scope"], client=s["client"], site=s["id"])) else 1)}, id=pr["id"], by="edith")
+    if pr and not more and not any(not x["extra"] for x in said): store.put("project", {"rounds_used": pr["rounds_used"] + 1}, id=pr["id"], by="edith")  # all changes to one version are one round
     return n
 
 
