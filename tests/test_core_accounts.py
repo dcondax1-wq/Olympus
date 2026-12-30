@@ -48,6 +48,7 @@ class Calendar(Base):
     def ics(self, body, name="x.ics"): return files.calendar(io.BytesIO(("BEGIN:VCALENDAR\r\n" + body.strip().replace("\n", "\r\n") + "\r\nEND:VCALENDAR").encode()), name, MAY, YEAR)
     def one(self, rule, start="20270302T100000", more=""): it, odd = self.ics(f"BEGIN:VEVENT\nUID:a\nDTSTART;TZID=America/New_York:{start}\nDURATION:PT1H\nRRULE:{rule}\n{more}SUMMARY:x\nEND:VEVENT"); return [e["start"] for _, e in it], odd
 
+    @unittest.skipUnless(hasattr(time, "tzset"), "Windows cannot change its zone for one test")
     def test_repeats_keep_their_wall_clock_over_the_time_change(self):
         got, _ = self.one("FREQ=WEEKLY;COUNT=3", "20270305T100000"); self.assertEqual(["2027-03-05T10:00:00-05:00", "2027-03-12T10:00:00-05:00", "2027-03-19T10:00:00-04:00"], got)
         it, _ = self.ics("BEGIN:VEVENT\nUID:a\nDTSTART:20270312T100000\nDURATION:PT1H\nRRULE:FREQ=WEEKLY;COUNT=2\nEND:VEVENT"); self.assertEqual(["2027-03-12T10:00:00-05:00", "2027-03-19T10:00:00-04:00"], [e["start"] for _, e in it])
@@ -189,6 +190,7 @@ class Rest(Base):
         g = lambda t: files.money(io.BytesIO(t.encode()), "x")[0]; self.assertEqual([("2026-12-31", -1250), ("2026-12-02", 300)], [(m["date"], m["cents"]) for _, m in g("Bank of Sample\n\nPosted Date;Debit;Credit;Memo\n31/12/2026;12,50;;a\n02/12/2026;;3;b".replace("12,50", "12.50"))]); self.assertRaises(Refused, g, "a,b\n1,2")
     def test_samples_stay_apart(self):
         r = self.run_("samples_try"); self.assertEqual(0, r["second"]); self.assertEqual([], [x for k in ("event", "thread", "task", "payment", "contact", "file") for x in store.find(k, scope="real")]); self.assertTrue(store.find("event", scope="sample")); rows = {x["id"]: x for x in self.run_("connection_list")["rows"]}; self.assertEqual(("sample", "tested"), (rows["gmail:agency"]["state"], rows["gmail:agency"]["live"])); self.assertEqual("available", rows["money"]["state"] if rows["money"]["live"] == "off" else "available")
+    @unittest.skipIf(os.name == "nt", "Apple only")
     def test_mac_reminders_notes_and_permission(self):
         rows = [{"id": "r1", "title": "Buy film", "due": 0, "updated": 1, "list": "Home"}, {"id": "r2", "title": "Call", "due": 0, "updated": 1, "list": "Home"}]
         with mock.patch.object(apple.sys, "platform", "darwin"):

@@ -10,10 +10,38 @@ SITE, PORT = "https://dcondax1-wq.github.io", int(os.environ.get("OLYMPUS_PORT",
 LOCAL = pathlib.Path(os.environ.get("OLYMPUS_SITE") or pathlib.Path(__file__).resolve().parent.parent / "tools/web_public"); TOKEN, FRESH = secrets.token_urlsafe(24), 60
 
 
+GO_ON = re.compile(r"^(?:continue|go on with|carry on with|pick up)(?: (?:that|the|this|my|last|friday'?s?|edith'?s?|jarvis'?s?))* mission(?: (?:about|called) (?P<name>.+?))?(?:(?:[,:]| and(?: then)?| then) ?(?P<rest>.+))?[.!]?$", re.I)
+
+
+def commands(text):
+    """the commands in one sentence: split at "then", and at "and" or a comma only where both sides start with a command of their own"""
+    def split(p):
+        for m in re.finditer(r",? and |, ", p):
+            if tools.match(p[:m.start()], True) and tools.match(p[m.end():], True): return [p[:m.start()], *split(p[m.end():])]
+        return [p]
+    P = [q for p in re.split(r"(?:,? and then |,? then |; ?)", text) if p.strip() for q in split(p)]
+    return P[:1] + [p for p in P[1:] if not re.search(r"gpt|jarvis|morning", p, re.I)] if (tools.match(P[0]) or [""])[0] == "proposal_mission" else P       # that mission already asks GPT and tells JARVIS
+
+
+def follow(id, n, wait=5):
+    """short missions are done before he looks up: then the answer is what came out, not "on it\""""
+    end = time.time() + wait
+    while missions.ON.is_set() and time.time() < end and any(s["status"] in ("todo", "running") for s in store.get(id)["steps"]): time.sleep(.1)
+    m = store.get(id); L = missions.story(m)[-n:]; return {"ok": True, "mission": id, "say": "\n".join(L) if m["status"] not in ("queued", "running") else f"On it: {n} step{'s' * (n > 1)}."}
+
+
+def go_on(agent, name, parts, plan):
+    M = [m for m in store.find("mission", name, limit=50) if m["status"] != "cancelled" and m.get("source") != "schedule"]
+    if not M: return {"ok": False, "say": "There is no mission to go on with yet."}
+    if parts and not all(plan): return {"ok": False, "say": f"I have no tool for \"{parts[plan.index(None)]}\" yet. Nothing was changed.", "mission": M[0]["id"]}
+    m = missions.go_on(M[0]["id"], [(n, a, p) for (n, a), p in zip(plan, parts)], agent); return follow(m["id"], len(parts)) if parts else {"ok": True, "mission": m["id"], "say": "\n".join([f"{m['title']}. So far:", *missions.story(m), "What should I do next?"])}
+
+
 def say(agent, text):
     """a sentence in, an answer out: a tool, a mission of several tools, or the brain"""
-    text = " ".join(text.split())[:4000]; parts = [p for p in re.split(r"(?:,? and then |,? then |; ?)", text) if p.strip()]; plan = [tools.match(p) for p in parts]
-    if len(parts) > 1 and all(plan): m = missions.start(text[:80], [missions.step(f"s{i}", n, a, [f"s{i - 1}"] if i else [], say=p) for i, ((n, a), p) in enumerate(zip(plan, parts))], agent, goal=text); out = {"ok": True, "say": f"On it: {len(parts)} steps.", "mission": m["id"]}
+    text = " ".join(text.split())[:4000]; go = GO_ON.match(tools.POLITE.sub("", text)); parts = commands(go["rest"] or "" if go else text); plan = [tools.match(p) for p in parts]
+    if go: out = go_on(agent, go["name"], parts, plan)
+    elif len(parts) > 1 and all(plan): m = missions.start(text[:80], [missions.step(f"s{i}", n, a, [f"s{i - 1}"] if i else [], say=p) for i, ((n, a), p) in enumerate(zip(plan, parts))], agent, goal=text); out = follow(m["id"], len(parts))
     elif hit := tools.match(text): out = {**tools.call(hit[0], hit[1], agent), "did": hit[0]}
     else:
         try: from . import brain

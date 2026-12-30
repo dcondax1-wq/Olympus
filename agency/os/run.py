@@ -108,6 +108,7 @@ def run(ctx=None, clock=time.time, scope="real", again=False, sources=None, look
 
     def write():
         n = 0
+        if why := L.held(scope): return {"held": why}
         for x in store.find("lead", scope=scope, limit=100000):
             if x["stage"] in ("new", "ready") and (x.get("route") or {}).get("how") == "email": go_on(); had = store.find("draft", scope=scope, limit=1, lead=x["id"], step="first"); d = mail.write(x["id"], now=clock()); n += bool(d and not had)
         add(drafts=n); return {"new drafts": n}
@@ -142,6 +143,7 @@ def briefing(scope="real", now=None):
     for x in X:
         if x["stage"] == "rejected": k = x["reason"].split(":")[0] if x["reason"].startswith("website not checked") else x["reason"]; why[k] = why.get(k, 0) + 1
     unsure = [d for d in mail.drafts(scope) if d["status"] == "unsure"]; ready = [d for d in q if d["status"] == "ready"]; D = []
+    if h := L.held(scope): D.append({"do": "Bring over the do-not-contact lists, or say there are none", "why": h[0].upper() + h[1:] + ". Until then no email is written or approved.", "ids": []})
     if s := L.setup(): D.append({"do": "Decide once: " + ", ".join(x["ask"] for x in s), "why": f"{len(q)} emails wait only for this or also for this. Nothing can go out without it.", "ids": []})
     if ready: D.append({"do": f"Read {len(ready)} email{'s' * (len(ready) != 1)} and say yes or no", "why": "They passed every check.", "ids": [d["id"] for d in ready]})
     if unsure: D.append({"do": f"Say if {len(unsure)} email{'s' * (len(unsure) != 1)} arrived", "why": "The post office did not answer. Held, never sent twice.", "ids": [d["id"] for d in unsure]})

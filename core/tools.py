@@ -61,13 +61,13 @@ def listing(q=""):
 
 
 POLITE = re.compile(r"^(?:(?:hey|hi|ok|okay|please|jarvis|friday|edith|can you|could you|would you|will you)\b[ ,.!]*)+", re.I)
-def match(text):
+def match(text, first=False):
     """the tool a sentence asks for -> (name, args) or None. A pattern that starts the sentence beats one found inside it ("ask gpt whether i need to ..." is a question for GPT);
-    then the one that names the most words itself wins: free text it only swallows does not count."""
+    then the one that names the most words itself wins: free text it only swallows does not count. first = the sentence has to begin with the command."""
     best, text = None, POLITE.sub("", text)
     for t in TOOLS.values():
         for h in t["hear"]:
-            if not (m := h.search(text)): continue
+            if not (m := h.search(text)) or first and m.start(): continue
             n, args = (m.start() == 0, len(m[0]) - sum(len(g or "") for g in m.groupdict().values())), {}
             if not best or n > best[0]:
                 for k, v in m.groupdict().items():

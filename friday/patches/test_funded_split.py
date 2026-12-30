@@ -1,4 +1,4 @@
-"""For friday/patches/funded_split.patch: fails without it, passes with it. From the repo root: python -X utf8 friday/patches/test_funded_split.py [folder of the code to test]
+"""The funded account and the old test account are summed apart (landed in 274d46a9). From the repo root: python -X utf8 friday/patches/test_funded_split.py [folder]
 Uses the page's own trade file, read only."""
 import json, os, sys
 

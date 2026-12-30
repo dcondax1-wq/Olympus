@@ -61,7 +61,8 @@ def problems(d, now=None):
     """[] = he can say yes to it. Everything that is missing, in plain words."""
     now, lead, out = now or time.time(), store.get(d["lead"]), []; ev = [store.get(i) for i in d.get("evidence", [])]; scope = d["scope"]
     c = store.get(lead.get("company", "")) or {}; r = lead.get("route") or {}
-    if why := L.suppressed(d["to"], c.get("site"), c.get("phone"), lead["name"], scope): out.append(f"do not contact: {why}")
+    if why := L.held(scope): out.append(why)
+    if why := L.suppressed(d["to"], c.get("site"), c.get("phone"), lead["name"], scope, [lead.get("row_id")]): out.append(f"do not contact: {why}")
     if lead["stage"] in ("rejected", "stopped", "lost"): out.append(f"this lead is {lead['stage']}")
     if r.get("how") != "email" or L.norm(r.get("value")) != d["to"]: out.append("the address is not the one the business prints")
     if any(m["way"] == "in" for m in store.linked(lead["id"], "about", "message")) and d["step"] in STEPS: out.append("they already answered")
@@ -95,7 +96,9 @@ def check(d, now=None, by=L.WHO):
 
 def write(lead_id, step="first", subject=None, text=None, due="", by=L.WHO, now=None, **more):
     """one draft per lead and step, however often it is asked for. What he typed stays his."""
-    lead = store.get(lead_id); old = store.find("draft", scope=lead["scope"], limit=1, lead=lead_id, step=step); old = old[0] if old else None
+    lead = store.get(lead_id)
+    if why := L.held(lead["scope"]): raise Held(why)
+    old = store.find("draft", scope=lead["scope"], limit=1, lead=lead_id, step=step); old = old[0] if old else None
     if old and old["status"] not in OPEN: return old
     ev = [e for e in L.evidence(lead_id) if e["code"] != "alive"]
     if step == "first" and not old and (same := [x for x in drafts(lead["scope"], to=L.norm((lead.get("route") or {}).get("value")), step="first") if x["lead"] != lead_id]):
@@ -149,6 +152,9 @@ def approve(pairs, now=None):
 
 
 # ------------------------------------------------------------------ delivery: the test post office, and his own hand
+class Held(Exception): "a do-not-contact list is missing: nothing is written"
+
+
 class Uncertain(Exception): "the post office did not say whether it took the mail"
 
 
@@ -185,7 +191,7 @@ def _delivered(d, mid, now, how="test mailbox"):
         m = store.put("message", {"lead": lead["id"], "draft": d["id"], "way": "out", "from": L.profile().get("email", ""), "to": d["to"], "subject": d["subject"], "text": d["text"], "reply_to": d.get("reply_to", ""), "sort": "", "when": L.iso(now)}, key=mid, scope=d["scope"], by=L.WHO); store.link(m["id"], lead["id"], "about")
         if lead["stage"] in ("new", "ready"): store.put("lead", {"stage": "contacted", "next": "Wait for an answer"}, id=lead["id"], by=L.WHO)
         nxt = {"first": "second", "second": "last"}.get(d["step"])
-        if nxt and STEPS.index(nxt) <= policy()["follow_ups"] and lead["type"] == "prospect": write(lead["id"], nxt, due=due(d, nxt, now), now=now)
+        if nxt and not L.held(d["scope"]) and STEPS.index(nxt) <= policy()["follow_ups"] and lead["type"] == "prospect": write(lead["id"], nxt, due=due(d, nxt, now), now=now)
     return store.get(d["id"])
 
 
@@ -309,7 +315,7 @@ def answer(lead, m, k, now=None):
     say = {"interested": f"Thanks for writing back. The job would be: {'; '.join(o.get('scope') or ['what you asked for'])}. You can check it yourself: {'; '.join(o.get('accept') or ['we agree on that first'])}.\n\nI can call you {two}. Does one of those work?",
            "scheduling": f"Thanks for writing back. I can call you {two}. Which one suits you?", "question": "Thanks for the question. [Your answer here: this needs you.]", "objection": "Thanks for being straight with me. [Your answer here: this needs you.]",
            "referral": "Thank you. I'll write to them and say you sent me, if that is all right with you.", "wrong contact": "Sorry about that, and thanks for telling me. I won't write to this address again."}.get(k)
-    if not say: return None
+    if not say or L.held(lead["scope"]): return None
     d = store.put("draft", {"title": f"Answer to {lead['name']}", "lead": lead["id"], "step": "reply", "to": m["from"], "subject": m["subject"] if m["subject"].lower().startswith("re:") else "Re: " + m["subject"], "text": f"Hi,\n\n{say}\n\nThanks,\n{me}{foot}", "reply_to": m["mid"], "evidence": [], "preview": "", "status": "blocked", "stale": "", "why": ["An answer always waits for your eyes."], "kind_of": k}, key=f"reply:{m['mid']}", scope=lead["scope"], by=L.WHO)
     store.link(d["id"], lead["id"], "for"); return d
 

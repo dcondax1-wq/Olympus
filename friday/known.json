@@ -16,17 +16,16 @@
  },
  "page_wrong": {
   "title": "The Trading page adds the old test account to the funded ATLAS account",
-  "status": "repair ready",
   "layer": "operations",
   "component": "tools/trading_export.py, money()",
   "first_wrong": "One key (atlas25f) is used for two accounts: the test account that ended on Nov 17 and the funded account that began at $0 on Nov 18. The sum per account runs over both.",
   "proof": "The two trades of the test account made +$1,623.08. The page's file says +$1,534.07 for the funded account, its own trades add up to -$89.01.",
-  "impact": "The funded account looks $1,623 richer than its trades. The balance shown from the PC ($429) is right.",
-  "repair": "Sum the trades before the funded date under their own name.",
-  "patch": "friday/patches/funded_split.patch",
+  "impact": "The funded account looked $1,623 richer than its trades. The balance shown from the PC ($429) is right.",
+  "repair": "The trades before the funded date are summed under their own name.",
   "test": "friday/patches/test_funded_split.py",
   "unresolved": [],
-  "next": "The lead lands the patch on the site build; no PC needed."
+  "repaired": "Landed Dec 29 in commit 274d46a9: funded ATLAS now shows -$89.01 over 9 trades, the test account +$1,623.08 over 2.",
+  "next": "If this shows up again, a page adds up accounts it should keep apart."
  },
  "broker_gap": {
   "title": "Real trades are missing from our record",

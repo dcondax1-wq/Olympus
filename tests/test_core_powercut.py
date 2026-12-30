@@ -18,7 +18,7 @@ class PowerCut(unittest.TestCase):
             time.sleep(random.uniform(.02, .12)); c = sqlite3.connect(f"{H}/core.db", timeout=10); m = json.loads(c.execute("SELECT data FROM records WHERE kind='mission'").fetchone()[0]); c.close()
             if m["status"] == "done": break
             if cuts < 12: p.kill(); p.wait(); cuts += 1; p, _ = up()
-        p.kill(); p.wait(); c = sqlite3.connect(f"{H}/core.db"); T = [json.loads(x[0])["title"] for x in c.execute("SELECT data FROM records WHERE kind='task'")]
+        p.kill(); p.wait(); time.sleep(.5); c = sqlite3.connect(f"{H}/core.db", timeout=10); T = [json.loads(x[0])["title"] for x in c.execute("SELECT data FROM records WHERE kind='task'")]
         self.assertEqual("done", m["status"]); self.assertEqual(sorted(f"item {i}" for i in range(N)), sorted(T)); self.assertEqual("ok", c.execute("PRAGMA integrity_check").fetchone()[0]); self.assertGreater(cuts, 1); print(f"{cuts} power cuts, {N} steps, each done once")
 
 

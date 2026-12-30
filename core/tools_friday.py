@@ -40,6 +40,17 @@ def friday_check(ctx):
     store.meta("friday", {"at": now, "events": len(J), "last": max((e["at"] for e in J), default=0), "bars": max((e["session"] for e in J if e["type"] == "quote" and e["data"].get("last")), default=""), "refused": got["refused"], "notes": notes, **{k: got[k] for k in ("new", "same", "late", "corrected")}}); return {**friday_health(ctx), "new": got["new"]}
 
 
+@tool("quote_check", "See how old the futures price is", G, "read", {"which": {"type": "string", "maxLength": 20}}, ready=_ready, hear=[r"(?:inspect|check|look at) (?:a |the |one |my )?(?P<which>sample )?(?:(?:stale|old|latest|newest|live) )*(?:(?:futures|nq) )*(?:quote|price)(?: feed)?\b"])
+def quote_check(ctx, which="real"):
+    """the same rule for a sample and for the real records: friday/checks.py quote_stale"""
+    f = _f(); now = time.time(); C, J = f["checks"], f["journal"]; V = f["venues"]; sample = which == "sample"
+    ev = [J.event("quote", now - 47 * 60, "sample feed", "sim", by="feed", instrument="NQ", seen=now, last=27913.5)] if sample else [e for e in J.load() if e["type"] == "quote"]
+    if not ev: raise Refused("There is no futures price on this computer yet. Say: check trading.", "not_ready")
+    e = max(ev, key=lambda e: e["at"]); bad = [x for x in C.quote_stale(C.Ctx([e] if sample else [x for x in ev if x["source"] == e["source"]], now, e["env"], None))]; age = (now - e["at"]) / 60; old = f"{age:.0f} minutes" if age < 120 else f"{age / 60:.0f} hours"
+    px = e["data"].get("last") if sample else None; head = f"{'Sample: the' if sample else 'The newest'} NQ price{f' {px:,.2f}' if px else ''} is from {V.when(e['at'])}, {old} old."
+    return {"say": head + (f" Too old to use: the limit is {C.LIMITS['quote_gap_s'] // 60} minutes." if sample else f" {bad[0]['say']}" if bad else " That is inside the limit."), "stale": bool(bad), "sample": sample, "evidence": [{k: e[k] for k in ("at", "seen", "source", "instrument", "env", "data")}], "verify": "Compare the NQ price with NinjaTrader's clock on the trading PC" + (" (from a sample)" if sample else "")}
+
+
 @tool("friday_health", "How the whole trading operation is doing", G, ready=_ready, hear=[r"how (?:is|are) (?:my |the )?(?:trading|bots?|accounts)\b"])
 def friday_health(ctx):
     m = store.meta("friday"); L = _f()["learn"]

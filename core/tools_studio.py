@@ -2,6 +2,7 @@
 Nothing here sends, publishes or charges: every path ends at "ready for you"."""
 import pathlib
 from agency.os import calls, sections, studio
+from . import missions, store
 from .tools import Refused, tool
 
 S = {"type": "string"}; SCOPE = {"scope": {"type": "string", "enum": ["real", "sample", "test"]}}; SITE = {"site": S}; REV = {"rev": {"type": "integer", "minimum": 1}}; O = {"type": "object"}; L = {"type": "array"}
@@ -87,7 +88,17 @@ def inquiry_add(ctx, site, form, fields):
     if any(not isinstance(v, str) for v in fields.values()): raise Refused("The form could not be read.", "bad_input")
     k = {a: b for a, b in fields.items() if a in ("name", "email", "phone", "message")}; i = studio.inquiry(site, form, k.pop("name", ""), **k, **{a: b for a, b in fields.items() if a in ("town", "part", "url", "business", "goal", "prefer")}); return {"say": "This form was already here. It is still one." if i["again"] else f"One new request from {i['name']}, given to {i['owner']}.", "inquiry": i}
 @t("project_papers", "Proposal, campaign drafts and the start invoice for a client, all as drafts", "write", {"client": S, **SCOPE}, ["client"])
-def project_papers(ctx, client, scope="real"): r = studio.papers(client, scope); return {"say": f"{many(len(r['drafts']), 'draft')} and one invoice draft. Nothing was sent.", **r}
+def project_papers(ctx, client, scope="real"):
+    r = studio.papers(client, scope); d = next(d for d in r["drafts"] if d["step"] == "proposal"); p = r["project"]; f = (calls.client_brief(client, scope) or {"facts": {}})["facts"]
+    return {"say": f"{d['subject']}: ${p['price']:,}, then ${p['monthly']} a month. {many(len(r['drafts']), 'draft')} and one invoice draft, nothing was sent.", **r, "proposal": f"{d['subject']}\n\n{d['text']}",
+            "facts": [f"Price from our price book: ${p['price']:,}, then ${p['monthly']} a month", f"In scope: {'; '.join(p['scope_lines'])}", *[f"{k}: {v['value']}" for k, v in f.items()]]}
+@t("proposal_mission", "Prepare a client's proposal, let GPT check it, and pass it to JARVIS for the morning report", "write", {"client": S}, ["client"], [r"(?:prepare|write|draft) (?:me )?(?:an? |the )?(?:agency )?proposal for (?P<client>.+?)(?:[,;]| and\b.*| then\b.*|[.]?$)"])
+def proposal_mission(ctx, client):
+    w = client.lower().split(); firm = next((c for sc in ("real", "sample") for c in store.find("company", scope=sc, limit=5000) if all(x in f"{c['name']} {c.get('slug') or ''}".lower() for x in w)), None)
+    if not firm: raise Refused(f"There is no client called {client} yet. Say: load the sample clients, or save a call first.", "bad_input")
+    st, own = missions.step, firm["scope"] == "real"; m = missions.start(f"Proposal for {firm['name']}" + ("" if own else " (sample)"), [st("papers", "project_papers", {"client": firm["slug"], "scope": firm["scope"]}, say="Write the proposal from the approved facts and the price book", by="edith"),
+        st("review", "review_work", {"goal": "Check this proposal. Name every claim that the facts do not support, and what is missing.", "facts": "$papers.facts", "draft": "$papers.proposal"}, ["papers"], say="Let GPT look for unsupported claims", by="edith"),
+        st("brief", "morning_brief", need=["review"], any=True, say="Put it in the morning report", by="jarvis")], ctx["agent"], source="said"); return {"say": f"{m['title']}: started. GPT looks at it if it is connected; the draft stays either way.", "mission": m}
 @t("studio_sample", "Load the invented clients, to try the call log and the studio", "write", hear=[r"load (?:the )?(?:sample|example|practice) (?:clients?|agency|studio)"])
 def studio_sample(ctx): r = studio.sample(); return {"say": f"Two invented clients are in, with {many(len(r['changes']), 'change')} to decide. They never count as real.", **r}
 @t("edith_leads", "The leads, real or invented, the strongest first", params={**SCOPE, "rejected": {"type": "boolean"}})

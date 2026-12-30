@@ -8,8 +8,8 @@ HOME = os.environ.get("OLYMPUS_HOME"); tools.load(); DAY = 86400; T0 = time.mkti
 
 class Case(unittest.TestCase):
     def setUp(self):
-        self.t = tempfile.TemporaryDirectory(); os.environ["OLYMPUS_HOME"] = self.t.name; self.now = T0; self.asked = []; no = mock.patch("urllib.request.urlopen", side_effect=AssertionError("no network in tests")); no.start(); self.addCleanup(no.stop)
-        block = mock.patch.object(L.B, "blocklists", return_value={"phones": set(), "domains": set(), "names": set()}); block.start(); self.addCleanup(block.stop)
+        self.t = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); os.environ["OLYMPUS_HOME"] = self.t.name; self.now = T0; self.asked = []; no = mock.patch("urllib.request.urlopen", side_effect=AssertionError("no network in tests")); no.start(); self.addCleanup(no.stop)
+        repo = mock.patch.object(L, "REPO", L.pathlib.Path(self.t.name) / "no-repo"); repo.start(); self.addCleanup(repo.stop); L.start_lists()
     def tearDown(self):
         os.environ.pop("OLYMPUS_HOME") if HOME is None else os.environ.update(OLYMPUS_HOME=HOME); self.t.cleanup()
     def profile(self): store.put("profile", {**L.defaults(), "name": "Sample Studio", "your_name": "Sam", "email": "sam@studio.example", "postal_address": "PO Box 0, Sampletown"}, key="agency")
@@ -129,10 +129,49 @@ class Mail(Case):
         t = mail.times(self.now); self.assertEqual(2, len(t)); store.put("event", {"title": "Dentist", "start": t[0], "end": L.iso(dt.datetime.fromisoformat(t[0]).timestamp() + 3600)}); self.assertNotIn(t[0], mail.times(self.now)); self.assertTrue(all(dt.datetime.fromisoformat(x).weekday() < 5 for x in t))
 
 
+class Stops(Case):
+    def real(self): self.profile(); x = L.take(shop(1), run.saw("https://roofer1.example/")); L.add_alive(x["id"], "https://l.example/", 40, 4.9, L.iso(day=True)); return x
+    def list(self, name): return store.home() / "stop-lists" / name
+    def test_a_missing_list_holds_everything_and_an_empty_one_does_not(self):
+        x = self.real(); d = mail.write(x["id"]); self.assertEqual("ready", d["status"], d["why"])
+        for name in L.LISTS:
+            keep = self.list(name).read_text()
+            for broken in (None, "{"):
+                if broken and name == "suppress.txt": continue
+                self.list(name).unlink() if broken is None else self.list(name).write_text(broken)
+                self.assertIn(name, " ".join(mail.approve([[d["id"], d["stamp"]]])[1][0]["why"])); self.assertEqual("blocked", store.get(d["id"])["status"]); r = tools.call("mail_write", {"lead": x["id"]}); self.assertEqual("not_ready", r["kind"]); self.assertIn(name, r["say"]); self.assertIn("do-not-contact", tools.call("edith_brief")["items"][0]["title"])
+            self.list(name).write_text(keep); self.assertEqual("ready", mail.check(store.get(d["id"]))["status"])
+    def test_a_yes_given_before_the_list_went_missing_does_not_count(self): x = self.real(); d = mail.write(x["id"]); self.assertEqual([], mail.approve([[d["id"], d["stamp"]]])[1]); self.list("suppress.txt").unlink(); self.assertEqual("not_ready", tools.call("mail_sent", {"draft": d["id"]})["kind"])
+    def test_the_day_finds_but_writes_nothing_without_the_lists(self): self.profile(); self.list("optouts.json").unlink(); r = run.run(clock=lambda: self.now, sources={"list": lambda p: ([shop(1)], "2027-01-04")}, look=self.look, inbox=lambda: []); self.assertEqual(1, r["counts"]["qualified"]); self.assertEqual([], store.find("draft")); self.assertIn("optouts.json", store.get(r["run"])["steps"]["write"]["held"])
+    def test_every_older_list_counts(self):
+        for name, text in (("suppress.txt", "info@roofer1.example\n"), ("suppress.txt", "roofer1.example\n"), ("suppress.txt", "(301) 555-0101\n"), ("suppress.txt", "Sample Roofer 1\n"), ("optouts.json", '{"phones": {"3015550101": {}}, "emails": {}}'), ("optouts.json", '{"phones": {}, "emails": {"info@roofer1.example": {}}}'), ("agency_never.json", '{"lead_ids": ["s1"]}')):
+            keep = self.list(name).read_text(); self.list(name).write_text(text); self.assertIn("do not contact", L.judge(shop(1), run.saw("https://roofer1.example/"))[0], text); self.list(name).write_text(keep)
+    def test_a_lost_database_does_not_forget_a_stop(self): L.suppress("info@roofer1.example", "They asked us to stop."); store.purge(store.find("suppression")[0]["id"]); self.assertTrue(L.suppressed("info@roofer1.example"))
+    def test_only_he_can_say_there_is_no_list(self):
+        self.list("suppress.txt").unlink(); w = tools.call("stop_lists_none", {}, "edith"); self.assertEqual("waiting", w["kind"]); self.assertTrue(L.held()); tools.answer(w["approval"], True); tools.call("stop_lists_none", {}, "edith"); self.assertEqual("", L.held())
+        self.list("optouts.json").write_text("{"); self.assertEqual([], L.start_lists()); self.assertIn("optouts.json", L.held())
+    def test_robots_txt_means_never_again(self):
+        self.profile(); no = lambda u: self.asked.append(u) or {**run.saw(u, False), "up": None, "why": "robots.txt asks tools not to look"}
+        for _ in range(3): self.day(shops=(1,), look=no); self.now += DAY
+        x = store.find("lead")[0]; L.recheck(x["id"], no); self.assertEqual(1, len(self.asked)); self.day(shops=(2,)); y = L.board("test")[0]; L.recheck(y["id"], no); self.assertEqual("rejected", store.get(y["id"])["stage"]); self.assertEqual([], mail.queue("test"))
+
+
+class Install(unittest.TestCase):
+    def test_the_mac_list_is_complete(self):
+        """only core, the lanes' folders and NEEDS.txt in an empty folder: it starts, reads its lists and survives the bad nights"""
+        import pathlib, shutil, subprocess, sys
+        root = pathlib.Path(__file__).parents[1]
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+            for f in ["core", "connector", "friday", "agency/os", *(x for x in (root / "agency/os/NEEDS.txt").read_text().splitlines() if x and x[0] != "#")]:
+                a, b = root / f, pathlib.Path(t) / "app" / f; b.parent.mkdir(parents=True, exist_ok=True); shutil.copytree(a, b, ignore=shutil.ignore_patterns("__pycache__", ".venv", "node_modules")) if a.is_dir() else shutil.copy(a, b)
+            code = "from core import tools; tools.load(); from agency.os import leads as L; import agency.nightly.proof, agency.redesign_score; rows, _ = L.pool(L.profile()); assert sum(L.wanted(r, L.profile()) for r in rows) > 20; r = tools.call('agency_replay'); assert all(x['ok'] for x in r['cases']), r; print('fine')"
+            r = subprocess.run([sys.executable, "-c", code], cwd=pathlib.Path(t) / "app", env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"} | {"OLYMPUS_HOME": t + "/home"}, capture_output=True, text=True, timeout=60); self.assertEqual("fine", r.stdout.strip()[-4:], r.stderr[-600:])
+
+
 class Copy(Case):
     def test_out_and_back_same_ids_no_second_mail(self):
         self.profile(); self.day(shops=(1,)); d = mail.deliver(self.approved(), mail.Box(), self.now); f, n = run.export("test"); doc = f.read_text(); old = {x["id"] for x in store.find("lead") + store.find("draft") + store.find("message")}; self.t.cleanup()
-        self.t = tempfile.TemporaryDirectory(); os.environ["OLYMPUS_HOME"] = self.t.name; (store.home() / "exports").mkdir(); (store.home() / "exports" / f.name).write_text(doc); r = run.restore(f.name); self.assertEqual(n, r["back"]); self.assertEqual(0, run.restore(f.name)["back"]); self.assertEqual(old, {x["id"] for x in store.find("lead") + store.find("draft") + store.find("message")})
+        self.t = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); os.environ["OLYMPUS_HOME"] = self.t.name; L.start_lists(); (store.home() / "exports").mkdir(); (store.home() / "exports" / f.name).write_text(doc); r = run.restore(f.name); self.assertEqual(n, r["back"]); self.assertEqual(0, run.restore(f.name)["back"]); self.assertEqual(old, {x["id"] for x in store.find("lead") + store.find("draft") + store.find("message")})
         self.assertEqual("delivered", mail.deliver(d["id"], mail.Box(), self.now)["status"]); self.assertEqual([], mail.Box().all()); self.day(shops=(1,)); self.assertEqual(1, len(store.find("lead"))); self.assertTrue(store.find("lead", "Roofer"))
     def test_a_copy_does_not_undo_a_stop(self):
         self.profile(); self.day(shops=(1,)); i = self.approved(); f, _ = run.export("test"); mail.opt_out(store.get(i)["lead"]); run.restore(f.name); self.assertEqual("stopped", store.get(i)["status"]); store.purge(i); run.restore(f.name); self.assertEqual("blocked", store.get(i)["status"])
