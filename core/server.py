@@ -36,7 +36,7 @@ def approve(id, yes):
 
 def status():
     M = store.find("mission", limit=200); w = store.find("approval", status="waiting"); L = tools.listing()
-    return {"ok": True, "stopped": bool(store.meta("stop")), "started": START, "missions": {s: sum(m["status"] == s for m in M) for s in ("running", "queued", "waiting", "paused")}, "waiting": w, "tools": {s: sum(t["state"] == s for t in L) for s in ("ready", "needs setup")},
+    return {"ok": True, "stopped": bool(store.meta("stop")), "started": START, "missions": {s: sum(m["status"] == s for m in M) for s in ("running", "queued", "waiting", "paused")}, "waiting": w, "tools": {s: sum(t["state"] == s for t in L) for s in ("ready", "needs setup")}, "broken": tools.BROKEN,
             "limits": missions.limits(), "spent": missions.spent(), "agents": {a: {"open": sum(m["agent"] == a and m["status"] in missions.OPEN for m in M), "last": next((l["what"] for l in reversed(store.logs(limit=300)) if l["agent"] == a), "")} for a in AGENTS}}
 
 

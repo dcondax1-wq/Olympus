@@ -39,7 +39,7 @@ export function mount(el, OS) {
     const s = await sync(OS).catch(() => ({ ok: false, say: 'The Planner list could not be read.' })), r = await OS.run('today'); if (!r.ok) return main.replaceChildren(p(r.say));
     const left = box('section', 'Now', p(r.say), !s.ok && p(s.say), r.items.map(task), r.later.length && box('details', `Later (${r.later.length})`, r.later.map(task))), right = box('section', 'On the calendar', list(r.events, task, 'No meetings today.'));
     right.append(box('section', 'Trading', list(r.trading, (t) => line(t.title, { old: 'Old news', look: 'Needs a look' }[t.state]), 'No word from the trading files.')), box('section', 'Projects', list(r.projects, (x) => line(x.title, x.next ? `Next: ${x.next}` : 'No next step yet', ready(x)), 'No projects yet. Say "new project" and its name.')));
-    left.className = right.className = 'col'; const two = box('div', '', left, right); two.className = 'body'; two.style.padding = '10px 0 0'; main.replaceChildren(two);
+    left.className = right.className = 'col'; const two = box('div', '', left, right); two.className = 'body'; two.style.padding = '34px 0 0'; main.replaceChildren(two);
   }
   el.replaceChildren(field('Search everything', 'Find a person, project, task or page', 'Search', (q) => run('find_all', { q }, (r) => out.append(...r.items.map((i) => line(i.title, join(i.kind, i.client, i.source, i.date), open(i)))))),
     button('Weekly tidy-up', () => run('week_tidy', {}, (r) => out.append(...r.items.map((i) => line(`${i.title} (${i.count})`, `${i.items.join(', ')}. ${i.fix}`))))), out, main); return draw();

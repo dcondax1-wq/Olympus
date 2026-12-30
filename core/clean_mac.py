@@ -4,9 +4,11 @@ It only ever renames files on the same disk (dates, tags and bytes stay as they 
 Only loose files at the top of a folder the owner approved are ever proposed; what sits in a subfolder is counted, never moved.
 Every run writes its list first, then one line before and one after each move (~/.olympus/clean/<run>.jsonl), so a kill in the middle loses nothing.
     python3 -m core.clean_mac list | undo <run>          (the owner's own hand, works without the app)"""
-import contextlib, ctypes, errno, fcntl, hashlib, itertools, json, os, pathlib, re, secrets, stat, subprocess, sys, time, unicodedata, urllib.parse
+import contextlib, ctypes, errno, hashlib, itertools, json, os, pathlib, re, secrets, stat, subprocess, sys, time, unicodedata, urllib.parse
 from . import store
 from .tools import Refused, tool
+try: import fcntl
+except ImportError: fcntl = None                         # Windows: nothing here works there, and approved() stays empty
 
 ARCHIVE, DAY, G = "Olympus Archive", 86400, "Mac and Olympus"
 APPS = {".app", ".photoslibrary", ".photolibrary", ".aplibrary", ".musiclibrary", ".tvlibrary", ".imovielibrary", ".fcpbundle", ".logicx", ".band", ".lrlibrary", ".lrdata", ".sparsebundle", ".xcodeproj", ".xcworkspace",
@@ -19,7 +21,7 @@ HALF, TEXT = {".crdownload", ".part", ".partial", ".download", ".tmp"}, {".html"
 
 
 # ---- the folders he approved
-def approved(): return [p for p in map(pathlib.Path, store.meta("clean_folders") or []) if p.is_dir() and not p.is_symlink()]
+def approved(): return [] if fcntl is None else [p for p in map(pathlib.Path, store.meta("clean_folders") or []) if p.is_dir() and not p.is_symlink()]
 def _repo(p): return any((p / x).exists() for x in (".git", ".hg", ".svn")) or all((p / x).exists() for x in ("HEAD", "objects", "refs"))
 def _cloud(p): return "Library" in p.parts                               # Drive, Dropbox, OneDrive and iCloud Drive all live in ~/Library: looked at, never moved
 def _inside(p, root): return p == root or root in p.parents
@@ -192,7 +194,7 @@ def _write(p, d):
 
 
 # ---- the runner
-_c = ctypes.CDLL(None, use_errno=True)
+_c = fcntl and ctypes.CDLL(None, use_errno=True)
 def move(a, b):
     """rename that fails when the new name exists: one step for the system, so it is either done or not"""
     a, b = os.fsencode(a), os.fsencode(b); r = _c.renamex_np(a, b, 4) if sys.platform == "darwin" else _c.renameat2(-100, a, -100, b, 1)
@@ -313,7 +315,8 @@ def runs(): return sorted((report(p.stem) for p in _dir().glob("run-*.jsonl")), 
 def _mb(n): return f"{n / 1e9:.1f} GB" if n >= 1e9 else f"{n / 1e6:.0f} MB" if n >= 1e6 else f"{n / 1e3:.0f} KB"
 def _n(n, one, many=None): return f"{n:,} {one if n == 1 else many or one + 's'}"
 def _stop(): return bool(store.meta("stop"))
-def _any(): return True if approved() else "Choose a folder first, for example Downloads."
+def _here(): return True if fcntl else "The clean-up works on the Mac."
+def _any(): return _here() if not fcntl else True if approved() else "Choose a folder first, for example Downloads."
 
 
 # ---- the tools
@@ -321,7 +324,7 @@ def _any(): return True if approved() else "Choose a folder first, for example D
 def clean_folders(ctx): f = [str(p) for p in approved()]; return {"say": f"{_n(len(f), 'folder')} approved.", "folders": f, "suggest": [str(p) for n in ("Desktop", "Downloads", "Documents") if (p := pathlib.Path.home() / n).is_dir() and str(p) not in f]}
 
 
-@tool("clean_folder_add", "Let the clean-up look in this folder", G, "ask", {"path": {"type": "string", "maxLength": 1000}}, need=["path"])
+@tool("clean_folder_add", "Let the clean-up look in this folder", G, "ask", {"path": {"type": "string", "maxLength": 1000}}, need=["path"], ready=_here)
 def clean_folder_add(ctx, path): p = allowed(path); store.meta("clean_folders", sorted({*(store.meta("clean_folders") or []), str(p)})); return {"say": f"{p.name} is approved. Nothing moves without a new yes.", "folders": store.meta("clean_folders")}
 
 
@@ -344,7 +347,7 @@ def clean_preview(ctx):
 def clean_run(ctx, plan, batch, stamp): r = run(plan, batch, stamp, _stop); return {"say": f"{_n(r['moved'], 'file')} moved, {len(r['left'])} left where they were." + (f" {r['todo']} still to do." if r["todo"] else "") + " Undo brings everything back.", "report": r}
 
 
-@tool("clean_undo", "Put every file of a clean-up back where it was", G, "ask", {"run": {"type": "string", "maxLength": 80}}, need=["run"])
+@tool("clean_undo", "Put every file of a clean-up back where it was", G, "ask", {"run": {"type": "string", "maxLength": 80}}, need=["run"], ready=_here)
 def clean_undo(ctx, run): r = undo(run, _stop); return {"say": f"{_n(r['back'], 'file')} back in the old place." + (f" {r['moved']} could not go back: see the list." if r["moved"] else ""), "report": r}
 
 
