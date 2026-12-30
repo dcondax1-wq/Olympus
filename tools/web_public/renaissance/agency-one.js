@@ -1,4 +1,5 @@
-// THE AGENCY TAB (renaissance/agency.html): who to call next, what to say, what happened. The thinking is in agency-onecore.js, the trade in
+// THE AGENCY TAB (renaissance/agency.html): the emails that wait for him first (he does not dial strangers, 12-30); behind the quiet row, or agency.html#calls,
+// who to call next, what to say, what happened. The thinking is in agency-onecore.js, the trade in
 // agency_one.json, the roof in agency-roof.js. Everything he logs stays on this phone. The page never calls, texts, emails or sends:
 // a phone link only opens his own dialler, a search only opens in his own browser. Text goes in with textContent, never as markup.
 import * as C from './agency-onecore.js?v=3';
@@ -19,6 +20,23 @@ const tick = (() => {                           // a soft click under the finger
   let lab = null; return (ms = 6) => { try { if (navigator.vibrate) { navigator.vibrate(ms); return; } if (!lab) { lab = el('label'); lab.hidden = true; const i = el('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); lab.append(i); D.body.append(lab); } lab.click(); } catch (_) { /* no click, nothing lost */ } };
 })();
 
+// ---------------------------------------------------------------------------------------------- the emails (the first screen) or the calls
+const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'], ROOT = D.querySelector('main.a1');
+/** JARVIS with this sentence in the line, not sent: no referrer, so more.html waits for his own tap */
+function ask(a, words) { a.href = 'more.html?ask=' + encodeURIComponent(words); a.rel = 'noreferrer'; a.referrerPolicy = 'no-referrer'; return a; }
+const mailing = () => ROOT.dataset.mode === 'mail';
+function mode(m) { ROOT.dataset.mode = m; for (const id of ['a1-who', 'a1-roof']) $(id).style.cursor = m === 'mail' ? 'default' : ''; }
+function paintMail() {
+  const m = S.cfg.mail || {}, n = Math.max(0, Math.floor(Number(m.written) || 0));
+  $('a1-k').textContent = n ? 'Waiting for you' : 'Emails'; const name = $('a1-name'); name.dataset.len = 's'; name.textContent = n ? `${NUM[n] || n} email${n === 1 ? ' is' : 's are'} written` : 'No email is written yet';
+  $('a1-fact').hidden = true; $('a1-why').textContent = n === 1 ? String(m.line).replace(/^They need/, 'It needs') : String(m.line || ''); $('a1-mh').textContent = n === 1 ? 'What it waits for' : 'What they wait for';
+  if (m.start) ask($('a1-mail-go'), m.start.ask).textContent = m.start.go;
+  $('a1-needs').replaceChildren(...(m.needs || []).map((x) => { const a = ask(el('a', 'hs-row'), x.ask); a.append(el('b', '', x.need), el('small', '', x.why)); return a; }));
+  $('a1-steps').replaceChildren(...(m.how || []).map((t) => el('li', '', t)));
+}
+/** calls: the first screen is the next roofer (or his call sheet); mail: the emails again. The address says which, so a reload stays */
+function turn(m) { mode(m); history.replaceState(history.state, '', location.pathname + location.search + (m === 'calls' ? '#calls' : '')); paint(); scrollTo({ top: 0, behavior: 'auto' }); const f = $('a1-name'); f.tabIndex = -1; f.focus({ preventScroll: true }); }
+
 // ---------------------------------------------------------------------------------------------- who is up
 function think(keep) {
   const id = keep || (S.due[S.i] && S.due[S.i].id), p = C.plan(S.shops, S.state, marks(), now(), S.cfg.try_days);
@@ -29,6 +47,7 @@ function think(keep) {
 }
 const cur = () => S.due[S.i] || null;
 function paintShop(from) {
+  if (mailing()) return paintMail();
   const s = cur(), n = S.due.length, name = $('a1-name'), put4 = (k, who, why, go) => { $('a1-k').textContent = k; $('a1-fact').textContent = ''; $('a1-fact').hidden = true; name.textContent = who; name.dataset.len = 's'; $('a1-why').textContent = why; $('a1-go').textContent = go; };
   const sheetless = !s && (S.away || S.own) && !S.nocheck && !S.broken; for (const [id, off] of [['a1-file', !sheetless], ['a1-get', !sheetless], ['a1-how', !sheetless], ['a1-go', sheetless], ['a1-prev', !s], ['a1-next', !s]]) $(id).hidden = off;
   if (from && !calm) for (const x of [name, $('a1-fact'), $('a1-why')]) if (x.animate) x.animate([{ opacity: .1, transform: `translateX(${from * 14}px)` }, { opacity: 1, transform: 'none' }], { duration: 190, easing: 'cubic-bezier(.22,.8,.24,1)' });
@@ -46,7 +65,7 @@ function paintShop(from) {
   $('a1-why').textContent = C.why(s, s.st, S.wx, S.cfg, today());
   $('a1-go').textContent = s.st.stage === 'book' ? 'Pick the day' : s.st.do === 'show' ? 'Show them' : 'Call';
 }
-function turnTo(i) { const n = S.due.length; if (!n) return; const j = Math.max(0, Math.min(n - 1, i)), d = Math.sign(j - S.i); if (d) { S.i = j; if (S.undo) { S.undo = null; say(''); } paintShop(d); tick(); if (roof) roof.nudge(d); } }
+function turnTo(i) { const n = S.due.length; if (!n || mailing()) return; const j = Math.max(0, Math.min(n - 1, i)), d = Math.sign(j - S.i); if (d) { S.i = j; if (S.undo) { S.undo = null; say(''); } paintShop(d); tick(); if (roof) roof.nudge(d); } }
 const paid = () => Number(S.bot && S.bot.money && S.bot.money.clients) || 0;
 
 // ---------------------------------------------------------------------------------------------- the roof: his calls, one shingle each
@@ -69,11 +88,12 @@ function paintRest() {
   $('a1-sh').textContent = c.sample.title; $('a1-sl').textContent = c.sample.line;
   const at = cur(), my = v.me, words = C.opener(at || { site: 'none' }, { stage: 'new' }, c, v);
   $('a1-open-words').replaceChildren(...words.map((t) => { const p = el('p'), i = t.indexOf(my + ' '); if (i < 0) { p.textContent = t; return p; } const b = el('button', '', my); b.type = 'button'; b.setAttribute('aria-label', 'Change your name'); b.onclick = () => { $('a1-me').hidden = false; $('a1-me-t').value = me(); $('a1-me-t').focus(); }; p.append(t.slice(0, i), b, t.slice(i + my.length)); return p; }));
+  const quiet = mailing() && !n.calls && !n.clients; $('a1-run').hidden = $('a1-odds').hidden = quiet;      // no calls and none planned: four zeros and a promise about 200 calls say nothing
   $('a1-run').replaceChildren(...[['Called', n.calls], ['Talked', n.talked], ['Want to see it', n.show], ['Clients', n.clients]].map(([k, x]) => { const d = el('div'); d.append(el('dt', '', k), el('dd', '', x.toLocaleString('en-US'))); if (!x) d.dataset.zero = ''; return d; }));
   $('a1-play').hidden = !S.play.length; $('a1-play').replaceChildren(...S.play.slice(0, 6).map((s) => { const b = el('button', 'hs-row'); b.type = 'button'; b.append(el('b', '', s.name), el('small', '', C.where(s)), el('em', '', s.st.word)); b.onclick = () => sheet(s); return b; }));
   const left = Math.max(0, c.calls_per_client - n.calls), days = C.plural(Math.ceil(left / c.day_goal), 'working day');
   $('a1-odds').textContent = n.clients ? `It took you ${C.plural(n.calls, 'call')} to get here.` : !left ? `That is more than the ${c.calls_per_client} calls the plan counted on. Change the first line you say, then keep going.` : n.calls ? `${C.plural(left, 'call')} to go: ${days} at ${c.day_goal} a day. About ${c.calls_per_client} calls to a first client is our estimate, not a promise.` : `About ${c.calls_per_client} calls: ${days} at ${c.day_goal} a day. This is our estimate, not a promise.`;
-  const road = $('a1-road'), nd = Math.max(1, Math.ceil(c.calls_per_client / c.day_goal)); road.hidden = !!n.clients || !left;
+  const road = $('a1-road'), nd = Math.max(1, Math.ceil(c.calls_per_client / c.day_goal)); road.hidden = !!n.clients || !left || quiet;
   if (!road.hidden) { road.firstElementChild.replaceChildren(...Array.from({ length: nd }, (_, i) => { const d = el('i'); d.style.setProperty('--f', Math.max(0, Math.min(1, (n.calls - i * c.day_goal) / Math.min(c.day_goal, c.calls_per_client - i * c.day_goal))).toFixed(3)); return d; })); $('a1-road-a').textContent = `${C.plural(n.calls, 'call')} made`; $('a1-road-b').textContent = 'your first client'; }
   $('a1-mrr').textContent = C.usd(g.mrr); $('a1-of').textContent = `a month, of ${C.usd(g.of)}`; $('a1-bar').style.width = g.pct + '%';
   $('a1-math').textContent = `One client is ${v.setup} now, then ${v.monthly} a month: ${v.year} in the first year.`;
@@ -183,7 +203,7 @@ function hand() {
   }
   addEventListener('keydown', (e) => { if (e.target.closest('input, textarea, dialog') || D.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return; const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); turnTo(S.i + k); } });
 }
-function go() { if (S.nocheck) return location.reload(); const s = cur(); if (s) sheet(s); else listSheet(); }
+function go() { if (mailing()) return; if (S.nocheck) return location.reload(); const s = cur(); if (s) sheet(s); else listSheet(); }
 
 // ---------------------------------------------------------------------------------------------- the light on the roof: the real hour, the real sky
 /** the camera leans a little when he scrolls, or moves the mouse; never with reduced motion */
@@ -198,14 +218,15 @@ async function sky() {
 
 // ---------------------------------------------------------------------------------------------- start
 async function start() {
+  mode(location.hash === '#calls' ? 'calls' : 'mail');
   const call = import('../agency/callcore.js').catch(() => null), rules = file('../agency/callrules.json');
   [S.cfg, S.bot, KIT.top] = await Promise.all([file('agency_one.json'), file('agency_bot.json'), import('../agency/leads/top100core.js').catch(() => null)]);   // no name before the do-not-call check is there
-  if (!S.cfg) { $('a1-k').textContent = 'No connection'; $('a1-name').textContent = 'Open it again'; $('a1-name').dataset.len = 'm'; $('a1-why').textContent = 'The page could not load its own files. Your calls are safe on this phone.'; $('a1-go').textContent = 'Try again'; $('a1-go').onclick = () => location.reload(); return; }
+  if (!S.cfg) { mode('calls'); $('a1-k').textContent = 'No connection'; $('a1-name').textContent = 'Open it again'; $('a1-name').dataset.len = 'm'; $('a1-why').textContent = 'The page could not load its own files. Your calls are safe on this phone.'; $('a1-go').textContent = 'Try again'; $('a1-go').onclick = () => location.reload(); return; }
   useShops(); think(); paintShop(); paintRest(); paintRoof(); hand();               // the words and the buttons first, the drawing last
   $('a1-prev').onclick = () => turnTo(S.i - 1); $('a1-next').onclick = () => turnTo(S.i + 1); $('a1-go').onclick = go;
   $('a1-practice').onclick = () => sheet({ ...(cur() || { id: 'practice', name: '', town: '', site: 'none', phone: '' }), st: { do: 'call', stage: 'new' } }, true);
   $('a1-me').addEventListener('submit', (e) => { e.preventDefault(); put('agency.one.me', C.str($('a1-me-t').value, 30) || null); $('a1-me').hidden = true; paintRest(); });
-  $('a1-list-btn').onclick = listSheet; $('ac-never').onclick = () => S.open && never(S.open);
+  $('a1-list-btn').onclick = listSheet; $('a1-calls').onclick = () => turn('calls'); $('a1-mails').onclick = () => turn('mail'); addEventListener('hashchange', () => { if (location.hash === '#calls' && mailing()) turn('calls'); }); $('ac-never').onclick = () => S.open && never(S.open);
   for (const d of D.querySelectorAll('dialog.a1-sheet')) { d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }); }
   const use = (text, none) => { const shops = C.parseList(text); if (!shops.length) { $('al-err').textContent = none; return; } if (!put(C.LIST_KEY, JSON.stringify({ v: 1, t: now(), shops }))) { $('al-err').textContent = 'This phone did not save it. Private browsing is on.'; return; } $('al-text').value = ''; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); again(); S.undo = null;
     const t = cur() ? `${C.plural(S.due.length, S.cfg.shop)} to call, only on this phone` : 'You already called everyone on that one'; say(t, cur() ? 'in' : 'bad'); setTimeout(() => { if (!S.undo && $('a1-note').textContent === t) say(''); }, 7000); };
