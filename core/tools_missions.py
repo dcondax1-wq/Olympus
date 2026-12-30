@@ -154,6 +154,7 @@ def routine_run(ctx, name, project="", set=None, minutes=None):
     if p and p.get("status") in context.OVER and not project: raise Refused(f"{r['title']} belongs to {p['title']}, and that is {p['status']}. For which project should I run it?", "which", slot="project", want="text", choices=[{"id": x["id"], "kind": "project", "title": context.label(x)} for x in store.find("project", limit=20) if x.get("status", "active") == "active"][:5])
     if p and "project" in P: P["project"] = p["id"]
     if p and "client" in P: P["client"] = p["client"]
+    from . import tools_skills; tools_skills.may_run(r)
     if bad := [k for k in (set or {}) if k not in r["params"]]: raise Refused(f"{r['title']} has no input called {bad[0]}. It has: {', '.join(r['params']) or 'none'}.", "bad_input")
     S, lost = plans.fresh(plans.filled(r["steps"], P)); S = [s for s in S if s["tool"] in tools.TOOLS]
     if not S: raise Refused("None of its steps can run any more.", "bad_input")

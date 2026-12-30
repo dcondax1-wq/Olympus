@@ -42,4 +42,44 @@ class Promises(Case):
         mail("Logo", ("Maya Cole <maya@garden.example>", "Here is our logo.", 1, {"files": ["logo.png"]})); r = self.ok(say("Show the promise timeline for Garden & Stone")); self.assertNotIn("Send the logo", [m["what"] for m in r["missing"]])
 
 
+def fake(name, fn, level="read", **params): return tools.tool(name, name.replace("_", " ").capitalize(), "Missions and memory", level, {k: {"type": "string"} for k in params}, need=[k for k, v in params.items() if v])(fn)
+class Skills(Case):
+    """X11: a routine that proved itself becomes a skill with tests and versions. X31: what he does by hand, measured"""
+    def setUp(self):
+        super().setUp(); self.mail = {"thread": "t1", "count": 3}; self.seen = []; was = dict(tools.TOOLS); self.addCleanup(lambda: (tools.TOOLS.clear(), tools.TOOLS.update(was)))
+        fake("mailbox_look", lambda ctx, box="": {"say": "3 new mails.", **self.mail}, box=True); fake("recap_note", lambda ctx, about="", text="": self.seen.append(about) or {"say": f"Noted {about}."}, "write", about=True, text=False)
+        from core.missions import step; self.r = P("routine", {"title": "Mail recap", "steps": [step("a", "mailbox_look", {"box": "{box}"}, say="Look at the mail"), step("b", "recap_note", {"about": "$a.thread"}, ["a"], say="Write the recap")], "params": {"box": "agency"}, "needs": [], "project": None, "from": None, "goal": "Look at my mail and write a recap"}, key="mail recap", by="owner")
+    def test_X11_normal(self):
+        r = self.ok(say("Turn Mail recap into a skill"), "Mail recap", "only these 2 tools", "2 tests passed"); k = store.get(self.r["id"])["skill"]; self.assertEqual((["mailbox_look", "recap_note"], "ready"), (k["tools"], k["state"])); self.assertEqual([["count", "thread"], None], [t["gives"] for t in k["tests"]]); self.assertEqual([], self.seen, "its tests write nothing")
+        r = self.ok(say("Do I have a skill for a mail recap"), "Mail recap"); self.assertNotIn("steps", r["skills"][0], "a list carries no instructions"); self.assertEqual(["box"], r["skills"][0]["inputs"]); self.assertEqual(2, len(self.ok(say("Show the mail recap skill"), "Look at the mail", "Example")["steps"]))
+        say("Look at my mail and write a recap"); self.work(); self.assertEqual(["t1"], self.seen, "his own words start it")
+        """the mail service renames a field: the skill says so, does not run, is repaired, and the version before stays"""
+        old = 1; self.mail = {"thread_id": "t2", "count": 3}; r = self.ok(say("Test my skills"), "needs repair", "no longer"); self.assertEqual("repair", r["skills"][0]["state"]); r = say("Run mail recap"); self.assertFalse(r["ok"]); self.assertIn("needs repair first", r["say"]); self.assertEqual(["t1"], self.seen)
+        r = self.ok(say("Repair the mail recap skill"), "gives thread_id instead of thread", f"Version {old} is kept"); say("Run mail recap"); self.work(); self.assertEqual(["t1", "t2"], self.seen); self.assertEqual([1], [v["version"] for v in say("Show the mail recap skill")["versions"]])
+        r = self.ok(say(f"Go back to version {old} of the mail recap skill"), "does not work with today's tools"); self.assertEqual("$a.thread", store.get(self.r["id"])["steps"][1]["args"]["about"]); self.mail = {"thread": "t3", "count": 1}; say("Run mail recap"); self.work(); self.assertEqual("t3", self.seen[-1], "the provider went back, so the old version runs again")
+    def test_X11_edge(self):
+        """a tool that is gone, a tool slipped in, a job that failed: none of them runs or becomes a skill"""
+        say("Turn Mail recap into a skill"); r = store.get(self.r["id"]); store.put("routine", {"steps": [*r["steps"], {**r["steps"][1], "id": "c", "tool": "task_add", "args": {"title": "x"}, "say": "Add a task"}]}, id=r["id"], by="owner"); n = len(get("task")); r = say("Run mail recap"); self.assertFalse(r["ok"]); self.assertIn("not on its list", r["say"]); self.assertEqual(n, len(get("task"))); say("Undo that")
+        store.put("routine", {"steps": self.r["steps"]}, id=self.r["id"], by="owner"); tools.TOOLS.pop("recap_note"); r = self.ok(say("Test the mail recap skill"), "not there any more"); r = self.ok(say("Repair the mail recap skill"), "cannot repair", "left it as it was"); self.assertEqual("recap_note", store.get(self.r["id"])["steps"][1]["tool"]); self.assertFalse(say("Run mail recap")["ok"])
+        m = P("mission", {"title": "Broken job", "status": "failed", "steps": self.r["steps"], "goal": "x", "agent": "jarvis", "source": "said"}); r = say("Make a skill from Broken job"); self.assertFalse(r["ok"]); self.assertIn("did not end well", r["say"]); self.assertEqual(1, len([x for x in get("routine") if x.get("skill")]))
+    def sat(self, project, days, minutes, *L):
+        """he typed these one after the other, that long apart"""
+        for i, (t, d) in enumerate(L):
+            c = P("chat", {"agent": "jarvis", "text": t, "say": "", "did": d, "ok": True, "mission": None, "things": [], "project": project, "used": []}); at = time.time() - days * 86400 + i * minutes * 60
+            with store.db() as x: x.execute("UPDATE records SET made=? WHERE id=?", (at, c["id"]))
+    def test_X31_normal(self):
+        lund = P("project", {"title": "Lund site", "status": "active"}, client="lund")["id"]; g = self.w["project"]["id"]
+        for p, d in ((g, 6), (g, 4), (lund, 2)): self.sat(p, d, 3, ("Show my agenda for today", "agenda_show"), ("Show my open tasks", "task_list"), (f"Add a task to call the printer about job {d}", "task_add"))
+        r = self.ok(say("What should I automate?"), "3 times", "3 commands each time", "6 minutes", "1 command", "after it has run three times"); f = r["found"][0]; self.assertEqual(({"commands": 3, "yes": 0}, {"commands": 1, "yes": 0}, 360, None, 2), (f["before"], f["after"], f["measured_seconds"], f["estimate_minutes"], f["projects"]))
+        n = len(get("task")); r = self.ok(say("Automate that as Day start"), "3 commands before, 1 now", "Garden site", "Lund site"); self.assertEqual([True, True], [t["ready"] for t in r["proof"]]); self.assertEqual(2, len({t["id"] for t in r["proof"]})); self.assertEqual(n, len(get("task")), "the trial wrote nothing")
+        s = r["routine"]; self.assertEqual("{title}", s["steps"][2]["args"]["title"], "what changed each time is an input"); self.ok(say("Run Day start")); self.work(); self.assertEqual(n + 1, len(get("task")))
+        self.assertIn("Estimated, your own number", (say("Checking my agenda takes me 10 minutes"), say("What should I automate?"))[1]["say"])
+    def test_X31_edge(self):
+        """twenty done tasks prove no saved time; twice is chance; a routine that runs already is no work by hand"""
+        [P("task", {"title": f"Job {i}", "status": "done"}) for i in range(20)]; r = self.ok(say("What should I automate?"), "20 tasks as done", "nothing about time saved"); self.assertEqual([], r["found"])
+        for d in (3, 2): self.sat("", d, 1, ("Show my open tasks", "task_list"), ("Show my agenda for today", "agenda_show"))
+        self.assertEqual([], say("What should I automate?")["found"]); self.sat("", 1, 60, ("Show my open tasks", "task_list"), ("Show my agenda for today", "agenda_show")); self.assertEqual([], say("What should I automate?")["found"], "an hour apart is not one sitting")
+        self.assertFalse(say("Automate that as Nothing")["ok"])
+
+
 if __name__ == "__main__": unittest.main()
