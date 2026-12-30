@@ -12,6 +12,12 @@ recover -> answers -> look again at old proof -> test mail -> find -> look -> wr
 - Go out without: a fault found on the site within 7 days, an address they print themselves, 10 reviews at 4.3 stars with one from the last year, his name, agency name and mailing address, a way to say no, and his yes to exactly that text. New rules or another area end every earlier yes.
 - Guess. A robot check, a refused page or no answer is "not checked", never a fault. Such a site gets three days, then rests.
 
+## The do-not-contact lists (needed before any email)
+Three older lists live only on his computers: `suppress.txt`, `optouts.json`, `agency_never.json`. If one is missing or does not read, no email is written, approved or marked ready, and EDITH names the file. Copy them from the PC into `$OLYMPUS_HOME/stop-lists/`, or he confirms once that there are none (`stop_lists_none`, his own tap). EDITH's own stops are also kept in `stop-lists/edith.txt`, outside the database. A website whose robots.txt refuses us is never opened again.
+
+## On the Mac
+`agency/os/NEEDS.txt` names every file outside this folder and core that must be installed (about 9 MB, only the counties inside his 35 miles).
+
 ## Sources
 `pool` = the town and county lists in the repo (says its age when older than 30 days). `map` = OpenStreetMap asked live, one answer, no pages. The map's word search (Nominatim) refused the word "roofing" on 2026-12-30, so it is not used. "Which source works best" compares them; under 20 looked at it says "too few to judge".
 
