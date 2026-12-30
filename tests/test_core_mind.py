@@ -1,6 +1,6 @@
 """python3 -m unittest tests.test_core_mind   JARVIS's mind with a pretend `claude` command (no internet, no plan used): routes, privacy, no trade calls, timeout, stop, cap, simulations, cards, guesses.
 The live routes were asked for real by hand: docs/os/MIND.md. `python3 tests/test_core_mind.py fake` IS the pretend command (tests/test_core_mind.cjs uses it too)."""
-import datetime, json, os, pathlib, sys, tempfile, threading, time, unittest
+import datetime, json, os, pathlib, sys, tempfile, threading, time, unittest, unittest.mock
 
 if __name__ == "__main__" and sys.argv[1:2] == ["fake"]:
     d = json.loads(sys.stdin.readline())["message"]["content"]; q = d[-1]["text"]; h = pathlib.Path(os.environ["OLYMPUS_HOME"]); say = lambda **k: print(json.dumps(k), flush=True)
@@ -23,7 +23,7 @@ def log(): f = HOME / "fake.log"; return [json.loads(l) for l in f.read_text().s
 
 @unittest.skipIf(os.name == "nt", "the pretend command is a shell file")
 class Mind(unittest.TestCase):
-    def setUp(self): was = os.environ["OLYMPUS_HOME"]; self.addCleanup(os.environ.__setitem__, "OLYMPUS_HOME", was); os.environ["OLYMPUS_HOME"] = str(HOME); brain.PAST.clear(); store.meta("stop", None); store.meta("brain.private", None); store.meta("brain.used", None); store.meta("brain.cap", None); (HOME / "fake.log").unlink(missing_ok=True)
+    def setUp(self): p = unittest.mock.patch("core.web.get", side_effect=tools.Refused("No network in this test.", "no_connection")); p.start(); self.addCleanup(p.stop); was = os.environ["OLYMPUS_HOME"]; self.addCleanup(os.environ.__setitem__, "OLYMPUS_HOME", was); os.environ["OLYMPUS_HOME"] = str(HOME); brain.PAST.clear(); store.meta("stop", None); store.meta("brain.private", None); store.meta("brain.used", None); store.meta("brain.cap", None); (HOME / "fake.log").unlink(missing_ok=True)
 
     def test_a_question_goes_to_claude_and_says_so(self):
         os.environ["ANTHROPIC_API_KEY"] = "x"; self.addCleanup(os.environ.pop, "ANTHROPIC_API_KEY"); r = brain.ask("Why is the sky blue?"); l = log()[0]; a = l["argv"]
