@@ -122,11 +122,12 @@ let needKey = '';
 function ask(d) {
   const k = JSON.stringify([d.id, at, d.waiting, OVER(d.status)]); if (k === needKey) return; needKey = k; const had = need.contains(D.activeElement); need.textContent = ''; need.hidden = !d.waiting.length; if (need.hidden) { if (had) title.focus({ preventScroll: true }); return; }
   for (const w of d.waiting.slice(0, 3)) {
-    const a = el('article', 'mi-ask'), s = d.steps.find((x) => x.id === w.step) || {}; a.append(el('p', 'k', w.ask ? 'One question' : 'Your yes is needed'), el('h3', '', w.ask ? w.say : s.words || w.say));
-    if (!w.ask) { const why2 = String(w.say || '').replace(/^Waiting for your OK: /, ''); if (why2 && why2 !== s.words) a.append(el('p', '', why2 + '.')); const f = facts(w.args); if (f.childElementCount) a.append(f); }
+    const a = el('article', 'mi-ask'), s = d.steps.find((x) => x.id === w.step) || {}; a.append(el('p', 'k', w.ask ? 'One question' : w.account ? 'Sign in again' : 'Your yes is needed'), el('h3', '', w.ask ? w.say : s.words || w.say));
+    if (!w.ask) { const why2 = String(w.say || '').replace(/^Waiting for your OK: /, ''); if (why2 && why2 !== s.words) a.append(el('p', '', why2.replace(/[.]?$/, '.'))); const f = facts(w.args); if (f.childElementCount && !w.account) a.append(f); }
     const b = el('div', 'bbtns'), go = async (e, fn) => { b.querySelectorAll('button').forEach((x) => { x.disabled = true; }); e.currentTarget.dataset.on = '1'; const r = await fn(); if (r && r.ok === false) { a.append(el('p', 'bad', r.say)); b.querySelectorAll('button').forEach((x) => { x.disabled = false; }); } pull(); };
     if (w.ask) w.ask.forEach((c) => b.append(btn(c.title || c.name || c.say, (e) => go(e, () => OS.run('mission_answer', { mission: d.id, step: w.step, pick: c.id })))));
     else if (w.approval) { const y = btn('Yes', (e) => go(e, () => OS.post('approve', { id: w.approval, yes: true })), 'pri'); y.dataset.yes = '1'; b.append(y, btn('No', (e) => go(e, () => OS.post('approve', { id: w.approval, yes: false })))); }
+    else if (w.account) { const l = el('a', 'jgo', 'Open connections'); l.href = 'os/page.html?p=connections'; b.append(l); a.append(el('p', 'sm', 'It goes on by itself once you are signed in. Everything else keeps working.')); }
     a.append(b); need.append(a);
   }
 }
@@ -259,6 +260,8 @@ async function list() {
   L.forEach((m) => { const li = el('li'), b = btn('', () => { follow(m.id); }), n = (m.steps || []).filter((s) => s.status === 'done').length; b.append(el('b', '', m.title), el('span', '', `${SAY[m.status] || m.status} · ${n} of ${(m.steps || []).length} · ${OS.ago(m.ended || m.made)}`)); li.dataset.st = m.status; li.append(b); U.append(li); }); return L;
 }
 hall.addEventListener('toggle', () => { if (hall.open) list(); });
+/** an open calendar, mail or list keeps up with what changes behind it: one small question every few seconds, a new picture only when something moved */
+let lastAt = 0; setInterval(async () => { if (D.hidden || !OS || !V || !V.alive()) { lastAt = 0; return; } const r = await OS.get('stamp').catch(() => null), n = r && r.at; if (!n) return; if (n !== lastAt) V.moved(); lastAt = n; }, 2500);
 
 /* ------------------------------------------------------------------ the core arrives; what he asks there comes here */
 const far = new Set();      // missions that run on his Mac while he looks at them from the phone
@@ -274,9 +277,9 @@ function meet(os) {
   const k = keep(); (k && k.id ? follow(k.id, { quiet: !k.on || R.dataset.jm !== 'home', sel: k.sel, y: k.y }).then(() => { if (!k.on || !cur) return; if (k.sel && cur.steps.some((s) => s.id === k.sel)) { sel = k.sel; draw(); } if (k.y || k.left) requestAnimationFrame(() => { scrollTo(0, k.y || 0); plan.scrollTop = k.left || 0; }); }) : Promise.resolve()).then(() => list()).then((L) => { if (!id && L) { const m = L.find((x) => /^(running|waiting|queued)$/.test(x.status) && x.source !== 'schedule'); if (m) follow(m.id, { quiet: true }); } });
 }
 addEventListener('jarvis:ask', (e) => { last = null; asked = String((e.detail && (e.detail.text || e.detail.q)) || $('ansq').textContent || ''); }); addEventListener('jarvis:reply', async () => {
-  const r = last && Date.now() - last.at < 120000 ? last.r : null; last = null; card.querySelectorAll('.jobj, .jfar').forEach((x) => x.remove()); if (!r) return; if (r.far) { $('ansa').before(el('p', 'jfar', `On ${String(r.from || 'your Mac').replace(/^Your/, 'your')}`)); const f = r.mission && (r.mission.id || r.mission); if (f) far.add(f); } const m = r.mission && (r.mission.id || r.mission);
-  if (typeof m === 'string' && r.did !== 'mission_list') { const q = $('ansq').getBoundingClientRect(), d = await OS.get('live?id=' + encodeURIComponent(m)); if (d && d.steps && !(OVER(d.status) && r.say && d.count.all < 3)) { follow(m, { title: d.title, from: q }); return; } }
-  try { const v = await views(), o = await v.answer(r, ctx); if (o && card.dataset.empty !== '1') { o.classList.add('jobj'); $('ansa').after(o); } } catch (e) { console.error(e); }
+  const r = last && Date.now() - last.at < 120000 ? last.r : null; last = null; card.querySelectorAll('.jobj, .jfar').forEach((x) => x.remove()); if (!r) return; if (r.far) { $('ansa').before(el('p', 'jfar', `On ${String(r.from || 'your Mac').replace(/^Your/, 'your')}`)); const f = r.mission && (r.mission.id || r.mission); if (f) far.add(f); } const m = r.mission && (r.mission.id || r.mission); let made = null;
+  if (typeof m === 'string' && r.did !== 'mission_list') { const q = $('ansq').getBoundingClientRect(), d = await OS.get('live?id=' + encodeURIComponent(m)); if (d && d.steps && !(OVER(d.status) && r.say && d.count.all < 3)) { follow(m, { title: d.title, from: q }); return; } made = d && d.result && d.result.items; }
+  try { const v = await views(), o = await v.answer(r, ctx, made); if (o && card.dataset.empty !== '1') { o.classList.add('jobj'); $('ansa').after(o); } } catch (e) { console.error(e); }
 });
 addEventListener('olympus:os', (e) => meet(e.detail || W.OS)); if (W.OS) meet(W.OS);
 
