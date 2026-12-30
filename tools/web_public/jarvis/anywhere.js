@@ -14,9 +14,8 @@
   function clean(p) { return String(p).split(/[?#]/)[0].replace(/index\.html$/, ''); }
   function never(p) { p = clean(p); return NEVER.some(function (r) { return r.test(p); }); }
   var path = location.href.indexOf(ROOT) ? '' : clean(location.href.slice(ROOT.length));
-  var A = W.JARVIS_ANY = { never: never, path: path, face: function (el, s) { el.setAttribute('data-s', s); if (el.jm) el.jm.set(s); } };
-  var framed = true; try { framed = W.top !== W; } catch (e) { /* another site's frame */ }
-  if (framed || never(path)) return;
+  var A = W.JARVIS_ANY = { never, path, face: function (el, s) { el.setAttribute('data-s', s); if (el.jm) el.jm.set(s); } };
+  if (W.top !== W || never(path)) return;
 
   function el(tag, cls, text) { var n = D.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
   function icon(d) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + d + '</svg>'; }
@@ -24,13 +23,13 @@
   host.id = 'jarvis-any'; host.setAttribute('data-oc-keep', '');   // chrome.css: shown as drawn on a page that is its own negative
   host.hidden = true;                                              // until the stylesheet is there
   css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=5'; css.onload = function () { host.hidden = false; look(); place(); };
-  btn.type = 'button'; btn.setAttribute('aria-label', 'Ask JARVIS about this page'); btn.setAttribute('aria-haspopup', 'dialog');
+  btn.setAttribute('aria-label', 'Ask JARVIS about this page'); btn.setAttribute('aria-haspopup', 'dialog');
   btn.appendChild(ring); A.face(ring, 'idle');
   var ms = el('script'), woke = 0;   // the small machine; without it the plain ring of anywhere.css stays
   ms.src = ROOT + 'renaissance/jarvis-mini.js?v=3';
   ms.onload = function () { if (W.JARVIS_MINI) { ring.jm = W.JARVIS_MINI.mount(ring, { size: 56 }); ring.setAttribute('data-m', ''); wake(); } };
   function wake() { var n = Date.now(); if (ring.jm && !host.hidden && !host.hasAttribute('data-away') && n - woke > 12000) { woke = n; ring.jm.wake(); } }
-  root.appendChild(css); root.appendChild(btn); H.appendChild(host); D.head.appendChild(ms);
+  root.append(css, btn); H.append(host); D.head.append(ms);
 
   /* ---- the page's own accent (never a gold one) and its light / dark */
   function look() {
@@ -105,17 +104,14 @@
   A.place = place;
   A.card = function (c) {   // a hub's card changes size: out of the way, back when it stands still
     var h = Math.round(c.getBoundingClientRect().height); if (opened || host.hidden || Math.abs(h - cardH) < 3) return;
-    cardH = h;
-    if (c.getBoundingClientRect().right > W.innerWidth - 76) away(true);
+    cardH = h; if (c.getBoundingClientRect().right > W.innerWidth - 76) away(true);
     soon(280);
   };
   function soon(ms) { clearTimeout(timer); timer = setTimeout(place, ms || 180); }
   W.addEventListener('scroll', function (e) { if (e.target === D && !opened) { away(true); soon(); } }, { passive: true, capture: true });   // nothing covered while the page moves
-  W.addEventListener('resize', function () { soon(); });
   D.addEventListener('click', function (e) { if (!opened && e.target.closest && e.target.closest('.hub-more')) away(true); soon(450); }, true);   // a hub's card is about to grow or shrink
-  D.addEventListener('focusin', function () { soon(60); }); D.addEventListener('focusout', function () { soon(300); });
-  D.addEventListener('fullscreenchange', function () { soon(60); });
-  if (W.ResizeObserver) new ResizeObserver(function () { soon(); }).observe(D.body);
+  ['focusin', 'focusout', 'fullscreenchange', 'resize'].forEach(function (k) { W.addEventListener(k, function () { soon(); }); });
+  new ResizeObserver(function () { soon(); }).observe(D.body);
   new MutationObserver(function () { look(); soon(120); }).observe(H, { attributes: true, attributeFilter: ['class', 'data-scheme'] });
 
   /* ---- the sheet */
@@ -144,10 +140,9 @@
     var $ = function (q) { return s.querySelector(q); };
     ui = { w: s, s: $('.s'), face: $('.face'), page: $('.p'), note: $('.n'), box: $('.r'), q: $('.q'), a: $('.a'), from: $('.f'), links: $('.l'), chips: $('.c'), form: $('form'), input: $('input'), mic: $('.mic'), more: $('.o') };
     ui.more.href = ROOT + 'renaissance/more.html'; A.face(ui.face, 'idle');
-    $('.v').addEventListener('click', close); $('button.x').addEventListener('click', close);
-    stage();
+    $('.v').onclick = $('button.x').onclick = close; stage();
     ui.form.addEventListener('submit', function (e) { e.preventDefault(); var q = ui.input.value.trim(); if (q) { ui.input.value = ''; brain().then(function (m) { if (m) m.ask(q); }); } });
-    ui.mic.addEventListener('click', function () { brain().then(function (m) { if (m) m.mic(); }); });
+    ui.mic.onclick = function () { brain().then(function (m) { if (m) m.mic(); }); };
   }
   /* the iPhone keyboard: the sheet stands on top of it */
   var vv = W.visualViewport;
@@ -184,9 +179,10 @@
     var t = e.touches[0], n = e.target, txt = n.textContent || '', c, off; clearTimeout(held);
     if (A.busy || opened || e.touches[1] || txt.length > 300 || !/\d/.test(txt) || (c = n.closest(CTRL)) && (!/^(A|BUTTON|SUMMARY)$/.test(c.tagName) || c.offsetWidth < 200 || c.offsetHeight < 60)) return;
     n.style.webkitUserSelect = n.style.userSelect = 'none'; if (c) c.style.webkitTouchCallout = 'none';
+    function ends(k) { ['touchmove', 'touchend', 'touchcancel'].forEach(function (t) { W[k + 'EventListener'](t, off, true); }); }
     held = setTimeout(function () { off(); A.point(t.clientX, t.clientY); }, 430);
-    off = function (m) { if (m && m.type === 'touchmove' && Math.hypot(m.touches[0].clientX - t.clientX, m.touches[0].clientY - t.clientY) < 9) return; clearTimeout(held); n.style.webkitUserSelect = n.style.userSelect = ''; ['touchmove', 'touchend', 'touchcancel'].forEach(function (k) { W.removeEventListener(k, off, true); }); };
-    ['touchmove', 'touchend', 'touchcancel'].forEach(function (k) { W.addEventListener(k, off, { passive: true, capture: true }); });
+    off = function (m) { if (m && m.type === 'touchmove' && Math.hypot(m.touches[0].clientX - t.clientX, m.touches[0].clientY - t.clientY) < 9) return; clearTimeout(held); n.style.webkitUserSelect = n.style.userSelect = ''; ends('remove'); };
+    ends('add');
   }, { passive: true });
   btn.addEventListener('pointerdown', function () { if (!ui) build(); brain(); }, { passive: true });   // he answers sooner: loading starts with the finger
   btn.addEventListener('click', open);

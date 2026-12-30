@@ -29,6 +29,8 @@ const noon = (ymd) => new Date(ymd + 'T12:00:00Z');
    answered in the chat with Claude, never by a tap */
 export const askTodos = (d, today) => arr(obj(d).todo).filter((x) => isObj(x) && x.ask === true && x.what && !(x.until && String(x.until) < today)).map((x) => ({ status: 'open', tell: true, question: String(x.what), by: String(x.by || ''), why: String(x.why || ''), updated: String(obj(d).updated || '') }));
 export const dayName = (ymd) => { const d = noon(ymd); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''); };
+/** 'Mon Jan 4' -> its date from today on, '' when it is over */
+const dateOf = (day, today) => { for (let i = 0; i < 90; i++) if (dayName(addDays(today, i)) === day) return addDays(today, i); return ''; };
 const addDays = (ymd, n) => { const d = noon(ymd); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const clock = (ms) => { const p = partsOf(ms), h = +p.hour; return `${h % 12 || 12}:${p.minute} ${h < 12 ? 'AM' : 'PM'}`; };
 const hm12 = (s) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '')); return m ? `${+m[1] % 12 || 12}:${m[2]} ${+m[1] < 12 ? 'AM' : 'PM'}` : ''; };
@@ -184,7 +186,7 @@ export function createNow(opts) {
     const by = {}, wk = arr(obj(wr).weeks).find((x) => isObj(x) && arr(x.clock).length), late = (x) => String(x.last_fill || '') > today;
     for (const c of wk ? wk.clock : []) if (isObj(c) && /^\d{4}-\d\d-\d\d$/.test(String(c.hard)) && c.hard >= today && !late(c)) (by[c.hard] = by[c.hard] || []).push(CLOCK_NAME[String(c.name).toLowerCase()] || String(c.name));
     W.clock = Object.keys(by).sort().map((x) => ({ date: x, day: dayName(x), names: by[x] }));
-    if (!W.clock.length) W.clock = lastDays(W).map((x) => ({ day: x.day, date: (W.week.find((w) => dayName(w.date) === x.day) || {}).date || '', names: x.who.split(/, | and /).filter(Boolean) }));
+    if (!W.clock.length) W.clock = lastDays(W).map((x) => ({ day: x.day, date: dateOf(x.day, today), names: x.who.split(/, | and /).filter(Boolean) })).filter((x) => x.date);
     let back = today; while (W.off.includes(back)) back = addDays(back, 1); W.back = back;
     const lp = obj(obj(M.ops).armed).paused, hold = String(obj(W.goals.hold).until || ''), endLine = arr(W.goals.week).find((x) => /pause ends/i.test(String(obj(x).why)));
     W.pause = W.fresh ? (lp ? { live: true, label: String(lp) } : null) : (hold || endLine) ? { live: false, until: hold || endLine.date, label: dayName(hold || endLine.date), more: endLine ? sentences(endLine.why).filter((s) => !/pause ends/i.test(s) && !HANDS(s)).join(' ') : '' } : null;
@@ -197,7 +199,8 @@ export function createNow(opts) {
   const reply = (id, text, src, links, say) => ({ text, say: say || text.replace(/\n+/g, ' '), from: src, intent: 'n_' + id, links: arr(links).map((k) => LINKS[k]).filter(Boolean).map((l) => ({ href: SITE + l[0], label: l[1] })) });
   const pauseShort = (W) => (W.paused ? `Trading is paused until ${W.pause.label}.` : '');
   const offShort = (W) => { const last = addDays(W.back, -1), who = W.fresh ? 'The bots' : 'The PC and the bots'; return last === W.today ? `${who} are off today by your choice.` : `${who} are off by your choice through ${dayName(last)}.`; };
-  const lastDays = (W) => { const out = []; W.week.forEach((w) => { const rx = /Last day ([A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}): ([^.]+)\./g; let m; while ((m = rx.exec(String(w.why)))) out.push({ day: m[1], who: m[2].trim() }); }); return out; };
+  const lastDays = (W) => { const out = []; W.week.forEach((w) => { const rx = /Last day ([A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}): ([^.]+)\./g; let m; while ((m = rx.exec(String(w.why)))) out.push({ day: m[1], who: m[2].trim() });
+    if (w.status !== 'done' && (m = /last day for all \d+ accounts is ([A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2})\b/.exec(String(w.why)))) out.push({ day: m[1], who: W.rows.map((r) => r.name).join(', ') }); }); return out; };
   const openDec = (W) => arr(W.dec).filter((x) => isObj(x) && x.status === 'open');
   const oddsLine = (W, k) => { const x = oddsOf(W.goals, k); return x ? `${NAME[k]}, ${x.word} by ${x.by}: ${x.good} in 100 in a market like 2026, ${x.bad} in 100 in one like 2021-25${x.lostGood != null ? `. ${k === 'atlas' ? 'Lost first' : 'Lost or too low to trade first'}: ${x.lostGood} and ${x.lostBad} in 100` : ''}.` : ''; };
   const own = (r, l) => (l.length ? { ...r, private: true } : r);                 // his own planner words are in it: stays on this phone, never on the wall
