@@ -64,7 +64,7 @@ def quiet_until(ctx, until="", length="", on=""):
     if on: was = hushed(); store.meta("quiet_until", None); return {"say": "I speak up again." if was else "They are on."}
     w = clock.at(until) if until else None; m = clock.minutes(length) if length else None
     if until and not w or length and not m: raise Refused("Until when?", "which", slot="until", want="time")
-    t = w.start.timestamp() if w else time.time() + (m or 60) * 60; store.meta("quiet_until", t); return {"say": f"Quiet until {clock.say(t).split(', ')[-1] if t - time.time() < 86400 else clock.say(t)}. What you miss is kept for then; a reminder you set yourself still rings."}
+    t = w.start.timestamp() if w else time.time() + (m or 60) * 60; store.meta("quiet_until", t); return {"say": f"Quiet until {clock.say(t).split(', ')[-1] if t - time.time() < 86400 else clock.say(t)}. What you miss is kept for then; a reminder you set yourself still rings." + (" That is me; for the phone itself: swipe down from the top right corner, tap Focus, then Do Not Disturb." if __import__("os").environ.get("OLYMPUS_PHONE") else "")}
 @tool("say_again", "Say the last answer again, or your last question", ME, "read", {"what": T}, hear=[r"^(?:(?:say|repeat|tell me) (?:that|it)(?: again| once more)?|repeat(?: please)?|(?:sorry )?what did you (?:just )?say|(?:say|come) again|once more please|pardon(?: me)?)$", r"^what (?:was|did) (?:my|i) (?:last |just )?(?P<what>question|ask|say)(?: last| just now)?$"])
 def say_again(ctx, what=""):
     c = next((c for c in sorted(store.find("chat", limit=30), key=lambda c: -c["at"]) if c.get("did") != "say_again" and (c.get("say") or what)), None)

@@ -68,10 +68,14 @@ def task_list(ctx):
 
 
 @tool("recall", "Search everything saved here", "Missions and memory", "read", {"q": TEXT, "kind": TEXT}, need=["q"], hear=[r"^(?:what do you (?:know|remember) about|do you remember) (?P<q>.+?)$"])
+YOU = {"my": "your", "i": "you", "i'm": "you are", "i’m": "you are", "me": "you", "mine": "yours", "am": "are", "myself": "yourself"}
+def to_him(s):
+    """his own words said back to him: "my car is a honda" -> "Your car is a honda" """
+    s = re.sub(r"\b(?:my|mine|myself|me|i['’]m|i(?!['’.])|am)\b", lambda m: YOU[m[0].lower()], s, flags=re.I); return s[:1].upper() + s[1:]
 def recall(ctx, q, kind=None):
     """what he told him first, then the papers; the answer says it, it does not count it"""
     R = [r for r in store.find(kind, q, limit=60) if r["kind"] not in ("chat", "approval", "mission", "talk") and not (r["kind"] == "memory" and (r.get("state") == "old" or (r.get("until") or "9") < iso(dt.datetime.now())))][:30]; R.sort(key=lambda r: r["kind"] != "memory"); M = [r for r in R if r["kind"] == "memory"]; X = [r for r in R if r["kind"] != "memory"]
-    say = " ".join(m["text"].rstrip(".") + "." for m in M[:3]) + (f" {len(M) - 3} more in my memory." if len(M) > 3 else "")
+    say = " ".join(to_him(m["text"].rstrip(".")) + "." for m in M[:3]) + (f" {len(M) - 3} more in my memory." if len(M) > 3 else "")
     if X: many = f"thing{'s' * (len(X) != 1)}"; say += f" And {len(X)} other {many} about {q}." if M else f"I have {len(X)} {many} about {q}, newest first."
     return {"say": say or f"Nothing saved about {q}.", "items": R}
 

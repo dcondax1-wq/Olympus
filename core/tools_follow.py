@@ -176,7 +176,7 @@ def meant(agent, text):
         if MORE.match(t) and a["ai"] and not asked and not low.startswith("read"): return "ai", f"Go on from this answer: say what else matters, without repeating it. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", a["say"]
         if MORE.match(t) and not asked and (b := next((x for x in L if x["ok"] and x["did"]), None)): return ("all", b["say"]) if len(aloud.said(b["say"])) < len(b["say"]) - 20 else ("tell", "That is all I have on it.")
         if m := LANG.match(t): return "ai", f"Say this in {m['l'].title()}, nothing else: \"{a['say']}\"", ""
-        if PLAIN.match(t): return "ai", f"Explain this answer in plain, simple words, in two or three sentences. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", a["say"]
+        if PLAIN.match(t) and (a["did"] or a["ai"] or len(a["say"]) > 90): return "ai", f"Explain this answer in plain, simple words, in two or three sentences. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", a["say"]
         if EXAMPLE.match(t): return "ai", f"Give one concrete example for this. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", ""
         if WHY.match(t) and not a["ok"] and not a["ai"]: return "tell", a["say"]
         if WHY.match(t) and not asked and a["ai"] and re.match(r"^(?:and |but )?(?:why(?: (?:that|this|so|is that))?|how come)$", t, re.I): return "ai", f"Why is that? Say the reason in one or two sentences. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", ""
@@ -198,6 +198,7 @@ def meant(agent, text):
             if W: hit = [r for r in R if all(re.search(rf"\b{re.escape(w)}", hay(r)) for w in W)]; return "list", (f"{len(hit)} of {len(R)}: {'; '.join(missions.name(r) for r in hit)}." if hit else f"None of the {len(R)} fits {m['x']}."), hit
         if (m := NO.match(t)) and not (did and writes(a) and planner.fix(t)):
             x = bare(m["x"] or m["y"] or m["z"])
+            if re.match(r"(?:i|we) (?:prefer|like|love|hate|want|always|never|don'?t|do not)\b", x, re.I): return "say", x          # "No, I prefer calls in the morning" is about him, not a new name for the last thing
             if OTHER.match(x):
                 o = other(a, context.talk()["lists"])
                 if o and did and writes(a) and spot(a["q"], names()): return right(a, o[0])
