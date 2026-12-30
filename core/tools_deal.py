@@ -2,7 +2,7 @@
 Every price comes from agency/pricebook.json or from his own words. His name, address and how he is paid are marked blanks until he tells them once ("my business name is ...").
 Nothing is sent, no payment link is made up. A paper goes out when he shares it himself; from then on it does not change any more.
 
-Numbers: 2026-001 on the computer, 2026-K001 on a phone (a letter of its own for every device), so two devices that never met cannot give the same one. The lowest free number is taken,
+Numbers: 2026-001 on the Mac, 2026-KQ001 on a phone or the PC (two letters of its own for every device), so two devices that never met do not give the same one. The lowest free number is taken,
 inside one transaction, from the records themselves: a restart neither doubles nor skips one. A cancelled invoice keeps its number and says cancelled."""
 import base64, datetime as dt, json, os, pathlib, re, time
 from . import context, docs, missions, store, sync, tools, tools_core, tools_everyday as E, tools_money as MO, tools_quick as Q
@@ -47,8 +47,8 @@ def papers(): return sorted([r for r in store.find("invoice", scope="real", limi
 def series():
     s = store.meta("invoice.series")
     if s is not None: return s
-    me = sync.me(); other = {r.get("series") for r in store.find("invoice", limit=5000) if r.get("number") and r.get("device") != me}; i = int(me, 16) % len(LETTERS)
-    s = next(x for x in (*([""] if os.environ.get("OLYMPUS_PHONE") != "1" else []), *LETTERS[i:], *LETTERS[:i], *(a + b for a in LETTERS for b in LETTERS)) if x not in other); store.meta("invoice.series", s); return s
+    me = sync.me(); other = {r.get("series") for r in store.find("invoice", limit=5000) if r.get("number") and r.get("device") != me}; L = [a + b for a in LETTERS for b in LETTERS]; i = int(me, 16) % len(L)
+    s = next(x for x in (*([""] if os.environ.get("OLYMPUS_PHONE") != "1" and os.name != "nt" else []), *L[i:], *L[:i]) if x not in other); store.meta("invoice.series", s); return s
 def free(c, s, year, but=""):
     """the lowest number nobody has; one that was put away before it ever went out is free again"""
     used = set()
@@ -112,8 +112,8 @@ def give(r, say, **more):
 # ------------------------------------------------------------------ making them
 def amount_of(t):
     m = re.search(rf"(?:{MO.AMT})", MO.digits(t), re.I); return MO.cents(m[0]) if m and re.search(r"\d", m[0]) else (0, "USD")
-@tool("invoice_make", "Write an invoice from the price book or your own amount: number, day, due day, lines, total. You send it", G, "write", {"who": T, "amount": T, "what": T}, need=["who"])
-def invoice_make(ctx, who, amount="", what=""):
+@tool("invoice_make", "Write an invoice from the price book or your own amount: number, day, due day, lines, total. You send it", G, "write", {"who": T, "amount": T, "what": T, "again": {"type": "boolean"}}, need=["who"])
+def invoice_make(ctx, who, amount="", what="", again=False):
     name, slug, person = firm(who); t = f"{amount} {what}"; k, n = pack(t), amount_of(re.sub(r"\b3 ?-?d\b", "", amount)); part = "rest" if REST.search(t) else "first" if FIRST.search(t) else ""; b = book(); today = dt.date.today()
     if not name: raise Refused("For whom is the invoice? Say the name of the business.", "which", slot="who", want="firm", args={k_: v for k_, v in (("amount", amount), ("what", what)) if v})
     if not n[0]:
@@ -125,8 +125,11 @@ def invoice_make(ctx, who, amount="", what=""):
     else: (c, cur), later, parts = n, "", []; w = re.sub(r"^(?:the|a|an) ", "", re.sub(rf"^\s*(?:{MO.AMT})(?: for)?", "", what, flags=re.I).strip(" .")); line = (w[:1].upper() + w[1:] if w and not part else SITE[k] if k else f"Website work, {'first' if part == 'first' else 'second'} half" if part else "Website work", c / 100)
     if line[1] <= 0: raise Refused("An invoice needs an amount above zero.", "bad_input")
     with store.db() as c:                                                                            # number and record in one go: two at the same time cannot get the same one
-        twins(); same = next((r for r in store.find("invoice", scope="real", status="draft", limit=5000) if r.get("number") and low(r["client_name"]) == low(name) and r["lines"] == [list(line)] and r["day"] == today.isoformat()), None)
-        if same: return give(same, f"That one is there already: invoice {same['number']} for {name}, {num(line[1])}.")
+        twins(); L = [r for r in store.find("invoice", scope="real", limit=5000) if r.get("number") and r["status"] != "void" and low(r["client_name"]) == low(name)]
+        if (whole := next((r for r in L if part and k and r.get("package") == k and r.get("parts")), None)) and not again: left = MO.settle(whole); left = left["total"] - left["got"]; return give(whole, f"Both halves of the {SITE[k]} are on invoice {whole['number']} already: {MO.usd(left, whole['currency'])} is open." if left > 0 else f"Invoice {whole['number']} for the whole {SITE[k]} is paid already.")          # never billed twice
+        same = next((r for r in L if r["lines"] == [list(line)] and (r["day"] == today.isoformat() or part and k and r.get("part") == part)), None)
+        if same and same["status"] == "draft": return give(same, f"That one is there already: invoice {same['number']} for {name}, {num(line[1])}.")
+        if same and not again: raise Refused(f"Invoice {same['number']} for {name} is the same, and it went out on {soon(same['sent'] or same['day'])}. Shall I write a second one?", "which", args={k_: v for k_, v in (("who", who), ("amount", amount), ("what", what)) if v}, yes={"again": True})
         no = free(c, series(), today.year); due = (today + dt.timedelta(b["invoice"]["due_days"])).isoformat()
         r = store.put("invoice", {"title": f"Invoice {no} for {name}", "number": no, "series": series(), "device": sync.me(), "client_name": name, "person": (person or {}).get("name", ""), "to": (person or {}).get("email", ""), "package": k, "part": part, "lines": [list(line)], "total": line[1], "cents": round(line[1] * 100), "currency": cur, "day": today.isoformat(), "sent": "", "due": due, **({"parts": parts, "first_due": due} if parts else {}), "later": later, "status": "draft"}, client=slug, by=ctx["agent"], source="said")
     return give(r, f"Invoice {no} for {name}: {MO.usd(round(line[1] * 100), cur)}" + (f", {num(parts[0])} now and {num(parts[1])} on launch day" if parts else f" for the {'first' if part == 'first' else 'second'} half" if part else "") + f", due {soon(due)}.")
@@ -171,6 +174,7 @@ def business_set(ctx, field, value, ask=False):
     if ask: raise Refused("Shall I put that address on your invoices and agreements?", "which", args={"field": field, "value": v}, yes={"ask": False})
     if re.search(r"\[(?:card|number|hidden|secret|key|password|iban|account)[^\]]*\]", v, re.I) or field == "pay" and re.search(r"(?:\d[ -]?){12,}|password|\bpin\b", v, re.I): raise Refused("That looks like a card or account number. I do not keep those; say it without the number, like by check or by Zelle.", "refused")
     if field == "pay": v = v[:1].upper() + v[1:]
+    elif field in ("name", "address", "person") and v == v.lower(): v = re.sub(r",? ([A-Za-z]{2})(?= \d{5})", lambda m: ", " + m[1].upper(), re.sub(r"\b[a-z]", lambda m: m[0].upper(), v)) if field == "address" else " ".join(x if x in ("and", "of", "the", "for") and i else x[:1].upper() + x[1:] for i, x in enumerate(v.split()))              # heard, not typed: a name starts with a capital
     store.put("business", {"title": "My business", field: v}, key="me", by="owner", source="you"); b = mine(); miss = [k for k in BLANK if not b.get(k)]
     return {"say": f"Kept for your papers: {v}." + (f" Still blank: {join([SAYS[k] for k in miss])}. Say {TELL[miss[0]]}, and then yours." if miss else " Your papers are complete now."), "items": [b]}
 @tool("business_show", "What stands on your papers about you", G, "read", {})
@@ -209,7 +213,7 @@ def invoice_change(ctx, what="", amount="", due=""):
     c, cur = amount_of(amount) if amount else (r["cents"], r["currency"]); d = tools_core.when(due) if due else None
     if not c: raise Refused("An invoice needs an amount above zero.", "bad_input")
     if due and not d: raise Refused("By which day? Say Friday, or January 20.", "which", slot="due", want="time", args={"what": r["number"]})
-    d = d.date().isoformat() if d else ""; r = store.put("invoice", {**({"cents": c, "currency": cur, "total": c / 100, "lines": [[r["lines"][0][0], c / 100]], "parts": [], "later": ""} if amount else {}), **({"due": d, "first_due": d} if d else {})}, id=r["id"], by="owner"); return give(r, f"Changed: invoice {r['number']} for {r['client_name']}, {MO.usd(r['cents'], r['currency'])}, due {soon(r['due'])}.")
+    d = d.date().isoformat() if d else ""; r = store.put("invoice", {**({"cents": c, "currency": cur, "total": c / 100, "lines": [[r["lines"][0][0], c / 100]], "parts": [], "later": ""} if amount else {}), **({"due": d, "first_due": d} if d else {})}, id=r["id"], by="owner"); return give(r, f"Changed: invoice {r['number']} for {r['client_name']}, {MO.usd(r['cents'], r['currency'])}, due {soon(r['due'])}." + (" You saved it once before; send this one." if r.get("out") else ""))
 @tool("deposit_show", "How much a client pays to start, for every package", AG, "read", {})
 def deposit_show(ctx): return {"say": f"{book()['deposit_pct']}% to start: " + join([f"{num(halves(k)[0])} for the {'call engine' if k == 'callengine' else SITE[k]}" for k in SITE]) + ". The rest is due on launch day."}
 @tool("paper_how", "How an invoice or agreement gets to the client", AG, "read", {})
