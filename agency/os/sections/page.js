@@ -28,11 +28,11 @@
   f.addEventListener('submit', function (e) {
     e.preventDefault(); if (busy || !check()) return;
     var data = {}; new FormData(f).forEach(function (v, k) { data[k] = v; }); busy = true; button.disabled = true; state.className = 'state'; state.textContent = 'Sending';
-    var to = f.dataset.to, answer = 'We will answer at ' + (data.email || data.phone) + '.';
+    var to = f.dataset.to, answer = 'We will answer at ' + (data.email || data.phone) + '.' + (f.dataset.after ? ' ' + f.dataset.after : '');
     timer = setTimeout(function () { done(false, 'No answer yet. Your words are still here: press the button again, it will not arrive twice.'); }, 12000);
     if (to) fetch(to, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form: id, fields: data }) }).then(function (r) { r.ok ? done(true, answer) : done(false, 'It did not go through. Please try again, or call us.'); }, function () { done(false, 'You seem to be offline. Your words are still here: try again in a moment.'); });
     else if (parent !== self) parent.postMessage({ edith: 'form', form: id, fields: data }, '*');
     else done(false, 'This form is not connected yet, so nothing was sent.');
   });
-  addEventListener('message', function (e) { if (e.source === parent && e.data && e.data.edith === 'sent' && e.data.form === id) done(e.data.ok, e.data.ok ? 'We will answer at ' + (f.elements.email.value || f.elements.phone.value) + '. (Preview: it went to the test inbox.)' : e.data.say); });
+  addEventListener('message', function (e) { if (e.source === parent && e.data && e.data.edith === 'sent' && e.data.form === id) done(e.data.ok, e.data.ok ? 'We will answer at ' + (f.elements.email.value || f.elements.phone.value) + '.' + (f.dataset.after ? ' ' + f.dataset.after : '') + ' (Preview: it went to the test inbox' + (e.data.id ? ', number ' + e.data.id : '') + '.)' : e.data.say); });
 })();
