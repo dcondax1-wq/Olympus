@@ -15,8 +15,8 @@ docs/BOARD.md). 2. Read this file. 3. Answer owner notes with `python tools/boar
 
 <!-- first screen -->
 ## Live now
-- **Trading is OFF** (his words). Only the tiny 7-day keep-alive trades may run. Repo pause: until 2027-02-01. The PC's own pause ends Tue 01-05 and still has to be renewed.
-- **The PC is silent** since Mon 12-28 03:56 ET. He traded all five accounts by hand on 12-28 (his word, not confirmed by the PC).
+- **Trading is OFF** (his words). Only the tiny 7-day keep-alive trades may run. Repo pause: until 2027-02-01. The PC's own pause: until Mon 01-11, keep-alive on (confirmed by the PC 12-29 20:36 ET).
+- **The PC is back on** since Tue 12-29 19:56 ET, bot stopped and flat, NinjaTrader lists all five accounts. He traded all five by hand on 12-28 (his word; the PC's own record does not know it).
 - **Next deadline:** keep-alive trades Thu 12-31 15:33 ET; hard last day Mon 01-04. Accounts and numbers: `python tools/board.py read`.
 - **Site and JARVIS:** live, published from the cloud. **Kalshi:** paper only. **No new eval** until one is lost.
 
@@ -27,9 +27,10 @@ docs/BOARD.md). 2. Read this file. 3. Answer owner notes with `python tools/boar
 The list lives in `tools/web_public/business/decisions.json` (todo); Home shows the same one.
 
 ## Next for Claude
-1. PC back: `python3 tools/run_everything.py`, then renew its pause (`python3 research/ops/pause_keeper.py 2027-01-11 --once`), then land `night-1228-bot-ready` (after hours, flat, his yes on the practice first).
+1. PC is back: `python3 tools/run_everything.py`; land `night-1228-bot-ready` (after hours, flat, his yes on the practice first). Booking at the accounts' own fills: branch `night-1229-booking` (red-teamed 12-29: safe; lands only after hours, flat, with test_combo_50k run to its end).
 2. **Books B and C passed the old years (12-29 evening, `research/oldyears29/RESULT.md`).** Next: practice version of all three rules in the bot (branch `night-1229-book-lane`, on top of `night-1228-bot-ready`; Sim only, off by default), red-team, land when the PC is back, flat, after hours. Real account only on his words. Then: the video answers when he pastes them (`research/lit/taught/PREREG_VIDEOS.md`), on repaired prices.
 3. Night team 1 (trading research + the Agency page): the runner chat reports at 06:00 ET and lands after 05:00 ET.
+4. **Olympus core is LIVE since 12-29 ~21:20 ET (owner: "Can you put some of the stuff that's built onto the dashboard live?"; NO bot / strategy / sizing change).** `core/` = one small local service on his Mac or PC (docs/os/, start with MAC.md): the desk with JARVIS, FRIDAY and EDITH, connections, clean-up, videos, the GPT link, missions. On the phone site: the violet October 7 reactor opens first on JARVIS (`?core=first` = the blue one, `?look=room` = the old room), Videos, Obsidian, every page writes what he does into his private vault (`renaissance/os/journal.js`, brought by `theme.js`). His sign-ins are still open: docs/os/CONNECTIONS.md. The machine-test robot `.github/workflows/mac-core-test.yml` stays on branch `night-1229-os` only.
 
 Older than two days: `docs/STATE_HISTORY.md` (newest on top). To shorten this file again: `python3 -X utf8 research/night1228/order/state_trim.py --apply`.
 <!-- /first screen -->
