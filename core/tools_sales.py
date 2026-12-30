@@ -58,7 +58,7 @@ def same_company(ctx, a="this one", b=""):
     return {"say": f"{x['name']} and {y['name']}: " + ("one company. " if same else "two companies" + (" with a similar name. " if L.same_name(x["name"], y["name"]) else ". ") if same is False else "I cannot tell yet. ") + (f"The same: {', '.join(yes)}. " if yes else "") + (f"Different: {', '.join(no)}." if no else "") + ("" if same is not None else " A look at both websites or the state's business register would settle it."), "same": same, "a": x["id"], "b": y["id"], "match": yes, "differ": no}
 
 
-def chrome(): return os.environ.get("OLYMPUS_CHROME") or next((p for p in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge", *[shutil.which(x) or "" for x in ("google-chrome", "chromium", "chrome", "msedge")]) if p and os.path.exists(p)), "")
+def chrome(): return os.environ.get("OLYMPUS_CHROME") or next((p for p in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge", *[shutil.which(x) or "" for x in ("google-chrome", "chromium", "chrome", "msedge")], *[os.path.join(os.environ.get(d) or "?", x) for d in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA") for x in (r"Google\Chrome\Application\chrome.exe", r"Microsoft\Edge\Application\msedge.exe")]) if p and os.path.exists(p)), "")
 def shot(url, width=390, height=844):
     """a picture of a public page as a phone sees it, in an empty browser without his logins; "" when there is no browser"""
     if not chrome(): return ""
