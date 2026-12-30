@@ -19,6 +19,7 @@
   .tr .hs-num.is-none { font-size: 40px; }
   .tr .hs-sub { font-size: 18px; max-width: none; text-wrap: balance; }
   .tr .tr-ridge { top: 38%; bottom: 0; }
+  .tr .hs-hero .hs-say::before { content: ""; position: absolute; inset: -16px -70px -30px -90px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side at 45% 55%, rgba(0, 0, 0, .9), rgba(0, 0, 0, .7) 55%, transparent); }
   .tr .tr-ax { left: 42px; right: 42px; bottom: 24px !important; font-size: 14px; }
 
   /* the ridge's light falls onto the page */

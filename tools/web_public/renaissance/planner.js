@@ -380,6 +380,7 @@ function boot() {
   render(); loadHost();
   /* the other departments warm up in the background once the landing page is drawn (they are small; no request leaves this site) */
   setTimeout(() => { mod('wctasks.js'); mod('wcgoals.js'); mod('wcmore.js'); }, 900);
+  getJSON('trading_state.json').then((j) => { const q = j && j.pause; A.pause = q && /^\d{4}-\d\d-\d\d$/.test(q.until || '') ? { from: String(q.from || ''), until: q.until } : null; if (A.pause && A.route === 'daily' && calm()) render(); });
   getJSON('../pc_off.json').then((j) => { A.pcOff = j && Array.isArray(j.days) ? j.days : []; if (A.route === 'daily' && calm()) render(); });
   /* the agency bot's list with his Approve / Skip taps (read only, 'agency.bot.v1'): what a free hour is offered when his own list has nothing for it (wcdawn.js) */
   getJSON('agency_bot.json').then((j) => {

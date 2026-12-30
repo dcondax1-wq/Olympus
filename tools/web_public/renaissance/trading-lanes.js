@@ -26,12 +26,15 @@ const BOARD = { zlarior: 'lit', atlas: 'atlas', fresh25: 'b25k_2', rapid1: 'rapi
 const keyOf = (s) => { const n = String(s || '').toLowerCase(); return /atlas/.test(n) ? 'atlas' : /rapid/.test(n) ? (/#\s*2|rapid\s*2/.test(n) ? 'rapid2' : 'rapid') : /25k/.test(n) ? 'b25k_2' : /50k|zlarior/.test(n) ? 'lit' : ''; };
 export const isPractice = (lite) => { const p = obj(obj(lite).pc); return p.running === false || String(p.adapter || '').toLowerCase() === 'paper'; };
 
-export function clocksOf(lite, review, nowS) {
+/** the day his plan (business/goals.json) marks the keep-alive trades as done: those trades start a new 7 days even when the PC has not posted since (as jarvis/now.js) */
+export const handOf = (goals, nowS) => { const today = etParts(num(nowS) || Date.now() / 1000).ymd; return arr(obj(goals).week).filter((x) => obj(x).status === 'done' && isDay(x.date) && x.date <= today && /7 days without a trade|keep-alive/i.test(`${x.what} ${x.why}`)).map((x) => x.date).sort().pop() || ''; };
+export function clocksOf(lite, review, nowS, hand) {
   const now = num(nowS) || Date.now() / 1000, today = etParts(now).ymd, by = {};
   const put = (key, last, hard) => { if (!ORDER.includes(key) || !isDay(hard) || gap(today, hard) > 7 || (isDay(last) && last > today)) return; const l = isDay(last) ? last : ''; const o = by[key]; if (!o || (l && l > o.last)) by[key] = { key, last: l, hard }; };
   const wk = arr(obj(review).weeks).find((w) => arr(obj(w).clock).length), week = () => arr(obj(wk).clock).forEach((c) => (num(obj(c).hand) && num(obj(lite).t) > c.hand) || put(keyOf(obj(c).name), obj(c).last_fill, obj(c).hard));
   const post = (only) => arr(obj(obj(lite).k7).a).forEach((a) => { const k = PC[obj(a).id]; if (k && !(only && by[k])) put(k, obj(a).lf, obj(a).hard); });
   if (isPractice(lite)) { week(); post(true); } else { post(false); week(); }
+  if (hand) Object.values(by).forEach((c) => { if (c.last < hand) { c.last = hand; c.hard = add(hand, 7); } });
   return Object.values(by).map((c) => { let n = 0; for (let d = today; d <= c.hard; d = add(d, 1)) if (trades(d) && !(d === today && etParts(now).min >= 1020)) n += 1; return { ...c, left: gap(today, c.hard), sessions: n }; })
     .sort((a, b) => a.hard.localeCompare(b.hard) || ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
 }
@@ -45,7 +48,7 @@ export function aliveOf(clocks, nowS, bot) {
   const f = clocks[0], due = clocks.filter((c) => c.hard === f.hard), who = list(due.map((c) => nameOf(c.key, bot)));
   if (f.left < 0) return { head: `${who}: 7 days were up ${dayWord(f.hard)}`, sub: 'No newer trade is in the report. The MFFU center has the account.', big: '', unit: '', lvl: 'bad', note: '' };
   const one = f.sessions === 1 && f.left > 0 ? `${dayWord(f.hard)} is the only market day left for ${who}.` : '';
-  return { head: `${due.length === 1 ? '1 account needs' : due.length + ' accounts need'} a trade by ${dayWord(f.hard)}`, sub: `${due.map((c) => nameOf(c.key, bot)).join(', ')}. ${botOnBy(f.hard, num(nowS) || Date.now() / 1000)}`, big: f.left === 0 ? 'Today' : String(f.left), unit: f.left === 0 ? '' : f.left === 1 ? 'day' : 'days', lvl: f.left <= 1 ? 'warn' : 'ok', note: one };
+  return { head: `${due.length === 1 ? '1 account needs' : due.length + ' accounts need'} a trade by ${dayWord(f.hard)}`, sub: `${due.length > 3 ? '' : due.map((c) => nameOf(c.key, bot)).join(', ') + '. '}${botOnBy(f.hard, num(nowS) || Date.now() / 1000)}`, big: f.left === 0 ? 'Today' : String(f.left), unit: f.left === 0 ? '' : f.left === 1 ? 'day' : 'days', lvl: f.left <= 1 ? 'warn' : 'ok', note: one };
 }
 export function lanesOf(m, board, nowS, bot) {
   const now = num(nowS) || Date.now() / 1000, rows = {}, out = [];

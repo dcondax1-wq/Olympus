@@ -18,7 +18,7 @@ def when_(t): return "" if not due(t) else f"late since {clock.say(due(t), False
 
 # ------------------------------------------------------------------ a task and what it needs
 @tool("task_needs", "Keep how long a task takes, who it waits for, what is missing, what comes first, where it is done", PLAN, "write", {"task": T, "length": T, "waits": T, "needs": T, "after": T, "place": T, "proof": T, "owner": T}, need=["task"],
-      hear=[r"^(?P<task>(?!it\b|that\b|this\b).+?) (?:takes|will take|is about|needs about) (?P<length>(?:about )?(?:an? |half |\d|quarter|[a-z]+ (?:min|hour)|[a-z]+-[a-z]+ min)[\w -]*?(?:min\w*|hours?)(?: and a half)?)$", r"^(?P<task>(?!(?:what|who|which|how|nothing|nobody|everybody|everyone|anyone|anybody)\b).+?) (?:waits|is waiting|has to wait) (?:for|on) (?P<waits>.+?)$", r"^(?P<task>.+?) needs (?:the |a |an )?(?P<needs>.+?) first$", r"^(?P<task>.+?) (?:comes|goes|can only start|starts) after (?P<after>.+?)$", r"^(?P<task>.+?) is done when (?P<proof>.+?)$", r"^(?P<owner>(?!(?:what|why|how|who|when|where|which|it|that|this|she|he|jarvis|friday|edith)\b)[a-z]+(?: [a-z]+)?) (?:takes over|takes care of) (?P<task>.+?)$"])
+      hear=[r"^(?P<task>(?!it\b|that\b|this\b).+?) (?:takes|will take|is about|needs about) (?P<length>(?:about )?(?:an? |half |\d|quarter|[a-z]+ (?:min|hour)|[a-z]+-[a-z]+ min)[\w -]*?(?:min\w*|hours?)(?: and a half)?)$", r"^(?P<task>(?!(?:what|who|which|how|is|are|anything|nothing|nobody|everybody|everyone|anyone|anybody)\b).+?) (?:waits|is waiting|has to wait) (?:for|on) (?P<waits>.+?)$", r"^(?P<task>.+?) needs (?:the |a |an )?(?P<needs>.+?) first$", r"^(?P<task>.+?) (?:comes|goes|can only start|starts) after (?P<after>.+?)$", r"^(?P<task>.+?) is done when (?P<proof>.+?)$", r"^(?P<owner>(?!(?:what|why|how|who|when|where|which|it|that|this|she|he|jarvis|friday|edith)\b)[a-z]+(?: [a-z]+)?) (?:takes over|takes care of) (?P<task>.+?)$"])
 def task_needs(ctx, task, length="", waits="", needs="", after="", place="", proof="", owner=""):
     t = one("task", task, "task"); f = {}
     if length: f["minutes"] = clock.minutes(length) or None
@@ -51,7 +51,7 @@ def stuck(t):
 WAITS = re.compile(r"\b(?:waiting for|still no|missing:?) .+", re.I)
 def weight(t, all_):
     """how much is behind it, in words he can check: [(points, why)]"""
-    L = [(20, "a client waits for it") if t["client"] else None, (15, "money") if t.get("room") == "money" else None, (10, "you promised it") if str(t["source"]).startswith("call") or "promise" in str(t.get("why")).lower() else None]; n = sum(t["id"] in (x.get("after") or []) for x in all_); return [x for x in L if x] + ([(10 * n, f"{n_(n, 'other task')} wait{'s' * (n == 1)} for it")] if n else [])
+    L = [(20, "a client waits for it") if t["client"] else None, (15, "money") if t.get("room") == "money" else None, (25, "you put it first") if t.get("high") else None, (10, "you promised it") if str(t["source"]).startswith("call") or "promise" in str(t.get("why")).lower() else None]; n = sum(t["id"] in (x.get("after") or []) for x in all_); return [x for x in L if x] + ([(10 * n, f"{n_(n, 'other task')} wait{'s' * (n == 1)} for it")] if n else [])
 def rank(L):
     now = time.time(); out = []
     for t in L: d = due(t); W = weight(t, L); u = 0 if d is None else 100 if d < now else 80 if d < max(today0() + DAY, now + 6 * 3600) else 60 if d < today0() + 2 * DAY else 40 if d < now + 7 * DAY else 15; out.append({**t, "points": u + sum(p for p, _ in W), "urgent": u, "stuck": stuck(t), "because": [x for x in (when_(t), *(w for _, w in W)) if x]})
