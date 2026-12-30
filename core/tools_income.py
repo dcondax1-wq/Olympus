@@ -291,9 +291,9 @@ def income_why(ctx, which):
     return {"say": f"{r['title']}: {r['score']['say']}. AI help: {a['answer']}." + (f" Still open: {'; '.join(r['missing'])}." if r["missing"] else " It passes every rule."), "id": r["id"], "pay": r["pay"], "funded": r["funded"], "ai": a, "score": r["score"], "risk": r["risk"], "missing": r["missing"], "hours": f"{r['hours']} ({r['hours_from']})", "skills": r["skills"], "deadline": r["deadline"] or "none written", "link": r["link"], "checked": r["checked"], "site_rule": {"quote": site[4], "link": site[3]}, "post": r["text"]}
 
 
-@tool("proposal_draft", "Write a proposal draft for one piece of paid work; it is never sent", "Research", "write", {"which": {"type": "string", "maxLength": 200}}, need=["which"],
+@tool("proposal_draft", "Write a proposal draft for one piece of paid work; it is never sent", "Research", "write", {"which": {"type": "string", "maxLength": 200}},
       hear=[r"(?:draft|write|prepare)(?: me)?(?: a| the)? proposal (?:for|to)(?: gig| paid work| opportunity)? (?P<which>.+)"])
-def proposal_draft(ctx, which):
+def proposal_draft(ctx, which="1"):                  # no name = the best one
     r = pick(which); facts = store.meta("income_facts") or []          # sentences the owner confirmed himself; nothing else may be claimed about him
     asks = [x.strip(" -•*") for x in r["text"].split("\n") if 25 < len(x) < 160 and re.match(r"(?i)[\s\-•*]*(?:implement|fix|repair|clean|improve|develop|set up|review|create|build|test|identify|check|write|design|audit|investigate|remove|provide|update|modernize|migrate|add|convert)\b", x) and not TRAP.search(x)][:6]
     body = "\n".join([f"Subject: {r['title']}", "", "Hi,", "", f"I read your post “{r['title']}” on {r['site']}.", ""] + (["What I understand you need:"] + [f"- {x}" for x in asks] + [""] if asks else ["What I understand you need: [one sentence in your own words]", ""])

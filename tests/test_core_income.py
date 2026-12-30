@@ -1,5 +1,5 @@
 """python3 -m unittest tests.test_core_income   (paid work finder; every post here is an invented sample, nothing goes online)"""
-import io, json, os, tempfile, time, unittest, urllib.error
+import io, json, os, tempfile, time, unittest, unittest.mock, urllib.error
 os.environ["OLYMPUS_HOME"] = tempfile.mkdtemp()
 from core import store, tools, tools_income as inc
 
@@ -65,11 +65,13 @@ class Runs(unittest.TestCase):
         with self.assertRaises(tools.Refused): inc.Net().get("https://x.example/")
         store.meta("stop", None)
     def test_why_and_draft_claim_nothing_untrue(self):
-        self.go(); w = tools.call("income_why", {"which": "1"}); self.assertIn("a guess", w["say"]); self.assertEqual("yes", w["ai"]["answer"]); self.assertTrue(w["site_rule"]["link"].startswith("https://")); d = tools.call("proposal_draft", {"which": "wordpress"}); self.assertIn("TRUE examples", d["draft"]); self.assertIn("I use AI tools", d["draft"]); self.assertNotRegex(d["draft"], r"(?i)years of|expert|guarantee")
+        self.go(); w = tools.call("income_why", {"which": "1"}); self.assertIn("a guess", w["say"]); self.assertEqual("yes", w["ai"]["answer"]); self.assertTrue(w["site_rule"]["link"].startswith("https://")); self.assertEqual(tools.call("proposal_draft")["id"], tools.call("proposal_draft", {"which": "wordpress"})["id"]); d = tools.call("proposal_draft", {"which": "wordpress"}); self.assertIn("TRUE examples", d["draft"]); self.assertIn("I use AI tools", d["draft"]); self.assertNotRegex(d["draft"], r"(?i)years of|expert|guarantee")
         r = store.get(d["id"]); self.assertEqual((False, "draft"), (r["sent"], r["status"])); self.assertEqual("opportunity", store.linked(d["id"], "for")[0]["kind"]); store.meta("income_facts", ["Sample fact he confirmed."]); self.assertIn("Sample fact he confirmed.", tools.call("proposal_draft", {"which": "1"})["draft"]); self.assertEqual(1, len(store.find("draft"))); self.assertEqual("bad_input", tools.call("income_why", {"which": "nothing like it"})["kind"])
+    def heard(self, t):                                  # among these four only: a mission of the lead may take the same sentence
+        with unittest.mock.patch.dict(tools.TOOLS, {k: v for k, v in tools.TOOLS.items() if v["fn"].__module__ == inc.__name__}, clear=True): return tools.match(t)
     def test_his_words_reach_the_tools(self):
-        for t, want in (("Find me some paid online work", ("income_search", {})), ("look for freelance gigs", ("income_search", {})), ("show me the top 5 paid work", ("income_list", {"count": 5})), ("what gigs did you find", ("income_list", {})), ("show me the evidence for gig 2", ("income_why", {"which": "2"})), ("write a proposal for the bakery site", ("proposal_draft", {"which": "the bakery site"}))): self.assertEqual(want, tools.match(t), t)
-        self.assertIsNone(tools.match("find my notes about work"))
+        for t, want in (("Find me some paid online work", ("income_search", {})), ("look for freelance gigs", ("income_search", {})), ("show me the top 5 paid work", ("income_list", {"count": 5})), ("what gigs did you find", ("income_list", {})), ("show me the evidence for gig 2", ("income_why", {"which": "2"})), ("write a proposal for the bakery site", ("proposal_draft", {"which": "the bakery site"}))): self.assertEqual(want, self.heard(t), t)
+        self.assertIsNone(self.heard("find my notes about work"))
 
 
 if __name__ == "__main__": unittest.main()
