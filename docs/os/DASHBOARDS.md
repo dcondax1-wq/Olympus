@@ -27,5 +27,6 @@ Links to other websites were not followed. A "dead" button is one that changed n
 2. The age of the last PC report is rounded two ways: "2 d ago" on Home and Activity, "1 days old" on the NQ desk. Same report. Several files hold their own copy of that rule.
 3. With no internet and no saved copy, `nq/` shows example numbers next to real ones. They are marked DEMO.
 4. Text under 11 px on 61 pages, none in the menu (worst: `omega/poseidon`, the `nq/lab-*` pages, `cities/hub`).
+   Many menu pages still use 12 to 14 px for small labels; the 15 px rule holds only for the new core screens.
 5. 319 pages are outside the menu. Three only open another page. The rest still work; retiring them is the owner's choice.
 6. `fx/dev.html` (a test bench) breaks without its data file; `olympus/people-lab.html` is 7 px too wide at 1440.
