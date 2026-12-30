@@ -24,7 +24,7 @@ html[data-look="reactor"][data-core="first"][data-hs="jarvis"], html[data-look="
 .rm > .rx-orbit { z-index: 3; pointer-events: none; }
 .rx-chip { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 1px; width: 62px; color: rgb(var(--x16)); cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent; }
 .rx-chip::before { content: ""; position: absolute; z-index: -1; top: 0; left: 50%; width: 42px; height: 42px; margin-left: -21px; border-radius: 50%; background: rgb(var(--x9)); box-shadow: inset 0 0 0 1.5px rgba(var(--x1), .85), inset 0 0 14px rgba(var(--x3), .55), 0 0 16px rgba(var(--x3), .55); transition: box-shadow .25s linear; }
-.rx-orbit.live .rx-chip { pointer-events: auto; } .rx-chip svg { margin: 10px 0; } .rx-chip span { margin-top: -5px; font: 600 14px/1.1 var(--rx-fb); letter-spacing: .02em; color: rgb(var(--x17)); text-shadow: 0 0 6px #000, 0 0 3px #000, 0 1px 2px #000; }
+.rx-orbit.live .rx-chip { pointer-events: auto; } .rx-chip svg { margin: 10px 0; } .rx-chip span { margin-top: 2px; font: 600 14px/1.1 var(--rx-fb); letter-spacing: .02em; color: rgb(var(--x17)); text-shadow: 0 0 6px #000, 0 0 3px #000, 0 1px 2px #000; }
 .rx-chip.rd, .rx-chip:active { color: rgb(var(--x17)); } .rx-chip.rd::before, .rx-chip:active::before { box-shadow: inset 0 0 0 2px rgb(var(--x2)), inset 0 0 16px rgba(var(--x2), .5), 0 0 22px rgba(var(--x2), .8); } .rx-chip.rd span { color: rgb(var(--x17)); }
 
 /* the October sky (reactor-scene.js), its scan lines and faint squares */
