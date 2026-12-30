@@ -109,7 +109,7 @@ class Quick(Case):
     def test_list_which(self): self.ok(say("Add milk to my shopping list")); self.ok(say("What's on the list?"), "milk"); self.ok(say("Add rope to my boat list")); r = say("Clear my list"); self.assertEqual("which", r["kind"], r); self.ok(say("the boat one")); self.ok(say("What is on my shopping list?"), "milk")
     def test_wear(self):
         from core import tools_daily as D
-        with mock.patch.object(D, "ask_sky", lambda p: {"place": "Frederick", "now": {"t": 37, "code": 3, "wind": 4}, "days": [{"day": dt.date.today().isoformat(), "high": 39, "low": 30, "rain": 70, "code": 61}]}): store.meta("home_town", "Frederick"); self.ok(say("What should I wear today?"), "warm coat", "against the rain")
+        with mock.patch.object(D, "ask_sky", lambda p: {"place": "Portland", "now": {"t": 37, "code": 3, "wind": 4}, "days": [{"day": dt.date.today().isoformat(), "high": 39, "low": 30, "rain": 70, "code": 61}]}): store.meta("home_town", "Portland"); self.ok(say("What should I wear today?"), "warm coat", "against the rain")
     def test_talked(self): say("Add a task to buy paper"); self.ok(say("What did we talk about today?"), "Add a task to buy paper")
     def test_expense(self): self.ok(say("Add an expense of 40 dollars for gas")); self.ok(say("How much did I spend this week?"), "$40")
     def test_no_ai_words(self):
