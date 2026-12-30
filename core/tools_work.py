@@ -5,10 +5,11 @@ import collections, datetime as dt, re, time
 from . import connections as C, context, missions, plans, search as S, store, tools, tools_accounts as A, tools_day as D, tools_org as O, when as clock
 from .context import one
 from .tools import Refused, also, tool
+from .tools_core import turn
 from .tools_next import deadlines
 
 T = {"type": "string"}; PLAN, ME, PROJ = "Planning", "Missions and memory", "Projects and coding"; DAY = 86400
-n_ = lambda n, w, p="": f"{n} {w if n == 1 else p or w + 's'}"; cap = lambda s: s[:1].upper() + s[1:]; dstr = lambda d: f"{d:%A} {d.day} {d:%B}"; low = lambda s: s[:1].lower() + s[1:]
+n_ = lambda n, w, p="": f"{n} {w if n == 1 else p or w + 's'}"; cap = lambda s: s[:1].upper() + s[1:]; dstr = lambda d: f"{d:%A, %B} {d.day}"; low = lambda s: s[:1].lower() + s[1:]
 iso = lambda t: t.astimezone().isoformat(timespec="minutes") if isinstance(t, dt.datetime) else dt.datetime.fromtimestamp(t).astimezone().isoformat(timespec="minutes")
 size, due = D._size, D._due
 def open_(): return [t for t in store.find("task", scope="real", limit=3000) if (t.get("status") or "open") in ("open", "doing")]
@@ -52,18 +53,18 @@ WAITS = re.compile(r"\b(?:waiting for|still no|missing:?) .+", re.I)
 def behind(L): return collections.Counter(i for x in L for i in set(x.get("after") or []))
 def weight(t, all_):
     """how much is behind it, in words he can check: [(points, why)]"""
-    L = [(20, "a client waits for it") if t["client"] else None, (15, "money") if t.get("room") == "money" else None, (25, "you put it first") if t.get("high") else None, (10, "you promised it") if str(t["source"]).startswith("call") or "promise" in str(t.get("why")).lower() else None]; n = all_[t["id"]]; return [x for x in L if x] + ([(10 * n, f"{n_(n, 'other task')} wait{'s' * (n == 1)} for it")] if n else [])
+    L = [(20, "a client waits for it") if t["client"] else None, (15, "money") if t.get("room") == "money" else None, (25, "you put it first") if turn(t) == 0 else (0, "you said it can wait") if turn(t) == 2 else None, (10, "you promised it") if str(t["source"]).startswith("call") or "promise" in str(t.get("why")).lower() else None]; n = all_[t["id"]]; return [x for x in L if x] + ([(10 * n, f"{n_(n, 'other task')} wait{'s' * (n == 1)} for it")] if n else [])
 def rank(L):
     now = time.time(); out = []; N = behind(L)
     for t in L: d = due(t); W = weight(t, N); u = 0 if d is None else 100 if d < now else 80 if d < max(today0() + DAY, now + 6 * 3600) else 60 if d < today0() + 2 * DAY else 40 if d < now + 7 * DAY else 15; out.append({**t, "points": u + sum(p for p, _ in W), "urgent": u, "stuck": stuck(t), "because": [x for x in (when_(t), *(w for _, w in W)) if x]})
-    return sorted(out, key=lambda t: (-t["points"], due(t) or 9e15, t["made"]))
+    return sorted(out, key=lambda t: (turn(t), -t["points"], due(t) or 9e15, t["made"]))
 
 
 @tool("first_what", "What to finish first: by date, by what hangs on it, and only what can be done now", PLAN, "read", {}, hear=[r"^what (?:should|do|must|shall) i (?:finish|do|start|work on|tackle)(?: with)? (?:first|next|now)$", r"^what(?:'s| is) (?:the )?most (?:important|urgent)(?: (?:task|thing))?(?: (?:now|today|right now))?$", r"^(?:rank|sort|prioriti[sz]e) (?:my |the |all )?tasks$"])
 def first_what(ctx):
     L = rank(open_())
     if not L: return {"say": "Your list is empty.", "items": []}
-    ok = [t for t in L if not t["stuck"]]; hold = next((t for t in L if t["stuck"] and t["urgent"] >= 60 and (not ok or t["points"] >= ok[0]["points"])), None); f = ok[0] if ok else None
+    ok = [t for t in L if not t["stuck"]]; hold = next((t for t in L[:L.index(ok[0]) if ok else None] if t["stuck"] and (t["urgent"] >= 60 or turn(t) == 0)), None); f = ok[0] if ok else None
     return {"say": (f"{hold['title']} is the most urgent ({hold['because'][0]}), but it cannot be done now: {hold['stuck'][1]}. " if hold else "") + (f"Start with {f['title']}" + (f": {', '.join(f['because'])}" if f["because"] else "") + "." + (f" Then {' and '.join(t['title'] for t in ok[1:3])}." if ok[1:] else "") if f else "Nothing on your list can be done right now: " + "; ".join(f"{t['title']} ({t['stuck'][1]})" for t in L[:3]) + "."), "items": [t for t in ([f] if f else []) + [t for t in L if t is not f]][:8], "first": f and f["id"], "blocked": hold and hold["id"]}
 
 

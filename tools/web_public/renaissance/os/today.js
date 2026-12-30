@@ -33,7 +33,7 @@ export function mount(el, OS) {
   const out = box('section'), main = box('section', '', p('One moment.')); out.setAttribute('aria-live', 'polite');
   const run = async (tool, args, then) => { const r = await OS.run(tool, args); out.replaceChildren(p(r.say)); if (r.ok) await then(r); };
   const list = (items, draw, none) => (items.length ? items.map(draw) : [p(none)]);
-  const task = (i) => line(i.title, join(i.late && 'Late', i.when, i.next, i.client), i.kind === 'task' ? named(button('Done', () => run('task_done', { task: i.id }, draw)), `Done: ${i.title}`) : open(i));
+  const task = (i) => line(i.title, join({ first: 'First', later: 'Can wait' }[i.order], i.late && 'Late', i.when, i.next, i.client), i.kind === 'task' ? named(button('Done', () => run('task_done', { task: i.id }, draw)), `Done: ${i.title}`) : open(i));
   const ready = (x) => named(button('Get ready', () => run('project_ready', { project: x.id }, (r) => { out.replaceChildren(box('section', r.project.title, p(r.say), list(r.tasks, task, 'No open tasks.'), (r.project.links || []).map((l) => line(l.name, l.url, open(l))), r.project.folder && line('Folder', r.project.folder)),
     ...(r.decisions.length ? [box('section', 'Decided', r.decisions.map((d) => line(d.title, d.why)))] : []), ...(r.files.length ? [box('section', 'Newest files', r.files.map((f) => line(f.title, f.when)))] : [])); out.scrollIntoView({ block: 'nearest' }); })), `Get me ready for ${x.title}`);
   async function draw() {

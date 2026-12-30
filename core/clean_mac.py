@@ -48,7 +48,7 @@ def _why_not(p, s):
     if KEYS.search(n): return "looks like a key or password"
     if stat.S_ISDIR(s.st_mode): return "an app or its library" if p.suffix.lower() in APPS else "a system, shared or backup folder" if n.lower() in NOT_IN else "a code project" if _repo(p) else ""
     if s.st_nlink > 1: return "linked from another place"
-    if s.st_uid != os.getuid(): return "belongs to someone else"
+    if hasattr(os, "getuid") and s.st_uid != os.getuid(): return "belongs to someone else"
     if fl & 0x20002: return "locked"
     if p.suffix.lower() in APPS or re.search(r"\bbackup\b", n, re.I): return "an app library or a backup"
     if p.suffix.lower() in HALF: return "still downloading"

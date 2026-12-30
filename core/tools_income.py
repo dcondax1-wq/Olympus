@@ -7,7 +7,7 @@ from . import store
 from .tools import Refused, tool
 
 AGENT, CAP, KEEP, FRESH, WAIT = "olympus-income/1 (personal research)", 45, 6 * 3600, 3600, 100      # calls a run, seconds a page is reused, the shortest reuse, seconds a run may take
-text = lambda t: re.sub(r"[ \t\xa0]+", " ", re.sub(r"\s*\n\s*", "\n", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?i)</?(?:p|li|ul|br|h\d|div|tr)\b[^>]*>", "\n", html.unescape(t or "")))))).strip()
+text = lambda t: re.sub(r"[ \t\xa0]+", " ", re.sub(r"\s*\n\s*", "\n", html.unescape(re.sub(r"<[^<>]+>", " ", re.sub(r"(?i)</?(?:p|li|ul|br|h\d|div|tr)\b[^>]*>", "\n", html.unescape(t or "")))))).strip()
 day = lambda s=None: (dt.datetime.fromtimestamp(s, dt.timezone.utc) if s else dt.datetime.now(dt.timezone.utc)).date().isoformat()
 
 

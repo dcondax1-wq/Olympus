@@ -1,6 +1,6 @@
 """Short orders and small sums: "push it to Monday", "that's done", "note to self", "add call Tom at 3 pm", what percent, how old, how many weeks, sunset, the moon, and what to say when a phone is asked for something only the page or the computer does.
 "It" is the task he talked about last. Trading is never touched from here: "stop trading" says where the real switch is."""
-import datetime as dt, re, time
+import datetime as dt, itertools, re, time
 from . import context, store, tools, tools_daily as DA, tools_everyday as E, tools_handy as H, tools_quick as Q
 from .tools import Refused, call, tool
 
@@ -14,12 +14,12 @@ def the_task():
 
 
 # ------------------------------------------------------------------ the task he just talked about
-@tool("that_task", "Finish, move or put first the task you just talked about", PLAN, "write", {"do": {**T, "enum": ["done", "move", "first"]}, "day": T})
+@tool("that_task", "Finish, move or put first the task you just talked about", PLAN, "write", {"do": {**T, "enum": ["done", "move", "first", "normal", "later"]}, "day": T})
 def that_task(ctx, do="done", day=""):
     t = the_task(); go = lambda n, **a: call(n, a, ctx["agent"], ctx["mission"], ctx["step"])
     if do == "done": return go("task_done", task=t["title"])
     if do == "move": return go("task_set", task=t["title"], due=re.sub(r"^(?:to|until|till|for) ", "", day.strip(), flags=re.I))
-    store.put("task", {"high": True, "due": t.get("due") or dt.date.today().isoformat()}, id=t["id"], by="owner"); return {"say": f"{t['title']} comes first now" + ("" if t.get("due") else ", for today") + ".", "items": [store.get(t["id"])]}
+    return go("task_rank", task=t["id"], to=do)
 def to_do(text):
     """"call Tom at 3 pm" -> the task and its time, in the words he used"""
     text = re.sub(r"^(?:to|a task to|a task:?|task:?) ", "", text.strip(" ."), flags=re.I); hit = tools.match(f"Remind me to {text}"); n, a = hit if hit and hit[0] == "task_add" else ("task_add", {"title": text})
@@ -92,8 +92,12 @@ def bots_stop(ctx): raise Refused("I never touch the bots, so nothing there chan
 # ------------------------------------------------------------------ how people say it
 D_ = H.DAY; IT = r"(?:it|that|this|that one|this one)"; DO = r"(?:call|text|e-?mail|phone|ring|buy|pay|book|clean|fix|pick up|drop off|send|order|return|renew|cancel|ask|tell|visit|water|feed|wash|finish|start|check|print|write|read|bring|take|get|meet)"
 WHEN = r"(?:tomorrow|today|tonight|later|next week|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:this|tomorrow) (?:morning|afternoon|evening)|at \d.*)"; NUM = r"\d[\d,]*(?:\.\d+)?"
+NAME = r"(?!(?:what|which|who|how|when|if|is|are|does|remember|note|remind|add|tell|say|ask|think|nothing|everything|all|this|that|it)\b).+?"; TOP = r"(?:high(?:est)? priority|top priority|(?:very |really |more |most )?(?:urgent|important)|number one|priority (?:one|1))"
+ORDER = [("first", rf"(?:make|mark|set) TASK (?:as |to |a |the |my )*(?:{TOP}|first)|TASK(?:'s| is| are) (?:a |the |my |now )*{TOP}(?: now)?|(?:put|do|move) TASK (?:in |on |to |at )?(?:the )?(?:first|top)(?: of (?:my|the) list)?|TASK (?:comes|goes) first|prioriti[sz]e TASK|raise the priority (?:of|for) TASK|(?:set|change|make) the priority (?:of|for) TASK (?:to )?(?:high|top|urgent|first)"),
+         ("later", r"(?:make|mark|set) TASK (?:as |to |a )*(?:low(?:er|est)? priority|less (?:urgent|important))|TASK(?:'s| is| are) (?:a )?(?:low priority|not (?:that |so |very )?(?:urgent|important)(?: now)?)|(?:put|move|do) TASK (?:in |on |to |at )?(?:the )?(?:last|bottom|end)(?: of (?:my|the) list)?|TASK (?:can wait|comes last|goes last|has time)(?: a bit| a while)?|let TASK wait|lower the priority (?:of|for) TASK|(?:set|change|make) the priority (?:of|for) TASK (?:to )?low"),
+         ("normal", r"(?:make|mark|set|put|move) TASK (?:back )?(?:as |to |a )*normal(?: priority| again| place)*|TASK(?:'s| is| are) (?:(?:a )?normal(?: priority| again)*|no longer (?:urgent|important)|not (?:that |so )?(?:urgent|important) any ?more)|(?:set|change|make) the priority (?:of|for) TASK (?:back )?(?:to )?normal")]
 _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
-    (rf"(?:i'?m |i am )?(?:done|finished)(?: with {IT})?|{IT}(?:'s| is) (?:done|finished)|i (?:did|finished) {IT}|(?:mark|check) {IT} (?:off|(?:as )?done)", "that_task", {"do": "done"}), (rf"(?:push|move|shift|postpone|delay|put) {IT}(?: off)? (?:to|until|till|for) (?P<day>.+)", "that_task", {"do": "move"}), (rf"(?:make|mark) {IT} (?:a )?(?:high priority|urgent|important|first|top priority)|{IT}(?:'s| is) (?:urgent|important)", "that_task", {"do": "first"}),
+    (rf"(?:i'?m |i am )?(?:done|finished)(?: with {IT})?|{IT}(?:'s| is) (?:done|finished)|i (?:did|finished) {IT}|(?:mark|check) {IT} (?:off|(?:as )?done)", "that_task", {"do": "done"}), (rf"(?:push|move|shift|postpone|delay|put) {IT}(?: off)? (?:to|until|till|for) (?P<day>.+)", "that_task", {"do": "move"}), *((p.replace("TASK", IT), "that_task", {"do": o}) for o, p in ORDER), *((re.sub("TASK", lambda m, n=itertools.count(): f"(?P<task{next(n) or ''}>{NAME})", p), "task_rank", {"to": o}) for o, p in ORDER), (rf"{IT} can wait (?:to|until|till|for) (?P<day>.+)", "that_task", {"do": "move"}), (rf"(?P<task>{NAME}) can wait (?:to|until|till|for) (?P<due>.+)", "task_set", {}),
     (rf"(?P<text>(?:call|text|e-?mail|phone|ring) [\w'-]+(?: (?-i:[A-Z][\w'-]+))? {WHEN})|add (?:to )?(?P<text2>{DO} .+?)(?: to my (?:list|tasks|to-?dos?))?|new (?:task|to-?do): ?(?:to )?(?P<text3>.+)", "task_said", {}), (r"(?:add|create|make|new) (?:a )?(?:new )?(?:task|to-?do)", "task_ask", {}),
     (r"remind me when i (?:get|am|come|arrive|leave|go|see|wake)\b.*? to (?P<what>.+)", "remind_ask", {}), (r"what (?:did|have|will) you (?:remind(?:ed)?|be reminding) me (?:about|of)|what are you reminding me (?:about|of)", "rings_show", {}),
     (rf"what(?:'s| is) on my (?:list|calendar|plate|schedule|agenda) (?:for )?(?P<day>{D_})|(?:my )?(?:tasks|to-?dos?|list) for (?P<day2>{D_})", "day_look", {}), (r"(?:show me |show |what(?:'s| is) )?(?:everything |all |anything )?(?:that(?:'s| is) |i am )?(?:overdue|late)", "due_show", {"when": "overdue"}),
@@ -126,8 +130,8 @@ LAST = {"made_year", "sites_up", "due_show", "weather", "day_look", "followup_ma
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_short"]
 def early_short(text):
     ai = Q.brain.claude_ready() is True; hit = E.everyday(text, [x for x in _new if x[1] not in LAST and not (ai and x[2].get("what") in AIDO)])
-    if hit and hit[0] == "that_task" and hit[1].get("do", "done") != "first":                   # the real tool by its own name, so "undo that" and "do that again" know what happened
-        try: t = the_task(); return ("task_done", {"task": t["id"]}) if hit[1].get("do", "done") == "done" else ("task_set", {"task": t["id"], "due": re.sub(r"^(?:to|until|till|for) ", "", hit[1]["day"].strip(), flags=re.I)})
+    if hit and hit[0] == "that_task":                   # the real tool by its own name, so "undo that" and "do that again" know what happened
+        try: t = the_task(); return ("task_done", {"task": t["id"]}) if hit[1].get("do", "done") == "done" else ("task_rank", {"task": t["id"], "to": hit[1]["do"]}) if hit[1]["do"] != "move" else ("task_set", {"task": t["id"], "due": re.sub(r"^(?:to|until|till|for) ", "", hit[1]["day"].strip(), flags=re.I)})
         except Refused: return hit
     return to_do(hit[1]["text"]) if hit and hit[0] == "task_said" else hit
 tools.EARLY.append(early_short)
