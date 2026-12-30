@@ -1,0 +1,87 @@
+"""One list of tools for all three agents. A plug-in file core/tools_<name>.py declares its tools with @tool and is found by itself.
+
+level "read"    looks, changes nothing                          runs at once
+level "write"   changes something here that can be undone       runs at once, logged
+level "ask"     moves files, or leaves this computer            waits for the owner's yes to this exact call (args included), once
+Tools that trade, arm a bot, pay, sign or delete for good do not exist here, on purpose."""
+import hashlib, importlib, json, pkgutil, time
+from . import store
+
+TOOLS, GROUPS = {}, ("Mac and Olympus", "Planning", "Research", "Projects and coding", "AI collaboration", "Missions and memory", "Agency", "Markets and money")
+TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
+
+
+class Refused(Exception):
+    """a plain sentence for the owner; kind: bad_input | stopped | not_ready | denied | limit | failed"""
+    def __init__(self, say, kind="failed"): super().__init__(say); self.kind = kind
+
+
+def tool(name, say, group, level="read", params=None, ready=None, need=()):
+    """@tool("focus_start", "Start a focus session", "Planning", "write", {"minutes": {"type": "integer", "minimum": 1, "maximum": 240}}, need=["minutes"])
+    def focus_start(ctx, minutes): ...          ctx = {"agent", "mission", "step"}; return a dict with at least "say"
+    ready: a function -> True, or a sentence saying what is missing"""
+    if level not in ("read", "write", "ask") or group not in GROUPS: raise ValueError(name)
+    def wrap(fn): TOOLS[name] = dict(name=name, say=say, group=group, level=level, params=params or {}, need=list(need), ready=ready, fn=fn); return fn
+    return wrap
+
+
+def load():
+    from . import __path__ as here
+    for m in pkgutil.iter_modules(here):
+        if m.name.startswith("tools_"): importlib.import_module(f"{__package__}.{m.name}")
+    return TOOLS
+
+
+def check(t, args):
+    if not isinstance(args, dict): raise Refused("The input is not a set of named values.", "bad_input")
+    if extra := set(args) - set(t["params"]): raise Refused(f"{t['name']} does not know: {', '.join(sorted(extra))}.", "bad_input")
+    if miss := [k for k in t["need"] if args.get(k) in (None, "")]: raise Refused(f"{t['name']} still needs: {', '.join(miss)}.", "bad_input")
+    for k, v in args.items():
+        p = t["params"][k]; ty = p.get("type", "string")
+        if v is None: continue
+        if not isinstance(v, TYPES[ty]) or (ty in ("integer", "number") and isinstance(v, bool)): raise Refused(f"{k} must be a {ty}.", "bad_input")
+        if "enum" in p and v not in p["enum"]: raise Refused(f"{k} is one of: {', '.join(map(str, p['enum']))}.", "bad_input")
+        if isinstance(v, str) and len(v) > p.get("maxLength", 20000): raise Refused(f"{k} is too long.", "bad_input")
+        if isinstance(v, (int, float)) and not p.get("minimum", v) <= v <= p.get("maximum", v): raise Refused(f"{k} must be between {p.get('minimum')} and {p.get('maximum')}.", "bad_input")
+
+
+def state(t):
+    """("ready", "") or ("needs setup", why)"""
+    try: r = t["ready"]() if t["ready"] else True
+    except Exception as e: r = f"The check failed: {type(e).__name__}."
+    return ("ready", "") if r is True else ("needs setup", r or "Not set up yet.")
+
+
+def listing(q=""):
+    w = q.lower().split(); return [{**{k: t[k] for k in ("name", "say", "group", "level", "params", "need")}, "state": s, "why": y} for t in TOOLS.values() if all(x in f"{t['name']} {t['say']} {t['group']}".lower().replace("_", " ") for x in w) for s, y in [state(t)]]
+
+
+def stamp(name, args): return hashlib.sha256(json.dumps([name, args], sort_keys=True).encode()).hexdigest()[:24]
+
+
+def call(name, args=None, agent="jarvis", mission=None, step=None):
+    """run a tool for an agent -> {"ok": True, "say", ...} | {"ok": False, "say", "kind"} | {"ok": False, "kind": "waiting", "approval": id}. Never raises."""
+    args = args or {}; t0 = time.time(); t = TOOLS.get(name)
+    try:
+        if store.meta("stop"): raise Refused("Everything is stopped. Release the stop first.", "stopped")
+        if not t: raise Refused(f"There is no tool called {name}.", "bad_input")
+        check(t, args); s, why = state(t)
+        if s != "ready": raise Refused(why, "not_ready")
+        if t["level"] == "ask":
+            k = f"{mission or ''}:{stamp(name, args)}"; a = store.find("approval", limit=1, asked=k, spent=None)
+            if not a: a = [store.put("approval", {"asked": k, "tool": name, "args": args, "say": t["say"], "status": "waiting", "agent": agent, "mission": mission, "step": step}, by=agent)]
+            if a[0]["status"] == "no": raise Refused("You said no to this one.", "denied")
+            if a[0]["status"] == "waiting": return {"ok": False, "kind": "waiting", "approval": a[0]["id"], "say": f"Waiting for your OK: {t['say']}"}
+            store.put("approval", {"spent": time.time()}, id=a[0]["id"], by=agent)            # spent before it runs: a crash can never run it twice on one yes
+        out = t["fn"]({"agent": agent, "mission": mission, "step": step}, **args) or {}; out = {"ok": True, "say": "Done.", **out}
+        store.log(agent, out["say"], ref=mission, tool=name, ms=round((time.time() - t0) * 1000)); return out
+    except Refused as e: kind, say = e.kind, str(e)
+    except Exception as e: kind, say = "failed", f"{name} failed: {type(e).__name__}: {store.clean(str(e))[:200]}"
+    store.log(agent, say, ref=mission, level="warn", tool=name, kind=kind); return {"ok": False, "kind": kind, "say": say}
+
+
+def answer(approval, yes):
+    """the owner's own tap; agents have no tool for this"""
+    a = store.get(approval)
+    if not a or a["kind"] != "approval" or a["status"] != "waiting": raise Refused("Nothing is waiting there.", "bad_input")
+    return store.put("approval", {"status": "yes" if yes else "no", "answered": time.time()}, id=approval, by="owner")

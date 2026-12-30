@@ -1,0 +1,155 @@
+"""One private SQLite file for all three agents: records, links, missions, log. It lives in ~/.olympus (OLYMPUS_HOME), never in the repo.
+
+A record is any thing with an id: task, lead, contact, draft, call, memory, incident, connection ... `kind` says which.
+`key` is its natural name (an email address, an event uid): putting the same key twice updates the one record, it never makes a second.
+A field the owner edited (by="owner") is kept when a later import brings its own value."""
+import contextlib, json, os, pathlib, re, secrets, sqlite3, threading, time
+
+SCOPES = ("real", "sample", "test")
+SCHEMA = ["""
+CREATE TABLE records(id TEXT PRIMARY KEY, kind TEXT NOT NULL, key TEXT, scope TEXT NOT NULL, client TEXT NOT NULL, source TEXT NOT NULL,
+  by TEXT NOT NULL, made REAL NOT NULL, at REAL NOT NULL, rev INTEGER NOT NULL, gone REAL, mine TEXT NOT NULL, data TEXT NOT NULL);
+CREATE UNIQUE INDEX one_key ON records(kind, scope, client, key) WHERE key IS NOT NULL;
+CREATE INDEX by_kind ON records(kind, scope, client, at);
+CREATE TABLE revisions(id TEXT, rev INTEGER, by TEXT, at REAL, data TEXT, PRIMARY KEY(id, rev));
+CREATE TABLE links(a TEXT, b TEXT, rel TEXT, at REAL, PRIMARY KEY(a, b, rel));
+CREATE TABLE log(n INTEGER PRIMARY KEY AUTOINCREMENT, at REAL, agent TEXT, what TEXT, ref TEXT, level TEXT, data TEXT);
+CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT);
+CREATE VIRTUAL TABLE words USING fts5(id UNINDEXED, text, tokenize='porter unicode61');
+"""]                                                    # append only: entry n+1 upgrades a file made by entry n
+SECRET = re.compile(r"(sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AIza[\w-]{30,}|xox[abprs]-[\w-]{10,}|AKIA\w{16}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|"
+                    r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)|(?i:(?:api[_-]?key|token|secret|password|authorization)[\"']?\s*[:=]\s*[\"']?(?:bearer\s+)?)[^\s\"',}]{8,})")
+_local = threading.local()
+
+
+def home():
+    p = pathlib.Path(os.environ.get("OLYMPUS_HOME") or pathlib.Path.home() / ".olympus"); p.mkdir(parents=True, exist_ok=True, mode=0o700); return p
+
+
+def clean(text):
+    """the same text with every key, token and password blacked out: use it before anything is logged or leaves the machine"""
+    return SECRET.sub("[hidden]", text) if isinstance(text, str) else json.loads(clean(json.dumps(text, default=str)))
+
+
+def _open(path):
+    c = sqlite3.connect(path, timeout=20, isolation_level=None, check_same_thread=False); c.row_factory = sqlite3.Row
+    c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA synchronous=NORMAL")
+    while (v := c.execute("PRAGMA user_version").fetchone()[0]) < len(SCHEMA):
+        try: c.executescript(f"BEGIN IMMEDIATE;{SCHEMA[v]}PRAGMA user_version={v + 1};COMMIT;")
+        except sqlite3.OperationalError:                # another process made the same step first: look again
+            if c.in_transaction: c.execute("ROLLBACK")
+            time.sleep(.05)
+    with contextlib.suppress(OSError): os.chmod(path, 0o600)
+    return c
+
+
+@contextlib.contextmanager
+def db():
+    """a transaction; calls inside calls join the outer one"""
+    path = str(home() / "core.db")
+    if getattr(_local, "path", None) != path: _local.c, _local.path, _local.deep = _open(path), path, 0
+    c = _local.c
+    if not _local.deep: c.execute("BEGIN IMMEDIATE")
+    _local.deep += 1
+    try: yield c
+    except BaseException:
+        _local.deep -= 1
+        if not _local.deep: c.execute("ROLLBACK")
+        raise
+    _local.deep -= 1
+    if not _local.deep: c.execute("COMMIT")
+
+
+def new_id(kind): return f"{kind}_{int(time.time() * 1000):x}{secrets.token_hex(3)}"
+def _row(r): return None if r is None else {**json.loads(r["data"]), **{k: r[k] for k in ("id", "kind", "key", "scope", "client", "source", "by", "made", "at", "rev", "gone")}}
+def _words(d): return " ".join(str(v) for v in (d.values() if isinstance(d, dict) else d) if not isinstance(v, (dict, list))) + "".join(" " + _words(v) for v in (d.values() if isinstance(d, dict) else d) if isinstance(v, (dict, list)))
+
+
+def put(kind, data, id=None, key=None, scope="real", client="", source="", by="jarvis"):
+    """add or update; returns the record. Only the given fields change. `by="owner"` marks those fields as his: imports never overwrite them."""
+    if scope not in SCOPES: raise ValueError(f"scope is one of {SCOPES}")
+    data = {k: v for k, v in data.items() if k not in ("id", "kind", "key", "scope", "client", "source", "by", "made", "at", "rev", "gone")}; now = time.time()
+    with db() as c:
+        old = c.execute("SELECT * FROM records WHERE id=?", (id,)).fetchone() if id else c.execute("SELECT * FROM records WHERE kind=? AND scope=? AND client=? AND key=?", (kind, scope, client, key)).fetchone() if key is not None else None
+        if old:
+            was, mine = json.loads(old["data"]), set(json.loads(old["mine"])); fresh = {k: v for k, v in data.items() if was.get(k) != v and (by == "owner" or k not in mine)}
+            if by == "owner": mine |= set(data)
+            if not fresh and not old["gone"]:
+                if by == "owner": c.execute("UPDATE records SET mine=? WHERE id=?", (json.dumps(sorted(mine)), old["id"]))
+                return _row(old)
+            c.execute("INSERT INTO revisions VALUES(?,?,?,?,?)", (old["id"], old["rev"], old["by"], old["at"], old["data"])); now_data = {**was, **fresh}
+            c.execute("UPDATE records SET data=?, mine=?, rev=rev+1, at=?, by=?, gone=NULL WHERE id=?", (json.dumps(now_data), json.dumps(sorted(mine)), now, by, old["id"])); id = old["id"]
+        else:
+            id, now_data = id or new_id(kind), data
+            c.execute("INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,1,NULL,?,?)", (id, kind, key, scope, client, source, by, now, now, json.dumps(sorted(data) if by == "owner" else []), json.dumps(data)))
+        c.execute("DELETE FROM words WHERE id=?", (id,)); c.execute("INSERT INTO words VALUES(?,?)", (id, f"{kind} {_words(now_data)}"))
+        return get(id)
+
+
+def get(id):
+    with db() as c: return _row(c.execute("SELECT * FROM records WHERE id=?", (id,)).fetchone())
+
+
+def find(kind=None, text=None, scope=None, client=None, limit=100, gone=False, **where):
+    """newest first; `text` = words to search; `where` = exact fields, e.g. find("task", status="open")"""
+    q, a = ["1=1"], []
+    for col, v in (("r.kind", kind), ("r.scope", scope), ("r.client", client)):
+        if v is not None: q.append(f"{col}=?"); a.append(v)
+    if not gone: q.append("r.gone IS NULL")
+    for k, v in where.items(): q.append("json_extract(r.data, ?) IS ?"); a += [f'$."{k}"', v]
+    if text is not None:
+        w = re.findall(r"\w+", text)
+        if not w: return []
+        q.append("r.id IN (SELECT id FROM words WHERE words MATCH ?)"); a.append(" ".join(f'"{x}"*' for x in w))
+    with db() as c: return [_row(r) for r in c.execute(f"SELECT r.* FROM records r WHERE {' AND '.join(q)} ORDER BY r.at DESC, r.rowid DESC LIMIT ?", (*a, limit))]
+
+
+def history(id):
+    with db() as c: return [{"rev": r["rev"], "by": r["by"], "at": r["at"], "data": json.loads(r["data"])} for r in c.execute("SELECT * FROM revisions WHERE id=? ORDER BY rev", (id,))]
+
+
+def undo(id, rev=None, by="owner"):
+    """back to the version before (or to `rev`); the undo is itself a new version"""
+    h = history(id); old = next((x for x in h if x["rev"] == rev), None) if rev else h[-1] if h else None
+    if not old: return None
+    with db() as c:
+        r = c.execute("SELECT * FROM records WHERE id=?", (id,)).fetchone(); c.execute("INSERT INTO revisions VALUES(?,?,?,?,?)", (id, r["rev"], r["by"], r["at"], r["data"]))
+        c.execute("UPDATE records SET data=?, rev=rev+1, at=?, by=?, gone=NULL WHERE id=?", (json.dumps(old["data"]), time.time(), by, id))
+        c.execute("DELETE FROM words WHERE id=?", (id,)); c.execute("INSERT INTO words VALUES(?,?)", (id, f"{r['kind']} {_words(old['data'])}")); return get(id)
+
+
+def drop(id):
+    """out of sight, can come back (put or undo)"""
+    with db() as c: c.execute("UPDATE records SET gone=? WHERE id=?", (time.time(), id))
+
+
+def purge(id):
+    """really gone, with its history, links and log lines"""
+    with db() as c:
+        for t, w in (("records", "id=?"), ("revisions", "id=?"), ("words", "id=?"), ("log", "ref=?")): c.execute(f"DELETE FROM {t} WHERE {w}", (id,))
+        c.execute("DELETE FROM links WHERE a=? OR b=?", (id, id))
+
+
+def link(a, b, rel="about"):
+    with db() as c: c.execute("INSERT OR IGNORE INTO links VALUES(?,?,?,?)", (a, b, rel, time.time()))
+
+
+def linked(id, rel=None, kind=None):
+    """records tied to this one, either way round"""
+    with db() as c: ids = [r[0] for r in c.execute("SELECT CASE WHEN a=? THEN b ELSE a END FROM links WHERE (a=? OR b=?) AND (? IS NULL OR rel=?) ORDER BY at", (id, id, id, rel, rel))]
+    return [r for r in map(get, dict.fromkeys(ids)) if r and not r["gone"] and (kind is None or r["kind"] == kind)]
+
+
+def log(agent, what, ref=None, level="info", **data):
+    with db() as c: return c.execute("INSERT INTO log(at,agent,what,ref,level,data) VALUES(?,?,?,?,?,?)", (time.time(), agent, clean(what)[:500], ref, level, json.dumps(clean(data)))).lastrowid
+
+
+def logs(after=0, ref=None, limit=200):
+    with db() as c: return [{**dict(r), "data": json.loads(r["data"])} for r in c.execute("SELECT * FROM (SELECT * FROM log WHERE n>? AND (? IS NULL OR ref=?) ORDER BY n DESC LIMIT ?) ORDER BY n", (after, ref, ref, limit))]
+
+
+def meta(k, v=...):
+    """a small setting: meta("stop") reads, meta("stop", True) writes, meta("stop", None) removes"""
+    with db() as c:
+        if v is ...: r = c.execute("SELECT v FROM meta WHERE k=?", (k,)).fetchone(); return json.loads(r[0]) if r else None
+        c.execute("DELETE FROM meta WHERE k=?", (k,)) if v is None else c.execute("INSERT INTO meta VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", (k, json.dumps(v)))
