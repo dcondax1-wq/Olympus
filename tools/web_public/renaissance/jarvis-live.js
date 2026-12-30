@@ -278,7 +278,7 @@ function meet(os) {
 }
 addEventListener('jarvis:ask', (e) => { last = null; asked = String(typeof e.detail === 'string' ? e.detail : (e.detail && (e.detail.text || e.detail.q)) || $('ansq').textContent || ''); }); addEventListener('jarvis:reply', async () => {
   const r = last && Date.now() - last.at < 120000 ? last.r : null; last = null; card.querySelectorAll('.jobj, .jfar').forEach((x) => x.remove()); if (!r) return; if (r.far) { $('ansa').before(el('p', 'jfar', `On ${String(r.from || 'your Mac').replace(/^Your/, 'your')}`)); const f = r.mission && (r.mission.id || r.mission); if (f) far.add(f); } const m = r.mission && (r.mission.id || r.mission); let made = null;
-  if (typeof m === 'string' && r.did !== 'mission_list') { const q = $('ansq').getBoundingClientRect(), d = await OS.get('live?id=' + encodeURIComponent(m)); if (d && d.steps && !(OVER(d.status) && r.say && d.count.all < 3)) { follow(m, { title: d.title, from: q }); return; } made = d && d.result && d.result.items; }
+  if (typeof m === 'string' && r.did !== 'mission_list') { const q = $('ansq').getBoundingClientRect(), d = await OS.get('live?id=' + encodeURIComponent(m)); if (d && d.steps && !(OVER(d.status) && r.say && (d.count.all < 3 || (d.result && d.result.items || []).some((x) => x.kind === 'brief' && x.made)))) { follow(m, { title: d.title, from: q }); return; } made = d && d.result && d.result.items; }
   try { const v = await views(), o = await v.answer(r, ctx, made); if (o && card.dataset.empty !== '1') { o.classList.add('jobj'); $('ansa').after(o); } } catch (e) { console.error(e); }
 });
 addEventListener('olympus:os', (e) => meet(e.detail || W.OS)); if (W.OS) meet(W.OS);

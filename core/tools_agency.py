@@ -83,7 +83,7 @@ def call_brief(ctx, lead): b = mail.brief(pick("lead", lead)["id"]); return {"sa
 
 
 # ---- emails
-@tool("mail_queue", "Emails that wait for you: the exact words, who gets it, what is missing", "Agency", "read", {}, hear=[r"^(?:show|read|open|list)(?: me)?(?: my| the| all)* (?:agency )?(?:drafts|email drafts|mail queue)"])
+@tool("mail_queue", "Emails that wait for you: the exact words, who gets it, what is missing", "Agency", "read", {}, hear=[r"^(?:show|read|open|list)(?: me)?(?: the| all)* (?:agency )?(?:drafts|email drafts|mail queue)", r"^(?:show|read|open|list)(?: me)?(?: my| the| all)* (?:agency drafts|email drafts|mail queue)"])
 def mail_queue(ctx): q = mail.queue(); n = sum(d["status"] == "ready" for d in q); return {"say": f"{s(len(q), 'email')} waiting, {n} ready for your yes." + (f" Missing: {q[0]['why'][0]}." if q and q[0]["why"] and not n else ""), "items": [{**card(d), "name": d["name"]} for d in q]}
 
 

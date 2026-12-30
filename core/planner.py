@@ -77,6 +77,12 @@ def shortlist(text):
     return [t for n, t in sorted(S, key=lambda x: -x[0])[:PICK] if n]
 
 
+def nearest(text, most=3):
+    """no AI answers: the tools whose own name or purpose holds most of his words, two of them at least"""
+    W = {w[:5] for w in re.findall(r"[a-z]{4,}", text.lower())} - {"about", "pleas", "could", "would", "there", "their", "what", "with", "when", "from", "this", "that", "them", "then", "your", "have", "make", "tell", "show", "give", "some", "want", "need"}
+    return [t for t in shortlist(text) if len(W) > 1 and len(W & _known()[t["name"]][0]) >= max(2, len(W) * .6) and t["name"] not in tools.WEAK and tools.state(t)[0] == "ready"][:most]
+
+
 def card(t):
     P = ", ".join(f"{k}{'' if k in t['need'] else '?'}:{'|'.join(map(str, p['enum'])) if 'enum' in p else p.get('type', 'string')}" for k, p in t["params"].items()); s, why = tools.state(t)
     return f"{t['name']}({P}) [{t['level']}] {t['say']}" + ("" if s == "ready" else f" (not set up: {why[:60]})")
@@ -226,6 +232,7 @@ def fresh(P, new, text):
 WHOLE = {"plan_show", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change"}                                  # they take a whole command as their own words
 GO_ON = re.compile(r"^(?:continue|go on with|carry on with|pick up)(?: (?:that|the|this|my|last|friday'?s?|edith'?s?|jarvis'?s?))* mission(?: (?:about|called) (?P<name>.+?))?(?:(?:[,:]| and(?: then)?| then) ?(?P<rest>.+))?[.!]?$", re.I)
 NAMES = re.compile(r"^(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)\b[,:]? (?=\S)", re.I)
+HAND = re.compile(r"^(?:please |can you |could you )?(?:tell|ask|have|let|get|make) (friday|edith|jarvis) (?:to )?(?P<what>(?:what|how|which|why|check|draft|write|find|look|make|show|read|prepare|send|run|start|stop|tell|give|list|open|add|plan|build|see|explain|compare|keep|watch|do|work|go|pause|do)\b.+)$", re.I)
 WORLD = re.compile(r"^(?:who|what|when|where|why|how|is|are|was|were|does|do|did|can|could|should|would|which|tell me|explain)\b(?!.*\b(?:my|our|we|i|me|us|this|that|the (?:client|project|site|agency|proposal|meeting|call|bot|report|plan|mission))\b)", re.I)
 
 
@@ -268,6 +275,7 @@ def answer(agent, text, page=False):
     try: out = {"ok": True, **brain.ask(text, agent, {"last": [{"you": c["text"], "me": c["say"]} for c in store.find("chat", agent=agent, limit=6)][::-1]})}
     except Refused as e: out = {"ok": False, "say": str(e), "kind": e.kind}
     except Exception as e: out = {"ok": False, "say": f"The answer did not come through ({type(e).__name__}). Try again."}
+    if out.get("route") == "none" and (N := nearest(text)): out.update(say="That one needs Claude, and it did not answer just now. Nearest I can do without it: " + "; ".join(t["say"][:1].lower() + t["say"][1:] for t in N) + ".", near=[{"tool": t["name"], "say": t["say"]} for t in N])
     store.log(agent, f"Answered a question ({out.get('route', 'none')})", ms=round((time.time() - t0) * 1000)); return out
 
 
@@ -318,7 +326,7 @@ AFTER = []                                                               # who w
 def can(text):
     """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done"""
     from . import tools_protocol
-    t = plain(UNSENT.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000]))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and hit[0] in tools.WEAK), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text))}
+    t = plain(UNSENT.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000]))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not tools.match(t, late=False))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text))}
 
 
 def say(agent, text):
@@ -326,6 +334,7 @@ def say(agent, text):
     text = " ".join(str(text).split())[:4000]
     if (m := NAMES.match(text)) and tools.TOOLS: agent = m[1].lower(); text = text if len(text) - m.end() < 2 else text[m.end():]             # "Friday, how are my bots": that agent answers
     if (m := re.fullmatch(r"(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)[ ,.!?]*", text, re.I)): agent = m[1].lower()                      # only the name: that agent listens
+    if (m := HAND.match(text)) and not tools.match(plain(text), True): agent, text = m[1].lower(), re.sub(r"^me\b", "give me", m["what"])                     # "tell Friday to check the accounts": it is said to that agent
     if not text: return {"ok": False, "say": "Tell me what you need.", "kind": "bad_input"}
     context.keep(words=text); out, did = route(agent, text); out.setdefault("agent", agent)
     if did or out.get("mission") or out.get("approval") or out.get("ask") or out.get("items"): context.heard(agent, text, out, did)

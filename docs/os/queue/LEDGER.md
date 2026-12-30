@@ -1,64 +1,49 @@
-# JARVIS: 304 of 732 tasks proven
+# JARVIS: 656 of 732 tasks proven
 
-Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 04:15. Proven = the task's normal case and its hard case both pass here, with invented data. What only the owner's own Mac, phone or accounts can show is in `needs.json`.
+Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 06:01. Proven = the task's normal case and its hard case both pass here, with invented data. What only the owner's own Mac, phone or accounts can show is in `needs.json`.
 
 | Section | Proven | Part | Red | Open |
 |---|---|---|---|---|
-| Flagship missions | 5 | 0 | 0 | 15 |
+| Flagship missions | 20 | 0 | 0 | 0 |
 | Command understanding and control | 20 | 0 | 0 | 0 |
 | Tool use and agent coordination | 0 | 0 | 0 | 20 |
 | Missions and scheduling | 20 | 0 | 0 | 0 |
 | Memory and personal knowledge | 20 | 0 | 0 | 0 |
 | Search and evidence | 20 | 0 | 0 | 0 |
-| Mac workspace and everyday control | 0 | 0 | 0 | 20 |
-| File organization and asset management | 0 | 0 | 0 | 20 |
-| Voice and multimodal interaction | 0 | 0 | 0 | 20 |
+| Mac workspace and everyday control | 20 | 0 | 0 | 0 |
+| File organization and asset management | 20 | 0 | 0 | 0 |
+| Voice and multimodal interaction | 20 | 0 | 0 | 0 |
 | Calendar and time management | 20 | 0 | 0 | 0 |
 | Email, messaging and calls | 20 | 0 | 0 | 0 |
 | Agency prospecting and sales | 20 | 0 | 0 | 0 |
-| Website studio and delivery | 0 | 0 | 0 | 20 |
+| Website studio and delivery | 20 | 0 | 0 | 0 |
 | Marketing and social media | 20 | 0 | 0 | 0 |
 | Trading research and operations | 20 | 0 | 0 | 0 |
 | Personal finance and agency accounting | 20 | 0 | 0 | 0 |
-| Learning and improvement | 19 | 0 | 0 | 1 |
+| Learning and improvement | 20 | 0 | 0 | 0 |
 | Personal productivity and planning | 20 | 0 | 0 | 0 |
-| Documents and creative production | 0 | 0 | 0 | 20 |
+| Documents and creative production | 20 | 0 | 0 | 0 |
 | Research and decision support | 20 | 0 | 0 | 0 |
-| Software development and project operations | 0 | 0 | 0 | 20 |
+| Software development and project operations | 20 | 0 | 0 | 0 |
 | Data analysis and dashboards | 20 | 0 | 0 | 0 |
-| Event monitoring and alerts | 0 | 0 | 0 | 20 |
-| Account connections and identity | 0 | 0 | 0 | 20 |
-| Personal projects and everyday planning | 0 | 0 | 0 | 20 |
+| Event monitoring and alerts | 20 | 0 | 0 | 0 |
+| Account connections and identity | 20 | 0 | 0 | 0 |
+| Personal projects and everyday planning | 20 | 0 | 0 | 0 |
 | Action review and user control | 20 | 0 | 0 | 0 |
-| Mac diagnostics and workspace restoration | 0 | 0 | 0 | 16 |
-| Context and continuity | 0 | 0 | 0 | 16 |
-| Documents and delivery packages | 0 | 0 | 0 | 16 |
-| Research and source checks | 0 | 0 | 0 | 16 |
-| Daily life and planning | 0 | 0 | 0 | 16 |
-| Visual feedback and interaction | 0 | 0 | 0 | 40 |
-| Architecture and access tests | 0 | 0 | 0 | 12 |
+| Mac diagnostics and workspace restoration | 16 | 0 | 0 | 0 |
+| Context and continuity | 16 | 0 | 0 | 0 |
+| Documents and delivery packages | 16 | 0 | 0 | 0 |
+| Research and source checks | 16 | 0 | 0 | 0 |
+| Daily life and planning | 16 | 0 | 0 | 0 |
+| Visual feedback and interaction | 37 | 1 | 1 | 1 |
+| Architecture and access tests | 2 | 0 | 0 | 10 |
 | Model and connector tests | 0 | 0 | 0 | 12 |
-| Responsiveness and performance | 0 | 0 | 0 | 12 |
-| Failure recovery and reliability | 0 | 0 | 0 | 12 |
-| System integration and release checks | 0 | 0 | 0 | 12 |
-| The 32 extra builds | 0 | 0 | 0 | 32 |
+| Responsiveness and performance | 12 | 0 | 0 | 0 |
+| Failure recovery and reliability | 12 | 0 | 0 | 0 |
+| System integration and release checks | 9 | 0 | 0 | 3 |
+| The 32 extra builds | 4 | 0 | 0 | 28 |
 
 ## Not proven yet
-- J005 Overnight agency prospecting: open
-- J006 Call to website: open
-- J007 Trading incident investigation: open
-- J008 Project launch review: open
-- J009 Meeting to delivery: open
-- J010 Mac workspace cleanup: open
-- J011 Daily closeout: open
-- J012 Weekly money review: open
-- J013 Cross-agent decision: open
-- J014 Personal research desk: open
-- J015 Developer rescue: open
-- J016 Inbox recovery: open
-- J017 Client handoff: open
-- J018 Failure recovery: open
-- J019 Teach a workflow: open
 - J041 Tool explorer: open
 - J042 Capability discovery: open
 - J043 Argument validation: open
@@ -79,309 +64,9 @@ Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 04:15. Proven =
 - J058 Task reassignment: open
 - J059 Agent notebook: open
 - J060 Cross-agent replay: open
-- J121 App launch: open
-- J122 App availability: open
-- J123 Window focus: open
-- J124 Window grouping: open
-- J125 Display switching: open
-- J126 Window restoration: open
-- J127 Current selection: open
-- J128 Selected screenshot: open
-- J129 Transient clipboard import: open
-- J130 File drop: open
-- J131 Focus session: open
-- J132 Timer adjustment: open
-- J133 Focus interruption: open
-- J134 Playback commands: open
-- J135 Music context: open
-- J136 Battery awareness: open
-- J137 Storage pressure: open
-- J138 Open with context: open
-- J139 Project switch: open
-- J140 Desk status: open
-- J141 Downloads intake: open
-- J142 Screenshot filing: open
-- J143 Duplicate detection: open
-- J144 Version grouping: open
-- J145 Folder preview: open
-- J146 Alias creation: open
-- J147 Filename normalization: open
-- J148 Bulk rename: open
-- J149 Move preview: open
-- J150 Undo manifest: open
-- J151 Cloud awareness: open
-- J152 Shared folder protection: open
-- J153 Large file review: open
-- J154 Archive packaging: open
-- J155 Archive inspection: open
-- J156 Project asset index: open
-- J157 Missing asset repair: open
-- J158 Metadata review: open
-- J159 Cloud conflict review: open
-- J160 Watch folder: open
-- J161 Push to talk: open
-- J162 Microphone selection: open
-- J163 Voice cancellation: open
-- J164 Live transcription: open
-- J165 Spoken corrections: open
-- J166 Name correction: open
-- J167 Speech rate: open
-- J168 Voice interruption: open
-- J169 Audio routing: open
-- J170 Silent mode: open
-- J171 Voice summary: open
-- J172 Voice confirmation: open
-- J173 Language selection: open
-- J174 Uploaded audio: open
-- J175 Transcript editing: open
-- J176 Visual question: open
-- J177 Image text extraction: open
-- J178 Diagram interpretation: open
-- J179 Image comparison: open
-- J180 Multimodal context: open
-- J241 Intake brief: open
-- J242 Sitemap planning: open
-- J243 Hero directions: open
-- J244 Brand settings: open
-- J245 Image selection: open
-- J246 Responsive cropping: open
-- J247 Accessible image text: open
-- J248 Section editor: open
-- J249 Copy editing: open
-- J250 Service area update: open
-- J251 Quote form: open
-- J252 Confirmation page: open
-- J253 Booking link: open
-- J254 Publishing preview: open
-- J255 URL migration: open
-- J256 Search appearance: open
-- J257 Site performance: open
-- J258 Visual regression: open
-- J259 Client revisions: open
-- J260 Site handoff: open
-- J329 Feedback adaptation: open
-- J361 Document outline: open
-- J362 Document assembly: open
-- J363 Audience rewrite: open
-- J364 Shortening: open
-- J365 Fact sheet: open
-- J366 Spreadsheet import: open
-- J367 Spreadsheet validation: open
-- J368 Formula audit: open
-- J369 Report chart: open
-- J370 Presentation plan: open
-- J371 Slide review: open
-- J372 Brand consistency: open
-- J373 PDF generation: open
-- J374 PDF comparison: open
-- J375 Signature checklist: open
-- J376 Local form builder: open
-- J377 Image contact sheet: open
-- J378 Visual brief: open
-- J379 Deliverable manifest: open
-- J380 Artifact history: open
-- J401 Project discovery: open
-- J402 Baseline check: open
-- J403 Feature brief: open
-- J404 Task allocation: open
-- J405 Change isolation: open
-- J406 Bug reproduction: open
-- J407 Root cause: open
-- J408 Repair verification: open
-- J409 Code navigation: open
-- J410 Dependency review: open
-- J411 Developer setup: open
-- J412 Test generation: open
-- J413 Regression diagnosis: open
-- J414 Local preview: open
-- J415 Change report: open
-- J416 Review feedback: open
-- J417 Documentation: open
-- J418 Release rehearsal: open
-- J419 Rollback rehearsal: open
-- J420 Engineering handoff: open
-- J441 Watch creation: open
-- J442 Threshold alert: open
-- J443 Website check: open
-- J444 Form monitoring: open
-- J445 Asset alert: open
-- J446 Calendar change alert: open
-- J447 Deadline monitoring: open
-- J448 Message watch: open
-- J449 Contract reminder: open
-- J450 Connection alerts: open
-- J451 Job failure digest: open
-- J452 Alert suppression: open
-- J453 Escalation logic: open
-- J454 Duplicate collapse: open
-- J455 Notification routing: open
-- J456 Digest schedule: open
-- J457 Alert resolution: open
-- J458 Watch history: open
-- J459 Watch pause: open
-- J460 Watch retirement: open
-- J461 Provider inventory: open
-- J462 Account selection: open
-- J463 Connection health: open
-- J464 Access review: open
-- J465 Connection verification: open
-- J466 Provider mapping: open
-- J467 Workspace isolation: open
-- J468 Client isolation: open
-- J469 Connected file selection: open
-- J470 Shared links: open
-- J471 Connection renewal: open
-- J472 Disconnect handling: open
-- J473 Permission reduction: open
-- J474 Sync cursor: open
-- J475 Account change: open
-- J476 Offline mode: open
-- J477 Provider limits: open
-- J478 Connection inventory export: open
-- J479 Sandbox selection: open
-- J480 Connection retirement: open
-- J481 Trip planning: open
-- J482 Packing list: open
-- J483 Travel documents: open
-- J484 Travel change: open
-- J485 Errand grouping: open
-- J486 Home inventory: open
-- J487 Warranty tracking: open
-- J488 Gift planning: open
-- J489 Personal learning plan: open
-- J490 Reading notes: open
-- J491 Practice questions: open
-- J492 Habit review: open
-- J493 Family calendar: open
-- J494 Meal planning: open
-- J495 Purchase review: open
-- J496 Appointment preparation: open
-- J497 Personal goals: open
-- J498 Event planning: open
-- J499 Subscription renewal: open
-- J500 Personal archive: open
-- J521 Restore a workspace: open
-- J522 Arrange project windows: open
-- J523 Find a buried file: open
-- J524 Explain disk usage: open
-- J525 Sort new screenshots: open
-- J526 Undo file moves: open
-- J527 Recover a draft: open
-- J528 Check startup items: open
-- J529 Diagnose a stalled app: open
-- J530 Inspect battery drain: open
-- J531 Check backup freshness: open
-- J532 Resume a download: open
-- J533 Monitor a project folder: open
-- J534 Create a keyboard shortcut: open
-- J535 Switch audio output: open
-- J536 Prepare screen sharing: open
-- J537 Recall a decision: open
-- J538 Compare work sessions: open
-- J539 Explain current context: open
-- J540 Remember a preference: open
-- J541 Trace a claim: open
-- J542 Detect conflicting notes: open
-- J543 Recover a conversation: open
-- J544 Track a promise: open
-- J545 Prepare a handoff: open
-- J546 Resume after interruption: open
-- J547 Explain an action: open
-- J548 Find project dependencies: open
-- J549 Review forgotten work: open
-- J550 Detect a changed requirement: open
-- J551 Rebuild a timeline: open
-- J552 Summarize a long thread: open
-- J553 Draft a project brief: open
-- J554 Convert notes to slides: open
-- J555 Build a cost worksheet: open
-- J556 Compare document revisions: open
-- J557 Extract a table: open
-- J558 Update a recurring report: open
-- J559 Assemble a delivery folder: open
-- J560 Check a document for omissions: open
-- J561 Prepare a client recap: open
-- J562 Redact a shared copy: open
-- J563 Build a fillable form: open
-- J564 Generate a meeting agenda: open
-- J565 Create a reusable template: open
-- J566 Index a document collection: open
-- J567 Check a presentation: open
-- J568 Export a project history: open
-- J569 Compare published sources: open
-- J570 Verify a citation: open
-- J571 Track a changing page: open
-- J572 Research a business: open
-- J573 Find current buyer requests: open
-- J574 Map competitor offerings: open
-- J575 Investigate an error: open
-- J576 Review a code change: open
-- J577 Test a research assumption: open
-- J578 Explain a chart: open
-- J579 Audit a dataset: open
-- J580 Monitor official updates: open
-- J581 Find a primary source: open
-- J582 Compare software options: open
-- J583 Check research freshness: open
-- J584 Prepare a reading list: open
-- J585 Plan tomorrow: open
-- J586 Find a meeting slot: open
-- J587 Prepare for a meeting: open
-- J588 Protect focus time: open
-- J589 Replan a disrupted day: open
-- J590 Track recurring renewals: open
-- J591 Prepare a travel checklist: open
-- J592 Plan meals from groceries: open
-- J593 Organize household tasks: open
-- J594 Track a return deadline: open
-- J595 Prepare a shopping list: open
-- J596 Schedule a maintenance reminder: open
-- J597 Review a personal goal: open
-- J598 Prepare a daily briefing: open
-- J599 Close the workday: open
-- J600 Plan a weekend outing: open
-- J601 Command preview in the interface: open
-- J602 Command history in the interface: open
-- J603 Live transcript in the interface: open
-- J604 Microphone meter in the interface: open
-- J605 Speaking controls in the interface: open
-- J606 Mission map in the interface: open
-- J607 Live progress in the interface: open
-- J608 Agent handoff in the interface: open
-- J609 Source spotlight in the interface: open
-- J610 Evidence comparison in the interface: open
-- J611 Morning briefing in the interface: open
-- J612 Calendar availability in the interface: open
-- J613 Time zone preview in the interface: open
-- J614 Focus countdown in the interface: open
-- J615 Room transitions in the interface: open
+- J609 Source spotlight in the interface: failing
+- J614 Focus countdown in the interface: part
 - J616 Window layout preview in the interface: open
-- J617 File organization preview in the interface: open
-- J618 Document comparison in the interface: open
-- J619 Website revision slider in the interface: open
-- J620 Responsive preview in the interface: open
-- J621 Call note tracing in the interface: open
-- J622 Lead evidence in the interface: open
-- J623 Email preview in the interface: open
-- J624 Reply timeline in the interface: open
-- J625 Approval comparison in the interface: open
-- J626 Campaign calendar in the interface: open
-- J627 Client milestones in the interface: open
-- J628 Invoice detail in the interface: open
-- J629 Trading replay in the interface: open
-- J630 Bot health view in the interface: open
-- J631 Risk explanation in the interface: open
-- J632 Connection status in the interface: open
-- J633 Recovery preview in the interface: open
-- J634 Scheduled runs in the interface: open
-- J635 Cost breakdown in the interface: open
-- J636 Global search in the interface: open
-- J637 Memory editor in the interface: open
-- J638 Keyboard navigation in the interface: open
-- J639 Reduced motion in the interface: open
-- J640 Completion receipt in the interface: open
-- J641 Trace the current JARVIS entry point: open
-- J642 Preserve unfinished commands: open
 - J643 Validate mission inputs: open
 - J644 Bound mission planning: open
 - J645 Track mission state transitions: open
@@ -404,45 +89,10 @@ Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 04:15. Proven =
 - J662 Block embedded instructions: open
 - J663 Handle provider throttling: open
 - J664 Reconcile uncertain requests: open
-- J665 Stop a hung connector: open
-- J666 Recover a broken transport: open
-- J667 Detect expired authorization: open
-- J668 Prevent cross-account cache hits: open
-- J669 Account for usage accurately: open
-- J670 Enforce shared spending limits: open
-- J671 Measure initial load: open
-- J672 Profile command latency: open
-- J673 Speed up project search: open
-- J674 Limit activity rendering: open
-- J675 Control animation workload: open
-- J676 Respect reduced motion: open
-- J677 Reduce repeated polling: open
-- J678 Bound queue concurrency: open
-- J679 Track memory usage: open
-- J680 Optimize large previews: open
-- J681 Verify date handling: open
-- J682 Prevent duplicate triggers: open
-- J683 Restore interrupted jobs: open
-- J684 Recover from Mac sleep: open
-- J685 Reconcile timer state: open
-- J686 Handle offline edits: open
-- J687 Respond to storage exhaustion: open
-- J688 Recover a damaged index: open
-- J689 Test backup restoration: open
-- J690 Preserve cancellation across restart: open
-- J691 Test emergency stop: open
-- J692 Coordinate multiple workers: open
-- J693 Verify agent handoffs: open
-- J694 Exercise partial success: open
-- J695 Test keyboard navigation: open
-- J696 Check screen reader announcements: open
 - J697 Run browser and native parity checks: open
-- J698 Verify installation rollback: open
 - J699 Detect performance regressions: open
 - J700 Produce a reproducible release report: open
 - X01 Point at anything: open
-- X02 A mission you can rewind: open
-- X03 Build a small app from my question: open
 - X04 Change direction without starting over: open
 - X05 Memory of what I showed you: open
 - X06 Focused desktop assistance: open
@@ -456,7 +106,6 @@ Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 04:15. Proven =
 - X14 Inbox that builds projects: open
 - X15 Client promise detector: open
 - X16 Site build with a synthetic customer: open
-- X17 Design comparison room: open
 - X18 Call assistant with a live brief: open
 - X19 Agency experiment lab: open
 - X20 Revenue path from first contact to payment: open
@@ -468,7 +117,6 @@ Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 04:15. Proven =
 - X26 Independent critique with evidence: open
 - X27 Provider comparison with a real scoreboard: open
 - X28 Offline continuity: open
-- X29 The daily change report: open
 - X30 A queue of decisions with previews: open
 - X31 The personal automation audit: open
 - X32 A morning report that opens the work: open
