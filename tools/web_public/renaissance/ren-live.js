@@ -232,11 +232,13 @@ export function model(raw, nowS) {
   const K7ID = { mffu50k_eval: 'lit' }, have = new Set(out.accounts.map((a) => a.id));   // a slot that never traded (not bought) has no clock
   const BID = { zlarior: 'lit', atlas: 'atlas', rapid1: 'rapid', rapid2: 'rapid2', fresh25: 'b25k_2' };   // a stopped bot's post drops the other accounts: the last report still counts them
   for (const b of paper || !lite ? lastRows : []) if (BID[b.key]) have.add(BID[b.key]);
-  const k7 = arr(obj(obj(lite).k7).a).filter((a) => isObj(a) && a.hard && a.hard >= today && have.has(K7ID[a.id] || String(a.id)));
+  const k7 = arr(obj(obj(lite).k7).a).filter((a) => isObj(a) && a.hard && a.hard >= today && have.has(K7ID[a.id] || String(a.id))).map((a) => ({ ...a }));
   /* 12-25 (Home said '1 account needs a trade by Monday' with 2 due): with no post at all (the PC off past 12 h) the clocks come from the week
      file (nq/week_review.json weeks[].clock, the source the Accounts page falls back on). A post's own row wins. */
   const nmKey = (s) => { const n = String(s || '').toLowerCase(); return /atlas/.test(n) ? 'atlas' : /rapid/.test(n) ? (/#\s*2|rapid\s*2/.test(n) ? 'rapid2' : 'rapid') : /25k/.test(n) ? 'b25k_2' : 'lit'; };
   const seen7 = new Set(k7.map((a) => nmKey(a.nm || a.id))), wk7 = arr(obj(R.review).weeks).find((w) => isObj(w) && arr(w.clock).length);
+  /* 12-29 (Home said '3 accounts need a trade by Tue' after all five were traded by hand with the PC off): the week file's row wins when its trade is newer */
+  for (const a of k7) { const c = arr(obj(wk7).clock).find((x) => isObj(x) && nmKey(x.name) === nmKey(a.nm || a.id)); if (c && /^\d{4}-\d{2}-\d{2}$/.test(String(c.hard)) && c.hard > a.hard && String(c.last_fill || '9') <= today) { a.hard = c.hard; a.act = ''; } }
   for (const c of wk7 ? wk7.clock : []) {
     const k = isObj(c) ? nmKey(c.name) : ''; if (!k || seen7.has(k) || !/^\d{4}-\d{2}-\d{2}$/.test(String(c.hard)) || c.hard < today || String(c.last_fill || '') > today) continue;
     seen7.add(k); k7.push({ id: k, nm: String(c.name), hard: c.hard, act: '', on: c.on === true });
@@ -306,8 +308,8 @@ export async function load(early) {
     try { lite = await Promise.race([F.fetchLatest({ feedUrl: ROOT + 'status_feed.json' }), new Promise((r) => setTimeout(() => r(null), 6000))]); } catch (e) { lite = null; }
     if (lite && home && typeof F.overlayHome === 'function') { try { h = F.overlayHome(home, lite, Date.now() / 1000); } catch (e) { h = home; } }
   }
-  // the week file (58 kB) only when the post carries no 7-day clocks
-  const review = !arr(obj(obj(lite).k7).a).length ? await getJSON('nq/week_review.json', 6000) : null;
+  // the week file (58 kB) only when the post carries no 7-day clocks, or one of them is not fine (a trade by hand is only in the week file: the bot's own record misses it)
+  const review = !arr(obj(obj(lite).k7).a).length || arr(lite.k7.a).some((a) => isObj(a) && a.lvl !== 'ok') ? await getJSON('nq/week_review.json', 6000) : null;
   if (feed && typeof early === 'function') { try { early({ home: h, lite, money, dec, news, off, board, review, bars: [] }); } catch (e) { /* the full fill below still runs */ } }
   const bars = feed ? await Promise.race([liveBars(feed), new Promise((r) => setTimeout(() => r([]), 7000))]) : [];
   return { home: h, lite, money, dec, news, off, board, review, bars };

@@ -65,7 +65,8 @@ function mount(cv, opts = {}) {
   function aim() {
     cw = cv.clientWidth || innerWidth; ch = cv.clientHeight || innerHeight; const m = jm(), hud = D.getElementById('rxHud'), hb = hud ? hud.offsetTop + hud.offsetHeight : 0; if (hb) hudB = hb;
     const top = Math.max(pad.top, wide ? 0 : hudB) + 6, bot = Math.max(top + 160, ch - (m === 'home' || m === 'think' ? pad.bottom : 300) - 6), z = bot - top; if (m === 'home') room4 = z;
-    const home = wide ? cl(Math.min(z * .94, cw * .4), 260, 640) : cl(Math.min(z * .635, cw * .655), 130, 460); if (!base || Math.abs(home - base) > base * .12) { base = Math.round(home); coreBox.style.width = coreBox.style.height = base + 'px'; coreBox.style.margin = `${-base / 2}px 0 0 ${-base / 2}px`; }
+    // October 7: the reactor fills the phone, the parts stand left and right of it
+    const home = wide ? cl(Math.min(z * .94, cw * .4), 260, 640) : first() ? cl(Math.min(z * .635, cw * .655), 130, 460) : cl(Math.min(z * .86, cw * .75), 130, 460); if (!base || Math.abs(home - base) > base * .12) { base = Math.round(home); coreBox.style.width = coreBox.style.height = base + 'px'; coreBox.style.margin = `${-base / 2}px 0 0 ${-base / 2}px`; }
     T.x = cw / 2; T.o = 1; T.p = 0; T.f = 1;
     if (front && m !== 'think' && m !== 'home') { T.y = pad.top + (wide ? 66 : 38); T.d = wide ? 190 : 128; T.o = 0; T.p = 1; T.f = .35; }
     else if (m === 'answer' || m === 'mon') { const h = ch * .4 - pad.top; T.y = pad.top + h * .5; T.d = Math.min(home, h * 1.05); T.o = 0; T.f = .5; }
@@ -114,7 +115,7 @@ function mount(cv, opts = {}) {
   /* the parts, circling (a phone) */
   function circle() {
     const r = ring(), n = chips.length, b = out(boot); orbit.style.opacity = S.o.toFixed(3); orbit.classList.toggle('live', S.o > .7 && jm() === 'home'); if (S.o < .01) return;
-    chips.forEach((c, i) => { const a = -Math.PI / 2 + Math.PI / n + i * TAU / n + spin; c.x = S.x + Math.cos(a) * r.x * b; c.y = S.y + Math.sin(a) * r.y * b; c.e.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) translate(-50%,-50%) scale(${(.4 + .6 * b).toFixed(3)})`; });
+    chips.forEach((c, i) => { const a = -Math.PI / 2 + Math.PI / n + i * TAU / n + (first() ? spin : 0), q = Math.cos(a), k = first() || Math.abs(q) > .6 ? q : Math.sign(q) * .62; c.x = S.x + k * r.x * b; c.y = S.y + Math.sin(a) * r.y * b; c.e.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) translate(-50%,-50%) scale(${(.4 + .6 * b).toFixed(3)})`; });
   }
   /* the same parts as live screens left and right (a computer) */
   function hang() {
@@ -177,7 +178,7 @@ function mount(cv, opts = {}) {
   function build() {                                                  // the core of this look and, for October 7, its sky
   const mine = ++round, old = () => dead || mine !== round; coreBox.classList.remove('plain');
   if (first()) { import('./reactor-first.js?v=1').then((m) => { if (old()) return; core = m.mountFirst(coreBox, { still: STILL }); ready(); }).catch(() => { if (!old()) coreBox.classList.add('plain'); }); return; }
-  import('./reactor-scene.js?v=3').then((m) => { if (old()) return; sky = m.mountScene(view, coreBox); if (sky && !HOLD && Math.min(screen.width, screen.height) < 380) sky.quality(1); if (STILL || !on) later(); }).catch(() => { /* the flat sky stays */ });
+  import('./reactor-scene.js?v=4').then((m) => { if (old()) return; sky = m.mountScene(view, coreBox); if (sky && !HOLD && Math.min(screen.width, screen.height) < 380) sky.quality(1); if (STILL || !on) later(); }).catch(() => { /* the flat sky stays */ });
   import('../jarvis/core-visual.js?v=9').then((m) => {
     if (old()) return;
     core = m.mountCore(coreBox, { hud: true, design: design(), theme: THEME, effects: STILL ? 'off' : 'ultra', least: 'high', adapt: !HOLD });      // ?gpu=1 holds the quality (tests, pictures)

@@ -281,7 +281,7 @@ export function mountCore(el, opts) {
   // the ring itself: 120 ticks with a long one every 30 degrees, a band of light that sweeps round it; from the top, the left side fills with the
   // processor and the right side with the memory
   function hudRing(k, gb, stb) {
-    const r = S * 0.432, on = !!(pc && pc.on), cpu = on && pc.cpu !== null ? pc.cpu / 100 : 0, ram = on && pc.ram !== null ? pc.ram / 100 : 0, c0 = C[0], c1 = C[1], dim = col(c0, 0.20 * gb);
+    const r = S * (window.innerWidth < 700 ? 0.402 : 0.432), on = !!(pc && pc.on), cpu = on && pc.cpu !== null ? pc.cpu / 100 : 0, ram = on && pc.ram !== null ? pc.ram / 100 : 0, c0 = C[0], c1 = C[1], dim = col(c0, 0.20 * gb);
     circle(r + 3); g.lineWidth = 1; g.strokeStyle = col(c0, 0.20 * gb); g.stroke(); circle(r * 0.9); g.strokeStyle = col(c0, 0.12 * gb); g.stroke();
     const h = rot[6], n = tier ? 120 : 60;
     for (let i = 0; i < 12; i++) { g.beginPath(); g.arc(0, 0, r - 4, h - (i + 1) * 0.095, h - i * 0.095 + 0.004); g.lineWidth = S * 0.032; g.strokeStyle = col(c0, 0.42 * (1 - i / 12) * gb); g.stroke(); }
