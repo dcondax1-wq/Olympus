@@ -2777,7 +2777,7 @@ safe(() => {
   if (!u.searchParams.has('ask')) return;
   u.searchParams.delete('ask');
   history.replaceState(history.state, '', u.pathname + (u.searchParams.toString() ? '?' + u.searchParams.toString() : ''));
-  if (q) setTimeout(() => ask(q), 400);
+  if (/^(?:who|what|when|where|why|how|which|is|are|does|did|hello|hi)\b[^;,]*$/i.test(q) && !/\b(?:then|and)\b/i.test(q)) setTimeout(() => ask(q), 400); else if (q) $('#q').value = q;            // any page can hold a link to this one: only a question is answered by itself
 });
 
 // ------------------------------------------------------------------ voice out: his voice (say.js)

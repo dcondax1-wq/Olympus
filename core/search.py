@@ -61,7 +61,7 @@ def look(b, box):
 def contents(p):
     """(text, extra) of one file: extra says what could not be read"""
     e = p.suffix.lower()
-    if e in tools_mac.READS: return store.clean(p.read_text(encoding="utf-8", errors="replace")[:TEXT]), {}
+    if e in tools_mac.READS: return store.clean(store.words(p, TEXT)), {}
     if e in (".pdf", ".docx", ".xlsx", ".pptx") and p.stat().st_size < 60_000_000:
         try:
             b = p.read_bytes()

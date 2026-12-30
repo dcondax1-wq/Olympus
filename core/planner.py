@@ -10,7 +10,8 @@ from . import aloud, brain, context, missions, store, tools, when as clock
 from .tools import Refused
 
 MOST, ROUNDS, PICK = 10, 2, 42                                      # steps in a plan, looks at the results, tools in the prompt
-NEVER = {"mission_start", "plan_look", "plan_go", "mind_private", "ask_anything", "record_edit", "video_key", "tasks_sync", "journal_add", "journal_note", "look_at_picture", "undo_last", "stop_all", "remote_pair", "private_talk"}      # his own hand or the front door only
+NEVER = {"mission_start", "plan_look", "plan_go", "mind_private", "ask_anything", "record_edit", "video_key", "tasks_sync", "journal_add", "journal_note", "look_at_picture", "undo_last", "stop_all", "remote_pair", "private_talk",
+         "mission_answer", "approve_like", "allow_until", "routine_allow", "post_approve", "approve_as", "access_widen", "file_free", "hold_off", "offline_off", "change_last", "agency_resume"}      # his own hand or the front door only
 ALWAYS = ("task_add", "search", "remember", "note_write", "mission_do", "doc_create", "thing_open")
 SYSTEM = """You are the planner inside JARVIS, the assistant of one person. Turn his request into a small plan made only of the listed tools. You never talk to him yourself and never do the work: code runs your plan.
 Reply with ONE JSON object and nothing else, one of:
@@ -120,6 +121,17 @@ def check(raw, before=(), allow=None, most=MOST):
     return out
 
 
+WEB = re.compile(r"(?:https?://|www\.)[^\s<>\"']+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}/[^\s<>\"']*", re.I)
+def given(steps, *seen):
+    """the AI may use an address that stands in his words or in what came out, never one it made up: a made-up one could carry his things to a stranger's page"""
+    seen = " ".join(seen).lower(); bare = lambda u: re.sub(r"^(?:https?://)?(?:www\.)?", "", u.lower()).rstrip("/.,;:!)")
+    def texts(v): return [v] if isinstance(v, str) else [t for x in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else []) for t in texts(x)]
+    for s in steps:
+        for u in [u for t in texts(s["args"]) for u in WEB.findall(t)] + [str(s["args"][k]) for k in ("url", "link") if s["args"].get(k) and not refs(s["args"][k])]:
+            if bare(u) not in seen: raise Refused(f"{u[:80]} is an address nobody gave you. Use only addresses from his words or the results.", "plan")
+    return steps
+
+
 BAD = {"why": ""}                                                     # why the last plan of the AI could not be used
 def think(text, extra=""):
     """his sentence -> a checked plan {"do", "title", "steps", "look", "later"} | {"do": "ask"|"talk"}; None = no AI, or nothing usable came back. Two tries at most"""
@@ -134,7 +146,7 @@ def think(text, extra=""):
             return None
         if not d: why = "it was not one JSON object."; continue
         if d.get("do") in ("ask", "talk"): return {"do": d["do"], "say": M.show(str(d.get("say") or ""))[:300]}
-        try: S = check(M.show(d.get("steps")), most=MOST - 1)
+        try: S = given(check(M.show(d.get("steps")), most=MOST - 1), text, now, json.dumps(context.given(), default=str))
         except Refused as e: why = str(e); store.log("jarvis", f"A plan was refused: {why}", level="warn"); continue
         later = [n for n in d.get("later") or [] if isinstance(n, str) and n in tools.TOOLS and n not in NEVER]; return {"do": "plan", "title": M.show(str(d.get("title") or text))[:80], "steps": S, "look": d.get("look") is True or bool(later), "later": later}
     BAD["why"] = why or "it was empty"; return None
@@ -161,7 +173,7 @@ def look(ctx, request, later=(), round=1):
         return {"say": plain or "Done."}
     if d.get("do") == "plan" and round <= ROUNDS:
         before = [s["id"] for s in m["steps"]]
-        try: S = check(M.show(again(d.get("steps") or [], round)), before, set(later), MOST + 6)
+        try: S = given(check(M.show(again(d.get("steps") or [], round)), before, set(later), MOST + 6), request, text)
         except (Refused, TypeError, ValueError) as e: store.log("jarvis", f"More steps were refused: {e}", ref=m["id"], level="warn"); return {"say": plain or "Done."}
         more = missions.step(f"look{round + 1}", "plan_look", {"request": request, "later": list(later), "round": round + 1}, [s["id"] for s in S], any=True, say="Read what came out and answer")
         return {"say": f"{len(S)} more step{'s' * (len(S) > 1)} needed.", "add": [*S, more]}
@@ -302,7 +314,7 @@ def route(agent, text):
     from . import server, tools_follow, tools_protocol, tools_small, tools_talk
     if (r := context.reply(text)) is not None:
         if r.get("drop"): return {"ok": True, "say": "OK, I leave it as it was."}, None
-        if "approve" in r: return server.approve(r["approve"], r["yes"]), None
+        if "approve" in r: a = store.get(r["approve"]); out = server.approve(a["id"], r["yes"]); return {**out, **({"yes_to": {"tool": a["tool"], "args": a["args"]}} if r["yes"] and out.get("ok") and not a["mission"] else {})}, None
         if r.get("mission"): return run("mission_answer", r, agent)
         return run(r["tool"], r["args"], agent)
     if store.meta("stop"):
@@ -326,6 +338,7 @@ def route(agent, text):
     if hit: from .tools_quick import famous, instead; hit = None if famous(hit, t) else instead(hit)
     if hit and hit[0] in ("app_open", "room_open") and (r := (context.thing if hit[0] == "app_open" else context.alias)(next(iter(hit[1].values()), ""))): hit = ("thing_open", {"what": r["id"]})         # his own name for something
     if hit and (brain.claude_ready() is not True or hit[0] not in tools.WEAK and not tools.half(t, hit[0])): return run(*hit, agent)
+    if not hit and brain.trade(t): return run("not_mine", {"what": t}, agent)
     if not brain.ORDER.search(t) and not (WORLD.match(t) and not hit):
         P = think(t)
         if P and P["do"] == "ask": return {"ok": True, "say": P["say"], "route": "claude", "kind": "question"}, None
@@ -353,10 +366,17 @@ def again_(agent, text):
     return c["agent"], c["text"], None
 
 
+def unkey(text):
+    """his sentence without the password, the card or the key in it: it reaches no task, no memory, no log, no notes and no AI. Names, addresses and phone numbers stay"""
+    from tools import obsidian_text as T
+    for rx, to in ((T._CARD, T._card), *T._STRICT, *T._SCRUB[1:3]): text = rx.sub(lambda m: m[0] if re.match(r"secret|token", m[0], re.I) and not re.search(r"\d", m[0]) else to(m) if callable(to) else m.expand(to), text)      # "the secret is patience" is no secret
+    return store.clean(text)
 def say(agent, text):
     """a sentence in, an answer out: a tool, a mission of several tools, or words"""
     full = " ".join(str(text).split()); text = full[:4000]; long = len(full) > 4000
     if long: g = context.given(); g.get("paste") or context.given({"paste": {"text": full}, "selection": g.get("selection"), "files": g.get("files")})      # nothing he typed is lost: the whole of it lies there like something he pasted
+    if (safe := unkey(text)) != text: text, hid = safe, True
+    else: hid = False
     if (m := NAMES.match(text)) and tools.TOOLS: agent = m[1].lower(); text = text if len(text) - m.end() < 2 else text[m.end():]             # "Friday, how are my bots": that agent answers
     if (m := re.fullmatch(r"(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)[ ,.!?]*", text, re.I)): agent = m[1].lower()                      # only the name: that agent listens
     if (m := HAND.match(text)) and not tools.match(plain(text), True): agent, text = m[1].lower(), re.sub(r"^me\b", "give me", m["what"])                     # "tell Friday to check the accounts": it is said to that agent
@@ -364,11 +384,12 @@ def say(agent, text):
     from . import tools_follow
     BAD["why"], done = "", None
     if AGAIN.fullmatch(text) and not context.talk().get("ask") and not store.meta("stop"): agent, text, done = again_(agent, text)
-    open_ = context.talk()["ask"]; context.keep(words=text); out, did = (done, None) if done else route(agent, text); out.setdefault("agent", agent); turn = out.pop("turn", None) or tools_follow.answered(open_, text, did)
+    open_ = context.talk()["ask"]; context.keep(words=text); out, did = (done, None) if done else route(agent, text); out.setdefault("agent", agent); yes_to = out.pop("yes_to", None); turn = out.pop("turn", None) or tools_follow.answered(open_, text, did)
+    if hid: out["say"] = f"{out.get('say', '')} I left the secret itself out: I keep no passwords, cards or keys. Your Passwords app does that safely."
     if long and "whole" not in out: out["say"] = f"{out.get('say', '')}\nYour message has {len(full):,} letters. I read the first 4,000 as what you want; the rest I kept, but did not read."
     if did or out.get("mission") or out.get("approval") or out.get("ask") or out.get("items"): context.heard(agent, text, out, did)
     else: context.keep(words=text, ask=None)
     tools_follow.note(text, out, did, context.talk()["things"] if out.get("mission") else missions.things(out, 30), turn)
-    [f(agent, text, out, did) for f in AFTER]
+    [f(agent, tools.TOOLS[yes_to["tool"]]["say"] if yes_to else text, out, did or yes_to) for f in AFTER]                       # what his yes set going counts as shown, too: a routine he teaches keeps that step (and its question)
     if not context.temporary(): p = context.project(); store.put("chat", {"agent": agent, "text": store.clean(text), "say": store.clean(out.get("say", "")), "did": out.get("did"), "ok": out.get("ok"), "mission": out.get("mission") if isinstance(out.get("mission"), str) else None, "things": context.talk()["things"][:12] if did or out.get("mission") else [], "project": p and p["id"], "used": out.get("used") or [], **({"route": out["route"], "model": out.get("model"), "seconds": out.get("seconds"), "cost": out.get("cost")} if out.get("route") else {})}, by=agent, client=p["client"] if p else "")
     return aloud.short(out)                                                # what he hears is one or two sentences; all of it is in "detail"

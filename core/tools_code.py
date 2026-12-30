@@ -218,6 +218,9 @@ def begin(ctx, p, f, title, commit="HEAD"):
 def diff(t): f = path(t); git(f, "add", "-A"); return git(f, "diff", "--cached", "--no-ext-diff", "--no-textconv", t["base"])
 def mark(t): return hashlib.sha256(diff(t).encode()).hexdigest()[:20]
 def touched(t): f = path(t); git(f, "add", "-A"); return [l.split("\t")[-1] for l in git(f, "diff", "--cached", "--name-status", t["base"]).split("\n") if l]
+def bots(f, x):
+    """the trading bot's own code: my hands stay off it, in a trial copy too"""
+    p = pathlib.PurePosixPath(x).parts; return (pathlib.Path(f) / "trading_off.json").exists() and (p[0] in ("engine", "ninjatrader") or p[-1] in ("server.py", "trading_off.json") and len(p) == 1 or p[-1].startswith("live_model"))
 def change(t, L):
     """put small exact replacements into the trial, all or none"""
     f, new = path(t), {}
@@ -225,6 +228,7 @@ def change(t, L):
     for c in L:
         x, a, b = (str(c.get(k) or "") for k in ("file", "old", "new")) if isinstance(c, dict) else ("", "", ""); q = pathlib.PurePosixPath(x)
         if not x or q.is_absolute() or ".." in q.parts or any(M.NEVER.match(y) for y in q.parts) or q.suffix.lower() not in SRC or not (f / x).resolve().is_relative_to(f): raise Refused(f"The change wanted to touch {x or 'an unnamed file'}. That is not a source file of this project, so I touched nothing.", "denied")
+        if bots(f, x): raise Refused(f"{x} belongs to the trading bot. I do not change it.", "denied")
         now = new.get(x, body(f, x) if (f / x).is_file() else None)
         if now is None: new[x] = b if not a else None
         elif a and now.count(a) == 1: new[x] = now.replace(a, b)
@@ -365,6 +369,7 @@ def code_run(ctx, trial, mark):
 def code_take(ctx, trial, mark):
     t = store.get(trial); p = store.get(t["project"]); f = M.workspace(p); D = diff(t)
     if globals()["mark"](t) != mark or t["state"] != "good": raise Refused("That change is not the tested one any more, so your folder stays as it is.", "denied")
+    if x := next((x for x in touched(t) if bots(f, x)), ""): raise Refused(f"{x} belongs to the trading bot. I do not change it, so your folder stays as it is.", "denied")
     b = (D + "\n").encode(); subprocess_ok = subprocess.run(["git", "-C", str(f), "apply", "--check", "--whitespace=nowarn", "-"], input=b, capture_output=True, env=clean(GITENV)).returncode == 0
     if not subprocess_ok: raise Refused("Your folder has changed in the same lines since. I did not mix the two; the trial copy is still there.", "failed")
     git(f, "apply", "--whitespace=nowarn", "-", feed=b); store.put("trial", {"state": "taken"}, id=t["id"], by="owner"); [store.put("bug", {"status": "fixed"}, id=t["bug"])] if t.get("bug") else None

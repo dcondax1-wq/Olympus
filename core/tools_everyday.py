@@ -232,7 +232,7 @@ def bill(w): return next((r for k in ("bill", "task") for r in store.find(k, sco
 @tool("not_mine", "Say what stays with you: paying, sending, publishing, signing, deleting for good", ME, "read", {"what": T}, need=["what"])
 def not_mine(ctx, what):
     from . import brain
-    if brain.ORDER.search(what) or re.match(r"(?:buy|sell|short|long|close|arm)\b.*\b(?:\d+|nq|es|contracts?|bots?)\b", what, re.I) and re.search(r"\b[mn]?(?:nq|es)\b|contract|\bbots?\b", what, re.I): return {"say": "I never arm, place, size or close a trade: that stays with you."}
+    if brain.trade(what) or brain.ORDER.search(what) or re.match(r"(?:buy|sell|short|long|close|arm)\b.*\b(?:\d+|nq|es|contracts?|bots?)\b", what, re.I) and re.search(r"\b[mn]?(?:nq|es)\b|contract|\bbots?\b", what, re.I): return {"say": brain.NOT_MINE}
     v, rest = re.match(r"(\S+)\s*(.*)", what.lower()).groups(); W = [w for w in re.findall(r"[a-z]{3,}", rest) if w not in ("the", "bill", "for", "and", "this", "that", "everything", "all")]
     if v == "call":
         r = bill(W); return {"say": f"I cannot ring anybody. I have no number for {rest}." + (f" It is on your list: {r['title']}." if r else f" Say: remind me tomorrow at 9 to call {rest}."), "items": [r] if r else []}

@@ -141,7 +141,7 @@ def files(words, kinds, most=1):
     if len(out) < most: raise Refused(f"I need {n_(most, 'picture')} in a folder you approved." if most > 1 else f"I found no {'recording' if kinds == AUDIO else 'picture'}{' called ' + ' '.join(W) if W else ''} in the folders you approved. Put it there, or say its name.", "bad_input")
     return out[:most]
 def whole(r):
-    p = pathlib.Path(r["path"]); b = p.read_bytes()
+    p = pathlib.Path(r["path"]); b = store.part(p, 19_000_001)
     if len(b) > 19_000_000: raise Refused(f"{r['title']} is bigger than 19 MB. Give me a shorter one.", "limit")
     return p, b
 

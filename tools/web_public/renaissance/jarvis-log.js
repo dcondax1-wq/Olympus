@@ -8,6 +8,11 @@
  * Test: tests/test_w26_j-room.mjs (runs every BANK and HOURS question through the real JARVIS). */
 export const KEY = 'jarvis.log.v1', OFF = 'jarvis.log.off', MAX = 150, KEEP = 60, GAP = 45 * 60e3;
 const arr = (x) => (Array.isArray(x) ? x : []), str = (x, n) => String(x == null ? '' : x).trim().slice(0, n);
+/** the same words without a key, a password or a card number in them: nothing of that kind is kept on this device (the rules of core/planner.py unkey) */
+const KEYS = /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*|\b(?:sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|gsk_\w{20,}|[rs]k_(?:live|test)_\w{10,}|AIza[\w-]{30,}|AQ\.[\w-]{20,}|AKIA\w{16}|xox[abprs]-[\w-]{10,}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+)/g,
+  PASS = /\b(pass(?:word|code|phrase)|pin(?: code)?|(?:api|access|secret|private)[ _-]?key)((?: for [\w. ]{1,30}?)?\s*(?:\bis\b|\bwas\b|=|:)\s*["'`]?)(?!\[|(?:a|an|the|not|in|on|now|ok|okay|wrong|right|set|saved|gone|only|needed|missing|typed|kept|still|there|here|from|for|to|at|by|never|always|required|correct|invalid|expired|what|why|where|how|it|that|this|and|or|no|yes)\b)[^\s"'`,;]{4,}/gi;
+const luhn = (n) => n.replace(/\D/g, '').split('').reverse().reduce((s, x, i) => s + (i % 2 ? (x * 2 > 9 ? x * 2 - 9 : x * 2) : +x), 0) % 10 === 0;
+export const hide = (s) => String(s == null ? '' : s).replace(KEYS, '[hidden]').replace(PASS, '$1$2[hidden]').replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[hidden]').replace(/\b\d(?:[ -]?\d){12,18}\b/g, (n) => (luhn(n) ? '[hidden]' : n));
 const SKIP = /^(yes|no|yep|nope|ok(ay)?|stop|cancel|undo|mute|unmute|thanks?( you)?|(set ?up|turn (on|off)) (the )?(smart|ai).*)[.!?]*$/i;
 
 export function createLog(o) {
@@ -20,7 +25,7 @@ export function createLog(o) {
     keep(v) { try { if (v) st.removeItem(OFF); else st.setItem(OFF, '1'); } catch (e) { /* not kept */ } },
     list: () => load().slice(),
     add(x) {
-      const q = str(x && x.q, 200), a = str(x && x.a, 1500); if (!q || !a || SKIP.test(q) || !on()) return null; load();
+      const q = str(hide(x && x.q), 200), a = str(hide(x && x.a), 1500); if (!q || !a || SKIP.test(q) || !on()) return null; load();
       const links = arr(x.links).filter((l) => l && typeof l.href === 'string' && typeof l.label === 'string').slice(0, 2).map((l) => ({ href: l.href.slice(0, 200), label: l.label.slice(0, 40) }));
       const same = L.findIndex((y) => y.q.toLowerCase() === q.toLowerCase() && now() - y.t < 10 * 60e3); if (same >= 0) L.splice(same, 1);   // asked twice in ten minutes = one line, the newest answer
       const r = { i: now().toString(36) + (n++).toString(36), t: now(), q, a }; if (x.from) r.f = str(x.from, 120); if (links.length) r.l = links; L.unshift(r); L = L.slice(0, MAX); save(); return r;

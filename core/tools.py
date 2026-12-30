@@ -127,20 +127,17 @@ def stamp(name, args): return hashlib.sha256(json.dumps([name, args], sort_keys=
 
 def call(name, args=None, agent="jarvis", mission=None, step=None):
     """run a tool for an agent -> {"ok": True, "say", ...} | {"ok": False, "say", "kind"} | {"ok": False, "kind": "waiting", "approval": id}. Never raises."""
-    args = args or {}; t0 = time.time(); t = TOOLS.get(name); more = {}; used = None
+    args = args or {}; t0 = time.time(); t = TOOLS.get(name) if isinstance(name, str) else None; more = {}; used = None
     try:
         if store.meta("stop"): raise Refused("Everything is stopped. Release the stop first.", "stopped")
         if not t: raise Refused(f"There is no tool called {name}.", "bad_input")
         if isinstance(args, dict) and not set(args) - set(t["params"]): lack(t, args)
         check(t, args); [g(name, args, mission) for g in GUARDS]; s, why = state(t)
         if s != "ready": raise Refused(why, "not_ready")
-        if t["level"] == "ask" and not any(g(name, args, mission) for g in STANDING):
-            k = f"{mission or ''}:{stamp(name, args)}"; a = store.find("approval", limit=1, asked=k, spent=None)
-            if a and a[0]["status"] == "yes" and ((a[0].get("until") or 9e18) < time.time() or a[0].get("place", place(args)) != place(args)): store.put("approval", {"status": "void", "spent": time.time(), "why": "too late, or the file is another one now"}, id=a[0]["id"], by=agent); a = []
-            if not a: a = [store.put("approval", {"asked": k, "tool": name, "args": args, "say": t["say"], "status": "waiting", "agent": agent, "mission": mission, "step": step, "place": place(args)}, by=agent)]
-            if a[0]["status"] == "no": raise Refused("You said no to this one.", "denied")
-            if a[0]["status"] == "waiting": return {"ok": False, "kind": "waiting", "approval": a[0]["id"], "say": f"Waiting for your OK: {t['say']}"}
-            store.put("approval", {"spent": time.time(), "over": 0}, id=a[0]["id"], by=agent); used = a[0]["id"]            # spent before it runs: a crash can never run it twice on one yes; "over" stays 0 when nobody saw the end
+        if t["level"] == "ask":
+            with store.db():                                            # finding the yes and spending it is one step: two taps at the same moment, or a tap and a spoken yes, cannot both find it
+                used = claim(t, name, args, agent, mission, step)
+            if isinstance(used, dict): return used
         top = getattr(store._local, "touched", None) is None
         with store.touching() as changed: out = t["fn"]({"agent": agent, "mission": mission, "step": step}, **args) or {}
         out = {"ok": True, "say": "Done.", **out}; used and store.put("approval", {"over": time.time()}, id=used, by=agent)
@@ -153,6 +150,17 @@ def call(name, args=None, agent="jarvis", mission=None, step=None):
     store.log(agent, say, ref=mission, level="warn", tool=name, step=step, kind=kind); return {"ok": False, "kind": kind, "say": say, **more}
 
 
+def claim(t, name, args, agent, mission, step):
+    """the id of his yes, spent now | None (a standing yes covers it) | the answer that it still waits for him"""
+    if any(g(name, args, mission) for g in STANDING): return None
+    k = f"{mission or ''}:{stamp(name, args)}"; a = store.find("approval", limit=1, asked=k, spent=None)
+    if a and a[0]["status"] == "yes" and ((a[0].get("until") or 9e18) < time.time() or a[0].get("place", place(args)) != place(args)): store.put("approval", {"status": "void", "spent": time.time(), "why": "too late, or the file is another one now"}, id=a[0]["id"], by=agent); a = []
+    if not a: a = [store.put("approval", {"asked": k, "tool": name, "args": args, "say": t["say"], "status": "waiting", "agent": agent, "mission": mission, "step": step, "place": place(args)}, by=agent)]
+    if a[0]["status"] == "no": raise Refused("You said no to this one.", "denied")
+    if a[0]["status"] == "waiting": return {"ok": False, "kind": "waiting", "approval": a[0]["id"], "say": f"Waiting for your OK: {t['say']}"}
+    store.put("approval", {"spent": time.time(), "over": 0}, id=a[0]["id"], by=agent); return a[0]["id"]            # spent before it runs: a crash can never run it twice on one yes; "over" stays 0 when nobody saw the end
+
+
 def asked(name, args):
     """he says it again himself after a no: then it is asked again, not refused"""
     for a in store.find("approval", limit=5, asked=f":{stamp(name, args or {})}", status="no", spent=None): store.put("approval", {"spent": time.time()}, id=a["id"], by="owner")
@@ -160,6 +168,7 @@ def asked(name, args):
 
 def answer(approval, yes):
     """the owner's own tap; agents have no tool for this"""
-    a = store.get(approval)
-    if not a or a["kind"] != "approval" or a["status"] != "waiting": raise Refused("Nothing is waiting there.", "bad_input")
-    return store.put("approval", {"status": "yes" if yes else "no", "answered": time.time()}, id=approval, by="owner")
+    with store.db():
+        a = store.get(approval) if isinstance(approval, str) else None
+        if not a or a["kind"] != "approval" or a["status"] != "waiting": raise Refused("Nothing is waiting there.", "bad_input")
+        return store.put("approval", {"status": "yes" if yes else "no", "answered": time.time()}, id=approval, by="owner")

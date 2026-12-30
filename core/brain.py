@@ -22,6 +22,16 @@ FIND = re.compile(r"^\W*(?:please |jarvis,? )*(?:find|search(?: for)?|look up|wh
 SKIP = set("a an the my our your is are was of on in at to for and or about me i we you do does did what who when where which any all it that this with have has know".split())
 # never his hands: the same line renaissance answers go through (jarvis/now.js safe, jarvis/eyes.js noCall)
 ORDER = re.compile(r"^\W*(?:please |jarvis,? |hey |ok |can you |could you |go ahead and |lets |let's )*(?:(?:buy|sell|short|long|go (?:long|short)|flatten|re-?arm|arm|close out|exit)\b.*\b(?:trading|bots?|lit|atlas|zlarior|rapids?|accounts?|evals?|50k|25k|m?nq|m?es|contracts?|micros?|minis?|trades?|positions?)|(?:turn|switch|start|resume|enable|unpause)\b.*\b(?:trading|bots?|lit|atlas|zlarior)|(?:place|enter|open|put|set|move)\b.*\b(?:stop|target|limit|order|trade|position))\b", re.I)
+_M = r"(?:m?nq|m?es|nasdaq|futures|micros?|minis?|\d+ contracts?|lit|atlas|zlarior|rapids?|bots?|evals?)"
+TRADE = re.compile(r"^\W*(?:(?:please|jarvis|friday|edith|hey|ok|okay|yes|now|just|can you|could you|will you|would you|go ahead and|let's|lets|then|and|you may|i want you to|i need you to|(?:tell|ask|have|let) (?:friday|edith|jarvis|claude)(?: to)?)\b[, ]*)*(?:"
+                   rf"(?:buy|sell|short|long|scalp|go (?:long|short))\b(?=.*\b{_M}\b).*|(?:copy|mirror|follow|execute|enter|exit|take(?! (?:a |the )?notes?\b)|place|put in|get (?:me )?(?:in|out of|into))\b(?=.*\b(?:{_M}|trades?|signals?|positions?|(?:market|limit|stop) order|stop (?:at|loss)|(?:the|a) (?:long|short)$)).*|"
+                   r"(?:flatten|re-?arm|arm|disarm|unarm)\b(?!.*\b(?:alarm|chair|muscles?)\b).*|(?:close(?: out)?|exit|flip|reverse|double|hedge) (?:my |the |all |every |any |of |open )*(?:positions?|trades?|longs?|shorts?)\b.*|"
+                   r"(?:turn|switch|set|put|start|resume|enable|unpause|restart|activate|lift|end|unlock|allow|pause|stop)\b (?:the |my |all |both |live )*(?:trading|bots?|entries|lit|atlas|zlarior|keep-?alive)(?: (?:trading|bots?|pause|block|trades?))?(?: (?:on|off|back|again|up|now|live|today|tomorrow|until .+|for .+|please))*|"
+                   rf"(?:make|raise|increase|double|halve|change|lower|reduce|cut|set|move|widen|tighten)\b(?=.*\b(?:{_M}|contracts?|risk|positions?|trades?|ticks?|points?)\b) (?:the |my |our )*(?:\w+(?:'s)? )?(?:siz\w+|risk|contracts?|stops?|targets?|bots?)\b(?: (?:to|by|at|on|for) .+| bigger| smaller)?|(?:when|if|as soon as|once)\b.*\b(?:m?nq|m?es|nasdaq|price|market)\b.*\b(?:buy|sell|go long|go short|flatten|close it|get (?:in|out))\b.*|(?:type|send|say|enter) .*\b(?:arm live|live phrase|go live)\b.*)[.!]*$", re.I)
+NOT_MINE = "I never arm, place, size or close a trade: that stays with you."
+def trade(text):
+    """is this an order to touch a trade, a size or a trading bot? It gets one firm answer: no tool, no plan, and no AI that might say it was done"""
+    return bool(TRADE.match(text))
 HANDS = re.compile(r"\b(?:START_BOT|GO_LIVE\w*)\b|\b(?:live|your|the) phrase\b|\barm(?:ing)? (?:it|them|the|your|an?|all|atlas|zlarior)\b|\b(?:raise|increase|double|halve|change|lower|reduce|cut) (?:the |your )?(?:siz\w+|contracts?|micros?|risk)\b|\bplace (?:an? |the )?(?:order|trade)\b|(?:^|[:;,]\s*|\b(?:then|please|should|must|and)\s+)(?:buy|sell|enter|open|go)\s+(?:\d+|an?|one|long|short)\b[^.]*\b(?:M?NQ|order|trade|contracts?|micros?|minis?|position|long|short)\b", re.I)
 CALL = re.compile(r"\b(?:buy|sell|go(?:ing)? (?:long|short)|(?:take|enter|look(?:ing)? for|wait for) (?:an? |the )?(?:long|short|trade|entry|position)|(?:long|short) (?:here|now|from|at|above|below|entry|setup)|entry (?:at|near|above|below)|stop(?:[- ]loss)? (?:at|below|above)|take profit|price target|bullish setup|bearish setup)\b", re.I)
 MARKET = re.compile(r"\b(m?nq|m?es|nasdaq|futures|s&p|candles?|chart|day ?trad\w+|scalp\w*|my trades?)\b", re.I)
@@ -158,7 +168,7 @@ def ask(question, agent="jarvis", context=None):
     def out(r): return {**base, **r, "seconds": round(time.time() - t0, 1)}
     if not q: raise Refused("Ask me something.", "bad_input")
     if store.meta("stop"): raise Refused("Everything is stopped. Release the stop first.", "stopped")
-    if ORDER.search(q): return out({"route": "refused", "say": "I cannot do that. I never arm, place, size or close a trade: that stays with you.", "from": "The rule on this computer"})
+    if ORDER.search(q) or trade(q): return out({"route": "refused", "say": "I cannot do that. I never arm, place, size or close a trade: that stays with you.", "from": "The rule on this computer"})
     who = re.match(r"^\W*(?:please |jarvis,? )*(?:ask|use) (claude|chat ?gpt|gpt|openai)\b[\s:,]*(?:about |to |if |whether |for )?(.*)", q, re.I); q = who[2] if who and who[2] else q; img = c.get("image")
     if not img and not c.get("data") and not who:
         from . import tools_sim

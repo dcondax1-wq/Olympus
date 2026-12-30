@@ -17,7 +17,7 @@ CREATE TABLE log(n INTEGER PRIMARY KEY AUTOINCREMENT, at REAL, agent TEXT, what 
 CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE VIRTUAL TABLE words USING fts5(id UNINDEXED, text, tokenize='porter unicode61');
 """, "CREATE TABLE arrived(id TEXT PRIMARY KEY, at REAL, who TEXT, rev INTEGER);", "CREATE INDEX IF NOT EXISTS links_back ON links(b);"]                                                    # append only: entry n+1 upgrades a file made by entry n
-SECRET = re.compile(r"(sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AIza[\w-]{30,}|AQ\.[\w-]{20,}|xox[abprs]-[\w-]{10,}|AKIA\w{16}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|"
+SECRET = re.compile(r"(sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AIza[\w-]{30,}|AQ\.[\w-]{20,}|xox[abprs]-[\w-]{10,}|AKIA\w{16}|gsk_\w{20,}|[rs]k_(?:live|test)_\w{10,}|nfp_\w{20,}|GOCSPX-[\w-]{10,}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|"
                     r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)|(?i:(?:api[_-]?key|token|secret|password|authorization)[\"']?\s*[:=]\s*[\"']?(?:bearer\s+)?)[^\s\"',}]{8,})")
 _local, hush = threading.local(), False                   # hush: a temporary conversation is on, so the log says that something happened, not what
 
@@ -38,6 +38,10 @@ def nice(x, form):
     return re.sub(r"(?<![\d:])0(?=\d)", "", x.strftime(form))
 
 
+def part(p, most=80_000_000):
+    """the beginning of a file, at most this much: a film or a log of 6 GB is never pulled into memory"""
+    with open(p, "rb") as f: return f.read(most)
+def words(p, most): return part(p, most * 4).decode("utf-8", "replace")[:most]
 def clean(text):
     """the same text with every key, token and password blacked out: use it before anything is logged or leaves the machine"""
     return SECRET.sub("[hidden]", text) if isinstance(text, str) else json.loads(clean(json.dumps(text, default=str)))

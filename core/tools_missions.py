@@ -1,6 +1,6 @@
 """Missions by voice: change the plan while it runs, pause until something arrives, use it again, set times, watch for a reply, quiet hours. The work is in core/plans.py and core/missions.py."""
 import datetime as dt, pathlib, re, time
-from . import context, missions, plans, planner, store, tools
+from . import brain, context, missions, plans, planner, store, tools
 from .context import one
 from .tools import Refused, also, tool
 from .tools_core import iso, plain, when
@@ -210,6 +210,7 @@ def mission_copy(ctx, client, mission=""):
 def last_said(): return next((c["text"] for c in store.find("chat", limit=10) if not re.search(r"^(?:run|do|repeat|yes|no|go|every)\b", c["text"], re.I)), "")
 def steps_for(ctx, what):
     if m := re.match(r"(?:please )?remind me (?:to|that|about) (.+)$", what or "", re.I): return [missions.step("say", "remind_now", {"text": m[1].strip(" .")}, say=what)]
+    if any(brain.trade(p) for p, _ in planner.commands(what or "")): raise Refused(f"{brain.NOT_MINE} So nothing was set up.", "denied")
     P = planner.plan_of(ctx["agent"], what) if what else None
     if not P or P["do"] != "plan": raise Refused(f"I do not know how to do \"{what[:80]}\" by itself yet." if what else "What should run? Say it once, then say when.", "bad_input")
     return P["steps"] + ([missions.step("look1", "plan_look", {"request": what, "later": P["later"], "round": 1}, [s["id"] for s in P["steps"]], any=True, say="Read what came out")] if P["look"] else [])

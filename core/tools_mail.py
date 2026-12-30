@@ -277,10 +277,10 @@ def who_agreed(ctx, what=""):
 def pages(f):
     """[(page, text)] of a txt, md, docx or simple pdf, read as plain text; nothing in it is run"""
     k = f.suffix.lower()
-    if k in (".txt", ".md", ".csv", ".html"): s = f.read_text(encoding="utf-8", errors="replace"); return [(i + 1, p) for i, p in enumerate(s.split("\f"))]
-    if k == ".docx": return list(enumerate(docs.docx_read(f.read_bytes())["pages"], 1))
+    if k in (".txt", ".md", ".csv", ".html"): s = store.words(f, 3_000_000); return [(i + 1, p) for i, p in enumerate(s.split("\f"))]
+    if k == ".docx": return list(enumerate(docs.docx_read(store.part(f))["pages"], 1))
     if k == ".pdf":
-        out = [(i, p["text"]) for i, p in enumerate(docs.pdf_pages(f.read_bytes()), 1) if p["text"].strip()]
+        out = [(i, p["text"]) for i, p in enumerate(docs.pdf_pages(store.part(f)), 1) if p["text"].strip()]
         if not out: raise Refused(f"{f.name} holds pictures or a font I cannot read here. Open it and paste the text.", "bad_input")
         return out
     raise Refused(f"I cannot read {k or 'this kind of'} files yet. I read txt, md, docx and pdf.", "bad_input")
