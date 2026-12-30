@@ -178,7 +178,7 @@
   if (H.hasAttribute('data-oc') && !D.body) load('chrome.js?v=21', true);
   load('feel.js?v=17', api.kind === 'pop' || api.kind === 'tab');
   /* JARVIS on every page (anywhere.js keeps the list without him), in an idle moment */
-  function ask() { setTimeout(function () { (W.requestIdleCallback || setTimeout)(function () { load('../jarvis/anywhere.js?v=17'); }, { timeout: 3000 }); }, 700); }
+  function ask() { setTimeout(function () { (W.requestIdleCallback || setTimeout)(function () { load('../jarvis/anywhere.js?v=18'); }, { timeout: 3000 }); }, 700); }
   /* his work into his own Obsidian */
   if (!W.OLYMPUS_KEY && L.protocol !== 'file:') load('os/journal.js?v=1');
   if (D.readyState === 'complete') ask(); else W.addEventListener('load', ask);

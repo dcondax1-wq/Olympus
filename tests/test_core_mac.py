@@ -80,7 +80,7 @@ class AppsAndProjects(Base):
         self.assertFalse(m.BOTS.search("NinjaTrader 8") or m.BOTS.search("Alarm") or m.BOTS.search("Robotics Notes"))
         if not m.OS: self.assertEqual("not_ready", tools.call("app_open", {"app": "Notes"})["kind"])
     def test_words_reach_the_tools(self):
-        for s, n in {"open trading": "room_open", "open Spotify": "app_open", "focus for 25 minutes": "focus_start", "stop focus": "focus_stop", "how long is focus left": "focus_status", "find files about cedar": "file_search", "open the Cedar project": "project_open", "approve my Documents folder": "folder_approve", "how is my mac": "computer_stats"}.items(): self.assertEqual(n, (tools.match(s) or [None])[0], s)
+        for s, n in {"open trading": "room_open", "open Spotify": "app_open", "focus for 25 minutes": "focus_start", "stop focus": "focus_stop", "how long is focus left": "focus_status", "find files about cedar": "search", "open the Cedar project": "project_go", "approve my Documents folder": "folder_approve", "how is my mac": "computer_stats"}.items(): self.assertEqual(n, (tools.match(s) or [None])[0], s)
         for s in ("focus for 25 minutes on the proposal", "focus on the proposal for 25 minutes", "start a 25 minute focus on the proposal"): self.assertEqual(("focus_start", {"minutes": 25, "title": "the proposal"}), tools.match(s))
     def test_a_check_runs_only_after_the_yes_and_without_keys(self):
         self.open(); (self.w / "tests").mkdir(); (self.w / "tests/test_a.py").write_text("import os,unittest\nclass A(unittest.TestCase):\n  def test_a(self): self.assertNotIn('MY_API_KEY', os.environ)\n"); tools.call("project_save", {"title": "Cedar", "folder": str(self.w)}); a = {"project": "Cedar", "check": "python tests"}

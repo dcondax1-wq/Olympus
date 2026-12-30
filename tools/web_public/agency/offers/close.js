@@ -1,6 +1,7 @@
 // THE CLOSING ROOM, the page (wave 12-26, a-sales): Talk > Offer > Papers > Follow up, and Practice. Text only through textContent. It sends nothing.
 import * as C from './closecore.js?v=1';
 import * as Desk from '../portal/deskstore.js?v=2';
+import * as V from '../../jarvis/say.js';
 
 const KEY = 'agency.close.v1', $ = (id) => document.getElementById(id), today = () => C.ymd(new Date());
 const el = (tag, at, ...kids) => {
@@ -213,7 +214,7 @@ function practice() {
   const r = dr.res, tried = new Set(S.hist.map((h) => h.id)), avg = tried.size ? Math.round([...tried].reduce((a, id) => a + last(id).n, 0) / tried.size) : 0;
   const best = () => el('div', { class: 'better' }, el('span', { class: 'they', text: 'One good way to say it' }), el('p', { text: o.best }), el('small', { text: o.why }));
   return el('div', { class: 'prac' }, el('div', {}, el('p', { class: 'they', text: 'They say' }), el('h2', { class: 'said', text: o.say }),
-    'speechSynthesis' in window ? el('button', { class: 'link', type: 'button', text: 'Hear it', onclick: () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(o.say); u.lang = 'en-US'; speechSynthesis.speak(u); } }) : null,
+    el('button', { class: 'link', type: 'button', text: 'Hear it', onclick: () => { V.unlock(); V.say(o.say, { force: true, lights: false, voice: 'ray' }); } }),            // the customer's voice, not JARVIS's
     el('div', { style: 'margin-top:12px' }, ans),
     r && el('div', { id: 'res', role: 'status' }, el('p', { class: 'sc' }, el('b', { text: r.total }), el('span', { text: C.verdict(r.total) })), el('ul', { class: 'chk' }, r.checks.map((c) => el('li', {}, mark(c.ok), el('span', {}, c.t, !c.ok && el('small', { text: c.tip })), el('em', { text: (c.ok ? c.pts : 0) + ' of ' + c.pts }))))),
     r && best(),

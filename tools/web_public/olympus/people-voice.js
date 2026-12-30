@@ -1,18 +1,15 @@
 // PEOPLE OF OLYMPUS, the voices (2026-11-11, owner: "characters I can see, talk to, they talk and show work").
-// Every person speaks with their OWN stable voice, made from their id: a phone voice of their own (Web Speech), a pitch, a rate and a timbre.
-// Free and on this phone only: the iPhone's own voices through Jarvis's speaker (../jarvis/tts.js: the iPhone unlock, watchdogs, chunks) and Jarvis's
-// natural-speech layer (../jarvis/prosody.js: numbers said as words); Kokoro (Jarvis's on-device neural voice) only when the owner already downloaded it
-// in Jarvis. No voice at all on this device: a soft murmur synthesised here with WebAudio (our own sound: a few warm vowel blips, nothing copied),
+// Every person speaks with their OWN stable voice, made from their id: one of the voices made on this device (../jarvis/say.js, the one way Olympus
+// speaks), a rate and a timbre. Before that voice is here: a soft murmur synthesised with WebAudio (our own sound: a few warm vowel blips, nothing copied),
 // and the words still appear as captions in the speech bubble. Voice is OFF until the owner turns it on (one tap, remembered: olympus.people.speak).
 //
 // Pure (node-tested):
-//   voiceProfile(person)          -> { seed, gender, pitch, rate, timbre: { hz, formant, breath, wave }, kokoro, pick }   (the same every time)
-//   pickVoice(list, profile)      -> one SpeechSynthesisVoice of the phone's English voices for this person (stable for the same list) | null
+//   voiceProfile(person)          -> { seed, gender, pitch, rate, timbre: { hz, formant, breath, wave }, speaker, pick }   (the same every time)
 //   visemes(text, { rate })       -> { ms, words: [{ i, text, c0, c1, t0, t1 }], keys: [{ t, v, a }] }   (a mouth timeline estimated from the text)
 //   frameAt(tl, ms)               -> { v, a, w }   the mouth shape (viseme), how open (0..1) and the word at that moment
 //   wordAtChar(tl, charIndex)     -> the word a speech boundary event points at
 // Runtime:
-//   const V = createVoice({ storage, synth, AudioContext })
+//   const V = createVoice({ storage, say, AudioContext })
 //   V.on() / V.set(bool) / V.unlock() (inside a tap: iPhone)     V.speak(person, text, { onstart, onword(i, n), onend }) -> { said, tl, engine, clock(), cancel(), done }
 //   V.stop()     drive(fig, frame, P3)  moves a 3D figure's mouth (Figure API v2 setMouth when there, else the mouth mesh)
 // iPhone Safari 16: plain ES2020, no lookbehind, no optional chaining, no .at().
@@ -20,8 +17,7 @@ import { seedOf, rng, isObj, num } from './people-core.js';
 
 export const VOICE_KEY = 'olympus.people.speak';
 export const VISEMES = ['rest', 'A', 'E', 'O', 'U', 'M', 'F', 'L', 'S', 'K'];
-export const KOKORO_VOICES = ['af_heart', 'af_bella', 'af_nicole', 'bf_emma'];
-const KOKORO_FLAG = 'jarvis.kokoro.ready';
+export const SPEAKERS = { m: ['edwin', 'reuben', 'hugh'], f: ['bryony', 'denise', 'tina'] };      // ../jarvis/voices/voices.js
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r2 = (v) => Math.round(v * 100) / 100;
 
@@ -42,23 +38,7 @@ export function voiceProfile(person) {
   const rate = r2(clamp(baseRate + (TEMPO[p.temperament] || 0), 0.86, 1.14));
   const hz = Math.round(gender === 'm' ? 100 + r() * 50 : gender === 'f' ? 180 + r() * 60 : 140 + r() * 40);
   const timbre = { hz, formant: r2(0.85 + r() * 0.3), breath: r2(0.04 + r() * 0.08), wave: seed % 3 === 0 ? 'sine' : 'triangle' };
-  return { seed, gender, pitch, rate, timbre, kokoro: gender === 'f' ? KOKORO_VOICES[seed % KOKORO_VOICES.length] : null, pick: seed % 997 };
-}
-
-const NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|junior|princess)\b/i;
-const MALE_V = /\b(daniel|alex|tom|aaron|arthur|oliver|rishi|gordon|lee|evan|nathan|malcolm|george|jamie|guy|ryan|david|mark|christopher|eric|roger|steffan|thomas|fred|ralph|male)\b/i;
-const FEMALE_V = /\b(ava|zoe|allison|samantha|female|aria|jenny|sonia|libby|michelle|emma|ana|natasha|clara|serena|kate|susan|stephanie|evelyn|nicky|tessa|moira|karen|fiona|veena|catherine|isha|hazel|zira|heera|victoria|kathy|vicki|martha|nora)\b/i;
-const quality = (v) => { const id = String(v.name || '') + ' ' + String(v.voiceURI || ''); return (/premium/i.test(id) ? 3 : /enhanced|neural|natural/i.test(id) ? 2 : 1) - (/compact/i.test(id) ? 0.5 : 0) + (/^en[-_]us/i.test(String(v.lang || '')) ? 0.2 : 0); };
-/** one of the phone's English voices for this person: the same gender when the phone has one, the better voices first, the seed picks among the best six */
-export function pickVoice(list, profile) {
-  const all = (Array.isArray(list) ? list : []).filter((v) => v && /^en([-_]|$)/i.test(String(v.lang || '')) && !NOVELTY.test(String(v.name || '')));
-  if (!all.length) return null;
-  const g = profile && profile.gender, of = (re) => all.filter((v) => re.test(String(v.name || '')));
-  let pool = g === 'm' ? of(MALE_V) : g === 'f' ? of(FEMALE_V) : [];
-  if (!pool.length) pool = all;
-  pool = pool.slice().sort((a, b) => quality(b) - quality(a) || (String(a.name) < String(b.name) ? -1 : String(a.name) > String(b.name) ? 1 : 0));
-  const top = pool.slice(0, 6);
-  return top[((profile && profile.pick) || 0) % top.length];
+  return { seed, gender, pitch, rate, timbre, speaker: SPEAKERS[gender === 'f' ? 'f' : 'm'][seed % 3], pick: seed % 997 };
 }
 
 // ------------------------------------------------------------------------------------------------ the mouth timeline
@@ -162,16 +142,12 @@ export function pose(fig, name, P3) {
 // ------------------------------------------------------------------------------------------------ the runtime
 const safe = (f, d) => { try { return f(); } catch (_) { return d; } };
 let JV = null;
-function jarvisVoice() {                                     // Jarvis's speaker + natural-speech layer, loaded the first time someone speaks
-  if (!JV) JV = Promise.all([import('../jarvis/tts.js'), import('../jarvis/prosody.js')]).then((m) => ({ tts: m[0], pro: m[1] }), () => null);
-  return JV;
-}
+const jarvisVoice = () => JV || (JV = import('../jarvis/say.js').catch(() => null));                 // loaded the first time someone speaks
 export function createVoice(opts) {
   const o = opts || {}, g = typeof window !== 'undefined' ? window : {};
   const store = o.storage !== undefined ? o.storage : safe(() => g.localStorage, null);
-  const synth = o.synth !== undefined ? o.synth : ('speechSynthesis' in g ? g.speechSynthesis : null);
   const AC = o.AudioContext !== undefined ? o.AudioContext : (g.AudioContext || g.webkitAudioContext || null);
-  let ac = null, cur = null, kokoro = null;
+  let ac = null, cur = null, mouth = null;                    // mouth = say.js once it is here
   const on = () => safe(() => store.getItem(VOICE_KEY) === '1', false);
   function set(v) { safe(() => store.setItem(VOICE_KEY, v ? '1' : '0')); if (!v) stop(); return on(); }
   const SFX = () => (o.sfx !== undefined ? o.sfx : g.OLYMPUS_SFX) || null;            // the shared sound engine (docs/SOUND_API.md): ducking + the voices bus
@@ -181,12 +157,10 @@ export function createVoice(opts) {
   const duck = (on) => { const S = SFX(); if (!S || typeof S.speaking !== 'function') return; if (on) { ducked++; safe(() => S.speaking(true)); } else if (ducked > 0) { ducked--; safe(() => S.speaking(false)); } };
   /** call inside a tap: lifts the iPhone's tap-only rule for speech and audio */
   function unlock() {
-    audio();
-    if (synth && typeof g.SpeechSynthesisUtterance === 'function') safe(() => { const u = new g.SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); });
-    jarvisVoice();
+    audio(); if (mouth) mouth.unlock();
+    if (o.say === undefined && AC) jarvisVoice().then((m) => { mouth = m; if (m) m.ready(); });
   }
-  const voices = () => safe(() => (synth ? synth.getVoices() || [] : []), []);
-  const kokoroReady = () => safe(() => store.getItem(KOKORO_FLAG) === '1', false);
+  if (o.say) mouth = o.say;
 
   // the murmur: one soft vowel blip per mouth key, a little formant filter, quiet. Our own sound for "no voice on this device".
   function murmur(prof, tl, at0) {
@@ -233,37 +207,16 @@ export function createVoice(opts) {
     cur = H;
     if (!shown) { setTimeout(() => end(false), 0); return H; }
     if (!on() && !hd.force) { H.engine = engine = 'captions'; setTimeout(() => timed(), 0); return H; }      // voice off: the words still come word by word (captions)
-    const vs = voices(), hasPhone = synth && typeof g.SpeechSynthesisUtterance === 'function' && vs.length;
-    if (!hasPhone && !kokoroReady()) {                       // no voice here: the murmur + captions
-      H.engine = engine = AC ? 'murmur' : 'captions';
-      setTimeout(() => { if (done) return; stopper = murmur(prof, tl, 0); timed(); }, 0);
-      return H;
-    }
-    jarvisVoice().then((J) => {
-      if (done || cur !== H) return;
-      if (!J) { H.engine = engine = 'murmur'; stopper = murmur(prof, tl, 0); timed(); return; }
-      const v = pickVoice(vs, prof);
-      const useKokoro = kokoroReady() && prof.kokoro;
-      const sp = J.tts.createSpeaker({ synth, storage: store, voices: () => (v ? [v] : voices()), cfg: () => ({ voice: v ? v.name : '', rate: prof.rate, pitch: prof.pitch }),
-        prosody: J.pro.createProsody({ switches: { numbers: true, conversational: true } }),
-        cloud: useKokoro ? () => {
-          if (!kokoro) kokoro = import('../jarvis/kokoro-engine.js').then((k) => k.createKokoro({ storage: store }), () => null);
-          return { key: 'device', id: 'kokoro', voice: prof.kokoro, maxChars: 400, timeoutMs: 20000, synth: (t, so) => kokoro.then((k) => { if (!k) throw new Error('no kokoro'); return k.synth(t, { voice: prof.kokoro, speed: prof.rate, signal: so && so.signal }); }) };
-        } : null });
-      stopper = { stop: () => sp.cancel() };
-      const said = sp.speak(shown, {
-        onengine: (id) => { H.engine = engine = id === 'kokoro' ? 'kokoro' : 'phone'; },
-        onstart: () => { begin(); },
-        onboundary: (ci) => { begin(); const w = wordAtChar(tl, ci), want = tl.words[w] ? tl.words[w].t0 : 0, now = H.clock(); if (want > now || now - want > 700) shift += want - now; word(w); },
-        onstall: () => { if (done) return; H.engine = engine = 'captions'; start = 0; timed(); },
-        onend: () => end(false) });
-      if (said && said.text && said.text !== shown) { H.said = said.text; tl = H.tl = visemes(said.text, { rate: prof.rate }); }
-      timer = setTimeout(() => { if (!start && !done) { H.engine = engine = 'captions'; timed(); } }, 3500);         // nothing started at all: captions alone
-    });
+    const low = () => { H.engine = engine = AC ? 'murmur' : 'captions'; setTimeout(() => { if (done) return; stopper = murmur(prof, tl, 0); timed(); }, 0); };
+    if (!mouth) { low(); return H; }                          // his voice is not here yet: the murmur + captions
+    H.engine = engine = 'voice';
+    const said = mouth.say(shown, { voice: prof.speaker, speed: prof.rate, force: true, quiet: true, lights: false, onstart: begin,
+      onword: (w, k) => { begin(); const want = tl.words[k] ? tl.words[k].t0 : 0, now = H.clock(); if (want > now || now - want > 700) shift += want - now; word(k); },
+      onend: (x) => { if (done) return; if (x.why === 'end' || x.why === 'stop') end(x.why === 'stop'); else { start = 0; low(); } } });
+    stopper = { stop: () => said.stop() };
     return H;
   }
   function stop() { if (cur) cur.cancel(); cur = null; }
-  return { on, set, unlock, speak, stop, voices, profile: voiceProfile, speaking: () => !!cur, kokoro: kokoroReady,
-    describe(person) { const p = voiceProfile(person), v = pickVoice(voices(), p); return v ? v.name + ' · pitch ' + p.pitch + ' · rate ' + p.rate : (AC ? 'a soft murmur (no voice on this device)' : 'captions only'); } };
+  return { on, set, unlock, speak, stop, profile: voiceProfile, speaking: () => !!cur, describe: (person) => { const p = voiceProfile(person); return p.speaker + ' · rate ' + p.rate; } };
 }
 export default createVoice;

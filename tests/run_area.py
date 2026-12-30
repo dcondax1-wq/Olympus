@@ -79,7 +79,7 @@ AREAS["jarvis"].append("jarvis_fx")  # owner 2026-11-20 "3D, effects, no gold": 
 AREAS["jarvis"].append("jarvis_money_answers")  # lead QA 2026-11-21: the 60 money questions, live + PC-silent
 AREAS["jarvis"].append("jarvis_daytruth")       # h7-voice 2026-12-02: "how did we do today" = NinjaTrader's numbers (bots.js ntDay + Siri shortcut)
 AREAS["jarvis"].append("jarvis_hud")      # night-jarvis 2026-12-13: the HUD (core, rings, live arcs) on /jarvis/ and the JARVIS tab, reduced motion, ?q=
-# owner 2026-12-25, the supercomputer: node tests/test_jarvis_super.cjs (a real browser), node tests/test_jarvis_vault.mjs
+# 2026-12-30, one JARVIS: node tests/test_jarvis_reactor.cjs, test_jarvis_notes.cjs (his Obsidian in Settings; real browsers), node tests/test_jarvis_vault.mjs
 AREAS["jarvis"].append("jarvis_30")   # team wave 12-25 (t-jarvis): 30 likely questions answered while the PC is off
 AREAS["jarvis"].append("jarvis_answers")  # night-jarvis 2026-12-13: the 189-question bank (both pages, the exact number + an Open <page> link, >= 95%)
 AREAS["olympus"].append("pulse")         # day-arenas 2026-11-20: the shared prop-trader cards in the main apps (olympus/pulse.js), CLS 0, light + dark
@@ -156,7 +156,7 @@ AREAS["pc"].append("obsidian_brain")    # night-obsidian 2026-11-20: ZEUS Brain,
 AREAS["pc"].append("obsidian_push")     # day-1215-obsidian: ZEUS Brain to the private obsidian-vault repo the iPhone clones + the owner's phone notes back (tools/obsidian_push.py)
 AREAS["pc"].append("obsidian_world")    # day-1220-brain: markets (Scout + hubs), findings, business notes + brain_summary.json (tools/obsidian_world.py)
 AREAS["pc"].append("obsidian_claude")   # night-1225: Claude's side of the private vault (tools/obsidian_claude.py) + the new parts in ZEUS Brain (tools/obsidian_parts.py)
-AREAS["pc"].extend(["obsidian_chat", "core_journal"])     # night-1229: every Claude Code chat -> his private vault (tools/obsidian_chat.py, the hooks), the shared scrub (tools/obsidian_text.py), the journal (core/journal.py). Browser: node tests/test_os_journal.cjs (renaissance/os/journal.js + the Obsidian screen)
+AREAS["pc"].extend(["obsidian_chat", "core_journal", "pocket_private"])     # night-1229: every Claude Code chat -> his private vault (tools/obsidian_chat.py, the hooks), the shared scrub (tools/obsidian_text.py), the journal (core/journal.py). Browser: node tests/test_os_journal.cjs (renaissance/os/journal.js + the Obsidian screen)
 AREAS["pc"].append("tickrec_cs")       # day-ofprogram 2026-11-23: LE_TickRec.cs backfill (mcs + fake history server) + autopilot
 AREAS["pc"].append("pull_robust")     # h5-pullrobust 2026-12-02: data_pull --nightly / --live-only (the PC chart posts -> data/pc_live), pull_status.json
 AREAS["pc"].append("datapull_catchup")   # night-1215-datapull: --catchup (late answers, open-ask reuse), --commit-data, bars_fresh

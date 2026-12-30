@@ -1,29 +1,22 @@
 """Jarvis the personal assistant (owner 2026-11-03: "my own personal assistant that I can tell anything. ANYTHING. And it responds
 with a voice that doesn't sound like a bot. Should be a female voice."): tools/web_public/jarvis/assistant.js (facts, reminders,
-to-dos, notes, maths, the persona) and tts.js (the voice), with brain.js and memory.js, driven in node on a mocked clock
-(America/New_York) and a mocked Groq API, then the shell's hooks in Chromium:
-  a. the files: both parse as ES modules, Safari 16 safe (no lookbehind, no ?? / ?.), no imports; assistant.js has no network,
-     tts.js talks only to api.groq.com (the optional cloud voice)
+to-dos, notes, maths, the persona), with brain.js and memory.js, driven in node on a mocked clock
+(America/New_York) and a mocked Groq API, then the shell's hooks in Chromium (his voice itself: tests/test_say.cjs):
+  a. the file parses as an ES module, Safari 16 safe (no lookbehind, no ?? / ?.), no imports, no network
   b. memory: "my mom's birthday is March 3" kept and recalled ("when is my mom's birthday", "what did I tell you about Sam",
      "what do you know about me"); the same subject replaced; "forget ..."; a password / key / card number refused and never
      kept; "what's my balance" is not taken (the brain answers)
   c. reminders on a mocked clock: "at 5" at 10:50 AM = 5 PM today, "in 20 minutes", "tomorrow at 9am", "on friday", "tonight";
      due() fires each once, oldest first, a missed one marked late; no time = the to-do list; cancel
   d. to-dos, notes, maths and money ("15% of 2,300", "split $120 four ways", "45 x 12", tip, "(2+3)*4", divide by zero)
-  e. the voice ranking (2026-11-18, owner: Male, British): a British man first (Daniel Premium), then the women in their own order
-     (Ava (Premium) over Zoe (Premium) over compact voices), never a
-     novelty voice (Zarvox, Bubbles, Bad News ...), the owner's pick kept, labels ("Ava · Premium · en-US")
-  f. speech text: no markdown, emojis, links or symbols; money / % / k / per month in words; sentence chunks <= the limit, a
-     decimal never split, a comma for a breath in a long sentence; cleaning twice changes nothing
   g. the persona prompt: her name, warm female assistant, money first, his trading rules, the talk style, what he told her;
      no secret in it (the smart key, a refused password)
   h. the brain with the assistant: offline (no key) she still keeps facts, reminders and maths, answers the bots from the rules,
      and an open-chat message gets her short line + the 3-step key hint; smart mode (mocked Groq) sends the persona and the
      question, the key only in the Authorization header, and a "[remember: ...]" line is learned, never shown
   i. with the vault connected: a fact kept on the phone is offered to Obsidian ("Say yes"), written only after "yes"
-  j. the cloud voice: only with the switch on and a Groq key; a 429 falls back to the phone's voice
-  k. Chromium: a due reminder shows in the chat and as a toast when Jarvis opens; the Voice sheet has the one setting (AI voice
-     George / iPhone voice / Off), the talk style and the free iPhone-voice tip; no page errors
+  k. Chromium: a due reminder shows in the chat and as a toast when Jarvis opens; the Voice sheet has the talk style
+     and the way to the voice page; no page errors
     python -X utf8 -m tests.test_jarvis_assistant      (node + a temp folder + a local server; ~30 s)
 """
 from __future__ import annotations
@@ -53,7 +46,6 @@ RUNNER = r"""
 import { pathToFileURL } from 'node:url';
 const dir = process.argv[2], KEY = process.argv[3];
 const A = await import(pathToFileURL(dir + '/assistant.js').href);
-const T = await import(pathToFileURL(dir + '/tts.js').href);
 const B = await import(pathToFileURL(dir + '/brain.js').href);
 const Mm = await import(pathToFileURL(dir + '/memory.js').href);
 const out = {};
@@ -90,21 +82,6 @@ out.d = {};
 for (const t of ['add buy protein to my to-do list', 'todo: finish the essay', 'my to-do list', 'buy protein done', 'my to-do list', 'note: gym app idea, streaks for lifting', 'my notes',
   "what's 15% of 2,300", 'split $120 four ways', "what's 45 x 12", 'tip 20% on 85', '(2+3)*4', 'what is 10 / 0', '2300 * 0.15 + 10', 'how much is 3 squared', '$3,500 / 4'])
   out.d[t] = ask(t);
-// e. the voice ranking
-const V = (name, lang, uri) => ({ name, lang, voiceURI: uri || name, localService: true });
-const PH = [V('Samantha', 'en-US', 'com.apple.voice.compact.en-US.Samantha'), V('Ava', 'en-US', 'com.apple.voice.compact.en-US.Ava'), V('Zoe (Premium)', 'en-US', 'com.apple.voice.premium.en-US.Zoe'),
-  V('Ava (Premium)', 'en-US', 'com.apple.voice.premium.en-US.Ava'), V('Daniel (Premium)', 'en-GB', 'com.apple.voice.premium.en-GB.Daniel'), V('Zarvox', 'en-US'), V('Bubbles', 'en-US'),
-  V('Bad News', 'en-US'), V('Fred', 'en-US'), V('Thomas', 'fr-FR'), V('Allison (Enhanced)', 'en-US', 'com.apple.voice.enhanced.en-US.Allison')];
-out.e = { best: T.bestVoice(PH).name, choices: T.voiceChoices(PH).map((v) => v.name), saved: T.bestVoice(PH, 'Samantha').name, novelty: T.bestVoice(PH, 'Zarvox').name,
-  chrome: T.bestVoice([V('Google US English', 'en-US'), V('Google UK English Male', 'en-GB'), V('Google UK English Female', 'en-GB')]).name,
-  edge: T.bestVoice([V('Microsoft Guy Online (Natural) - English (United States)', 'en-US'), V('Microsoft Aria Online (Natural) - English (United States)', 'en-US')]).name,
-  noEnglish: T.bestVoice([V('Thomas', 'fr-FR')]), label: T.voiceLabel(PH[3]), scores: PH.map((v) => [v.name, T.voiceScore(v)]) };
-// f. speech text
-const S = ['**Sure!** Here is the plan:\n- Gym at 6\n- Study 2h\nCheck https://example.com/x 🚀🔥', 'You made +$1.2k this week (~$300/mo) & ATLAS is at 50% → keep going',
-  "I checked everything and it all looks fine but you should text her today because her birthday is close and she'd love it.", '## Tip\n`code` 2 + 2 = 4, e.g. at 5pm',
-  'Zlarior: +$213 today; room $1,106.', 'Price is 1.25 points. Done.'];
-out.f = S.map((x) => { const c = T.cleanSpeech(x); return { c, twice: T.cleanSpeech(c), chunks: T.speechChunks(c, 60) }; });
-out.f_long = T.speechChunks(T.cleanSpeech('word '.repeat(120)), 100);
 // g. persona
 st.setItem('jarvis.smart', JSON.stringify({ v: 2, on: true, provider: 'groq', keys: { groq: KEY } }));
 a.setSettings({ style: 'chatty' });
@@ -147,43 +124,19 @@ out.i2 = (await brain3.ask('yes')).text; out.i_w2 = writes.slice();
 out.i3 = (await brain3.ask('add renew the VPS to my list')).text;
 out.i4 = (await brain3.ask('no')).text; out.i_w3 = writes.length;
 out.i5 = (await brain3.ask('when is my gym time')).text;
-// j. the cloud voice
-const said = [], fetched = [];
-class U { constructor(t) { this.text = t; } }
-globalThis.SpeechSynthesisUtterance = U;
-const synth = { getVoices: () => PH, cancel() {}, speak(u) { said.push([u.text, u.voice && u.voice.name, u.rate, u.pitch]); setTimeout(() => u.onend && u.onend({}), 1); } };
-const done = () => new Promise((ok) => setTimeout(ok, 400));
-let status = 200;
-const cfetch = async (url, init) => { fetched.push({ url, auth: init.headers.Authorization, body: JSON.parse(init.body) }); return { ok: status < 400, status, blob: async () => new Uint8Array([1, 2]) }; };
-class FakeAudio { constructor(u) { this.u = u; } play() { setTimeout(() => this.onended && this.onended(), 1); return Promise.resolve(); } pause() {} }
-globalThis.URL.createObjectURL = () => 'blob:x'; globalThis.URL.revokeObjectURL = () => {};
-let cc = null;
-const sp = T.createSpeaker({ synth, cfg: () => ({ rate: 1, pitch: 1 }), cloud: () => cc, fetch: cfetch, Audio: FakeAudio });
-let ended = 0;
-sp.speak('Hello there. Your room is $1,106.', { onend: () => ended++ }); await done();
-out.j_phone = { said: said.slice(), fetched: fetched.length, ended };
-said.length = 0; cc = { key: KEY, voice: 'hannah' };
-sp.speak('Hello there. Your room is $1,106.', { onend: () => ended++ }); await done();
-out.j_cloud = { said: said.slice(), fetched: fetched.map((f) => ({ url: f.url, auth: f.auth === 'Bearer ' + KEY, model: f.body.model, voice: f.body.voice, input: f.body.input, key_in_body: JSON.stringify(f.body).includes(KEY) })), ended };
-said.length = 0; fetched.length = 0; status = 429;
-sp.speak('Second try.', { onend: () => ended++ }); await done();
-out.j_429 = { said: said.slice(), fetched: fetched.length, ended };
-fetched.length = 0; status = 200;
-sp.speak('Third try.', { onend: () => ended++ }); await done();
-out.j_parked = { said: said.slice(-1), fetched: fetched.length };
 console.log(JSON.stringify(out));
 """
 
 
 def part_files():
-    for name in ("assistant.js", "tts.js"):
+    for name in ("assistant.js",):
         src = open(os.path.join(JV, name), encoding="utf-8").read()
         ok = subprocess.run(["node", "--check", "--input-type=module"], input=src, capture_output=True, text=True)
         check(f"a. {name} parses as an ES module", ok.returncode == 0, ok.stderr)
         urls = set(re.findall(r"https?://[a-z0-9.-]+", src))
-        check(f"a. {name}: Safari 16 safe (no lookbehind, no ?? / ?.), no imports, network only to " + ("api.groq.com" if name == "tts.js" else "nothing"),
+        check(f"a. {name}: Safari 16 safe (no lookbehind, no ?? / ?.), no imports, no network",
               "(?<" not in src and "??" not in src and not re.search(r"[\w)\]]\?\.[\w(\[]", src) and not re.search(r"^\s*import ", src, re.M)
-              and (urls <= {"https://api.groq.com"} if name == "tts.js" else (not urls and "fetch(" not in src)), urls)
+              and not urls and "fetch(" not in src, urls)
 
 
 def part_node():
@@ -192,7 +145,7 @@ def part_node():
         rp = os.path.join(tmp, "runner.mjs")
         open(rp, "w", encoding="utf-8").write(RUNNER)
         r = subprocess.run(["node", rp, JV, KEY], capture_output=True, text=True, timeout=120, env={**os.environ, "TZ": "America/New_York"})
-        check("node ran assistant.js + tts.js + brain.js + memory.js", r.returncode == 0, r.stderr[-1500:])
+        check("node ran assistant.js + brain.js + memory.js", r.returncode == 0, r.stderr[-1500:])
         if r.returncode:
             return None
         return json.loads(r.stdout.strip().splitlines()[-1])
@@ -252,26 +205,6 @@ def checks(O):
           d["what's 15% of 2,300"] == "15% of 2,300 is 345." and d["split $120 four ways"] == "$120 split 4 ways is $30 each." and d["what's 45 x 12"].endswith("= 540")
           and d["tip 20% on 85"] == "A 20% tip on $85 is $17, $102 in total." and d["(2+3)*4"].endswith("= 20") and "divides by zero" in d["what is 10 / 0"]
           and d["2300 * 0.15 + 10"].endswith("= 355") and d["how much is 3 squared"].endswith("= 9") and d["$3,500 / 4"].endswith("= $875"), d)
-    # e
-    e = O["e"]
-    check("e. voice: the British man first (Daniel Premium), then the women in their own order: Ava (Premium), Zoe (Premium), Allison (Enhanced); compact voices after",
-          e["best"] == "Daniel (Premium)" and e["choices"][:4] == ["Daniel (Premium)", "Ava (Premium)", "Zoe (Premium)", "Allison (Enhanced)"]
-          and e["choices"].index("Ava") < e["choices"].index("Samantha"), e)
-    check("e. voice: never a novelty voice (Zarvox, Bubbles, Bad News, Fred), even when saved; not English never offered",
-          not {"Zarvox", "Bubbles", "Bad News", "Fred", "Thomas"} & set(e["choices"]) and e["novelty"] == "Daniel (Premium)" and e["noEnglish"] is None, e["choices"])
-    check("e. voice: the owner's pick kept; Chrome = Google UK English Male; Edge = Guy (Natural); label 'Ava · Premium · en-US'",
-          e["saved"] == "Samantha" and e["chrome"] == "Google UK English Male" and e["edge"].startswith("Microsoft Guy") and e["label"] == "Ava · Premium · en-US", e)
-    # f
-    f = O["f"]
-    check("f. speech text: no markdown, list marks, links or emojis ('Check a link.')", f[0]["c"] == "Sure! Here is the plan: Gym at 6. Study 2h. Check a link." , f[0]["c"])
-    check("f. money and symbols in words: '1.2 thousand dollars', 'about 300 dollars a month', 'and', '50 percent', ', then'",
-          f[1]["c"] == "You made 1.2 thousand dollars this week, about 300 dollars a month, and ATLAS is at 50 percent, then keep going.", f[1]["c"])
-    check("f. a long sentence breathes: a comma before 'but' and 'because'", ", but you should" in f[2]["c"] or ", but you should" in " ".join(f[2]["chunks"]), f[2])
-    check("f. headings and code marks dropped, '2 plus 2 equals 4', 'for example', '5 PM'", f[3]["c"] == "Tip. code 2 plus 2 equals 4, for example at 5 PM.", f[3]["c"])
-    check("f. '+$213' = 'up 213 dollars', '$1,106' = '1,106 dollars'", f[4]["c"] == "Zlarior: up 213 dollars today, room 1,106 dollars.", f[4]["c"])
-    check("f. chunks: every one <= the limit, sentence ends kept, a decimal (1.25) never split; cleaning twice changes nothing",
-          all(len(c) <= 60 for x in f for c in x["chunks"]) and any("1.25 points." in c for c in f[5]["chunks"]) and all(x["twice"] == x["c"] for x in f)
-          and all(len(c) <= 100 for c in O["f_long"]) and len(O["f_long"]) >= 6, [x["chunks"] for x in f])
     # g
     g, gs = O["g"]["prompt"], O["g_short"]["prompt"]
     check("g. persona: Jarvis, a warm, sharp, loyal young woman; talks like a person; money first; his trading rules; [remember: ...] for facts",
@@ -312,16 +245,6 @@ def checks(O):
     check("i. 'yes' writes it (append-only, kind remember); a to-do offered and 'no' writes nothing; still recalled",
           O["i_w2"] == [["remember", "My gym time is 6 AM"]] and O["i2"].startswith("Saved to") and "too? Say yes." in O["i3"] and O["i_w3"] == 1
           and O["i4"] == "Not saved." and "gym time is 6 AM" in O["i5"], (O["i_w2"], O["i2"], O["i3"], O["i4"], O["i5"]))
-    # j
-    jp, jc, j4, jk = O["j_phone"], O["j_cloud"], O["j_429"], O["j_parked"]
-    check("j. no cloud: the phone's voice (Daniel Premium, the British man) in sentence chunks, rate / pitch 1, nothing fetched",
-          [x[0] for x in jp["said"]] == ["Hello there. Your room is 1,106 dollars."] or (len(jp["said"]) >= 1 and all(x[1] == "Daniel (Premium)" for x in jp["said"]))
-          and jp["fetched"] == 0 and jp["ended"] == 1, jp)
-    check("j. cloud on + a Groq key: Orpheus at api.groq.com, the key only in the header, the cleaned text, no phone voice",
-          jc["fetched"] and all(f["url"] == "https://api.groq.com/openai/v1/audio/speech" and f["auth"] and not f["key_in_body"] and f["model"] == "canopylabs/orpheus-v1-english"
-                                and f["voice"] == "hannah" for f in jc["fetched"]) and "1,106 dollars" in " ".join(f["input"] for f in jc["fetched"]) and jc["said"] == [] and jc["ended"] == 2, jc)
-    check("j. a 429: the phone's voice says it instead, and the cloud is parked for the day", j4["said"] and j4["said"][0][0] == "Second try." and j4["ended"] == 3
-          and jk["fetched"] == 0 and jk["said"] and jk["said"][0][0] == "Third try.", (j4, jk))
 
 
 def part_browser():
@@ -341,13 +264,13 @@ def part_browser():
                               "reminders": [{"id": "r1", "t": 1, "at": 1000, "text": "Run CLEAN_PC", "fired": 0}]})
             ctx.add_init_script("try { sessionStorage.setItem('jarvis.booted', '1'); localStorage.setItem('jarvis.seen', JSON.stringify('j9'));"
                                 f" localStorage.setItem('jarvis.intro', 'off'); if (!localStorage.getItem('jarvis.assistant.v1')) localStorage.setItem('jarvis.assistant.v1', {json.dumps(due)}); }} catch (e) {{}}")
-            ctx.add_init_script("window.__said = []; if (window.speechSynthesis) { speechSynthesis.speak = (u) => { window.__said.push(u.text); setTimeout(() => u.onend && u.onend(), 30); }; }")
+            H.hum(ctx)
             p = ctx.new_page()
             errs = []
             p.on("pageerror", lambda e: errs.append(str(e)))
             p.goto(url + "jarvis/")
             H.ready(p)
-            p.wait_for_function("document.documentElement.dataset.assistant === 'module' && document.documentElement.dataset.tts === 'module'", timeout=20000)
+            p.wait_for_function("document.documentElement.dataset.assistant === 'module' && document.documentElement.dataset.voiceout === 'module'", timeout=20000)
             p.wait_for_function("[...document.querySelectorAll('#talk .msg')].some((m) => /Reminder: Run CLEAN_PC/.test(m.textContent))", timeout=15000)
             fired = p.evaluate("JSON.parse(localStorage.getItem('jarvis.assistant.v1')).reminders[0].fired > 0")
             check("k. a reminder due while Jarvis was closed: shown in the chat when it opens (late), kept as fired (never twice)", fired)
@@ -361,20 +284,15 @@ def part_browser():
             p.evaluate("window.__jarvisOpenVoice ? window.__jarvisOpenVoice() : null")
             p.evaluate("document.getElementById('vset') && document.getElementById('vset').click()")
             p.wait_for_function("!document.getElementById('voice').hidden", timeout=5000)
-            sheet = p.evaluate("[document.getElementById('vStyle').value, [...document.querySelectorAll('#vPick [data-vpick]')].map((b) => b.textContent + '=' + b.getAttribute('aria-pressed')), "
-                               "document.getElementById('vPhoneTip').textContent]")
-            check("k. the Voice sheet: the one setting (AI voice (George) picked / iPhone voice / Off), talk style (short), the free iPhone-voice tip with the exact steps",
-                  sheet[0] == "short" and sheet[1] == ["AI voice (George)=true", "iPhone voice=false", "Off=false"]
-                  and "Accessibility → Spoken Content → Voices → English" in sheet[2] and "United Kingdom" in sheet[2], sheet)
+            sheet = p.evaluate("[document.getElementById('vStyle').value, document.querySelector('#voice a').getAttribute('href')]")
+            check("k. the Voice sheet: the talk style (short) and the way to the voice page", sheet == ["short", "voice.html"], sheet)
             p.select_option("#vStyle", "chatty")
             st = p.evaluate("[JSON.parse(localStorage.getItem('jarvis.persona')).style]")
             check("k. talk style kept ('chatty')", st == ["chatty"], st)
             p.evaluate("window.__said = []")
             p.click("#vTest")
-            p.wait_for_function("window.__said.some((t) => /how I'll sound/.test(t))", timeout=5000)
-            check("k. Test voice says one natural sentence (2026-11-03 evening: tts.js via voice-out.js)",
-                  [t for t in p.evaluate("window.__said") if t.strip()] == ["Hi, I'm Jarvis, and this is how I'll sound when I read your answers out loud."],
-                  p.evaluate("window.__said"))
+            p.wait_for_function("window.__said.length > 0", timeout=8000)
+            check("k. Test voice says one natural sentence", p.evaluate("window.__said") == ["This is my voice now."], p.evaluate("window.__said"))
             check("k. no page errors", not errs, errs)
             br.close()
     finally:

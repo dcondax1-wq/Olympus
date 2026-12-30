@@ -2,7 +2,7 @@
 //   const cc = new Captions({ line, transcript, speech });  cc.load(trade);  const fresh = cc.sync(T);  cc.setNarrate(on)
 // sync(T) shows every caption row known at T (row.t <= T): moving forward it returns the rows just crossed (in order) so
 // the scene and the director can play their effects; moving back (a scrub) it rebuilds the transcript and returns [].
-// Speech uses the phone's own speechSynthesis and only starts after the viewer taps Narrate (browsers require a tap).
+// Speech is JARVIS's own voice (../jarvis/say.js) and only starts after the viewer taps Narrate (browsers require a tap).
 // The caption line types itself in, word by word (a typewriter timed to the line's length, pure CSS: one span per word with
 // its own animation delay, so the frame loop never touches it); the whole text is in the line at once for screen readers,
 // the transcript and the tests. Reduced motion: the line appears whole.
@@ -40,7 +40,9 @@ export class Captions {
   constructor(o) {
     this.line = o.line;               // the caption bar element
     this.list = o.transcript;         // <ol> of every caption so far
-    this.speech = o.speech || (typeof window !== 'undefined' ? window.speechSynthesis : null);
+    this.voice = o.voice || null;     // ../jarvis/say.js: here before the Narrate tap, so that tap may start the sound
+    if (!this.voice && typeof window !== 'undefined') import('../jarvis/say.js').then((m) => { this.voice = m; if (this.narrate) this._say(this.tr && this.tr.events[this.n - 1]); }).catch(() => {});
+    this.saying = null;
     this.narrate = false;
     this.reduced = !!o.reduced;
     this.tr = null;
@@ -85,7 +87,8 @@ export class Captions {
   }
 
   setNarrate(on) {
-    this.narrate = !!on && !!this.speech;
+    this.narrate = !!on;
+    if (on && this.voice) this.voice.unlock();
     if (!this.narrate) this._hush();
     else if (this.n && this.tr) this._say(this.tr.events[this.n - 1]);
     return this.narrate;
@@ -115,19 +118,11 @@ export class Captions {
   }
 
   _say(e) {
-    if (!e || !this.speech) return;
-    try {
-      if (this.speech.speaking || this.speech.pending) this.speech.cancel();
-      const u = new SpeechSynthesisUtterance(e.text.replace(/\bCISD\b/g, 'C I S D').replace(/−/g, 'minus '));
-      u.rate = 1.04;
-      u.pitch = 0.95;
-      this.speech.speak(u);
-    } catch (err) { /* speech is optional */ }
+    if (!e || !this.voice) return;
+    this.saying = this.voice.say(e.text, { force: true, lights: false, quiet: true, onend: () => {} });
   }
 
-  _hush() {
-    try { if (this.speech && (this.speech.speaking || this.speech.pending)) this.speech.cancel(); } catch (err) { /* optional */ }
-  }
+  _hush() { if (this.saying) this.saying.stop(); this.saying = null; }
 }
 
 /** HTML callouts pinned to the 3D moment (projected every frame), kept clear of Jarvis's orb corner */

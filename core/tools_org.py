@@ -138,7 +138,7 @@ def tasks_sync(ctx, tasks, had=()):
 
 
 # ---- one search
-@tool("find_all", "Search people, projects, tasks, files, missions and pages", "Missions and memory", "read", {"q": TEXT, "kind": TEXT, "client": TEXT, "scope": {**TEXT, "enum": list(store.SCOPES)}}, need=["q"], hear=[r"where is (?P<q>.+)", r"search everything for (?P<q>.+)"])
+@tool("find_all", "Search people, projects, tasks, files, missions and pages", "Missions and memory", "read", {"q": TEXT, "kind": TEXT, "client": TEXT, "scope": {**TEXT, "enum": list(store.SCOPES)}}, need=["q"], hear=[r"^where is (?P<q>.+?)$", r"search everything for (?P<q>.+)"])
 def find_all(ctx, q, kind=None, client=None, scope="real"):
     """client: only what belongs to that client (and no page of the site)"""
     W = re.findall(r"\w+", q.lower()); hit = lambda s: all(any(x.startswith(w) for x in re.findall(r"\w+", s.lower())) for w in W); out = []
@@ -159,7 +159,7 @@ def _near(p):
 def _card(p): N = _near(p)[0]; T = [t for t in N if t["kind"] == "task" and t["status"] != "done"]; return {"id": p["id"], "title": p["title"], "next": p.get("next") or (T[0]["title"] if T else ""), "room": p.get("room", "home"), "client": p["client"], "status": p.get("status", "active"), "open_tasks": len(T), "at": max([p["at"], *(r["at"] for r in N)])}
 
 
-@tool("project_save", "Save a project: folder, code, links and the next step", G, "write", {"title": TEXT, "about": TEXT, "owner": TEXT, "folder": TEXT, "code": TEXT, "links": {"type": "array"}, "next": TEXT, "room": {**TEXT, "enum": list(PAGE)}, "client": TEXT, "status": {**TEXT, "enum": ["active", "paused", "done", "archived"]}}, need=["title"], hear=[r"(?:start|new|create) (?:a )?project(?: called|:)? (?P<title>.+)"])
+@tool("project_save", "Save a project: folder, code, links and the next step", G, "write", {"title": TEXT, "about": TEXT, "owner": TEXT, "folder": TEXT, "code": TEXT, "links": {"type": "array"}, "next": TEXT, "room": {**TEXT, "enum": list(PAGE)}, "client": TEXT, "status": {**TEXT, "enum": ["active", "paused", "done", "archived"]}}, need=["title"], hear=[r"^(?:please )?(?:start|new|create) (?:a )?(?:new )?project(?: called|:)? (?P<title>.+)"])
 def project_save(ctx, title, client="", links=None, **f):
     for l in links or []:
         if not isinstance(l, dict) or not re.match(r"(https?://|/)\S+$", str(l.get("url"))): raise Refused("A link needs a name and an address that starts with https://", "bad_input")
@@ -193,7 +193,7 @@ def _recent(p):
     return [{"title": q.name, "path": str(q), "at": s.st_mtime, "when": _ago(s.st_mtime)} for q, s in sorted(((q, s) for q, s, why, _ in clean_mac._walk(f.resolve(), cap=20_000) if not why), key=lambda x: -x[1].st_mtime)[:8]]
 
 
-@tool("project_ready", "Get me ready for a project (no name = the last one)", G, "write", {"project": TEXT}, hear=[r"get me ready for (?:the |this )?(?:project )?(?P<project>.+)", r"(?:resume|back to) (?:my |the )?(?:last )?project"])
+@tool("project_ready", "Get me ready for a project (no name = the last one)", G, "write", {"project": TEXT}, hear=[r"^get me ready for (?:the |this )?(?:project )?(?P<project>.+?)$", r"(?:resume|back to) (?:my |the )?(?:last )?project"])
 def project_ready(ctx, project=""):
     project = "" if project.lower().strip() in ("this project", "project", "this") else project
     if not (q := project or store.meta("project_now")): raise Refused("Which project?", "bad_input")

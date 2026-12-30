@@ -1,21 +1,11 @@
 """Jarvis SOUNDS LIKE A PERSON (2026-11-18, owner: "Jarvis voice sucks, it sounds like a bot, it should sound like a person. I'm only
 asking once to fix it." He picked Male, British). Node only, no browser, ~10 s:
-  a. the files: speech-text.js / neural-voice.js / neural-voice-worker.js parse, Safari 16 safe (no lookbehind, no ?? / ?. / .at()),
-     no console logging; the CDN files at exact versions (kokoro-js@1.2.1, @huggingface/transformers@3.5.1), the model from huggingface.co
-     pinned to one commit; no cache name starts with 'jarvis-' (Jarvis's service worker deletes those on update); speech-text.js has no
-     imports and no network
+  a. speech-text.js parses, Safari 16 safe (no lookbehind, no ?? / ?. / .at()), no console logging, no imports, no network
   b. the words a person says (speech-text.js): the owner's examples ($3,807, -$113, P&L, 25K, 6:45 PM), times, dates, money with cents
      and per month, prices read like a trader in a trade sentence, decimals, ranges, tickers and names in capitals, markdown / emoji / links
      never read, contractions; nothing left that a voice would read as a symbol or a digit
-  c. the pieces the AI voice makes (sentences): a short first piece cut at a comma, never mid-phrase, every word kept in order
-  d. the fallback order when the AI voice is not ready (tts.js voiceScore / bestVoice): a British man first (Premium > Enhanced > plain),
-     then another British-sounding man, then a US man, then a woman; novelty voices never; no list yet = the phone's British default
-  e. the one setting (neural-voice.js): AI voice (George) by default, iPhone voice, Off; older modes read as AI; the old female pick dropped once
-  f. the engine with a fake worker: the one-time download's progress line, ready, the descriptor only when ready, audio as WAV with its
-     length, short lines kept, a tap drops queued work, a reply too long for a slow phone goes to the iPhone voice, a crash = the iPhone
-     voice and a 10-minute rest (unless he picks it again), 3 crashes = a day's rest
-  g. the speaker with the AI voice (tts.js createSpeaker): every piece asked for at once, played in order with the words lit across each
-     clip, the raw text normalized ("-$113"), a late piece -> the iPhone voice says only the rest, a tap aborts the work in flight
+  c. the pieces a voice makes (sentences): a short first piece cut at a comma, never mid-phrase, every word kept in order
+The voice itself (say.js): tests/test_say.cjs, tests/catalog/test_voice.cjs
     python -X utf8 -m tests.test_jarvis_speech
 """
 from __future__ import annotations
@@ -43,7 +33,7 @@ def read(name):
 
 # ------------------------------------------------------------------------------------------------ a. files
 def part_files():
-    for name in ("speech-text.js", "neural-voice.js", "neural-voice-worker.js"):
+    for name in ("speech-text.js",):
         src = read(name)
         ok = subprocess.run(["node", "--check", "--input-type=module"], input=src, capture_output=True, text=True)
         check(f"a. {name} parses as an ES module", ok.returncode == 0, ok.stderr)
@@ -52,26 +42,14 @@ def part_files():
               and not re.search(r"\bconsole\.(log|warn|error|info|debug)", src), name)
     st = read("speech-text.js")
     check("a. speech-text.js: no imports, no network", not re.search(r"^\s*import ", st, re.M) and "fetch(" not in st and not re.findall(r"https?://", st))
-    nv = read("neural-voice.js")
-    check("a. neural-voice.js imports only ./speech-text.js", re.findall(r"^\s*import .* from '([^']+)';", nv, re.M) == ["./speech-text.js"])
-    cdn = re.findall(r"https://cdn\.jsdelivr\.net/npm/[^'\"`\s]+", nv)
-    check("a. the CDN files: cdn.jsdelivr.net/npm at exact versions only (kokoro-js@1.2.1, @huggingface/transformers@3.5.1)",
-          cdn and all(re.search(r"@\d+\.\d+\.\d+/", u) for u in cdn) and any("kokoro-js@1.2.1/" in u for u in cdn) and any("transformers@3.5.1/" in u for u in cdn), cdn)
-    hosts = set(re.findall(r"https://([a-z0-9.-]+)", nv + read("neural-voice-worker.js")))
-    check("a. hosts: only cdn.jsdelivr.net, huggingface.co (the model) and the local clip-cache key", hosts <= {"cdn.jsdelivr.net", "huggingface.co", "olympus.local"}, hosts)
-    check("a. the model repo pinned to one commit (main is rewritten to it), q8 on WebAssembly",
-          "const HF_REV = '1939ad2a8e416c0acfeecc08a694d14ef25f2231'" in nv and "dtype: 'q8', device: 'wasm'" in nv and "hfPin + url.slice(c.hfMain.length)" in read("neural-voice-worker.js"))
-    names = re.findall(r"(?:cacheName|clipCache): '([^']+)'", nv)
-    check("a. cache names never start with 'jarvis-' (Jarvis's service worker clears those on every update)", names and not any(n.startswith("jarvis-") for n in names), names)
-    check("a. the progress line says the real size: \"Getting Jarvis's voice ready (one time, about 117 MB)\"",
-          "approxMB: 117" in nv and "Getting Jarvis's voice ready (one time, about " in nv)
+
 
 
 NODE = r"""
 import { pathToFileURL } from 'node:url';
 const dir = process.argv[2];
 const imp = (f) => import(pathToFileURL(dir + '/' + f).href);
-const S = await imp('speech-text.js'), N = await imp('neural-voice.js'), T = await imp('tts.js');
+const S = await imp('speech-text.js');
 const out = [];
 const ck = (name, ok, info) => out.push({ name, ok: !!ok, info: ok ? '' : JSON.stringify(info === undefined ? null : info) });
 const say = (t) => S.speechText(t);
@@ -123,183 +101,6 @@ const p2 = S.sentences('Zlarior fifty K eval is at forty-nine thousand one hundr
 ck('c. a long first sentence is cut at its comma, never in the middle of a phrase', p2.length === 2 && /dollars,$/.test(p2[0]) && /^three thousand/.test(p2[1]), p2);
 ck('c. a tiny piece rides with the next ("Yes." + the sentence); a single short line stays whole', S.sentences('Yes. The PC checked in just now.').length === 1 && S.sentences('Voice on.').join('|') === 'Voice on.', S.sentences('Yes. The PC checked in just now.'));
 
-// ---------------------------------------------------------------- d. the fallback order
-const V = (name, lang, uri) => ({ name, lang, voiceURI: uri || name, localService: true });
-const best = (l) => (T.bestVoice(l) || {}).name || null;
-const D1 = [
-  [[V('Samantha', 'en-US', 'com.apple.voice.compact.en-US.Samantha'), V('Ava (Premium)', 'en-US', 'com.apple.voice.premium.en-US.Ava'), V('Daniel', 'en-GB', 'com.apple.voice.compact.en-GB.Daniel'), V('Zarvox', 'en-US')], 'Daniel'],
-  [[V('Ava (Premium)', 'en-US', 'com.apple.voice.premium.en-US.Ava'), V('Daniel (Enhanced)', 'en-GB', 'com.apple.voice.enhanced.en-GB.Daniel'), V('Daniel', 'en-GB', 'com.apple.voice.compact.en-GB.Daniel'), V('Jamie (Premium)', 'en-GB', 'com.apple.voice.premium.en-GB.Jamie')], 'Jamie (Premium)'],
-  [[V('Daniel', 'en-GB', 'com.apple.voice.compact.en-GB.Daniel'), V('Daniel (Enhanced)', 'en-GB', 'com.apple.voice.enhanced.en-GB.Daniel')], 'Daniel (Enhanced)'],
-  [[V('Lee (Enhanced)', 'en-AU', 'com.apple.voice.enhanced.en-AU.Lee'), V('Daniel', 'en-GB', 'com.apple.voice.compact.en-GB.Daniel')], 'Daniel'],
-  [[V('Evan (Enhanced)', 'en-US', 'com.apple.voice.enhanced.en-US.Evan'), V('Lee (Enhanced)', 'en-AU', 'com.apple.voice.enhanced.en-AU.Lee'), V('Ava (Premium)', 'en-US', 'com.apple.voice.premium.en-US.Ava')], 'Lee (Enhanced)'],
-  [[V('Evan (Enhanced)', 'en-US', 'com.apple.voice.enhanced.en-US.Evan'), V('Ava (Premium)', 'en-US', 'com.apple.voice.premium.en-US.Ava')], 'Evan (Enhanced)'],
-  [[V('Serena (Premium)', 'en-GB', 'com.apple.voice.premium.en-GB.Serena'), V('Samantha', 'en-US')], 'Serena (Premium)'],
-  [[V('Google UK English Female', 'en-GB'), V('Google UK English Male', 'en-GB'), V('Google US English', 'en-US')], 'Google UK English Male'],
-  [[V('Microsoft Sonia Online (Natural) - English (United Kingdom)', 'en-GB'), V('Microsoft Ryan Online (Natural) - English (United Kingdom)', 'en-GB')], 'Microsoft Ryan Online (Natural) - English (United Kingdom)'],
-  [[V('Zarvox', 'en-US'), V('Fred', 'en-US'), V('Albert', 'en-US'), V('Thomas', 'fr-FR')], null],
-];
-ck('d. fallback order: British man (Premium > Enhanced > plain) > British-sounding man > US man > woman; novelty / not English never',
-  D1.every((x) => best(x[0]) === x[1]), D1.map((x) => [best(x[0]), x[1]]));
-ck('d. the choices list leads with the British men, never a novelty voice', (() => { const c = T.voiceChoices(D1[1][0]).map((v) => v.name); return c[0] === 'Jamie (Premium)' && c[1] === 'Daniel (Enhanced)' && c.indexOf('Ava (Premium)') === 3; })(), T.voiceChoices(D1[1][0]).map((v) => v.name));
-{
-  globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this.rate = 1; this.pitch = 1; this.volume = 1; this.lang = ''; this.voice = null; } };
-  const said = [], synth = { speaking: false, pending: false, paused: false, getVoices: () => [], cancel() {}, speak(u) { said.push({ text: u.text, lang: u.lang, voice: u.voice ? u.voice.name : '' }); st0(() => { if (u.onstart) u.onstart({}); st0(() => u.onend && u.onend({}), 2); }, 1); } };
-  const sp = T.createSpeaker({ synth, voices: () => [], cfg: () => ({}) });
-  sp.speak('No voice list yet on this phone.');
-  await wait(60);
-  ck("d. no voice list yet (an iPhone at first): the phone's own British default (en-GB), never the US one", said.length === 1 && said[0].lang === 'en-GB' && !said[0].voice, said);
-}
-
-// ---------------------------------------------------------------- e. the one setting
-class Mem { constructor(o) { this.m = Object.assign({}, o || {}); } getItem(k) { return k in this.m ? this.m[k] : null; } setItem(k, v) { this.m[k] = String(v); } removeItem(k) { delete this.m[k]; } }
-{
-  const m0 = new Mem(), a = N.voiceMode(m0), b = N.setVoiceMode(m0, 'phone'), c = N.setVoiceMode(m0, 'off'), offKey = m0.getItem('jarvis.speak'), d = N.setVoiceMode(m0, 'ai'), e = N.setVoiceMode(m0, 'nope');
-  const old = ['auto', 'cloud', 'device'].map((md) => N.voiceMode(new Mem({ 'jarvis.voiceEngine': JSON.stringify({ mode: md }) })));
-  ck('e. the setting: AI voice by default; iPhone voice; Off (jarvis.speak off, the dock switch); back on; junk ignored; old auto / cloud / device = AI voice',
-    a === 'ai' && b === 'phone' && c === 'off' && offKey === 'off' && d === 'ai' && m0.getItem('jarvis.speak') === 'on' && e === 'ai' && old.every((x) => x === 'ai')
-    && JSON.parse(m0.getItem('jarvis.voiceEngine')).mode === 'ai' && N.MODES.map((x) => x[1]).join('|') === 'AI voice (George)|iPhone voice|Off', [a, b, c, d, e, old]);
-  const m1 = new Mem({ 'jarvis.voiceCfg': JSON.stringify({ voice: 'Ava (Premium)', rate: 1.1 }), 'jarvis.vmVoice': 'Ava', 'jarvis.voiceEngine': JSON.stringify({ mode: 'cloud', prosody: true }) });
-  const did = N.migrate(m1), again = N.migrate(m1), cfg = JSON.parse(m1.getItem('jarvis.voiceCfg'));
-  ck("e. once: the old female pick (Ava) and voice mode's are dropped, his speed kept, cloud -> AI voice; never twice",
-    did && !again && !cfg.voice && cfg.rate === 1.1 && m1.getItem('jarvis.vmVoice') === null && JSON.parse(m1.getItem('jarvis.voiceEngine')).mode === 'ai' && JSON.parse(m1.getItem('jarvis.voiceEngine')).prosody === true, m1.m);
-}
-
-// ---------------------------------------------------------------- f. the engine, with a fake worker
-function fakeCaches() {
-  const stores = {};
-  return { stores, async open(n) { const m = stores[n] || (stores[n] = new Map()); return { async match(u) { const r = m.get(typeof u === 'string' ? u : u.url); return r ? r.clone() : undefined; },
-    async put(u, r) { m.set(typeof u === 'string' ? u : u.url, r); }, async keys() { return [...m.keys()].map((url) => ({ url })); }, async delete(k) { return m.delete(typeof k === 'string' ? k : k.url); } }; } };
-}
-function fakeWorker(opt) {
-  const o = opt || {}, w = { sent: [], gens: [], drops: [], onmessage: null, onerror: null, terminated: false };
-  const send = (m) => st0(() => { if (!w.terminated && w.onmessage) w.onmessage({ data: m }); }, 2);
-  w.postMessage = (m) => {
-    w.sent.push(m);
-    if (m.type === 'init') {
-      if (o.crash) { st0(() => w.onerror && w.onerror({ message: 'out of memory' }), 3); return; }
-      send({ type: 'progress', loaded: 40e6, total: m.cfg.totalBytes, file: 'onnx/model_quantized.onnx' });
-      send({ type: 'progress', loaded: 90e6, total: m.cfg.totalBytes, file: 'onnx/model_quantized.onnx' });
-      st0(() => send({ type: 'ready', device: 'wasm', ms: 3000, warmMs: 900, rtf: o.rtf || 0.8 }), 5);
-      return;
-    }
-    if (m.type === 'gen') {
-      w.gens.push(m);
-      if (o.hang && o.hang(m)) return;
-      const n = Math.max(2400, Math.round(m.text.length / 14 * 24000)), pcm = new Float32Array(n);
-      for (let i = 0; i < n; i++) pcm[i] = 0.2 * Math.sin(i / 9);
-      st0(() => send({ type: 'audio', id: m.id, pcm, rate: 24000, ms: Math.round(n / 24 * (o.rtf || 0.8)) }), o.genDelay || 3);
-      return;
-    }
-    if (m.type === 'drop') w.drops.push(m.id);
-  };
-  w.terminate = () => { w.terminated = true; };
-  return w;
-}
-{
-  const store = new Mem(), cs = fakeCaches(), prog = [], states = [];
-  let wk = null;
-  const nv = N.createNeuralVoice({ storage: store, caches: cs, makeWorker: () => (wk = fakeWorker({ rtf: 0.8 })), onProgress: (p) => prog.push(p), onState: (s) => states.push(s) });
-  const before = nv.descriptor({ len: 40 });
-  const ok = await nv.start();
-  const init = wk.sent[0];
-  ck("f. before it is ready: no AI voice (the iPhone voice speaks); start(): one worker, the pinned model, q8 on WebAssembly, George",
-    before === null && ok && wk.sent.length >= 1 && init.type === 'init' && init.cfg.hfPin.indexOf('/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/') > 0 && init.cfg.dtype === 'q8' && init.cfg.device === 'wasm' && init.cfg.voice === 'bm_george', init && init.cfg);
-  const loading = prog.filter((p) => p.state === 'loading');
-  ck("f. the one-time download's progress line: \"Getting Jarvis's voice ready (one time, about 117 MB) · 34%\", then ready",
-    loading.length >= 2 && loading[0].line.indexOf("Getting Jarvis's voice ready (one time, about 117 MB) · ") === 0 && loading[1].pct > loading[0].pct && states[0] === 'loading' && states[states.length - 1] === 'ready'
-    && store.getItem('jarvis.nv.ready') === '1', loading.map((p) => p.line));
-  const d = nv.descriptor({ len: 120 });
-  ck('f. ready: the descriptor (kokoro, every piece queued at once, its own pieces, a wait per piece)', d && d.id === 'kokoro' && d.queueAll === true && typeof d.split === 'function' && d.timeoutFor(0, 'x') >= 6000
-    && d.split('Hello there. All good.').length >= 1, d && Object.keys(d));
-  const b1 = await nv.synth('Good evening.'), n1 = wk.gens.length, b2 = await nv.synth('Good evening.'), n2 = wk.gens.length;
-  const nvb = N.createNeuralVoice({ storage: new Mem(), caches: cs, makeWorker: () => fakeWorker({ rtf: 0.8 }) });
-  await nvb.start();
-  const b3 = await nvb.synth('Good evening.');
-  ck('f. audio: a WAV blob with its length (ms); a short line said again is the kept copy (no second job; Cache Storage between opens)',
-    b1.type === 'audio/wav' && b1.dur > 0 && b1.size > 44 && n1 === 1 && n2 === 1 && b2 === b1 && b3.cached === true && b3.dur === b1.dur
-    && (await cs.open('olympus-voice-clips-v1').then((c) => c.keys())).length === 1, [b1.type, b1.dur, n1, n2, b2 === b1, b3.cached, b3.dur]);
-  const order0 = wk.gens.length;
-  const two = [nv.synth('Right then.'), nv.synth('And this second sentence is a good deal longer than the first one, long enough to skip the clip cache entirely.')];
-  await Promise.all(two);
-  const order = wk.gens.slice(order0).map((g) => g.text.slice(0, 10));
-  ck('f. pieces reach the worker in the order asked (a short first piece checking the clip cache never lets the long second one jump the queue)',
-    order.length === 2 && order[0] === 'Right then' && order[1] === 'And this s', order);
-  let hw = null;
-  const nvh = N.createNeuralVoice({ storage: new Mem(), caches: fakeCaches(), makeWorker: () => (hw = fakeWorker({ hang: (m) => m.type === 'gen' })) });
-  await nvh.start();
-  const ac = new AbortController();
-  const p = nvh.synth('A long answer that is still being made when he taps to cut in, so the worker drops what it was asked for here.', { signal: ac.signal });
-  await wait(10);
-  ac.abort();
-  let aborted = false; try { await p; } catch (e) { aborted = e.name === 'AbortError'; }
-  ck('f. a tap (abort): the waiting line is dropped in the worker too', aborted && hw.gens.length === 1 && hw.drops.length === 1 && hw.drops[0] === hw.gens[0].id, [aborted, hw.gens.length, hw.drops]);
-  // a slow phone: long replies go to the iPhone voice
-  const store2 = new Mem({ 'jarvis.nv.rtf': '2.9' });
-  const nv2 = N.createNeuralVoice({ storage: store2, caches: fakeCaches(), makeWorker: () => fakeWorker({ rtf: 2.9 }) });
-  await nv2.start();
-  const slowStart = nv2.descriptor({ len: 38, text: 'Zlarior just went long on the fifty K.' }), sk0 = nv2.stats().skipped, quick = nv2.descriptor({ len: 13, text: 'Good morning.' });
-  ck('f. a slow phone: a reply whose first piece would take over 4.5 s to make is said at once by the iPhone voice; a quick opener in the AI voice',
-    !slowStart && sk0 === 'slow start' && !!quick, [!!slowStart, sk0, !!quick]);
-  const shortD = nv2.descriptor({ len: 80 }), longD = nv2.descriptor({ len: 600 }), sk = nv2.stats().skipped;
-  const fastD = d && nv.descriptor({ len: 2000 });
-  ck('f. a slow phone (2.9 s of work per second of speech): a short answer in the AI voice, a long one (silences > 8 s) in the iPhone voice; a fast phone: everything',
-    shortD && !longD && sk === 'long' && fastD && nv2.fits(80) && !nv2.fits(600) && +store2.getItem('jarvis.nv.rtf') > 2, [!!shortD, !!longD, sk, !!fastD]);
-  // a crash: the iPhone voice, a 10-minute rest unless he picks it again; 3 in a row: a day
-  let t = 1e12;
-  const store3 = new Mem();
-  let made = 0;
-  const nv3 = N.createNeuralVoice({ storage: store3, caches: fakeCaches(), now: () => t, makeWorker: () => { made++; return fakeWorker({ crash: true }); } });
-  const r1 = await nv3.start(), s1 = nv3.state(), r2 = await nv3.start(), m2 = made;
-  t += 11 * 60e3; const r3 = await nv3.start(); const m3 = made;
-  const r4 = await nv3.start(true), m4 = made, f4 = JSON.parse(store3.getItem('jarvis.nv.fail'));
-  t += 11 * 60e3; const r5 = await nv3.start(), m5 = made;
-  ck('f. a crash: failed, no AI voice (the iPhone voice speaks), no retry for 10 min, then one; he picks it again = at once; 3 in a row = rests a day',
-    !r1 && s1 === 'failed' && nv3.descriptor({ len: 10 }) === null && !r2 && m2 === 1 && !r3 && m3 === 2 && !r4 && m4 === 3 && f4.n === 3 && !r5 && m5 === 3 && nv3.stats().resting, [r1, s1, m2, m3, m4, f4, m5]);
-}
-
-// ---------------------------------------------------------------- g. the speaker with the AI voice
-{
-  globalThis.setTimeout = (f, ms) => st0(f, Math.min(+ms || 0, 30) > 25 ? 25 : Math.min(+ms || 0, 30));   // pauses, waits and word ticks fast
-  const phone = [], synth = { speaking: false, pending: false, paused: false, getVoices: () => [V('Daniel (Enhanced)', 'en-GB', 'com.apple.voice.enhanced.en-GB.Daniel')], cancel() {},
-    speak(u) { phone.push(u.text); st0(() => { if (u.onstart) u.onstart({}); st0(() => u.onend && u.onend({}), 2); }, 1); } };
-  const played = [];
-  const player = { play(b) { played.push(b.text); return new Promise((ok) => st0(ok, 5)); }, stop() {}, unlock() {} };
-  const asked = [], signals = [];
-  let hangFrom = 99;
-  const fake = (text, so) => { asked.push(text); signals.push(so && so.signal); const i = asked.length - 1; return new Promise((ok, bad) => {
-    if (so && so.signal) so.signal.addEventListener('abort', () => bad(Object.assign(new Error('aborted'), { name: 'AbortError' })));
-    if (i >= hangFrom) return;
-    st0(() => { const b = new Blob(['x'], { type: 'audio/wav' }); b.text = text; b.dur = 40; ok(b); }, 3); }); };
-  const nvd = N.createNeuralVoice({ storage: new Mem(), caches: fakeCaches(), makeWorker: () => fakeWorker({ rtf: 0.8 }) });
-  await nvd.start();
-  const desc = () => Object.assign({}, nvd.descriptor({ len: 100 }), { synth: fake });
-  const sp = T.createSpeaker({ synth, voices: synth.getVoices, cfg: () => ({}), cloud: () => desc(), prosody: () => S.createSpeechText(), player: () => player });
-  let ended = 0, bounds = [], eng = '';
-  const raw = "Here's where you stand. Zlarior 50K: $49,193, $1,025 of room. ATLAS today: -$113.";
-  sp.speak(raw, { onend: () => ended++, onboundary: (ci) => bounds.push(ci), onengine: (id) => { eng = id; } });
-  await wait(20);
-  const queuedAtOnce = asked.length;
-  await wait(500);
-  ck('g. every piece asked for at once (the worker never waits), the raw text normalized ("-$113" -> minus a hundred and thirteen dollars), played in order, one end',
-    queuedAtOnce >= 3 && queuedAtOnce === played.length && played.join(' ') === asked.join(' ') && /minus a hundred and thirteen dollars\.$/.test(asked[asked.length - 1]) && ended === 1 && eng === 'kokoro' && !phone.length,
-    { queuedAtOnce, asked, played, ended, eng, phone });
-  ck('g. the words light up across each clip (boundaries inside the pieces, not only at their starts)', bounds.length > asked.length + 2, bounds.length);
-  // a late piece: the iPhone voice says only the rest
-  asked.length = 0; played.length = 0; phone.length = 0; hangFrom = 1; ended = 0; let fell = null;
-  sp.speak('First sentence is quick. The second one never comes back. And a third one too.', { onend: () => ended++, onfallback: (e, id) => { fell = [e.reason, id]; } });
-  await wait(700);
-  ck('g. a late piece: the iPhone voice says only what the AI voice did not (never twice, never silence), once',
-    played.length === 1 && phone.length >= 1 && phone.join(' ').indexOf('First sentence') < 0 && /second one/.test(phone.join(' ')) && /third/.test(phone.join(' ')) && fell && fell[0] === 'timeout' && fell[1] === 'kokoro' && ended === 1,
-    { played, phone, fell, ended });
-  // barge-in: a tap aborts the work in flight (the late piece above parked the AI voice for 2 minutes: let it back in)
-  sp.unpark('kokoro');
-  asked.length = 0; signals.length = 0; hangFrom = 0;
-  const h = sp.speak('This one is still being made when he taps. Another sentence.', {});
-  await wait(10);
-  h.cancel();
-  ck('g. a tap while the AI voice is still making the reply: every request in flight is aborted', signals.length >= 1 && signals.every((x) => x && x.aborted), signals.map((x) => x && x.aborted));
-  globalThis.setTimeout = st0;
-}
 console.log(JSON.stringify(out));
 """
 
@@ -312,7 +113,7 @@ def part_node(tmp):
     try:
         rows = json.loads(r.stdout.strip().splitlines()[-1])
     except Exception:
-        check("b-g. the node checks run", False, (r.stderr or r.stdout)[-1500:])
+        check("b-c. the node checks run", False, (r.stderr or r.stdout)[-1500:])
         return
     for row in rows:
         check(row["name"], row["ok"], row["info"])

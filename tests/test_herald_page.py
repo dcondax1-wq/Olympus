@@ -51,8 +51,8 @@ def test_static():
           all(x in html for x in ids), [x for x in ids if x not in html])
     check("a. a real newspaper grid that falls to one column on a phone: CSS columns with rules, a drop cap, a double rule under the masthead, serif headlines", "column-width: 270px" in css and "column-rule: 1px solid" in css and "::first-letter" in css
           and "3px double" in css and "var(--ag-serif)" in css and "break-inside: avoid" in css, None)
-    check("a. 'Read it to me' is off by default and uses the phone's own voice (speechSynthesis); portraits come from the optional people kit, with initials as the fallback",
-          'aria-pressed="false">Read it to me: off' in html and "speechSynthesis" in js and "voice: false" in js and "OLYMPUS_PEOPLE" in js and "portrait(id, 44)" in js and "C.initials(name)" in js and "../olympus/people.js" in js and "people.js" not in html.split("-->")[-1], None)
+    check("a. 'Read it to me' is off by default and uses JARVIS's voice (jarvis/say.js); portraits come from the optional people kit, with initials as the fallback",
+          'aria-pressed="false">Read it to me: off' in html and "../jarvis/say.js" in js and "speechSynthesis" not in js and "voice: false" in js and "OLYMPUS_PEOPLE" in js and "portrait(id, 44)" in js and "C.initials(name)" in js and "../olympus/people.js" in js and "people.js" not in html.split("-->")[-1], None)
     src = AK.read(os.path.join(ROOT, "tools", "herald_build.py"))
     check("a. the builder is stdlib only and offline (no network module, no engine / bot import); git is optional and only feeds the 'shipped' list",
           not re.search(r"^\s*(?:import|from)\s+(?:urllib|requests|http|socket|ccxt|ninja|engine|numpy|pandas)", src, re.M) and "git is never required" in src and 'e.pop("press", None)' in src, None)
@@ -368,7 +368,7 @@ def test_page():
             p.locator("#rSpeak").click()
             p.wait_for_timeout(200)
             sp = p.evaluate("() => window.HERALD.S.spoken")
-            check("c. 'Read it to me' in the reader hands the story to the phone's voice: demo warning, then the headline, standfirst and sentences, no file names", len(sp) == 1 and sp[0].startswith("Demo edition. Not real numbers. " + second["headline"]) and second["body"][-1] in sp[0]
+            check("c. 'Read it to me' in the reader hands the story to JARVIS's voice: demo warning, then the headline, standfirst and sentences, no file names", len(sp) == 1 and sp[0].startswith("Demo edition. Not real numbers. " + second["headline"]) and second["body"][-1] in sp[0]
                   and ".json" not in sp[0].replace(second["body"][-1], "").replace(" ".join(second["body"]), ""), sp[0][:140] if sp else sp)
             view_shot(p, "herald-reader")
             p.locator("#rClose").click()
@@ -479,12 +479,11 @@ def test_page():
             view_shot(p, "herald-375")
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin)
-            p.add_init_script("delete window.speechSynthesis; Object.defineProperty(window, 'speechSynthesis', { value: undefined });")
             AK.open_app(p, origin, APP, "?flat=1" + now)
             p.locator("#readMe").click()
-            p.wait_for_timeout(200)
+            p.wait_for_function("() => /voice/.test(document.querySelector('#status').textContent)", timeout=8000)
             nv = p.evaluate("() => [window.HERALD.S.sceneMode, document.querySelector('#status').textContent]")
-            check("c. ?flat=1 draws the flat scroll; a browser with no voice says so in plain words and the page keeps working", nv[0] == "flat" and "no voice" in nv[1] and not errs, (nv, errs[:2]))
+            check("c. ?flat=1 draws the flat scroll; a device with no voice yet says so in plain words and the page keeps working", nv[0] == "flat" and "no voice" in nv[1] and not errs, (nv, errs[:2]))
             ctx.close()
     finally:
         srv.shutdown()

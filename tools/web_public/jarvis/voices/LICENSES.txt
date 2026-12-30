@@ -1,0 +1,10 @@
+Voices and voice code kept in this folder. All stock voices, licensed for this use; nobody's voice is copied.
+
+edwin.pdn, *.pdn from mesm-tts      Apache-2.0    https://huggingface.co/mesmertech/mesm-tts     (small versions of Gradium's stock voices)
+pdn.mjs, pdn.wasm, pdn_r.wasm       Apache-2.0    https://huggingface.co/mesmertech/mesm-tts
+plx3.mjs, plx3_nn.wasm, us_neon.plx3, espeak_chain.mjs, misaki.js, misaki_lite.mjs, tokenizer.*    Apache-2.0    same package (the word list is misaki 0.9.4, github.com/hexgrad/misaki, Apache-2.0)
+phonon_tts.js                       MIT or Apache-2.0    https://www.npmjs.com/package/phonon-tts  0.10.2
+Phonon 31m-en model + voices        Apache-2.0    https://huggingface.co/gradium/phonon-31m-en, https://huggingface.co/gradium/phonon-voices  (fetched by the device, not kept here)
+<voice>.mp3s, lines.json            made with Phonon 31m-en by tools/voice_lines.py
+
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0      MIT License: https://opensource.org/license/mit

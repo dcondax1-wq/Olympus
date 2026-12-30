@@ -164,15 +164,14 @@ const T = [
   ['web', 'data', 'The web', 'renaissance/hubs/web.html', ['the web page of markets', 'web of markets'], ['web'], ['nq/hubs/web.json'], 'NQ tied to 12 markets, tight or loose'],
   ['worldclock', 'data', 'World clock', 'renaissance/hubs/worldclock.html', ['world clock page'], ['worldclock'], ['nq/hubs/worldclock.json'], 'which markets are open, and how far NQ moves'],
   // JARVIS
-  ['jarvis', 'jarvis', 'JARVIS', 'renaissance/more.html', ['jarvis page', 'jarvis tab'], ['jarvis', 'more'], ['renaissance/databrain.json'], 'ask anything, by voice or text'],
-  ['super', 'jarvis', 'Supercomputer', 'renaissance/super.html', ['supercomputer', 'super computer', 'full screen jarvis', 'jarvis full screen', 'big screen jarvis'], ['supercomputer'], ['renaissance/databrain.json'], 'JARVIS full screen: talk to it, it types the answer, and it reads your Obsidian notes on this device'],
+  ['jarvis', 'jarvis', 'JARVIS', 'renaissance/more.html', ['jarvis page', 'jarvis tab', 'supercomputer', 'super computer', 'full screen jarvis', 'jarvis full screen', 'big screen jarvis', 'the reactor'], ['jarvis', 'more', 'supercomputer'], ['renaissance/databrain.json'], 'ask anything, by voice or text'],
   ['night', 'jarvis', 'Night report', 'renaissance/night.html', ['night report', 'night shift report', 'overnight report', 'what the night shift did'], ['night'], ['board/board.json', 'business/goals.json', 'business/decisions.json'], 'what the night shift did, the accounts, the next dates and what waits for a yes'],
   ['settings', 'jarvis', 'All settings', 'settings/', ['all settings', 'settings page', 'app settings'], ['settings', 'preferences', 'options'], [], 'looks, alerts and the PC link'],
   ['widget', 'jarvis', 'iPhone widget', 'widget/', ['iphone widget', 'home screen widget', 'widget page', 'phone widget', 'lock screen widget'], ['widget'], ['board/board.json'], 'puts your accounts on the iPhone Home Screen: 3 steps, free, about 2 minutes'],
   ['salesroom', 'jarvis', 'Sales room', 'jarvis/bizpack/room.html', ['sales room page', 'practice sales call'], ['sales room'], ['jarvis/bizpack/calllist.json'], 'practise a sales call out loud with JARVIS', 'H'],
   ['coach', 'jarvis', 'Trading coach', 'jarvis/coach/', ['trading coach page', 'trading lessons page'], ['trading coach', 'coach'], [], 'a 3-minute trading lesson a day and a quiz'],
   ['memory', 'jarvis', 'My memory', 'renaissance/memory.html', ['my memory page', 'jarvis memory page'], ['memory'], [], 'people, promises and plans you told JARVIS, on this phone only'],
-  ['voice', 'jarvis', "JARVIS's voice", 'jarvis/voice.html', ['jarvis voice page', 'voice studio'], ['voice', 'voices'], ['jarvis/voices/clips.json'], 'hear the voices and pick the one you like'],
+  ['voice', 'jarvis', "JARVIS's voice", 'jarvis/voice.html', ['jarvis voice page', 'voice settings'], ['voice', 'voices'], ['jarvis/voices/lines.json'], 'hear the voices, pick one, set the speed and the microphone'],
   // Planner
   ['today', 'planner', 'Today', 'renaissance/planner.html#daily', ['today page', 'daily page', 'daily planner', 'my day page', 'planner page', 'the planner'], ['today', 'planner', 'my day', 'daily', 'agenda'], [], "today's plan, focus, events and tasks"],
   ['thisweek', 'planner', 'This week', 'renaissance/planner.html#weekly', ['this week page', 'weekly page', 'weekly planner', 'week planner', 'planner week', 'weekly command'], ['this week', 'week', 'weekly', 'my week'], ['nq/news_week.json'], 'the week at a glance: tasks, events, weekly goals'],
@@ -644,7 +643,6 @@ export function createReachPack(opts) {
       const [r, j] = await Promise.all([con('what have we learned', 'Brain view'), get('nq/hubs/brain_summary.json')]); if (r.nodata) return gone('the Brain view', 'nq/hubs/brain_summary.json');
       return { text: r.text, facts: { notes: j.total, areas: arr(j.areas).map((a) => ({ area: a.label, notes: a.n, new_this_week: a.new7 })), newest: arr(j.newest).slice(0, 5).map((x) => ({ day: x.day, what: x.text })), lessons: arr(j.lessons).map((x) => x.text) }, from: r.from, ms: from('', j.asof).ms };
     },
-    super: () => R.jarvis(),
     async jarvis() {
       const j = await get('renaissance/databrain.json'), c = arr(obj(j).cards).find((x) => x.id === 'search');
       return { text: `That is me. I can open, read, search and compare all ${PAGES.length} pages of Olympus${c ? `, and search ${n0(arr(c.big)[0])} saved documents` : ''}. Ask by voice or text.`, facts: { pages: PAGES.length, areas: Object.values(AREAS), documents: c ? arr(c.big)[0] : null, document_kinds: c ? c.line : null }, ...from('The page map', c && c.asof) };
@@ -778,8 +776,8 @@ export function createReachPack(opts) {
       return { text: n ? `JARVIS remembers ${plural(n, 'thing')} you told him, on this phone only. Open My memory to read, change or delete any of them.` : 'Nothing is saved in My memory on this phone yet. Say "remember that ..." and it lands there.', facts: { saved_on_this_phone: n }, from: 'My memory (this phone)', ms: null, private: true };
     },
     async voice() {
-      const j = await get('jarvis/voices/clips.json'), v = Object.keys(obj(obj(j).voices)); if (!v.length) return gone("JARVIS's voice", 'jarvis/voices/clips.json');
-      return { text: `${plural(v.length, 'voice')} to hear and pick from: ${v.map((x) => x[0].toUpperCase() + x.slice(1)).join(', ')}. The choice stays on this phone.`, facts: { voices: v }, ...from('The voice list', j.made) };
+      const v = Object.keys(obj(await get('jarvis/voices/lines.json'))); if (!v.length) return gone("JARVIS's voice", 'jarvis/voices/lines.json');
+      return { text: `${plural(v.length, 'voice')} to hear and pick from: ${v.map((x) => x[0].toUpperCase() + x.slice(1)).join(', ')}. The choice stays on this phone.`, facts: { voices: v }, from: 'The voice list', ms: null };
     },
     async ops() {
       const j = await get('agency/ops/services.json'), l = arr(obj(j).services); if (!l.length) return gone('Run the agency', 'agency/ops/services.json');

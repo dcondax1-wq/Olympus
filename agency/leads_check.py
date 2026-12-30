@@ -75,7 +75,7 @@ def trade_of(L: dict) -> tuple:
     if label in ("other",) and VAGUE.match(cat):
         v, label = V.trade({"name": L["name"]})
     elif VAGUE.match(cat) and cat in ("contractor", "home service", "building or construction service", "builder"):
-        v2, l2 = V.trade({"name": L["name"]})                    # 'contractor' + 'Beltway Roofing' = roofing
+        v2, l2 = V.trade({"name": L["name"]})                    # 'contractor' + a name with 'Roofing' in it = roofing
         if l2 in ("roofing", "HVAC", "plumbing", "electrical", "solar", "landscaping", "home services"):
             v, label = v2, l2
         elif cat == "home service" and l2 != "remodeling / trades":

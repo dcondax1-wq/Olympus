@@ -1,7 +1,7 @@
 """Connections, calendar, mail, contacts, social drafts and money as tools for all three agents. Nothing here sends, posts, invites or pays:
 a reply, an event and a post end as a draft or a file the owner uses himself."""
 import csv, datetime as dt, hashlib, io, pathlib, re, threading, time
-from . import connections as C, store
+from . import connections as C, store, when
 from .adapters import files, google
 from .tools import Refused, tool
 
@@ -111,18 +111,20 @@ def samples_try(ctx):
 # ------------------------------------------------------------------ the day
 def _now(): return dt.datetime.now().astimezone()
 def _day(s=None):
-    try: d = _now().date() + dt.timedelta(s == "tomorrow") if s in (None, "", "today", "tomorrow") else dt.date.fromisoformat(s)
-    except ValueError: raise Refused("Write the day like 2026-12-30.", "bad_input") from None
-    return dt.datetime.combine(d, dt.time()).astimezone()
+    w = when.at(s or "today", _now())
+    if not w: raise Refused("I do not know that day. Say tomorrow, Friday or 2026-12-30.", "bad_input")
+    return dt.datetime.combine(w.start.date(), dt.time()).astimezone()
 
 
 def between(lo, hi, scope="real"):
-    """living events that touch lo..hi, in order, each once, with every source that shows it"""
-    a, b = lo.timestamp(), hi.timestamp(); out = []
+    """living events that touch lo..hi, in order, each once, with every source that shows it: the same title and hours in two calendars is one appointment with a "twin" """
+    a, b = lo.timestamp(), hi.timestamp(); out, same = [], {}
     for e in store.find("event", scope=scope, limit=100000):
         if e.get("status") == "cancelled" or not e.get("start") or not (C.epoch(e["start"]) < b and max(C.epoch(e["end"]), C.epoch(e["start"]) + 1) > a): continue
-        src = [k.removeprefix("file/").split("/")[0] for k, s in e["seen"].items() if s["status"] != "cancelled"]
-        out.append({**{k: e.get(k) for k in ("id", "title", "start", "end", "day", "place", "link", "busy", "status", "scope")}, "from": sorted({C.BY[i]["name"] for i in src if i in C.BY}), "at": C.epoch(e["start"])})
+        src = {k.removeprefix("file/").split("/")[0] for k, s in e.get("seen", {}).items() if s["status"] != "cancelled"}; names = sorted({C.BY[i]["name"] for i in src if i in C.BY}); key = (re.sub(r"\W+", " ", e["title"].lower()).strip(), C.epoch(e["start"]), C.epoch(e["end"])); x = same.get(key)
+        if x and src and x["src"] and not src & x["src"]: x["src"] |= src; x["from"] = sorted({*x["from"], *names}); x["twin"] = [*x.get("twin", []), e["id"]]; continue
+        x = same[key] = {**{k: e.get(k) for k in ("id", "title", "start", "end", "day", "place", "link", "status", "scope", "tz", "with")}, "busy": e.get("busy", True), "day": bool(e.get("day")), "from": names, "at": key[1], "src": src}; out.append(x)
+    for x in out: del x["src"]
     return sorted(out, key=lambda e: (e["at"], not e["day"], e["title"]))
 
 
@@ -138,15 +140,22 @@ def _need_calendar():
 
 
 @tool("agenda_show", "Show the appointments of a day or the next days, each once even when two calendars have it", PLAN, "read", {"day": {}, "days": {"type": "integer", "minimum": 1, "maximum": 62}},
-      hear=[r"(what'?s|what is|what do i have|show|read)( me)?( on)?( my)? (calendar|agenda|appointments|meetings|schedule)( for| on)? ?(?P<day>today|tomorrow|\d{4}-\d\d-\d\d)?", r"(appointments|meetings) (?P<day>today|tomorrow)"])
+      hear=[r"(what'?s|what is|what do i have|show|read)( me)?( on)?( my)? (calendar|agenda|appointments|meetings|schedule)(?:( for| on)? (?P<day>(?:next |this )?(?:today|tomorrow|\w+day|week)|\d{4}-\d\d-\d\d))?", r"(appointments|meetings) (?P<day>today|tomorrow)", r"(?:show|read|what(?:'s| is))(?: me)? (?P<day>today|tomorrow|\w+day)'?s (?:schedule|calendar|agenda|meetings|appointments)"])
 def agenda_show(ctx, day=None, days=1):
-    a = _day(day); ev = between(a, _day((a.date() + dt.timedelta(days)).isoformat())); at = _seen()
-    return {"say": (f"{_n(len(ev), 'appointment')}." if ev else "Nothing on the calendar.") + ("" if at else " No calendar has been read yet."), "events": ev, "read": at}
+    a = _day(day); days = 7 if "week" in (day or "") else days; ev = between(a, _day((a.date() + dt.timedelta(days)).isoformat())); at = _seen(); gone = missing()
+    return {"say": (f"{_n(len(ev), 'appointment')}. " + ". ".join(f"{'All day' if e['day'] else _say(e['at']).split(', ')[1]}: {e['title']}" for e in ev[:4]) + "." if ev else "Nothing on the calendar.") + ("" if at else " No calendar has been read yet.") + (f" {' and '.join(gone)} cannot be read right now, so something may be missing." if gone else ""), "events": ev, "read": at, "missing": gone}
 
 
-def free(minutes, days=7, start="09:00", end="18:00", weekend=False, gap=0):
+def missing():
+    """calendars that were read before and cannot be read now"""
+    return [p["name"] for p in C.TABLE if p.get("part") == "calendar" and C.pulse(p["id"]).get("read") and (C.pulse(p["id"]).get("trouble") or C.paused(p["id"]))]
+
+
+clock_ = lambda d, s: dt.datetime.combine(d, dt.time.fromisoformat(s)).astimezone().timestamp()
+def free(minutes, days=7, start="09:00", end="18:00", weekend=False, gap=0, rules=True):
     now, out = _now(), []; ev = [(C.epoch(e["start"]) - gap * 60, C.epoch(e["end"]) + gap * 60) for e in between(now - dt.timedelta(1), now + dt.timedelta(days + 1)) if e["busy"] and not e["day"]]
-    clock = lambda d, s: dt.datetime.combine(d, dt.time.fromisoformat(s)).astimezone().timestamp()
+    if rules: ev += [(clock_(now.date() + dt.timedelta(i), r["from"]), clock_(now.date() + dt.timedelta(i), r["to"])) for r in store.find("rule", scope="real", about="calendar", on=True) for i in range(days) if r.get("dow") in (None, (now.date() + dt.timedelta(i)).weekday())]       # "keep the morning clear"
+    clock = clock_
     for i in range(days):
         d = now.date() + dt.timedelta(i)
         if d.weekday() > 4 and not weekend: continue

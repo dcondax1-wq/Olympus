@@ -37,7 +37,7 @@ function ageWords(sec) { return R() ? R().ago(sec) : Math.round(sec / 60) + ' mi
 function etWhen(t) { try { const e = R().et(t); return `${e.md} ${e.hm} ET`; } catch (e) { return ''; } }
 function status(kind, words) { const s = $('st'); s.dataset.k = kind; text(s, words); }
 /* ------------------------------------------------------------------ the command room over the question: one state for the machine and the headline */
-const STAGE = (() => { try { const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width: 900px)').matches; const x = createStage($('stage'), { root: '', live: false, calm, size: wide ? 316 : 282, still: $('stage').dataset.still }); x.open(); return x; } catch (e) { return { set() {}, level() {} }; } })();
+const STAGE = (() => { try { const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width: 900px)').matches; const x = createStage($('stage'), { root: '', live: false, calm, size: wide ? 316 : 282 }); x.open(); return x; } catch (e) { return { set() {}, level() {} }; } })();
 const TITLE = { idle: 'What do you want to know?', listen: 'I am listening.', think: 'Let me look.', hard: 'Thinking it through.', check: 'Checking the numbers.' };
 let calmT = 0, talking = false;
 /** idle | listen | think | hard | check | answer | speak | alert */

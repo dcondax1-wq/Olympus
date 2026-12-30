@@ -1,0 +1,279 @@
+// JARVIS's one voice (2026-12-30, owner: "it sounds too much like a robot"). Every Olympus page that speaks, speaks through here and nowhere else.
+//
+//   import { say, stop, unlock, ready, progress, settings, set } from './say.js';
+//   button.onclick = () => { unlock(); say('Good evening.', { onstart, onsentence, onword, onlevel, onend }); };
+//   say(words | [lines] | async words, opts) -> { stop, pause, resume, skip(1 | -1), done }        a new one stops the one before
+//     onstart()   onsentence(text, i, line)   onword(word, k, n, line)   onlevel(0..1)   onend({ why, said })
+//     why = 'end' | 'stop' | 'off' (he switched the voice off) | 'blocked' (the phone wants a tap first) | 'silent' (no voice yet: the words stay on the screen)
+//     opts: force (speaks although the voice is off: the Play buttons), voice, speed, private (words that are never kept), lights: false (no 'jarvis:level')
+//   unlock()    inside a tap: an iPhone lets a page make sound only after one        ready() -> Promise<bool>   starts the download by itself, once
+//   event 'jarvis:saying' { phase: 'on' | 'paused' | 'off', text, i }: what he says now, for the page's pause and skip buttons; current() = the handle of it
+//   progress()  { part 0..1, line: 'Getting my voice: 40%' | '', small, big }        event 'jarvis:voice-load' with the same
+//
+// Where the sound comes from, best first: 1. lines made beforehand (voices/<voice>.mp3s: "Good evening.", "On it."), 2. the voice made on this device (say-worker.js:
+// a big one, and a small quick one until the big one is here or where the device is slow), 3. the phone's own voice, only a Premium or Enhanced one.
+// Never the phone's compact robot voice: then the words stay on the screen. Everything is made on the device: no word he hears is sent anywhere.
+import { speechText } from './speech-text.js';
+import { shaper, loud, RATE } from './say-dsp.js';
+import { VOICES, DEFAULT, BIG, CACHE, has, voiceOf } from './voices/voices.js';
+
+const win = typeof window !== 'undefined' ? window : globalThis, KEY = 'jarvis.say', LOG = 'jarvis.say.device', OFF = 'jarvis.speak';
+const safe = (f, d) => { try { return f(); } catch (e) { return d; } }, read = (k) => safe(() => JSON.parse(localStorage.getItem(k)) || {}, {}), keep = (k, v) => safe(() => localStorage.setItem(k, JSON.stringify(v)));
+const tell = (name, detail) => safe(() => win.dispatchEvent(new CustomEvent(name, { detail }))), sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const bare = (t) => String(t).toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9']+/g, ' ').trim();
+export { VOICES };
+
+// ---------------------------------------------------------------- words in, whole sentences out ("$1,158.90", "9 a.m." and a list's "1." are not ends)
+const ABBR = /(?:^|[\s(])(?:mr|mrs|ms|dr|st|vs|no|approx|e\.g|i\.e|etc|a\.m|p\.m|u\.s|inc|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|[a-z])\.$/i;
+export function sentenceFeed() {
+  let b = '', code = false;
+  const cutAt = () => {
+    for (let i = 0; i < b.length; i++) {
+      const c = b[i]; if (c === '\n') return i + 1; if (c !== '.' && c !== '!' && c !== '?') continue;
+      let j = i + 1; while (j < b.length && /["')\]*_”’]/.test(b[j])) j++;
+      if (j >= b.length) return -1; if (!/\s/.test(b[j])) continue;                       // "$1,158." may go on as "$1,158.90": wait for the next letter
+      if (c === '.' && (ABBR.test(b.slice(0, i + 1)) || /^\s*\d+\.$/.test(b.slice(0, i + 1)))) continue;
+      return j;
+    }
+    return -1;
+  };
+  const tidy = (s) => { if (/^\s*```/.test(s)) { code = !code; return ''; } return code ? '' : s.replace(/\s+/g, ' ').trim(); }, real = (s) => /[a-z0-9]/i.test(s);
+  return { push(t) { b += String(t == null ? '' : t); const l = []; let i; while ((i = cutAt()) > 0) { const s = tidy(b.slice(0, i)); b = b.slice(i); if (real(s)) l.push(s); } return l; }, end() { const s = tidy(b); b = ''; return real(s) ? [s] : []; } };
+}
+export const allSentences = (t) => { const f = sentenceFeed(); return f.push(t).concat(f.end()); };
+/** a very long sentence is cut where a person would breathe */
+const breaths = (s) => { const l = []; while (s.length > 240) { const h = s.slice(0, 220), i = Math.max(h.lastIndexOf(', '), h.lastIndexOf('; '), h.lastIndexOf(': ')), k = i > 60 ? i + 1 : h.lastIndexOf(' ') > 0 ? h.lastIndexOf(' ') : 220; l.push(s.slice(0, k)); s = s.slice(k).trim(); } return l.concat(s); };
+
+// ---------------------------------------------------------------- what he picked
+export function settings() { const s = read(KEY); return { voice: VOICES[s.voice] ? s.voice : DEFAULT, speed: Math.max(0.75, Math.min(1.35, +s.speed || 1)), vol: s.vol > 0 && s.vol < 1 ? +s.vol : 1, sounds: s.sounds !== false, out: s.out || '', mic: s.mic || '' }; }
+export function set(x) { keep(KEY, { ...settings(), ...x }); if (x.voice) { for (const w of ['small', 'big']) if (eng[w].on) load(w); } if (x.out !== undefined) route(); if (gain) gain.gain.value = 1.25 * settings().vol; if (job && x.speed) job.speed(settings().speed); tell('jarvis:say', settings()); }
+export const isOn = () => safe(() => localStorage.getItem(OFF) !== 'off', true);
+export function turn(on) { safe(() => localStorage.setItem(OFF, on ? 'on' : 'off')); if (!on) stop(); return isOn(); }
+
+// ---------------------------------------------------------------- the two sizes of the voice, each in its own worker
+const eng = { small: { got: 0, of: 0, pace: 0 }, big: { got: 0, of: 0, pace: 0 } }, orders = new Map(); let nr = 0, readyP = null;
+const news = () => tell('jarvis:voice-load', progress());
+export function progress() {
+  const s = eng.small, b = eng.big, one = s.on ? (b.on || !b.of || b.no ? null : b) : s, part = one ? (one.of ? one.got / one.of : 0) : 1;
+  const line = !one || !one.of || (one === s && s.no) || one.kept ? '' : `${one === s ? 'Getting my voice' : 'Getting my best voice'}: ${Math.floor(part * 100)}%${one === s ? '' : '. Only once.'}`;
+  return { part, line, small: !!s.on, big: !!b.on, pace: { small: s.pace, big: b.pace }, slow: b.no === 'slow' };
+}
+function load(what) {
+  const e = eng[what], voice = settings().voice;
+  if (e.p && e.voice === voice) return e.p;
+  e.voice = voice; e.on = false; e.no = '';
+  if (navigator.webdriver && !win.__humming) { e.no = 'test'; return (e.p = Promise.resolve(false)); }          // our own browser tests never start the real voice by opening a page; tests/fixtures/humming_voice.js stands in
+  if (!e.w) {
+    e.w = safe(() => new Worker(new URL('./say-worker.js', import.meta.url), { type: 'module', name: 'voice-' + what }), null);
+    if (!e.w) { e.no = 'old'; return (e.p = Promise.resolve(false)); }
+    e.w.onerror = () => { e.no = 'broken'; if (e.ok) e.ok(false); for (const [id, o] of orders) if (o.what === what) { orders.delete(id); o.end(false); } news(); };
+    e.w.onmessage = ({ data: m }) => {
+      const o = orders.get(m.id);
+      if (m.t === 'pcm') { if (o) o.piece(m.pcm); } else if (m.t === 'got') { e.got = m.got; e.of = m.of; const n = Math.floor(100 * m.got / m.of); if (n !== e.pc) { e.pc = n; news(); } }
+      else if (m.t === 'ready') { if (m.voice !== e.voice) return; e.on = true; e.pace = m.pace; if (e.ok) e.ok(true); news(); }
+      else if (m.t === 'end') { if (m.pace) e.pace = m.pace; if (o) { orders.delete(m.id); o.end(true); } }
+      else if (m.t === 'fail') { if (o) { orders.delete(m.id); o.end(false); } else { e.no = m.why; e.p = null; if (e.ok) e.ok(false); news(); } }
+    };
+  }
+  e.p = new Promise((ok) => { e.ok = ok; }); e.w.postMessage({ t: 'load', what, voice }); return e.p;
+}
+/** the first call starts everything: the ready-made lines, the small voice, then the big one while nothing is being said. -> can he speak in his real voice? */
+export function ready() {
+  if (!readyP) readyP = (async () => {
+    lines(); safe(() => { caches.delete('olympus-voice-v1'); caches.delete('olympus-voice-clips-v1'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); });       // the voice before this one: 90 MB back
+    eng.small.kept = await has(VOICES[settings().voice].small).catch(() => false);
+    const ok = await load('small'); if (!ok) readyP = null; second(); return ok;
+  })();
+  return readyP;
+}
+// The big voice only where it can keep up. A device that is too slow for it, or closed the page while loading it (too little memory), is remembered and left alone for a month.
+async function second() {
+  const d = read(LOG), saver = safe(() => navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType)), false);
+  if (saver || eng.big.p || (d.no && Date.now() - d.no < 30 * 864e5)) { if (d.no) eng.big.no = 'slow'; return; }
+  eng.big.kept = await has(BIG.model).catch(() => false);
+  if (d.trying > 1) { keep(LOG, { no: Date.now() }); eng.big.no = 'slow'; return; }
+  while (job) await sleep(500);
+  if (eng.big.kept) keep(LOG, { ...d, trying: (d.trying || 0) + 1 }); const ok = await load('big');
+  if (ok && eng.big.pace > 0.85) { eng.big.w.terminate(); Object.assign(eng.big, { on: false, no: 'slow', w: null }); keep(LOG, { no: Date.now(), pace: eng.big.pace }); news(); return; }
+  keep(LOG, ok ? { good: Date.now(), pace: +eng.big.pace.toFixed(2) } : {});
+}
+/** the size this answer is spoken with; '' = none is here yet */
+async function size() {
+  const b = eng.big, s = eng.small, fit = () => b.on && b.pace < 0.85;
+  if (!s.p) ready();
+  if (!fit() && read(LOG).good && !b.no) await Promise.race([b.p || sleep(900), sleep(900)]);                       // it was good here before and is only being opened
+  if (fit()) return 'big';
+  if (!s.on) await Promise.race([(async () => { while (!s.p) await sleep(30); return s.p; })(), sleep(6000)]);
+  return s.on ? 'small' : '';
+}
+/** one sentence, made here. onpiece(24 kHz sound) as it comes -> { done: Promise<bool>, stop } */
+function make(what, text, onpiece, voice) {
+  const id = ++nr, e = eng[what]; let end; const done = new Promise((ok) => { end = ok; });
+  orders.set(id, { what, piece: onpiece, end }); e.w.postMessage({ t: 'say', id, voice: voice || e.voice, text });
+  return { what, done, stop() { if (orders.delete(id)) { e.w.postMessage({ t: 'stop', id }); end(false); } } };
+}
+
+// ---------------------------------------------------------------- the lines made beforehand
+let listP = null; const packs = {}, made = new Map();
+const lines = () => listP || (listP = fetch(new URL('./voices/lines.json', import.meta.url)).then((r) => r.json()).then((l) => { pack(settings().voice, l); return l; }).catch(() => { listP = null; return {}; }));
+const pack = (v, l) => (l[v] ? packs[v] || (packs[v] = fetch(new URL('./voices/' + l[v].file, import.meta.url)).then((r) => r.arrayBuffer()).catch(() => { delete packs[v]; return null; })) : null);
+/** a ready-made line as 24 kHz sound, or null */
+export async function clip(text, voice) {
+  const v = voice || settings().voice, l = await Promise.race([lines(), sleep(1500).then(() => ({}))]), at = l[v] && l[v].lines[bare(text)]; if (!at) return null;
+  const k = v + '|' + bare(text); if (made.has(k)) return made.get(k);
+  const all = await Promise.race([pack(v, l), sleep(2500).then(() => null)]); if (!all) return null;
+  const O = win.OfflineAudioContext || win.webkitOfflineAudioContext; if (!O) return null;
+  const b = await new Promise((ok, no) => { const p = new O(1, 1, RATE).decodeAudioData(all.slice(at[0], at[0] + at[1]), ok, no); if (p && p.then) p.then(ok, no); }).catch(() => null);
+  if (b) remember(k, b.getChannelData(0)); return b && b.getChannelData(0);
+}
+const remember = (k, x) => { made.set(k, x); if (made.size > 40) made.delete(made.keys().next().value); };
+
+// ---------------------------------------------------------------- the speaker
+let ctx = null, out = null, gain = null, ears = null, buf = null, mine = false, gone = false;
+export function context() {
+  const AC = win.AudioContext || win.webkitAudioContext; if (!AC) return null;
+  if (!ctx || ctx.state === 'closed') {
+    ctx = safe(() => new AC(), null); if (!ctx) return null;
+    out = ctx.createDynamicsCompressor(); out.threshold.value = -22; out.ratio.value = 2.5; out.attack.value = 0.004; out.release.value = 0.18; ears = ctx.createAnalyser(); ears.fftSize = 1024; buf = new Float32Array(1024);
+    gain = ctx.createGain(); gain.gain.value = 1.25 * settings().vol; out.connect(gain); gain.connect(ears); ears.connect(ctx.destination); route();
+  }
+  return ctx;
+}
+/** which speaker (Chrome and Edge; an iPhone decides that itself). A chosen one that is unplugged while he speaks: he pauses, private words never jump to the room */
+export async function outputs() { const l = await safe(() => navigator.mediaDevices.enumerateDevices(), Promise.resolve([])).catch(() => []); return ctx && ctx.setSinkId ? l.filter((d) => d.kind === 'audiooutput' && d.deviceId) : []; }
+async function route() { const id = settings().out; gone = false; if (ctx && ctx.setSinkId) await ctx.setSinkId(id).catch(() => { gone = true; }); return !gone; }
+safe(() => navigator.mediaDevices.addEventListener('devicechange', async () => { const id = settings().out; if (!id || !ctx || !ctx.setSinkId) return; const here = (await outputs()).some((d) => d.deviceId === id); if (!here && !gone) { gone = true; if (job) job.handle.pause(); tell('jarvis:speaker', { gone: true, line: 'Your headphones went away, so I stopped reading. The words are on the screen.' }); } else if (here && gone) { route(); tell('jarvis:speaker', { gone: false, line: '' }); } }));
+const session = () => safe(() => { if (navigator.audioSession && navigator.audioSession.type === 'auto') { navigator.audioSession.type = 'playback'; mine = true; } });          // an iPhone on silent still lets him speak
+export function unlock() {
+  const c = context(); ready(); if (!c) return false;
+  session();
+  safe(() => { if (c.state !== 'running') c.resume().catch(() => null); const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, c.sampleRate); s.connect(c.destination); s.start(0); });
+  return true;
+}
+async function awake() { const c = context(); if (!c) return false; session(); if (c.state !== 'running') { safe(() => c.resume().catch(() => null)); for (let i = 0; i < 12 && c.state !== 'running'; i++) await sleep(40); } return c.state === 'running'; }
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden && job) { if (ctx && ctx.state !== 'running') safe(() => ctx.resume().catch(() => null)); job.wake(); } });
+/** 0..1, measured from the sound that is playing right now */
+export const level = () => { if (!job || !job.playing()) return 0; if (job.phone) return job.phone(); ears.getFloatTimeDomainData(buf); return loud(buf); };
+export const rms = () => { if (!job || !job.playing() || job.phone) return 0; ears.getFloatTimeDomainData(buf); let s = 0; for (const x of buf) s += x * x; return Math.sqrt(s / buf.length); };
+export const speaking = () => !!job && job.playing(), busy = () => !!job, current = () => (job ? job.handle : null);
+
+// the phone's own voice: a downloaded one only, on the phone itself, British men first; for an answer in another language one that speaks it
+const own = (lang = 'en') => { const l = safe(() => win.speechSynthesis.getVoices(), []) || [], ok = l.filter((v) => /premium|enhanced/i.test(v.name + v.voiceURI) && v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()) && v.localService !== false); const n = (v) => (/GB/i.test(v.lang) ? 4 : 0) + (/daniel|arthur|oliver|malcolm|jamie|george/i.test(v.name) ? 2 : 0) + (/premium/i.test(v.name + v.voiceURI) ? 1 : 0); return ok.sort((a, b) => n(b) - n(a))[0] || null; };
+
+// ---------------------------------------------------------------- saying it
+let job = null;
+export function stop() { const j = job; if (j) j.finish('stop'); return !!j; }
+export function say(input, opts) { stop(); job = reply(input, opts || {}); return job.handle; }
+
+function reply(input, o) {
+  const L = [], nodes = new Set(), call = (f, ...a) => { if (typeof o[f] === 'function') safe(() => o[f](...a)); }, me = {}, show = (phase) => { if (o.lights !== false) tell('jarvis:saying', { phase, text: (L[cur] && L[cur].show) || '', i: cur }); };
+  const abroad = o.lang && !/^en/i.test(o.lang) ? o.lang : '';
+  let over = false, on = false, held = false, begun = false, full = false, done = false, org = 0, zero = 0, end = 0, cur = -1, told = -1, queue = [], order = null, speed = o.speed || settings().speed, need = 0, lv = 0, frame = 0, raf = 0, clock = -1, alive = 0, used = '', wake = [], ended, first = 0;
+  const poke = () => { const w = wake; wake = []; w.forEach((f) => f()); }, until = async (f) => { while (!over && !f()) await new Promise((ok) => wake.push(ok)); };
+  const doneP = new Promise((ok) => { ended = ok; }), now = () => (on ? Math.max(zero, Math.min(end, ctx.currentTime - org)) : zero);
+  const depth = (l) => l.depth || 1, spot = () => { const l = L[cur]; return l ? l.r0 + (now() - l.at) * speed : 0; };          // how many seconds into this sentence he is
+
+  // 1. the words arrive: one text, a list of lines, or words that are still being thought of
+  const add = (text, line, priv) => { const s = String(text || '').trim(); if (!s) return; for (const t of allSentences(s).flatMap(breaths)) { const w = abroad ? t : safe(() => speechText(t), t) || t; L.push({ show: t, say: w, line, priv: !!priv || !!o.private, raw: [], n: 0, r0: 0, at: 0, words: t.split(/\s+/).filter(Boolean) }); } poke(); };
+  async function words() {
+    try { let i = 0; const it = typeof input === 'string' ? [input] : input; for await (const x of it) { if (over) return; add(typeof x === 'string' ? x : x && x.text, i++, x && x.private); } } catch (e) { me.why = 'words'; }
+    done = true; poke();
+  }
+  // 2. the sound is made, at most 20 seconds ahead of the voice
+  async function sound() {
+    let what = null;
+    for (let i = 0; ; i++) {
+      await until(() => L[i] || done); if (over || !L[i]) break;
+      const l = L[i]; if (l.lead) continue; if (abroad) { full = true; await phone(i); return; } const v = o.voice || settings().voice, k = v + '|' + bare(l.say); let x = made.get(k) || await clip(l.show, v); if (over) return;
+      if (!x) {
+        if (what === null || !what) what = await size(); if (over) return;
+        if (!what) { full = true; poke(); await until(() => !on || now() >= end - 0.01); if (!over) await phone(i); return; }
+        l.depth = what === 'small' ? voiceOf(v).depth : 1; const all = [];
+        used = what; order = make(what, l.say, (p) => { all.push(p); piece(l, p); }, o.voice); order.i = i; const ok = await order.done; order = null; if (over) return;
+        if (!ok && !l.n) { if (what === 'big') { eng.big.pace = 9; what = 'small'; i--; continue; } what = ''; full = true; await phone(i); return; }
+        if (ok && !l.priv && l.n < 12 * RATE && (l.depth || 1) === 1) { const y = new Float32Array(l.n); let a = 0; for (const p of all) { y.set(p, a); a += p.length; } remember(k, y); }
+      } else piece(l, x);
+      l.made = true; lay1(l); tryStart();
+      await until(() => end - now() < 20 || !on); if (over) return;
+    }
+    full = true; tryStart(); if (!L.length) me.finish('end');
+  }
+  function piece(l, p) { l.raw.push(p); l.n += p.length; lay1(l, p); tryStart(); }
+  // 3. it is laid on the device's clock, piece after piece, at his speed
+  function lay1(l, p) {
+    if (l.laid) return; const i = L.indexOf(l); if (i > 0 && !L[i - 1].laid) return;                           // an earlier sentence was jumped back to: its turn comes when that one is laid
+    if (!l.sh) { l.sh = shaper(speed, depth(l), ctx.sampleRate); l.at = end; }
+    if (p) put(l.sh.push(p)); if (l.made && !l.laid) { put(l.sh.end()); l.laid = true; l.to = end; }
+  }
+  function put(x) { if (!x.length) return; const b = ctx.createBuffer(1, x.length, ctx.sampleRate); b.getChannelData(0).set(x); const q = { b, at: end }; end += x.length / ctx.sampleRate; if (on) node(q); else queue.push(q); }
+  function node(q) { const n = ctx.createBufferSource(), t = org + q.at, late = ctx.currentTime - t; n.buffer = q.b; n.connect(out); n.onended = () => nodes.delete(n); nodes.add(n); if (late > 0) n.start(0, Math.min(late, q.b.duration)); else n.start(t); }
+  const silence = () => { for (const n of nodes) { n.onended = null; safe(() => n.stop()); safe(() => n.disconnect()); } nodes.clear(); };
+  /** everything again from sentence i, `sec` seconds into it: a pause, a jump and a new speed are all this one thing */
+  function lay(i, sec) {
+    silence(); on = false; zero = end = 0; queue = []; cur = i;
+    for (const l of L) { l.sh = null; l.laid = false; } for (let k = 0; k < i; k++) L[k].laid = true;
+    for (let k = i; k < L.length && (L[k].n || L[k].made); k++) { const l = L[k]; l.r0 = k === i ? Math.max(0, sec || 0) : 0; let skip = Math.round(l.r0 * RATE); l.sh = shaper(speed, depth(l), ctx.sampleRate); l.at = end; for (const p of l.raw) { if (skip >= p.length) { skip -= p.length; continue; } put(l.sh.push(p.subarray(skip))); skip = 0; } if (l.made) { put(l.sh.end()); l.laid = true; l.to = end; } else break; }
+    poke();
+  }
+  // Starts when enough is made that it will not run dry: a quick device at once, a slow one after two whole sentences
+  function tryStart() {
+    if (over || on || held || end <= zero) return; const pace = used ? eng[used].pace : 0, slow = pace > 0.85, enough = need || (pace < 0.4 ? 0.2 : 0.6);
+    if (!full && (slow ? L.filter((l) => l.made && l.at >= zero).length < 2 : end - zero < enough) && !(L.length && L.every((l) => l.made))) return;
+    org = Math.ceil((ctx.currentTime + 0.04) * ctx.sampleRate) / ctx.sampleRate - zero; on = true; const q = queue; queue = []; q.forEach(node); if (!begun) { begun = true; first = performance.now() - t0; lastFirst = first; call('onstart'); } poke();
+  }
+  // 4. sixty times a second: which sentence, which word, how loud
+  const where = (l, t) => { const sec = l.r0 + (t - l.at) * speed, all = l.made ? l.n / RATE : Math.max(l.n / RATE, l.say.length / 15); return Math.max(0, Math.min(1, sec / Math.max(0.2, all - 0.3))); };
+  function tick() {
+    if (over) return; clearTimeout(frame); frame = setTimeout(tick, 250); if (win.requestAnimationFrame && !raf) raf = win.requestAnimationFrame(() => { raf = 0; tick(); }); poke();
+    const t = now(), v = level(); lv += (v - lv) * (v > lv ? 0.5 : 0.12); if (lv < 0.004) lv = 0; if (o.lights !== false) tell('jarvis:level', { in: 0, out: +lv.toFixed(3), est: !!me.phone }); call('onlevel', lv);
+    if (!on || me.phone) return;
+    if (ctx.currentTime !== clock) { clock = ctx.currentTime; alive = performance.now(); } else if (!document.hidden && performance.now() - alive > 900) { if (performance.now() - alive > 3500) { me.finish('blocked'); return; } safe(() => ctx.resume().catch(() => null)); }      // a call or another app took the sound
+    for (let k = Math.max(0, cur); k < L.length && L[k].sh && L[k].at <= t + 0.001; k++) if (k > told) { cur = k; told = k; L[k].w = -1; if (!L[k].lead) { call('onsentence', L[k].show, k, L[k].line); show('on'); } if (k > 8) { L[k - 8].raw = []; L[k - 8].n = 0; } } else cur = k;
+    spoken(L[cur], L[cur] ? where(L[cur], t) : 0);
+    if (t >= end - 0.002) { if (full) { if (ctx.currentTime - org > end + 0.05) me.finish(me.last || 'end'); } else { zero = end; on = false; need = Math.min(3, (need || 0.4) * 2); poke(); } }
+  }
+  function spoken(l, f) { if (!l || l.lead) return; const n = l.words.length, k = Math.min(n - 1, Math.floor(f * n)); if (k > (l.w === undefined ? -1 : l.w)) { l.w = k; const same = L.filter((x) => x.line === l.line), before = same.slice(0, same.indexOf(l)).reduce((a, x) => a + x.words.length, 0); call('onword', l.words[k], before + k, same.reduce((a, x) => a + x.words.length, 0), l.line); } }
+  const left = (i) => L.slice(i).filter((l) => !l.lead).map((l) => l.show).join(' ');
+  // no voice made here: the phone's own good one, else the words stay on the screen and one ready-made line says so
+  async function phone(i) {
+    const v = own(abroad || 'en'); zero = end; on = false;
+    if (!v) { const c = i || o.quiet ? null : await clip('It is on your screen.'); if (over) return; if (c) { const l = { show: '', say: '', lead: true, line: -1, words: [], raw: [], n: 0, r0: 0 }; L.length = 0; L.push(l); l.made = true; me.last = 'silent'; me.left = left(i); full = true; piece(l, c); return; } me.finish('silent'); return; }
+    let pulse = 0; me.phone = () => (on ? 0.2 + 0.5 * Math.exp(-(performance.now() - pulse) / 140) : 0);
+    for (let k = i; ; k++) {
+      await until(() => L[k] || done); if (over) return; if (!L[k]) break;
+      await until(() => !held); if (over) return; const l = L[k]; cur = k;
+      const r = await new Promise((ok) => { const u = new win.SpeechSynthesisUtterance(l.say), dog = setTimeout(() => ok('blocked'), 5000); u.voice = v; u.lang = v.lang; u.rate = speed; u.onstart = () => { clearTimeout(dog); on = true; pulse = performance.now(); if (!begun) { begun = true; call('onstart'); } if (k > told) { told = k; call('onsentence', l.show, k, l.line); show('on'); } }; u.onboundary = (e) => { pulse = performance.now(); spoken(l, (e.charIndex || 0) / l.say.length); }; u.onend = () => { clearTimeout(dog); ok('end'); }; u.onerror = () => { clearTimeout(dog); ok('end'); }; me.cutPhone = () => { clearTimeout(dog); ok('cut'); win.speechSynthesis.cancel(); }; win.speechSynthesis.speak(u); });
+      on = false; if (over) return; if (r === 'cut') { k = cur - 1; continue; } if (r === 'blocked') { me.finish('blocked'); return; }
+    }
+    me.finish('end');
+  }
+  const t0 = performance.now(), slowT = setTimeout(async () => { if (over || begun || L.length > 1 || typeof input === 'string' || Array.isArray(input) || end) return; const c = await clip('One moment.'); if (c && !over && !begun && !end && !L.length) { const l = { show: '', say: '', lead: true, line: -1, words: [], raw: [], n: 0, r0: 0, made: true }; L.push(l); piece(l, c); } }, 1800);       // thinking is never dead air
+  Object.assign(me, {
+    playing: () => on && !over, wake: tick,
+    speed(v) { const sec = spot(); speed = v; if (!me.phone && L.length) { lay(Math.max(0, cur), sec); tryStart(); } },
+    finish(why) {
+      if (over) return; over = true; on = false; clearTimeout(frame); clearTimeout(slowT); silence(); if (order) order.stop(); if (me.cutPhone) me.cutPhone(); if (job === me) job = null; poke(); if (why === 'blocked' && ctx) { const c = ctx; ctx = null; safe(() => c.close().catch(() => null)); }
+      if (safe(() => typeof input === 'object' && input.return, null)) safe(() => { const p = input.return(); if (p && p.catch) p.catch(() => null); });
+      if (o.lights !== false) tell('jarvis:level', { in: 0, out: 0, est: false }); call('onlevel', 0); show('off');
+      if (mine) setTimeout(() => { if (!job) safe(() => { navigator.audioSession.type = 'auto'; mine = false; }); }, 400);
+      const r = { why, said: L.slice(0, told + 1).filter((l) => !l.lead).map((l) => l.show), left: me.left || left(Math.max(0, told + (why === 'end' ? 1 : 0))), private: L.some((l) => l.priv), first }; call('onend', r); ended(r);
+    },
+    handle: {
+      stop: () => me.finish('stop'), done: doneP,
+      pause() { if (over || held) return false; held = true; if (me.phone) { if (me.cutPhone) me.cutPhone(); } else if (L.length) lay(Math.max(0, cur), spot() - 0.15); show('paused'); return true; },
+      resume() { if (over || !held) return false; held = false; poke(); tryStart(); show('on'); return true; },
+      /** the next sentence, or -1 = the one before (or this one again when he is well into it) */
+      skip(n) {
+        if (over || !L.length) return false; const c = Math.max(0, cur), back = n < 0 && L[c] && on && now() - L[c].at > 1.5; let to = Math.max(0, Math.min(L.length, back ? c : c + (n < 0 ? -1 : 1))); if (n < 0 && !L[to].n) to = c;
+        if (to >= L.length && done) { me.finish('end'); return true; } told = to - 1; if (me.phone) { cur = to; if (me.cutPhone) me.cutPhone(); return true; }
+        if (order && order.i < to) order.stop(); lay(to, 0); tryStart(); return true;
+      },
+      paused: () => held, at: () => cur,
+    },
+  });
+  if (!isOn() && !o.force) { queueMicrotask(() => me.finish('off')); return me; }
+  (async () => { words(); if (!(await awake())) { me.finish(own() && !win.AudioContext ? 'silent' : 'blocked'); return; } if (over) return; if (gone) { me.finish('silent'); return; } tick(); sound(); })();
+  return me;
+}
+let lastFirst = 0;
+export const stats = () => ({ ...progress(), first: Math.round(lastFirst), ctx: ctx ? ctx.state : '', rate: ctx ? ctx.sampleRate : 0, cache: CACHE });

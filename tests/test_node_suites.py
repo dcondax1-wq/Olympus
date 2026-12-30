@@ -35,7 +35,7 @@ GROUPS = {
     "planner": ["test_w26_p-host", "test_w26_p-add", "test_w26_p-add_page", "test_w26_p-focus", "test_w26_p-goals",
                 "test_w26_p_habits", "test_w26_p-review", "test_w26_p-remind", "test_w26_v-planner"],   # wave 12-26: the planner's parts (plx/, node + browser, ~4 min)
     "jarvis": ["test_w26_j-act", "test_w26_j-agent", "test_w26_j-anywhere", "test_w26_j-biz", "test_w26_j-brain", "test_w26_j-coach", "test_w26_j-memory", "test_w26_j-room",
-               "test_w26_j-super", "test_w26_j-watch", "test_w26_j_visual", "test_w26_j_voice", "test_w26_v-jarvis", "test_w26_v-super", "test_w26_tired_owner"],   # 12-26: were orphans (~40 s)
+               "test_w26_j-screens", "test_w26_j-watch", "test_w26_j_visual", "test_w26_j_voice", "test_w26_v-jarvis", "test_w26_v-super", "test_w26_tired_owner"],   # 12-26: were orphans (~40 s)
     "hubs": ["test_w26_a-social", "test_w26_d-local", "test_w26_d-wall", "test_w26_d_life"],                                             # 12-26: were orphans (~5 s)
     "quality": ["test_jarvis_book", "test_jarvis_meaning", "test_w26_q_accounts", "test_w26_q_home", "test_w26_q_old", "test_w26_q_words", "test_w26_v_hubs_a", "test_w26_v_trading"],   # 12-26: were orphans
 }

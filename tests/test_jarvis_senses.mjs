@@ -12,7 +12,7 @@ const until = async (f, ms = 4000) => { const t = Date.now(); while (!f() && Dat
 const store = () => { const m = new Map(); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
 
 async function node() {
-  const Eye = await imp('eyes.js'), E = await imp('voice-engines.js'), V = await imp('voice-mode.js');
+  const Eye = await imp('eyes.js'), E = await imp('voice-engines.js'), V = await imp('voice-mode.js'), { sentenceFeed, allSentences } = await imp('say.js');
   // ============================================================ eyes: small, clean pictures
   const seg = (m, body) => [0xff, m, ((body.length + 2) >> 8) & 255, (body.length + 2) & 255, ...body];
   const exif = seg(0xe1, [...Buffer.from('Exif\0\0GPS 40.7128,-74.0060')]), jfif = seg(0xe0, [1, 2, 3]), com = seg(0xfe, [...Buffer.from('iPhone 15')]);
@@ -77,57 +77,25 @@ async function node() {
   check('guess: what the picture is', Eye.guessUse('what does this error say') === 'pc_screen' && Eye.guessUse('look at this chart') === 'chart' && Eye.guessUse('when is this bill due') === 'receipt' && Eye.guessUse('explain this letter') === 'form');
 
   // ============================================================ sentences while the words arrive
-  const feed = (t, n) => { const fd = E.sentenceFeed(); let out = []; for (let i = 0; i < t.length; i += n) out = out.concat(fd.push(t.slice(i, i + n))); return out.concat(fd.end()); };
+  const feed = (t, n) => { const fd = sentenceFeed(); let out = []; for (let i = 0; i < t.length; i += n) out = out.concat(fd.push(t.slice(i, i + n))); return out.concat(fd.end()); };
   const TXT = 'You have $1,158.90 left. It opens at 9:30 a.m. on Monday. Dr. Lee said 2.5 is fine! Ready?\n1. First step\n```code. here.\n```\nDone';
   for (const n of [1, 3, 7, 500]) check('feed: the same sentences however the words arrive (' + n + ')', JSON.stringify(feed(TXT, n)) === JSON.stringify(['You have $1,158.90 left.', 'It opens at 9:30 a.m. on Monday.', 'Dr. Lee said 2.5 is fine!', 'Ready?', '1. First step', 'Done']), feed(TXT, n));
-  { // words from an ask: numbers wait for the checked reply, nothing twice, both event styles
-    const say = (tg, t) => tg.dispatchEvent(Object.assign(new Event('jarvis:words'), { detail: { text: t, private: false } }));
-    for (const all of [false, true]) {
-      const tg = new EventTarget(), got = []; let sofar = '';
-      const run = async () => { for (const w of ['Good news today. ', 'You have $9,999 ', 'left. ', 'Keep going. ']) { sofar += w; say(tg, all ? sofar : w); await nap(10); } return { text: 'Good news today. You have $1,159 left. Keep going.' }; };
-      for await (const x of E.wordsFromAsk(run, { target: tg })) got.push(x.text.trim());
-      check('ask: an unchecked number is never spoken' + (all ? ' (whole text events)' : ''), JSON.stringify(got) === JSON.stringify(['Good news today.', 'You have $1,159 left.', 'Keep going.']), got);
-    }
-    { const tg = new EventTarget(), got = [], ev2 = (d) => tg.dispatchEvent(Object.assign(new Event('jarvis:words'), { detail: d }));
-      const run = async () => { ev2({ text: 'Room is $1,159. ' }); await nap(5); ev2({ text: 'Rent is due Friday.\n\nRoom is $1,159. It is fine.', done: true }); return { text: 'Rent is due Friday.\n\nRoom is $1,159. It is fine.' }; };
-      for await (const x of E.wordsFromAsk(run, { target: tg, whole: true, numbersChecked: true })) got.push(x); check('ask: agent.js words (everything so far): each sentence once', JSON.stringify(got.map((x) => x.text.trim())) === JSON.stringify(['Room is $1,159.', 'Rent is due Friday.', 'It is fine.']), got); check('ask: words not marked safe to share stay off cloud voices', got.every((x) => x.private === true)); }
-    const got = []; for await (const x of E.wordsFromAsk(async () => ({ text: 'Rent is due Friday.', private: true }), { target: new EventTarget() })) got.push(x); check('ask: private stays marked', got[0].private === true);
-    const g2 = []; for await (const x of E.wordsFromAsk(async () => { throw new Error('x'); }, { target: new EventTarget() })) g2.push(x.text); check('ask: a failure is said once', g2.length === 1 && /Sorry/.test(g2[0]));
-  }
-  // ============================================================ the talker, on a fake sound card
+  // ============================================================ the talker, on a stand-in for say.js (the real one is tested in tests/test_say.cjs)
   function card(o = {}) {
-    const C = { played: [], stops: 0, live: 0, most: 0 };
-    C.AC = class { constructor() { this.state = 'suspended'; this.t0 = Date.now(); this.destination = {}; this.sampleRate = 48000; C.ctx = this; }
-      get currentTime() { return (Date.now() - this.t0) / 1000; }
-      resume() { this.state = 'running'; return Promise.resolve(); } close() { this.state = 'closed'; return Promise.resolve(); }
-      createAnalyser() { return { fftSize: 0, connect() {}, getFloatTimeDomainData: (b) => b.fill(C.live ? 0.2 : 0) }; } createBuffer() { return { duration: 0, silent: true }; }
-      createGain() { return { gain: {}, connect() {}, disconnect() {} }; }
-      decodeAudioData(ab, ok) { ok({ duration: (o.dur || 60) / 1000, name: Buffer.from(ab).toString() }); }
-      createBufferSource() { const s = { connect() {}, disconnect() {}, start: (w, at) => { if (s.buffer.silent) return; C.played.push([s.buffer.name, +(at || 0).toFixed(3)]); C.live++; C.most = Math.max(C.most, C.live); s.on = true; s.t = setTimeout(() => { if (s.on) { s.on = false; C.live--; s.onended && s.onended(); } }, (s.buffer.duration - (at || 0)) * 1000); }, stop: () => { if (s.on) { s.on = false; C.live--; C.stops++; clearTimeout(s.t); } } }; return s; } };
+    const C = { played: [], live: 0, ctx: { state: 'suspended' } }; let cur = null;
+    const say = (input, on) => {
+      const L = [], said = []; let i = 0, t = 0, held = false, over = false, full = false, priv = false, done; const h = { done: new Promise((k) => { done = k; }) };
+      const end = (why) => { if (over) return; over = true; clearTimeout(t); C.live = 0; if (cur === h) cur = null; done({ why, said, left: L.slice(why === 'stop' ? Math.max(0, i) : L.length).join(' '), private: priv }); };
+      const next = () => { if (over || held || C.live) return; if (i >= L.length) { if (full) end('end'); return; } if (!said.length && on.onstart) on.onstart(); C.live = 1; said.push(L[i]); C.played.push(L[i]); if (on.onsentence) on.onsentence(L[i], i); t = setTimeout(() => { C.live = 0; i++; next(); }, o.dur || 60); };
+      (async () => { for await (const x of input) { priv = priv || x.private; L.push(...allSentences(x.text)); next(); } full = true; next(); })();
+      h.pause = () => { held = true; clearTimeout(t); C.live = 0; return true; }; h.resume = () => { if (over) return false; held = false; next(); return true; }; h.stop = () => end('stop'); return (cur = h);
+    };
+    C.S = { say, unlock: () => { C.ctx.state = 'running'; return true; }, context: () => C.ctx, level: () => (C.live ? 0.6 : 0), rms: () => (C.live ? 0.2 : 0), speaking: () => !!C.live, settings: () => ({ voice: 'edwin' }), stop: () => cur && cur.stop() };
     return C;
   }
-  const voice = (o = {}) => { const made = [], ph = []; let fails = o.fails || 0; const d = { id: 'groq', maxChars: 200, synth: async (t) => { made.push(t); await nap(o.ms || 5); if (fails-- > 0) throw Object.assign(new Error('x'), { status: 429 }); return new Blob([t]); } };
-    return { made, ph, engines: { pick: () => (o.none ? null : d), direct: () => null }, speaker: { prime() {}, cancel() { clearTimeout(this.t); }, speak(t, cb) { ph.push(t); this.t = setTimeout(cb.onend, o.phMs || 20); return { text: t }; } } }; };
-  const talker = (c, v, o) => E.createTalker({ AudioContext: c.AC, engines: v.engines, speaker: v.speaker, synth: null, gapMs: 0, ...o });
-  const slow = async function* (list, ms = 20) { for (const x of list) { yield x; await nap(ms); } };
-  {
-    const c = card(), v = voice(), t = talker(c, v); t.unlock(); let first = 0, t0 = Date.now(), done = 0;
-    const words = async function* () { yield 'Your room is $1,159. '; await nap(400); yield 'That is fine. '; yield 'Nothing to do. Nothing to do. '; done = Date.now(); };
-    const r2 = await t.speakStream(words(), { onstart: () => { first = Date.now(); } });
-    check('talk: he starts before the words are finished', first && first - t0 < 200 && first < done, [first - t0]);
-    check('talk: every sentence once, in order, the repeat dropped', JSON.stringify(r2.said.join(' ')) === JSON.stringify('Your room is $1,159. That is fine. Nothing to do.') && !r2.cut && c.most === 1, r2);
-    check('talk: money in words', /eleven hundred and fifty-nine dollars/.test(v.made[0]) && !/[\d$]/.test(v.made.join('')), v.made);
-    check('talk: several ready sentences = one request', v.made.length <= 3);
-  }
-  { const c = card(), v = voice({ fails: 1 }), t = talker(c, v); const r2 = await t.speakStream(slow(['One fish here. ', 'Two fish here. ', 'Three fish here. '])); check('talk: the cloud voice refuses: the phone says all of it, once', v.ph.join(' ') === 'One fish here. Two fish here. Three fish here.' && !c.played.length && r2.said.length === 3, [v.ph, c.played]); }
-  { const c = card(), v = voice(), t = talker(c, v); await t.speakStream([{ text: 'Rent is due Friday. ', private: true }, { text: 'It is late. ', private: true }]); check('talk: a private answer never goes to a cloud voice', !v.made.length && v.ph.length === 2, v.made); }
-  { const c = card(), v = voice(), t = talker(c, v); await t.speakStream('You are close. Now arm the 50K account and type your phrase.'); check('talk: the hard lines hold for the voice too', !/arm the|phrase/.test(v.made.join(' ')) && /Claude/.test(v.made.join(' ')), v.made); }
-  { const c = card({ dur: 400 }), v = voice(), t = talker(c, v); const q = t.speakStream('A long first sentence. A second one here.'); await until(() => c.live); await nap(200); check('talk: a real level while he speaks', t.level() > 0.5 && !t.est()); t.pause(); check('talk: pause is silent at once', !c.live && t.level() === 0); await nap(250); check('talk: and stays silent', !c.live); t.resume(); const r2 = await q; check('talk: goes on from the same spot, nothing twice', c.played.length === 3 && c.played[1][0] === c.played[0][0] && c.played[1][1] > 0 && c.played[1][1] < 0.3 && r2.said.length === 2, c.played); }
-  { const c = card({ dur: 400 }), v = voice(), t = talker(c, v); const q = t.speakStream(slow(['First one here. ', 'Second one here. '], 5)); await until(() => c.live); t.stop(); const r2 = await q; await nap(60); check('talk: stop is stop', r2.cut && !c.live && c.played.length === 1); }
-  { const c = card(), v = voice({ none: true, phMs: 900 }), t = talker(c, v); const q = t.speakStream('The quick brown fox jumps over the lazy dog today.'); await until(() => v.ph.length); await nap(700); check('talk: the phone voice level is marked as estimated', t.est() && t.level() > 0.2); t.pause(); t.resume(); await q; check('talk: the phone voice goes on, not from the start', v.ph.length === 2 && v.ph[1].length < v.ph[0].length && v.ph[0].endsWith(v.ph[1]), v.ph); }
-  // ============================================================ the engines' order, hearing, levels
-  { const mk = (k, o) => E.createVoiceEngines({ storage: store(), keys: () => k, ...o }); check('voices: Groq, then Gemini, then the phone', mk({ groq: 'g', gemini: 'm' }).pick({ len: 9 }).id === 'groq' && mk({ gemini: 'm' }).pick({ len: 9 }).id === 'gemini' && mk({}).pick({ len: 9 }) === null);
-    check('voices: the page\'s on-device voice when there is no key', mk({}, { device: () => ({ id: 'kokoro' }) }).pick({ len: 9 }).id === 'kokoro' && mk({}, { device: () => ({ id: 'kokoro' }), phoneVoice: () => ({ name: 'Jamie (Premium)' }) }).pick({ len: 9 }) === null); }
+  const talker = (c) => E.createTalker({ say: c.S }), slow = async function* (list, ms = 20) { for (const x of list) { yield x; await nap(ms); } };
+  { const c = card(), t = talker(c), r2 = await t.speakStream('You are close. Now arm the 50K account and type your phrase.'); check('talk: the hard lines hold for the voice too', !/arm the|phrase/.test(r2.said.join(' ')) && /Claude/.test(r2.said.join(' ')), r2); }
+  { const c = card({ dur: 200 }), t = talker(c), q = t.speakStream([{ text: 'First one here. Second one here. ', private: true }]); await until(() => c.live); t.stop(); const r2 = await q; check('talk: stop keeps what was left, and that it was private', r2.cut && !c.live && /Second one/.test(t.rest().text) && t.rest().private === true, [r2, t.rest()]); }
   { const calls = []; const F = (plan) => async (u, q) => { calls.push([u, q]); return plan(u); }, okJ = (j) => ({ ok: true, status: 200, json: async () => j }), no = (s) => ({ ok: false, status: s, text: async () => '', headers: { get: () => null } }), wav = E.wavOf([new Float32Array(4800).fill(0.5)], 48000);
     const wv = Buffer.from(await wav.arrayBuffer()); check('hear: a 16 kHz WAV', wv.length === 44 + 1600 * 2 && wv.readUInt32LE(24) === 16000 && Math.abs(wv.readInt16LE(100) - 16384) < 3);
     let h = E.createHearing({ keys: () => ({ groq: 'KG', gemini: 'KM' }), fetch: F((u) => (u.includes('groq') ? no(429) : okJ({ candidates: [{ content: { parts: [{ text: 'how is my room' }] } }] }))) });
@@ -142,7 +110,7 @@ async function node() {
   check('hush: "wait" is not a question', ['wait', 'hold on', 'Stop.', 'okay stop'].every(V.isHush) && !['wait what is my room', 'stop at 5'].some(V.isHush));
   check('echo: his own words coming back', V.isEcho('you have one thousand dollars left', 'Okay. You have one thousand dollars left today.') && !V.isEcho('what about atlas', 'Zlarior has a thousand dollars left') && !V.isEcho('stop', 'the stop is one tick'));
   const world = (o = {}) => {
-    const c = card({ dur: o.dur || 300 }), v = voice({ none: o.none, phMs: 200 }), tk = talker(c, v), ev = [], win = new EventTarget(), asked = [], heard = (o.heard || []).slice();
+    const c = card({ dur: o.dur || 300 }), tk = talker(c), ev = [], win = new EventTarget(), asked = [], heard = (o.heard || []).slice();
     const docm = Object.assign(new EventTarget(), { visibilityState: 'visible' }), nav = { mediaDevices: {}, audioSession: { type: 'auto' }, userAgent: o.ua || '' };
     win.addEventListener('jarvis:talk', (e) => ev.push(e.detail));
     const mic = { n: 0, on: null, open: async (cx, on) => { if (o.micErr) throw Object.assign(new Error('x'), { name: o.micErr }); mic.on = on; mic.n++; return true; }, close: () => { mic.on = null; }, live: () => !!mic.on };
@@ -152,7 +120,7 @@ async function node() {
       answer: o.answer || ((q) => { asked.push(q); return slow(['The first answer is here. ', 'The second part is longer. ', 'A third part ends it. ']); }) });
     const noise = async (lv, ms) => { for (let i = 0; i < ms / 20; i++) { if (mic.on) mic.on.sound(new Float32Array(960).fill(lv), 48000); if (i % 3 === 0) await nap(1); } };
     const saySomething = async () => { await noise(0.2, 400); await noise(0.001, 200); };
-    return { c, v, tk, ev, talk, mic, nav, docm, win, asked, noise, saySomething, phase: () => talk.phase(), sst };
+    return { c, tk, ev, talk, mic, nav, docm, win, asked, noise, saySomething, phase: () => talk.phase(), sst };
   };
   { const w = world({ heard: ['how is my account', "that's all"] }); w.talk.tap(); check('conv: tap = one audio session, the speaker', w.nav.audioSession.type === 'play-and-record' && w.c.ctx.state === 'running'); await until(() => w.phase() === 'listening');
     check('conv: the first time it says where his voice goes', /Groq/.test(w.ev[0].line), w.ev[0]); await w.saySomething(); check('conv: hears and answers', await until(() => w.phase() === 'speaking') && w.asked[0] === 'how is my account');
@@ -185,11 +153,10 @@ async function browser(part) {
   const at = `http://127.0.0.1:${srv.address().port}/tests/fixtures/senses.html`;
   const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${micF}%noloop`] });
   try {
-    const cx = await b.newContext({ permissions: ['microphone'], viewport: { width: 390, height: 844 } }), pg = await cx.newPage(), errs = [], heard = [], spoken = []; pg.on('pageerror', (e) => errs.push(String(e)));
-    const voice2 = await wav([[1.6, 0.2]], 24000);
+    const cx = await b.newContext({ permissions: ['microphone'], viewport: { width: 390, height: 844 } }), pg = await cx.newPage(), errs = [], heard = []; pg.on('pageerror', (e) => errs.push(String(e)));
     await cx.route((u) => u.hostname !== '127.0.0.1', async (r) => { const u = r.request().url(), cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,content-type' }; if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
       if (u.endsWith('/transcriptions')) { heard.push(r.request().postDataBuffer() ? r.request().postDataBuffer().length : 0); return r.fulfill({ headers: cors, json: { text: heard.length === 1 ? 'How is my account?' : 'What about ATLAS?', segments: [{ no_speech_prob: 0.01 }] } }); }
-      if (u.endsWith('/speech')) { spoken.push(r.request().postDataJSON().input); return r.fulfill({ headers: cors, contentType: 'audio/wav', body: voice2 }); } return r.abort(); });
+      return r.abort(); }); await createRequire(import.meta.url)('./fixtures/humming_voice.js').hum(cx);
     await pg.addInitScript(() => { localStorage.setItem('senses.test.keys', '{"groq":"FAKE"}'); }); await pg.goto(at); await pg.waitForFunction(() => window.T && T.ready);
     const saw = (f, ms) => pg.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false);
     if (part !== 'pics') {
@@ -199,7 +166,7 @@ async function browser(part) {
     check('browser: listens again after the second answer', await saw(() => { const i = T.ev.map((e) => e.you).lastIndexOf('What about ATLAS?'); return i > 0 && T.ev[T.ev.length - 1].phase === 'listening'; }, 20000), await pg.evaluate(() => T.ev.map((e) => e.phase)));
     const L = await pg.evaluate(() => { const g = T.lv, d = []; for (let i = 1; i < g.length; i++) d.push(g[i].t - g[i - 1].t); d.sort((a, c) => a - c); return { n: g.length, mid: d[d.length >> 1], maxIn: Math.max(...g.map((x) => x.in)), maxOut: Math.max(...g.map((x) => x.out)), jump: Math.max(...g.slice(1).map((x, i) => Math.abs(x.in - g[i].in))), est: g.some((x) => x.est) }; });
     check('browser: real levels, both ways, about 60 a second', L.maxIn > 0.4 && L.maxOut > 0.4 && L.mid < 25 && !L.est, L);
-    check('browser: money said in words, the recording is small', /eleven hundred and fifty-eight dollars/.test(spoken[0]) && heard.every((n) => n > 20000 && n < 200000), [spoken[0], heard]);
+    const spoken = await pg.evaluate(() => window.__said); check('browser: money said in words, the recording is small', /eleven hundred and fifty-eight dollars/.test(spoken[0]) && heard.every((n) => n > 20000 && n < 200000), [spoken[0], heard]);
     await pg.click('#talk'); check('browser: tap while it listens ends it, the mic is let go', await pg.evaluate(() => T.talk.phase() === 'off' && !T.talk.stats().mic));
     console.log('levels', JSON.stringify(L));
     }

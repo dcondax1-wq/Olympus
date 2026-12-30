@@ -1,4 +1,4 @@
-/* WHAT IS ON EACH MONITOR of the command room (jarvis-room.js). His own published files, the same ones JARVIS answers from; never a made-up curve:
+/* WHAT IS ON EACH SCREEN around the reactor (jarvis-reactor.js). His own published files, the same ones JARVIS answers from; never a made-up curve:
  * a part with no data says so in plain words, and every monitor carries the age of its numbers.
  *   import { attach } from './jarvis-screens.js';   const desk = attach(room)      hangs all nine at once, fills them as the files arrive, keeps them fresh
  *     desk.list  desk.say(id) -> one exact sentence  desk.refresh()  desk.stop()  desk.ready (a promise: the first full set)

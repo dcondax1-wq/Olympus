@@ -1,0 +1,59 @@
+"""One public page, read once, for a question he asked: plain GET under an honest name, no login, no cookies, never an address inside his home network, and a robot check is a stop, not a puzzle.
+What a page says is somebody else's words: shown, counted, compared, never obeyed."""
+import hashlib, html, ipaddress, re, socket, time, urllib.error, urllib.parse, urllib.request
+from .tools import Refused
+AGENT, MAX = "olympus-core (a person asked for this page)", 3_000_000
+WALL = re.compile(r"are you a robot|verify (?:that )?you are (?:a )?human|checking your browser|unusual traffic|enable javascript and cookies|access denied|attention required", re.I)
+
+
+def url_of(s):
+    """an address in his words -> https://..., or "" """
+    m = re.search(r"(?:https?://)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:/[^\s<>\"']*)?(?:\?[^\s<>\"']*)?", str(s or ""), re.I); u = m[0].rstrip(".,;:!)") if m else ""; return u if not u or "://" in u else "https://" + u
+def host(u): return re.sub(r"^www\.", "", (urllib.parse.urlsplit(u).hostname or "").lower())
+def public(u):
+    """raises when the address is not a public web page"""
+    p = urllib.parse.urlsplit(u)
+    if p.scheme not in ("http", "https") or not p.hostname or p.username or p.port not in (None, 80, 443): raise Refused(f"{u[:80]} is not a public web address.", "bad_input")
+    try: ips = {i[4][0] for i in socket.getaddrinfo(p.hostname, None)}
+    except OSError: return u                            # behind a proxy or offline: the request itself says so
+    if any(not ipaddress.ip_address(i.split("%")[0]).is_global for i in ips): raise Refused(f"{p.hostname} is inside a private network. I only read public pages.", "denied")
+    return u
+class _Go(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, new): public(new); return super().redirect_request(req, fp, code, msg, headers, new)
+
+
+def get(u, wait=20):
+    """-> {url, status, type, body, modified, at}. A dead page is an answer (status), a dead line is a Refused"""
+    from . import brain
+    if brain.phone: raise Refused("Your phone's browser does not let me open other sites. On the computer I can.", "not_ready")
+    public(u); r = urllib.request.Request(u, headers={"User-Agent": AGENT, "Accept": "text/html,application/xhtml+xml,image/*;q=0.8,*/*;q=0.5"})
+    try:
+        with urllib.request.build_opener(_Go).open(r, timeout=wait) as f: return {"url": f.geturl(), "status": f.status, "type": f.headers.get_content_type(), "body": f.read(MAX), "modified": f.headers.get("Last-Modified", ""), "at": time.time()}
+    except urllib.error.HTTPError as e: return {"url": u, "status": e.code, "type": "", "body": b"", "modified": "", "at": time.time()}
+    except (OSError, ValueError) as e: raise Refused(f"{host(u)} did not answer ({type(e).__name__}).", "no_connection") from None
+
+
+plain = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<[^>]+>", " ", s))).strip()
+DATE = r"(?:20\d\d-[01]\d-[0-3]\d)"
+MONTHS = "January February March April May June July August September October November December".split()
+def day(s):
+    """the first full date in a text -> 2026-12-30, or "" """
+    if m := re.search(DATE, s or ""): return m[0]
+    m = re.search(rf"\b({'|'.join(x[:3] for x in MONTHS)})[a-z]*\.? (\d{{1,2}})(?:st|nd|rd|th)?,? (20\d\d)", s or "", re.I); return f"{m[3]}-{[x[:3].lower() for x in MONTHS].index(m[1].lower()) + 1:02d}-{int(m[2]):02d}" if m else ""
+
+
+def read(u, wait=20):
+    """a page as facts: title, description, picture, headings, links, buttons, prices, dates, its own words without menu and footer"""
+    r = get(u, wait); s = r["body"].decode("utf-8", "replace") if "html" in r["type"] or not r["type"] else ""; out = {**{k: r[k] for k in ("url", "status", "type", "at")}, "ok": r["status"] < 400}
+    meta = {}
+    for t in re.findall(r"(?is)<meta\b[^>]*>", s):
+        k = re.search(r"""(?is)\b(?:property|name|itemprop)\s*=\s*["']([^"']+)["']""", t); v = re.search(r"""(?is)\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')""", t)
+        if k and v: meta.setdefault(k[1].lower(), html.unescape(v[1] if v[1] is not None else v[2]).strip())
+    title = (m := re.search(r"(?is)<title[^>]*>(.*?)</title>", s)) and plain(m[1]) or ""; body = re.sub(r"(?is)<(script|style|noscript|svg|template)\b.*?</\1>", " ", s); main = re.sub(r"(?is)<(nav|footer|header|aside|form)\b.*?</\1>", " ", body); full = urllib.parse.urljoin
+    if WALL.search(f"{title} {plain(body)[:400]}") and len(plain(body)) < 3000: raise Refused(f"{host(u)} shows a robot check. I stop there; open it yourself.", "denied")
+    pub = next((day(meta[k]) for k in ("article:published_time", "datepublished", "date", "dc.date", "publish_date", "parsely-pub-date") if day(meta.get(k, ""))), "") or day((re.search(r'(?i)"datePublished"\s*:\s*"([^"]+)"', s) or [0, ""])[1])
+    mod = next((day(meta[k]) for k in ("article:modified_time", "datemodified", "last-modified") if day(meta.get(k, ""))), "") or day((re.search(r'(?i)"dateModified"\s*:\s*"([^"]+)"', s) or [0, ""])[1]); blocks = [t for x in re.findall(r"(?is)<(?:p|li|h[1-6]|td|th|blockquote|dd|dt|figcaption)\b[^>]*>(.*?)</(?:p|li|h[1-6]|td|th|blockquote|dd|dt|figcaption)>", main) if len(t := plain(x)) > 1]; text = "\n".join(dict.fromkeys(blocks)) or plain(main)
+    return {**out, "title": meta.get("og:title") or title, "tab": title, "about": meta.get("og:description") or meta.get("description", ""), "image": full(r["url"], meta["og:image"]) if meta.get("og:image") else "", "h": [plain(x) for x in re.findall(r"(?is)<h[1-3]\b[^>]*>(.*?)</h[1-3]>", main)][:40], "site": meta.get("og:site_name", ""), "published": pub, "modified": mod,
+            "links": [(full(r["url"], html.unescape(h)), plain(t)) for h, t in re.findall(r"""(?is)<a\b[^>]*?href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", body)][:400], "buttons": list(dict.fromkeys(b for x in re.findall(r"""(?is)<(?:button|a)\b[^>]*(?:class=["'][^"']*(?:btn|button|cta)[^"']*["']|type=["']submit["'])?[^>]*>(.*?)</(?:button|a)>""", body) if (b := plain(x)) and len(b) < 40 and ACT.match(b)))[:12],
+            "prices": list(dict.fromkeys(re.findall(r"\$\s?\d[\d,]*(?:\.\d\d)?(?:\s?(?:/|per|a)\s?(?:month|mo|year|yr|user|seat|week|hour|hr|page))?", plain(main))))[:12], "text": text[:60000], "print": hashlib.sha256("\n".join(re.sub(r"\W+", " ", b.lower()).strip() for b in dict.fromkeys(blocks)).encode()).hexdigest()[:16]}
+ACT = re.compile(r"(?:get|start|book|call|contact|request|try|buy|order|sign|schedule|see|join|download|talk|learn|claim|free|ask|find|shop|apply)\b", re.I)
