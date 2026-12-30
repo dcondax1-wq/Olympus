@@ -29,7 +29,10 @@ def opened(r):
 
 
 @tool("thing_open", "Open what you point at: a result, a file, a task, a draft, a brief", ME, "read", {"what": T}, need=["what"], hear=[rf"^(?:open|show|bring up)(?: me)? (?P<what>{SPOT})[.!?]?$"])
-def thing_open(ctx, what): r = one(None, what, "what"); return {"say": f"Open: {context.label(r)}.", **opened(r), "text": r.get("text") or r.get("body") or ""}
+def thing_open(ctx, what):
+    k = next((k for w, k in context.KIND.items() if re.search(rf"\b{w}s?$", what.strip(" .!?"), re.I)), None); k = (k,) if isinstance(k, str) else k or ()
+    if k and not any(store.find(x, scope="real", limit=1) for x in k): raise Refused(f"There is no {what.split()[-1].strip(' .!?').lower()} yet.", "bad_input")
+    r = one(None, what, "what"); return {"say": f"Open: {context.label(r)}.", **opened(r), "text": r.get("text") or r.get("body") or ""}
 
 
 @tool("project_go", "Go to a project: its folder, last draft, next step and what you last saw there", PROJ, "write", {"project": T}, need=["project"], hear=[r"^(?:open|go to|switch to|resume|show me) (?:the |my )?project (?P<project>.+?)[.!]?$", r"^(?:open|go to|switch to|resume|show me) (?:the |my )?(?P<project>(?!(?:last|whole)\b)[^,]+?)(?:'s)? (?:project|workspace)[.!]?$"])
@@ -115,7 +118,7 @@ def plan_show(ctx, what=""):
     text = what or next((c["text"] for c in store.find("chat", limit=10) if not re.search(r"how you|would you|^(?:yes|no|go)\b", c["text"], re.I)), "")
     if not text: raise Refused("A plan for what?", "which", slot="what", want="text")
     P = planner.plan_of(ctx["agent"], text)
-    if not P or P["do"] != "plan": raise Refused((P or {}).get("say") or f"I cannot make a plan for \"{text[:80]}\" with my tools" + (" and no AI is connected here." if brain.claude_ready() is not True else ". Say it in smaller parts."), "bad_input")
+    if not P or P["do"] != "plan": raise Refused((P or {}).get("say") or f"I cannot make a plan for \"{text[:80]}\" with my tools" + (" and no AI is connected here. I can keep it as a goal and count with you: say my goal is, and what you want." if brain.claude_ready() is not True else ". Say it in smaller parts."), "bad_input")
     m = planner.make(ctx["agent"], text, P["steps"], P["title"], P["look"], P["later"], preview=True); return {"say": plans.words(m) + "\nNothing has been done. Say go, or tell me what to change.", "mission": m, "steps": plans.effects(m)}
 
 

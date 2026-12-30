@@ -11,7 +11,7 @@ PROJ = "Projects and coding"
 # ------------------------------------------------------------------ tasks and projects
 def tasks(): return [t for t in store.find("task", scope="real", limit=5000) if (t.get("status") or "open") not in context.OVER]
 @tool("task_drop", "Take a task off your list; undo brings it back", PLAN, "write", {"what": T}, need=["what"], hear=[r"^(?:delete|remove|drop|scratch) (?:the |my |that )?task(?:s)? (?:about |called |named |for )?(?P<what>.+)$", r"^(?:delete|remove|take|cross|scratch) (?P<what>.+?) (?:off|from) my (?:to-?do|task)s?(?: list)?$"])
-def task_drop(ctx, what): t = context.one("task", re.sub(r"^(?:to|the) ", "", what), "what"); store.drop(t["id"]); return {"say": f"Off your list: {t['title']}. Say undo to bring it back.", "task": t}
+def task_drop(ctx, what): t = context.one("task", re.sub(r"^(?:to|the|task) | task$", "", what), "what"); store.drop(t["id"]); return {"say": f"Off your list: {t['title']}. Say undo to bring it back.", "task": t}
 @tool("rename", "Give a project, task, list or plan another name", ME, "write", {"what": T, "to": T, "kind": T}, need=["what", "to"], hear=[r"^(?:rename|call) (?:the |my )?(?P<kind>project|task|list|goal|routine|draft) (?P<what>.+?) (?:to|into|as) (?P<to>.+)$", r"^rename (?:the |my )?(?P<what>.+?) (?P<kind>project|task|list|goal|routine|draft) (?:to|into|as) (?P<to>.+)$"])
 def rename(ctx, what, to, kind=""):
     r = context.one(kind.lower() or ("project", "task", "list", "goal"), what, "what"); new = to.strip(" \"'."); new = new if r["kind"] == "list" else cap(new); was = missions.name(r)

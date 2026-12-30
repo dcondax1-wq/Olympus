@@ -14,7 +14,7 @@ BASE = f"http://127.0.0.1:{os.environ.get('OLYMPUS_PORT', 4870)}"
 
 
 CLOSED = "Your computer does not let Olympus into that folder yet." + (" System Settings, Privacy & Security, Files and Folders: turn it on for Python." if MAC else "")
-def here(): return True if OS else "This works on your Mac or your Windows PC, not on this computer."
+def here(): return True if OS else f"This works on your Mac or your Windows PC, not on this {'phone' if os.environ.get('OLYMPUS_PHONE') else 'computer'}."
 def run(cmd, timeout=15, **kw):
     """a fixed command, as a list -> its text; "" when it is missing, slow or fails"""
     try: r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout, stdin=subprocess.DEVNULL, **({"creationflags": 0x08000000} if WIN else {}), **kw); return r.stdout if r.returncode == 0 else ""

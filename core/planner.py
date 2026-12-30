@@ -274,11 +274,14 @@ def plan_of(agent, text):
 def answer(agent, text, page=False):
     """no tool and no plan: words from core/brain.py"""
     t0 = time.time()
+    from .tools_quick import open_question
+    if brain.claude_ready() is not True and (x := open_question(text)): return {**x, "route": "this computer"}
     try: out = {"ok": True, **brain.ask(text, agent, {"last": [{"you": c["text"], "me": c["say"]} for c in store.find("chat", agent=agent, limit=6)][::-1]})}
     except Refused as e: out = {"ok": False, "say": str(e), "kind": e.kind}
     except Exception as e: out = {"ok": False, "say": f"The answer did not come through ({type(e).__name__}). Say try again."}
+    if out.get("route") == "none" and brain.claude_ready() is True and (x := open_question(text)): return {**x, "route": "this computer", "near": []}                    # Claude is at its limit or away: the open encyclopedia still knows
     if BAD["why"] and out.get("route") == "none": out["say"] += f" Claude sent a plan I could not use, so I started nothing. Say try again, or say it in smaller parts."
-    if out.get("route") == "none" and (N := nearest(text)): out.update(say="That one needs Claude, and it did not answer just now. Nearest I can do without it: " + "; ".join(t["say"][:1].lower() + t["say"][1:] for t in N) + ".", near=[{"tool": t["name"], "say": t["say"]} for t in N])
+    if out.get("route") == "none" and (N := nearest(text)): r = brain.claude_ready(); out.update(say=(f"That one needs an AI. {r}" if brain.phone else "That one needs Claude, and it did not answer just now.") + " Nearest I can do without it: " + "; ".join(t["say"][:1].lower() + t["say"][1:] for t in N) + ".", near=[{"tool": t["name"], "say": t["say"]} for t in N])
     store.log(agent, f"Answered a question ({out.get('route', 'none')})", ms=round((time.time() - t0) * 1000)); return out
 
 
@@ -292,7 +295,7 @@ def only_time(t):
 
 def route(agent, text):
     """-> (the answer, {"tool", "args"} of what was done or None)"""
-    from . import server, tools_protocol, tools_small
+    from . import server, tools_protocol, tools_small, tools_talk
     if (r := context.reply(text)) is not None:
         if r.get("drop"): return {"ok": True, "say": "OK, I leave it as it was."}, None
         if "approve" in r: return server.approve(r["approve"], r["yes"]), None
@@ -314,7 +317,8 @@ def route(agent, text):
     if (h := tools.match(t, True)) and h[0] in WHOLE: return run(*h, agent)
     if S := shape(t): return follow(make(agent, text, S)["id"], len(S)), None
     hit = tools.match(t)
-    if not hit and (x := tools_small.small(text)): return {"ok": True, "say": x, "route": "this computer"}, None
+    if not hit and (x := tools_small.small(text) or tools_talk.word(text)): return {"ok": True, "say": x, "route": "this computer"}, None
+    if hit: from .tools_quick import famous, instead; hit = None if famous(hit, t) else instead(hit)
     if hit and hit[0] in ("app_open", "room_open") and (r := (context.thing if hit[0] == "app_open" else context.alias)(next(iter(hit[1].values()), ""))): hit = ("thing_open", {"what": r["id"]})         # his own name for something
     if hit and (brain.claude_ready() is not True or hit[0] not in tools.WEAK and not tools.half(t, hit[0])): return run(*hit, agent)
     if not brain.ORDER.search(t) and not (WORLD.match(t) and not hit):
