@@ -138,3 +138,10 @@ html[data-pl] #view .dw-sl input.dw-slot { flex: 1; min-width: 0; width: auto; h
 .dw-focus.none { margin-top: 4px; } #wcSched .wc-src { margin-top: 18px; font-size: 15px; line-height: 1.4; }
 html[data-pl="today"][data-big] .wc-sub .mo { display: none; }   /* large letters: "Wed 30" keeps clear of the + */
 @media (max-width: 345px) { .rb-ic { flex-basis: 27px; } .rb-card .main { padding-left: 1px; padding-right: 0; } .rb-card .wc-meta { gap: 6px; } }
+html[data-pl="today"] .dw-days { min-height: 74px; } html[data-pl="today"] #view:not(:has(*)) { min-height: 420px; }   /* before the plan is in: its place is kept, nothing jumps */
+/* a computer: the words keep to the left of the sky, and lie on a soft shade when the sun stands behind them */
+@media (min-width: 1000px) {
+  .dw .dw-w { position: relative; width: fit-content; max-width: min(560px, 42vw); isolation: isolate; }
+  .dw .dw-w::before { content: ""; position: absolute; z-index: -1; inset: -30px -44px -34px -100px; pointer-events: none; background: radial-gradient(closest-side, rgba(6, 16, 46, .5), rgba(6, 16, 46, .4) 50%, rgba(6, 16, 46, .14) 78%, transparent); }
+  .dw .dw-w .hs-line { text-shadow: 0 0 20px rgba(3, 9, 28, .75), 0 1px 3px rgba(3, 9, 28, .5); }
+}

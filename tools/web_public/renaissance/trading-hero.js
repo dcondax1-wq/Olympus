@@ -16,7 +16,7 @@ const HALF = 0.468, GLASS = 0.66, RIDGE = 2.3;
 let CAM = PHONE, IW = 402, IH = 620, COLS = 78, REACH = 25, WIDE = false;
 /** the wide hero, in CSS px: pins of about w/150, the ridge from 36 px to 36 px before the edges, in the lower part of the picture */
 export function geoOf(w, h) {
-  const pin = Math.min(13, Math.max(6.6, w / 150)), focal = pin * 175.33, top = Math.max(236, h * 0.42), low = h - 92, tall = (low - top) / pin / 0.777;
+  const pin = Math.min(13, Math.max(6.6, w / 150)), focal = pin * 175.33, top = Math.max(292, h * 0.5), low = h - 88, tall = (low - top) / pin / 0.777;
   return { cam: { p: [0, 135, -112], r: [1, 0, 0], u: [0, 0.6296, 0.7769], f: [0, -0.7769, 0.6296], focal, cx: w / 2, cy: (top + low) / 2 }, w, h, cols: Math.floor((w - 84) / pin / 1.05), reach: Math.max(8, tall / 2) };
 }
 function shape() {      // true when the picture must be drawn again for another width
@@ -186,11 +186,11 @@ function words() {
   const W = S.words; if (!W) return;
   const px = $('twPx'), k = $('twLast'), m = $('twMkt'), pts = $('twPts'); if (!px) return;
   if (S.pick != null && S.bars[S.pick]) { const r = readOf(S.bars, S.pick); say(k, `NQ, ${r.day.replace(',', '')}, ${r.at} ET`); say(px, fmt(r.px, 2)); say(pts, points(r.pts)); pts.dataset.dir = r.pts < 0 ? 'dn' : 'up'; say(m, `from ${readOf(S.bars, 0).at}`); return; }
-  say(k, W.stamp ? `NQ, ${W.stamp.replace(/^(\w{3}),/, '$1')} ET` : 'NQ'); say(px, W.px == null ? 'No price yet' : fmt(W.px)); px.classList.toggle('is-none', W.px == null); say(pts, W.mv ? `${W.mv} that session.` : ''); pts.dataset.dir = W.dir || ''; say(m, S.bars.length > 1 ? W.main : W.main.replace(/\.?$/, '. No bars to draw yet.'));
+  say(k, W.stamp ? `NQ, ${W.stamp.replace(/^(\w{3}),/, '$1')} ET` : 'NQ'); say(px, W.px != null ? fmt(W.px) : W.wait ? '\u2014' : 'No price yet'); px.classList.toggle('is-none', W.px == null && !W.wait); say(pts, W.mv ? `${W.mv} that session.` : ''); pts.dataset.dir = W.dir || ''; say(m, S.bars.length > 1 ? W.main : W.main.replace(/\.?$/, '. No bars to draw yet.'));
 }
 export function drawHero(m, file, nowS) {
   const box = $('nqLine'); if (!box) return;
-  const B = barsOf(m, file, nowS), w = wordsOf(m, file, nowS); S.words = { ...w, px: priceOf(m, file, nowS).px }; S.open = marketOf(nowS).open && B.live;
+  const B = barsOf(m, file, nowS), w = wordsOf(m, file, nowS); S.words = { ...w, px: priceOf(m, file, nowS).px, wait: !m && !file }; S.open = marketOf(nowS).open && B.live;
   const sig = [B.t, B.bars.length, B.last].join();
   if (B.bars.length > 1 && sig !== S.sig) {
     S.sig = sig; S.bars = B.bars; S.grid = gridOf(B.bars); if (S.pick != null) S.pick = Math.min(S.pick, B.bars.length - 1); if (HSK().once) HSK().once('ridge', () => { S.enter = true; }); build();
