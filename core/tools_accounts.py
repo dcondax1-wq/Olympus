@@ -7,6 +7,7 @@ from .tools import Refused, tool
 
 WHO = {"type": "string", "enum": ["personal", "agency"]}
 MAC, PLAN, AGENCY, MONEY = "Mac and Olympus", "Planning", "Agency", "Markets and money"
+NAME = r"(?P<connection>(?:my |the )?(?:apple|google|gmail|drive|instagram|facebook|linkedin|tiktok|youtube|x|kalshi|github|spotify|weather|obsidian|claude code|gpt|ninjatrader|prop accounts|notes|reminders)\b[\w ]*)"
 SAMPLES = pathlib.Path(__file__).parent / "adapters" / "samples"
 _n = lambda n, one, many=None: f"{n} {one if n == 1 else many or one + 's'}"
 
@@ -18,25 +19,25 @@ def connection_list(ctx):
     return {"say": f"{n['live']} live, {n['limited']} limited, {n['tested']} only tested, {n['off']} not connected.", "rows": r, "count": n, "todo": C.to_do(r)}
 
 
-@tool("connection_check", "Test one connection with a harmless read", MAC, "read", {"connection": {}}, need=["connection"])
+@tool("connection_check", "Test one connection with a harmless read", MAC, "read", {"connection": {}}, need=["connection"], hear=[r"(?:check|test) (?:the )?connection (?:to|with|of) " + NAME])
 def connection_check(ctx, connection):
-    r = C.check(connection); return {"say": f"{C.BY[connection]['name']} answered. {r['missing']}".strip()}
+    connection = C.named(connection); r = C.check(connection); return {"say": f"{C.BY[connection]['name']} answered. {r['missing']}".strip()}
 
 
-@tool("connection_sync", "Read what is new from one connection, or from every one whose turn it is", MAC, "write", {"connection": {}})
+@tool("connection_sync", "Read what is new from one connection, or from every one whose turn it is", MAC, "write", {"connection": {}}, hear=[r"(?:sync|refresh|read) (?:everything|all my accounts|my accounts)", r"\bsync " + NAME])
 def connection_sync(ctx, connection=None):
-    if connection: C.sync(connection); return {"say": f"{C.BY[connection]['name']}: {C.pulse(connection)['runs'][-1]['say']}"}
+    if connection: connection = C.named(connection); C.sync(connection); return {"say": f"{C.BY[connection]['name']}: {C.pulse(connection)['runs'][-1]['say']}"}
     out = C.sync_due(); bad = [C.BY[i]["name"] for i, ok in out if not ok]; return {"say": f"Read {_n(len(out) - len(bad), 'connection')}." + (f" No luck with {', '.join(bad)}." if bad else ""), "done": out}
 
 
-@tool("connection_stop", "Turn one connection off: its jobs pause, everything else keeps working", MAC, "write", {"connection": {}}, need=["connection"])
+@tool("connection_stop", "Turn one connection off: its jobs pause, everything else keeps working", MAC, "write", {"connection": {}}, need=["connection"], hear=[r"(?:disconnect|turn off the connection to) " + NAME])
 def connection_stop(ctx, connection):
-    end = C.off(connection); p = C.BY[connection]; more = {True: " Google was told to end the access.", False: " Google could not be reached to end the access: remove Olympus at myaccount.google.com/connections."}.get(end, "")
+    connection = C.named(connection); end = C.off(connection); p = C.BY[connection]; more = {True: " Google was told to end the access.", False: " Google could not be reached to end the access: remove Olympus at myaccount.google.com/connections."}.get(end, "")
     return {"say": f"{p['name']} is off. What it brought stays, with its date.{more}"}
 
 
-@tool("connection_resume", "Turn one connection on again", MAC, "write", {"connection": {}}, need=["connection"])
-def connection_resume(ctx, connection): C.provider(connection); C.on(connection); s, why = C.state(connection); return {"say": f"{C.BY[connection]['name']} is on again. {why}".strip(), "state": s}
+@tool("connection_resume", "Turn one connection on again", MAC, "write", {"connection": {}}, need=["connection"], hear=[r"(?:reconnect|turn on the connection to) " + NAME])
+def connection_resume(ctx, connection): connection = C.named(connection); C.on(connection); s, why = C.state(connection); return {"say": f"{C.BY[connection]['name']} is on again. {why}".strip(), "state": s}
 
 
 @tool("google_open", "Open Google's own sign-in in the browser for the personal or the agency account (read only)", MAC, "write", {"who": WHO, "parts": {"type": "array"}}, need=["who"], hear=[r"(connect|sign in to|link) (my |the )?(?P<who>personal|agency)( google| gmail)"])
@@ -68,7 +69,7 @@ def _exports():
     return sorted(out, key=lambda p: -p.stat().st_mtime)
 
 
-@tool("export_list", "Show the exported files in Downloads that Olympus can read", MAC)
+@tool("export_list", "Show the exported files in Downloads that Olympus can read", MAC, hear=[r"(?:look|what can you read) in (?:my )?downloads"])
 def export_list(ctx): f = [{"name": p.name, "kind": files.KINDS.get(p.suffix.lower(), "zip"), "day": dt.date.fromtimestamp(p.stat().st_mtime).isoformat()} for p in _exports()[:40]]; return {"say": f"{_n(len(f), 'file')} I can read." if f else "No calendar, mail, contact or money file in Downloads.", "files": f}
 
 
@@ -100,7 +101,7 @@ def export_read(ctx, file, who="personal", account=""):
     got, notes, _ = take(p, who, account); return {"say": "New or changed: " + ", ".join(_n(n, *WORDS[k]) for k, n in got.items()) + "." + (f" Note: {'; '.join(notes[:3])}." if notes else ""), "got": got, "notes": notes}
 
 
-@tool("samples_try", "Run the made-up sample files through the real import, twice, to prove nothing doubles. Kept apart from your real data", MAC, "write")
+@tool("samples_try", "Run the made-up sample files through the real import, twice, to prove nothing doubles. Kept apart from your real data", MAC, "write", hear=[r"(?:run|try) the samples"])
 def samples_try(ctx):
     a, b = dt.datetime(2026, 12, 1, tzinfo=dt.UTC), dt.datetime(2027, 6, 1, tzinfo=dt.UTC); run = lambda: [take(p, "agency", "sample bank", "sample", a, b) for p in sorted(SAMPLES.iterdir())]
     one, two = run(), run(); store.meta("sampled", sorted({i for _, _, ids in one for i in ids})); again = sum(sum(g.values()) for g, _, _ in two)
