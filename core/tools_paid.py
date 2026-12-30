@@ -52,7 +52,7 @@ def invoice_line(ctx, who="", amount="", label="", off=False):
     t = r["cents"] + (-c if off else c)
     if t <= 0: raise Refused("That is as much as the whole invoice. Nothing was changed.", "bad_input")
     name = (label[:1].upper() + label[1:]) if label else f"Discount, {p}%" if off and p else "Discount" if off else "More work"; a = round(t * D.book()["deposit_pct"] / 10000, 2)
-    r = store.put("invoice", {"lines": [*r["lines"], [name, (-c if off else c) / 100]], "cents": t, "total": t / 100, **({"parts": [a, round(t / 100 - a, 2)]} if r.get("parts") else {})}, id=r["id"], by="owner"); return D.give(r, f"Changed: invoice {r['number']} for {r['client_name']} is {usd(t, r['currency'])} now" + (f", {D.num(a)} first" if r.get("parts") else "") + ".")
+    r = store.put("invoice", {"lines": [*r["lines"], [name, (-c if off else c) / 100]], "cents": t, "total": t / 100, **({"parts": [a, round(t / 100 - a, 2)]} if r.get("parts") else {})}, id=r["id"], by="owner"); return D.give(r, f"Changed: invoice {r['number']} for {r['client_name']} is {usd(t, r['currency'])} now" + (f", {D.num(a)} first" if r.get("parts") else "") + "." + (f" That is the first half only; the second half stays {D.num(D.halves(r['package'])[1])}." if r.get("part") == "first" and r.get("package") else ""))
 @tool("invoice_month", "The invoice for one month of care", G, "write", {"who": T, "month": T, "what": T}, need=["who"])
 def invoice_month(ctx, who, month="", what=""):
     name, slug, _ = D.firm(who); k = D.pack(what) or D.deal(name, slug)
@@ -89,7 +89,11 @@ def launch_note(ctx, who):
         if left > 0: store.put("invoice", {"due": today}, id=both["id"], by=ctx["agent"])
         return {"say": f"{hi} " + (f"{usd(left, both['currency'])} of invoice {both['number']} is due today. Say remind {name}, and I write the message." if left > 0 else "Everything is paid.") + care, "items": [store.get(both["id"])]}
     if not k: return {"say": f"{hi} I have no package on file for them, so I made no invoice.", "items": [p] if p else []}
-    r = D.invoice_make(ctx, who, "", f"second half of the {D.SITE[k]}"); return {**r, "say": f"{hi} {r['say']}{care}", "detail": f"{hi}{care} {r['detail']}"}
+    r = D.invoice_make(ctx, who, "", f"second half of the {D.SITE[k]}")
+    if (i := next((x for x in store.find("invoice", scope="real", limit=5000) if x.get("number") and x.get("part") == "rest" and D.low(x["client_name"]) == D.low(name) and x["status"] == "draft"), None)) and i["due"] != today: i = store.put("invoice", {"due": today}, id=i["id"], by=ctx["agent"]); r = D.give(i, f"Invoice {i['number']}: {usd(i['cents'], i['currency'])} for the second half, due today, as your agreement says.")
+    late = next((b for x, b in open_() if x.get("part") == "first" and D.low(x["client_name"]) == D.low(name)), None)
+    if late: care = f" The first half is still open too: {usd(late['total'] - late['got'], late['currency'])}.{care}"
+    return {**r, "say": f"{hi} {r['say']}{care}", "detail": f"{hi}{care} {r['detail']}"}
 @tool("no_note", "A client said no: the waiting plan goes, what is unsent stays until you say so", AG, "write", {"who": T}, need=["who"])
 def no_note(ctx, who):
     name, slug, _ = D.firm(who); n = 0
