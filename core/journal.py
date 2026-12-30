@@ -179,3 +179,170 @@ def put_note(v, rel, body, tags=(), source="", day=""):
     p = pathlib.Path(v) / rel
     if not ours(p) or not p.parent.resolve().is_relative_to(pathlib.Path(v).resolve()): return False
     write(p, front(tags or [rel.split("/")[0].lower()], date=day or day_of(time.time()), source=scrub(source)) + safe(body).strip() + "\n"); return True
+
+
+# ---- what waits: a table of its own in ~/.olympus/core.db (not a record: his searches stay clean). A row stays after it is written, without its text, so nothing comes twice
+KINDS = {"talk": "What you say to JARVIS, FRIDAY and EDITH, and their answers", "missions": "Missions, their steps and your OKs", "plans": "Tasks, dates and plans", "work": "Drafts, files, decisions and records",
+         "pages": "What you do on the dashboards", "claude": "Your chats with Claude Code"}
+@contextlib.contextmanager
+def table():
+    with store.db() as c: c.execute("CREATE TABLE IF NOT EXISTS journal(id TEXT PRIMARY KEY, at REAL, kind TEXT, who TEXT, text TEXT, more TEXT, state TEXT, wrote REAL)"); yield c
+
+
+def settings(**new):
+    with store.db():
+        s = {"on": True, "not": [], "until": 0, **(store.meta("journal") or {})}
+        if new: s.update(new); store.meta("journal", s)
+    return s
+def on(kind=None): s = settings(); return s["on"] and s["until"] <= time.time() and kind not in s["not"]
+
+
+def line(say, who="Olympus", kind="work", at=None, id=None, answer="", long="", title=""):
+    """one line for his day; long = the whole text, which becomes a note of its own with a link in the line. False: it was there already, or this kind is switched off"""
+    at, id = at or time.time(), id or key(who, say, time.time())
+    if kind in KINDS and not on(kind): return False
+    more = json.dumps({"answer": scrub(answer), "long": scrub(long)[:60000], "title": scrub(title)})
+    with table() as c: return c.execute("INSERT OR IGNORE INTO journal VALUES(?,?,?,?,?,?,'waiting',NULL)", (id, at, kind, who, scrub(say), more)).rowcount > 0
+
+
+def note(path, body, tags=(), source="", day=""):
+    """a whole note (see the top of this file)"""
+    rel = allowed(path)
+    if not rel: return {"ok": False, "path": path, "waiting": False, "say": "Notes can only go into Videos, Journal or Claude/Chats."}
+    v = vault()
+    if v and not ours(v / rel): return {"ok": False, "path": rel, "waiting": False, "say": "There is already a note of yours with that name. I left it alone."}
+    more = json.dumps({"tags": list(tags), "source": scrub(source), "day": day or day_of(time.time())})
+    with table() as c: c.execute("INSERT OR REPLACE INTO journal VALUES(?,?,'note','',?,?,'waiting',NULL)", (key("note", rel), time.time(), json.dumps([rel, scrub(body)]), more))
+    flush()
+    with table() as c: w = c.execute("SELECT state FROM journal WHERE id=?", (key("note", rel),)).fetchone()[0] == "waiting"
+    return {"ok": True, "path": rel, "waiting": w}
+
+
+def flush():
+    """write what waits. Nothing is marked as written before it is on the disk; a crash in between writes it again, and the ^id stops it from standing there twice"""
+    v = vault()
+    if not v or not on(): return 0
+    n, why = 0, ""
+    try:
+        with lock("journal"):
+            with table() as c: rows = [dict(r) for r in c.execute("SELECT * FROM journal WHERE state='waiting' ORDER BY at LIMIT 1000")]
+            days, done = {}, []
+            for r in rows:
+                m = json.loads(r["more"] or "{}")
+                if r["kind"] == "note":
+                    rel, body = json.loads(r["text"])
+                    if put_note(v, rel, linkify(body, v), m["tags"], m["source"], m["day"]): done.append(r["id"])
+                    else: done.append(r["id"]); store.log("jarvis", f"A note was not written: {rel} is one of yours.", level="warn")
+                    continue
+                day, t, one = day_of(r["at"]), clock(r["at"]), lambda s, k=700: text.oneline(safe(s), k).replace("^", "\\^")
+                s, answer, link = one(r["text"]), m.get("answer") or "", ""
+                if m.get("long"):
+                    name = f"{day} {fname(m.get('title') or r['text'], 60)} {r['id'][:4]}"; rel = f"{folder('Journal', day)}/notes/{name}.md"
+                    if put_note(v, rel, f"# {fname(m.get('title') or r['text'], 90)}\n\n{day_words(day)}, {t} · [[{folder('Journal', day)}/{day}|the day]]\n\n" + linkify(m["long"], v), ["journal/note"], "", day): link = f" [[{rel[:-3]}|all of it]]"
+                L = f"- {t} **{r['who']}:** {linkify(s, v)}{'' if answer else link} ^{r['id']}" + (f"\n\t- {linkify(one(answer, 300 if link else 700), v)}{link}" if answer else "")
+                days.setdefault(day, []).append((r["id"], t, L)); done.append(r["id"])
+            for day, E in sorted(days.items()):
+                try: add(v, "Journal", day, E)
+                except PermissionError as e: why = str(e); done = [i for i in done if i not in {x[0] for x in E}]          # that page is his now: the rest goes on
+            with table() as c: c.executemany("UPDATE journal SET state='written', wrote=?, text='', more='' WHERE id=? AND state='waiting'", [(time.time(), i) for i in done]); n = len(done)
+    except (OSError, TimeoutError) as e: why = f"The notes folder could not be written ({type(e).__name__})."
+    if why != (store.meta("journal.why") or ""): store.meta("journal.why", why or None)
+    return n
+
+
+def status():
+    with table() as c: w, last = c.execute("SELECT (SELECT COUNT(*) FROM journal WHERE state='waiting'), (SELECT MAX(wrote) FROM journal)").fetchone()
+    s, v = settings(), vault(); return {**s, "until": s["until"] if s["until"] > time.time() else 0, "waiting": w, "last": last, "vault": v.name if v else "", "why": store.meta("journal.why") or "", "kinds": KINDS}
+
+
+def forget_last():
+    """the last thing he said (or did on a dashboard) and what came straight out of it, taken out of the notes again -> its text or None"""
+    gather(); flush()
+    with table() as c: last = c.execute("SELECT * FROM journal WHERE state!='gone' AND kind IN ('talk','pages') ORDER BY at DESC, rowid DESC LIMIT 1").fetchone()
+    if not last: return None
+    v, day = vault(), day_of(last["at"]); say = last["text"]
+    with lock("journal"):
+        with table() as c: gone = [dict(r) for r in c.execute("SELECT * FROM journal WHERE id=? OR (? AND state!='gone' AND kind NOT IN ('talk','pages','note') AND at BETWEEN ? AND ?)", (last["id"], last["kind"] == "talk", last["at"] - 2, last["at"] + 1))]
+        for d in {day_of(r["at"]) for r in gone} if v else ():
+            p = v / part("Journal", d, device()); head, L = split(read(p)); drop = {r["id"] for r in gone}; keep = [x for x in L if not ids(x) & drop]
+            for x in L:
+                if ids(x) & drop:
+                    say = say or re.sub(r"^- \S+ \*\*.*?:\*\* | \^\w+$", "", x.split("\n")[0])
+                    for m in re.findall(r"\[\[([^\]|]*/notes/[^\]|]*)\|all of it\]\]", x):
+                        f = v / f"{m}.md"
+                        if f.is_file() and ours(f): f.unlink()
+            if len(keep) < len(L) and ours(p): write(p, head + "\n".join(keep) + "\n")
+        with table() as c: c.executemany("UPDATE journal SET state='gone', text='', more='' WHERE id=?", [(r["id"],) for r in gone])
+    return text.oneline(say, 80)
+
+
+# ---- reading what happened out of the core's own records: nothing in the other files has to call the journal
+WHO = {"jarvis": "JARVIS", "friday": "FRIDAY", "edith": "EDITH", "owner": "You", "import": "Import"}
+GROUP = {"task": "plans", "event": "plans", "project": "plans", **dict.fromkeys(("decision", "memory", "note", "brief", "draft", "file", "opportunity", "incident", "experiment", "lead", "company", "contact", "call", "inquiry", "deal", "invoice", "campaign", "site", "account", "connection", "approval"), "work"), "approval": "missions"}
+QUIET = re.compile(r"\b(?:don'?t|do not|never) (?:write|note|put|log|save|keep) (?:that|this|it)\b|\boff the record\b", re.I)
+def title(d): return next((str(d[k]) for k in ("title", "name", "subject", "say", "text", "email", "what") if d.get(k)), "")
+
+
+def change(kind, new, old):
+    """what a new version of a record means, in his words; "" = nothing worth a line"""
+    t = text.oneline(title(new), 160); a, b = (old or {}).get("status"), new.get("status")
+    if not t or kind == "draft" and not old and b == "sample": return ""
+    if kind == "approval": return "" if old and a == b else {"waiting": f"Needs your OK: {t}", "yes": f"You said yes: {t}", "no": f"You said no: {t}"}.get(b, "")
+    if kind == "memory": return "" if old else f"{'New quiz card' if new.get('card') else 'Remembered'}: {t}"
+    if kind == "decision" and new.get("guess"): return f"Guess, {new.get('sure')}% sure: {t}" if not old else f"The guess {'came true' if new.get('came_true') else 'did not come true'}: {t}" if new.get("came_true") is not None and old.get("came_true") is None else ""
+    if not old: return f"New {kind}: {t}" + (f" (by {str(new['due'])[:16].replace('T', ' ')})" if new.get("due") else "")
+    if a != b and b: return f"{'Done' if b == 'done' else f'{kind.capitalize()} is now {b}'}: {t}"
+    if old.get("due") != new.get("due") and kind in ("task", "event"): return f"Moved to {str(new.get('due') or 'no date')[:16].replace('T', ' ')}: {t}"
+    return f"{kind.capitalize()} changed: {t}" if new.get("text") != old.get("text") or title(new) != title(old) else ""
+
+
+def gather():
+    """everything new in the records since last time becomes waiting lines. Runs every few seconds; looking twice at the same thing is harmless"""
+    now, cur = time.time(), store.meta("journal.at") or 0; G, found = [*GROUP, "chat", "mission"], []
+    with store.db() as c:
+        R = [dict(r) for r in c.execute(f"SELECT * FROM records WHERE scope='real' AND (at>? OR gone>?) AND kind IN ({','.join('?' * len(G))}) ORDER BY at", (cur - 5, cur - 5, *G))]
+        H = {r["id"]: [dict(x) for x in c.execute("SELECT * FROM revisions WHERE id=? ORDER BY rev", (r["id"],))] for r in R if r["kind"] in GROUP}
+    for r in R:
+        d, k = json.loads(r["data"]), r["kind"]
+        if k == "chat":
+            if QUIET.search(d.get("text") or "") or str(d.get("did") or "").startswith("journal_"): continue
+            say = d.get("say") or ""; found.append(dict(id=key(r["id"]), at=r["made"], kind="talk", who=f"You to {WHO.get(d.get('agent'), 'JARVIS')}", say=d.get("text") or "", answer=say, long=f"> {d.get('text')}\n\n{say}" if len(say) > 600 else "", title=d.get("text") or ""))
+        elif k == "mission":
+            t = d.get("title", ""); found.append(dict(id=key(r["id"], "start"), at=r["made"], kind="missions", who=WHO.get(d.get("agent"), "JARVIS"), say=f"Mission started: {t}"))
+            for s in d.get("steps") or []:
+                if s.get("status") not in ("done", "failed", "skipped"): continue
+                o = s.get("out") or {}; what = str(o.get("say") or "Done.").split("\n")[0] if s["status"] == "done" else f"{'Did not work' if s['status'] == 'failed' else 'Left out'}: {s.get('say') or s.get('tool')}. {s.get('why') or ''}"
+                found.append(dict(id=key(r["id"], s.get("id"), s["status"], s.get("ended")), at=s.get("ended") or r["at"], kind="missions", who=WHO.get(s.get("by") or d.get("agent"), "JARVIS"), say=f"{what} ({t})"))
+            if d.get("status") in ("done", "partly", "failed", "cancelled"): found.append(dict(id=key(r["id"], d["status"], d.get("ended")), at=d.get("ended") or r["at"], kind="missions", who=WHO.get(d.get("agent"), "JARVIS"), say=f"Mission {dict(done='finished', partly='finished with gaps', failed='failed', cancelled='cancelled')[d['status']]}: {t}"))
+        else:
+            V = [*({"at": h["at"], "by": h["by"], "d": json.loads(h["data"])} for h in H[r["id"]]), {"at": r["at"], "by": r["by"], "d": d}]
+            for i, x in enumerate(V):
+                if x["at"] <= cur - 5 or r["gone"] and i == len(V) - 1 and i: continue
+                if k == "task" and x["d"].get("pid") and x["by"] == "owner": continue             # what he did in the Planner himself is written by that page (os/journal.js)
+                if say := change(k, x["d"], V[i - 1]["d"] if i else None):
+                    long = str(x["d"].get("text") or x["d"].get("body") or ""); found.append(dict(id=key(r["id"], x["at"]), at=x["at"], kind=GROUP[k], who=WHO.get(x["by"], str(x["by"]).capitalize() or "Olympus"), say=say, long=long if len(long) > 400 else "", title=title(x["d"]), of=(k, bool(i))))
+            if r["gone"] and r["gone"] > cur - 5: found.append(dict(id=key(r["id"], "gone", r["gone"]), at=r["gone"], kind=GROUP[k], who="Olympus", say=f"Removed: {text.oneline(title(d), 160)}"))
+    with table() as c:
+        seen = {x["id"] for x in found if c.execute("SELECT 1 FROM journal WHERE id=?", (x["id"],)).fetchone()}; found = [x for x in found if x["id"] not in seen]; n = 0
+        many = {}
+        for x in found: many.setdefault((x["who"], x.get("of")), []).append(x)
+        for (who, of), L in many.items():
+            if of and len(L) > 6:                                        # a night of 40 leads is one line, not 40
+                for x in L: c.execute("INSERT OR IGNORE INTO journal VALUES(?,?,?,?,'','','gone',NULL)", (x["id"], x["at"], x["kind"], who))
+                L = [dict(id=key("many", *(x["id"] for x in L)), at=L[-1]["at"], kind=L[0]["kind"], who=who, say=f"{len(L)} times: {of[0]} {'changed' if of[1] else 'added'}", long="\n".join("- " + x["say"] for x in L), title=f"{len(L)} {of[0]} {'changes' if of[1] else 'added'}")]
+            for x in L:
+                x.pop("of", None)
+                if on(x["kind"]): n += line(**x)
+                else: c.execute("INSERT OR IGNORE INTO journal VALUES(?,?,?,?,'','','gone',NULL)", (x["id"], x["at"], x["kind"], who))       # switched off or paused: left out for good
+        store.meta("journal.at", max(cur, now))
+    return n
+
+
+def forever(stop, every=10):
+    import threading
+    def run():
+        while not stop.is_set():
+            try: gather(); flush()
+            except Exception as e: store.log("jarvis", f"The notes hit a fault: {type(e).__name__}: {e}", level="error"); stop.wait(120)
+            stop.wait(every)
+    t = threading.Thread(target=run, daemon=True); t.start(); return t
