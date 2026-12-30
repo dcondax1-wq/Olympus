@@ -1,6 +1,6 @@
 # JARVIS: 731 of 732 tasks proven
 
-Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 09:59. Proven = the task's normal case and its hard case both pass here, with invented data. What only the owner's own Mac, phone or accounts can show is in `needs.json`.
+Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 10:27. Proven = the task's normal case and its hard case both pass here, with invented data. What only the owner's own Mac, phone or accounts can show is in `needs.json`.
 
 | Section | Proven | Part | Red | Open |
 |---|---|---|---|---|
@@ -44,4 +44,4 @@ Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 09:59. Proven =
 | The 32 extra builds | 31 | 1 | 0 | 0 |
 
 ## Not proven yet
-- X29 The daily change report: part
+- X32 A morning report that opens the work: part

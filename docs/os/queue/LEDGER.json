@@ -9515,15 +9515,14 @@
 "X29": {
 "title": "The daily change report",
 "section": "The 32 extra builds",
-"state": "part",
+"state": "proven",
 "normal": {
 "ok": true,
 "test": "test_views.cjs"
 },
 "edge": {
-"ok": false,
-"test": "test_views.cjs",
-"why": "[\"Garden site goes live Task · Wed, Dec 30, 4:57 AM Due: Sun Jan 3, 5:00 PM to Fri Jan 8, 5:00 PM\",[\"Garden site goes live Task · Wed, Dec 30, 4:57 AM Due: Sun Jan 3, 5:00 PM to Fri Jan 8, 5:00 PM\"]]"
+"ok": true,
+"test": "test_views.cjs"
 }
 },
 "X30": {
@@ -9555,14 +9554,15 @@
 "X32": {
 "title": "A morning report that opens the work",
 "section": "The 32 extra builds",
-"state": "proven",
+"state": "part",
 "edge": {
 "ok": true,
 "test": "test_builds.cjs"
 },
 "normal": {
-"ok": true,
-"test": "test_builds.cjs"
+"ok": false,
+"test": "test_builds.cjs",
+"why": "locator.click: Timeout 30000ms exceeded."
 }
 }
 }
