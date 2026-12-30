@@ -134,7 +134,9 @@ def render(page, picture, mode="preview"):
     body = "".join(f'<section class="s-{x["type"]}" id="{x["id"]}"{" data-unsure" if edit and x.get("unsure") else ""}>{section(x)}{why(x, f) if edit else ""}</section>' for x in secs)
     desc = fill(" ".join(filter(None, [secs[0].get("sub", ""), f"We work in {listed(val('areas'))}." if val("areas") else ""])), f)[:158]
     ld = json.dumps({"@context": "https://schema.org", "@type": "LocalBusiness", "name": name, **({"telephone": f"+1{phone}"} if tel else {}), **({"areaServed": val("areas")} if val("areas") else {})}, ensure_ascii=False).replace("<", "\\u003c")
-    title = f"{name}: {fill(secs[0]['head'], f)}"; title = title if len(title) <= 70 else name + " website"
+    title = f"{name}: {fill(secs[0]['head'], f)}"
+    if secs[0]["type"] == "house" and val("areas"): title = f"{name}: {listed([i['name'].lower() for i in secs[0]['items'][:3]])} in {val('areas')[0]}"      # what they do and where, for Google
+    title = title if len(title) <= 70 else name + " website"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
 <meta name="theme-color" content="{st['theme']}"><meta property="og:title" content="{esc(name)}"><meta property="og:description" content="{esc(desc)}">{'' if mode == 'final' and not mark else '<meta name="robots" content="noindex">'}
