@@ -213,13 +213,15 @@ function hud() {
     if (innerWidth < 1021 && innerHeight <= 760) { hi.textContent = ''; hi.append(el('b', '', f({ hour: 'numeric', minute: '2-digit' })), !pc || !pc.asked ? '' : pc.on ? ` · CPU ${p0(pc.cpu)} · RAM ${p0(pc.ram)} · DISK ${p0(pc.disk)}` : ` · ${engine()}`); return; }      // a short screen: the ring has no room for words, they stand here
     if (ses && off) { try { hi.append(` · NQ ${ses(Date.now(), off).open ? 'open' : 'closed'}`); } catch (_) { /* no word on the market */ } }
   };
+  /** a number is never cut: first the label gives way, then the type gets smaller */
+  const whole = () => { for (const [x, long, short] of [[A, 'Funded 25K', 'Funded'], [B, 'Bots', 'Bots']]) { x.l.textContent = long; x.v.style.fontSize = ''; const cut = () => x.v.scrollWidth > x.v.clientWidth + .5; if (!x.v.clientWidth || !cut()) continue; x.l.textContent = short; for (let z = parseFloat(getComputedStyle(x.v).fontSize); cut() && z > 13; z -= 1) x.v.style.fontSize = z + 'px'; } };
   const nums = () => {
     const d = window.__jhud && window.__jhud.data, at = (k) => (d && d.arcs.find((x) => x.k === k)) || null, a = at('a'), b = at('b'); if (!a) return;
     A.l.textContent = 'Funded 25K'; A.v.textContent = a.big; A.s.textContent = a.sub.replace('1st', 'first'); A.b.dataset.tone = a.tone === 'off' ? 'off' : a.big[0] === '+' ? 'ok' : a.big[0] === '-' ? 'bad' : 'ice';
-    B.l.textContent = 'Bots'; B.v.textContent = b.big; B.s.textContent = b.sub; B.b.dataset.tone = b.tone;
+    B.l.textContent = 'Bots'; B.v.textContent = b.big; B.s.textContent = b.sub; B.b.dataset.tone = b.tone; whole(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(whole);
     window.__rxNums = [{ id: 'payout', name: 'Funded 25K', big: a.big, sub: A.s.textContent, tone: A.b.dataset.tone }, { id: 'bots', name: 'Bots', big: b.big, sub: b.sub, tone: b.tone }]; dispatchEvent(new Event('rx:nums'));
   };
-  addEventListener('rx:pc', (e) => { pc = e.detail; say(); }); for (const k of ['olympus:os', 'olympus:load']) addEventListener(k, () => say()); addEventListener('resize', say); say(); setInterval(say, 20e3); addEventListener('ren:data', () => setTimeout(nums, 0)); const wait = setInterval(() => { if (window.__jhud && window.__jhud.data) { clearInterval(wait); nums(); } }, 200);
+  addEventListener('rx:pc', (e) => { pc = e.detail; say(); }); for (const k of ['olympus:os', 'olympus:load']) addEventListener(k, () => say()); addEventListener('resize', say); say(); setInterval(say, 20e3); for (const k of ['ren:data', 'jarvis:numbers']) addEventListener(k, () => setTimeout(nums, 0)); addEventListener('resize', () => whole()); const wait = setInterval(() => { if (window.__jhud && window.__jhud.data) { clearInterval(wait); nums(); } }, 200);
   import('./live-screens.js?v=1').then((m) => { ses = m.session; return fetch('../nq/hubs/vol.json').then((r) => r.json()).then((v) => { off = m.daysOff(v); say(); }); }).catch(() => { /* the line stays without the market */ });
   const line = D.getElementById('jline'), fit = () => { line.dataset.long = line.textContent.length > 62 ? '1' : '0'; }; new MutationObserver(fit).observe(line, { childList: true, characterData: true, subtree: true }); fit();
   const form = D.getElementById('ask'), send = el('button', 'rx-send', 'SEND'); send.type = 'submit'; if (form) form.append(send);

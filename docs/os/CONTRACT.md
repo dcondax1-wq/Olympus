@@ -45,6 +45,13 @@ A lane needing more adds a tool, not a route.
 - `events[]` = the log lines of this mission, oldest first: `{n, at, who, what, level, step}`. `can[]` = the buttons that make sense now: pause | resume | cancel | retry -> `POST /api/mission/<id> {do}`; go -> tool `plan_go`; edit -> tool `mission_edit`; undo -> tool `undo_last {mission}`.
 - `POST /api/say` answers with `mission` when one started; draw that id. `waiting` on a mission is not an error.
 
+## Views (what an answer looks like when it is something he can use)
+`core/tools_view.py` makes the data, `renaissance/jarvis-views.js` draws it, one function per tool in its table `VIEW`; `tests/catalog/test_views.cjs` works every one of them with a finger or a key.
+- A tool answers with `say` (one or two sentences, always enough by itself) plus its data. No view for a tool? Records in `items` and lists of plain rows are drawn anyway, so a new tool needs no screen code.
+- `day_free` / `agenda_show` {events, free, day}: busy shaded, free outlined, the best stretch marked. `time_in` {zone}: two clocks he can move. `records_compare` {a, b, fields}: what differs first. `pages_compare` {html, changed, versions, approved}: the comparison room (`jarvis-compare.js`). `mail_card` {mail}: from, to, words, files, what each claim stands on, and whether his yes still counts. `draft_versions`, `thread_line`, `milestones`, `posts_calendar`, `money_lines`, `runs_line`, `cost_lines`, `trade_steps`, `feed_view`, `risk_check`, `connection_list`, `search`, `clean_preview`, `estimate_work`, `what_changed`, `command_history`: see the table.
+- A view in the table `LIVE` keeps up with what changes: the page asks `GET /api/stamp` ({at: when a record changed last}) every few seconds and runs the tool again only when that moved. Never poll a tool itself: every run is one line in the log.
+- An account whose sign-in ran out: `waiting[]` carries `account` instead of `approval`; the step goes on by itself when the account answers again. A step that was cut off while it wrote something asks "keep it or do it again?" (`ask`, picks `keep` / `again`).
+
 ## Rules for every lane
 1. Work only in your files. `core/store.py` and `core/tools.py` are frozen: ask the lead for a change. Never touch engine/, the live site pages, sw.js, tools/build_web_dashboard.py, trading_off.json, live_model*.json.
 2. This repo is PUBLIC: no names, emails, phone numbers, account ids, real shops' names, keys or the owner's private notes in code, tests, docs or commits. Real research output goes to `$OLYMPUS_HOME` only; samples use invented names, `555-01xx` phones and `.example` addresses.

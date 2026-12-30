@@ -1,12 +1,12 @@
 // JARVIS's core, the answer card, the Night report and Glance in a real browser (team wave 12-25):  node tests/test_jarvis_core_live.cjs  (~40 s)
-//   a. the PC off (frozen Dec 24 files, the clock on that night): the core draws, rests, listens (hear), thinks, speaks (word), ends idle
+//   a. the PC off (frozen Dec 24 files, the clock on that night): the core draws, rests, listens (hear), thinks, speaks (the loudness of his voice moves it), ends idle
 //   b. an answer: lead line, source line, one card, no sideways scroll, every tap 44 px; ?ask= asked at once and the address cleaned
 //   c. reduced motion: one still picture (no new frames), the states still show
 //   d. the PC live (tests/fixtures/truth/pc_post.json): the numbers in "Right now" are the PC's
 //   e. the Night report and Glance: 5 accounts from the last report, the next dates, no click that is Claude's to give, no signal = says so
 // No network: only the local port; everything else is refused. Needs the preinstalled Playwright (SKIP without it).
 'use strict';
-const http = require('http'), fs = require('fs'), path = require('path');
+const { hum } = require('./fixtures/humming_voice.js'), http = require('http'), fs = require('fs'), path = require('path');
 let pw; try { pw = require('playwright'); } catch (e) { console.log('SKIP: no playwright for node here'); process.exit(0); }
 const HERE = __dirname, ROOT = path.join(HERE, '..', 'tools', 'web_public');
 const MT = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
@@ -26,9 +26,8 @@ const HANDS = /\bphrase\b|START_BOT|\bby hand\b|\barm (it|the|your)\b|place (a|1
       if (o.none && k.endsWith('.json')) return r.abort(); if (!o.live && k in DEC) return DEC[k] ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(DEC[k]) }) : r.fulfill({ status: 404 }); return r.continue(); });
     await c.addInitScript(() => { try { sessionStorage.setItem('oly.intro.off', '1'); } catch (e) { /* */ }
       class SR { start() { window.__rec = this; setTimeout(() => this.onspeechstart && this.onspeechstart(), 60); } stop() { this.onend && this.onend(); } abort() {} hear(t, f) { const x = [{ transcript: t }]; x.isFinal = f; this.onresult && this.onresult({ results: [x], resultIndex: 0 }); } }
-      window.SpeechRecognition = window.webkitSpeechRecognition = SR;
-      const S = { speaking: false, pending: false, paused: false, getVoices: () => [], cancel() {}, resume() {}, pause() {}, addEventListener() {}, removeEventListener() {}, speak(u) { if (!u.text.trim()) return; window.__said = (window.__said || '') + u.text; let k = 0; const f = (n) => { const e = { name: 'word', charIndex: k }; if (u['on' + n]) u['on' + n](e); try { u.dispatchEvent(Object.assign(new Event(n), e)); } catch (x) { /* */ } }; setTimeout(() => f('start'), 20); const iv = setInterval(() => { if (++k > 6) { clearInterval(iv); f('end'); } else f('boundary'); }, 160); } };
-      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: S }); });
+      window.SpeechRecognition = window.webkitSpeechRecognition = SR; });
+    await hum(c, { pace: 0.05 });
     const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e)));
     if (o.clock) { await p.clock.install({ time: o.clock }); } await p.goto(O + '/' + pg); return p;
   }
@@ -41,15 +40,16 @@ const HANDS = /\bphrase\b|START_BOT|\bby hand\b|\barm (it|the|your)\b|place (a|1
     const p = await open('renaissance/more.html', { clock: NIGHT }); await ready(p); await p.waitForFunction(() => document.querySelector('#jhud').dataset.rest === '1', null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
     const a = await state(p); await p.waitForTimeout(600); const b = await state(p);
     check('a. the core draws (frames grow), the day and hour, at rest while the PC is off', b.f > a.f && a.s === 'idle' && a.w === 'Thursday evening' && a.rest === '1', [a, b]);
-    await p.evaluate(() => { window.__st = []; const h = document.querySelector('#jhud'); new MutationObserver(() => window.__st.push(h.dataset.state)).observe(h, { attributes: true, attributeFilter: ['data-state'] }); const J = window.__jhud; window.__n = { hear: 0, word: 0 }; for (const k of ['hear', 'word']) { const f = J[k]; J[k] = (...x) => { window.__n[k]++; return f(...x); }; } });
+    await p.evaluate(() => { window.__st = []; const h = document.querySelector('#jhud'); new MutationObserver(() => window.__st.push(h.dataset.state)).observe(h, { attributes: true, attributeFilter: ['data-state'] }); const J = window.__jhud; window.__n = { hear: 0, sound: [], core: [] }; const f = J.hear; J.hear = (...x) => { window.__n.hear++; return f(...x); }; const R = window.JHOME && window.JHOME.room, g = R && R.level; let drawn = 0; if (g) R.level = (v) => { drawn = v; return g.call(R, v); };
+      addEventListener('jarvis:level', (e) => { if (h.dataset.state === 'speaking' && e.detail.out && !e.detail.est) { window.__n.sound.push(e.detail.out); window.__n.core.push(+drawn.toFixed(3)); } }); });      // the loudness measured in the sound itself, and the last one the picture of the core was given
     await p.click('#mic'); await p.waitForTimeout(150); const l = await state(p);
     await p.evaluate(() => { window.__rec.hear('how much', false); }); const n0 = await count(p);
     check('a. the mic: Listening, and a heard word moves the core', l.s === 'listening' && l.w === 'Listening' && await p.evaluate(() => window.__n.hear > 0 && window.__jhud.level > 0), l);
     await p.evaluate(() => { const r = window.__rec; r.hear('how much room does ATLAS have', true); r.onend && r.onend(); });
-    await p.waitForFunction((n) => +(document.getElementById('ans').dataset.n || 0) > n, n0, { timeout: 15000 }); await p.waitForFunction(() => window.__n.word > 2, null, { timeout: 8000 }).catch(() => {});
-    await p.waitForFunction(() => document.querySelector('#jhud').dataset.state === 'idle', null, { timeout: 9000 }).catch(() => {});
-    const z = await p.evaluate(() => ({ st: window.__st, n: window.__n, said: window.__said || '', a: document.getElementById('ansa').textContent, lead: (document.querySelector('#ansa .lead') || {}).textContent, from: document.getElementById('ansFrom').textContent, s: document.querySelector('#jhud').dataset.state }));
-    check('a. listening -> thinking -> speaking -> idle; each spoken word moves the core; the answer is read aloud', ['listening', 'thinking', 'speaking'].every((x) => z.st.includes(x)) && z.st.indexOf('thinking') < z.st.lastIndexOf('speaking') && z.n.word > 2 && /546|five hundred and forty-six/i.test(z.said) && z.s === 'idle', z);
+    await p.waitForFunction((n) => +(document.getElementById('ans').dataset.n || 0) > n, n0, { timeout: 15000 }); await p.waitForFunction(() => window.__n.sound.length > 20, null, { timeout: 8000 }).catch(() => {});
+    await p.waitForFunction(() => document.querySelector('#jhud').dataset.state === 'idle', null, { timeout: 20000 }).catch(() => {});
+    const z = await p.evaluate(() => ({ st: window.__st, n: window.__n, said: window.__said.join(' '), a: document.getElementById('ansa').textContent, lead: (document.querySelector('#ansa .lead') || {}).textContent, from: document.getElementById('ansFrom').textContent, s: document.querySelector('#jhud').dataset.state })); const { sound, core } = z.n; z.n = { hear: z.n.hear, sound: sound.length, loud: Math.max(...sound), core: [Math.min(...core), Math.max(...core)], steps: new Set(core).size };
+    check('a. listening -> thinking -> speaking -> idle; the core moves with the real loudness of his voice; the answer is read aloud', ['listening', 'thinking', 'speaking'].every((x) => z.st.includes(x)) && z.st.indexOf('thinking') < z.st.lastIndexOf('speaking') && sound.length > 20 && z.n.loud > 0.3 && z.n.core[1] > 0.3 && z.n.core[1] - z.n.core[0] > 0.2 && z.n.steps > 10 && /546|five hundred and forty-six/i.test(z.said) && z.s === 'idle', z);
     check('b. the answer: the number leads, its source under it', /\$546/.test(z.lead || '') && /last report/i.test(z.from), z);
     for (const t of await p.$$eval('#sugg button', (x) => x.map((b) => b.textContent))) { const n = await count(p); await p.evaluate((q) => [...document.querySelectorAll('#sugg button')].find((b) => b.textContent === q).click(), t); await p.waitForFunction((k) => +(document.getElementById('ans').dataset.n || 0) > k, n, { timeout: 15000 });
       const r = await p.evaluate(() => [document.getElementById('ansa').textContent, document.getElementById('ansFrom').textContent, document.getElementById('ansFrom').hidden]); check(`b. chip "${t}": answered with a source, no click that is Claude's`, r[0].length > 15 && !r[2] && r[1] && !HANDS.test(r[0]), r); }
@@ -60,8 +60,8 @@ const HANDS = /\bphrase\b|START_BOT|\bby hand\b|\barm (it|the|your)\b|place (a|1
     const p = await open('renaissance/more.html?ask=' + encodeURIComponent('when does trading come back'), { clock: NIGHT, rm: true }); await p.waitForFunction(() => +(document.getElementById('ans').dataset.n || 0) >= 1, null, { timeout: 60000 });
     const r = await p.evaluate(() => [document.getElementById('ansq').textContent, document.getElementById('ansa').textContent, location.search]); check('b. ?ask=: asked at once, right, the address cleaned', r[0] === 'when does trading come back' && /Jan 5/.test(r[1]) && r[2] === '', r);
     await p.waitForTimeout(6000); await p.waitForFunction(() => document.querySelector('#jhud').dataset.state === 'idle', null, { timeout: 9000 }).catch(() => {}); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
-    const a = await state(p); await p.waitForTimeout(900); const b = await state(p); await p.evaluate(() => window.__jhud.setState('listening')); const c = await state(p);
-    check('c. reduced motion: a still picture (no new frames), a new state = one new picture', a.m === 'off' && b.f === a.f && c.f > b.f && c.f <= b.f + 2 && c.w === 'Listening', [a, b, c]); check('c. 0 page errors', !p.errs.length, p.errs); await p.context().close();
+    const a = await state(p); await p.waitForTimeout(900); const b = await state(p); await p.evaluate(() => window.__jhud.setState('listening')); await p.waitForFunction((f) => window.__jhud.frames > f, b.f, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(900); const c = await state(p); /* the one new picture comes with the next frame of the browser; then nothing more */
+    check('c. reduced motion: a still picture (no new frames), a new state = one new picture', a.m === 'off' && b.f === a.f && c.f === b.f + 1 && c.w === 'Listening', [a, b, c]); check('c. 0 page errors', !p.errs.length, p.errs); await p.context().close();
   };
   const D = async () => {
     const p = await open('renaissance/more.html', { clock: LIVE, live: true }); await p.waitForFunction(() => /\$\d/.test((document.querySelector('#jfacts [data-k=z] .jhud-pv') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});

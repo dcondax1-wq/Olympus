@@ -157,7 +157,7 @@ def _work(id, job, what="read"):
         if isinstance(e, urllib.error.HTTPError) and (e.code == 429 or e.code == 403 and re.search("imitExceeded|uotaExceeded", getattr(e, "body", ""))): say, stop = _limit(p, e); pulse(id, tried=time.time(), trouble={"kind": "limit", "say": say, "at": time.time(), "until": stop}, runs=_note(id, False, say), next=stop); run["why"] = say; raise Refused(f"{say} I ask again at {clock_(stop)}.", "limit") from None
         fails = pulse(id).get("fails", 0) + 1; kind = "expired" if isinstance(e, Revoked) else e.kind if isinstance(e, Refused) else "failed"
         pulse(id, tried=time.time(), trouble={"kind": kind, "say": say, "at": time.time(), "kept": pulse(id).get("got", 0)}, fails=fails, runs=_note(id, False, say), next=None if kind in ("expired", "not_ready", "denied") else time.time() + min(6 * 3600, 300 * 2 ** min(fails, 7)))
-        run["why"] = say; raise Refused(say, e.kind if isinstance(e, Refused) else "failed") from None
+        run["why"] = say; raise Refused(say, e.kind if isinstance(e, Refused) else "failed", **({"account": id} if kind == "expired" else {})) from None
     finally: _busy.pop(id, None); run["over"].set()
 
 

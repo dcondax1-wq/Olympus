@@ -47,7 +47,10 @@ def mission_answer(ctx, mission, step, pick):
     with store.db():
         m = plans.get(mission); s = next((s for s in m["steps"] if s["id"] == step), None)
         if not s or s["status"] != "waiting" or not s.get("ask"): raise Refused("That question is already answered.", "bad_input")
-        s["args"] = {**s["args"], s["ask"]["slot"]: pick}; s.update(status="todo", ask=None, why=""); store.put("mission", {"steps": m["steps"], "status": "queued"}, id=mission, by="owner", keep=False)
+        if s["ask"]["slot"] == "half":                    # the computer stopped while it was written (core/missions.py, recover)
+            keep = pick == "keep"; s.update(status="done" if keep else "todo", ask=None, why="", **({"ended": time.time(), "out": {"ok": True, "say": "Kept what was already written.", "items": [r for i in s.get("left", []) if (r := store.get(i))]}} if keep else {}))
+        else: s["args"] = {**s["args"], s["ask"]["slot"]: pick}; s.update(status="todo", ask=None, why="")
+        store.put("mission", {"steps": m["steps"], "status": "queued"}, id=mission, by="owner", keep=False)
     return planner.follow(mission, len(m["steps"]))
 
 

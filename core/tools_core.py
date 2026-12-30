@@ -156,7 +156,7 @@ def morning_brief(ctx, hours=16):
         if name in tools.TOOLS: r = tools.call(name, {}, ctx["agent"], ctx["mission"]); part(who, [r["say"], *[f"{i['title']}: {i.get('state', '')}" for i in r.get("items", [])[:5]]])
     u = missions.spent(); part("Used today", [f"{u['calls']} tool runs, {u['ai']} AI questions, ${u['usd']:.2f}"])
     text = f"# Morning report, {store.nice(now, '%A %B %d')}\n" + ("\n".join(out) if out else "\nNothing ran and nothing is waiting."); b = store.put("brief", {"title": f"Morning report {now:%Y-%m-%d}", "text": text}, key=f"{now:%Y-%m-%d}", by=ctx["agent"])
-    f = store.home() / "reports"; f.mkdir(exist_ok=True); (f / f"{now:%Y-%m-%d}.md").write_text(text); n = len(store.find("approval", status="waiting")); return {"say": f"Your report is ready. {n} thing{'s' * (n != 1)} need{'s' * (n == 1)} you.", "brief": b["id"], "text": text}
+    f = store.home() / "reports"; f.mkdir(exist_ok=True); (f / f"{now:%Y-%m-%d}.md").write_text(text); n = len(store.find("approval", status="waiting")); return {"say": f"Your report is ready. " + (f"{n} thing{'s' * (n != 1)} need{'s' * (n == 1)} you." if n else "Nothing waits for you."), "brief": b["id"], "text": text}
 
 
 DEFAULTS = [("Morning report", "morning_brief", {"every": "day", "at": "06:00"}, "jarvis"), ("Trading check", "friday_check", {"every": "day", "at": "05:30"}, "friday"), ("Agency day", "agency_day", {"every": "day", "at": "05:00"}, "edith")]

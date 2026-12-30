@@ -24,7 +24,7 @@ const news = () => { const p = V.progress(); $('load').textContent = p.line || (
 addEventListener('jarvis:voice-load', news); addEventListener('jarvis:say', paint);
 $('speed').addEventListener('input', () => V.set({ speed: +$('speed').value })); $('snd').addEventListener('change', () => V.set({ sounds: $('snd').checked }));
 $('read').addEventListener('change', () => V.turn($('read').checked));
-$('try').addEventListener('submit', (e) => { e.preventDefault(); const t = $('txt').value.trim(); if (!t) return; V.unlock(); $('tryS').textContent = ''; V.say(t, { force: true, quiet: true, lights: false, private: true, onend: (r) => { if (r.why === 'silent' || r.why === 'blocked') $('tryS').textContent = NO; } }); });
+$('try').addEventListener('submit', (e) => { e.preventDefault(); const t = $('txt').value.trim(); if (!t) return; V.unlock(); $('tryS').textContent = ''; V.say(t, { force: true, quiet: true, lights: false, private: true, onstart() { const p = V.stats(); $('tryS').textContent = `He started after ${(p.first / 1000).toFixed(1)} seconds${p.used ? `, in his ${p.used === 'big' ? 'best' : 'quick'} voice` : ''}.`; }, onend: (r) => { if (r.why === 'silent' || r.why === 'blocked') $('tryS').textContent = NO; } }); });
 
 /* ---- the microphone and the speaker: a name only shows after he allowed the microphone once, that is the browser's rule */
 const fill = (box, list, first, now) => { box.replaceChildren(new Option(first, ''), ...list.map((d, i) => new Option(d.label || `Number ${i + 1}`, d.deviceId))); box.value = [...box.options].some((o) => o.value === now) ? now : ''; };

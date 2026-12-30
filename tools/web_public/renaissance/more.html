@@ -6,7 +6,7 @@
 <script>/* one JARVIS (owner 2026-12-29: "It should only be one"): the violet reactor. An old choice on this device or in the address is forgotten */
 (function(){try{if(/^(room|reactor)$/.test(localStorage.getItem("jarvis.look")))localStorage.removeItem("jarvis.look");localStorage.removeItem("jarvis.core");var u=new URL(location.href),n=0;["look","core","room","wall","at"].forEach(function(k){if(u.searchParams.has(k)){u.searchParams.delete(k);n=1;}});if(n)history.replaceState(history.state,"",u.pathname+u.search+u.hash);}catch(e){}})();</script>
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=20"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=21"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="hs.css?v=6">
 <link rel="stylesheet" href="jarvis-home.css?v=6"><!-- this page's own rules: the places, the dock, the answer, the desk -->
 <link rel="stylesheet" href="jarvis-reactor.css?v=5"><!-- the reactor: the core, the parts round it, his fonts -->
-<link rel="modulepreload" href="../jarvis/chain.js?v=31"><!-- the brain starts loading with the page, not after it -->
+<link rel="modulepreload" href="../jarvis/chain.js?v=32"><!-- the brain starts loading with the page, not after it -->
 <script>/* the same data file asked for by several parts of this page within 15 seconds is downloaded once (12-26: decisions.json was read 5 times on every open).
    A "?t=" request (must be fresh) only shares another fresh one; a plain request may take the fresh one too, and then leaves a copy for the times with no signal (sw.js keeps plain requests only) */
 (function(){var F=window.fetch,M={};if(!F||!window.Response)return;
@@ -178,9 +178,9 @@
 <script type="module" src="ren-live.js?v=d21"></script>
 <script type="module" src="../jarvis/answers.js?v=23"></script>
 <script src="hs.js?v=2"></script>
-<script src="jarvis-reactor.js?v=7" defer></script><!-- the engine: window.ROOM -->
+<script src="jarvis-reactor.js?v=8" defer></script><!-- the engine: window.ROOM -->
 <script type="module" src="jarvis-ask.js?v=4"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
-<script type="module" src="jarvis-home.js?v=16"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
+<script type="module" src="jarvis-home.js?v=17"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -296,7 +296,7 @@
      the dashboards' answers (answers.js), the business feeds (biz.js), then the brain (brain.js: every feed, the assistant, the tools, and
      smart mode with his own free key, localStorage 'jarvis.smart', this phone only). Loaded at once; until it is there the dashboards answer. */
   var bp = null, brainIn = 0;
-  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=31").then(function (m) { brainIn = 2; pill(); return m; }, function () { brainIn = 2; return null; }); return bp; }
+  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=32").then(function (m) { brainIn = 2; pill(); return m; }, function () { brainIn = 2; return null; }); return bp; }
   function J1() { return window.JARVIS_SMART || null; }
   function st() { var J = J1(); try { return J ? J.status() : null; } catch (e) { return null; } }
   /* his talks: jarvis-log.js keeps them (this phone only, 60 days), jarvis-thread.js shows them; it may load a moment after the first answer */
@@ -406,7 +406,7 @@
   addEventListener("jarvis:chips", chips);   /* the PC is off or trading is paused: the questions that fit a day off */
   /* VOICE: jarvis-voice.js has his voice (../jarvis/say.js), the microphone and its buttons; this page asks and shows. A spoken question is
      answered out loud unless the speaker is off (localStorage 'jarvis.speak' = 'off'). */
-  var V = null, vP = import("./jarvis-voice.js?v=1").then(function (m) { return (V = m.wire({ ask: function (q) { show(q, null, true); } })); }).catch(function () { return null; });
+  var V = null, vP = import("./jarvis-voice.js?v=2").then(function (m) { return (V = m.wire({ ask: function (q) { show(q, null, true); } })); }).catch(function () { return null; });
   function speakOn() { try { return localStorage.getItem("jarvis.speak") !== "off"; } catch (e) { return true; } }
   function hush() { if (V) V.hush(); }
   function stop() { if (V) V.deaf(); }
@@ -441,12 +441,12 @@
   $("nm").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });
 })();
 </script>
-<link rel="stylesheet" href="jarvis-live.css?v=1"><script type="module" src="jarvis-live.js?v=1"></script><script type="module" src="jarvis-line.js?v=1"></script><!-- a mission on this page: plan, steps, his yes, results, receipt (12-30) -->
+<link rel="stylesheet" href="jarvis-live.css?v=2"><script type="module" src="jarvis-live.js?v=2"></script><script type="module" src="jarvis-line.js?v=2"></script><!-- a mission on this page: plan, steps, his yes, results, receipt (12-30) -->
 <script type="module" src="jarvis-notes.js?v=1"></script>
 <script src="../jarvis/push-ui.js?v=pu6" defer></script><!-- phone notifications (#pushCard, More > Settings; was the old JARVIS home's card): the same jarvis/ worker and relay -->
 <script src="botlight.js?v=12" defer></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 <script src="depth.js?v=1" data-depth=".card.links" defer></script><!-- depth: 3D settle + press, no colour (owner 12-18) -->
-<script type="module" src="os/phone.js?v=1"></script>
+<script type="module" src="os/phone.js?v=2"></script>
 </body>
 </html>

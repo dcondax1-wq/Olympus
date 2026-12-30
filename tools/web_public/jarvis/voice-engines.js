@@ -6,7 +6,7 @@
 // Outside hosts: api.groq.com and generativelanguage.googleapis.com only, each with its own key in a header, and only for what he says into the microphone.
 // What JARVIS says is made on the device (say.js) and goes nowhere.
 import * as Say from './say.js';
-import { safe as safeHands } from './now.js?v=9';
+import { safe as safeHands } from './now.js?v=10';
 
 const safe = (f, d) => { try { return f(); } catch (_) { return d; } };
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
@@ -155,8 +155,8 @@ export function createLevels(opts) {
 /** speakStream(words | iterator of words or { text, private }, { onstart, onsentence }) -> { said, cut, why }     why: 'blocked' = the phone wants a tap, 'silent' = no voice yet, 'off' = he
     switched it off. rest() = what was left unsaid when he cut in, for "go on" */
 export function createTalker(opts) {
-  const o = opts || {}, S = o.say || Say, filter = o.filter || safeHands; let h = null, over = null;           // every spoken word passes the hard lines first
-  async function* clean(words) { for await (const x of typeof words === 'string' ? [words] : words) { const text = filter(typeof x === 'string' ? x : (x && x.text) || ''); if (text) yield { text, private: !!(x && x.private) }; } }
+  const o = opts || {}, S = o.say || Say, filter = o.filter || safeHands; let h = null, over = null;           // every whole sentence passes the hard lines first
+  async function* clean(words) { for await (const x of Say.whole(words)) { const text = filter(x.text); if (text) yield { text, private: x.private }; } }
   return {
     unlock: () => S.unlock(), context: () => S.context(), level: () => S.level(), rms: () => S.rms(), est: () => false, speaking: () => S.speaking(), busy: () => !!h, voice: () => S.settings().voice, rest: () => over,
     async speakStream(words, on) {

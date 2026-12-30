@@ -25,5 +25,5 @@
   const here = document.currentScript ? document.currentScript.src : location.origin + '/renaissance/os/os.js', add = (f) => { const j = document.createElement('script'); j.src = new URL(f, here).href; j.async = true; document.head.append(j); };
   add('hand.js?v=1'); add('journal.js?v=1');          // what he does here goes into his Obsidian notes
   const room = document.getElementById('jhud');
-  if (room) import('./jarvis-plus.js?v=2').then((m) => m.mount(window.JHOME, OS)).catch(() => { /* the JARVIS page works without it */ });
+  if (room) import('./jarvis-plus.js?v=3').then((m) => m.mount(window.JHOME, OS)).catch(() => { /* the JARVIS page works without it */ });
 })();

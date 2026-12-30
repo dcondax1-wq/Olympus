@@ -139,6 +139,12 @@ class Claps(Base):
         b, n, e = raw(two(.4) + two(.4)), [], threading.Event()
         with mock.patch.object(ears, "wake", lambda: n.append(1)): ears.listen(lambda s: (b[i:i + 3200] for i in range(0, len(b), 3200)), e); time.sleep(.05)
         self.assertEqual([1], n)
+    def test_hello_is_his_own_voice_never_the_computers(self):
+        ran = []; play = lambda a, *k, **e: ran.append((a, e))
+        for mac in (True, False):
+            ran.clear()
+            with mock.patch.multiple(m, OS="mac" if mac else "windows", MAC=mac, run=play, powershell=play): self.assertEqual("Good evening, sir. JARVIS is online.", ears.aloud("Good evening, sir. JARVIS is online.")); self.assertEqual("", ears.aloud("A sentence nobody recorded."))
+            self.assertEqual(1, len(ran)); b = (self.h / ".olympus/hello.mp3").read_bytes(); self.assertGreater(len(b), 6000); self.assertIn(b[0], (0xFF, 0x49)); self.assertIn("afplay" if mac else "MediaPlayer", str(ran[0][0])); self.assertNotRegex(str(ran), r"SpeechSynth|bin/say")
     def test_the_private_line_to_the_mac_helper(self):
         def msg(k, b=b""): return struct.pack("<I", len(b) + 1) + k + b
         def talk(*M): 
