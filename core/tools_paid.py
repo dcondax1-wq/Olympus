@@ -166,6 +166,7 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:please )?(?:block|keep|reserve|hold)(?: off| out)? (?:my |the )?(?:(?P<day>today|tomorrow|(?:this |next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day) )?(?P<part>morning|afternoon|evening|tonight)(?: (?P<day2>today|tomorrow|(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day))?(?: free| open| off| clear)?(?: for (?P<what>.+))?", "part_block", {}),
     (r"(?:show|list|what are)(?: me)? (?:my |the )?(?:expenses|costs|spending)(?: (?:for |of )?(?P<month>this month|last month|this year))?|what (?:did|have) i (?:spend|spent)(?: (?P<month2>this month|last month|this year|this week|last week))?", "spent_on", {}),
     (r"(?:make|create|give me|export|save|download)(?: me)? (?:a |an |the )?(?:spreadsheet|table|excel(?: file| sheet)?|csv(?: file)?) (?:of|with|for|from) (?:all )?(?:my |the )?(?P<what>expenses|costs|spending|payments|income|invoices|money)(?: (?:for |of |from |in )?(?P<month>this month|last month|this year))?|export (?:all )?(?:my |the )?(?P<what2>expenses|costs|spending|payments|income|invoices)(?: (?:for |of |from |in )?(?P<month2>this month|last month|this year))?", "money_sheet", {}),
+    (rf"(?P<way>text|message|whatsapp|e-?mail) {w_()} (?P<text>(?:that|to say|saying) .+)", "message_write", {}), (rf"(?:write(?: to)?|tell) {w_()} (?P<text>(?:that|to say) .+)", "message_write", {}), (rf"follow up with {w_()}(?: (?:about|on) .+)?", "followup_make", {}),
     (r"do i have (?:any |some |enough )?time (?:to|for) .+? (?P<day>today|tonight|tomorrow|(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day)", "day_free", {}),
     (rf"(?:show|open|find)(?: me)? {w_()}'s (?P<what>invoice|bill|agreement|contract|quote|receipt)|(?:where is|show me) (?:the )?(?P<what2>invoice|agreement|contract|quote|receipt) (?:of|for|from) {w_(2)}", "paper_show", {}), (r"(?:please )?(?:start|create|make|open) (?:a |the )?(?:new )?project (?:for|with) (?:the )?(?P<title>[\w&' .-]{2,60})", "project_save", {}),
     (rf"(?:give|offer) {w_()} (?:a )?(?P<amount>{OFF}) (?:off|discount|less)|take (?P<amount2>{OFF}) off (?:the |that |this )?{INV}(?: (?:for|to) {w_(2)})?|(?:give|offer) {w_(3)} a discount(?: of (?P<amount3>{OFF}))?", "invoice_line", {"off": True}),
@@ -183,6 +184,7 @@ def early_paid(text):
     if not hit: return None
     name, args = hit; who = args.get("who", "")
     if name == "part_block" and re.match(r"(?:please )?keep", text, re.I) and not args.get("day"): return None                                                              # "keep the morning clear for research" is a rule for every day
+    if name in ("message_write", "followup_make"): return hit if " and " in who.lower() and ours(who) else None                      # "text garden and stone that ..." is one business, not Garden and a second order
     if name == "paper_show":
         s = re.sub(r"^show me |^(?:show|open|find|where is) ", "", text.strip(), flags=re.I) if not re.match("what did", text, re.I) else f"agreement with {args['what']}"
         if m := re.match(r"(?:the )?(.+)'s (\w+)$", s, re.I): s = f"{m[2]} for {m[1]}"
