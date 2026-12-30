@@ -83,7 +83,7 @@ class Acceptance(Case):
         self.boot(); self.work(); w = missions.live(store.get(o))["waiting"][0]; self.assertEqual(["keep", "again"], [c["id"] for c in w["ask"]]); said["cut"] = w["say"]; self.fault, self.m = fault, {"away": a, "expired": b, "unsure": d, "cut": o}; return said
     def test_A08_normal(self):
         said = self.faults()
-        self.assertIn("again", said["away"]); self.assertIn("Sign in again", said["expired"]); self.assertIn("cannot tell", said["unsure"]); self.assertIn("runs now, once (5 set times were missed)", said["missed"]); self.assertIn("started nothing", said["nonsense"]); self.assertIn("Say try again", said["nonsense"]); self.assertIn("Already here: Page one, first half", said["cut"])
+        self.assertIn("again", said["away"]); self.assertIn("Sign in again", said["expired"]); self.assertIn("cannot tell", said["unsure"]); self.assertIn("runs now, once (5 set times were missed)", said["missed"]); self.assertIn("started nothing", said["nonsense"]); self.assertIn("say try again", said["nonsense"]); self.assertIn("Already here: Page one, first half", said["cut"])
         for k, v in said.items(): self.assertFalse(any(w in v for w in ("Traceback", "Error", "None", "{", "exception")), (k, v)); self.assertTrue(v, k)
         self.ok(say("Add a task to call the bank tomorrow")); self.assertEqual(1, len(get("task", "call the bank"))); self.ok(say("What's on my calendar today"), "Garden & Stone"); self.assertEqual([1], self.sent)
 

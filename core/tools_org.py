@@ -2,7 +2,7 @@
 
 The site's Planner keeps its list in the browser: tasks_sync ties each of its tasks to one record (key "planner:<its id>"), both ways.
 A lead, call, invoice or any other record shows up here by itself when it has `follow` or `due` (a time) and is not finished."""
-import datetime as dt, hashlib, json, pathlib, re, time
+import concurrent.futures as cf, datetime as dt, hashlib, json, pathlib, re, time
 from . import clean_mac, store, tools, tools_mac
 from .tools import Refused, tool
 from .tools_core import iso, one, plain, when
@@ -19,7 +19,7 @@ def site(path):
     """a data file of the Olympus pages, or None"""
     try:
         from .server import page
-        code, _, b = page(path); return json.loads(b) if code == 200 else None
+        code, _, b = page(path, 600); return json.loads(b) if code == 200 else None
     except (ImportError, ValueError, OSError): return None
 
 
@@ -33,6 +33,9 @@ def _t(s):
 def _ago(t): h = (time.time() - t) / 3600; return "just now" if h < 1 else f"{h:.0f} h ago" if h < 48 else f"{h / 24:.0f} days ago"
 
 
+def ahead():
+    """the four files the day needs, asked for at the same time: opening waits once, not four times"""
+    with cf.ThreadPoolExecutor(4) as x: list(x.map(site, ("business/decisions.json", "renaissance/trading_state.json", "board/board.json", "nq/data_health.json")))
 def site_tasks():
     """the site's own to-do list (business/decisions.json, the one Home shows) as task records; what he ticked here stays ticked, what left the list is done"""
     d = site("business/decisions.json")
@@ -69,10 +72,11 @@ def inbox(scope="real", room="", days=None):
     now, end = time.time(), dt.datetime.now().replace(hour=23, minute=59, second=59).timestamp(); out = []; has = set()
     for a in store.find("approval", status="waiting", limit=100): out.append((0, 0, _item(a, "jarvis", "Say yes or no", "", title=a["say"], tool=a["tool"], owner="you", scope="real")))
     for k in WATCH:
-        for r in store.find(k, scope=scope, limit=2000):
+        L = store.find(k, scope=scope, limit=2000); tied = store.ties(r["id"] for r in L if (r.get("status") or "open") not in OVER) if k == "task" else {}
+        for r in L:
             if (r.get("status") or "open") in OVER or r["id"] in has or k == "event" and r.get("status") == "stopped": continue
             i = _item(r); t = _t(i["due"]); ready = k == "draft" and r.get("status") in ("ready", "waiting")
-            if k == "task": has |= {x["id"] for x in store.linked(r["id"])}
+            if k == "task": has |= tied.get(r["id"], set())
             elif k == "event":
                 if not t or not (_t(r.get("end")) or t + 3600) > now or t > (end if days is None else now + days * DAY): continue
             elif not t and not ready and not (k == "incident") and not (k == "inquiry"): continue
@@ -84,7 +88,7 @@ def inbox(scope="real", room="", days=None):
 
 @tool("today", "Show what matters today", "Planning", "read", {}, hear=[r"what(?:'s| is| matters| do i have)(?! (?:the )?(?:weather|forecast|date|day|news|temperature|time)\b).{0,12} today", r"my day\b"])
 def today(ctx):
-    site_tasks(); I = inbox(); T = [i for i in I if i["today"] and i["kind"] != "event"]; E = [i for i in I if i["kind"] == "event"]; P = [_card(p) for p in store.find("project", scope="real", limit=50) if p.get("status", "active") == "active"]
+    ahead(); site_tasks(); I = inbox(); T = [i for i in I if i["today"] and i["kind"] != "event"]; E = [i for i in I if i["kind"] == "event"]; P = [_card(p) for p in store.find("project", scope="real", limit=50) if p.get("status", "active") == "active"]
     late = sum(bool(i.get("late")) for i in T); say = f"{len(T)} thing{'s' * (len(T) != 1)} for today" + (f", {late} late" if late else "") + "." if T else "Nothing is due today."
     return {"say": say + (f" First: {T[0]['title']}." if T else f" Next: {I[0]['title']}." if I else ""), "items": T, "events": E, "later": [i for i in I if not i["today"] and i["kind"] != "event"][:12], "trading": trading(), "projects": P[:6], "open": len(I)}
 

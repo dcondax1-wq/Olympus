@@ -13,7 +13,7 @@ async function up(keys) {
   py.unpackArchive(new Uint8Array(zip), 'zip', { extractDir: '/olympus' }); py.FS.writeFile('/olympus/boot.py', boot);
   py.FS.mkdirTree(HOME); try { py.FS.mount(py.FS.filesystems.IDBFS, {}, HOME); await sync(true); } catch (e) { say({ ev: 'load', text: 'This browser keeps nothing between visits (private window).' }); }
   await fresh(); py.runPython("import sys; sys.path.insert(0, '/olympus'); import boot"); if (keys) use(keys);
-  const r = JSON.parse(py.runPython(`boot.up(${JSON.stringify(HOME)})`)); dirty = true; await save(); say({ ev: 'up', ...r, ms: Math.round(performance.now() - t0) }); setInterval(clock, 20000); return r;
+  const r = JSON.parse(py.runPython(`boot.up(${JSON.stringify(HOME)})`)); dirty = true; say({ ev: 'up', ...r, ms: Math.round(performance.now() - t0) }); setInterval(clock, 20000); setTimeout(save, 400); return r;                     // he can ask at once; writing to the phone comes after
 }
 function use(keys) { const f = py.globals.get('boot').keys; f(JSON.stringify(keys)); f.destroy(); }
 // the few data files the tools read are the site's own published ones, new every ten minutes

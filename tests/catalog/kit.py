@@ -11,6 +11,9 @@ The ledger (python3 tools/jarvis_ledger.py) is written from these results and no
 import contextlib, datetime as dt, json, os, pathlib, tempfile, time, unittest
 from unittest import mock
 
+if not hasattr(time, "tzset"):          # Windows cannot change its zone for one test
+    def _no(): raise unittest.SkipTest("Windows cannot change its zone for one test")
+    time.tzset = _no
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CATALOG = {r["id"]: r for r in json.loads((ROOT / "docs/os/queue/catalog.json").read_text(encoding="utf-8"))}
 NOW = lambda **k: (dt.datetime.now().astimezone() + dt.timedelta(**k)).isoformat(timespec="minutes")

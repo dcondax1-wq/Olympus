@@ -1,6 +1,6 @@
 """The same engine that runs on the Mac (core/), inside this page. What a phone cannot do is said plainly: no programs, no folders, no background threads; the internet only where a site lets a web page read it.
 worker.js calls: up(home), call(method, path, body) -> json text, work() -> json text of the missions that moved."""
-import concurrent.futures as cf, email.message, io, json, os, sqlite3, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures as cf, email.message, io, json, os, shutil, sqlite3, sys, threading, time, urllib.error, urllib.parse, urllib.request, zlib
 
 threading.Thread.start = lambda self: None                          # there is one thread. What a helper thread did on the computer is done by work() here, or not at all
 class Inline(cf.Executor):
@@ -61,9 +61,21 @@ def ai(prompt, kind="quick", image=None, system=None):
     raise Refused(tried, "not_ready")
 
 
+def ready_made(home, root="/olympus"):
+    """what Python made of these files stays on the phone: the next start of the same version reads that instead of working it out again. Another version gets its own folder, the old one goes"""
+    try:
+        L = sorted(os.path.join(d, f) for d, _, F in os.walk(root) for f in F if f.endswith(".py")); n = 0
+        for f in L:
+            with open(f, "rb") as x: n = zlib.crc32(x.read(), n)
+            os.utime(f, (1e9, 1e9))
+        top = os.path.join(home, ".made"); mine = os.path.join(top, f"{n:08x}-{sys.version_info[0]}{sys.version_info[1]}")
+        for d in os.listdir(top) if os.path.isdir(top) else []:
+            if os.path.join(top, d) != mine: shutil.rmtree(os.path.join(top, d), ignore_errors=True)
+        sys.pycache_prefix, sys.dont_write_bytecode = mine, False
+    except OSError: pass                                                 # no room: it only starts slower
 def up(home):
     """opens the records on this phone and every tool that can work here"""
-    os.environ["OLYMPUS_HOME"] = home; os.makedirs(home, exist_ok=True)
+    os.environ["OLYMPUS_HOME"] = home; os.makedirs(home, exist_ok=True); ready_made(home)
     from core import brain, missions, server, store, tools, tools_core
     tools.load(); brain.phone = brain.claude = ai; brain.claude_ready = lambda: True if any((AI.get("keys") or {}).values()) else NO_KEY; missions.recover(); fine = store.meta("first") or tools_core.first_run()
     return json.dumps({"tools": sum(tools.state(t)[0] == "ready" for t in tools.TOOLS.values()), "broken": tools.BROKEN})

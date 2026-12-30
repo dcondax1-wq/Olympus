@@ -1,7 +1,7 @@
 """Lists by any name, reminders that come again, one free hour, a diary, where the money goes: everyday sentences on what is kept here already.
 Only his own store is read and changed. A subscription is never cancelled for him: the page where he does it is one tap away."""
 import datetime as dt, re
-from . import missions, store, tools, tools_everyday as E, tools_handy as H, tools_money as MO, tools_quick as Q
+from . import connections as C, missions, store, tools, tools_everyday as E, tools_handy as H, tools_money as MO, tools_quick as Q
 from .tools import Refused, call, tool
 
 ME, PLAN, G = "Missions and memory", "Planning", "Markets and money"; T = {"type": "string", "maxLength": 300}; n_ = E.n_
@@ -65,6 +65,29 @@ def note_last_drop(ctx):
     store.drop(L[0]["id"]); return {"say": f"Put away: {missions.name(L[0])}. Say undo that, and it is back.", "id": L[0]["id"]}
 
 
+@tool("answer_keep", "Keep the last answer as a note", ME, "write", {})
+def answer_keep(ctx):
+    c = next((c for c in sorted(store.find("chat", limit=30), key=lambda c: -c["at"]) if c.get("say") and c.get("ok") is not False and c.get("did") != "answer_keep"), None)
+    if not c: raise Refused("There is no answer to keep yet.", "bad_input")
+    r = store.put("note", {"title": c["text"][:80], "text": c.get("detail") or c["say"]}, by="owner", source="said"); return {"say": f"Kept as a note: {r['title'].rstrip('.?!')}.", "items": [r]}
+@tool("can_wait", "What on your list can wait", PLAN, "read", {})
+def can_wait(ctx):
+    from . import tools_work as K
+    L = K.rank(K.open_())[::-1]; L = [t for t in L if t["urgent"] <= 40]
+    if not L: return {"say": "Nothing on your list can wait: all of it is due by tomorrow, or your list is empty.", "items": []}
+    return {"say": "This can wait: " + "; ".join(t["title"] for t in L[:3]) + (f", and {len(L) - 3} more" if len(L) > 3 else "") + ".", "items": L[:12]}
+@tool("quiet_people", "Who you have not talked to for a while", ME, "read", {"days": {"type": "integer", "minimum": 1, "maximum": 3650}})
+def quiet_people(ctx, days=14):
+    P = store.find("contact", scope="real", limit=500); now = dt.datetime.now().timestamp(); L = sorted(((max([(r.get("last") or {}).get("at") or C.epoch(r.get("start") or r.get("day") or "") or r["made"] for r in store.linked(p["id"]) if r["kind"] in ("call", "thread", "event", "touch")] or [0]), p) for p in P), key=lambda x: x[0]); L = [(a, p) for a, p in L if a < now - days * 86400]
+    if not P: raise Refused("Nobody is in your contacts yet. Say: add Sam Reed to my contacts.", "bad_input")
+    if not L: return {"say": f"You talked to everybody in your contacts in the last {days} days.", "items": []}
+    return {"say": "Longest ago: " + "; ".join(p["name"] + (f", {round((now - a) / 86400)} days" if a else ", nothing on file") for a, p in L[:3]) + ". Say write to, and the name, and I get the words ready.", "items": [p for _, p in L[:12]]}
+@tool("what_name", "Ask for the one thing that is missing", ME, "read", {"what": {**T, "enum": ["project", "client", "deal", "finished"]}, "amount": T}, need=["what"])
+def what_name(ctx, what, amount=""):
+    q, t, a, s = {"project": ("What is the project called?", "project_save", {}, "title"), "client": ("Well done. What is the business called?", "client_add", {}, "name"), "deal": ("Well done. With which business?", "client_add", {}, "name"), "finished": ("What did you finish?", "task_done", {}, "task")}[what]
+    return {"say": q, "ask": {"tool": t, "args": a, "slot": s, "want": "text" if what != "finished" else "name"}}
+
+
 # ------------------------------------------------------------------ money, the short questions
 def in_month(m): return [p for p in MO.done(MO.pays(m)) if p["currency"] == "USD" and p["is"] != "move"]
 @tool("spent_most", "What you spent the most on this month", G, "read", {"month": T})
@@ -77,7 +100,7 @@ def spent_most(ctx, month=""):
 def profit(ctx, month=""):
     m = MO.month_of(month); P = in_month(m)
     if not P: raise Refused(f"No payment is on file for {MO.mname(m)}, so I cannot work out a profit. Say: Cedar paid me $500, or I spent $12 on lunch.", "not_ready")
-    a, b = sum(p["cents"] for p in P if p["cents"] > 0), -sum(p["cents"] for p in P if p["cents"] < 0); return {"say": f"{MO.mname(m)}: {MO.usd(a)} came in, {MO.usd(b)} went out, so {MO.usd(a - b)} {'is left' if a >= b else 'is the loss'}. That is before tax, and only what is on file here.", "cents": a - b}
+    a, b = sum(p["cents"] for p in P if p["cents"] > 0), -sum(p["cents"] for p in P if p["cents"] < 0); return {"say": f"{MO.mname(m)}: {MO.usd(a)} came in, {MO.usd(b)} went out, so {MO.usd(abs(a - b))} {'is left' if a >= b else 'is missing'}. That is before tax, and only what is on file here.", "cents": a - b}
 @tool("budgets_show", "Every budget you set and what is left of it", G, "read", {})
 def budgets_show(ctx):
     L = store.find("budget", scope="real", limit=100)
@@ -90,11 +113,9 @@ def invoices_all(ctx):
     f = lambda X: ", ".join(missions.name(i) for i in X[:4]) + (f" and {len(X) - 4} more" if len(X) > 4 else ""); return {"say": " ".join(s for s in (f"Open: {f(op)}." if op else "", f"Drafts, not sent: {f(D)}." if D else "", f"Paid: {f(paid)}." if paid else "") if s), "items": [*op, *D, *paid][:20]}
 @tool("best_client", "Who paid you the most", G, "read", {})
 def best_client(ctx):
-    D = {}
-    for i in range(12):
-        t = dt.date.today().replace(day=1); y, mo = divmod(t.year * 12 + t.month - 1 - i, 12)
-        for p in in_month(f"{y}-{mo + 1:02d}"):
-            if p["cents"] > 0: n = p.get("client_name") or p["text"]; D[n] = D.get(n, 0) + p["cents"]
+    D, since = {}, (dt.date.today() - dt.timedelta(365)).isoformat()
+    for p in in_month(None):
+        if p["cents"] > 0 and p["date"][:10] >= since: n = p.get("client_name") or p["text"]; D[n] = D.get(n, 0) + p["cents"]
     if not D: raise Refused("No payment from a client is on file. Say: Cedar paid me $500.", "not_ready")
     L = sorted(D.items(), key=lambda x: -x[1]); return {"say": f"{L[0][0]} paid the most in the last 12 months: {MO.usd(L[0][1])}." + (" Then " + ", ".join(f"{n} {MO.usd(c)}" for n, c in L[1:3]) + "." if L[1:] else "")}
 SUBS = {"netflix": "https://www.netflix.com/cancelplan", "spotify": "https://www.spotify.com/account", "hulu": "https://secure.hulu.com/account", "disney plus": "https://www.disneyplus.com/account", "amazon prime": "https://www.amazon.com/mc", "youtube premium": "https://www.youtube.com/paid_memberships", "icloud": "https://support.apple.com/billing", "apple music": "https://support.apple.com/billing", "audible": "https://www.audible.com/account", "canva": "https://www.canva.com/settings/billing", "max": "https://auth.max.com/subscription", "paypal": "https://www.paypal.com/myaccount/autopay"}
@@ -114,7 +135,12 @@ def traffic(ctx): return {"say": "Tap the map: red roads are slow, green ones ar
 def flights(ctx, to): return {"say": f"Tap for flights to {to.strip(' .')}. You choose and you book; I never book or pay. When you have one, tell me the day and I put it in your list.", "sources": [{"title": f"Flights to {to.strip(' .')}", "url": "https://www.google.com/travel/flights?q=" + re.sub(r"[^\w]+", "+", f"flights to {to}".strip())}]}
 @tool("net_test", "How to see if the internet works, and how fast it is", ME, "read", {})
 def net_test(ctx): return {"say": "Tap fast.com: it measures your internet in ten seconds. If the page does not open, you are offline. Then turn airplane mode on and off once, or stand closer to the router.", "sources": [{"title": "Measure my internet", "url": "https://fast.com/"}]}
-SAYS = {"name": "Jarvis. Edith and Friday work with me: Edith looks after your business, Friday after the markets.", "age": "I am new. Every night I learn a little more, so in years I am zero.", "sleep": "No. While you sleep I keep the timers, the reminders and the jobs you gave me.", "door": "No lock is connected to me, so I cannot lock or open a door. I can remind you to do it: say remind me at 10 pm to lock the door.", "files": "Drop a file here or tap the plus, and it is kept with its name. Say show my files to see them, or open and a name.", "prices": "I have no price list of yours yet. Tell me one line at a time, for example: remember that a landing page costs 900 dollars. When you say write an offer, I use your prices and invent none."}
+@tool("market_look", "The market or the days of the big US news, with a tap", G, "read", {"what": {**T, "enum": ["price", "news"]}}, need=["what"])
+def market_look(ctx, what):
+    if what == "news": return {"say": "I read no news calendar here, so I do not know today's times. Tap: the Fed and the Bureau of Labor Statistics print their own days.", "sources": [{"title": "Days of the Fed (FOMC)", "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"}, {"title": "Days of CPI and jobs", "url": "https://www.bls.gov/schedule/news_release/"}]}
+    return {"say": "I read no live price here. Tap to see the Nasdaq futures right now; how your own accounts stand, FRIDAY knows.", "sources": [{"title": "NQ futures now", "url": "https://www.tradingview.com/symbols/CME_MINI-NQ1!/"}]}
+SAYS = {"visitors": "I do not count visitors, so I will not guess. The place where a site is hosted usually shows them under Analytics or Statistics.", "post_day": "I never post by myself. Say: write a post about, and what; then say: remind me Friday at 9 to post it.", "routine": "Do the things once, one after the other. Then say: save my setup as morning, and later: run morning.",
+        "undo_all": "I take back one thing at a time, so nothing is lost by accident. Say: undo that. Say it again for the one before.", "mission": "Tell me in one sentence what should be done, for example: find three quiet bakeries and write a draft to each.", "name": "Jarvis. Edith and Friday work with me: Edith looks after your business, Friday after the markets.", "age": "I am new. Every night I learn a little more, so in years I am zero.", "sleep": "No. While you sleep I keep the timers, the reminders and the jobs you gave me.", "door": "No lock is connected to me, so I cannot lock or open a door. I can remind you to do it: say remind me at 10 pm to lock the door.", "files": "Drop a file here or tap the plus, and it is kept with its name. Say show my files to see them, or open and a name."}
 @tool("say_simple", "One plain sentence about JARVIS or what it cannot reach", ME, "read", {"what": T}, need=["what"])
 def say_simple(ctx, what): return {"say": SAYS.get(what, "Say it once more in other words, and I try again.")}
 
@@ -123,6 +149,16 @@ def say_simple(ctx, what): return {"say": SAYS.get(what, "Say it once more in ot
 NM = r"[\w' &-]+?"; MONTH = r"(?: (?:in |during |for )?(?P<month>this month|last month|january|february|march|april|may|june|july|august|september|october|november|december))?"
 _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (rf"(?:make|start|create|begin|new|i need)(?: me)? (?:a |an )?(?:new )?(?:empty )?list(?: called| named| for| of|:) (?:my |the )?(?P<name>{NM})|(?:make|start|create)(?: me)? (?:a |an )?(?:new )?(?P<name2>(?!to-?do|check|task|price|reading|shopping list for|packing list for|new|short|full)[\w' &-]+?) list", "list_new", {}), (rf"(?:delete|remove|throw away|drop) (?:my |the )?(?P<name>{NM}) list|(?:delete|remove) (?:my |the )?list (?:called |named )?(?P<name2>{NM})", "list_drop", {}),
+    (r"(?:is there|are there|any)(?: any)?(?: (?:big|high impact|high-impact|important|red|market|us))*(?: news| fomc| cpi| nfp| jobs report| fed)(?: (?:meeting|minutes|event|release|news))?(?: (?:today|tomorrow|this week))|when is (?:the )?(?:next )?(?:fomc|cpi|nfp|jobs report|fed meeting)(?: meeting| release)?", "market_look", {"what": "news"}),
+    (r"(?:what(?:'s| is)|how(?:'s| is)|where(?:'s| is)) (?:the )?(?:nq|es|nasdaq|s&p|s&p 500|stock market|market|markets)(?: (?:at|doing|trading at|looking))?(?: right now| now| today)?", "market_look", {"what": "price"}),
+    (r"(?:who|how many (?:people|visitors)) (?:has |have |did )?(?:visited|visit|looked at|came to|saw|i have|i get)(?: (?:on )?(?:my|the) (?:web)?(?:site|page))?(?: today| this week| this month)?|how many visitors (?:did|do|does|have|has) .+", "say_simple", {"what": "visitors"}), (r"schedule (?:a|my|the) post(?: for .+)?", "say_simple", {"what": "post_day"}),
+    (r"(?:create|make|build|set up|start)(?: me)? (?:a |my )(?:new )?(?:morning |evening )?routine(?: (?:called|named) .+)?|new routine", "say_simple", {"what": "routine"}), (r"undo (?:everything|it all|all(?: of (?:it|that))?)", "say_simple", {"what": "undo_all"}), (r"(?:start |create |make )?(?:a )?new mission|(?:start|create|make) a mission", "say_simple", {"what": "mission"}),
+    (r"how much (?:more|else) (?:do i (?:need|have)|must i)(?: to)? (?:make|earn|save)(?: .+)?|how far am i(?: from it)?", "goal_show", {}), (r"what (?:did|have) you learn(?:ed)?(?: about me)?(?: today| so far)?", "recall", {"q": "me"}),
+    (r"(?:end|finish|close|wrap up) (?:my|the) (?:work ?)?day|(?:my|the) day is (?:over|done)", "day_close", {}), (r"(?:save|keep) (?:that|this|it)(?: answer)?(?: as a note| in my notes| for later)?|(?:make|take) (?:that|this|it) (?:into )?a note", "answer_keep", {}), (r"(?:make|create|start|add)(?: me)? a (?:task|to-?do)", "task_ask", {}), (r"(?:(?:make|create|set|add)(?: me)? a |a )?(?:new )?reminder", "remind_ask", {}), (r"what (?:can|could) wait(?: until tomorrow)?|what is not urgent", "can_wait", {}),
+    (r"(?:which|what) missions? (?:is|are) (?:running|open|going|active)", "mission_list", {}), (r"(?:show me |tell me )?what (?:did you do|you did|have you done)(?: for me)?(?: today| so far)?", "activity", {}), (r"what(?:'s| is) connected|(?:show )?(?:my )?connected accounts", "connection_list", {}), (r"(?:run|do) a (?:self )?check(?: on yourself)?|(?:fix|check) yourself|is everything ok(?:ay)?", "self_state", {}),
+    (r"who (?:haven't i|have i not|did i not) (?:talked|spoken|written) to(?: in a while| lately| for a while)?|who should i (?:follow up with|check in with|call back|write to|catch up with)(?: today)?|who (?:did i forget|have i forgotten)", "quiet_people", {}),
+    (r"(?:(?:make|create|start|add)(?: me)? a )?new project|(?:make|create|start)(?: me)? a project", "what_name", {"what": "project"}), (r"i (?:just )?(?:signed|got|landed|won) (?:a|another|my first) (?:new )?(?:client|customer)", "what_name", {"what": "client"}), (r"i (?:just )?(?:closed|won|made) (?:a|another) (?:deal|sale)(?: (?:for|worth) .+)?", "what_name", {"what": "deal"}), (r"i(?:'m| am)? (?:just )?(?:finished|done)", "what_name", {"what": "finished"}),
+    (r"(?:turn|switch) on (?:focus|focus mode|work mode)|(?:start )?focus mode(?: on)?", "focus_start", {}), (r"i have (?:a |an )?(?:call|meeting|appointment) in (?P<length>\d+ (?:minutes?|mins?)|an hour|half an hour)", "timer_set", {"title": "Your call"}),
     (r"(?:show|list|read|what are|open)(?: me)? (?:all )?(?:of )?(?:my |the )lists|my lists|all my lists", "list_read", {}), (r"(?:take|cross|strike|remove|delete) (?P<item>(?!it|that|this|everything|all)[\w' -]+?) (?:off|from) (?:the|my) list", "list_off", {}),
     (r"(?:cancel|delete|remove|clear|stop|turn off) (?P<what>all) (?:of )?(?:my |the )?reminders?|(?:cancel|delete|remove|stop|turn off) (?:the |my )?(?:daily |hourly |weekly )?reminders? (?:to|for|about) (?P<what2>.+)|(?:stop|quit) reminding me(?: (?:to|about) (?P<what3>.+))?|(?:don't|do not) remind me (?:anymore )?(?:to|about) (?P<what4>.+?)(?: anymore)?", "remind_off", {}),
     (r"(?:am i|are we|will i be) (?:free|busy|available)(?: on| at| for)? (?P<when>.*\d.*|.*\bnoon\b.*)|do i have (?:time|anything|something) (?P<when2>(?:today|tomorrow|on \w+day|\w+day)? ?at (?:\d.*|noon))", "free_at", {}), (r"what(?:'s| is) waiting(?: for me| on me)?", "attention", {}),
@@ -133,7 +169,7 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (rf"(?:how do i |i want to |can you |help me )?(?:cancel|unsubscribe from|get rid of|end) (?P<what>(?:my )?(?:{'|'.join(map(re.escape, SUBS))}|disney\+|gym)(?: subscription| membership)?|(?:my )?[\w' ]+ (?:subscription|membership))", "sub_cancel", {}), (r"how much (?:in )?tax(?:es)? (?:do|will|should) i (?:owe|pay)|how much should i (?:save|set aside|put aside) for tax(?:es)?", "tax_days", {"what": "sum"}), (r"when (?:are|is) (?:my |the )?tax(?:es| day| return)?(?: due)?|when do i (?:have to |need to )?(?:pay|file)(?: my)? taxes", "tax_days", {}),
     (r"(?:how much|what) (?:storage|space|memory) (?:do i have|is left)(?: left)?(?: on (?:my |the |this )?phone)?|(?:is )?my (?:phone|storage) (?:is )?full", "phone_taps", {"what": "storage"}), (r"(?:restart|reboot|reset) (?:my |the |this )?(?:i?phone)", "phone_taps", {"what": "restart"}), (r"who (?:called|rang|phoned)(?: me)?(?: today)?|(?:any |did i (?:get|have) (?:any )?)?missed calls?|did (?:any|some)(?:one|body) call(?: me)?", "phone_taps", {"what": "calls"}), (r"(?:read|show|check)(?: me)? my (?:texts?|text messages|sms|imessages?)|(?:do i have )?(?:any )?new texts", "phone_taps", {"what": "texts"}),
     (r"(?:is there|how(?:'s| is)|how bad is|what(?:'s| is))(?: the| any| much)? traffic(?: like)?(?: today| now| right now)?", "traffic", {}), (r"(?:find|show|search|look for|get)(?: me)? (?:a |some |cheap |the cheapest )*flights? to (?P<to>.+)|how much is a flight to (?P<to2>.+)", "flights", {}), (r"(?:is|does) (?:my |the )?(?:internet|wi-?fi|connection) (?:working|down|slow|work|ok|up)|(?:test|check|measure) (?:my |the )?(?:internet|wi-?fi|connection)(?: speed)?|how fast is my (?:internet|wi-?fi)|am i online", "net_test", {}),
-    (r"what(?:'s| is) your name|what are you called", "say_simple", {"what": "name"}), (r"how old are you", "say_simple", {"what": "age"}), (r"do you (?:ever )?(?:sleep|rest|get tired)|are you (?:tired|asleep|awake)", "say_simple", {"what": "sleep"}), (r"(?:lock|unlock|open|close) (?:the |my )?(?:front |back |garage |car )?doors?", "say_simple", {"what": "door"}), (r"(?:what|which) files did i (?:add|drop|give you|upload)", "say_simple", {"what": "files"}), (r"(?:make|build|give)(?: me)? (?:a |my )?price ?list|what should i charge(?: for .+)?", "say_simple", {"what": "prices"}),
+    (r"what(?:'s| is) your name|what are you called", "say_simple", {"what": "name"}), (r"how old are you", "say_simple", {"what": "age"}), (r"do you (?:ever )?(?:sleep|rest|get tired)|are you (?:tired|asleep|awake)", "say_simple", {"what": "sleep"}), (r"(?:lock|unlock|open|close) (?:the |my )?(?:front |back |garage |car )?doors?", "say_simple", {"what": "door"}), (r"(?:what|which) files did i (?:add|drop|give you|upload)", "say_simple", {"what": "files"}), (r"(?:make|build|give|show)(?: me)? (?:a |my |our |the )?(?:price ?(?:list|book)|prices)|what (?:should|do|can|could) (?:i|we) charge(?: (?:for|a) .+)?|what are (?:my|our) prices|how much (?:should|do|can|could) (?:i|we) charge(?: (?:for|a) .+)?|how much is (?:a|one) (?:web ?site|site) from us", "our_prices", {}),
 )]
 LAST = {"list_new"}
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_lists"]
