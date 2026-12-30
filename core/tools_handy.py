@@ -120,7 +120,7 @@ def bills_next(ctx):
     if not L: raise Refused("No bill with a day is on file. Say for example: add a bill: rent 1200 on the first.", "not_ready")
     x = L[0]; d = dt.date.fromisoformat(str(x["next"])[:10]); return {"say": f"{x['title']}" + (f", ${x['cents'] / 100:,.2f}".removesuffix(".00") if x.get("cents") else "") + f", {nice(d)}." + (f" After that {L[1]['title']}, {nice(dt.date.fromisoformat(str(L[1]['next'])[:10]))}." if len(L) > 1 else ""), "items": L[:10]}
 AIDO = {"story", "draw", "app", "show", "scam"}                            # with an AI ready these are its work, not a plain sentence
-FIRST = {"best_day", "day_look", "due_show", "my_birthday", "dice", "remember", "bills_next", "event_off", "plain_word", "card_next", "people_show", "zone_between", "year_is", "undo_last", "bill_note"}
+FIRST = {"best_day", "paid_by", "day_look", "due_show", "my_birthday", "dice", "remember", "bills_next", "event_off", "plain_word", "card_next", "people_show", "zone_between", "year_is", "undo_last", "bill_note"}
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_handy"]
 def early_handy(text):
     ai = Q.brain.claude_ready() is True; hit = E.everyday(text, [x for x in _new if x[1] in FIRST and x[2].get("what") not in AIDO or not ai and (x[1] == "translate_ask" or x[2].get("what") in AIDO)])
