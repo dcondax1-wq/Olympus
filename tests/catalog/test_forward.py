@@ -1,8 +1,8 @@
 """The sentences he says when he wants to move: three things for today, money he got, a reminder that keeps its small word."""
-import datetime as dt, unittest
+import datetime as dt, time, unittest
 
-from core import planner
-from tests.catalog.kit import Case, say
+from core import planner, store, tools
+from tests.catalog.kit import Case, get, say
 
 
 class Forward(Case):
@@ -65,6 +65,13 @@ class Forward(Case):
     def test_what_do_i_even_do(self):
         say("add a task to call the plumber tomorrow at 9")
         for q in ("ugh what do i even do today", "what do i do now", "what am i supposed to do first"): r = say(q); self.assertEqual("first_what", r["did"], q); self.assertNotIn("list is empty", r["say"]); c = planner.can(q); self.assertEqual(("first_what", False), (c["tool"], c["weak"]), "the page hands it over")
+
+    def test_a_change_put_away_stays_away_when_the_lists_join(self):
+        """the Planner and JARVIS keep one list: writing down that they are joined is no change he has to look at again; a new date is"""
+        ask = lambda: [x for g in tools.call("what_changed", {"since": time.time() - 3600}, "jarvis")["groups"] for x in g["rows"] if x["title"].lower() == "paint the shed door"]
+        say("add a task to paint the shed door"); x = ask(); self.assertEqual(1, len(x)); tools.call("change_dismiss", {"key": x[0]["key"]}, "jarvis"); self.assertEqual([], ask())
+        t = next(t for t in get("task") if t["title"].lower() == "paint the shed door"); self.assertTrue(tools.call("tasks_sync", {"tasks": [], "had": []}, "jarvis")["ok"]); store.put("task", {"synced": {"text": "x"}}, id=t["id"]); self.assertGreater(get("task")[0]["rev"] + store.get(t["id"])["rev"], 2); self.assertEqual([], ask(), "bookkeeping only")
+        store.put("task", {"due": f"{dt.date.today() + dt.timedelta(5)}T17:00"}, id=t["id"], by="owner"); self.assertEqual(1, len(ask()), "a new date is a change")
 
 
 if __name__ == "__main__": unittest.main()
