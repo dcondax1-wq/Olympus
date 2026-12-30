@@ -6,7 +6,7 @@ from tests.catalog.kit import Case, say
 
 class Forward(Case):
     def test_three_things(self):
-        for q in ("make me the best I can be", "lock in", "what is the biggest thing I should do today", "what should I focus on", "push me"):
+        for q in ("make me the best I can be", "lock in", "what is the biggest thing I should do today", "what should I focus on", "coach me"):
             r = say(q); self.assertEqual("best_day", r["did"], q); self.assertIn("For money:", r["say"]); self.assertIn("For you:", r["say"])
     def test_habit_first_then_done(self):
         say("track my stretching as a habit"); self.assertIn("stretching", say("lock in")["say"]); say("I did my stretching"); self.assertNotIn("stretching", say("lock in")["say"])
