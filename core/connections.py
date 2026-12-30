@@ -308,7 +308,7 @@ def _mail(id, items, scope, me):
             c = person({"name": first["name"], "emails": [first["from"]], "optout": t.get("optout")}, box, scope, t["source"], known); store.link(t["id"], c["id"], "with")
             for r in [r for k in ("lead", "company", "project") for r in store.find(k, scope=scope, email=first["from"])]: store.link(t["id"], r["id"], "about")
         for f in {f for x in t["msgs"] for f in x["files"]}: store.link(t["id"], store.put("file", {"title": f, "where": "attached to the mail", "box": box, "link": t.get("link", "")}, key=f"mail:{t['id']}:{f}", scope=scope, source=t["source"], by="import")["id"], "file")
-        step_for(t, scope)
+        step_for(t, scope); from .tools_mail import quiet; quiet(t)
     return n
 
 
