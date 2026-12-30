@@ -1,6 +1,6 @@
 """python3 -m unittest tests.test_core_missions   (missions, restart, limits, schedule)"""
 import datetime as dt, os, tempfile, time, unittest
-os.environ["OLYMPUS_HOME"] = tempfile.mkdtemp(); os.environ["TZ"] = "America/New_York"; time.tzset()
+os.environ["OLYMPUS_HOME"] = tempfile.mkdtemp(); os.environ["TZ"] = "America/New_York"; getattr(time, "tzset", lambda: None)()
 from core import missions as M, store, tools
 
 N = {}

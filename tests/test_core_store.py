@@ -28,7 +28,7 @@ class Store(unittest.TestCase):
             with store.db(): store.put("task", {"title": "ghost"}, key="ghost"); 1 / 0
         self.assertEqual([], store.find("task", key="ghost") + store.find("task", "ghost")); T = [threading.Thread(target=lambda: [store.put("hit", {"n": i}, key="same") for i in range(20)]) for _ in range(6)]; [t.start() for t in T]; [t.join() for t in T]; self.assertEqual(1, len(store.find("hit")))
     def test_no_secret_in_the_log(self):
-        store.log("jarvis", "sent sk-abcdefghijklmnop", token_line="password: hunter2hunter2"); self.assertNotIn("hunter2", str(store.logs())); self.assertNotIn("sk-abc", str(store.logs())); self.assertEqual(0o600, (store.home() / "core.db").stat().st_mode & 0o777)
+        store.log("jarvis", "sent sk-abcdefghijklmnop", token_line="password: hunter2hunter2"); self.assertNotIn("hunter2", str(store.logs())); self.assertNotIn("sk-abc", str(store.logs())); self.assertIn((store.home() / "core.db").stat().st_mode & 0o777, (0o600,) if os.name == "posix" else (0o666, 0o600))
 
 
 class Tools(unittest.TestCase):
