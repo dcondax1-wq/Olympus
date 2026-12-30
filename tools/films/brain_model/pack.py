@@ -1,6 +1,8 @@
 """The brain surface (cortex.py) + one sculpted vertebra -> tools/web_public/renaissance/brain/anatomy.bin (gzip; read by brain/anatomy.js).
 
     python3 -I pack.py cortex.npz ../../web_public/renaissance/brain/anatomy.bin [site-packages]
+    python3 -I pack.py fine.npz ../../web_public/renaissance/brain/anatomy-fine.bin [site-packages] fine      (cortex.py with 250000: the finer folds for looking close, in pieces of under 65536 points;
+                                                                                                               'SB2' + how many pieces + 4 empty, then points and triangles of each, then the pieces)
 
 Inside: 'SB1' + 5 numbers (brain points, brain triangles, vertebra points, vertebra triangles, 0), then for each of the two: places (int16 x3, steps from the point before),
 normals (int8 x3), light (uint8: open to the outside, how high on a ridge, little brain), triangles (uint16, how far below the next new point). Brain scan: Colin 27, (C) 1993-2009 Louis Collins,
@@ -29,6 +31,12 @@ def lump(P, N, L, F):
 d = np.load(sys.argv[1]); mm, n = d['mm'], d['n']; P = np.stack([-(mm[:, 1] + 17) * S, (mm[:, 2] - 19.5) * S, mm[:, 0] * S], 1); N = np.stack([-n[:, 1], n[:, 2], n[:, 0]], 1); F = d['f'].astype(np.int64)
 t = P[F]; g = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); flip = (g * N[F].mean(1)).sum(1) < 0; F[flip] = F[flip][:, ::-1]
 little = sm(-.50, -.58, P[:, 1]) * sm(.22, .34, P[:, 0]); L = np.stack([d['open'] ** .8, sm(np.percentile(d['fine'], 4), np.percentile(d['fine'], 96), d['fine']), little], 1)
+if len(sys.argv) > 4 and sys.argv[4] == 'fine':          # cut from front to back into pieces; points on a cut are in both, with the same normal, so no seam shows
+    c = P[F].mean(1)[:, 0]; cuts = np.quantile(c, np.linspace(0, 1, 4)); out = []
+    for i in range(3):
+        f = F[(c >= cuts[i]) & ((c < cuts[i + 1]) | (i == 2))]; u, f = np.unique(f, return_inverse=True); out.append(lump(P[u], N[u], L[u], f.reshape(-1, 3)))
+    raw = b'SB2\0' + struct.pack('<5I', len(out), 0, 0, 0, 0) + b''.join(struct.pack('<2I', o[2], o[3]) for o in out) + b''.join(o[0] + o[1] for o in out)
+    z = gzip.compress(raw, 9, mtime=0); open(sys.argv[2], 'wb').write(z); print('fine', [o[2:] for o in out], 'raw', len(raw), 'packed', len(z)); sys.exit()
 A = lump(P, N, L, F)
 
 # one vertebra: body with a waist, the ring behind it, the thorn that points back and down, two arms, four small joints. b = back, u = up, z = side

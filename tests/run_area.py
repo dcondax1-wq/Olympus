@@ -153,7 +153,7 @@ AREAS["agency"].append("web_portal")      # day-a11y 2026-11-21: the CALLER PORT
 AREAS["agency"].append("site_quality")    # day-a11y 2026-11-22: the 150 concept sites on the call sheet (names, trade, call link, 44 px, photos), the premium top 20
 AREAS["trading"].append("panelfx")      # day-a11y 2026-11-20: the effects layer on Trading / Business / Planner (trading/panelfx.js)   # day-web-offers 2026-11-20: Agency Offers (agency/offers/): packages, proposal, terms, invoices + retainers, goal
 AREAS["pc"].append("obsidian_brain")    # night-obsidian 2026-11-20: ZEUS Brain, the generated Obsidian vault (tools/obsidian_brain.py, vault/); its own line
-AREAS["pc"].append("vault_map")         # owner 2026-12-30: the private map of all notes for the second brain (tools/vault_map.py). Browser: node tests/test_second_brain.cjs
+AREAS["pc"].append("vault_map")         # owner 2026-12-30: the private map of all notes for the second brain (tools/vault_map.py). Browser: node tests/test_second_brain.cjs + node tests/test_brain_money.cjs
 AREAS["pc"].append("obsidian_push")     # day-1215-obsidian: ZEUS Brain to the private obsidian-vault repo the iPhone clones + the owner's phone notes back (tools/obsidian_push.py)
 AREAS["pc"].append("obsidian_world")    # day-1220-brain: markets (Scout + hubs), findings, business notes + brain_summary.json (tools/obsidian_world.py)
 AREAS["pc"].append("obsidian_claude")   # night-1225: Claude's side of the private vault (tools/obsidian_claude.py) + the new parts in ZEUS Brain (tools/obsidian_parts.py)

@@ -7,23 +7,30 @@ const { sin, cos, sqrt, abs, exp, max, min, floor, hypot, PI } = Math, TAU = PI 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
 const rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, bell = (r) => sqrt(-2 * Math.log(1 - r())) * cos(TAU * r());
 
-/** the packed file -> { brain, bone }: pos, nor (Float32 x3), light (Uint8 x3: open, ridge, little brain), idx (Uint16) */
-export async function fetchAnatomy(url) {
-  const a = await fetch(url); if (!a.ok || !self.DecompressionStream) throw new Error('no anatomy'); const b = await new Response(a.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), h = new Uint32Array(b, 4, 5); let o = 24; const out = [];
-  for (const [n, t] of [[h[0], h[1]], [h[2], h[3]]]) {
+const read = async (url) => { const a = await fetch(url); if (!a.ok || !self.DecompressionStream) throw new Error('no anatomy'); return new Response(a.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
+/** pieces of a packed file: pos, nor (Float32 x3), light (Uint8 x3: open, ridge, little brain), idx (Uint16) */
+function unpack(b, o, sizes) {
+  const out = []; for (const [n, t] of sizes) {
     const d = new Int16Array(b.slice(o, o + n * 6)); o += n * 6; const m = new Int8Array(b, o, n * 3); o += n * 3; const l = new Uint8Array(b, o, n * 3); o += n * 3; const z = new Uint16Array(b.slice(o, o + t * 6)); o += t * 6;
     const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), light = new Uint8Array(n * 3), idx = new Uint16Array(t * 3); for (let c = 0; c < 3; c++) { let v = 0; for (let i = 0; i < n; i++) { v = (v + d[c * n + i]) << 16 >> 16; pos[i * 3 + c] = v / 32767 * R; nor[i * 3 + c] = m[c * n + i] / 127; light[i * 3 + c] = l[c * n + i]; } }
     let hi = 0; for (let i = 0; i < idx.length; i++) { idx[i] = hi - z[i]; if (!z[i]) hi++; } out.push({ n, t, pos, nor, light, idx });
-  } return { brain: out[0], bone: out[1] };
+  } return out;
 }
+export async function fetchAnatomy(url) { const b = await read(url), h = new Uint32Array(b, 4, 5), [brain, bone] = unpack(b, 24, [[h[0], h[1]], [h[2], h[3]]]); return { brain, bone }; }
+/** the same brain with more than twice the folds, for looking close: only fetched when he does. Its area weights are worked out a slice at a time, so nothing stops while he zooms */
+export async function fetchFine(url, rest = () => new Promise((r) => setTimeout(r, 0))) {
+  const b = await read(url), k = new Uint32Array(b, 4, 1)[0], h = new Uint32Array(b, 24, k * 2), sizes = []; for (let i = 0; i < k; i++) sizes.push([h[i * 2], h[i * 2 + 1]]); const L = unpack(b, 24 + k * 8, sizes); await rest(); const J = beside(rng(4711), 10);
+  for (const q of L) { q.weights = new Uint8Array(q.n * 8); for (let i = 0; i < q.n; i += 1500) { weigh(q.pos, q.weights, J, i, min(q.n, i + 1500)); await rest(); } } return L;
+}
+// which area a place belongs to, softly: asked ten times a little beside it
+const beside = (r, n) => Array.from({ length: n }, () => [bell(r) * .045, bell(r) * .045, bell(r) * .045]);
+function weigh(P, W, J, from, to, own) { const w = [0, 0, 0, 0, 0, 0, 0]; for (let i = from; i < to; i++) { const k = i * 3; w.fill(0); for (const j of J) w[region(P[k] + j[0], P[k + 1] + j[1], P[k + 2] + j[2])]++; let b = 0; for (let q = 0; q < 7; q++) { W[i * 8 + q] = w[q] * 255 / J.length; if (w[q] > w[b]) b = q; } if (own) own[i] = b; } }
 
 const BONES = 34;
 /** everything the light needs, from the raw anatomy */
 export function grow(raw, { fibres = 1, dust = 30000 } = {}) {
   const B = raw.brain, r = rng(4711), P = B.pos, Nn = B.nor, n = B.n, W = new Uint8Array(n * 8), own = new Uint8Array(n), pick = Array.from({ length: 7 }, () => []);
-  // which area a place belongs to, softly: asked ten times a little beside it
-  const J = Array.from({ length: 10 }, () => [bell(r) * .045, bell(r) * .045, bell(r) * .045]);
-  for (let i = 0; i < n; i++) { const k = i * 3, w = [0, 0, 0, 0, 0, 0, 0]; for (const j of J) w[region(P[k] + j[0], P[k + 1] + j[1], P[k + 2] + j[2])]++; let b = 0; for (let q = 0; q < 7; q++) { W[i * 8 + q] = w[q] * 25.5; if (w[q] > w[b]) b = q; } own[i] = b; if (B.light[k] > 90 && B.light[k + 1] > 60) pick[b].push(i); }
+  weigh(P, W, beside(r, 10), 0, n, own); for (let i = 0; i < n; i++) if (B.light[i * 3] > 90 && B.light[i * 3 + 1] > 60) pick[own[i]].push(i);
 
   // points of light along the ridges
   const pos = new Float32Array(dust * 3), nor = new Float32Array(dust * 3), part = new Uint8Array(dust), amp = new Float32Array(dust), rise = new Float32Array(dust); let m = 0;
@@ -58,7 +65,7 @@ export function grow(raw, { fibres = 1, dust = 30000 } = {}) {
   const bones = new Float32Array(BONES * 8); for (let i = 0; i < BONES; i++) { const t = (i + .35) / BONES * .965, p = spineAt(t), a = spineAt(min(t + .012, 1)), b = spineAt(max(t - .012, 0)), l = hypot(a[0] - b[0], a[1] - b[1]), size = mix(.34, 1, smooth(0, .26, t)) * mix(.66, 1, smooth(1, .7, t)); bones.set([p[0], p[1], p[2], .262 * size, (a[0] - b[0]) / l, (a[1] - b[1]) / l, (r() - .5) * .10, clamp((p[1] - TIP) / (CROWN - TIP), 0, 1)], i * 8); }
 
   const anchor = ANCHOR.map((a, q) => { let best = 9, o = a; for (const i of pick[q]) { const d = hypot(P[i * 3] - a[0], P[i * 3 + 1] - a[1], (P[i * 3 + 2] - a[2]) * .6); if (d < best) { best = d; o = V(i); } } return o; });
-  return { brain: B, weights: W, bone: raw.bone, bones, shell, strands: new Float32Array(S), first, cord, points: { n: m, pos: pos.subarray(0, m * 3), nor: nor.subarray(0, m * 3), part: part.subarray(0, m), amp: amp.subarray(0, m), rise: rise.subarray(0, m) }, anchor,
+  return { brain: B, weights: W, own, bone: raw.bone, bones, shell, strands: new Float32Array(S), first, cord, points: { n: m, pos: pos.subarray(0, m * 3), nor: nor.subarray(0, m * 3), part: part.subarray(0, m), amp: amp.subarray(0, m), rise: rise.subarray(0, m) }, anchor,
     // each new note takes the free ridge furthest from the ones already taken: the first n places never move when a note is added
     seats(q, count, seed = 1) { const L = pick[q].length ? pick[q] : pick[0], g = rng(seed * 977 + 13), M = min(9000, max(L.length, count + 1)), at3 = new Float32Array(M * 3), far = new Float32Array(M).fill(9), out = new Float32Array(count * 3); for (let i = 0; i < M; i++) { const v = L[L.length > M ? floor(g() * L.length) : i % L.length] * 3, deep = g() < .16 ? .10 + .30 * g() : 0, h = deep ? 0 : .010 + (i >= L.length ? .02 * g() : 0); for (let c = 0; c < 3; c++) at3[i * 3 + c] = P[v + c] * (1 - deep) + Nn[v + c] * h; }
       let at = 0; for (let i = 0; i < count; i++) { const x = out[i * 3] = at3[at * 3], y = out[i * 3 + 1] = at3[at * 3 + 1], z = out[i * 3 + 2] = at3[at * 3 + 2]; let best = -1; for (let j = 0, k = 0; j < M; j++, k += 3) { const a = at3[k] - x, b = at3[k + 1] - y, c = at3[k + 2] - z, d = a * a + b * b + c * c; if (d < far[j]) far[j] = d; if (far[j] > best) { best = far[j]; at = j; } } } return out; } };
