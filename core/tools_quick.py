@@ -72,15 +72,15 @@ def way_to(ctx, place):
 def near_me(ctx, what, town=""):
     t = town or store.meta("home_town") or ""; w = re.sub(r"^(?:an?|the|some|good|the best|best) ", "", what.strip(" .?")); return {"say": f"Tap for {w} {'near ' + t if t else 'around you'}. I do not know their opening hours or reviews myself.", "sources": link(f"{w[0].upper() + w[1:]}{' near ' + t if t else ' near you'}", f"https://www.google.com/maps/search/?api=1&query={q_(w + (' near ' + t if t else ' near me'))}")}
 def body(text): return urllib.parse.quote(text, safe="")
-def tap(c, text, way=""):
+def tap(c, text, way="", subject=""):
     """a message as a link: his own program opens with the words in it, he picks who and presses send. c = the contact, or None"""
     p = re.sub(r"[^\d+]", "", (c or {}).get("phone") or ""); p = "+1" + p if len(p) == 10 else p; to = f" to {c['name'].split()[0]}" if c else ""
     if re.search(r"whats", way, re.I): return link(f"Open WhatsApp{to}", f"https://wa.me/{p.lstrip('+')}?text={body(text)}")
-    if re.search(r"mail", way, re.I): return link(f"Open your mail{to}", f"mailto:{(c or {}).get('email') or ''}?body={body(text)}")
+    if re.search(r"mail", way, re.I): return link(f"Open your mail{to}", f"mailto:{(c or {}).get('email') or ''}?{'subject=' + body(subject) + '&' if subject else ''}body={body(text)}")
     return link(f"Open Messages{to}", f"sms:{p}&body={body(text)}")
 @tool("text_tap", "A text, WhatsApp or mail with your words in it, behind one tap: you pick who and press send", PLAN, "write", {"who": T, "text": T, "way": T})
 def text_tap(ctx, text="", who="", way=""):
-    if not text.strip(): raise Refused(f"What should it say{' to ' + who.strip() if who else ''}?", "which", slot="text", want="text", args={"who": who, "way": way}, choices=[])
+    if not text.strip(): raise Refused(f"What should it say{' to ' + who.strip() if who else ''}?", "which", slot="text", want="words", args={"who": who, "way": way}, choices=[])
     k = re.sub(r"^(?:my|the) ", "", who.strip(), flags=re.I); L = context.named(k, ("contact",)) if k else []; t = re.sub(r"^(?:that|saying|to say) ", "", text.strip(), flags=re.I); t = re.sub(r"\bi('|’|\b)", r"I\1", t[:1].upper() + t[1:])
     if L: r = call("message_write", {"who": who_(k)["name"], "text": text, "way": way}, ctx["agent"], ctx["mission"], ctx["step"]); return r
     app = "WhatsApp" if re.search("whats", way, re.I) else "your mail" if re.search("mail", way, re.I) else "Messages"; return {"say": f"Tap to open {app} with your words: \"{t}\" You pick who and press send." + (f" I have no number for {who.strip()}; say add {k.title()} to my contacts, with the number, and I fill it in." if k and app != "your mail" else ""), "body": t, "sources": tap(None, t, way)}
@@ -147,12 +147,15 @@ def market_open(ctx, day=""):
 def lookup(q):
     """a question about the world nobody here could answer: the search behind a tap, and a film when it asks how to do something. Nothing goes out before he taps"""
     q = q.strip(" .?!"); how = re.match(r"(?:how (?:do|can|should|would) (?:i|you|we) |how to |show me how to )", q, re.I)
-    if private(q.replace(how[0], "", 1) if how else q) or not (how or re.match(r"(?:what|who|whose|where|when|which|why|how|is|are|was|were|does|do|did|can|could|has|have|will)\b", q, re.I)) or re.search(r"\b(?:you|your|this|that|it|i)\b", q[len(how[0]):] if how else q, re.I): return []
+    if private(q.replace(how[0], "", 1) if how else q) or not (how or re.match(r"(?:what|who|whose|where|when|which|why|how|is|are|was|were|does|do|did|can|could|has|have|will|tell me about|teach me (?:about|how)|explain|describe|recommend|suggest)\b", q, re.I)) or re.search(r"\b(?:you|your|this|that|it|i)\b", q[len(how[0]):] if how else q, re.I): return []
     return link("Search the web", "https://www.google.com/search?q=" + urllib.parse.quote_plus(q)) + (link("Watch how", "https://www.youtube.com/results?search_query=" + urllib.parse.quote_plus(q)) if how else [])
 @tool("web_link", "A web search as a link, when no AI is here to read the pages", RS, "read", {"q": T}, need=["q"])
 def web_link(ctx, q):
     if brain.claude_ready() is True and not phone(): return call("web_ask", {"q": q}, ctx["agent"], ctx["mission"], ctx["step"])
     return {"say": f"I cannot read the web by myself here. Tap to search for {q}.", "sources": link(f"Search: {q}", f"https://duckduckgo.com/?q={q_(q)}")}
+@tool("page_test", "Open a website, or let Google's own test measure it, behind a tap", "Agency", "read", {"url": T}, need=["url"])
+def page_test(ctx, url):
+    u = "https://" + re.sub(r"^https?://", "", url.strip(" .").lower()); return {"say": f"Tap to open {u[8:]}, or to let Google measure how fast it is and what is wrong. The full check, with proof for each fault, runs on the computer.", "sources": [*link(u[8:], u), *link("Google's speed test", "https://pagespeed.web.dev/analysis?url=" + body(u))]}
 CARRIER = ((r"1Z[0-9A-Z]{16}", "UPS", "https://www.ups.com/track?tracknum="), (r"9[2-5]\d{20,24}|[A-Z]{2}\d{9}US", "USPS", "https://tools.usps.com/go/TrackConfirmAction?tLabels="), (r"TBA\d{10,14}", "Amazon", "https://www.amazon.com/gp/css/order-history?track="), (r"\d{10}", "DHL", "https://www.dhl.com/us-en/home/tracking.html?tracking-id="), (r"\d{12}|\d{15}|\d{20}", "FedEx", "https://www.fedex.com/fedextrack/?trknbr="))
 @tool("parcel", "Whose parcel a tracking number is, and the page that knows where it is", ME, "read", {"number": T})
 def parcel(ctx, number=""):
@@ -170,12 +173,13 @@ def instead(hit):
     if n in ("wifi", "volume", "brightness", "music_pause", "music_skip") or n == "app_open" and re.search(r"settings", str(a.get("app")), re.I): return "phone_taps", {"what": {"music_pause": "song", "music_skip": "song", "app_open": "settings"}.get(n, n)}
     if n == "agency_day": return "clients_here", {}
     k = re.sub(r"^(?:the|my) | (?:app|website|site)$", "", str(a.get("app") or a.get("role") or "").strip(" .").lower())
-    if n == "app_open" and k not in SITES: return "phone_taps", {"what": k}
+    if n == "app_open" and k not in SITES: return ("short_word", {"what": "home"}) if re.search(r"\bpage$|olympus|jarvis", k) else ("phone_taps", {"what": k})
     return ("site_link", {"site": k}) if n == "app_open" else ("web_link", {"q": a["q"]}) if n == "web_ask" and brain.claude_ready() is not True else hit
 
 
 def famous(hit, text):
     """"who is Marie Curie": nobody he knows by that name, so it is a question about the world"""
+    if hit[0] == "about": return bool(re.match(r"tell me (?:something |more )?about\b", text.strip(), re.I)) and not private(re.sub(r"^tell me ", "", text.strip(), flags=re.I)) and (w := str(hit[1].get("what"))) and not context.pointed(w) and not context.named(w, ()) and len(w) > 2 and not store.find(None, w, limit=1)
     return hit[0] == "person" and re.match(r"who(?:'s| is| was)\b", text.strip(), re.I) and len(str(hit[1].get("who")).split()) > 1 and not context.named(str(hit[1]["who"]), ("contact", "company"))
 
 
@@ -335,7 +339,7 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:(?:search|look)(?: the web| online)? for|find(?: me)?|show me|where is|is there) (?P<what>(?!my\b).+?) (?:near me|nearby|around here|close to me|in my area)", "near_me", {}),
     (r"(?:search|look) (?:the web|the internet|online|google) for (?P<q>.+)|(?:google|bing) (?P<q2>.+)|look up (?P<q3>.+?) (?:online|on the web|on the internet)", "web_link", {}),
     (r"(?P<way>text|sms|imessage|message|whatsapp|e-?mail) (?P<who>(?:my |the )?[\w'-]+(?: (?-i:[A-Z][a-z]{2,}))?)(?::|,| that| saying(?: that)?| to say)? (?P<text>(?:.+ .+|.{2,}))", "text_tap", {}), (r"(?P<way>text|message|whatsapp|imessage) (?P<who>(?:my )?(?!(?:it|this|that|me|back|them|everyone|size|box)$)[a-z]+)", "text_tap", {}), (r"(?:send|write) (?:a |an )?(?P<way>text|message|whatsapp|e-?mail)(?: to)? (?P<who>(?:my |the )?[\w'-]+(?: (?-i:[A-Z][a-z]{2,}))?)(?::|,| that| saying(?: that)?) (?P<text>.+)", "text_tap", {}),
-    (rf"(?:translate|how (?:do|would) (?:you|i) say|what(?:'s| is)) (?P<text>.+?) (?:to|into|in) (?P<to>{'|'.join(LANG)})", "translate_tap", {}),
+    (r"(?:check|test|look at|open|visit|measure)(?: the| my| this)?(?: web ?site| site| page)? (?P<url>(?:https?://)?[a-z0-9][a-z0-9.-]*\.[a-z]{2,8}(?:/\S*)?)", "page_test", {}), (rf"(?:translate|how (?:do|would) (?:you|i) say|what(?:'s| is)) (?P<text>.+?) (?:to|into|in) (?P<to>{'|'.join(LANG)})", "translate_tap", {}),
     (r"(?:turn|switch) (?:on |off )?(?:the |my )?(?P<what>bluetooth|airplane|flashlight|hotspot)(?: mode)?(?: on| off)?", "phone_taps", {}),
     (r"(?:(?:turn|switch) (?:on|off) )?(?:low power|battery saver|power saving)(?: mode)?(?: on| off)?", "phone_taps", {"what": "power"}), (r"(?:increase|raise|lower|reduce|turn (?:up|down)|dim|change)(?: the| my)?(?: screen)? brightness|make (?:the|my) screen (?:brighter|darker|dimmer)", "phone_taps", {"what": "brightness"}),
     (rf"(?:how(?:'s| is| are)|what(?:'s| is)|how much is|check|show me)(?: the)?(?: price of| price for)?(?: one| a)? (?P<coin>{'|'.join(COIN)})(?: doing| at| worth| price| trading at| cost| now| right now| today)*|(?:the )?(?:price of )?(?P<coin2>{'|'.join(COIN)})(?: price)?|how much does (?:one |a )?(?P<coin3>{'|'.join(COIN)}) cost", "coin_price", {}),

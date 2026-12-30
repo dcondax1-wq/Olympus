@@ -180,8 +180,11 @@ def fit(want, t):
     """a free answer in the form the question asked for; None when it is not one"""
     from . import tools, tools_core
     if want == "time":
+        if re.match(r"(?:remind|set|add|call|text|email|write|make|move|start|stop|show)\b.* ", t, re.I): return None                    # a new order that has a time in it is not the time I asked for
         t = f"at {t}" if re.fullmatch(r"\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?", t, re.I) else t              # "4" is an hour here
         return t if (tools_core.clock.zone(t)[1] or tools_core.when(t)) and not tools.match(t, True) else None          # a zone nobody knows is a time too: the tool says so
     if want == "name": m = re.fullmatch(r"(?:(?:it|that)(?:'s| is) |this is )?((?:[^\W\d_][\w.'-]*)(?: [^\W\d_][\w.'-]*){0,3})", t, re.I); return m[1] if m and not tools.match(t, True) and (len(m[1].split()) < 3 or m[1].istitle()) else None
     if want == "minutes": m = re.search(r"\d+", t); return int(m[0]) if m else None
-    return None if tools.match(t, True) or re.match(r"(?:what|when|who|where|how|why|which|do i|did i|will it|is it|is there|am i|should i|can you|show|track|turn|connect|undo|list|flip|remind me|add an?|stop|open)\b", t, re.I) and tools.match(t) else t                # a new question or order is not the answer to mine
+    if want == "words": return None if re.match(r"(?:stop|cancel|never ?mind|forget it)\b", t, re.I) else t             # the words of a message can be a question or an order themselves
+    if re.match(r"(?:what|when|who|where|how|why|which|do i|did i|will it|is it|is there|am i|should i|can you)\b", t, re.I): return None                # a new question is not the answer to mine
+    return None if tools.match(t, True) or re.match(r"(?:weather|play|translate|show|track|turn|connect|undo|list|flip|remind me|add an?|stop|open)\b", t, re.I) and tools.match(t) else t                # neither is a new order
