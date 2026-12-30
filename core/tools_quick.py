@@ -11,10 +11,10 @@ def link(title, url): return [{"title": title, "url": url}]
 def fetch(u, wait=12):
     """a small open service, as JSON"""
     r = web.get(u, wait)
-    if r["status"] == 429: raise Refused(f"{web.host(u)} is busy right now. Try again in a minute.", "no_connection")
+    if r["status"] == 429: raise Refused(f"{web.called(u)} is busy right now. Try again in a minute.", "no_connection")
     if r["status"] >= 400: raise Refused("There is no answer to that there.", "bad_input")
     try: return json.loads(r["body"])
-    except ValueError: raise Refused(f"{web.host(u)} sent something I cannot read. Try again later.", "no_connection") from None
+    except ValueError: raise Refused(f"{web.called(u)} sent something I cannot read. Try again later.", "no_connection") from None
 def phone(): return bool(brain.phone)
 
 
@@ -110,7 +110,8 @@ def coin_price(ctx, coin):
     u = f"https://api.coinbase.com/v2/prices/{k}-USD/spot"; get_ = lambda x: float(fetch(x)["data"]["amount"]); now = get_(u)
     try: was = get_(f"{u}?date={dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(1)}")
     except (Refused, KeyError, ValueError): was = 0
-    m = lambda v: f"${v:,.0f}" if v >= 1000 else f"${v:,.2f}" if v >= 1 else f"${v:,.4f}"; name = next(n for n, v in COIN.items() if v == k).capitalize(); pc = (now / was - 1) * 100 if was else 0; return {"say": f"{name} costs {m(now)} right now" + (f", {'up' if pc > 0 else 'down'} {abs(pc):.1f} percent on yesterday ({m(was)})" if was and abs(pc) >= .05 else ", the same as yesterday" if was else "") + ". From Coinbase. Only the price: I say nothing about buying.", "price": now, "before": was or None, "sources": link(f"{name} at Coinbase", f"https://www.coinbase.com/price/{name.lower()}")}
+    m = lambda v: f"${v:,.0f}" if v >= 1000 else f"${v:,.2f}" if v >= 1 else f"${v:,.4f}"; name = next(n for n, v in COIN.items() if v == k).capitalize(); pc = (now / was - 1) * 100 if was else 0; ear = lambda v: m(v) if v >= 1 else f"{v * 100:,.1f} cents"; move = f", {'up' if pc > 0 else 'down'} {abs(pc):.1f} percent since yesterday" if was and abs(pc) >= .05 else ", the same as yesterday" if was else ""
+    return {"say": f"{name} is at {ear(now)} right now{move}.", "detail": f"{name}: {m(now)} right now{move}{f' ({m(was)})' if was else ''}. From Coinbase. Only the price: I say nothing about buying.", "price": now, "before": was or None, "sources": link(f"{name} at Coinbase", f"https://www.coinbase.com/price/{name.lower()}")}
 @tool("stock_link", "The price of a share behind one tap", RS, "read", {"what": T}, need=["what"])
 def stock_link(ctx, what): return {"say": f"I read no share prices here. Tap to see {what.strip()} right now.", "sources": link(f"{what.strip()[:40]} share price", f"https://www.google.com/search?q={urllib.parse.quote_plus(what.strip() + ' stock price')}")}
 @tool("clients_here", "Find clients from the phone: what is on file, and what needs the computer", "Agency", "read", {})
@@ -138,11 +139,11 @@ def market_open(ctx, day=""):
     import zoneinfo
     n = dt.datetime.now(zoneinfo.ZoneInfo("America/New_York")); k = day.lower().strip(); now = k in ("", "now", "right now", "today"); w = None if now else clock.at(re.sub(r"^on ", "", k)); d = n.date() if now else w and (n.date() + dt.timedelta(1) if k == "tomorrow" else w.start.date())
     if not d: raise Refused("Which day do you mean?", "bad_input")
-    ok, till, why = nyse(d); name = "today" if d == n.date() else "tomorrow" if d == n.date() + dt.timedelta(1) else f"on {d:%A}, {d:%B} {d.day}"; end = "1 PM" if till == 13 else "4 PM"; nx = d + dt.timedelta(1)
+    ok, till, why = nyse(d); name = "today" if d == n.date() else "tomorrow" if d == n.date() + dt.timedelta(1) else f"on {d:%A}, {d:%B} {d.day},"; end = "1 PM" if till == 13 else "4 PM"; nx = d + dt.timedelta(1)
     while not nyse(nx)[0]: nx += dt.timedelta(1)
-    after = f" It opens again {nx:%A}, {nx:%B} {nx.day}, at 9:30 AM."
-    if not ok: return {"say": f"No, the stock market is closed {name}: {'it is ' + why if why == 'a weekend' else why}.{after} All in New York time.", "open": False, "why": why, "next": nx.isoformat()}
-    m = n.hour * 60 + n.minute; at = "" if d != n.date() else f" It opens in {clock.length(570 - m)}." if m < 570 else f" It is open right now, for another {clock.length(till * 60 - m)}." if m < till * 60 else f" It has closed for today.{after}"; return {"say": f"Yes, the stock market is open {name}, 9:30 AM to {end} New York time{', an early close: ' + why if why else ''}.{at}", "open": True, "closes": till, "now": d == n.date() and 570 <= m < till * 60}
+    after = f" It opens again {nx:%A}, {nx:%B} {nx.day}, at 9:30 AM New York time."
+    if not ok: return {"say": f"No, the stock market is closed {name}{' as on every weekend' if why == 'a weekend' else ' for ' + why}.{after}", "open": False, "why": why, "next": nx.isoformat()}
+    m = n.hour * 60 + n.minute; at = "" if d != n.date() else f" It opens in {clock.length(570 - m)}." if m < 570 else f" It is open right now, for another {clock.length(till * 60 - m)}." if m < till * 60 else f" It has closed for today.{after}"; return {"say": f"Yes, the stock market is open {name.rstrip(',')}, {'but only ' if why else ''}from 9:30 AM to {end} New York time{', because it is ' + why if why else ''}.{at}", "open": True, "closes": till, "now": d == n.date() and 570 <= m < till * 60}
 def lookup(q):
     """a question about the world nobody here could answer: the search behind a tap, and a film when it asks how to do something. Nothing goes out before he taps"""
     q = q.strip(" .?!"); how = re.match(r"(?:how (?:do|can|should|would) (?:i|you|we) |how to |show me how to )", q, re.I)
