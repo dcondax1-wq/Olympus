@@ -2,7 +2,7 @@
 the way to a place, a parcel, what he can do by himself and what not. The outside world is asked only at free open services that need no key (the list is OPEN in core/web.py), and only with the words of the question; anything
 that names him or his people stays here. Every fact says where it is from. A link is given, never opened behind his back."""
 import datetime as dt, json, random, re, time, urllib.parse
-from . import brain, context, missions, search as S, store, tools, tools_daily as DA, tools_everyday as E, web, when as clock
+from . import brain, context, missions, store, tools, tools_daily as DA, tools_everyday as E, web, when as clock
 from .tools import Refused, call, tool
 
 ME, PLAN, RS, G, M = "Missions and memory", "Planning", "Research", "Markets and money", "Mac and Olympus"; T, N = {"type": "string", "maxLength": 300}, {"type": "number"}; n_, join, usd = E.n_, DA.join, DA.usd
@@ -44,54 +44,10 @@ def bill_split(ctx, amount, people=0, tip=None):
     return {"say": (f"With {tip:g} percent tip ({usd(round(all_ - a, 2))}) it is {usd(all_)}" + (f"; {usd(each)} each for {k}." if k > 1 else ".")) if tip else f"{usd(each)} each" + (f", rounded up: {k} times that is {usd(round(each * k, 2))}." if round(each * k, 2) != all_ else "."), "each": each, "all": all_}
 
 
-# ------------------------------------------------------------------ money in another currency
-MONEY_ = {"usd": "dollars? us", "eur": "euros?", "gbp": "british pounds?|pounds sterling|quid", "cad": "canadian dollars?", "aud": "australian dollars?", "mxn": "(?:mexican )?pesos?", "jpy": "(?:japanese )?yen", "chf": "(?:swiss )?francs?", "inr": "(?:indian )?rupees?", "cny": "(?:chinese )?yuan", "krw": "(?:korean )?won", "brl": "(?:brazilian )?reais|real", "sek": "swedish kron\\w+", "nok": "norwegian kron\\w+", "dkk": "danish kron\\w+", "pln": "zloty", "try": "(?:turkish )?lira", "nzd": "new zealand dollars?", "zar": "rand", "sgd": "singapore dollars?"}
-SURE = "|".join([*MONEY_, *(v for k, v in MONEY_.items() if k != "usd"), "us dollars?", "dollars?", r"\$", "€", "£"]); ANY = SURE + "|pounds?"
-def cur(w):
-    w = w.lower().strip(); w = {"$": "usd", "€": "eur", "£": "gbp", "dollar": "usd", "dollars": "usd", "us dollar": "usd", "us dollars": "usd", "pound": "gbp", "pounds": "gbp"}.get(w, w); return next((k.upper() for k, v in MONEY_.items() if w == k or re.fullmatch(v, w)), "")
-@tool("money_into", "An amount in another currency, at the European Central Bank's rate, with its day", G, "read", {"n": T, "a": T, "b": T}, need=["n", "a", "b"])
-def money_into(ctx, n, a, b):
-    x, y, v = cur(a), cur(b), num(n) or 1
-    if not x or not y or x == y: raise Refused("From which currency into which? Say: 100 dollars in euros.", "bad_input")
-    k = f"rate:{x}:{y}"; old = store.meta(k)
-    if not old or time.time() - old["at"] > 6 * 3600:
-        try: d = fetch(f"https://api.frankfurter.dev/v1/latest?base={x}&symbols={y}"); old = {"at": time.time(), "rate": d["rates"][y], "day": d["date"]}; store.meta(k, old)
-        except (Refused, KeyError):
-            if not old: raise
-    return {"say": f"{v:,.2f}".removesuffix(".00") + f" {x} is {v * old['rate']:,.2f} {y}, at the central bank's rate of {dt.date.fromisoformat(old['day']):%B %d}. A bank or a card takes a little more.", "rate": old["rate"], "day": old["day"], "sources": link("Frankfurter, rates of the European Central Bank", "https://frankfurter.dev")}
-
-
-# ------------------------------------------------------------------ the world, without an AI
-HIS = re.compile(r"\b(?:my|our|mine|ours|i|me|we|us|you|your|this|that|these|those|it|here|edith|friday|jarvis|olympus|today|yesterday|tonight|tomorrow|now|latest|current|last night|this week)\b", re.I)
-ASKS = re.compile(r"^(?:who|what|where|when|which|how (?:tall|old|big|far|high|long is|many|deep|fast|heavy)|tell me about|explain)\b", re.I)
-def private(q): return bool(HIS.search(q) or brain.PRIVATE.search(q)) or any(len(w) > 2 and w.lower() in q.lower().split() for c in store.find("contact", scope="real", limit=3000) for w in (c.get("name") or "").split()[:2])
-@tool("word_means", "What a word means, from a dictionary", RS, "read", {"word": T}, need=["word"])
-def word_means(ctx, word):
-    w = re.sub(r"^(?:the word|the|an?) ", "", word.strip(" .?\"'").lower())
-    if not re.fullmatch(r"[a-z][a-z' -]{0,38}", w): raise Refused("Which word?", "which", slot="word", want="text")
-    try: d = fetch(f"https://api.dictionaryapi.dev/api/v2/entries/en/{urllib.parse.quote(w)}")
-    except Refused as e:
-        if e.kind != "bad_input" or private(w): raise Refused(f"My dictionary has no {w}." if e.kind == "bad_input" else str(e), e.kind) from None
-        return known(ctx, w)
-    D = [(m["partOfSpeech"], x["definition"]) for m in d[0]["meanings"] for x in m["definitions"][:1]][:3]; return {"say": f"{w[0].upper() + w[1:]}: " + " ".join(f"({p}) {t}" for p, t in D), "sources": link(f"Wiktionary: {w}", f"https://en.wiktionary.org/wiki/{urllib.parse.quote(w)}")}
-@tool("known", "Who or what something is, from Wikipedia: its own first sentences, with the page", RS, "read", {"q": T}, need=["q"])
-def known(ctx, q):
-    if private(q): raise Refused("That sounds like something of yours, so I do not ask the internet about it.", "denied")
-    w = re.sub(r"^(?:who|what|where|when|which|how (?:tall|old|big|far|high|long|many|deep|fast|heavy))(?:'s| is| are| was| were)?(?: the)? |^tell me about (?:the )?|^explain (?:the )?|^the ", "", q.strip(" .?!"), flags=re.I); w = re.sub(r"^(?:an?|the) ", "", w); clean = lambda t: re.sub(r"\s+([.,;:])", r"\1", re.sub(r"\s*\([^()]*(?:\([^()]*\)[^()]*)*\)", "", web.plain(t or ""))).strip()
-    ask = re.match(r"(?:how|when) ?(\w*)", q.strip(), re.I); more = {"tall": " height", "high": " height", "old": " age built", "big": " area size", "far": " distance", "long": " length", "many": " population number", "deep": " depth", "fast": " speed", "heavy": " weight"}.get(ask[1].lower(), "") if ask else ""
-    R = fetch(f"https://api.wikimedia.org/core/v1/wikipedia/en/search/page?limit=4&q={urllib.parse.quote(w[:200] + more)}").get("pages") or []; W = {S.stem(x) for x in context.words(w)}; own = lambda r: {S.stem(x) for x in context.words(r["title"])}
-    if not R: raise Refused(f"Wikipedia has no page I could find for {w}.", "bad_input")
-    r = next((r for r in R if own(r) and own(r) <= W), None); page = lambda r: link(f"Wikipedia: {r['title']}", "https://en.wikipedia.org/wiki/" + urllib.parse.quote(r["key"]))
-    if r and own(r) == W and not ask and (t := clean(fetch(f"https://en.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(r['key'], safe='')}").get("extract"))):
-        few = " ".join(re.split(r"(?<=[a-z0-9)]\.)\s+(?=[A-Z])", t)[:2]); return {"say": f"{few}\nThat is how Wikipedia's page {r['title']} begins; I did not check it further.", "title": r["title"], "sources": page(r)}
-    fit = lambda r: len(W & {S.stem(x) for x in context.words(clean(r["excerpt"]) + " " + r["title"])}); r = max(R, key=fit); X = clean(r["excerpt"]); L = [x for x in re.split(r"(?<=[a-z0-9)]\.)\s+(?=[A-Z])", X)]; best = max(L, key=lambda x: len(W & {S.stem(y) for y in context.words(x)}) + 2 * bool(ask and re.search(r"\d", x)), default="")
-    if fit(r) < max(1, len(W) * .5) or not best: raise Refused(f"Wikipedia has no page I could find for {w}.", "bad_input")
-    return {"say": f"Wikipedia, on the page {r['title']}: \"{best if best.endswith('.') else best + ' ...'}\" I did not check it further; tap the page for the rest.", "title": r["title"], "sources": page(r)}
-def open_question(text):
-    """no AI is there: a question about the world that names nothing of his is looked up in the open encyclopedia -> an answer or None"""
-    q = text.strip()
-    if not ASKS.match(q) or len(q) > 160 or private(q) or not re.search(r"[a-z]{3}", re.sub(ASKS, "", q), re.I): return None
-    out = tools.call("known", {"q": q}); return out if out.get("ok") else None
+# ------------------------------------------------------------------ the news (facts, words, rates and holidays: core/tools_world.py)
+def private(q):
+    """does it name somebody or something of his? Then the question stays here"""
+    W = set(re.findall(r"[a-z'’-]{3,}", re.sub(r"['’]s\b", "", q.lower()))); return bool(re.search(r"\b(?:my|mine|our|ours|me|we)\b", q, re.I) or brain.PRIVATE.search(q)) or any(w.lower() in W for c in store.find("contact", scope="real", limit=5000) for w in (c.get("name") or "").split()[:2] if len(w) > 2)
 @tool("headlines", "What people in tech read right now, with links", RS, "read", {"about": T})
 def headlines(ctx, about=""):
     a = re.sub(r"^(?:the|about|on) ", "", about.strip(), flags=re.I)
@@ -115,6 +71,78 @@ def way_to(ctx, place):
 @tool("near_me", "Places near you, as a map link", ME, "read", {"what": T, "town": T}, need=["what"])
 def near_me(ctx, what, town=""):
     t = town or store.meta("home_town") or ""; w = re.sub(r"^(?:an?|the|some|good|the best|best) ", "", what.strip(" .?")); return {"say": f"Tap for {w} {'near ' + t if t else 'around you'}. I do not know their opening hours or reviews myself.", "sources": link(f"{w[0].upper() + w[1:]}{' near ' + t if t else ' near you'}", f"https://www.google.com/maps/search/?api=1&query={q_(w + (' near ' + t if t else ' near me'))}")}
+def body(text): return urllib.parse.quote(text, safe="")
+def tap(c, text, way=""):
+    """a message as a link: his own program opens with the words in it, he picks who and presses send. c = the contact, or None"""
+    p = re.sub(r"[^\d+]", "", (c or {}).get("phone") or ""); p = "+1" + p if len(p) == 10 else p; to = f" to {c['name'].split()[0]}" if c else ""
+    if re.search(r"whats", way, re.I): return link(f"Open WhatsApp{to}", f"https://wa.me/{p.lstrip('+')}?text={body(text)}")
+    if re.search(r"mail", way, re.I): return link(f"Open your mail{to}", f"mailto:{(c or {}).get('email') or ''}?body={body(text)}")
+    return link(f"Open Messages{to}", f"sms:{p}&body={body(text)}")
+@tool("text_tap", "A text, WhatsApp or mail with your words in it, behind one tap: you pick who and press send", PLAN, "write", {"who": T, "text": T, "way": T})
+def text_tap(ctx, text="", who="", way=""):
+    if not text.strip(): raise Refused(f"What should it say{' to ' + who.strip() if who else ''}?", "which", slot="text", want="text", args={"who": who, "way": way}, choices=[])
+    k = re.sub(r"^(?:my|the) ", "", who.strip(), flags=re.I); L = context.named(k, ("contact",)) if k else []; t = re.sub(r"^(?:that|saying|to say) ", "", text.strip(), flags=re.I); t = re.sub(r"\bi('|’|\b)", r"I\1", t[:1].upper() + t[1:])
+    if L: r = call("message_write", {"who": who_(k)["name"], "text": text, "way": way}, ctx["agent"], ctx["mission"], ctx["step"]); return r
+    app = "WhatsApp" if re.search("whats", way, re.I) else "your mail" if re.search("mail", way, re.I) else "Messages"; return {"say": f"Tap to open {app} with your words: \"{t}\" You pick who and press send." + (f" I have no number for {who.strip()}; say add {k.title()} to my contacts, with the number, and I fill it in." if k and app != "your mail" else ""), "body": t, "sources": tap(None, t, way)}
+LANG = {"spanish": "es", "french": "fr", "german": "de", "italian": "it", "portuguese": "pt", "greek": "el", "dutch": "nl", "polish": "pl", "russian": "ru", "ukrainian": "uk", "turkish": "tr", "arabic": "ar", "hebrew": "he", "hindi": "hi", "chinese": "zh-CN", "japanese": "ja", "korean": "ko", "vietnamese": "vi", "thai": "th", "swedish": "sv", "norwegian": "no", "danish": "da", "finnish": "fi", "czech": "cs", "hungarian": "hu", "romanian": "ro", "latin": "la", "english": "en", "tagalog": "tl", "filipino": "tl", "indonesian": "id", "swahili": "sw"}
+@tool("translate_tap", "A translation behind one tap, when no AI is here to do it", RS, "read", {"text": T, "to": T}, need=["text", "to"])
+def translate_tap(ctx, text, to):
+    if text.strip(" .").lower() in ("this", "that", "it", "the following", "something"): raise Refused(f"What should be in {to.capitalize()}?", "which", slot="text", want="text", args={"to": to}, choices=[])
+    k = LANG.get(to.lower().strip()); t = text.strip(" \"'“”:")
+    if not k: raise Refused(f"I do not know the language {to}.", "bad_input")
+    return {"say": f"Tap to see \"{t}\" in {to.capitalize()}. I cannot translate by myself without an AI.", "sources": link(f"{t[:30]} in {to.capitalize()}", f"https://translate.google.com/?sl=auto&tl={k}&text={body(t)}&op=translate")}
+@tool("music_link", "Music behind one tap, in the app you use", ME, "read", {"what": T})
+def music_link(ctx, what=""):
+    w = re.sub(r"^(?:some |the |my |a |music by |songs? by )+", "", what.strip(" .?!"), flags=re.I); w = "" if w.lower() in ("music", "song", "songs", "something") else w
+    if not w: return {"say": "Tap to open your music. Say an artist or a song, and I look for it there.", "sources": [*link("Apple Music", "https://music.apple.com"), *link("Spotify", "https://open.spotify.com")]}
+    return {"say": f"Tap to find {w} in the app you use.", "sources": [*link(f"{w} in Apple Music", f"https://music.apple.com/us/search?term={body(w)}"), *link(f"{w} in Spotify", f"https://open.spotify.com/search/{body(w)}")]}
+DOWN = "Swipe down from the top right corner, then "
+TAPS = {"wifi": DOWN + "tap the Wi-Fi sign.", "bluetooth": DOWN + "tap the Bluetooth sign.", "airplane": DOWN + "tap the airplane.", "flashlight": DOWN + "tap the flashlight.", "brightness": DOWN + "slide the bar with the sun.", "volume": "Use the buttons on the side of the phone, or swipe down from the top right corner and slide the bar with the speaker.", "disturb": DOWN + "tap Focus, then Do Not Disturb.", "power": "Open Settings, then Battery, and turn on Low Power Mode.", "settings": "Tap the grey cog on your home screen: that is Settings.", "song": "Swipe down from the top right corner: the song has its own buttons there.", "hotspot": "Open Settings, then Personal Hotspot.", "rotate": DOWN + "tap the lock with the arrow round it."}
+@tool("phone_taps", "The two taps on an iPhone that do what only the phone itself can", M, "read", {"what": T}, need=["what"])
+def phone_taps(ctx, what):
+    if (k := what.strip().lower()) in TAPS: return {"say": ("Only the phone itself can do that. " if phone() else "I have no switch for that here. On an iPhone: ") + TAPS[k]}
+    return {"say": f"A page cannot open another app on the phone. Swipe down in the middle of your home screen, type {k} and tap it."}
+COIN = {"bitcoin": "BTC", "btc": "BTC", "ethereum": "ETH", "ether": "ETH", "eth": "ETH", "solana": "SOL", "litecoin": "LTC", "dogecoin": "DOGE", "doge": "DOGE", "cardano": "ADA", "ripple": "XRP", "xrp": "XRP"}
+@tool("coin_price", "What a coin like bitcoin costs right now, and against yesterday", RS, "read", {"coin": T}, need=["coin"])
+def coin_price(ctx, coin):
+    k = COIN.get(coin.lower().strip())
+    if not k: raise Refused(f"I do not know the coin {coin}.", "bad_input")
+    u = f"https://api.coinbase.com/v2/prices/{k}-USD/spot"; get_ = lambda x: float(fetch(x)["data"]["amount"]); now = get_(u)
+    try: was = get_(f"{u}?date={dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(1)}")
+    except (Refused, KeyError, ValueError): was = 0
+    m = lambda v: f"${v:,.0f}" if v >= 1000 else f"${v:,.2f}" if v >= 1 else f"${v:,.4f}"; name = next(n for n, v in COIN.items() if v == k).capitalize(); pc = (now / was - 1) * 100 if was else 0; return {"say": f"{name} costs {m(now)} right now" + (f", {'up' if pc > 0 else 'down'} {abs(pc):.1f} percent on yesterday ({m(was)})" if was and abs(pc) >= .05 else ", the same as yesterday" if was else "") + ". From Coinbase. Only the price: I say nothing about buying.", "price": now, "before": was or None, "sources": link(f"{name} at Coinbase", f"https://www.coinbase.com/price/{name.lower()}")}
+@tool("stock_link", "The price of a share behind one tap", RS, "read", {"what": T}, need=["what"])
+def stock_link(ctx, what): return {"say": f"I read no share prices here. Tap to see {what.strip()} right now.", "sources": link(f"{what.strip()[:40]} share price", f"https://www.google.com/search?q={urllib.parse.quote_plus(what.strip() + ' stock price')}")}
+@tool("clients_here", "Find clients from the phone: what is on file, and what needs the computer", "Agency", "read", {})
+def clients_here(ctx):
+    L = [x for x in store.find("lead", scope="real", limit=5000) if x.get("stage") not in ("client", "won", "rejected", "lost")]; L.sort(key=lambda x: -(x.get("score") or 0)); return {"say": "EDITH looks for new ones on your computer: she reads public listings and opens their websites, and a phone cannot. " + (f"Here you have {n_(len(L), 'lead')} on file. Best: {L[0].get('name') or L[0].get('title')}. Say: write an email to them." if L else "No lead is on file here yet. Say near me with a trade, like find a roofer near me, and tell me the ones you like: I keep them as leads."), "items": L[:12]}
+@tool("post_first", "A first draft of a post from a plain pattern and your own facts, when no AI is here", "Agency", "write", {"about": T, "where": T})
+def post_first(ctx, about="", where=""):
+    a = re.sub(r"^(?:about |for |on )?(?:our |my |the |an? )?", "", about.strip(" ."), flags=re.I) or "new website"; S_ = context.named(a, ("site", "project", "company")); s_ = S_[0] if S_ else None; name = missions.name(s_) if s_ else "[the business]"; site = bool(re.search(r"web ?site|web ?page|home ?page|launch", a, re.I) or s_)
+    t = (f"New website, live today: {name}.\n\nBefore: [one thing that did not work, like no way to book on a phone].\nNow: [what a visitor can do in one tap].\n\nIt took [how long], from the first call to the last check on a real phone.\n\nIs your website losing you calls? Send me a message, and I tell you the one thing I would fix first." if site else f"{a[:1].upper() + a[1:]}.\n\nWhat most people get wrong about it: [one line].\nWhat we do instead: [one line].\n\nTry it this week, and tell me how it went.")
+    w = where.lower().strip(); t += "\n\n#smallbusiness #webdesign #[your town]" if w == "instagram" and site else ""; d = store.put("draft", {"type": "post", "title": f"{w.capitalize() + ' post' if w else 'Post'}: {a[:60]}", "text": t, "body": t, "platform": w, "status": "draft", "sent": False}, by=ctx["agent"]); return {"say": f"A first draft from a plain pattern, without an AI. Fill the brackets with what is true:\n{t}", "draft": d["id"], "text": t, "items": [d]}
+
+
+# ------------------------------------------------------------------ the stock exchange's own calendar
+def nyse(d):
+    """New York Stock Exchange on that date -> (opens?, closes at which hour, why). Its rules: a holiday on a Saturday is kept on Friday (New Year's Day is not), one on a Sunday on Monday"""
+    from .tools_work import holiday
+    from .tools_world import easter
+    D = dt.timedelta(1); h = holiday(d) or ("Good Friday" if d == easter(d.year) - 2 * D else "") or (holiday(d - D) or "" if d.weekday() == 0 else "")
+    if not h and d.weekday() == 4 and (x := holiday(d + D)) and x != "New Year's Day": h = x
+    if d.weekday() > 4: return False, 0, "a weekend"
+    if h: return False, 0, h
+    early = "the day after Thanksgiving" if holiday(d - D) == "Thanksgiving" else "Christmas Eve" if (d.month, d.day) == (12, 24) else "the day before Independence Day" if (d.month, d.day) == (7, 3) else ""; return True, 13 if early else 16, early
+@tool("market_open", "Is the stock market open: today, now or on a day, by the exchange's calendar", G, "read", {"day": T})
+def market_open(ctx, day=""):
+    import zoneinfo
+    n = dt.datetime.now(zoneinfo.ZoneInfo("America/New_York")); k = day.lower().strip(); now = k in ("", "now", "right now", "today"); w = None if now else clock.at(re.sub(r"^on ", "", k)); d = n.date() if now else w and (n.date() + dt.timedelta(1) if k == "tomorrow" else w.start.date())
+    if not d: raise Refused("Which day do you mean?", "bad_input")
+    ok, till, why = nyse(d); name = "today" if d == n.date() else "tomorrow" if d == n.date() + dt.timedelta(1) else f"on {d:%A}, {d:%B} {d.day}"; end = "1 PM" if till == 13 else "4 PM"; nx = d + dt.timedelta(1)
+    while not nyse(nx)[0]: nx += dt.timedelta(1)
+    after = f" It opens again {nx:%A}, {nx:%B} {nx.day}, at 9:30 AM."
+    if not ok: return {"say": f"No, the stock market is closed {name}: {'it is ' + why if why == 'a weekend' else why}.{after} All in New York time.", "open": False, "why": why, "next": nx.isoformat()}
+    m = n.hour * 60 + n.minute; at = "" if d != n.date() else f" It opens in {clock.length(570 - m)}." if m < 570 else f" It is open right now, for another {clock.length(till * 60 - m)}." if m < till * 60 else f" It has closed for today.{after}"; return {"say": f"Yes, the stock market is open {name}, 9:30 AM to {end} New York time{', an early close: ' + why if why else ''}.{at}", "open": True, "closes": till, "now": d == n.date() and 570 <= m < till * 60}
 @tool("web_link", "A web search as a link, when no AI is here to read the pages", RS, "read", {"q": T}, need=["q"])
 def web_link(ctx, q):
     if brain.claude_ready() is True and not phone(): return call("web_ask", {"q": q}, ctx["agent"], ctx["mission"], ctx["step"])
@@ -129,11 +157,15 @@ def parcel(ctx, number=""):
 
 
 def instead(hit):
-    """on his phone no program can be opened and no page read: the same wish as a link he taps"""
+    """on his phone no program can be opened, no switch turned and no page read: the same wish as a link he taps, or the taps that do it"""
     n, a = hit
     if not phone(): return hit
+    if n in ("music_find", "music_play", "music") and a.get("do", "play") == "play": return "music_link", {"what": a.get("what") or ""}
+    if n in ("wifi", "volume", "brightness", "music_pause", "music_skip") or n == "app_open" and re.search(r"settings", str(a.get("app")), re.I): return "phone_taps", {"what": {"music_pause": "song", "music_skip": "song", "app_open": "settings"}.get(n, n)}
+    if n == "agency_day": return "clients_here", {}
     k = re.sub(r"^(?:the|my) | (?:app|website|site)$", "", str(a.get("app") or a.get("role") or "").strip(" .").lower())
-    return ("site_link", {"site": k}) if n == "app_open" and k in SITES else ("web_link", {"q": a["q"]}) if n == "web_ask" and brain.claude_ready() is not True else hit
+    if n == "app_open" and k not in SITES: return "phone_taps", {"what": k}
+    return ("site_link", {"site": k}) if n == "app_open" else ("web_link", {"q": a["q"]}) if n == "web_ask" and brain.claude_ready() is not True else hit
 
 
 def famous(hit, text):
@@ -292,12 +324,19 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:flip|toss|throw) (?:a |the )?coin|heads or tails", "chance", {"what": "coin"}), (r"(?:roll|throw) (?:a |the )?(?:dice|die)", "chance", {"what": "dice"}),
     (r"(?:pick|choose|give me|say|think of) (?:a |any )?(?:random )?number (?:between|from) (?P<low>\d+) (?:and|to) (?P<high>\d+)", "chance", {}), (r"(?:pick|choose) (?:one )?(?:of|between|from|for me:?) (?P<of>.+(?:,| or | and ).+)", "chance", {}),
     (rf"(?:split|divide) (?P<amount>{AM}) (?:between|among|by|for|with) (?P<people>\d+)(?: people| friends| of us)?(?: with (?:a )?(?P<tip>\d+) ?(?:percent|%)(?: tip)?)?", "bill_split", {}), (rf"(?:what(?:'s| is) )?(?:the |a )?(?:(?P<tip>\d+) ?(?:percent|%) )?tip (?:on|for) (?P<amount>{AM})|how much (?:should i |do i |to )?tip (?:on|for) (?P<amount2>{AM})", "bill_split", {}),
-    (rf"(?:how much is |what(?:'s| is) |convert |change )?(?P<n>[\d,.]+) ?(?P<a>{ANY}) (?:in|to|into) (?P<b>{SURE})|(?:how much is |what(?:'s| is) |convert )?(?P<a2>[$€£])(?P<n2>[\d,.]+) (?:in|to|into) (?P<b2>{ANY})", "money_into", {}),
-    (r"(?:define|what(?:'s| is) the (?:meaning|definition) of) (?P<word>[\w' -]+?)|what does (?P<word2>(?!it\b|this\b|that\b|he\b|she\b|they\b)[\w' -]+?) mean", "word_means", {}),
     (r"(?:what(?:'s| is) (?:in |on )?the news|(?:any|show me|give me|read me|what are)(?: the)? (?:news|headlines)|(?:the )?news)(?: today| right now)?(?: (?:about|on) (?P<about>.+))?", "headlines", {}),
     (r"(?:how (?:do|can) i (?:get|go|drive|walk) to|(?:give me |show me )?(?:the )?(?:directions|way|route) to|navigate to|how long (?:does it take|is it|is the drive)(?: to (?:get|drive|go|walk))? to|how far is) (?P<place>.+)", "way_to", {}),
     (r"(?:(?:search|look)(?: the web| online)? for|find(?: me)?|show me|where is|is there) (?P<what>(?!my\b).+?) (?:near me|nearby|around here|close to me|in my area)", "near_me", {}),
     (r"(?:search|look) (?:the web|the internet|online|google) for (?P<q>.+)|(?:google|bing) (?P<q2>.+)|look up (?P<q3>.+?) (?:online|on the web|on the internet)", "web_link", {}),
+    (r"(?P<way>text|sms|imessage|message|whatsapp|e-?mail) (?P<who>(?:my |the )?[\w'-]+(?: (?-i:[A-Z][a-z]{2,}))?)(?::|,| that| saying(?: that)?| to say)? (?P<text>(?:.+ .+|.{2,}))", "text_tap", {}), (r"(?P<way>text|message|whatsapp|imessage) (?P<who>(?:my )?(?!(?:it|this|that|me|back|them|everyone|size|box)$)[a-z]+)", "text_tap", {}), (r"(?:send|write) (?:a |an )?(?P<way>text|message|whatsapp|e-?mail)(?: to)? (?P<who>(?:my |the )?[\w'-]+(?: (?-i:[A-Z][a-z]{2,}))?)(?::|,| that| saying(?: that)?) (?P<text>.+)", "text_tap", {}),
+    (rf"(?:translate|how (?:do|would) (?:you|i) say|what(?:'s| is)) (?P<text>.+?) (?:to|into|in) (?P<to>{'|'.join(LANG)})", "translate_tap", {}),
+    (r"(?:turn|switch) (?:on |off )?(?:the |my )?(?P<what>bluetooth|airplane|flashlight|hotspot)(?: mode)?(?: on| off)?", "phone_taps", {}),
+    (r"(?:(?:turn|switch) (?:on|off) )?(?:low power|battery saver|power saving)(?: mode)?(?: on| off)?", "phone_taps", {"what": "power"}), (r"(?:increase|raise|lower|reduce|turn (?:up|down)|dim|change)(?: the| my)?(?: screen)? brightness|make (?:the|my) screen (?:brighter|darker|dimmer)", "phone_taps", {"what": "brightness"}),
+    (rf"(?:how(?:'s| is| are)|what(?:'s| is)|how much is|check|show me)(?: the)?(?: price of| price for)?(?: one| a)? (?P<coin>{'|'.join(COIN)})(?: doing| at| worth| price| trading at| cost| now| right now| today)*|(?:the )?(?:price of )?(?P<coin2>{'|'.join(COIN)})(?: price)?|how much does (?:one |a )?(?P<coin3>{'|'.join(COIN)}) cost", "coin_price", {}),
+    (r"(?:how(?:'s| is| are)|what(?:'s| is)|how much is|check|show me)(?: the)? (?:(?:price of|price for) )?(?P<what>(?!in\b|my\b|our\b)[\w&. ]{2,30}?) (?:stock|shares?)(?: doing| at| worth| price| trading at| now| right now| today)*|(?P<what2>[\w&.]{2,20}) (?:stock|share) price", "stock_link", {}),
+    (r"(?:write|draft|make|create|give me)(?: me)? (?:a |an |another |the )?(?:first |new )?(?:post|caption)(?: (?:for|on|to) (?P<where>instagram|facebook|linkedin|tiktok|x|twitter))?(?: (?:about|on|for) (?P<about>.+))?|(?:write|draft|make)(?: me)? (?:a |an )?(?P<where2>instagram|facebook|linkedin|tiktok|x) (?:post|caption)(?: (?:about|on|for) (?P<about2>.+))?", "post_first", {}),
+    (r"(?:is|are|will) (?:the )?(?:stock |us |u\.s\. )?(?:markets?|stock exchange|nyse|wall street)(?: be)? (?:open|closed|trading)(?: (?P<day>(?:right )?now|today|tomorrow|on .+|this \w+|next \w+|\w+day))?|(?:when|what time) (?:does|do|is) (?:the )?(?:stock |us )?(?:markets?|stock exchange|nyse) (?:open|close)(?: (?P<day2>today|tomorrow|on .+|\w+day))?|(?:stock )?market hours", "market_open", {}),
+    (r"(?:find|get|look for|bring)(?: me| us)? (?:a |an |another |one |some )?(?:new |good |more )?(?:client|customer|lead|prospect)", "agency_day", {}), (r"what(?:'s| is) waiting(?: for me)?", "attention", {}),
     (r"(?:track|where is) (?:my |the |this |a )?(?:package|parcel|delivery|shipment)(?:[:,]? (?P<number>[\w -]{8,40}))?|track (?P<number2>(?=[\w-]*\d)[\w-]{10,34})", "parcel", {}),
     (rf"(?P<who>{P_}|my \w+)'s birthday is (?:on )?(?P<day>.+)|(?P<who2>{P_}) (?:was born|has (?:their|her|his) birthday) on (?P<day2>.+)", "birthday_set", {}), (rf"when(?:'s| is) (?P<who>{P_}|my \w+)'s birthday|(?:whose|what|which) birthdays? (?:is|are|comes?) (?:next|soon|coming up|this month)|(?:show )?(?:the )?(?:next |upcoming )?birthdays", "birthday_show", {}),
     (rf"i (?:just )?(?:went|was) (?P<what>{ACT})(?: (?P<when>today|yesterday|last night|this morning))?|i (?:just )?(?P<what2>worked out|meditated|trained|practiced|stretched|drank (?:a glass of |some )?water|took my (?:vitamins|medicine|pills))(?: (?P<when2>today|yesterday|last night|this morning))?", "did_it", {}),
@@ -336,8 +375,11 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:send|write) (?P<who>(?!me\b|a\b|an\b|the\b)[\w'-]+(?: [A-Z][\w'-]+)?) (?:a |another )?(?P<way>message|text|mail|e-?mail|note)(?::| that| saying(?: that)?) ?(?P<text>.+)", "message_write", {}),
     (r"(?:read|show)(?: me)? (?:the |my )?(?:last|latest|newest) (?P<what>(?:document|note|brief|report|draft|mission))", "thing_open", {}),
 )]
-FIRST = {"message_write", "site_begin", "bill_when", "remind_that", "task_into", "ring_me", "recipe"}
+NOAI = {"translate_tap", "post_first"}                                    # only when no AI can do it better
+FIRST = {"coin_price", "stock_link", "attention", "agency_day", "market_open", "text_tap", *NOAI, "message_write", "site_begin", "bill_when", "remind_that", "task_into", "ring_me", "recipe"}
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early"]
-def early(text): return E.everyday(text, [x for x in _new if x[1] in FIRST])
+def early(text):
+    ai = brain.claude_ready() is True; hit = E.everyday(text, [x for x in _new if x[1] in FIRST and not (ai and x[1] in NOAI)])
+    return None if hit and hit[0] == "text_tap" and context.named(hit[1]["who"].split()[0], ("contact",)) else hit                                  # somebody he has on file gets a draft with their own number
 tools.EARLY.append(early)
-E.SAY += [x for x in _new if not any(x[0].pattern == y[0].pattern for y in E.SAY)]
+E.SAY += [x for x in _new if x[1] not in NOAI and not any(x[0].pattern == y[0].pattern for y in E.SAY)]
