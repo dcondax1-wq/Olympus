@@ -125,7 +125,7 @@ def friday_replay(ctx, day, fault="none", booking="own fills"):
     if not len(bars["5m"]) or V.day(int(bars["5m"].time.iloc[-1])) != day: raise Refused("Our price files have no bars for that day.", "bad_input")
     x = {"link": [{"do": "down", "from": at("03:21"), "to": at("05:00"), "acct": "sim-1"}], "restart": [{"do": "restart", "at": at("03:22"), "acct": "sim-1"}], "twice": [{"do": "twice", "acct": "sim-1"}], "part": [{"do": "part", "first": 1}], "slip": [{"do": "slip", "points": 13.5, "acct": "sim-1", "strategy": "ATLAS"}]}.get(fault, [])
     if fault == "part": A["sim-1"]["ATLAS"] = 2
-    ev = R.run(["LIT", "ATLAS", "First hour"], bars, A, x, R.by_model if booking == "as today" else R.by_fills); b = f["book"].book(ev); found = f["checks"].run(ev, bars["now"], "sim")
+    ev = R.run(["LIT", "ATLAS", "First hour"], bars, A, x, R.by_model if booking == "as today" else R.by_fills); b = f["book"].book(ev); found = f["checks"].run(ev, bars["now"], "sim"); f["journal"].add(ev, "sample")         # kept as a sample, so "where did the replay differ" can put it next to the real record
     P = [{"acct": a, "instrument": i, "usd": p["usd"], "fees": round(p["fees"], 2), "held": p["qty"]} for (_, a, i), p in b["positions"].items()]
     return {"say": f"Simulation of {day}, {FAULTS[fault]}: {len({(e['acct'], e['decision']) for e in ev if e['type'] == 'fill'})} trades, {len(found) or 'no'} finding{'s' * (len(found) != 1)}." + "".join(f"\n{x['say']}" for x in found[:4]), "sim": True, "accounts": P, "findings": [{k: x[k] for k in ("layer", "level", "say", "bots", "accts")} for x in found], "blocked": [{"acct": e["acct"], "decision": e["decision"], "why": e["data"]["why"]} for e in ev if e["type"] == "skip"]}
 
