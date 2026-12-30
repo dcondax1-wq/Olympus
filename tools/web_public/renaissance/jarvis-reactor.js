@@ -9,7 +9,7 @@
  *                  a computer: the same parts hang left and right as live screens instead of circling
  * The core is jarvis/core-visual.js with { hud: true, design: 'nexus' } (three.js; without WebGL its flat 2D core). The pictures are the monitors' own draw()
  * (jarvis-screens.js) and ROOM.paint, in three inks (ROOM.ink below), tinted here. The sky behind = reactor-scene.js; the ring says CPU / RAM / DISK / POWER of
- * the computer (reactor-stats.js; none = what the engine in this page says: waking up, 302 abilities ready, engine off); a computer also gets SYSTEM CORE (reactor-panels.js).
+ * the computer (reactor-stats.js; none = "computer not connected", or, while the engine runs inside this page: waking up, this phone · 302 abilities ready); a computer also gets SYSTEM CORE (reactor-panels.js).
  * Black ground; violet and lilac are light, never paint. Nothing follows the gyro, nothing flashes. Test: tests/test_jarvis_reactor.cjs */
 (() => {
 'use strict';
@@ -194,13 +194,13 @@ function mount(cv, opts = {}) {
   }).catch(() => { if (!dead) coreBox.classList.add('plain'); });
   Promise.all([import('./reactor-stats.js?v=1'), import('./reactor-panels.js?v=3')]).then(([a, b]) => {
     if (dead) return; small.then(() => { if (dead) return; for (const s of scrs) s.key = ''; hang(); }); desk = b.mountPanels(walls, (id) => (opts.onTap ? opts.onTap(id) : room.focus(id))); hang(); const money = () => { if (desk && window.__rxNums) desk.money(window.__rxNums.map((m) => ({ ...m, tap: () => (opts.onTap ? opts.onTap(m.id) : room.focus(m.id)) }))); }; addEventListener('rx:nums', money); money();
-    pcs = a.watch((s) => { pcNow = s; desk.stats(s); tell(); view.dataset.pc = s.on ? 'on' : s.asked ? 'off' : 'ask'; dispatchEvent(new CustomEvent('rx:pc', { detail: s })); }); if (!STILL && !on) pcs.rest(true);
+    pcs = a.watch((s) => { pcNow = s; if (s.on) hadPc = true; desk.stats(s); tell(); view.dataset.pc = s.on ? 'on' : s.asked ? 'off' : 'ask'; dispatchEvent(new CustomEvent('rx:pc', { detail: s })); }); if (!STILL && !on) pcs.rest(true);
   }).catch(() => { /* the ring keeps its first words */ });
   return room;
 }
 
-/** what is true about his engine when no computer answers: it is up inside this page, it wakes, or it is off */
-const engine = () => { const o = window.OS, l = window.OS_LOAD; return o ? (o.tools ? `${o.tools} abilities ready` : 'engine ready') : l && l.off ? 'engine off' : 'waking up'; };
+/** what is true when no computer answers: one that was here is gone; this phone does it itself; its engine wakes; or there is nothing */
+let hadPc = false; const engine = () => { const o = window.OS, l = window.OS_LOAD; return hadPc ? 'computer not connected' : o && o.phone ? `this phone · ${o.tools ? `${o.tools} abilities ready` : 'ready'}` : o || (l && l.off) ? 'computer not connected' : l ? 'waking up' : 'computer not connected'; };
 
 /* ------------------------------------------------------------------ the head-up lines: hello, the day, the market, two boxes with his numbers */
 function hud() {

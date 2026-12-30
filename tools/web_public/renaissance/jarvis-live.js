@@ -76,7 +76,7 @@ export function layers(S) { const depth = {}, by = Object.fromEntries(S.map((s) 
 
 function draw() {
   const d = seen(); if (!d) return; box.dataset.st = d.status; box.dataset.then = at == null ? '0' : '1'; box.dataset.over = OVER(d.status) ? '1' : '0';
-  put(who, NAME[d.agent] || d.agent); who.dataset.a = d.agent; put(state, at != null ? `At ${clock(at, true)}` : SAY[d.status] || d.status); time(d); put(title, d.title); title.dataset.long = d.title.length > 46 ? '1' : '0'; const fold1 = OVER(d.status) && at == null && !sel && !wide(); top.disabled = !fold1; top.setAttribute('aria-expanded', fold1 && box.dataset.steps !== '1' ? 'false' : 'true'); put(top.lastChild, `${d.count.done} of ${d.count.all}`);
+  put(who, (NAME[d.agent] || d.agent) + (far.has(d.id) ? ' on your Mac' : '')); who.dataset.a = d.agent; put(state, at != null ? `At ${clock(at, true)}` : SAY[d.status] || d.status); time(d); put(title, d.title); title.dataset.long = d.title.length > 46 ? '1' : '0'; const fold1 = OVER(d.status) && at == null && !sel && !wide(); top.disabled = !fold1; top.setAttribute('aria-expanded', fold1 && box.dataset.steps !== '1' ? 'false' : 'true'); put(top.lastChild, `${d.count.done} of ${d.count.all}`);
   const now = d.steps.filter((s) => s.status === 'running'), w = d.status === 'waiting' && d.waiting.length ? '' : OVER(d.status) ? '' : now.length ? now.map((s) => s.words).join(' · ') : d.why; put(why, w); why.hidden = !w;
   meter(d); board(d); ask(d); buttons(d); result(d); inspect(); rewind(); events(d); pill();
 }
@@ -253,7 +253,7 @@ async function list() {
 hall.addEventListener('toggle', () => { if (hall.open) list(); });
 
 /* ------------------------------------------------------------------ the core arrives; what he asks there comes here */
-let from = null;
+const far = new Set();      // missions that run on his Mac while he looks at them from the phone
 function meet(os) {
   if (OS || !os) return; OS = os; const say = os.say, run = os.run, asking = () => card.dataset.busy === '1', hear = (r) => { if (r && typeof r === 'object' && asking()) last = { r, at: Date.now() }; return r; };
   os.say = async (t) => hear(await say(t)); os.run = async (tool, a) => { const live = asking(), r = await run(tool, a); return live ? hear(r && { did: tool, ...r }) : r; };
@@ -261,7 +261,7 @@ function meet(os) {
   const k = keep(); (k && k.id ? follow(k.id, { quiet: !k.on || R.dataset.jm !== 'home', sel: k.sel, y: k.y }).then(() => { if (!k.on || !cur) return; if (k.sel && cur.steps.some((s) => s.id === k.sel)) { sel = k.sel; draw(); } if (k.y || k.left) requestAnimationFrame(() => { scrollTo(0, k.y || 0); plan.scrollTop = k.left || 0; }); }) : Promise.resolve()).then(() => list()).then((L) => { if (!id && L) { const m = L.find((x) => /^(running|waiting|queued)$/.test(x.status) && x.source !== 'schedule'); if (m) follow(m.id, { quiet: true }); } });
 }
 addEventListener('jarvis:ask', (e) => { last = null; asked = String((e.detail && (e.detail.text || e.detail.q)) || $('ansq').textContent || ''); }); addEventListener('jarvis:reply', async () => {
-  const r = last && Date.now() - last.at < 120000 ? last.r : null; last = null; card.querySelectorAll('.jobj').forEach((x) => x.remove()); if (!r) return; const m = r.mission && (r.mission.id || r.mission);
+  const r = last && Date.now() - last.at < 120000 ? last.r : null; last = null; card.querySelectorAll('.jobj, .jfar').forEach((x) => x.remove()); if (!r) return; if (r.far) { $('ansa').before(el('p', 'jfar', `On ${String(r.from || 'your Mac').replace(/^Your/, 'your')}`)); const f = r.mission && (r.mission.id || r.mission); if (f) far.add(f); } const m = r.mission && (r.mission.id || r.mission);
   if (typeof m === 'string' && r.did !== 'mission_list') { const q = $('ansq').getBoundingClientRect(), d = await OS.get('live?id=' + encodeURIComponent(m)); if (d && d.steps && !(OVER(d.status) && r.say && d.count.all < 3)) { follow(m, { title: d.title, from: q }); return; } }
   try { const v = await views(), o = await v.answer(r, ctx); if (o && card.dataset.empty !== '1') { o.classList.add('jobj'); $('ansa').after(o); } } catch (e) { console.error(e); }
 });
