@@ -89,7 +89,7 @@ export function wallOf(r, q) {
 }
 /** an answer is here: its monitor flies up and unfolds -> true when the room draws the numbers (else the page draws them under the words) */
 const bare = (id) => { const s = list.find((x) => x.id === id); return !!s && /nothing on this phone yet/i.test(s.say || ''); };   // an empty monitor says nothing: the whole room stays, unless he asked for it
-function show(r, q) { $('mon').hidden = true; let id = wallOf(r, q); if (id && bare(id) && !/\b(planner|tasks?|to-?do|list|remind)/i.test(String(q))) id = null; if (!id || !alive() || !list.some((s) => s.id === id)) { fly(null); return false; } fly(id, r && r.visual); return true; }
+function show(r, q) { if (window.JUST && Date.now() - window.JUST.at < 8000) q = `task ${q}`;      /* he just made, moved or finished one: the Planner shows it */ $('mon').hidden = true; let id = wallOf(r, q); if (id && bare(id) && !/\b(planner|tasks?|to-?do|list|remind)/i.test(String(q))) id = null; if (!id || !alive() || !list.some((s) => s.id === id)) { fly(null); return false; } fly(id, r && r.visual); return true; }
 let lastV;
 function fly(id, visual) { front = id; lastV = visual || undefined; if (room) { try { room.focus(id, lastV); } catch (e) { front = null; } } mode(); lay(); }
 
