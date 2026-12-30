@@ -482,7 +482,7 @@ def journal_obs(doc: dict) -> list:
         top = max(cancel, key=lambda r: r["like"]["n"] * (abs(r["like"]["avg_r"] or 0)), default=None)
         taken = [r for r in its if r["step"] == 8]
         txt = (f"{d}: {len(its)} LIT setups, {len(taken)} taken"
-               + (f" ({', '.join(f'{r['at']} {r['side'].lower()} {r['r']:+}R' for r in taken if r['r'] is not None)})" if taken else "")
+               + (f""" ({', '.join(f'{r["at"]} {r["side"].lower()} {r["r"]:+}R' for r in taken if r['r'] is not None)})""" if taken else "")
                + (f". {top['words']}" if top else ""))
         obs.append({"pillar": "lit", "lens": "setup review", "key": f"litlearn|day|{d}", "status": "watching", "date": d, "noticed": txt[:400],
                     "evidence": {"n": len(its), "taken": len(taken)}})
