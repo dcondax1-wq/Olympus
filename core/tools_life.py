@@ -62,7 +62,7 @@ def meet_find(ctx, who, when="this week", length=""):
 hm_ = lambda x: store.nice(x, "%I:%M %p")
 
 
-@tool("day_late", "An appointment runs late: plan the rest of the day around it", PLAN, "write", {"what": T, "late": T}, need=["what"], hear=[r"^(?:my |the )?(?P<what>.+?) (?:is|runs|is running|starts) (?:about )?(?P<late>.*?) ?(?:late|behind|over)(?:[,.;]? (?:please )?(?:replan|fix|save) (?:my |the )?(?:rest of the )?day)?$"])
+@tool("day_late", "An appointment runs late: plan the rest of the day around it", PLAN, "write", {"what": T, "late": T}, need=["what"], hear=[r"^(?!which\b|what\b|who\b|how\b|when\b|why\b|is\b|nothing\b)(?:my |the )?(?P<what>.+?) (?:is|runs|is running|starts) (?:about )?(?P<late>.*?) ?(?:late|behind|over)(?:[,.;]? (?:please )?(?:replan|fix|save) (?:my |the )?(?:rest of the )?day)?$"])
 def day_late(ctx, what, late=""):
     note, now, n = A._need_calendar(), A._now(), clock.minutes(late) or 30; m = re.fullmatch(r"(\d{1,2})(?::(\d\d))?(?: ?o'?clock)?(?: ?([ap])m)?(?: (?:call|meeting|appointment))?", what.strip().lower()); E = [e for e in A.between(now - dt.timedelta(hours=12), now + dt.timedelta(1)) if not e["day"] and e["busy"] and dt.date.fromtimestamp(e["at"]) == now.date()]
     e = next((x for x in E if (h := dt.datetime.fromtimestamp(x["at"])).hour % 12 == int(m[1]) % 12 and h.minute == int(m[2] or 0)), None) if m else next((x for x in E if x["id"] == one("event", what, "what")["id"]), None)

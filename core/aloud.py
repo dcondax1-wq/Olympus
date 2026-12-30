@@ -14,7 +14,7 @@ def plain(t):
     t = re.sub(r"^\s*(?:[-*•]|#+)\s+", "", t, flags=re.M); t = re.sub(r"([^\n;:]+?) -> ((?:[^\n/;]+/)+)([^\n/;(]+?\.\w{2,5})\b", moved, t); t = URL.sub(r"\1", t); t = re.sub(r"(?<![\w.])(?:~?/|[A-Za-z]:[\\/])(?:[\w.&-]+(?: [\w.&-]+)*[\\/])*([\w.&-]+(?: [\w.&-]+)*)", lambda m: m[1], t); t = PATH.sub("", t)
     t = re.sub(rf"\b(to|of|for) version {HEX}", r"\1 this version", t); t = re.sub(rf"(^|[.!?] |\n)Version {HEX}", r"\1That version", t); t = ID.sub("", t); t = re.sub(r"\s*->\s*", " to ", t).replace("**", "").replace("`", ""); t = re.sub(r"\(\s*,\s*", "(", t)
     if not t.rstrip("\"”’) ").endswith("?"): t = re.sub(r"\s*\((?:[^()]{34,}|[\w.+-]+@[^()]*)\)", "", t)                        # before a question it may be the only difference between two things
-    t = re.sub(r"\s*\(\s*\)", "", t); return re.sub(r" ([.,;:!?])(?=\s|$)", r"\1", re.sub(r"[ \t]{2,}", " ", t)).strip()
+    t = re.sub(r"\s*\(\s*\)", "", t); t = re.sub(r"(?<!\.)\.\.(?=\s|$)", ".", t); return re.sub(r" ([.,;:!?])(?=\s|$)", r"\1", re.sub(r"[ \t]{2,}", " ", t)).strip()
 def sentences(t):
     """whole sentences; the point after "1", "Dr" or an initial ends none; a line is one too"""
     out = []

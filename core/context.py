@@ -126,6 +126,7 @@ def named(q, kinds):
 def one(kind, q, slot="", closed=False):
     """the record his words mean. kind: one kind, several, or None for anything. slot = the input of the tool his answer to "which one?" fills (as a rule the kind)"""
     kinds = (kind,) if isinstance(kind, str) else tuple(kind or ()); what = kinds[0] if len(kinds) == 1 else "one"; what = {"event": "meeting", "contact": q.strip(" .?!").title()}.get(what, what); slot = slot or (kinds[0] if kinds else "what")
+    if kinds == ("contact",) and re.fullmatch(r"(?:him|her|them|he|she|they|somebody|someone)", (q or "").strip(" .?!"), re.I): raise Refused("Who do you mean? Say the name.", "which", slot=slot, want="name")
     r = store.get(q) if q else None
     if r and not r["gone"] and fits(r, kinds): return r
     L = pointed(q or "", kinds)
@@ -157,6 +158,7 @@ def reply(text):
     a, t = talk()["ask"], re.sub(r"[.!?,]+$", "", " ".join(text.split()))
     if not a or time.time() - a["at"] > KEEP / 3: return None                                   # no answer in ten minutes counts as no
     if a.get("approval") and (store.get(a["approval"]) or {}).get("status") != "waiting": return None      # answered already, with a button or on another screen
+    if re.match(r"(?:and|what about|how about) \w", t, re.I): return None                          # "and tomorrow?" is the next question, no town and no name
     if NO.match(t): return {"approve": a["approval"], "yes": False} if a.get("approval") else {"drop": True}
     if a.get("approval"): return {"approve": a["approval"], "yes": True} if YES.match(t) else None
     pick = choose(a["choices"], t)
