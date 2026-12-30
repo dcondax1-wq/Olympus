@@ -34,7 +34,7 @@ class Handoff(unittest.TestCase):
         f = self.say("friday", "continue that mission and juggle three oranges"); self.assertFalse(f["ok"]); self.assertIn("juggle", f["say"])
 
     def test_edith_proposal_gpt_jarvis(self):
-        self.assertTrue(self.say("edith", "load the sample clients")["ok"]); a = self.say("edith", "Prepare an agency proposal for Cedar, ask GPT to review it and pass it to JARVIS for the morning report"); self.assertTrue(a["ok"], a); m = a["mission"]
+        self.assertTrue(self.say("edith", "load the sample clients")["ok"]); a = self.say("edith", "Prepare an agency proposal for Cedar, ask GPT to review it and pass it to JARVIS for the morning report"); self.assertTrue(a["ok"], a); m = a["mission"]; m = m["id"] if isinstance(m, dict) else m                     # the whole mission or its id: the pages take both
         for _ in range(100):
             x = next(x for x in self.get("missions")["items"] if x["id"] == m)
             if x["status"] not in ("queued", "running"): break
