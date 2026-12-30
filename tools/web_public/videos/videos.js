@@ -126,7 +126,7 @@ const whole = (v) => { const r = M.answers[v.id]; return { ...v, a: r.a, model: 
 async function put(v) {
   const p = path(v), t = note(v), J = window.OlyJournal;
   if (window.OLY_NOTES) return (await window.OLY_NOTES.put(p, t)) === true;
-  if (!J || !J.note) return false;
+  if (!J || !J.note || (J.status && J.status().where === 'device')) return false;                                      // not connected yet: it waits here with its copy button, and never says it is in Obsidian
   const r = await J.note(p, t.replace(/^---\n([\s\S]*?)\n---\n/, '%%\n$1\n%%\n'), { tags: ['video', ...v.a.tags], source: `https://www.youtube.com/watch?v=${v.id}` });
   return !!(r && r.ok);
 }

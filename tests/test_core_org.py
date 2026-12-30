@@ -123,9 +123,9 @@ class Org(unittest.TestCase):
     def test_the_page_list_is_in_step_with_the_site(self):
         """a new page = one line in renaissance/rooms.js and one in core/rooms.json"""
         import re
-        web = ROOT / "tools/web_public"; R = O.ROOMS; self.assertEqual(len(R), len({r["id"] for r in R})); self.assertEqual({"home", "trading", "data", "jarvis", "planner", "money", "prop-accounts", "agency", "personal"}, set(O.PAGE)); self.assertEqual([], [r["file"] for r in R if not (web / r["file"].split("#")[0]).is_file()])
-        have = {r["file"].split("#")[0] for r in R if not r.get("hidden")}; m = json.loads(re.search(r"/\*ROOMS\*/(.*?)/\*END ROOMS\*/", (web / "renaissance/rooms.js").read_text(), re.S)[1])
-        for i in (i for r in m for i in r["items"]): f = posixpath.normpath("renaissance/" + i["href"].split("#")[0]); f += "/index.html" if (web / f).is_dir() else ""; self.assertIn(f, have)
+        web = ROOT / "tools/web_public"; R = O.ROOMS; self.assertEqual(len(R), len({r["id"] for r in R})); self.assertEqual({"home", "trading", "data", "jarvis", "planner", "money", "prop-accounts", "agency", "personal"}, set(O.PAGE)); self.assertEqual([], [r["file"] for r in R if not (web / r["file"].split("#")[0].split("?")[0]).is_file()])
+        have = {r["file"].split("#")[0].split("?")[0] for r in R if not r.get("hidden")}; m = json.loads(re.search(r"/\*ROOMS\*/(.*?)/\*END ROOMS\*/", (web / "renaissance/rooms.js").read_text(), re.S)[1])
+        for i in (i for r in m for i in r["items"]): f = posixpath.normpath("renaissance/" + i["href"].split("#")[0].split("?")[0]); f += "/index.html" if (web / f).is_dir() else ""; self.assertIn(f, have)
 
 
 if __name__ == "__main__": unittest.main()

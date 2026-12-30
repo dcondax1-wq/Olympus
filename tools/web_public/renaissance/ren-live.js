@@ -123,8 +123,7 @@ export function model(raw, nowS) {
   const verdicts = [obj(obj(h.live).pc_verdict), obj(obj(lite).pc_verdict)].filter((v) => v.code);
   const v = verdicts.sort((a, b) => (num(b.t) || 0) - (num(a.t) || 0))[0] || {};
   const pcT = Math.max(num(lite && lite.t) || 0, num(ages.pc.t) || 0) || null;
-  // 12-18: a cloud SILENT verdict's t is when the cloud checked, never a PC contact (Trading read 'PC report 2 min ago' with the PC off since
-  // the night before); the published board copy (board/board.json, the PC's last report per account, src_t) is a real heard time
+  // 12-18: a cloud SILENT verdict's t is when the cloud checked, never a PC contact
   const boardT = Math.max(0, ...arr(obj(R.board).accounts).map((a) => (pcRow(a) ? num(obj(a).src_t) || 0 : 0)).filter((t) => t <= now + 600));
   const heardT = Math.max(pcT || 0, num(obj(obj(lite).reporter).t) || 0, v.code === 'SILENT' ? 0 : num(v.t) || 0, boardT || 0) || null;
   const position = lp.position != null ? lp.position : pc.position;
@@ -308,7 +307,7 @@ export async function load(early) {
     try { lite = await Promise.race([F.fetchLatest({ feedUrl: ROOT + 'status_feed.json' }), new Promise((r) => setTimeout(() => r(null), 6000))]); } catch (e) { lite = null; }
     if (lite && home && typeof F.overlayHome === 'function') { try { h = F.overlayHome(home, lite, Date.now() / 1000); } catch (e) { h = home; } }
   }
-  // the week file (58 kB) only when the post carries no 7-day clocks, or one of them is not fine (a trade by hand is only in the week file: the bot's own record misses it)
+  // the week file (58 kB): only when a clock is missing or not fine (only it knows a trade by hand)
   const review = !arr(obj(obj(lite).k7).a).length || arr(lite.k7.a).some((a) => isObj(a) && a.lvl !== 'ok') ? await getJSON('nq/week_review.json', 6000) : null;
   if (feed && typeof early === 'function') { try { early({ home: h, lite, money, dec, news, off, board, review, bars: [] }); } catch (e) { /* the full fill below still runs */ } }
   const bars = feed ? await Promise.race([liveBars(feed), new Promise((r) => setTimeout(() => r([]), 7000))]) : [];
