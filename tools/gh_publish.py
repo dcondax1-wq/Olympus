@@ -7,7 +7,7 @@ through GitHub, keep a backup"). Netlify stays up as the backup host.
 What goes out: exactly pc_publish's privacy-checked folder output, minus runs/ (2,300 backtest files, 233 MB; the Netlify site
 never had them), plus the 3D Data City (privacy-checked file by file), plus .nojekyll. A cloud build has no NinjaTrader, so every
 "connected": false in home.json / data.json becomes null (unknown): the live PC feed (ntfy) is the only source of connection state,
-never a cloud build. Paced so GitHub never sees a bot: at most MAX_PER_DAY publishes a day, and nothing is pushed when nothing changed.
+never a cloud build. No daily maximum (owner 2026-12-30: "get rid of that max update thing"); nothing is pushed when nothing changed.
 Never touches the trading bot, live_model*.json or any order."""
 from __future__ import annotations
 try:  # no black console flashes from its git children on Windows (engine/nowindow.py, night-noflash 2026-12-05)
@@ -33,8 +33,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 REPO = os.environ.get("LE_GH_SITE_DIR", "/home/user/dcondax1-wq.github.io")
 WORK = os.environ.get("LE_GH_SITE_WORK", os.path.join(ROOT, "data", "gh_publish"))
-MAX_PER_DAY = 10                    # 4 -> 6 (2026-11-19) -> 10 (owner 2026-12-15 "get updates on the site, now": the UTC day
-#                                    counts the night's landings too, so 6 ran out by 7 AM ET); GitHub Pages allows ~10 builds an HOUR
+# No daily maximum since 2026-12-30 (was 4, 6, then 10 a day; owner: "get rid of that max update thing"). GitHub Pages itself builds
+# about 10 times an HOUR, so put changes together instead of sending many small ones.
 SKIP = ("runs/",)
 NAME, EMAIL = "dcondax1-wq", "dcondax1-wq@users.noreply.github.com"
 
@@ -177,16 +177,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--owner-asked", action="store_true",
-                    help="the owner asked for this publish now (12-14): allowed past the daily pace, still logged")
+                    help="kept so older commands still work: there is no daily maximum any more (12-30)")
     a = ap.parse_args(argv)
     if not os.path.isdir(os.path.join(REPO, ".git")):
         print(f"[FIX] no clone at {REPO}: add_repo dcondax1-wq/dcondax1-wq.github.io, then clone it there")
         return 1
-    today = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
     log_path = os.path.join(WORK, "pushes.log")
-    if not a.dry_run and not a.owner_asked and pushes_today(log_path, today) >= MAX_PER_DAY:
-        print(f"[SKIP] already {MAX_PER_DAY} publishes today (paced so GitHub never sees a bot)")
-        return 0
     out = os.path.join(WORK, "out")
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out, exist_ok=True)

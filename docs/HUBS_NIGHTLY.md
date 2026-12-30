@@ -11,7 +11,7 @@ importer needs: fixed on e5-datapath).
 | 02:12 weekdays   | cloud | `python -X utf8 tools/hubs/presession.py --cut london` then `python tools/gh_publish.py` | nq/hubs/dayplan.json + index asof |
 | 09:27 weekdays   | cloud | `python -X utf8 tools/hubs/presession.py --cut ny` then `python tools/gh_publish.py`     | nq/hubs/dayplan.json + index asof |
 
-gh_publish allows 4 a day: these are 3. Nothing runs on the trading PC (it already posts the bars).
+gh_publish has no daily maximum (12-30); these are 3. Nothing runs on the trading PC (it already posts the bars).
 
 Why the orderflow hub was stuck on 2026-11-26 (hubs nightly 2026-12-10, redone on night-shipfix): `data/pc_days` is gitignored, so a
 fresh container had no order-flow days. nightly.py now runs `tools/of_backfill.py --restore-only` (unpacks branches `of-store` /

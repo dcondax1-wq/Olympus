@@ -6,7 +6,7 @@ description: Publish the phone site (Olympus, https://dcondax1-wq.github.io/jarv
 # Publish the phone site (cheap, same every time)
 
 The site = `tools/web_public/` built by `tools/gh_publish.py` (pc_publish's privacy pass, minus runs/, plus Data City) into the
-Pages repo `dcondax1-wq/dcondax1-wq.github.io` (folder `/home/user/dcondax1-wq.github.io`). Max 10 publishes a day (owner asks now = `--owner-asked`); it skips when
+Pages repo `dcondax1-wq/dcondax1-wq.github.io` (folder `/home/user/dcondax1-wq.github.io`). No daily maximum (owner 2026-12-30); GitHub itself builds about 10 an hour, so put changes together; it skips when
 nothing changed. Never touches the bot, live_model*.json or orders.
 
 ```bash
