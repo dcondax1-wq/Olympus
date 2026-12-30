@@ -12,6 +12,10 @@ You give links or a subject. Olympus turns videos into notes in your Obsidian va
 
 **Not infinite, honestly:** the library ends about April 2024, and most famous channels are not in it, because it holds only videos with a free licence. For those you need way 2 or 3.
 
+## Hundreds at once: one question, read by Claude
+Say to Claude: *research (subject) from videos*. `tools/research_videos.py` goes through every note of that subject in the vault, keeps up to 350 words a video that answer your question, and small Claude readers read them side by side; the result is one page in the vault with votes per point (different channels). No key, no network, no day limit; it uses your Claude usage.
+Weak spots: it only reads notes you already have (the open library ends about April 2024), many notes hold only picked parts, and the readers miss and stretch things, so Claude checks the claims and counts the votes again by hand. Checked 12-30: the other big free set (Common Pile YouTube) can be searched live without a download, but the newest video found in it is from April 2024 too, so it adds nothing newer. Skill: `.claude/skills/research-videos/` · test: `python -m unittest tests.test_research_videos`.
+
 ## What you do for Gemini (3 steps, once)
 1. Open https://aistudio.google.com/apikey, sign in, tap **Create API key**, copy it. No card. (If Google asks you to verify with a QR code, scan it with your phone.)
 2. On the Mac open http://127.0.0.1:4870, then **Videos**, paste the key, tap **Save**.

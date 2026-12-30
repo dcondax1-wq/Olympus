@@ -133,7 +133,7 @@ const META = {
   trading: { name: 'Trading', href: 'trading.html' }, chart: { name: 'Chart', href: 'livechart.html' }, obsidian: { name: 'Obsidian', href: 'second-brain.html' }, data: { name: 'Data', href: 'data.html' }, jarvis: { name: 'JARVIS', href: 'more.html' },
   planner: { name: 'Planner', href: 'planner.html' }, money: { name: 'Money', href: 'money.html' }, agency: { name: 'Agency', href: 'agency.html' }, personal: { name: 'Personal', href: 'personal.html' },
 };
-const PIC = { jarvis: 4, chart: 1, obsidian: 2 }, pv = (id) => PIC[id] || 3;      /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4); JARVIS = the violet reactor itself since 12-30 */
+const PIC = { jarvis: 4, chart: 1, obsidian: 3 }, pv = (id) => PIC[id] || 3;      /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4); JARVIS = the violet reactor itself since 12-30 */
 let BARS = null;                       /* nq/dataroom.json: the last published NQ session */
 let HAND = null;                       /* decisions.json hand: { day, n, next } = the day he traded every account by hand */
 let TODO = [];                         /* business/decisions.json todo[]: only `what` and `by` are ever shown */
