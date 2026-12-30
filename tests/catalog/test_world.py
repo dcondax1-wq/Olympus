@@ -57,7 +57,7 @@ class World(Case):
 *''The [[Example Cup]]'' ends in a draw after two hours. [https://sport.example/cup (Sport Example)] [https://two.example/cup (Second Paper)]
 <!-- All news items above this line -->}}"""; days = []
         W.get = lambda u: (days.append(urllib.parse.parse_qs(u)["page"][0]), {"parse": {"wikitext": page if len(days) == 2 else ""}} if len(days) < 3 else {})[1]
-        r = self.go("what's happening in the world", "world_news"); self.assertEqual(2, len(days), "today is still empty, so yesterday"); self.assertEqual(["Disasters and accidents", "Sports"], [x["topic"] for x in r["news"]]); self.assertEqual("A storm crosses the coast of Exampleland and 12,000 people leave their homes.", r["news"][0]["text"]); self.assertEqual(("https://two.example/cup", "Second Paper"), (r["news"][1]["url"], r["news"][1]["paper"])); self.assertNotIn("[[", r["detail"]); self.assertEqual((dt.date.today() - dt.timedelta(1)).isoformat(), r["day"])
+        r = self.go("what's happening in the world", "world_news"); self.assertEqual(2, len(days), "today is still empty, so yesterday"); self.assertEqual(["Disasters and accidents", "Sports"], [x["topic"] for x in r["news"]]); self.assertEqual("A storm crosses the coast of Exampleland and 12,000 people leave their homes.", r["news"][0]["text"]); self.assertEqual(("https://two.example/cup", "Second Paper"), (r["news"][1]["url"], r["news"][1]["paper"])); self.assertNotIn("[[", r["detail"]); self.assertEqual("Yesterday in the world. From Example Press: A storm crosses the coast of Exampleland and 12,000 people leave their homes. From Second Paper: The Example Cup ends in a draw after two hours.", r["say"]); self.assertEqual((dt.date.today() - dt.timedelta(1)).isoformat(), r["day"])
         W.get = lambda u: {}; self.assertFalse(say("world news")["ok"])
 
     def test_money(self):
@@ -66,11 +66,11 @@ class World(Case):
         r = say("convert 10 dollars to francs"); self.assertFalse(r["ok"]); self.assertIn("no public rate", r["say"])
 
     def test_words(self):
-        r = self.go("what does calm mean", "word_meaning"); self.assertIn("Calm, adjective: Without strong feelings. Other words: quiet, still.", r["say"]); self.assertIn("Stay calm.", r["detail"]); self.assertFalse(say("define qwxzt")["ok"]); self.assertNotEqual("word_meaning", (tools.match("what does that mean") or [""])[0])
+        r = self.go("what does calm mean", "word_meaning"); self.assertIn("Calm means without strong feelings. You could also say quiet or still.", r["say"]); self.assertIn("Stay calm.", r["detail"]); self.assertFalse(say("define qwxzt")["ok"]); self.assertNotEqual("word_meaning", (tools.match("what does that mean") or [""])[0])
 
     def test_holidays(self):
         d = W.holiday_next({}, "")["date"]; self.assertGreaterEqual(d, dt.date.today().isoformat()); self.assertEqual([dt.date(2027, 3, 28), dt.date(2026, 4, 5), dt.date(2038, 4, 25)], [W.easter(y) for y in (2027, 2026, 2038)])
-        r = self.go("when is thanksgiving", "holiday_next"); x = dt.date.fromisoformat(r["date"]); self.assertEqual((11, 3), (x.month, x.weekday())); self.assertIn("Independence Day", self.go("when is the 4th of july", "holiday_next")["say"]); self.assertIn("is not a US holiday", self.go("is august 12 a holiday", "holiday_next")["say"]); self.assertIn("Easter Sunday", self.go("when is easter", "holiday_next")["say"])
+        r = self.go("when is thanksgiving", "holiday_next"); x = dt.date.fromisoformat(r["date"]); self.assertEqual((11, 3), (x.month, x.weekday())); self.assertIn("Independence Day", self.go("when is the 4th of july", "holiday_next")["say"]); self.assertIn("is not a US holiday", self.go("is august 12 a holiday", "holiday_next")["say"]); self.assertIn("Easter is Sunday", self.go("when is easter", "holiday_next")["say"])
 
     def test_sentences_end_where_they_end(self):
         self.assertEqual(3, len(W.sentences("He was born in the U.S. in 1901 and met Dr. Bell. It is 8,848.86 m high. J. R. Smith wrote it down.")))

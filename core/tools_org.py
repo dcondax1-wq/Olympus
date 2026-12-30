@@ -93,7 +93,7 @@ def today(ctx):
     return {"say": say + (f" First: {T[0]['title']}." if T else f" Next: {I[0]['title']}." if I else ""), "items": T, "events": E, "later": [i for i in I if not i["today"] and i["kind"] != "event"][:12], "trading": trading(), "projects": P[:6], "open": len(I)}
 
 
-@tool("inbox", "Show everything that waits for you", "Planning", "read", {"room": TEXT, "days": {"type": "integer", "minimum": 1, "maximum": 365}}, hear=[r"my inbox", r"what(?:'s| is) waiting"])
+@tool("inbox", "Show everything that waits for you", "Planning", "read", {"room": TEXT, "days": {"type": "integer", "minimum": 1, "maximum": 365}}, hear=[r"my inbox", r"what(?:'s| is) waiting(?! (?:for|on) me)"])
 def inbox_(ctx, room="", days=None): I = inbox(room=room, days=days); return {"say": f"{len(I)} open." + (f" First: {I[0]['title']}." if I else ""), "items": I}
 
 

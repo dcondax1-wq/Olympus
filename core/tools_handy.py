@@ -1,6 +1,6 @@
 """What people say to a phone all day and no other file took: what a day holds, how many hours between two towns, which week it is, his own birthday, he got paid, lunch with Sam on Friday, a proverb, count to ten.
 All worked out here without an AI. What is not possible is said in one plain sentence with what is. Nothing is sent, booked or bought."""
-import datetime as dt, random, re, time
+import datetime as dt, json, pathlib, random, re, time
 from . import store, tools, tools_accounts as A, tools_day as D, tools_everyday as E, tools_quick as Q, when as clock
 from .tools import Refused, tool
 
@@ -81,6 +81,15 @@ def paid_by(ctx, amount): return {"say": f"Good. From whom did you get {amount}?
 def translate_ask(ctx, text): return {"say": f"Into which language should I put \"{text}\"?", "ask": {"tool": "translate_tap", "args": {"text": text}, "slot": "to", "want": "text", "choices": []}}
 
 
+@tool("best_day", "Three things that move you forward today: the one that is due, the one for money, the one for you", PLAN, "read", {})
+def best_day(ctx):
+    from agency import bot as B
+    from .tools_org import inbox, site_tasks
+    site_tasks(); I = [i for i in inbox() if i["kind"] != "event"]; a = I[0] if I else None; b = next((i for i in I[1:] if i.get("room") in ("agency", "money")), None); p = json.loads((pathlib.Path(B.__file__).parent / "pricebook.json").read_text("utf-8"))["packages"][0]
+    done = {x["habit"] for x in store.find("habitlog", limit=2000, day=str(dt.date.today()))}; h = next((x["title"] for x in store.find("habit", limit=200, status="on") if x["title"].lower() not in done), "")
+    return {"say": "Three things today. " + (f"First: {a['title'].rstrip('.')}. " if a else "First: nothing is due, so the morning is yours. ") + (f"For money: {b['title'].rstrip('.')}. " if b else f"For money: write to one business that needs a website; one yes is ${p['setup']:,}. ") + (f"For you: {h.lower()}." if h else "For you: a 20 minute walk."), "items": [i for i in (a, b) if i]}
+
+
 # ------------------------------------------------------------------ how people say it
 DAY = r"(?:today|tomorrow|yesterday|tonight|(?:on |this |next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:on )?(?:january|february|march|april|may|june|july|august|september|october|november|december) \d{1,2}(?:st|nd|rd|th)?)"; MEET = r"(?:lunch|dinner|breakfast|brunch|coffee|drinks|a? ?(?:phone |video )?call|an? (?:meeting|appointment)|meeting|appointment)"; NUM = r"(?:\d+|a|one|two|three|four|five|six)"
 _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
@@ -92,7 +101,9 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (rf"(?:roll|throw) (?P<count>{NUM}) (?:dice|die)", "dice", {}), (r"(?:give me |pick |say )?(?:a )?random number", "dice", {"high": 100}), (r"count (?:to|up to) (?P<n>\w+)(?: for me)?", "count_to", {}), (r"spell (?:the word |out )?(?P<who>[a-z]{3,})(?: for me)?", "name_spell", {}),
     (r"(?:give me |tell me |say |i need )?(?:a |an |some )?(?:quote|proverb|saying|wise words|words of wisdom)(?: (?:of|for) (?:the day|today))?", "lift", {}), (r"(?:please )?(?:motivate|inspire|encourage|push) me|(?:i need|give me)(?: some| a bit of)? (?:motivation|encouragement|inspiration)|i (?:can't|cannot|don't want to) (?:do (?:this|it)|work)(?: today| anymore)?", "lift", {"what": "push"}), (r"tell me (?:a |another )?(?:short )?(?:bedtime )?story|(?:a )?bedtime story", "lift", {"what": "story"}),
     (r"help me (?:to )?(?:focus|concentrate)", "focus_start", {}), (r"(?:bring|get|put|give) (?:it|that|them)(?: to me)? back|i (?:want|need) (?:it|that) back|i did(?:n't| not) mean (?:to do )?that", "undo_last", {}),
-    (rf"i (?:just )?got paid (?P<amount>{Q.AM})", "paid_by", {}), (rf"(?:add|note)(?: a| the| my)?(?: new)? (?:subscription|recurring bill|monthly bill)(?: for| to|:)? (?P<what>[\w&' .+-]+?),? (?:for |at |costs? )?(?P<amount>{Q.AM}) ?(?:a|per|every|each|/) ?(?P<every>month|year|week)|(?:add|note) (?P<what2>[\w&' .+-]+?) subscription,? (?:for |at )?(?P<amount2>{Q.AM}) ?(?:a|per|every|each|/) ?(?P<every2>month|year|week)|i (?:pay|subscribed? to) (?P<what3>[\w&' .+-]+?),? (?:for )?(?P<amount3>{Q.AM}) ?(?:a|per|every|each|/) ?(?P<every3>month|year|week)", "bill_note", {}),
+    (rf"i (?:just )?(?:got paid|earned|made) (?P<amount>{Q.AM})(?: today| yesterday| just now)?", "paid_by", {}),
+    (r"(?:help me |let'?s |time to |i want to |i need to )?(?:lock(?: me)? in|be(?:come)?(?: (?:my|the))? best(?: i can be| version of (?:me|myself))?)|make me (?:the best i can be|better|rich|money)|(?:push|motivate|coach) me(?: today)?|be my coach|how (?:can|do) i (?:get|be|become) better(?: today)?|what (?:will|would|can) move me forward(?: today)?", "best_day", {}),
+    (r"what(?:'s| is) the (?:one|biggest|most important|most valuable|best|main|number one) (?:thing|task|move|step) (?:(?:that )?i (?:should|can|need to|must|have to) (?:do|finish)|to do|for me)(?: (?:today|now|right now|first|this week))?|what should i (?:focus|concentrate) on(?: (?:today|now|right now|first))?", "best_day", {}), (rf"(?:add|note)(?: a| the| my)?(?: new)? (?:subscription|recurring bill|monthly bill)(?: for| to|:)? (?P<what>[\w&' .+-]+?),? (?:for |at |costs? )?(?P<amount>{Q.AM}) ?(?:a|per|every|each|/) ?(?P<every>month|year|week)|(?:add|note) (?P<what2>[\w&' .+-]+?) subscription,? (?:for |at )?(?P<amount2>{Q.AM}) ?(?:a|per|every|each|/) ?(?P<every2>month|year|week)|i (?:pay|subscribed? to) (?P<what3>[\w&' .+-]+?),? (?:for )?(?P<amount3>{Q.AM}) ?(?:a|per|every|each|/) ?(?P<every3>month|year|week)", "bill_note", {}),
     (r"(?:when(?:'s| is)|what(?:'s| is)) (?:my |the )?next (?:bill|payment)(?: due)?", "bills_next", {}), (r"(?:what|which|how many) (?:clients|customers) (?:do i|do we|have i|have we) (?:have|got)|who are my (?:clients|customers)", "people_show", {}),
     (rf"(?:(?:please )?(?:schedule|plan|add|put|set up|arrange|i have|i've got|there(?:'s| is)) )?(?P<title>(?:(?:my|the) )?{MEET}(?: with (?:my |the )?[\w'-]+(?: (?-i:[A-Z][\w'-]+))?)?)(?: (?:to|on|in|into) (?:my|the) calendar)?,? (?P<when>(?:on |at |next |this )?(?:today|tomorrow|tonight|noon|(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:january|february|march|april|may|june|july|august|september|october|november|december) \d|\d).*)", "appointment", {}),
     (rf"(?:cancel|call off|drop) (?P<event>(?:my |the )?(?:lunch|dinner|breakfast|brunch|coffee|drinks|appointment|meeting|call)(?: (?:with|at|on) .+)?)", "event_off", {}),
@@ -109,7 +120,7 @@ def bills_next(ctx):
     if not L: raise Refused("No bill with a day is on file. Say for example: add a bill: rent 1200 on the first.", "not_ready")
     x = L[0]; d = dt.date.fromisoformat(str(x["next"])[:10]); return {"say": f"{x['title']}" + (f", ${x['cents'] / 100:,.2f}".removesuffix(".00") if x.get("cents") else "") + f", {nice(d)}." + (f" After that {L[1]['title']}, {nice(dt.date.fromisoformat(str(L[1]['next'])[:10]))}." if len(L) > 1 else ""), "items": L[:10]}
 AIDO = {"story", "draw", "app", "show", "scam"}                            # with an AI ready these are its work, not a plain sentence
-FIRST = {"day_look", "due_show", "my_birthday", "dice", "remember", "bills_next", "event_off", "plain_word", "card_next", "people_show", "zone_between", "year_is", "undo_last", "bill_note"}
+FIRST = {"best_day", "day_look", "due_show", "my_birthday", "dice", "remember", "bills_next", "event_off", "plain_word", "card_next", "people_show", "zone_between", "year_is", "undo_last", "bill_note"}
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_handy"]
 def early_handy(text):
     ai = Q.brain.claude_ready() is True; hit = E.everyday(text, [x for x in _new if x[1] in FIRST and x[2].get("what") not in AIDO or not ai and (x[1] == "translate_ask" or x[2].get("what") in AIDO)])

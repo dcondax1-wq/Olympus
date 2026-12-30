@@ -49,6 +49,7 @@ def task_add(ctx, title, due="", why="", room="", ring="", another=False):
         o = next((s["out"] for s in reversed((store.get(ctx["mission"] or "") or {}).get("steps", [])) if (s.get("out") or {}).get("verify")), None)
         if not o: raise Refused("What should the task be about? Say: add a task to ...", "bad_input")
         title, why = o["verify"], why or o["say"]
+    if due and re.fullmatch(r"(?:turn|switch) (?:the |my )?(?:[\w']+ )?(?:pc|computer|mac|macbook|lights?|lamp|heat|heating|heater|ac|tv|oven|bot|router|wi-?fi|phone|machine|printer|fan|boiler|water|power|alarm)", title, re.I): title += " on"      # "turn the PC on Thursday": the word belongs to both
     x = when(due)
     if ring and due and not x: title, due = f"{title} {due}", ""                                           # "... about the garden at the shop": a place, no time
     d = (x.astimezone().isoformat(timespec="seconds") if ring else iso(x)) if x else ""; same = [t for t in store.find("task", status="open", title=title) if not another or t["due"][:10] == d[:10]]                             # another: "and again tomorrow" stands beside the one for today
