@@ -5,7 +5,7 @@ A lead, call, invoice or any other record shows up here by itself when it has `f
 import datetime as dt, hashlib, json, pathlib, re, time
 from . import clean_mac, store, tools, tools_mac
 from .tools import Refused, tool
-from .tools_core import iso, one, plain, when
+from .tools_core import iso, one, plain, turn, when
 
 TEXT, G = {"type": "string"}, "Projects and coding"; DAY = 86400
 ROOMS = json.loads((pathlib.Path(__file__).parent / "rooms.json").read_text("utf-8")); PAGE = {r["id"]: r["file"] for r in ROOMS if r["id"] == r["room"]}
@@ -77,8 +77,8 @@ def inbox(scope="real", room="", days=None):
                 if not t or not (_t(r.get("end")) or t + 3600) > now or t > (end if days is None else now + days * DAY): continue
             elif not t and not ready and not (k == "incident") and not (k == "inquiry"): continue
             if days is not None and t and t > now + days * DAY: continue
-            late = bool(t and t < now and k != "event"); today = bool(t and t <= end); i["late"] = late
-            out.append((1 if late else 2 if k in ("incident", "inquiry") else 3 if today else 4 if ready or i["status"] == "doing" else 5 if t else 6, t or 9e12, i))
+            late = bool(t and t < now and k != "event"); today = bool(t and t <= end); i["late"] = late; o = turn(r) if k == "task" else 1; i["order"] = ("first", "", "later")[o]
+            out.append((.5 if o == 0 else 7 if o == 2 else 1 if late else 2 if k in ("incident", "inquiry") else 3 if today else 4 if ready or i["status"] == "doing" else 5 if t else 6, t or 9e12, i))
     out = [(a, b, i) for a, b, i in out if i["scope"] == scope and (not room or i["room"] == room)]; return [{**i, "today": rank <= 4} for rank, _, i in sorted(out, key=lambda x: (x[0], x[1], x[2]["title"]))]
 
 

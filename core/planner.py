@@ -191,6 +191,7 @@ def plain(text):
     N = {w: i for i, w in enumerate(UNITS, 1)} | TENS; w = "|".join(sorted(N, key=len, reverse=True)); t = re.sub(rf"\b({w})\b(?={U})", lambda m: str(N[m[1].lower()]), t, flags=re.I); return re.sub(rf"\b(at|for|to|by) ({w})(?=[.!?]?$| (?:on|in|am|pm|o'clock))\b", lambda m: f"{m[1]} {N[m[2].lower()]}", t, flags=re.I)
 
 
+HALT = re.compile(r"^\W*(?:(?:please|jarvis|friday|now|just|can you|could you)\b[, ]*)*(?:stop|pause|flatten|disarm|(?:turn|switch) (?:\w+ )*off)\b", re.I)
 def commands(text):
     """[(words, waits for the one before)]: split at "then", and at "and" or a comma only where both sides start with a command of their own"""
     def split(p):
@@ -331,14 +332,16 @@ def route(agent, text):
         out = tools.call("change_last", {"tool": name, "args": args, "open": bool(last.get("open"))}, agent); return {**out, "did": name, "turn": {"q": tools_follow.anew(t)}}, {"tool": name, "args": args} if out.get("ok") else None
     if (m := re.match(r"(?:run|start|do) (?:my |the |this )?(.{3,120})$", t.rstrip(" .!?"), re.I)) and (r := next((r for r in store.find("routine", limit=500) if r["title"].lower() == m[1].strip(" \"'").lower()), None)): return run("routine_run", {"name": r["title"]}, agent)      # a routine by its own name
     if (m := re.match(r"(?:run|start|do) (?:my |the |this )?(.{3,80}?)(?: routine)? for (?:the )?(.{2,60}?)(?: with (.+))?$", t.rstrip(" .!?"), re.I)) and (r := next((r for r in store.find("routine", limit=500) if r["title"].lower() == m[1].strip(" \"'").lower()), None)): return run("routine_run", {"name": r["title"], "project": m[2], **({"values": m[3]} if m[3] else {})}, agent)      # the same for somebody else
+    if brain.trade(t): return run("bots_stop", {}, agent) if HALT.match(t) else run("not_mine", {"what": t}, agent)                                    # a trade, a size or a bot: one firm answer before any tool or AI sees it
     if (h := tools.match(t, True)) and h[0] in WHOLE: return run(*h, agent)
-    if S := shape(t): return follow(make(agent, text, S)["id"], len(S)), None
+    if S := shape(t):
+        if any(brain.trade(x) for x, _ in commands(t)): return {"ok": False, "code": "denied", "say": f"{brain.NOT_MINE} So I started nothing of that.", "route": "this computer"}, None
+        return follow(make(agent, text, S)["id"], len(S)), None
     hit = tools.match(t)
     if not hit and (x := tools_small.small(text) or tools_talk.word(text)): return {"ok": True, "say": x, "route": "this computer"}, None
     if hit: from .tools_quick import famous, instead; hit = None if famous(hit, t) else instead(hit)
     if hit and hit[0] in ("app_open", "room_open") and (r := (context.thing if hit[0] == "app_open" else context.alias)(next(iter(hit[1].values()), ""))): hit = ("thing_open", {"what": r["id"]})         # his own name for something
     if hit and (brain.claude_ready() is not True or hit[0] not in tools.WEAK and not tools.half(t, hit[0])): return run(*hit, agent)
-    if not hit and brain.trade(t): return run("not_mine", {"what": t}, agent)
     if not brain.ORDER.search(t) and not (WORLD.match(t) and not hit):
         P = think(t)
         if P and P["do"] == "ask": return {"ok": True, "say": P["say"], "route": "claude", "kind": "question"}, None
