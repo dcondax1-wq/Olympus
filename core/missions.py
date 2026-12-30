@@ -180,18 +180,24 @@ def story(m):
 
 
 # ---- speaking up by itself
-FAR = []                                                                    # FAR: other ways to reach him (his phone): f(text, urgent, ref)
+FAR = []                                                                    # FAR: other ways to reach him (a pop-up on the computer): f(text, urgent, ref)
+WAYS = []                                                                   # WAYS: his rules for news (tools_watch.way): f(text, ref, agent, urgent, now) -> "held", "inside" or ""
 def quiet(now=None):
     """is it a time for real alarms only? His quiet hours, or a focus session"""
     q, t = store.meta("quiet"), f"{dt.datetime.fromtimestamp(now or time.time()):%H:%M}"
     return bool(q and (q["from"] <= t or t < q["to"] if q["from"] > q["to"] else q["from"] <= t < q["to"])) or bool(store.find("event", limit=1, what="focus", status="running"))
 def tell(text, ref=None, agent="jarvis", urgent=False, now=None):
     """say something nobody asked for: the page reads it aloud (log lines of level "tell"), the computer shows a notice. In quiet times it waits for the morning report, unless it is urgent"""
-    hush = quiet(now) and not urgent; n = store.log(agent, text, ref=ref, level="held" if hush else "tell", urgent=urgent)
-    if not hush:
-        for f in FAR:
-            with contextlib.suppress(Exception): f(text, urgent, ref)
-    return {"n": n, "held": hush}
+    way = ""
+    for f in WAYS:
+        with contextlib.suppress(Exception): way = way or f(text, ref, agent, urgent, now)
+    if not urgent and (way == "held" or quiet(now)): return {"n": store.log(agent, text, ref=ref, level="held", urgent=False), "held": True, "way": "held"}
+    return say_now(text, ref, agent, urgent, inside=way == "inside")
+def say_now(text, ref=None, agent="jarvis", urgent=False, inside=False):
+    n = store.log(agent, text, ref=ref, level="tell", urgent=urgent, inside=inside)
+    for f in FAR if not inside else ():
+        with contextlib.suppress(Exception): f(text, urgent, ref)
+    return {"n": n, "held": False, "way": "inside" if inside else ""}
 def _news(m, st):
     """a job he started is over, or broke: that is worth a word. One that ended while he was still looking at it is not"""
     if m["source"] in ("schedule", "") or time.time() - m["made"] < 20: return
@@ -276,7 +282,10 @@ def tick(now=None):
         while "once" not in s["when"] and lost < 60 and (x := slot(s["when"], x - 61)) and x > s["last"]: lost += 1
         with store.db(): made.append(start(s["title"], s["steps"], s["agent"], key=f"{s['id']}:{int(t)}", night=s.get("night", False), source="schedule", late=lost + (now - t > 3600), goal=s.get("goal") or "")); store.put("schedule", {"last": t, **({"on": False} if "once" in s["when"] else {})}, id=s["id"], keep=False)
         if now - t > 3600: store.log(s["agent"], f"{s['title']}: the computer was off at the set time, so it runs now, once{f' ({lost + 1} set times were missed)' if lost else ''}.", ref=made[-1]["id"])
-    [f(now) for f in TICKS]; return made
+    for f in TICKS:
+        try: f(now)
+        except Exception as e: store.log("jarvis", f"A small check broke off ({f.__name__}): {type(e).__name__}: {e}", level="error")
+    return made
 
 
 TICKS = []                                                           # small checks of other parts, every 20 seconds: f(now)

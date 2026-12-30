@@ -70,7 +70,7 @@ def search_again(ctx, which=""):
     return {**r, "say": f"\"{s['say'].rstrip('.')}\" again. " + r["say"] + (f" {len(new)} new since then." if new else "") + (f" {_n(len(lost), 'earlier result')} can no longer be shown." if lost else ""), "filters": f, "gone": lost}
 
 
-@tool("search_watch", "Watch for new things that fit a search, and tell him once", R, "write", {"q": T}, need=["q"], hear=[r"^(?:watch|look out|keep an eye out) for (?:new |any new )?(?P<q>.+?)[.!]?$", r"^(?:save|keep) (?:this|that|the) search[.!]?$"])
+@tool("search_watch", "Watch for new things that fit a search, and tell him once", R, "write", {"q": T}, need=["q"], hear=[r"^(?:watch|look out|keep an eye out) for (?:new |any new )?(?P<q>(?!(?:the |a |my )?missing\b).+?)[.!]?$", r"^(?:save|keep) (?:this|that|the) search[.!]?$"])
 def search_watch(ctx, q=""):
     p = context.project(); f = S.parse(q); f.pop("since", None); f.pop("until", None); H, _, _ = run(f, note=False, limit=200); w = store.put("saved_search", {"title": f"New: {q}", "f": {k: v if k != "kind" or isinstance(v, str) else ",".join(v) for k, v in f.items()}, "only": scope()[0], "seen": [h["id"] for h in H], "on": True, "project": p and p["id"]}, key=f"watch:{q.lower()}", by="owner")
     return {"say": f"I tell you when something new fits \"{q}\". {_n(len(H), 'thing')} fit{'s' * (len(H) == 1)} now.", "saved": w, "items": H}

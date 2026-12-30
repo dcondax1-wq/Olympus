@@ -51,7 +51,7 @@ def mission_answer(ctx, mission, step, pick):
     return planner.follow(mission, len(m["steps"]))
 
 
-@tool("mission_stop", "Cancel a mission by its name", G, "write", {"mission": T}, need=["mission"], hear=[r"^(?:stop|cancel|abort) (?:the |my )?(?P<mission>(?!focus|watching|listening|contact|email|writ|remind|all\b|everything|the videos?|videos?|agency|edith|outreach)[^,]+?)[.!]?$"])
+@tool("mission_stop", "Cancel a mission by its name", G, "write", {"mission": T}, need=["mission"], hear=[r"^(?:stop|cancel|abort) (?:the |my )?(?P<mission>(?!focus|watching|monitoring|(?:the |all )?checks?\b|checking|listening|contact|email|writ|remind|all\b|everything|the videos?|videos?|agency|edith|outreach)[^,]+?)[.!]?$"])
 def mission_stop(ctx, mission):
     m = missions.do(mine(mission)["id"], "cancel"); air = [s["say"] or s["tool"] for s in m["steps"] if s["status"] == "cancelled" and s.get("since")]
     return {"say": f"Stopped: {m['title']}." + (f" {air[0]} was still in the air; its answer will be thrown away." if air else ""), "mission": m}

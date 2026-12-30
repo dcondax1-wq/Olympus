@@ -159,7 +159,7 @@ def _near(p):
 def _card(p): N = _near(p)[0]; T = [t for t in N if t["kind"] == "task" and t["status"] != "done"]; return {"id": p["id"], "title": p["title"], "next": p.get("next") or (T[0]["title"] if T else ""), "room": p.get("room", "home"), "client": p["client"], "status": p.get("status", "active"), "open_tasks": len(T), "at": max([p["at"], *(r["at"] for r in N)])}
 
 
-@tool("project_save", "Save a project: folder, code, links and the next step", G, "write", {"title": TEXT, "about": TEXT, "owner": TEXT, "folder": TEXT, "code": TEXT, "links": {"type": "array"}, "next": TEXT, "room": {**TEXT, "enum": list(PAGE)}, "client": TEXT, "status": {**TEXT, "enum": ["active", "paused", "done", "archived"]}}, need=["title"], hear=[r"(?:start|new|create) (?:a )?project(?: called|:)? (?P<title>.+)"])
+@tool("project_save", "Save a project: folder, code, links and the next step", G, "write", {"title": TEXT, "about": TEXT, "owner": TEXT, "folder": TEXT, "code": TEXT, "links": {"type": "array"}, "next": TEXT, "room": {**TEXT, "enum": list(PAGE)}, "client": TEXT, "status": {**TEXT, "enum": ["active", "paused", "done", "archived"]}}, need=["title"], hear=[r"^(?:please )?(?:start|new|create) (?:a )?(?:new )?project(?: called|:)? (?P<title>.+)"])
 def project_save(ctx, title, client="", links=None, **f):
     for l in links or []:
         if not isinstance(l, dict) or not re.match(r"(https?://|/)\S+$", str(l.get("url"))): raise Refused("A link needs a name and an address that starts with https://", "bad_input")
