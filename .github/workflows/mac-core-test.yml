@@ -72,7 +72,10 @@ jobs:
       - name: the one line, twice
         shell: powershell
         run: |
+          $bot = Join-Path $env:USERPROFILE 'Desktop\nq-liquidity-engine'; foreach ($f in 'server.py', 'engine\ninjatrader.py', 'agency\suppress.txt', 'agency\calls\out\optouts.json') { New-Item -ItemType File -Path (Join-Path $bot $f) -Force -Value '{"phones": ["555-0100"]}' | Out-Null }       # made up
           & .\scripts\desk\core.ps1 -NoBrowser; & .\scripts\desk\core.ps1 -NoBrowser
+          "stop lists: $((Get-ChildItem $env:USERPROFILE\.olympus\stop-lists).Name -join ', ')"; if (@(Get-ChildItem $env:USERPROFILE\.olympus\stop-lists).Count -ne 2) { exit 1 }
+          & $env:USERPROFILE\.olympus\py\Scripts\python.exe -c "import zoneinfo, datetime; print('New York', datetime.datetime(2027, 7, 1, tzinfo=zoneinfo.ZoneInfo('America/New_York')).utcoffset())"; if ($LASTEXITCODE) { exit 1 }
           $s = Invoke-RestMethod http://127.0.0.1:4870/api/status; "broken: $($s.broken | ConvertTo-Json -Compress)"; $s.tools | ConvertTo-Json -Compress
           $o = @('-m', 'core', 'say'); Push-Location $env:USERPROFILE\.olympus\app; foreach ($t in 'add a task to call the shop tomorrow at 3pm', 'what is on today', 'morning brief', 'how are the bots') { & ..\py\Scripts\python.exe @o $t }; Pop-Location
           Start-Sleep 2; $d = Invoke-RestMethod http://127.0.0.1:4870/api/stats; $d.name = [bool]$d.name; $d | ConvertTo-Json -Compress; if ($null -eq $d.cpu -or $null -eq $d.ram -or $null -eq $d.up) { exit 1 }

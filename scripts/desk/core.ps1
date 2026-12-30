@@ -17,6 +17,20 @@ function Stop-Core {        # only our own Python, known by its folder; first th
 }
 function Test-Core { try { $r = [Net.HttpWebRequest]::Create($Url + '/api/status'); $r.Proxy = $null; $r.Timeout = 3000; $r.GetResponse().Close(); return $true } catch { return $false } }
 
+function Find-Bot {         # the same places as scripts/big_clean.ps1; the folder is only read
+    $c = @(); $desks = @((Join-Path $env:USERPROFILE 'Desktop'), (Join-Path $env:USERPROFILE 'OneDrive\Desktop')); $sh = New-Object -ComObject WScript.Shell
+    foreach ($l in @(Get-ChildItem -LiteralPath $desks -Filter '*.lnk' -ErrorAction SilentlyContinue)) { try { $s = $sh.CreateShortcut($l.FullName); foreach ($p in @($s.WorkingDirectory, (Split-Path -Parent $s.TargetPath))) { for ($i = 0; $p -and $i -lt 3; $i++) { $c += $p; $p = Split-Path -Parent $p } } } catch { } }
+    foreach ($d in $desks + @($env:USERPROFILE, (Join-Path $env:USERPROFILE 'Documents'), (Join-Path $env:USERPROFILE 'Downloads'), 'C:\')) { $c += (Join-Path $d 'nq-liquidity-engine'); $c += (Join-Path $d 'Olympus') }
+    foreach ($p in $c) { try { if ((Test-Path -LiteralPath (Join-Path $p 'server.py')) -and (Test-Path -LiteralPath (Join-Path $p 'engine\ninjatrader.py'))) { return $p } } catch { } }
+}
+function Copy-StopLists {   # who must never be written to or called: from the bot folder into Olympus, on this PC only. The names stay unseen; a list never gets shorter (the third list, agency_never.json, already lives in .olympus)
+    $to = Join-Path $Base 'stop-lists'; New-Item -ItemType Directory -Path $to -Force | Out-Null; $bot = Find-Bot; if (-not $bot) { return }
+    foreach ($f in @('agency\suppress.txt', 'agency\calls\out\optouts.json', 'agency_never.json')) {
+        $a = Get-Item -LiteralPath (Join-Path $bot $f) -ErrorAction SilentlyContinue; if (-not $a) { continue }; $b = Join-Path $to $a.Name
+        if (-not (Test-Path -LiteralPath $b) -or $a.Length -ge (Get-Item -LiteralPath $b).Length) { Copy-Item -LiteralPath $a.FullName -Destination $b -Force; Say ('EDITH has the do-not-contact list ' + $a.Name) }
+    }
+}
+
 function Install-Olympus {
     Set-Location -LiteralPath $env:USERPROFILE      # never stand in the folder that is replaced
     $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -52,6 +66,7 @@ function Install-Olympus {
     Start-Process -FilePath $w -ArgumentList ('"' + $Keep + '"') -WorkingDirectory $Base
     $n = 0; while (-not (Test-Core)) { $n++; if ($n -gt 40) { throw ('Olympus did not start. Its last words: ' + ((Get-Content -LiteralPath (Join-Path $Base 'core.log') -Tail 3 -ErrorAction SilentlyContinue) -join ' ')) }; Start-Sleep -Seconds 1 }
 
+    Copy-StopLists
     Push-Location (Join-Path $Base 'app'); & $Py -m core.mac.check; $fine = -not $LASTEXITCODE; Pop-Location
     if (-not $NoBrowser) { Start-Process $Url }
     Say ('OLYMPUS IS ON: ' + $Url) 'Green'

@@ -23,7 +23,7 @@ fi
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/olympus.XXXXXX")" || stop "no room for temporary files."
 trap 'rm -rf "$TMP"' EXIT
-mkdir -p "$BIN" "$HOME/Library/LaunchAgents" && chmod 700 "$HOME_O" || stop "the folder $HOME_O could not be made."
+mkdir -p "$BIN" "$HOME/Library/LaunchAgents" "$HOME_O/stop-lists" && chmod 700 "$HOME_O" || stop "the folder $HOME_O could not be made."
 say "Olympus on this Mac. About 2 minutes."
 
 say "1 of 4  Python"
