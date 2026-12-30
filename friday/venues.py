@@ -7,6 +7,7 @@
   open_at(t)                   -> is the market open?
   settle_price(instrument, result) -> the price a finished event pays, None = still waiting"""
 import datetime as dt, math, re
+from core import store
 from engine import cme_calendar
 from engine.instruments import INSTRUMENTS
 
@@ -67,7 +68,9 @@ class Shares(Venue):
 
 for _v in (Futures, Kalshi, Shares): add(_v())
 def day(t): return cme_calendar.trading_date(int(t)).isoformat()
-def when(t): return "an unknown time" if t is None else dt.datetime.fromtimestamp(t, cme_calendar.ET).strftime("%a %b %-d %H:%M ET")
+def when(t):
+    if t is None: return "an unknown time"
+    x = dt.datetime.fromtimestamp(t, cme_calendar.ET); return store.nice(x, "%a %b %d") + x.strftime(" %H:%M ET")
 NAMES = {"z50k": "Zlarior 50K", "z25k2": "Zlarior 25K #2", "atlas25f": "ATLAS funded 25K", "atlas25e": "ATLAS 25K test (passed Nov 17)", "rapid25": "Rapid 25K", "rapid2": "Rapid 25K #2", "kalshi-clock": "Kalshi clock paper", "kalshi-lab": "Kalshi lab paper"}
 def px(x): return f"{x:,.2f}"
 def plain(s):
