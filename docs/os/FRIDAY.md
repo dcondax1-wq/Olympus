@@ -79,7 +79,7 @@ The way of a trade: price bars -> strategy -> guards and size -> `engine/ninjatr
 |---|---|---|---|
 | 1 | **7-day clocks.** No broker record of the Dec 28 hand trades reached us. If one did not go through, that account's seven days are over | unknown | the owner looks at each account's last trade day |
 | 2 | **PC silent since Mon Dec 28, 03:56 ET.** On Dec 22 it also stopped, at 03:57 | unknown cause | PC on, then read its logs 03:55 to 04:15 ET of both days |
-| 3 | **Booking fault** | patch written; ON HOLD until the long engine test's rerun passes | lead, on the PC, after hours and flat |
+| 3 | **Booking fault** | patch and tests ready. The long engine test fails twice in its September part with and without the patch (row 7); `test_second_account_b` was never finished with it | lead, on the PC, after hours and flat |
 | 4 | **Real trades missing from our record:** balances moved up to $1,648 more than the recorded trades (50K), also 25K #2, ATLAS funded and Rapid #2 | needs data | `python tools/data_pull.py --latest` once the PC is back, then "check trading" |
 | 5 | **Trading page file** added the test account's $1,623 to funded ATLAS | **repaired** in 274d46a9: -$89.01 over 9 trades | done |
 | 6 | **Exits the bot makes itself book the strategy's number** (case 4b), and a late stop fill is never corrected (case 4) | open, not in the patch | later: keep the exit fill when the order code closes, then correct the row |
