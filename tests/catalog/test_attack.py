@@ -62,6 +62,13 @@ class Things(Case):
         for t, a in (("file_read", {"path": str(self.f / "big.txt")}), ("doc_part", {"what": "big"}), ("doc_gaps", {"what": str(self.f / "big.pdf")}), ("deck_check", {"what": "big.docx"}), ("file_find", {"q": "hello"}), ("meta_show", {"what": "big.png"}), ("contract_compare", {"what": "big.txt"})):
             if t in tools.TOOLS and set(a) <= set(tools.TOOLS[t]["params"]): self.assertNotIn("Memory", str(run(t, **a)["say"]), t)
         from core import search; search.index(True); self.assertTrue([r for r in store.find("file", limit=500) if "big" in str(r.get("name") or r.get("title") or r.get("path"))])
+    def test_a_page_built_to_choke_him(self):
+        """a hundred thousand tags that never close: read in a moment, and a normal page still says the same"""
+        import time; from core import web; page = lambda h: mock.patch.object(web, "get", lambda u, wait=20: {"url": u, "status": 200, "type": "text/html", "body": h.encode(), "modified": "", "at": 0})
+        for x in ("<a href=x>", '<a href="x">', "<script>", "<nav>", "<h1>", "<li>", "<p ", "<", "<title>", "<!--", "<meta "):
+            with page(x * 100_000): t = time.process_time(); web.read("https://slow.example/"); self.assertLess(time.process_time() - t, 5, x)
+        with page('<title>Paint &amp; Co</title><nav><a href="/a">Menu</a></nav><!-- <h1>Old</h1> --><h1>We <b>paint</b></h1><p>From $1,500 a month<li>One<li>Two</li><h2>Call</h2>Now<a class="btn" href="/go">Get a quote</a><script>var a = "<h1>No</h1>"</script>'): r = web.read("https://paint.example/")
+        self.assertEqual(("Paint & Co", ["We paint", "Call"], ["Get a quote"], ["$1,500 a month"]), (r["title"], r["h"], r["buttons"], r["prices"])); self.assertIn(("https://paint.example/go", "Get a quote"), r["links"]); self.assertEqual(["We paint", "Call"], [h for h, _ in r["parts"]]); self.assertNotIn("Old", r["text"])
     def test_no_password_card_or_key_is_kept(self):
         """said, typed into a task, a note or a question: it stands nowhere afterwards, and nothing sends it to the other device"""
         K = ("sk-ant-api03-AbCdEf0123456789AbCdEf", "gsk_AbCdEf0123456789AbCdEf0123456789", "AIzaSyA1234567890abcdefghijklmnopqrstuv", "ghp_AbCdEf0123456789AbCdEf0123456789AbCd", "Sunny-Day-22x", "4111 1111 1111 1111", "078-05-1120"); from core import sync
