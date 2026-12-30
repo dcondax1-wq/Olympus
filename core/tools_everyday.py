@@ -97,7 +97,7 @@ def ring_drop(ctx, what=""):
 @tool("alarm", "An alarm at a time", PLAN, "write", {"at": T}, need=["at"], hear=[r"^(?:wake me(?: up)?|get me up|(?:set|make) (?:an |my |the )?alarm)(?: (?:for|at|to))? (?P<at>(?:tomorrow |today )?(?:at )?\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?(?: tomorrow| in the morning)?)$"])
 def alarm(ctx, at):
     x = when(at if re.search(r"^at |[ap]\.?m|tomorrow|today", at) else f"at {at}"); h = re.search(r"\d+", at); wake = re.match(r"\W*(?:please )?(?:wake|get) ", context.talk().get("words") or "", re.I)
-    if x and not re.search(r"p\.?m|today", at, re.I) and h and int(h[0]) < 12 and (":" not in at or wake): x = x.replace(hour=int(h[0])); x += dt.timedelta(days=x <= dt.datetime.now())                                   # "wake me at 7" is a morning
+    if x and not re.search(r"p\.?m|today", at, re.I) and h and int(h[0]) < 12 and (":" not in at or wake or "tomorrow" in at.lower() and int(h[0]) > 3): x = x.replace(hour=int(h[0])); x += dt.timedelta(days=x <= dt.datetime.now())                                   # "wake me at 7" is a morning
     if not x: raise Refused("At what time?", "which", slot="at", want="time")
     r = store.put("timer", {"title": "Alarm", "alarm": True, "seconds": round(x.timestamp() - time.time()), "ends": x.timestamp(), "status": "running"}, by="owner", source="said"); return {"say": f"Set for {clock.say(x.timestamp())}. It rings where Olympus is open. For getting up, set your phone's own clock too: a sleeping computer rings late.", "timer": r}
 @tool("tell_when", "Tell you when a job is done", ME, "write", {"what": T}, need=["what"], hear=[r"^(?:tell me|let me know|text me|ping me|notify me|say so|call me) (?:when|once|as soon as|if) (?P<what>.+?) (?:is|are|has|have) (?:done|finished|ready|over|complete[d]?)$"])
@@ -203,7 +203,7 @@ SAY = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:show|what are|list)(?: me)? (?:my |the |all )*(?:open )?projects", "projects_show", {}),
 )]
 @tool("notes_show", "Your newest notes", ME, "read", {})
-def notes_show(ctx): L = store.find("note", scope="real", limit=8); return {"say": f"{n_(len(L), 'note')}: " + "; ".join((r.get("title") or r.get("text") or "")[:70] for r in L[:5]) + "." if L else "No note yet. Say: make a note, and the words.", "items": L}
+def notes_show(ctx): L = sorted([*store.find("note", scope="real", limit=8), *(m for m in store.find("memory", scope="real", limit=30) if m.get("state") != "old" and m.get("text"))], key=lambda x: -x["made"])[:8]; return {"say": f"{n_(len(L), 'note')}: " + "; ".join((r.get("title") or r.get("text") or "")[:70] for r in L[:5]) + "." if L else "No note yet. Say: make a note, and the words.", "items": L}
 @tool("people_show", "The people you know, by client", ME, "read", {})
 def people_show(ctx): L = sorted(store.find("contact", scope="real", limit=500), key=lambda c: str(c.get("name", ""))); return {"say": f"{n_(len(L), 'person', 'people')}: " + ", ".join(f"{c.get('name') or c.get('company')}" + (f" ({c['company']})" if c.get("company") and c.get("name") else "") for c in L[:8]) + (" and more" if len(L) > 8 else "") + "." if L else "Nobody is written down yet. Say: add Sam Reed to my contacts.", "items": L}
 @tool("projects_show", "Your projects and where each stands", ME, "read", {})

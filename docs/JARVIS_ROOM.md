@@ -13,6 +13,10 @@
 | the page: line, questions, answer, talks | `renaissance/jarvis-home.js`, `jarvis-ask.js`, `jarvis-thread.js`, `jarvis-home.css` |
 | his Obsidian, in Settings | `renaissance/jarvis-notes.js` |
 | the button and the sheet on every other page | `renaissance/jarvis-mini.js`, `jarvis/anywhere*.js` |
+| the whole engine inside the page, no Mac needed (Python in the browser, records on the phone) | `jarvis/pocket/`, built by `tools/pocket_build.py` after every change in `core/`; the page's side: `renaissance/os/phone.js`, `jarvis-plus.js` |
+| which side answers: his live numbers = the page, everything else = the engine, and the engine again when the page gave up | `PAGE`, `GAVE_UP` in `renaissance/os/jarvis-plus.js` |
+| the answers drawn large (money, a word, the news, a call, lists) | `renaissance/jarvis-views.js`, `jarvis-big.js`, `jarvis-pins.js`, `jarvis-call.js`, `jarvis-try.js` |
+| the first sentence of the morning | `core/hello.py`, `renaissance/jarvis-hello.js` |
 
 ## The engine's shape
 ```js

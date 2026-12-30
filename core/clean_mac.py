@@ -42,7 +42,7 @@ def _why_not(p, s):
     """a reason to leave this file alone, from its name and its entry only (it is never opened here)"""
     fl, n = getattr(s, "st_flags", 0), p.name
     if stat.S_ISLNK(s.st_mode): return "a link to something else"
-    if fl & 0x40000000 or n.endswith(".icloud") or stat.S_ISREG(s.st_mode) and s.st_size and not s.st_blocks: return "only in the cloud"
+    if fl & 0x40000000 or n.endswith(".icloud") or stat.S_ISREG(s.st_mode) and s.st_size and not getattr(s, "st_blocks", 1): return "only in the cloud"
     if n.startswith(".") or fl & 0x8000: return "hidden"
     if not (stat.S_ISREG(s.st_mode) or stat.S_ISDIR(s.st_mode)): return "not a normal file"
     if KEYS.search(n): return "looks like a key or password"
@@ -97,7 +97,7 @@ def _mentioned(files, repos):
         if p.suffix.lower() not in TEXT: continue
         try:
             s = p.lstat()
-            if s.st_size > 512_000 or not stat.S_ISREG(s.st_mode) or not s.st_blocks: continue
+            if s.st_size > 512_000 or not stat.S_ISREG(s.st_mode) or not getattr(s, "st_blocks", 1): continue
             t = p.read_text("utf-8", "ignore")
         except OSError: continue
         for x in re.findall(r"[^/\\\"'<>|=\n\r\t]{1,200}\.\w{1,6}", t) + re.findall(r"[^/\\\"'()<>|=\n\r\t\s]{1,200}\.\w{1,6}", t): seen.add(_same(urllib.parse.unquote(x.strip())))

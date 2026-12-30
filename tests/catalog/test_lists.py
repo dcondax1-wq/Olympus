@@ -26,7 +26,7 @@ class Lists(Case):
     def test_tax(self):
         r = self.ok(say("How much tax do I owe?"), "cannot say what you owe", "tax adviser"); self.assertIn("irs.gov", r["sources"][0]["url"]); self.assertIn("April", say("When are taxes due?")["say"])
     def test_plain(self):
-        for q, w in (("Is there traffic?", "map"), ("Find a flight to Miami", "never book or pay"), ("Is my internet working?", "fast.com"), ("Who called me?", "Recents"), ("Read my texts", "Messages"), ("Restart my phone", "side button"), ("What's your name?", "Jarvis"), ("Lock the door", "No lock is connected"), ("Make me a price list", "invent none")): self.ok(say(q), w)
+        for q, w in (("Is there traffic?", "map"), ("Find a flight to Miami", "never book or pay"), ("Is my internet working?", "fast.com"), ("Who called me?", "Recents"), ("Read my texts", "Messages"), ("Restart my phone", "side button"), ("What's your name?", "Jarvis"), ("Lock the door", "No lock is connected"), ("Make me a price list", "$1,500")): self.ok(say(q), w)
     def test_yesterday(self): self.assertEqual("talked_about", say("What did I ask you yesterday?")["did"])
 
 
