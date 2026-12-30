@@ -51,8 +51,9 @@ def create(client, style="", scope="real", lead="", name="", title=""):
     return s
 
 
+NEW = ("hero", "brand", "meta")                                       # set by hand on some pages only; an older version without them has none
 def _save(site, page, note, call="", by="edith"):
-    p = store.put("page", {k: page[k] for k in ("title", "facts", "sections", "mark", "style", "name")} | {"note": note, "call": call, "who": by}, id=page["id"], by="edith")   # always one writer in the store, so a later fact change is never shut out; `who` says whose hand it was
+    p = store.put("page", {k: page[k] for k in ("title", "facts", "sections", "mark", "style", "name")} | {k: page.get(k) for k in NEW} | {"note": note, "call": call, "who": by}, id=page["id"], by="edith")   # always one writer in the store, so a later fact change is never shut out; `who` says whose hand it was
     if call: store.link(p["id"], call, "because")
     store.put("site", {"state": "review" if site["state"] != "draft" or call else "draft"}, id=site["id"], by="edith"); return p
 
@@ -61,7 +62,7 @@ def at_rev(page, rev=None):
     if not rev or rev == page["rev"]: return page
     old = next((h for h in store.history(page["id"]) if h["rev"] == rev), None)
     if not old: raise Refused(f"There is no version {rev}.", "bad_input")
-    return {**page, **old["data"], "rev": rev, "at": old["at"]}
+    return {**page, **{k: None for k in NEW}, **old["data"], "rev": rev, "at": old["at"]}
 
 
 def picture(client, scope):
@@ -225,7 +226,7 @@ def client_say(code, section, text):
     said = store.find("note", scope=s["scope"], client=s["client"], site=s["id"], rev_of=v["rev"])
     n = store.put("note", {"text": text.strip()[:2000], "site": s["id"], "section": section, "rev_of": v["rev"], "extra": more[0] if more else "", "hours": more[1] if more else 0, "status": "open"}, key=hashlib.sha1(f"{s['id']}{section}{v['rev']}{text.strip()}".encode()).hexdigest(), scope=s["scope"], client=s["client"], source="client", by="edith")
     store.put("task", {"title": f"{s['title']} asks for {'something extra: ' + more[0] if more else 'a change'}", "status": "open", "due": "", "next": "Open the comment", "why": text.strip()[:140], "room": "Agency"}, key=f"{n['id']}:next", **kw(s), source=n["id"])
-    if pr and not more and not any(not x["extra"] for x in said): store.put("project", {"rounds_used": pr["rounds_used"] + 1}, id=pr["id"], by="edith")  # all changes to one version are one round
+    if pr and not more and not any(not x["extra"] for x in said): store.put("project", {"rounds_used": pr.get("rounds_used", 0) + 1}, id=pr["id"], by="edith")  # all changes to one version are one round
     return n
 
 

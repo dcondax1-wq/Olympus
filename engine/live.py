@@ -1212,7 +1212,8 @@ class LiveBot:
         self._sync_adds(tr["entry_t"])
         adds = [a for a in self._open_adds if a.get("entry_t") == tr["entry_t"]]
         if not tr.get("adds") and not adds:
-            return round(tr["pnl"] * qty / tr["qty"], 2) if tr["qty"] else tr["pnl"]
+            from . import hand_truth as _ht
+            return _ht.booked(self.adapter, tr["entry_t"], round(tr["pnl"] * qty / tr["qty"], 2) if tr["qty"] else tr["pnl"])[0]
         from . import lit as _lit
         from .sizing import LIVE_COMM
         d = 1 if tr.get("dir", 1) == 1 else -1
@@ -1222,6 +1223,25 @@ class LiveBot:
         for a in adds:                     # a["px"]: the broker's fill when reported (_sync_adds), else the model's price
             pnl += int(a["qty"]) * (d * (xp - float(a["px"])) * _lit.PV - LIVE_COMM)
         return round(pnl, 2)
+
+    def _book_clock_exit(self, tr):
+        """The clock flatten (TIME SAFETY) wrote its exit row without a $ (the model still showed the position), so the trade counted as $0
+        on the eval (found 2026-12-29: the holiday of Sep 7 booked $0, not +$172.80). Once the strategy's own trade is complete, that row
+        gets its $: this account's fills when both are known, else the strategy's at the routed size. Only a row that carries no $ yet, only
+        that reason; sends nothing. Never raises."""
+        try:
+            r = next((r for r in reversed(self.ledger) if r.get("side") == "exit" and r.get("entry_t") == tr["entry_t"]), None)
+            if not r or r.get("reason") != "TIME SAFETY" or r.get("pnl") is not None or r.get("void") or self._entry_never_placed(tr["entry_t"]):
+                return
+            from . import hand_truth as _ht
+            q = int(r.get("qty") or 0) - self._adds_qty(tr["entry_t"])
+            if q <= 0:
+                return
+            pnl = self._routed_pnl(tr, q)
+            r["pnl"], r["pnl_basis"], r["exit_t"] = pnl, _ht.booked(self.adapter, tr["entry_t"], pnl)[1], tr.get("exit_t")
+            self._log("system", f"The close at the clock is booked: {pnl:+,.2f}")
+        except Exception as e:
+            self._note_error(f"clock exit not booked: {e.__class__.__name__}: {e}")
 
     def _add_qty(self, pos, an) -> int:
         """Micros for a scale-in add, as the backtest sizes it.
@@ -2325,9 +2345,11 @@ class LiveBot:
             if is_open:
                 q = int(self._open_qty or pv.get("qty") or 0)
                 pnl = round(float(tr.get("usd") or 0) * q / qm, 2) if qm else 0.0
+                from . import hand_truth as _ht
+                pnl, basis = _ht.booked(self.adapter, et_, pnl)       # this account's own fills when both are known, else the strategy's $
                 self.seen.add(("s_exit", k, int(et_)))
                 if self.cfg["adapter"] == "paper" or reason == "TIME" or getattr(self.adapter, "route_all_exits", False):
-                    self._route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "pnl": pnl, "entry_t": int(et_),
+                    self._route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "pnl": pnl, "pnl_basis": basis, "entry_t": int(et_),
                                  "exit_t": tr.get("exit_t"), "src": k, "strategy": pv.get("short"), **self._combo_tags(pv)})
                 self._open_routed, self._open_src = None, None
                 self._push_second_outcome(pv, reason, pnl, tr.get("exit_t"), q)
@@ -4059,6 +4081,7 @@ class LiveBot:
                 if tr["entry_t"] in self._flattened:
                     self._log("system", f"Model exit {tr['exit_reason']} for the position already safety-flattened at the close - not sent again")
                     if ("entry", tr["entry_t"]) in self.seen:
+                        self._book_clock_exit(tr)
                         self._remember(tr, sym, note="safety/kill flattened before the model exit: broker fill may differ")
                     continue
                 routed = ("entry", tr["entry_t"]) in self.seen
@@ -4089,12 +4112,13 @@ class LiveBot:
                 # an entry never routed / never placed had no position of ours: $0 on the eval (was the model's P&L: a
                 # missed 08:37 BE trade booked +$0.10 on the 50K at 23:08 ET 2026-10-26)
                 pnl_x = self._routed_pnl(tr, qty) if routed else 0.0
+                from . import hand_truth as _ht
                 q_add = self._adds_qty(tr["entry_t"])          # LIT scale_in: the adds routed to this position
                 if self.cfg["adapter"] == "paper" or tr["exit_reason"] == "TIME" or getattr(self.adapter, "route_all_exits", False):
                     # brackets handle stop/target at the broker; the bot only flattens on time exits (adapters with
                     # route_all_exits also get TIME STOP / giveback / news exits, and a harmless sync flatten after a bracket fill)
                     self._route({"sym": sym, "side": "exit", "qty": qty + q_add, "reason": tr["exit_reason"], "pnl": pnl_x,
-                                 "entry_t": tr["entry_t"], "exit_t": tr["exit_t"]})
+                                 "pnl_basis": _ht.booked(self.adapter, tr["entry_t"], pnl_x)[1], "entry_t": tr["entry_t"], "exit_t": tr["exit_t"]})
                 if routed:
                     self._remember(tr, sym)      # every completed routed trade feeds the persistent memory
                     self._journal(tr, qty)       # and the LIT learning loop's journal (data/lit_journal.jsonl)
