@@ -5,7 +5,7 @@
  * A vertical move is always the page scrolling. Nothing here is the only way: the box, the grip's choices and the task's own sheet do the same. */
 import * as C from './plancore.js?v=7';
 import { A, h, now, commit, snap, icon } from './planui.js?v=9';
-import { dragStart } from './wcribbon.js?v=4';
+import { dragStart } from './wcribbon.js?v=5';
 
 const HOLD = 260, SLOP = 9, GO = 84;
 let G = null, eat = 0;

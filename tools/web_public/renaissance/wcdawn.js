@@ -8,7 +8,7 @@
 import * as C from './plancore.js?v=7';
 import { A, h, now, commit, snap, toast, icon, clear } from './planui.js?v=9';
 import { openItem } from './plancal.js?v=11';
-import { addAt, endOf, times } from './wcribbon.js?v=4';
+import { addAt, endOf, times } from './wcribbon.js?v=5';
 
 /* the camera of dawnday.py (print them there when it changes) */
 const LIMB = -19.6467 * Math.PI / 180, PITCH = -18.2893 * Math.PI / 180, TANX = 0.18777, EDGE_V = -0.023697, STEP_AZ = 0.8 * Math.PI / 180;

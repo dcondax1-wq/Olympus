@@ -11,8 +11,8 @@ import { A, h, now, save, commit, snap, sheet, toast, icon, ico, openTask, toggl
 import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.js?v=11';
 import { dateBar, newHabit } from './wcweek.js?v=10';
 import { heroCard } from './wchero.js?v=6';
-import { ribbon, placeNext } from './wcribbon.js?v=4';
-import { dawn, slotCard, offered } from './wcdawn.js?v=7';
+import { ribbon, placeNext } from './wcribbon.js?v=5';
+import { dawn, slotCard, offered } from './wcdawn.js?v=8';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
 const dismissed = new Set();   // suggestions he waved away (this visit only)

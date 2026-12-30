@@ -18,7 +18,7 @@ import { renderProjects, openGoal, openProject } from './plangoal.js?v=9';
 import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=9';
 import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=10';
 import { renderDaily } from './wcday.js?v=16';
-import { gestures, arm } from './wcgest.js?v=4';
+import { gestures, arm } from './wcgest.js?v=5';
 
 /* ------------------------------------------------------------------ routes */
 const MAIN = {
