@@ -23,7 +23,7 @@
   var host = el('div'), root = A.root = host.attachShadow({ mode: 'open' }), css = el('link'), btn = el('button', 'b'), ring = el('i', 'face');
   host.id = 'jarvis-any'; host.setAttribute('data-oc-keep', '');   // chrome.css: shown as drawn on a page that is its own negative
   host.hidden = true;                                              // until the stylesheet is there
-  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=4'; css.onload = function () { host.hidden = false; look(); place(); };
+  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=5'; css.onload = function () { host.hidden = false; look(); place(); };
   btn.type = 'button'; btn.setAttribute('aria-label', 'Ask JARVIS about this page'); btn.setAttribute('aria-haspopup', 'dialog');
   btn.appendChild(ring); A.face(ring, 'idle');
   var ms = el('script'), woke = 0;   // the small machine; without it the plain ring of anywhere.css stays
@@ -121,7 +121,7 @@
   /* ---- the sheet */
   var ui = null, mind = null, y1 = 0, was = false;
   function brain() {
-    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=16').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
+    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=17').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
     return mind.catch(function () { mind = null; ui.a.textContent = 'I could not load. Check the signal and try again.'; ui.box.hidden = false; return null; });
   }
   /* the slice of the reactor; the words work without it */
@@ -177,7 +177,7 @@
   /* ---- tap a number: a finger held on one (not on a control), or "Tap a number" in the sheet */
   var pt = null, held = 0;
   A.point = function (x, y) {
-    if (!pt) pt = import(BASE + 'anywhere-point.js?v=1').then(function (m) { return m.start(A, { root: ROOT, sheet: function () { if (!ui) build(); return brain(); } }); });
+    if (!pt) pt = import(BASE + 'anywhere-point.js?v=2').then(function (m) { return m.start(A, { root: ROOT, sheet: function () { if (!ui) build(); return brain(); } }); });
     return pt.then(function (p) { return x == null ? p.on() : p.at(x, y); }, function () { pt = null; });
   };
   if (!/planner|terminal|replay|trainer|^kalshi\/$/.test(path)) D.addEventListener('touchstart', function (e) {
