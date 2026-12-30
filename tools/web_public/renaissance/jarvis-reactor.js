@@ -9,7 +9,7 @@
  *                  a computer: the same parts hang left and right as live screens instead of circling
  * The core is jarvis/core-visual.js with { hud: true, design: 'nexus' } (three.js; without WebGL its flat 2D core). The pictures are the monitors' own draw()
  * (jarvis-screens.js) and ROOM.paint, in three inks (ROOM.ink below), tinted here. The sky behind = reactor-scene.js; the ring says CPU / RAM / DISK / POWER of
- * the computer (reactor-stats.js; none = "computer not connected"); a computer also gets SYSTEM CORE (reactor-panels.js).
+ * the computer (reactor-stats.js; none = what the engine in this page says: waking up, 302 abilities ready, engine off); a computer also gets SYSTEM CORE (reactor-panels.js).
  * Black ground; violet and lilac are light, never paint. Nothing follows the gyro, nothing flashes. Test: tests/test_jarvis_reactor.cjs */
 (() => {
 'use strict';
@@ -79,12 +79,12 @@ function mount(cv, opts = {}) {
   }
   function aim() {
     cw = cv.clientWidth || innerWidth; ch = cv.clientHeight || innerHeight; const m = jm(), hud = D.getElementById('rxHud'), hb = hud ? hud.offsetTop + hud.offsetHeight : 0; if (hb) hudB = hb;
-    const top = Math.max(pad.top, wide ? 0 : hudB) + 6, bot = Math.max(top + 160, ch - (m === 'home' || m === 'think' ? pad.bottom : 300) - 6), z = bot - top; if (m === 'home') room4 = z;
+    const top = Math.max(pad.top, wide ? 0 : hudB) + 6, bot = Math.max(top + 160, ch - (m === 'home' || m === 'think' || m === 'mission' ? pad.bottom : 300) - 6), z = bot - top; if (m === 'home') room4 = z;
     // October 7: the reactor fills the phone, the parts stand left and right of it
     const home = wide ? cl(Math.min(z * .94, cw * .4), 260, 640) : cl(Math.min(z * .86, cw * .75), 130, 460); if (!base || Math.abs(home - base) > base * .12) { base = Math.round(home); coreBox.style.width = coreBox.style.height = base + 'px'; coreBox.style.margin = `${-base / 2}px 0 0 ${-base / 2}px`; }
     T.x = cw / 2; T.o = 1; T.p = 0; T.f = 1;
     if (front && m !== 'think' && m !== 'home') { T.y = pad.top + (wide ? 66 : 38); T.d = wide ? 190 : 128; T.o = 0; T.p = 1; T.f = .35; }
-    else if (m === 'answer' || m === 'mon') { const h = ch * .4 - pad.top; T.y = pad.top + h * .5; T.d = Math.min(home, h * 1.05); T.o = 0; T.f = .5; }
+    else if ((m === 'answer' || m === 'mon' || m === 'mission') && !(wide && m === 'mission')) { const h = ch * (m === 'mission' ? .345 : .4) - pad.top; T.y = pad.top + h * .5; T.d = Math.min(home, h * 1.05); T.o = 0; T.f = .5; }
     else if (m === 'think') { const a = pad.top, b = ch * .6; T.y = (a + b) / 2; T.d = Math.min(cw * .92, (b - a) * .96, home * 1.12); T.o = .85; }
     else { T.y = (top + bot) / 2; T.d = home * (state === 'listen' ? 1.05 : 1); }
     if (!S.d) Object.assign(S, T);
@@ -134,7 +134,7 @@ function mount(cv, opts = {}) {
   }
   /* the same parts as live screens left and right (a computer) */
   function hang() {
-    walls.hidden = !wide; orbit.hidden = wide; if (!wide || !cw) return; const gap = 12, w = cl(cw * .225, 250, 340), top = 66, x1 = 26, low = ch < 830, hp = low ? 176 : 164, y0 = top + hp + gap, n = low ? 3 : 4, h = cl((ch - y0 - 26 - gap * (n - 1)) / n, 96, 190), use = (a) => a.filter((s) => { s.e.hidden = low && (s.id === 'planner' || s.id === 'news'); if (s.e.hidden) s.r = null; return !s.e.hidden; }), L = use(scrs.slice(0, 4)), Q = use(scrs.slice(4, 8)); if (desk) desk.more(low);      // a low window: three tall screens a side, Planner and News as buttons under the clock
+    walls.hidden = !wide; orbit.hidden = wide; if (!wide || !cw) return; const gap = 12, w = cl(cw * .225, 250, 340), top = 66, x1 = 26, low = ch < 830, hp = low ? 176 : 164, y0 = top + hp + gap, n = low ? 3 : 4, h = cl((ch - y0 - 26 - gap * (n - 1)) / n, 96, 190), use = (a) => a.filter((s) => { s.e.hidden = low && (s.id === 'planner' || s.id === 'news'); if (s.e.hidden) s.r = null; return !s.e.hidden; }), L = use(scrs.slice(0, 4)), Q = use(scrs.slice(4, 8)); R.style.setProperty('--wx', x1 + 'px'); R.style.setProperty('--ww', w + 'px'); R.style.setProperty('--wy', y0 + 'px'); if (desk) desk.more(low);      // a low window: three tall screens a side, Planner and News as buttons under the clock
      if (desk) [desk.left, desk.right].forEach((e, i) => Object.assign(e.style, { left: (i ? cw - x1 - w : x1) + 'px', top: top + 'px', width: w + 'px', height: hp + 'px' })), desk.slim(w < 285);
     [L, Q].forEach((col, side) => { const y = y0; col.forEach((s, i) => { s.r = { x: side ? cw - x1 - w : x1, y: y + i * (h + gap), w, h, side: side ? 1 : -1 }; Object.assign(s.e.style, { left: s.r.x + 'px', top: s.r.y + 'px', width: w + 'px', height: h + 'px' }); const key = `${s.sig}|${w | 0}|${h | 0}`; if (s.key !== key) { s.key = key; picture(s.c, s.scr, w, h, Math.min(2, K), 1, null, false); } }); });
   }
@@ -186,7 +186,7 @@ function mount(cv, opts = {}) {
     get frames() { return frames; }, get lost() { return false; }, get state() { return state; }, get front() { return front; }, get visual() { return visual; }, get reading() { return reading; }, get core() { return core; }, get sky() { return sky; }, get pc() { return pcNow; }, get parts() { return list; }, get stats() { const c = core && core.stats ? core.stats() : null; return { ms: Math.round(em * 10) / 10, dpr: K, frames, running: on, flat: !!c && !/^(on|loading)$/.test(c.three), core: c }; },
   };
   aim(); hang(); view.dataset.s = state; if (STILL) later(); else { draw(); go(); }
-  const tell = () => { if (core && pcNow) core.setStats(pcNow, wide, !wide && innerHeight <= 760); };
+  const tell = () => { if (core && pcNow) core.setStats({ ...pcNow, word: engine().toUpperCase() }, wide, !wide && innerHeight <= 760); }; for (const k of ['olympus:os', 'olympus:load']) addEventListener(k, () => tell());
   const ready = () => { core.setState(CORE[state]); tell(); if (!STILL && !on && core.hold) core.hold(true); };
   import('./reactor-scene.js?v=4').then((m) => { if (dead) return; sky = m.mountScene(view, coreBox); if (sky && !HOLD && Math.min(screen.width, screen.height) < 380) sky.quality(1); if (STILL || !on) later(); }).catch(() => { /* the flat sky stays */ });
   import('../jarvis/core-visual.js?v=9').then((m) => {
@@ -199,6 +199,9 @@ function mount(cv, opts = {}) {
   return room;
 }
 
+/** what is true about his engine when no computer answers: it is up inside this page, it wakes, or it is off */
+const engine = () => { const o = window.OS, l = window.OS_LOAD; return o ? (o.tools ? `${o.tools} abilities ready` : 'engine ready') : l && l.off ? 'engine off' : 'waking up'; };
+
 /* ------------------------------------------------------------------ the head-up lines: hello, the day, the market, two boxes with his numbers */
 function hud() {
   const h = D.getElementById('jh'), top = D.querySelector('#jhud .rm-top'); if (!h || !top) return; h.setAttribute('aria-label', 'JARVIS'); h.textContent = ''; h.append(el('small', '', 'OLYMPUS'), el('span', '', 'J.A.R.V.I.S.'));
@@ -207,7 +210,7 @@ function hud() {
   let ses = null, off = null, pc = null; const p0 = (v) => (v === null ? '--' : Math.round(v) + '%');
   const say = () => {
     const n = new Date(), f = (o) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...o }).format(n), hr = +f({ hour: 'numeric', hourCycle: 'h23' }); hi.textContent = ''; hi.append(el('b', '', hr >= 5 && hr < 12 ? 'Good morning' : hr >= 12 && hr < 18 ? 'Good afternoon' : 'Good evening'), ` · ${f({ weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '')} · ${f({ hour: 'numeric', minute: '2-digit' })}`);
-    if (innerWidth < 1021 && innerHeight <= 760) { hi.textContent = ''; hi.append(el('b', '', f({ hour: 'numeric', minute: '2-digit' })), !pc || !pc.asked ? '' : pc.on ? ` · CPU ${p0(pc.cpu)} · RAM ${p0(pc.ram)} · DISK ${p0(pc.disk)}` : ' · computer not connected'); return; }      // a short screen: the ring has no room for words, they stand here
+    if (innerWidth < 1021 && innerHeight <= 760) { hi.textContent = ''; hi.append(el('b', '', f({ hour: 'numeric', minute: '2-digit' })), !pc || !pc.asked ? '' : pc.on ? ` · CPU ${p0(pc.cpu)} · RAM ${p0(pc.ram)} · DISK ${p0(pc.disk)}` : ` · ${engine()}`); return; }      // a short screen: the ring has no room for words, they stand here
     if (ses && off) { try { hi.append(` · NQ ${ses(Date.now(), off).open ? 'open' : 'closed'}`); } catch (_) { /* no word on the market */ } }
   };
   const nums = () => {
@@ -216,7 +219,7 @@ function hud() {
     B.l.textContent = 'Bots'; B.v.textContent = b.big; B.s.textContent = b.sub; B.b.dataset.tone = b.tone;
     window.__rxNums = [{ id: 'payout', name: 'Funded 25K', big: a.big, sub: A.s.textContent, tone: A.b.dataset.tone }, { id: 'bots', name: 'Bots', big: b.big, sub: b.sub, tone: b.tone }]; dispatchEvent(new Event('rx:nums'));
   };
-  addEventListener('rx:pc', (e) => { pc = e.detail; say(); }); addEventListener('resize', say); say(); setInterval(say, 20e3); addEventListener('ren:data', () => setTimeout(nums, 0)); const wait = setInterval(() => { if (window.__jhud && window.__jhud.data) { clearInterval(wait); nums(); } }, 200);
+  addEventListener('rx:pc', (e) => { pc = e.detail; say(); }); for (const k of ['olympus:os', 'olympus:load']) addEventListener(k, () => say()); addEventListener('resize', say); say(); setInterval(say, 20e3); addEventListener('ren:data', () => setTimeout(nums, 0)); const wait = setInterval(() => { if (window.__jhud && window.__jhud.data) { clearInterval(wait); nums(); } }, 200);
   import('./live-screens.js?v=1').then((m) => { ses = m.session; return fetch('../nq/hubs/vol.json').then((r) => r.json()).then((v) => { off = m.daysOff(v); say(); }); }).catch(() => { /* the line stays without the market */ });
   const line = D.getElementById('jline'), fit = () => { line.dataset.long = line.textContent.length > 62 ? '1' : '0'; }; new MutationObserver(fit).observe(line, { childList: true, characterData: true, subtree: true }); fit();
   const form = D.getElementById('ask'), send = el('button', 'rx-send', 'SEND'); send.type = 'submit'; if (form) form.append(send);
