@@ -135,7 +135,7 @@ def formula(q):
     t = " " + q.lower().replace("×", "*").replace("÷", "/").replace("−", "-").replace(",", "") + " "; t = re.sub(r"[$€£]", "", t); t = re.sub(r"(\d+(?:\.\d+)?) ?(?:%|percent)(?: off| discount on) (\d+(?:\.\d+)?)", r"(\2*(1-\1/100))", t)
     t = re.sub(r"(\d+(?:\.\d+)?) ?(?:plus|and|\+|minus|less|-) ?(\d+(?:\.\d+)?) ?(?:%|percent)", lambda m: f"({m[1]}*(1{'-' if re.search('minus|less|-', m[0]) else '+'}{m[2]}/100))", t)
     for a, b in ((r"(\d+(?:\.\d+)?) ?(?:%|percent) (?:of|tip on|from|on) (\d+(?:\.\d+)?)", r"(\1/100*\2)"), (r"square root of (\d+(?:\.\d+)?)", r"(\1**0.5)"), (r"(\d+(?:\.\d+)?) squared", r"(\1**2)"), (r"\bhalf of (\d+(?:\.\d+)?)", r"(\1/2)"), (r"(\d+(?:\.\d+)?) ?k\b", r"(\1*1000)"), (r"\b(?:plus|and add)\b", "+"), (r"\bminus|less\b", "-"), (r"\b(?:times|multiplied by|x)\b", "*"), (r"\bsplit (\d+(?:\.\d+)?) (?:by|between|into|with)\b", r"\1 /"), (r"\b(?:divided by|over)\b", "/"), (r"\bto the power of\b|\^", "**"), (r"\b(?:dollars?|bucks|people|ways)\b", " ")): t = re.sub(a, b, t)
-    t = t.strip(" ?.="); return t if re.fullmatch(r"[\d\s.+*/()-]+", t) and re.search(r"\d\s*[)]?\s*[-+*/]", t) else None
+    t = re.sub(r"^the ", "", t.strip(" ?.=")); return t if re.fullmatch(r"[\d\s.+*/()-]+", t) and re.search(r"\d\s*[)]?\s*[-+*/]", t) else None
 @tool("sum", "Work out a sum", ME, "read", {"q": T}, need=["q"])
 def sum_(ctx, q):
     f = formula(q)

@@ -15,7 +15,7 @@ def put_task(title, due, why, key, **d): return store.put("task", {"title": titl
 # ------------------------------------------------------------------ the day
 @tool("day_make", "Put the important tasks of a day into real free time", PLAN, "write", {"when": T}, need=["when"], hear=[r"^(?:plan|build|make) (?:me )?(?:my |a plan for )?(?P<when>tomorrow|today|(?:mon|tues|wednes|thurs|fri|satur|sun)day)(?:'s (?:plan|day))?$"])
 def day_make(ctx, when):
-    note, now = A._need_calendar(), A._now(); w = clock.at(when, now); d = w.start.date(); lo, hi = max(A.clock_(d, "09:00"), now.timestamp()), A.clock_(d, "18:00"); E = [e for e in A.between(w.start, w.start + dt.timedelta(1)) if e["busy"] and not e["day"] and dt.date.fromtimestamp(e["at"]) == d]
+    note, now = A._need_calendar() if A._seen() or not open_() else " No calendar is read here, so I took the hours from nine to six as free.", A._now(); w = clock.at(when, now); d = w.start.date(); lo, hi = max(A.clock_(d, "09:00"), now.timestamp()), A.clock_(d, "18:00"); E = [e for e in A.between(w.start, w.start + dt.timedelta(1)) if e["busy"] and not e["day"] and dt.date.fromtimestamp(e["at"]) == d]
     over = [(a, b) for a, b in zip(E, E[1:]) if C.epoch(a["end"]) > b["at"]]; F = [[max(a, lo), min(b, hi)] for a, b in A.free(25, (d - now.date()).days + 1, weekend=True, gap=10) if b > lo and a < hi]; T_ = [t for t in rank(open_()) if not t["stuck"]]; out, left, most = [], [], 270
     for t in T_:
         n = min(D._size(t) or 45, 90); f = next((f for f in F if f[1] - f[0] >= n * 60), None)
