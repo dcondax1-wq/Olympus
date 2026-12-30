@@ -182,25 +182,37 @@ def records_compare(ctx, a="", b="", about=""):
 
 # ------------------------------------------------------------------ two versions of a page, and what he says about one of them
 def newest(s):
+    """the site there is most to say about: a change waits for him, then several versions, then the newest"""
     from agency.os import studio
-    p = studio.page_of(s); return p["rev"] < 2, -p["at"]
+    p = studio.page_of(s); return not store.find("decision", scope=s["scope"], client=s["client"], status="proposed", limit=1), p["rev"] < 2, -p["at"]
 def _site(site="", scope=""):
     from agency.os import studio
     s = store.get(site) if site else next((s for sc in ([scope] if scope else ["real", "sample"]) for s in sorted(store.find("site", scope=sc, limit=200), key=newest)), None)
     if not s or s["kind"] != "site": raise Refused("There is no website here yet. Say: load the sample clients, or start one for a client.", "bad_input")
     return studio, s
-@tool("pages_compare", "Show two versions of a page next to each other", AG, params={"site": T, "a": {"type": "integer", "minimum": 1}, "b": {"type": "integer", "minimum": 1}, "scope": {"type": "string", "enum": ["real", "sample", "test"]}}, hear=[r"^compare (?:the |both |my )?(?:last )?(?:two )?(?:web)?(?:site|page|website)(?:'s)? versions$", r"^(?:show|compare)(?: me)? (?:the )?(?:old|previous|last) (?:and|with|to|next to) (?:the )?(?:new|proposed) (?:page|website|version)$", r"^open the comparison room$"])
+def proposed(studio, s, d):
+    """(page, html) as they would be after his yes: made inside a transaction that is always taken back"""
+    outer = getattr(store._local, "touched", None); out = None
+    try:
+        store._local.touched = None
+        with store.db(): studio.decide(d["id"], True); x = studio.site_of(s["id"]); out = studio.page_of(x), studio.html(x["id"]); raise _Back
+    except _Back: return out
+    finally: store._local.touched = outer
+@tool("pages_compare", "Show two versions of a page next to each other, or the page now and the one a call proposes", AG, params={"site": T, "a": {"type": "integer", "minimum": 1}, "b": {"type": "integer", "minimum": 1}, "scope": {"type": "string", "enum": ["real", "sample", "test"]}}, hear=[r"^compare (?:the |both |my )?(?:last )?(?:two )?(?:web)?(?:site|page|website)(?:'s)? versions$", r"^(?:show|compare)(?: me)? (?:the )?(?:old|previous|last) (?:and|with|to|next to) (?:the )?(?:new|proposed) (?:page|website|version)$", r"^open the comparison room$"])
 def pages_compare(ctx, site="", a=None, b=None, scope=""):
     from agency.os import sections
-    studio, s = _site(site, scope); V = studio.versions(s["id"]); now = V[0]["rev"]; ok = s.get("approved"); b = b or now; a = a or (ok["rev"] if ok and ok["rev"] != b else next((v["rev"] for v in V if v["rev"] < b), b)); P = studio.page_of(s); A, B = studio.at_rev(P, a), studio.at_rev(P, b); two = {}
+    studio, s = _site(site, scope); V = studio.versions(s["id"]); now = V[0]["rev"]; ok = s.get("approved"); W = next(iter(store.find("decision", scope=s["scope"], client=s["client"], status="proposed", limit=1)), None) if a is None and b is None else None; P = studio.page_of(s); new = proposed(studio, s, W) if W else None
+    if new: a, b, A, B, HB = now, now + 1, P, *new
+    else: b = b or now; a = a or (ok["rev"] if ok and ok["rev"] != b else next((v["rev"] for v in V if v["rev"] < b), b)); A, B = studio.at_rev(P, a), studio.at_rev(P, b); HB = studio.html(s["id"], b)
+    two = {}
     for k, p in (("a", A), ("b", B)): two[k] = {x["id"]: {"n": i, "head": sections.fill(x.get("head") or x["type"], p["facts"]), "x": {f: sections.fill(v, p["facts"]) if isinstance(v, str) else v for f, v in flat({f: v for f, v in x.items() if f != "id"}).items()}} for i, x in enumerate(p["sections"])}
     C = []
     for id in dict.fromkeys([*two["b"], *two["a"]]):
         x, y = two["a"].get(id), two["b"].get(id); D = [{"field": d["field"], "was": d["was"], "now": d["now"], "picture": d["field"].startswith("image")} for d in diff((x or {}).get("x"), (y or {}).get("x")) if d["field"] not in ("unsure", "type")]
         if D or not x or not y: C.append({"section": id, "head": (y or x)["head"], "how": "new" if not x else "taken off" if not y else "changed", "changes": D if x and y else [], "picture": any(d["picture"] for d in D)})
-    n = [v for v in V if ok and v["rev"] > ok["rev"]]; stale = bool(ok and ok["rev"] != now); D2 = [c for c in C if ok and a == ok["rev"]]
-    return {"say": f"{s['title']}: version {a} next to version {b}. " + (f"{n_(len(C), 'section')} changed: {', '.join(c['head'] for c in C[:3])}." if C else "Nothing differs.") + (f" Your approval was for version {ok['rev']}. It does not count for version {now}" + (": a picture was replaced." if any(c["picture"] for c in D2) else ".") if stale else ""), "site": {"id": s["id"], "title": s["title"], "client": s["client"], "scope": s["scope"]}, "a": next(v for v in V if v["rev"] == a), "b": next(v for v in V if v["rev"] == b), "changed": C,
-            "versions": V[:30], "approved": ok and {"rev": ok["rev"], "at": ok["at"], "stale": stale}, "notes": [{"id": x["id"], "rev": x["rev_of"], "sections": x.get("sections") or [x.get("section")], "text": x["text"], "at": x["made"], "status": x.get("status")} for x in store.find("note", scope=s["scope"], client=s["client"], site=s["id"], limit=200) if x.get("rev_of")]}
+    stale = bool(ok and ok["rev"] != now); D2 = [c for c in C if ok and a == ok["rev"]]; row = lambda r: next((v for v in V if v["rev"] == r), None)
+    return {"say": (f"{s['title']}: the page now, next to the one the call asks for. " if new else f"{s['title']}: version {a} next to version {b}. ") + (f"{n_(len(C), 'section')} {'would change' if new else 'changed'}: {', '.join(c['head'] for c in C[:3])}." if C else "Nothing differs.") + (f" Your approval was for version {ok['rev']}. It does not count for version {now}" + (": a picture was replaced." if any(c["picture"] for c in D2) else ".") if stale else ""), "site": {"id": s["id"], "title": s["title"], "client": s["client"], "scope": s["scope"]}, "a": row(a), "b": row(b) or {"rev": b, "note": W["title"], "proposed": True}, "changed": C, "proposal": new and {"id": W["id"], "title": W["title"], "call": W.get("call")}, "html": {"a": studio.html(s["id"], a), "b": HB},
+            "sections": [{"id": x["id"], "head": two["b"][x["id"]]["head"]} for x in B["sections"]], "versions": V[:30], "approved": ok and {"rev": ok["rev"], "at": ok["at"], "stale": stale}, "notes": [{"id": x["id"], "rev": x["rev_of"], "sections": x.get("sections") or [x.get("section")], "text": x["text"], "at": x["made"], "status": x.get("status")} for x in store.find("note", scope=s["scope"], client=s["client"], site=s["id"], limit=200) if x.get("rev_of")]}
 
 
 @tool("page_note", "Say in plain words what to change on this version of a page; a new headline, text or button is put in at once as a new version", AG, "write", {"site": T, "rev": {"type": "integer", "minimum": 1}, "sections": {"type": "array"}, "text": {"type": "string", "maxLength": 2000}}, need=["site", "rev", "text"])
