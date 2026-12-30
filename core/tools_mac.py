@@ -287,6 +287,7 @@ def focus_status(ctx): r = focus(); n = r and max(0, int(r["ends"] - time.time()
 
 # --- a project's workspace and its approved checks (the project record itself: core/tools_org.py) -----------------------------------------------------------------------------------------------------------
 CHECKS = {"git status": ["git", "-c", "core.fsmonitor=false", "status", "--short", "--branch"], "olympus smoke": [sys.executable, "tests/smoke.py"], "python tests": [sys.executable, "-m", "unittest", "discover", "-s", "tests"], "node tests": ["node", "--test"], "npm test": ["npm", "test"], "npm build": ["npm", "run", "build"]}
+STARTS = ("npm dev", "npm start", "python app")          # core/tools_code.py starts these for a preview, after the same yes
 def project(name):
     L = {p.get("title") or p.get("name") or p["id"]: p for p in reversed(store.find("project", limit=500))}; return store.get(name) if name.startswith("project_") and store.get(name) else L[pick(name, L, "project")]
 def workspace(p):
@@ -302,9 +303,9 @@ def project_open(ctx, project):
     return {"say": f"{p.get('title')}: " + (", ".join(x for x in ("folder open" if f else "", f"{len(links)} links open" if links else "", f"{len(notes)} notes" if notes else "") if x) or "nothing saved for it yet") + ".", "project": p, "notes": notes}
 
 
-@tool("check_allow", "Allow a check to run in a project's folder", "Projects and coding", "ask", {"project": NAME, "check": {"type": "string", "enum": list(CHECKS)}}, need=["project", "check"])
-def check_allow(ctx, project, check):
-    p = globals()["project"](project); k = f"{p['id']}|{workspace(p)}|{check}"; store.meta("checks", sorted({k, *(store.meta("checks") or [])})); return {"say": f"{check} may run in {p['title']}."}          # tied to the folder: a project moved elsewhere has to be allowed again
+@tool("check_allow", "Allow a check to run in a project's folder", "Projects and coding", "ask", {"project": NAME, "check": {"type": "string", "enum": [*CHECKS, *STARTS]}, "sub": NAME}, need=["project", "check"])
+def check_allow(ctx, project, check, sub=""):
+    p = globals()["project"](project); k = f"{p['id']}|{inside(str(workspace(p) / sub)) if sub else workspace(p)}|{check}"; store.meta("checks", sorted({k, *(store.meta("checks") or [])})); return {"say": f"{check} may run in {p['title']}."}          # tied to the folder: a project moved elsewhere has to be allowed again
 
 
 @tool("check_run", "Run an allowed check in a project", "Projects and coding", "write", {"project": NAME, "check": {"type": "string", "enum": list(CHECKS)}}, need=["project", "check"], hear=[rf"run (?:the )?(?P<check>{'|'.join(CHECKS)}) (?:in|on|for) (?P<project>.+)"])
