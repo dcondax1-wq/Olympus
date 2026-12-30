@@ -120,7 +120,7 @@ def work(clock=time.time, quick=False):
         elif out["kind"] == "stopped": x.update(status="todo", tries=x["tries"] - 1)
         elif out["kind"] == "denied": x.update(status="skipped", why=out["say"])
         else: _fail(x, out["say"], now, again=out["kind"] == "failed")
-        if out["ok"] and out.get("add"): x["out"].pop("add", None); m["steps"] += [{**a, "by": s["by"]} for a in out["add"]]             # a look at the results asked for more: checked in core/planner.py
+        if out["ok"] and out.get("add"): add = out.pop("add"); m["steps"] += [{**a, "by": s["by"]} for a in add]             # a look at the results asked for more: checked in core/planner.py
         elif out["ok"] and (s["tool"] == "plan_look" or m.get("plain") and out.get("answer")): _save(m, answer=out.get("answer") or out["say"])          # this step sums it up
         _save(m, steps=m["steps"])
     return True

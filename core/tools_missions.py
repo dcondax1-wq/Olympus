@@ -272,6 +272,13 @@ def project_note(ctx, project, text, source=""):
     p = one("project", project); n = store.put("note", {"title": text[:80], "text": text, "project": p["id"]}, key=f"{p['id']}:{source}:{text[:60]}" if source else None, client=p["client"], source=source or ctx["mission"] or "said", by=ctx["agent"]); store.link(n["id"], p["id"], "in"); [store.link(n["id"], source, "from")] if store.get(source) else None; return {"say": f"Noted in {p['title']}.", "record": n}
 
 
+@tool("note_write", "Write a note: his own words, in a project or on their own", "Missions and memory", "write", {"text": T, "project": T, "title": T}, need=["text"],
+      hear=[r"^(?:take|make|write|add|new|start) ?(?:me )?(?:a |an )?(?:new )?(?:quick )?note(?: (?:for|in|to) (?:the |my )?(?P<project>[^:,]+?)(?: project)?)?(?:: ?|,? (?:that |saying )(?!me\b))(?P<text>.+)$", r"^(?:write|jot) (?:this |that )?down(?:: ?| that )(?P<text>.+)$", r"^(?:write|jot) (?:this |that )?down (?P<text>(?!(?:the|all|every|each|what|which|who|how|where|my|his|her|their|our)\b).+)$"])
+def note_write(ctx, text, project="", title=""):
+    p = one("project", project) if project else context.project(); n = store.put("note", {"title": (title or re.split(r"(?<=[.!?])\s|\n", text.strip())[0])[:80], "text": text.strip(), **({"project": p["id"]} if p else {})}, client=(p or {}).get("client", ""), source=ctx["mission"] or "said", by="owner" if not ctx["mission"] else ctx["agent"]); p and store.link(n["id"], p["id"], "in")
+    return {"say": f"Written down{' in ' + p['title'] if p else ''}: {n['title']}{'' if n['title'][-1:] in '.!?' else '.'}", "note": n}
+
+
 @tool("quiet_hours", "Keep small news quiet at night; a real alarm still comes through", PLAN, "write", {"on": {"type": "boolean"}, "from_": T, "to": T}, hear=[r"^keep (?:the )?(?:non-?urgent|small|normal|unimportant) (?:jobs|news|things|messages|notifications) quiet (?:over ?night|at night|while i sleep)[.!]?$", r"^(?:quiet hours|do not disturb)(?: from (?P<from_>[\w: ]+?) (?:to|until) (?P<to>[\w: ]+?))?[.!]?$"])
 def quiet_hours(ctx, on=True, from_="", to=""):
     a, b = (when(f"at {x}" if re.fullmatch(r"\d+", x) else x) if x else None for x in (from_, to)); q = {"from": f"{a:%H:%M}" if a else "22:00", "to": f"{b:%H:%M}" if b else "07:00"} if on else None; store.meta("quiet", q)

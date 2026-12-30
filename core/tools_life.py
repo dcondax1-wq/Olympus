@@ -28,7 +28,7 @@ def day_make(ctx, when):
 @tool("day_brief", "The day in one look: what comes first and why, each with the record it is from; what could not be read is said", PLAN, "read", {}, hear=[r"^(?:brief me|give me a brief(?:ing)?) (?:on|about|for) (?:today|my day|the day)$", r"^what matters(?: most)? today$", r"^(?:what does|how does) my day look(?: like)?$"])
 def day_brief(ctx):
     rows, gaps, E = [], [], []; now = A._now()
-    try: note = A._need_calendar(); E = [e for e in A.between(now, now.replace(hour=23, minute=59)) if e["busy"]]; gaps += [note.strip()] if note else []
+    try: note = A._need_calendar(); E = [e for e in A.between(now, max(now.replace(hour=23, minute=59), now + dt.timedelta(hours=8))) if e["busy"]]; gaps += [note.strip()] if note else []
     except Refused: gaps.append("The calendar is not connected, so I do not know your appointments.")
     T_ = [t for t in rank(open_()) if t["urgent"] >= 40 or t["because"]][:5]; mail = [t for t in store.find("thread", scope="real", limit=2000) if t.get("state") == "waiting for you"][:3]; now_ = time.time(); bad = [r["name"] for r in C.rows() if r["state"] in ("expired", "error")]
     rows += [{"title": e["title"], "when": e["at"], "why": f"at {hm(e['at'])}" if not e["day"] else "all day", "from": e["id"], "kind": "event", "points": 90 if 0 <= e["at"] - now_ < 2 * 3600 else 30} for e in E] + [{"title": t["title"], "why": ", ".join(t["because"]) + (f"; {t['stuck'][1]}" if t["stuck"] else ""), "from": t["id"], "source": t["source"], "kind": "task", "points": t["points"]} for t in T_] + [{"title": t["title"], "why": f"{t['msgs'][-1].get('name') or 'somebody'} waits for an answer", "from": t["id"], "kind": "thread", "points": 45} for t in mail]

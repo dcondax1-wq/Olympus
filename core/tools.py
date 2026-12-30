@@ -94,6 +94,11 @@ def match(text, first=False):
     return best and best[1:]
 
 
+def half(text, name):
+    """does this tool's pattern only touch a corner of the sentence? "which of my tasks could i hand to somebody, and why" is more than "show my tasks" """
+    text = POLITE.sub("", text).rstrip(" .!?"); m = max((m for h in [*TOOLS[name]["hear"], *ALSO.get(name, [])] if (m := h.search(text))), key=lambda m: len(m[0]), default=None); return bool(m) and len(re.findall(r"\w+", text[:m.start()] + " " + text[m.end():])) >= max(4, len(re.findall(r"\w+", m[0])))
+
+
 def whole(text, i):
     """is place i of the sentence a word a tool's own pattern names (not free text it swallows)? Then "find my next call and open the brief" is one command, not two"""
     return any((m := h.fullmatch(text)) and not any(m.start(g) <= i < m.end(g) for g in loose(h) if m[g]) for t in TOOLS.values() for h in [*t["hear"], *ALSO.get(t["name"], [])])
