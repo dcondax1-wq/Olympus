@@ -25,14 +25,14 @@ function reach(OS) {
 /** asked in the first seconds, while the engine still wakes up: what the page cannot answer by itself waits for the engine instead of ending in "that is not in your files" */
 let up; const awake = new Promise((ok) => { up = ok; });
 async function early() {
-  const { GAVE_UP } = await import('./jarvis-plus.js?v=10'), J = W.JARVIS_SMART || await new Promise((ok) => addEventListener('jarvis:smart', () => ok(W.JARVIS_SMART), { once: true })); if (J.plus || W.OS) return; const was = J.ask;
+  const { GAVE_UP } = await import('./jarvis-plus.js?v=11'), J = W.JARVIS_SMART || await new Promise((ok) => addEventListener('jarvis:smart', () => ok(W.JARVIS_SMART), { once: true })); if (J.plus || W.OS) return; const was = J.ask;
   J.ask = async (t, op = {}) => { const p = await was.call(J, t, op); if (!GAVE_UP(String(t || ''), p)) return p; const s = 'Waking up, a few seconds'; dispatchEvent(new CustomEvent('jarvis:step', { detail: { text: s } })); const plus = await Promise.race([awake, new Promise((ok) => setTimeout(ok, 30000))]); return plus ? plus.ask(t, op) : p; };
   J.asleep = () => { J.ask = was; delete J.asleep; };
 }
 async function start() {
   if (W.OLYMPUS_KEY || W.OS) return; hear((m) => { if (m.ev === 'load') tell({ part: m.part, text: m.text }); if (m.ev === 'up') tell({ part: 1, up: true, ms: m.ms }); });
   early().catch(() => {}); const OS = await pocket(); if (!OS) { tell({ part: 1, off: true }); up(null); return; }
-  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=10'), J = W.JARVIS_SMART; if (J && J.asleep) J.asleep(); up(await m.mount(W.JHOME, OS));
+  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=11'), J = W.JARVIS_SMART; if (J && J.asleep) J.asleep(); up(await m.mount(W.JHOME, OS));
 }
 const soon = () => (W.requestIdleCallback ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 900));
 if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });

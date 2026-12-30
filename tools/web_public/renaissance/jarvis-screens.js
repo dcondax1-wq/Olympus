@@ -195,8 +195,8 @@ export function attach(room, o = {}) {
   let list = order(base.slice()), dead = false, busy = null, tm = 0, qd = 0; const D = { get list() { return list; }, say: (id) => (list.find((x) => x.id === id) || {}).say || '' }; const wait = list.map((b) => ({ ...b, draw: b.id === 'personal' ? b.draw : (g, w, h, t, d, big) => { const I = ink(g); head(I, w, b.id === 'news' && !big ? 'News' : b.name, '', big); I.text('reading', big ? 18 : 15, big ? 70 : 62, 15, 'r', .5); }, float: undefined })); list = wait;
   const hang = () => { qd = 0; if (!dead) room.screens(order(list)); }, soon = () => { if (!qd) qd = setTimeout(hang, 60); };
   D.refresh = () => { if (busy) return busy; const R = reader(o); return (busy = Promise.all(base.map((b) => one(R, b).then((s) => { if (dead) return; list = list.map((x) => (x.id === s.id ? s : x)); soon(); }))).then(() => { busy = null; clearTimeout(qd); hang(); return order(list); }, () => { busy = null; return list; })); };
-  const wake = () => { if (!document.hidden) D.refresh(); }; hang(); D.ready = D.refresh(); tm = setInterval(wake, 3e5); addEventListener('ren:data', wake); addEventListener('storage', wake); document.addEventListener('visibilitychange', wake);
-  D.stop = () => { dead = true; clearInterval(tm); removeEventListener('ren:data', wake); removeEventListener('storage', wake); document.removeEventListener('visibilitychange', wake); }; return D;
+  const wake = () => { if (!document.hidden) D.refresh(); }; hang(); D.ready = D.refresh(); tm = setInterval(wake, 3e5); addEventListener('ren:data', wake); addEventListener('storage', wake); addEventListener('olympus:list', wake); document.addEventListener('visibilitychange', wake);
+  D.stop = () => { dead = true; clearInterval(tm); removeEventListener('ren:data', wake); removeEventListener('storage', wake); removeEventListener('olympus:list', wake); document.removeEventListener('visibilitychange', wake); }; return D;
 }
 export default screens;
 
