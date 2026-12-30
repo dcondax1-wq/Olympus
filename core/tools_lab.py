@@ -53,3 +53,102 @@ def whatif_save(ctx, values, by="", title=""):
     r = whatif(ctx, values, by); x = r["result"]; L = [f"- {FIELD[k][0]}: {'not known' if v is None else f'{v:,.10g}'} ({r['why'][k]})" for k, v in r["values"].items()]
     e = store.put("plan_if", {"title": title or f"Plan until {nice_day(dt.date.fromisoformat(r['by']))}", "status": "approved", "values": r["values"], "why": r["why"], "by_day": r["by"], "result": x, "note": "A what-if he approved as the plan. Not income.", "text": "\n".join(["This is a plan, not money that came in.", "", f"Jobs: about {x['jobs']:g}", f"If all of it happens: {money(x['income'])}", f"Stays after outside costs: {'not known, a cost is missing' if x['stays'] is None else money(x['stays'])}", "", "It stands on:", *L])}, key="plan-if", by="owner", source="said")
     return {"say": f"Kept as the plan until {nice_day(dt.date.fromisoformat(r['by']))}, version {e['rev']}. It counts as a plan, never as income." + (f" Only assumed in it: {', '.join(r['assumed']).lower()}." if r["assumed"] else ""), "plan": e}
+
+
+# ------------------------------------------------------------------ X12: said once, used everywhere
+VIEWS = {"checklist": "Checklist", "outline": "Presentation outline", "mail": "Email", "request": "Website change request"}
+SAME = {"launch date": "Launch", "go live": "Launch", "goes live": "Launch", "live": "Launch", "due": "Deadline", "budget": "Price", "cost": "Price", "business": "Client", "company": "Client", "name": "Client", "contact person": "Contact", "tel": "Phone", "opening hours": "Hours", "domain": "Web address", "website": "Web address"}
+LABEL = re.compile(r"^[-*\s]*([A-Za-z][A-Za-z /]{1,28}?)\s*:\s+(\S.*)$"); WANT = re.compile(r"\b(?:wants?|needs?|like|add|build|must|should|include|change|remove|replace|show|page|form|shop|booking|gallery|photos?|headline|button|translat\w*)\b", re.I)
+def facts_in(t):
+    """([{name, value, sure, other}], [what they want]): labelled lines first, then dates and prices in the sentences. Two different values for one thing stay open"""
+    from .tools_docs import dates, sents
+    F, W = {}, []
+    def add(n, v):
+        n = SAME.get(n.lower(), n[0].upper() + n[1:].lower()); v = v.strip(" .;"); f = F.get(n)
+        if not f: F[n] = {"name": n, "value": v, "other": []}
+        elif v.lower() != f["value"].lower() and v not in f["other"]: f["other"].append(v)
+    for l in t.split("\n"):
+        if m := LABEL.match(l): add(m[1], m[2]); continue
+        for s in sents(l):
+            for ev, _, w, _ in dates(s): ev != "date" and add(ev, w)
+            if m := re.search(r"[$€£] ?\d[\d,.]*\d|[$€£] ?\d", s): add("Price", m[0])
+            if WANT.search(s): W.append(re.sub(r"^(?:and |also |they |we |i )?(?:would )?(?:wants?|needs?|like) (?:to (?:have )?)?", "", s.strip(" .-*"), flags=re.I))
+    return [{**f, "sure": not f["other"]} for f in F.values()], [w[0].upper() + w[1:] for w in dict.fromkeys(W) if w][:12]
+def drawn(view, F, W):
+    """one view of the same facts, one fact to a line, so that a changed fact changes exactly its lines"""
+    V = {f["name"]: f["value"] if f["sure"] else f"[Decide: {' or '.join([f['value'], *f['other']])}]" for f in F}; who = V.get("Client", "the client"); first = (V.get("Contact") or "").split(" ")[0]; rest = [(k, v) for k, v in V.items() if k not in ("Client", "Contact")]
+    if view == "checklist": L = [f"To do for {who}", "", *[f"- [ ] {w}" for w in W], *[f"- [ ] Check: {k} is {v}" for k, v in rest], "- [ ] Show it and get a written yes"]
+    elif view == "outline": L = [f"1. {who}: what this is about", *[f"   - {w}" for w in W[:3]], "2. What we change", *[f"   - {w}" for w in W[3:] or W[:1]], "3. The numbers", *[f"   - {k}: {v}" for k, v in rest], "4. What we need from you", "   - Words, pictures and one person who decides", "5. The next step"]
+    elif view == "mail": L = [f"Hi{' ' + first if first else ''},", "", "This is how I understood it. Please correct me where I am wrong.", "", *[f"- {w}" for w in W], *[f"- {k}: {v}" for k, v in rest], "", "If this is right, a short yes is enough and I start."]
+    else: L = [f"Website change request for {who}", "", "Change:", *[f"{i}. {w}" for i, w in enumerate(W, 1)], "", "Facts to use word for word:", *[f"- {k}: {v}" for k, v in V.items()], "", "Done when every change is on the page and works on a phone."]
+    return "\n".join(L)
+def merged(old, new, mine, was="", now=""):
+    """the new facts put into his text line by line: (text, [{his, new}] he must decide). His lines stay; inside a line he rewrote only the fact itself is exchanged"""
+    import difflib as df
+    a, b, m = old.split("\n"), new.split("\n"), mine.split("\n")
+    if old == mine: return new, []
+    at, near = {}, {}                                                        # where an old line stands in his text, or what he made of it
+    for tag, i, i2, j, j2 in df.SequenceMatcher(None, a, m, False).get_opcodes():
+        for k in range(i, i2):
+            if tag == "equal": at[k] = j + k - i
+            elif tag == "replace" and j + k - i < j2: near[k] = j + k - i
+    put, ask = {}, []
+    for tag, i, i2, j, j2 in df.SequenceMatcher(None, a, b, False).get_opcodes():
+        if tag == "equal": continue
+        fresh = b[j:j2]
+        for n, k in enumerate(range(i, i2)):
+            nw = fresh[n:n + 1] if k < i2 - 1 else fresh[n:]
+            if k in at: put[at[k]] = nw
+            elif k in near and nw:
+                h = m[near[k]]
+                if was and was in h: put[near[k]] = [h.replace(was, now)]
+                elif not (now and now in h): ask.append({"his": h, "new": nw[0]})
+            elif nw and now and any(now in x for x in nw): ask.append({"his": "", "new": nw[0]})
+        if tag == "insert": p = next((at[k] for k in range(i - 1, -1, -1) if k in at), len(m) - 1); put[p] = [*put.get(p, [m[p]]), *fresh]
+    return "\n".join(x for k, l in enumerate(m) for x in (put[k] if k in put else [l])), ask
+def body(d): return d.get("body") or d.get("text") or ""
+def anew(kind, data, **k):
+    """a new record, also where one with this key was thrown away before: nothing of the old one stays in it"""
+    r = store.put(kind, data, **k); return store.put(kind, data, id=r["id"], by=k.get("by", "jarvis"))
+def bundle(q=""):
+    r = store.get(q) if q else None; r = r if r and r["kind"] == "bundle" else store.get(store.meta("bundle_now") or "") or next(iter(store.find("bundle", scope="real", limit=1)), None)
+    if not r or r.get("gone"): raise Refused("No brief is in use yet. Open one and say: use this brief everywhere.", "bad_input")
+    return r
+def shown(r, **more):
+    D_ = {v: store.get(i) for v, i in r["views"].items()}; return {"bundle": {"id": r["id"], "title": r["title"], "facts": r["facts"]}, "views": [{"view": v, "name": VIEWS[v], "id": d["id"], "text": body(d), "yours": body(d) != d.get("drawn"), "ask": d.get("ask") or []} for v, d in D_.items() if d and not d.get("gone")], **more}
+@tool("brief_everywhere", "Turn one brief into a checklist, a presentation outline, an email draft and a website change request that share the same facts", AG, "write", {"brief": {"type": "string", "maxLength": 20000}}, hear=[r"^use (?P<brief>(?:this|the|that|my) (?:brief|notes?|call|e?-?mail|request))(?: result)? everywhere$", r"^(?:turn|make) (?P<brief>(?:this|the|that|my) (?:brief|notes?|call|e?-?mail|request)) into (?:everything|all (?:the )?(?:views|forms|papers)|an? checklist,? .*(?:outline|mail|request).*)$"])
+def brief_everywhere(ctx, brief="this one"):
+    from .tools_sales import brief_text
+    t, src = brief_text("this one" if len(brief.split()) < 6 else brief)
+    if (src or {}).get("drawn") and (mine := next((b for b in store.find("bundle", scope="real", limit=500) if src["id"] in b["views"].values()), None)): store.meta("bundle_now", mine["id"]); return {"say": f"{mine['title']} is already in use, with your edits. Change a fact and I show what it touches.", **shown(mine)}
+    F, W = facts_in(t)
+    if not F and not W: raise Refused("I read it and found no fact and no wish in it, so there is nothing to build from.", "bad_input")
+    who = next((f["value"] for f in F if f["name"] == "Client"), "") or missions.name(src or {}) or "the client"; c = (src or {}).get("client", ""); key = (src or {}).get("id") or store.new_id("b"); old = next((r for r in store.find("bundle", scope="real", limit=500) if r["key"] == key), None)
+    if old: store.meta("bundle_now", old["id"]); return {"say": f"The brief for {who} is already in use, with your edits. Change a fact and I show what it touches.", **shown(old)}
+    ids = {}
+    for v, name in VIEWS.items(): x = drawn(v, F, W); ids[v] = anew("draft", {"title": f"{name} for {who}", "type": v, "status": "draft", "drawn": x, **({"body": x, "subject": f"Your website, as I understood it", "to": next((f["value"] for f in F if f["name"].lower() in ("email", "mail")), "")} if v == "mail" else {"text": x})}, key=f"view:{v}:{key}", client=c, by=ctx["agent"], source="brief")["id"]
+    r = anew("bundle", {"title": f"Brief for {who}", "facts": F, "wants": W, "views": ids}, key=key, client=c, source=key if src else "said", by=ctx["agent"]); store.meta("bundle_now", r["id"]); src and store.link(r["id"], src["id"], "from"); open_ = [f for f in F if not f["sure"]]
+    return {"say": f"One brief, four papers for {who}: a checklist, a presentation outline, an email draft and a website change request. They share {n_(len(F), 'fact')}. " + "".join(f"{f['name']} contradicts itself: {' or '.join([f['value'], *f['other']])}. Decide it once. " for f in open_) + "Nothing is sent.", **shown(r)}
+@tool("fact_everywhere", "Change one confirmed fact and see every paper it touches before anything is written; his own edits stay", AG, "write", {"id": T, "name": T, "value": {**T, "maxLength": 300}, "save": {"type": "boolean"}}, need=["name", "value"], hear=[r"^(?:change|set|update|correct) the (?P<name>[\w ]+?) to (?P<value>.+?) everywhere$"])
+def fact_everywhere(ctx, name, value, id="", save=False):
+    r = bundle(id); n = SAME.get(name.lower().strip(), name.strip()); f = next((f for f in r["facts"] if f["name"].lower() == n.lower()), None); value = value.strip()
+    if not value: raise Refused("A fact needs a value.", "bad_input")
+    if not f: raise Refused(f"\"{n}\" is not one of the facts: {', '.join(x['name'] for x in r['facts'])}.", "bad_input")
+    if f["value"] == value and f["sure"]: return {"say": f"{f['name']} already is {value}. Nothing changes.", **shown(r, touched=[])}
+    F = [{**x, "value": value, "other": [], "sure": True, "by": "you"} if x is f else x for x in r["facts"]]; was = f["value"] if f["sure"] else f"[Decide: {' or '.join([f['value'], *f['other']])}]"; hit = []
+    for v, i in r["views"].items():
+        d = store.get(i)
+        if not d or d.get("gone"): continue
+        new = drawn(v, F, r["wants"]); 
+        if new == d.get("drawn"): continue
+        t, ask = merged(d.get("drawn") or "", new, body(d), was, value); hit.append({"view": v, "name": VIEWS[v], "id": i, "was": body(d), "now": t, "yours": body(d) != d.get("drawn"), "ask": ask})
+        if save: store.put("draft", {"drawn": new, "body" if d.get("body") else "text": t, "ask": [*(a for a in d.get("ask") or [] if a["his"] in t), *ask]}, id=i, by=ctx["agent"])
+    ask = sum(len(h["ask"]) for h in hit); names = ", ".join(h["name"].lower() for h in hit); kept = sum(h["yours"] for h in hit)
+    if save: r = store.put("bundle", {"facts": F}, id=r["id"], by="owner")
+    return {"say": (f"{f['name']} is {value} now, in {names}. " if save else f"{f['name']}: {was} would become {value}. It touches {names}. Nothing is changed yet. " if hit else f"{f['name']} would become {value}. No paper speaks about it. ") + (f"Your own words in {kept} of them stay. " if kept else "") + (f"In {n_(ask, 'place')} you had written something else: you decide." if ask else ""), **shown(r), "touched": hit, "change": {"name": f["name"], "was": was, "now": value}, "saved": bool(save)}
+@tool("fact_pick", "Where he had written something else: keep his line or take the new one", AG, "write", {"draft": T, "line": T, "take": {"type": "string", "enum": ["mine", "new"]}}, need=["draft", "line", "take"])
+def fact_pick(ctx, draft, line, take):
+    d = store.get(draft); a = next((x for x in (d or {}).get("ask") or [] if x["new"] == line), None)
+    if not a: raise Refused("That is decided already.", "bad_input")
+    t = body(d); t = t if take == "mine" else t.replace(a["his"], a["new"], 1) if a["his"] and a["his"] in t else t + "\n" + a["new"]
+    store.put("draft", {"body" if d.get("body") else "text": t, "ask": [x for x in d["ask"] if x is not a]}, id=draft, by="owner"); return {"say": "Your line stays." if take == "mine" else "The new line is in.", **shown(bundle())}
