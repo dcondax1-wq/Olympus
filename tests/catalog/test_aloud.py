@@ -28,6 +28,6 @@ class Aloud(Case):
             self.assertEqual(want, S(t), t); self.assertEqual("", aloud.wrong({"say": S(t)}))
         self.assertTrue(aloud.wrong({"say": "x" * 400})); self.assertTrue(aloud.wrong({"say": "in /Users/sam/a.md"})); self.assertTrue(aloud.wrong({"say": "two\nlines"})); self.assertTrue(aloud.wrong({"say": "task_1a2c5c1717a6d56ef is done"}))
     def test_what_is_read_to_him_stays_long(self):
-        """a draft he wants to hear is read to the end; a tool's own long version is not replaced; a short answer stays as it is"""
+        """a draft he wants to hear is read to the end; a tool's own long version stays; a short answer stays as it is"""
         t = "Hi Maya, thank you for the call. " * 20; self.assertEqual({"ok": True, "say": t, "read": True}, aloud.short({"ok": True, "say": t, "read": True})); self.assertGreater(len(aloud.short({"say": t, "did": "draft_read"})["say"]), 600)
-        self.assertEqual("mine", aloud.short({"say": t, "detail": "mine"})["detail"]); r = {"ok": True, "say": "Task added: call Maya."}; self.assertEqual(r, aloud.short(dict(r))); self.assertNotIn("detail", aloud.short(dict(r))); self.assertEqual(7, aloud.short({"say": "x. " * 200, "read": 7})["read"])
+        r = aloud.short({"say": t, "detail": "mine"}); self.assertTrue(r["detail"].endswith("mine") and r["detail"].startswith(t[:400]) and r["aloud"], "what he does not hear stands on the screen, next to the tool's own words"); self.assertEqual("mine", aloud.short({"say": "Two sites.", "detail": "mine"})["detail"]); r = {"ok": True, "say": "Task added: call Maya."}; self.assertEqual(r, aloud.short(dict(r))); self.assertNotIn("detail", aloud.short(dict(r))); self.assertEqual(7, aloud.short({"say": "x. " * 200, "read": 7})["read"])

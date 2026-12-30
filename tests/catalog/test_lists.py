@@ -64,6 +64,9 @@ class Lists(Case):
         with mock.patch.object(brain, "claude_ready", lambda *a: False):
             r = self.ok(say("Write a cold email to a dentist")); self.assertIn("[one real thing you saw", r["text"]); self.assertIn("no more mail", r["text"]); self.assertFalse(store.get(r["draft"])["sent"])
             self.ok(say("What do I say when they say it's too expensive?"), "Compared to what"); self.ok(say("What should I say if they say they already have a website"), "on your phone"); self.ok(say("What do I say when they say my cat is purple"), "have to be different")
+    def test_first_post(self):
+        with mock.patch.object(brain, "claude_ready", lambda *a: False):
+            r = self.ok(say("Write a caption for a photo of my dog")); self.assertTrue(r["text"].startswith("My dog. [Where")); self.assertIn(r["text"], r["detail"]); self.assertNotIn("Tomorrow", self.ok(say("Make a post for tomorrow"))["text"]); self.assertIn("get wrong", self.ok(say("Write a post about bread"))["text"])
     def test_end_my_day_stops_no_job(self):
         J = [s["id"] for s in store.find("schedule", limit=200) if s.get("on")] or [store.put("schedule", {"title": "Agency day", "on": True, "when": {"every": "day", "at": "08:00"}})["id"]]; store.put("schedule", {"title": "Agency day", "on": True, "when": {"every": "day", "at": "08:00"}}, key="t:agency")
         r = self.ok(say("End my day")); self.assertEqual("day_close", r["did"]); self.assertTrue(all(store.get(i)["on"] for i in J)); self.assertTrue(all(s["on"] for s in get("schedule") if s["title"] == "Agency day"))
