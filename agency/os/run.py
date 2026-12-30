@@ -212,6 +212,7 @@ def saw(url, bad=True, now=None): d = url.split("//")[1].strip("/").removeprefix
 
 
 def _replay():
+    if not os.environ.get("OLYMPUS_HOME") or store.find(limit=1): raise SystemExit("The replay needs an empty throw-away folder: use replay(), never the real records.")
     out, clock = [], [time.mktime((2027, 1, 4, 5, 0, 0, 0, 0, -1))]; now = lambda: clock[0]; case = lambda c, ok, s: out.append({"case": c, "ok": bool(ok), "saw": s})
     store.put("profile", {**L.defaults(), "name": "Sample Studio", "your_name": "Sam", "email": "sam@studio.example", "postal_address": "PO Box 0, Sampletown"}, key="agency"); src = {"sample": lambda p: ([shop(n) for n in (1, 2, 3)], "2027-01-04")}; kw = {"scope": "test", "sources": src, "look": lambda u: saw(u, now=now()), "inbox": lambda: []}
     run(clock=now, **kw); lead = L.board("test")[0]; L.add_alive(lead["id"], "https://list.example/1", 40, 4.9, L.iso(now(), True), L.iso(now(), True)); d = mail.write(lead["id"], now=now()); mail.approve([[d["id"], d["stamp"]]], now()); late = mail.Box("late"); d = mail.deliver(d["id"], late, now())

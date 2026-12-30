@@ -103,11 +103,16 @@ def live_map(p):
 SOURCES = {"pool": pool, "map": live_map}
 
 
+def _days(day):
+    try: return (dt.date.today() - dt.date.fromisoformat(day)).days
+    except ValueError: return 0
+
+
 def discover(p=None, sources=None):
     """every wanted business from every source that is on, folded into one row each -> (rows nearest first, what each source gave)"""
     p = p or profile(); all_rows, said = [], []
-    for name, fn in (sources or {k: v for k, v in SOURCES.items() if p["sources"].get(k)}).items():
-        try: rows, as_of = fn(p); mine = [r for r in rows if wanted(r, p)]; all_rows += [{**r, "from": name, "as_of": as_of} for r in mine]; said.append({"source": name, "rows": len(rows), "wanted": len(mine), "as_of": as_of})
+    for name, fn in (sources or {k: v for k, v in SOURCES.items() if p["sources"].get(k, True)}).items():
+        try: rows, as_of = fn(p); mine = [r for r in rows if wanted(r, p)]; all_rows += [{**r, "from": name, "as_of": as_of} for r in mine]; said.append({"source": name, "rows": len(rows), "wanted": len(mine), "as_of": as_of, **({"stale": f"this list is from {as_of}"} if _days(as_of) > 30 else {})})
         except Exception as e: said.append({"source": name, "rows": 0, "wanted": 0, "refused": store.clean(f"{type(e).__name__}: {e}")[:160]})
     all_rows.sort(key=lambda r: r["as_of"], reverse=True); rows, folded = B.dedupe(all_rows)
     return sorted(rows, key=lambda r: (r["miles"], r["id"])), {"sources": said, "same twice": folded}

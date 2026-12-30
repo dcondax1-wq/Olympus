@@ -103,7 +103,7 @@ def write(lead_id, step="first", subject=None, text=None, due="", by=L.WHO, now=
     s, t = words(lead, step, ev); custom = old and old.get("custom") and text is None and not old.get("stale")
     data = {"lead": lead_id, "step": step, "to": L.norm((lead.get("route") or {}).get("value")), "evidence": [e["id"] for e in ev], "preview": next((x["id"] for x in store.linked(lead_id, "preview", "site")), ""), "stale": "", "status": old["status"] if old else "blocked", **more}
     if due: data["due"] = due
-    if not custom: data |= {"title": f"Email to {lead['name']}", "subject": subject or s, "text": (text.rstrip() + ("" if NO in text else sign()[1])) if text else t, "custom": bool(text)}
+    if not custom: data |= {"title": f"Email to {lead['name']}", "subject": subject or (old and old.get("custom") and not old.get("stale") and old["subject"]) or s, "text": (text.rstrip() + ("" if NO in text else sign()[1])) if text else t, "custom": bool(text)}
     if not (old or data["text"]): return None
     d = store.put("draft", data, id=old["id"] if old else None, key=f"{lead_id}:{step}", scope=lead["scope"], source=lead_id, by=by); store.link(d["id"], lead_id, "for")
     for e in ev: store.link(d["id"], e["id"], "uses")
