@@ -735,6 +735,10 @@ def run_b(br, url):
     a = ask("anything")
     check("h. brain.js answers with getFacts() (market, live, apps) and its cards show", a.startswith("STUB NQ market") and "room 1105.6" in a
           and "zenith,planner,kalshi,stubapp" in a and "Stub card" in p.text_content("#talk"), a)
+    try:                                               # it rests once the answer has been spoken, a few seconds later
+        p.wait_for_function("window.__coreStates[window.__coreStates.length - 1] === 'idle'", timeout=12000, polling=100)
+    except Exception:                                  # noqa: BLE001 - reported below
+        pass
     states = p.evaluate("window.__coreStates")
     check("h. the centerpiece follows the conversation (thinking, then idle)", "thinking" in states and states[-1] == "idle", states)
     a2 = ask("open planner")

@@ -81,6 +81,7 @@ class Ideas(TR.Trade):
         S = lambda v: dict(env="sim", acct=v, version=v); self.put(*[TR.trade(f"b{i}", 12, at=TR.T0 + i * 600, dec={"regime": "trend"}, **S("baseline")) for i in range(40)], *[TR.trade(f"c{i}", 3, at=TR.T0 + i * 120, dec={"regime": "trend" if i % 2 else "range"}, **S("candidate")) for i in range(196)]); lim = store.meta("limits")
         r = self.ask("Run the bench at $4 a contract", "candidate: rejected", "before costs it is better", "after $4.00 a contract it is worse", "No limit and no account was touched", "range days"); self.assertIs(False, r["verdicts"]["candidate"]["ok"]); self.assertGreater(r["rows"]["candidate"]["gross"], r["rows"]["baseline"]["gross"]); x = get("experiment")[0]; self.assertEqual("rejected", x["verdict"]); self.assertIn("because it trades", x["why"]); self.assertEqual(4.0, x["cost"]); self.assertEqual(lim, store.meta("limits"))
         r = self.ask("Run the bench"); self.assertIn("the dearest fee on record", r["say"]); self.ask("Show the experiments", "candidate against baseline")
+        store.put("experiment", {"title": "Offer A or B", "why": "clicks", "status": "running"}); [self.assertNotEqual("failed", r.get("kind"), r["say"]) for r in (say("Show the experiments"), say("What is improving", "friday"), run("friday_health", "friday"))]      # his own trials lie beside the trading ones
 
 
 class Critic(Big):

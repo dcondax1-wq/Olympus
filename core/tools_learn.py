@@ -362,7 +362,7 @@ def try_note(ctx, what, why="", ended=""):
 def try_decide(ctx, id, decision): e = store.put("experiment", {"decision": decision}, id=id, by="owner"); d = store.put("decision", {"title": decision[0].upper() + decision[1:], "why": f"{e['title']}: {e['outcome']}"}, key=f"after:{id}", client=e["client"], by="owner", source=id); store.link(d["id"], id, "after"); return {"say": f"Decided: {decision}.", "decision": d}
 @tool("tries_show", "What we tried, why, how it ended and what we decided", ME, "read", {}, hear=[r"^what (?:did|have) we (?:try|tried|test|tested)(?: (?:already|so far|and why))*$", r"^show (?:me )?(?:my |our |the )?(?:experiments|trials)$"])
 def tries_show(ctx):
-    E = store.find("experiment", scope="real", limit=100); O = [e for e in E if not e.get("outcome")]; line = lambda e: f"{e['title']}" + (f", because {e['why']}" if e.get("why") else "") + f": {e['outcome'] or 'nobody wrote down how it ended'}" + (f"; decided: {e['decision']}" if e.get("decision") else "")
+    E = store.find("experiment", scope="real", limit=100); end = lambda e: e.get("outcome") or e.get("verdict") or ""; O = [e for e in E if not end(e)]; line = lambda e: f"{e['title']}" + (f", because {e['why'].rstrip('.')}" if e.get("why") else "") + f": {end(e) or 'nobody wrote down how it ended'}" + (f"; decided: {e['decision']}" if e.get("decision") else "")
     return {"say": f"{n_(len(E), 'experiment')}. " + ". ".join(map(line, E[:5])) + "." + (f" {len(O)} without an outcome: tell me how {'it' if len(O) == 1 else 'they'} ended." if O else "") if E else "We have not kept an experiment yet. Say: we try something, because of something.", "items": E, "open": [e["id"] for e in O]}
 
 
