@@ -22,6 +22,10 @@ class Forward(Case):
         self.assertIn("$2,600: 26 times", say("save 100 a week for 6 months")["say"]); self.assertIn("$1,200: 24 times", say("save 50 a month for 2 years")["say"]); self.assertIn("$192", say("how much tax should I set aside from 640")["say"])
     def test_what_he_noted_is_read_back(self):
         say("note: ask the landlord about the leak"); self.assertIn("landlord", say("read me my notes")["say"]); self.assertIn("leak", say("what did I tell you about the landlord")["say"]); self.assertEqual("mail_today", say("watch my email")["did"])
+    def test_every_example_it_gives_works(self):
+        from core import tools_small
+        for q in [q for L in tools_small.SHOW.values() for q in L]: r = say(q); self.assertNotEqual("none", r.get("route"), (q, r.get("say"))); self.assertNotRegex(r["say"], r"No AI|needs an AI", q)
+        r = say("what can you do"); self.assertEqual("can_do", r["did"]); self.assertEqual(18, sum(len(g["say"]) for g in r["tries"])); self.assertIn("$1,500", say("What should I charge for a website")["say"])
     def test_what_was_done_is_work(self):
         say("is it the weekend"); self.assertIn("Nothing was done", say("what did you do last night")["say"]); say("add a task to call the bank"); r = say("what did you do last night"); self.assertIn("call the bank", r["say"]); self.assertEqual(1, len(r["items"]))
 
