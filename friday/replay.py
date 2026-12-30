@@ -28,7 +28,10 @@ def run(names, f, accounts, faults=(), rule=by_fills, guard=True, days=None):
     def hits(do, a, s): return next((x for x in faults if x["do"] == do and x.get("acct", a) == a and x.get("strategy", s) in (s, "")), None)
     for t, c in zip(f["5m"].time, f["5m"].close):
         if venues.day(int(t)) in days: [push(int(t) + 300, 0, "quote", r, float(c)) for r in sorted({r for s in S for r in s.READS})]
+    q0 = Q[0][0] if Q else f["now"]
     for s in S:
+        for acct, m in accounts.items():
+            if m.get(s.NAME): ev += [event("beat", t, source=f"replay {s.BOT} {acct}", env="sim", acct=acct, bot=s.BOT, venue=s.VENUE, instrument=r) for t in (q0, f["now"]) for r in s.READS]      # the bot is up and reads this feed, trades or not
         for d in s.decide(f):
             if venues.day(d["at"]) in days: [push(d["at"], 2, "enter", s, d, a, m[s.NAME]) for a, m in accounts.items() if m.get(s.NAME)]
     for x in faults:

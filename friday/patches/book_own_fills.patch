@@ -1,0 +1,92 @@
+diff --git a/engine/account_b.py b/engine/account_b.py
+index de0b6aa2..25f96ea8 100644
+--- a/engine/account_b.py
++++ b/engine/account_b.py
+@@ -2306,9 +2306,11 @@ class AccountB:
+             if is_open:
+                 q = int(pv.get("qty") or 0)
+                 pnl = round(float(tr.get("usd") or 0) * q / qm, 2) if qm else 0.0
++                from . import hand_truth as _ht
++                pnl, basis = _ht.booked(self.adapter, et_, pnl)       # this account's own fills when both are known, else the strategy's $
+                 self.seen.add(("exit", k, int(et_)))
+                 if (self.bot.cfg or {}).get("adapter") == "paper" or reason == "TIME" or getattr(self.adapter, "route_all_exits", False):
+-                    self.route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "pnl": pnl, "entry_t": int(et_),
++                    self.route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "pnl": pnl, "pnl_basis": basis, "entry_t": int(et_),
+                                 "exit_t": tr.get("exit_t"), "src": k, "strategy": pv.get("short")})
+                 self.open_t = None
+                 self._close(int(et_), int(tr.get("exit_t") or now), pnl, now)
+diff --git a/engine/hand_truth.py b/engine/hand_truth.py
+index 0b64f6d6..19782285 100644
+--- a/engine/hand_truth.py
++++ b/engine/hand_truth.py
+@@ -107,6 +107,30 @@ def closed_leg(adapter, et_, now) -> tuple:
+         return None, None
+ 
+ 
++def booked(adapter, et_, model, comm=None) -> tuple:
++    """($, basis) of a trade its own stop / target closed: this account's real entry and exit fill, basis "fills"; the strategy's number
++    (`model`), basis "model", when a leg is still open, a fill is missing or it was scaled. 2026-12-22 04:10 ET: the 50K filled MACD 13.5
++    points worse than the strategy's entry, lost $112.38 and booked the strategy's -$85.90. Reads memory only, sends nothing. Never raises."""
++    try:
++        if comm is None:
++            from .sizing import LIVE_COMM as comm
++        et_ = int(et_)
++        ei = lambda lg: int(lg.get("entry_t") or -1) if isinstance(lg, dict) else -1
++        mine = [lg for lg in list(getattr(adapter, "history", None) or []) if ei(lg) == et_]
++        if not mine or any(ei(lg) == et_ for lg in list(getattr(adapter, "legs", None) or [])):
++            return model, "model"
++        usd = 0.0
++        for lg in mine:
++            q, fill, out = int(lg.get("filled") or 0), _num(lg.get("fill_px")), _num(lg.get("exit_fill_px"))
++            if lg.get("closed") not in BRACKET or lg.get("adds") or q <= 0 or fill is None or out is None or int(lg.get("exit_qty") or q) != q:
++                return model, "model"
++            pv = _pv(lg.get("instrument"))
++            usd += q * ((1 if int(lg.get("dir") or 1) == 1 else -1) * (out - fill) * pv - float(comm) * pv / PV)
++        return round(usd, 2), "fills"
++    except Exception:
++        return model, "model"
++
++
+ def note_for(reason, src) -> str:
+     return NOTE[src] if reason == "HAND CLOSE" or src != "fill" else NOTE_BRACKET
+ 
+diff --git a/engine/live.py b/engine/live.py
+index db5d69cd..ce0706fd 100644
+--- a/engine/live.py
++++ b/engine/live.py
+@@ -1212,7 +1212,8 @@ class LiveBot:
+         self._sync_adds(tr["entry_t"])
+         adds = [a for a in self._open_adds if a.get("entry_t") == tr["entry_t"]]
+         if not tr.get("adds") and not adds:
+-            return round(tr["pnl"] * qty / tr["qty"], 2) if tr["qty"] else tr["pnl"]
++            from . import hand_truth as _ht
++            return _ht.booked(self.adapter, tr["entry_t"], round(tr["pnl"] * qty / tr["qty"], 2) if tr["qty"] else tr["pnl"])[0]
+         from . import lit as _lit
+         from .sizing import LIVE_COMM
+         d = 1 if tr.get("dir", 1) == 1 else -1
+@@ -2325,9 +2326,11 @@ class LiveBot:
+             if is_open:
+                 q = int(self._open_qty or pv.get("qty") or 0)
+                 pnl = round(float(tr.get("usd") or 0) * q / qm, 2) if qm else 0.0
++                from . import hand_truth as _ht
++                pnl, basis = _ht.booked(self.adapter, et_, pnl)       # this account's own fills when both are known, else the strategy's $
+                 self.seen.add(("s_exit", k, int(et_)))
+                 if self.cfg["adapter"] == "paper" or reason == "TIME" or getattr(self.adapter, "route_all_exits", False):
+-                    self._route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "pnl": pnl, "entry_t": int(et_),
++                    self._route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "pnl": pnl, "pnl_basis": basis, "entry_t": int(et_),
+                                  "exit_t": tr.get("exit_t"), "src": k, "strategy": pv.get("short"), **self._combo_tags(pv)})
+                 self._open_routed, self._open_src = None, None
+                 self._push_second_outcome(pv, reason, pnl, tr.get("exit_t"), q)
+diff --git a/engine/multi_account.py b/engine/multi_account.py
+index c8800c14..32fab840 100644
+--- a/engine/multi_account.py
++++ b/engine/multi_account.py
+@@ -1320,6 +1320,8 @@ class Account:
+                 pnl, hit = _rp.bank_pnl(bk, qty, tr.get("mfe"), tr.get("risk_pts"), pnl, comm=float(tr.get("comm_rt", LIVE_COMM)))
+                 why = "BANK (best-day room)" if hit else tr["exit_reason"]
+             else:
++                from . import hand_truth as _ht
++                pnl, _ = _ht.booked(self.adapter, tr["entry_t"], pnl)     # this account's own fills when both are known
+                 why = tr["exit_reason"]
+             if self.spec["adapter"] == "paper" or tr["exit_reason"] == "TIME" or getattr(self.adapter, "route_all_exits", False):
+                 self.route({"sym": sym, "side": "exit", "qty": qty, "reason": why, "pnl": pnl if routed else 0.0,

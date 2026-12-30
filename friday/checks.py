@@ -48,7 +48,7 @@ def quote_gap(c):
         for a, b in zip(q, q[1:]):
             n = sum(venues.get(v).open_at(t) for t in range(int(a["at"]), int(b["at"]), 300)) * 300
             if n > c.cfg["quote_gap_s"]:
-                hit = c.users(i); yield {**c.find(f"{i}:{int(a['at'])}", f"No {i} price for {n // 60} minutes from {when(a['at'])}. Every bot that reads this feed was blind.", [a, b]), "bots": sorted(hit), "accts": sorted({e["acct"] for e in c.of("decision", "skip") if e["bot"] in hit and e["acct"]})}
+                hit = c.users(i); yield {**c.find(f"{i}:{int(a['at'])}", f"No {i} price for {n // 60} minutes from {when(a['at'])}. Every bot that reads this feed was blind.", [a, b]), "bots": sorted(hit), "accts": sorted({e["acct"] for e in c.of("decision", "skip", "beat") if e["bot"] in hit and e["acct"]})}
 
 
 @check("data")
@@ -128,8 +128,8 @@ def version_change(c):
 @check("decisions")
 def conflict(c):
     """long and short the same thing at the same time, on any two accounts (the prop firm bans it across all of them)"""
-    held = collections.defaultdict(lambda: collections.defaultdict(int)); told = set()
-    for e in sorted(c.of("fill"), key=lambda e: (e["at"], e["data"]["side"])):
+    held = collections.defaultdict(lambda: collections.defaultdict(int)); told = set(); once = {(e["acct"], e["fill"]): e for e in reversed(c.of("fill"))}
+    for e in sorted(once.values(), key=lambda e: (e["at"], e["data"]["side"])):
         m = venues.get(e["venue"]).parse(e["instrument"])
         if not m or e["venue"] != "futures": continue
         h = held[m["group"]]; h[e["acct"]] += (1 if e["data"]["side"] == "buy" else -1) * e["data"]["qty"]
@@ -167,9 +167,9 @@ def slippage(c):
     for d, g in G.items():
         want = next((t["decision"]["data"]["entry"] for _, t in g if t["decision"]["data"].get("entry") is not None), None); base = want if want is not None else statistics.median_low([t["fills"][0]["data"]["price"] for _, t in g])
         for a, t in g:
-            f = t["fills"][0]; n = -venues.get(t["venue"]).money(t["instrument"], 1 if f["data"]["side"] == "buy" else -1, f["data"]["qty"], base, f["data"]["price"]) * -1
-            n = -n
-            if n < -c.cfg["slip_usd"]: yield c.find(f"{a}:{d}", f"{a} paid ${-n:.2f} more than {'the signal asked' if want is not None else 'another account'} on {d} ({f['data']['price']:g} against {base:g}). The send and answer times are not on record, so the reason is open.", [f, t["decision"]], "warn", money=n)
+            f = t["fills"][0]; n = -venues.get(t["venue"]).money(t["instrument"], 1 if f["data"]["side"] == "buy" else -1, f["data"]["qty"], base, f["data"]["price"]); o = next((e for e in t["events"] if e["type"] == "order"), None)
+            why = f"The order left {o['at'] - t['decision']['at']:.0f} seconds after the signal and filled {f['at'] - o['at']:.0f} seconds later." if o else "The send and answer times are not on record, so the reason is open."
+            if n < -c.cfg["slip_usd"]: yield c.find(f"{a}:{d}", f"{a} paid ${-n:.2f} more than {'the signal asked' if want is not None else 'another account'} on {d} ({f['data']['price']:g} against {base:g}). {why}", [f, t["decision"]], "warn", money=n)
 
 
 @check("execution")
