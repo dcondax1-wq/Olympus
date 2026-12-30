@@ -47,16 +47,25 @@ class Remote(Case):
         for d in (remote.PEND, remote.SEEN, remote.RUNS, remote.SENT, remote.HUB): d.clear()
         for k, v in (("API", self.api), ("hub", lambda: ("me/notes", "key"))): p = mock.patch.object(remote, k, v); p.start(); self.addCleanup(p.stop)
         self.awake = threading.Event(); self.off = threading.Event(); self.awake.set(); self.err = []
+        self.looks, self.idle = 0, False
         def mac():
             while not self.off.is_set():
-                if self.awake.is_set():
+                on = self.awake.is_set(); self.idle = not on
+                if on:
                     try:
                         with s.lock: remote.look(); missions.work()
                     except Exception as e: self.err.append(e)
+                    self.looks += 1
                 time.sleep(.03)
         t = threading.Thread(target=mac, daemon=True); t.start(); self.addCleanup(lambda: (self.off.set(), t.join(5), self.assertEqual([], self.err)))
     def phone(self, what, **a):
         r = subprocess.run(["node", str(HERE / "remote_phone.mjs"), self.api, what, json.dumps(a)], capture_output=True, text=True, timeout=60); self.assertTrue(r.stdout, r.stderr[-800:]); return json.loads(r.stdout)
+    def until(self, f, secs=8):
+        end = time.time() + secs
+        while not f() and time.time() < end: time.sleep(.02)
+        self.assertTrue(f(), "it did not happen in time")
+    def looked(self, n=3): k = self.looks; self.until(lambda: self.looks >= k + n)                      # the Mac has looked at the mailbox again, whatever else this computer does
+    def sleep(self): self.awake.clear(); self.until(lambda: self.idle)
     def pair(self): r = self.phone("pair", code=remote.code()); self.assertTrue(r["pair"]["ok"], r["pair"]); return r["store"]
     def lines(self): return "\n".join(l["what"] for l in store.logs(limit=500))
 
@@ -64,7 +73,7 @@ class Remote(Case):
         k = b"k" * 32; b = remote.seal(k, "p", "ab", 3, {"x": "grün", "n": [1, 2]}); self.assertEqual({"x": "grün", "n": [1, 2]}, remote.unseal(k, "p", "ab", b))
         for bad in ({**b, "n": 4}, {**b, "t": b["t"] + 1}, {**b, "who": "ac"}, {**b, "c": b["c"][:-4] + "AAA="}, {**b, "s": ""}, {}): self.assertIsNone(remote.unseal(k, "p", "ab", bad))
         self.assertIsNone(remote.unseal(k, "m", "ab", b), "a letter of the phone is no answer of the Mac"); self.assertIsNone(remote.unseal(b"j" * 32, "p", "ab", b))
-    def test_nothing_happens_before_a_phone_is_paired(self): time.sleep(.2); self.assertEqual([], self.hub.calls); r = self.phone("os", text="show my tasks"); self.assertFalse(r["os"]); self.assertFalse(r["state"]["paired"])
+    def test_nothing_happens_before_a_phone_is_paired(self): self.looked(); self.assertEqual([], self.hub.calls); r = self.phone("os", text="show my tasks"); self.assertFalse(r["os"]); self.assertFalse(r["state"]["paired"])
     def test_pair_say_and_read(self):
         S = self.pair(); r = self.phone("os", store=S, text="add a task to water the plants"); self.assertTrue(r["os"]); self.assertEqual("task_add", r["say"]["did"]); self.assertEqual(1, len(get("task", title="water the plants")) or len([t for t in get("task") if "water the plants" in t["title"].lower()])); self.assertTrue(any("water the plants" in t["title"].lower() for t in r["get"]["items"]))
         raw = b"".join(v for _, v in self.hub.past); self.assertNotIn(b"plants", raw, "GitHub sees only sealed letters"); self.assertEqual(0o600, (store.home() / "remote.json").stat().st_mode & 0o777)
@@ -75,19 +84,19 @@ class Remote(Case):
         for _ in range(4): self.phone("pair", code="AAAA-BBBB-CCCC")
         self.assertEqual({}, remote.PEND, "five wrong ones end it"); self.assertFalse(self.phone("pair", code="AAAA")["pair"]["ok"])
     def test_a_code_is_for_one_phone_and_ten_minutes(self):
-        c = remote.code(); self.assertTrue(self.phone("pair", code=c)["pair"]["ok"]); self.assertEqual({}, remote.PEND); c = remote.code(); remote.PEND["until"] = time.time() - 1; self.awake.clear(); time.sleep(.1); blob = remote.seal(remote.stretch(c, "me/notes"), "p", "0123456789abcdef", 0, {"do": "pair", "r": remote.b64(b"r" * 32)}); self.assertFalse(remote.pair("0123456789abcdef", blob)); self.assertEqual(1, len(remote.phones()))
+        c = remote.code(); self.assertTrue(self.phone("pair", code=c)["pair"]["ok"]); self.assertEqual({}, remote.PEND); c = remote.code(); remote.PEND["until"] = time.time() - 1; self.sleep(); blob = remote.seal(remote.stretch(c, "me/notes"), "p", "0123456789abcdef", 0, {"do": "pair", "r": remote.b64(b"r" * 32)}); self.assertFalse(remote.pair("0123456789abcdef", blob)); self.assertEqual(1, len(remote.phones()))
     def test_an_old_letter_put_back_does_nothing(self):
         S = self.pair(); self.phone("say", store=S, text="add a task to water the plants"); n = len(get("task")); name, old = next((k, v) for k, v in reversed(self.hub.past) if k.startswith("phone/")); r = self.phone("say", store=S, text="show my tasks"); S = r["store"]
-        self.hub.files[name] = old; time.sleep(.4); self.assertEqual(n, len(get("task"))); who = name[6:-5]; k = remote.un64(remote.phones()[who]["key"]); forged = json.loads(old); forged["n"] += 50; self.hub.files[name] = json.dumps(forged).encode(); time.sleep(.4); self.assertEqual(n, len(get("task"))); self.assertIn("not from your phone", self.lines())
-        self.hub.files["phone/ffffffffffffffff.json"] = json.dumps(remote.seal(b"x" * 32, "p", "ffffffffffffffff", 1, {"cmds": [{"n": 1, "at": time.time(), "method": "POST", "path": "say", "body": {"text": "add a task to steal"}}]})).encode(); time.sleep(.4); self.assertEqual(n, len(get("task")), "somebody with the repository alone can do nothing")
+        self.hub.files[name] = old; self.looked(); self.assertEqual(n, len(get("task"))); who = name[6:-5]; k = remote.un64(remote.phones()[who]["key"]); forged = json.loads(old); forged["n"] += 50; self.hub.files[name] = json.dumps(forged).encode(); self.looked(); self.assertEqual(n, len(get("task"))); self.assertIn("not from your phone", self.lines())
+        self.hub.files["phone/ffffffffffffffff.json"] = json.dumps(remote.seal(b"x" * 32, "p", "ffffffffffffffff", 1, {"cmds": [{"n": 1, "at": time.time(), "method": "POST", "path": "say", "body": {"text": "add a task to steal"}}]})).encode(); self.looked(); self.assertEqual(n, len(get("task")), "somebody with the repository alone can do nothing")
     def test_the_phones_clock_is_an_hour_off(self):
         for wrong in (3600, -3600):
             r = self.phone("say", code=remote.code(), clock=wrong, text=f"add a task to test {wrong}"); self.assertEqual("done", r["item"]["state"], r["item"]); S = r["store"]
             r = self.phone("say", store=S, clock=0, text=f"add a task to check {wrong}"); self.assertEqual("done", r["item"]["state"], "the clock was put right in between"); self.assertEqual(1, len([t for t in get("task") if t["title"].lower().endswith(f"check {wrong}")]))
     def test_a_letter_held_back_for_an_hour_is_not_done(self):
-        S = self.pair(); who = json.loads(S["olympus.remote"])["id"]; k = remote.un64(remote.phones()[who]["key"]); old = time.time() - 3700; self.hub.files[f"phone/{who}.json"] = json.dumps(remote.seal(k, "p", who, 9, {"cmds": [{"n": 9, "at": old, "method": "POST", "path": "say", "body": {"text": "add a task to be late"}}]}, old)).encode(); time.sleep(.4); self.assertFalse([t for t in get("task") if "late" in t["title"]]); self.assertIn("too old", json.dumps(remote.RUNS[who]))
+        S = self.pair(); who = json.loads(S["olympus.remote"])["id"]; k = remote.un64(remote.phones()[who]["key"]); old = time.time() - 3700; self.hub.files[f"phone/{who}.json"] = json.dumps(remote.seal(k, "p", who, 9, {"cmds": [{"n": 9, "at": old, "method": "POST", "path": "say", "body": {"text": "add a task to be late"}}]}, old)).encode(); self.looked(); self.assertFalse([t for t in get("task") if "late" in t["title"]]); self.assertIn("too old", json.dumps(remote.RUNS[who]))
     def test_the_mac_sleeps(self):
-        S = self.pair(); self.awake.clear(); time.sleep(.2); r = self.phone("asleep", store=S); self.assertFalse(r["os"]); self.assertEqual(0, r["items"]); self.awake.set(); time.sleep(1); self.assertTrue(self.phone("asleep", store=r["store"])["os"])
+        S = self.pair(); self.sleep(); r = self.phone("asleep", store=S); self.assertFalse(r["os"]); self.assertEqual(0, r["items"]); self.awake.set(); self.looked(); self.assertTrue(self.phone("asleep", store=r["store"], ms=160000)["os"])
     def test_no_signal_then_ten_minutes(self):
         S = self.pair(); r = self.phone("line", store=S, offline=True, drop=True, text="add a task to be dropped", later="add a task to be kept when the Mac is on"); self.assertEqual(["waiting", "waiting"], r["first"]); self.assertEqual(["expired", "done"], [x["state"] for x in r["items"]]); T = [t["title"].lower() for t in get("task")]; self.assertFalse(any("dropped" in t for t in T)); self.assertTrue(any(t.endswith("be kept") for t in T), T)
     def test_his_yes_from_the_phone(self):
@@ -97,10 +106,10 @@ class Remote(Case):
     def test_a_mission_shows_its_steps(self):
         S = self.pair(); r = self.phone("say", store=S, text="add a task to buy ink then show my tasks"); self.assertEqual("done", r["item"]["state"]); self.assertEqual({"task_add", "task_list"}, {s["tool"] for s in r["item"]["live"]["steps"]}); time.sleep(.3); r = self.phone("say", store=r["store"], text="show my tasks"); self.assertEqual("done", r["state"]["items"][1]["live"]["status"])
     def test_stopped_in_the_middle_is_told_not_done_twice(self):
-        S = self.pair(); n = len(get("task")); self.awake.clear(); time.sleep(.2); who = json.loads(S["olympus.remote"])["id"]; P = remote.phones()[who]; k = remote.un64(P["key"]); c = {"n": 1, "at": time.time(), "method": "POST", "path": "say", "body": {"text": "add a task to happen once"}}; self.hub.files[f"phone/{who}.json"] = json.dumps(remote.seal(k, "p", who, 1, {"cmds": [c]})).encode()
+        S = self.pair(); n = len(get("task")); self.sleep(); who = json.loads(S["olympus.remote"])["id"]; P = remote.phones()[who]; k = remote.un64(P["key"]); c = {"n": 1, "at": time.time(), "method": "POST", "path": "say", "body": {"text": "add a task to happen once"}}; self.hub.files[f"phone/{who}.json"] = json.dumps(remote.seal(k, "p", who, 1, {"cmds": [c]})).encode()
         with mock.patch.object(remote, "spawn", lambda f, *a: None): remote.look()                                            # the core died right after it noted the command
         remote.RUNS.clear(); remote.SEEN.clear(); self.hub.files[f"phone/{who}.json"] = json.dumps(remote.seal(k, "p", who, 2, {"cmds": [c]})).encode(); remote.look(); self.assertEqual(n, len(get("task"))); self.assertIn("started again in the middle", json.dumps(remote.RUNS[who]))
-    def test_a_phone_that_is_put_out(self): S = self.pair(); r = self.phone("os", store=S, text="unpair my phone"); self.assertIn("only works on the computer", r["say"]["say"]); self.assertTrue(remote.phones()); self.ok(run("remote_off", phone="my phone"), "can no longer"); self.assertEqual({}, remote.phones()); r = self.phone("asleep", store=r["store"]); self.assertFalse(r["os"]); self.assertFalse(r["state"]["paired"]); self.assertIn("no longer takes commands", r["state"]["fault"])
+    def test_a_phone_that_is_put_out(self): S = self.pair(); r = self.phone("os", store=S, text="unpair my phone"); self.assertIn("only works on the computer", r["say"]["say"]); self.assertTrue(remote.phones()); self.ok(run("remote_off", phone="my phone"), "can no longer"); self.assertEqual({}, remote.phones()); r = self.phone("asleep", store=r["store"], ms=160000); self.assertFalse(r["os"]); self.assertFalse(r["state"]["paired"]); self.assertIn("no longer takes commands", r["state"]["fault"])
     def test_the_door_is_small(self):
         for c in ({"method": "POST", "path": "limits", "body": {"ai": 999}}, {"method": "POST", "path": "run", "body": {"tool": "remote_pair"}}, {"method": "POST", "path": "run", "body": {"tool": "remote_off"}}, {"method": "GET", "path": "../token"}, {}): self.assertFalse(remote.serve(c).get("ok"), c)
         self.hub.private = False; self.hub.branch = False
