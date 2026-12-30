@@ -67,7 +67,8 @@ def short(out):
     t = out.get("say")
     if not isinstance(t, str) or not t.strip() or out.get("read") is True: return out
     s = said(t, READ.get(out.get("did"), AI if out.get("route") in ("claude", "gpt", "local") else LIMIT), out.get("ok") is not False and out.get("route") != "none")
-    if s != t: out.update({} if out.get("detail") else {"detail": t, "aloud": True}); out["say"] = s
+    if s != t: out.update({} if out.get("detail") else {"detail": t}); out["say"] = s
+    if isinstance(out.get("detail"), str) and out["detail"] != s: out["aloud"] = True                                # the page shows the whole answer when this is set
     return out
 def wrong(out):
     """why an answer is not fit for the ear, or "" (every sentence of the tests goes through this)"""
