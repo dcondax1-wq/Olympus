@@ -1,9 +1,10 @@
 """The bridge to this computer (macOS and Windows 11): stats, apps, rooms, folders, focus, project checks. Screen and claps: core/mac/. Guide: docs/os/MAC.md
 
 Nothing here takes a command, a script or a free path. Files: only inside folders the owner approved, links followed to their real place first, and never keys,
-passwords or browser data, even inside an approved folder. server.serve() calls start(stop) once; without it a focus session still ends, at the next look."""
+passwords or browser data, even inside an approved folder. server.serve() calls start(stop) once: it ends focus sessions on time and holds the microphone."""
 import ctypes, datetime as dt, os, pathlib, platform, re, shutil, signal, stat, subprocess, sys, threading, time
 from . import store
+from .mac import ears
 from .tools import Refused, tool
 
 OS = {"Darwin": "mac", "Windows": "win"}.get(platform.system(), ""); MAC, WIN = OS == "mac", OS == "win"
@@ -107,13 +108,12 @@ def pick(want, names, what):
     raise Refused(f"I found no {what} called {want}.", "bad_input")
 
 
-ROOMS = {"home": "home", "trading": "trading", "data": "data", "jarvis": "more", "planner": "planner", "money": "money", "prop accounts": "mffu", "agency": "agency", "personal": "personal"}
+ROOMS = {"home": "home", "trading": "trading", "data": "data", "jarvis": "jarvis", "friday": "friday", "edith": "edith", "planner": "planner", "money": "money", "accounts": "mffu", "prop accounts": "mffu", "agency": "agency", "personal": "personal", "today": "today", "connections": "connections", "clean up": "clean"}
 @tool("room_open", "Open an Olympus room", "Mac and Olympus", "read", {"room": {"type": "string", "enum": list(ROOMS)}, "window": {"type": "boolean"}}, need=["room"], hear=[rf"^(?:please )?(?:open|go to|show me|take me to)(?: the| my)? (?P<room>{'|'.join(ROOMS)})(?: room| page)?[.!]?$"])
 def room_open(ctx, room, window=False):
-    """the page that asked follows "go"; window=True opens a browser window instead"""
-    go = f"/renaissance/{ROOMS[room]}.html?nointro=1"
-    if window: browse(BASE + go)
-    return {"say": f"Opening {room.title() if room != 'jarvis' else 'JARVIS'}.", "go": go}
+    """the desk that asked goes there itself: DESK.open(answer.room); window=True opens a browser window instead"""
+    if window: browse(f"{BASE}/renaissance/os/index.html#{ROOMS[room]}")
+    return {"say": f"Opening {room.upper() if room in ('jarvis', 'friday', 'edith') else room.title()}.", "room": ROOMS[room]}
 
 
 def browse(url):
@@ -319,11 +319,60 @@ def check_run(ctx, project, check):
     return {"say": f"{check} in {p['title']}: " + ("all good." if q.returncode == 0 else f"failed (code {q.returncode})."), "passed": q.returncode == 0, "output": store.clean(out[-6000:])}
 
 
+# --- ears and eyes: core/mac/ears.py -------------------------------------------------------------------------------------------------------------------------
+@tool("claps_on", "Listen for two claps and wake JARVIS", "Mac and Olympus", "ask", ready=lambda: ears.ready(), hear=[r"(?:listen for|turn on|wake .{0,20}(?:to|when i|with)).{0,16}clap", r"claps? on"])
+def claps_on(ctx):
+    if MAC: ears.build()
+    store.meta("claps", True); ears.tend(); return {"say": "Listening for two claps" + (". A clap sign stands in the menu bar while I do." if MAC else ". Windows shows its microphone sign while I do.") + " The first time, allow the microphone. The sound is never stored or sent. Try it: clap twice."}
+
+
+@tool("claps_off", "Stop listening for claps", "Mac and Olympus", "write", hear=[r"stop listening(?: for (?:two )?claps?)?[.!]?$", r"(?:turn off|no more).{0,16}clap", r"claps? off"])
+def claps_off(ctx): store.meta("claps", None); ears.tend(); return {"say": "The microphone is closed."}
+
+
+@tool("claps_status", "Show whether the microphone is open", "Mac and Olympus", hear=[r"are you listening", r"claps? status"])
+def claps_status(ctx):
+    s, want = dict(ears.STATE), bool(store.meta("claps")); say = "The microphone is closed." if not want else s["why"] or ("The microphone is open but gives only silence. Is it muted or not allowed?" if s["silent"] > 10 else f"Listening for two claps. Heard {s['heard']} time{'s' * (s['heard'] != 1)} since the start." if s["on"] else "Opening the microphone.")
+    return {"say": say, "wanted": want, "open": s["on"], "heard": s["heard"]}
+
+
+@tool("jarvis_wake", "Open JARVIS full screen and say hello", "Mac and Olympus", "write", ready=here, hear=[r"^(?:hey )?(?:jarvis,? )?wake up(?:,? jarvis)?[.!]?$", r"^wake (?:up )?jarvis"])
+def jarvis_wake(ctx): return {"say": ears.wake()}
+
+
+@tool("pc_save", "Remember the PC's network address, to wake it", "Mac and Olympus", "write", {"address": {"type": "string", "maxLength": 40}}, need=["address"], hear=[r"(?:my |the )?pc(?:'s)? (?:network )?address (?:is |= ?|:)?(?P<address>[0-9a-f:. -]{12,})"])
+def pc_save(ctx, address): store.meta("pc", ears.address(address)); return {"say": "Saved. Say wake my PC, or clap twice."}
+
+
+@tool("pc_wake", "Wake the PC over the home network", "Mac and Olympus", "write", ready=lambda: True if store.meta("pc") else "I need the PC's network address once. The PC line of Olympus shows it (docs/os/MAC.md).", hear=[r"(?:wake|turn on|start)(?: up)? (?:my |the )?(?:pc|computer|desktop)\b"])
+def pc_wake(ctx):
+    try: ears.packet(store.meta("pc"))
+    except OSError: raise Refused("The wake-up did not get onto the network." + (" System Settings, Privacy & Security, Local Network: turn it on for Python." if MAC else ""))
+    return {"say": "Wake-up sent. The PC needs up to a minute. I cannot see from here whether it heard me."}
+
+
+@tool("screen_look", "Take one picture of my screen", "Mac and Olympus", "write", {"save": {"type": "boolean"}}, ready=lambda: ears.ready(), hear=[r"(?:take|make) (?:a )?(?:screenshot|picture of (?:my|the) screen)"])
+def screen_look(ctx, save=False):
+    """only when he asks: a mission or a schedule cannot, there is a sound or a notice each time, and the picture is gone after two minutes unless saved"""
+    if ctx["mission"]: raise Refused("I only look at your screen when you ask me yourself.", "denied")
+    f = ears.shoot(save)
+    if WIN: notify("JARVIS looked at your screen", "One picture, kept on this PC" + ("." if save else ", deleted in two minutes."))
+    return {"say": "I have the picture. " + ("It is saved on this computer." if save else "It is deleted in two minutes."), "path": str(f), "saved": save}
+
+
+@tool("screen_forget", "Delete the pictures of my screen", "Mac and Olympus", "write", hear=[r"(?:delete|forget) (?:the |my )?(?:screenshots?|pictures? of (?:my|the) screen)"])
+def screen_forget(ctx):
+    n = 0
+    for f in ears.shots().glob("look-*"): f.unlink(missing_ok=True); n += 1
+    return {"say": f"{n} deleted. Saved ones stay."}
+
+
 # --- the one background thread ---------------------------------------------------------------------------------------------------------------------------------
 def start(stop):
-    """called once by server.serve(): ends focus sessions on time"""
+    """called once by server.serve(): ends focus sessions on time, opens and closes the microphone, deletes old pictures"""
     def go():
         while not stop.wait(1):
-            try: focus()
+            try: focus(); ears.tend(); ears.tidy()
             except Exception as e: store.log("jarvis", f"The computer bridge hit a fault: {type(e).__name__}: {e}", level="error"); stop.wait(30)
+        ears.close()
     t = threading.Thread(target=go, daemon=True); t.start(); return t
