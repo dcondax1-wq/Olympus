@@ -55,6 +55,16 @@ async function room(b, U, ok) {
   p = await open(b, U, { vp: { width: 375, height: 667 } }); const s0 = await p.evaluate(() => { const a2 = document.getElementById('first').getBoundingClientRect(), h = document.querySelector('.rm-top').getBoundingClientRect(), y = document.getElementById('jline').getBoundingClientRect(); return { top: y.top - h.bottom, over: a2.bottom - document.getElementById('ask').getBoundingClientRect().top, wide: document.documentElement.scrollWidth }; });
   ok('a small phone: nothing overlaps, nothing is wider', s0.top > 40 && s0.over <= 1 && s0.wide <= 375, s0); await p.shot('r-small'); await p.context().close();
 }
+// the voice hangs: the words are on the screen at once, the page goes on by itself, the briefing too
+async function stuck(b, U, ok) {
+  const c = await b.newContext({ viewport: { width: 402, height: 874 }, reducedMotion: 'reduce' }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort()); await hum(c, { mute: true }); await c.addInitScript(() => { sessionStorage.setItem('oly.intro', '1'); class SR { start() { window.__rec = this; } stop() { this.onend && this.onend(); } abort() {} hear(t) { const x = [{ transcript: t }]; x.isFinal = true; this.onresult({ results: [x] }); } } window.SpeechRecognition = window.webkitSpeechRecognition = SR; });
+  const p = await c.newPage(); await p.goto(U + '?nointro=1'); await p.waitForFunction(() => window.JASK && window.JVOICE && window.JHOME && window.JARVIS_SMART && window.JARVIS_SMART.status().brain !== 'loading', null, { timeout: 30000 });
+  await p.click('#mic'); await p.waitForFunction(() => window.__rec); const t0 = Date.now(); await p.evaluate(() => window.__rec.hear('how close is ATLAS to payout')); await p.waitForFunction(() => /\$921/.test(document.getElementById('ansa').textContent), null, { timeout: 6000 }).catch(() => {}); const t1 = Date.now() - t0;
+  await p.waitForFunction(() => window.__jhud.state === 'idle', null, { timeout: 9000 }).catch(() => {}); const t2 = Date.now() - t0, s = await p.evaluate(() => [window.__jhud.state, document.getElementById('vhint').textContent]);
+  ok('a voice that hangs: the answer is readable long before 6 seconds, then he is quiet and says why', t1 < 3000 && t2 < 8500 && s[0] === 'idle' && /on the screen/.test(s[1]), [t1, t2, s]);
+  await p.evaluate(() => { window.JHOME.brief(); }); const b1 = await p.waitForFunction(() => { const j = document.getElementById('jcap'); return !j.hidden && j.innerText.length > 20; }, null, { timeout: 5000 }).then(() => true, () => false), one = await p.innerText('#jcap'), on = await p.waitForFunction((x) => document.getElementById('jcap').innerText !== x, one, { timeout: 20000 }).then(() => true, () => false);
+  ok('the briefing too: its first line is there at once and it goes on without the voice', b1 && on, [one]); await c.close();
+}
 (async () => {
   const srv = http.createServer((q, s) => { const f = path.join(WEB, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f.endsWith('/') ? f + 'index.html' : f, (e, b) => { if (e) { s.writeHead(404); s.end(); return; } s.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); s.end(b); }); }).listen(0);
   const U = `http://127.0.0.1:${srv.address().port}/renaissance/more.html`, b = await chromium.launch(), c = await b.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: OUT ? 2 : 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] }); await hum(c);
@@ -87,6 +97,6 @@ async function room(b, U, ok) {
   r = await ask('what is this'); await shot('photo2'); ok('a photo asks before it leaves the phone, or is answered; the tray is empty', r.a.length > 10 && (await p.evaluate(() => window.JASK.pics.length)) === 0, r);
   await p.evaluate(() => { const A = JSON.parse(localStorage.getItem('jarvis.assistant.v1') || '{}'); A.reminders = [{ id: 'x1', text: 'Stretch', at: Date.now() - 5000, fired: 0 }]; localStorage.setItem('jarvis.assistant.v1', JSON.stringify(A)); window.JASK.due(); }); await shot('bell'); ok('a reminder whose time came shows', /Stretch/.test(await p.innerText('.jbell')));
   ok('nothing wider than the phone', (await p.evaluate(() => document.documentElement.scrollWidth)) <= 402); ok('no page errors', !errs.length, errs);
-  await c.close(); await room(b, U, ok);
+  await c.close(); await stuck(b, U, ok); await room(b, U, ok);
   await b.close(); srv.close(); console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);
 })().catch((e) => { console.log('[FAIL] ' + e.stack); process.exit(1); });

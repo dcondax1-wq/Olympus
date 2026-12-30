@@ -11,12 +11,6 @@ n_ = lambda n, one, many=None: f"{n} {one if n == 1 else many or one + 's'}"
 at = lambda s: f"{int(s) // 60}:{int(s) % 60:02}"
 
 
-@tool("note_keep", "Keep a note word for word, the way you said or dictated it", MEM, "write", {"text": {"type": "string", "maxLength": 20000}}, need=["text"], hear=[r"^(?:please )?(?:make|take|save|keep|write)(?: down)? (?:a |an |this |another )?note(?: to self)?(?: (?:that|saying)|:)? (?P<text>(?!of |on |about |in |for |to ).{3,})$"])
-def note_keep(ctx, text):
-    m = re.match(r"([^:.!?\n]{2,40}): (?=\S)", text); title = (m[1] if m else text)[:80].strip(); title = title[0].upper() + title[1:]; body = text[m.end():] if m else text
-    n = store.put("note", {"title": title, "text": body}, by="owner", source="said"); return {"say": f"Kept as a note: {title}.", "note": n["id"], "words": len(body.split())}
-
-
 # ------------------------------------------------------------------ silent in meetings
 def meeting(now=None):
     """the appointment he is in now, or None. All-day entries, free time and cancelled ones do not count"""
@@ -351,7 +345,10 @@ def reading_set(ctx, field, value, reading=""):
 # "explain this chart screenshot": the words that pick the job
 def _say(job, *hear):
     @tool(f"see_{job}", {"chart": "Explain a chart in a picture: axes, values, and what is only an estimate", "receipt": "Read a receipt into fields you can correct", "sketch": "Turn a sketch into a project outline", "compare": "Compare two screenshots", "both": "Make one brief from a screenshot and a note", "layout": "Say what is wrong with the layout on a screenshot, and where"}[job], RES, "write", {"what": T}, hear=list(hear))
-    def go(ctx, what=""): return picture_work(ctx, job, what)
+    def go(ctx, what=""):
+        c = store.meta("last_chart") if job == "chart" and not what else None                # a chart I drew a moment ago, and no newer picture: that one
+        if c and time.time() - c["at"] < 3600 and not any((r.get("changed") or 0) > c["at"] for r in store.find("file", limit=200) if str(r.get("path", "")).lower().endswith((".png", ".jpg", ".jpeg", ".webp"))): return tools.call("chart_explain", {}, ctx["agent"])
+        return picture_work(ctx, job, what)
 THIS, END = r"(?:this|the|that|my|these|last)", r"(?: (?:screenshot|picture|photo|image))?(?: (?P<what>[\w.-]+\.\w{3,4}))?$"
 _say("layout", rf"^what(?:'s| is) wrong with {THIS} (?:layout|design|page|screen){END}", rf"^(?:check|review|look at) (?:the )?(?:layout|design) (?:of|on|in) {THIS} (?:screenshot|picture|image|page){END}", rf"^(?:check|review) {THIS} (?:layout|design){END}")
 _say("chart", rf"^(?:explain|read|describe|what does|what is on) {THIS} (?:chart|graph)(?: (?:say|show|mean))?{END}")

@@ -92,7 +92,7 @@ def versions(site):
 def studio(site):
     s = site_of(site); p = page_of(s)
     return {"site": {k: v for k, v in s.items() if k != "code"}, "page": {k: p[k] for k in ("id", "rev", "title", "note", "call", "facts", "style", "name", "mark")} | {"outline": [{"id": x["id"], "type": x["type"], "head": sections.fill(x.get("head") or x["type"], p["facts"]), "unsure": bool(x.get("unsure")), "uses": sections.uses(x)} for x in p["sections"]]},
-            "versions": versions(site), "missing": missing(s), "comments": store.find("note", scope=s["scope"], client=s["client"], site=s["id"]), "changes": store.find("decision", scope=s["scope"], client=s["client"], status="proposed"), "project": next(iter(store.find("project", scope=s["scope"], client=s["client"], limit=1)), None)}
+            "versions": versions(site), "missing": missing(s), "comments": store.find("note", scope=s["scope"], client=s["client"], site=s["id"]), "changes": store.find("decision", scope=s["scope"], client=s["client"], status="proposed"), "project": calls.deal(s["client"], s["scope"])}
 
 
 # ---- changing words, order and look
@@ -221,7 +221,7 @@ EXTRA = {r"\b(shop|store|cart|check ?out|sell online|payments?)\b": ("an online 
 
 def client_say(code, section, text):
     """a client's comment, tied to the exact version they looked at; one that is outside the agreed work says so instead of being promised"""
-    v = client_view(code); s = next(iter(store.find("site", code=code, limit=1))); pr = next(iter(store.find("project", scope=s["scope"], client=s["client"], limit=1)), None)
+    v = client_view(code); s = next(iter(store.find("site", code=code, limit=1))); pr = calls.deal(s["client"], s["scope"])
     agreed = " ".join((pr or {}).get("scope_lines", [])).lower(); more = next(((n, h) for p, (n, h) in EXTRA.items() if re.search(p, text, re.I) and not re.search(p, agreed, re.I)), None)
     said = store.find("note", scope=s["scope"], client=s["client"], site=s["id"], rev_of=v["rev"])
     n = store.put("note", {"text": text.strip()[:2000], "site": s["id"], "section": section, "rev_of": v["rev"], "extra": more[0] if more else "", "hours": more[1] if more else 0, "status": "open"}, key=hashlib.sha1(f"{s['id']}{section}{v['rev']}{text.strip()}".encode()).hexdigest(), scope=s["scope"], client=s["client"], source="client", by="edith")
@@ -264,7 +264,7 @@ def project(client, scope="real", title="Homepage and visit request form", scope
 
 def papers(client, scope="real"):
     """proposal, two campaign emails, three posts and the invoice: all drafts, all built from the approved facts"""
-    p = next(iter(store.find("project", scope=scope, client=client, limit=1)), None) or project(client, scope); f = {k: v["value"] for k, v in (calls.client_brief(client, scope) or {"facts": {}})["facts"].items()}; firm = next(iter(store.find("company", scope=scope, slug=client, limit=1))); area = calls.listed(f.get("areas", [])) or f"[towns {firm['name']} works in]"; act = f.get("action") or "Get in touch"; w = dict(scope=scope, client=client, source=p["id"], by="edith")
+    p = calls.deal(client, scope) or project(client, scope); f = {k: v["value"] for k, v in (calls.client_brief(client, scope) or {"facts": {}})["facts"].items()}; firm = next(iter(store.find("company", scope=scope, slug=client, limit=1))); area = calls.listed(f.get("areas", [])) or f"[towns {firm['name']} works in]"; act = f.get("action") or "Get in touch"; w = dict(scope=scope, client=client, source=p["id"], by="edith")
     to = next((c["email"] for c in calls.contacts(scope) if c["email"] and c["company"] == firm["id"]), "")
     text = {"proposal": (to, f"{p['title']} for {firm['name']}", f"What you get\n- " + "\n- ".join(p["scope_lines"]) + f"\n- Service area on the page: {area}\n\nHow we know it is done\n- " + "\n- ".join(p["accept"]) + f"\n\nNot included\n- " + "\n- ".join(p["not_in"]) + f"\n\nPrice: ${p['price']:,}, {p['deposit_pct']}% to start, the rest at launch. Then ${p['monthly']} a month for care.\n{p['rounds']} rounds of changes are included. About {p['days']} days after the start payment."),
             "campaign-1": ("", f"{firm['name']} works in {area}", f"{firm['name']} takes on work in {area}.\n\n{act} on the website: it takes a minute.\n\n[Address and unsubscribe line go here]"), "campaign-2": ("", f"Is your home in {area}?", f"If you live in {area}, {firm['name']} can come and look.\n\n{act}: name, town and what you have in mind. That is all we need.\n\n[Address and unsubscribe line go here]"),
@@ -290,14 +290,14 @@ def check(site, rev=None):
     return {"ok": not bad, "faults": bad, "kb": round(len(doc.encode()) / 1024), "checked": len(r["checks"]) + 3, "missing": missing(s)}
 
 
-def export(site, rev=None):
+def export(site, rev=None, leave=()):
     """the client's own copy as a zip: the page, its words, its pictures, notes and the check. It opens on any computer without Olympus."""
-    s = site_of(site); p = at_rev(page_of(s), rev or (s["approved"] or {}).get("rev")); c = check(site, p["rev"]); get = picture(s["client"], s["scope"]); buf = io.BytesIO()
+    s = site_of(site); p = at_rev(page_of(s), rev or (s["approved"] or {}).get("rev")); c = check(site, p["rev"]); see = picture(s["client"], s["scope"]); get = lambda k: None if k in leave else see(k); mine = [a for a in store.find("asset", scope=s["scope"], client=s["client"]) if a["key"] not in leave]; buf = io.BytesIO()      # leave = pictures that stay here
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("index.html", sections.render(p, get, "final")); z.writestr("words.json", json.dumps({"sections": p["sections"], "facts": {k: v["value"] for k, v in p["facts"].items()}}, indent=1, ensure_ascii=False))
-        for a in store.find("asset", scope=s["scope"], client=s["client"]):
+        for a in mine:
             if g := get(a["key"]): z.writestr(f"pictures/{a['key']}", base64.b64decode(g["data"].split(",", 1)[1]))
-        z.writestr("pictures/RIGHTS.txt", "\n".join(f"{a['key']}: {a['rights']}" for a in store.find("asset", scope=s["scope"], client=s["client"])))
+        z.writestr("pictures/RIGHTS.txt", "\n".join(f"{a['key']}: {a['rights']}" for a in mine))
         z.writestr("START HERE.txt", f"{s['title']}, version {p['rev']}\n\nindex.html is the whole website: one file, nothing to install. Open it to look at it.\nTo go live: put index.html on your host and set the address the form reports to (search for data-to in the file). Until then the form says that it is not connected.\n\nStill to confirm:\n" + ("\n".join("- " + m for m in c["missing"]) or "- nothing") + "\n\nFaults the check found:\n" + ("\n".join("- " + m for m in c["faults"]) or "- none"))
     f = store.home() / "handoff" / s["client"]; f.mkdir(parents=True, exist_ok=True); f = f / f"{s['scope']}-v{p['rev']}.zip"; f.write_bytes(buf.getvalue()); return {"file": str(f), "rev": p["rev"], **c}
 

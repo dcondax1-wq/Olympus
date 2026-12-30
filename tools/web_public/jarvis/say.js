@@ -8,6 +8,7 @@
 //     opts: force (speaks although the voice is off: the Play buttons), voice, speed, private (words that are never kept), lights: false (no 'jarvis:level')
 //   unlock()    inside a tap: an iPhone lets a page make sound only after one        ready() -> Promise<bool>   starts the download by itself, once
 //   event 'jarvis:saying' { phase: 'on' | 'paused' | 'off', text, i }: what he says now, for the page's pause and skip buttons; current() = the handle of it
+//   fullVoice(yes)  the big voice, about 70 MB: it is only fetched after his yes (progress().ask = the question, '' = nothing to ask)
 //   progress()  { part 0..1, line: 'Getting my voice: 40%' | '', small, big }        event 'jarvis:voice-load' with the same
 //
 // Where the sound comes from, best first: 1. lines made beforehand (voices/<voice>.mp3s: "Good evening.", "On it."), 2. the voice made on this device (say-worker.js:
@@ -56,7 +57,7 @@ export async function* whole(words) {
 const breaths = (s) => { const l = []; while (s.length > 240) { const h = s.slice(0, 220), i = Math.max(h.lastIndexOf(', '), h.lastIndexOf('; '), h.lastIndexOf(': ')), k = i > 60 ? i + 1 : h.lastIndexOf(' ') > 0 ? h.lastIndexOf(' ') : 220; l.push(s.slice(0, k)); s = s.slice(k).trim(); } return l.concat(s); };
 
 // ---------------------------------------------------------------- what he picked
-export function settings() { const s = read(KEY); return { voice: VOICES[s.voice] ? s.voice : DEFAULT, speed: Math.max(0.75, Math.min(1.35, +s.speed || 1)), vol: s.vol > 0 && s.vol < 1 ? +s.vol : 1, sounds: s.sounds !== false, out: s.out || '', mic: s.mic || '' }; }
+export function settings() { const s = read(KEY); return { voice: VOICES[s.voice] ? s.voice : DEFAULT, speed: Math.max(0.75, Math.min(1.35, +s.speed || 1)), vol: s.vol > 0 && s.vol < 1 ? +s.vol : 1, sounds: s.sounds !== false, out: s.out || '', mic: s.mic || '', full: s.full || '' }; }
 export function set(x) { keep(KEY, { ...settings(), ...x }); if (x.voice) { for (const w of ['small', 'big']) if (eng[w].on) load(w); } if (x.out !== undefined) route(); if (gain) gain.gain.value = 1.25 * settings().vol; if (job && x.speed) job.speed(settings().speed); tell('jarvis:say', settings()); }
 export const isOn = () => safe(() => localStorage.getItem(OFF) !== 'off', true);
 export function turn(on) { safe(() => localStorage.setItem(OFF, on ? 'on' : 'off')); if (!on) stop(); return isOn(); }
@@ -64,14 +65,18 @@ export function turn(on) { safe(() => localStorage.setItem(OFF, on ? 'on' : 'off
 // ---------------------------------------------------------------- the two sizes of the voice, each in its own worker
 const eng = { small: { got: 0, of: 0, pace: 0 }, big: { got: 0, of: 0, pace: 0 } }, orders = new Map(); let nr = 0, readyP = null;
 const news = () => tell('jarvis:voice-load', progress());
+/** his full voice is about 70 MB. No browser on an iPhone tells whether he is on Wi-Fi, so it only comes after his yes: fullVoice(true) now, fullVoice(false) not now */
+const ASK = 'Shall I get my full voice? 70 MB, best on Wi-Fi. Until then I use my quick one.';
+export function fullVoice(yes) { keep(KEY, { ...settings(), full: yes ? 'yes' : 'no' }); if (yes) { keep(LOG, {}); eng.big.no = ''; ready().then(second); } news(); }
 export function progress() {
   const s = eng.small, b = eng.big, one = s.on ? (b.on || !b.of || b.no ? null : b) : s, part = one ? (one.of ? one.got / one.of : 0) : 1;
   const line = !one || !one.of || (one === s && s.no) || one.kept ? '' : `${one === s ? 'Getting my voice' : 'Getting my best voice'}: ${Math.floor(part * 100)}%${one === s ? '' : '. Only once.'}`;
-  return { part, line, small: !!s.on, big: !!b.on, pace: { small: s.pace, big: b.pace }, slow: b.no === 'slow' };
+  return { part, line, small: !!s.on, big: !!b.on, pace: { small: s.pace, big: b.pace }, slow: b.no === 'slow', ask: !!s.on && !b.p && !b.kept && !b.no && settings().full !== 'yes' ? ASK : '', asked: !!settings().full };
 }
 function load(what) {
   const e = eng[what], voice = settings().voice;
   if (e.p && e.voice === voice) return e.p;
+  if (e.stuck > 1) { e.no = 'stuck'; return Promise.resolve(false); }
   e.voice = voice; e.on = false; e.no = '';
   if (navigator.webdriver && !win.__humming) { e.no = 'test'; return (e.p = Promise.resolve(false)); }          // our own browser tests never start the real voice by opening a page; tests/fixtures/humming_voice.js stands in
   if (!e.w) {
@@ -101,7 +106,7 @@ export function ready() {
 async function second() {
   const d = read(LOG), saver = safe(() => navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType)), false);
   if (saver || eng.big.p || (d.no && Date.now() - d.no < 30 * 864e5)) { if (d.no) eng.big.no = 'slow'; return; }
-  eng.big.kept = await has(BIG.model).catch(() => false);
+  eng.big.kept = await has(BIG.model).catch(() => false); if (!eng.big.kept && settings().full !== 'yes') { news(); return; }
   if (d.trying > 1) { keep(LOG, { no: Date.now() }); eng.big.no = 'slow'; return; }
   while (job) await sleep(500);
   if (eng.big.kept) keep(LOG, { ...d, trying: (d.trying || 0) + 1 }); const ok = await load('big');
@@ -111,17 +116,20 @@ async function second() {
 /** the size this answer is spoken with; '' = none is here yet */
 async function size() {
   const b = eng.big, s = eng.small, fit = () => b.on && b.pace < 0.85;
+  if (s.stuck > 1) return fit() ? 'big' : '';
   if (!s.p) ready();
   if (!fit() && read(LOG).good && !b.no) await Promise.race([b.p || sleep(900), sleep(900)]);                       // it was good here before and is only being opened
   if (fit()) return 'big';
-  if (!s.on) await Promise.race([(async () => { while (!s.p) await sleep(30); return s.p; })(), sleep(6000)]);
+  if (!s.on) await Promise.race([(async () => { while (!s.p && !s.no) await sleep(30); return s.p; })(), sleep(6000)]);
   return s.on ? 'small' : '';
 }
 /** one sentence, made here. onpiece(24 kHz sound) as it comes -> { done: Promise<bool>, stop } */
 function make(what, text, onpiece, voice) {
-  const id = ++nr, e = eng[what]; let end; const done = new Promise((ok) => { end = ok; });
-  orders.set(id, { what, piece: onpiece, end }); e.w.postMessage({ t: 'say', id, voice: voice || e.voice, text });
-  return { what, done, stop() { if (orders.delete(id)) { e.w.postMessage({ t: 'stop', id }); end(false); } } };
+  const id = ++nr, e = eng[what]; let end, dog = 0; const done = new Promise((ok) => { end = (x) => { clearTimeout(dog); ok(x); }; });
+  // 4 seconds without a sound: this engine hangs. It is ended, the next answer may start it once more, then it is left alone
+  const watch = () => { clearTimeout(dog); dog = setTimeout(() => { if (!orders.delete(id)) return; safe(() => e.w.terminate()); Object.assign(e, { w: null, p: null, on: false, stuck: (e.stuck || 0) + 1 }); if (what === 'small') readyP = null; end(false); news(); }, 4000); };
+  orders.set(id, { what, piece(p) { watch(); onpiece(p); }, end }); watch(); e.w.postMessage({ t: 'say', id, voice: voice || e.voice, text });
+  return { what, done, stop() { if (orders.delete(id)) { if (e.w) e.w.postMessage({ t: 'stop', id }); end(false); } } };
 }
 
 // ---------------------------------------------------------------- the lines made beforehand
@@ -179,7 +187,7 @@ export function say(input, opts) { stop(); job = reply(input, opts || {}); retur
 function reply(input, o) {
   const L = [], nodes = new Set(), call = (f, ...a) => { if (typeof o[f] === 'function') safe(() => o[f](...a)); }, me = {}, show = (phase) => { if (o.lights !== false) tell('jarvis:saying', { phase, text: (L[cur] && L[cur].show) || '', i: cur }); };
   const abroad = o.lang && !/^en/i.test(o.lang) ? o.lang : '';
-  let over = false, on = false, held = false, begun = false, full = false, done = false, org = 0, zero = 0, end = 0, cur = -1, told = -1, queue = [], order = null, speed = o.speed || settings().speed, need = 0, lv = 0, frame = 0, raf = 0, clock = -1, alive = 0, used = '', wake = [], ended, first = 0;
+  let over = false, gave = false, on = false, held = false, begun = false, full = false, done = false, org = 0, zero = 0, end = 0, cur = -1, told = -1, queue = [], order = null, speed = o.speed || settings().speed, need = 0, lv = 0, frame = 0, raf = 0, clock = -1, alive = 0, used = '', wake = [], ended, first = 0;
   const poke = () => { const w = wake; wake = []; w.forEach((f) => f()); }, until = async (f) => { while (!over && !f()) await new Promise((ok) => wake.push(ok)); };
   const doneP = new Promise((ok) => { ended = ok; }), now = () => (on ? Math.max(zero, Math.min(end, ctx.currentTime - org)) : zero);
   const depth = (l) => l.depth || 1, spot = () => { const l = L[cur]; return l ? l.r0 + (now() - l.at) * speed : 0; };          // how many seconds into this sentence he is
@@ -194,20 +202,20 @@ function reply(input, o) {
   async function sound() {
     let what = null;
     for (let i = 0; ; i++) {
-      await until(() => L[i] || done); if (over || !L[i]) break;
-      const l = L[i]; if (l.lead) continue; if (abroad) { full = true; await phone(i); return; } const v = o.voice || settings().voice, k = v + '|' + bare(l.say); let x = made.get(k) || await clip(l.show, v); if (over) return;
+      await until(() => L[i] || done); if (over || gave || !L[i]) break;
+      const l = L[i]; if (l.lead) continue; if (abroad) { full = true; await phone(i); return; } const v = o.voice || settings().voice, k = v + '|' + bare(l.say); let x = made.get(k) || await clip(l.show, v); if (over || gave) return;
       if (!x) {
-        if (what === null || !what) what = await size(); if (over) return;
+        if (what === null || !what) what = await size(); if (over || gave) return;
         if (!what) { full = true; poke(); await until(() => !on || now() >= end - 0.01); if (!over) await phone(i); return; }
         l.depth = what === 'small' ? voiceOf(v).depth : 1; const all = [];
-        used = what; order = make(what, l.say, (p) => { all.push(p); piece(l, p); }, o.voice); order.i = i; const ok = await order.done; order = null; if (over) return;
+        used = what; order = make(what, l.say, (p) => { all.push(p); piece(l, p); }, o.voice); order.i = i; const ok = await order.done; order = null; if (over || gave) return;
         if (!ok && !l.n) { if (what === 'big') { eng.big.pace = 9; what = 'small'; i--; continue; } what = ''; full = true; await phone(i); return; }
         if (ok && !l.priv && l.n < 12 * RATE && (l.depth || 1) === 1) { const y = new Float32Array(l.n); let a = 0; for (const p of all) { y.set(p, a); a += p.length; } remember(k, y); }
       } else piece(l, x);
       l.made = true; lay1(l); tryStart();
       await until(() => end - now() < 20 || !on); if (over) return;
     }
-    full = true; tryStart(); if (!L.length) me.finish('end');
+    if (gave) return; full = true; tryStart(); if (!L.length) me.finish('end');
   }
   function piece(l, p) { l.raw.push(p); l.n += p.length; lay1(l, p); tryStart(); }
   // 3. it is laid on the device's clock, piece after piece, at his speed
@@ -247,8 +255,9 @@ function reply(input, o) {
   const left = (i) => L.slice(i).filter((l) => !l.lead).map((l) => l.show).join(' ');
   // no voice made here: the phone's own good one, else the words stay on the screen and one ready-made line says so
   async function phone(i) {
+    clearInterval(dogT);
     const v = own(abroad || 'en'); zero = end; on = false;
-    if (!v) { const c = i || o.quiet ? null : await clip('It is on your screen.'); if (over) return; if (c) { const l = { show: '', say: '', lead: true, line: -1, words: [], raw: [], n: 0, r0: 0 }; L.length = 0; L.push(l); l.made = true; me.last = 'silent'; me.left = left(i); full = true; piece(l, c); return; } me.finish('silent'); return; }
+    if (!v) { const c = i || o.quiet ? null : await Promise.race([clip('It is on your screen.'), sleep(1000).then(() => null)]); if (over) return; if (c) { const l = { show: '', say: '', lead: true, line: -1, words: [], raw: [], n: 0, r0: 0 }; L.length = 0; L.push(l); l.made = true; me.last = 'silent'; me.left = left(i); full = true; piece(l, c); return; } me.finish('silent'); return; }
     let pulse = 0; me.phone = () => (on ? 0.2 + 0.5 * Math.exp(-(performance.now() - pulse) / 140) : 0);
     for (let k = i; ; k++) {
       await until(() => L[k] || done); if (over) return; if (!L[k]) break;
@@ -258,12 +267,17 @@ function reply(input, o) {
     }
     me.finish('end');
   }
+  // his words are there and no sound of them comes for 6 seconds, whatever the reason: he stops waiting. They stand on the screen since the first moment
+  let sign = performance.now(); const dogT = setInterval(async () => {
+    const i = L.findIndex((l) => !l.lead); if (over || (i >= 0 && L[i].n)) { clearInterval(dogT); return; } if (i < 0 || held || document.hidden) { sign = performance.now(); return; }
+    if (performance.now() - sign > 6000) { clearInterval(dogT); gave = full = true; if (order) order.stop(); poke(); await until(() => !on || now() >= end - 0.01); if (!over) phone(i); }
+  }, 250);
   const t0 = performance.now(), slowT = setTimeout(async () => { if (over || begun || L.length > 1 || typeof input === 'string' || Array.isArray(input) || end) return; const c = await clip('One moment.'); if (c && !over && !begun && !end && !L.length) { const l = { show: '', say: '', lead: true, line: -1, words: [], raw: [], n: 0, r0: 0, made: true }; L.push(l); piece(l, c); } }, 1800);       // thinking is never dead air
   Object.assign(me, {
     playing: () => on && !over, wake: tick,
     speed(v) { const sec = spot(); speed = v; if (!me.phone && L.length) { lay(Math.max(0, cur), sec); tryStart(); } },
     finish(why) {
-      if (over) return; over = true; on = false; clearTimeout(frame); clearTimeout(slowT); silence(); if (order) order.stop(); if (me.cutPhone) me.cutPhone(); if (job === me) job = null; poke(); if (why === 'blocked' && ctx) { const c = ctx; ctx = null; safe(() => c.close().catch(() => null)); }
+      if (over) return; over = true; on = false; clearTimeout(frame); clearTimeout(slowT); clearInterval(dogT); silence(); if (order) order.stop(); if (me.cutPhone) me.cutPhone(); if (job === me) job = null; poke(); if (why === 'blocked' && ctx) { const c = ctx; ctx = null; safe(() => c.close().catch(() => null)); }
       if (safe(() => typeof input === 'object' && input.return, null)) safe(() => { const p = input.return(); if (p && p.catch) p.catch(() => null); });
       if (o.lights !== false) tell('jarvis:level', { in: 0, out: 0, est: false }); call('onlevel', 0); show('off');
       if (mine) setTimeout(() => { if (!job) safe(() => { navigator.audioSession.type = 'auto'; mine = false; }); }, 400);

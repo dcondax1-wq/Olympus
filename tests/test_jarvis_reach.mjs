@@ -37,7 +37,7 @@ const used = new Set();
 for (const i of items) {
   const p = PAGES.find((x) => x.name === i.t && x.area === i.area); if (!p) { ok(false, `WALK ${i.area} / ${i.t}: has a line in PAGES`); continue; }
   used.add(p.id);
-  const file = p.href.split('#')[0], there = fs.existsSync(path.join(WEB, file, file.endsWith('/') || !file ? 'index.html' : '')), r = await P.read(p.id), t = await P.run('read_dashboard', { name: i.t });
+  const file = p.href.split(/[?#]/)[0], there = fs.existsSync(path.join(WEB, file, file.endsWith('/') || !file ? 'index.html' : '')), r = await P.read(p.id), t = await P.run('read_dashboard', { name: i.t });
   const bad = [p.href !== norm(i.href) && `href ${p.href} is not ${norm(i.href)}`, !there && 'no such file', (!r || !r.text || r.text.length < 20) && 'no words', r.nodata && 'no data: ' + r.text, !r.from && 'no source', !r.facts || (!Object.keys(r.facts).length && 'no numbers'),
     size(t.result) >= 3000 && `result ${size(t.result)} characters`, !t.links.some((l) => l.href === SITE + p.href) && 'no link', findPage(i.t) !== p && 'its own name finds another page', p.private !== (i.area === 'personal') && 'private flag', p.files.some((f) => !fs.existsSync(path.join(WEB, f))) && 'a data file is gone'].filter((x) => typeof x === 'string');
   ok(!bad.length, `WALK ${i.area} / ${i.t}: linked, read, sourced, short`, bad.join('; '));
@@ -179,7 +179,7 @@ ok(size(fit({ a: Array.from({ length: 400 }, (_, i) => ({ i, t: 'x'.repeat(300) 
 { const s = ALL.map((r) => JSON.stringify([r.text, r.say, r.result, r.from])).join('\n');
   ok(!/START_BOT|live phrase|@gmail|\bundefined\b|\bNaN\b|\[object/i.test(s) && !new RegExp('bl' + 'itz', 'i').test(s), 'SWEEP: no arming words, email, hidden bot, undefined or NaN', (s.match(/.{60}(START_BOT|live phrase|@gmail|undefined|NaN|\[object).{40}/i) || [])[0]);
   ok(!/(^|[^A-Za-z0-9.,/#-])\d{8,}(?![\d.,])/.test(s), 'SWEEP: no account number', (s.match(/.{40}\d{8,}.{20}/) || [])[0]);
-  const links = [...new Set(ALL.flatMap((r) => r.links || []).map((l) => l.href))]; ok(links.every((h) => h.startsWith(SITE) && fs.existsSync(path.join(WEB, h.replace(SITE, '').split('#')[0]))), `SWEEP: all ${links.length} links are pages on disk`); }
+  const links = [...new Set(ALL.flatMap((r) => r.links || []).map((l) => l.href))]; ok(links.every((h) => h.startsWith(SITE) && fs.existsSync(path.join(WEB, h.replace(SITE, '').split(/[?#]/)[0]))), `SWEEP: all ${links.length} links are pages on disk`); }
 { for (const k of Object.keys(calls)) delete calls[k]; const C = mk(); await C.run('whats_new', {}); await C.run('search_olympus', { query: 'fed' }); await C.run('compare', { a: 'LIT', b: 'ATLAS' }); const twice = Object.entries(calls).filter(([, n]) => n > 1); ok(Object.keys(calls).length > 20 && !twice.length, `CACHE: ${Object.keys(calls).length} files, each fetched once`, twice); }
 { const src = fs.readFileSync(SRC, 'utf8') + fs.readFileSync(path.join(WEB, 'jarvis', 'reach-facts.js'), 'utf8'), code = src.replace(/\/\*[\s\S]*?\*\//g, ''); ok(!/\(\?<[=!]/.test(code), 'CODE: no regex lookbehind (iPhone Safari 16)'); ok(!/document\.|innerHTML|setItem|removeItem|location\.(href|assign|replace)|window\.open/.test(code), 'CODE: no DOM, no write, no jump'); ok(!/https?:\/\//.test(code), 'CODE: no outside host'); }
 

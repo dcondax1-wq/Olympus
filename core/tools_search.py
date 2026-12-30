@@ -28,10 +28,11 @@ def run(f, limit=30, note=True):
     return H, notes + ([f"Only {words}."] if words else []), g
 
 
+ONE = {"people": "person", "things you told me": "thing you told me", "companies": "company", "replies": "reply", "inquiries": "request"}
 def told(H, notes, q=""):
     top = H[0] if H else None; kinds = {}; [kinds.setdefault({"file": "files", "thread": "mails", "task": "tasks", "call": "calls", "contact": "people", "decision": "decisions", "memory": "things you told me", "event": "appointments", "note": "notes"}.get(h["kind"], h["kind"] + "s"), []).append(h) for h in H]
     near = top and top["score"] and len(H) > 1 and H[1]["score"] < 0; other = [h for h in H[1:4] if top and top["signed"] and h["draft"] and h["text"]]
-    say = f"{_n(len(H), 'result')}{': ' + ', '.join(f'{len(v)} {k}' for k, v in kinds.items()) if len(kinds) > 1 else ''}. Best: {top['title']} ({top['day']})" + (f": \"{top['text'][:160]}\"" if top["text"] and top["text"] != top["title"] else "") + "." if H else f"Nothing found{' for ' + q if q else ''}."
+    say = f"{_n(len(H), 'result')}{': ' + ', '.join(f'{len(v)} {k if len(v) != 1 else ONE.get(k, k[:-1])}' for k, v in kinds.items()) if len(kinds) > 1 else ''}. Best: {top['title']} ({top['day']})" + (f": \"{top['text'][:160]}\"" if top["text"] and top["text"] != top["title"] else "") + "." if H else f"Nothing found{' for ' + q if q else ''}."
     return {"say": " ".join([say] + ([f"A draft says something else: \"{other[0]['text'][:120]}\"."] if other and other[0]["text"] != top["text"] else []) + ([f"{len(top['copies'])} more cop{'y' if len(top['copies']) == 1 else 'ies'} of the same file."] if top and top["copies"] else []) + notes), "items": H, "groups": {k: [h["id"] for h in v] for k, v in kinds.items()}, "notes": notes}
 
 

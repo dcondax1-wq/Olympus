@@ -89,7 +89,7 @@ export function wallOf(r, q) {
 }
 /** an answer is here: its monitor flies up and unfolds -> true when the room draws the numbers (else the page draws them under the words) */
 const bare = (id) => { const s = list.find((x) => x.id === id); return !!s && /nothing on this phone yet/i.test(s.say || ''); };   // an empty monitor says nothing: the whole room stays, unless he asked for it
-function show(r, q) { $('mon').hidden = true; let id = wallOf(r, q); if (id && bare(id) && !/\b(planner|tasks?|to-?do|list|remind)/i.test(String(q))) id = null; if (!id || !alive() || !list.some((s) => s.id === id)) { fly(null); return false; } fly(id, r && r.visual); return true; }
+function show(r, q) { if (window.JUST && Date.now() - window.JUST.at < 8000) q = `task ${q}`;      /* he just made, moved or finished one: the Planner shows it */ $('mon').hidden = true; let id = wallOf(r, q); if (id && bare(id) && !/\b(planner|tasks?|to-?do|list|remind)/i.test(String(q))) id = null; if (!id || !alive() || !list.some((s) => s.id === id)) { fly(null); return false; } fly(id, r && r.visual); return true; }
 let lastV;
 function fly(id, visual) { front = id; lastV = visual || undefined; if (room) { try { room.focus(id, lastV); } catch (e) { front = null; } } mode(); lay(); }
 
@@ -222,7 +222,7 @@ async function brief() {
   if (!b) { rest(); H.setState('idle'); P.card('Brief me', "I can't read your files right now. Check the signal and tap Brief me again.", ''); return; }
   H.setState('speaking'); const n = b.lines.length, V = P.speakOn() ? window.JVOICE : null; let at = -1, lit = null, r = null;
   const line = (i) => { if (i === at || mine !== run) return; if (lit) lit(1); at = i; face(true, i + 1, n); lit = caption(b.lines[i], i, n); };
-  if (V) { r = await V.say(b.lines.map((l) => l.say), { quiet: true, onsentence: (_, k, i) => line(i), onword: (w, k, of, i) => { line(i); if (lit && mine === run) lit((k + 1) / of); } }).done; if (mine !== run) return; if (r.why === 'stop') { stop(); return; } }
+  line(0); if (V) { r = await V.say(b.lines.map((l) => l.say), { quiet: true, onsentence: (_, k, i) => line(i), onword: (w, k, of, i) => { line(i); if (lit && mine === run) lit((k + 1) / of); } }).done; if (mine !== run) return; if (r.why === 'stop') { stop(); return; } }
   if (!r || r.why !== 'end') { H.setState('speaking'); for (let i = Math.max(0, at); i < n; i++) { at = -1; line(i); await readable(b.lines[i], lit, mine); if (mine !== run) return; } }
   lit(1);
   await wait(500); if (mine !== run) return;

@@ -241,7 +241,8 @@ def follow(id, n, wait=5):
     end = time.time() + wait
     def busy(): st = [s["status"] for s in store.get(id)["steps"]]; return "running" in st or "todo" in st and "waiting" not in st                  # a question to him is said at once
     while missions.ON.is_set() and time.time() < end and busy(): time.sleep(.1)
-    m = store.get(id); L = missions.story(m)[-n:]; w = next((s for s in m["steps"] if s["status"] == "waiting"), None)
+    m = store.get(id); L = missions.story(m)[-n:]; inner = (m["steps"][0].get("out") or {}).get("mission") if len(m["steps"]) == 1 else None; id = inner["id"] if isinstance(inner, dict) else inner or id      # one step that started a mission of its own: that one is what he wants to see
+    w = next((s for s in m["steps"] if s["status"] == "waiting"), None)
     return {"ok": True, "mission": id, "say": m.get("answer") or (w["why"] if w and w.get("ask") else "") or ("\n".join(L) if m["status"] not in ("queued", "running") else f"On it: {n} step{'s' * (n > 1)}."), **({"approval": w["approval"]} if w and w.get("approval") else {}), **({"sure": m["sure"]} if m.get("sure") else {})}
 
 
@@ -305,6 +306,7 @@ def route(agent, text):
         name, args, last = f
         if last.get("plan"): return run(name, args, agent)
         out = tools.call("change_last", {"tool": name, "args": args, "open": bool(last.get("open"))}, agent); return {**out, "did": name}, {"tool": name, "args": args} if out.get("ok") else None
+    if (m := re.match(r"(?:run|start|do) (?:my |the |this )?(.{3,120})$", t.rstrip(" .!?"), re.I)) and (r := next((r for r in store.find("routine", limit=500) if r["title"].lower() == m[1].strip(" \"'").lower()), None)): return run("routine_run", {"name": r["title"]}, agent)      # a routine by its own name
     if (h := tools.match(t, True)) and h[0] in WHOLE: return run(*h, agent)
     if S := shape(t): return follow(make(agent, text, S)["id"], len(S)), None
     hit = tools.match(t)

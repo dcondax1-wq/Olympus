@@ -33,7 +33,8 @@ class Store(unittest.TestCase):
 
 class Tools(unittest.TestCase):
     def test_bad_input_never_runs(self):
-        for a in ({}, {"q": 5}, {"q": "x" * 10}, {"q": "a", "z": 1}, [1]): self.assertEqual("bad_input", tools.call("t_look", a)["kind"], a)
+        for a in ({"q": 5}, {"q": "x" * 10}, {"q": "a", "z": 1}, [1]): self.assertEqual("bad_input", tools.call("t_look", a)["kind"], a)
+        r = tools.call("t_look", {}); self.assertEqual(("which", "q"), (r["kind"], r["slot"]))      # something is missing: it asks for it, and does not run
         self.assertTrue(tools.call("t_look", {"q": "hi"})["ok"]); self.assertEqual("bad_input", tools.call("rm -rf")["kind"])
     def test_one_yes_is_one_run_of_exactly_that(self):
         r = tools.call("t_ask", {"n": 3}); self.assertEqual("waiting", r["kind"]); self.assertEqual(r["approval"], tools.call("t_ask", {"n": 3})["approval"]); tools.answer(r["approval"], True); self.assertEqual("waiting", tools.call("t_ask", {"n": 4})["kind"])

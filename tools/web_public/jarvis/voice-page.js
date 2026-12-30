@@ -20,8 +20,8 @@ function paint() {
   const s = V.settings(); for (const r of rows) { const on = r.id === s.voice; r.pick.setAttribute('aria-checked', on); r.pick.tabIndex = on ? 0 : -1; }
   $('speed').value = s.speed; const p = Math.round(s.speed * 100); $('speedT').textContent = p === 100 ? 'Normal' : `${p}%`; $('speed').setAttribute('aria-valuetext', $('speedT').textContent); $('snd').checked = s.sounds; $('read').checked = V.isOn();
 }
-const news = () => { const p = V.progress(); $('load').textContent = p.line || (p.big ? 'His best voice is on this device.' : p.small ? (p.slow ? 'This device is a little slow, so he uses his quick voice.' : 'His quick voice is on this device.') : ''); };
-addEventListener('jarvis:voice-load', news); addEventListener('jarvis:say', paint);
+const news = () => { const p = V.progress(); $('load').textContent = p.line || (p.big ? 'His best voice is on this device.' : p.small ? (p.slow ? 'This device is a little slow, so he uses his quick voice.' : 'His quick voice is on this device.') : ''); $('fullR').hidden = !p.ask; $('fullS').textContent = p.ask; };
+$('full').addEventListener('click', () => V.fullVoice(true)); addEventListener('jarvis:voice-load', news); addEventListener('jarvis:say', paint);
 $('speed').addEventListener('input', () => V.set({ speed: +$('speed').value })); $('snd').addEventListener('change', () => V.set({ sounds: $('snd').checked }));
 $('read').addEventListener('change', () => V.turn($('read').checked));
 $('try').addEventListener('submit', (e) => { e.preventDefault(); const t = $('txt').value.trim(); if (!t) return; V.unlock(); $('tryS').textContent = ''; V.say(t, { force: true, quiet: true, lights: false, private: true, onstart() { const p = V.stats(); $('tryS').textContent = `He started after ${(p.first / 1000).toFixed(1)} seconds${p.used ? `, in his ${p.used === 'big' ? 'best' : 'quick'} voice` : ''}.`; }, onend: (r) => { if (r.why === 'silent' || r.why === 'blocked') $('tryS').textContent = NO; } }); });
