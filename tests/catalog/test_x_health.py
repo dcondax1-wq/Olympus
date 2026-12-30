@@ -2,7 +2,7 @@
 import json, shutil, time
 from unittest import mock
 from core import connections as C, store
-from tests.catalog.kit import Case, cal, run, say
+from tests.catalog.kit import Case, cal, run, say, whole
 from tests.catalog import screen_seed as seed
 
 def read(id, ago=0, account="This Mac", **k): t = time.time() - ago; return C.pulse(id, ok=t, tried=t, read=t, account=account, trouble=None, runs=[{"at": t, "ok": True, "say": "Checked.", "n": 1}], **k)
@@ -12,7 +12,7 @@ class Health(Case):
     def test_X24_normal(self):
         cal("Standup", __import__("datetime").datetime.now().astimezone()); read("apple-calendar", 240); read("reminders", 5 * 86400); read("notes", 60); store.put("connection", {"slug": "notes", "off": True}, key="notes"); read("contacts", 3600); C.pulse("contacts", trouble={"kind": "failed", "say": "The service answered with an error (500).", "at": time.time()})
         r = self.ok(say("Give me a health report"), "4 minutes ago", "5 days ago", "error (500)", "turned it off"); self.assertEqual(["confirmed", "stale", "disconnected", "unavailable"], [self.level(r, n) for n in ("Apple Calendar", "Apple Reminders", "Apple Notes", "Apple Contacts")]); self.assertEqual({"confirmed": 1, "stale": 1, "disconnected": 1, "unavailable": 1, "sample": 0}, r["counts"])
-        self.assertIn("On this computer I can still check", r["say"]); self.assertTrue(any("Google Drive" in x for x in r["never"])); self.assertNotIn("Google Drive", json.dumps(r["groups"])); at = next(x["at"] for g in r["groups"] for x in g["sources"] if x["name"] == "Apple Calendar"); self.assertAlmostEqual(time.time() - 240, at, delta=5)
+        self.assertIn("On this computer I can still check", whole(r)); self.assertTrue(any("Google Drive" in x for x in r["never"])); self.assertNotIn("Google Drive", json.dumps(r["groups"])); at = next(x["at"] for g in r["groups"] for x in g["sources"] if x["name"] == "Apple Calendar"); self.assertAlmostEqual(time.time() - 240, at, delta=5)
         self.assertTrue(self.ok(say("Is my apple calendar live?"), "Yes. Confirmed")["live"]); r = self.ok(say("Are my reminders still up to date?"), "No. Stale"); self.assertFalse(r["live"]); self.assertEqual(4, len(self.ok(say("How sure are you about your sources?"))["groups"]))
     def test_X24_edge(self):
         """a page or a file that says "live" now: without a reading of our own it is not confirmed; invented accounts and sample prices are samples"""

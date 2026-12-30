@@ -47,6 +47,19 @@ class World(Case):
     def test_offline_looks_nothing_up(self):
         W.get = self.was; store.meta("offline", True); self.assertRaises(Refused, W.money_convert, {}, a="dollars", b="euros", amount="5"); self.assertRaisesRegex(Refused, "working offline", brain.ask, "What is the capital of Peru?"); brain.claude.assert_not_called(); store.meta("offline", False); self.assertEqual("none", (setattr(W, "get", mock.Mock(side_effect=Refused("no", "no_connection"))), brain.ask("What is the capital of Peru?"))[1]["route"])
 
+    def test_world_news_quotes_the_line_and_its_paper(self):
+        page = """{{Current events|year=2026|month=12|day=29|content=
+<!-- All news items below this line -->
+;Disasters and accidents
+*[[2026 Example storm]]
+**A storm crosses [[Exampleland|the coast of Exampleland]] and 12,000 people leave their homes.<ref name="a">x</ref> [https://news.example/storm (Example Press)]
+;Sports
+*''The [[Example Cup]]'' ends in a draw after two hours. [https://sport.example/cup (Sport Example)] [https://two.example/cup (Second Paper)]
+<!-- All news items above this line -->}}"""; days = []
+        W.get = lambda u: (days.append(urllib.parse.parse_qs(u)["page"][0]), {"parse": {"wikitext": page if len(days) == 2 else ""}} if len(days) < 3 else {})[1]
+        r = self.go("what's happening in the world", "world_news"); self.assertEqual(2, len(days), "today is still empty, so yesterday"); self.assertEqual(["Disasters and accidents", "Sports"], [x["topic"] for x in r["news"]]); self.assertEqual("A storm crosses the coast of Exampleland and 12,000 people leave their homes.", r["news"][0]["text"]); self.assertEqual(("https://two.example/cup", "Second Paper"), (r["news"][1]["url"], r["news"][1]["paper"])); self.assertNotIn("[[", r["detail"]); self.assertEqual((dt.date.today() - dt.timedelta(1)).isoformat(), r["day"])
+        W.get = lambda u: {}; self.assertFalse(say("world news")["ok"])
+
     def test_money(self):
         for q, out in (("convert 250 dollars to euros", "$250.00 is €225.00."), ("how much is 100 pounds in dollars", "£100.00 is $125.00."), ("$40 in yen", "$40.00 is ¥6,000."), ("how many euros is 2k bucks", "$2,000.00 is €1,800.00."), ("250 usd to eur", "$250.00 is €225.00.")):
             r = self.go(q, "money_convert"); self.assertEqual(out, r["say"], q); self.assertIn("Tuesday, Dec 29", r["detail"])

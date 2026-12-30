@@ -144,7 +144,7 @@ def briefing(scope="real", now=None):
         if x["stage"] == "rejected": k = x["reason"].split(":")[0] if x["reason"].startswith("website not checked") else x["reason"]; why[k] = why.get(k, 0) + 1
     unsure = [d for d in mail.drafts(scope) if d["status"] == "unsure"]; ready = [d for d in q if d["status"] == "ready"]; D = []
     if h := L.held(scope): D.append({"do": "Bring over the do-not-contact lists, or say there are none", "why": h[0].upper() + h[1:] + ". Until then no email is written or approved.", "ids": []})
-    if s := L.setup(): D.append({"do": "Decide once: " + ", ".join(x["ask"] for x in s), "why": f"{len(q)} emails wait only for this or also for this. Nothing can go out without it.", "ids": []})
+    if s := L.setup(): D.append({"do": "Decide once: " + ", ".join(x["ask"] for x in s), "why": f"{len(q)} email{'s wait' if len(q) != 1 else ' waits'} for this. Nothing can go out without it.", "ids": []})
     if ready: D.append({"do": f"Read {len(ready)} email{'s' * (len(ready) != 1)} and say yes or no", "why": "They passed every check.", "ids": [d["id"] for d in ready]})
     if unsure: D.append({"do": f"Say if {len(unsure)} email{'s' * (len(unsure) != 1)} arrived", "why": "The post office did not answer. Held, never sent twice.", "ids": [d["id"] for d in unsure]})
     if p := [d for d in q if any(w.startswith("proof they are open") for w in d["why"])]: D.append({"do": f"Look up {len(p)} business{'es' * (len(p) != 1)} on Google (10 seconds each): how many reviews, how many stars, when was the last one", "why": "House rule: 10 reviews, 4.3 stars, one from the last year, before anybody is written to.", "ids": [d["lead"] for d in p]})

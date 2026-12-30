@@ -42,8 +42,8 @@ def one(kind, q):
 
 
 WORDS = r"(?: (?:by|due|for|on)? ?(?P<due>(?:today|tomorrow|tonight|next week|in \d+ \w+|(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?)\b.*))?$"
-@tool("task_add", "Add a task", "Planning", "write", {"title": TEXT, "due": TEXT, "why": TEXT, "room": TEXT, "ring": TEXT}, need=["title"], hear=[r"add (?:a |one )(?P<title>verification|follow-up) task", r"^(?:(?:please )?(?:do not|don't) (?:let me )?forget to |(?:please )?remember to )(?P<title>(?!go\b|leave\b|run\b|think\b|know\b|sleep\b|eat\b|talk\b|see\b|ask you\b).+?)(?: (?P<due>(?:at|in|on|by|tomorrow|tonight|today|this (?:morning|afternoon|evening)|next)\b[^,]*))?$", r"^(?P<ring>remind me|set a reminder|(?:give|send) me a reminder)(?: (?:for )?(?P<due>(?:at|in|on|tomorrow|tonight|today|this|next|mon|tues?|wed|thu|fri|sat|sun)[^,]*?),?)? (?:to|that|about) (?P<title>(?:(?! (?:at|in|on|by|tomorrow|tonight|today|next|this) ).)+)$", r"^(?P<ring>remind me|set a reminder) (?:to|that|about) (?P<title>.+?) (?P<due>(?:at|in|on|by|tomorrow|tonight|today|this (?:morning|afternoon|evening)|next)\b[^,]*)$", r"^(?P<due>in (?:an?|\d+) (?:min\w*|hours?)|(?:tomorrow |today |tonight )?at [\d:]+(?: ?[ap]m)?(?: tomorrow| today)?|tomorrow),? (?P<ring>remind me) (?:to|that|about) (?P<title>.+)$", r"^(?P<due>(?:(?:tomorrow |today |tonight )?at [\d:]+(?: ?[ap]m)?(?: tomorrow| today)?|tomorrow|in (?:an?|\d+) (?:min\w*|hours?))),? (?P<title>(?P<ring>call|phone|pay|pick up|buy|take|bring) .+)$", r"^(?:remind me to|add (?:a )?task(?: to|:)?|i (?:need|have) to(?! (?:go|leave|run|think|know|sleep|eat|talk|see)\b)|don't let me forget to|put on my list:?) (?P<title>.+?)" + WORDS, r"^put (?P<title>.+?) on my (?:list|to-?do list)$"])
-def task_add(ctx, title, due="", why="", room="", ring=""):
+@tool("task_add", "Add a task", "Planning", "write", {"title": TEXT, "due": TEXT, "why": TEXT, "room": TEXT, "ring": TEXT, "another": {"type": "boolean"}}, need=["title"], hear=[r"add (?:a |one )(?P<title>verification|follow-up) task", r"^(?:(?:please )?(?:do not|don't) (?:let me )?forget to |(?:please )?remember to )(?P<title>(?!go\b|leave\b|run\b|think\b|know\b|sleep\b|eat\b|talk\b|see\b|ask you\b).+?)(?: (?P<due>(?:at|in|on|by|tomorrow|tonight|today|this (?:morning|afternoon|evening)|next)\b[^,]*))?$", r"^(?P<ring>remind me|set a reminder|(?:give|send) me a reminder)(?: (?:for )?(?P<due>(?:at|in|on|tomorrow|tonight|today|this|next|mon|tues?|wed|thu|fri|sat|sun)[^,]*?),?)? (?:to|that|about) (?P<title>(?:(?! (?:at|in|on|by|tomorrow|tonight|today|next|this) ).)+)$", r"^(?P<ring>remind me|set a reminder) (?:to|that|about) (?P<title>.+?) (?P<due>(?:at|in|on|by|tomorrow|tonight|today|this (?:morning|afternoon|evening)|next)\b[^,]*)$", r"^(?P<due>in (?:an?|\d+) (?:min\w*|hours?)|(?:tomorrow |today |tonight )?at [\d:]+(?: ?[ap]m)?(?: tomorrow| today)?|tomorrow),? (?P<ring>remind me) (?:to|that|about) (?P<title>.+)$", r"^(?P<due>(?:(?:tomorrow |today |tonight )?at [\d:]+(?: ?[ap]m)?(?: tomorrow| today)?|tomorrow|in (?:an?|\d+) (?:min\w*|hours?))),? (?P<title>(?P<ring>call|phone|pay|pick up|buy|take|bring) .+)$", r"^(?:remind me to|add (?:a )?task(?: to|:)?|i (?:need|have) to(?! (?:go|leave|run|think|know|sleep|eat|talk|see)\b)|don't let me forget to|put on my list:?) (?P<title>.+?)" + WORDS, r"^put (?P<title>.+?) on my (?:list|to-?do list)$"])
+def task_add(ctx, title, due="", why="", room="", ring="", another=False):
     p = context.named(m[2], ("project",)) if (m := re.fullmatch(r"(.+?) (?:to|for|in|into) (?:the |my )?(.+?) project", title, re.I)) else []; p = p[0] if len(p) == 1 else None; title = m[1] if p else title                       # "... to the garden project": the place, not a part of the name
     if title.lower() in ("verification", "follow-up"):                      # what to check comes from the step before
         o = next((s["out"] for s in reversed((store.get(ctx["mission"] or "") or {}).get("steps", [])) if (s.get("out") or {}).get("verify")), None)
@@ -51,7 +51,7 @@ def task_add(ctx, title, due="", why="", room="", ring=""):
         title, why = o["verify"], why or o["say"]
     x = when(due)
     if ring and due and not x: title, due = f"{title} {due}", ""                                           # "... about the garden at the shop": a place, no time
-    d = (x.astimezone().isoformat(timespec="seconds") if ring else iso(x)) if x else ""; same = [t for t in store.find("task", status="open", title=title)]
+    d = (x.astimezone().isoformat(timespec="seconds") if ring else iso(x)) if x else ""; same = [t for t in store.find("task", status="open", title=title) if not another or t["due"][:10] == d[:10]]                             # another: "and again tomorrow" stands beside the one for today
     t = same[0] if same else store.put("task", {"title": title, "status": "open", "due": d, "why": why, "room": room, **({"project": p["id"]} if p else {}), **({"ring": True} if ring else {})}, by=ctx["agent"], source=ctx["mission"] or "said", client=p["client"] if p else "")
     if same and ring and d: t = store.put("task", {"due": d, "ring": True}, id=t["id"], by="owner")
     if ctx["mission"]: store.link(t["id"], ctx["mission"], "from")
@@ -67,11 +67,15 @@ def task_list(ctx):
     T = sorted((t for s in ("open", "doing") for t in store.find("task", scope="real", status=s, limit=20000)), key=lambda t: t.get("due") or "9"); return {"say": f"{len(T)} open task{'s' * (len(T) != 1)}." + (f" Next: {T[0]['title']}." if T else ""), "items": T}
 
 
+YOU = {"my": "your", "i": "you", "i'm": "you are", "i’m": "you are", "me": "you", "mine": "yours", "am": "are", "myself": "yourself"}
+def to_him(s):
+    """his own words said back to him: "my car is a honda" -> "Your car is a honda" """
+    s = re.sub(r"\b(?:my|mine|myself|me|i['’]m|i(?!['’.])|am)\b", lambda m: YOU[m[0].lower()], s, flags=re.I); return s[:1].upper() + s[1:]
 @tool("recall", "Search everything saved here", "Missions and memory", "read", {"q": TEXT, "kind": TEXT}, need=["q"], hear=[r"^(?:what do you (?:know|remember) about|do you remember) (?P<q>.+?)$"])
 def recall(ctx, q, kind=None):
     """what he told him first, then the papers; the answer says it, it does not count it"""
     R = [r for r in store.find(kind, q, limit=60) if r["kind"] not in ("chat", "approval", "mission", "talk") and not (r["kind"] == "memory" and (r.get("state") == "old" or (r.get("until") or "9") < iso(dt.datetime.now())))][:30]; R.sort(key=lambda r: r["kind"] != "memory"); M = [r for r in R if r["kind"] == "memory"]; X = [r for r in R if r["kind"] != "memory"]
-    say = " ".join(m["text"].rstrip(".") + "." for m in M[:3]) + (f" {len(M) - 3} more in my memory." if len(M) > 3 else "")
+    say = " ".join(to_him(m["text"].rstrip(".")) + "." for m in M[:3]) + (f" {len(M) - 3} more in my memory." if len(M) > 3 else "")
     if X: many = f"thing{'s' * (len(X) != 1)}"; say += f" And {len(X)} other {many} about {q}." if M else f"I have {len(X)} {many} about {q}, newest first."
     return {"say": say or f"Nothing saved about {q}.", "items": R}
 

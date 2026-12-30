@@ -43,23 +43,25 @@ const HIS = /\b(my|mine|our|i|we|me|us|accounts?|atlas|zlarior|lit|rapids?|evals
 const DO = /^(please |jarvis,? |hey )*(add (a )?task|(start|stop|end|pause|resume|cancel|retry|new|create)\b.*\b(mission|focus|project)\b|focus (on|for|session)\b|\d+[ -]?min\w* (of )?focus|launch \w|(clean|tidy|organi[sz]e)( up)? my\b|(run|check) .* (connection|in|on) \w|(draft|write|prepare)\b.*\bproposal\b|(find|look for|search for)\b.*\b(paid work|online work|freelance|gigs)\b|take a (screenshot|picture of my screen))/i;      // an action: the core has the tools for it
 const PAGE = /^(please |jarvis,? |hey )*(open|go to|take me to|show me the page)\b|\b(weather|forecast|temperature|rain|balances?|payouts?|room to|drawdown|levels?|vix|gamma|premarket|session|bitcoin|btc|eth|kalshi|price of|(?<!world )news|cpi|fomc|nfp)\b|\b(how|what|where) (is|are|did|do) (my |the )?(accounts?|bots?|atlas|zlarior|lit|rapids?|evals?|50k|25k|trading)\b/i;
 export const LOST = (r) => !r || !r.text || /^(no_answer|ai_down|assistant_offline|search|unknown|cant|empty|fallback|tool_error|no_page)$/.test(r.intent || '') || /^Closest I have/.test(r.text);
+/** the page gave up on it in its own words, and it is not about his live numbers: the engine may still know */
+export const GAVE_UP = (q, r) => LOST(r) || (!PAGE.test(q) && /\bI will not guess\b/.test(r.text));
 const firstWords = (t, n = 420) => { const s = String(t || ''); if (s.length <= n) return s; const c = s.slice(0, n), i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('.\n')); return i > 80 ? c.slice(0, i + 1) : c; };
 
 export function mount(room, OS) {
   const J = window.JARVIS_SMART; if (!J) { return new Promise((ok) => addEventListener('jarvis:smart', () => ok(mount(room, OS)), { once: true })); } if (J.plus) return J.plus;
   const here = OS.phone ? 'phone' : 'computer', page = J.ask.bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
-  let held = null, extra = null, stopNow = null, ear = null;
+  let by = 'core', held = null, extra = null, stopNow = null, ear = null;
   /** the core's answer in the page's own shape (docs/JARVIS_FULL.md "A reply") */
-  const shape = (r) => { const text = (r.opinion && r.opinion.answer) || r.say || 'Done.'; extra = r; return { text, say: r.read ? text : firstWords(text), intent: 'core_' + (r.route || 'tool'), src: 'core', from: r.from || r.source || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined, quiet: r.quiet || '', lang: r.lang || '' }; };
+  const all = (r) => (r.aloud && r.detail) || r.say, shape = (r) => { const own = r.opinion && r.opinion.answer, text = own || all(r) || 'Done.'; extra = r; return { text, say: r.read === true ? text : firstWords(own || r.say || text), intent: 'core_' + (r.route || 'tool'), src: 'core', from: r.from || r.source || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined, quiet: r.quiet || '', lang: r.lang || '' }; };
   const plain = (text, intent = 'core') => ({ text, say: text, intent, src: 'core', links: [], private: true });
-  const hold = (text, yes) => { held = { yes, at: Date.now() }; const p = plain(text, 'core_ask'); p.pending = { summary: text }; return p; };
+  const hold = (text, yes, said) => { held = { yes, at: Date.now() }; const p = plain(text, 'core_ask'); if (said) p.say = said; p.pending = { summary: text }; return p; };
   const run = (tool, args, text) => { step(text || (OS.phone ? 'Working on it' : 'Asking the brain on this computer')); const slow = setTimeout(() => step('Still working on it'), 12000); return Promise.race([tool ? OS.run(tool, args) : OS.say(args), new Promise((ok) => { stopNow = () => ok({ ok: false, kind: 'stopped', say: 'Stopped.' }); })]).finally(() => { clearTimeout(slow); stopNow = null; }); };
 
   /** one sentence to the core: a tool, a mission or the brain (/api/say). After his yes to a private one, the brain is asked again with it */
   async function core(q, send) {
     const has = !!((J.status() || {}).smart || {}).active, r = send ? await run('ask_anything', { question: q, page_key: has, send: true }) : await run(null, q); r.tool = r.tool || r.did;
     if (r.can_send) return hold(r.say, () => core(q, true));
-    if (r.approval) return hold(`${r.say} OK?`, async () => shape(await OS.post('approve', { id: r.approval, yes: true })));
+    if (r.approval) return hold(`${all(r)} OK?`, async () => shape(await OS.post('approve', { id: r.approval, yes: true })), `${r.say} OK?`);
     if (r.off || r.route === 'none' || r.route === 'page') return { miss: r.say || `The brain on this ${here} is not answering.`, asked: !!(r.tried || []).length, taps: r.route === 'none' && (r.sources || []).length ? r : null };
     return shape(r);
   }
@@ -80,18 +82,18 @@ export function mount(room, OS) {
     const smart = !!((J.status() || {}).smart || {}).active;
     if (op.images && op.images.length && !smart) { const f = op.images[0]; return hold('This picture goes to Claude on your own plan to be read. Send it?', async () => shape(await run('look_at_picture', { picture: f.data, question: q || 'What is this?' }, 'Claude is looking at the picture'))); }
     if (op.images && op.images.length) return page(text, op);
-    if (/^(stop|cancel|abort)( (it|that|this|now|please))*\W*$/i.test(q)) { halt(); const p = await page(text, op), r = await OS.say(q).catch(() => null); return r && r.ok && /^(Stopped|OK, I leave)/.test(r.say || '') ? { ...p, text: r.say, say: r.say } : p; }          // the voice at once, then the job that runs
+    if (/^(stop|cancel|abort)( (it|that|this|now|please))*\W*$/i.test(q)) { halt(); const p = await page(text, op), r = await OS.say(q).catch(() => null); return r && r.ok && /^(Stopped|Taken back|OK, I leave)/.test(r.say || '') ? { ...p, text: r.say, say: r.say } : p; }          // the voice at once, then the job that runs
     if (SCREEN.test(q)) return look(/^(please |jarvis,? |hey )*(look at|see|read|check) (my|this|the) (screen|monitor|display)\W*$/i.test(q) ? undefined : q);
     // what the engine has a tool, a plan or an open question for goes to it; the page keeps its own live numbers and pages
     const opens = /^(please |jarvis,? |hey )*(open|show me the page)\b/i.test(q);          // "open the workbench" is the engine's when it has a tool for exactly that; an app or a room stays with the page
-    if (!PAGE.test(q) || opens) { const c = await OS.get('can?q=' + encodeURIComponent(q)).catch(() => null), his = !opens || (c && c.tool && !c.weak && !/^(app_open|room_open|thing_open|recall|find_all|search|file_search|open_file)$/.test(c.tool)); if (c && his && (c.ask || c.plan || c.agent || (c.tool && !c.weak) || c.tool === 'remember')) { const r = await core(q); if (!r.miss) return r; } else if (c && /^(recall|find_all|search|file_search)$/.test(c.tool)) { const r = await OS.say(q); r.tool = r.did; if (r.ok && (r.items || []).length) return shape(r); } }
+    if (!PAGE.test(q) || opens) { const c = await OS.get('can?q=' + encodeURIComponent(q) + (by === 'page' ? '&last=page' : '')).catch(() => null), his = !opens || (c && c.tool && !c.weak && !/^(app_open|room_open|thing_open|recall|find_all|search|file_search|open_file)$/.test(c.tool)); if (c && his && (c.ask || c.plan || c.agent || (c.tool && !c.weak) || c.tool === 'remember')) { const r = await core(q); if (!r.miss) return r; } else if (c && /^(recall|find_all|search|file_search)$/.test(c.tool)) { const r = await OS.say(q); r.tool = r.did; if (r.ok && (r.items || []).length) return shape(r); } }
     if (CORE.test(q) || DO.test(q) || (OPEN.test(q) && !HIS.test(q))) { const r = await core(q); if (!r.miss) return r; const p = await page(text, op); if (LOST(p) && r.taps) extra = r.taps; return LOST(p) ? { ...plain(r.miss, 'ai_down'), links: (p && p.links) || [], private: !r.asked } : p; }
     const p = await page(text, op), app = /^(?:please )?open (?:up )?([^/\\]{2,60}?)[.!]?$/i.exec(q);
     if (app && !(p && (p.openRequest || (p.apps || []).length))) { const r = await OS.run('app_open', { app: app[1] }); return r.ok ? shape(r) : p; }          // not one of his pages: an app on this computer (core/tools_mac.py)
-    if ((p && p.private) || !LOST(p)) return p;
+    if ((p && p.private) || !GAVE_UP(q, p)) return p;
     const r = await core(q); if (r.taps) extra = r.taps; return r.miss ? p : r;                              // nobody here knows: the page says so, and the search waits behind a tap
   }
-  J.ask = ask; J.stop = () => { if (stopNow) stopNow(); halt(); };
+  J.ask = async (t, op) => { const r = await ask(t, op); by = r && r.src !== 'core' ? 'page' : 'core'; return r; }; J.stop = () => { if (stopNow) stopNow(); halt(); };
 
   /* what one answer can still do: the pages it used, the other picture, the quiz card */
   const btn = (text, fn) => { const b = OS.el('button', '', text); b.type = 'button'; b.addEventListener('click', fn); return b; };

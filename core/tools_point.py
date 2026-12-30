@@ -82,7 +82,7 @@ def call_history(ctx, who=""):
     c = person(who); L = calls_of(c); O = [t for t in store.find("task", scope="real", limit=5000) if t.get("status") == "open" and (t.get("contact") == c["id"] or c["client"] and t["client"] == c["client"])]
     if not L: return {"say": f"No call with {X.label(c)} is written down here.", "items": [c], "calls": 0}
     return {"say": f"{n_(len(L), 'call')} with {X.label(c)}. The last one, {clock.say(S.day(L[0]), False)}: {cut(S.body(L[0]), 220)}" + (f" Still open: {'; '.join(t['title'] for t in O[:3])}." if O else "") + " Say: prepare a follow-up.", "items": [c, *L[:10], *O[:3]], "calls": len(L)}
-@tool("followup_make", "Prepare a follow-up to a person from the last call: what they asked for, what was promised, what is open. A draft; he sends it", "Agency", "write", {"who": T}, hear=[r"^(?:prepare|write|make|draft)(?: me)? (?:a |the |my )?follow[- ]?up(?: (?:mail|message))?(?: (?:for|to|with) (?P<who>.+?))?$"])
+@tool("followup_make", "Prepare a follow-up to a person from the last call: what they asked for, what was promised, what is open. A draft; he sends it", "Agency", "write", {"who": T}, hear=[r"^(?:prepare|write|make|draft)(?: me)? (?:a |the |my )?follow[- ]?up(?: (?:mail|message))?(?: (?:for|to|with) (?P<who>.+?)(?: about .+)?)?$"])
 def followup_make(ctx, who=""):
     from agency.os import leads; from .tools_next import recap_write
     c = person(who); no = leads.suppressed(c.get("email") or "", "", c.get("phone") or "", c.get("company") or c["name"])
@@ -158,7 +158,7 @@ def pin_drop(ctx, what=""):
     f = next((x for x in store.linked(r["id"]) if x["kind"] == "file"), None); store.drop(r["id"]); rest = lambda L: [t for t in L or [] if t.get("id") != r["id"]]
     for c in store.find("chat", limit=3000):                                             # the talk stays, but what I said about the pin does not lead to it any more
         if len(rest(c.get("things"))) < len(c.get("things") or []): store.put("chat", {"things": rest(c["things"]), "say": "(About a pin that was taken away.)"}, id=c["id"], by="owner", keep=False)
-    X.keep(things=rest(X.talk()["things"]), lists=[rest(l) for l in X.talk()["lists"]])
+    X.forget(r["id"])
     if any(x["id"] == r["id"] for x in [*store.find("pin", limit=5000), *pins(r["title"])[0]]): raise Refused("The pin is still found, so it is not gone.", "failed")
     return {"say": "The pin is gone, with its words and colours. I looked again: no search finds it." + (f" Your picture {f['title']} stays where it is." if f else "")}
 

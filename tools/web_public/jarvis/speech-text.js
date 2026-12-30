@@ -73,7 +73,7 @@ export function yearWords(y) {
 }
 // money: 3807 -> "three thousand eight hundred and seven dollars", 12.5 -> "twelve dollars and fifty cents", 0.5 -> "fifty cents"
 export function moneyWords(v, unit) {
-  const u = unit === 'pound' ? ['pound', 'pounds', 'penny', 'pence'] : ['dollar', 'dollars', 'cent', 'cents'];
+  const u = unit === 'pound' ? ['pound', 'pounds', 'penny', 'pence'] : unit === 'euro' ? ['euro', 'euros', 'cent', 'cents'] : ['dollar', 'dollars', 'cent', 'cents'];
   const x = Math.abs(+v);
   if (!Number.isFinite(x)) return String(v);
   let d = Math.floor(x), c = Math.round((x - d) * 100);
@@ -123,6 +123,7 @@ export function timeWords(h, m, ap) {
 const SAY = {
   NQ: 'N Q', MNQ: 'M N Q', ES: 'E S', MES: 'M E S', YM: 'Y M', RTY: 'R T Y', CL: 'C L', GC: 'G C', VIX: 'the vix', VXN: 'V X N', GEX: 'gex',
   MFFU: 'M F F U', PF: 'profit factor', DD: 'drawdown', EOD: 'end of day', ATR: 'A T R', FVG: 'F V G', IFVG: 'I F V G', CISD: 'C I S D', RR: 'R R',
+  USB: 'U S B', CEO: 'C E O', EU: 'E U', UK: 'U K', USA: 'U S A', IP: 'I P', ID: 'I D',
   ok: 'okay', Ok: 'Okay', PC: 'P C', NT: 'NinjaTrader', NT8: 'NinjaTrader eight', ET: 'Eastern', EST: 'Eastern', EDT: 'Eastern', UTC: 'U T C', AI: 'A I', API: 'A P I', OK: 'okay',
   USD: 'U S D', BTC: 'bitcoin', ETH: 'ether', ETF: 'E T F', IPO: 'I P O', CEO: 'C E O', PDF: 'P D F', ID: 'I D', LE: 'L E', TV: 'T V', NY: 'New York',
   US: 'U S', UK: 'U K', VPS: 'V P S', CME: 'C M E', FOMC: 'F O M C', CPI: 'C P I', NFP: 'N F P', GDP: 'G D P', RTH: 'R T H', ETH_: 'E T H',
@@ -169,6 +170,7 @@ const TRADE_RX = /\b(stops?|stopped|targets?|entry|entries|entered|filled|fills?
 const UNIT_AFTER = /^\s*(dollars?|cents?|percent|per cent|trades?|sessions?|days?|weeks?|months?|years?|hours?|minutes?|seconds?|times|contracts?|accounts?|people|R\b|K\b)/i;
 const PER = { mo: 'a month', month: 'a month', wk: 'a week', week: 'a week', day: 'a day', d: 'a day', hr: 'an hour', h: 'an hour', yr: 'a year', year: 'a year', trade: 'a trade' };
 const SCALE_WORD = { k: 1e3, K: 1e3, m: 1e6, M: 1e6, b: 1e9, B: 1e9, bn: 1e9, mn: 1e6 };
+const CUR = { $: 'dollar', '£': 'pound', '€': 'euro' };
 const num = (s) => +String(s).replace(/,/g, '');
 
 // text with markdown, emoji, links, symbols -> plain sentences (still with digits)
@@ -199,16 +201,46 @@ function plainText(input) {
 const DAY_RX = 'Mon|Tues?|Wed|Thu(?:rs?)?|Fri|Sat|Sun';
 const QUARTER = ['', 'first', 'second', 'third', 'fourth'];
 const DOLLAR_NOUN = 'goal|target|site|website|eval|account|limit|payout|day|stop|profit|plan|cap|gain|loss|bill|fee|line|minimum|offer|package|deal|month|week|swing|drawdown|room|bet|trade|win';
+// names of things on a computer, said the way he would say them (2026-12-30, read over 2,000 real answers): "notes.txt" -> "the notes file",
+// "Proposal v2.md" -> "Proposal version two", "app.py:17" -> "the app file, line 17", "me@garden.example" -> "me at garden dot example",
+// "localhost:5432" -> "port 5432 on this computer", "#C9CCD2" -> "light gray", "J.A.R.V.I.S." -> "Jarvis", "2026-09" -> "September 2026"
+const FILE_RX = /(^|[^\w./-])((?:\.?[\w-]+\/)*)([\w-]+(?:\.[\w-]+)*)\.(md|json|js|mjs|cjs|ts|py|sh|csv|tsv|html|css|txt|pdf|docx?|xlsx?|pptx?|ya?ml|toml|log|zip|ics|eml|png|jpe?g|gif|webp|heic|svg|mp3|wav|m4a|mp4|mov)(?::(\d+))?(?![\w/-]|\.\w)/gi;
+const PICTURE = /^(png|jpe?g|gif|webp|heic|svg)$/i, BEFORE = /(?:^|[.,:;!?(\n"“]|\b(?:in|from|of|to|into|onto|and|or|open|opened|read|with|called|is|was|at|for|than|on|touch|touched|run|named|as|by|file|files|picture|pictures|show|gives?|calls?|wrote|saved|see|that|has|only|first|now|then|not|also|line|made|new|left|out|because|put|find|found|use|uses|but|when|where|if|while|until|changed|changes|reads|checks|needs|copied|got|it))\s*$/i;
+function colorName(h) {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)), hi = Math.max(r, g, b), lo = Math.min(r, g, b), l = (hi + lo) / 510, d = hi - lo;
+  if (d < 26) return l > 0.96 ? 'white' : l < 0.13 ? 'black' : l > 0.7 ? 'light gray' : l < 0.35 ? 'dark gray' : 'gray';
+  const t = (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60, n = t < 15 || t >= 345 ? 'red' : t < 42 ? 'orange' : t < 68 ? 'yellow' : t < 165 ? 'green' : t < 195 ? 'turquoise' : t < 255 ? 'blue' : t < 290 ? 'purple' : 'pink';
+  return (l > 0.72 ? 'light ' : l < 0.3 ? 'dark ' : '') + n;
+}
+function names(input) {
+  let s = input.replace(/\b((?:[A-Z]\.){4,}(?:[A-Z]\b)?)(\s+[a-z]|)/g, (m0, a, next) => cap(a.replace(/\./g, '')) + (next || (/\.$/.test(a) ? '.' : ''))).replace(/\b((?:[A-Z]\.){3,}[A-Z])\b/g, (m0, a) => cap(a.replace(/\./g, ''))).replace(/\b([A-Z])\.([A-Z])\.(?=\s\S|,)/g, '$1 $2');
+  s = s.replace(/\b(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::(\d+))?(?![\w.]*\/\w)\b/g, (m0, p) => (p ? 'port ' + digitWords(p) + ' on ' : '') + 'this computer').replace(/\b(\d+)\.(\d+)\.(\d+)\b(?!\.\d)/g, (m0, a, b, c) => [a, b, c].map((n) => numberWords(+n)).join(' point ')).replace(/\bpython3?\s+-m\s+/g, 'python ');
+  s = s.replace(/(^|[^\w&])#([0-9a-f]{6})\b/gi, (m0, a, h) => a + colorName(h));
+  s = s.replace(/=?\bSUM\(([A-Z]+\d+):([A-Z]+\d+)\)/g, 'the sum of $1 to $2').replace(/\s*&&\s*/g, ', then ');
+  s = s.replace(/\b1 ([a-z]+)\(s\)/g, '1 $1').replace(/([a-z])\(s\)/g, '$1s').replace(/(^|\s)\.\//g, '$1').replace(/\)\.(?:md|txt|pdf|png|jpe?g|csv|docx?|xlsx?)\b/gi, ')');
+  s = s.replace(FILE_RX, (m0, pre, dir, n, ext, line, at, all) => {
+    const w = n.replace(/\.min$|^\.+/g, '').replace(/[_.-]+/g, ' ').replace(/\bimg\b/i, 'image').trim(), front = all.slice(Math.max(0, at - 24), at) + pre;
+    const alone = !!dir || BEFORE.test(front) && !/^v?\d/.test(w);
+    return pre + (alone ? (/\bthe\s*$/i.test(front) ? '' : 'the ') + w.toLowerCase() + (PICTURE.test(ext) ? ' picture' : ' file') : w) + (line ? ', line ' + line : '');
+  });
+  s = s.replace(/\b[A-Z]{2,}(?:_[A-Z0-9]+)+\b/g, (w) => w.replace(/_/g, ' ').toLowerCase()).replace(/(^|[\s("“])\.(?=[a-z][\w.-]*)/g, '$1dot ').replace(/\bdot (\w+)\.(?=[a-z])/g, 'dot $1 dot ').replace(/\b(dot \w+)\/(?=\w)/g, '$1 ');
+  s = s.replace(/\b([\w.+-]+)@([\w-]+(?:\.[\w-]+)+)\b/g, (m0, a, d) => (a.length > 24 || /\d{3}/.test(a) ? 'an email address' : a.replace(/\./g, ' dot ').replace(/[_+-]+/g, ' ') + ' at ' + d));
+  s = s.replace(/(^|[\s("“@,])((?:[\w-]+\.)+)(com|org|net|io|app|dev|gov|edu|shop|site|example|test|us|co|ai|me)\b(?!\.\w|:\S)(?:\/[^\s,;)]*)?/g, (m0, a, h, t) => a + h.replace(/^www\./, '').replace(/\./g, ' dot ') + t);
+  s = s.replace(/\b[A-Za-z_]\w*(?:\.\w+)*\.(test_\w+)\b/g, '$1').replace(/([A-Za-z0-9])_(?=[A-Za-z0-9])/g, '$1 ');
+  s = s.replace(/\b(20\d\d)-(0[1-9]|1[0-2])\b(?!-?\d)/g, (m0, y, m) => MONTHS[+m - 1] + ' ' + y).replace(new RegExp('\\b((?:' + MON_RX + ')\\.?\\s\\d{1,2}),?\\s(?=\\d{1,2}:\\d\\d)', 'gi'), '$1 at ');
+  s = s.replace(/(\d)\s?×\s?(?=\d)/g, '$1 by ').replace(/(\d{3,})x(?=\d{3,})/g, '$1 by ').replace(/\b1 EUR\b/g, 'one euro').replace(/\b([\d.,]+)\sEUR\b/g, '$1 euros').replace(/\bEUR\b/g, 'euro').replace(/\bUSD\b/g, 'dollar');
+  const U = { kg: 'kilogram', km: 'kilometer', cm: 'centimeter', mm: 'millimeter', px: 'pixel', KB: 'kilobyte', MB: 'megabyte', GB: 'gigabyte', TB: 'terabyte' };
+  return s.replace(/(^|[^\d.,])?([\d.,]*\d)\s?(kg|km|cm|mm|px|KB|MB|GB|TB)\b/g, (m0, a, n, u) => (a || '') + n + ' ' + U[u] + (n === '1' ? '' : 's'));
+}
 // before anything else touches the brackets and the ">" of the raw text
 function early(input) {
-  let s = String(input == null ? '' : input);
+  let s = names(String(input == null ? '' : input).replace(/\bhttps?:\/\/\S+/gi, 'a link'));
   s = s.replace(/(^|[^\d$.,-])(?:\+?1[\s.-])?\(?(\d{3})\)?[\s.,-]{1,2}(\d{3})[\s.-](\d{4})(?!\d)/g, (m0, pre, a, b, c) => pre + [a, b, c].map(digitWords).join(', '));
   return s.replace(/(?:≥|>=)\s?(?=[$\d])/g, 'at least ').replace(/(?:≤|<=)\s?(?=[$\d])/g, 'at most ');
 }
 function shorthand(input) {
   // a list whose line breaks were lost ("... $1,159 room ATLAS funded: $429"): each name with a money line starts its own sentence
   let s = input.replace(/(\s[a-z]{2,})\s(?=[A-Z]\w*(?:\s(?:[A-Z0-9#][\w#]*|number|funded|eval)){0,5}:\s[+−-]?\$\d)/g, '$1. ');
-  s = s.replace(/(^|[\s,])(?:[\w-]+\/)*([\w-]+)\.(?:md|json|js|mjs|py|csv|html|css|txt|pdf)\b/g, (m0, pre, n) => pre + 'the ' + n.replace(/[_-]+/g, ' ').toLowerCase().trim() + ' file');
   s = s.replace(/\b24\s?\/\s?7\b/g, 'twenty-four seven');
   s = s.replace(/\bQ([1-4])(?:\s(?:of\s)?((?:19|20)\d\d))?\b/g, (m0, q, y) => QUARTER[+q] + ' quarter' + (y ? ' ' + yearWords(y) : ''));
   s = s.replace(/\b(by|on|due|since|until|before|after|from|through)\s(1[0-2]|0?[1-9])\/(3[01]|[12]\d|0?[1-9])(?:\/((?:20)?\d\d))?\b(?!\s?(?:accounts?|trades?|days?|of|wins?|bots?|green|red)\b|\/)/g,
@@ -242,6 +274,7 @@ function numberText(input) {
   // dates: 2026-11-18, Nov 18, 18 Nov, the weekday in front of a date
   s = s.replace(/\b((?:19|20)\d\d)-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/g, (m0, y, mo, d) => MONTHS[+mo - 1] + ' the ' + ordinalWords(+d) + ', ' + yearWords(y));
   s = s.replace(new RegExp('\\b(' + MON_RX + ')\\.?\\s(\\d{1,2})(?:st|nd|rd|th)?\\b(?!:\\d|\\d|,\\d)', 'gi'), (m0, mo, d) => (+d >= 1 && +d <= 31 ? monthName(mo) + ' the ' + ordinalWords(+d) : m0));
+  s = s.replace(new RegExp('\\b((?:' + MONTHS.join('|') + ') the [a-z-]+),? ((?:19|20)\\d\\d)\\b', 'g'), (m0, d, y) => d + ', ' + yearWords(y));
   s = s.replace(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s(' + MON_RX + ')\\b\\.?', 'gi'), (m0, d, mo) => (+d >= 1 && +d <= 31 ? 'the ' + ordinalWords(+d) + ' of ' + monthName(mo) : m0));
   s = s.replace(/\b(Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun)\b\.?(?=,?\s+(?:the\s+)?(?:[A-Z][a-z]+\s+the\s|\d|January|February|March|April|May|June|July|August|September|October|November|December))/g, (m0, d) => DAYS[d.toLowerCase()]);
   s = s.replace(new RegExp('\\b(' + MON_RX + ')\\.?\\s((?:19|20)\\d\\d)\\b', 'gi'), (m0, mo, y) => monthName(mo) + ' ' + yearWords(y));
@@ -249,15 +282,15 @@ function numberText(input) {
   // ordinals: 1st, 22nd
   s = s.replace(/\b(\d+)(st|nd|rd|th)\b/gi, (m0, n) => ordinalWords(n));
   // money: -$113, +$213, $3,807, $1.2k, $12.50, $2,000/mo, £5
-  s = s.replace(/(^|[^\w$£])([+−-]?)(\s?)([$£])\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:\s?(bn|mn|[kKmMbB])\b)?(\s*\/\s*(?:mo|month|wk|week|day|d|hr|h|yr|year|trade)\b)?/g, (m0, pre, sg, gap, cur, n, sc, per, at, all) => {
+  s = s.replace(/(^|[^\w$£€])([+−-]?)(\s?)([$£€])\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:\s?(bn|mn|[kKmMbB])\b)?(\s*\/\s*(?:mo|month|wk|week|day|d|hr|h|yr|year|trade)\b)?/g, (m0, pre, sg, gap, cur, n, sc, per, at, all) => {
     let v = num(n) * (sc ? SCALE_WORD[sc] : 1);
     const before = all.slice(Math.max(0, at - 16), at + pre.length);
     const verb = /\b(made|make|earned|won|gained|lost|lose|of|is|was|at|be|been|to|by)\s*$/i.test(before);
     let lead = '';
     if (sg === '-' || sg === '−') lead = verb && /\b(lost|lose)\s*$/i.test(before) ? '' : 'minus ';
     else if (sg === '+') lead = verb ? '' : 'up ';
-    const words = sc && /\./.test(n) && v >= 1e6 ? pointWords(Math.trunc(num(n)), String(n).split('.')[1] || '') + ' ' + scaleName(sc) + ' ' + (cur === '£' ? 'pounds' : 'dollars')
-      : moneyWords(v, cur === '£' ? 'pound' : 'dollar');
+    const words = sc && /\./.test(n) && v >= 1e6 ? pointWords(Math.trunc(num(n)), String(n).split('.')[1] || '') + ' ' + scaleName(sc) + ' ' + (CUR[cur] + 's')
+      : moneyWords(v, CUR[cur]);
     v = 0;
     const p = per ? ' ' + (PER[per.replace(/[\s/]/g, '').toLowerCase()] || 'per ' + per.replace(/[\s/]/g, '')) : '';
     return pre + (sg ? '' : gap) + lead + words + p;

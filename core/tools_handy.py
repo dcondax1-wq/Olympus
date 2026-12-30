@@ -111,6 +111,8 @@ def bills_next(ctx):
 AIDO = {"story", "draw", "app", "show", "scam"}                            # with an AI ready these are its work, not a plain sentence
 FIRST = {"day_look", "due_show", "my_birthday", "dice", "remember", "bills_next", "event_off", "plain_word", "card_next", "people_show", "zone_between", "year_is", "undo_last", "bill_note"}
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_handy"]
-def early_handy(text): ai = Q.brain.claude_ready() is True; return E.everyday(text, [x for x in _new if x[1] in FIRST and x[2].get("what") not in AIDO or not ai and (x[1] == "translate_ask" or x[2].get("what") in AIDO)])
+def early_handy(text):
+    ai = Q.brain.claude_ready() is True; hit = E.everyday(text, [x for x in _new if x[1] in FIRST and x[2].get("what") not in AIDO or not ai and (x[1] == "translate_ask" or x[2].get("what") in AIDO)])
+    return ("today", {}) if hit and hit[0] == "day_look" and hit[1].get("day", "").lower() == "today" else hit                                   # today has a fuller answer of its own
 tools.EARLY.append(early_handy)
 E.SAY += [x for x in _new if x[2].get("what") not in AIDO and x[1] != "translate_ask" and not any(x[0].pattern == y[0].pattern for y in E.SAY)]

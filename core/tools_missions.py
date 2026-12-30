@@ -178,7 +178,7 @@ def protocol(name):
 
 @tool("clean_slate", "Put every job and window away; nothing is deleted", G, "write", {})
 def clean_slate(ctx):
-    L = [m for m in store.find("mission", limit=200) if m["status"] in missions.OPEN and m["id"] != ctx["mission"]]; [plans.halt(m["id"], "Clean slate: say resume to go on.") for m in L]; context.keep(things=[], lists=[], ask=None); return {"say": f"Clean slate. {len(L)} job{'s' * (len(L) != 1)} on hold, the windows are closed. Nothing was deleted; say resume and it goes on.", "close": True, "items": L}
+    L = [m for m in store.find("mission", limit=200) if m["status"] in missions.OPEN and m["id"] != ctx["mission"]]; [plans.halt(m["id"], "Clean slate: say resume to go on.") for m in L]; context.keep(things=[], lists=[], turns=[], ask=None); return {"say": f"Clean slate. {len(L)} job{'s' * (len(L) != 1)} on hold, the windows are closed. Nothing was deleted; say resume and it goes on.", "close": True, "items": L}
 
 
 @tool("day_again", "Do yesterday's routine again, with today's dates", G, "write", {"part": T}, hear=[r"^(?:repeat|redo|do|run) yesterday'?s (?P<part>morning|afternoon|evening|day)?(?:'?s)? ?(?:routine|steps|work|missions?)?(?: again)?[.!]?$"])

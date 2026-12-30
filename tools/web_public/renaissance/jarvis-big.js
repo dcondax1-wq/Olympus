@@ -15,7 +15,7 @@ export function queue(r, C, K) {
   if (!(r.approvals || []).length && !(r.questions || []).length) return null; const v = K.pane(''), again = async () => { const n = await C.OS.run('decide_queue', {}); if (n.ok === false) return; const q = queue(n, C, K) || K.pane('', K.el('p', '', n.say)); q.className = v.className; v.replaceWith(q); };
   (r.approvals || []).forEach((a) => {
     const c = K.el('article', 'vb-q'), go = (yes) => async () => { const x = await C.OS.post('approve', { id: a.id, yes }); if (x.ok !== false) setTimeout(again, 900); return x.ok === false ? x : { ok: true, say: x.say || (yes ? 'Yes. It goes on.' : 'No. It stays undone.') }; };
-    c.append(K.el('h3', '', a.do)); if (a.text) c.append(K.el('p', 'vb-x', a.text)); c.append(facts(K, [['To', a.to], ['From', a.account], ['Cost', a.cost], ['Files', a.files.map((f) => base(f.path)).join(', ')], ['For', a.for], ['Version', a.version]]));
+    c.append(K.el('h3', '', a.do)); if (a.text) c.append(K.el('p', 'vb-x', a.text)); c.append(facts(K, [['To', a.to], ['From', a.account], ['Cost', a.cost], ['Files', a.files.map((f) => base(f.path)).join(', ')], ['For', a.for]]), K.el('p', 'sm', 'Your yes is for exactly this. If anything in it changes, I ask again.'));
     const y = K.act('Yes', go(true), 'pri'); y.dataset.yes = '1'; c.append(K.row(y, K.act('No', go(false)), a.like && K.act('Yes, and 2 more like it tonight', async () => { const x = await C.OS.run('approve_like', { most: '2', until: 'tonight', id: a.id }); if (x.ok !== false) setTimeout(again, 1600); return x; }))); v.append(c);
   });
   (r.questions || []).forEach((q) => { const c = K.el('article', 'vb-q'); c.append(K.el('h3', '', q.ask), K.el('p', 'sm', `For ${q.for}`)); if (q.choices.length) c.append(K.row(...q.choices.slice(0, 5).map((x) => K.act(x.title, async () => { const a = await C.OS.run('mission_answer', { mission: q.id, step: q.step, pick: x.id }); if (a.ok !== false) setTimeout(again, 900); return a; })))); v.append(c); });
@@ -76,4 +76,8 @@ export function money(r, C, K) {
 export function word(r, C, K) {
   const v = K.pane(''), h = K.el('h3', '', r.word), o = K.el('ol', 'vb-w'); if (r.how) h.append(K.el('small', '', ` ${r.how}`)); r.meanings.forEach((m) => { const li = K.el('li'); li.append(K.el('small', '', m.kind), K.el('p', '', m.text)); if (m.example) li.append(K.el('p', 'vb-x', m.example)); o.append(li); });
   v.append(h, o); if (r.synonyms.length) v.append(K.row(...r.synonyms.slice(0, 6).map((s) => K.btn(s, () => ask(`define ${s}`))))); return v;
+}
+/** the day in the world: topic, the line, and the paper to open */
+export function news(r, C, K) {
+  const v = K.pane(''), u = K.el('ul', 'vb-w'); r.news.forEach((x) => { const li = K.el('li'), a = K.el('a', 'v-lk', x.paper || 'Open'); if (/^https?:/.test(x.url)) { a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; } li.append(K.el('small', '', x.topic), K.el('p', '', x.text), a); u.append(li); }); v.append(u); return v;
 }

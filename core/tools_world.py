@@ -1,9 +1,8 @@
 """Facts about the world without any AI and without a key: Wikipedia for who, what, where, when and how big, the European Central Bank's rates, a dictionary. All of them let a phone's page read them too.
 The question itself is all that leaves, never one with something of his in it. What a page says is quoted with its name and link: found, not thought up, and "I found no clear answer" is an answer."""
-import datetime as dt, html, json, re, time, urllib.error, urllib.parse, urllib.request
-from . import store
+import datetime as dt, html, json, re, time, urllib.parse
+from . import store, web
 from .tools import Refused, tool
-from .web import AGENT
 RS, T, N = "Research", {"type": "string"}, {"type": "number"}
 WIKI, RATES, WORDS = "https://en.wikipedia.org/w/api.php?", "https://api.frankfurter.dev/v1/", "https://api.dictionaryapi.dev/api/v2/entries/en/"
 SMALL = set("a an the of in on at to for from by with and or is are was were be been do does did has have had can could will would should it its that this these those there what whats who whom whose which when where why how many much long far tall high old big deep fast wide heavy large please tell me about know exactly ever get got than people someone something mean means called name you your jarvis explain describe word".split())
@@ -15,12 +14,11 @@ SORT = [(r"^how (?:tall|high|deep|long|wide|big)\b", r"\d[\d,.]* ?(?:m|km|cm|ft|
 def get(u):
     """one public address read once -> its JSON; None = it has nothing on that. Replaced in tests"""
     if store.meta("offline"): raise Refused("You are working offline, so I look nothing up. Say go online again.", "stopped")
-    try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": AGENT, "Accept": "application/json"}), timeout=15) as f: return json.loads(f.read(3_000_000))
-    except urllib.error.HTTPError as e:
-        if e.code == 404: return None
-        raise Refused(f"{urllib.parse.urlsplit(u).hostname} " + ("asks me to wait a moment. Try again in a minute." if e.code == 429 else f"did not answer ({e.code})."), "no_connection") from None
-    except (OSError, ValueError) as e: raise Refused(f"I could not reach {urllib.parse.urlsplit(u).hostname}. Is there internet?", "no_connection") from None
+    r = web.get(u, 15)                                                     # the one way out to the internet (core/web.py), also on the phone
+    if r["status"] == 404: return None
+    if r["status"] >= 400: raise Refused(f"{urllib.parse.urlsplit(u).hostname} " + ("asks me to wait a moment. Try again in a minute." if r["status"] == 429 else f"did not answer ({r['status']})."), "no_connection")
+    try: return json.loads(r["body"])
+    except ValueError: raise Refused(f"{urllib.parse.urlsplit(u).hostname} sent something I cannot read. Try again in a minute.", "no_connection") from None
 stem = lambda w: re.sub(r"(?:ing|ed|es|s|'s|’s)$", "", w.lower()) if len(w) > 4 else w.lower()
 words = lambda s: [w for w in re.findall(r"[^\W_][\w'’-]*", s) if w.lower() not in SMALL]
 
@@ -86,6 +84,30 @@ def world_fact(ctx, question):
     return {**r, "from": "Wikipedia" if r["found"] else ""}
 
 
+def unwiki(s):
+    """[[Page|words]] -> words, templates, notes and marks out"""
+    s = re.sub(r"<ref[^>/]*/>|<ref.*?</ref>|<!--.*?-->|\{\{[^{}]*\}\}", "", s, flags=re.S); s = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", s); return re.sub(r"\s+", " ", html.unescape(re.sub(r"'{2,}|</?[a-z][^>]*>", "", s))).strip()
+def events(d):
+    """what Wikipedia's editors wrote down for one day: [{topic, text, url, paper}], the text in their words, the link to the paper they used"""
+    t = ((get(WIKI + urllib.parse.urlencode({"action": "parse", "page": f"Portal:Current events/{d.year} {d:%B} {d.day}", "prop": "wikitext", "format": "json", "formatversion": 2, "origin": "*"})) or {}).get("parse") or {}).get("wikitext") or ""; out, topic = [], ""
+    for l in t.splitlines():
+        if m := re.match(r"\s*(?:;|'{3})\s*(.+?)(?:'{3})?\s*$", l): topic = unwiki(m[1]); continue
+        if not re.match(r"\s*\*", l): continue
+        L = re.findall(r"\[(https?://\S+) \(?([^\])]*)\)?\]", l); x = unwiki(re.sub(r"\[https?://[^\]]*\]", "", l.strip(" *")))
+        if L and len(x) > 30: out.append({"topic": topic, "text": x, "url": L[-1][0], "paper": unwiki(L[-1][1])})          # a line without a paper is only the name of a story
+    return out
+@tool("world_news", "What happened in the world, from Wikipedia's page of the day, each with the paper it came from", RS, "read", {"day": T}, hear=[r"^(?:what(?:'s| is| has been)? (?:happening|going on|happened|new) in the world|(?:the )?(?:world|global|international) (?:news|events)|what happened in the world)(?: (?P<day>today|yesterday|on \w+(?: \d{1,2})?))?\??$", r"^(?:give|show|tell|read) me (?:the |today's )?(?:world|global|international) (?:news|events|headlines)$"])
+def world_news(ctx, day=""):
+    from . import when as clock
+    w = clock.at(re.sub(r"^on ", "", day)) if day else None; d = w.start.date() if w else dt.date.today(); L = events(d)
+    if len(L) < 3 and not day: L = (y := events(d - dt.timedelta(1))) and L + y or L; d = d if len(L) and not y else d - dt.timedelta(1)          # early in the day there is little on the page yet
+    if not L: raise Refused(f"Nothing is written down for {store.nice(d, '%A, %b %d')} yet.", "not_ready")
+    seen, top = set(), []
+    for x in L:
+        if x["topic"] not in seen: seen.add(x["topic"]); top.append(x)
+    top = (top + [x for x in L if x not in top])[:8]; return {"say": " ".join(x["text"] for x in top[:2])[:420], "detail": "\n".join(f"{x['topic']}: {x['text']} ({x['paper']})" for x in top), "news": top, "day": d.isoformat(), "sources": [{"title": f"Wikipedia: events of {store.nice(d, '%b %d')}", "url": f"https://en.wikipedia.org/wiki/Portal:Current_events/{d.year}_{d:%B}_{d.day}"}], "from": "Wikipedia's editors, each line with its paper"}
+
+
 NAMES = {"USD": "dollar dollars usd bucks $", "EUR": "euro euros eur €", "GBP": "pound pounds gbp quid sterling £", "JPY": "yen jpy ¥", "CAD": "cad", "AUD": "aud", "CHF": "franc francs chf", "MXN": "peso pesos mxn", "INR": "rupee rupees inr", "CNY": "yuan renminbi rmb cny", "SEK": "sek krona kronor", "NOK": "nok krone kroner", "DKK": "dkk", "PLN": "zloty pln", "BRL": "real reais brl", "KRW": "won krw", "NZD": "nzd", "SGD": "sgd", "HKD": "hkd", "ZAR": "rand zar", "TRY": "lira try", "ILS": "shekel shekels ils", "THB": "baht thb", "CZK": "koruna czk", "HUF": "forint huf", "PHP": "php", "IDR": "rupiah idr", "MYR": "ringgit myr"}
 CODE = {w: k for k, v in NAMES.items() for w in v.split()}
 LAND = {("canadian", "dollar"): "CAD", ("australian", "dollar"): "AUD", ("new zealand", "dollar"): "NZD", ("singapore", "dollar"): "SGD", ("hong kong", "dollar"): "HKD", ("us", "dollar"): "USD", ("american", "dollar"): "USD", ("british", "pound"): "GBP", ("philippine", "peso"): "PHP", ("mexican", "peso"): "MXN", ("danish", "kron"): "DKK", ("norwegian", "kron"): "NOK", ("swedish", "kron"): "SEK", ("swiss", "franc"): "CHF", ("japanese", "yen"): "JPY", ("indian", "rupee"): "INR"}
@@ -98,9 +120,9 @@ def money_convert(ctx, a="", b="", amount="1", a2=""):
     if not x or not y: raise Refused(f"I do not know the money \"{(a or a2) if not x else b}\". Say it like: 250 dollars in euros.", "bad_input")
     v = str(amount or "1").lower().replace(",", ""); n = float(v[:-1]) * 1000 if v.endswith("k") else float(v)
     if x == y: return {"say": "That is the same money.", "amount": n}
-    r = get(f"{RATES}latest?" + urllib.parse.urlencode({"base": x, "symbols": y}))
+    old = store.meta(f"rate:{x}:{y}") or {}; r = {"rates": {y: old["rate"]}, "date": old["day"]} if time.time() - old.get("at", 0) < 6 * 3600 else get(f"{RATES}latest?" + urllib.parse.urlencode({"base": x, "symbols": y}))      # the bank names one rate a day
     if not r or y not in (r.get("rates") or {}): raise Refused(f"There is no public rate for {x} to {y}.", "failed")
-    k = r["rates"][y]; d = dt.date.fromisoformat(r["date"]); out = n * k; f = lambda c, z: ({"USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥"}.get(c, "") + (f"{z:,.0f}" if c in ("JPY", "KRW", "IDR", "HUF") or z >= 100000 else f"{z:,.2f}") + ("" if c in ("USD", "EUR", "GBP", "JPY") else " " + c))
+    k = r["rates"][y]; old and time.time() - old["at"] < 6 * 3600 or store.meta(f"rate:{x}:{y}", {"at": time.time(), "rate": k, "day": r["date"]}); d = dt.date.fromisoformat(r["date"]); out = n * k; f = lambda c, z: ({"USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥"}.get(c, "") + (f"{z:,.0f}" if c in ("JPY", "KRW", "IDR", "HUF") or z >= 100000 else f"{z:,.2f}") + ("" if c in ("USD", "EUR", "GBP", "JPY") else " " + c))
     return {"say": f"{f(x, n)} is {f(y, out)}.", "detail": f"{f(x, n)} is {f(y, out)}. One {x} is {k:,.4f} {y}, the European Central Bank's rate of {store.nice(d, '%A, %b %d')}. A bank or a card gives you a little less.", "result": round(out, 2), "rate": k, "date": r["date"], "a": x, "b": y, "sources": [{"title": "The European Central Bank's latest rates", "url": f"{RATES}{r['date']}?base={x}&symbols={y}"}], "from": "European Central Bank rates, by Frankfurter"}
 
 

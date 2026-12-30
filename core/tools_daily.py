@@ -28,7 +28,7 @@ def ask_sky(place):
 @tool("weather", "The weather now and on a day, for your town or another place", ME, "read", {"place": T, "day": T, "umbrella": {"type": "boolean"}, "keep": {"type": "boolean"}})
 def weather(ctx, place="", day="", umbrella=False, keep=False):
     home = store.meta("home_town") or ""; place = place.strip() or home
-    if not place: raise Refused("For which town? Say it once, like Frederick, MD, and I know it from then on.", "which", slot="place", want="text", args={"keep": True, **{k: v for k, v in (("day", day), ("umbrella", umbrella)) if v}})
+    if not place: raise Refused("For which town? Say it once, like Austin, Texas, and I know it from then on.", "which", slot="place", want="text", args={"keep": True, **{k: v for k, v in (("day", day), ("umbrella", umbrella)) if v}})
     w = clock.at(day if day.lower() != "this weekend" else "saturday") if day and not re.fullmatch(r"(?:today|tonight|now|outside|right now)", day, re.I) else None; d = (w.start.date() if w else dt.date.today()).isoformat(); S = ask_sky(place); x = (keep and store.meta("home_town", place), None)[1] or next((x for x in S["days"] if x["day"] == d), None)
     if not x: raise Refused(f"The forecast reaches to {dt.date.fromisoformat(S['days'][-1]['day']):%A}, not further.", "bad_input")
     when_ = "Today" if d == dt.date.today().isoformat() else f"{dt.date.fromisoformat(d):%A}"; rain = x["rain"]; wet = rain is not None and rain >= 40; tail = "" if rain is None else f" Rain: {rain}% likely."

@@ -24,6 +24,9 @@ class Quick(Case):
     def test_question_is_no_answer(self): self.net(); r = say("Will it rain today?"); self.assertEqual("which", r["kind"]); r = say("Do I need an umbrella?"); self.assertEqual("which", r["kind"], "a new question is not the name of a town")
     def test_dates(self): t = dt.date.today() + dt.timedelta(1); self.ok(say("What is the date tomorrow?"), f"{t:%A}, {t:%B} {t.day}"); self.assertIn(say("Flip a coin")["say"], ("Heads.", "Tails.")); self.assertIn(int(say("Pick a number between 1 and 10")["say"].strip(".")), range(1, 11)); self.assertIn(say("Pick one of tea, coffee or water")["picked"], ("tea", "coffee", "water"))
     def test_bill(self): self.ok(say("Split 84 dollars between 3 people"), "$28 each"); self.ok(say("Tip on 56 dollars"), "$8.40", "$11.20"); r = self.ok(say("Split $100 between 3 people with 20 percent tip"), "$40 each"); self.assertEqual(120, r["all"])
+    def test_currency(self): self.net(); r = self.ok(say("What is 100 dollars in euros?"), "€90.00", "Dec 29"); say("How much is 50 dollars in euros"); self.assertEqual(1, len(self.asked), "one question a day is enough"); self.ok(say("Convert 10 pounds to kilograms"), "kilogram"); self.assertTrue(r["sources"][0]["url"].startswith("https://"))
+    def test_currency_offline(self): self.net(gone=True); r = say("What is 100 dollars in euros?"); self.assertFalse(r["ok"]); self.assertIn("did not answer", r["say"])
+    def test_word(self): self.net(); self.ok(say("What does ephemeral mean?"), "short time")
     def test_world_private(self):
         """a question about him or his people never goes out"""
         out = []; p = mock.patch.object(tools_world, "get", lambda u: out.append(u) or {}); p.start(); self.addCleanup(p.stop); self.net()

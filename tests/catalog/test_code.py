@@ -1,7 +1,7 @@
 """J401-J420: work on a project's code. A small real git project in the invented world; what the AI would write is passed in, what git, Python and the tests answer is real."""
 import datetime as dt, json, os, pathlib, socket, subprocess, sys, threading, time
 from core import store, tools, tools_code as K, tools_mac
-from tests.catalog.kit import Case, ai, run, say, yes
+from tests.catalog.kit import Case, ai, run, say, yes, whole
 APP = '''import json, pathlib
 
 
@@ -84,7 +84,7 @@ class Code(Case):
     def test_J411_normal(self): self.static(); r = self.ask("Get this project running locally.", "it answers with “Garden & Stone”"); self.assertEqual(200, K.fetch(r["port"])[0]); self.assertEqual(404, K.fetch(r["port"], "/.git/config")[0]); self.assertEqual(404, K.fetch(r["port"], "/tests/")[0]); self.ask("Stop the preview.", "Stopped 1 preview"); self.assertTrue(K.free(r["port"]))
     def test_J411_edge(self): self.put(".env.example", "MAIL_KEY=\nCOLOR=green\n"); r = self.ask("Get this project running locally.", "1 value that only you have: MAIL_KEY", "not here in the chat"); self.assertFalse(r["running"]); (self.g / ".env").write_text("COLOR=x\n"); self.put("app.py", "import os\nprint(os.environ['MAIL_KEY'])\n"); self.allow("python app"); r = self.ask("Get this project running locally.", "started and stopped again", "MAIL_KEY is missing"); self.assertEqual(["MAIL_KEY"], r["missing"])
     def cover(self, t): ai(json.dumps({"file": "tests/test_twice.py", "text": TEST.split("\n\n\n")[0] + f"\n\n\nclass T(unittest.TestCase):\n    def test_twice(self):\n        p = tempfile.mkdtemp() + '/b'; app.add_task(p, 'x'); {t}\n"}), self); return self.go(self.ask("Cover this new workflow.", "fail on the old version"))
-    def test_J412_normal(self): self.fixed(); r = self.cover("self.assertEqual(1, len(app.add_task(p, 'x')))"); self.assertIn("worth something: the old version fails it", r["say"]); self.assertEqual((False, True), (r["old"], r["new"])); self.assertIn("tests/test_twice.py", self.ask("Take it over.")["say"])
+    def test_J412_normal(self): self.fixed(); r = self.cover("self.assertEqual(1, len(app.add_task(p, 'x')))"); self.assertIn("worth something: the old version fails it", r["say"]); self.assertEqual((False, True), (r["old"], r["new"])); self.assertIn("tests/test_twice.py", whole(self.ask("Take it over.")))
     def test_J412_edge(self): self.fixed(); r = self.cover("self.assertTrue(app.load(p))"); self.assertIn("The old version passes this test too", r["say"]); self.assertNotIn("test_twice", self.ask("Take it over.")["say"])
     def test_J413_normal(self): a = self.good()["commit"]; self.put("app.py", APP + "\nX = 1\n"); self.put("package.json", "{}"); self.save("Add X"); r = self.ask("What changed since the last good run.", a, "1 commit: “Add X”", "Code: app.py", "Settings: package.json"); self.assertTrue(r["comparable"])
     def test_J413_edge(self): self.put("tests/leads.json", "[1, 2, 3]"); self.save("Leads"); self.good(); self.put("tests/leads.json", "[1]"); r = self.ask("What changed since the last good run.", "the tests use other test data now", "tests/leads.json changed (3 rows then, 1 now)", "cannot be compared"); self.assertFalse(r["comparable"])
