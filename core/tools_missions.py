@@ -68,7 +68,7 @@ def mission_hold(ctx, until, mission=""):
     ran = [s for s in used if s["status"] == "done"]; return {"say": f"{m['title']} waits for the {until}. What is done stays." + (f" {ran[0]['say'] or ran[0]['tool']} already used the old one: it runs again with the new one." if ran else ""), "mission": m}
 
 
-@tool("mission_attach", "Give a waiting mission the file it waits for, and go on", G, "write", {"file": T, "mission": T}, need=["file"], hear=[rf"^(?:here is|use|attach|take) (?P<file>.+?) (?:for|to|in) (?:the |my )?(?P<mission>.+?)(?: mission)?[.!]?$"])
+@tool("mission_attach", "Give a waiting mission the file it waits for, and go on", G, "write", {"file": T, "mission": T}, need=["file"], hear=[rf"^(?:here is|use|attach|take) (?P<file>(?!.* only\b).+?) (?:for|to|in) (?:the |my )?(?P<mission>.+?)(?: mission)?[.!]?$"])
 def mission_attach(ctx, file, mission=""):
     f = one("file", file, "file"); m = store.get(mission) if (store.get(mission) or {}).get("kind") == "mission" else next((m for m in store.find("mission", limit=200) if m["status"] == "paused" and m.get("until")), None) or mine(mission, ("paused",)); u = m.get("until") or {"steps": [], "what": ""}; n = 0
     for id in u["steps"]:

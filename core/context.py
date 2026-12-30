@@ -162,6 +162,6 @@ def choose(C, t):
 def fit(want, t):
     """a free answer in the form the question asked for; None when it is not one"""
     from . import tools, tools_core
-    if want == "time": return t if tools_core.when(t) else None
+    if want == "time": return t if tools_core.when(t) and not tools.match(t, True) else None
     if want == "minutes": m = re.search(r"\d+", t); return int(m[0]) if m else None
     return None if tools.match(t, True) else t
