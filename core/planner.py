@@ -278,7 +278,7 @@ def only_time(t):
 
 def route(agent, text):
     """-> (the answer, {"tool", "args"} of what was done or None)"""
-    from . import server
+    from . import server, tools_small
     if (r := context.reply(text)) is not None:
         if r.get("drop"): return {"ok": True, "say": "OK, I leave it as it was."}, None
         if "approve" in r: return server.approve(r["approve"], r["yes"]), None
@@ -296,6 +296,7 @@ def route(agent, text):
     if (h := tools.match(t, True)) and h[0] in WHOLE: return run(*h, agent)
     if S := shape(t): return follow(make(agent, text, S)["id"], len(S)), None
     hit = tools.match(t)
+    if not hit and (x := tools_small.small(text)): return {"ok": True, "say": x, "route": "this computer"}, None
     if hit and hit[0] in ("app_open", "room_open") and (r := (context.thing if hit[0] == "app_open" else context.alias)(next(iter(hit[1].values()), ""))): hit = ("thing_open", {"what": r["id"]})         # his own name for something
     if hit and (brain.claude_ready() is not True or hit[0] not in tools.WEAK and not tools.half(t, hit[0])): return run(*hit, agent)
     if not brain.ORDER.search(t) and not (WORLD.match(t) and not hit):

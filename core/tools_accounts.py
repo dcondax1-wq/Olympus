@@ -1,7 +1,7 @@
 """Connections, calendar, mail, contacts, social drafts and money as tools for all three agents. Nothing here sends, posts, invites or pays:
 a reply, an event and a post end as a draft or a file the owner uses himself."""
 import csv, datetime as dt, hashlib, io, pathlib, re, threading, time
-from . import connections as C, store, when
+from . import connections as C, missions, store, when
 from .adapters import files, google
 from .tools import Refused, tool
 
@@ -16,7 +16,8 @@ _n = lambda n, one, many=None: f"{n} {one if n == 1 else many or one + 's'}"
 @tool("connection_list", "Show every connected account, its state and the sign-ins still to do", MAC, hear=[r"\b(show|list|check|what are)\b.*\b(connections|connected (accounts|services))\b", r"what (is|am i) (connected|signed in)"])
 def connection_list(ctx):
     r = C.rows(); n = {k: sum(x["live"] == k for x in r) for k in ("live", "limited", "tested", "off")}
-    return {"say": f"{n['live']} live, {n['limited']} limited, {n['tested']} only tested, {n['off']} not connected.", "rows": r, "count": n, "todo": C.to_do(r)}
+    seen = lambda x: f"{x['name']}{' as ' + x['account'] if x['account'] else ''}, read {C.ago(x['last_ok'])}"; ok, half = [x for x in r if x["state"] == "verified"], [x for x in r if x["state"] in ("limited", "authorized", "expired", "error") and (x["last_ok"] or x["last_try"] or x["state"] != "limited")]
+    return {"say": f"{n['live']} live, {n['limited']} limited, {n['tested']} only tested, {n['off']} not connected." + (" Proven: " + "; ".join(map(seen, ok[:6])) + "." if ok else " Nothing is proven by a real read yet.") + (" Set up but not proven: " + "; ".join(f"{x['name']}, {x['why'].rstrip('.')}" for x in half[:4]) + "." if half else ""), "rows": r, "count": n, "todo": C.to_do(r)}
 
 
 @tool("connection_check", "Test one connection with a harmless read", MAC, "read", {"connection": {}}, need=["connection"], hear=[r"(?:check|test) (?:the )?connection (?:to|with|of) " + NAME])
@@ -47,7 +48,9 @@ def google_open(ctx, who, parts=None):
     if not C.vault.usable(): raise Refused("Start this on your Mac or PC: the sign-in is kept in its own safe place.", "not_ready")
     def done(got, mail):
         ids = [p["id"] for p in C.TABLE if p.get("who") == who and p["part"] in got]
-        for i in ids: C.on(i); C.pulse(i, account=mail, **({"since": None} if C.pulse(i).get("account") != mail else {}))
+        other = next((a for i in ids if (a := C.pulse(i).get("account")) and mail and a != mail), "")
+        for i in ids: C.on(i); C.pulse(i, **({"hold": mail, "next": None} if other else {"account": mail, "hold": None, **({"since": None} if C.pulse(i).get("account") != mail else {})}))
+        if other: missions.tell(f"You signed in as {mail}, but this connection was {other}. I read nothing. Sign in again with {other}, or say: use the new account."); return
         def first():
             for i in ids:
                 try: C.sync(i)
@@ -61,6 +64,9 @@ def calendar_hide(ctx, connection, calendar, hide): C.skip(connection, calendar,
 
 
 # ------------------------------------------------------------------ files he exported
+def sender():
+    """who a new mail draft is from: the mailbox he chose, as long as it is still that mailbox"""
+    r = next(iter(store.find("rule", limit=1, about="mailbox")), None); at = r and C.pulse(f"gmail:{r['name']}").get("account"); return {"from": at, "box": r["name"]} if at else {}
 def _exports():
     out = []
     for d in (pathlib.Path.home() / "Downloads", store.home() / "import"):
@@ -207,7 +213,7 @@ def event_plan(ctx, title, start, minutes, text=""):
 # ------------------------------------------------------------------ mail and people
 @tool("mail_find", "Search the conversations Olympus knows, or show who waits for an answer", PLAN, "read", {"words": {"maxLength": 200}, "state": {"type": "string", "enum": ["needs you", "waiting for them", "for reading", "leave alone"]}, "who": WHO}, hear=[r"(search|find|look for)( in)? (my )?(mail|emails?|conversations?)( for| about| from)? (?P<words>.+)"])
 def mail_find(ctx, words=None, state=None, who=None):
-    t = store.find("thread", words, scope="real", limit=1000, **({"state": state} if state else {}), **({"box": who} if who else {})); t.sort(key=lambda t: -t["last"]["at"])
+    who = who or store.meta("space"); t = store.find("thread", words, scope="real", limit=1000, **({"state": state} if state else {}), **({"box": who} if who else {})); t.sort(key=lambda t: -t["last"]["at"])
     return {"say": f"{_n(len(t), 'conversation')}." if t else "No conversation like that has been read yet.", "threads": [{**{k: x.get(k) for k in ("id", "title", "box", "state", "link", "who")}, "at": x["last"]["at"], "from": x["last"]["name"] or x["last"]["from"], "text": x["last"]["text"][:200]} for x in t[:50]]}
 
 

@@ -93,11 +93,12 @@ def index(force=False):
 # ------------------------------------------------------------------ what he may see
 def off():
     """mailboxes and services he disconnected: what came from them is not shown"""
-    try: from . import connections as C; return {p["id"] for p in C.TABLE if C.paused(p["id"])}
+    try: from . import connections as C; o = store.meta("offline"); return {p["id"] for p in C.TABLE if C.paused(p["id"]) or o and (C.pulse(p["id"]).get("trouble") or {}).get("kind") == "expired"}
     except Exception: return set()
 def hidden(r, gone=None):
     """why a record may not be shown now, or \"\""""
     if r["kind"] == "thread" and f"gmail:{r.get('box')}" in (off() if gone is None else gone): return "That mailbox is disconnected."
+    if r["kind"] in ("file", "note") and r.get("via") and r["via"] in (off() if gone is None else gone): return "That account is disconnected."
     if r.get("path") and r.get("indexed") and not any(str(r["path"]).startswith(str(x) + os.sep) for x in tools_mac.roots()): return "Its folder is no longer approved."
     return "Private." if r.get("restricted") else ""
 
@@ -133,6 +134,7 @@ def search(q="", kind=None, who=None, client=None, project=None, room=None, sinc
     out, locked = [], 0
     for r, hit in ids.values():
         if r["kind"] in ("chat", "approval", "talk", "mission", "schedule", "watch", "saved_search", "connection", "routine") or kinds and r["kind"] not in kinds or client is not None and r["client"] != client or project and r.get("project") != project and r["id"] != project and not any(x["id"] == project for x in store.linked(r["id"], kind="project")): continue
+        if room == "personal" and (r["client"] or r.get("room") == "agency" or r.get("box") == "agency" or str(r.get("via")).endswith(":agency") or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign", "proposal")): continue
         if room == "agency" and not (r["client"] or r.get("room") == "agency" or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign")): continue
         if r.get("until") and str(r["until"]) < dt.datetime.now().astimezone().isoformat(): continue
         if why := hidden(r, gone): locked += why == "Private." and (not G or len(hit) >= len(G)); continue
@@ -182,6 +184,7 @@ def window(t, now=None):
 def parse(text):
     """the filters inside a sentence -> the inputs of search()"""
     t, f = " ".join(text.lower().replace("’", "'").split()).strip(" .!?"), {}; t = re.sub(r"^(?:please )?(?:find|search(?: for)?|show(?: me)?|look (?:for|up)|get|list|only search|search only)\b ?(?:me )?", "", t)
+    if window(t) and (m := re.search(r"\b(?:that |which )?(?:(?:i|we) )?(?:last )?(?:revised|changed|edited|updated|modified|saved|touched|worked on)\b(?! (?:to|by|the|a|in the)\b)", t)): t = " ".join((t[:m.start()] + " " + t[m.end():]).split())               # "revised last Tuesday" is about the day
     if w := window(t): f["since"], f["until"] = w; t = re.sub(r"\b(?:from|on|in|of|since|dated?)? ?(?:(?:last|this|past|on)? ?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:this|last|past) (?:\d+ )?(?:week|month|year|day)s?|yesterday|today)\b", " ", t)
     if re.search(r"^(?:the |my |an? |all |any )*(?:[\w-]+ ){0,2}(?:screenshots?|images?|pictures?|photos?)(?=$| (?:with|of|from|in|on|that|showing|where|about|taken|named|called)\b)", t):
         c = re.search(rf"\b({COLORS})\b", t); f["image"] = (c[1] if c else "").replace("gray", "grey"); f["kind"] = "file"; t = re.sub(rf"\b(?:screenshots?|images?|pictures?|photos?|with|{COLORS}|header|top|bar|banner)\b", " ", t)

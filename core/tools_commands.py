@@ -35,8 +35,12 @@ def thing_open(ctx, what): r = one(None, what, "what"); return {"say": f"Open: {
 
 @tool("project_go", "Go to a project: its folder, last draft, next step and what you last saw there", PROJ, "write", {"project": T}, need=["project"], hear=[r"^(?:open|go to|switch to|resume|show me) (?:the |my )?project (?P<project>.+?)[.!]?$", r"^(?:open|go to|switch to|resume|show me) (?:the |my )?(?P<project>(?!(?:last|whole)\b)[^,]+?)(?:'s)? (?:project|workspace)[.!]?$"])
 def project_go(ctx, project):
+    from . import tools_desk
     p = one("project", project); r = tools_org.project_ready(ctx, p["id"]); D = [d for d in store.linked(p["id"], kind="draft")]
-    if tools_mac.OS and p.get("folder"):
+    if tools_desk.hands.H.on is True and store.find("layout", limit=1, title=f"workspace: {p['title']}"):                 # a saved workspace comes back whole, each window once
+        try: t = tools_desk.workspace_open(ctx, p["title"])["say"].split(": ", 1)[1]; r["say"] += f" {t[0].upper()}{t[1:]}"
+        except Refused: pass
+    elif tools_mac.OS and p.get("folder"):
         try: tools_mac.project_open(ctx, p["id"])
         except Refused: pass
     return {**r, "draft": D[-1] if D else None, "items": [p, *([D[-1]] if D else []), *r["files"][:4]]}

@@ -322,6 +322,7 @@ def tick(now=None):
     return made
 
 
+SOON = []                                                            # seconds until the next thing that must be on time (a timer): f()
 QUICK_ = {}                                              # which hands keep away from long AI work
 TICKS = []                                                           # small checks of other parts, every 20 seconds: f(now)
 ON = threading.Event()                                               # the runner is on: short missions can be waited for
@@ -339,7 +340,7 @@ def forever(stop: threading.Event, hands=3, look=3):
         while not stop.is_set():
             try: tick()
             except Exception as e: store.log("jarvis", f"The schedule hit a fault: {type(e).__name__}: {e}", level="error")
-            stop.wait(20)
+            stop.wait(max(.3, min([20, *(f() for f in SOON)])))
     def watch():
         while not stop.wait(look):
             with contextlib.suppress(Exception):
