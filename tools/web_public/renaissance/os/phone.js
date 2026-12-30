@@ -1,6 +1,6 @@
 // JARVIS's engine when no computer serves this page: it starts inside the page (jarvis/pocket/), and JARVIS uses it exactly as on the Mac (jarvis-plus.js).
 // 'olympus:os' (window event, detail = OS) says it is there. window.OS_LOAD = { part, text, up } while it wakes up.
-import { pocket, hear } from '../../jarvis/pocket/pocket.js?v=5';
+import { pocket, hear } from '../../jarvis/pocket/pocket.js?v=6';
 const W = window, tell = (d) => dispatchEvent(new CustomEvent('olympus:load', { detail: (W.OS_LOAD = { ...(W.OS_LOAD || {}), ...d }) }));
 // What this phone cannot do itself (open an app, his folders, a check in a project) goes to his Mac when the two are paired (remote.js), and so does "... on my Mac". Its answer, its question and its
 // mission stay with the Mac: a later yes or a look at that mission goes there too.

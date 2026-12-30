@@ -321,7 +321,7 @@ def node_part():
     check("b. levels in plain words (times as AM / PM, PWL = last week's low, the gap, the first hour); an unknown level is left out ('a key level')",
           o["levels"] == ["the 9:30-10 AM high and the 3-4 AM low", "last week's low and the daily opening gap", "the premarket high and the first-hour low", ""], o["levels"])
     check("c. a price of another night than the bars gets no move (Tue's 27,997 against Sunday's open once read -233 points); the same night keeps it",
-          o["nights"] == [["", "", "Last price Tue, Dec 29, 9:37 PM"], ["\u2212153 points", "dn", "\u2212153 points that session. Mon, Dec 28, 6:00 AM"]] or o["nights"][0][:2] == ["", ""] and o["nights"][1][0].endswith("153 points"), o["nights"])
+          o["nights"][0][:2] == ["", ""] and o["nights"][1][0].endswith("153 points"), o["nights"])
     q = o["hero"]
     check("b. the ridge: 255 real bars -> the film's 78 pins, every bar used once in order, the high and the low at the field's edges, left to right on the screen, inside a 402 px phone",
           q["n"] == 78 and q["first"] == 0 and q["last"] == 254 and q["cover"] and [round(x, 6) for x in q["z"]] == [-25, 25] and q["mono"] and q["edge"][0] > 8 and q["edge"][1] < 398 and q["few"] == 78 and q["none"] == 0

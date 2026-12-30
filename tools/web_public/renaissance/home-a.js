@@ -3,7 +3,7 @@
  * tiles (one video at a time), 'Since you last looked' and the folds with every page of rooms.js.
  * Text from data goes in as text only. window.WALLET keeps its shape for the tests and links: { ready, ids, card, open, close, state }. */
 import * as AG from './agencybotcore.js?v=1';
-import { marketOf, priceOf } from './nqline.js?v=5';
+import { marketOf, priceOf } from './nqline.js?v=6';
 import { etParts } from './home8.js?v=9';
 
 const W = window, D = document, H = D.documentElement;

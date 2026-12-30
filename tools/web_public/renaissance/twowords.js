@@ -16,9 +16,9 @@
  * pause when it talks, else trading_state.json), so a day off reads as his decision with its date, never as a fault. An open position always
  * says 'In'. The price and the ridge of light are trading-hero.js; the 7-day clocks and the account lines trading-lanes.js. */
 import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=9';
-import { pauseOf } from './nqline.js?v=5';
-import { drawHero, wireRidge } from './trading-hero.js?v=6';
-import { clocksOf, handOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice, leftWords, lossesOf, thinWords } from './trading-lanes.js?v=7';
+import { pauseOf } from './nqline.js?v=6';
+import { drawHero, wireRidge } from './trading-hero.js?v=7';
+import { clocksOf, handOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice, leftWords, lossesOf, thinWords } from './trading-lanes.js?v=8';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
 export const STALE_S = 30 * 60;               // the PC posts every 15 min: quiet for 30 min = not fresh (pc_feed.js boardOver)

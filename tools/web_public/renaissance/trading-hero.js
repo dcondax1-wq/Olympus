@@ -9,7 +9,7 @@
  *   glass, the ridge and the light in the gaps are drawn for exactly that size (floor()), again after a resize. Look of the page: trading-wide.css.
  * Moves: the glass (a muted loop) and, while the market trades, the newest pin breathes. The ridge is uncovered once per app open. */
 import { etParts } from './home8.js?v=9';
-import { barsOf, priceOf, wordsOf, marketOf, dayWord, clock } from './nqline.js?v=5';
+import { barsOf, priceOf, wordsOf, marketOf, dayWord, clock } from './nqline.js?v=6';
 
 const PHONE = { p: [9.6, 135, -112], r: [0.99614396, 0, 0.08773378], u: [-0.06815698, 0.62967167, 0.77386576], f: [-0.05524348, -0.77686137, 0.62724363], focal: 804.8539, cx: 201, cy: 347 };   // hs_trading.py prints these
 const HALF = 0.468, GLASS = 0.66, RIDGE = 2.3;
