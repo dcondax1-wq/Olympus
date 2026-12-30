@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Watch the videos</title>
-<meta name="description" content="Google's AI watches public trading videos and writes down the exact rules.">
+<meta name="description" content="Google's AI watches YouTube videos and writes a note for each.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
-<script src="../renaissance/theme.js?v=18"></script>
+<script src="../renaissance/theme.js?v=19"></script>
 <link rel="preload" href="../deepfield/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="videos.css?v=1">
+<link rel="stylesheet" href="videos.css?v=2">
 </head>
 <body>
 <main>
 <a class="back" href="../renaissance/home.html" data-ag-nonav>Home</a>
 <h1>Watch the videos</h1>
-<p class="lead" id="lead">Google watches all <span id="total">34</span> LIT videos and writes down the rules. Free, up to 8 hours of video a day.</p>
+<p class="lead" id="lead">Paste YouTube links. Google watches them and writes a note for each. Free, up to 8 hours of video a day.</p>
+<p class="hint" id="core" hidden>This computer does it by itself, day and night. <a href="../renaissance/os/page.html?p=videos">Open Videos there</a>.</p>
 
 <form id="keyform" autocomplete="off">
 <label for="key">Your Google key</label>
@@ -24,6 +25,28 @@
 </form>
 <p class="hint" id="keyok" hidden>Key saved on this device. <button type="button" class="link" id="forget">Remove it</button></p>
 
+<section id="mine" aria-labelledby="mineh">
+<h2 id="mineh">Your videos</h2>
+<form id="addform">
+<label for="links">YouTube links, as many as you like</label>
+<textarea id="links" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste them here"></textarea>
+<div class="row"><input id="about" autocomplete="off" aria-label="Subject, if you want one" placeholder="Subject (optional)"><button type="submit">Add</button></div>
+</form>
+<button type="button" class="link" id="first">Add the first list</button>
+<button type="button" id="mgo" class="big" hidden>Watch them</button>
+<p id="msay" role="status" aria-live="polite"></p>
+<p class="hint" id="hours" hidden></p>
+<div id="mdone" hidden>
+<button type="button" id="mcopy" class="big">Copy the notes</button>
+<p class="hint" id="mwhere">Paste them into Obsidian. <button type="button" class="link" id="mfile">Save as a file instead</button></p>
+<textarea id="mout" readonly hidden aria-label="The notes"></textarea>
+</div>
+<ol id="mlist"></ol>
+</section>
+
+<section aria-labelledby="lith">
+<h2 id="lith">The LIT videos</h2>
+<p class="hint">Google looks for the exact trading rules in <span id="total">34</span> videos.</p>
 <button type="button" id="go" class="big" hidden>Watch the videos</button>
 <p id="say" role="status" aria-live="polite"></p>
 <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="34" aria-valuenow="0" aria-label="Videos watched"><i id="fill"></i></div>
@@ -35,8 +58,9 @@
 </section>
 
 <ol id="list"></ol>
+</section>
 </main>
 <noscript>This page needs JavaScript.</noscript>
-<script type="module" src="videos.js?v=2"></script>
+<script type="module" src="videos.js?v=4"></script>
 </body>
 </html>

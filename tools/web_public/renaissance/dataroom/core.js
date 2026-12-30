@@ -201,7 +201,7 @@ export async function loadData() {
      counts, odds and the market instead; MFFU Center, Money and Trading show the accounts. */
   D.live = null; D.accounts = [];
   try {
-    const R = await import('../ren-live.js?v=d20');
+    const R = await import('../ren-live.js?v=d21');
     let first = null;                                       // the PC's report, in before its bars
     const raw = await Promise.race([R.load((x) => { first = x; }), new Promise((r) => setTimeout(() => r(first), 2500))]);   // PC off (nights, holidays): never hold a black screen for it
     if (raw) {

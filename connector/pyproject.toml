@@ -1,0 +1,9 @@
+[project]
+name = "olympus-connector"
+version = "1.0.0"
+description = "Local MCP server: Claude Code asks GPT for a second opinion"
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.4,<3", "openai>=3.76,<4"]
+
+[tool.uv]
+package = false

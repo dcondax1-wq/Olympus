@@ -1,0 +1,27 @@
+{
+ "plan": {
+  "constraints": ["Plan only: nothing is started.", "Name what depends on what, and compare at least two ways to do it.", "Summarize only the project notes given as facts."],
+  "acceptance": ["Every step has a finished state that can be checked.", "Blockers and unknowns are named, not guessed."],
+  "output": "The chosen way and why, then the steps in order. For a morning brief: done, blocked, next."
+ },
+ "engineering": {
+  "constraints": ["The draft is a cleaned diff; the facts hold the failing test and what was expected.", "Suggest a patch as text only. Claude reads it, edits by hand and runs the tests."],
+  "acceptance": ["Likely causes, most likely first, each tied to a line or a fact.", "Missing tests are named.", "Never claim a test was run."],
+  "output": "Causes, missing tests, then the smallest patch in rewrite."
+ },
+ "opportunity": {
+  "constraints": ["Judge only paid work with a stated budget.", "Exclude contests, prizes that may never be paid and unpaid tests.", "Check the rules on using AI, the deadline, when the work counts as accepted, and the costs.", "Nothing is sent. The draft stays a draft."],
+  "acceptance": ["Every claim in a proposal is backed by a fact, else it is a problem.", "Gaps in scope and guesses in the price are named.", "A budget is never called earned or collected money."],
+  "output": "Take it, skip it or ask first, with the reason; then what to fix in the proposal."
+ },
+ "botlog": {
+  "constraints": ["The facts are cleaned, read-only sample logs of a trading bot.", "Look only for stale data and things that do not agree.", "No trade ideas, no orders, no change to a bot."],
+  "acceptance": ["Every finding names the log line it comes from.", "Anything simulated is called simulated."],
+  "output": "Findings, worst first, each with the log line and what to check next."
+ },
+ "research": {
+  "constraints": ["Compare only the sources given as facts.", "You did not browse: links and dates are unverified unless a fact says who checked them."],
+  "acceptance": ["Claims without a source are listed as unsupported.", "Where sources disagree, both sides are shown."],
+  "output": "What the sources agree on, where they disagree, and what is unverified."
+ }
+}

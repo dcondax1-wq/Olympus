@@ -32,6 +32,7 @@ if ROOT not in sys.path:
 
 from tools import obsidian_brain as OB  # noqa: E402
 from tools import obsidian_push as OP  # noqa: E402
+from tools.obsidian_text import ALIAS, linkify  # noqa: E402,F401
 
 try:
     from zoneinfo import ZoneInfo
@@ -43,10 +44,6 @@ TOP = "Claude"
 HOME, STATE, LOGS = "Claude Home", "State now", f"{TOP}/Log"
 MARK = 'made-by: "obsidian_claude"'
 STATE_N, HOME_DAYS, READ_DAYS = 12, 14, 2
-# words people use for a ZEUS Brain note -> its title (linked only when that note exists)
-ALIAS = [("Kalshi Lab", "ZEUS Kalshi Lab"), ("Deep Field", "ZEUS Deep Field"), ("Data hubs", "ZEUS Data hubs"), ("order flow", "ZEUS Order flow"), ("JARVIS", "ZEUS JARVIS"),
-         ("Kalshi", "ZEUS Kalshi"), ("Zlarior", "Zlarior (LIT)"), ("LIT", "Zlarior (LIT)"), ("ATLAS", "ATLAS"), ("agency", "ZEUS Business"), ("lessons", "ZEUS Lessons"),
-         ("findings", "ZEUS Findings"), ("decisions", "ZEUS Decisions")]
 STOP = set("a an and are as at be by did do does for from had has have how i in is it its me my of on or our so that the their then there this to was we were what when "
            "where which who why will with you your about know".split())
 
@@ -93,40 +90,6 @@ def front(kind: str, day: str = "") -> str:
     return "\n".join(["---", "tags:", f"  - claude/{kind}", MARK] + ([f'date: "{day}"'] if day else []) + ["---"])
 
 
-def linkify(text: str, names: dict, quotes: bool = True) -> str:
-    """Link the notes a text names: exact titles, the words of ALIAS and dates that have a Day note; each note once, nothing twice.
-    quotes=False: words between "..." (his own words) stay as he said them."""
-    if not quotes:
-        return "".join(x if i % 2 else linkify(x, names) for i, x in enumerate(re.split(r'("[^"]*")', text)))
-    pairs = {w.lower(): t for w, t in ALIAS if t in names}
-    for t in names:                                        # not a one-word file name in small letters ("atlas"): that is an everyday word
-        if len(t) >= 5 and t != t.lower() or re.search(r"[\d -]", t):
-            pairs.setdefault(t.lower(), t)
-    done = set(re.findall(r"\[\[([^\]|#\\]+)", text))
-    low = text.lower()
-    keys = sorted((k for k in pairs if k in low), key=len, reverse=True)
-    if keys:
-        rx = re.compile(r"(\[\[.*?\]\]|`[^`]*`|\[[^\]]*\]\([^)]*\)|https?://\S+)|(?<![\w/.-])(" + "|".join(re.escape(k) for k in keys) + r")(?![\w/-]|\.\w)", re.I)
-
-        def sub(m):
-            if m.group(1):
-                return m.group(1)
-            t = pairs[m.group(2).lower()]
-            if t in done:
-                return m.group(2)
-            done.add(t)
-            return OB.link(t, m.group(2))
-        text = rx.sub(sub, text)
-
-    def day(m):
-        t = f"Day {m.group(2)}" if m.group(2) else ""
-        if m.group(1) or t not in names or t in done:
-            return m.group(0)
-        done.add(t)
-        return OB.link(t, m.group(2))
-    return re.sub(r"(\[\[.*?\]\]|`[^`]*`|\[[^\]]*\]\([^)]*\)|https?://\S+)|(?<![\w-])(20\d\d-\d\d-\d\d)(?![\w-])", day, text)
-
-
 def only_existing(text: str, names) -> str:
     """A [[link]] typed by hand to a note that is not there becomes plain words."""
     def sub(m):
@@ -157,7 +120,7 @@ def add_entry(d: str, e: dict, wrote: list) -> str:
     block = [f"## {e['time']} ET · {title}", "", clean(e["what"])]
     for k, w in (("decided", "Owner decided"), ("answered", "Answered"), ("ask", "Open question"), ("next", "Next")):
         if e.get(k):
-            block += ["", f"**{w}:** {OB.oneline(clean(e[k], k != "decided"), 900)}"]
+            block += ["", f"**{w}:** {OB.oneline(clean(e[k], k != 'decided'), 900)}"]
     text = "\n".join(block)
     if text not in old:                                    # the same entry twice (a replay) stays one entry
         put(d, rel, old.rstrip() + "\n\n" + text + "\n", wrote)
