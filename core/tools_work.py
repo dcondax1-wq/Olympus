@@ -8,7 +8,7 @@ from .tools import Refused, also, tool
 from .tools_next import deadlines
 
 T = {"type": "string"}; PLAN, ME, PROJ = "Planning", "Missions and memory", "Projects and coding"; DAY = 86400
-n_ = lambda n, w, p="": f"{n} {w if n == 1 else p or w + 's'}"; cap = lambda s: s[:1].upper() + s[1:]; dstr = lambda d: f"{d:%A} {d.day} {d:%B}"; low = lambda s: s[:1].lower() + s[1:]
+n_ = lambda n, w, p="": f"{n} {w if n == 1 else p or w + 's'}"; cap = lambda s: s[:1].upper() + s[1:]; dstr = lambda d: f"{d:%A, %B} {d.day}"; low = lambda s: s[:1].lower() + s[1:]
 iso = lambda t: t.astimezone().isoformat(timespec="minutes") if isinstance(t, dt.datetime) else dt.datetime.fromtimestamp(t).astimezone().isoformat(timespec="minutes")
 size, due = D._size, D._due
 def open_(): return [t for t in store.find("task", scope="real", limit=3000) if (t.get("status") or "open") in ("open", "doing")]
