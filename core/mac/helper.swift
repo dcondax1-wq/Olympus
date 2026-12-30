@@ -33,6 +33,8 @@ final class Listener: NSObject, NSApplicationDelegate {
         to.sin_family = sa_family_t(AF_INET); to.sin_port = (UInt16(args[2]) ?? 0).bigEndian; to.sin_addr.s_addr = inet_addr("127.0.0.1")
         let ok = withUnsafePointer(to: &to) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(line, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
         if ok != 0 { exit(1) }
+        let end = line                                    // Olympus never writes here, so this ends only when Olympus lets go: then this app goes too, even while macOS still asks about the microphone
+        Thread.detachNewThread { var b: UInt8 = 0; while read(end, &b, 1) > 0 {}; exit(0) }
         send("K", args[3].data(using: .utf8)!)
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item?.button?.title = "👏"; item?.button?.toolTip = "Olympus listens for two claps"

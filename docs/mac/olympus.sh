@@ -53,7 +53,7 @@ gone
 import plistlib, sys
 f, label, py, home = sys.argv[1:]
 plistlib.dump({"Label": label, "ProgramArguments": [py, "-m", "core"], "WorkingDirectory": home + "/app", "RunAtLoad": True, "KeepAlive": True, "ThrottleInterval": 10, "ProcessType": "Interactive", "LimitLoadToSessionType": "Aqua", "AssociatedBundleIdentifiers": ["io.github.dcondax1-wq.olympus-helper"],
-    "StandardOutPath": home + "/core.log", "StandardErrorPath": home + "/core.log", "EnvironmentVariables": {"PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:" + home + "/bin", "PYTHONUNBUFFERED": "1", "OLYMPUS_SITE": home + "/none"}}, open(f, "wb"))
+    "StandardOutPath": home + "/core.log", "StandardErrorPath": home + "/core.log", "EnvironmentVariables": {"PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:" + home + "/bin", "PYTHONUNBUFFERED": "1"}}, open(f, "wb"))
 P
 up && stop "something else already answers at $URL. Close the window where Olympus runs, then run the same line again."
 n=0; until launchctl bootstrap "$ME" "$PLIST" 2>"$TMP/why"; do n=$((n + 1)); [ $n -ge 5 ] && stop "macOS did not take the login item: $(cat "$TMP/why")"; sleep 2; done

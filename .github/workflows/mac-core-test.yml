@@ -19,7 +19,11 @@ jobs:
     steps:
       - &get
         uses: actions/checkout@v4
-        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/core/\n/connector/\n/friday/\n/docs/\n/agency/\n/scripts/desk/\n/tests/test_core*\n/tests/__init__.py\n/tests/net_stub.py\n/tools/web_public/**/*.html\n/tools/web_public/renaissance/*.js\n/tools/web_public/renaissance/os/\n/research/lit/mffu_rules.json\n/research/lab/last_report.json\n/research/missedledger/ledger.json\n/research/kalshi_cloud/ledger.json\n/trading_off.json\n/data/board/shared.jsonl\n/docs/omega/INCIDENT_HISTORY.md\n/tools/live_trades.py\n/tools/web_public/trading/trades.json\n/tools/web_public/board/board.json\n/tools/web_public/status_feed.json\n/engine/*.py\n/kalshilab/ledger/\n/second_model.json\n/live_model_lit.json" }
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/core/\n/connector/\n/friday/\n/docs/\n/agency/\n/scripts/desk/\n/tests/test_core*\n/tests/__init__.py\n/tests/net_stub.py\n/tools/web_public/**/*.html\n/tools/web_public/renaissance/*.js\n/tools/web_public/renaissance/os/" }
+      - &needs
+        name: the files the lists name
+        shell: bash
+        run: git sparse-checkout add $(cat core/NEEDS.txt friday/NEEDS.txt agency/os/NEEDS.txt 2>/dev/null | tr -d "\r" | sed "s/#.*//; s/ *$//; /^$/d; s#^#/#")
       - name: the one line, twice
         run: |
           bash docs/mac/olympus.sh; echo "exit $?"
@@ -47,7 +51,8 @@ jobs:
           m.notify("Olympus", "test"); t = time.time(); [m.stats() for _ in range(5)]; print("stats ms", round((time.time() - t) * 200))
           r = tools.call("claps_on"); tools.answer(r["approval"], True); show("claps", tools.call("claps_on"))
           for _ in range(4): time.sleep(4); show("claps", tools.call("claps_status")); print(ears.STATE)
-          print(m.run(["/usr/bin/pgrep", "-lf", "Olympus Helper"])[:200].count("listen"), "helper listening"); ears.close(); time.sleep(3); print("left after close:", m.run(["/usr/bin/pgrep", "-f", "MacOS/helper listen"]).strip() or "none")
+          def helpers(): return len(m.run(["/usr/bin/pgrep", "-x", "helper"]).split())
+          print("helpers while on (this test and the real core):", helpers()); ears.close(); tools.call("claps_off"); time.sleep(4); print("helpers after off:", helpers()); assert not helpers()
           P
           OLYMPUS_HOME=$HOME/.olympus PYTHONPATH=. ~/.olympus/py/bin/python /tmp/t.py
       - name: tests
@@ -63,6 +68,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - *get
+      - *needs
       - name: the one line, twice
         shell: powershell
         run: |
