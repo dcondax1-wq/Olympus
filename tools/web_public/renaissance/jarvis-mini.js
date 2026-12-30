@@ -1,105 +1,87 @@
-/* THE SMALL MACHINE of the JARVIS button: canvas 2D, nothing runs at rest. The notes: docs/JARVIS_ANYWHERE.md. Test: tests/test_jarvis_anywhere.py */
+/* THE SMALL REACTOR of the JARVIS button and of the sheet: his violet core, canvas 2D, nothing runs at rest (12-30: it wears the page's own look). The notes: docs/JARVIS_ANYWHERE.md. Test: tests/test_jarvis_anywhere.py */
 (function () {
   'use strict';
   var W = window, D = document, TAU = Math.PI * 2;
   if (W.JARVIS_MINI) return;
-  var ICE = '86,178,255', PALE = '196,234,255', VIO = '122,92,255';
+  var VIO = '169,92,255', LIL = '217,179,255', DEEP = '92,38,190', PINK = '255,120,255';
+  var FACE = (function () {                                         // the ball's corners: an icosahedron, its edges are the facets of light
+    var f = (1 + Math.sqrt(5)) / 2, n = Math.sqrt(1 + f * f), p = [], e = [], i, j, k;
+    for (i = -1; i < 2; i += 2) for (j = -1; j < 2; j += 2) p.push([0, i / n, j * f / n], [i / n, j * f / n, 0], [j * f / n, 0, i / n]);
+    for (i = 0; i < 12; i++) for (j = i + 1; j < 12; j++) { k = Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1], p[i][2] - p[j][2]); if (k < 1.1) e.push([i, j]); }
+    return { p: p, e: e };
+  })();
   function mul(a, b) { var o = [], c, r; for (c = 0; c < 3; c++) for (r = 0; r < 3; r++) o.push(a[r] * b[c * 3] + a[3 + r] * b[c * 3 + 1] + a[6 + r] * b[c * 3 + 2]); return o; }
   function rx(a) { var c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, s, 0, -s, c]; }
   function ry(a) { var c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 1, 0, s, 0, c]; }
   function hash(n) { var x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }
   function ss(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
-  /* where each state wants the machine: turn, tilt, open, speed, thinking, voice, glow, violet */
+  /* where each state wants it: turn, tilt, open, speed, thinking, voice, light, a thin ring, red (he listens) */
   var TO = {
-    idle: [-.5, .22, 0, 1, 0, 0, .8, 0], listen: [-.24, .1, 1, 1.6, 0, 1, 1, 0], think: [-.52, .26, .12, 5, 1, 0, .95, 0],
-    answer: [-.34, .14, .3, 1.4, 0, 0, 1.25, 0], speak: [-.3, .13, .45, 1.6, 0, 1, 1.1, 0], alert: [-.4, .18, .3, 1.2, 0, 0, 1, 1], hard: [-.44, .2, .5, 3.4, .8, 0, 1.2, .5]
+    idle: [-.2, .1, 0, 1, 0, 0, .8, 0, 0], listen: [-.1, .06, 1, 1.6, 0, 1, 1, 0, 1], think: [-.24, .14, .12, 5, 1, 0, .95, 0, 0],
+    answer: [-.16, .08, .3, 1.4, 0, 0, 1.2, 0, 0], speak: [-.14, .08, .45, 1.6, 0, 1, 1.1, 0, 0], alert: [-.2, .1, .3, 1.2, 0, 0, 1, 1, 1], hard: [-.22, .12, .5, 3.4, .8, 0, 1.2, .5, 0]
   };
 
   function mount(el, o) {
     o = o || {};
     var cv = D.createElement('canvas'), g = cv.getContext('2d'), size = o.size || el.clientWidth || 56, dpr = Math.min(W.devicePixelRatio || 1, 3), small = size < 90;
     var calm = o.calm || W.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var s = 'idle', v = TO.idle.slice(), t = 40, sp = 0, lv = 0, lvTo = 0, raf = 0, last = 0, until = 0, seen = true, M0 = null, S = 1, C = 0;
+    var s = 'idle', v = TO.idle.slice(), t = 40, sp = 0, lv = 0, lvTo = 0, raf = 0, last = 0, until = 0, seen = true, S = 1, C = 0;
     cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'display:block;width:' + size + 'px;height:' + size + 'px';
     cv.width = cv.height = Math.round(size * dpr); el.appendChild(cv);
-    S = size * dpr / 2 / (small ? 1.36 : 1.58); C = size * dpr / 2;
+    S = size * dpr / 2 / (small ? 1.3 : 1.48); C = size * dpr / 2;
 
-    /* draw on the plane of a ring: a circle there is a circle here */
-    function plane(m, z, k) { k = (k || 1) * S; g.setTransform(m[0] * k, -m[1] * k, m[3] * k, -m[4] * k, C + m[6] * z * S, C - m[7] * z * S); }
+    function plane(m, k) { k = (k || 1) * S; g.setTransform(m[0] * k, -m[1] * k, m[3] * k, -m[4] * k, C, C); }      // draw on the plane of a ring: a circle there is a circle here
     function arc(r, a, b, w, col, k) { if (k < .01) return; g.beginPath(); g.arc(0, 0, r, a, b); g.lineWidth = w; g.strokeStyle = 'rgba(' + col + ',' + Math.min(1, k) + ')'; g.stroke(); }
     var px = 1;   // one CSS pixel, in ring units
-    /* a gimbal: its far half goes behind the core, its near half in front */
-    function gimbal(m, r, w, k, front) {
-      var a = Math.atan2(m[5], m[2]);
-      plane(m, 0); a += front ? -Math.PI / 2 : Math.PI / 2;
-      arc(r, a, a + Math.PI, w, front ? PALE : ICE, front ? k : k * .42);
-      if (!small) arc(r + w, a, a + Math.PI, px * .8, PALE, front ? k * .8 : k * .25);
+    /* a chrome ring in pieces: its far half goes behind the ball, its near half in front; run = the light that travels round while he thinks */
+    function ring(m, r, w, pale, front, th, k) {
+      var a = Math.atan2(m[5], m[2]) + (front ? -Math.PI / 2 : Math.PI / 2), n = small ? 10 : 26, i, x, run, f = front ? 1 : .5;
+      g.globalCompositeOperation = 'source-over'; plane(m);
+      arc(r, a, a + Math.PI, w, pale ? '96,78,150' : '34,18,74', 1);
+      arc(r, a, a + Math.PI, w * .74, pale ? '205,186,242' : '74,48,140', f);
+      if (pale) arc(r + w * .12, a + .5, a + 1.5, w * .3, '255,250,255', .85 * f);
+      g.globalCompositeOperation = 'lighter';
+      for (i = 0; i <= n; i++) { x = a + i / n * Math.PI; g.beginPath(); g.moveTo(Math.cos(x) * (r - w / 2), Math.sin(x) * (r - w / 2)); g.lineTo(Math.cos(x) * (r + w / 2), Math.sin(x) * (r + w / 2)); g.globalCompositeOperation = 'source-over'; g.lineWidth = px * (small ? .5 : .8); g.strokeStyle = 'rgba(20,8,48,' + .7 * f + ')'; g.stroke(); }
+      g.globalCompositeOperation = 'lighter';
+      for (i = 0; i < 3; i++) { x = i * TAU / 3 + sp * (pale ? .22 : -.3); arc(r, x, x + (small ? .5 : .26), w * .7, pale ? '255,235,255' : VIO, (((x - a) % TAU) + TAU) % TAU < Math.PI ? (pale ? .55 : .8) * f * k : 0); }
+      if (th > .02) { run = (t * 1.5 * (pale ? 1 : -1)) % TAU; for (i = 0; i < 6; i++) { x = run - i * .16; if (((((x - a) % TAU) + TAU) % TAU) < Math.PI) arc(r, x, x + .17, w * .8, '255,225,255', th * (1 - i / 6) * f); } }
     }
     function paint() {
-      var open = v[2], th = v[4], vo = v[5] * lv, gl = v[6], al = v[7], i, a, k, n, r, q;
-      px = dpr / S;
-      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'lighter'; g.lineCap = 'butt';
-      M0 = mul(ry(v[0] + Math.sin(t * .17) * .1), rx(v[1] + Math.sin(t * .13 + 2) * .05));
-      var ease = 1 - open * .7, G1 = mul(M0, mul(rx((.95 + .4 * Math.sin(sp * .23)) * ease), ry(.25 * Math.sin(sp * .11)))), G2 = mul(M0, mul(ry((-1.05 + .42 * Math.sin(sp * .19 + 1)) * ease), rx(.3 * Math.sin(sp * .13))));
-      /* the air around it */
-      q = g.createRadialGradient(C, C, 0, C, C, S * 1.3); q.addColorStop(0, 'rgba(' + VIO + ',' + .3 * gl + ')'); q.addColorStop(.45, 'rgba(70,90,255,' + .1 * gl + ')'); q.addColorStop(1, 'rgba(40,60,255,0)');
-      g.fillStyle = q; g.fillRect(0, 0, cv.width, cv.height);
-      /* the far rim of the barrel, and the voice ring */
-      plane(M0, -.16 - .1 * open); arc(1.06, 0, TAU, small ? px * .8 : .03, ICE, .3);
-      if (!small) for (i = 0; i < 36; i++) arc(1.0, i / 36 * TAU, (i + .35) / 36 * TAU, .05, VIO, .3);
-      n = small ? 30 : 100; plane(M0, .03 + .2 * open);
-      for (i = 0; i < n; i++) {
-        a = i / n * TAU; k = vo * (.5 + .5 * Math.sin(i * 1.7 + t * 3.1) * Math.sin(i * .37 - t * 2.3)); r = .95 - (small ? .03 : .02) - .3 * k;
-        if (v[5] > .02 || !small) { g.beginPath(); g.moveTo(Math.cos(a) * .95, Math.sin(a) * .95); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); g.lineWidth = small ? .055 : .022; g.strokeStyle = 'rgba(' + PALE + ',' + (small ? v[5] * (.35 + .6 * k) : .3 + .7 * k) + ')'; g.stroke(); }
-      }
-      gimbal(G1, .8, small ? .075 : .05, .8, false); gimbal(G2, .64, small ? .07 : .045, .7, false);
-      core(gl, vo, th);
-      gimbal(G2, .64, small ? .07 : .045, .7, true); gimbal(G1, .8, small ? .075 : .05, .85, true);
-      /* the front face of the barrel: lit cells. Thinking: the light runs around it */
-      n = small ? 26 : 84; plane(M0, .13 + .36 * open, 1 + .04 * vo);
-      arc(1.0, 0, TAU, px * .8, ICE, .55); arc(1.13, 0, TAU, px * (small ? .9 : 1.1), PALE, small ? .6 : .75);
-      for (i = 0; i < n; i++) {
-        var h = hash(i), on = ss(.5, .9, h * .62 + .4 * (.5 + .5 * Math.sin(t * (.35 + .5 * h) + h * 40))), run = Math.pow(1 - (((i / n - t * .42) % 1) + 1) % 1, 5);
-        k = .13 + .8 * on * (1 - .6 * th) + th * run * 1.1 + .3 * open * vo + (gl - .8) * .5;
-        a = (i + sp * .06) / n * TAU; arc(1.065, a, a + TAU / n * .72, .085, al > .5 && on > .4 ? VIO : on > .5 || th * run > .3 ? PALE : ICE, k);
-      }
-      /* the scale and the long violet arc, the parts that open toward him */
-      n = small ? 40 : 180; plane(M0, .2 + .6 * open, 1 + .05 * open);
-      if (!small) arc(1.215, 0, TAU, px * .7, ICE, .35);
-      for (i = 0; i < n; i++) { var mj = i % (small ? 5 : 15) === 0; if (small && !mj && i % 2) continue; a = i / n * TAU + sp * .03; arc(1.25, a, a + (small ? .035 : mj ? .012 : .007), mj ? .09 : .05, PALE, mj ? .85 : .4); }
-      plane(M0, -.3); a = -sp * .05 + .4; arc(small ? 1.33 : 1.42, a, a + 1.25, small ? px * 1.2 : .02, VIO, .75 + .25 * al); arc(small ? 1.33 : 1.42, a + 3, a + 3.8, small ? px * 1.2 : .02, VIO, .5 + .5 * al);
-      if (al > .02) arc(small ? 1.33 : 1.42, 0, TAU, px * 1.4, VIO, al * .8);
+      var open = v[2], th = v[4], vo = v[5] * lv, gl = v[6], al = v[7], i, a, k, n, r, q, M0, A, B, hot = v[8];
+      px = dpr / S; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'lighter'; g.lineCap = 'butt';
+      M0 = mul(ry(v[0] + Math.sin(t * .17) * .07), rx(v[1] + Math.sin(t * .13 + 2) * .04));
+      A = mul(M0, mul(rx(1.22 - .34 * open), ry(.34 + .05 * Math.sin(t * .4)))); B = mul(M0, mul(ry(-1.0 + .5 * open), rx(.5 + .06 * Math.sin(t * .31 + 1))));
+      /* the light around it */
+      q = g.createRadialGradient(C, C, 0, C, C, S * 1.3); q.addColorStop(0, 'rgba(' + (hot > .5 ? '255,70,110' : '124,58,237') + ',' + .5 * gl + ')'); q.addColorStop(.6, 'rgba(109,40,217,' + .2 * gl + ')'); q.addColorStop(1, 'rgba(59,20,130,0)'); g.fillStyle = q; g.fillRect(0, 0, cv.width, cv.height);
+      /* the globe's scale: it opens while he listens, and carries the voice */
+      n = small ? 36 : 120; g.setTransform(S, 0, 0, S, C, C);
+      for (i = 0; i < n; i++) { a = i / n * TAU + sp * .02; k = vo * (.5 + .5 * Math.sin(i * 1.7 + t * 3.1) * Math.sin(i * .37 - t * 2.3)); r = 1.2 + .05 * open; if (small && v[5] < .02) break;
+        g.beginPath(); g.moveTo(Math.cos(a) * r, Math.sin(a) * r); g.lineTo(Math.cos(a) * (r + .04 + .22 * k), Math.sin(a) * (r + .04 + .22 * k)); g.lineWidth = small ? .05 : .014; g.strokeStyle = 'rgba(' + LIL + ',' + (.22 + .7 * k) + ')'; g.stroke(); }
+      ring(B, .86, small ? .1 : .075, false, false, th, gl); ring(A, 1.04, small ? .17 : .13, true, false, th, gl);
+      ball(gl, vo, th, hot);
+      ring(B, .86, small ? .1 : .075, false, true, th, gl); ring(A, 1.04, small ? .17 : .13, true, true, th, gl);
+      if (al > .02) { g.setTransform(S, 0, 0, S, C, C); arc(1.27, 0, TAU, px * 1.6, PINK, al * .8); }
     }
-    function core(gl, vo, th) {
-      var R = .46, q, i, j, m, k = Math.min(1.3, gl + .3 * vo), z = 1 + .05 * vo;
-      g.setTransform(S * z, 0, 0, S * z, C, C); g.globalCompositeOperation = 'source-over';
-      q = g.createRadialGradient(0, 0, 0, 0, 0, R); q.addColorStop(0, 'rgba(60,70,190,.95)'); q.addColorStop(.55, 'rgba(26,24,96,.94)'); q.addColorStop(.86, 'rgba(14,18,64,.94)'); q.addColorStop(1, 'rgba(70,130,235,.9)');
+    function ball(gl, vo, th, hot) {
+      var R = .62 * (1 + .05 * vo), q, i, m, k = Math.min(1.3, gl + .3 * vo), P, a, b, z;
+      g.setTransform(S, 0, 0, S, C, C); g.globalCompositeOperation = 'source-over';
+      q = g.createRadialGradient(0, 0, 0, 0, 0, R); q.addColorStop(0, '#FFF6FF'); q.addColorStop(.3, hot > .5 ? '#FFB3C2' : '#FFD2FF'); q.addColorStop(.46, hot > .5 ? '#FF5C7A' : '#F06BFF'); q.addColorStop(.72, hot > .5 ? '#B01E4E' : '#8B35F2'); q.addColorStop(.93, hot > .5 ? '#5A1038' : '#3E1499'); q.addColorStop(1, hot > .5 ? '#FF9FB2' : '#B07CFF');
       g.fillStyle = q; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter';
-      /* the etched shells inside */
-      for (i = 0; i < (small ? 2 : 3); i++) {
-        m = mul(i === 1 ? rx(.75) : rx(i ? -.6 : .42), ry(t * (i === 1 ? -.23 : .16 + i * .18) * (1 + 2 * th)));
-        for (j = small ? 0 : -2; j <= (small ? 0 : 2); j++) {
-          var ra = [.4, .31, .2][i], la = j * .42, rr = ra * Math.cos(la), y = ra * Math.sin(la);
-          g.setTransform(m[0] * S, -m[1] * S, m[6] * S, -m[7] * S, C + m[3] * y * S, C - m[4] * y * S);
-          g.setLineDash(small ? [.5, .16] : [.09 + .2 * hash(i * 7 + j), .05 + .09 * hash(i + j * 3)]); arc(rr, 0, TAU, small ? .035 : .011, i === 1 ? PALE : i ? ICE : VIO, (small ? .55 : .8) * k);
-          if (!small) { g.setTransform(m[0] * S, -m[1] * S, m[3] * S, -m[4] * S, C, C); g.rotate(j * .6); }
-        }
-        if (!small) for (j = 0; j < 4; j++) { var mm = mul(m, ry(j * .785)); g.setTransform(mm[0] * S, -mm[1] * S, mm[3] * S, -mm[4] * S, C, C); g.setLineDash([.13, .1 + .1 * hash(j + i)]); arc([.4, .31, .2][i], 0, TAU, .009, j % 2 ? ICE : VIO, .6 * k); }
+      for (i = 0; i < (small ? 1 : 2); i++) {                      // the facets, turning
+        m = mul(rx(.4 + i * .7), ry(t * (i ? -.2 : .26) * (1 + 2.2 * th))); P = FACE.p.map(function (p) { return [m[0] * p[0] + m[3] * p[1] + m[6] * p[2], m[1] * p[0] + m[4] * p[1] + m[7] * p[2], m[2] * p[0] + m[5] * p[1] + m[8] * p[2]]; }); z = R * (i ? .62 : .98);
+        FACE.e.forEach(function (e) { a = P[e[0]]; b = P[e[1]]; var f = (a[2] + b[2]) / 2; g.beginPath(); g.moveTo(a[0] * z, -a[1] * z); g.lineTo(b[0] * z, -b[1] * z); g.lineWidth = small ? .034 : .012; g.strokeStyle = 'rgba(255,214,255,' + (f > 0 ? .5 + .35 * f : .13) * k + ')'; g.stroke(); });
       }
-      g.setLineDash([]); g.setTransform(S * z, 0, 0, S * z, C, C);
-      arc(R, 0, TAU, small ? px * 1.1 : .012, PALE, .8);
-      q = g.createRadialGradient(-.19, -.21, 0, -.19, -.21, .24); q.addColorStop(0, 'rgba(200,225,255,.42)'); q.addColorStop(1, 'rgba(200,225,255,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
-      j = (small ? .34 : .3) * (.85 + .25 * k + .25 * vo); q = g.createRadialGradient(0, 0, 0, 0, 0, j); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.16, 'rgba(232,246,255,' + Math.min(1, .95 * k) + ')'); q.addColorStop(.4, 'rgba(150,200,255,' + .38 * k + ')'); q.addColorStop(1, 'rgba(120,120,255,0)');
-      g.fillStyle = q; g.fillRect(-j, -j, j * 2, j * 2);
+      if (th > .05 && !small) for (i = 0; i < 3; i++) { a = hash(Math.floor(t * 9) + i * 7) * TAU; g.beginPath(); g.moveTo(0, 0); for (b = 1; b < 6; b++) { z = a + (hash(b + i * 11 + Math.floor(t * 14)) - .5) * .7; g.lineTo(Math.cos(z) * R * b / 5, Math.sin(z) * R * b / 5); } g.lineWidth = .014; g.strokeStyle = 'rgba(255,240,255,' + .8 * th + ')'; g.stroke(); }
+      z = .3 * (.85 + .25 * k + .3 * vo); q = g.createRadialGradient(0, 0, 0, 0, 0, z); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.5, 'rgba(255,220,255,' + Math.min(1, .7 * k) + ')'); q.addColorStop(1, 'rgba(240,107,255,0)'); g.fillStyle = q; g.fillRect(-z, -z, z * 2, z * 2);
     }
 
     /* ---- time: runs only while something moves */
-    function settled() { var to = TO[s], i; for (i = 0; i < 8; i++) if (Math.abs(v[i] - to[i]) > .004) return false; return lv < .01; }
+    function settled() { var to = TO[s], i; for (i = 0; i < 9; i++) if (Math.abs(v[i] - to[i]) > .004) return false; return lv < .01; }
     function frame(n) {
       raf = 0; if (!seen || D.hidden) return;
       if (small && n - last < 30) { raf = W.requestAnimationFrame(frame); return; }
       var dt = Math.min(.05, last ? (n - last) / 1000 : .016), to = TO[s], i, busy = s !== 'idle', left = (until - n) / 1000; last = n;
-      for (i = 0; i < 8; i++) v[i] += (to[i] - v[i]) * (1 - Math.exp(-dt * (i === 3 ? 2 : 5)));
+      for (i = 0; i < 9; i++) v[i] += (to[i] - v[i]) * (1 - Math.exp(-dt * (i === 3 ? 2 : 5)));
       lv += (lvTo - lv) * (1 - Math.exp(-dt * (lvTo > lv ? 16 : 6))); lvTo *= Math.exp(-dt * 2.6);
       var slow = busy ? 1 : ss(0, 1.6, left);                  // the turn runs out like a wheel, it never stops dead
       t += dt * slow; sp += dt * v[3] * slow * (small && !busy ? 2.2 : 1);

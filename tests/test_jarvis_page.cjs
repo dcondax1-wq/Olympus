@@ -11,7 +11,7 @@ async function open(b, U, o) {
     if (o2.flat) { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; }
     class SR { start() { window.__rec = this; } stop() { if (this.onend) this.onend(); } abort() { this.stop(); } hear(t, f) { const x = [{ transcript: t }]; x.isFinal = f; this.onresult({ results: [x], resultIndex: 0 }); } } window.SpeechRecognition = window.webkitSpeechRecognition = SR;
     window.__said = []; Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speaking: false, getVoices: () => [], cancel() {}, resume() {}, pause() {}, addEventListener() {}, removeEventListener() {}, speak(u) { if (u.text.trim()) window.__said.push(u.text); setTimeout(() => { u.dispatchEvent(new Event('start')); setTimeout(() => u.dispatchEvent(new Event('end')), 250); }, 15); } } }); }, { flat: !!o.flat, light: !!o.light });
-  const p = await c.newPage(); p.setDefaultTimeout(15000); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e))); await p.goto(U + '?nointro=1' + (process.env.LOOK ? '&look=' + process.env.LOOK : ''), { waitUntil: 'load' });
+  const p = await c.newPage(); p.setDefaultTimeout(15000); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e))); await p.goto(U + '?nointro=1', { waitUntil: 'load' });
   await p.waitForFunction(() => window.JASK && window.JHOME && window.JARVIS_SMART && window.JARVIS_SMART.status().brain !== 'loading', null, { timeout: 30000 });
   p.ask = async (q) => { await p.fill('#q', q); await p.press('#q', 'Enter'); await p.waitForFunction((q2) => document.getElementById('ans').dataset.busy === '0' && document.getElementById('ansq').textContent === q2 && document.documentElement.dataset.jm === 'answer', q, { timeout: 30000 }); await p.waitForTimeout(1300); };
   p.box = (s) => p.evaluate((s2) => { const e = document.querySelector(s2); if (!e || e.hidden || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right, h: r.height, w: r.width }; }, s);
@@ -22,7 +22,7 @@ const tiny = () => [...document.querySelectorAll('#jhud *')].filter((e) => e.get
 async function room(b, U, ok) {
   let p = await open(b, U, {}); ok('the first moment: one line, his chips, the field in thumb reach', (await p.place()) === 'home' && (await p.box('#jline')) && (await p.box('#first')) && (await p.box('#mic')).t > 874 * 0.6, await p.place());
   ok('every button is 44 px or more', !(await p.evaluate(small)).length, await p.evaluate(small)); ok('no words under 15 px', !(await p.evaluate(tiny)).length, await p.evaluate(tiny));
-  ok('the room is drawn by the engine, or its still is there', await p.evaluate(() => { const i = document.querySelector('#jview img'); return i.complete && i.naturalWidth > 0; }));
+  ok('the reactor is drawn: its core stands there', await p.evaluate(() => { const c = document.querySelector('.rx-core canvas'); return !!c && c.width > 100; }));
   const url = p.url(); await p.click('#mic'); await p.waitForTimeout(400); const listening = await p.evaluate(() => window.__jhud.state); await p.evaluate(() => window.__rec.hear('how are my', false)); await p.waitForTimeout(200);
   ok('listening: his words show as he says them', listening === 'listening' && /how are my/i.test(await p.innerText('#dock')), await p.innerText('#dock')); await p.shot('r-listen');
   await p.evaluate(() => window.__rec.hear('how are my accounts', true)); await p.evaluate(() => window.__rec.stop()); await p.waitForFunction(() => document.documentElement.dataset.jm === 'answer', null, { timeout: 20000 }); await p.waitForTimeout(1200);
@@ -61,7 +61,7 @@ async function room(b, U, ok) {
   const errs = [], sent = []; let ai = () => ({ status: 503, body: '{}' });
   await c.route((u) => u.hostname !== '127.0.0.1', async (r) => { const u = r.request().url(); if (/groq|generativelanguage/.test(u)) { sent.push(r.request().postData() || ''); const a = ai(u, r.request().postData()); return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: a.type || 'application/json', ...a }); } return r.abort(); });
   await c.addInitScript(() => { try { sessionStorage.setItem('oly.intro', '1'); } catch (e) { /* none */ } });
-  const p = await c.newPage(); p.on('pageerror', (e) => errs.push(String(e))); await p.goto(U + '?nointro=1' + (process.env.LOOK ? '&look=' + process.env.LOOK : ''), { waitUntil: 'load' });
+  const p = await c.newPage(); p.on('pageerror', (e) => errs.push(String(e))); await p.goto(U + '?nointro=1', { waitUntil: 'load' });
   await p.waitForFunction(() => window.JASK && window.JARVIS_SMART && window.JARVIS_SMART.status().brain !== 'loading', null, { timeout: 30000 });
   await p.evaluate(() => { document.documentElement.classList.remove('oly-intro-on'); document.querySelectorAll('.oly-intro,#olyIntro').forEach((e) => e.remove()); });
   const shot = async (k) => { if (OUT) await p.screenshot({ path: path.join(OUT, k + '.png') }); };

@@ -176,7 +176,7 @@ async function ask(br, b) {
   check('no page errors while asking', !errs.length, errs);
 }
 async function stage(br, b) {
-  const cx = await ctx(br, PHONE, 'dark'), p = await cx.newPage(), errs = [], late = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('request', (r) => { if (/anywhere-stage|jarvis-room\.js|jarvis-mini-room|anywhere-ask/.test(r.url())) late.push(r.url()); });
+  const cx = await ctx(br, PHONE, 'dark'), p = await cx.newPage(), errs = [], late = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('request', (r) => { if (/anywhere-stage|core-visual|three\.module|anywhere-ask/.test(r.url())) late.push(r.url()); });
   await p.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.clearRect; window.__p = 0; CanvasRenderingContext2D.prototype.clearRect = function (...a) { if (this.canvas.getAttribute('aria-hidden') === 'true' && this.canvas.style.width === '56px') window.__p++; return f.apply(this, a); }; });
   await p.goto(b + 'renaissance/activity.html'); await there(p); await p.waitForFunction(() => JARVIS_ANY.root.querySelector('.b .face').jm && window.__p > 3);
   await p.waitForFunction(() => !JARVIS_ANY.root.querySelector('.b .face').jm.running, null, { timeout: 15000 });

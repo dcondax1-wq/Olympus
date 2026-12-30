@@ -20,7 +20,6 @@ const HANDS = /\bphrase\b|START_BOT|\bby hand\b|\barm (it|the|your)\b|place (a|1
   await new Promise((g) => srv.listen(0, '127.0.0.1', g)); const O = 'http://127.0.0.1:' + srv.address().port, br = await pw.chromium.launch();
   async function open(pg, o = {}) {
     const c = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: o.rm ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
-    await c.addInitScript(() => { try { localStorage.setItem('jarvis.look', 'room'); } catch (e) {} });   /* the reactor opens first since 12-29; this file is about the room */
     await c.route('**/*', (r) => { const u = r.request().url();
       if (o.live && u.startsWith('https://ntfy.sh/')) { const t = LIVE / 1000 - 120, d = JSON.parse(JSON.stringify(POST)); for (const b of [d, d.reporter, d.pc_verdict, d.pc]) if (b) b.t = t; return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ id: 'x', time: t, event: 'message', topic: 't', message: JSON.stringify(d) }) + '\n' }); }
       if (!u.startsWith(O)) return r.abort(); const k = new URL(u).pathname.slice(1); if (o.live && k === 'home.json') return r.fulfill({ contentType: 'application/json', body: fs.readFileSync(path.join(HERE, 'fixtures', 'truth', 'site', 'home.json'), 'utf8') }); if (o.live && k === 'status_feed.json') return r.fulfill({ contentType: 'application/json', body: '{"ntfy":"https://ntfy.sh","topic":"t"}' });
@@ -34,22 +33,22 @@ const HANDS = /\bphrase\b|START_BOT|\bby hand\b|\barm (it|the|your)\b|place (a|1
     if (o.clock) { await p.clock.install({ time: o.clock }); } await p.goto(O + '/' + pg); return p;
   }
   const ready = (p) => p.waitForFunction(() => document.getElementById('ans').dataset.ready === '1' && window.JARVIS_SMART && window.JARVIS_SMART.status().brain === 'brain', null, { timeout: 60000 });
-  const state = (p) => p.evaluate(() => ({ s: document.querySelector('.jcore').dataset.state, w: document.querySelector('.jcore-s').textContent, f: window.__jhud.frames, m: window.__jhud.motion, rest: document.querySelector('.jcore').dataset.rest, lv: window.__jhud.level }));
+  const state = (p) => p.evaluate(() => ({ s: document.querySelector('#jhud').dataset.state, w: document.querySelector('.jcore-s').textContent, f: window.__jhud.frames, m: window.__jhud.motion, rest: document.querySelector('#jhud').dataset.rest, lv: window.__jhud.level }));
   const fits = (p) => p.evaluate(() => ({ w: document.documentElement.scrollWidth, small: [...document.querySelectorAll('.jv a,.jv button,.jv summary,.jv input')].filter((e) => e.checkVisibility()).filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 43.5; }).map((e) => e.id || e.textContent.slice(0, 20)) }));
   const count = (p) => p.evaluate(() => +(document.getElementById('ans').dataset.n || 0));
 
   const A = async () => {
-    const p = await open('renaissance/more.html', { clock: NIGHT }); await ready(p); await p.waitForFunction(() => document.querySelector('.jcore').dataset.rest === '1', null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
+    const p = await open('renaissance/more.html', { clock: NIGHT }); await ready(p); await p.waitForFunction(() => document.querySelector('#jhud').dataset.rest === '1', null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
     const a = await state(p); await p.waitForTimeout(600); const b = await state(p);
     check('a. the core draws (frames grow), the day and hour, at rest while the PC is off', b.f > a.f && a.s === 'idle' && a.w === 'Thursday evening' && a.rest === '1', [a, b]);
-    await p.evaluate(() => { window.__st = []; const h = document.querySelector('.jcore'); new MutationObserver(() => window.__st.push(h.dataset.state)).observe(h, { attributes: true, attributeFilter: ['data-state'] }); const J = window.__jhud; window.__n = { hear: 0, word: 0 }; for (const k of ['hear', 'word']) { const f = J[k]; J[k] = (...x) => { window.__n[k]++; return f(...x); }; } });
+    await p.evaluate(() => { window.__st = []; const h = document.querySelector('#jhud'); new MutationObserver(() => window.__st.push(h.dataset.state)).observe(h, { attributes: true, attributeFilter: ['data-state'] }); const J = window.__jhud; window.__n = { hear: 0, word: 0 }; for (const k of ['hear', 'word']) { const f = J[k]; J[k] = (...x) => { window.__n[k]++; return f(...x); }; } });
     await p.click('#mic'); await p.waitForTimeout(150); const l = await state(p);
     await p.evaluate(() => { window.__rec.hear('how much', false); }); const n0 = await count(p);
     check('a. the mic: Listening, and a heard word moves the core', l.s === 'listening' && l.w === 'Listening' && await p.evaluate(() => window.__n.hear > 0 && window.__jhud.level > 0), l);
     await p.evaluate(() => { const r = window.__rec; r.hear('how much room does ATLAS have', true); r.onend && r.onend(); });
     await p.waitForFunction((n) => +(document.getElementById('ans').dataset.n || 0) > n, n0, { timeout: 15000 }); await p.waitForFunction(() => window.__n.word > 2, null, { timeout: 8000 }).catch(() => {});
-    await p.waitForFunction(() => document.querySelector('.jcore').dataset.state === 'idle', null, { timeout: 9000 }).catch(() => {});
-    const z = await p.evaluate(() => ({ st: window.__st, n: window.__n, said: window.__said || '', a: document.getElementById('ansa').textContent, lead: (document.querySelector('#ansa .lead') || {}).textContent, from: document.getElementById('ansFrom').textContent, s: document.querySelector('.jcore').dataset.state }));
+    await p.waitForFunction(() => document.querySelector('#jhud').dataset.state === 'idle', null, { timeout: 9000 }).catch(() => {});
+    const z = await p.evaluate(() => ({ st: window.__st, n: window.__n, said: window.__said || '', a: document.getElementById('ansa').textContent, lead: (document.querySelector('#ansa .lead') || {}).textContent, from: document.getElementById('ansFrom').textContent, s: document.querySelector('#jhud').dataset.state }));
     check('a. listening -> thinking -> speaking -> idle; each spoken word moves the core; the answer is read aloud', ['listening', 'thinking', 'speaking'].every((x) => z.st.includes(x)) && z.st.indexOf('thinking') < z.st.lastIndexOf('speaking') && z.n.word > 2 && /546|five hundred and forty-six/i.test(z.said) && z.s === 'idle', z);
     check('b. the answer: the number leads, its source under it', /\$546/.test(z.lead || '') && /last report/i.test(z.from), z);
     for (const t of await p.$$eval('#sugg button', (x) => x.map((b) => b.textContent))) { const n = await count(p); await p.evaluate((q) => [...document.querySelectorAll('#sugg button')].find((b) => b.textContent === q).click(), t); await p.waitForFunction((k) => +(document.getElementById('ans').dataset.n || 0) > k, n, { timeout: 15000 });
@@ -60,7 +59,7 @@ const HANDS = /\bphrase\b|START_BOT|\bby hand\b|\barm (it|the|your)\b|place (a|1
   const B = async () => {
     const p = await open('renaissance/more.html?ask=' + encodeURIComponent('when does trading come back'), { clock: NIGHT, rm: true }); await p.waitForFunction(() => +(document.getElementById('ans').dataset.n || 0) >= 1, null, { timeout: 60000 });
     const r = await p.evaluate(() => [document.getElementById('ansq').textContent, document.getElementById('ansa').textContent, location.search]); check('b. ?ask=: asked at once, right, the address cleaned', r[0] === 'when does trading come back' && /Jan 5/.test(r[1]) && r[2] === '', r);
-    await p.waitForTimeout(6000); await p.waitForFunction(() => document.querySelector('.jcore').dataset.state === 'idle', null, { timeout: 9000 }).catch(() => {}); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
+    await p.waitForTimeout(6000); await p.waitForFunction(() => document.querySelector('#jhud').dataset.state === 'idle', null, { timeout: 9000 }).catch(() => {}); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
     const a = await state(p); await p.waitForTimeout(900); const b = await state(p); await p.evaluate(() => window.__jhud.setState('listening')); const c = await state(p);
     check('c. reduced motion: a still picture (no new frames), a new state = one new picture', a.m === 'off' && b.f === a.f && c.f > b.f && c.f <= b.f + 2 && c.w === 'Listening', [a, b, c]); check('c. 0 page errors', !p.errs.length, p.errs); await p.context().close();
   };

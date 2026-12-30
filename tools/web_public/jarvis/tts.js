@@ -41,7 +41,7 @@
 // short first one), `queueAll` (every piece asked for at once: the worker is never idle), `timeoutFor(i, piece)` (how long he may stay
 // silent waiting for that piece before the iPhone voice says the rest) and a clip's `dur` (ms, so the words light up across it).
 // `prosody.raw` = the natural layer reads the raw text (speech-text.js: "-$113" -> "minus a hundred and thirteen dollars").
-// 2026-12-26: createSpeaker({}) with no voice handed in (the JARVIS page, the supercomputer, JARVIS on every page) now asks the voice studio
+// 2026-12-26: createSpeaker({}) with no voice handed in (the JARVIS page, JARVIS on every page) now asks the voice studio
 // (voice-studio.js, loaded on its own so this file stays import-free): the words a person says, the real voice when it is on this phone, a
 // ready-made "Right." so the first word never waits, the night voice, his speed. No studio within 1.5 s (offline, old file; only the first answer of a page can wait at all): the phone's voice
 // as before. A cut answer (the pages hand over at most 600 characters) ends at its last whole sentence. Esc stops him and tells the page.

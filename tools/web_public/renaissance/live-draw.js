@@ -1,4 +1,4 @@
-/* THE SUPERCOMPUTER'S LIVE SCREENS, the pictures (wave 12-26). DRAW[id](g, w, h, d, o) paints one screen's real data (super-data.js model().d) on a 2D canvas.
+/* LIVE SCREENS, the pictures (wave 12-26). DRAW[id](g, w, h, d, o) paints one screen's real data (live-screens.js model().d) on a 2D canvas.
  *   o = { big: the large view with its labels, p: 0..1 the one time it draws itself in, t: seconds, fs: label size in px }
  * No number is made here. Colours: ice blue = the thing itself, violet = the second thing, grey = context. Ups and downs are told apart by place, not only colour. */
 const ICE = '#8fdcff', VIO = '#a58bff', INK = '#eaf6ff', DIM = '#9db4c6', BAD = '#ff8fa3', OK = '#7fe8c3', LINE = 'rgba(143,220,255,.18)';

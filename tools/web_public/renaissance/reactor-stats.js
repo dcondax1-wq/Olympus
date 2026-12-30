@@ -1,6 +1,6 @@
 /* THE COMPUTER'S OWN NUMBERS for the reactor look (owner 2026-12-29: "the one that shows our pc stats and all").
  * GET /api/stats of the Olympus core, from the same address as the page (docs/os/CONTRACT.md): { name, cpu, ram, disk, battery, up }.
- * No answer = { on: false }, and every place that draws them says "computer not connected". A number that did not come is null, never a guess.
+ * No answer = { on: false }, and every place that draws them says what the engine in this page does instead. A number that did not come is null, never a guess.
  *   watch(fn) -> { rest(bool), stop() }      fn(stats) at once with what is known and again on every change
  *   stats = { on, asked, name, cpu, ram, disk, battery, up }      cpu / ram / disk / battery: 0..100 or null; up: seconds or null
  * Asks every 2 s while the core answers, slower and slower while it does not, never while the page is hidden. */
