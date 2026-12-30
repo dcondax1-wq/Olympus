@@ -82,7 +82,7 @@ def forget(ctx, id):
         if len({m["text"] for m in L}) > 1: context.which("one should I forget", L, "id")
         r = L[0]
     tight = lambda t: len(str(r["value"])) > 3 and str(r["value"]).lower() in t.lower() if r.get("value") else r["text"].lower() in t.lower(); store.drop(r["id"]); hit = []
-    with store.db() as c: c.execute("DELETE FROM words WHERE id=?", (r["id"],))
+    store.unlist(r["id"])
     for x in store.find("chat", limit=3000):                          # his sentence, and every answer that repeated it
         if tight(x["text"] + " " + x["say"]): store.purge(x["id"])
     for m in store.find("mission", limit=300):                        # a plan that was going to use it stops and says so

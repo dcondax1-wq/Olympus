@@ -193,9 +193,12 @@ def _ics(events):
 
 @tool("event_plan", "Prepare an appointment or a focus block as a file you add to your calendar with one tap", PLAN, "write", {"title": {"maxLength": 200}, "start": {}, "minutes": {"type": "integer", "minimum": 5, "maximum": 1440}, "text": {"maxLength": 2000}}, need=["title", "start", "minutes"])
 def event_plan(ctx, title, start, minutes, text=""):
-    try: a = C.epoch(start)
-    except ValueError: raise Refused("Write the start like 2026-12-30T14:00.", "bad_input") from None
-    if len(start) < 13: raise Refused("Say the hour too, like 2026-12-30T14:00.", "bad_input")
+    try: a = C.epoch(start); day = len(start) < 13
+    except ValueError:                                                                      # his own words: "tomorrow at 9:40"
+        w = when.at(start, _now())
+        if not w: raise Refused(f"When does {title} start?", "which", slot="start", want="time", args={"title": title, "minutes": minutes}) from None
+        a, day = w.start.timestamp(), w.day
+    if day: raise Refused("At what hour?", "which", slot="start", want="time", args={"title": title, "minutes": minutes, **({"text": text} if text else {})})
     hit = [e["title"] for e in between(dt.datetime.fromtimestamp(a).astimezone(), dt.datetime.fromtimestamp(a + minutes * 60).astimezone()) if e["busy"] and not e["day"]]; uid = hashlib.sha256(f"{title}|{a}".encode()).hexdigest()[:20] + "@olympus.local"
     d = store.put("draft", {"type": "event", "title": title, "start": _iso(a), "end": _iso(a + minutes * 60), "text": text, "status": "draft"}, key=uid, by=ctx["agent"])
     return {"say": f"Ready: {title}, {_say(a)}. Open the file to add it." + (f" It overlaps {', '.join(hit)}." if hit else "" if _seen() else " No calendar has been read, so I could not check for clashes."), "draft": d["id"], "clash": hit, "files": [{"name": "event.ics", "text": _ics([{"uid": uid, "start": a, "end": a + minutes * 60, "title": title, "text": text}])}]}
