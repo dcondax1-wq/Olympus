@@ -129,7 +129,7 @@ def between(lo, hi, scope="real"):
         if e.get("status") == "cancelled" or not e.get("start") or not (C.epoch(e["start"]) < b and max(C.epoch(e["end"]), C.epoch(e["start"]) + 1) > a): continue
         src = {k.removeprefix("file/").split("/")[0] for k, s in e.get("seen", {}).items() if s["status"] != "cancelled"}; names = sorted({C.BY[i]["name"] for i in src if i in C.BY}); key = (re.sub(r"\W+", " ", e["title"].lower()).strip(), C.epoch(e["start"]), C.epoch(e["end"])); x = same.get(key)
         if x and src and x["src"] and not src & x["src"]: x["src"] |= src; x["from"] = sorted({*x["from"], *names}); x["twin"] = [*x.get("twin", []), e["id"]]; continue
-        x = same[key] = {**{k: e.get(k) for k in ("id", "title", "start", "end", "day", "place", "link", "status", "scope", "tz", "with")}, "busy": e.get("busy", True), "day": bool(e.get("day")), "from": names, "at": key[1], "src": src}; out.append(x)
+        x = same[key] = {**{k: e.get(k) for k in ("id", "title", "start", "end", "day", "place", "link", "status", "scope", "tz", "with")}, "busy": e.get("busy", True), "timer": bool(e.get("what")), "day": bool(e.get("day")), "from": names, "at": key[1], "src": src}; out.append(x)
     for x in out: del x["src"]
     return sorted(out, key=lambda e: (e["at"], not e["day"], e["title"]))
 

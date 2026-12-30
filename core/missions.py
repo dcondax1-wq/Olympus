@@ -61,7 +61,7 @@ def claim(now, quick=False):
             if hold and not (m.get("own") and m["made"] > hold["at"]): m["why"] == HELD or _save(m, why=HELD); continue
             S = {s["id"]: s for s in m["steps"]}; why = ""
             for s in m["steps"]:
-                if s["status"] == "running" and now - s["since"] > lim["minutes"] * 60: _fail(s, "It took too long.", now)
+                if s["status"] == "running" and now - s["since"] > lim["minutes"] * 60: _late(m, s, now)
                 if s["status"] == "waiting" and s.get("signin") and signed(s["signin"]): s.update(status="todo", signin=None, why="")
                 if s["status"] == "waiting" and not s.get("ask") and not s.get("yours") and not s.get("signin") and (store.get(s.get("approval") or "") or {}).get("status") != "waiting": s["status"] = "todo"
                 if s["status"] != "todo": why = why or (s["status"] == "waiting" and s["why"]) or ""; continue
@@ -110,6 +110,12 @@ def _fail(s, why, now, again=True):
     s.update(status="todo" if more else "failed", why=why, next=now + 30 * 4 ** s["tries"] if more else 0, run=None, **({} if more else {"ended": now}))
 
 
+def _open(m, s):
+    """his yes for this step was used, and nobody saw how it ended"""
+    return any(a.get("spent") and not a.get("over") for a in store.find("approval", limit=20, mission=m["id"], step=s["id"]))
+def _late(m, s, now): s.update(unknown(s["say"] or tools.TOOLS[s["tool"]]["say"])) if _open(m, s) else _fail(s, "It took too long.", now)
+
+
 def work(clock=time.time, quick=False):
     """one step from start to finish; False when nothing can run now"""
     got = claim(clock(), quick)
@@ -128,6 +134,7 @@ def work(clock=time.time, quick=False):
         elif out["kind"] == "which": x.update(status="waiting", ask={"slot": out.get("slot"), "choices": out.get("choices") or [], "want": out.get("want")}, why=out["say"], tries=x["tries"] - 1)
         elif out.get("account"): x.update(status="waiting", signin=out["account"], why=out["say"], tries=x["tries"] - 1)                    # the sign-in ran out: what needs this account waits, everything else goes on
         elif out["kind"] == "stopped": x.update(status="todo", tries=x["tries"] - 1)
+        elif out["kind"] == "unsure": x.update(unknown(x["say"] or tools.TOOLS[x["tool"]]["say"]))
         elif out["kind"] == "denied": x.update(status="skipped", why=out["say"])
         else: _fail(x, out["say"], now, again=out["kind"] == "failed")
         if out["ok"] and out.get("add"): add = out.pop("add"); m["steps"] += [{**a, "by": s["by"]} for a in add]             # a look at the results asked for more: checked in core/planner.py
@@ -144,7 +151,7 @@ def hung(now):
     for t, (mid, sid, run, since) in list(HANDS.items()):
         with store.db():
             m = store.get(mid); s = next((x for x in (m or {}).get("steps", []) if x["id"] == sid), None)
-            if s and s.get("run") == run and now - since > most: _fail(s, "It took too long.", now); _save(m, steps=m["steps"]); s = None
+            if s and s.get("run") == run and now - since > most: _late(m, s, now); _save(m, steps=m["steps"]); s = None
         if not s or s.get("run") != run: out.append(t)
     return out
 
@@ -157,6 +164,11 @@ def half(s, alone=True):
     return [r for r in store.find(None, limit=60) if r["made"] >= s.get("since", 0) and not r["key"] and r["by"] == s["by"] and r["kind"] not in ("mission", "approval", "chat", "talk", "schedule") and own(r)]
 
 
+def unknown(words):
+    """a step that was sent on its way and whose end nobody saw: not done, not free to run again, until he has looked"""
+    return {"status": "waiting", "run": None, "unsure": True, "left": [], "why": f"I cannot tell whether this went through: {words}. Please look, then say it.", "ask": {"slot": "half", "choices": [{"id": "keep", "title": "It went through"}, {"id": "again", "title": "It did not, do it again"}], "want": ""}}
+
+
 def recover():
     """after a start: steps that were running when the computer stopped go back in the queue under the same id. An "ask" step asks again, so nothing moves twice on one yes; one that writes and
     had already written something waits for his word: keep that, or do it again"""
@@ -166,8 +178,12 @@ def recover():
             hit = [s for s in m["steps"] if s["status"] == "running"]
             for s in hit:
                 n += 1; s.update(status="todo", run=None, next=0, tries=s["tries"] - 1, why="The computer stopped in the middle; going on from here.")
-                if (tools.TOOLS.get(s["tool"]) or {}).get("level") == "write" and (W := half(s, len(hit) == 1)): s.update(status="waiting", left=[r["id"] for r in W[:12]], why=f"The computer stopped while this was being written. Already here: {name(W[0])[:80]}" + (f" and {len(W) - 1} more" if len(W) > 1 else "") + ". Keep it, or do it again?", ask={"slot": "half", "choices": [{"id": "keep", "title": "Keep it, it is done"}, {"id": "again", "title": "Do it again"}], "want": ""})
+                t = tools.TOOLS.get(s["tool"]) or {}
+                if t.get("level") == "ask" and _open(m, s): s.update(unknown(s["say"] or t["say"])); continue          # his yes was used and the end was never seen
+                if t.get("level") == "write" and (W := half(s, len(hit) == 1)): s.update(status="waiting", left=[r["id"] for r in W[:12]], why=f"The computer stopped while this was being written. Already here: {name(W[0])[:80]}" + (f" and {len(W) - 1} more" if len(W) > 1 else "") + ". Keep it, or do it again?", ask={"slot": "half", "choices": [{"id": "keep", "title": "Keep it, it is done"}, {"id": "again", "title": "Do it again"}], "want": ""})
             if hit: _save(m, steps=m["steps"])
+        for a in store.find("approval", limit=200, status="yes", mission=None):                                   # the same for one he said yes to outside a mission
+            if a.get("spent") and a.get("over") == 0: store.put("approval", {"over": time.time(), "status": "unsure"}, id=a["id"]); tell(f"I cannot tell whether this went through before the computer stopped: {a['say']}. Please look before you ask for it again.", a["id"], a["agent"])
     if n: store.log("jarvis", f"Back after a restart: {n} step{'s' if n > 1 else ''} picked up where it stopped.")
     return n
 

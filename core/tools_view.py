@@ -2,6 +2,7 @@
 what changed since last time, two records or two page versions side by side, and the estimator behind "can we deliver this by Friday and still make money?". docs/os/CONTRACT.md, "Views"."""
 import copy, datetime as dt, pathlib, re, time
 from . import context, missions, plans, store, tools, tools_mac, when as clock
+from .mac import hands
 from .tools import Refused, tool
 
 ME, AG, PROJ = "Missions and memory", "Agency", "Projects and coding"; T, N, O = {"type": "string"}, {"type": "number", "minimum": 0, "maximum": 1000000}, {"type": "object"}
@@ -505,3 +506,23 @@ def day_free(ctx, day=""):
 
 tools.also("risk_check", r"^why would (?:a|an|the|this|my|that)?\s?(?P<contracts>\d+)[ -](?:micros?|mnq|contracts?)(?: (?:long|short))?(?: (?:order|trade))? be (?:blocked|stopped|refused)$", r"^(?:check|explain|show)(?: me)? the risk (?:of|for|on) (?:a |an )?(?P<contracts>\d+)[ -]?(?:micros?|mnq|contracts?)?(?: (?:long|short|order|trade))*(?: with (?:a )?(?P<stop_points>\d+)[- ]points? stop)?$", r"^(?:show|explain)(?: me)? the risk check$")
 tools.also("meeting_ready", r"^(?:prepare|prep)(?: me)?(?: for)? (?:the |my |tomorrow'?s |today'?s )?(?!call |meeting )(?P<event>.+? (?:call|meeting|appointment))(?: with (?P<who>[\w .'&-]+))?$")
+
+
+# ------------------------------------------------------------------ where the windows would stand, before one of them moves
+@tool("layout_preview", "Show in small where the windows would stand, before one of them moves", "Mac and Olympus", "read", {"name": T, "windows": {"type": "array"}}, ready=hands.ready, hear=[r"^(?:show|preview|draw)(?: me)? (?:the |my |a )?(?:(?P<name>.+?) )?(?:window |work )?(?:layout|arrangement)(?: (?:first|before (?:you|anything|it) (?:moves?|move it|apply it)))?$", r"^(?:preview|show me) (?:the |my )?windows (?:for|as) (?:the |my |a )?(?P<name>.+)$"])
+def layout_preview(ctx, name="", windows=None):
+    """the same plan windows_group and workspace_open use; only read here, nothing is placed"""
+    from . import tools_desk as K
+    name = re.sub(r"\b(?:window|work)s?$", "", name or "").strip() or "work"; W, D = [w for w in K.shown() if not K.OWN.search(w["title"])], hands.H.displays(); L = lambda t: next(iter(store.find("layout", limit=1, title=t)), None); work = L(f"workspace: {name}"); kept = L(name) or work; gone = []
+    if not W and not kept: raise Refused("No window is open to arrange.", "bad_input")
+    box = lambda win, /, **m: {k: win[k] for k in ("app", "x", "y", "w", "h", "min")} | {"id": K.key(win, W), "title": K.call_it(win)} | m; now = [box(x) for x in W]; then = {x["id"]: dict(x) for x in now}
+    if kept and not windows:
+        for g in kept["windows"]:
+            x = next((x for x in W if x["app"] == g["app"] and K.bare(x["title"]) == g["title"]), None) or next((x for x in W if x["app"] == g["app"] and g["doc"] and x["doc"] == g["doc"]), None)
+            if not x: gone.append(g["title"] or g["app"]); continue
+            d = K.on(g, D) or next(d for d in D if d["main"]); then[K.key(x, W)] = box(x, **({k: g[k] for k in "xywh"} if K.on(g, D) else K.fit(g, d)), min=bool(work and kept is work and g["min"]))
+    else:
+        P = [K.one(w, W, "windows") for w in windows] if windows else sorted(W, key=lambda x: (x["min"], not x["front"])); P = P[:4]; d = K.on(P[0], D) or D[0]
+        for x, b in zip(P, K.HALVES[len(P)]): then[K.key(x, W)] = box(x, **K.fit(x, d, b), min=False)
+    then = list(then.values()); same = lambda a, b: all(a[k] == b[k] for k in ("x", "y", "w", "h", "min")); moves = sum(not same(a, b) for a, b in zip(now, then)); go = ("workspace_open", {"name": name}) if kept and kept is work else ("windows_group", {"name": name, **({"windows": windows} if windows else {})})
+    return {"say": (f"{name[:1].upper() + name[1:]}: {n_(moves, 'window')} would move. Nothing has moved yet." if moves else f"{name[:1].upper() + name[1:]}: every window stands there already.") + (f" Not open: {', '.join(gone[:4])}." if gone else ""), "layout_of": name, "displays": D, "now": now, "then": then, "moves": moves, "missing": gone, "apply": {"tool": go[0], "args": go[1]}}

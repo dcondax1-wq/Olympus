@@ -25,7 +25,7 @@ def about(e, c): t = e["title"].lower(); return c.get("name") in (e.get("with") 
 
 def event(words="", days=60, back=0):
     """the appointment he means: the next one that shares the most words; "my next call" = the next with a person in it"""
-    now = A._now(); L = [e for e in A.between(now - dt.timedelta(back), now + dt.timedelta(days)) if back or C.epoch(e["end"]) > now.timestamp()]; W = _words(words)
+    now = A._now(); L = [e for e in A.between(now - dt.timedelta(back), now + dt.timedelta(days)) if not e["timer"] and (back or C.epoch(e["end"]) > now.timestamp())]; W = _words(words)
     if not W: L = [e for e in L if not e["day"]]; C_ = store.find("contact", scope="real", limit=10000); return next((e for e in L if e.get("with") or re.search(r"\b(call|meeting|with)\b", e["title"], re.I) or any(about(e, c) for c in C_)), L[0] if L else None)
     n = [(len(W & _words(f"{e['title']} {e.get('place') or ''} {' '.join(e.get('with') or [])}")), e) for e in L]; best = max((k for k, _ in n), default=0); return next((e for k, e in n if k == best), None) if best else None
 def need(words, **k):

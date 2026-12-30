@@ -1,7 +1,7 @@
 """python -m core                      start (open http://127.0.0.1:4870)
-python -m core say "find paid work"   talk to JARVIS from a terminal      status | stop | go | export FILE"""
+python -m core say "find paid work"   talk to JARVIS from a terminal      status | stop | go | export FILE | back"""
 import json, sys, urllib.error, urllib.request
-from . import server, store
+from . import server, store, tools_copies as copies
 
 
 def ask(path, body=None):
@@ -22,8 +22,13 @@ def main(a):
     elif a[0] in ("stop", "go"): print("Everything is stopped." if ask("stop", {"on": a[0] == "stop"})["stopped"] else "Going again.")
     elif a[0] == "status": s = ask("status"); print(f"{'STOPPED. ' if s['stopped'] else ''}Missions: {s['missions']}. Waiting for you: {len(s['waiting'])}. Tools ready: {s['tools']['ready']}.")
     elif a[0] == "export" and len(a) == 2:
-        with store.db() as c: d = {t: [dict(r) for r in c.execute(f"SELECT * FROM {t}")] for t in ("records", "revisions", "links", "log", "meta")}
-        open(a[1], "x").write(json.dumps(d)); print(f"Everything is saved in {a[1]}. It is private: keep it on this computer.")
+        copies.save(a[1])
+        print(f"Everything is saved in {a[1]}. It is private: keep it on this computer.")
+    elif a[0] == "back":                                  # the version before this one, when a new one misbehaves; his records stay as they are
+        import os, subprocess; from .mac import fetch
+        fetch.back(store.home())
+        if sys.platform == "darwin": subprocess.run(["launchctl", "kickstart", "-k", f"gui/{os.getuid()}/io.github.dcondax1-wq.olympus"], capture_output=True); print("Olympus started again with it.")
+        else: print("Sign out of this computer and in again, then Olympus runs with it.")
     else: sys.exit(__doc__)
 
 
