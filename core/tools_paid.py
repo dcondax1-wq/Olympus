@@ -131,6 +131,26 @@ def discount_idea(ctx, who=""):
     b = D.book().get("no_upfront") or {}; n = D.firm(who)[0] or "them"; return {"say": (f"Before you go down with the price: offer {D.num(b['monthly'])} a month for {b['months']} months with no start payment. " if b.get("monthly") and b.get("months") else "") + f"Or say: give {n} 10 percent off, and I change the unsent invoice."}
 
 
+PART = {"morning": ("9 am", "3 hours"), "afternoon": ("1 pm", "4 hours"), "evening": ("6 pm", "3 hours"), "night": ("6 pm", "3 hours")}
+@tool("part_block", "Keep a part of a day for yourself, as a calendar entry you add with one tap", "Planning", "write", {"day": T, "part": T, "what": T}, need=["part"])
+def part_block(ctx, part, day="today", what=""):
+    at, n = PART[re.search("morning|afternoon|evening|night", part.lower())[0]]; w = (what[:1].upper() + what[1:]) if what else "Time for myself"
+    return E.appointment(ctx, w, f"{re.sub(r'^on ', '', day) or 'today'} at {at}", length=n)
+
+
+@tool("money_sheet", "Your payments, expenses or invoices as a table for Excel or Numbers", G, "read", {"what": T, "month": T})
+def money_sheet(ctx, what="payments", month=""):
+    import csv, io
+    safe = lambda x: "'" + str(x) if re.match(r"[=+@\t\r-]", str(x)) and not re.fullmatch(r"-?\d+(?:\.\d+)?", str(x)) else x                                                        # a text that a table program would run as a formula stays a text
+    w = what.lower(); y = f"{dt.date.today():%Y}"
+    if re.search("invoice|bill", w): head, rows, name = ["number", "client", "date", "due", "amount", "currency", "received", "status"], [[r["number"], r["client_name"], r["day"], r.get("due") or "", f"{r['cents'] / 100:.2f}", r["currency"], f"{MO.settle(r)['got'] / 100:.2f}", {"void": "cancelled"}.get(r["status"], r["status"])] for r in reversed(D.papers()) if r["kind"] == "invoice"], "invoices"
+    else:
+        m = MO.month_of(month) if month and "year" not in month else y; out = re.search("expens|cost|spen", w); inc = re.search("income|came in|earn", w); P = sorted((p for p in MO.done(MO.pays()) if p["is"] != "move" and p["date"].startswith(m) and (p["cents"] < 0 if out else p["cents"] > 0 if inc else True)), key=lambda p: p["date"])
+        head, rows, name = ["date", "what", "amount", "currency", "category"], [[p["date"], p["text"], f"{p['cents'] / 100:.2f}", p["currency"], MO.side(p)[2]] for p in P], f"{'expenses' if out else 'income' if inc else 'payments'}-{m}"
+    if not rows: return {"say": f"There is nothing on file for that table yet: no {name.replace('-', ' in ', 1)}."}
+    f = io.StringIO(); c = csv.writer(f); c.writerow(head); c.writerows([[safe(x) for x in r] for r in rows]); return {"say": f"Your table is ready: {E.n_(len(rows), 'row')}. Tap Save, and it opens in Numbers or Excel.", "files": [{"name": f"{name}.csv", "text": f.getvalue()}]}
+
+
 # ------------------------------------------------------------------ his words for it
 w_, A_ = D.w_, D.A_; OFF = rf"(?:\d+(?:\.\d+)? ?(?:%|percent)|(?:five|ten|fifteen|twenty|twenty[- ]five|thirty|fifty) ?(?:%|percent)|{A_})"; INV = r"(?:invoice|bill)"
 _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
@@ -143,6 +163,11 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:how much|what) (?:money )?(?:did|have|has) (?:i|we) (?:make|made|earn(?:ed)?|bring in|take in) (?:in |during )?(?P<year>this year|last year|20\d\d)|(?:how much|what) (?:money )?came in (?:in |during )?(?P<year2>this year|last year|20\d\d)", "made_then", {}),
     (r"who are (?:my|our) (?:clients|customers)|(?:show|list)(?: me)? (?:my |our |all )?(?:clients|customers)|how many (?:clients|customers) do (?:i|we) have", "clients_mine", {}), (rf"{w_()} (?:has |have |just )*paid (?:me |us )?(?P<amount>{A_})(?: today| yesterday)?", "part_paid", {}),
     (rf"(?:change|move|set) the due (?:date|day)(?: (?:of|for|on) (?:the |that |this )?{INV}(?: (?:for|to) (?P<what>.+?))?)? to (?P<due>.+)", "invoice_change", {}), (rf"{D.W} (?:an?|the) proposal (?:for|to) {w_()}", "quote_make", {}),
+    (r"(?:please )?(?:block|keep|reserve|hold)(?: off| out)? (?:my |the )?(?:(?P<day>today|tomorrow|(?:this |next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day) )?(?P<part>morning|afternoon|evening|tonight)(?: (?P<day2>today|tomorrow|(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day))?(?: free| open| off| clear)?(?: for (?P<what>.+))?", "part_block", {}),
+    (r"(?:show|list|what are)(?: me)? (?:my |the )?(?:expenses|costs|spending)(?: (?:for |of )?(?P<month>this month|last month|this year))?|what (?:did|have) i (?:spend|spent)(?: (?P<month2>this month|last month|this year|this week|last week))?", "spent_on", {}),
+    (r"what (?:do|should|can) i (?:say|answer|tell them) (?:when|if) (?:they|a client|someone|the client) (?:say|says|think|thinks) (?:it|it's|it is|that|that's|we are|i am|the price)(?: is)? (?:too expensive|too much|too high)|(?:they|the client) (?:say|says|think|thinks) (?:it's|it is|i am|i'm) too expensive", "discount_idea", {}),
+    (r"(?:make|create|give me|export|save|download)(?: me)? (?:a |an |the )?(?:spreadsheet|table|excel(?: file| sheet)?|csv(?: file)?) (?:of|with|for|from) (?:all )?(?:my |the )?(?P<what>expenses|costs|spending|payments|income|invoices|money)(?: (?:for |of |from |in )?(?P<month>this month|last month|this year))?|export (?:all )?(?:my |the )?(?P<what2>expenses|costs|spending|payments|income|invoices)(?: (?:for |of |from |in )?(?P<month2>this month|last month|this year))?", "money_sheet", {}),
+    (r"do i have (?:any |some |enough )?time (?:to|for) .+? (?P<day>today|tonight|tomorrow|(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day)", "day_free", {}),
     (rf"(?:show|open|find)(?: me)? {w_()}'s (?P<what>invoice|bill|agreement|contract|quote|receipt)|(?:where is|show me) (?:the )?(?P<what2>invoice|agreement|contract|quote|receipt) (?:of|for|from) {w_(2)}", "paper_show", {}), (r"(?:please )?(?:start|create|make|open) (?:a |the )?(?:new )?project (?:for|with) (?:the )?(?P<title>[\w&' .-]{2,60})", "project_save", {}),
     (rf"(?:give|offer) {w_()} (?:a )?(?P<amount>{OFF}) (?:off|discount|less)|take (?P<amount2>{OFF}) off (?:the |that |this )?{INV}(?: (?:for|to) {w_(2)})?|(?:give|offer) {w_(3)} a discount(?: of (?P<amount3>{OFF}))?", "invoice_line", {"off": True}),
     (rf"add (?P<amount>{A_}) to (?:the |that |this )?{INV}(?: (?:for|of) (?P<label>.+))?|add (?:a |another )?line to (?:the |that |this )?{INV}(?: (?:for|of) (?P<label2>.+))?", "invoice_line", {}),

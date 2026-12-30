@@ -208,7 +208,7 @@ def event_plan(ctx, title, start, minutes, text="", on=""):                     
     if day: raise Refused("At what hour?", "which", slot="start", want="time", args={"title": title, "minutes": minutes, "on": f"{dt.datetime.fromtimestamp(a):%Y-%m-%d}", **({"text": text} if text else {})})
     hit = [e["title"] for e in between(dt.datetime.fromtimestamp(a).astimezone(), dt.datetime.fromtimestamp(a + minutes * 60).astimezone()) if e["busy"] and not e["day"]]; uid = hashlib.sha256(f"{title}|{a}".encode()).hexdigest()[:20] + "@olympus.local"
     d = store.put("draft", {"type": "event", "title": title, "start": _iso(a), "end": _iso(a + minutes * 60), "text": text, "status": "draft"}, key=uid, by=ctx["agent"])
-    return {"say": f"Ready: {title}, {_say(a)}. Open the file to add it." + (f" It overlaps {', '.join(hit)}." if hit else "" if _seen() else " No calendar has been read, so I could not check for clashes."), "draft": d["id"], "clash": hit, "files": [{"name": "event.ics", "text": _ics([{"uid": uid, "start": a, "end": a + minutes * 60, "title": title, "text": text}])}]}
+    return {"say": f"Ready: {title}, {_say(a)}. Add it to your calendar with one tap." + (f" It overlaps {', '.join(hit)}." if hit else "" if _seen() else " No calendar has been read, so I could not check for clashes."), "draft": d["id"], "clash": hit, "files": [{"name": "event.ics", "text": _ics([{"uid": uid, "start": a, "end": a + minutes * 60, "title": title, "text": text}])}]}
 
 
 # ------------------------------------------------------------------ mail and people
