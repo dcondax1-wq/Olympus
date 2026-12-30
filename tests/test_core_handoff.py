@@ -24,7 +24,7 @@ class Handoff(unittest.TestCase):
         a = self.say("friday", "Inspect a sample stale futures quote and add one verification task."); self.assertTrue(a["ok"], a); mission = a["mission"]
         self.assertIn("47 minutes old", a["say"]); self.assertIn("Too old to use", a["say"]); self.assertEqual(1, len(self.tasks()))
         self.down(); self.up()                                                    # the plug, before EDITH starts
-        b = self.say("edith", "Continue that mission, write a short internal update and start a focus session"); self.assertEqual(mission, b["mission"], b); self.assertIn("internal update is written", b["say"]); self.assertIn("Focus on for 25 minutes", b["say"])
+        b = self.say("edith", "Continue that mission, write a short internal update and start a focus session"); self.assertEqual(mission, b["mission"], b); self.assertIn("internal update is written", b["say"]); self.assertIn("Focus is on for 25 minutes", b["say"])
         c = self.say("jarvis", "What happened?"); c = c.get("detail") or c["say"]; print("\n" + c)
         for x in ("FRIDAY: Sample: the NQ price 27,913.50", "FRIDAY: Task added", "still open", "EDITH: The internal update is written", "EDITH: Focus on", "minutes left"): self.assertIn(x, c)
         self.down(); self.up(); self.assertEqual(1, len(self.tasks())); d = self.say("jarvis", "what happened"); self.assertEqual(c.splitlines()[:4], (d.get("detail") or d["say"]).splitlines()[:4])

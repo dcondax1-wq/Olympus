@@ -230,7 +230,7 @@ def routine_every(ctx, every, what="", at=""):
     if "morning" in e and x and x.hour >= 12: hour = f"{x.hour - 12:02d}:{x:%M}"
     from .tools_protocol import every as every_
     d = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)\b|\bday (\d{1,2})\b", e); w = {"every": "month", "on": int(d[1] or d[2]) if d and 1 <= int(d[1] or d[2]) <= 31 else "last weekday" if "last" in e else "first weekday", "at": hour} if "month" in e else {"every": "hour", "at": "00:00"} if "hour" in e else {"every": "weekday", "at": hour} if "weekday" in e else {"every": next((d for d in missions.DAYS if re.search(rf"\b{d}", e)), "day"), "at": hour}
-    S = steps_for(ctx, what); s = missions.schedule(what[:80], S, w, ctx["agent"], key=f"every:{what.lower()[:120]}", goal=what, loud=True); n = missions.coming(w); return {"say": f"{what.rstrip('.')}: {every_(w)}. The next time is {_day(n)}. Say what runs by itself to see or stop it.", "schedule": s, "next": n}
+    S = steps_for(ctx, what); s = missions.schedule(what[:80], S, w, ctx["agent"], key=f"every:{what.lower()[:120]}", goal=what, loud=True); n = missions.coming(w); it = re.sub(r"^remind me (?=to |about |that )", "I remind you ", what.rstrip("."), flags=re.I); return {"say": f"{it[:1].upper() + it[1:]}: {every_(w)}. The next time is {_day(n)}. Say what runs by itself to see or stop it.", "schedule": s, "next": n}
 
 
 @tool("schedule_off", "Stop something that runs by itself", PLAN, "write", {"what": T, "on": {"type": "boolean"}}, need=["what"], hear=[r"^(?:stop|turn off|switch off|cancel) (?:the |my )?(?P<what>every .+|.+? (?:schedule|every (?:day|morning|week|month)))[.!]?$"])

@@ -2,7 +2,7 @@
 Nothing is made up here: whole sentences are kept or left, a list gives its first two and how many more, a file its name, an id nothing. What always stays: the first sentence, a question to him, a warning."""
 import re
 
-LIMIT, AI, READ = 280, 420, {"day_brief": 900, "morning_brief": 900, "brief_short": 900, "draft_read": 9000, "summary_local": 600, "text_read": 9000, "lift": 700, "joke": 500, "workout": 700, "emergency": 420, "diary_read": 900, "world_news": 420, "headlines": 420}      # what is meant to be read to him may be longer
+LIMIT, AI, READ = 280, 420, {"day_brief": 900, "morning_brief": 900, "brief_short": 900, "draft_read": 9000, "summary_local": 600, "text_read": 9000, "lift": 700, "joke": 500, "workout": 700, "emergency": 420, "diary_read": 900, "world_news": 420, "say_back": 330, "headlines": 420}      # what is meant to be read to him may be longer
 END = re.compile(r"(?<=[.!?])[\"”’)]*\s+(?=[\"“(]?[A-Z0-9$])"); NOT_END = re.compile(r"(?:^|[\s(\"“])(?:\d{1,3}|[A-Z]|Mr|Mrs|Ms|Dr|St|No|vs|approx|e\.g|i\.e|etc)\.$"); NTH = re.compile(r"(?:^|(?<=[\s:;(]))(\d{1,2})[.)] (?=\S)")
 CARE = re.compile(r"^(?:careful|but |i could not|i did not|i cannot|nothing (?:is|was|has|went|goes) |made here without|it is (?:a draft|a proposal|not |only )|missing|warning|not (?:sent|closed|saved|done|ready|as it)|only a sample|you send)", re.I); DAY = re.compile(r"\d{1,2}:\d\d|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b"); PATH = re.compile(r"(?<![\w./])(?:[\w.&-]+[\\/])+(?=[\w(][\w .&'()-]*\.[A-Za-z]{2,5}\b)")
 HINT = re.compile(r"(?:or )?say\b(?! the)|(?:then )?tell me\b|ask me again|ask about", re.I)
@@ -51,7 +51,7 @@ def said(t, most=LIMIT, fine=True):
     if not S: return t
     N = [i for i, s in enumerate(S) if NTH.match(s)]                                       # "1. ... 2. ... 3. ...": the first one, and how many more
     if len(N) > 1:
-        a, last = N[0], N[-1]; first = NTH.sub("", S[a], count=1); lead = S[:a]; more = len(N) - 1; one = cut(first, 150); rest = S[last + 1:] if N[-1] - N[0] == len(N) - 1 else [x for x in S[last + 1:] if care(x) or x.endswith("?")]; S = [*lead, ("First: " if lead or more else "") + re.sub(r"\.$", "", one) + f", and {more} more.", *rest]
+        a, last = N[0], N[-1]; first = NTH.sub("", S[a], count=1); lead = [*S[:a - 1], S[a - 1].rstrip(": ") + "."] if a and S[a - 1].endswith(":") else S[:a]; more = len(N) - 1; one = cut(first, 150); rest = S[last + 1:] if N[-1] - N[0] == len(N) - 1 else [x for x in S[last + 1:] if care(x) or x.endswith("?")]; S = [*lead, ("First: " if lead or more else "") + re.sub(r"\.$", "", one) + f", and {more} more.", *rest]
     asks = S[-1].rstrip("\"”’)").endswith("?"); F = [cut(s, most, asks) for s in S]; ask = F[-1] if asks else ""
     if fine and not asks and most == LIMIT and len(F) > 2: G = [s for i, s in enumerate(F) if not i or not HINT.match(s)]; F = G if len(G) > 1 else F[:2]                       # what he could say next stands on the screen; two sentences are enough for the ear
     if len(whole := " ".join(F)) <= most and (len(F) <= 2 or len(F) == 3 and (asks or most != LIMIT or len(whole) <= 170)): return whole

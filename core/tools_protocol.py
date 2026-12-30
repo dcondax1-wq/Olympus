@@ -70,7 +70,7 @@ def called(t):
     if len(x) < 60 and (r := saved(x)) and (r.get("said") or x.lower() != s.lower() or not tools.match(s, True)): return "routine_run", {"name": r["title"]}
     m = re.match(r"(?:(?P<off>stop|turn off|switch off|cancel|pause|end)|(?P<on>turn on|switch on|start|resume|restart)) (?:the |my |doing )?(?P<a>.+?)(?: again)?$|(?:turn|switch) (?:the |my )?(?P<b>.+?) (?P<way>(?:back )?on|off)(?: again)?$|(?:skip) (?:the |my )?(?P<c>.+?) (?P<day>tomorrow|today|this time|next time|once)$|(?:change|move|shift|set|do|run) (?:the |my )?(?P<d>.+?) (?:to|at|from now on at) (?P<at>[^,]{1,24}?)(?: instead| from now on)?$", s, re.I)
     if not m: return None
-    if ALL.fullmatch(q := m["a"] or m["b"] or m["c"] or m["d"]) or re.fullmatch(r"(?:all )?(?:trading|(?:trading )?bots?|strategies)", q, re.I): return None             # "stop trading" means the bots, never a job of mine that only looks at them
+    if ALL.fullmatch(q := m["a"] or m["b"] or m["c"] or m["d"]) or re.fullmatch(r"(?:work ?)?day", q, re.I) or re.fullmatch(r"(?:all )?(?:trading|(?:trading )?bots?|strategies)", q, re.I): return None             # "stop trading" means the bots, never a job of mine that only looks at them
     way = None if m["at"] or m["c"] else bool(m["on"] or m["way"] and "on" in m["way"].lower()); L = [s for s in jobs(q) if way is None or s["on"] is not way]
     if not L: return None
     if m["at"] and not when(f"at {m['at']}" if re.match(r"\d", m["at"]) else m["at"]): return None

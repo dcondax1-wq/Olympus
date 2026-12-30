@@ -77,7 +77,7 @@ def recall(ctx, q, kind=None):
     """what he told him first, then the papers; the answer says it, it does not count it"""
     R = [r for r in [*(store.find("memory", q, limit=60) if kind in (None, "memory") else []), *store.find(kind, q, limit=60, but=("chat", "approval", "mission", "talk", "memory"))] if not (r["kind"] == "memory" and (r.get("state") == "old" or (r.get("until") or "9") < iso(dt.datetime.now())))][:30]; M = [r for r in R if r["kind"] == "memory"]; X = [r for r in R if r["kind"] != "memory"]
     say = " ".join(to_him(m["text"].rstrip(".")) + "." for m in M[:3]) + (f" {len(M) - 3} more in my memory." if len(M) > 3 else "")
-    if X: many = f"thing{'s' * (len(X) != 1)}"; say += f" And {len(X)} other {many} about {q}." if M else f"I have {len(X)} {many} about {q}, newest first."
+    if X: many = f"thing{'s' * (len(X) != 1)}"; say += f" And {len(X)} other {many} about {q}." if M else f"I have {len(X)} {many} about {'you' if q.lower() in ('me', 'myself') else q}, newest first."
     return {"say": say or f"Nothing saved about {q}.", "items": R}
 
 
@@ -101,7 +101,7 @@ def record_undo(ctx, id):
 
 
 @tool("mission_list", "Show missions", "Missions and memory", "read", {}, hear=[r"(?:my|open|show|list|running).{0,12}missions", r"what are you (?:doing|working on)"])
-def mission_list(ctx): M = [m for m in store.find("mission", limit=100) if not m.get("away")][:50]; n = sum(m["status"] in missions.OPEN for m in M); return {"say": f"{n} mission{'s' * (n != 1)} open.", "items": M}
+def mission_list(ctx): M = [m for m in store.find("mission", limit=100) if not m.get("away")][:50]; O = [m for m in M if m["status"] in missions.OPEN]; n = len(O); return {"say": f"{n} mission{'s' * (n != 1)} open: " + "; ".join(m["title"] for m in O[:3]) + (f"; and {n - 3} more" if n > 3 else "") + "." if n else "No mission is open right now.", "items": M}
 
 
 @tool("mission_do", "Pause, resume, cancel, retry or hand over a mission", "Missions and memory", "write", {"mission": TEXT, "do": {"type": "string", "enum": ["pause", "resume", "cancel", "retry", "handoff"]}, "to": {"type": "string", "enum": ["jarvis", "friday", "edith"]}, "note": TEXT}, need=["mission", "do"],
