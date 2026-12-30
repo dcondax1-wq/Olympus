@@ -78,7 +78,9 @@ html[data-scheme="light"] .a1-hero { background: linear-gradient(to bottom, #A9C
 .a1-me input { min-height: 48px; width: 100%; padding: 0 14px; border: 1px solid var(--hs-ink3); border-radius: 14px; background: var(--hs-fill); color: var(--hs-ink); font: 400 17px/1.2 var(--hs-font); }
 
 /* ---------- where he stands ---------- */
-.a1-run { margin: 6px 0 0; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 10px; }
+.a1-road { margin: 26px 0 0; } .a1-road[hidden] { display: none; } .a1-road .tr { display: flex; gap: 3px; } .a1-road .tr i { position: relative; flex: 1; height: 14px; border-radius: 3px; background: var(--hs-fill2); overflow: hidden; } .a1-road .tr i::before { content: ""; position: absolute; inset: 0; background: var(--hs-acc); transform: scaleX(var(--f, 0)); transform-origin: 0 50%; } .a1-road .tr i:last-child { box-shadow: inset 0 0 0 2px var(--hs-acc); }
+.a1-road p { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; font: 400 16px/1.3 var(--hs-font); color: var(--hs-ink2); } .a1-road b { font-weight: 600; color: var(--hs-ink); } .a1-road + #a1-odds { margin-top: 10px !important; }
+.a1-run { margin: 18px 0 0; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 10px; }
 .a1-run div { display: flex; flex-direction: column-reverse; gap: 6px; }
 .a1-run dt { font: 400 14px/1.2 var(--hs-font); color: var(--hs-ink2); }
 .a1-run dd { margin: 0; font: 600 40px/1 var(--hs-disp); letter-spacing: -.04em; }

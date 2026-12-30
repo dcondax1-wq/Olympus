@@ -131,3 +131,8 @@ html[data-pl="today"] body.pl.wc #view .wc-subfold > summary { border-top: 0; }
 /* the light / dark button: round, on the page's edge, like on every other home screen */
 html[data-pl="today"] body.pl.wc .wc-head { --thm-bg: rgba(10, 14, 22, .42); } html[data-pl="today"] .wc .wc-head .thm-slot { transform: translateX(-6px); }
 html[data-pl="today"] .wc .wc-head .wc-acts #thm-btn { border-radius: 22px; }
+/* the free places of the top 3, to type in */
+.dw-sl { display: flex; align-items: center; gap: 12px; min-height: 52px; } .dw-sl + .dw-sl, .wc-row + .dw-sl { border-top: 1px solid var(--wc-border); } .dw-sl .wc-num { flex: none; }
+html[data-pl] #view .dw-sl input.dw-slot { flex: 1; min-width: 0; width: auto; height: auto; min-height: 48px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--wc-text); font-family: inherit; font-size: 17px; font-weight: 500; }
+#view .dw-slot::placeholder { color: var(--wc-text2); opacity: 1; font-weight: 400; } #view .dw-sl input.dw-slot:is(:focus, :focus-visible) { outline: none; box-shadow: none; } .dw-sl:focus-within { box-shadow: inset 0 -2px 0 var(--wc-blue); }
+.dw-focus.none { margin-top: 4px; } #wcSched .wc-src { margin-top: 18px; font-size: 15px; line-height: 1.4; }

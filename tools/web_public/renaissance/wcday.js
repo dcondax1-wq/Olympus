@@ -72,7 +72,7 @@ export const botWindows = (day, T) => (typeof C.botWindows === 'function' ? C.bo
  *  pause); '' = nothing known. A bot's usual hours are never shown as an open window on such a day. */
 function botsRest(day, T) {
   if (Array.isArray(A.pcOff) && A.pcOff.includes(C.etDayOf(day))) return 'PC off (your choice)';
-  const l = String((A.M && A.M.pc && A.M.pc.label) || ''); return day === T.day && /^Paused until /.test(l) ? l : '';
+  const l = String((A.M && A.M.pc && A.M.pc.label) || ''); return day === T.day && /^Paused until /.test(l) ? l : A.pause && day >= A.pause.from && day < A.pause.until ? 'Paused until ' + new Date(A.pause.until + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') : '';      // a silent PC cannot say it: his own pause (trading_state.json) does
 }
 function botsBlock(day, T) {
   const B = botWindows(day, T), isT = day === T.day, rest = botsRest(day, T);
@@ -145,8 +145,21 @@ function focusPanel(day, T, sug) {
     p.appendChild(h('div', { class: 'wc-sug', role: 'group', 'aria-label': 'Suggested focus' }, play(sug.task, sug.text), h('span', { class: 'k', text: 'Suggested focus' }), h('b', { text: sug.text }), h('span', { class: 'why', text: 'Why: ' + sug.why.split(' · ').slice(0, 2).join(', ') }),
       h('div', { class: 'wc-btns' }, h('button', { type: 'button', class: 'x', onclick: () => { dismissed.add(day + '|f|' + sug.task); A.render(); }, 'aria-label': 'Not now: ' + sug.text, title: 'Not now' }, icon('x')),
         wcBtn('Accept', () => { const u = snap(); C.setDayFocus(A.st, day, sug.text); commit('Focus set', u); }))));
-  } else if (!f) p.appendChild(wcEmpty(day === T.day ? 'Pick your one thing for today.' : 'Pick the one thing for this day.', 'Set focus', () => editFocus(day)));
+  } else if (!f) { p.classList.add('none'); p.appendChild(h('button', { type: 'button', class: 'wc-more', onclick: () => editFocus(day) }, icon('plus'), day === T.day ? 'One focus for today' : 'One focus for this day')); }
   return p;
+}
+/** the free places of the top 3, ready to type in: Enter keeps the line and goes to the next one, leaving it keeps it too */
+let nextSlot = '';
+const HINT3 = ['What matters most', 'Then this', 'And this'];
+function slots3(day, from) {
+  const R0 = C.dayRef(A.st, day), free = [0, 1, 2].filter((k) => !(R0.top3[k] && R0.top3[k].text)).slice(0, 3 - from);
+  return free.map((k, i) => {
+    const inp = h('input', { type: 'text', class: 'dw-slot', maxlength: '140', autocomplete: 'off', enterkeyhint: 'done', placeholder: HINT3[from + i], 'aria-label': `Must-do ${from + i + 1}` }); let kept = false;
+    const keep = (on) => { const t = inp.value.trim(); if (!t || kept) return; kept = true; const u = snap(), R = C.dayRef(A.st, day); R.top3[k] = { text: t, done: false, task: '' }; R.at = Date.now(); nextSlot = on ? day : ''; commit('Added to your top 3', u); };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); keep(true); } else if (e.key === 'Escape') { inp.value = ''; inp.blur(); } }); inp.addEventListener('change', () => keep(false));
+    if (!i && nextSlot === day) { nextSlot = ''; setTimeout(() => inp.isConnected && inp.focus({ preventScroll: true }), 0); }
+    return h('li', { class: 'dw-sl' }, wcNum(from + i + 1, !from && !i), inp);
+  });
 }
 function top3Panel(day, T, top, fsug) {
   const p = wcPanel({ icon: 'bolt', title: 'Top 3', go: () => editTop3(day), goLabel: 'Edit the top 3', id: 'wcTop3' });
@@ -178,13 +191,14 @@ function top3Panel(day, T, top, fsug) {
           R.top3[k] = { text: s.t.text, done: false, task: s.t.id }; R.at = Date.now(); commit('Added to your top 3', u);
         }, 'sm soft', null, { 'aria-label': 'Accept: ' + s.t.text }))));
   }
-  if (!top.length && !sugs.length && !old.length) { p.appendChild(wcEmpty('Three things that make this day a win.', 'Set top 3', () => editTop3(day))); return p; }
+  if (!top.length && !sugs.length && !old.length && day >= T.day) { const fp = p.querySelector('.dw-focus'); ul.append(...slots3(day, 0)); p.appendChild(ul); if (fp && fp.classList.contains('none')) p.appendChild(fp); return p; }
+  if (!top.length && !sugs.length && !old.length) { p.appendChild(wcEmpty('Nothing was set for this day.', 'Set top 3', () => editTop3(day))); return p; }
   /* one clear thing first: while the focus itself waits for a yes, the other ideas stay behind one line */
   const wait = ideas.length > 1 && !top.length && p.querySelector('.wc-sug');
   ul.append(...old); if (!wait) ul.append(...ideas);
   if (ul.firstChild) p.appendChild(ul);
   if (wait) { const d = h('details', { class: 'wc-subfold', open: ideasOpen || null }, h('summary', {}, `${ideas.length} more ideas for today`, icon('chev-d')), h('ul', { class: 'wc-list' }, ideas)); d.addEventListener('toggle', () => { ideasOpen = d.open; }); p.appendChild(d); }
-  if (top.length && top.length < 3 && !sugs.length) p.appendChild(h('button', { type: 'button', class: 'wc-more', onclick: () => editTop3(day) }, icon('plus'), `Add must-do ${top.length + 1}`));
+  if (top.length && top.length < 3 && !sugs.length && !old.length) { ul.append(...slots3(day, top.length)); if (!ul.isConnected && !ul.parentNode) p.appendChild(ul); const fp = p.querySelector('.dw-focus.none'); if (fp) p.appendChild(fp); }
   return p;
 }
 /** the swipe hint: on the first three days he sees it, then he knows */
@@ -211,7 +225,7 @@ function schedule(day, T, it) {
   }
   const rb = ribbon(day, T, rows); p.appendChild(rb);
   if (rb.querySelector('.rb-it.tk:not(.done)') && tipDue(T.day)) p.querySelector('.wc-ph .add').before(h('span', { class: 'side rb-tip', text: 'Swipe right: done, left: tomorrow' }));
-  if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News times are in your phone\'s time. When the bots are on, they trade through them with their normal stop.' }));
+  if (rows.some((x) => x.kind === 'econ')) p.appendChild(h('p', { class: 'wc-src', text: 'News times are in your phone\'s time.' }));
   p.appendChild(foot());
   p.appendChild(botsBlock(day, T));
   return p;

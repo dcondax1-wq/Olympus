@@ -58,7 +58,8 @@ def best(q, P):
 
 def plain(q):
     """a question about the world, answered from Wikipedia -> {say, sources, ...} or None when it is not one, or holds something of his"""
-    q = re.sub(r"\s+", " ", q).strip(" ?!."); 
+    q = re.sub(r"\s+", " ", q).strip(" ?!.")
+    if len(q.split()) < 6 and re.match(r"(?:(?:what|who|when|where|which|why|how(?: \w+)?)(?:'s|’s)? ?)?(?:is|are|was|were|did|does|do|has|have|will|can)? ?(?:it|that|this|they|those|these|he|she|you|your)\b", q, re.I): return None          # "is it used up?" is about the talk, not about the world
     if re.search(r"\b(?:my|mine|our|ours|me|we|us|i|i'm)\b", re.sub(r"\b(?:tell|give|show|teach) me\b", "", q), re.I) or len(q) > 200 or not re.match(r"(?:please |jarvis,? |hey )*(?:who|what|when|where|which|how (?:tall|high|deep|long|wide|big|far|many|much|fast|old|heavy|large|do|does|did|is|are|was)|why|tell me|give me|explain|describe|define|is|are|was|were|did|does|do)\b", q, re.I): return None
     q = re.sub(r"^(?:please |jarvis,? |hey )+", "", q, flags=re.I); W = words(q)
     if not W: return None

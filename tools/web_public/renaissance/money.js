@@ -321,7 +321,7 @@ function road() {
   const nx = P && G ? P.next(G, t) : null, m = G && (G.ladder || []).filter((s) => s.status === 'next')[0];
   const ka = lastDay(CLK, t), at = ka && (/before (\d{1,2}:\d\d [AP]M ET)/.exec(((G && G.week) || []).filter((x) => x && x.date === ka.day).map((x) => x.what).join(' ')) || [])[1];
   if (ka) { $('nT').textContent = `${ka.n} account${ka.n === 1 ? ' needs' : 's need'} a trade by ${day(ka.day)}`; $('nS').textContent = startLine(at, ka.day); }
-  else if (nx) { $('nT').textContent = `Next date: ${day(nx.date, true)}`; $('nS').textContent = nx.text.split(/(?<=\.)\s+/)[0]; }
+  else if (nx) { $('nT').textContent = `Next date: ${day(nx.date, true)}`; const wk = ((G && G.week) || []).find((x) => x && x.date === nx.date && x.what && x.status !== 'done'); $('nS').textContent = wk ? wk.what.split(/, then |; /)[0].replace(/\.?$/, '.') : nx.text.split(/(?<=\.)\s+/)[0]; }      // what he does that day, not why
   $('next').href = ROOT + 'business/goals.html#weekH'; $('next').hidden = !(ka || nx);
   $('when').hidden = !(X && X.togo > 0);
   if (!X) {                                                        // the honest plain version
@@ -355,7 +355,7 @@ function slider(name, t) {
   $('wkIf').textContent = start > t ? `, if trading restarts ${day(start)}` : `, if ${name} is trading`;
   $('wkFrom').textContent = `Tests are not a promise. MFFU also wants 2 traded days and no day above half the profit.`;
   if (O) [['paid', 'J'], ['lost', 'L']].forEach(([k, id]) => O[k].forEach((v, i) => { $(`od${id}${i}`).textContent = v; }));
-  $('odBox').textContent = O ? `Tested chance of a payout in one month of trading: ${O.paid[0]} in 100 in a market like 2026, ${O.paid[1]} in 100 like 2021-25` : 'The tested odds did not load, so this date is only arithmetic.';
+  $('odBox').textContent = O ? `Tested chance of a payout in one month of trading: ${O.paid[0]} in 100 in a market like 2026, ${O.paid[1]} in 100 like 2021-25` : 'The tested odds did not load, so this date is only arithmetic.'; if (O) { const w = document.createElement('span'), x = $('odBox'), T = x.textContent; w.style.whiteSpace = 'nowrap'; w.textContent = '2021-25'; x.replaceChildren(T.slice(0, T.lastIndexOf('2021-25')), w, T.slice(T.lastIndexOf('2021-25') + 7)); }
   $('odds').hidden = !O;
   S.oninput = put; put();
 }
