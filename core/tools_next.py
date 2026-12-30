@@ -6,6 +6,7 @@ from .tools import Refused, tool
 from .tools_ready import ME, PLAN, PROJ, T, line, papers, ts
 
 n_ = lambda n, w, p="": f"{n} {w if n == 1 else p or w + 's'}"; sents = lambda t: [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n", t) if s.strip()]
+LAUNCH = re.compile(r"\b(?:launch|go(?:es)?[- ]live|deadline|online)\b", re.I)
 MIGHT = re.compile(r"\b(?:might|may|maybe|perhaps|could|possibly|later)\b", re.I)
 
 
@@ -17,9 +18,12 @@ def deadlines(p):
     if p.get("due"): add(p, dt.datetime.fromisoformat(p["due"]), f"{p['title']}: due {p['due'][:10]}")
     for r in [*store.find("memory", limit=3000), *(store.find(None, client=p["client"], scope="real", limit=2000) if p["client"] else [])]:
         if r["kind"] not in ("memory", "call", "thread", "decision", "note", "event") or r["kind"] == "memory" and (r.get("state") == "old" or r.get("project") not in (p["id"], "", None)): continue
+        if r["kind"] == "event":
+            if LAUNCH.search(r["title"]) and (r.get("end") or r["start"]) > dt.datetime.now().astimezone().isoformat(): add(r, dt.datetime.fromisoformat(r["start"]).astimezone(), f"{r['title']}, in your calendar")
+            continue
         base = dt.datetime.fromisoformat(str(r["at_time"])).astimezone() if r.get("at_time") else dt.datetime.fromtimestamp((r.get("last") or {}).get("at") or r["made"]).astimezone()
         for s in sents(S.body(r) + (f"\n{r['title']}" if r["kind"] == "decision" else "")):
-            if re.search(r"\b(?:launch|go(?:es)? live|deadline|online)\b", s, re.I) and (w := clock.at(s, base)) and w.start.timestamp() > base.timestamp() - 86400: add(r, w.start, s)
+            if LAUNCH.search(s) and (w := clock.at(s, base)) and w.start.timestamp() > base.timestamp() - 86400: add(r, w.start, s)
     seen = {}; [seen.setdefault(x["day"], x) for x in out]; return list(seen.values())
 
 
