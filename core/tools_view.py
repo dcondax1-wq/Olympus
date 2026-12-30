@@ -1,6 +1,6 @@
 """What the JARVIS screen shows beside a mission: what a command would touch before it is sent, the commands before it, a mission again, a private try from any step (nothing real happens in it),
 what changed since last time, two records or two page versions side by side, and the estimator behind "can we deliver this by Friday and still make money?". docs/os/CONTRACT.md, "Views"."""
-import copy, datetime as dt, pathlib, re, time
+import copy, datetime as dt, hashlib, json, pathlib, re, time
 from . import context, missions, plans, store, tools, tools_mac, when as clock
 from .mac import hands
 from .tools import Refused, tool
@@ -137,13 +137,15 @@ def before(r, since):
     """the record as it was at that moment, or None when it did not exist yet"""
     if r["made"] > since: return None
     return next((h["data"] for h in reversed(store.history(r["id"])) if h["at"] <= since), None) if r["at"] > since else {k: v for k, v in r.items()}
+OWN = {"id", "kind", "key", "scope", "client", "source", "by", "made", "at", "rev", "gone", "seen", "mine", "pid", "synced", "unknown"}          # kept for the machine: joining two lists is no change he has to look at
+def face(r): return hashlib.sha256(json.dumps({k: shown(v) if isinstance(v, str) and plans.ISO.match(v) else v for k, v in r.items() if k not in OWN and v not in ("", None)}, sort_keys=True, default=str).encode()).hexdigest()[:12]          # what he sees of a record; a change he put away stays away until this differs
 KIND = {"task": "Promises and dates", "event": "Promises and dates", "promise": "Promises and dates", "project": "Promises and dates", "decision": "Promises and dates", "thread": "Clients", "reply": "Clients", "call": "Clients", "inquiry": "Clients", "contact": "Clients", "company": "Clients", "note": "Clients", "incident": "Trading",
         "draft": "New files and drafts", "file": "New files and drafts", "page": "New files and drafts", "asset": "New files and drafts", "estimate": "New files and drafts", "brief": "New files and drafts"}
 @tool("what_changed", "Show what really changed since your last time here", ME, params={"since": {"type": "number"}, "scope": {"type": "string", "enum": ["real", "sample", "test"]}}, hear=[r"^what(?:'s| has| is)? (?:really )?(?:changed|new|different)(?: here)?(?: (?:since|after) (?:last time|my last (?:time|session|visit)|i (?:was (?:away|gone)|left)))?$", r"^what did i miss$", r"^(?:show|give)(?: me)? (?:the |my )?(?:daily )?change report$"])
 def what_changed(ctx, since=None, scope="real"):
     since = since or last_time(); off = set(store.meta("changes_off") or []); G, small = {}, []
     def add(g, r, what, **k):
-        x = {"key": f"{r.get('id') or r.get('path')}:{r.get('rev', '')}", "id": r.get("id"), "path": r.get("path"), "kind": r.get("kind", "file"), "title": missions.name(r), "what": what, "at": r.get("at"), **k}
+        x = {"key": f"{r['id']}:{face(r)}" if r.get("id") else f"{r.get('path')}:{r.get('rev', '')}", "id": r.get("id"), "path": r.get("path"), "kind": r.get("kind", "file"), "title": missions.name(r), "what": what, "at": r.get("at"), **k}
         if x["key"] not in off: G.setdefault(g, []).append(x)
     for r in store.find(None, scope=scope, limit=5000):
         if r["at"] <= since: continue
@@ -156,7 +158,7 @@ def what_changed(ctx, since=None, scope="real"):
             if r["kind"] in ("contact", "company", "event") and r["by"] == "import" and r["kind"] != "event": small.append(r); continue
             if r["kind"] == "thread" and r.get("state") not in ("needs you", None): small.append(r); continue
             w = r.get("due") or r.get("start"); add(KIND[r["kind"]], r, {"task": "New", "incident": "New problem", "thread": "New mail", "call": "New call", "draft": "New draft", "event": "New in the calendar", "inquiry": "New request"}.get(r["kind"], "New") + (f", {shown(w)}" if w else ""), new=True, bad=r["kind"] == "incident"); continue
-        D = [x for x in diff({k: v for k, v in old.items() if k not in ("id", "kind", "key", "scope", "client", "source", "by", "made", "at", "rev", "gone")}, {k: v for k, v in r.items() if k not in ("id", "kind", "key", "scope", "client", "source", "by", "made", "at", "rev", "gone")}) if not x["low"] and not x["field"].startswith(("seen.", "mine"))]
+        D = [x for x in diff({k: v for k, v in old.items() if k not in ("id", "kind", "key", "scope", "client", "source", "by", "made", "at", "rev", "gone")}, {k: v for k, v in r.items() if k not in ("id", "kind", "key", "scope", "client", "source", "by", "made", "at", "rev", "gone")}) if not x["low"] and x["field"].split(".")[0] not in OWN]
         if not D: small.append(r); continue
         D.sort(key=lambda x: (not DATES.search(x["field"]), not MONEY.search(x["field"]), x["field"] != "status")); x = D[0]; f = x["field"].rsplit(".", 1)[-1]; hard = bool(DATES.search(x["field"]) or MONEY.search(x["field"]))
         add(KIND[r["kind"]], r, f"{PLAIN.get(f, f.replace('_', ' ').capitalize())}: {shown(x['now'])}" if not hard else PLAIN.get(f, f.capitalize()), was=shown(x["was"]) if hard else None, now=shown(x["now"]) if hard else None, more=len(D) - 1, hard=hard, bad=r["kind"] == "incident" and r.get("status") == "open")
