@@ -12,7 +12,9 @@ import contextlib, datetime as dt, json, os, pathlib, tempfile, time, unittest
 from unittest import mock
 
 if not hasattr(time, "tzset"):          # Windows cannot change its zone for one test
-    def _no(): raise unittest.SkipTest("Windows cannot change its zone for one test")
+    def _no():
+        import sys
+        if f"{os.sep}core{os.sep}" not in sys._getframe(1).f_code.co_filename: raise unittest.SkipTest("Windows cannot change its zone for one test")          # the engine itself may ask: it changes nothing there
     time.tzset = _no
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CATALOG = {r["id"]: r for r in json.loads((ROOT / "docs/os/queue/catalog.json").read_text(encoding="utf-8"))}
@@ -63,8 +65,8 @@ def world():
 class Case(unittest.TestCase):
     """a fresh computer for every test; self.w = the invented world; self.boot() = the computer was switched off and on again"""
     def setUp(self):
-        d = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); self.addCleanup(d.cleanup); self.home = pathlib.Path(d.name)
-        p = mock.patch.dict(os.environ, {"OLYMPUS_HOME": d.name, "OLYMPUS_TEST": "1"}); p.start(); self.addCleanup(p.stop)
+        d = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); self.addCleanup(d.cleanup); self.home = pathlib.Path(d.name).resolve()                    # on a Mac the temp folder is a shortcut (/var -> /private/var)
+        p = mock.patch.dict(os.environ, {"OLYMPUS_HOME": str(self.home), "OLYMPUS_TEST": "1"}); p.start(); self.addCleanup(p.stop)
         import socket
         def no(*a, **k): raise OSError("no network in this test")
         for t in ("create_connection",): q = mock.patch.object(socket, t, no); q.start(); self.addCleanup(q.stop)
