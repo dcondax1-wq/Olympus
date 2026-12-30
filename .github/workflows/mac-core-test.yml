@@ -19,7 +19,7 @@ jobs:
     steps:
       - &get
         uses: actions/checkout@v4
-        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/core/\n/connector/\n/friday/\n/docs/\n/agency/\n/scripts/desk/\n/tests/test_core*\n/tests/__init__.py\n/tools/web_public/**/*.html\n/tools/web_public/renaissance/*.js\n/tools/web_public/renaissance/os/\n/research/lit/mffu_rules.json\n/research/lab/last_report.json" }
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/core/\n/connector/\n/friday/\n/docs/\n/agency/\n/scripts/desk/\n/tests/test_core*\n/tests/__init__.py\n/tests/net_stub.py\n/tools/web_public/**/*.html\n/tools/web_public/renaissance/*.js\n/tools/web_public/renaissance/os/\n/research/lit/mffu_rules.json\n/research/lab/last_report.json" }
       - name: the one line, twice
         run: |
           bash docs/mac/olympus.sh; echo "exit $?"
