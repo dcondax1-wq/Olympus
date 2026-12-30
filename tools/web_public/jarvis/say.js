@@ -41,6 +41,17 @@ export function sentenceFeed() {
   return { push(t) { b += String(t == null ? '' : t); const l = []; let i; while ((i = cutAt()) > 0) { const s = tidy(b.slice(0, i)); b = b.slice(i); if (real(s)) l.push(s); } return l; }, end() { const s = tidy(b); b = ''; return real(s) ? [s] : []; } };
 }
 export const allSentences = (t) => { const f = sentenceFeed(); return f.push(t).concat(f.end()); };
+/** words that arrive in pieces (an AI still thinking) -> whole sentences, each as soon as it is complete. A list is a list of finished lines */
+export async function* whole(words) {
+  const list = typeof words === 'string' ? [words] : words, lines = Array.isArray(list), f = sentenceFeed(); let last = '', priv = false;
+  for await (const x of list) {
+    const t = String((typeof x === 'string' ? x : x && x.text) || ''); if (lines) { yield { text: t, private: !!(x && x.private) }; continue; }
+    if (x && x.private) priv = true; const got = f.push((/[.!?]$/.test(last) && /^[A-Z]/.test(t) ? ' ' : '') + t); last = t || last;
+    if (/\s\S*[^\s\d][.!?]["')\]]*$/.test(t) && !ABBR.test(t)) got.push(...f.end());                                    // a whole sentence in one piece does not wait for the next one
+    for (const text of got) yield { text, private: priv };
+  }
+  for (const text of f.end()) yield { text, private: priv };
+}
 /** a very long sentence is cut where a person would breathe */
 const breaths = (s) => { const l = []; while (s.length > 240) { const h = s.slice(0, 220), i = Math.max(h.lastIndexOf(', '), h.lastIndexOf('; '), h.lastIndexOf(': ')), k = i > 60 ? i + 1 : h.lastIndexOf(' ') > 0 ? h.lastIndexOf(' ') : 220; l.push(s.slice(0, k)); s = s.slice(k).trim(); } return l.concat(s); };
 
@@ -176,7 +187,7 @@ function reply(input, o) {
   // 1. the words arrive: one text, a list of lines, or words that are still being thought of
   const add = (text, line, priv) => { const s = String(text || '').trim(); if (!s) return; for (const t of allSentences(s).flatMap(breaths)) { const w = abroad ? t : safe(() => speechText(t), t) || t; L.push({ show: t, say: w, line, priv: !!priv || !!o.private, raw: [], n: 0, r0: 0, at: 0, words: t.split(/\s+/).filter(Boolean) }); } poke(); };
   async function words() {
-    try { let i = 0; const it = typeof input === 'string' ? [input] : input; for await (const x of it) { if (over) return; add(typeof x === 'string' ? x : x && x.text, i++, x && x.private); } } catch (e) { me.why = 'words'; }
+    try { let i = 0; for await (const x of whole(input)) { if (over) return; add(x.text, i++, x.private); } } catch (e) { me.why = 'words'; }
     done = true; poke();
   }
   // 2. the sound is made, at most 20 seconds ahead of the voice
@@ -219,7 +230,7 @@ function reply(input, o) {
   function tryStart() {
     if (over || on || held || end <= zero) return; const pace = used ? eng[used].pace : 0, slow = pace > 0.85, enough = need || (pace < 0.4 ? 0.2 : 0.6);
     if (!full && (slow ? L.filter((l) => l.made && l.at >= zero).length < 2 : end - zero < enough) && !(L.length && L.every((l) => l.made))) return;
-    org = Math.ceil((ctx.currentTime + 0.04) * ctx.sampleRate) / ctx.sampleRate - zero; on = true; const q = queue; queue = []; q.forEach(node); if (!begun) { begun = true; first = performance.now() - t0; lastFirst = first; call('onstart'); } poke();
+    org = Math.ceil((ctx.currentTime + 0.04) * ctx.sampleRate) / ctx.sampleRate - zero; on = true; const q = queue; queue = []; q.forEach(node); if (!begun) { begun = true; first = performance.now() - t0; lastFirst = first; lastUsed = used; call('onstart'); } poke();
   }
   // 4. sixty times a second: which sentence, which word, how loud
   const where = (l, t) => { const sec = l.r0 + (t - l.at) * speed, all = l.made ? l.n / RATE : Math.max(l.n / RATE, l.say.length / 15); return Math.max(0, Math.min(1, sec / Math.max(0.2, all - 0.3))); };
@@ -275,5 +286,5 @@ function reply(input, o) {
   (async () => { words(); if (!(await awake())) { me.finish(own() && !win.AudioContext ? 'silent' : 'blocked'); return; } if (over) return; if (gone) { me.finish('silent'); return; } tick(); sound(); })();
   return me;
 }
-let lastFirst = 0;
-export const stats = () => ({ ...progress(), first: Math.round(lastFirst), ctx: ctx ? ctx.state : '', rate: ctx ? ctx.sampleRate : 0, cache: CACHE });
+let lastFirst = 0, lastUsed = '';
+export const stats = () => ({ ...progress(), first: Math.round(lastFirst), used: lastUsed, ctx: ctx ? ctx.state : '', rate: ctx ? ctx.sampleRate : 0, cache: CACHE });

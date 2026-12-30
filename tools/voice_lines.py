@@ -51,11 +51,12 @@ def make(model, voices, whisper="", utmos=""):
         def judge(y, text):
             z = resample_poly(y, 2, 3).astype(np.float32); heard = bare(" ".join(s.text for s in W.transcribe(np.pad(z, 4000), language="en", beam_size=1)[0])); mos = float(M.run(None, {"wave": (z / (np.abs(z).max() + 1e-9) * .7)[None]})[0].ravel()[0])
             return (bare(heard) == bare(text), mos)
-    index = {}; report = []
+    index = {}; report = []; was = json.loads((OUT / "lines.json").read_text(encoding="utf-8")) if (OUT / "lines.json").is_file() else {}      # a line that is there stays as it is; delete the files to make all of them again
     for v, name in {"edwin": "Edwin", "reuben": "Reuben", "hugh": "Hugh", "bryony": "Bryony"}.items():
-        t.add_voice(name, f"{voices}/{name}.safetensors"); blob = b""; L = {}
+        t.add_voice(name, f"{voices}/{name}.safetensors"); blob = b""; L = {}; have = was.get(v, {}).get("lines", {}); old = (OUT / f"{v}.mp3s").read_bytes() if have else b""
         for text in lines(v):
             if len(bare(text)) > 160: continue
+            if bare(text) in have: a, n = have[bare(text)]; L[bare(text)] = [len(blob), n]; blob += old[a:a + n]; continue
             takes = []
             for seed in ((7, 21, 42) if judge else (7,)):
                 y = np.asarray(t.synth(text, voice=name, seed=seed), np.float32); loud = np.where(np.abs(y) > .006)[0]
@@ -65,7 +66,7 @@ def make(model, voices, whisper="", utmos=""):
         (OUT / f"{v}.mp3s").write_bytes(blob); index[v] = {"file": f"{v}.mp3s", "lines": L}; print(v, len(L), "lines", len(blob), "bytes", flush=True)
     (OUT / "lines.json").write_text(json.dumps(index, separators=(",", ":")), encoding="utf-8")
     if judge:
-        for v in index: r = [x for x in report if x[0] == v]; print(v, "naturalness", round(float(np.mean([x[3] for x in r])), 2), "understood word for word", sum(x[2] for x in r), "of", len(r))
+        for v in index: r = [x for x in report if x[0] == v]; r and print(v, "naturalness", round(float(np.mean([x[3] for x in r])), 2), "understood word for word", sum(x[2] for x in r), "of", len(r))
         for x in report:
             if not x[2]: print("  not word for word:", x[0], x[1])
 

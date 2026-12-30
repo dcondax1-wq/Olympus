@@ -235,7 +235,8 @@ export function createConversation(deps) {
   // ---------------------------------------------------------------- his answer
   async function* wordsOf(x) {                                          // a string, a reply, an iterator, or a promise of one
     const v = await x;
-    if (v && (v[Symbol.asyncIterator] || (typeof v !== 'string' && v[Symbol.iterator]))) { yield* v; return; }
+    if (v && v[Symbol.asyncIterator]) { yield* v; return; }
+    if (v && typeof v !== 'string' && v[Symbol.iterator]) { for (const y of v) yield typeof y === 'string' ? y + '\n' : { ...y, text: ((y && y.text) || '') + '\n' }; return; }      // finished lines
     if (typeof v === 'string') { yield v; return; }
     const t = v && (v.say || v.speak || v.text); if (v && v.end) endAfter = turn;
     yield { text: String(t || 'Sorry, something went wrong there. Ask me again.'), private: !!(v && v.private) };
