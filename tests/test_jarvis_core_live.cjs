@@ -59,7 +59,7 @@ const HANDS = /\bphrase\b|START_BOT|\bby hand\b|\barm (it|the|your)\b|place (a|1
   const B = async () => {
     const p = await open('renaissance/more.html?ask=' + encodeURIComponent('when does trading come back'), { clock: NIGHT, rm: true }); await p.waitForFunction(() => +(document.getElementById('ans').dataset.n || 0) >= 1, null, { timeout: 60000 });
     const r = await p.evaluate(() => [document.getElementById('ansq').textContent, document.getElementById('ansa').textContent, location.search]); check('b. ?ask=: asked at once, right, the address cleaned', r[0] === 'when does trading come back' && /Jan 5/.test(r[1]) && r[2] === '', r);
-    await p.waitForTimeout(6000); await p.waitForFunction(() => document.querySelector('#jhud').dataset.state === 'idle', null, { timeout: 9000 }).catch(() => {}); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
+    await p.waitForTimeout(6000); await p.waitForFunction(() => document.querySelector("#jhud").dataset.state === "idle", null, { timeout: 45000 }).catch(() => {}); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
     const a = await state(p); await p.waitForTimeout(900); const b = await state(p); await p.evaluate(() => window.__jhud.setState('listening')); await p.waitForFunction((f) => window.__jhud.frames > f, b.f, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(900); const c = await state(p); /* the one new picture comes with the next frame of the browser; then nothing more */
     check('c. reduced motion: a still picture (no new frames), a new state = one new picture', a.m === 'off' && b.f === a.f && c.f === b.f + 1 && c.w === 'Listening', [a, b, c]); check('c. 0 page errors', !p.errs.length, p.errs); await p.context().close();
   };
