@@ -9,7 +9,7 @@ import * as A from './actcore.js?v=5';
 import { el, row, list, monthBars, legend, hbars, C } from './ob2ui.js?v=5';
 import * as AG from './agencybotcore.js?v=1';
 import * as TOP from './home8.js?v=9';
-import { marketOf, SHUT, HALTS } from './nqline.js?v=6';   // the CME closed days + early closes, the same list Trading reads
+import { marketOf, SHUT, HALTS } from './nqline.js?v=7';   // the CME closed days + early closes, the same list Trading reads
 
 C.out = '#8f97a3';   /* the gray look (owner 2026-12-10): business costs in cool gray beside the emerald money in (this page only) */
 const $ = (id) => document.getElementById(id);

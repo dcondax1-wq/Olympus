@@ -77,7 +77,7 @@ const fmt = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d || 0,
 export function wordsOf(m, file, nowS) {
   const now = num(nowS) || Date.now() / 1000, mk = marketOf(now), S = barsOf(m, file, now), P = priceOf(m, file, now);
   if (P.px == null) return { main: mk.words, sub: 'No price yet', dir: '' };
-  const e = P.t ? etParts(P.t) : null, one = S.t && P.t && sessOf(S.t - 300) === sessOf(P.t), base = one ? openOf(S.bars) : null, ch   /* a price of tonight never against the open of an older night */ = base == null || S.last == null ? null : P.px - base;
+  const e = P.t ? etParts(P.t) : null, one = S.t && P.t && sessOf(S.t - 300) === sessOf(P.t), base = one ? openOf(S.bars) : null, ch   /* same night only */ = base == null || S.last == null ? null : P.px - base;
   const stamp = e ? `${e.ymd === etParts(now).ymd ? '' : dayWord(e.ymd) + ', '}${clock(e.min)}` : '';
   const mv = ch == null ? '' : `${ch < 0 ? '−' : '+'}${fmt(Math.abs(ch))} points`;
   return { main: mk.open && !P.live ? 'Market open. The PC is not sending prices.' : mk.words, sub: [mv ? mv + ' that session.' : '', stamp ? (mv ? stamp : `Last price ${stamp}`) : ''].filter(Boolean).join(' '), stamp, mv, dir: ch == null ? '' : ch < 0 ? 'dn' : 'up' };
