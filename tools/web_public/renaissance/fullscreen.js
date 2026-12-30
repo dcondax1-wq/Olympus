@@ -106,6 +106,7 @@
       };
       next();
     };
+    var idle0 = idle; idle = function (f) { return window.requestIdleCallback ? idle0(f, { timeout: 5000 }) : idle0(f); };          // a page that never rests (JARVIS's core) still gets it
     if (document.readyState === 'complete') idle(go); else addEventListener('load', function () { idle(go); });
   } catch (e) { /* never break a page */ }
 })();

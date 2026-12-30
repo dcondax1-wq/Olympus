@@ -88,7 +88,7 @@ def at(text, now=None):
     if m and d is None: return None                                          # "February 30": say so, never guess another day
     if x := re.search(rf"\bin ({_N}|half an?)[- ](hour|minute|min)s?\b", s):
         a = now + dt.timedelta(minutes=30 if x[1].startswith("half") else num(x[1]) * (60 if x[2] == "hour" else 1)); return When(a, None, False, x[0].strip())
-    rest = s[:m.start()] + " | " + s[m.end():] if m else s; part = next((p for p in _PART if re.search(rf"\b{p}\b", s) and (p != "night" or "tonight" in s)), "night" if "tonight" in s else None)
+    rest = s[:m.start()] + " | " + s[m.end():] if m else s; part = next((p for p in _PART if re.search(rf"\b{p}\b", s) and (p != "night" or re.search(r"tonight|(?:tomorrow|day) night|at night", s))), "night" if "tonight" in s else None)
     if re.search(r"\bnoon\b|\bmidday\b", rest): c = (12, 0)
     elif re.search(r"\bend of (?:the )?day\b", rest): c = (17, 0)
     else:
@@ -100,6 +100,7 @@ def at(text, now=None):
             if h > 23 or mi > 59: return None
             if ap == "p" and h < 12 or ap != "a" and ap != "p" and h < 7 and h > 0 or part in ("evening", "night", "afternoon") and h < 12 and ap != "a": h += 12
             if ap == "a" and h == 12: h = 0
+            if part == "night" and not ap and 12 < h < 17: c = (h - 12, mi); d = (d or today) + dt.timedelta(1); words.append(x[0].strip()); break          # "tonight at 1": after midnight
             c = (h, mi); words.append(x[0].strip()); break
     if isinstance(d, tuple): return When(_at(d[0]), _at(d[1] + dt.timedelta(1)), True, " ".join(words))
     if c:

@@ -42,5 +42,24 @@ class Forward(Case):
         r = say("Every Friday at 9 tell me my week"); self.assertIn("every Friday at 9:00 AM", r["say"])
         r = say("Remind me every day at 7 am to drink water"); self.assertRegex(r["say"], r"The next time is (today|tomorrow, \w+day,) at 7:00 AM")
 
+    def test_the_day_at_the_end_of_a_task(self):
+        """the day he says last is the task's day, however he says it; a day that belongs to the words stays in them"""
+        d = dt.date.today(); fri = d + dt.timedelta((4 - d.weekday()) % 7 or 7)
+        for q, title, due in (("add call the printer friday at 3 to my list", "call the printer", f"{fri}T15:00"), ("put call mom tomorrow at 6 pm on my list", "call mom", f"{d + dt.timedelta(1)}T18:00"), ("add dentist monday 9 am to my list", "dentist", "T09:00"), ("add pay rent march 1 to my tasks", "pay rent", "-03-01")):
+            t = say(q)["task"]; self.assertEqual(title, t["title"], q); self.assertIn(due, t["due"], q)
+        for q, title in (("add a task to write about friday", "write about friday"), ("add a task to watch black friday deals", "watch black friday deals"), ("add a task to plan sunday", "plan sunday")): t = say(q)["task"]; self.assertEqual((title, ""), (t["title"], t["due"]), q)
+        self.assertEqual("list_put", say("add milk and eggs to my list")["did"])
+    def test_what_he_bought_leaves_the_task_list_too(self):
+        say("add a task to buy printer paper"); r = say("I bought the printer paper"); self.assertIn("Done: buy printer paper", r["say"]); self.assertIn("none of your lists", say("I bought the red umbrella")["say"])
+    def test_his_list_is_read_out(self):
+        say("add call the plumber to my list"); r = say("what is on my list"); self.assertRegex(r["say"], "no date for today: \\w+"); self.assertIn("call the plumber", str(r)); self.assertNotIn("Nothing is due", r["say"])
+
+    def test_evening_and_night_are_not_the_morning(self):
+        d = dt.date.today(); to = d + dt.timedelta(1)
+        for q, h in (("remind me tomorrow night at 9 to call mom", 21), ("remind me to stretch tomorrow evening at 7", 19), ("remind me tomorrow morning at 7 to run", 7)): t = say(q)["task"]; self.assertEqual(f"{to}T{h:02d}:00", t["due"][:16], q)
+        self.assertEqual("20:00", say("remind me tonight at 8 to lock the door")["task"]["due"][11:16]); self.assertEqual("task_add", say("remind me this evening to call Ann")["did"])
+    def test_the_same_reminder_on_two_days_is_two(self):
+        a, b = say("remind me tomorrow at 9 to call mom"), say("remind me in 3 days to call mom"); self.assertNotEqual(a["task"]["id"], b["task"]["id"]); self.assertEqual(a["task"]["id"], say("remind me tomorrow at 10 to call mom")["task"]["id"], "the same day: the time moves")
+
 
 if __name__ == "__main__": unittest.main()
