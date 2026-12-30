@@ -64,7 +64,7 @@ POLITE = re.compile(r"^(?:(?:hey|hi|ok|okay|please|jarvis|friday|edith|can you|c
 def match(text, first=False):
     """the tool a sentence asks for -> (name, args) or None. A pattern that starts the sentence beats one found inside it ("ask gpt whether i need to ..." is a question for GPT);
     then the one that names the most words itself wins: free text it only swallows does not count. first = the sentence has to begin with the command."""
-    best, text = None, POLITE.sub("", text)
+    best, text = None, POLITE.sub("", text).rstrip(" .!?")
     for t in TOOLS.values():
         for h in t["hear"]:
             if not (m := h.search(text)) or first and m.start(): continue

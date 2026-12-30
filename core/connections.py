@@ -195,7 +195,7 @@ def skip(id, cal, hide):
     _set(id, {"skip": sorted(set(record(id).get("skip", [])) - {cal} | ({cal} if hide else set()))}, "owner"); pulse(id, since=None, next=time.time())
     if hide:
         for ev in store.find("event", scope="real", limit=100000):
-            if f"{id}/{cal}" in ev["seen"]: ev["seen"].pop(f"{id}/{cal}"); _settle(ev, "real")
+            if f"{id}/{cal}" in ev.get("seen", {}): ev["seen"].pop(f"{id}/{cal}"); _settle(ev, "real")
 
 
 # ------------------------------------------------------------------ saving: the same thing is one record, wherever it comes from
@@ -212,12 +212,14 @@ def _settle(ev, scope):
     alive = [s for k, s in seen.items() if s["status"] != "cancelled" and not (k.startswith("apple-calendar/") and s["read"] < dead + 1800)]
     best = max(alive, key=lambda s: (s["updated"], not s["file"]), default=None); data = {"seen": seen, "status": "cancelled" if not best else best["status"]}
     if best: data |= {k: best[k] for k in ("title", "start", "end", "tz", "busy", "place", "link")}; data["day"] = len(best["start"]) == 10
-    return store.put("event", data, id=ev["id"], scope=scope, by="import")
+    new = store.put("event", data, id=ev["id"], scope=scope, by="import")
+    if (ev.get("start"), ev.get("status")) != (new.get("start"), new["status"]) and store.find("task", scope=scope, event=ev["id"], limit=1): from .tools_day import follow; follow(new)
+    return new
 
 
 def _events(id, items, whole, scope, file):
     """kept under the calendar id (uid) every service shares, plus the original start for one date of a series: a moved or renamed event stays the same record"""
-    name = lambda e: e["uid"].lower() + ("|" + _utc(e["origin"]) if e["origin"] else ""); now, n, src = time.time(), 0, f"file/{id}" if file else id; here = {(name(e), f"{src}/{e['cal']}") for k, e in [*items, *(whole or {}).get("before", [])] if k == "event"}; old = {e["key"]: e for e in store.find("event", scope=scope, limit=100000)}
+    name = lambda e: e["uid"].lower() + ("|" + _utc(e["origin"]) if e["origin"] else ""); now, n, src = time.time(), 0, f"file/{id}" if file else id; here = {(name(e), f"{src}/{e['cal']}") for k, e in [*items, *(whole or {}).get("before", [])] if k == "event"}; old = {e["key"]: e for e in store.find("event", scope=scope, limit=100000) if "seen" in e}
     for kind, e in items:
         if kind == "gone":
             for ev in old.values():
@@ -350,7 +352,7 @@ def save(id, items, whole=None, scope="real", file=False, me=()):
 def kept(id):
     """how much of what is stored here came from this connection"""
     part = BY[id].get("part")
-    if part == "calendar": return sum(any(a.split("/")[0 if not a.startswith("file/") else 1] == id for a in e["seen"]) for e in store.find("event", scope="real", limit=100000))
+    if part == "calendar": return sum(any(a.split("/")[0 if not a.startswith("file/") else 1] == id for a in e.get("seen", {})) for e in store.find("event", scope="real", limit=100000))
     if part == "mail": return len(store.find("thread", scope="real", box=id.split(":")[-1], limit=100000))
     kind = {"contacts": "contact", "drive": "file", "reminders": "task", "notes": "note"}.get(part) or ("payment" if id == "money" else "")
     return len([r for r in store.find(kind, scope="real", limit=100000) if r.get("via") == id or r["source"] == id]) if kind else 0
