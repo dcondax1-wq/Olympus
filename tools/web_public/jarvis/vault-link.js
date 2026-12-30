@@ -82,7 +82,7 @@ export function vaultMatch(t0) {
 }
 // words of a question that name nothing in a note
 const FILL = /\b(?:whats|what's|wheres|where's|whos|who's|hows|how's|whens|tell|know|show|find|give|much|many|long|old|name|called|things?|stuff|please|jarvis|remember|again|need|want|should|would|could|going|gonna|say|said|me|get|got|here|there|really|exactly|actually)\b/gi;
-export const HOW = 'Open the JARVIS page, then Settings, then Your Obsidian. On your computer you pick the vault folder once; on your iPhone you paste its key once.';
+export const HOW = 'On your iPhone, tap the Obsidian box on Home and paste its key once. On your computer, open the JARVIS page, then Settings, then Your Obsidian, and pick the vault folder once.';
 
 /* ------------------------------------------------------------------------------------------------ the link */
 export function createVaultLink(o0) {

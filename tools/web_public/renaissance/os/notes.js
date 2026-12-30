@@ -23,7 +23,7 @@ function inline(to, s, o) {
 }
 const out = (url, text) => { const a = h('a', '', String(text).replace(/\\(.)/g, '$1')); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
 function wiki(to, target, alias, o) { const p = o.link && o.link(target.split(/[#^]/)[0]), a = h(p ? 'a' : 'span', p ? '' : 'gone', alias || target.split('/').pop().replace(/\.md$/i, '')); if (p) a.href = '#n=' + encodeURIComponent(p); to.append(a); }
-const cells = (s) => s.trim().replace(/\[\[[^\]]*\]\]/g, (x) => x.replace(/(?<!\\)\|/g, '\\|')).replace(/^\||(?<!\\)\|$/g, '').split(/(?<!\\)\|/).map((x) => x.trim().replace(/\\\|/g, '|'));
+const cells = (s) => { const C = ['']; let link = 0; s = s.trim().replace(/^\|/, ''); for (let i = 0; i < s.length; i++) { const c = s[i], two = c + (s[i + 1] || ''); if (two === '\\|') { C[C.length - 1] += '|'; i++; } else if (two === '[[' || two === ']]') { link = two === '[[' ? 1 : 0; C[C.length - 1] += two; i++; } else if (c === '|' && !link) C.push(''); else C[C.length - 1] += c; } if (C.length > 1 && !C[C.length - 1].trim()) C.pop(); return C.map((x) => x.trim()); };          // \| and the bar inside [[a|b]] do not end a cell (no lookbehind: older iPads)
 /** the note's text -> a list of elements (the front matter and the %% comments %% stay out) */
 export function md(text, o = {}) {
   const L = String(text || '').replace(/\r\n?/g, '\n').replace(/^---\n[\s\S]*?\n---(?:\n|$)/, '').replace(/%%[\s\S]*?%%/g, '').split('\n'), R = []; let i = 0;
