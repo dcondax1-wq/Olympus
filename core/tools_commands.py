@@ -101,7 +101,7 @@ def plan_show(ctx, what=""):
     m = planner.make(ctx["agent"], text, P["steps"], P["title"], P["look"], P["later"], preview=True); return {"say": plans.words(m) + "\nNothing has been done. Say go, or tell me what to change.", "mission": m, "steps": plans.effects(m)}
 
 
-@tool("plan_go", "Start the plan I just showed", ME, "write", {"mission": T}, hear=[r"^(?:go|start|run it|do it|go ahead|yes,? do it|start (?:it|the plan)|do the plan)[.!]?$"])
+@tool("plan_go", "Start the plan I just showed", ME, "write", {"mission": T}, hear=[r"^(?:go|start|run it|do it|go ahead|yes,? do it|start (?:it|the plan)|run the plan)[.!]?$"])
 def plan_go(ctx, mission=""):
     m = store.get(mission) if mission else next((m for m in store.find("mission", limit=20) if m["status"] == "preview" and time.time() - m["made"] < 86400), None)
     if not m or m["status"] != "preview": raise Refused("There is no plan waiting. Tell me what to do.", "bad_input")

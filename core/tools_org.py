@@ -138,7 +138,7 @@ def tasks_sync(ctx, tasks, had=()):
 
 
 # ---- one search
-@tool("find_all", "Search people, projects, tasks, files, missions and pages", "Missions and memory", "read", {"q": TEXT, "kind": TEXT, "client": TEXT, "scope": {**TEXT, "enum": list(store.SCOPES)}}, need=["q"], hear=[r"where is (?P<q>.+)", r"search everything for (?P<q>.+)"])
+@tool("find_all", "Search people, projects, tasks, files, missions and pages", "Missions and memory", "read", {"q": TEXT, "kind": TEXT, "client": TEXT, "scope": {**TEXT, "enum": list(store.SCOPES)}}, need=["q"], hear=[r"^where is (?P<q>.+?)$", r"search everything for (?P<q>.+)"])
 def find_all(ctx, q, kind=None, client=None, scope="real"):
     """client: only what belongs to that client (and no page of the site)"""
     W = re.findall(r"\w+", q.lower()); hit = lambda s: all(any(x.startswith(w) for x in re.findall(r"\w+", s.lower())) for w in W); out = []
@@ -193,7 +193,7 @@ def _recent(p):
     return [{"title": q.name, "path": str(q), "at": s.st_mtime, "when": _ago(s.st_mtime)} for q, s in sorted(((q, s) for q, s, why, _ in clean_mac._walk(f.resolve(), cap=20_000) if not why), key=lambda x: -x[1].st_mtime)[:8]]
 
 
-@tool("project_ready", "Get me ready for a project (no name = the last one)", G, "write", {"project": TEXT}, hear=[r"get me ready for (?:the |this )?(?:project )?(?P<project>.+)", r"(?:resume|back to) (?:my |the )?(?:last )?project"])
+@tool("project_ready", "Get me ready for a project (no name = the last one)", G, "write", {"project": TEXT}, hear=[r"^get me ready for (?:the |this )?(?:project )?(?P<project>.+?)$", r"(?:resume|back to) (?:my |the )?(?:last )?project"])
 def project_ready(ctx, project=""):
     project = "" if project.lower().strip() in ("this project", "project", "this") else project
     if not (q := project or store.meta("project_now")): raise Refused("Which project?", "bad_input")
