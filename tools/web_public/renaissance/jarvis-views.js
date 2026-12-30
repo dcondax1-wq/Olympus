@@ -244,7 +244,8 @@ async function left(L) {
   const b = L.find((x) => x.kind === 'brief'), x = b && await C.OS.get('record/' + b.id), rest = L.filter((y) => y !== b && y.id), v = x && x.id ? record({ ...x, links: [], history: [] }, C) : pane(''); if (rest.length) v.append(el('p', 'k', b ? 'Also made' : 'What came out'), C.things(rest)); return v.childElementCount ? v : null;
 }
 export async function answer(r, ctx, made) {
-  C = ctx; if (!r || r.ok === false || QUIET.test(r.did || '')) return null; if ((r.did === 'remember' || r.did === 'fact_moved') && r.memory && r.memory.text) return memory(r.memory); if (r.draft && typeof r.draft === 'string' && r.draft.startsWith('draft_') && !VIEW[r.did]) { const m = await run('mail_card', { draft: r.draft }); if (m.ok !== false && m.mail && m.mail.text) { const v = mail(m); shown.set(v, { did: 'mail_card', args: { draft: r.draft } }); return v; } }
+  if (r && (r.files || []).some((f) => f && typeof f.text === 'string')) r = { ...r, files: r.files.filter((f) => typeof f.text !== 'string') };          // a file he can save has its own button (os/jarvis-plus.js): its inside is not read out here
+  C = ctx; if (!r || r.ok === false || r.paper || QUIET.test(r.did || '')) return null; if ((r.did === 'remember' || r.did === 'fact_moved') && r.memory && r.memory.text) return memory(r.memory); if (r.draft && typeof r.draft === 'string' && r.draft.startsWith('draft_') && !VIEW[r.did]) { const m = await run('mail_card', { draft: r.draft }); if (m.ok !== false && m.mail && m.mail.text) { const v = mail(m); shown.set(v, { did: 'mail_card', args: { draft: r.draft } }); return v; } }
   const f = VIEW[r.did], v = f ? await f(r) : await plain(r); if (v && LIVE[r.did]) shown.set(v, { did: r.did, args: LIVE[r.did](r), was: mark(r) }); return v || (f ? await plain(r) : null) || (made && made.length ? left(made) : null);
 }
 

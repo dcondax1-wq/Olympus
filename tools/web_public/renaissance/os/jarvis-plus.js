@@ -45,14 +45,18 @@ const PAGE = /^(please |jarvis,? |hey )*(open|go to|take me to|show me the page)
 export const LOST = (r) => !r || !r.text || /^(no_answer|ai_down|assistant_offline|search|unknown|cant|empty|fallback|tool_error|no_page)$/.test(r.intent || '') || /^Closest I have/.test(r.text);
 /** the page gave up on it in its own words, and it is not about his live numbers: the engine may still know */
 /** the engine knows the sentence and has nothing written down for it: on a phone the page may still know (his Planner, the lead list, his notes live there) */
-export const BARE = (/^(0 |No (?!AI)[\w ]{2,30} (yet|here|on file)|No (calendar|mailbox|payment|lead|note|task)|There is no |Nobody |From here I cannot see|Nothing (is |on |saved |that matters )|I have no )/);
+export const BARE = (/^(0 |No (?!AI)[\w ]{2,30} (yet|here|on file)|No (calendar|mailbox|payment|lead|note|task)|There is no |Nobody |From here I cannot see|Your list is empty|Nothing (is |on |saved |that matters )|I have no )/);
 export const GAVE_UP = (q, r) => LOST(r) || (!PAGE.test(q) && /\bI will not guess\b|I cannot see your Planner/.test(r.text));
 const firstWords = (t, n = 420) => { const s = String(t || ''); if (s.length <= n) return s; const c = s.slice(0, n), i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('.\n')); return i > 80 ? c.slice(0, i + 1) : c; };
 
 export function mount(room, OS) {
   const J = window.JARVIS_SMART; if (!J) { return new Promise((ok) => addEventListener('jarvis:smart', () => ok(mount(room, OS)), { once: true })); } if (J.plus) return J.plus;
   const here = OS.phone ? 'phone' : 'computer', page = J.ask.bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
-  let by = 'core', held = null, extra = null, stopNow = null, ear = null;
+  let by = 'core', held = null, extra = null, stopNow = null, ear = null, soon = 0;
+  /** his Planner and the engine keep ONE list: joined when JARVIS starts and after every answer of the engine (today.js: sync) */
+  let due = false; const join = () => { clearTimeout(soon); due = false; return import('./today.js?v=2').then((m) => m.sync(OS)).catch(() => { /* the next answer joins them */ }); };
+  const lists = (ms) => { clearTimeout(soon); due = true; soon = setTimeout(join, ms); };
+  lists(300); if (OS.phone) setTimeout(() => import('./paper.js?v=2').catch(() => {}), 9000);          // the paper's page is here too when there is no signal later
   /** the core's answer in the page's own shape (docs/JARVIS_FULL.md "A reply") */
   const all = (r) => (r.paper && r.detail ? r.detail.split('\n\n')[0] : r.aloud && r.detail) || r.say, shape = (r) => { const own = r.opinion && r.opinion.answer, text = own || all(r) || 'Done.'; extra = r; return { text, say: r.read === true ? text : firstWords(own || r.say || text), intent: 'core_' + (r.route || 'tool'), src: 'core', from: r.from || r.source || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined, quiet: r.quiet || '', lang: r.lang || '' }; };
   const plain = (text, intent = 'core') => ({ text, say: text, intent, src: 'core', links: [], private: true });
@@ -63,6 +67,7 @@ export function mount(room, OS) {
   async function core(q, send) {
     const has = !!((J.status() || {}).smart || {}).active, r = send ? await run('ask_anything', { question: q, page_key: has, send: true }) : await run(null, q); r.tool = r.tool || r.did;
     if (r.can_send) return hold(r.say, () => core(q, true));
+    if (r.ok) lists(400);
     if (r.approval) return hold(`${all(r)} OK?`, async () => shape(await OS.post('approve', { id: r.approval, yes: true })), `${r.say} OK?`);
     if (r.off || r.route === 'none' || r.route === 'page') return { miss: r.say || `The brain on this ${here} is not answering.`, asked: !!(r.tried || []).length, taps: r.route === 'none' && (r.sources || []).length ? r : null };
     return shape(r);
@@ -81,6 +86,7 @@ export function mount(room, OS) {
   async function ask(text, op = {}) {
     const q = String(text || '').trim(), was = held; held = null; extra = null;
     if (was && Date.now() - was.at < 120000) { if (/^(yes|yep|yeah|ok|okay|sure|send it|ready|go)\b/i.test(q)) return was.yes(); if (/^(no|nope|cancel|stop|never ?mind)\b/i.test(q)) return plain('OK. Nothing was sent.'); }
+    if (due && /\b(lists?|tasks?|to-?dos?|planner|do|due|today|tomorrow|week|first|next)\b/i.test(q)) await Promise.race([join(), new Promise((ok) => setTimeout(ok, 1500))]);          // what he said a moment ago is on the list he asks about
     const smart = !!((J.status() || {}).smart || {}).active;
     if (op.images && op.images.length && !smart) { const f = op.images[0]; return hold('This picture goes to Claude on your own plan to be read. Send it?', async () => shape(await run('look_at_picture', { picture: f.data, question: q || 'What is this?' }, 'Claude is looking at the picture'))); }
     if (op.images && op.images.length) return page(text, op);
@@ -88,7 +94,7 @@ export function mount(room, OS) {
     if (SCREEN.test(q)) return look(/^(please |jarvis,? |hey )*(look at|see|read|check) (my|this|the) (screen|monitor|display)\W*$/i.test(q) ? undefined : q);
     // what the engine has a tool, a plan or an open question for goes to it; the page keeps its own live numbers and pages
     const opens = /^(please |jarvis,? |hey )*(open|show me the page)\b/i.test(q);          // "open the workbench" is the engine's when it has a tool for exactly that; an app or a room stays with the page
-    if (!PAGE.test(q) || opens) { const c = await OS.get('can?q=' + encodeURIComponent(q) + (by === 'page' ? '&last=page' : '')).catch(() => null), his = !opens || (c && c.tool && !c.weak && !/^(app_open|room_open|thing_open|recall|find_all|search|file_search|open_file)$/.test(c.tool)); if (c && his && (c.ask || c.plan || c.agent || (c.tool && !c.weak) || c.tool === 'remember')) { const r = await core(q); if (!r.miss) { const p = OS.phone && BARE.test(r.text) ? await page(text, op).catch(() => null) : null; return p && !GAVE_UP(q, p) && !BARE.test(p.text) ? p : r; } } else if (c && /^(recall|find_all|search|file_search)$/.test(c.tool)) { const r = await OS.say(q); r.tool = r.did; if (r.ok && (r.items || []).length) return shape(r); } }
+    if (!PAGE.test(q) || opens) { const c = await OS.get('can?q=' + encodeURIComponent(q) + (by === 'page' ? '&last=page' : '')).catch(() => null), his = !opens || (c && c.tool && !c.weak && !/^(app_open|room_open|thing_open|recall|find_all|search|file_search|open_file)$/.test(c.tool)); if (c && his && (c.ask || c.plan || c.agent || (c.tool && !c.weak) || c.tool === 'remember')) { const r = await core(q); if (!r.miss) { const p = OS.phone && BARE.test(r.text) && !/\?\s*$|wrote nothing down/.test(r.text) ? await page(text, op).catch(() => null) : null; return p && !GAVE_UP(q, p) && !BARE.test(p.text) ? p : r; } } else if (c && /^(recall|find_all|search|file_search)$/.test(c.tool)) { const r = await OS.say(q); r.tool = r.did; if (r.ok && (r.items || []).length) return shape(r); } }
     if (CORE.test(q) || DO.test(q) || (OPEN.test(q) && !HIS.test(q))) { const r = await core(q); if (!r.miss) return r; const p = await page(text, op); if (LOST(p) && r.taps) extra = r.taps; return LOST(p) ? { ...plain(r.miss, 'ai_down'), links: (p && p.links) || [], private: !r.asked } : p; }
     const p = await page(text, op), app = /^(?:please )?open (?:up )?([^/\\]{2,60}?)[.!]?$/i.exec(q);
     if (app && !(p && (p.openRequest || (p.apps || []).length))) { const r = await OS.run('app_open', { app: app[1] }); return r.ok ? shape(r) : p; }          // not one of his pages: an app on this computer (core/tools_mac.py)
@@ -100,10 +106,15 @@ export function mount(room, OS) {
   /* what one answer can still do: the pages it used, the other picture, the quiz card */
   const btn = (text, fn) => { const b = OS.el('button', '', text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const again = (t) => { const f = window.JPAGE; if (f) f.show(t, null, false); };
+  /** a file JARVIS wrote for him (an appointment, a table): one tap opens or saves it here, nothing is sent */
+  const TYPE = { ics: 'text/calendar', csv: 'text/csv', md: 'text/markdown', html: 'text/html' }, keep = (f) => { const end = String(f.name).split('.').pop().toLowerCase(), one = new File([f.text], f.name, { type: TYPE[end] || 'text/plain' }), b = btn(end === 'ics' ? 'Add to my calendar' : `Save ${f.name}`, async () => {
+    if (end !== 'ics' && matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [one] })) { try { await navigator.share({ files: [one] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const u = URL.createObjectURL(one), a = OS.el('a'); a.href = u; a.download = one.name; D.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); b.textContent = end === 'ics' ? 'Opened for your calendar' : 'Saved'; }); return b; };
   addEventListener('jarvis:reply', () => {
-    const r = extra, box = D.querySelector('#ans .jacts'), f = $('ansFrom'); extra = null; D.querySelectorAll('.jpap').forEach((n) => n.remove()); if (r && r.paper && box) import('./paper.js?v=1').then((m) => m.show(r.paper, box, OS, again)).catch(() => {}); if (f) { f.textContent = f.textContent.replace(/( · )?Stayed on this phone/, r && (/^(claude|gpt|facts)$/.test(r.route) || (r.route !== 'none' && (r.sources || []).some((s) => /^https:/.test(s.url || '')))) ? '' : '$1Stayed on this ' + here); f.hidden = !f.textContent; } if (!r || !box) return; const add = [];
+    const r = extra, box = D.querySelector('#ans .jacts'), f = $('ansFrom'); extra = null; D.querySelectorAll('.jpap').forEach((n) => n.remove()); if (r && r.paper && box) import('./paper.js?v=2').then((m) => m.show(r.paper, box, OS, again)).catch(() => {}); if (f) { f.textContent = f.textContent.replace(/( · )?Stayed on this phone/, r && (/^(claude|gpt|facts)$/.test(r.route) || (r.route !== 'none' && (r.sources || []).some((s) => /^https:/.test(s.url || '')))) ? '' : '$1Stayed on this ' + here); f.hidden = !f.textContent; } if (!r || !box) return; const add = [];
     (r.sources || []).slice(0, 4).forEach((s) => { const web = /^https:\/\//.test(s.url || ''); if (!web && !/^(sms|tel|mailto):/.test(s.url || '')) return; const a = OS.el('a', 'jsrc', String(s.title || s.url).slice(0, 60)); a.href = s.url; if (web) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } add.push(a); });
     for (const [k, t] of [['by_risk', 'By risk a trade'], ['over_time', 'Month by month']]) if (r[k]) add.push(btn(t, () => import('../../jarvis/viz/stage.js?v=2').then((m) => m.show(r[k], {})).catch(() => {})));
+    (r.files || []).filter((f) => f && f.name && typeof f.text === 'string').slice(0, 4).forEach((f) => add.push(keep(f)));
     if (r.tool === 'card_next' && r.id) { const turn = btn('Show the answer', () => { turn.replaceWith(OS.el('b', '', r.back), ...[['I knew it', true], ['Not yet', false]].map(([t, knew]) => btn(t, async () => { await OS.run('card_done', { id: r.id, knew }); again('next card'); }))); }); add.push(turn); }
     if (r.tool === 'guess_check') (r.due || []).slice(0, 1).forEach((g) => add.push(...[['It came true', true], ['It did not', false]].map(([t, came_true]) => btn(t, async () => { await OS.run('guess_close', { id: g.id, came_true }); again('check my guesses'); }))));
     if (add.length) { box.append(...add); box.hidden = false; }

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=22"></script><!-- light / dark (owner 2026-12-17): sets data-theme on the page before the first paint; light until he picks dark anywhere -->
+<script src="theme.js?v=23"></script><!-- light / dark (owner 2026-12-17): sets data-theme on the page before the first paint; light until he picks dark anywhere -->
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
-<script src="fullscreen.js?v=8" defer></script>
+<script src="fullscreen.js?v=10" defer></script>
 <meta name="theme-color" content="#000000">
 <title>Agency · Olympus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,8 +21,8 @@
 <link rel="stylesheet" href="modern.css">
 <link rel="stylesheet" href="hs.css?v=7"><!-- the home-screen kit (docs/HOME_WAVE_1225.md) -->
 <link rel="stylesheet" href="../agency/demos/show.css?v=1"><!-- the sample: a moving picture, full screen on a computer -->
-<link rel="stylesheet" href="agency-one.css?v=4">
-<link rel="modulepreload" href="agency-one.js?v=4">
+<link rel="stylesheet" href="agency-one.css?v=5">
+<link rel="modulepreload" href="agency-one.js?v=5">
 <link rel="modulepreload" href="agency-onecore.js?v=3">
 <link rel="modulepreload" href="agency-roof.js?v=2">
 <link rel="modulepreload" href="../agency/leads/top100core.js"><!-- the do-not-call check: no name is shown before it -->
@@ -31,7 +31,7 @@
 <link rel="preload" as="fetch" href="agency_bot.json" crossorigin fetchpriority="high">
 <link rel="preload" as="fetch" href="../agency/callrules.json" crossorigin fetchpriority="high"><!-- when he may call -->
 </head>
-<!-- THE AGENCY TAB (night 12-28): one trade, one job, the first client. The words of the trade are in agency_one.json, the thinking in
+<!-- THE AGENCY TAB (night 12-28, the emails first since 12-30: he does not dial strangers): one trade, one job, the first client. The words of the trade are in agency_one.json, the thinking in
      agency-onecore.js, the roof in agency-roof.js. Everything about other trades is behind one door: agency-all.html (the tab before) -->
 <body class="t-modern">
 <!-- no intro here: the owner parked them on 12-28 ("forget all of those intros for now"). The first screen is the page -->
@@ -53,9 +53,9 @@
     </nav>
   </aside>
 
-  <main class="hs a1">
+  <main class="hs a1" data-mode="mail"><!-- mail = the emails wait for him; calls = who to call (agency.html#calls, or the quiet row at the end) -->
 
-    <!-- who to call, and why now, in the sky. Under it the house: every call he logs lays one shingle, 15 make a row, 200 reach the ridge -->
+    <!-- the emails that wait for him, in the sky (or, in calls, who to call and why now). Under it the house: every call he logs lays one shingle, 15 make a row, 200 reach the ridge -->
     <header class="a1-hero" id="a1-hero">
       <div class="a1-sky" aria-hidden="true"><canvas id="a1-cv"></canvas></div>
       <div class="hs-top">
@@ -64,13 +64,17 @@
         <span class="thm-slot" data-theme-slot></span><!-- the light / dark button (theme.js), top right -->
       </div>
       <div class="a1-who" id="a1-who" aria-live="polite">
-        <p class="a1-k" id="a1-k">Loading your list</p>
-        <p class="a1-name" id="a1-name"></p>
+        <p class="a1-k" id="a1-k">Waiting for you</p>
+        <p class="a1-name" id="a1-name" data-len="s">Your emails are written</p>
         <p class="a1-fact" id="a1-fact"></p>
-        <p class="a1-why" id="a1-why"></p>
-        <noscript><p class="a1-why">This page needs JavaScript to show who to call.</p></noscript>
+        <p class="a1-why" id="a1-why">They need your name, the address you send from, and a mailing address. A PO box is fine.</p>
       </div>
-      <div class="a1-acts">
+      <!-- JARVIS opens with the sentence in the line and waits: no referrer, so its link rule never answers by itself -->
+      <div class="a1-acts a1-m">
+        <a class="hs-btn" data-main id="a1-mail-go" rel="noreferrer" referrerpolicy="no-referrer" href="more.html?ask=My%20business%20name%20is%20">Add your business name</a>
+        <a class="hs-btn a1-turn" href="#a1-hw">How the emails work</a>
+      </div>
+      <div class="a1-acts a1-c">
         <button type="button" class="hs-btn a1-turn" id="a1-prev" aria-label="Roofer before"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
         <button type="button" class="hs-btn" data-main id="a1-go">Call</button>
         <label class="hs-btn a1-file" data-main id="a1-file" hidden>Open the call sheet<input type="file" id="a1-file-in" accept=".txt,.html,.htm,.csv,.md,text/plain,text/html,text/csv,text/markdown"></label>
@@ -79,8 +83,15 @@
         <p class="a1-how" id="a1-how" hidden>Claude sends you this file each time. Save it, then pick it here. Copied it? Tap Paste.</p>
       </div>
       <div class="a1-roof" id="a1-roof" role="img" aria-label="The roof"></div>
-      <div class="a1-foot2"><div class="a1-count"><span id="a1-day"></span><small id="a1-ridge"></small></div><span id="a1-open"></span><span class="a1-note" id="a1-note" role="status" hidden></span></div>
+      <p class="a1-foot2 a1-m">Nobody gets an email until you press send.</p>
+      <div class="a1-foot2 a1-c"><div class="a1-count"><span id="a1-day"></span><small id="a1-ridge"></small></div><span id="a1-open"></span><span class="a1-note" id="a1-note" role="status" hidden></span></div>
     </header>
+
+    <!-- the emails: what they wait for, one tap each, and how it goes -->
+    <section class="hs-sec a1-mail a1-m" id="a1-mail" aria-labelledby="a1-mh">
+      <div><h2 id="a1-mh">What they wait for</h2><div id="a1-needs"></div></div>
+      <div class="a1-how2" id="a1-hw"><h2>How the emails work</h2><ol id="a1-steps"></ol></div>
+    </section>
 
     <!-- what he shows them -->
     <section class="a1-sample" aria-labelledby="a1-sh">
@@ -104,7 +115,7 @@
     </section>
 
     <!-- what he says -->
-    <section class="hs-sec a1-words" aria-labelledby="a1-wh">
+    <section class="hs-sec a1-words a1-c" aria-labelledby="a1-wh">
       <div class="hs-h"><h2 id="a1-wh">What you say</h2><button type="button" id="a1-practice">Practice out loud</button></div>
       <blockquote id="a1-open-words"></blockquote>
       <form class="a1-me" id="a1-me" hidden><label for="a1-me-t">Your first name</label><div><input id="a1-me-t" type="text" maxlength="30" autocomplete="given-name" enterkeyhint="done"><button type="submit" class="hs-btn">Save</button></div></form>
@@ -121,8 +132,10 @@
     </section>
 
     <section class="hs-sec a1-doors" aria-label="Your list and the other tools">
-      <button type="button" class="hs-row" id="a1-list-btn"><b>Your call list</b><small id="a1-list-s"></small></button>
+      <button type="button" class="hs-row a1-c" id="a1-list-btn"><b>Your call list</b><small id="a1-list-s"></small></button>
       <a class="hs-row" href="agency-all.html"><b>All agency tools</b><small>Other trades, all the samples, leads, clients</small></a>
+      <button type="button" class="hs-row a1-m" id="a1-calls"><b>Calls, if you ever want them</b><small id="a1-calls-s">The call sheet, the words and practice</small></button>
+      <button type="button" class="hs-row a1-c" id="a1-mails"><b>Back to the emails</b><small>The first screen of this page</small></button>
       <p class="hs-quiet" id="a1-fresh" role="status"></p>
       <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js) -->
     </section>
@@ -167,7 +180,7 @@
   </div>
 </dialog>
 
-<script type="module" src="agency-one.js?v=4"></script>
+<script type="module" src="agency-one.js?v=5"></script>
 <script src="../agency/demos/show.js?v=1" defer></script>
 
 <nav class="tabbar" aria-label="Departments">
@@ -181,7 +194,7 @@
   </ul>
 </nav>
 <script src="names.js" defer></script>
-<script src="botlight.js?v=12" defer></script>
+<script src="botlight.js?v=13" defer></script>
 <script type="module" src="carry.js?v=1"></script><!-- what he carried over from JARVIS -->
 </body>
 </html>

@@ -20,7 +20,7 @@
   .lab-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font: 12px -apple-system, system-ui, sans-serif; color: var(--x-muted); }
   .lab-bar a { color: var(--x-gold); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 </style>
-<script src="../pc_feed.js?v=n17"></script>
+<script src="../pc_feed.js?v=n18"></script>
 <script src="../business/payoutcoach.js?v=4"></script>
 <script defer src="x-icons.js?v=2"></script><script defer src="x-design.js?v=9"></script>
 <script defer src="x-gl.js?v=9"></script>
@@ -31,7 +31,7 @@
   <div id="wall" aria-label="Accounts wall"></div>
 </main>
 <script type="module">
-  import './x-accounts.js?v=56';
+  import './x-accounts.js?v=57';
   var q = new URLSearchParams(location.search), demo = q.get('demo') === '1';
   document.getElementById('labMode').textContent = 'lab · accounts · ' + (demo ? 'demo (EXAMPLE numbers)' : 'live');
   window.__wall = window.NQX.accounts.mount(document.getElementById('wall'), { base: './', demo: demo });

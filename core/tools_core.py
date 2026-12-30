@@ -14,7 +14,7 @@ def when(text, now=None):
     if re.match(r"\s*\d{4}-\d\d-\d\d", text or "") and not z:
         try: x = dt.datetime.fromisoformat(text.strip()); x = x.astimezone().replace(tzinfo=None) if x.tzinfo else x; return x.replace(hour=9) if len(text.strip()) == 10 else x
         except ValueError: return None
-    w = clock.at(text, now and now.astimezone()) if text and not re.search(r"\b(?:tonight|morning|afternoon|evening|night|noon)\b", text, re.I) else None
+    w = clock.at(text, now and now.astimezone()) if text and (re.search(r"\b(?:at|by|around) \d|\d ?[ap]\.?m\b|\d:\d\d", text, re.I) or not re.search(r"\b(?:tonight|morning|afternoon|evening|night|noon)\b", text, re.I)) else None          # "tonight at 8" is the evening
     return (w.start.replace(tzinfo=None, hour=9) if w.day else w.start.replace(tzinfo=None)) if w else _when(text, now)
 def _when(text, now=None):
     """words -> datetime, or None: "tomorrow 10am", "friday at 6", "in 2 hours", "tonight", "2027-01-05 14:00"."""
@@ -42,6 +42,15 @@ def one(kind, q):
 
 
 WORDS = r"(?: (?:by|due|for|on)? ?(?P<due>(?:today|tomorrow|tonight|next week|in \d+ \w+|(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?)\b.*))?$"
+DAY = r"(?:today|tomorrow|tonight|next week|this (?:morning|afternoon|evening|weekend)|(?:next |this )?(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?|(?:january|february|march|april|may|june|july|august|september|october|november|december) \d{1,2}(?:st|nd|rd|th)?)"
+NO_DAY = re.compile(r"\b(?:about|of|until|till|from|between|before|after|and|or|the|a|my|last|next|this|every|each|black|good|is|to|in|with|plan|call it|not)$", re.I)          # "write about Friday", "Black Friday": the day belongs to the task
+def day_off(title, due=""):
+    """"call the printer friday at 3" -> the task and its day: the last words are a day (and a time), and the rest still reads as a task"""
+    t = "" if due else r"(?:,? (?:(?:at|by|around) )?(?:\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?|noon))?"; m = re.fullmatch(rf"(?P<t>.+?)(?: (?:by|due|for|on))? (?P<d>{DAY}{t})", title.strip(" ."), re.I)
+    if not m or NO_DAY.search(m["t"]) or (len(m["t"].split()) < 2 and not re.search(r"\d", m["d"])): return title, due
+    d = f"{m['d']} {due}".strip(); return (m["t"].strip(" ,"), d) if when(d) else (title, due)
+
+
 @tool("task_add", "Add a task", "Planning", "write", {"title": TEXT, "due": TEXT, "why": TEXT, "room": TEXT, "ring": TEXT, "another": {"type": "boolean"}}, need=["title"], hear=[r"add (?:a |one )(?P<title>verification|follow-up) task", r"^(?:(?:please )?(?:do not|don't) (?:let me )?forget to |(?:please )?remember to )(?P<title>(?!go\b|leave\b|run\b|think\b|know\b|sleep\b|eat\b|talk\b|see\b|ask you\b).+?)(?: (?P<due>(?:at|in|on|by|tomorrow|tonight|today|this (?:morning|afternoon|evening)|next)\b[^,]*))?$", r"^(?P<ring>remind me|set a reminder|(?:give|send) me a reminder)(?: (?:for )?(?P<due>(?:at|in|on|tomorrow|tonight|today|this|next|mon|tues?|wed|thu|fri|sat|sun)[^,]*?),?)? (?:to|that|about) (?P<title>(?:(?! (?:at|in|on|by|tomorrow|tonight|today|next|this) ).)+)$", r"^(?P<ring>remind me|set a reminder) (?:to|that|about) (?P<title>.+?) (?P<due>(?:at|in|on|by|tomorrow|tonight|today|this (?:morning|afternoon|evening)|next)\b[^,]*)$", r"^(?P<due>in (?:an?|\d+) (?:min\w*|hours?)|(?:tomorrow |today |tonight )?at [\d:]+(?: ?[ap]m)?(?: tomorrow| today)?|tomorrow),? (?P<ring>remind me) (?:to|that|about) (?P<title>.+)$", r"^(?P<due>(?:(?:tomorrow |today |tonight )?at [\d:]+(?: ?[ap]m)?(?: tomorrow| today)?|tomorrow|in (?:an?|\d+) (?:min\w*|hours?))),? (?P<title>(?P<ring>call|phone|pay|pick up|buy|take|bring) .+)$", r"^(?:remind me to|add (?:a )?task(?: to|:)?|i (?:need|have) to(?! (?:go|leave|run|think|know|sleep|eat|talk|see)\b)|don't let me forget to|put on my list:?) (?P<title>.+?)" + WORDS, r"^put (?P<title>.+?) on my (?:list|to-?do list)$"])
 def task_add(ctx, title, due="", why="", room="", ring="", another=False):
     p = context.named(m[2], ("project",)) if (m := re.fullmatch(r"(.+?) (?:to|for|in|into) (?:the |my )?(.+?) project", title, re.I)) else []; p = p[0] if len(p) == 1 else None; title = m[1] if p else title                       # "... to the garden project": the place, not a part of the name
@@ -50,9 +59,11 @@ def task_add(ctx, title, due="", why="", room="", ring="", another=False):
         if not o: raise Refused("What should the task be about? Say: add a task to ...", "bad_input")
         title, why = o["verify"], why or o["say"]
     if due and re.fullmatch(r"(?:turn|switch) (?:the |my )?(?:[\w']+ )?(?:pc|computer|mac|macbook|lights?|lamp|heat|heating|heater|ac|tv|oven|bot|router|wi-?fi|phone|machine|printer|fan|boiler|water|power|alarm)", title, re.I): title += " on"      # "turn the PC on Thursday": the word belongs to both
+    if not ctx["mission"] and due and NO_DAY.search(title) and re.match(DAY, due, re.I): title, due = f"{title} {due}", ""
+    elif not ctx["mission"] and not re.match(DAY, due or "", re.I): title, due = day_off(title, due)
     x = when(due)
     if ring and due and not x: title, due = f"{title} {due}", ""                                           # "... about the garden at the shop": a place, no time
-    d = (x.astimezone().isoformat(timespec="seconds") if ring else iso(x)) if x else ""; same = [t for t in store.find("task", status="open", title=title) if not another or t["due"][:10] == d[:10]]                             # another: "and again tomorrow" stands beside the one for today
+    d = (x.astimezone().isoformat(timespec="seconds") if ring else iso(x)) if x else ""; same = [t for t in store.find("task", status="open", title=title) if t["due"][:10] == d[:10] or not another and not (ring and d and t["due"])]                             # another: "and again tomorrow" stands beside the one for today
     t = same[0] if same else store.put("task", {"title": title, "status": "open", "due": d, "why": why, "room": room, **({"project": p["id"]} if p else {}), **({"ring": True} if ring else {})}, by=ctx["agent"], source=ctx["mission"] or "said", client=p["client"] if p else "")
     if same and ring and d: t = store.put("task", {"due": d, "ring": True}, id=t["id"], by="owner")
     if ctx["mission"]: store.link(t["id"], ctx["mission"], "from")

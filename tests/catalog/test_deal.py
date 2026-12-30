@@ -1,5 +1,5 @@
 """From the yes to the money (core/tools_deal.py): invoices, agreement, quote, receipt, reminder, his own details, the number that never doubles. python3 -m unittest tests.catalog.test_deal"""
-import base64, datetime as dt, json, os, subprocess, sys
+import base64, datetime as dt, json, os, subprocess, sys, tempfile
 from unittest import mock
 from core import brain, docs, planner, store, sync, tools, tools_deal as D, tools_money as MO
 from tests.catalog.kit import ROOT, Case, get, say, whole
@@ -14,6 +14,20 @@ class Deal(Case):
         for q, t in (("make me an invoice for garden and stone 1500", "invoice_make"), ("write a contract for a website", "agreement_make"), ("send garden and stone an invoice for half of the starter site", "invoice_make"), ("invoice maya for the deposit", "invoice_make"), ("make a receipt for 750 from cedar", "receipt_make"), ("write a quote for a roofer for the 3d site", "quote_make"),
                      ("write the agreement for garden and stone", "agreement_make"), ("what comes after the yes", "yes_steps"), ("garden and stone said yes", "yes_plan"), ("cedar paid the deposit", "part_paid"), ("remind cedar", "pay_reminder"), ("my business name is Summit Pages", "business_set")): c = planner.can(q); self.assertEqual((t, False), (c["tool"], c["weak"]), q)
         for q in ("Remind me to call Sam", "Remind me about the invoice tomorrow", "My business is doing well", "Who said yes?", "Cancel the mission", "Bill Gates", "Write an email to Sam about the invoice", "Open the contract", "Maya said no"): self.assertNotIn(planner.can(q)["tool"], ("pay_reminder", "business_set", "yes_plan", "invoice_void", "invoice_make"), q)
+
+    # ---- the emails that wait for his name and address (the Agency page's four sentences)
+    def test_the_emails_get_his_name(self):
+        from agency.os import leads, mail
+        want = json.loads((ROOT / "tools/web_public/renaissance/agency_one.json").read_text("utf-8"))["mail"]; asks = [want["start"]["ask"], *(n["ask"] for n in want["needs"])]
+        for q in asks: self.assertIn("The end is missing", say(q)["say"], q)          # sent with nothing behind it: he is told, nothing is kept
+        self.assertEqual(["name", "your_name", "email", "postal_address"], mail.blanks())
+        for q, v in zip(asks, ("Summit Pages", "Sam", "sam@summit.example", "PO Box 10, Sampletown")): self.ok(say(q + v), "Kept for your emails", v)
+        p = leads.profile(); self.assertEqual(("Summit Pages", "Sam", "sam@summit.example", "PO Box 10, Sampletown"), (p["name"], p["your_name"], p["email"], p["postal_address"])); self.assertEqual([], mail.blanks()); self.assertIn("until you press send", say("What do the emails need?")["say"])
+        self.assertEqual("PO Box 10, Sampletown", D.mine()["address"], "his papers had none yet")
+    def test_a_business_address_stays_off_the_emails(self):
+        from agency.os import leads
+        self.ok(say("My business address is 12 Example Road, Sampletown"), "Kept for your papers"); self.assertEqual("", leads.profile()["postal_address"], "every sales email would show it"); r = say("My business email is not one"); self.assertEqual("", leads.profile()["email"], r["say"])
+        self.ok(say("My mailing address is PO Box 10, Sampletown")); self.assertEqual("12 Example Road, Sampletown", D.mine()["address"])
 
     # ---- the invoice
     def test_invoice_normal(self):
@@ -45,9 +59,18 @@ class Deal(Case):
         """a phone and a computer that never met cannot give the same number; when they meet, both know both"""
         here = store.get(self.ok(say("make an invoice for cedar 100"))["draft"]); d = sync.export(); self.assertIn("invoice", {r["kind"] for r in d["records"]}); store.meta("invoice.series", None); store.meta("device", "abc123abc123")
         with mock.patch.dict(os.environ, {"OLYMPUS_PHONE": "1"}): there = store.get(self.ok(say("make an invoice for cedar 200"))["draft"])
-        self.assertEqual(f"{YEAR}-001", here["number"]); self.assertRegex(there["number"], rf"^{YEAR}-[A-Z]001$")
+        self.assertEqual(f"{YEAR}-001", here["number"]); self.assertRegex(there["number"], rf"^{YEAR}-[A-Z]{{2}}001$")
         x = json.loads(json.dumps(next(r for r in d["records"] if r["kind"] == "invoice"))); x["id"] = "invoice_00000000feedbeef"; x["data"]["number"] = there["number"]; x["data"]["sent"] = "2026-01-02"; x["data"]["device"] = "ffffffffffff"; x["made"] -= 5; self.assertTrue(sync.take({**d, "who": "ffffffffffff", "records": [x]})["new"])
         self.assertEqual(1, len(D.twins())); N = [i["number"] for i in self.inv()]; self.assertEqual(len(N), len(set(N)), "even then: the one that never went out gets a new one")
+    def test_never_billed_twice(self):
+        self.ok(say("make an invoice for cedar for the starter site")); self.assertIn("Both halves", say("invoice cedar for the deposit")["say"]); self.ok(say("I sent the invoice")); self.ok(say("cedar paid the deposit")); self.assertIn("$750 is open", say("invoice cedar for the rest")["say"]); self.assertEqual(1, len(self.inv()))
+        self.ok(say("make an invoice for harbor bakes for $90")); self.ok(say("I sent the invoice")); r = say("make an invoice for harbor bakes for $90"); self.assertIn("Shall I write a second one", r["say"]); self.assertEqual(2, len(self.inv())); self.ok(say("yes"), "$90"); self.assertEqual(3, len(self.inv())); self.assertEqual(3, len({i["number"] for i in self.inv()}))
+    def test_papers_travel(self):
+        """his details and an invoice made here are on the other device, with the same number; a paper made there counts on"""
+        for q in ("My business name is Summit Pages", "make an invoice for cedar 100"): self.ok(say(q))
+        d = json.loads(json.dumps(sync.export())); here = os.environ["OLYMPUS_HOME"]; q = "import sys, json; sys.path.insert(0, sys.argv[1]); from core import tools, sync, store; tools.load(); sync.take(json.load(sys.stdin)); r = tools.call('invoice_make', {'who': 'Cedar', 'amount': '200'}); print(json.dumps([r['paper']['from'][0], [i['number'] for i in store.find('invoice')]]))"
+        with tempfile.TemporaryDirectory() as h: out = subprocess.run([sys.executable, "-W", "ignore", "-c", q, str(ROOT)], input=json.dumps(d), capture_output=True, text=True, timeout=60, env={**os.environ, "OLYMPUS_HOME": h, "OLYMPUS_PHONE": "1"}); name, N = json.loads(out.stdout or out.stderr)
+        self.assertEqual("Summit Pages", name); self.assertIn(f"{YEAR}-001", N); self.assertRegex(next(x for x in N if x != f"{YEAR}-001"), r"-[A-Z]{2}001$"); self.assertTrue(here)
     def test_his_bank_file_stays_here(self):
         store.put("payment", {"date": "2026-12-01", "cents": -500, "currency": "USD", "text": "Shop", "account": "checking.csv", "status": "settled"}); self.ok(say("Cedar paid me $500")); self.assertEqual(["told"], [r["data"]["account"] for r in sync.export()["records"] if r["kind"] == "payment"])
 
@@ -66,6 +89,12 @@ class Deal(Case):
     def test_a_paper_that_is_out_stays_as_it_was(self):
         for q in ("My business name is Summit Pages", "My business address is 12 Example Road", "Clients pay me by check"): self.ok(say(q))
         r = self.ok(say("make an invoice for garden and stone 500")); self.ok(say("I sent the invoice"), "went to Garden & Stone"); self.ok(say("My business name is Other Name")); self.assertIn("Summit Pages", say("Show the invoice")["paper"]["text"]); self.assertIn("already", say("I sent the invoice")["say"]); self.assertTrue(r)
+    def test_heard_not_typed(self):
+        self.ok(say("my business name is summit pages"), "Summit Pages"); self.ok(say("my business address is 12 example road, sampletown md 00000"), "12 Example Road, Sampletown, MD 00000"); self.ok(say("my business phone is 555-010-0100"), "555-010-0100"); self.assertIn("555-010-0100", self.ok(say("make an invoice for cedar 100"))["paper"]["from"])
+    def test_odd_names(self):
+        for n in ("O'Brien & Sons", "Café Zoë", "7 Hills Roofing", "Łódź Bakery"): r = self.ok(say(f"make an invoice for {n} for $100")); self.assertIn(n, r["paper"]["to"]); f = tools.call("paper_file", {"id": r["draft"]}); self.assertEqual(1, f["pages"]); self.assertRegex(f["name"], r"^Invoice [\w -]+\.pdf$")
+        self.assertIn("Lódz Bakery", docs.pdf_pages(base64.b64decode(f["b64"]))[0]["text"], "a letter the font lacks loses its mark, not itself")
+        r = self.ok(say("make an invoice for cedar for $250 for " + "a very long line about the work " * 7)); self.assertEqual(1, tools.call("paper_file", {"id": r["draft"]})["pages"]); self.assertFalse(tools.call("paper_file", {"id": "nothing_1"})["ok"])
     def test_no_card_numbers(self): r = say("Clients pay me by card 4111 1111 1111 1111"); self.assertFalse(r["ok"]); self.assertEqual([], get("business"))
     def test_agreement(self):
         r = say("write a contract for a website"); self.assertIn("starter, 3D or call engine", r["say"]); r = self.ok(say("the 3d one"), "$2,500", "lawyer"); t = r["paper"]["text"]; [self.assertIn(w, t) for w in ("$1,250 to start", "$79 a month", "2 rounds", "I agree", "We do not promise", "[BUSINESS NAME]", "within 14 days", "30 minutes a month")]
@@ -92,7 +121,7 @@ class Deal(Case):
         self.ok(say("make an invoice for cedar for $500")); self.ok(say("I sent Cedar an invoice for $500")); self.assertEqual(1, len(get("invoice"))); self.ok(say("Who owes me money?"), "$500 is open")
 
     def test_a_draft_can_change_or_go(self):
-        r = self.ok(say("make an invoice for cedar 500")); self.ok(say("make it 600"), "$600"); self.ok(say("the invoice should be due Friday"), "Changed"); i = store.get(r["draft"]); self.assertEqual((60000, 4, [["Website work", 600]]), (i["cents"], dt.date.fromisoformat(i["due"]).weekday(), [list(x) for x in i["lines"]])); self.assertIn("number", say("send the invoice to cedar")["paper"]["text"].lower())
+        r = self.ok(say("make an invoice for cedar 500")); self.ok(say("make it 600"), "$600"); self.ok(say("the invoice should be due Friday"), "Changed"); i = store.get(r["draft"]); self.assertEqual((60000, 4, [["Website work", 600]]), (i["cents"], dt.date.fromisoformat(i["due"]).weekday(), [list(x) for x in i["lines"]])); self.assertIn("I do not send it myself", self.ok(say("send the invoice to cedar"), "Here is the invoice for Cedar")["say"])
         self.ok(say("delete the invoice"), "free again"); self.assertEqual([], self.inv()); self.ok(say("undo that")); self.assertEqual(1, len(self.inv())); self.ok(say("I sent the invoice")); self.assertIn("is out already", say("change the invoice to 900")["say"]); self.ok(say("delete the invoice"), "keeps its number"); self.assertEqual("void", self.inv()[0]["status"])
     def test_half_of_a_plain_invoice(self):
         self.ok(say("make an invoice for cedar 1200")); r = say("cedar paid the deposit"); self.assertIn("in one go", r["say"]); self.ok(say("500"), "$500"); self.ok(say("make an invoice for harbor bakes 400")); self.ok(say("harbor bakes paid half"), "$200", "Still open: $200")
@@ -106,6 +135,10 @@ class Deal(Case):
         n = len(get("draft")); r = say("garden and stone said yes"); self.assertIn("Which one", r["say"]); r = self.ok(say("starter"), "Shall I write them", "$750"); self.assertEqual("preview", r["mission"]["status"]); self.assertEqual(4, len(r["steps"])); self.assertEqual(([], n), (self.inv(), len(get("draft"))), "nothing is written before his yes")
         self.ok(say("yes")); self.work(); m = store.get(r["mission"]["id"]); self.assertEqual("done", m["status"], [s.get("why") for s in m["steps"]]); self.assertEqual([75000], [i["cents"] for i in self.inv()]); self.assertTrue([t for t in get("task") if t["title"].startswith("Get from Garden & Stone")]); self.assertTrue([d for d in get("draft") if d.get("type") == "agreement" and d["client"] == "garden"]); self.assertFalse([d for d in get("draft") if d.get("sent") is True])
         self.assertIn("done already", say("garden and stone said yes to the starter site")["say"]); self.assertEqual(1, len(self.inv()))
+    def test_yes_on_the_phone(self):
+        """one thread, no runner: the yes itself brings the whole result, and it names what is still blank"""
+        with mock.patch.dict(os.environ, {"OLYMPUS_PHONE": "1"}): say("garden and stone said yes to the starter site"); r = self.ok(say("yes"), "Done for Garden & Stone", "$750", "Still blank"); self.assertNotIn("On it", r["say"]); self.assertEqual("done", store.get(r["mission"])["status"]); self.ok(say("show the list for garden and stone"), "the logo"); self.ok(say("show the agreement"), "$1,500"); self.assertEqual(1, len([t for t in get("task") if t["title"].startswith("Get from")]))
+        self.assertNotEqual("needs_list", planner.can("what do I need from the store")["tool"])
     def test_yes_edge(self):
         r = say("they said yes"); self.assertIn("Who said yes", r["say"]); r = say("Harbor Bakes said yes to the 3d site"); self.assertIn("$1,250", r["say"]); self.ok(say("no")); self.assertEqual([], self.inv()); self.assertFalse([c for c in get("company") if c["name"] == "Harbor Bakes"])
     def test_after_the_yes(self): r = self.ok(say("What comes after the yes?"), "agreement", "first half"); [self.assertIn(w, whole(r)) for w in ("$750", "14 days", "7 days", "$79 a month")]

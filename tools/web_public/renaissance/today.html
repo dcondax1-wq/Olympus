@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=22"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=23"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
-<script src="fullscreen.js?v=8" defer></script>
+<script src="fullscreen.js?v=10" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <title>Olympus HQ</title>
@@ -36,6 +36,7 @@
 html.forge-on,html.forge-on body{overflow:hidden;background:#000!important}   /* the page behind the film is black too (a light Home never shows at an edge) */
 html.forge-on::after{display:none!important}   /* the light-mode strip under the clock (theme.js) never over the film, even from an older saved theme.js */
 </style>
+<style>/* what is not in yet keeps its place: nothing jumps */ @media (min-width: 700px) { html.h8 #hBrief:has(> .empty2) { min-height: 166px; } html.h8 #hDecide:has(> .empty2) { min-height: 158px; } #mChart:empty { min-height: 251px; } }</style>
 </head>
 <!-- Home "8 · Today's timeline" (day-home8 2026-12-10, the owner's pick; gray theme with a mountain, this page only).
      First screen (home8.js): the mountain banner + accounts armed, today's $ so far, the ET day as a timeline with NOW placed by the clock,
@@ -196,10 +197,10 @@ html.forge-on::after{display:none!important}   /* the light-mode strip under the
 </nav>
 <script src="names.js"></script>
 <script src="../sessioncore.js?v=3" defer></script>
-<script type="module" src="ren-live.js?v=d21"></script>
+<script type="module" src="ren-live.js?v=d22"></script>
 <script type="module" src="pulse.js?v=4"></script>
 <script type="module" src="home2.js?v=16"></script>
-<script src="botlight.js?v=12" defer></script>
+<script src="botlight.js?v=13" defer></script>
 <script src="emblem.js?v=2" defer></script><!-- the Olympus emblem in the header (owner 12-16, from intro 3) -->
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 </body>

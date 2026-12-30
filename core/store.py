@@ -133,8 +133,8 @@ def _touch(kind, *t):
 
 # ------------------------------------------------------------------ the search index: made from the records, so it can always be made again
 HURT = re.compile(r"malformed|corrupt|constraint failed|no such table: (?:main\.)?words|vtable", re.I)
-def _list(c, id, kind, data):
-    try: c.execute("DELETE FROM words WHERE id=?", (id,)); c.execute("INSERT INTO words VALUES(?,?)", (id, f"{kind} {_words(data)}"))
+def _list(c, id, kind, data, new=False):
+    try: new or c.execute("DELETE FROM words WHERE id=?", (id,)); c.execute("INSERT INTO words VALUES(?,?)", (id, f"{kind} {_words(data)}"))
     except sqlite3.DatabaseError as e:
         if not HURT.search(str(e)): raise
         index_make()
@@ -178,7 +178,7 @@ def put(kind, data, id=None, key=None, scope="real", client="", source="", by="j
         else:
             id, now_data = id or new_id(kind), data
             c.execute("INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,1,NULL,?,?)", (id, kind, key, scope, client, source, by, now, now, json.dumps(sorted(data) if by == "owner" else []), json.dumps(data))); _touch(kind, id, 0, 1)
-        _list(c, id, kind, now_data)
+        _list(c, id, kind, now_data, not old)                                                     # a new record has no words to take out first: looking for them reads the whole index
         return get(id)
 
 
@@ -211,17 +211,20 @@ def find(kind=None, text=None, scope=None, client=None, limit=100, gone=False, b
     with db() as c: return [_row(r) for r in c.execute(f"SELECT r.* FROM records r WHERE {' AND '.join(q)} ORDER BY r.at DESC, r.rowid DESC LIMIT ?", (*a, limit))]
 
 
-def ids(words, scope=None, but=(), limit=1500):
-    """the ids of the newest records that hold any of these words, without reading the records: finding is fast, reading thousands of them is not (core/search.py)"""
-    m = " OR ".join("(" + " AND ".join(f'"{x}"*' for x in w) + ")" for t in words if (w := re.findall(r"\w+", t)))
+def ids(groups, scope=None, but=(), limit=1500, kinds=None, client=None, best=0):
+    """the ids of the newest records that hold one word of every group, without reading the records: finding is fast, reading thousands of them is not (core/search.py). best: when there are more than `limit`, also the so many that fit best, however old"""
+    m = " AND ".join("(" + " OR ".join(L) + ")" for g in groups if (L := ["(" + " AND ".join(f'"{x}"*' for x in w) + ")" for t in g if (w := re.findall(r"\w+", t))]))
     if not m: return []
-    q = f"SELECT r.id FROM records r WHERE r.gone IS NULL{' AND r.scope=?' if scope else ''}{' AND r.kind NOT IN (' + ','.join('?' * len(but)) + ')' if but else ''} AND r.id IN (SELECT id FROM words WHERE words MATCH ?) ORDER BY r.at DESC, r.rowid DESC LIMIT ?"; a = (*([scope] if scope else []), *but, m, limit)
-    try:
-        with db() as c: return [r[0] for r in c.execute(q, a)]
+    w = f"r.gone IS NULL{' AND r.scope=?' if scope else ''}{' AND r.client=?' if client is not None else ''}{' AND r.kind NOT IN (' + ','.join('?' * len(but)) + ')' if but else ''}{' AND r.kind IN (' + ','.join('?' * len(kinds)) + ')' if kinds else ''}"; a = (*([scope] if scope else []), *([client] if client is not None else []), *but, *(kinds or ()))
+    def ask():
+        with db() as c:
+            L = [r[0] for r in c.execute(f"SELECT r.id FROM records r WHERE {w} AND r.id IN (SELECT id FROM words WHERE words MATCH ?) ORDER BY r.at DESC, r.rowid DESC LIMIT ?", (*a, m, limit))]
+            return L if len(L) < limit or not best else list(dict.fromkeys([*L, *(r[0] for r in c.execute(f"SELECT r.id FROM (SELECT id FROM words WHERE words MATCH ? ORDER BY rank LIMIT ?) x JOIN records r ON r.id=x.id WHERE {w}", (m, best * 3, *a)).fetchmany(best))]))
+    try: return ask()
     except sqlite3.DatabaseError as e:
         if not HURT.search(str(e)): raise
         index_make()
-    with db() as c: return [r[0] for r in c.execute(q, a)]
+    return ask()
 def some(ids):
     """these records, in one read"""
     L = list(ids)

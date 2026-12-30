@@ -76,6 +76,8 @@
   // day-1222-f-truth (owner 12-22: no trades until Tue Jan 5, the 7-day keep-alive stays): the PC's entry pause. pc_feed.js's entryPause
   // when the page has it (Home, Money), else (Scriptable) the GUARD event "paused by you until Tue 05 Jan" in the post's ab.h: the cards'
   // windows / waiting lines say paused, never "next entry window Wed ...".
+  // his own word (renaissance/trading_state.json): with the PC's pause running, the later of the two dates counts
+  let OFF = null; const setOff = (s) => { OFF = isObj(s) && isObj(s.pause) ? s.pause : null; try { if (OFF && root && root.PC_FEED && root.PC_FEED.setOff) root.PC_FEED.setOff(s); } catch (_) { /* the inline one */ } };
   function pauseOver(m) {
     if (!isObj(m)) return m;
     try { if (root && root.PC_FEED && typeof root.PC_FEED.entryPause === 'function') return root.PC_FEED.entryPause(m); } catch (_) { /* the inline one */ }
@@ -92,10 +94,14 @@
     const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], mo = MON.indexOf(hit[3].toLowerCase());
     if (mo < 0) return m;
     const t = +m.t || Date.now() / 1000, y0 = new Date(t * 1000).getUTCFullYear();
-    let until = Date.UTC(y0, mo, +hit[2], 5) / 1000; if (until < t - 86400) until = Date.UTC(y0 + 1, mo, +hit[2], 5) / 1000;
+    let until = Date.UTC(y0, mo, +hit[2], 5) / 1000, label = ''; if (until < t - 86400) until = Date.UTC(y0 + 1, mo, +hit[2], 5) / 1000;
     if (Date.now() / 1000 >= until) return m;
-    const label = (hit[1] ? hit[1] + ' ' : '') + hit[3].charAt(0).toUpperCase() + hit[3].slice(1).toLowerCase() + ' ' + +hit[2];
+    label = (hit[1] ? hit[1] + ' ' : '') + hit[3].charAt(0).toUpperCase() + hit[3].slice(1).toLowerCase() + ' ' + +hit[2];
+    const w = OFF && /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(OFF.until || '')), wu = w ? Date.UTC(+w[1], +w[2] - 1, +w[3], 5) / 1000 : 0;
+    if (wu > until) { until = wu; label = new Date(wu * 1000).toUTCString().slice(0, 3) + ' ' + MON[+w[2] - 1].charAt(0).toUpperCase() + MON[+w[2] - 1].slice(1) + ' ' + +w[3]; }
     m.ep = { until, label, ka: null, src: 'guard' };
+    if (isObj(m.pc_verdict) && m.pc_verdict.code === 'PAUSED') m.pc_verdict = { ...m.pc_verdict, label: 'PAUSED UNTIL ' + label.toUpperCase(), reason: 'No new trades until ' + label + ' (your call).' };
+    if (isObj(m.pc) && /^Paused until/.test(String(m.pc.model_state || ''))) m.pc = { ...m.pc, model_state: String(m.pc.model_state).replace(/^Paused until (?:[A-Za-z]{3} )?[A-Za-z]{3} \d{1,2}/, 'Paused until ' + label) };
     for (const c of Object.values(isObj(m.board) ? m.board : {})) {
       if (!isObj(c)) continue;
       if (isObj(c.window)) c.window = { ...c.window, open: false, text: 'no new entries until ' + label };
@@ -314,14 +320,14 @@
   async function load(opt) {
     const o = opt || {}, site = o.site || SITE, now = o.now || Date.now() / 1000;
     const feed = await getJSON(site + 'status_feed.json');
-    const [nd, home, rw, po] = await Promise.all([getText(feedUrl(feed)), getJSON(site + 'home.json'), getJSON(site + 'kalshi/rewards.json'), getJSON(site + 'pc_off.json')]);
-    const off = offDay(po, now);
+    const [nd, home, rw, po, ts] = await Promise.all([getText(feedUrl(feed)), getJSON(site + 'home.json'), getJSON(site + 'kalshi/rewards.json'), getJSON(site + 'pc_off.json'), getJSON(site + 'renaissance/trading_state.json')]);
+    const off = offDay(po, now); setOff(ts);
     let m = pick(parseLite(nd), home, o.cached || null, now, off);
     if (!m || !m.accounts.length || m.src === 'CACHED' || (m.src === 'SITE' && m.cloud)) { const r = fromBoard(await getJSON(site + 'board/board.json'), now, off); if (r && !(m && m.src === 'CACHED' && m.t > r.t)) m = r; }
     return { m, kalshi: kalshiNext(now), kpaper: kalshiPaper(rw, now), kbal: null, now };
   }
 
-  const API = { VERSION, SITE, BUTTONS, FRESH_S, usd, goalText, coachNeed, ago, etHM, parseLite, fromLite, fromHome, pick, kalshiNext, kalshiPaper, kalshiBal, feedUrl, load, card, offDay, fromBoard };
+  const API = { VERSION, SITE, BUTTONS, FRESH_S, usd, goalText, coachNeed, ago, etHM, parseLite, fromLite, fromHome, pick, kalshiNext, kalshiPaper, kalshiBal, feedUrl, load, card, offDay, fromBoard, setOff };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (root && typeof root === 'object') root.OLY_WIDGET = API;
 

@@ -4,7 +4,7 @@
  *   bot's high-impact calendar); the PC's signed NQ 5-minute bars (nq/nqbars.js, verified like the NQ chart).
  * model(raw, nowS) is pure (tests run it in node). load() fetches; fill() writes text only (textContent, never HTML from data).
  * Nothing is invented: a part with no data says "waiting for data"; old data says how old. window.REN = { model, load, fill, last }. */
-import * as T from '../olympus/truth.js?v=r23';
+import * as T from '../olympus/truth.js?v=r24';
 import * as B from '../nq/nqbars.js?v=b5';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -285,7 +285,7 @@ async function getJSON(path, ms) {
 let feedLib = null;
 function pcFeed() {
   if (window.PC_FEED) return Promise.resolve(window.PC_FEED);
-  if (!feedLib) feedLib = new Promise((res) => { const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n17'; s.async = true; s.onload = () => res(window.PC_FEED || null); s.onerror = () => res(null); document.head.appendChild(s); });
+  if (!feedLib) feedLib = new Promise((res) => { const s = document.createElement('script'); s.src = ROOT + 'pc_feed.js?v=n18'; s.async = true; s.onload = () => res(window.PC_FEED || null); s.onerror = () => res(null); document.head.appendChild(s); });
   return feedLib;
 }
 async function liveBars(feed) {

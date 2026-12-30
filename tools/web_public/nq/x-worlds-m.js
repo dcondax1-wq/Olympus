@@ -88,7 +88,7 @@ export function planetsFromSnap(S) {
 const REL = (b, p) => new URL(p, b).href;
 export async function accountsApi(base) {
   if (NS.accounts && typeof NS.accounts.build === 'function' && typeof NS.accounts.load === 'function') return NS.accounts;
-  try { await import(REL(base, './x-accounts.js?v=56')); } catch (_) { /* below */ }
+  try { await import(REL(base, './x-accounts.js?v=57')); } catch (_) { /* below */ }
   return NS.accounts && NS.accounts.build ? NS.accounts : null;
 }
 export function loadScript(src, ok) {
@@ -99,7 +99,7 @@ export function loadScript(src, ok) {
 /** the accounts as planets for another view (NQ City districts): { PL, demo } | null; same reads as Worlds (snapshot, else build) */
 export async function accountsPlanets(base, o) {
   const O = isObj(o) ? o : {}; let demo = !!O.demo;
-  await Promise.all([loadScript(REL(base, '../pc_feed.js?v=n17'), () => !!window.PC_FEED), loadScript(REL(base, '../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
+  await Promise.all([loadScript(REL(base, '../pc_feed.js?v=n18'), () => !!window.PC_FEED), loadScript(REL(base, '../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
   const A = await accountsApi(base); if (!A) return null;
   const t = Date.now() / 1000;
   if (typeof A.snapshot === 'function') {
@@ -340,7 +340,7 @@ export function mount(host, ctx) {
   };
   const refresh = async () => {
     await Promise.all([loadScript(REL(base, './x-design.js?v=9'), () => !!(NS.design && NS.design.sheet)),
-      loadScript(REL(base, '../pc_feed.js?v=n17'), () => !!window.PC_FEED), loadScript(REL(base, '../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
+      loadScript(REL(base, '../pc_feed.js?v=n18'), () => !!window.PC_FEED), loadScript(REL(base, '../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
     const A = await accountsApi(base); if (!alive) return;
     if (!demo) LAND.refreshPrice();
     if (!A) { list.textContent = ''; list.appendChild(el('p', 'xw-empty', `${DASH} accounts not readable right now · retrying`)); return; }

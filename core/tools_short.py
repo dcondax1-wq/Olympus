@@ -42,7 +42,10 @@ def note_find(ctx, about):
 @tool("got_it", "Take what you bought off the list it is on", ME, "write", {"item": T}, need=["item"])
 def got_it(ctx, item):
     w = re.sub(r"^(?:the|some|a|an) ", "", item.lower().strip()); L = [(r, i) for r in store.find("list", scope="real", limit=200) for i in r.get("items", []) if not i["done"] and (w in i["text"].lower() or i["text"].lower() in w)]
-    if not L: raise Refused(f"{item.strip().capitalize()} is on none of your lists.", "bad_input")
+    if not L:
+        B = [t for t in store.find("task", status="open", limit=500) if re.fullmatch(rf"(?:buy|get|pick up|order|grab) (?:the |some |a |an |new )?{re.escape(w)}", t["title"].strip(" ."), re.I)]          # "buy printer paper" on his list
+        if len(B) == 1: return call("task_done", {"task": B[0]["title"]}, ctx["agent"], ctx["mission"], ctx["step"])
+        raise Refused(f"{item.strip().capitalize()} is on none of your lists.", "bad_input")
     return call("list_cross", {"item": w, "list": L[0][0]["title"]}, ctx["agent"], ctx["mission"], ctx["step"])
 
 
@@ -58,7 +61,9 @@ def age_of(ctx, year):
     return {"say": f"{n} by the end of this year, {n - 1} until their birthday." if n else "Born this year: not one yet.", "age": n}
 @tool("weeks_to", "How many weeks until a day", ME, "read", {"day": T}, need=["day"])
 def weeks_to(ctx, day):
-    n = (dt.date.fromisoformat(call("days_to", {"day": day}, ctx["agent"], ctx["mission"], ctx["step"])["date"]) - dt.date.today()).days; w, d = divmod(abs(n), 7); return {"say": (E.n_(w, "week") if w else "") + (" and " if w and d else "") + (E.n_(d, "day") if d or not w else "") + (" until then." if n >= 0 else " ago."), "days": n}
+    r = call("days_to", {"day": day}, ctx["agent"], ctx["mission"], ctx["step"])
+    if not r.get("ok"): return r
+    n = (dt.date.fromisoformat(r["date"]) - dt.date.today()).days; w, d = divmod(abs(n), 7); return {"say": (E.n_(w, "week") if w else "") + (" and " if w and d else "") + (E.n_(d, "day") if d or not w else "") + (" until then." if n >= 0 else " ago."), "days": n}
 @tool("bmi", "Your body mass index from weight and height", ME, "read", {"weight": N, "feet": N, "inches": N, "kg": N, "cm": N})
 def bmi(ctx, weight=None, feet=None, inches=0, kg=None, cm=None):
     lb = weight or (kg or 0) * 2.20462; h = (feet or 0) * 12 + (inches or 0) or (cm or 0) / 2.54

@@ -89,8 +89,9 @@ def inbox(scope="real", room="", days=None):
 @tool("today", "Show what matters today", "Planning", "read", {}, hear=[r"what(?:'s| is| matters| do i have)(?! (?:the )?(?:weather|forecast|date|day|news|temperature|time)\b).{0,12} today", r"my day\b"])
 def today(ctx):
     ahead(); site_tasks(); I = inbox(); T = [i for i in I if i["today"] and i["kind"] != "event"]; E = [i for i in I if i["kind"] == "event"]; P = [_card(p) for p in store.find("project", scope="real", limit=50) if p.get("status", "active") == "active"]
-    late = sum(bool(i.get("late")) for i in T); say = f"{len(T)} thing{'s' * (len(T) != 1)} for today" + (f", {late} late" if late else "") + "." if T else "Nothing is due today."
-    return {"say": say + (f" First: {T[0]['title']}." if T else f" Next: {I[0]['title']}." if I else ""), "items": T, "events": E, "later": [i for i in I if not i["today"] and i["kind"] != "event"][:12], "trading": trading(), "projects": P[:6], "open": len(I)}
+    late = sum(bool(i.get("late")) for i in T); say = f"{len(T)} thing{'s' * (len(T) != 1)} for today" + (f", {late} late" if late else "") + "." if T else "Nothing is due today."; L = [i["title"] for i in I if i["kind"] == "task" and not i["today"]]
+    if L and not T: say = f"{len(L)} open, none with a date for today: {'; '.join(L[:4])}{f' and {len(L) - 4} more' if len(L) > 4 else ''}."
+    return {"say": (say[:-1] + f", first: {T[0]['title']}." if T and L else say) + ((f" First: {T[0]['title']}." if not L else "") + (f" Also open, no date for today: {'; '.join(L[:3])}{f' and {len(L) - 3} more' if len(L) > 3 else ''}." if L else "") if T else f" Next: {I[0]['title']}." if I and not L else ""), "items": T, "events": E, "later": [i for i in I if not i["today"] and i["kind"] != "event"][:12], "trading": trading(), "projects": P[:6], "open": len(I)}
 
 
 @tool("inbox", "Show everything that waits for you", "Planning", "read", {"room": TEXT, "days": {"type": "integer", "minimum": 1, "maximum": 365}}, hear=[r"my inbox", r"what(?:'s| is) waiting(?! (?:for|on) me)"])
@@ -103,6 +104,7 @@ def task_set(ctx, task, due=None, **f):
     if due is not None:
         x = when(due)
         if due and not x: raise Refused("I did not understand the time.", "bad_input")
+        if x and r.get("ring") and r.get("due") and not re.search(r"\d ?(am|pm)|\d:\d\d|\bat \d|o'?clock|morning|noon|evening|night|\bin \d+ (min|hour)", due.lower()): old = dt.datetime.fromisoformat(r["due"]); x = x.replace(hour=old.hour, minute=old.minute); due = f"{x:%Y-%m-%d %H:%M}"                    # a reminder that moves to another day keeps its hour
         d["due"] = _end(f"{x:%Y-%m-%d}") if x and not re.search(r"\d ?(am|pm)|\d:\d\d|\bat \d|morning|noon|evening|night|\bin \d+ (min|hour)", due.lower()) else iso(x)
     r = store.put("task", d, id=r["id"], by="owner"); return {"say": f"Saved: {r['title']}" + (f", {plain(r['due']).replace(', 11:59 PM', '')}." if r.get("due") else "."), "task": r}
 

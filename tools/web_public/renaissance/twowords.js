@@ -17,7 +17,7 @@
  * says 'In'. The price and the ridge of light are trading-hero.js; the 7-day clocks and the account lines trading-lanes.js. */
 import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=9';
 import { pauseOf } from './nqline.js?v=5';
-import { drawHero, wireRidge } from './trading-hero.js?v=5';
+import { drawHero, wireRidge } from './trading-hero.js?v=6';
 import { clocksOf, handOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice, leftWords, lossesOf, thinWords } from './trading-lanes.js?v=7';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
@@ -242,15 +242,15 @@ export function draw(m) {
   text($('twClock'), topOf(null, now).clock); drawHero(M, FILE, now);
   const R = window.REN, lite = R && R.last && R.last.raw ? R.last.raw.lite : null, practice = isPractice(lite);                         // a stopped bot posts practice money: never his day's $
   const P = pauseOf(M, STATE, now), sl = P ? `Paused until ${String(P.label).replace(',', '')}, your call${P.ka ? ': keep-alive trades only' : ''}.${P.lit ? ` ${bot}'s strategy stays off until you say so.` : ''}` : '', se = $('twState');
-  text(se, sl); if (se) se.hidden = !sl;
+  if (STATE || M || draw.giveUp) { text(se, sl); if (se) { se.hidden = !sl; delete se.dataset.wait; } }     // until the file is in, its two lines keep their place
   const clocks = clocksOf(lite, REVIEW, now, handOf(GOALS, now)), lanes = lanesOf(M, BOARD, now, bot).map((l) => { const c = clocks.find((x) => x.key === l.key); return { ...l, left: c ? c.left : null, days: leftWords(c), thin: thinWords(lossesOf(l, TRADES)) }; }), lane = (k) => lanes.find((l) => l.key === k) || null;
   if (M || draw.giveUp) { paintBot('lit', M, now, lane('lit')); paintBot('atlas', M, now, lane('atlas')); }
   const f = footerOf(M, now);
   text($('twToday'), f.today); text($('twYdayK'), f.yLabel); text($('twYday'), f.yday); text($('twBots'), f.bots);
   const bl = $('twBots'); if (bl) bl.setAttribute('data-lvl', f.lvl);
-  const hide = (id, on) => { const d = $(id); if (d) d.parentNode.hidden = on; }, done = !!(M || draw.giveUp);     // nothing to say = no row of dashes
-  hide('twToday', (f.today === '—' && done) || practice); hide('twYday', f.yday === '—' && done); hide('twBots', practice || !!(M && M.pc && M.pc.planned) || lanes.some((l) => l.asOf));      // off = the bot light's line says it, once
-  if (REVIEW || lite || draw.giveUp) paintAlive(clocks, now, bot, REVIEW && num(REVIEW.built_t) ? `Last trades as of ${WD3[etParts(REVIEW.built_t).wd]}, ${clockOf(REVIEW.built_t)} ET.` : '');
+  const hide = (id, on) => { const d = $(id); if (d) d.parentNode.hidden = on; };     // nothing to say = no row of dashes
+  hide('twToday', f.today === '—' || practice); hide('twYday', f.yday === '—'); hide('twBots', f.bots === '—' || practice || !!(M && M.pc && M.pc.planned) || lanes.some((l) => l.asOf));      // off = the bot light's line says it, once
+  if ((REVIEW && GOALS) || lite || draw.giveUp) paintAlive(clocks, now, bot, REVIEW && num(REVIEW.built_t) ? `Last trades as of ${WD3[etParts(REVIEW.built_t).wd]}, ${clockOf(REVIEW.built_t)} ET.` : '');
   const ag = $('twAge'); if (ag) ag.hidden = !!(M && M.pc && M.pc.planned);      // his day off: the bot light already says when the PC was heard
   text(ag, M ? ageOf(M, now) : draw.giveUp ? 'No PC report yet' : 'Checking the PC report…');
   paintOthers(lanes, $('twOthers')); text($('trAsOf'), asOfWords(lanes)); if (ag && lanes.some((l) => l.asOf)) ag.hidden = true;     // the numbers carry their own date
@@ -262,12 +262,12 @@ export function start() {
   addEventListener('ren:data', (ev) => draw(ev.detail));
   const R = window.REN; draw(R && R.last && R.last.m ? R.last.m : null);
   const get = (u) => fetch(new URL(u, import.meta.url), { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  get('trading_state.json').then((s) => { STATE = s; draw(null); });
+  get('trading_state.json').then((s) => { STATE = s || {}; draw(null); });
   get('../board/board.json').then((b) => { BOARD = b; draw(null); });
   get('../nq/week_review.json').then((w) => { REVIEW = w || {}; draw(null); });
-  get('../business/goals.json').then((g) => { GOALS = g; draw(null); });
+  get('../business/goals.json').then((g) => { GOALS = g || {}; draw(null); });
   get('../trading/trades.json').then((x) => { TRADES = x; draw(null); });
-  get('../nq/dataroom.json').then((f) => { FILE = f; draw(null); });
+  get('../nq/dataroom.json').then((f) => { FILE = f || {}; draw(null); });
   wireRidge();
   setTimeout(() => { if (!lastM) { draw.giveUp = true; draw(null); } }, 20000);
   setInterval(() => { if (!document.hidden) draw(null); }, 30000);

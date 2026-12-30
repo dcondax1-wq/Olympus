@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=22"></script><!-- the light / dark switch (owner 2026-12-17): sets <html data-theme> before the first paint; the button sits in the top strip -->
+<script src="theme.js?v=23"></script><!-- the light / dark switch (owner 2026-12-17): sets <html data-theme> before the first paint; the button sits in the top strip -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
-<script src="fullscreen.js?v=8" defer></script>
+<script src="fullscreen.js?v=10" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <title>NQ Trading</title>
@@ -20,8 +20,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="hs.css?v=7"><!-- the home screen kit -->
-<link rel="stylesheet" href="trading.css?v=4">
-<link rel="stylesheet" href="trading-wide.css?v=2" media="(min-width: 700px)"><!-- iPad, laptop, PC: never read by a phone -->
+<link rel="stylesheet" href="trading.css?v=5">
+<link rel="stylesheet" href="trading-wide.css?v=3" media="(min-width: 700px)"><!-- iPad, laptop, PC: never read by a phone -->
 <link rel="preload" as="image" href="assets/hs-trading-base.webp" media="(max-width: 699.98px)">
 <link rel="stylesheet" href="light-homes.css?v=1">
 </head>
@@ -47,14 +47,14 @@
   </div>
 
   <a class="hs-next" id="trNext" href="#alive" data-tone="calm" data-lvl="wait">
-    <span class="tx"><b id="trHead">Reading the 7-day clocks…</b><span id="trSub"></span></span>
+    <span class="tx"><b id="trHead">Reading the 7-day clocks…</b><span id="trSub">&nbsp;</span></span>
     <span class="big tnum"><b id="trBig"></b><span id="trUnit"></span></span><svg class="keep" aria-hidden="true"><rect width="100%" height="100%"/></svg>
   </a>
 
   <section class="hs-sec" id="alive" aria-labelledby="aliveH">
     <div class="tw-floor">
     <div class="hs-h"><h2 id="aliveH">Floor to goal</h2><a href="mffu.html">MFFU center</a></div>
-    <p class="hs-quiet" id="twState" hidden></p>
+    <p class="hs-quiet" id="twState" data-wait>Checking if the bots are paused…</p>
     <div class="tr-lanes">
         <section class="tw-bot tr-lane is-loading" data-tw="lit" data-step="1" aria-labelledby="twLitName twLitH">
           <a class="tw-why" href="bots.html?b=lit"><span class="tr-lh"><b><span id="twLitName" data-bot-name>Zlarior</span> 50K</b><small>eval</small><span class="days"></span></span><h3 class="tw-word" id="twLitH">Wait.</h3><span class="tw-step">Step 1 of 5</span><p class="tw-line">Checking the PC report…</p><span class="thin"></span></a>
@@ -68,7 +68,7 @@
     </div>
     </div>
     <div class="tw-days">
-    <details class="hs-fold tr-calfold" hidden>
+    <details class="hs-fold tr-calfold"><script>if(matchMedia("(min-width:1000px)").matches)document.currentScript.parentNode.open=true</script>
       <summary>7-day calendar<small>Last trades, last days</small></summary>
       <p class="hs-quiet">MFFU closes an account after 7 days with no trade.</p>
       <div class="tr-cal" id="trCal" onclick=""></div><!-- onclick: the JARVIS button keeps off its dates -->
@@ -76,9 +76,9 @@
       <p class="hs-quiet"><span id="trSrc"></span> Now <span id="twClock" class="tnum"></span>.</p>
     </details>
     <dl class="tw-foot">
-      <div><dt>Today</dt><dd id="twToday" class="tnum">—</dd></div>
-      <div><dt id="twYdayK">Yesterday</dt><dd id="twYday" class="tnum">—</dd></div>
-      <div><dt>Bots</dt><dd id="twBots" data-lvl="wait">—</dd></div>
+      <div hidden><dt>Today</dt><dd id="twToday" class="tnum">—</dd></div>
+      <div hidden><dt id="twYdayK">Yesterday</dt><dd id="twYday" class="tnum">—</dd></div>
+      <div hidden><dt>Bots</dt><dd id="twBots" data-lvl="wait">—</dd></div>
     </dl>
     <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js), as one quiet line -->
     <p class="hs-quiet"><span id="trAsOf"></span> <span id="twAge">Checking the PC report…</span></p>
@@ -152,9 +152,9 @@
 </nav>
 <script src="names.js"></script>
 <script src="hs.js?v=2"></script><!-- the hero's player, before the modules -->
-<script type="module" src="ren-live.js?v=d21"></script>
-<script type="module" src="twowords.js?v=20"></script>
-<script src="botlight.js?v=12" defer></script>
+<script type="module" src="ren-live.js?v=d22"></script>
+<script type="module" src="twowords.js?v=21"></script>
+<script src="botlight.js?v=13" defer></script>
 <script type="module" src="carry.js?v=1"></script><!-- what he carried over from JARVIS -->
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 <script src="depth.js?v=1" data-depth=".hud-panel" data-press="a.hud-panel" defer></script><!-- depth: 3D settle + press, no colour (owner 12-18) -->
