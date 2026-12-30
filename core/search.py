@@ -62,7 +62,7 @@ def look(b, box):
 def contents(p):
     """(text, extra) of one file: extra says what could not be read"""
     e = p.suffix.lower()
-    if e in tools_mac.READS: return store.clean(p.read_text(encoding="utf-8", errors="replace")[:TEXT]), {}
+    if e in tools_mac.READS: return store.clean(store.words(p, TEXT)), {}
     if e in (".pdf", ".docx", ".xlsx", ".pptx") and p.stat().st_size < 60_000_000:
         try:
             b = p.read_bytes()
@@ -137,9 +137,9 @@ def search(q="", kind=None, who=None, client=None, project=None, room=None, sinc
     """[{id, kind, title, path?, text, line, day, source, why, client, status, copies, sure}] best first, and notes about what is not in there"""
     index(); W = terms(q); G = [[w] if exact or re.search(r"\d", w) else [w, *(group(w) - {w})] for w in W]; G = list({frozenset(g) if len(g) > 1 else g[0]: g for g in G[::-1]}.values())[::-1]; ids, gone = {}, off(); kinds = (kind,) if isinstance(kind, str) else kind; notes = []
     if G:
-        for i, g in enumerate(G):
-            for w in g:
-                for r in store.find(None, w, scope="real", limit=1500, but=NOT_SHOWN): ids.setdefault(r["id"], [r, set()])[1].add(i)
+        hits = {}
+        for i, g in enumerate(G): [hits.setdefault(x, set()).add(i) for x in store.ids(g, "real", NOT_SHOWN, 1500 * len(g))]
+        most = 1 if who or image is not None else len(G) if len(G) <= 2 else -(-len(G) * 6 // 10); ids = {r["id"]: [r, hits[r["id"]]] for r in store.some(k for k, v in hits.items() if len(v) >= most)}              # only what holds enough of his words is read
     else: ids = {r["id"]: [r, set()] for k in kinds or (None,) for r in store.find(k, scope="real", limit=3000)}
     if who:
         E = {str(e).lower() for e in [who.get("email"), *(who.get("emails") or [])] if e}; L = {}

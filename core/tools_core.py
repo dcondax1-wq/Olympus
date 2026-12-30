@@ -63,9 +63,18 @@ def task_add(ctx, title, due="", why="", room="", ring="", another=False):
 def task_done(ctx, task): t = one("task", task); store.put("task", {"status": "done", "ended": iso(dt.datetime.now())}, id=t["id"], by=ctx["agent"]); return {"say": f"Done: {t['title']}.", "task": t["id"]}
 
 
+def turn(t):
+    """his own order for a task: 0 first, 1 normal, 2 can wait. What is due today or late does not wait, whatever he said before"""
+    o = t.get("order") or ("first" if t.get("high") else ""); return 0 if o == "first" else 2 if o == "later" and not "" < (t.get("due") or "")[:10] <= str(dt.date.today()) else 1
+@tool("task_rank", "Give a task its place: first, normal, or it can wait", "Planning", "write", {"task": TEXT, "to": {**TEXT, "enum": ["first", "normal", "later"]}}, need=["task", "to"])
+def task_rank(ctx, task, to):
+    t = one("task", task); t = store.put("task", {"order": "" if to == "normal" else to, "high": False}, id=t["id"], by="owner"); d = plain(t["due"]).replace(", 11:59 PM", "") if t.get("due") else ""
+    return {"say": f"{t['title'][:1].upper()}{t['title'][1:]} " + ("comes first now." if to == "first" else "has its normal place again." if to == "normal" else "can wait. It goes to the end of your list." if turn(t) == 2 else f"was due {d}, so it stays on today's list. Say: move it to Friday." if t["due"] < iso(dt.datetime.now()) else f"is due {d}, so it stays on today's list. Say: move it to Friday."), "task": t}
+
+
 @tool("task_list", "Show open tasks", "Planning", "read", {}, hear=[r"(?:my|open|show|list).{0,12}tasks", r"how many (?:open )?tasks(?: are (?:there|open|left)| do i have| have i got)?(?: open| left| now| still)*", r"to.?do list"])
 def task_list(ctx):
-    T = sorted((t for s in ("open", "doing") for t in store.find("task", scope="real", status=s, limit=20000)), key=lambda t: t.get("due") or "9"); return {"say": f"{len(T)} open task{'s' * (len(T) != 1)}." + (f" Next: {T[0]['title']}." if T else ""), "items": T}
+    T = sorted((t for s in ("open", "doing") for t in store.find("task", scope="real", status=s, limit=20000)), key=lambda t: (turn(t), t.get("due") or "9")); return {"say": f"{len(T)} open task{'s' * (len(T) != 1)}." + (f" Next: {T[0]['title']}." if T else ""), "items": [{**t, "order": ("first", "", "later")[turn(t)]} for t in T]}
 
 
 YOU = {"my": "your", "i": "you", "i'm": "you are", "i’m": "you are", "me": "you", "mine": "yours", "am": "are", "myself": "yourself"}

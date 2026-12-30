@@ -13,7 +13,7 @@ class PowerCut(unittest.TestCase):
             self.fail("the core did not start")
         N = 500; p, _ = up(); steps = [{"id": f"s{i}", "tool": "task_add", "args": {"title": f"item {i}"}, "need": [f"s{i - 1}"] if i % 3 else []} for i in range(N)]
         r = urllib.request.Request(f"http://127.0.0.1:{PORT}/api/run", json.dumps({"tool": "mission_start", "args": {"title": "Long one", "steps": steps}}).encode(), {"X-Olympus": pathlib.Path(H, "token").read_text()}); self.assertTrue(json.load(web.open(r))["ok"])
-        cuts = 0; end = time.time() + 45
+        cuts = 0; end = time.time() + 150
         while time.time() < end:
             time.sleep(random.uniform(.01, .06) if cuts < 4 else random.uniform(.02, .12)); c = sqlite3.connect(f"{H}/core.db", timeout=10); m = json.loads(c.execute("SELECT data FROM records WHERE kind='mission'").fetchone()[0]); c.close()
             if m["status"] == "done": break

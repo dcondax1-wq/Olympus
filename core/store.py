@@ -17,7 +17,7 @@ CREATE TABLE log(n INTEGER PRIMARY KEY AUTOINCREMENT, at REAL, agent TEXT, what 
 CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE VIRTUAL TABLE words USING fts5(id UNINDEXED, text, tokenize='porter unicode61');
 """, "CREATE TABLE arrived(id TEXT PRIMARY KEY, at REAL, who TEXT, rev INTEGER);", "CREATE INDEX IF NOT EXISTS links_back ON links(b);"]                                                    # append only: entry n+1 upgrades a file made by entry n
-SECRET = re.compile(r"(sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AIza[\w-]{30,}|AQ\.[\w-]{20,}|xox[abprs]-[\w-]{10,}|AKIA\w{16}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|"
+SECRET = re.compile(r"(sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AIza[\w-]{30,}|AQ\.[\w-]{20,}|xox[abprs]-[\w-]{10,}|AKIA\w{16}|gsk_\w{20,}|[rs]k_(?:live|test)_\w{10,}|nfp_\w{20,}|GOCSPX-[\w-]{10,}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|"
                     r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)|(?i:(?:api[_-]?key|token|secret|password|authorization)[\"']?\s*[:=]\s*[\"']?(?:bearer\s+)?)[^\s\"',}]{8,})")
 _local, hush = threading.local(), False                   # hush: a temporary conversation is on, so the log says that something happened, not what
 
@@ -38,6 +38,10 @@ def nice(x, form):
     return re.sub(r"(?<![\d:])0(?=\d)", "", x.strftime(form))
 
 
+def part(p, most=80_000_000):
+    """the beginning of a file, at most this much: a film or a log of 6 GB is never pulled into memory"""
+    with open(p, "rb") as f: return f.read(most)
+def words(p, most): return part(p, most * 4).decode("utf-8", "replace")[:most]
 def clean(text):
     """the same text with every key, token and password blacked out: use it before anything is logged or leaves the machine"""
     return SECRET.sub("[hidden]", text) if isinstance(text, str) else json.loads(clean(json.dumps(text, default=str)))
@@ -205,6 +209,23 @@ def find(kind=None, text=None, scope=None, client=None, limit=100, gone=False, b
             if not HURT.search(str(e)): raise
             index_make()
     with db() as c: return [_row(r) for r in c.execute(f"SELECT r.* FROM records r WHERE {' AND '.join(q)} ORDER BY r.at DESC, r.rowid DESC LIMIT ?", (*a, limit))]
+
+
+def ids(words, scope=None, but=(), limit=1500):
+    """the ids of the newest records that hold any of these words, without reading the records: finding is fast, reading thousands of them is not (core/search.py)"""
+    m = " OR ".join("(" + " AND ".join(f'"{x}"*' for x in w) + ")" for t in words if (w := re.findall(r"\w+", t)))
+    if not m: return []
+    q = f"SELECT r.id FROM records r WHERE r.gone IS NULL{' AND r.scope=?' if scope else ''}{' AND r.kind NOT IN (' + ','.join('?' * len(but)) + ')' if but else ''} AND r.id IN (SELECT id FROM words WHERE words MATCH ?) ORDER BY r.at DESC, r.rowid DESC LIMIT ?"; a = (*([scope] if scope else []), *but, m, limit)
+    try:
+        with db() as c: return [r[0] for r in c.execute(q, a)]
+    except sqlite3.DatabaseError as e:
+        if not HURT.search(str(e)): raise
+        index_make()
+    with db() as c: return [r[0] for r in c.execute(q, a)]
+def some(ids):
+    """these records, in one read"""
+    L = list(ids)
+    with db() as c: return [_row(r) for i in range(0, len(L), 500) for r in c.execute(f"SELECT * FROM records WHERE id IN ({','.join('?' * len(L[i:i + 500]))})", L[i:i + 500])]
 
 
 def history(id):

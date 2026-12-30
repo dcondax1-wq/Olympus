@@ -40,7 +40,15 @@ def get(u, wait=20):
     except (OSError, ValueError) as e: raise Refused(f"{called(u)} did not answer" + (" in time." if isinstance(e, TimeoutError) or "timed out" in str(e) else ". The internet may be away; try again in a minute." if brain.phone else "."), "no_connection") from None
 
 
-plain = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<[^>]+>", " ", s))).strip()
+# A page may be built to choke its reader: thousands of tags that never close. So a tag ends before the next "<", and a pair is looked for only as far as its last closing tag: the time grows with the page, not with its square
+plain = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^<>]+>", " ", s))).strip()
+def upto(s, tags):
+    """the page up to the last closing one of these tags, and what comes after"""
+    e = max((m.end() for m in re.finditer(rf"(?i)</(?:{tags})>", s)), default=0); return s[:e], s[e:]
+def pairs(s, tags, inside=r"[^<>]*"): return re.findall(rf"(?is)<(?:{tags})\b{inside}>(.*?)</(?:{tags})>", upto(s, tags)[0])
+def without(s, tags):
+    for t in tags.split("|"): a, b = upto(s, t); s = re.sub(rf"(?is)<{t}\b.*?</{t}>", " ", a) + b
+    return s
 DATE = r"(?:20\d\d-[01]\d-[0-3]\d)"
 MONTHS = "January February March April May June July August September October November December".split()
 def day(s):
@@ -51,16 +59,16 @@ def day(s):
 
 def read(u, wait=20):
     """a page as facts: title, description, picture, headings, links, buttons, prices, dates, its own words without menu and footer"""
-    r = get(u, wait); s = r["body"].decode("utf-8", "replace") if "html" in r["type"] or not r["type"] else ""; out = {**{k: r[k] for k in ("url", "status", "type", "at")}, "ok": r["status"] < 400}
+    r = get(u, wait); s = r["body"].decode("utf-8", "replace") if "html" in r["type"] or not r["type"] else ""; a, c, b = s.rpartition("-->"); s = re.sub(r"(?s)<!--.*?-->", " ", a + c) + b; out = {**{k: r[k] for k in ("url", "status", "type", "at")}, "ok": r["status"] < 400}
     meta = {}
-    for t in re.findall(r"(?is)<meta\b[^>]*>", s):
+    for t in re.findall(r"(?is)<meta\b[^<>]*>", s):
         k = re.search(r"""(?is)\b(?:property|name|itemprop)\s*=\s*["']([^"']+)["']""", t); v = re.search(r"""(?is)\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')""", t)
         if k and v: meta.setdefault(k[1].lower(), html.unescape(v[1] if v[1] is not None else v[2]).strip())
-    title = (m := re.search(r"(?is)<title[^>]*>(.*?)</title>", s)) and plain(m[1]) or ""; body = re.sub(r"(?is)<(script|style|noscript|svg|template)\b.*?</\1>", " ", s); main = re.sub(r"(?is)<(nav|footer|header|aside|form)\b.*?</\1>", " ", body); full = urllib.parse.urljoin
+    title = plain((pairs(s, "title") or [""])[0]); body = without(s, "script|style|noscript|svg|template"); main = without(body, "nav|footer|header|aside|form"); mh, tail = upto(main, "h[1-5]"); mh += re.split(r"(?i)<h[1-5]\b", tail)[0]; full = urllib.parse.urljoin
     if WALL.search(f"{title} {plain(body)[:400]}") and len(plain(body)) < 3000: raise Refused(f"{host(u)} shows a robot check. I stop there; open it yourself.", "denied")
     pub = next((day(meta[k]) for k in ("article:published_time", "datepublished", "date", "dc.date", "publish_date", "parsely-pub-date") if day(meta.get(k, ""))), "") or day((re.search(r'(?i)"datePublished"\s*:\s*"([^"]+)"', s) or [0, ""])[1])
-    mod = next((day(meta[k]) for k in ("article:modified_time", "datemodified", "last-modified") if day(meta.get(k, ""))), "") or day((re.search(r'(?i)"dateModified"\s*:\s*"([^"]+)"', s) or [0, ""])[1]); blocks = [t for x in re.findall(r"(?is)<(?:p|li|h[1-6]|td|th|blockquote|dd|dt|figcaption)\b[^>]*>(.*?)</(?:p|li|h[1-6]|td|th|blockquote|dd|dt|figcaption)>", main) if len(t := plain(x)) > 1]; text = "\n".join(dict.fromkeys(blocks)) or plain(main)
-    return {**out, "title": meta.get("og:title") or title, "tab": title, "about": meta.get("og:description") or meta.get("description", ""), "image": full(r["url"], meta["og:image"]) if meta.get("og:image") else "", "h": [plain(x) for x in re.findall(r"(?is)<h[1-3]\b[^>]*>(.*?)</h[1-3]>", main)][:40], "site": meta.get("og:site_name", ""), "published": pub, "modified": mod,
-            "links": [(full(r["url"], html.unescape(h)), plain(t)) for h, t in re.findall(r"""(?is)<a\b[^>]*?href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", body)][:400], "buttons": list(dict.fromkeys(b for x in re.findall(r"""(?is)<(?:button|a)\b[^>]*(?:class=["'][^"']*(?:btn|button|cta)[^"']*["']|type=["']submit["'])?[^>]*>(.*?)</(?:button|a)>""", body) if (b := plain(x)) and len(b) < 40 and ACT.match(b)))[:12],
-            "prices": list(dict.fromkeys(re.findall(r"\$\s?\d[\d,]*(?:\.\d\d)?(?:\s?(?:/|per|a)\s?(?:month|mo|year|yr|user|seat|week|hour|hr|page))?", plain(main))))[:12], "text": text[:60000], "parts": [(plain(h), plain(b)[:1500]) for h, b in re.findall(r"(?is)<h[1-5]\b[^>]*>(.*?)</h[1-5]>(.*?)(?=<h[1-5]\b|\Z)", main)][:80], "print": hashlib.sha256("\n".join(re.sub(r"\W+", " ", b.lower()).strip() for b in dict.fromkeys(blocks)).encode()).hexdigest()[:16]}
+    mod = next((day(meta[k]) for k in ("article:modified_time", "datemodified", "last-modified") if day(meta.get(k, ""))), "") or day((re.search(r'(?i)"dateModified"\s*:\s*"([^"]+)"', s) or [0, ""])[1]); blocks = [t for x in pairs(main, "p|li|h[1-6]|td|th|blockquote|dd|dt|figcaption") if len(t := plain(x)) > 1]; text = "\n".join(dict.fromkeys(blocks)) or plain(main)
+    return {**out, "title": meta.get("og:title") or title, "tab": title, "about": meta.get("og:description") or meta.get("description", ""), "image": full(r["url"], meta["og:image"]) if meta.get("og:image") else "", "h": [plain(x) for x in pairs(main, "h[1-3]")][:40], "site": meta.get("og:site_name", ""), "published": pub, "modified": mod,
+            "links": [(full(r["url"], html.unescape(h)), plain(t)) for h, t in re.findall(r"""(?is)<a\b[^<>]*?href=["']([^"'#]+)["'][^<>]*>(.*?)</a>""", upto(body, "a")[0])][:400], "buttons": list(dict.fromkeys(b for x in pairs(body, "button|a") if (b := plain(x)) and len(b) < 40 and ACT.match(b)))[:12],
+            "prices": list(dict.fromkeys(re.findall(r"\$\s?\d[\d,]*(?:\.\d\d)?(?:\s?(?:/|per|a)\s?(?:month|mo|year|yr|user|seat|week|hour|hr|page))?", plain(main))))[:12], "text": text[:60000], "parts": [(plain(h), plain(b)[:1500]) for h, b in re.findall(r"(?is)<h[1-5]\b[^<>]*>(.*?)</h[1-5]>(.*?)(?=<h[1-5]\b|\Z)", mh)][:80], "print": hashlib.sha256("\n".join(re.sub(r"\W+", " ", b.lower()).strip() for b in dict.fromkeys(blocks)).encode()).hexdigest()[:16]}
 ACT = re.compile(r"(?:get|start|book|call|contact|request|try|buy|order|sign|schedule|see|join|download|talk|learn|claim|free|ask|find|shop|apply)\b", re.I)

@@ -53,6 +53,11 @@ def names():
         for x in (p.get("title"), p.get("alias")): x and len(str(x)) > 2 and N.setdefault(str(x).lower(), p["id"])
     return dict(sorted(N.items(), key=lambda x: -len(x[0])))
 def spot(q, N): return next((m for x in N if (m := re.search(rf"(?<!\w){re.escape(x)}(?!\w)", q, re.I))), None)
+def inside(a, name, b=""):
+    """his sentence with the name of a thing in it. The name can be a stranger's words (an invitation, the sender of a mail), so it stays a name: what it says never adds or changes an order"""
+    from . import planner
+    way = lambda s: [h and h[0] for h in (tools.match(p) for p, _ in planner.commands(planner.plain(s)))]; want, W = way(f"{a}Zorvex{b}"), re.findall(r"[\w&'.-]+", name)
+    return next((f"{a}{n}{b}" for n in (name, " ".join(W), " ".join(W[:3]), " ".join(W[:1])) if n and way(f"{a}{n}{b}") == want), None)
 def ahead(old, x):
     """"the day after" that day, as words a tool reads"""
     if not re.search(r"day (?:after|before)|next day", x, re.I) or re.search("tomorrow", x, re.I) and "after" not in x.lower(): return x
@@ -232,20 +237,20 @@ def meant(agent, text):
         if (m := re.fullmatch(rf"(?:and|also|plus)(?: also)?(?: another)? one (?:for |on |at )?(?P<x>{DAY}|{CLOCK})", t, re.I)) and did and re.search("remind|task_add", did["tool"]) and (s := swapped(a["q"], m["x"])): 
             h = (tools.match(s) or ("", {}))[1]; w = h.get("when") or getattr(clock.at(h.get("what") or ""), "words", "") or ""
             return "run", "task_add", {**({"title": re.sub(r"\s+(?:at|on|in|by)$", "", re.sub(re.escape(w), "", h["what"], flags=re.I).strip(" ,.")), "due": w or m["x"], "ring": "yes"} if "what" in h else h), "another": True}, s
-        if (m := re.match(r"^(?:and )?remind me (?:about (?:it|that) )?(?P<x>.{1,20}?) (?:before|earlier|ahead)(?: (?:it|that|then))?(?: starts| begins)?$", t, re.I)) and len(held) == 1 and (r := context.record(held[0])) and (r.get("start") or r.get("due")): return "say", f"remind me {m['x']} before the {missions.name(r)}", t
+        if (m := re.match(r"^(?:and )?remind me (?:about (?:it|that) )?(?P<x>.{1,20}?) (?:before|earlier|ahead)(?: (?:it|that|then))?(?: starts| begins)?$", t, re.I)) and len(held) == 1 and (r := context.record(held[0])) and (r.get("start") or r.get("due")) and (s := inside(f"remind me {m['x']} before the ", missions.name(r))): return "say", s, t
         if (m := re.fullmatch(rf"(?:(?:and |also )?(?:it(?:'s| is)|that(?:'s| is)) )?(?:due|for|by|until|on)(?: on| by)? (?P<x>{DAY}|{CLOCK})", t, re.I)) and did and a["ok"] and not asked and len(T := [x for x in held if x["kind"] == "task"]) == 1: return "run", "task_set", {"task": T[0]["id"], "due": m["x"]}
         if (m := re.fullmatch(r"(?:(?:and |also )?(?:it(?:'s| is)|that(?:'s| is)) )?(?:for|under|part of) (?:the |my )?(?P<x>[\w&.' -]{2,40}?)(?: project)?", t, re.I)) and did and did["tool"] in ("task_add", "task_set", "note_add", "note_write") and a["ok"] and len(held) == 1 and len(P := context.named(m["x"], ("project",))) == 1: return "run", "file_under", {"what": held[0]["id"], "project": P[0]["id"]}
         if (m := AND.match(t)) and not (did and writes(a) and re.search(r" (?:one|another)\b", low[:16])) or OTHER.match(low):
             x = bare(m["x"]) if m else low
             if m and re.match(r"(?:how|what|who|when|where|why|which|is|are|was|do|does|did|can|will|should)\b(?:\W+\w+){2}", x, re.I): return ("say", x) if tools.match(x, True) else None      # "and how many are open now?" is a question of its own
-            if OTHER.match(x) and (o := other(a, context.talk()["lists"])): return ("say", swapped(a["q"], o[0])) if o[1] and o[1]["kind"] == "contact" and spot(a["q"], names()) and did and did["tool"] != "person" else ("run", "thing_tell", {"what": o[1]["id"]})
+            if OTHER.match(x) and (o := other(a, context.talk()["lists"])): return ("say", inside(a["q"][:n.start()], o[0], a["q"][n.end():]) or a["q"]) if o[1] and o[1]["kind"] == "contact" and (n := spot(a["q"], names())) and did and did["tool"] != "person" else ("run", "thing_tell", {"what": o[1]["id"]})
             if (did or a["ai"]) and (s := swapped(a["q"], x)) and (did or not re.search(r"\b(?:it|that|this)\b", a["q"], re.I)):
                 if did and did["tool"] == "task_add" and re.search(r"\bagain\b|same|\btoo$|as well$", low) and (h := tools.match(s)) and h[0] == "task_add": return "run", "task_add", {**h[1], "another": True}, s
                 return "say", s
             if did and did["tool"] == "thing_tell" and (old := store.get(did["args"].get("what") or "")) and (R := context.named(re.sub(r"'s$", "", re.sub(r"^(?:the|my) ", "", x, flags=re.I)), (old["kind"],))) and len(R) < 4: return "run", "thing_tell", {**did["args"], "what": context.one(old["kind"], R[0]["id"] if len(R) == 1 else x, "what")["id"]}
             if x.lower() == "here" and did and did["tool"] == "time_in": return "say", "What time is it?"
             if m and did and a["ok"] and not asked and not tools.match(x, True) and (s := filled(did, a["q"], x, m["p"])): return "say", s, t
-        if (m := PRONOUN.search(t)) and (P := next((c for z in L[:3] if (c := [x for x in z["things"] if x["kind"] == "contact"] or [{"id": y["id"]} for x in z["things"][:1] if (r := context.record(x)) and r.get("client") for y in store.find("contact", client=r["client"], limit=5)]) or z["things"]), [])) and len(P) == 1 and (m[2].lower() != "them" or len(held) == 1) and (c := store.get(P[0]["id"])): return "say", f"{t[:m.start(2)]}{c['name']}{t[m.end(2):]}"
+        if (m := PRONOUN.search(t)) and (P := next((c for z in L[:3] if (c := [x for x in z["things"] if x["kind"] == "contact"] or [{"id": y["id"]} for x in z["things"][:1] if (r := context.record(x)) and r.get("client") for y in store.find("contact", client=r["client"], limit=5)]) or z["things"]), [])) and len(P) == 1 and (m[2].lower() != "them" or len(held) == 1) and (c := store.get(P[0]["id"])) and (s := inside(t[:m.start(2)], c["name"], t[m.end(2):])): return "say", s
         if (m := ADD.match(t)) and did and a["ok"] and did["tool"] in ("task_add", "task_dated", "note_add", "list_add", "shopping_add") and not tools.match(m["x"] or m["y"], True):
             x = m["x"] or m["y"]; old = next((v for v in did["args"].values() if isinstance(v, str) and v and v.lower() in a["q"].lower()), None)
             if old: return "say", a["q"][:a["q"].lower().index(old.lower())] + x

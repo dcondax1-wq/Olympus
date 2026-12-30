@@ -7,7 +7,7 @@ other. When he changed the same words on both, the newest counts, the other vers
 import json, re, secrets, time
 from . import store
 
-KINDS, AGENTS, MOST = ("task", "memory", "decision", "note", "contact", "routine", "project", "call", "draft"), ("owner", "jarvis", "friday", "edith", "import"), 150_000
+KINDS, AGENTS, MOST = ("task", "memory", "decision", "note", "contact", "routine", "project", "call", "draft", "invoice", "payment", "business"), ("owner", "jarvis", "friday", "edith", "import"), 150_000
 ID = re.compile(rf"(?:{'|'.join(KINDS)})_[0-9a-f]{{8,40}}")
 
 
@@ -24,7 +24,7 @@ def export(since=0, to=""):
                              AND NOT (IFNULL(a.who, '') = ? AND ? <> '' AND IFNULL(a.rev, 0) = r.rev) ORDER BY turn, r.id""", (*KINDS, since, to, to)).fetchall(); more = False
         for r in rows:
             d = json.loads(r["data"])
-            if d.get("restricted") or len(r["data"]) > MOST: continue                                      # a private thing stays on the device it is on
+            if d.get("restricted") or len(r["data"]) > MOST or r["kind"] == "payment" and d.get("account") != "told": continue                                      # a private thing stays on the device it is on
             if out and size + len(r["data"]) > MOST and r["turn"] > upto_: more, upto = True, upto_; break
             size += len(r["data"]) + 200; upto_ = r["turn"]; out.append({"id": r["id"], "kind": r["kind"], "key": r["key"], "client": r["client"], "source": r["source"], "by": r["by"], "made": r["made"], "at": r["at"], "mine": json.loads(r["mine"]), "data": store.clean(d)})
         have = {r["id"] for r in out}; links = [[l["a"], l["b"], l["rel"]] for l in c.execute("SELECT * FROM links") if ID.fullmatch(l["a"]) and ID.fullmatch(l["b"]) and (l["a"] in have or l["b"] in have)]

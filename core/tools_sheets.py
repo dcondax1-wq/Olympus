@@ -102,7 +102,7 @@ def table_lift(ctx, what="", text=""):
     if not text:
         S.index(True); W = [w for w in re.findall(r"[a-z0-9]+", what.lower()) if w not in ("this", "the", "that", "page", "scanned", "scan", "file", "pdf", "my")]; L = [r for r in X.pointed("this one", ("file",)) or [] if not W] or sorted((r for r in store.find("file", scope="real", limit=5000) if not S.hidden(r) and pathlib.Path(r["path"]).suffix.lower() in (".pdf", *S.IMAGES) and all(S.stem(w) in norm(r["title"]) for w in W)), key=lambda r: -(r.get("changed") or 0))
         if not L: raise Refused(f"I see no {what or 'page'} here. Put the PDF or the photo in an approved folder, or paste its text.", "bad_input")
-        f = tools_mac.inside(L[0]["path"]); b = f.read_bytes(); src = f.name; P = bare(D.pdf_pages(b)) if f.suffix.lower() == ".pdf" else []; text = "\n".join(p["text"] for p in P)
+        f = tools_mac.inside(L[0]["path"]); b = store.part(f); src = f.name; P = bare(D.pdf_pages(b)) if f.suffix.lower() == ".pdf" else []; text = "\n".join(p["text"] for p in P)
         if not text.strip():
             j = re.search(rb"/DCTDecode.*?stream\r?\n(.*?)\r?\nendstream", b, re.S) if P else None; pic = (j[1] if j else None) if P else b; k = pic and D.size_of(pic)
             if not k or k[2] not in ("png", "jpg", "webp", "gif"): raise Refused(f"{src} is a picture in a form I cannot look at. Save the page as JPG or PNG.", "bad_input")
@@ -203,7 +203,7 @@ def notes_slides(ctx, notes=""):
 SAFE = {"arial", "helvetica", "georgia", "verdana", "tahoma", "trebuchet ms", "times new roman", "courier new", "calibri", "cambria", "+mj-lt", "+mn-lt"}
 @tool("deck_check", "Look over slides: words that run out of their box, weak colors, fonts others do not have, claims without a source, charts cut off", DOC, "read", {"what": T}, hear=[r"(?:check|review|look over) (?P<what>(?:the|this|my|that|a) (?:\w+ )?(?:deck|presentation|slides|slide deck))(?: for .+)?$"])
 def deck_check(ctx, what=""):
-    d = doc(what, ("deck",)); P = D.pptx_read(pathlib.Path(d["path"]).read_bytes()) if d.get("path") and pathlib.Path(d["path"]).exists() else d["slides"]; F, fonts, blind = [], collections.Counter(), 0; add = lambda n, k, w: F.append({"slide": n, "kind": k, "what": w})
+    d = doc(what, ("deck",)); P = D.pptx_read(store.part(d["path"])) if d.get("path") and pathlib.Path(d["path"]).exists() else d["slides"]; F, fonts, blind = [], collections.Counter(), 0; add = lambda n, k, w: F.append({"slide": n, "kind": k, "what": w})
     for p in P:
         pw, ph = p["points"]; words = " ".join(t[0] for b in p["boxes"] for t in b["text"])
         for b in p["boxes"]:
