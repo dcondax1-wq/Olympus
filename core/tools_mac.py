@@ -261,7 +261,7 @@ def focus():
     return r
 
 
-@tool("focus_start", "Start a focus session", "Planning", "write", {"minutes": {"type": "integer", "minimum": 1, "maximum": 240}, "title": NAME}, hear=[r"(?:start )?(?:a )?(?P<minutes>\d+)[ -]?min(?:ute)?s? (?:of )?focus(?: session)?(?: on (?P<title>.+))?", r"focus(?: session)?(?: for)? (?P<minutes>\d+) ?min(?:ute)?s? on (?P<title>.+)", r"(?:start )?(?:a )?focus(?: session)?(?: on (?P<title>.+?))?(?: for (?P<minutes>\d+)(?: ?min(?:ute)?s?)?)?$"])
+@tool("focus_start", "Start a focus session", "Planning", "write", {"minutes": {"type": "integer", "minimum": 1, "maximum": 240}, "title": NAME}, hear=[r"(?:start )?(?:a )?(?P<minutes>\d+)[ -]?min(?:ute)?s? (?:of )?focus(?: session)?(?: on (?P<title>.+))?", r"focus(?: session)?(?: for)? (?P<minutes>\d+) ?min(?:ute)?s? on (?P<title>.+)", r"^(?:let'?s |i (?:want|need|have) to |time to |now )?(?:start |begin )?(?:a )?focus(?: session)?(?: on (?P<title>.+?))?(?: for (?P<minutes>\d+)(?: ?min(?:ute)?s?)?)?$"])
 def focus_start(ctx, minutes=25, title="Focus"):
     with store.db():
         if r := focus():

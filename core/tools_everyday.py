@@ -249,6 +249,7 @@ def everyday(text):
             who, words = (full, x[2]) if x and any(full.lower() == str(c.get("name", "")).lower() for c in store.find("contact", scope="real", limit=5000)) else (args["who"], m["text"]); y = re.match(r"([,:]? (?:that |saying (?:that )?)|[,:] )?\s*(.+)", words)
             if not y[1] and re.match(r"(?:an?|the|my|some|about|to|for|if|whether)\b", y[2], re.I): continue                          # "write Maya a poem" is no message
             args.update(who=who, text=y[2])
+        if name == "time_block": args["minutes"] = clock.minutes(m["length"]) or 60
         if name == "volume": args["way"] = {"louder": "up", "quieter": "down"}.get(args["way"].lower(), args["way"].lower())
         if name == "day_free" and args.get("day", "day").lower() == "day": args["day"] = "today"
         return name, args

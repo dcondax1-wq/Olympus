@@ -78,9 +78,9 @@ def shortlist(text):
 
 
 def nearest(text, most=3):
-    """no AI answers: the tools whose own name or purpose holds at least two of his words, or his only one"""
+    """no AI answers: the tools whose own name or purpose holds most of his words, two of them at least"""
     W = {w[:5] for w in re.findall(r"[a-z]{4,}", text.lower())} - {"about", "pleas", "could", "would", "there", "their", "what", "with", "when", "from", "this", "that", "them", "then", "your", "have", "make", "tell", "show", "give", "some", "want", "need"}
-    return [t for t in shortlist(text) if len(W & _known()[t["name"]][0]) >= min(2, len(W)) and W and t["name"] not in tools.WEAK and tools.state(t)[0] == "ready"][:most]
+    return [t for t in shortlist(text) if len(W) > 1 and len(W & _known()[t["name"]][0]) >= max(2, len(W) * .6) and t["name"] not in tools.WEAK and tools.state(t)[0] == "ready"][:most]
 
 
 def card(t):
