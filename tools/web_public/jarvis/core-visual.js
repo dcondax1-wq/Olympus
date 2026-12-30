@@ -265,7 +265,7 @@ export function mountCore(el, opts) {
   function words(k) {
     const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), clock = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), on = !!(pc && pc.on);
     return [on && !wideHud && pc.battery !== null ? 'POWER ' + pv(pc.battery) : on || !pc || wideHud ? 'JARVIS // CORE' : '', clock + ' · ' + WORD[k], on ? 'DISK ' + pv(pc.disk) : '',
-      on ? 'CPU ' + pv(pc.cpu) + ' · RAM ' + pv(pc.ram) : !pc ? 'J.A.R.V.I.S · ' + SUB[k] : pc.asked ? 'COMPUTER NOT CONNECTED' : 'READING THE COMPUTER'];
+      on ? 'CPU ' + pv(pc.cpu) + ' · RAM ' + pv(pc.ram) : !pc ? 'J.A.R.V.I.S · ' + SUB[k] : pc.asked ? pc.word || 'COMPUTER NOT CONNECTED' : 'READING THE COMPUTER'];
   }
   function labels(r, k) {                 // redrawn only when it changes (the clock once a second)
     const txt = words(k), cc = mix(C[0], WHITE, 0.30), key = txt.join('|') + (cc[0] | 0) + (cc[1] | 0) + (cc[2] | 0) + S + dpr;

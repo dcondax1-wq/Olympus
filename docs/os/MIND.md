@@ -39,7 +39,6 @@ Say: "simulate saving $300 a month for 2 years", "simulate a $4,000 debt at 24% 
 - Actions (a task, a mission, a focus block, a project, a clean-up, paid work) go to the core's tools and are really done; one that needs his yes shows Yes and No. "Open Spotify" opens the app when it is not one of his pages (needs the Mac lane's `app_open`).
 - **"Look at my screen"** (computer only): his yes, the browser's own chooser, one still picture, the sharing ends, the picture (135 KB at most) goes to Claude. Nothing is kept. On a phone: a screenshot and the camera button.
 - **Two claps** wake him while this page is open. Off until he turns it on. The sound is measured on the computer, never kept or sent. The numbers are in `CLAP`. The Mac's own ears (`core/mac/`) also work with the page closed: use one of the two, not both.
-- The full-screen `super.html` has no reactor, so it does not have these yet.
 
 ## What he must do once
 

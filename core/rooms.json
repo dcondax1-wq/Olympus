@@ -93,7 +93,6 @@
 {"id": "small-accounts", "name": "Small accounts", "file": "renaissance/hubs/smallacct.html", "room": "data", "purpose": "What each small account pays back per dollar", "source": "nq/hubs/smallacct.json"},
 {"id": "jarvis", "name": "JARVIS", "file": "renaissance/more.html", "room": "jarvis", "purpose": "Ask anything, by voice or text", "source": "the core on this computer and the site files"},
 {"id": "obsidian", "name": "Obsidian", "file": "renaissance/os/page.html?p=obsidian", "room": "jarvis", "purpose": "What is written into your notes by itself: on, off, pause, take back", "source": "renaissance/os/journal.js"},
-{"id": "supercomputer", "name": "Supercomputer", "file": "renaissance/super.html", "room": "jarvis", "purpose": "JARVIS full screen, talk to it, with Obsidian", "source": "business/decisions.json"},
 {"id": "night-report", "name": "Night report", "file": "renaissance/night.html", "room": "jarvis", "purpose": "What the night shift did", "source": "board/board.json"},
 {"id": "all-settings", "name": "All settings", "file": "settings/index.html", "room": "jarvis", "purpose": "Looks, alerts, the PC link", "source": "the page itself"},
 {"id": "iphone-widget", "name": "iPhone widget", "file": "widget/index.html", "room": "jarvis", "purpose": "Your accounts on the Home Screen", "source": "the page itself"},
