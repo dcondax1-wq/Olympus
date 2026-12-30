@@ -50,7 +50,7 @@ def browser():
                         p.click(".m-ai .m-chip >> nth=1")
                     u2 = unquote(nav.value.url)
                     check("b. the AI Assistant box and its chips ask JARVIS (more.html?q=...)",
-                          u1.endswith("/renaissance/more.html?q=how close is ATLAS to a payout") and u2.endswith("/renaissance/more.html?q=Who should I call first?"), (u1, u2))
+                          u1.endswith("/renaissance/more.html?q=how close is ATLAS to a payout") and u2.endswith("/renaissance/more.html?q=Who should I write to first?"), (u1, u2))
                 ctx.close()
     finally:
         srv.shutdown()

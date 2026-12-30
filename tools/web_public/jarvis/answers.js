@@ -521,7 +521,8 @@ A.bots = async (q) => {
   const nm = (k) => (k === 'lit' ? bot : 'ATLAS'), L = link('trading');
   // day-1222-f-truth: the owner's entry pause (pc_feed.js lite.ep): no strategy trade until its date, the 7-day keep-alive only
   const ep = isObj(lite.ep) && typeof lite.ep.until === 'number' && Date.now() / 1000 < lite.ep.until ? lite.ep : null;
-  const epLine = ep ? `Trading is paused until ${ep.label} (your call): no new trades on any account${ep.ka === true ? '; the 7-day keep-alive (1 MNQ) stays on' : ''}. ` : '';
+  const hold = ep ? String(obj(obj(await getJSON('business/goals.json').catch(() => null)).hold).until || '') : '', epDay = hold && Date.parse(hold + 'T05:00:00Z') / 1000 > ep.until ? new Date(hold + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', '') : ep && ep.label;          // the PC's own pause ends sooner than the one in the plan: the later date is the true one
+  const epLine = ep ? `Trading is paused until ${epDay} (your call): no new trades on any account${ep.ka === true ? '; the 7-day keep-alive (1 MNQ) stays on' : ''}. ` : '';
   const badge = (k) => String(obj(obj(obj(W.raw.home).board)[k]).badge || '').toUpperCase();
   const armLine = () => {
     const ks = Object.keys(ar).filter((k) => Array.isArray(ar[k]));

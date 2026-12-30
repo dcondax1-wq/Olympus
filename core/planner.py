@@ -174,7 +174,7 @@ IF = re.compile(r"^(?:if|once|when) (?P<if>.+?)(?:,? then |, )(?P<do>.+)$|^(?:if
 UNITS = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(); TENS = {"thirty": 30, "forty": 40, "forty-five": 45, "fifty": 50, "sixty": 60, "ninety": 90, "twenty-five": 25, "thirty-five": 35, "fifty-five": 55}
 def plain(text):
     """the same sentence with times as numbers: "a quarter-hour block" -> "a 15-minute block", "at nine" -> "at 9" """
-    t = " ".join(text.replace("’", "'").split()); U = r"[- ]?(minutes?|mins?|hours?|days?|weeks?)\b"
+    t = " ".join(text.replace("’", "'").split()); t = re.sub(r"\b(what|who|where|how|when|that|there)s\b(?! \w+'s\b)", r"\1's", t, flags=re.I); t = re.sub(r"\b(do|does|did|ca|wo|is|are|was|could|would|should|have|has)nt\b", r"\1n't", t, flags=re.I); U = r"[- ]?(minutes?|mins?|hours?|days?|weeks?)\b"
     t = re.sub(r"\b(?:an? )?quarter(?: of an|[- ]an)?[- ]hour\b", "15 minute", t, flags=re.I); t = re.sub(r"\ban hour and a half\b|\bone and a half hours\b", "90 minutes", t, flags=re.I); t = re.sub(r"\bthree[- ]quarters of an hour\b", "45 minutes", t, flags=re.I); t = re.sub(r"\b(?:an? )?half(?:[- ]an?)?[- ]hour\b", "30 minute", t, flags=re.I)
     N = {w: i for i, w in enumerate(UNITS, 1)} | TENS; w = "|".join(sorted(N, key=len, reverse=True)); t = re.sub(rf"\b({w})\b(?={U})", lambda m: str(N[m[1].lower()]), t, flags=re.I); return re.sub(rf"\b(at|for|to|by) ({w})(?=[.!?]?$| (?:on|in|am|pm|o'clock))\b", lambda m: f"{m[1]} {N[m[2].lower()]}", t, flags=re.I)
 

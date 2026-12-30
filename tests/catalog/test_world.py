@@ -27,6 +27,8 @@ class World(Case):
         for k, v in (("ask", REAL), ("claude", no), ("gpt", no)): p = mock.patch.object(brain, k, v); p.start(); self.addCleanup(p.stop)
     def go(self, q, tool): r = self.ok(say(q)); self.assertEqual(tool, r["did"], q); return r
 
+    def test_how_is_it_now(self):          # it once answered "how is the market" with a nursery rhyme
+        for q in ("How is the market?", "how is NQ doing", "What is the market doing", "how are things"): self.assertIsNone(W.plain(q), q)
     def test_a_question_without_any_ai_gets_an_answer_with_its_page(self):
         for q, has, page in (("What is the capital of Peru?", "Lima is the capital", "Lima"), ("How tall is Mount Everest?", "8,848.86 m", "Mount Everest"), ("Who invented the telephone?", "Alexander Graham Bell", "Alexander Graham Bell")):
             r = planner.answer("jarvis", q); self.assertEqual((r["route"], has in r["say"], r["from"]), ("facts", True, f"Wikipedia: {page}"), (q, r)); self.assertTrue(r["sources"][0]["url"].startswith("https://en.wikipedia.org/wiki/" + page.split()[0]))
