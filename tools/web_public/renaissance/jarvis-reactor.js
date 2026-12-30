@@ -81,7 +81,7 @@ function mount(cv, opts = {}) {
     const k = Math.min(1.5, K), W = Math.round(cw * k), H = Math.round(ch * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; if (first()) { const q = g.createRadialGradient(cw / 2, ch * .45, 0, cw / 2, ch * .45, Math.hypot(cw, ch) * .5); q.addColorStop(0, '#06222F'); q.addColorStop(.65, '#02070D'); q.addColorStop(1, '#02070D'); g.fillStyle = q; } g.fillRect(0, 0, cw, ch); g.globalCompositeOperation = 'lighter';
     const R0 = wide ? Math.min(S.d * .56, cw * .27) : Math.min(S.d * .735, cw * .485), old = S.y + S.d * .30, live = first() || (!!sky && !sky.lost), hy = live ? old : S.y + R0 * .92, fl = S.f * boot, gl = (x, y, r, c, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(.45, `rgba(${c},${a * .32})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
-    const hot = state === 'think' ? 1.3 : state === 'listen' || state === 'speak' ? 1.1 + lvl * .5 : 1; if (!first()) gl(S.x, S.y, S.d * .98, '112,44,230', .30 * hot * boot);
+    const hot = state === 'think' ? 1.3 : state === 'listen' || state === 'speak' ? 1.1 + lvl * .5 : 1; if (!first()) { gl(S.x, S.y, Math.max(S.d * 1.9, cw * .5), '120,62,176', .26 * boot); gl(cw * .16, ch * .06, S.d * 1.1, '92,48,150', .16 * boot); gl(cw * .9, ch * .8, S.d * 1.1, '92,48,150', .13 * boot); gl(S.x, S.y, S.d * .98, '112,44,230', .20 * hot * boot); }
     if (sky && t - skyT !== 0) { const dt = cl(t - skyT, 0, .1); skyT = t; sky.draw({ w: cw, h: ch, x: S.x, y: S.y, r: R0, hy: S.y + R0 * (wide ? .94 : .9), t: STILL ? 40 : t, dt: STILL ? 0 : dt, lvl, fade: S.o > .02 || jm() === 'home' ? boot * (.35 + .65 * S.o) : .12, floor: fl, state }); } else if (sky && STILL) sky.draw({ w: cw, h: ch, x: S.x, y: S.y, r: R0, hy: S.y + R0 * (wide ? .94 : .9), t: 40, dt: 0, lvl: 0, fade: .35 + .65 * S.o, floor: fl, state });
     if (!live) wires(R0, state === 'listen' ? '255,77,109' : state === 'think' ? '107,148,255' : '192,70,250', .6 * boot * (.2 + .8 * S.o));
     if (wide && S.o > .05 && !first()) { g.fillStyle = `rgba(169,92,255,${(.55 * S.o * boot).toFixed(3)})`; for (let i = -16; i < 16; i++) { g.beginPath(); g.arc(S.x + (i + .5) * S.d * .021, S.y + S.d * .505, S.d * .0055, 0, TAU); g.fill(); } }
@@ -138,7 +138,7 @@ function mount(cv, opts = {}) {
     pane.classList.toggle('on', !!front && T.p > 0); if (front && T.p > 0) show(out(drawT), drawT < 1 ? Math.min(2, K) : K); frames += 1; if (!t0) { t0 = 1; setTimeout(() => { if (opts.onReady && !dead) opts.onReady(); }, 0); }
   }
   const busy = () => state !== 'idle' || boot < 1 || (front && drawT < 1) || Object.keys(S).some((k) => Math.abs(T[k] - S[k]) > .4 * (k === 'o' || k === 'p' || k === 'f' ? .02 : 1));
-  const loop = (n) => { if (!on) return; raf = requestAnimationFrame(loop); const ms = n - last; if (ms < 12 || (!busy() && ms < 31)) return; last = n; const dt = cl(ms / 1000, 0, .05); now += dt; em += (ms - em) * .05; if (sky && !HOLD) { slow = busy() && em > 21 ? slow + ms : Math.max(0, slow - ms * .5); if (slow > 1500 && sky.level > 0) { sky.quality(sky.level - 1); slow = 0; } } step(dt); draw(); };
+  const loop = (n) => { if (!on) return; raf = requestAnimationFrame(loop); const ms = n - last; if (ms < 12 || (!busy() && ms < 31)) return; last = n; const dt = cl(ms / 1000, 0, .05); now += dt; em += (ms - em) * .05; if (sky && !HOLD) { slow = busy() && em > 21 ? slow + ms : Math.max(0, slow - ms * .5); if (slow > 1500 && sky.level > 1) { sky.quality(sky.level - 1); slow = 0; } } step(dt); draw(); };
   const settle = () => { if (dead) return; boot = 1; aim(); Object.assign(S, T); drawT = 1; draw(); }; let wait = 0; const later = () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(() => { if (STILL || !on) settle(); }); };
   const go = () => { if (on || dead || STILL || !want || D.hidden) return; on = true; last = performance.now(); raf = requestAnimationFrame(loop); if (core && core.hold) core.hold(false); if (pcs) pcs.rest(false); }, halt = () => { on = false; if (pcs && !STILL) pcs.rest(true); cancelAnimationFrame(raf); raf = 0; if (core && core.hold) core.hold(true); };
   const vis = () => (D.hidden ? halt() : go()), size = () => { const w = wideNow(); if (w !== wide) { wide = w; base = 0; } tell(); aim(); hang(); paneKey = ''; later(); };
@@ -177,10 +177,10 @@ function mount(cv, opts = {}) {
   function build() {                                                  // the core of this look and, for October 7, its sky
   const mine = ++round, old = () => dead || mine !== round; coreBox.classList.remove('plain');
   if (first()) { import('./reactor-first.js?v=1').then((m) => { if (old()) return; core = m.mountFirst(coreBox, { still: STILL }); ready(); }).catch(() => { if (!old()) coreBox.classList.add('plain'); }); return; }
-  import('./reactor-scene.js?v=2').then((m) => { if (old()) return; sky = m.mountScene(view, coreBox); if (sky && !HOLD && Math.min(screen.width, screen.height) < 380) sky.quality(1); if (STILL || !on) later(); }).catch(() => { /* the flat sky stays */ });
-  import('../jarvis/core-visual.js?v=8').then((m) => {
+  import('./reactor-scene.js?v=3').then((m) => { if (old()) return; sky = m.mountScene(view, coreBox); if (sky && !HOLD && Math.min(screen.width, screen.height) < 380) sky.quality(1); if (STILL || !on) later(); }).catch(() => { /* the flat sky stays */ });
+  import('../jarvis/core-visual.js?v=9').then((m) => {
     if (old()) return;
-    core = m.mountCore(coreBox, { hud: true, design: design(), theme: THEME, effects: STILL ? 'off' : wide ? 'ultra' : 'high', adapt: !HOLD });      // ?gpu=1 holds the quality (tests, pictures)
+    core = m.mountCore(coreBox, { hud: true, design: design(), theme: THEME, effects: STILL ? 'off' : 'ultra', least: 'high', adapt: !HOLD });      // ?gpu=1 holds the quality (tests, pictures)
     ready();
   }).catch(() => { if (!old()) coreBox.classList.add('plain'); });
   }

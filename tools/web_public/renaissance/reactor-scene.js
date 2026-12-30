@@ -5,7 +5,7 @@
  *   mountScene(host, before) -> null (no WebGL2) | { canvas, lost, draw(o), quality(0..2), destroy() }
  *   draw({ w, h, x, y, r, hy, t, dt, lvl, fade, floor, hot, state })      all in CSS px: r = the globe's radius, hy = the floor's horizon */
 const TAU = Math.PI * 2, mixc = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-const INK = { violet: [.66, .36, 1], wire: [.76, .27, .98], pink: [.75, .15, .83], blue: [.34, .27, .98], rose: [.72, .26, .46], pale: [.96, .85, 1] }, RED = [1, .3, .43], THINK = [.42, .58, 1];
+const INK = { violet: [.55, .30, .92], wire: [.76, .30, .92], pink: [.62, .20, .76], blue: [.32, .24, .84], rose: [.56, .20, .40], pale: [.90, .82, 1] }, RED = [1, .3, .43], THINK = [.42, .58, 1];
 const HEAD = `#version 300 es
 precision highp float; uniform vec2 uV; uniform vec3 uC; uniform float uT, uD;      // screen in CSS px, globe centre + radius, seconds, pixel ratio
 const float TILT = .30, DIST = 5.6;
@@ -14,14 +14,14 @@ vec3 see(vec3 p){ float k = sqrt(DIST * DIST - 1.) / (DIST - p.z); return vec3(u
 vec4 clip(vec2 p){ return vec4(p.x / uV.x * 2. - 1., 1. - p.y / uV.y * 2., 0., 1.); }
 `;
 const FRAG = `#version 300 es
-precision highp float; in vec4 vC; in float vE, vW; out vec4 o; void main(){ float d = abs(vE), l = 1. - smoothstep(vW - .5, vW + .5, d), g = exp(-d * d * .09) * .2; o = vec4(vC.rgb * vC.a * (l + g), 0.); }`;
+precision highp float; in vec4 vC; in float vE, vW; out vec4 o; void main(){ float d = abs(vE), l = 1. - smoothstep(vW - .5, vW + .5, d), g = exp(-d * d * .16) * .10; o = vec4(vC.rgb * vC.a * (l + g), 0.); }`;
 const RIBBON = `void ribbon(vec2 a, vec2 b, vec4 ca, vec4 cb, float w){ vec2 d = b - a; float L = max(length(d), 1e-4); d /= L; vec2 n = vec2(-d.y, d.x); float r = 6.; vec2 q = (aQ.x < .5 ? a : b) + n * aQ.y * r; vE = aQ.y * r * uD; vW = w * uD; vC = aQ.x < .5 ? ca : cb; gl_Position = clip(q); }`;
 /** lines on and round the globe: k.x = 0 the globe, 1..3 an orbit, 4 an arc; k.y = brightness, k.z = place along the line 0..1, k.w = its own number */
 const LINE = HEAD + `in vec2 aQ; in vec3 aA, aB; in vec4 aK; uniform vec3 uMain, uAcc; uniform float uSpin, uL; out vec4 vC; out float vE, vW; ${RIBBON}
 vec4 ink(vec3 p, float z){ float rim = 1. - abs(z) * .75, back = z < 0. ? .42 : 1.; float k = aK.x;
-  if (k < .5) return vec4(uAcc, aK.y * back * (.42 + .95 * pow(rim, 3.)));
+  if (k < .5) return vec4(mix(uAcc, vec3(1.), .18 * pow(rim, 4.)), aK.y * back * (.40 + .50 * pow(rim, 3.)));
   float run = fract(aK.z - uT * (k > 3.5 ? .16 : k < 1.5 ? .11 : k < 2.5 ? -.08 : .06) + aK.w); if (k > 1.5 && k < 2.5) run = 1. - run;
-  return vec4(mix(uMain, vec3(1.), k > 3.5 ? .1 : .35 * pow(run, 10.)), aK.y * back * (.22 + 1.5 * pow(run, 9.))); }
+  return vec4(mix(uMain, vec3(1.), k > 3.5 ? .1 : .35 * pow(run, 10.)), aK.y * back * (.10 + 1.1 * pow(run, 9.))); }
 void main(){ float a = aK.x > .5 && aK.x < 3.5 ? 0. : uSpin; vec3 p = turn(aA, a), q = turn(aB, a); vec3 s = see(p), e = see(q); ribbon(s.xy, e.xy, ink(p, p.z), ink(q, q.z), .5); }`;
 const FLOOR = HEAD + `in vec2 aQ; in vec3 aA, aB; in vec4 aK; uniform vec3 uAcc, uF; uniform float uRun, uL; out vec4 vC; out float vE, vW; ${RIBBON}
 float hill(vec2 p){ return .03 * sin(p.x * 1.15 + p.y * .55) + .022 * sin(p.x * 2.1 - p.y * .8 + 1.7) + .02 * sin(p.y * 1.7 + p.x * .4) + .06 * uL * sin(p.y * 3. - uT * 5.); }
@@ -37,7 +37,7 @@ void main(){ vec2 p; float a = 1., s = aS.x, k = aK.x; vec3 c = uInk[int(aK.y + 
   vC = vec4(c * a, k); vS = aS.yz; gl_Position = clip(p); gl_PointSize = min(uMax, s * uD); }`;
 const DOTF = `#version 300 es
 precision highp float; in vec4 vC; in vec2 vS; out vec4 o; void main(){ float d = length(gl_PointCoord - .5) * 2., a; if (d > 1.) discard;
-  if (vC.a > 1.5 && vC.a < 2.5) { a = smoothstep(1., .86, d) * (.10 + .07 * smoothstep(.5, .9, d)); } else { float soft = pow(1. - d, 2.), hard = smoothstep(.55, .2, d) + soft * .5; a = mix(hard, soft * .62, clamp(vS.x * 1.6, 0., 1.)); }
+  if (vC.a > 1.5 && vC.a < 2.5) { a = smoothstep(1., .84, d) * (.13 + .06 * smoothstep(.5, .9, d)); } else { float soft = pow(1. - d, 2.), hard = smoothstep(.55, .2, d) + soft * .5; a = mix(hard, soft * .62, clamp(vS.x * 1.6, 0., 1.)); }
   o = vec4(vC.rgb * a, 0.); }`;
 
 export function mountScene(host, before) {
@@ -58,9 +58,9 @@ export function mountScene(host, before) {
   }
   function floor() { const d = []; for (let i = 0; i < 28; i++) for (let j = -30; j < 30; j++) d.push(j * .4, 1, 1 + i * .42, (j + 1) * .4, 1, 1 + i * .42, 0, .8, 0, 0); for (let i = -13; i <= 13; i++) for (let j = 0; j < 46; j++) d.push(i * .62, 0, .8 + j * .255, i * .62, 0, .8 + (j + 1) * .255, 0, i ? .6 : .9, 0, 0); return d; }
   function dots(city) {
-    const d = [], ink = () => [0, 0, 0, 1, 2, 2, 3, 3, 4][Math.floor(rnd() * 9)]; let one = 0;
-    for (let i = 0; i < 44; i++) d.push(rnd(), .02 + .86 * rnd(), .45 + .55 * rnd(), 18 + 58 * rnd() * rnd(), 0, rnd(), 2, [0, 0, 1, 3, 4][i % 5]); for (const c of city) d.push(...c, 5 + 4 * rnd(), .3, rnd(), 3, rnd() < .75 ? 0 : 4); one = d.length / 8;
-    const few = [], n = 3400; for (let i = 0; i < n; i++) { if (i % 5 === 0) { few.push(rnd(), rnd(), rnd(), 1.6 + 1.9 * rnd() * rnd(), .15, rnd(), 0, rnd() < .5 ? 4 : ink()); continue; } const side = rnd() < .5 ? -1 : 1, far = rnd(), x = side * (.86 + .34 * bell() + .25 * far * far), y = -.1 * side + .62 * bell() + .5 * far * far * side, soft = Math.pow(rnd(), 1.3); few.push(x, y, bell(), 2.4 + 17 * soft, soft, rnd(), 1, ink()); }
+    const d = [], ink = () => [0, 0, 0, 0, 1, 2, 2, 3, 3][Math.floor(rnd() * 9)]; let one = 0;
+    for (let i = 0; i < 54; i++) d.push(rnd(), .02 + .96 * rnd(), .5 + .5 * rnd(), 20 + 74 * rnd() * rnd(), 0, rnd(), 2, [0, 2, 1, 0, 1][i % 5]); for (const c of city) d.push(...c, 3 + 3 * rnd(), .3, rnd(), 3, rnd() < .75 ? 0 : 4); one = d.length / 8;
+    const few = [], n = 2600; for (let i = 0; i < n; i++) { if (i % 11 === 0) { few.push(rnd(), rnd(), rnd() * .7, 1.5 + 1.9 * rnd() * rnd(), .15, rnd(), 0, rnd() < .6 ? 4 : ink()); continue; } const side = rnd() < .5 ? -1 : 1, far = rnd(), x = side * (.86 + .34 * bell() + .25 * far * far), y = .28 * side + .52 * bell() - .3 * far * far, soft = .25 + .75 * Math.pow(rnd(), .9); few.push(x, y, bell(), 5 + 19 * soft * soft, soft, rnd(), 1, ink()); }
     return { d: d.concat(few), one, n };
   }
   function build() {
@@ -76,7 +76,7 @@ export function mountScene(host, before) {
       const think = o.state === 'think', k = 1 - Math.exp(-(o.dt || .03) * 6), red = o.state === 'listen' || o.state === 'alert'; spin += (o.dt || 0) * (.06 + (think ? .8 : 0) + .25 * o.lvl); run += (o.dt || 0) * (.35 + (think ? 5 : 0) + 1.2 * o.lvl);
       tone.a = mixc(tone.a, red ? RED : think ? THINK : INK.wire, o.dt ? k : 1); tone.m = mixc(tone.m, red ? RED : think ? THINK : INK.violet, o.dt ? k : 1);
       g.viewport(0, 0, W, H); g.clear(g.COLOR_BUFFER_BIT); const f = o.fade * (.9 + .25 * o.lvl), up = (c, m) => c.map((v) => v * m), use = (p) => { g.useProgram(p.p); g.uniform2f(p.u('uV'), o.w, o.h); g.uniform3f(p.u('uC'), o.x, o.y, o.r); g.uniform1f(p.u('uT'), o.t % 7200); g.uniform1f(p.u('uD'), dpr); g.uniform1f(p.u('uL'), o.lvl); };
-      const D = P.dots; use(D.p); g.uniform3fv(D.p.u('uInk[0]'), [INK.violet, INK.rose, INK.pink, INK.blue, INK.pale].flatMap((c) => up(red ? mixc(c, RED, .5) : think ? mixc(c, THINK, .45) : c, .3 + .7 * o.fade))); g.uniform1f(D.p.u('uSpin'), spin); g.uniform1f(D.p.u('uMax'), P.max); g.bindVertexArray(D.vao); g.drawArrays(g.POINTS, 0, D.one + Math.round(D.n * [.35, .7, 1][q]));
+      const D = P.dots; use(D.p); g.uniform3fv(D.p.u('uInk[0]'), [INK.violet, INK.rose, INK.pink, INK.blue, INK.pale].flatMap((c) => up(red ? mixc(c, RED, .5) : think ? mixc(c, THINK, .45) : c, .3 + .7 * o.fade))); g.uniform1f(D.p.u('uSpin'), spin); g.uniform1f(D.p.u('uMax'), P.max); g.bindVertexArray(D.vao); g.drawArrays(g.POINTS, 0, D.one + Math.round(D.n * [.7, 1, 1][q]));
       if (o.floor > .02) { const F = P.floor; use(F.p); g.uniform3fv(F.p.u('uAcc'), up(mixc(tone.a, tone.m, .35), (o.w > 1000 ? .5 : .95) * o.floor)); g.uniform3f(F.p.u('uF'), o.w / 2, o.hy, Math.max(520, o.h * .84)); g.uniform1f(F.p.u('uRun'), run); g.bindVertexArray(F.vao); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, F.n); }
       if (f > .02) { const L = P.line; use(L.p); g.uniform3fv(L.p.u('uMain'), up(tone.m, .9 * f)); g.uniform3fv(L.p.u('uAcc'), up(tone.a, (o.w > 1000 ? 1.25 : 1) * f)); g.uniform1f(L.p.u('uSpin'), spin); g.bindVertexArray(L.vao); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, L.n); }
       return true;

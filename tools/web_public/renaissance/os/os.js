@@ -3,7 +3,7 @@
   const agent = new URLSearchParams(location.search).get('a') || 'jarvis';
   const call = async (path, body) => {
     try {
-      const r = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Olympus': window.OLYMPUS }, body: JSON.stringify(body) } : {});
+      const r = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Olympus': window.OLYMPUS_KEY }, body: JSON.stringify(body) } : {});
       const a = await r.json(); if ((a.did || body?.tool) === 'room_open' && a.room) (window.DESK || desk)?.open(a.room);          // "open the planner" really opens it
       return a;
     } catch (e) { return { ok: false, off: true, say: 'Olympus is not answering on this computer. It starts again by itself; if not, open it once more.' }; }

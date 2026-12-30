@@ -130,7 +130,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if u.path == "/": return self.out(302, b"", "text/plain", Location="/renaissance/os/")
         code, kind, body = page(u.path)
         if code == 302: return self.out(302, b"", "text/plain", Location=kind + (f"?{u.query}" if u.query else ""))
-        if code == 200 and kind == "text/html": tag = f'<script>window.OLYMPUS="{TOKEN}"</script><script src="/renaissance/os/os.js" defer></script>'.encode(); i = body.lower().find(b"</head>"); body = body[:max(i, 0)] + tag + body[max(i, 0):]
+        if code == 200 and kind == "text/html": tag = f'<script>window.OLYMPUS_KEY="{TOKEN}"</script><script src="/renaissance/os/os.js" defer></script>'.encode(); i = body.lower().find(b"</head>"); body = body[:max(i, 0)] + tag + body[max(i, 0):]
         self.out(code, body, kind + ("; charset=utf-8" if kind.startswith("text/") or kind.endswith(("javascript", "json")) else ""))
     do_HEAD = do_GET
     def do_POST(self):
