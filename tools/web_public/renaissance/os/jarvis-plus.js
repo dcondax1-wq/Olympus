@@ -52,7 +52,10 @@ const firstWords = (t, n = 420) => { const s = String(t || ''); if (s.length <= 
 export function mount(room, OS) {
   const J = window.JARVIS_SMART; if (!J) { return new Promise((ok) => addEventListener('jarvis:smart', () => ok(mount(room, OS)), { once: true })); } if (J.plus) return J.plus;
   const here = OS.phone ? 'phone' : 'computer', page = J.ask.bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
-  let by = 'core', held = null, extra = null, stopNow = null, ear = null;
+  let by = 'core', held = null, extra = null, stopNow = null, ear = null, soon = 0;
+  /** his Planner and the engine keep ONE list: joined when JARVIS starts and after every answer of the engine (today.js: sync) */
+  const lists = (ms) => { clearTimeout(soon); soon = setTimeout(() => import('./today.js?v=2').then((m) => m.sync(OS)).catch(() => { /* the next answer joins them */ }), ms); };
+  lists(300); if (OS.phone) setTimeout(() => import('./paper.js?v=1').catch(() => {}), 9000);          // the paper's page is here too when there is no signal later
   /** the core's answer in the page's own shape (docs/JARVIS_FULL.md "A reply") */
   const all = (r) => (r.paper && r.detail ? r.detail.split('\n\n')[0] : r.aloud && r.detail) || r.say, shape = (r) => { const own = r.opinion && r.opinion.answer, text = own || all(r) || 'Done.'; extra = r; return { text, say: r.read === true ? text : firstWords(own || r.say || text), intent: 'core_' + (r.route || 'tool'), src: 'core', from: r.from || r.source || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined, quiet: r.quiet || '', lang: r.lang || '' }; };
   const plain = (text, intent = 'core') => ({ text, say: text, intent, src: 'core', links: [], private: true });
@@ -63,6 +66,7 @@ export function mount(room, OS) {
   async function core(q, send) {
     const has = !!((J.status() || {}).smart || {}).active, r = send ? await run('ask_anything', { question: q, page_key: has, send: true }) : await run(null, q); r.tool = r.tool || r.did;
     if (r.can_send) return hold(r.say, () => core(q, true));
+    if (r.ok) lists(400);
     if (r.approval) return hold(`${all(r)} OK?`, async () => shape(await OS.post('approve', { id: r.approval, yes: true })), `${r.say} OK?`);
     if (r.off || r.route === 'none' || r.route === 'page') return { miss: r.say || `The brain on this ${here} is not answering.`, asked: !!(r.tried || []).length, taps: r.route === 'none' && (r.sources || []).length ? r : null };
     return shape(r);
