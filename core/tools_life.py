@@ -211,7 +211,8 @@ def meals_find(ctx, have="", without=""):
 @tool("shopping_make", "A shopping list from the planned meals, without what is there", PLAN, "write", {"extra": T}, hear=[r"^(?:make|write|prepare|give me) (?:me )?(?:a |my |the )?shopping list(?: (?:from|for) (?:my |the |these )?(?:meals?|meal plan|week|recipes))?(?: (?:with|and add|plus) (?P<extra>.+?))?$", r"^what (?:do i|should i) (?:need to )?(?:buy|shop)(?: for (?:the |these |my )?meals)?$"])
 def shopping_make(ctx, extra=""):
     p = next(iter(store.find("meals", limit=1)), None); L = [tuple(x) for m in (p or {}).get("meals", []) for x in m["needs"]] + (amounts(extra) if extra else [])
-    if not L: raise Refused("There is no meal plan yet. Say: plan my meals.", "bad_input")
+    if not L and next(iter(store.find("list", "shopping", limit=1)), None): return tools.TOOLS["list_read"]["fn"](ctx, "shopping")                 # no meal plan, but he keeps a list by hand
+    if not L: raise Refused("There is no meal plan yet, and nothing on your shopping list. Say: plan my meals, or: put milk on my shopping list.", "bad_input")
     need = {}; [need.setdefault(f, {}).setdefault(u, []).append(q) for f, q, u in L]; home = {}; [home.setdefault(x["title"], {}).__setitem__(x["unit"], x["qty"]) for x in store.find("pantry", limit=500)]; out, odd, ask = [], [], []
     for f, U in sorted(need.items()):
         for u, Q in U.items():
