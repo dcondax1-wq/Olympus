@@ -21,6 +21,7 @@
     desk.follow(window); addEventListener('hashchange', () => desk.follow(window));
     addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); desk.search(); } });
   }
+  const j = document.createElement('script'); j.src = new URL('journal.js?v=1', document.currentScript ? document.currentScript.src : location.origin + '/renaissance/os/os.js').href; j.async = true; document.head.append(j);          // what he does here goes into his Obsidian notes
   const room = document.getElementById('jhud');
   if (room) import('./jarvis-plus.js').then((m) => m.mount(window.JHOME, OS)).catch(() => { /* the JARVIS page works without it */ });
 })();

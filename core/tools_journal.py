@@ -1,7 +1,7 @@
 """The notes as tools: on / off, pause, "don't write that down", what the dashboards did, a whole note, and the work he mentioned and nobody finished.
 The writing itself is core/journal.py. start(stop) is called once by server.serve()."""
 import datetime as dt, json, re, time
-from . import journal as J, missions, store
+from . import journal as J, missions, store, tools
 from .tools import Refused, tool
 
 G, T = "Missions and memory", lambda n: {"type": "string", "maxLength": n}
@@ -34,11 +34,18 @@ def journal_forget(ctx):
 @tool("journal_add", "Write down what you did on a dashboard", G, "write", {"items": {"type": "array"}}, need=["items"])
 def journal_add(ctx, items):
     """from renaissance/os/journal.js: [{id, at (ms), app, say, answer?}]. Returns the ids that are safe here, so the page can let go of them"""
-    ok = []
+    ok, said, tasks = [], {c.get("text") for c in store.find("chat", limit=40) if c["made"] > time.time() - 900}, None
     for x in items[:300]:
         if not isinstance(x, dict) or not re.fullmatch(r"[a-z0-9]{6,12}", str(x.get("id"))) or not str(x.get("say") or "").strip(): continue
         a, at = str(x.get("answer") or ""), float(x["at"]) / 1000 if isinstance(x.get("at"), (int, float)) and 1.6e12 < x["at"] < time.time() * 1000 + 6e5 else time.time()
-        J.line(str(x["say"])[:4000], str(x.get("app") or "Olympus")[:40], "pages", at, x["id"], a[:20000], f"> {x['say']}\n\n{a}" if len(a) > 600 else "", str(x["say"])[:90]); ok.append(x["id"])
+        ok.append(x["id"]); say, app = str(x["say"]), str(x.get("app") or "Olympus")
+        if app == "You to JARVIS":
+            if store.clean(say) in said: continue                                                                                          # it went through this core: it is written from there
+            if tools.match(say) == ("journal_forget", {}): J.flush(); J.forget_last(); continue
+        if app == "Planner" and (t := re.match(r"(?:Done|Open again|New task|Task changed|Removed task): ([^,]+)", say)):                   # what JARVIS did to a task is written from its record; the page only copied it
+            tasks = tasks if tasks is not None else {str(d.get("title")).split(",")[0] for d in store.find("task", limit=500) if d["by"] != "owner" and d["at"] > time.time() - 900}
+            if t[1] in tasks: continue
+        J.line(say[:4000], str(x.get("app") or "Olympus")[:40], "talk" if app == "You to JARVIS" else "pages", at, x["id"], a[:20000], f"> {x['say']}\n\n{a}" if len(a) > 600 else "", say[:90])
     J.flush(); return {"say": f"{len(ok)} written down.", "ids": ok}
 
 

@@ -318,6 +318,7 @@ def gather():
             V = [*({"at": h["at"], "by": h["by"], "d": json.loads(h["data"])} for h in H[r["id"]]), {"at": r["at"], "by": r["by"], "d": d}]
             for i, x in enumerate(V):
                 if x["at"] <= cur - 5 or r["gone"] and i == len(V) - 1 and i: continue
+                if k == "task" and x["d"].get("pid") and x["by"] == "owner": continue             # what he did in the Planner himself is written by that page (os/journal.js)
                 if say := change(k, x["d"], V[i - 1]["d"] if i else None):
                     long = str(x["d"].get("text") or x["d"].get("body") or ""); found.append(dict(id=key(r["id"], x["at"]), at=x["at"], kind=GROUP[k], who=WHO.get(x["by"], str(x["by"]).capitalize() or "Olympus"), say=say, long=long if len(long) > 400 else "", title=title(x["d"]), of=(k, bool(i))))
             if r["gone"] and r["gone"] > cur - 5: found.append(dict(id=key(r["id"], "gone", r["gone"]), at=r["gone"], kind=GROUP[k], who="Olympus", say=f"Removed: {text.oneline(title(d), 160)}"))

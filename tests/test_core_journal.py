@@ -65,6 +65,12 @@ class Journal(unittest.TestCase):
     def test_from_the_dashboards(self):
         x = {"id": "page12345", "at": time.time() * 1000, "app": "Planner", "say": "Task done: Water the plants"}; self.assertEqual(["page12345"], run("journal_add", items=[x, {"id": "../x", "say": "bad"}, 7])["ids"]); run("journal_add", items=[x]); self.assertEqual(1, self.day().count("Water the plants")); self.assertIn("**Planner:**", self.day())
         run("journal_forget"); run("journal_add", items=[x]); self.assertNotIn("Water the plants", self.day())
+    def test_one_line_for_what_page_and_core_both_saw(self):
+        page = lambda id, app, say, a="": run("journal_add", items=[{"id": id, "at": time.time() * 1000, "app": app, "say": say, "answer": a}]); chat("What is on today?", "Two tasks."); page("dup000001", "You to JARVIS", "What is on today?", "Two tasks."); page("dup000002", "You to JARVIS", "Asked on the page only", "Fine.")
+        t = store.put("task", {"title": "Pick photos", "status": "open"}, by="jarvis"); page("dup000003", "Planner", "New task: Pick photos, 2026-12-31"); self.go(); store.put("task", {"status": "done", "pid": "p1"}, id=t["id"], by="owner"); page("dup000004", "Planner", "Done: Pick photos")
+        store.put("task", {"title": "Mine", "status": "open", "pid": "p2"}, source="Planner", by="owner"); page("dup000005", "Planner", "New task: Mine"); u = store.put("task", {"title": "Mine too", "status": "open", "pid": "p3"}, source="Planner", by="owner"); self.go(); time.sleep(.01); store.put("task", {"status": "done"}, id=u["id"], by="jarvis"); self.go(); s = self.day()
+        for x in ("What is on today?", "Asked on the page only", "New task: Pick photos", "Done: Pick photos", "New task: Mine", "Done: Mine too"): self.assertEqual(1, s.count(x + " ") + s.count(x + ","), x + s)
+        page("dup000006", "You to JARVIS", "don't write that down", "Taken out."); self.assertNotIn("don't write", self.day())
     def test_work_found(self):
         old = time.time() - 3 * 86400
         def said(s, t, id): J.line(s, "You to JARVIS", "talk", t, id)
