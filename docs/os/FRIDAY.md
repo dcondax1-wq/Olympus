@@ -37,7 +37,26 @@ Records and checks need plain Python. Replays also need `pandas` and `data/NQ_*.
 | Own fills | $0.02 off | none worse | accepted |
 | One more tick of cost | $25.98 off | one worse | rejected |
 
-51 of the 53 cases are Kalshi paper bets, which the change must not touch. Only two are futures: the proof is exact, but thin.
+51 of the 53 cases are Kalshi paper bets, which the change must not touch. Only two are futures: the proof is exact, but thin. So the untidy cases were added as samples.
+
+### What is booked when fills are untidy (samples)
+The real booking code of three lanes (LiveBot's ATLAS lane, AccountB, extra accounts) on the real order code and its stand-in broker, 2 micros. All three lanes book the same. Zlarior's own trades use the same function. `friday/patches/test_booking_cases.py`
+
+| Case | Booked | Broker paid | Mark |
+|---|---|---|---|
+| 1. Entry fills in two parts | -$228.80 | -$228.80 | fills |
+| 1b. The second part never fills | -$112.40 for 1 micro | -$112.40 | fills |
+| 2. Stop fills in two parts | -$232.28 | -$232.30 | fills |
+| 2b. One at the target, one at the stop | +$526.68 | +$526.70 | fills |
+| 3. Closed by hand | -$111.80, the market when seen | -$91.80 | mark (estimate) |
+| **4. Exit booked before the bot has read the stop's fill** | **-$171.80, the strategy's number** | **-$224.80** | **model** |
+| **4b. The bot closes at the market itself** | **-$171.80, the strategy's number** | **-$191.80** | **model** |
+| 5. Restart before the fill, during it, or before the booking | -$224.80 | -$224.80 | fills |
+
+* **Case 4 is never corrected.** The order code retires the trade without an exit price, so the row stays "model". It is no worse than today. The order code reads fills once per round before the lanes book, so 4 needs a fill in the seconds between. 4b is every exit the bot makes itself (time, cut): there the patch does not help.
+* The account's balance is still read from NinjaTrader at 18:00 ET. Only the trade's row stays wrong.
+* Case 3 is today's hand-close code, unchanged. On a real account it reads NinjaTrader's own dollars first; the simulated account has none.
+* Case 5: the order code restores itself from its own file. The lane's open trade was handed back by the test, so the lane's own restore is not proven here.
 
 ## System map
 The full map is `friday/map.json`, on the screen under each bot.
@@ -61,11 +80,12 @@ The way of a trade: price bars -> strategy -> guards and size -> `engine/ninjatr
 | 2 | **PC silent since Mon Dec 28, 03:56 ET.** On Dec 22 it also stopped, at 03:57 | unknown cause | PC on, then read its logs 03:55 to 04:15 ET of both days |
 | 3 | **Booking fault** | patch and test ready | lead, on the PC, after hours and flat |
 | 4 | **Real trades missing from our record:** balances moved up to $1,648 more than the recorded trades (50K), also 25K #2, ATLAS funded and Rapid #2 | needs data | `python tools/data_pull.py --latest` once the PC is back, then "check trading" |
-| 5 | **Trading page file** adds the test account's $1,623 to funded ATLAS: +$1,534 shown, -$89 by its own trades | patch and test ready: `funded_split.patch` | lead, site only. Which pages show the sum was not checked |
-| 6 | Why the 50K paid 14 points more | open | the PC's order log of Dec 22, 04:10 ET |
-| 7 | 24 signals not traded, no reason on file | open | PC day folders |
-| 8 | Price files end Wed Dec 23 | follows 2 | |
-| 9 | Live quote route of the phone chart | not verified | only the PC can switch it on or show it |
+| 5 | **Trading page file** added the test account's $1,623 to funded ATLAS | **repaired** in 274d46a9: -$89.01 over 9 trades | done |
+| 6 | **Exits the bot makes itself book the strategy's number** (case 4b), and a late stop fill is never corrected (case 4) | open, not in the patch | later: keep the exit fill when the order code closes, then correct the row |
+| 7 | Why the 50K paid 14 points more | open | the PC's order log of Dec 22, 04:10 ET |
+| 8 | 24 signals not traded, no reason on file | open | PC day folders |
+| 9 | Price files end Wed Dec 23 | follows 2 | |
+| 10 | Live quote route of the phone chart | not verified | only the PC can switch it on or show it |
 
 ## What the numbers rest on
 * **Real records:** trades, balances, held-back signals, Kalshi ledgers, price bars, the incident, the two experiments on it.

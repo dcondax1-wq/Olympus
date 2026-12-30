@@ -51,7 +51,7 @@ index 0b64f6d6..19782285 100644
      return NOTE[src] if reason == "HAND CLOSE" or src != "fill" else NOTE_BRACKET
  
 diff --git a/engine/live.py b/engine/live.py
-index db5d69cd..ce0706fd 100644
+index db5d69cd..51c0d96f 100644
 --- a/engine/live.py
 +++ b/engine/live.py
 @@ -1212,7 +1212,8 @@ class LiveBot:
@@ -77,16 +77,43 @@ index db5d69cd..ce0706fd 100644
                                   "exit_t": tr.get("exit_t"), "src": k, "strategy": pv.get("short"), **self._combo_tags(pv)})
                  self._open_routed, self._open_src = None, None
                  self._push_second_outcome(pv, reason, pnl, tr.get("exit_t"), q)
+@@ -4089,12 +4092,13 @@ class LiveBot:
+                 # an entry never routed / never placed had no position of ours: $0 on the eval (was the model's P&L: a
+                 # missed 08:37 BE trade booked +$0.10 on the 50K at 23:08 ET 2026-10-26)
+                 pnl_x = self._routed_pnl(tr, qty) if routed else 0.0
++                from . import hand_truth as _ht
+                 q_add = self._adds_qty(tr["entry_t"])          # LIT scale_in: the adds routed to this position
+                 if self.cfg["adapter"] == "paper" or tr["exit_reason"] == "TIME" or getattr(self.adapter, "route_all_exits", False):
+                     # brackets handle stop/target at the broker; the bot only flattens on time exits (adapters with
+                     # route_all_exits also get TIME STOP / giveback / news exits, and a harmless sync flatten after a bracket fill)
+                     self._route({"sym": sym, "side": "exit", "qty": qty + q_add, "reason": tr["exit_reason"], "pnl": pnl_x,
+-                                 "entry_t": tr["entry_t"], "exit_t": tr["exit_t"]})
++                                 "pnl_basis": _ht.booked(self.adapter, tr["entry_t"], pnl_x)[1], "entry_t": tr["entry_t"], "exit_t": tr["exit_t"]})
+                 if routed:
+                     self._remember(tr, sym)      # every completed routed trade feeds the persistent memory
+                     self._journal(tr, qty)       # and the LIT learning loop's journal (data/lit_journal.jsonl)
 diff --git a/engine/multi_account.py b/engine/multi_account.py
-index c8800c14..32fab840 100644
+index c8800c14..ae10dcd7 100644
 --- a/engine/multi_account.py
 +++ b/engine/multi_account.py
-@@ -1320,6 +1320,8 @@ class Account:
+@@ -1313,16 +1313,18 @@ class Account:
+                 from . import lit as _lit
+                 from .sizing import LIVE_COMM     # the live commission (tr from engine/lit_live carries it as comm_rt)
+                 pnl = round(qty * (float(tr["pts"]) * _lit.PV - float(tr.get("comm_rt", LIVE_COMM))), 2)
+-            bk = self.bank.pop(int(tr["entry_t"]), None)
++            bk, basis = self.bank.pop(int(tr["entry_t"]), None), "model"
+             if bk is not None:                                  # the Rapid 25K option: the broker's limit at the room
+                 from . import rapid as _rp
+                 from .sizing import LIVE_COMM
                  pnl, hit = _rp.bank_pnl(bk, qty, tr.get("mfe"), tr.get("risk_pts"), pnl, comm=float(tr.get("comm_rt", LIVE_COMM)))
                  why = "BANK (best-day room)" if hit else tr["exit_reason"]
              else:
 +                from . import hand_truth as _ht
-+                pnl, _ = _ht.booked(self.adapter, tr["entry_t"], pnl)     # this account's own fills when both are known
++                pnl, basis = _ht.booked(self.adapter, tr["entry_t"], pnl)     # this account's own fills when both are known
                  why = tr["exit_reason"]
              if self.spec["adapter"] == "paper" or tr["exit_reason"] == "TIME" or getattr(self.adapter, "route_all_exits", False):
-                 self.route({"sym": sym, "side": "exit", "qty": qty, "reason": why, "pnl": pnl if routed else 0.0,
+-                self.route({"sym": sym, "side": "exit", "qty": qty, "reason": why, "pnl": pnl if routed else 0.0,
++                self.route({"sym": sym, "side": "exit", "qty": qty, "reason": why, "pnl": pnl if routed else 0.0, "pnl_basis": basis,
+                             "entry_t": tr["entry_t"], "exit_t": tr["exit_t"]})
+             if routed:
+                 self._close(tr["entry_t"], tr["exit_t"], pnl, now, why)
