@@ -1,7 +1,7 @@
 """python3 -m unittest tests.test_core_server   (the address, the token, the pages, a sentence in and out)"""
 import json, os, pathlib, tempfile, threading, time, unittest, urllib.error, urllib.request
 os.environ["OLYMPUS_HOME"] = tempfile.mkdtemp(); T = pathlib.Path(tempfile.mkdtemp()); os.environ["OLYMPUS_SITE"] = str(T)
-(T / "renaissance").mkdir(); (T / "renaissance/home.html").write_text("<html><head><title>x</title></head><body>hi</body></html>"); (T / "renaissance/sw.js").write_text("x"); (T.parent / "secret.txt").write_text("no")
+(T / "renaissance/os").mkdir(parents=True); (T / "renaissance/os/index.html").write_text("<html><head><title>x</title></head><body>hi</body></html>"); (T / "renaissance/sw.js").write_text("x"); (T.parent / "secret.txt").write_text("no")
 from core import missions, server, store, tools
 MOVED = []
 @tools.tool("y_move", "Move a file", "Mac and Olympus", "ask", hear=[r"move the test file"])
