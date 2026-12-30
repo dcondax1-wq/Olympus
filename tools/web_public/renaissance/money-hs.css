@@ -67,7 +67,7 @@ html[data-hs="money"] .mo-when { padding-top: 24px; }
 .mo-f > .hs-fold { border-top: 1px solid var(--hs-line); padding-bottom: 0; } .mo-f:first-child > .hs-fold, .hs-h + .mo-f > .hs-fold { border-top: 0; }
 .mo-f > .hs-fold[open] { padding-bottom: 20px; }
 .mo-f h3 { margin: 0; flex: none; font: 500 17px/1.3 var(--hs-font); letter-spacing: -.01em; }
-.mo-f .hs-fold > summary > small { text-align: right; overflow-wrap: anywhere; }
+.mo-f .hs-fold > summary > small { flex: none; text-align: right; white-space: nowrap; } .mo-f .hs-fold > summary > #kN { flex: 0 1 auto; white-space: normal; text-wrap: balance; } .mo-f .hs-fold > summary { padding-top: 7px; padding-bottom: 7px; } .mo-f .hs-fold > summary > h3 { flex: 0 1 auto; min-width: 0; white-space: normal; }
 .mo-f.has-plus > .hs-fold > summary { padding-right: 52px; }
 .mo-plus { position: absolute; right: -10px; top: 8px; z-index: 1; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--hs-acc); }
 .mo-plus svg { width: 24px; height: 24px; } .mo-plus:active { transform: scale(.9); }
