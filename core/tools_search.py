@@ -16,12 +16,14 @@ def past(new=None):
     """his last 20 searches; in a temporary conversation only in memory"""
     if new is not None: context.keep(searches=new) if context.temporary() else store.meta("searches", new)
     return new if new is not None else (context.talk().get("searches") or []) if context.temporary() else store.meta("searches") or []
+AKA = {"mail": "thread", "mails": "thread", "email": "thread", "message": "thread", "conversation": "thread", "person": "contact", "people": "contact", "meeting": "event", "appointment": "event", "document": "file", "files": "file", "fact": "memory", "tasks": "task", "calls": "call", "notes": "note"}
 def run(f, limit=30, note=True):
     """one search with its filters, remembered so he can open it again"""
     g = dict(f); only, words = scope(); g = {**only, **g}
     if g.get("who") and not isinstance(g["who"], dict): g["who"] = one("contact", g["who"], "who")
-    k = g.get("kind"); g["kind"] = tuple(k.split(",")) if isinstance(k, str) and "," in k else k
+    k = g.get("kind"); k = [AKA.get(x.strip().lower(), x.strip()) for x in k.split(",")] if isinstance(k, str) else k; g["kind"] = (tuple(k) if len(k) > 1 else k[0]) if isinstance(k, list) else k
     H, notes = S.search(limit=limit, **g)
+    if not H and g.get("who"): H, notes = S.search(limit=limit, **{**g, "who": None, "q": f"{g['who']['name']} {g.get('q') or ''}".strip()}); notes = [*notes, f"Nothing {g['who']['name']} wrote; this is what names them."] if H else notes
     if note: past(([{"f": {**f, **({"who": g["who"]["id"]} if g.get("who") else {})}, "only": only, "say": context.talk().get("words") or f.get("q", ""), "at": time.time(), "ids": [h["id"] for h in H]}] + past())[:20])
     return H, notes + ([f"Only {words}."] if words else []), g
 
@@ -210,8 +212,7 @@ def search_clean(ctx):
     for w in store.find("saved_search", limit=200):
         if hit := set(w["seen"]) & bad: n += len(hit); store.put("saved_search", {"seen": [i for i in w["seen"] if i not in bad]}, id=w["id"], keep=False)
     past([{**s, "ids": [i for i in s["ids"] if i not in bad]} for s in past()]); t = context.talk(); context.keep(things=[x for x in t["things"] if x.get("id") not in bad], lists=[[x for x in L if x.get("id") not in bad] for L in t["lists"]])
-    for i in bad:
-        with store.db() as c: c.execute("DELETE FROM words WHERE id=?", (i,))
+    for i in bad: store.unlist(i)
     return {"say": f"{_n(len(bad), 'result')} of disconnected places no longer show{'s' * (len(bad) == 1)} up, also not in saved searches." if bad else "Nothing from a disconnected place is left in the search.", "removed": len(bad), "saved": n}
 
 

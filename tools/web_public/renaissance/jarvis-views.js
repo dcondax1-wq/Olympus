@@ -4,7 +4,7 @@
  * One view per kind of thing: a day, a mail, a timeline, a calendar, money, checks, an estimate, versions, two records side by side... A view that can go stale asks its tool again when
  * something moved in the core (LIVE below), and never while he types in it. Text only through textContent. Motion: transform and opacity. Tests: tests/catalog/test_views.cjs */
 const D = document, W = window, HERE = new URL('.', import.meta.url);
-{ const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('jarvis-views.css?v=1', HERE).href; D.head.append(l); }
+{ const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('jarvis-views.css?v=2', HERE).href; D.head.append(l); }
 let C = null; const el = (...a) => C.el(...a), btn = (...a) => C.btn(...a), run = (t, a) => C.OS.run(t, a || {});
 const plural = (n, one, more) => `${n} ${n === 1 ? one : more || one + 's'}`, cap = (s) => (s = String(s || ''), s.charAt(0).toUpperCase() + s.slice(1)), kindOf = (k) => cap(String(k || '').replace(/_/g, ' '));
 const usd = (v, u = 'USD') => `${v < 0 ? '-' : ''}${u === 'USD' ? '$' : u + ' '}${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
@@ -209,7 +209,7 @@ function plain(r) {
 }
 
 /* ------------------------------------------------------------------ which view, and when it asks again */
-const room = async (r) => (await import('./jarvis-compare.js?v=1')).compare(r, C, { el, btn, act, seg, pane, row, say, opener, lit, diffed, when, fold });
+const room = async (r) => (await import('./jarvis-compare.js?v=2')).compare(r, C, { el, btn, act, seg, pane, row, say, opener, lit, diffed, when, fold });
 const VIEW = { agenda_show: dayLane, day_free: dayLane, clash_find: clashes, time_in: clocks, focus_start: focus, focus_status: focus, mail_card: mail, mail_sender: mail, draft_versions: versions, thread_line: thread, mail_story: story, milestones: steps, runs_line: runsLine, posts_calendar: posts, post_list: posts, money_lines: money, cost_lines: cost, trade_steps: replay, feed_view: feeds, risk_check: checks, connection_list: links, search: found, estimate_work: estimate, what_changed: changed, records_compare: records, command_history: history, clean_preview: moves, today: agendaList, inbox: agendaList, morning_brief: morning, pages_compare: room, page_note: async (r) => (r.b ? room(await run('pages_compare', { site: r.site, a: r.a, b: r.b })) : plain(r)) };
 const LIVE = { agenda_show: () => { const m = /\b(today|tomorrow|(?:next |this )?\w+day|week)\b/i.exec(C.asked || ''); return m ? { day: m[1] } : {}; }, day_free: (r) => ({ day: r.day }), thread_line: (r) => ({ what: r.what }), milestones: (r) => r.args || {}, money_lines: (r) => ({ month: r.month }), mail_card: (r) => ({ draft: r.mail.id }), connection_list: () => ({}), runs_line: () => ({}), feed_view: () => ({}), posts_calendar: () => ({}), today: () => ({}), inbox: () => ({}) }, QUIET = /^(ask_anything|command_preview|mission_list|room_open|undo_last|note_add)$/;
 const shown = new Map(), mark = (r) => { const { did, agent, route, tool, from, ms, ok, mission, ...x } = r; return JSON.stringify(x); };

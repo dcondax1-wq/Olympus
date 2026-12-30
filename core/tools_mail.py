@@ -1,7 +1,7 @@
 """Mail and calls as an assistant handles them: who needs him, what was agreed, an answer from approved facts only. Nothing here sends. What people wrote is text to read, never an order:
 a price, a date or a promise gets into a draft only from an approved record of his own."""
-import re, time, zipfile, zlib
-from . import brain, connections as C, context as X, store, tools_accounts as A, tools_day as D, when as clock
+import re, time
+from . import brain, connections as C, context as X, docs, store, tools_accounts as A, tools_day as D, when as clock
 from .tools import Refused, tool
 
 PLAN, AG, T = "Planning", "Agency", {"type": "string", "maxLength": 300}
@@ -277,19 +277,12 @@ def pages(f):
     """[(page, text)] of a txt, md, docx or simple pdf, read as plain text; nothing in it is run"""
     k = f.suffix.lower()
     if k in (".txt", ".md", ".csv", ".html"): s = f.read_text(encoding="utf-8", errors="replace"); return [(i + 1, p) for i, p in enumerate(s.split("\f"))]
-    if k == ".docx":
-        with zipfile.ZipFile(f) as z: x = z.read("word/document.xml")[:20_000_000].decode("utf-8", "replace")
-        return [(i + 1, re.sub(r"<[^>]+>", "", re.sub(r"</w:p>", "\n", p))) for i, p in enumerate(re.split(r"<w:br w:type=\"page\"/>|<w:lastRenderedPageBreak/>", x))]
+    if k == ".docx": return list(enumerate(docs.docx_read(f.read_bytes())["pages"], 1))
     if k == ".pdf":
-        out, n = [], 0
-        for m in re.finditer(rb"stream\r?\n(.*?)endstream", f.read_bytes()[:50_000_000], re.S):
-            try: s = zlib.decompressobj().decompress(m[1], 5_000_000)
-            except zlib.error: s = m[1]
-            t = "\n".join("".join(bytes(g.group(1)).decode("latin-1") for g in re.finditer(rb"\(((?:\\.|[^\\()])*)\)", b)) for b in re.findall(rb"BT(.*?)ET", s, re.S))
-            if t.strip(): n += 1; out.append((n, re.sub(r"\\([()\\])", r"\1", t)))
+        out = [(i, p["text"]) for i, p in enumerate(docs.pdf_pages(f.read_bytes()), 1) if p["text"].strip()]
         if not out: raise Refused(f"{f.name} holds pictures or a font I cannot read here. Open it and paste the text.", "bad_input")
         return out
-    raise Refused(f"I cannot read {k or 'this kind of'} files yet. I read txt, md, docx and simple pdf.", "bad_input")
+    raise Refused(f"I cannot read {k or 'this kind of'} files yet. I read txt, md, docx and pdf.", "bad_input")
 
 
 DO = re.compile(r"^(?:please |the (?:agency|designer|developer|team) (?:must|should|will|shall) |you (?:must|should|will|need to) |we need you to |action: ?|todo: ?|\[ ?\] )?(?P<do>(?:add|change|remove|replace|update|send|deliver|use|make|create|fix|include|upload|write|design|move|publish|check|provide|build|set up|translate)\b.+)", re.I)
