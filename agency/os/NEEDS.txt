@@ -1,0 +1,30 @@
+# What EDITH opens outside agency/os and core: one path or folder/ per line, read by the Mac installer. About 9 MB.
+# County lists: only the four inside his 35 miles (4.9 MB). Four more exist (7 MB); a wider area needs them too.
+# Never here: the private do-not-contact lists. They go by hand from the PC into $OLYMPUS_HOME/stop-lists/.
+agency/__init__.py
+agency/audit.py
+agency/autopilot/__init__.py
+agency/autopilot/core.py
+agency/bot.py
+agency/categories.py
+agency/config.example.json
+agency/config.py
+agency/focus.json
+agency/focus.py
+agency/hours.py
+agency/leads.py
+agency/leadsfile.py
+agency/nightly/__init__.py
+agency/nightly/proof.py
+agency/osm.py
+agency/pricebook.json
+agency/public.py
+agency/redesign_score.py
+research/web_leads/counties/baltimore-county.json
+research/web_leads/counties/carroll-county.json
+research/web_leads/counties/howard-county.json
+research/web_leads/counties/montgomery-county.json
+tools/web_public/agency/leads/checked.json
+tools/web_public/agency/leads/leads.json
+tools/web_public/agency/leads/towns/
+tools/web_public/agency/showcase/brand.json

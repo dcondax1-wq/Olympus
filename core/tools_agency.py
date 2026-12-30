@@ -89,7 +89,9 @@ def mail_queue(ctx): q = mail.queue(); n = sum(d["status"] == "ready" for d in q
 
 @tool("mail_write", "Write or change the email draft for a business", "Agency", "write", {"lead": T, "subject": {**T, "maxLength": 120}, "text": {**T, "maxLength": 3000}}, need=["lead"], hear=[r"^(?:write|draft) (?:an |the )?e?-?mail (?:to|for) (?P<lead>.+)"])
 def mail_write(ctx, lead, subject="", text=""):
-    x = pick("lead", lead); step = next((k for k in mail.STEPS[::-1] if any(d["step"] == k for d in store.linked(x["id"], "for", "draft") if d.get("step"))), "first"); d = mail.write(x["id"], step, subject or None, text or None, by="owner" if ctx["agent"] == "owner" else leads.WHO)
+    x = pick("lead", lead); step = next((k for k in mail.STEPS[::-1] if any(d["step"] == k for d in store.linked(x["id"], "for", "draft") if d.get("step"))), "first")
+    try: d = mail.write(x["id"], step, subject or None, text or None, by="owner" if ctx["agent"] == "owner" else leads.WHO)
+    except mail.Held as e: raise Refused(f"No email is written: {e}.", "not_ready")
     if not d: raise Refused(f"There is nothing proven to write to {x['name']} about.", "not_ready")
     return {"say": f"Draft for {x['name']}: " + ("ready for your yes." if d["status"] == "ready" else f"{d['status']}. " + "; ".join(d["why"]) + "."), "draft": card(d)}
 
@@ -110,7 +112,7 @@ def mail_approve(ctx, draft, stamp):
 
 @tool("mail_sent", "You sent an approved email yourself: note it and plan the follow-up", "Agency", "write", {"draft": T}, need=["draft"], hear=[r"^i(?: have|'ve)? sent (?:the )?(?:e?-?mail|draft) (?:to|for) (?P<draft>.+)"])
 def mail_sent(ctx, draft):
-    d = pick("draft", draft)
+    d = mail.check(pick("draft", draft))
     if d["status"] != "approved" and not (d["step"] == "reply" and d["status"] == "blocked"): raise Refused("Say yes to this email first.", "not_ready")
     mail.sent(d["id"]); nxt = [x for x in store.linked(d["lead"], "for", "draft") if x.get("due") and x["status"] in mail.OPEN]; return {"say": f"Noted. {'The follow-up is planned for ' + nxt[0]['due'][:10] + ' and stops if they answer.' if nxt else 'No follow-up is planned.'}"}
 
@@ -166,6 +168,10 @@ def agency_rules(ctx, **new):
 def agency_pause(ctx): return agency_rules(ctx, paused=True)
 @tool("agency_resume", "Let the agency work again", "Agency", "write", {}, hear=[r"^(?:resume|restart|unpause) (?:the |my )?(?:agency|edith|outreach)"])
 def agency_resume(ctx): return agency_rules(ctx, paused=False)
+
+
+@tool("stop_lists_none", "You confirm: there are no older do-not-contact lists on any of your computers. Empty ones are started", "Agency", "ask", {}, hear=[r"there (?:is|are) no (?:older |old )?(?:do.not.contact|stop) lists?"])
+def stop_lists_none(ctx): m = leads.start_lists(); left = leads.held(); [mail.check(d) for d in mail.drafts("real")]; return {"say": f"Started empty: {', '.join(m) or 'nothing, they are all here'}." + (f" Still held: {left}." if left else "")}
 
 
 # ---- a copy

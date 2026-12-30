@@ -62,18 +62,70 @@ def norm(what):
     return s if "@" in s else B.phone10(s) or B.host(s if "//" in s else "https://" + s) if s else ""
 
 
+def mine(): return store.home() / "stop-lists" / "edith.txt"                    # every real stop a second time, outside the database: a lost database does not forget them
+REPO = HERE.parent                                                               # the older lists live only on his computers, never in the public repo
+LISTS = {"suppress.txt": "the old do-not-contact list", "optouts.json": "people who said stop on the phone", "agency_never.json": "the caller page's never-again list"}
+def places(name): return [store.home() / "stop-lists" / name, *{"suppress.txt": [REPO / "suppress.txt"], "optouts.json": [REPO / "calls" / "out" / name]}.get(name, [store.home() / name])]
+
+
+def old_lists():
+    """(everything the older lists forbid, the lists that are missing or do not read). An empty list is fine, a missing one is not: then nobody may be written to."""
+    from agency import leads as AL
+    out, bad = {k: set() for k in ("phones", "domains", "names", "ids", "emails")}, []
+    def fold(name, f):
+        t = f.read_text(encoding="utf-8-sig")
+        if name == "suppress.txt":
+            for k, v in AL.suppression(str(f)).items(): out[k] |= v
+            out["emails"] |= {norm(m) for m in re.findall(r"[^\s,;<>]+@[^\s,;<>]+", t)}; return
+        d = json.loads(t)
+        if name == "optouts.json": out["phones"] |= {B.phone10(x) for x in d["phones"]}; out["emails"] |= {norm(x) for x in d.get("emails") or []}
+        else: out["ids"] |= set(d["lead_ids"])
+    for name in LISTS:
+        have = [f for f in places(name) if f.exists()]
+        try: [fold(name, f) for f in have]
+        except (OSError, ValueError, KeyError, TypeError, AttributeError): have = []
+        if not have: bad.append(name)
+    try:
+        if (f := store.home() / "agency_mail_state.json").exists(): out["ids"] |= {k for k, v in (json.loads(f.read_text(encoding="utf-8")).get("replied") or {}).items() if v in ("optout", "bounce")}
+        if mine().exists(): out["mine"] = set(mine().read_text(encoding="utf-8").split())
+        elif S := store.find("suppression", scope="real", limit=100000): _keep(*(x["what"] for x in S))
+    except (OSError, ValueError, AttributeError): bad.append("agency_mail_state.json or stop-lists/edith.txt")
+    return out, bad
+
+
+def _keep(*whats):
+    mine().parent.mkdir(exist_ok=True, mode=0o700)
+    with mine().open("a", encoding="utf-8") as f: f.write("".join(w + "\n" for w in whats))
+
+
+def held(scope="real"):
+    """'' or why nobody may be written to right now"""
+    bad = old_lists()[1] if scope == "real" else []
+    return f"a do-not-contact list is missing or does not read: {', '.join(bad)}. Copy it from the PC into {store.home() / 'stop-lists'}" if bad else ""
+
+
+def start_lists():
+    """he says there is no older list: empty ones, so that missing and empty stay two things. A list that is there but broken is never replaced."""
+    made = [n for n in LISTS if not any(f.exists() for f in places(n))]; mine().parent.mkdir(exist_ok=True, mode=0o700)
+    for n in made: places(n)[0].write_text({"suppress.txt": "# empty, he said so\n", "optouts.json": '{"phones": {}, "emails": {}}'}.get(n, '{"lead_ids": []}'), encoding="utf-8")
+    return made
+
+
 def suppress(what, why, scope="real"):
-    k = norm(what); return store.put("suppression", {"what": k, "why": why, "since": iso()}, key=k, scope=scope, by=WHO) if k and not store.find("suppression", scope=scope, limit=1, what=k) else None
+    k = norm(what)
+    if not k or store.find("suppression", scope=scope, limit=1, what=k): return None
+    if scope == "real": _keep(k)
+    return store.put("suppression", {"what": k, "why": why, "since": iso()}, key=k, scope=scope, by=WHO)
 
 
-def suppressed(email="", site="", phone="", name="", scope="real"):
-    """'' = may be written to, else why not. Checks the address, its own domain, the website and the phone, and for real people every older list in the repo."""
+def suppressed(email="", site="", phone="", name="", scope="real", ids=()):
+    """'' = may be written to, else why not. Checks the address, its own domain, the website and the phone, and for real people every older list."""
     dom = norm(email).split("@")[-1] if email else ""; keys = [k for k in (norm(email), dom if dom not in FREE else "", norm(site) if site else "", B.phone10(phone)) if k]
     for k in keys:
         if hit := store.find("suppression", scope=scope, limit=1, what=k): return hit[0]["why"]
     if scope == "real":
-        b = B.blocklists()
-        if B.phone10(phone) in b["phones"] or {dom, B.host(site) if site else ""} & b["domains"] or (name or "").lower() in b["names"]: return "on the older do-not-contact list"
+        b, _ = old_lists()
+        if b["emails"] & set(keys) or b["phones"] & set(keys) or b["domains"] & set(keys) or b.get("mine", set()) & set(keys) or (name or "").lower() in b["names"] or b["ids"] & set(ids): return "on the older do-not-contact list"
     return ""
 
 
@@ -195,7 +247,7 @@ def judge(row, seen, scope="real"):
     """-> (why it is turned down or "", points)"""
     r, need = route(row, seen), sum(FIX[f["code"]][0] for f in (seen or {}).get("found", []))
     if why := B.excluded({**row, "email": row.get("email") or "x"}, {"ids": set(), "phones": set(), "names": set(), "domains": set()}, {}): return why, 0
-    if why := suppressed(r["value"] if r and r["how"] == "email" else "", row.get("website"), row.get("phone10"), row["name"], scope): return f"do not contact: {why}", 0
+    if why := suppressed(r["value"] if r and r["how"] == "email" else "", row.get("website"), row.get("phone10"), row["name"], scope, [row["id"]]): return f"do not contact: {why}", 0
     if not row.get("website"): return "no website of their own on file: better by phone", 0
     if not seen or seen["up"] is not True: return f"website not checked: {(seen or {}).get('why') or 'no answer from here'}", 0
     if seen["why"]: return f"website not checked: {seen['why']}", 0
@@ -260,17 +312,23 @@ def take(row, seen, scope="real"):
     old, _ = match({**row, "site": row.get("website")}, scope); had = store.find("lead", scope=scope, limit=1, company=old["id"]) if old else []; tries = (had[0].get("tries") or 0) + 1 if had and shaky else 1
     if had and had[0]["stage"] not in ("new", "rejected"): return had[0]
     biz = {"name": row["name"], "trade": row.get("category") or row.get("kind"), "town": row.get("town"), "state": row.get("state"), "address": " ".join(x for x in (row.get("street"), row.get("zip")) if x), "site": row.get("website"), "phone": row.get("phone10"), "email": r["value"] if r and r["how"] == "email" else ""}
-    if why: return save(biz, [], scope, row.get("osm") or row.get("website") or row["id"], stage="rejected", reason=why, tries=tries, checked=iso(), miles=row.get("miles"), found=row.get("sources", []), again=bool(shaky and tries < TRIES))
+    if why: return save(biz, [], scope, row.get("osm") or row.get("website") or row["id"], stage="rejected", reason=why, tries=tries, checked=iso(), miles=row.get("miles"), found=row.get("sources", []), row_id=row["id"], again=bool(shaky and tries < TRIES and "robots.txt" not in why))
     top = found[0]
-    return save(biz, [{**f, "checked": seen["checked"]} for f in found], scope, row.get("osm") or row["id"], stage="new", type="prospect", need=top["fact"], score=score, route=r, offer=offer(found), checked=seen["checked"], miles=row.get("miles"), title=seen["title"], found=row.get("sources", []), reason="", again=False, sources=[row["website"], *row.get("sources", [])],
+    return save(biz, [{**f, "checked": seen["checked"]} for f in found], scope, row.get("osm") or row["id"], stage="new", type="prospect", row_id=row["id"], need=top["fact"], score=score, route=r, offer=offer(found), checked=seen["checked"], miles=row.get("miles"), title=seen["title"], found=row.get("sources", []), reason="", again=False, sources=[row["website"], *row.get("sources", [])],
                 why=f"{top['fact']} {row.get('miles')} miles away. They print {'their own address' if r['value'].split('@')[1] not in FREE else 'an email address'} for customers. A possible need, nobody asked us.")
 
 
 def recheck(id, look_at=None):
     """look at their website again -> what changed. A fault that is gone takes its mail with it; an offer nobody needs is never sent."""
     lead = store.get(id); c = store.get(lead["company"]) or {}; ev = [e for e in evidence(id) if e["code"] in FIX]
+    if "robots.txt" in (lead.get("reason") or ""): return ["their robots.txt asks tools not to look: we do not come back"]
     if not c.get("site") or not ev: return []
     s = (look_at or look)(c["site"]); said = []
+    if "robots.txt" in s["why"]:
+        for d in store.linked(id, "for", "draft"):
+            if d.get("step") in ("first", "second", "last") and d["status"] in ("ready", "blocked", "approved", "stale"): store.put("draft", {"status": "stopped", "why": [s["why"]]}, id=d["id"], by=WHO)
+        if lead["stage"] in ("new", "ready"): reject(id, f"website not checked: {s['why']}", WHO)
+        return [s["why"]]
     if s["up"] is None or s["why"] and s["up"]: return [f"could not look again: {s['why']}"]
     new = {f["code"]: f for f in s["found"]}
     for e in ev:
