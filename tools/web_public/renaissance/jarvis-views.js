@@ -4,7 +4,7 @@
  * One view per kind of thing: a day, a mail, a timeline, a calendar, money, checks, an estimate, versions, two records side by side... A view that can go stale asks its tool again when
  * something moved in the core (LIVE below), and never while he types in it. Text only through textContent. Motion: transform and opacity. Tests: tests/catalog/test_views.cjs */
 const D = document, W = window, HERE = new URL('.', import.meta.url);
-{ const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('jarvis-views.css?v=3', HERE).href; D.head.append(l); }
+{ const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('jarvis-views.css?v=4', HERE).href; D.head.append(l); }
 let C = null; const el = (...a) => C.el(...a), btn = (...a) => C.btn(...a), run = (t, a) => C.OS.run(t, a || {});
 const plural = (n, one, more) => `${n} ${n === 1 ? one : more || one + 's'}`, cap = (s) => (s = String(s || ''), s.charAt(0).toUpperCase() + s.slice(1)), kindOf = (k) => cap(String(k || '').replace(/_/g, ' '));
 const usd = (v, u = 'USD') => `${v < 0 ? '-' : ''}${u === 'USD' ? '$' : u + ' '}${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
@@ -225,9 +225,9 @@ async function plain(r) {
 /* ------------------------------------------------------------------ which view, and when it asks again */
 const room = async (r) => (await import('./jarvis-compare.js?v=2')).compare(r, C, { el, btn, act, seg, pane, row, say, opener, lit, diffed, when, fold });
 const pins = (f) => async (r) => (await import('./jarvis-pins.js?v=1'))[f](r, C, { el, btn, act, pane, row, say, opener, when });
-const big = (f) => async (r) => (await import('./jarvis-big.js?v=1'))[f](r, C, { el, btn, act, pane, row, say, opener, when, dayOf });
+const big = (f) => async (r) => (await import('./jarvis-big.js?v=2'))[f](r, C, { el, btn, act, pane, row, say, opener, when, dayOf });
 const call = async (r) => (await import('./jarvis-call.js?v=1')).card(r, C, { el, btn, act, pane, row, opener });
-const tries = (f) => async (r) => (await import('./jarvis-try.js?v=1'))[f](r, C, { el, btn, act, pane, row, say, seg, table, usd, cap, plural, when, diffed, put, run });
+const tries = (f) => async (r) => (await import('./jarvis-try.js?v=2'))[f](r, C, { el, btn, act, pane, row, say, seg, table, usd, cap, plural, when, diffed, put, run });
 /** what he can say, to tap: one sentence starts a real answer */
 function canDo(r) { if (!r.tries) return null; const v = pane(''); for (const g of r.tries) { const d = row(...g.say.map((t) => btn(t, () => window.JPAGE.show(t, null, false)))); d.classList.add('v-tries'); v.append(el('p', 'k', g.title), d); } return v; }
 const VIEW = { can_do: canDo, world_news: big('news'), money_convert: big('money'), word_meaning: big('word'), call_start: call, call_line: call, call_end: call, health_report: health, decide_queue: big('queue'), money_path: big('road'), bench: big('bench'), workbench: big('desk'), critique_grade: big('judge'), critique_show: big('judge'), site_visit: big('visit'), previews: pins('pictures'), pin_find: pins('found'), agenda_show: dayLane, day_free: dayLane, clash_find: clashes, time_in: clocks, focus_start: focus, focus_status: focus, mail_card: mail, mail_sender: mail, draft_versions: versions, thread_line: thread, mail_story: story, milestones: steps, runs_line: runsLine, posts_calendar: posts, post_list: posts, money_lines: money, cost_lines: cost, trade_steps: replay, feed_view: feeds, risk_check: checks, connection_list: links, search: found, estimate_work: estimate, whatif: tries('lab'), brief_everywhere: tries('papers'), fact_everywhere: tries('papers'), fact_pick: tries('papers'), pitch_make: tries('pitch'), pitch_check: tries('pitch'), what_changed: changed, records_compare: records, command_history: history, clean_preview: moves, layout_preview: desk, desk_status: abilities, today: agendaList, inbox: agendaList, task_list: agendaList, first_what: agendaList, morning_brief: morning, pages_compare: room, page_note: async (r) => (r.b ? room(await run('pages_compare', { site: r.site, a: r.a, b: r.b })) : plain(r)) };

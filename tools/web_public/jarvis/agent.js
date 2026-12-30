@@ -17,7 +17,7 @@
 // Outside hosts: api.groq.com, generativelanguage.googleapis.com, openrouter.ai, api.anthropic.com (each only with his own key for it).
 // Plain ES2020, no DOM, no lookbehind (Safari 16). Test: tests/test_jarvis_agent.mjs.
 
-import { safe as safeText } from './now.js?v=10';
+import { safe as safeText } from './now.js?v=11';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -684,7 +684,7 @@ export function createAgent(opts) {
 
 /* ------------------------------------------------------------------------------------------------ the packs of the other lanes */
 // each one optional: a file that is not there (or broken) = JARVIS without that skill, never an error
-export const PACK_FILES = { reach: ['./reach.js', 'createReachPack'], act: ['./act.js', 'createActPack'], visuals: ['./visuals.js', 'createVisualsPack'], eyes: ['./eyes.js', 'createEyesPack'], biz: ['./bizpack/index.js?v=2', 'createBizPack'], coach: ['./coach/coach.js?v=1', 'createCoachPack'], watch: ['./watch.js', 'createWatchPack'] };
+export const PACK_FILES = { reach: ['./reach.js', 'createReachPack'], act: ['./act.js', 'createActPack'], visuals: ['./visuals.js', 'createVisualsPack'], eyes: ['./eyes.js', 'createEyesPack'], biz: ['./bizpack/index.js?v=3', 'createBizPack'], coach: ['./coach/coach.js?v=1', 'createCoachPack'], watch: ['./watch.js', 'createWatchPack'] };
 /** -> { packs: [pack], mods: { reach, act, visuals, eyes } }; given = { name: module | null } (tests) */
 export async function loadPacks(opts, given) {
   const packs = [], mods = {};

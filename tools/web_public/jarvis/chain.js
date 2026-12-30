@@ -29,7 +29,7 @@
 //   opts.mods = { data, answers, biz, brain, assistant, tools }: modules handed in (node tests); a key set to null = that module is absent
 // Plain ES2020 (Safari 15+), no lookbehind. tests/test_jarvis_chain.mjs runs it in node.
 
-import { safe } from './now.js?v=10';
+import { safe } from './now.js?v=11';
 import { followOn, sums } from './follow.js?v=1';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -37,10 +37,10 @@ const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=23', biz: './biz.js?v=b24', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=13', fixit: './fixit.js?v=14', now: './now.js?v=10', agent: './agent.js?v=12',
-  book: './book.js?v=9', meaning: './meaning.js?v=7', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=4',
-  talk: './talk.js?v=5' };
+export const PATHS = { data: './data.js', answers: './answers.js?v=24', biz: './biz.js?v=b25', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=13', fixit: './fixit.js?v=14', now: './now.js?v=11', agent: './agent.js?v=13',
+  book: './book.js?v=10', meaning: './meaning.js?v=8', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=4',
+  talk: './talk.js?v=6' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',

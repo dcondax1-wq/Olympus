@@ -5,7 +5,7 @@
  *   Listen, Copy under every answer
  * Everything stays on this phone; a private answer is never kept (more.html show()). Text goes in with textContent only.
  * window.JTALKS = { add(x), recent(), open(), shut(), at(id), idOf(question), picks(list) }. Tests: tests/test_w26_j-room.mjs (logic), tests/test_w26_j-room_page.cjs (the page). */
-import { createLog, timeOf, match } from './jarvis-log.js?v=1';
+import { createLog, timeOf, match } from './jarvis-log.js?v=2';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), box = $('ans'), field = $('q');
 const el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; };

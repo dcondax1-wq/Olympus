@@ -181,11 +181,11 @@ export async function start(any, ui, cfg) {
 
   /* ---- who answers */
   const brain = () => {                                             // the same module address as renaissance/more.html: one copy on the phone
-    if (!brainP) brainP = import('./chain.js?v=32').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
+    if (!brainP) brainP = import('./chain.js?v=33').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
     return brainP;
   };
   const local = async (q) => {                                      // no AI in any of these three
-    const [N, C, D] = await Promise.all([import('./now.js?v=10'), import('./connect.js?v=13'), import('./answers.js?v=23')].map((p) => p.catch(() => null)));
+    const [N, C, D] = await Promise.all([import('./now.js?v=11'), import('./connect.js?v=13'), import('./answers.js?v=24')].map((p) => p.catch(() => null)));
     const tries = [[C && C.createConnect, C], [N && N.createNow, N], [D && D.createAnswers, D]];
     for (const [make, M] of tries) {
       try { if (!make || !M.match(q)) continue; const r = await make({}).ask(q); if (r && r.text && !r.nodata) return Object.assign({}, r, { text: N ? N.safe(r.text) : r.text, links: r.links || [], private: true }); } catch (_) { /* the next one */ }
@@ -303,7 +303,7 @@ export async function start(any, ui, cfg) {
     const h = { q, a: String(r.text).slice(0, 2400), from: one(r.from, 160), private: !!r.private, links: (r.links || []).slice(0, 3).map((l) => ({ href: String(l.href), label: one(l.label, 40) })) };
     show(h);
     const H = get(HKEY); if (!(focus && onPhone)) put(HKEY, [Object.assign({}, h, { a: h.a.slice(0, 1500) })].concat(Array.isArray(H) ? H : []).slice(0, 6));
-    if (!h.private && !onPhone) import('../renaissance/jarvis-log.js?v=1').then((L) => L.createLog({ storage: localStorage }).add(h)).catch(() => {});      // the same "Your talks" as the JARVIS page; private answers are never written there
+    if (!h.private && !onPhone) import('../renaissance/jarvis-log.js?v=2').then((L) => L.createLog({ storage: localStorage }).add(h)).catch(() => {});      // the same "Your talks" as the JARVIS page; private answers are never written there
     chips(r.pending ? ['Yes', 'No'] : Array.isArray(r.follow) && r.follow.length ? r.follow.map((x) => one(x, 60)) : own().filter((x) => x !== q));
     if (r.control === 'ai_setup') links([{ href: cfg.root + 'renaissance/more.html#settings', label: 'JARVIS settings' }]);
     if (r.control === 'mute' || r.control === 'unmute') { try { localStorage.setItem('jarvis.speak', r.control === 'mute' ? 'off' : 'on'); } catch (_) { /* not kept */ } }

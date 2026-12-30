@@ -1,7 +1,7 @@
 /* TRYING THINGS OUT BEFORE THEY ARE REAL (X09, X12, X13): the what-if desk, one brief in four papers, a pitch that stands on something really seen on their page.
  * Nothing here is counted as money, nothing is sent and nothing is published. K = the small tools of jarvis-views.js, C = the screen it stands on. */
 const D = document; let K, C; const el = (...a) => K.el(...a), btn = (...a) => K.btn(...a), act = (...a) => K.act(...a), pane = (...a) => K.pane(...a), row = (...a) => K.row(...a), say = (...a) => K.say(...a), seg = (...a) => K.seg(...a), table = (...a) => K.table(...a), usd = (...a) => K.usd(...a), cap = (...a) => K.cap(...a), plural = (...a) => K.plural(...a), when = (...a) => K.when(...a), diffed = (...a) => K.diffed(...a), put = (...a) => K.put(...a), run = (...a) => K.run(...a);
-const css = new Promise((ok) => { if (D.querySelector('link[href*="jarvis-try.css"]')) return ok(); const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('jarvis-try.css?v=1', import.meta.url).href; l.onload = l.onerror = () => ok(); D.head.append(l); }), on = (f) => async (r, c, k) => { C = c; K = k; await css; return f(r); };
+const css = new Promise((ok) => { if (D.querySelector('link[href*="jarvis-try.css"]')) return ok(); const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('jarvis-try.css?v=2', import.meta.url).href; l.onload = l.onerror = () => ok(); D.head.append(l); }), on = (f) => async (r, c, k) => { C = c; K = k; await css; return f(r); };
 
 /* ------------------------------------------------------------------ what if: sliders over the agency's own numbers, two pinned to compare. On record and only assumed never stand in one list */
 function labOf(r) {

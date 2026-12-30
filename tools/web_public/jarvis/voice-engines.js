@@ -6,7 +6,7 @@
 // Outside hosts: api.groq.com and generativelanguage.googleapis.com only, each with its own key in a header, and only for what he says into the microphone.
 // What JARVIS says is made on the device (say.js) and goes nowhere.
 import * as Say from './say.js';
-import { safe as safeHands } from './now.js?v=10';
+import { safe as safeHands } from './now.js?v=11';
 
 const safe = (f, d) => { try { return f(); } catch (_) { return d; } };
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';

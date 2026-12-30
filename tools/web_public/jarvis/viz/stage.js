@@ -4,7 +4,7 @@
  * The light is WebGL2 in at most 3 draws a frame (glass, lines, points), all from jarvis/viz/holo.js; without WebGL2 a 2D canvas paints the same scene.
  * Letters are on their own canvas at the screen's own pixels, never bent, never over one another. It draws only while something changes: building up
  * once, his finger, the glide after it. Reduce Motion: it stands there finished. Always dark, like every 3D view. Test: tests/test_w26_j_visual.mjs */
-import { build, shapeOf, hudOn, boxes, fmt } from './holo.js?v=1';
+import { build, shapeOf, hudOn, boxes, fmt } from './holo.js?v=2';
 import { camera, place, drawLabels, draw2, mirrorFade, cl, lerp } from './scene.js?v=2';
 const RGB = [[200, 234, 255], [146, 116, 255], [30, 74, 122], [104, 168, 236]], FONT = '-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif', col = (h, a) => `rgba(${RGB[h]},${a})`;
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.fx === 'off'; } catch (_) { return false; } };

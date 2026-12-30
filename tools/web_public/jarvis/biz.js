@@ -714,7 +714,7 @@ A.web = async (deps, nowD, text) => {
 // the agency brain ('sell', 12-26): jarvis/bizpack/index.js, loaded when a question needs it. A practice call opens in its own room (this door cannot hold one).
 let packP = null;
 A.sell = async (deps, nowD, text) => {
-  let P = deps && deps.bizpack; if (!P) { packP = packP || import('./bizpack/index.js?v=2').then((m) => m.createBizPack({ ...(deps && deps.storage !== undefined ? { storage: deps.storage } : {}) })).catch(() => { packP = null; return null; }); P = await packP; }
+  let P = deps && deps.bizpack; if (!P) { packP = packP || import('./bizpack/index.js?v=3').then((m) => m.createBizPack({ ...(deps && deps.storage !== undefined ? { storage: deps.storage } : {}) })).catch(() => { packP = null; return null; }); P = await packP; }
   const r = P ? await P.ask(text, { hold: false }) : null; if (!r || r.nodata) return A.web(deps, nowD, text);
   return { text: r.text, speak: r.say, src: r.from ? `Source: ${r.from}.` : 'Source: the agency brain, on this phone.', links: r.links, copy: r.copy, private: r.private, follow: r.follow, visual: r.visual };
 };

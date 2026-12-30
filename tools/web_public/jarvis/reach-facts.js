@@ -5,7 +5,7 @@
  * outside host. A file that did not load is said to be missing; nothing is guessed. Safari 16: no lookbehind. */
 
 /* MFFU's Rapid EOD 25K rules are not in a file of the site: copied from research/lit/mffu_rules.json rapid_eod_25k (tests/test_jarvis_reach.mjs compares) */
-import { botStart } from './now.js?v=10';
+import { botStart } from './now.js?v=11';
 export const RAPID25 = { split: 0.9, payout_min: 500, buffer: 1100, next_since: 250, eval_best_day: 0.3, inactivity_days: 7, checked: '2026-12-02' };
 
 export function createFacts(C) {
