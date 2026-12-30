@@ -80,7 +80,7 @@ def appointment(ctx, title, when, who="", length="", on=""):
     if not w or w.day: raise Refused("At what hour?" if w else "When?", "which", slot="when", want="time", args={"title": title, "who": who, "length": length, **({"on": f"{w.start:%Y-%m-%d}"} if w else {})})
     r = A.event_plan(ctx, name, A._iso(w.start.timestamp()), n)
     if W: store.put("draft", {"people": [{"name": W["name"], "email": W.get("email", "")}], "client": W["client"]}, id=r["draft"], by=ctx["agent"])
-    return {**r, "say": r["say"].replace(". Open the file", f", {clock.length(n)}. Open the file", 1) + (" I invite nobody." if who else "")}
+    return {**r, "say": r["say"].replace(". Open the file", f", {clock.length(n)}. Open the file", 1).replace(" to add it. No calendar has been read, so", " to add it; no calendar has been read, so", 1) + (" I invite nobody." if who else "")}
 
 
 # ------------------------------------------------------------------ reminders that are set, a job he wants to hear about
@@ -99,7 +99,7 @@ def alarm(ctx, at):
     x = when(at if re.search(r"^at |[ap]\.?m|tomorrow|today", at) else f"at {at}"); h = re.search(r"\d+", at); wake = re.match(r"\W*(?:please )?(?:wake|get) ", context.talk().get("words") or "", re.I)
     if x and not re.search(r"p\.?m|today", at, re.I) and h and int(h[0]) < 12 and (":" not in at or wake): x = x.replace(hour=int(h[0])); x += dt.timedelta(days=x <= dt.datetime.now())                                   # "wake me at 7" is a morning
     if not x: raise Refused("At what time?", "which", slot="at", want="time")
-    r = store.put("timer", {"title": "Alarm", "alarm": True, "seconds": round(x.timestamp() - time.time()), "ends": x.timestamp(), "status": "running"}, by="owner", source="said"); return {"say": f"Set for {clock.say(x.timestamp())}. It rings where Olympus is open. For getting up, set your phone's own clock too: a sleeping computer rings late.", "timer": r}
+    r = store.put("timer", {"title": "Alarm", "alarm": True, "seconds": round(x.timestamp() - time.time()), "ends": x.timestamp(), "status": "running"}, by="owner", source="said"); return {"say": f"Set for {clock.say(x.timestamp())}, and it rings where Olympus is open. For getting up, set your phone's own clock too.", "timer": r}
 @tool("tell_when", "Tell you when a job is done", ME, "write", {"what": T}, need=["what"], hear=[r"^(?:tell me|let me know|text me|ping me|notify me|say so|call me) (?:when|once|as soon as|if) (?P<what>.+?) (?:is|are|has|have) (?:done|finished|ready|over|complete[d]?)$"])
 def tell_when(ctx, what):
     W = context.words(what); L = [m for m in store.find("mission", limit=200) if m["status"] in missions.OPEN and (not W or what.lower() in ("it", "that", "this") or all(w[:5] in f"{m['title']} {m['goal']}".lower() for w in W))]

@@ -192,7 +192,7 @@ def who_(who):
 def birthday_set(ctx, who, day):
     w = clock.at(re.sub(r"^(?:on )?(?:the )?", "", day.strip(" ."))); c = who_(who); who = c["name"] if c else who[0].upper() + who[1:]
     if not w: raise Refused("On which day? Say, for example, March 3.", "which", slot="day", want="text", args={"who": who})
-    md = f"{w.start:%m-%d}"; r = store.put("birthday", {"title": f"Birthday of {who}", "who": who, "day": md}, key=who.lower(), client=c["client"] if c else "", by="owner", source="said"); store.link(r["id"], c["id"], "of") if c else None; d, n = next_(md); return {"say": f"Kept: {who}, {w.start:%B} {w.start.day}. That is {f'in {n} days' if n > 1 else 'tomorrow' if n else 'today'}. I tell you the day before, in your morning brief.", "items": [r]}
+    md = f"{w.start:%m-%d}"; r = store.put("birthday", {"title": f"Birthday of {who}", "who": who, "day": md}, key=who.lower(), client=c["client"] if c else "", by="owner", source="said"); store.link(r["id"], c["id"], "of") if c else None; d, n = next_(md); return {"say": f"Kept: {who}, {w.start:%B} {w.start.day}, {f'in {n} days' if n > 1 else 'tomorrow' if n else 'today'}. I tell you the day before, in your morning brief.", "items": [r]}
 def birthdays_soon():
     """today's and tomorrow's birthdays, in one sentence each"""
     return [f"{b['who']} has their birthday {'tomorrow' if next_(b['day'])[1] else 'today'}." for b in store.find("birthday", limit=2000) if b.get("day") and next_(b["day"])[1] < 2]

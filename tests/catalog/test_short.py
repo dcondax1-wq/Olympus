@@ -45,7 +45,7 @@ class Short(Case):
             n = len(get("draft")); r = self.ok(say(q), *w); d = store.get(r["draft"]); self.assertEqual(n + 1, len(get("draft")), q); self.assertEqual((False, "draft"), (d["sent"], d["status"])); self.assertTrue(r["sources"][0]["url"].startswith(("sms:", "mailto:")), q)
     def test_letters_make_nothing_up(self):
         """what he did not say stays in brackets, and his own name is used when he told it"""
-        r = self.ok(say("Write a thank you letter")); self.assertIn("[what they did]", r["text"]); self.assertIn("[your name]", r["text"]); self.assertIn("Fill the brackets", r["say"]); self.ok(say("My name is Alex")); self.assertTrue(say("Write a thank you letter")["text"].endswith("Alex"))
+        r = self.ok(say("Write a thank you letter")); self.assertIn("[what they did]", r["text"]); self.assertIn("[your name]", r["text"]); self.assertIn("fill the brackets", r["say"]); self.ok(say("My name is Alex")); self.assertTrue(say("Write a thank you letter")["text"].endswith("Alex"))
         with mock.patch.object(brain, "claude_ready", lambda *a: True): self.assertNotEqual("letter_make", (tools.match("Write a cover letter") or [""])[0], "with an AI the AI writes it")
     def test_ideas(self): r = self.ok(say("What should I post today?")); self.assertEqual(3, len(set(r["ideas"]))); self.assertTrue(set(r["ideas"]) <= set(L.IDEAS))
 

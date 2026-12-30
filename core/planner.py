@@ -291,7 +291,7 @@ def answer(agent, text, page=False):
     try: out = {"ok": True, **brain.ask(text, agent, {"last": [{"you": c["text"], "me": c["say"]} for c in store.find("chat", agent=agent, limit=6)][::-1]})}
     except Refused as e: out = {"ok": False, "say": str(e), "kind": e.kind}
     except Exception as e: out = {"ok": False, "say": f"The answer did not come through ({type(e).__name__}). Say try again."}
-    if BAD["why"] and out.get("route") == "none": out["say"] += f" Claude sent a plan I could not use, so I started nothing. Say try again, or say it in smaller parts."
+    if BAD["why"] and out.get("route") == "none": out["say"] += f" Claude sent a plan I could not use, so I started nothing: say try again, or say it in smaller parts."
     if out.get("route") == "none" and (N := nearest(text)): r = brain.claude_ready(); out.update(say=(f"That one needs an AI. {r}" if brain.phone else "That one needs Claude, and it did not answer just now.") + " Nearest I can do without it: " + "; ".join(t["say"][:1].lower() + t["say"][1:] for t in N) + ".", near=[{"tool": t["name"], "say": t["say"]} for t in N])
     store.log(agent, f"Answered a question ({out.get('route', 'none')})", ms=round((time.time() - t0) * 1000)); return out
 

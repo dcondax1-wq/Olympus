@@ -1,5 +1,6 @@
 """Lists by any name, reminders that come again, a free hour, a diary, the short money questions (core/tools_lists.py). python3 -m unittest tests.catalog.test_lists"""
 import datetime as dt, unittest
+from unittest import mock
 from core import search, store, tools_lists as L
 from tests.catalog.kit import Case, cal, get, say
 
@@ -31,6 +32,15 @@ class Lists(Case):
         """after a hundred talks about the same word, what he told is still found"""
         self.ok(say("Remember that the stone supplier is closed in July")); [store.put("chat", {"text": f"stone {i}", "say": "stone", "agent": "jarvis"}) for i in range(100)]; self.ok(say("What do you know about stone?"), "closed in July")
         store.put("note", {"title": "Marble price", "text": "The marble costs 90 dollars"}); store.put("chat", {"text": "marble", "say": "marble", "agent": "jarvis"}); self.assertEqual(["note"], [r["kind"] for r in store.find(None, "marble", limit=1, but=search.NOT_SHOWN)]); self.ok(say("Find the marble price"), "Marble price")
+    def test_long_use_reads_each_thing_once(self):
+        """years of records: what needs you reads a thing once, not once per open mail; who is tied to whom is one question for all"""
+        with store.db():
+            for i in range(120): t = store.put("task", {"title": f"job {i}", "due": "2020-01-02", "status": "open"}); store.link(t["id"], self.w["project"]["id"], "for")
+            for i in range(60): store.put("thread", {"subject": f"mail {i}", "title": f"mail {i}", "state": "needs you", "box": "agency", "last": {"at": i}, "msgs": [{"from": "x@firm.example", "name": "Pat", "text": "?"}]})
+        n, real = [0], store.get
+        def count(*a): n[0] += 1; return real(*a)
+        with mock.patch.object(store, "get", count): r = self.ok(say("What needs my attention?"))
+        self.assertGreater(len(r["needs"]), 150); self.assertLess(n[0], 700); T = [t["id"] for t in store.find("task", limit=5)]; self.assertEqual({t: {x["id"] for x in store.linked(t)} for t in T if store.linked(t)}, store.ties(T))
     def test_loss(self): self.ok(say("I spent 120 dollars on a chair")); self.ok(say("What's my profit?"), "$120 is missing")
     def test_yesterday(self): self.assertEqual("talked_about", say("What did I ask you yesterday?")["did"])
 

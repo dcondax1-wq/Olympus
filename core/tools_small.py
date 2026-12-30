@@ -186,7 +186,7 @@ def small(text):
     if re.fullmatch(r"good night|sleep well", t): return "Good night. I keep watch."
     if re.fullmatch(r"how are you(?: doing| today| feeling)?|how do you feel|you ok(?:ay)?", t): return "Running, and at your service."
     if re.fullmatch(r"are you (?:there|awake|up|on)|you there", t): return "Always."
-    if re.fullmatch(r"who are you|what are you|what is your name", t): return "I am JARVIS. I keep your day, your files and your missions in order. FRIDAY watches the trading, EDITH the agency. I ask you before anything leaves this computer."
+    if re.fullmatch(r"who are you|what are you|what is your name", t): return "I am JARVIS: I keep your day, your files and your missions in order, FRIDAY watches the trading, EDITH the agency. I ask you before anything leaves this computer."
     return None
 
 

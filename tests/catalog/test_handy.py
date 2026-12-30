@@ -17,7 +17,7 @@ class Handy(Case):
     def test_my_birthday(self): self.assertFalse(say("How many days until my birthday?")["ok"]); d = dt.date.today() + dt.timedelta(10); self.ok(say(f"My birthday is {d:%B} {d.day}"), "in 10 days"); self.assertEqual(10, self.ok(say("When is my birthday?"))["days"]); self.ok(say("My birthday is May 3")); self.assertEqual(1, len([b for b in get("birthday") if b["who"] == "me"]), "told again is one birthday, not two")
     def test_dice(self): r = self.ok(say("Roll two dice")); self.assertEqual(2, len(r["rolled"])); self.assertTrue(all(1 <= x <= 6 for x in r["rolled"])); self.assertIn(self.ok(say("Give me a random number"))["rolled"][0], range(1, 101))
     def test_count(self): self.ok(say("Count to five"), "One, two, three, four, five."); self.assertFalse(say("Count to 5000")["ok"]); self.ok(say("Spell definitely"), "D-E-F-I-N-I-T-E-L-Y")
-    def test_push_uses_his_own_numbers(self): self.ok(say("I finished Send Maya the mobile preview")); r = self.ok(say("Motivate me"), "1 thing in the last seven days"); self.assertTrue(r["items"]); self.ok(say("Give me a quote"), "proverb"); self.alone(); self.ok(say("Tell me a story"))
+    def test_push_uses_his_own_numbers(self): self.ok(say("I finished Send Maya the mobile preview")); r = self.ok(say("Encourage me"), "1 thing in the last seven days"); self.assertTrue(r["items"]); self.ok(say("Give me a quote"), "proverb"); self.alone(); self.ok(say("Tell me a story"))
     def test_square_root(self): self.ok(say("What is the square root of 144?"), "12")
     def test_got_paid(self):
         """money without a name: asked from whom, then written down once"""
