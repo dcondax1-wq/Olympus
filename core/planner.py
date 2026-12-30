@@ -247,7 +247,7 @@ def answer(agent, text, page=False):
     store.log(agent, f"Answered a question ({out.get('route', 'none')})", ms=round((time.time() - t0) * 1000)); return out
 
 
-def run(name, args, agent): return {**tools.call(name, args, agent), "did": name}, {"tool": name, "args": args}
+def run(name, args, agent): tools.asked(name, args); return {**tools.call(name, args, agent), "did": name}, {"tool": name, "args": args}
 
 
 def only_time(t):
@@ -286,6 +286,7 @@ def route(agent, text):
     return answer(agent, text), None
 
 
+AFTER = []                                                               # who wants to see what he just had done: f(agent, text, out, did)
 def can(text):
     """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done"""
     t = plain(UNSENT.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000]))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and hit[0] in tools.WEAK), "plan": bool(shape(t) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text))}
@@ -299,5 +300,6 @@ def say(agent, text):
     context.keep(words=text); out, did = route(agent, text); out.setdefault("agent", agent)
     if did or out.get("mission") or out.get("approval") or out.get("ask") or out.get("items"): context.heard(agent, text, out, did)
     else: context.keep(words=text, ask=None)
-    if not context.temporary(): p = context.project(); store.put("chat", {"agent": agent, "text": store.clean(text), "say": store.clean(out.get("say", "")), "did": out.get("did"), "ok": out.get("ok"), "mission": out.get("mission") if isinstance(out.get("mission"), str) else None, "things": context.talk()["things"][:12] if did or out.get("mission") else [], "project": p and p["id"], "used": out.get("used") or []}, by=agent, client=p["client"] if p else "")
+    [f(agent, text, out, did) for f in AFTER]
+    if not context.temporary(): p = context.project(); store.put("chat", {"agent": agent, "text": store.clean(text), "say": store.clean(out.get("say", "")), "did": out.get("did"), "ok": out.get("ok"), "mission": out.get("mission") if isinstance(out.get("mission"), str) else None, "things": context.talk()["things"][:12] if did or out.get("mission") else [], "project": p and p["id"], "used": out.get("used") or [], **({"route": out["route"], "model": out.get("model"), "seconds": out.get("seconds"), "cost": out.get("cost")} if out.get("route") else {})}, by=agent, client=p["client"] if p else "")
     return out
