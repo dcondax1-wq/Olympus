@@ -186,11 +186,11 @@ function words() {
   const W = S.words; if (!W) return;
   const px = $('twPx'), k = $('twLast'), m = $('twMkt'), pts = $('twPts'); if (!px) return;
   if (S.pick != null && S.bars[S.pick]) { const r = readOf(S.bars, S.pick); say(k, `NQ, ${r.day.replace(',', '')}, ${r.at} ET`); say(px, fmt(r.px, 2)); say(pts, points(r.pts)); pts.dataset.dir = r.pts < 0 ? 'dn' : 'up'; say(m, `from ${readOf(S.bars, 0).at}`); return; }
-  say(k, W.stamp ? `NQ, ${W.stamp.replace(/^(\w{3}),/, '$1')} ET` : 'NQ'); say(px, W.px == null ? 'No price yet' : fmt(W.px)); px.classList.toggle('is-none', W.px == null); say(pts, W.mv ? `${W.mv} that session.` : ''); pts.dataset.dir = W.dir || ''; say(m, S.bars.length > 1 ? W.main : W.main.replace(/\.?$/, '. No bars to draw yet.'));
+  say(k, W.stamp ? `NQ, ${W.stamp.replace(/^(\w{3}),/, '$1')} ET` : 'NQ'); say(px, W.px != null ? fmt(W.px) : W.wait ? '\u2014' : 'No price yet'); px.classList.toggle('is-none', W.px == null && !W.wait); say(pts, W.mv ? `${W.mv} that session.` : ''); pts.dataset.dir = W.dir || ''; say(m, S.bars.length > 1 ? W.main : W.main.replace(/\.?$/, '. No bars to draw yet.'));
 }
 export function drawHero(m, file, nowS) {
   const box = $('nqLine'); if (!box) return;
-  const B = barsOf(m, file, nowS), w = wordsOf(m, file, nowS); S.words = { ...w, px: priceOf(m, file, nowS).px }; S.open = marketOf(nowS).open && B.live;
+  const B = barsOf(m, file, nowS), w = wordsOf(m, file, nowS); S.words = { ...w, px: priceOf(m, file, nowS).px, wait: !m && !file }; S.open = marketOf(nowS).open && B.live;
   const sig = [B.t, B.bars.length, B.last].join();
   if (B.bars.length > 1 && sig !== S.sig) {
     S.sig = sig; S.bars = B.bars; S.grid = gridOf(B.bars); if (S.pick != null) S.pick = Math.min(S.pick, B.bars.length - 1); if (HSK().once) HSK().once('ridge', () => { S.enter = true; }); build();

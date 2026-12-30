@@ -138,3 +138,4 @@ html[data-pl] #view .dw-sl input.dw-slot { flex: 1; min-width: 0; width: auto; h
 .dw-focus.none { margin-top: 4px; } #wcSched .wc-src { margin-top: 18px; font-size: 15px; line-height: 1.4; }
 html[data-pl="today"][data-big] .wc-sub .mo { display: none; }   /* large letters: "Wed 30" keeps clear of the + */
 @media (max-width: 345px) { .rb-ic { flex-basis: 27px; } .rb-card .main { padding-left: 1px; padding-right: 0; } .rb-card .wc-meta { gap: 6px; } }
+html[data-pl="today"] .dw-days { min-height: 74px; } html[data-pl="today"] #view:not(:has(*)) { min-height: 420px; }   /* before the plan is in: its place is kept, nothing jumps */
