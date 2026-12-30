@@ -23,7 +23,7 @@ jobs:
       - &needs
         name: the files the lists name
         shell: bash
-        run: git sparse-checkout add $(cat core/NEEDS.txt friday/NEEDS.txt agency/os/NEEDS.txt 2>/dev/null | tr -d "\r" | sed "s/#.*//; s/ *$//; /^$/d; s#^#/#")
+        run: cat core/NEEDS.txt friday/NEEDS.txt $(ls agency/os/NEEDS.txt 2>/dev/null) | tr -d "\r" | sed "s/#.*//; s/ *$//; /^$/d; s#^#/#" | git sparse-checkout add --stdin          # not as words: Git Bash would turn /x into C:/...
       - name: the one line, twice
         run: |
           bash docs/mac/olympus.sh; echo "exit $?"
