@@ -159,7 +159,8 @@ def meant(agent, text):
         if (m := DROP.match(t)) and not any(x["status"] in ("running", "queued") for x in store.find("mission", limit=20)) and writes(a) and a["ok"] and len(held) == 1:
             if m["c"] or held[0]["kind"] != "task": return "run", "undo_last", {}
             return "run", "task_drop", {"what": held[0]["id"]}
-        if DID.match(t): w = next((x for x in L if writes(x) and x["ok"]), None) or next(({"say": c["say"]} for c in store.find("chat", agent=agent, limit=80) if c.get("ok") and time.time() - c["made"] < 7200 and (tools.TOOLS.get(c.get("did") or "") or {}).get("level") in ("write", "ask")), None); return "tell", f"The last thing I did: {w['say'] if w else 'nothing yet, I only looked things up.'}" + (" After that I only looked things up." if w and w is not L[0] else "")
+        if DID.match(t): w = next((x for x in L if writes(x) and x["ok"]), None) or next(({"say": c["say"]} for c in store.find("chat", agent=agent, limit=80) if c.get("ok") and time.time() - c["made"] < 7200 and (tools.TOOLS.get(c.get("did") or "") or {}).get("level") in ("write", "ask")), None)
+        if DID.match(t) and (w or not tools.match(t)): return "tell", f"The last thing I did: {w['say'] if w else 'nothing yet, I only looked things up.'}" + (" After that I only looked things up." if w and w is not L[0] else "")
         if FIRST.match(t): C = store.find("chat", agent=agent, limit=200)[::-1]; k = max((i for i in range(1, len(C)) if C[i]["made"] - C[i - 1]["made"] > 7200), default=0); return "tell", f"You asked: \"{C[k]['text'] if 'before' not in low else L[1]['q'] if len(L) > 1 else L[0]['q']}\"." if C else "Nothing yet."
         if m := BACK.match(t):
             d = next((r for x in [*held, *[y for z in L for y in z["things"]]] if x["kind"] == "draft" and (r := context.record(x))), None)
