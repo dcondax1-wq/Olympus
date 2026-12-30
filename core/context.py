@@ -35,11 +35,12 @@ def temporary(on=None):
 
 _given = {}
 def given(new=None):
-    """what he marked, pasted or dropped on the page with his sentence: {"selection": {"text", "app"}, "paste": {"text"} | {"image": True}, "files": [ids or paths]}. In memory only, for ten minutes: it is his clipboard, not a record"""
+    """what he marked, pasted or dropped on the page with his sentence: {"selection": {"text", "app"}, "paste": {"text"} | {"image": True}, "files": [ids or paths], "region": {"file", "box": [left, top, width, height] as parts of 1, "look": [colours]}}. In memory only, for ten minutes: it is his clipboard, not a record"""
     if new is not None:
-        g = {}; s, p, f = new.get("selection"), new.get("paste"), new.get("files")
+        g = {}; s, p, f, r = new.get("selection"), new.get("paste"), new.get("files"), new.get("region")
         if isinstance(s, dict) and isinstance(s.get("text"), str): g["selection"] = {"text": s["text"][:40000], "app": str(s.get("app") or "")[:80]}
         if isinstance(p, dict): g["paste"] = {"text": str(p.get("text") or "")[:100000], "image": bool(p.get("image"))}
+        if isinstance(r, dict) and isinstance(r.get("box"), list) and len(r["box"]) == 4 and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in r["box"]): g["region"] = {"file": str(r.get("file") or "")[:1000], "box": [round(x, 4) for x in r["box"]], "look": [str(x)[:12] for x in r.get("look") or []][:3]}
         if isinstance(f, list): g["files"] = [str(x)[:1000] for x in f[:50]]
         _given.clear(); _given.update(at=time.time(), **g)
     return _given if _given and time.time() - _given["at"] < 600 else {}

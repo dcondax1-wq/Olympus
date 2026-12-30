@@ -21,16 +21,20 @@ def terms(q): return [w for w in re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.sub(
 
 # ------------------------------------------------------------------ reading files
 HUES = ((15, "red"), (45, "orange"), (70, "yellow"), (165, "green"), (195, "teal"), (255, "blue"), (290, "purple"), (345, "pink"), (361, "red"))
-def _top(b):
-    """the colour of the top band of a PNG in one word, or "" when it cannot be read here"""
-    if b[:8] != b"\x89PNG\r\n\x1a\n": return ""
+def _hue(R, G, B):
+    hi, lo = max(R, G, B), min(R, G, B)
+    if hi - lo < 25: return "black" if hi < 60 else "white" if lo > 200 else "grey"
+    u = 60 * ((G - B) / (hi - lo) % 6 if hi == R else (B - R) / (hi - lo) + 2 if hi == G else (R - G) / (hi - lo) + 4); return next(n for top, n in HUES if u < top)
+def _rows(b, part):
+    """the first lines of a PNG as bytes -> (lines, bytes per dot, width, height), or None when it cannot be read here. part = how much of the height"""
+    if b[:8] != b"\x89PNG\r\n\x1a\n": return None
     w, h, depth, kind, _, _, inter = struct.unpack(">IIBBBBB", b[16:29]); n = {0: 1, 2: 3, 6: 4}.get(kind)
-    if depth != 8 or not n or inter or w * h > 40_000_000: return ""
+    if depth != 8 or not n or inter or w * h > 40_000_000: return None
     i, idat = 8, b""
     while i < len(b): size, name = struct.unpack(">I4s", b[i:i + 8]); idat += b[i + 8:i + 8 + size] if name == b"IDAT" else b""; i += 12 + size
-    rows, line, prev, want = [], w * n, bytearray(w * n), max(1, h // 12)
+    rows, line, prev, want = [], w * n, bytearray(w * n), max(1, int(h * part))
     try: raw = zlib.decompressobj().decompress(idat, (line + 1) * want)
-    except zlib.error: return ""
+    except zlib.error: return None
     for y in range(len(raw) // (line + 1)):
         f, r = raw[y * (line + 1)], bytearray(raw[y * (line + 1) + 1:(y + 1) * (line + 1)])
         for x in range(line):
@@ -38,11 +42,20 @@ def _top(b):
             if f == 4: p = a + u - c; pa, pb, pc = abs(p - a), abs(p - u), abs(p - c); r[x] = (r[x] + (a if pa <= pb and pa <= pc else u if pb <= pc else c)) & 255
             elif f: r[x] = (r[x] + (a if f == 1 else u if f == 2 else (a + u) // 2)) & 255
         prev = r; rows.append(r)
-    P = [tuple(r[x:x + 3]) if n > 2 else (r[x],) * 3 for r in rows for x in range(0, line, n * max(1, w // 60))]
-    if not P: return ""
-    R, G, B = (sum(p[i] for p in P) / len(P) for i in range(3)); hi, lo = max(R, G, B), min(R, G, B)
-    if hi - lo < 25: return "black" if hi < 60 else "white" if lo > 200 else "grey"
-    u = 60 * ((G - B) / (hi - lo) % 6 if hi == R else (B - R) / (hi - lo) + 2 if hi == G else (R - G) / (hi - lo) + 4); return next(n for top, n in HUES if u < top)
+    return (rows, n, w, h) if rows else None
+_dots = lambda rows, n, xs: [tuple(r[x * n:x * n + 3]) if n > 2 else (r[x],) * 3 for r in rows for x in xs]
+def _top(b):
+    """the colour of the top band of a PNG in one word, or "" when it cannot be read here"""
+    x = _rows(b, 1 / 12)
+    if not x: return ""
+    rows, n, w, h = x; P = _dots(rows, n, range(0, w, max(1, w // 60))); return _hue(*(sum(p[i] for p in P) / len(P) for i in range(3)))
+def look(b, box):
+    """the colours of one part of a PNG, the strongest first; box = [left, top, width, height] as parts of 1. White, black and grey only when there is nothing else"""
+    x = _rows(b, min(1, box[1] + box[3]))
+    if not x: return []
+    rows, n, w, h = x; rows = rows[int(h * box[1]):] or rows[-1:]; x0, x1 = int(w * box[0]), max(int(w * box[0]) + 1, int(w * min(1, box[0] + box[2]))); P = _dots(rows[::max(1, len(rows) // 40)], n, range(x0, min(x1, w), max(1, (x1 - x0) // 40))); C = {}
+    for p in P: k = _hue(*p); C[k] = C.get(k, 0) + 1
+    L = [k for k, c in sorted(C.items(), key=lambda x: -x[1]) if c > len(P) * .08]; return [k for k in L if k not in ("white", "black", "grey")][:3] or L[:2]
 
 
 def contents(p):
