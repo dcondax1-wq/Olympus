@@ -146,6 +146,9 @@ def inner():
     check("b. closes before the funded start never count (the eval's losses)",
           ls([c("2026-11-05", 9, -80), c("2026-11-06", 9, -80), c("2026-11-10", 9, -40)], F0) == 1)
     check("b. two losses the same day count as two", ls([c("2026-11-12", 4, -80), c("2026-11-12", 10, -60)], F0) == 2)
+    check("b. a break-even stop booked at the account's own fills (-$3.60, the strategy's +$0.40) still ends the streak",
+          ls([c("2026-11-10", 9, -80), c("2026-11-11", 9, -95), c("2026-11-12", 9, -3.6) + [0.4]], F0) == 0)
+    check("b. a loss booked at the account's own fills still counts", ls([c("2026-11-11", 9, -95), c("2026-11-12", 9, -112.38) + [-85.9]], F0) == 2)
     tmp = tempfile.mkdtemp(prefix="atlas_sw_state_")
     try:
         spec = AB.normalize(funded_block(streak_shrink=2), sc)

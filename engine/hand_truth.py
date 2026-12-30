@@ -107,6 +107,30 @@ def closed_leg(adapter, et_, now) -> tuple:
         return None, None
 
 
+def booked(adapter, et_, model, comm=None) -> tuple:
+    """($, basis) of a trade its own stop / target closed: this account's real entry and exit fill, basis "fills"; the strategy's number
+    (`model`), basis "model", when a leg is still open, a fill is missing or it was scaled. 2026-12-22 04:10 ET: the 50K filled MACD 13.5
+    points worse than the strategy's entry, lost $112.38 and booked the strategy's -$85.90. Reads memory only, sends nothing. Never raises."""
+    try:
+        if comm is None:
+            from .sizing import LIVE_COMM as comm
+        et_ = int(et_)
+        ei = lambda lg: int(lg.get("entry_t") or -1) if isinstance(lg, dict) else -1
+        mine = [lg for lg in list(getattr(adapter, "history", None) or []) if ei(lg) == et_]
+        if not mine or any(ei(lg) == et_ for lg in list(getattr(adapter, "legs", None) or [])):
+            return model, "model"
+        usd = 0.0
+        for lg in mine:
+            q, fill, out = int(lg.get("filled") or 0), _num(lg.get("fill_px")), _num(lg.get("exit_fill_px"))
+            if lg.get("closed") not in BRACKET or lg.get("adds") or q <= 0 or fill is None or out is None or int(lg.get("exit_qty") or q) != q:
+                return model, "model"
+            pv = _pv(lg.get("instrument"))
+            usd += q * ((1 if int(lg.get("dir") or 1) == 1 else -1) * (out - fill) * pv - float(comm) * pv / PV)
+        return round(usd, 2), "fills"
+    except Exception:
+        return model, "model"
+
+
 def note_for(reason, src) -> str:
     return NOTE[src] if reason == "HAND CLOSE" or src != "fill" else NOTE_BRACKET
 

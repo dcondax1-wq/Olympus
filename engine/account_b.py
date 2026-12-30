@@ -786,12 +786,14 @@ def funded_cfg(spec: dict, base: dict | None = None) -> dict:
 
 def loss_streak(closes, start: str | None = None) -> int:
     """Losing closed trades in a row at the end of account B's own closes ([day, exit_t, pnl, entry_t], this account
-    only: _load drops another account's file), since the funded start; a close with pnl >= 0 ends the streak."""
+    only: _load drops another account's file), since the funded start; a close with pnl >= 0 ends the streak. A close booked at the
+    account's own fills carries the strategy's $ as a fifth value and counts by that one: a break-even stop that slipped a tick
+    is no loss, as in the test the owner approved."""
     n = 0
     rows = sorted((c for c in closes or [] if len(c) >= 3 and c[1] is not None and c[2] is not None
                    and (not start or str(c[0]) >= str(start))), key=lambda c: int(c[1]))
     for c in reversed(rows):
-        if float(c[2]) < 0:
+        if float(c[4] if len(c) > 4 and c[4] is not None else c[2]) < 0:
             n += 1
         else:
             break
@@ -883,7 +885,7 @@ class AccountB:
         self.adapter_factory = adapter_factory if adapter_factory is not None else ADAPTER_FACTORY
         self.adapter = None
         self.ledger: list = []
-        self.closes: list = []            # [day, exit_t, pnl, entry_t]
+        self.closes: list = []            # [day, exit_t, pnl, entry_t] (+ the strategy's $ when pnl is at the account's own fills)
         self.prov: dict = {}              # entry_t -> what was routed (key, dir, qty, entry, stop, target, ...)
         self.open_t = None                # entry_t of the open position on B
         self.seen: set = set()
@@ -2306,12 +2308,15 @@ class AccountB:
             if is_open:
                 q = int(pv.get("qty") or 0)
                 pnl = round(float(tr.get("usd") or 0) * q / qm, 2) if qm else 0.0
+                from . import hand_truth as _ht
+                own = pnl                                              # the strategy's $: the loss-streak rule keeps counting on it, as tested
+                pnl, basis = _ht.booked(self.adapter, et_, own)       # this account's own fills when both are known, else the strategy's $
                 self.seen.add(("exit", k, int(et_)))
                 if (self.bot.cfg or {}).get("adapter") == "paper" or reason == "TIME" or getattr(self.adapter, "route_all_exits", False):
-                    self.route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "pnl": pnl, "entry_t": int(et_),
+                    self.route({"sym": sym, "side": "exit", "qty": q, "reason": reason, "pnl": pnl, "pnl_basis": basis, "entry_t": int(et_),
                                 "exit_t": tr.get("exit_t"), "src": k, "strategy": pv.get("short")})
                 self.open_t = None
-                self._close(int(et_), int(tr.get("exit_t") or now), pnl, now)
+                self._close(int(et_), int(tr.get("exit_t") or now), pnl, now, own if basis == "fills" else None)
                 self._push_outcome(pv, reason, pnl, tr.get("exit_t"), q, int(et_))
             else:
                 fl = pv.get("flat") or {}
@@ -2611,11 +2616,11 @@ class AccountB:
         """B's closes not confirmed yet [(entry_t, pv)] (the PC's critical alert, engine/alerts_plus.pc_conditions)."""
         return [(et_, pv) for et_, pv in sorted(self.prov.items()) if (pv.get("closing") or {}) and not pv["closing"].get("done")]
 
-    def _close(self, entry_t, exit_t, pnl, now):
+    def _close(self, entry_t, exit_t, pnl, now, own=None):
         with self.mx:
             if any(len(c) > 3 and int(c[3]) == int(entry_t) for c in self.closes):
                 return
-            self.closes.append([trading_day(exit_t), int(exit_t), float(pnl), int(entry_t)])
+            self.closes.append([trading_day(exit_t), int(exit_t), float(pnl), int(entry_t)] + ([] if own is None else [float(own)]))
             self.closes = self.closes[-1500:]
         self.check_lock(now)
         self.save()
