@@ -289,6 +289,7 @@ def part_browser():
             p.select_option("#vStyle", "chatty")
             st = p.evaluate("[JSON.parse(localStorage.getItem('jarvis.persona')).style]")
             check("k. talk style kept ('chatty')", st == ["chatty"], st)
+            p.wait_for_function("window.__said.length > 0", timeout=8000)      # the answer above is being read: the test line cuts in
             p.evaluate("window.__said = []")
             p.click("#vTest")
             p.wait_for_function("window.__said.length > 0", timeout=8000)
