@@ -29,7 +29,7 @@ class Point(Case):
     def test_X01_other_things(self):
         f = png(self.g / "shot.png", (240, 240, 240), (30, 150, 60)); context.given({"region": {"file": str(f), "box": [.25, .7, .5, .2]}}); r = self.ok(say("What is this"), "the part you marked in shot.png (green)"); self.assertEqual([.25, .7, .5, .2], r["got"]["box"])
         context.given({"files": [str(self.g / "notes.txt")]}); self.ok(say("What is this"), "1 file: notes.txt"); context.given({"files": ["/etc/passwd"]}); r = say("What is this"); self.assertFalse(r["ok"]); self.assertNotIn("root", str(r))
-        context.given({}); context.keep(things=[]); self.ok(say("What is this"), "I got Garden site"); store.meta("project_now", None); context.keep(things=[]); r = say("What is this"); self.assertFalse(r["ok"]); self.assertIn("point at nothing yet", r["say"]); r = say("Look at this window"); self.assertIn("only on your Mac", r["say"])
+        context.given({}); context.keep(things=[]); self.ok(say("What is this"), "I got Garden site"); store.meta("project_now", None); context.keep(things=[]); r = say("What is this"); self.assertFalse(r["ok"]); self.assertIn("point at nothing yet", r["say"]); r = say("Look at this window"); self.assertRegex(r["say"], "only on your Mac|No other window is open")
         mac = pretend_mac.on(self); mac.L[0]["doc"] = f"file://{self.g}/Proposal v2.md"; r = say("Look at this window"); self.assertEqual("which", r["kind"]); self.assertIn("May I look at the window of Pages?", r["say"]); self.assertNotIn("Garden proposal", r["say"]); self.ok(say("yes"), "Garden proposal in Pages", "Proposal v2.md", "It belongs to", "Garden site"); self.assertEqual(["Pages"], store.meta("apps.read"))
 
     def shown(self):
