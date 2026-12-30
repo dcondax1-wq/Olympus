@@ -77,3 +77,7 @@ export function word(r, C, K) {
   const v = K.pane(''), h = K.el('h3', '', r.word), o = K.el('ol', 'vb-w'); if (r.how) h.append(K.el('small', '', ` ${r.how}`)); r.meanings.forEach((m) => { const li = K.el('li'); li.append(K.el('small', '', m.kind), K.el('p', '', m.text)); if (m.example) li.append(K.el('p', 'vb-x', m.example)); o.append(li); });
   v.append(h, o); if (r.synonyms.length) v.append(K.row(...r.synonyms.slice(0, 6).map((s) => K.btn(s, () => ask(`define ${s}`))))); return v;
 }
+/** the day in the world: topic, the line, and the paper to open */
+export function news(r, C, K) {
+  const v = K.pane(''), u = K.el('ul', 'vb-w'); r.news.forEach((x) => { const li = K.el('li'), a = K.el('a', 'v-lk', x.paper || 'Open'); if (/^https?:/.test(x.url)) { a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; } li.append(K.el('small', '', x.topic), K.el('p', '', x.text), a); u.append(li); }); v.append(u); return v;
+}

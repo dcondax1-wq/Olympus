@@ -86,6 +86,30 @@ def world_fact(ctx, question):
     return {**r, "from": "Wikipedia" if r["found"] else ""}
 
 
+def unwiki(s):
+    """[[Page|words]] -> words, templates, notes and marks out"""
+    s = re.sub(r"<ref[^>/]*/>|<ref.*?</ref>|<!--.*?-->|\{\{[^{}]*\}\}", "", s, flags=re.S); s = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", s); return re.sub(r"\s+", " ", html.unescape(re.sub(r"'{2,}|</?[a-z][^>]*>", "", s))).strip()
+def events(d):
+    """what Wikipedia's editors wrote down for one day: [{topic, text, url, paper}], the text in their words, the link to the paper they used"""
+    t = ((get(WIKI + urllib.parse.urlencode({"action": "parse", "page": f"Portal:Current events/{d.year} {d:%B} {d.day}", "prop": "wikitext", "format": "json", "formatversion": 2, "origin": "*"})) or {}).get("parse") or {}).get("wikitext") or ""; out, topic = [], ""
+    for l in t.splitlines():
+        if m := re.match(r"\s*(?:;|'{3})\s*(.+?)(?:'{3})?\s*$", l): topic = unwiki(m[1]); continue
+        if not re.match(r"\s*\*", l): continue
+        L = re.findall(r"\[(https?://\S+) \(?([^\])]*)\)?\]", l); x = unwiki(re.sub(r"\[https?://[^\]]*\]", "", l.strip(" *")))
+        if L and len(x) > 30: out.append({"topic": topic, "text": x, "url": L[-1][0], "paper": unwiki(L[-1][1])})          # a line without a paper is only the name of a story
+    return out
+@tool("world_news", "What happened in the world, from Wikipedia's page of the day, each with the paper it came from", RS, "read", {"day": T}, hear=[r"^(?:what(?:'s| is| has been)? (?:happening|going on|happened|new) in the world|(?:the )?(?:world|global|international) (?:news|events)|what happened in the world)(?: (?P<day>today|yesterday|on \w+(?: \d{1,2})?))?\??$", r"^(?:give|show|tell|read) me (?:the |today's )?(?:world|global|international) (?:news|events|headlines)$"])
+def world_news(ctx, day=""):
+    from . import when as clock
+    w = clock.at(re.sub(r"^on ", "", day)) if day else None; d = w.start.date() if w else dt.date.today(); L = events(d)
+    if len(L) < 3 and not day: L = (y := events(d - dt.timedelta(1))) and L + y or L; d = d if len(L) and not y else d - dt.timedelta(1)          # early in the day there is little on the page yet
+    if not L: raise Refused(f"Nothing is written down for {store.nice(d, '%A, %b %d')} yet.", "not_ready")
+    seen, top = set(), []
+    for x in L:
+        if x["topic"] not in seen: seen.add(x["topic"]); top.append(x)
+    top = (top + [x for x in L if x not in top])[:8]; return {"say": " ".join(x["text"] for x in top[:2])[:420], "detail": "\n".join(f"{x['topic']}: {x['text']} ({x['paper']})" for x in top), "news": top, "day": d.isoformat(), "sources": [{"title": f"Wikipedia: events of {store.nice(d, '%b %d')}", "url": f"https://en.wikipedia.org/wiki/Portal:Current_events/{d.year}_{d:%B}_{d.day}"}], "from": "Wikipedia's editors, each line with its paper"}
+
+
 NAMES = {"USD": "dollar dollars usd bucks $", "EUR": "euro euros eur €", "GBP": "pound pounds gbp quid sterling £", "JPY": "yen jpy ¥", "CAD": "cad", "AUD": "aud", "CHF": "franc francs chf", "MXN": "peso pesos mxn", "INR": "rupee rupees inr", "CNY": "yuan renminbi rmb cny", "SEK": "sek krona kronor", "NOK": "nok krone kroner", "DKK": "dkk", "PLN": "zloty pln", "BRL": "real reais brl", "KRW": "won krw", "NZD": "nzd", "SGD": "sgd", "HKD": "hkd", "ZAR": "rand zar", "TRY": "lira try", "ILS": "shekel shekels ils", "THB": "baht thb", "CZK": "koruna czk", "HUF": "forint huf", "PHP": "php", "IDR": "rupiah idr", "MYR": "ringgit myr"}
 CODE = {w: k for k, v in NAMES.items() for w in v.split()}
 LAND = {("canadian", "dollar"): "CAD", ("australian", "dollar"): "AUD", ("new zealand", "dollar"): "NZD", ("singapore", "dollar"): "SGD", ("hong kong", "dollar"): "HKD", ("us", "dollar"): "USD", ("american", "dollar"): "USD", ("british", "pound"): "GBP", ("philippine", "peso"): "PHP", ("mexican", "peso"): "MXN", ("danish", "kron"): "DKK", ("norwegian", "kron"): "NOK", ("swedish", "kron"): "SEK", ("swiss", "franc"): "CHF", ("japanese", "yen"): "JPY", ("indian", "rupee"): "INR"}
