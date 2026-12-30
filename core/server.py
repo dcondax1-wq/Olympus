@@ -38,7 +38,7 @@ def live(q):
 
 
 GET = {"sync": lambda q: sync.export(q.get("since"), q.get("to", "")), "can": lambda q: planner.can(q.get("q", "")), "status": lambda q: status(), "tools": lambda q: {"items": tools.listing(q.get("q", ""))}, "stats": lambda q: stats(), "missions": lambda q: {"items": store.find("mission", limit=60)}, "live": lambda q: live(q), "chat": lambda q: {"items": store.find("chat", agent=q.get("agent", "jarvis"), limit=40)[::-1]},
-       "today": lambda q: tools.call("today" if "today" in tools.TOOLS else "task_list"), "find": lambda q: {"items": store.find(q.get("kind"), q.get("q"), limit=100)}, "log": lambda q: {"items": store.logs(int(q.get("after", 0)))}}
+       "today": lambda q: tools.call("today" if "today" in tools.TOOLS else "task_list"), "find": lambda q: {"items": store.find(q.get("kind"), q.get("q"), limit=100)}, "log": lambda q: {"items": store.logs(int(q.get("after", 0)), q.get("ref") or None, min(20000, int(q.get("limit", 200))))}}
 def record(id): r = store.get(id); return r and {**r, "links": store.linked(id), "history": store.history(id), "log": store.logs(ref=id)}
 def post(path, b):
     agent = b.get("agent", "jarvis")

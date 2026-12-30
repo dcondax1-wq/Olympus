@@ -182,7 +182,9 @@ export function createNow(opts) {
     /* 12-25: the 7-day clocks, by the day they run out ("5 accounts by Mon Dec 28" was every running clock; 2 are due that day). Source: the week
        file's clock[].hard; without it, the plan's own "Last day <date>: <accounts>" words. [{ date, day, names }] soonest first */
     const by = {}, wk = arr(obj(wr).weeks).find((x) => isObj(x) && arr(x.clock).length), late = (x) => String(x.last_fill || '') > today;
-    for (const c of wk ? wk.clock : []) if (isObj(c) && /^\d{4}-\d\d-\d\d$/.test(String(c.hard)) && c.hard >= today && !late(c)) (by[c.hard] = by[c.hard] || []).push(CLOCK_NAME[String(c.name).toLowerCase()] || String(c.name));
+    // 12-30: trades by hand on a day the PC was silent are in the plan (a keep-alive line marked done), not yet in the week file: from that day a new 7 days run
+    const hand = arr(W.goals.week).filter((x) => isObj(x) && x.status === 'done' && /7 days without a trade|keep-alive/i.test(`${x.what} ${x.why}`) && /^\d{4}-\d\d-\d\d$/.test(x.date) && x.date <= today).map((x) => x.date).sort().pop() || '', lastDay = (c) => (hand && String(c.last_fill || '') < hand ? addDays(hand, 7) : String(c.hard));
+    for (const c0 of wk ? wk.clock : []) { const c = isObj(c0) ? { ...c0, hard: lastDay(c0) } : null; if (c && /^\d{4}-\d\d-\d\d$/.test(c.hard) && c.hard >= today && !late(c)) (by[c.hard] = by[c.hard] || []).push(CLOCK_NAME[String(c.name).toLowerCase()] || String(c.name)); }
     W.clock = Object.keys(by).sort().map((x) => ({ date: x, day: dayName(x), names: by[x] }));
     if (!W.clock.length) W.clock = lastDays(W).map((x) => ({ day: x.day, date: (W.week.find((w) => dayName(w.date) === x.day) || {}).date || '', names: x.who.split(/, | and /).filter(Boolean) }));
     let back = today; while (W.off.includes(back)) back = addDays(back, 1); W.back = back;

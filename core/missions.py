@@ -225,6 +225,8 @@ def things(out, most=12):
     return L
 
 
+def logged(id):
+    with store.db() as c: return c.execute("SELECT count(*) FROM log WHERE ref=?", (id,)).fetchone()[0]
 def live(m, events=40):
     """what a screen draws while a mission runs. Times are seconds since 1970; "seconds" is how long a step really took. No made-up percentage: "count" is steps done of all"""
     now, over, S, W, R = time.time(), m["status"] in ("done", "partly", "failed", "cancelled"), [], [], []
@@ -235,7 +237,7 @@ def live(m, events=40):
                   "seconds": round(max(0, (s.get("ended") or now) - s["since"]), 1) if s.get("since") and st in ("running", "done", "failed") else None, "tries": s["tries"], "why": s.get("why") or "", "say": (o.get("say") or "").split("\n")[0] if st == "done" else "", "links": L, "waits": a})
         R += [{**x, "step": s["id"], "made": t.get("level") in ("write", "ask")} for x in L if not any((x.get("id"), x.get("path")) == (y.get("id"), y.get("path")) for y in R)] if st == "done" else []
     return {"id": m["id"], "title": m["title"], "goal": m["goal"], "agent": m["agent"], "status": m["status"], "why": m.get("why") or "", "made": m["made"], "ended": m.get("ended"), "rev": m["rev"], "source": m["source"], "count": {"done": sum(s["status"] == "done" for s in S), "all": len(S)}, "steps": S, "waiting": W,
-            "sure": m.get("sure") or "", "result": {"say": m.get("answer") or (next((s["say"] for s in reversed(S) if s["say"]), "") if over else ""), "items": R[-40:]}, "events": [{"n": l["n"], "at": l["at"], "who": l["agent"], "what": l["what"], "level": l["level"], "step": l["data"].get("step")} for l in store.logs(ref=m["id"], limit=events)],
+            "sure": m.get("sure") or "", "result": {"say": m.get("answer") or (next((s["say"] for s in reversed(S) if s["say"]), "") if over else ""), "items": R[-40:]}, "events": [{"n": l["n"], "at": l["at"], "who": l["agent"], "what": l["what"], "level": l["level"], "step": l["data"].get("step")} for l in store.logs(ref=m["id"], limit=events)], "logged": logged(m["id"]),
             "can": {"queued": ["pause", "cancel", "edit"], "running": ["pause", "cancel", "edit"], "waiting": ["pause", "cancel", "edit"], "paused": ["resume", "cancel", "edit"], "preview": ["go", "edit"], "partly": ["retry", "undo"], "failed": ["retry", "undo"], "done": ["undo"]}.get(m["status"], [])}
 
 

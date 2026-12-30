@@ -238,9 +238,9 @@ function docText(text, words) { const d = el('div', 'v-doc'); d.tabIndex = 0; d.
 /* ------------------------------------------------------------------ a briefing: every line that names where it comes from opens that very source, at the words it stands on */
 const CITE = /\s*\[(?:(call|decision|note|file|mail|thread|task|event|memory|contact|project): )?([^\]]{3,160}?)\]$/;
 function briefing(text, today) {
-  const v = el('div', 'v-brf'); let u = null, skip = false;
+  const v = el('div', 'v-brf'); let u = null, skip = false; if (today) v.append(el('p', 'k', 'Today, the most urgent first'), today);
   for (const raw of String(text || '').split('\n')) {
-    const t = raw.trim(); if (!t || /^# /.test(t)) continue; if (/^## /.test(t)) { u = null; skip = today && /^## Today$/.test(t); v.append(el('p', 'k', skip ? 'Today, the most urgent first' : t.slice(3))); if (skip) v.append(today); continue; } if (skip) continue;
+    const t = raw.trim(); if (!t || /^# /.test(t)) continue; if (/^## /.test(t)) { u = null; skip = today && /^## Today$/.test(t); if (!skip) v.append(el('p', 'k', t.slice(3))); continue; } if (skip) continue;
     if (!/^- /.test(t)) { u = null; v.append(el('p', '', t)); continue; } if (/^- None\.?$/.test(t)) { v.lastChild.remove(); continue; } if (!u) { u = el('ul', 'v-hits'); v.append(u); }
     const c = CITE.exec(t), words = t.slice(2, c ? c.index : undefined).trim(), li = el('li'); if (!c) { li.append(el('p', '', words)); u.append(li); continue; }
     const name = c[2].replace(/ \([\w-]+\)$/, ''), b = btn('', async () => { const o = li.querySelector('.mi-ob'); if (o) { o.remove(); b.setAttribute('aria-expanded', 'false'); return; } const r = await C.OS.get(`find?q=${encodeURIComponent(name)}${c[1] && c[1] !== 'mail' ? '&kind=' + c[1] : ''}`), x = ((r && r.items) || []).find((y) => (y.title || y.name) === name) || ((r && r.items) || [])[0]; b.setAttribute('aria-expanded', 'true'); li.append(x ? await opened({ ...x, title: name }, words.replace(/ \(due [^)]*\)$/, '').split(/(?<=[.!?:]) +/).filter((w) => w.length > 7)) : el('p', 'mi-ob bad', `"${name}" is not here any more. Check this line before you use it.`)); }, 'v-cl');

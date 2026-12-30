@@ -77,7 +77,7 @@ export function layers(S) { const depth = {}, by = Object.fromEntries(S.map((s) 
 function draw() {
   const d = seen(); if (!d) return; box.dataset.st = d.status; box.dataset.then = at == null ? '0' : '1'; box.dataset.over = OVER(d.status) ? '1' : '0';
   put(who, (NAME[d.agent] || d.agent) + (far.has(d.id) ? ' on your Mac' : '')); who.dataset.a = d.agent; put(state, at != null ? `At ${clock(at, true)}` : SAY[d.status] || d.status); time(d); put(title, d.title); title.dataset.long = d.title.length > 46 ? '1' : '0'; const fold1 = OVER(d.status) && at == null && !sel && !wide(); top.disabled = !fold1; top.setAttribute('aria-expanded', fold1 && box.dataset.steps !== '1' ? 'false' : 'true'); put(top.lastChild, `${d.count.done} of ${d.count.all}`);
-  const now = d.steps.filter((s) => s.status === 'running'), w = d.status === 'waiting' && d.waiting.length ? '' : OVER(d.status) ? '' : now.length ? now.map((s) => s.words).join(' · ') : d.why; put(why, w); why.hidden = !w;
+  const now = d.steps.filter((s) => s.status === 'running'), rest = d.status === 'paused' && (now[0] || layers(d.steps).flat().find((s) => /^(todo|waiting)$/.test(s.status))), w = rest ? `Goes on with: ${rest.words}` : d.status === 'waiting' && d.waiting.length ? '' : OVER(d.status) ? '' : now.length ? now.map((s) => s.words).join(' · ') : d.why; put(why, w); why.hidden = !w;
   meter(d); board(d); ask(d); buttons(d); result(d); inspect(); rewind(); events(d); pill();
 }
 function meter(d) {
@@ -201,14 +201,22 @@ async function branch() { const v = await views(), s = stops.slice(0, +sl.value 
 /* ------------------------------------------------------------------ everything that happened: only the rows he can see exist */
 const H = 46, logS = el('summary', '', 'Everything that happened'), logB = el('div', 'mi-lv'), logI = el('div', 'mi-li'), fresh = btn('', () => { logB.scrollTop = 0; paintLog(); }, 'mi-new'); logS.append(el('small')); fresh.hidden = true; logB.append(logI); logB.tabIndex = 0; logB.setAttribute('role', 'log'); logB.setAttribute('aria-live', 'off'); logB.setAttribute('aria-label', 'Everything that happened'); log.append(logS, fresh, logB); let E = [];
 function events(d) {
-  const L = d.events.slice().reverse(), was = E, topN = was[0] && was[0].n, add = topN == null ? 0 : L.findIndex((e) => e.n === topN); E = L; put(logS.lastChild, String(L.length)); if (!log.open) return;
+  put(logS.lastChild, (d.logged || d.events.length).toLocaleString('en-US')); if (!log.open) { E = d.events.slice().reverse(); return; }
+  const topN = E[0] ? E[0].n : 0, L = d.events.filter((e) => e.n > topN).reverse(); if (E.length + L.length < (d.logged || 0)) { whole(d.id); return; } E = L.concat(E); const add = L.length;
   if (add > 0 && logB.scrollTop > 4) { logB.scrollTop += add * H; const n = (+fresh.dataset.n || 0) + add; fresh.dataset.n = n; put(fresh, `${n} new`); fresh.hidden = false; } paintLog();
+}
+/** the live view brings the last forty; the whole record comes when he opens it, and what happened since then goes on top without moving the lines he reads */
+let asks = false;
+async function whole(m) {
+  if (asks || !OS) return; asks = true; const topN = E[0] ? E[0].n : 0, r = await OS.get(`log?ref=${m}&limit=20000`).catch(() => null); asks = false; if (!r || !r.items || !cur || cur.id !== m) return;
+  E = r.items.map((l) => ({ n: l.n, at: l.at, who: l.agent, what: l.what, level: l.level })).reverse(); const add = topN ? E.findIndex((e) => e.n === topN) : 0;
+  if (add > 0 && logB.scrollTop > 4) { logB.scrollTop += add * H; logI.style.height = E.length * H + 'px'; logB.scrollTop = logB.scrollTop; const n = (+fresh.dataset.n || 0) + add; fresh.dataset.n = n; put(fresh, `${n} new`); fresh.hidden = false; } paintLog();
 }
 function paintLog() {
   if (logB.scrollTop < 4) { fresh.hidden = true; fresh.dataset.n = 0; } logI.style.height = E.length * H + 'px'; const a = Math.max(0, Math.floor(logB.scrollTop / H) - 4), z = Math.min(E.length, a + Math.ceil((logB.clientHeight || 280) / H) + 8); logI.textContent = '';
   for (let i = a; i < z; i++) { const e = E[i], r = el('p', 'mi-le'); r.dataset.l = e.level; r.style.transform = `translateY(${i * H}px)`; r.append(el('time', '', clock(e.at, true)), el('span', '', e.what)); logI.append(r); }
 }
-logB.addEventListener('scroll', () => requestAnimationFrame(paintLog), { passive: true }); log.addEventListener('toggle', () => { if (log.open) paintLog(); });
+logB.addEventListener('scroll', () => requestAnimationFrame(paintLog), { passive: true }); log.addEventListener('toggle', () => { if (!log.open) return; paintLog(); if (cur && E.length < (cur.logged || 0)) whole(cur.id); });
 
 /* ------------------------------------------------------------------ in and out */
 function pill() {
@@ -254,8 +262,13 @@ hall.addEventListener('toggle', () => { if (hall.open) list(); });
 
 /* ------------------------------------------------------------------ the core arrives; what he asks there comes here */
 const far = new Set();      // missions that run on his Mac while he looks at them from the phone
+/** a task or a date he just made, moved or finished: his Planner monitor shows that one first, from the engine's own records */
+function just(r) {
+  const x = r.task || r.event, w = { task_done: 'Done', task_set: 'Changed', event_moved: 'Moved' }[r.did] || 'New'; if (r.ok === false || r.approval || !x || r.far) return; const t = x.title || (/^[A-Z][a-z ]+: (.+?)\.?$/.exec(r.say || '') || [])[1] || ''; if (!t) return;
+  W.JUST = { title: t, when: '', word: w, at: Date.now() }; if (W.JHOME && W.JHOME.renew) W.JHOME.renew();
+}
 function meet(os) {
-  if (OS || !os) return; OS = os; const say = os.say, run = os.run, asking = () => card.dataset.busy === '1', hear = (r) => { if (r && typeof r === 'object' && asking()) last = { r, at: Date.now() }; return r; };
+  if (OS || !os) return; OS = os; const say = os.say, run = os.run, asking = () => card.dataset.busy === '1', hear = (r) => { if (r && typeof r === 'object' && asking()) { last = { r, at: Date.now() }; just(r); } return r; };
   os.say = async (t) => hear(await say(t)); os.run = async (tool, a) => { const live = asking(), r = await run(tool, a); return live ? hear(r && { did: tool, ...r }) : r; };
   if (os.on) { let t = 0; os.on((m) => { if (m.ev === 'moved') { clearTimeout(t); t = setTimeout(() => { pull(); if (V) V.moved(); }, 60); } }); }
   const k = keep(); (k && k.id ? follow(k.id, { quiet: !k.on || R.dataset.jm !== 'home', sel: k.sel, y: k.y }).then(() => { if (!k.on || !cur) return; if (k.sel && cur.steps.some((s) => s.id === k.sel)) { sel = k.sel; draw(); } if (k.y || k.left) requestAnimationFrame(() => { scrollTo(0, k.y || 0); plan.scrollTop = k.left || 0; }); }) : Promise.resolve()).then(() => list()).then((L) => { if (!id && L) { const m = L.find((x) => /^(running|waiting|queued)$/.test(x.status) && x.source !== 'schedule'); if (m) follow(m.id, { quiet: true }); } });

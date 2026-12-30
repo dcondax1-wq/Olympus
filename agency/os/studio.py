@@ -276,7 +276,7 @@ def papers(client, scope="real"):
 def money(scope="real"):
     """each stage on its own; the scope decides which list is added up, so sample money can never reach a real total"""
     inv = store.find("invoice", scope=scope, limit=5000); s = lambda st: sum(i["total"] for i in inv if i["status"] == st)
-    return {"quoted": sum(p["price"] for p in store.find("project", scope=scope, limit=5000)), "draft": s("draft"), "invoiced": s("sent") + s("paid"), "collected": s("paid"), "scope": scope}
+    return {"quoted": sum(p.get("price") or 0 for p in store.find("project", scope=scope, limit=5000)), "draft": s("draft"), "invoiced": s("sent") + s("paid"), "collected": s("paid"), "scope": scope}
 
 
 # ---- check and hand over
