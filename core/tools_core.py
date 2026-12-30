@@ -58,7 +58,7 @@ def task_add(ctx, title, due="", why="", room="", ring=""):
     return {"say": f"{'Already on your list' if same else 'Task added'}: {title}" + (f", in {p['title']}" if p else "") + (f", {plain(t['due'])}." if t["due"] else ".") + ((" I say it then." if t["due"] else " Say when, and I remind you then: snooze that until 5.") if ring else ""), "task": t}
 
 
-@tool("task_done", "Mark a task done", "Planning", "write", {"task": TEXT}, need=["task"], hear=[r"^(?:mark|set|check off|tick off) (?P<task>.+?) (?:as )?(?:done|finished|complete)$", r"^(?:check|tick) off (?P<task>.+?)$", r"^i(?: have|'ve)?(?: just)? (?:finished|did|done) (?P<task>(?!not\b|the step|this step|my step).+?)$", r"^(?P<task>(?!.*\b(?:when|once|if|until|what|which|who|how)\b).+?) is (?:done|finished)$"])
+@tool("task_done", "Mark a task done", "Planning", "write", {"task": TEXT}, need=["task"], hear=[r"^(?:mark|set|check off|tick off) (?P<task>.+?) (?:as )?(?:done|finished|complete)$", r"^(?:check|tick) off (?P<task>.+?)$", r"^i(?: have|'ve)?(?: just)? (?:finished|did|done) (?P<task>(?!not\b|the step|this step|my step).+?)$", r"^(?P<task>(?!.*\b(?:when|once|if|until|what|which|who|how)\b|(?:this|that|the|my) (?:client|project|mission)\b(?! \w+ is)).+?) is (?:done|finished)$"])
 def task_done(ctx, task): t = one("task", task); store.put("task", {"status": "done", "ended": iso(dt.datetime.now())}, id=t["id"], by=ctx["agent"]); return {"say": f"Done: {t['title']}.", "task": t["id"]}
 
 

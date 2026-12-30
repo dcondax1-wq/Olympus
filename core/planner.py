@@ -120,6 +120,7 @@ def check(raw, before=(), allow=None, most=MOST):
     return out
 
 
+BAD = {"why": ""}                                                     # why the last plan of the AI could not be used
 def think(text, extra=""):
     """his sentence -> a checked plan {"do", "title", "steps", "look", "later"} | {"do": "ask"|"talk"}; None = no AI, or nothing usable came back. Two tries at most"""
     if SECRET.search(text) and not store.meta("brain.private"): return None
@@ -136,7 +137,7 @@ def think(text, extra=""):
         try: S = check(M.show(d.get("steps")), most=MOST - 1)
         except Refused as e: why = str(e); store.log("jarvis", f"A plan was refused: {why}", level="warn"); continue
         later = [n for n in d.get("later") or [] if isinstance(n, str) and n in tools.TOOLS and n not in NEVER]; return {"do": "plan", "title": M.show(str(d.get("title") or text))[:80], "steps": S, "look": d.get("look") is True or bool(later), "later": later}
-    return None
+    BAD["why"] = why or "it was empty"; return None
 
 
 def again(steps, n):
@@ -275,7 +276,8 @@ def answer(agent, text, page=False):
     t0 = time.time()
     try: out = {"ok": True, **brain.ask(text, agent, {"last": [{"you": c["text"], "me": c["say"]} for c in store.find("chat", agent=agent, limit=6)][::-1]})}
     except Refused as e: out = {"ok": False, "say": str(e), "kind": e.kind}
-    except Exception as e: out = {"ok": False, "say": f"The answer did not come through ({type(e).__name__}). Try again."}
+    except Exception as e: out = {"ok": False, "say": f"The answer did not come through ({type(e).__name__}). Say try again."}
+    if BAD["why"] and out.get("route") == "none": out["say"] += f" Claude sent a plan I could not use, so I started nothing. Say try again, or say it in smaller parts."
     if out.get("route") == "none" and (N := nearest(text)): out.update(say="That one needs Claude, and it did not answer just now. Nearest I can do without it: " + "; ".join(t["say"][:1].lower() + t["say"][1:] for t in N) + ".", near=[{"tool": t["name"], "say": t["say"]} for t in N])
     store.log(agent, f"Answered a question ({out.get('route', 'none')})", ms=round((time.time() - t0) * 1000)); return out
 
@@ -330,6 +332,16 @@ def can(text):
     t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000])))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not tools.match(t, late=False))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text) or HAND.match(text))}
 
 
+AGAIN = re.compile(r"(?:please |now |ok(?:ay)? )*(?:(?:try|do|run|ask|check|start)(?: (?:it|that|this))? (?:again|once more|one more time)|(?:once|one) more(?: time)?|again|retry(?: (?:it|that|this))?)(?: please| now)*[ .!]*", re.I)
+def again_(agent, text):
+    """"try again": his last sentence once more -> (agent, sentence, None), or an answer that is complete already"""
+    c = next((c for c in store.find("chat", limit=12) if not AGAIN.fullmatch(c["text"])), None); m = store.get((c or {}).get("mission") or "")
+    if not c: return agent, text, {"ok": False, "say": "There is nothing to try again yet. Tell me what you need.", "kind": "bad_input"}
+    if m and m["status"] in ("partly", "failed"): m = missions.do(m["id"], "retry"); return agent, text, {"ok": True, "say": f"Once more: {m['title']}. What was done stays done, only the rest runs again.", "mission": m["id"], "did": "mission_do"}
+    if c.get("ok") and c.get("route") != "none" and (tools.TOOLS.get(c.get("did") or "") or {}).get("level", "write" if c.get("did") or m else "read") != "read": return agent, text, {"ok": True, "say": f"That went through the first time: {c['say'].splitlines()[0][:200]} Say the whole sentence again if you want it twice.", "did": "say_again"}
+    return c["agent"], c["text"], None
+
+
 def say(agent, text):
     """a sentence in, an answer out: a tool, a mission of several tools, or words"""
     full = " ".join(str(text).split()); text = full[:4000]; long = len(full) > 4000
@@ -338,7 +350,9 @@ def say(agent, text):
     if (m := re.fullmatch(r"(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)[ ,.!?]*", text, re.I)): agent = m[1].lower()                      # only the name: that agent listens
     if (m := HAND.match(text)) and not tools.match(plain(text), True): agent, text = m[1].lower(), re.sub(r"^me\b", "give me", m["what"])                     # "tell Friday to check the accounts": it is said to that agent
     if not text: return {"ok": False, "say": "Tell me what you need.", "kind": "bad_input"}
-    context.keep(words=text); out, did = route(agent, text); out.setdefault("agent", agent)
+    BAD["why"], done = "", None
+    if AGAIN.fullmatch(text) and not context.talk().get("ask") and not store.meta("stop"): agent, text, done = again_(agent, text)
+    context.keep(words=text); out, did = (done, None) if done else route(agent, text); out.setdefault("agent", agent)
     if long and "whole" not in out: out["say"] = f"{out.get('say', '')}\nYour message has {len(full):,} letters. I read the first 4,000 as what you want; the rest I kept, but did not read."
     if did or out.get("mission") or out.get("approval") or out.get("ask") or out.get("items"): context.heard(agent, text, out, did)
     else: context.keep(words=text, ask=None)
