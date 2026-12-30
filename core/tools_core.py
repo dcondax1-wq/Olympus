@@ -9,6 +9,9 @@ SPOT = {"morning": 9, "noon": 12, "afternoon": 15, "evening": 18, "tonight": 20,
 
 def when(text, now=None):
     """words -> a local datetime (core/when.py reads them); a day without a time is nine in the morning"""
+    if re.match(r"\s*\d{4}-\d\d-\d\d", text or ""):
+        try: x = dt.datetime.fromisoformat(text.strip()); x = x.astimezone().replace(tzinfo=None) if x.tzinfo else x; return x.replace(hour=9) if len(text.strip()) == 10 else x
+        except ValueError: return None
     w = clock.at(text, now and now.astimezone()) if text and not re.search(r"\b(?:tonight|morning|afternoon|evening|night|noon)\b", text, re.I) else None
     return (w.start.replace(tzinfo=None, hour=9) if w.day else w.start.replace(tzinfo=None)) if w else _when(text, now)
 def _when(text, now=None):
@@ -79,7 +82,7 @@ def record_undo(ctx, id):
 
 
 @tool("mission_list", "Show missions", "Missions and memory", "read", {}, hear=[r"(?:my|open|show|list|running).{0,12}missions", r"what are you (?:doing|working on)"])
-def mission_list(ctx): M = store.find("mission", limit=50); n = sum(m["status"] in missions.OPEN for m in M); return {"say": f"{n} mission{'s' * (n != 1)} open.", "items": M}
+def mission_list(ctx): M = [m for m in store.find("mission", limit=100) if not m.get("away")][:50]; n = sum(m["status"] in missions.OPEN for m in M); return {"say": f"{n} mission{'s' * (n != 1)} open.", "items": M}
 
 
 @tool("mission_do", "Pause, resume, cancel, retry or hand over a mission", "Missions and memory", "write", {"mission": TEXT, "do": {"type": "string", "enum": ["pause", "resume", "cancel", "retry", "handoff"]}, "to": {"type": "string", "enum": ["jarvis", "friday", "edith"]}, "note": TEXT}, need=["mission", "do"],
@@ -141,6 +144,8 @@ def morning_brief(ctx, hours=16):
     now = dt.datetime.now(); since = now.timestamp() - hours * 3600; M = [m for m in store.find("mission", scope="real", limit=200) if m["at"] > since and m["id"] != ctx["mission"]]; out = []
     def part(title, lines): out.extend(["", f"## {title}", *[f"- {l}" for l in lines]] if lines else [])
     if own := store.get(ctx["mission"] or ""): part(own["title"], missions.story({**own, "steps": [s for s in own["steps"] if s["id"] != ctx["step"]]}))
+    if own and own.get("late", 0) > 1: out.extend(["", f"{own['late']} reports were missed while the computer was off or asleep. This is one report for all of them, with what is true now."])
+    held = [l["what"] for l in store.logs(limit=500) if l["level"] == "held" and l["at"] > since]; part("While it was quiet", list(dict.fromkeys(held))[:12])
     part("Needs you", [f"{a['say']} ({a['tool']})" for a in store.find("approval", status="waiting")])
     part("Done", [m["title"] for m in M if m["status"] == "done"])
     part("Stuck or missing", [f"{m['title']}: {s['why']}" for m in M if m["status"] in ("partly", "failed", "waiting") for s in m["steps"] if s["status"] in ("failed", "waiting", "skipped") and s["why"]])

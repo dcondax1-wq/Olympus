@@ -111,10 +111,15 @@ const OFFLINE = '<!doctype html><html lang="en"><head><meta charset="utf-8"><met
   + '<button onclick="location.reload()">Retry</button></div></main></body></html>';
 const offlinePage = () => new Response(OFFLINE, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 const store = (req, r) => { if (r && r.ok) { const c = r.clone(); caches.open(CACHE).then((x) => x.put(req, c)).catch(() => null); } return r; };
+// JARVIS's engine inside the phone (jarvis/pocket/py/: Python itself, about 6 MB on the way, the same bytes until its version changes): fetched once, then
+// always from the phone, in its own cache that an update of the site never empties. The same lines in both workers (sw.js and jarvis/sw.js).
+const ENGINE = 'le-pocket-314.0.8', isEngine = (u) => u.pathname.includes('/jarvis/pocket/py/');
+const engine = async (req) => { const c = await caches.open(ENGINE), hit = await c.match(req, { ignoreSearch: true }); if (hit) return hit; const r = await fetch(req); if (r.ok) c.put(req, r.clone()).catch(() => null); return r; };
 self.addEventListener('fetch', (e) => {
   const req = e.request, u = new URL(req.url);
   const scope = new URL(self.registration.scope);
   if (req.method !== 'GET' || u.origin !== scope.origin || !(u.pathname.startsWith(scope.pathname) || OUTSIDE.has(u.pathname))) return;
+  if (isEngine(u)) { e.respondWith(engine(req)); return; }
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       const net = fetch(req).then((r) => store(req, r));

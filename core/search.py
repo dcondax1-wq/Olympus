@@ -11,7 +11,10 @@ SYN = [("estimate", "quote", "quotation", "offer", "bid"), ("agree", "agreed", "
        ("blocker", "blockers", "blocked", "blocking", "waiting"), ("audit", "audits", "check-up", "review"), ("recurring", "monthly", "repeating", "weekly"), ("photo", "picture", "image", "screenshot"), ("contract", "agreement"), ("invoice", "bill"), ("website", "site")]
 MARKET = re.compile(r"\b(?:nq|es|ticker|futures|bid[ /]ask|stock|nasdaq|quote age|price feed|last price)\b", re.I)              # a quote of a price feed is not a quote for a client
 SKIP = set("find search show me the a an my our any all everything about for of in on at to from with where when we i that this it is was were are and or even if called document documents file files thing things clause idea ideas note notes please again only what who which their there version versions result results unique".split())
-stem = lambda w: re.sub(r"(?:ies|es|s|ed|ing)$", "", w) if len(w) > 4 else w
+def stem(w):
+    """quotes -> quote, launches -> launch, companies -> company, agreed stays, changed -> chang"""
+    if len(w) < 5: return w
+    return w[:-3] + "y" if w.endswith("ies") else w[:-2] if re.search(r"(?:x|z|ch|sh|ss)es$", w) else w[:-1] if re.search(r"[^su]s$", w) else re.sub(r"(?<=\w{3})(?<!e)(?:ed|ing)$", "", w)
 def group(w): return next(({*g, w} for g in SYN if w in g or stem(w) in map(stem, g)), {w})
 def terms(q): return [w for w in re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.sub(r"'s\b", "", q.lower().replace("’", "'"))) if w not in SKIP]
 
@@ -123,7 +126,7 @@ def day(r): return next((dt.datetime.fromisoformat(str(r[k])).timestamp() for k 
 
 def search(q="", kind=None, who=None, client=None, project=None, room=None, since=None, until=None, exact=False, image=None, limit=30):
     """[{id, kind, title, path?, text, line, day, source, why, client, status, copies, sure}] best first, and notes about what is not in there"""
-    index(); W = terms(q); G = [[w] if exact or re.search(r"\d", w) else [w, *(group(w) - {w})] for w in W]; ids, gone = {}, off(); kinds = (kind,) if isinstance(kind, str) else kind; notes = []
+    index(); W = terms(q); G = [[w] if exact or re.search(r"\d", w) else [w, *(group(w) - {w})] for w in W]; G = list({frozenset(g) if len(g) > 1 else g[0]: g for g in G[::-1]}.values())[::-1]; ids, gone = {}, off(); kinds = (kind,) if isinstance(kind, str) else kind; notes = []
     if G:
         for i, g in enumerate(G):
             for w in g:
@@ -136,11 +139,12 @@ def search(q="", kind=None, who=None, client=None, project=None, room=None, sinc
             if M: L[r["id"]] = [{**r, "msgs": M, "last": M[-1]}, set(range(len(G)))]
         for r in store.find("file", limit=3000): L.update({r["id"]: [r, set()]} if str(r.get("sender") or "").lower() in E else {})
         ids = {k: v for k, v in L.items() if not G or k in ids}
-    out = []
+    out, locked = [], 0
     for r, hit in ids.values():
         if r["kind"] in ("chat", "approval", "talk", "mission", "schedule", "watch", "saved_search", "connection", "routine") or kinds and r["kind"] not in kinds or client is not None and r["client"] != client or project and r.get("project") != project and r["id"] != project and not any(x["id"] == project for x in store.linked(r["id"], kind="project")): continue
         if room == "agency" and not (r["client"] or r.get("room") == "agency" or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign")): continue
-        if r.get("until") and str(r["until"]) < dt.datetime.now().astimezone().isoformat() or hidden(r, gone): continue
+        if r.get("until") and str(r["until"]) < dt.datetime.now().astimezone().isoformat(): continue
+        if why := hidden(r, gone): locked += why == "Private." and (not G or len(hit) >= len(G)); continue
         if image is not None and not (r.get("image") or r["kind"] == "file" and pathlib.Path(str(r.get("path"))).suffix.lower() in IMAGES): continue
         t = day(r) if r["kind"] != "note" else r["made"]
         if not who and (since is not None and t < since or until is not None and t >= until): continue
@@ -153,12 +157,16 @@ def search(q="", kind=None, who=None, client=None, project=None, room=None, sinc
         other = any(w in ("quote", "estimate", "offer", "bid") for p in same for w in p) and bool(MARKET.search(all_)) and not r["client"]
         out.append({"id": r["id"], "kind": r["kind"], "title": name, "path": r.get("path"), "text": text or body(r).strip()[:200], "line": line, "day": dt.date.fromtimestamp(t).isoformat(), "at": t, "edited": dt.date.fromtimestamp(r["at"]).isoformat() if r["at"] - r["made"] > 86400 and r["kind"] != "file" else "", "source": r.get("path") or r["source"] or r["by"], "client": r["client"], "status": st, "signed": signed, "draft": draft,
                     "why": "; ".join([f"says \"{b}\" where you said \"{a}\"" for a, b in same] + (["a price quote, another meaning"] if other else []) + (["signed or approved"] if signed else ["a draft"] if draft else [])), "same": r.get("same") or "", "top": r.get("top") or "", "cloud": bool(r.get("cloud")), "score": (2.2 * n + len(hit) + .8 * inname + 1.2 * signed - .9 * draft - 4 * other) if G else 0})
+    here, said = context.project(), " ".join(W)
+    for h in out: h["score"] += (.9 if here and here["client"] and h["client"] == here["client"] else 0) + (1.2 if len(W) > 1 and said in " ".join(terms(f"{h['title']} {h['text']}")) else 0)           # the project he is in first, and his words side by side before the same words far apart
     for h in out: h["score"] += min(1, max(0, 1 - (time.time() - h["at"]) / (400 * 86400))) * .3
     pins = set((context.project() or {}).get("pins") or []); out.sort(key=lambda h: (h["id"] not in pins, -round(h["score"], 2), -h["at"])); by, L = {}, []
     for h in out:                                                         # the same bytes twice is one hit that says where its copies are
         if h["same"] and h["same"] in by: by[h["same"]]["copies"].append(h["path"])
         else: L.append(h | {"copies": [], "pinned": h["id"] in pins}); by[h["same"]] = L[-1]
+    if kinds and "file" in kinds and not tools_mac.roots(): notes.append("No folder is approved yet, so I read no files.")
     if n := sum(1 for r in store.find("file", limit=5000, scanned=True) if client is None or r["client"] == client): notes.append(f"{n} PDF{'s' * (n != 1)} hold{'s' * (n == 1)} only pictures of pages, so I cannot search inside.")
+    if locked: notes.append(f"{locked} private item{'s' * (locked != 1)} left out.")
     if gone and any(g.startswith("gmail") for g in gone): notes.append("One mailbox is disconnected; its mail is left out.")
     if image is not None: k = [h for h in L if h["cloud"]]; L = [h for h in L if not h["cloud"] and (not image or h["top"] == image)]; notes += [f"{len(k)} picture{'s' * (len(k) != 1)} only in the cloud, so I did not look inside: {', '.join(h['title'] for h in k[:3])}."] if k else []
     return L[:limit], notes
@@ -184,7 +192,7 @@ def parse(text):
     """the filters inside a sentence -> the inputs of search()"""
     t, f = " ".join(text.lower().replace("’", "'").split()).strip(" .!?"), {}; t = re.sub(r"^(?:please )?(?:find|search(?: for)?|show(?: me)?|look (?:for|up)|get|list|only search|search only)\b ?(?:me )?", "", t)
     if w := window(t): f["since"], f["until"] = w; t = re.sub(r"\b(?:from|on|in|of|since|dated?)? ?(?:(?:last|this|past|on)? ?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:this|last|past) (?:\d+ )?(?:week|month|year|day)s?|yesterday|today)\b", " ", t)
-    if m := re.search(r"\b(?:screenshots?|images?|pictures?|photos?)\b", t):
+    if re.search(r"^(?:the |my |an? |all |any )*(?:[\w-]+ ){0,2}(?:screenshots?|images?|pictures?|photos?)(?=$| (?:with|of|from|in|on|that|showing|where|about|taken|named|called)\b)", t):
         c = re.search(rf"\b({COLORS})\b", t); f["image"] = (c[1] if c else "").replace("gray", "grey"); f["kind"] = "file"; t = re.sub(rf"\b(?:screenshots?|images?|pictures?|photos?|with|{COLORS}|header|top|bar|banner)\b", " ", t)
     if m := re.search(r"^(?:the |my )?(?:things?|mails?|emails?|messages?|files?|everything|what) (\w+(?: \w+)?) (?:sent|wrote|mailed)(?: me| us)?\b", t): f["who"] = m[1]; t = t[:m.start()] + t[m.end():]
     if re.match(r"^(?:my |the )?notes?\b", t): f["kind"] = "note"; t = re.sub(r"^(?:my |the )?notes?\b(?: (?:about|on))?", "", t)

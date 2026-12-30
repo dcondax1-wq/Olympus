@@ -115,7 +115,7 @@ def decision_why(ctx, what):
     if not hit: raise Refused(f"No decision about {what} is written down here, so I will not guess the reason.", "bad_input")
     d = hit[0]; src = store.get(d["source"]) or next((c for k in ("call", "thread", "event") for c in store.find(k, limit=500) if c["source"] == d["source"] and d["source"]), None); E = [x for x in store.linked(d["id"]) if x["kind"] not in ("mission", "project")] + ([src] if src else []); note = ""
     if d.get("path") and not pathlib.Path(d["path"]).exists():
-        f = next((x for x in store.find("file", limit=20000, indexed=True) if x.get("same") and x["same"] == d.get("same") or x["title"] == pathlib.Path(d["path"]).name), None); note = f" Its file moved: it is now {f['path']}." if f else f" Its file ({pathlib.Path(d['path']).name}) is no longer in your folders."
+        S.index(True); f = next((x for x in store.find("file", limit=20000, indexed=True) if x.get("same") and x["same"] == d.get("same") or x["title"] == pathlib.Path(d["path"]).name), None); note = f" Its file moved: it is now {f['path']}." if f else f" Its file ({pathlib.Path(d['path']).name}) is no longer in your folders."
         if f: store.put("decision", {"path": f["path"]}, id=d["id"], by=ctx["agent"]); E.append(f)
     elif d.get("path"): E += [x for x in store.find("file", limit=20000, path=d["path"])]
     say = f"{missions.name(d)}, decided {_d(dt.datetime.fromisoformat(str(d['at_time'])).timestamp() if d.get('at_time') else d['made'])}. " + (f"Reason: {str(d['why']).rstrip('.')}." if d.get("why") else "No reason was written down."); return {"say": say + (f" Source: {', '.join(context.label(e) for e in E[:3])}." if E else " There is no source with it.") + note, "items": [d, *E], "record": d}

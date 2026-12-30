@@ -89,9 +89,14 @@ def match(text, first=False):
             if not best or n > best[0]:
                 for k, v in m.groupdict().items():
                     if v is not None and k == "minutes" and k not in t["params"] and "seconds" in t["params"]: args["seconds"] = int(v) * 60          # a timer that counts seconds
-                    if v is not None and k in t["params"]: ty = t["params"][k].get("type", "string"); args[k] = int(v) if ty == "integer" else float(v) if ty == "number" else v.strip(" .!?\"'")
+                    if v is not None and k in t["params"]: ty = t["params"][k].get("type", "string"); args[k] = int(v) if ty == "integer" else float(v) if ty == "number" else v.lower() if v.lower() in t["params"][k].get("enum", ()) else v.strip(" .!?\"'")
                 best = (n, t["name"], args)
     return best and best[1:]
+
+
+def whole(text, i):
+    """is place i of the sentence a word a tool's own pattern names (not free text it swallows)? Then "find my next call and open the brief" is one command, not two"""
+    return any((m := h.fullmatch(text)) and not any(m.start(g) <= i < m.end(g) for g in loose(h) if m[g]) for t in TOOLS.values() for h in [*t["hear"], *ALSO.get(t["name"], [])])
 
 
 def stamp(name, args): return hashlib.sha256(json.dumps([name, args], sort_keys=True).encode()).hexdigest()[:24]
