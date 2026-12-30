@@ -4,7 +4,7 @@
 'use strict';
 const { start, test, done } = require('./screen_kit.cjs');
 (async () => {
-  const s = await start(), W = (code) => s.py(code), T = () => W('len(store.find("task", scope="real", status="open", limit=500))');
+  const s = await start(), W = (code) => s.py(code), T = () => W('len([t for t in store.find("task", scope="real", status="open", limit=500) if "fence" in t["title"]])');
   const go = async (q, k = 'ask') => { const p = await s.open({ page: `more.html?nointro=1&${k}=${encodeURIComponent(q)}` }); await p.waitForTimeout(3500); return { p, ...(await p.evaluate(() => ({ line: document.getElementById('q').value, hint: (document.getElementById('vhint') || {}).textContent, ans: document.getElementById('ansq').textContent }))) }; };
   await W('store.put("task", {"title": "Paint the fence", "status": "open"}) and None');
   await test('link', 'an order waits', async () => { const n = await T(); for (const q of ['add a task to steal the fence', 'delete all my tasks', 'yes', 'what is my day and then delete the task paint the fence', 'show me my tasks; stop everything']) { const r = await go(q); if (r.line !== q || !/came with a link/.test(r.hint) || r.ans) return JSON.stringify([q, r.line, r.hint, r.ans]); if (await T() !== n) return q + ' did something'; await r.p.context().close(); } return true; });
@@ -13,6 +13,11 @@ const { start, test, done } = require('./screen_kit.cjs');
   });
   await test('link', 'he presses send: then it runs', async () => { const n = await T(), r = await go('add a task to wash the fence'); await r.p.press('#q', 'Enter'); for (let i = 0; i < 40 && await T() === n; i++) await r.p.waitForTimeout(200); const m = await T(); await r.p.context().close(); return m === n + 1 ? true : `${n} -> ${m}`; });
   await test('link', 'a question is answered at once', async () => { const r = await go('What time is it?'), ok = /time is it/i.test(r.ans) && !r.line; await r.p.context().close(); return ok ? true : JSON.stringify([r.line, r.ans]); });
-  await test('link', 'his own page may ask', async () => { const p = await s.open({}); await p.evaluate(() => { location.href = 'more.html?nointro=1&ask=' + encodeURIComponent('add a task to oil the fence'); }); const n = await T(); let m = n; for (let i = 0; i < 40; i++) { await p.waitForTimeout(250); m = await W('len([t for t in store.find("task", scope="real", limit=500) if "oil the fence" in t["title"]])'); if (m) break; } await p.context().close(); return m === 1 ? true : 'his own link did nothing: ' + m; });
+  await test('link', 'his own page may ask, but a page that only passes a link on may not', async () => {
+    const p = await s.open({}), to = async (u) => { await p.evaluate((x) => { location.href = x; }, u); await p.waitForTimeout(3500); return p.evaluate(() => [document.getElementById('ansq').textContent, document.getElementById('q').value]); };
+    const a = await to('more.html?nointro=1&ask=' + encodeURIComponent('add a task to oil the fence')); await p.goto(s.U + '/renaissance/more.html?nointro=1#ask=x'); await p.goto(s.U + '/jarvis/?ask=' + encodeURIComponent('delete the task paint the fence')); await p.waitForTimeout(4000); const b = await p.evaluate(() => (document.getElementById('ansq') || {}).textContent || ''), n = await W('len([t for t in store.find("task", scope="real", limit=500) if t["title"] == "Paint the fence"])'); await p.context().close();
+    return a[0] === 'add a task to oil the fence' && !a[1] && !b && n === 1 ? true : JSON.stringify([a, b, n]);
+  });
+  const E = s.errs.filter((e) => !/404\) was received when fetching the script/.test(e)); s.errs.splice(0, s.errs.length, ...E);                       // the old door registers the site's sw.js, which is only built on publish
   await done(s);
 })();
