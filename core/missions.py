@@ -133,6 +133,7 @@ def work(clock=time.time, quick=False):
         if out["ok"] and out.get("add"): add = out.pop("add"); m["steps"] += [{**a, "by": s["by"]} for a in add]             # a look at the results asked for more: checked in core/planner.py
         elif out["ok"] and (s["tool"] == "plan_look" or m.get("plain") and out.get("answer")): _save(m, answer=out.get("answer") or out["say"])          # this step sums it up
         _save(m, steps=m["steps"])
+    if x["status"] == "waiting" and not x.get("signin"): _needs(m, x)
     return True
 
 
@@ -232,9 +233,26 @@ def say_now(text, ref=None, agent="jarvis", urgent=False, inside=False):
     return {"n": n, "held": False, "way": "inside" if inside else ""}
 def _news(m, st):
     """a job he started is over, or broke: that is worth a word. One that ended while he was still looking at it is not"""
-    if m["source"] in ("schedule", "") or time.time() - m["made"] < 20: return
+    if m.get("loud") and st != "failed":                                       # he asked for it at this hour: then the answer itself is the news
+        a = next((s["out"]["say"] for s in reversed(m["steps"]) if (s.get("out") or {}).get("say") and s["status"] == "done"), "")
+        if m["steps"][-1]["tool"] != "remind_now": tell(m.get("answer") or a or f"{m['title']} is done.", m["id"], m["agent"])
+        return
+    if m["source"] == "" or m["source"] == "schedule" and not m.get("loud") or m["source"] != "schedule" and time.time() - m["made"] < 20: return
     tell({"done": f"{m['title']} is done." + (" I checked it." if m.get("sure") == "checked" else ""), "partly": f"{m['title']} is done, with gaps: " + "; ".join(s["why"] for s in m["steps"] if s["status"] == "failed")[:200], "failed": f"{m['title']} did not work: " + next((s["why"] for s in m["steps"] if s["status"] == "failed"), "")[:200]}[st], m["id"], m["agent"])
 ENDED.append(_news)
+def _needs(m, s):
+    """a job in the background stops for his word: said once. His yes only counts after the question was really shown to him (heard)"""
+    if m["source"] == "schedule" or time.time() - m["made"] >= 20: tell(f"{m['title']} needs your {'yes' if s.get('approval') else 'answer'}. {s['why']}", m["id"], m["agent"])
+def asks(m):
+    """what a mission waits for, for a card with buttons: {"approval"} or {"step", "choices"}; None = nothing"""
+    s = next((s for s in m["steps"] if s["status"] == "waiting" and not s.get("signin")), None) if m and m["kind"] == "mission" and m["status"] in OPEN else None; a = (s or {}).get("ask") or {}
+    return s and {"mission": m["id"], "step": s["id"], "say": s["why"], "approval": s.get("approval") if (store.get(s.get("approval") or "") or {}).get("status") == "waiting" else None, "choices": a.get("choices") or []}
+def heard(n):
+    """the page has just shown or read out this line: from now on his plain yes, no or answer means its question. Ten minutes without one count as no answer"""
+    from . import context
+    l = next((l for l in store.logs(int(n) - 1, limit=20000) if l["n"] == int(n)), None); m = store.get((l or {}).get("ref") or ""); a = asks(m) if l and l["level"] == "tell" else None
+    if a: s = next(s for s in m["steps"] if s["id"] == a["step"]); context.keep(ask={"approval": a["approval"], "slot": (s.get("ask") or {}).get("slot"), "choices": a["choices"], "mission": m["id"], "step": s["id"], "say": s["why"], "at": time.time()})
+    return {"ok": True, "asks": a}
 
 
 # ---- the live view: one shape for every screen (docs/os/CONTRACT.md, "Live view"; sample: tests/fixtures/mission_live.json)
@@ -312,9 +330,10 @@ def tick(now=None):
     for s in store.find("schedule", on=True):
         t = slot(s["when"], now)
         if t is None or t <= s["last"]: continue
+        if int(t) in (s.get("skip") or ()): store.put("schedule", {"last": t}, id=s["id"], keep=False); store.log(s["agent"], f"{s['title']}: left out this once, as you said."); continue
         lost, x = 0, t
         while "once" not in s["when"] and lost < 60 and (x := slot(s["when"], x - 61)) and x > s["last"]: lost += 1
-        with store.db(): made.append(start(s["title"], s["steps"], s["agent"], key=f"{s['id']}:{int(t)}", night=s.get("night", False), source="schedule", late=lost + (now - t > 3600), goal=s.get("goal") or "")); store.put("schedule", {"last": t, **({"on": False} if "once" in s["when"] else {})}, id=s["id"], keep=False)
+        with store.db(): made.append(start(s["title"], s["steps"], s["agent"], key=f"{s['id']}:{int(t)}", night=s.get("night", False), source="schedule", **({"loud": True} if s.get("loud") else {}), late=lost + (now - t > 3600), goal=s.get("goal") or "")); store.put("schedule", {"last": t, **({"on": False} if "once" in s["when"] else {})}, id=s["id"], keep=False)
         if now - t > 3600: store.log(s["agent"], f"{s['title']}: the computer was off at the set time, so it runs now, once{f' ({lost + 1} set times were missed)' if lost else ''}.", ref=made[-1]["id"])
     for f in TICKS:
         try: f(now)

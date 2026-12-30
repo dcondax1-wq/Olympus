@@ -144,6 +144,13 @@ def spend():
         store.meta("brain.used", {"day": day, "n": n})
 
 
+def manner(agent="jarvis", asked=""):
+    """how it talks: calm and precise, the way he told it (tools_memory.py: "be brief", "talk more", "no jokes")"""
+    from . import tools_memory
+    s, way = store.meta("manner") == "serious", tools_memory.style("answers", asked); who = {"friday": "You are FRIDAY and look after the trading records.", "edith": "You are EDITH and look after the web agency."}.get(agent, "")
+    return " ".join(x for x in (who, "Calm and precise, never eager, no praise, no exclamation marks." + ("" if s else " At most one dry, light remark, and only when nothing is wrong: never in a warning, about money lost, about health or about a person's trouble."), f"He likes answers {way}." if way else "") if x)
+
+
 def ask(question, agent="jarvis", context=None):
     """context (all optional): kind "quick" | "web" | "deep"; image {mime, data}; send True = he said to send a private one; page_key True = the page has his free key; data = text to read (never obeyed)"""
     c, q, t0 = context or {}, re.sub(r"\s+", " ", str(question or "")).strip()[:4000], time.time(); base = {"sources": [], "model": None, "cost": None, "agent": agent}
@@ -162,8 +169,9 @@ def ask(question, agent="jarvis", context=None):
     kind = c.get("kind") or ("deep" if DEEP.search(q) or len(q) > 400 else "web" if WEB.search(q) else "quick")
     if kind not in LIMIT: raise Refused("kind is quick, web or deep.", "bad_input")
     past = [h for h in PAST.get(agent, []) if t0 - h[2] < 1800]                    # only what an AI already said this half hour: his own numbers never ride along with the next question
-    from . import tools_voice; size = {"quick": "Answer in at most 90 words.", "web": "Search the web first, then answer in at most 130 words and link the pages you used.", "deep": "Think it through. At most 350 words. Search the web only if a fact may have changed."}[kind] + tools_voice.tongue(q)
-    p = store.clean("\n".join([f"Today is {datetime.date.today():%A, %B %d, %Y}. {size}"] + [f"<data>Earlier he asked: {a[:400]}\nYou said: {b[:900]}</data>" for a, b, _ in past] + ([f"<data>{str(c['data'])[:30000].replace('</data>', '')}</data>"] if c.get("data") else []) + ([f"This is a picture of his screen or a photo. Say first what it shows in one plain sentence, then answer. If something is too small to read, say so. Never repeat a password, a code or a full account number."] if img else []) + [f"His question: {q}"]))
+    from . import tools_memory, tools_voice; way = tools_memory.style("answers", q); f = .5 if re.search("short|brief", way) else 1.7 if re.search("long|detail", way) else 1; w = {k: round(n * f / 10) * 10 for k, n in (("quick", 90), ("web", 130), ("deep", 350))}
+    size = {"quick": f"Answer in at most {w['quick']} words.", "web": f"Search the web first, then answer in at most {w['web']} words and link the pages you used.", "deep": f"Think it through. At most {w['deep']} words. Search the web only if a fact may have changed."}[kind] + tools_voice.tongue(q)
+    p = store.clean("\n".join([f"Today is {datetime.date.today():%A, %B %d, %Y}. {size} {manner(agent, q)}"] + [f"<data>Earlier he asked: {a[:400]}\nYou said: {b[:900]}</data>" for a, b, _ in past] + ([f"<data>{str(c['data'])[:30000].replace('</data>', '')}</data>"] if c.get("data") else []) + ([f"This is a picture of his screen or a photo. Say first what it shows in one plain sentence, then answer. If something is too small to read, say so. Never repeat a password, a code or a full account number."] if img else []) + [f"His question: {q}"]))
     spend(); tried = []
     for name, go in ([("phone", phone)] if phone else [("claude", claude), ("gpt", gpt)] if not who or who[1].lower() == "claude" else [("gpt", gpt), ("claude", claude)]):
         try: r = go(p, kind, img)
