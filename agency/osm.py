@@ -227,7 +227,7 @@ def haversine_km(lat1, lon1, lat2, lon2) -> float:
 
 
 def phone_parts(raw: str):
-    """'+1-970-224-9791;+1 970 ...' -> ('(970) 224-9791', '+19702249791'). Non-US numbers keep their digits."""
+    """'+1-970-555-0191;+1 970 ...' -> ('(970) 555-0191', '+19705550191'). Non-US numbers keep their digits."""
     if not raw:
         return "", ""
     first = re.split(r"[;,/]| or ", raw)[0].strip()
