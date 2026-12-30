@@ -162,7 +162,7 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 
 ## Agency
 **Start here**
-- Agency - who to call next, and what to say - agency.html
+- Agency - the emails that wait for you, and what you sell - agency.html
 - All agency tools - other trades, samples, leads, drafts to OK (the Agency tab before 12-28) - agency-all.html
 - Agency HQ - the whole website business (leads, offers, portal open from here) - ../agency/
 
