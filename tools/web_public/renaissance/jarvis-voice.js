@@ -17,7 +17,7 @@ export const note = (t) => { hint.textContent = t || ''; hint.hidden = !t; };
 D.head.append(el('style', '', `
 .jvo{display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap;pointer-events:auto}.jvo[hidden]{display:none}[data-hs="jarvis"] .hs .jvo button,.jvo button{min-width:44px;min-height:44px;padding:0;text-align:left;background:none;border:0;color:var(--hs-ink2);font:600 17px/1.2 var(--hs-font);cursor:pointer}[data-hs="jarvis"] .hs .jvo button:active{color:var(--hs-acc)}
 .jvo p{flex-basis:100%;margin:0;font:500 17px/1.35 var(--hs-font);color:#FFF}.jvo p:empty{display:none}.rm-dock>.jvo{margin:0 var(--hs-gut)}.jcap .jvo{justify-content:center;margin-top:4px}
-#ansa[data-reading]{color:#8E93A8}::highlight(jarvis-now){color:#FFF}
+#ansa[data-reading],#ansa[data-reading] *{color:#8E93A8!important}::highlight(jarvis-now){color:#FFF}
 #jline .mid{color:#8E93A8}#jhud[data-state="listening"] #jline{cursor:text;pointer-events:auto}
 #mic{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .vmeter{position:absolute;left:20px;right:20px;bottom:5px;height:2px;border-radius:1px;background:linear-gradient(90deg,#8F96A8,#F4F6FA);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}.vmeter[hidden]{display:none}
@@ -133,7 +133,7 @@ export function command(text) {
   const t = String(text).trim(), w = DICTATE.exec(t); if (w) { dictate(w[1]); return true; }
   const c = voiceCommand(t), h = V.current(), v = V.settings(); if (!c) return false;
   const again = (line) => { if (h) { note(line || ''); return true; } if (!last) return false; note(line || ''); if (V.isOn()) say(last.text); return true; };
-  if (c.do === 'deaf') { deaf(); note('The microphone is off.'); return true; }
+  if (c.do === 'deaf') { if (rec) field.value = ''; deaf(); note('The microphone is off.'); return true; }
   if (c.do === 'hush') { if (!h && !c.listen) return false; hush(); if (c.listen) listen(); return true; }
   if (c.do === 'pause') return !!h && h.pause();
   if (c.do === 'goon') return !!h && h.paused() && h.resume();

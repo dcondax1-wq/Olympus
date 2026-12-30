@@ -1,5 +1,5 @@
 // The conversation on the JARVIS page (jarvis-thread.js) in a real browser, iPhone 16 Pro size, no outside network:  node tests/test_w26_j-room_page.cjs [shots folder]  (~40 s)
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'), { hum } = require('./fixtures/humming_voice.js'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), OUT = process.argv[2], T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', svg: 'image/svg+xml', png: 'image/png' };
 let n = 0, bad = 0; const ok = (name, c, x) => { n++; if (!c) bad++; console.log(`[${c ? 'PASS' : 'FAIL'}] ${name}${c ? '' : '  -> ' + JSON.stringify(x === undefined ? '' : x).slice(0, 500)}`); };
 (async () => {
@@ -8,7 +8,7 @@ let n = 0, bad = 0; const ok = (name, c, x) => { n++; if (!c) bad++; console.log
   const open = async (o = {}) => {
     const c = await b.newContext({ viewport: o.vp || { width: 402, height: 874 }, deviceScaleFactor: OUT ? 2 : 1, isMobile: !o.desk, hasTouch: !o.desk, reducedMotion: 'reduce', colorScheme: o.light ? 'light' : 'dark', serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
     await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
-    await c.addInitScript((l) => { try { sessionStorage.setItem('oly.intro', '1'); if (l) localStorage.setItem('oly.theme', 'light'); } catch (e) { /* none */ } window.__said = []; Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => [], cancel() {}, resume() {}, pause() {}, addEventListener() {}, removeEventListener() {}, speak(u) { if (u.text.trim()) window.__said.push(u.text); setTimeout(() => { u.dispatchEvent(new Event('start')); setTimeout(() => u.dispatchEvent(new Event('end')), 900); }, 15); } } }); }, !!o.light);
+    await c.addInitScript((l) => { try { sessionStorage.setItem('oly.intro', '1'); if (l) localStorage.setItem('oly.theme', 'light'); } catch (e) { /* none */ } }, !!o.light); await hum(c, { pace: 0.05 });
     const p = await c.newPage(); p.setDefaultTimeout(15000); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load|ERR_/.test(m.text())) p.errs.push(m.text()); }); await p.goto(U + '?nointro=1', { waitUntil: 'load' });
     p.ready = () => p.waitForFunction(() => window.JASK && window.JTALKS && window.JARVIS_SMART && window.JARVIS_SMART.status().brain !== 'loading', null, { timeout: 30000 });
     p.done = (q) => p.waitForFunction((q2) => document.getElementById('ans').dataset.busy === '0' && document.getElementById('ansq').textContent === q2, q, { timeout: 30000 }).then(() => p.waitForTimeout(700)); p.ask = async (q) => { await p.fill('#q', q); await p.press('#q', 'Enter'); await p.done(q); };

@@ -2029,7 +2029,7 @@ function mountCore3d() {
 let bootEnd = null;
 const bootDone = new Promise((ok) => { bootEnd = ok; });
 ready.core.then((m) => { if (m) bootDone.then(() => (phoneNow() ? whenQuiet(mountCore3d) : mountCore3d())); });
-bootDone.then(() => setTimeout(voiceMod, 1500));
+bootDone.then(() => setTimeout(() => { if (vo && vo.isOn()) vo.ready(); }, 1500));      // his voice comes to this device by itself, once
 let coreRT = 0;
 window.addEventListener('resize', () => { clearTimeout(coreRT); coreRT = setTimeout(() => { const w = Math.round($('#stage').getBoundingClientRect().width); if (core && w && Math.abs(w - coreSize) > 8) mountCore3d(); }, 300); }, { passive: true });
 const hms = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
