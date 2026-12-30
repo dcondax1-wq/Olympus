@@ -46,7 +46,7 @@ def facts(t):
 
 
 # ------------------------------------------------------------------ who needs him
-@tool("mail_today", "Conversations that need an answer from him, the most pressing first", PLAN, "read", {}, hear=[r"(?:read|check|show|open|go through)(?: me)? (?:my |the )?(?:new |unread )?(?:e-?)?mails?(?: to me| for me)?", r"(?:what|which) (?:messages?|e?-?mails?|conversations?)(?: that)? need (?:me|an answer|a reply)", r"who (?:needs|is waiting for) (?:an answer|a reply)(?: from me)?"])
+@tool("mail_today", "Conversations that need an answer from him, the most pressing first", PLAN, "read", {}, hear=[r"(?!(?:show|open)(?: me)? the (?:e-?)?mail$)(?:read|check|show|open|go through)(?: me)? (?:my |the )?(?:new |unread )?(?:e-?)?mails?(?: to me| for me)?", r"(?:what|which) (?:messages?|e?-?mails?|conversations?)(?: that)? need (?:me|an answer|a reply)", r"who (?:needs|is waiting for) (?:an answer|a reply)(?: from me)?"])
 def mail_today(ctx):
     if not store.find("thread", scope="real", limit=1) and not any(C.pulse(p["id"]).get("ok") for p in C.TABLE if p.get("part") == "mail"): raise Refused("No mailbox is read here yet, so I do not know. Say: connect my email.", "not_ready")
     now = time.time(); L = threads(state="needs you"); skip = [t for t in threads(state="for reading") if t["last"]["at"] > now - 7 * 86400]
