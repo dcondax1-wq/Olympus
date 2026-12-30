@@ -47,7 +47,7 @@ def time_find(ctx, length="", when="", who=""):
             if d not in days and a > now.timestamp() + 3 * 3600: days.add(d); out.append(a)
             if len(out) == 3: break
         body = f"Hi {c['name'].split()[0]},\n\nWould one of these work for you?\n" + "\n".join(f"- {clock.say(a)}" for a in out) + f"\n\nIt takes about {clock.length(n)}.\n"
-        d = store.put("draft", {"type": "mail", "title": f"Times for {c['name']}", "to": c.get("email") or next(iter(c.get("emails", [])), ""), "body": body, "status": "draft", "times": [A._iso(a) for a in out]}, key=f"times:{c['id']}", client=c.get("client", ""), by=ctx["agent"]); store.link(d["id"], c["id"], "about")
+        d = store.put("draft", {"type": "mail", **A.sender(), "title": f"Times for {c['name']}", "to": c.get("email") or next(iter(c.get("emails", [])), ""), "body": body, "status": "draft", "times": [A._iso(a) for a in out]}, key=f"times:{c['id']}", client=c.get("client", ""), by=ctx["agent"]); store.link(d["id"], c["id"], "about")
         return {"say": f"{len(out)} times for {full(c)}: " + "; ".join(clock.say(a) for a in out) + f". I cannot see their calendar, so they are only free on your side. The draft is ready; nothing is sent.{note}", "draft": d["id"], "times": d["times"], "body": body}
     w = clock.at(when, now) or clock.at("today", now); lo, hi = max(w.start, now).timestamp(), (w.end or w.start + dt.timedelta(1)).timestamp()
     days = (dt.datetime.fromtimestamp(hi).date() - now.date()).days + 1; F = [(max(a, lo), min(b, hi)) for a, b in A.free(n, days, "07:00", "22:00", True) if min(b, hi) - max(a, lo) >= n * 60]; F = [f for f in F if 8 <= dt.datetime.fromtimestamp(f[0]).hour < 21]

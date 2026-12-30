@@ -77,6 +77,7 @@ def _get(who, part, path, **q):
         except urllib.error.HTTPError as e:
             if e.code == 401 and again: _short.pop(who, None); continue
             if e.code == 401: raise Revoked(f"Google no longer accepts your {who} sign-in. Tap Connect to sign in again.") from None
+            if e.code == 403 and re.search("imitExceeded|uotaExceeded", e.body): raise                          # a limit is not a no
             if e.code == 403 and re.search("SERVICE_DISABLED|accessNotConfigured", e.body): raise Refused(f"Turn on the {API[part]} in your Google project (console.cloud.google.com, APIs & Services, Library).", "not_ready") from None
             if e.code == 403: raise Refused(f"Google did not allow this for the {who} account. Tap Connect and tick every box.", "denied") from None
             raise
@@ -106,7 +107,22 @@ def ready(conn):
 def check(conn):
     who, part = conn["who"], conn["part"]
     _get(who, part, *{"calendar": ("users/me/calendarList",), "mail": ("profile",), "drive": ("files",), "contacts": ("people/me/connections",)}[part], **{"calendar": {"maxResults": 1}, "drive": {"pageSize": 1, "fields": "files(id)"}, "contacts": {"pageSize": 1, "personFields": "names"}}.get(part, {}))
-    return {"account": (vault.get(f"google:{who}") or {}).get("mail", ""), "missing": ""}
+    return {"account": (vault.get(f"google:{who}") or {}).get("mail", ""), "missing": "", "name": name(who) if part == "drive" else ""}
+
+
+def name(who):
+    """the name on the Google account; two accounts may have the same one"""
+    try: return clip(_get(who, "drive", "about", fields="user(emailAddress,displayName)").get("user", {}).get("displayName"), 80)
+    except Exception: return ""
+
+
+def sharing(who, id):
+    """who can open one Drive file, as Google shows it to this account: [{who, role, by}], or Refused with what it hides"""
+    try: r = [x for p in _pages(who, "drive", f"files/{id}/permissions", pageSize=100, supportsAllDrives="true", fields="nextPageToken,permissions(type,role,emailAddress,domain,displayName,permissionDetails)") for x in p.get("permissions", [])]
+    except Refused as e:
+        if e.kind == "denied": raise Refused("Google shows the sharing of this file only to its owner or an editor.", "denied") from None
+        raise
+    return [{"who": clip({"anyone": "anybody with the link", "domain": f"everybody at {x.get('domain')}"}.get(x["type"]) or x.get("emailAddress") or x.get("displayName") or "somebody without a name", 160), "role": {"reader": "can read", "commenter": "can comment", "writer": "can change it", "fileOrganizer": "can change it", "organizer": "manages it", "owner": "owns it"}.get(x["role"], x["role"]), "by": "through the folder above" if any(d.get("inherited") for d in x.get("permissionDetails") or []) else ""} for x in r]
 
 
 def _pages(who, part, path, **q):
@@ -164,6 +180,7 @@ def read_mail(conn, since):
         try: ids = [m["message"]["id"] for r in _pages(who, "mail", "history", startHistoryId=since, historyTypes="messageAdded", maxResults=500) for h in r.get("history", []) for m in h.get("messagesAdded", []) if not NOISE & set(m["message"].get("labelIds", []))]
         except urllib.error.HTTPError as e:
             if e.code != 404: raise                                  # 404 = the bookmark is too old (Google keeps about a week)
+            yield {"items": [], "note": "The last bookmark was too old for Google, so I read the last 30 days again; nothing is doubled."}
     if ids is None: ids = [m["id"] for q in ("in:inbox category:primary newer_than:30d", "in:sent newer_than:30d") for m in _get(who, "mail", "messages", q=q, maxResults=MAIL_MAX).get("messages", [])]
     ids = list(dict.fromkeys(ids))
     for i in range(0, len(ids), 50):
@@ -176,8 +193,8 @@ def read_mail(conn, since):
     yield {"items": [], "next": mark}
 
 
-_FILE = "id,name,mimeType,modifiedTime,webViewLink,trashed,size,ownedByMe,shared"
-def _file(f): return ("gone", {"kind": "file", "ref": f"drive:{f['id']}"}) if f.get("trashed") else ("file", {"ref": f"drive:{f['id']}", "title": clip(f["name"]), "type": f["mimeType"].rsplit(".", 1)[-1], "changed": f.get("modifiedTime", ""), "link": clip(f.get("webViewLink"), 600), "size": int(f.get("size") or 0), "shared": bool(f.get("shared"))})
+_FILE = "id,name,mimeType,modifiedTime,webViewLink,trashed,size,ownedByMe,shared,parents,owners(emailAddress)"
+def _file(f): return ("gone", {"kind": "file", "ref": f"drive:{f['id']}"}) if f.get("trashed") else ("file", {"ref": f"drive:{f['id']}", "title": clip(f["name"]), "type": f["mimeType"].rsplit(".", 1)[-1], "changed": f.get("modifiedTime", ""), "link": clip(f.get("webViewLink"), 600), "size": int(f.get("size") or 0), "shared": bool(f.get("shared")), "up": (f.get("parents") or [""])[0], "owner": clip((f.get("owners") or [{}])[0].get("emailAddress"), 160)})
 
 
 def read_drive(conn, since):
@@ -189,6 +206,11 @@ def read_drive(conn, since):
             yield {"items": [_file(f) for f in r.get("files", [])]}
             if n == 2: break
         yield {"items": [], "next": since}; return
+    try: yield from _changes(who, since)
+    except urllib.error.HTTPError as e:
+        if e.code not in (400, 404, 410): raise
+        yield {"items": [], "note": "Google no longer knew where I had stopped, so I read the newest 300 again; nothing is doubled."}; yield from read_drive(conn, None)
+def _changes(who, since):
     for r in _pages(who, "drive", "changes", pageToken=since, pageSize=200, fields=f"nextPageToken,newStartPageToken,changes(fileId,removed,file({_FILE}))"):
         yield {"items": [("gone", {"kind": "file", "ref": f"drive:{c['fileId']}"}) if c.get("removed") or not c.get("file") else _file(c["file"]) for c in r.get("changes", []) if c.get("fileId")], "next": r.get("newStartPageToken")}
 

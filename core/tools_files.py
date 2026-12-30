@@ -319,14 +319,18 @@ def cloud_show(ctx, folder=""):
 def pack(ctx, project=""):
     p = context.one("project", project, "project") if project else context.project()
     if not p: raise Refused("Which project?", "which", slot="project", choices=[{"id": x["id"], "kind": "project", "title": x["title"]} for x in projects()[:6]])
-    A = approved(p); lost = [r for r in A if r.get("cloud") or not pathlib.Path(r["path"]).exists() or hands.H.on is True and hands.H.placeholder(r["path"])]
-    if not A: raise Refused(f"No file in {p['title']} is approved yet. Say: approve, and the file's name.", "bad_input")
+    own = {a["id"] for a in (p.get("approved") or {}).values() if isinstance(a, dict) and a.get("id")}; A, both = approved(p), {}
+    for r in A:
+        if (c := {q["client"] for q in store.linked(r["id"], kind="project") if q["client"]} | ({r["client"]} if r["client"] else set())) - {p["client"]} and r["id"] not in own: both[r["id"]] = (r["title"], sorted(c - {p["client"]}))
+    A = [r for r in A if r["id"] not in both]; firm = lambda c: (next(iter(store.find("contact", client=c, limit=1)), {}).get("company") or c); out = f" Left out: {names([t for t, _ in both.values()])}, because {'it also belongs' if len(both) == 1 else 'they also belong'} to {names(sorted({firm(c) for _, C in both.values() for c in C}))}. Approve {'it' if len(both) == 1 else 'them'} by name for this project if {'it' if len(both) == 1 else 'they'} should go in." if both else ""
+    lost = [r for r in A if r.get("cloud") or not pathlib.Path(r["path"]).exists() or hands.H.on is True and hands.H.placeholder(r["path"])]
+    if not A: raise Refused(f"No file in {p['title']} is approved yet. Say: approve, and the file's name.{out}", "bad_input")
     if lost: raise Refused(f"Not packed: {names([r['title'] for r in lost])} {'is' if len(lost) == 1 else 'are'} not on this disk" + (" (only in the cloud: open it once, then it loads)" if any(r.get("cloud") for r in lost) else "") + ". A parcel with a hole in it does not leave here.", "failed")
     to = free(tools_mac.inside(p["folder"]) / f"Delivery {p['title']} {dt.date.today()}"); to.mkdir(); rows, taken = [], set()
     for r in A: q = free(to / r["title"], taken); shutil.copy2(r["path"], q); a, b = print_(r["path"]), print_(q); taken.add(str(q).lower()); rows.append((q.name, q.stat().st_size, b, a == b))
     if not all(x[3] for x in rows): raise Refused("A copy came out different from its original. I stopped; look at the disk.", "failed")
     (to / "Contents.txt").write_text(f"{p['title']}, packed {dt.datetime.now():%Y-%m-%d %H:%M}\n{n_(len(rows), 'file')}, {size(sum(x[1] for x in rows))}\n\n" + "\n".join(f"{n}\n  {b:,} bytes\n  SHA-256 {h}" for n, b, h, _ in rows) + "\n", encoding="utf-8"); (to / "checksums.sha256").write_text("".join(f"{h}  {n}\n" for n, _, h, _ in rows), encoding="utf-8")
-    r = store.put("file", {"title": to.name, "path": str(to), "folder": True, "status": "ready", "files": [x[0] for x in rows]}, by=ctx["agent"], client=p["client"]); store.link(r["id"], p["id"], "in"); return {"say": f"{to.name} is ready: {names([x[0] for x in rows[:5]])}, each copy checked against its original. Nothing is sent.", "path": str(to), "files": [x[0] for x in rows], "record": r}
+    r = store.put("file", {"title": to.name, "path": str(to), "folder": True, "status": "ready", "files": [x[0] for x in rows]}, by=ctx["agent"], client=p["client"]); store.link(r["id"], p["id"], "in"); return {"say": f"{to.name} is ready: {names([x[0] for x in rows[:5]])}, each copy checked against its original.{out} Nothing is sent.", "path": str(to), "files": [x[0] for x in rows], "record": r}
 
 
 @tool("zip_list", "Show what is inside a ZIP without opening anything", M, "read", {"what": T}, hear=[r"^what(?:'s| is) (?:inside|in) (?P<what>(?:this|that|the|my) (?:.+? )?(?:zip|archive|zip file|\.zip))$", r"^(?:list|show)(?: me)? (?:what is|what's|the contents|the files) (?:in|of|inside) (?P<what>.+?(?:zip|archive))$"])

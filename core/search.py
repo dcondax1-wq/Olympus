@@ -93,11 +93,12 @@ def index(force=False):
 # ------------------------------------------------------------------ what he may see
 def off():
     """mailboxes and services he disconnected: what came from them is not shown"""
-    try: from . import connections as C; return {p["id"] for p in C.TABLE if C.paused(p["id"])}
+    try: from . import connections as C; o = store.meta("offline"); return {p["id"] for p in C.TABLE if C.paused(p["id"]) or o and (C.pulse(p["id"]).get("trouble") or {}).get("kind") == "expired"}
     except Exception: return set()
 def hidden(r, gone=None):
     """why a record may not be shown now, or \"\""""
     if r["kind"] == "thread" and f"gmail:{r.get('box')}" in (off() if gone is None else gone): return "That mailbox is disconnected."
+    if r["kind"] in ("file", "note") and r.get("via") and r["via"] in (off() if gone is None else gone): return "That account is disconnected."
     if r.get("path") and r.get("indexed") and not any(str(r["path"]).startswith(str(x) + os.sep) for x in tools_mac.roots()): return "Its folder is no longer approved."
     return "Private." if r.get("restricted") else ""
 
@@ -133,6 +134,7 @@ def search(q="", kind=None, who=None, client=None, project=None, room=None, sinc
     out, locked = [], 0
     for r, hit in ids.values():
         if r["kind"] in ("chat", "approval", "talk", "mission", "schedule", "watch", "saved_search", "connection", "routine") or kinds and r["kind"] not in kinds or client is not None and r["client"] != client or project and r.get("project") != project and r["id"] != project and not any(x["id"] == project for x in store.linked(r["id"], kind="project")): continue
+        if room == "personal" and (r["client"] or r.get("room") == "agency" or r.get("box") == "agency" or str(r.get("via")).endswith(":agency") or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign", "proposal")): continue
         if room == "agency" and not (r["client"] or r.get("room") == "agency" or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign")): continue
         if r.get("until") and str(r["until"]) < dt.datetime.now().astimezone().isoformat(): continue
         if why := hidden(r, gone): locked += why == "Private." and (not G or len(hit) >= len(G)); continue
