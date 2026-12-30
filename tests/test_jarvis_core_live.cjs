@@ -38,7 +38,7 @@ const HANDS = /\bphrase\b|START_BOT|\bby hand\b|\barm (it|the|your)\b|place (a|1
 
   const A = async () => {
     const p = await open('renaissance/more.html', { clock: NIGHT }); await ready(p); await p.waitForFunction(() => document.querySelector('#jhud').dataset.rest === '1', null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
-    const a = await state(p); await p.waitForTimeout(600); const b = await state(p);
+    const a = await state(p); await p.waitForFunction((f) => window.__jhud.frames > f, a.f, { timeout: 6000 }).catch(() => {}); const b = await state(p);          // a loaded machine draws slowly; a core that stands still is red all the same
     check('a. the core draws (frames grow), the day and hour, at rest while the PC is off', b.f > a.f && a.s === 'idle' && a.w === 'Thursday evening' && a.rest === '1', [a, b]);
     await p.evaluate(() => { window.__st = []; const h = document.querySelector('#jhud'); new MutationObserver(() => window.__st.push(h.dataset.state)).observe(h, { attributes: true, attributeFilter: ['data-state'] }); const J = window.__jhud; window.__n = { hear: 0, sound: [], core: [] }; const f = J.hear; J.hear = (...x) => { window.__n.hear++; return f(...x); }; const R = window.JHOME && window.JHOME.room, g = R && R.level; let drawn = 0; if (g) R.level = (v) => { drawn = v; return g.call(R, v); };
       addEventListener('jarvis:level', (e) => { if (h.dataset.state === 'speaking' && e.detail.out && !e.detail.est) { window.__n.sound.push(e.detail.out); window.__n.core.push(+drawn.toFixed(3)); } }); });      // the loudness measured in the sound itself, and the last one the picture of the core was given
