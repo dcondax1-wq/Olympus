@@ -45,7 +45,7 @@ const PAGE = /^(please |jarvis,? |hey )*(open|go to|take me to|show me the page)
 export const LOST = (r) => !r || !r.text || /^(no_answer|ai_down|assistant_offline|search|unknown|cant|empty|fallback|tool_error|no_page)$/.test(r.intent || '') || /^Closest I have/.test(r.text);
 /** the page gave up on it in its own words, and it is not about his live numbers: the engine may still know */
 /** the engine knows the sentence and has nothing written down for it: on a phone the page may still know (his Planner, the lead list, his notes live there) */
-export const BARE = (/^(0 |No (?!AI)[\w ]{2,30} (yet|here|on file)|No (calendar|mailbox|payment|lead|note|task)|There is no |Nobody |Nothing (is |on |saved |that matters )|I have no )/);
+export const BARE = (/^(0 |No (?!AI)[\w ]{2,30} (yet|here|on file)|No (calendar|mailbox|payment|lead|note|task)|There is no |Nobody |From here I cannot see|Nothing (is |on |saved |that matters )|I have no )/);
 export const GAVE_UP = (q, r) => LOST(r) || (!PAGE.test(q) && /\bI will not guess\b|I cannot see your Planner/.test(r.text));
 const firstWords = (t, n = 420) => { const s = String(t || ''); if (s.length <= n) return s; const c = s.slice(0, n), i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('.\n')); return i > 80 ? c.slice(0, i + 1) : c; };
 
