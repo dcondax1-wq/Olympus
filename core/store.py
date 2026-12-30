@@ -43,14 +43,44 @@ def clean(text):
     return SECRET.sub("[hidden]", text) if isinstance(text, str) else json.loads(clean(json.dumps(text, default=str)))
 
 
+COUNT = lambda c: {t: c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("records", "revisions", "links", "log", "meta")}
+def _up(c, path):
+    """an older file step by step to today's form. Before the first step a copy is put beside it (core.db.v1); each step is whole or not there at all, and not one row may be missing afterwards"""
+    was = v = c.execute("PRAGMA user_version").fetchone()[0]
+    if 0 < v < len(SCHEMA) and not pathlib.Path(f"{path}.v{v}").exists():
+        half = f"{path}.v{v}.{secrets.token_hex(3)}"
+        with contextlib.closing(sqlite3.connect(half)) as d: c.backup(d)                  # a finished copy only gets the real name
+        with contextlib.suppress(OSError): os.chmod(half, 0o600)
+        os.replace(half, f"{path}.v{v}")
+    tries = 0
+    while (v := c.execute("PRAGMA user_version").fetchone()[0]) < len(SCHEMA):
+        try:
+            c.execute("BEGIN IMMEDIATE")
+            if c.execute("PRAGMA user_version").fetchone()[0] != v: c.execute("ROLLBACK"); continue          # another process made this step first
+            n = COUNT(c) if v else {}
+            for q in filter(str.strip, SCHEMA[v].split(";")): c.execute(q)
+            if v and (lost := [t for t, k in COUNT(c).items() if k < n[t]]): raise sqlite3.DatabaseError(f"The step to version {v + 1} lost rows of {', '.join(lost)}. Nothing was changed.")
+            c.execute(f"PRAGMA user_version={v + 1}"); c.execute("COMMIT")
+        except sqlite3.OperationalError:                # busy, or cut off in the middle: this step never happened. Look again, but not forever
+            if c.in_transaction: c.execute("ROLLBACK")
+            if (tries := tries + 1) > 40: raise
+            time.sleep(.05)
+        except BaseException:
+            if c.in_transaction: c.execute("ROLLBACK")
+            raise
+def go_back(path, version):
+    """the file as it was before the upgrade is back in its place; what was there until now is kept as core.db.after. -> its rows, counted"""
+    old = pathlib.Path(f"{path}.v{version}")
+    if not old.is_file(): raise FileNotFoundError(f"There is no copy of version {version}.")
+    if getattr(_local, "path", None) == str(path): _local.c.close(); _local.path = None
+    with contextlib.closing(sqlite3.connect(old)) as a, contextlib.closing(sqlite3.connect(path)) as b, contextlib.closing(sqlite3.connect(f"{path}.after")) as c: b.backup(c); a.backup(b); return COUNT(b)
+
+
 def _open(path):
     c = sqlite3.connect(path, timeout=20, isolation_level=None, check_same_thread=False); c.row_factory = sqlite3.Row
     c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA synchronous=NORMAL")
-    while (v := c.execute("PRAGMA user_version").fetchone()[0]) < len(SCHEMA):
-        try: c.executescript(f"BEGIN IMMEDIATE;{SCHEMA[v]}PRAGMA user_version={v + 1};COMMIT;")
-        except sqlite3.OperationalError:                # another process made the same step first: look again
-            if c.in_transaction: c.execute("ROLLBACK")
-            time.sleep(.05)
+    try: _up(c, path)
+    except BaseException: c.close(); raise
     with contextlib.suppress(OSError): os.chmod(path, 0o600)
     return c
 

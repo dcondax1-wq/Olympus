@@ -5,7 +5,7 @@
     say(start)                     -> "Friday 8 January, 9:00 AM"   what is always said back, so a wrong guess is seen at once
 
 "at nine" without AM or PM is the working day's nine: 7 to 11 = morning, 12 to 6 = afternoon. "next friday" = the Friday of next week, "friday" = the coming one."""
-import collections, datetime as dt, re
+import collections, datetime as dt, re, zoneinfo
 
 When = collections.namedtuple("When", "start end day words")
 NUM = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())} | {"twenty": 20, "thirty": 30, "forty": 40, "forty-five": 45, "forty five": 45, "fifty": 50, "sixty": 60, "ninety": 90, "a": 1, "an": 1, "a couple of": 2, "a few": 3}
@@ -49,7 +49,21 @@ def _month(m, d, y, t):
     k = next(i for i, x in enumerate(MONTHS) if x.startswith(m.rstrip(".")[:3])) + 1; x = dt.date(int(y or t.year), k, int(d)); return x if y or x >= t - dt.timedelta(60) else x.replace(year=x.year + 1)
 
 
+_US = {"eastern": "America/New_York", "et": "America/New_York", "est": "America/New_York", "edt": "America/New_York", "central": "America/Chicago", "ct": "America/Chicago", "cst": "America/Chicago", "cdt": "America/Chicago", "mountain": "America/Denver", "mt": "America/Denver", "mst": "America/Denver",
+       "mdt": "America/Denver", "pacific": "America/Los_Angeles", "pt": "America/Los_Angeles", "pst": "America/Los_Angeles", "pdt": "America/Los_Angeles", "utc": "UTC", "gmt": "UTC"}
+_ZONE = re.compile(r"(?<=[\dm.]) ?(?:\(?\b(?:in )?(?P<a>(?![ap]m\b|the\b|my\b|a\b|local\b|your\b|our\b|their\b)[a-z]+(?: [a-z]+)?) time(?: ?zone)?\b\)?|(?P<b>[a-z_]+/[a-z_/]+)\b|(?P<c>" + "|".join(k for k in _US if len(k) == 3) + r"|et|ct|mt|pt)\b)", re.I)
+def zone(text):
+    """the time zone said right after a time -> (its name, None when nobody knows it, "" when none is said; the words): "at 5 pm London time", "9 am PT", "17:00 Asia/Tokyo". "lunch time" is no zone; "Mars time" is one that nobody knows"""
+    m = _ZONE.search(text or ""); said = m and next(x for x in m.groups() if x)
+    if not m: return "", ""
+    k = " ".join(said.lower().replace("_", " ").split()); z = _US.get(k) or next((n for n in sorted(zoneinfo.available_timezones()) if "/" in n and k in (n.lower().replace("_", " "), n.split("/")[-1].lower().replace("_", " "))), None)
+    return (z, m[0].strip()) if z or m["b"] or said[0].isupper() else ("", "")
+
+
 def at(text, now=None):
+    z, w = zone(text)
+    if w and z is None: return None                                              # a time zone nobody knows: say so, never take it for his own
+    if z and (x := at(text.replace(w, " "), now_(now).astimezone(zoneinfo.ZoneInfo(z)))): return x if x.day else x._replace(start=x.start.replace(tzinfo=zoneinfo.ZoneInfo(z)).astimezone(), end=x.end and x.end.replace(tzinfo=zoneinfo.ZoneInfo(z)).astimezone(), words=f"{x.words} {w}".lower())
     now = now_(now); s = " " + (text or "").lower().replace("\u2019", "'") + " "; today = now.date(); d, m = _date(s, today); words = [m[0]] if m else []
     if m and d is None: return None                                          # "February 30": say so, never guess another day
     if x := re.search(rf"\bin ({_N}|half an?)[- ](hour|minute|min)s?\b", s):

@@ -96,7 +96,7 @@ def fix(p):
     id = p["id"]; s, why = C.state(id); t = C.pulse(id).get("trouble") or {}; go = ("google_open", {"who": p["who"]}) if p.get("who") else ("connection_check", {"connection": id}) if p["check"] else None
     if s == "disconnected": return "you turned it off", "turn it on again", ("connection_resume", {"connection": id})
     if C.pulse(id).get("hold"): return why, "sign in again with the right account", go
-    if t.get("kind") == "limit": return t["say"], f"wait; I ask again at {C.clock_(t['until'])}", None
+    if t.get("kind") == "limit": return t["say"], f"wait; I ask again at {C.clock_(t['until'])}" if t.get("until") else "say when I should try once more", None
     if s == "expired": return "its sign-in has ended", "sign in once more in the browser, about a minute", go
     if "not ticked" in why: return "this one part was not allowed at the sign-in", "sign in again and tick that box", go
     if "Turn on the" in why: return why, "press Enable on that page, then say test it again", None
@@ -186,7 +186,7 @@ def refresh_continue(ctx, what="drive"):
 def import_why(ctx, what=""):
     L = about(what, every=True) if what else [p for p in C.TABLE if C.pulse(p["id"]).get("trouble")]; L = sorted((p for p in L if C.pulse(p["id"]).get("trouble")), key=lambda p: -C.pulse(p["id"])["trouble"]["at"])
     if not L: x = max((p for p in C.TABLE if C.pulse(p["id"]).get("runs")), key=lambda p: C.pulse(p["id"])["runs"][-1]["at"], default=None); return {"say": "No reading stopped." + (f" The last one was {x['name']}, {C.ago(C.pulse(x['id'])['runs'][-1]['at'])}: {C.pulse(x['id'])['runs'][-1]['say']}" if x else " Nothing was read yet."), "stopped": False}
-    p = L[0]; d = C.pulse(p["id"]); t = d["trouble"]; lim = C.limit(p); also = [q["name"] for q in C.TABLE if q["id"] != p["id"] and lim and q.get("sign") == p.get("sign") and used(q)]; got = t.get("kept") or d.get("got") or 0; nxt = lim.get("until") or d.get("next")
+    p = L[0]; d = C.pulse(p["id"]); t = d["trouble"]; lim = C.limit(p); also = [q["name"] for q in C.TABLE if q["id"] != p["id"] and lim and p.get("sign") and q.get("sign") == p["sign"] and used(q)]; got = t.get("kept") or d.get("got") or 0; nxt = lim.get("until") or d.get("next")
     return {"say": f"{nm(p)} stopped {C.ago(t['at'])}. {t['say']}".rstrip(".") + "." + (f" {n_(got, 'thing')} read before that {'is' if got == 1 else 'are'} kept." if got else "") + (f" The next try is at {C.clock_(nxt)}, by itself." if nxt else f" It does not start again by itself: {fix(p)[1]}.") + (f" The limit is for the whole sign-in, so {names(also)} wait{'s' if len(also) == 1 else ''} too, whoever of us asks." if also else " JARVIS, FRIDAY and EDITH share this limit." if lim else ""), "stopped": True, "connection": p["id"], "next": nxt, "limit": lim.get("say", "")}
 
 

@@ -84,7 +84,7 @@ def ago(t):
 def clock_(t): x = dt.datetime.fromtimestamp(t); return store.nice(x, "%I:%M %p" if x.date() == dt.date.today() else "%a %b %d, %I:%M %p")
 def limit(p):
     """the pause a provider asked for: it counts for every part of the same sign-in, whoever of the three agents asks. {until, say} or {}"""
-    d = store.meta(f"limit:{p.get('sign') or p['id']}") or {}; return d if d.get("until", 0) > time.time() else {}
+    d = store.meta(f"limit:{p.get('sign') or p['id']}") or {}; return d if (d.get("until") or 0) > time.time() else {}
 
 
 def ready(p):
@@ -150,23 +150,27 @@ def _work(id, job, what="read"):
             return run["out"]
     try:
         if (r := ready(p)) is not True: raise Refused(r, "not_ready")
-        out = job(p); pulse(id, ok=time.time(), tried=time.time(), trouble=None, fails=0, next=time.time() + EVERY, **out); run["out"] = out; return out
+        out = job(p); store.meta(f"limit:{p.get('sign') or p['id']}", None); pulse(id, ok=time.time(), tried=time.time(), trouble=None, fails=0, next=time.time() + EVERY, **out); run["out"] = out; return out
     except Exception as e:
         if isinstance(e, Refused) and e.kind in ("stopped", "limit"): raise
         say = str(e) if isinstance(e, Refused) else f"The service answered with an error ({e.code})." if isinstance(e, urllib.error.HTTPError) else f"Reading failed: {type(e).__name__}."
-        if isinstance(e, urllib.error.HTTPError) and (e.code == 429 or e.code == 403 and re.search("imitExceeded|uotaExceeded", getattr(e, "body", ""))): say, stop = _limit(p, e); pulse(id, tried=time.time(), trouble={"kind": "limit", "say": say, "at": time.time(), "until": stop}, runs=_note(id, False, say), next=stop); run["why"] = say; raise Refused(f"{say} I ask again at {clock_(stop)}.", "limit") from None
+        if isinstance(e, urllib.error.HTTPError) and (e.code == 429 or e.code == 403 and re.search("imitExceeded|uotaExceeded", getattr(e, "body", ""))): say, stop = _limit(p, e); pulse(id, tried=time.time(), trouble={"kind": "limit", "say": say, "at": time.time(), "until": stop}, runs=_note(id, False, say), next=stop); run["why"] = say; raise Refused(say + (f" I ask again at {clock_(stop)}." if stop else ""), "limit") from None
         fails = pulse(id).get("fails", 0) + 1; kind = "expired" if isinstance(e, Revoked) else e.kind if isinstance(e, Refused) else "failed"
         pulse(id, tried=time.time(), trouble={"kind": kind, "say": say, "at": time.time(), "kept": pulse(id).get("got", 0)}, fails=fails, runs=_note(id, False, say), next=None if kind in ("expired", "not_ready", "denied") else time.time() + min(6 * 3600, 300 * 2 ** min(fails, 7)))
         run["why"] = say; raise Refused(say, e.kind if isinstance(e, Refused) else "failed", **({"account": id} if kind == "expired" else {})) from None
     finally: _busy.pop(id, None); run["over"].set()
 
 
+TIRED = 5                                                # so many refusals in a row and it stops asking by itself
 def _limit(p, e):
     """what the provider itself says about its limit, and when it may be asked again"""
-    try: m = json.loads(e.body)["error"]; m = m if isinstance(m, dict) else {"message": m}
+    key = f"limit:{p.get('sign') or p['id']}"; n = (store.meta(key) or {}).get("n", 0) + 1
+    try: m = json.loads(e.body)["error"]; m = m if isinstance(m, dict) else {"message": m if isinstance(m, str) else ""}
     except (ValueError, KeyError, TypeError, AttributeError): m = {}
     after = str(e.headers.get("Retry-After") or ""); q = next((x["metadata"] for x in m.get("details") or [] if isinstance(x, dict) and (x.get("metadata") or {}).get("quota_limit_value")), {}); stop = time.time() + (int(after) if after.isdigit() else 900)
-    say = f"{p['name']} is at its limit" + (f" of {q['quota_limit_value']} requests{' a minute' if 'inute' in q.get('quota_limit', '') + q.get('quota_unit', '') else ' a day' if 'ay' in q.get('quota_limit', '') + q.get('quota_unit', '') else ''}" if q else "") + (f" ({store.clean(str(m['message']))[:160].rstrip('.')})." if m.get("message") else "."); store.meta(f"limit:{p.get('sign') or p['id']}", {"until": stop, "say": say, "from": p["id"]}); return say, stop
+    say = f"{p['name']} is at its limit" + (f" of {q['quota_limit_value']} requests{' a minute' if 'inute' in q.get('quota_limit', '') + q.get('quota_unit', '') else ' a day' if 'ay' in q.get('quota_limit', '') + q.get('quota_unit', '') else ''}" if q else "") + (f" ({store.clean(str(m['message']))[:160].rstrip('.')})." if m.get("message") else ".")
+    if n >= TIRED: stop = None; say += f" It said so {n} times in a row, so I am paused and no longer ask by myself. Say: test the {p['name']} connection, when I should try once more."
+    store.meta(key, {"until": stop, "say": say, "from": p["id"], "n": n}); return say, stop
 
 
 def check(id):

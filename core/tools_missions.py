@@ -10,10 +10,11 @@ also("mission_do", r"^(?P<do>cancel) (?:the |my )?(?P<mission>.+?) mission[.!]?$
 _day = lambda t: store.nice(dt.datetime.fromtimestamp(t), "%A, %b %d %Y, %I:%M %p")
 
 
+def own(m): p = store.get(m.get("project") or "") or {}; return f"{p.get('title', '')} {p.get('alias', '')}"
 def mine(words="", states=missions.OPEN + ("paused",), what="mission"):
     """the mission his words mean: by name, or the newest one in one of these states"""
     states = ("paused",) if re.search(r"\bpaused\b", words or "", re.I) else states; w = re.sub(r"\b(?:the|my|this|that|plan|mission|interrupted|running|stopped|paused|unfinished|last|it)\b", " ", words or "", flags=re.I).strip(" .!?"); L = [m for m in store.find("mission", limit=300) if m["status"] in states and m["source"] != "schedule"]; W = context.words(w)
-    if W: L = [m for m in L if all(any(x.startswith(y[:6]) for x in context.words(f"{m['title']} {m['goal']} " + " ".join(s["say"] for s in m["steps"]))) for y in W)]
+    if W: L = [m for m in L if all(any(x.startswith(y[:6]) for x in context.words(f"{m['title']} {m['goal']} {own(m)} " + " ".join(s["say"] for s in m["steps"]))) for y in W)]
     if not L: raise Refused(f"I found no {what} like \"{w}\"." if w else f"There is no {what} for that right now.", "bad_input")
     return L[0]
 

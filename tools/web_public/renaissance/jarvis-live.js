@@ -228,7 +228,7 @@ export function follow(x, opt = {}) {
   if (opt.quiet) { on = on && false; } else show(opt.from); keep({ id: x, on, ...(opt.sel ? { sel: opt.sel, y: opt.y } : {}) }); return pull();
 }
 function show(from) {
-  if (!id) return; on = true; box.hidden = false; card.dataset.empty = '1'; if (W.JHOME) W.JHOME.mission(true); keep({ id, on: true }); tab.hidden = true; draw(); ticking(); if (!wide()) scrollTo({ top: 0 }); if (from && !calm()) settle(from); else if (!from) title.focus({ preventScroll: true });
+  if (!id) return; on = true; box.hidden = false; card.dataset.empty = '1'; if (W.JHOME) W.JHOME.mission(true); keep({ id, on: true }); tab.hidden = true; draw(); ticking(); scrollTo({ top: 0 }); if (from && !calm()) settle(from); else if (!from) title.focus({ preventScroll: true });
 }
 /** his words settle into the mission's name: from where he read them to where they stay (one move, transform only) */
 function settle(r) { const b = title.getBoundingClientRect(); if (!b.width || !r) return; const a = title.animate([{ transform: `translate(${r.left - b.left}px, ${r.top - b.top}px) scale(.72)`, opacity: .35, transformOrigin: '0 0' }, { transform: 'none', opacity: 1, transformOrigin: '0 0' }], { duration: 420, easing: 'cubic-bezier(.645,.045,.355,1)' }); a.id = 'settle'; }

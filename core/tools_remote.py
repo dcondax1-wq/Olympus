@@ -31,12 +31,12 @@ def remote_off(ctx, phone=""):
     remote.PEND.clear(); return {"say": f"{' and '.join(P[k]['name'] for k in hit)} can no longer steer this computer."}
 
 
-@tool("note_review", "Two versions of one thing after a sync: choose the one that stays", "Missions and memory", "write", {"review": T, "keep": {"type": "string", "enum": ["newest", "other", "both"]}}, hear=[r"^(?:show|review)(?: me)? (?:the )?(?:two|both) versions(?: of (?P<review>.+?))?$", r"^(?P<keep>keep both|take the other|keep the newest)(?: versions?)?$"])
+@tool("note_review", "Two versions of one thing after a sync: choose the one that stays", "Missions and memory", "write", {"review": T, "keep": {"type": "string", "enum": ["newest", "other", "both"]}}, hear=[r"^(?:show|review)(?: me)? (?:the )?(?:two|both) versions(?: of (?P<review>.+?))?$", r"^keep (?P<keep>both)(?: versions?)?$", r"^take the (?P<keep>other)(?: one| version)?$", r"^keep the (?P<keep>newest)(?: one| version)?$"])
 def note_review(ctx, review="", keep=""):
     L = [r for r in store.find("review", status="open", limit=50)]; r = one("review", review, "review") if review else next(iter(L), None)
     if not r: raise Refused("There are no two versions to choose from.", "bad_input")
     o = store.get(r["of"])
     if not o: store.put("review", {"status": "done"}, id=r["id"]); raise Refused("The thing itself is gone.", "bad_input")
-    if not keep: return {"say": f"{missions.name(o)} was changed on both devices. Now: \"{str(r['kept'])[:200]}\". The other: \"{str(r['other'])[:200]}\". Keep the newest, take the other, or keep both?", "items": [o, r], "versions": [r["kept"], r["other"]], "ask": {"tool": "note_review", "args": {"review": r["id"]}, "slot": "keep", "choices": [{"id": k, "kind": "choice", "title": t} for k, t in (("newest", "Keep the newest"), ("other", "Take the other"), ("both", "Keep both"))]}}
+    if not keep: return {"say": f"{missions.name(o)} was changed in two places. Now: \"{str(r['kept'])[:200]}\". The other: \"{str(r['other'])[:200]}\". Keep the newest, take the other, or keep both?", "items": [o, r], "versions": [r["kept"], r["other"]], "ask": {"tool": "note_review", "args": {"review": r["id"]}, "slot": "keep", "choices": [{"id": k, "kind": "choice", "title": t} for k, t in (("newest", "Keep the newest"), ("other", "Take the other"), ("both", "Keep both"))]}}
     if keep != "newest": o = store.put(o["kind"], {r["field"]: r["other"] if keep == "other" else f"{r['kept']}\n\n(The other version)\n{r['other']}"}, id=o["id"], by="owner")
     store.put("review", {"status": "done", "chosen": keep}, id=r["id"], by="owner"); return {"say": {"newest": "The newest stays.", "other": "The other version stands now.", "both": "Both are in it now."}[keep], "record": o}

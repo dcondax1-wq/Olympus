@@ -235,9 +235,9 @@ def try_dry(ctx, what=""):
         else:
             try: tools.check(t, a); x.update(state="only checked", note="it writes, so I cannot say what comes out without doing it; its inputs are fine" + ("; it would ask you first" if t["level"] == "ask" else ""))
             except Refused as e: x.update(state="would fail", note=str(e))
-        out.append(x)
+        x["after"] = [y["say"] or y["tool"] for y in src["steps"] if y["id"] in (s.get("need") or [])]; out.append(x)
     W = [x for x in out if x["state"] == "only checked"]; bad = [x for x in out if x["state"] in ("gone", "input missing", "not ready", "would fail")]
-    return {"say": f"{src['title']}, tried without changing anything: " + "; ".join(f"{i}. {x['say']}: {x['note']}" for i, x in enumerate(out, 1)) + "." + (f" {n_(len(W), 'step')} write{'s' * (len(W) == 1)} and {'was' if len(W) == 1 else 'were'} not done." if W else "") + (f" Not ready: {'; '.join(x['say'] for x in bad)}." if bad else ""), "steps": out, "ready": not bad, "wrote": 0}
+    return {"say": f"{src['title']}, tried without changing anything: " + "; ".join(f"{i}. {x['say']}{' (after ' + ' and '.join(y[:1].lower() + y[1:] for y in x['after']) + ')' if x['after'] else ''}: {x['note']}" for i, x in enumerate(out, 1)) + "." + (f" {n_(len(W), 'step')} write{'s' * (len(W) == 1)} and {'was' if len(W) == 1 else 'were'} not done." if W else "") + (f" Not ready: {'; '.join(x['say'] for x in bad)}." if bad else ""), "steps": out, "ready": not bad, "wrote": 0}
 
 
 def runs(r):

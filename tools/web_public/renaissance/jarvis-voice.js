@@ -54,7 +54,7 @@ function offer(yes) {
 }
 export const hush = () => { V.stop(); tell('voice', { on: false }); }, isOn = V.isOn, unlock = V.unlock;
 /* it comes by itself the first time he opens JARVIS: one line says how far it is, then never again */
-const load = el('p', 'vhint vload'); load.hidden = true; load.setAttribute('role', 'status'); hint.before(load);
+const load = el('p', 'vhint vload'); load.hidden = true; load.setAttribute('aria-live', 'off'); hint.before(load);      // it counts: read when he goes there, never called out number by number
 addEventListener('jarvis:voice-load', (e) => { const t = e.detail.line; load.textContent = t; if (load.hidden !== !t) { load.hidden = !t; dispatchEvent(new Event('resize')); } });
 const begin = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => { if (V.isOn()) V.ready(); }); if (D.readyState === 'complete') begin(); else addEventListener('load', begin);
 addEventListener('pointerdown', () => { if (V.isOn()) V.unlock(); }, { once: true, capture: true, passive: true });

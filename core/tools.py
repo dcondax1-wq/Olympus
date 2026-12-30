@@ -26,7 +26,10 @@ def tool(name, say, group, level="read", params=None, ready=None, need=(), hear=
     ready: a function -> True, or a sentence saying what is missing
     hear: how the owner says it, as patterns; named groups become the inputs: hear=[r"focus(?: session)?(?: for)? (?P<minutes>\\d+)"]"""
     if level not in ("read", "write", "ask") or group not in GROUPS: raise ValueError(name)
-    def wrap(fn): c = fn.__code__; must = [k for k in c.co_varnames[1:c.co_argcount - len(fn.__defaults__ or ())] if k in (params or {})]; TOOLS[name] = dict(name=name, say=say, group=group, level=level, params=params or {}, need=list(dict.fromkeys([*need, *must])), ready=ready, fn=fn, hear=[re.compile(h, re.I) for h in hear]); return fn
+    def wrap(fn):
+        c = fn.__code__; must = [k for k in c.co_varnames[1:c.co_argcount - len(fn.__defaults__ or ())] if k in (params or {})]; old = TOOLS.get(name)
+        if old and old["fn"].__module__ != fn.__module__: raise ValueError(f"two tools are called {name}: {old['fn'].__module__} and {fn.__module__}")          # one would silently replace the other
+        TOOLS[name] = dict(name=name, say=say, group=group, level=level, params=params or {}, need=list(dict.fromkeys([*need, *must])), ready=ready, fn=fn, hear=[re.compile(h, re.I) for h in hear]); return fn
     return wrap
 
 
