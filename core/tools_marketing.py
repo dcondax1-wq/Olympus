@@ -8,7 +8,7 @@ AG, T, DAY = "Agency", {"type": "string", "maxLength": 400}, 86400
 n_, day = A._n, lambda d: clock.say(dt.datetime.combine(d, dt.time()), False) if isinstance(d, dt.date) and not isinstance(d, dt.datetime) else clock.say(d)
 iso = lambda s: dt.date.fromisoformat(s[:10]) if s else None
 STOP = set("the a an and or of for to in on at is are was were be this that with your our you we it its as by from new how what why when all more most can will into about than then have has had not but they them their one two get gets make made".split())
-stem = lambda w: re.sub(r"(?:ing|ers?|ed|es|s)$", "", w); bag = lambda s: {stem(w) for w in re.findall(r"[a-z]{3,}", str(s or "").lower()) if w not in STOP}
+stem = lambda w: re.sub(r"(?:(?:er)?(?:ing|ed)|ers?|es|s|e)$", "", w); bag = lambda s: {stem(w) for w in re.findall(r"[a-z]{3,}", str(s or "").lower()) if w not in STOP}
 def his(kind, **k): p = X.project(); return store.find(kind, scope="real", limit=2000, **({"client": p["client"]} if p and p["client"] else {}), **k)
 def it(q, kinds, what, ok=lambda r: True):
     """the record "this post", "the launch", "these campaigns" points at: what he has open first, then the newest"""

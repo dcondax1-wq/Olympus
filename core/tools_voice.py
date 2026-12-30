@@ -345,7 +345,10 @@ def reading_set(ctx, field, value, reading=""):
 # "explain this chart screenshot": the words that pick the job
 def _say(job, *hear):
     @tool(f"see_{job}", {"chart": "Explain a chart in a picture: axes, values, and what is only an estimate", "receipt": "Read a receipt into fields you can correct", "sketch": "Turn a sketch into a project outline", "compare": "Compare two screenshots", "both": "Make one brief from a screenshot and a note", "layout": "Say what is wrong with the layout on a screenshot, and where"}[job], RES, "write", {"what": T}, hear=list(hear))
-    def go(ctx, what=""): return picture_work(ctx, job, what)
+    def go(ctx, what=""):
+        c = store.meta("last_chart") if job == "chart" and not what else None                # a chart I drew a moment ago, and no newer picture: that one
+        if c and time.time() - c["at"] < 3600 and not any((r.get("changed") or 0) > c["at"] for r in store.find("file", limit=200) if str(r.get("path", "")).lower().endswith((".png", ".jpg", ".jpeg", ".webp"))): return tools.call("chart_explain", {}, ctx["agent"])
+        return picture_work(ctx, job, what)
 THIS, END = r"(?:this|the|that|my|these|last)", r"(?: (?:screenshot|picture|photo|image))?(?: (?P<what>[\w.-]+\.\w{3,4}))?$"
 _say("layout", rf"^what(?:'s| is) wrong with {THIS} (?:layout|design|page|screen){END}", rf"^(?:check|review|look at) (?:the )?(?:layout|design) (?:of|on|in) {THIS} (?:screenshot|picture|image|page){END}", rf"^(?:check|review) {THIS} (?:layout|design){END}")
 _say("chart", rf"^(?:explain|read|describe|what does|what is on) {THIS} (?:chart|graph)(?: (?:say|show|mean))?{END}")
