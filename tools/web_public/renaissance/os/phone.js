@@ -1,6 +1,6 @@
 // JARVIS's engine when no computer serves this page: it starts inside the page (jarvis/pocket/), and JARVIS uses it exactly as on the Mac (jarvis-plus.js).
 // 'olympus:os' (window event, detail = OS) says it is there. window.OS_LOAD = { part, text, up } while it wakes up.
-import { pocket, hear } from '../../jarvis/pocket/pocket.js?v=1';
+import { pocket, hear } from '../../jarvis/pocket/pocket.js?v=2';
 const W = window, tell = (d) => dispatchEvent(new CustomEvent('olympus:load', { detail: (W.OS_LOAD = { ...(W.OS_LOAD || {}), ...d }) }));
 // What this phone cannot do itself (open an app, his folders, a check in a project) goes to his Mac when the two are paired (remote.js), and so does "... on my Mac". Its answer, its question and its
 // mission stay with the Mac: a later yes or a look at that mission goes there too.
@@ -25,7 +25,7 @@ function reach(OS) {
 async function start() {
   if (W.OLYMPUS_KEY || W.OS) return; hear((m) => { if (m.ev === 'load') tell({ part: m.part, text: m.text }); if (m.ev === 'up') tell({ part: 1, up: true, ms: m.ms }); });
   const OS = await pocket(); if (!OS) { tell({ part: 1, off: true }); return; }
-  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=2'); await m.mount(W.JHOME, OS);
+  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=3'); await m.mount(W.JHOME, OS);
 }
 const soon = () => (W.requestIdleCallback ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 900));
 if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });

@@ -6,7 +6,7 @@ What GPT returns is an opinion: nothing here runs it. Owner commands: python3 co
 import contextvars, functools, hashlib, json, os, pathlib, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
-from core import store
+from core import context, store
 from core.tools import Refused
 
 VERSION, CODEX_VERSION = 1, "0.180.0"                    # the isolation below was attacked and held on exactly this Codex version: another one is refused
@@ -180,9 +180,10 @@ def via_api(prompt, client=None):
         if e.status_code == 429: raise Fail("OpenAI says the account has no credit or is over its limit.", "billing", "limit")
         raise Fail(f"OpenAI answered with error {e.status_code}.", "failed", lost=e.status_code >= 500)
     except openai.APIConnectionError: raise Fail("The line to OpenAI broke. It may or may not have been charged.", "unknown", lost=True)
-    if r.usage: spend((r.usage.input_tokens * c["in"] + r.usage.output_tokens * c["out"]) / 1e6 - most)
+    n = {k: v for k in ("input_tokens", "output_tokens") if (v := getattr(r.usage, k, None)) is not None}; usd = round((n["input_tokens"] * c["in"] + n["output_tokens"] * c["out"]) / 1e6, 6) if len(n) == 2 else None
+    if usd is not None: spend(usd - most)                 # half a bill is no bill: then the most it can have cost stays counted
     if r.status != "completed": raise Fail("GPT's answer was cut off.", "invalid")
-    return r.output_text, r.model, r.usage and {"input_tokens": r.usage.input_tokens, "output_tokens": r.usage.output_tokens}
+    return r.output_text, r.model, {**n, "usd": "unknown" if usd is None else usd} if n else None
 
 
 def via_mock(prompt):
@@ -212,7 +213,7 @@ def sweep():
 def run(tool, args, via="core"):
     if store.meta("stop") or store.meta("gpt_off"): raise Refused("The GPT link is switched off.", "stopped")
     if tool == "review_work" and not (args.get("draft") or "").strip(): raise Refused("review_work needs the draft to review.", "bad_input")
-    way, req = route(), build(tool, args); mark = hashlib.sha256(json.dumps([way, req, args.get("reference")], sort_keys=True).encode()).hexdigest()[:24]
+    way, req = route(), build(tool, args); who = (context.project() or {}).get("client") or ""; mark = hashlib.sha256(json.dumps([way, req, args.get("reference"), *([who] if who else [])], sort_keys=True).encode()).hexdigest()[:24]          # one client's saved answer is never another client's
     job = args.get("job_id") or f"job-{mark[:10]}"; key = f"{job}:{mark}"; scope = "test" if way == "mock" else "real"; ref = args.get("reference") or secrets.token_hex(5)
     sweep()
     with store.db():                                     # look and claim in one step: two callers can never both send it
@@ -222,7 +223,7 @@ def run(tool, args, via="core"):
         if old and old["state"] == "unknown" and not args.get("retry"): raise Fail("This question was sent before and its end is unknown. It may have been counted. Send it again only on purpose, with retry.", "unknown", "limit")
         if len(store.find("gpt_job", state="running", limit=AT_ONCE)) >= AT_ONCE: raise Fail(f"{AT_ONCE} questions are already open. Wait for one to finish.", "busy", "limit")
         if sum(j["calls"] for j in mine) >= PER_JOB: raise Fail(f"This job used its {PER_JOB} calls. Decide with what you have.", "limit", "limit")
-        rec = store.put("gpt_job", {"job": job, "tool": tool, "route": way, "via": via, "state": "running", "error": None, "pid": os.getpid(), "started": time.time(), "calls": (old["calls"] if old else 0) + 1, "size": len(json.dumps(req))}, key=key, scope=scope, source=way, by="claude" if via == "mcp" else via)["id"]
+        rec = store.put("gpt_job", {"job": job, "tool": tool, "route": way, "via": via, "state": "running", "error": None, "pid": os.getpid(), "started": time.time(), "calls": (old["calls"] if old else 0) + 1, "size": len(json.dumps(req))}, key=key, scope=scope, client=who, source=way, by="claude" if via == "mcp" else via)["id"]
     def done(**d): store.put("gpt_job", {"seconds": round(time.time() - t0, 1), **d}, id=rec)
     t0 = time.time()
     try:

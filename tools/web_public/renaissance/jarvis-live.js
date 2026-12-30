@@ -77,7 +77,7 @@ export function layers(S) { const depth = {}, by = Object.fromEntries(S.map((s) 
 function draw() {
   const d = seen(); if (!d) return; box.dataset.st = d.status; box.dataset.then = at == null ? '0' : '1'; box.dataset.over = OVER(d.status) ? '1' : '0';
   put(who, (NAME[d.agent] || d.agent) + (far.has(d.id) ? ' on your Mac' : '')); who.dataset.a = d.agent; put(state, at != null ? `At ${clock(at, true)}` : SAY[d.status] || d.status); time(d); put(title, d.title); title.dataset.long = d.title.length > 46 ? '1' : '0'; const fold1 = OVER(d.status) && at == null && !sel && !wide(); top.disabled = !fold1; top.setAttribute('aria-expanded', fold1 && box.dataset.steps !== '1' ? 'false' : 'true'); put(top.lastChild, `${d.count.done} of ${d.count.all}`);
-  const now = d.steps.filter((s) => s.status === 'running'), w = d.status === 'waiting' && d.waiting.length ? '' : OVER(d.status) ? '' : now.length ? now.map((s) => s.words).join(' · ') : d.why; put(why, w); why.hidden = !w;
+  const now = d.steps.filter((s) => s.status === 'running'), rest = d.status === 'paused' && (now[0] || layers(d.steps).flat().find((s) => /^(todo|waiting)$/.test(s.status))), w = rest ? `Goes on with: ${rest.words}` : d.status === 'waiting' && d.waiting.length ? '' : OVER(d.status) ? '' : now.length ? now.map((s) => s.words).join(' · ') : d.why; put(why, w); why.hidden = !w;
   meter(d); board(d); ask(d); buttons(d); result(d); inspect(); rewind(); events(d); pill();
 }
 function meter(d) {
@@ -122,11 +122,12 @@ let needKey = '';
 function ask(d) {
   const k = JSON.stringify([d.id, at, d.waiting, OVER(d.status)]); if (k === needKey) return; needKey = k; const had = need.contains(D.activeElement); need.textContent = ''; need.hidden = !d.waiting.length; if (need.hidden) { if (had) title.focus({ preventScroll: true }); return; }
   for (const w of d.waiting.slice(0, 3)) {
-    const a = el('article', 'mi-ask'), s = d.steps.find((x) => x.id === w.step) || {}; a.append(el('p', 'k', w.ask ? 'One question' : 'Your yes is needed'), el('h3', '', w.ask ? w.say : s.words || w.say));
-    if (!w.ask) { const why2 = String(w.say || '').replace(/^Waiting for your OK: /, ''); if (why2 && why2 !== s.words) a.append(el('p', '', why2 + '.')); const f = facts(w.args); if (f.childElementCount) a.append(f); }
+    const a = el('article', 'mi-ask'), s = d.steps.find((x) => x.id === w.step) || {}; a.append(el('p', 'k', w.ask ? 'One question' : w.account ? 'Sign in again' : 'Your yes is needed'), el('h3', '', w.ask ? w.say : s.words || w.say));
+    if (!w.ask) { const why2 = String(w.say || '').replace(/^Waiting for your OK: /, ''); if (why2 && why2 !== s.words) a.append(el('p', '', why2.replace(/[.]?$/, '.'))); const f = facts(w.args); if (f.childElementCount && !w.account) a.append(f); }
     const b = el('div', 'bbtns'), go = async (e, fn) => { b.querySelectorAll('button').forEach((x) => { x.disabled = true; }); e.currentTarget.dataset.on = '1'; const r = await fn(); if (r && r.ok === false) { a.append(el('p', 'bad', r.say)); b.querySelectorAll('button').forEach((x) => { x.disabled = false; }); } pull(); };
     if (w.ask) w.ask.forEach((c) => b.append(btn(c.title || c.name || c.say, (e) => go(e, () => OS.run('mission_answer', { mission: d.id, step: w.step, pick: c.id })))));
     else if (w.approval) { const y = btn('Yes', (e) => go(e, () => OS.post('approve', { id: w.approval, yes: true })), 'pri'); y.dataset.yes = '1'; b.append(y, btn('No', (e) => go(e, () => OS.post('approve', { id: w.approval, yes: false })))); }
+    else if (w.account) { const l = el('a', 'jgo', 'Open connections'); l.href = 'os/page.html?p=connections'; b.append(l); a.append(el('p', 'sm', 'It goes on by itself once you are signed in. Everything else keeps working.')); }
     a.append(b); need.append(a);
   }
 }
@@ -175,7 +176,7 @@ async function openThing(x, li, b) {
   const was = li.querySelector('.mi-ob'); if (was) { was.remove(); b.setAttribute('aria-expanded', 'false'); return; } b.setAttribute('aria-expanded', 'true'); const h = el('div', 'mi-ob'); h.append(el('p', 'k', 'Opening')); li.append(h);
   const r = x.path ? await OS.run('file_read', { path: x.path }) : await OS.get('record/' + x.id); h.textContent = ''; const v = await views(); h.append(r && r.ok !== false ? v.record(x.path ? { kind: 'file', title: x.title, path: x.path, text: r.text || r.say } : r, ctx) : el('p', 'bad', (r && r.say) || 'That is not here any more.'));
 }
-const views = () => (V ? Promise.resolve(V) : import('./jarvis-views.js?v=1').then((m) => (V = m)));
+const views = () => (V ? Promise.resolve(V) : import('./jarvis-views.js?v=2').then((m) => (V = m)));
 const ctx = { get OS() { return OS; }, el, btn, things, facts, note, draft, calm, follow, go, get mission() { return cur; }, get asked() { return asked; } };
 
 /* ------------------------------------------------------------------ what came out */
@@ -201,14 +202,22 @@ async function branch() { const v = await views(), s = stops.slice(0, +sl.value 
 /* ------------------------------------------------------------------ everything that happened: only the rows he can see exist */
 const H = 46, logS = el('summary', '', 'Everything that happened'), logB = el('div', 'mi-lv'), logI = el('div', 'mi-li'), fresh = btn('', () => { logB.scrollTop = 0; paintLog(); }, 'mi-new'); logS.append(el('small')); fresh.hidden = true; logB.append(logI); logB.tabIndex = 0; logB.setAttribute('role', 'log'); logB.setAttribute('aria-live', 'off'); logB.setAttribute('aria-label', 'Everything that happened'); log.append(logS, fresh, logB); let E = [];
 function events(d) {
-  const L = d.events.slice().reverse(), was = E, topN = was[0] && was[0].n, add = topN == null ? 0 : L.findIndex((e) => e.n === topN); E = L; put(logS.lastChild, String(L.length)); if (!log.open) return;
+  put(logS.lastChild, (d.logged || d.events.length).toLocaleString('en-US')); if (!log.open) { E = d.events.slice().reverse(); return; }
+  const topN = E[0] ? E[0].n : 0, L = d.events.filter((e) => e.n > topN).reverse(); if (E.length + L.length < (d.logged || 0)) { whole(d.id); return; } E = L.concat(E); const add = L.length;
   if (add > 0 && logB.scrollTop > 4) { logB.scrollTop += add * H; const n = (+fresh.dataset.n || 0) + add; fresh.dataset.n = n; put(fresh, `${n} new`); fresh.hidden = false; } paintLog();
+}
+/** the live view brings the last forty; the whole record comes when he opens it, and what happened since then goes on top without moving the lines he reads */
+let asks = false;
+async function whole(m) {
+  if (asks || !OS) return; asks = true; const topN = E[0] ? E[0].n : 0, r = await OS.get(`log?ref=${m}&limit=20000`).catch(() => null); asks = false; if (!r || !r.items || !cur || cur.id !== m) return;
+  E = r.items.map((l) => ({ n: l.n, at: l.at, who: l.agent, what: l.what, level: l.level })).reverse(); const add = topN ? E.findIndex((e) => e.n === topN) : 0;
+  if (add > 0 && logB.scrollTop > 4) { logB.scrollTop += add * H; logI.style.height = E.length * H + 'px'; logB.scrollTop = logB.scrollTop; const n = (+fresh.dataset.n || 0) + add; fresh.dataset.n = n; put(fresh, `${n} new`); fresh.hidden = false; } paintLog();
 }
 function paintLog() {
   if (logB.scrollTop < 4) { fresh.hidden = true; fresh.dataset.n = 0; } logI.style.height = E.length * H + 'px'; const a = Math.max(0, Math.floor(logB.scrollTop / H) - 4), z = Math.min(E.length, a + Math.ceil((logB.clientHeight || 280) / H) + 8); logI.textContent = '';
   for (let i = a; i < z; i++) { const e = E[i], r = el('p', 'mi-le'); r.dataset.l = e.level; r.style.transform = `translateY(${i * H}px)`; r.append(el('time', '', clock(e.at, true)), el('span', '', e.what)); logI.append(r); }
 }
-logB.addEventListener('scroll', () => requestAnimationFrame(paintLog), { passive: true }); log.addEventListener('toggle', () => { if (log.open) paintLog(); });
+logB.addEventListener('scroll', () => requestAnimationFrame(paintLog), { passive: true }); log.addEventListener('toggle', () => { if (!log.open) return; paintLog(); if (cur && E.length < (cur.logged || 0)) whole(cur.id); });
 
 /* ------------------------------------------------------------------ in and out */
 function pill() {
@@ -251,19 +260,26 @@ async function list() {
   L.forEach((m) => { const li = el('li'), b = btn('', () => { follow(m.id); }), n = (m.steps || []).filter((s) => s.status === 'done').length; b.append(el('b', '', m.title), el('span', '', `${SAY[m.status] || m.status} · ${n} of ${(m.steps || []).length} · ${OS.ago(m.ended || m.made)}`)); li.dataset.st = m.status; li.append(b); U.append(li); }); return L;
 }
 hall.addEventListener('toggle', () => { if (hall.open) list(); });
+/** an open calendar, mail or list keeps up with what changes behind it: one small question every few seconds, a new picture only when something moved */
+let lastAt = 0; setInterval(async () => { if (D.hidden || !OS || !V || !V.alive()) { lastAt = 0; return; } const r = await OS.get('stamp').catch(() => null), n = r && r.at; if (!n) return; if (n !== lastAt) V.moved(); lastAt = n; }, 2500);
 
 /* ------------------------------------------------------------------ the core arrives; what he asks there comes here */
 const far = new Set();      // missions that run on his Mac while he looks at them from the phone
+/** a task or a date he just made, moved or finished: his Planner monitor shows that one first, from the engine's own records */
+function just(r) {
+  const x = r.task || r.event, w = { task_done: 'Done', task_set: 'Changed', event_moved: 'Moved' }[r.did] || 'New'; if (r.ok === false || r.approval || !x || r.far) return; const t = x.title || (/^[A-Z][a-z ]+: (.+?)\.?$/.exec(r.say || '') || [])[1] || ''; if (!t) return;
+  W.JUST = { title: t, when: '', word: w, at: Date.now() }; if (W.JHOME && W.JHOME.renew) W.JHOME.renew();
+}
 function meet(os) {
-  if (OS || !os) return; OS = os; const say = os.say, run = os.run, asking = () => card.dataset.busy === '1', hear = (r) => { if (r && typeof r === 'object' && asking()) last = { r, at: Date.now() }; return r; };
+  if (OS || !os) return; OS = os; const say = os.say, run = os.run, asking = () => card.dataset.busy === '1', hear = (r) => { if (r && typeof r === 'object' && asking()) { last = { r, at: Date.now() }; just(r); } return r; };
   os.say = async (t) => hear(await say(t)); os.run = async (tool, a) => { const live = asking(), r = await run(tool, a); return live ? hear(r && { did: tool, ...r }) : r; };
   if (os.on) { let t = 0; os.on((m) => { if (m.ev === 'moved') { clearTimeout(t); t = setTimeout(() => { pull(); if (V) V.moved(); }, 60); } }); }
   const k = keep(); (k && k.id ? follow(k.id, { quiet: !k.on || R.dataset.jm !== 'home', sel: k.sel, y: k.y }).then(() => { if (!k.on || !cur) return; if (k.sel && cur.steps.some((s) => s.id === k.sel)) { sel = k.sel; draw(); } if (k.y || k.left) requestAnimationFrame(() => { scrollTo(0, k.y || 0); plan.scrollTop = k.left || 0; }); }) : Promise.resolve()).then(() => list()).then((L) => { if (!id && L) { const m = L.find((x) => /^(running|waiting|queued)$/.test(x.status) && x.source !== 'schedule'); if (m) follow(m.id, { quiet: true }); } });
 }
 addEventListener('jarvis:ask', (e) => { last = null; asked = String((e.detail && (e.detail.text || e.detail.q)) || $('ansq').textContent || ''); }); addEventListener('jarvis:reply', async () => {
-  const r = last && Date.now() - last.at < 120000 ? last.r : null; last = null; card.querySelectorAll('.jobj, .jfar').forEach((x) => x.remove()); if (!r) return; if (r.far) { $('ansa').before(el('p', 'jfar', `On ${String(r.from || 'your Mac').replace(/^Your/, 'your')}`)); const f = r.mission && (r.mission.id || r.mission); if (f) far.add(f); } const m = r.mission && (r.mission.id || r.mission);
-  if (typeof m === 'string' && r.did !== 'mission_list') { const q = $('ansq').getBoundingClientRect(), d = await OS.get('live?id=' + encodeURIComponent(m)); if (d && d.steps && !(OVER(d.status) && r.say && d.count.all < 3)) { follow(m, { title: d.title, from: q }); return; } }
-  try { const v = await views(), o = await v.answer(r, ctx); if (o && card.dataset.empty !== '1') { o.classList.add('jobj'); $('ansa').after(o); } } catch (e) { console.error(e); }
+  const r = last && Date.now() - last.at < 120000 ? last.r : null; last = null; card.querySelectorAll('.jobj, .jfar').forEach((x) => x.remove()); if (!r) return; if (r.far) { $('ansa').before(el('p', 'jfar', `On ${String(r.from || 'your Mac').replace(/^Your/, 'your')}`)); const f = r.mission && (r.mission.id || r.mission); if (f) far.add(f); } const m = r.mission && (r.mission.id || r.mission); let made = null;
+  if (typeof m === 'string' && r.did !== 'mission_list') { const q = $('ansq').getBoundingClientRect(), d = await OS.get('live?id=' + encodeURIComponent(m)); if (d && d.steps && !(OVER(d.status) && r.say && d.count.all < 3)) { follow(m, { title: d.title, from: q }); return; } made = d && d.result && d.result.items; }
+  try { const v = await views(), o = await v.answer(r, ctx, made); if (o && card.dataset.empty !== '1') { o.classList.add('jobj'); $('ansa').after(o); } } catch (e) { console.error(e); }
 });
 addEventListener('olympus:os', (e) => meet(e.detail || W.OS)); if (W.OS) meet(W.OS);
 

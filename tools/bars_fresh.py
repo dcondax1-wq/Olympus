@@ -155,7 +155,7 @@ def check(data_dir: str = DATA, now=None, files=FILES) -> dict:
         behind = 1                     # the newest closed session is only partly in data/: the catch-up asks for the rest
     tail = behind == 0 and day == need and session_tail(worst[0], day)
     return {"last_t": worst[0], "last_day": day, "file": worst[1], "need": need, "behind": behind, "stale": behind > STALE_AFTER,
-            "partial": part, "tail": tail}
+            "partial": part, "tail": tail, "cut": behind > 0 and not session_done(worst[0], day)}      # cut = the last day held stops early
 
 
 def day_words(day: str | None) -> str:
@@ -174,7 +174,7 @@ def line(info: dict) -> str:
     if info.get("stale"):
         return (f"Cloud NQ/ES bars end {day_words(info.get('last_day'))}, over 1 session old: nightly learning idle "
                 f"(data_pull --catchup fetches)")
-    if info.get("partial"):
+    if info.get("partial") or info.get("cut"):      # 12-29: bars to Mon 04:00 read "to Mon: current" on Tue night
         try:
             hm = dt.datetime.fromtimestamp(int(info["last_t"]), ET).strftime("%H:%M")
         except Exception:  # noqa: BLE001

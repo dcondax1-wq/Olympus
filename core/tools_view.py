@@ -486,3 +486,17 @@ def risk_check(ctx, side="buy", contracts=1, stop_points=20.0, acct="sim-1", roo
     add("Room", None if r is None else risk <= r * .4, f"It risks ${risk:,.0f} ({contracts} micro x {stop_points:g} points x $2)." + (" How much the account may still lose is not on record." if r is None else f" The account has ${r:,.0f} of room; at most 40% of it (${r * .4:,.0f}) goes on one trade."), "" if r is not None else f"the room of {acct}")
     bad, miss = [k for k in K if k["ok"] is False], [k["missing"] for k in K if k["missing"]]
     return {"say": ("Stopped. " if bad or miss else "It would pass every check. ") + (f"{n_(len(bad), 'check')} failed: {', '.join(k['name'].lower() for k in bad)}. " if bad else "") + (f"Missing: {', '.join(miss)}." if miss else "") + " Simulated only.", "order": {"side": side, "contracts": contracts, "stop_points": stop_points, "acct": acct}, "risk": risk, "checks": K, "blocked": bool(bad or miss), "missing": miss}
+
+
+# ------------------------------------------------------------------ a free day at a glance, and more ways to say what is already here
+@tool("day_free", "Show when you are free on a day and the best stretch for focus", "Planning", params={"day": T}, hear=[r"^when am i (?:free|open|available)(?: on)?(?: (?P<day>today|tonight|tomorrow|(?:next |this )?\w+day|\d{4}-\d\d-\d\d))?$", r"^(?:am i|do i have (?:any )?(?:free )?time) (?:free )?(?:on )?(?P<day>today|tomorrow|(?:next |this )?\w+day)$"])
+def day_free(ctx, day=""):
+    from . import tools_accounts as A
+    a = A._day("today" if day == "tonight" else day or "today"); now = A._now(); b = a + dt.timedelta(1); ev = A.between(a, A._day((a.date() + dt.timedelta(1)).isoformat())); n = (a.date() - now.date()).days
+    if not ev and not A._seen(): return {"say": "No calendar has been read on this computer yet.", "route": "page", "events": [], "day": str(a.date())}          # the Planner on this page knows more
+    F = [(max(s, a.timestamp()), e) for s, e in A.free(30, max(1, n + 1), weekend=True) if a.timestamp() <= s < b.timestamp()] if n >= 0 else []; t = lambda x: f"{(d := dt.datetime.fromtimestamp(x)).hour % 12 or 12}:{d:%M %p}"; best = max(F, key=lambda f: (min(3 * 3600, f[1] - f[0]), -f[0]), default=None); w = near_day(str(a.date())); w = w[:1].upper() + w[1:]
+    return {"say": (f"{w}: free " + " and ".join(f"{t(s)} to {t(e)}" for s, e in F[:4]) + "." + (f" Best for focus: {t(best[0])}." if len(F) > 1 and best[1] - best[0] >= 3600 else "") if F else f"{w}: nothing free of half an hour or more between 9 AM and 6 PM."), "events": ev, "free": [{"start": A._iso(s), "end": A._iso(e)} for s, e in F], "day": str(a.date())}
+
+
+tools.also("risk_check", r"^why would (?:a|an|the|this|my|that)?\s?(?P<contracts>\d+)[ -](?:micros?|mnq|contracts?)(?: (?:long|short))?(?: (?:order|trade))? be (?:blocked|stopped|refused)$", r"^(?:check|explain|show)(?: me)? the risk (?:of|for|on) (?:a |an )?(?P<contracts>\d+)[ -]?(?:micros?|mnq|contracts?)?(?: (?:long|short|order|trade))*(?: with (?:a )?(?P<stop_points>\d+)[- ]points? stop)?$", r"^(?:show|explain)(?: me)? the risk check$")
+tools.also("meeting_ready", r"^(?:prepare|prep)(?: me)?(?: for)? (?:the |my |tomorrow'?s |today'?s )?(?!call |meeting )(?P<event>.+? (?:call|meeting|appointment))(?: with (?P<who>[\w .'&-]+))?$")

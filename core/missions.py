@@ -62,7 +62,8 @@ def claim(now, quick=False):
             S = {s["id"]: s for s in m["steps"]}; why = ""
             for s in m["steps"]:
                 if s["status"] == "running" and now - s["since"] > lim["minutes"] * 60: _fail(s, "It took too long.", now)
-                if s["status"] == "waiting" and not s.get("ask") and not s.get("yours") and (store.get(s.get("approval") or "") or {}).get("status") != "waiting": s["status"] = "todo"
+                if s["status"] == "waiting" and s.get("signin") and signed(s["signin"]): s.update(status="todo", signin=None, why="")
+                if s["status"] == "waiting" and not s.get("ask") and not s.get("yours") and not s.get("signin") and (store.get(s.get("approval") or "") or {}).get("status") != "waiting": s["status"] = "todo"
                 if s["status"] != "todo": why = why or (s["status"] == "waiting" and s["why"]) or ""; continue
                 need = [S[n]["status"] for n in s["need"]]
                 if any(x in ("todo", "running", "waiting") for x in need): continue
@@ -82,6 +83,12 @@ def claim(now, quick=False):
                 _save(m, steps=m["steps"], status=st, answer=m.get("answer") or "", why="", ended=now, sure=sure(m) if st != "failed" else "failed"); [_over(m, st) for _over in ENDED]; store.log(m["agent"], f"Mission {'finished' if st == 'done' else 'finished with gaps' if st == 'partly' else 'failed'}: {m['title']}", ref=m["id"], level="info" if st == "done" else "warn")
             elif "running" not in left: _save(m, steps=m["steps"], status="waiting", why=why)
             else: _save(m, steps=m["steps"], why=why)
+
+
+def signed(id):
+    """does this account answer again? A step that waits for a new sign-in goes on by itself then"""
+    from . import connections as C
+    return C.state(id)[0] not in ("expired", "needs sign-in", "disconnected")
 
 
 ENDED = []                                               # who wants to know when a mission is over: f(mission, status)
@@ -107,7 +114,9 @@ def work(clock=time.time, quick=False):
     """one step from start to finish; False when nothing can run now"""
     got = claim(clock(), quick)
     if not got: return False
-    m, s = got; out = tools.call(s["tool"], fill(s["args"], outs(m["id"])), s["by"], m["id"], s["id"]); now = clock()
+    m, s = got; me = threading.get_ident(); HANDS[me] = (m["id"], s["id"], s["run"], s["since"])
+    try: out = tools.call(s["tool"], fill(s["args"], outs(m["id"])), s["by"], m["id"], s["id"]); now = clock()
+    finally: HANDS.pop(me, None)
     with store.db():
         m = store.get(m["id"])
         if not m: return True
@@ -117,6 +126,7 @@ def work(clock=time.time, quick=False):
         if out["ok"]: x.update(status="done", out=out if len(json.dumps(out, default=str)) < 60000 else {"ok": True, "say": out["say"], "cut": True}, why="", ended=now)
         elif out["kind"] == "waiting": x.update(status="waiting", approval=out["approval"], why=out["say"], tries=x["tries"] - 1)
         elif out["kind"] == "which": x.update(status="waiting", ask={"slot": out.get("slot"), "choices": out.get("choices") or [], "want": out.get("want")}, why=out["say"], tries=x["tries"] - 1)
+        elif out.get("account"): x.update(status="waiting", signin=out["account"], why=out["say"], tries=x["tries"] - 1)                    # the sign-in ran out: what needs this account waits, everything else goes on
         elif out["kind"] == "stopped": x.update(status="todo", tries=x["tries"] - 1)
         elif out["kind"] == "denied": x.update(status="skipped", why=out["say"])
         else: _fail(x, out["say"], now, again=out["kind"] == "failed")
@@ -126,13 +136,36 @@ def work(clock=time.time, quick=False):
     return True
 
 
+HANDS = {}                                               # who is busy with what: {thread: (mission, step, run, since)}
+def hung(now):
+    """the hands that wait for an answer that does not come (or that nobody wants any more). Their step is given up at its deadline; a late answer finds its run gone and changes nothing"""
+    out, most = [], limits()["minutes"] * 60
+    for t, (mid, sid, run, since) in list(HANDS.items()):
+        with store.db():
+            m = store.get(mid); s = next((x for x in (m or {}).get("steps", []) if x["id"] == sid), None)
+            if s and s.get("run") == run and now - since > most: _fail(s, "It took too long.", now); _save(m, steps=m["steps"]); s = None
+        if not s or s.get("run") != run: out.append(t)
+    return out
+
+
+TWICE = {"task_add"}                                     # these find what they wrote before: running them again changes nothing
+def half(s, alone=True):
+    """what a step that was cut off had already written and would write a second time, the newest first. A record with a key is found again, never doubled; it is this step's own when it holds the step's words"""
+    if s["tool"] in TWICE: return []
+    W = [a.lower() for a in s["args"].values() if isinstance(a, str) and len(a) > 2 and not a.startswith("$")]; own = lambda r: any(w in store._words({k: v for k, v in r.items() if k not in ("id", "by", "kind")}).lower() for w in W) if W else alone
+    return [r for r in store.find(None, limit=60) if r["made"] >= s.get("since", 0) and not r["key"] and r["by"] == s["by"] and r["kind"] not in ("mission", "approval", "chat", "talk", "schedule") and own(r)]
+
+
 def recover():
-    """after a start: steps that were running when the computer stopped go back in the queue. An "ask" step asks again, so nothing moves twice on one yes."""
+    """after a start: steps that were running when the computer stopped go back in the queue under the same id. An "ask" step asks again, so nothing moves twice on one yes; one that writes and
+    had already written something waits for his word: keep that, or do it again"""
     n = 0
     with store.db():
         for m in store.find("mission", limit=500):
             hit = [s for s in m["steps"] if s["status"] == "running"]
-            for s in hit: s.update(status="todo", run=None, next=0, tries=s["tries"] - 1, why="The computer stopped in the middle; going on from here."); n += 1
+            for s in hit:
+                n += 1; s.update(status="todo", run=None, next=0, tries=s["tries"] - 1, why="The computer stopped in the middle; going on from here.")
+                if (tools.TOOLS.get(s["tool"]) or {}).get("level") == "write" and (W := half(s, len(hit) == 1)): s.update(status="waiting", left=[r["id"] for r in W[:12]], why=f"The computer stopped while this was being written. Already here: {name(W[0])[:80]}" + (f" and {len(W) - 1} more" if len(W) > 1 else "") + ". Keep it, or do it again?", ask={"slot": "half", "choices": [{"id": "keep", "title": "Keep it, it is done"}, {"id": "again", "title": "Do it again"}], "want": ""})
             if hit: _save(m, steps=m["steps"])
     if n: store.log("jarvis", f"Back after a restart: {n} step{'s' if n > 1 else ''} picked up where it stopped.")
     return n
@@ -224,17 +257,19 @@ def things(out, most=12):
     return L
 
 
+def logged(id):
+    with store.db() as c: return c.execute("SELECT count(*) FROM log WHERE ref=?", (id,)).fetchone()[0]
 def live(m, events=40):
     """what a screen draws while a mission runs. Times are seconds since 1970; "seconds" is how long a step really took. No made-up percentage: "count" is steps done of all"""
     now, over, S, W, R = time.time(), m["status"] in ("done", "partly", "failed", "cancelled"), [], [], []
     for s in m["steps"]:
         t, o = tools.TOOLS.get(s["tool"]) or {}, s.get("out") or {}; st = "cancelled" if s["status"] in ("todo", "waiting") and m["status"] == "cancelled" else s["status"]; L = things(o); a = None
-        if st == "waiting": a = {"approval": s.get("approval"), "ask": (s.get("ask") or {}).get("choices"), "say": s.get("why", ""), "tool": s["tool"], "args": s["args"]}; W.append({"step": s["id"], **a})
+        if st == "waiting": a = {"approval": s.get("approval"), "ask": (s.get("ask") or {}).get("choices"), "say": s.get("why", ""), "tool": s["tool"], "args": s["args"], **({"account": s["signin"]} if s.get("signin") else {})}; W.append({"step": s["id"], **a})
         S.append({"id": s["id"], "tool": s["tool"], "words": s.get("say") or t.get("say") or s["tool"], "level": t.get("level", ""), "status": st, "who": s.get("by") or m["agent"], "need": s["need"], "optional": bool(s.get("may")), "since": s.get("since"), "ended": s.get("ended"),
                   "seconds": round(max(0, (s.get("ended") or now) - s["since"]), 1) if s.get("since") and st in ("running", "done", "failed") else None, "tries": s["tries"], "why": s.get("why") or "", "say": (o.get("say") or "").split("\n")[0] if st == "done" else "", "links": L, "waits": a})
         R += [{**x, "step": s["id"], "made": t.get("level") in ("write", "ask")} for x in L if not any((x.get("id"), x.get("path")) == (y.get("id"), y.get("path")) for y in R)] if st == "done" else []
     return {"id": m["id"], "title": m["title"], "goal": m["goal"], "agent": m["agent"], "status": m["status"], "why": m.get("why") or "", "made": m["made"], "ended": m.get("ended"), "rev": m["rev"], "source": m["source"], "count": {"done": sum(s["status"] == "done" for s in S), "all": len(S)}, "steps": S, "waiting": W,
-            "sure": m.get("sure") or "", "result": {"say": m.get("answer") or (next((s["say"] for s in reversed(S) if s["say"]), "") if over else ""), "items": R[-40:]}, "events": [{"n": l["n"], "at": l["at"], "who": l["agent"], "what": l["what"], "level": l["level"], "step": l["data"].get("step")} for l in store.logs(ref=m["id"], limit=events)],
+            "sure": m.get("sure") or "", "result": {"say": m.get("answer") or (next((s["say"] for s in reversed(S) if s["say"]), "") if over else ""), "items": R[-40:]}, "events": [{"n": l["n"], "at": l["at"], "who": l["agent"], "what": l["what"], "level": l["level"], "step": l["data"].get("step")} for l in store.logs(ref=m["id"], limit=events)], "logged": logged(m["id"]),
             "can": {"queued": ["pause", "cancel", "edit"], "running": ["pause", "cancel", "edit"], "waiting": ["pause", "cancel", "edit"], "paused": ["resume", "cancel", "edit"], "preview": ["go", "edit"], "partly": ["retry", "undo"], "failed": ["retry", "undo"], "done": ["undo"]}.get(m["status"], [])}
 
 
@@ -287,11 +322,14 @@ def tick(now=None):
     return made
 
 
+QUICK_ = {}                                              # which hands keep away from long AI work
 TICKS = []                                                           # small checks of other parts, every 20 seconds: f(now)
 ON = threading.Event()                                               # the runner is on: short missions can be waited for
-def forever(stop: threading.Event, hands=3):
+def forever(stop: threading.Event, hands=3, look=3):
+    gone = {}                                             # hands that hang on a service that never answers: another one took their place
     def hand(quick=False):
-        while not stop.is_set():
+        me = threading.get_ident(); QUICK_[me] = quick; gone.pop(me, None)
+        while not stop.is_set() and me not in gone:
             try: busy = work(quick=quick)
             except Exception as e:
                 busy = False; stop.wait(5)                          # a full disk must not make a storm: what is not saved is not done, and stays in the queue
@@ -302,4 +340,9 @@ def forever(stop: threading.Event, hands=3):
             try: tick()
             except Exception as e: store.log("jarvis", f"The schedule hit a fault: {type(e).__name__}: {e}", level="error")
             stop.wait(20)
-    recover(); ON.set(); T = [threading.Thread(target=f, args=a, daemon=True) for f, a in [(hand, ())] * (hands - 1) + [(hand, (True,)), (clock, ())]]; [t.start() for t in T]; return T
+    def watch():
+        while not stop.wait(look):
+            with contextlib.suppress(Exception):
+                for t in hung(time.time()):
+                    if t not in gone and t in QUICK_: gone[t] = 1; threading.Thread(target=hand, args=(QUICK_[t],), daemon=True).start()
+    recover(); ON.set(); threading.Thread(target=watch, daemon=True).start(); T = [threading.Thread(target=f, args=a, daemon=True) for f, a in [(hand, ())] * (hands - 1) + [(hand, (True,)), (clock, ())]]; [t.start() for t in T]; return T
