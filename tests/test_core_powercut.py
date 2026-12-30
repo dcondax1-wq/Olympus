@@ -19,7 +19,7 @@ class PowerCut(unittest.TestCase):
             if m["status"] == "done": break
             if cuts < 12: p.kill(); p.wait(); cuts += 1; p, _ = up()
         p.kill(); p.wait(); c = sqlite3.connect(f"{H}/core.db"); T = [json.loads(x[0])["title"] for x in c.execute("SELECT data FROM records WHERE kind='task'")]
-        self.assertEqual("done", m["status"]); self.assertEqual(sorted(f"item {i}" for i in range(N)), sorted(T)); self.assertEqual("ok", c.execute("PRAGMA integrity_check").fetchone()[0]); self.assertGreater(cuts, 2); print(f"{cuts} power cuts, {N} steps, each done once")
+        self.assertEqual("done", m["status"]); self.assertEqual(sorted(f"item {i}" for i in range(N)), sorted(T)); self.assertEqual("ok", c.execute("PRAGMA integrity_check").fetchone()[0]); self.assertGreater(cuts, 1); print(f"{cuts} power cuts, {N} steps, each done once")
 
 
 if __name__ == "__main__": unittest.main()

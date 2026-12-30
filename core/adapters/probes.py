@@ -25,9 +25,16 @@ def github(conn):
     return {"account": "The Olympus project", "missing": ""}
 
 
+def page(path):
+    from ..tools_org import site
+    d = site(path)
+    if d is None: raise Refused("The Olympus pages did not answer.")
+    return d
+
+
 def trading_pc(conn):
     """the PC's own status post; the topic is the one the public status page already uses"""
-    f = json.loads((ROOT / "tools/web_public/status_feed.json").read_text()); import urllib.request
+    f = page("status_feed.json"); import urllib.request
     try:
         with urllib.request.urlopen(f"{f['ntfy'].rstrip('/')}/{f['topic']}/json?poll=1&since=12h", timeout=20) as r: at = [json.loads(x).get("time", 0) for x in r.read(3_000_000).splitlines() if b'"message"' in x]
     except (OSError, ValueError): raise Refused("The PC's status feed did not answer.") from None
@@ -37,7 +44,7 @@ def trading_pc(conn):
 
 
 def props(conn):
-    d = json.loads((ROOT / "tools/web_public/board/board.json").read_text()); old = (time.time() - d["t"]) / 3600
+    d = page("board/board.json"); old = (time.time() - d["t"]) / 3600
     return {"account": f"{len(d['accounts'])} accounts on the board", "missing": f"Read from the board, {old:.0f} hours old. The firm has no sign-in for other apps."}
 
 

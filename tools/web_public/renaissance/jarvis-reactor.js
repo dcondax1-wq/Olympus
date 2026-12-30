@@ -16,6 +16,10 @@
 (() => {
 'use strict';
 const D = document, R = D.documentElement; if (R.dataset.look !== 'reactor' || !window.ROOM) return;
+/* WHICH CORE: 'reactor' = Oct 7 (violet plasma globe), 'first' = Oct 6 (his very first home, cyan), 'singularity' = the black hole. This one word is what he gets before he picks; ?core= or the page's menu is kept on this device. */
+const DEFAULT_CORE = 'reactor';
+const CORES = ['reactor', 'first', 'singularity']; let kind = DEFAULT_CORE; try { const m = /[?&]core=(reactor|first|singularity)\b/.exec(location.search), L = localStorage; if (m) L.setItem('jarvis.core', m[1]); const k = m ? m[1] : L.getItem('jarvis.core'); if (CORES.includes(k)) kind = k; } catch (_) { /* the default */ } R.dataset.core = kind;
+const first = () => kind === 'first', V = () => (first() ? '34,211,238' : '169,92,255'), C = () => (first() ? '103,232,249' : '197,139,255');
 const HERE = new URL('.', D.currentScript.src).href, THEME = { c: '#a95cff', c2: '#6d28d9', c3: '#C58BFF', tint: '#f5d0fe' };
 const TAU = Math.PI * 2, lerp = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), out = (t) => 1 - (1 - cl(t)) ** 3;
 const el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -29,8 +33,8 @@ const ICON = {
 };
 /** the room's inks (red = the bright ink, green = the dim grid, blue = the accent) in this look's light */
 function tint(c) {
-  const g = c.getContext('2d', { willReadFrequently: true }), im = g.getImageData(0, 0, c.width, c.height), d = im.data;
-  for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, k = d[i + 1] / 255, b = d[i + 2] / 255; d[i] = 226 * r + 46 * k + 169 * b; d[i + 1] = 236 * r + 34 * k + 92 * b; d[i + 2] = 255 * r + 104 * k + 255 * b; d[i + 3] = 255 * cl(Math.max(r, k, b) * 1.6); }
+  const g = c.getContext('2d', { willReadFrequently: true }), im = g.getImageData(0, 0, c.width, c.height), d = im.data, [A, B, E] = first() ? [[214, 246, 255], [16, 78, 96], [34, 190, 220]] : [[226, 236, 255], [46, 34, 104], [169, 92, 255]];
+  for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, k = d[i + 1] / 255, b = d[i + 2] / 255; for (let j = 0; j < 3; j++) d[i + j] = A[j] * r + B[j] * k + E[j] * b; d[i + 3] = 255 * cl(Math.max(r, k, b) * 1.6); }
   g.putImageData(im, 0, 0);
 }
 /** one picture, w x h CSS px at k: the answer's own shape when there is one, else the monitor's */
@@ -75,12 +79,12 @@ function mount(cv, opts = {}) {
   const dust = Array.from({ length: 46 }, (_, i) => { const r = (n) => { const v = Math.sin((i + 1) * n) * 43758.5453; return v - Math.floor(v); }; return [r(12.9898), r(78.233), .3 + .7 * r(37.719), r(4.1414)]; });
   function ground(t) {
     const k = Math.min(1.5, K), W = Math.round(cw * k), H = Math.round(ch * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, cw, ch); g.globalCompositeOperation = 'lighter';
-    const R0 = wide ? Math.min(S.d * .56, cw * .27) : Math.min(S.d * .735, cw * .485), old = S.y + S.d * .30, live = !!sky && !sky.lost, hy = live ? old : S.y + R0 * .92, fl = S.f * boot, gl = (x, y, r, c, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(.45, `rgba(${c},${a * .32})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
-    const hot = state === 'think' ? 1.3 : state === 'listen' || state === 'speak' ? 1.1 + lvl * .5 : 1; gl(S.x, S.y, S.d * .98, '112,44,230', .30 * hot * boot);
+    g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; if (first()) { const q = g.createRadialGradient(cw / 2, ch * .45, 0, cw / 2, ch * .45, Math.hypot(cw, ch) * .5); q.addColorStop(0, '#06222F'); q.addColorStop(.65, '#02070D'); q.addColorStop(1, '#02070D'); g.fillStyle = q; } g.fillRect(0, 0, cw, ch); g.globalCompositeOperation = 'lighter';
+    const R0 = wide ? Math.min(S.d * .56, cw * .27) : Math.min(S.d * .735, cw * .485), old = S.y + S.d * .30, live = first() || (!!sky && !sky.lost), hy = live ? old : S.y + R0 * .92, fl = S.f * boot, gl = (x, y, r, c, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(.45, `rgba(${c},${a * .32})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    const hot = state === 'think' ? 1.3 : state === 'listen' || state === 'speak' ? 1.1 + lvl * .5 : 1; if (!first()) gl(S.x, S.y, S.d * .98, '112,44,230', .30 * hot * boot);
     if (sky && t - skyT !== 0) { const dt = cl(t - skyT, 0, .1); skyT = t; sky.draw({ w: cw, h: ch, x: S.x, y: S.y, r: R0, hy: S.y + R0 * (wide ? .94 : .9), t: STILL ? 40 : t, dt: STILL ? 0 : dt, lvl, fade: S.o > .02 || jm() === 'home' ? boot * (.35 + .65 * S.o) : .12, floor: fl, state }); } else if (sky && STILL) sky.draw({ w: cw, h: ch, x: S.x, y: S.y, r: R0, hy: S.y + R0 * (wide ? .94 : .9), t: 40, dt: 0, lvl: 0, fade: .35 + .65 * S.o, floor: fl, state });
     if (!live) wires(R0, state === 'listen' ? '255,77,109' : state === 'think' ? '107,148,255' : '192,70,250', .6 * boot * (.2 + .8 * S.o));
-    if (wide && S.o > .05) { g.fillStyle = `rgba(169,92,255,${(.55 * S.o * boot).toFixed(3)})`; for (let i = -16; i < 16; i++) { g.beginPath(); g.arc(S.x + (i + .5) * S.d * .021, S.y + S.d * .505, S.d * .0055, 0, TAU); g.fill(); } }
+    if (wide && S.o > .05 && !first()) { g.fillStyle = `rgba(169,92,255,${(.55 * S.o * boot).toFixed(3)})`; for (let i = -16; i < 16; i++) { g.beginPath(); g.arc(S.x + (i + .5) * S.d * .021, S.y + S.d * .505, S.d * .0055, 0, TAU); g.fill(); } }
     if (!live && fl > .02) {                                                   // the neon floor, running slowly toward him
       const far = Math.max(cw, ch) * .9, run = STILL ? 0 : (t * .12) % 1, lx = wide ? 92 : 46;
       for (let j = 0; j < 15; j++) { const z = (j + 1 - run) / 15, y = hy + 9 + far * z * z * .78; if (y > ch) continue; const a = cl(z * 2.4) * cl(1.45 - z) * .5 * fl; g.strokeStyle = `rgba(139,72,246,${a.toFixed(3)})`; g.lineWidth = .7 + z * 1.1; g.beginPath(); g.moveTo(0, y); g.lineTo(cw, y); g.stroke(); }
@@ -91,9 +95,9 @@ function mount(cv, opts = {}) {
     if (!live) { cloud(R0); g.globalAlpha = boot * (.35 + .65 * S.o); g.drawImage(haze, S.x - haze.width / 2, S.y - haze.height / 2); g.globalAlpha = 1; }
     if (!live) for (const p of dust) { const y = (1 - ((p[1] + (STILL ? 0 : t * .008 * p[2])) % 1)) * ch, a = .5 * p[2] * boot * (.55 + .45 * Math.sin(t * .5 + p[3] * 9)); g.fillStyle = p[3] > .7 ? `rgba(197,139,255,${a.toFixed(3)})` : `rgba(203,176,255,${a.toFixed(3)})`; g.beginPath(); g.arc(p[0] * cw, y, .5 + p[2] * .8, 0, TAU); g.fill(); }
     if (S.p > .02) {                                                  // the core throws the picture down on the pane
-      const L = place(), q = g.createLinearGradient(0, S.y, 0, L.y + L.h * .7), a = S.p * out(drawT * 2.2); q.addColorStop(0, `rgba(169,92,255,${(.42 * a).toFixed(3)})`); q.addColorStop(1, 'rgba(197,139,255,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(S.x - 9, S.y); g.lineTo(L.x, L.y + L.h * .7); g.lineTo(L.x + L.w, L.y + L.h * .7); g.lineTo(S.x + 9, S.y); g.fill();
+      const L = place(), q = g.createLinearGradient(0, S.y, 0, L.y + L.h * .7), a = S.p * out(drawT * 2.2); q.addColorStop(0, `rgba(${V()},${(.42 * a).toFixed(3)})`); q.addColorStop(1, `rgba(${C()},0)`); g.fillStyle = q; g.beginPath(); g.moveTo(S.x - 9, S.y); g.lineTo(L.x, L.y + L.h * .7); g.lineTo(L.x + L.w, L.y + L.h * .7); g.lineTo(S.x + 9, S.y); g.fill();
     }
-    const wire = (x, y, i, lit) => { const dx = x - S.x, dy = y - S.y, n = Math.hypot(dx, dy) || 1, r0 = S.d * .47, x0 = S.x + dx / n * r0, y0 = S.y + dy / n * r0, a = S.o * boot; if (n < r0 + 8 || a < .03) return; const q = g.createLinearGradient(x0, y0, x, y); q.addColorStop(0, `rgba(197,139,255,${.05 * a})`); q.addColorStop(1, `rgba(${lit ? '197,139,255' : '169,92,255'},${(lit ? .95 : .5) * a})`); g.strokeStyle = q; g.lineWidth = lit ? 1.8 : 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke();
+    const wire = (x, y, i, lit) => { const dx = x - S.x, dy = y - S.y, n = Math.hypot(dx, dy) || 1, r0 = S.d * .47, x0 = S.x + dx / n * r0, y0 = S.y + dy / n * r0, a = S.o * boot; if (n < r0 + 8 || a < .03) return; const q = g.createLinearGradient(x0, y0, x, y); q.addColorStop(0, `rgba(${C()},${.05 * a})`); q.addColorStop(1, `rgba(${lit ? C() : V()},${(lit ? .95 : first() ? .22 : .5) * a})`); g.strokeStyle = q; g.lineWidth = lit ? 1.8 : 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke();
       if (STILL) return; const u = (t * (lit ? .9 : .16) + i * .37) % 1; g.fillStyle = `rgba(214,240,255,${(.9 * Math.sin(u * Math.PI) * a).toFixed(3)})`; g.beginPath(); g.arc(lerp(x, x0, u), lerp(y, y0, u), lit ? 2.3 : 1.4, 0, TAU); g.fill(); };
     if (wide) scrs.forEach((s, i) => { if (s.r) wire(s.r.side < 0 ? s.r.x + s.r.w : s.r.x, s.r.y + s.r.h / 2, i, s.id === reading || s.id === front); }); else if (S.o > .03) chips.forEach((c, i) => wire(c.x, c.y, i, c.id === reading));
   }
@@ -161,23 +165,30 @@ function mount(cv, opts = {}) {
     space(p) { pad = { ...pad, ...(p || {}) }; aim(); hang(); if (STILL || !on) later(); },
     rect() { const b = cv.getBoundingClientRect(); cw = cv.clientWidth || cw; ch = cv.clientHeight || ch; const L = place(); return { x: b.left + L.x, y: b.top + L.y, w: L.w, h: L.h }; },
     stop() { want = false; halt(); }, start() { want = true; if (STILL) later(); else go(); },
-    design(n) { if (core) core.setDesign(n === 'reactor' ? 'nexus' : n); },
+    design(n) { if (!CORES.includes(n) || n === kind) return; const swap = first() || n === 'first'; kind = R.dataset.core = n; for (const s of scrs) s.key = ''; paneKey = ''; if (swap) { if (core) { core.destroy(); core = null; } if (sky) { sky.destroy(); sky = null; } build(); } else if (core) core.setDesign(design()); aim(); hang(); if (pcNow) dispatchEvent(new CustomEvent('rx:pc', { detail: pcNow })); if (STILL || !on) later(); },
     destroy() { dead = true; halt(); D.removeEventListener('visibilitychange', vis); removeEventListener('resize', size); removeEventListener('jarvis:step', onStep); removeEventListener('pointerup', loose); removeEventListener('pointercancel', loose); if (ro) ro.disconnect(); if (core) core.destroy(); if (sky) sky.destroy(); if (pcs) pcs.stop(); if (desk) desk.stop(); for (const e of [walls, orbit, coreBox, pane]) e.remove(); },
     where(id) { const c = wide ? scrs.find((s) => s.id === id) : chips.find((s) => s.id === id); if (!c) return null; const b = cv.getBoundingClientRect(); return wide ? (c.r ? { x: b.left + c.r.x + c.r.w / 2, y: b.top + c.r.y + c.r.h / 2 } : null) : { x: b.left + c.x, y: b.top + c.y }; },
     get frames() { return frames; }, get lost() { return false; }, get state() { return state; }, get front() { return front; }, get visual() { return visual; }, get reading() { return reading; }, get core() { return core; }, get sky() { return sky; }, get pc() { return pcNow; }, get parts() { return list; }, get stats() { const c = core && core.stats ? core.stats() : null; return { ms: Math.round(em * 10) / 10, dpr: K, frames, running: on, flat: !!c && !/^(on|loading)$/.test(c.three), core: c }; },
   };
   aim(); hang(); view.dataset.s = state; if (STILL) later(); else { draw(); go(); }
   const tell = () => { if (core && pcNow) core.setStats(pcNow, wide, !wide && innerHeight <= 760); };
-  import('./reactor-scene.js?v=2').then((m) => { if (dead) return; sky = m.mountScene(view, coreBox); if (sky && !HOLD && Math.min(screen.width, screen.height) < 380) sky.quality(1); if (STILL || !on) later(); }).catch(() => { /* the flat sky stays */ });
-  Promise.all([import('./reactor-stats.js?v=1'), import('./reactor-panels.js?v=2')]).then(([a, b]) => {
+  const design = () => (kind === 'singularity' ? 'singularity' : 'nexus'), ready = () => { core.setState(CORE[state]); tell(); if (!STILL && !on && core.hold) core.hold(true); };
+  let round = 0;
+  function build() {                                                  // the core of this look and, for October 7, its sky
+  const mine = ++round, old = () => dead || mine !== round; coreBox.classList.remove('plain');
+  if (first()) { import('./reactor-first.js?v=1').then((m) => { if (old()) return; core = m.mountFirst(coreBox, { still: STILL }); ready(); }).catch(() => { if (!old()) coreBox.classList.add('plain'); }); return; }
+  import('./reactor-scene.js?v=2').then((m) => { if (old()) return; sky = m.mountScene(view, coreBox); if (sky && !HOLD && Math.min(screen.width, screen.height) < 380) sky.quality(1); if (STILL || !on) later(); }).catch(() => { /* the flat sky stays */ });
+  import('../jarvis/core-visual.js?v=8').then((m) => {
+    if (old()) return;
+    core = m.mountCore(coreBox, { hud: true, design: design(), theme: THEME, effects: STILL ? 'off' : wide ? 'ultra' : 'high', adapt: !HOLD });      // ?gpu=1 holds the quality (tests, pictures)
+    ready();
+  }).catch(() => { if (!old()) coreBox.classList.add('plain'); });
+  }
+  build();
+  Promise.all([import('./reactor-stats.js?v=1'), import('./reactor-panels.js?v=3')]).then(([a, b]) => {
     if (dead) return; small.then(() => { if (dead) return; for (const s of scrs) s.key = ''; hang(); }); desk = b.mountPanels(walls, (id) => (opts.onTap ? opts.onTap(id) : room.focus(id))); hang(); const money = () => { if (desk && window.__rxNums) desk.money(window.__rxNums.map((m) => ({ ...m, tap: () => (opts.onTap ? opts.onTap(m.id) : room.focus(m.id)) }))); }; addEventListener('rx:nums', money); money();
     pcs = a.watch((s) => { pcNow = s; desk.stats(s); tell(); view.dataset.pc = s.on ? 'on' : s.asked ? 'off' : 'ask'; dispatchEvent(new CustomEvent('rx:pc', { detail: s })); }); if (!STILL && !on) pcs.rest(true);
   }).catch(() => { /* the ring keeps its first words */ });
-  import('../jarvis/core-visual.js?v=8').then((m) => {
-    if (dead) return; let d = 'nexus'; try { if (localStorage.getItem('jarvis.core') === 'singularity') d = 'singularity'; } catch (_) { /* the October core */ }
-    core = m.mountCore(coreBox, { hud: true, design: d, theme: THEME, effects: STILL ? 'off' : wide ? 'ultra' : 'high', adapt: !HOLD });      // ?gpu=1 holds the quality (tests, pictures)
-    core.setState(CORE[state]); tell(); if (!STILL && !on && core.hold) core.hold(true);
-  }).catch(() => { coreBox.classList.add('plain'); });
   return room;
 }
 
@@ -189,6 +200,7 @@ function hud() {
   let ses = null, off = null, pc = null; const p0 = (v) => (v === null ? '--' : Math.round(v) + '%');
   const say = () => {
     const n = new Date(), f = (o) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...o }).format(n), hr = +f({ hour: 'numeric', hourCycle: 'h23' }); hi.textContent = ''; hi.append(el('b', '', hr >= 5 && hr < 12 ? 'Good morning' : hr >= 12 && hr < 18 ? 'Good afternoon' : 'Good evening'), ` · ${f({ weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '')} · ${f({ hour: 'numeric', minute: '2-digit' })}`);
+    if (first() && innerWidth < 1021 && pc && pc.asked) { hi.textContent = pc.on ? `CPU ${p0(pc.cpu)} · RAM ${p0(pc.ram)} · DISK ${p0(pc.disk)} · POWER ${p0(pc.battery)}` : 'Computer not connected'; return; }      // the first core has no words on its ring
     if (innerWidth < 1021 && innerHeight <= 760) { hi.textContent = ''; hi.append(el('b', '', f({ hour: 'numeric', minute: '2-digit' })), !pc || !pc.asked ? '' : pc.on ? ` · CPU ${p0(pc.cpu)} · RAM ${p0(pc.ram)} · DISK ${p0(pc.disk)}` : ' · computer not connected'); return; }      // a short screen: the ring has no room for words, they stand here
     if (ses && off) { try { hi.append(` · NQ ${ses(Date.now(), off).open ? 'open' : 'closed'}`); } catch (_) { /* no word on the market */ } }
   };

@@ -15,7 +15,7 @@ WATCH = {"task": ("planner", "Do it, or give it a new date"), "lead": ("agency",
 
 
 # ---- the site's own files
-def _site(path):
+def site(path):
     """a data file of the Olympus pages, or None"""
     try:
         from .server import page
@@ -35,7 +35,7 @@ def _ago(t): h = (time.time() - t) / 3600; return "just now" if h < 1 else f"{h:
 
 def site_tasks():
     """the site's own to-do list (business/decisions.json, the one Home shows) as task records; what he ticked here stays ticked, what left the list is done"""
-    d = _site("business/decisions.json")
+    d = site("business/decisions.json")
     if not d or not isinstance(d.get("todo"), list): return
     today, on, have = f"{dt.date.today()}", set(), {t["key"]: t for t in store.find("task", limit=5000, gone=True) if str(t["key"]).startswith("site:")}
     for x in d["todo"]:
@@ -49,11 +49,11 @@ def site_tasks():
 
 def trading():
     """what the site's files say about trading, each line with its age; nothing here is live unless the trading computer posted it"""
-    out, p, b = [], (_site("renaissance/trading_state.json") or {}).get("pause") or {}, _site("board/board.json") or {}; today = f"{dt.date.today()}"
+    out, p, b = [], (site("renaissance/trading_state.json") or {}).get("pause") or {}, site("board/board.json") or {}; today = f"{dt.date.today()}"
     if p.get("until", "") >= today: out.append({"title": f"Trading is off until {store.nice(dt.date.fromisoformat(p['until']), '%a %b %d, %Y')}, your decision" + (". Only the small keep-alive trades run" if p.get("keepalive") else ""), "state": "ok", "source": "renaissance/trading_state.json"})
     A = [a for a in b.get("accounts") or [] if a.get("status") == "live"]; seen = max((a.get("src_t") or 0 for a in A), default=0)
     if A: out.append({"title": f"{len(A)} accounts. The trading computer last reported {_ago(seen)}" if seen else f"{len(A)} accounts. No report from the trading computer yet", "state": "ok" if time.time() - seen < 7200 else "old", "at": seen or None, "source": "board/board.json"})
-    if h := _site("nq/data_health.json"): out.append({"title": "The price files are complete" if h.get("status") == "green" else f"Some price files are behind or have holes. Checked {h.get('built', 'some time ago')}", "why": h.get("say", ""), "state": {"green": "ok"}.get(h.get("status"), "look"), "at": h.get("built_t"), "source": "nq/data_health.json"})
+    if h := site("nq/data_health.json"): out.append({"title": "The price files are complete" if h.get("status") == "green" else f"Some price files are behind or have holes. Checked {h.get('built', 'some time ago')}", "why": h.get("say", ""), "state": {"green": "ok"}.get(h.get("status"), "look"), "at": h.get("built_t"), "source": "nq/data_health.json"})
     return out
 
 

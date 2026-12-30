@@ -82,7 +82,7 @@ class Org(unittest.TestCase):
     def setUp(self):
         with store.db() as c: [c.execute(f"DELETE FROM {t}") for t in ("records", "links", "words", "log", "revisions", "meta")]
         self.site = {"business/decisions.json": {"todo": [{"id": "pc", "what": "Turn the computer on", "do": "Press the button", "until": "2099-01-01"}, {"id": "old", "what": "Gone", "until": "2020-01-01"}]},
-                     "renaissance/trading_state.json": {"pause": {"until": "2099-01-01", "keepalive": True}}, "board/board.json": {"accounts": [{"status": "live", "src_t": time.time() - 3 * 86400}]}}; O._site = self.site.get
+                     "renaissance/trading_state.json": {"pause": {"until": "2099-01-01", "keepalive": True}}, "board/board.json": {"accounts": [{"status": "live", "src_t": time.time() - 3 * 86400}]}}; O.site = self.site.get
     def run_(self, name, **a): r = tools.call(name, a); self.assertTrue(r["ok"], r); return r
     def task(self, title, days=0, **d): return store.put("task", {"title": title, "status": "open", "due": O.iso(O.dt.datetime.now() + O.dt.timedelta(days=days)), **d})
 
@@ -91,7 +91,7 @@ class Org(unittest.TestCase):
         r = self.run_("today"); self.assertEqual(["Oak", "late one"], [i["title"] for i in r["items"]]); self.assertEqual({"next month", "Turn the computer on"}, {i["title"] for i in r["later"]}); self.assertIn("off until Thu Jan 1, 2099", r["trading"][0]["title"]); self.assertEqual(("old", True), (r["trading"][1]["state"], "3 days ago" in r["trading"][1]["title"]))
         t = self.task("Call Oak", -1); store.link(t["id"], l["id"]); self.assertNotIn("Oak", [i["title"] for i in self.run_("today")["items"]])       # the follow-up and its task are one line
         tools.call("clean_undo", {"run": "x"}); self.assertEqual("approval", self.run_("today")["items"][0]["kind"])
-        O._site = lambda p: None; self.assertEqual([], self.run_("today")["trading"])
+        O.site = lambda p: None; self.assertEqual([], self.run_("today")["trading"])
     def test_the_sites_list_is_one_task(self):
         self.run_("today"); t = store.find("task", "computer")[0]; self.run_("task_done", task=t["id"]); self.run_("today"); self.assertEqual("done", store.get(t["id"])["status"]); self.assertEqual(1, len(store.find("task")))
         self.site["business/decisions.json"]["todo"] = [{"id": "new", "what": "Other", "until": "2099-01-01"}]; self.run_("today"); n = store.find("task", "other")[0]; self.site["business/decisions.json"]["todo"] = []; self.run_("today"); self.assertEqual("done", store.get(n["id"])["status"])
