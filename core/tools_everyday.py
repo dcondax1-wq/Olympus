@@ -96,7 +96,7 @@ def ring_drop(ctx, what=""):
     [store.drop(t["id"]) for t in hit]; return {"say": f"Taken back: {', '.join(t['title'] for t in hit)}.", "items": [t["id"] for t in hit]}
 @tool("alarm", "An alarm at a time", PLAN, "write", {"at": T}, need=["at"], hear=[r"^(?:wake me(?: up)?|get me up|(?:set|make) (?:an |my |the )?alarm)(?: (?:for|at|to))? (?P<at>(?:tomorrow |today )?(?:at )?\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?(?: tomorrow| in the morning)?)$"])
 def alarm(ctx, at):
-    x = when(at if re.search(r"^at |[ap]\.?m|tomorrow|today", at) else f"at {at}"); h = re.search(r"\d+", at); wake = re.match(r"\W*(?:please )?(?:wake|get) ", context.talk().get("words") or "", re.I)
+    x = when(at if re.search(r"^at |[ap]\.?m|tomorrow|today", at) else f"at {at}"); h = re.search(r"\d+", at); wake = re.match(r"\W*(?:please )?(?:wake|get|i (?:need|have|want) to (?:be|get|wake) up) ", context.talk().get("words") or "", re.I)
     if x and not re.search(r"p\.?m|today", at, re.I) and h and int(h[0]) < 12 and (":" not in at or wake or "tomorrow" in at.lower() and int(h[0]) > 3): x = x.replace(hour=int(h[0])); x += dt.timedelta(days=x <= dt.datetime.now())                                   # "wake me at 7" is a morning
     if not x: raise Refused("At what time?", "which", slot="at", want="time")
     r = store.put("timer", {"title": "Alarm", "alarm": True, "seconds": round(x.timestamp() - time.time()), "ends": x.timestamp(), "status": "running"}, by="owner", source="said"); return {"say": f"Set for {clock.say(x.timestamp())}, and it rings where Olympus is open. For getting up, set your phone's own clock too.", "timer": r}
@@ -152,7 +152,7 @@ def convert(ctx, n, a, b):
     if all(h): x = n if h[0] == h[1] else (n - 32) / 1.8 if h[0] == "f" else n * 1.8 + 32; N = {"f": "degrees Fahrenheit", "c": "degrees Celsius"}; return {"say": f"{num(n)} {N[h[0]]} is {num(round(x, 1))} {N[h[1]]}.", "value": x}
     if a not in U or b not in U or U[a][0] != U[b][0]: raise Refused(f"I cannot turn {a} into {b}.", "bad_input")
     x = n * U[a][1] / U[b][1]; return {"say": f"{num(n)} {a} is {num(round(x, 3 if abs(x) < 100 else 1))} {b}.", "value": x}
-HOLY = {"christmas": (12, 25), "christmas eve": (12, 24), "new year": (1, 1), "new years": (1, 1), "new years day": (1, 1), "new years eve": (12, 31), "new year's": (1, 1), "new year's day": (1, 1), "new year's eve": (12, 31), "halloween": (10, 31), "valentine's day": (2, 14), "valentines day": (2, 14), "independence day": (7, 4), "the fourth of july": (7, 4)}
+HOLY = {"spring": (3, 20), "summer": (6, 21), "fall": (9, 22), "autumn": (9, 22), "winter": (12, 21), "christmas": (12, 25), "christmas eve": (12, 24), "new year": (1, 1), "new years": (1, 1), "new years day": (1, 1), "new years eve": (12, 31), "new year's": (1, 1), "new year's day": (1, 1), "new year's eve": (12, 31), "halloween": (10, 31), "valentine's day": (2, 14), "valentines day": (2, 14), "independence day": (7, 4), "the fourth of july": (7, 4)}
 @tool("days_to", "How many days until a day, and which weekday it is", ME, "read", {"day": T}, need=["day"])
 def days_to(ctx, day):
     t, d = dt.date.today(), day.lower().strip(" ?."); w = None

@@ -184,7 +184,7 @@ def fit(want, t):
         t = f"at {t}" if re.fullmatch(r"\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?", t, re.I) else t              # "4" is an hour here
         return t if (tools_core.clock.zone(t)[1] or tools_core.when(t)) and not tools.match(t, True) else None          # a zone nobody knows is a time too: the tool says so
     if want == "name": m = re.fullmatch(r"(?:(?:it|that)(?:'s| is) |this is )?((?:[^\W\d_][\w.'-]*)(?: [^\W\d_][\w.'-]*){0,3})", t, re.I); return m[1] if m and not tools.match(t, True) and (len(m[1].split()) < 3 or m[1].istitle()) else None
-    if want in ("firm", "pack", "money"): from . import tools_deal; return tools_deal.fits(want, t)
+    if want in ("firm", "pack", "money", "percent"): from . import tools_deal; return tools_deal.fits(want, t)
     if want == "minutes": m = re.search(r"\d+", t); return int(m[0]) if m else None
     if want == "words": return None if re.match(r"(?:stop|cancel|never ?mind|forget it)\b", t, re.I) or (tools.match(t, True) or ("",))[0] in ("task_ask", "remind_ask", "what_name") else t             # the words of a message can be a question or an order themselves
     if re.match(r"(?:what|when|who|where|how|why|which|do i|did i|will it|is it|is there|am i|should i|can you)\b|i (?:just )?(?:got|made|paid|earned|spent|weigh|ran|walked|slept)\b.*\d", t, re.I): return None                # a new question, or a new thing he did, is not the answer to mine

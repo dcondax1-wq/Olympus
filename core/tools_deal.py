@@ -2,7 +2,7 @@
 Every price comes from agency/pricebook.json or from his own words. His name, address and how he is paid are marked blanks until he tells them once ("my business name is ...").
 Nothing is sent, no payment link is made up. A paper goes out when he shares it himself; from then on it does not change any more.
 
-Numbers: 2026-001 on the computer, 2026-K001 on a phone (a letter of its own for every device), so two devices that never met cannot give the same one. The lowest free number is taken,
+Numbers: 2026-001 on the Mac, 2026-KQ001 on a phone or the PC (two letters of its own for every device), so two devices that never met do not give the same one. The lowest free number is taken,
 inside one transaction, from the records themselves: a restart neither doubles nor skips one. A cancelled invoice keeps its number and says cancelled."""
 import base64, datetime as dt, json, os, pathlib, re, time
 from . import context, docs, missions, store, sync, tools, tools_core, tools_everyday as E, tools_money as MO, tools_quick as Q
@@ -27,12 +27,13 @@ PICK = [{"id": v, "title": v} for v in SITE.values()]
 def which(say, slot, **args): raise Refused(say, "which", slot=slot, want="pack", choices=PICK, args=args)
 def fits(want, t):
     """is this the answer to my question? A package or an amount, or the name of a business; never the next order (core/context.py asks)"""
-    if want == "firm": return t if len(t.split()) < 7 and not re.search(r"\d{3}|\b(?:that|about|said|please)\b", t, re.I) and not re.match(r"(?:send|text|call|email|mail|write|make|show|open|remind|add|set|play|read|tell|find|search|cancel|delete|start|stop|turn|go|give|put|check|i|what|when|who|how|why|where|is|are|do|did|can|my|no|yes)\b", t, re.I) and not tools.match(t) else None
+    if want == "percent" and re.fullmatch(r"\w+(?: |-)?\w* ?(?:%|percent)(?: off)?", t, re.I): return t
+    if want == "firm": t = re.sub(r"^(?:it(?:'s| is) )?(?:for|to) (?=\w)", "", t, flags=re.I); return t if len(t.split()) < 7 and not re.search(r"\d{3}|\b(?:that|about|said|please)\b", t, re.I) and not re.match(r"(?:send|text|call|email|mail|write|make|show|open|remind|add|set|play|read|tell|find|search|cancel|delete|start|stop|turn|go|give|put|check|i|what|when|who|how|why|where|is|are|do|did|can|my|no|yes)\b", t, re.I) and not tools.match(t) else None
     return t if (amount_of(t)[0] and len(t.split()) < 9 or want == "pack" and pack(t) and len(t.split()) < 7) and not tools.match(t, True) else None
 def firm(who):
     """his words for a client -> (the name on the paper, slug, the person or None, is the name known?)"""
     w = re.sub(r"^(?:my client|the client|client|the|my) (?=\w)", "", who.strip(" .,!?\"'"), flags=re.I)
-    if not w or re.fullmatch(r"(?:an?|some|another) .+|they|them|him|her|it|that|someone|somebody|a client|me|us", w, re.I): return "", "", None
+    if not w or re.fullmatch(r"(?:an?|some|another) .+|they|them|him|her|it|that|someone|somebody|a client|(?:the )?client|me|us", w, re.I): return "", "", None
     c = next((r for r in store.find("company", scope="real", limit=5000) if low(r.get("name")) == low(w)), None) or next((r for r in store.find("contact", scope="real", limit=5000) if r.get("company") and low(r["company"]) == low(w)), None)
     p = (c if c and c["kind"] == "contact" else None) or (context.one("contact", w, "who") if not c and context.named(w, ("contact",)) else None) or c and next((x for x in store.find("contact", scope="real", client=c["client"], limit=5) if c["client"]), None)
     name = (c or {}).get("company") or (c or {}).get("name") or (p or {}).get("company") or (p or {}).get("name") or (w if w != w.lower() else " ".join(x if x in ("and", "of", "the", "for") and i else x[:1].upper() + x[1:] for i, x in enumerate(w.split())))
@@ -47,8 +48,8 @@ def papers(): return sorted([r for r in store.find("invoice", scope="real", limi
 def series():
     s = store.meta("invoice.series")
     if s is not None: return s
-    me = sync.me(); other = {r.get("series") for r in store.find("invoice", limit=5000) if r.get("number") and r.get("device") != me}; i = int(me, 16) % len(LETTERS)
-    s = next(x for x in (*([""] if os.environ.get("OLYMPUS_PHONE") != "1" else []), *LETTERS[i:], *LETTERS[:i], *(a + b for a in LETTERS for b in LETTERS)) if x not in other); store.meta("invoice.series", s); return s
+    me = sync.me(); other = {r.get("series") for r in store.find("invoice", limit=5000) if r.get("number") and r.get("device") != me}; L = [a + b for a in LETTERS for b in LETTERS]; i = int(me, 16) % len(L)
+    s = next(x for x in (*([""] if os.environ.get("OLYMPUS_PHONE") != "1" and os.name != "nt" else []), *L[i:], *L[:i]) if x not in other); store.meta("invoice.series", s); return s
 def free(c, s, year, but=""):
     """the lowest number nobody has; one that was put away before it ever went out is free again"""
     used = set()
@@ -112,8 +113,8 @@ def give(r, say, **more):
 # ------------------------------------------------------------------ making them
 def amount_of(t):
     m = re.search(rf"(?:{MO.AMT})", MO.digits(t), re.I); return MO.cents(m[0]) if m and re.search(r"\d", m[0]) else (0, "USD")
-@tool("invoice_make", "Write an invoice from the price book or your own amount: number, day, due day, lines, total. You send it", G, "write", {"who": T, "amount": T, "what": T}, need=["who"])
-def invoice_make(ctx, who, amount="", what=""):
+@tool("invoice_make", "Write an invoice from the price book or your own amount: number, day, due day, lines, total. You send it", G, "write", {"who": T, "amount": T, "what": T, "again": {"type": "boolean"}})
+def invoice_make(ctx, who="", amount="", what="", again=False):
     name, slug, person = firm(who); t = f"{amount} {what}"; k, n = pack(t), amount_of(re.sub(r"\b3 ?-?d\b", "", amount)); part = "rest" if REST.search(t) else "first" if FIRST.search(t) else ""; b = book(); today = dt.date.today()
     if not name: raise Refused("For whom is the invoice? Say the name of the business.", "which", slot="who", want="firm", args={k_: v for k_, v in (("amount", amount), ("what", what)) if v})
     if not n[0]:
@@ -125,8 +126,11 @@ def invoice_make(ctx, who, amount="", what=""):
     else: (c, cur), later, parts = n, "", []; w = re.sub(r"^(?:the|a|an) ", "", re.sub(rf"^\s*(?:{MO.AMT})(?: for)?", "", what, flags=re.I).strip(" .")); line = (w[:1].upper() + w[1:] if w and not part else SITE[k] if k else f"Website work, {'first' if part == 'first' else 'second'} half" if part else "Website work", c / 100)
     if line[1] <= 0: raise Refused("An invoice needs an amount above zero.", "bad_input")
     with store.db() as c:                                                                            # number and record in one go: two at the same time cannot get the same one
-        twins(); same = next((r for r in store.find("invoice", scope="real", status="draft", limit=5000) if r.get("number") and low(r["client_name"]) == low(name) and r["lines"] == [list(line)] and r["day"] == today.isoformat()), None)
-        if same: return give(same, f"That one is there already: invoice {same['number']} for {name}, {num(line[1])}.")
+        twins(); L = [r for r in store.find("invoice", scope="real", limit=5000) if r.get("number") and r["status"] != "void" and low(r["client_name"]) == low(name)]
+        if (whole := next((r for r in L if part and k and r.get("package") == k and r.get("parts")), None)) and not again: left = MO.settle(whole); left = left["total"] - left["got"]; return give(whole, f"Both halves of the {SITE[k]} are on invoice {whole['number']} already: {MO.usd(left, whole['currency'])} is open." if left > 0 else f"Invoice {whole['number']} for the whole {SITE[k]} is paid already.")          # never billed twice
+        same = next((r for r in L if r["lines"] == [list(line)] and (r["day"] == today.isoformat() or part and k and r.get("part") == part)), None)
+        if same and same["status"] == "draft": return give(same, f"That one is there already: invoice {same['number']} for {name}, {num(line[1])}.")
+        if same and not again: raise Refused(f"Invoice {same['number']} for {name} is the same, and it went out on {soon(same['sent'] or same['day'])}. Shall I write a second one?", "which", args={k_: v for k_, v in (("who", who), ("amount", amount), ("what", what)) if v}, yes={"again": True})
         no = free(c, series(), today.year); due = (today + dt.timedelta(b["invoice"]["due_days"])).isoformat()
         r = store.put("invoice", {"title": f"Invoice {no} for {name}", "number": no, "series": series(), "device": sync.me(), "client_name": name, "person": (person or {}).get("name", ""), "to": (person or {}).get("email", ""), "package": k, "part": part, "lines": [list(line)], "total": line[1], "cents": round(line[1] * 100), "currency": cur, "day": today.isoformat(), "sent": "", "due": due, **({"parts": parts, "first_due": due} if parts else {}), "later": later, "status": "draft"}, client=slug, by=ctx["agent"], source="said")
     return give(r, f"Invoice {no} for {name}: {MO.usd(round(line[1] * 100), cur)}" + (f", {num(parts[0])} now and {num(parts[1])} on launch day" if parts else f" for the {'first' if part == 'first' else 'second'} half" if part else "") + f", due {soon(due)}.")
@@ -188,6 +192,7 @@ def business_set(ctx, field, value, ask=False):
     if ask: raise Refused("Shall I put that address on your invoices and agreements?", "which", args={"field": field, "value": v}, yes={"ask": False})
     if re.search(r"\[(?:card|number|hidden|secret|key|password|iban|account)[^\]]*\]", v, re.I) or field == "pay" and re.search(r"(?:\d[ -]?){12,}|password|\bpin\b", v, re.I): raise Refused("That looks like a card or account number. I do not keep those; say it without the number, like by check or by Zelle.", "refused")
     if field == "pay": v = v[:1].upper() + v[1:]
+    elif field in ("name", "address", "mailing", "person") and v == v.lower(): v = re.sub(r",? ([A-Za-z]{2})(?= \d{5})", lambda m: ", " + m[1].upper(), re.sub(r"\b[a-z]", lambda m: m[0].upper(), v)) if field in ("address", "mailing") else " ".join(x if x in ("and", "of", "the", "for") and i else x[:1].upper() + x[1:] for i, x in enumerate(v.split()))              # heard, not typed: a name starts with a capital
     if field == "email" and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]{2,}", v): raise Refused("That is not an email address. Say it like: I send my emails from name@example.com.", "bad_input")
     to_mail = for_mail(ctx, field, v)
     if field == "mailing":
@@ -232,16 +237,16 @@ def invoice_change(ctx, what="", amount="", due=""):
     c, cur = amount_of(amount) if amount else (r["cents"], r["currency"]); d = tools_core.when(due) if due else None
     if not c: raise Refused("An invoice needs an amount above zero.", "bad_input")
     if due and not d: raise Refused("By which day? Say Friday, or January 20.", "which", slot="due", want="time", args={"what": r["number"]})
-    d = d.date().isoformat() if d else ""; r = store.put("invoice", {**({"cents": c, "currency": cur, "total": c / 100, "lines": [[r["lines"][0][0], c / 100]], "parts": [], "later": ""} if amount else {}), **({"due": d, "first_due": d} if d else {})}, id=r["id"], by="owner"); return give(r, f"Changed: invoice {r['number']} for {r['client_name']}, {MO.usd(r['cents'], r['currency'])}, due {soon(r['due'])}.")
+    d = d.date().isoformat() if d else ""; r = store.put("invoice", {**({"cents": c, "currency": cur, "total": c / 100, "lines": [[r["lines"][0][0], c / 100]], "parts": [], "later": ""} if amount else {}), **({"due": d, "first_due": d} if d else {})}, id=r["id"], by="owner"); return give(r, f"Changed: invoice {r['number']} for {r['client_name']}, {MO.usd(r['cents'], r['currency'])}, due {soon(r['due'])}." + (" You saved it once before; send this one." if r.get("out") else ""))
 @tool("deposit_show", "How much a client pays to start, for every package", AG, "read", {})
 def deposit_show(ctx): return {"say": f"{book()['deposit_pct']}% to start: " + join([f"{num(halves(k)[0])} for the {'call engine' if k == 'callengine' else SITE[k]}" for k in SITE]) + ". The rest is due on launch day."}
 @tool("paper_how", "How an invoice or agreement gets to the client", AG, "read", {})
 def paper_how(ctx): return {"say": "Say: show the invoice. Under it is Save or share: your phone opens Mail or Messages with the PDF, and you send it yourself. Then tell me: I sent it."}
-@tool("paper_show", "Show an invoice, agreement, quote or receipt again", G, "read", {"what": T, "id": T})
-def paper_show(ctx, what="", id=""):
+@tool("paper_show", "Show an invoice, agreement, quote or receipt again", G, "read", {"what": T, "id": T, "send": {"type": "boolean"}})
+def paper_show(ctx, what="", id="", send=False):
     r = store.get(id) if id else paper(what)
     if not r or r["gone"] or r["kind"] not in ("invoice", "draft") or r.get("client_name") is None: raise Refused(f"I have no {kind_of(what)} like that yet.", "bad_input")
-    return give(r, f"{r['title']}.")
+    return give(r, f"Here is the {kind_of(r['title'])}{' for ' + r['client_name'] if r['client_name'] else ''}. I do not send it myself: Save or share is right under it." if send else f"{r['title']}.")
 def kind_of(what): return next((k for k in ("agreement", "quote", "receipt") if re.search({"agreement": "agreement|contract"}.get(k, k), what, re.I)), "invoice")
 def paper(what):
     """the paper his words mean: the newest of that kind, for that client; None when there is none"""
@@ -260,6 +265,7 @@ def paper_out(ctx, id):
 @tool("part_paid", "A client paid the deposit, the rest or the whole invoice: the amount comes from the invoice", G, "write", {"who": T, "part": T, "amount": T}, need=["who"])
 def part_paid(ctx, who, part="", amount=""):
     name, slug, _ = firm(who)
+    if not name: from . import tools_paid; name = who = tools_paid.the_one()["client_name"]; slug = firm(who)[1]
     if amount: return MO.money_in(ctx, amount, name or who)
     mine_ = [r for r in papers() if r["kind"] == "invoice" and r["status"] != "void" and (low(r["client_name"]) == low(name) or slug and r["client"] == slug)]; all_ = [(r, MO.settle(r)) for r in [*mine_, *(r for r in MO.S("invoice") if not r.get("number") and r.get("status") not in ("draft", "void", "replaced", "stopped") and (low(r.get("client_name")) == low(name) or slug and r["client"] == slug))]]
     want = "rest" if REST.search(part) else "first" if FIRST.search(part) else ""; L = [(r, b) for r, b in all_ if b["got"] < b["total"]]; L = [x for x in L if x[0].get("part") == want] or L
@@ -289,10 +295,16 @@ def pay_reminder(ctx, who):
 # ------------------------------------------------------------------ they said yes
 @tool("needs_list", "What you need from a client before you start: a message to send yourself, and a task", AG, "write", {"who": T}, need=["who"])
 def needs_list(ctx, who):
-    name, slug, person = firm(who); hi = (person or {}).get("name", "").split(" ")[0] or name; t = f"Hi {hi},\n\nso we can start, please send me:\n" + "\n".join(f"- {x}" for x in NEED) + f"\n\nWhat you have is enough for now; the rest can follow.\n\nThank you,\n{mine().get('person') or mine().get('name') or store.meta('my_name') or '[your name]'}"
+    name, slug, person = firm(who); hi = (person or {}).get("name", "").split(" ")[0] or name; old = next((x for x in store.find("task", scope="real", limit=5000) if x["key"] == f"needs:{low(name)}"), None) or {}; got = old.get("got") or []; want = [x for x in NEED if not any(re.search(GOT[g], x, re.I) for g in got)]
+    if not want: return {"say": f"Nothing is missing from {name}: everything on the list came in.", "items": [old]}
+    t = f"Hi {hi},\n\nso we can start, please send me:\n" + "\n".join(f"- {x}" for x in want) + f"\n\nWhat you have is enough for now; the rest can follow.\n\nThank you,\n{mine().get('person') or mine().get('name') or store.meta('my_name') or '[your name]'}"
     d = store.put("draft", {"type": "message", "title": f"What we need from {name}", "subject": "What I need from you to start", "to": (person or {}).get("email", ""), "text": t, "body": t, "status": "draft", "sent": False}, key=f"needs:{low(name)}", client=slug, by=ctx["agent"])
-    k = store.put("task", {"title": f"Get from {name}: logo, photos, services, hours, web address", "status": "open", "due": "", "why": "The build starts with their first payment and this", "room": "agency"}, key=f"needs:{low(name)}", client=slug, by=ctx["agent"]); store.link(k["id"], d["id"], "about")
-    say = f"The list for {name} is ready to send yourself: {len(NEED)} things. It is on your list, too."; return {"say": say, "detail": f"{say}\n\n{t}", "aloud": True, "text": t, "draft": d["id"], "items": [k, d], "sources": Q.tap(person, t)}
+    k = store.put("task", {"title": f"Get from {name}: {', '.join(g.removeprefix('the ') for g in GOT if g not in got)}", "status": "open", "due": "", "why": "The build starts with their first payment and this", "room": "agency"}, key=f"needs:{low(name)}", client=slug, by=ctx["agent"]); store.link(k["id"], d["id"], "about")
+    m = store.get(ctx["mission"]) if ctx.get("mission") else None
+    if m and str(m.get("asked")).startswith("yes:") and all(s["status"] == "done" or s["id"] == ctx.get("step") for s in m["steps"]):
+        i = find(name); gaps = join([SAYS[k_] for k_ in sheet(i)["blanks"] if k_ in SAYS]) if i else ""
+        store.put("mission", {"answer": f"Done for {name}: the project, the agreement, invoice {i['number']} for {MO.usd(i['cents'], i['currency'])}, and the list of what we need from them. Say show the agreement, show the invoice, or show the list for {name}." + (f" Still blank on both: {gaps}." if gaps else "") if i else ""}, id=m["id"], keep=False)
+    say = f"The list for {name} is ready to send yourself: {len(want)} thing{'s' * (len(want) > 1)}{'. Already here: ' + join(got) if got else ''}. It is on your list, too."; return {"say": say, "detail": f"{say}\n\n{t}", "aloud": True, "text": t, "draft": d["id"], "items": [k, d], "sources": Q.tap(person, t)}
 @tool("yes_plan", "A client said yes: one plan with the project, the agreement, the first invoice and what you need from them. You see it before it runs", AG, "write", {"who": T, "what": T})
 def yes_plan(ctx, who="", what=""):
     name, slug, _ = firm(who); k = pack(what) or (deal(name, slug) if name else "")
@@ -303,7 +315,7 @@ def yes_plan(ctx, who="", what=""):
     m = old or missions.start(f"{name} said yes: {SITE[k]}", [st("client", "client_add", {"name": name}, say=f"Make {name} a client with a project"), st("paper", "agreement_make", {"who": name, "what": SITE[k]}, ["client"], say=f"Write the agreement: {SITE[k]}, {num(price(k)['setup'])}"),
         st("invoice", "invoice_make", {"who": name, "what": f"first half of the {SITE[k]}"}, ["client"], say=f"Write the invoice for the first half, {num(a)}"), st("needs", "needs_list", {"who": name}, ["client"], say="List what we need from them, ready to send yourself")], ctx["agent"], goal=f"{name} said yes to the {SITE[k]}", key=f"yes:{low(name)}:{k}", source="said", status="preview", client=slug, own=True)
     from . import plans; say = f"Well done. My plan for {name}: a project, the agreement, the invoice for {num(a)}, and the list of what we need from them. Nothing is sent. Shall I write them?"
-    return {"say": say, "detail": f"{say}\n\n{plans.words(m)}", "aloud": True, "mission": m, "steps": plans.effects(m), "ask": {"tool": "plan_go", "args": {}, "yes": {"mission": m["id"]}, "choices": []}}
+    return {"say": say, "detail": f"{say}\n\n" + "\n".join(f"{i}. {s['say']}" for i, s in enumerate(m["steps"], 1)), "aloud": True, "mission": m, "steps": plans.effects(m), "ask": {"tool": "plan_go", "args": {}, "yes": {"mission": m["id"]}, "choices": []}}
 @tool("yes_steps", "What comes after a client says yes", AG, "read", {})
 def yes_steps(ctx):
     b, p = book(), price("starter"); a, z = halves("starter"); L = ["You send the agreement; they answer: I agree.", f"You send the invoice for the first half: {num(a)} for a {SITE['starter'].lower()}, due in {b['invoice']['due_days']} days.", f"They send the {join(['logo', 'photos', 'services', 'hours'])} and their web address.", f"The build: {p['days']} days, with {b['revision_rounds']} rounds of changes.", f"Launch day: the second half, {num(z)}, before it goes live.", f"Then {num(p['monthly'])} a month for care."]
@@ -311,6 +323,7 @@ def yes_steps(ctx):
 
 
 # ------------------------------------------------------------------ his words for it
+GOT = {"the logo": r"logo", "photos": r"photo|picture|image", "the services": r"service|price|menu", "the opening hours": r"hour", "the web address": r"domain|web address|address|login"}
 W = r"(?:please |can you |could you )?(?:(?:make|write|create|draft|prepare|do|send|give)(?: me| up)?|(?:i|we) need)"; I_ = r"(?:an? |the )?(?:new )?(?:invoice|bill)"; A_ = rf"(?:{MO.AMT}|(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|and) ?)+(?:dollars|bucks)?)"; PART = r"(?:(?:the |a )?(?:first half|second half|other half|half|deposit|rest|remainder|balance|down payment|full|whole|monthly)\b.*|(?:the |an? |his |her |their )?(?:starter|3 ?-?d|three d|signature|call ?engine|growth)\b.*)"
 WHO = r"(?:the |my |our )?(?P<who{}>(?!(?:me|us|it|that|this|today|tomorrow)\b)[\w&' .-]+?)"; w_ = lambda n="": WHO.format(n); Y = r"(?:yes|agreed|accepted|is in|signed|wants (?:it|the (?:site|website))|took it|took the)"; K_ = r"(?:the |an? )?(?:services? )?(?:contract|agreement)"
 _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
@@ -335,14 +348,20 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (rf"{w_()} (?:has |have |just )*paid (?:me |us )?(?P<part>(?:the |his |her |their )?(?:deposit|first half|down payment|rest|second half|other half|balance|remainder|whole (?:invoice|thing)|full (?:invoice|amount)|invoice|bill)|half|in full|everything|it all|up front)(?: today| yesterday| now)?", "part_paid", {}), (rf"(?:the |we got the |i got the )(?P<part>deposit|first half|rest|second half|balance) (?:from {w_()} )(?:came in|is in|arrived|is here|landed)?", "part_paid", {}),
     (rf"remind (?!(?:me|us|myself|everyone|everybody|the team)\b){w_()}(?: (?:about|of) (?:the |his |her |their |our |my )?(?:open |late |unpaid )?(?:invoice|bill|payment|money|deposit)| to pay(?: me| us| the .+)?| that (?:he|she|they) owes? me.*)?", "pay_reminder", {}), (rf"(?:write|send|draft) (?:an? |the )?(?:friendly )?(?:payment|invoice) reminder (?:to|for) {w_()}|(?:write|send|draft) {w_(2)} an? (?:friendly )?(?:payment|invoice) reminder", "pay_reminder", {}), (rf"(?:ask|chase|nudge) {w_()} (?:for|about) (?:the |his |her |their |my |our )?(?:money|payment|invoice|deposit)", "pay_reminder", {}),
     (rf"(?!(?:i|you|jarvis|edith|friday|he|she|nobody|who|what|if|when)\b){w_()} (?:just |has |have )*said yes(?: to (?:us|me|(?P<what>.+)))?", "yes_plan", {}), (rf"(?!(?:i|you|jarvis|edith|friday|nobody|who|what|if|when|he|she|they|we)\b){w_()} (?:just |has |have )*(?:signed|agreed|accepted|signed up)|(?:we|i) (?:just )?(?:got|have|won|landed) a new client(?:,? (?:called |named |it's |it is )?(?P<who2>.+))?|new client:? (?P<who3>.+)", "yes_plan", {}), (rf"(?!(?:i|you|jarvis|edith|friday|nobody|who|what|if|when)\b){w_()} (?:just |has |have )*(?:accepted|signed|took|takes|wants) (?P<what>(?:the |our )?(?:starter|3 ?-?d|call ?engine)\b.*|the (?:offer|quote|proposal|agreement|contract))", "yes_plan", {}), (r"(?:they|he|she) said yes|(?:i|we) got a yes", "yes_plan", {"who": "they"}),
-    (r"what (?:comes|happens|do i do|do we do|is next)(?: next)? (?:after|when|once) (?:the|a|they|somebody|someone|a client)(?: (?:says?|said))? (?:yes|deal)|what (?:comes )?after (?:the|a) yes|(?:they|a client) said yes,? (?:and )?(?:now what|what now)|what (?:do i need|do we need) from (?:them|a (?:new )?client)", "yes_steps", {}))]
+    (r"what (?:comes|happens|do i do|do we do|is next)(?: next)? (?:after|when|once) (?:the|a|they|somebody|someone|a client)(?: (?:says?|said))? (?:yes|deal)|what (?:comes )?after (?:the|a) yes|(?:they|a client) said yes,? (?:and )?(?:now what|what now)|what (?:do i need|do we need) from (?:them|a (?:new )?client)", "yes_steps", {}), (rf"(?:show|open|give)(?: me)? the list (?:for|of|from) {w_()}|what (?:else )?do (?:i|we) (?:still )?need from {w_(2)}|(?:show|list|write)(?: me)? what (?:i|we) need from {w_(3)}", "needs_list", {}))]
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_deal"]
+def doubt(t):
+    """a question, an "if" or a "not": then nothing was paid, signed or agreed, and nothing is written down"""
+    return bool(re.search(r"\bnot\b|n't\b|\bnever\b|\?\s*$", t, re.I) or re.match(r"(?:has|have|had|did|does|do|is|was|will|would|can|if|when|once|until|before|after|maybe|why|how|what|who|i (?:think|hope|guess|wish|believe))\b", t, re.I))
 def early_deal(text):
     t = MO.digits(text) if re.search(r"invoice|bill|receipt|quote", text, re.I) else text; hit = E.everyday(t, _new)
     if hit and re.search(r"\b(?:e-?mail|message|text|note|letter|reply|about)\b", str(hit[1].get("who") or ""), re.I): return None          # "write an email to Maya about the invoice" is a mail
+    if hit and hit[0] in ("part_paid", "yes_plan", "invoice_sent") and doubt(text): return None
     if hit and hit[0] == "invoice_change" and re.match(r"make (?:it|that)\b", text, re.I) and not next((x for x in (context.talk().get("things") or [])[:1] if x["kind"] == "invoice"), None): return None              # "make it 1200" only right after an invoice
-    if hit and hit[0] == "invoice_make" and not hit[1].get("amount") and not hit[1].get("what") and (m := re.match(r"send the (?:invoice|bill) to (.+)", text, re.I)) and paper(f"invoice for {m[1]}"): return "paper_show", {"what": f"invoice for {m[1]}"}
+    if hit and hit[0] == "invoice_make" and not hit[1].get("amount") and not hit[1].get("what") and (m := re.match(r"send the (?:invoice|bill) to (.+)", text, re.I)) and paper(f"invoice for {m[1]}"): return "paper_show", {"what": f"invoice for {m[1]}", "send": True}
+    if hit and hit[0] == "paper_show" and re.match(r"(?:send|e-?mail|text|share)\b", text, re.I): hit[1]["send"] = True
     if hit and hit[0] == "paper_show" and re.match(r"(?:send|print|copy|share|save|email|text)\b", text, re.I) and not paper(hit[1].get("what", "")): return ("invoice_make", {"who": m[1]}) if (m := re.search(r"^send .*\binvoice to (.+?)[.!]?$", text, re.I)) else None
+    if hit and hit[0] == "needs_list" and not next((r for r in papers() if low(r["client_name"]) == low(firm(hit[1]["who"])[0])), None): return None                              # "what do I need from the store" is about no client
     if hit and (hit[0] == "pay_reminder" and not firm(hit[1]["who"])[0] or hit[0] == "paper_show" and re.search(r"contract|agreement", text, re.I) and not next((r for r in papers() if r.get("type") == "agreement"), None) or hit[0] == "invoice_sent" and not re.search(r"invoice|bill", text, re.I) and not find("", True)): return None                     # "I sent it" can be a mail, too
     return hit
 tools.EARLY.insert(0, early_deal)
