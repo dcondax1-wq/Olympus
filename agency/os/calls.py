@@ -125,7 +125,7 @@ def _after(call):
     title = call["next"] or ("Call back " + (c.get("name") or call.get("phone") or who) if call["way"] == "missed" or call["outcome"] in ("missed", "voicemail") else "")
     if title:
         if c and c.get("name") and not call["next"] and firm: title += f", {who}"
-        t = store.put("task", {"title": title if who in title else f"{title} for {who}", "status": "open", "due": call["due"], "next": "Open the call", "why": f"Call on {call['start'][:10]}", "room": "Agency"}, key=f"{call['id']}:next", **kw); store.link(t["id"], call["id"], "next")
+        t = store.put("task", {"title": title if who in title else f"{title} for {who}", "status": "open", "due": call["due"], "next": "Open the call", "why": f"From the call on {day(call['start'], call['tz'])}", "room": "Agency"}, key=f"{call['id']}:next", **kw); store.link(t["id"], call["id"], "next")
     if call["way"] != "missed" and firm and (call["facts"] or call["promises"]):
         old = next((d for d in store.linked(call["id"], "for", "draft") if d["key"] == f"recap:{call['id']}"), None)
         if not old or old["status"] in ("ready", "blocked", "stale"):
@@ -267,7 +267,7 @@ def today(scope="real"):
         if t["status"] != "done": add(t, t["title"], t.get("why", ""), "Open", t["due"] or "", 1 if t["title"].startswith("Call back") else 2)
     for d in store.find("decision", scope=scope, room="Agency", status="proposed"): add(d, d["title"], f"{name(d)} said so on the phone", "Decide", rank=2)
     for d in store.find("draft", scope=scope, limit=500):
-        if d["status"] == "ready": add(d, f"Read the email: {d['subject']}", name(d) or (store.get(d.get("lead") or "") or {}).get("name", ""), "Read", d.get("due") or "", 3)
+        if d["status"] == "ready": add(d, f"Read the email to {next((c['name'] for c in store.find('contact', scope=scope, limit=5000) if c.get('email') == d['to']), d['to'])}", d["subject"] + ". " + (name(d) or (store.get(d.get("lead") or "") or {}).get("name", "")), "Read", d.get("due") or "", 3)
         elif d["status"] == "delivered" and d["step"] == "proposal": add(d, "Proposal without an answer", name(d), "Open", rank=4)
     for s in store.find("site", scope=scope, state="review"): add(s, f"{s['title']}: look at the page and approve it", "Website ready for your eye", "Look", rank=3)
     for i in store.find("invoice", scope=scope, limit=500):
