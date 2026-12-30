@@ -119,7 +119,7 @@ def schedule_add(ctx, tool, at, every="day", args=None, title=""):
     s = missions.schedule(title or tools.TOOLS[tool]["say"], [missions.step("do", tool, args)], {"every": every, "at": f"{x:%H:%M}"}, ctx["agent"], key=f"{tool}:{every}"); return {"say": f"{s['title']}: every {every} at {store.nice(x, '%I:%M %p')}.", "schedule": s}
 
 
-@tool("schedule_list", "Show what runs by itself", "Planning", "read", {}, hear=[r"(?:what|show|list).{0,20}(?:schedule|runs by itself|automations?)"])
+@tool("schedule_list", "Show what runs by itself", "Planning", "read", {}, hear=[r"(?:what|show|list).{0,20}(?:runs by itself|automations?|routines|scheduled jobs)", r"what(?:'s| is) scheduled"])
 def schedule_list(ctx): L = store.find("schedule"); return {"say": f"{sum(s['on'] for s in L)} run by themselves.", "items": L}
 
 
