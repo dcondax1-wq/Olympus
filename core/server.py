@@ -98,7 +98,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             try: d = record(p[7:]) if p.startswith("record/") else GET[p](q) if p in GET else None
             except Exception as e: store.log("jarvis", f"{p} failed: {type(e).__name__}: {e}", level="error"); return self.out(500, {"ok": False, "say": "That did not load."})
             return self.out(200 if d is not None else 404, d if d is not None else {"ok": False, "say": "Nothing there."})
-        if u.path == "/": return self.out(302, b"", "text/plain", Location="/renaissance/home.html?nointro=1")
+        if u.path == "/": return self.out(302, b"", "text/plain", Location="/renaissance/os/")
         code, kind, body = page(u.path)
         if code == 302: return self.out(302, b"", "text/plain", Location=kind + (f"?{u.query}" if u.query else ""))
         if code == 200 and kind == "text/html": tag = f'<script>window.OLYMPUS="{TOKEN}"</script><script src="/renaissance/os/os.js" defer></script>'.encode(); i = body.lower().find(b"</head>"); body = body[:max(i, 0)] + tag + body[max(i, 0):]
