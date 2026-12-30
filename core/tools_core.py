@@ -74,7 +74,7 @@ def task_rank(ctx, task, to):
 
 @tool("task_list", "Show open tasks", "Planning", "read", {}, hear=[r"(?:my|open|show|list).{0,12}tasks", r"how many (?:open )?tasks(?: are (?:there|open|left)| do i have| have i got)?(?: open| left| now| still)*", r"to.?do list"])
 def task_list(ctx):
-    T = sorted((t for s in ("open", "doing") for t in store.find("task", scope="real", status=s, limit=20000)), key=lambda t: (turn(t), t.get("due") or "9")); return {"say": f"{len(T)} open task{'s' * (len(T) != 1)}." + (f" Next: {T[0]['title']}." if T else ""), "items": T}
+    T = sorted((t for s in ("open", "doing") for t in store.find("task", scope="real", status=s, limit=20000)), key=lambda t: (turn(t), t.get("due") or "9")); return {"say": f"{len(T)} open task{'s' * (len(T) != 1)}." + (f" Next: {T[0]['title']}." if T else ""), "items": [{**t, "order": ("first", "", "later")[turn(t)]} for t in T]}
 
 
 YOU = {"my": "your", "i": "you", "i'm": "you are", "i’m": "you are", "me": "you", "mine": "yours", "am": "are", "myself": "yourself"}

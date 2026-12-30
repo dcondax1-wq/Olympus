@@ -60,7 +60,7 @@ class Short(Case):
     def test_a_place_has_its_limits(self):
         """a date that is here does not wait; one that cannot be done now is not sold as the first; two that fit are asked about; a sentence about something else is no order"""
         [store.put("task", {"status": "done"}, id=t["id"]) for t in get("task")]; now = f"{dt.date.today()}T23:59"
-        a = store.put("task", {"title": "Send the invoice", "status": "open", "due": now}); r = say("The invoice can wait"); self.assertIn("stays on today's list", r["say"]); self.assertTrue(next(i for i in run("inbox")["items"] if i["title"] == "Send the invoice")["today"])
+        a = store.put("task", {"title": "Send the invoice", "status": "open", "due": now}); r = say("The invoice can wait"); self.assertIn("stays on today's list", r["say"]); self.assertEqual("", next(t for t in run("task_list")["items"] if t["id"] == a["id"])["order"], "the list does not say it can wait"); self.assertTrue(next(i for i in run("inbox")["items"] if i["title"] == "Send the invoice")["today"])
         say("The invoice can wait until Friday"); self.assertEqual(4, dt.date.fromisoformat(store.get(a["id"])["due"][:10]).weekday())
         store.put("task", {"title": "Print the flyer", "status": "open", "waits": "Maya"}); say("Make the flyer top priority"); r = run("first_what"); self.assertIn("cannot be done now", r["say"]); self.assertNotEqual("Print the flyer", r["items"][0]["title"])
         store.put("task", {"title": "Fold the flyer", "status": "open"}); n = len(get("task")); r = say("Make the flyer low priority"); self.assertIn("Which", r["say"]); self.assertFalse(task("fold").get("order")); self.assertIn("no task", say("Make the brochure high priority")["say"]); self.assertEqual(n, len(get("task")))
