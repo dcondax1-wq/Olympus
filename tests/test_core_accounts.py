@@ -120,7 +120,7 @@ class Google(Base):
         r = self.no("connection_sync", connection="gmail:personal"); self.assertIn("ended the sign-in", r["say"]); self.assertEqual("expired", C.state("gmail:personal")[0]); p = C.pulse("gmail:personal"); self.assertEqual((last, None), (p["ok"], p["next"]))
         ran = []
         with mock.patch.object(C, "sync", ran.append): C.sync_due(time.time() + 3600)
-        self.assertEqual(["apple-calendar"], ran); self.assertEqual(1, len(self.run_("agenda_show", days=7)["events"]))
+        self.assertIn("apple-calendar", ran); self.assertIn("weather", ran); self.assertFalse([i for i in ran if "personal" in i or "agency" in i]); self.assertEqual(1, len(self.run_("agenda_show", days=7)["events"]))
     def test_turned_off_one_by_one(self):
         self.signed(); C.sync("google-calendar:personal"); self.run_("connection_stop", connection="gmail:personal"); self.assertEqual("disconnected", C.state("gmail:personal")[0]); self.assertIn("turned off", self.no("connection_sync", connection="gmail:personal")["say"]); C.sync("google-calendar:personal"); self.assertIn("google:personal", SAFE)
         for p in ("google-calendar", "drive"): self.run_("connection_stop", connection=f"{p}:personal")
@@ -196,6 +196,9 @@ class Rest(Base):
             with mock.patch.object(apple.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 1, "", "execution error: Not authorized to send Apple events to Reminders. (-1743)")): self.assertIn("System Settings", self.no("connection_sync", connection="reminders")["say"]); self.assertEqual("expired", C.state("reminders")[0]); self.assertEqual(1, len(store.find("task", status="open")))
     def test_stop_switch_and_unknown_names(self):
         self.no("connection_check", connection="nope"); store.meta("stop", True); self.assertEqual("stopped", self.no("connection_sync")["kind"]); store.meta("stop", None); self.assertEqual("available", C.state("weather")[0])
+    def test_his_words_find_the_tool_and_reading_goes_on_by_itself(self):
+        for say, want in (("What's on my calendar tomorrow?", ("agenda_show", {"day": "tomorrow"})), ("when am I free for 45 minutes", ("free_find", {"minutes": 45})), ("show my connections", ("connection_list", {})), ("connect my agency google", ("google_open", {"who": "agency"})), ("search my mail for the oak quote", ("mail_find", {"words": "the oak quote"}))): self.assertEqual(want, tools.match(say))
+        self.assertEqual([], store.find("schedule", asked="connection_sync:hour")); self.mac(self.aev()); self.mac(self.aev()); s = store.find("schedule", asked="connection_sync:hour"); self.assertEqual(1, len(s)); self.assertEqual(1, len(self.run_("agenda_show", day="tomorrow", days=3)["events"]))
     def test_a_sign_in_alone_is_not_proof(self):
         self.signed(); self.assertEqual("authorized", C.state("gmail:personal")[0]); C.check("gmail:personal"); self.assertEqual("verified", C.state("gmail:personal")[0]); C.pulse("gmail:personal", ok=time.time() - 3 * 86400); self.assertEqual("authorized", C.state("gmail:personal")[0])
         todo = self.run_("connection_list")["todo"]; self.assertEqual("Say Allow on your Mac", todo[0]["title"]); self.assertEqual(4, len(next(t for t in todo if "agency" in t["title"])["opens"])); self.assertEqual(sorted((t["unlock"] for t in todo), reverse=True), [t["unlock"] for t in todo])

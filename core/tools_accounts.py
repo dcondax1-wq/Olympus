@@ -12,7 +12,7 @@ _n = lambda n, one, many=None: f"{n} {one if n == 1 else many or one + 's'}"
 
 
 # ------------------------------------------------------------------ connections
-@tool("connection_list", "Show every connected account, its state and the sign-ins still to do", MAC)
+@tool("connection_list", "Show every connected account, its state and the sign-ins still to do", MAC, hear=[r"\b(show|list|check|what are)\b.*\b(connections|connected (accounts|services))\b", r"what (is|am i) (connected|signed in)"])
 def connection_list(ctx):
     r = C.rows(); n = {k: sum(x["live"] == k for x in r) for k in ("live", "limited", "tested", "off")}
     return {"say": f"{n['live']} live, {n['limited']} limited, {n['tested']} only tested, {n['off']} not connected.", "rows": r, "count": n, "todo": C.to_do(r)}
@@ -39,7 +39,7 @@ def connection_stop(ctx, connection):
 def connection_resume(ctx, connection): C.provider(connection); C.on(connection); s, why = C.state(connection); return {"say": f"{C.BY[connection]['name']} is on again. {why}".strip(), "state": s}
 
 
-@tool("google_open", "Open Google's own sign-in in the browser for the personal or the agency account (read only)", MAC, "write", {"who": WHO, "parts": {"type": "array"}}, need=["who"])
+@tool("google_open", "Open Google's own sign-in in the browser for the personal or the agency account (read only)", MAC, "write", {"who": WHO, "parts": {"type": "array"}}, need=["who"], hear=[r"(connect|sign in to|link) (my |the )?(?P<who>personal|agency)( google| gmail)"])
 def google_open(ctx, who, parts=None):
     parts = parts or list(google.SCOPES)
     if not all(isinstance(p, str) for p in parts) or set(parts) - set(google.SCOPES): raise Refused(f"The parts are: {', '.join(google.SCOPES)}.", "bad_input")
@@ -110,7 +110,7 @@ def samples_try(ctx):
 # ------------------------------------------------------------------ the day
 def _now(): return dt.datetime.now().astimezone()
 def _day(s=None):
-    try: d = dt.date.fromisoformat(s) if s else _now().date()
+    try: d = _now().date() + dt.timedelta(s == "tomorrow") if s in (None, "", "today", "tomorrow") else dt.date.fromisoformat(s)
     except ValueError: raise Refused("Write the day like 2026-12-30.", "bad_input") from None
     return dt.datetime.combine(d, dt.time()).astimezone()
 
@@ -136,7 +136,8 @@ def _need_calendar():
     old = time.time() - at; return "" if old < 6 * 3600 else f" Your calendar was last read {_n(round(old / 3600), 'hour')} ago." if old < C.FRESH else f" Careful: your calendar was last read {_n(round(old / 86400), 'day')} ago."
 
 
-@tool("agenda_show", "Show the appointments of a day or the next days, each once even when two calendars have it", PLAN, "read", {"day": {}, "days": {"type": "integer", "minimum": 1, "maximum": 62}})
+@tool("agenda_show", "Show the appointments of a day or the next days, each once even when two calendars have it", PLAN, "read", {"day": {}, "days": {"type": "integer", "minimum": 1, "maximum": 62}},
+      hear=[r"(what'?s|what is|what do i have|show|read)( me)?( on)?( my)? (calendar|agenda|appointments|meetings|schedule)( for| on)? ?(?P<day>today|tomorrow|\d{4}-\d\d-\d\d)?", r"(appointments|meetings) (?P<day>today|tomorrow)"])
 def agenda_show(ctx, day=None, days=1):
     a = _day(day); ev = between(a, _day((a.date() + dt.timedelta(days)).isoformat())); at = _seen()
     return {"say": (f"{_n(len(ev), 'appointment')}." if ev else "Nothing on the calendar.") + ("" if at else " No calendar has been read yet."), "events": ev, "read": at}
@@ -159,7 +160,8 @@ _iso = lambda t: dt.datetime.fromtimestamp(t).astimezone().isoformat(timespec="s
 _say = lambda t: f"{(d := dt.datetime.fromtimestamp(t)):%A} {d.day} {d:%B}, {d.hour % 12 or 12}{d:%M}".replace(f"{d.hour % 12 or 12}{d:%M}", f"{d.hour % 12 or 12}:{d:%M} {'AM' if d.hour < 12 else 'PM'}")
 
 
-@tool("free_find", "Find free times in the calendar", PLAN, "read", {"minutes": {"type": "integer", "minimum": 5, "maximum": 600}, "days": {"type": "integer", "minimum": 1, "maximum": 60}, "start": {}, "end": {}, "weekend": {"type": "boolean"}, "gap": {"type": "integer", "minimum": 0, "maximum": 120}}, need=["minutes"])
+@tool("free_find", "Find free times in the calendar", PLAN, "read", {"minutes": {"type": "integer", "minimum": 5, "maximum": 600}, "days": {"type": "integer", "minimum": 1, "maximum": 60}, "start": {}, "end": {}, "weekend": {"type": "boolean"}, "gap": {"type": "integer", "minimum": 0, "maximum": 120}}, need=["minutes"],
+      hear=[r"when am i free(?: for)? (?P<minutes>\d+)", r"(?:find|show)(?: me)?(?: a)?(?: free)? (?P<minutes>\d+)[ -]min\w* (?:slot|gap|free)"])
 def free_find(ctx, minutes, days=7, start="09:00", end="18:00", weekend=False, gap=0):
     note = _need_calendar()
     try: f = free(minutes, days, start, end, weekend, gap)
@@ -167,7 +169,7 @@ def free_find(ctx, minutes, days=7, start="09:00", end="18:00", weekend=False, g
     return {"say": (f"{_n(len(f), 'free time')}, the first on {_say(f[0][0])}." if f else "No free time that long.") + note, "free": [{"start": _iso(a), "end": _iso(b)} for a, b in f]}
 
 
-@tool("clash_find", "Find appointments that overlap", PLAN, "read", {"days": {"type": "integer", "minimum": 1, "maximum": 180}})
+@tool("clash_find", "Find appointments that overlap", PLAN, "read", {"days": {"type": "integer", "minimum": 1, "maximum": 180}}, hear=[r"(calendar|appointment|meeting)s? (clash|conflict|overlap)", r"(clashes|conflicts|overlaps) in my calendar"])
 def clash_find(ctx, days=14):
     note = _need_calendar(); a = _now(); ev = [e for e in between(a, a + dt.timedelta(days)) if e["busy"] and not e["day"]]
     hit = [[x, y] for i, x in enumerate(ev) for y in ev[i + 1:] if y["at"] < C.epoch(x["end"])]; return {"say": (f"{_n(len(hit), 'clash', 'clashes')}. First: {hit[0][0]['title']} and {hit[0][1]['title']}." if hit else "Nothing overlaps.") + note, "clashes": hit}
@@ -190,7 +192,7 @@ def event_plan(ctx, title, start, minutes, text=""):
 
 
 # ------------------------------------------------------------------ mail and people
-@tool("mail_find", "Search the conversations Olympus knows, or show who waits for an answer", PLAN, "read", {"words": {"maxLength": 200}, "state": {"type": "string", "enum": ["needs you", "waiting for them", "for reading", "leave alone"]}, "who": WHO})
+@tool("mail_find", "Search the conversations Olympus knows, or show who waits for an answer", PLAN, "read", {"words": {"maxLength": 200}, "state": {"type": "string", "enum": ["needs you", "waiting for them", "for reading", "leave alone"]}, "who": WHO}, hear=[r"(search|find|look for)( in)? (my )?(mail|emails?|conversations?)( for| about| from)? (?P<words>.+)"])
 def mail_find(ctx, words=None, state=None, who=None):
     t = store.find("thread", words, scope="real", limit=1000, **({"state": state} if state else {}), **({"box": who} if who else {})); t.sort(key=lambda t: -t["last"]["at"])
     return {"say": f"{_n(len(t), 'conversation')}." if t else "No conversation like that has been read yet.", "threads": [{**{k: x.get(k) for k in ("id", "title", "box", "state", "link", "who")}, "at": x["last"]["at"], "from": x["last"]["name"] or x["last"]["from"], "text": x["last"]["text"][:200]} for x in t[:50]]}
@@ -211,7 +213,7 @@ def reply_write(ctx, thread, text=None, times=False):
     return {"say": (f"Draft ready from your {t['box']} mailbox" + (" with three free times" if len(slots) == 3 else "") + ". Copy it into your mail to send it." if d["body"] == body else "You changed this draft yourself, so your words stay.") + note, "draft": d["id"], "body": d["body"], "to": d["to"], "from": mine or f"your {t['box']} mailbox", "open": t.get("link", "")}
 
 
-@tool("contact_compare", "Find contacts that may be the same person. It only shows them", PLAN)
+@tool("contact_compare", "Find contacts that may be the same person. It only shows them", PLAN, hear=[r"(double|duplicate) contacts"])
 def contact_compare(ctx):
     by, out = {}, []
     for c in store.find("contact", scope="real", limit=100000):
@@ -281,7 +283,7 @@ def post_mark(ctx, draft, link=""):
 
 
 # ------------------------------------------------------------------ money
-@tool("payments_sum", "Add up the imported payments of a month, settled and pending apart", MONEY, "read", {"month": {"maxLength": 7}})
+@tool("payments_sum", "Add up the imported payments of a month, settled and pending apart", MONEY, "read", {"month": {"maxLength": 7}}, hear=[r"(add up|sum|total)( up)?( of)?( my| the)? payments( (for|of|in) (?P<month>\d{4}-\d\d))?"])
 def payments_sum(ctx, month=None):
     month = month or _now().strftime("%Y-%m"); got = [p for p in store.find("payment", scope="real", limit=100000) if p["date"].startswith(month)]; out = {}
     for p in got:

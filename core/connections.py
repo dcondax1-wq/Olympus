@@ -5,10 +5,10 @@ however many places it arrives. What a connection is (name, on / off) is a "conn
     sync(id)            read what is new and save it                          sync_due()  every connection whose turn it is (one call, any time: a missed run is caught up once)
     off(id) / on(id)    pause it and everything that needs it                 paused(id)  for a job that depends on one"""
 import datetime as dt, re, threading, time, urllib.error
-from . import store
+from . import missions, store
 from .adapters import Refused, Revoked, apple, google, probes, vault
 
-EVERY, FRESH, _busy, _gate = 15 * 60, 48 * 3600, set(), threading.Lock()
+EVERY, FRESH, _busy, _gate = 50 * 60, 48 * 3600, set(), threading.Lock()
 _G = "Tap Connect. The first time, Google makes you a free private client: open console.cloud.google.com/auth/overview/personal, choose Desktop app, download the file."
 
 
@@ -35,13 +35,13 @@ TABLE = [
     _social("linkedin", "LinkedIn", 3000, "Posting from an app needs LinkedIn's approval."),
     _social("x", "X", 280, "Its app access is paid per post, so it stays off."),
     _social("tiktok", "TikTok", 2200, "Posts from a new app stay private until TikTok has checked it."),
-    _social("youtube", "YouTube", 5000, "Uploads from a new app stay private until Google has checked it."),
+    _social("youtube", "YouTube", 5000, "Uploading from an app would need write access to the channel; not built."),
     _p("calls", "Phone and meetings", "Agency", "Missed calls, outcomes and follow-ups.", "Keep what you or EDITH write down. Nothing is recorded.", check=probes.calls),
     _p("crm", "Leads and clients", "Agency", "EDITH's lead list and client history.", "Read and write Olympus's own list.", check=probes.leads),
     _p("github", "GitHub", "Web", "The home of Olympus and the client sites.", "Read here. Claude pushes only when a build is finished.", "both", probes.github, claude="Read and pushed on 2026-12-29."),
     _p("hosting", "Hosting and domains", "Web", "Which site runs where, and renewal dates.", "Nothing yet.", unlock=2, step="Tell EDITH the name of your hosting company when the first client site goes live."),
     _p("analytics", "Google Analytics and Search Console", "Web", "Visitors and search results per client site.", "Nothing yet.", unlock=2, step="Nothing to do until a client site is live."),
-    _p("money", "Bank, card, Stripe and PayPal", "Money", "What came in, what went out, what is still pending.", "Read the CSV files you export. No bank sign-in, no payments.", files="money", unlock=6, step="Export a CSV from the bank, Stripe or PayPal to Downloads, then tap Import."),
+    _p("money", "Bank, card, Stripe and PayPal", "Money", "What came in, what went out, what is still pending.", "Read the CSV files you export. No bank sign-in, no payments.", files="money", unlock=6, step="Export a CSV from the bank, Stripe or PayPal to Downloads, then tap Look in Downloads."),
     _p("trading-pc", "NinjaTrader on the PC", "Trading", "Is the bot's PC on, and what did it last report.", "Read the PC's status. No orders, no switches.", check=probes.trading_pc),
     _p("kalshi", "Kalshi", "Trading", "Is the exchange open, and market data.", "Read public data. No orders.", check=probes.kalshi),
     _p("prop-accounts", "Prop accounts", "Trading", "Balances and limits from the board.", "Read the board.", check=probes.props),
@@ -152,16 +152,18 @@ def sync(id):
             if store.meta("stop") or paused(id): raise Refused("Stopped. What was read so far is kept.", "stopped")
             with store.db(): n += save(id, page["items"], page.get("whole"), me=(pulse(id)["account"],))
             cals |= {x["cal"]: x["calendar"] for k, x in page["items"] if k == "event"}; since = page.get("next") or since                          # the bookmark moves only after everything before it is saved
+        missions.schedule("Read calendars, mail and lists", [missions.step("do", "connection_sync")], {"every": "hour", "at": "00:07"}, key="connection_sync:hour")          # made with the first connection; he can switch it off
         return {"since": since, "read": time.time(), "missing": "", "kept": kept(id), "calendars": cals, "runs": _note(id, True, f"Read {n} new or changed.", n)}
     return _work(id, job)
 
 
 def sync_due(now=None):
-    """for the scheduler: reads each connection whose turn it is. One that fails never stops the others"""
+    """for the scheduler: reads each connection whose turn it is, and looks at the ones that need nobody's permission. One that fails never stops the others"""
     out = []
     for p in TABLE:
         d = pulse(p["id"])
-        if p["read"] and not paused(p["id"]) and d.get("ok") and d.get("next") and d["next"] <= (now or time.time()):
+        easy = p["check"] and not p["read"] and not p.get("sign"); due = d["next"] <= (now or time.time()) if d.get("next") else easy and (d.get("tried") or 0) < (now or time.time()) - 6 * 3600
+        if due and (easy or p["read"] and d.get("ok")) and not paused(p["id"]):
             try: sync(p["id"]); out.append((p["id"], True))
             except Refused as e:
                 out.append((p["id"], False))
