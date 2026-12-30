@@ -312,7 +312,7 @@ def live(m, events=40):
             "can": {"queued": ["pause", "cancel", "edit"], "running": ["pause", "cancel", "edit"], "waiting": ["pause", "cancel", "edit"], "paused": ["resume", "cancel", "edit"], "preview": ["go", "edit"], "partly": ["retry", "undo"], "failed": ["retry", "undo"], "done": ["undo"]}.get(m["status"], [])}
 
 
-# ---- the clock: {"every": "day"|"weekday"|"mon".."sun"|"hour", "at": "06:00"}, {"every": "month", "on": "first weekday"|"last weekday"|1..28, "at"} or {"once": epoch}. After a sleep only the latest missed time runs, once.
+# ---- the clock: {"every": "day"|"weekday"|"mon".."sun"|"hour", "at": "06:00"}, {"every": "hour", "gap": minutes, "from": 480, "to": 1320} (minutes of the day), {"every": "month", "on": "first weekday"|"last weekday"|1..28, "at"} or {"once": epoch}. After a sleep only the latest missed time runs, once.
 # Always the clock on his wall: 06:00 stays 06:00 across a time change; an hour that comes twice means the first one, an hour that does not exist runs right after the gap.
 def _month(y, m, on, h, mi):
     n = calendar.monthrange(y, m)[1]; D = [dt.date(y, m, d) for d in range(1, n + 1)]; W = [d for d in D if d.weekday() < 5]
@@ -324,6 +324,8 @@ def slot(when, now):
         h, mi = map(int, when.get("at", "00:00").split(":")); t = dt.datetime.fromtimestamp(now); x = _month(t.year, t.month, when["on"], h, mi)
         return (x if x.timestamp() <= now else _month(*((t.year, t.month - 1) if t.month > 1 else (t.year - 1, 12)), when["on"], h, mi)).timestamp()
     h, mi = map(int, when.get("at", "00:00").split(":")); t = dt.datetime.fromtimestamp(now)
+    if g := when.get("gap"):                                            # every 2 hours, every 30 minutes: only in the part of the day he is awake
+        L = [x.timestamp() for d in (1, 0) for m in range(when["from"], when["to"] + 1, max(5, g)) for x in [dt.datetime(t.year, t.month, t.day) - dt.timedelta(d) + dt.timedelta(minutes=m)]]; return max((x for x in L if x <= now), default=L[0])
     if when["every"] == "hour": x = t.replace(minute=mi, second=0, microsecond=0).timestamp(); return x if x <= now else x - 3600
     x = dt.datetime(t.year, t.month, t.day, h, mi)
     while x.timestamp() > now or (when["every"] in DAYS and DAYS[x.weekday()] != when["every"]) or (when["every"] == "weekday" and x.weekday() > 4): x -= dt.timedelta(days=1)
@@ -332,7 +334,7 @@ def coming(when, now=None):
     """the next time it runs, or None"""
     now = now or time.time()
     if "once" in when: return when["once"] if when["once"] > now else None
-    a, b = now, now + (3700 if when["every"] == "hour" else 33 * 86400 if when["every"] == "month" else 8 * 86400); old = slot(when, now)
+    a, b = now, now + (90000 if when.get("gap") else 3700 if when["every"] == "hour" else 33 * 86400 if when["every"] == "month" else 8 * 86400); old = slot(when, now)
     while b - a > 1: mid = (a + b) / 2; a, b = (a, mid) if slot(when, mid) != old else (mid, b)                # the first moment at which the latest set time is a new one
     return slot(when, b)
 

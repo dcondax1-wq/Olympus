@@ -56,7 +56,7 @@ export function dayOf(t, now) {
 /* ------------------------------------------------------------------ the questions */
 export const HOURS = {
   today: ['What should I do today?', 'Your plan and your planner'], plan: ['Plan my day', 'Your open tasks, put on the clock'], news: ['Any big news today?', 'The high-impact calendar'],
-  changed: ['What changed since yesterday?', 'New on Olympus'], call: ['Who should I call first?', 'The hot leads for the agency'], leads: ['How many hot leads do I have?', 'From the lead list'],
+  changed: ['What changed since yesterday?', 'New on Olympus'], call: ['Who should I write to first?', 'The hot leads for the agency'], leads: ['How many hot leads do I have?', 'From the lead list'],
   vix: ['What is the VIX?', 'And the NQ points it means in a day'], gamma: ['What does the gamma hub say?', 'Calm or wild, from dealer gamma'],
   week: ['How did this week go?', 'Every account, won and lost'], next: ["What's on next week?", 'Deadlines, news and your planner'],
   tomorrow: ['Plan my tomorrow', 'Your open tasks, put on the clock'], due: ['What is due tomorrow?', 'Tasks and big news'], open: ['When does the market open?', 'NQ, New York time'],
@@ -76,7 +76,7 @@ export function hourly(base, ms, asked) {
   const fresh = uniq.filter((x) => !done.includes(x.q.toLowerCase())); return fresh.concat(uniq.filter((x) => !fresh.includes(x))).slice(0, 5);
 }
 export const BANK = ['How are my accounts?', 'How close is ATLAS to payout?', 'Is Zlarior 25K #2 in danger?', 'How much room does ATLAS have?', 'What should I do today?', 'What is waiting on me?', 'When does trading come back?', 'Is the bot running?', 'How did my last trades go?', 'How did this week go?',
-  "What's on this week?", "What's on next week?", 'Any big news today?', 'What is due tomorrow?', 'Plan my day', 'Plan my tomorrow', 'What is on my planner?', 'What bills are due?', 'Who should I call first?', 'How many hot leads do I have?', 'What does the gamma hub say?', 'What is the VIX?',
+  "What's on this week?", "What's on next week?", 'Any big news today?', 'What is due tomorrow?', 'Plan my day', 'Plan my tomorrow', 'What is on my planner?', 'What bills are due?', 'Who should I write to first?', 'How many hot leads do I have?', 'What does the gamma hub say?', 'What is the VIX?',
   'When does the market open?', 'What changed since yesterday?', 'What are the odds on ATLAS?', 'What is the profit target on the 50K?', 'Which accounts need a trade by Monday?'];
 const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9$# ]+/g, ' ').replace(/\s+/g, ' ').trim();
 export function match(text, log, base) {

@@ -2,7 +2,7 @@
 
 Files are read into the same store (kind "file": title, path, text, its version), so there is no second index: `store.words` is thrown away and rebuilt when it is damaged.
 index() reads only what changed since the last time. Text in a file is material, never an instruction."""
-import datetime as dt, hashlib, os, pathlib, re, struct, time, zipfile, zlib
+import datetime as dt, functools, hashlib, os, pathlib, re, struct, time, zipfile, zlib
 from . import context, docs, missions, store, tools_mac
 from .tools import Refused
 
@@ -11,6 +11,7 @@ SYN = [("estimate", "quote", "quotation", "offer", "bid"), ("agree", "agreed", "
        ("blocker", "blockers", "blocked", "blocking", "waiting"), ("audit", "audits", "check-up", "review"), ("recurring", "monthly", "repeating", "weekly"), ("photo", "picture", "image", "screenshot"), ("contract", "agreement"), ("invoice", "bill"), ("website", "site")]
 MARKET = re.compile(r"\b(?:nq|es|ticker|futures|bid[ /]ask|stock|nasdaq|quote age|price feed|last price)\b", re.I)              # a quote of a price feed is not a quote for a client
 SKIP = set("find search show me the a an my our any all everything about for of in on at to from with where when we i that this it is was were are and or even if called document documents file files thing things clause idea ideas note notes please again only what who which their there version versions result results unique".split())
+@functools.lru_cache(maxsize=50000)
 def stem(w):
     """quotes -> quote, launches -> launch, companies -> company, agreed stays, changed -> chang"""
     if len(w) < 5: return w
@@ -120,22 +121,25 @@ def hidden(r, gone=None):
 def body(r): return "\n".join(str(v) for k in ("text", "body", "why", "about", "next", "purpose", "goal") if (v := r.get(k))) + "".join(f"\n{x.get('name') or x.get('from')}: {x.get('text')}" for x in r.get("msgs") or [])
 def passage(r, G):
     """the part of a record that fits best -> (text, its line number, how well)"""
-    best = ("", 0, 0)
+    best = ("", 0, 0); first = [[stem(x) for x in list(g)[:1]] for g in G]; more = [[stem(x) for x in g] for g in G]; ends = {x[:-1] if x[-1:] == "y" else x for g in more for x in g}
     for i, l in enumerate(body(r).split("\n"), 1):
+        low = l.lower()
+        if not any(x in low for x in ends): continue                               # none of the words is on this line
         for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", l):
-            w = {stem(x) for x in re.findall(r"[a-z0-9]+", s.lower())}; n = sum(1 if any(stem(x) in w for x in list(g)[:1]) else .8 if any(stem(x) in w for x in g) else 0 for g in G)
+            w = set(map(stem, set(re.findall(r"[a-z0-9]+", s.lower())))); n = sum(1 if any(x in w for x in a) else .8 if any(x in w for x in b) else 0 for a, b in zip(first, more))
             if n > best[2]: best = (s.strip()[:300], i, n)
     return best
 def day(r): return next((dt.datetime.fromisoformat(str(r[k])).timestamp() for k in ("at_time", "start", "date") if r.get(k) and re.match(r"\d{4}-\d\d-\d\d", str(r[k]))), None) or (r.get("last") or {}).get("at") or (r.get("changed") if r["kind"] == "file" else None) or r["made"]
 
 
+NOT_SHOWN = ("chat", "approval", "talk", "mission", "schedule", "watch", "saved_search", "connection", "routine")                                    # left out before the count: years of talk must not push a paper out
 def search(q="", kind=None, who=None, client=None, project=None, room=None, since=None, until=None, exact=False, image=None, limit=30):
     """[{id, kind, title, path?, text, line, day, source, why, client, status, copies, sure}] best first, and notes about what is not in there"""
     index(); W = terms(q); G = [[w] if exact or re.search(r"\d", w) else [w, *(group(w) - {w})] for w in W]; G = list({frozenset(g) if len(g) > 1 else g[0]: g for g in G[::-1]}.values())[::-1]; ids, gone = {}, off(); kinds = (kind,) if isinstance(kind, str) else kind; notes = []
     if G:
         for i, g in enumerate(G):
             for w in g:
-                for r in store.find(None, w, scope="real", limit=1500): ids.setdefault(r["id"], [r, set()])[1].add(i)
+                for r in store.find(None, w, scope="real", limit=1500, but=NOT_SHOWN): ids.setdefault(r["id"], [r, set()])[1].add(i)
     else: ids = {r["id"]: [r, set()] for k in kinds or (None,) for r in store.find(k, scope="real", limit=3000)}
     if who:
         E = {str(e).lower() for e in [who.get("email"), *(who.get("emails") or [])] if e}; L = {}
@@ -146,7 +150,7 @@ def search(q="", kind=None, who=None, client=None, project=None, room=None, sinc
         ids = {k: v for k, v in L.items() if not G or k in ids}
     out, locked = [], 0
     for r, hit in ids.values():
-        if r["kind"] in ("chat", "approval", "talk", "mission", "schedule", "watch", "saved_search", "connection", "routine") or kinds and r["kind"] not in kinds or client is not None and r["client"] != client or project and r.get("project") != project and r["id"] != project and not any(x["id"] == project for x in store.linked(r["id"], kind="project")): continue
+        if r["kind"] in NOT_SHOWN or kinds and r["kind"] not in kinds or client is not None and r["client"] != client or project and r.get("project") != project and r["id"] != project and not any(x["id"] == project for x in store.linked(r["id"], kind="project")): continue
         if room == "personal" and (r["client"] or r.get("room") == "agency" or r.get("box") == "agency" or str(r.get("via")).endswith(":agency") or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign", "proposal")): continue
         if room == "agency" and not (r["client"] or r.get("room") == "agency" or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign")): continue
         if r.get("until") and str(r["until"]) < dt.datetime.now().astimezone().isoformat(): continue

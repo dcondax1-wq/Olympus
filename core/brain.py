@@ -200,4 +200,4 @@ def ask(question, agent="jarvis", context=None):
         try: r = tools_world.plain(q)
         except Refused as e: r = None; tried.append(str(e))
         if r and r["found"]: return out({**r, "route": "facts", "kind": kind, "tried": tried, "from": f"Wikipedia: {r['page']}"})
-    return out({"route": "none", "tried": tried, "say": "No AI could answer that one. " + " ".join(tried) + " Your own data, simulations and sums still work without it." + (" Or tap to look it up yourself." if (look := lookup(q)) else ""), "sources": look, "from": "This computer"})
+    return out({"route": "none", "tried": tried, "say": f"No AI could answer that one{', but you can tap to look it up' if (look := lookup(q)) else ''}. " + " ".join(tried) + " Your own data, simulations and sums still work without it.", "sources": look, "from": "This computer"})

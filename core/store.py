@@ -92,8 +92,11 @@ def _open(path):
 @contextlib.contextmanager
 def db():
     """a transaction; calls inside calls join the outer one"""
-    path = str(home() / "core.db")
-    if getattr(_local, "path", None) != path: _local.c, _local.path, _local.deep = _open(path), path, 0
+    e = os.environ; of = (e.get("OLYMPUS_HOME"), e.get("HOME"), e.get("USERPROFILE"))                       # asked thousands of times for one answer: the folder is only looked at when it could be another one
+    if getattr(_local, "of", None) != of or not _local.path:
+        path = str(home() / "core.db")
+        if getattr(_local, "path", None) != path: _local.c, _local.path, _local.deep = _open(path), path, 0
+        _local.of = of
     c = _local.c
     if not _local.deep: c.execute("BEGIN IMMEDIATE")
     _local.deep += 1
@@ -188,12 +191,13 @@ def get(id):
     with db() as c: return _row(c.execute("SELECT * FROM records WHERE id=?", (id,)).fetchone())
 
 
-def find(kind=None, text=None, scope=None, client=None, limit=100, gone=False, **where):
-    """newest first; `text` = words to search; `where` = exact fields, e.g. find("task", status="open")"""
+def find(kind=None, text=None, scope=None, client=None, limit=100, gone=False, but=(), **where):
+    """newest first; `text` = words to search; `but` = kinds left out; `where` = exact fields, e.g. find("task", status="open")"""
     q, a = ["1=1"], []
     for col, v in (("r.kind", kind), ("r.scope", scope), ("r.client", client)):
         if v is not None: q.append(f"{col}=?"); a.append(v)
     if not gone: q.append("r.gone IS NULL")
+    if but: q.append(f"r.kind NOT IN ({','.join('?' * len(but))})"); a += list(but)
     for k, v in where.items(): q.append("json_extract(r.data, ?) IS ?"); a += [f'$."{k}"', v]
     if text is not None:
         w = re.findall(r"\w+", text)
@@ -262,6 +266,16 @@ def linked(id, rel=None, kind=None):
     """records tied to this one, either way round"""
     with db() as c: ids = [r[0] for r in c.execute("SELECT CASE WHEN a=? THEN b ELSE a END FROM links WHERE (a=? OR b=?) AND (? IS NULL OR rel=?) ORDER BY at", (id, id, id, rel, rel))]
     return [r for r in map(get, dict.fromkeys(ids)) if r and not r["gone"] and (kind is None or r["kind"] == kind)]
+
+
+def ties(ids):
+    """{id: the ids tied to it}, for many records in one question"""
+    L, out = list(ids), {}
+    with db() as c:
+        for i in range(0, len(L), 400):
+            q = L[i:i + 400]; m = ",".join("?" * len(q))
+            for a, b in c.execute(f"SELECT a, b FROM links WHERE a IN ({m}) UNION SELECT b, a FROM links WHERE b IN ({m})", (*q, *q)): out.setdefault(a, set()).add(b)
+    return out
 
 
 def log(agent, what, ref=None, level="info", **data):

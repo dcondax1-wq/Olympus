@@ -1,7 +1,7 @@
 """What to do and when: what first, what today, a launch in steps, why it is stuck, one thing for twenty minutes, can I take another project, a goal in weeks, closing a project.
 A task knows, when he says so: how long ("the recap takes 20 minutes"), who it waits for ("the launch waits for Maya"), what is missing ("the flyer needs the logo first"),
 what comes before it ("the launch comes after the flyer"), where ("at the post office") and what proves it is done (done_when). A number nobody gave is never made up."""
-import datetime as dt, re, time
+import collections, datetime as dt, re, time
 from . import connections as C, context, missions, plans, search as S, store, tools, tools_accounts as A, tools_day as D, tools_org as O, when as clock
 from .context import one
 from .tools import Refused, also, tool
@@ -50,12 +50,13 @@ def stuck(t):
     if m := re.match(r"waiting (?:for|on) (.+)", t["title"], re.I): return "waits", f"waits for {m[1]}", m[1]
     if (m := D.__dict__.get("WAITS") or WAITS).search(f"{t.get('why') or ''}"): return "missing", m.search(t["why"])[0], "you"
 WAITS = re.compile(r"\b(?:waiting for|still no|missing:?) .+", re.I)
+def behind(L): return collections.Counter(i for x in L for i in set(x.get("after") or []))
 def weight(t, all_):
     """how much is behind it, in words he can check: [(points, why)]"""
-    L = [(20, "a client waits for it") if t["client"] else None, (15, "money") if t.get("room") == "money" else None, (25, "you put it first") if turn(t) == 0 else (0, "you said it can wait") if turn(t) == 2 else None, (10, "you promised it") if str(t["source"]).startswith("call") or "promise" in str(t.get("why")).lower() else None]; n = sum(t["id"] in (x.get("after") or []) for x in all_); return [x for x in L if x] + ([(10 * n, f"{n_(n, 'other task')} wait{'s' * (n == 1)} for it")] if n else [])
+    L = [(20, "a client waits for it") if t["client"] else None, (15, "money") if t.get("room") == "money" else None, (25, "you put it first") if turn(t) == 0 else (0, "you said it can wait") if turn(t) == 2 else None, (10, "you promised it") if str(t["source"]).startswith("call") or "promise" in str(t.get("why")).lower() else None]; n = all_[t["id"]]; return [x for x in L if x] + ([(10 * n, f"{n_(n, 'other task')} wait{'s' * (n == 1)} for it")] if n else [])
 def rank(L):
-    now = time.time(); out = []
-    for t in L: d = due(t); W = weight(t, L); u = 0 if d is None else 100 if d < now else 80 if d < max(today0() + DAY, now + 6 * 3600) else 60 if d < today0() + 2 * DAY else 40 if d < now + 7 * DAY else 15; out.append({**t, "points": u + sum(p for p, _ in W), "urgent": u, "stuck": stuck(t), "because": [x for x in (when_(t), *(w for _, w in W)) if x]})
+    now = time.time(); out = []; N = behind(L)
+    for t in L: d = due(t); W = weight(t, N); u = 0 if d is None else 100 if d < now else 80 if d < max(today0() + DAY, now + 6 * 3600) else 60 if d < today0() + 2 * DAY else 40 if d < now + 7 * DAY else 15; out.append({**t, "points": u + sum(p for p, _ in W), "urgent": u, "stuck": stuck(t), "because": [x for x in (when_(t), *(w for _, w in W)) if x]})
     return sorted(out, key=lambda t: (turn(t), -t["points"], due(t) or 9e15, t["made"]))
 
 

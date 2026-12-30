@@ -185,6 +185,6 @@ def fit(want, t):
         return t if (tools_core.clock.zone(t)[1] or tools_core.when(t)) and not tools.match(t, True) else None          # a zone nobody knows is a time too: the tool says so
     if want == "name": m = re.fullmatch(r"(?:(?:it|that)(?:'s| is) |this is )?((?:[^\W\d_][\w.'-]*)(?: [^\W\d_][\w.'-]*){0,3})", t, re.I); return m[1] if m and not tools.match(t, True) and (len(m[1].split()) < 3 or m[1].istitle()) else None
     if want == "minutes": m = re.search(r"\d+", t); return int(m[0]) if m else None
-    if want == "words": return None if re.match(r"(?:stop|cancel|never ?mind|forget it)\b", t, re.I) else t             # the words of a message can be a question or an order themselves
+    if want == "words": return None if re.match(r"(?:stop|cancel|never ?mind|forget it)\b", t, re.I) or (tools.match(t, True) or ("",))[0] in ("task_ask", "remind_ask", "what_name") else t             # the words of a message can be a question or an order themselves
     if re.match(r"(?:what|when|who|where|how|why|which|do i|did i|will it|is it|is there|am i|should i|can you)\b|i (?:just )?(?:got|made|paid|earned|spent|weigh|ran|walked|slept)\b.*\d", t, re.I): return None                # a new question, or a new thing he did, is not the answer to mine
     return None if tools.match(t, True) or re.match(r"(?:weather|play|translate|show|track|turn|connect|undo|list|flip|remind me|add an?|stop|open)\b", t, re.I) and tools.match(t) else t                # neither is a new order

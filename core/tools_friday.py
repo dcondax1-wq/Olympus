@@ -1,5 +1,5 @@
 """FRIDAY as tools: what happened, where it went wrong, did the repair help. All of it reads records or runs simulations; nothing here can place, change or allow a trade."""
-import datetime as dt, json, time
+import datetime as dt, importlib.util, json, time
 from . import store
 from .tools import Refused, tool
 
@@ -20,8 +20,7 @@ def _ready():
 def _bars():
     if (r := _ready()) is not True: return r
     from friday import ROOT
-    try: import pandas  # noqa: F401
-    except ImportError: return "Replays need one free package on this computer: pip install pandas. Everything else works without it."
+    if not importlib.util.find_spec("pandas"): return "Replays need one free package on this computer: pip install pandas. Everything else works without it."
     return (ROOT / "data/NQ_5m.csv").exists() or "The price files (data/NQ_5m.csv) are not on this computer."
 
 

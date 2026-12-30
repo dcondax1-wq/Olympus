@@ -269,7 +269,7 @@ def focus_start(ctx, minutes=25, title="Focus"):
             raise Refused(f"{r['title']} is still running until {clock(r['ends'])}. Say stop focus first.", "bad_input")
         now = time.time(); iso = lambda t: dt.datetime.fromtimestamp(t).astimezone().isoformat(timespec="seconds")
         r = store.put("event", {"what": "focus", "title": title, "minutes": minutes, "status": "running", "start": iso(now), "end": iso(now + minutes * 60), "ends": now + minutes * 60}, by=ctx["agent"], source=ctx["mission"] or "said")
-    return {"say": f"Focus on for {minutes} minutes, until {clock(r['ends'])}." if title == "Focus" else f"{title}: {minutes} minutes, until {clock(r['ends'])}.", "focus": r}
+    return {"say": f"Focus is on for {minutes} minutes, until {clock(r['ends'])}." if title == "Focus" else f"{title}: {minutes} minutes, until {clock(r['ends'])}.", "focus": r}
 
 
 @tool("focus_stop", "Stop the focus session", "Planning", "write", hear=[r"(?:stop|end|cancel) (?:the |my )?focus(?: session)?"])
