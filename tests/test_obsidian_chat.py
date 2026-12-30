@@ -181,6 +181,13 @@ class Hook(Base):
             time.sleep(.1)
         return both()
 
+    def tearDown(self):
+        """the helpers in the background must be gone before their folder is"""
+        end = time.time() + 20
+        while time.time() < end and subprocess.run(["pgrep", "-f", f"obsidian_chat.py --job {self.t}"], capture_output=True).returncode == 0:
+            time.sleep(.05)
+        super().tearDown()
+
     def test_a_whole_chat_live(self):
         base = dict(transcript_path=str(self.c.p), session_id="s1")
         self.c.you("first question")
