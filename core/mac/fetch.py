@@ -1,13 +1,9 @@
-"""python3 fetch.py HOME [branch]   puts the newest Olympus core in HOME/app: only the folders and files below, from the public repo, one fixed version, every file checked.
-The whole repo is 2 GB, so its ready-made tarball is no use here: GitHub lists the folders and only their files are loaded (unchanged ones are taken from the copy
+"""python3 fetch.py HOME [branch]   puts the newest Olympus core in HOME/app: only the folders below and what their NEEDS.txt lists name, from the public repo, one fixed version, every file checked.
+The whole repo is 2 GB, so its ready-made tarball is no use here: GitHub lists the folders and only those files are loaded (unchanged ones are taken from the copy
 already here). The new copy replaces the old one only when it is complete and compiles; HOME/app.old is the one before. Standard library only: it runs before the core exists."""
 import concurrent.futures, hashlib, json, os, pathlib, py_compile, shutil, sys, time, urllib.error, urllib.parse, urllib.request
 
-REPO, FOLDERS = "dcondax1-wq/Olympus", ("core", "connector", "friday", "agency/os", "docs/os", "kalshilab/ledger")
-ALSO = ("agency/__init__.py", "agency/pricing.json", "research/lit/mffu_rules.json", "research/lab/last_report.json", "research/missedledger/ledger.json", "research/kalshi_cloud/ledger.json",
-        "trading_off.json", "data/board/shared.jsonl", "docs/omega/INCIDENT_HISTORY.md", "tools/live_trades.py", *(f"engine/{n}.py" for n in ("__init__", "cme_calendar", "instruments", "nowindow", "sizing")),
-        *(f"tools/web_public/{n}" for n in ("trading/trades.json", "board/board.json", "status_feed.json")))
-# single files the core and FRIDAY read, as fresh as the last update; one that is not there is left out. The pages never come from here: the start sets OLYMPUS_SITE to nothing
+REPO, FOLDERS = "dcondax1-wq/Olympus", ("core", "connector", "friday", "agency/os", "docs/os")          # plus what each one's NEEDS.txt names: one file, or one folder/ , per line
 API, RAW = os.environ.get("OLY_API", "https://api.github.com"), os.environ.get("OLY_RAW", "https://raw.githubusercontent.com"); KEY = os.environ.get("OLY_TOKEN")           # tests only
 
 
@@ -28,12 +24,15 @@ def main(home, ref="pc"):
     home = pathlib.Path(home); app, new, old = home / "app", home / "app.new", home / "app.old"; c = get(f"{API}/repos/{REPO}/commits/{urllib.parse.quote(ref, safe='')}")
     if not c: sys.exit(f"There is no version called {ref}.")
     sha = json.loads(c)["sha"]; files = {}
-    for d in FOLDERS:
+    def add(d):
         t = json.loads(get(f"{API}/repos/{REPO}/git/trees/{sha}:{urllib.parse.quote(d)}?recursive=1") or b'{"tree": []}')
         if t.get("truncated"): sys.exit("The list of files came in incomplete.")
         files.update({f"{d}/{f['path']}": f["sha"] for f in t["tree"] if f["type"] == "blob" and f["mode"] in ("100644", "100755")})          # no links
+    for d in FOLDERS: add(d)
+    for f in [f for f in files if f.endswith("/NEEDS.txt")]:
+        for l in (get(f"{RAW}/{REPO}/{sha}/{f}") or b"").decode().split("\n"):
+            if (l := l.split("#")[0].strip()): add(l[:-1]) if l.endswith("/") else files.setdefault(l)
     if "core/__main__.py" not in files: sys.exit(f"The version {ref} has no Olympus core in it yet.")
-    files.update({p: None for p in ALSO})
     if any(".." in p.split("/") or p.startswith("/") or "\\" in p or ":" in p for p in files): sys.exit("The list of files looks wrong. Nothing was changed.")
     shutil.rmtree(new, True)
     def one(p):

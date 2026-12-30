@@ -63,10 +63,11 @@ def post(path, b):
 def page(path):
     """(status, type, bytes) of a page, picture or data file"""
     path = urllib.parse.unquote(path).lstrip("/"); path += "index.html" if not path or path.endswith("/") else ""
-    if ".." in path.split("/") or "\\" in path or path.rsplit("/", 1)[-1] == "sw.js": return 404, "text/plain", b""      # the pages' own offline helper would keep old copies here
+    if ".." in path.split("/") or "\\" in path or ":" in path or path.rsplit("/", 1)[-1] == "sw.js": return 404, "text/plain", b""      # the pages' own offline helper would keep old copies here
     kind = mimetypes.guess_type(path)[0] or "application/octet-stream"; f = LOCAL / path
-    if LOCAL.is_dir() and f.is_file() and f.resolve().is_relative_to(LOCAL.resolve()): return 200, kind, f.read_bytes()
-    if LOCAL.is_dir() and (LOCAL / path / "index.html").is_file(): return 302, "/" + path + "/", b""
+    here = LOCAL.is_dir() and not (LOCAL.parent.parent / "VERSION").is_file()          # an installed copy (core/mac/fetch.py) holds only a few data files, as old as its last update: the site comes first there
+    if here and f.is_file() and f.resolve().is_relative_to(LOCAL.resolve()): return 200, kind, f.read_bytes()
+    if here and (LOCAL / path / "index.html").is_file(): return 302, "/" + path + "/", b""
     keep = store.home() / "site" / path
     try:
         if keep.is_file() and time.time() - keep.stat().st_mtime < FRESH: return 200, kind, keep.read_bytes()
@@ -75,7 +76,7 @@ def page(path):
             body = r.read()
         keep.parent.mkdir(parents=True, exist_ok=True); tmp = keep.with_name(keep.name + secrets.token_hex(3)); tmp.write_bytes(body); os.replace(tmp, keep); return 200, kind, body
     except urllib.error.HTTPError as e: return e.code, "text/plain", b""
-    except (OSError, ValueError): return (200, kind, keep.read_bytes()) if keep.is_file() else (503, "text/plain", b"This page needs the internet the first time.")
+    except (OSError, ValueError): f = keep if keep.is_file() else f; return (200, kind, f.read_bytes()) if f.is_file() else (503, "text/plain", b"This page needs the internet the first time.")
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
