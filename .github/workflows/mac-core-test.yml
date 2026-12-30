@@ -3,7 +3,7 @@ name: mac-core-test
 on:
   push:
     branches: ['night-1229-os-mac*']
-    paths: ['core/**', 'docs/mac/olympus.sh', 'scripts/desk/core.ps1', '.github/workflows/mac-core-test.yml']
+    paths: ['core/**', 'docs/mac/olympus.sh', 'scripts/desk/core.ps1', 'friday/**', '.github/workflows/mac-core-test.yml']
 permissions:
   contents: read
 concurrency:
@@ -19,7 +19,7 @@ jobs:
     steps:
       - &get
         uses: actions/checkout@v4
-        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/core/\n/connector/\n/friday/\n/docs/\n/agency/\n/scripts/desk/\n/tests/test_core*\n/tests/__init__.py\n/tests/net_stub.py\n/tools/web_public/**/*.html\n/tools/web_public/renaissance/*.js\n/tools/web_public/renaissance/os/\n/research/lit/mffu_rules.json\n/research/lab/last_report.json" }
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/core/\n/connector/\n/friday/\n/docs/\n/agency/\n/scripts/desk/\n/tests/test_core*\n/tests/__init__.py\n/tests/net_stub.py\n/tools/web_public/**/*.html\n/tools/web_public/renaissance/*.js\n/tools/web_public/renaissance/os/\n/research/lit/mffu_rules.json\n/research/lab/last_report.json\n/research/missedledger/ledger.json\n/research/kalshi_cloud/ledger.json\n/trading_off.json\n/data/board/shared.jsonl\n/docs/omega/INCIDENT_HISTORY.md\n/tools/live_trades.py\n/tools/web_public/trading/trades.json\n/tools/web_public/board/board.json\n/tools/web_public/status_feed.json\n/engine/*.py\n/kalshilab/ledger/\n/second_model.json\n/live_model_lit.json" }
       - name: the one line, twice
         run: |
           bash docs/mac/olympus.sh; echo "exit $?"

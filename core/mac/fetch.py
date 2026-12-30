@@ -3,8 +3,11 @@ The whole repo is 2 GB, so its ready-made tarball is no use here: GitHub lists t
 already here). The new copy replaces the old one only when it is complete and compiles; HOME/app.old is the one before. Standard library only: it runs before the core exists."""
 import concurrent.futures, hashlib, json, os, pathlib, py_compile, shutil, sys, time, urllib.error, urllib.parse, urllib.request
 
-REPO, FOLDERS = "dcondax1-wq/Olympus", ("core", "connector", "friday", "agency/os", "docs/os")
-ALSO = ("agency/__init__.py", "agency/pricing.json", "research/lit/mffu_rules.json", "research/lab/last_report.json", "trading_off.json")          # single files the core reads; one that is not there is left out
+REPO, FOLDERS = "dcondax1-wq/Olympus", ("core", "connector", "friday", "agency/os", "docs/os", "kalshilab/ledger")
+ALSO = ("agency/__init__.py", "agency/pricing.json", "research/lit/mffu_rules.json", "research/lab/last_report.json", "research/missedledger/ledger.json", "research/kalshi_cloud/ledger.json",
+        "trading_off.json", "data/board/shared.jsonl", "docs/omega/INCIDENT_HISTORY.md", "tools/live_trades.py", *(f"engine/{n}.py" for n in ("__init__", "cme_calendar", "instruments", "nowindow", "sizing")),
+        *(f"tools/web_public/{n}" for n in ("trading/trades.json", "board/board.json", "status_feed.json")))
+# single files the core and FRIDAY read, as fresh as the last update; one that is not there is left out. The pages never come from here: the start sets OLYMPUS_SITE to nothing
 API, RAW = os.environ.get("OLY_API", "https://api.github.com"), os.environ.get("OLY_RAW", "https://raw.githubusercontent.com"); KEY = os.environ.get("OLY_TOKEN")           # tests only
 
 
