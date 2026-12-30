@@ -92,7 +92,7 @@ def versions(site):
 def studio(site):
     s = site_of(site); p = page_of(s)
     return {"site": {k: v for k, v in s.items() if k != "code"}, "page": {k: p[k] for k in ("id", "rev", "title", "note", "call", "facts", "style", "name", "mark")} | {"outline": [{"id": x["id"], "type": x["type"], "head": sections.fill(x.get("head") or x["type"], p["facts"]), "unsure": bool(x.get("unsure")), "uses": sections.uses(x)} for x in p["sections"]]},
-            "versions": versions(site), "missing": missing(s), "comments": store.find("note", scope=s["scope"], client=s["client"], site=s["id"]), "changes": store.find("decision", scope=s["scope"], client=s["client"], status="proposed"), "project": next(iter(store.find("project", scope=s["scope"], client=s["client"], limit=1)), None)}
+            "versions": versions(site), "missing": missing(s), "comments": store.find("note", scope=s["scope"], client=s["client"], site=s["id"]), "changes": store.find("decision", scope=s["scope"], client=s["client"], status="proposed"), "project": calls.deal(s["client"], s["scope"])}
 
 
 # ---- changing words, order and look
@@ -221,7 +221,7 @@ EXTRA = {r"\b(shop|store|cart|check ?out|sell online|payments?)\b": ("an online 
 
 def client_say(code, section, text):
     """a client's comment, tied to the exact version they looked at; one that is outside the agreed work says so instead of being promised"""
-    v = client_view(code); s = next(iter(store.find("site", code=code, limit=1))); pr = next(iter(store.find("project", scope=s["scope"], client=s["client"], limit=1)), None)
+    v = client_view(code); s = next(iter(store.find("site", code=code, limit=1))); pr = calls.deal(s["client"], s["scope"])
     agreed = " ".join((pr or {}).get("scope_lines", [])).lower(); more = next(((n, h) for p, (n, h) in EXTRA.items() if re.search(p, text, re.I) and not re.search(p, agreed, re.I)), None)
     said = store.find("note", scope=s["scope"], client=s["client"], site=s["id"], rev_of=v["rev"])
     n = store.put("note", {"text": text.strip()[:2000], "site": s["id"], "section": section, "rev_of": v["rev"], "extra": more[0] if more else "", "hours": more[1] if more else 0, "status": "open"}, key=hashlib.sha1(f"{s['id']}{section}{v['rev']}{text.strip()}".encode()).hexdigest(), scope=s["scope"], client=s["client"], source="client", by="edith")
@@ -264,7 +264,7 @@ def project(client, scope="real", title="Homepage and visit request form", scope
 
 def papers(client, scope="real"):
     """proposal, two campaign emails, three posts and the invoice: all drafts, all built from the approved facts"""
-    p = next(iter(store.find("project", scope=scope, client=client, limit=1)), None) or project(client, scope); f = {k: v["value"] for k, v in (calls.client_brief(client, scope) or {"facts": {}})["facts"].items()}; firm = next(iter(store.find("company", scope=scope, slug=client, limit=1))); area = calls.listed(f.get("areas", [])) or f"[towns {firm['name']} works in]"; act = f.get("action") or "Get in touch"; w = dict(scope=scope, client=client, source=p["id"], by="edith")
+    p = calls.deal(client, scope) or project(client, scope); f = {k: v["value"] for k, v in (calls.client_brief(client, scope) or {"facts": {}})["facts"].items()}; firm = next(iter(store.find("company", scope=scope, slug=client, limit=1))); area = calls.listed(f.get("areas", [])) or f"[towns {firm['name']} works in]"; act = f.get("action") or "Get in touch"; w = dict(scope=scope, client=client, source=p["id"], by="edith")
     to = next((c["email"] for c in calls.contacts(scope) if c["email"] and c["company"] == firm["id"]), "")
     text = {"proposal": (to, f"{p['title']} for {firm['name']}", f"What you get\n- " + "\n- ".join(p["scope_lines"]) + f"\n- Service area on the page: {area}\n\nHow we know it is done\n- " + "\n- ".join(p["accept"]) + f"\n\nNot included\n- " + "\n- ".join(p["not_in"]) + f"\n\nPrice: ${p['price']:,}, {p['deposit_pct']}% to start, the rest at launch. Then ${p['monthly']} a month for care.\n{p['rounds']} rounds of changes are included. About {p['days']} days after the start payment."),
             "campaign-1": ("", f"{firm['name']} works in {area}", f"{firm['name']} takes on work in {area}.\n\n{act} on the website: it takes a minute.\n\n[Address and unsubscribe line go here]"), "campaign-2": ("", f"Is your home in {area}?", f"If you live in {area}, {firm['name']} can come and look.\n\n{act}: name, town and what you have in mind. That is all we need.\n\n[Address and unsubscribe line go here]"),

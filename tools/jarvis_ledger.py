@@ -2,10 +2,11 @@
     python3 tools/jarvis_ledger.py            run tests/catalog (py + cjs), write docs/os/queue/LEDGER.json and LEDGER.md
     python3 tools/jarvis_ledger.py --probe    say all 700 inputs to JARVIS in the invented world and list who answered (no AI): the baseline
 proven = its normal case and its hard case both pass; part = one of them; failing = a test exists and is red; open = no test yet; "needs" = docs/os/queue/needs.json {id: the one thing only the owner can do}"""
-import collections, io, json, pathlib, re, subprocess, sys, time, unittest
+import collections, concurrent.futures as futures, io, json, pathlib, re, subprocess, sys, time, unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, str(ROOT)); Q = ROOT / "docs/os/queue"; ID = re.compile(r"([JX]\d{2,3})_(normal|edge)")
 
-def results():
+def one(name):
+    """one test file, in a process of its own: they set clocks and folders"""
     R = {}
     class T(unittest.TextTestResult):
         def note(self, t, ok, why=""):
@@ -15,10 +16,17 @@ def results():
         def addFailure(self, t, e): super().addFailure(t, e); self.note(t, False, self._exc_info_to_string(e, t))
         def addError(self, t, e): super().addError(t, e); self.note(t, False, self._exc_info_to_string(e, t))
         def addSkip(self, t, r): super().addSkip(t, r); self.note(t, False, "skipped: " + r)
-    unittest.TextTestRunner(stream=io.StringIO(), resultclass=T).run(unittest.defaultTestLoader.discover(str(ROOT / "tests/catalog"), "test_*.py", str(ROOT)))
-    for f in sorted((ROOT / "tests/catalog").glob("test_*.cjs")):
-        out = subprocess.run(["node", str(f)], cwd=ROOT, capture_output=True, text=True, timeout=1500).stdout
-        for ok, i, k, w in re.findall(r"^\s*(PASS|FAIL) ([JX]\d{2,3}) (normal|edge)\b(.*)$", out, re.M): R.setdefault(i, {})[k] = {"ok": ok == "PASS", "test": f.name, **({"why": w.strip()} if ok == "FAIL" else {})}
+    unittest.TextTestRunner(stream=io.StringIO(), resultclass=T).run(unittest.defaultTestLoader.loadTestsFromName(name)); return R
+def page(f):
+    out = subprocess.run(["node", str(f)], cwd=ROOT, capture_output=True, text=True, timeout=1500).stdout; R = {}
+    for ok, i, k, w in re.findall(r"^\s*(PASS|FAIL) ([JX]\d{2,3}) (normal|edge)\b(.*)$", out, re.M): R.setdefault(i, {})[k] = {"ok": ok == "PASS", "test": f.name, **({"why": w.strip()} if ok == "FAIL" else {})}
+    return R
+def results():
+    py = lambda f: json.loads(subprocess.run([sys.executable, "-X", "utf8", __file__, "--one", f"tests.catalog.{f.stem}"], cwd=ROOT, capture_output=True, text=True, timeout=600).stdout.strip().split("\n")[-1] or "{}"); D, R = ROOT / "tests/catalog", {}
+    with futures.ThreadPoolExecutor(3) as x: L = list(x.map(py, sorted(D.glob("test_*.py"))))
+    with futures.ThreadPoolExecutor(2) as x: L += list(x.map(page, sorted(D.glob("test_*.cjs"))))
+    for q in L:
+        for i, v in q.items(): R.setdefault(i, {}).update(v)
     return R
 
 def state(r): return "open" if not r else "proven" if len(r) == 2 and all(x["ok"] for x in r.values()) else "part" if any(x["ok"] for x in r.values()) else "failing"
@@ -45,4 +53,4 @@ def probe():
         finally: t.doCleanups()
     print(dict(n))
 
-if __name__ == "__main__": probe() if "--probe" in sys.argv else main()
+if __name__ == "__main__": print(json.dumps(one(sys.argv[2]))) if "--one" in sys.argv else probe() if "--probe" in sys.argv else main()
