@@ -84,17 +84,20 @@ def failures(since=0):
         if l["at"] > since and l["level"] in ("warn", "error") and (d.get("tool") or l["level"] == "error") and d.get("kind") not in ("waiting", "which", "denied", "bad_input", "stopped") and (d.get("tool"), l["ref"]) not in seen: out.append({"tool": d.get("tool") or "", "kind": d.get("kind") or "failed", "why": l["what"], "at": l["at"], "ref": l["ref"], "n": l["n"], "args": {}, "agent": l["agent"]})
     return sorted(out, key=lambda x: x["at"])
 def core(why): return re.sub(r"\W+", " ", re.sub(r"[\w.+-]+@\S+|https?://\S+|(?:/[\w .-]+){2,}|\"[^\"]*\"|\b\w*\d\w*\b", " ", why.lower())).strip()[:90]
+def after(L):
+    """what a fault pulled down with it: the jobs it hit, and the steps that could not run because of it (they are no faults of their own)"""
+    M = [m for i in dict.fromkeys(x["ref"] for x in L if x["ref"]) if (m := store.get(i)) and m["kind"] == "mission"]; return {"hit": list(dict.fromkeys(m["title"] for m in M)), "after": sum(s["status"] == "skipped" for m in M for s in m["steps"])}
 def groups(F):
     """alike = the same tool, the same kind of fault and the same words without names and numbers; the same words from another tool are another fault"""
     G = {}; [G.setdefault((x["tool"], x["kind"], core(x["why"])), []).append(x) for x in F]
-    return sorted([{"tool": k[0], "kind": k[1], "title": f"{tools.TOOLS[k[0]]['say'] if k[0] in tools.TOOLS else k[0] or 'JARVIS itself'}: {L[-1]['why'][:140]}", "count": len(L), "days": len({day(x["at"]) for x in L}), "first": L[0]["at"], "last": L[-1]["at"], "refs": list(dict.fromkeys(x["ref"] for x in L if x["ref"]))[-10:], "runs": L} for k, L in G.items()], key=lambda g: (-g["count"], -g["last"]))
+    return sorted([{"tool": k[0], "kind": k[1], "title": f"{tools.TOOLS[k[0]]['say'] if k[0] in tools.TOOLS else k[0] or 'JARVIS itself'}: {L[-1]['why'][:140]}", "count": len(L), "days": len({day(x["at"]) for x in L}), "first": L[0]["at"], "last": L[-1]["at"], "refs": list(dict.fromkeys(x["ref"] for x in L if x["ref"]))[-10:], "runs": L, **after(L)} for k, L in G.items()], key=lambda g: (-g["count"], -g["last"]))
 
 
 @tool("failures_show", "Which failures keep coming back, alike ones together", ME, "read", {"days": {"type": "integer", "minimum": 1, "maximum": 365}}, hear=[r"^(?:which|what) (?:failures?|errors?|mistakes?|faults?|problems?) (?:keep|kept|keeps) (?:coming back|happening|returning|repeating)$", r"^group (?:the |my )?(?:recurring |repeated )(?:\w+ )?(?:failures?|errors?|faults?)$", r"^what keeps (?:failing|breaking|going wrong)$"])
 def failures_show(ctx, days=30):
     G = groups(failures(time.time() - days * 86400)); B = [g for g in G if g["count"] > 1]; twin = [g for g in G if any(o is not g and core(o["title"].split(": ", 1)[-1]) == core(g["title"].split(": ", 1)[-1]) for o in G)]
     if not G: return {"say": f"Nothing failed in the last {days} days.", "groups": [], "items": []}
-    return {"say": (f"{n_(len(B), 'failure')} came back in the last {days} days: " + "; ".join(f"{g['title']} ({g['count']} times on {n_(g['days'], 'day')}, last {day(g['last'])})" for g in B[:4]) + "." if B else f"No failure came back in the last {days} days; {n_(len(G), 'thing')} failed once.") + (f" {n_(len(twin), 'fault')} have the same words but come from different tools, so I count them apart." if twin else ""), "groups": G, "items": [m for g in B[:5] for r in g["refs"][-1:] if (m := store.get(r))]}
+    return {"say": (f"{n_(len(B), 'failure')} came back in the last {days} days: " + "; ".join(f"{g['title']} ({g['count']} times on {n_(g['days'], 'day')}, first {day(g['first'])}, last {day(g['last'])}" + (f"; it stopped {', '.join(g['hit'][:2])}" if g["hit"] else "") + (f" and {n_(g['after'], 'step')} after it" if g["after"] else "") + ")" for g in B[:4]) + "." if B else f"No failure came back in the last {days} days; {n_(len(G), 'thing')} failed once.") + (f" {n_(len(twin), 'fault')} have the same words but come from different tools, so I count them apart." if twin else ""), "groups": G, "items": [m for g in B[:5] for r in g["refs"][-1:] if (m := store.get(r))]}
 
 
 @tool("failure_test", "Keep the last failure as a test that can be run again; names and account numbers are taken out", ME, "write", {"what": T}, hear=[r"^(?:save|keep|store) (?:this|that|the last) (?:failure|error|mistake|fault|problem) as (?:a |an )?(?:test|example|case)$"])
