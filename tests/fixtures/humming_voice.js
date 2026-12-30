@@ -14,4 +14,4 @@ async function hum(ctx, o) {
   await ctx.route(/\/voices\/.*\.(wasm|pdn|plx3)(\?|$)/, (r) => r.abort());
   await ctx.route(/\/jarvis\/say-worker\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: worker({ pace: 0.05, big: false, fail: false, ...o }) }));
 }
-module.exports = { hum };
+module.exports = { hum, worker };

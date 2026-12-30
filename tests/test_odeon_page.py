@@ -36,6 +36,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from tests.humming import hum  # noqa: E402
 from tools import odeon_export as OX  # noqa: E402
 
 WEB = os.path.join(ROOT, "tools", "web_public")
@@ -230,12 +231,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
 
-SPEECH_STUB = """
-window.__spoken = [];
-const fake = { speaking: false, pending: false, cancel() {}, speak(u) { window.__spoken.push(u.text); }, getVoices() { return []; } };
-try { Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true }); } catch (e) {}
-if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = function (t) { this.text = t; };
-"""
 CC_WATCH = """
 window.__cc = [];
 document.addEventListener('DOMContentLoaded', () => {
@@ -293,7 +288,7 @@ def run_browser(fx, tj):
             for vw in ({"width": 390, "height": 844}, {"width": 844, "height": 390}):
                 tag = f"{vw['width']}x{vw['height']}"
                 ctx = br.new_context(viewport=vw, device_scale_factor=2, has_touch=True)
-                ctx.add_init_script(SPEECH_STUB)
+                hum(ctx)
                 ctx.add_init_script(CC_WATCH)
                 p = ctx.new_page()
                 errs = []
@@ -365,12 +360,12 @@ def run_browser(fx, tj):
                 p.click(".tick.k-entry")
                 st = p.evaluate("window.__odeon.state()")
                 check(f"d. {tag}: the entry tick jumps to 3 minutes before the fill", abs(st["T"] - (fx["entry"]["t"] - 180)) < 1, st["T"])
-                check(f"d. {tag}: speech is silent until the Narrate tap", p.evaluate("window.__spoken.length") == 0)
+                check(f"d. {tag}: speech is silent until the Narrate tap", p.evaluate("window.__said.length") == 0)
                 p.click("#narrate")
                 p.evaluate("window.__odeon.speed(5); window.__odeon.play()")
-                p.wait_for_function("window.__spoken.length > 0", timeout=90000)
+                p.wait_for_function("window.__said.length > 0", timeout=90000)
                 check(f"d. {tag}: after the tap the captions are spoken", p.get_attribute("#narrate", "aria-pressed") == "true"
-                      and p.evaluate("window.__spoken[0]").replace("C I S D", "CISD") in fx_texts + [fx_texts[-1]])
+                      and p.evaluate("window.__said[0]") in " ".join(fx_texts))
                 p.click("#narrate")
                 p.click("#scriptBtn")
                 shot(p, f"{tag}_6_script.png")
@@ -497,7 +492,7 @@ def look_checks(br, base, tj):
           and html.index('id="dock"') < html.index('id="strip"') < html.index('id="cc"') and os.path.isfile(os.path.join(OD, "strip.js")))
     trades = sorted(tj["trades"], key=lambda t: (t["entry"]["t"], t["id"]))
     ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, has_touch=False)
-    ctx.add_init_script(SPEECH_STUB)
+    hum(ctx)
     p = ctx.new_page()
     errs = []
     p.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))

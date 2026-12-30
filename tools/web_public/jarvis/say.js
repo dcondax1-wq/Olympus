@@ -48,6 +48,7 @@ const breaths = (s) => { const l = []; while (s.length > 240) { const h = s.slic
 export function settings() { const s = read(KEY); return { voice: VOICES[s.voice] ? s.voice : DEFAULT, speed: Math.max(0.75, Math.min(1.35, +s.speed || 1)), vol: s.vol > 0 && s.vol < 1 ? +s.vol : 1, sounds: s.sounds !== false, out: s.out || '', mic: s.mic || '' }; }
 export function set(x) { keep(KEY, { ...settings(), ...x }); if (x.voice) { for (const w of ['small', 'big']) if (eng[w].on) load(w); } if (x.out !== undefined) route(); if (gain) gain.gain.value = 1.25 * settings().vol; if (job && x.speed) job.speed(settings().speed); tell('jarvis:say', settings()); }
 export const isOn = () => safe(() => localStorage.getItem(OFF) !== 'off', true);
+export function turn(on) { safe(() => localStorage.setItem(OFF, on ? 'on' : 'off')); if (!on) stop(); return isOn(); }
 
 // ---------------------------------------------------------------- the two sizes of the voice, each in its own worker
 const eng = { small: { got: 0, of: 0, pace: 0 }, big: { got: 0, of: 0, pace: 0 } }, orders = new Map(); let nr = 0, readyP = null;

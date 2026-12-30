@@ -1,8 +1,8 @@
-// A conversation with JARVIS, without a look of its own (2026-12-25; his voice is say.js since 2026-12-30): jarvis-ask.js ("Keep talking") and super.js draw it.
+// A conversation with JARVIS, without a look of its own (2026-12-25; his voice is say.js since 2026-12-30): jarvis-ask.js ("Keep talking") draws it.
 //   import { createConversation } from './voice-mode.js';
-//   import { createTalker, createHearing, createLevels, createMic, wavOf, wordsFromAsk } from './voice-engines.js';
+//   import { createTalker, createHearing, createLevels, createMic, wavOf } from './voice-engines.js';
 //   const talk = createConversation({ talker: createTalker(), hearing: createHearing({ keys: () => ({ groq, gemini }) }), wavOf, createLevels, createMic,
-//     answer: (text, { signal }) => wordsFromAsk(() => J.ask(text)) });          // or a string, a reply { say | text, private, end }, or any iterator of words
+//     answer: (text, { signal }) => J.ask(text) });          // a string, a reply { say | text, private, end }, or any iterator of words
 //   button.onclick = () => talk.tap();        // ONE button, always inside the tap: starts, cuts in, sends now, or goes on after a call
 //   talk.end() · talk.submit('typed words') · talk.phase() · talk.active() · talk.stats()
 // Events on window:
