@@ -1224,6 +1224,25 @@ class LiveBot:
             pnl += int(a["qty"]) * (d * (xp - float(a["px"])) * _lit.PV - LIVE_COMM)
         return round(pnl, 2)
 
+    def _book_clock_exit(self, tr):
+        """The clock flatten (TIME SAFETY) wrote its exit row without a $ (the model still showed the position), so the trade counted as $0
+        on the eval (found 2026-12-29: the holiday of Sep 7 booked $0, not +$172.80). Once the strategy's own trade is complete, that row
+        gets its $: this account's fills when both are known, else the strategy's at the routed size. Only a row that carries no $ yet, only
+        that reason; sends nothing. Never raises."""
+        try:
+            r = next((r for r in reversed(self.ledger) if r.get("side") == "exit" and r.get("entry_t") == tr["entry_t"]), None)
+            if not r or r.get("reason") != "TIME SAFETY" or r.get("pnl") is not None or r.get("void") or self._entry_never_placed(tr["entry_t"]):
+                return
+            from . import hand_truth as _ht
+            q = int(r.get("qty") or 0) - self._adds_qty(tr["entry_t"])
+            if q <= 0:
+                return
+            pnl = self._routed_pnl(tr, q)
+            r["pnl"], r["pnl_basis"], r["exit_t"] = pnl, _ht.booked(self.adapter, tr["entry_t"], pnl)[1], tr.get("exit_t")
+            self._log("system", f"The close at the clock is booked: {pnl:+,.2f}")
+        except Exception as e:
+            self._note_error(f"clock exit not booked: {e.__class__.__name__}: {e}")
+
     def _add_qty(self, pos, an) -> int:
         """Micros for a scale-in add, as the backtest sizes it.
         Normal mode (the LIT rule, no eval caps): the model's add (engine/lit.py simulate_x + scale_trade, i.e. what run_x
@@ -4062,6 +4081,7 @@ class LiveBot:
                 if tr["entry_t"] in self._flattened:
                     self._log("system", f"Model exit {tr['exit_reason']} for the position already safety-flattened at the close - not sent again")
                     if ("entry", tr["entry_t"]) in self.seen:
+                        self._book_clock_exit(tr)
                         self._remember(tr, sym, note="safety/kill flattened before the model exit: broker fill may differ")
                     continue
                 routed = ("entry", tr["entry_t"]) in self.seen
