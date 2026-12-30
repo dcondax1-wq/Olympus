@@ -13,17 +13,16 @@
   .hs .hs-say .hs-line { font-size: clamp(38px, 4.2vw, 68px); line-height: 1.04; letter-spacing: -.034em; margin: 10px 0 14px !important; max-width: 11em; }
   .hs .hs-k { font-size: 17px; } .hs .hs-sub { font-size: 18px; }
 
-  /* one row: the next step, search, chart */
+  /* one row: the next step, search */
   html[data-hs="home"] .hs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
   .hs > .hs-hero, .hs > .ha-res, .hs > .ha-body { grid-column: 1 / -1; }
   .hs > .hs-next { grid-column: 1; margin: 20px 0 0 var(--hs-gut); padding: 14px 18px 14px 22px; min-height: 76px; }
   .hs > .ha-find { grid-column: 2; margin: 20px var(--hs-gut) 0 0; align-items: stretch; height: 76px; }
-  .hs .ha-find :is(.ha-box, .ha-chart) { height: auto; border-radius: var(--hs-r); }
-  .hs .ha-box { padding: 0 22px; } .hs .ha-chart { padding: 0 26px; }
+  .hs .ha-box { height: auto; border-radius: var(--hs-r); padding: 0 22px; }
 
-  /* tiles: Trading wide, six around it, no gap left */
-  html[data-hs="home"] .hs-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 236px; gap: 16px; }
-  .hs .hs-tile, .hs .hs-tile[data-id="trading"] { aspect-ratio: auto; padding: 20px; }
+  /* tiles: Trading wide, eight around it, no gap left (a tablet: 4 + 4 under it; a computer: two rows of five, Trading takes two) */
+  html[data-hs="home"] .hs-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 216px; gap: 16px; }
+  .hs .hs-tile, .hs .hs-tile[data-id="trading"] { aspect-ratio: auto; padding: 18px; }
   .hs .hs-tile b { font-size: 22px; }
   .hs .ha-places { padding-top: 16px !important; }
 
@@ -55,13 +54,13 @@
   .hs .hs-say { width: auto; right: var(--hs-gut); bottom: 32px; }
 }
 @media (min-width: 1000px) {
-  html[data-hs="home"] .hs-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(216px, 17.5vw, 300px); }
+  html[data-hs="home"] .hs-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: clamp(220px, 18.5vw, 320px); }
   .hs .hs-tile[data-id="trading"] { grid-column: span 2; }
 }
 /* a mouse gets an answer: the picture leans in. Only transform moves */
 @media (min-width: 700px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
   .hs-tile > :is(img, video, canvas) { transition: transform .5s var(--hs-ease), opacity .4s linear; }
   .hs-tile:hover > :is(img, video, canvas) { transform: scale(1.045); }
-  .hs .hs-next:hover, .hs .ha-chart:hover { filter: brightness(1.08); }
+  .hs .hs-next:hover { filter: brightness(1.08); }
   .hs-row:is(a):hover b, :is(.hs-fold, .ha-grp) > summary:hover { color: var(--hs-acc); }
 }

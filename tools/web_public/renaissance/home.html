@@ -14,7 +14,7 @@
 <script src="fullscreen.js?v=10" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="Olympus Home: the summit, today in one sentence, the one next thing, then your seven places (Trading, Data, JARVIS, Planner, Money, Agency, Personal) as living pictures, each with one real fact.">
+<meta name="description" content="Olympus Home: the summit, today in one sentence, the one next thing, then your nine places (Trading, Chart, Data, JARVIS, Obsidian, Planner, Money, Agency, Personal) as living pictures, each with one real fact.">
 <title>Olympus HQ</title>
 <link rel="preload" as="image" type="image/webp" href="assets/hs-home-peak.webp?v=1" media="not all and (min-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="preload" as="image" type="image/webp" href="assets/hs-home-peak-wide.webp?v=1" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
@@ -40,8 +40,8 @@ html.forge-on::after{display:none!important}
 </head>
 <!-- HOME = THE MOUNTAIN (owner 2026-12-25 "Put Mountain live", his pick of four; before: the wallet of seven cards, 12-19). The opening film does
      not end, it becomes the page (12-27: 'Sixteen million'): its last picture, the real mountain at first light, stays on top with the wind still
-     blowing snow off the summit, and today is said over it in one sentence. Then the ONE next thing, search + chart, the bot light, and the
-     seven places as living pictures cut from their own films, each with one real fact. Every page of rooms.js sits in the folds below.
+     blowing snow off the summit, and today is said over it in one sentence. Then the ONE next thing, search, the bot light, and the
+     nine places (12-30: + Chart and Obsidian) as living pictures cut from their own films, each with one real fact. Every page of rooms.js sits in the folds below.
      home.html#data opens Data's fold. home-a.js / home-a.css; pictures: tools/films/home_a. -->
 <body data-page="home">
 <div id="forge" hidden aria-hidden="true"><video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><img alt="" decoding="async"></div>
@@ -61,11 +61,10 @@ html.forge-on::after{display:none!important}
     <label class="ha-box"><svg class="ha-i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
       <span class="ha-sr">Find anything</span>
       <input id="wfind" type="search" placeholder="Find anything" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="wres"></label>
-    <a class="hs-btn ha-chart" id="wchart" href="livechart.html" aria-label="Chart: open the live chart"><svg class="ha-i" aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 19.5h17M4.5 15 9 10l4 3.5L19.5 6M15.5 6h4v4"/></svg>Chart</a>
   </div>
   <div class="ha-res" id="wres" hidden aria-live="polite"></div>
   <div class="ha-body">
-    <section class="hs-sec ha-places" aria-labelledby="haP"><h2 class="ha-sr" id="haP">Your seven places</h2>
+    <section class="hs-sec ha-places" aria-labelledby="haP"><h2 class="ha-sr" id="haP">Your nine places</h2>
       <div class="hs-tiles" id="wstack"></div>
     </section>
     <section class="hs-sec" id="haYou" hidden aria-labelledby="haYouT"><div class="hs-h"><h2 id="haYouT">Waiting on you</h2><span class="hs-quiet" id="haYouN"></span></div><div id="haYouL"></div><p class="ha-sr" id="haYouS" role="status"></p></section>

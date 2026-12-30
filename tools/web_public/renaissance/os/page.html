@@ -6,15 +6,21 @@
 <title>Olympus</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="os.css?v=1">
+<style>#back{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-14px 0 6px -6px;padding-right:14px;color:var(--ink2);font-size:17px;font-weight:500;text-decoration:none}#back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.in-note .one h1{font-size:clamp(28px,7.4vw,40px);line-height:1.1;letter-spacing:-.03em;margin-bottom:20px;overflow-wrap:anywhere;padding-right:52px}</style>
 </head>
 <!-- ?p=today | connections | clean | videos | obsidian | remote : one screen of the core, os/<p>.js, mount(el, OS) -->
 <body class="room e">
-<main class="one"><h1 id="name"></h1><div id="desk"></div></main>
+<main class="one"><a id="back" href="../home.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg><span>Home</span></a><h1 id="name"></h1><div id="desk"></div></main>
 <script type="module">
 const P = { today: 'Today', connections: 'Connections', clean: 'Clean-up', videos: 'Videos', obsidian: 'Obsidian', remote: 'Phone and Mac' }, p = new URLSearchParams(location.search).get('p'), id = p in P ? p : 'today', d = document.getElementById('desk');
 document.title = document.getElementById('name').textContent = P[id];
+/* one way back on every phone page (an app on the Home Screen has no browser arrow): out of a note to where he was, else Home. Inside the desk its own bar does that */
+const back = document.getElementById('back'); let deep = 0; back.hidden = window.top !== window;
+const label = () => { back.lastChild.textContent = location.hash ? 'Back' : 'Home'; }; label(); addEventListener('hashchange', label);
+addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && id === 'obsidian') deep++; });
+back.addEventListener('click', (e) => { if (!location.hash) return; e.preventDefault(); if (deep > 0) { deep--; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); dispatchEvent(new Event('hashchange')); } });
 const phone = () => (window.OlyJournal ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'journal.js?v=2'; s.onload = ok; s.onerror = no; document.head.append(s); }));          // the notes work on a phone too
-if (id === 'obsidian') phone().then(() => import('./obsidian.js?v=1')).then((m) => m.mount(d, window.OS)).catch(() => { d.textContent = 'This screen did not load. Open it once more.'; });
+if (id === 'obsidian') phone().then(() => import('./obsidian.js?v=2')).then((m) => m.mount(d, window.OS)).catch(() => { d.textContent = 'This screen did not load. Open it once more.'; });
 else if (id === 'remote') import('./remote-ui.js?v=6').then((m) => m.mount(d, window.OS)).catch(() => { d.textContent = 'This screen did not load. Open it once more.'; });
 else if (!window.OS) d.textContent = 'This page works on your computer. Open Olympus there.';
 else import(`./${id}.js?v=1`).then((m) => m.mount(d, OS)).catch(() => { d.textContent = 'This screen is not on this computer yet.'; });

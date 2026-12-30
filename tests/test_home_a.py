@@ -3,7 +3,7 @@
     python -X utf8 -m tests.test_home_a            (--static: no browser)
 a. static: the hooks other code binds to, the pictures' sizes, only links to pages that exist, the first picture is preloaded
 b. node: the sentence of the day (sayLine) and the next thing (nowLine): a trade, a payout, the 7-day rule with the bot on / unknown / PC off, paused, closed
-c. browser 402 x 874: seven picture tiles with one fact each, one video at a time, 44 px taps, no sideways scroll at 320 / 402 / 768 / 1280, light + dark,
+c. browser 402 x 874: nine picture tiles with one fact each, one video at a time, 44 px taps, no sideways scroll at 320 / 402 / 768 / 1280, light + dark,
    find, folds by address, 'since you last looked', reduced motion, the opening film hands over and leaves nothing hidden, no page error
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
 REN = os.path.join(WEB, "renaissance")
-IDS = ["trading", "data", "jarvis", "planner", "money", "agency", "personal"]
+IDS = ["trading", "chart", "data", "jarvis", "obsidian", "planner", "money", "agency", "personal"]
 FAILS: list = []
 
 
@@ -35,8 +35,8 @@ def text(p):
 
 def static():
     h, js = text("home.html"), text("home-a.js")
-    miss = [i for i in ("wname", "wdate", "wnow", "wfind", "wres", "wchart", "wstack", "wall", "walln", "pfcard", "pfcLine", "pfcSpark", "pfcTrack", "forge") if f'id="{i}"' not in h]
-    check("a. every hook of the old Home is on the page (name, date, next thing, find, chart, tiles, every page, Spider Picks, the film)", not miss and "data-botlight" in h, miss)
+    miss = [i for i in ("wname", "wdate", "wnow", "wfind", "wres", "wstack", "wall", "walln", "pfcard", "pfcLine", "pfcSpark", "pfcTrack", "forge") if f'id="{i}"' not in h]
+    check("a. every hook of the old Home is on the page (name, date, next thing, find, tiles, every page, Spider Picks, the film)", not miss and "data-botlight" in h, miss)
     refs = {r.split("#")[0].split("?")[0] for r in re.findall(r"(?:href|src)[=:] ?[\"']([^\"'#:$]+\.(?:html|css|js|webp)[^\"']*)", h + js)}
     gone = [r for r in sorted(refs) if not os.path.exists(os.path.normpath(os.path.join(REN, r)))]
     check(f"a. all {len(refs)} files and pages it names exist", len(refs) > 20 and not gone, gone)

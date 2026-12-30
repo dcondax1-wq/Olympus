@@ -53,8 +53,8 @@ def main():
           and "Picks can lose money \u00b7 every pick has a stop" in h and "not advice" not in h
           and 'src="portfolio.js' in h and "serif" not in rd("tools/web_public/renaissance/portfolio.css").replace("sans-serif", "").replace("no serif", ""))
     check("c. portfolio.js / pfcard.js: text as text (no innerHTML), only local data", "innerHTML" not in js + pc and not re.search(r"https?://", (js + pc).replace("http://www.w3.org/2000/svg", "")))
-    check("c. Home: the Chart button -> livechart.html beside Find anything; the Spider Picks card -> portfolio.html with the risk line",
-          'id="wchart" href="livechart.html"' in home and 'id="pfcard" href="portfolio.html"' in home
+    check("c. Home: the Chart box -> livechart.html; the Spider Picks card -> portfolio.html with the risk line",
+          "chart: { name: 'Chart', href: 'livechart.html' }" in rd("tools/web_public/renaissance/home-a.js") and 'id="pfcard" href="portfolio.html"' in home
           and "Picks can lose money. Every pick has a stop." in home and ">Spider Picks<" in home and 'src="pfcard.js' in home)
     rooms = rd("tools/web_public/renaissance/rooms.js")
     check("c. rooms.js: Spider Picks in Money, Live chart -> livechart.html, Order flow chart -> ../nq/terminal.html", '"href": "portfolio.html"' in rooms and '"t": "Live chart"' in rooms and '"t": "Order flow chart"' in rooms and "index.html#chartCard" not in rooms)
