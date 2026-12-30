@@ -9,7 +9,7 @@ h1, h2, p, ul { margin: 0; padding: 0; } button, input, select { font: inherit; 
 .top { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 4px) 8px 4px; background: var(--bg); }
 .top h1 { text-align: center; font-size: 17px; font-weight: 600; } .ic { display: grid; place-items: center; width: 48px; height: 48px; color: inherit; }
 svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-main { max-width: 1120px; margin: 0 auto; padding: 8px 20px 0; display: grid; gap: 48px; }
+main { max-width: 1120px; margin: 0 auto; padding: 8px 20px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
 h2 { font-size: 28px; line-height: 1.15; letter-spacing: -.02em; font-weight: 650; } .sub, .note, small { color: var(--ink2); font-size: 15px; } .sub { min-height: 1.45em; margin-top: 4px; } .note { margin-top: 12px; } .note:empty { margin: 0; } .num { font-variant-numeric: tabular-nums; }
 .one { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
 .who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 8px 0; border: 0; background: none; text-align: left; } .who span { min-width: 0; } .who b { display: block; font-size: 20px; font-weight: 600; } .who small { display: block; }
@@ -24,5 +24,5 @@ select, #txt { flex: 1 1 100%; min-width: 0; height: 48px; padding: 0 12px; bord
 form { padding-top: 16px; } form label { display: block; margin-bottom: 8px; font-weight: 600; } form div { display: flex; gap: 8px; } #txt { flex-basis: 0; }
 summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 600; list-style: none; } summary::-webkit-details-marker { display: none; } summary::after { content: "+"; font-size: 24px; font-weight: 400; color: var(--acc); } details[open] summary::after { content: "\2212"; }
 details li { list-style: none; padding: 8px 0; color: var(--ink2); } details li b { color: var(--ink); font-weight: 600; }
-@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; gap: 56px 80px; padding: 32px 48px 0; } h2 { font-size: 34px; } }
+@media (min-width: 900px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 80px; padding: 32px 48px 0; } h2 { font-size: 34px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

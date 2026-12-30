@@ -154,7 +154,7 @@ def missing():
 clock_ = lambda d, s: dt.datetime.combine(d, dt.time.fromisoformat(s)).astimezone().timestamp()
 def free(minutes, days=7, start="09:00", end="18:00", weekend=False, gap=0, rules=True):
     now, out = _now(), []; ev = [(C.epoch(e["start"]) - gap * 60, C.epoch(e["end"]) + gap * 60) for e in between(now - dt.timedelta(1), now + dt.timedelta(days + 1)) if e["busy"] and not e["day"]]
-    if rules: ev += [(clock_(now.date() + dt.timedelta(i), r["from"]), clock_(now.date() + dt.timedelta(i), r["to"])) for r in store.find("rule", scope="real", about="calendar", on=True) for i in range(days)]       # "keep the morning clear"
+    if rules: ev += [(clock_(now.date() + dt.timedelta(i), r["from"]), clock_(now.date() + dt.timedelta(i), r["to"])) for r in store.find("rule", scope="real", about="calendar", on=True) for i in range(days) if r.get("dow") in (None, (now.date() + dt.timedelta(i)).weekday())]       # "keep the morning clear"
     clock = clock_
     for i in range(days):
         d = now.date() + dt.timedelta(i)
