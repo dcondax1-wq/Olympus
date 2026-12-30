@@ -1,5 +1,5 @@
 """Tasks, notes, memory, missions, schedules and the morning brief: the tools all three agents share."""
-import datetime as dt, re
+import datetime as dt, os, re, sys
 from . import context, missions, store, tools, when as clock
 from .tools import Refused, tool
 
@@ -154,26 +154,42 @@ def update_write(ctx, about=None):
 
 @tool("morning_brief", "Write the morning report", "Missions and memory", "write", {"hours": {"type": "integer", "minimum": 1, "maximum": 168}}, hear=[r"^(?:(?:give|show|write|read|make|get|run)(?: me)? )?(?:the |my |a )?(?:morning|daily) (?:report|brief(?:ing)?)\b", r"^brief me\b(?! on)"])
 def morning_brief(ctx, hours=16):
-    """only what is in the records: finished, waiting for you, stuck, found, today, and what each agent says"""
-    now = dt.datetime.now(); since = now.timestamp() - hours * 3600; M = [m for m in store.find("mission", scope="real", limit=200) if m["at"] > since and m["id"] != ctx["mission"]]; out = []
-    def part(title, lines): out.extend(["", f"## {title}", *[f"- {l}" for l in lines]] if lines else [])
-    if own := store.get(ctx["mission"] or ""): part(own["title"], missions.story({**own, "steps": [s for s in own["steps"] if s["id"] != ctx["step"]]}))
-    if own and own.get("late", 0) > 1: out.extend(["", f"{own['late']} reports were missed while the computer was off or asleep. This is one report for all of them, with what is true now."])
-    held = [l["what"] for l in store.logs(limit=500) if l["level"] == "held" and l["at"] > max(since, (store.meta("notices") or {}).get("sent") or 0)]; part("While it was quiet", list(dict.fromkeys(held))[:12])
-    part("Needs you", [f"{a['say']} ({a['tool']})" for a in store.find("approval", status="waiting")])
-    part("Done", [m["title"] for m in M if m["status"] == "done"])
-    part("Stuck or missing", [f"{m['title']}: {s['why']}" for m in M if m["status"] in ("partly", "failed", "waiting") for s in m["steps"] if s["status"] in ("failed", "waiting", "skipped") and s["why"]])
-    part("Found", [f"{o['title']}: {o.get('pay', 'pay not stated')}. {o.get('link', '')}" for o in store.find("opportunity", scope="real", limit=5) if o["at"] > since])
-    part("Drafts to read", [f"{d.get('title') or d.get('subject')}" for d in store.find("draft", scope="real", limit=10) if d["at"] > since])
-    day = tools.call("day_brief", {}, ctx["agent"], ctx["mission"]) if "day_brief" in tools.TOOLS else {}; gaps = day.get("gaps") or []; rows = day.get("rows") or []
-    part("Appointments today", [f"{r['title']}, {r['why']}" for r in sorted((r for r in rows if r["kind"] == "event"), key=lambda r: r["when"])]); part("Mail that waits for you", [f"{r['title']}: {r['why']}" for r in rows if r["kind"] == "thread"])
-    part("Could not be read: this part of the report is missing, not empty", gaps)
-    part("To do", [f"{t['title']}{', ' + plain(t['due']) if t.get('due') else ''}" for t in task_list(ctx)["items"][:8]])
-    for who, name in (("FRIDAY, trading", "friday_brief"), ("EDITH, agency", "edith_brief")):
-        if name in tools.TOOLS: r = tools.call(name, {}, ctx["agent"], ctx["mission"]); part(who, [r["say"], *[f"{i['title']}: {i.get('state', '')}" for i in r.get("items", [])[:5]]])
-    u = missions.spent(); part("Used today", [f"{u['calls']} tool runs, {u['ai']} AI questions, ${u['usd']:.2f}"])
-    text = f"# Morning report, {store.nice(now, '%A %B %d')}\n" + ("\n".join(out) if out else "\nNothing ran and nothing is waiting."); b = store.put("brief", {"title": f"Morning report {now:%Y-%m-%d}", "text": text}, key=f"{now:%Y-%m-%d}", by=ctx["agent"])
-    f = store.home() / "reports"; f.mkdir(exist_ok=True); (f / f"{now:%Y-%m-%d}.md").write_text(text); n = len(store.find("approval", status="waiting")); return {"say": f"Your report is ready. " + (f"{n} thing{'s' * (n != 1)} need{'s' * (n == 1)} you." if n else "" if gaps else "Nothing waits for you.") + (f" Careful: {' '.join(gaps)}" if gaps else ""), "gaps": gaps, "brief": b["id"], "text": text}
+    """only what is in the records: what needs him, what is not finished, finished, found, today, what each agent says, what runs next. `rows` is the same report line by line, each with the record it opens"""
+    GOING = (*missions.OPEN, "paused"); now = dt.datetime.now(); since = now.timestamp() - hours * 3600; A_ = [m for m in store.find("mission", scope="real", limit=300) if m["id"] != ctx["mission"]]; M = [m for m in A_ if m["at"] > since or m["status"] in GOING]; out, rows = [], []
+    def part(title, lines, state=""):
+        L = [l if isinstance(l, tuple) else (l, None) for l in lines]
+        if L: out.extend(["", f"## {title}", *[f"- {l}" for l, _ in L]]); rows.append({"title": title, "state": state, "lines": [{"text": l, **(r or {})} for l, r in L]})
+    to = lambda r, **m: {"id": r["id"], "kind": r["kind"], **m}
+    if own := store.get(ctx["mission"] or ""): part(own["title"], [(l, to(own)) for l in missions.story({**own, "steps": [s for s in own["steps"] if s["id"] != ctx["step"]]})])
+    if own and own.get("late", 0) > 1: late = f"{own['late']} reports were missed while the computer was off or asleep. This is one report for all of them, with what is true now."; out.extend(["", late]); rows.append({"title": "", "state": "", "lines": [{"text": late}]})
+    held = {l["what"]: l["ref"] for l in store.logs(limit=500) if l["level"] == "held" and l["at"] > max(since, (store.meta("notices") or {}).get("sent") or 0)}; part("While it was quiet", [(w, to(r)) if (r := store.get(ref or "")) else w for w, ref in list(held.items())[:12]])
+    part("Needs you", [(a["say"], to(a)) for a in store.find("approval", status="waiting")], "you")
+    said = lambda m: next((s["why"] for s in m["steps"] if s["status"] in ("failed", "waiting", "skipped") and s["why"]), ""); far = lambda m: f"{sum(s['status'] == 'done' for s in m['steps'])} of {len(m['steps'])} steps done"
+    part("Stuck or missing", [(f"{m['title']}: {s['why']}", to(m, step=s["id"], state=s["status"])) for m in M if m["status"] in ("partly", "failed", "waiting") for s in m["steps"] if s["status"] in ("failed", "waiting", "skipped") and s["why"]], "bad")
+    part("Not finished yet", [(f"{m['title']}: {far(m)}, {'paused' if m['status'] == 'paused' else 'it goes on by itself'}" + next((f". {s['why']}" for s in m["steps"] if s["status"] in ("todo", "running") and s.get("why")), ""), to(m)) for m in M if m["status"] in GOING and not (m["status"] == "waiting" and said(m))], "open")
+    part("Done", [(m["title"], to(m)) for m in M if m["status"] == "done"], "done")
+    part("Found", [(f"{o['title']}: {o.get('pay', 'pay not stated')}. {o.get('link', '')}", to(o)) for o in store.find("opportunity", scope="real", limit=5) if o["at"] > since])
+    part("Drafts to read", [(f"{d.get('title') or d.get('subject')}", to(d)) for d in store.find("draft", scope="real", limit=10) if d["at"] > since])
+    day = tools.call("day_brief", {}, ctx["agent"], ctx["mission"]) if "day_brief" in tools.TOOLS else {}; gaps = day.get("gaps") or []; D = day.get("rows") or []; of = lambda r: {"id": r["from"], "kind": r["kind"]}
+    part("Appointments today", [(f"{r['title']}, {r['why']}", of(r)) for r in sorted((r for r in D if r["kind"] == "event"), key=lambda r: r["when"])]); part("Mail that waits for you", [(f"{r['title']}: {r['why']}", of(r)) for r in D if r["kind"] == "thread"])
+    who = [(n, tools.call(t, {}, ctx["agent"], ctx["mission"]), room) for n, t, room in (("FRIDAY, trading", "friday_brief", "trading"), ("EDITH, agency", "edith_brief", "agency")) if t in tools.TOOLS]; gaps = [*gaps, *[f"{n.split(',')[0]} could not answer: {'its own report broke on a record it did not expect.' if ' failed: ' in r['say'] else r['say']}" for n, r, _ in who if not r["ok"]]]
+    part("Could not be read: this part of the report is missing, not empty", [(g, {"tool": "connection_list"}) for g in gaps], "bad")
+    part("To do", [(f"{t['title']}{', ' + plain(t['due']) if t.get('due') else ''}", to(t)) for t in task_list(ctx)["items"][:8]])
+    for n, r, room in who:
+        if r["ok"]: part(n, [(r["say"], {"room": room}), *[(f"{i['title']}: {i.get('state', '')}", to(x) if (x := store.get(i.get("id") or "")) else {"ids": [{"id": x["id"], "kind": x["kind"], "title": missions.name(x)} for x in map(store.get, i["evidence"][:12]) if x]} if isinstance(i.get("evidence"), list) and i["evidence"] else {"room": room}) for i in r.get("items", [])[:5]]])
+    S = sorted((x for x in ((missions.coming(s["when"]), s) for s in store.find("schedule", limit=300) if s["on"] and not s.get("hidden")) if x[0]), key=lambda x: x[0]); soon = lambda t: ("today" if (d := dt.datetime.fromtimestamp(t)).date() == now.date() else "tomorrow" if d.date() == now.date() + dt.timedelta(1) else store.nice(d, "%A")) + f" at {store.nice(d, '%I:%M %p')}"
+    stay = stays(); part("What runs next by itself", [*[(f"{s['title'].rstrip('.')}, {soon(t)}", to(s)) for t, s in S[:3]], stay["say"]] if S else [f"Nothing is planned. {stay['say']}"])
+    u = missions.spent(); part("Used today", [(f"{u['calls']} tool runs, {u['ai']} AI questions, ${u['usd']:.2f}", {"tool": "cost_lines"})])
+    text = f"# Morning report, {store.nice(now, '%A %B %d')}\n" + ("\n".join(out) if out else "\nNothing ran and nothing is waiting."); b = store.put("brief", {"title": f"Morning report {now:%Y-%m-%d}", "text": text, "rows": rows}, key=f"{now:%Y-%m-%d}", by=ctx["agent"])
+    f = store.home() / "reports"; f.mkdir(exist_ok=True); (f / f"{now:%Y-%m-%d}.md").write_text(text); n = len(store.find("approval", status="waiting")); open_ = sum(m["status"] in (*GOING, "partly", "failed") for m in M)
+    return {"say": f"Your report is ready. " + (f"{n} thing{'s' * (n != 1)} need{'s' * (n == 1)} you." if n else "" if gaps or open_ else "Nothing waits for you.") + (f" {open_} job{'s' * (open_ != 1)} {'is' if open_ == 1 else 'are'} not finished." if open_ else "") + (f" Careful: {' '.join(gaps)}" if gaps else ""), "gaps": gaps, "brief": b["id"], "text": text, "rows": rows, "stays": stay["on"]}
+
+
+def stays():
+    """does it go on when the window is closed? {"on": True | False | None, "say"}: None = it runs, but nobody starts it again"""
+    if sys.platform == "emscripten": return {"on": False, "say": "On this phone I work only while this page is open. What was missed runs once when you open it again."}
+    if "olympus" in os.environ.get("XPC_SERVICE_NAME", "") or os.environ.get("OLYMPUS_KEPT"): return {"on": True, "say": "It runs with the window closed and starts by itself when you sign in. While the computer sleeps or is off nothing runs; what was missed runs once after that."}
+    return {"on": None, "say": "Closing the window does not stop it. It was started by hand, so after a restart of the computer somebody has to start it again."}
 
 
 DEFAULTS = [("Morning report", "morning_brief", {"every": "day", "at": "06:00"}, "jarvis"), ("Trading check", "friday_check", {"every": "day", "at": "05:30"}, "friday"), ("Agency day", "agency_day", {"every": "day", "at": "05:00"}, "edith")]
