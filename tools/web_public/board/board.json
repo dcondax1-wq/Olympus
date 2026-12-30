@@ -1,13 +1,13 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1798509654,
+ "t": 1798595937,
  "src": "cloud",
  "pc": {
-  "t": null,
-  "age_s": null,
-  "via": "",
-  "stale": true
+  "t": 1798595436,
+  "age_s": 501,
+  "via": "ntfy",
+  "stale": false
  },
  "accounts": [
   {
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 61477
+   "age_s": 147760
   },
   {
    "key": "atlas",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 61477
+   "age_s": 147760
   },
   {
    "key": "rapid1",
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 61477
+   "age_s": 147760
   },
   {
    "key": "rapid2",
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 61477
+   "age_s": 147760
   },
   {
    "key": "fresh25",
@@ -129,16 +129,51 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 61477
+   "age_s": 147760
   }
  ],
  "events": [
+  {
+   "id": "70e36a9883ef",
+   "t": 1798592347,
+   "kind": "bot_stopped",
+   "text": "Bot stopped",
+   "src": "bot"
+  },
+  {
+   "id": "f1b27bdb36f2",
+   "t": 1798592198,
+   "kind": "bot_started",
+   "text": "Bot running (PC server started)",
+   "src": "bot"
+  },
+  {
+   "id": "a0d20de6860d",
+   "t": 1798592174,
+   "kind": "self_heal",
+   "text": "PC posts were silent 03:56-19:56 ET (2399 min, ok): ran the report again",
+   "src": "bot"
+  },
+  {
+   "id": "2323300eb025",
+   "t": 1798502811,
+   "kind": "claude_note",
+   "text": "Owner Mon 12-28 ~7:05 PM ET: yes, all 5 accounts did trade today (second time he says it;",
+   "src": "bot"
+  },
   {
    "id": "13271da0790c",
    "t": 1798502811,
    "kind": "claude_note",
    "text": "Owner Mon 12-28 ~7:05 PM ET: yes, all 5 accounts did trade today (second time he says it; the PC has not confirmed it yet). 7-day clocks: next last day Mon Jan 4.",
    "src": "claude"
+  },
+  {
+   "id": "67f937cc9f15",
+   "t": 1798475116,
+   "kind": "claude_note",
+   "text": "Owner Mon 12-28 ~11:17 ET: all 5 accounts were traded by hand today (his words, not yet co",
+   "src": "bot"
   },
   {
    "id": "5d00d6a3fc12",
@@ -435,10 +470,11 @@
  ],
  "open_notes": [],
  "waiting": [
-  "Turn the PC and the bot back on (by Thu Dec 31, 2:45 PM ET): On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays paused)",
+  "Turn the PC and the bot back on (by Thu Dec 31, 2:45 PM ET): PC on, NinjaTrader logged in, then double-click START_BOT.bat (keep-alive only, trading stays paused)",
   "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
   "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
  ],
  "plan_updated": "2026-12-18",
+ "bot_stopped": "bot stopped: paper numbers",
  "about": "The Board: what the bot, the owner and Claude know. Privacy-safe copy (python tools/board.py publish)."
 }

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "asof": "2026-12-28T22:01:37-05:00",
+ "asof": "2026-12-29T21:12:42-05:00",
  "total": 1585,
  "areas": [
   {
@@ -13,13 +13,13 @@
    "id": "trading",
    "label": "Trading",
    "n": 1026,
-   "new7": 9
+   "new7": 7
   },
   {
    "id": "research",
    "label": "Research",
    "n": 448,
-   "new7": 60
+   "new7": 68
   },
   {
    "id": "business",
@@ -42,6 +42,24 @@
    "day": "2026-12-29"
   },
   {
+   "area": "markets",
+   "text": "Gamma is positive (+4.0 bn), 8 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 391 to 628 points.",
+   "from": "Data hub: Gamma field",
+   "day": "2026-12-29"
+  },
+  {
+   "area": "markets",
+   "text": "Yield curve normal: 10-year minus 2-year is +0.22 points.",
+   "from": "Scout: Yields",
+   "day": "2026-12-29"
+  },
+  {
+   "area": "markets",
+   "text": "This week NQ went up 2.6%, and its days ran 0.7x as wide as the 60-day normal (559 points a day).",
+   "from": "Scout: NQ",
+   "day": "2026-12-29"
+  },
+  {
    "area": "research",
    "text": "The finder loop logged 8 entries: 4 fixed, 1 new idea.",
    "from": "Finder loop ledger",
@@ -55,20 +73,14 @@
   },
   {
    "area": "markets",
-   "text": "Gamma is positive (+4.7 bn), 7 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 366 to 608 points.",
-   "from": "Data hub: Gamma field",
+   "text": "Dealers lean lower: 28,057.25 (equal lows (stops)) is the most likely visit at 53%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject about 45% of the time.",
+   "from": "Data hub: Liquidity map",
    "day": "2026-12-28"
   },
   {
    "area": "markets",
    "text": "The bot's memory finds the past trades most like today's, but it does NOT pick winners: in honest walk-forward tests the twins' average did not rank the live strategy or the second strategy trades, so read it as...",
    "from": "Data hub: Twins (trade memory)",
-   "day": "2026-12-28"
-  },
-  {
-   "area": "markets",
-   "text": "Yield curve normal: 10-year minus 2-year is +0.19 points.",
-   "from": "Scout: Yields",
    "day": "2026-12-28"
   },
   {
@@ -85,25 +97,13 @@
   },
   {
    "area": "markets",
-   "text": "Dealers lean lower: 27,882.75 (4h fair-value gap) is the most likely visit at 49%, 28,283 the other way at 48%. Distance and volatility decide it, not the level type. No level reliably stops price: first touches reject...",
-   "from": "Data hub: Liquidity map",
-   "day": "2026-12-23"
-  },
-  {
-   "area": "markets",
-   "text": "The 5 look-alike days were mixed (2 up, 2 down, 1 flat) the next session; their calls have been right 51% of the time, about a coin flip, so context only.",
+   "text": "The 5 look-alike days were mixed (2 up, 1 down, 2 flat) the next session; their calls have been right 51% of the time, about a coin flip, so context only.",
    "from": "Data hub: Twin days",
-   "day": "2026-12-23"
+   "day": "2026-12-24"
   },
   {
    "area": "markets",
-   "text": "This week NQ went up 7.0%, and its days ran 1.1x as wide as the 60-day normal (781 points a day).",
-   "from": "Scout: NQ",
-   "day": "2026-12-22"
-  },
-  {
-   "area": "markets",
-   "text": "Equity put/call 5-day average 0.59: higher than 43% of the last 120 days (normal).",
+   "text": "Equity put/call 5-day average 0.53: higher than 14% of the last 120 days (calm).",
    "from": "Scout: PUT/CALL",
    "day": "2026-12-20"
   }
@@ -111,16 +111,16 @@
  "lessons": [
   {
    "text": "It never worked: less than +0.5R in our favour before the stop. 196 of the 2026 losing trades had this reason.",
-   "day": "2026-12-28"
+   "day": "2026-12-29"
   },
   {
    "text": "It worked (+0.5R or more), then turned and lost. 85 of the 2026 losing trades had this reason.",
-   "day": "2026-12-28"
+   "day": "2026-12-29"
   },
   {
    "text": "Late: the day had already moved 1 daily ATR or more before the entry. 81 of the 2026 losing trades had this reason.",
-   "day": "2026-12-28"
+   "day": "2026-12-29"
   }
  ],
- "headline": "Olympus' brain: 1,585 linked notes, 84 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts."
+ "headline": "Olympus' brain: 1,585 linked notes, 90 new this week. Latest: Gamma is positive (+4.0 bn), 8 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 391 to 628 points."
 }

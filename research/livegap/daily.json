@@ -1,10 +1,10 @@
 {
- "made": "2026-12-29T01:58",
- "bars_to": "2026-12-23",
- "pc_days_pulled": 61,
- "last_day": "2026-12-23",
+ "made": "2026-12-30T01:57",
+ "bars_to": "2026-12-28",
+ "pc_days_pulled": 63,
+ "last_day": "2026-12-24",
  "totals_usd_by_kind": {
-  "MISSED": 1401.71,
+  "MISSED": 1401.59,
   "ONE_POSITION": 101.8,
   "SIZE_TWIN": -104.52,
   "SIZE": 5.93,
@@ -728,7 +728,49 @@
      "detail": "MISSED: no live row found (pull data/pc_days to see the bot's 'why no trade')"
     }
    ]
+  },
+  {
+   "account": "atlas25",
+   "day": "2026-12-24",
+   "twin_trades": 1,
+   "twin_usd": 0.12,
+   "live_trades": 0,
+   "live_usd": 0.0,
+   "gap_usd": -0.12,
+   "diffs": [
+    {
+     "account": "atlas25",
+     "day": "2026-12-24",
+     "when": "Thu Dec 24 03:25",
+     "kind": "MISSED",
+     "usd": -0.12,
+     "bot": "EMA",
+     "side": "LONG",
+     "detail": "MISSED: no live row in data/pc_days"
+    }
+   ]
+  },
+  {
+   "account": "z50k",
+   "day": "2026-12-24",
+   "twin_trades": 1,
+   "twin_usd": 0.0,
+   "live_trades": 0,
+   "live_usd": 0.0,
+   "gap_usd": 0.0,
+   "diffs": [
+    {
+     "account": "z50k",
+     "day": "2026-12-24",
+     "when": "Thu Dec 24 03:22",
+     "kind": "MISSED",
+     "usd": -0.0,
+     "bot": "LIT",
+     "side": "LONG",
+     "detail": "MISSED: no live row found (pull data/pc_days to see the bot's 'why no trade')"
+    }
+   ]
   }
  ],
- "note": "gap_usd = live - twin; MISSED / UNSEEN / ONE_POSITION $ = minus the twin's $ (UNSEEN = the cloud has no live ledger that day, ONE_POSITION = skipped by the combo's one-position rule: neither is a proven miss); EXTRA / COMBO $ = the live trade's $ (COMBO = ATLAS's combo lane on a LIT account). Read only."
+ "note": "gap_usd = live - twin; MISSED / UNSEEN / ONE_POSITION $ = minus the twin's $, so a plus = money SAVED (that trade lost in the twin) (UNSEEN = the cloud has no live ledger that day, ONE_POSITION = skipped by the combo's one-position rule: neither is a proven miss); EXTRA / COMBO $ = the live trade's $ (COMBO = ATLAS's combo lane on a LIT account). Read only."
 }

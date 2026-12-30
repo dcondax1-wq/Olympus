@@ -1,17 +1,35 @@
 {
  "v": 1,
  "kind": "nq-replay-index",
- "from": "2026-11-24",
- "to": "2026-12-23",
+ "from": "2026-11-25",
+ "to": "2026-12-28",
  "days": [
   {
+   "day": "2026-12-28",
+   "bars": 121,
+   "trades": 0,
+   "setups": 3,
+   "lit_usd": 0,
+   "atlas_usd": 0,
+   "events": 3
+  },
+  {
+   "day": "2026-12-24",
+   "bars": 231,
+   "trades": 2,
+   "setups": 5,
+   "lit_usd": 305.2,
+   "atlas_usd": 0.3,
+   "events": 11
+  },
+  {
    "day": "2026-12-23",
-   "bars": 255,
+   "bars": 276,
    "trades": 1,
-   "setups": 7,
+   "setups": 8,
    "lit_usd": 1.8,
    "atlas_usd": 0,
-   "events": 11
+   "events": 12
   },
   {
    "day": "2026-12-22",
@@ -186,15 +204,6 @@
   },
   {
    "day": "2026-11-25",
-   "bars": 276,
-   "trades": 0,
-   "setups": 6,
-   "lit_usd": 0,
-   "atlas_usd": 0,
-   "events": 6
-  },
-  {
-   "day": "2026-11-24",
    "bars": 276,
    "trades": 0,
    "setups": 6,

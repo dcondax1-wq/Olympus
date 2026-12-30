@@ -1,14 +1,14 @@
 {
  "id": "events",
  "title": "Event clock",
- "asof": "2026-12-28T21:49 ET",
- "from": "2026-12-28",
- "to": "2027-01-31",
+ "asof": "2026-12-29T21:05 ET",
+ "from": "2026-12-29",
+ "to": "2027-02-01",
  "headline": "Next big US release: FOMC minutes, Wed Dec 30 at 2:00 PM ET; the busiest day of the next 7 is Wed Dec 30 (1 big, 0 medium, 2 small).",
  "feed": {
   "ok": true,
   "rows": 11,
-  "asof": "2026-12-28 21:49 ET"
+  "asof": "2026-12-29 21:05 ET"
  },
  "sources": {
   "events_csv": true,
@@ -18,30 +18,6 @@
   "claims_derived": true
  },
  "events": [
-  {
-   "date": "2026-12-28",
-   "time": "08:30",
-   "title": "Prelim Wholesale Inventories m/m",
-   "impact": "low",
-   "kind": "other",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "Prelim Wholesale Inventories m/m",
-     "f": "0.5%",
-     "p": "0.9%",
-     "a": ""
-    }
-   ]
-  },
-  {
-   "date": "2026-12-28",
-   "time": "09:30",
-   "title": "President Trump Speaks",
-   "impact": "medium",
-   "kind": "speech",
-   "src": "feed"
-  },
   {
    "date": "2026-12-29",
    "time": "09:00",
@@ -108,7 +84,7 @@
    "lines": [
     {
      "t": "Crude Oil Inventories",
-     "f": "",
+     "f": "0.5M",
      "p": "0.8M",
      "a": ""
     }
@@ -157,7 +133,7 @@
    "lines": [
     {
      "t": "Natural Gas Storage",
-     "f": "",
+     "f": "-92B",
      "p": "-101B",
      "a": ""
     }
@@ -255,15 +231,6 @@
  ],
  "week": [
   {
-   "date": "2026-12-28",
-   "wd": "Mon",
-   "high": 0,
-   "medium": 1,
-   "low": 1,
-   "load": 0.33,
-   "top": "President Trump Speaks"
-  },
-  {
    "date": "2026-12-29",
    "wd": "Tue",
    "high": 0,
@@ -312,6 +279,15 @@
   {
    "date": "2027-01-03",
    "wd": "Sun",
+   "high": 0,
+   "medium": 0,
+   "low": 0,
+   "load": 0.0,
+   "top": ""
+  },
+  {
+   "date": "2027-01-04",
+   "wd": "Mon",
    "high": 0,
    "medium": 0,
    "low": 0,

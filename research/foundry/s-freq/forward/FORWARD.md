@@ -1,10 +1,10 @@
 # s-freq BOOK-B forward log (paper) - RUNNING
 
-Forward test of s-freq BOOK-B (five d-playbook leans, practitioner exits, one position at a time; CG-1 pass) on NEW data only: trades on/after **2026-12-23**, data complete through 2026-12-22. Same frozen rules, same simulator, costs in, $250 risk a trade. Research only: nothing here trades.
+Forward test of s-freq BOOK-B (five d-playbook leans, practitioner exits, one position at a time; CG-1 pass) on NEW data only: trades on/after **2026-12-23**, data complete through 2026-12-24. Same frozen rules, same simulator, costs in, $250 risk a trade. Research only: nothing here trades.
 
 | forward trades | wins | net $ | PF | placebo p side / time | status | weeks to 40 |
 |---|---|---|---|---|---|---|
-| 0 | 0 | +0 | - | - | RUNNING | 11.1 |
+| 2 | 1 | -37 | 0.86 | - | RUNNING | 10.6 |
 
 ## Decision rule (pre-registered 2026-12-23, before any forward trade)
 
@@ -18,12 +18,14 @@ Forward test of s-freq BOOK-B (five d-playbook leans, practitioner exits, one po
 
 | day | gap / ADR20 | overnight range / 20d | VIX chg | news skip |
 |---|---|---|---|---|
-| - | | | | |
+| 2026-12-23 | -0.093 | 0.7 | 0.021 |  |
+| 2026-12-24 | 0.126 | 0.46 | -0.096 |  |
 
 ## Forward trades
 
 | day | rule | side | micros | stop pts | exit | R | $ |
 |---|---|---|---|---|---|---|---|
-| - | | | | | | | |
+| 2026-12-23 | R2 | long | 1 | 316.5 | EOD | 0.377 | +237 |
+| 2026-12-24 | R1 | long | 1 | 198.0 | EOD | -0.687 | -274 |
 
 Re-run nightly: `python -X utf8 research/foundry/s-freq/forward/run.py` (parity: `--parity`).

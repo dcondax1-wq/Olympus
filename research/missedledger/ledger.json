@@ -1,9 +1,9 @@
 {
- "made": "2026-12-28 21:10 ET",
+ "made": "2026-12-29 21:00 ET",
  "since": "2026-10-19",
- "bars_to": "2026-12-23",
- "live_ledger_to": "2026-12-23",
- "pc_days": 61,
+ "bars_to": "2026-12-28",
+ "live_ledger_to": "2026-12-24",
+ "pc_days": 63,
  "feed_archive": false,
  "causes": {
   "taken": "taken",
@@ -3030,6 +3030,249 @@
    "live_usd": 0.0,
    "missed_usd": 0.0,
    "rule_usd": 0.0
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on the 50K",
+   "main": true,
+   "day": "2026-12-24",
+   "week": "2026-12-21",
+   "when": "Thu Dec 24 03:22",
+   "entry_t": 1798100520,
+   "side": "LONG",
+   "twin_exit": "EOD",
+   "twin_r": 1.446,
+   "qty": 0,
+   "twin_usd": 0.0,
+   "status": "by_rule",
+   "cause": "rule_block",
+   "why": "rule block by design (one position / size 0 / limits)",
+   "evidence": "size 0 by the lane's own rule: two_week (live_model lit_sizing)",
+   "live_usd": null,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on Rapid #1",
+   "main": false,
+   "day": "2026-12-24",
+   "week": "2026-12-21",
+   "when": "Thu Dec 24 03:22",
+   "entry_t": 1798100520,
+   "side": "LONG",
+   "twin_exit": "EOD",
+   "twin_r": 1.446,
+   "qty": null,
+   "twin_usd": 0.0,
+   "status": "missed",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "LIT on this lane is not sized by the replay and no live row: not measured",
+   "live_usd": 0.0,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on Rapid #2",
+   "main": false,
+   "day": "2026-12-24",
+   "week": "2026-12-21",
+   "when": "Thu Dec 24 03:22",
+   "entry_t": 1798100520,
+   "side": "LONG",
+   "twin_exit": "EOD",
+   "twin_r": 1.446,
+   "qty": null,
+   "twin_usd": 0.0,
+   "status": "missed",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "LIT on this lane is not sized by the replay and no live row: not measured",
+   "live_usd": 0.0,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on Rapid #3",
+   "main": false,
+   "day": "2026-12-24",
+   "week": "2026-12-21",
+   "when": "Thu Dec 24 03:22",
+   "entry_t": 1798100520,
+   "side": "LONG",
+   "twin_exit": "EOD",
+   "twin_r": 1.446,
+   "qty": null,
+   "twin_usd": 0.0,
+   "status": "missed",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "LIT on this lane is not sized by the replay and no live row: not measured",
+   "live_usd": 0.0,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on the 25K #2",
+   "main": false,
+   "day": "2026-12-24",
+   "week": "2026-12-21",
+   "when": "Thu Dec 24 03:22",
+   "entry_t": 1798100520,
+   "side": "LONG",
+   "twin_exit": "EOD",
+   "twin_r": 1.446,
+   "qty": null,
+   "twin_usd": 0.0,
+   "status": "missed",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "LIT on this lane is not sized by the replay and no live row: not measured",
+   "live_usd": 0.0,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "ATLAS",
+   "member": "EMA",
+   "lane": "ATLAS 25K",
+   "main": true,
+   "day": "2026-12-24",
+   "week": "2026-12-21",
+   "when": "Thu Dec 24 03:25",
+   "entry_t": 1798100700,
+   "side": "LONG",
+   "twin_exit": "BE",
+   "twin_r": 0.001,
+   "qty": 2,
+   "twin_usd": -3.64,
+   "size_estimate": true,
+   "status": "missed",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "MISSED: no live row in data/pc_days (the day folder was pulled and has no row: a real miss, cause not recorded)",
+   "live_usd": 0.0,
+   "missed_usd": -3.64,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "ATLAS",
+   "member": "EMA",
+   "lane": "ATLAS combo on the 25K #2",
+   "main": false,
+   "day": "2026-12-24",
+   "week": "2026-12-21",
+   "when": "Thu Dec 24 03:25",
+   "entry_t": 1798100700,
+   "side": "LONG",
+   "twin_exit": "BE",
+   "twin_r": 0.001,
+   "qty": 1,
+   "twin_usd": -1.82,
+   "status": "missed",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "no live row and no record of why (the PC's day folder for this day is not in the cloud)",
+   "live_usd": 0.0,
+   "missed_usd": -1.82,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "ATLAS",
+   "member": "EMA",
+   "lane": "ATLAS combo on the 50K",
+   "main": false,
+   "day": "2026-12-24",
+   "week": "2026-12-21",
+   "when": "Thu Dec 24 03:25",
+   "entry_t": 1798100700,
+   "side": "LONG",
+   "twin_exit": "BE",
+   "twin_r": 0.001,
+   "qty": 2,
+   "twin_usd": -3.64,
+   "status": "missed",
+   "cause": "unknown",
+   "why": "unknown (no record either way)",
+   "evidence": "no live row and no record of why (the PC's day folder for this day is not in the cloud)",
+   "live_usd": 0.0,
+   "missed_usd": -3.64,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "ATLAS",
+   "member": "EMA",
+   "lane": "ATLAS on Rapid #1",
+   "main": false,
+   "day": "2026-12-24",
+   "week": "2026-12-21",
+   "when": "Thu Dec 24 03:25",
+   "entry_t": 1798100700,
+   "side": "LONG",
+   "twin_exit": "BE",
+   "twin_r": 0.001,
+   "qty": 0,
+   "twin_usd": 0.0,
+   "status": "by_rule",
+   "cause": "rule_block",
+   "why": "rule block by design (one position / size 0 / limits)",
+   "evidence": "size 0 by the lane's own rule: $250 risk / $88 a micro -> 2; best-day rule 30%: a winner pays <= $428 -> 0",
+   "live_usd": null,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "ATLAS",
+   "member": "EMA",
+   "lane": "ATLAS on Rapid #2",
+   "main": false,
+   "day": "2026-12-24",
+   "week": "2026-12-21",
+   "when": "Thu Dec 24 03:25",
+   "entry_t": 1798100700,
+   "side": "LONG",
+   "twin_exit": "BE",
+   "twin_r": 0.001,
+   "qty": 0,
+   "twin_usd": 0.0,
+   "status": "by_rule",
+   "cause": "rule_block",
+   "why": "rule block by design (one position / size 0 / limits)",
+   "evidence": "size 0 by the lane's own rule: $250 risk / $88 a micro -> 2; best-day rule 30%: a winner pays <= $428 -> 0",
+   "live_usd": null,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
+  },
+  {
+   "bot": "ATLAS",
+   "member": "EMA",
+   "lane": "ATLAS on Rapid #3",
+   "main": false,
+   "day": "2026-12-24",
+   "week": "2026-12-21",
+   "when": "Thu Dec 24 03:25",
+   "entry_t": 1798100700,
+   "side": "LONG",
+   "twin_exit": "BE",
+   "twin_r": 0.001,
+   "qty": 0,
+   "twin_usd": 0.0,
+   "status": "by_rule",
+   "cause": "rule_block",
+   "why": "rule block by design (one position / size 0 / limits)",
+   "evidence": "size 0 by the lane's own rule: $250 risk / $88 a micro -> 2; best-day rule 30%: a winner pays <= $428 -> 0",
+   "live_usd": null,
+   "missed_usd": 0.0,
+   "rule_usd": 0.0
   }
  ],
  "taken_gap": {
@@ -3051,7 +3294,7 @@
   }
  },
  "main": {
-  "signals": 43,
+  "signals": 45,
   "taken": 16,
   "by_cause": {
    "taken": {
@@ -3079,7 +3322,7 @@
     "dodged": -689.71
    },
    "rule_block": {
-    "n": 6,
+    "n": 7,
     "usd": -101.8,
     "left": 0.1,
     "dodged": -101.9
@@ -3097,15 +3340,15 @@
     "dodged": -503.82
    },
    "unknown": {
-    "n": 4,
-    "usd": -40.36,
+    "n": 5,
+    "usd": -44.0,
     "left": 306.43,
-    "dodged": -346.79
+    "dodged": -350.43
    }
   },
-  "real_miss_usd": -341.85,
+  "real_miss_usd": -345.49,
   "left_on_table": 2320.12,
-  "dodged": -2661.97
+  "dodged": -2665.61
  },
  "other_lanes": {
   "taken": {
@@ -3133,16 +3376,16 @@
    "dodged": 0.0
   },
   "rule_block": {
-   "n": 23,
+   "n": 26,
    "usd": 0.0,
    "left": 0.0,
    "dodged": 0.0
   },
   "unknown": {
-   "n": 28,
-   "usd": 163.36,
+   "n": 34,
+   "usd": 157.9,
    "left": 289.2,
-   "dodged": -125.84
+   "dodged": -131.3
   }
  },
  "weeks": {
@@ -3248,17 +3491,24 @@
    }
   },
   "2026-12-21": {
-   "signals": 5,
+   "signals": 7,
    "taken": 1,
-   "missed_usd": 130.79,
+   "missed_usd": 127.15,
    "by_cause": {
-    "rule_block": 2,
-    "unknown": 2
+    "rule_block": 3,
+    "unknown": 3
    },
    "usd_by_cause": {
     "rule_block": 0.0,
-    "unknown": 130.79
+    "unknown": 127.15
    }
+  },
+  "2026-12-28": {
+   "signals": 0,
+   "taken": 0,
+   "missed_usd": 0.0,
+   "by_cause": {},
+   "usd_by_cause": {}
   }
  },
  "live_per_week": {

@@ -1,10 +1,10 @@
 # RG-MAIN forward log (paper) - RUNNING
 
-Forward test of the foundry's first WATCH (regime switch over 17 members) on NEW data only: trades on/after **2026-12-23**, data complete through 2026-12-22. Same frozen rules, same simulators, costs in, $250 risk a trade. Research only: nothing here trades.
+Forward test of the foundry's first WATCH (regime switch over 17 members) on NEW data only: trades on/after **2026-12-23**, data complete through 2026-12-24. Same frozen rules, same simulators, costs in, $250 risk a trade. Research only: nothing here trades.
 
 | forward trades | wins | net $ | PF | placebo p (time) | TREND / RANGE / stand-aside days | status | weeks to 40 |
 |---|---|---|---|---|---|---|---|
-| 0 | 0 | +0 | - | - | 0 / 0 / 0 | RUNNING | 13.3 |
+| 0 | 0 | +0 | - | - | 0 / 0 / 2 | RUNNING | 13.3 |
 
 ## Decision rule (pre-registered 2026-12-23, before any forward trade)
 
@@ -18,6 +18,8 @@ Forward test of the foundry's first WATCH (regime switch over 17 members) on NEW
 
 | day | class | GEX | VXN | stretch | NR | slope | score |
 |---|---|---|---|---|---|---|---|
+| 2026-12-23 | A | 4508618815.37 | 23.72 | -0.1687 | 0.5318 | 0.043 | 0.0 |
+| 2026-12-24 | A | 6283869726.55 | 21.07 | -0.2409 | 0.9282 | 0.0517 | -1.0 |
 
 ## Forward trades
 

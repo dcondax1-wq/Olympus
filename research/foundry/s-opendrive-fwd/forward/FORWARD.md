@@ -1,12 +1,12 @@
 # Opening-drive forward log (paper) - RUNNING
 
-Forward test of the opening drive (with a 09:30-09:45 drive of >= 10% of the 20-day range, stop past the 15-minute extreme, 2R) on NEW data only: trades on/after **2026-12-23**, data complete through 2026-12-22. Same frozen rules, same simulator, costs in, $250 risk a trade. Research only: nothing here trades.
+Forward test of the opening drive (with a 09:30-09:45 drive of >= 10% of the 20-day range, stop past the 15-minute extreme, 2R) on NEW data only: trades on/after **2026-12-23**, data complete through 2026-12-24. Same frozen rules, same simulator, costs in, $250 risk a trade. Research only: nothing here trades.
 
 | forward trades | wins | net $ | PF | placebo p side / time | status | weeks to 40 |
 |---|---|---|---|---|---|---|
 | 0 | 0 | +0 | - | - | RUNNING | 30.8 |
 
-Watch line (no decision): Crabel stretch ORB 0 trades, $+0, PF None.
+Watch line (no decision): Crabel stretch ORB 1 trades, $+408, PF inf.
 
 ## Decision rule (pre-registered 2026-12-23, before any forward trade)
 
@@ -20,7 +20,8 @@ Watch line (no decision): Crabel stretch ORB 0 trades, $+0, PF None.
 
 | day | ADR20 | full day |
 |---|---|---|
-| - | | |
+| 2026-12-23 | 534.5 | yes |
+| 2026-12-24 | 501.8 | no (skipped) |
 
 ## Forward trades
 

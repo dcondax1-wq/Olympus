@@ -6,26 +6,26 @@
   "url": "https://base-rpc.publicnode.com"
  },
  "dexscreener": {
-  "at": 1798511377,
+  "at": 1798597089,
   "note": "pool prices, liquidity, volume; the paid lists (profiles, boosts) are adverts, not a fair sample",
   "ok": true,
   "url": "https://api.dexscreener.com"
  },
  "geckoterminal": {
-  "at": 1798511377,
+  "at": 1798597089,
   "note": "newest pools",
   "ok": true,
   "url": "https://api.geckoterminal.com/api/v2"
  },
  "listed": {
-  "at": 1798511166,
+  "at": 1798596875,
   "note": "80 coins, 2 stopped trading. The list was typed by hand from coins we could find in Dec 2026, so it leans to coins that got famous. No data found for: none",
   "ok": true,
   "url": "https://data-api.binance.vision"
  },
  "rugcheck": {
-  "at": 1798511377,
-  "note": "newest Solana coins; of 130 seen, 0 never got a pool we could see within 20 minutes",
+  "at": 1798597089,
+  "note": "newest Solana coins; of 254 seen, 15 never got a pool we could see within 20 minutes",
   "ok": true,
   "url": "https://api.rugcheck.xyz/v1/stats/new_tokens"
  },

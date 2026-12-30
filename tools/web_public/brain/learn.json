@@ -24,6 +24,14 @@
  "line": "Market Learn: 0 fixes tested, 0 passed. Nothing to decide; lessons updated.",
  "journal": [
   {
+   "date": "2026-12-28",
+   "pillar": "lit",
+   "text": "2026-12-28: 3 LIT setups, 0 taken. 12-28 02:35 long: stopped at step 7 (never filled). setups like it (London, discount, 1.5+, 0.8-1.2, VIX under 15, long) won 16 of 31, avg +0.16R.",
+   "n": 3.0,
+   "usd": null,
+   "status": "watching"
+  },
+  {
    "date": "2026-12-27",
    "pillar": "atlas",
    "text": "ATLAS does better when: London 02-05. avg R 1.335 / 0.661 / 0.237 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
@@ -136,10 +144,18 @@
    "status": "confirmed"
   },
   {
+   "date": "2026-12-24",
+   "pillar": "lit",
+   "text": "2026-12-24: 5 LIT setups, 1 taken (02:50 long +1.433R). 12-24 04:05 short: stopped at step 7 (never filled). setups like it (London, discount, 0.5-1.5, 1.2+) won 16 of 32, avg +0.35R.",
+   "n": 5.0,
+   "usd": null,
+   "status": "watching"
+  },
+  {
    "date": "2026-12-23",
    "pillar": "lit",
-   "text": "2026-12-23: 7 LIT setups, 1 taken (03:05 short +0.007R). 12-23 14:15 short: stopped at step 3 (no inducement). setups like it (NY PM, discount, 1.5+, under 0.8, VIX 15-20, short) won 15 of 35, avg -0.25R.",
-   "n": 7.0,
+   "text": "2026-12-23: 8 LIT setups, 1 taken (03:05 short +0.007R). 12-23 14:15 short: stopped at step 3 (no inducement). setups like it (NY PM, discount, 1.5+, under 0.8, VIX 15-20, short) won 15 of 35, avg -0.25R.",
+   "n": 8.0,
    "usd": null,
    "status": "watching"
   },
@@ -666,17 +682,17 @@
   {
    "date": "2026-11-26",
    "pillar": "atlas",
-   "text": "S1 forward test (ATLAS only when the 20-day range is above its 1-year median): 23/60 sessions, re-judge 2027-02-26; twin ATLAS on S1-ON days 14 trades 5.54R, on S1-OFF days 0 trades 0R",
-   "n": 23.0,
+   "text": "S1 forward test (ATLAS only when the 20-day range is above its 1-year median): 25/60 sessions, re-judge 2027-02-26; twin ATLAS on S1-ON days 15 trades 5.43R, on S1-OFF days 0 trades 0R",
+   "n": 25.0,
    "usd": null,
    "status": "watching"
   },
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Gate step 7 'a 1m CISD within 22 bars after the tap' is mixed: +$15,299 / +$5,764 / $-8,503 (Jan-Jun / Jul-Oct / 2021-25); it blocked 585 trades: missed winners $94,270, avoided losers $202,901",
+   "text": "Gate step 7 'a 1m CISD within 22 bars after the tap' is mixed: +$15,299 / +$6,611 / $-8,503 (Jan-Jun / Jul-Oct / 2021-25); it blocked 586 trades: missed winners $94,270, avoided losers $203,409",
    "n": null,
-   "usd": 12560.0,
+   "usd": 13407.0,
    "status": "watching"
   },
   {
@@ -762,73 +778,73 @@
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Suggestion '1m CISD within 15 bars': Jan-Jun -10,565 $, Jul-Oct -1,509 $, 2021-25 -2,937 $, walk-forward 2/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward",
+   "text": "Suggestion '1m CISD within 15 bars': Jan-Jun -10,565 $, Jul-Oct -2,402 $, 2021-25 -2,937 $, walk-forward 2/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward",
    "n": null,
-   "usd": -1509.0,
+   "usd": -2402.0,
    "status": "watching"
   },
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Suggestion 'sweep ≥ 0.3 ATR (looser)': Jan-Jun +0 $, Jul-Oct -628 $, 2021-25 -1,343 $, walk-forward 2/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward",
+   "text": "Suggestion 'sweep ≥ 0.3 ATR (looser)': Jan-Jun +0 $, Jul-Oct -629 $, 2021-25 -1,343 $, walk-forward 2/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward",
    "n": null,
-   "usd": -628.0,
+   "usd": -629.0,
    "status": "watching"
   },
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Suggestion 'sweep ≥ 0.75 ATR (stricter)': Jan-Jun +1,029 $, Jul-Oct -4 $, 2021-25 -3,634 $, walk-forward 4/7 vs live; failed: check_jul_oct, y2021_25, walk_forward",
+   "text": "Suggestion 'sweep ≥ 0.75 ATR (stricter)': Jan-Jun +1,029 $, Jul-Oct -5 $, 2021-25 -3,634 $, walk-forward 4/7 vs live; failed: check_jul_oct, y2021_25, walk_forward",
    "n": null,
-   "usd": -4.0,
+   "usd": -5.0,
    "status": "watching"
   },
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Suggestion 'displacement ≥ 0.6 ATR (looser)': Jan-Jun +2,234 $, Jul-Oct -3,407 $, 2021-25 -16,461 $, walk-forward 1/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward",
+   "text": "Suggestion 'displacement ≥ 0.6 ATR (looser)': Jan-Jun +2,234 $, Jul-Oct -3,408 $, 2021-25 -16,461 $, walk-forward 1/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward",
    "n": null,
-   "usd": -3407.0,
+   "usd": -3408.0,
    "status": "watching"
   },
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Suggestion 'displacement ≥ 1.0 ATR (stricter)': Jan-Jun -10,211 $, Jul-Oct -6,474 $, 2021-25 -14,564 $, walk-forward 1/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward",
+   "text": "Suggestion 'displacement ≥ 1.0 ATR (stricter)': Jan-Jun -10,211 $, Jul-Oct -6,475 $, 2021-25 -14,564 $, walk-forward 1/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward",
    "n": null,
-   "usd": -6474.0,
+   "usd": -6475.0,
    "status": "watching"
   },
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Suggestion '2 inducements needed': Jan-Jun -19,552 $, Jul-Oct -4,237 $, 2021-25 -2,355 $, walk-forward 3/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward, trades_week",
+   "text": "Suggestion '2 inducements needed': Jan-Jun -19,552 $, Jul-Oct -4,238 $, 2021-25 -2,355 $, walk-forward 3/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward, trades_week",
    "n": null,
-   "usd": -4237.0,
+   "usd": -4238.0,
    "status": "watching"
   },
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Suggestion 'no inducement needed': Jan-Jun -4,582 $, Jul-Oct -3,983 $, 2021-25 +263 $, walk-forward 2/7 vs live; failed: pick_h1, check_jul_oct, walk_forward",
+   "text": "Suggestion 'no inducement needed': Jan-Jun -4,582 $, Jul-Oct -3,984 $, 2021-25 +263 $, walk-forward 2/7 vs live; failed: pick_h1, check_jul_oct, walk_forward",
    "n": null,
-   "usd": -3983.0,
+   "usd": -3984.0,
    "status": "watching"
   },
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Suggestion 'no Monday rule': Jan-Jun -2,155 $, Jul-Oct -763 $, 2021-25 +3,812 $, walk-forward 2/7 vs live; failed: pick_h1, check_jul_oct, walk_forward",
+   "text": "Suggestion 'no Monday rule': Jan-Jun -2,155 $, Jul-Oct -764 $, 2021-25 +3,812 $, walk-forward 2/7 vs live; failed: pick_h1, check_jul_oct, walk_forward",
    "n": null,
-   "usd": -763.0,
+   "usd": -764.0,
    "status": "watching"
   },
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Suggestion 'only Silver Bullet hours (03-04, 10-11, 14-15 ET)': Jan-Jun -29,186 $, Jul-Oct -8,379 $, 2021-25 -3,726 $, walk-forward 3/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward, trades_week",
+   "text": "Suggestion 'only Silver Bullet hours (03-04, 10-11, 14-15 ET)': Jan-Jun -29,186 $, Jul-Oct -8,685 $, 2021-25 -3,726 $, walk-forward 3/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward, trades_week",
    "n": null,
-   "usd": -8379.0,
+   "usd": -8685.0,
    "status": "watching"
   },
   {
@@ -842,25 +858,25 @@
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Suggestion 'only on the True Day Open side (longs below, shorts above)': Jan-Jun -6,054 $, Jul-Oct -1,851 $, 2021-25 +3,768 $, walk-forward 3/7 vs live; failed: pick_h1, check_jul_oct, walk_forward",
+   "text": "Suggestion 'only on the True Day Open side (longs below, shorts above)': Jan-Jun -6,054 $, Jul-Oct -2,744 $, 2021-25 +3,768 $, walk-forward 3/7 vs live; failed: pick_h1, check_jul_oct, walk_forward",
    "n": null,
-   "usd": -1851.0,
+   "usd": -2744.0,
    "status": "watching"
   },
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Suggestion 'a 2nd trade a day': Jan-Jun -4,958 $, Jul-Oct +2,421 $, 2021-25 -5,593 $, walk-forward 3/7 vs live; failed: pick_h1, y2021_25, walk_forward",
+   "text": "Suggestion 'a 2nd trade a day': Jan-Jun -4,958 $, Jul-Oct +2,420 $, 2021-25 -5,593 $, walk-forward 3/7 vs live; failed: pick_h1, y2021_25, walk_forward, trades_week",
    "n": null,
-   "usd": 2421.0,
+   "usd": 2420.0,
    "status": "watching"
   },
   {
    "date": "2026-11-26",
    "pillar": "lit",
-   "text": "Suggestion 'the limit lives 12 bars (60 min)': Jan-Jun -4 $, Jul-Oct -375 $, 2021-25 -8,786 $, walk-forward 0/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward",
+   "text": "Suggestion 'the limit lives 12 bars (60 min)': Jan-Jun -4 $, Jul-Oct -376 $, 2021-25 -8,786 $, walk-forward 0/7 vs live; failed: pick_h1, check_jul_oct, y2021_25, walk_forward",
    "n": null,
-   "usd": -375.0,
+   "usd": -376.0,
    "status": "watching"
   },
   {
@@ -966,22 +982,6 @@
    "n": 281.0,
    "usd": -4709.0,
    "status": "confirmed"
-  },
-  {
-   "date": "2026-11-25",
-   "pillar": "blitz",
-   "text": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average - FADED: no longer the same in all 3 spans",
-   "n": 480.0,
-   "usd": -4742.0,
-   "status": "rejected"
-  },
-  {
-   "date": "2026-11-25",
-   "pillar": "blitz",
-   "text": "BLITZ does worse when: the day half used (0.5-0.8 ATR). avg R 0.106 / -0.117 / -0.035 (Jan-Jun / Jul-Oct / 2021-25) vs its own average",
-   "n": 480.0,
-   "usd": -4742.0,
-   "status": "watching"
   }
  ],
  "state": {
@@ -992,7 +992,7 @@
    "testing_next": [
     "watching: LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average"
    ],
-   "market_read": "in trending weeks + VIX under 15 it has 70 past trades, avg R 0.193 vs 0.161 overall"
+   "market_read": "in trending weeks + VIX 15-20 it has 123 past trades, avg R 0.339 vs 0.161 overall"
   },
   "atlas": {
    "confidence": 0.85,
@@ -1001,7 +1001,7 @@
    "testing_next": [
     "watching: ATLAS does better when: mixed weeks + London 02-05. avg R 0.999 / 1.156 / 0.273 (Jan-Jun / Jul-Oct / 2021-25) vs its own average"
    ],
-   "market_read": "in trending weeks + VIX under 15 it has 159 past trades, avg R -0.232 vs 0.152 overall"
+   "market_read": "in trending weeks + VIX 15-20 it has 244 past trades, avg R 0.445 vs 0.152 overall"
   },
   "blitz": {
    "confidence": 0.47,
@@ -1010,7 +1010,7 @@
    "testing_next": [
     "watching: BLITZ does worse when: after a big day + Tuesdays. avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25) vs its own average"
    ],
-   "market_read": "in trending weeks + VIX under 15 it has 184 past trades, avg R -0.061 vs 0.036 overall"
+   "market_read": "in trending weeks + VIX 15-20 it has 416 past trades, avg R 0.041 vs 0.036 overall"
   },
   "of": {
    "confidence": 0.0,
@@ -1019,16 +1019,16 @@
    "testing_next": [
     "waiting for its first trades (no data to learn from yet)"
    ],
-   "market_read": "trend regime, VIX under 15; the down leg is fully retraced (1.39): reversal; price 100% up today's range, 0.63 ATR used"
+   "market_read": "trend regime, VIX 15-20; expanding up (0.86 ATR off the last swing point); price 57% up today's range, 0.43 ATR used"
   },
   "learn": {
    "confidence": 0.56,
    "lessons": 9,
    "last_learned": "after an expansion leg, a 0.382-0.5 pullback led to a new extreme 57.1%, 75.0%, 59.3% of the time; a 0.79-1.0 pullback o",
    "testing_next": [
-    "watching: idea mill: 58760 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed"
+    "watching: idea mill: 56160 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed"
    ],
-   "market_read": "trend regime, VIX under 15; the down leg is fully retraced (1.39): reversal; price 100% up today's range, 0.63 ATR used"
+   "market_read": "trend regime, VIX 15-20; expanding up (0.86 ATR off the last swing point); price 57% up today's range, 0.43 ATR used"
   }
  },
  "learning": {
@@ -1041,8 +1041,8 @@
   ],
   "forward": {
    "from": "2026-11-23",
-   "data_end": "2026-12-23",
-   "sessions": 23,
+   "data_end": "2026-12-28",
+   "sessions": 25,
    "rules": [
     {
      "id": "blitz_v1_noise",
@@ -1229,15 +1229,31 @@
    "best": "1h|atr_band|with|nypm|no_fri|atr|R3"
   },
   "livegap": {
-   "to": "2026-12-23",
+   "to": "2026-12-28",
    "totals": {
-    "MISSED": 1401.71,
+    "MISSED": 1401.59,
     "ONE_POSITION": 101.8,
     "SIZE_TWIN": -104.52,
     "SIZE": 5.93,
     "SLIPPED": -1198.56
    },
    "recent": [
+    {
+     "day": "2026-12-24",
+     "when": "Thu Dec 24 03:25",
+     "kind": "MISSED",
+     "bot": "EMA",
+     "usd": -0.12,
+     "detail": "MISSED: no live row in data/pc_days"
+    },
+    {
+     "day": "2026-12-24",
+     "when": "Thu Dec 24 03:22",
+     "kind": "MISSED",
+     "bot": "LIT",
+     "usd": -0.0,
+     "detail": "MISSED: no live row found (pull data/pc_days to see the bot's 'why no trade')"
+    },
     {
      "day": "2026-12-23",
      "when": "Wed Dec 23 03:16",
@@ -1269,25 +1285,9 @@
      "bot": "LIT",
      "usd": -0.0,
      "detail": "ONE POSITION (rule): ATLAS's combo trade from Mon Dec 21 03:20 was still open on the 50K (live row)"
-    },
-    {
-     "day": "2026-12-18",
-     "when": "Fri Dec 18 09:00",
-     "kind": "MISSED",
-     "bot": "EMA",
-     "usd": -0.12,
-     "detail": "MISSED: no live row in data/pc_days"
-    },
-    {
-     "day": "2026-12-18",
-     "when": "Fri Dec 18 08:00",
-     "kind": "MISSED",
-     "bot": "LIT",
-     "usd": -0.0,
-     "detail": "MISSED: no live row found (pull data/pc_days to see the bot's 'why no trade')"
     }
    ],
-   "count": 33
+   "count": 35
   },
   "health": {
    "window": 20,
@@ -1301,8 +1301,8 @@
       0.491,
       1.55
      ],
-     "twin_n": 15,
-     "twin_r": -0.569,
+     "twin_n": 16,
+     "twin_r": -0.443,
      "twin_pct_2026": 0.0
     },
     "ATLAS": {
@@ -1334,14 +1334,14 @@
    }
   },
   "lit_setups": {
-   "data_end": "2026-12-23",
-   "setups": 8924,
-   "taken": 647,
+   "data_end": "2026-12-28",
+   "setups": 8933,
+   "taken": 648,
    "funnel": [
     {
      "step": 0,
      "why": "outside hours",
-     "n": 757
+     "n": 759
     },
     {
      "step": 2,
@@ -1351,12 +1351,12 @@
     {
      "step": 3,
      "why": "no inducement",
-     "n": 2519
+     "n": 2521
     },
     {
      "step": 4,
      "why": "displacement too small",
-     "n": 1495
+     "n": 1496
     },
     {
      "step": 6,
@@ -1366,12 +1366,12 @@
     {
      "step": 7,
      "why": "never filled",
-     "n": 2616
+     "n": 2619
     },
     {
      "step": 8,
      "why": "taken",
-     "n": 647
+     "n": 648
     },
     {
      "step": 9,
@@ -1388,17 +1388,125 @@
     "entry hours 02:00-15:30 ET (+14,029 $ over 2021-26)"
    ],
    "recent": [
-    "12-23 03:05 short: TAKEN, +0.007R ($+2). setups like it (London, discount, 1.5+, 0.8-1.2, VIX 15-20, short) won 38 of 80, avg -0.08R.",
-    "12-23 06:20 short: stopped at step 2 (sweep too shallow); would have made -0.342R. setups like it (London, discount, under 0.5, under 0.8) won 9 of 20, avg +0.04R.",
-    "12-23 09:40 long: stopped at step 4 (displacement too small). setups like it (NY AM, premium, 1.5+, under 0.8, VIX 15-20) won 6 of 16, avg -0.10R.",
-    "12-23 10:20 short: stopped at step 3 (no inducement). setups like it (NY AM, discount, 1.5+, 1.2+, VIX 15-20) won 16 of 31, avg +0.16R.",
-    "12-23 14:15 short: stopped at step 3 (no inducement). setups like it (NY PM, discount, 1.5+, under 0.8, VIX 15-20, short) won 15 of 35, avg -0.25R.",
-    "12-23 14:50 short: stopped at step 3 (no inducement); would have made -1.051R. setups like it (NY PM, discount, 1.5+, under 0.8, VIX 15-20, short) won 15 of 35, avg -0.25R."
+    "12-24 07:05 short: stopped at step 4 (displacement too small). setups like it (London, discount, 1.5+, under 0.8, VIX 15-20, short) won 26 of 61, avg +0.06R.",
+    "12-24 09:30 short: stopped at step 7 (never filled). setups like it (NY AM, discount, 0.5-1.5) won 23 of 52, avg +0.10R.",
+    "12-24 11:40 short: stopped at step 3 (no inducement). setups like it (NY AM, discount, 1.5+, 1.2+, VIX 15-20) won 16 of 31, avg +0.16R.",
+    "12-28 01:05 long: stopped at step 0 (outside hours); would have made -1.024R. setups like it (London, discount, 0.5-1.5, under 0.8) won 35 of 67, avg -0.13R.",
+    "12-28 02:35 long: stopped at step 7 (never filled). setups like it (London, discount, 1.5+, 0.8-1.2, VIX under 15, long) won 16 of 31, avg +0.16R.",
+    "12-28 03:20 long: stopped at step 3 (no inducement). setups like it (London, discount, 1.5+, 1.2+, VIX under 15, long) won 8 of 17, avg -0.28R."
    ]
   },
   "setup_scores": {
    "verdict": "info only",
    "rows": [
+    {
+     "day": "2026-12-28",
+     "at": "03:20",
+     "side": "LONG",
+     "step": 3,
+     "why": "no inducement",
+     "outcome": "overlapped",
+     "r": null,
+     "n": 50,
+     "win": 0.34,
+     "avg_r": -0.219
+    },
+    {
+     "day": "2026-12-28",
+     "at": "02:35",
+     "side": "LONG",
+     "step": 7,
+     "why": "never filled",
+     "outcome": "no fill",
+     "r": null,
+     "n": 50,
+     "win": 0.52,
+     "avg_r": 0.075
+    },
+    {
+     "day": "2026-12-28",
+     "at": "01:05",
+     "side": "LONG",
+     "step": 0,
+     "why": "outside hours",
+     "outcome": "would",
+     "r": -1.024,
+     "n": 50,
+     "win": 0.46,
+     "avg_r": 0.34
+    },
+    {
+     "day": "2026-12-24",
+     "at": "11:40",
+     "side": "SHORT",
+     "step": 3,
+     "why": "no inducement",
+     "outcome": "overlapped",
+     "r": null,
+     "n": 50,
+     "win": 0.38,
+     "avg_r": -0.087
+    },
+    {
+     "day": "2026-12-24",
+     "at": "09:30",
+     "side": "SHORT",
+     "step": 7,
+     "why": "never filled",
+     "outcome": "no fill",
+     "r": null,
+     "n": 50,
+     "win": 0.52,
+     "avg_r": -0.222
+    },
+    {
+     "day": "2026-12-24",
+     "at": "07:05",
+     "side": "SHORT",
+     "step": 4,
+     "why": "displacement too small",
+     "outcome": "overlapped",
+     "r": null,
+     "n": 50,
+     "win": 0.44,
+     "avg_r": 0.018
+    },
+    {
+     "day": "2026-12-24",
+     "at": "04:05",
+     "side": "SHORT",
+     "step": 7,
+     "why": "never filled",
+     "outcome": "no fill",
+     "r": null,
+     "n": 50,
+     "win": 0.52,
+     "avg_r": -0.108
+    },
+    {
+     "day": "2026-12-24",
+     "at": "02:50",
+     "side": "LONG",
+     "step": 8,
+     "why": "taken",
+     "outcome": "taken",
+     "r": 1.433,
+     "n": 50,
+     "win": 0.58,
+     "avg_r": 0.668
+    },
+    {
+     "day": "2026-12-23",
+     "at": "15:45",
+     "side": "SHORT",
+     "step": 0,
+     "why": "outside hours",
+     "outcome": "overlapped",
+     "r": null,
+     "n": 50,
+     "win": 0.48,
+     "avg_r": -0.2
+    },
     {
      "day": "2026-12-23",
      "at": "14:50",
@@ -1433,124 +1541,16 @@
      "r": null,
      "n": 50,
      "win": 0.48,
-     "avg_r": -0.186
-    },
-    {
-     "day": "2026-12-23",
-     "at": "09:40",
-     "side": "LONG",
-     "step": 4,
-     "why": "displacement too small",
-     "outcome": "overlapped",
-     "r": null,
-     "n": 50,
-     "win": 0.4,
-     "avg_r": -0.379
-    },
-    {
-     "day": "2026-12-23",
-     "at": "06:20",
-     "side": "SHORT",
-     "step": 2,
-     "why": "sweep too shallow",
-     "outcome": "would",
-     "r": -0.342,
-     "n": 50,
-     "win": 0.54,
-     "avg_r": 0.306
-    },
-    {
-     "day": "2026-12-23",
-     "at": "03:05",
-     "side": "SHORT",
-     "step": 8,
-     "why": "taken",
-     "outcome": "taken",
-     "r": 0.007,
-     "n": 50,
-     "win": 0.4,
-     "avg_r": -0.147
-    },
-    {
-     "day": "2026-12-23",
-     "at": "02:00",
-     "side": "LONG",
-     "step": 4,
-     "why": "displacement too small",
-     "outcome": "overlapped",
-     "r": null,
-     "n": 50,
-     "win": 0.56,
-     "avg_r": 0.49
-    },
-    {
-     "day": "2026-12-22",
-     "at": "12:45",
-     "side": "LONG",
-     "step": 4,
-     "why": "displacement too small",
-     "outcome": "overlapped",
-     "r": null,
-     "n": 50,
-     "win": 0.5,
-     "avg_r": 0.033
-    },
-    {
-     "day": "2026-12-22",
-     "at": "10:20",
-     "side": "LONG",
-     "step": 7,
-     "why": "never filled",
-     "outcome": "no fill",
-     "r": null,
-     "n": 50,
-     "win": 0.48,
-     "avg_r": 0.083
-    },
-    {
-     "day": "2026-12-22",
-     "at": "09:35",
-     "side": "SHORT",
-     "step": 3,
-     "why": "no inducement",
-     "outcome": "overlapped",
-     "r": null,
-     "n": 50,
-     "win": 0.54,
-     "avg_r": -0.222
-    },
-    {
-     "day": "2026-12-22",
-     "at": "06:05",
-     "side": "LONG",
-     "step": 4,
-     "why": "displacement too small",
-     "outcome": "overlapped",
-     "r": null,
-     "n": 50,
-     "win": 0.5,
-     "avg_r": 0.308
-    },
-    {
-     "day": "2026-12-21",
-     "at": "15:10",
-     "side": "LONG",
-     "step": 2,
-     "why": "sweep too shallow",
-     "outcome": "overlapped",
-     "r": null,
-     "n": 50,
-     "win": 0.44,
-     "avg_r": -0.049
+     "avg_r": -0.184
     }
    ],
    "holdout": {
-    "n": 191,
-    "spearman": -0.085,
-    "p": 0.8835,
-    "auc": 0.535,
-    "top_third_r": -0.122,
-    "bottom_third_r": 0.124
+    "n": 192,
+    "spearman": -0.091,
+    "p": 0.8965,
+    "auc": 0.53,
+    "top_third_r": -0.047,
+    "bottom_third_r": 0.137
    }
   },
   "of": {
@@ -1589,7 +1589,7 @@
    },
    {
     "pillar": "learn",
-    "text": "watching: idea mill: 58760 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survive"
+    "text": "watching: idea mill: 56160 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survive"
    }
   ],
   "promote_bar": "250 new trades, judged once: at least $1.10 won for every $1 lost"

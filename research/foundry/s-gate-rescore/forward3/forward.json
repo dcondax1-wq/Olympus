@@ -1,8 +1,8 @@
 {
  "id": "foundry_forward3_cg1",
  "start": "2026-12-23",
- "data_complete_through": "2026-12-22",
- "asof": "2026-12-29T02:00:48+00:00",
+ "data_complete_through": "2026-12-24",
+ "asof": "2026-12-30T01:58:53+00:00",
  "risk_usd": 250.0,
  "costs": "$1.90 per micro round trip + 1 tick slippage every fill (harness.simulate, eod 15:55)",
  "decision": {
@@ -20,8 +20,8 @@
   "after": "PASS -> a yes/no card for the owner via the lead (paper first; never a live change by itself). FAIL -> rejected for good (docs/TESTED_AND_REJECTED.md line), never re-tuned or re-tested on the same idea."
  },
  "sim_sha256": "81628e917fbf3409e559dac8895387b27cba4ae5f84c4d26371af8eb4eb40e1f",
- "forward_trades": 0,
- "status": "waiting for the first forward trade",
+ "forward_trades": 3,
+ "status": "running",
  "strategies": [
   {
    "id": "IBX",
@@ -34,24 +34,32 @@
     "qty": "250"
    },
    "rule_sha256": "a01bc95886fe8f762b4ef5c71a3bebe13c8abccc19dec3b659a3546267d16e43",
-   "forward_trades": 0,
+   "forward_trades": 1,
    "wins": 0,
-   "net_usd": 0.0,
-   "pf": null,
+   "net_usd": -201.9,
+   "pf": 0.0,
    "pf_all_wins": false,
    "placebo_p_side": null,
    "status": "RUNNING",
-   "why": "0 of 40 forward trades",
+   "why": "1 of 40 forward trades",
    "prop_note": "intraday, flat 15:55 ET: fits every MFFU account",
    "rate_per_week": {
     "2021_25": 1.67,
     "2026": 1.76
    },
    "weeks_to_card": {
-    "at_2021_25_rate": 24.0,
-    "at_2026_rate": 22.7
+    "at_2021_25_rate": 23.4,
+    "at_2026_rate": 22.2
    },
-   "trades": []
+   "trades": [
+    {
+     "day": "2026-12-24",
+     "side": "long",
+     "reason": "STOP",
+     "r": -1.005,
+     "usd": -201.9
+    }
+   ]
   },
   {
    "id": "PBIB",
@@ -64,24 +72,32 @@
     "bin": "1200-1400"
    },
    "rule_sha256": "99d426b57fd4e4dbd475d9fbb1f2d55f552bf6fd2c013f1029c5e699a7780dd8",
-   "forward_trades": 0,
-   "wins": 0,
-   "net_usd": 0.0,
+   "forward_trades": 1,
+   "wins": 1,
+   "net_usd": 236.6,
    "pf": null,
-   "pf_all_wins": false,
+   "pf_all_wins": true,
    "placebo_p_side": null,
    "status": "RUNNING",
-   "why": "0 of 40 forward trades",
+   "why": "1 of 40 forward trades",
    "prop_note": "intraday, flat 15:55 ET: fits every MFFU account",
    "rate_per_week": {
     "2021_25": 0.97,
     "2026": 0.92
    },
    "weeks_to_card": {
-    "at_2021_25_rate": 41.2,
-    "at_2026_rate": 43.5
+    "at_2021_25_rate": 40.2,
+    "at_2026_rate": 42.4
    },
-   "trades": []
+   "trades": [
+    {
+     "day": "2026-12-23",
+     "side": "long",
+     "reason": "EOD",
+     "r": 0.727,
+     "usd": 236.6
+    }
+   ]
   },
   {
    "id": "COMBOA",
@@ -97,24 +113,32 @@
     ]
    },
    "rule_sha256": "fcb2276a7b0bf94a4794e0a1852f9968a9af6a32a355bf2781efe73107952275",
-   "forward_trades": 0,
-   "wins": 0,
-   "net_usd": 0.0,
+   "forward_trades": 1,
+   "wins": 1,
+   "net_usd": 326.91,
    "pf": null,
-   "pf_all_wins": false,
+   "pf_all_wins": true,
    "placebo_p_side": null,
    "status": "RUNNING",
-   "why": "0 of 40 forward trades",
+   "why": "1 of 40 forward trades",
    "prop_note": "intraday, flat 15:55 ET: fits every MFFU account",
    "rate_per_week": {
     "2021_25": 7.12,
     "2026": 6.5
    },
    "weeks_to_card": {
-    "at_2021_25_rate": 5.6,
-    "at_2026_rate": 6.2
+    "at_2021_25_rate": 5.5,
+    "at_2026_rate": 6.0
    },
-   "trades": []
+   "trades": [
+    {
+     "day": "2026-12-23",
+     "side": "long",
+     "reason": "TIME",
+     "r": 1.308,
+     "usd": 326.91
+    }
+   ]
   },
   {
    "id": "PBOD",

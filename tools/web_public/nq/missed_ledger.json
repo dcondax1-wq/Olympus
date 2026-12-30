@@ -1,9 +1,9 @@
 {
  "v": 1,
- "made": "2026-12-28 21:10 ET",
+ "made": "2026-12-29 21:00 ET",
  "since": "2026-10-19",
- "bars_to": "2026-12-23",
- "live_ledger_to": "2026-12-23",
+ "bars_to": "2026-12-28",
+ "live_ledger_to": "2026-12-24",
  "what": "Every backtest signal of LIT and ATLAS since Oct 19 on its main lane: taken live or not, why, and the backtest $ at the live size (+ = left on the table, - = a loser dodged). Research only.",
  "causes": {
   "taken": "taken",
@@ -17,11 +17,11 @@
   "unseen": "no live record in the cloud yet",
   "unknown": "unknown (no record either way)"
  },
- "signals": 43,
+ "signals": 45,
  "taken": 16,
- "real_miss_usd": -341.85,
+ "real_miss_usd": -345.49,
  "left_on_table": 2320.12,
- "dodged": -2661.97,
+ "dodged": -2665.61,
  "by_cause": {
   "taken": {
    "n": 16,
@@ -48,7 +48,7 @@
    "dodged": -689.71
   },
   "rule_block": {
-   "n": 6,
+   "n": 7,
    "usd": -101.8,
    "left": 0.1,
    "dodged": -101.9
@@ -66,10 +66,10 @@
    "dodged": -503.82
   },
   "unknown": {
-   "n": 4,
-   "usd": -40.36,
+   "n": 5,
+   "usd": -44.0,
    "left": 306.43,
-   "dodged": -346.79
+   "dodged": -350.43
   }
  },
  "weeks": {
@@ -175,17 +175,24 @@
    }
   },
   "2026-12-21": {
-   "signals": 5,
+   "signals": 7,
    "taken": 1,
-   "missed_usd": 130.79,
+   "missed_usd": 127.15,
    "by_cause": {
-    "rule_block": 2,
-    "unknown": 2
+    "rule_block": 3,
+    "unknown": 3
    },
    "usd_by_cause": {
     "rule_block": 0.0,
-    "unknown": 130.79
+    "unknown": 127.15
    }
+  },
+  "2026-12-28": {
+   "signals": 0,
+   "taken": 0,
+   "missed_usd": 0.0,
+   "by_cause": {},
+   "usd_by_cause": {}
   }
  },
  "taken_gap": {
@@ -923,6 +930,38 @@
    "cause": "rule_block",
    "missed_usd": 0.0,
    "live_usd": null
+  },
+  {
+   "bot": "LIT",
+   "member": "LIT",
+   "lane": "LIT on the 50K",
+   "day": "2026-12-24",
+   "when": "Thu Dec 24 03:22",
+   "side": "LONG",
+   "twin_exit": "EOD",
+   "twin_r": 1.446,
+   "qty": 0,
+   "twin_usd": 0.0,
+   "status": "by_rule",
+   "cause": "rule_block",
+   "missed_usd": 0.0,
+   "live_usd": null
+  },
+  {
+   "bot": "ATLAS",
+   "member": "EMA",
+   "lane": "ATLAS 25K",
+   "day": "2026-12-24",
+   "when": "Thu Dec 24 03:25",
+   "side": "LONG",
+   "twin_exit": "BE",
+   "twin_r": 0.001,
+   "qty": 2,
+   "twin_usd": -3.64,
+   "status": "missed",
+   "cause": "unknown",
+   "missed_usd": -3.64,
+   "live_usd": 0.0
   }
  ]
 }

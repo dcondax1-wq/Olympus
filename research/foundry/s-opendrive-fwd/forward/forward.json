@@ -2,8 +2,8 @@
  "id": "foundry_forward_s_opendrive",
  "strategy": "Opening drive (d-native OD-N template = d-playbook OPEN_DRIVE_A, 2R)",
  "start": "2026-12-23",
- "data_complete_through": "2026-12-22",
- "asof": "2026-12-29T02:00:52+00:00",
+ "data_complete_through": "2026-12-24",
+ "asof": "2026-12-30T01:58:57+00:00",
  "risk_usd": 250.0,
  "costs": "$1.90 per micro round trip + 1 tick every fill (d-native engine)",
  "decision": {
@@ -33,7 +33,18 @@
  "placebo_p_side_time": null,
  "status": "RUNNING",
  "why": "0 of 40 forward trades",
- "forward_days": [],
+ "forward_days": [
+  {
+   "day": "2026-12-23",
+   "adr20": 534.5,
+   "full_day": true
+  },
+  {
+   "day": "2026-12-24",
+   "adr20": 501.8,
+   "full_day": false
+  }
+ ],
  "rate_per_week": {
   "2021_25": 1.46,
   "2026": 1.16
@@ -41,9 +52,9 @@
  "weeks_to_card": 30.8,
  "watch_orbc": {
   "note": "ORB-C native (Crabel stretch ORB): failed CG-1 on Jul-Oct (-$417); logged only, no decision",
-  "trades": 0,
-  "net_usd": 0.0,
-  "pf": null
+  "trades": 1,
+  "net_usd": 408.3,
+  "pf": Infinity
  },
  "red_team": "research/foundry/s-opendrive-fwd/RESULT.md",
  "trades": [],

@@ -2,7 +2,7 @@
  "date": "2026-11-19",
  "window": [
   "2026-10-19",
-  "2026-12-23"
+  "2026-12-28"
  ],
  "sessions": [
   "2026-10-19",
@@ -52,7 +52,9 @@
   "2026-12-18",
   "2026-12-21",
   "2026-12-22",
-  "2026-12-23"
+  "2026-12-23",
+  "2026-12-24",
+  "2026-12-28"
  ],
  "errors": [],
  "parity_oct": {
@@ -447,6 +449,30 @@
     "lit": {
      "taken": true,
      "usd": 0.4,
+     "exit_kind": "BE"
+    }
+   },
+   {
+    "day": "2026-12-24",
+    "entry_t": 1798100700,
+    "exit_t": 1798116600,
+    "dir": 1,
+    "entry": 28184.25,
+    "stop": 28143.75,
+    "target": 28495.97,
+    "exit": 28185.25,
+    "exit_kind": "BE",
+    "r": 0.0012,
+    "qty": 6,
+    "usd": 0.58,
+    "risk_pts": 40.5,
+    "risk_usd": 486.0,
+    "setup": "EMA trend pullback long: sweep + 5m CISD",
+    "last": null,
+    "stop_now": null,
+    "lit": {
+     "taken": true,
+     "usd": 0.58,
      "exit_kind": "BE"
     }
    }
@@ -1049,6 +1075,34 @@
      "usd": 0.4,
      "exit_kind": "BE"
     }
+   },
+   {
+    "day": "2026-12-24",
+    "entry_t": 1798090320,
+    "exit_t": 1798095720,
+    "dir": 1,
+    "entry": 28175.0,
+    "stop": 28125.25,
+    "target": 28274.5,
+    "exit": 28125.0,
+    "exit_kind": "STOP",
+    "r": -1.024,
+    "qty": 5,
+    "usd": -509.5,
+    "risk_pts": 49.75,
+    "risk_usd": 497.5,
+    "setup": "Trend inducement hunt",
+    "last": null,
+    "stop_now": null,
+    "signal_t": 1798089900,
+    "hunt_t": 1798088400,
+    "pool_px": 28145.25,
+    "path": "1m",
+    "lit": {
+     "taken": true,
+     "usd": -509.5,
+     "exit_kind": "STOP"
+    }
    }
   ],
   "SR": [
@@ -1365,5 +1419,5 @@
    }
   ]
  },
- "took_s": 31
+ "took_s": 25
 }

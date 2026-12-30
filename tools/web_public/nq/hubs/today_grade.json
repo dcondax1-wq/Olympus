@@ -1,109 +1,35 @@
 {
  "id": "today_grade",
- "day": "2026-12-22",
- "asof": "2026-12-29T02:48:27+00:00",
- "right": 9,
- "calls": 12,
- "text": "the brain called 9 of 12 right",
+ "day": "2026-12-25",
+ "asof": "2026-12-30T02:04:18+00:00",
+ "right": 0,
+ "calls": 0,
+ "text": "no scored calls",
  "note": "Only calls proven to beat a naive guess out of sample count. Direction is a coin flip and is never graded as a call.",
  "hubs": [
   {
    "id": "dayplan",
    "title": "Day plan",
-   "right": 8,
-   "calls": 10,
-   "items": [
-    {
-     "name": "London takes the Asia high",
-     "call": "no (41%)",
-     "got": "no",
-     "hit": true
-    },
-    {
-     "name": "London takes the Asia low",
-     "call": "yes (67%)",
-     "got": "yes",
-     "hit": true
-    },
-    {
-     "name": "PDH taken 02:00-16:00",
-     "call": "no (46%)",
-     "got": "no",
-     "hit": true
-    },
-    {
-     "name": "PDL taken 02:00-16:00",
-     "call": "yes (79%)",
-     "got": "yes",
-     "hit": true
-    },
-    {
-     "name": "NY RTH range (from London)",
-     "call": "401-654 pts",
-     "got": "284 pts",
-     "hit": false
-    },
-    {
-     "name": "NY RTH range",
-     "call": "433-710 pts",
-     "got": "284 pts",
-     "hit": false
-    },
-    {
-     "name": "PDH taken in RTH",
-     "call": "no (14%)",
-     "got": "no",
-     "hit": true
-    },
-    {
-     "name": "Overnight high taken in RTH",
-     "call": "no (28%)",
-     "got": "no",
-     "hit": true
-    },
-    {
-     "name": "Overnight low taken in RTH",
-     "call": "yes (76%)",
-     "got": "yes",
-     "hit": true
-    },
-    {
-     "name": "Gap fill (touch prior close)",
-     "call": "no (48%)",
-     "got": "no",
-     "hit": true
-    }
-   ]
+   "right": 0,
+   "calls": 0,
+   "items": [],
+   "note": "not graded: day not finished or not in the data"
   },
   {
    "id": "liquidity",
    "title": "Liquidity",
-   "right": 1,
-   "calls": 1,
-   "items": [
-    {
-     "name": "Draw to VWAP -2 sigma 27975.75",
-     "call": "reached (54%)",
-     "got": "reached",
-     "hit": true
-    }
-   ],
-   "note": "26 of 48 levels touched (model expected 20.2)"
+   "right": 0,
+   "calls": 0,
+   "items": [],
+   "note": "not graded: no bars for that session"
   },
   {
    "id": "intermarket",
    "title": "Other markets",
    "right": 0,
-   "calls": 1,
-   "items": [
-    {
-     "name": "Day range in its 80% band",
-     "call": "274-694 pts (~440)",
-     "got": "705 pts",
-     "hit": false
-    }
-   ],
-   "note": "regime and direction calls do not beat a naive guess: not counted"
+   "calls": 0,
+   "items": [],
+   "note": "not graded: no session in the data"
   },
   {
    "id": "news",

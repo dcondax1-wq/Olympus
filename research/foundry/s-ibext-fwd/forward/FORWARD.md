@@ -1,10 +1,10 @@
 # s-ibext forward log (paper) - RUNNING
 
-Forward test of the foundry's first CG-1 pass (IB extension in the gap's direction) on NEW data only: trades on/after **2026-12-23**, data complete through 2026-12-22. Same frozen rules, same simulator, costs in, $250 risk a trade. Research only: nothing here trades.
+Forward test of the foundry's first CG-1 pass (IB extension in the gap's direction) on NEW data only: trades on/after **2026-12-23**, data complete through 2026-12-24. Same frozen rules, same simulator, costs in, $250 risk a trade. Research only: nothing here trades.
 
 | forward trades | wins | net $ | PF | placebo p side / time | status | weeks to 40 |
 |---|---|---|---|---|---|---|
-| 0 | 0 | +0 | - | - | RUNNING | 23.5 |
+| 1 | 0 | -202 | 0.00 | - | RUNNING | 22.9 |
 
 ## Decision rule (pre-registered 2026-12-23, before any forward trade)
 
@@ -18,12 +18,13 @@ Forward test of the foundry's first CG-1 pass (IB extension in the gap's directi
 
 | day | gap / ADR20 | news skip |
 |---|---|---|
-| - | | |
+| 2026-12-23 | -0.093 |  |
+| 2026-12-24 | 0.126 |  |
 
 ## Forward trades
 
 | day | side | micros | stop pts | exit | R | $ |
 |---|---|---|---|---|---|---|
-| - | | | | | | |
+| 2026-12-24 | long | 1 | 99.5 | STOP | -1.005 | -202 |
 
 Re-run nightly: `python -X utf8 research/foundry/s-ibext-fwd/forward/run.py` (parity: `--parity`).

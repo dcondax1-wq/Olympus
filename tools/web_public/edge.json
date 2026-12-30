@@ -2,9 +2,9 @@
  "v": 1,
  "kind": "le-edge",
  "src": "tools/edge_health.py",
- "built": "2026-12-29T02:11:10+00:00",
+ "built": "2026-12-30T02:01:18+00:00",
  "eh": {
-  "d": "2026-12-23",
+  "d": "2026-12-28",
   "z": [
    "R",
    0.0,
@@ -14,20 +14,20 @@
    "A",
    2.1,
    2.8,
-   "2026-12-23"
+   "2026-12-28"
   ],
-  "t": 1798510270
+  "t": 1798596078
  },
  "bots": {
   "lit": {
    "name": "Zlarior",
    "sessions": 40,
-   "to": "2026-12-22",
+   "to": "2026-12-23",
    "n": 14,
    "tpw": 1.75,
    "win": 28.6,
    "pf": 0.02,
-   "pf_r": 0.02,
+   "pf_r": 0.03,
    "usd_month": -979,
    "light": "RED",
    "basis": "backtest of the live settings on the newest bars (LIT size rule)"
@@ -35,10 +35,10 @@
   "atlas": {
    "name": "ATLAS",
    "sessions": 40,
-   "to": "2026-12-23",
-   "n": 25,
-   "tpw": 3.12,
-   "win": 44.0,
+   "to": "2026-12-28",
+   "n": 26,
+   "tpw": 3.25,
+   "win": 46.2,
    "pf": 2.14,
    "pf_r": 2.06,
    "usd_month": 1589,

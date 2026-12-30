@@ -1,9 +1,9 @@
 {
  "v": 1,
  "kind": "econ-calendar",
- "built": "2026-12-28 21:13 ET",
- "from": "2026-12-28",
- "to": "2027-01-10",
+ "built": "2026-12-29 21:03 ET",
+ "from": "2026-12-29",
+ "to": "2027-01-11",
  "tz": "ET",
  "sources": {
   "events_csv": {
@@ -22,9 +22,10 @@
    "url": "https://www.census.gov/economic-indicators/calendar-listview.html"
   },
   "forexfactory": {
-   "ok": true,
-   "rows": 2,
-   "url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+   "ok": false,
+   "rows": 0,
+   "url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+   "error": "HTTPError: HTTP Error 429: Too Many Requests"
   },
   "claims_derived": {
    "ok": true,
@@ -32,14 +33,6 @@
   }
  },
  "events": [
-  {
-   "date": "2026-12-28",
-   "time": "09:30",
-   "title": "President Trump Speaks",
-   "kind": "speech",
-   "impact": "medium",
-   "src": "ForexFactory week calendar"
-  },
   {
    "date": "2026-12-30",
    "time": "14:00",

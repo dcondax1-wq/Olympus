@@ -1,6 +1,6 @@
 # The paper desk
 
-PAPER DESK, 1 MNQ, real costs, no orders. Days counted from 2026-12-29: 0. Bars to 2026-12-23.
+PAPER DESK, 1 MNQ, real costs, no orders. Days counted from 2026-12-29: 0. Bars to 2026-12-28.
 
 | Rule | Paper trades | $ so far | Worst drop | Trading days to first look | Stop line | State |
 |---|---|---|---|---|---|---|

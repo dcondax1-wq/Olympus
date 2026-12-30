@@ -1,10 +1,10 @@
 # s-combo forward log (paper) - A RUNNING / A- RUNNING
 
-Forward test of s-combo's CG-1 passes on NEW data only: trades on/after **2026-12-23**, data complete through 2026-12-22. Same frozen lane code, same simulators, costs in, $250 risk a trade. Research only: nothing here trades.
+Forward test of s-combo's CG-1 passes on NEW data only: trades on/after **2026-12-23**, data complete through 2026-12-24. Same frozen lane code, same simulators, costs in, $250 risk a trade. Research only: nothing here trades.
 
 | book | members | forward trades | wins | net $ | PF | placebo p (side) | status | weeks to 40 |
 |---|---|---|---|---|---|---|---|---|
-| A | O5 + WVB + S4-5m + ACDC | 0 | 0 | +0 | - | - | RUNNING | 6.0 |
+| A | O5 + WVB + S4-5m + ACDC | 1 | 1 | +327 | all wins | - | RUNNING | 5.8 |
 | A- | O5 + S4-5m + ACDC | 0 | 0 | +0 | - | - | RUNNING | 12.5 |
 
 ## Decision rule (pre-registered 2026-12-23, before any forward trade)
@@ -20,7 +20,7 @@ Forward test of s-combo's CG-1 passes on NEW data only: trades on/after **2026-1
 
 | day | member | side | exit | R | $ |
 |---|---|---|---|---|---|
-| - | | | | | |
+| 2026-12-23 | WVB | long | TIME | 1.308 | +327 |
 
 ## A- forward trades
 
