@@ -50,7 +50,7 @@ const firstWords = (t, n = 420) => { const s = String(t || ''); if (s.length <= 
 export function mount(room, OS) {
   const J = window.JARVIS_SMART; if (!J) { return new Promise((ok) => addEventListener('jarvis:smart', () => ok(mount(room, OS)), { once: true })); } if (J.plus) return J.plus;
   const here = OS.phone ? 'phone' : 'computer', page = J.ask.bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
-  let held = null, extra = null, stopNow = null, ear = null;
+  let by = 'core', held = null, extra = null, stopNow = null, ear = null;
   /** the core's answer in the page's own shape (docs/JARVIS_FULL.md "A reply") */
   const all = (r) => (r.aloud && r.detail) || r.say, shape = (r) => { const own = r.opinion && r.opinion.answer, text = own || all(r) || 'Done.'; extra = r; return { text, say: r.read === true ? text : firstWords(own || r.say || text), intent: 'core_' + (r.route || 'tool'), src: 'core', from: r.from || r.source || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined, quiet: r.quiet || '', lang: r.lang || '' }; };
   const plain = (text, intent = 'core') => ({ text, say: text, intent, src: 'core', links: [], private: true });
@@ -82,18 +82,18 @@ export function mount(room, OS) {
     const smart = !!((J.status() || {}).smart || {}).active;
     if (op.images && op.images.length && !smart) { const f = op.images[0]; return hold('This picture goes to Claude on your own plan to be read. Send it?', async () => shape(await run('look_at_picture', { picture: f.data, question: q || 'What is this?' }, 'Claude is looking at the picture'))); }
     if (op.images && op.images.length) return page(text, op);
-    if (/^(stop|cancel|abort)( (it|that|this|now|please))*\W*$/i.test(q)) { halt(); const p = await page(text, op), r = await OS.say(q).catch(() => null); return r && r.ok && /^(Stopped|OK, I leave)/.test(r.say || '') ? { ...p, text: r.say, say: r.say } : p; }          // the voice at once, then the job that runs
+    if (/^(stop|cancel|abort)( (it|that|this|now|please))*\W*$/i.test(q)) { halt(); const p = await page(text, op), r = await OS.say(q).catch(() => null); return r && r.ok && /^(Stopped|Taken back|OK, I leave)/.test(r.say || '') ? { ...p, text: r.say, say: r.say } : p; }          // the voice at once, then the job that runs
     if (SCREEN.test(q)) return look(/^(please |jarvis,? |hey )*(look at|see|read|check) (my|this|the) (screen|monitor|display)\W*$/i.test(q) ? undefined : q);
     // what the engine has a tool, a plan or an open question for goes to it; the page keeps its own live numbers and pages
     const opens = /^(please |jarvis,? |hey )*(open|show me the page)\b/i.test(q);          // "open the workbench" is the engine's when it has a tool for exactly that; an app or a room stays with the page
-    if (!PAGE.test(q) || opens) { const c = await OS.get('can?q=' + encodeURIComponent(q)).catch(() => null), his = !opens || (c && c.tool && !c.weak && !/^(app_open|room_open|thing_open|recall|find_all|search|file_search|open_file)$/.test(c.tool)); if (c && his && (c.ask || c.plan || c.agent || (c.tool && !c.weak) || c.tool === 'remember')) { const r = await core(q); if (!r.miss) return r; } else if (c && /^(recall|find_all|search|file_search)$/.test(c.tool)) { const r = await OS.say(q); r.tool = r.did; if (r.ok && (r.items || []).length) return shape(r); } }
+    if (!PAGE.test(q) || opens) { const c = await OS.get('can?q=' + encodeURIComponent(q) + (by === 'page' ? '&last=page' : '')).catch(() => null), his = !opens || (c && c.tool && !c.weak && !/^(app_open|room_open|thing_open|recall|find_all|search|file_search|open_file)$/.test(c.tool)); if (c && his && (c.ask || c.plan || c.agent || (c.tool && !c.weak) || c.tool === 'remember')) { const r = await core(q); if (!r.miss) return r; } else if (c && /^(recall|find_all|search|file_search)$/.test(c.tool)) { const r = await OS.say(q); r.tool = r.did; if (r.ok && (r.items || []).length) return shape(r); } }
     if (CORE.test(q) || DO.test(q) || (OPEN.test(q) && !HIS.test(q))) { const r = await core(q); if (!r.miss) return r; const p = await page(text, op); return LOST(p) ? { ...plain(r.miss, 'ai_down'), links: (p && p.links) || [] } : p; }
     const p = await page(text, op), app = /^(?:please )?open (?:up )?([^/\\]{2,60}?)[.!]?$/i.exec(q);
     if (app && !(p && (p.openRequest || (p.apps || []).length))) { const r = await OS.run('app_open', { app: app[1] }); return r.ok ? shape(r) : p; }          // not one of his pages: an app on this computer (core/tools_mac.py)
     if ((p && p.private) || !GAVE_UP(q, p)) return p;
     const r = await core(q); return r.miss ? p : r;
   }
-  J.ask = ask; J.stop = () => { if (stopNow) stopNow(); halt(); };
+  J.ask = async (t, op) => { const r = await ask(t, op); by = r && r.src !== 'core' ? 'page' : 'core'; return r; }; J.stop = () => { if (stopNow) stopNow(); halt(); };
 
   /* what one answer can still do: the pages it used, the other picture, the quiz card */
   const btn = (text, fn) => { const b = OS.el('button', '', text); b.type = 'button'; b.addEventListener('click', fn); return b; };

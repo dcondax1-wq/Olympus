@@ -212,7 +212,7 @@ def search_clean(ctx):
     gone = S.off(); bad = {r["id"] for r in [*store.find("thread", limit=20000), *store.find("file", limit=20000)] if S.hidden(r, gone)}; n = 0
     for w in store.find("saved_search", limit=200):
         if hit := set(w["seen"]) & bad: n += len(hit); store.put("saved_search", {"seen": [i for i in w["seen"] if i not in bad]}, id=w["id"], keep=False)
-    past([{**s, "ids": [i for i in s["ids"] if i not in bad]} for s in past()]); t = context.talk(); context.keep(things=[x for x in t["things"] if x.get("id") not in bad], lists=[[x for x in L if x.get("id") not in bad] for L in t["lists"]])
+    past([{**s, "ids": [i for i in s["ids"] if i not in bad]} for s in past()]); context.forget(*bad)
     for i in bad: store.unlist(i)
     return {"say": f"{_n(len(bad), 'result')} of disconnected places no longer show{'s' * (len(bad) == 1)} up, also not in saved searches." if bad else "Nothing from a disconnected place is left in the search.", "removed": len(bad), "saved": n}
 
