@@ -1,6 +1,6 @@
-# JARVIS: 225 of 732 tasks proven
+# JARVIS: 304 of 732 tasks proven
 
-Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 03:59. Proven = the task's normal case and its hard case both pass here, with invented data. What only the owner's own Mac, phone or accounts can show is in `needs.json`.
+Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 04:15. Proven = the task's normal case and its hard case both pass here, with invented data. What only the owner's own Mac, phone or accounts can show is in `needs.json`.
 
 | Section | Proven | Part | Red | Open |
 |---|---|---|---|---|
@@ -20,16 +20,16 @@ Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 03:59. Proven =
 | Marketing and social media | 20 | 0 | 0 | 0 |
 | Trading research and operations | 20 | 0 | 0 | 0 |
 | Personal finance and agency accounting | 20 | 0 | 0 | 0 |
-| Learning and improvement | 0 | 0 | 0 | 20 |
-| Personal productivity and planning | 0 | 0 | 0 | 20 |
+| Learning and improvement | 19 | 0 | 0 | 1 |
+| Personal productivity and planning | 20 | 0 | 0 | 0 |
 | Documents and creative production | 0 | 0 | 0 | 20 |
 | Research and decision support | 20 | 0 | 0 | 0 |
 | Software development and project operations | 0 | 0 | 0 | 20 |
-| Data analysis and dashboards | 0 | 0 | 0 | 20 |
+| Data analysis and dashboards | 20 | 0 | 0 | 0 |
 | Event monitoring and alerts | 0 | 0 | 0 | 20 |
 | Account connections and identity | 0 | 0 | 0 | 20 |
 | Personal projects and everyday planning | 0 | 0 | 0 | 20 |
-| Action review and user control | 0 | 0 | 0 | 20 |
+| Action review and user control | 20 | 0 | 0 | 0 |
 | Mac diagnostics and workspace restoration | 0 | 0 | 0 | 16 |
 | Context and continuity | 0 | 0 | 0 | 16 |
 | Documents and delivery packages | 0 | 0 | 0 | 16 |
@@ -159,46 +159,7 @@ Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 03:59. Proven =
 - J258 Visual regression: open
 - J259 Client revisions: open
 - J260 Site handoff: open
-- J321 Outcome capture: open
-- J322 Correction tracking: open
-- J323 Error grouping: open
-- J324 Routine discovery: open
-- J325 Routine recording: open
-- J326 Routine generalization: open
-- J327 Routine replay: open
-- J328 Routine comparison: open
 - J329 Feedback adaptation: open
-- J330 User preference test: open
-- J331 Tool performance: open
-- J332 Model comparison: open
-- J333 Evaluation fixtures: open
-- J334 Regression suite: open
-- J335 Drift detection: open
-- J336 Experiment registry: open
-- J337 Change proposal: open
-- J338 Controlled rollout: open
-- J339 Revert an improvement: open
-- J340 Time saved report: open
-- J341 Priority ranking: open
-- J342 Today list: open
-- J343 Task capture: open
-- J344 Task breakdown: open
-- J345 Dependency search: open
-- J346 Task merge: open
-- J347 Batch planning: open
-- J348 Focus list: open
-- J349 Interrupt recovery: open
-- J350 Capacity planning: open
-- J351 Commitment reminders: open
-- J352 Goal breakdown: open
-- J353 Review unfinished work: open
-- J354 Task evidence: open
-- J355 Project closeout: open
-- J356 Routines: open
-- J357 Weekly reflection: open
-- J358 Monthly planning: open
-- J359 Personal time boundaries: open
-- J360 End-of-day handoff: open
 - J361 Document outline: open
 - J362 Document assembly: open
 - J363 Audience rewrite: open
@@ -239,26 +200,6 @@ Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 03:59. Proven =
 - J418 Release rehearsal: open
 - J419 Rollback rehearsal: open
 - J420 Engineering handoff: open
-- J421 Dataset intake: open
-- J422 Column mapping: open
-- J423 Data profiling: open
-- J424 Duplicate inspection: open
-- J425 Record linkage: open
-- J426 Data cleaning: open
-- J427 Missing data analysis: open
-- J428 Dataset comparison: open
-- J429 Calculated columns: open
-- J430 Grouped analysis: open
-- J431 Trend review: open
-- J432 Outlier review: open
-- J433 Metric definitions: open
-- J434 Filtered dashboard: open
-- J435 Drill-down: open
-- J436 Dashboard sharing: open
-- J437 Custom report: open
-- J438 Data refresh: open
-- J439 Reconciliation: open
-- J440 Forecast scenarios: open
 - J441 Watch creation: open
 - J442 Threshold alert: open
 - J443 Website check: open
@@ -319,26 +260,6 @@ Written by `tools/jarvis_ledger.py` from the tests on 2026-12-30 03:59. Proven =
 - J498 Event planning: open
 - J499 Subscription renewal: open
 - J500 Personal archive: open
-- J501 Action overview: open
-- J502 Approval bundle: open
-- J503 Selective approval: open
-- J504 Approval expiry: open
-- J505 Standing authorization: open
-- J506 Cost preview: open
-- J507 Budget stop: open
-- J508 Resource review: open
-- J509 External delivery review: open
-- J510 Public release review: open
-- J511 Calendar invite review: open
-- J512 Recording indicator: open
-- J513 Permission audit: open
-- J514 Access boundary: open
-- J515 Undo availability: open
-- J516 Action log: open
-- J517 Review delegation: open
-- J518 Approval revocation: open
-- J519 Emergency pause: open
-- J520 Control restoration: open
 - J521 Restore a workspace: open
 - J522 Arrange project windows: open
 - J523 Find a buried file: open
