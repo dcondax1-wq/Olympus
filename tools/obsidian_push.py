@@ -222,6 +222,8 @@ def owner_notes(d: str) -> dict:
         text = OB.read_text(p)
         if rel == f"{OB.INBOX}/ZEUS Inbox - start here.md" and text == start:
             continue
+        if text.startswith("---") and 'made-by: "olympus_journal"' in text.split("\n---", 1)[0]:
+            continue                                      # the journal, video notes (core/journal.py): made here, not his
         out[rel] = _sha(text)
     return out
 
