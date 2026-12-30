@@ -139,8 +139,9 @@ class Copy(Case):
 
 
 class Tools(Case):
+    def test_gpt_is_optional(self): L.take(shop(1), run.saw("https://roofer1.example/")); tools.call("mail_write", {"lead": "Sample Roofer 1"}); r = tools.call("mail_second_look", {"draft": "Sample Roofer 1"}); self.assertEqual("not_ready", r["kind"]); self.assertTrue(r["say"])
     def test_his_words_reach_the_right_tool(self):
-        for t, n in {"find leads": "agency_day", "show me the drafts": "mail_queue", "what can you finish today without me": "edith_brief", "never contact Oak Roofing again": "contact_stop", "pause the agency": "agency_pause", "prepare me for a call with Oak Roofing": "call_brief"}.items(): self.assertEqual(n, (tools.match(t) or [None])[0], t)
+        for t, n in {"find leads": "agency_day", "show drafts": "mail_queue", "show me the drafts": "mail_queue", "what can you finish today without me": "edith_brief", "never contact Oak Roofing again": "contact_stop", "pause the agency": "agency_pause", "prepare me for a call with Oak Roofing": "call_brief"}.items(): self.assertEqual(n, (tools.match(t) or [None])[0], t)
     def test_setup_board_yes_and_brief(self):
         r = tools.call("agency_setup"); self.assertTrue(r["missing"]); self.assertEqual("bad_input", tools.call("agency_set", {"email": "nope"})["kind"]); tools.call("agency_set", {"name": "Sample Studio", "your_name": "Sam", "email": "sam@studio.example", "postal_address": "PO Box 0"}); self.assertEqual([], tools.call("agency_setup")["missing"])
         x = L.take({**shop(1)}, run.saw("https://roofer1.example/")); d = tools.call("mail_write", {"lead": "Sample Roofer 1"})["draft"]; self.assertEqual("blocked", d["status"]); self.assertEqual("bad_input", tools.call("lead_proof", {"lead": x["id"], "listing": "https://l.example", "reviews": 40, "stars": 4.9, "newest": "soon"})["kind"]); self.assertEqual([], tools.call("lead_proof", {"lead": x["id"], "listing": "https://l.example", "reviews": 40, "stars": 4.9, "newest": L.iso(day=True)})["missing"])

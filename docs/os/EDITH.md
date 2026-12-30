@@ -18,6 +18,7 @@ recover -> answers -> look again at old proof -> test mail -> find -> look -> wr
 ## By hand
 - His list: put a CSV or JSON in `$OLYMPUS_HOME/import`, then `lead_import` (only looks) and again with `go`.
 - Reviews: `lead_proof` with the page, the number, the stars and the exact day of the newest one.
+- A second opinion: `mail_second_look` lets GPT look for unsupported claims, when GPT is connected and he says yes.
 - Copy: `agency_export`, `agency_restore` (same ids, newer records here win).
 - `agency_replay`: the bad nights with invented businesses in a throw-away folder.
 

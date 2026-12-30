@@ -3,7 +3,7 @@ import re, time
 from agency import bot as B, focus as F
 from agency.os import leads, mail, run
 from . import store
-from .tools import Refused, tool
+from .tools import Refused, call, tool
 
 T, INT = {"type": "string"}, {"type": "integer"}; DAILY = "agency_day"; s = lambda n, w, many=None: f"{n} {w if n == 1 else many or w + 's'}"
 
@@ -33,7 +33,7 @@ def edith_brief(ctx):
     b = run.briefing(); L_, m, n = b["leads"], b["emails"], b["now"]
     say = f"{s(L_['open'], 'business', 'businesses')} worth writing to, {L_['rejected']} turned down. {s(m['waiting'], 'email')} waiting, {m['ready']} ready for your yes, {m['sent']} sent." + ("" if n else " The agency day has not run yet.") + (f" Next for you: {b['decisions'][0]['do']}." if b["decisions"] else "")
     alone = ["Look for new businesses and check their websites", "Look again at websites older than a week", "Write drafts and follow-ups", "Sort replies and stop the follow-ups"]
-    return {"say": say, "items": [{"title": d["do"], "state": d["why"]} for d in b["decisions"]], "alone": alone, "brief": b}
+    return {"say": say, "items": [{"title": d["do"], "state": d["why"], "evidence": d["ids"]} for d in b["decisions"]], "alone": alone, "brief": b}
 
 
 @tool("agency_replay", "Play the three bad nights with invented businesses and show if the agency survives them", "Agency", "read", {}, hear=[r"(?:replay|test) (?:the )?(?:last )?(?:failed )?agency (?:run|day)"])
@@ -92,6 +92,13 @@ def mail_write(ctx, lead, subject="", text=""):
     x = pick("lead", lead); step = next((k for k in mail.STEPS[::-1] if any(d["step"] == k for d in store.linked(x["id"], "for", "draft") if d.get("step"))), "first"); d = mail.write(x["id"], step, subject or None, text or None, by="owner" if ctx["agent"] == "owner" else leads.WHO)
     if not d: raise Refused(f"There is nothing proven to write to {x['name']} about.", "not_ready")
     return {"say": f"Draft for {x['name']}: " + ("ready for your yes." if d["status"] == "ready" else f"{d['status']}. " + "; ".join(d["why"]) + "."), "draft": card(d)}
+
+
+@tool("mail_second_look", "Let GPT look for unsupported claims in an email draft; asks you first, because the words leave this computer", "Agency", "read", {"draft": T}, need=["draft"])
+def mail_second_look(ctx, draft):
+    d = pick("draft", draft); facts = "; ".join(e["fact"] for e in leads.evidence(d["lead"])); r = call("review_work", {"goal": f"Name every claim in this email that these facts do not support: {facts}", "draft": f"{d['subject']}\n{d['text']}"}, ctx["agent"], ctx["mission"], ctx["step"])
+    if not r["ok"]: raise Refused(r["say"], r["kind"] if r["kind"] != "waiting" else "not_ready")
+    return r
 
 
 @tool("mail_approve", "Say yes to exactly this email. It is not sent: you send it from your own mailbox", "Agency", "ask", {"draft": T, "stamp": T}, need=["draft", "stamp"])

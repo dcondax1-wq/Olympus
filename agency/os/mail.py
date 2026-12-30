@@ -189,10 +189,16 @@ def _delivered(d, mid, now, how="test mailbox"):
     return store.get(d["id"])
 
 
+def eastern():
+    """New York time; a Windows PC without the time zone list uses its own clock, which stands there"""
+    from zoneinfo import ZoneInfo
+    try: return ZoneInfo("America/New_York")
+    except Exception: return dt.datetime.now().astimezone().tzinfo
+
+
 def due(d, step, now):
     """a weekday morning, 9:15 Eastern"""
-    from zoneinfo import ZoneInfo
-    t = dt.datetime.fromtimestamp(now, ZoneInfo("America/New_York")) + dt.timedelta(days=WAIT[step] - (WAIT["second"] if step == "last" else 0)); t = t.replace(hour=9, minute=15, second=0, microsecond=0)
+    t = dt.datetime.fromtimestamp(now, eastern()) + dt.timedelta(days=WAIT[step] - (WAIT["second"] if step == "last" else 0)); t = t.replace(hour=9, minute=15, second=0, microsecond=0)
     while t.weekday() > 4: t += dt.timedelta(days=1)
     return L.iso(t.timestamp())
 
@@ -284,8 +290,7 @@ def receive(m, scope="real", now=None):
 
 def times(now=None, n=2):
     """two free half hours in the next working days, 10:00 and 14:00 Eastern, checked against the calendar he connected"""
-    from zoneinfo import ZoneInfo
-    at = lambda s: dt.datetime.fromisoformat(s).timestamp(); busy, out = [], []; t = dt.datetime.fromtimestamp(now or time.time(), ZoneInfo("America/New_York")).replace(minute=0, second=0, microsecond=0)
+    at = lambda s: dt.datetime.fromisoformat(s).timestamp(); busy, out = [], []; t = dt.datetime.fromtimestamp(now or time.time(), eastern()).replace(minute=0, second=0, microsecond=0)
     for e in store.find("event", scope="real", limit=100000):
         if e.get("status") == "cancelled" or e.get("day") or not e.get("busy", True): continue
         try: a = at(e["start"]); busy.append((a, at(e["end"]) if e.get("end") else a + 3600))
@@ -300,7 +305,7 @@ def times(now=None, n=2):
 
 def answer(lead, m, k, now=None):
     """a first version of our answer; only facts we have. No offer changes, no promises, nothing on an unclear mail."""
-    me, foot = sign(); o = lead.get("offer") or {}; two = " or ".join(dt.datetime.fromisoformat(x).strftime("%A %B %-d at %-I %p") for x in times(now)) + " Eastern"
+    me, foot = sign(); o = lead.get("offer") or {}; two = " or ".join(store.nice(dt.datetime.fromisoformat(x), "%A %B %d at %I %p") for x in times(now)) + " Eastern"
     say = {"interested": f"Thanks for writing back. The job would be: {'; '.join(o.get('scope') or ['what you asked for'])}. You can check it yourself: {'; '.join(o.get('accept') or ['we agree on that first'])}.\n\nI can call you {two}. Does one of those work?",
            "scheduling": f"Thanks for writing back. I can call you {two}. Which one suits you?", "question": "Thanks for the question. [Your answer here: this needs you.]", "objection": "Thanks for being straight with me. [Your answer here: this needs you.]",
            "referral": "Thank you. I'll write to them and say you sent me, if that is all right with you.", "wrong contact": "Sorry about that, and thanks for telling me. I won't write to this address again."}.get(k)
