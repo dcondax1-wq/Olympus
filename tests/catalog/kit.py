@@ -16,9 +16,29 @@ CATALOG = {r["id"]: r for r in json.loads((ROOT / "docs/os/queue/catalog.json").
 NOW = lambda **k: (dt.datetime.now().astimezone() + dt.timedelta(**k)).isoformat(timespec="minutes")
 
 
+def _ev(title, start, end, cal="Work", source="apple-calendar", **m):
+    e = {"title": title, "start": start, "end": end, "tz": "", "status": "confirmed", "busy": True, "place": "", "link": "", **m}
+    return {**e, "uid": title, "origin": "", "day": len(start) == 10, "seen": {f"{source}/{cal}": {**e, "ref": title, "calendar": cal, "updated": 1, "file": False, "read": time.time()}}}
+def cal(title, start, minutes=30, source="apple-calendar", cal="Work", uid=None, origin="", updated=1, status="confirmed", **m):
+    """one appointment as a calendar really delivers it, through the real import. start = datetime (or "2027-01-08" = all day)"""
+    from core import connections as C, store
+    day = isinstance(start, str); a = start if day else start.isoformat(); b = start if day else (start + dt.timedelta(minutes=minutes)).isoformat(); uid = uid or f"{title}|{a}|{source}"
+    if day: b = (dt.date.fromisoformat(start) + dt.timedelta(1)).isoformat()
+    C.pulse(source, read=time.time(), calendars={**C.pulse(source).get("calendars", {}), cal: cal})
+    C.save(source, [("event", {"uid": uid, "origin": origin, "ref": uid + origin, "cal": cal, "calendar": cal, "title": title, "start": a, "end": b, "tz": "", "status": status, "busy": True, "place": "", "link": "", "updated": updated, **m})]); return next(e for e in store.find("event", limit=1000) if e.get("uid") == uid and e.get("origin") == origin)
+def mail(subject, *msgs, box="agency", me="me@agency.example", thread=None):
+    """one conversation through the real import. msgs = (who, text, hours ago[, {"files": [...], "bulk": True}]); who = "me" or an address, "Maya Cole <maya@garden.example>" too"""
+    import email.utils as eu
+    from core import connections as C, store
+    t = thread or subject; out = []
+    for i, (who, text, ago, *m) in enumerate(msgs):
+        n, a = ("", me) if who == "me" else eu.parseaddr(who); out.append(("mail", {"mid": f"<{t}-{i}@x>", "refs": [f"<{t}-0@x>"] if i else [], "gm": "", "at": time.time() - ago * 3600, "from": (n, a), "to": [("", me)] if who != "me" else [eu.parseaddr(next((x[0] for x in msgs if x[0] != "me"), "x@x.example"))], "subject": subject, "text": text, "bulk": False, "mine": who == "me", "files": [], **(m[0] if m else {})}))
+    C.pulse(f"gmail:{box}", read=time.time(), account=me); C.save(f"gmail:{box}", out, me=[me]); return next(x for x in store.find("thread", limit=1000) if f"<{t}-0@x>" in x["ids"])
+
+
 def world():
     """the invented world, as records and as files in one approved folder"""
-    from core import store
+    from core import connections, store
     P = store.put; w = {}
     folder = store.home() / "Work"; g = folder / "Garden site"; g.mkdir(parents=True, exist_ok=True); w["folder"] = folder
     (g / "Proposal v1.md").write_text("# Proposal for Garden & Stone\nScope: 4 pages.\nPrice: $1,500.\nPayment: 50% at the start, 50% at launch.\nRevisions: one round.\n", encoding="utf-8")
@@ -27,8 +47,8 @@ def world():
     w["project"] = P("project", {"title": "Garden site", "alias": "garden", "status": "active", "folder": str(g)}, key="garden site", client="garden")
     w["maya"] = P("contact", {"name": "Maya Cole", "company": "Garden & Stone", "email": "maya@garden.example", "phone": "555-0101"}, key="maya cole", client="garden")
     w["maya2"] = P("contact", {"name": "Maya Lund", "company": "Lund Dental", "email": "maya@lund.example", "phone": "555-0102"}, key="maya lund", client="lund")
-    w["meeting"] = P("event", {"title": "Garden & Stone: website call", "start": NOW(hours=2), "end": NOW(hours=2, minutes=30), "with": ["Maya Cole"], "calendar": "Work"}, key="garden call", client="garden")
-    w["busy"] = P("event", {"title": "Dentist", "start": NOW(hours=5), "end": NOW(hours=6), "calendar": "Home"}, key="dentist")
+    connections.pulse("apple-calendar", read=time.time(), calendars={"Work": "Work", "Home": "Home"})
+    w["meeting"] = P("event", {**_ev("Garden & Stone: website call", NOW(hours=2), NOW(hours=2, minutes=30)), "with": ["Maya Cole"], "calendar": "Work"}, key="garden-call", client="garden"); w["busy"] = P("event", {**_ev("Dentist", NOW(hours=5), NOW(hours=6), "Home"), "calendar": "Home"}, key="dentist")
     w["call"] = P("call", {"title": "Call with Maya Cole", "text": "She wants a green booking button. I promised the mobile preview by tomorrow. She might add a blog later, maybe $400.", "at": NOW(days=-1)}, key="call garden 1", client="garden", source="call:1")
     w["task"] = P("task", {"title": "Send Maya the mobile preview", "status": "open", "due": NOW(days=1), "why": "Promised on the call", "room": "agency"}, key="send maya the mobile preview", client="garden", source="call:1")
     w["task2"] = P("task", {"title": "Pay the hosting bill", "status": "open", "due": "", "why": "", "room": "money"}, key="pay the hosting bill")

@@ -12,6 +12,7 @@
   OS.el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   OS.ago = (t) => { const s = Math.max(0, Date.now() / 1000 - t); return s < 60 ? 'now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : new Date(t * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
   if (/\/os\//.test(location.pathname)) window.JARVIS_ANY = window.JARVIS_ANY || 1;          // no floating JARVIS button here: he is on top
+  dispatchEvent(new CustomEvent('olympus:os', { detail: OS }));
   let desk = null; try { desk = parent !== window && parent.DESK; } catch (e) { /* another site's frame */ }
   if (desk) {                                              // the desk has the rooms, the agents and the light switch: the page's own copies go
     const css = document.createElement('style'); css.textContent = 'nav.tabbar, nav.oc-tabbar, .m-side, [data-theme-slot] { display: none !important; } .rm-top > a.rm-ic[href="home.html"] { visibility: hidden; }'; document.head.append(css);
@@ -23,5 +24,5 @@
   }
   const j = document.createElement('script'); j.src = new URL('journal.js?v=1', document.currentScript ? document.currentScript.src : location.origin + '/renaissance/os/os.js').href; j.async = true; document.head.append(j);          // what he does here goes into his Obsidian notes
   const room = document.getElementById('jhud');
-  if (room) import('./jarvis-plus.js').then((m) => m.mount(window.JHOME, OS)).catch(() => { /* the JARVIS page works without it */ });
+  if (room) import('./jarvis-plus.js?v=2').then((m) => m.mount(window.JHOME, OS)).catch(() => { /* the JARVIS page works without it */ });
 })();
