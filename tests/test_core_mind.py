@@ -23,7 +23,7 @@ def log(): f = HOME / "fake.log"; return [json.loads(l) for l in f.read_text().s
 
 @unittest.skipIf(os.name == "nt", "the pretend command is a shell file")
 class Mind(unittest.TestCase):
-    def setUp(self): brain.PAST.clear(); store.meta("stop", None); store.meta("brain.private", None); store.meta("brain.used", None); store.meta("brain.cap", None); (HOME / "fake.log").unlink(missing_ok=True)
+    def setUp(self): was = os.environ["OLYMPUS_HOME"]; self.addCleanup(os.environ.__setitem__, "OLYMPUS_HOME", was); os.environ["OLYMPUS_HOME"] = str(HOME); brain.PAST.clear(); store.meta("stop", None); store.meta("brain.private", None); store.meta("brain.used", None); store.meta("brain.cap", None); (HOME / "fake.log").unlink(missing_ok=True)
 
     def test_a_question_goes_to_claude_and_says_so(self):
         os.environ["ANTHROPIC_API_KEY"] = "x"; self.addCleanup(os.environ.pop, "ANTHROPIC_API_KEY"); r = brain.ask("Why is the sky blue?"); l = log()[0]; a = l["argv"]
