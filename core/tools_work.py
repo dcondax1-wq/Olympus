@@ -63,6 +63,7 @@ def rank(L):
 @tool("first_what", "What to finish first: by date, by what hangs on it, and only what can be done now", PLAN, "read", {}, hear=[r"^what (?:should|do|must|shall) i (?:finish|do|start|work on|tackle)(?: with)? (?:first|next|now)$", r"^what(?:'s| is) (?:the )?most (?:important|urgent)(?: (?:task|thing))?(?: (?:now|today|right now))?$", r"^(?:rank|sort|prioriti[sz]e) (?:my |the |all )?tasks$"])
 def first_what(ctx):
     L = rank(open_())
+    if not L: from .tools_org import site_tasks; site_tasks(); L = rank(open_())          # the first question of the day: the list Home shows comes along
     if not L: return {"say": "Your list is empty.", "items": []}
     ok = [t for t in L if not t["stuck"]]; hold = next((t for t in L[:L.index(ok[0]) if ok else None] if t["stuck"] and (t["urgent"] >= 60 or turn(t) == 0)), None); f = ok[0] if ok else None
     return {"say": (f"{hold['title']} is the most urgent ({hold['because'][0]}), but it cannot be done now: {hold['stuck'][1]}. " if hold else "") + (f"Start with {f['title']}" + (f": {', '.join(f['because'])}" if f["because"] else "") + "." + (f" Then {' and '.join(t['title'] for t in ok[1:3])}." if ok[1:] else "") if f else "Nothing on your list can be done right now: " + "; ".join(f"{t['title']} ({t['stuck'][1]})" for t in L[:3]) + "."), "items": [t for t in ([f] if f else []) + [t for t in L if t is not f]][:8], "first": f and f["id"], "blocked": hold and hold["id"]}

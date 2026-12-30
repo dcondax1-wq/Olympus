@@ -1,6 +1,7 @@
 """The sentences he says when he wants to move: three things for today, money he got, a reminder that keeps its small word."""
 import datetime as dt, unittest
 
+from core import planner
 from tests.catalog.kit import Case, say
 
 
@@ -60,6 +61,10 @@ class Forward(Case):
         self.assertEqual("20:00", say("remind me tonight at 8 to lock the door")["task"]["due"][11:16]); self.assertEqual("task_add", say("remind me this evening to call Ann")["did"])
     def test_the_same_reminder_on_two_days_is_two(self):
         a, b = say("remind me tomorrow at 9 to call mom"), say("remind me in 3 days to call mom"); self.assertNotEqual(a["task"]["id"], b["task"]["id"]); self.assertEqual(a["task"]["id"], say("remind me tomorrow at 10 to call mom")["task"]["id"], "the same day: the time moves")
+
+    def test_what_do_i_even_do(self):
+        say("add a task to call the plumber tomorrow at 9")
+        for q in ("ugh what do i even do today", "what do i do now", "what am i supposed to do first"): r = say(q); self.assertEqual("first_what", r["did"], q); self.assertNotIn("list is empty", r["say"]); c = planner.can(q); self.assertEqual(("first_what", False), (c["tool"], c["weak"]), "the page hands it over")
 
 
 if __name__ == "__main__": unittest.main()

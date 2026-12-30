@@ -61,3 +61,8 @@ class Paid(Case):
     def test_change_normal(self): self.yes(); r = self.ok(say("garden and stone asked for a change"), "2 rounds of changes are included"); self.ok(say("garden and stone wants another page"), "another page"); self.assertEqual(2, len([t for t in get("task") if t["title"].startswith("Garden & Stone: ")])); self.ok(say("the garden and stone site is live")); self.ok(say("garden and stone wants new photos"), "30 minutes a month")
     def test_change_edge(self): [self.assertNotEqual("client_change", planner.can(q)["tool"], q) for q in ("Mom wants new photos", "The garden needs more color")]; self.assertIn("not told me", say("can they pay by card")["say"]); self.ok(say("clients pay me by check")); self.ok(say("can they pay by card"), "Check", "I take no payments")
     def test_make_an_invoice_step_by_step(self): self.assertIn("For whom", say("make an invoice")["say"]); self.assertIn("How much", say("it is for cedar")["say"]); self.ok(say("500"), "Cedar", "$500")
+
+    def test_they_paid_the_draft_i_just_made(self):
+        """an invoice made a minute ago is still a draft here; "they paid" means that one, and with two he is asked"""
+        say("make an invoice for Birch Cafe for 500 for the website"); r = say("they paid"); self.assertIn("$500 from Birch Cafe", r["say"]); self.assertIn("paid in full", r["say"])
+        say("make an invoice for Oak Shop for 300 for a logo"); say("make an invoice for Pine Shop for 200 for a logo"); r = say("they paid"); self.assertIn("Which one", r["say"]); self.assertIn("Oak Shop", r["say"])

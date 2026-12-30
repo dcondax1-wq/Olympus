@@ -376,9 +376,9 @@ def route(agent, text):
 AFTER = []                                                               # who wants to see what he just had done: f(agent, text, out, did)
 def can(text, last=""):
     """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done. last = "page": the sentence before was answered by the page itself, so "and tomorrow?" is about that one, not about mine"""
-    from . import tools_follow, tools_protocol
+    from . import tools_follow, tools_protocol, tools_tired
     if last == "page" and context.talk().get("turns"): context.keep(turns=[])
-    t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000])))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not tools.match(t, late=False))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"] or tools_follow.meant("jarvis", t)), "agent": bool(NAMES.match(text) or HAND.match(text))}
+    t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000])))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not (tools.match(t, late=False) or tools.match(tools_tired.bare(t), late=False)))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"] or tools_follow.meant("jarvis", t)), "agent": bool(NAMES.match(text) or HAND.match(text))}
 
 
 AGAIN = re.compile(r"(?:please |now |ok(?:ay)? )*(?:(?:try|do|run|ask|check|start)(?: (?:it|that|this))? (?:again|once more|one more time)|(?:once|one) more(?: time)?|again|retry(?: (?:it|that|this))?)(?: please| now)*[ .!]*", re.I)
