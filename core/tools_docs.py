@@ -67,7 +67,7 @@ def doc(q="", form=None, many=False):
     L = P or [r for k in ("doc", "file") for r in store.find(k, scope="real", limit=5000) if fits(r) and not (r["kind"] == "file" and S.hidden(r)) and (not W or all(w in norm(f"{r['title']} {r.get('form', '')}") for w in W))]
     if not P and not W: L = ([now] if now and not now["gone"] and fits(now) else []) or [r for r in L if own and r["client"] == own] or L
     if not W and not P and q: K = [r for r in L if any(S.stem(w) in norm(r["title"]) for w in re.findall(r"[a-z]+", q.lower()) if w in ("memo", "report", "proposal", "contract", "agreement", "letter"))]; L = K or L
-    if not L: raise Refused(f"I see no {q or 'document'} here. Open it, or put the file in a folder you approved.", "bad_input")
+    if not L: raise Refused(f"I see no {re.sub(r'^(?:the|this|that|my|our|these|those|a) ', '', q, flags=re.I) or 'document'} here. Open it, or put the file in a folder you approved.", "bad_input")
     more = lambda r: len(set(re.findall(r"[a-z0-9]+", r["title"].lower())) - GEN) if W else 0; L.sort(key=lambda r: (more(r), -(r.get("changed") or r["at"]))); seen = set(); L = [r for r in L if not ((k := r.get("path") or r["id"]) in seen or seen.add(k))]; L = [take(r) if r["kind"] == "file" else take({**r, "id": r["file"]}) if r.get("file") else fresh(r) for r in (L[:8] if many else L[:1])]; store.meta("doc_now", L[0]["id"]); return L if many else L[0]
 def book_look(c):
     """the client's approved colors and type for a document"""

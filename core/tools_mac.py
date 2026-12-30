@@ -210,8 +210,8 @@ def file_search(ctx, words):
                     s = p.stat(); hit = "name" if all(x in n.lower() for x in w) else ""
                     if not hit and p.suffix.lower() in READS and stat.S_ISREG(s.st_mode) and s.st_size < 1_000_000: hit = "text" if all(x in t for t in [p.read_text(errors="replace").lower()] for x in w) else ""
                 except OSError: continue
-                if hit: out.append({"path": str(p), "name": n, "in": hit, "changed": dt.datetime.fromtimestamp(s.st_mtime).isoformat(timespec="minutes"), "bytes": s.st_size})
-    return {"say": f"{len(out)} found in {seen} files." if out else f"Nothing about {words} in {seen} files.", "items": out, "whole": True}
+                if hit: out.append({"path": str(p), "short": p.relative_to(root).as_posix(), "name": n, "in": hit, "changed": dt.datetime.fromtimestamp(s.st_mtime).isoformat(timespec="minutes"), "bytes": s.st_size})
+    return {"say": f"{len(out)} found in {seen} files: {', '.join(x['short'] for x in out[:3])}{' ...' if len(out) > 3 else '.'}" if out else f"Nothing about {words} in {seen} files.", "items": out, "whole": True}
 
 
 @tool("doc_create", "Create a document in an approved folder", "Mac and Olympus", "write", {"name": NAME, "text": {"type": "string", "maxLength": 500_000}, "folder": NAME}, need=["name", "text"], hear=[r"(?:create|make|write) (?:a |me a )?(?:document|file) (?:called |named )?(?P<name>[\w .-]+?)(?: saying| with(?: the text)?|:) (?P<text>.+)"])
