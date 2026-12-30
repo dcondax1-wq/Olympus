@@ -145,7 +145,7 @@ def _work(id, job, what="read"):
         say = str(e) if isinstance(e, Refused) else f"The service answered with an error ({e.code})." if isinstance(e, urllib.error.HTTPError) else f"Reading failed: {type(e).__name__}."
         fails = pulse(id).get("fails", 0) + 1; kind = "expired" if isinstance(e, Revoked) else e.kind if isinstance(e, Refused) else "failed"
         pulse(id, tried=time.time(), trouble={"kind": kind, "say": say, "at": time.time()}, fails=fails, runs=_note(id, False, say), next=None if kind in ("expired", "not_ready", "denied") else time.time() + min(6 * 3600, 300 * 2 ** min(fails, 7)))
-        run["why"] = say; raise Refused(say, e.kind if isinstance(e, Refused) else "failed") from None
+        run["why"] = say; raise Refused(say, e.kind if isinstance(e, Refused) else "failed", **({"account": id} if kind == "expired" else {})) from None
     finally: _busy.pop(id, None); run["over"].set()
 
 

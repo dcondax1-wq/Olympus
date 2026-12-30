@@ -17,7 +17,7 @@
 // Kept on this phone: 'jarvis.watch.v1' (8 daily pictures of his account numbers, what was said, what he waved away). No Planner words in it.
 // Plain ES2020, no regex lookbehind. Test: tests/test_w26_j-watch.mjs.
 
-import { createNow, safe, needs, dayName, etDay, askTodos, sentences, oddsOf, CLICK, botStart } from './now.js?v=9';
+import { createNow, safe, needs, dayName, etDay, askTodos, sentences, oddsOf, CLICK, botStart } from './now.js?v=10';
 
 export const KEY = 'jarvis.watch.v1', MAX_A_DAY = 3, QUIET = [22, 7];
 const SITE = (() => { try { return new URL('../', import.meta.url).href; } catch (_) { return '/'; } })();

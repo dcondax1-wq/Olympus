@@ -76,7 +76,7 @@ def moved(p, a, b):
         V = [h for h in [*store.history(r["id"]), {"at": r["at"], "data": r}] if h["at"] <= b]
         if len(V) > 1 and V[-1]["at"] > a: out.append((r, "done" if V[-1]["data"].get("status") == "done" else "changed"))
     return out
-@tool("sessions_compare", "What changed between your last two sessions on a project, and what is still open", ME, "read", {"project": T}, hear=[r"^compare (?:my |the )?(?:last |saved )*(?:two )?(?:sessions|work sessions)(?: (?:on|in|of|for) (?:the |my )?(?P<project>.+?))?$", r"^what (?:has )?changed (?:in (?:the |my )?(?P<project>.+?) )?since (?:my |the )?last (?:session|time)$"])
+@tool("sessions_compare", "What changed between your last two sessions on a project, and what is still open", ME, "read", {"project": T}, hear=[r"^compare (?:my |the )?(?:last |saved )*(?:two )?(?:sessions|work sessions)(?: (?:on|in|of|for) (?:the |my )?(?P<project>.+?))?$", r"^what (?:has )?changed in (?:the |my )?(?P<project>.+?) since (?:my |the )?last (?:session|time)$", r"^what (?:has )?changed since (?:my |the )?last (?:work )?session$"])
 def sessions_compare(ctx, project=""):
     p = proj(project); L = [t for t in talks() if t["project"] == p["id"] and any(c["text"] for c in t["chats"])]; L = [t for t in L if len(t["chats"]) > 1 or t is not L[0]]
     if not L: raise Refused(f"No session on {p['title']} is saved yet.", "bad_input")

@@ -100,6 +100,9 @@ def t_check(tmp):
     check("check: Wed bars to 05:00 on Wed 23:23 = 1 behind (partial), not stale", r["behind"] == 1 and r.get("partial")
           and not r["stale"], r)
     check("line: a partial session says where the bars stop", "05:00 ET" in BF.line(r) and "missing" in BF.line(r), BF.line(r))
+    r = BF.check(p, et(2026, 12, 17, 23, 23))             # 12-29: a day later the cut-off Wed must not read "current"
+    check("line: bars cut off a session ago say where they stop, never 'current'", r["behind"] == 1 and "05:00 ET" in BF.line(r)
+          and "current" not in BF.line(r), BF.line(r))
     r = BF.check(p, et(2026, 12, 16, 12, 0))              # Wed noon: Tue is the last closed one, Wed's partial bars are newer
     check("check: Wed 05:00 bars at Wed noon = current (the session is still running)", r["behind"] == 0 and not r.get("partial"), r)
     write_bars(p, et(2026, 12, 16, 16, 55))
