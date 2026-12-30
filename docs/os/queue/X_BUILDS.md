@@ -78,3 +78,17 @@
 
 Give me a clear visual response for each action. Use subtle material, light and motion that match Olympus. A selection can move into a mission. A live step can reveal its evidence. A working chart can adjust as the user changes assumptions. A before-and-after preview can follow the pointer. A completed result should settle into a small, useful record with open, compare, continue and restore actions. Use reduced motion and keyboard equivalents. Never invent a progress percentage.
 
+
+## What other people's JARVISes do that ours must too (read 2026-12-29 from their public pages; the lead keeps this list)
+
+- **R01 Speaks up by itself** when a job finishes, fails or needs him; never about small things; quiet hours and focus time respected.
+- **R02 A result says how sure it is:** done and checked / done, not checked / failed. Never "done" for something nobody checked.
+- **R03 A question reads itself aloud** and takes a spoken yes or no; no answer counts as no.
+- **R04 Reminders reach the phone** when the Mac sleeps.
+- **R05 "Standby" / "wake up"** by voice: standby switches the microphone off for real.
+- **R06 Small commands answer at once** (time, timer, stop, music, volume) without any AI.
+- **R07 What it knows about him** is one page: every saved fact, one tap to delete.
+- **R08 "Every morning at eight, check ..."** by voice makes a routine he can see, change and switch off.
+- **R09 Call an agent by name** ("Friday, ...", "Edith, ...") from anywhere: that agent answers.
+- **R10 A dry, calm manner:** short, precise, one light remark at most, never in a warning or about money lost.
+- **R11 House Party Protocol / Clean Slate:** named protocols he can say: a saved set of steps ("house party" = all three agents start their day; "clean slate" = put every window and job away, nothing deleted).
