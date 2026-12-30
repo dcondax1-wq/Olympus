@@ -5,7 +5,7 @@ from core import store, web
 from agency.os import sections, studio
 from tests.catalog.kit import Case, ai, run, say
 P = store.put
-def png(w, h): return base64.b64encode(b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sIIBBBBBI", 13, b"IHDR", w, h, 8, 2, 0, 0, 0, 0) + b"x" * 40).decode()
+def png(w, h): return base64.b64encode(b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sIIBBBBBI", 13, b"IHDR", w, h, 8, 2, 0, 0, 0, 0) + b"x" * 40 + b"IEND\xaeB`\x82").decode()
 def page(title, text, status=200): return {"title": title, "text": text, "status": status, "url": "u", "links": []}
 
 class Site(Case):

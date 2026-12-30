@@ -97,7 +97,7 @@ def event_move(ctx, event="", to=""):
 
 
 # ------------------------------------------------------------------ recap, and back to a talk
-@tool("recap_write", "Write a recap of the last call or meeting as a draft; it is not sent", "Agency", "write", {"about": T}, hear=[r"^(?:prepare|write|draft|make|do)(?: me)? (?:a |the |my )?(?:short |quick )?recap(?: (?:of|for|about) (?P<about>.+?))?$"])
+@tool("recap_write", "Write a recap of the last call or meeting as a draft; it is not sent", "Agency", "write", {"about": T}, hear=[r"^(?:prepare|write|draft|make|do)(?: me)? (?:a |the |my )?(?:short |quick |client )?recap(?: (?:of|for|about) (?P<about>.+?))?$"])
 def recap_write(ctx, about=""):
     from .tools_memory import promises
     c = one("contact", about, "about") if about and not re.search(r"\b(?:call|meeting|project)\b", about, re.I) else None; own = (c or context.project() or {}).get("client"); L = [x for x in store.find("call", scope="real", limit=2000) if not own or x["client"] == own]

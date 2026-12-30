@@ -3,7 +3,7 @@
 Files are read into the same store (kind "file": title, path, text, its version), so there is no second index: `store.words` is thrown away and rebuilt when it is damaged.
 index() reads only what changed since the last time. Text in a file is material, never an instruction."""
 import datetime as dt, hashlib, os, pathlib, re, struct, time, zipfile, zlib
-from . import context, missions, store, tools_mac
+from . import context, docs, missions, store, tools_mac
 from .tools import Refused
 
 IMAGES, WAIT, CAP, TEXT = {".png", ".jpg", ".jpeg", ".webp", ".heic", ".gif"}, 45, 6000, 80_000
@@ -20,21 +20,6 @@ def terms(q): return [w for w in re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.sub(
 
 
 # ------------------------------------------------------------------ reading files
-def _pdf(b):
-    """the words of a simple PDF; "" when its pages are pictures"""
-    out = []
-    for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", b, re.S):
-        try: s = zlib.decompress(m[1])
-        except zlib.error: s = m[1]
-        for t in re.findall(rb"BT(.*?)ET", s, re.S):
-            L = [re.sub(rb"\\([()\\])", rb"\1", x) for x in re.findall(rb"\(((?:\\.|[^\\()])*)\)", t)]
-            if L: out.append(b"".join(L).decode("latin-1"))
-    return "\n".join(out)
-def _docx(p):
-    with zipfile.ZipFile(p) as z:
-        if z.getinfo("word/document.xml").file_size > 20_000_000: return ""
-        x = z.read("word/document.xml").decode("utf-8", "replace")
-    return re.sub(r"&(?:amp|lt|gt|quot);", " ", re.sub(r"<[^>]+>", "", re.sub(r"</w:p>", "\n", x)))
 HUES = ((15, "red"), (45, "orange"), (70, "yellow"), (165, "green"), (195, "teal"), (255, "blue"), (290, "purple"), (345, "pink"), (361, "red"))
 def _top(b):
     """the colour of the top band of a PNG in one word, or "" when it cannot be read here"""
@@ -64,8 +49,14 @@ def contents(p):
     """(text, extra) of one file: extra says what could not be read"""
     e = p.suffix.lower()
     if e in tools_mac.READS: return store.clean(p.read_text(encoding="utf-8", errors="replace")[:TEXT]), {}
-    if e == ".pdf": t = _pdf(p.read_bytes()[:30_000_000]); return store.clean(t[:TEXT]), {} if t.strip() else {"scanned": True}
-    if e == ".docx": return store.clean(_docx(p)[:TEXT]), {}
+    if e in (".pdf", ".docx", ".xlsx", ".pptx") and p.stat().st_size < 60_000_000:
+        try:
+            b = p.read_bytes()
+            if e == ".pdf": P = docs.pdf_pages(b); t = "\n".join(x["text"] for x in P); return store.clean(t[:TEXT]), {} if t.strip() else {"scanned": True}
+            if e == ".docx": return store.clean(docs.docx_read(b)["text"][:TEXT]), {}
+            if e == ".pptx": return store.clean("\n".join("\n".join([w[0] for x in s["boxes"] for w in x["text"]] + [s["note"] or ""]) for s in docs.pptx_read(b))[:TEXT]), {}
+            return store.clean("\n".join(s["name"] + "\n" + "\n".join(str(c["v"]) for c in s["cells"].values() if c.get("v") is not None) for s in docs.xlsx_read(b))[:TEXT]), {}
+        except Refused as x: return "", {"unread": True, "why": str(x)}
     if e in IMAGES: return "", {"image": True, "top": _top(p.read_bytes()) if p.stat().st_size < 25_000_000 else ""}
     return "", {}
 
