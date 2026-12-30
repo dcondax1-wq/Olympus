@@ -119,7 +119,7 @@ def work(clock=time.time, quick=False):
         elif out["kind"] == "denied": x.update(status="skipped", why=out["say"])
         else: _fail(x, out["say"], now, again=out["kind"] == "failed")
         if out["ok"] and out.get("add"): x["out"].pop("add", None); m["steps"] += [{**a, "by": s["by"]} for a in out["add"]]             # a look at the results asked for more: checked in core/planner.py
-        elif out["ok"] and s["tool"] == "plan_look": _save(m, answer=out["say"])
+        elif out["ok"] and (s["tool"] == "plan_look" or m.get("plain") and out.get("answer")): _save(m, answer=out.get("answer") or out["say"])          # this step sums it up
         _save(m, steps=m["steps"])
     return True
 

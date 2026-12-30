@@ -9,6 +9,9 @@ SPOT = {"morning": 9, "noon": 12, "afternoon": 15, "evening": 18, "tonight": 20,
 
 def when(text, now=None):
     """words -> a local datetime (core/when.py reads them); a day without a time is nine in the morning"""
+    if re.match(r"\s*\d{4}-\d\d-\d\d", text or ""):
+        try: x = dt.datetime.fromisoformat(text.strip()); x = x.astimezone().replace(tzinfo=None) if x.tzinfo else x; return x.replace(hour=9) if len(text.strip()) == 10 else x
+        except ValueError: return None
     w = clock.at(text, now and now.astimezone()) if text and not re.search(r"\b(?:tonight|morning|afternoon|evening|night|noon)\b", text, re.I) else None
     return (w.start.replace(tzinfo=None, hour=9) if w.day else w.start.replace(tzinfo=None)) if w else _when(text, now)
 def _when(text, now=None):

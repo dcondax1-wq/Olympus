@@ -287,7 +287,7 @@ def workspace(p):
     return inside(p["folder"])
 
 
-@tool("project_open", "Open a project: its folder, links and last notes", "Projects and coding", "write", {"project": NAME}, ready=here, need=["project"], hear=[r"(?:open|resume|go back to) (?:the |my )?project (?P<project>.+)", r"(?:open|resume) (?:the |my )?(?P<project>.+?) (?:project|workspace)"])
+@tool("project_open", "Open a project: its folder, links and last notes", "Projects and coding", "write", {"project": NAME}, ready=here, need=["project"])          # by voice: project_go (core/tools_commands.py) comes here
 def project_open(ctx, project):
     p = globals()["project"](project); notes = [n for n in store.linked(p["id"]) if n["kind"] in ("note", "memory", "task", "draft", "decision")][-8:][::-1]; f = workspace(p) if p.get("folder") else None; links = [l["url"] for l in p.get("links") or [] if re.match(r"https?://", l["url"])][:5]
     if f: run(["/usr/bin/open", "-a", "Finder", str(f)] if MAC else ["explorer.exe", str(f)])

@@ -6,7 +6,7 @@
 What the AI gets: his sentence, the last two turns, a short list of tools that could fit. Names, companies, addresses, numbers and links are swapped for stand-ins first (Person1, Link2)
 and put back here. What it may do is fixed before it sees any result: new steps after a look at the results are reads, or the changes it named in the first plan. docs/os/MIND.md"""
 import json, os, re, time
-from . import brain, context, missions, store, tools
+from . import brain, context, missions, store, tools, when as clock
 from .tools import Refused
 
 MOST, ROUNDS, PICK = 10, 2, 34                                      # steps in a plan, looks at the results, tools in the prompt
@@ -156,7 +156,7 @@ def commands(text):
     """[(words, waits for the one before)]: split at "then", and at "and" or a comma only where both sides start with a command of their own"""
     def split(p):
         for m in re.finditer(r",? and |, ", p):
-            if tools.match(p[:m.start()], True) and tools.match(p[m.end():], True): return [p[:m.start()], *split(p[m.end():])]
+            if not tools.whole(p.rstrip(" .!?"), m.start() + 1) and tools.match(p[:m.start()], True) and tools.match(p[m.end():], True): return [p[:m.start()], *split(p[m.end():])]
         return [p]
     P = [(q, i > 0 and j == 0) for i, p in enumerate(re.split(r"(?:,? and then |,? then |; ?)", text)) if p.strip() for j, q in enumerate(split(p))]
     if (tools.match(P[0][0]) or [""])[0] == "proposal_mission": P = P[:1] + [p for p in P[1:] if not re.search(r"gpt|jarvis|morning", p[0], re.I)]                     # that mission already asks GPT and tells JARVIS
@@ -166,7 +166,7 @@ def commands(text):
 def shape(text):
     """the common shapes as mission steps, or None: "if X then Y", "X then Y", "X and Y" """
     if m := IF.match(text):
-        a, b = m["if"] or m["if2"], m["do"] or m["do2"]; c = tools.match(f"if {a}", True); P = commands(b); d = [tools.match(p, True) for p, _ in P]
+        a, b = m["if"] or m["if2"], m["do"] or m["do2"]; c = tools.match(a, True) or tools.match(f"if {a}", True); P = commands(b); d = [tools.match(p, True) for p, _ in P]
         if c and all(d):
             S = [missions.step("if", *c, say=a[0].upper() + a[1:])]
             for i, ((n, args), (p, _)) in enumerate(zip(d, P)): S.append(missions.step(f"s{i}", n, {**args, **{k: f"$if.{k}" for k in ("thread", "who", "project") if k in tools.TOOLS[n]["params"] and k not in args}}, ["if", *([f"s{i - 1}"] if i else [])], say=p, when="$if.yes"))
@@ -187,15 +187,23 @@ def fix(text):
     new, t = (m["a"] or m["b"] or m["c"]).strip(), context.talk(); last = next((d for d in t["did"] if time.time() - d["at"] < context.KEEP and d["tool"] in tools.TOOLS), None)
     if t["ask"] and t["ask"].get("tool"): last = {**t["ask"], "open": True}
     if not last: return None
-    P = tools.TOOLS[last["tool"]]["params"]; n = re.fullmatch(r"(?:for )?(\d+)(?:[ -]?(min(?:ute)?s?|hours?))?", new, re.I); from_name = re.search(r"\bcall (?:it|that|this)\b", text, re.I)
+    if last["tool"] == "plan_show" and (m := next((m for m in store.find("mission", limit=20) if m["status"] == "preview"), None)):               # the plan he looks at, not a thing that ran
+        for s in m["steps"]:
+            if args := fresh(tools.TOOLS[s["tool"]]["params"], new, text): return "mission_edit", {"do": "change", "mission": m["id"], "step": s["id"], "args": args}, {"plan": True}
+        return None
+    args = fresh(tools.TOOLS[last["tool"]]["params"], new, text); return args and (last["tool"], {**last["args"], **args}, last)
+def fresh(P, new, text):
+    """the input of a tool that "40 minutes", "friday" or "call it X" changes, or None"""
+    n = re.fullmatch(r"(?:for )?(\d+)(?:[ -]?(min(?:ute)?s?|hours?))?", new, re.I); from_name = re.search(r"\bcall (?:it|that|this)\b", text, re.I)
     if n and (k := next((k for k in ("minutes", "days", "count") if k in P), None)): args = {k: int(n[1]) * (60 if (n[2] or "").startswith("hour") and k == "minutes" else 1)}
     elif (k := next((k for k in TIME if k in P), None)) and context.fit("time", new) and not from_name: args = {k: new}
     elif from_name and "title" in P: args = {"title": new}
     else: return None
-    return last["tool"], {**last["args"], **args}, last
+    return args
 
 
 # ------------------------------------------------------------------ the one door
+WHOLE = {"plan_show", "routine_every", "run_at", "watch_for", "mission_edit"}                                  # they take a whole command as their own words
 GO_ON = re.compile(r"^(?:continue|go on with|carry on with|pick up)(?: (?:that|the|this|my|last|friday'?s?|edith'?s?|jarvis'?s?))* mission(?: (?:about|called) (?P<name>.+?))?(?:(?:[,:]| and(?: then)?| then) ?(?P<rest>.+))?[.!]?$", re.I)
 NAMES = re.compile(r"^(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)\b[,:]? (?=\S)", re.I)
 WORLD = re.compile(r"^(?:who|what|when|where|why|how|is|are|was|were|does|do|did|can|could|should|would|which|tell me|explain)\b(?!.*\b(?:my|our|we|i|me|us|this|that|the (?:client|project|site|agency|proposal|meeting|call|bot|report|plan|mission))\b)", re.I)
@@ -242,6 +250,11 @@ def answer(agent, text, page=False):
 def run(name, args, agent): return {**tools.call(name, args, agent), "did": name}, {"tool": name, "args": args}
 
 
+def only_time(t):
+    """is the whole sentence a day or an hour? Then the exact date is said back first, and what it is for is asked"""
+    w = clock.at(t); left = re.sub(r"\b(?:at|on|by|the|this|for|in|o'clock)\b", " ", re.sub("|".join(map(re.escape, sorted(w.words.lower().split(), key=len, reverse=True))), " ", t.lower())) if w else "x"; return bool(w) and not re.search(r"[a-z0-9]", left)
+
+
 def route(agent, text):
     """-> (the answer, {"tool", "args"} of what was done or None)"""
     from . import server
@@ -256,7 +269,10 @@ def route(agent, text):
     if go := GO_ON.match(tools.POLITE.sub("", text)): return go_on(agent, go["name"], go["rest"]), None
     t = plain(UNSENT.sub("", tools.POLITE.sub("", text)))
     if f := fix(t):
-        name, args, last = f; out = tools.call("change_last", {"tool": name, "args": args, "open": bool(last.get("open"))}, agent); return {**out, "did": name}, {"tool": name, "args": args} if out.get("ok") else None
+        name, args, last = f
+        if last.get("plan"): return run(name, args, agent)
+        out = tools.call("change_last", {"tool": name, "args": args, "open": bool(last.get("open"))}, agent); return {**out, "did": name}, {"tool": name, "args": args} if out.get("ok") else None
+    if (h := tools.match(t, True)) and h[0] in WHOLE: return run(*h, agent)
     if S := shape(t): return follow(make(agent, text, S)["id"], len(S)), None
     hit = tools.match(t)
     if hit and (hit[0] not in tools.WEAK or brain.claude_ready() is not True): return run(*hit, agent)
@@ -265,6 +281,7 @@ def route(agent, text):
         if P and P["do"] == "ask": return {"ok": True, "say": P["say"], "route": "claude", "kind": "question"}, None
         if P and P["do"] == "plan": m = make(agent, text, P["steps"], P["title"], P["look"], P["later"]); return {**follow(m["id"], len(P["steps"]), 25), "route": "plan"}, None
     if hit: return run(*hit, agent)
+    if only_time(t): return run("time_say", {"at": t}, agent)
     return answer(agent, text), None
 
 

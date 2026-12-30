@@ -74,6 +74,7 @@ def pointed(q, kinds=()):
         if not r: raise Refused(f"{L[i]['title']} is gone since I showed it to you.", "bad_input")
         return [r]
     L = [r for x in t["things"] if fits(x, kinds) if (r := record(x))]
+    if L and not m["noun"] or m["noun"] in ("it", "that", "this") and L and not kinds: L = [r for r in L if r["kind"] == L[0]["kind"]]                    # "that" after an answer with a draft and its project is the draft; two files are a question
     if not L and m["noun"] in KIND: L = [r for k in kinds for r in store.find(k, scope="real", limit=60) if r.get("status") not in OVER and (k != "event" or (r.get("end") or "") > dt.datetime.now().astimezone().isoformat())]; L.sort(key=lambda r: r.get("start") or "")
     return L
 
@@ -113,7 +114,7 @@ def heard(agent, text, out, did=None):
     m = store.get(out["mission"]) if isinstance(out.get("mission"), str) else None; t = talk(); L = missions.things(out, 30)
     if m: L = [x for s in m["steps"] if s["status"] == "done" for x in missions.things(s.get("out"), 30)] or L
     L = list({x.get("id") or x["path"]: x for x in L if x["kind"] not in ("mission", "talk") or len(L) == 1}.values()); ask = None
-    if out.get("kind") == "which" or out.get("ask"): ask = {**(out.get("ask") if isinstance(out.get("ask"), dict) else {}), "slot": out.get("slot"), "choices": out.get("choices") or [], "want": out.get("want"), "yes": out.get("yes"), "say": out["say"], "at": time.time(), **(did or {})}
+    if out.get("kind") == "which" or out.get("ask"): a = {**(did or {}), "slot": out.get("slot"), "choices": out.get("choices") or [], "want": out.get("want"), "yes": out.get("yes"), **(out["ask"] if isinstance(out.get("ask"), dict) else {}), "say": out["say"], "at": time.time()}; a["args"] = {**(a.get("args") or {}), **(out.get("args") or {})}; ask = a
     elif out.get("approval"): ask = {"approval": out["approval"], "say": out["say"], "at": time.time()}
     if m and (w := next((s for s in m["steps"] if s["status"] == "waiting"), None)): ask = {"approval": w.get("approval"), "slot": (w.get("ask") or {}).get("slot"), "choices": (w.get("ask") or {}).get("choices") or [], "mission": m["id"], "step": w["id"], "say": w["why"], "at": time.time()}
     keep(words=text, ask=ask, **({"things": L, "lists": [L, *t["lists"]][:5] if len(L) > 1 else t["lists"]} if L else {}), **({"did": [{**did, "at": time.time(), "mission": m and m["id"]}, *t["did"]][:10]} if did and out.get("ok") else {}))
@@ -127,7 +128,7 @@ def reply(text):
     if NO.match(t): return {"approve": a["approval"], "yes": False} if a.get("approval") else {"drop": True}
     if a.get("approval"): return {"approve": a["approval"], "yes": True} if YES.match(t) else None
     pick = choose(a["choices"], t)
-    if not pick and a.get("yes") and YES.match(t): return {"tool": a["tool"], "args": {**a["args"], **a["yes"]}}
+    if not pick and a.get("yes") is not None and YES.match(t): return {"tool": a["tool"], "args": {**a["args"], **a["yes"]}}
     if not pick and a.get("want"): pick = fit(a["want"], t)
     if not pick: return None
     if a.get("mission"): return {"mission": a["mission"], "step": a["step"], "pick": pick}
