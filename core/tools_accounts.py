@@ -148,7 +148,7 @@ def agenda_show(ctx, day=None, days=1):
 
 def missing():
     """calendars that were read before and cannot be read now"""
-    return [p["name"] for p in C.TABLE if p.get("part") == "calendar" and C.pulse(p["id"]).get("read") and C.state(p["id"])[0] in ("error", "disconnected", "expired", "needs sign-in")]
+    return [p["name"] for p in C.TABLE if p.get("part") == "calendar" and C.pulse(p["id"]).get("read") and (C.pulse(p["id"]).get("trouble") or C.paused(p["id"]))]
 
 
 clock_ = lambda d, s: dt.datetime.combine(d, dt.time.fromisoformat(s)).astimezone().timestamp()
