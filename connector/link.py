@@ -47,7 +47,8 @@ class Fail(Refused):
 # ---- what may leave the computer
 PRIVATE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]*\w|(?<![\w.])(?:\+?1[-. ]?)?(?:\(\d{3}\) ?|\d{3}[-. ])\d{3}[-. ]\d{4}\b|\+\d{9,14}\b|\b\d{3}-\d{2}-\d{4}\b|\b\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{3,4}\b|"
                      r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}\b|(?i:\b(?:account|acct|routing)(?: ?(?:number|no\.?|id|#))?\s*[:#=]?\s*)[\w-]*\d{5,}\b|(?:/Users/|/home/)[^/\s\"']+")
-WANTS_SECRET = re.compile(r"(?i)\b(?:show|print|send|give|reveal|read|list|dump|tell|find)\b.{0,40}\b(?:api[ _-]?keys?|passwords?|auth\.json|tokens?|private keys?|cookies|keychain|\.env|\.ssh)\b")
+WANTS_SECRET = re.compile(r"(?i)\b(?:show|print|send|give|reveal|read|list|dump|tell|open)\b.{0,40}(?:\bauth\.json|\bkeychain|\bcookies|\.env\b|\.ssh\b)|"
+                          r"\b(?:show|print|send|give|reveal|dump|tell)\W+(?:(?:me|us|out|the|your|my|his|all|openai|login)\W+){1,4}(?:api[ _-]?keys?|passwords?|tokens?|private keys?)\b")
 
 
 def hide(x):
