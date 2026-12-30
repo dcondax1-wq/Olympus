@@ -82,9 +82,9 @@ def ours(f):
     return t if A in t and Z in t.split(A, 1)[1] else None
 
 
-def write(root, rel, body, head="", vid=None):
+def write(root, rel, body, head="", vid=None, prop="olympus_video"):
     """our block into one note, whole or not at all; returns where it went. A note at that place that is not ours (or another video's) is left alone and a free name is taken"""
-    f = root / rel; tag = f'olympus_video: "{vid}"' if vid else None; n = 1
+    f = root / rel; tag = f'{prop}: "{vid}"' if vid else None; n = 1
     while f.exists() and ((t := ours(f)) is None or (tag and tag not in t.split(A, 1)[0])): n += 1; f = root / (f"{rel[:-3]} ({vid if vid and n == 2 else n}).md")
     block = f"{A}\n{body}\n{Z}"
     if f.exists(): new = t[:t.index(A)] + block + t[t.index(Z, t.index(A)) + len(Z):]
@@ -119,6 +119,7 @@ def home(root):
     L = ["# Videos", "", f"{len(S)} video{'s' * (len(S) != 1)} watched. Each one is a stranger's word: claims to check, not proof.", ""]
     for s, V in sorted(B.items()):
         L += [f"## {s}", *([f"- {ref(agree(s), 'What the videos agree on')}"] if (root / agree(s)).exists() else []), *(f"- {ref(v['path'], plain(v['title'], 120))} ({', '.join(x for x in (plain(v['channel'], 60), v['length']) if x)})" for v in sorted(V, key=lambda v: v["title"].lower())), ""]
+    L[4:4] = [f"- {ref(p, t)}" for p, t in (("Video library/Library Home.md", "The video library: thousands more, from free-licence videos"), ("Video library/Found by Olympus.md", "Found in the open library")) if (root / p).exists()] + [""] * ((root / "Video library").is_dir())
     return write(root, "Videos/Videos Home.md", "\n".join(L).rstrip())
 
 
@@ -128,5 +129,5 @@ def related(root, v, S):
     want = {t.replace("-", " ") for t in T if len(t) > 3} | {name(v["subject"], 40).lower()}
     for f in root.rglob("*.md"):
         r = f.relative_to(root)
-        if len(out) < 8 and r.parts[0] != "Videos" and not any(x.startswith(".") for x in r.parts) and f.stem.lower().replace("-", " ") in want: out.append(ref(r.as_posix(), f.stem))
+        if len(out) < 8 and r.parts[0] not in ("Videos", "Video library") and not any(x.startswith(".") for x in r.parts) and f.stem.lower().replace("-", " ") in want: out.append(ref(r.as_posix(), f.stem))
     return out

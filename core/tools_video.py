@@ -5,7 +5,7 @@ No page of YouTube is ever opened here, and nothing private is sent: only public
 The queue is records ("video", key = the video's id). turn() does one round: ask after what Google watches, write notes, start more. A job runs on Google's side and its number is kept,
 so a restart or a lost line picks it up again. The thread starts when the core's runner starts (missions.ON)."""
 import concurrent.futures, datetime as dt, json, os, pathlib, re, threading, time, urllib.error, urllib.parse, urllib.request, xml.etree.ElementTree as ET
-from . import missions, store, tools, video_notes as notes
+from . import missions, store, tools, video_library as library, video_notes as notes
 from .adapters import vault
 from .tools import Refused, tool
 
@@ -57,7 +57,10 @@ def full(now, running=0): u = today(now); return u["full"] or u["sec"] + running
 
 # ---- the queue
 def rows(status=None, limit=5000): return [v for v in store.find("video", limit=limit, **({"status": status} if status else {}))]
-def order(L): return sorted(L, key=lambda v: (v.get("rank", 1), v.get("n", 0), v["made"]))
+PIC = re.compile(r"\b(?:charts?|candles?|candlesticks?|footprint|order ?flow|price action|indicators?|fair value gaps?|fvg|liquidity|figma)\b", re.I)          # the picture matters: only Gemini sees it, the other two ways get words
+def picture(v): return bool(v.get("pic") or PIC.search(f"{v.get('title', '')} {v.get('subject', '')}"))
+def gemini(L): return [v for v in L if v.get("gear") != "library"]
+def order(L): return sorted(L, key=lambda v: (bool(v.get("pack")), v.get("rank", 1), v.get("n", 0), v["made"]))
 def put(v, **d): return store.put("video", d, id=v["id"], by="video", keep=False) if store.get(v["id"]) else None          # taken out in the meantime: it stays out
 def hold(why=None, kind=""): store.meta("video.hold", {"why": why, "kind": kind} if why else None)
 
@@ -71,20 +74,22 @@ def about(i):
     except (OSError, ValueError): return None
 
 
-def add(L, subject="", rank=0, source=""):
-    """[(id, title or "", channel)] -> {"new", "had", "gone"}: nothing twice, neither in the queue nor in the vault"""
-    L = list({x[0]: x for x in L}.values()); r = notes.vault(); S = notes.seen(r) if r else {}; have = {v["vid"]: v for v in rows()}; new = [x for x in L if x[0] not in have and x[0] not in S]; gone, base = [], int(time.time() * 1000)
+def add(L, subject="", rank=0, source="", pic=False, words=False):
+    """[(id, title or "", channel)] -> {"new", "had", "gone", "library"}: nothing twice, neither in the queue nor in the vault. What the open library has is read there: no key, no day limit. pic = the picture matters, words = the words are enough"""
+    L = list({x[0]: x for x in L}.values()); r = notes.vault(); S = notes.seen(r) if r else {}; have = {v["vid"]: v for v in rows()}; lib = library.have(r); there = {x[0] for x in L if x[0] in lib and (words or not (pic or PIC.search(f"{x[1]} {subject} {lib[x[0]]}")))}; S = {**S, **dict.fromkeys(there)}; new = [x for x in L if x[0] not in have and x[0] not in S]; gone, base = [], int(time.time() * 1000)
     def look(x):
         if x[1]: return x
         try: t = about(x[0])
         except Refused: return None
         return (x[0], *(t or ("", "")))
     with concurrent.futures.ThreadPoolExecutor(6) as e: got = list(e.map(look, new))
+    K = {} if pic else library.known([x[0] for x in new]); inside = 0
     with store.db():
         for n, (x, g) in enumerate(zip(new, got)):
             if not g: gone.append(x[0]); continue
-            store.put("video", {"vid": g[0], "title": g[1], "channel": g[2], "subject": " ".join(subject.split())[:40], "status": "waiting", "rank": rank, "n": base + n, "tries": 0, "bad": [], "why": "", "note": "", "a": None, "job": None, "next": 0}, key=g[0], source=source or "asked", by="owner" if rank == 0 else "video")
-    _wake.set(); return {"new": len(new) - len(gone), "had": len(L) - len(new), "gone": len(gone)}
+            use = g[0] in K and (words or not picture({"title": g[1], "subject": subject})); inside += use
+            store.put("video", {"vid": g[0], "title": g[1], "channel": g[2], "subject": " ".join(subject.split())[:40], "status": "waiting", "rank": rank, "n": base + n, "tries": 0, "bad": [], "why": "", "note": "", "a": None, "job": None, "next": 0, **({"pic": True} if pic else {}), **({"gear": "library", "where": K[g[0]]} if use else {})}, key=g[0], source=source or "asked", by="owner" if rank == 0 else "video")
+    _wake.set(); return {"new": len(new) - len(gone), "had": len(L) - len(new), "gone": len(gone), "library": inside}
 
 
 def told(r, what="video"):
@@ -92,7 +97,8 @@ def told(r, what="video"):
     say = f"{n} {what}{'s' * (n != 1)} added.{hours}" if n else "Nothing new to add."
     if r["had"]: say += f" {r['had']} {'was' if r['had'] == 1 else 'were'} already here."
     if r["gone"]: say += f" {r['gone']} {'is' if r['gone'] == 1 else 'are'} not public or not there."
-    return say + (f" {ask_key()}" if n and not key() else "")
+    lib = r.get("library", 0); say += f" {'It is' if n == 1 else 'All are' if lib == n else f'{lib} are'} in the open library: no limit there." if lib else ""
+    return say + (f" {ask_key()}" if n > lib and not key() else "") + (f" That is more than a day of Google's free hours. Say *make a video pack* to do them faster by hand." if len(gemini(rows("waiting"))) > 40 and n > lib else "")
 
 
 def ask_key(): return "They start when your free Google key is in: open Videos in Olympus." if vault.usable() else "This computer has no safe place for a key, so videos cannot run here."
@@ -258,7 +264,7 @@ def turn(now=None):
         root = notes.vault()
         save_notes(root)
         if store.meta("video.pause") or store.meta("video.hold"): return 15
-        W = rows("watching"); wait = order(rows("waiting"))
+        W = rows("watching"); wait = order(gemini(rows("waiting")))
         if not key(): return 30
         try:
             for v in W:
@@ -267,7 +273,7 @@ def turn(now=None):
             n = len(rows("watching")); B, S = book(), None
             for v in wait:
                 if full(now, n) or n >= (store.meta("video.side") or SIDE): break
-                if v["next"] > now: continue
+                if v["next"] > now or v.get("hands", 0) > now: continue
                 S = notes.seen(root) if S is None and root else S or {}
                 if v["vid"] in S: put(v, status="there", note=S[v["vid"]]["path"], why="Another device wrote this one."); continue
                 n += begin(v, [{"type": "video", "uri": f"https://www.youtube.com/watch?v={v['vid']}", "processing": "auto"}, {"type": "text", "text": B["ask"]}], B["schema"], now, put)
@@ -292,11 +298,11 @@ threading.Thread(target=forever, daemon=True, name="videos").start()
 # ---- what he can say
 T = lambda n: {"type": "string", "maxLength": n}; G = "Research"
 def tell(now=None):
-    now = now or time.time(); u, H = today(now), book()["hours"]; V = rows(); c = lambda s: sum(v["status"] == s for v in V); left = c("waiting") + c("watching"); one = mean()
+    now = now or time.time(); u, H = today(now), book()["hours"]; V = rows(); c = lambda s: sum(v["status"] == s for v in V); left = c("waiting") + c("watching"); one = mean(); g = len(gemini([v for v in V if v["status"] in ("waiting", "watching")]))
     rest = store.meta("video.rest") or {}; dry = all(rest.get(m, 0) > now for m in book()["models"]); hl = max(0, H - u["sec"] / 3600); h = store.meta("video.hold"); back = max(0, reset(now) - now) / 3600
-    state = "stopped" if store.meta("stop") else "paused" if store.meta("video.pause") else "key" if not key() else "hold" if h else "full" if full(now) or dry and min(rest.values()) > now + 7200 else "rest" if dry else "on" if left else "idle"
-    say = {"stopped": "Everything is stopped.", "paused": "The videos are paused.", "key": ask_key(), "hold": (h or {}).get("why", ""), "full": f"Today's free limit is used. It goes on by itself in {back:.0f} hour{'s' * (round(back) != 1)}.", "rest": "Google asked for a short break. It goes on by itself.", "on": "Google is watching.", "idle": "Nothing is waiting."}[state]
-    return {"state": state, "line": say, "left": left, "done": c("done") + c("there"), "failed": c("failed"), "hours": {"day": H, "used": round(u["sec"] / 3600, 2), "left": 0 if state == "full" else round(hl, 2)}, "days": round(left * one / 3600 / H + .49) if left else 0, "guess": not c("done"), "vault": bool(notes.vault()), "folder_say": store.meta("video.folder") or "", "unwritten": sum(v["status"] == "done" and not v["note"] for v in V)}
+    state = "stopped" if store.meta("stop") else "paused" if store.meta("video.pause") else "library" if left and not g else "key" if not key() else "hold" if h else "full" if full(now) or dry and min(rest.values()) > now + 7200 else "rest" if dry else "on" if left else "idle"
+    say = {"stopped": "Everything is stopped.", "paused": "The videos are paused.", "key": ask_key(), "hold": (h or {}).get("why", ""), "full": f"Today's free limit is used. It goes on by itself in {back:.0f} hour{'s' * (round(back) != 1)}.", "rest": "Google asked for a short break. It goes on by itself.", "on": "Google is watching.", "library": "Reading from the open library.", "idle": "Nothing is waiting."}[state]
+    return {"state": state, "line": say, "left": left, "done": c("done") + c("there"), "failed": c("failed"), "hours": {"day": H, "used": round(u["sec"] / 3600, 2), "left": 0 if state == "full" else round(hl, 2)}, "days": round(g * one / 3600 / H + .49) if g else 0, "library": left - g, "titles": library.ready(), "guess": not c("done"), "vault": bool(notes.vault()), "folder_say": store.meta("video.folder") or "", "unwritten": sum(v["status"] == "done" and not v["note"] for v in V)}
 
 
 @tool("video_list", "Watch the newest videos of a YouTube channel or playlist", G, "write", {"link": T(2000), "subject": T(40)}, need=["link"], hear=[r"(?:watch|add)(?: all| everything)?(?: of| from| on)?(?: this| the| that| my)?(?: youtube| whole)? (?:playlist|channel)\b:? (?P<link>\S*youtube\.com/\S+)"])
@@ -319,6 +325,12 @@ def video_add(ctx, links, subject=""):
 
 @tool("video_find", "Find YouTube videos about something and watch them", G, "write", {"about": T(200), "count": {"type": "integer", "minimum": 1, "maximum": 25}}, need=["about"], hear=[r"(?:find|search for|look for|get|watch)(?: me)?(?: (?P<count>\d+))?(?: some| good| more| youtube)* videos? (?:about|on|for) (?!youtu\S*[./]|http)(?P<about>.+?)(?:,? (?:and|then) (?:watch|add|queue) (?:them|it|those|these))?[.!]?$"])
 def video_find(ctx, about, count=8):
+    from . import tools_library as TL
+    if (n := library.ready())[0] and not PIC.search(about) and (r := TL.take(about, count or 8))["new"]: return {"say": f"From the open library: {told(r)} It ends in April 2024" + (f" and I know {n[0]} of its {n[1]} parts so far" if n[0] < n[1] else "") + ". Say *find new videos* about it for newer ones.", **r}
+    return find_new(about, count)
+@tool("video_find_new", "Find newer YouTube videos about something, outside the open library", G, "write", {"about": T(200), "count": {"type": "integer", "minimum": 1, "maximum": 25}}, need=["about"], hear=[r"(?:find|search for|look for|get|watch)(?: me)?(?: (?P<count>\d+))?(?: some)? (?:new|newer|recent|the newest|the latest) (?:youtube )?videos? (?:about|on|for) (?!http)(?P<about>.+?)(?:,? (?:and|then) (?:watch|add|queue) (?:them|it|those|these))?[.!]?$"])
+def video_find_new(ctx, about, count=8): return find_new(about, count)
+def find_new(about, count=8):
     w = {x for x in re.findall(r"\w{3,}", about.lower())} - {"the", "and", "for", "with", "how"}; have = {v["vid"] for v in rows()}; count = count or 8; from_ = "my own list"
     B = [(sum(x in f"{v['title']} {v['subject']}".lower() for x in w), v) for v in book()["videos"] if v["id"] not in have]; L = [(v["id"], v["title"], v["channel"]) for n, v in sorted(B, key=lambda x: -x[0]) if w and n >= max(1, len(w) * .6)][:count]
     if len(L) < count and (r := data("search", part="snippet", type="video", maxResults=count, q=about, relevanceLanguage="en")): from_ = "YouTube's search"; L += [(x["id"]["videoId"], x["snippet"].get("title", ""), x["snippet"].get("channelTitle", "")) for x in r.get("items", []) if re.fullmatch(ID, (x.get("id") or {}).get("videoId", ""))]
@@ -341,7 +353,7 @@ def video_first(ctx, which="list"):
 
 @tool("video_left", "How many videos are left", G, hear=[r"how many videos?(?: are| do we have| is)?(?: still)?(?: left| waiting| done| watched)?\b", r"how (?:far|are|is|do)\b.{0,25}\bvideos?(?: doing| going| coming(?: along)?)?\??$"])
 def video_left(ctx):
-    t = tell(); say = f"{t['left']} left, {t['done']} done." + (f" About {t['days']} day{'s' * (t['days'] != 1)}{', a guess until the first ones are done' if t['guess'] else ''}." if t["left"] else "") + f" {t['line']}"
+    t = tell(); say = f"{t['left']} left, {t['done']} done." + (f" {t['library']} of them from the open library, no limit there." if t["library"] else "") + (f" About {t['days']} day{'s' * (t['days'] != 1)}{', a guess until the first ones are done' if t['guess'] else ''}." if t["days"] else "") + f" {t['line']}"
     return {"say": say + (f" {t['unwritten']} notes wait for an Obsidian vault on this computer." if t["unwritten"] and not t["vault"] else ""), **t}
 
 
@@ -353,11 +365,13 @@ def video_said(ctx, about):
         for proof, p in [(1, p) for p in v["a"]["points"]] + [(0, p) for p in v["a"]["unproven"]]:
             t = p["text"].lower(); n = sum(x in t for x in w)
             if n: hit.append((n * 2 + sum(x in base for x in w), proof, v, p))
+    lib = library.said(notes.vault(), about); more = ("\nFrom the open library:\n" + "\n".join(f"{x['text']} ({x['title'][:60]})" for x in lib[:3])) if lib else ""
+    if not hit and lib: return {"say": f"{len(lib)} library video{'s' * (len(lib) != 1)} on that. Strangers' claims, not proof.{more[more.index(':') + 1:]}", "rows": [], "library": lib}
     if not hit: return {"say": f"None of the {len(D)} watched videos says anything about that." if D else "No video is watched yet.", "rows": []}
     hit.sort(key=lambda h: (-h[0], -h[1])); out, n = [], {}
     for s, proof, v, p in hit:
         if n.get(v["vid"], 0) < 3 and len(out) < 8: n[v["vid"]] = n.get(v["vid"], 0) + 1; out.append({"text": p["text"], "at": p["at"], "title": v["title"], "channel": v["channel"], "url": f"https://youtu.be/{v['vid']}?t={notes.secs(p['at']) or 0}", "note": v["note"], "claimed": not proof})
-    return {"say": f"{len(n)} video{'s' * (len(n) != 1)} on that. Strangers' claims, not proof.\n" + "\n".join(f"{r['text']} ({r['title'][:60]}, {r['at'] or 'no time'}{', said without proof' if r['claimed'] else ''})" for r in out[:5]), "rows": out}
+    return {"say": f"{len(n)} video{'s' * (len(n) != 1)} on that. Strangers' claims, not proof.\n" + "\n".join(f"{r['text']} ({r['title'][:60]}, {r['at'] or 'no time'}{', said without proof' if r['claimed'] else ''})" for r in out[:5]) + more, "rows": out, "library": lib}
 
 
 @tool("video_pause", "Pause the videos, or go on", G, "write", {"on": {"type": "boolean"}}, hear=[r"(?:pause|stop)(?: watching)?(?: the| all)? videos?\b"])
@@ -391,7 +405,7 @@ def video_key(ctx, key):
         if not re.search("verif", str(e), re.I): raise Refused("Google says that key is not right. A brand-new key needs a minute; then paste it again.", "bad_input") from None
     except Wrong: raise Refused("Google says that key is not right. Copy the whole key and paste it again.", "bad_input") from None
     except (OSError, ValueError): raise Refused("I could not reach Google to check the key. Is the internet on?") from None
-    vault.put("gemini", {"key": k}); _key[:] = [time.time(), k]; hold(); store.meta("video.data.no", None); _wake.set(); n = len(rows("waiting"))
+    vault.put("gemini", {"key": k}); _key[:] = [time.time(), k]; hold(); store.meta("video.data.no", None); _wake.set(); n = len(gemini(rows("waiting")))
     return {"say": f"The key works and is kept in this computer's own safe place. {f'{n} videos start now.' if n else 'Now give me videos, or start the first list.'}"}
 @tool("video_key_forget", "Remove your Google key from this computer", G, "write", hear=[r"(?:forget|remove|delete) (?:my |the )?google key"])
 def video_key_forget(ctx): vault.drop("gemini"); _key[:] = [time.time(), None]; return {"say": "The key is gone from this computer."}
@@ -399,6 +413,6 @@ def video_key_forget(ctx): vault.drop("gemini"); _key[:] = [time.time(), None]; 
 
 @tool("video_screen", "Everything the Videos page shows", G)
 def video_screen(ctx):
-    V = rows(); f = lambda v: {k: v.get(k) for k in ("id", "vid", "title", "channel", "subject", "status", "why", "note")} | {"length": notes.clock(v["a"]["length"]) if v.get("a") and v["a"]["length"] else ""}; r = notes.vault(); had = {v["vid"] for v in V}
+    V = rows(); f = lambda v: {k: v.get(k) for k in ("id", "vid", "title", "channel", "subject", "status", "why", "note", "gear")} | {"length": notes.clock(v["a"]["length"]) if v.get("a") and v["a"]["length"] else ""}; r = notes.vault(); had = {v["vid"] for v in V}
     return {"say": "", **tell(), "watching": [f(v) for v in order([v for v in V if v["status"] == "watching"])], "waiting": [f(v) for v in order([v for v in V if v["status"] == "waiting"])[:60]], "failed_rows": [f(v) for v in V if v["status"] == "failed"][:60], "done_rows": [f(v) for v in sorted((v for v in V if v["status"] in ("done", "there")), key=lambda v: -(v.get("ended") or v["at"]))[:60]],
             "folder": str(r) if r else "", "first": sum(v["id"] not in had for v in book()["videos"]), "lit": sum(v["id"] not in had for v in book("videos.json")["videos"]), "first_all": len(book()["videos"]), "can_keep": vault.usable()}

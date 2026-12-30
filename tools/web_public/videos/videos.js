@@ -52,7 +52,7 @@ function paint() {
   const h = Math.max(0, BOOK.hours - (M.day === day(Date.now()) ? M.sec / 3600 : 0)); $('hours').hidden = !k; $('hours').textContent = `About ${h.toFixed(1)} of ${BOOK.hours} free hours left today on this device.`;
 }
 function row(ol, v) { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = v.title || v.id; li.append(a, b); $(ol).append(li); }
-function marks(set, ol) { set.list().forEach((v, i) => { const li = $(ol).children[i], s = set.S.answers[v.id] ? (set.S.sent && set.S.sent[v.id] ? 'In Obsidian' : 'Done') : set.state[v.id] || (set.S.jobs[v.id] ? 'Started' : 'Waiting'); li.className = set.S.answers[v.id] ? 'ok' : /^(No|Google)/.test(s) ? 'no' : ''; li.lastChild.textContent = s; if (v.title) li.firstChild.textContent = v.title; }); }
+function marks(set, ol) { set.list().forEach((v, i) => { const li = $(ol).children[i], s = set.S.answers[v.id] ? (set.S.sent && set.S.sent[v.id] ? (set.S.sent[v.id] === 2 ? 'Waits for Obsidian' : 'In Obsidian') : 'Done') : set.state[v.id] || (set.S.jobs[v.id] ? 'Started' : 'Waiting'); li.className = set.S.answers[v.id] ? 'ok' : /^(No|Google)/.test(s) ? 'no' : ''; li.lastChild.textContent = s; if (v.title) li.firstChild.textContent = v.title; }); }
 function say(t, bad, set = LIT) { $(set.say).textContent = t; $(set.say).className = bad ? 'bad' : ''; }
 const mark = (set, id, t) => { set.state[id] = t; paint(); };
 
@@ -125,12 +125,12 @@ const whole = (v) => { const r = M.answers[v.id]; return { ...v, a: r.a, model: 
 // window.OLY_NOTES = { put(path, text) -> Promise<true> }. Until one is there the notes wait here with a copy button.
 async function put(v) {
   const p = path(v), t = note(v), J = window.OlyJournal;
-  if (window.OLY_NOTES) return (await window.OLY_NOTES.put(p, t)) === true;
-  if (!J || !J.note || (J.status && J.status().where === 'device')) return false;                                      // not connected yet: it waits here with its copy button, and never says it is in Obsidian
+  if (window.OLY_NOTES) return (await window.OLY_NOTES.put(p, t)) === true ? 1 : 0;
+  if (!J || !J.note) return 0;
   const r = await J.note(p, t.replace(/^---\n([\s\S]*?)\n---\n/, '%%\n$1\n%%\n'), { tags: ['video', ...v.a.tags], source: `https://www.youtube.com/watch?v=${v.id}` });
-  return !!(r && r.ok);
+  return r && r.ok ? (r.waiting ? 2 : 1) : 0;                            // 2 = that script keeps it on this device until the vault can be reached
 }
-async function hand(v) { try { if (!M.sent[v.id] && await put(whole(v))) { M.sent[v.id] = 1; MINE.save(); paint(); } } catch (_) { /* it waits */ } }
+async function hand(v) { try { const n = M.sent[v.id] ? 0 : await put(whole(v)); if (n) { M.sent[v.id] = n; MINE.save(); paint(); } } catch (_) { /* it waits */ } }
 const handAll = async () => { for (const v of M.list) if (M.answers[v.id] && !M.sent[v.id]) await hand(v); };
 const notes = () => M.list.filter((v) => M.answers[v.id]).map(whole).map((v) => `<!-- ${path(v)} -->\n${note(v)}`).join('\n');
 const one1 = () => { const L = M.list.filter((v) => M.answers[v.id]); return L.length === 1 ? note(whole(L[0])) : notes(); };
@@ -156,7 +156,7 @@ $('go').addEventListener('click', () => run(LIT)); $('copy').addEventListener('c
 $('mgo').addEventListener('click', () => run(MINE)); $('mcopy').addEventListener('click', () => copy(one1(), MINE, 'into Obsidian', 'mout')); $('mfile').addEventListener('click', () => file(one1(), 'Video notes.md', 'text/markdown'));
 $('first').addEventListener('click', () => add(BOOK.videos.map((v) => ({ ...v }))));
 $('addform').addEventListener('submit', async (e) => { e.preventDefault(); const L = ids($('links').value), s = plain($('about').value, 40); if (!L.length) { say('I see no YouTube video link in there.', true, MINE); return; } if (await add(L.map((id) => ({ id, title: '', channel: '', subject: s })))) { $('links').value = ''; if (key() && !running) run(MINE); } });
-addEventListener('oly-notes', handAll);   // the vault door came up later
+addEventListener('oly-notes', handAll); addEventListener('load', () => setTimeout(() => { if (!window.OLYMPUS_KEY) handAll(); }, 1500));   // the vault door came up later
 document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && running) try { lock = await navigator.wakeLock.request('screen'); } catch (_) { /* */ } });
 paint();
 if (window.OLYMPUS_KEY) $('core').hidden = false; else handAll();
