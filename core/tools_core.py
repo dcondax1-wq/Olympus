@@ -40,16 +40,19 @@ def one(kind, q):
 
 
 WORDS = r"(?: (?:by|due|for|on)? ?(?P<due>(?:today|tomorrow|tonight|next week|in \d+ \w+|(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?)\b.*))?$"
-@tool("task_add", "Add a task", "Planning", "write", {"title": TEXT, "due": TEXT, "why": TEXT, "room": TEXT}, need=["title"], hear=[r"add (?:a |one )(?P<title>verification|follow-up) task", r"^(?:remind me to|add (?:a )?task(?: to|:)?|i (?:need|have) to|don't let me forget to|put on my list:?) (?P<title>.+?)" + WORDS, r"^put (?P<title>.+?) on my (?:list|to-?do list)$"])
-def task_add(ctx, title, due="", why="", room=""):
+@tool("task_add", "Add a task", "Planning", "write", {"title": TEXT, "due": TEXT, "why": TEXT, "room": TEXT, "ring": TEXT}, need=["title"], hear=[r"add (?:a |one )(?P<title>verification|follow-up) task", r"^(?P<ring>remind me|set a reminder|(?:give|send) me a reminder)(?: (?:for )?(?P<due>(?:at|in|on|tomorrow|tonight|today|this|next|mon|tues?|wed|thu|fri|sat|sun)[^,]*?),?)? (?:to|that|about) (?P<title>(?:(?! (?:at|in|on|by|tomorrow|tonight|today|next|this) ).)+)$", r"^(?P<ring>remind me|set a reminder) (?:to|that|about) (?P<title>.+?) (?P<due>(?:at|in|on|by|tomorrow|tonight|today|this (?:morning|afternoon|evening)|next)\b[^,]*)$", r"^(?P<due>in (?:an?|\d+) (?:min\w*|hours?)|(?:tomorrow |today |tonight )?at [\d:]+(?: ?[ap]m)?(?: tomorrow| today)?|tomorrow),? (?P<ring>remind me) (?:to|that|about) (?P<title>.+)$", r"^(?P<due>(?:(?:tomorrow |today |tonight )?at [\d:]+(?: ?[ap]m)?(?: tomorrow| today)?|tomorrow|in (?:an?|\d+) (?:min\w*|hours?))),? (?P<title>(?P<ring>call|phone|pay|pick up|buy|take|bring) .+)$", r"^(?:remind me to|add (?:a )?task(?: to|:)?|i (?:need|have) to|don't let me forget to|put on my list:?) (?P<title>.+?)" + WORDS, r"^put (?P<title>.+?) on my (?:list|to-?do list)$"])
+def task_add(ctx, title, due="", why="", room="", ring=""):
     if title.lower() in ("verification", "follow-up"):                      # what to check comes from the step before
         o = next((s["out"] for s in reversed((store.get(ctx["mission"] or "") or {}).get("steps", [])) if (s.get("out") or {}).get("verify")), None)
         if not o: raise Refused("What should the task be about? Say: add a task to ...", "bad_input")
         title, why = o["verify"], why or o["say"]
-    d = iso(when(due)); same = [t for t in store.find("task", status="open", title=title)]
-    t = same[0] if same else store.put("task", {"title": title, "status": "open", "due": d, "why": why, "room": room}, by=ctx["agent"], source=ctx["mission"] or "said")
+    x = when(due)
+    if ring and due and not x: title, due = f"{title} {due}", ""                                           # "... about the garden at the shop": a place, no time
+    d = (x.astimezone().isoformat(timespec="seconds") if ring else iso(x)) if x else ""; same = [t for t in store.find("task", status="open", title=title)]
+    t = same[0] if same else store.put("task", {"title": title, "status": "open", "due": d, "why": why, "room": room, **({"ring": True} if ring else {})}, by=ctx["agent"], source=ctx["mission"] or "said")
+    if same and ring and d: t = store.put("task", {"due": d, "ring": True}, id=t["id"], by="owner")
     if ctx["mission"]: store.link(t["id"], ctx["mission"], "from")
-    return {"say": f"{'Already on your list' if same else 'Task added'}: {title}" + (f", {plain(t['due'])}." if t["due"] else "."), "task": t}
+    return {"say": f"{'Already on your list' if same else 'Task added'}: {title}" + (f", {plain(t['due'])}." if t["due"] else ".") + ((" I say it then." if t["due"] else " Say when, and I remind you then: snooze that until 5.") if ring else ""), "task": t}
 
 
 @tool("task_done", "Mark a task done", "Planning", "write", {"task": TEXT}, need=["task"], hear=[r"^(?:mark|set|check off|tick off) (?P<task>.+?) (?:as )?(?:done|finished|complete)$", r"^(?:check|tick) off (?P<task>.+?)$", r"^i(?: have|'ve)?(?: just)? (?:finished|did|done) (?P<task>(?!not\b|the step|this step|my step).+?)$", r"^(?P<task>.+?) is (?:done|finished)$"])
@@ -114,7 +117,7 @@ def schedule_add(ctx, tool, at, every="day", args=None, title=""):
 
 
 @tool("schedule_list", "Show what runs by itself", "Planning", "read", {}, hear=[r"(?:what|show|list).{0,20}(?:runs by itself|automations?|routines|scheduled jobs)", r"what(?:'s| is) scheduled"])
-def schedule_list(ctx): L = store.find("schedule"); return {"say": f"{sum(s['on'] for s in L)} run by themselves.", "items": L}
+def schedule_list(ctx): from .tools_protocol import own_jobs; return own_jobs(ctx)
 
 
 @tool("schedule_switch", "Turn a schedule on or off", "Planning", "write", {**ID, "on": {"type": "boolean"}}, need=["id", "on"])

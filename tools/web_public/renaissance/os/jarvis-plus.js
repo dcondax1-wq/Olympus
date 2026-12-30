@@ -123,5 +123,6 @@ export function mount(room, OS) {
   }
   mark(); if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) row.append(see); row.append(clap); D.head.append(css); const hint = $('vhint'); if (hint) hint.before(row);
   same().then((c) => { try { if (!c && localStorage.getItem(KEY) === '1') claps2(true); } catch (e) { /* off */ } }); addEventListener('jarvis:reply', () => same());
+  let top = null; try { top = parent !== window && parent.DESK; } catch (e) { /* another site's frame */ } if (!top) import('./news.js?v=1').then((m) => m.start(OS)).catch(() => {});          // what he says by himself; inside the desk, the desk does it
   return (J.plus = { ask, look, claps: claps2, wake });
 }

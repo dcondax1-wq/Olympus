@@ -67,4 +67,7 @@ addEventListener('popstate', () => open(location.hash.slice(1) || 'home', false)
 window.DESK = { open, follow, search, refresh, sheet };
 // what this window looks at: an account is read again while somebody looks, once for all windows; a closed window is forgotten (core/views.py)
 const VIEW = 'desk' + Math.random().toString(36).slice(2, 10), PART = { home: 'calendar', planner: 'calendar', money: 'money' }; const looking = () => OS.get('watch?view=' + VIEW + '&what=' + (PART[at] || '')); addEventListener('pagehide', () => { try { fetch('/api/watch?view=' + VIEW + '&close=1', { keepalive: true }); } catch (e) { /* it is forgotten after 90 seconds anyway */ } });
+// what JARVIS says by himself: the card is here, over every room; his voice comes from his own page when it is open
+const his = () => { try { return frames.get('jarvis')?.contentWindow; } catch (e) { return null; } };
+import('./news.js?v=1').then((m) => m.start(OS, { page: () => his() || window, open: (k, id) => { open('jarvis'); const go = (n) => { const w = his(); if (w && w.JLIVE) w.JLIVE.follow(id); else if (n) setTimeout(() => go(n - 1), 300); }; go(40); } })).catch(() => {});
 open(location.hash.slice(1) || 'home', false); refresh(); looking(); setInterval(() => document.hidden || refresh(), 3000); setInterval(() => document.hidden || looking(), 30000);

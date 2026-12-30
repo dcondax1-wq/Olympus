@@ -179,7 +179,7 @@ def commands(text):
             if not tools.whole(p.rstrip(" .!?"), m.start() + 1) and tools.match(p[:m.start()], True) and tools.match(p[m.end():], True): return [p[:m.start()], *split(p[m.end():])]
         return [p]
     P = [(q, i > 0 and j == 0) for i, p in enumerate(re.split(r"(?:,? and then |,? then |; ?)", text)) if p.strip() for j, q in enumerate(split(p))]
-    if (tools.match(P[0][0]) or [""])[0] == "proposal_mission": P = P[:1] + [p for p in P[1:] if not re.search(r"gpt|jarvis|morning", p[0], re.I)]                     # that mission already asks GPT and tells JARVIS
+    if P and (tools.match(P[0][0]) or [""])[0] == "proposal_mission": P = P[:1] + [p for p in P[1:] if not re.search(r"gpt|jarvis|morning", p[0], re.I)]                     # that mission already asks GPT and tells JARVIS
     return P
 
 
@@ -223,7 +223,7 @@ def fresh(P, new, text):
 
 
 # ------------------------------------------------------------------ the one door
-WHOLE = {"plan_show", "routine_every", "run_at", "watch_for", "mission_edit"}                                  # they take a whole command as their own words
+WHOLE = {"plan_show", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change"}                                  # they take a whole command as their own words
 GO_ON = re.compile(r"^(?:continue|go on with|carry on with|pick up)(?: (?:that|the|this|my|last|friday'?s?|edith'?s?|jarvis'?s?))* mission(?: (?:about|called) (?P<name>.+?))?(?:(?:[,:]| and(?: then)?| then) ?(?P<rest>.+))?[.!]?$", re.I)
 NAMES = re.compile(r"^(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)\b[,:]? (?=\S)", re.I)
 WORLD = re.compile(r"^(?:who|what|when|where|why|how|is|are|was|were|does|do|did|can|could|should|would|which|tell me|explain)\b(?!.*\b(?:my|our|we|i|me|us|this|that|the (?:client|project|site|agency|proposal|meeting|call|bot|report|plan|mission))\b)", re.I)
@@ -255,7 +255,9 @@ def plan_of(agent, text):
     """what I would do for this sentence: steps, or None. Nothing runs"""
     t = plain(UNSENT.sub("", text)); S = shape(t)
     if S: return {"do": "plan", "title": text[:80], "steps": S, "look": False, "later": []}
-    if hit := tools.match(t, True): return {"do": "plan", "title": text[:80], "steps": [missions.step("s0", *hit, say=text[:120])], "look": False, "later": []}
+    from . import tools_protocol
+    one = lambda hit: {"do": "plan", "title": text[:80], "steps": [missions.step("s0", *hit, say=text[:120])], "look": False, "later": []}
+    if hit := tools_protocol.called(t) or tools.match(t, True) or ((h := tools.match(t)) and h[0] not in tools.WEAK and not tools.half(t, h[0]) and h): return one(hit)
     return think(t)
 
 
@@ -278,7 +280,7 @@ def only_time(t):
 
 def route(agent, text):
     """-> (the answer, {"tool", "args"} of what was done or None)"""
-    from . import server, tools_small
+    from . import server, tools_protocol, tools_small
     if (r := context.reply(text)) is not None:
         if r.get("drop"): return {"ok": True, "say": "OK, I leave it as it was."}, None
         if "approve" in r: return server.approve(r["approve"], r["yes"]), None
@@ -289,6 +291,8 @@ def route(agent, text):
         return {"ok": False, "kind": "stopped", "say": "Everything is stopped. Say \"go again\" when I may work."}, None
     if go := GO_ON.match(tools.POLITE.sub("", text)): return go_on(agent, go["name"], go["rest"]), None
     t = plain(UNSENT.sub("", tools.POLITE.sub("", text)))
+    if not re.search(r"\w", t): return {"ok": True, "say": tools_small.here(agent), "route": "this computer"}, None                  # only a name, or only a please
+    if h := tools_protocol.called(t): return run(*h, agent)                                                                 # the name of a protocol, or a word about something that runs by itself
     if f := fix(t):
         name, args, last = f
         if last.get("plan"): return run(name, args, agent)
@@ -311,13 +315,15 @@ def route(agent, text):
 AFTER = []                                                               # who wants to see what he just had done: f(agent, text, out, did)
 def can(text):
     """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done"""
-    t = plain(UNSENT.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000]))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and hit[0] in tools.WEAK), "plan": bool(shape(t) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text))}
+    from . import tools_protocol
+    t = plain(UNSENT.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000]))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and hit[0] in tools.WEAK), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text))}
 
 
 def say(agent, text):
     """a sentence in, an answer out: a tool, a mission of several tools, or words"""
     text = " ".join(str(text).split())[:4000]
     if (m := NAMES.match(text)) and tools.TOOLS: agent = m[1].lower(); text = text if len(text) - m.end() < 2 else text[m.end():]             # "Friday, how are my bots": that agent answers
+    if (m := re.fullmatch(r"(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)[ ,.!?]*", text, re.I)): agent = m[1].lower()                      # only the name: that agent listens
     if not text: return {"ok": False, "say": "Tell me what you need.", "kind": "bad_input"}
     context.keep(words=text); out, did = route(agent, text); out.setdefault("agent", agent)
     if did or out.get("mission") or out.get("approval") or out.get("ask") or out.get("items"): context.heard(agent, text, out, did)

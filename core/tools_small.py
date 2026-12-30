@@ -33,8 +33,9 @@ def time_now(ctx, where=""):
 
 # ------------------------------------------------------------------ timers: records, so they survive a restart and ring late rather than never
 def timers(): return sorted(store.find("timer", limit=50, status="running"), key=lambda r: r["ends"])
-@tool("timer_set", "Set a timer that rings", P, "write", {"length": T, "title": T}, need=["length"], hear=[rf"^(?:set|start|make)(?: me)? (?:a |an |one )?(?:(?P<title>[\w ]+?) )?timer (?:for |of |to )?(?P<length>{SPAN})$", rf"^(?:set|start|make)(?: me)? (?:a |an )?(?P<length>{SPAN}) timer(?: (?:for|called|named) (?P<title>.+))?$", rf"^timer(?: for)? (?P<length>{SPAN})$", rf"^(?:set|start) (?:a |an )?timer (?:for )?(?P<length>{SPAN}) (?:for|called|named) (?P<title>.+)$", rf"^(?:wake|call|ring|ping) me in (?P<length>{SPAN})$"])
-def timer_set(ctx, length, title=""):
+@tool("timer_set", "Set a timer that rings", P, "write", {"length": T, "title": T}, hear=[r"^(?:set|start|make)(?: me)? (?:a |the |another )?timer$", rf"^(?:set|start|make)(?: me)? (?:a |an |one )?(?:(?P<title>[\w ]+?) )?timer (?:for |of |to )?(?P<length>{SPAN})$", rf"^(?:set|start|make)(?: me)? (?:a |an )?(?P<length>{SPAN}) timer(?: (?:for|called|named) (?P<title>.+))?$", rf"^timer(?: for)? (?P<length>{SPAN})$", rf"^(?:set|start) (?:a |an )?timer (?:for )?(?P<length>{SPAN}) (?:for|called|named) (?P<title>.+)$", rf"^(?:wake|call|ring|ping) me in (?P<length>{SPAN})$"])
+def timer_set(ctx, length="", title=""):
+    if not length: raise Refused("For how long?", "which", slot="length", want="text")
     s = secs(length)
     if not 5 <= s <= 86400: raise Refused("A timer runs from 5 seconds to 24 hours. For later days say: remind me ...", "bad_input")
     r = store.put("timer", {"title": title.strip() or "Timer", "seconds": s, "ends": time.time() + s, "end": iso(time.time() + s), "status": "running"}, by=ctx["agent"], source=ctx["mission"] or "said"); return {"say": f"{'Timer' if not title else title.strip().capitalize()}: {long(s)}, until {clock(r['ends'])}.", "timer": r, "ends": r["ends"]}
@@ -57,9 +58,33 @@ def ring(now=None):
     for r in timers():
         if r["ends"] > now: break
         if store.put("timer", {"status": "done"}, id=r["id"], by=r["by"]): late = now - r["ends"]; missions.tell(f"{'Your timer' if r['title'] == 'Timer' else r['title']} is over" + (f", since {clock(r['ends'])}. I was not running then." if late > 120 else f": {long(r['seconds'])}."), r["id"], r["by"], urgent=True, now=now)
+def due_():
+    """the open tasks he wants to be reminded of, the next one first: (when, the task)"""
+    return sorted(((dt.datetime.fromisoformat(t["due"]).timestamp(), t) for t in store.find("task", ring=True, status="open", limit=2000) if t.get("due") and t.get("rang") != t["due"]), key=lambda x: x[0])
+def remind(now=None):
+    """a reminder is said once at its minute, also when the computer slept; a new time rings again"""
+    now = now or time.time()
+    for at, t in due_():
+        if at > now: break
+        store.put("task", {"rang": t["due"]}, id=t["id"], by=t["by"], keep=False); missions.tell(f"Reminder: {t['title']}." + (f" It was for {clock(at)}; I was not running then." if now - at > 300 else ""), t["id"], t["by"], urgent=True, now=now)
+@tool("snooze", "Remind you again a little later", P, "write", {"until": T}, hear=[r"^(?:snooze|(?:remind|tell) me (?:about (?:it|that) )?again)(?: (?:that|it|this))?(?: (?:for |until |till )?(?P<until>.+?))?$", r"^not now,? (?P<until>in .+|later.*)$"])
+def snooze(ctx, until=""):
+    from .tools_core import when
+    L = sorted((t for t in store.find("task", status="open", limit=500) if t.get("ring")), key=lambda t: t["at"], reverse=True); t = next((t for t in L if t.get("rang")), None) or next(iter(L), None)
+    if not t: raise Refused("There is no reminder to move.", "bad_input")
+    u = re.sub(r"^later\b\s*", "", until.strip(), flags=re.I) or "in 10 minutes"; x = when(u if not re.match(r"\d", u) else f"in {u}" if secs(u) else f"at {u}")
+    if not x: raise Refused("Until when?", "which", slot="until", want="time")
+    t = store.put("task", {"due": x.astimezone().isoformat(timespec="seconds")}, id=t["id"], by="owner"); return {"say": f"{t['title']}: I remind you {when_(x.timestamp())}.", "task": t}
+@tool("remind_now", "Say a reminder aloud", P, "write", {"text": T}, need=["text"])
+def remind_now(ctx, text):
+    if missions.quiet(): return {"say": f"It is a quiet time, so I left this one out: {text}."}
+    missions.tell(f"Reminder: {text.rstrip('.')}.", ctx["mission"], ctx["agent"]); return {"say": f"Said: {text}."}
+def when_(at): d = (dt.datetime.fromtimestamp(at).date() - dt.date.today()).days; return f"{'at' if not d else 'tomorrow at' if d == 1 else store.nice(dt.datetime.fromtimestamp(at), '%a %b %d') + ' at'} {clock(at)}"
+
+
 def soon():
-    L = [r["ends"] for r in timers()[:1]] + [r["ends"] for r in store.find("event", limit=1, what="focus", status="running")]; return min(L) - time.time() if L else 20
-missions.TICKS[:] = [f for f in missions.TICKS if f.__name__ != "ring"] + [ring]; missions.SOON[:] = [f for f in missions.SOON if f.__name__ != "soon"] + [soon]
+    L = [r["ends"] for r in timers()[:1]] + [a for a, _ in due_()[:1]] + [r["ends"] for r in store.find("event", limit=1, what="focus", status="running")]; return min(L) - time.time() if L else 20
+missions.TICKS[:] = [f for f in missions.TICKS if f.__name__ not in ("ring", "remind")] + [ring, remind]; missions.SOON[:] = [f for f in missions.SOON if f.__name__ != "soon"] + [soon]
 
 
 # ------------------------------------------------------------------ a focus session: made longer, paused, on again (it starts and stops in core/tools_mac.py)
@@ -151,6 +176,7 @@ def battery(ctx, minutes=None):
 
 
 # ------------------------------------------------------------------ hello, thank you, never mind: no AI, no fuss
+def here(agent): return {"friday": "FRIDAY here. What do you want to know?", "edith": "EDITH here. What do you need?"}.get(agent, "Here. What do you need?")
 def small(text):
     """a word of politeness gets one back at once; None = it is something else"""
     t = re.sub(r"[.!?,]+", " ", text.lower()); t = " ".join(re.sub(r"\b(?:jarvis|friday|edith)\b", " ", t).split()); h = dt.datetime.now().hour; day = "morning" if h < 12 else "afternoon" if h < 18 else "evening"

@@ -1,11 +1,11 @@
 {
- "id": "mission_1a2c53eaffab1caec",
+ "id": "mission_1a2c56a1bd7489f0e",
  "title": "Get me ready for the call with Maya Cole",
  "goal": "Get me ready for the next client meeting.",
  "agent": "jarvis",
  "status": "waiting",
  "why": "Waiting for your OK: Let the agents read and add files in a folder",
- "made": 1798605549.56204,
+ "made": 1798608395.223583,
  "ended": null,
  "rev": 10,
  "source": "said",
@@ -23,20 +23,20 @@
    "who": "jarvis",
    "need": [],
    "optional": false,
-   "since": 1798605549.5623543,
-   "ended": 1798605549.5634804,
+   "since": 1798608395.223891,
+   "ended": 1798608395.2249725,
    "seconds": 0.0,
    "tries": 1,
    "why": "",
    "say": "2 open tasks. Next: Send Maya the mobile preview.",
    "links": [
     {
-     "id": "task_1a2c53eaff92a9fdc",
+     "id": "task_1a2c56a1bd7177799",
      "kind": "task",
      "title": "Send Maya the mobile preview"
     },
     {
-     "id": "task_1a2c53eaff906d2b8",
+     "id": "task_1a2c56a1bd71f8cbb",
      "kind": "task",
      "title": "Pay the hosting bill"
     }
@@ -52,8 +52,8 @@
    "who": "jarvis",
    "need": [],
    "optional": false,
-   "since": 1798605549.5639467,
-   "ended": 1798605549.5647686,
+   "since": 1798608395.2253876,
+   "ended": 1798608395.2262323,
    "seconds": 0.0,
    "tries": 1,
    "why": "The mailbox is not connected yet.",
@@ -72,15 +72,15 @@
     "s1"
    ],
    "optional": false,
-   "since": 1798605549.5652497,
-   "ended": 1798605549.567289,
+   "since": 1798608395.2266803,
+   "ended": 1798608395.2285128,
    "seconds": 0.0,
    "tries": 1,
    "why": "",
    "say": "Task added: Print the proposal.",
    "links": [
     {
-     "id": "task_1a2c53eafffbcf696",
+     "id": "task_1a2c56a1bdc5e7a90",
      "kind": "task",
      "title": "Print the proposal"
     }
@@ -98,7 +98,7 @@
     "s3"
    ],
    "optional": false,
-   "since": 1798605549.567835,
+   "since": 1798608395.2290447,
    "ended": null,
    "seconds": null,
    "tries": 0,
@@ -106,7 +106,7 @@
    "say": "",
    "links": [],
    "waits": {
-    "approval": "approval_1a2c53eb000e1af79",
+    "approval": "approval_1a2c56a1bde492b5e",
     "ask": null,
     "say": "Waiting for your OK: Let the agents read and add files in a folder",
     "tool": "folder_approve",
@@ -139,7 +139,7 @@
  "waiting": [
   {
    "step": "s4",
-   "approval": "approval_1a2c53eb000e1af79",
+   "approval": "approval_1a2c56a1bde492b5e",
    "ask": null,
    "say": "Waiting for your OK: Let the agents read and add files in a folder",
    "tool": "folder_approve",
@@ -153,21 +153,21 @@
   "say": "",
   "items": [
    {
-    "id": "task_1a2c53eaff92a9fdc",
+    "id": "task_1a2c56a1bd7177799",
     "kind": "task",
     "title": "Send Maya the mobile preview",
     "step": "s1",
     "made": false
    },
    {
-    "id": "task_1a2c53eaff906d2b8",
+    "id": "task_1a2c56a1bd71f8cbb",
     "kind": "task",
     "title": "Pay the hosting bill",
     "step": "s1",
     "made": false
    },
    {
-    "id": "task_1a2c53eafffbcf696",
+    "id": "task_1a2c56a1bdc5e7a90",
     "kind": "task",
     "title": "Print the proposal",
     "step": "s3",
@@ -178,7 +178,7 @@
  "events": [
   {
    "n": 1,
-   "at": 1798605549.5622425,
+   "at": 1798608395.2237856,
    "who": "jarvis",
    "what": "Mission started: Get me ready for the call with Maya Cole",
    "level": "info",
@@ -186,7 +186,7 @@
   },
   {
    "n": 2,
-   "at": 1798605549.5634384,
+   "at": 1798608395.224932,
    "who": "jarvis",
    "what": "2 open tasks. Next: Send Maya the mobile preview.",
    "level": "info",
@@ -194,7 +194,7 @@
   },
   {
    "n": 3,
-   "at": 1798605549.564699,
+   "at": 1798608395.2261934,
    "who": "jarvis",
    "what": "The mailbox is not connected yet.",
    "level": "warn",
@@ -202,13 +202,14 @@
   },
   {
    "n": 4,
-   "at": 1798605549.5672405,
+   "at": 1798608395.228467,
    "who": "jarvis",
    "what": "Task added: Print the proposal.",
    "level": "info",
    "step": "s3"
   }
  ],
+ "logged": 4,
  "can": [
   "pause",
   "cancel",
