@@ -1,6 +1,6 @@
 {
  "v": 2,
- "about": "THE ONE TRADE the Agency tab works on: roofers (the pick of 12-28, research/night1228/ag-industry). Everything trade-specific on the page is in this file: change the trade here, not in the code. The words are the sales kit's (agency/roofing_kit.json), the prices agency/pricebook.json's; tests/test_agency_one.py checks both. No real shop's name, phone, email or street ever goes in here. area is whole degrees on purpose: enough for the sky and the forecast, no more.",
+ "about": "THE ONE TRADE the Agency tab works on: roofers (the pick of 12-28, research/night1228/ag-industry). Everything trade-specific on the page is in this file: change the trade here, not in the code. The words are the sales kit's (agency/roofing_kit.json), the prices agency/pricebook.json's; tests/test_agency_one.py checks both. No real shop's name, phone, email or street ever goes in here. mail is the first screen: written = how many emails wait for him (change it when that changes; 0 is fine), never who they are for. area is whole degrees on purpose: enough for the sky and the forecast, no more.",
  "id": "roofing",
  "match": ["roof"],
  "shop": "roofer",
@@ -28,6 +28,22 @@
   "melt": "roofing",
   "title": "Show them this",
   "line": "Their finger lays the shingles until the storm lifts and the lights come on. Hand them the phone and say nothing."
+ },
+ "mail": {
+  "as_of": "2026-12-30",
+  "written": 3,
+  "line": "They need your name, the address you send from, and a mailing address. A PO box is fine.",
+  "start": {"go": "Add your business name", "ask": "My business name is "},
+  "needs": [
+   {"need": "Your first name", "why": "You sign every email with it", "ask": "I sign my emails as "},
+   {"need": "The address you send from", "why": "Your own mailbox", "ask": "I send my emails from "},
+   {"need": "A mailing address", "why": "The law asks for one. A PO box is fine", "ask": "My mailing address is "}
+  ],
+  "how": [
+   "EDITH writes each email around one thing you can check on their website yourself.",
+   "You read it and change what you want.",
+   "You press send, from your own mailbox. Anyone who says no never hears from you again."
+  ]
  },
  "weather": {
   "gust_at": 45, "rain_at": 0.25, "snow_at": 1,

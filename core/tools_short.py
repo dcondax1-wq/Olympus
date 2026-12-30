@@ -42,7 +42,10 @@ def note_find(ctx, about):
 @tool("got_it", "Take what you bought off the list it is on", ME, "write", {"item": T}, need=["item"])
 def got_it(ctx, item):
     w = re.sub(r"^(?:the|some|a|an) ", "", item.lower().strip()); L = [(r, i) for r in store.find("list", scope="real", limit=200) for i in r.get("items", []) if not i["done"] and (w in i["text"].lower() or i["text"].lower() in w)]
-    if not L: raise Refused(f"{item.strip().capitalize()} is on none of your lists.", "bad_input")
+    if not L:
+        B = [t for t in store.find("task", status="open", limit=500) if re.fullmatch(rf"(?:buy|get|pick up|order|grab) (?:the |some |a |an |new )?{re.escape(w)}", t["title"].strip(" ."), re.I)]          # "buy printer paper" on his list
+        if len(B) == 1: return call("task_done", {"task": B[0]["title"]}, ctx["agent"], ctx["mission"], ctx["step"])
+        raise Refused(f"{item.strip().capitalize()} is on none of your lists.", "bad_input")
     return call("list_cross", {"item": w, "list": L[0][0]["title"]}, ctx["agent"], ctx["mission"], ctx["step"])
 
 

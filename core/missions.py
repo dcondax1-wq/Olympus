@@ -222,14 +222,14 @@ def go_on(id, plan, agent):
         store.log(agent, f"Goes on with: {m['title']}", ref=id); return store.put("mission", {"steps": S, "ended": None, **({} if m["status"] == "paused" else {"status": "queued"})}, id=id, by=agent)
 
 
-def story(m):
-    """what happened, one line per step: who, what came out, and how it stands now"""
-    L = []
+def story(m, fresh=False):
+    """what happened, one line per step: who, what came out, and how it stands now. fresh: he hears it the moment it is done, so a name stands there only when more than one of them worked, and "still open" goes without saying"""
+    L = []; one = fresh and len({s.get("by") or m["agent"] for s in m["steps"]}) == 1
     for s in m["steps"]:
         o, who = s.get("out") or {}, (s.get("by") or m["agent"]).upper(); t, f = (store.get((o.get(k) or {}).get("id") or "") for k in ("task", "focus")); now = ""
-        if t: now = " It is done." if t["status"] == "done" else " It is still open."
+        if t and not fresh: now = " It is done." if t["status"] == "done" else " It is still open."
         if f: left = f["ends"] - time.time(); now = f" {-(-left // 60):.0f} minutes left." if f["status"] == "running" and left > 0 else " It is over."
-        L.append(f"{who}: {o['say'].splitlines()[0]}{now}" if s["status"] == "done" else f"{who}: {(tools.TOOLS.get(s['tool']) or s)['say']}. " + (s.get("why") or {"todo": "Not started yet.", "running": "Running now."}.get(s["status"], "")))
+        L.append(("" if one else f"{who}: ") + f"{o['say'].splitlines()[0]}{now}" if s["status"] == "done" else ("" if one else f"{who}: ") + f"{(tools.TOOLS.get(s['tool']) or s)['say']}. " + (s.get("why") or {"todo": "Not started yet.", "running": "Running now."}.get(s["status"], "")))
     return L
 
 

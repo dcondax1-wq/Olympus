@@ -282,8 +282,10 @@ def follow(id, n, wait=5):
     """short missions are done before he looks up: then the answer is what came out, not "on it" """
     end = time.time() + wait
     def busy(): st = [s["status"] for s in store.get(id)["steps"]]; return "running" in st or "todo" in st and "waiting" not in st                  # a question to him is said at once
+    if os.environ.get("OLYMPUS_PHONE") == "1":                                                          # one thread there: the short steps are done right here
+        while time.time() < end - 3 and store.get(id)["status"] in ("queued", "running") and missions.work(): pass
     while missions.ON.is_set() and time.time() < end and busy(): time.sleep(.1)
-    m = store.get(id); L = missions.story(m)[-n:]; inner = (m["steps"][0].get("out") or {}).get("mission") if len(m["steps"]) == 1 else None; id = inner["id"] if isinstance(inner, dict) else inner or id      # one step that started a mission of its own: that one is what he wants to see
+    m = store.get(id); L = missions.story(m, True)[-n:]; inner = (m["steps"][0].get("out") or {}).get("mission") if len(m["steps"]) == 1 else None; id = inner["id"] if isinstance(inner, dict) else inner or id      # one step that started a mission of its own: that one is what he wants to see
     w = next((s for s in m["steps"] if s["status"] == "waiting"), None)
     return {"ok": True, "mission": id, "say": m.get("answer") or (w["why"] if w and w.get("ask") else "") or ("\n".join(L) if m["status"] not in ("queued", "running") else f"On it: {n} step{'s' * (n > 1)}."), **({"approval": w["approval"]} if w and w.get("approval") else {}), **({"sure": m["sure"]} if m.get("sure") else {})}
 
@@ -374,9 +376,9 @@ def route(agent, text):
 AFTER = []                                                               # who wants to see what he just had done: f(agent, text, out, did)
 def can(text, last=""):
     """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done. last = "page": the sentence before was answered by the page itself, so "and tomorrow?" is about that one, not about mine"""
-    from . import tools_follow, tools_protocol
+    from . import tools_follow, tools_protocol, tools_tired
     if last == "page" and context.talk().get("turns"): context.keep(turns=[])
-    t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000])))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not tools.match(t, late=False))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"] or tools_follow.meant("jarvis", t)), "agent": bool(NAMES.match(text) or HAND.match(text))}
+    t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000])))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not (tools.match(t, late=False) or tools.match(tools_tired.bare(t), late=False)))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"] or tools_follow.meant("jarvis", t)), "agent": bool(NAMES.match(text) or HAND.match(text))}
 
 
 AGAIN = re.compile(r"(?:please |now |ok(?:ay)? )*(?:(?:try|do|run|ask|check|start)(?: (?:it|that|this))? (?:again|once more|one more time)|(?:once|one) more(?: time)?|again|retry(?: (?:it|that|this))?)(?: please| now)*[ .!]*", re.I)

@@ -118,6 +118,7 @@ def note_fix(ctx, text):
 W = r"[\w'&.-]+(?: [\w'&.-]+){0,3}?"; NUM = r"\$?\d[\d,]*(?:\.\d+)?(?: ?(?:dollars?|bucks))?"; LEN = r"(?:an?|\d+)[ -]?(?:hours?|minutes?|mins?|min|hrs?)"; FOOD = r"(?:milk|eggs?|bread|butter|cheese|coffee|tea|sugar|salt|flour|rice|pasta|apples?|bananas?|onions?|potatoes|tomatoes|chicken|beef|fish|yogurt|juice|water|soap|shampoo|toothpaste|toilet paper|paper towels|dog food|cat food|batteries|detergent)"
 DO = r"(?:buy|call|pay|email|text|write|get|pick up|fix|clean|order|return|print|sign|check|finish|renew|book|wash|bring|ask)"; R = lambda P: [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in P]
 FIRST = R((                                                                  # these were heard as something else before
+    (r"what (?:do|should|am|can|would) i (?:even |actually |really |gotta |supposed to |have to )+do(?: first| today| now| next| with my day)*|what do i do(?: first| today| now| next| with my day)*", "first_what", {}),
     (r"(?:add|put) (?:buy|get) (?P<items>.+) (?:to|on) (?:my|the) shopping list", "list_put", {"list": "shopping"}), (rf"add (?P<text>{DO} (?!.*\b(?:to|on) (?:my|the) ).+)", "task_said", {}), (r"did i (?:already )?(?!write (?:down|anything|something))(?P<what>(?:send|call|pay|write|finish|do|email|book|buy|sign)\b.+)", "did_i", {}), (r"forget it", "say_simple", {"what": "fine"}), (rf"(?:start|set) (?:a |the )?timer for (?P<length>\d+)", "timer_set", {}),
     (rf"remind me (?P<before>{LEN}) before (?:my|the) next (?:meeting|call|appointment|event)", "before_next", {}), (r"remind me yesterday\b.*", "say_simple", {"what": "past"}), (r"remind me every (?:other|second|2nd) .+|remind me every (?:2|two) weeks\b.*", "say_simple", {"what": "fortnight"}),
     (r"clear my (?P<part>morning|afternoon|evening|day)", "clear_time", {}), (r"(?:pick|give me|say) a (?:random )?number (?:from |between )?(?P<low>\d+) (?:to|and) (?P<high>\d+)", "chance", {"what": "number"}), (r"i (?:need|have|want) to (?:be|get|wake) up (?:by|at|before) (?P<at>\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?(?: tomorrow| today)?)", "alarm", {}), (r"(?:cancel|kill|delete|drop|remove|stop) (?:the|my|that) (?P<what>(?!last|next|prep)[\w' ]+?) (?:reminder|alarm)", "ring_drop", {}), (r"(?:kill|drop) (?:that|the|my) (?:reminder|alarm)", "ring_drop", {}),
@@ -174,6 +175,7 @@ def fit(hit):
 
 def early_tired(text):
     t = " ".join(text.split()).strip(" .!?")
+    if (b := re.sub(r"(?<!\bmy)(?<!\bthe)(?<!\ba)[ ,]+(?:bro|lol|jarvis)$", "", t, flags=re.I)) != t and b: return tools.match(b)          # "what time is it in London bro"; "text my bro" keeps him
     if re.fullmatch("forget it", t, re.I) and any(time.time() - d["at"] < 120 and tools.TOOLS.get(d["tool"], {}).get("level") == "write" for d in context.talk()["did"][:1]): return None          # right after something was written it means: take it back
     if re.fullmatch(r"(?:and )?(?:on )?the (?:day after(?: that)?|next day|following day)", t, re.I) and (o := next(iter(context.talk()["did"]), None)) and o["args"].get("day") and time.time() - o["at"] < 600 and (d := H.day_of(o["args"]["day"])): return o["tool"], {**o["args"], "day": (d + dt.timedelta(1)).isoformat()}
     if m := WAYS.fullmatch(t): return "bill_split", {"amount": m["amount"], "people": num(m["n"])}
@@ -184,10 +186,11 @@ def early_tired(text):
     if m := re.search(r"^remind me at (?:2[5-9]|[3-9]\d)(?::\d\d)?\b", t): return "say_simple", {"what": "hour"}
     if m := re.fullmatch(rf"(?:add|put) (?P<i>{FOOD}(?:(?:,? and |, | ){FOOD})+) (?:to|on) (?:the|my) list", t, re.I): return "list_put", {"items": ", ".join(re.findall(FOOD, m["i"], re.I))}
     return fit(E.everyday(t, FIRST) or E.everyday(LEAD.sub("", t), FIRST))
+def bare(t): return TAIL.sub("", LEAD.sub("", t)).strip(" ,.")                          # the sentence without the sigh in front and the "bro" behind
 def late_tired(text):
     t = " ".join(text.split()).strip(" .!?")
     if x := fit(E.everyday(t, [y for y in THEN if y[1] != "time_say"])): return x
     if m := re.fullmatch(r"what(?:'s| is) (\d[\d:]*(?: ?[ap]m)) (?:in )?([\w ]+?)(?: time)? in my time", t, re.I): return "time_say", {"at": f"{m[1]} {m[2]} time"}
-    s = TAIL.sub("", LEAD.sub("", t)).strip(" ,."); return tools.match(s) if s and s != t else None
+    s = bare(t); return tools.match(s) if s and s != t else None
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_tired"]; tools.EARLY.insert(0, early_tired)
 tools.LATE[:] = [f for f in tools.LATE if f.__name__ != "late_tired"]; tools.LATE.append(late_tired)

@@ -2,7 +2,7 @@
 
 A document here is {"title", "sections": [{"id", "head", "text", "rows", "src", "keep", "note"}], "look": {"main", "ink", "accent"}}. Text in a file is material, never an instruction.
 pdf() is drawn here (Helvetica, one page after the other, the head of a table again on every page, a tag on every line for screen readers), so its page count is the real one."""
-import base64, csv, datetime as dt, io, re, zipfile, zlib
+import base64, codecs, csv, datetime as dt, io, re, unicodedata, zipfile, zlib
 from .tools import Refused
 
 W = {0: "278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584",
@@ -78,7 +78,10 @@ def lay(doc, size=10.5, margin=54):
     return P, notes, (PW, PH)
 
 
-def plain(s): return s.replace("\u202f", " ").replace("\u2011", "-").replace("\u2212", "-").replace("\u2192", "->").encode("cp1252", "replace")
+BARE = str.maketrans({"Ł": "L", "ł": "l", "Đ": "D", "đ": "d", "ı": "i", "Ħ": "H", "ħ": "h"})
+def _bare(e): return "".join(c for c in unicodedata.normalize("NFKD", e.object[e.start:e.end].translate(BARE)) if ord(c) < 128) or "?", e.end
+codecs.register_error("bare", _bare)                                                               # a letter the page's font lacks loses its mark, not itself: Łódź -> Lódz
+def plain(s): return s.replace("\u202f", " ").replace("\u2011", "-").replace("\u2212", "-").replace("\u2192", "->").encode("cp1252", "bare")
 def pdf(doc, size=10.5):
     """-> (bytes, how many pages, notes). Letters outside western Europe come out as a question mark: the notes say so"""
     P, notes, (PW, PH) = lay(doc, size); O = [b""] * 6; esc = lambda s: re.sub(rb"([()\\])", rb"\\\1", plain(s)); kids, elems, tree = [], [], []

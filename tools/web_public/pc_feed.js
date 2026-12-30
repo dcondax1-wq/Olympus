@@ -106,7 +106,18 @@
     const y = +d[1], mo = +d[2] - 1, dd = +d[3];
     return Date.UTC(y, mo, dd, (h ? +h[1] : 0) - etOffsetH(y, mo, dd), h ? +h[2] : 0) / 1000;
   }
-  function pauseOf(j, nowS) {
+  /* ONE date (owner's word 12-22, 12-27; 12-30): two pauses can run at once, the PC's own (its "ep") and the one he decided, kept on the site in
+     renaissance/trading_state.json. No strategy trades before BOTH are over, so every page says the LATER date. Only a pause the PC itself names is
+     made longer: a talking PC without one means he switched trading on again. fetchLatest reads the file; setOff(state) hands it in */
+  let OFF = null, OFF_AT = 0;
+  const setOff = (s) => { OFF = isObj(s) && isObj(s.pause) ? s.pause : null; };
+  function longer(ep, nowS) {
+    if (!ep || !OFF) return ep;
+    const now = okN(+nowS) ? +nowS : Date.now() / 1000, u = epUntil(OFF.until), f = epUntil(OFF.from);
+    return okN(u) && u > +ep.until && !(okN(f) && now < f) ? { ...ep, until: Math.round(u), label: pauseLabel(u), pc_until: ep.pc_until || ep.until } : ep;
+  }
+  const pauseOf = (j, nowS) => longer(pcPause(j, nowS), nowS);
+  function pcPause(j, nowS) {
     if (!isObj(j)) return null;
     const now = okN(+nowS) ? +nowS : Date.now() / 1000, t = okN(+j.t) ? +j.t : now;
     if (isObj(j.ep) && j.ep.src) return now < +j.ep.until ? j.ep : null;          // already read
@@ -155,7 +166,7 @@
     if (!ep) { if (isObj(out.ep) && !out.ep.src) delete out.ep; return out; }
     out.ep = ep;
     const w = pauseWords(ep);
-    if (isObj(out.pc_verdict) && out.pc_verdict.code !== 'PAUSED' && !/STOP|OFF|SILENT|DOWN/i.test(String(out.pc_verdict.code || ''))) {
+    if (isObj(out.pc_verdict) && (out.pc_verdict.code !== 'PAUSED' || ep.pc_until) && !/STOP|OFF|SILENT|DOWN/i.test(String(out.pc_verdict.code || ''))) {
       out.pc_verdict_pc = copy(out.pc_verdict);
       out.pc_verdict = { ...out.pc_verdict, code: 'PAUSED', label: `PAUSED UNTIL ${ep.label.toUpperCase()}`, level: 'warn', reason: w.line };
     }
@@ -328,6 +339,10 @@
         if (j) { feed = j; from = u; break; }
       } catch (e) { /* next */ }
     }
+    if (Date.now() - OFF_AT > 18e5) try {      // the pause he decided himself: before the first word about the PC's own; read again after half an hour
+      const u = SHARED && ME ? new URL('renaissance/trading_state.json', ME).href : String(from).replace(/status_feed\.json.*$/, 'renaissance/trading_state.json');
+      const s = await shared('off ' + (SHARED ? absUrl(u) : u), async () => { const r = await f(u, { cache: 'no-cache' }); return r && r.ok ? await r.json() : null; }); if (s) { setOff(s); OFF_AT = Date.now(); }
+    } catch (e) { /* the PC's own date */ }
     for (const u of feedUrls(feed)) {
       try {
         const j = await shared('poll ' + u, async () => { const r = await f(u, { cache: 'no-store' }); if (!r || !r.ok) return null; const t = await r.text(); const ks = feedKeys(feed); return parseLatest(ks.length ? await keepSigned(t, ks) : t); });
@@ -728,7 +743,7 @@
     return { ...home, live: nl, board: boardOver(home.board, lite, now) };
   }
 
-  const API = { etFast, openUsd, liveRoom, FRESH_S, EXT_KIND, EXT_MAX_S, parseLatest, merge, keepAliveDays, entryPause, pauseOf, pauseWords, feedUrls, trueBest, fetchLatest, paperPost, realMoney, mergeBoard, boardOver, weekOf, cmeDay, toLive, overlayHome,
+  const API = { etFast, openUsd, liveRoom, FRESH_S, EXT_KIND, EXT_MAX_S, parseLatest, merge, keepAliveDays, entryPause, setOff, pauseOf, pauseWords, feedUrls, trueBest, fetchLatest, paperPost, realMoney, mergeBoard, boardOver, weekOf, cmeDay, toLive, overlayHome,
     atTradesOf, daysOfTrades, accountsOver, eval50, payoutLines, homeOver, verifyText, keepSigned, canVerify, splitSig, feedKeys, keyCandidate, SKEW_S, MFFU, mffuView };
   root.PC_FEED = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

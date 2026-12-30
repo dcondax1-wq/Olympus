@@ -3,6 +3,7 @@ import datetime as dt, os, re, time
 from . import context, missions, store, tools, when as clock
 from . import connections as C, tools_everyday as E
 from .tools import Refused, call, tool
+from .tools_core import DAY
 from .tools_everyday import ME, PLAN, T, cap, n_
 
 PROJ = "Projects and coding"
@@ -109,7 +110,7 @@ E.SAY[:0] = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:make|write|create|draft|prepare)(?: me)? (?:an? )?(?:invoice|bill) (?:for|to) (?P<who>.+?)(?: (?:for|of|over) (?P<amount>\$?[\d.,]+k?(?: ?(?:dollars|usd|euros?|eur))?))?(?: for (?P<what>.+))?", "invoice_make", {}),
     (r"how much time (?:is|do i have) left(?: on (?:the|my) timer)?|when does (?:the|my) timer (?:go off|ring|end)", "timer_left", {}),
     (r"what are (?:my|our) goals(?: for .+)?|(?:show|list)(?: me)? (?:my |our )?goals", "goals_show", {}),
-    (r"(?:add|put) (?P<items>.+?) (?:to|on) (?:the|my) list", "list_put", {"list": "shopping"}),
+    (rf"(?:add|put) (?P<text>.+? (?:{DAY}(?: (?:at )?\d[\d:]*(?: ?[ap]m)?)?|at \d[\d:]*(?: ?[ap]m)?|\d[\d:]* ?[ap]m)) (?:to|on) (?:the|my) list", "task_said", {}), (r"(?:add|put) (?P<items>.+?) (?:to|on) (?:the|my) list", "list_put", {"list": "shopping"}),
     (r"(?:when|what time|what day)(?: and (?:where|when))? (?:is|are|does|do) (?:my|the|our) (?P<what>.+?)(?: (?:start|begin|leave|expire|due|again))*", "when_is", {}),
     (r"when did (?:i|we) last (?:talk|speak|meet|write|hear)(?: (?:to|with|from))? (?P<who>.+)|when (?:was|is) (?:my|the) last (?:call|contact|meeting|mail) with (?P<who2>.+)", "last_talk", {}),
     (r"(?:how much|what) (?:does|do) (?P<who>.+?) (?:still )?owe(?: me| us)?|does (?P<who2>.+?) (?:still )?owe (?:me|us)(?: money| anything)?", "owed_by", {}),
