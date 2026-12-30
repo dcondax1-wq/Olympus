@@ -184,9 +184,10 @@ def ask(question, agent="jarvis", context=None):
         if not (img or c.get("data") or PRIVATE.search(q)): PAST[agent] = past[-3:] + [(q, hands(r["say"]), time.time())]
         r["say"] = hands(r["say"], bool(MARKET.search(q)) or bool(img)); return out({**r, "kind": kind, "from": " · ".join(x for x in (label, r["model"], (f"{n} web page{'s' * (n > 1)}" + ("" if r.get("cited", True) else " looked at")) if n else "from what it knows, not checked on the web" if kind == "web" else "") if x)})
     if c.get("page_key") and not img: return out({"route": "page", "say": "", "tried": tried, "from": "Your free key in JARVIS"})
-    if not img and not c.get("data") and not PRIVATE.search(q):                       # no AI at all: a fact about the world still has an answer, quoted from its page
+    from .tools_quick import lookup, private
+    if not img and not c.get("data") and not private(q):                       # no AI at all: a fact about the world still has an answer, quoted from its page
         from . import tools_world
         try: r = tools_world.plain(q)
         except Refused as e: r = None; tried.append(str(e))
         if r and r["found"]: return out({**r, "route": "facts", "kind": kind, "tried": tried, "from": f"Wikipedia: {r['page']}"})
-    return out({"route": "none", "tried": tried, "say": "No AI could answer that one. " + " ".join(tried) + " Your own data, simulations and sums still work without it.", "from": "This computer"})
+    return out({"route": "none", "tried": tried, "say": "No AI could answer that one. " + " ".join(tried) + " Your own data, simulations and sums still work without it." + (" Or tap to look it up yourself." if (look := lookup(q)) else ""), "sources": look, "from": "This computer"})

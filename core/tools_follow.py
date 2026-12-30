@@ -221,6 +221,7 @@ def meant(agent, text):
         if did and did["tool"] == "remind_before" and a["ok"] and (m := re.fullmatch(r"(?:no|actually|sorry|make (?:it|that))?,? ?(?P<x>(?:an? |half an |one |two |three |four |five |\d+ )(?:min\w*|hours?|days?|weeks?))(?: (?:before|earlier|ahead))?(?: (?:it|that))?", t, re.I)): return "run", "change_last", {"tool": "remind_before", "args": {**did["args"], "before": m["x"]}}
         if (m := NO.match(t)) and not (did and writes(a) and planner.fix(t)):
             x = bare(m["x"] or m["y"] or m["z"])
+            if re.match(r"(?:i|we) (?:prefer|like|love|hate|want|always|never|don'?t|do not)\b", x, re.I): return "say", x          # "No, I prefer calls in the morning" is about him, not a new name for the last thing
             if OTHER.match(x):
                 o = other(a, context.talk()["lists"])
                 if o and did and writes(a) and spot(a["q"], names()): return right(a, o[0])

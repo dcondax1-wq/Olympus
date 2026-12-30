@@ -46,10 +46,11 @@ def old(s): n = ago(s); return "today" if n <= 0 else "yesterday" if n == 1 else
 def pays(m=None):
     """payments, each once: one he told me goes when the bank's own file has it; money between his own accounts is marked "move" """
     P = [dict(p) for p in S("payment")]; said = [p for p in P if p["account"] == "told"]; file = [p for p in P if p["account"] != "told"]
-    for p in said: p["twin"] = next((f["id"] for f in file if f["cents"] == p["cents"] and f["currency"] == p["currency"] and abs((day(f["date"]) - day(p["date"])).days) <= 4), None)
-    P = [p for p in P if not p.get("twin")]; out = sorted((p for p in P if p["cents"] < 0), key=lambda p: p["date"]); used = set()
+    same = {}; [same.setdefault((f["cents"], f["currency"]), []).append(f) for f in file]                                                     # looked up by amount: years of payments stay fast
+    for p in said: p["twin"] = next((f["id"] for f in same.get((p["cents"], p["currency"]), ()) if abs((day(f["date"]) - day(p["date"])).days) <= 4), None)
+    P = [p for p in P if not p.get("twin")]; out = sorted((p for p in P if p["cents"] < 0), key=lambda p: p["date"]); used = set(); same = {}; [same.setdefault((q["cents"], q["currency"]), []).append(q) for q in P]
     for p in out:
-        q = next((q for q in P if q["cents"] == -p["cents"] and q["currency"] == p["currency"] and q["account"] != p["account"] and q["id"] not in used and abs((day(q["date"]) - day(p["date"])).days) <= 4), None)
+        q = next((q for q in same.get((-p["cents"], p["currency"]), ()) if q["account"] != p["account"] and q["id"] not in used and abs((day(q["date"]) - day(p["date"])).days) <= 4), None)
         if q: used.add(q["id"]); how = "move" if MOVE.search(p["text"] + " " + q["text"]) else "maybe"; p["pair"], q["pair"], p["is"], q["is"] = q["id"], p["id"], how, how
     for p in P: p.setdefault("is", "move" if MOVE.search(p["text"]) and not p.get("client") else "")
     return [p for p in P if not m or p["date"].startswith(m)]
