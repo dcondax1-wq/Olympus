@@ -9,7 +9,7 @@ G, T = "Markets and money", {"type": "string", "maxLength": 200}; NEAR = 2 * 360
 
 def odd(js, now=None):
     """everything irregular on record, oldest first -> [{at, to, what, kind, feed, venue, acct, bots, uids}]"""
-    _, C, _, _, _, V = TR.F(); now = now or time.time(); out = []; name = {e["uid"]: e for e in js}
+    _, C, _, _, _, V = TR.F(); now = now or time.time(); out = []; name = {k: e for e in js for k in (e["uid"], e.get("id"))}
     for i, s, a, b, n, hit in TR.gaps(js):
         if n * 60 <= C.LIMITS["quote_gap_s"]: continue
         users = {e["bot"] for e in js if e["bot"] and e["type"] in ("decision", "skip", "beat", "order") and TR.reads(e, i, s)}; out.append({"at": a, "to": b, "what": f"the {i} prices from {s.split('/')[-1]} stopped for {n} open minutes", "kind": "feed", "feed": (i, s), "venue": "", "acct": "", "bots": sorted(users), "uids": []})
@@ -20,7 +20,7 @@ def odd(js, now=None):
         for f in C.run(js, now, env):
             if f["check"] in ("quote_gap", "quote_stale", "not_taken", "no_signal", "keep_alive", "silent", "waiting", "lost_link", "clock", "version_change"): continue
             U = [x for x in f["evidence"] if x in name]
-            if any(set(x["uids"]) & set(U) and x["kind"] in ("reject", "down", "restart") for x in out): continue                    # the same event, already told
+            if any({y for z in U for y in (z, name[z]["uid"])} & set(x["uids"]) and x["kind"] in ("reject", "down", "restart") for x in out): continue                    # the same event, already told
             out.append({"at": min((name[x]["at"] for x in U), default=f["at"]), "to": f["at"], "what": f["say"].rstrip("."), "kind": f["check"], "feed": None, "venue": next((name[x]["venue"] for x in U), ""), "acct": (f["accts"] or [""])[0], "bots": f["bots"], "uids": U})
     return sorted(out, key=lambda x: x["at"])
 def join(L, js):
