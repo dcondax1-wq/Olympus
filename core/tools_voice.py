@@ -75,7 +75,7 @@ def brief_short(ctx, seconds=30, minutes=0):
 
 # ------------------------------------------------------------------ the draft, read out before his yes
 mark = lambda d: hashlib.sha256(f"{d['id']}\n{d.get('subject') or d['title']}\n{M.body(d)}".encode()).hexdigest()[:16]
-@tool("draft_read", "Read a draft to you word for word, exactly the version you would approve", PLAN, "write", {"draft": T}, hear=[r"read (?:me )?(?P<draft>(?:the|this|that|my) (?:last )?(?:draft|reply|e?-?mail|proposal|post))(?: to me| out(?: loud)?)?(?: (?:before|so) i .+)?$"])
+@tool("draft_read", "Read a draft to you word for word, exactly the version you would approve", PLAN, "write", {"draft": T}, hear=[r"read (?:me )?(?!my (?:e-?)?mail(?: to me| out(?: loud)?)?$)(?P<draft>(?:the|this|that|my) (?:last )?(?:draft|reply|e?-?mail|proposal|post))(?: to me| out(?: loud)?)?(?: (?:before|so) i .+)?$"])
 def draft_read(ctx, draft=""):
     d = M.draft(re.sub("proposal|post|e-?mail|reply", "draft", draft)); text = M.body(d); store.meta("read_out", {"draft": d["id"], "stamp": mark(d), "rev": d["rev"], "at": time.time()})
     return {"say": text, "draft": d["id"], "title": d["title"], "body": text, "version": d["rev"], "stamp": mark(d), "read": True}
