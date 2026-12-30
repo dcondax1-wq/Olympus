@@ -1,0 +1,45 @@
+"""The extra builds of docs/os/queue/X_BUILDS.md that stand on records alone: the map of his work, promises on both sides, skills, failures as tests, bot incidents, niche bets, AI scoreboard, his own routine work."""
+import datetime as dt, re, time, unittest
+from tests.catalog.kit import NOW, Case, get, mail, say
+from core import context, store, tools, tools_map as M, tools_watch, when
+P = store.put
+
+
+class Map(Case):
+    """X08: a private map of his work, and why something is late"""
+    def ties(self): return {(e["how"], store.get(e["b"])["title"] if "title" in store.get(e["b"]) else store.get(e["b"])["name"]) for e in M.threads(self.w["project"])[1]}
+    def test_X08_normal(self):
+        g = {"client": "garden"}; P("draft", {"title": "Proposal for Garden & Stone", "type": "proposal", "text": "5 pages"}, source=self.w["call"]["id"], **g); P("site", {"title": "Garden & Stone", "state": "review"}, **g); P("invoice", {"title": "Garden start payment", "total": 90000, "status": "sent"}, **g); P("thread", {"title": "Photos", "msgs": [], "who": ["maya@garden.example"], "ids": []}, **g)
+        r = self.ok(say("Show me a map of my work for the garden project"), "each with its proof"); K = {n["kind"] for n in r["nodes"]}; self.assertLessEqual({"project", "contact", "call", "thread", "decision", "draft", "site", "invoice", "task"}, K)
+        for e in r["ties"]: self.assertTrue(e["proof"]["words"] and e["proof"]["day"] and store.get(e["proof"]["id"]), e)
+        self.assertTrue(any(e["how"] == "comes from" and e["a"] == self.w["task"]["id"] and "mobile preview" in e["proof"]["words"] for e in r["ties"]), "the task cites the sentence of the call")
+        self.assertFalse([n for n in r["nodes"] if n["title"] == "Maya Lund"], "another client is not on it")
+        say("Open the garden project"); self.ok(say("Add a task Build the gallery to the garden project"), "in Garden site"); self.ok(say("Build the gallery comes after Send Maya the mobile preview")); self.ok(say("Send Maya the mobile preview waits for the photos from Maya"))
+        r = self.ok(say("Why is this delayed?"), "waits for the photos", "Maya Cole's turn"); self.assertEqual([self.w["project"]["id"], self.w["task"]["id"]], [s["id"] for s in r["chain"][:2]]); self.assertTrue(all(s["proof"] for s in r["chain"][1:]))
+    def test_X08_edge(self):
+        """take the tie away and the answer changes; what is only alike is never a tie"""
+        a = P("task", {"title": "Collect the plant pictures", "status": "open", "due": NOW(days=-3), "why": ""}); b = P("task", {"title": "Build the gallery", "status": "open", "due": "", "why": "", "project": self.w["project"]["id"], "after": [a["id"]]})
+        r = self.ok(say("Why is the garden site late?"), "Build the gallery", "Collect the plant pictures", "should have been done"); self.assertEqual([self.w["project"]["id"], b["id"], a["id"]], [s["id"] for s in r["chain"]]); self.assertIn("comes first", r["chain"][-1]["proof"]["words"])
+        self.ok(say("Build the gallery no longer waits for the plant pictures"), "no longer waits"); r = self.ok(say("Why is the garden site late?"), "prove nothing"); self.assertEqual([], r["chain"]); self.assertEqual("open", store.get(a["id"])["status"])
+        self.ok(say("Undo that")); self.ok(say("Why is the garden site late?"), "Collect the plant pictures")
+        r = say("Untie the dentist from the hosting bill"); self.assertFalse(r["ok"]); self.assertIn("not tied", r["say"])
+
+
+class Promises(Case):
+    """X15: what was promised on both sides, and what is missing"""
+    def test_X15_normal(self):
+        P("call", {"title": "Call on Tuesday", "text": "Maya will send the photos by Friday. I'll send the price list by Friday.", "start": "2026-12-22T10:00:00-05:00"}, client="garden"); P("draft", {"title": "Price list", "text": "Five pages: $1,800"}, client="garden")
+        r = self.ok(say("Show the promise timeline for Garden & Stone"), "3 promises", "2 yours", "Maya Cole promised \"Send the photos\", until Friday 25 December"); T = {x["what"]: x for x in r["rows"]}
+        self.assertEqual("Maya Cole", T["Send the photos"]["who"]); self.assertIn("Friday 25 December", T["Send the photos"]["until"]); self.assertIn("nothing is there", T["Send the photos"]["state"])
+        L = next(x for k, x in T.items() if "price list" in k); self.assertEqual((1, "you"), (len(L["made"]), L["who"])); self.assertNotIn(L["id"], [m["id"] for m in r["missing"] if "price" in m["what"]]); self.assertEqual("Send Maya the mobile preview", store.get(next(x for k, x in T.items() if "mobile preview" in k)["task"])["title"])
+        self.ok(say("What did Maya Cole promise us?"), "Send the photos", "Call on Tuesday")
+        say("Tell me when a promise is late"); w = next(iter(store.find("lookout"))); tools_watch.look(w); A = [a["title"] for a in store.find("alert")]; self.assertTrue(any("Maya Cole promised" in a and "That day is over" in a for a in A)); n = len(A); tools_watch.look(store.get(w["id"])); self.assertEqual(n, len(store.find("alert")), "told once")
+    def test_X15_edge(self):
+        """a maybe is no promise, a cancelled one is over, a note nobody confirmed does not count, photos that came are done"""
+        for t, d, s in (("Maya might send a video. She will send the logo by Friday. I'll send the hosting offer by Friday.", 22, ""), ("She no longer needs the hosting offer, that is cancelled.", 24, ""), ("I'll send the wedding plan by Friday.", 22, "draft")): P("call", {"title": f"Call {d}", "text": t, "start": f"2026-12-{d}T10:00:00-05:00", "status": s}, client="garden")
+        r = self.ok(say("Show the promise timeline for Garden & Stone"), "Cancelled later"); T = {x["what"].lower(): x["state"] for x in r["rows"]}; self.assertNotIn("Maya Cole promised \"Send a video", r["say"]); self.assertEqual("cancelled later", next(v for k, v in T.items() if "hosting offer" in k)); self.assertIn("maybe", next(v for k, v in T.items() if "wedding" in k)); self.assertFalse([m for m in r["missing"] if "hosting" in m["what"] or "wedding" in m["what"]])
+        self.assertIn("Send the logo", [m["what"] for m in r["missing"]])
+        mail("Logo", ("Maya Cole <maya@garden.example>", "Here is our logo.", 1, {"files": ["logo.png"]})); r = self.ok(say("Show the promise timeline for Garden & Stone")); self.assertNotIn("Send the logo", [m["what"] for m in r["missing"]])
+
+
+if __name__ == "__main__": unittest.main()
