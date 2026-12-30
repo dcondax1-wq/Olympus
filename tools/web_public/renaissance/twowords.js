@@ -18,7 +18,7 @@
 import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=9';
 import { pauseOf } from './nqline.js?v=5';
 import { drawHero, wireRidge } from './trading-hero.js?v=5';
-import { clocksOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice, leftWords, lossesOf, thinWords } from './trading-lanes.js?v=6';
+import { clocksOf, handOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice, leftWords, lossesOf, thinWords } from './trading-lanes.js?v=6';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
 export const STALE_S = 30 * 60;               // the PC posts every 15 min: quiet for 30 min = not fresh (pc_feed.js boardOver)
@@ -208,7 +208,7 @@ const $ = (id) => document.getElementById(id);
 function text(e, s) { if (e && e.textContent !== s) e.textContent = s; }
 function el(tag, cls, t) { const e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }
 const botName = () => (typeof window !== 'undefined' && window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior';
-let FILE = null, STATE = null, BOARD = null, REVIEW = null, TRADES = null;     // the published bars (nq/dataroom.json), trading_state.json, the PC's last report
+let FILE = null, STATE = null, BOARD = null, REVIEW = null, TRADES = null, GOALS = null;     // the published bars (nq/dataroom.json), trading_state.json, the PC's last report
 
 function paintBot(key, m, now, lane) {
   const box = document.querySelector(`[data-tw="${key}"]`); if (!box) return;
@@ -243,13 +243,13 @@ export function draw(m) {
   const R = window.REN, lite = R && R.last && R.last.raw ? R.last.raw.lite : null, practice = isPractice(lite);                         // a stopped bot posts practice money: never his day's $
   const P = pauseOf(M, STATE, now), sl = P ? `Paused until ${String(P.label).replace(',', '')}, your call${P.ka ? ': keep-alive trades only' : ''}.${P.lit ? ` ${bot}'s strategy stays off until you say so.` : ''}` : '', se = $('twState');
   text(se, sl); if (se) se.hidden = !sl;
-  const clocks = clocksOf(lite, REVIEW, now), lanes = lanesOf(M, BOARD, now, bot).map((l) => { const c = clocks.find((x) => x.key === l.key); return { ...l, left: c ? c.left : null, days: leftWords(c), thin: thinWords(lossesOf(l, TRADES)) }; }), lane = (k) => lanes.find((l) => l.key === k) || null;
+  const clocks = clocksOf(lite, REVIEW, now, handOf(GOALS, now)), lanes = lanesOf(M, BOARD, now, bot).map((l) => { const c = clocks.find((x) => x.key === l.key); return { ...l, left: c ? c.left : null, days: leftWords(c), thin: thinWords(lossesOf(l, TRADES)) }; }), lane = (k) => lanes.find((l) => l.key === k) || null;
   if (M || draw.giveUp) { paintBot('lit', M, now, lane('lit')); paintBot('atlas', M, now, lane('atlas')); }
   const f = footerOf(M, now);
   text($('twToday'), f.today); text($('twYdayK'), f.yLabel); text($('twYday'), f.yday); text($('twBots'), f.bots);
   const bl = $('twBots'); if (bl) bl.setAttribute('data-lvl', f.lvl);
   const hide = (id, on) => { const d = $(id); if (d) d.parentNode.hidden = on; }, done = !!(M || draw.giveUp);     // nothing to say = no row of dashes
-  hide('twToday', (f.today === '—' && done) || practice); hide('twYday', f.yday === '—' && done); hide('twBots', practice || !!(M && M.pc && M.pc.planned));      // off = the bot light's line says it, once
+  hide('twToday', (f.today === '—' && done) || practice); hide('twYday', f.yday === '—' && done); hide('twBots', practice || !!(M && M.pc && M.pc.planned) || lanes.some((l) => l.asOf));      // off = the bot light's line says it, once
   if (REVIEW || lite || draw.giveUp) paintAlive(clocks, now, bot, REVIEW && num(REVIEW.built_t) ? `Last trades as of ${WD3[etParts(REVIEW.built_t).wd]}, ${clockOf(REVIEW.built_t)} ET.` : '');
   const ag = $('twAge'); if (ag) ag.hidden = !!(M && M.pc && M.pc.planned);      // his day off: the bot light already says when the PC was heard
   text(ag, M ? ageOf(M, now) : draw.giveUp ? 'No PC report yet' : 'Checking the PC report…');
@@ -265,6 +265,7 @@ export function start() {
   get('trading_state.json').then((s) => { STATE = s; draw(null); });
   get('../board/board.json').then((b) => { BOARD = b; draw(null); });
   get('../nq/week_review.json').then((w) => { REVIEW = w || {}; draw(null); });
+  get('../business/goals.json').then((g) => { GOALS = g; draw(null); });
   get('../trading/trades.json').then((x) => { TRADES = x; draw(null); });
   get('../nq/dataroom.json').then((f) => { FILE = f; draw(null); });
   wireRidge();

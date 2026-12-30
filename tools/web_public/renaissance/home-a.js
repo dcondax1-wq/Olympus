@@ -239,6 +239,7 @@ function factOf(id) {
     if (v) return usd0(v, true) + ' today';
     const ask = todoOpen().find((o) => /\?$/.test(o.what) && /ATLAS|Zlarior|Rapid|trading/i.test(o.what)); if (ask) return ask.what;   /* an open trading decision; the deadline is the pink card's */
     if (M.k7 && M.k7.hard) { const d = daysTo(M.k7.hard); if (d >= 0 && d <= 7) return d === 0 ? (HAND && HAND.day === M.k7.hard && HAND.n >= (M.k7.n || M.k7.due) ? `All ${HAND.n} traded today` : 'Deadline today') : plural(d, 'day') + ' to the next deadline'; }
+    if (HAND && HAND.next && daysTo(HAND.next) >= 0) return 'Next trade by ' + mdy(HAND.next);      /* he traded by hand: the new 7 days, his word */
     if (a.paused) return 'Paused until ' + a.paused;
   }
   if (id === 'data') {
@@ -289,6 +290,8 @@ function render() {
   if (!M && slow && /^Reading/.test(say.s)) say.s = 'No report yet. It fills in when the phone is online.';   /* never 'reading' for ever */
   put($('#haLine'), say.t); put($('#haSub'), say.s);
   const x = nowLine(M, TASKS, (W.OLYMPUS_NAMES || {}).bot, k7By(), k7Past(), HAND) || { t: slow ? 'No data yet' : 'Checking your day', s: slow ? 'It fills in when the phone is online' : 'Reading the latest report', href: 'trading.html', area: '', tone: 'calm' };
+  /* the sentence over the mountain has just said that the PC is silent: the button under it says what he can do about it, and by when */
+  if (M && M.pc && M.pc.state === 'down' && !M.pc.planned && /pchealth/.test(x.href) && say.s && say.s === M.pc.sub) { const o = TODO.find((y) => y.what && y.until && daysTo(y.until) >= 0); if (o) { x.t = o.what; x.s = o.by.replace(/^./, (c) => c.toUpperCase()); } }
   const a = $('#wnow'); a.setAttribute('href', x.href); a.dataset.area = x.area; a.dataset.tone = x.tone; put($('.w-nt', a), x.t); put($('.w-ns', a), x.s);
   IDS.forEach((id) => { const T = TILES[id]; if (!T) return; const f = factOf(id); put(T.f, f); T.a.setAttribute('aria-label', META[id].name + ': ' + f); });
   onYou(); upcoming(x); changes();
