@@ -1,0 +1,5774 @@
+{
+"J001": {
+"title": "Morning command",
+"section": "Flagship missions",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship.Flagship.test_J001_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship.Flagship.test_J001_normal"
+}
+},
+"J002": {
+"title": "Prepare my next call",
+"section": "Flagship missions",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship.Flagship.test_J002_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship.Flagship.test_J002_normal"
+}
+},
+"J003": {
+"title": "Resume my day",
+"section": "Flagship missions",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship.Flagship.test_J003_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship.Flagship.test_J003_normal"
+}
+},
+"J004": {
+"title": "Live command demonstration",
+"section": "Flagship missions",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship.Flagship.test_J004_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship.Flagship.test_J004_normal"
+}
+},
+"J005": {
+"title": "Overnight agency prospecting",
+"section": "Flagship missions",
+"state": "open"
+},
+"J006": {
+"title": "Call to website",
+"section": "Flagship missions",
+"state": "open"
+},
+"J007": {
+"title": "Trading incident investigation",
+"section": "Flagship missions",
+"state": "open"
+},
+"J008": {
+"title": "Project launch review",
+"section": "Flagship missions",
+"state": "open"
+},
+"J009": {
+"title": "Meeting to delivery",
+"section": "Flagship missions",
+"state": "open"
+},
+"J010": {
+"title": "Mac workspace cleanup",
+"section": "Flagship missions",
+"state": "open"
+},
+"J011": {
+"title": "Daily closeout",
+"section": "Flagship missions",
+"state": "open"
+},
+"J012": {
+"title": "Weekly money review",
+"section": "Flagship missions",
+"state": "open"
+},
+"J013": {
+"title": "Cross-agent decision",
+"section": "Flagship missions",
+"state": "open"
+},
+"J014": {
+"title": "Personal research desk",
+"section": "Flagship missions",
+"state": "open"
+},
+"J015": {
+"title": "Developer rescue",
+"section": "Flagship missions",
+"state": "open"
+},
+"J016": {
+"title": "Inbox recovery",
+"section": "Flagship missions",
+"state": "open"
+},
+"J017": {
+"title": "Client handoff",
+"section": "Flagship missions",
+"state": "open"
+},
+"J018": {
+"title": "Failure recovery",
+"section": "Flagship missions",
+"state": "open"
+},
+"J019": {
+"title": "Teach a workflow",
+"section": "Flagship missions",
+"state": "open"
+},
+"J020": {
+"title": "One request across Olympus",
+"section": "Flagship missions",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship.Flagship.test_J020_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship.Flagship.test_J020_normal"
+}
+},
+"J021": {
+"title": "Command preview",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J021_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J021_normal"
+}
+},
+"J022": {
+"title": "Follow-up references",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J022_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J022_normal"
+}
+},
+"J023": {
+"title": "Natural corrections",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J023_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J023_normal"
+}
+},
+"J024": {
+"title": "Compound commands",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J024_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J024_normal"
+}
+},
+"J025": {
+"title": "Parallel work",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J025_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J025_normal"
+}
+},
+"J026": {
+"title": "Conditional requests",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J026_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J026_normal"
+}
+},
+"J027": {
+"title": "Negative instructions",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J027_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J027_normal"
+}
+},
+"J028": {
+"title": "Project shorthand",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J028_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J028_normal"
+}
+},
+"J029": {
+"title": "Pronoun resolution",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J029_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J029_normal"
+}
+},
+"J030": {
+"title": "Time interpretation",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J030_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J030_normal"
+}
+},
+"J031": {
+"title": "Unit interpretation",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J031_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J031_normal"
+}
+},
+"J032": {
+"title": "Context switching",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J032_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J032_normal"
+}
+},
+"J033": {
+"title": "Clarifying questions",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J033_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J033_normal"
+}
+},
+"J034": {
+"title": "Command history",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J034_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J034_normal"
+}
+},
+"J035": {
+"title": "Command shortcuts",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J035_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J035_normal"
+}
+},
+"J036": {
+"title": "Alternative wording",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J036_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J036_normal"
+}
+},
+"J037": {
+"title": "Explicit scope",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J037_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J037_normal"
+}
+},
+"J038": {
+"title": "Ask for a plan",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J038_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J038_normal"
+}
+},
+"J039": {
+"title": "Stop mid-sentence",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J039_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J039_normal"
+}
+},
+"J040": {
+"title": "Command correction history",
+"section": "Command understanding and control",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J040_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_commands.Commands.test_J040_normal"
+}
+},
+"J041": {
+"title": "Tool explorer",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J042": {
+"title": "Capability discovery",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J043": {
+"title": "Argument validation",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J044": {
+"title": "Tool compatibility",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J045": {
+"title": "Provider selection",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J046": {
+"title": "Tool permissions",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J047": {
+"title": "Action verification",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J048": {
+"title": "Fallback routing",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J049": {
+"title": "Tool dry run",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J050": {
+"title": "Tool timeout",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J051": {
+"title": "Agent transfer",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J052": {
+"title": "Agent return",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J053": {
+"title": "Joint analysis",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J054": {
+"title": "Independent review",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J055": {
+"title": "Review reconciliation",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J056": {
+"title": "Delegation ceiling",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J057": {
+"title": "Agent availability",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J058": {
+"title": "Task reassignment",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J059": {
+"title": "Agent notebook",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J060": {
+"title": "Cross-agent replay",
+"section": "Tool use and agent coordination",
+"state": "open"
+},
+"J061": {
+"title": "Mission templates",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J061_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J061_normal"
+}
+},
+"J062": {
+"title": "Dependency graph",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J062_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J062_normal"
+}
+},
+"J063": {
+"title": "Plan editing",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J063_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J063_normal"
+}
+},
+"J064": {
+"title": "Checkpoint restore",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J064_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J064_normal"
+}
+},
+"J065": {
+"title": "Work queue priority",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J065_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J065_normal"
+}
+},
+"J066": {
+"title": "Scheduled start",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J066_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J066_normal"
+}
+},
+"J067": {
+"title": "Calendar recurrence",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J067_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J067_normal"
+}
+},
+"J068": {
+"title": "Event triggers",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J068_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J068_normal"
+}
+},
+"J069": {
+"title": "Quiet hours",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J069_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J069_normal"
+}
+},
+"J070": {
+"title": "Run cancellation",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J070_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J070_normal"
+}
+},
+"J071": {
+"title": "Pause and edit",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J071_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J071_normal"
+}
+},
+"J072": {
+"title": "Exclusive resources",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J072_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J072_normal"
+}
+},
+"J073": {
+"title": "Deadline alerts",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J073_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J073_normal"
+}
+},
+"J074": {
+"title": "Missed runs",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J074_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J074_normal"
+}
+},
+"J075": {
+"title": "Retry policy",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J075_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J075_normal"
+}
+},
+"J076": {
+"title": "Ambiguous writes",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J076_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J076_normal"
+}
+},
+"J077": {
+"title": "Mission cloning",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J077_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J077_normal"
+}
+},
+"J078": {
+"title": "Manual handover",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J078_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J078_normal"
+}
+},
+"J079": {
+"title": "Mission archive",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J079_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J079_normal"
+}
+},
+"J080": {
+"title": "Global stop",
+"section": "Missions and scheduling",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J080_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_missions.Missions.test_J080_normal"
+}
+},
+"J081": {
+"title": "Explicit memory",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J081_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J081_normal"
+}
+},
+"J082": {
+"title": "Preference priority",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J082_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J082_normal"
+}
+},
+"J083": {
+"title": "Fact correction",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J083_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J083_normal"
+}
+},
+"J084": {
+"title": "Memory expiry",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J084_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J084_normal"
+}
+},
+"J085": {
+"title": "Forget a fact",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J085_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J085_normal"
+}
+},
+"J086": {
+"title": "Pin a decision",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J086_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J086_normal"
+}
+},
+"J087": {
+"title": "Decision provenance",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J087_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J087_normal"
+}
+},
+"J088": {
+"title": "Source freshness",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J088_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J088_normal"
+}
+},
+"J089": {
+"title": "Project glossary",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J089_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J089_normal"
+}
+},
+"J090": {
+"title": "People directory",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J090_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J090_normal"
+}
+},
+"J091": {
+"title": "Conversation recall",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J091_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J091_normal"
+}
+},
+"J092": {
+"title": "Meeting memory",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J092_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J092_normal"
+}
+},
+"J093": {
+"title": "Learning from feedback",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J093_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J093_normal"
+}
+},
+"J094": {
+"title": "Memory review",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J094_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J094_normal"
+}
+},
+"J095": {
+"title": "Conflicting instructions",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J095_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J095_normal"
+}
+},
+"J096": {
+"title": "Memory portability",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J096_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J096_normal"
+}
+},
+"J097": {
+"title": "Private session",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J097_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J097_normal"
+}
+},
+"J098": {
+"title": "Retention policy",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J098_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J098_normal"
+}
+},
+"J099": {
+"title": "Knowledge links",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J099_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J099_normal"
+}
+},
+"J100": {
+"title": "Memory audit",
+"section": "Memory and personal knowledge",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J100_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_memory.Memory.test_J100_normal"
+}
+},
+"J101": {
+"title": "Universal search",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J101_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J101_normal"
+}
+},
+"J102": {
+"title": "Search by intention",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J102_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J102_normal"
+}
+},
+"J103": {
+"title": "Date filters",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J103_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J103_normal"
+}
+},
+"J104": {
+"title": "Search within files",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J104_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J104_normal"
+}
+},
+"J105": {
+"title": "Search by author",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J105_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J105_normal"
+}
+},
+"J106": {
+"title": "Search by image",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J106_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J106_normal"
+}
+},
+"J107": {
+"title": "Source location",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J107_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J107_normal"
+}
+},
+"J108": {
+"title": "Result deduplication",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J108_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J108_normal"
+}
+},
+"J109": {
+"title": "Version search",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J109_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J109_normal"
+}
+},
+"J110": {
+"title": "Exact match mode",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J110_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J110_normal"
+}
+},
+"J111": {
+"title": "Synonym search",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J111_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J111_normal"
+}
+},
+"J112": {
+"title": "Entity filters",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J112_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J112_normal"
+}
+},
+"J113": {
+"title": "Saved searches",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J113_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J113_normal"
+}
+},
+"J114": {
+"title": "Result pinning",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J114_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J114_normal"
+}
+},
+"J115": {
+"title": "Evidence citation",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J115_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J115_normal"
+}
+},
+"J116": {
+"title": "Evidence verification",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J116_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J116_normal"
+}
+},
+"J117": {
+"title": "Index freshness",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J117_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J117_normal"
+}
+},
+"J118": {
+"title": "Permission changes",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J118_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J118_normal"
+}
+},
+"J119": {
+"title": "Search history",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J119_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J119_normal"
+}
+},
+"J120": {
+"title": "Search export",
+"section": "Search and evidence",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J120_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_search.Search.test_J120_normal"
+}
+},
+"J121": {
+"title": "App launch",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J122": {
+"title": "App availability",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J123": {
+"title": "Window focus",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J124": {
+"title": "Window grouping",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J125": {
+"title": "Display switching",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J126": {
+"title": "Window restoration",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J127": {
+"title": "Current selection",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J128": {
+"title": "Selected screenshot",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J129": {
+"title": "Transient clipboard import",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J130": {
+"title": "File drop",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J131": {
+"title": "Focus session",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J132": {
+"title": "Timer adjustment",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J133": {
+"title": "Focus interruption",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J134": {
+"title": "Playback commands",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J135": {
+"title": "Music context",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J136": {
+"title": "Battery awareness",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J137": {
+"title": "Storage pressure",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J138": {
+"title": "Open with context",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J139": {
+"title": "Project switch",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J140": {
+"title": "Desk status",
+"section": "Mac workspace and everyday control",
+"state": "open"
+},
+"J141": {
+"title": "Downloads intake",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J142": {
+"title": "Screenshot filing",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J143": {
+"title": "Duplicate detection",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J144": {
+"title": "Version grouping",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J145": {
+"title": "Folder preview",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J146": {
+"title": "Alias creation",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J147": {
+"title": "Filename normalization",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J148": {
+"title": "Bulk rename",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J149": {
+"title": "Move preview",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J150": {
+"title": "Undo manifest",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J151": {
+"title": "Cloud awareness",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J152": {
+"title": "Shared folder protection",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J153": {
+"title": "Large file review",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J154": {
+"title": "Archive packaging",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J155": {
+"title": "Archive inspection",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J156": {
+"title": "Project asset index",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J157": {
+"title": "Missing asset repair",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J158": {
+"title": "Metadata review",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J159": {
+"title": "Cloud conflict review",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J160": {
+"title": "Watch folder",
+"section": "File organization and asset management",
+"state": "open"
+},
+"J161": {
+"title": "Push to talk",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J162": {
+"title": "Microphone selection",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J163": {
+"title": "Voice cancellation",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J164": {
+"title": "Live transcription",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J165": {
+"title": "Spoken corrections",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J166": {
+"title": "Name correction",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J167": {
+"title": "Speech rate",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J168": {
+"title": "Voice interruption",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J169": {
+"title": "Audio routing",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J170": {
+"title": "Silent mode",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J171": {
+"title": "Voice summary",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J172": {
+"title": "Voice confirmation",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J173": {
+"title": "Language selection",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J174": {
+"title": "Uploaded audio",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J175": {
+"title": "Transcript editing",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J176": {
+"title": "Visual question",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J177": {
+"title": "Image text extraction",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J178": {
+"title": "Diagram interpretation",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J179": {
+"title": "Image comparison",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J180": {
+"title": "Multimodal context",
+"section": "Voice and multimodal interaction",
+"state": "open"
+},
+"J181": {
+"title": "Today view",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J181_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J181_normal"
+}
+},
+"J182": {
+"title": "Duplicate event handling",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J182_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J182_normal"
+}
+},
+"J183": {
+"title": "Availability search",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J183_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J183_normal"
+}
+},
+"J184": {
+"title": "Meeting preparation window",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J184_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J184_normal"
+}
+},
+"J185": {
+"title": "Time zone conversion",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J185_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J185_normal"
+}
+},
+"J186": {
+"title": "Recurring event expansion",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J186_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J186_normal"
+}
+},
+"J187": {
+"title": "All-day handling",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J187_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J187_normal"
+}
+},
+"J188": {
+"title": "Scheduling alternatives",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J188_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J188_normal"
+}
+},
+"J189": {
+"title": "Travel buffer",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J189_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J189_normal"
+}
+},
+"J190": {
+"title": "Calendar conflict",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J190_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J190_normal"
+}
+},
+"J191": {
+"title": "Focus protection",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J191_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Calendar.test_J191_normal"
+}
+},
+"J192": {
+"title": "Task scheduling",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J192_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J192_normal"
+}
+},
+"J193": {
+"title": "Workload balance",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J193_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J193_normal"
+}
+},
+"J194": {
+"title": "Event changes",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J194_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J194_normal"
+}
+},
+"J195": {
+"title": "Meeting cancellation",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J195_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J195_normal"
+}
+},
+"J196": {
+"title": "Event creation preview",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J196_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J196_normal"
+}
+},
+"J197": {
+"title": "Calendar identity",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J197_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J197_normal"
+}
+},
+"J198": {
+"title": "Daily rescheduling",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J198_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J198_normal"
+}
+},
+"J199": {
+"title": "Calendar reconciliation",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J199_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J199_normal"
+}
+},
+"J200": {
+"title": "Weekly load report",
+"section": "Calendar and time management",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J200_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_calendar.Week.test_J200_normal"
+}
+},
+"J201": {
+"title": "Inbox briefing",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J201_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J201_normal"
+}
+},
+"J202": {
+"title": "Thread summaries",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J202_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J202_normal"
+}
+},
+"J203": {
+"title": "Reply drafting",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J203_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J203_normal"
+}
+},
+"J204": {
+"title": "Sender identity",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J204_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J204_normal"
+}
+},
+"J205": {
+"title": "Recipient review",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J205_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J205_normal"
+}
+},
+"J206": {
+"title": "Attachment check",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J206_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J206_normal"
+}
+},
+"J207": {
+"title": "Draft preservation",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J207_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J207_normal"
+}
+},
+"J208": {
+"title": "Thread linking",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J208_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J208_normal"
+}
+},
+"J209": {
+"title": "No-response queue",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J209_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J209_normal"
+}
+},
+"J210": {
+"title": "Follow-up cancellation",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J210_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J210_normal"
+}
+},
+"J211": {
+"title": "Opt-out handling",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J211_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J211_normal"
+}
+},
+"J212": {
+"title": "Bounce handling",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J212_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J212_normal"
+}
+},
+"J213": {
+"title": "Draft tone",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J213_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J213_normal"
+}
+},
+"J214": {
+"title": "Call logging",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Calls.test_J214_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Calls.test_J214_normal"
+}
+},
+"J215": {
+"title": "Missed calls",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Calls.test_J215_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Calls.test_J215_normal"
+}
+},
+"J216": {
+"title": "Call preparation",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Calls.test_J216_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Calls.test_J216_normal"
+}
+},
+"J217": {
+"title": "Call commitments",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Calls.test_J217_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Calls.test_J217_normal"
+}
+},
+"J218": {
+"title": "Meeting recap",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Calls.test_J218_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Calls.test_J218_normal"
+}
+},
+"J219": {
+"title": "Attachment extraction",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Calls.test_J219_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Calls.test_J219_normal"
+}
+},
+"J220": {
+"title": "Inbox review batch",
+"section": "Email, messaging and calls",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J220_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mail.Mail.test_J220_normal"
+}
+},
+"J221": {
+"title": "Buyer request discovery",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J221_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J221_normal"
+}
+},
+"J222": {
+"title": "Prospect qualification",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J222_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J222_normal"
+}
+},
+"J223": {
+"title": "Business identity",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J223_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J223_normal"
+}
+},
+"J224": {
+"title": "Website audit",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J224_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J224_normal"
+}
+},
+"J225": {
+"title": "Service matching",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J225_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J225_normal"
+}
+},
+"J226": {
+"title": "Outreach eligibility",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J226_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J226_normal"
+}
+},
+"J227": {
+"title": "Lead score explanation",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J227_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J227_normal"
+}
+},
+"J228": {
+"title": "Personalized opening",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J228_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J228_normal"
+}
+},
+"J229": {
+"title": "Offer proof",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J229_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J229_normal"
+}
+},
+"J230": {
+"title": "Proposal builder",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J230_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J230_normal"
+}
+},
+"J231": {
+"title": "Delivery estimate",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J231_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J231_normal"
+}
+},
+"J232": {
+"title": "Price rationale",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J232_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J232_normal"
+}
+},
+"J233": {
+"title": "Revision terms",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J233_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J233_normal"
+}
+},
+"J234": {
+"title": "Deal stage",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J234_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J234_normal"
+}
+},
+"J235": {
+"title": "Pipeline hygiene",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J235_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J235_normal"
+}
+},
+"J236": {
+"title": "Lost deal analysis",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J236_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J236_normal"
+}
+},
+"J237": {
+"title": "Sales rehearsal",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J237_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J237_normal"
+}
+},
+"J238": {
+"title": "Follow-up timing",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J238_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J238_normal"
+}
+},
+"J239": {
+"title": "Lead handoff",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J239_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J239_normal"
+}
+},
+"J240": {
+"title": "Revenue attribution",
+"section": "Agency prospecting and sales",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J240_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_sales.Sales.test_J240_normal"
+}
+},
+"J241": {
+"title": "Intake brief",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J242": {
+"title": "Sitemap planning",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J243": {
+"title": "Hero directions",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J244": {
+"title": "Brand settings",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J245": {
+"title": "Image selection",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J246": {
+"title": "Responsive cropping",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J247": {
+"title": "Accessible image text",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J248": {
+"title": "Section editor",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J249": {
+"title": "Copy editing",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J250": {
+"title": "Service area update",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J251": {
+"title": "Quote form",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J252": {
+"title": "Confirmation page",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J253": {
+"title": "Booking link",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J254": {
+"title": "Publishing preview",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J255": {
+"title": "URL migration",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J256": {
+"title": "Search appearance",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J257": {
+"title": "Site performance",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J258": {
+"title": "Visual regression",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J259": {
+"title": "Client revisions",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J260": {
+"title": "Site handoff",
+"section": "Website studio and delivery",
+"state": "open"
+},
+"J261": {
+"title": "Campaign brief",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J261_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J261_normal"
+}
+},
+"J262": {
+"title": "Editorial calendar",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J262_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J262_normal"
+}
+},
+"J263": {
+"title": "Channel adaptation",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J263_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J263_normal"
+}
+},
+"J264": {
+"title": "Short video plan",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J264_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J264_normal"
+}
+},
+"J265": {
+"title": "Social crop set",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J265_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J265_normal"
+}
+},
+"J266": {
+"title": "Asset expiry",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J266_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J266_normal"
+}
+},
+"J267": {
+"title": "Hashtag research",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J267_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J267_normal"
+}
+},
+"J268": {
+"title": "Campaign link builder",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J268_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J268_normal"
+}
+},
+"J269": {
+"title": "Link preview",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J269_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J269_normal"
+}
+},
+"J270": {
+"title": "Brand voice",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J270_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J270_normal"
+}
+},
+"J271": {
+"title": "Claim checking",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J271_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J271_normal"
+}
+},
+"J272": {
+"title": "Campaign approval",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J272_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J272_normal"
+}
+},
+"J273": {
+"title": "Scheduled post reconciliation",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J273_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J273_normal"
+}
+},
+"J274": {
+"title": "Comment triage",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J274_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J274_normal"
+}
+},
+"J275": {
+"title": "Content reuse",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J275_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J275_normal"
+}
+},
+"J276": {
+"title": "Performance comparison",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J276_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J276_normal"
+}
+},
+"J277": {
+"title": "Lead source tracking",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J277_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J277_normal"
+}
+},
+"J278": {
+"title": "Experiment design",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J278_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J278_normal"
+}
+},
+"J279": {
+"title": "Campaign report",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J279_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J279_normal"
+}
+},
+"J280": {
+"title": "Content archive",
+"section": "Marketing and social media",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J280_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_marketing.Marketing.test_J280_normal"
+}
+},
+"J281": {
+"title": "Bot inventory",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J281_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J281_normal"
+}
+},
+"J282": {
+"title": "Feed freshness",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J282_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J282_normal"
+}
+},
+"J283": {
+"title": "Missing records",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J283_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J283_normal"
+}
+},
+"J284": {
+"title": "Decision journal",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J284_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J284_normal"
+}
+},
+"J285": {
+"title": "Replay",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J285_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J285_normal"
+}
+},
+"J286": {
+"title": "Divergence trace",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J286_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J286_normal"
+}
+},
+"J287": {
+"title": "Order reconciliation",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J287_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J287_normal"
+}
+},
+"J288": {
+"title": "Position reconciliation",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J288_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J288_normal"
+}
+},
+"J289": {
+"title": "Shared exposure",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J289_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J289_normal"
+}
+},
+"J290": {
+"title": "Execution review",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J290_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J290_normal"
+}
+},
+"J291": {
+"title": "Contract roll review",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J291_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J291_normal"
+}
+},
+"J292": {
+"title": "Prop account review",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J292_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J292_normal"
+}
+},
+"J293": {
+"title": "Kalshi settlements",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J293_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J293_normal"
+}
+},
+"J294": {
+"title": "Probability calibration",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J294_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J294_normal"
+}
+},
+"J295": {
+"title": "Experiment comparison",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J295_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J295_normal"
+}
+},
+"J296": {
+"title": "Shadow evaluation",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J296_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J296_normal"
+}
+},
+"J297": {
+"title": "System incident review",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J297_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J297_normal"
+}
+},
+"J298": {
+"title": "Regression replay",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J298_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J298_normal"
+}
+},
+"J299": {
+"title": "Risk status",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J299_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J299_normal"
+}
+},
+"J300": {
+"title": "Research backlog",
+"section": "Trading research and operations",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J300_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_trade.Trade.test_J300_normal"
+}
+},
+"J301": {
+"title": "Account overview",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J301_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J301_normal"
+}
+},
+"J302": {
+"title": "Net worth snapshot",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J302_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J302_normal"
+}
+},
+"J303": {
+"title": "Goal progress",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J303_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J303_normal"
+}
+},
+"J304": {
+"title": "Cash flow review",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J304_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J304_normal"
+}
+},
+"J305": {
+"title": "Invoice status",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J305_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J305_normal"
+}
+},
+"J306": {
+"title": "Collection evidence",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J306_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J306_normal"
+}
+},
+"J307": {
+"title": "Refund tracking",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J307_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J307_normal"
+}
+},
+"J308": {
+"title": "Subscription review",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J308_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J308_normal"
+}
+},
+"J309": {
+"title": "AI spending",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J309_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J309_normal"
+}
+},
+"J310": {
+"title": "Project profit",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J310_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J310_normal"
+}
+},
+"J311": {
+"title": "Recurring revenue",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J311_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J311_normal"
+}
+},
+"J312": {
+"title": "Expense categorization",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J312_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J312_normal"
+}
+},
+"J313": {
+"title": "Budget tracking",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J313_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J313_normal"
+}
+},
+"J314": {
+"title": "Runway scenarios",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J314_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J314_normal"
+}
+},
+"J315": {
+"title": "Currency conversion",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J315_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J315_normal"
+}
+},
+"J316": {
+"title": "Trading results",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J316_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J316_normal"
+}
+},
+"J317": {
+"title": "Payment schedule",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J317_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J317_normal"
+}
+},
+"J318": {
+"title": "Receipt matching",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J318_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J318_normal"
+}
+},
+"J319": {
+"title": "Monthly close",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J319_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J319_normal"
+}
+},
+"J320": {
+"title": "Finance export",
+"section": "Personal finance and agency accounting",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J320_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_money.Money.test_J320_normal"
+}
+},
+"J321": {
+"title": "Outcome capture",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J321_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J321_normal"
+}
+},
+"J322": {
+"title": "Correction tracking",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J322_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J322_normal"
+}
+},
+"J323": {
+"title": "Error grouping",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J323_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J323_normal"
+}
+},
+"J324": {
+"title": "Routine discovery",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J324_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J324_normal"
+}
+},
+"J325": {
+"title": "Routine recording",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J325_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J325_normal"
+}
+},
+"J326": {
+"title": "Routine generalization",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J326_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J326_normal"
+}
+},
+"J327": {
+"title": "Routine replay",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J327_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J327_normal"
+}
+},
+"J328": {
+"title": "Routine comparison",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J328_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J328_normal"
+}
+},
+"J329": {
+"title": "Feedback adaptation",
+"section": "Learning and improvement",
+"state": "open"
+},
+"J330": {
+"title": "User preference test",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J330_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J330_normal"
+}
+},
+"J331": {
+"title": "Tool performance",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J331_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J331_normal"
+}
+},
+"J332": {
+"title": "Model comparison",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J332_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J332_normal"
+}
+},
+"J333": {
+"title": "Evaluation fixtures",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J333_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J333_normal"
+}
+},
+"J334": {
+"title": "Regression suite",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J334_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J334_normal"
+}
+},
+"J335": {
+"title": "Drift detection",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J335_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J335_normal"
+}
+},
+"J336": {
+"title": "Experiment registry",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J336_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J336_normal"
+}
+},
+"J337": {
+"title": "Change proposal",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J337_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J337_normal"
+}
+},
+"J338": {
+"title": "Controlled rollout",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J338_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J338_normal"
+}
+},
+"J339": {
+"title": "Revert an improvement",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J339_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J339_normal"
+}
+},
+"J340": {
+"title": "Time saved report",
+"section": "Learning and improvement",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J340_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_learning.Learning.test_J340_normal"
+}
+},
+"J341": {
+"title": "Priority ranking",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J342": {
+"title": "Today list",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J343": {
+"title": "Task capture",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J344": {
+"title": "Task breakdown",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J345": {
+"title": "Dependency search",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J346": {
+"title": "Task merge",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J347": {
+"title": "Batch planning",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J348": {
+"title": "Focus list",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J349": {
+"title": "Interrupt recovery",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J350": {
+"title": "Capacity planning",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J351": {
+"title": "Commitment reminders",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J352": {
+"title": "Goal breakdown",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J353": {
+"title": "Review unfinished work",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J354": {
+"title": "Task evidence",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J355": {
+"title": "Project closeout",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J356": {
+"title": "Routines",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J357": {
+"title": "Weekly reflection",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J358": {
+"title": "Monthly planning",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J359": {
+"title": "Personal time boundaries",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J360": {
+"title": "End-of-day handoff",
+"section": "Personal productivity and planning",
+"state": "open"
+},
+"J361": {
+"title": "Document outline",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J362": {
+"title": "Document assembly",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J363": {
+"title": "Audience rewrite",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J364": {
+"title": "Shortening",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J365": {
+"title": "Fact sheet",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J366": {
+"title": "Spreadsheet import",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J367": {
+"title": "Spreadsheet validation",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J368": {
+"title": "Formula audit",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J369": {
+"title": "Report chart",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J370": {
+"title": "Presentation plan",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J371": {
+"title": "Slide review",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J372": {
+"title": "Brand consistency",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J373": {
+"title": "PDF generation",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J374": {
+"title": "PDF comparison",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J375": {
+"title": "Signature checklist",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J376": {
+"title": "Local form builder",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J377": {
+"title": "Image contact sheet",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J378": {
+"title": "Visual brief",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J379": {
+"title": "Deliverable manifest",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J380": {
+"title": "Artifact history",
+"section": "Documents and creative production",
+"state": "open"
+},
+"J381": {
+"title": "Question framing",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J381_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J381_normal"
+}
+},
+"J382": {
+"title": "Source discovery",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J382_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J382_normal"
+}
+},
+"J383": {
+"title": "Source comparison",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J383_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J383_normal"
+}
+},
+"J384": {
+"title": "Research scope",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J384_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J384_normal"
+}
+},
+"J385": {
+"title": "Evidence table",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J385_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J385_normal"
+}
+},
+"J386": {
+"title": "Pricing comparison",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J386_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J386_normal"
+}
+},
+"J387": {
+"title": "Decision matrix",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J387_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J387_normal"
+}
+},
+"J388": {
+"title": "Sensitivity analysis",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J388_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J388_normal"
+}
+},
+"J389": {
+"title": "Counterargument",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J389_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J389_normal"
+}
+},
+"J390": {
+"title": "Competitor review",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J390_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J390_normal"
+}
+},
+"J391": {
+"title": "Market signal tracker",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J391_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J391_normal"
+}
+},
+"J392": {
+"title": "Customer language",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J392_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J392_normal"
+}
+},
+"J393": {
+"title": "Research brief",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J393_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J393_normal"
+}
+},
+"J394": {
+"title": "Question queue",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J394_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J394_normal"
+}
+},
+"J395": {
+"title": "Evidence timeline",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J395_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J395_normal"
+}
+},
+"J396": {
+"title": "Research monitoring",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J396_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J396_normal"
+}
+},
+"J397": {
+"title": "Experiment proposal",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J397_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J397_normal"
+}
+},
+"J398": {
+"title": "Research follow-up",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J398_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J398_normal"
+}
+},
+"J399": {
+"title": "Source archive",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J399_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J399_normal"
+}
+},
+"J400": {
+"title": "Decision record",
+"section": "Research and decision support",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J400_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_research.Research.test_J400_normal"
+}
+},
+"J401": {
+"title": "Project discovery",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J402": {
+"title": "Baseline check",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J403": {
+"title": "Feature brief",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J404": {
+"title": "Task allocation",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J405": {
+"title": "Change isolation",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J406": {
+"title": "Bug reproduction",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J407": {
+"title": "Root cause",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J408": {
+"title": "Repair verification",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J409": {
+"title": "Code navigation",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J410": {
+"title": "Dependency review",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J411": {
+"title": "Developer setup",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J412": {
+"title": "Test generation",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J413": {
+"title": "Regression diagnosis",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J414": {
+"title": "Local preview",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J415": {
+"title": "Change report",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J416": {
+"title": "Review feedback",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J417": {
+"title": "Documentation",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J418": {
+"title": "Release rehearsal",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J419": {
+"title": "Rollback rehearsal",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J420": {
+"title": "Engineering handoff",
+"section": "Software development and project operations",
+"state": "open"
+},
+"J421": {
+"title": "Dataset intake",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J421_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J421_normal"
+}
+},
+"J422": {
+"title": "Column mapping",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J422_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J422_normal"
+}
+},
+"J423": {
+"title": "Data profiling",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J423_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J423_normal"
+}
+},
+"J424": {
+"title": "Duplicate inspection",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J424_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J424_normal"
+}
+},
+"J425": {
+"title": "Record linkage",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J425_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J425_normal"
+}
+},
+"J426": {
+"title": "Data cleaning",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J426_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J426_normal"
+}
+},
+"J427": {
+"title": "Missing data analysis",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J427_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J427_normal"
+}
+},
+"J428": {
+"title": "Dataset comparison",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J428_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J428_normal"
+}
+},
+"J429": {
+"title": "Calculated columns",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J429_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J429_normal"
+}
+},
+"J430": {
+"title": "Grouped analysis",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J430_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J430_normal"
+}
+},
+"J431": {
+"title": "Trend review",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J431_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J431_normal"
+}
+},
+"J432": {
+"title": "Outlier review",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J432_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J432_normal"
+}
+},
+"J433": {
+"title": "Metric definitions",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J433_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J433_normal"
+}
+},
+"J434": {
+"title": "Filtered dashboard",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J434_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J434_normal"
+}
+},
+"J435": {
+"title": "Drill-down",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J435_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J435_normal"
+}
+},
+"J436": {
+"title": "Dashboard sharing",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J436_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J436_normal"
+}
+},
+"J437": {
+"title": "Custom report",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J437_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J437_normal"
+}
+},
+"J438": {
+"title": "Data refresh",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J438_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J438_normal"
+}
+},
+"J439": {
+"title": "Reconciliation",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J439_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J439_normal"
+}
+},
+"J440": {
+"title": "Forecast scenarios",
+"section": "Data analysis and dashboards",
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J440_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_data.Data.test_J440_normal"
+}
+},
+"J441": {
+"title": "Watch creation",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J442": {
+"title": "Threshold alert",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J443": {
+"title": "Website check",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J444": {
+"title": "Form monitoring",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J445": {
+"title": "Asset alert",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J446": {
+"title": "Calendar change alert",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J447": {
+"title": "Deadline monitoring",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J448": {
+"title": "Message watch",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J449": {
+"title": "Contract reminder",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J450": {
+"title": "Connection alerts",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J451": {
+"title": "Job failure digest",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J452": {
+"title": "Alert suppression",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J453": {
+"title": "Escalation logic",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J454": {
+"title": "Duplicate collapse",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J455": {
+"title": "Notification routing",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J456": {
+"title": "Digest schedule",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J457": {
+"title": "Alert resolution",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J458": {
+"title": "Watch history",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J459": {
+"title": "Watch pause",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J460": {
+"title": "Watch retirement",
+"section": "Event monitoring and alerts",
+"state": "open"
+},
+"J461": {
+"title": "Provider inventory",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J462": {
+"title": "Account selection",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J463": {
+"title": "Connection health",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J464": {
+"title": "Access review",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J465": {
+"title": "Connection verification",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J466": {
+"title": "Provider mapping",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J467": {
+"title": "Workspace isolation",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J468": {
+"title": "Client isolation",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J469": {
+"title": "Connected file selection",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J470": {
+"title": "Shared links",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J471": {
+"title": "Connection renewal",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J472": {
+"title": "Disconnect handling",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J473": {
+"title": "Permission reduction",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J474": {
+"title": "Sync cursor",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J475": {
+"title": "Account change",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J476": {
+"title": "Offline mode",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J477": {
+"title": "Provider limits",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J478": {
+"title": "Connection inventory export",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J479": {
+"title": "Sandbox selection",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J480": {
+"title": "Connection retirement",
+"section": "Account connections and identity",
+"state": "open"
+},
+"J481": {
+"title": "Trip planning",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J482": {
+"title": "Packing list",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J483": {
+"title": "Travel documents",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J484": {
+"title": "Travel change",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J485": {
+"title": "Errand grouping",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J486": {
+"title": "Home inventory",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J487": {
+"title": "Warranty tracking",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J488": {
+"title": "Gift planning",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J489": {
+"title": "Personal learning plan",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J490": {
+"title": "Reading notes",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J491": {
+"title": "Practice questions",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J492": {
+"title": "Habit review",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J493": {
+"title": "Family calendar",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J494": {
+"title": "Meal planning",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J495": {
+"title": "Purchase review",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J496": {
+"title": "Appointment preparation",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J497": {
+"title": "Personal goals",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J498": {
+"title": "Event planning",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J499": {
+"title": "Subscription renewal",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J500": {
+"title": "Personal archive",
+"section": "Personal projects and everyday planning",
+"state": "open"
+},
+"J501": {
+"title": "Action overview",
+"section": "Action review and user control",
+"state": "open"
+},
+"J502": {
+"title": "Approval bundle",
+"section": "Action review and user control",
+"state": "open"
+},
+"J503": {
+"title": "Selective approval",
+"section": "Action review and user control",
+"state": "open"
+},
+"J504": {
+"title": "Approval expiry",
+"section": "Action review and user control",
+"state": "open"
+},
+"J505": {
+"title": "Standing authorization",
+"section": "Action review and user control",
+"state": "open"
+},
+"J506": {
+"title": "Cost preview",
+"section": "Action review and user control",
+"state": "open"
+},
+"J507": {
+"title": "Budget stop",
+"section": "Action review and user control",
+"state": "open"
+},
+"J508": {
+"title": "Resource review",
+"section": "Action review and user control",
+"state": "open"
+},
+"J509": {
+"title": "External delivery review",
+"section": "Action review and user control",
+"state": "open"
+},
+"J510": {
+"title": "Public release review",
+"section": "Action review and user control",
+"state": "open"
+},
+"J511": {
+"title": "Calendar invite review",
+"section": "Action review and user control",
+"state": "open"
+},
+"J512": {
+"title": "Recording indicator",
+"section": "Action review and user control",
+"state": "open"
+},
+"J513": {
+"title": "Permission audit",
+"section": "Action review and user control",
+"state": "open"
+},
+"J514": {
+"title": "Access boundary",
+"section": "Action review and user control",
+"state": "open"
+},
+"J515": {
+"title": "Undo availability",
+"section": "Action review and user control",
+"state": "open"
+},
+"J516": {
+"title": "Action log",
+"section": "Action review and user control",
+"state": "open"
+},
+"J517": {
+"title": "Review delegation",
+"section": "Action review and user control",
+"state": "open"
+},
+"J518": {
+"title": "Approval revocation",
+"section": "Action review and user control",
+"state": "open"
+},
+"J519": {
+"title": "Emergency pause",
+"section": "Action review and user control",
+"state": "open"
+},
+"J520": {
+"title": "Control restoration",
+"section": "Action review and user control",
+"state": "open"
+},
+"J521": {
+"title": "Restore a workspace",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J522": {
+"title": "Arrange project windows",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J523": {
+"title": "Find a buried file",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J524": {
+"title": "Explain disk usage",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J525": {
+"title": "Sort new screenshots",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J526": {
+"title": "Undo file moves",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J527": {
+"title": "Recover a draft",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J528": {
+"title": "Check startup items",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J529": {
+"title": "Diagnose a stalled app",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J530": {
+"title": "Inspect battery drain",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J531": {
+"title": "Check backup freshness",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J532": {
+"title": "Resume a download",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J533": {
+"title": "Monitor a project folder",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J534": {
+"title": "Create a keyboard shortcut",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J535": {
+"title": "Switch audio output",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J536": {
+"title": "Prepare screen sharing",
+"section": "Mac diagnostics and workspace restoration",
+"state": "open"
+},
+"J537": {
+"title": "Recall a decision",
+"section": "Context and continuity",
+"state": "open"
+},
+"J538": {
+"title": "Compare work sessions",
+"section": "Context and continuity",
+"state": "open"
+},
+"J539": {
+"title": "Explain current context",
+"section": "Context and continuity",
+"state": "open"
+},
+"J540": {
+"title": "Remember a preference",
+"section": "Context and continuity",
+"state": "open"
+},
+"J541": {
+"title": "Trace a claim",
+"section": "Context and continuity",
+"state": "open"
+},
+"J542": {
+"title": "Detect conflicting notes",
+"section": "Context and continuity",
+"state": "open"
+},
+"J543": {
+"title": "Recover a conversation",
+"section": "Context and continuity",
+"state": "open"
+},
+"J544": {
+"title": "Track a promise",
+"section": "Context and continuity",
+"state": "open"
+},
+"J545": {
+"title": "Prepare a handoff",
+"section": "Context and continuity",
+"state": "open"
+},
+"J546": {
+"title": "Resume after interruption",
+"section": "Context and continuity",
+"state": "open"
+},
+"J547": {
+"title": "Explain an action",
+"section": "Context and continuity",
+"state": "open"
+},
+"J548": {
+"title": "Find project dependencies",
+"section": "Context and continuity",
+"state": "open"
+},
+"J549": {
+"title": "Review forgotten work",
+"section": "Context and continuity",
+"state": "open"
+},
+"J550": {
+"title": "Detect a changed requirement",
+"section": "Context and continuity",
+"state": "open"
+},
+"J551": {
+"title": "Rebuild a timeline",
+"section": "Context and continuity",
+"state": "open"
+},
+"J552": {
+"title": "Summarize a long thread",
+"section": "Context and continuity",
+"state": "open"
+},
+"J553": {
+"title": "Draft a project brief",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J554": {
+"title": "Convert notes to slides",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J555": {
+"title": "Build a cost worksheet",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J556": {
+"title": "Compare document revisions",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J557": {
+"title": "Extract a table",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J558": {
+"title": "Update a recurring report",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J559": {
+"title": "Assemble a delivery folder",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J560": {
+"title": "Check a document for omissions",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J561": {
+"title": "Prepare a client recap",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J562": {
+"title": "Redact a shared copy",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J563": {
+"title": "Build a fillable form",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J564": {
+"title": "Generate a meeting agenda",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J565": {
+"title": "Create a reusable template",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J566": {
+"title": "Index a document collection",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J567": {
+"title": "Check a presentation",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J568": {
+"title": "Export a project history",
+"section": "Documents and delivery packages",
+"state": "open"
+},
+"J569": {
+"title": "Compare published sources",
+"section": "Research and source checks",
+"state": "open"
+},
+"J570": {
+"title": "Verify a citation",
+"section": "Research and source checks",
+"state": "open"
+},
+"J571": {
+"title": "Track a changing page",
+"section": "Research and source checks",
+"state": "open"
+},
+"J572": {
+"title": "Research a business",
+"section": "Research and source checks",
+"state": "open"
+},
+"J573": {
+"title": "Find current buyer requests",
+"section": "Research and source checks",
+"state": "open"
+},
+"J574": {
+"title": "Map competitor offerings",
+"section": "Research and source checks",
+"state": "open"
+},
+"J575": {
+"title": "Investigate an error",
+"section": "Research and source checks",
+"state": "open"
+},
+"J576": {
+"title": "Review a code change",
+"section": "Research and source checks",
+"state": "open"
+},
+"J577": {
+"title": "Test a research assumption",
+"section": "Research and source checks",
+"state": "open"
+},
+"J578": {
+"title": "Explain a chart",
+"section": "Research and source checks",
+"state": "open"
+},
+"J579": {
+"title": "Audit a dataset",
+"section": "Research and source checks",
+"state": "open"
+},
+"J580": {
+"title": "Monitor official updates",
+"section": "Research and source checks",
+"state": "open"
+},
+"J581": {
+"title": "Find a primary source",
+"section": "Research and source checks",
+"state": "open"
+},
+"J582": {
+"title": "Compare software options",
+"section": "Research and source checks",
+"state": "open"
+},
+"J583": {
+"title": "Check research freshness",
+"section": "Research and source checks",
+"state": "open"
+},
+"J584": {
+"title": "Prepare a reading list",
+"section": "Research and source checks",
+"state": "open"
+},
+"J585": {
+"title": "Plan tomorrow",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J586": {
+"title": "Find a meeting slot",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J587": {
+"title": "Prepare for a meeting",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J588": {
+"title": "Protect focus time",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J589": {
+"title": "Replan a disrupted day",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J590": {
+"title": "Track recurring renewals",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J591": {
+"title": "Prepare a travel checklist",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J592": {
+"title": "Plan meals from groceries",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J593": {
+"title": "Organize household tasks",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J594": {
+"title": "Track a return deadline",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J595": {
+"title": "Prepare a shopping list",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J596": {
+"title": "Schedule a maintenance reminder",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J597": {
+"title": "Review a personal goal",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J598": {
+"title": "Prepare a daily briefing",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J599": {
+"title": "Close the workday",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J600": {
+"title": "Plan a weekend outing",
+"section": "Daily life and planning",
+"state": "open"
+},
+"J601": {
+"title": "Command preview in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J602": {
+"title": "Command history in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J603": {
+"title": "Live transcript in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J604": {
+"title": "Microphone meter in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J605": {
+"title": "Speaking controls in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J606": {
+"title": "Mission map in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J607": {
+"title": "Live progress in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J608": {
+"title": "Agent handoff in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J609": {
+"title": "Source spotlight in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J610": {
+"title": "Evidence comparison in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J611": {
+"title": "Morning briefing in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J612": {
+"title": "Calendar availability in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J613": {
+"title": "Time zone preview in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J614": {
+"title": "Focus countdown in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J615": {
+"title": "Room transitions in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J616": {
+"title": "Window layout preview in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J617": {
+"title": "File organization preview in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J618": {
+"title": "Document comparison in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J619": {
+"title": "Website revision slider in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J620": {
+"title": "Responsive preview in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J621": {
+"title": "Call note tracing in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J622": {
+"title": "Lead evidence in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J623": {
+"title": "Email preview in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J624": {
+"title": "Reply timeline in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J625": {
+"title": "Approval comparison in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J626": {
+"title": "Campaign calendar in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J627": {
+"title": "Client milestones in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J628": {
+"title": "Invoice detail in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J629": {
+"title": "Trading replay in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J630": {
+"title": "Bot health view in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J631": {
+"title": "Risk explanation in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J632": {
+"title": "Connection status in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J633": {
+"title": "Recovery preview in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J634": {
+"title": "Scheduled runs in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J635": {
+"title": "Cost breakdown in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J636": {
+"title": "Global search in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J637": {
+"title": "Memory editor in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J638": {
+"title": "Keyboard navigation in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J639": {
+"title": "Reduced motion in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J640": {
+"title": "Completion receipt in the interface",
+"section": "Visual feedback and interaction",
+"state": "open"
+},
+"J641": {
+"title": "Trace the current JARVIS entry point",
+"section": "Architecture and access tests",
+"state": "open"
+},
+"J642": {
+"title": "Preserve unfinished commands",
+"section": "Architecture and access tests",
+"state": "open"
+},
+"J643": {
+"title": "Validate mission inputs",
+"section": "Architecture and access tests",
+"state": "open"
+},
+"J644": {
+"title": "Bound mission planning",
+"section": "Architecture and access tests",
+"state": "open"
+},
+"J645": {
+"title": "Track mission state transitions",
+"section": "Architecture and access tests",
+"state": "open"
+},
+"J646": {
+"title": "Capture evidence per step",
+"section": "Architecture and access tests",
+"state": "open"
+},
+"J647": {
+"title": "Enforce project boundaries",
+"section": "Architecture and access tests",
+"state": "open"
+},
+"J648": {
+"title": "Validate native tool calls",
+"section": "Architecture and access tests",
+"state": "open"
+},
+"J649": {
+"title": "Scope file access",
+"section": "Architecture and access tests",
+"state": "open"
+},
+"J650": {
+"title": "Handle tool permissions",
+"section": "Architecture and access tests",
+"state": "open"
+},
+"J651": {
+"title": "Test approval binding",
+"section": "Architecture and access tests",
+"state": "open"
+},
+"J652": {
+"title": "Version shared records",
+"section": "Architecture and access tests",
+"state": "open"
+},
+"J653": {
+"title": "Make migrations reversible",
+"section": "Model and connector tests",
+"state": "open"
+},
+"J654": {
+"title": "Detect concurrent edits",
+"section": "Model and connector tests",
+"state": "open"
+},
+"J655": {
+"title": "Isolate test data",
+"section": "Model and connector tests",
+"state": "open"
+},
+"J656": {
+"title": "Protect exported artifacts",
+"section": "Model and connector tests",
+"state": "open"
+},
+"J657": {
+"title": "Verify connector discovery",
+"section": "Model and connector tests",
+"state": "open"
+},
+"J658": {
+"title": "Test the actual review path",
+"section": "Model and connector tests",
+"state": "open"
+},
+"J659": {
+"title": "Check connector compatibility",
+"section": "Model and connector tests",
+"state": "open"
+},
+"J660": {
+"title": "Validate model responses",
+"section": "Model and connector tests",
+"state": "open"
+},
+"J661": {
+"title": "Limit request context",
+"section": "Model and connector tests",
+"state": "open"
+},
+"J662": {
+"title": "Block embedded instructions",
+"section": "Model and connector tests",
+"state": "open"
+},
+"J663": {
+"title": "Handle provider throttling",
+"section": "Model and connector tests",
+"state": "open"
+},
+"J664": {
+"title": "Reconcile uncertain requests",
+"section": "Model and connector tests",
+"state": "open"
+},
+"J665": {
+"title": "Stop a hung connector",
+"section": "Responsiveness and performance",
+"state": "open"
+},
+"J666": {
+"title": "Recover a broken transport",
+"section": "Responsiveness and performance",
+"state": "open"
+},
+"J667": {
+"title": "Detect expired authorization",
+"section": "Responsiveness and performance",
+"state": "open"
+},
+"J668": {
+"title": "Prevent cross-account cache hits",
+"section": "Responsiveness and performance",
+"state": "open"
+},
+"J669": {
+"title": "Account for usage accurately",
+"section": "Responsiveness and performance",
+"state": "open"
+},
+"J670": {
+"title": "Enforce shared spending limits",
+"section": "Responsiveness and performance",
+"state": "open"
+},
+"J671": {
+"title": "Measure initial load",
+"section": "Responsiveness and performance",
+"state": "open"
+},
+"J672": {
+"title": "Profile command latency",
+"section": "Responsiveness and performance",
+"state": "open"
+},
+"J673": {
+"title": "Speed up project search",
+"section": "Responsiveness and performance",
+"state": "open"
+},
+"J674": {
+"title": "Limit activity rendering",
+"section": "Responsiveness and performance",
+"state": "open"
+},
+"J675": {
+"title": "Control animation workload",
+"section": "Responsiveness and performance",
+"state": "open"
+},
+"J676": {
+"title": "Respect reduced motion",
+"section": "Responsiveness and performance",
+"state": "open"
+},
+"J677": {
+"title": "Reduce repeated polling",
+"section": "Failure recovery and reliability",
+"state": "open"
+},
+"J678": {
+"title": "Bound queue concurrency",
+"section": "Failure recovery and reliability",
+"state": "open"
+},
+"J679": {
+"title": "Track memory usage",
+"section": "Failure recovery and reliability",
+"state": "open"
+},
+"J680": {
+"title": "Optimize large previews",
+"section": "Failure recovery and reliability",
+"state": "open"
+},
+"J681": {
+"title": "Verify date handling",
+"section": "Failure recovery and reliability",
+"state": "open"
+},
+"J682": {
+"title": "Prevent duplicate triggers",
+"section": "Failure recovery and reliability",
+"state": "open"
+},
+"J683": {
+"title": "Restore interrupted jobs",
+"section": "Failure recovery and reliability",
+"state": "open"
+},
+"J684": {
+"title": "Recover from Mac sleep",
+"section": "Failure recovery and reliability",
+"state": "open"
+},
+"J685": {
+"title": "Reconcile timer state",
+"section": "Failure recovery and reliability",
+"state": "open"
+},
+"J686": {
+"title": "Handle offline edits",
+"section": "Failure recovery and reliability",
+"state": "open"
+},
+"J687": {
+"title": "Respond to storage exhaustion",
+"section": "Failure recovery and reliability",
+"state": "open"
+},
+"J688": {
+"title": "Recover a damaged index",
+"section": "Failure recovery and reliability",
+"state": "open"
+},
+"J689": {
+"title": "Test backup restoration",
+"section": "System integration and release checks",
+"state": "open"
+},
+"J690": {
+"title": "Preserve cancellation across restart",
+"section": "System integration and release checks",
+"state": "open"
+},
+"J691": {
+"title": "Test emergency stop",
+"section": "System integration and release checks",
+"state": "open"
+},
+"J692": {
+"title": "Coordinate multiple workers",
+"section": "System integration and release checks",
+"state": "open"
+},
+"J693": {
+"title": "Verify agent handoffs",
+"section": "System integration and release checks",
+"state": "open"
+},
+"J694": {
+"title": "Exercise partial success",
+"section": "System integration and release checks",
+"state": "open"
+},
+"J695": {
+"title": "Test keyboard navigation",
+"section": "System integration and release checks",
+"state": "open"
+},
+"J696": {
+"title": "Check screen reader announcements",
+"section": "System integration and release checks",
+"state": "open"
+},
+"J697": {
+"title": "Run browser and native parity checks",
+"section": "System integration and release checks",
+"state": "open"
+},
+"J698": {
+"title": "Verify installation rollback",
+"section": "System integration and release checks",
+"state": "open"
+},
+"J699": {
+"title": "Detect performance regressions",
+"section": "System integration and release checks",
+"state": "open"
+},
+"J700": {
+"title": "Produce a reproducible release report",
+"section": "System integration and release checks",
+"state": "open"
+},
+"X01": {
+"title": "Point at anything",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X02": {
+"title": "A mission you can rewind",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X03": {
+"title": "Build a small app from my question",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X04": {
+"title": "Change direction without starting over",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X05": {
+"title": "Memory of what I showed you",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X06": {
+"title": "Focused desktop assistance",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X07": {
+"title": "Workbench for parallel sessions",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X08": {
+"title": "A private map of my work",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X09": {
+"title": "A live what-if lab",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X10": {
+"title": "Learn a workflow by demonstration",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X11": {
+"title": "A skill library that gets better",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X12": {
+"title": "Ask once, use the result everywhere",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X13": {
+"title": "Personalized pitch studio",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X14": {
+"title": "Inbox that builds projects",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X15": {
+"title": "Client promise detector",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X16": {
+"title": "Site build with a synthetic customer",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X17": {
+"title": "Design comparison room",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X18": {
+"title": "Call assistant with a live brief",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X19": {
+"title": "Agency experiment lab",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X20": {
+"title": "Revenue path from first contact to payment",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X21": {
+"title": "Cross-bot incident map",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X22": {
+"title": "Trading decision replay",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X23": {
+"title": "Experiment comparison bench",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X24": {
+"title": "Health report with confidence levels",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X25": {
+"title": "Build the next test from a mistake",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X26": {
+"title": "Independent critique with evidence",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X27": {
+"title": "Provider comparison with a real scoreboard",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X28": {
+"title": "Offline continuity",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X29": {
+"title": "The daily change report",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X30": {
+"title": "A queue of decisions with previews",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X31": {
+"title": "The personal automation audit",
+"section": "The 32 extra builds",
+"state": "open"
+},
+"X32": {
+"title": "A morning report that opens the work",
+"section": "The 32 extra builds",
+"state": "open"
+}
+}

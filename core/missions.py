@@ -178,11 +178,11 @@ def story(m):
 
 
 # ---- speaking up by itself
-FAR = []                                                                    # FAR: other ways to reach him (his phone): f(text, urgent, ref)
+FAR, HUSH = [], []                                                                    # FAR: other ways to reach him (his phone): f(text, urgent, ref). HUSH: other reasons to stay quiet: f(now)
 def quiet(now=None):
-    """is it a time for real alarms only? His quiet hours, or a focus session"""
+    """is it a time for real alarms only? His quiet hours, a focus session, or a meeting (core/tools_voice.py)"""
     q, t = store.meta("quiet"), f"{dt.datetime.fromtimestamp(now or time.time()):%H:%M}"
-    return bool(q and (q["from"] <= t or t < q["to"] if q["from"] > q["to"] else q["from"] <= t < q["to"])) or bool(store.find("event", limit=1, what="focus", status="running"))
+    return bool(q and (q["from"] <= t or t < q["to"] if q["from"] > q["to"] else q["from"] <= t < q["to"])) or bool(store.find("event", limit=1, what="focus", status="running")) or any(f(now) for f in HUSH)
 def tell(text, ref=None, agent="jarvis", urgent=False, now=None):
     """say something nobody asked for: the page reads it aloud (log lines of level "tell"), the computer shows a notice. In quiet times it waits for the morning report, unless it is urgent"""
     hush = quiet(now) and not urgent; n = store.log(agent, text, ref=ref, level="held" if hush else "tell", urgent=urgent)

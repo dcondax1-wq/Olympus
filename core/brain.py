@@ -84,7 +84,7 @@ def claude(prompt, kind="quick", image=None, system=SYSTEM, model=None):
     """one question to the signed-in `claude` command: no files, no shell, no plugins, nothing saved; web search only for kind "web" / "deep" """
     path = claude_path()
     if not path: raise Refused(claude_ready(), "not_ready")
-    search = kind != "quick" and not image; t0 = time.time(); content = ([{"type": "image", "source": {"type": "base64", "media_type": image["mime"], "data": image["data"]}}] if image else []) + [{"type": "text", "text": prompt}]
+    search = kind != "quick" and not image; t0 = time.time(); content = [{"type": "image", "source": {"type": "base64", "media_type": i["mime"], "data": i["data"]}} for i in (image if isinstance(image, list) else [image] if image else [])] + [{"type": "text", "text": prompt}]
     cmd = [path, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--model", model if model in MODEL.values() or model == "haiku" else MODEL[kind], "--system-prompt", system, "--tools", "WebSearch" if search else "", "--safe-mode", "--strict-mcp-config", "--no-session-persistence", "--permission-prompts", "none"] + (["--allowedTools", "WebSearch"] if search else [])
     env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX")}      # a paid key lying around is never used: only his plan
     with _two, tempfile.TemporaryDirectory() as empty:
@@ -162,7 +162,7 @@ def ask(question, agent="jarvis", context=None):
     kind = c.get("kind") or ("deep" if DEEP.search(q) or len(q) > 400 else "web" if WEB.search(q) else "quick")
     if kind not in LIMIT: raise Refused("kind is quick, web or deep.", "bad_input")
     past = [h for h in PAST.get(agent, []) if t0 - h[2] < 1800]                    # only what an AI already said this half hour: his own numbers never ride along with the next question
-    size = {"quick": "Answer in at most 90 words.", "web": "Search the web first, then answer in at most 130 words and link the pages you used.", "deep": "Think it through. At most 350 words. Search the web only if a fact may have changed."}[kind]
+    from . import tools_voice; size = {"quick": "Answer in at most 90 words.", "web": "Search the web first, then answer in at most 130 words and link the pages you used.", "deep": "Think it through. At most 350 words. Search the web only if a fact may have changed."}[kind] + tools_voice.tongue(q)
     p = store.clean("\n".join([f"Today is {datetime.date.today():%A, %B %d, %Y}. {size}"] + [f"<data>Earlier he asked: {a[:400]}\nYou said: {b[:900]}</data>" for a, b, _ in past] + ([f"<data>{str(c['data'])[:30000].replace('</data>', '')}</data>"] if c.get("data") else []) + ([f"This is a picture of his screen or a photo. Say first what it shows in one plain sentence, then answer. If something is too small to read, say so. Never repeat a password, a code or a full account number."] if img else []) + [f"His question: {q}"]))
     spend(); tried = []
     for name, go in ([("phone", phone)] if phone else [("claude", claude), ("gpt", gpt)] if not who or who[1].lower() == "claude" else [("gpt", gpt), ("claude", claude)]):
