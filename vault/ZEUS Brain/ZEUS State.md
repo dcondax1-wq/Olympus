@@ -27,6 +27,7 @@ docs/BOARD.md). 2. Read this file. 3. Answer owner notes with `python tools/boar
 The list lives in `tools/web_public/business/decisions.json` (todo); Home shows the same one.
 
 ## Next for Claude
+0. **When the PC runs:** the NQ/ES bars stop Mon 12-28 ~04:00 ET (Mon's session and all of Tue are missing). Check whether the bot back-fills them by itself; if not they come from EXPORT_ALL. The paper desk has 0 counted days until then. The site was published 11 times on UTC 12-30 (the last with --owner-asked): the videos page's new part goes out with the first publish after 7 PM ET.
 1. PC is back: `python3 tools/run_everything.py`; land `night-1228-bot-ready` (after hours, flat, his yes on the practice first). Booking at the accounts' own fills: branch `night-1229-booking` (red-teamed 12-29: safe; lands only after hours, flat, with test_combo_50k run to its end).
 2. **Books B and C passed the old years (12-29 evening, `research/oldyears29/RESULT.md`).** Next: practice version of all three rules in the bot (branch `night-1229-book-lane`, on top of `night-1228-bot-ready`; Sim only, off by default), red-team, land when the PC is back, flat, after hours. Real account only on his words. Then: the video answers when he pastes them (`research/lit/taught/PREREG_VIDEOS.md`), on repaired prices.
 3. Night team 1 (trading research + the Agency page): the runner chat reports at 06:00 ET and lands after 05:00 ET.
