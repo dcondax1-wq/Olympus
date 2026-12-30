@@ -73,7 +73,8 @@ def site_look(ctx, client=""):
 def time_block(ctx, title, minutes=60, day=""):
     A._need_calendar(); title = re.sub(r"^(?:the|my) ", "", title); title = title[0].upper() + title[1:]; w = clock.at(day, A._now()) if day else None; lo, hi = (w.start.timestamp(), (w.end or w.start + dt.timedelta(1)).timestamp()) if w else (0, 9e15); n = max(7, round((hi - time.time()) / 86400) + 2) if w else 7; cut = lambda m: [(max(a, lo), min(b, hi)) for a, b in A.free(m, n) if min(b, hi) - max(a, lo) >= m * 60]; F = cut(minutes)
     if not F: G = max(((b - a) / 60, a) for a, b in cut(15)) if cut(15) else None; return {"say": f"There is no free {clock.length(minutes)} {day or 'in the next 7 days'}, so I prepared nothing." + (f" The longest gap is {clock.length(G[0])}, {clock.say(G[1])}." if G else ""), "free": [], "none": True}
-    out = tools.TOOLS["event_plan"]["fn"](ctx, title, A._iso(F[0][0]), minutes); return {**out, "say": f"{title}: {clock.say(F[0][0])}, {clock.length(minutes)}. That time is free. Add it with one tap.", "start": A._iso(F[0][0]), "record": store.get(out["draft"])}
+    from .tools_prefer import pick
+    t, why = pick(F, minutes, title); out = tools.TOOLS["event_plan"]["fn"](ctx, title, A._iso(t), minutes); return {**out, "say": f"{title}: {clock.say(t)}, {clock.length(minutes)}. That time is free{', ' + why if why else ''}. Add it with one tap.", "why": why, "start": A._iso(t), "record": store.get(out["draft"])}
 
 
 @tool("time_say", "Say which exact day and hour that is, here and at home", PLAN, "read", {"at": T}, need=["at"])

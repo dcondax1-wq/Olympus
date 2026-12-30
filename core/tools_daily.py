@@ -196,6 +196,7 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (rf"(?:do|will|should) i (?:need|take|bring|want)(?: an?| my)? (?:umbrella|rain ?coat|rain jacket)(?: {D_})?{IN}", "weather", {"umbrella": True}),
     (rf"(?:is it|will it|is it going to|does it|will there be)(?: be)? ?(?:rain(?:ing|y)?|snow(?:ing|y)?|cold|hot|warm|sunny|windy|wet)(?: {D_})?{IN}(?: (?P<day2>today|tomorrow|tonight))?", "weather", {}),
     (rf"how (?:cold|warm|hot) (?:is it|will it be|is it going to be)(?: {D_})?{IN}", "weather", {}),
+    (r"(?:so )?what (?:needs|wants|requires) (?:my|our) attention(?: (?:right now|now|today|first|most))?|(?:does |is there )?anything (?:that )?(?:needs? (?:me|my attention)|i (?:need|have) to (?:know|do|look at|decide))(?: (?:right now|now|today))?|what(?:'s| is) urgent(?: (?:now|today))?|what do i (?:need|have) to (?:know|look at|decide)(?: (?:now|today))?", "attention", {}),
     (r"(?:which|what) clients? (?:need|needs|want|wants) (?:my |some )?(?:attention|me|help|something)(?: today| now| most)?|who needs (?:me|my attention)(?: today| now)?|(?:is )?any(?:one|body) waiting (?:for|on) me", "clients_attention", {}),
     (r"(?:which|what) (?:leads?|businesses|prospects) (?:should|do|can) i (?:have to |need to )?call(?: today| now| next| first)?|(?:who|show me who) to (?:cold ?)?call(?: today)?|(?:give|show) me (?:my |the |a |today'?s )?call list", "leads_call", {}),
     (r"(?:call|ring|dial) (?:the |my )?next (?:lead|prospect|business|one on the list)|(?:who is|who's) (?:the )?next (?:lead|to call)", "leads_call", {"next": True}),
@@ -221,3 +222,26 @@ def wanted(text):
     if not m or not any(m["who"].lower() in (str(c.get("name")).lower(), str(c.get("name")).lower().split(" ")[0]) for c in store.find("contact", scope="real", limit=5000)): return None
     return "wish_note", {"who": m["who"], "what": m["what"]}
 tools.LATE[:] = [f for f in tools.LATE if f.__name__ != "wanted"] + [wanted]
+
+
+# ------------------------------------------------------------------ what needs him, from everywhere, and what could not be looked at
+@tool("attention", "What needs your attention: calendar, tasks, FRIDAY's alerts and EDITH's work together, each with its source; what could not be read is named", PLAN, "read", {})
+def attention(ctx):
+    from . import tools_accounts as A, tools_org as O
+    now = time.time(); I = O.inbox(); mark = lambda i: "FRIDAY" if i["kind"] == "incident" or i["room"] == "trading" else "EDITH" if i["room"] == "agency" and i["kind"] != "task" else "Yes or no" if i["kind"] == "approval" else "Calendar" if i["kind"] == "event" else "Tasks"; R, gaps = [], []
+    for i in I:
+        if i["kind"] == "event" or not i["today"] and not i["late"] and not (i["due"] and C.epoch(i["due"]) < now + 2 * DAY): continue
+        late = i.get("late"); R.append((0 if i["kind"] == "approval" else 1 if late else 2 if i["kind"] == "incident" else 3 if i["today"] else 6, {"id": i["id"], "kind": i["kind"], "title": i["title"], "source": mark(i), "why": "waits for your yes" if i["kind"] == "approval" else f"was due {i['when']}" if late else "is still open" if i["kind"] == "incident" else "is ready for you" if i["kind"] == "draft" else f"due {i['when']}" if i["when"] else i["next"], "owner": i["owner"], "open": i["open"]}))
+    for t in sorted(store.find("thread", scope="real", state="needs you", limit=5000), key=lambda t: t["last"]["at"])[:50]:
+        if not any(x["id"] == t["id"] or t["id"] in str(store.get(x["id"]).get("source")) for _, x in R): R.append((2, {"id": t["id"], "kind": "thread", "title": t["title"], "source": "EDITH" if "agency" in str(t.get("box") or "agency") else "Mail", "why": f"{t['msgs'][-1].get('name') or t['msgs'][-1].get('from') or 'somebody'} waits for an answer", "owner": "you", "open": ""}))
+    for m in store.find("mission", scope="real", status="waiting", limit=50): s = next((s for s in m["steps"] if s["status"] == "waiting"), {}); R.append((1, {"id": m["id"], "kind": "mission", "title": m["title"], "source": m["agent"].upper(), "why": f"stands still at \"{s.get('say') or s.get('tool') or 'a step'}\" until you answer", "owner": "you", "open": ""})) if not any(x["kind"] == "approval" and m["id"] in str(store.get(x["id"]).get("mission")) for _, x in R) else None
+    try: note = A._need_calendar(); E_ = [e for e in A.between(dt.datetime.now().astimezone(), dt.datetime.now().astimezone() + dt.timedelta(hours=12)) if not e["day"]]; gaps += [note.strip()] if note else []
+    except Refused: E_ = []; gaps.append("No calendar is connected, so I do not know your appointments.")
+    for a, b in zip(E_, E_[1:]):
+        if b["at"] < (C.epoch(a["end"]) or a["at"]): R.append((1, {"id": b["id"], "kind": "event", "title": f"{a['title']} and {b['title']}", "source": "Calendar", "why": "are at the same time", "owner": "you", "open": ""}))
+    for e in E_[:1]: R.append((2 if e["at"] < now + 2 * 3600 else 5, {"id": e["id"], "kind": "event", "title": e["title"], "source": "Calendar", "why": f"starts {clock.say(e['at'])}", "owner": "you", "open": ""}))
+    if not store.find("thread", limit=1) and not any(r["id"].startswith("gmail") and r["state"] == "verified" for r in C.rows()): gaps.append("No mailbox is read here, so unanswered mail is not in this.")
+    if not store.find("trade_event", limit=1) and not store.find("incident", limit=1): gaps.append("FRIDAY has no trading record yet.")
+    gaps += [f"{r['name']} could not be read: {r['why'].rstrip('.')}." for r in C.rows() if r["state"] in ("expired", "error")][:2]
+    L = [x for _, x in sorted(R, key=lambda y: y[0])]; by = {}; [by.setdefault(x["source"], []).append(x["title"]) for x in L]
+    return {"say": (f"{n_(len(L), 'thing needs', 'things need')} you. " + " ".join(f"{i}. {x['title']}: {x['why']} ({x['source']})." for i, x in enumerate(L[:4], 1)) + (f" And {len(L) - 4} more." if len(L) > 4 else "") if L else "Nothing needs you right now, as far as I can see.") + "".join(f" {g}" for g in gaps), "needs": L, "from": by, "gaps": gaps, "items": [r for x in L[:12] if (r := store.get(x["id"]))], "rows": [[x["source"], x["title"], x["why"]] for x in L[:12]]}

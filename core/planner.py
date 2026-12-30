@@ -209,7 +209,7 @@ TIME = ("due", "start", "when", "at", "day", "to")
 def fix(text):
     """a correction of the last thing -> (tool, args, the entry it corrects) or None"""
     m = FIX.match(text)
-    if not m: return None
+    if not m or re.search(r"\bi (?:now )?(?:prefer|like)\b", text, re.I) and any((f(text) or [""])[0] == "prefer" for f in tools.LATE): return None                    # "no, I prefer calls in the morning" is a wish for good
     new, t = (m["a"] or m["b"] or m["c"]).strip(), context.talk(); last = next((d for d in t["did"] if time.time() - d["at"] < context.KEEP and d["tool"] in tools.TOOLS), None)
     if t["ask"] and t["ask"].get("tool"): last = {**t["ask"], "open": True}
     if not last: return None
@@ -230,6 +230,7 @@ def fresh(P, new, text):
 
 # ------------------------------------------------------------------ the one door
 WHOLE = {"plan_show", "mission_for", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change"}                                  # they take a whole command as their own words
+TO_DO = re.compile(r"^(?:start|create|make|begin|set up|open|run|launch)(?: me)? (?:a |an |another |one )?(?:new )?(?:mission|job) (?:to|that will|where you|:) *(?=\w+ \w)", re.I)                    # "start a mission to prepare the call" is "prepare the call"
 GO_ON = re.compile(r"^(?:continue|go on with|carry on with|pick up)(?: (?:that|the|this|my|last|friday'?s?|edith'?s?|jarvis'?s?))* mission(?: (?:about|called) (?P<name>.+?))?(?:(?:[,:]| and(?: then)?| then) ?(?P<rest>.+))?[.!]?$", re.I)
 NAMES = re.compile(r"^(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)\b[,:]? (?=\S)", re.I)
 HAND = re.compile(r"^(?:please |can you |could you )?(?:tell|ask|have|let|get|make) (friday|edith|jarvis) (?:to )?(?P<what>(?:what|how|which|why|check|draft|write|find|look|make|show|read|prepare|send|run|start|stop|tell|give|list|open|add|plan|build|see|explain|compare|keep|watch|do|work|go|pause|do)\b.+)$", re.I)
@@ -299,7 +300,7 @@ def route(agent, text):
         if re.match(r"^(?:go again|start again|release the stop|resume (?:all|everything)|go on)[.!]?$", tools.POLITE.sub("", text), re.I): return server.post("stop", {"on": False}) | {"say": "Going again."}, None
         return {"ok": False, "kind": "stopped", "say": "Everything is stopped. Say \"go again\" when I may work."}, None
     if go := GO_ON.match(tools.POLITE.sub("", text)): return go_on(agent, go["name"], go["rest"]), None
-    t = plain(UNSENT.sub("", tools.POLITE.sub("", text)))
+    t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", text))))
     if not re.search(r"\w", t): return {"ok": True, "say": tools_small.here(agent), "route": "this computer"}, None                  # only a name, or only a please
     if h := tools_protocol.called(t): return run(*h, agent)                                                                 # the name of a protocol, or a word about something that runs by itself
     if f := fix(t):
@@ -326,7 +327,7 @@ AFTER = []                                                               # who w
 def can(text):
     """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done"""
     from . import tools_protocol
-    t = plain(UNSENT.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000]))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not tools.match(t, late=False))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text) or HAND.match(text))}
+    t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000])))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not tools.match(t, late=False))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text) or HAND.match(text))}
 
 
 def say(agent, text):

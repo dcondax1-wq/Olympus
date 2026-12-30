@@ -80,6 +80,7 @@ def pointed(q, kinds=()):
     if kinds == ("project",) and nth is None and project(): return [project()]
     if nth and nth != "next":
         L = next((x for x in t["lists"] if any(fits(y, kinds) for y in x)), []); L = [x for x in L if fits(x, kinds) or loose]; i = NTH.index(nth) if nth in NTH else -1 if nth == "last" else 1 if nth == "other" else int(re.match(r"\d+", nth)[0]) - 1
+        if i == 0 and len(t["things"]) == 1 and fits(t["things"][0], kinds): L = t["things"]                 # the last answer held one thing: that is the first one
         if not L: return None if m["noun"] and not loose else []
         if not -1 <= i < len(L): raise Refused(f"The last list has {len(L)}.", "bad_input")
         r = record(L[i])
