@@ -534,8 +534,9 @@ def lint(path=PINE):
             if not code.startswith(" ") or "barstate.isconfirmed" not in top:
                 probs.append(f"line {no}: alert() not under a barstate.isconfirmed gate")
     n_sec = src.count("request.security(")
+    n_fn = len(re.findall(r'^[a-zA-Z_][a-zA-Z_0-9]*\(.*\)\s*=>', src, re.M))
     notes.append(f"{len(lines)} lines, {n_sec} request.security calls (limit 40), "
-                 f"{len(re.findall(r'^[a-zA-Z_][a-zA-Z_0-9]*\(.*\)\s*=>', src, re.M))} functions")
+                 f"{n_fn} functions")
     if n_sec > 40:
         probs.append("more than 40 request.security calls")
     plots = len(re.findall(r"^\s*(plot|plotshape|plotchar|bgcolor|fill|hline)\(", src, re.M))

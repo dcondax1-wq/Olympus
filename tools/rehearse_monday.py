@@ -423,7 +423,7 @@ def show(r):
     print(f"\n[{'ok' if r.get('ok') else 'BAD'}] {r['name']} ({r.get('words')}): {n} of 5 kept alive, {len(r['strategy_entries'])} strategy trades, most open at once {r['most_open']}, "
           f"open at the end {r['open_end'] or 'none'}" + (f", errors {r['errors']}" if r["errors"] else ""))
     for k, x in r["rows"].items():
-        print(f"   {NAME[k]:<18} {'OK ' + str(x['in']) + '-' + str(x['out']) + f' ${x['usd']}' if x['filled'] else 'NO  phase ' + str(x['phase']) + ' ' + str(x['error'] or '')[:70]}"
+        print(f"""   {NAME[k]:<18} {'OK ' + str(x['in']) + '-' + str(x['out']) + f' ${x["usd"]}' if x['filled'] else 'NO  phase ' + str(x['phase']) + ' ' + str(x['error'] or '')[:70]}"""
               + ("" if x["filled"] else f"  told him: {'by hand' if k in r['by_hand'] else 'yes' if x['told'] else 'NO'}"))
 
 

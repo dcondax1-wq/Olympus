@@ -107,7 +107,7 @@ def flood(b, T, var):
         P["week"] = '<section class="week"><h2>Pipes don\'t wait for Monday. You don\'t have to.</h2><ol>' + "".join(f"<li><b>{d}</b><span>{'<br>'.join(t(a) + ' to ' + t(z) for a, z in w)}</span></li>" for d, w in zip(("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), wk)) + "</ol><p>Hours as listed. If you can hear water, call. If it can wait, we will say so.</p></section>"
     P["call"] = f'<section class="call-us" id="call"><h2>{E(b.get("last") or "Tell us what the water is doing.")}</h2><a class="num" href="{tel}">{ph}</a><div class="in"><p>{n}, {E(b["town"])}{", " + E(b["state"]) if b.get("state") else ""}.<br>The address and the license number go here.</p>{LK.hours(b)}</div><i class="duck" aria-hidden="true"></i></section>'
     body = "".join(P.get(k, "") for k in v["order"])
-    css = f".body{{background-image:url({K}valve.webp)}}.flood .wheel{{background-image:url({K}{v['wimg']}.webp)}}.duck{{background-image:url({K}{v.get("things", "float")}.webp)}}:root{{--h1w:{min(13, 92 / one / v['per']):.1f}vw;--h1p:{min(27, 92 / ln / v['per']):.1f}vw}}"
+    css = f".body{{background-image:url({K}valve.webp)}}.flood .wheel{{background-image:url({K}{v['wimg']}.webp)}}.duck{{background-image:url({K}{v.get('things', 'float')}.webp)}}:root{{--h1w:{min(13, 92 / one / v['per']):.1f}vw;--h1p:{min(27, 92 / ln / v['per']):.1f}vw}}"
     js = f'<script type="module" src="{K}water.js"></script><script type="module" src="{K}page.js"></script>'
     return v["css"] + css, hero, body, js, v["d"], v["t"], pre, v["css"].split("--wall:")[1].split(";")[0]
 

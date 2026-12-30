@@ -172,7 +172,7 @@ def sheet(rows: list, fx: dict, me: dict, registry: dict | None) -> str:
         q = urllib.parse.quote_plus(f"{L['name']} {L.get('town') or ''} MD")
         say, chk, _ = opener(L, k, me)
         site = f"<a class=btn2 href=\"{esc(L['website'])}\" rel=\"noopener noreferrer\" target=_blank>Their website</a>" if L.get("website") else ""
-        cards.append(f"<article><h2>{esc(L['name'])}</h2><p class=m>{esc(L.get('town'))} \u00b7 {'in town' if L['miles'] < 1.5 else f"{L['miles']:.0f} miles"} \u00b7 {esc(SITE_WORD[L['site']])}</p>"
+        cards.append(f"""<article><h2>{esc(L['name'])}</h2><p class=m>{esc(L.get('town'))} \u00b7 {'in town' if L['miles'] < 1.5 else f"{L['miles']:.0f} miles"} \u00b7 {esc(SITE_WORD[L['site']])}</p>"""
                      f"<a class=btn2 href=\"https://www.google.com/maps/search/?api=1&amp;query={q}\" rel=\"noopener noreferrer\" target=_blank>1. Look on Google Maps</a>{site}"
                      f"<a class=btn href=\"tel:+1{esc(L['phone10'])}\">2. Call {esc(L['phone'])}</a>"
                      + (f"<details><summary>What to say</summary><pre>{esc(say)}</pre><p class=s>Check first: {esc(chk)}</p></details>" if say else "") + "</article>")

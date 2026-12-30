@@ -221,6 +221,7 @@ def page(c: Ctx, path, title, desc, body, towns, extra="", dialog=False):
     if c.prefix:
         seed["src"] = up + c.prefix + "showcase/brand.json"
     hid = lambda v: "" if v else " hidden"  # noqa: E731
+    seed_js = json.dumps(seed, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!doctype html>
 <html lang="en" data-theme="dark" data-scheme="dark">
 <head>
@@ -253,7 +254,7 @@ def page(c: Ctx, path, title, desc, body, towns, extra="", dialog=False):
 {TRY if dialog else ""}<footer><div class="w"><a class="brand" href="{up}index.html">{MARK}<span data-b="name">{esc(c.name)}</span></a>
 <p>Websites and local marketing for small businesses in Maryland. <span data-b="waiting"{hid(not (c.phone or c.email))}>We are not open yet. Phone and email come soon.</span></p>
 <nav aria-label="Footer"><a data-b="phone" href="{'tel:' + c.t if c.t else '#'}"{hid(c.phone)}>{esc(c.phone)}</a><a data-b="email" href="{'mailto:' + esc(c.email) if c.email else '#'}"{hid(c.email)}>{esc(c.email)}</a>{"".join(f'<a href="{up}{h}">{esc(t)}</a>' for h, t in NAV)}<a href="{up}areas/index.html">Towns</a><a href="{up}privacy.html">Privacy</a></nav></div></footer>
-<script type="application/json" id="brand">{json.dumps(seed, ensure_ascii=False).replace("</", "<\\/")}</script>
+<script type="application/json" id="brand">{seed_js}</script>
 <script src="{up}{c.u('site.js')}" defer></script>
 </body>
 </html>
@@ -514,6 +515,7 @@ def pitch_files(cfg=None):
     card = lambda k, n: next(({"id": ids[x][0], "label": ids[x][1], "line": ids[x][2], "pic": ids[x][3]} for x in (*k.split(), *TRADE_DEMO[n]) if x in ids), None)  # noqa: E731
     data = {"niche": {n: {"wants": TRADE[n][2], "why": WHY[n]} for n in TRADE}, "kind": {w: {"n": n, "demo": card(k, n)} for w, n, k in KINDS}}
     first = next(iter(ids.values()))
+    trades_js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     body = f"""<section class="hero" aria-labelledby="h1"><canvas data-src="../launch/{c.u('street.js')}" role="img" aria-label="A street of small shops at dusk, with this business in the middle, its lights on."></canvas>
 <div class="w words"><h1 id="h1"><span id="who">Your</span> lights are on.</h1>
 <div><p class="lede">This is how it could feel to find you. Below: what your customers look for, a site to try, and the price.</p>
@@ -527,7 +529,7 @@ def pitch_files(cfg=None):
 <tr><th scope="row">{esc(ce['name'])}<span class="tag">site, Google listing, reviews</span></th><td>{usd(ce['setup'])}</td><td>{usd(ce['monthly'])}</td></tr></tbody></table></div></section>
 <section style="padding-top:0"><div class="w two"><div class="head"><h2>Fair questions</h2></div>{qa([faqs(c)[i] for i in (0, 4, 6, 8)])}</div></section>
 {start(h="Shall we make yours?", p="Two fields and your own mail app. If you don't like the sample, tell us and it is gone.")}
-<script type="application/json" id="trades">{json.dumps(data, ensure_ascii=False).replace("</", "<\\/")}</script>"""
+<script type="application/json" id="trades">{trades_js}</script>"""
     t = page(c, "pitch.html", f"Your lights are on | {c.name}", "What your customers look for first, a sample site to try, and the price.", body, {}, dialog=True)
     opts = "".join(f'<option value="{esc(w)}">{esc("Heating and air" if w == "hvac" else w.capitalize())}</option>' for w, _n, _k in KINDS)
     m = head("Make a page with their name on it.", "For you, not for clients. Type the business, copy the link, send it to someone who said \"send it\".") + f"""
