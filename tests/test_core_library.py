@@ -65,7 +65,10 @@ class Library(unittest.TestCase):
         for x in (f'library_video: "{lib(7)}"', W + lib(7), "Channel 0", "Creative Commons Attribution", "ask for $500 before", "Not checked"): self.assertIn(x, t)
         for x in ("<img", "[[Claude"): self.assertNotIn(x, t)
         self.assertIn("How to price a small website", (self.root / L.INDEX).read_text("utf-8")); self.assertEqual("there", V.rows()[0]["status"]); self.assertEqual([], [h for h in S["hits"] if "/no" in h])
-        r = self.go("library_find", about="price a website"); self.assertEqual(0, r["new"]); r = self.go("video_said", about="asking money before the website"); self.assertIn("$500", r["say"]); self.assertIn("not proof", r["say"]); L.said(self.root, 'x" OR (')
+        r = self.go("library_find", about="price a website"); self.assertEqual(0, r["new"]); r = self.go("video_said", about="asking money before the website"); self.assertIn("$500", r["say"]); self.assertIn("not proof", r["say"]); L.said(self.root, 'x" OR ('); L.search('x" OR (')
+        with L.db() as c:
+            for n, t in enumerate(('Call of Duty Cold War gameplay', 'Cold brew at home and later we call mum', 'My cold calls to shops')): c.execute('insert into vid values(?,?,0,0,1,?,?,?,600)', (90000 + n, new(n), t, 'C', '')); c.execute('insert into look(rowid,title) values(?,?)', (90000 + n, t))
+        self.assertEqual({'My cold calls to shops', 'Cold calling shops for web design'}, {x['title'] for x in L.search('cold calling')})
     def test_one_queue_three_ways(self):
         L.read_file(0); r = self.go("video_add", links=f"{W}{lib(20)} {W}{new(1)}"); self.assertEqual((2, 1), (r["new"], r["library"])); self.assertIn("open library", r["say"]); G = {v["vid"]: v.get("gear") for v in V.rows()}; self.assertEqual({lib(20): "library", new(1): None}, G); self.assertEqual([new(1)], [v["vid"] for v in V.gemini(V.rows())])
         self.go("video_add", links=W + lib(21), subject="Chart reading"); self.assertEqual(2, len(V.gemini(V.rows())))                 # the picture matters: Google watches it

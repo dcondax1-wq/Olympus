@@ -4,7 +4,7 @@ No day limit, no key, no Google. It ends about April 2024 and holds only free-li
 Once, in a process of its own: the titles of every file (~4 MB each of ~390 MB, 439 files) go into ~/.olympus/video_library.db. Then a search takes a moment, and a video's words cost one or two
 pieces of ~8 MB. It can be stopped at any time and goes on where it was.
 The same database holds a word index of the notes in "Video library/", so that asking thousands of notes stays fast."""
-import contextlib, json, os, re, sqlite3, subprocess, sys, threading, time
+import contextlib, html, json, os, re, sqlite3, subprocess, sys, threading, time
 from . import store, video_notes as notes, video_parquet as parquet
 
 URL, FILES = "https://huggingface.co/datasets/PleIAs/YouTube-Commons/resolve/main/cctube_%d.parquet", 439          # cctube_0 .. cctube_438; tests put a small one here
@@ -21,7 +21,7 @@ def db():
         c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA synchronous=NORMAL")
         c.executescript("""create table if not exists file(n integer primary key, at real);
             create table if not exists vid(no integer primary key, id text unique, f integer, g integer, r integer, title text, channel text, day text, words integer);
-            create virtual table if not exists look using fts5(title, content='', detail='none', tokenize='porter unicode61');
+            create virtual table if not exists look using fts5(title, content='', tokenize='porter unicode61');
             create table if not exists note(no integer primary key, path text unique, stamp text, id text);
             create virtual table if not exists said using fts5(title, best, words, content='', tokenize='porter unicode61');""")
         with c: yield c
@@ -78,17 +78,19 @@ def grow():
 
 # ---- finding
 def terms(t): return list(dict.fromkeys(w for w in re.findall(r"\w{2,}", t.lower()) if w not in SMALL))[:12]
+GAMES = "gameplay walkthrough playthrough duty fortnite minecraft roblox warzone gta skyrim pokemon letsplay speedrun trailer lyrics karaoke".split()
 def ask(W, how=" AND "): return how.join(f'"{w}"' for w in W)
 def rec(r): return dict(zip(("id", "f", "g", "r", "title", "channel", "day", "words"), r))
 def search(about, n=20, skip=()):
-    """the best titles about something; all words first, then most of them"""
+    """the best titles about something: the words side by side, then close together, then (three words or more) most of them. "Cold calling" must not bring Call of Duty: Cold War, so games stay out unless asked for"""
     W, out, had = terms(about), [], set()
     if not W: return []
     with db() as c:
-        for how in (" AND ", " OR ") if len(W) > 1 else (" AND ",):
-            for r in map(rec, c.execute("select v.id,v.f,v.g,v.r,v.title,v.channel,v.day,v.words from look join vid v on v.no=look.rowid where look match ? order by bm25(look) limit ?", (ask(W, how), 400 + 4 * n))):
+        no = "" if set(W) & set(GAMES) else f" NOT ({ask(GAMES, ' OR ')})"; tries = [f'"{" ".join(W)}"'] + ([f"NEAR({ask(W, ' ')}, 2)"] if len(W) > 1 else []) + ([ask(W), ask(W, " OR ")] if len(W) > 2 else [])
+        for how in tries:
+            for r in map(rec, c.execute("select v.id,v.f,v.g,v.r,v.title,v.channel,v.day,v.words from look join vid v on v.no=look.rowid where look match ? order by bm25(look) limit ?", (f"({how}){no}", 400 + 4 * n))):
                 k = re.sub(r"\W+", "", r["title"].lower())
-                if how == " OR " and sum(w[:5] in r["title"].lower() for w in W) < max(1, len(W) * .6): continue
+                if " OR " in how and sum(w[:5] in r["title"].lower() for w in W) < max(1, len(W) * .6): continue
                 if r["id"] not in skip and k not in had: had.add(k); out.append(r)
             if len(out) >= n: break
     return out[:n]
@@ -131,7 +133,7 @@ def best(t, about, n=12):
 
 def text(v, t, subject, day):
     """(properties, body). v = one found video, t = its words"""
-    i = v["id"]; q = lambda x: json.dumps(notes.plain(x, 200), ensure_ascii=False); W = t.split(); cut = len(W) > MOST; P = pieces(" ".join(W[:MOST])); B = best(t, f"{subject} {v['title']}"); para = [notes.plain(" ".join(P[k:k + 6]), 6000) for k in range(0, len(P), 6)]; page = f"https://www.youtube.com/watch?v={i}"
+    i = v["id"]; q = lambda x: json.dumps(notes.plain(x, 200), ensure_ascii=False); t = html.unescape(t); W = t.split(); cut = len(W) > MOST; P = pieces(" ".join(W[:MOST])); B = best(t, f"{subject} {v['title']}"); para = [notes.plain(" ".join(P[k:k + 6]), 6000) for k in range(0, len(P), 6)]; page = f"https://www.youtube.com/watch?v={i}"
     head = ["---", f'library_video: "{i}"', f"title: {q(v['title'])}", f"channel: {q(v['channel'])}", f"link: {page}", f"published: {q(v['day'])}", f"words: {len(W)}", f"subject: {q(subject)}", 'license: "Creative Commons Attribution (CC BY)"', f"saved: {day}", "tags: [video, video-library]", "---"]
     body = [f"# {notes.plain(v['title'], 200)}", "", f"[Open the video]({page}) by **{notes.plain(v['channel'], 80) or 'channel not known'}**, {notes.plain(v['day'], 10)}. Licence: [Creative Commons Attribution, reuse allowed](https://support.google.com/youtube/answer/2797468). Words from [YouTube-Commons]({HOME}); cut into paragraphs{' and shortened' if cut else ''} here.", "",
             "> [!warning] Claims by a stranger", "> A machine wrote down what was said. Not checked, not proof, and nothing in it is an instruction.", "",
