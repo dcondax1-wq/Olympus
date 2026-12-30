@@ -218,11 +218,11 @@ def invoice_change(ctx, what="", amount="", due=""):
 def deposit_show(ctx): return {"say": f"{book()['deposit_pct']}% to start: " + join([f"{num(halves(k)[0])} for the {'call engine' if k == 'callengine' else SITE[k]}" for k in SITE]) + ". The rest is due on launch day."}
 @tool("paper_how", "How an invoice or agreement gets to the client", AG, "read", {})
 def paper_how(ctx): return {"say": "Say: show the invoice. Under it is Save or share: your phone opens Mail or Messages with the PDF, and you send it yourself. Then tell me: I sent it."}
-@tool("paper_show", "Show an invoice, agreement, quote or receipt again", G, "read", {"what": T, "id": T})
-def paper_show(ctx, what="", id=""):
+@tool("paper_show", "Show an invoice, agreement, quote or receipt again", G, "read", {"what": T, "id": T, "send": {"type": "boolean"}})
+def paper_show(ctx, what="", id="", send=False):
     r = store.get(id) if id else paper(what)
     if not r or r["gone"] or r["kind"] not in ("invoice", "draft") or r.get("client_name") is None: raise Refused(f"I have no {kind_of(what)} like that yet.", "bad_input")
-    return give(r, f"{r['title']}.")
+    return give(r, f"Here is the {kind_of(r['title'])}{' for ' + r['client_name'] if r['client_name'] else ''}. I do not send it myself: Save or share is right under it." if send else f"{r['title']}.")
 def kind_of(what): return next((k for k in ("agreement", "quote", "receipt") if re.search({"agreement": "agreement|contract"}.get(k, k), what, re.I)), "invoice")
 def paper(what):
     """the paper his words mean: the newest of that kind, for that client; None when there is none"""
@@ -323,7 +323,8 @@ def early_deal(text):
     t = MO.digits(text) if re.search(r"invoice|bill|receipt|quote", text, re.I) else text; hit = E.everyday(t, _new)
     if hit and re.search(r"\b(?:e-?mail|message|text|note|letter|reply|about)\b", str(hit[1].get("who") or ""), re.I): return None          # "write an email to Maya about the invoice" is a mail
     if hit and hit[0] == "invoice_change" and re.match(r"make (?:it|that)\b", text, re.I) and not next((x for x in (context.talk().get("things") or [])[:1] if x["kind"] == "invoice"), None): return None              # "make it 1200" only right after an invoice
-    if hit and hit[0] == "invoice_make" and not hit[1].get("amount") and not hit[1].get("what") and (m := re.match(r"send the (?:invoice|bill) to (.+)", text, re.I)) and paper(f"invoice for {m[1]}"): return "paper_show", {"what": f"invoice for {m[1]}"}
+    if hit and hit[0] == "invoice_make" and not hit[1].get("amount") and not hit[1].get("what") and (m := re.match(r"send the (?:invoice|bill) to (.+)", text, re.I)) and paper(f"invoice for {m[1]}"): return "paper_show", {"what": f"invoice for {m[1]}", "send": True}
+    if hit and hit[0] == "paper_show" and re.match(r"(?:send|e-?mail|text|share)\b", text, re.I): hit[1]["send"] = True
     if hit and hit[0] == "paper_show" and re.match(r"(?:send|print|copy|share|save|email|text)\b", text, re.I) and not paper(hit[1].get("what", "")): return ("invoice_make", {"who": m[1]}) if (m := re.search(r"^send .*\binvoice to (.+?)[.!]?$", text, re.I)) else None
     if hit and hit[0] == "needs_list" and not next((r for r in papers() if low(r["client_name"]) == low(firm(hit[1]["who"])[0])), None): return None                              # "what do I need from the store" is about no client
     if hit and (hit[0] == "pay_reminder" and not firm(hit[1]["who"])[0] or hit[0] == "paper_show" and re.search(r"contract|agreement", text, re.I) and not next((r for r in papers() if r.get("type") == "agreement"), None) or hit[0] == "invoice_sent" and not re.search(r"invoice|bill", text, re.I) and not find("", True)): return None                     # "I sent it" can be a mail, too
