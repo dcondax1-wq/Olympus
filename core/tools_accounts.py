@@ -150,7 +150,7 @@ def _need_calendar():
       hear=[r"(what'?s|what is|what do i have|show|read)( me)?( on)?( my)? (calendar|agenda|appointments|meetings|schedule)(?:( for| on)? (?P<day>(?:next |this )?(?:today|tomorrow|\w+day|week)|\d{4}-\d\d-\d\d))?", r"(appointments|meetings) (?P<day>today|tomorrow)", r"(?:show|read|what(?:'s| is))(?: me)? (?P<day>today|tomorrow|\w+day)'?s (?:schedule|calendar|agenda|meetings|appointments)"])
 def agenda_show(ctx, day=None, days=1):
     a = _day(day); days = 7 if "week" in (day or "") else days; ev = between(a, _day((a.date() + dt.timedelta(days)).isoformat())); at = _seen(); gone = missing()
-    return {"say": (f"{_n(len(ev), 'appointment')}. " + ". ".join(f"{'All day' if e['day'] else _say(e['at']).split(', ')[1]}: {e['title']}" for e in ev[:4]) + "." if ev else "Nothing on the calendar." if at else "No calendar is read here yet, so I do not know.") + (" No calendar has been read yet; this is only what is written down here." if ev and not at else "") + (f" {' and '.join(gone)} cannot be read right now, so something may be missing." if gone else ""), "events": ev, "read": at, "missing": gone}
+    return {"say": (f"{_n(len(ev), 'appointment')}. " + ". ".join(f"{'All day' if e['day'] else _say(e['at']).split(', ')[-1]}: {e['title']}" for e in ev[:4]) + "." if ev else "Nothing on the calendar." if at else "No calendar is read here yet, so I do not know.") + (" No calendar has been read yet; this is only what is written down here." if ev and not at else "") + (f" {' and '.join(gone)} cannot be read right now, so something may be missing." if gone else ""), "events": ev, "read": at, "missing": gone}
 
 
 def missing():
@@ -174,7 +174,7 @@ def free(minutes, days=7, start="09:00", end="18:00", weekend=False, gap=0, rule
 
 
 _iso = lambda t: dt.datetime.fromtimestamp(t).astimezone().isoformat(timespec="seconds")
-_say = lambda t: f"{(d := dt.datetime.fromtimestamp(t)):%A} {d.day} {d:%B}, {d.hour % 12 or 12}{d:%M}".replace(f"{d.hour % 12 or 12}{d:%M}", f"{d.hour % 12 or 12}:{d:%M} {'AM' if d.hour < 12 else 'PM'}")
+_say = lambda t: f"{(d := dt.datetime.fromtimestamp(t)):%A, %B} {d.day}, {d.hour % 12 or 12}{d:%M}".replace(f"{d.hour % 12 or 12}{d:%M}", f"{d.hour % 12 or 12}:{d:%M} {'AM' if d.hour < 12 else 'PM'}")
 
 
 @tool("free_find", "Find free times in the calendar", PLAN, "read", {"minutes": {"type": "integer", "minimum": 5, "maximum": 600}, "days": {"type": "integer", "minimum": 1, "maximum": 60}, "start": {}, "end": {}, "weekend": {"type": "boolean"}, "gap": {"type": "integer", "minimum": 0, "maximum": 120}}, need=["minutes"],

@@ -531,7 +531,7 @@ export function layout(v, width, measure) {
       line([[z, top], [z, y]], 'gray', 1, null, 'zero'); break;
     }
     case 'compare': {
-      const key = d.key; if (key) { let x = X; key.forEach((t, i) => { swatch(x, y + 9, i ? 'violet' : 'ice'); text(x + 15, y + 9, t, 12, 400, 'left', 'dim'); x += 15 + mw(t, 12) + 16; }); y += 24; }
+      const key = d.key; if (key) { let x = X; key.forEach((t, i) => { if (i && x + 15 + mw(t, 12) > R) { x = X; y += 18; } swatch(x, y + 9, i ? 'violet' : 'ice'); text(x + 15, y + 9, t, 12, 400, 'left', 'dim'); x += 15 + mw(t, 12) + 16; }); y += 24; }
       for (const x of d.items) { const v1 = f(x.value), t = x.also != null ? `${v1}, or ${f(x.also)}` : v.unit === '%' ? v1 : `${v1} of ${f(x.max)}${x.low ? ', tight' : ''}`, w = mw(t, 13, 600), at = (n) => Math.max(0, Math.min(1, n / x.max)) * IW; text(X, y + 12, fit(x.name, 13, 400, IW - w - 10), 13); text(R, y + 12, t, 13, 600, 'right');
         rect(X, y + 19, IW, 8, 4, 'track', 'whole'); rect(X, y + 19, at(x.value), 8, Math.min(4, at(x.value) / 2), x.low ? 'violet' : 'ice', 'part'); if (x.also != null) { rect(X, y + 29, at(x.also), 4, Math.min(2, at(x.also) / 2), 'violet', 'also'); y += 5; } y += 42; } y -= 8; break;
     }

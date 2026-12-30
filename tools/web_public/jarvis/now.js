@@ -178,7 +178,7 @@ export function createNow(opts) {
       return r;
     }).sort((x, y) => Object.keys(NAME).indexOf(x.key) - Object.keys(NAME).indexOf(y.key));
     W.acct = W.fresh && W.rows.some((r) => r.live);                       // the balances themselves are the PC's own, now
-    W.t0 = Math.max(0, ...W.rows.map((r) => r.t || 0)) || null;
+    W.t0 = Math.max(0, ...W.rows.map((r) => r.t || 0)) || null; W.heard = Math.max(W.t0 || 0, num(pc.heardT) || 0) || null;   // t0 = the day of the account numbers, heard = the PC's last sign of life: a stopped bot reports without balances
     W.week = arr(W.goals.week).filter((x) => isObj(x) && /^\d{4}-\d\d-\d\d$/.test(x.date) && x.date >= today).sort((x, y) => x.date.localeCompare(y.date));
     W.isOff = W.off.includes(today);
     /* 12-25: the 7-day clocks, by the day they run out ("5 accounts by Mon Dec 28" was every running clock; 2 are due that day). Source: the week
