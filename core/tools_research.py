@@ -291,14 +291,16 @@ def recheck_later(ctx, what="this report", when="next month"):
     if not d or d <= dt.date.today(): raise Refused("Say a day in the future.", "bad_input")
     S = [{"id": s["id"], "title": s["title"], "url": s["url"], "print": s.get("print", ""), "text": s.get("text", "")[:12000]} for s in (sources() if not b.get("links") else [x for u in b["links"] for x in store.find("source", url=u, limit=1)]) if s.get("url")]; r = store.put("recheck", {"title": f"Check again: {b['title']}", "of": b["id"], "rev_kept": b["rev"], "was": b.get("text", ""), "sources": S, "due": d.isoformat(), "status": "open"}, key=f"recheck:{b['id']}", by="owner"); store.link(r["id"], b["id"], "about")
     return {"say": f"On {day(d)} I read the {n_(len(S), 'source')} of \"{b['title']}\" again and tell you what changed. Today's version is kept.", "id": r["id"], "due": r["due"]}
+AFTER = None      # tools_flag2.restate: which findings of the report hang on a page that changed
 def recheck(r):
-    same, new, gone = [], [], []
+    same, new, gone, news = [], [], [], {}
     for s in r["sources"]:
         try: x = web.read(s["url"])
-        except Refused as e: gone.append((s["title"], str(e))); continue
+        except Refused as e: gone.append((s["title"], str(e))); news[s["url"]] = None; continue
         (gone.append((s["title"], f"error {x['status']}")) if not x["ok"] else same.append(s["title"]) if x["print"] == s["print"] else new.append((s["title"], next((l for l in x["text"].split("\n") if l not in s["text"] and len(l) > 12), ""))))
+        if not x["ok"] or x["print"] != s["print"]: news[s["url"]] = x["text"] if x["ok"] else None
     store.put("recheck", {"status": "done", "result": {"same": same, "changed": [t for t, _ in new], "gone": [t for t, _ in gone]}}, id=r["id"], by="jarvis"); t = r["title"].replace("Check again: ", "")
-    return {"say": f"I read the sources of \"{t}\" again: {len(same)} unchanged" + (f", {len(new)} changed" + "".join(f". {a}: \"{cut(l, 120)}\"" for a, l in new[:2]) if new else "") + (f". Gone: {', '.join(f'{a} ({w})' for a, w in gone[:3])}; what we read then is kept" if gone else "") + ". The old version of the report is untouched.", "same": same, "changed": [a for a, _ in new], "gone": [a for a, _ in gone], "id": r["id"]}
+    return {"say": f"I read the sources of \"{t}\" again: {len(same)} unchanged" + (f", {len(new)} changed" + "".join(f". {a}: \"{cut(l, 120)}\"" for a, l in new[:2]) if new else "") + (f". Gone: {', '.join(f'{a} ({w})' for a, w in gone[:3])}; what we read then is kept" if gone else "") + "." + (AFTER(r["of"], news) if AFTER and news else "") + " The old version of the report is untouched.", "same": same, "changed": [a for a, _ in new], "gone": [a for a, _ in gone], "id": r["id"]}
 @tool("recheck_now", "Read a report's sources again now", RS, "write", {"what": T}, hear=[r"(?:re-?check|check) (?P<what>(?:this|the|that|our) (?:report|research|brief|comparison)) (?:again )?now"])
 def recheck_now(ctx, what=""):
     r = next(iter(store.find("recheck", status="open", limit=1)), None)

@@ -31,7 +31,7 @@ def http(url, key=None, form=None, timeout=20):
             with _web.open(q, timeout=timeout) as r: return json.loads(r.read() or b"{}")
         except urllib.error.HTTPError as e:
             e.body = e.read(20000).decode("utf-8", "replace"); after = str(e.headers.get("Retry-After") or "")
-            if wait is None or not (e.code in (429, 500, 502, 503, 504) or e.code == 403 and "ateLimitExceeded" in e.body): raise
+            if wait is None or after.isdigit() and int(after) > 60 or not (e.code in (429, 500, 502, 503, 504) or e.code == 403 and "ateLimitExceeded" in e.body): raise
             wait = min(int(after), 30) if after.isdigit() else wait
         except (urllib.error.URLError, TimeoutError, ConnectionError):
             if wait is None: raise Refused("No answer from the internet. I will try again later.") from None

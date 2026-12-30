@@ -34,7 +34,7 @@ class Handoff(unittest.TestCase):
         f = self.say("friday", "continue that mission and juggle three oranges"); self.assertFalse(f["ok"]); self.assertIn("juggle", f["say"])
 
     def test_edith_proposal_gpt_jarvis(self):
-        self.assertTrue(self.say("edith", "load the sample clients")["ok"]); a = self.say("edith", "Prepare an agency proposal for Cedar, ask GPT to review it and pass it to JARVIS for the morning report"); self.assertTrue(a["ok"], a); m = a["mission"]["id"]
+        self.assertTrue(self.say("edith", "load the sample clients")["ok"]); a = self.say("edith", "Prepare an agency proposal for Cedar, ask GPT to review it and pass it to JARVIS for the morning report"); self.assertTrue(a["ok"], a); m = a["mission"]
         for _ in range(100):
             x = next(x for x in self.get("missions")["items"] if x["id"] == m)
             if x["status"] not in ("queued", "running"): break
@@ -50,7 +50,7 @@ class Handoff(unittest.TestCase):
         with unittest.mock.patch.dict(os.environ, {"OLYMPUS_HOME": tempfile.mkdtemp()}), unittest.mock.patch.object(T.inc.Net, "read", lambda net, url: web(net, url)):
             web = T.Web(); tools.load(); m = tools.call("income_mission")["mission"]["id"]; missions.work(); c = missions.claim(time.time()); self.assertEqual("best", c[1]["id"]); self.assertEqual(1, missions.recover())
             while missions.work(): pass
-            m = store.get(m); self.assertEqual("done", m["status"]); self.assertEqual(["done"] * 5, [s["status"] for s in m["steps"]]); o = store.find("opportunity"); self.assertEqual(1, len(o)); self.assertTrue(o[0]["link"].startswith("https://"))
+            m = store.get(m); self.assertEqual("done", m["status"]); self.assertEqual(["done"] * 7, [s["status"] for s in m["steps"]]); o = store.find("opportunity"); self.assertEqual(1, len(o)); self.assertTrue(o[0]["link"].startswith("https://"))
             d = store.find("draft", type="proposal"); self.assertEqual((1, False), (len(d), d[0]["sent"])); t = store.find("brief")[0]["text"]; self.assertIn("Repair a WordPress site", t); self.assertIn("Read and OK the proposal draft", t); self.assertEqual(m["id"], tools.call("income_mission")["mission"]["id"])
 
     def test_and_splits_only_two_commands(self):

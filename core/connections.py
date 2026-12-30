@@ -4,7 +4,7 @@ however many places it arrives. What a connection is (name, on / off) is a "conn
     rows()              every connection with its state and next step          check(id)   one harmless read
     sync(id)            read what is new and save it                          sync_due()  every connection whose turn it is (one call, any time: a missed run is caught up once)
     off(id) / on(id)    pause it and everything that needs it                 paused(id)  for a job that depends on one"""
-import datetime as dt, re, threading, time, urllib.error
+import datetime as dt, json, re, threading, time, urllib.error
 from . import missions, store
 from .adapters import Refused, Revoked, apple, google, probes, vault
 
@@ -79,7 +79,16 @@ def paused(id): return bool(record(id).get("off"))
 def conn(id): p = provider(id); return {**{k: p[k] for k in ("id", "part", "who") if k in p}, "skip": record(id).get("skip", [])}
 
 
+def ago(t):
+    s = time.time() - (t or 0); return "never" if not t else "just now" if s < 90 else f"{s / 60:.0f} minutes ago" if s < 5400 else f"{s / 3600:.0f} hours ago" if s < 129600 else f"{s / 86400:.0f} days ago"
+def clock_(t): x = dt.datetime.fromtimestamp(t); return store.nice(x, "%I:%M %p" if x.date() == dt.date.today() else "%a %b %d, %I:%M %p")
+def limit(p):
+    """the pause a provider asked for: it counts for every part of the same sign-in, whoever of the three agents asks. {until, say} or {}"""
+    d = store.meta(f"limit:{p.get('sign') or p['id']}") or {}; return d if d.get("until", 0) > time.time() else {}
+
+
 def ready(p):
+    if h := pulse(p["id"]).get("hold"): return f"You signed in as {h}, but this connection was {pulse(p['id']).get('account')}. Sign in again with the right one, or say: use the new account."
     try: return p["ready"](conn(p["id"])) if p["ready"] else True
     except Exception as e: return str(e) if isinstance(e, Refused) else f"The check failed: {type(e).__name__}."
 
@@ -128,6 +137,8 @@ def _work(id, job, what="read"):
     """one at a time per connection; every ending is written down. Who asks while it runs waits for that one and gets its result: two pages, one reading"""
     p = provider(id)
     if paused(id): raise Refused(f"{p['name']} is turned off. Turn it on first.", "stopped")
+    if store.meta("offline"): raise Refused("You are working offline, so I ask no outside service. Say go online again.", "stopped")
+    if x := limit(p): raise Refused(f"{x['say']} I ask again at {clock_(x['until'])}; until then nobody of us does.", "limit")
     while True:
         with _gate:
             run = _busy.get(id); mine = run is None
@@ -143,16 +154,25 @@ def _work(id, job, what="read"):
     except Exception as e:
         if isinstance(e, Refused) and e.kind in ("stopped", "limit"): raise
         say = str(e) if isinstance(e, Refused) else f"The service answered with an error ({e.code})." if isinstance(e, urllib.error.HTTPError) else f"Reading failed: {type(e).__name__}."
+        if isinstance(e, urllib.error.HTTPError) and (e.code == 429 or e.code == 403 and re.search("imitExceeded|uotaExceeded", getattr(e, "body", ""))): say, stop = _limit(p, e); pulse(id, tried=time.time(), trouble={"kind": "limit", "say": say, "at": time.time(), "until": stop}, runs=_note(id, False, say), next=stop); run["why"] = say; raise Refused(f"{say} I ask again at {clock_(stop)}.", "limit") from None
         fails = pulse(id).get("fails", 0) + 1; kind = "expired" if isinstance(e, Revoked) else e.kind if isinstance(e, Refused) else "failed"
-        pulse(id, tried=time.time(), trouble={"kind": kind, "say": say, "at": time.time()}, fails=fails, runs=_note(id, False, say), next=None if kind in ("expired", "not_ready", "denied") else time.time() + min(6 * 3600, 300 * 2 ** min(fails, 7)))
+        pulse(id, tried=time.time(), trouble={"kind": kind, "say": say, "at": time.time(), "kept": pulse(id).get("got", 0)}, fails=fails, runs=_note(id, False, say), next=None if kind in ("expired", "not_ready", "denied") else time.time() + min(6 * 3600, 300 * 2 ** min(fails, 7)))
         run["why"] = say; raise Refused(say, e.kind if isinstance(e, Refused) else "failed", **({"account": id} if kind == "expired" else {})) from None
     finally: _busy.pop(id, None); run["over"].set()
+
+
+def _limit(p, e):
+    """what the provider itself says about its limit, and when it may be asked again"""
+    try: m = json.loads(e.body)["error"]; m = m if isinstance(m, dict) else {"message": m}
+    except (ValueError, KeyError, TypeError, AttributeError): m = {}
+    after = str(e.headers.get("Retry-After") or ""); q = next((x["metadata"] for x in m.get("details") or [] if isinstance(x, dict) and (x.get("metadata") or {}).get("quota_limit_value")), {}); stop = time.time() + (int(after) if after.isdigit() else 900)
+    say = f"{p['name']} is at its limit" + (f" of {q['quota_limit_value']} requests{' a minute' if 'inute' in q.get('quota_limit', '') + q.get('quota_unit', '') else ' a day' if 'ay' in q.get('quota_limit', '') + q.get('quota_unit', '') else ''}" if q else "") + (f" ({store.clean(str(m['message']))[:160].rstrip('.')})." if m.get("message") else "."); store.meta(f"limit:{p.get('sign') or p['id']}", {"until": stop, "say": say, "from": p["id"]}); return say, stop
 
 
 def check(id):
     p = provider(id)
     if not p["check"]: raise Refused(p["step"] or "There is nothing to check here yet.", "not_ready")
-    def job(p): r = p["check"](conn(id)); return {"account": r["account"], "missing": r["missing"], "runs": _note(id, True, "Checked.")}
+    def job(p): r = p["check"](conn(id)); return {"account": r["account"], "missing": r["missing"], **({"name": r["name"]} if r.get("name") else {}), "runs": _note(id, True, "Checked.")}
     return _work(id, job, "check")
 
 
@@ -160,14 +180,14 @@ def sync(id):
     p = provider(id)
     if not p["read"]: return check(id)
     def job(p):
-        c, since, n, cals = conn(id), pulse(id).get("since"), 0, pulse(id).get("calendars", {})
+        c, since, n, cals, note = conn(id), pulse(id).get("since"), 0, pulse(id).get("calendars", {}), ""; pulse(id, got=0)
         if not pulse(id).get("account"): pulse(id, account=p["check"](c)["account"])
         for page in p["read"](c, since):
             if store.meta("stop") or paused(id): raise Refused("Stopped. What was read so far is kept.", "stopped")
-            with store.db(): n += save(id, page["items"], page.get("whole"), me=(pulse(id)["account"],))
-            cals |= {x["cal"]: x["calendar"] for k, x in page["items"] if k == "event"}; since = page.get("next") or since                          # the bookmark moves only after everything before it is saved
+            with store.db(): n += save(id, page["items"], page.get("whole"), me=(pulse(id)["account"],)); pulse(id, got=n)
+            note = page.get("note") or note; cals |= {x["cal"]: x["calendar"] for k, x in page["items"] if k == "event"}; since = page.get("next") or since                          # the bookmark moves only after everything before it is saved
         missions.schedule("Read calendars, mail and lists", [missions.step("do", "connection_sync")], {"every": "hour", "at": "00:07"}, key="connection_sync:hour")          # made with the first connection; he can switch it off
-        return {"since": since, "read": time.time(), "missing": "", "kept": kept(id), "calendars": cals, "runs": _note(id, True, f"Read {n} new or changed.", n)}
+        return {"since": since, "read": time.time(), "missing": "", "kept": kept(id), "calendars": cals, "note": note, "runs": _note(id, True, f"Read {n} new or changed.{' ' + note if note else ''}", n)}
     return _work(id, job)
 
 

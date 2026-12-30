@@ -150,6 +150,9 @@ def _after(call):
 
 
 LABEL = {"areas": "the service area", "action": "the button", "hours": "the hours", "phone": "the phone number", "email": "the email address", "address": "the address", "offer": "the offer", "turnaround": "the turnaround", "prices": "the prices"}
+def deal(client, scope):
+    """the agreed work with a client: the project that has a scope; his own project folder for the same client is not one"""
+    return next((p for p in store.find("project", scope=scope, client=client, limit=100) if p.get("scope_lines")), None)
 def client_brief(client, scope): return next(iter(store.find("brief", scope=scope, client=client, limit=1)), None) if client else None
 
 
@@ -233,7 +236,7 @@ def briefing(company):
     s, slug = firm["scope"], firm["slug"]; log = [full(store.get(r["id"])) for r in rows(s, client=slug)]; brief = client_brief(slug, s) or {}; have = set(brief.get("facts", {})) | {k for c in log for k in c["facts"]}
     ask = [q for c in log for q in c["open"]] + [q for k, q in (("areas", "Which towns do you work in?"), ("action", "What should a visitor do first: call, book or ask for a visit?"), ("hours", "When are you open?"), ("offer", "What do you want more of?"), ("budget", "What budget did you have in mind?"), ("decider", "Who else decides on this?")) if k not in have]
     return {"company": firm, "last": log[0] if log else None, "owed": [t for t in store.find("task", scope=s, client=slug, status="open")], "pages": [{"title": p["title"], "note": p.get("note", ""), "at": p["at"]} for p in store.find("page", scope=s, client=slug, limit=3)],
-            "quote": next((d for d in store.find("project", scope=s, client=slug, limit=1)), None), "ask": list(dict.fromkeys(ask))[:3]}
+            "quote": deal(slug, s), "ask": list(dict.fromkeys(ask))[:3]}
 
 
 def merge(keep, other, go=False):

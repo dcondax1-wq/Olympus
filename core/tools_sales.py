@@ -121,7 +121,7 @@ def opening_write(ctx, who):
     said = L.recheck(x["id"]) if any(ago_iso(e["checked"]) > L.FRESH_DAYS for e in L.evidence(x["id"]) if e["code"] in L.FIX) else []; E = [e for e in L.evidence(x["id"]) if e["code"] in L.FIX and ago_iso(e["checked"]) <= L.FRESH_DAYS]
     if not E: raise Refused(f"There is nothing I saw myself in the last {L.FRESH_DAYS} days on {x['name']}'s page" + (f" ({'; '.join(said)})" if said else "") + ". I write no opening from old facts.", "not_ready")
     e = E[0]; c = c or store.get(x.get("contact", "")) or {}; first = (c.get("name") or "").split(" ")[0]; body = f"Hi{' ' + first if first else ''},\n\nI opened {L.site_host(f.get('site')) or 'your website'} on my phone on {clock.say(C.epoch(e['checked']), False)}. {e['fact']}\n\n{L.offer([e])['title']} would fix it. Shall I show you how it could look?\n"
-    d = store.put("draft", {"title": f"Opening for {x['name']}", "type": "mail", "to": next(iter(mails(x)), ""), "body": body, "status": "draft", "evidence": [e["id"]], "for": f.get("slug", "")}, key=f"opening:{x['id']}", client=x["client"], source=e["url"], by=ctx["agent"]); store.link(d["id"], x["id"], "for")
+    d = store.put("draft", {"title": f"Opening for {x['name']}", "type": "mail", **A.sender(), "to": next(iter(mails(x)), ""), "body": body, "status": "draft", "evidence": [e["id"]], "for": f.get("slug", "")}, key=f"opening:{x['id']}", client=x["client"], source=e["url"], by=ctx["agent"]); store.link(d["id"], x["id"], "for")
     return {"say": f"Opening for {D.full(c) if c else x['name']}: {body.strip()}" + (f" (I looked again: {'; '.join(said)}.)" if said else "") + " It is a draft.", "draft": d["id"], "body": body, "evidence": [e["id"]], "looked_again": bool(said)}
 
 
@@ -248,7 +248,7 @@ def next_touch(ctx, lead="this lead"):
     if n >= 3: return {"say": f"{x['name']} got {n} messages and never answered. The last one was the last: let it go.", "lead": x["id"], "draft": None}
     c = store.get(x.get("contact", "")) or {}; first = (c.get("name") or "").split(" ")[0]; body = f"Hi{' ' + first if first else ''},\n\na short note on my message of {clock.say(last, False)}: {x.get('need') or 'your website'}\n\nIs that worth ten minutes this week? A no is fine too.\n" if msgs else ""
     if not body: return {"say": f"Nothing was sent to {x['name']} yet, so there is no follow-up. Say: write an opening for {c.get('name') or x['name']}.", "lead": x["id"], "draft": None}
-    d = store.put("draft", {"title": f"Follow-up for {x['name']}", "type": "mail", "to": next(iter(mails(x)), ""), "body": body, "status": "draft", "due": f"{day}", "window": "9 to 11 in the morning"}, key=f"touch:{x['id']}:{n}", client=x["client"], by=ctx["agent"]); store.link(d["id"], x["id"], "for")
+    d = store.put("draft", {"title": f"Follow-up for {x['name']}", "type": "mail", **A.sender(), "to": next(iter(mails(x)), ""), "body": body, "status": "draft", "due": f"{day}", "window": "9 to 11 in the morning"}, key=f"touch:{x['id']}:{n}", client=x["client"], by=ctx["agent"]); store.link(d["id"], x["id"], "for")
     return {"say": f"Next message to {x['name']} for {clock.say(dt.datetime.combine(day, dt.time(9)).astimezone(), False)}, 9 to 11 in the morning. They have not answered since {clock.say(last, False)}. It is a draft.", "draft": d["id"], "due": str(day), "body": body, "lead": x["id"]}
 
 

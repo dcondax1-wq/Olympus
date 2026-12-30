@@ -195,6 +195,7 @@ def remind_before(ctx, what="", before=""):
     if not L and re.search(r"\brenew", what, re.I):
         L = sorted([r for k in ("agreement", "subscription") for r in store.find(k, scope="real", limit=1000) if r.get("status", "active") not in context.OVER and moment(r) > time.time()], key=moment); V = set(context.words(re.sub(r"\b(?:annual|yearly|monthly|contract|renewal|renews?)\b", " ", what, flags=re.I))); L = [r for r in L if V & set(context.words(missions.name(r)))] or L
         if len(L) > 1 and not V: context.which("renewal", L, "what")
+    if not L and (o := next((r for k in ("subscription", "agreement") for r in store.find(k, scope="real", limit=1000) if r.get("status") in context.OVER and ("renew" in what.lower() and not V or V & set(context.words(missions.name(r))))), None) if re.search(r"\brenew", what, re.I) else None): raise Refused(f"{missions.name(o)} is canceled already" + (f", since {clock.say(C.epoch(o['ended']), False)}" if o.get("ended") else "") + ", so there is no renewal to remind you of.", "bad_input")
     if not L: raise Refused(f"I know no date for {what}. Tell me the day.", "bad_input")
     if not before and L[0]["kind"] in ("agreement", "subscription"): before = f"{max(7, int(L[0].get('notice_days') or 0) + 3)} days"
     r, m = L[0], re.search(r"week|day", before or "day"); num = clock.minutes(before) or (lambda k: k * (10080 if "week" in before else 1440))(int(re.match(r"\d+", before)[0]) if re.match(r"\d", before) else {"two": 2, "three": 3}.get(before.split()[0] if before else "", 1)); at = moment(r) - num * 60

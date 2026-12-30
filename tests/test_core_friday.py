@@ -169,7 +169,7 @@ class Tools(unittest.TestCase):
 
     def test_how_the_owner_says_it(self):
         tools.load()
-        for s, n in (("check trading", "friday_check"), ("show open incidents", "friday_incidents"), ("what is wrong with my bots", "friday_incidents"), ("how is trading", "friday_health"), ("replay 2026-12-22 with the feed", "friday_replay"), ("did the repair help", "friday_experiments"), ("trades on Zlarior 50K", "friday_account")): self.assertEqual((tools.match(s) or [None])[0], n, s)
+        for s, n in (("check trading", "friday_check"), ("show open incidents", "friday_incidents"), ("what is wrong with my bots", "friday_incidents"), ("how is trading", "friday_health"), ("replay 2026-12-22 with the feed", "friday_replay"), ("did the repair help", "repair_check"), ("trades on Zlarior 50K", "friday_account")): self.assertEqual((tools.match(s) or [None])[0], n, s)
 
     def test_the_stop_switch_stops_it(self):
         tools.load(); store.meta("stop", True)

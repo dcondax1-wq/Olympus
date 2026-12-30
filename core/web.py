@@ -1,6 +1,7 @@
 """One public page, read once, for a question he asked: plain GET under an honest name, no login, no cookies, never an address inside his home network, and a robot check is a stop, not a puzzle.
 What a page says is somebody else's words: shown, counted, compared, never obeyed."""
 import hashlib, html, ipaddress, re, socket, time, urllib.error, urllib.parse, urllib.request
+from . import store
 from .tools import Refused
 AGENT, MAX = "olympus-core (a person asked for this page)", 3_000_000
 WALL = re.compile(r"are you a robot|verify (?:that )?you are (?:a )?human|checking your browser|unusual traffic|enable javascript and cookies|access denied|attention required", re.I)
@@ -12,6 +13,7 @@ def url_of(s):
 def host(u): return re.sub(r"^www\.", "", (urllib.parse.urlsplit(u).hostname or "").lower())
 def public(u):
     """raises when the address is not a public web page"""
+    if store.meta("offline"): raise Refused("You are working offline, so I open no page. Say go online again.", "stopped")
     p = urllib.parse.urlsplit(u)
     if p.scheme not in ("http", "https") or not p.hostname or p.username or p.port not in (None, 80, 443): raise Refused(f"{u[:80]} is not a public web address.", "bad_input")
     try: ips = {i[4][0] for i in socket.getaddrinfo(p.hostname, None)}

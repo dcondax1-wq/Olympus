@@ -276,8 +276,9 @@ def project_note(ctx, project, text, source=""):
 
 
 @tool("note_write", "Write a note: his own words, in a project or on their own", "Missions and memory", "write", {"text": T, "project": T, "title": T}, need=["text"],
-      hear=[r"^(?:take|make|write|add|new|start) ?(?:me )?(?:a |an )?(?:new )?(?:quick )?note(?: (?:for|in|to) (?:the |my )?(?P<project>[^:,]+?)(?: project)?)?(?:: ?|,? (?:that |saying )(?!me\b))(?P<text>.+)$", r"^(?:write|jot) (?:this |that )?down(?:: ?| that )(?P<text>.+)$", r"^(?:write|jot) (?:this |that )?down (?P<text>(?!(?:the|all|every|each|what|which|who|how|where|my|his|her|their|our)\b).+)$"])
+      hear=[r"^(?:please )?(?:take|make|write|save|keep|add|new|start) ?(?:down )?(?:me )?(?:a |an |this |another )?(?:new )?(?:quick )?note(?: to self)?(?: (?:for|in|to) (?:the |my )?(?P<project>[^:,]+?)(?: project)?)?(?:: ?|,? (?:that |saying )(?!me\b))(?P<text>.+)$", r"^(?:write|jot) (?:this |that )?down(?:: ?| that )(?P<text>.+)$", r"^(?:write|jot) (?:this |that )?down (?P<text>(?!(?:the|all|every|each|what|which|who|how|where|my|his|her|their|our)\b).+)$"])
 def note_write(ctx, text, project="", title=""):
+    if not title and not ctx["mission"] and (m := re.match(r"([^:.!?\n]{2,40}): (?=\S)", text)): title, text = m[1][0].upper() + m[1][1:], text[m.end():]      # "client update: the page is ready" = a title and the note
     p = one("project", project) if project else context.project(); n = store.put("note", {"title": (title or re.split(r"(?<=[.!?])\s|\n", text.strip())[0])[:80], "text": text.strip(), **({"project": p["id"]} if p else {})}, client=(p or {}).get("client", ""), source=ctx["mission"] or "said", by="owner" if not ctx["mission"] else ctx["agent"]); p and store.link(n["id"], p["id"], "in")
     return {"say": f"Written down{' in ' + p['title'] if p else ''}: {n['title']}{'' if n['title'][-1:] in '.!?' else '.'}", "note": n}
 

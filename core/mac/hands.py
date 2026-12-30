@@ -1,0 +1,137 @@
+"""The one place that reaches into other programs of the Mac: windows, displays, what he marked, the clipboard, the player, the sound, the battery, running programs.
+Every tool asks `hands.H`; a test puts a pretend Mac there (tests/pretend_mac.py). Fixed scripts only: what changes goes in as an argument, never into the script's text.
+macOS asks him once: Accessibility (windows, marked text) and Automation (the player). A no is said in one sentence with the place to change it."""
+import base64, ctypes, datetime as dt, json, os, pathlib, plistlib, re, subprocess, time
+from .. import store, tools_mac as m
+from ..tools import Refused
+
+ASK = "macOS does not let me touch other windows yet. System Settings, Privacy & Security, Accessibility: switch on the program that asks for it (Python or Terminal), then say it again."
+AUTO = "macOS does not let me speak to that app yet. System Settings, Privacy & Security, Automation: allow it for Python or Terminal, then say it again."
+SE = "const S=Application('System Events');"
+WINDOWS = SE + """function run(){const out=[];for(const p of S.applicationProcesses.whose({backgroundOnly:false})()){let W=[];try{W=p.windows()}catch(e){if(String(e).match(/1719|25211|assistive/))throw e}
+const n=p.name(),f=p.frontmost();for(const w of W){try{const t=w.name()||'',a=w.position(),b=w.size();let k=false,d='';try{k=!!w.attributes.byName('AXMinimized').value()}catch(e){}try{d=String(w.attributes.byName('AXDocument').value()||'')}catch(e){}
+out.push({app:n,title:t,x:a[0],y:a[1],w:b[0],h:b[1],min:k,doc:d,front:f})}catch(e){}}}return JSON.stringify(out)}"""
+PLACE = SE + """function run(a){const R=[];for(const g of JSON.parse(a[0])){try{const p=S.applicationProcesses.byName(g.app),L=p.windows().filter(w=>(w.name()||'')===g.title),w=L[g.nth||0];if(!w){R.push(null);continue}
+if(g.min!==undefined)w.attributes.byName('AXMinimized').value=!!g.min;if(g.w){w.position=[g.x,g.y];w.size=[g.w,g.h];w.position=[g.x,g.y]}
+if(g.front){p.frontmost=true;w.actions.byName('AXRaise').perform()}const q=w.position(),s=w.size();R.push([q[0],q[1],s[0],s[1]])}catch(e){if(String(e).match(/1719|25211|assistive/))throw e;R.push(null)}}return JSON.stringify(R)}"""
+SCREENS = "ObjC.import('AppKit');function run(){const S=$.NSScreen.screens,H=S.objectAtIndex(0).frame.size.height,out=[];for(let i=0;i<S.count;i++){const s=S.objectAtIndex(i),v=s.visibleFrame;out.push({name:ObjC.unwrap(s.localizedName),main:i===0,x:v.origin.x,y:H-v.origin.y-v.size.height,w:v.size.width,h:v.size.height})}return JSON.stringify(out)}"
+OPENERS = "ObjC.import('AppKit');function run(a){const W=$.NSWorkspace.sharedWorkspace,u=$.NSURL.fileURLWithPath(a[0]),L=W.URLsForApplicationsToOpenURL(u),d=W.URLForApplicationToOpenURL(u),out=[];for(let i=0;i<L.count;i++)out.push(ObjC.unwrap(L.objectAtIndex(i).path));return JSON.stringify({all:out,first:d.isNil()?'':ObjC.unwrap(d.path)})}"
+MARKED = SE + "function run(){const p=S.applicationProcesses.whose({frontmost:true})[0];let t='';try{t=p.attributes.byName('AXFocusedUIElement').value().attributes.byName('AXSelectedText').value()||''}catch(e){if(String(e).match(/1719|25211|assistive/))throw e}return JSON.stringify({app:p.name(),text:String(t)})}"
+PLAYER = """function run(a){const out=[];for(const n of ['Music','Spotify']){const A=Application(n);if(!A.running())continue;const s=String(A.playerState());let t=null;try{const c=A.currentTrack;t={title:c.name(),artist:c.artist(),album:c.album(),long:n==='Spotify'?c.duration()/1000:c.duration()}}catch(e){}
+if(a[0]&&(!a[1]||a[1]===n)){if(a[0]==='play')A.play();if(a[0]==='pause')A.pause();if(a[0]==='next')A.nextTrack();if(a[0]==='back')A.previousTrack()}out.push({app:n,state:a[0]?String(A.playerState()):s,was:s,track:t})}return JSON.stringify(out)}"""
+VOLUME = "function run(a){const C=Application.currentApplication();C.includeStandardAdditions=true;if(a[0]==='mute')C.setVolume(null,{outputMuted:a[1]==='1'});else if(a[0])C.setVolume(null,{outputVolume:Number(a[0])});const v=C.getVolumeSettings();return JSON.stringify({level:v.outputVolume,muted:v.outputMuted})}"
+LOGINS = SE + "function run(){return JSON.stringify(S.loginItems().map(i=>({name:i.name(),path:i.path(),hidden:i.hidden()})))}"
+
+
+class Mac:
+    """the real one"""
+    @property
+    def on(self): return m.MAC
+    def _js(self, script, *args, wait=20):
+        try: r = subprocess.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", script, *map(str, args)], capture_output=True, text=True, timeout=wait, stdin=subprocess.DEVNULL)
+        except (OSError, subprocess.TimeoutExpired): raise Refused("The Mac did not answer in time. Try once more.", "failed") from None
+        if r.returncode:
+            if re.search(r"-1719|-25211|assistive", r.stderr): raise Refused(ASK, "not_ready")
+            if re.search(r"-1743|not authori[sz]ed", r.stderr, re.I): raise Refused(AUTO, "not_ready")
+            raise Refused("The Mac refused that: " + store.clean(r.stderr.strip()[-140:]), "failed")
+        return json.loads(r.stdout or "null")
+    # ---- windows and displays: x and y from the top left corner of the main display
+    def windows(self): return self._js(WINDOWS)
+    def place(self, L): return self._js(PLACE, json.dumps(L), wait=40)
+    def displays(self): return self._js(SCREENS)
+    # ---- files and apps
+    def openers(self, path): return self._js(OPENERS, path)
+    def open(self, path, app=""):
+        r = subprocess.run(["/usr/bin/open", *(["-a", app] if app else []), str(path)], capture_output=True, text=True, timeout=30)
+        if r.returncode: raise Refused(f"{pathlib.Path(path).name} did not open.", "failed")
+    def launch(self, app):
+        if subprocess.run(["/usr/bin/open", "-a", app], capture_output=True, timeout=30).returncode: raise Refused(f"{pathlib.Path(app).stem} did not open.", "failed")
+    def apps(self): return m.apps()
+    # ---- what he marked or copied
+    def marked(self): return self._js(MARKED)
+    def clipboard(self):
+        """{"text"} or {"image": png bytes} or {}"""
+        t = m.run(["/usr/bin/pbpaste"], 5)
+        if t.strip(): return {"text": t}
+        f = store.home() / "pasted.png"; m.run(["/usr/bin/osascript", "-e", "on run a", "-e", "set d to (the clipboard as «class PNGf»)", "-e", "set f to open for access (POSIX file (item 1 of a)) with write permission", "-e", "write d to f", "-e", "close access f", "-e", "end run", str(f)], 10)
+        try: b = f.read_bytes(); f.unlink(); return {"image": b} if b else {}
+        except OSError: return {}
+    # ---- sound
+    def players(self, do="", app=""): return self._js(PLAYER, do, app)
+    def volume(self, to=None, mute=None): return self._js(VOLUME, *(["mute", "1" if mute else "0"] if mute is not None else [to] if to is not None else [""]))
+    def outputs(self, to=None): return coreaudio(to)
+    # ---- power, programs, start, backup
+    def battery(self):
+        """{"percent", "charging", "left" minutes or None} or None on a Mac without one"""
+        t = m.run(["/usr/bin/pmset", "-g", "batt"]); p = re.search(r"(\d+)%;\s*([\w ]+);\s*(?:(\d+):(\d\d) remaining)?", t); return p and {"percent": int(p[1]), "charging": "AC Power" in t, "left": int(p[3]) * 60 + int(p[4]) if p[3] and (p[3], p[4]) != ("0", "00") else None}
+    def energy(self):
+        """[{name, power}] now, the hungriest first: what macOS shows as Energy Impact. [] when it gives none"""
+        t = m.run(["/usr/bin/top", "-l", "2", "-n", "12", "-o", "power", "-stats", "pid,power,command"], 20).rsplit("PID", 1)[-1]; return [{"name": n.strip(), "power": float(p)} for p, n in re.findall(r"^\s*\d+\s+([\d.]+)\s+(.+)$", t, re.M) if float(p) > 0]
+    def programs(self):
+        """[{pid, cpu, mb, since seconds, name}]"""
+        out = []
+        for l in m.run(["/bin/ps", "-axo", "pid=,pcpu=,rss=,etime=,comm="]).splitlines():
+            if x := re.match(r"\s*(\d+)\s+([\d.]+)\s+(\d+)\s+(?:(?:(\d+)-)?(\d+):)?(\d+):(\d+)\s+(.+)$", l): out.append({"pid": int(x[1]), "cpu": float(x[2]), "mb": int(x[3]) // 1024, "since": int(x[4] or 0) * 86400 + int(x[5] or 0) * 3600 + int(x[6]) * 60 + int(x[7]), "name": x[8].rsplit("/", 1)[-1], "path": x[8]})
+        return out
+    def answers(self, app):
+        """does the program still react? It is asked for its windows and has three seconds"""
+        try: return subprocess.run(["/usr/bin/osascript", "-e", "on run a", "-e", "with timeout of 3 seconds", "-e", 'tell application "System Events" to count windows of (first process whose name is (item 1 of a))', "-e", "end timeout", "-e", "end run", app], capture_output=True, timeout=8).returncode == 0
+        except subprocess.TimeoutExpired: return False
+    def reports(self, name):
+        """[(file name, when, first words)] what macOS wrote down when it hung or crashed"""
+        out = []
+        for d in (pathlib.Path.home() / "Library/Logs/DiagnosticReports", pathlib.Path("/Library/Logs/DiagnosticReports")):
+            for f in d.glob("*") if d.is_dir() else ():
+                if f.suffix in (".ips", ".hang", ".spin", ".crash") and f.name.lower().startswith(name.lower()):
+                    try: t = f.read_text(errors="replace")[:20000]; s = f.stat().st_mtime
+                    except OSError: continue
+                    out.append((f.name, s, next((f"{k}: {x[1]}" for k in ("termination", "exception", "Event", "Reason") if (x := re.search(rf'"?{k}"?\s*:\s*"?([^\n"]{{4,120}})', t))), "")))
+        return sorted(out, key=lambda x: -x[1])[:5]
+    def logins(self):
+        """what starts with the Mac: [{name, path, kind, maker, on}]; maker "" = nobody signed it"""
+        L = [{**x, "kind": "app"} for x in self._js(LOGINS)]
+        for d in (pathlib.Path.home() / "Library/LaunchAgents", pathlib.Path("/Library/LaunchAgents")):
+            for f in sorted(d.glob("*.plist")) if d.is_dir() else ():
+                try: p = plistlib.loads(f.read_bytes()); L.append({"name": p.get("Label", f.stem), "path": p.get("Program") or (p.get("ProgramArguments") or [""])[0], "kind": "helper", "off": bool(p.get("Disabled")), "always": bool(p.get("KeepAlive"))})
+                except Exception: continue
+        run_ = m.run(["/bin/launchctl", "list"]); P = {x["path"] for x in self.programs()}
+        for x in L:
+            r = subprocess.run(["/usr/bin/codesign", "-dvv", x["path"]], capture_output=True, text=True, timeout=10) if x["path"] else None; a = re.findall(r"^Authority=(.+)$", r.stderr, re.M) if r else []
+            x["maker"] = "Apple" if a and a[0] in ("Software Signing", "Apple Mac OS Application Signing") else re.sub(r"^Developer ID Application: | \(\w+\)$", "", a[0]) if a else ""; x["on"] = bool(re.search(rf"^\d+\s.*\s{re.escape(x['name'])}$", run_, re.M)) if x["kind"] == "helper" else any(p.startswith(x["path"].rstrip("/") + "/") for p in P)
+        return L
+    def backup(self):
+        """Time Machine: {"name", "online", "at" seconds or None, "running"} or None when none is set up"""
+        t = m.run(["/usr/bin/tmutil", "destinationinfo"])
+        if not (n := re.search(r"^Name\s*:\s*(.+)$", t, re.M)): return None
+        q = m.run(["/usr/bin/tmutil", "latestbackup"], 30); at = re.search(r"(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)", q); return {"name": n[1].strip(), "online": "Mount Point" in t, "at": dt.datetime(*map(int, at.groups())).timestamp() if at else None, "running": "Running = 1" in m.run(["/usr/bin/tmutil", "status"])}
+    # ---- "Do not disturb": macOS lets only a shortcut of his own switch it
+    def shortcut(self, name):
+        if name not in m.run(["/usr/bin/shortcuts", "list"]).splitlines(): return False
+        return subprocess.run(["/usr/bin/shortcuts", "run", name], capture_output=True, timeout=30).returncode == 0
+    def placeholder(self, path):
+        """only in the cloud, not on this disk (the dataless mark of macOS)"""
+        try: return bool(os.lstat(path).st_flags & 0x40000000)
+        except (OSError, AttributeError): return False
+
+
+def coreaudio(to=None):
+    """[{id, name, on}] the places sound can come out of; to = the id to switch to. Apple's CoreAudio, called directly"""
+    A, F = ctypes.CDLL("/System/Library/Frameworks/CoreAudio.framework/CoreAudio"), ctypes.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"); u = ctypes.c_uint32; four = lambda s: int.from_bytes(s.encode(), "big")
+    F.CFStringGetCString.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_long, u]
+    def adr(sel, scope="glob"): return (u * 3)(four(sel), four(scope), 0)
+    def size(o, a): n = u(0); return 0 if A.AudioObjectGetPropertyDataSize(u(o), a, 0, None, ctypes.byref(n)) else n.value
+    def get(o, a, box): n = u(ctypes.sizeof(box)); return None if A.AudioObjectGetPropertyData(u(o), a, 0, None, ctypes.byref(n), ctypes.byref(box)) else box
+    a = adr("dev#"); ids = get(1, a, (u * (size(1, a) // 4))()) or []; now = get(1, adr("dOut"), u(0)); out = []
+    for i in ids:
+        if not size(i, adr("stm#", "outp")): continue
+        s = get(i, adr("lnam"), ctypes.c_void_p()); b = ctypes.create_string_buffer(256); F.CFStringGetCString(s, b, 256, 0x08000100) if s else None; out.append({"id": i, "name": b.value.decode("utf-8", "replace"), "on": bool(now) and i == now.value})
+    if to is not None:
+        if A.AudioObjectSetPropertyData(u(1), adr("dOut"), 0, None, u(4), ctypes.byref(u(to))): raise Refused("The Mac did not switch the sound.", "failed")
+        time.sleep(.2); return coreaudio()
+    return out
+
+
+H = Mac()
+def ready(): return True if H.on else "This works on your Mac, not on this computer."
+def frame(w): return (w["x"], w["y"], w["w"], w["h"])
+def png(b): return base64.b64encode(b).decode()
