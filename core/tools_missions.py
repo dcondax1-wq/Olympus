@@ -149,17 +149,18 @@ def routine_save(ctx, name, mission="", replace=False):
     return {"say": f"Kept as \"{name}\": {len(S)} steps." + (f" You can change: {', '.join(P)}." if P else "") + f" Say: run {name}.", "routine": r}
 
 
-@tool("routine_run", "Run a routine by its name", G, "write", {"name": T, "project": T, "set": {"type": "object"}, "minutes": {"type": "integer", "minimum": 1, "maximum": 240}}, need=["name"], hear=[r"^(?:run|start|do) (?:my |the )?(?P<name>[\w' -]*?(?:setup|routine|sprint|protocol|party|slate))(?: (?:for|with) (?:the )?(?P<project>[a-z][\w ]*?)(?: project)?)?(?: (?:for|with) (?P<minutes>\d+) minutes?)?[.!]?$", r"^(?P<name>house party(?: protocol)?|clean slate(?: protocol)?)[.!]?$"])
-def routine_run(ctx, name, project="", set=None, minutes=None):
-    r = protocol(name) or one("routine", name, "name"); P = {**r["params"], **(set or {}), **({"minutes": minutes} if minutes else {})}; p = one("project", project) if project else store.get(r.get("project") or "") if r.get("project") else None
-    if p and p.get("status") in context.OVER and not project: raise Refused(f"{r['title']} belongs to {p['title']}, and that is {p['status']}. For which project should I run it?", "which", slot="project", want="text", choices=[{"id": x["id"], "kind": "project", "title": context.label(x)} for x in store.find("project", limit=20) if x.get("status", "active") == "active"][:5])
-    if p and "project" in P: P["project"] = p["id"]
-    if p and "client" in P: P["client"] = p["client"]
+@tool("routine_run", "Run a routine by its name, also for another client: then nothing of the first one stays in it", G, "write", {"name": T, "project": T, "set": {"type": "object"}, "minutes": {"type": "integer", "minimum": 1, "maximum": 240}, "values": T, "input": T}, need=["name"], hear=[r"^(?:run|start|do) (?:my |the )?(?P<name>[\w' -]*?(?:setup|routine|sprint|protocol|party|slate))(?: (?:for|with) (?:the )?(?P<project>[a-z][\w& ]*?)(?: project)?)?(?: (?:for|with) (?P<minutes>\d+) minutes?)?[.!]?$", r"^(?:run|start|do) (?:my |the )?(?P<name>[\w' -]*?(?:setup|routine|sprint))(?: for (?:the )?(?P<project>[a-z][\w& ]*?))? with (?P<values>[\w ]+ (?:=|is|as|set to) .+)$", r"^(?P<name>house party(?: protocol)?|clean slate(?: protocol)?)[.!]?$"])
+def routine_run(ctx, name, project="", set=None, minutes=None, values="", input=""):
+    from . import tools_inputs as I
+    r = protocol(name) or one("routine", re.sub(r"\s+routine$", "", name, flags=re.I) if context.named(re.sub(r"\s+routine$", "", name, flags=re.I), ("routine",)) else name, "name"); p = store.get(r.get("project") or "") if r.get("project") and not project else None
+    if p and p.get("status") in context.OVER: raise Refused(f"{r['title']} belongs to {p['title']}, and that is {p['status']}. For which project should I run it?", "which", slot="project", want="text", choices=[{"id": x["id"], "kind": "project", "title": context.label(x)} for x in store.find("project", limit=20) if x.get("status", "active") == "active"][:5])
     from . import tools_skills; tools_skills.may_run(r)
-    if bad := [k for k in (set or {}) if k not in r["params"]]: raise Refused(f"{r['title']} has no input called {bad[0]}. It has: {', '.join(r['params']) or 'none'}.", "bad_input")
-    S, lost = plans.fresh(plans.filled(r["steps"], P)); S = [s for s in S if s["tool"] in tools.TOOLS]
+    given = {**(set or {}), **({"minutes": minutes} if minutes and "minutes" in r["params"] else {}), **({input: values} if input else I.heard(values, r["params"]))}; S, P, p, b, bad = I.ready(r, project, given); title = b["title"] if b else r["title"]
+    if bad and ctx.get("mission"): raise Refused(f"{title} did not start: {bad[0]['input']} {bad[0]['why']}. Run it yourself once, then I ask you for it.", "bad_input")
+    if bad: x = bad[0]; return {"say": f"Before I start {title}: {x['input']} {x['why']}. What should it be?", "started": False, "broken": bad, "ask": {"tool": "routine_run", "args": {"name": r["id"] or name, "project": project, "set": {k: v for k, v in given.items() if k != x["input"]}, "input": x["input"]}, "slot": "values", "want": "text", "choices": []}}
+    S, lost = plans.fresh(plans.filled(S, P)); S = [s for s in S if s["tool"] in tools.TOOLS]
     if not S: raise Refused("None of its steps can run any more.", "bad_input")
-    m = missions.start(r["title"], S, ctx["agent"], goal=r["title"], source="said", routine=r["id"], client=p["client"] if p else ""); f = planner.follow(m["id"], len(S)); return {**f, "say": f"{r['title']}: " + f["say"] + (f" Left out, the file is gone: {', '.join(x['say'] for x in lost)}." if lost else ""), "lost": lost}
+    m = missions.start(title, S, ctx["agent"], goal=title, source="said", routine=r["id"], client=b["client"] if b else p["client"] if p else ""); f = planner.follow(m["id"], len(S)); return {**f, "say": f"{title}: " + f["say"] + (f" {I.missing(b)}" if b and b["gaps"] else "") + (f" Left out, the file is gone: {', '.join(x['say'] for x in lost)}." if lost else ""), "lost": lost}
 
 
 def protocol(name):
