@@ -164,7 +164,7 @@ def agreement_read_note(ctx): store.meta("agreement.read", dt.date.today().isofo
 @tool("business_set", "Keep your business name, address, phone, email or how clients pay you, for your papers", G, "write", {"field": {**T, "enum": ["name", "address", "person", "phone", "email", "pay"]}, "value": T}, need=["field", "value"])
 def business_set(ctx, field, value):
     v = " ".join(value.strip(" .").split())
-    if field == "pay" and re.search(r"(?:\d[ -]?){12,}|password|\bpin\b", v, re.I): raise Refused("That looks like a card or account number. I do not keep those; say it without the number, like by check or by Zelle.", "refused")
+    if re.search(r"\[(?:card|number|hidden|secret|key|password|iban|account)[^\]]*\]", v, re.I) or field == "pay" and re.search(r"(?:\d[ -]?){12,}|password|\bpin\b", v, re.I): raise Refused("That looks like a card or account number. I do not keep those; say it without the number, like by check or by Zelle.", "refused")
     if field == "pay": v = v[:1].upper() + v[1:]
     store.put("business", {"title": "My business", field: v}, key="me", by="owner", source="you"); b = mine(); miss = [k for k in BLANK if not b.get(k)]
     return {"say": f"Kept for your papers: {v}." + (f" Still blank: {join([SAYS[k] for k in miss])}. Say {TELL[miss[0]]}, and then yours." if miss else " Your papers are complete now."), "items": [b]}
@@ -284,6 +284,7 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_deal"]
 def early_deal(text):
     t = MO.digits(text) if re.search(r"invoice|bill|receipt|quote", text, re.I) else text; hit = E.everyday(t, _new)
+    if hit and re.search(r"\b(?:e-?mail|message|text|note|letter|reply|about)\b", str(hit[1].get("who") or ""), re.I): return None          # "write an email to Maya about the invoice" is a mail
     if hit and (hit[0] == "pay_reminder" and not firm(hit[1]["who"])[0] or hit[0] == "paper_show" and re.search(r"contract|agreement", text, re.I) and not next((r for r in papers() if r.get("type") == "agreement"), None) or hit[0] == "invoice_sent" and not re.search(r"invoice|bill", text, re.I) and not find("", True)): return None                     # "I sent it" can be a mail, too
     return hit
 tools.EARLY.insert(0, early_deal)
