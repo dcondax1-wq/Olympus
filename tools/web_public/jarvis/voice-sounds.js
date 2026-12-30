@@ -1,9 +1,10 @@
 // JARVIS's small sounds for a talk (2026-12-26): made in code, nothing downloaded, each under a third of a second and quiet.
 //   open   two soft notes up: the microphone is on          heard  one low tap: he has your words
 //   cut    a short fall: he stopped because you spoke        bye    two notes down: the talk is over        ready  the real voice is here
-// Off with his speaker switch ('jarvis.speak' off), with "Small sounds" on the Voice page, and half as loud at night.
-//   import { createSounds } from './voice-sounds.js';   const s = createSounds({ studio });  s.play('open');  s.follow(window)
+// Off with his speaker switch ('jarvis.speak' off) and with "Small sounds" on the Voice page (say.js settings).
+//   import { createSounds } from './voice-sounds.js';   const s = createSounds();  s.play('open');  s.follow(window)
 // follow() listens to 'jarvis:talk' { phase, why }. No sound is played while the microphone is judging his voice (listening / hearing).
+import { settings, isOn, context } from './say.js';
 const NOTES = {                                             // [hz, start s, length s, loudness]
   open: [[587.3, 0, .11, .5], [880, .085, .17, .6]],
   heard: [[392, 0, .07, .45], [784, 0, .05, .12]],
@@ -19,14 +20,12 @@ export function nextSound(was, phase, why) {
   return '';
 }
 export function createSounds(opts) {
-  const o = opts || {}, win = o.win || (typeof window !== 'undefined' ? window : {}), A = o.AudioContext || win.AudioContext || win.webkitAudioContext;
-  let ctx = null, was = '';
-  const on = () => { try { if (win.localStorage.getItem('jarvis.speak') === 'off') return false; } catch (_) { /* no storage */ } return !o.studio || o.studio.get().sounds; };
+  const o = opts || {}, win = o.win || (typeof window !== 'undefined' ? window : {}), on = () => isOn() && settings().sounds; let was = '';
   function play(name, force) {
-    const n = NOTES[name]; if (!n || !A || (!force && !on())) return false;
+    const n = NOTES[name]; if (!n || (!force && !on())) return false;
     try {
-      if (!ctx || ctx.state === 'closed') ctx = new A(); if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.catch) p.catch(() => null); }
-      const t0 = ctx.currentTime + 0.01, vol = 0.09 * (o.studio && o.studio.quiet() ? 0.45 : 1), low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 3200; low.connect(ctx.destination);
+      const ctx = context(); if (!ctx || ctx.state !== 'running') return false;
+      const t0 = ctx.currentTime + 0.01, vol = 0.09 * settings().vol, low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 3200; low.connect(ctx.destination);
       let end = 0;
       n.forEach(([hz, at, len, v]) => [[1, 1], [2.005, .16]].forEach(([k, a]) => {              // a soft tone with one faint overtone
         const s = ctx.createOscillator(), g = ctx.createGain(), t = t0 + at; s.type = 'sine'; s.frequency.value = hz * k;

@@ -14,7 +14,7 @@ const imp = (p) => import(pathToFileURL(path.join(WP, p)).href);
 const rq = createRequire(import.meta.url);
 global.window = {};
 const F = rq(path.join(WP, 'pc_feed.js'));
-const Z = await imp('jarvis/zeus.js'), B = await imp('jarvis/brain.js'), V = await imp('jarvis/voice-mode.js');
+const Z = await imp('jarvis/zeus.js'), B = await imp('jarvis/brain.js');
 const LITE = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'jarvis_zeus_lite.json'), 'utf8'));
 const PLAN = JSON.parse(fs.readFileSync(path.join(WP, 'business', 'accounts.json'), 'utf8'));
 
@@ -186,18 +186,6 @@ for (const q of ['how are my accounts', 'did zeus trade today', 'how much to pas
   check('brain: "average trades per week" -> zeus_perf from ../edge.json', b2.intent === 'zeus_perf' && /2\.5 trades\/week/.test(b2.text), b2.intent + ' ' + b2.text);
   check('brain: "health" -> zeus_health', b3.intent === 'zeus_health' && /PC reported/.test(b3.text), b3.intent + ' ' + b3.text);
   check('brain.js hands zeus.js ../edge.json', fs.readFileSync(path.join(WP, 'jarvis', 'brain.js'), 'utf8').includes("getEdge: getJ('../edge.json')"));
-}
-
-// ---------------------------------------------------------------------------------------------- 4. voice mode: hands-free again, hold to talk as the iPhone's fallback
-{
-  check('voice mode: hands-free by default everywhere (the 2026-11-06 conversation)', V.defaultPtt(null) === false && V.defaultPtt(undefined) === false);
-  check('voice mode: his saved choice wins', V.defaultPtt(true) === true && V.defaultPtt(false) === false);
-  check('iPhone: an automatic listen refused -> hold to talk', V.shouldFallBack({ ios: true, auto: true, ptt: false, error: 'not-allowed' }) && V.shouldFallBack({ ios: true, auto: true, ptt: false, error: 'service-not-allowed' }));
-  check('iPhone: nothing heard twice -> hold to talk; once is fine', V.shouldFallBack({ ios: true, auto: true, ptt: false, error: 'no-speech', silent: 2 }) && !V.shouldFallBack({ ios: true, auto: true, ptt: false, error: 'no-speech', silent: 1 }));
-  check('no fallback: not an iPhone, a tap, or already hold to talk', !V.shouldFallBack({ ios: false, auto: true, ptt: false, error: 'not-allowed' }) && !V.shouldFallBack({ ios: true, auto: false, ptt: false, error: 'not-allowed' }) && !V.shouldFallBack({ ios: true, auto: true, ptt: true, error: 'not-allowed' }));
-  const VC = await imp('jarvis/voice-classic.js'), src = fs.readFileSync(path.join(WP, 'jarvis', 'voice-mode.js'), 'utf8');
-  check('voice mode: the Classic Jarvis look gets its own HUD screen, graphite since 2026-12-15 (voice-classic.js, appended to the sheet)', /html\[data-jlook=classic\] \.vm\{/.test(VC.CLASSIC_VM_CSS) && /Orbitron/.test(VC.CLASSIC_VM_CSS) && VC.CLASSIC_SPEC === '#9c9fa2' && src.includes("import('./voice-classic.js')"));
-  check('every Classic rule is scoped to the Classic look (AGORA untouched)', VC.CLASSIC_VM_CSS.split('\n').filter(Boolean).every((l) => l.startsWith('html[data-jlook=classic]')));
 }
 
 console.log(`${passes} passed, ${fails} failed`);

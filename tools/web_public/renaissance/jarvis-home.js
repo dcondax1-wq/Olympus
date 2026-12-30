@@ -14,7 +14,7 @@
  * window.JHOME = { refresh, brief, stop, front(reply, question), room }. Tests: tests/test_jarvis_page.cjs, test_jarvis_brief.mjs, test_jarvis_core_live.cjs. */
 import { dataOf } from '../jarvis/hud.js?v=11';
 import { hourly, hourOf, timeOf } from './jarvis-log.js?v=1';
-import './jarvis-thread.js?v=1';
+import './jarvis-thread.js?v=2';
 import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=8';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || R.dataset.fx === 'off'; } catch (e) { return false; } };
@@ -192,7 +192,7 @@ new MutationObserver(mode).observe(card, { attributes: true, attributeFilter: ['
 $('ansX').addEventListener('click', () => { if (window.JPAGE) window.JPAGE.hush(); card.dataset.empty = '1'; fly(null); H.setState('idle'); draw(); toTop(); });
 
 /* ------------------------------------------------------------------ Brief me */
-let run = 0, talk = null, tick = 0;
+let run = 0, tick = 0;
 const btn = $('brief');
 function face(on, line, of) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); $('briefb').textContent = on ? 'Stop' : 'Brief me'; $('briefs').textContent = on ? (of ? `Line ${line} of ${of}` : 'Reading your files') : '20 seconds'; }
 /* while he reads it out, the monitor each line comes from is the one that is lit */
@@ -206,40 +206,22 @@ function caption(l, i, n) {
   return (f) => { const u = Math.max(0, Math.min(1, f)); ws.forEach((s, k) => s.classList.toggle('on', k < Math.ceil(u * ws.length))); b.children[i].style.setProperty('--p', u.toFixed(3)); };
 }
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-/** one line: said by his voice (its word events move the captions and the rings) or, with no voice, shown at reading speed -> did the voice work */
-function sayLine(l, i, n, sp, mine) {
-  const lit = caption(l, i, n), est = words(l.say) / WPS * 1000 + 250;
-  return new Promise((ok) => {
-    let t0 = performance.now(), begun = !sp, last = 0, over = false, f = 0;
-    const end = (v) => { if (over) return; over = true; cancelAnimationFrame(tick); if (mine === run) lit(1); ok(v); };
-    const quiet = () => { sp = null; begun = true; t0 = performance.now(); try { if (talk) talk.cancel(); } catch (e) { /* silent */ } talk = null; };
-    const step = (now) => {
-      if (over) return; if (mine !== run) { end(false); return; }
-      if (!begun && now - t0 > 4000) quiet();                       // no voice came: the captions go on by themselves
-      if (begun) { f = Math.max(f, Math.min(sp ? 0.96 : 1, (now - t0) / est)); lit(f); if (!sp && now - last > 330) { last = now; H.word(); } if (!sp && now - t0 > est + 250) { end(false); return; } if (sp && now - t0 > est * 2.4 + 4000) { quiet(); end(false); return; } }
-      tick = requestAnimationFrame(step);
-    };
-    if (sp) {
-      try {
-        talk = sp.speak(l.say, { onstart: () => { if (!begun) { begun = true; t0 = performance.now(); } }, onend: () => end(true), onstall: quiet,
-          onboundary: (c) => { if (!begun) { begun = true; t0 = performance.now(); } H.word(); if (typeof c === 'number' && talk && talk.text) f = Math.max(f, Math.min(1, (c + 4) / talk.text.length)); } });
-      } catch (e) { quiet(); }
-    }
-    tick = requestAnimationFrame(step);
-  });
-}
-function rest() { cancelAnimationFrame(tick); look(null); try { if (talk) talk.cancel(); } catch (e) { /* done */ } talk = null; $('jcap').hidden = true; $('jsay').hidden = false; face(false); mode(); }
+/** no voice: the same captions at reading speed */
+const readable = (l, lit, mine) => new Promise((ok) => { const est = words(l.say) / WPS * 1000 + 250, t0 = performance.now(); let last = 0; const step = (now) => { if (mine !== run) { ok(); return; } lit(Math.min(1, (now - t0) / est)); if (now - last > 330) { last = now; H.word(); } if (now - t0 > est + 400) ok(); else tick = requestAnimationFrame(step); }; tick = requestAnimationFrame(step); });
+function rest() { cancelAnimationFrame(tick); look(null); $('jcap').hidden = true; $('jsay').hidden = false; face(false); mode(); }
 function stop() { if (btn.getAttribute('aria-pressed') !== 'true') return; run++; rest(); H.setState('idle'); }
 async function brief() {
   const P = window.JPAGE; if (!P) return; stop(); P.hush(); const mine = ++run;
-  if (P.speakOn()) P.prime();                                       // inside the tap: the iPhone's word for "this page may talk"
+  P.prime();                                                        // inside the tap: the iPhone's word for "this page may talk"
   face(true); H.setState('thinking'); card.dataset.empty = '1'; $('mon').hidden = true; fly(null); toTop();
   await Promise.race([read(), wait(9000)]); if (mine !== run) return;
   let b = null; try { b = briefOf(W, N, model(), planner()); } catch (e) { b = null; }
   if (!b) { rest(); H.setState('idle'); P.card('Brief me', "I can't read your files right now. Check the signal and tap Brief me again.", ''); return; }
-  let sp = P.speakOn() && window.speechSynthesis ? await P.speaker() : null; if (mine !== run) return;
-  H.setState('speaking');
-  for (let i = 0; i < b.lines.length; i++) { face(true, i + 1, b.lines.length); const v = await sayLine(b.lines[i], i, b.lines.length, sp, mine); if (mine !== run) return; if (sp && !v) sp = null; await wait(sp ? 160 : 260); if (mine !== run) return; }
+  H.setState('speaking'); const n = b.lines.length, V = P.speakOn() ? window.JVOICE : null; let at = -1, lit = null, r = null;
+  const line = (i) => { if (i === at || mine !== run) return; if (lit) lit(1); at = i; face(true, i + 1, n); lit = caption(b.lines[i], i, n); };
+  if (V) { r = await V.say(b.lines.map((l) => l.say), { quiet: true, onsentence: (_, k, i) => line(i), onword: (w, k, of, i) => { line(i); if (lit && mine === run) lit((k + 1) / of); } }).done; if (mine !== run) return; if (r.why === 'stop') { stop(); return; } }
+  if (!r || r.why !== 'end') { H.setState('speaking'); for (let i = Math.max(0, at); i < n; i++) { at = -1; line(i); await readable(b.lines[i], lit, mine); if (mine !== run) return; } }
+  lit(1);
   await wait(500); if (mine !== run) return;
   rest(); H.setState('idle'); P.card('Brief me', b.lines.map((l) => `${l.k}: ${l.cap}`).join('\n'), b.from); draw();
 }

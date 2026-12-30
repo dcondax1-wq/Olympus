@@ -232,11 +232,10 @@ function loadDec() {
 // BRIEF ME (briefme.js + briefcore.js, lazy: idle or the first tap) and SUNLIGHT MODE (sun.css, html.sun; the head script applies it before paint)
 function loadBrief() {
   if (S.briefIn) return; S.briefIn = true;
-  const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./briefme.js?v=1', import.meta.url).href; document.head.appendChild(t);
+  const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./briefme.js?v=2', import.meta.url).href; document.head.appendChild(t);
 }
 function briefTap() {
   if (window.NQ_BRIEF) { window.NQ_BRIEF.toggle(); return; }
-  try { if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (_) { /* iOS: unlock speech inside the tap */ }
   window.NQ_BRIEF_ASK = true; loadBrief();
 }
 function sunSet(onOff, store) {
@@ -257,7 +256,6 @@ function toolsInit() {
   const b = $('hxBrief'), s = $('hxSun');
   if (b) {
     b.addEventListener('click', briefTap);
-    if (!('speechSynthesis' in window)) { const t = b.querySelector('.hx-tl'); if (t) t.textContent = 'Show brief'; b.title = 'This browser has no voice: the brief shows as text'; }
     (window.requestIdleCallback || ((f) => setTimeout(f, 2500)))(loadBrief, { timeout: 6000 });
   }
   loadTour();

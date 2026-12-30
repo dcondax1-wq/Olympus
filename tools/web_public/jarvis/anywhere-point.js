@@ -71,7 +71,7 @@ export function start(any, cfg) {
   lines.setAttribute('aria-hidden', 'true'); says.setAttribute('role', 'status'); done.type = 'button'; pill.append(says, done);
   card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'About this number'); card.tabIndex = -1; ring.hidden = ring2.hidden = card.hidden = pill.hidden = true;
   box.append(pane, lines, ring2, ring, pill, card);
-  let live = 0, cur = null, first = null, picking = false, raf = 0, seq = 0, talk = null, ear = null, skip = 0, down = false, from = null;     // live: 1 = lines and pill, 2 = one card (held)
+  let live = 0, cur = null, first = null, picking = false, raf = 0, seq = 0, talk = null, voice = null, ear = null, skip = 0, down = false, from = null;     // live: 1 = lines and pill, 2 = one card (held)
 
   /* ---- the marks: only what is on the screen and in front */
   const plainKind = (k) => k !== 'date' && k !== 'name';
@@ -121,14 +121,15 @@ export function start(any, cfg) {
     if (!o || now - o.t > 6e4) { O[id] = { t: now, v: x.value, n: x.n, k: x.kind }; const ids = Object.keys(O).sort((a, b) => O[b].t - O[a].t); ids.slice(240).forEach((k) => { delete O[k]; }); put(O); }
     return t;
   }
-  function hush() { try { if (talk && talk.cancel) talk.cancel(); if (W.speechSynthesis) speechSynthesis.cancel(); } catch (_) { /* silent */ } talk = null; if (ear) ear.setAttribute('aria-pressed', 'false'); }
-  async function hear(text) {
+  function hush() { if (talk) talk.stop(); talk = null; if (ear) ear.setAttribute('aria-pressed', 'false'); }
+  async function hear(text) {                                          // he tapped "Read it to me": it speaks even with the voice switched off
     if (ear.getAttribute('aria-pressed') === 'true') return hush();
-    const b = ear; b.setAttribute('aria-pressed', 'true'); const end = () => b.setAttribute('aria-pressed', 'false');
-    try { const sp = await import('./tts.js').then((M) => M.createSpeaker({})); if (b.getAttribute('aria-pressed') === 'true') talk = sp.speak(text, { onend: end }); } catch (_) { end(); }
+    const b = ear; b.setAttribute('aria-pressed', 'true'); const V = voice || (voice = await import('./say.js').catch(() => null)), end = () => b.setAttribute('aria-pressed', 'false');
+    if (!V) return end(); V.unlock(); if (b.getAttribute('aria-pressed') === 'true') talk = V.say(text, { force: true, onend: end });
   }
 
   function paint(o) {
+    if (!voice) import('./say.js').then((V) => { voice = V; }, () => null);       // here before he taps the ear: an iPhone wants the sound started inside that tap
     hush(); card.textContent = ''; card.scrollTop = 0;
     const top = mk('div', 'top'), ttl = mk('div', 'ttl'), x = mk('button', 'x'); x.type = 'button'; x.setAttribute('aria-label', 'Close this card'); x.append(svg('m6 6 12 12M18 6 6 18')); x.addEventListener('click', shut);
     ttl.append(mk('b', 'val', o.val), mk('span', 'lab', o.lab)); top.append(ttl, x); card.append(top);
@@ -139,7 +140,7 @@ export function start(any, cfg) {
     const act = mk('div', 'do');
     if (o.ask) { const a = mk('button', 'ask', 'Ask about it'); a.type = 'button'; a.addEventListener('click', o.ask); act.append(a); }
     if (o.cmp) { const c = mk('button', '', 'Compare'); c.type = 'button'; c.addEventListener('click', o.cmp); act.append(c); }
-    if (W.speechSynthesis) { ear = mk('button', 'ear'); ear.type = 'button'; ear.setAttribute('aria-label', 'Read it to me'); ear.setAttribute('aria-pressed', 'false'); ear.append(svg('M4 9.5v5h3.5L12 19V5L7.5 9.5H4ZM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11')); ear.addEventListener('click', () => hear([o.val, o.lab, o.j && o.j.t, o.what].concat(o.more || []).filter(Boolean).join('. ').replace(/\.\./g, '.'))); act.append(ear); }
+    { ear = mk('button', 'ear'); ear.type = 'button'; ear.setAttribute('aria-label', 'Read it to me'); ear.setAttribute('aria-pressed', 'false'); ear.append(svg('M4 9.5v5h3.5L12 19V5L7.5 9.5H4ZM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11')); ear.addEventListener('click', () => hear([o.val, o.lab, o.j && o.j.t, o.what].concat(o.more || []).filter(Boolean).join('. ').replace(/\.\./g, '.'))); act.append(ear); }
     card.append(act); const fresh = card.hidden; card.hidden = false; if (!fresh) { card.style.animation = 'none'; void card.offsetWidth; card.style.animation = ''; }
     place(); return { more, src };
   }
