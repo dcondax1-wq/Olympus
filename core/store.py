@@ -2,7 +2,7 @@
 
 A record is any thing with an id: task, lead, contact, draft, call, memory, incident, connection ... `kind` says which.
 `key` is its natural name (an email address, an event uid): putting the same key twice updates the one record, it never makes a second.
-A field the owner edited (by="owner") is kept when a later import brings its own value."""
+A field the owner edited (by="owner") is kept when a later import (a put by key) brings its own value; a put by id is meant, and always counts."""
 import contextlib, json, os, pathlib, re, secrets, sqlite3, threading, time
 
 SCOPES = ("real", "sample", "test")
@@ -65,19 +65,20 @@ def _row(r): return None if r is None else {**json.loads(r["data"]), **{k: r[k] 
 def _words(d): return " ".join(str(v) for v in (d.values() if isinstance(d, dict) else d) if not isinstance(v, (dict, list))) + "".join(" " + _words(v) for v in (d.values() if isinstance(d, dict) else d) if isinstance(v, (dict, list)))
 
 
-def put(kind, data, id=None, key=None, scope="real", client="", source="", by="jarvis"):
-    """add or update; returns the record. Only the given fields change. `by="owner"` marks those fields as his: imports never overwrite them."""
+def put(kind, data, id=None, key=None, scope="real", client="", source="", by="jarvis", keep=True):
+    """add or update; returns the record. Only the given fields change. `by="owner"` marks those fields as his: imports (by key) never overwrite them. keep=False: no old version is kept (progress ticks)."""
     if scope not in SCOPES: raise ValueError(f"scope is one of {SCOPES}")
     data = {k: v for k, v in data.items() if k not in ("id", "kind", "key", "scope", "client", "source", "by", "made", "at", "rev", "gone")}; now = time.time()
     with db() as c:
         old = c.execute("SELECT * FROM records WHERE id=?", (id,)).fetchone() if id else c.execute("SELECT * FROM records WHERE kind=? AND scope=? AND client=? AND key=?", (kind, scope, client, key)).fetchone() if key is not None else None
         if old:
-            was, mine = json.loads(old["data"]), set(json.loads(old["mine"])); fresh = {k: v for k, v in data.items() if was.get(k) != v and (by == "owner" or k not in mine)}
+            was, mine = json.loads(old["data"]), set(json.loads(old["mine"])); fresh = {k: v for k, v in data.items() if was.get(k) != v and (id or by == "owner" or k not in mine)}
             if by == "owner": mine |= set(data)
             if not fresh and not old["gone"]:
                 if by == "owner": c.execute("UPDATE records SET mine=? WHERE id=?", (json.dumps(sorted(mine)), old["id"]))
                 return _row(old)
-            c.execute("INSERT INTO revisions VALUES(?,?,?,?,?)", (old["id"], old["rev"], old["by"], old["at"], old["data"])); now_data = {**was, **fresh}
+            if keep: c.execute("INSERT INTO revisions VALUES(?,?,?,?,?)", (old["id"], old["rev"], old["by"], old["at"], old["data"]))
+            now_data = {**was, **fresh}
             c.execute("UPDATE records SET data=?, mine=?, rev=rev+1, at=?, by=?, gone=NULL WHERE id=?", (json.dumps(now_data), json.dumps(sorted(mine)), now, by, old["id"])); id = old["id"]
         else:
             id, now_data = id or new_id(kind), data
