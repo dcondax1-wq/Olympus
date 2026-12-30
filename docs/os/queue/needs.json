@@ -41,5 +41,10 @@
  "J530": "your Mac: proven here only with a pretend one",
  "J531": "a Time Machine disk on your Mac",
  "J535": "your Mac: proven here only with a pretend one",
- "J536": "your yes in System Settings, Privacy & Security, Accessibility, for the app that runs Olympus; seen here only with a pretend Mac"
+ "J536": "your yes in System Settings, Privacy & Security, Accessibility, for the app that runs Olympus; seen here only with a pretend Mac",
+ "J657": "your one sign-in to the Codex app on the Mac (the line in docs/os/LINK.md); proven here only with a made-up GPT",
+ "J658": "your one sign-in to the Codex app on the Mac (the line in docs/os/LINK.md); proven here only with a made-up GPT",
+ "J660": "your one sign-in to the Codex app on the Mac (the line in docs/os/LINK.md); proven here only with a made-up GPT",
+ "J661": "your one sign-in to the Codex app on the Mac (the line in docs/os/LINK.md); proven here only with a made-up GPT",
+ "J664": "your one sign-in to the Codex app on the Mac (the line in docs/os/LINK.md); proven here only with a made-up GPT"
 }
