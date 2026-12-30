@@ -783,7 +783,8 @@ class More:
                                 + (f" ({t['cause']})" if t["cause"] else "") for t in real[:6]]), ""]
         top = sorted([x for x in self.lesson_summary if x[1] in LESSON], key=lambda x: (x[4], x[0]))[:5]
         out += ["## What the losses teach", "", "_2026 losing trades (backtests at account size + paper + live), one main reason each:_", ""]
-        out += [f"- {ob.link(nm, code)}: {n26} losers, {ob.usd(u, True)}. {re.match(r"^(.*?[.?!])(\s|$)", LESSON[code][2]).group(1)}" for nm, code, _, n26, u in top if n26] + [""]
+        first = lambda x: re.match(r"^(.*?[.?!])(\s|$)", x).group(1)  # noqa: E731  (outside the f-string: Python 3.11 reads it too)
+        out += [f"- {ob.link(nm, code)}: {n26} losers, {ob.usd(u, True)}. {first(LESSON[code][2])}" for nm, code, _, n26, u in top if n26] + [""]
         out += ["## More hubs", "",
                 f"- {ob.link('ZEUS Trades')}: {len(self.trades)} trade notes · {ob.link('ZEUS Weeks')}: {len(self.week_list)} weekly reviews",
                 f"- {ob.link('ZEUS News')}: {len(self.news)} releases, {len(self.news_types)} types · {ob.link('ZEUS Rules')}: {len(self.rule_names)} hard rules",

@@ -166,8 +166,7 @@
   /* names.js moves between pages itself and lets no later listener see the tap: ours is first */
   W.addEventListener('click', function (e) { if (api.tap) api.tap(e); }, true);
 
-  /* the tool pages' frame (<html data-oc>) comes with the first paint, not after it; feel.js too on a way back (the scroll place).
-     blocking="render": Safari 18.2+, Chrome */
+  /* the tool pages' frame (<html data-oc>) comes with the first paint; feel.js too on a way back */
   function load(f, wait) {
     try {
       var s = D.createElement('script'); s.src = new URL(f, base).href; s.async = true;
@@ -176,9 +175,11 @@
     } catch (e) { /* */ }
   }
   var base = (D.currentScript && D.currentScript.src) || L.href;
-  if (H.hasAttribute('data-oc') && !D.body) load('chrome.js?v=20', true);
-  load('feel.js?v=16', api.kind === 'pop' || api.kind === 'tab');
-  /* JARVIS on every page (jarvis/anywhere.js, which keeps the list of pages without him): after the load, in an idle moment */
-  function ask() { setTimeout(function () { (W.requestIdleCallback || setTimeout)(function () { load('../jarvis/anywhere.js?v=16'); }, { timeout: 3000 }); }, 700); }
+  if (H.hasAttribute('data-oc') && !D.body) load('chrome.js?v=21', true);
+  load('feel.js?v=17', api.kind === 'pop' || api.kind === 'tab');
+  /* JARVIS on every page (anywhere.js keeps the list without him), in an idle moment */
+  function ask() { setTimeout(function () { (W.requestIdleCallback || setTimeout)(function () { load('../jarvis/anywhere.js?v=17'); }, { timeout: 3000 }); }, 700); }
+  /* his work into his own Obsidian */
+  if (!W.OLYMPUS_KEY && L.protocol !== 'file:') load('os/journal.js?v=1');
   if (D.readyState === 'complete') ask(); else W.addEventListener('load', ask);
 })();

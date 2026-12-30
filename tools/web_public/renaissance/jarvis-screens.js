@@ -60,7 +60,7 @@ function floatPayout(k, w, h, t, d) { if (!d) return; const f = cl(d.now / d.goa
 
 /* ------------------------------------------------------------------ 3 Planner: his next things, from this phone only */
 function drawPlanner(g, w, h, t, d, big) {
-  const I = ink(g); if (!d) return empty(I, w, h, 'Planner', big ? 'Nothing from your Planner on this phone yet. Open it once and your next things hang here. They never leave this phone.' : 'Nothing on this phone yet', big);
+  const I = ink(g); if (!d) return empty(I, w, h, 'Planner', big ? 'Nothing from your Planner on this device yet. Open it once and your next things hang here. They never leave it.' : 'Nothing on this device yet', big);
   if (big) { head(I, w, 'Planner', d.today, true); const L = d.next.slice(0, 5); if (!L.length) { I.text('Nothing waits. The next 7 days are clear.', 18, 78, 17, 'r', .85, 500, 'left', w - 36); } else rows(I, L.map((x) => ({ a: x.title, b: x.when })), 18, 48, w - 36, h - 92, t); foot(I, w, h, 'From this phone, never sent'); return; }
   head(I, w, 'Planner', ''); const top = 44, rh = (h - top - 10) / 7; d.days.forEach((x, i) => { const y = top + i * rh, hot = i === 0; I.line([13, y, w - 13, y], 'g', .5, 1); if (hot) { I.round(9, y + 2.5, w - 18, rh - 5, 4, 'r', .13); I.round(9, y + 2.5, w - 18, rh - 5, 4, 'r', .75, 1); } I.text(x.label, 15, y + rh * .5 + 4.6, 13, 'r', hot ? 1 : .68, hot ? 600 : 500);
     let X = 72; for (let k = 0; k < Math.min(x.n, 5); k++) { I.round(X, y + rh / 2 - 4.5, 9, 9, 2.5, k < x.late ? 'b' : 'r', k < x.late ? 1 : .55); X += 12.5; } if (x.n > 5) I.text(`+${x.n - 5}`, X, y + rh * .5 + 4.4, 12, 'r', .7, 600); });

@@ -44,6 +44,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+from tools.obsidian_text import _SCRUB, fname, link, oneline, scrub  # noqa: E402,F401  the words part, shared with the chats and the journal
 from tools import obsidian_more  # noqa: E402  the big layer: trades, lessons, news, weeks, Decide cards, rules, Dataview
 from tools import obsidian_world  # noqa: E402  day-1220-brain: markets (Scout + hubs), findings, business, brain_summary.json
 from tools import obsidian_parts  # noqa: E402  night-1225: Kalshi Lab, Deep Field, the Data hubs, order flow, JARVIS
@@ -59,26 +60,6 @@ DAYS_ON_HOME = 14
 RESEARCH_ON_HOME = 15
 
 # ------------------------------------------------------------------------------------------------ small helpers
-_SCRUB = [
-    (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "[email]"),
-    (re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{16,}|xox[abp]-[A-Za-z0-9-]{10,}|nfp_[A-Za-z0-9]{20,})\b"), "[key]"),
-    (re.compile(r"(?i)\b(token|api[_ -]?key|password|secret)\s*[:=]\s*(?![\[(])\S{6,}"), r"\1: [hidden]"),
-    (re.compile(r"\b(?:MFFU|APEX|TPT|FTMO|TOPSTEP|LL|PA|FF|MFF)[A-Z]*-?\d{5,}\b"), "[account]"),
-    (re.compile(r"\b[a-z0-9-]{1,63}\.[a-z0-9-]{3,40}\.ts\.net\b"), "[tailnet]"),
-    (re.compile(r"(?<![\d.])100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}(?![\d.])"), "[tailscale-ip]"),
-    (re.compile(r"(?i)\b([A-Z]:[\\/]+(?:Users|Documents and Settings)[\\/]+)(?!YOU\b|you\b|<you>|USER\b|user\b|Public\b)[^\\/\s\"'<>|]{1,64}"), r"\1<you>"),
-    (re.compile(r"/home/(?!user\b)[a-z][a-z0-9_-]{1,31}(?=/)"), "/home/<you>"),
-    (re.compile(r"\b\d{10,}\b"), "[number]"),
-]
-
-
-def scrub(text: str) -> str:
-    s = str(text or "")
-    for rx, rep in _SCRUB:
-        s = rx.sub(rep, s)
-    return s
-
-
 def read_text(path: str) -> str:
     try:
         with open(path, encoding="utf-8") as fh:
@@ -105,17 +86,6 @@ def read_jsonl(path: str) -> list:
         except Exception:  # noqa: BLE001
             pass
     return out
-
-
-def fname(s: str, n: int = 90) -> str:
-    """A note name Obsidian accepts as a file AND a [[link]] (no \\ / : * ? " < > | # ^ [ ])."""
-    s = re.sub(r'[\\/:*?"<>|#^\[\]]', "-", str(s or "")).replace("\n", " ")
-    return re.sub(r"\s+", " ", s).strip(" .-")[:n].strip() or "note"
-
-
-def link(name: str, label: str | None = None) -> str:
-    label = (label or "").replace("|", "-").replace("[", "(").replace("]", ")").strip()
-    return f"[[{name}|{label}]]" if label and label != name else f"[[{name}]]"
 
 
 def usd(v, sign: bool = False) -> str:
@@ -148,11 +118,6 @@ def front(tags, **kv) -> str:
 
 def tagify(s: str) -> str:
     return re.sub(r"[^a-z0-9_/-]+", "-", str(s or "other").lower()).strip("-") or "other"
-
-
-def oneline(s: str, n: int = 300) -> str:
-    s = re.sub(r"\s+", " ", str(s or "")).strip()
-    return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0] + " ..."
 
 
 def callout(kind: str, title: str, body_lines, fold: str = "") -> str:

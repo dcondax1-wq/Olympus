@@ -146,7 +146,7 @@ const hidden = (k) => { const s = String(k == null ? '' : k); try { if (W.OLY_HI
 /** the PC's live numbers (ren-live.js), never longer than 1.2 s; null when it is not there in time */
 async function live() {
   try {
-    const drP = import('../dataroom/core.js?v=12').catch(() => null);
+    const drP = import('../dataroom/core.js?v=13').catch(() => null);
     /* framed over a page that runs ren-live.js (its window.REN, same origin): its own numbers, the very ones the page under the intro
        shows, at once when it has them, else as soon as it does (<= 1.2 s). Never a second load in here: importing ren-live.js in the frame
        started the whole load again (home, the PC report, bars, the kept copy written to storage) while the film played. */
@@ -159,7 +159,7 @@ async function live() {
       const L1 = lastOf(), P = L0 || (L1 && L1.m && L1.raw ? L1 : null);   // no PC report in time: the page's numbers without it
       if (P) { src = P.raw; m = P.m; }
     } else {
-      const R = await import('../ren-live.js?v=d20');
+      const R = await import('../ren-live.js?v=d21');
       let early = null;
       const raw = await Promise.race([R.load((e) => { early = e; }), new Promise((r) => setTimeout(() => r(null), 1200))]);
       src = raw || early; if (src) m = R.model(src, Date.now() / 1000);

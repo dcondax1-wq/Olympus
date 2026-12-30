@@ -45,8 +45,9 @@ async function run(b, W, H, phone) {
   p.on('pageerror', (e) => er.push(e.message)); p.on('request', (r) => { if (r.method() === 'POST') out.push(r.url() + ' ' + (r.postData() || '')); });
   const at = `http://localhost:${srv.address().port}/renaissance/`, tag = phone ? 'phone' : 'computer';
   if (!phone) {
-    await p.goto(at + 'more.html'); await p.waitForURL(/super\.html/, { timeout: 8000 }).catch(() => {});
-    ok(/super\.html/.test(p.url()), 'the JARVIS tab on a computer opens the supercomputer: ' + p.url());
+    await p.goto(at + 'more.html'); await p.waitForTimeout(600); ok(/more\.html/.test(p.url()) && await p.evaluate(() => document.documentElement.dataset.look === 'reactor'), 'the JARVIS tab opens the reactor (owner 12-29)');
+    await p.goto(at + 'more.html?look=room'); await p.waitForURL(/super\.html/, { timeout: 8000 }).catch(() => {});
+    ok(/super\.html/.test(p.url()), 'with the room picked, the JARVIS tab on a computer opens the supercomputer: ' + p.url());
     await p.goto(at + 'more.html?room=1'); await p.waitForTimeout(600); ok(/more\.html/.test(p.url()), 'the room stays on ?room=1');
   }
   await p.goto(at + 'super.html'); await p.waitForTimeout(1500);

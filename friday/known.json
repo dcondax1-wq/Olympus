@@ -1,0 +1,66 @@
+{
+ "booked_wrong": {
+  "title": "The bot books the strategy's result, not the account's own fill",
+  "status": "repair ready",
+  "layer": "accounting",
+  "component": "engine/account_b.py and engine/live.py, the step that writes a finished trade into the bot's book",
+  "first_wrong": "The moment a trade ends at its stop or target. The bot takes the dollars the strategy's model made on its own paper entry, times the size, and writes that as the account's result. The account's real entry and exit are known at that moment and are not used.",
+  "proof": "Tue Dec 22, 04:10 ET, ATLAS MACD long on the Zlarior 50K. The strategy's entry was 27,913.50, the account filled at 27,927.00. The strategy run again on our bars makes -$85.90 on one micro, and that is what the book says. The account lost $112.38.",
+  "impact": "Every number built on the book is off by the difference in entry: the day's result, the soft daily loss limit and the size of the next trade until NinjaTrader's cash is read again at 18:00 ET, the Trading page and the strategy's track record.",
+  "repair": "Book the account's own entry and exit fill when both are known; keep the model's number only when a fill is missing, and mark it.",
+  "patch": "friday/patches/book_own_fills.patch",
+  "test": "friday/patches/test_book_own_fills.py",
+  "experiment": "booking: own fills",
+  "unresolved": ["Why the 50K paid 14 points more than the 25K on the same signal: the send and answer times of that order are only in the PC's log.", "Exit fills are not in the public trade file, so the other results in the list are estimates (own entry, exit at the stop)."],
+  "next": "Land the patch on the PC after hours and flat; then compare the first five trades with NinjaTrader's own list."
+ },
+ "page_wrong": {
+  "title": "The Trading page adds the old test account to the funded ATLAS account",
+  "layer": "operations",
+  "component": "tools/trading_export.py, money()",
+  "first_wrong": "One key (atlas25f) is used for two accounts: the test account that ended on Nov 17 and the funded account that began at $0 on Nov 18. The sum per account runs over both.",
+  "proof": "The two trades of the test account made +$1,623.08. The page's file says +$1,534.07 for the funded account, its own trades add up to -$89.01.",
+  "impact": "The funded account looked $1,623 richer than its trades. The balance shown from the PC ($429) is right.",
+  "repair": "The trades before the funded date are summed under their own name.",
+  "test": "friday/patches/test_funded_split.py",
+  "unresolved": [],
+  "repaired": "Landed Dec 29 in commit 274d46a9: funded ATLAS now shows -$89.01 over 9 trades, the test account +$1,623.08 over 2.",
+  "next": "If this shows up again, a page adds up accounts it should keep apart."
+ },
+ "broker_gap": {
+  "title": "Real trades are missing from our record",
+  "layer": "accounting",
+  "first_wrong": "The daily upload from the PC began with full trade lists only on Dec 2. Before that, hand closes and trades on shared accounts never reached the repo.",
+  "proof": "The broker's balances moved by more than all recorded trades together, on four accounts.",
+  "impact": "Any track record per strategy from this file is incomplete. The balances themselves are right.",
+  "repair": "Fill the holes from NinjaTrader's own trade list or the PC's day folders; friday reads both without a change.",
+  "unresolved": ["Which trades made the difference. Known pieces: Nov 23 to Dec 1 trades and the hand closes of Nov 30 and Dec 1."],
+  "next": "When the PC is back: python tools/data_pull.py --latest, then refresh FRIDAY."
+ },
+ "silent": {
+  "title": "The PC went silent",
+  "layer": "operations",
+  "first_wrong": "The last status post is the first thing missing. A PC job in the Claude app started at 04:02 ET and the machine was gone by 04:05, so the whole computer dropped off, not only the bot (from STATE.md).",
+  "proof": "No post since. On Dec 22 the posts stopped at 03:57 ET too, almost the same minute.",
+  "impact": "No bot can trade or keep an account alive, no new price bars, no confirmation of the hand trades.",
+  "unresolved": ["Power, sleep, internet, or a scheduled job around 04:00 ET. The two silences share the minute; that is a clue, not proof."],
+  "next": "When the PC is back, read its Windows and bot logs from 03:55 to 04:15 ET on Dec 22 and Dec 28 before anything else."
+ },
+ "keep_alive": {
+  "urgent": true,
+  "title": "No broker record yet of the Dec 28 trades on the five accounts",
+  "layer": "operations",
+  "first_wrong": "The hand trades of Dec 28 were made while the PC was silent, so no fill of them reached us. Our clock moved to Jan 4 on the owner's word.",
+  "impact": "If one of the five trades did not go through, that account's seven days are already over.",
+  "unresolved": ["Whether each of the five accounts shows a trade on Dec 28."],
+  "next": "Look at each account's last trade day on the prop firm's page or in NinjaTrader."
+ },
+ "slippage": {
+  "title": "One account paid far more than another on the same signal",
+  "layer": "execution",
+  "unresolved": ["Late send, thin market at 04:10 ET, or a slow second order: the record has no send and answer times."],
+  "next": "The PC's order log for Dec 22 04:10 ET has them. The shared record keeps both times from now on."
+ },
+ "not_taken": {"title": "Signals not traded, and nobody wrote down why", "layer": "decisions", "next": "Pull the PC's day folders; each held-back signal has a line in the bot's log."},
+ "quote_stale": {"title": "Our own price files have stopped", "layer": "data", "first_wrong": "New bars come only from the PC. It went silent, so the files stand still.", "next": "PC on, then the nightly data pull."}
+}
