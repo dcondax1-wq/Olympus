@@ -41,6 +41,27 @@ def client_paid(ctx, who):
     last = max(P, key=lambda p: p["date"]); return {"say": f"{name} paid {D.join([usd(c, u) for u, c in C.items()])} so far" + (f", in {len(P)} payments" if len(P) > 1 else "") + f". The last on {D.soon(last['date'])}.", "items": P[:10]}
 
 
+@tool("invoices_late", "Which invoices are past their day", G, "read", {})
+def invoices_late(ctx):
+    L = sorted((b for b in MO.bills() if b["got"] < b["total"] and b["due"] and MO.ago(b["due"]) > 0), key=lambda b: b["due"])
+    return {"say": f"{E.n_(len(L), 'invoice')} late: " + "; ".join(f"{b['client']}, {usd(b['total'] - b['got'], b['currency'])}, {E.n_(MO.ago(b['due']), 'day')} late" for b in L[:6]) + f". Say remind {L[0]['client']}, and I write the message." if L else "None. No open invoice is past its day.", "items": [r for b in L if (r := store.get(b["id"]))]}
+@tool("made_then", "What came in during a year you name", G, "read", {"year": T})
+def made_then(ctx, year="last year"):
+    y = str(int(year) if year.isdigit() else dt.date.today().year - ("last" in year.lower())); P = [p for p in MO.done(MO.pays()) if p["cents"] > 0 and p["currency"] == "USD" and p["is"] != "move" and p["date"][:4] == y]
+    if not P: return {"say": f"No payment is on file for {y}. Say: Cedar paid me $500.", "items": []}
+    M = {}
+    for p in P: M[p["date"][:7]] = M.get(p["date"][:7], 0) + p["cents"]
+    best = max(M, key=M.get); return {"say": f"{usd(sum(M.values()))} came in during {y}, in {E.n_(len(P), 'payment')}" + (f". The best month was {MO.mname(best)}, {usd(M[best])}" if len(M) > 1 else "") + ". Trading accounts are not counted here.", "items": sorted(P, key=lambda p: p["date"], reverse=True)[:10]}
+@tool("clients_mine", "Who your clients are and what is open with each", AG, "read", {})
+def clients_mine(ctx):
+    L = {}
+    for r in D.papers():
+        if r["client_name"] and not (r["kind"] == "invoice" and r["status"] == "void") and r.get("type") != "quote": L.setdefault(D.low(r["client_name"]), []).append(r)
+    B = {b["id"]: b for b in MO.bills()}; out = []
+    for R in L.values(): left = sum(b["total"] - b["got"] for r in R if (b := B.get(r["id"]))); draft = any(r["status"] == "draft" and r["kind"] == "invoice" for r in R); out.append(f"{R[0]['client_name']}, " + (f"{usd(left)} open" if left > 0 else "an invoice still to send" if draft else "nothing open"))
+    return {"say": f"{E.n_(len(L), 'client')} with papers here: {'; '.join(out[:8])}." if L else "No client has a paper here yet. When one says yes, tell me: Cedar said yes.", "items": [R[0] for R in L.values()][:20]}
+
+
 # ------------------------------------------------------------------ the invoice before it goes out
 @tool("invoice_line", "Add a line to an unsent invoice, or take a discount off", G, "write", {"who": T, "amount": T, "label": T, "off": {"type": "boolean"}})
 def invoice_line(ctx, who="", amount="", label="", off=False):
@@ -93,7 +114,8 @@ def launch_note(ctx, who):
     if (i := next((x for x in store.find("invoice", scope="real", limit=5000) if x.get("number") and x.get("part") == "rest" and D.low(x["client_name"]) == D.low(name) and x["status"] == "draft"), None)) and i["due"] != today: i = store.put("invoice", {"due": today}, id=i["id"], by=ctx["agent"]); r = D.give(i, f"Invoice {i['number']}: {usd(i['cents'], i['currency'])} for the second half, due today, as your agreement says.")
     late = next((b for x, b in open_() if x.get("part") == "first" and D.low(x["client_name"]) == D.low(name)), None)
     if late: care = f" The first half is still open too: {usd(late['total'] - late['got'], late['currency'])}.{care}"
-    return {**r, "say": f"{hi} {r['say']}{care}", "detail": f"{hi}{care} {r['detail']}"}
+    top, gap, rest = r["detail"].partition("\n\n")
+    return {**r, "say": f"{hi} {r['say']}{care}", "detail": f"{hi} {top}{care}{gap}{rest}"}
 @tool("no_note", "A client said no: the waiting plan goes, what is unsent stays until you say so", AG, "write", {"who": T}, need=["who"])
 def no_note(ctx, who):
     name, slug, _ = D.firm(who); n = 0
@@ -117,6 +139,11 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (rf"mark {w_()}(?:'s)? {INV} (?:as )?paid|mark {INV} (?P<who2>\S+) (?:as )?paid|mark (?:it|that|the {INV}) (?:as )?paid|the {INV} (?:is|was|got) paid|(?:the )?{INV} (?:for|to|from) {w_(3)} (?:is|was|got) paid|(?P<who4>they|the client) paid(?: the {INV})?|{w_(5)} (?:just |has |have )*paid", "invoice_paid", {}),
     (rf"when is (?:the |my )?{INV} (?:for|to|of) {w_()} due|when is {w_(2)}'s {INV} due|when does {w_(3)} have to pay|when is (?:the|my|that) {INV} due", "invoice_due", {}), (rf"how much (?:did|has|have) {w_()} (?:pay|paid)(?: me| us)?(?: so far| already)?", "client_paid", {}),
     (r"who (?:has )?paid(?: me| us)?(?: (?P<month>this month|last month))?", "made_in", {"month": "this month"}), (r"did (?:they|everyone|everybody|anyone|anybody) pay(?: me| yet)*|how many invoices are (?:still )?(?:open|unpaid)|what(?:'s| is) still open", "who_owes", {}),
+    (r"(?:which|what|how many) (?:invoices|bills) are (?:late|overdue|past due)|(?:show |list )?(?:my |the )?(?:late|overdue) invoices|who is late|who is behind(?: on (?:the )?payments?)?", "invoices_late", {}),
+    (r"(?:how much|what) (?:money )?(?:did|have|has) (?:i|we) (?:make|made|earn(?:ed)?|bring in|take in) (?:in |during )?(?P<year>this year|last year|20\d\d)|(?:how much|what) (?:money )?came in (?:in |during )?(?P<year2>this year|last year|20\d\d)", "made_then", {}),
+    (r"who are (?:my|our) (?:clients|customers)|(?:show|list)(?: me)? (?:my |our |all )?(?:clients|customers)|how many (?:clients|customers) do (?:i|we) have", "clients_mine", {}), (rf"{w_()} (?:has |have |just )*paid (?:me |us )?(?P<amount>{A_})(?: today| yesterday)?", "part_paid", {}),
+    (rf"(?:change|move|set) the due (?:date|day)(?: (?:of|for|on) (?:the |that |this )?{INV}(?: (?:for|to) (?P<what>.+?))?)? to (?P<due>.+)", "invoice_change", {}), (rf"{D.W} (?:an?|the) proposal (?:for|to) {w_()}", "quote_make", {}),
+    (rf"(?:show|open|find)(?: me)? {w_()}'s (?P<what>invoice|bill|agreement|contract|quote|receipt)|(?:where is|show me) (?:the )?(?P<what2>invoice|agreement|contract|quote|receipt) (?:of|for|from) {w_(2)}", "paper_show", {}), (r"(?:please )?(?:start|create|make|open) (?:a |the )?(?:new )?project (?:for|with) (?:the )?(?P<title>[\w&' .-]{2,60})", "project_save", {}),
     (rf"(?:give|offer) {w_()} (?:a )?(?P<amount>{OFF}) (?:off|discount|less)|take (?P<amount2>{OFF}) off (?:the |that |this )?{INV}(?: (?:for|to) {w_(2)})?|(?:give|offer) {w_(3)} a discount(?: of (?P<amount3>{OFF}))?", "invoice_line", {"off": True}),
     (rf"add (?P<amount>{A_}) to (?:the |that |this )?{INV}(?: (?:for|of) (?P<label>.+))?|add (?:a |another )?line to (?:the |that |this )?{INV}(?: (?:for|of) (?P<label2>.+))?", "invoice_line", {}),
     (rf"{INV} {w_()} (?:monthly|for (?:the )?(?:care(?: plan)?|month|monthly (?:fee|care))|for (?P<month>(?:this|next|last) month|{MONTHS}))|{D.W} (?:the |a )?(?P<month2>(?:{MONTHS}) )?(?:monthly |care )?(?:monthly|care|month's|{MONTHS}) {INV} (?:for|to) {w_(2)}(?: for (?P<month3>{MONTHS}))?", "invoice_month", {}),
@@ -125,13 +152,23 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (rf"(?:the )?{w_()}(?:'s)? (?:site|website|page) (?:is|went|has gone) (?:live|online)(?: now| today)?|(?:we|i) (?:just )?launched {w_(2)}(?:'s)?(?: (?:site|website|page))?(?: today)?|{w_(3)} (?:is|went) live(?: now| today)?", "launch_note", {}),
     (rf"{w_()} (?:has |just )*(?:said no|declined|is not interested|isn't interested|does not want (?:it|the site)|doesn't want (?:it|the site))", "no_note", {}), (rf"{w_()} wants to (?:cancel|stop|quit|leave|end (?:it|the (?:plan|agreement|contract)))", "cancel_terms", {}), (rf"{w_()} (?:wants (?:a discount|it cheaper|to pay less|a (?:lower|better) price)|(?:thinks|says) (?:it is|it's|that is|we are|i am) too expensive)", "discount_idea", {}),
     (rf"what did (?:i|we) agree(?: on)? with (?P<what>.+)", "paper_show", {}), (rf"(?!.*\bsend\b){D.W} (?:an?|the|another) (?:new )?{INV}", "invoice_make", {}))]
-NAMED = {"needs_got", "launch_note", "no_note", "cancel_terms", "discount_idea", "pay_reminder", "client_paid", "invoice_due"}
+NAMED = {"part_paid", "needs_got", "launch_note", "no_note", "cancel_terms", "discount_idea", "pay_reminder", "client_paid", "invoice_due"}
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_paid"]
 def early_paid(text):
     hit = E.everyday(MO.digits(text) if re.search(r"percent|%|invoice|bill", text, re.I) else text, _new)
     if not hit: return None
     name, args = hit; who = args.get("who", "")
-    if name == "paper_show": return (name, {"what": f"agreement with {args['what']}"}) if D.paper(f"agreement with {args['what']}") else None
+    if name == "paper_show":
+        s = re.sub(r"^show me |^(?:show|open|find|where is) ", "", text.strip(), flags=re.I) if not re.match("what did", text, re.I) else f"agreement with {args['what']}"
+        if m := re.match(r"(?:the )?(.+)'s (\w+)$", s, re.I): s = f"{m[2]} for {m[1]}"
+        return (name, {"what": s}) if D.paper(s) else None
+    if name == "part_paid" and D.doubt(text) or name == "clients_mine" and not D.papers(): return None
+    if name == "project_save":
+        t = args["title"]; old = next((p for p in store.find("project", scope="real", limit=5000) if D.low(t) in (D.low(p["title"]), D.low((store.get(p["client"]) or {}).get("name") or p["client"]))), None); return ("project_status", {"project": old["title"]}) if old else (name, {"title": t if t != t.lower() else t[:1].upper() + t[1:]})
+    if name == "quote_make":                                                                                                                                                # a proposal for a piece of paid work he found is another paper (core/tools_income.py)
+        from . import tools_income
+        try: return tools_income.pick(who) and None
+        except Refused: return hit if not re.match(r"(?:gig|paid work|opportunity|number|\d)", who, re.I) else None
     if name == "pay_reminder" and re.search(r"invoice|payment|money|deposit", text, re.I): return hit
     if (name in NAMED or name == "invoice_paid" and who.lower() not in ("they", "the client")) and who and not ours(who): return None                                                                     # nobody we have a paper with: "Sam sent the photos" is a talk about something else
     if name == "invoice_paid" and (not D.papers() or D.doubt(text)) or name == "invoice_month" and re.search(r"\d\d$", who): return None
