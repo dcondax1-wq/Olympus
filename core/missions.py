@@ -59,7 +59,7 @@ def claim(now, quick=False):
         for m in sorted(reversed(all_), key=lambda m: (-(m.get("front") or 0), m["made"])):                       # what he moved to the front, then the oldest
             if m["night"] and not at_night(now): continue
             if hold and not (m.get("own") and m["made"] > hold["at"]): m["why"] == HELD or _save(m, why=HELD); continue
-            S = {s["id"]: s for s in m["steps"]}; why = ""
+            S = {s["id"]: s for s in m["steps"]}; why, other = "", False
             for s in m["steps"]:
                 if s["status"] == "running" and now - s["since"] > lim["minutes"] * 60: _late(m, s, now)
                 if s["status"] == "waiting" and s.get("signin") and signed(s["signin"]): s.update(status="todo", signin=None, why="")
@@ -71,7 +71,7 @@ def claim(now, quick=False):
                 if s.get("when") and not true(s["when"], outs(m["id"])): s.update(status="skipped", fine=True, ended=now, why=((S.get(s["when"].lstrip("!$").split(".")[0]) or {}).get("out") or {}).get("say") or "Not needed."); continue
                 if s.get("next", 0) > now: why = why or "Trying again soon."; continue
                 ai = (tools.TOOLS.get(s["tool"]) or {}).get("group") == "AI collaboration"
-                if quick and not QUICK(s): continue
+                if quick and not QUICK(s): other = True; continue                                              # it may run, only not by this hand: the job is not waiting
                 mine = spot(s["tool"], fill(s["args"], outs(m["id"])) if s["args"] else {}); busy = next((k for k in mine if k in held), None)
                 if busy: why = why or f"Waiting until \"{held[busy]}\" lets go of {busy.replace(chr(92), '/').rsplit('/', 1)[-1]}."; continue
                 if used["calls"] >= lim["calls"] or (ai and used["ai"] >= lim["ai"]) or (lim["usd"] and ai and used["usd"] + sum(MOST(x["tool"]) for y in all_ for x in y["steps"] if x["status"] == "running") + max(MOST(s["tool"]), 1e-6) > lim["usd"] + 1e-7): why = "Today's limit is reached. It goes on tomorrow, or after you raise the limit."; continue
@@ -81,6 +81,7 @@ def claim(now, quick=False):
                 good = [s["status"] == "done" or bool(s.get("fine")) for s in m["steps"] if not s.get("may") or s["status"] == "done"]; st = "done" if all(good) and good else "partly" if any(good) else "failed"
                 if m.get("plain") and not m.get("answer"): m["answer"] = wrap(m)
                 _save(m, steps=m["steps"], status=st, answer=m.get("answer") or "", why="", ended=now, sure=sure(m) if st != "failed" else "failed"); [_over(m, st) for _over in ENDED]; store.log(m["agent"], f"Mission {'finished' if st == 'done' else 'finished with gaps' if st == 'partly' else 'failed'}: {m['title']}", ref=m["id"], level="info" if st == "done" else "warn")
+            elif other: _save(m, steps=m["steps"])
             elif "running" not in left: _save(m, steps=m["steps"], status="waiting", why=why)
             else: _save(m, steps=m["steps"], why=why)
 
