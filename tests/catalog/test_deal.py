@@ -13,7 +13,7 @@ class Deal(Case):
         """the page asks can() first: these belong to the engine, and are not weak"""
         for q, t in (("make me an invoice for garden and stone 1500", "invoice_make"), ("write a contract for a website", "agreement_make"), ("send garden and stone an invoice for half of the starter site", "invoice_make"), ("invoice maya for the deposit", "invoice_make"), ("make a receipt for 750 from cedar", "receipt_make"), ("write a quote for a roofer for the 3d site", "quote_make"),
                      ("write the agreement for garden and stone", "agreement_make"), ("what comes after the yes", "yes_steps"), ("garden and stone said yes", "yes_plan"), ("cedar paid the deposit", "part_paid"), ("remind cedar", "pay_reminder"), ("my business name is Summit Pages", "business_set")): c = planner.can(q); self.assertEqual((t, False), (c["tool"], c["weak"]), q)
-        for q in ("Remind me to call Sam", "Remind me about the invoice tomorrow", "My business is doing well", "Who said yes?", "Cancel the mission", "Bill Gates"): self.assertNotIn(planner.can(q)["tool"], ("pay_reminder", "business_set", "yes_plan", "invoice_void", "invoice_make"), q)
+        for q in ("Remind me to call Sam", "Remind me about the invoice tomorrow", "My business is doing well", "Who said yes?", "Cancel the mission", "Bill Gates", "Write an email to Sam about the invoice", "Open the contract", "Maya said no"): self.assertNotIn(planner.can(q)["tool"], ("pay_reminder", "business_set", "yes_plan", "invoice_void", "invoice_make"), q)
 
     # ---- the invoice
     def test_invoice_normal(self):
@@ -50,6 +50,12 @@ class Deal(Case):
         self.assertEqual(1, len(D.twins())); N = [i["number"] for i in self.inv()]; self.assertEqual(len(N), len(set(N)), "even then: the one that never went out gets a new one")
     def test_his_bank_file_stays_here(self):
         store.put("payment", {"date": "2026-12-01", "cents": -500, "currency": "USD", "text": "Shop", "account": "checking.csv", "status": "settled"}); self.ok(say("Cedar paid me $500")); self.assertEqual(["told"], [r["data"]["account"] for r in sync.export()["records"] if r["kind"] == "payment"])
+
+    def test_my_question_takes_no_order(self):
+        """an open question of mine is answered by a package, an amount or a name; the next order is not one"""
+        for q, wrong in (("garden and stone said yes", ("Text Sam that I am running late", "Maya said no", "What is due today?")), ("Harbor Bakes paid the deposit", ("Cedar said no", "Call me later")), ("Make an invoice", ("Text Sam that I am running late", "Show my tasks"))):
+            for w in wrong: say(q); r = say(w); self.assertNotRegex(r["say"], r"[Ii]nvoice|My plan|Noted: \$", (q, w)); say("no")
+        self.assertEqual(([], []), (self.inv(), MO.pays()))
 
     # ---- the paper
     def test_paper_is_one_clean_page(self):
