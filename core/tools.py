@@ -4,7 +4,7 @@ level "read"    looks, changes nothing                          runs at once
 level "write"   changes something here that can be undone       runs at once, logged
 level "ask"     moves files, or leaves this computer            waits for the owner's yes to this exact call (args included), once
 Tools that trade, arm a bot, pay, sign or delete for good do not exist here, on purpose."""
-import hashlib, importlib, json, pkgutil, time
+import hashlib, importlib, json, pkgutil, re, time
 from . import store
 
 TOOLS, GROUPS = {}, ("Mac and Olympus", "Planning", "Research", "Projects and coding", "AI collaboration", "Missions and memory", "Agency", "Markets and money")
@@ -16,12 +16,13 @@ class Refused(Exception):
     def __init__(self, say, kind="failed"): super().__init__(say); self.kind = kind
 
 
-def tool(name, say, group, level="read", params=None, ready=None, need=()):
+def tool(name, say, group, level="read", params=None, ready=None, need=(), hear=()):
     """@tool("focus_start", "Start a focus session", "Planning", "write", {"minutes": {"type": "integer", "minimum": 1, "maximum": 240}}, need=["minutes"])
     def focus_start(ctx, minutes): ...          ctx = {"agent", "mission", "step"}; return a dict with at least "say"
-    ready: a function -> True, or a sentence saying what is missing"""
+    ready: a function -> True, or a sentence saying what is missing
+    hear: how the owner says it, as patterns; named groups become the inputs: hear=[r"focus(?: session)?(?: for)? (?P<minutes>\\d+)"]"""
     if level not in ("read", "write", "ask") or group not in GROUPS: raise ValueError(name)
-    def wrap(fn): TOOLS[name] = dict(name=name, say=say, group=group, level=level, params=params or {}, need=list(need), ready=ready, fn=fn); return fn
+    def wrap(fn): TOOLS[name] = dict(name=name, say=say, group=group, level=level, params=params or {}, need=list(need), ready=ready, fn=fn, hear=[re.compile(h, re.I) for h in hear]); return fn
     return wrap
 
 
@@ -54,6 +55,19 @@ def state(t):
 
 def listing(q=""):
     w = q.lower().split(); return [{**{k: t[k] for k in ("name", "say", "group", "level", "params", "need")}, "state": s, "why": y} for t in TOOLS.values() if all(x in f"{t['name']} {t['say']} {t['group']}".lower().replace("_", " ") for x in w) for s, y in [state(t)]]
+
+
+def match(text):
+    """the tool a sentence asks for -> (name, args) or None. The pattern that explains most of the sentence wins."""
+    best = None
+    for t in TOOLS.values():
+        for h in t["hear"]:
+            if (m := h.search(text)) and (not best or len(m[0]) > best[0]):
+                args = {}
+                for k, v in m.groupdict().items():
+                    if v is not None and k in t["params"]: ty = t["params"][k].get("type", "string"); args[k] = int(v) if ty == "integer" else float(v) if ty == "number" else v.strip(" .!?\"'")
+                best = (len(m[0]), t["name"], args)
+    return best and best[1:]
 
 
 def stamp(name, args): return hashlib.sha256(json.dumps([name, args], sort_keys=True).encode()).hexdigest()[:24]
