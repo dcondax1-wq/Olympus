@@ -287,8 +287,8 @@ def orbit(key, title, comment, seed, cand, rings, main, trail_n, head_s, stars, 
            f'{ring(rx, ry, w, "url(#ringG)", 0.55)}</g></g>',
            candle(x0, x1, y0, y1, refr=refr),
            f'<g transform="rotate({tilt} 512 520)"><g clip-path="url(#front)">'
-           f'{ring(rx, ry, w + 26, GOLD, 0.4, "filter=\"url(#b24)\"")}{fine_front}'
-           f'{ring(rx, ry, w, "url(#ringG)")}{ring(rx, ry - 2, max(3, w * 0.18), "#ffffff", 0.65, "transform=\"translate(0 3)\"")}'
+           f'''{ring(rx, ry, w + 26, GOLD, 0.4, 'filter="url(#b24)"')}{fine_front}'''
+           f'''{ring(rx, ry, w, "url(#ringG)")}{ring(rx, ry - 2, max(3, w * 0.18), "#ffffff", 0.65, 'transform="translate(0 3)"')}'''
            f'</g>{parts}</g>']
     if head:
         hx, hy = to_screen(*head, tilt)
