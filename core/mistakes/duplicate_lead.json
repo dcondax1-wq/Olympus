@@ -1,0 +1,25 @@
+{
+ "title": "A list with one business in two spellings",
+ "failure": "It became two leads.",
+ "made": "2026-12-30",
+ "records": [],
+ "files": {
+  "import/list.csv": "Business name,Phone,Website,Town,Contact,Email\nAlder Yoga LLC,(555) 555-0101,https://birch.example,Clover,Dune Ember,dune@birch.example\nALDER YOGA,555-555-0101,,Clover,,\n"
+ },
+ "steps": [
+  {
+   "tool": "lead_import",
+   "args": {
+    "file": "list.csv",
+    "go": true
+   },
+   "agent": "edith"
+  }
+ ],
+ "expect": [
+  {
+   "kind": "lead",
+   "count": 1
+  }
+ ]
+}
