@@ -256,7 +256,7 @@ export function record(rec, ctx, words) {
   if (k === 'file') { v.append(el('p', 'v-path', rec.path), docText(rec.text || '', words)); return v; }
   if (t) v.append(el('h3', '', t)); if (k === 'draft' && (rec.body || rec.text) && rec.type !== 'post') { v.append(row(act('Open the email', async () => { const m = await run('mail_card', { draft: rec.id }); if (m.ok === false) return m; v.replaceWith(mail(m)); return null; }, 'pri'))); }
   if (k === 'mission') v.append(row(btn('Open the mission', () => C.follow(rec.id), 'pri'))); if (k === 'site') v.append(row(act('Compare its versions', async () => { const r = await run('pages_compare', { site: rec.id }); if (r.ok === false) return r; v.append(await room(r)); return null; }, 'pri')));
-  if (/^(project|lead|company|contact|call)$/.test(k)) v.append(row(btn('Open in Agency', () => C.go('agency', rec)))); if (k === 'thread') v.append(msgs(rec, words)); const text = rec.text || rec.body || (k === 'call' && rec.note) || ''; if (k === 'brief') v.append(briefing(text)); else if (text && !(k === 'draft' && rec.type !== 'post')) v.append(docText(text, words)); const F = {}; for (const [a, x] of Object.entries(rec)) if (!HIDE.test(a) && x != null && x !== '' && typeof x !== 'object') F[a] = /^(due|start|end|when|from|until)$/.test(a) && /^\d{4}-\d\d-\d\d/.test(String(x)) ? (String(x).length > 10 ? when(x) : dayOf(x)) : x; const dl = C.facts(F); if (dl.childElementCount) v.append(dl);
+  if (/^(project|lead|company|contact|call)$/.test(k)) v.append(row(btn('Open in Agency', () => C.go('agency', rec)))); if (k === 'thread') v.append(msgs(rec, words)); const text = rec.text || rec.body || (k === 'call' && rec.note) || ''; if (k === 'brief') v.append(rec.rows ? report(rec.rows) : briefing(text)); else if (text && !(k === 'draft' && rec.type !== 'post')) v.append(docText(text, words)); const F = {}; for (const [a, x] of Object.entries(rec)) if (!HIDE.test(a) && x != null && x !== '' && typeof x !== 'object') F[a] = /^(due|start|end|when|from|until)$/.test(a) && /^\d{4}-\d\d-\d\d/.test(String(x)) ? (String(x).length > 10 ? when(x) : dayOf(x)) : x; const dl = C.facts(F); if (dl.childElementCount) v.append(dl);
   if (k === 'task' && rec.status !== 'done') v.append(row(act('Done', async (b) => { const x = await run('task_done', { task: rec.title }); if (x.ok !== false) b.remove(); return x; }, 'pri'), btn('Open in the Planner', () => C.go('planner', rec))));
   v.append(el('p', 'sm', `${rec.source === 'said' ? 'You said it' : rec.source ? `From ${String(rec.source).split(':')[0]}` : `By ${String(rec.by || 'you').toUpperCase()}`}, ${when(rec.made || rec.at)}${rec.rev > 1 ? `, version ${rec.rev}` : ''}.`));
   const L = (rec.links || []).filter((x) => x && x.id && x.kind !== 'chat'); if (L.length) v.append(fold(plural(L.length, 'linked thing'), C.things(L.map((x) => ({ ...x, title: x.title || x.name }))))); const H = (rec.history || []).filter((h) => (h.data.text || h.data.body || h.data.title) && (h.data.text || h.data.body) !== (rec.text || rec.body)); if (H.length && text) v.append(fold(plural(H.length, 'older version'), ...H.slice(-3).reverse().map((h) => { const d = el('div'); d.append(el('small', '', when(h.at)), diffed(h.data.text || h.data.body, text)); return d; }))); return v;
@@ -275,7 +275,35 @@ function briefing(text, today) {
     b.setAttribute('aria-expanded', 'false'); b.append(el('span', '', words), el('small', '', `From: ${name}`)); li.append(b); u.append(li);
   } return v;
 }
-async function morning(r) { const v = pane(''), t = await run('today'); v.append(briefing(r.text, t.ok === false ? null : agendaList({ ...t, did: 'today' }))); return v; }
+async function morning(r) { const v = pane(''), t = await run('today'); if (r.rows && t.items) t.items = t.items.filter((x) => x.kind !== 'approval'); v.append(r.rows ? report(r.rows, t.ok === false ? null : agendaList({ ...t, did: 'today' })) : briefing(r.text, t.ok === false ? null : agendaList({ ...t, did: 'today' }))); return v; }
+/** the morning report line by line: what needs him first, and every line opens what it speaks of right under itself */
+function report(R, today) {
+  const v = el('div', 'v-brf v-rep'), one = (p) => { const u = el('ul', 'v-hits'); for (const l of p.lines) u.append(entry(l, p.state)); if (p.title) v.append(el('p', 'k', p.title)); v.append(u); }, top = R.filter((p) => /^(you|bad|open)$/.test(p.state));
+  top.forEach(one); if (today) v.append(el('p', 'k', 'Today, the most urgent first'), today); R.filter((p) => !top.includes(p) && !(today && /^(To do|Appointments today)$/.test(p.title))).forEach(one); return v;
+}
+function entry(l, state) {
+  const li = el('li'); if (state) li.dataset.st = state; if (!l.id && !l.tool && !l.room && !l.ids) { li.append(el('p', '', l.text)); return li; }
+  const b = btn('', async () => {
+    const o = li.querySelector(':scope > .mi-ob'); if (o) { o.remove(); b.setAttribute('aria-expanded', 'false'); return; } if (l.room) return void C.go(l.room); b.setAttribute('aria-expanded', 'true'); const h = el('div', 'mi-ob'); li.append(h);
+    if (l.ids) { const w = pane(''); w.append(C.things(l.ids)); h.append(w); return; }
+    if (l.tool) { const x = await run(l.tool), d = x.ok !== false && VIEW[l.tool] ? await VIEW[l.tool](x) : null; h.append(d || el('p', x.ok === false ? 'bad' : '', x.say)); return; }
+    const x = await C.OS.get((l.kind === 'mission' ? 'live?id=' : 'record/') + l.id); h.append(!x || x.ok === false ? el('p', 'bad', 'That is not here any more.') : l.kind === 'mission' ? job(x, l) : l.kind === 'approval' ? await question(x) : l.kind === 'schedule' ? planned(x) : await asMail(x));
+  }, 'v-cl'); b.append(el('span', '', l.text)); if (l.room) b.append(el('small', '', `Open ${l.room === 'agency' ? 'Agency' : 'Trading'}`)); else b.setAttribute('aria-expanded', 'false'); li.append(b); return li;
+}
+/** a job from the report: how each step really ended, what it made, and the one thing to do about it */
+function job(m, l) {
+  const v = pane(''), u = el('ul', 'v-line'), W = { done: 'Done', failed: 'Did not work', running: 'Working', waiting: 'Waits', skipped: 'Left out', cancelled: 'Stopped' }; const st = m.steps.map((s) => { const li = el('li'), d = el('div', 'tx'); li.dataset.st = s.status; if (l && l.step === s.id) li.dataset.on = '1'; d.append(el('b', '', s.words), el('small', '', s.status === 'done' ? s.say || 'Done' : `${W[s.status] || 'Not started'}${s.why ? ': ' + s.why : ''}`)); li.append(el('i'), d); return li; });
+  u.append(...st); v.append(u); const made = m.result.items.filter((x) => x.made); if (made.length) v.append(C.things(made, 'Made for you')); const B = []; if (m.can.includes('retry')) B.push(act('Try again', async () => { const r = await C.OS.post(`mission/${m.id}`, { do: 'retry' }); if (r.ok !== false) C.follow(m.id); return r; }, 'pri')); B.push(btn('Open the mission', () => C.follow(m.id), B.length ? '' : 'pri')); v.append(row(...B)); return v;
+}
+/** a draft of a mail is shown as the mail */
+async function asMail(x) { const m = x.kind === 'draft' && x.type !== 'post' && x.to ? await run('mail_card', { draft: x.id }) : null; return m && m.ok !== false ? mail(m) : record(x, C); }
+/** what waits for his yes: the thing itself, then Yes and No */
+async function question(a) {
+  const v = pane(''); if (a.status !== 'waiting') { v.append(el('p', '', `You said ${a.status}${a.answered ? `, ${when(a.answered)}` : ''}.`)); return v; } v.append(el('h3', '', a.say)); const id = Object.values(a.args || {}).find((x) => /^[a-z]+_[0-9a-f]{8,}$/.test(String(x))), x = id && await C.OS.get('record/' + id); if (x && x.kind) v.append(await asMail(x));
+  const go = (yes) => async () => { const r = await C.OS.post('approve', { id: a.id, yes }); if (r.ok !== false) v.replaceChildren(el('p', '', r.say || (yes ? 'Yes. It goes on.' : 'No. It stays undone.'))); return r; }; const y = act('Yes', go(true), 'pri'); y.dataset.yes = '1'; v.append(row(y, act('No', go(false)))); return v;
+}
+/** something that runs by itself */
+function planned(s) { const v = pane(''); v.append(el('h3', '', s.title)); if (s.goal && s.goal !== s.title) v.append(el('p', '', s.goal)); v.append(row(act('Skip the next one', () => run('job_change', { id: s.id, skip: 'next' }), 'pri'), act(s.on ? 'Switch it off' : 'Switch it on', () => run('job_change', { id: s.id, on: !s.on })))); return v; }
 /** the source of a claim, opened at the passage: {id | path, title}, quote */
 export async function passage(x, quote, ctx) { C = ctx; return opened(x, [quote]); }
 

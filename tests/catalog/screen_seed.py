@@ -83,3 +83,10 @@ def tidy():
 def secret():
     """another client's private project that must never show in a search inside the garden project"""
     P("project", {"title": "Lund private rebrand", "status": "active"}, key="lund private", client="lund"); return P("note", {"title": "Booking button for Lund", "text": "Private: the booking button of Lund Dental turns blue."}, key="lund booking", client="lund")["id"]
+def night():
+    """what a night left behind: a question that waits, a job that broke, one that was cut off in the middle, one that is done and made something"""
+    d = mail(); S = lambda i, t, st, why="", out=None: {**missions.step(i, "task_list", {}, say=t), "status": st, "why": why, "out": out, "tries": 1, "started": time.time() - 9000, "ended": time.time() - 8900 if st in ("done", "failed") else None}
+    M = lambda t, st, *L: P("mission", {"title": t, "goal": t, "agent": "edith", "status": st, "steps": list(L), "ended": time.time() - 8800 if st in ("done", "partly", "failed") else None}, key=t, source="said")["id"]
+    n = P("note", {"title": "Six bakeries without booking", "text": "Six invented bakeries, each with its page."}, key="bakeries"); tools.call("t_ask", {"to": "Lowgear", "text": "The preview is ready."}, "edith")
+    [P("lead", {"stage": "talking", "type": "prospect", "reason": "", "next": "Answer them"}, id=x["id"]) for x in store.find("lead", limit=50) if not x.get("stage")]
+    return {"done": M("Find bakeries", "done", S("a", "Look for bakeries", "done", out={"say": "Six found.", "note": {"id": n["id"], "kind": "note", "title": n["title"]}})), "bad": M("Check the client pages", "partly", S("a", "Open the first page", "done", out={"say": "It loads."}), S("b", "Open the second page", "failed", "The server of that page did not answer.")), "cut": M("Write three drafts", "paused", S("a", "Read the leads", "done", out={"say": "Three read."}), S("b", "Write the drafts", "todo", "The computer stopped in the middle; going on from here."))}
