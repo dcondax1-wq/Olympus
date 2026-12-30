@@ -8,7 +8,7 @@ A call becomes facts, the facts become a page, and every page can say which call
 |---|---|
 | Calls: read a note, match the person, correct, follow up | `agency/os/calls.py` |
 | Websites: pages, versions, changes, form, papers, export | `agency/os/studio.py` |
-| The page builder, three looks (garden, workshop, agency), pictures | `agency/os/sections/` |
+| The page builder, four looks (garden, workshop, roofer, agency), pictures | `agency/os/sections/` |
 | Tools | `core/tools_studio.py` |
 | Screen | `tools/web_public/renaissance/os/edith.js` |
 | Tests | `python -m unittest tests.test_core_studio`, `node tests/test_core_studio.cjs [picture folder]` |

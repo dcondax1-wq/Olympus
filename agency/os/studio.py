@@ -29,7 +29,7 @@ def facts_put(client, facts, scope, source="", quotes=None, who="", by="edith"):
 def missing(site):
     """one compact list: what the client still has to confirm before this page may go live"""
     p = page_of(site); have = p["facts"]
-    return [f"No {calls.LABEL.get(k, k).removeprefix('the ')} on file" for k in ("phone", "email", "areas") if k not in have and (k != "areas" or p["style"] == "garden")] + [f"“{s.get('head') or s['type']}”: written by us, the client has not confirmed it" for s in p["sections"] if s.get("unsure")]
+    return [f"No {calls.LABEL.get(k, k).removeprefix('the ')} on file" for k in ("phone", "email", "areas") if k not in have and (k != "areas" or p["style"] in ("garden", "roof"))] + [f"“{s.get('head') or s['type']}”: written by us, the client has not confirmed it" for s in p["sections"] if s.get("unsure")]
 
 
 # ---- a site and its page
