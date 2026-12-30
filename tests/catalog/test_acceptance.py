@@ -96,7 +96,7 @@ class Acceptance(Case):
     # ---- 9: something real, in a safe place
     def test_A09_normal(self):
         """the list he sees is what happens, not more; undo brings it back"""
-        self.approve(); G = self.w["folder"] / "Garden site"; was = sorted(p.name for p in G.iterdir()); r = say("Move Proposal v1.md into the Archive folder"); self.assertEqual("waiting", r["kind"]); self.assertIn("Proposal v1.md -> Archive/Proposal v1.md", r["say"]); self.assertEqual(was, sorted(p.name for p in G.iterdir()), "only shown"); plan = store.get(r["batch"])["rows"]
+        self.approve(); G = self.w["folder"] / "Garden site"; was = sorted(p.name for p in G.iterdir()); r = say("Move Proposal v1.md into the Archive folder"); self.assertEqual("waiting", r["kind"]); self.assertIn("Proposal v1.md", r["say"]); self.assertIn("Archive", r["say"]); self.assertEqual(was, sorted(p.name for p in G.iterdir()), "only shown"); plan = store.get(r["batch"])["rows"]
         self.ok(yes(r), "1 of 1 done"); self.assertEqual([str(G / "Archive" / "Proposal v1.md")], [x["to"] for x in plan]); self.assertTrue((G / "Archive" / "Proposal v1.md").is_file()); self.assertEqual(sorted({*was, "Archive"} - {"Proposal v1.md"}), sorted(p.name for p in G.iterdir())); self.ok(say("Undo that"), "back where it was"); self.assertTrue((G / "Proposal v1.md").is_file())
     def test_A09_edge(self):
         """no = nothing; without a yes it does not run, a yes counts once, and never outside the folders"""

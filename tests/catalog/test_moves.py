@@ -6,7 +6,7 @@ from tests.catalog.kit import Case, get, say, yes
 class Moves(Case):
     def setUp(self): super().setUp(); store.meta("folders", [str(self.w["folder"])]); search.index(True); self.g = self.w["folder"] / "Garden site"
     def test_rename(self):
-        r = say("Rename notes.txt to garden talk"); self.assertIn("notes.txt -> garden talk.txt", r["say"]); self.ok(yes(r)); self.assertTrue((self.g / "garden talk.txt").is_file()); self.assertEqual("garden talk.txt", store.find("file", "garden talk", limit=1)[0]["title"]); self.ok(say("Undo"), "back where it was"); self.assertTrue((self.g / "notes.txt").is_file())
+        r = say("Rename notes.txt to garden talk"); self.assertIn("notes.txt to garden talk.txt", r["say"]); self.ok(yes(r)); self.assertTrue((self.g / "garden talk.txt").is_file()); self.assertEqual("garden talk.txt", store.find("file", "garden talk", limit=1)[0]["title"]); self.ok(say("Undo"), "back where it was"); self.assertTrue((self.g / "notes.txt").is_file())
     def test_which(self): r = say("Move the proposal into the archive"); self.assertEqual("which", r["kind"]); self.assertEqual(2, len(r["choices"])); r = say("the second one"); self.assertEqual("waiting", r["kind"]); say("no"); self.assertFalse((self.g / "Archive").exists())
     def test_away(self): r = say("Delete Proposal v1.md"); self.assertIn("never delete", r["say"]); self.ok(yes(r)); self.assertTrue((self.g / "Put away" / "Proposal v1.md").is_file())
     def test_copy(self): r = self.ok(say("Copy notes.txt to the archive folder"), "stays where it was"); self.assertTrue((self.g / "notes.txt").is_file()); self.assertTrue((self.g / "Archive" / "notes.txt").is_file()); self.ok(say("Copy Proposal v2.md")); self.assertTrue((self.g / "Proposal v2 (copy).md").is_file())
