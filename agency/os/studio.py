@@ -290,14 +290,14 @@ def check(site, rev=None):
     return {"ok": not bad, "faults": bad, "kb": round(len(doc.encode()) / 1024), "checked": len(r["checks"]) + 3, "missing": missing(s)}
 
 
-def export(site, rev=None):
+def export(site, rev=None, leave=()):
     """the client's own copy as a zip: the page, its words, its pictures, notes and the check. It opens on any computer without Olympus."""
-    s = site_of(site); p = at_rev(page_of(s), rev or (s["approved"] or {}).get("rev")); c = check(site, p["rev"]); get = picture(s["client"], s["scope"]); buf = io.BytesIO()
+    s = site_of(site); p = at_rev(page_of(s), rev or (s["approved"] or {}).get("rev")); c = check(site, p["rev"]); see = picture(s["client"], s["scope"]); get = lambda k: None if k in leave else see(k); mine = [a for a in store.find("asset", scope=s["scope"], client=s["client"]) if a["key"] not in leave]; buf = io.BytesIO()      # leave = pictures that stay here
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("index.html", sections.render(p, get, "final")); z.writestr("words.json", json.dumps({"sections": p["sections"], "facts": {k: v["value"] for k, v in p["facts"].items()}}, indent=1, ensure_ascii=False))
-        for a in store.find("asset", scope=s["scope"], client=s["client"]):
+        for a in mine:
             if g := get(a["key"]): z.writestr(f"pictures/{a['key']}", base64.b64decode(g["data"].split(",", 1)[1]))
-        z.writestr("pictures/RIGHTS.txt", "\n".join(f"{a['key']}: {a['rights']}" for a in store.find("asset", scope=s["scope"], client=s["client"])))
+        z.writestr("pictures/RIGHTS.txt", "\n".join(f"{a['key']}: {a['rights']}" for a in mine))
         z.writestr("START HERE.txt", f"{s['title']}, version {p['rev']}\n\nindex.html is the whole website: one file, nothing to install. Open it to look at it.\nTo go live: put index.html on your host and set the address the form reports to (search for data-to in the file). Until then the form says that it is not connected.\n\nStill to confirm:\n" + ("\n".join("- " + m for m in c["missing"]) or "- nothing") + "\n\nFaults the check found:\n" + ("\n".join("- " + m for m in c["faults"]) or "- none"))
     f = store.home() / "handoff" / s["client"]; f.mkdir(parents=True, exist_ok=True); f = f / f"{s['scope']}-v{p['rev']}.zip"; f.write_bytes(buf.getvalue()); return {"file": str(f), "rev": p["rev"], **c}
 

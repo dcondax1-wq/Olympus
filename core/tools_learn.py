@@ -160,7 +160,7 @@ def private(v): return isinstance(v, str) and (store.clean(v) != v or bool(PRIVA
 @tool("teach_start", "Learn a routine by watching what you do next", ME, "write", {"name": T}, hear=[r"^(?:teach (?:jarvis|you)|learn|watch|record) (?:my |a |the )?(?P<name>[\w' -]+?)(?: routine)?$", r"^(?:watch|record) (?:what i do|this|me)$"])
 def teach_start(ctx, name=""):
     if context.temporary(): raise Refused("This conversation is temporary, so I cannot learn from it.", "denied")
-    name = re.sub(r"^(?:new |routine |how i (?:do )?)", "", name).strip() or "New routine"; store.meta("teach", {"name": name[0].upper() + name[1:], "at": time.time(), "steps": []}); return {"say": f"I am watching. Do {name} as you always do; I keep each step. Say \"that's it\" at the end, or \"stop watching\" to throw it away.", "watching": True}
+    name = re.sub(r"^(?:new |routine |how i (?:do )?)", "", name, flags=re.I).strip() or "New routine"; store.meta("teach", {"name": name[0].upper() + name[1:], "at": time.time(), "steps": []}); return {"say": f"I am watching. Do {name} as you always do; I keep each step. Say \"that's it\" at the end, or \"stop watching\" to throw it away.", "watching": True}
 def seen(agent, text, out, did):
     """after everything he has done while I watch"""
     t = store.meta("teach")
@@ -201,6 +201,7 @@ def recent(words=""):
 def routine_for(ctx, client, what=""):
     if re.fullmatch(r"(?:a |an |the )?(?:another|other|different|new) client", client.strip(), re.I): raise Refused("For which client?", "which", slot="client", want="text", args={"what": what or ""}, choices=[{"id": c["id"], "kind": "contact", "title": context.label(c)} for c in store.find("contact", limit=5)])
     src = recent(what); c = one("contact", client, "client"); old = src["client"] or next((r["client"] for s in src["steps"] for v in [*s["args"].values(), *(src.get("params") or {}).values()] if isinstance(v, str) and missions.ID.fullmatch(v) and (r := store.get(v)) and r["client"]), "") or next((p["client"] for p in [store.get(src.get("project") or "")] if p), "")
+    if not old: said_ = " ".join(str(v) for q in [*[s["args"] for s in src["steps"]], src.get("params") or {}] for v in q.values()); old = next((x["client"] for x in store.find("contact", limit=5000) if x["client"] and x["client"] != c["client"] and any(w and re.search(rf"\b{re.escape(str(w))}\b", said_, re.I) for w in (x.get("name"), x.get("company")))), "")      # only named in words, no record behind it
     N = {str(w): k for x in store.find("contact", client=old, limit=20) for k in ("name", "company", "email", "phone") if (w := x.get(k))} if old and old != c["client"] else {}; S, P, gaps = plans.filled(plans.fresh(src["steps"])[0], src.get("params") or {}), {}, []
     if old == c["client"]: raise Refused(f"This is already for {context.label(c)}.", "bad_input")
     for i, s in enumerate(S):
