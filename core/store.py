@@ -17,7 +17,7 @@ CREATE TABLE log(n INTEGER PRIMARY KEY AUTOINCREMENT, at REAL, agent TEXT, what 
 CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE VIRTUAL TABLE words USING fts5(id UNINDEXED, text, tokenize='porter unicode61');
 """]                                                    # append only: entry n+1 upgrades a file made by entry n
-SECRET = re.compile(r"(sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AIza[\w-]{30,}|xox[abprs]-[\w-]{10,}|AKIA\w{16}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|"
+SECRET = re.compile(r"(sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AIza[\w-]{30,}|AQ\.[\w-]{20,}|xox[abprs]-[\w-]{10,}|AKIA\w{16}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|"
                     r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)|(?i:(?:api[_-]?key|token|secret|password|authorization)[\"']?\s*[:=]\s*[\"']?(?:bearer\s+)?)[^\s\"',}]{8,})")
 _local = threading.local()
 

@@ -15,3 +15,5 @@ tools/web_public/agency/f/kit/fonts/libre-franklin.woff2
 tools/web_public/agency/f/kit/fonts/special-gothic-expanded.woff2
 tools/web_public/agency/f/kit/fonts/special-gothic.woff2
 tools/obsidian_text.py
+tools/web_public/videos/list.json
+tools/web_public/videos/videos.json
