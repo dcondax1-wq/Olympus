@@ -97,7 +97,7 @@ def rows():
         s, why = state(p["id"]); d = pulse(p["id"]); r = record(p["id"]); group = "live" if s == "verified" else "limited" if s in ("limited", "authorized") else "tested" if (p["read"] or p["id"] in tried) and not d.get("ok") and s in ("available", "needs sign-in") else "off"
         if group == "tested" and p["id"] in tried: s, why = "sample", f"Only tried with samples. {why}"
         out.append({**{k: p.get(k, "") for k in ("id", "name", "group", "use", "may", "works", "url", "claude", "sign")}, "state": s, "why": why, "live": group, "account": d.get("account", ""), "last_ok": d.get("ok"), "last_try": d.get("tried"), "next": d.get("next") if s in ("verified", "limited", "error") else None, "kept": d.get("kept", 0), "runs": d.get("runs", [])[-7:],
-            "can": {"check": bool(p["check"]), "sync": bool(p["read"]), "connect": bool(p.get("who")), "off": not r.get("off"), "social": bool(p.get("social"))}, "calendars": d.get("calendars", {}) if p.get("part") == "calendar" else {}, "skip": r.get("skip", []),
+            "can": {"check": bool(p["check"]), "sync": bool(p["read"]), "connect": bool(p.get("who")) and (s == "expired" or ready(p) is not True), "off": not r.get("off"), "social": bool(p.get("social"))}, "calendars": d.get("calendars", {}) if p.get("part") == "calendar" else {}, "skip": r.get("skip", []),
             "step": (d["trouble"]["say"] if d.get("trouble") else p["step"]) if s in ("available", "needs sign-in", "expired", "sample", "error") and (p["unlock"] or d.get("trouble")) else "", "unlock": p["unlock"], "login": google.LOGIN.get(p["who"]) if p.get("who") else None})
     return out
 
@@ -106,8 +106,8 @@ def to_do(all=None):
     """one line per sign-in, not per service, the one that opens the most first"""
     out = {}
     for r in all or rows():
-        if r["state"] in ("available", "needs sign-in", "expired", "sample") and r["unlock"]:
-            g = out.setdefault(r["sign"] or r["id"], {"id": r["id"], "title": {"mac": "Say Allow on your Mac", "google:personal": "Sign in to your personal Google", "google:agency": "Sign in to the agency's Google"}.get(r["sign"], r["name"]), "do": r["step"], "opens": [], "unlock": 0, "connect": r["can"]["connect"]})
+        if (r["state"] in ("available", "needs sign-in", "expired", "sample") or r["can"]["connect"] and r["state"] != "disconnected") and r["unlock"]:
+            g = out.setdefault(r["sign"] or r["id"], {"id": r["id"], "title": {"mac": "Say Allow on your Mac", "google:personal": "Sign in to your personal Google", "google:agency": "Sign in to the agency's Google"}.get(r["sign"], r["name"]), "do": r["step"] or BY[r["id"]]["step"], "opens": [], "unlock": 0, "connect": r["can"]["connect"]})
             g["opens"].append(r["name"]); g["unlock"] += r["unlock"]
     return sorted(out.values(), key=lambda g: -g["unlock"])
 

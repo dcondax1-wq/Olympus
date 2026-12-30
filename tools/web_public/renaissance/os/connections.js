@@ -25,12 +25,12 @@ export function mount(el, api) {
   function one(r) {
     const d = h('details'), s = h('summary'), last = r.last_ok ? `Last real answer ${when(r.last_ok)}` : ''; d.open = open.has(r.id); d.ontoggle = () => open[d.open ? 'add' : 'delete'](r.id); d.dataset.id = r.id;
     s.append(h('i', 's ' + r.state.replace(' ', '-')), h('b', '', r.name), h('span', '', STATE[r.state])); if (r.why || last) s.append(h('small', '', [r.why, last].filter(Boolean).join(' ')));
-    const box = h('div', 'in'), dl = h('dl'), acts = h('div', 'acts'), facts = [['What for', r.use], ['What it may do', r.may], ['Works in', WHERE[r.works]], ['Account', r.account], ['Claude', r.claude], ['Kept here', r.kept ? `${r.kept} records` : ''], ['Next read', r.next ? when(r.next) : ''], ['Last tries', r.runs.slice(-3).reverse().map((x) => `${when(x.at)}: ${x.say}`).join(' ')], ['Google sign-in', r.login && r.login.state !== 'ok' ? r.login.say : '']];
+    const box = h('div', 'in'), dl = h('dl'), acts = h('div', 'acts'), facts = [['What for', r.use], ['What it may do', r.may], ['Works in', WHERE[r.works]], ['Account', r.account], ['Claude', r.claude], ['Kept here', r.kept ? `${r.kept} ${r.kept === 1 ? 'record' : 'records'}` : ''], ['Next read', r.next ? when(r.next) : ''], ['Last tries', r.runs.slice(-3).reverse().map((x) => `${when(x.at)}: ${x.say}`).join(' ')], ['Google sign-in', r.login && r.login.state !== 'ok' ? r.login.say : '']];
     for (const [k, v] of facts) if (v) dl.append(h('dt', '', k), h('dd', '', v)); box.append(dl);
     for (const [id, name] of Object.entries(r.calendars)) { const l = h('label'), i = h('input'); i.type = 'checkbox'; i.checked = !r.skip.includes(id); i.onchange = () => run('calendar_hide', { connection: r.id, calendar: id, hide: !i.checked }); l.append(i, name); box.append(l); }
     if (r.can.social) box.append(social(r));
     if (r.can.off) {
-      if (r.can.connect && ['needs sign-in', 'expired', 'sample'].includes(r.state)) acts.append(button('Connect', () => act(r.id, true), 'main'));
+      if (r.can.connect) acts.append(button('Connect', () => act(r.id, true), 'main'));
       else { if (r.can.check) acts.append(button('Check', () => act(r.id))); if (r.can.sync) acts.append(button('Read now', () => run('connection_sync', { connection: r.id }))); }
       if (r.can.check || r.can.social) acts.append(button('Turn off', () => run('connection_stop', { connection: r.id })));
     } else acts.append(button('Turn on', () => run('connection_resume', { connection: r.id }), 'main'));

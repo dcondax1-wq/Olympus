@@ -53,7 +53,8 @@ def gpt(conn):
     if "connector_status" not in tools.TOOLS: raise Refused("The GPT link is not part of this build yet.", "not_ready")
     r = tools.call("connector_status", {})
     if not r["ok"]: raise Refused(r["say"], r["kind"])
-    return {"account": "GPT link", "missing": r["say"]}
+    if not (r.get("installed") and r.get("configured")): raise Refused(r["say"], "not_ready")
+    return {"account": "GPT link", "missing": "" if r.get("end_to_end_verified") else "Set up, but no question has been answered yet."}
 
 
 def obsidian(conn):
