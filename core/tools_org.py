@@ -59,7 +59,7 @@ def trading():
 
 # ---- one inbox
 def _item(r, room=None, next=None, due=None, **more):
-    rm, nx = WATCH.get(r["kind"], ("home", "Open it")); room = room or r.get("room") or rm; when_ = due if due is not None else r.get("follow") or r.get("due") or r.get("start") or ""
+    rm, nx = WATCH.get(r["kind"], ("home", "Open it")); room = room or r.get("room") or rm; when_ = due if due is not None else r.get("follow") or r.get("due") or (r.get("start") if r["kind"] == "event" else "") or ""
     return {"id": r["id"], "kind": r["kind"], "title": r.get("title") or r.get("name") or r.get("subject") or r["kind"], "next": next or r.get("next") or nx, "why": r.get("why", ""), "owner": r.get("owner") or "you", "due": when_, "when": plain(when_).replace(", 11:59 PM", "") if _t(when_) else "", "status": r.get("status") or "open",
             "room": room, "open": "/" + PAGE.get(room, PAGE["home"]), "source": r["source"] or r["by"], "client": r["client"], "scope": r["scope"], **more}
 

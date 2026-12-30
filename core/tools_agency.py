@@ -79,7 +79,13 @@ def lead_sources(ctx): r = run.compare(); return {"say": "; ".join(f"{k}: {v['sa
 
 
 @tool("call_brief", "What to know before you call a business", "Agency", "read", {"lead": T}, need=["lead"], hear=[r"^(?:prepare|prep|brief)(?: me)?(?: for)? (?:a |the |my )?call (?:with|to) (?P<lead>.+)"])
-def call_brief(ctx, lead): b = mail.brief(pick("lead", lead)["id"]); return {"say": f"{b['who']}: {b['saw'][0] if b['saw'] else 'nothing on file yet'}", **b}
+def call_brief(ctx, lead):
+    """a business of the agency; a person he knows: what is on file about them"""
+    try: x = pick("lead", lead)
+    except Refused:
+        if not store.find("contact", lead, scope="real", limit=1): raise
+        return call("about", {"what": lead}, ctx["agent"])
+    b = mail.brief(x["id"]); return {"say": f"{b['who']}: {b['saw'][0] if b['saw'] else 'nothing on file yet'}", **b}
 
 
 # ---- emails

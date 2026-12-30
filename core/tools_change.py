@@ -100,7 +100,7 @@ E.SAY[:0] = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"what should i (?:focus|work|concentrate) on(?: (?:today|now|next|first|this week))?|what(?:'s| is) (?:the )?most important(?: (?:today|now|this week))?", "first_what", {}),
     (rf"block (?:off )?(?P<length>{SPAN})(?: off)?(?: (?P<day>today|tomorrow|this week|next week|(?:on )?\w+day))? (?:for|to work on|to) (?P<title>.+)", "time_block", {}),
     (r"who (?:am i|do i|are we) (?:meeting|see|seeing|meet|talking to)(?: next)?|where do i (?:have to |need to )?be(?: next)?", "next_up", {}),
-    (r"what do (?:i|we) (?:know|have) (?:about|on) (?P<what>.+)|tell me (?:everything )?about (?:the |my )?(?P<what2>(?:client |project )?[A-Z].+)|brief me on (?P<what3>.+)", "about", {}),
+    (r"what do (?:i|we) (?:know|have) (?:about|on) (?P<what>.+)|tell me (?:everything )?about (?:the |my )?(?P<what2>(?:client |project )?[A-Z].+)|brief me on (?P<what3>.+)|(?:what (?:should|do|must) i (?:need to )?know|what is there to know) about (?P<what4>.+?)(?: (?:before|for) .+)?", "about", {}),
     (r"tell me about (?P<what>.+)", "about", {"world": True}),
     (rf"(?:set|start|make)(?: me)? (?:a |the )?timer for (?:the |my )?(?P<title>.+)", "timer_set", {}),
     (r"(?:how sure are you|are you sure|why did you (?:do|say) (?:that|it|this))(?: about (?:that|it))?", "answer_why", {}),

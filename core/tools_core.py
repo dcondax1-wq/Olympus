@@ -58,7 +58,7 @@ def task_add(ctx, title, due="", why="", room="", ring=""):
     return {"say": f"{'Already on your list' if same else 'Task added'}: {title}" + (f", in {p['title']}" if p else "") + (f", {plain(t['due'])}." if t["due"] else ".") + ((" I say it then." if t["due"] else " Say when, and I remind you then: snooze that until 5.") if ring else ""), "task": t}
 
 
-@tool("task_done", "Mark a task done", "Planning", "write", {"task": TEXT}, need=["task"], hear=[r"^(?:mark|set|check off|tick off) (?P<task>.+?) (?:as )?(?:done|finished|complete)$", r"^(?:check|tick) off (?P<task>.+?)$", r"^i(?: have|'ve)?(?: just)? (?:finished|did|done) (?P<task>(?!not\b|the step|this step|my step).+?)$", r"^(?P<task>(?!(?:this|the|my) (?:client|project) is)(?!.*\b(?:when|once|if|until|what|which|who|how)\b).+?) is (?:done|finished)$"])
+@tool("task_done", "Mark a task done", "Planning", "write", {"task": TEXT}, need=["task"], hear=[r"^(?:mark|set|check off|tick off) (?P<task>.+?) (?:as )?(?:done|finished|complete)$", r"^(?:check|tick) off (?P<task>.+?)$", r"^i(?: have|'ve)?(?: just)? (?:finished|did|done) (?P<task>(?!not\b|the step|this step|my step).+?)$", r"^(?P<task>(?!.*\b(?:when|once|if|until|what|which|who|how)\b|(?:this|that|the|my) (?:client|project|mission)\b(?! \w+ is)).+?) is (?:done|finished)$"])
 def task_done(ctx, task): t = one("task", task); store.put("task", {"status": "done", "ended": iso(dt.datetime.now())}, id=t["id"], by=ctx["agent"]); return {"say": f"Done: {t['title']}.", "task": t["id"]}
 
 
@@ -100,7 +100,7 @@ def mission_list(ctx): M = [m for m in store.find("mission", limit=100) if not m
 
 
 @tool("mission_do", "Pause, resume, cancel, retry or hand over a mission", "Missions and memory", "write", {"mission": TEXT, "do": {"type": "string", "enum": ["pause", "resume", "cancel", "retry", "handoff"]}, "to": {"type": "string", "enum": ["jarvis", "friday", "edith"]}, "note": TEXT}, need=["mission", "do"],
-      hear=[r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?mission (?P<mission>.+?)$", r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?(?P<mission>(?!(?:the |my )?(?:paused|interrupted|stopped|unfinished|last|this|that)\b).+?) mission$"])
+      hear=[r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?mission (?P<mission>.+?)$", r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?(?P<mission>(?!(?:the |my )?(?:paused|interrupted|stopped|unfinished|last|this|that|the|my|a|it)\b).+?) mission$"])
 def mission_do(ctx, mission, do, to="", note=""): m = missions.do(one("mission", mission)["id"], do, to, note); return {"say": f"{m['title']}: {'handed to ' + to.upper() if do == 'handoff' else m['status']}.", "mission": m}
 
 

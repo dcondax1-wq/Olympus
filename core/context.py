@@ -79,7 +79,7 @@ def pointed(q, kinds=()):
     noun = KIND.get(m["noun"] or ""); kinds = tuple(kinds) or ((noun,) if isinstance(noun, str) else noun or ()); t = talk(); nth = m["nth"]; loose = m["noun"] in ("one", "result", "thing", None)
     if kinds == ("project",) and nth is None and project(): return [project()]
     if nth and nth != "next":
-        L = next((x for x in t["lists"] if any(fits(y, kinds) for y in x)), []); L = [x for x in L if fits(x, kinds) or loose]; i = NTH.index(nth) if nth in NTH else -1 if nth == "last" else 1 if nth == "other" else int(re.match(r"\d+", nth)[0]) - 1
+        L = next((x for x in t["lists"] if any(fits(y, kinds) for y in x) and (len(x) > 1 or nth in ("first", "last", "1st"))), []); L = [x for x in L if fits(x, kinds) or loose]; i = NTH.index(nth) if nth in NTH else -1 if nth == "last" else 1 if nth == "other" else int(re.match(r"\d+", nth)[0]) - 1
         if not L: return None if m["noun"] and not loose else []
         if not -1 <= i < len(L): raise Refused(f"The last list has {len(L)}.", "bad_input")
         r = record(L[i])
@@ -148,7 +148,7 @@ def heard(agent, text, out, did=None):
     if out.get("kind") == "which" or out.get("ask"): a = {**(did or {}), "slot": out.get("slot"), "choices": out.get("choices") or [], "want": out.get("want"), "yes": out.get("yes"), **(out["ask"] if isinstance(out.get("ask"), dict) else {}), "say": out["say"], "at": time.time()}; a["args"] = {**(a.get("args") or {}), **(out.get("args") or {})}; a["slot"] = a["slot"] or next((k for k, v in a["args"].items() if v and v == out.get("of")), None); ask = a if a["slot"] or a["yes"] is not None or not a["choices"] else None
     elif out.get("approval"): ask = {"approval": out["approval"], "say": out["say"], "at": time.time()}
     if m and (w := next((s for s in m["steps"] if s["status"] == "waiting"), None)): ask = {"approval": w.get("approval"), "slot": (w.get("ask") or {}).get("slot"), "choices": (w.get("ask") or {}).get("choices") or [], "mission": m["id"], "step": w["id"], "say": w["why"], "at": time.time()}
-    keep(words=text, ask=ask, **({"things": L, "lists": [L, *t["lists"]][:5] if len(L) > 1 else t["lists"]} if L else {}), **({"did": [{**did, "at": time.time(), "mission": m and m["id"]}, *t["did"]][:10]} if did and out.get("ok") else {}))
+    keep(words=text, ask=ask, **({"things": L, "lists": [L, *t["lists"]][:5] if len(L) > 1 or did and did["tool"] in ("search", "file_find", "task_list") else t["lists"]} if L else {}), **({"did": [{**did, "at": time.time(), "mission": m and m["id"]}, *t["did"]][:10]} if did and out.get("ok") else {}))
 
 
 YES, NO = re.compile(r"^(?:yes|yeah|yep|sure|ok(?:ay)?|do it|go(?: ahead| on)?|please do|correct|right|fine|open it)(?:,? (?:please|do it|go ahead|jarvis))?$", re.I), re.compile(r"^(?:no|nope|don'?t|do not|never ?mind|forget it|leave it|cancel(?: that| it)?|not now)(?:,? (?:thanks|thank you|jarvis))?$", re.I)

@@ -45,7 +45,7 @@ def project_go(ctx, project):
     return {**r, "draft": D[-1] if D else None, "items": [p, *([D[-1]] if D else []), *r["files"][:4]]}
 
 
-@tool("file_under", "File something under a project", PROJ, "write", {"what": T, "project": T}, need=["what", "project"], hear=[rf"^(?:file|put|save|move|add) (?P<what>{SPOT}) (?:under|to|in|into|with) (?:the |my )?(?P<project>.+?)(?:'s)?(?: project| workspace)?[.!]?$"])
+@tool("file_under", "File something under a project", PROJ, "write", {"what": T, "project": T}, need=["what", "project"], hear=[rf"^(?:file|put|save|move|add) (?P<what>{SPOT}) (?:under|to|in|into|with) (?:the |my )?(?P<project>(?!.* folder[.!]?$).+?)(?:'s)?(?: project| workspace)?[.!]?$"])
 def file_under(ctx, what, project):
     r = one(None, what, "what"); p = one("project", project)
     if r["client"] and r["client"] != p["client"]: raise Refused(f"{missions.name(r)} belongs to another client. I keep them apart.", "denied")
@@ -90,8 +90,19 @@ def back(mission=None, only=None):
     return L, took, kept
 
 
+def files_too(ctx):
+    """was the last change a move of real files? Then the files go back, not only what is written here about them"""
+    done = set(store.meta("undone") or []); logs = [l for l in store.logs(limit=3000) if l["data"].get("undo") and l["n"] not in done]; last = max(logs, key=lambda l: l["n"], default=None)
+    b = next((r for id, *_ in (last or {"data": {"undo": []}})["data"]["undo"] if (r := store.get(id)) and r["kind"] == "batch" and r["status"] in ("done", "undone")), None)
+    if not b: return None
+    out = tools.call("files_back", {"batch": b["id"]}, ctx["agent"]) if b["status"] == "done" else None; mine = [l["n"] for l in store.logs(limit=3000) if any(id == b["id"] for id, *_ in l["data"].get("undo") or [])]; store.meta("undone", [*done, *mine][-500:])
+    if out and not out["ok"]: raise Refused(out["say"], out["kind"])
+    return out and {**out, "undid": True}
+
+
 @tool("undo_last", "Undo the last thing, or everything one mission did", ME, "write", {"mission": T}, hear=[r"^(?:undo|take back|reverse) (?:that|it|this|the last (?:thing|one|step|action))?[.!]?$", r"^undo[.!]?$", r"^undo (?:the )?mission (?P<mission>.+)"])
 def undo_last(ctx, mission=""):
+    if not mission and (f := files_too(ctx)): return f
     m = one("mission", mission, closed=True) if mission else None; L, took, kept = back(m and m["id"])
     if not L: raise Refused("There is nothing here I can take back.", "bad_input")
     paths = [r["path"] for r in took if r.get("path")]; say = f"Taken back: {', '.join(missions.name(r) for r in took[:4])}." if took else "Nothing was taken back."

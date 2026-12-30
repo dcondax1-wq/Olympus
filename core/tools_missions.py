@@ -6,7 +6,7 @@ from .tools import Refused, also, tool
 from .tools_core import iso, plain, when
 
 T = {"type": "string"}; G, PLAN = "Missions and memory", "Planning"
-also("mission_do", r"^(?P<do>cancel) (?:the |my )?(?P<mission>.+?) mission[.!]?$")
+also("mission_do", r"^(?P<do>cancel) (?:the |my )?(?P<mission>(?!(?:the|my|this|that|a|it)\b).+?) mission[.!]?$")
 _day = lambda t: store.nice(dt.datetime.fromtimestamp(t), "%A, %b %d %Y, %I:%M %p")
 
 
@@ -59,6 +59,11 @@ def mission_answer(ctx, mission, step, pick):
 def mission_stop(ctx, mission):
     m = missions.do(mine(mission)["id"], "cancel"); air = [s["say"] or s["tool"] for s in m["steps"] if s["status"] == "cancelled" and s.get("since")]
     return {"say": f"Stopped: {m['title']}." + (f" {air[0]} was still in the air; its answer will be thrown away." if air else ""), "mission": m}
+
+
+@tool("mission_pause", "Hold the mission you are on; it goes on when you say so", G, "write", {"mission": T}, hear=[r"^(?:pause|hold|suspend|put on hold|freeze)(?: (?:it|this|that|(?:the|my|this|that|your)(?: current| running| whole)? (?:mission|job|plan|work)))(?: (?:for (?:now|a (?:moment|minute|while))|for me|now|on hold))*$", r"^pause$"])
+def mission_pause(ctx, mission=""):
+    m = missions.do(mine(mission, missions.OPEN)["id"], "pause"); d = sum(s["status"] == "done" for s in m["steps"]); return {"say": f"On hold: {m['title']}, {d} of {len(m['steps'])} steps done. Nothing more starts until you say resume the mission.", "mission": m}
 
 
 @tool("mission_resume", "Go on with a mission that was interrupted, from its last good step", G, "write", {"mission": T}, hear=[r"^(?:resume|continue|go on with|carry on with) (?:my |the )?(?P<mission>(?:interrupted|stopped|paused|unfinished) .+?)[.!]?$", r"^(?:resume|continue)(?: (?:this|that|it|the|my)(?: mission)?)?[.!]?$"])
@@ -307,6 +312,19 @@ def catch_up(ctx, what=""):
 def brief_from(ctx, about=""):
     st = missions.step; S = [st("day", "today", say="Read your calendar and tasks", may=True), st("friday", "friday_brief", say="Ask FRIDAY about trading", by="friday", may=True), st("edith", "edith_brief", say="Ask EDITH about the agency", by="edith", may=True), *([st("found", "search", {"q": about}, say=f"Search your records for {about}", may=True)] if about else [])]
     S.append(st("brief", "brief_join", {"title": f"Brief: {about}" if about else "Brief"}, [s["id"] for s in S], any=True, say="Put them together")); m = missions.start(f"Brief from {len(S) - 1} sources", S, ctx["agent"], goal="One brief from several sources", source="said", plain=True); return planner.follow(m["id"], len(S), 12)
+
+
+_BOTH = r"(?:[,.;]? (?:and |then )?(?:bring|put|join|combine|merge) (?:both|them|it)(?: all)?(?: together)? (?:in|into) (?:one|a)(?: jarvis| single| short)? brief)?$"
+@tool("brief_agents", "Give EDITH and FRIDAY each their part at the same time and put both into one brief; each part keeps who did it", G, "write", {"edith": T, "friday": T}, need=["edith", "friday"], hear=[rf"^(?:ask|have|get|let) edith (?:for|to) (?P<edith>.+?),? (?:and|while) (?:ask )?friday (?:for|to) (?P<friday>.+?){_BOTH}", rf"^(?:ask|have|get|let) friday (?:for|to) (?P<friday>.+?),? (?:and|while) (?:ask )?edith (?:for|to) (?P<edith>.+?){_BOTH}"])
+def brief_agents(ctx, edith, friday):
+    def part(words, own, usual, only):
+        w = re.search(r"\b(?:for|to|with) (?P<who>(?!me\b|a\b|an\b|the\b|this\b|my\b)[A-Z][\w &'-]+)$", words); h = own.search(words) and (usual, {"about": w["who"]} if w and "about" in tools.TOOLS[usual]["params"] else {}) or tools.match(words, True) or tools.match(f"show {words}", True)
+        if not h: raise Refused(f"I do not know what \"{words}\" is. Name one thing, like a client draft or a status check.", "bad_input")
+        if only and tools.TOOLS[h[0]]["level"] != "read" and h[0] != "friday_check": raise Refused("FRIDAY only reads and explains. That would change something, so I did not start.", "not_allowed")
+        if tools.TOOLS[h[0]]["level"] == "ask": raise Refused(f"\"{tools.TOOLS[h[0]]['say']}\" needs your yes on its own first.", "bad_input")
+        return h
+    a = part(edith, re.compile(r"\b(?:client|customer|follow[- ]?up|recap)\b.*\bdraft\b|\bdraft\b.*\b(?:client|follow[- ]?up|recap|call)\b|^a draft$", re.I), "recap_write", False); b = part(friday, re.compile(r"\b(?:status|health|read[- ]only)\b|\bcheck(?: on)? (?:the |my )?(?:bots?|trading|accounts?)\b", re.I), "friday_health", True); st = missions.step
+    S = [st("edith", *a, say=edith[0].upper() + edith[1:], by="edith", may=True), st("friday", *b, say=friday[0].upper() + friday[1:], by="friday", may=True), st("brief", "brief_join", {"title": "Brief from EDITH and FRIDAY"}, ["edith", "friday"], any=True, say="Put both together")]; m = missions.start("Brief from EDITH and FRIDAY", S, ctx["agent"], goal="One brief, each part with who did it", source="said", plain=True); return planner.follow(m["id"], len(S), 12)
 
 
 @tool("brief_join", "Write one brief from what the steps before found, each part with who said it", G, "write", {"title": T})

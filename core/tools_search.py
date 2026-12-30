@@ -36,7 +36,7 @@ def told(H, notes, q=""):
     return {"say": " ".join([say] + ([f"A draft says something else: \"{other[0]['text'][:120]}\"."] if other and other[0]["text"] != top["text"] else []) + ([f"{len(top['copies'])} more cop{'y' if len(top['copies']) == 1 else 'ies'} of the same file."] if top and top["copies"] else []) + notes), "items": H, "groups": {k: [h["id"] for h in v] for k, v in kinds.items()}, "notes": notes}
 
 
-@tool("search", "Search everything here: files, notes, mail, calls, tasks, people", R, "read", FIELDS, hear=[r"^(?:find|search(?: for)?|look (?:for|up)) (?:me )?(?P<q>(?!(?:an?|one|two|half an|\d+) (?:hours?|min(?:ute)?s?)\b|the web\b|online\b|the internet\b|google\b|work\b|more\b|paid\b|leads\b|clients\b|customers\b|prospects\b).+)", r"^show (?:me )?(?P<q>(?:things|mails?|messages|files|everything) .+? (?:sent|wrote|mailed)\b.*)"])
+@tool("search", "Search everything here: files, notes, mail, calls, tasks, people", R, "read", FIELDS, hear=[r"^(?:find|search(?: for)?|look (?:for|up)) (?:me )?(?P<q>(?!me\b|(?:an?|one|two|half an|\d+)[ -](?:hours?|min(?:ute)?s?)\b|the web\b|online\b|the internet\b|google\b|work\b|more\b|paid\b|leads\b|clients\b|customers\b|prospects\b).+)", r"^show (?:me )?(?P<q>(?:things|mails?|messages|files|everything) .+? (?:sent|wrote|mailed)\b.*)"])
 def search(ctx, q="", **f):
     """from a sentence the filters are read out of the words; a plan or a page may give them one by one"""
     t0 = time.perf_counter(); raw = q; g = {**(S.parse(q) if q and not f else {"q": q}), **{k: v for k, v in f.items() if v not in (None, "")}}
