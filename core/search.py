@@ -107,7 +107,7 @@ def index(force=False):
 # ------------------------------------------------------------------ what he may see
 def off():
     """mailboxes and services he disconnected: what came from them is not shown"""
-    try: from . import connections as C; o = store.meta("offline"); return {p["id"] for p in C.TABLE if C.paused(p["id"]) or o and (C.pulse(p["id"]).get("trouble") or {}).get("kind") == "expired"}
+    try: from . import connections as C; o = store.meta("offline"); shut = {r.get("slug") for r in store.find("connection", limit=500, scope="real") if r.get("off")}; return {p["id"] for p in C.TABLE if p["id"] in shut or o and (C.pulse(p["id"]).get("trouble") or {}).get("kind") == "expired"}
     except Exception: return set()
 def hidden(r, gone=None):
     """why a record may not be shown now, or \"\""""
@@ -119,10 +119,12 @@ def hidden(r, gone=None):
 
 # ------------------------------------------------------------------ finding
 def body(r): return "\n".join(str(v) for k in ("text", "body", "why", "about", "next", "purpose", "goal") if (v := r.get(k))) + "".join(f"\n{x.get('name') or x.get('from')}: {x.get('text')}" for x in r.get("msgs") or [])
-def passage(r, G):
+@functools.lru_cache(maxsize=64)
+def _keys(G): more = [[stem(x) for x in g] for g in G]; return [g[:1] for g in more], more, {x[:-1] if x[-1:] == "y" else x for g in more for x in g}
+def passage(r, G, b=None):
     """the part of a record that fits best -> (text, its line number, how well)"""
-    best = ("", 0, 0); first = [[stem(x) for x in list(g)[:1]] for g in G]; more = [[stem(x) for x in g] for g in G]; ends = {x[:-1] if x[-1:] == "y" else x for g in more for x in g}
-    for i, l in enumerate(body(r).split("\n"), 1):
+    best = ("", 0, 0); first, more, ends = _keys(tuple(map(tuple, G)))
+    for i, l in enumerate((body(r) if b is None else b).split("\n"), 1):
         low = l.lower()
         if not any(x in low for x in ends): continue                               # none of the words is on this line
         for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", l):
@@ -137,9 +139,12 @@ def search(q="", kind=None, who=None, client=None, project=None, room=None, sinc
     """[{id, kind, title, path?, text, line, day, source, why, client, status, copies, sure}] best first, and notes about what is not in there"""
     index(); W = terms(q); G = [[w] if exact or re.search(r"\d", w) else [w, *(group(w) - {w})] for w in W]; G = list({frozenset(g) if len(g) > 1 else g[0]: g for g in G[::-1]}.values())[::-1]; ids, gone = {}, off(); kinds = (kind,) if isinstance(kind, str) else kind; notes = []
     if G:
-        hits = {}
-        for i, g in enumerate(G): [hits.setdefault(x, set()).add(i) for x in store.ids(g, "real", NOT_SHOWN, 1500 * len(g))]
-        most = 1 if who or image is not None else len(G) if len(G) <= 2 else -(-len(G) * 6 // 10); ids = {r["id"]: [r, hits[r["id"]]] for r in store.some(k for k, v in hits.items() if len(v) >= most)}              # only what holds enough of his words is read
+        hits, most = {}, 1 if who or image is not None else len(G) if len(G) <= 2 else -(-len(G) * 6 // 10)
+        few = dict(kinds=kinds, client=client, **({"limit": 3000} if since is not None or until is not None or who or project or room or image is not None else {"limit": 600, "best": 300}))          # years of records with the same words: the newest and the best of them are enough to rank
+        if most == len(G): hits = {x: set(range(len(G))) for x in store.ids(G, "real", NOT_SHOWN, **few)}                                                                                    # every word has to be there: the index itself leaves the others out
+        else:
+            for i, g in enumerate(G): [hits.setdefault(x, set()).add(i) for x in store.ids([g], "real", NOT_SHOWN, 1500 * len(g), kinds, client)]
+        ids = {r["id"]: [r, hits[r["id"]]] for r in store.some(k for k, v in hits.items() if len(v) >= most)}              # only what holds enough of his words is read
     else: ids = {r["id"]: [r, set()] for k in kinds or (None,) for r in store.find(k, scope="real", limit=3000)}
     if who:
         E = {str(e).lower() for e in [who.get("email"), *(who.get("emails") or [])] if e}; L = {}
@@ -148,27 +153,26 @@ def search(q="", kind=None, who=None, client=None, project=None, room=None, sinc
             if M: L[r["id"]] = [{**r, "msgs": M, "last": M[-1]}, set(range(len(G)))]
         for r in store.find("file", limit=3000): L.update({r["id"]: [r, set()]} if str(r.get("sender") or "").lower() in E else {})
         ids = {k: v for k, v in L.items() if not G or k in ids}
-    out, locked = [], 0
+    out, locked, need = [], 0, len(G) if len(G) <= 2 else -(-len(G) * 6 // 10); has = {x: re.compile(rf"\b{re.escape(stem(x))}") for g in (W, *G) for x in g}; digit = [re.compile(rf"(?<![\w.]){re.escape(w)}(?![\w]|\.\d)") for w in W if re.search(r"\d", w)]; clock = dt.datetime.now().astimezone().isoformat()
     for r, hit in ids.values():
         if r["kind"] in NOT_SHOWN or kinds and r["kind"] not in kinds or client is not None and r["client"] != client or project and r.get("project") != project and r["id"] != project and not any(x["id"] == project for x in store.linked(r["id"], kind="project")): continue
         if room == "personal" and (r["client"] or r.get("room") == "agency" or r.get("box") == "agency" or str(r.get("via")).endswith(":agency") or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign", "proposal")): continue
         if room == "agency" and not (r["client"] or r.get("room") == "agency" or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign")): continue
-        if r.get("until") and str(r["until"]) < dt.datetime.now().astimezone().isoformat(): continue
+        if r.get("until") and str(r["until"]) < clock: continue
         if why := hidden(r, gone): locked += why == "Private." and (not G or len(hit) >= len(G)); continue
         if image is not None and not (r.get("image") or r["kind"] == "file" and pathlib.Path(str(r.get("path"))).suffix.lower() in IMAGES): continue
         t = day(r) if r["kind"] != "note" else r["made"]
         if not who and (since is not None and t < since or until is not None and t >= until): continue
-        name, all_ = missions.name(r), f"{missions.name(r)} {body(r)} {' '.join(map(str, r.get('with') or []))} {r.get('company') or ''}".lower()
-        if any(re.search(r"\d", w) and not re.search(rf"(?<![\w.]){re.escape(w)}(?![\w]|\.\d)", all_) for w in W): continue                    # 1084 is not 10840
-        need = len(G) if len(G) <= 2 else -(-len(G) * 6 // 10)
+        name, said_ = missions.name(r), body(r); all_ = f"{name} {said_} {' '.join(map(str, r.get('with') or []))} {r.get('company') or ''}".lower()
+        if any(not x.search(all_) for x in digit): continue                    # 1084 is not 10840
         if len(hit) < need and not who and image is None: continue
-        text, line, n = passage(r, G); tl = {stem(x) for x in re.findall(r"[a-z0-9]+", name.lower())}; inname = sum(any(stem(x) in tl for x in g) for g in G); st = str(r.get("status") or ""); signed = bool(r.get("signed") or st in ("signed", "approved") or re.search(r"\b(?:signed|approved)\b", name, re.I)); draft = r["kind"] == "draft" or st == "draft" or bool(re.search(r"\bdraft\b", name, re.I))
-        same = [(w, next(x for x in g[1:] if re.search(rf"\b{re.escape(stem(x))}", all_))) for w, g in zip(W, G) if not re.search(rf"\b{re.escape(stem(w))}", all_) and any(re.search(rf"\b{re.escape(stem(x))}", all_) for x in g[1:])]
+        text, line, n = passage(r, G, said_); tl = {stem(x) for x in re.findall(r"[a-z0-9]+", name.lower())}; inname = sum(any(stem(x) in tl for x in g) for g in G); st = str(r.get("status") or ""); signed = bool(r.get("signed") or st in ("signed", "approved") or re.search(r"\b(?:signed|approved)\b", name, re.I)); draft = r["kind"] == "draft" or st == "draft" or bool(re.search(r"\bdraft\b", name, re.I))
+        same = [(w, x) for w, g in zip(W, G) if not has[w].search(all_) and (x := next((x for x in g[1:] if has[x].search(all_)), None))]
         other = any(w in ("quote", "estimate", "offer", "bid") for p in same for w in p) and bool(MARKET.search(all_)) and not r["client"]
-        out.append({"id": r["id"], "kind": r["kind"], "title": name, "path": r.get("path"), "text": text or body(r).strip()[:200], "line": line, "day": dt.date.fromtimestamp(t).isoformat(), "at": t, "edited": dt.date.fromtimestamp(r["at"]).isoformat() if r["at"] - r["made"] > 86400 and r["kind"] != "file" else "", "source": r.get("path") or r["source"] or r["by"], "client": r["client"], "status": st, "signed": signed, "draft": draft,
+        out.append({"id": r["id"], "kind": r["kind"], "title": name, "path": r.get("path"), "text": text or said_.strip()[:200], "line": line, "day": dt.date.fromtimestamp(t).isoformat(), "at": t, "edited": dt.date.fromtimestamp(r["at"]).isoformat() if r["at"] - r["made"] > 86400 and r["kind"] != "file" else "", "source": r.get("path") or r["source"] or r["by"], "client": r["client"], "status": st, "signed": signed, "draft": draft,
                     "why": "; ".join([f"says \"{b}\" where you said \"{a}\"" for a, b in same] + (["a price quote, another meaning"] if other else []) + (["signed or approved"] if signed else ["a draft"] if draft else [])), "same": r.get("same") or "", "top": r.get("top") or "", "cloud": bool(r.get("cloud")), "score": (2.2 * n + len(hit) + .8 * inname + 1.2 * signed - .9 * draft - 4 * other) if G else 0})
     here, said = context.project(), " ".join(W)
-    for h in out: h["score"] += (.9 if here and here["client"] and h["client"] == here["client"] else 0) + (1.2 if len(W) > 1 and said in " ".join(terms(f"{h['title']} {h['text']}")) else 0)           # the project he is in first, and his words side by side before the same words far apart
+    for h in out: h["score"] += (.9 if here and here["client"] and h["client"] == here["client"] else 0) + (1.2 if len(W) > 1 and all(w in (l := f"{h['title']} {h['text']}".lower()) for w in W) and said in " ".join(terms(l)) else 0)           # the project he is in first, and his words side by side before the same words far apart
     for h in out: h["score"] += min(1, max(0, 1 - (time.time() - h["at"]) / (400 * 86400))) * .3
     pins = set((context.project() or {}).get("pins") or []); out.sort(key=lambda h: (h["id"] not in pins, -round(h["score"], 2), -h["at"])); by, L = {}, []
     for h in out:                                                         # the same bytes twice is one hit that says where its copies are
