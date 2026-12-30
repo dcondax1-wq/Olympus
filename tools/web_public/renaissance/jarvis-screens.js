@@ -26,7 +26,8 @@ function foot(I, w, h, s, cut = 0) { if (!s) return; const m = w - 36 - cut; s =
 function empty(I, w, h, name, words, big) { head(I, w, name, '', big); const z = big ? 17 : 15, x = big ? 18 : 15, L = I.wrap(words, w - 2 * x, z, 500, big ? 5 : 6); L.forEach((s, i) => I.text(s, x, (big ? 74 : 62) + i * z * 1.38, z, 'r', .8, 500, 'left', w - 2 * x)); }
 /* rows: [{ a, b?, c?, f 0..1?, hot?, vio? }]: words left, the number right, a bar of light under them */
 function rows(I, L, x, y, w, h, t, o = {}) {
-  const n = L.length, rh = Math.min(o.max || 56, h / n), z = o.z || (rh < 27 ? 15 : 16); L.forEach((r, i) => {
+  const n = L.length, rh = Math.min(o.max || 56, h / n), z = Math.min(o.z || (rh < 27 ? 15 : 16), Math.max(13, rh * .74)); if (rh < 25) L = L.map((r) => ({ ...r, f: null, f2: null }));          // a low row has room for its words or a bar, never for both
+  L.forEach((r, i) => {
     const k = seq(t, i, n), Y = y + i * rh, by = Y + rh - Math.max(5, rh * .2), ty = r.f == null ? Y + rh * .5 + z * .36 : by - Math.max(6, rh * .16), bw = r.b ? I.width(r.b, z, 600) + 12 : 0;
     if (r.c) { const cw = I.width(r.c, 15) + 12; I.text(r.a, x, ty, z, 'r', .92 * k, 600, 'left', w - bw - cw); I.text(r.c, x + w - bw, ty, 15, 'r', .56 * k, 500, 'right'); } else I.text(r.a, x, ty, z, 'r', .92 * k, r.f == null ? 500 : 600, 'left', w - bw);
     if (r.b) I.text(r.b, x + w, ty, z, 'r', k, 600, 'right'); if (r.f == null) { if (i < n - 1 && !o.bare) I.line([x, Y + rh, x + w, Y + rh], 'g', .5, 1); return; }
