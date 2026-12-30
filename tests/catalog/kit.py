@@ -84,7 +84,12 @@ def ai(answer, case=None):
     p = mock.patch.object(brain, "ask", ask); p.start(); (case.addCleanup if case else lambda f: None)(p.stop); return p
 def say(text, agent="jarvis"):
     """the front door: what he types or speaks"""
-    from core import server; return server.say(agent, text)
+    from core import aloud, server; r = server.say(agent, text); w = aloud.wrong(r)
+    if w: raise AssertionError(f"\"{text}\": not fit to be said aloud, {w}: {r['say']}")
+    return r
+def whole(r):
+    """the whole answer: what stands on the screen when he hears only the short words"""
+    return r.get("detail") or r["say"]
 def run(tool, agent="jarvis", **args):
     from core import tools; return tools.call(tool, args, agent)
 def yes(r, ok=True):

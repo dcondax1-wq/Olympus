@@ -50,16 +50,16 @@ export function mount(room, OS) {
   const here = OS.phone ? 'phone' : 'computer', page = J.ask.bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
   let held = null, extra = null, stopNow = null, ear = null;
   /** the core's answer in the page's own shape (docs/JARVIS_FULL.md "A reply") */
-  const shape = (r) => { const text = (r.opinion && r.opinion.answer) || r.say || 'Done.'; extra = r; return { text, say: r.read ? text : firstWords(text), intent: 'core_' + (r.route || 'tool'), src: 'core', from: r.from || r.source || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined, quiet: r.quiet || '', lang: r.lang || '' }; };
+  const all = (r) => (r.aloud && r.detail) || r.say, shape = (r) => { const own = r.opinion && r.opinion.answer, text = own || all(r) || 'Done.'; extra = r; return { text, say: r.read === true ? text : firstWords(own || r.say || text), intent: 'core_' + (r.route || 'tool'), src: 'core', from: r.from || r.source || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined, quiet: r.quiet || '', lang: r.lang || '' }; };
   const plain = (text, intent = 'core') => ({ text, say: text, intent, src: 'core', links: [], private: true });
-  const hold = (text, yes) => { held = { yes, at: Date.now() }; const p = plain(text, 'core_ask'); p.pending = { summary: text }; return p; };
+  const hold = (text, yes, said) => { held = { yes, at: Date.now() }; const p = plain(text, 'core_ask'); if (said) p.say = said; p.pending = { summary: text }; return p; };
   const run = (tool, args, text) => { step(text || (OS.phone ? 'Working on it' : 'Asking the brain on this computer')); const slow = setTimeout(() => step('Still working on it'), 12000); return Promise.race([tool ? OS.run(tool, args) : OS.say(args), new Promise((ok) => { stopNow = () => ok({ ok: false, kind: 'stopped', say: 'Stopped.' }); })]).finally(() => { clearTimeout(slow); stopNow = null; }); };
 
   /** one sentence to the core: a tool, a mission or the brain (/api/say). After his yes to a private one, the brain is asked again with it */
   async function core(q, send) {
     const has = !!((J.status() || {}).smart || {}).active, r = send ? await run('ask_anything', { question: q, page_key: has, send: true }) : await run(null, q); r.tool = r.tool || r.did;
     if (r.can_send) return hold(r.say, () => core(q, true));
-    if (r.approval) return hold(`${r.say} OK?`, async () => shape(await OS.post('approve', { id: r.approval, yes: true })));
+    if (r.approval) return hold(`${all(r)} OK?`, async () => shape(await OS.post('approve', { id: r.approval, yes: true })), `${r.say} OK?`);
     if (r.off || r.route === 'none' || r.route === 'page') return { miss: r.say || `The brain on this ${here} is not answering.` };
     return shape(r);
   }
