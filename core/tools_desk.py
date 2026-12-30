@@ -217,16 +217,22 @@ def workspace_switch(ctx, to, was=""):
 
 
 # ------------------------------------------------------------------ what he marked, pasted or dropped in
+def marks(allow="", args=None):
+    """(the words he marked, where): on this page, else in the app in front, after his yes to that app"""
+    g = context.given().get("selection")
+    if g and g["text"].strip(): return g["text"], g.get("app") or "the page"
+    if hands.H.on is not True: raise Refused("Nothing is marked on this page. Mark the words first, then ask again.", "bad_input")
+    x = hands.H.marked()
+    if not (x.get("text") or "").strip(): raise Refused(f"Nothing is marked in {x.get('app') or 'the app in front'}. Mark the words first, then ask again.", "bad_input")
+    may(x["app"], f"read what you mark in {x['app']}? Only the marked words, only when you ask.", allow, args); return x["text"], x["app"]
+def may(app, what, allow="", args=None, key="apps.read"):
+    """his yes for one app, asked once"""
+    ok = store.meta(key) or []
+    if app not in ok and allow != app: raise Refused(f"May I {what}", "which", args=args or {}, yes={"allow": app})
+    if app not in ok: store.meta(key, sorted({*ok, app}))
 @tool("marked_explain", "Explain the text you marked, and only that", ME, "write", {"ask": T, "allow": T}, hear=[r"^(?P<ask>explain|summari[sz]e|translate|simplify|shorten|rewrite|check|fix) (?:me )?(?:this|the|that|my) (?:highlighted|marked|selected)(?: (?:paragraph|text|part|sentence|passage|words|section|bit))?(?: (?P<allow>zzz))?$", r"^(?:what does (?:this|the) (?:highlighted|marked|selected) .+? mean)$"])
 def marked_explain(ctx, ask="explain", allow=""):
-    g = context.given().get("selection"); text, src = (g["text"], g.get("app") or "the page") if g and g["text"].strip() else ("", "")
-    if not text:
-        if hands.H.on is not True: raise Refused("Nothing is marked on this page. Mark the words first, then ask again.", "bad_input")
-        x = hands.H.marked(); ok = store.meta("apps.read") or []
-        if not (x.get("text") or "").strip(): raise Refused(f"Nothing is marked in {x.get('app') or 'the app in front'}. Mark the words first, then ask again.", "bad_input")
-        if x["app"] not in ok and allow != x["app"]: raise Refused(f"May I read what you mark in {x['app']}? Only the marked words, only when you ask.", "which", args={"ask": ask}, yes={"allow": x["app"]})
-        if allow: store.meta("apps.read", sorted({*ok, allow}))
-        text, src = x["text"], x["app"]
+    text, src = marks(allow, {"ask": ask})
     a = brain.ask(f"{ask.capitalize()} the marked text in plain words. Use only the text in the data.", ctx["agent"], {"data": text[:20000], "kind": "quick"})
     if a.get("route") in ("none", "kept"): raise Refused(a["say"], "not_ready")
     return {"say": a["say"], "marked": text[:300], "from": src, "sources": a.get("sources") or []}

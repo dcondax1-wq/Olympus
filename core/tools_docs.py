@@ -2,7 +2,7 @@
 A document is a record of kind "doc" (core/docs.py says how it looks) with every version kept; a file in an approved folder is read into one and never changed. What is missing is marked [Missing: ...], not made up. Nothing is sent."""
 import collections, datetime as dt, difflib, hashlib, html as H, json, pathlib, re, time
 from agency.os import calls, sections as brand, studio
-from . import brain, context as X, docs as D, missions, search as S, store, tools_mac
+from . import brain, context as X, docs as D, missions, search as S, store, tools_mac, weave
 from .tools import Refused, tool
 
 DOC, T, LONG, N = "Documents", {"type": "string", "maxLength": 1000}, {"type": "string", "maxLength": 60000}, {"type": "integer"}
@@ -19,7 +19,9 @@ def text(d):
     if d.get("book"): return "\n".join("\t".join(str(c.get("v")) for c in s["cells"].values()) for s in d["book"])
     return "\n".join(filter(None, ("\n".join(filter(None, [s.get("head"), s.get("text"), *("\t".join(map(str, r)) for r in s.get("rows") or []), s.get("note")])) for s in d.get("sections") or [])))
 def save(ctx, title, form, sections=(), id=None, key=None, client="", by=None, **more):
-    d = store.put("doc", {"title": title, "form": form, "sections": list(sections), **more}, id=id, key=None if id else key or f"{form}:{title}", client=client, by=by or ctx["agent"]); d = store.put("doc", {"text": text(d)[:80000]}, id=d["id"], by=by or ctx["agent"], keep=False); store.meta("doc_now", d["id"]); return d
+    key = None if id else key or f"{form}:{title}"; was = next((x for x in store.find("doc", client=client, limit=3000) if x["key"] == key), None) if key and (by or ctx["agent"]) != "owner" and "path" not in more else None; kept = []
+    if was and (was.get("sections") or sections): sections, kept = weave.his(was, store.history(was["id"])[::-1], list(sections)); id, key = was["id"], None                       # an agent writes it again: the parts he changed himself stay his
+    d = store.put("doc", {"title": title, "form": form, "sections": list(sections), **({"kept": kept} if kept else {}), **more}, id=id, key=key, client=client, by=by or ctx["agent"]); d = store.put("doc", {"text": text(d)[:80000]}, id=d["id"], by=by or ctx["agent"], keep=False); store.meta("doc_now", d["id"]); return d
 def folder(d, name=""): f = store.home() / "documents" / (d["client"] or "general") / name; f.mkdir(parents=True, exist_ok=True); return f
 def write(d, ext, data, tag=""): f = folder(d) / f"{re.sub(r'[^A-Za-z0-9 ._&-]+', '', d['title']).strip(' .')[:80] or 'Document'}{tag}.{ext}"; f.write_bytes(data); return str(f)
 def answer(d, say, **k): return {"say": say, "doc": d["id"], "items": [{"id": d["id"], "kind": "doc", "title": d["title"]}], **k}
@@ -67,7 +69,7 @@ def doc(q="", form=None, many=False):
     L = P or [r for k in ("doc", "file") for r in store.find(k, scope="real", limit=5000) if fits(r) and not (r["kind"] == "file" and S.hidden(r)) and (not W or all(w in norm(f"{r['title']} {r.get('form', '')}") for w in W))]
     if not P and not W: L = ([now] if now and not now["gone"] and fits(now) else []) or [r for r in L if own and r["client"] == own] or L
     if not W and not P and q: K = [r for r in L if any(S.stem(w) in norm(r["title"]) for w in re.findall(r"[a-z]+", q.lower()) if w in ("memo", "report", "proposal", "contract", "agreement", "letter"))]; L = K or L
-    if not L: raise Refused(f"I see no {q or 'document'} here. Open it, or put the file in a folder you approved.", "bad_input")
+    if not L: raise Refused(f"I see no {re.sub(r'^(?:the|this|that|my|our|these|those|a) ', '', q, flags=re.I) or 'document'} here. Open it, or put the file in a folder you approved.", "bad_input")
     more = lambda r: len(set(re.findall(r"[a-z0-9]+", r["title"].lower())) - GEN) if W else 0; L.sort(key=lambda r: (more(r), -(r.get("changed") or r["at"]))); seen = set(); L = [r for r in L if not ((k := r.get("path") or r["id"]) in seen or seen.add(k))]; L = [take(r) if r["kind"] == "file" else take({**r, "id": r["file"]}) if r.get("file") else fresh(r) for r in (L[:8] if many else L[:1])]; store.meta("doc_now", L[0]["id"]); return L if many else L[0]
 def book_look(c):
     """the client's approved colors and type for a document"""

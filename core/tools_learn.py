@@ -235,9 +235,9 @@ def try_dry(ctx, what=""):
         else:
             try: tools.check(t, a); x.update(state="only checked", note="it writes, so I cannot say what comes out without doing it; its inputs are fine" + ("; it would ask you first" if t["level"] == "ask" else ""))
             except Refused as e: x.update(state="would fail", note=str(e))
-        out.append(x)
+        x["after"] = [y["say"] or y["tool"] for y in src["steps"] if y["id"] in (s.get("need") or [])]; out.append(x)
     W = [x for x in out if x["state"] == "only checked"]; bad = [x for x in out if x["state"] in ("gone", "input missing", "not ready", "would fail")]
-    return {"say": f"{src['title']}, tried without changing anything: " + "; ".join(f"{i}. {x['say']}: {x['note']}" for i, x in enumerate(out, 1)) + "." + (f" {n_(len(W), 'step')} write{'s' * (len(W) == 1)} and {'was' if len(W) == 1 else 'were'} not done." if W else "") + (f" Not ready: {'; '.join(x['say'] for x in bad)}." if bad else ""), "steps": out, "ready": not bad, "wrote": 0}
+    return {"say": f"{src['title']}, tried without changing anything: " + "; ".join(f"{i}. {x['say']}{' (after ' + ' and '.join(y[:1].lower() + y[1:] for y in x['after']) + ')' if x['after'] else ''}: {x['note']}" for i, x in enumerate(out, 1)) + "." + (f" {n_(len(W), 'step')} write{'s' * (len(W) == 1)} and {'was' if len(W) == 1 else 'were'} not done." if W else "") + (f" Not ready: {'; '.join(x['say'] for x in bad)}." if bad else ""), "steps": out, "ready": not bad, "wrote": 0}
 
 
 def runs(r):
@@ -362,7 +362,7 @@ def try_note(ctx, what, why="", ended=""):
 def try_decide(ctx, id, decision): e = store.put("experiment", {"decision": decision}, id=id, by="owner"); d = store.put("decision", {"title": decision[0].upper() + decision[1:], "why": f"{e['title']}: {e['outcome']}"}, key=f"after:{id}", client=e["client"], by="owner", source=id); store.link(d["id"], id, "after"); return {"say": f"Decided: {decision}.", "decision": d}
 @tool("tries_show", "What we tried, why, how it ended and what we decided", ME, "read", {}, hear=[r"^what (?:did|have) we (?:try|tried|test|tested)(?: (?:already|so far|and why))*$", r"^show (?:me )?(?:my |our |the )?(?:experiments|trials)$"])
 def tries_show(ctx):
-    E = store.find("experiment", scope="real", limit=100); O = [e for e in E if not e.get("outcome")]; line = lambda e: f"{e['title']}" + (f", because {e['why']}" if e.get("why") else "") + f": {e['outcome'] or 'nobody wrote down how it ended'}" + (f"; decided: {e['decision']}" if e.get("decision") else "")
+    E = store.find("experiment", scope="real", limit=100); end = lambda e: e.get("outcome") or e.get("verdict") or ""; O = [e for e in E if not end(e)]; line = lambda e: f"{e['title']}" + (f", because {e['why'].rstrip('.')}" if e.get("why") else "") + f": {end(e) or 'nobody wrote down how it ended'}" + (f"; decided: {e['decision']}" if e.get("decision") else "")
     return {"say": f"{n_(len(E), 'experiment')}. " + ". ".join(map(line, E[:5])) + "." + (f" {len(O)} without an outcome: tell me how {'it' if len(O) == 1 else 'they'} ended." if O else "") if E else "We have not kept an experiment yet. Say: we try something, because of something.", "items": E, "open": [e["id"] for e in O]}
 
 

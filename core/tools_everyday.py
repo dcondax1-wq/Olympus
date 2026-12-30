@@ -29,16 +29,20 @@ def person_add(ctx, who, phone="", email="", company=""):
 
 
 # ------------------------------------------------------------------ lists: shopping, packing, ideas ... one record each
-def the(list_): n = re.sub(r"^(?:my|the|our|a)\s+|\s+list$", "", (list_ or "shopping").strip().lower()); return n or "shopping", next((r for r in store.find("list", limit=300) if r["title"] == n), None)
+def the(list_): n = re.sub(r"^(?:my|the|our|a)\s+|\s+list$", "", (list_ or "shopping").strip().lower()); return n or "shopping", next(({**r, "items": lines(r)} for r in store.find("list", limit=300) if r["title"].lower() == (n or "shopping")), None)
+def lines(r):
+    """what stands on a list: his own lines, and what the meal plan put there (core/tools_life.py keeps that as rows)"""
+    from .tools_life import show_
+    L = list(r.get("items") or []); return L + [{"text": x.get("what") or f"{show_(x['qty'], x['unit'])}{x['food']}", "done": bool(x.get("done"))} for x in r.get("rows") or [] if not any(str(x.get("what") or x.get("food")).lower() in i["text"].lower() for i in L)]
 NOT = r"(?!to-?do|task|do\b|do-?not|price|lead|call|mail|client|contact|stop)"
 @tool("list_put", "Put things on one of your lists: shopping, packing, books, any name", ME, "write", {"items": T, "list": T}, need=["items"], hear=[rf"^(?:put|add|write) (?P<items>(?!a task).+?) (?:on|to|onto) (?:my |the |our )(?P<list>{NOT}[\w ]+?) list$", rf"^(?:start|make|create) (?:a |my )?(?:new )?(?P<list>{NOT}[\w ]+?) list(?: with|:) ?(?P<items>.+)$", r"^(?:we|i) need (?:more |to buy )?(?P<items>(?:milk|bread|eggs|butter|cheese|coffee|water|paper|soap|fruit|rice|pasta|chicken|sugar|salt|oil|batteries|toilet paper)\b.*)$"])
 def list_put(ctx, items, list=""):
     n, r = the(list); have = r["items"] if r else []; new = [x.strip(" .") for x in re.split(r",\s*(?:and )?| and |;", items) if x.strip(" .")]; add = [x for x in new if x.lower() not in {i["text"].lower() for i in have if not i["done"]}]
-    r = store.put("list", {"title": n, "items": [*[i for i in have if i["text"].lower() not in {a.lower() for a in add}], *[{"text": x, "done": False} for x in add]]}, id=r and r["id"], key=None if r else n, by="owner"); L = [i["text"] for i in r["items"] if not i["done"]]
+    r = store.put("list", {**({} if r else {"title": n}), "items": [*[i for i in have if i["text"].lower() not in {a.lower() for a in add}], *[{"text": x, "done": False} for x in add]]}, id=r and r["id"], key=None if r else n, by="owner"); L = [i["text"] for i in r["items"] if not i["done"]]
     return {"say": (f"On your {n} list: {', '.join(add)}." if add else f"That was on your {n} list already.") + f" {n_(len(L), 'thing')} on it.", "list": r, "items": [r]}
 @tool("list_read", "What is on one of your lists", ME, "read", {"list": T}, hear=[rf"^(?:what(?:'s| is)|show(?: me)?|read(?: me)?|open)(?: on)? (?:my |the |our )(?P<list>{NOT}[\w ]+?) list$", r"^(?:what|which) lists do i have$"])
 def list_read(ctx, list=""):
-    if not list: L = store.find("list", limit=100); return {"say": f"{n_(len(L), 'list')}: " + ", ".join(f"{r['title']} ({sum(not i['done'] for i in r['items'])})" for r in L) + "." if L else "You have no list yet. Say: put milk on my shopping list.", "items": L}
+    if not list: L = store.find("list", limit=100); return {"say": f"{n_(len(L), 'list')}: " + ", ".join(f"{r['title'].lower()} ({sum(not i['done'] for i in lines(r))})" for r in L) + "." if L else "You have no list yet. Say: put milk on my shopping list.", "items": L}
     n, r = the(list); L = [i["text"] for i in (r or {"items": []})["items"] if not i["done"]]; return {"say": f"Your {n} list: {', '.join(L)}." if L else f"Your {n} list is empty.", "list": r, "items": [r] if r else []}
 @tool("list_cross", "Take something off a list, or clear it", ME, "write", {"item": T, "list": T}, need=["item"], hear=[rf"^(?:cross|take|remove|check|tick|delete) (?:off )?(?P<item>.+?) (?:off|from) (?:my |the |our )(?P<list>{NOT}[\w ]+?) list$", rf"^(?P<item>clear|empty) (?:my |the |our )(?P<list>{NOT}[\w ]+?) list$", r"^i (?:got|bought) the (?P<item>[\w ,]+)$"])
 def list_cross(ctx, item, list=""):
@@ -185,7 +189,7 @@ SAY = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:write|draft|prepare|make)(?: me)? (?:a |an |the )?follow[- ]?up(?: e?-?mail| message| note| text)? (?:to|for|with) (?P<about>.+)", "recap_write", {}),
     (r"what(?:'s| is|s) (?:new|up|happening|going on)(?: today| here| now)?|(?:any|give me the) (?:news|updates?)(?: today| for me)?|bring me up to (?:date|speed)|catch me up|fill me in", "what_changed", {}),
     (r"(?:what(?:'s| is)|show(?: me)?|read(?: me)?) (?:on )?my (?:to-?dos?|list)|what do i (?:have|need) to do(?: today| now)?|what(?:'s| is) (?:due|left to do)(?: today)?", "today", {}),
-    (r"(?:show|open)(?: me)? (?:the |my )?(?:notes?)|what (?:notes|did i (?:note|write down))(?: do i have)?(?: today| yesterday)?", "notes_show", {}),
+    (r"(?:show|open|read)(?: me)? (?:the |my )?(?:latest |last |newest |recent )?(?:notes?)(?: (?:from|of) .+)?|what (?:notes|did i (?:note|write down))(?: do i have)?(?: today| yesterday)?", "notes_show", {}),
     (r"(?:who|what)(?: do i)? (?:have to |need to |should i |must i )?(?:call back|call|ring)(?: today)?|who should i call(?: today)?", "calls_open", {}),
     (r"(?:how are|check|show(?: me)?|what are) (?:my |the )?(?:account )?balances|how much money do i have", "balances_show", {}),
     (r"(?:do not|don'?t) disturb(?: me)?(?: .+)?|leave me alone|(?:i need|give me) (?:some )?(?:quiet|peace)(?: .*)?", "focus_start", {"minutes": 60}),
@@ -194,7 +198,7 @@ SAY = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:what(?:'s| is) the status of|how is|what(?:'s| is) up with|where (?:are we|do we stand) (?:with|on)|status of) (?:the |my )?(?P<project>.+?)(?: project)?(?: going| doing| coming along)?", "project_status", {}),
     (r"(?:call|phone|ring|dial) (?P<who>(?!me\b|it\b|this\b|that\b|the\b|a\b|my\b|back\b|for\b)[a-z][\w'-]+(?: [a-z][\w'-]+)?)", "person", {}),
     (r"(?P<way>e-?mail|text|message|write(?: to)?|tell|let|send (?:a |an )?(?:message|text|e-?mail|mail) to) (?P<who>(?!me\b|us\b|him\b|them\b|her\b|the |my |a |an |this|that|it\b)[a-z][\w'-]+)(?: know)?(?P<text>[,:]? .{3,})", "message_write", {}),
-    (r"(?P<what>(?:pay|transfer|wire|buy|order|purchase|send|e?-?mail|post|publish|sign|submit) (?!me\b|money$).+|(?:delete|erase|wipe) (?:everything|all(?: .+)?)|call (?:the |my )?[a-z].+)", "not_mine", {}),
+    (r"(?P<what>(?:pay|transfer|wire|buy|order|purchase|send|share|forward|e?-?mail|post|publish|sign|submit) (?!me\b|money$).+|(?:delete|erase|wipe) (?:everything|all(?: .+)?)|call (?:the |my )?[a-z].+)", "not_mine", {}),
     (r"(?:show|what are|list)(?: me)? (?:my |the |all )*(?:open )?projects", "projects_show", {}),
 )]
 @tool("notes_show", "Your newest notes", ME, "read", {})

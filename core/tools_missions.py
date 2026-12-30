@@ -10,10 +10,11 @@ also("mission_do", r"^(?P<do>cancel) (?:the |my )?(?P<mission>.+?) mission[.!]?$
 _day = lambda t: store.nice(dt.datetime.fromtimestamp(t), "%A, %b %d %Y, %I:%M %p")
 
 
+def own(m): p = store.get(m.get("project") or "") or {}; return f"{p.get('title', '')} {p.get('alias', '')}"
 def mine(words="", states=missions.OPEN + ("paused",), what="mission"):
     """the mission his words mean: by name, or the newest one in one of these states"""
     states = ("paused",) if re.search(r"\bpaused\b", words or "", re.I) else states; w = re.sub(r"\b(?:the|my|this|that|plan|mission|interrupted|running|stopped|paused|unfinished|last|it)\b", " ", words or "", flags=re.I).strip(" .!?"); L = [m for m in store.find("mission", limit=300) if m["status"] in states and m["source"] != "schedule"]; W = context.words(w)
-    if W: L = [m for m in L if all(any(x.startswith(y[:6]) for x in context.words(f"{m['title']} {m['goal']} " + " ".join(s["say"] for s in m["steps"]))) for y in W)]
+    if W: L = [m for m in L if all(any(x.startswith(y[:6]) for x in context.words(f"{m['title']} {m['goal']} {own(m)} " + " ".join(s["say"] for s in m["steps"]))) for y in W)]
     if not L: raise Refused(f"I found no {what} like \"{w}\"." if w else f"There is no {what} for that right now.", "bad_input")
     return L[0]
 
@@ -54,7 +55,7 @@ def mission_answer(ctx, mission, step, pick):
     return planner.follow(mission, len(m["steps"]))
 
 
-@tool("mission_stop", "Cancel a mission by its name", G, "write", {"mission": T}, need=["mission"], hear=[r"^(?:stop|cancel|abort) (?:the |my )?(?P<mission>(?!(?:[\w' ]+ )?(?:meeting|appointment)\b|focus|watching|monitoring|(?:the |all )?checks?\b|checking|listening|contact|email|writ|remind|all\b|everything|the videos?|videos?|agency|edith|outreach)[^,]+?)[.!]?$"])
+@tool("mission_stop", "Cancel a mission by its name", G, "write", {"mission": T}, need=["mission"], hear=[r"^(?:stop|cancel|abort) (?:the |my )?(?P<mission>(?!(?:[\w' ]+ )?(?:meeting|appointment)\b|talking|speaking|focus|watching|monitoring|(?:the |all )?checks?\b|checking|listening|contact|email|writ|remind|all\b|everything|the videos?|videos?|agency|edith|outreach)[^,]+?)[.!]?$"])
 def mission_stop(ctx, mission):
     m = missions.do(mine(mission)["id"], "cancel"); air = [s["say"] or s["tool"] for s in m["steps"] if s["status"] == "cancelled" and s.get("since")]
     return {"say": f"Stopped: {m['title']}." + (f" {air[0]} was still in the air; its answer will be thrown away." if air else ""), "mission": m}
@@ -154,6 +155,7 @@ def routine_run(ctx, name, project="", set=None, minutes=None):
     if p and p.get("status") in context.OVER and not project: raise Refused(f"{r['title']} belongs to {p['title']}, and that is {p['status']}. For which project should I run it?", "which", slot="project", want="text", choices=[{"id": x["id"], "kind": "project", "title": context.label(x)} for x in store.find("project", limit=20) if x.get("status", "active") == "active"][:5])
     if p and "project" in P: P["project"] = p["id"]
     if p and "client" in P: P["client"] = p["client"]
+    from . import tools_skills; tools_skills.may_run(r)
     if bad := [k for k in (set or {}) if k not in r["params"]]: raise Refused(f"{r['title']} has no input called {bad[0]}. It has: {', '.join(r['params']) or 'none'}.", "bad_input")
     S, lost = plans.fresh(plans.filled(r["steps"], P)); S = [s for s in S if s["tool"] in tools.TOOLS]
     if not S: raise Refused("None of its steps can run any more.", "bad_input")

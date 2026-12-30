@@ -45,7 +45,7 @@ def save(ctx, text, about="note", subject="", value="", project="", until="", cl
     return m, was
 
 
-@tool("remember", "Remember something for good, or until a day", G, "write", {"text": T, "about": T, "until": T}, need=["text"], hear=[r"^(?:please )?remember (?:that |to )?(?P<text>.+?)(?: (?:until|till) (?P<until>(?:next )?(?:mon|tue|wed|thu|fri|sat|sun|tomorrow|tonight|the end|in |\d|january|february|march|april|may|june|july|august|september|october|november|december).*?))?[.!]?$", r"^note(?: down|:) (?P<text>.+)", r"^(?:make a )?note that (?P<text>.+)"])
+@tool("remember", "Remember something for good, or until a day", G, "write", {"text": T, "about": T, "until": T}, need=["text"], hear=[r"^(?:please )?remember (?:that )?(?P<text>(?!to\b).+?)(?: (?:until|till) (?P<until>(?:next )?(?:mon|tue|wed|thu|fri|sat|sun|tomorrow|tonight|the end|in |\d|january|february|march|april|may|june|july|august|september|october|november|december).*?))?[.!]?$", r"^note(?: down|:) (?P<text>.+)", r"^(?:make a )?note that (?P<text>.+)"])
 def remember(ctx, text, about="", until=""):
     end = ""
     if until:
@@ -180,7 +180,7 @@ def promises(who=None, since=None, until=None):
     """[{"text", "to", "at", "due", "status": open|done|cancelled, "sure", "source", "id"}]: from calls, his own mails, notes and tasks; a draft or a "maybe" is kept apart (sure = False)"""
     out = []; T_ = store.find("task", limit=5000, scope="real"); mail = {str(e).lower() for e in [(who or {}).get("email"), *((who or {}).get("emails") or [])] if e}; first = (who or {}).get("name", "").split(" ")[0].lower()
     def fits(r): return not who or (r["client"] == who["client"] and bool(who["client"])) or bool(mail & {str(x).lower() for x in r.get("who") or []}) or (not who["client"] or not r["client"]) and first in f"{missions.name(r)} {S.body(r)}".lower()
-    L = [(r, S.body(r), dt.datetime.fromisoformat(str(r["at_time"])).timestamp() if r.get("at_time") else r["made"], True) for k in ("call", "note") for r in store.find(k, limit=3000, scope="real") if fits(r)] + [(r, x["text"], x["at"], True) for r in store.find("thread", limit=3000, scope="real") if fits(r) for x in r["msgs"] if x.get("mine")] + [(r, S.body(r), r["made"], False) for r in store.find("draft", limit=1000, scope="real") if fits(r)]
+    L = [(r, S.body(r), S.day(r), True) for k in ("call", "note") for r in store.find(k, limit=3000, scope="real") if fits(r)] + [(r, x["text"], x["at"], True) for r in store.find("thread", limit=3000, scope="real") if fits(r) for x in r["msgs"] if x.get("mine")] + [(r, S.body(r), r["made"], False) for r in store.find("draft", limit=1000, scope="real") if fits(r)]
     later = [(t, s) for r, b, t, _ in L for s in re.split(r"(?<=[.!?])\s+|\n", b) if OFF.search(s)] + [(x["at"], x["text"]) for r in store.find("thread", limit=3000, scope="real") if fits(r) for x in r["msgs"] if OFF.search(x["text"])]
     for r, b, t, sure in L:
         for s in re.split(r"(?<=[.!?])\s+|\n", b):
@@ -271,7 +271,7 @@ def connect(ctx, a, b):
     x, y = get(a, "a"), get(b, "b"); store.link(x["id"], y["id"], "about"); return {"say": f"Linked: {missions.name(x)} and {missions.name(y)}. Each shows the other now.", "items": [x, y]}
 
 
-@tool("answer_why", "What the last answer stood on", G, "read", {}, hear=[r"^what (?:information|facts?|records?|sources?|data) (?:influenced|is behind|was behind|did you use (?:for|in)|went into) (?:that|this|the last|your last)(?: answer)?[.?]?$", r"^(?:how|where) do you know that(?: from)?[.?]?$", r"^why do you (?:say|think) (?:that|so)[.?]?$"])
+@tool("answer_why", "What the last answer stood on", G, "read", {}, hear=[r"^what (?:information|facts?|records?|sources?|data) (?:influenced|is behind|was behind|did you use (?:for|in)|went into) (?:that|this|the last|your last)(?: answer)?[.?]?$", r"^(?:how|where) do you know that(?: from)?[.?]?$", r"^why do you (?:say|think) (?:that|so)[.?]?$", r"^where (?:does|did|do) (?:that|this|it|these|those) come from[.?]?$", r"^what (?:is|was) (?:that|this|the last answer) based on[.?]?$"])
 def answer_why(ctx):
     c = next(iter(store.find("chat", limit=1)), None)
     if not c: raise Refused("There is no answer yet.", "bad_input")
@@ -279,5 +279,5 @@ def answer_why(ctx):
     for x in [*(c.get("used") or []), *(c.get("things") or [])]:
         r = store.get(x.get("id") or "") or next(iter(store.find("file", limit=1, path=x.get("path"))), None) if isinstance(x, dict) else store.get(x)
         if not r or any(y["id"] == r["id"] for y in L): continue
-        old = "has expired since" if r["kind"] == "memory" and not alive(r) else "was deleted since" if r["gone"] else "changed since" if r["at"] > c["made"] + 1 else ""; q = store.get(r.get("project") or ""); L.append({"id": r["id"], "kind": r["kind"], "title": missions.name(r), "scope": q["title"] if q else r["client"] or "general", "day": dt.date.fromtimestamp(r["made"]).isoformat(), "source": r.get("path") or r["source"] or r["by"], "old": old})
-    bad = [x for x in L if x["old"]]; return {"say": f"That answer stood on {len(L)} thing{'s' * (len(L) != 1)}: " + "; ".join(f"{x['title']} ({x['scope']}, {x['day']})" for x in L[:5]) + "." + (f" Careful: {bad[0]['title']} {bad[0]['old']}, so ask again." if bad else "") if L else "Only on your question" + (f"; the words came from {c['did']}" if c.get("did") else "") + ". No saved record was used.", "items": L, "about": c["text"]}
+        old = "has expired since" if r["kind"] == "memory" and not alive(r) else "was deleted since" if r["gone"] else "changed since" if r["at"] > c["made"] + 1 else ""; q = store.get(r.get("project") or ""); L.append({"id": r["id"], "kind": r["kind"], "title": missions.name(r), "scope": q["title"] if q else r["client"] or "general", "day": dt.date.fromtimestamp(r["made"]).isoformat(), "source": r.get("path") or r["source"] or r["by"], "read": max((x.get("read") or 0 for x in (r.get("seen") or {}).values()), default=0) or min(r["at"], c["made"]), "old": old})
+    bad = [x for x in L if x["old"]]; return {"say": f"That answer stood on {len(L)} thing{'s' * (len(L) != 1)}: " + "; ".join(f"{x['title']} ({x['scope']}, {x['day']}, {'not there any more' if 'deleted' in x['old'] else 'read ' + store.nice(dt.datetime.fromtimestamp(x['read']), '%b %d %I:%M %p')})" for x in L[:5]) + "." + (f" Careful: {bad[0]['title']} {bad[0]['old']}, so ask again." if bad else "") if L else "Only on your question" + (f"; the words came from {c['did']}" if c.get("did") else "") + ". No saved record was used.", "items": L, "about": c["text"]}

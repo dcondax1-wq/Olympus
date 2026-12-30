@@ -16,7 +16,6 @@ also("inbox", r"^(?:summari[sz]e|sum up|go through|check) (?:my |the )?inbox")
 also("focus_start", r"^(?:set|start|give me|begin)(?: up)? (?:a |an )?(?P<minutes>\d+)[- ]?min(?:ute)?s? (?:focus|work|quiet)(?: block| session| time)?(?: (?:on|for) (?P<title>.+?))?[.!]?$")
 also("activity", r"^what happened (?:while|when|since) i was (?:away|asleep|out)")
 also("mail_answer", r"^(?:prepare|draft|write)(?: me)? (?:a |an |the )?(?:response|reply|answer)$")
-also("mission_list", r"^who is (?:working on|doing) what")
 
 
 # ------------------------------------------------------------------ opening what he points at

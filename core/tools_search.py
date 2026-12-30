@@ -36,7 +36,7 @@ def told(H, notes, q=""):
     return {"say": " ".join([say] + ([f"A draft says something else: \"{other[0]['text'][:120]}\"."] if other and other[0]["text"] != top["text"] else []) + ([f"{len(top['copies'])} more cop{'y' if len(top['copies']) == 1 else 'ies'} of the same file."] if top and top["copies"] else []) + notes), "items": H, "groups": {k: [h["id"] for h in v] for k, v in kinds.items()}, "notes": notes}
 
 
-@tool("search", "Search everything here: files, notes, mail, calls, tasks, people", R, "read", FIELDS, hear=[r"^(?:find|search(?: for)?|look (?:for|up)) (?:me )?(?P<q>(?!the web\b|online\b|the internet\b|google\b|work\b|more\b|paid\b|leads\b|clients\b|customers\b|prospects\b).+)", r"^show (?:me )?(?P<q>(?:things|mails?|messages|files|everything) .+? (?:sent|wrote|mailed)\b.*)"])
+@tool("search", "Search everything here: files, notes, mail, calls, tasks, people", R, "read", FIELDS, hear=[r"^(?:find|search(?: for)?|look (?:for|up)) (?:me )?(?P<q>(?!(?:an?|one|two|half an|\d+) (?:hours?|min(?:ute)?s?)\b|the web\b|online\b|the internet\b|google\b|work\b|more\b|paid\b|leads\b|clients\b|customers\b|prospects\b).+)", r"^show (?:me )?(?P<q>(?:things|mails?|messages|files|everything) .+? (?:sent|wrote|mailed)\b.*)"])
 def search(ctx, q="", **f):
     """from a sentence the filters are read out of the words; a plan or a page may give them one by one"""
     t0 = time.perf_counter(); raw = q; g = {**(S.parse(q) if q and not f else {"q": q}), **{k: v for k, v in f.items() if v not in (None, "")}}
@@ -97,7 +97,7 @@ def pin(ctx, what, off=False):
     pins = [x for x in p.get("pins") or [] if x != r["id"]]; p = store.put("project", {"pins": pins if off else [r["id"], *pins][:20]}, id=p["id"], by="owner"); return {"say": f"{missions.name(r)} {'is no longer' if off else 'stays'} at the top of {p['title']}.", "record": r, "project": p}
 
 
-@tool("pins", "What is pinned in this project", G, "read", {}, hear=[r"^(?:show|what is|what's)(?: me)?(?: my| the)? (?:pins|pinned)(?: .*)?[.?]?$"])
+@tool("pins", "What is pinned in this project", G, "read", {}, hear=[r"^(?:show|what is|what's)(?: me)?(?: my| the)? (?:pins|pinned)(?: (?!.*\b(?:about|with|of) ).*)?[.?]?$"])
 def pins(ctx):
     p = context.project(); L = [r for i in (p or {}).get("pins") or [] if (r := store.get(i))]; out = [{"id": r["id"], "kind": r["kind"], "title": missions.name(r) if not (why := S.hidden(r)) else "A pinned thing you can no longer open", "locked": why} for r in L]
     return {"say": f"{len(out)} pinned" + (": " + "; ".join(x["title"] for x in out[:4]) if out else "") + "." + (f" {sum(bool(x['locked']) for x in out)} locked: {next(x['locked'] for x in out if x['locked'])}" if any(x["locked"] for x in out) else ""), "items": out}
