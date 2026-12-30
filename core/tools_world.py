@@ -120,9 +120,9 @@ def money_convert(ctx, a="", b="", amount="1", a2=""):
     if not x or not y: raise Refused(f"I do not know the money \"{(a or a2) if not x else b}\". Say it like: 250 dollars in euros.", "bad_input")
     v = str(amount or "1").lower().replace(",", ""); n = float(v[:-1]) * 1000 if v.endswith("k") else float(v)
     if x == y: return {"say": "That is the same money.", "amount": n}
-    r = get(f"{RATES}latest?" + urllib.parse.urlencode({"base": x, "symbols": y}))
+    old = store.meta(f"rate:{x}:{y}") or {}; r = {"rates": {y: old["rate"]}, "date": old["day"]} if time.time() - old.get("at", 0) < 6 * 3600 else get(f"{RATES}latest?" + urllib.parse.urlencode({"base": x, "symbols": y}))      # the bank names one rate a day
     if not r or y not in (r.get("rates") or {}): raise Refused(f"There is no public rate for {x} to {y}.", "failed")
-    k = r["rates"][y]; d = dt.date.fromisoformat(r["date"]); out = n * k; f = lambda c, z: ({"USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥"}.get(c, "") + (f"{z:,.0f}" if c in ("JPY", "KRW", "IDR", "HUF") or z >= 100000 else f"{z:,.2f}") + ("" if c in ("USD", "EUR", "GBP", "JPY") else " " + c))
+    k = r["rates"][y]; old and time.time() - old["at"] < 6 * 3600 or store.meta(f"rate:{x}:{y}", {"at": time.time(), "rate": k, "day": r["date"]}); d = dt.date.fromisoformat(r["date"]); out = n * k; f = lambda c, z: ({"USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥"}.get(c, "") + (f"{z:,.0f}" if c in ("JPY", "KRW", "IDR", "HUF") or z >= 100000 else f"{z:,.2f}") + ("" if c in ("USD", "EUR", "GBP", "JPY") else " " + c))
     return {"say": f"{f(x, n)} is {f(y, out)}.", "detail": f"{f(x, n)} is {f(y, out)}. One {x} is {k:,.4f} {y}, the European Central Bank's rate of {store.nice(d, '%A, %b %d')}. A bank or a card gives you a little less.", "result": round(out, 2), "rate": k, "date": r["date"], "a": x, "b": y, "sources": [{"title": "The European Central Bank's latest rates", "url": f"{RATES}{r['date']}?base={x}&symbols={y}"}], "from": "European Central Bank rates, by Frankfurter"}
 
 
