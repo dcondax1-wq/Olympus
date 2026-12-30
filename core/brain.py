@@ -80,12 +80,12 @@ def _found(content):
     return out
 
 
-def claude(prompt, kind="quick", image=None, system=SYSTEM):
+def claude(prompt, kind="quick", image=None, system=SYSTEM, model=None):
     """one question to the signed-in `claude` command: no files, no shell, no plugins, nothing saved; web search only for kind "web" / "deep" """
     path = claude_path()
     if not path: raise Refused(claude_ready(), "not_ready")
     search = kind != "quick" and not image; t0 = time.time(); content = ([{"type": "image", "source": {"type": "base64", "media_type": image["mime"], "data": image["data"]}}] if image else []) + [{"type": "text", "text": prompt}]
-    cmd = [path, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--model", MODEL[kind], "--system-prompt", system, "--tools", "WebSearch" if search else "", "--safe-mode", "--strict-mcp-config", "--no-session-persistence", "--permission-prompts", "none"] + (["--allowedTools", "WebSearch"] if search else [])
+    cmd = [path, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--model", model if model in MODEL.values() or model == "haiku" else MODEL[kind], "--system-prompt", system, "--tools", "WebSearch" if search else "", "--safe-mode", "--strict-mcp-config", "--no-session-persistence", "--permission-prompts", "none"] + (["--allowedTools", "WebSearch"] if search else [])
     env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX")}      # a paid key lying around is never used: only his plan
     with _two, tempfile.TemporaryDirectory() as empty:
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", cwd=empty, env=env, start_new_session=True); msg, stop = json.dumps({"type": "user", "message": {"role": "user", "content": content}}) + "\n", None
@@ -125,6 +125,13 @@ def gpt(prompt, kind="quick", image=None):
     if r.get("kind") == "waiting": return {"say": r["say"], "route": "waiting", "approval": r["approval"], "sources": [], "model": "GPT"}      # it leaves the computer: his yes first
     if not r.get("ok") or not str(r.get("say") or "").strip(): raise Refused(r.get("say") or "GPT did not answer.", "not_ready")
     return {"say": r.get("answer") or r["say"], "sources": [s for s in r.get("sources") or [] if isinstance(s, dict) and str(s.get("url", "")).startswith("https://")], "route": "gpt", "model": r.get("model") or "GPT", "cost": r.get("cost")}
+
+
+MODELS = {"sonnet": "Claude Sonnet", "opus": "Claude Opus", "haiku": "Claude Haiku", "gpt": "GPT"}
+def one_model(name, prompt):
+    """the same question to exactly this model, for a fair comparison (core/tools_learn.py)"""
+    if os.environ.get("OLYMPUS_TEST"): raise Refused("No AI is connected on this computer.", "not_ready")
+    spend(); return gpt(prompt) if name == "gpt" else claude(prompt, model=name)
 
 
 phone = None                                                                        # inside the phone's page there is no Claude Code: jarvis/pocket/boot.py puts the free key he saved there here

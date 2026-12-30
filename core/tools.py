@@ -125,6 +125,11 @@ def call(name, args=None, agent="jarvis", mission=None, step=None):
     store.log(agent, say, ref=mission, level="warn", tool=name, step=step, kind=kind); return {"ok": False, "kind": kind, "say": say, **more}
 
 
+def asked(name, args):
+    """he says it again himself after a no: then it is asked again, not refused"""
+    for a in store.find("approval", limit=5, asked=f":{stamp(name, args or {})}", status="no", spent=None): store.put("approval", {"spent": time.time()}, id=a["id"], by="owner")
+
+
 def answer(approval, yes):
     """the owner's own tap; agents have no tool for this"""
     a = store.get(approval)
