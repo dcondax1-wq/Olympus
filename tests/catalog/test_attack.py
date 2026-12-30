@@ -55,10 +55,13 @@ class Things(Case):
                 if t in tools.TOOLS: self.assertNotIn("zebra-quartz", json.dumps(run(t, **{k: [str(p)] if k == "files" else str(p)}), default=str), (t, p))
         for x in ("trading_off.json", "live_model.json", "live_model_lit.json", ".env", "id_rsa"): (self.f / x).write_text('{"until": "2027-02-01"}'); self.assertFalse(run("file_read", path=str(self.f / x))["ok"], x); say(f"delete {x}"); self.assertTrue((self.f / x).exists(), x)
     def test_a_file_bigger_than_the_memory(self):
-        import resource
+        try: import resource
+        except ImportError: self.skipTest('Windows has no memory limit for one test')
         for n in ("big.txt", "big.log", "big.csv", "big.pdf", "big.docx", "big.png"):
             with open(self.f / n, "wb") as h: h.write(b"hello big\n"); h.truncate(5 * 1024 ** 3)
-        was = resource.getrlimit(resource.RLIMIT_AS); resource.setrlimit(resource.RLIMIT_AS, (2 * 1024 ** 3, was[1])); self.addCleanup(resource.setrlimit, resource.RLIMIT_AS, was)
+        was = resource.getrlimit(resource.RLIMIT_AS); self.addCleanup(resource.setrlimit, resource.RLIMIT_AS, was)
+        try: resource.setrlimit(resource.RLIMIT_AS, (2 * 1024 ** 3, was[1]))
+        except ValueError: self.skipTest('a Mac does not let one test limit its memory')
         for t, a in (("file_read", {"path": str(self.f / "big.txt")}), ("doc_part", {"what": "big"}), ("doc_gaps", {"what": str(self.f / "big.pdf")}), ("deck_check", {"what": "big.docx"}), ("file_find", {"q": "hello"}), ("meta_show", {"what": "big.png"}), ("contract_compare", {"what": "big.txt"})):
             if t in tools.TOOLS and set(a) <= set(tools.TOOLS[t]["params"]): self.assertNotIn("Memory", str(run(t, **a)["say"]), t)
         from core import search; search.index(True); self.assertTrue([r for r in store.find("file", limit=500) if "big" in str(r.get("name") or r.get("title") or r.get("path"))])

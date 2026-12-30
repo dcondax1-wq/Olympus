@@ -29,8 +29,8 @@ class Promises(Case):
     """X15: what was promised on both sides, and what is missing"""
     def test_X15_normal(self):
         P("call", {"title": "Call on Tuesday", "text": "Maya will send the photos by Friday. I'll send the price list by Friday.", "start": "2026-12-22T10:00:00-05:00"}, client="garden"); P("draft", {"title": "Price list", "text": "Five pages: $1,800"}, client="garden")
-        r = self.ok(say("Show the promise timeline for Garden & Stone"), "3 promises", "2 yours", "Maya Cole promised \"Send the photos\", until Friday 25 December"); T = {x["what"]: x for x in r["rows"]}
-        self.assertEqual("Maya Cole", T["Send the photos"]["who"]); self.assertIn("Friday 25 December", T["Send the photos"]["until"]); self.assertIn("nothing is there", T["Send the photos"]["state"])
+        r = self.ok(say("Show the promise timeline for Garden & Stone"), "3 promises", "2 yours", "Maya Cole promised \"Send the photos\", until Friday, December 25"); T = {x["what"]: x for x in r["rows"]}
+        self.assertEqual("Maya Cole", T["Send the photos"]["who"]); self.assertIn("Friday, December 25", T["Send the photos"]["until"]); self.assertIn("nothing is there", T["Send the photos"]["state"])
         L = next(x for k, x in T.items() if "price list" in k); self.assertEqual((1, "you"), (len(L["made"]), L["who"])); self.assertNotIn(L["id"], [m["id"] for m in r["missing"] if "price" in m["what"]]); self.assertEqual("Send Maya the mobile preview", store.get(next(x for k, x in T.items() if "mobile preview" in k)["task"])["title"])
         self.ok(say("What did Maya Cole promise us?"), "Send the photos", "Call on Tuesday")
         say("Tell me when a promise is late"); w = next(iter(store.find("lookout"))); tools_watch.look(w); A = [a["title"] for a in store.find("alert")]; self.assertTrue(any("Maya Cole promised" in a and "That day is over" in a for a in A)); n = len(A); tools_watch.look(store.get(w["id"])); self.assertEqual(n, len(store.find("alert")), "told once")

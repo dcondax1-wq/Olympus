@@ -40,7 +40,7 @@ class Calendar(Day):
         cal("Weekly check-in", self.t(9, day=1), uid="wk", origin=self.t(9, day=1).isoformat()); r = self.ok(say("Show every weekly check-in next month."), "4 dates"); self.assertEqual(["02", "09", "16", "23"], [d["start"][8:10] for d in r["dates"]])
     def test_J186_edge(self):
         for i in range(4): a = dt.datetime(2027, 2, 2 + 7 * i, 9).astimezone(); cal("Weekly check-in", a, uid="wk", origin=a.isoformat(), status="cancelled" if i == 2 else "confirmed")
-        r = self.ok(say("Show every weekly check-in next month."), "3 dates", "Cancelled: Tuesday 16 February"); self.assertEqual(3, len(r["dates"]))
+        r = self.ok(say("Show every weekly check-in next month."), "3 dates", "Cancelled: Tuesday, February 16"); self.assertEqual(3, len(r["dates"]))
     def test_J187_normal(self):
         cal("Trade fair", "2027-01-07"); cal("Call", self.t(9, day=1)); r = self.ok(say("What is on my calendar tomorrow."), "All day: Trade fair", "9:00 AM: Call"); self.assertEqual("2027-01-07", r["events"][0]["start"])
     def test_J187_edge(self):
@@ -58,7 +58,7 @@ class Calendar(Day):
         cal("Focus hold", self.t(13), 120, busy=False); cal("Client call", self.t(14), 30); r = self.ok(say("Explain why I'm double booked."), "marked free", "no real clash"); self.assertEqual([], r["real"])
     def test_J191_normal(self):
         self.ok(say("Keep the morning clear for research."), "nothing in the morning"); self.assertTrue(all(dt.datetime.fromtimestamp(a).hour >= 12 for a, _ in A.free(30, 7))); self.boot(); self.assertTrue(get("rule", part="morning", on=True))
-    def test_J191_edge(self): e = cal("Standup", self.t(9, day=1)); r = self.ok(say("Keep the morning clear for research."), "Standup on Thursday 7 January, 9:00 AM is already there", "left it alone"); self.assertEqual(e["start"], store.get(e["id"])["start"])
+    def test_J191_edge(self): e = cal("Standup", self.t(9, day=1)); r = self.ok(say("Keep the morning clear for research."), "Standup on Thursday, January 7, 9:00 AM is already there", "left it alone"); self.assertEqual(e["start"], store.get(e["id"])["start"])
 
 class Week(Day):
     def setUp(self):
@@ -72,19 +72,19 @@ class Week(Day):
         for i in range(5): self.task(f"Big job {i}", "2027-01-08", minutes=420)
         r = self.ok(say("Fit these tasks into the week."), "do not fit"); self.assertEqual(5, len(r["blocks"]) + len(r["left"])); self.assertGreaterEqual(len(r["left"]), 2); self.assertGreater(r["work"], r["free"])
     def test_J193_normal(self):
-        cal("Workshop", self.t(9, day=1), 420); self.task("Rebuild the page", "2027-01-07", minutes=300); r = self.ok(say("What is unrealistic about this plan."), "Thursday 7 January has 5 hours of work and 2 hours free"); self.assertEqual(1, len(r["over"]))
+        cal("Workshop", self.t(9, day=1), 420); self.task("Rebuild the page", "2027-01-07", minutes=300); r = self.ok(say("What is unrealistic about this plan."), "Thursday, January 7 has 5 hours of work and 2 hours free"); self.assertEqual(1, len(r["over"]))
     def test_J193_edge(self): t = self.task("Rebuild the page", "2027-01-07"); r = self.ok(say("What is unrealistic about this plan."), "No length yet", "Rebuild the page"); self.assertEqual([t["id"]], r["no_length"])
     def test_J194_normal(self):
         cal("Garden & Stone: website call", self.t(14, day=1), uid="g"); p = say("Give me ten minutes before my call."); cal("Garden & Stone: website call", self.t(16, day=2), uid="g", updated=5); t = store.get(p["task"]); self.assertEqual(("08 15:50", "08 15:50"), (self.at(t["due"]), self.at(t["remind"])))
-        self.ok(say("My meeting was moved."), "from Thursday 7 January, 2:00 PM to Friday 8 January, 4:00 PM", "Moved along: Prepare")
+        self.ok(say("My meeting was moved."), "from Thursday, January 7, 2:00 PM to Friday, January 8, 4:00 PM", "Moved along: Prepare")
     def test_J194_edge(self):
         cal("Garden & Stone: website call", self.t(14, day=1), uid="g", updated=9); p = say("Give me ten minutes before my call."); cal("Garden & Stone: website call", self.t(9, day=1), uid="g", source="google-calendar:agency", cal="Main", updated=2)
-        self.assertEqual("07 13:50", self.at(store.get(p["task"])["due"])); self.ok(say("My meeting was moved."), "still says", "Thursday 7 January, 2:00 PM")
+        self.assertEqual("07 13:50", self.at(store.get(p["task"])["due"])); self.ok(say("My meeting was moved."), "still says", "Thursday, January 7, 2:00 PM")
     def test_J195_normal(self):
         cal("Garden & Stone: website call", self.t(14, day=1)); p = say("Give me ten minutes before my call."); store.put("task", {"notes": "Bring the old logo"}, id=p["task"]); self.ok(say("Cancel the preparation reminder."), "is gone"); t = store.get(p["task"]); self.assertEqual(("", "done", "Bring the old logo"), (t["remind"], t["status"], t["notes"]))
     def test_J195_edge(self):
         for i in (1, 8): a = self.t(9, day=i); e = cal("Weekly check-in", a, uid="wk", origin=a.isoformat()); store.put("task", {"title": "Prepare", "status": "open", "event": e["id"], "before": 10, "due": A._iso(a.timestamp() - 600), "remind": A._iso(a.timestamp() - 600)}, key=str(i))
-        r = self.ok(say("Cancel the preparation reminder."), "Thursday 7 January", "1 other reminder stays"); self.assertEqual(1, len([t for t in get("task") if t.get("remind")])); self.assertNotEqual("done", next(t for t in get("task") if t["id"] != r["task"])["status"])
+        r = self.ok(say("Cancel the preparation reminder."), "Thursday, January 7", "1 other reminder stays"); self.assertEqual(1, len([t for t in get("task") if t.get("remind")])); self.assertNotEqual("done", next(t for t in get("task") if t["id"] != r["task"])["status"])
     def test_J196_normal(self):
         store.put("task", {"title": "Collect the photos", "status": "open"}, client="garden", key="c"); r = self.ok(say("Prepare a project kickoff."), "Garden site: project kickoff", "Maya Cole", "I invite nobody"); self.assertEqual("Work", r["calendar"]); self.assertIn("Open: Collect the photos", r["agenda"]); self.assertTrue(r["start"]); self.assertEqual("draft", store.get(r["draft"])["status"])
     def test_J196_edge(self):
@@ -94,7 +94,7 @@ class Week(Day):
     def test_J197_edge(self):
         C.pulse("google-calendar:agency", read=time.time(), calendars={"w": "Work"}); r = say("Use my business calendar."); self.assertFalse(r["ok"]); self.assertEqual(2, len(r["options"])); self.assertIn("Google Calendar (agency)", r["say"]); self.assertEqual([], get("rule"))
     def test_J198_normal(self):
-        self.now = dt.datetime(2027, 1, 6, 15).astimezone(); a = self.task("Write the offer", "2027-01-06", minutes=120); b = self.task("Sort the photos", "2027-01-06", minutes=120); r = self.ok(say("I lost two hours today."), "Today still: Write the offer", "Has to move to Thursday 7 January: Sort the photos"); self.assertEqual("2027-01-06", store.get(b["id"])["due"])
+        self.now = dt.datetime(2027, 1, 6, 15).astimezone(); a = self.task("Write the offer", "2027-01-06", minutes=120); b = self.task("Sort the photos", "2027-01-06", minutes=120); r = self.ok(say("I lost two hours today."), "Today still: Write the offer", "Has to move to Thursday, January 7: Sort the photos"); self.assertEqual("2027-01-06", store.get(b["id"])["due"])
         say("do the plan"); self.assertEqual(("2027-01-06", "2027-01-07"), (store.get(a["id"])["due"], store.get(b["id"])["due"]))
     def test_J198_edge(self):
         self.now = dt.datetime(2027, 1, 6, 16).astimezone(); h = self.task("File the tax form", "2027-01-06", minutes=90, hard=True); s = self.task("Sort the photos", "2027-01-06", minutes=60); r = self.ok(say("I lost two hours today."), "Today still: File the tax form"); self.assertEqual([s["id"]], [m["task"] for m in r["moves"]]); store.put("task", {"minutes": 300}, id=h["id"]); r = self.ok(say("I lost two hours today."), "Cannot move and does not fit: File the tax form"); self.assertNotIn(h["id"], [m["task"] for m in r["moves"]])
