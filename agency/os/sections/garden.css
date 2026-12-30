@@ -1,0 +1,43 @@
+/* Cedar & Co.: the garden fills one half of the first screen from edge to edge; the other half is ivory and quiet. The town names are the second picture. */
+body{background:#F7F1E4;color:#23291F}
+.l-garden{--pad:clamp(22px,5vw,80px)}
+h1,h2,h3,.logo,.towns,.big{font-family:Head,Georgia,serif;font-weight:600;letter-spacing:-.022em}
+header{position:absolute;z-index:5;left:0;width:54vw;padding:22px var(--pad);display:flex;align-items:center;justify-content:space-between;gap:28px}
+.logo{font-size:31px;line-height:1;text-decoration:none;white-space:nowrap}
+.nav{display:flex;gap:26px;font-size:17px}
+.s-hero{display:grid;grid-template-columns:54vw 1fr;min-height:min(100svh,940px)}
+.mark~main .s-hero{min-height:min(100svh - 40px,900px)}
+.s-hero .say{display:flex;flex-direction:column;justify-content:center;padding:112px var(--pad) 40px}
+h1{font-size:clamp(56px,7.5vw,124px);line-height:.94;max-width:7.2em;margin-left:-.04em}
+.sub{margin:18px 0 34px;max-width:26em;font-size:20px;color:#53594A}
+.towns{display:block;text-wrap:balance;margin-top:26px;font-size:clamp(25px,2.2vw,32px);line-height:1.15;letter-spacing:-.01em;text-decoration:none}
+a.towns:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.s-hero .pic{width:100%;height:100%;min-height:100%;max-height:940px}
+.btn{background:#1F3A2C;color:#F7F1E4;border-radius:3px}
+.btn:hover{background:#2C5140}
+.s-areas{background:#1F3A2C;color:#F7F1E4;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,12fr);gap:0 var(--pad);padding:clamp(72px,9vw,140px) var(--pad)}
+h2{font-size:clamp(38px,3.6vw,58px);line-height:1}
+.big{grid-row:span 2;font-size:clamp(58px,10.4vw,172px);line-height:.92;letter-spacing:-.035em}
+.big li+li{margin-top:.1em}
+.else{align-self:end;max-width:19em;font-size:19px}
+.s-services{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,8fr);gap:var(--pad);padding:clamp(72px,9vw,140px) var(--pad);align-items:center}
+.s-services .pic{max-width:none;width:calc(100% + var(--pad));margin-left:calc(-1*var(--pad));aspect-ratio:4/4.4}
+.s-services ul{margin-top:44px;display:grid;gap:34px}
+h3{font-size:32px;line-height:1.05;margin-bottom:6px}
+.s-services li p,.s-steps li p{max-width:32em;color:#53594A}
+.s-steps{padding:0 var(--pad) clamp(72px,9vw,140px)}
+.s-steps ol{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px clamp(28px,4vw,64px);counter-reset:n}
+.s-steps li{counter-increment:n}
+.s-steps li::before{content:counter(n);display:block;font:600 76px/1 Head,serif;color:#1F3A2C;margin-bottom:14px;font-variant-numeric:lining-nums}
+.s-form{background:#ECE3D1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,8fr);gap:44px var(--pad);padding:clamp(72px,9vw,140px) var(--pad)}
+.s-form h2{font-size:clamp(50px,6.4vw,100px);line-height:.92;margin-bottom:22px}
+.s-form .say p{max-width:24em;font-size:20px;color:#53594A}
+input,textarea,select{border-color:#7A745F;border-radius:3px;background-color:#FFFCF5}
+.err,.state.bad{color:#8E2415}
+.hint{color:#53594A}
+.thanks h3{font-size:50px;margin-bottom:12px}
+footer{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:baseline;padding:44px var(--pad) 52px}
+footer .logo{margin-right:auto}
+.mark+header{top:40px}
+@media (max-width:1000px){header{width:56vw}.nav a:not(:first-child){display:none}.s-hero{grid-template-columns:56vw 1fr;min-height:min(86svh,860px)}.s-areas{grid-template-columns:1fr}.s-areas .big{grid-row:auto;margin:26px 0 38px;font-size:15.5vw}.s-services{align-items:start}}
+@media (max-width:640px){header{position:relative;top:0!important;width:auto;padding:12px var(--pad) 0}.menu nav{background:#23291F;color:#F7F1E4}.s-hero{display:block;min-height:0}.s-hero .say{padding:30px var(--pad) 30px}h1{font-size:clamp(56px,17.2vw,84px)}.sub{margin:12px 0 22px;font-size:18px}.towns{margin-top:16px;font-size:25px}.s-hero .pic{height:auto;aspect-ratio:1/1.12;min-height:0}.s-hero .btn{flex:1;white-space:nowrap}.s-services,.s-form{grid-template-columns:1fr}.s-services{padding-top:0;gap:48px}.s-services .pic{width:calc(100% + 2*var(--pad));aspect-ratio:5/4}.s-steps ol{grid-template-columns:1fr;gap:30px}.s-steps li{display:grid;grid-template-columns:58px 1fr}.s-steps li::before{grid-row:span 2;font-size:58px}}

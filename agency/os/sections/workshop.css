@@ -1,0 +1,50 @@
+/* the repair shop: the bicycle is the menu. Tap a price, the part it belongs to turns red. */
+body{background:#fff;color:#10233F}
+.l-workshop{--pad:clamp(20px,4vw,64px)}
+h1,h2,.logo{font-family:Head,Arial Black,sans-serif;font-weight:400;letter-spacing:-.03em}
+header{background:#BFE0F2;padding:16px var(--pad);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo{font-size:22px;line-height:1.1;text-decoration:none}
+.nav{display:flex;gap:28px;font-weight:600}
+.s-bike{background:#BFE0F2;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,27vw);grid-template-rows:auto auto 1fr;grid-template-areas:"say prices" "draw prices" "draw go";gap:0 clamp(24px,4vw,72px);padding:20px var(--pad) clamp(36px,4vw,60px);min-height:min(calc(100svh - 76px),860px);align-content:space-between}
+.s-bike .say{grid-area:say}
+.s-bike .draw{grid-area:draw;align-self:end}
+.s-bike .prices{grid-area:prices;align-self:start}
+.s-bike .go{grid-area:go;align-self:start;margin-top:24px}
+h1{font-size:clamp(42px,6.4vw,104px);line-height:.92;max-width:9em}
+.sub{margin-top:16px;font-size:20px;max-width:28em;color:#3E5069}
+.prices{display:grid;gap:8px}
+.prices button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:58px;padding:8px 20px;border:0;border-radius:29px;background:#fff;text-align:left;cursor:pointer;font-size:19px;transition:background-color .12s}
+.prices b{font-weight:600}
+.prices span{font-variant-numeric:tabular-nums;font-weight:600}
+.prices button:hover{background:#E6F3FA}
+.prices button[aria-pressed=true]{background:#C8301A;color:#fff}
+.draw svg{width:100%;height:auto}
+.draw line,.draw path,.draw circle{fill:none;stroke:#10233F;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s}
+.draw .tyre{stroke-width:13}.draw .rim{stroke-width:3}.draw .spoke{stroke-width:1.3}.draw .tube{stroke-width:17}.draw .stay{stroke-width:9}.draw .post{stroke-width:11}.draw .bar{stroke-width:12}.draw .arm{stroke-width:9}.draw .pedal{stroke-width:12}.draw .ring{stroke-width:7}.draw .ring.thin{stroke-width:2.5}.draw .cog{stroke-width:4}.draw .tooth{stroke-width:3}.draw .chain{stroke-width:4;stroke-dasharray:7 5;stroke-linecap:butt}.draw .brake{stroke-width:6}
+.draw .seat,.draw .hub{fill:#10233F}
+.draw .frame *{stroke:#10233F}
+.draw .on *{stroke:#C8301A}.draw .on .seat,.draw .on .hub{fill:#C8301A}
+.btn{background:#10233F;color:#fff;border-radius:29px}
+.btn:hover{background:#23406B}
+.go .btn{flex:1}
+.call{font-weight:600}
+.s-line{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px clamp(24px,5vw,90px);align-items:end;padding:clamp(56px,7vw,110px) var(--pad)}
+h2{font-size:clamp(30px,3.7vw,58px);line-height:1}
+.s-line p{font-size:20px;max-width:30em}
+.s-steps{padding:0 var(--pad) clamp(56px,7vw,110px)}
+.s-steps ol{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px 40px;counter-reset:n}
+.s-steps li{counter-increment:n}
+.s-steps li::before{content:counter(n);display:grid;place-items:center;width:52px;height:52px;margin-bottom:18px;border-radius:50%;border:6px solid #10233F;font:700 21px/1 Text,sans-serif}
+h3{font:700 23px/1.2 Text,sans-serif;margin-bottom:6px}
+.s-steps li p{color:#3E5069;max-width:28em}
+.s-form{background:#10233F;color:#fff;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:40px clamp(24px,6vw,110px);padding:clamp(56px,7vw,110px) var(--pad)}
+.s-form .say p{margin-top:18px;font-size:20px;max-width:22em}
+input,textarea,select{border-color:#fff;border-radius:14px;color:#10233F;background-color:#fff}
+.s-form .btn{background:#BFE0F2;color:#10233F}
+.s-form .btn:hover{background:#fff}
+.err,.state.bad{color:#FFC2B5}
+.thanks h3{font:400 38px/1.05 Head,sans-serif;margin-bottom:12px}
+footer{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:baseline;padding:36px var(--pad) 44px}
+footer .logo{margin-right:auto}
+@media (max-width:1000px){.s-bike{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"say" "draw" "prices" "go";gap:22px}.s-bike .go{margin:0}.prices{grid-template-columns:1fr 1fr}.draw{position:sticky;top:0;background:#BFE0F2;z-index:2;padding:6px 0 10px;width:min(100%,620px);justify-self:center}}
+@media (max-width:640px){.menu nav{background:#10233F;color:#fff}.prices{grid-template-columns:1fr}.prices button{min-height:52px}.s-line,.s-form{grid-template-columns:1fr}.s-steps ol{grid-template-columns:1fr}.s-steps li{display:grid;grid-template-columns:70px 1fr}.s-steps li::before{grid-row:span 2}.sub{font-size:18px}}
