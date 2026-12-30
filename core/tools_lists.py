@@ -77,7 +77,7 @@ def spent_most(ctx, month=""):
 def profit(ctx, month=""):
     m = MO.month_of(month); P = in_month(m)
     if not P: raise Refused(f"No payment is on file for {MO.mname(m)}, so I cannot work out a profit. Say: Cedar paid me $500, or I spent $12 on lunch.", "not_ready")
-    a, b = sum(p["cents"] for p in P if p["cents"] > 0), -sum(p["cents"] for p in P if p["cents"] < 0); return {"say": f"{MO.mname(m)}: {MO.usd(a)} came in, {MO.usd(b)} went out, so {MO.usd(a - b)} {'is left' if a >= b else 'is the loss'}. That is before tax, and only what is on file here.", "cents": a - b}
+    a, b = sum(p["cents"] for p in P if p["cents"] > 0), -sum(p["cents"] for p in P if p["cents"] < 0); return {"say": f"{MO.mname(m)}: {MO.usd(a)} came in, {MO.usd(b)} went out, so {MO.usd(abs(a - b))} {'is left' if a >= b else 'is missing'}. That is before tax, and only what is on file here.", "cents": a - b}
 @tool("budgets_show", "Every budget you set and what is left of it", G, "read", {})
 def budgets_show(ctx):
     L = store.find("budget", scope="real", limit=100)

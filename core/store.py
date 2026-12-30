@@ -184,12 +184,13 @@ def get(id):
     with db() as c: return _row(c.execute("SELECT * FROM records WHERE id=?", (id,)).fetchone())
 
 
-def find(kind=None, text=None, scope=None, client=None, limit=100, gone=False, **where):
-    """newest first; `text` = words to search; `where` = exact fields, e.g. find("task", status="open")"""
+def find(kind=None, text=None, scope=None, client=None, limit=100, gone=False, but=(), **where):
+    """newest first; `text` = words to search; `but` = kinds left out; `where` = exact fields, e.g. find("task", status="open")"""
     q, a = ["1=1"], []
     for col, v in (("r.kind", kind), ("r.scope", scope), ("r.client", client)):
         if v is not None: q.append(f"{col}=?"); a.append(v)
     if not gone: q.append("r.gone IS NULL")
+    if but: q.append(f"r.kind NOT IN ({','.join('?' * len(but))})"); a += list(but)
     for k, v in where.items(): q.append("json_extract(r.data, ?) IS ?"); a += [f'$."{k}"', v]
     if text is not None:
         w = re.findall(r"\w+", text)

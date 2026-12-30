@@ -129,13 +129,14 @@ def passage(r, G):
 def day(r): return next((dt.datetime.fromisoformat(str(r[k])).timestamp() for k in ("at_time", "start", "date") if r.get(k) and re.match(r"\d{4}-\d\d-\d\d", str(r[k]))), None) or (r.get("last") or {}).get("at") or (r.get("changed") if r["kind"] == "file" else None) or r["made"]
 
 
+NOT_SHOWN = ("chat", "approval", "talk", "mission", "schedule", "watch", "saved_search", "connection", "routine")                                    # left out before the count: years of talk must not push a paper out
 def search(q="", kind=None, who=None, client=None, project=None, room=None, since=None, until=None, exact=False, image=None, limit=30):
     """[{id, kind, title, path?, text, line, day, source, why, client, status, copies, sure}] best first, and notes about what is not in there"""
     index(); W = terms(q); G = [[w] if exact or re.search(r"\d", w) else [w, *(group(w) - {w})] for w in W]; G = list({frozenset(g) if len(g) > 1 else g[0]: g for g in G[::-1]}.values())[::-1]; ids, gone = {}, off(); kinds = (kind,) if isinstance(kind, str) else kind; notes = []
     if G:
         for i, g in enumerate(G):
             for w in g:
-                for r in store.find(None, w, scope="real", limit=1500): ids.setdefault(r["id"], [r, set()])[1].add(i)
+                for r in store.find(None, w, scope="real", limit=1500, but=NOT_SHOWN): ids.setdefault(r["id"], [r, set()])[1].add(i)
     else: ids = {r["id"]: [r, set()] for k in kinds or (None,) for r in store.find(k, scope="real", limit=3000)}
     if who:
         E = {str(e).lower() for e in [who.get("email"), *(who.get("emails") or [])] if e}; L = {}
@@ -146,7 +147,7 @@ def search(q="", kind=None, who=None, client=None, project=None, room=None, sinc
         ids = {k: v for k, v in L.items() if not G or k in ids}
     out, locked = [], 0
     for r, hit in ids.values():
-        if r["kind"] in ("chat", "approval", "talk", "mission", "schedule", "watch", "saved_search", "connection", "routine") or kinds and r["kind"] not in kinds or client is not None and r["client"] != client or project and r.get("project") != project and r["id"] != project and not any(x["id"] == project for x in store.linked(r["id"], kind="project")): continue
+        if r["kind"] in NOT_SHOWN or kinds and r["kind"] not in kinds or client is not None and r["client"] != client or project and r.get("project") != project and r["id"] != project and not any(x["id"] == project for x in store.linked(r["id"], kind="project")): continue
         if room == "personal" and (r["client"] or r.get("room") == "agency" or r.get("box") == "agency" or str(r.get("via")).endswith(":agency") or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign", "proposal")): continue
         if room == "agency" and not (r["client"] or r.get("room") == "agency" or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign")): continue
         if r.get("until") and str(r["until"]) < dt.datetime.now().astimezone().isoformat(): continue
