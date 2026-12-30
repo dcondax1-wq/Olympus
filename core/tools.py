@@ -7,7 +7,7 @@ Tools that trade, arm a bot, pay, sign or delete for good do not exist here, on 
 import hashlib, importlib, json, pathlib, pkgutil, re, time
 from . import store
 
-TOOLS, GROUPS = {}, ("Mac and Olympus", "Planning", "Research", "Projects and coding", "AI collaboration", "Missions and memory", "Agency", "Markets and money")
+TOOLS, GROUPS = {}, ("Mac and Olympus", "Planning", "Research", "Projects and coding", "AI collaboration", "Missions and memory", "Agency", "Markets and money", "Documents")
 TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
 
 
@@ -26,7 +26,7 @@ def tool(name, say, group, level="read", params=None, ready=None, need=(), hear=
     ready: a function -> True, or a sentence saying what is missing
     hear: how the owner says it, as patterns; named groups become the inputs: hear=[r"focus(?: session)?(?: for)? (?P<minutes>\\d+)"]"""
     if level not in ("read", "write", "ask") or group not in GROUPS: raise ValueError(name)
-    def wrap(fn): TOOLS[name] = dict(name=name, say=say, group=group, level=level, params=params or {}, need=list(need), ready=ready, fn=fn, hear=[re.compile(h, re.I) for h in hear]); return fn
+    def wrap(fn): c = fn.__code__; must = [k for k in c.co_varnames[1:c.co_argcount - len(fn.__defaults__ or ())] if k in (params or {})]; TOOLS[name] = dict(name=name, say=say, group=group, level=level, params=params or {}, need=list(dict.fromkeys([*need, *must])), ready=ready, fn=fn, hear=[re.compile(h, re.I) for h in hear]); return fn
     return wrap
 
 
@@ -51,6 +51,13 @@ def check(t, args):
         if "enum" in p and v not in p["enum"]: raise Refused(f"{k} is one of: {', '.join(map(str, p['enum']))}.", "bad_input")
         if isinstance(v, str) and len(v) > p.get("maxLength", 20000): raise Refused(f"{k} is too long.", "bad_input")
         if isinstance(v, (int, float)) and not p.get("minimum", v) <= v <= p.get("maximum", v): raise Refused(f"{k} must be between {p.get('minimum')} and {p.get('maximum')}.", "bad_input")
+
+
+ASKS = {"who": "Who is it about?", "client": "Which client?", "amount": "How much is it?", "when": "When?", "day": "Which day?", "at": "When?", "due": "Until when?", "start": "When does it start?", "what": "What is it about?", "event": "Which appointment?", "goal": "Which goal?", "file": "Which file?", "text": "What should it say?", "title": "What should I call it?", "project": "Which project?", "name": "What is its name?", "minutes": "How many minutes?", "to": "To whom, or to where?", "q": "What should I look for?", "thread": "Which conversation?", "task": "Which task?"}
+def lack(t, args):
+    """one input is missing: he is asked for it in plain words, and his answer goes in"""
+    if miss := [k for k in t["need"] if args.get(k) in (None, "")]:
+        k = miss[0]; ty = t["params"][k].get("type", "string"); C = t["params"][k].get("enum"); raise Refused(ASKS.get(k) or f"{t['say']}: which {k.replace('_', ' ').strip()}?", "which", slot=k, args={x: v for x, v in args.items() if v not in (None, "")}, want="time" if k in ("when", "due", "at", "start") else "minutes" if ty in ("integer", "number") else "text", choices=[{"id": c, "kind": "choice", "title": str(c)} for c in C or ()])
 
 
 def state(t):
@@ -94,6 +101,11 @@ def match(text, first=False):
     return best and best[1:]
 
 
+def half(text, name):
+    """does this tool's pattern only touch a corner of the sentence? "which of my tasks could i hand to somebody, and why" is more than "show my tasks" """
+    text = POLITE.sub("", text).rstrip(" .!?"); m = max((m for h in [*TOOLS[name]["hear"], *ALSO.get(name, [])] if (m := h.search(text))), key=lambda m: len(m[0]), default=None); return bool(m) and len(re.findall(r"\w+", text[:m.start()] + " " + text[m.end():])) >= max(4, len(re.findall(r"\w+", m[0])))
+
+
 def whole(text, i):
     """is place i of the sentence a word a tool's own pattern names (not free text it swallows)? Then "find my next call and open the brief" is one command, not two"""
     return any((m := h.fullmatch(text)) and not any(m.start(g) <= i < m.end(g) for g in loose(h) if m[g]) for t in TOOLS.values() for h in [*t["hear"], *ALSO.get(t["name"], [])])
@@ -110,6 +122,7 @@ def call(name, args=None, agent="jarvis", mission=None, step=None):
     try:
         if store.meta("stop"): raise Refused("Everything is stopped. Release the stop first.", "stopped")
         if not t: raise Refused(f"There is no tool called {name}.", "bad_input")
+        if isinstance(args, dict) and not set(args) - set(t["params"]): lack(t, args)
         check(t, args); [g(name, args, mission) for g in GUARDS]; s, why = state(t)
         if s != "ready": raise Refused(why, "not_ready")
         if t["level"] == "ask" and not any(g(name, args, mission) for g in STANDING):

@@ -211,12 +211,12 @@ def run_at(ctx, at, what=""):
 
 
 @tool("routine_every", "Do something by itself: every morning, every Friday, the first weekday of the month", PLAN, "write", {"every": T, "what": T, "at": T}, need=["every"],
-      hear=[r"^(?P<every>every (?:day|morning|evening|night|weekday|hour|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^repeat (?:this |that |it )?(?P<every>(?:on )?(?:the )?(?:first|last) weekday(?: of (?:the|every|each) month| monthly| each month| every month)|every (?:day|morning|weekday|month|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>.+?))?[.!]?$"])
+      hear=[r"^(?P<every>every month on the \d{1,2}(?:st|nd|rd|th)|on the \d{1,2}(?:st|nd|rd|th) of (?:every|each) month)(?: at (?P<at>[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^(?P<every>every (?:day|morning|evening|night|weekday|hour|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^repeat (?:this |that |it )?(?P<every>(?:on )?(?:the )?(?:first|last) weekday(?: of (?:the|every|each) month| monthly| each month| every month)|every (?:day|morning|weekday|month|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>.+?))?[.!]?$"])
 def routine_every(ctx, every, what="", at=""):
     e = every.lower(); what = what or last_said(); x = when(at if not at or re.search(r"[ap]m|:", at) else f"at {at}") if at else None; hour = f"{x:%H:%M}" if x else "20:00" if "evening" in e or "night" in e else "08:00"
     if at and not x: raise Refused("At what time?", "which", slot="at", want="time")
     if "morning" in e and x and x.hour >= 12: hour = f"{x.hour - 12:02d}:{x:%M}"
-    w = {"every": "month", "on": "last weekday" if "last" in e else "first weekday", "at": hour} if "month" in e else {"every": "hour", "at": "00:00"} if "hour" in e else {"every": "weekday", "at": hour} if "weekday" in e else {"every": next((d for d in missions.DAYS if re.search(rf"\b{d}", e)), "day"), "at": hour}
+    d = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)\b|\bday (\d{1,2})\b", e); w = {"every": "month", "on": int(d[1] or d[2]) if d and 1 <= int(d[1] or d[2]) <= 31 else "last weekday" if "last" in e else "first weekday", "at": hour} if "month" in e else {"every": "hour", "at": "00:00"} if "hour" in e else {"every": "weekday", "at": hour} if "weekday" in e else {"every": next((d for d in missions.DAYS if re.search(rf"\b{d}", e)), "day"), "at": hour}
     S = steps_for(ctx, what); s = missions.schedule(what[:80], S, w, ctx["agent"], key=f"every:{what.lower()[:120]}", goal=what); n = missions.coming(w); return {"say": f"{what.rstrip('.')}: {every.lower()} at {store.nice(dt.datetime.fromtimestamp(n), '%I:%M %p')}. The next time is {_day(n)}. Say what runs by itself to see or stop it.", "schedule": s, "next": n}
 
 
@@ -270,6 +270,13 @@ def watches(now=None):
 @tool("project_note", "Write a note into a project", "Projects and coding", "write", {"project": T, "text": T, "source": T}, need=["project", "text"])
 def project_note(ctx, project, text, source=""):
     p = one("project", project); n = store.put("note", {"title": text[:80], "text": text, "project": p["id"]}, key=f"{p['id']}:{source}:{text[:60]}" if source else None, client=p["client"], source=source or ctx["mission"] or "said", by=ctx["agent"]); store.link(n["id"], p["id"], "in"); [store.link(n["id"], source, "from")] if store.get(source) else None; return {"say": f"Noted in {p['title']}.", "record": n}
+
+
+@tool("note_write", "Write a note: his own words, in a project or on their own", "Missions and memory", "write", {"text": T, "project": T, "title": T}, need=["text"],
+      hear=[r"^(?:take|make|write|add|new|start) ?(?:me )?(?:a |an )?(?:new )?(?:quick )?note(?: (?:for|in|to) (?:the |my )?(?P<project>[^:,]+?)(?: project)?)?(?:: ?|,? (?:that |saying )(?!me\b))(?P<text>.+)$", r"^(?:write|jot) (?:this |that )?down(?:: ?| that )(?P<text>.+)$", r"^(?:write|jot) (?:this |that )?down (?P<text>(?!(?:the|all|every|each|what|which|who|how|where|my|his|her|their|our)\b).+)$"])
+def note_write(ctx, text, project="", title=""):
+    p = one("project", project) if project else context.project(); n = store.put("note", {"title": (title or re.split(r"(?<=[.!?])\s|\n", text.strip())[0])[:80], "text": text.strip(), **({"project": p["id"]} if p else {})}, client=(p or {}).get("client", ""), source=ctx["mission"] or "said", by="owner" if not ctx["mission"] else ctx["agent"]); p and store.link(n["id"], p["id"], "in")
+    return {"say": f"Written down{' in ' + p['title'] if p else ''}: {n['title']}{'' if n['title'][-1:] in '.!?' else '.'}", "note": n}
 
 
 @tool("quiet_hours", "Keep small news quiet at night; a real alarm still comes through", PLAN, "write", {"on": {"type": "boolean"}, "from_": T, "to": T}, hear=[r"^keep (?:the )?(?:non-?urgent|small|normal|unimportant) (?:jobs|news|things|messages|notifications) quiet (?:over ?night|at night|while i sleep)[.!]?$", r"^(?:quiet hours|do not disturb)(?: from (?P<from_>[\w: ]+?) (?:to|until) (?P<to>[\w: ]+?))?[.!]?$"])

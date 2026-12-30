@@ -8,7 +8,7 @@ import datetime as dt, re, threading, time, urllib.error
 from . import missions, store
 from .adapters import Refused, Revoked, apple, google, probes, vault
 
-EVERY, FRESH, _busy, _gate = 50 * 60, 48 * 3600, set(), threading.Lock()
+EVERY, FRESH, _busy, _gate = 50 * 60, 48 * 3600, {}, threading.Lock()
 _G = "Tap Connect. The first time, Google makes you a free private client: open console.cloud.google.com/auth/overview/personal, choose Desktop app, download the file."
 
 
@@ -124,30 +124,36 @@ def to_do(all=None):
 def _note(id, ok, say, n=0): return (pulse(id).get("runs", []) + [{"at": time.time(), "ok": ok, "say": say, "n": n}])[-20:]
 
 
-def _work(id, job):
-    """one at a time per connection; every ending is written down"""
+def _work(id, job, what="read"):
+    """one at a time per connection; every ending is written down. Who asks while it runs waits for that one and gets its result: two pages, one reading"""
     p = provider(id)
     if paused(id): raise Refused(f"{p['name']} is turned off. Turn it on first.", "stopped")
-    with _gate:
-        if id in _busy: raise Refused(f"{p['name']} is being read right now.", "limit")
-        _busy.add(id)
+    while True:
+        with _gate:
+            run = _busy.get(id); mine = run is None
+            if mine: run = _busy[id] = {"what": what, "over": threading.Event(), "out": None, "why": ""}
+        if mine: break
+        if not run["over"].wait(90): raise Refused(f"{p['name']} is being read right now. It did not answer yet.", "limit")
+        if run["what"] == what:
+            if run["out"] is None: raise Refused(run["why"] or f"Reading {p['name']} failed.", "failed")
+            return run["out"]
     try:
         if (r := ready(p)) is not True: raise Refused(r, "not_ready")
-        out = job(p); pulse(id, ok=time.time(), tried=time.time(), trouble=None, fails=0, next=time.time() + EVERY, **out); return out
+        out = job(p); pulse(id, ok=time.time(), tried=time.time(), trouble=None, fails=0, next=time.time() + EVERY, **out); run["out"] = out; return out
     except Exception as e:
         if isinstance(e, Refused) and e.kind in ("stopped", "limit"): raise
         say = str(e) if isinstance(e, Refused) else f"The service answered with an error ({e.code})." if isinstance(e, urllib.error.HTTPError) else f"Reading failed: {type(e).__name__}."
         fails = pulse(id).get("fails", 0) + 1; kind = "expired" if isinstance(e, Revoked) else e.kind if isinstance(e, Refused) else "failed"
         pulse(id, tried=time.time(), trouble={"kind": kind, "say": say, "at": time.time()}, fails=fails, runs=_note(id, False, say), next=None if kind in ("expired", "not_ready", "denied") else time.time() + min(6 * 3600, 300 * 2 ** min(fails, 7)))
-        raise Refused(say, e.kind if isinstance(e, Refused) else "failed") from None
-    finally: _busy.discard(id)
+        run["why"] = say; raise Refused(say, e.kind if isinstance(e, Refused) else "failed") from None
+    finally: _busy.pop(id, None); run["over"].set()
 
 
 def check(id):
     p = provider(id)
     if not p["check"]: raise Refused(p["step"] or "There is nothing to check here yet.", "not_ready")
     def job(p): r = p["check"](conn(id)); return {"account": r["account"], "missing": r["missing"], "runs": _note(id, True, "Checked.")}
-    return _work(id, job)
+    return _work(id, job, "check")
 
 
 def sync(id):

@@ -18,7 +18,7 @@ STYLES = {
              "colors": {"sky": "#EEF1F2", "ink": "#14181B", "white": "#FFFFFF", "lime": "#E3F542", "slate": "#474F55"}, "pairs": (("ink", "sky", 4.5), ("ink", "lime", 4.5), ("slate", "sky", 4.5), ("white", "ink", 4.5), ("slate", "white", 4.5), ("lime", "ink", 4.5))},
     "agency": {"trades": "agency", "fonts": (("Text", "200 800", W + "bricolage-grotesque.woff2"),), "theme": "#E9EBEE",
                "colors": {"silver": "#E9EBEE", "black": "#000000", "white": "#FFFFFF", "grey": "#4B5058"}, "pairs": (("black", "silver", 4.5), ("grey", "silver", 4.5), ("grey", "white", 4.5), ("white", "black", 4.5))}}
-ART = {"garden": [{"file": "garden.webp", "title": "Garden path", "alt": "A stone path curves between white hydrangeas and blue salvia to a cedar garden wall with an open gate", "rights": MADE, "focus": "50% 62%"},
+ART = {"garden": [{"file": "garden.webp", "title": "Garden path", "alt": "A stone path curves between white hydrangeas and blue salvia to a cedar garden wall with an open gate", "rights": MADE, "focus": "50% 62%", "size": [1440, 1760], "spots": {"entrance gate door opening": [63, 25], "path stones": [62, 70], "flowers hydrangeas": [14, 52], "bench": [30, 45]}},
                   {"file": "flowers.webp", "title": "Flowers beside the path", "alt": "White hydrangeas and blue salvia in morning light", "rights": MADE, "focus": "60% 50%"}],
        "agency": [{"file": f"cedar-{n}.webp", "title": t, "alt": a, "rights": SHOT, "focus": "50% 0%"} for n, t, a in (("before", "Concept page before the call", "Phone view of the first Cedar & Co. page: a headline and a phone number, no towns"), ("after", "Concept page after the call", "Phone view of the new Cedar & Co. page: Portland, Beaverton and Lake Oswego under the headline, and a Request a visit button"))]}
 esc = lambda s: html.escape(str(s), quote=True)
@@ -91,6 +91,21 @@ FIELDS = {"job": (("part", "What needs work?", "jobs", True), ("message", "What 
           "audit": (("url", "Your website", "url", False), ("business", "What kind of business is it?", "text", True), ("goal", "What should the site do for you?", ("Bring more calls", "Bring more form requests", "Answer the usual questions", "Look like the work you do", "Something else"), True), ("prefer", "How should we answer?", ("Email", "Phone"), True))}
 
 
+HEROS = {"split": "picture and words side by side", "cover": "the picture fills the screen, the words lie on it", "words": "words only, very large, no picture"}
+def tokens(page):
+    """the look's named colors with the client's own ones in their place"""
+    return {**STYLES[page["style"]]["colors"], **((page.get("brand") or {}).get("colors") or {})}
+def contrast(a, b):
+    def lum(h): c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; r, g, b = (x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in c); return .2126 * r + .7152 * g + .0722 * b
+    x, y = sorted((lum(a), lum(b))); return (y + .05) / (x + .05)
+def dress(page):
+    """the page's CSS in the client's own colors and headline font"""
+    s = css(page["style"]); own = page.get("brand") or {}; old = STYLES[page["style"]]["colors"]
+    for k, v in (own.get("colors") or {}).items(): s = re.sub(re.escape(old[k]) + r"\b", v, s, flags=re.I)
+    if own.get("font"): n, w, p = FONTS[own["font"]]; s = f"@font-face{{font-family:Own;font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,{base64.b64encode((REPO / p).read_bytes()).decode()}) format('woff2')}}" + s + "h1,h2,h3,.logo,.towns,.big{font-family:Own,Georgia,serif}"
+    return s
+
+
 def render(page, picture, mode="preview"):
     st, f, name = STYLES[page["style"]], page["facts"], page["name"]; secs = page["sections"]; edit = mode == "edit"; val = lambda k: (f.get(k) or {}).get("value")
     def t(x, path, tag="p", cls="", href=""):                                 # one piece of text; in edit mode it knows its own address
@@ -98,7 +113,7 @@ def render(page, picture, mode="preview"):
         for k in path.split("."): v = v[int(k)] if k.isdigit() else v.get(k, "")
         return f'<{tag}{attr("class", cls)}{attr("href", href)}{attr("data-e", x["id"] + "." + path) if edit else ""}>{esc(fill(v, f))}</{tag}>' if v else ""
     def img(x, key="image", alt="alt", cls="", eager=False):
-        a = picture(x.get(key, "")); return f'<img class="{cls}" src="{a["data"]}" alt="{esc(x.get(alt, ""))}" style="object-position:{esc(a.get("focus", "50% 50%"))}" {"fetchpriority=high" if eager else "loading=lazy"} decoding="async">' if a else f'<div class="{cls} nopic">Picture to come</div>'
+        a = picture(x.get(key, "")); return f'<img class="{cls}" src="{a["data"]}" alt="{esc(x.get(alt, ""))}" style="--f:{esc(a.get("focus", "50% 50%"))};--fm:{esc(a.get("focus_phone") or a.get("focus", "50% 50%"))}" {"fetchpriority=high" if eager else "loading=lazy"} decoding="async">' if a else f'<div class="{cls} nopic">Picture to come</div>'
     phone = re.sub(r"\D", "", val("phone") or "")[-10:]; tel = f"tel:+1{phone}" if len(phone) == 10 else ""
     call = f'<a class="call" href="{tel}">{esc(val("phone"))}</a>' if tel else ""
     def btn(x): return t(x, "cta", "a", "btn", (tel or "#foot") if x.get("to") == "tel" else x.get("to", "#foot"))
@@ -127,7 +142,8 @@ def render(page, picture, mode="preview"):
         if k == "packages": return f'{t(x, "head", "h2")}<ul>{items(x, extra=lambda i, n: t(x, f"items.{i}.price", "p", "cost") + t(x, f"items.{i}.then", "p", "then") + t(x, f"items.{i}.no", "p", "no"))}</ul>'
         if k == "form":
             town = field("Your town", "town", (*(val("areas") or ()), "Somewhere else"), True) if x["form"] in ("visit", "job") and val("areas") else ""; more = "".join(field(l, n, kd, need) for n, l, kd, need in FIELDS[x["form"]])
-            return f'<div class="say">{t(x, "head", "h2")}{t(x, "text")}</div><form novalidate data-to="" data-form="{x["form"]}">{field("Your name", "name", "text", True, "name")}{field("Email", "email", "email", False, "email")}{field("Phone", "phone", "tel", False, "tel")}{town}{more}<p class="hint">Email or phone: one of them is enough.</p>{t(x, "cta", "button", "btn")}<p class="state" role="status"></p></form>'
+            own = f'<p><a class="book" href="{esc(val("booking"))}" rel="noopener">Pick a time yourself</a></p>' if val("booking") else ""
+            return f'<div class="say">{t(x, "head", "h2")}{t(x, "text")}{own}</div><form novalidate data-to="" data-form="{x["form"]}"{attr("data-after", fill(x.get("after", ""), f))}>{field("Your name", "name", "text", True, "name")}{field("Email", "email", "email", False, "email")}{field("Phone", "phone", "tel", False, "tel")}{town}{more}<p class="hint">Email or phone: one of them is enough.</p>{t(x, "cta", "button", "btn")}<p class="state" role="status"></p></form>'
         return ""
 
     nav = [(x["id"], fill(x.get("nav") or x["head"], f)) for x in secs if x["type"] in ("areas", "services", "form", "compare", "packages")]; links = "".join(f'<a href="#{i}">{esc(h)}</a>' for i, h in nav if len(h) < 30); mark = page.get("mark") or ""
@@ -136,12 +152,12 @@ def render(page, picture, mode="preview"):
     ld = json.dumps({"@context": "https://schema.org", "@type": "LocalBusiness", "name": name, **({"telephone": f"+1{phone}"} if tel else {}), **({"areaServed": val("areas")} if val("areas") else {})}, ensure_ascii=False).replace("<", "\\u003c")
     title = f"{name}: {fill(secs[0]['head'], f)}"
     if secs[0]["type"] == "house" and val("areas"): title = f"{name}: {listed([i['name'].lower() for i in secs[0]['items'][:3]])} in {val('areas')[0]}"      # what they do and where, for Google
-    title = title if len(title) <= 70 else name + " website"
+    title = title if len(title) <= 70 else name + " website"; m = page.get("meta") or {}; title, desc = m.get("title") or title, m.get("desc") or desc; url = m.get("url") or ""; pic = picture(secs[0].get("image", "")) if m.get("card") else None
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
-<meta name="theme-color" content="{st['theme']}"><meta property="og:title" content="{esc(name)}"><meta property="og:description" content="{esc(desc)}">{'' if mode == 'final' and not mark else '<meta name="robots" content="noindex">'}
-<style>{css(page['style'])}{EDIT_CSS if edit else ''}</style><script type="application/ld+json">{ld}</script></head>
-<body class="l-{page['style']}"><a class="skip" href="#main">Skip to the page</a>{f'<p class="mark">{esc(mark)}</p>' if mark else ''}
+<meta name="theme-color" content="{st['theme']}"><meta property="og:title" content="{esc(m.get("title") or name)}"><meta property="og:type" content="website">{f'<link rel="canonical" href="{esc(url)}"><meta property="og:url" content="{esc(url)}">' if url else ""}{f'<meta property="og:image:alt" content="{esc(pic.get("alt", ""))}">' if pic else ""}<meta property="og:description" content="{esc(desc)}">{'' if mode == 'final' and not mark else '<meta name="robots" content="noindex">'}
+<style>{dress(page)}{EDIT_CSS if edit else ''}</style><script type="application/ld+json">{ld}</script></head>
+<body class="l-{page['style']} h-{page.get('hero') or 'split'}"><a class="skip" href="#main">Skip to the page</a>{f'<p class="mark">{esc(mark)}</p>' if mark else ''}
 <header><a class="logo" href="#top">{esc(name)}</a><nav class="nav" aria-label="On this page">{links}</nav><details class="menu"><summary>Menu</summary><nav aria-label="Menu">{links}</nav></details></header>
 <main id="main">{body}</main>
 <footer id="foot"><p class="logo">{esc(name)}</p>{f'<p>{esc(listed(val("areas")))}</p>' if val("areas") else ''}{f'<p>{esc(val("address"))}</p>' if val("address") else ''}{f'<p>Open {esc(val("hours"))}</p>' if val("hours") else ''}{f'<p>{esc(val("license"))}</p>' if val("license") else ''}{f'<p><a href="{tel}">{esc(val("phone"))}</a></p>' if tel else ''}{f'<p><a href="mailto:{esc(val("email"))}">{esc(val("email"))}</a></p>' if val("email") else ''}</footer>
@@ -152,6 +168,7 @@ def why(x, f):
     b = '<button type="button" class="o-why" data-why="{}">{}</button>'.format(x["id"], "Why did this change?" if any((f.get(k) or {}).get("source", "").startswith("call_") for k in uses(x)) else "Where is this from?"); return b
 
 
+FONTS = {pathlib.PurePath(p).name.split("-latin")[0].removesuffix(".woff2").removesuffix("-var").replace("-", " "): (n, w, p) for s in STYLES.values() for n, w, p in s["fonts"]}
 EDIT_CSS = "[data-e]:hover{outline:2px dashed currentColor;outline-offset:6px;cursor:text}[data-e]:focus{outline:3px solid #2A7DE1;outline-offset:6px}section{position:relative}.o-why{position:absolute;top:12px;right:12px;z-index:9;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#000;color:#fff;font:600 15px/1 system-ui,sans-serif;box-shadow:0 0 0 2px #fff;cursor:pointer}[data-unsure]::after{content:'Not confirmed by the client yet';position:absolute;top:68px;right:12px;z-index:9;padding:8px 12px;background:#fff;color:#000;border:2px solid #000;font:600 15px/1.2 system-ui,sans-serif}"
 @functools.lru_cache(8)
 def css(style):

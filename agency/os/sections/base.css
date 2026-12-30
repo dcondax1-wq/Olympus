@@ -2,7 +2,9 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font:400 18px/1.55 Text,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img,svg{display:block;max-width:100%}
-img{object-fit:cover}
+img{object-fit:cover;object-position:var(--f,50% 50%)}
+@media (max-width:640px){img{object-position:var(--fm,50% 50%)}}
+.book{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:.3em}
 ul,ol{list-style:none}
 a{color:inherit}
 h1,h2,h3{text-wrap:balance;overflow-wrap:break-word}
@@ -44,3 +46,18 @@ form .btn{justify-self:start}
 @media (max-width:640px){header .nav{display:none}.menu{display:block}.f-email,.f-phone{grid-column:1/-1}form .btn{justify-self:stretch}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 @media print{.menu,.btn{display:none}}
+.h-cover .s-hero{display:grid;grid-template-columns:1fr;min-height:min(100svh,940px);position:relative;isolation:isolate}
+.h-cover .s-hero .pic{position:absolute;inset:0;z-index:-2;width:100%;height:100%;max-height:none;aspect-ratio:auto}
+.h-cover .s-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.30) 34%,rgba(0,0,0,.80))}
+.h-cover .s-hero .say{display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
+.h-cover .nopic{place-items:start end;padding:90px 24px}
+.h-cover .s-hero :is(.sub,.towns,.call){color:#fff}
+.h-cover header{position:absolute;z-index:5;left:0;right:0;top:0;width:100%;background:none;color:#fff}
+:is(.h-cover,.h-words) .s-hero .say{padding:clamp(104px,11vw,150px) clamp(22px,5vw,80px) clamp(44px,5vw,76px)}
+:is(.h-cover,.h-words) .s-hero .sub{margin:18px 0 30px;max-width:30em}
+@media (min-width:641px){:is(.h-cover,.h-words) .s-hero .btn{flex:none;width:auto}}
+.h-words .s-hero{display:block;min-height:0}
+.h-words .s-hero .pic{display:none}
+.h-words header{width:100%}
+.h-words .s-hero h1{font-size:clamp(64px,13vw,220px);max-width:none}
+@media (max-width:640px){.h-words .s-hero .say{padding-top:34px}.h-cover header{position:absolute!important;left:0;right:0}.h-cover .s-hero{display:grid;min-height:86svh}.h-cover .s-hero .say{padding-top:120px}}

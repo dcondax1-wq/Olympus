@@ -6,9 +6,9 @@ let off = a.clock || 0, dead = !!a.offline; const r = m.make({ api, ls, pace: 0.
 const out = {};
 if (a.code) out.pair = await r.pair(a.code);
 if (what === 'say') { const x = r.send(a.text); await until(() => over(x)); out.item = x; }
-if (what === 'os') { const OS = await r.remote(); out.os = !!OS; if (OS) { out.say = await OS.say(a.text); out.get = await OS.get('find?kind=task'); } }
+if (what === 'os') { const OS = await r.remote(a.ms || 160000); out.os = !!OS; if (OS) { out.say = await OS.say(a.text); out.get = await OS.get('find?kind=task'); } }
 if (what === 'ask') { const x = r.send(a.text); await until(() => over(x)); const y = r.answer(x.out.approval, a.yes); await until(() => over(y)); out.item = x; out.then = y; }
-if (what === 'asleep') { const t = Date.now(); out.os = !!(await r.remote(4000)); out.ms = Date.now() - t; out.items = r.state().items.length; }
+if (what === 'asleep') { const t = Date.now(); out.os = !!(await r.remote(a.ms || 4000)); out.ms = Date.now() - t; out.items = r.state().items.length; }
 if (what === 'line') { const x = r.send(a.text), y = r.send(a.later); await wait(300); out.first = [x.state, y.state]; off += 660; if (a.drop) r.drop(); dead = false; await r.flush(); await until(() => over(y)); out.items = [x, y]; }
 if (what === 'sync') {
   const P = a.phone, here = { phone: true, get: async (p) => (await fetch(`${api}/phone/${p}`)).json(), post: async (p, b) => (await fetch(`${api}/phone/${p}`, { method: 'POST', body: JSON.stringify(b) })).json() }; out.sync = await r.sync(here); out.again = await r.sync(here); }

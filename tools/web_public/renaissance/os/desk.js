@@ -65,4 +65,6 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('popstate', () => open(location.hash.slice(1) || 'home', false));
 window.DESK = { open, follow, search, refresh, sheet };
-open(location.hash.slice(1) || 'home', false); refresh(); setInterval(() => document.hidden || refresh(), 3000);
+// what this window looks at: an account is read again while somebody looks, once for all windows; a closed window is forgotten (core/views.py)
+const VIEW = 'desk' + Math.random().toString(36).slice(2, 10), PART = { home: 'calendar', planner: 'calendar', money: 'money' }; const looking = () => OS.get('watch?view=' + VIEW + '&what=' + (PART[at] || '')); addEventListener('pagehide', () => { try { fetch('/api/watch?view=' + VIEW + '&close=1', { keepalive: true }); } catch (e) { /* it is forgotten after 90 seconds anyway */ } });
+open(location.hash.slice(1) || 'home', false); refresh(); looking(); setInterval(() => document.hidden || refresh(), 3000); setInterval(() => document.hidden || looking(), 30000);
