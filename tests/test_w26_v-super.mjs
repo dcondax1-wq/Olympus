@@ -1,4 +1,4 @@
-// The fresh-eyes check of the supercomputer, the holograms, the coach and the sales room (12-26). Fast, no network.
+// The fresh-eyes check of the live screens, the holograms, the coach and the sales room (12-26). Fast, no network.
 import { readFileSync, existsSync } from 'node:fs';
 import { hear, startCall, say, score } from '../tools/web_public/jarvis/bizpack/owner.js';
 let n = 0, bad = 0; const ok = (x, m) => { n++; if (!x) { bad++; console.log('FAIL', m); } };
@@ -23,7 +23,6 @@ ok(rd('jarvis/coach/index.html').includes('../../renaissance/more.html'), 'the c
 ok(/\[data-hs="jarvis"\]\[data-scheme\] body nav:is/.test(rd('renaissance/jarvis-home.css')), 'light mode keeps the bottom bar of the dark room dark');
 
 // words a picture may not say
-const data = rd('renaissance/super-data.js'), vis = rd('jarvis/visuals.js');
+const data = rd('renaissance/live-screens.js'), vis = rd('jarvis/visuals.js');
 ok(!/calm moves down/.test(data) && !/words:[^,]*regime\)\.say\}/.test(vis), 'gamma is not said to push price down'); ok(/that day is over/.test(data) && /\(over\)/.test(vis), 'a past map says it is over');
-ok(/popstate/.test(rd('renaissance/super-wall.js')), 'the phone Back closes the open screen');
 console.log(`v-super: ${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);

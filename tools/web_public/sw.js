@@ -93,7 +93,7 @@
 // second, liveview, live_panel, main.js subtitles. OTHER_APPS unchanged.
 // v270 (2026-12-08, Project Omega): + 'omega/' + 'research/' (hub.json, now published) in OTHER_APPS (the new Immersive screens: Titan, Capital, Prometheus, ...;
 // network first through the app cache like world/ and brain/).
-const CACHE = 'le-public-v467';
+const CACHE = 'le-public-v468';
 const NAV_WAIT_MS = 3500;
 const APP_WAIT_MS = 2500;   // an app folder's page or file: 2.5 s, then the saved copy (12-26)
 const SOFT_WAIT_MS = 1200;  // a data or code file without a ?v=: the site gets 1.2 s, then the saved copy (12-26)
@@ -136,7 +136,7 @@ const appNetFirst = async (req) => {
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png?v=p111030', './icons/apple-touch-icon.png?v=p111030', './icons/icon-512.png?v=p111030', './zenith-icon.webp?v=1'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => null)); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('le-public-') && k !== CACHE).map((k) => caches.delete(k)))));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => (k.startsWith('le-public-') && k !== CACHE) || (k.startsWith('le-pocket-') && k !== ENGINE)).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
 const prune = (u) => caches.open(CACHE).then((c) => c.keys().then((ks) => ks.forEach((k) => {
@@ -155,6 +155,10 @@ const older = (req) => caches.open(CACHE).then((c) => c.match(req, { ignoreSearc
 // here): Home keeps its own saved copy (Cache API 'le-film-v1', read as a blob: URL, so no byte-range answer is ever built here; an
 // iPhone is picky about those). 'le-film-v1' is not 'le-public-*', so a version bump never deletes it.
 const isFilm = (url) => /^\/(?:[\w.-]+\/)*renaissance\/assets\/olympus-(?:cascade|reel|intro|song)[\w.-]*\.(?:mp4|webp|m4a)$/.test(url.pathname);
+// JARVIS's engine inside the phone (jarvis/pocket/py/: Python itself, about 6 MB on the way, the same bytes until its version changes): fetched once, then
+// always from the phone, in its own cache that an update of the site never empties. The same lines in both workers (sw.js and jarvis/sw.js).
+const ENGINE = 'le-pocket-314.0.8', isEngine = (u) => u.pathname.includes('/jarvis/pocket/py/');
+const engine = async (req) => { const c = await caches.open(ENGINE), hit = await c.match(req, { ignoreSearch: true }); if (hit) return hit; const r = await fetch(req); if (r.ok) c.put(req, r.clone()).catch(() => null); return r; };
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   // live.json (live.js: the PC's minute-by-minute file on api.github.com / raw.githubusercontent.com) is network-only:
@@ -162,13 +166,14 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('live.json') || url.pathname.endsWith('status_feed.json')) return;
   const home = new URL(self.registration.scope).pathname, rel = url.pathname.slice(home.length);
   if (!url.pathname.startsWith(home)) return;                       // outside the site (the PC's /api/...): never handled here
+  if (isEngine(url)) { e.respondWith(engine(req)); return; }
   if (isFilm(url)) return;                                          // the opening film: the browser's own path (Home keeps its copy)
   if (OTHER_APPS.some((d) => rel === d.slice(0, -1) || rel.startsWith(d))) {
     // perf/offline 2026-11-20: an app folder = network FIRST (online: exactly as before, always fresh), its last good copy when the
     // network fails (offline after one visit). The apps with their own worker (OWN_WORKER) are never touched.
     // 12-25: JARVIS lives on renaissance/more.html (this worker's page) but thinks with jarvis/*.js, which jarvis/sw.js never sees from there:
     // his files are kept here too (network first, the last good copy without signal), so he still answers offline. Pages of jarvis/ stay its own.
-    const brain = rel.startsWith('jarvis/') && req.mode !== 'navigate' && /\.(?:js|css|json|webp)$/.test(rel);
+    const brain = rel.startsWith('jarvis/') && req.mode !== 'navigate' && /\.(?:js|css|json|webp|zip|py)$/.test(rel);
     if ((!brain && OWN_WORKER.some((d) => rel === d.slice(0, -1) || rel.startsWith(d))) || req.headers.has('range')) return;   // range = audio/video: the browser's own path
     e.respondWith(appNetFirst(req));
     return;

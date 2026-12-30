@@ -284,7 +284,7 @@
   /* ---- the dashboards' films (owner 12-25; intros/film.html): once Home is quiet, the phone saves the five of them one by one, so a
      tapped tab starts its film at once. Once per new cut (raise the number here AND in intros/film.html V); a phone that refused video
      (Low Power Mode) saves the animated images as well. Not on a data saver. */
-  var TABS = { trading: 1, data: 1, jarvis: 1, planner: 1, money: 1 }, warmed = false;
+  var TABS = { trading: 1, data: 1, jarvis: 2, planner: 1, money: 1 }, warmed = false;
   function warm() {
     if (warmed || !W.caches || navigator.webdriver) return;
     if (!done || tail || !el.hidden || d.hidden) { setTimeout(warm, 4000); return; }   /* never while the film plays */

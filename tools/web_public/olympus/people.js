@@ -1,5 +1,5 @@
 // PEOPLE OF OLYMPUS (docs/PERSONA_API.md): see any worker as a person and talk to them. ES module; also window.OLYMPUS_PEOPLE.
-//   <script type="module" src="../olympus/people.js?v=p6"></script>      then, anywhere:  if (window.OLYMPUS_PEOPLE) OLYMPUS_PEOPLE.open('scanner:sibyl')
+//   <script type="module" src="../olympus/people.js?v=p7"></script>      then, anywhere:  if (window.OLYMPUS_PEOPLE) OLYMPUS_PEOPLE.open('scanner:sibyl')
 // A person is a friendly cartoon character that speaks for ONE real worker and only from that worker's own published files (people-core.js builds the facts,
 // people-talk.js answers offline). Nothing is sent anywhere, with one exception the owner set up himself: when Jarvis's "Connect my brain" is on, a question
 // the offline engine cannot answer goes to his own model with the persona and the facts (people-brain.js), and a reply with an invented number is dropped.
@@ -181,7 +181,6 @@ function exportRequests() {
 
 // ------------------------------------------------------------------------------------------------ voice, speech bubbles and the work card
 const speakOn = () => VO.on();
-const hasSpeech = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 /** say it out loud in this person's own voice (even when the switch is off: an explicit call). false = nothing to say */
 function speak(id, text) {
   const p = get(id), t = String(text || '').replace(/\[[^\]]*\]/g, '').slice(0, 500);

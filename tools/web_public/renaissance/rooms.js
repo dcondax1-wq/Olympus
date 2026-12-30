@@ -110,8 +110,8 @@
     ] },
     { "id": "jarvis", "name": "JARVIS", "items": [
       { "t": "JARVIS", "d": "Ask anything, by voice or text", "href": "more.html" },
-      { "t": "Supercomputer", "d": "JARVIS full screen, talk to it, with Obsidian", "href": "super.html", "added": "2026-12-25" },
       { "t": "Obsidian", "d": "What is written into your notes by itself", "href": "os/page.html?p=obsidian", "added": "2026-12-30" },
+      { "t": "Phone and Mac", "d": "Tell your Mac what to do from your phone", "href": "os/page.html?p=remote", "added": "2026-12-30" },
       { "t": "Videos", "d": "Google watches YouTube for you and writes notes", "href": "../videos/", "added": "2026-12-30" },
       { "t": "Night report", "d": "What the night shift did", "href": "night.html" },
       { "t": "All settings", "d": "Looks, alerts, the PC link", "href": "../settings/" },

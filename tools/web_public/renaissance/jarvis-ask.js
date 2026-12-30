@@ -105,16 +105,16 @@ const keyOf = () => { try { const v = JSON.parse(localStorage.getItem('jarvis.sm
 function open() {
   if (live()) { talk.end(); return; } if (!VM || !page()) return;
   page().unhand(); if (window.JHOME) window.JHOME.stop();
-  if (!talk) { const talker = VE.createTalker({ engines: VE.createVoiceEngines({ keys: keyOf }) });
-    talk = VM.createConversation({ talker, hearing: VE.createHearing({ keys: keyOf }), wavOf: VE.wavOf, createLevels: VE.createLevels, createMic: VE.createMic,
-      answer: (t) => page().turn(t).then((r) => ({ text: (r && (r.say || r.text)) || '', private: !!(r && r.private), end: !!(r && r.control === 'stop') })) }); }
+  if (!talk) {
+    talk = VM.createConversation({ talker: VE.createTalker(), pickDevice: VE.pickDevice, hearing: VE.createHearing({ keys: keyOf }), wavOf: VE.wavOf, createLevels: VE.createLevels, createMic: VE.createMic,
+      answer: (t) => page().turn(t).then((r) => ({ text: r && r.quiet ? '' : (r && (r.say || r.text)) || '', private: !!(r && r.private), end: !!(r && (r.quiet || r.control === 'stop')) })) }); }
   talk.tap();
 }
 $('mic').addEventListener('click', (e) => { if (!live()) return; e.stopImmediatePropagation(); talk.tap(); }, true);
 const PH = { starting: 'listening', listening: 'listening', hearing: 'listening', thinking: 'thinking', speaking: 'speaking' };
 addEventListener('jarvis:talk', (e) => {
   const d = e.detail || {}, H = window.__jhud; if (!H) return; H.talk = d.phase !== 'off'; const s = PH[d.phase] || 'idle'; if (H.state !== s) H.setState(s);
-  if (d.phase === 'hearing') H.heard(d.you || 'I hear you.'); $('mic').setAttribute('aria-pressed', PH[d.phase] ? 'true' : 'false'); $('mic').setAttribute('aria-label', !H.talk ? 'Talk to JARVIS' : s === 'speaking' || s === 'thinking' ? 'Cut in' : 'Stop listening');
+  if (d.phase === 'hearing') { if (d.you && window.JVOICE) window.JVOICE.words(d.sure || '', d.you.slice((d.sure || '').length).trim()); else H.heard(d.you || 'I hear you.'); } $('mic').setAttribute('aria-pressed', PH[d.phase] ? 'true' : 'false'); $('mic').setAttribute('aria-label', !H.talk ? 'Talk to JARVIS' : s === 'speaking' || s === 'thinking' ? 'Cut in' : 'Stop listening');
   say(d.phase === 'listening' && d.line === 'Listening. Just talk.' ? '' : d.line); if (d.phase === 'type') $('q').focus(); lineRow();
 });
 

@@ -194,7 +194,7 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 |---|---|---|
 | [JARVIS_ANYWHERE](JARVIS_ANYWHERE.md) | **ref** | the small JARVIS orb on every page |
 | [JARVIS_FULL](JARVIS_FULL.md) | **ref** | how JARVIS is built: packs, replies, visuals, hard lines |
-| [JARVIS_ROOM](JARVIS_ROOM.md) | **ref** | the command room page |
+| [JARVIS_ROOM](JARVIS_ROOM.md) | **ref** | the JARVIS page: one look, the violet reactor, and which file does what |
 | [JARVIS_API](JARVIS_API.md) | **ref** | the module functions |
 | [JARVIS_PROOF](JARVIS_PROOF.md) | **ref** | the exam scores, question by question |
 | [JARVIS_BOOK_BRIEF](JARVIS_BOOK_BRIEF.md) | **ref** | the book of facts and the meaning finder |

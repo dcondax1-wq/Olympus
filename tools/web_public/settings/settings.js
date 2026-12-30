@@ -1,7 +1,7 @@
 // OLYMPUS SETTINGS page (ES module): the controls over this phone's Olympus keys (settingscore.js has the rules), the storage manager,
 // the health shortcuts and the first-run tour. Text only through textContent; no network at all (a settings page must work offline);
 // keys and tokens are never read for display, exported, imported or cleared. window.SETTINGS is the test hook.
-import * as C from './settingscore.js?v=s14';
+import * as C from './settingscore.js?v=s15';
 
 const O = window.OLYMPUS || null, T = window.OLYMPUS_THEMES || null;
 const $ = (id) => document.getElementById(id);
@@ -241,9 +241,6 @@ $('haptics').addEventListener('change', (e) => {
 
 // ------------------------------------------------------------------------------------------------ Jarvis
 function renderJarvis() {
-  radios($('engSeg'), C.ENGINE_MODES.map((m) => [m[0], m[1], m[2]]), C.engineGet(LS), (v) => { C.engineSet(LS, v); renderJarvis(); });
-  const em = C.ENGINE_MODES.find((m) => m[0] === C.engineGet(LS));
-  $('engNote').textContent = em ? em[2] + '.' : '';
   $('speak').checked = C.speakOn(LS);
   const a = C.alertsGet(LS);
   $('aSpeak').checked = a.speak; $('aBrief').checked = a.brief; $('aQuiet').checked = a.quiet; $('aFrom').value = a.from; $('aTo').value = a.to;

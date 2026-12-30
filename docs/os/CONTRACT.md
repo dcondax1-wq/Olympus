@@ -36,6 +36,15 @@ Sending, posting, paying, signing, trading, arming a bot and deleting for good a
 `POST /api/say {agent, text}` -> `{say, did, mission, waiting}` · `/api/run {agent, tool, args}` · `/api/mission/<id> {do: pause|resume|cancel|handoff, to}` · `/api/approve {id, yes}` · `/api/stop {on}`
 A lane needing more adds a tool, not a route.
 
+## Live view (what a screen draws while a mission runs)
+`GET /api/live?id=<mission>` = one mission in the shape of `tests/fixtures/mission_live.json` (no `id` = the newest one he started). Give `&rev=<the rev you have>`: while nothing changed the answer is only `{"same": true}`, so asking once a second costs nothing. `core/missions.py live()` makes it; `tests/test_core_planner.py` keeps the sample and the code equal.
+- `status`: preview (a plan, not started) | queued | running | waiting | paused | done | partly | failed | cancelled. `why` = the one sentence that explains waiting. `count` = steps done of all: **never draw a percentage or a remaining time that is not in here.**
+- `steps[]`: `id, tool, words` (plain words for the screen), `level` (read | write | ask), `status` (todo | running | waiting | done | failed | skipped | cancelled), `who` (jarvis | friday | edith), `need` (ids of the steps before it: draw the lines from these; steps with no path between them run side by side), `optional`, `since` / `ended` (seconds since 1970) and `seconds`, `tries`, `why` (failed, skipped or waiting: the reason), `say` (what came out, one line), `links` (evidence and things made: `{id, kind, title}` or `{path, kind: "file", title}`), `waits`.
+- `waits` / `waiting[]` = what needs him. With `approval`: Yes / No -> `POST /api/approve {id, yes}`. With `ask` (a list of `{id, kind, title}`): one question back; show the choices, the tap is `POST /api/run {tool: "mission_answer", args: {mission, step, pick: <id>}}`.
+- `result.say` = the answer when it is over; `result.items[]` = every record it touched, `{id, kind, title, step, made}` (`made` true = it wrote or changed it, false = it only read it). A record: `GET /api/record/<id>`.
+- `events[]` = the log lines of this mission, oldest first: `{n, at, who, what, level, step}`. `can[]` = the buttons that make sense now: pause | resume | cancel | retry -> `POST /api/mission/<id> {do}`; go -> tool `plan_go`; edit -> tool `mission_edit`; undo -> tool `undo_last {mission}`.
+- `POST /api/say` answers with `mission` when one started; draw that id. `waiting` on a mission is not an error.
+
 ## Rules for every lane
 1. Work only in your files. `core/store.py` and `core/tools.py` are frozen: ask the lead for a change. Never touch engine/, the live site pages, sw.js, tools/build_web_dashboard.py, trading_off.json, live_model*.json.
 2. This repo is PUBLIC: no names, emails, phone numbers, account ids, real shops' names, keys or the owner's private notes in code, tests, docs or commits. Real research output goes to `$OLYMPUS_HOME` only; samples use invented names, `555-01xx` phones and `.example` addresses.

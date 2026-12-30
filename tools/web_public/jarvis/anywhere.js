@@ -7,7 +7,7 @@
   var me = D.currentScript, BASE = new URL('./', (me && me.src) || location.href).href, ROOT = new URL('../', BASE).href;
   var NEVER = [
     /^$/, /^(gate|hub|jarvis)\//,                                                                        // the opening film, the old doors, JARVIS
-    /^renaissance\/(|(more|super)\.html|dataroom(\.html|\/.*)|brainview\.html|graph\.html|(intros|preview)\/.*)$/,   // his page, films, full-screen 3D
+    /^renaissance\/(|more\.html|dataroom(\.html|\/.*)|brainview\.html|graph\.html|(intros|preview)\/.*)$/,   // his page, films, full-screen 3D
     /^deepfield\//, /^renaissance\/(hub|observatory|hubs\/giant)\.html$/,                                              // their own ask bar / full-screen 3D (12-25)
     /^agency\/((demos|audit|showcase|factory|portal|f|launch|intake|ads)\/|(reviews\/show|seo\/(report|sample)|kit\/film\/hero|leads\/audit)\.html)/                                   // what a client may see (chrome.js PUBLIC)
   ];
@@ -23,11 +23,11 @@
   var host = el('div'), root = A.root = host.attachShadow({ mode: 'open' }), css = el('link'), btn = el('button', 'b'), ring = el('i', 'face');
   host.id = 'jarvis-any'; host.setAttribute('data-oc-keep', '');   // chrome.css: shown as drawn on a page that is its own negative
   host.hidden = true;                                              // until the stylesheet is there
-  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=4'; css.onload = function () { host.hidden = false; look(); place(); };
+  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=5'; css.onload = function () { host.hidden = false; look(); place(); };
   btn.type = 'button'; btn.setAttribute('aria-label', 'Ask JARVIS about this page'); btn.setAttribute('aria-haspopup', 'dialog');
   btn.appendChild(ring); A.face(ring, 'idle');
   var ms = el('script'), woke = 0;   // the small machine; without it the plain ring of anywhere.css stays
-  ms.src = ROOT + 'renaissance/jarvis-mini.js?v=2';
+  ms.src = ROOT + 'renaissance/jarvis-mini.js?v=3';
   ms.onload = function () { if (W.JARVIS_MINI) { ring.jm = W.JARVIS_MINI.mount(ring, { size: 56 }); ring.setAttribute('data-m', ''); wake(); } };
   function wake() { var n = Date.now(); if (ring.jm && !host.hidden && !host.hasAttribute('data-away') && n - woke > 12000) { woke = n; ring.jm.wake(); } }
   root.appendChild(css); root.appendChild(btn); H.appendChild(host); D.head.appendChild(ms);
@@ -121,12 +121,12 @@
   /* ---- the sheet */
   var ui = null, mind = null, y1 = 0, was = false;
   function brain() {
-    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=16').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
+    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=17').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
     return mind.catch(function () { mind = null; ui.a.textContent = 'I could not load. Check the signal and try again.'; ui.box.hidden = false; return null; });
   }
-  /* the slice of the room; the words work without it */
+  /* the slice of the reactor; the words work without it */
   function stage() {
-    import(BASE + 'anywhere-stage.js?v=1').then(function (m) {
+    import(BASE + 'anywhere-stage.js?v=3').then(function (m) {
       if (ui.face.jm) return; ui.face.jm = m.createStage(ui.face, { root: ROOT, calm: W.matchMedia('(prefers-reduced-motion: reduce)').matches });
       A.face(ui.face, ui.face.getAttribute('data-s')); if (opened) ui.face.jm.open();
     }).catch(function () { /* the plain dark header stays */ });
@@ -177,7 +177,7 @@
   /* ---- tap a number: a finger held on one (not on a control), or "Tap a number" in the sheet */
   var pt = null, held = 0;
   A.point = function (x, y) {
-    if (!pt) pt = import(BASE + 'anywhere-point.js?v=1').then(function (m) { return m.start(A, { root: ROOT, sheet: function () { if (!ui) build(); return brain(); } }); });
+    if (!pt) pt = import(BASE + 'anywhere-point.js?v=2').then(function (m) { return m.start(A, { root: ROOT, sheet: function () { if (!ui) build(); return brain(); } }); });
     return pt.then(function (p) { return x == null ? p.on() : p.at(x, y); }, function () { pt = null; });
   };
   if (!/planner|terminal|replay|trainer|^kalshi\/$/.test(path)) D.addEventListener('touchstart', function (e) {

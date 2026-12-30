@@ -29,14 +29,14 @@ async function loadEdition(date) {
 function say(t) { $('status').textContent = t; }
 
 // ------------------------------------------------------------------ the voice
+let V = null, reading = null; import('../jarvis/say.js').then((m) => { V = m; }).catch(() => {});             // the one voice of Olympus
 function speak(text) {
   S.spoken.push(text);
-  const sy = window.speechSynthesis;
-  if (!sy || typeof window.SpeechSynthesisUtterance !== 'function') { say('This browser has no voice, so the story stays on the page.'); return false; }
-  try { sy.cancel(); const u = new window.SpeechSynthesisUtterance(text); u.rate = 0.96; u.pitch = 1; sy.speak(u); } catch (_) { say('The voice could not start.'); return false; }
+  if (!V) { say('The voice is still loading: tap again in a moment.'); return false; }
+  V.unlock(); reading = V.say(text, { force: true, lights: false, onend: (x) => { reading = null; if (x.why === 'blocked' || x.why === 'silent') say('There is no voice right now, so the story stays on the page.'); } });
   return true;
 }
-function hush() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) { /* no voice */ } }
+function hush() { if (reading) reading.stop(); }
 function setVoice(on) {
   S.voice = !!on; $('readMe').setAttribute('aria-pressed', String(S.voice)); $('readMe').textContent = `Read it to me: ${S.voice ? 'on' : 'off'}`;
   if (!S.voice) { hush(); say('Reading aloud is off.'); return; }
@@ -248,7 +248,7 @@ let peopleAsked = false;
 function loadPeople() {
   if (window.OLYMPUS_PEOPLE || peopleAsked) return;
   peopleAsked = true;
-  const s = document.createElement('script'); s.type = 'module'; s.src = '../olympus/people.js?v=p6';
+  const s = document.createElement('script'); s.type = 'module'; s.src = '../olympus/people.js?v=p7';
   s.addEventListener('load', () => { S.people = 'loaded'; if (S.ed && window.OLYMPUS_PEOPLE) renderBoxes(S.ed); });
   s.addEventListener('error', () => { S.people = 'missing'; });                 // no kit: initials stay
   document.body.appendChild(s);

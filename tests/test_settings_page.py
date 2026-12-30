@@ -55,7 +55,7 @@ def part_a():
     html, css = rd(PAGE, "index.html"), rd(PAGE, "settings.css")
     js = {n: rd(PAGE, n) for n in files if n.endswith(".js")}
     check("a. the kit first (olympus.css, themes.js, olympus.js ?v=o2 with data-app='settings'), viewport-fit=cover, theme-color, dark, manifest, icon, apple-touch-icon",
-          '<link rel="stylesheet" href="../olympus/olympus.css?v=o9">' in html and 'src="../olympus/themes.js?v=o14"' in html and 'src="../olympus/olympus.js?v=o64" data-app="settings"' in html
+          '<link rel="stylesheet" href="../olympus/olympus.css?v=o9">' in html and 'src="../olympus/themes.js?v=o14"' in html and 'src="../olympus/olympus.js?v=o65" data-app="settings"' in html
           and "viewport-fit=cover" in html and 'name="theme-color"' in html and 'content="dark"' in html and 'rel="manifest" href="manifest.webmanifest"' in html
           and 'rel="icon" href="icon.svg"' in html and 'rel="apple-touch-icon"' in html and "fx-core.js?v=f2" in html and "sfx.js" in html)
     check("a. no CDN, no outside script / font / image: every src and href is local", not re.search(r'(src|href)="https?://', html))
@@ -92,7 +92,7 @@ def part_b():
       const imp = C.applyImport(st2, exp);
       const clr = C.clearApp(st, 'jarvis'), left = C.listKeys(st);
       const j = new Mem(); j.setItem('jarvis.smart', JSON.stringify({ keys: { groq: 'gsk_SECRET' }, on: false }));
-      const a0 = C.alertsGet(j), a1 = C.alertsSet(j, { speak: false, from: '23:30' }), eng = C.engineSet(j, 'phone'), md = C.modeSet(j, 'research'), bogus = C.modeSet(j, 'nope');
+      const a0 = C.alertsGet(j), a1 = C.alertsSet(j, { speak: false, from: '23:30' }), md = C.modeSet(j, 'research'), bogus = C.modeSet(j, 'nope');
       const sv = new Mem(); sv.setItem('jfx', 'ultra'); sv.setItem('olympus.sfx', JSON.stringify({ v: 0.8, m: false }));
       C.saverSet(sv, true); const on = [sv.getItem('jfx'), sv.getItem('oly.intro'), JSON.parse(sv.getItem('olympus.sfx')).m, C.saverOn(sv)];
       C.saverSet(sv, false); const off = [sv.getItem('jfx'), sv.getItem('oly.intro'), JSON.parse(sv.getItem('olympus.sfx')).m, JSON.parse(sv.getItem('olympus.sfx')).v, C.saverOn(sv)];
@@ -274,15 +274,14 @@ def part_c():
             check("c. sound volume is saved in olympus.sfx", abs(json.loads(p.evaluate("localStorage.getItem('olympus.sfx')"))["v"] - 0.6) < 0.01)
             # ---- Jarvis
             p.click("#t-jarvis")
-            p.click("#engSeg [data-v=phone]")
             p.click("#modeSeg [data-v=life]")
             p.uncheck("#aQuiet")
-            check("c. Jarvis: voice engine, default mode and quiet hours are written in the keys Jarvis reads", json.loads(p.evaluate("localStorage.getItem('jarvis.voiceEngine')"))["mode"] == "phone"
+            check("c. Jarvis: a link to the voice page; default mode and quiet hours are written in the keys Jarvis reads", p.get_attribute("#openVoice", "href") == "../jarvis/voice.html"
                   and p.evaluate("localStorage.getItem('jarvis.mode')") == "life" and json.loads(p.evaluate("localStorage.getItem('jarvis.alerts.v1')"))["quiet"] is False and p.is_disabled("#aFrom"))
             body = p.inner_text("#p-jarvis")
             check("c. brain key: only SAVED and the provider name, never a key; no link into the old JARVIS screen (owner 12-18); Obsidian: CONNECTED + repo, never the token",
                   "SAVED" in p.inner_text("#brainSt") and "Groq" in p.inner_text("#brainNote") and "CONNECTED" in p.inner_text("#vaultSt") and "me/vault" in body
-                  and "SECRET" not in p.content() and p.locator("#keyBtn").count() == 0 and p.locator("#p-jarvis a[href*='jarvis/']").count() == 0)
+                  and "SECRET" not in p.content() and p.locator("#keyBtn").count() == 0 and p.locator("#p-jarvis a[href*='jarvis/']:not([href$='voice.html'])").count() == 0)
             # ---- Data
             p.click("#t-data")
             p.wait_for_selector("#appList li")

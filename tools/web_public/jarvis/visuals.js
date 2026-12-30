@@ -6,7 +6,7 @@
  *   followUps(question, reply) -> up to 3 next questions JARVIS can answer
  *   createVisuals(sources) -> { visualFor, followUps, show(topic, kind) }        createVisualsPack(sources) -> the AI's show_visual tool
  *   toFigure(visual) -> what renaissance/jarvis-mind.js draws today ({ kind: 'ring' | 'bars' | 'text' }), or null
- *   draw(canvas, visual, { theme: 'dark' | 'light', width? }) -> { w, h, text }  the 2D picture; layout(visual, width) = the same as plain marks
+ *   draw(canvas, visual, { theme: 'dark' | 'light' | 'jarvis', width? }) -> { w, h, text }  the 2D picture; layout(visual, width) = the same as plain marks
  *   describe(visual) -> the same numbers as one plain sentence (screen readers, the AI)
  *   visual.data.holo = { kind, data }: a richer shape for the same numbers (tower, map, net, surface, funnel, candles, timeline; jarvis/viz/holo.js draws it).
  *     Safe to ignore: kind + data are always whole by themselves, so an older drawer shows its own picture.
@@ -490,6 +490,7 @@ export function toFigure(v) {
 /* ice blue + violet, both themes checked for colour-blind eyes and contrast (tests/test_jarvis_visuals.mjs keeps the contrast honest) */
 export const THEMES = {
   dark: { ink: '#eef0f3', dim: '#a3a9b3', line: '#2a2e36', track: '#1b2836', ice: '#3ea5e8', violet: '#7a55ee', gray: '#59606c', bg: '#0b0c10', on: '#ffffff', onIce: '#0b0c10' },
+  jarvis: { ink: '#f1edfb', dim: '#a298be', line: '#2b1c4a', track: '#241740', ice: '#c58bff', violet: '#7c3aed', gray: '#5d5478', bg: '#0a0613', on: '#ffffff', onIce: '#14041f' },      // his violet light on black (2026-12-30)
   light: { ink: '#121417', dim: '#545a62', line: '#dfe2e8', track: '#d8e8f3', ice: '#0a86cc', violet: '#5c2cc0', gray: '#8b929e', bg: '#ffffff', on: '#ffffff', onIce: '#0b0c10' },
 };
 const FONT = (s, w) => `${w || 400} ${s}px system-ui,-apple-system,"Segoe UI",sans-serif`;
@@ -569,7 +570,7 @@ export function layout(v, width, measure) {
 /** paints it: the canvas gets its height (CSS + pixels) from the picture. No background is painted, so it sits on any card. */
 export function draw(canvas, visual, opts) {
   const o = obj(opts), g = canvas && canvas.getContext ? canvas.getContext('2d') : null; if (!g) return null;
-  const C = THEMES[o.theme === 'light' ? 'light' : 'dark'], width = num(o.width) || canvas.clientWidth || 360, dpr = num(o.dpr) || (typeof devicePixelRatio === 'number' ? Math.min(3, Math.max(1, devicePixelRatio)) : 2);
+  const C = THEMES[o.theme] || THEMES.dark, width = num(o.width) || canvas.clientWidth || 360, dpr = num(o.dpr) || (typeof devicePixelRatio === 'number' ? Math.min(3, Math.max(1, devicePixelRatio)) : 2);
   const L = layout(visual, width, (t, s, b) => { g.font = FONT(s, b); return g.measureText(String(t)).width; }); if (!L) return null;
   canvas.width = Math.round(L.w * dpr); canvas.height = Math.round(L.h * dpr); if (canvas.style) { canvas.style.width = L.w + 'px'; canvas.style.height = L.h + 'px'; } g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, L.w, L.h); g.lineCap = g.lineJoin = 'round'; g.textBaseline = 'alphabetic';
   for (const m of L.marks) {

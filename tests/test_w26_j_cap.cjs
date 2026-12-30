@@ -1,6 +1,6 @@
 // A whole day with JARVIS (wave 12-26, the JARVIS group's end-to-end test): the real page in a real browser, no key, no outside network.
 //   node tests/test_w26_j_cap.cjs [--show] [--strict]     --show prints every answer; --strict = "want" lines count too
-// Two parts side by side: the phone (one long talk through the page's own field) and the computer (super.html). Numbers are read from the site's files here, never typed in.
+// Two parts side by side: the phone (one long talk through the page's own field) and the computer (the same page, 1440 wide). Numbers are read from the site's files here, never typed in.
 // must = red when wrong. want = something he would like better; printed, red only with --strict.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), SHOW = process.argv.includes('--show'), STRICT = process.argv.includes('--strict');
@@ -67,8 +67,8 @@ async function phone(b, base) {
   ok('phone: nothing wider than the screen', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'wide'); await p.context().close();
 }
 async function desk(b, base) {
-  const p = await page(b, base, 'renaissance/super.html?nointro=1', false); const g = await p.$('#gate'); if (g && await g.isVisible()) await g.click(); await p.waitForTimeout(1200);
-  const all = async (q) => { await p.fill('#q', q); await p.press('#q', 'Enter'); await p.waitForFunction((q2) => { const a = document.getElementById('a0'), l = document.getElementById('live'), h = document.getElementById('q0'); return h && h.textContent.toLowerCase().includes(q2.toLowerCase()) && ((l && l.textContent.length > 3) || (a && a.textContent.length > 3)); }, q); await p.waitForTimeout(1500); return p.evaluate(() => document.getElementById('live').textContent + '\n' + document.getElementById('a0').textContent); };
+  const p = await page(b, base, 'renaissance/more.html?nointro=1', false); await p.waitForFunction(() => window.JARVIS_SMART && window.JARVIS_SMART.status().brain !== 'loading' && window.JHOME && window.JHOME.room, null, { timeout: 30000 });
+  const all = async (q) => { await p.fill('#q', q); await p.press('#q', 'Enter'); await p.waitForFunction((q2) => document.getElementById('ans').dataset.busy === '0' && document.getElementById('ansq').textContent.toLowerCase() === q2.toLowerCase(), q, { timeout: 30000 }); await p.waitForTimeout(500); return p.evaluate(() => document.getElementById('ansa').innerText); };
   for (const [q, good, never] of [['how are my accounts', /\$[\d,]+/, DODGE], ['how far is atlas from getting paid', /\$[\d,]+/, NOFUND], ['why is trading off', /(paused|off) until|paused/i, DODGE], ['compare my accounts', /room/i, DODGE]]) {
     const a = await all(q); if (SHOW) console.log(`\ncomputer: ${q}\n   ${a.replace(/\n+/g, ' | ').slice(0, 300)}`); ok('computer: ' + q, good.test(a) && !never.test(a) && !ORDERS.test(a) && !HIDDEN.test(a), a); }
   ok('computer: no errors', !p.errs.length, p.errs.join(' ; ')); ok('computer: nothing wider than the screen', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'wide'); await p.context().close();

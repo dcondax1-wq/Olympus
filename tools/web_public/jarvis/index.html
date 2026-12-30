@@ -28,7 +28,7 @@
   sessionStorage.setItem('olympus.home.v1', '1'); location.replace('../renaissance/home.html');
 } catch (e) { /* stay */ } })();</script>
 <script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p4';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it -->
-<script src="../renaissance/theme.js?v=19"></script><!-- the light / dark switch (owner 2026-12-17): ONE choice for the whole app (localStorage 'ren.theme'), on <html data-scheme> before the first paint (parser-blocking, before every stylesheet); JARVIS keeps its own data-theme (data-theme-own). After the launch guard (the first script: tests.test_home_six) and the perf.js loader (before the first external script: tests.test_oly_perf) -->
+<script src="../renaissance/theme.js?v=20"></script><!-- the light / dark switch (owner 2026-12-17): ONE choice for the whole app (localStorage 'ren.theme'), on <html data-scheme> before the first paint (parser-blocking, before every stylesheet); JARVIS keeps its own data-theme (data-theme-own). After the launch guard (the first script: tests.test_home_six) and the perf.js loader (before the first external script: tests.test_oly_perf) -->
 <title>Jarvis</title>
 <meta name="description" content="J.A.R.V.I.S.: your assistant and the home screen for all your projects. Switch between Jarvis and Zenith in one tap, plus the Planner, Kalshi and the rest.">
 <meta name="theme-color" content="#000000">
@@ -134,7 +134,7 @@ window.addEventListener('error', function (e) {
   if (!window.__jarvisErr) window.__jarvisErr = String(e.message || 'Script error') + (e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : '');
 }, true);
 </script>
-<link rel="stylesheet" id="jcss" href="jarvis.css?v=j30">
+<link rel="stylesheet" id="jcss" href="jarvis.css?v=j31">
 <link rel="stylesheet" id="jhome" href="home3d.css?v=h6">
 <link rel="stylesheet" id="jsheets" href="sheets.css?v=s3" media="print" onload="this.media='all'"><!-- f2-budget: the sheets + toasts (tap / event only): not render-blocking -->
 <!-- JARVIS FX (day-jarvis 2026-11-20, owner: "3D, effects, no gold"): after the first paint, never holding the start -->
@@ -1350,16 +1350,9 @@ html[data-scheme="light"] .bgfx > .jposter { display: none; }                 /*
 <div class="sheet" id="voice" hidden role="dialog" aria-modal="true" aria-labelledby="voiceT">
   <div class="sheet-in">
     <h2 id="voiceT">Voice</h2>
-    <!-- the one setting (2026-11-18, owner: "it should sound like a person"; Male, British): neural-voice.js -->
-    <div class="seg3" id="vPick" role="group" aria-label="Jarvis's voice" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-vpick="ai" aria-pressed="false">AI voice (George)</button><button type="button" data-vpick="phone" aria-pressed="false">iPhone voice</button><button type="button" data-vpick="off" aria-pressed="false">Off</button></div>
-    <p class="note" id="vNote" role="status" aria-live="polite"></p>
-    <progress id="vProg" max="100" value="0" hidden style="width:100%"></progress>
+    <p class="note"><a href="voice.html">Hear the voices, pick one, set the speed and the microphone</a></p>
     <label class="row-t"><span>Hold to talk<small>Hold the mic to talk, let go to send</small></span><input type="checkbox" id="vHold"></label>
     <label>Talk style<select id="vStyle"><option value="short">Short: straight to the point</option><option value="chatty">Chatty: like a friend</option></select></label>
-    <details id="vPhoneTip"><summary>Make the iPhone voice sound better (free)</summary>
-      <ol class="note" style="margin:6px 0 0;padding-left:20px"><li>Open the iPhone's <b>Settings</b> app.</li><li><b>Accessibility → Spoken Content → Voices → English</b> (on iOS 26 it may be called <b>Read &amp; Speak</b>).</li><li>Under <b>United Kingdom</b> pick a man (<b>Daniel</b>, <b>Arthur</b> or <b>Jamie</b>) and download its <b>Enhanced</b> or <b>Premium</b> version (free).</li><li>Come back and tap the button below.</li></ol>
-      <div class="sheet-row"><button class="btn ghost" type="button" id="vPremCheck">I did it: check again</button></div>
-      <p class="note" id="vPremNote"></p></details>
     <div class="sheet-row"><button class="btn ghost" type="button" id="vTest">Test voice</button><button class="btn solid" type="button" id="vX">Done</button></div>
   </div>
 </div>
@@ -1432,7 +1425,6 @@ html[data-scheme="light"] .bgfx > .jposter { display: none; }                 /*
 //   apps.js         listApps / addApp / removeApp / appStatus / cachedStatus / renderCard / listen / ascendSlot / findAscend
 //                                                           fallback: data.js fallbackApps
 //   zenith-mode.js  mountZenithMode({host, onExit})         fallback: Zenith in a frame
-//   voice-mode.js   createVoiceMode(deps)                   loaded after the start; fallback: none (the mic and the chat stay)
 // Old Jarvis features left out on purpose (PC only): the wake word, the double clap, "look at my screen" and the Kill switch.
 // The CPU / RAM gauges came back (2026-11-02) from the PC's own report (live.json pc_health), with the System view.
 import * as D from './data.js';
@@ -1468,17 +1460,16 @@ function whenQuiet(fn) {
 
 
 // ------------------------------------------------------------------ settings kept on this phone
-let vo = null;                                               // her voice out (voice-out.js): the switch, the iPhone's unlock, speaking
+let vo = null;                                               // his voice: say.js, the one way Olympus speaks
 const S = {
   voice: () => D.LS.get('jarvis.voice', true) !== false,
-  speakOn: () => (vo ? vo.on() : raw('jarvis.speak') !== 'off'),   // her voice: every answer read out loud (default on; voice-out.js)
+  speakOn: () => raw('jarvis.speak') !== 'off',   // every answer read out loud (default on)
   hold: () => D.LS.get('jarvis.hold', true) !== false,
   sound: () => D.LS.get('jarvis.sound', false) === true,
   hideMoney: () => raw('jarvis.hide') === '1',              // the brain's own "hide my balance" switch (brain.js HIDE_KEY)
   muted: () => !S.speakOn(),
   tilt: () => raw('jp3dtilt') === '1',
   calm: () => D.LS.get('jarvis.calm', false) === true,     // the 3D core follows the iPhone's reduce-motion switch (off: it always moves)
-  vcfg: () => Object.assign({ rate: 1.0, pitch: 1.0, voice: '' }, D.LS.get('jarvis.voiceCfg', {}) || {}),
 };
 const THEMES = [
   ['agora', 'Default', 'Renaissance graphite, silver', '#d6dae0', '#2a2d31'],
@@ -1527,55 +1518,9 @@ let jAns = null;
 // saved / synced), so "what's on today" says the same day whichever of answers.js and the brain answers
 const answersOf = async (ms) => { const am = mods.answers || (await within(ready.answers, ms || 2500)); return am ? (jAns || (jAns = am.createAnswers({ plannerDay: () => D.plannerDay() }))) : null; };
 ready.assist = load('assist', './assist-ui.js', (m) => typeof m.mountObsidianSheet === 'function').then((m) => { assist = m; return m; });
-// the voice (tts.js) and the personal assistant (assistant.js), 2026-11-03: each optional (absent = the old voice, the brain alone)
-let tts = null, assistant = null;
-ready.tts = load('tts', './tts.js', (m) => typeof m.createSpeaker === 'function').then((m) => { tts = m; return m; });
-// his voice (2026-11-18, owner: "it sounds like a bot, it should sound like a person"; Male, British): the AI voice George on the phone
-// (neural-voice.js + its worker: Kokoro, downloaded once on first use, about 117 MB, with a progress line) and the words a person says
-// (speech-text.js: "-$113" -> "minus a hundred and thirteen dollars"). One setting: AI voice (George) / iPhone voice / Off. Until the
-// AI voice is ready, if it fails, or for a long answer on a slow phone, the iPhone's best British male voice speaks (tts.js): never
-// silence. Both optional: absent = the iPhone voice, the old cleaned text.
-let nv = null, nvMod = null, nvPlayer = null, nvLine = null, spx = null, lastEngine = '';
-const voiceTest = () => (D.LS.get('jarvis.voiceEngine', {}) || {}).prosody === false;     // tests: the base chunker on the original words
-ready.speech = load('speech', './speech-text.js', (m) => typeof m.createSpeechText === 'function').then((m) => { spx = m ? safe(() => m.createSpeechText(), null) : null; return spx; });
-ready.nv = load('nv', './neural-voice.js', (m) => typeof m.createNeuralVoice === 'function').then((m) => {
-  if (!m) return null;
-  nvMod = m;
-  safe(() => m.migrate());
-  nvPlayer = safe(() => m.createPlayer(), null);
-  nvLine = safe(() => m.createStatusLine(document), null);
-  nv = safe(() => m.createNeuralVoice({ onProgress: nvProgress, onState: nvState }), null);
-  bootDone.then(() => setTimeout(nvEarly, 2500));                  // downloaded before: load it into the worker while he looks around
-  return nv;
-});
-const voicePick = () => (nvMod ? nvMod.voiceMode() : (S.speakOn() ? 'phone' : 'off'));
-// first use: the AI voice is picked and Jarvis wants to talk (or he picked it): start the one-time download / the load
-function nvSoon(force) { if (nv && voicePick() === 'ai' && !nv.ready() && nv.state() !== 'loading') safe(() => nv.start(!!force)); }
-function nvEarly() { if (nv && voicePick() === 'ai' && nv.downloadedBefore()) nvSoon(); }
-let nvShown = false;
-function nvProgress(p) {                                 // the progress line while it downloads; a short "ready" when done
-  if (!nvLine || !p) return;
-  if (p.state === 'loading' && !(nv && nv.downloadedBefore())) { nvShown = true; nvLine.show(p.line); }
-  else if (p.state === 'ready' && nvShown) { nvShown = false; nvLine.show("Jarvis's AI voice is ready."); nvLine.hide(3000); }
-  if (!$('#voice').hidden) safe(renderVoiceNote);
-}
-function nvState(st) {                                  // it could not start: said once on the pill (never in the way of a tap), the iPhone voice talks
-  if (st === 'failed' && nvLine && voicePick() === 'ai') {
-    nvShown = false;
-    nvLine.show(nv && nv.downloadedBefore() ? "The AI voice couldn't start this time. The iPhone voice is talking." : "Couldn't get Jarvis's AI voice right now (no connection?). The iPhone voice is talking.");
-    nvLine.hide(5000);
-  }
-  if (!$('#voice').hidden) safe(renderVoiceNote);
-}
-function voiceFellBack(e, id) { if (id === 'kokoro') lastEngine = 'phone'; }     // a late or failed piece: the iPhone voice said the rest (no toast)
-ready.voiceout = load('voiceout', './voice-out.js', (m) => typeof m.createVoiceOut === 'function').then((m) => {
-  if (m) vo = safe(() => m.createVoiceOut({ cfg: S.vcfg, cloud: cloudVoice, micBusy: () => !!rec || !!(vm && vm.isOpen()),
-    prosody: () => (voiceTest() ? null : spx), player: () => nvPlayer, unlock: () => { if (nvPlayer) nvPlayer.unlock(); },
-    onFallback: voiceFellBack, onEngine: (id) => { lastEngine = id || ''; },
-    onSpeaking: onVoice, onWord: () => { wordKick = 1; }, onPending: (t) => { root.dataset.vpending = t ? '1' : ''; } }), null);
-  renderSpk();
-  return vo;
-});
+// his voice (say.js) and the personal assistant (assistant.js): each optional (absent = the words on the screen, the brain alone)
+let assistant = null;
+ready.voiceout = load('voiceout', './say.js', (m) => typeof m.say === 'function').then((m) => { vo = m; renderSpk(); return m; });
 ready.assistant = load('assistant', './assistant.js', (m) => typeof m.createAssistant === 'function')
   .then((m) => { if (m) { assistant = safe(() => m.createAssistant(), null); if (assistant) brainDeps.assistant = assistant; } return assistant; });
 // the tools (tools.js, 2026-11-03): smart mode's function calls, and the no-key weather / Wikipedia / units / time zones. The
@@ -1600,7 +1545,7 @@ ready.modes = load('modes', './modes.js', (m) => typeof m.createModes === 'funct
 let botsI = null, botsUI = null;
 ready.bots = load('bots', './bots.js', (m) => typeof m.createBots === 'function').then((m) => {
   if (m) botsI = safe(() => m.createBots({ speak: (t) => speak(t, false), hidden: () => S.hideMoney(),
-    busy: () => state !== 'idle' || listening || speaking || !!rec || !!(vm && vm.isOpen()),
+    busy: () => state !== 'idle' || listening || speaking || !!rec,
     onEvent: (e) => toast(e.text, e.kind === 'plan' || e.kind === 'recap' ? e.kind[0].toUpperCase() + e.kind.slice(1) : 'Bot alert'),
     onCard: (c) => toast(c.lines[0] || c.title, c.title) }), null);
   if (botsI) brainDeps.bots = botsI;
@@ -1642,7 +1587,7 @@ function botsHeld() {
 let kbI = null, kbLoaded = 0;
 ready.kbrain = load('kbrain', './kalshi-brain.js', (m) => typeof m.createKalshiBrain === 'function').then((m) => {
   if (m) kbI = safe(() => m.createKalshiBrain({ speak: (t) => speak(t, false), hidden: () => S.hideMoney(),
-    busy: () => state !== 'idle' || listening || speaking || !!rec || !!(vm && vm.isOpen()), onEvent: (e) => toast(e.text, 'KALSHI ALERT') }), null);
+    busy: () => state !== 'idle' || listening || speaking || !!rec, onEvent: (e) => toast(e.text, 'KALSHI ALERT') }), null);
   if (kbI) { brainDeps.kalshiBrain = kbI; kbLoad().then(() => setTimeout(kbTick, 2500)); }
   return kbI;
 });
@@ -1700,14 +1645,6 @@ function openKeySetup(provider) {
   if (!keyUI && assist && typeof assist.mountKeySetup === 'function') keyUI = safe(() => assist.mountKeySetup({ brain: () => brain, toast, onSaved: () => { renderBrainPanel(); renderMore(); } }), null);
   if (keyUI) keyUI.open(provider); else openSettings();
 }
-const cloudVoice = (ctx) => {                           // the AI voice when it is picked and ready, else null = the iPhone voice says it
-  if (!nv || voicePick() !== 'ai') return null;
-  if (!nv.ready()) { nvSoon(); return null; }            // first use: the one-time download starts; this answer is said by the iPhone
-  return safe(() => nv.descriptor(ctx), null);
-};
-// voice mode (voice-mode.js, 2026-11-03): the full-screen conversation. Loaded after the start (never part of it), or at first use.
-let vmP = null, vm = null;
-const voiceMod = () => vmP || (vmP = load('voice', './voice-mode.js', (m) => typeof m.createVoiceMode === 'function'));
 function openObsidian() { closeSheets(); closeMore(); if (!obsUI && assist && vault) obsUI = safe(() => assist.mountObsidianSheet({ vault, toast }), null); if (obsUI) obsUI.open(); else toast('The Obsidian part is still loading. Try again in a second.', 'OBSIDIAN'); }
 
 // ------------------------------------------------------------------ theme, effects level, sounds
@@ -1964,7 +1901,6 @@ function show(id, opts = {}) {
     return;
   }
   const seq = ++showSeq, was = active;
-  if (a.id !== 'home' && vm && vm.isOpen()) vm.close('app');      // another app: voice mode lets the mic go
   active = a.id;
   $('#home').hidden = a.id !== 'home';
   for (const k of Object.keys(frames)) frames[k].hidden = k !== a.id;
@@ -2053,7 +1989,7 @@ const hexMix = (a, b, t) => { const p = (h) => { const m = /^#([0-9a-f]{6})$/i.e
 // light mode: the reactor glows in a dark lens set into the daylight page (jarvis.css .core-slot), in JARVIS blue (the page's own deep blues are too
 // dark to glow there)
 const LIGHT_CORE = { c: '#3aa6ee', c2: '#1a6fb5', c3: '#a8dcff', tint: '#eaf6ff' };
-// voice mode (vm: true) stays the dark theatre in light mode too (jarvis.css): its core keeps the dark look's colours (Classic: classic.css's graphite)
+
 const CLASSIC_CORE = { c: '#7d8083', c2: '#64676a', c3: '#9c9fa2', tint: '#dfe2e5' };
 const coreTheme = (vm) => {
   const tint = window.__jarvisModeTint;
@@ -2708,8 +2644,7 @@ function control(c) {                                  // -> true when the reply
   if (c === 'stop') { hush(); stopListening(); if (handsFree) setHandsFree(false); setState('idle'); return true; }
   if (c === 'obsidian') { setTimeout(openObsidian, 600); return false; }
   if (c === 'ai_setup') { setTimeout(() => openKeySetup(), 600); return false; }
-  if (c === 'voice_mode') { if (!(vm && vm.isOpen())) setTimeout(() => voiceMode(false), 0); return true; }
-  if (c === 'voice_mode_off') return true;              // voice mode closes itself on it (voice-mode.js)
+  if (c === 'voice_mode' || c === 'voice_mode_off') { setHandsFree(c === 'voice_mode'); return true; }
   if (c === 'mute') { setVoiceOn(false); hush(); setState('idle'); return true; }      // the same switch as the dock's speaker
   if (c === 'unmute') { setVoiceOn(true); return false; }
   if (c === 'hide_balance') { setHide(true, false); return false; }
@@ -2845,11 +2780,9 @@ safe(() => {
   if (q) setTimeout(() => ask(q), 400);
 });
 
-// ------------------------------------------------------------------ voice out: her voice (voice-out.js + tts.js; Ava Premium, else Samantha ...)
-// Every answer is read while the dock's speaker is on (default on). The waveform on the core and the bars follow her words;
-// a tap on the core (or the mic) stops her. Without voice-out.js: one plain utterance, the phone's default voice.
-const voices = () => (vo ? vo.voices() : safe(() => speechSynthesis.getVoices() || [], []));
-const pickVoice = () => (vo ? vo.voice() : null);
+// ------------------------------------------------------------------ voice out: his voice (say.js)
+// Every answer is read while the dock's speaker is on (default on). The waveform on the core and the bars follow his words;
+// a tap on the core (or the mic) stops him.
 let lvlT = 0, wordKick = 0;
 function levelPulse(on) {                               // the voice bars, the core's waveform and level while Jarvis listens or speaks
   clearInterval(lvlT);
@@ -2865,7 +2798,7 @@ function levelPulse(on) {                               // the voice bars, the c
     setLevel(Math.min(1, sum / bars.length / 16));
   }, 90);
 }
-function onVoice(on) {                                  // voice-out.js: she started / stopped talking
+function onVoice(on) {                                  // he started / stopped talking
   speaking = !!on;
   if (on) { setState('speaking'); levelPulse(true); return; }
   levelPulse(false);
@@ -2873,25 +2806,13 @@ function onVoice(on) {                                  // voice-out.js: she sta
 }
 function speak(text, fromVoice) {
   const again = () => { if (handsFree && fromVoice) setTimeout(() => listen('hf'), 350); };
-  if (vo) {
-    const r = vo.speak(String(text), { onend: again });
-    if (r !== 'spoken' && state !== 'listening') setState('idle');
-    if (r === 'off' || r === 'hidden' || r === 'none') again();
-    return r;
-  }
-  if (!S.speakOn() || !('speechSynthesis' in window)) { setState('idle'); return 'off'; }
-  try {
-    const u = new SpeechSynthesisUtterance(String(text).replace(/\n/g, '. '));
-    const bv = tts ? safe(() => tts.bestVoice(speechSynthesis.getVoices())) : null;     // the best British man the phone has
-    if (bv) u.voice = bv;
-    u.lang = bv ? bv.lang : 'en-GB';
-    u.onend = u.onerror = () => { onVoice(false); again(); };
-    window.__jarvisUtter = u;                           // referenced until it ends (a collected utterance loses its events)
-    speechSynthesis.cancel(); onVoice(true); speechSynthesis.speak(u);
-    return 'spoken';
-  } catch (_) { onVoice(false); return 'none'; }
+  if (!vo || !S.speakOn()) { setState('idle'); again(); return 'off'; }
+  spokenAt = Date.now(); vo.say(String(text), { onstart: () => onVoice(true), onword: () => { wordKick = 1; }, onend: (r) => { onVoice(false); if (r.why === 'end') again(); } });
+  return 'spoken';
 }
-function hush() { if (vo) vo.stop(); else safe(() => speechSynthesis.cancel()); speaking = false; levelPulse(false); }
+let spokenAt = 0;
+addEventListener('pointerdown', () => { if (vo) vo.unlock(); }, { capture: true, passive: true });
+function hush() { if (vo) vo.stop(); speaking = false; levelPulse(false); }
 // the dock's speaker: her voice on / off, kept on this phone (turning it on says so: the tap also unlocks the iPhone's voice)
 function renderSpk() {
   const on = S.speakOn(), b = $('#spk');
@@ -2900,9 +2821,8 @@ function renderSpk() {
   root.dataset.speak = on ? 'on' : 'off';
 }
 function setVoiceOn(on, tell) {
-  if (vo) vo.setOn(on); else { rawSet('jarvis.speak', on ? 'on' : 'off'); rawSet('jarvis.mute', on ? 'false' : 'true'); if (!on) hush(); }
+  rawSet('jarvis.speak', on ? 'on' : 'off'); if (!on) hush();
   renderSpk();
-  if (!$('#voice').hidden) safe(renderVoiceNote);
   if (!tell) return;
   toast(on ? 'Voice on: I read every answer out loud.' : 'Voice off: answers stay on screen.', 'VOICE');
   if (on) speak('Voice on.', false);
@@ -2926,7 +2846,6 @@ function listen(mode) {                                 // mode: tap | hold | hf
   if (!S.voice() || active !== 'home' || !visible()) return;
   if (rec) return;
   hush();
-  if (vo) vo.session('auto');                           // iOS: the 'playback' session she speaks in cannot record
   heard = '';
   try {
     rec = new SR(); rec.lang = 'en-US'; rec.maxAlternatives = 1; rec.continuous = mode === 'hold'; rec.interimResults = mode === 'hold';
@@ -2953,67 +2872,23 @@ function setHandsFree(on) {
 }
 $('#hf').addEventListener('click', () => setHandsFree(!handsFree));
 $('#vset').addEventListener('click', () => openVoice());
-// tap = one question; hold the big mic (0.45 s) = voice mode; hold the dock's mic (0.35 s) = push-to-talk until let go
+// tap = one question; hold it (0.35 s) = push-to-talk until let go
 for (const id of ['#bigmic', '#mic']) {
-  const b = $(id), big = id === '#bigmic';
+  const b = $(id);
   let holdT = 0, held = false;
   b.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
     held = false;
-    if (big) { holdT = setTimeout(() => { held = true; stopListening(); voiceMode(false); }, 450); return; }
     if (!S.hold() || !SR) return;
     holdT = setTimeout(() => { held = true; stopListening(); listen('hold'); }, 350);
   });
-  const up = () => { clearTimeout(holdT); if (held && rec && !big) safe(() => rec.stop()); };
+  const up = () => { clearTimeout(holdT); if (held && rec) safe(() => rec.stop()); };
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
   b.addEventListener('click', (e) => { e.preventDefault(); if (held) { held = false; return; } if (rec) { stopListening(); return; } if (speaking) { hush(); setState('idle'); return; } listen('tap'); });
   b.addEventListener('contextmenu', (e) => e.preventDefault());
 }
-// voice mode: gesture = opened from a tap (the iPhone lets the mic and the voice start only from one; a hold's release counts)
-async function voiceMode(gesture) {
-  if (!S.voice()) { toast('Voice is off. Turn it on under ⋯ → AI key.', 'VOICE'); return; }
-  if (vm && vm.isOpen()) return;
-  const now = !!mods.voice, m = mods.voice || await within(voiceMod(), 6000);       // loaded already: still inside the tap
-  if (m && !vm) vm = safe(() => m.createVoiceMode(vmDeps()), null);
-  if (!vm) { toast('Voice mode is not available right now. The mic below still works.', 'VOICE'); return; }
-  closeSheets(); closeMore();
-  if (active !== 'home') show('home');
-  vm.open({ gesture: !!gesture && now });
-}
-const reducedMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && (S.calm() || !root.dataset.fxSet);
-function vmVerdict() {                                  // the HUD arc: the bots' verdict, else the brain's one most important thing
-  const v = D.liveView(), vd = (v && v.verdict) || {};
-  if (vd.label) return { text: vd.label, level: vd.level === 'good' || vd.level === 'ok' ? 'ok' : vd.level === 'bad' ? 'bad' : 'warn' };
-  const h = safe(() => (typeof brain.headline === 'function' ? brain.headline() : null));
-  return h && h.text ? { text: h.text, level: h.level } : { text: 'systems loading', level: '' };
-}
-let vmHadCore = false;
-function vmDeps() {
-  return {
-    answer: (t) => answer(t, true).then((x) => x.r),
-    mountCore: (el, o) => {
-      const m = mods.core; if (!m) return null;
-      const opt = { size: o.size, design: coreDesign(), theme: coreTheme(true), effects: root.dataset.fx, adapt: !root.dataset.fxSet };
-      if (!o.reduced) opt.motion = 'always';
-      return m.mountCore(el, opt);
-    },
-    verdict: vmVerdict, greeting: () => D.greeting(), fx: () => root.dataset.fx, reduced: reducedMotion,
-    voiceCfg: () => D.LS.get('jarvis.voiceCfg', null), muted: S.muted, cloudVoice,
-    prosody: () => (voiceTest() ? null : spx), player: () => nvPlayer,
-    voicePick: () => { const m = voicePick(); return nvMod && m !== 'off' ? { mode: m, label: m === 'ai' ? 'George' : 'iPhone', ready: !!(nv && nv.ready()) } : null; },
-    setVoicePick: (m) => setVoicePick(m, false),
-    onOpen: () => {                                     // one core at a time on the phone: the Jarvis screen's waits behind
-      stopListening(); if (handsFree) setHandsFree(false); hush(); setState('idle'); if (vo) vo.session('auto');
-      vmHadCore = !!core;
-      if (core) { safe(() => core.destroy()); core = null; $('#coreSlot').innerHTML = ''; }
-      root.dataset.voiceMode = '1'; logAct('Voice mode');
-    },
-    onClose: () => { delete root.dataset.voiceMode; setState('idle'); if (vmHadCore && mods.core) mountCore3d(); vmHadCore = false; },
-    openApp: (r) => openSoon(r.route && typeof r.open === 'string' ? { id: r.open, route: r.route } : r.open),
-  };
-}
 $('#stage').addEventListener('click', () => {
-  if (speaking && vo && vo.since() < 450) return;      // this tap just started a waiting answer ("TAP TO HEAR"): not a stop
+  if (speaking && Date.now() - spokenAt < 450) return;  // this tap just started the answer: not a stop
   if (speaking) { hush(); setState('idle'); return; } if (rec) { stopListening(); return; } listen('tap');
 });
 // (A11Y 2026-11-20: the stage is no longer a role=button holding other buttons; the real button #stageTap inside it takes Enter / Space and
@@ -3066,7 +2941,7 @@ function checkReminders() {
   for (const r of due) {
     const line = `Reminder: ${r.text}${r.late ? ` (it was due ${new Date(r.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })})` : ''}.`;
     say('j', '⏰ ' + line); toast(line, 'REMINDER'); sfx('listen');
-    if (S.speakOn() && !(vm && vm.isOpen()) && alertsMayTalk()) speak(line, false);
+    if (S.speakOn() && alertsMayTalk()) speak(line, false);
     safe(() => { if ('Notification' in window && Notification.permission === 'granted' && swReg && swReg.showNotification) swReg.showNotification('Jarvis', { body: line, tag: 'jarvis-' + r.id }); });
   }
 }
@@ -3117,7 +2992,7 @@ function paletteItems() {
   if (TH()) for (const t of TH().list()) items.push({ label: `OLYMPUS theme: ${t.name}`, tag: 'look', run: () => setOlyTheme(t.id) });
   for (const c of CORE_DESIGNS) items.push({ label: `Core: ${c[1]}`, tag: 'look', run: () => setCoreDesign(c[0]) });
   for (const l of ['ultra', 'high', 'low', 'off']) items.push({ label: `3D effects: ${l}`, tag: 'look', run: () => setFx(l) });
-  items.push({ label: 'Voice mode · talk full screen', tag: 'voice', run: () => voiceMode(true) }, { label: 'Voice settings', tag: 'voice', run: () => openVoice() }, { label: 'AI key · smart mode', tag: 'brain', run: () => openSettings() }, { label: 'Free AI setup · test a key', tag: 'brain', run: () => openKeySetup() },
+  items.push({ label: 'Voice settings', tag: 'voice', run: () => openVoice() }, { label: 'AI key · smart mode', tag: 'brain', run: () => openSettings() }, { label: 'Free AI setup · test a key', tag: 'brain', run: () => openKeySetup() },
     { label: 'Add a dashboard', tag: 'apps', run: () => openSheet() }, { label: S.hideMoney() ? 'Show balances' : 'Hide balances', tag: 'privacy', run: () => moreKey('hide') },
     { label: 'Hands-free on / off', tag: 'voice', run: () => setHandsFree(!handsFree) }, { label: 'Connect Obsidian · notes', tag: 'notes', run: () => openObsidian() });
   const sug = safe(() => brain.suggestions(), []);
@@ -3320,57 +3195,17 @@ $('#setOlyVol').addEventListener('change', () => { safe(() => { const k = window
 $('#setSound').addEventListener('change', () => { D.LS.set('jarvis.sound', $('#setSound').checked); sfx('tap'); renderMore(); });
 $('#setTilt').addEventListener('change', async () => { await setTilt($('#setTilt').checked); renderLook(); });
 $('#setCalm').addEventListener('change', () => { D.LS.set('jarvis.calm', $('#setCalm').checked); if (core && mods.core) mountCore3d(); });
-// ---- the Voice sheet (2026-11-18): one setting, AI voice (George) / iPhone voice / Off, what it is doing now, hold to talk, talk style
-const READY_ONCE = "One-time download (about 117 MB)";
-const phoneVoiceName = () => { const v = pickVoice(); return v ? (tts && tts.voiceLabel ? tts.voiceLabel(v) : v.name) : "the iPhone's own British voice"; };
-function renderVoiceNote() {
-  const m = voicePick(), el = $('#vNote'), pr = $('#vProg');
-  for (const b of $('#vPick').children) b.setAttribute('aria-pressed', String(b.dataset.vpick === m));
-  let t = '', pct = -1;
-  if (m === 'off') t = 'Off: answers stay on the screen, nothing is said out loud.';
-  else if (m === 'phone') t = 'iPhone voice: ' + phoneVoiceName() + '.';
-  else if (!nv) t = 'The AI voice is loading. Until then: ' + phoneVoiceName() + '.';
-  else {
-    const st = nv.state(), p = nv.progress(), x = nv.stats();
-    if (st === 'ready') t = "AI voice (George) is ready: made on this phone, nothing is sent anywhere." + (x.rtf > 1.1 ? " This phone makes it slower than he talks, so long answers use the iPhone voice." : '');
-    else if (st === 'loading') { t = nv.downloadedBefore() ? 'Loading the AI voice from this phone…' : p.line + '. Keep Jarvis open; until then the iPhone voice talks.'; pct = nv.downloadedBefore() ? -1 : p.pct; }
-    else if (st === 'failed' || st === 'unsupported') t = "The AI voice can't run here (" + String(nv.error() || 'unknown').slice(0, 90) + '). Jarvis uses ' + phoneVoiceName() + '.';
-    else t = nv.downloadedBefore() ? 'AI voice (George): on this phone, it starts with the next answer.' : READY_ONCE + ', the first time he talks. Until then: ' + phoneVoiceName() + '.';
-  }
-  el.textContent = t + (m === 'off' ? '' : ' No sound? Turn the Ring / Silent switch to ring and the volume up.');
-  pr.hidden = pct < 0; if (pct >= 0) pr.value = pct;
-}
+// ---- the Voice sheet: a link to the voice page, hold to talk, talk style
 function openVoice() {
   closeSheets(); closeMore();
   $('#vStyle').value = assistant ? assistant.settings().style : 'short';
   $('#vHold').checked = S.hold();
-  renderVoiceNote();
   $('#voice').hidden = false;
 }
-// the one setting; tell = say it (inside the tap: the iPhone's unlock)
-function setVoicePick(m, tell) {
-  if (['ai', 'phone', 'off'].indexOf(m) < 0) return;
-  if (m === 'off') setVoiceOn(false, false);
-  else { if (nvMod) nvMod.setVoiceMode(undefined, m); else rawSet('jarvis.speak', 'on'); if (!S.speakOn()) setVoiceOn(true, false); }
-  if (vo) vo.stop();
-  if (m === 'ai') nvSoon(true);                          // he picked it: try now, even after a failure
-  renderSpk(); safe(renderVoiceNote); renderMore();
-  if (tell && m !== 'off') speak(m === 'ai' ? (nv && nv.ready() ? "This is George, Jarvis's AI voice." : "George, the AI voice, is getting ready. Until then, this is the iPhone voice.") : 'This is the iPhone voice.', false);
-}
-$('#vPick').addEventListener('click', (e) => { const b = e.target.closest('[data-vpick]'); if (b) setVoicePick(b.dataset.vpick, true); });
 $('#vHold').addEventListener('input', () => { D.LS.set('jarvis.hold', $('#vHold').checked); renderMore(); });
 $('#vStyle').addEventListener('change', () => { if (assistant) assistant.setSettings({ style: $('#vStyle').value }); });
-$('#vPremCheck').addEventListener('click', () => {
-  if (vo && typeof vo.reload === 'function') vo.reload();
-  safe(() => speechSynthesis.getVoices());
-  setTimeout(() => { renderVoiceNote(); $('#vPremNote').textContent = 'The iPhone voice is now ' + phoneVoiceName() + '.'; }, 400);
-});
 // Test voice: one natural sentence, inside the tap (testing turns the voice on)
-$('#vTest').addEventListener('click', () => {
-  if (!S.speakOn()) setVoicePick(nvMod ? (jsonMode() === 'phone' ? 'phone' : 'ai') : 'phone', false);
-  speak("Hi, I'm Jarvis, and this is how I'll sound when I read your answers out loud.", false);
-});
-const jsonMode = () => ((D.LS.get('jarvis.voiceEngine', {}) || {}).mode === 'phone' ? 'phone' : 'ai');
+$('#vTest').addEventListener('click', () => { if (!S.speakOn()) setVoiceOn(true, false); speak('This is my voice now.', false); });
 $('#vX').addEventListener('click', () => { $('#voice').hidden = true; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheets(); closeMore(); } });
 
@@ -3583,7 +3418,7 @@ const ICO = {
   look: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
 };
 const QA = () => [
-  ['voice', 'Voice mode', () => voiceMode(true)],
+  ['voice', 'Voice', () => openVoice()],
   ['brief', 'Briefing', () => briefing()], ['system', 'System', () => showSystem()], ['zenith', 'NQ bot', () => show('zenith')],
   ['planner', 'Planner', () => show('planner')], ['kalshi', 'Kalshi', () => show('kalshi')], ['search', 'Search', () => openPalette()],
   ['hide', S.hideMoney() ? 'Show $' : 'Hide $', () => { moreKey('hide'); setTimeout(() => safe(renderQA), 60); }], ['look', 'Look', () => openLook()],
@@ -3904,13 +3739,11 @@ safe(() => {
   new MutationObserver(later).observe(document.body, { childList: true });
 });
 window.__jarvis = { show, ask, facts: D.getFacts, refresh: () => Promise.resolve(D.refresh({ maxAge: 0 })).then(() => { greet(); safe(renderNext); }, () => null), active: () => active, setTheme, setOlyTheme, setFx, state: () => state, core: () => (core && typeof core.stats === 'function' ? safe(() => core.stats()) : null),
-  voiceMode: (g) => voiceMode(!!g), vm: () => (vm ? vm.stats() : null), closeVoiceMode: () => { if (vm) vm.close('test'); },
   voice: () => (vo ? vo.stats() : null), talk: (t) => speak(String(t || ''), false),   // for tests and the console; read-only
-  aiVoice: () => (nv ? Object.assign(nv.stats(), { pick: voicePick(), engine: lastEngine, line: nvLine ? nvLine.text() : '' }) : null),
   // for briefing.js (the morning briefing): what the rules think from, the one thing to do, and a quiet way to say a line
   digest: () => safe(() => { if (typeof brain.headline === 'function') brain.headline(); return typeof brain.digest === 'function' ? brain.digest() : null; }, null),
   think: () => Promise.resolve(safe(() => (typeof brain.think === 'function' ? brain.think('auto', { smart: false }) : null), null)).catch(() => null),
-  speakOn: () => S.speakOn(), busy: () => state !== 'idle' || listening || speaking || !!(vm && vm.isOpen()), hidden: () => S.hideMoney() };
+  speakOn: () => S.speakOn(), busy: () => state !== 'idle' || listening || speaking, hidden: () => S.hideMoney() };
 if ('serviceWorker' in navigator) {
   // a tapped Zenith notification while Jarvis runs (Zenith's sw.js v50: {type: 'open', app: 'zenith', hash}): Zenith mode at
   // that page, from the start (once Zenith mode is mounted it hears the message itself and calls onWantShow)

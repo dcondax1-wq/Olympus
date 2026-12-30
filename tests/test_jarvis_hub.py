@@ -281,7 +281,7 @@ def part_a():
           and "background:#000" in sw and "location.reload()" in sw)
     check("a. worker v14: data.js, jarvis.css, the fonts, every separate part, switcher.js, the new brain's obsidian.js / memory.js / "
           "assist-ui.js and voice-mode.js in SHELL, each saved on its own (a missing part is skipped)",
-          bool(re.search(r"const CACHE = 'jarvis-v\d+';", sw)) and all(f"'./{f}'" in sw for f in ("data.js", "switcher.js", "obsidian.js", "memory.js", "assist-ui.js", "voice-mode.js", "tools.js", "voice-out.js") + PARTS + FONTS)
+          bool(re.search(r"const CACHE = 'jarvis-v\d+';", sw)) and all(f"'./{f}'" in sw for f in ("data.js", "switcher.js", "obsidian.js", "memory.js", "assist-ui.js", "voice-mode.js", "tools.js", "say.js") + PARTS + FONTS)
           and f"'./{JCSS}'" in sw and "SHELL.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => null))" in sw)
     shell = re.search(r"const SHELL = \[([^\]]*)\]", sw)
     shell_files = re.findall(r"'\./([^'?]+)", shell.group(1)) if shell else []
@@ -347,6 +347,7 @@ def part_a():
           len(keys) == 13 and "obsidian" in keys and not set(keys) & {"wake", "clap", "screen", "kill"}, keys)
 
 
+from tests.humming import hum  # noqa: E402
 from tests import browser_kit as BK  # noqa: E402  (shared launch: one reused browser, load-scaled timeouts, one retry of a flaky wait)
 
 
@@ -382,9 +383,9 @@ def kalshi_feed():
     return {"on": False, "j": kp.clean({**kp.SAMPLE, "t": int(time.time()) - 60})}
 
 
-# the phone's speech, faked: a recognizer that hears window.__utter, and a voice that records what it says
+# the phone's speech, faked: a recognizer that hears window.__utter; the voice is the stand-in of tests/humming.py (window.__said = what it was given)
 FAKE_VOICE = """
-window.__said = []; window.__srStarts = 0;
+window.__srStarts = 0;
 class FakeSR {
   start() { window.__srStarts++; this.t = setTimeout(() => {
     const r = [Object.assign([{ transcript: window.__utter || 'is the market open' }], { isFinal: true })];
@@ -393,7 +394,6 @@ class FakeSR {
   abort() { clearTimeout(this.t); if (this.onend) this.onend(); }
 }
 window.SpeechRecognition = FakeSR; window.webkitSpeechRecognition = FakeSR;
-if (window.speechSynthesis) { speechSynthesis.speak = (u) => { window.__said.push([u.text, u.rate, u.pitch]); setTimeout(() => u.onend && u.onend(), 150); }; speechSynthesis.cancel = () => {}; }
 document.addEventListener('DOMContentLoaded', () => { window.__states = [];
   new MutationObserver(() => { const s = document.documentElement.dataset.state; if (window.__states[window.__states.length - 1] !== s) window.__states.push(s); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-state'] }); });
@@ -411,6 +411,7 @@ def new_page(br, width=390, sw=False, boot=False, voice=False, height=844, news=
         ctx.add_init_script("try { localStorage.setItem('jarvis.seen', JSON.stringify('j9')); } catch (e) {}")
     if voice:
         ctx.add_init_script(FAKE_VOICE)
+        hum(ctx)
     p = ctx.new_page()
     errs = []
     p.on("pageerror", lambda e: errs.append(str(e)))
@@ -1130,14 +1131,14 @@ def run_look(br, url):
     th = p.evaluate("[document.documentElement.dataset.theme, document.documentElement.dataset.jlook || '', getComputedStyle(document.documentElement).getPropertyValue('--c').trim(), !!document.getElementById('bootfx')]")
     check("l. an old saved neon theme is ignored: the default Classic look (its classic.css accent) on the Agora theme from the first paint; no boot screen again in the same launch",
           th[:2] == ["agora", "classic"] and th[2].lower() == JCLASSIC_C and th[3] is False, th)
-    # voice: tap the big mic, Jarvis hears, answers out loud in her voice at its own pace (tts.js: rate 1.0 / pitch 1.0, 2026-11-03), the state word follows
+    # voice: tap the big mic, Jarvis hears, answers out loud (jarvis/say.js), the state word follows
     p.evaluate("window.__utter = 'is the market open'; window.__states = []; window.__said = []")
     p.click("#bigmic")
     p.wait_for_function("window.__said.length > 0", timeout=6000)
     p.wait_for_function("document.documentElement.dataset.state === 'idle'", timeout=4000)
     said, states = p.evaluate("[window.__said, window.__states]")
-    check("l. voice: tap the mic -> LISTENING -> THINKING -> SPEAKING -> STANDBY; the answer is read at the voice's own pace (rate and pitch 1.0 within +-12%; the words by speech-text.js 2026-11-18)",
-          "market" in said[0][0].lower() and abs(said[0][1] - 1.0) < 0.12 and abs(said[0][2] - 1.0) < 0.12
+    check("l. voice: tap the mic -> LISTENING -> THINKING -> SPEAKING -> STANDBY; the answer is read out loud",
+          "market" in " ".join(said).lower()
           and [s for s in states if s in ("listening", "thinking", "speaking", "idle")][:4] == ["listening", "thinking", "speaking", "idle"], (said, states))
     p.click("#hf")
     p.wait_for_function("window.__srStarts >= 3", timeout=8000)

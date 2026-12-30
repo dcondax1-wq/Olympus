@@ -1,21 +1,19 @@
 <!doctype html>
-<html data-ag-nonav data-hs="jarvis" lang="en">
+<html data-ag-nonav data-hs="jarvis" data-look="reactor" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* which JARVIS he sees: the reactor (his October 7 one; opens first since 12-29, owner: "B should appear"), or the command room. ?look=reactor / ?look=room, kept on this device; the switch is in Settings below */
-(function(){var m=/[?&]look=(reactor|room)\b/.exec(location.search),k=m&&m[1];try{if(k)localStorage.setItem("jarvis.look",k);else k=localStorage.getItem("jarvis.look");}catch(e){}if(k!=="room")document.documentElement.dataset.look="reactor";})();</script>
-<script>/* on a computer JARVIS is the supercomputer, full screen (owner 2026-12-25); ?room=1 = this room and its settings; the reactor has its own wide page */
-(function(){try{if(top===self&&document.documentElement.dataset.look!=="reactor"&&matchMedia("(min-width:1021px) and (hover:hover) and (pointer:fine)").matches&&!/[?&]room=1/.test(location.search))location.replace("super.html"+location.search);}catch(e){}})();</script>
+<script>/* one JARVIS (owner 2026-12-29: "It should only be one"): the violet reactor. An old choice on this device or in the address is forgotten */
+(function(){try{if(/^(room|reactor)$/.test(localStorage.getItem("jarvis.look")))localStorage.removeItem("jarvis.look");localStorage.removeItem("jarvis.core");var u=new URL(location.href),n=0;["look","core","room","wall","at"].forEach(function(k){if(u.searchParams.has(k)){u.searchParams.delete(k);n=1;}});if(n)history.replaceState(history.state,"",u.pathname+u.search+u.hash);}catch(e){}})();</script>
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=19"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=20"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
-<script src="fullscreen.js?v=8" defer></script>
+<script src="fullscreen.js?v=9" defer></script>
 <meta name="theme-color" content="#000000">
 <title>JARVIS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,10 +21,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="hs.css?v=6">
-<link rel="stylesheet" href="jarvis-home.css?v=5"><!-- the command room: this page's own rules (owner's pick 12-25, docs/JARVIS_ROOM.md) -->
-<link rel="stylesheet" href="jarvis-reactor.css?v=2"><!-- the reactor look: only when html[data-look=reactor] -->
-<link rel="preload" as="image" href="assets/jarvis-room-still.webp?v=1" fetchpriority="high">
-<link rel="modulepreload" href="../jarvis/chain.js?v=30"><!-- the brain starts loading with the page, not after it -->
+<link rel="stylesheet" href="jarvis-home.css?v=6"><!-- this page's own rules: the places, the dock, the answer, the desk -->
+<link rel="stylesheet" href="jarvis-reactor.css?v=5"><!-- the reactor: the core, the parts round it, his fonts -->
+<link rel="modulepreload" href="../jarvis/chain.js?v=31"><!-- the brain starts loading with the page, not after it -->
 <script>/* the same data file asked for by several parts of this page within 15 seconds is downloaded once (12-26: decisions.json was read 5 times on every open).
    A "?t=" request (must be fresh) only shares another fresh one; a plain request may take the fresh one too, and then leaves a copy for the times with no signal (sw.js keeps plain requests only) */
 (function(){var F=window.fetch,M={};if(!F||!window.Response)return;
@@ -45,8 +42,8 @@
 </head>
 <body class="t-room">
 <script src="intro.js?v=6" data-intro="intros/film.html?f=jarvis" data-intro-id="jarvis"></script><!-- the tab's film (owner 2026-12-25 "I love those new dashboard intros replace all of those"): full screen once per app open; player: intros/film.html -->
-<!-- the room: one canvas behind everything (jarvis-room.js, window.ROOM); the still is what a phone with no 3D keeps -->
-<div class="rm" id="jview" aria-hidden="true"><img src="assets/jarvis-room-still.webp?v=1" alt="" decoding="async" fetchpriority="high"><canvas id="room"></canvas></div>
+<!-- the reactor: one layer behind everything (jarvis-reactor.js, window.ROOM) -->
+<div class="rm" id="jview" aria-hidden="true"><canvas id="room"></canvas></div>
 <div class="rm-shade" aria-hidden="true"></div>
 <main class="hs">
   <section class="jv jvh jhud jcore" id="jhud" data-state="idle" data-mode="home" aria-labelledby="jh">
@@ -99,7 +96,6 @@
           <button type="button" class="rm-chip" data-q="How are my accounts?" data-a="accounts"><b>How are my accounts?</b><small>Balance, room and what is left to pass</small></button>
           <button type="button" class="rm-chip" data-q="How close is ATLAS to payout?" data-a="payout"><b>How close is ATLAS to payout?</b><small>The first one is $250</small></button>
         </div>
-        <a class="rm-chip" id="toSuper" href="super.html"><b>Open the supercomputer</b><small>Full screen. Talk to it</small></a>
       </div>
       <div class="rm-pick" id="pick" role="group" aria-label="Suggestions" hidden></div>
       <p class="vhint" id="vhint" role="status" hidden></p>
@@ -121,7 +117,7 @@
         <div class="card links">
       <a href="../jarvis/coach/index.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11v5c2.8 2 7.2 2 10 0v-5"/></svg></span><span class="t"><b>Trading coach</b><span>A 3-minute lesson a day, and a quiz</span></span></a>
       <a href="../jarvis/bizpack/room.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4 5.500a2 2 0 0 1 2-2z"/></svg></span><span class="t"><b>Sales room</b><span>Practice a sales call out loud</span></span></a>
-      <a href="../jarvis/voice.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8 8v8M16 8v8M4 11v2M20 11v2"/></svg></span><span class="t"><b>His voice</b><span>Hear three voices and pick one</span></span></a>
+      <a href="../jarvis/voice.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8 8v8M16 8v8M4 11v2M20 11v2"/></svg></span><span class="t"><b>His voice</b><span>Hear four voices and pick one</span></span></a>
       <a href="memory.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg></span><span class="t"><b>My memory</b><span>What you told JARVIS: see, edit, forget</span></span></a>
       <a href="hubs/brain.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.5a1.5 1.5 0 0 0 1.3 2.2h11.4a1.5 1.5 0 0 0 1.3-2.2l-5.5-9v-6"/><path d="M7.5 15h9"/></svg></span><span class="t"><b>Research</b><span>Every research note and test, as a galaxy</span></span><span class="r tnum"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       <a href="../nq/orderflow.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h11M4 12h16M4 17h8"/></svg></span><span class="t"><b>Order flow</b><span>The order book and the tape</span></span><span class="r tnum"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
@@ -149,9 +145,13 @@
       <p class="t-small bmsg" id="bmsg" role="status"></p>
       <p class="t-small bnote">The second free key, for photos: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> (Gemini; Google may use questions sent with a free key to improve its products). Keys stay on this phone and go only to their own company. What you tell JARVIS about yourself (notes, bills, work shifts) stays on this phone; a question you ask does go to the AI, so leave private details out of it. JARVIS never trades, arms or changes a bot.</p>
     </div>
+    <details class="bcard notes" id="noteBox" hidden><summary><b>Your Obsidian</b><small id="noteS">Off</small></summary>
+      <p class="t-small" id="noteM" role="status"></p>
+      <form id="noteF" hidden><label class="sr-only" for="noteR">Vault</label><input id="noteR" type="text" placeholder="name/vault" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"><label class="sr-only" for="noteK">Key</label><input id="noteK" type="password" placeholder="Paste the key" autocomplete="off"><button type="submit" class="pri">Connect</button></form>
+      <div class="bbtns"><button type="button" class="pri" id="noteB">Pick the folder</button></div>
+    </details>
         <a id="alerts"></a><div class="push-host" id="pushCard" data-push-always hidden></div><!-- phone notifications: ../jarvis/push-ui.js (Allow, Send a test, Turn off) -->
         <div class="card links">
-      <div class="jlook" role="group" aria-label="How JARVIS looks"><b>How JARVIS looks</b><span><button type="button" data-look-to="reactor">Reactor</button><button type="button" data-look-to="room">Command room</button></span><b class="rxo">Look</b><span class="rxo"><button type="button" data-core-to="first">The first, Oct 6</button><button type="button" data-core-to="reactor">The reactor, Oct 7</button><button type="button" data-core-to="singularity">Black hole</button></span></div>
       <button class="rowbtn" type="button" id="nm"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/></svg></span><span class="t"><b>Your name</b><span>For the greeting · kept on this phone only</span></span><span class="r" data-me-name>Not set</span></button>
       <button class="rowbtn" type="button" id="nb"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span><span class="t"><b>NQ bot name</b><span>Shown everywhere in the app</span></span><span class="r" data-bot-name>Zlarior</span></button>
       <button class="rowbtn" type="button" data-oly-meter-toggle aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-5"/></svg></span><span class="t"><b>Phone meter</b><span>Real speed numbers on every page · Copy to send</span></span><span class="r" data-oly-meter-state>Off</span></button>
@@ -178,10 +178,9 @@
 <script type="module" src="ren-live.js?v=d21"></script>
 <script type="module" src="../jarvis/answers.js?v=23"></script>
 <script src="hs.js?v=2"></script>
-<script src="jarvis-room.js?v=1" defer></script><!-- the command room's engine: window.ROOM -->
-<script src="jarvis-reactor.js?v=3" defer></script><!-- the reactor look's engine: takes over ROOM.mount when it is on -->
-<script type="module" src="jarvis-ask.js?v=3"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
-<script type="module" src="jarvis-home.js?v=12"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
+<script src="jarvis-reactor.js?v=7" defer></script><!-- the engine: window.ROOM -->
+<script type="module" src="jarvis-ask.js?v=4"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
+<script type="module" src="jarvis-home.js?v=16"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -297,7 +296,7 @@
      the dashboards' answers (answers.js), the business feeds (biz.js), then the brain (brain.js: every feed, the assistant, the tools, and
      smart mode with his own free key, localStorage 'jarvis.smart', this phone only). Loaded at once; until it is there the dashboards answer. */
   var bp = null, brainIn = 0;
-  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=30").then(function (m) { brainIn = 2; pill(); return m; }, function () { brainIn = 2; return null; }); return bp; }
+  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=31").then(function (m) { brainIn = 2; pill(); return m; }, function () { brainIn = 2; return null; }); return bp; }
   function J1() { return window.JARVIS_SMART || null; }
   function st() { var J = J1(); try { return J ? J.status() : null; } catch (e) { return null; } }
   /* his talks: jarvis-log.js keeps them (this phone only, 60 days), jarvis-thread.js shows them; it may load a moment after the first answer */
@@ -308,7 +307,7 @@
     if (c === "ai_setup") { openCard(true); return false; }
     if (c === "mute") { try { localStorage.setItem("jarvis.speak", "off"); } catch (e) { /* not kept */ } hush(); return true; }
     if (c === "unmute") { try { localStorage.setItem("jarvis.speak", "on"); } catch (e) { /* not kept */ } return false; }
-    if (c === "stop") { hush(); if (rec) stop(); return true; }
+    if (c === "stop") { hush(); stop(); return true; }
     return false;
   }
   /* spoken = asked by voice (the mic) or by a Siri shortcut (?ask=): the answer is also read aloud, unless the speaker is off.
@@ -336,7 +335,8 @@
       var quiet = r && r.control ? control(r.control) : false;
       if (J) { pill(); chips(); }
       if (turn) { done(); turn(r); return; }
-      if (spoken && !quiet && r && (r.say || r.text) && say(r.say || r.text)) { box.dataset.n = String(+(box.dataset.n || 0) + 1); return; }   /* the core keeps thinking until the voice starts, then speaks, then rests (say) */
+      if (spoken && r && r.quiet) V && V.note(r.quiet);   /* he is in a meeting: the whole answer is on the screen */
+      if (spoken && !quiet && r && !r.quiet && (r.say || r.text) && say(r.say || r.text, r.lang)) { box.dataset.n = String(+(box.dataset.n || 0) + 1); return; }   /* the core keeps thinking until the voice starts, then speaks, then rests (say) */
       if (window.__jhud) { window.__jhud.setState("speaking"); setTimeout(function () { if (my === seq) done(); else box.dataset.n = String(+(box.dataset.n || 0) + 1); }, 900); } else done();
     }, function () { if (my !== seq) return; var a1 = old(q, kind || route(q)); if (window.JASK) window.JASK.clear(); land(); tell("reply", { text: a1 }); if (spoken && a1) say(a1); done(); if (turn) turn({ text: a1 || "I could not answer that one." }); });
   }
@@ -404,71 +404,20 @@
   function chips() { if (window.JHOME) window.JHOME.refresh(); }
   addEventListener("jarvis:smart", function () { pill(); chips(); });
   addEventListener("jarvis:chips", chips);   /* the PC is off or trading is paused: the questions that fit a day off */
-  /* VOICE (owner 2026-12-18: "get rid of all this old stuff": the old JARVIS screen is retired, so its voice lives here). The mic listens once
-     with the phone's own speech recognition (Safari / Chrome: webkitSpeechRecognition, nothing sent anywhere by this page), then asks like a
-     typed question. Answers to spoken questions are read aloud with JARVIS's voice (../jarvis/tts.js: the owner's pick, the phone's voices,
-     no cloud), unless the speaker is off (localStorage 'jarvis.speak' = 'off', the same switch as before). A tap while it listens or talks stops it. */
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, heard = "", mic = $("mic"), hint = $("vhint"), ttsP = null, talk = null;
-  function note(t) { hint.textContent = t || ""; hint.hidden = !t; }
-  function listening(on) { mic.setAttribute("aria-pressed", on ? "true" : "false"); mic.setAttribute("aria-label", on ? "Stop listening" : "Talk to JARVIS"); if (window.__jhud) window.__jhud.setState(on ? "listening" : "idle"); }
+  /* VOICE: jarvis-voice.js has his voice (../jarvis/say.js), the microphone and its buttons; this page asks and shows. A spoken question is
+     answered out loud unless the speaker is off (localStorage 'jarvis.speak' = 'off'). */
+  var V = null, vP = import("./jarvis-voice.js?v=1").then(function (m) { return (V = m.wire({ ask: function (q) { show(q, null, true); } })); }).catch(function () { return null; });
   function speakOn() { try { return localStorage.getItem("jarvis.speak") !== "off"; } catch (e) { return true; } }
-  function speaker() {
-    if (!ttsP) ttsP = import("../jarvis/tts.js").then(function (T) { return T.createSpeaker({}); }).catch(function () { return null; });
-    return ttsP;
-  }
-  function hush() { try { if (talk && talk.cancel) talk.cancel(); } catch (e) { /* done */ } talk = null; tell("voice", { on: false }); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* none */ } }
-  function say(text) {
-    if (!speakOn() || !text || !window.speechSynthesis) return false;
-    var mine = seq;
-    var end = function () { tell("voice", { on: false }); if (window.__jhud && !rec && mine === seq) window.__jhud.setState("idle"); };
-    speaker().then(function (sp) {
-      if (mine !== seq || rec) return;   /* a newer question already took over */
-      if (window.__jhud) window.__jhud.setState("speaking");
-      try {
-        if (sp) talk = sp.speak(String(text).slice(0, 600), { onend: end, onboundary: function () { if (window.__jhud && window.__jhud.word) window.__jhud.word(); } });
-        else { var u = new SpeechSynthesisUtterance(String(text).slice(0, 600)); u.onend = end; u.onboundary = function () { if (window.__jhud && window.__jhud.word) window.__jhud.word(); }; speechSynthesis.speak(u); }
-        tell("voice", { on: true });
-      } catch (e) { end(); }
-    });
+  function hush() { if (V) V.hush(); }
+  function stop() { if (V) V.deaf(); }
+  function prime() { if (V && speakOn()) V.unlock(); }   /* inside the tap: an iPhone only lets a page talk after one */
+  function say(text, lang) {
+    if (!speakOn() || !text) return false; var mine = seq;
+    vP.then(function (v) { if (mine !== seq || (v && v.hearing)) return; if (v) v.say(String(text), { lang: lang }); else if (window.__jhud) window.__jhud.setState("idle"); });
     return true;
   }
-  function prime() {   /* inside the tap: an iPhone only lets a page talk after one utterance started by a tap (a silent one) */
-    try { if (speakOn() && window.speechSynthesis) { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* no voice */ }
-    speaker();
-  }
-  function stop() { var r = rec; rec = null; listening(false); if (r) { try { r.stop(); } catch (e) { /* ended */ } } }
-  mic.addEventListener("click", function () {
-    if (window.JASK && window.JASK.open && window.JASK.open()) return;   /* the open line has the mic (jarvis-ask.js) */
-    if (rec) { stop(); return; }
-    hush();
-    if (!SR) { note("Voice needs the phone's speech recognition (Safari on the iPhone). Type your question instead."); return; }
-    prime();
-    var r;
-    try { r = new SR(); r.lang = "en-US"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; }
-    catch (e) { note("Voice is not available here. Type your question instead."); return; }
-    heard = ""; rec = r; note(""); listening(true);
-    r.onresult = function (e) {
-      var t = "", fin = false;
-      for (var i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; }
-      if (window.__jhud && window.__jhud.hear) window.__jhud.hear();
-      heard = t.replace(/\s+/g, " ").trim().slice(0, 200); $("q").value = heard; if (window.__jhud && window.__jhud.heard) window.__jhud.heard(heard);
-      if (fin && rec === r) stop();
-    };
-    r.onspeechstart = function () { if (window.__jhud && window.__jhud.hear) window.__jhud.hear(); };
-    r.onerror = function (e) {
-      var k = e && e.error;
-      note(k === "not-allowed" || k === "service-not-allowed" ? "The microphone is blocked: iPhone Settings, Privacy, Microphone (and Speech Recognition), allow Safari / Olympus."
-        : k === "no-speech" ? "I did not hear anything. Tap the mic and speak." : k === "aborted" ? "" : "Voice stopped. Tap the mic to try again.");
-      if (rec === r) stop();
-    };
-    r.onend = function () {
-      if (rec === r) stop();
-      if (heard) { note(""); var q = heard; heard = ""; $("q").value = ""; show(q, null, true); }
-    };
-    try { r.start(); } catch (e) { rec = null; listening(false); note("Voice could not start. Tap the mic to try again."); }
-  });
-  $("sugg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (rec) stop(); show(b.dataset.q, b.dataset.a); });
-  $("ask").addEventListener("submit", function (e) { e.preventDefault(); if (rec) stop(); var v = $("q").value.trim(); if (!v && window.JASK && window.JASK.pics.length) v = "What do you see?"; if (v) { $("q").value = ""; $("q").blur(); show(v, null); } });
+  $("sugg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; stop(); show(b.dataset.q, b.dataset.a); });
+  $("ask").addEventListener("submit", function (e) { e.preventDefault(); stop(); var v = $("q").value.trim(); if (!v && window.JASK && window.JASK.pics.length) v = "What do you see?"; if (v) { $("q").value = ""; $("q").blur(); show(v, null); } });
   /* more.html?q=<text> (the Agency tab's AI Assistant box) and more.html?ask=<text> (Siri shortcuts and every old "Open Jarvis" link: the old
      JARVIS screen forwards jarvis/?ask=X here): asked once at load, the address cleaned; an ?ask= answer is also read aloud (as before) */
   function ready() {
@@ -485,21 +434,19 @@
   brainGo().then(function (m) { if (m || window.JARVIS_ANSWERS) ready(); else addEventListener("jarvis:answers", ready, { once: true }); });
   setTimeout(ready, 6000);
   /* for jarvis-home.js (Brief me): the same voice, the same card, the same list of earlier answers */
-  window.JPAGE = { turn: function (q) { return new Promise(function (ok) { show(q, null, false, false, ok); }); }, unhand: function () { heard = ""; if (rec) stop(); }, speaker: speaker, speakOn: speakOn, prime: prime, hush: function () { seq++; hush(); if (rec) stop(); }, show: show, say: say, early: function () { return early.splice(0); }, asked: function () { return window.JTALKS ? window.JTALKS.recent() : []; },
+  window.JPAGE = { turn: function (q) { return new Promise(function (ok) { show(q, null, false, false, ok); }); }, unhand: stop, speakOn: speakOn, prime: prime, hush: function () { seq++; hush(); stop(); }, show: show, say: say, early: function () { return early.splice(0); }, asked: function () { return window.JTALKS ? window.JTALKS.recent() : []; },
     card: function (q, text, src, list, kept) { box.dataset.empty = "0"; box.dataset.busy = "0"; $("ansq").textContent = q; put(text); links(list); $("ansDeep").hidden = true; fixit(null); if (window.JASK) window.JASK.clear(); from({ from: src }); lastR = { from: src }; if (!kept) remember(q, text); box.dataset.n = String(+(box.dataset.n || 0) + 1); } };
   $("nb").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("bot"); });
   $("na").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("agency"); });
   $("nm").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });
 })();
 </script>
-<script>/* How JARVIS looks: kept on this device only */
-(function(){var L=window.localStorage,H=document.documentElement,B=document.querySelectorAll("[data-look-to],[data-core-to]");
-  function get(k,d){try{return L.getItem(k)||d;}catch(e){return d;}}
-  function mark(){B.forEach(function(b){var k=b.dataset.lookTo;b.setAttribute("aria-pressed",(k?k===(H.dataset.look||"room"):b.dataset.coreTo===(H.dataset.core||get("jarvis.core","reactor")))?"true":"false");});}
-  B.forEach(function(b){b.addEventListener("click",function(){try{if(b.dataset.lookTo){L.setItem("jarvis.look",b.dataset.lookTo);location.href="more.html";return;}L.setItem("jarvis.core",b.dataset.coreTo);}catch(e){return;}var r=window.JHOME&&window.JHOME.room;if(r&&r.design)r.design(b.dataset.coreTo);mark();});});mark();})();</script>
+<link rel="stylesheet" href="jarvis-live.css?v=1"><script type="module" src="jarvis-live.js?v=1"></script><script type="module" src="jarvis-line.js?v=1"></script><!-- a mission on this page: plan, steps, his yes, results, receipt (12-30) -->
+<script type="module" src="jarvis-notes.js?v=1"></script>
 <script src="../jarvis/push-ui.js?v=pu6" defer></script><!-- phone notifications (#pushCard, More > Settings; was the old JARVIS home's card): the same jarvis/ worker and relay -->
 <script src="botlight.js?v=12" defer></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 <script src="depth.js?v=1" data-depth=".card.links" defer></script><!-- depth: 3D settle + press, no colour (owner 12-18) -->
+<script type="module" src="os/phone.js?v=1"></script>
 </body>
 </html>

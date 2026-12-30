@@ -1,0 +1,2 @@
+Pyodide 314.0.8 (https://pyodide.org), Mozilla Public License 2.0, unchanged files from the npm package "pyodide". Source: https://github.com/pyodide/pyodide
+Python 3.14 (https://python.org), PSF License. SQLite, public domain. Time zone data: the tzdata package, Apache License 2.0 (data: public domain).

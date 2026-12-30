@@ -40,7 +40,7 @@ SKIP_NAMES = {"manifest.json", "package.json", "config.json", "tokenizer.json", 
 HAND = {
     "deepfield/data/skeptic.json": "python -m deepfield run (deepfield/engine/export.py)",
     "kalshilab/data/paper.json": "python -m kalshilab run (kalshilab/store + report)",
-    "jarvis/voices/clips.json": "tools/jarvis_voice/make_clips.mjs (the spoken clips, made once per voice)",
+    "jarvis/voices/lines.json": "tools/voice_lines.py (the lines he says most, made once per voice)",
     "memelab/data/money.json": "the Meme lab's paper answer (memelab/, no wallet, no real money)",
     "nq/hubs/cryptopulse.json": "tools/hubs/cryptopulse_build.py (tools/hubs/nightly.py)",
     "nq/hubs/dollar.json": "tools/hubs/dollar_build.py (tools/hubs/nightly.py)",

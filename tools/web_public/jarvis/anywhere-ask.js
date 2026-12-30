@@ -1,6 +1,6 @@
 // JARVIS on every page, the part that answers (loaded on the first tap by anywhere.js, which draws the button and the sheet).
 // One JARVIS with renaissance/more.html: the same brain (chain.js), the same earlier answers (sessionStorage 'jarvis.chat.v1'), the same voice
-// (tts.js, the speaker switch 'jarvis.speak') and the same memory (the brain's own, on this phone).
+// (say.js, the speaker switch 'jarvis.speak') and the same memory (the brain's own, on this phone).
 //
 // WHAT HE KNOWS ABOUT THE PAGE: its name and line from renaissance/rooms.js, PAGES below (what it is for, the question that judges it, a
 // question that fits it) and readPage(): the big numbers standing on the screen, marked as page data. "Explain this page", "What changed
@@ -180,7 +180,7 @@ export async function start(any, ui, cfg) {
 
   /* ---- who answers */
   const brain = () => {                                             // the same module address as renaissance/more.html: one copy on the phone
-    if (!brainP) brainP = import('./chain.js?v=30').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
+    if (!brainP) brainP = import('./chain.js?v=31').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
     return brainP;
   };
   const local = async (q) => {                                      // no AI in any of these three
@@ -316,14 +316,13 @@ export async function start(any, ui, cfg) {
 
   /* ---- voice: as on the JARVIS page. The phone's own speech recognition; a spoken question is answered aloud unless his speaker is off */
   const speakOn = () => { try { return localStorage.getItem('jarvis.speak') !== 'off'; } catch (_) { return true; } };
-  const speaker = () => { if (!ttsP) ttsP = import('./tts.js').then((T) => T.createSpeaker({})).catch(() => null); return ttsP; };
-  function hush() { try { if (talk && talk.cancel) talk.cancel(); } catch (_) { /* done */ } talk = null; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (_) { /* none */ } }
+  const voice = () => ttsP || (ttsP = import('./say.js').catch(() => null)); voice().then((V) => { talk = V; });
+  const hush = () => { if (talk) talk.stop(); };
   function say(text, my) {
-    if (!speakOn() || !text || !window.speechSynthesis) return false;
-    const end = () => { if (my === seq && !rec) face('idle'); };
-    speaker().then((sp) => {
-      if (my !== seq || rec) return;
-      try { if (sp) talk = sp.speak(String(text).slice(0, 600), { onstart: () => { if (my === seq && !rec) face('speak'); }, onboundary: () => { if (stage()) stage().level(1); }, onend: end }); else { const u = new SpeechSynthesisUtterance(String(text).slice(0, 600)); u.onend = end; speechSynthesis.speak(u); } } catch (_) { end(); }
+    if (!speakOn() || !text) return false;
+    voice().then((V) => {
+      if (my !== seq || rec) return; const end = (r) => { if (stage()) stage().level(0); if (my === seq && !rec) face('idle'); if (r && r.why === 'blocked') ui.note.textContent = 'Tap the page once and I can speak.'; };
+      if (V) V.say(String(text), { onstart: () => { if (my === seq && !rec) face('speak'); }, onlevel: (v) => { if (stage()) stage().level(v); }, onend: end }); else end();
     });
     return true;
   }
@@ -335,8 +334,7 @@ export async function start(any, ui, cfg) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const note = (t) => { ui.note.textContent = t; };
     if (!SR) { note('Voice needs the phone\'s speech recognition. Type your question instead.'); return; }
-    try { if (speakOn() && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (_) { /* an iPhone talks only after one started by a tap */ }
-    speaker();
+    if (talk && speakOn()) talk.unlock();                             // an iPhone talks only after a tap
     let r, heard = '';
     try { r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 1; } catch (_) { note('Voice is not available here. Type your question instead.'); return; }
     rec = r; mark(true); note('Listening…');

@@ -1,0 +1,31 @@
+// JARVIS's engine when no computer serves this page: it starts inside the page (jarvis/pocket/), and JARVIS uses it exactly as on the Mac (jarvis-plus.js).
+// 'olympus:os' (window event, detail = OS) says it is there. window.OS_LOAD = { part, text, up } while it wakes up.
+import { pocket, hear } from '../../jarvis/pocket/pocket.js?v=1';
+const W = window, tell = (d) => dispatchEvent(new CustomEvent('olympus:load', { detail: (W.OS_LOAD = { ...(W.OS_LOAD || {}), ...d }) }));
+// What this phone cannot do itself (open an app, his folders, a check in a project) goes to his Mac when the two are paired (remote.js), and so does "... on my Mac". Its answer, its question and its
+// mission stay with the Mac: a later yes or a look at that mission goes there too.
+const MAC = /\b(?:on|from) (?:my|the) (?:mac|macbook)\b/i, far = new Set(), keep = (r) => { for (const x of [r && r.approval, r && r.mission && (r.mission.id || r.mission)]) if (typeof x === 'string') far.add(x); return r; };
+const it = () => import('./remote.js?v=1');
+async function mac(path, body, r) {
+  const R = await it(), s = R.state(); if (!s.paired) return r ? { ...r, say: `${r.say} Pair this phone with your Mac once, and I do it there from here: say "pair my phone" on the Mac.` } : null;
+  const M = await R.remote(); if (!M) return r ? { ...r, say: `That needs your ${s.mac || 'Mac'}, and it is not answering now. Is it on, with Olympus open?` } : { ok: false, off: true, say: `Your ${s.mac || 'Mac'} is not answering. Is it on, with Olympus open?` };
+  const a = keep(await M.post(path, body)); return { ...a, from: `Your ${s.mac || 'Mac'}`, private: true, far: true };
+}
+function reach(OS) {
+  const post = OS.post, get = OS.get, go = async (path, body, words) => {
+    if (words && MAC.test(words)) { const a = await mac(path, { ...body, ...(body.text ? { text: words.replace(MAC, '').replace(/\s+/g, ' ').trim() } : {}) }); if (a) return a; }
+    const r = await post(path, body); return r && r.mac ? mac(path, body, r) : r;
+  };
+  OS.say = (text) => go('say', { text }, text); OS.run = (tool, args) => go('run', { tool, args: args || {} });
+  OS.post = (path, body) => (body && far.has(body.id) ? mac(path, body) : post(path, body));
+  OS.get = (path) => { const m = /^(?:live\?id=|record\/)(\w+)/.exec(path); return m && far.has(m[1]) ? it().then((R) => R.remote()).then((M) => (M ? M.get(path) : get(path))) : get(path); };
+  let last = 0; const same = async () => { if (document.hidden || Date.now() - last < 300000) return; last = Date.now(); try { const R = await it(); if (R.state().paired) await R.sync(OS); } catch (e) { /* the next time */ } };
+  setTimeout(same, 4000); document.addEventListener('visibilitychange', same);
+}
+async function start() {
+  if (W.OLYMPUS_KEY || W.OS) return; hear((m) => { if (m.ev === 'load') tell({ part: m.part, text: m.text }); if (m.ev === 'up') tell({ part: 1, up: true, ms: m.ms }); });
+  const OS = await pocket(); if (!OS) { tell({ part: 1, off: true }); return; }
+  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=2'); await m.mount(W.JHOME, OS);
+}
+const soon = () => (W.requestIdleCallback ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 900));
+if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
