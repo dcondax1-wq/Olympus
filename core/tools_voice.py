@@ -11,12 +11,6 @@ n_ = lambda n, one, many=None: f"{n} {one if n == 1 else many or one + 's'}"
 at = lambda s: f"{int(s) // 60}:{int(s) % 60:02}"
 
 
-@tool("note_keep", "Keep a note word for word, the way you said or dictated it", MEM, "write", {"text": {"type": "string", "maxLength": 20000}}, need=["text"], hear=[r"^(?:please )?(?:make|take|save|keep|write)(?: down)? (?:a |an |this |another )?note(?: to self)?(?: (?:that|saying)|:)? (?P<text>(?!of |on |about |in |for |to ).{3,})$"])
-def note_keep(ctx, text):
-    m = re.match(r"([^:.!?\n]{2,40}): (?=\S)", text); title = (m[1] if m else text)[:80].strip(); title = title[0].upper() + title[1:]; body = text[m.end():] if m else text
-    n = store.put("note", {"title": title, "text": body}, by="owner", source="said"); return {"say": f"Kept as a note: {title}.", "note": n["id"], "words": len(body.split())}
-
-
 # ------------------------------------------------------------------ silent in meetings
 def meeting(now=None):
     """the appointment he is in now, or None. All-day entries, free time and cancelled ones do not count"""
