@@ -220,9 +220,9 @@ def try_dry(ctx, what=""):
         if not t: x.update(state="gone", note="this tool is not there any more")
         elif open_: x.update(state="input missing", note=f"needs {', '.join(open_)}" + (" from a step I did not run" if any(o in [y["id"] for y in src["steps"]] for o in open_) else ""))
         elif tools.state(t)[0] != "ready": x.update(state="not ready", note=tools.state(t)[1])
-        elif t["level"] == "read": r = tools.call(s["tool"], a, ctx["agent"]); x.update(state="ran" if r["ok"] else "would fail", note=r["say"].split("\n")[0][:160]); done[s["id"]] = r
+        elif t["level"] == "read": r = tools.call(s["tool"], a, ctx["agent"]); x.update(state="ran" if r["ok"] else "would fail", note=re.split(r"(?<=[a-z\d)])[.!?] (?=[A-Z])", r["say"].split("\n")[0])[0].split(", first:")[0].rstrip(".")[:60]); done[s["id"]] = r
         else:
-            try: tools.check(t, a); x.update(state="only checked", note="it writes, so I cannot say what comes out without doing it; its inputs are fine" + ("; it would ask you first" if t["level"] == "ask" else ""))
+            try: tools.check(t, a); x.update(state="only checked", note="it writes, so I only checked it" + ("; it would ask you first" if t["level"] == "ask" else ""))
             except Refused as e: x.update(state="would fail", note=str(e))
         x["after"] = [y["say"] or y["tool"] for y in src["steps"] if y["id"] in (s.get("need") or [])]; out.append(x)
     W = [x for x in out if x["state"] == "only checked"]; bad = [x for x in out if x["state"] in ("gone", "input missing", "not ready", "would fail")]

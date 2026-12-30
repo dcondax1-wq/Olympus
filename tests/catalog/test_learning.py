@@ -60,7 +60,7 @@ class Learning(Case):
 
     def test_J327_normal(self):
         n = len(get("task")); self.routine(steps=[step("a", "task_list", say="Read the list"), step("b", "task_add", {"title": "Water {what}"}, ["a"], say="Add a task")], title="Garden"); r = self.ok(say("Try this without changing anything."), "Garden", "Read the list"); self.assertEqual(["ran", "input missing"], [x["state"] for x in r["steps"]]); self.assertEqual(["what"], r["steps"][1]["open"]); self.assertEqual(n, len(get("task"))); self.assertEqual([], get("mission"))
-    def test_J327_edge(self): n = len(get("task")); self.routine(steps=[step("a", "task_add", {"title": "Water"}, say="Add a task")]); r = self.ok(say("Try this without changing anything."), "cannot say what comes out", "not done"); self.assertEqual("only checked", r["steps"][0]["state"]); self.assertEqual(n, len(get("task")))
+    def test_J327_edge(self): n = len(get("task")); self.routine(steps=[step("a", "task_add", {"title": "Water"}, say="Add a task")]); r = self.ok(say("Try this without changing anything."), "only checked it", "not done"); self.assertEqual("only checked", r["steps"][0]["state"]); self.assertEqual(n, len(get("task")))
 
     def changed(self, before, after, args=None):
         r = self.routine(); self.ran(r, 4, 6, before); r = store.put("routine", {"steps": r["steps"][:1]}, id=r["id"], by="owner")
