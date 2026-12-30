@@ -57,7 +57,7 @@ class Folders(Base):
         self.open(); a = tools.call("doc_create", {"name": "../../Plan: Q1", "text": "one"}); b = tools.call("doc_create", {"name": "../../Plan: Q1", "text": "one"}); c = tools.call("doc_create", {"name": "../../Plan: Q1", "text": "two"})
         self.assertEqual((a["path"], self.w), (b["path"], pathlib.Path(a["path"]).parent)); self.assertNotEqual(a["path"], c["path"]); self.assertEqual(2, len(list(self.w.iterdir()))); self.assertEqual("one", pathlib.Path(a["path"]).read_text())
     def test_not_text_and_a_pipe_do_not_hang(self):
-        self.open(); (self.w / "p.pdf").write_bytes(b"%PDF"); (self.w / "b.txt").write_bytes(b"\0\1"); os.mkfifo(self.w / "f.txt"); [self.assertFalse(tools.call("file_read", {"path": p})["ok"]) for p in ("p.pdf", "b.txt", "f.txt")]
+        self.open(); (self.w / "p.pdf").write_bytes(b"%PDF"); (self.w / "b.txt").write_bytes(b"\0\1"); hasattr(os, "mkfifo") and os.mkfifo(self.w / "f.txt"); [self.assertFalse(tools.call("file_read", {"path": p})["ok"]) for p in ("p.pdf", "b.txt", "f.txt")]
 
 
 class Focus(Base):
@@ -82,11 +82,11 @@ class AppsAndProjects(Base):
     def test_words_reach_the_tools(self):
         for s, n in {"open trading": "room_open", "open Spotify": "app_open", "focus for 25 minutes": "focus_start", "stop focus": "focus_stop", "find files about cedar": "file_search", "open the Cedar project": "project_open", "approve my Documents folder": "folder_approve", "how is my mac": "computer_stats"}.items(): self.assertEqual(n, (tools.match(s) or [None])[0], s)
     def test_a_check_runs_only_after_the_yes_and_without_keys(self):
-        self.open(); (self.w / "tests").mkdir(); (self.w / "tests/test_a.py").write_text("import os,unittest\nclass A(unittest.TestCase):\n  def test_a(self): self.assertNotIn('MY_API_KEY', os.environ)\n"); tools.call("project_save", {"project": "Cedar", "folder": "."}); a = {"project": "Cedar", "check": "python tests"}
+        self.open(); (self.w / "tests").mkdir(); (self.w / "tests/test_a.py").write_text("import os,unittest\nclass A(unittest.TestCase):\n  def test_a(self): self.assertNotIn('MY_API_KEY', os.environ)\n"); tools.call("project_save", {"title": "Cedar", "folder": str(self.w)}); a = {"project": "Cedar", "check": "python tests"}
         with mock.patch.dict(os.environ, {"MY_API_KEY": "x"}):
             self.assertEqual("denied", tools.call("check_run", a)["kind"]); self.assertTrue(yes("check_allow", a)["ok"]); r = tools.call("check_run", a); self.assertTrue(r["ok"] and r["passed"], r)
-        self.assertEqual("bad_input", tools.call("check_run", {"project": "Cedar", "check": "rm -rf ."})["kind"]); (self.w / "b").mkdir(); tools.call("project_save", {"project": "Cedar", "folder": "b"}); self.assertEqual("denied", tools.call("check_run", a)["kind"])
-        self.assertFalse(tools.call("project_save", {"project": "Cedar", "links": ["file:///etc/passwd"]})["ok"])
+        self.assertEqual("bad_input", tools.call("check_run", {"project": "Cedar", "check": "rm -rf ."})["kind"]); (self.w / "b").mkdir(); tools.call("project_save", {"title": "Cedar", "folder": str(self.w / "b")}); self.assertEqual("denied", tools.call("check_run", a)["kind"])
+        tools.call("project_save", {"title": "Cedar", "folder": str(self.h)}); self.assertEqual("denied", yes("check_allow", {**a, "check": "git status"})["kind"])
 
 
 
@@ -166,11 +166,12 @@ class Screen(Base):
         def shot(cmd, *a, **k): pathlib.Path(cmd[-1]).write_bytes(b"jpg"); return ""
         with mock.patch.multiple(m, MAC=True, OS="mac", run=shot), mock.patch.multiple(ears, build=lambda: None, ready=lambda: True):
             self.assertEqual("denied", tools.call("screen_look", mission="m1")["kind"]); a, b = tools.call("screen_look"), tools.call("screen_look", {"save": True}); p, q = pathlib.Path(a["path"]), pathlib.Path(b["path"])
-            self.assertEqual((0o600, self.h / ".olympus/screen"), (p.stat().st_mode & 0o777, p.parent)); ears.tidy(); self.assertTrue(p.exists()); [os.utime(x, (1, 1)) for x in (p, q)]; ears.tidy(); self.assertEqual((False, True), (p.exists(), q.exists()))
+            self.assertEqual((0o666 if os.name == "nt" else 0o600, self.h / ".olympus/screen"), (p.stat().st_mode & 0o777, p.parent)); ears.tidy(); self.assertTrue(p.exists()); [os.utime(x, (1, 1)) for x in (p, q)]; ears.tidy(); self.assertEqual((False, True), (p.exists(), q.exists()))
     def test_no_permission_is_said_in_plain_words(self):
         with mock.patch.multiple(m, MAC=True, OS="mac", run=lambda c, *a, **k: pathlib.Path(c[-1] + ".why").write_text("permission") and ""), mock.patch.multiple(ears, build=lambda: None, ready=lambda: True): r = tools.call("screen_look"); self.assertEqual("not_ready", r["kind"]); self.assertIn("Screen & System Audio Recording", r["say"])
 
 
+@unittest.skipUnless(sys.platform == "linux", "a real Mac runs the real line: .github/workflows/mac-core-test.yml")
 class Install(Base):
     """the real script on this Linux, with stand-ins for the Mac's own commands and a local copy of GitHub"""
     def test_new_twice_broken_and_removed(self):

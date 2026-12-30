@@ -277,7 +277,7 @@ def focus_stop(ctx):
 def focus_status(ctx): r = focus(); n = r and max(0, int(r["ends"] - time.time())); return {"say": f"{r['title']}: {-(-n // 60)} minutes left." if r else "No focus session is running.", "focus": r, "left": n}
 
 
-# --- a project's workspace and its approved checks -----------------------------------------------------------------------------------------------------------
+# --- a project's workspace and its approved checks (the project record itself: core/tools_org.py) -----------------------------------------------------------------------------------------------------------
 CHECKS = {"git status": ["git", "-c", "core.fsmonitor=false", "status", "--short", "--branch"], "olympus smoke": [sys.executable, "tests/smoke.py"], "python tests": [sys.executable, "-m", "unittest", "discover", "-s", "tests"], "node tests": ["node", "--test"], "npm test": ["npm", "test"], "npm build": ["npm", "run", "build"]}
 def project(name):
     L = {p.get("title") or p.get("name") or p["id"]: p for p in reversed(store.find("project", limit=500))}; return store.get(name) if name.startswith("project_") and store.get(name) else L[pick(name, L, "project")]
@@ -286,16 +286,9 @@ def workspace(p):
     return inside(p["folder"])
 
 
-@tool("project_save", "Give a project its folder and links", "Projects and coding", "write", {"project": NAME, "folder": NAME, "links": {"type": "array"}}, need=["project"])
-def project_save(ctx, project, folder="", links=None):
-    if any(not isinstance(l, str) or not re.match(r"https?://[^\s]+$", l) for l in links or []): raise Refused("Links start with http.", "bad_input")
-    d = {"title": project, **({"folder": str(inside(folder))} if folder else {}), **({"links": links[:20]} if links is not None else {})}; same = [p for p in store.find("project", limit=500) if (p.get("title") or "").lower() == project.lower()]
-    p = store.put("project", d, id=same[0]["id"], by=ctx["agent"]) if same else store.put("project", d, key=project.lower(), by=ctx["agent"]); return {"say": f"{project} is saved.", "project": p}
-
-
 @tool("project_open", "Open a project: its folder, links and last notes", "Projects and coding", "write", {"project": NAME}, ready=here, need=["project"], hear=[r"(?:open|resume|go back to) (?:the |my )?project (?P<project>.+)", r"(?:open|resume) (?:the |my )?(?P<project>.+?) (?:project|workspace)"])
 def project_open(ctx, project):
-    p = globals()["project"](project); notes = [n for n in store.linked(p["id"]) if n["kind"] in ("note", "memory", "task", "draft", "decision")][-8:][::-1]; f = workspace(p) if p.get("folder") else None; links = [l for l in p.get("links") or [] if isinstance(l, str)][:5]
+    p = globals()["project"](project); notes = [n for n in store.linked(p["id"]) if n["kind"] in ("note", "memory", "task", "draft", "decision")][-8:][::-1]; f = workspace(p) if p.get("folder") else None; links = [l["url"] for l in p.get("links") or [] if re.match(r"https?://", l["url"])][:5]
     if f: run(["/usr/bin/open", "-a", "Finder", str(f)] if MAC else ["explorer.exe", str(f)])
     for l in links: browse(l)
     return {"say": f"{p.get('title')}: " + (", ".join(x for x in ("folder open" if f else "", f"{len(links)} links open" if links else "", f"{len(notes)} notes" if notes else "") if x) or "nothing saved for it yet") + ".", "project": p, "notes": notes}

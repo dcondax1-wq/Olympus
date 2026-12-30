@@ -52,7 +52,7 @@ gone
 "$PY" - "$PLIST" "$LABEL" "$PY" "$HOME_O" <<'P' || stop "the login item could not be saved."
 import plistlib, sys
 f, label, py, home = sys.argv[1:]
-plistlib.dump({"Label": label, "ProgramArguments": [py, "-m", "core"], "WorkingDirectory": home + "/app", "RunAtLoad": True, "KeepAlive": True, "ThrottleInterval": 10, "ProcessType": "Interactive", "LimitLoadToSessionType": "Aqua",
+plistlib.dump({"Label": label, "ProgramArguments": [py, "-m", "core"], "WorkingDirectory": home + "/app", "RunAtLoad": True, "KeepAlive": True, "ThrottleInterval": 10, "ProcessType": "Interactive", "LimitLoadToSessionType": "Aqua", "AssociatedBundleIdentifiers": ["io.github.dcondax1-wq.olympus-helper"],
     "StandardOutPath": home + "/core.log", "StandardErrorPath": home + "/core.log", "EnvironmentVariables": {"PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:" + home + "/bin", "PYTHONUNBUFFERED": "1"}}, open(f, "wb"))
 P
 up && stop "something else already answers at $URL. Close the window where Olympus runs, then run the same line again."

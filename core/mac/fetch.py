@@ -4,13 +4,13 @@ already here). The new copy replaces the old one only when it is complete and co
 import concurrent.futures, hashlib, json, os, pathlib, py_compile, shutil, sys, time, urllib.error, urllib.parse, urllib.request
 
 REPO, FOLDERS, ALSO = "dcondax1-wq/Olympus", ("core", "connector", "friday", "agency/os"), ("agency/__init__.py",)
-API, RAW = os.environ.get("OLY_API", "https://api.github.com"), os.environ.get("OLY_RAW", "https://raw.githubusercontent.com")           # tests only
+API, RAW = os.environ.get("OLY_API", "https://api.github.com"), os.environ.get("OLY_RAW", "https://raw.githubusercontent.com"); KEY = os.environ.get("OLY_TOKEN")           # tests only
 
 
 def get(url, tries=4):
     for n in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "olympus-core", "Accept": "application/vnd.github+json"}), timeout=30) as r: return r.read()
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "olympus-core", "Accept": "application/vnd.github+json", **({"Authorization": f"Bearer {KEY}"} if KEY and url.startswith(API) else {})}), timeout=30) as r: return r.read()
         except urllib.error.HTTPError as e:
             if e.code == 404: return None
             if e.code in (403, 429): sys.exit("GitHub allows only so many downloads per hour from one place. Try again in an hour.")
