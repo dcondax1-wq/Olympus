@@ -234,6 +234,13 @@ def doc_create(ctx, name, text, folder=""):
 
 
 # --- focus: the timer is a record, so it survives a restart --------------------------------------------------------------------------------------------------
+def pop(text, urgent=False, ref=None):
+    """what JARVIS says by itself, as a notice of the computer. When the computer refuses, that is kept, and the words are in Olympus anyway"""
+    if not (MAC or WIN) or os.environ.get("OLYMPUS_TEST"): return
+    try: notify("JARVIS", text[:240]); store.meta("notices.blocked") and store.meta("notices.blocked", None)
+    except Exception as e: store.meta("notices.blocked", str(e)[:120])
+from . import missions                                                 # after the tools above, so that loading order does not matter
+missions.FAR[:] = [f for f in missions.FAR if f.__name__ != "pop"] + [pop]
 def notify(title, text):
     if MAC: run(["/usr/bin/osascript", "-e", "on run a", "-e", 'display notification (item 2 of a) with title (item 1 of a) sound name "Glass"', "-e", "end run", "--", title, text])
     if WIN: powershell("""[Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime] | Out-Null; [Windows.Data.Xml.Dom.XmlDocument,Windows.Data.Xml.Dom.XmlDocument,ContentType=WindowsRuntime] | Out-Null

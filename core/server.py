@@ -43,7 +43,9 @@ def record(id): r = store.get(id); return r and {**r, "links": store.linked(id),
 def post(path, b):
     agent = b.get("agent", "jarvis")
     if agent not in AGENTS: raise tools.Refused("There is no such agent.", "bad_input")
-    if path == "say": return say(agent, str(b.get("text", "")))
+    if path == "say":
+        if isinstance(b.get("tab"), dict): store.meta("tab", {k: str(b["tab"].get(k) or "")[:200] for k in ("title", "path")})     # the page he looks at: only its name
+        return say(agent, str(b.get("text", "")))
     if path == "run": tools.asked(b.get("tool"), b.get("args")); return tools.call(b.get("tool"), b.get("args"), agent)
     if path == "sync": return sync.take(b.get("take"))
     if path == "approve": return approve(b.get("id"), b.get("yes") is True)
