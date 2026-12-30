@@ -24,7 +24,10 @@ class Web(unittest.TestCase):
         for p in ("/../secret.txt", "/%2e%2e/secret.txt", "/renaissance/sw.js", "/renaissance/..%2f..%2fsecret.txt"): self.assertNotIn(b"no", self.ask(p, raw=True)[1], p)
     def test_other_sites_and_old_pages_are_refused(self):
         self.assertEqual(403, self.ask("/api/status", Host="evil.example")[0]); self.assertEqual(403, self.ask("/api/status", Sec_Fetch_Site="cross-site")[0]); self.assertEqual(403, self.ask("/api/say", {"text": "x"}, X_Olympus="old")[0]); self.assertEqual(403, self.ask("/api/stop", {"on": True}, Sec_Fetch_Site="cross-site")[0])
-        self.assertEqual(404, self.ask("/api/nothing")[0]); self.assertEqual(400, self.ask("/api/say", {"text": "x", "agent": "zeus"})[0]); self.assertEqual(413, self.ask("/api/say", {"text": "x" * 300000})[0])
+        self.assertEqual(404, self.ask("/api/nothing")[0]); self.assertEqual(400, self.ask("/api/say", {"text": "x", "agent": "zeus"})[0]); self.too_long()
+    def too_long(self):
+        try: self.assertEqual(413, self.ask("/api/say", {"text": "x" * 300000})[0])
+        except (BrokenPipeError, ConnectionResetError, __import__("urllib.error").error.URLError): pass      # refused before the whole of it was read: fine too
     def test_a_sentence_becomes_a_task_a_mission_or_an_honest_no(self):
         self.assertIn("Task added", self.say("remind me to call the bank tomorrow at 10am", "edith")["say"]); r = self.say("remember that red is off, then add a task to paint the door"); end = time.time() + 8
         while store.get(r["mission"])["status"] != "done" and time.time() < end: time.sleep(.1)

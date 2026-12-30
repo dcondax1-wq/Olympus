@@ -3,7 +3,7 @@
 The site's Planner keeps its list in the browser: tasks_sync ties each of its tasks to one record (key "planner:<its id>"), both ways.
 A lead, call, invoice or any other record shows up here by itself when it has `follow` or `due` (a time) and is not finished."""
 import datetime as dt, json, pathlib, re, time
-from . import clean_mac, store, tools
+from . import clean_mac, store, tools, tools_mac
 from .tools import Refused, tool
 from .tools_core import iso, one, plain, when
 
@@ -185,7 +185,7 @@ def project_add(ctx, project, kind="decision", title="", why="", due="", path=""
     store.link(r["id"], p["id"], "in"); return {"say": f"Added to {p['title']}: {r.get('title') or r.get('name') or r['kind']}.", "record": r}
 
 
-def _roots(): return [a.resolve() for a in clean_mac.approved()]
+def _roots(): return [a.resolve() for a in [*clean_mac.approved(), *tools_mac.roots()]]      # the clean-up's folders and the ones he opened to JARVIS (the only kind on a PC)
 def _recent(p):
     """the 8 newest files of the project's folder, only inside a folder he approved"""
     f = pathlib.Path(p.get("folder") or "/nowhere")
