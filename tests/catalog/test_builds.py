@@ -115,4 +115,22 @@ class Mistakes(Case):
         missions.start("Only the Mac", [missions.step("a", "mac_lock", {}, say="Lock it")], "jarvis", source="said"); self.work(); self.assertFalse(say("Turn this mistake into a test")["ok"])
 
 
+class Trouble(Case):
+    """X21: one trouble across futures, prop accounts and Kalshi, from records only"""
+    def put(self, *E): from friday import journal as J; got = J.add([e for x in E for e in (x if isinstance(x, list) else [x])]); self.assertFalse(got["refused"], got)
+    def stale(self):
+        """a feed that stops for 50 minutes; two strategies read it, a third one trades events on Kalshi"""
+        from tests.catalog.test_trade import T0, ev, q, trade
+        self.t = T0; k = dict(bot="Bot C", strategy="C", acct="k1", venue="kalshi", instrument="KXRAIN-26DEC:yes")
+        self.put(*[q(T0 + 300 * i) for i in (0, 1, 2, 12, 13)], trade("d1", at=T0 + 300), ev("decision", T0 + 1500, decision="d2", side="buy", qty=1), ev("skip", T0 + 1800, bot="Bot B", strategy="B", acct="p2", decision="d3", why="the price was old", cause="stale"), ev("decision", T0 + 1700, decision="k9", side="buy", qty=1, **k), ev("reject", T0 + 1750, order="o9", why="market closed", **k))
+    def test_X21_normal(self):
+        self.stale(); r = self.ok(say("Show the incident map", "friday"), "First,", "NQ prices from feed.csv stopped for 50 open minutes", "Bot A", "Bot B", "Not touched: Bot C", "one cause explains it all"); self.assertEqual(["Bot A", "Bot B"], r["bots"]); self.assertIn("Kalshi", r["safe"]["Bot C"]); self.assertEqual(self.t + 600, r["first"]["at"]); self.assertIn("reads the NQ prices", str(r["groups"][0]["how"]) + str(r["groups"][1]["how"]))
+        self.assertEqual(2, len(r["groups"]), "Kalshi's rejected order in the same minutes is a trouble of its own"); self.assertEqual(["Bot C"], next(g for g in r["groups"] if g["bots"] != r["bots"])["bots"]); n = len(store.find("trade_event", limit=10000)); say("Show the incident map", "friday"); self.assertEqual(n, len(store.find("trade_event", limit=10000)), "the replay stores nothing")
+    def test_X21_edge(self):
+        """something else went wrong inside the same gap: the replay does not blame the feed for it; without irregular records nothing is invented"""
+        from friday import journal as J; from tests.catalog.test_trade import T0, ev, q, trade
+        self.put(*[q(T0 + 300 * i) for i in range(6)], trade("d1", at=T0 + 300)); r = self.ok(say("What went wrong first?", "friday"), "Nothing irregular"); self.assertEqual([], r["groups"])
+        self.stale(); self.put(ev("reject", T0 + 1600, order="o5", decision="d2", why="not enough margin")); r = self.ok(say("Show the incident map", "friday"), "would still have gone wrong", "another cause"); self.assertEqual(1, len(r["replay"]["left"]), r["replay"]["left"]); self.assertIn("margin", r["replay"]["left"][0])
+
+
 if __name__ == "__main__": unittest.main()
