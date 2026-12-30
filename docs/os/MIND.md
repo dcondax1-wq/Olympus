@@ -14,6 +14,7 @@ Any question gets an honest answer, and the line under it says who gave it. Code
 | Everything else | Claude Code, on the plan he is signed in to (`claude`) | Yes, cleaned by `store.clean()` |
 | "Ask GPT ...", or when Claude cannot | GPT through the link, after his yes (`waiting`) | Only after his yes |
 | Neither can | The free key he keeps in JARVIS, in the page (`page`); the key never comes to the core | Yes, to that key's company |
+| No AI, and it is about the world | The free open sources in `core/tools_world.py`: Wikipedia, the central bank's rates, a dictionary, the events of the day (`facts`) | Only the words of the question; never one that names him or his people |
 | Nobody can | It says so, and why (`none`) | No |
 
 ## From a sentence to something done (`core/planner.py`)
@@ -32,7 +33,7 @@ A plan can be looked at first ("show me the plan"), changed while it runs, stopp
 
 - **Quick / web / deep** is picked from the words: 45, 100 and 170 seconds at most. "Think hard" makes it deep.
 - **Claude runs with no file or shell tools**, in an empty folder, keeps nothing, and never uses a paid key it finds: only his plan.
-- **200 questions a day** at most (`store.meta("brain.cap", n)`), two at a time. The stop switch ends an answer within about a second.
+- **200 questions a day** at most (`store.meta("brain.cap", n)`), two at a time. The stop switch ends an answer within about a second. "Go offline" shuts the one door every AI call goes through (`brain.spend`) and every look-up.
 - **Follow-ups** remember the last 4 answers of 30 minutes, per agent. His own numbers and private questions are never carried along. A restart forgets them.
 - **Always allow private questions**: the tool `mind_private` (it asks first). Off by default.
 - **Answers are read before he sees them**: a sentence that tells him to buy, sell, size or arm is taken out, and it says so.
