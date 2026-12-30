@@ -317,11 +317,11 @@ def _any(): return True if approved() else "Choose a folder first, for example D
 
 
 # ---- the tools
-@tool("clean_folders", "Show the folders you approved for the clean-up", G)
+@tool("clean_folders", "Show the folders you approved for the clean-up", G, hear=[r"(?:which|what|show|list).{0,12}folders.{0,20}(?:look|approved)"])
 def clean_folders(ctx): f = [str(p) for p in approved()]; return {"say": f"{_n(len(f), 'folder')} approved.", "folders": f, "suggest": [str(p) for n in ("Desktop", "Downloads", "Documents") if (p := pathlib.Path.home() / n).is_dir() and str(p) not in f]}
 
 
-@tool("clean_folder_add", "Let the clean-up look in this folder", G, "ask", {"path": {"type": "string", "maxLength": 1000}}, need=["path"])
+@tool("clean_folder_add", "Let the clean-up look in this folder", G, "ask", {"path": {"type": "string", "maxLength": 1000}}, need=["path"], hear=[r"let (?:the clean-?up|jarvis|you) look in (?P<path>[~/].+)"])
 def clean_folder_add(ctx, path): p = allowed(path); store.meta("clean_folders", sorted({*(store.meta("clean_folders") or []), str(p)})); return {"say": f"{p.name} is approved. Nothing moves without a new yes.", "folders": store.meta("clean_folders")}
 
 
@@ -329,13 +329,13 @@ def clean_folder_add(ctx, path): p = allowed(path); store.meta("clean_folders", 
 def clean_folder_remove(ctx, path): store.meta("clean_folders", [x for x in store.meta("clean_folders") or [] if x != path]); return {"say": "Done. I do not look there any more."}
 
 
-@tool("clean_look", "Count what is in your approved folders (changes nothing)", G, ready=_any)
+@tool("clean_look", "Count what is in your approved folders (changes nothing)", G, ready=_any, hear=[r"(?:how (?:full|messy) (?:is|are)|what is in) my (?:mac|desktop|downloads|documents|folders)"])
 def clean_look(ctx):
     L = look(); extra = sum(x[1].st_size for g in L["twins"] for x in g[1:])
     return {"say": f"{_n(sum(f['files'] for f in L['folders']), 'file')}, {_mb(sum(f['size'] for f in L['folders']))}. Extra exact copies take {_mb(extra)}.", "folders": L["folders"], "extra": extra, "unread": L["unread"], "projects": len(L["repos"])}
 
 
-@tool("clean_preview", "Show what a clean-up would move, in batches (nothing moves)", G, "write", ready=_any)
+@tool("clean_preview", "Show what a clean-up would move, in batches (nothing moves)", G, "write", ready=_any, hear=[r"(?:clean(?: ?up)?|tidy(?: up)?|organi[sz]e) my (?:mac(?:book)?|computer|desktop|downloads|documents|files|folders)"])
 def clean_preview(ctx):
     p = preview(); n = sum(b["count"] for b in p["batches"]); return {"say": f"{_n(n, 'file')} could move, in {_n(len(p['batches']), 'batch', 'batches')}. {_n(len(p['left']), 'loose file stays', 'loose files stay')} in place." if n else "Nothing to move. Your folders are tidy, or I am not sure enough.", "plan": p}
 
@@ -348,7 +348,7 @@ def clean_run(ctx, plan, batch, stamp): r = run(plan, batch, stamp, _stop); retu
 def clean_undo(ctx, run): r = undo(run, _stop); return {"say": f"{_n(r['back'], 'file')} back in the old place." + (f" {r['moved']} could not go back: see the list." if r["moved"] else ""), "report": r}
 
 
-@tool("clean_history", "Show the clean-ups so far, with undo", G)
+@tool("clean_history", "Show the clean-ups so far, with undo", G, hear=[r"(?:show|list|undo).{0,12}clean-?ups?"])
 def clean_history(ctx): r = runs(); return {"say": f"{_n(len(r), 'clean-up')} so far.", "runs": r}
 
 
