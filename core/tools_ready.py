@@ -37,6 +37,7 @@ def ready_next(ctx):
 def meeting(words="", who=""):
     """the appointment he means and the person in it -> (event, contact or None). Two people with one name = one question"""
     e = store.get(words) if missions.ID.fullmatch(words or "") else D.event(re.sub(r"\b(?:next|client|sales|call|meeting|appointment|my|the)\b", " ", words or "").strip())
+    if not e and words and (x := next((x for x in sorted(store.find("event", scope="real", limit=2000), key=lambda x: str(x.get("start"))) if x.get("status") == "cancelled" and str(x.get("start")) > A._iso(time.time()) and set(context.words(words)) & set(context.words(f"{x['title']} {' '.join(x.get('with') or [])}"))), None)): raise Refused(f"{x['title']} was cancelled, so there is nothing to prepare. It was planned for {clock.say(dt.datetime.fromisoformat(x['start']))}.", "denied")
     if not e: raise Refused(f"I see no appointment ahead{' about ' + words if words else ''}.", "bad_input")
     r = store.get(e["id"]); C_ = store.find("contact", scope="real", limit=10000)
     if who: return r, store.get(who)
