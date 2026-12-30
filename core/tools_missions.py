@@ -1,13 +1,15 @@
 """Missions by voice: change the plan while it runs, pause until something arrives, use it again, set times, watch for a reply, quiet hours. The work is in core/plans.py and core/missions.py."""
 import datetime as dt, pathlib, re, time
-from . import brain, context, missions, plans, planner, store, tools
+from . import brain, context, missions, plans, planner, store, tools, when as clock
 from .context import one
 from .tools import Refused, also, tool
 from .tools_core import iso, plain, when
 
 T = {"type": "string"}; G, PLAN = "Missions and memory", "Planning"
 also("mission_do", r"^(?P<do>cancel) (?:the |my )?(?P<mission>(?!(?:the|my|this|that|a|it)\b).+?) mission[.!]?$")
-_day = lambda t: store.nice(dt.datetime.fromtimestamp(t), "%A, %b %d %Y, %I:%M %p")
+def _day(t):
+    """today at 8:00 AM / tomorrow, Thursday, at 8:00 AM / Friday, January 8, 8:00 AM"""
+    n = (dt.date.fromtimestamp(t) - dt.date.today()).days; return ("today" if n == 0 else f"tomorrow, {dt.date.fromtimestamp(t):%A},") + store.nice(dt.datetime.fromtimestamp(t), " at %I:%M %p") if n in (0, 1) else clock.say(t)
 
 
 def own(m): p = store.get(m.get("project") or "") or {}; return f"{p.get('title', '')} {p.get('alias', '')}"

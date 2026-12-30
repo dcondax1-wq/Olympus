@@ -36,5 +36,11 @@ class Forward(Case):
     def test_what_was_done_is_work(self):
         say("is it the weekend"); self.assertIn("Nothing was done", say("what did you do last night")["say"]); say("add a task to call the bank"); r = say("what did you do last night"); self.assertIn("call the bank", r["say"]); self.assertEqual(1, len(r["items"]))
 
+    def test_his_week_in_his_own_words(self):
+        """asked every natural way, and as a thing that comes by itself; the next time is said as a person says it"""
+        for q in ("Give me my week", "How does my week look", "How is this week looking", "Show me my week"): self.assertEqual("due_show", say(q)["did"], q)
+        r = say("Every Friday at 9 tell me my week"); self.assertIn("every Friday at 9:00 AM", r["say"])
+        r = say("Remind me every day at 7 am to drink water"); self.assertRegex(r["say"], r"The next time is (today|tomorrow, \w+day,) at 7:00 AM")
+
 
 if __name__ == "__main__": unittest.main()
