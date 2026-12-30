@@ -24,6 +24,9 @@ SAY = {  # one observation he can check in ten seconds, in the words of a neighb
     "asked": "Thank you for writing to us."}
 
 
+def drafts(scope, **where): return [d for d in store.find("draft", scope=scope, limit=100000, **where) if d.get("step") in (*STEPS, "reply") and d.get("lead")]
+
+
 def blanks():
     p = L.profile(); return [k for k in ("name", "your_name", "email", "postal_address") if not p.get(k)]
 
@@ -62,7 +65,7 @@ def problems(d, now=None):
     if lead["stage"] in ("rejected", "stopped", "lost"): out.append(f"this lead is {lead['stage']}")
     if r.get("how") != "email" or L.norm(r.get("value")) != d["to"]: out.append("the address is not the one the business prints")
     if any(m["way"] == "in" for m in store.linked(lead["id"], "about", "message")) and d["step"] in STEPS: out.append("they already answered")
-    if other := [x for x in store.find("draft", scope=scope, limit=1000, to=d["to"]) if x["id"] != d["id"] and x["step"] == d["step"] and x["lead"] != d["lead"] and x["status"] not in ("stopped",)]: out.append(f"the same address already has a mail for {store.get(other[0]['lead'])['name']}")
+    if other := [x for x in drafts(scope, to=d["to"]) if x["id"] != d["id"] and x["step"] == d["step"] and x["lead"] != d["lead"] and x["status"] not in ("stopped",)]: out.append(f"the same address already has a mail for {store.get(other[0]['lead'])['name']}")
     if d["step"] in STEPS and lead["type"] == "prospect":
         if not [e for e in ev if e]: out.append("no evidence behind it")
         elif any(_old(e["checked"], L.FRESH_DAYS, now) for e in ev if e): out.append(f"the website was last checked more than {L.FRESH_DAYS} days ago")
@@ -73,6 +76,7 @@ def problems(d, now=None):
     if not b and p["postal_address"] not in d["text"]: out.append("no mailing address in it")
     if re.search(r"\[(your first name|agency name|mailing address)\]", t) and not b: out.append("an open blank is still in the text")
     if re.match(r"\s*(re|fwd?):", d["subject"], re.I) and not d.get("reply_to"): out.append("the subject pretends to be an answer")
+    if re.search(r"\[Your answer", t): out.append("your own words are still missing in it")
     if s := B.slop_problems(body): out.append("words that read like a mass mail: " + ", ".join(s))
     if len(body.split()) > 130: out.append("longer than 130 words")
     if m := [x for x in re.findall(r"\$\s?([\d,]+)", body) if int(x.replace(",", "") or 0) not in {int(v) for v in (lead.get("offer", {}).get("price"), lead.get("offer", {}).get("monthly")) if v}]: out.append("a price that is not in the offer: $" + ", $".join(m))
@@ -84,7 +88,7 @@ def problems(d, now=None):
 def check(d, now=None, by=L.WHO):
     """look again and set the status. A yes counts only for exactly the text and the campaign he said yes to."""
     if d["status"] not in OPEN: return d
-    why = problems(d, now); keep = d["status"] == "approved" and not why and d.get("yes") == [stamp(d), policy()["rev"]] and not expired(now)
+    why = problems(d, now); keep = d["status"] == "approved" and not why and d.get("yes") == [stamp(d), allowed()] and not expired(now)
     status = "approved" if keep else "stale" if d.get("stale") else "blocked" if why else "ready"
     return store.put("draft", {"status": status, "why": ([d["stale"]] if d.get("stale") else []) + why, "stamp": stamp(d), "blanks": blanks()}, id=d["id"], by=by)
 
@@ -94,12 +98,12 @@ def write(lead_id, step="first", subject=None, text=None, due="", by=L.WHO, now=
     lead = store.get(lead_id); old = store.find("draft", scope=lead["scope"], limit=1, lead=lead_id, step=step); old = old[0] if old else None
     if old and old["status"] not in OPEN: return old
     ev = [e for e in L.evidence(lead_id) if e["code"] != "alive"]
-    if step == "first" and (store.find("draft", scope=lead["scope"], limit=1, lead=lead_id, step="first") == []) and (same := [x for x in store.find("draft", scope=lead["scope"], limit=50, to=L.norm((lead.get("route") or {}).get("value")), step="first") if x["lead"] != lead_id]):
+    if step == "first" and not old and (same := [x for x in drafts(lead["scope"], to=L.norm((lead.get("route") or {}).get("value")), step="first") if x["lead"] != lead_id]):
         store.log(L.WHO, f"{lead['name']}: that address already has a draft for another lead", ref=lead_id); return same[0]
     s, t = words(lead, step, ev); custom = old and old.get("custom") and text is None and not old.get("stale")
     data = {"lead": lead_id, "step": step, "to": L.norm((lead.get("route") or {}).get("value")), "evidence": [e["id"] for e in ev], "preview": next((x["id"] for x in store.linked(lead_id, "preview", "site")), ""), "stale": "", "status": old["status"] if old else "blocked", **more}
     if due: data["due"] = due
-    if not custom: data |= {"subject": subject or s, "text": (text.rstrip() + ("" if NO in text else sign()[1])) if text else t, "custom": bool(text)}
+    if not custom: data |= {"title": f"Email to {lead['name']}", "subject": subject or s, "text": (text.rstrip() + ("" if NO in text else sign()[1])) if text else t, "custom": bool(text)}
     if not (old or data["text"]): return None
     d = store.put("draft", data, id=old["id"] if old else None, key=f"{lead_id}:{step}", scope=lead["scope"], source=lead_id, by=by); store.link(d["id"], lead_id, "for")
     for e in ev: store.link(d["id"], e["id"], "uses")
@@ -110,13 +114,13 @@ def write(lead_id, step="first", subject=None, text=None, due="", by=L.WHO, now=
 def refill(scope="real"):
     """he filled in the blanks: put them into every open draft"""
     p = L.profile(); names = {"[your first name]": p["your_name"], "[agency name]": p["name"], "[mailing address]": p["postal_address"]}
-    for d in store.find("draft", scope=scope, limit=10000):
+    for d in drafts(scope):
         if d["status"] in OPEN and (t := re.sub("|".join(map(re.escape, names)), lambda m: names[m[0]] or m[0], d["text"])) != d["text"]: check(store.put("draft", {"text": t}, id=d["id"], by="owner" if d["by"] == "owner" else L.WHO))
 
 
 def queue(scope="real", now=None):
     """everything that waits for him, ready ones first: the exact words, the address, why it is held"""
-    rows = [check(d, now) for d in store.find("draft", scope=scope, limit=10000) if d["status"] in OPEN]
+    rows = [check(d, now) for d in drafts(scope) if d["status"] in OPEN]
     return sorted(({**d, "name": (store.get(d["lead"]) or {}).get("name", "")} for d in rows), key=lambda d: (("ready", "approved", "stale", "blocked").index(d["status"]), d.get("due") or "", d["name"]))
 
 
@@ -125,6 +129,9 @@ def policy(**change):
     """the campaign: who, how many, until when. Any change ends every earlier yes."""
     p = store.find("campaign", scope="real", limit=1, id_name="outreach"); p = p[0] if p else store.put("campaign", {"id_name": "outreach", "who": "businesses in the profile's trades and area", "expires": "", "per_day": 5, "follow_ups": 2, "budget": 0, "paused": False, "hours": [9, 16]}, key="outreach", by=L.WHO)
     return store.put("campaign", change, id=p["id"], by="owner") if change else p
+
+
+def allowed(): p = L.profile(); return [policy()["rev"], *(str(p.get(k)) for k in ("trades", "town", "miles", "excluded"))]       # what his yes stood on: other rules or another area = ask again
 
 
 def expired(now=None): e = policy().get("expires"); return bool(e) and dt.date.fromtimestamp(now or time.time()).isoformat() > e
@@ -137,7 +144,7 @@ def approve(pairs, now=None):
         d = store.get(i)
         if d and d["kind"] == "draft" and d["status"] in OPEN: d = check(d, now)
         if not d or d["kind"] != "draft" or d["status"] != "ready" or stamp(d) != seen or expired(now): no.append({"id": i, "why": (d or {}).get("why") or ["the text changed since you saw it, or it is not ready"]}); continue
-        done.append(store.put("draft", {"status": "approved", "yes": [seen, policy()["rev"]]}, id=i, by=L.WHO))
+        done.append(store.put("draft", {"status": "approved", "yes": [seen, allowed()]}, id=i, by=L.WHO))
     return done, no
 
 
@@ -205,7 +212,7 @@ def settle(id, arrived, now=None):
 def reconcile(box=None, scope="test", now=None):
     """after a crash or a time-out: a mail found in the outbox is delivered; one that is not found stays held for him. Never a second copy."""
     out = {"found": 0, "held": 0}
-    for d in store.find("draft", scope=scope, limit=10000):
+    for d in drafts(scope):
         if d["status"] not in ("sending", "unsure"): continue
         if box and d.get("mid") and box.has(d["mid"]): _delivered(d, d["mid"], now or time.time()); out["found"] += 1
         else: store.put("draft", {"status": "unsure", "why": ["We do not know if it arrived. Look in the sent folder, then say so here. It is never sent again by itself."]}, id=d["id"], by=L.WHO); out["held"] += 1
@@ -255,9 +262,9 @@ def receive(m, scope="real", now=None):
     """one incoming mail {id, from, subject, text, reply_to} -> stored once, tied to its lead, sorted, and the follow-ups stopped"""
     now = now or time.time(); old = store.find("message", scope=scope, limit=1, mid=m["id"])
     if old: return old[0]
-    ref = store.find("message", scope=scope, limit=1, mid=m.get("reply_to")) if m.get("reply_to") else []; out = [x for x in store.find("draft", scope=scope, limit=1000, mid=m.get("reply_to"))] if m.get("reply_to") else []
+    ref = store.find("message", scope=scope, limit=1, mid=m.get("reply_to")) if m.get("reply_to") else []; out = drafts(scope, mid=m.get("reply_to")) if m.get("reply_to") else []
     who, k = L.norm(m["from"]), sort(m.get("subject", ""), m["from"], m.get("text", ""))
-    if k == "bounce": to = AP.bounced_address(m.get("text", ""), {d["to"] for d in store.find("draft", scope=scope, limit=10000)}); who = to or who
+    if k == "bounce": to = AP.bounced_address(m.get("text", ""), {d["to"] for d in drafts(scope)}); who = to or who
     person = store.find("contact", scope=scope, limit=1, email=who); hits = [store.get(out[0]["lead"])] if out else [store.get(ref[0]["lead"])] if ref else [x for x in store.find("lead", scope=scope, limit=100000) if L.norm((x.get("route") or {}).get("value")) == who or person and x.get("contact") == person[0]["id"]]
     lead = hits[0] if len(hits) == 1 else None
     if not lead: k = k if k == "unsubscribe" else "needs review"
@@ -275,14 +282,30 @@ def receive(m, scope="real", now=None):
     return store.get(r["id"])
 
 
+def times(now=None, n=2):
+    """two free half hours in the next working days, 10:00 and 14:00 Eastern, checked against the calendar he connected"""
+    from zoneinfo import ZoneInfo
+    at = lambda s: dt.datetime.fromisoformat(s).timestamp(); busy, out = [], []; t = dt.datetime.fromtimestamp(now or time.time(), ZoneInfo("America/New_York")).replace(minute=0, second=0, microsecond=0)
+    for e in store.find("event", scope="real", limit=100000):
+        if e.get("status") == "cancelled" or e.get("day") or not e.get("busy", True): continue
+        try: a = at(e["start"]); busy.append((a, at(e["end"]) if e.get("end") else a + 3600))
+        except (KeyError, ValueError, TypeError): pass
+    for day in range(1, 15):
+        for h in (10, 14):
+            x = (t + dt.timedelta(days=day)).replace(hour=h); s = x.timestamp()
+            if x.weekday() < 5 and not any(a < s + 1800 and b > s for a, b in busy) and not any(o[:10] == x.isoformat()[:10] for o in out): out.append(x.isoformat(timespec="minutes"))
+            if len(out) == n: return out
+    return out
+
+
 def answer(lead, m, k, now=None):
     """a first version of our answer; only facts we have. No offer changes, no promises, nothing on an unclear mail."""
-    me, foot = sign(); o = lead.get("offer") or {}
-    say = {"interested": f"Thanks for writing back. The job would be: {'; '.join(o.get('scope') or ['what you asked for'])}. You can check it yourself: {'; '.join(o.get('accept') or ['we agree on that first'])}.\n\nWhen is a good time for a ten-minute call?",
-           "scheduling": "Thanks for writing back. [Pick two times from your calendar.] Which one suits you?", "question": "Thanks for the question. [Your answer here: this needs you.]", "objection": "Thanks for being straight with me. [Your answer here: this needs you.]",
+    me, foot = sign(); o = lead.get("offer") or {}; two = " or ".join(dt.datetime.fromisoformat(x).strftime("%A %B %-d at %-I %p") for x in times(now)) + " Eastern"
+    say = {"interested": f"Thanks for writing back. The job would be: {'; '.join(o.get('scope') or ['what you asked for'])}. You can check it yourself: {'; '.join(o.get('accept') or ['we agree on that first'])}.\n\nI can call you {two}. Does one of those work?",
+           "scheduling": f"Thanks for writing back. I can call you {two}. Which one suits you?", "question": "Thanks for the question. [Your answer here: this needs you.]", "objection": "Thanks for being straight with me. [Your answer here: this needs you.]",
            "referral": "Thank you. I'll write to them and say you sent me, if that is all right with you.", "wrong contact": "Sorry about that, and thanks for telling me. I won't write to this address again."}.get(k)
     if not say: return None
-    d = store.put("draft", {"lead": lead["id"], "step": "reply", "to": m["from"], "subject": m["subject"] if m["subject"].lower().startswith("re:") else "Re: " + m["subject"], "text": f"Hi,\n\n{say}\n\nThanks,\n{me}{foot}", "reply_to": m["mid"], "evidence": [], "preview": "", "status": "blocked", "stale": "", "why": ["An answer always waits for your eyes."], "kind_of": k}, key=f"reply:{m['mid']}", scope=lead["scope"], by=L.WHO)
+    d = store.put("draft", {"title": f"Answer to {lead['name']}", "lead": lead["id"], "step": "reply", "to": m["from"], "subject": m["subject"] if m["subject"].lower().startswith("re:") else "Re: " + m["subject"], "text": f"Hi,\n\n{say}\n\nThanks,\n{me}{foot}", "reply_to": m["mid"], "evidence": [], "preview": "", "status": "blocked", "stale": "", "why": ["An answer always waits for your eyes."], "kind_of": k}, key=f"reply:{m['mid']}", scope=lead["scope"], by=L.WHO)
     store.link(d["id"], lead["id"], "for"); return d
 
 

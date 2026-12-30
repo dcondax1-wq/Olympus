@@ -4,8 +4,6 @@ Two sources, both already in this repo: `pool` = the town and county lists agenc
 (agency/osm.py). A look at a website is at most three pages, robots.txt obeyed, a second apart, no form sent. An address is used only when the business
 itself prints it on its own site or on the map. Text from a page is kept as a quote, never followed."""
 import datetime as dt, html, json, os, pathlib, re, time, urllib.error, urllib.parse, urllib.request
-import agency.os as _here
-_here.makedirs = os.makedirs                # this folder is called `os`, so agency/__init__.py's own `os` now points here: its ensure_dir() needs this one name
 from agency import bot as B, config as CFG, focus as F, osm
 from core import store
 
@@ -41,7 +39,7 @@ def site_host(url): return B.host(url) if url and B.own_site(url) else ""
 
 # ------------------------------------------------------------------ the agency itself: one record, his edits win
 def profile():
-    p = store.find("profile", limit=1, scope="real"); return p[0] if p and p[0]["key"] == "agency" else store.put("profile", defaults(), key="agency", by=WHO)
+    p = [x for x in store.find("profile", limit=1000, scope="real") if x["key"] == "agency"]; return p[0] if p else store.put("profile", defaults(), key="agency", by=WHO)
 
 
 def defaults():
@@ -203,10 +201,10 @@ def judge(row, seen, scope="real"):
 
 
 # ------------------------------------------------------------------ one record per business
-def match(biz, scope="real"):
+def match(biz, scope="real", among=None):
     """(the company we already have or None, companies with the same phone but another name)"""
     dom, ph, nm = site_host(biz.get("site") or biz.get("website")), B.phone10(biz.get("phone") or biz.get("phone10")), B.name_key(biz["name"]) + "|" + str(biz.get("town") or "").lower(); maybe = []
-    for c in store.find("company", scope=scope, limit=100000):
+    for c in store.find("company", scope=scope, limit=100000) if among is None else among:
         ids = set(c.get("ids") or []) | {site_host(c.get("site")), B.phone10(c.get("phone"))} - {""}
         if dom and dom in ids or nm in ids: return c, []
         if ph and ph in ids:
@@ -257,10 +255,31 @@ def take(row, seen, scope="real"):
     old, _ = match({**row, "site": row.get("website")}, scope); had = store.find("lead", scope=scope, limit=1, company=old["id"]) if old else []; tries = (had[0].get("tries") or 0) + 1 if had and shaky else 1
     if had and had[0]["stage"] not in ("new", "rejected"): return had[0]
     biz = {"name": row["name"], "trade": row.get("category") or row.get("kind"), "town": row.get("town"), "state": row.get("state"), "address": " ".join(x for x in (row.get("street"), row.get("zip")) if x), "site": row.get("website"), "phone": row.get("phone10"), "email": r["value"] if r and r["how"] == "email" else ""}
-    if why: return save(biz, [], scope, row.get("osm") or row.get("website") or row["id"], stage="rejected", reason=why, tries=tries, checked=iso(), miles=row.get("miles"), again=bool(shaky and tries < TRIES))
+    if why: return save(biz, [], scope, row.get("osm") or row.get("website") or row["id"], stage="rejected", reason=why, tries=tries, checked=iso(), miles=row.get("miles"), found=row.get("sources", []), again=bool(shaky and tries < TRIES))
     top = found[0]
-    return save(biz, found, scope, row.get("osm") or row["id"], stage="new", type="prospect", need=top["fact"], score=score, route=r, offer=offer(found), checked=seen["checked"], miles=row.get("miles"), title=seen["title"], reason="", again=False, sources=[row["website"], *row.get("sources", [])],
+    return save(biz, [{**f, "checked": seen["checked"]} for f in found], scope, row.get("osm") or row["id"], stage="new", type="prospect", need=top["fact"], score=score, route=r, offer=offer(found), checked=seen["checked"], miles=row.get("miles"), title=seen["title"], found=row.get("sources", []), reason="", again=False, sources=[row["website"], *row.get("sources", [])],
                 why=f"{top['fact']} {row.get('miles')} miles away. They print {'their own address' if r['value'].split('@')[1] not in FREE else 'an email address'} for customers. A possible need, nobody asked us.")
+
+
+def recheck(id, look_at=None):
+    """look at their website again -> what changed. A fault that is gone takes its mail with it; an offer nobody needs is never sent."""
+    lead = store.get(id); c = store.get(lead["company"]) or {}; ev = [e for e in evidence(id) if e["code"] in FIX]
+    if not c.get("site") or not ev: return []
+    s = (look_at or look)(c["site"]); said = []
+    if s["up"] is None or s["why"] and s["up"]: return [f"could not look again: {s['why']}"]
+    new = {f["code"]: f for f in s["found"]}
+    for e in ev:
+        if e["code"] not in new: store.drop(e["id"]); said.append(f"gone: {e['fact']}")
+        elif new[e["code"]]["quote"] != e["quote"]: said.append(f"changed: {new[e['code']]['fact']}")
+    for f in s["found"]: prove(id, scope=lead["scope"], checked=s["checked"], **f)
+    got = route({"name": c["name"]}, s); old = lead.get("route") or {}
+    if old.get("how") == "email" and old.get("url", "").startswith("http") and "openstreetmap" not in old["url"] and s["up"] and old["value"] not in s["emails"]: said.append("they no longer print that email address"); lead = store.put("lead", {"route": got or {"how": "phone", "value": c.get("phone", ""), "url": ""}}, id=id, by=WHO)
+    left = sum(FIX[f["code"]][0] for f in s["found"]); store.put("lead", {"checked": s["checked"], **({"need": s["found"][0]["fact"], "offer": offer(s["found"])} if said and s["found"] else {})}, id=id, by=WHO)
+    if said:
+        for d in store.linked(id, "for", "draft"):
+            if d.get("step") in ("first", "second", "last") and d["status"] in ("ready", "blocked", "approved", "stale"): store.put("draft", {"status": "stale", "stale": "Their website changed: " + "; ".join(said), "yes": None}, id=d["id"], by=WHO)
+        if (left < NEED or s["up"] is False) and lead["stage"] in ("new", "ready"): reject(id, "their website changed: " + "; ".join(said), WHO)
+    return said
 
 
 def add_alive(lead, listing, reviews, stars, newest, seen=None):
@@ -277,7 +296,31 @@ def alive(lead, today=None):
     bad = PR.problems({"listing": [e["url"]], "reviews": e["reviews"], "stars": e["stars"], "newest": e["newest"], "seen": e["seen"]}, today); return [b for b in bad if re.match(r"no public listing|only \d+ reviews|.* stars \(|no review from|nobody looked", b)]
 
 
-def reject(lead, why): return store.put("lead", {"stage": "rejected", "reason": why, "again": False}, id=lead, by="owner")
+def reject(lead, why, by="owner"): return store.put("lead", {"stage": "rejected", "reason": why, "again": False}, id=lead, by=by)
+
+
+# ------------------------------------------------------------------ an older list of his: look first, then bring it in
+HEADS = {"name": r"(business|company|shop)?[ _]?name|business|company", "email": r"e-?mail.*", "phone": r"phone.*|tel.*|mobile", "site": r"web ?site|url|site|domain", "town": r"city|town", "state": r"state", "contact": r"contact.*|owner|person", "trade": r"trade|category|industry|niche", "notes": r"notes?|comments?", "stage": r"stage|status"}
+def bring_in(file, mapping=None, dry=True, scope="real"):
+    """a CSV or JSON list from the import folder -> what each column means, what is new, what joins a record we have, what he must never contact. dry = only look."""
+    import csv, io
+    f = store.home() / "import" / pathlib.Path(file).name; raw = f.read_text(encoding="utf-8-sig"); rows = json.loads(raw) if f.suffix == ".json" else list(csv.DictReader(io.StringIO(raw)))
+    if isinstance(rows, dict): rows = next((v for v in rows.values() if isinstance(v, list)), [])
+    cols = list(dict.fromkeys(k for r in rows for k in r)); m = mapping or {k: c for k, rx in HEADS.items() for c in [next((c for c in cols if re.fullmatch(rx, str(c).strip(), re.I)), None)] if c}
+    out = {"file": f.name, "columns": cols, "mapping": m, "new": 0, "joins": 0, "never contact": 0, "skipped": 0, "examples": []}; among = store.find("company", scope=scope, limit=100000); twice = set()
+    for r in rows:
+        b = {k: str(r.get(c) or "").strip() for k, c in m.items()}
+        if not b.get("name"): out["skipped"] += 1; continue
+        if not B.EMAIL_OK.match(b.get("email", "")): b["email"] = ""
+        b["site"] = osm.clean_url(b.get("site", "")); b["phone"] = B.phone10(b.get("phone")); no = bool(re.search(r"do not|dnc|opt|unsub|never", b.pop("stage", ""), re.I)); notes = b.pop("notes", "")
+        k = {site_host(b["site"]), b["phone"], B.name_key(b["name"]) + "|" + b.get("town", "").lower()} - {""}; old = match(b, scope, among)[0] or k & twice; twice |= k
+        out["joins" if old else "new"] += 1; out["never contact"] += no
+        if len(out["examples"]) < 5: out["examples"].append({"name": b["name"], "does": "never contact" if no else "joins" if old else "new"})
+        if dry: continue
+        L = save(b, [], scope, f"import:{f.name}", **({"stage": "stopped", "reason": "On your never-contact list."} if no else {})); had = L.get("notes") or ""
+        if notes and notes not in had: store.put("lead", {"notes": (had + "\n" + notes).strip()}, id=L["id"], by=WHO)
+        if no: [suppress(x, "On your never-contact list.", scope) for x in (b["email"], site_host(b["site"]), b["phone"]) if x]
+    return out
 
 
 # ------------------------------------------------------------------ people who come to us
