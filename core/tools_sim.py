@@ -110,7 +110,7 @@ def sim_account(ctx, plan="Builder 50K", stage="eval", win=45, reward=1.5, risk=
     P = plans()[plan]; funded = stage == "funded"; guess = risk is None; risk = risk or P["room"] / 10; room = room or P["room"]; edge = win / 100 * reward * risk - (1 - win / 100) * risk - cost
     run = lambda k, n: play(lambda r: life(r, P, funded, win / 100, reward, k, trades, cost, days, profit, room), n)
     b, some, o = run(risk, RUNS); n = len(o); share = lambda w: sum(x[0] == w for x in o) / n; first = [x[2][0][0] for x in o if x[2]]; good = (lambda x: bool(x[2])) if funded else (lambda x: x[0] == "passed")
-    sizes = [[usd(k), round(sum(map(good, run(k, 500)[2])) / 5)] for k in (risk / 2, risk, risk * 2, risk * 3)]
+    sizes = [[usd(k), round(100 * sum(map(good, l)) / len(l))] for k in (risk / 2, risk, risk * 2, risk * 3) for l in [o if k == risk else run(k, 500)[2]]]
     if funded:
         got = [sum(a for _, a in x[2]) for x in o]; odds = {"At least one payout": len(first) / n, "Account lost": share("lost")}
         s = f"{plan} funded, {days} trading days: at least one payout in {in100(len(first) / n)} of 100 tries" + (f", usually on day {sorted(first)[len(first) // 2]}" if first else "") + f"; on average {usd(sum(got) / n)} reaches you. The account is lost in {in100(share('lost'))} of 100."
@@ -120,7 +120,7 @@ def sim_account(ctx, plan="Builder 50K", stage="eval", win=45, reward=1.5, risk=
         s = f"{plan} eval, {days} trading days: it passes in {in100(odds['Passes'])} of 100 tries" + (f", usually on day {t[len(t) // 2]}" if t else "") + f", and fails in {in100(odds['Fails'])}."
     s += f" The average trade is worth {usd(edge) if abs(edge) >= 1 else 'nothing'} after fees." + (f" Risking {usd(risk)} a trade is only my example number." if guess else "") + " The same at other risks: " + ", ".join(f"{k} {v} of 100" for k, v in sizes) + ". That is how the maths behaves, not a size to use."
     uses = {"plan": f"{plan} {stage}", "wins": f"{win:g}%", "a win": f"{reward:g} times the risk", "risk a trade": usd(risk), "trades a day": trades, "fees a trade": usd(cost), "profit so far": usd(profit), "room": usd(room), "not in the model": "open losses during a trade, news, a change in the market"}
-    return done(s, odds, b, some, split(f"{plan} {stage}: {days} days", parts, n), uses, "the plan, wins, size of a win, risk, trades a day, fees, days, profit so far, room", by_risk={"kind": "bars", "title": "In 100 tries that work, by risk a trade", "unit": "", "data": {"items": sizes}, "from": "A model: 500 tries each"}, source="docs/ACCOUNT_RULES.md")
+    return done(s, odds, b, some, split(f"{plan} {stage}: {days} days", parts, n), uses, "the plan, wins, size of a win, risk, trades a day, fees, days, profit so far, room", by_risk={"kind": "bars", "title": "In 100 tries that work, by risk a trade", "unit": "", "data": {"items": sizes}, "from": "A model: at least 500 tries each"}, source="docs/ACCOUNT_RULES.md")
 
 
 # ------------------------------------------------------------------ an agency month

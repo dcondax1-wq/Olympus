@@ -87,7 +87,7 @@ export function mount(room, OS) {
   const btn = (text, fn) => { const b = OS.el('button', '', text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const again = (t) => { const f = window.JPAGE; if (f) f.show(t, null, false); };
   addEventListener('jarvis:reply', () => {
-    const r = extra, box = D.querySelector('#ans .jacts'); extra = null; if (!r || !box) return; const add = [];
+    const r = extra, box = D.querySelector('#ans .jacts'), f = $('ansFrom'); extra = null; if (f) { f.textContent = f.textContent.replace(/( · )?Stayed on this phone/, r && /^(claude|gpt)$/.test(r.route) ? '' : '$1Stayed on this computer'); f.hidden = !f.textContent; } if (!r || !box) return; const add = [];
     (r.sources || []).slice(0, 4).forEach((s) => { if (!/^https:\/\//.test(s.url || '')) return; const a = OS.el('a', 'jgo', String(s.title || s.url).slice(0, 46)); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; add.push(a); });
     for (const [k, t] of [['by_risk', 'By risk a trade'], ['over_time', 'Month by month']]) if (r[k]) add.push(btn(t, () => import('../../jarvis/viz/stage.js?v=1').then((m) => m.show(r[k], {})).catch(() => {})));
     if (r.tool === 'card_next' && r.id) { const turn = btn('Show the answer', () => { turn.replaceWith(OS.el('b', '', r.back), ...[['I knew it', true], ['Not yet', false]].map(([t, knew]) => btn(t, async () => { await OS.run('card_done', { id: r.id, knew }); again('next card'); }))); }); add.push(turn); }

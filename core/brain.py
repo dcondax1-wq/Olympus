@@ -146,7 +146,7 @@ def ask(question, agent="jarvis", context=None):
     who = re.match(r"^\W*(?:please |jarvis,? )*(?:ask|use) (claude|chat ?gpt|gpt|openai)\b[\s:,]*(?:about |to |if |whether |for )?(.*)", q, re.I); q = who[2] if who and who[2] else q; img = c.get("image")
     if not img and not c.get("data") and not who:
         from . import tools_sim
-        if tools_sim.from_words(q): r = tools_sim.simulate({"agent": agent}, q); return out({**r, "route": "simulation", "from": "A model worked out on this computer"})
+        if tools_sim.from_words(q): r = tools_sim.simulate({"agent": agent}, q); return out({**r, "route": "simulation", "model": None, "from": "A model worked out on this computer"})
         if r := local(q): return out(r)
     if CODE.search(q): return out({"route": "kept", "can_send": False, "private": True, "say": "That has a password or a code in it, so it stays here and goes to no AI.", "from": "The rule on this computer"})
     share = c.get("send") or store.meta("brain.private")
