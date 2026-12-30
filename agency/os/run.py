@@ -160,7 +160,7 @@ def compare(scope="real"):
     out = {}
     for x in store.find("lead", scope=scope, limit=100000):
         for s in x.get("found") or [x["type"]]:
-            o = out.setdefault(s, {"looked at": 0, "qualified": 0, "replied": 0, "calls": 0, "won": 0, "collected": 0, "leads": []}); o["looked at"] += 1; o["qualified"] += x["stage"] != "rejected"; o["won"] += x["stage"] == "won"
+            o = out.setdefault(s, {"looked at": 0, "qualified": 0, "replied": 0, "calls": 0, "proposals": 0, "won": 0, "collected": 0, "leads": []}); o["looked at"] += 1; o["qualified"] += x["stage"] != "rejected"; o["won"] += x["stage"] == "won"; o["proposals"] += x["stage"] in ("proposal", "won")
             o["replied"] += any(m["way"] == "in" and m["sort"] in ("interested", "question", "scheduling", "referral") for m in store.linked(x["id"], "about", "message")); o["calls"] += len(store.linked(x["id"], "about", "call")); o["collected"] += sum(i.get("paid") or 0 for i in store.linked(x["id"], kind="invoice"))
             if x["stage"] != "rejected": o["leads"].append(x["id"])
     for o in out.values(): o["say"] = "too few to judge" if o["looked at"] < 20 else f"{o['qualified']} of {o['looked at']} were worth a mail"
@@ -212,6 +212,7 @@ def saw(url, bad=True, now=None): d = url.split("//")[1].strip("/").removeprefix
 
 
 def _replay():
+    if not os.environ.get("OLYMPUS_HOME") or store.find(limit=1): raise SystemExit("The replay needs an empty throw-away folder: use replay(), never the real records.")
     out, clock = [], [time.mktime((2027, 1, 4, 5, 0, 0, 0, 0, -1))]; now = lambda: clock[0]; case = lambda c, ok, s: out.append({"case": c, "ok": bool(ok), "saw": s})
     store.put("profile", {**L.defaults(), "name": "Sample Studio", "your_name": "Sam", "email": "sam@studio.example", "postal_address": "PO Box 0, Sampletown"}, key="agency"); src = {"sample": lambda p: ([shop(n) for n in (1, 2, 3)], "2027-01-04")}; kw = {"scope": "test", "sources": src, "look": lambda u: saw(u, now=now()), "inbox": lambda: []}
     run(clock=now, **kw); lead = L.board("test")[0]; L.add_alive(lead["id"], "https://list.example/1", 40, 4.9, L.iso(now(), True), L.iso(now(), True)); d = mail.write(lead["id"], now=now()); mail.approve([[d["id"], d["stamp"]]], now()); late = mail.Box("late"); d = mail.deliver(d["id"], late, now())

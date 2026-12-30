@@ -59,6 +59,7 @@ class Leads(Case):
         self.assertIn("website works", no["Sample Roofer 3"]); self.assertIn("no website", no["Sample Roofer 2"]); self.assertEqual(2, sum(run.briefing("test", self.now)["turned down because"].values()))
     def test_a_source_that_refuses_is_said_and_the_other_goes_on(self):
         self.profile(); r = self.day(sources={"list": lambda p: ([shop(1)], "2027-01-04"), "map": lambda p: 1 / 0}); s = store.get(r["run"])["steps"]["find"]["sources"]; self.assertIn("ZeroDivisionError", s[1]["refused"]); self.assertEqual(1, r["counts"]["qualified"])
+    def test_an_old_list_says_its_age(self): self.assertIn("2020", L.discover(L.defaults(), {"old": lambda p: ([shop(1)], "2020-01-01")})[1]["sources"][0]["stale"])
     def test_same_name_in_two_towns_is_two(self):
         self.profile(); self.day(shops=(shop(1, name="Sample Roofing"), shop(2, name="Sample Roofing", town="Othertown", lat=39.5))); self.assertEqual(2, len(store.find("lead")))
     def test_a_look_finds_real_faults_only(self):
@@ -122,6 +123,7 @@ class Mail(Case):
     def test_a_reply_from_a_stranger_waits_for_him(self): self.assertEqual(("needs review", ""), (lambda m: (m["sort"], m["lead"]))(mail.receive({"id": "s", "from": "x@y.example", "text": "Yes please"}, "test", self.now)))
     def test_follow_up_needs_its_own_yes_and_its_day(self):
         d = self.first(); f = self.follow(d)[0]; self.now += DAY; mail.check(f, self.now); self.assertEqual([], mail.approve([[f["id"], store.get(f["id"])["stamp"]]], self.now)[1]); mail.deliver(f["id"], self.box, self.now); self.assertEqual(1, len(self.box.all())); self.now += 5 * DAY; self.day(shops=(), box=self.box); self.assertEqual(2, len(self.box.all())); self.assertEqual(1, len(store.find("draft", lead=d["lead"], step="last")))
+    def test_new_words_keep_his_subject(self): x = L.board("test")[0]["id"]; mail.write(x, subject="My line", text="Hi, one."); d = mail.write(x, text="Hi, two."); self.assertEqual("My line", d["subject"]); self.assertIn("two", mail.write(x)["text"]); self.assertIn("no thanks", d["text"])
     def test_another_lanes_draft_is_left_alone(self): store.put("draft", {"title": "A video script", "text": "x"}, scope="test"); mail.queue("test"); mail.reconcile(None, "test"); run.briefing("test")
     def test_two_free_times(self):
         t = mail.times(self.now); self.assertEqual(2, len(t)); store.put("event", {"title": "Dentist", "start": t[0], "end": L.iso(dt.datetime.fromisoformat(t[0]).timestamp() + 3600)}); self.assertNotIn(t[0], mail.times(self.now)); self.assertTrue(all(dt.datetime.fromisoformat(x).weekday() < 5 for x in t))
