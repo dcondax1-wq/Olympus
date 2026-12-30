@@ -48,3 +48,5 @@ footer{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:baseline;padding:36
 footer .logo{margin-right:auto}
 @media (max-width:1000px){.s-bike{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"say" "draw" "prices" "go";gap:22px}.s-bike .go{margin:0}.prices{grid-template-columns:1fr 1fr}.draw{position:sticky;top:0;background:#BFE0F2;z-index:2;padding:6px 0 10px;width:min(100%,620px);justify-self:center}}
 @media (max-width:640px){.menu nav{background:#10233F;color:#fff}.prices{grid-template-columns:1fr}.prices button{min-height:52px}.s-line,.s-form{grid-template-columns:1fr}.s-steps ol{grid-template-columns:1fr}.s-steps li{display:grid;grid-template-columns:70px 1fr}.s-steps li::before{grid-row:span 2}.sub{font-size:18px}}
+/* right under the first screen, when nothing stands between */
+#top + .s-steps{padding-top:clamp(56px,7vw,110px)}
