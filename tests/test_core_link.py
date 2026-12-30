@@ -93,6 +93,11 @@ class Link(Base):
         self.assertEqual(5, len(seen())); self.assertIn("unpaid tests", seen()[2]["text"]); self.assertIn("Opens in May", seen()[0]["text"])
     def test_core_tools_wait_for_a_yes(self):
         tools.load(); self.assertTrue(tools.call("connector_status")["ok"]); link._ready.cache_clear(); r = tools.call("ask_gpt", {"goal": "hello"}, agent="edith"); self.assertEqual("waiting", r["kind"]); self.assertEqual([], seen()); tools.answer(r["approval"], True); self.assertTrue(tools.call("ask_gpt", {"goal": "hello"}, agent="edith")["ok"]); self.assertEqual("edith", store.find("gpt_job")[0]["via"])
+    def test_what_the_owner_says(self):
+        tools.load()
+        for said, name, args in (("Is ChatGPT connected?", "connector_status", {}), ("GPT status", "connector_status", {}), ("ask gpt to review this offer: We guarantee 40%.\nCall us", "review_work", {"goal": "review this offer", "draft": "We guarantee 40%.\nCall us"}),
+                                 ("Ask ChatGPT which price is fair for a small site?", "ask_gpt", {"goal": "which price is fair for a small site"}), ("what does gpt think of a monthly plan", "ask_gpt", {"goal": "a monthly plan"})): self.assertEqual((name, args), tuple(tools.match(said) or ()), said)
+        self.assertNotIn((tools.match("remind me to call the shop") or ("",))[0], link.TOOLS)
     def test_mock_is_unmistakable(self):
         os.environ["OLYMPUS_LINK_ROUTE"] = "mock"
         try: r = link.smoke(); s = link.look()
