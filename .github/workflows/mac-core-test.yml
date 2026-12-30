@@ -1,0 +1,114 @@
+# Olympus core on a real Mac and a real Windows: the owner's one line, start, numbers, stop, removal, tests. Only for the branches night-1229-os-mac*.
+name: mac-core-test
+on:
+  push:
+    branches: ['night-1229-os-mac*']
+    paths: ['core/**', 'docs/mac/olympus.sh', 'scripts/desk/core.ps1', 'friday/**', '.github/workflows/mac-core-test.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mac-core-test
+  cancel-in-progress: true
+env:
+  OLY_REF: ${{ github.ref_name }}
+  OLY_TOKEN: ${{ github.token }}
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - &get
+        uses: actions/checkout@v4
+        with: { sparse-checkout-cone-mode: false, sparse-checkout: "/core/\n/connector/\n/friday/\n/docs/\n/agency/\n/scripts/desk/\n/tests/test_core*\n/tests/catalog/\n/tests/fixtures/\n/tools/jarvis_release.py\n/tests/__init__.py\n/tests/net_stub.py\n/tools/web_public/**/*.html\n/tools/web_public/renaissance/*.js\n/tools/web_public/renaissance/os/" }
+      - &needs
+        name: the files the lists name
+        shell: bash
+        run: cat core/NEEDS.txt friday/NEEDS.txt $(ls agency/os/NEEDS.txt 2>/dev/null) | tr -d "\r" | sed "s/#.*//; s/ *$//; /^$/d; s#^#/#" | git sparse-checkout add --stdin          # not as words: Git Bash would turn /x into C:/...
+      - name: the one line, twice
+        run: |
+          bash docs/mac/olympus.sh; echo "exit $?"
+          bash docs/mac/olympus.sh | tail -8
+          curl -s http://127.0.0.1:4870/api/status | python3 -c 'import json,sys; d=json.load(sys.stdin); print("broken:", d["broken"], d["tools"]); assert not d["broken"]'
+          O=~/.olympus/bin/olympus; $O say "add a task to call the shop tomorrow at 3pm"; $O say "what is on today"; $O say "morning brief"; $O say "how are the bots"
+          sleep 2; curl -s http://127.0.0.1:4870/api/stats | python3 -c 'import json,sys; d=json.load(sys.stdin); d["name"]=bool(d["name"]); print(d); assert None not in (d["cpu"], d["ram"], d["disk"], d["up"])'
+      - name: starts again after a stop
+        run: |
+          pkill -9 -f 'olympus/py/bin/python -m core'; sleep 20; ~/.olympus/bin/olympus status
+      - name: the version before, and forward again
+        if: always()
+        run: |
+          ls ~/.olympus; ~/.olympus/bin/olympus back; echo "exit $?"; sleep 6; ~/.olympus/bin/olympus status; ~/.olympus/bin/olympus say "what is on today"
+      - name: helper app, screen, apps, network packet, notice
+        if: always()
+        run: |
+          cd ~/.olympus/app; xcrun --sdk macosx swiftc -O -swift-version 5 -o /tmp/h core/mac/helper.swift 2>&1 | grep -A3 'error:' | head -60 || true
+          codesign -dv ~/.olympus/"Olympus Helper.app" 2>&1 | grep -E 'Identifier|Signature' || true
+          cat > /tmp/t.py <<'P'
+          import json, time
+          from core import store, tools, tools_mac as m
+          from core.mac import ears
+          tools.load(); print("built", ears.built(), "apps", len(m.apps()), "Safari" in m.apps(), "browser", ears.browser())
+          def show(n, r): print(n, "->", r["ok"], r.get("kind"), r["say"][:200])
+          show("open", tools.call("app_open", {"app": "TextEdit"})); show("look", tools.call("screen_look"))
+          try: ears.packet("1A-2B-3C-4D-5E-6F"); print("packet sent")
+          except OSError as e: print("packet", e)
+          m.notify("Olympus", "test"); t = time.time(); [m.stats() for _ in range(5)]; print("stats ms", round((time.time() - t) * 200))
+          r = tools.call("claps_on"); tools.answer(r["approval"], True); show("claps", tools.call("claps_on"))
+          for _ in range(4): time.sleep(4); show("claps", tools.call("claps_status")); print(ears.STATE)
+          def helpers(): return len(m.run(["/usr/bin/pgrep", "-x", "helper"]).split())
+          print("helpers while on (this test and the real core):", helpers()); ears.close(); tools.call("claps_off"); time.sleep(4); print("helpers after off:", helpers()); assert not helpers()
+          P
+          OLYMPUS_HOME=$HOME/.olympus PYTHONPATH=. ~/.olympus/py/bin/python /tmp/t.py
+      - name: tests
+        if: always()
+        run: |
+          bad=; for t in $(ls tests/test_core_*.py tests/catalog/test_*.py | grep -v friday); do n=$(echo $t | sed "s#^tests/##; s#\.py\$##; s#/#.#"); echo "== $n"; ~/.olympus/py/bin/python -W ignore -m unittest tests.$n > o.txt 2>&1 || [ $? = 5 ] || bad="$bad $n"; tail -1 o.txt; grep -E -A12 "^(ERROR|FAIL):" o.txt | cut -c1-300 | tail -45 || true; done; echo "failed:$bad"; test -z "$bad"
+      - name: remove
+        if: always()
+        run: |
+          bash docs/mac/olympus.sh remove; ls ~/.olympus; curl -s -m 3 http://127.0.0.1:4870/api/status && exit 1; test -f ~/.olympus/core.db
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - *get
+      - *needs
+      - name: the one line, twice
+        shell: powershell
+        run: |
+          $bot = Join-Path $env:USERPROFILE 'Desktop\nq-liquidity-engine'; foreach ($f in 'server.py', 'engine\ninjatrader.py', 'agency\suppress.txt', 'agency\calls\out\optouts.json') { New-Item -ItemType File -Path (Join-Path $bot $f) -Force -Value '{"phones": ["555-0100"]}' | Out-Null }       # made up
+          & .\scripts\desk\core.ps1 -NoBrowser; & .\scripts\desk\core.ps1 -NoBrowser
+          "stop lists: $((Get-ChildItem $env:USERPROFILE\.olympus\stop-lists).Name -join ', ')"; if (@(Get-ChildItem $env:USERPROFILE\.olympus\stop-lists).Count -ne 2) { exit 1 }
+          & $env:USERPROFILE\.olympus\py\Scripts\python.exe -c "import zoneinfo, datetime; print('New York', datetime.datetime(2027, 7, 1, tzinfo=zoneinfo.ZoneInfo('America/New_York')).utcoffset())"; if ($LASTEXITCODE) { exit 1 }
+          $s = Invoke-RestMethod http://127.0.0.1:4870/api/status; "broken: $($s.broken | ConvertTo-Json -Compress)"; $s.tools | ConvertTo-Json -Compress
+          $o = @('-m', 'core', 'say'); Push-Location $env:USERPROFILE\.olympus\app; foreach ($t in 'add a task to call the shop tomorrow at 3pm', 'what is on today', 'morning brief', 'how are the bots') { & ..\py\Scripts\python.exe @o $t }; Pop-Location
+          Start-Sleep 2; $d = Invoke-RestMethod http://127.0.0.1:4870/api/stats; $d.name = [bool]$d.name; $d | ConvertTo-Json -Compress; if ($null -eq $d.cpu -or $null -eq $d.ram -or $null -eq $d.up) { exit 1 }
+          Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { $_.CommandLine -match '-m core' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; Start-Sleep 25
+          "again after a stop: $((Invoke-RestMethod http://127.0.0.1:4870/api/status).ok)"
+      - name: apps, screen, notice, microphone
+        if: always()
+        shell: powershell
+        run: |
+          @'
+          import time
+          from core import tools, tools_mac as m
+          from core.mac import ears
+          tools.load(); print("apps", len(m.apps()), sorted(m.apps())[:5], "browser", ears.browser())
+          def show(n, r): print(n, "->", r["ok"], r.get("kind"), r["say"][:200])
+          r = tools.call("screen_look"); show("look", r); print(r.get("path") and __import__("os").path.getsize(r["path"]))
+          m.notify("Olympus", "it's a <test>"); ears.packet("1A-2B-3C-4D-5E-6F"); print("packet sent")
+          r = tools.call("claps_on"); tools.answer(r["approval"], True); show("claps", tools.call("claps_on"))
+          for _ in range(3): time.sleep(2); show("claps", tools.call("claps_status")); print(ears.STATE)
+          ears.close()
+          '@ | Set-Content $env:TEMP\t.py -Encoding ascii
+          cd $env:USERPROFILE\.olympus\app; $env:PYTHONPATH = '.'; & ..\py\Scripts\python.exe $env:TEMP\t.py
+      - name: tests
+        if: always()
+        shell: bash
+        run: |
+          bad=; for t in $(ls tests/test_core_*.py tests/catalog/test_*.py | grep -v friday); do n=$(echo $t | sed "s#^tests/##; s#\.py\$##; s#/#.#"); echo "== $n"; ~/.olympus/py/Scripts/python.exe -X utf8 -W ignore -m unittest tests.$n > o.txt 2>&1 || [ $? = 5 ] || bad="$bad $n"; tail -1 o.txt; grep -E -A12 "^(ERROR|FAIL):" o.txt | cut -c1-300 | tail -45 || true; done; echo "failed:$bad"; test -z "$bad"
+      - name: remove
+        if: always()
+        shell: powershell
+        run: |
+          & .\scripts\desk\core.ps1 -Remove; Get-ChildItem $env:USERPROFILE\.olympus | ForEach-Object Name; Test-Path (Join-Path ([Environment]::GetFolderPath('Startup')) 'Olympus core.lnk')
