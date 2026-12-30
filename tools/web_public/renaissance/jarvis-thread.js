@@ -70,13 +70,13 @@ pick.addEventListener('keydown', (e) => { const a = D.activeElement, n = e.key =
 pick.addEventListener('focusin', () => clearTimeout(off)); pick.addEventListener('focusout', (e) => { if (e.relatedTarget !== field && !pick.contains(e.relatedTarget)) soon(); });
 
 /* ------------------------------------------------------------------ Listen, Copy */
-let said = '', talkT = 0, aloud = false; const sayB = $('aSay'), copyB = $('aCopy'), face = (on) => { sayB.setAttribute('aria-pressed', on ? 'true' : 'false'); sayB.querySelector('span').textContent = on ? 'Stop' : 'Listen'; }; sayB.hidden = !window.speechSynthesis;
+let said = ''; const sayB = $('aSay'), copyB = $('aCopy'), face = (on) => { sayB.setAttribute('aria-pressed', on ? 'true' : 'false'); sayB.querySelector('span').textContent = on ? 'Stop' : 'Listen'; };
 const flash = (b, t, was) => { const s = b.querySelector('span'); s.textContent = t; setTimeout(() => { s.textContent = was; }, 1600); };
 sayB.addEventListener('click', () => {
   const P = window.JPAGE, H = window.__jhud; if (!P) return; if (sayB.getAttribute('aria-pressed') === 'true') { P.hush(); face(false); if (H) H.setState('idle'); return; }
-  if (!P.speakOn()) { flash(sayB, 'Voice is off. Say "unmute"', 'Listen'); return; } P.prime(); if (P.say(said || $('ansa').textContent)) { face(true); clearTimeout(talkT); talkT = setTimeout(() => { if (!aloud) face(false); }, 5000); }
+  if (!P.speakOn()) { flash(sayB, 'Voice is off. Say "unmute"', 'Listen'); return; } P.prime(); if (P.say(said || $('ansa').textContent)) face(true);
 });
-addEventListener('jarvis:voice', (e) => { aloud = !!(e.detail && e.detail.on); face(aloud); });
+addEventListener('jarvis:voice', (e) => { face(!!(e.detail && e.detail.on)); });
 copyB.addEventListener('click', () => { const t = said || $('ansa').innerText; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject(new Error('no clipboard'))).then(() => flash(copyB, 'Copied', 'Copy'), () => flash(copyB, 'Hold the text to copy', 'Copy')); });
 
 addEventListener('jarvis:ask', () => { said = ''; field.blur(); picks(); }); addEventListener('jarvis:reply', (e) => { said = (e.detail && e.detail.text) || ''; setTimeout(thread, 0); });

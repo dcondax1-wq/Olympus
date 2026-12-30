@@ -99,7 +99,7 @@
 {"id": "sales-room", "name": "Sales room", "file": "jarvis/bizpack/room.html", "room": "jarvis", "purpose": "Practice a sales call out loud with JARVIS", "source": "agency/offers/offers.json"},
 {"id": "trading-coach", "name": "Trading coach", "file": "jarvis/coach/index.html", "room": "jarvis", "purpose": "A 3-minute lesson a day and a quiz", "source": "nq/week_review.json"},
 {"id": "my-memory", "name": "My memory", "file": "renaissance/memory.html", "room": "jarvis", "purpose": "People, promises and plans you told JARVIS", "source": "the page itself"},
-{"id": "jarvis-s-voice", "name": "JARVIS's voice", "file": "jarvis/voice.html", "room": "jarvis", "purpose": "Hear the voices and pick the one you like", "source": "jarvis/voices/clips.json"},
+{"id": "jarvis-s-voice", "name": "JARVIS's voice", "file": "jarvis/voice.html", "room": "jarvis", "purpose": "Hear the voices and pick the one you like", "source": "jarvis/voices/lines.json"},
 {"id": "planner", "name": "Planner", "file": "renaissance/planner.html", "room": "planner", "purpose": "Today's plan and focus", "source": "the Planner list in this browser"},
 {"id": "today", "name": "Today", "file": "renaissance/planner.html#daily", "room": "planner", "purpose": "Today's plan and focus", "source": "business/decisions.json"},
 {"id": "this-week", "name": "This week", "file": "renaissance/planner.html#weekly", "room": "planner", "purpose": "The week at a glance", "source": "business/decisions.json"},

@@ -171,7 +171,7 @@ const T = [
   ['salesroom', 'jarvis', 'Sales room', 'jarvis/bizpack/room.html', ['sales room page', 'practice sales call'], ['sales room'], ['jarvis/bizpack/calllist.json'], 'practise a sales call out loud with JARVIS', 'H'],
   ['coach', 'jarvis', 'Trading coach', 'jarvis/coach/', ['trading coach page', 'trading lessons page'], ['trading coach', 'coach'], [], 'a 3-minute trading lesson a day and a quiz'],
   ['memory', 'jarvis', 'My memory', 'renaissance/memory.html', ['my memory page', 'jarvis memory page'], ['memory'], [], 'people, promises and plans you told JARVIS, on this phone only'],
-  ['voice', 'jarvis', "JARVIS's voice", 'jarvis/voice.html', ['jarvis voice page', 'voice studio'], ['voice', 'voices'], ['jarvis/voices/clips.json'], 'hear the voices and pick the one you like'],
+  ['voice', 'jarvis', "JARVIS's voice", 'jarvis/voice.html', ['jarvis voice page', 'voice settings'], ['voice', 'voices'], ['jarvis/voices/lines.json'], 'hear the voices, pick one, set the speed and the microphone'],
   // Planner
   ['today', 'planner', 'Today', 'renaissance/planner.html#daily', ['today page', 'daily page', 'daily planner', 'my day page', 'planner page', 'the planner'], ['today', 'planner', 'my day', 'daily', 'agenda'], [], "today's plan, focus, events and tasks"],
   ['thisweek', 'planner', 'This week', 'renaissance/planner.html#weekly', ['this week page', 'weekly page', 'weekly planner', 'week planner', 'planner week', 'weekly command'], ['this week', 'week', 'weekly', 'my week'], ['nq/news_week.json'], 'the week at a glance: tasks, events, weekly goals'],
@@ -776,8 +776,8 @@ export function createReachPack(opts) {
       return { text: n ? `JARVIS remembers ${plural(n, 'thing')} you told him, on this phone only. Open My memory to read, change or delete any of them.` : 'Nothing is saved in My memory on this phone yet. Say "remember that ..." and it lands there.', facts: { saved_on_this_phone: n }, from: 'My memory (this phone)', ms: null, private: true };
     },
     async voice() {
-      const j = await get('jarvis/voices/clips.json'), v = Object.keys(obj(obj(j).voices)); if (!v.length) return gone("JARVIS's voice", 'jarvis/voices/clips.json');
-      return { text: `${plural(v.length, 'voice')} to hear and pick from: ${v.map((x) => x[0].toUpperCase() + x.slice(1)).join(', ')}. The choice stays on this phone.`, facts: { voices: v }, ...from('The voice list', j.made) };
+      const v = Object.keys(obj(await get('jarvis/voices/lines.json'))); if (!v.length) return gone("JARVIS's voice", 'jarvis/voices/lines.json');
+      return { text: `${plural(v.length, 'voice')} to hear and pick from: ${v.map((x) => x[0].toUpperCase() + x.slice(1)).join(', ')}. The choice stays on this phone.`, facts: { voices: v }, from: 'The voice list', ms: null };
     },
     async ops() {
       const j = await get('agency/ops/services.json'), l = arr(obj(j).services); if (!l.length) return gone('Run the agency', 'agency/ops/services.json');

@@ -4,7 +4,6 @@
 // API:
 //   briefText(H, nowS)  -> { text, parts: [sentence...], words }
 //   agoWords(s)         -> 'just now' | '12 minutes ago' | '2 hours ago' | '3 days ago'
-//   pickVoice(voices)   -> the best English voice (neural / natural first, then known good ones, then en-US / en-GB), or null
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
 const usd = (v) => '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
 
@@ -64,19 +63,4 @@ export function briefText(H, nowS) {
   else if (age !== null && !H.demo) parts.push('No warnings.');
   const text = parts.join(' ');
   return { text, parts, words: text.split(/\s+/).filter(Boolean).length };
-}
-
-const GOOD = [/natural/i, /neural/i, /online/i, /premium|enhanced/i, /google (us|uk) english/i, /\b(samantha|daniel|serena|karen|moira|alex|aria|guy|jenny|libby|ryan|sonia)\b/i];
-export function pickVoice(voices) {
-  const V = (Array.isArray(voices) ? voices : []).filter((v) => v && /^en([-_]|$)/i.test(String(v.lang || '')));
-  if (!V.length) return null;
-  const score = (v) => {
-    let s = 0; const n = String(v.name || ''), l = String(v.lang || '').replace('_', '-').toLowerCase();
-    GOOD.forEach((re, i) => { if (re.test(n)) s += 60 - i * 8; });
-    if (l === 'en-us') s += 12; else if (l === 'en-gb') s += 10; else if (l === 'en-au' || l === 'en-ca') s += 6;
-    if (/novelty|whisper|bad news|bells|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar|wobble|boing|deranged|hysterical/i.test(n)) s -= 100;
-    if (v.default) s += 2;
-    return s;
-  };
-  return V.map((v, i) => ({ v, s: score(v), i })).sort((a, b) => b.s - a.s || a.i - b.i)[0].v;
 }
