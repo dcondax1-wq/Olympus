@@ -1,0 +1,22 @@
+diff --git a/tools/trading_export.py b/tools/trading_export.py
+index 76de667c..2463a7ed 100644
+--- a/tools/trading_export.py
++++ b/tools/trading_export.py
+@@ -44,6 +44,7 @@ ODEON = os.path.join(ROOT, "tools", "web_public", "odeon", "trades.json")
+ ATLAS = (("EMA", "research/second/ema_best.json"), ("MACD", "research/second/md_best.json"), ("S/R", "research/second/sr_best.json"))
+ ET = ZoneInfo("America/New_York")
+ FROM = "2026-01-01"
++ATLAS_FUNDED = "2026-11-18"        # the funded 25K's first day, at $0; ledger rows before it are the test account it came from
+ PERIODS = {"h1": "2026 H1 (picked on)", "h2": "2026 H2 (check)"}
+ 
+ 
+@@ -332,7 +333,8 @@ def money(rows: list, accts: dict, pt: dict | None = None) -> dict:
+         s = by_s.setdefault(r["bot"], {"n": 0, "usd": 0.0})
+         s["n"] += 1
+         s["usd"] = round(s["usd"] + u, 2)
+-        a = by_a.setdefault(r.get("ak") or "?", {"name": r.get("an"), "n": 0, "usd": 0.0, "LIT": 0.0, "ATLAS": 0.0, "from": r["day"], "to": r["day"]})
++        test = r.get("ak") == "atlas25f" and r["day"] < ATLAS_FUNDED     # the passed test account's trades are not the funded account's money
++        a = by_a.setdefault("atlas25e" if test else r.get("ak") or "?", {"name": "ATLAS 25K test (passed)" if test else r.get("an"), "n": 0, "usd": 0.0, "LIT": 0.0, "ATLAS": 0.0, "from": r["day"], "to": r["day"]})
+         a["n"] += 1
+         a["usd"] = round(a["usd"] + u, 2)
+         a[r["bot"]] = round(a.get(r["bot"], 0.0) + u, 2)
