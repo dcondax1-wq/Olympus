@@ -351,7 +351,7 @@ def tick(now=None):
         lost, x = 0, t
         while "once" not in s["when"] and lost < 60 and (x := slot(s["when"], x - 61)) and x > s["last"]: lost += 1
         with store.db(): made.append(start(s["title"], s["steps"], s["agent"], key=f"{s['id']}:{int(t)}", night=s.get("night", False), source="schedule", **({"loud": True} if s.get("loud") else {}), late=lost + (now - t > 3600), goal=s.get("goal") or "")); store.put("schedule", {"last": t, **({"on": False} if "once" in s["when"] else {})}, id=s["id"], keep=False)
-        if now - t > 3600: store.log(s["agent"], f"{s['title']}: the computer was off at the set time, so it runs now, once{f' ({lost + 1} set times were missed)' if lost else ''}.", ref=made[-1]["id"])
+        if lost or now - t > 3600: n = lost + (now - t > 3600); store.log(s["agent"], f"{s['title']}: the computer was off at the set time, so it runs now, once{f' ({n} set times were missed)' if n > 1 or lost else ''}.", ref=made[-1]["id"])
     for f in TICKS:
         try: f(now)
         except Exception as e: store.log("jarvis", f"A small check broke off ({f.__name__}): {type(e).__name__}: {e}", level="error")

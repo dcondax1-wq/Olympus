@@ -1,6 +1,6 @@
 // JARVIS's engine when no computer serves this page: it starts inside the page (jarvis/pocket/), and JARVIS uses it exactly as on the Mac (jarvis-plus.js).
 // 'olympus:os' (window event, detail = OS) says it is there. window.OS_LOAD = { part, text, up } while it wakes up.
-import { pocket, hear } from '../../jarvis/pocket/pocket.js?v=2';
+import { pocket, hear } from '../../jarvis/pocket/pocket.js?v=3';
 const W = window, tell = (d) => dispatchEvent(new CustomEvent('olympus:load', { detail: (W.OS_LOAD = { ...(W.OS_LOAD || {}), ...d }) }));
 // What this phone cannot do itself (open an app, his folders, a check in a project) goes to his Mac when the two are paired (remote.js), and so does "... on my Mac". Its answer, its question and its
 // mission stay with the Mac: a later yes or a look at that mission goes there too.
@@ -22,10 +22,17 @@ function reach(OS) {
   let last = 0; const same = async () => { if (document.hidden || Date.now() - last < 300000) return; last = Date.now(); try { const R = await it(); if (R.state().paired) await R.sync(OS); } catch (e) { /* the next time */ } };
   setTimeout(same, 4000); document.addEventListener('visibilitychange', same);
 }
+/** asked in the first seconds, while the engine still wakes up: what the page cannot answer by itself waits for the engine instead of ending in "that is not in your files" */
+let up; const awake = new Promise((ok) => { up = ok; });
+async function early() {
+  const { LOST } = await import('./jarvis-plus.js?v=5'), J = W.JARVIS_SMART || await new Promise((ok) => addEventListener('jarvis:smart', () => ok(W.JARVIS_SMART), { once: true })); if (J.plus || W.OS) return; const was = J.ask;
+  J.ask = async (t, op = {}) => { const p = await was.call(J, t, op); if (!LOST(p)) return p; const s = 'Waking up, a few seconds'; dispatchEvent(new CustomEvent('jarvis:step', { detail: { text: s } })); const plus = await Promise.race([awake, new Promise((ok) => setTimeout(ok, 30000))]); return plus ? plus.ask(t, op) : p; };
+  J.asleep = () => { J.ask = was; delete J.asleep; };
+}
 async function start() {
   if (W.OLYMPUS_KEY || W.OS) return; hear((m) => { if (m.ev === 'load') tell({ part: m.part, text: m.text }); if (m.ev === 'up') tell({ part: 1, up: true, ms: m.ms }); });
-  const OS = await pocket(); if (!OS) { tell({ part: 1, off: true }); return; }
-  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=5'); await m.mount(W.JHOME, OS);
+  early().catch(() => {}); const OS = await pocket(); if (!OS) { tell({ part: 1, off: true }); up(null); return; }
+  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=5'), J = W.JARVIS_SMART; if (J && J.asleep) J.asleep(); up(await m.mount(W.JHOME, OS));
 }
 const soon = () => (W.requestIdleCallback ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 900));
 if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });

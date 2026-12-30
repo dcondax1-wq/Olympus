@@ -32,7 +32,7 @@ class Test(kit.Case):
         return f()
     def runner(self):
         stop = threading.Event(); T = missions.forever(stop, hands=3, look=.1)
-        def end(): stop.set(); [e.set() for e in GATE.values()]; [t.join(3) for t in T]; missions.ON.clear()
+        def end(): stop.set(); [e.set() for e in GATE.values()]; [t.join(12) for t in T]; missions.ON.clear()
         self.addCleanup(end)
     def test_J665_normal(self):
         store.meta("limits", {"minutes": .01}); self.runner(); H = [self.go(f"Review {i}", STEP("a", "sp_hang", {"n": f"h{i}"})) for i in range(3)]; self.assertTrue(self.until(lambda: len(CALLS) >= 2)); q = self.go("A quick look", STEP("a", "sp_quick", {"n": "one"}))

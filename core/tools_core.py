@@ -58,7 +58,7 @@ def task_add(ctx, title, due="", why="", room="", ring="", another=False):
     return {"say": f"{'Already on your list' if same else 'Task added'}: {title}" + (f", in {p['title']}" if p else "") + (f", {plain(t['due'])}." if t["due"] else ".") + ((" I say it then." if t["due"] else " Say when, and I remind you then: snooze that until 5.") if ring else ""), "task": t}
 
 
-@tool("task_done", "Mark a task done", "Planning", "write", {"task": TEXT}, need=["task"], hear=[r"^(?:mark|set|check off|tick off) (?P<task>.+?) (?:as )?(?:done|finished|complete)$", r"^(?:check|tick) off (?P<task>.+?)$", r"^i(?: have|'ve)?(?: just)? (?:finished|did|done) (?P<task>(?!not\b|the step|this step|my step).+?)$", r"^(?P<task>(?!(?:this|the|my) (?:client|project) is)(?!.*\b(?:when|once|if|until|what|which|who|how)\b).+?) is (?:done|finished)$"])
+@tool("task_done", "Mark a task done", "Planning", "write", {"task": TEXT}, need=["task"], hear=[r"^(?:mark|set|check off|tick off) (?P<task>.+?) (?:as )?(?:done|finished|complete)$", r"^(?:check|tick) off (?P<task>.+?)$", r"^i(?: have|'ve)?(?: just)? (?:finished|did|done) (?P<task>(?!not\b|the step|this step|my step).+?)$", r"^(?P<task>(?!.*\b(?:when|once|if|until|what|which|who|how)\b|(?:this|that|the|my) (?:client|project|mission)\b(?! \w+ is)).+?) is (?:done|finished)$"])
 def task_done(ctx, task): t = one("task", task); store.put("task", {"status": "done", "ended": iso(dt.datetime.now())}, id=t["id"], by=ctx["agent"]); return {"say": f"Done: {t['title']}.", "task": t["id"]}
 
 
@@ -100,7 +100,7 @@ def mission_list(ctx): M = [m for m in store.find("mission", limit=100) if not m
 
 
 @tool("mission_do", "Pause, resume, cancel, retry or hand over a mission", "Missions and memory", "write", {"mission": TEXT, "do": {"type": "string", "enum": ["pause", "resume", "cancel", "retry", "handoff"]}, "to": {"type": "string", "enum": ["jarvis", "friday", "edith"]}, "note": TEXT}, need=["mission", "do"],
-      hear=[r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?mission (?P<mission>.+?)$", r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?(?P<mission>(?!(?:the |my )?(?:paused|interrupted|stopped|unfinished|last|this|that)\b).+?) mission$"])
+      hear=[r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?mission (?P<mission>.+?)$", r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?(?P<mission>(?!(?:the |my )?(?:paused|interrupted|stopped|unfinished|last|this|that|the|my|a|it)\b).+?) mission$"])
 def mission_do(ctx, mission, do, to="", note=""): m = missions.do(one("mission", mission)["id"], do, to, note); return {"say": f"{m['title']}: {'handed to ' + to.upper() if do == 'handoff' else m['status']}.", "mission": m}
 
 
@@ -167,6 +167,8 @@ def morning_brief(ctx, hours=16):
     said = lambda m: next((s["why"] for s in m["steps"] if s["status"] in ("failed", "waiting", "skipped") and s["why"]), ""); far = lambda m: f"{sum(s['status'] == 'done' for s in m['steps'])} of {len(m['steps'])} steps done"
     part("Stuck or missing", [(f"{m['title']}: {s['why']}", to(m, step=s["id"], state=s["status"])) for m in M if m["status"] in ("partly", "failed", "waiting") for s in m["steps"] if s["status"] in ("failed", "waiting", "skipped") and s["why"]], "bad")
     part("Not finished yet", [(f"{m['title']}: {far(m)}, {'paused' if m['status'] == 'paused' else 'it goes on by itself'}" + next((f". {s['why']}" for s in m["steps"] if s["status"] in ("todo", "running") and s.get("why")), ""), to(m)) for m in M if m["status"] in GOING and not (m["status"] == "waiting" and said(m))], "open")
+    from .tools_quick import birthdays_soon
+    part("Birthdays", birthdays_soon())
     part("Done", [(m["title"], to(m)) for m in M if m["status"] == "done"], "done")
     part("Found", [(f"{o['title']}: {o.get('pay', 'pay not stated')}. {o.get('link', '')}", to(o)) for o in store.find("opportunity", scope="real", limit=5) if o["at"] > since])
     part("Drafts to read", [(f"{d.get('title') or d.get('subject')}", to(d)) for d in store.find("draft", scope="real", limit=10) if d["at"] > since])

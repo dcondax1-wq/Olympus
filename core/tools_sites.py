@@ -20,7 +20,7 @@ def site(q=""):
     if not L: raise Refused(f"There is no website for {q} here." if w else "There is no website in the studio yet. Say: start a website for a client.", "bad_input")
     if len(L) > 1: X.which("website", L, "site")
     store.meta("site_now", L[0]["id"]); return L[0]
-@tool("site_start", "Start a website for a client from what is known about them", AG, "write", {"client": T}, need=["client"], hear=[r"(?:start|make|build|create) (?:a |the )?(?:new )?(?:website|site|home ?page) for (?P<client>.+)"])
+@tool("site_start", "Start a website for a client from what is known about them", AG, "write", {"client": T}, need=["client"], hear=[r"(?:start|make|build|create) (?:a |the )?(?:new )?(?:website|site|home ?page) for (?P<client>(?!(?:an?|some) ).+)"])
 def site_start(ctx, client):
     w = client.lower().split(); L = [c for sc in ("real", "sample") for c in store.find("company", scope=sc, limit=5000) if all(x in f"{c.get('name')} {c.get('slug')}".lower() for x in w)]
     if not L: raise Refused(f"I have no company called {client} yet. Save a call with them or add the lead first.", "bad_input")

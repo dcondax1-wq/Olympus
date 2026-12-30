@@ -522,102 +522,262 @@
 "J041": {
 "title": "Tool explorer",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J041_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J041_normal"
+}
 },
 "J042": {
 "title": "Capability discovery",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J042_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J042_normal"
+}
 },
 "J043": {
 "title": "Argument validation",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J043_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J043_normal"
+}
 },
 "J044": {
 "title": "Tool compatibility",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J044_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J044_normal"
+}
 },
 "J045": {
 "title": "Provider selection",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Drives.test_J045_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Drives.test_J045_normal"
+}
 },
 "J046": {
 "title": "Tool permissions",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J046_normal"
+},
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Drives.test_J046_edge"
+}
 },
 "J047": {
 "title": "Action verification",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J047_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J047_normal"
+}
 },
 "J048": {
 "title": "Fallback routing",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J048_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J048_normal"
+}
 },
 "J049": {
 "title": "Tool dry run",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J049_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J049_normal"
+}
 },
 "J050": {
 "title": "Tool timeout",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J050_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Able.test_J050_normal"
+}
 },
 "J051": {
 "title": "Agent transfer",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J051_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J051_normal"
+}
 },
 "J052": {
 "title": "Agent return",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J052_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J052_normal"
+}
 },
 "J053": {
 "title": "Joint analysis",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J053_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J053_normal"
+}
 },
 "J054": {
 "title": "Independent review",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J054_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J054_normal"
+}
 },
 "J055": {
 "title": "Review reconciliation",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J055_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J055_normal"
+}
 },
 "J056": {
 "title": "Delegation ceiling",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J056_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J056_normal"
+}
 },
 "J057": {
 "title": "Agent availability",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J057_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J057_normal"
+}
 },
 "J058": {
 "title": "Task reassignment",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J058_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J058_normal"
+}
 },
 "J059": {
 "title": "Agent notebook",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J059_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J059_normal"
+}
 },
 "J060": {
 "title": "Cross-agent replay",
 "section": "Tool use and agent coordination",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J060_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_team.Team.test_J060_normal"
+}
 },
 "J061": {
 "title": "Mission templates",
@@ -7789,16 +7949,14 @@
 "J609": {
 "title": "Source spotlight in the interface",
 "section": "Visual feedback and interaction",
-"state": "failing",
+"state": "proven",
 "normal": {
-"ok": false,
-"test": "test_views.cjs",
-"why": "\"prepare me for the website call with Maya\" shows no .jobj: Garden & Stone: website call (Wed Dec 30, 2:59 AM; with Maya Cole). Last time: She wants a green booking button. I promised the mobile preview by tomorrow. She might add a blog later, maybe $400. You"
+"ok": true,
+"test": "test_views.cjs"
 },
 "edge": {
-"ok": false,
-"test": "test_views.cjs",
-"why": "locator.click: Timeout 30000ms exceeded."
+"ok": true,
+"test": "test_views.cjs"
 }
 },
 "J610": {
@@ -7817,10 +7975,11 @@
 "J611": {
 "title": "Morning briefing in the interface",
 "section": "Visual feedback and interaction",
-"state": "proven",
+"state": "part",
 "normal": {
-"ok": true,
-"test": "test_screen_rooms.cjs"
+"ok": false,
+"test": "test_screen_rooms.cjs",
+"why": "[[\"Garden page, new text: The link checker is not there.\",\"Garden page, new text: A step before it did not work.\",\"FRIDAY could not answer: The trading records were not read yet. Say: check trading.\",\"Call the printer back\",\"Price feed is 14 minutes old\",\"\",\"\",\"\",\"\",\"\",\"\",\"The garden project\",\"New headline for the shop\",\"0 businesses worth writing to, 0 turned down. 0 emails waiting, 0 ready for your yes, 0 sent. The agency day has not run yet. Next for you: Bring over the do-not-contact lists,"
 },
 "edge": {
 "ok": true,
@@ -7856,15 +8015,14 @@
 "J614": {
 "title": "Focus countdown in the interface",
 "section": "Visual feedback and interaction",
-"state": "part",
+"state": "proven",
 "normal": {
 "ok": true,
 "test": "test_screen_rooms.cjs"
 },
 "edge": {
-"ok": false,
-"test": "test_screen_rooms.cjs",
-"why": "[1495,1495,1490.5170803070068,true]"
+"ok": true,
+"test": "test_screen_rooms.cjs"
 }
 },
 "J615": {
@@ -7883,7 +8041,15 @@
 "J616": {
 "title": "Window layout preview in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J617": {
 "title": "File organization preview in the interface",
@@ -8226,112 +8392,293 @@
 "J643": {
 "title": "Validate mission inputs",
 "section": "Architecture and access tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Missions.test_J643_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Missions.test_J643_normal"
+}
 },
 "J644": {
 "title": "Bound mission planning",
 "section": "Architecture and access tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Missions.test_J644_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Missions.test_J644_normal"
+}
 },
 "J645": {
 "title": "Track mission state transitions",
 "section": "Architecture and access tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Missions.test_J645_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Missions.test_J645_normal"
+}
 },
 "J646": {
 "title": "Capture evidence per step",
 "section": "Architecture and access tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Missions.test_J646_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Missions.test_J646_normal"
+}
 },
 "J647": {
 "title": "Enforce project boundaries",
 "section": "Architecture and access tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Missions.test_J647_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Missions.test_J647_normal"
+}
 },
 "J648": {
 "title": "Validate native tool calls",
 "section": "Architecture and access tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Reach.test_J648_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Reach.test_J648_normal"
+}
 },
 "J649": {
 "title": "Scope file access",
 "section": "Architecture and access tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Reach.test_J649_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Reach.test_J649_normal"
+}
 },
 "J650": {
 "title": "Handle tool permissions",
 "section": "Architecture and access tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Revoked.test_J650_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Revoked.test_J650_normal"
+}
 },
 "J651": {
 "title": "Test approval binding",
 "section": "Architecture and access tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Reach.test_J651_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Reach.test_J651_normal"
+}
 },
 "J652": {
 "title": "Version shared records",
 "section": "Architecture and access tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Reach.test_J652_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Reach.test_J652_normal"
+}
 },
 "J653": {
 "title": "Make migrations reversible",
 "section": "Model and connector tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Records.test_J653_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Records.test_J653_normal"
+}
 },
 "J654": {
 "title": "Detect concurrent edits",
 "section": "Model and connector tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Records.test_J654_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Records.test_J654_normal"
+}
 },
 "J655": {
 "title": "Isolate test data",
 "section": "Model and connector tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Records.test_J655_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Records.test_J655_normal"
+}
 },
 "J656": {
 "title": "Protect exported artifacts",
 "section": "Model and connector tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J656_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J656_normal"
+}
 },
 "J657": {
 "title": "Verify connector discovery",
 "section": "Model and connector tests",
-"state": "open"
+"state": "proven",
+"needs": "your one sign-in to the Codex app on the Mac (the line in docs/os/LINK.md); proven here only with a made-up GPT",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J657_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J657_normal"
+}
 },
 "J658": {
 "title": "Test the actual review path",
 "section": "Model and connector tests",
-"state": "open"
+"state": "proven",
+"needs": "your one sign-in to the Codex app on the Mac (the line in docs/os/LINK.md); proven here only with a made-up GPT",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J658_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J658_normal"
+}
 },
 "J659": {
 "title": "Check connector compatibility",
 "section": "Model and connector tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J659_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J659_normal"
+}
 },
 "J660": {
 "title": "Validate model responses",
 "section": "Model and connector tests",
-"state": "open"
+"state": "proven",
+"needs": "your one sign-in to the Codex app on the Mac (the line in docs/os/LINK.md); proven here only with a made-up GPT",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J660_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J660_normal"
+}
 },
 "J661": {
 "title": "Limit request context",
 "section": "Model and connector tests",
-"state": "open"
+"state": "proven",
+"needs": "your one sign-in to the Codex app on the Mac (the line in docs/os/LINK.md); proven here only with a made-up GPT",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J661_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J661_normal"
+}
 },
 "J662": {
 "title": "Block embedded instructions",
 "section": "Model and connector tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J662_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J662_normal"
+}
 },
 "J663": {
 "title": "Handle provider throttling",
 "section": "Model and connector tests",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Revoked.test_J663_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Revoked.test_J663_normal"
+}
 },
 "J664": {
 "title": "Reconcile uncertain requests",
 "section": "Model and connector tests",
-"state": "open"
+"state": "proven",
+"needs": "your one sign-in to the Codex app on the Mac (the line in docs/os/LINK.md); proven here only with a made-up GPT",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J664_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_architecture.Models.test_J664_normal"
+}
 },
 "J665": {
 "title": "Stop a hung connector",
@@ -8752,7 +9099,15 @@
 "J697": {
 "title": "Run browser and native parity checks",
 "section": "System integration and release checks",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_release.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_release.cjs"
+}
 },
 "J698": {
 "title": "Verify installation rollback",
@@ -8770,17 +9125,41 @@
 "J699": {
 "title": "Detect performance regressions",
 "section": "System integration and release checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_baseline.Baseline.test_J699_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_baseline.Baseline.test_J699_normal"
+}
 },
 "J700": {
 "title": "Produce a reproducible release report",
 "section": "System integration and release checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J700_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J700_normal"
+}
 },
 "X01": {
 "title": "Point at anything",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "test_x_point.cjs"
+},
+"normal": {
+"ok": true,
+"test": "test_x_point.cjs"
+}
 },
 "X02": {
 "title": "A mission you can rewind",
@@ -8811,32 +9190,81 @@
 "X04": {
 "title": "Change direction without starting over",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_big.Change.test_X04_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_big.Change.test_X04_normal"
+}
 },
 "X05": {
 "title": "Memory of what I showed you",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "test_x_point.cjs"
+},
+"normal": {
+"ok": true,
+"test": "test_x_point.cjs"
+}
 },
 "X06": {
 "title": "Focused desktop assistance",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"needs": "Accessibility for the app that runs Olympus on the Mac (System Settings, Privacy & Security); the light inside Olympus works without it. Over other apps it was seen here only with a pretend Mac",
+"edge": {
+"ok": true,
+"test": "test_x_point.cjs"
+},
+"normal": {
+"ok": true,
+"test": "test_x_point.cjs"
+}
 },
 "X07": {
 "title": "Workbench for parallel sessions",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "test_big.cjs"
+},
+"normal": {
+"ok": true,
+"test": "test_big.cjs"
+}
 },
 "X08": {
 "title": "A private map of my work",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_builds.Map.test_X08_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_builds.Map.test_X08_normal"
+}
 },
 "X09": {
 "title": "A live what-if lab",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_builds.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_builds.cjs"
+}
 },
 "X10": {
 "title": "Learn a workflow by demonstration",
@@ -8846,32 +9274,80 @@
 "X11": {
 "title": "A skill library that gets better",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_builds.Skills.test_X11_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_builds.Skills.test_X11_normal"
+}
 },
 "X12": {
 "title": "Ask once, use the result everywhere",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "test_builds.cjs"
+},
+"normal": {
+"ok": true,
+"test": "test_builds.cjs"
+}
 },
 "X13": {
 "title": "Personalized pitch studio",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "test_builds.cjs"
+},
+"normal": {
+"ok": true,
+"test": "test_builds.cjs"
+}
 },
 "X14": {
 "title": "Inbox that builds projects",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_x_request.Request.test_X14_edge_none"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_x_request.Request.test_X14_normal"
+}
 },
 "X15": {
 "title": "Client promise detector",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_builds.Promises.test_X15_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_builds.Promises.test_X15_normal"
+}
 },
 "X16": {
 "title": "Site build with a synthetic customer",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_big.Visit.test_X16_edge"
+},
+"normal": {
+"ok": true,
+"test": "test_big.cjs"
+}
 },
 "X17": {
 "title": "Design comparison room",
@@ -8889,57 +9365,145 @@
 "X18": {
 "title": "Call assistant with a live brief",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "test_x_call.cjs"
+},
+"normal": {
+"ok": true,
+"test": "test_x_call.cjs"
+}
 },
 "X19": {
 "title": "Agency experiment lab",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_builds.Lab.test_X19_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_builds.Lab.test_X19_normal"
+}
 },
 "X20": {
 "title": "Revenue path from first contact to payment",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "test_big.cjs"
+},
+"normal": {
+"ok": true,
+"test": "test_big.cjs"
+}
 },
 "X21": {
 "title": "Cross-bot incident map",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_builds.Trouble.test_X21_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_builds.Trouble.test_X21_normal"
+}
 },
 "X22": {
 "title": "Trading decision replay",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_builds.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_builds.cjs"
+}
 },
 "X23": {
 "title": "Experiment comparison bench",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_big.Ideas.test_X23_edge"
+},
+"normal": {
+"ok": true,
+"test": "test_big.cjs"
+}
 },
 "X24": {
 "title": "Health report with confidence levels",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "test_x_health.cjs"
+},
+"normal": {
+"ok": true,
+"test": "test_x_health.cjs"
+}
 },
 "X25": {
 "title": "Build the next test from a mistake",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_builds.Mistakes.test_X25_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_builds.Mistakes.test_X25_normal"
+}
 },
 "X26": {
 "title": "Independent critique with evidence",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_big.Critic.test_X26_edge"
+},
+"normal": {
+"ok": true,
+"test": "test_big.cjs"
+}
 },
 "X27": {
 "title": "Provider comparison with a real scoreboard",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_builds.Board.test_X27_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_builds.Board.test_X27_normal"
+}
 },
 "X28": {
 "title": "Offline continuity",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_x_offline.Offline.test_X28_edge_two_devices"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_x_offline.Offline.test_X28_normal"
+}
 },
 "X29": {
 "title": "The daily change report",
@@ -8957,16 +9521,40 @@
 "X30": {
 "title": "A queue of decisions with previews",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_big.Queue.test_X30_edge"
+},
+"normal": {
+"ok": true,
+"test": "test_big.cjs"
+}
 },
 "X31": {
 "title": "The personal automation audit",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_builds.Skills.test_X31_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_builds.Skills.test_X31_normal"
+}
 },
 "X32": {
 "title": "A morning report that opens the work",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "test_builds.cjs"
+},
+"normal": {
+"ok": true,
+"test": "test_builds.cjs"
+}
 }
 }

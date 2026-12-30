@@ -59,7 +59,7 @@ def trading():
 
 # ---- one inbox
 def _item(r, room=None, next=None, due=None, **more):
-    rm, nx = WATCH.get(r["kind"], ("home", "Open it")); room = room or r.get("room") or rm; when_ = due if due is not None else r.get("follow") or r.get("due") or r.get("start") or ""
+    rm, nx = WATCH.get(r["kind"], ("home", "Open it")); room = room or r.get("room") or rm; when_ = due if due is not None else r.get("follow") or r.get("due") or (r.get("start") if r["kind"] == "event" else "") or ""
     return {"id": r["id"], "kind": r["kind"], "title": r.get("title") or r.get("name") or r.get("subject") or r["kind"], "next": next or r.get("next") or nx, "why": r.get("why", ""), "owner": r.get("owner") or "you", "due": when_, "when": plain(when_).replace(", 11:59 PM", "") if _t(when_) else "", "status": r.get("status") or "open",
             "room": room, "open": "/" + PAGE.get(room, PAGE["home"]), "source": r["source"] or r["by"], "client": r["client"], "scope": r["scope"], **more}
 
@@ -70,7 +70,7 @@ def inbox(scope="real", room="", days=None):
     for a in store.find("approval", status="waiting", limit=100): out.append((0, 0, _item(a, "jarvis", "Say yes or no", "", title=a["say"], tool=a["tool"], owner="you", scope="real")))
     for k in WATCH:
         for r in store.find(k, scope=scope, limit=2000):
-            if (r.get("status") or "open") in OVER or r["id"] in has: continue
+            if (r.get("status") or "open") in OVER or r["id"] in has or k == "event" and r.get("status") == "stopped": continue
             i = _item(r); t = _t(i["due"]); ready = k == "draft" and r.get("status") in ("ready", "waiting")
             if k == "task": has |= {x["id"] for x in store.linked(r["id"])}
             elif k == "event":
@@ -82,7 +82,7 @@ def inbox(scope="real", room="", days=None):
     out = [(a, b, i) for a, b, i in out if i["scope"] == scope and (not room or i["room"] == room)]; return [{**i, "today": rank <= 4} for rank, _, i in sorted(out, key=lambda x: (x[0], x[1], x[2]["title"]))]
 
 
-@tool("today", "Show what matters today", "Planning", "read", {}, hear=[r"what(?:'s| is| matters| do i have).{0,12} today", r"my day\b"])
+@tool("today", "Show what matters today", "Planning", "read", {}, hear=[r"what(?:'s| is| matters| do i have)(?! (?:the )?(?:weather|forecast|date|day|news|temperature|time)\b).{0,12} today", r"my day\b"])
 def today(ctx):
     site_tasks(); I = inbox(); T = [i for i in I if i["today"] and i["kind"] != "event"]; E = [i for i in I if i["kind"] == "event"]; P = [_card(p) for p in store.find("project", scope="real", limit=50) if p.get("status", "active") == "active"]
     late = sum(bool(i.get("late")) for i in T); say = f"{len(T)} thing{'s' * (len(T) != 1)} for today" + (f", {late} late" if late else "") + "." if T else "Nothing is due today."

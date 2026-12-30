@@ -31,16 +31,36 @@ def _date(s, today):
                   (rf"\bin ({_N}) (day|week|month)s?\b", lambda m: today + dt.timedelta(num(m[1]) * {"day": 1, "week": 7, "month": 30}[m[2]])),
                   (r"\b(next|this|last) (week|month)\b", lambda m: _span(m[1], m[2], today)), (r"\b(?:the )?rest of the week\b", lambda m: (today, today + dt.timedelta(max(0, 4 - today.weekday())))),
                   (rf"\b(?:(next|this|last|on) )?({'|'.join(DAYS)})\b", lambda m: _weekday(m[1], DAYS.index(m[2]), today)),
-                  (rf"\b({_M}) (\d{{1,2}})(?:st|nd|rd|th)?(?:,? (\d{{4}}))?\b", lambda m: _month(m[1], m[2], m[3], today)), (rf"\b(\d{{1,2}})(?:st|nd|rd|th)? (?:of )?({_M})(?: (\d{{4}}))?\b", lambda m: _month(m[2], m[1], m[3], today))):
+                  (rf"\b({_M}) (\d{{1,2}})(?:st|nd|rd|th)?(?:,? (\d{{4}}))?\b", lambda m: _month(m[1], m[2], m[3], today)), (rf"\b(\d{{1,2}})(?:st|nd|rd|th)? (?:of )?({_M})(?: (\d{{4}}))?\b", lambda m: _month(m[2], m[1], m[3], today)),
+                  (r"\b(?:(next|this|the|on the|last) )weekend\b", lambda m: (d := today - dt.timedelta(today.weekday()) + dt.timedelta(5 + {"next": 7, "last": -7}.get(m[1], 0)), d + dt.timedelta(1))), (r"\b(?:the )?end of (?:the |this )?(week|month|quarter|year)\b", lambda m: _end(m[1], today)), (r"\b(next|this|last) year\b", lambda m: (dt.date(today.year + {"next": 1, "this": 0, "last": -1}[m[1]], 1, 1), dt.date(today.year + {"next": 1, "this": 0, "last": -1}[m[1]], 12, 31))),
+                  (rf"\b(by|before|until|till|in|since|during|(?:the )?end of|(?:the )?beginning of) ({'|'.join(MONTHS)})(?: (\d{{4}}))?\b(?! ?\d)", lambda m: _in_month(m[1], m[2], m[3], today)),
+                  (r"(?:\b(?:on|by|before|until|till|due|from) the (?=\w)|^\s*(?:the )?(?=\d))(\d{1,2}(?=st|nd|rd|th)|first|fifteenth|twentieth)(?:st|nd|rd|th)?\b(?: of (?:the|this|every|each) month)?(?=\s*(?:$|[,.|]|(?:at|to|in the|and)\b))", lambda m: _nth(int({"first": 1, "fifteenth": 15, "twentieth": 20}.get(m[1], m[1])), today))):
         if m := re.search(rx, s):
             try: return f(m), m
             except ValueError: return None, m
     return None, None
 
 
+def _nth(d, t):
+    """ "on the 15th": the next one there is; the 31st waits for a month that has it"""
+    if not 1 <= d <= 31: raise ValueError(d)
+    a = t.replace(day=1)
+    while True:
+        try: x = a.replace(day=d)
+        except ValueError: x = None
+        if x and x >= t: return x
+        a = (a + dt.timedelta(32)).replace(day=1)
 def _span(which, what, t):
     if what == "week": a = t - dt.timedelta(t.weekday()) + dt.timedelta({"next": 7, "this": 0, "last": -7}[which]); return a, a + dt.timedelta(6)
     k = t.year * 12 + t.month - 1 + {"next": 1, "this": 0, "last": -1}[which]; a, b = dt.date(k // 12, k % 12 + 1, 1), dt.date((k + 1) // 12, (k + 1) % 12 + 1, 1); return a, b - dt.timedelta(1)
+def _end(what, t):
+    """the last day of it; a week ends on Friday, and on a weekend the next one is meant"""
+    if what == "week": return t + dt.timedelta((4 - t.weekday()) % 7)
+    k = {"month": t.month, "quarter": (t.month + 2) // 3 * 3, "year": 12}[what]; return dt.date(t.year + k // 12, k % 12 + 1, 1) - dt.timedelta(1)
+def _in_month(how, m, y, t):
+    """ "in June" = the whole month, the nearer one; "by June" = its first day, "end of June" = its last"""
+    k = MONTHS.index(m) + 1; away = (k - t.month) % 12; y = int(y) if y else t.year - (k > t.month) if how == "since" or how in ("in", "during") and away > 6 else t.year + (k < t.month); a = dt.date(y, k, 1); b = dt.date(y + k // 12, k % 12 + 1, 1) - dt.timedelta(1)
+    return b if how.endswith("end of") else a if how.endswith("beginning of") or how in ("by", "before", "until", "till", "since") else (a, b)
 def _weekday(which, i, t):
     if which == "last": return t - dt.timedelta((t.weekday() - i - 1) % 7 + 1)
     if which == "next": return t - dt.timedelta(t.weekday()) + dt.timedelta(7 + i)
