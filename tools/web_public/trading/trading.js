@@ -1,5 +1,5 @@
 // TRADING page (ES module): every trade in one place. Reads ./trades.json (tools/trading_export.py), ../home.json (+ the PC's 15-minute feed via olympus/truth.js),
-import { pauseOf } from '../renaissance/nqline.js?v=6';
+import { pauseOf } from '../renaissance/nqline.js?v=7';
 import * as C from './tradingcore.js?v=5e7';
 import * as T from '../olympus/truth.js';
 import * as DK from '../nq/nqdesk.js?v=19e6m';
