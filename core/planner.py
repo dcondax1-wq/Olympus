@@ -269,8 +269,10 @@ def follow(id, n, wait=5):
     """short missions are done before he looks up: then the answer is what came out, not "on it" """
     end = time.time() + wait
     def busy(): st = [s["status"] for s in store.get(id)["steps"]]; return "running" in st or "todo" in st and "waiting" not in st                  # a question to him is said at once
+    if os.environ.get("OLYMPUS_PHONE") == "1":                                                          # one thread there: the short steps are done right here
+        while time.time() < end - 3 and store.get(id)["status"] in ("queued", "running") and missions.work(): pass
     while missions.ON.is_set() and time.time() < end and busy(): time.sleep(.1)
-    m = store.get(id); L = missions.story(m)[-n:]; inner = (m["steps"][0].get("out") or {}).get("mission") if len(m["steps"]) == 1 else None; id = inner["id"] if isinstance(inner, dict) else inner or id      # one step that started a mission of its own: that one is what he wants to see
+    m = store.get(id); L = missions.story(m, True)[-n:]; inner = (m["steps"][0].get("out") or {}).get("mission") if len(m["steps"]) == 1 else None; id = inner["id"] if isinstance(inner, dict) else inner or id      # one step that started a mission of its own: that one is what he wants to see
     w = next((s for s in m["steps"] if s["status"] == "waiting"), None)
     return {"ok": True, "mission": id, "say": m.get("answer") or (w["why"] if w and w.get("ask") else "") or ("\n".join(L) if m["status"] not in ("queued", "running") else f"On it: {n} step{'s' * (n > 1)}."), **({"approval": w["approval"]} if w and w.get("approval") else {}), **({"sure": m["sure"]} if m.get("sure") else {})}
 
