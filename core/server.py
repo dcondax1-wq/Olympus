@@ -3,7 +3,7 @@
 Pages come from the public site (kept in ~/.olympus/site for when the internet is away) or, inside the repo, from tools/web_public. Every page gets one line added,
 os/os.js, which draws the JARVIS / FRIDAY / EDITH bar; the site itself is never changed. Another website can neither read nor steer the core: the Host name is
 checked, nothing is shared cross-site, and every POST needs the token of this start."""
-import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, threading, time, urllib.error, urllib.parse, urllib.request
+import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from . import missions, store, tools, tools_core
 
 SITE, PORT = "https://dcondax1-wq.github.io", int(os.environ.get("OLYMPUS_PORT", 4870)); AGENTS = ("jarvis", "friday", "edith")
@@ -36,7 +36,7 @@ def approve(id, yes):
 
 def status():
     M = store.find("mission", limit=200); w = store.find("approval", status="waiting"); L = tools.listing()
-    return {"ok": True, "stopped": bool(store.meta("stop")), "started": START, "missions": {s: sum(m["status"] == s for m in M) for s in ("running", "queued", "waiting", "paused")}, "waiting": w, "tools": {s: sum(t["state"] == s for t in L) for s in ("ready", "needs setup")},
+    return {"ok": True, "stopped": bool(store.meta("stop")), "started": START, "missions": {s: sum(m["status"] == s for m in M) for s in ("running", "queued", "waiting", "paused")}, "waiting": w, "tools": {s: sum(t["state"] == s for t in L) for s in ("ready", "needs setup")}, "broken": tools.BROKEN,
             "limits": missions.limits(), "spent": missions.spent(), "agents": {a: {"open": sum(m["agent"] == a and m["status"] in missions.OPEN for m in M), "last": next((l["what"] for l in reversed(store.logs(limit=300)) if l["agent"] == a), "")} for a in AGENTS}}
 
 
@@ -121,5 +121,7 @@ class Server(http.server.ThreadingHTTPServer): daemon_threads = True; allow_reus
 def serve(port=PORT, workers=True):
     tools.load(); s = Server(("127.0.0.1", port), Handler)                          # the port is the lock: a second core cannot start, so no job runs twice
     f = store.home() / "token"; f.touch(mode=0o600); f.write_text(TOKEN); stop = threading.Event()
-    if workers: tools_core.first_run(); missions.forever(stop)
+    if workers:
+        tools_core.first_run(); missions.forever(stop)
+        if mac := sys.modules.get(f"{__package__}.tools_mac"): getattr(mac, "start", lambda s: None)(stop)      # ends focus sessions on time, opens and closes the clap microphone
     s.halt = stop; return s

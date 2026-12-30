@@ -1,0 +1,20 @@
+Message-ID: <sample-1@oakbakery.example>
+Date: Tue, 29 Dec 2026 15:04:00 -0500
+From: Sam Sample <sam@oakbakery.example>
+To: Agency Sample <hello@agency.example>
+Subject: SAMPLE New website for our bakery
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b"
+
+--b
+Content-Type: text/plain; charset=utf-8
+
+Hello, this is a SAMPLE request. We need a new website before spring.
+Could you send a quote and two times for a call?
+--b
+Content-Type: application/pdf; name="sample-menu.pdf"
+Content-Disposition: attachment; filename="sample-menu.pdf"
+Content-Transfer-Encoding: base64
+
+U0FNUExF
+--b--
