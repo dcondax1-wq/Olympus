@@ -232,7 +232,8 @@ HEAR = r"(?:simulat|what if (?:i|we|my)\b.*\$\d|(?:odds|chances?|probability) (?
 
 def from_words(text):
     """("sim_money", {...}) or None when it is not a simulation; raises Refused with what to say when a number is missing"""
-    t = text.lower().replace("’", "'"); t = re.sub(r"(\d),(?=\d{3}\b)", r"\1", t); t = re.sub(NUM + r" ?k\b(?! (?:eval|funded|account))(?<!25k)(?<!50k)", lambda m: str(float(m[1]) * 1000), t); t = re.sub(r"\b(" + "|".join(WORDS) + r")\b(?! month)", lambda m: str(WORDS[m[1]]), t) if not re.search(r"\bat least (?:one|a) six\b", t) else t
+    t = text.lower().replace("’", "'"); t = re.sub(r"(\d),(?=\d{3}\b)", r"\1", t); t = re.sub(r"\$? ?" + NUM + r"( ?k)? ?(?:dollars?|bucks|usd)\b", r"$\1\2", t)      # as it is spoken: 400 dollars
+    t = re.sub(NUM + r" ?k\b(?! (?:eval|funded|account))(?<!25k)(?<!50k)", lambda m: str(float(m[1]) * 1000), t); t = re.sub(r"\b(" + "|".join(WORDS) + r")\b(?! month)", lambda m: str(WORDS[m[1]]), t) if not re.search(r"\bat least (?:one|a) six\b", t) else t
     if not re.search(HEAR, t): return None
     years = _n(NUM + r" ?(?:years?|yrs?)\b", t); months = _n(NUM + r" ?(?:months?|mos?)\b", t) or (years and years * 12); goal = _n(r"(?:goal(?: of)?|reach|get to|hit|until i have|save up) \$?" + NUM, t); win = _n(NUM + r" ?(?:%|percent) ?(?:of the time |chance of )?(?:win|wins|winners|win rate)\b", t) or _n(r"win(?:s|ning)?(?: rate)?(?: of| is| at)? " + NUM + r" ?(?:%|percent)", t)
     if re.search(r"pendulum", t): return "sim_physics", {"kind": "pendulum"}

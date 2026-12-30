@@ -26,7 +26,7 @@ def when(text, now=None):
 
 
 def iso(x): return x.astimezone().isoformat(timespec="minutes") if x else ""
-def plain(s): x = dt.datetime.fromisoformat(s) if s else None; return x.strftime("%a %b %-d, %-I:%M %p").replace(":00", "") if x else ""
+def plain(s): x = dt.datetime.fromisoformat(s) if s else None; return store.nice(x, "%a %b %d, %I:%M %p").replace(":00", "") if x else ""
 def one(kind, q):
     """by id, or the best match for a few words"""
     r = store.get(q) if q else None
@@ -112,7 +112,7 @@ def schedule_add(ctx, tool, at, every="day", args=None, title=""):
     if tool not in tools.TOOLS: raise Refused(f"There is no tool called {tool}.", "bad_input")
     x = when(at)
     if not x: raise Refused("I did not understand the time.", "bad_input")
-    s = missions.schedule(title or tools.TOOLS[tool]["say"], [missions.step("do", tool, args)], {"every": every, "at": f"{x:%H:%M}"}, ctx["agent"], key=f"{tool}:{every}"); return {"say": f"{s['title']}: every {every} at {x:%-I:%M %p}.", "schedule": s}
+    s = missions.schedule(title or tools.TOOLS[tool]["say"], [missions.step("do", tool, args)], {"every": every, "at": f"{x:%H:%M}"}, ctx["agent"], key=f"{tool}:{every}"); return {"say": f"{s['title']}: every {every} at {store.nice(x, '%I:%M %p')}.", "schedule": s}
 
 
 @tool("schedule_list", "Show what runs by itself", "Planning", "read", {}, hear=[r"(?:what|show|list).{0,20}(?:schedule|runs by itself|automations?)"])
@@ -143,7 +143,7 @@ def morning_brief(ctx, hours=16):
     for who, name in (("FRIDAY, trading", "friday_brief"), ("EDITH, agency", "edith_brief")):
         if name in tools.TOOLS: r = tools.call(name, {}, ctx["agent"], ctx["mission"]); part(who, [r["say"], *[f"{i['title']}: {i.get('state', '')}" for i in r.get("items", [])[:5]]])
     u = missions.spent(); part("Used today", [f"{u['calls']} tool runs, {u['ai']} AI questions, ${u['usd']:.2f}"])
-    text = f"# Morning report, {now:%A %B %-d}\n" + ("\n".join(out) if out else "\nNothing ran and nothing is waiting."); b = store.put("brief", {"title": f"Morning report {now:%Y-%m-%d}", "text": text}, key=f"{now:%Y-%m-%d}", by=ctx["agent"])
+    text = f"# Morning report, {store.nice(now, '%A %B %d')}\n" + ("\n".join(out) if out else "\nNothing ran and nothing is waiting."); b = store.put("brief", {"title": f"Morning report {now:%Y-%m-%d}", "text": text}, key=f"{now:%Y-%m-%d}", by=ctx["agent"])
     f = store.home() / "reports"; f.mkdir(exist_ok=True); (f / f"{now:%Y-%m-%d}.md").write_text(text); n = len(store.find("approval", status="waiting")); return {"say": f"Your report is ready. {n} thing{'s' * (n != 1)} need{'s' * (n == 1)} you.", "brief": b["id"], "text": text}
 
 

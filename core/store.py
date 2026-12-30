@@ -26,6 +26,11 @@ def home():
     p = pathlib.Path(os.environ.get("OLYMPUS_HOME") or pathlib.Path.home() / ".olympus"); p.mkdir(parents=True, exist_ok=True, mode=0o700); return p
 
 
+def nice(x, form):
+    """a date in words with plain numbers ("Tue Dec 5, 9:30 AM"). %-d is not used anywhere: Windows does not know it"""
+    return re.sub(r"(?<![\d:])0(?=\d)", "", x.strftime(form))
+
+
 def clean(text):
     """the same text with every key, token and password blacked out: use it before anything is logged or leaves the machine"""
     return SECRET.sub("[hidden]", text) if isinstance(text, str) else json.loads(clean(json.dumps(text, default=str)))
