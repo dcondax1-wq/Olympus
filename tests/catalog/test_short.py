@@ -2,7 +2,7 @@
 import datetime as dt, unittest
 from unittest import mock
 from core import brain, store, tools, tools_daily, tools_letters as L, tools_short as S
-from tests.catalog.kit import Case, get, say
+from tests.catalog.kit import Case, get, run, say
 SKY = {"at": 0, "place": "Smallville", "now": {"t": 50, "code": 0, "wind": 3}, "days": [{"day": dt.date.today().isoformat(), "high": 60, "low": 40, "rain": 0, "code": 0, "up": "2026-12-30T07:26", "down": "2026-12-30T16:54"}]}
 task = lambda w: next((t for t in get("task") if w in t["title"].lower()), None)
 
@@ -11,7 +11,7 @@ class Short(Case):
     def setUp(self): super().setUp(); p = mock.patch.object(brain, "claude_ready", lambda *a: "No key here."); p.start(); self.addCleanup(p.stop)
     # ---- "it" is the task he just talked about
     def test_it(self):
-        self.ok(say("Add call the plumber")); self.ok(say("Push it to Monday")); d = dt.date.fromisoformat(task("plumber")["due"][:10]); self.assertEqual(0, d.weekday()); self.ok(say("Make it high priority"), "comes first"); self.assertTrue(task("plumber")["high"]); self.ok(say("I'm done with that")); self.assertEqual("done", task("plumber")["status"])
+        self.ok(say("Add call the plumber")); self.ok(say("Push it to Monday")); d = dt.date.fromisoformat(task("plumber")["due"][:10]); self.assertEqual(0, d.weekday()); self.ok(say("Make it high priority"), "comes first"); self.assertEqual("first", task("plumber")["order"]); self.ok(say("I'm done with that")); self.assertEqual("done", task("plumber")["status"])
     def test_it_is_never_guessed(self):
         """nothing was talked about: he is asked, and no task changes"""
         was = [(t["id"], t["rev"]) for t in get("task")]
@@ -48,6 +48,24 @@ class Short(Case):
         r = self.ok(say("Write a thank you letter")); self.assertIn("[what they did]", r["text"]); self.assertIn("[your name]", r["text"]); self.assertIn("fill the brackets", r["say"]); self.assertTrue(r["aloud"] and r["detail"].endswith(r["text"]), "the letter itself stands on the screen"); self.ok(say("My name is Alex")); self.assertTrue(say("Write a thank you letter")["text"].endswith("Alex"))
         with mock.patch.object(brain, "claude_ready", lambda *a: True): self.assertNotEqual("letter_make", (tools.match("Write a cover letter") or [""])[0], "with an AI the AI writes it")
     def test_ideas(self): r = self.ok(say("What should I post today?")); self.assertEqual(3, len(set(r["ideas"]))); self.assertTrue(set(r["ideas"]) <= set(L.IDEAS))
+    def test_a_task_has_its_place(self):
+        """first, normal, it can wait: said about "it" or by name, shown in the list, and used by what comes first and by the best day"""
+        [store.put("task", {"status": "done"}, id=t["id"]) for t in get("task")]; soon = dt.date.today() + dt.timedelta(3); of = lambda w: task(w).get("order") or ""; first = lambda: run("first_what")["items"][0]["title"].lower()
+        store.put("task", {"title": "Pay the printer", "status": "open", "due": f"{soon}T12:00", "room": "money"}); say("Add a task to call the printer"); self.assertIn("pay the printer", first())
+        self.assertIn("comes first now", say("Make it high priority")["say"]); self.assertEqual("first", of("call the printer")); self.assertIn("call the printer", first()); self.assertIn("you put it first", run("first_what")["say"])
+        self.assertIn("call the printer", run("task_list")["items"][0]["title"]); self.assertIn("call the printer", run("best_day")["say"].lower().split("for money")[0]); I = run("inbox")["items"]; self.assertEqual("first", next(i for i in I if i["title"] == "call the printer")["order"])
+        say("Add a task to water the plants")
+        for s, o in (("The plants can wait", "later"), ("The plants are not urgent", "later"), ("Make the plants high priority", "first"), ("Set the priority of the plants to low", "later"), ("Put the plants first", "first"), ("Lower the priority of the plants", "later"), ("The plants are no longer urgent", ""), ("Prioritize the plants", "first"), ("Make the plants normal priority", ""), ("That can wait", "later"), ("It's urgent", "first"), ("Do it last", "later")): say(s); self.assertEqual(o, of("plants"), s)
+        self.assertIn("water the plants", run("task_list")["items"][-1]["title"]); self.assertNotIn("plants", run("best_day")["say"].lower()); say("Undo that"); self.assertEqual("first", of("plants"))
+    def test_a_place_has_its_limits(self):
+        """a date that is here does not wait; one that cannot be done now is not sold as the first; two that fit are asked about; a sentence about something else is no order"""
+        [store.put("task", {"status": "done"}, id=t["id"]) for t in get("task")]; now = f"{dt.date.today()}T23:59"
+        a = store.put("task", {"title": "Send the invoice", "status": "open", "due": now}); r = say("The invoice can wait"); self.assertIn("stays on today's list", r["say"]); self.assertTrue(next(i for i in run("inbox")["items"] if i["title"] == "Send the invoice")["today"])
+        say("The invoice can wait until Friday"); self.assertEqual(4, dt.date.fromisoformat(store.get(a["id"])["due"][:10]).weekday())
+        store.put("task", {"title": "Print the flyer", "status": "open", "waits": "Maya"}); say("Make the flyer top priority"); r = run("first_what"); self.assertIn("cannot be done now", r["say"]); self.assertNotEqual("Print the flyer", r["items"][0]["title"])
+        store.put("task", {"title": "Fold the flyer", "status": "open"}); n = len(get("task")); r = say("Make the flyer low priority"); self.assertIn("Which", r["say"]); self.assertFalse(task("fold").get("order")); self.assertIn("no task", say("Make the brochure high priority")["say"]); self.assertEqual(n, len(get("task")))
+        was = [(t["id"], t.get("order")) for t in get("task")]; [say(s) for s in ("This email is important", "Everything is important", "The weather is important", "Is the invoice urgent?", "Remember that the invoice is urgent")]; self.assertEqual(was, [(t["id"], t.get("order")) for t in get("task")])
+        old = store.put("task", {"title": "Old one", "status": "open", "high": True}); self.assertEqual("Old one", run("task_list")["items"][0]["title"]); say("Make the old one normal priority"); self.assertNotEqual("Old one", run("task_list")["items"][0]["title"])                       # what an earlier version kept as first
 
 
 if __name__ == "__main__": unittest.main()

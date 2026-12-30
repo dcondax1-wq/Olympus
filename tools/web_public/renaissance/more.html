@@ -420,6 +420,9 @@
   $("ask").addEventListener("submit", function (e) { e.preventDefault(); stop(); var v = $("q").value.trim(); if (!v && window.JASK && window.JASK.pics.length) v = "What do you see?"; if (v) { $("q").value = ""; $("q").blur(); show(v, null); } });
   /* more.html?q=<text> (the Agency tab's AI Assistant box) and more.html?ask=<text> (Siri shortcuts and every old "Open Jarvis" link: the old
      JARVIS screen forwards jarvis/?ask=X here): asked once at load, the address cleaned; an ?ask= answer is also read aloud (as before) */
+  /* any page or mail can hold a link to this one: a question is answered at once, everything that could change something (or answer an open question: "yes") waits for his own tap */
+  var ONLY = /^(?:hey |hi |ok )?(?:jarvis,? )?(?:who|whos|who's|what|whats|what's|when|where|where's|why|how|how's|which|is|are|am i|was|were|does|did|do (?:i|we)|tell me (?:about|what|how|why|when|who|where)|show(?: me)?|hello|hi|hey|good (?:morning|afternoon|evening)|brief me|weather|status)\b/i,
+    MORE = /[;\n]|\bthen\b|(?:\band|,|\.|\?|!)\s*(?:also |please |now |jarvis,? )*(?:delete|remove|clear|cancel|stop|add|remind|mark|make|set|move|send|write|start|turn|open|create|change|rename|pause|resume|approve|allow|confirm|say|yes|ok|do|run|put|save|forget|finish|complete|close|archive|empty|undo|arm|pair|unpair|call|book|schedule|note|remember|log|track|draft|email|text|download|publish|pay|buy|sell|go)\b/i;
   function ready() {
     if (box.dataset.ready) return;
     box.dataset.ready = "1";
@@ -427,7 +430,9 @@
       var u = new URL(location.href), spoken = u.searchParams.has("ask"), raw = spoken ? u.searchParams.get("ask") : u.searchParams.get("q");
       var q = String(raw || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
       if (u.searchParams.has("q") || spoken) { u.searchParams.delete("q"); u.searchParams.delete("ask"); history.replaceState(history.state, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash); }
-      if (q) show(q, null, spoken);
+      var mine = false; try { mine = new URL(document.referrer).origin === location.origin && !/[?&](ask|q)=/.test(document.referrer); } catch (e) { /* from outside */ }   /* one of his own pages sent him here; a page that only passes a link on does not count */
+      if (q && (mine || ONLY.test(q) && !MORE.test(q))) show(q, null, spoken);
+      else if (q) { $("q").value = q; $("q").dispatchEvent(new Event("input", { bubbles: true })); box.dataset.link = "1"; var vh = $("vhint"); if (vh) { vh.textContent = "This came with a link, so I did nothing yet. Press send if you want it."; vh.hidden = false; } }
     } catch (e) { /* an odd address: nothing asked */ }
   }
   /* the brain first (a Siri ?ask= gets the smart answer), else the dashboards' answers (answers.js), else the offline six after 6 s */

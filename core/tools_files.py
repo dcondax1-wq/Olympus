@@ -302,7 +302,7 @@ def shared(p, root):
         if q == root: return None
 @tool("move_safe", "Which files can be moved without breaking something for you or others", M, "read", {"folder": T}, hear=[r"^(?:check|show|see|tell me)(?: me)? what (?:can|could) (?:be moved|i move) (?:safely|without .+?)(?: (?:in|from) (?:the |my )?(?P<folder>.+?)(?: folder)?)?$"])
 def move_safe(ctx, folder=""):
-    d = folder_of(folder); root = next(r for r in tools_mac.roots() if d.is_relative_to(r)); L = look(d); pages = [(r, pathlib.Path(r["path"]).read_text(errors="replace")) for r in L if r["name"].endswith((".html", ".css", ".md")) and not r["cloud"] and r["bytes"] < 2_000_000]; safe, look_ = [], []
+    d = folder_of(folder); root = next(r for r in tools_mac.roots() if d.is_relative_to(r)); L = look(d); pages = [(r, store.words(r["path"], 3_000_000)) for r in L if r["name"].endswith((".html", ".css", ".md")) and not r["cloud"] and r["bytes"] < 2_000_000]; safe, look_ = [], []
     for r in L:
         p = pathlib.Path(r["path"]); s = shared(p, root); k = rec(p); why = []
         if s: why.append(f"{s[0].name} is {s[1]}" + ("" if s[0] == p.parent else ", and this inherits it"))
@@ -354,7 +354,7 @@ def assets(d):
     out = {}
     for r in look(d):
         if not r["name"].lower().endswith((".html", ".htm", ".css")) or r["cloud"]: continue
-        q = pathlib.Path(r["path"]); t = q.read_text(errors="replace")[:3_000_000]
+        q = pathlib.Path(r["path"]); t = store.words(q, 3_000_000)
         for a, b in REF.findall(t):
             u = a or b; far = bool(re.match(r"(?:https?:)?//", u)); p = None if far else (d / u.lstrip("/") if u.startswith("/") else q.parent / u); k = "font" if re.search(r"\.(?:woff2?|ttf|otf)$", u, re.I) else "picture"; e = out.setdefault(u if far else str(pathlib.Path(os.path.normpath(p))), {"ref": u, "kind": k, "pages": [], "path": "" if far else str(pathlib.Path(os.path.normpath(p))), "state": "remote" if far else "here" if p.exists() else "missing"}); r["path"] in e["pages"] or e["pages"].append(r["path"])
         for g, f in FAMILY.findall(t):
@@ -369,7 +369,7 @@ def site_uses(ctx, folder=""):
 
 
 def dims(p):
-    try: from .tools_voice import _png; w, h, _ = _png(pathlib.Path(p).read_bytes()[:400000]); return (w, h) if w else None
+    try: from .tools_voice import _png; w, h, _ = _png(store.part(p, 400000)); return (w, h) if w else None
     except Exception: return None
 @tool("asset_find", "Find a missing picture or font of a site and put it back where the page looks for it", PROJ, "write", {"what": T, "take": T}, hear=[r"^(?:find|locate|repair|bring back) (?:the |my )?missing (?P<what>logo|image|picture|photo|font|icon|asset)$"])
 def asset_find(ctx, what="logo", take=""):
@@ -413,7 +413,7 @@ def parts(b):
     yield 0xDA, b[i:], b""
 def meta(p):
     """({name: value}, a cleaned copy as bytes or None)"""
-    e, b = p.suffix.lower(), p.read_bytes()[:60_000_000]; out = {}
+    e, b = p.suffix.lower(), store.part(p, 60_000_000); out = {}
     if e == ".png":
         for k, _, v in chunks(b):
             if k in (b"tEXt", b"iTXt", b"zTXt"): a, _, x = v.partition(b"\0"); x = zlib.decompress(x[1:]) if k == b"zTXt" else x.split(b"\0", 4)[-1] if k == b"iTXt" else x; out[a.decode("latin-1").lower()] = x.decode("utf-8", "replace")[:200]
