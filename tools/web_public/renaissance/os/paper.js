@@ -29,7 +29,7 @@ export function show(p, before, OS, ask) {
     if (touch && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: file.name.replace(/\.pdf$/, '') }); return out('Shared by you.'); } catch (e) { if (e && e.name === 'AbortError') return note('Nothing was shared.'); } }
     return load();
   }); save.className = 'pri';
-  btn('Copy', async () => { try { await navigator.clipboard.writeText(p.text); out('Copied.'); } catch (e) { note('This browser did not let me copy. Save the PDF instead.'); } });
+  btn('Copy text', async () => { try { await navigator.clipboard.writeText(p.text); out('Copied.'); } catch (e) { note('This browser did not let me copy. Save the PDF instead.'); } });
   btn('Print', async () => { if (!file) { await got; if (!file) return; } const w = window.open(url, '_blank'); if (w) out('Open to print.'); else load(); });
   const gap = { name: 'My business name is ', address: 'My business address is ', pay: 'Clients pay me by ' }[p.blanks[0]], i = D.querySelector('#ask input, #ask textarea');
   if (gap && i) btn('Fill the blanks', () => { i.value = gap; i.focus(); i.setSelectionRange(gap.length, gap.length); note('Finish the sentence and send it. Then say: show the ' + p.kind + '.'); });

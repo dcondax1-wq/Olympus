@@ -75,7 +75,7 @@ class Money(Case):
     def test_J316_normal(self): self.trades(("p1", 100), ("p1", -40), ("p2", 20)); r = self.ok(say("What were realized results this week."), "2 closed trades"); self.assertEqual({58.0, 19.0}, {round(a["usd"], 2) for a in r["accounts"]})
     def test_J316_edge(self): self.trades(("p1", 100), ("p1", None)); r = self.ok(say("What were realized results this week."), "Not counted, still open"); self.assertEqual((1, 1), (r["accounts"][0]["n"], len(r["open"])))
     def test_J317_normal(self): self.ok(say("Cedar and Co will pay $750 at launch on January 20"), "$750 at launch"); r = self.ok(say("Which milestones are coming due."), "$750 at launch", "January"); self.assertEqual(1, len(r["items"]))
-    def test_J317_edge(self): say("Cedar and Co will pay $750 at delivery on January 20"); self.ok(say("Cedar and Co moved the delivery to January 27"), "The terms did not change"); self.ok(say("Which milestones are coming due."), "27 January", "moved from 20 January")
+    def test_J317_edge(self): say("Cedar and Co will pay $750 at delivery on January 20"); self.ok(say("Cedar and Co moved the delivery to January 27"), "The terms did not change"); self.ok(say("Which milestones are coming due."), "January 27", "moved from January 20")
     def test_J318_normal(self):
         f = self.w["folder"] / "Receipts"; f.mkdir(); (f / "figma receipt.txt").write_text(f"Figma\nDate {D(1)}\nTotal: $15.00"); store.meta("folders", [str(self.w["folder"])]); p = pay("Figma", -15, D(1)); pay("Lunch", -12, D(1)); r = self.ok(say("Match receipts to expenses."), "1 of 1 receipt", "1 charge without a receipt, $12"); self.assertEqual(p["id"], r["fit"][0]["payment"])
     def test_J318_edge(self):
