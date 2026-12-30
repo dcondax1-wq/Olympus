@@ -17,6 +17,14 @@ if(g.front){p.frontmost=true;w.actions.byName('AXRaise').perform()}const q=w.pos
 SCREENS = "ObjC.import('AppKit');function run(){const S=$.NSScreen.screens,H=S.objectAtIndex(0).frame.size.height,out=[];for(let i=0;i<S.count;i++){const s=S.objectAtIndex(i),v=s.visibleFrame;out.push({name:ObjC.unwrap(s.localizedName),main:i===0,x:v.origin.x,y:H-v.origin.y-v.size.height,w:v.size.width,h:v.size.height})}return JSON.stringify(out)}"
 OPENERS = "ObjC.import('AppKit');function run(a){const W=$.NSWorkspace.sharedWorkspace,u=$.NSURL.fileURLWithPath(a[0]),L=W.URLsForApplicationsToOpenURL(u),d=W.URLForApplicationToOpenURL(u),out=[];for(let i=0;i<L.count;i++)out.push(ObjC.unwrap(L.objectAtIndex(i).path));return JSON.stringify({all:out,first:d.isNil()?'':ObjC.unwrap(d.path)})}"
 MARKED = SE + "function run(){const p=S.applicationProcesses.whose({frontmost:true})[0];let t='';try{t=p.attributes.byName('AXFocusedUIElement').value().attributes.byName('AXSelectedText').value()||''}catch(e){if(String(e).match(/1719|25211|assistive/))throw e}return JSON.stringify({app:p.name(),text:String(t)})}"
+PARTS = SE + """function run(a){const g=JSON.parse(a[0]),W=S.applicationProcesses.byName(g.app).windows().filter(w=>!g.title||(w.name()||'')===g.title),w=W[0];if(!w)return 'null';const wp=w.position(),ws=w.size(),out=[],t0=Date.now();
+for(const e of w.entireContents()){if(out.length>=300||Date.now()-t0>9000)break;try{const r=String(e.role());if(!/Button|TextField|TextArea|CheckBox|PopUp|Menu|Link|Tab|Slider|ComboBox|Radio/.test(r))continue;let id='';try{id=String(e.attributes.byName('AXIdentifier').value()||'')}catch(x){}
+const n=String(e.name()||e.description()||e.title()||'');if(g.name!==undefined&&(n!==g.name||r!==g.role||id!==g.id))continue;const p=e.position(),s=e.size();out.push({role:r,name:n,id:id,x:p[0],y:p[1],w:s[0],h:s[1]})}catch(x){if(String(x).match(/1719|25211|assistive/))throw x}}
+return JSON.stringify({window:{title:w.name()||'',x:wp[0],y:wp[1],w:ws[0],h:ws[1]},parts:out})}"""
+# a frame round one control: a window that lets every click through, follows the place in the file, and is gone when the file is gone or after 12 seconds
+LIGHT = """ObjC.import('AppKit');function run(a){const A=$.NSApplication.sharedApplication;A.setActivationPolicy(1);const H=$.NSScreen.screens.objectAtIndex(0).frame.size.height,read=()=>{const s=$.NSString.stringWithContentsOfFileEncodingError(a[0],4,null);return s.isNil()?null:JSON.parse(ObjC.unwrap(s))},
+R=b=>$.NSMakeRect(b.x-5,H-b.y-b.h-5,b.w+10,b.h+10);let b=read();if(!b)return;const w=$.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer(R(b),0,2,false);w.opaque=false;w.backgroundColor=$.NSColor.clearColor;w.ignoresMouseEvents=true;w.level=25;w.collectionBehavior=1;const v=w.contentView;v.wantsLayer=true;
+const l=v.layer;l.borderWidth=3;l.cornerRadius=9;l.borderColor=$.NSColor.colorWithSRGBRedGreenBlueAlpha(.72,.52,1,1).CGColor;w.orderFrontRegardless;const t0=Date.now();while(Date.now()-t0<12000){$.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(.12));const n=read();if(!n)break;w.setFrameDisplay(R(n),true)}w.close}"""
 PLAYER = """function run(a){const out=[];for(const n of ['Music','Spotify']){const A=Application(n);if(!A.running())continue;const s=String(A.playerState());let t=null;try{const c=A.currentTrack;t={title:c.name(),artist:c.artist(),album:c.album(),long:n==='Spotify'?c.duration()/1000:c.duration()}}catch(e){}
 if(a[0]&&(!a[1]||a[1]===n)){if(a[0]==='play')A.play();if(a[0]==='pause')A.pause();if(a[0]==='next')A.nextTrack();if(a[0]==='back')A.previousTrack()}out.push({app:n,state:a[0]?String(A.playerState()):s,was:s,track:t})}return JSON.stringify(out)}"""
 VOLUME = "function run(a){const C=Application.currentApplication();C.includeStandardAdditions=true;if(a[0]==='mute')C.setVolume(null,{outputMuted:a[1]==='1'});else if(a[0])C.setVolume(null,{outputVolume:Number(a[0])});const v=C.getVolumeSettings();return JSON.stringify({level:v.outputVolume,muted:v.outputMuted})}"
@@ -48,6 +56,16 @@ class Mac:
     def launch(self, app):
         if subprocess.run(["/usr/bin/open", "-a", app], capture_output=True, timeout=30).returncode: raise Refused(f"{pathlib.Path(app).stem} did not open.", "failed")
     def apps(self): return m.apps()
+    # ---- the parts of a window, and a light round one of them
+    def parts(self, app, title="", like=None):
+        """{"window": {title, x, y, w, h}, "parts": [{role, name, id, x, y, w, h}]} or None when the window is gone; like = only this one part again"""
+        return self._js(PARTS, json.dumps({"app": app, "title": title, **({k: like[k] for k in ("role", "name", "id")} if like else {})}))
+    def light(self, box):
+        """a frame round this place, or None = off"""
+        f = store.home() / "light.json"; new = not f.exists()
+        if not box: f.unlink(missing_ok=True); return
+        t = f.with_suffix(".new"); t.write_text(json.dumps({k: box[k] for k in "xywh"}), encoding="utf-8"); t.replace(f)
+        if new: subprocess.Popen(["/usr/bin/osascript", "-l", "JavaScript", "-e", LIGHT, str(f)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     # ---- what he marked or copied
     def marked(self): return self._js(MARKED)
     def clipboard(self):

@@ -97,7 +97,7 @@ def pin(ctx, what, off=False):
     pins = [x for x in p.get("pins") or [] if x != r["id"]]; p = store.put("project", {"pins": pins if off else [r["id"], *pins][:20]}, id=p["id"], by="owner"); return {"say": f"{missions.name(r)} {'is no longer' if off else 'stays'} at the top of {p['title']}.", "record": r, "project": p}
 
 
-@tool("pins", "What is pinned in this project", G, "read", {}, hear=[r"^(?:show|what is|what's)(?: me)?(?: my| the)? (?:pins|pinned)(?: .*)?[.?]?$"])
+@tool("pins", "What is pinned in this project", G, "read", {}, hear=[r"^(?:show|what is|what's)(?: me)?(?: my| the)? (?:pins|pinned)(?: (?!.*\b(?:about|with|of) ).*)?[.?]?$"])
 def pins(ctx):
     p = context.project(); L = [r for i in (p or {}).get("pins") or [] if (r := store.get(i))]; out = [{"id": r["id"], "kind": r["kind"], "title": missions.name(r) if not (why := S.hidden(r)) else "A pinned thing you can no longer open", "locked": why} for r in L]
     return {"say": f"{len(out)} pinned" + (": " + "; ".join(x["title"] for x in out[:4]) if out else "") + "." + (f" {sum(bool(x['locked']) for x in out)} locked: {next(x['locked'] for x in out if x['locked'])}" if any(x["locked"] for x in out) else ""), "items": out}
