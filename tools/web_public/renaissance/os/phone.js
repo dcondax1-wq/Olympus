@@ -25,7 +25,7 @@ function reach(OS) {
 async function start() {
   if (W.OLYMPUS_KEY || W.OS) return; hear((m) => { if (m.ev === 'load') tell({ part: m.part, text: m.text }); if (m.ev === 'up') tell({ part: 1, up: true, ms: m.ms }); });
   const OS = await pocket(); if (!OS) { tell({ part: 1, off: true }); return; }
-  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=4'); await m.mount(W.JHOME, OS);
+  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=5'); await m.mount(W.JHOME, OS);
 }
 const soon = () => (W.requestIdleCallback ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 900));
 if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });

@@ -45,6 +45,9 @@ class Everyday(Case):
     def test_list_edge(self):
         say("Put milk on my shopping list"); self.ok(say("Put milk on my shopping list"), "already"); self.assertEqual(1, len(store.find("list"))); self.assertFalse(say("Take cheese off my shopping list")["ok"]); self.assertEqual("task_add", say("Add a task to buy milk")["did"]); self.assertNotEqual("list_put", say("put the garden call on my to-do list").get("did"))
 
+    def test_need_normal(self): r = self.ok(say("Remember to call the bank tomorrow at 9"), "call the bank", "9"); self.assertEqual("task", r["task"]["kind"]); self.ok(say("Don't forget to buy milk"), "buy milk"); self.ok(say("Remember that Maya likes green"), "remember that")
+    def test_need_edge(self): self.assertIsNone(say("I have to go").get("did")); self.assertTrue(planner.can("Ask Edith what is open")["agent"])
+
     # ---- the clock: reminders, an alarm, a job he wants to hear about
     def test_rings_normal(self):
         self.ok(say("Remind me in 20 minutes to stretch")); self.ok(say("Wake me up at 7"), "7:00 AM", "phone's own clock"); r = self.ok(say("What are my reminders?"), "2 reminders", "stretch"); self.ok(say("Cancel my reminder to stretch"), "Taken back"); self.ok(say("Cancel my alarm"), "Taken back"); self.ok(say("What are my reminders?"), "No reminder is set")

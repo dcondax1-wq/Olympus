@@ -326,7 +326,7 @@ AFTER = []                                                               # who w
 def can(text):
     """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done"""
     from . import tools_protocol
-    t = plain(UNSENT.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000]))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not tools.match(t, late=False))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text))}
+    t = plain(UNSENT.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000]))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not tools.match(t, late=False))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text) or HAND.match(text))}
 
 
 def say(agent, text):
