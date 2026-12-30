@@ -3,7 +3,8 @@ import { gem, line, missionRow, wait } from './parts.js?v=1';
 const $ = (id) => document.getElementById(id), OS = window.OS, el = OS.el;
 const R = '/renaissance/', AGENTS = { jarvis: ['JARVIS', R + 'more.html?look=reactor&nointro=1', 'j'], friday: ['FRIDAY', R + 'os/agent.html?a=friday', 'f'], edith: ['EDITH', R + 'os/agent.html?a=edith', 'e'] };
 const ROOMS = [['home', 'Home', 'home.html', 'M4 11 12 4l8 7v9h-5v-6H9v6H4z'], ['trading', 'Trading', 'trading.html', 'M4 17l5-6 4 3 7-9M15 5h5v5'], ['agency', 'Agency', 'agency.html', 'M4 8h16v11H4zM9 8V5h6v3M4 13h16'], ['planner', 'Planner', 'planner.html', 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4'], ['data', 'Data', 'data.html', 'M5 20V11M12 20V4M19 20v-6'],
-  ['money', 'Money', 'money.html', 'M12 3v18M16.5 7.5C15.5 6 14 5.5 12 5.5c-2.500 0-4.500 1-4.500 3.200 0 4.600 9.500 2 9.500 6.600 0 2.200-2 3.200-5 3.200-2.200 0-4-.7-5-2.300'], ['mffu', 'Accounts', 'mffu.html', 'M4 7h16v12H4zM4 11h16M8 15h3'], ['personal', 'Personal', 'personal.html', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c1-4 4-5 7-5s6 1 7 5']];
+  ['money', 'Money', 'money.html', 'M12 3v18M16.5 7.5C15.5 6 14 5.5 12 5.5c-2.500 0-4.500 1-4.500 3.200 0 4.600 9.500 2 9.500 6.600 0 2.200-2 3.200-5 3.200-2.200 0-4-.7-5-2.300'], ['mffu', 'Accounts', 'mffu.html', 'M4 7h16v12H4zM4 11h16M8 15h3'], ['personal', 'Personal', 'personal.html', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c1-4 4-5 7-5s6 1 7 5'],
+  ['today', 'Today', 'os/page.html?p=today', 'M4 12.5 9 17.500 20 6.500'], ['connections', 'Connect', 'os/page.html?p=connections', 'M9 15l6-6M10.500 6.500l2-2a4.200 4.200 0 0 1 6 6l-2 2M13.500 17.500l-2 2a4.200 4.200 0 0 1-6-6l2-2'], ['clean', 'Clean up', 'os/page.html?p=clean', 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13']];
 const frames = new Map(); let at = '';
 
 function url(id) { return AGENTS[id] ? AGENTS[id][1] : R + (ROOMS.find((r) => r[0] === id) || ROOMS[0])[2]; }
@@ -20,7 +21,7 @@ function open(id, push = true) {
 function mark() { for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === at ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }
 function follow(w) {                                                                                      // a link inside a page went to another room: the marks go with it
   const f = [...frames.values()].find((x) => x.contentWindow === w); if (!f) return;
-  const p = w.location.pathname, to = /\/(more|super)\.html$/.test(p) ? 'jarvis' : /os\/agent\.html$/.test(p) ? new URLSearchParams(w.location.search).get('a') : (ROOMS.find((r) => p === R + r[2]) || [])[0];
+  const p = w.location.pathname, q = new URLSearchParams(w.location.search), to = /\/(more|super)\.html$/.test(p) ? 'jarvis' : /os\/agent\.html$/.test(p) ? q.get('a') : /os\/page\.html$/.test(p) ? q.get('p') : (ROOMS.find((r) => p === R + r[2]) || [])[0];
   if (to && to !== f.dataset.id) { const old = f.dataset.id; if (AGENTS[to] || AGENTS[old]) { open(to); f.contentWindow.location.replace(url(old)); } else { frames.delete(old); frames.get(to)?.remove(); f.dataset.id = to; frames.set(to, f); at = to; mark(); history.replaceState(null, '', '#' + to); } }
 }
 
