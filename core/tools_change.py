@@ -1,5 +1,5 @@
 """Change things with a plain sentence: take a task away, give something another name, put a project on hold, what is late, the drafts, hours by voice, quiet until noon, say that again, stop. Each change can be undone."""
-import datetime as dt, re, time
+import datetime as dt, os, re, time
 from . import context, missions, store, tools, when as clock
 from . import connections as C, tools_everyday as E
 from .tools import Refused, call, tool
@@ -167,7 +167,7 @@ def mac_health(ctx):
 @tool("self_state", "Is JARVIS all right: how many tools, is Claude there, what waits, since when", ME, "read", {})
 def self_state(ctx):
     from . import brain
-    c = brain.claude_ready(); L = tools.listing(""); ok = sum(t["state"] == "ready" for t in L); R = [m for m in store.find("mission", limit=200) if m["status"] in missions.OPEN]; f = max((p.stat().st_mtime for p in store.pathlib.Path(__file__).parent.glob("*.py")), default=0)
+    c = brain.claude_ready(); L = tools.listing(""); ok = sum(t["state"] == "ready" for t in L); R = [m for m in store.find("mission", limit=200) if m["status"] in missions.OPEN]; f = max((p.stat().st_mtime for p in store.pathlib.Path(__file__).parent.glob("*.py")), default=0) if os.environ.get("OLYMPUS_PHONE") != "1" else 0
     return {"say": (f"My version is from {clock.say(f)}. " if f else "") + f"{ok} of my {len(L)} tools are ready here" + ("; Claude answers" if c is True else "; Claude is not connected on this computer, so I do what I know myself") + (f"; {n_(len(R), 'job')} running" if R else "; nothing is running") + "." + (f" Not working: {', '.join(tools.BROKEN)}." if tools.BROKEN else ""), "ready": ok, "tools": len(L), "claude": c is True}
 @tool("invoice_make", "Write an invoice as a draft: number, day, due day, amount. You send it", "Markets and money", "write", {"who": T, "amount": T, "what": T}, need=["who"])
 def invoice_make(ctx, who, amount="", what=""):
