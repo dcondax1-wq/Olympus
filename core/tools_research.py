@@ -1,6 +1,6 @@
 """The research desk: a question with a test that can prove it wrong, sources with their days and what they are about, options compared cell by cell, choices that remember what they stand on.
 A source is somebody else's words: kept with its address and the day it was read, compared, never obeyed. What nobody checked is called a guess."""
-import collections, datetime as dt, math, re, time
+import collections, datetime as dt, itertools, math, re, time
 from . import context as X, missions, store, tools_accounts as A, web, when as clock
 from .tools import Refused, call, tool
 from .tools_marketing import bag, cut, day, iso, it, n_, stem, STOP, spread
@@ -254,7 +254,7 @@ def client_words(ctx):
                 if g[0] in STOP or g[-1] in STOP or sum(x not in STOP and len(x) > 2 for x in g) < 2: continue
                 by[" ".join(g)][who].append(r["id"])
     if len(R) < 2: raise Refused("There are not enough approved notes yet.", "not_ready")
-    people = {r["client"] or r.get("name") or r["id"] for r in R}; c = collections.Counter(r["client"] or r.get("name") or r["id"] for r in R); top, k = c.most_common(1)[0]; L = sorted(((g, len(v), sum(map(len, v.values()))) for g, v in by.items() if len(v) > 1), key=lambda x: (-x[1], -x[2], -len(x[0]))); L = [x for i, x in enumerate(L) if not any(x[0] in y[0] and x[0] != y[0] and y[1] >= x[1] for y in L[:i + 12])][:8]; lone = sorted(((g, sum(map(len, v.values()))) for g, v in by.items() if len(v) == 1 and top in v and sum(map(len, v.values())) > 2), key=lambda x: -x[1]); big = k > len(R) / 2 and len(people) > 1
+    people = {r["client"] or r.get("name") or r["id"] for r in R}; c = collections.Counter(r["client"] or r.get("name") or r["id"] for r in R); top, k = c.most_common(1)[0]; L = sorted(((g, len(v), sum(map(len, v.values()))) for g, v in by.items() if len(v) > 1), key=lambda x: (-x[1], -x[2], -len(x[0]))); L = list(itertools.islice((x for i, x in enumerate(L) if not any(x[0] in y[0] and x[0] != y[0] and y[1] >= x[1] for y in L[:i + 12])), 8)); lone = sorted(((g, sum(map(len, v.values()))) for g, v in by.items() if len(v) == 1 and top in v and sum(map(len, v.values())) > 2), key=lambda x: -x[1]); big = k > len(R) / 2 and len(people) > 1
     return {"say": f"From {n_(len(R), 'approved note')} of {len(people)} people. " + ("Said by more than one: " + "; ".join(f"\"{g}\" ({p} people)" for g, p, _ in L[:5]) + "." if L else "No phrase comes from more than one of them yet.") + (f" One client wrote {k} of the {len(R)} notes, so I count people, not notes" + (f"; \"{lone[0][0]}\" is only their word" if lone else "") + "." if big else ""), "items": [{"phrase": g, "people": p, "times": t, "from": sorted({i for v in by[g].values() for i in v})[:6]} for g, p, t in L], "notes": len(R), "people": len(people), "one_dominates": big}
 def text_ok(r): return bool(r.get("text") or r.get("message")) and r.get("approved") is not False and r.get("type") not in ("terms", "chat") and not re.search(r"guide|voice|popular terms", r.get("title", ""), re.I)
 @tool("sites_compare", "Compare public websites: what they promise, what they ask visitors to do, what they sell for how much", RS, "write", {"sites": T}, hear=[r"compare (?:these |the )?(?:\w+ )?(?:public )?(?:web)?sites?(?:: ?| )?(?P<sites>(?:\S+\.\S+[, and]*)+)?"])

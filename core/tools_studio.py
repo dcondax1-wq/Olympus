@@ -46,7 +46,7 @@ def site_open(ctx, site="", client="", scope="real"):
     if not site: return {"say": "No website yet.", "site": None}
     r = studio.studio(site); return {"say": f"{r['site']['title']}, version {r['page']['rev']}.", **r}
 @t("site_list", "All websites", params=SCOPE)
-def site_list(ctx, scope="real"): r = [{k: s[k] for k in ("id", "title", "client", "state", "style", "scope")} for s in studio.store.find("site", scope=scope)]; return {"say": many(len(r), "website") + ".", "rows": r}
+def site_list(ctx, scope="real"): r = [{k: s[k] for k in ("id", "title", "client", "state", "style", "scope")} for s in studio.store.find("site", scope=scope, limit=5000)]; return {"say": many(len(r), "website") + ".", "rows": r}
 @t("site_html", "The page itself, any version", params={**SITE, **REV, "mode": {"type": "string", "enum": ["preview", "edit"]}, "approved": {"type": "boolean"}}, need=["site"])
 def site_html(ctx, site, rev=None, mode="preview", approved=False): return {"say": "Here it is.", "html": studio.html(site, rev, mode, approved)}
 @t("site_edit", "Change words on a page", "write", {**SITE, "path": S, "value": S}, ["site", "path", "value"])
