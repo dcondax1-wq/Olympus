@@ -5,8 +5,10 @@
  *   desk(r)     the papers of a project: who wrote which part last; a part goes back to its writer with his words
  *   judge(r)    his own criteria against a paper: met with the line that shows it, not met, disputed; claims without proof apart
  *   visit(r)    a made-up customer on a finished page, picture by picture
+ *   money(r)    one currency in another · word(r)   an English word
  * Motion: transform and opacity. Tests: tests/catalog/test_big.cjs */
 const usd = (c) => `${c < 0 ? '-' : ''}$${Math.abs(c).toLocaleString('en-US', { minimumFractionDigits: c % 1 ? 2 : 0, maximumFractionDigits: 2 })}`, WHO = { owner: 'you', jarvis: 'JARVIS', friday: 'FRIDAY', edith: 'EDITH' }, base = (p) => String(p).split(/[\\/]/).pop();
+const ask = (q) => { if (window.JPAGE) window.JPAGE.show(q, null, false); };          // the next question, as if he had typed it
 const facts = (K, L) => { const d = K.el('dl', 'vb-f'); L.filter(([, v]) => v).forEach(([k, v]) => { const x = K.el('div'); x.append(K.el('dt', '', k), K.el('dd', '', v)); d.append(x); }); return d; };
 
 export function queue(r, C, K) {
@@ -65,4 +67,13 @@ export function visit(r, C, K) {
   const S = r.steps || []; if (!S.length) return null; const NAME = { land: 'The page opens', service: 'The service is found', form: 'The form is filled in', send: 'The answer after sending', inbox: 'In the inbox', task: 'The follow-up task' }, v = K.pane(''), o = K.el('ol', 'vb-t'); o.tabIndex = 0; o.setAttribute('aria-label', 'The visit, step by step');
   S.forEach((x, i) => { const li = K.el('li'); li.dataset.ok = x.ok ? '1' : '0'; if (x.shot) { const im = K.el('img'); im.alt = `${NAME[x.k]}: what the customer saw`; im.decoding = 'async'; im.src = `/api/picture?id=${encodeURIComponent(x.shot)}&full=1`; im.addEventListener('error', () => im.remove()); li.append(im); } const h = K.el('div'); h.append(K.el('i'), K.el('b', '', `${i + 1}. ${NAME[x.k]}`)); li.append(h, K.el('p', '', x.t)); if (x.id) li.append(K.opener({ id: x.id, kind: x.k === 'inbox' ? 'inquiry' : 'task', title: 'Open it' })); o.append(li); });
   v.append(o); const bad = o.querySelector('[data-ok="0"]'); if (bad) requestAnimationFrame(() => { o.scrollLeft = bad.offsetLeft - o.offsetLeft - 12; }); if (r.site) v.append(K.row(K.act('Send the customer again', async () => { const n = await C.OS.run('site_visit', { site: r.site, want: r.want || '' }); if (n.ok === false) return n; const q = visit(n, C, K); q.className = v.className; q.append(K.el('p', 'v-say', n.say)); v.replaceWith(q); return null; }, 'pri'))); return v;
+}
+
+/* core/tools_world.py: money(r) = what it is in the other currency, and the other way round; word(r) = one English word, its meanings, other words to tap */
+export function money(r, C, K) {
+  const v = K.pane(''), n = K.el('div', 'vb-n'), [a, b] = r.say.replace(/\.$/, '').split(' is '); n.append(K.el('small', '', a), K.el('b', '', b)); v.append(n, facts(K, [[`One ${r.a}`, `${r.rate.toLocaleString('en-US', { maximumFractionDigits: 4 })} ${r.b}`], ['The rate is from', K.dayOf(r.date)]]), K.row(K.btn('The other way round', () => ask(`convert ${r.result} ${r.b} to ${r.a}`)))); return v;
+}
+export function word(r, C, K) {
+  const v = K.pane(''), h = K.el('h3', '', r.word), o = K.el('ol', 'vb-w'); if (r.how) h.append(K.el('small', '', ` ${r.how}`)); r.meanings.forEach((m) => { const li = K.el('li'); li.append(K.el('small', '', m.kind), K.el('p', '', m.text)); if (m.example) li.append(K.el('p', 'vb-x', m.example)); o.append(li); });
+  v.append(h, o); if (r.synonyms.length) v.append(K.row(...r.synonyms.slice(0, 6).map((s) => K.btn(s, () => ask(`define ${s}`))))); return v;
 }
