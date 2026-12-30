@@ -68,7 +68,7 @@ addEventListener('ren:data', walls); addEventListener('jarvis:smart', walls);
 const ASK = { trading: 'How did my last trades go?', accounts: 'How are my accounts?', payout: 'How close is ATLAS to payout?', planner: 'What is on my planner?', data: 'What does the gamma hub say?', agency: 'How many hot leads do I have?', bots: 'Is the bot running?', news: "What's on this week?" };
 function fill(id) {
   const s = list.find((x) => x.id === id); if (!s) return false; $('mon').dataset.id = id; $('monN').textContent = s.name; $('monS').textContent = s.say || 'Nothing on file for this one right now.';
-  const o = $('monO'); o.hidden = !s.href; if (s.href) o.href = s.href; o.textContent = `Open ${s.name === 'News and events' ? 'the news' : s.name}`; $('monQ').hidden = !ASK[id]; return true;
+  const o = $('monO'); o.hidden = !s.href; if (s.href) o.href = s.href; o.textContent = `Open ${s.name === 'News and events' ? 'the news' : s.name.replace(/^The /, 'the ')}`; $('monQ').hidden = !ASK[id]; return true;
 }
 /** a tap on a monitor (or on its line in the desk): it comes to him, with its numbers and one Open button */
 function tapped(id) {
