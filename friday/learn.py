@@ -9,7 +9,7 @@ OPEN = ("open", "repair ready")
 
 # ---- incidents
 def file(findings, scope="real"):
-    """findings of one cause become one incident. Seen again = the same incident; a closed one with NEW findings opens again; not seen any more = quiet, and it stays searchable"""
+    """findings of one cause become one incident. Seen again = the same incident; a closed one with NEW findings opens again; not seen any more = repaired when a repair landed, else quiet, and it stays searchable"""
     G = {}
     for f in findings: G.setdefault(f"{f['env']}:{f['case']}", []).append(f)
     was = {r["key"]: r for r in store.find("incident", scope=scope, limit=1000)}
@@ -19,7 +19,7 @@ def file(findings, scope="real"):
                                "bots": sorted({b for f in g for b in f["bots"]}), "accts": sorted({a for f in g for a in f["accts"]}), "usd": round(max(money), 2) if money else None, "times": len(g), "keys": keys, "findings": g[:30], "checks": sorted({f["check"] for f in g}), "began": min(f["at"] for f in g),
                                **{x: k[x] for x in ("component", "first_wrong", "proof", "impact", "repair", "patch", "test", "experiment", "unresolved", "next", "urgent") if x in k}}, key=key, scope=scope, source="friday/checks.py", by="friday")
     for key, r in was.items():
-        if r.get("checks") and key not in G and r["status"] in OPEN: store.put("incident", {"status": "quiet"}, id=r["id"], by="friday")
+        if r.get("checks") and key not in G and r["status"] in OPEN: fix = KNOWN.get(key.split(":")[1], {}).get("repaired"); store.put("incident", {"status": "repaired", "repaired": fix} if fix else {"status": "quiet"}, id=r["id"], by="friday")
     return len(G)
 
 

@@ -114,6 +114,12 @@ class Incident(unittest.TestCase):
         learn.file([f("1")], "test"); learn.file([f("1")], "test"); self.assertEqual(len(one()), 1); store.put("incident", {"status": "closed"}, id=one()[0]["id"]); learn.file([f("1")], "test"); self.assertEqual(one()[0]["status"], "closed")
         learn.file([f("1"), f("2")], "test"); self.assertEqual((one()[0]["status"], one()[0]["came_back"]), ("open", 1)); learn.file([], "test"); self.assertEqual(one()[0]["status"], "quiet")
 
+    def test_a_landed_repair_reads_repaired_and_opens_again_if_the_fault_is_back(self):
+        f = {"check": "page_wrong", "case": "page_wrong", "layer": "operations", "level": "bad", "env": "live", "key": "k", "say": "x", "usd": 5, "fix": "", "evidence": [], "bots": [], "accts": ["a"], "at": T0}; now = lambda: next(r["status"] for r in store.find("incident", scope="test") if r["key"] == "live:page_wrong")
+        seen = []
+        for F in ([f], [], [f]): learn.file(F, "test"); seen.append(now())
+        self.assertEqual(seen, ["open", "repaired", "open"])
+
     def test_forecasts_wait_for_evidence_and_overlaps_are_left_out(self):
         k = dict(venue="kalshi", acct="k", env="paper"); E = [e for i in range(20) for e in (J.event("skip", T0 + i * 100, "s", decision=f"q{i}@1", why="x", fair=.5, **k), J.event("report", T0 + i * 100 + 450, "s", sid=f"q{i}", forecast=.6, price=.5, won=i % 2, **k))]; q = learn.forecasts(E); self.assertEqual(q["n"], 20); self.assertGreater(q["left_out"], 0); self.assertEqual(q["learned_on"] + q["judged_on"] + q["left_out"], 20); self.assertIn("100 are needed", q["say"])
 
@@ -124,12 +130,17 @@ class Patches(unittest.TestCase):
         P = ROOT / "friday/patches"; tmp = pathlib.Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, tmp, True); go = lambda t, where: subprocess.run([sys.executable, "-X", "utf8", str(P / t), str(where)], cwd=where, capture_output=True, text=True, timeout=50).returncode
         for d in ("engine", "tools", "tests"): (tmp / d).mkdir(); [shutil.copy(f, tmp / d) for f in (ROOT / d).glob("*.py")]
         for f in ("tools/web_public/trading/trades.json", *(str(p.relative_to(ROOT)) for p in ROOT.glob("*.json"))): (tmp / f).parent.mkdir(parents=True, exist_ok=True); shutil.copy(ROOT / f, tmp / f)
-        for patch, test in (("book_own_fills.patch", "test_book_own_fills.py"), ("funded_split.patch", "test_funded_split.py")):
-            if subprocess.run(["git", "apply", "--check", str(P / patch)], cwd=ROOT, capture_output=True).returncode: self.assertEqual(go(test, ROOT), 0, f"{patch} no longer fits and its test does not pass either"); continue       # landed already
-            self.assertNotEqual(go(test, tmp), 0, test); subprocess.run(["git", "apply", str(P / patch)], cwd=tmp, check=True, capture_output=True, env={**os.environ, "GIT_CEILING_DIRECTORIES": str(tmp.parent)}); self.assertEqual(go(test, tmp), 0, test)
+        patch, both = P / "book_own_fills.patch", ("test_book_own_fills.py", "test_booking_cases.py"); fits = not subprocess.run(["git", "apply", "--check", str(patch)], cwd=ROOT, capture_output=True).returncode
+        if fits:                                                             # not landed yet
+            for t in both: self.assertNotEqual(go(t, tmp), 0, t)
+            subprocess.run(["git", "apply", str(patch)], cwd=tmp, check=True, capture_output=True, env={**os.environ, "GIT_CEILING_DIRECTORIES": str(tmp.parent)})
+        for t in both: self.assertEqual(go(t, tmp if fits else ROOT), 0, f"{t}: {'the patch does not do its job' if fits else 'the patch no longer fits and the code does not do its job either'}")
 
 
 class Safe(unittest.TestCase):
+    def test_the_funded_account_stays_apart_from_the_test_account(self):
+        self.assertEqual(subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "friday/patches/test_funded_split.py"), str(ROOT)], cwd=ROOT, capture_output=True, timeout=50).returncode, 0)
+
     def test_nothing_here_can_reach_a_broker_a_shell_or_the_net(self):
         bad = {"subprocess", "socket", "urllib", "requests", "http", "ctypes", "engine.live", "engine.ninjatrader", "engine.account_b", "engine.remote_ctl", "engine.golive", "engine.tradovate"}
         for p in [*(ROOT / "friday").glob("*.py"), *(ROOT / "friday/strategies").glob("*.py"), ROOT / "core/tools_friday.py"]:
