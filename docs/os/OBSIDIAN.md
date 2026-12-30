@@ -4,8 +4,11 @@ You do nothing. What you say, decide and do in Olympus is written into your priv
 
 ## Your steps (once)
 1. **Mac:** the notes folder "Olympus Notes" must be there (`docs/mac/obsidian.sh` makes it). If it comes later, nothing is lost: everything waits and is written then.
-2. **Phone, make the key:** open `github.com/settings/personal-access-tokens/new`. Token name: `Olympus phone`. Expiration: 1 year. Repository access: **Only select repositories**, choose your vault. Permissions: add **Contents**, set it to **Read and write**. Tap **Generate token** and copy it.
-3. **Phone, paste it:** open `renaissance/os/page.html?p=obsidian` on the Olympus site, type the name of the vault (`your-name/obsidian-vault`), paste the key, tap **Connect**. If JARVIS on that phone already has a vault key, this step is done.
+2. **Phone:** open Olympus on the phone the way you always do (the icon on the Home Screen), tap the **Obsidian** box, then **Make the key at GitHub**. The name, the year and the permission are filled in. Choose **Only select repositories**, pick `obsidian-vault`, tap **Generate token**, copy it.
+3. **Phone, paste it:** go back to the Obsidian page, paste the key, tap **Connect**. If JARVIS on that phone already has a vault key, this step is done. An icon on the Home Screen and Safari keep separate keys: connect the one you use.
+
+## Read your notes on the phone
+After that the Obsidian box opens the notes themselves: "Start here", every folder, a search by name, links, pictures and tables. A note you opened once also opens without a connection. It only reads; write a note for Claude in the Obsidian app or say it to JARVIS. The switches are under **Settings** at the bottom. **Disconnect** deletes the key and every note kept on that phone. Without a key: `github.com/<your-name>/obsidian-vault`, signed in.
 
 Never paste the key in a chat or a note.
 
@@ -41,5 +44,5 @@ Lines come from: questions to JARVIS, FRIDAY and EDITH and their answers; missio
 - The synced copy on the Mac needs Obsidian open with its Git plugin on. The folder itself is written without it.
 
 ## For builders
-`core/journal.py` (top of the file: `journal.note()` for other lanes), `core/tools_journal.py`, `renaissance/os/journal.js` (`OlyJournal.note()`), `renaissance/os/obsidian.js`, `tools/obsidian_text.py` (the one scrub; the page has a copy, checked against it).
+`core/journal.py` (top of the file: `journal.note()` for other lanes), `core/tools_journal.py`, `renaissance/os/journal.js` (`OlyJournal.note()`), `renaissance/os/obsidian.js`, `renaissance/os/notes.js` (the reader; test `tests/test_notes_page.cjs`), `tools/obsidian_text.py` (the one scrub; the page has a copy, checked against it).
 Tests: `python3 -m unittest tests.test_core_journal tests.test_obsidian_chat`, `node tests/test_os_journal.cjs`. All use a made-up vault and a stand-in for GitHub.

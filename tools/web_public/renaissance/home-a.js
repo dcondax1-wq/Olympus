@@ -1,5 +1,5 @@
 /* HOME = THE MOUNTAIN (home.html, the owner's pick of four, 12-25). The data code is the old wallet Home's own ( nowLine, bandOf, the planner / personal
- * readers), so both Homes say the same numbers; new here: the sentence over the summit (sayLine), the film -> page hand-over, the seven living
+ * readers), so both Homes say the same numbers; new here: the sentence over the summit (sayLine), the film -> page hand-over, the nine living
  * tiles (one video at a time), 'Since you last looked' and the folds with every page of rooms.js.
  * Text from data goes in as text only. window.WALLET keeps its shape for the tests and links: { ready, ids, card, open, close, state }. */
 import * as AG from './agencybotcore.js?v=1';
@@ -127,13 +127,13 @@ function personalBand() {
 }
 
 
-/* ------------------------------------------------------------------ the seven places */
-const IDS = ['trading', 'data', 'jarvis', 'planner', 'money', 'agency', 'personal'];
+/* ------------------------------------------------------------------ the nine places (owner 12-30: the chart and Obsidian are boxes "like all the other things") */
+const IDS = ['trading', 'chart', 'data', 'jarvis', 'obsidian', 'planner', 'money', 'agency', 'personal'];
 const META = {
-  trading: { name: 'Trading', href: 'trading.html' }, data: { name: 'Data', href: 'data.html' }, jarvis: { name: 'JARVIS', href: 'more.html' },
+  trading: { name: 'Trading', href: 'trading.html' }, chart: { name: 'Chart', href: 'livechart.html' }, obsidian: { name: 'Obsidian', href: 'os/page.html?p=obsidian' }, data: { name: 'Data', href: 'data.html' }, jarvis: { name: 'JARVIS', href: 'more.html' },
   planner: { name: 'Planner', href: 'planner.html' }, money: { name: 'Money', href: 'money.html' }, agency: { name: 'Agency', href: 'agency.html' }, personal: { name: 'Personal', href: 'personal.html' },
 };
-const PIC = { jarvis: 4 }, pv = (id) => PIC[id] || 3;      /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4); JARVIS = the violet reactor itself since 12-30 */
+const PIC = { jarvis: 4, chart: 1, obsidian: 1 }, pv = (id) => PIC[id] || 3;      /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4); JARVIS = the violet reactor itself since 12-30 */
 let BARS = null;                       /* nq/dataroom.json: the last published NQ session */
 let HAND = null;                       /* decisions.json hand: { day, n, next } = the day he traded every account by hand */
 let TODO = [];                         /* business/decisions.json todo[]: only `what` and `by` are ever shown */
@@ -183,8 +183,13 @@ function bandOf(id) {
     return { live: plural(w, 'draft') + ' to OK', n: String(w), l: 'drafts to OK', sub: c ? plural(c, 'client') + ' \u00b7 ' + usd0(AGM.money.mrr) + ' a month' : 'No clients yet' };
   }
   if (id === 'personal') return personalBand();
+  if (id === 'chart') return { live: 'Candle by candle', n: '', l: '', sub: '' };
+  if (id === 'obsidian') return { live: noteKey() ? 'Read your notes' : 'Connect it once', n: '', l: '', sub: '' };
   return { live: '', n: '', l: '', sub: '' };
 }
+
+/* on his computer the notes are there; a phone needs its key once (os/page.html?p=obsidian). Only whether there is one is read here */
+function noteKey() { if (W.OLYMPUS_KEY) return true; try { return !!(JSON.parse(localStorage.getItem('jarvis.vault') || 'null') || {}).token; } catch (e) { return false; } }
 
 /* the dot: critical (red) / attention (amber) / good (green) / info (purple) / none */
 function dotLevel(id) {
@@ -242,7 +247,8 @@ function factOf(id) {
     if (HAND && HAND.next && daysTo(HAND.next) >= 0) return 'Next trade by ' + mdy(HAND.next);      /* he traded by hand: the new 7 days, his word */
     if (a.paused) return 'Paused until ' + a.paused;
   }
-  if (id === 'data') {
+  if (id === 'data') { const n = hubCount(); return n ? plural(n, 'data hub') : cap(b.live); }
+  if (id === 'chart') {
     const P = priceOf(M, BARS, Date.now() / 1000);
     if (P.px != null) { const e = P.t ? etParts(P.t) : null; return 'NQ ' + P.px.toLocaleString('en-US', { maximumFractionDigits: 0 }) + (P.live || !e ? '' : ', ' + mdy(e.ymd)); }
   }

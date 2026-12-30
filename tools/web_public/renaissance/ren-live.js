@@ -131,7 +131,7 @@ export function model(raw, nowS) {
   let state = 'none', label = 'No PC report yet', sub = 'The PC has not reported';
   if (v.code === 'DOWN' || v.code === 'SILENT' || v.code === 'OFF' || (heardT && now - heardT > 2 * 3600)) {
     state = 'down'; label = v.code === 'DOWN' ? 'Bot down on the PC' : v.code === 'OFF' ? 'Bot off' : 'PC silent';
-    sub = `${v.label ? v.label.toLowerCase().replace(/^\w/, (c) => c.toUpperCase()).replace(/\bpc\b/gi, 'PC') : 'No word'}${heardT ? ' · last heard ' + ago(now - heardT) : ''}`;
+    sub = `${v.label ? v.label.toLowerCase().replace(/^\w/, (c) => c.toUpperCase()).replace(/\bpc\b/gi, 'PC').replace(/\b(?:mon|tue|wed|thu|fri|sat|sun)(?= [a-z]{3} \d)|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?= \d)/g, (w) => w[0].toUpperCase() + w.slice(1)) : 'No word'}${heardT ? ' · last heard ' + ago(now - heardT) : ''}`;
   } else if (open.length || (position && position !== false)) { state = 'trade'; label = 'In a trade'; sub = 'Live on the PC'; }
   else if (pcT && pausedOf(lite, now)) { const ep = pausedOf(lite, now); state = 'flat'; label = `Paused until ${ep.label}`; sub = 'No new trades (your call)' + (ep.ka === true ? ' · keep-alive on' : ''); }
   else if (pcT) { state = 'flat'; label = 'Live · flat'; sub = String(lp.model_state || pc.model_state || 'Scanning for a setup'); }

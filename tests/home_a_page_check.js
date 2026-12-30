@@ -1,6 +1,6 @@
 /* the browser half of tests/test_home_a.py: node tests/home_a_page_check.js <site folder>. One JSON line per check: [name, ok, info] */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const WEB = path.resolve(process.argv[2] || 'tools/web_public'), IDS = ['trading', 'data', 'jarvis', 'planner', 'money', 'agency', 'personal'];
+const WEB = path.resolve(process.argv[2] || 'tools/web_public'), IDS = ['trading', 'chart', 'data', 'jarvis', 'obsidian', 'planner', 'money', 'agency', 'personal'];
 const say = (n, ok, info) => console.log(JSON.stringify([n, !!ok, info === undefined ? '' : info]));
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', svg: 'image/svg+xml', mp4: 'video/mp4', woff2: 'font/woff2' };
 const srv = http.createServer((q, r) => {
@@ -24,7 +24,7 @@ srv.listen(0, '127.0.0.1', async () => {
   const main = async () => {
     const p = await page(); await p.goto(url + '?intro=0'); await p.waitForFunction(() => window.WALLET && WALLET.ready(), null, { timeout: 15000 }); await p.waitForTimeout(1500);
     const a = await p.evaluate(audit);
-    say('c. seven tiles in order, each with one fact and a real page', a.tiles.map((t) => t[0]).join() === IDS.join() && a.tiles.every((t) => t[1] && !/undefined|NaN|null/.test(t[1]) && fs.existsSync(path.join(WEB, 'renaissance', t[2]))), a.tiles);
+    say('c. nine tiles in order, each with one fact and a real page', a.tiles.map((t) => t[0]).join() === IDS.join() && a.tiles.every((t) => t[1] && !/undefined|NaN|null/.test(t[1]) && fs.existsSync(path.join(WEB, 'renaissance', t[2].split('?')[0]))), a.tiles);
     say('c. every tap is 44 px or more', !a.taps.length, a.taps);
     const body = await p.evaluate(() => document.querySelector('.hs').innerText); say('c. the PC start file, the phrase and the word FOMC are never on the page; the kicker is a day, not a clock', !/FOMC|START_BOT|phrase|\.bat/i.test(body) && /^\w{3}.\w{3}.\d{1,2}$/.test(await p.innerText('#wdate')), await p.innerText('#wdate'));
     const ck = await p.evaluate(() => WALLET.clocksOf([{ nm: 'ATLAS 25K', hard: '2026-12-30' }], [{ name: 'ATLAS 25K', hard: '2026-12-28' }, { name: 'Rapid EOD 25K', hard: '2026-12-28' }, { name: 'rapid2', hard: '2026-12-29' }, { name: 'Zlarior 50K', hard: '2026-12-29' }, { name: 'Zlarior 25K #2', hard: '2026-12-20' }], '2026-12-25').map((c) => c.d + ' ' + c.n));
@@ -53,7 +53,10 @@ srv.listen(0, '127.0.0.1', async () => {
     await set([{ id: 'a', title: 'Work', day: '2026-12-21', start: '09:30', end: '12:00', repeat: 'weekly' }], []); const on = await go();
     await set([{ id: 'a', title: 'Early', day: D, start: '08:00', end: '09:00' }], []); const over = await go(); await set([], [{ text: 'call the bank' }]); const task = await go();
     say("c. Planner tile: nothing planned yet, the next block, the one running, nothing more, else today's first task", [empty[0], next, on, over, task].join('|') === 'Nothing planned yet|11:30 AM Gym|Now: Work|Nothing more today|Call the bank', [empty, next, on, over, task]);
-    say('c. Trading tile: the open trading decision', /^ATLAS .*\?$/.test(empty[1]), empty[1]); await p.context().close();
+    say('c. Trading tile: the open trading decision', /^ATLAS .*\?$/.test(empty[1]), empty[1]);
+    const two = () => p.evaluate(() => ['chart', 'obsidian'].map((id) => { const c = WALLET.card(id), a = document.querySelector(`.ha-tile[data-id="${id}"], [data-id="${id}"] a, a[data-id="${id}"]`); return [c.fact, a ? (a.getAttribute('href') || '') : '']; })), first = await two();
+    await p.evaluate(() => localStorage.setItem('jarvis.vault', JSON.stringify({ repo: 'me/made-up-vault', token: 'made-up-key', branch: 'main' }))); await go(); const keyed = await two();
+    say('c. Chart and Obsidian boxes: a fact each; Obsidian says connect once, then read', !!first[0][0] && first[1][0] === 'Connect it once' && keyed[1][0] === 'Read your notes', [first, keyed]); await p.context().close();
   };
   const width = async ([w, th]) => {
     const p = await page(w, th); await p.goto(url + '?intro=0#data'); await p.waitForTimeout(1800); const a = await p.evaluate(audit), o = await p.evaluate(() => [document.querySelector('#pages-data').open, document.documentElement.dataset.scheme]);
