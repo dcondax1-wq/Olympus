@@ -182,6 +182,9 @@ def home(d: str, root: str, wrote: list):
     parts = [n for n in ("ZEUS JARVIS", "ZEUS Data hubs", "ZEUS Deep Field", "ZEUS Order flow", "ZEUS Kalshi Lab", "ZEUS Decisions", "ZEUS Lessons") if n in names]
     if parts:
         start.append("- The parts: " + " · ".join(OB.link(n) for n in parts))
+    lib = [n for f, n in (("Video library", "Library Home"), ("Videos", "Videos Home")) if os.path.isfile(os.path.join(d, f, n + ".md"))]
+    if lib:
+        start.append("- What your videos say: " + " · ".join(OB.link(n) for n in lib))
     wait = ["- " + x for x in waiting(root)]
     out = [front("home"), "# Claude Home", "", OB.callout("abstract", "What Claude did, what is open, what you decided",
                                                          ["Claude reads this at the start of every chat and writes here at the end.", "Want to tell Claude something? Write a note in Inbox/."]), "",
