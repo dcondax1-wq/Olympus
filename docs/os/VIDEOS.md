@@ -24,7 +24,7 @@ The open library needs no key: on the Videos page type a subject under **Find in
 After that, tell JARVIS: *find 50 videos about cold calling in the library* · *find new videos about pricing* · *make a video pack* · *watch these videos: (links)* · *watch this playlist (link)* · *find videos about roofing websites and watch them* · *how many videos left* · *what did the videos say about pricing* · *pause the videos*.
 
 ## The open library
-- The first search reads the titles of all 439 parts once: about **2 GB to download, 300 MB kept**, about 20 minutes on a fast line, longer at home. It goes on after a break. Ask already; the videos come by themselves.
+- The first search reads the titles of all 439 parts once: about **2 GB to download, 270 MB kept**, 21 minutes when tested on a fast line, longer at home. It goes on after a break. Then 1.4 million English videos can be searched. Ask already; the videos come by themselves.
 - After that a search takes a moment and each video costs about 10 to 20 MB to fetch.
 - Notes go to `Video library/<subject>/<title>.md` with title, channel, link, date and licence, "The parts that say most", then all the words. Your list: `Video library/Found by Olympus.md`.
 - "The parts that say most" are picked by counting numbers and rule words. **No AI has understood them**, there are no minutes, and automatic captions are often clumsy. Ask Claude to boil a good one down.
@@ -83,14 +83,14 @@ No paid call, no card, no transcript scraping, no way round a robot check, no se
 **Stop:** *pause the videos*, or the red stop. **Take the key away:** tell JARVIS *forget my google key*; to kill it for good, delete it at https://aistudio.google.com/apikey.
 
 ## Proven and not
-**Proven on the real library:** reading titles and words from the real files, real searches, real notes.
+**Proven on the real library:** all 439 parts read in one go (21 minutes, no fault, 1,411,245 English videos), real searches, 16 real notes on cold calling in 88 seconds.
 **Proven against a stand-in Google:** links in every form, no doubles, 8-hour stop and restart after the reset, a power cut, a lost line, model limits, a refused key, hostile video text, a pack out and back, 5,000 library notes asked in under 2 seconds, the desk screen in dark and light at phone and desk size.
-**Not proven:** a real key and a real video with Gemini; a real notebook (whether it takes 50 links at once and keeps to the format); all 439 library parts in one go; the real Mac safe place, Windows, or a real Obsidian showing the notes. The requests follow Google's documents as read on 2026-12-30.
+**Not proven:** a real key and a real video with Gemini; a real notebook (whether it takes 50 links at once and keeps to the format); the real Mac safe place, Windows, or a real Obsidian showing the notes. The requests follow Google's documents as read on 2026-12-30.
 
 ## For builders
 - `core/tools_library.py` library and packs · `core/video_library.py` titles, search, library notes and their word index (`~/.olympus/video_library.db`; safe to delete, it is made again) · `core/video_parquet.py` reads single rows from the 390 MB files with plain Python, so no DuckDB and nothing to install.
 - `core/tools_video.py` queue and tools · `core/video_notes.py` note writer · `tools/web_public/renaissance/os/videos.js` desk screen · `tools/web_public/videos/` site page (`notes.js` writes the same bytes as `video_notes.py`, tested).
-- The door to the vault from a page: `window.OlyJournal.note(path, text, {tags, source})` from `renaissance/os/journal.js`; the page needs that script and, if it loads late, `dispatchEvent(new Event('oly-notes'))`. Our front lines travel as a hidden comment so the computer sees the video is done. `core/journal.py`, when present, decides where the vault is.
+- The door to the vault from the site page: `OlyJournal.note` (`renaissance/os/journal.js`, loaded on every page by `theme.js`). Our front lines travel as a hidden comment so the computer sees the video is done. While that script still keeps a note on the phone, the page says "Waits for Obsidian". `core/journal.py`, when present, decides where the vault is.
 - Tests: `python -m unittest tests.test_core_video tests.test_core_library` · `python -m tests.test_videos_page` · `node tests/test_core_video_screen.cjs`.
 
 [1] https://ai.google.dev/gemini-api/docs/video-understanding · [2] https://ai.google.dev/gemini-api/docs/rate-limits · [3] https://forum.obsidian.md/t/web-clipper-youtube-video-transcript-for-yts-ui-feb-2026-update/111550 · [4] https://forum.obsidian.md/t/web-clipper-templates-for-youtube-x-and-reddit-and-why-youtube-needs-two-of-them/121883 · [5] https://ai.google.dev/gemini-api/docs/pricing · [6] https://huggingface.co/datasets/PleIAs/YouTube-Commons (CC BY 4.0; each video credited in its note) · [7] https://support.google.com/gemininotebook/answer/16213268 · [8] https://support.google.com/gemininotebook/answer/16215270
