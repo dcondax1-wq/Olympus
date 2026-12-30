@@ -121,7 +121,8 @@ def friday_replay(ctx, day, fault="none", booking="own fills"):
 
 @tool("friday_experiments", "Experiments: what was tried, what was rejected and why", G, ready=_ready, hear=[r"^(?:show |list )?(?:the )?(?:trading )?experiments$", r"did the (?:repair|fix) (?:help|work)"])
 def friday_experiments(ctx):
-    R = store.find("experiment", scope="real", limit=200); return {"say": f"{len(R)} experiments." + "".join(f"\n{r['title']}: {r['verdict']}. {r['why']}" for r in R[:6]) if R else "No experiment on file yet. Say: check trading.", "items": R}
+    R = store.find("experiment", scope="real", limit=200); W = {"accepted": "It helped", "rejected": "It did not help"}; good = [r["title"].split(": ")[-1] for r in R if r["verdict"] == "accepted"]
+    return {"say": (f"Yes, one repair helped: {dict([('own fills', 'booking what each account really paid and got')]).get(good[0], good[0])}." if len(good) == 1 else f"{len(good)} of {len(R)} repairs helped.") + " Nothing is changed on a real account." + "".join(f"\n{r['title'].split(': ')[-1].capitalize()}. {W.get(r['verdict'], 'Not enough data yet')}: {r['why']}" for r in R[:6]) if R else "No experiment on file yet. Say: check trading.", "items": R}
 
 
 @tool("friday_brief", "The trading part of the morning report", G, ready=_ready, hear=[r"^trading (?:report|brief)"])
