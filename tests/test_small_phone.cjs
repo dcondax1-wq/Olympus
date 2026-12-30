@@ -1,0 +1,30 @@
+/* The six pages he opens most, on a small phone (375x667), with Display Zoom (320 wide) and with 130 % letters:
+   nothing cut, no words on other words, nothing past the side of the screen, every button at least 44 px.
+   Run: flock /tmp/olympus_browser.lock node tests/test_small_phone.cjs [pages] [s375,s320,t130]        SHOTS=<folder> keeps the pictures. */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const R = path.join(__dirname, '..', 'tools', 'web_public'), PAGES = (process.argv[2] || 'home,trading,planner,agency,money,more').split(','), WHICH = (process.argv[3] || 's375,s320,t130').split(','), T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', mp4: 'video/mp4' };
+const SIZE = { s375: [375, 667, 100, 'small phone'], s320: [320, 693, 100, 'Display Zoom'], t130: [402, 874, 130, 'large letters'] };
+const look = () => {
+  const memo = new Map(), W = screen.width, fixed = (e) => { if (!e || e === document.body) return false; if (memo.has(e)) return memo.get(e); const v = /fixed|sticky/.test(getComputedStyle(e).position) || fixed(e.parentElement); memo.set(e, v); return v; };
+  const seen = (e) => { if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false; for (let q = e; q && q !== document.body; q = q.parentElement) { const s = getComputedStyle(q); if (+s.opacity < .05 || (s.position === 'absolute' && q.offsetWidth <= 1 && q.offsetHeight <= 1)) return false; } return true; };   // 1 px boxes are words for a screen reader
+  const name = (e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : ''}`, bad = new Set(), X = [];
+  for (const e of document.querySelectorAll('a[href],button,[role=button],input:not([type=hidden]),select,summary')) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || !seen(e)) continue; let w = r.width, h = r.height; for (const p of ['::after', '::before']) { const s = getComputedStyle(e, p); if (s.position === 'absolute' && s.content !== 'none') { h = Math.max(h, parseFloat(s.height) || 0); w = Math.max(w, parseFloat(s.width) || 0); } }
+    if ((h < 43.5 || w < 43.5) && !e.closest('p')) bad.add(`button ${name(e)} "${(e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 24)}" is ${Math.round(w)}x${Math.round(h)}`); }
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (tw.nextNode()) { const n = tw.currentNode, e = n.parentElement; if (!n.data.trim() || !e || /SCRIPT|STYLE|TEMPLATE|NOSCRIPT/.test(e.tagName) || !seen(e)) continue;
+    const g = document.createRange(); g.selectNodeContents(n); const fs = parseFloat(getComputedStyle(e).fontSize), Q = [...g.getClientRects()].filter((r) => r.width > 2 && r.height > 2), say = n.data.trim().slice(0, 34); let slides = false;
+    for (let q = e; q && q !== document.body; q = q.parentElement) { const s = getComputedStyle(q), o = s.overflowX + s.overflowY; if (/auto|scroll/.test(o)) { slides = true; break; } if (/hidden|clip/.test(o)) { const r = q.getBoundingClientRect(); if (Q.some((t) => t.right > r.right + 2 || t.left < r.left - 2 || t.bottom - fs * .25 > r.bottom + 2 || t.top + fs * .2 < r.top - 2)) bad.add(`"${say}" is cut by ${name(q)}`); slides = true; break; } }
+    for (const r of Q) { if (!slides && !fixed(e) && r.right > W + 2) bad.add(`"${say}" runs ${Math.round(r.right - W)} px past the side`); const pad = Math.max(0, (r.height - fs) / 2) + fs * .12; if (!fixed(e)) X.push({ e, t: say, l: r.left, r: r.right, a: r.top + pad, b: r.bottom - pad }); } }
+  for (let i = 0; i < X.length; i++) for (let j = i + 1; j < X.length; j++) { const p = X[i], q = X[j]; if (p.e !== q.e && Math.min(p.r, q.r) - Math.max(p.l, q.l) > 2 && Math.min(p.b, q.b) - Math.max(p.a, q.a) > 2) bad.add(`"${p.t}" lies on "${q.t}"`); }
+  if (document.documentElement.scrollWidth > W + 1) bad.add(`the page is ${document.documentElement.scrollWidth - W} px too wide`);
+  return [...bad];
+};
+const srv = http.createServer((q, r) => { const f = path.join(R, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); r.end(b); }); });
+srv.listen(0, '127.0.0.1', async () => {
+  const U = `http://127.0.0.1:${srv.address().port}/renaissance/`, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let red = 0;
+  for (const k of WHICH) { const [w, h, z, word] = SIZE[k], c = await b.newContext({ viewport: { width: w, height: h }, screen: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark', reducedMotion: 'reduce' }); await c.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+    await c.addInitScript((z) => { if (z !== 100) addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = `html,body,.wc-page{-webkit-text-size-adjust:${z}%!important;text-size-adjust:${z}%!important}`; document.head.append(s); }); }, z);
+    for (const x of PAGES) { const p = await c.newPage(); let L; try { await p.goto(U + (x === 'home' ? 'home.html?nointro=1' : x + '.html'), { waitUntil: 'load' }); await p.waitForTimeout(2200); L = await p.evaluate(look); if (process.env.SHOTS) { fs.mkdirSync(process.env.SHOTS, { recursive: true }); await p.screenshot({ path: path.join(process.env.SHOTS, `${x}-${k}.png`), fullPage: true }); } } catch (e) { L = [e.message.slice(0, 160)]; }
+      if (L.length) red++; console.log(`[${L.length ? 'FAIL' : 'PASS'}] ${x}, ${word} (${w}x${h}${z !== 100 ? ', ' + z + ' %' : ''})${L.length ? ': ' + L.slice(0, 6).join('; ') : ''}`); await p.close(); }
+    await c.close(); }
+  await b.close(); srv.close(); console.log(red ? red + ' failed' : 'all good'); process.exit(red ? 1 : 0); });

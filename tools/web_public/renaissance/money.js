@@ -352,7 +352,7 @@ function slider(name, t) {
     VIEW.redraw();
   };
   if (own) { const v = Math.max(+S.min, Math.min(+S.max, Math.round(own / 5) * 5)); S.dataset.own = v; S.value = v; const k = (v - S.min) / (S.max - S.min); $('wkTr').style.setProperty('--o', String(k)); $('wkOwn').className = k > .5 ? 'r' : ''; $('wkOwn').hidden = false; $('wkOwn').textContent = `${name}\u2019s own pace: ${F.money(own)}`; $('wkOwn').onclick = () => { S.value = v; put(); }; }
-  $('wkIf').textContent = start > t ? `, if trading restarts ${day(start)}` : `, if ${name} is trading`;
+  $('wkIf').textContent = start > t ? `, if trading restarts ${day(start).replace(' ', '\u00a0')}` : `, if ${name} is trading`;
   $('wkFrom').textContent = `Tests are not a promise. MFFU also wants 2 traded days and no day above half the profit.`;
   if (O) [['paid', 'J'], ['lost', 'L']].forEach(([k, id]) => O[k].forEach((v, i) => { $(`od${id}${i}`).textContent = v; }));
   $('odBox').textContent = O ? `Tested chance of a payout in one month of trading: ${O.paid[0]} in 100 in a market like 2026, ${O.paid[1]} in 100 like 2021-25` : 'The tested odds did not load, so this date is only arithmetic.'; if (O) { const w = document.createElement('span'), x = $('odBox'), T = x.textContent; w.style.whiteSpace = 'nowrap'; w.textContent = '2021-25'; x.replaceChildren(T.slice(0, T.lastIndexOf('2021-25')), w, T.slice(T.lastIndexOf('2021-25') + 7)); }
