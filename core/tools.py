@@ -118,7 +118,7 @@ def stamp(name, args): return hashlib.sha256(json.dumps([name, args], sort_keys=
 
 def call(name, args=None, agent="jarvis", mission=None, step=None):
     """run a tool for an agent -> {"ok": True, "say", ...} | {"ok": False, "say", "kind"} | {"ok": False, "kind": "waiting", "approval": id}. Never raises."""
-    args = args or {}; t0 = time.time(); t = TOOLS.get(name); more = {}
+    args = args or {}; t0 = time.time(); t = TOOLS.get(name); more = {}; used = None
     try:
         if store.meta("stop"): raise Refused("Everything is stopped. Release the stop first.", "stopped")
         if not t: raise Refused(f"There is no tool called {name}.", "bad_input")
@@ -131,13 +131,16 @@ def call(name, args=None, agent="jarvis", mission=None, step=None):
             if not a: a = [store.put("approval", {"asked": k, "tool": name, "args": args, "say": t["say"], "status": "waiting", "agent": agent, "mission": mission, "step": step, "place": place(args)}, by=agent)]
             if a[0]["status"] == "no": raise Refused("You said no to this one.", "denied")
             if a[0]["status"] == "waiting": return {"ok": False, "kind": "waiting", "approval": a[0]["id"], "say": f"Waiting for your OK: {t['say']}"}
-            store.put("approval", {"spent": time.time()}, id=a[0]["id"], by=agent)            # spent before it runs: a crash can never run it twice on one yes
+            store.put("approval", {"spent": time.time(), "over": 0}, id=a[0]["id"], by=agent); used = a[0]["id"]            # spent before it runs: a crash can never run it twice on one yes; "over" stays 0 when nobody saw the end
         top = getattr(store._local, "touched", None) is None
         with store.touching() as changed: out = t["fn"]({"agent": agent, "mission": mission, "step": step}, **args) or {}
-        out = {"ok": True, "say": "Done.", **out}
+        out = {"ok": True, "say": "Done.", **out}; used and store.put("approval", {"over": time.time()}, id=used, by=agent)
         store.log(agent, out["say"], ref=mission, tool=name, step=step, ms=round((time.time() - t0) * 1000), **({"undo": changed[:200]} if changed and top and t["level"] != "read" and not out.get("undid") else {})); return out
     except Refused as e: kind, say, more = e.kind, str(e), e.more
-    except Exception as e: kind, say = "failed", f"{name} failed: {type(e).__name__}: {store.clean(str(e))[:200]}"
+    except Exception as e:
+        kind, say = "failed", f"{name} failed: {type(e).__name__}: {store.clean(str(e))[:200]}"
+        if used and isinstance(getattr(e, "reason", e), (TimeoutError, ConnectionError)): kind, say = "unsure", f"No answer came back, so I cannot tell whether this went through: {t['say']}. Please look before you ask for it again."
+    if used: store.put("approval", {"over": time.time(), "failed": say[:200]}, id=used, by=agent)
     store.log(agent, say, ref=mission, level="warn", tool=name, step=step, kind=kind); return {"ok": False, "kind": kind, "say": say, **more}
 
 
