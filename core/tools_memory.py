@@ -24,6 +24,17 @@ def know(about=None, subject=None, project=...):
     own = [m for m in L if m.get("project")]; return own + [m for m in L if not m.get("project") and not any(same(m.get("subject"), o.get("subject")) for o in own)]
 
 
+def about(c):
+    """what he told me about one person: the lines that name them. A first name two people share is said as such, never guessed"""
+    first = c["name"].split()[0]; two = sum((o.get("name") or "").split()[:1] == [first] for o in store.find("contact", limit=3000)) > 1; R = []
+    for m in know():
+        if m.get("about") in ("alias", "style", "format") or not re.search(rf"\b{re.escape(first)}\b", m["text"], re.I): continue
+        sure = not two or c["name"].lower() in m["text"].lower() or m["client"] and m["client"] == c["client"]
+        if not sure and any(o["name"].lower() in m["text"].lower() for o in store.find("contact", limit=3000) if o["id"] != c["id"] and o.get("name")): continue
+        R.append({**m, "sure": bool(sure)})
+    return R
+
+
 def save(ctx, text, about="note", subject="", value="", project="", until="", client="", replace=True):
     """one memory; an older one about the same thing, in the same place, is kept as old"""
     if context.temporary(): raise Refused("This conversation is temporary, so I keep nothing from it.", "denied")

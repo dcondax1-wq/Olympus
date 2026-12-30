@@ -129,7 +129,7 @@ def last_time(now=None):
     """when his last session ended: his newest command before a break of half an hour"""
     now = now or time.time(); C = sorted((c["made"] for c in store.find("chat", limit=300)), reverse=True); a = now
     for t in C:
-        if a - t > 1800 and a != now or a == now and now - t > 1800: return t
+        if a - t > 1800 and a != now or a == now and now - t > 1800: return t + 300              # what his last command made in the minutes after it, he saw
         a = t
     return now - 86400
 def before(r, since):

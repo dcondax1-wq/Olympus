@@ -71,9 +71,10 @@ def client_update(ctx, client):
 
 @tool("meeting_brief", "Write the one-page brief for a meeting, each line with its source", PLAN, "write", {"event": T, "who": T, "edith": T}, need=["event"])
 def meeting_brief(ctx, event, who="", edith=""):
-    from .tools_memory import promises
+    from .tools_memory import about, promises
     e, c = meeting(event, who); g = papers(c); P = [p for p in promises(c) if p["sure"] and p["status"] == "open"] if c else []; src = lambda r: f"[{r['kind']}: {missions.name(r)[:60]}]"; doc = max((x for x in g["file"] + g["draft"] if re.search(r"proposal|scope|quote|offer", missions.name(x), re.I)), key=lambda x: (_ver(x), S.day(x)), default=None)
     L = [f"# {e['title']}", f"{context.label(e)}. With {D.full(c) if c else ', '.join(e.get('with') or []) or 'nobody named'}.", "", "## Last talks", *([f"- {line(S.body(x))[:240]} {src(x)}" for x in g["call"][:3] + g["thread"][:2]] or ["- No earlier talk is written down."]),
+         *(["", "## What you told me", *[f"- {m['text'].rstrip('.')}.{'' if m['sure'] else ' (There are two people named ' + c['name'].split()[0] + ': you did not say which.)'} [memory]" for m in M[:4]]] if (M := about(c) if c else []) else []),
          "", "## What you promised", *([f"- {p['title'].rstrip('.')}{' (due ' + O.plain(p['due']) + ')' if p['due'] else ''} [{p['source']}]" for p in P[:5]] or ["- Nothing open."]), "", "## Decided", *([f"- {d['title']}: {d.get('why', '')} {src(d)}" for d in g["decision"][:4]] or ["- Nothing yet."]),
          "", "## Notes and files", *([f"- {line(S.body(x))[:160] or missions.name(x)} {src(x)}" for x in g["note"][:3] + g["file"][:4]] or ["- None."]), *([f"- The newest offer: {missions.name(doc)}"] if doc else []), "", "## EDITH", f"- {edith or 'No update.'}", "", "## Ask", "- What has to be true for this to be a good result?", *([f"- Is \"{P[0]['title'].rstrip('.')}\" still what they want first?"] if P else [])]
     b = store.put("brief", {"title": f"Brief: {e['title']}", "text": "\n".join(L), "event": e["id"], "type": "meeting"}, key=f"meeting:{e['id']}", client=(c or e)["client"], by=ctx["agent"], source=e["id"]); store.link(b["id"], e["id"], "about")

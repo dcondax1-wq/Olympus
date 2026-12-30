@@ -44,6 +44,13 @@ def costs():
     S = lambda i, say, tool, **out: {**missions.step(i, tool, {}, say=say), "state": "done", "tries": 1, "out": {"say": "Done.", **out}}
     P("mission", {"title": "Rewrite the service page", "status": "done", "agent": "edith", "goal": "", "answer": "", "steps": [S("a", "Ask GPT for a review", "gpt_ask", model="gpt-5.5", usage={"input_tokens": 4200, "output_tokens": 900}, cost=0.0321, route="api"), S("b", "Second look", "gpt_ask", model="a new model", usage={"input_tokens": 1800, "output_tokens": 300}, route="api")]}, key="cost 1")
     P("mission", {"title": "Compare three rivals", "status": "done", "agent": "edith", "goal": "", "answer": "", "steps": [S("a", "Claude reads the pages", "ask_anything", model="Claude", usage={"input_tokens": 9000, "output_tokens": 1200}, route="claude")]}, key="cost 2"); return True
+def new_picture():
+    """a page he approved gets another picture, and nothing else waits for his word"""
+    for d in store.find("decision", status="proposed", limit=50): store.put("decision", {"status": "declined"}, id=d["id"], by="owner")
+    from agency.os import studio as st
+    for s in store.find("site", limit=50):
+        x = next((x for x in st.page_of(s)["sections"] if isinstance(x.get("image"), str) and x["image"]), None)
+        if x: st.approve(s["id"], st.page_of(s)["rev"]); st.edit(s["id"], x["id"] + ".image", "new.webp"); return {"site": s["id"], "section": x["id"]}
 def older(days):
     """everything so far happened some days ago"""
     with store.db() as c:
