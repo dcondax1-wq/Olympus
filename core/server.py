@@ -4,7 +4,7 @@ Pages come from the public site (kept in ~/.olympus/site for when the internet i
 os/os.js, which draws the JARVIS / FRIDAY / EDITH bar; the site itself is never changed. Another website can neither read nor steer the core: the Host name is
 checked, nothing is shared cross-site, and every POST needs the token of this start."""
 import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, sys, threading, time, urllib.error, urllib.parse, urllib.request
-from . import missions, planner, store, tools, tools_core
+from . import missions, planner, store, sync, tools, tools_core
 
 SITE, PORT = "https://dcondax1-wq.github.io", int(os.environ.get("OLYMPUS_PORT", 4870)); AGENTS = ("jarvis", "friday", "edith")
 LOCAL = pathlib.Path(os.environ.get("OLYMPUS_SITE") or pathlib.Path(__file__).resolve().parent.parent / "tools/web_public"); TOKEN, FRESH = secrets.token_urlsafe(24), 60
@@ -37,14 +37,15 @@ def live(q):
     return {"same": True, "id": m["id"], "rev": m["rev"], "status": m["status"]} if str(m["rev"]) == q.get("rev") and not any(s["status"] == "running" for s in m["steps"]) else missions.live(m)
 
 
-GET = {"can": lambda q: planner.can(q.get("q", "")), "status": lambda q: status(), "tools": lambda q: {"items": tools.listing(q.get("q", ""))}, "stats": lambda q: stats(), "missions": lambda q: {"items": store.find("mission", limit=60)}, "live": lambda q: live(q), "chat": lambda q: {"items": store.find("chat", agent=q.get("agent", "jarvis"), limit=40)[::-1]},
+GET = {"sync": lambda q: sync.export(q.get("since"), q.get("to", "")), "can": lambda q: planner.can(q.get("q", "")), "status": lambda q: status(), "tools": lambda q: {"items": tools.listing(q.get("q", ""))}, "stats": lambda q: stats(), "missions": lambda q: {"items": store.find("mission", limit=60)}, "live": lambda q: live(q), "chat": lambda q: {"items": store.find("chat", agent=q.get("agent", "jarvis"), limit=40)[::-1]},
        "today": lambda q: tools.call("today" if "today" in tools.TOOLS else "task_list"), "find": lambda q: {"items": store.find(q.get("kind"), q.get("q"), limit=100)}, "log": lambda q: {"items": store.logs(int(q.get("after", 0)))}}
 def record(id): r = store.get(id); return r and {**r, "links": store.linked(id), "history": store.history(id), "log": store.logs(ref=id)}
 def post(path, b):
     agent = b.get("agent", "jarvis")
     if agent not in AGENTS: raise tools.Refused("There is no such agent.", "bad_input")
     if path == "say": return say(agent, str(b.get("text", "")))
-    if path == "run": return tools.call(b.get("tool"), b.get("args"), agent)
+    if path == "run": tools.asked(b.get("tool"), b.get("args")); return tools.call(b.get("tool"), b.get("args"), agent)
+    if path == "sync": return sync.take(b.get("take"))
     if path == "approve": return approve(b.get("id"), b.get("yes") is True)
     if path.startswith("mission/"): return {"ok": True, "mission": missions.do(path[8:], b.get("do"), b.get("to", ""), b.get("note", ""))}
     if path == "stop": store.meta("stop", True if b.get("on") else None); store.log("jarvis", "Everything stopped by the owner." if b.get("on") else "The stop was released.", level="warn"); return {"ok": True, "stopped": bool(b.get("on"))}
