@@ -65,6 +65,9 @@
       if (ut) p = { until: ut, label: (u && u.label) || String(e.label || e.l || '') || clock(ut), ka: e.keepalive != null ? e.keepalive === true : e.ka != null ? !!e.ka : null };
     } else if (c.ep !== null && c.ep !== false && isObj(x.ep)) p = { ...x.ep };
     const now = num(nowS) || Date.now() / 1000;
+    // two pauses can run at once: the PC's own and the one he decided (trading_state.json, laid in as core.stand). Nothing trades before the later one
+    const w = obj(c.stand), sd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(w.until || '')), st = sd && p && etDay(now) >= String(w.from || '') ? pauseText(`paused by you until ${+sd[3]} ${MNAME[+sd[2] - 1]}`, Date.UTC(+sd[1], +sd[2] - 1, +sd[3]) / 1000 - 3600) : null;
+    if (st && num(p.until) && now < p.until && st.until > p.until) p = { ...p, until: st.until, label: `${new Date(Date.UTC(+sd[1], +sd[2] - 1, +sd[3], 12)).toUTCString().slice(0, 3)} ${st.label}` };
     return p && num(p.until) && now < p.until ? p : null;
   }
 
@@ -144,7 +147,7 @@
   /** the detail sheet's rows [{k, v, lvl}] from the stored state {core, heardT, ext, mode}. Pure. */
   function detail(st, nowS) {
     const now = num(nowS) || Date.now() / 1000, s = obj(st), core = obj(s.core), rp = obj(core.reporter), x = obj(s.ext);
-    const m = model(isObj(s.core) ? { ...s.core, epx: x.ep } : s.core, s.heardT, now, s.off), rows = [];
+    const m = model(isObj(s.core) ? { ...s.core, epx: x.ep, stand: s.stand } : s.core, s.heardT, now, s.off), rows = [];
     if (!m.has) return { m, rows: [m.planned ? { k: 'Today', v: 'PC off on purpose (your choice): no alarm', lvl: '' } : { k: 'PC report', v: 'Nothing heard from the PC yet on this phone.', lvl: 'wait' }] };
     if (m.planned) rows.push({ k: 'Today', v: m.pcOn ? 'Bot off on purpose (your choice), market closed: no alarm' : 'PC off on purpose (your choice): no alarm', lvl: '' });
     rows.push({ k: 'Last heard', v: `${ago(m.age)} (${clock(s.heardT)})`, lvl: m.planned ? '' : m.silent ? 'bad' : m.late ? 'late' : 'ok' });
@@ -344,7 +347,7 @@
     } catch (e) { /* keep */ }
   }
   function render() {
-    const m = model(isObj(S.core) ? { ...S.core, epx: obj(S.ext).ep } : S.core, S.heardT, nowS(), S.off);
+    const m = model(isObj(S.core) ? { ...S.core, epx: obj(S.ext).ep, stand: S.stand } : S.core, S.heardT, nowS(), S.off);
     for (const b of pills) {
       b.dataset.lvl = m.lvl; b.dataset.live = S.mode === 'live' ? '1' : '0';
       const parts = m.text.split(' · '), w = b.querySelector('.bl-w'), r = b.querySelector('.bl-r');
@@ -356,7 +359,7 @@
     if (veil && !veil.hidden) fillSheet();
   }
   function fillSheet() {
-    const d = detail({ core: S.core, heardT: S.heardT, ext: S.ext, mode: S.mode, off: S.off }, nowS());
+    const d = detail({ core: S.core, heardT: S.heardT, ext: S.ext, mode: S.mode, off: S.off, stand: S.stand }, nowS());
     sheet.dataset.lvl = d.m.lvl;
     sheet.querySelector('h2').textContent = d.m.word === 'Checking' ? 'Checking the bot' : d.m.word;
     sheet.querySelector('.bl-sub').textContent = d.m.has ? d.m.aria.replace(' Tap for details.', '') : 'Waiting for the PC\'s first post on this phone.';
@@ -475,6 +478,7 @@
     fetch(new URL('../pc_off.json?t=' + Math.floor(Date.now() / 60000), ME).href, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((o) => {
       if (isObj(o) && Array.isArray(o.days)) { S.off = o.days.map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0, 400); render(); }
     }).catch(() => { /* offline: no planned days */ });
+    fetch(new URL('trading_state.json', ME).href, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((o) => { if (isObj(o) && isObj(o.pause)) { S.stand = o.pause; render(); } }).catch(() => { /* offline: the PC's own date */ });
     try {
       const r = await fetch(new URL('../status_feed.json', ME).href, { cache: 'no-cache' });
       const f = r.ok ? await r.json() : null;
