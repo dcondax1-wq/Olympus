@@ -163,6 +163,19 @@ def _own_files(d: str) -> dict:
     return out
 
 
+def draw_map(d: str, say=print) -> list:
+    """The map of the whole vault for the phone (tools/vault_map.py, private: it stays in the vault). [] when it could not be drawn: the notes go either way."""
+    try:
+        from tools import vault_map as VM
+        data = VM.build(d)
+        VM.write(d, data)
+        say(f"vault map: {len(data['n'])} notes, {len(data['e']) // 2} links")
+        return [VM.REL]
+    except Exception as e:  # noqa: BLE001  (a file in use, a note that is not text)
+        say(f"vault map: not drawn ({e.__class__.__name__})")
+        return []
+
+
 def push(repo_dir: str | None = None, dry_run: bool = False, root: str = ROOT, say=print) -> dict:
     """Build ZEUS Brain into the vault repo, commit + push when something changed. Never raises."""
     try:
@@ -192,6 +205,7 @@ def push(repo_dir: str | None = None, dry_run: bool = False, root: str = ROOT, s
             return {"ok": True, "dry_run": True, "added": added, "changed": changed, "removed": gone}
         r = OB.build(d, root=root, standalone=True, look=look)
         paths = [OB.SUB] + ([".obsidian"] if look else []) + [p for p in r["wrote"] if p.startswith(OB.INBOX + "/")]
+        paths += draw_map(d, say)
         msg = f"brain: data to {last_day(d)}"
         committed, why = _commit_push(d, branch, paths, msg)
         if why:

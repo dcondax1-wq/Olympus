@@ -134,7 +134,8 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 
 ## JARVIS
 - JARVIS - ask anything, by voice or text - more.html
-- Obsidian - what is written into your notes by itself - os/page.html?p=obsidian
+- Second brain - all your notes as one living brain - second-brain.html
+- Obsidian - your notes, and what is written into them - os/page.html?p=obsidian
 - Phone and Mac - tell your Mac what to do from your phone - os/page.html?p=remote
 - Videos - Google watches YouTube for you and writes notes - ../videos/
 - Night report - what the night shift did - night.html

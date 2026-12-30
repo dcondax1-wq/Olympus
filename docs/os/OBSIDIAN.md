@@ -7,8 +7,11 @@ You do nothing. What you say, decide and do in Olympus is written into your priv
 2. **Phone:** open Olympus on the phone the way you always do (the icon on the Home Screen), tap the **Obsidian** box, then **Make the key at GitHub**. The name, the year and the permission are filled in. Choose **Only select repositories**, pick `obsidian-vault`, tap **Generate token**, copy it.
 3. **Phone, paste it:** go back to the Obsidian page, paste the key, tap **Connect**. If JARVIS on that phone already has a vault key, this step is done. An icon on the Home Screen and Safari keep separate keys: connect the one you use.
 
+## See your brain
+The Obsidian box on Home opens the second brain (`renaissance/second-brain.html`): every note is a point of light in a brain on a spine, the seven areas in their own colors. Drag turns it, two fingers zoom, a tap on an area lights it, a tap on a note flies to it and opens its card. Below: seven shapes (Brain, Clusters, Timeline, Blocks, Orbs, Sunburst, Galaxy). Top right: search, the list of all notes, View (six themes, your own color, time travel, save a picture). Without the key on that device it shows the public trading notes.
+
 ## Read your notes on the phone
-After that the Obsidian box opens the notes themselves: "Start here", every folder, a search by name, links, pictures and tables. A note you opened once also opens without a connection. It only reads; write a note for Claude in the Obsidian app or say it to JARVIS. The switches are under **Settings** at the bottom. **Disconnect** deletes the key and every note kept on that phone. Without a key: `github.com/<your-name>/obsidian-vault`, signed in.
+The list button on the brain opens the notes themselves: "Start here", every folder, a search by name, links, pictures and tables. A note you opened once also opens without a connection. It only reads; write a note for Claude in the Obsidian app or say it to JARVIS. The switches are under **Settings** at the bottom. **Disconnect** deletes the key and every note kept on that phone. Without a key: `github.com/<your-name>/obsidian-vault`, signed in.
 
 Never paste the key in a chat or a note.
 
@@ -45,4 +48,5 @@ Lines come from: questions to JARVIS, FRIDAY and EDITH and their answers; missio
 
 ## For builders
 `core/journal.py` (top of the file: `journal.note()` for other lanes), `core/tools_journal.py`, `renaissance/os/journal.js` (`OlyJournal.note()`), `renaissance/os/obsidian.js`, `renaissance/os/notes.js` (the reader; test `tests/test_notes_page.cjs`), `tools/obsidian_text.py` (the one scrub; the page has a copy, checked against it).
+The second brain: `renaissance/brain/` (`app.js` what a finger does, `gl.js` the light, plain WebGL2, `shape.js` the sculpted brain, spine and body, `forms.js` the other shapes, `data.js`, `looks.js` the themes). It reads one private file, `.olympus/map.json` in the vault, drawn by `tools/vault_map.py` every night inside `tools/obsidian_push.py`; that file never goes into this repo or the site. The box on Home: `node tools/films/home_a/brain_tile.cjs`. Tests: `node tests/test_second_brain.cjs`, `python3 -X utf8 -m tests.test_vault_map`.
 Tests: `python3 -m unittest tests.test_core_journal tests.test_obsidian_chat`, `node tests/test_os_journal.cjs`. All use a made-up vault and a stand-in for GitHub.

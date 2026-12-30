@@ -130,10 +130,10 @@ function personalBand() {
 /* ------------------------------------------------------------------ the nine places (owner 12-30: the chart and Obsidian are boxes "like all the other things") */
 const IDS = ['trading', 'chart', 'data', 'jarvis', 'obsidian', 'planner', 'money', 'agency', 'personal'];
 const META = {
-  trading: { name: 'Trading', href: 'trading.html' }, chart: { name: 'Chart', href: 'livechart.html' }, obsidian: { name: 'Obsidian', href: 'os/page.html?p=obsidian' }, data: { name: 'Data', href: 'data.html' }, jarvis: { name: 'JARVIS', href: 'more.html' },
+  trading: { name: 'Trading', href: 'trading.html' }, chart: { name: 'Chart', href: 'livechart.html' }, obsidian: { name: 'Obsidian', href: 'second-brain.html' }, data: { name: 'Data', href: 'data.html' }, jarvis: { name: 'JARVIS', href: 'more.html' },
   planner: { name: 'Planner', href: 'planner.html' }, money: { name: 'Money', href: 'money.html' }, agency: { name: 'Agency', href: 'agency.html' }, personal: { name: 'Personal', href: 'personal.html' },
 };
-const PIC = { jarvis: 4, chart: 1, obsidian: 1 }, pv = (id) => PIC[id] || 3;      /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4); JARVIS = the violet reactor itself since 12-30 */
+const PIC = { jarvis: 4, chart: 1, obsidian: 2 }, pv = (id) => PIC[id] || 3;      /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4); JARVIS = the violet reactor itself since 12-30 */
 let BARS = null;                       /* nq/dataroom.json: the last published NQ session */
 let HAND = null;                       /* decisions.json hand: { day, n, next } = the day he traded every account by hand */
 let TODO = [];                         /* business/decisions.json todo[]: only `what` and `by` are ever shown */
@@ -184,11 +184,11 @@ function bandOf(id) {
   }
   if (id === 'personal') return personalBand();
   if (id === 'chart') return { live: 'Candle by candle', n: '', l: '', sub: '' };
-  if (id === 'obsidian') return { live: noteKey() ? 'Read your notes' : 'Connect it once', n: '', l: '', sub: '' };
+  if (id === 'obsidian') return { live: noteKey() ? 'Your second brain' : 'Connect it once', n: '', l: '', sub: '' };
   return { live: '', n: '', l: '', sub: '' };
 }
 
-/* on his computer the notes are there; a phone needs its key once (os/page.html?p=obsidian). Only whether there is one is read here */
+/* on his computer the notes are there; a phone needs its key once (os/page.html?p=obsidian); the box opens the brain (second-brain.html). Only whether there is one is read here */
 function noteKey() { if (W.OLYMPUS_KEY) return true; try { return !!(JSON.parse(localStorage.getItem('jarvis.vault') || 'null') || {}).token; } catch (e) { return false; } }
 
 /* the dot: critical (red) / attention (amber) / good (green) / info (purple) / none */

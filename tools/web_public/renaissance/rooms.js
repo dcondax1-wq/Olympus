@@ -110,6 +110,7 @@
     ] },
     { "id": "jarvis", "name": "JARVIS", "items": [
       { "t": "JARVIS", "d": "Ask anything, by voice or text", "href": "more.html" },
+      { "t": "Second brain", "d": "All your notes as one living brain", "href": "second-brain.html", "added": "2026-12-30" },
       { "t": "Obsidian", "d": "Your notes, and what is written into them", "href": "os/page.html?p=obsidian", "added": "2026-12-30" },
       { "t": "Phone and Mac", "d": "Tell your Mac what to do from your phone", "href": "os/page.html?p=remote", "added": "2026-12-30" },
       { "t": "Videos", "d": "Google watches YouTube for you and writes notes", "href": "../videos/", "added": "2026-12-30" },

@@ -56,7 +56,7 @@ srv.listen(0, '127.0.0.1', async () => {
     say('c. Trading tile: the open trading decision', /^ATLAS .*\?$/.test(empty[1]), empty[1]);
     const two = () => p.evaluate(() => ['chart', 'obsidian'].map((id) => { const c = WALLET.card(id), a = document.querySelector(`.ha-tile[data-id="${id}"], [data-id="${id}"] a, a[data-id="${id}"]`); return [c.fact, a ? (a.getAttribute('href') || '') : '']; })), first = await two();
     await p.evaluate(() => localStorage.setItem('jarvis.vault', JSON.stringify({ repo: 'me/made-up-vault', token: 'made-up-key', branch: 'main' }))); await go(); const keyed = await two();
-    say('c. Chart and Obsidian boxes: a fact each; Obsidian says connect once, then read', !!first[0][0] && first[1][0] === 'Connect it once' && keyed[1][0] === 'Read your notes', [first, keyed]); await p.context().close();
+    say('c. Chart and Obsidian boxes: a fact each; Obsidian says connect once, then your second brain', !!first[0][0] && first[1][0] === 'Connect it once' && keyed[1][0] === 'Your second brain' && /second-brain\.html$/.test(keyed[1][1]), [first, keyed]); await p.context().close();
   };
   const width = async ([w, th]) => {
     const p = await page(w, th); await p.goto(url + '?intro=0#data'); await p.waitForTimeout(1800); const a = await p.evaluate(audit), o = await p.evaluate(() => [document.querySelector('#pages-data').open, document.documentElement.dataset.scheme]);
