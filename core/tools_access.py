@@ -199,10 +199,11 @@ def offline_on(ctx):
         dead = C.paused(p["id"]) or (C.pulse(p["id"]).get("trouble") or {}).get("kind") == "expired"; d = C.pulse(p["id"]); at = d.get("read") or d.get("ok") or (d.get("file") or {}).get("at"); (no if dead else rows).append({"id": p["id"], "name": nm(p), "items": k, "at": at})
     f = store.find("file", limit=20000, indexed=True) if tools_mac.roots() else []
     return {"say": "Offline: I use only what is here. " + ("; ".join(f"{x['name']}, {n_(x['items'], 'thing')}, as of {C.clock_(x['at']) if x['at'] else 'an unknown day'}" for x in rows) + ". " if rows else "No account has left anything here. ") + (f"{n_(len(f), 'file')} from your folders. " if f else "") + (f"Left out, because the access ended: {names([f'''{x['name']} ({n_(x['items'], 'thing')})''' for x in no])}. " if no else "") + "Off until you say go online: reading accounts, web pages, downloads. Drafts, tasks, notes and files work.", "sources": rows, "left_out": no}
-@tool("offline_off", "Go online again", M, "write", {}, hear=[r"^(?:go|be|come|we are|i am) (?:back )?online(?: again)?$"])
+@tool("offline_off", "Go online again", M, "write", {}, hear=[r"^(?:go|be|come|we are|i am|we're|i'm) (?:back )?online(?: again)?$", r"^(?:the |my )?(?:internet|wi-?fi|network|connection) is (?:back|working)(?: on| again)?$"])
 def offline_off(ctx):
     was = store.meta("offline"); store.meta("offline", None); L = [p for p in C.TABLE if used(p) and p["read"] and not C.paused(p["id"]) and C.pulse(p["id"]).get("ok")]; [C.pulse(p["id"], next=time.time()) for p in L if (C.pulse(p["id"]).get("trouble") or {}).get("kind") not in ("expired", "limit")]
-    return {"say": "Online again." + (f" I read {n_(len(L), 'account')} in the next minute." if L else "") if was else "You were online."}
+    from . import tools_offline; x = tools_offline.again(ctx, was)
+    return {**x, "say": ("Online again." + (f" I read {n_(len(L), 'account')} in the next minute." if L else "") if was else "You were online.") + (" " + x["say"].strip() if x["say"] else "")}
 
 
 # ------------------------------------------------------------------ which account belongs to what

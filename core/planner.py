@@ -229,7 +229,7 @@ def fresh(P, new, text):
 
 
 # ------------------------------------------------------------------ the one door
-WHOLE = {"plan_show", "mission_for", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change"}                                  # they take a whole command as their own words
+WHOLE = {"plan_show", "mission_for", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change", "wait_for_net"}                                  # they take a whole command as their own words
 GO_ON = re.compile(r"^(?:continue|go on with|carry on with|pick up)(?: (?:that|the|this|my|last|friday'?s?|edith'?s?|jarvis'?s?))* mission(?: (?:about|called) (?P<name>.+?))?(?:(?:[,:]| and(?: then)?| then) ?(?P<rest>.+))?[.!]?$", re.I)
 NAMES = re.compile(r"^(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)\b[,:]? (?=\S)", re.I)
 HAND = re.compile(r"^(?:please |can you |could you )?(?:tell|ask|have|let|get|make) (friday|edith|jarvis) (?:to )?(?P<what>(?:what|how|which|why|check|draft|write|find|look|make|show|read|prepare|send|run|start|stop|tell|give|list|open|add|plan|build|see|explain|compare|keep|watch|do|work|go|pause|do)\b.+)$", re.I)

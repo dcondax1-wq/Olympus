@@ -217,7 +217,7 @@ def run_at(ctx, at, what=""):
 
 
 @tool("routine_every", "Do something by itself: every morning, every Friday, the first weekday of the month", PLAN, "write", {"every": T, "what": T, "at": T}, need=["every"],
-      hear=[r"^(?P<every>every month on the \d{1,2}(?:st|nd|rd|th)|on the \d{1,2}(?:st|nd|rd|th) of (?:every|each) month)(?: at (?P<at>[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^(?P<every>every (?:day|morning|evening|night|weekday|hour|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^repeat (?:this |that |it )?(?P<every>(?:on )?(?:the )?(?:first|last) weekday(?: of (?:the|every|each) month| monthly| each month| every month)|every (?:day|morning|weekday|month|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>.+?))?[.!]?$"])
+      hear=[r"^(?P<every>every month on the \d{1,2}(?:st|nd|rd|th)|on the \d{1,2}(?:st|nd|rd|th) of (?:every|each) month)(?: at (?P<at>\d{1,2}(?::\d\d)? ?[ap]m\b|[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^(?P<every>every (?:day|morning|evening|night|weekday|hour|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>\d{1,2}(?::\d\d)? ?[ap]m\b|[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^repeat (?:this |that |it )?(?P<every>(?:on )?(?:the )?(?:first|last) weekday(?: of (?:the|every|each) month| monthly| each month| every month)|every (?:day|morning|weekday|month|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>.+?))?[.!]?$"])
 def routine_every(ctx, every, what="", at=""):
     e = every.lower(); what = what or last_said(); x = when(at if not at or re.search(r"[ap]m|:", at) else f"at {at}") if at else None; hour = f"{x:%H:%M}" if x else "20:00" if "evening" in e or "night" in e else "08:00"
     if at and not x: raise Refused("At what time?", "which", slot="at", want="time")

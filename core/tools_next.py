@@ -3,6 +3,7 @@ import datetime as dt, re, time, zoneinfo
 from . import context, missions, search as S, store, tools, tools_accounts as A, tools_org as O, when as clock
 from .context import one
 from .tools import Refused, tool
+from .tools_flag import LATER, nice
 from .tools_ready import ME, PLAN, PROJ, T, line, papers, ts
 
 n_ = lambda n, w, p="": f"{n} {w if n == 1 else p or w + 's'}"; sents = lambda t: [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n", t) if s.strip()]
@@ -98,13 +99,13 @@ def event_move(ctx, event="", to=""):
 
 
 # ------------------------------------------------------------------ recap, and back to a talk
-@tool("recap_write", "Write a recap of the last call or meeting as a draft; it is not sent", "Agency", "write", {"about": T}, hear=[r"^(?:prepare|write|draft|make|do)(?: me)? (?:a |the |my )?(?:short |quick |client )?recap(?: (?:of|for|about) (?P<about>.+?))?$"])
-def recap_write(ctx, about=""):
+@tool("recap_write", "Write a recap of the last call or meeting as a draft; it is not sent", "Agency", "write", {"about": T, "call": T}, hear=[r"^(?:prepare|write|draft|make|do)(?: me)? (?:a |the |my )?(?:short |quick |client )?recap(?: (?:of|for|about) (?P<about>.+?))?$"])
+def recap_write(ctx, about="", call=""):
     from .tools_memory import promises
     c = one("contact", about, "about") if about and not re.search(r"\b(?:call|meeting|project)\b", about, re.I) else None; own = (c or context.project() or {}).get("client"); L = [x for x in store.find("call", scope="real", limit=2000) if not own or x["client"] == own]
     if not L: raise Refused("There is no call or meeting here to recap.", "bad_input")
-    k = max(L, key=S.day); c = c or next((x for x in store.find("contact", limit=5000) if k["client"] and x["client"] == k["client"]), None); P = [q for q in promises(c) if q["id"] == k["id"] and q["sure"]] if c else []; soft = [s for s in sents(S.body(k)) if MIGHT.search(s)]; facts = [s for s in sents(S.body(k)) if s not in soft and not any(q["text"] == s for q in P)]; L_ = lambda head, X: f"\n\n{head}:\n" + "\n".join(f"- {x}" for x in X) if X else ""
-    body = f"Hi{' ' + c['name'].split()[0] if c else ''},\n\nThank you for the call." + L_("Here is what I noted", facts) + L_("What I do next", [q["title"] for q in P]) + L_("Still open", soft) + "\n\nDid I get anything wrong?\n"; d = store.put("draft", {"type": "mail", **A.sender(), "title": f"Recap: {missions.name(k)}", "to": (c or {}).get("email", ""), "body": body, "status": "draft", "sent": False}, key=f"recap:{k['id']}", client=k["client"], by=ctx["agent"], source=k["id"]); store.link(d["id"], k["id"], "about")
+    k = store.get(call) or max(L, key=S.day); c = c or next((x for x in store.find("contact", limit=5000) if k["client"] and x["client"] == k["client"]), None); P = [q for q in promises(c) if q["id"] == k["id"] and q["sure"]] if c else []; soft = [s for s in sents(S.body(k)) if MIGHT.search(s) or LATER.search(s) and not any(q["text"] == s for q in P)]; day = lambda q: f" ({nice(dt.date.fromisoformat(d))})" if (d := (k.get("settled") or {}).get(q["text"])) else ""; facts = [s for s in sents(S.body(k)) if s not in soft and not any(q["text"] == s for q in P)]; L_ = lambda head, X: f"\n\n{head}:\n" + "\n".join(f"- {x}" for x in X) if X else ""
+    body = f"Hi{' ' + c['name'].split()[0] if c else ''},\n\nThank you for the call." + L_("Here is what I noted", facts) + L_("What I do next", [q["title"].rstrip(".") + day(q) for q in P]) + L_("Still open", soft) + "\n\nDid I get anything wrong?\n"; d = store.put("draft", {"type": "mail", **A.sender(), "title": f"Recap: {missions.name(k)}", "to": (c or {}).get("email", ""), "body": body, "status": "draft", "sent": False}, key=f"recap:{k['id']}", client=k["client"], by=ctx["agent"], source=k["id"]); store.link(d["id"], k["id"], "about")
     return {"say": f"The recap of {missions.name(k)} is a draft: not sent. {'To ' + c['name'] + '. ' if c else ''}Only you can send it.", "draft": d, "text": body, "sent": False, "state": "not sent", "items": [d, k]}
 
 

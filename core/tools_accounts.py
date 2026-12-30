@@ -28,6 +28,7 @@ def connection_check(ctx, connection):
 @tool("connection_sync", "Read what is new from one connection, or from every one whose turn it is", MAC, "write", {"connection": {}}, hear=[r"(?:sync|refresh|read) (?:everything|all my accounts|my accounts)", r"\bsync " + NAME])
 def connection_sync(ctx, connection=None):
     if connection: connection = C.named(connection); C.sync(connection); return {"say": f"{C.BY[connection]['name']}: {C.pulse(connection)['runs'][-1]['say']}"}
+    if store.meta("offline"): raise Refused("You are working offline, so I ask no outside service. Say go online again.", "stopped")
     out = C.sync_due(); bad = [C.BY[i]["name"] for i, ok in out if not ok]; return {"say": f"Read {_n(len(out) - len(bad), 'connection')}." + (f" No luck with {', '.join(bad)}." if bad else ""), "done": out}
 
 
