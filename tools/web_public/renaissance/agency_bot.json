@@ -1,8 +1,8 @@
 {
  "v": 1,
  "kind": "agency-bot",
- "made": "2026-12-29T05:23:24Z",
- "day": "2026-12-29",
+ "made": "2026-12-30T03:15:57Z",
+ "day": "2026-12-30",
  "version": "1.1",
  "area": {
   "id": "wide",
@@ -16,11 +16,11 @@
   "state": "Maryland",
   "shops": 229,
   "none": 69,
-  "down": 15,
-  "weak": 8,
-  "not_checked": 46,
+  "down": 16,
+  "weak": 13,
+  "not_checked": 18,
   "proven": 0,
-  "to_look_at": 92
+  "to_look_at": 98
  },
  "sources": [
   {
@@ -52,12 +52,12 @@
   },
   "eligible": 115474,
   "site": {
-   "none": 82191,
-   "down": 290,
-   "weak": 38,
-   "dated": 62,
-   "ok": 577,
-   "unknown": 32316
+   "none": 82186,
+   "down": 361,
+   "weak": 46,
+   "dated": 70,
+   "ok": 624,
+   "unknown": 32187
   },
   "trades": {
    "remodeling / trades": 20837,
@@ -75,12 +75,12 @@
   },
   "checked_tonight": {
    "tried": 60,
-   "up": 57,
-   "down": 2,
-   "unclear": 1,
+   "up": 20,
+   "down": 25,
+   "unclear": 15,
    "guessed": {
     "tried": 40,
-    "found": 1
+    "found": 3
    }
   }
  },

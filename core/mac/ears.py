@@ -1,5 +1,5 @@
 """Ears, eyes and the wake-up: the microphone while he wants it, one picture of the screen when he asks, the hello, and the network packet that wakes the PC."""
-import ctypes, datetime as dt, hashlib, os, pathlib, plistlib, re, secrets, shutil, socket, struct, subprocess, threading, time
+import ctypes, datetime as dt, hashlib, json, os, pathlib, plistlib, re, secrets, shutil, socket, struct, subprocess, threading, time
 from .. import store, tools_mac as m
 from ..tools import Refused
 from .clap import Ears
@@ -134,17 +134,28 @@ def browser():
     return next((str(p) for d in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA") for t in (r"Google\Chrome\Application\chrome.exe", r"Microsoft\Edge\Application\msedge.exe") if os.environ.get(d) and (p := pathlib.Path(os.environ[d]) / t).is_file()), None)
 
 
+def aloud(text):
+    """in his own voice, from the ready-made lines of the site (jarvis/voices/, tools/voice_lines.py). A sentence that is not among them stays silent: the computer's robot voice is never used"""
+    from .. import server
+    try: L = json.loads(server.page("jarvis/voices/lines.json")[2])["edwin"]; b = server.page(f"jarvis/voices/{L['file']}")[2]
+    except (ValueError, KeyError): return ""
+    said = [(s, L["lines"][k]) for s in re.split(r"(?<=[.!?])\s+", text) if (k := re.sub(r"[^a-z0-9']+", " ", s.lower()).strip()) in L["lines"]]; f = store.home() / "hello.mp3"
+    if not said: return ""
+    f.write_bytes(b"".join(b[a:a + n] for _, (a, n) in said)); long = sum(n for _, (_, n) in said) // 6000 + 2
+    m.run(["/usr/bin/afplay", str(f)]) if m.MAC else m.powershell("Add-Type -AssemblyName PresentationCore; $p = New-Object System.Windows.Media.MediaPlayer; $p.Open([uri]$env:OLY_A); $p.Play(); Start-Sleep -Seconds ([int]$env:OLY_B)", OLY_A=str(f), OLY_B=str(long)); return " ".join(s for s, _ in said)
+
+
 def wake():
     """JARVIS on the whole screen, a spoken hello, and the PC too when its address is known"""
     url, b, h = m.BASE + "/renaissance/os/index.html?wake=1#jarvis", browser(), dt.datetime.now().hour; flags = [f"--app={url}", "--start-fullscreen"]
     if m.MAC: subprocess.Popen(["/usr/bin/caffeinate", "-u", "-t", "10"]); m.run(["/usr/bin/open", "-n", "-a", b, "--args", *flags] if b else ["/usr/bin/open", url])           # caffeinate -u lights the screen
     elif b: subprocess.Popen([b, *flags])
     else: m.browse(url)
-    pc = store.meta("pc"); text = f"Good {'morning' if 4 <= h < 12 else 'afternoon' if 12 <= h < 18 else 'evening'}. JARVIS is online."
+    pc = store.meta("pc"); text = f"Good {'morning' if 4 <= h < 12 else 'afternoon' if 12 <= h < 18 else 'evening'}, sir. JARVIS is online."
     if pc:
         try: packet(pc); text += " I am waking the PC."
         except OSError as e: store.log("jarvis", f"The PC wake-up did not go out: {e}", level="warn")
-    store.log("jarvis", "JARVIS woke up."); m.run(["/usr/bin/say", text]) if m.MAC else m.powershell("Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak($env:OLY_A)", OLY_A=text); return text
+    store.log("jarvis", "JARVIS woke up."); aloud(text); return text
 
 
 def address(text):

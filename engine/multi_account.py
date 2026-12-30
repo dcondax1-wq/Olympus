@@ -1313,16 +1313,18 @@ class Account:
                 from . import lit as _lit
                 from .sizing import LIVE_COMM     # the live commission (tr from engine/lit_live carries it as comm_rt)
                 pnl = round(qty * (float(tr["pts"]) * _lit.PV - float(tr.get("comm_rt", LIVE_COMM))), 2)
-            bk = self.bank.pop(int(tr["entry_t"]), None)
+            bk, basis = self.bank.pop(int(tr["entry_t"]), None), "model"
             if bk is not None:                                  # the Rapid 25K option: the broker's limit at the room
                 from . import rapid as _rp
                 from .sizing import LIVE_COMM
                 pnl, hit = _rp.bank_pnl(bk, qty, tr.get("mfe"), tr.get("risk_pts"), pnl, comm=float(tr.get("comm_rt", LIVE_COMM)))
                 why = "BANK (best-day room)" if hit else tr["exit_reason"]
             else:
+                from . import hand_truth as _ht
+                pnl, basis = _ht.booked(self.adapter, tr["entry_t"], pnl)     # this account's own fills when both are known
                 why = tr["exit_reason"]
             if self.spec["adapter"] == "paper" or tr["exit_reason"] == "TIME" or getattr(self.adapter, "route_all_exits", False):
-                self.route({"sym": sym, "side": "exit", "qty": qty, "reason": why, "pnl": pnl if routed else 0.0,
+                self.route({"sym": sym, "side": "exit", "qty": qty, "reason": why, "pnl": pnl if routed else 0.0, "pnl_basis": basis,
                             "entry_t": tr["entry_t"], "exit_t": tr["exit_t"]})
             if routed:
                 self._close(tr["entry_t"], tr["exit_t"], pnl, now, why)

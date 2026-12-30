@@ -49,7 +49,7 @@ def ai(prompt, kind="quick", image=None, system=None):
     for p in [p for p in (AI.get("order") or ["groq", "gemini", "openrouter", "anthropic"]) if keys.get(p)]:
         for model in AI["models"].get(p, [])[:2]:
             system = system or brain.SYSTEM; h = {"Content-Type": "application/json"}
-            if p == "gemini": url, b = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", {"contents": [{"role": "user", "parts": ([{"inline_data": {"mime_type": image["mime"], "data": image["data"]}}] if image else []) + [{"text": prompt}]}], "systemInstruction": {"parts": [{"text": system}]}}; h["x-goog-api-key"] = keys[p]
+            if p == "gemini": url, b = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", {"contents": [{"role": "user", "parts": [{"inline_data": {"mime_type": i["mime"], "data": i["data"]}} for i in (image if isinstance(image, list) else [image] if image else [])] + [{"text": prompt}]}], "systemInstruction": {"parts": [{"text": system}]}}; h["x-goog-api-key"] = keys[p]
             elif p == "anthropic": url, b = "https://api.anthropic.com/v1/messages", {"model": model, "max_tokens": 1500, "system": system, "messages": [{"role": "user", "content": prompt}]}; h.update({"x-api-key": keys[p], "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"})
             else: url, b = AI["urls"][p], {"model": model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}], "max_tokens": 1500}; h["Authorization"] = f"Bearer {keys[p]}"
             if image and p != "gemini": continue

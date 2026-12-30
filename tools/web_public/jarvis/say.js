@@ -157,8 +157,8 @@ export const level = () => { if (!job || !job.playing()) return 0; if (job.phone
 export const rms = () => { if (!job || !job.playing() || job.phone) return 0; ears.getFloatTimeDomainData(buf); let s = 0; for (const x of buf) s += x * x; return Math.sqrt(s / buf.length); };
 export const speaking = () => !!job && job.playing(), busy = () => !!job, current = () => (job ? job.handle : null);
 
-// the phone's own voice: a downloaded one only, on the phone itself, English, British men first
-const own = () => { const l = safe(() => win.speechSynthesis.getVoices(), []) || [], ok = l.filter((v) => /premium|enhanced/i.test(v.name + v.voiceURI) && /^en/i.test(v.lang) && v.localService !== false); const n = (v) => (/GB/i.test(v.lang) ? 4 : 0) + (/daniel|arthur|oliver|malcolm|jamie|george/i.test(v.name) ? 2 : 0) + (/premium/i.test(v.name + v.voiceURI) ? 1 : 0); return ok.sort((a, b) => n(b) - n(a))[0] || null; };
+// the phone's own voice: a downloaded one only, on the phone itself, British men first; for an answer in another language one that speaks it
+const own = (lang = 'en') => { const l = safe(() => win.speechSynthesis.getVoices(), []) || [], ok = l.filter((v) => /premium|enhanced/i.test(v.name + v.voiceURI) && v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()) && v.localService !== false); const n = (v) => (/GB/i.test(v.lang) ? 4 : 0) + (/daniel|arthur|oliver|malcolm|jamie|george/i.test(v.name) ? 2 : 0) + (/premium/i.test(v.name + v.voiceURI) ? 1 : 0); return ok.sort((a, b) => n(b) - n(a))[0] || null; };
 
 // ---------------------------------------------------------------- saying it
 let job = null;
@@ -167,13 +167,14 @@ export function say(input, opts) { stop(); job = reply(input, opts || {}); retur
 
 function reply(input, o) {
   const L = [], nodes = new Set(), call = (f, ...a) => { if (typeof o[f] === 'function') safe(() => o[f](...a)); }, me = {}, show = (phase) => { if (o.lights !== false) tell('jarvis:saying', { phase, text: (L[cur] && L[cur].show) || '', i: cur }); };
+  const abroad = o.lang && !/^en/i.test(o.lang) ? o.lang : '';
   let over = false, on = false, held = false, begun = false, full = false, done = false, org = 0, zero = 0, end = 0, cur = -1, told = -1, queue = [], order = null, speed = o.speed || settings().speed, need = 0, lv = 0, frame = 0, raf = 0, clock = -1, alive = 0, used = '', wake = [], ended, first = 0;
   const poke = () => { const w = wake; wake = []; w.forEach((f) => f()); }, until = async (f) => { while (!over && !f()) await new Promise((ok) => wake.push(ok)); };
   const doneP = new Promise((ok) => { ended = ok; }), now = () => (on ? Math.max(zero, Math.min(end, ctx.currentTime - org)) : zero);
   const depth = (l) => l.depth || 1, spot = () => { const l = L[cur]; return l ? l.r0 + (now() - l.at) * speed : 0; };          // how many seconds into this sentence he is
 
   // 1. the words arrive: one text, a list of lines, or words that are still being thought of
-  const add = (text, line, priv) => { const s = String(text || '').trim(); if (!s) return; for (const t of allSentences(s).flatMap(breaths)) { const w = safe(() => speechText(t), t) || t; L.push({ show: t, say: w, line, priv: !!priv || !!o.private, raw: [], n: 0, r0: 0, at: 0, words: t.split(/\s+/).filter(Boolean) }); } poke(); };
+  const add = (text, line, priv) => { const s = String(text || '').trim(); if (!s) return; for (const t of allSentences(s).flatMap(breaths)) { const w = abroad ? t : safe(() => speechText(t), t) || t; L.push({ show: t, say: w, line, priv: !!priv || !!o.private, raw: [], n: 0, r0: 0, at: 0, words: t.split(/\s+/).filter(Boolean) }); } poke(); };
   async function words() {
     try { let i = 0; const it = typeof input === 'string' ? [input] : input; for await (const x of it) { if (over) return; add(typeof x === 'string' ? x : x && x.text, i++, x && x.private); } } catch (e) { me.why = 'words'; }
     done = true; poke();
@@ -183,7 +184,7 @@ function reply(input, o) {
     let what = null;
     for (let i = 0; ; i++) {
       await until(() => L[i] || done); if (over || !L[i]) break;
-      const l = L[i]; if (l.lead) continue; const v = o.voice || settings().voice, k = v + '|' + bare(l.say); let x = made.get(k) || await clip(l.show, v); if (over) return;
+      const l = L[i]; if (l.lead) continue; if (abroad) { full = true; await phone(i); return; } const v = o.voice || settings().voice, k = v + '|' + bare(l.say); let x = made.get(k) || await clip(l.show, v); if (over) return;
       if (!x) {
         if (what === null || !what) what = await size(); if (over) return;
         if (!what) { full = true; poke(); await until(() => !on || now() >= end - 0.01); if (!over) await phone(i); return; }
@@ -235,7 +236,7 @@ function reply(input, o) {
   const left = (i) => L.slice(i).filter((l) => !l.lead).map((l) => l.show).join(' ');
   // no voice made here: the phone's own good one, else the words stay on the screen and one ready-made line says so
   async function phone(i) {
-    const v = own(); zero = end; on = false;
+    const v = own(abroad || 'en'); zero = end; on = false;
     if (!v) { const c = i || o.quiet ? null : await clip('It is on your screen.'); if (over) return; if (c) { const l = { show: '', say: '', lead: true, line: -1, words: [], raw: [], n: 0, r0: 0 }; L.length = 0; L.push(l); l.made = true; me.last = 'silent'; me.left = left(i); full = true; piece(l, c); return; } me.finish('silent'); return; }
     let pulse = 0; me.phone = () => (on ? 0.2 + 0.5 * Math.exp(-(performance.now() - pulse) / 140) : 0);
     for (let k = i; ; k++) {

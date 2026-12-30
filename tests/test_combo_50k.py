@@ -539,8 +539,20 @@ def live_rows(b, day):
         x = [r for r in led if r.get("side") == "exit" and r.get("entry_t") == e["entry_t"]]
         pnl = round(sum(float(r.get("pnl") or 0) for r in x), 2)
         out.append((day, "A" if e.get("combo") else "Z", int(e["entry_t"]), 1 if e["side"] == "buy" else -1, int(e["qty"]), pnl,
-                    x[-1].get("reason") if x else None, bool(e.get("src")), e.get("who")))
+                    x[-1].get("reason") if x else None, bool(e.get("src")), e.get("who"),
+                    broker_usd(b, int(e["entry_t"])) if x and x[-1].get("pnl_basis") == "fills" else None))
     return out
+
+
+def broker_usd(b, et_):
+    """$ of one trade from the fake NinjaTrader's own order reports (a row booked at the account's fills must be exactly this)."""
+    usd = 0.0
+    for lg in [x for x in b.adapter.history if x.get("entry_t") == et_]:
+        for oid in (lg["entry_id"], lg["stop_id"], lg["target_id"]):
+            o = b.adapter.read_order(oid)
+            if o and o["filled"]:
+                usd += (-1 if oid == lg["entry_id"] else 1) * lg["dir"] * o["filled"] * o["avg"] * 2 - (1.9 * o["filled"] if oid == lg["entry_id"] else 0)
+    return round(usd, 2)
 
 
 def masked_armed(b, day, cands):
@@ -601,8 +613,9 @@ def compare(rows_live, rows_ref, label, det):
     side = [(k[0], hm(k[1]), L[k][3], F[k][3]) for k in both if L[k][3] != F[k][3]]
     qty = [(k[0], hm(k[1]), L[k][4], F[k][4]) for k in both if L[k][4] != F[k][4]]
     check(f"{label}: the same side and micros on every common trade", not side and not qty, {"side": side, "qty": qty})
-    usd = [(k[0], hm(k[1]), L[k][5], F[k][5], L[k][6], F[k][6]) for k in both
-           if abs(L[k][5] - F[k][5]) > max(0.06, 0.02 * F[k][4])]
+    want = {k: F[k][5] if L[k][9] is None else L[k][9] for k in both}      # booked at the account's own fills: the broker's $, not the study's
+    usd = [(k[0], hm(k[1]), L[k][5], want[k], L[k][6], F[k][6]) for k in both
+           if abs(L[k][5] - want[k]) > max(0.06, 0.02 * F[k][4])]
     check(f"{label}: the same exit $ on every common trade (booked on the 50K = the study's $ at those micros)", not usd, usd)
     lab = [(k[0], hm(k[1])) for k in both if (L[k][1] == "A") != bool(L[k][8] == CB.LABEL) or (L[k][1] == "Z" and L[k][8] != CB.ZLABEL)]
     check(f"{label}: every 50K entry says which bot traded it (ATLAS rows '{CB.LABEL}', Zlarior rows '{CB.ZLABEL}')", not lab, lab)

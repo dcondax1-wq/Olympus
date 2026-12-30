@@ -1,6 +1,6 @@
 /* THE TWO HEAD PANELS of the reactor on a computer, as his October home had them: left SYSTEM CORE (the bars of the computer JARVIS runs on), right the clock
  * with the day's money. mountPanels(host) -> { left, right, stats(s), money(list), stop() }. Numbers: reactor-stats.js; a number that did not come is "--". */
-import { upFor } from './reactor-stats.js?v=1';
+import { upFor } from './reactor-stats.js?v=2';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const ROWS = [['CPU', 'cpu', 'Processor'], ['RAM', 'ram', 'Memory'], ['DISK', 'disk', 'Disk'], ['POWER', 'battery', 'Battery']];
 export function mountPanels(host, open) {

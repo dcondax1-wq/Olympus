@@ -163,5 +163,6 @@ def fit(want, t):
     """a free answer in the form the question asked for; None when it is not one"""
     from . import tools, tools_core
     if want == "time": return t if tools_core.when(t) and not tools.match(t, True) else None
+    if want == "name": m = re.fullmatch(r"(?:(?:it|that)(?:'s| is) |this is )?((?:[^\W\d_][\w.'-]*)(?: [^\W\d_][\w.'-]*){0,3})", t, re.I); return m[1] if m and not tools.match(t, True) and (len(m[1].split()) < 3 or m[1].istitle()) else None
     if want == "minutes": m = re.search(r"\d+", t); return int(m[0]) if m else None
     return None if tools.match(t, True) else t

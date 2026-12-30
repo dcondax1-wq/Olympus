@@ -192,7 +192,7 @@ function mount(cv, opts = {}) {
   import('../jarvis/core-visual.js?v=10').then((m) => {
     if (dead) return; core = m.mountCore(coreBox, { hud: true, design: 'nexus', theme: THEME, effects: STILL ? 'off' : 'ultra', least: 'high', adapt: !HOLD }); ready();      // ?gpu=1 holds the quality (tests, pictures)
   }).catch(() => { if (!dead) coreBox.classList.add('plain'); });
-  Promise.all([import('./reactor-stats.js?v=1'), import('./reactor-panels.js?v=3')]).then(([a, b]) => {
+  Promise.all([import('./reactor-stats.js?v=2'), import('./reactor-panels.js?v=4')]).then(([a, b]) => {
     if (dead) return; small.then(() => { if (dead) return; for (const s of scrs) s.key = ''; hang(); }); desk = b.mountPanels(walls, (id) => (opts.onTap ? opts.onTap(id) : room.focus(id))); hang(); const money = () => { if (desk && window.__rxNums) desk.money(window.__rxNums.map((m) => ({ ...m, tap: () => (opts.onTap ? opts.onTap(m.id) : room.focus(m.id)) }))); }; addEventListener('rx:nums', money); money();
     pcs = a.watch((s) => { pcNow = s; if (s.on) hadPc = true; desk.stats(s); tell(); view.dataset.pc = s.on ? 'on' : s.asked ? 'off' : 'ask'; dispatchEvent(new CustomEvent('rx:pc', { detail: s })); }); if (!STILL && !on) pcs.rest(true);
   }).catch(() => { /* the ring keeps its first words */ });
