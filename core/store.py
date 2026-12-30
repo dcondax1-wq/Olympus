@@ -145,6 +145,11 @@ def put(kind, data, id=None, key=None, scope="real", client="", source="", by="j
         return get(id)
 
 
+def rekey(id, key, source=None):
+    """the thing itself moved (a file has a new path): the same record answers to the new name, and a dead one that held it lets go"""
+    with db() as c: r = c.execute("SELECT kind, scope, client FROM records WHERE id=?", (id,)).fetchone(); c.execute("UPDATE records SET key=NULL WHERE kind=? AND scope=? AND client=? AND key=? AND id<>?", (*r, key, id)); c.execute("UPDATE records SET key=?, source=COALESCE(?, source) WHERE id=?", (key, source, id))
+
+
 def get(id):
     with db() as c: return _row(c.execute("SELECT * FROM records WHERE id=?", (id,)).fetchone())
 

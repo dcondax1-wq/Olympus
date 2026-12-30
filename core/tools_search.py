@@ -28,10 +28,11 @@ def run(f, limit=30, note=True):
     return H, notes + ([f"Only {words}."] if words else []), g
 
 
+ONE = {"people": "person", "things you told me": "thing you told me", "companies": "company", "replies": "reply", "inquiries": "request"}
 def told(H, notes, q=""):
     top = H[0] if H else None; kinds = {}; [kinds.setdefault({"file": "files", "thread": "mails", "task": "tasks", "call": "calls", "contact": "people", "decision": "decisions", "memory": "things you told me", "event": "appointments", "note": "notes"}.get(h["kind"], h["kind"] + "s"), []).append(h) for h in H]
     near = top and top["score"] and len(H) > 1 and H[1]["score"] < 0; other = [h for h in H[1:4] if top and top["signed"] and h["draft"] and h["text"]]
-    say = f"{_n(len(H), 'result')}{': ' + ', '.join(f'{len(v)} {k}' for k, v in kinds.items()) if len(kinds) > 1 else ''}. Best: {top['title']} ({top['day']})" + (f": \"{top['text'][:160]}\"" if top["text"] and top["text"] != top["title"] else "") + "." if H else f"Nothing found{' for ' + q if q else ''}."
+    say = f"{_n(len(H), 'result')}{': ' + ', '.join(f'{len(v)} {k if len(v) != 1 else ONE.get(k, k[:-1])}' for k, v in kinds.items()) if len(kinds) > 1 else ''}. Best: {top['title']} ({top['day']})" + (f": \"{top['text'][:160]}\"" if top["text"] and top["text"] != top["title"] else "") + "." if H else f"Nothing found{' for ' + q if q else ''}."
     return {"say": " ".join([say] + ([f"A draft says something else: \"{other[0]['text'][:120]}\"."] if other and other[0]["text"] != top["text"] else []) + ([f"{len(top['copies'])} more cop{'y' if len(top['copies']) == 1 else 'ies'} of the same file."] if top and top["copies"] else []) + notes), "items": H, "groups": {k: [h["id"] for h in v] for k, v in kinds.items()}, "notes": notes}
 
 
@@ -127,8 +128,8 @@ def original(ctx, what=""):
 def versions(ctx, q=""):
     H, _, _ = run({"q": " ".join(S.terms(q)) or q, "kind": "file"}, note=False, limit=100); W = S.terms(q); H = [h for h in H if all(S.stem(w) in h["title"].lower() for w in W)] or H
     if not H: raise Refused(f"No file like \"{q}\" is in your approved folders.", "bad_input")
-    names = [h["title"] for h in H]; H.sort(key=lambda h: -h["at"]); L = [{**h, "title": h["title"] + (f" (in {pathlib.Path(h['path']).parent.name})" if names.count(h["title"]) > 1 else ""), "earlier": len([x for x in store.history(h["id"]) if x["data"].get("same") != h["same"]])} for h in H]
-    return {"say": f"{_n(len(L), 'different version')} of {q}: " + "; ".join(f"{h['title']}, {h['day']}" + (f", {_n(len(h['copies']), 'copy', 'copies')}" if h["copies"] else "") for h in L[:5]) + ".", "items": L}
+    names = [h["title"] for h in H]; H.sort(key=lambda h: -h["at"]); L = [{**h, "title": h["title"] + (f" (in {pathlib.Path(h['path']).parent.name})" if names.count(h["title"]) > 1 else ""), "backup": bool(re.search(r"\b(?:backup|back-up|copy|bak|old)\b", h["path"].rsplit("/", 1)[-1].rsplit("\\", 1)[-1] + " " + pathlib.Path(h["path"]).parent.name, re.I)), "earlier": len([x for x in store.history(h["id"]) if x["data"].get("same") != h["same"]])} for h in H]
+    return {"say": f"{_n(len(L), 'different version')} of {q}: " + "; ".join(f"{h['title']}, {h['day']}" + (f", {_n(len(h['copies']), 'copy', 'copies')}" if h["copies"] else "") for h in L[:5]) + "." + (f" The newest by date is a backup; the working copy is {w['title']}, {w['day']}." if L[0]["backup"] and (w := next((h for h in L if not h["backup"]), None)) else ""), "items": L}
 
 
 @tool("version_before", "The version before the last change", R, "read", {"what": T}, hear=[r"^(?:find|show|open)(?: me)? the version before (?:the |my )?last change(?: (?:of|to|in) (?P<what>.+?))?[.?]?$"])

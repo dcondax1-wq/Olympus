@@ -62,7 +62,12 @@ def task_list(ctx):
 
 
 @tool("recall", "Search everything saved here", "Missions and memory", "read", {"q": TEXT, "kind": TEXT}, need=["q"], hear=[r"^(?:what do you (?:know|remember) about|do you remember) (?P<q>.+?)$"])
-def recall(ctx, q, kind=None): R = [r for r in store.find(kind, q, limit=60) if r["kind"] not in ("chat", "approval", "mission", "talk") and not (r["kind"] == "memory" and (r.get("state") == "old" or (r.get("until") or "9") < iso(dt.datetime.now())))][:30]; return {"say": f"{len(R)} found." if R else f"Nothing saved about {q}.", "items": R}
+def recall(ctx, q, kind=None):
+    """what he told him first, then the papers; the answer says it, it does not count it"""
+    R = [r for r in store.find(kind, q, limit=60) if r["kind"] not in ("chat", "approval", "mission", "talk") and not (r["kind"] == "memory" and (r.get("state") == "old" or (r.get("until") or "9") < iso(dt.datetime.now())))][:30]; R.sort(key=lambda r: r["kind"] != "memory"); M = [r for r in R if r["kind"] == "memory"]; X = [r for r in R if r["kind"] != "memory"]
+    say = " ".join(m["text"].rstrip(".") + "." for m in M[:3]) + (f" {len(M) - 3} more in my memory." if len(M) > 3 else "")
+    if X: many = f"thing{'s' * (len(X) != 1)}"; say += f" And {len(X)} other {many} about {q}." if M else f"I have {len(X)} {many} about {q}, newest first."
+    return {"say": say or f"Nothing saved about {q}.", "items": R}
 
 
 @tool("record_edit", "Change a saved record", "Missions and memory", "write", {**ID, "fields": {"type": "object"}}, need=["id", "fields"])
@@ -100,8 +105,8 @@ def mission_start(ctx, title, steps, night=False, key=None):
 
 @tool("income_mission", "Find paid online work, with proof, and draft the best proposal", "Research", "write", {"night": {"type": "boolean"}}, hear=[r"^(?:please )?(?:find|look for|get|search).{0,20}(?:paid work|online work|freelance|gigs|income|ways to (?:make|earn))", r"^(?:go )?(?:make|earn) (?:me |us )?(?:some |more )?money", r"^(?:how|where|what) can (?:i|we) (?:make|earn) (?:some |more )?money"])
 def income_mission(ctx, night=False):
-    st = missions.step; m = missions.start("Find paid online work", [st("search", "income_search", say="Read the job sources"), st("best", "income_list", need=["search"], say="Keep only funded, fixed-price work that allows AI"), st("draft", "proposal_draft", need=["best"], say="Draft the best proposal"),
-        st("edith", "task_add", {"title": "Read and OK the proposal draft", "why": "Nothing is sent until you do it yourself.", "room": "agency"}, ["draft"], say="Put the draft on your list"), st("brief", "morning_brief", need=["edith"], any=True, say="Put it in the morning report")],
+    st = missions.step; m = missions.start("Find paid online work", [st("search", "income_search", say="Read the job sources"), st("best", "income_list", need=["search"], say="Keep only funded, fixed-price work that allows AI"), st("terms", "paid_check", need=["best"], say="Check the best one again: open, funded, rules, deadline"), st("draft", "proposal_draft", {"which": "$terms.id"}, need=["terms"], say="Draft the best proposal"), st("preview", "paid_preview", {"which": "$terms.id"}, need=["draft"], say="Make a private first picture for it", may=True),
+        st("edith", "task_add", {"title": "Read and OK the proposal draft", "why": "Nothing is sent until you do it yourself.", "room": "agency"}, ["draft", "preview"], any=True, say="Put the draft on your list"), st("brief", "morning_brief", need=["edith"], any=True, say="Put it in the morning report")],
         ctx["agent"], goal="Paid, remote, fixed-price work Claude can do most of", key=f"income:{dt.date.today()}", night=night); return {"say": "Mission started. The findings, the draft and the proof will be in your morning report.", "mission": m}
 
 

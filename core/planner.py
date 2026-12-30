@@ -234,7 +234,8 @@ def follow(id, n, wait=5):
     end = time.time() + wait
     def busy(): st = [s["status"] for s in store.get(id)["steps"]]; return "running" in st or "todo" in st and "waiting" not in st                  # a question to him is said at once
     while missions.ON.is_set() and time.time() < end and busy(): time.sleep(.1)
-    m = store.get(id); L = missions.story(m)[-n:]; w = next((s for s in m["steps"] if s["status"] == "waiting"), None)
+    m = store.get(id); L = missions.story(m)[-n:]; inner = (m["steps"][0].get("out") or {}).get("mission") if len(m["steps"]) == 1 else None; id = inner["id"] if isinstance(inner, dict) else inner or id      # one step that started a mission of its own: that one is what he wants to see
+    w = next((s for s in m["steps"] if s["status"] == "waiting"), None)
     return {"ok": True, "mission": id, "say": m.get("answer") or (w["why"] if w and w.get("ask") else "") or ("\n".join(L) if m["status"] not in ("queued", "running") else f"On it: {n} step{'s' * (n > 1)}."), **({"approval": w["approval"]} if w and w.get("approval") else {}), **({"sure": m["sure"]} if m.get("sure") else {})}
 
 
@@ -278,7 +279,7 @@ def only_time(t):
 
 def route(agent, text):
     """-> (the answer, {"tool", "args"} of what was done or None)"""
-    from . import server
+    from . import server, tools_small
     if (r := context.reply(text)) is not None:
         if r.get("drop"): return {"ok": True, "say": "OK, I leave it as it was."}, None
         if "approve" in r: return server.approve(r["approve"], r["yes"]), None
@@ -293,9 +294,11 @@ def route(agent, text):
         name, args, last = f
         if last.get("plan"): return run(name, args, agent)
         out = tools.call("change_last", {"tool": name, "args": args, "open": bool(last.get("open"))}, agent); return {**out, "did": name}, {"tool": name, "args": args} if out.get("ok") else None
+    if (m := re.match(r"(?:run|start|do) (?:my |the |this )?(.{3,120})$", t.rstrip(" .!?"), re.I)) and (r := next((r for r in store.find("routine", limit=500) if r["title"].lower() == m[1].strip(" \"'").lower()), None)): return run("routine_run", {"name": r["title"]}, agent)      # a routine by its own name
     if (h := tools.match(t, True)) and h[0] in WHOLE: return run(*h, agent)
     if S := shape(t): return follow(make(agent, text, S)["id"], len(S)), None
     hit = tools.match(t)
+    if not hit and (x := tools_small.small(text)): return {"ok": True, "say": x, "route": "this computer"}, None
     if hit and hit[0] in ("app_open", "room_open") and (r := (context.thing if hit[0] == "app_open" else context.alias)(next(iter(hit[1].values()), ""))): hit = ("thing_open", {"what": r["id"]})         # his own name for something
     if hit and (brain.claude_ready() is not True or hit[0] not in tools.WEAK and not tools.half(t, hit[0])): return run(*hit, agent)
     if not brain.ORDER.search(t) and not (WORLD.match(t) and not hit):

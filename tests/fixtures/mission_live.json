@@ -209,6 +209,7 @@
    "step": "s3"
   }
  ],
+ "logged": 7,
  "can": [
   "pause",
   "cancel",

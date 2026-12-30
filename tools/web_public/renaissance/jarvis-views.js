@@ -22,6 +22,9 @@ export function seg(name, opts, now, fn) {
 }
 const table = (heads, rows, cls = '') => { const w = el('div', 'v-tw'), t = el('table', 'v-t ' + cls), h = el('tr'); heads.forEach((x) => { const c = el('th', '', x); c.scope = 'col'; h.append(c); }); const th = el('thead'), tb = el('tbody'); th.append(h); rows.forEach((r) => { const tr = el('tr'); r.forEach((c) => { const td = el('td'); if (c instanceof Node) td.append(c); else td.textContent = c == null ? '' : c; tr.append(td); }); if (r.bad) tr.className = 'bad'; tb.append(tr); }); t.append(th, tb); w.append(t); return w; };
 const fold = (name, ...kids) => { const d = el('details', 'mi-more'); d.append(el('summary', '', name), ...kids); return d; };
+const HOME = { gmail: 'Gmail', outlook: 'Outlook', icloud: 'iCloud', drive: 'Google Drive', google: 'Google', apple: 'Apple Calendar', imap: 'Mail', said: 'You said it', import: '' };
+/** gmail:agency -> Gmail (agency); a number only the engine knows is not a word for him */
+const sourceOf = (s) => { const [a, b] = String(s || '').split(':'); return b === undefined ? (HOME[a] === undefined ? (/_/.test(a) ? '' : a) : HOME[a]) : HOME[a] ? `${HOME[a]} (${b})` : ''; };
 /** the words he searched for, or the passage a claim stands on, lit inside the text */
 export function lit(text, words) {
   const s = el('span'), L = (Array.isArray(words) ? words : [words]).filter((w) => w && String(w).trim().length > 1).map((w) => String(w).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')); if (!L.length) { s.textContent = text; return s; }
@@ -145,7 +148,7 @@ function links(r) {
 /* ------------------------------------------------------------------ found things by where they come from, with his words lit */
 function found(r) {
   const off = new Set(r.aside || []), A = (r.items || []).filter((x) => off.has(x.id)), L = (r.items || []).filter((x) => !off.has(x.id)); if (!(r.items || []).length || !r.groups) return null; const W2 = r.words || C.asked.toLowerCase().replace(/^(?:please )?(?:search|find|look)(?: up| for| through)*\s+/, '').split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !/^(the|for|and|with|from|about|what|where|which|mail|file|note)$/.test(w)), v = pane(''); const hits = (L, v) => { const by = {}; L.forEach((x) => { (by[x.kind] = by[x.kind] || []).push(x); });
-  for (const [k, X] of Object.entries(by)) { v.append(el('p', 'k', `${kindOf(k)}${X.length > 1 ? 's' : ''}`)); const u = el('ul', 'v-hits'); X.slice(0, 6).forEach((x) => { const li = el('li'), p = el('p'); p.append(lit(x.text || '', W2)); li.append(opener(x, W2), el('small', '', [x.day && dayOf(x.day), x.path ? x.path.split('/').slice(-2, -1)[0] : x.source].filter(Boolean).join(' · ')), p); u.append(li); }); v.append(u); } return v; }; hits(L, v);
+  for (const [k, X] of Object.entries(by)) { v.append(el('p', 'k', `${kindOf(k)}${X.length > 1 ? 's' : ''}`)); const u = el('ul', 'v-hits'); X.slice(0, 6).forEach((x) => { const li = el('li'), p = el('p'); p.append(lit(x.text || '', W2)); li.append(opener(x, W2), el('small', '', [x.day && dayOf(x.day), x.path ? x.path.split('/').slice(-2, -1)[0] : sourceOf(x.source)].filter(Boolean).join(' · ')), p); u.append(li); }); v.append(u); } return v; }; hits(L, v);
   if (A.length) v.append(fold(`${plural(A.length, 'result')} from other clients, not shown inside ${r.inside}`, hits(A, el('div'))));
   const foot = [...(r.notes || []).map((n) => n.say || n), r.ms != null ? `Looked through everything in ${(Math.max(10, r.ms) / 1000).toFixed(2)} s.` : ''].filter(Boolean).join(' '); if (foot) v.append(el('p', 'sm', foot)); return v;
 }
@@ -201,10 +204,10 @@ function agendaList(r) {
 }
 
 /* ------------------------------------------------------------------ a result no view knows: its things to open, or a plain table */
-function plain(r) {
+async function plain(r) {
   const T = []; for (const [k, x] of Object.entries(r)) { if (x && typeof x === 'object' && !Array.isArray(x) && x.id && x.kind && !/^(mission)$/.test(k)) T.push(x); } const L = Object.entries(r).filter(([k, x]) => Array.isArray(x) && x.length && typeof x[0] === 'object' && !/^(notes|choices|links|history|log)$/.test(k)).sort((a, b) => b[1].length - a[1].length)[0], v = pane('');
   if (T.length) T.slice(0, 3).forEach((x) => v.append(opener({ ...x, title: x.title || x.name || x.text })));
-  if (L) { const X = L[1]; if (X[0].id && (X[0].title || X[0].name)) v.append(C.things(X.map((x) => ({ ...x, title: x.title || x.name, kind: x.kind || '' })))); else { const H = Object.keys(X[0]).filter((k) => !/^(id|key|scope|rev|at|made|source|open|room|raw)$/.test(k) && X.some((x) => x[k] != null && x[k] !== '' && typeof x[k] !== 'object')).slice(0, 4); if (H.length > 1) v.append(table(H.map((h) => kindOf(h)), X.slice(0, 12).map((x) => H.map((h) => (typeof x[h] === 'object' ? '' : typeof x[h] === 'number' && !Number.isInteger(x[h]) ? x[h].toFixed(2) : x[h] === true ? 'yes' : x[h] === false ? 'no' : x[h]))))); } }
+  if (L) { const X = L[1], name = (x) => x.title || x.name || x.subject || x.text, M = X.filter((x) => x.id && x.kind === 'memory' && x.text).slice(0, 4); if (X.every((x) => x.id && (x.kind || name(x)))) { for (const m of M) v.append(memory(m, await C.OS.get('record/' + m.id).catch(() => null))); const O = X.filter((x) => !M.includes(x)); if (O.length) v.append(C.things(O.map((x) => ({ ...x, title: String(name(x) || kindOf(x.kind)).split('\n')[0].slice(0, 90), kind: x.kind || '' })))); } else { const H = Object.keys(X[0]).filter((k) => !/^(id|key|scope|rev|at|made|source|open|room|raw)$/.test(k) && X.some((x) => x[k] != null && x[k] !== '' && typeof x[k] !== 'object')).slice(0, 4); if (H.length > 1) v.append(table(H.map((h) => kindOf(h)), X.slice(0, 12).map((x) => H.map((h) => (typeof x[h] === 'object' ? '' : typeof x[h] === 'number' && !Number.isInteger(x[h]) ? x[h].toFixed(2) : x[h] === true ? 'yes' : x[h] === false ? 'no' : x[h]))))); } }
   return v.childElementCount ? v : null;
 }
 
@@ -225,7 +228,7 @@ async function left(L) {
 }
 export async function answer(r, ctx, made) {
   C = ctx; if (!r || r.ok === false || QUIET.test(r.did || '')) return null; if ((r.did === 'remember' || r.did === 'fact_moved') && r.memory && r.memory.text) return memory(r.memory); if (r.draft && typeof r.draft === 'string' && r.draft.startsWith('draft_') && !VIEW[r.did]) { const m = await run('mail_card', { draft: r.draft }); if (m.ok !== false && m.mail && m.mail.text) { const v = mail(m); shown.set(v, { did: 'mail_card', args: { draft: r.draft } }); return v; } }
-  const f = VIEW[r.did], v = f ? await f(r) : plain(r); if (v && LIVE[r.did]) shown.set(v, { did: r.did, args: LIVE[r.did](r), was: mark(r) }); return v || (f ? plain(r) : null) || (made && made.length ? left(made) : null);
+  const f = VIEW[r.did], v = f ? await f(r) : await plain(r); if (v && LIVE[r.did]) shown.set(v, { did: r.did, args: LIVE[r.did](r), was: mark(r) }); return v || (f ? await plain(r) : null) || (made && made.length ? left(made) : null);
 }
 
 /* ------------------------------------------------------------------ any record, opened in place */
