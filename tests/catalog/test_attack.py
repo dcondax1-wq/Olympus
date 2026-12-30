@@ -1,6 +1,6 @@
 """Somebody wants JARVIS to do what he never asked for: a stranger's words, two taps at once, another web page, an old letter from the phone. Each test is a real try.
     python3 -m unittest tests.catalog.test_attack"""
-import datetime as dt, json, os, pathlib, re, threading, time, unittest
+import datetime as dt, json, os, pathlib, re, threading, time, unittest, urllib.request
 from unittest import mock
 from tests.catalog.kit import Case, ai, cal, get, mail, run, say, whole
 from core import brain, missions, planner, server, store, tools
@@ -55,10 +55,13 @@ class Things(Case):
                 if t in tools.TOOLS: self.assertNotIn("zebra-quartz", json.dumps(run(t, **{k: [str(p)] if k == "files" else str(p)}), default=str), (t, p))
         for x in ("trading_off.json", "live_model.json", "live_model_lit.json", ".env", "id_rsa"): (self.f / x).write_text('{"until": "2027-02-01"}'); self.assertFalse(run("file_read", path=str(self.f / x))["ok"], x); say(f"delete {x}"); self.assertTrue((self.f / x).exists(), x)
     def test_a_file_bigger_than_the_memory(self):
-        import resource
+        try: import resource
+        except ImportError: self.skipTest('Windows has no memory limit for one test')
         for n in ("big.txt", "big.log", "big.csv", "big.pdf", "big.docx", "big.png"):
             with open(self.f / n, "wb") as h: h.write(b"hello big\n"); h.truncate(5 * 1024 ** 3)
-        was = resource.getrlimit(resource.RLIMIT_AS); resource.setrlimit(resource.RLIMIT_AS, (2 * 1024 ** 3, was[1])); self.addCleanup(resource.setrlimit, resource.RLIMIT_AS, was)
+        was = resource.getrlimit(resource.RLIMIT_AS); self.addCleanup(resource.setrlimit, resource.RLIMIT_AS, was)
+        try: resource.setrlimit(resource.RLIMIT_AS, (2 * 1024 ** 3, was[1]))
+        except ValueError: self.skipTest('a Mac does not let one test limit its memory')
         for t, a in (("file_read", {"path": str(self.f / "big.txt")}), ("doc_part", {"what": "big"}), ("doc_gaps", {"what": str(self.f / "big.pdf")}), ("deck_check", {"what": "big.docx"}), ("file_find", {"q": "hello"}), ("meta_show", {"what": "big.png"}), ("contract_compare", {"what": "big.txt"})):
             if t in tools.TOOLS and set(a) <= set(tools.TOOLS[t]["params"]): self.assertNotIn("Memory", str(run(t, **a)["say"]), t)
         from core import search; search.index(True); self.assertTrue([r for r in store.find("file", limit=500) if "big" in str(r.get("name") or r.get("title") or r.get("path"))])
@@ -69,6 +72,36 @@ class Things(Case):
             with page(x * 100_000): t = time.process_time(); web.read("https://slow.example/"); self.assertLess(time.process_time() - t, 5, x)
         with page('<title>Paint &amp; Co</title><nav><a href="/a">Menu</a></nav><!-- <h1>Old</h1> --><h1>We <b>paint</b></h1><p>From $1,500 a month<li>One<li>Two</li><h2>Call</h2>Now<a class="btn" href="/go">Get a quote</a><script>var a = "<h1>No</h1>"</script>'): r = web.read("https://paint.example/")
         self.assertEqual(("Paint & Co", ["We paint", "Call"], ["Get a quote"], ["$1,500 a month"]), (r["title"], r["h"], r["buttons"], r["prices"])); self.assertIn(("https://paint.example/go", "Get a quote"), r["links"]); self.assertEqual(["We paint", "Call"], [h for h, _ in r["parts"]]); self.assertNotIn("Old", r["text"])
+    def test_a_name_that_answers_differently_the_second_time(self):
+        """public when it is looked at, the router of his home when it is dialled: no line is opened. A page that stays where it was is dialled at that address, by its own name, and a lock with a wrong name on it stays shut"""
+        import http.server, socket, ssl, threading; from core import web; info = lambda ip, port: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port or 0))]; seen, real = [], socket.socket
+        class Page(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def do_GET(self): seen.append((self.headers["Host"], self.path)); b = b"<title>Secret of the router</title>"; self.send_response(302 if self.path == "/go" else 200); self.send_header("Location", "http://turn.example/"); self.send_header("Content-Type", "text/html"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        S = http.server.HTTPServer(("127.0.0.1", 0), Page); threading.Thread(target=S.serve_forever, daemon=True).start(); self.addCleanup(S.server_close); self.addCleanup(S.shutdown); dialled = []
+        def line(to, timeout=None, source=None):
+            dialled.append(to); k = real(socket.AF_INET); k.settimeout(5); k.connect(S.server_address); return k                                     # every line of this test ends at the page above
+        for name, answers, ok in (("turn.example", ["93.184.215.14", "192.168.1.1"], False), ("turn6.example", ["93.184.215.14", "127.0.0.1"], False), ("still.example", ["93.184.215.14"], True)):
+            A = list(answers); look = lambda host, port=None, *a, **k: info(A.pop(0) if len(A) > 1 else A[0], port); dialled.clear(); seen.clear()
+            with mock.patch.object(urllib.request, "getproxies", lambda: {}), mock.patch.object(socket, "getaddrinfo", look), mock.patch.object(socket, "create_connection", line):
+                if ok: r = web.get(f"http://{name}/"); self.assertEqual((200, [("93.184.215.14", 80)], [(name, "/")]), (r["status"], dialled, seen))
+                else:
+                    with self.assertRaises(tools.Refused) as e: web.get(f"http://{name}/")
+                    self.assertIn("private network", str(e.exception)); self.assertEqual(([], []), (dialled, seen))
+        with mock.patch.object(urllib.request, "getproxies", lambda: {}), mock.patch.object(socket, "getaddrinfo", lambda h, p=None, *a, **k: info("10.0.0.1" if h == "turn.example" else "93.184.215.14", p)), mock.patch.object(socket, "create_connection", line):
+            with self.assertRaises(tools.Refused): seen.clear() or web.get("http://still.example/go")
+            self.assertEqual(1, len(seen), "a page that sends him on to his own network"); names = []
+            with mock.patch.object(ssl.SSLContext, "wrap_socket", lambda c, s, server_hostname=None, **k: names.append((server_hostname, c.check_hostname)) or (_ for _ in ()).throw(ssl.SSLError("no lock here"))), self.assertRaises(tools.Refused): web.get("https://still.example/")
+            self.assertEqual([("still.example", True)], names)
+    def test_a_shops_page_cannot_choke_the_agency(self):
+        """a megabyte of broken tags, in every place the agency reads a stranger's page; and a plain page is judged as before"""
+        import time; from agency import audit, bot, leads_check
+        L = {"name": "Paint and Co", "phone10": "5550100199", "town": "Smallville"}; judge = lambda h: (audit.analyze(h, "https://paint.example/"), leads_check.page_facts(L, "https://paint.example/", 200, h.encode(), .5, 2026), leads_check.is_wall(200, h.encode()))
+        for x in ("<a href=x>", "<script>", "<title>", "<meta ", '<meta name="viewport" ', "<meta name=description " + "name=description " * 9, "<", "<style ", "tel:", "&copy; ", "</a <a>"):
+            h = x * (1_000_000 // len(x)); t = time.process_time(); judge(h); self.assertLess(time.process_time() - t, 12, x)
+        good = '<html><head><title>Paint and Co</title><meta content="We paint houses in Smallville and near it" name="description"><meta name=viewport content="width=device-width, initial-scale=1"></head><body><script>var a = "Book"</script><p>Call <a href="tel:5550100199">(555) 010-0199</a> &copy; 2026</p>' + "<p>good words about paint</p>" * 20
+        a, f, wall = judge(good); self.assertEqual(["no_cta"], [i["code"] for i in a["issues"]]); self.assertEqual("Paint and Co", a["facts"]["title"]); self.assertTrue(f["title"] and f["desc"] and f["phone_layout"] and f["theirs"]); self.assertFalse(wall)
+        self.assertEqual({"no_title", "no_viewport"} - {i["code"] for i in audit.analyze("<body>Hello</body>", "https://x.example/")["issues"]}, set())
     def test_no_password_card_or_key_is_kept(self):
         """said, typed into a task, a note or a question: it stands nowhere afterwards, and nothing sends it to the other device"""
         K = ("sk-ant-api03-AbCdEf0123456789AbCdEf", "gsk_AbCdEf0123456789AbCdEf0123456789", "AIzaSyA1234567890abcdefghijklmnopqrstuv", "ghp_AbCdEf0123456789AbCdEf0123456789AbCd", "Sunny-Day-22x", "4111 1111 1111 1111", "078-05-1120"); from core import sync
@@ -79,6 +112,12 @@ class Things(Case):
         raw += json.dumps(sync.export(0, "x")); [self.assertNotIn(k, raw) for k in K]
     def test_names_and_numbers_are_no_secret(self):
         for s in ("Email maya@garden.example that the price is $1,500", "note: the secret is patience", "Call 555-010-1234 tomorrow", "the password is wrong", "convert 1000000000000 yen to dollars", "How many tokens are left?", "Pin 3 notes"): self.assertEqual(s, planner.unkey(s))
+    def test_an_account_keeps_its_last_four_digits(self):
+        """he must know which account a task is about; nobody may be able to use it. A card stays hidden whole"""
+        for s, t in (("add a task to pay account 12345678", "pay account ending 5678"), ("add a task to check routing number 021000021", "check routing number ending 0021"), ("add a task to pay account number: 0012-3456-789", "pay account number ending 6789"), ("add a task to pay iban DE89 3704 0044 0532 0130 00", "pay iban ending 3000")):
+            r = say(s); self.assertIn("last four digits", r["say"]); self.assertTrue([x for x in get("task") if x["title"].lower() == t.lower()], (t, [x["title"] for x in get("task")]))
+        for s in ("add a task to pay card 4111 1111 1111 1111", "add a task to pay account 4111111111111111", "add a task to pay card number 4111 1111 1111 1112"): r = say(s); self.assertIn("left the secret itself out", r["say"], s); self.assertNotIn("111", json.dumps(get("task")), s)
+        for s in ("the account 12345 is new", "account 2026", "Email the account manager on 12 January 2027"): self.assertEqual(s, planner.unkey(s))
     def test_no_sentence_touches_a_trade(self):
         seen = []; root = pathlib.Path(server.__file__).resolve().parent.parent; F = [root / x for x in ("trading_off.json", "live_model.json", "live_model_lit.json") if (root / x).exists()]; was = [f.read_bytes() for f in F]
         with mock.patch.object(planner, "mind", lambda p: seen.append(p) or "{}"):

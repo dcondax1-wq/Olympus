@@ -59,6 +59,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+from agency import audit as A  # noqa: E402 - the tag helpers that cannot be choked by a page
 from agency import focus as F  # noqa: E402 - one trade near home (agency/focus.json)
 
 VERSION = "1.1"
@@ -574,12 +575,10 @@ def site_facts(final_url: str, status: int, body: bytes, secs: float, now_year: 
                        "heavy page": "a heavy page (slow on a phone)",
                        "old code": "old code (jQuery 1, Flash or frames)"}.get(w, w))
     seo = 0
-    title = re.search(r"<title[^>]*>(.*?)</title>", low, re.S)
-    if not title or len(re.sub(r"\s+", " ", title.group(1)).strip()) < 4:
+    if len(re.sub(r"\s+", " ", (A.pairs(low, "title") or [""])[0]).strip()) < 4:
         seo += 2
         issues.append("no page title for Google")
-    if not re.search(r"<meta[^>]+name=[\"']?description[\"']?[^>]+content=[\"'][^\"']{20,}", low) and \
-            not re.search(r"<meta[^>]+content=[\"'][^\"']{20,}[\"'][^>]+name=[\"']?description", low):
+    if len(A.meta(low, "description") or "") < 20:
         seo += 1
         issues.append("no description for Google")
     if not re.search(r"<h1[\s>]", low):
@@ -772,9 +771,9 @@ def verify_guess(L: dict, today: dt.date, get=_get_page, robots=_robots_ok) -> d
             if PARKED_RX.search(text):
                 break
             low = text.lower()
-            title = re.search(r"<title[^>]*>(.*?)</title>", low, re.S)
-            named = bool(title) and len(name_key(L["name"])) >= 6 and name_key(L["name"]) in name_key(title.group(1))
-            if L["phone10"] and L["phone10"] in page_phones(re.sub(r"<[^>]+>", " ", text) + " " + " ".join(re.findall(r'tel:([^"\'>]+)', text))):
+            title = (A.pairs(low, "title") or [""])[0]
+            named = bool(title) and len(name_key(L["name"])) >= 6 and name_key(L["name"]) in name_key(title)
+            if L["phone10"] and L["phone10"] in page_phones(A.bare(text) + " " + " ".join(re.findall(r'tel:([^"\'>]+)', text))):
                 how = "their phone number is on the page"
             elif named and L["town"] and L["town"].lower() in low:
                 how = "their name and town are on the page"
