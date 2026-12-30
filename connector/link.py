@@ -6,7 +6,9 @@ What GPT returns is an opinion: nothing here runs it. Owner commands: python3 co
 import contextvars, functools, hashlib, json, os, pathlib, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
-from core import context, store
+from core import store
+try: from core import context      # the whole Olympus is here: a question belongs to the client he works on
+except ImportError: context = None      # the small install of the link alone
 from core.tools import Refused
 
 VERSION, CODEX_VERSION = 1, "0.180.0"                    # the isolation below was attacked and held on exactly this Codex version: another one is refused
@@ -213,7 +215,7 @@ def sweep():
 def run(tool, args, via="core"):
     if store.meta("stop") or store.meta("gpt_off"): raise Refused("The GPT link is switched off.", "stopped")
     if tool == "review_work" and not (args.get("draft") or "").strip(): raise Refused("review_work needs the draft to review.", "bad_input")
-    way, req = route(), build(tool, args); who = (context.project() or {}).get("client") or ""; mark = hashlib.sha256(json.dumps([way, req, args.get("reference"), *([who] if who else [])], sort_keys=True).encode()).hexdigest()[:24]          # one client's saved answer is never another client's
+    way, req = route(), build(tool, args); who = (context and context.project() or {}).get("client") or ""; mark = hashlib.sha256(json.dumps([way, req, args.get("reference"), *([who] if who else [])], sort_keys=True).encode()).hexdigest()[:24]          # one client's saved answer is never another client's
     job = args.get("job_id") or f"job-{mark[:10]}"; key = f"{job}:{mark}"; scope = "test" if way == "mock" else "real"; ref = args.get("reference") or secrets.token_hex(5)
     sweep()
     with store.db():                                     # look and claim in one step: two callers can never both send it
