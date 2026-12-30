@@ -11,7 +11,7 @@
   "patch": "friday/patches/book_own_fills.patch",
   "test": "friday/patches/test_book_own_fills.py",
   "experiment": "booking: own fills",
-  "unresolved": ["Why the 50K paid 14 points more than the 25K on the same signal: the send and answer times of that order are only in the PC's log.", "Exit fills are not in the public trade file, so 13 older results are estimates (own entry, exit at the stop)."],
+  "unresolved": ["Why the 50K paid 14 points more than the 25K on the same signal: the send and answer times of that order are only in the PC's log.", "Exit fills are not in the public trade file, so the other results in the list are estimates (own entry, exit at the stop)."],
   "next": "Land the patch on the PC after hours and flat; then compare the first five trades with NinjaTrader's own list."
  },
  "page_wrong": {
@@ -48,6 +48,7 @@
   "next": "When the PC is back, read its Windows and bot logs from 03:55 to 04:15 ET on Dec 22 and Dec 28 before anything else."
  },
  "keep_alive": {
+  "urgent": true,
   "title": "The 7-day clocks stand on a word, not on a record",
   "layer": "operations",
   "first_wrong": "The hand trades of Dec 28 were made while the PC was silent, so no fill of them reached us. Our clock moved to Jan 4 on the owner's word.",

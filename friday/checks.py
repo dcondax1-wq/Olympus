@@ -21,7 +21,7 @@ class Ctx:
     def __init__(self, events, now, env, cfg): self.ev, self.now, self.env, self.cfg = events, now, env, {**LIMITS, **(cfg or {})}; self.book = B.book(events); self.layer = self.check = ""
     def of(self, *types): return [e for e in self.ev if e["type"] in types]
     def find(self, key, say, ev=(), level="bad", money=None, fix="", **more):
-        ev = list(ev); return dict(check=self.check, case=more.pop("case", self.check), layer=self.layer, level=level, env=self.env, key=f"{self.env}:{self.check}:{key}", say=say, usd=None if money is None else round(money, 2), fix=fix, evidence=[eid(e) for e in ev][:40],
+        ev = list(ev); return dict(check=self.check, case=more.pop("case", self.check), layer=self.layer, level=level, env=self.env, key=f"{self.env}:{self.check}:{key}", say=venues.plain(say), usd=None if money is None else round(money, 2), fix=fix, evidence=[eid(e) for e in ev][:40],
                                    bots=sorted({e["bot"] for e in ev if e["bot"]}), accts=sorted({e["acct"] for e in ev if e["acct"]}), at=max((e["at"] for e in ev), default=self.now), **more)
     def users(self, instrument):
         """every signal and fill of the bots that read this price feed"""
@@ -133,7 +133,7 @@ def conflict(c):
         m = venues.get(e["venue"]).parse(e["instrument"])
         if not m or e["venue"] != "futures": continue
         h = held[m["group"]]; h[e["acct"]] += (1 if e["data"]["side"] == "buy" else -1) * e["data"]["qty"]
-        if any(not B.own_exit_known(t) for t in c.book["decisions"].values() if e in t["fills"]): h[e["acct"]] = 0           # no exit on record: cannot say it is still held
+        if any("close" in t and not B.own_exit_known(t) for t in c.book["decisions"].values() if e in t["fills"]): h[e["acct"]] = 0           # no exit on record: cannot say it is still held
         L, S = [a for a, n in h.items() if n > 0], [a for a, n in h.items() if n < 0]
         if L and S and (k := (m["group"], e["session"])) not in told: told.add(k); yield c.find(f"{k[0]}:{k[1]}", f"{', '.join(L)} was long and {', '.join(S)} short {m['group']} at the same time ({when(e['at'])}).", [e])
 
@@ -169,7 +169,7 @@ def slippage(c):
         for a, t in g:
             f = t["fills"][0]; n = -venues.get(t["venue"]).money(t["instrument"], 1 if f["data"]["side"] == "buy" else -1, f["data"]["qty"], base, f["data"]["price"]); o = next((e for e in t["events"] if e["type"] == "order"), None)
             why = f"The order left {o['at'] - t['decision']['at']:.0f} seconds after the signal and filled {f['at'] - o['at']:.0f} seconds later." if o else "The send and answer times are not on record, so the reason is open."
-            if n < -c.cfg["slip_usd"]: yield c.find(f"{a}:{d}", f"{a} paid ${-n:.2f} more than {'the signal asked' if want is not None else 'another account'} on {d} ({f['data']['price']:g} against {base:g}). {why}", [f, t["decision"]], "warn", money=n)
+            if n < -c.cfg["slip_usd"]: yield c.find(f"{a}:{d}", f"{a} paid ${-n:.2f} more than {'the signal asked' if want is not None else 'another account'} on {d} ({venues.px(f['data']['price'])} against {venues.px(base)}). {why}", [f, t["decision"]], "warn", money=n)
 
 
 @check("execution")
@@ -192,7 +192,7 @@ def position_gap(c):
 def too_much(c):
     """the most that was ever held at once in things that move together, on one account"""
     top = {}; H = collections.defaultdict(float)
-    known = {eid(f) for t in c.book["decisions"].values() if B.own_exit_known(t) for f in t["fills"]}; seen = set()
+    known = {eid(f) for t in c.book["decisions"].values() if B.own_exit_known(t) or "close" not in t for f in t["fills"]}; seen = set()
     for e in c.of("fill", "settle"):
         v = venues.get(e["venue"])
         if e["type"] == "settle":

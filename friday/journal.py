@@ -46,7 +46,7 @@ def add(events, scope="real"):
     out = {"new": 0, "same": 0, "corrected": 0, "late": 0, "refused": []}
     with store.db():
         have, newest = {}, {}
-        for r in load(scope): have.setdefault(r["uid"], []).append(r); newest[r["source"], r["acct"]] = max(r["at"], newest.get((r["source"], r["acct"]), 0))
+        for r in load(scope, False): have.setdefault(r["uid"], []).append(r); newest[r["source"], r["acct"]] = max(r["at"], newest.get((r["source"], r["acct"]), 0))
         for e in events:
             if isinstance(e, Exception): out["refused"].append(str(e)); continue
             m, old = _mark(e), have.get(e["uid"], [])
@@ -57,8 +57,8 @@ def add(events, scope="real"):
     return out
 
 
-def load(scope="real", current=False, **where):
-    """events in the order they happened. current=True leaves out versions that were corrected later (they stay in the record)"""
+def load(scope="real", current=True, **where):
+    """events in the order they happened. versions that were corrected later are left out; current=False shows them too"""
     rows = sorted(({**r, "at": r["when"], "by": r["who"]} for r in store.find(KIND, scope=scope, limit=10 ** 7, **where)), key=lambda r: (r["at"], r["made"]))      # the store keeps its own `at` and `by`
     if not current: return rows
     old = {r["corrects"] for r in rows if r.get("corrects")}; return [r for r in rows if r["id"] not in old]

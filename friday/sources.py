@@ -3,12 +3,13 @@ Nothing here asks the network or the PC. Accounts are the short public keys the 
 import datetime as dt, functools, hashlib, json
 from . import ROOT
 from .journal import Bad, event
+from .venues import NAMES
 
 FUNDED = {"atlas25f": ("2026-11-18", "atlas25e")}                    # the public file keeps one key for ATLAS's test account and the funded account that followed it; they are two accounts
 START = {"z50k": 50000, "z25k2": 25000, "atlas25f": 25000, "rapid25": 25000, "rapid2": 25000}
-NAMES = {"z50k": "Zlarior 50K", "z25k2": "Zlarior 25K #2", "atlas25f": "ATLAS funded 25K", "atlas25e": "ATLAS 25K test (passed Nov 17)", "rapid25": "Rapid 25K", "rapid2": "Rapid 25K #2"}
 PC_ROWS = {"zlarior": "z50k", "fresh25": "z25k2", "atlas": "atlas25f", "rapid1": "rapid25", "rapid2": "rapid2"}
 BOTS = {"z50k": "Zlarior", "z25k2": "Zlarior", "atlas25f": "ATLAS", "rapid25": "Rapids", "rapid2": "Rapids"}
+BOT = {"LIT": "Zlarior"}
 TRADES, REPORT, MISSED, LAB, CLOCK = "tools/web_public/trading/trades.json", "research/lab/last_report.json", "research/missedledger/ledger.json", "kalshilab/ledger", "research/kalshi_cloud/ledger.json"
 
 
@@ -31,7 +32,7 @@ def live_trades(root):
         if t["src"] != "live": continue
         buy = t["side"] == "LONG"; sid = f"{t['m'] or t['bot']}@{t['t']}"
         day, before = FUNDED.get(t["ak"], ("", ""))
-        k = dict(source=TRADES, env="live", acct=before if t["day"] < day else t["ak"], bot=t["bot"], strategy=t["m"] or t["bot"], instrument="MNQ", decision=sid)
+        k = dict(source=TRADES, env="live", acct=before if t["day"] < day else t["ak"], bot=BOT.get(t["bot"], t["bot"]), strategy=t["m"] or t["bot"], instrument="MNQ", decision=sid)
         try:
             yield event("decision", t["t"], side="buy" if buy else "sell", qty=t["q"], stop=t["s"], target=t.get("tg"), **k)
             yield event("fill", t["t"], by="broker", fill=t["id"] + ":in", side="buy" if buy else "sell", qty=t["q"], price=t["e"], avg=True, time_is="the signal's minute", **k)
@@ -57,7 +58,7 @@ def not_taken(root):
     lane = lambda s: next((a for w, a in (("Rapid #1", "rapid25"), ("Rapid #2", "rapid2"), ("25K #2", "z25k2"), ("50K", "z50k"), ("ATLAS 25K", "atlas25f")) if w in s), None)
     for r in _json(root, MISSED)["rows"]:
         if r["status"] != "taken" and (a := lane(r["lane"])):
-            yield event("skip", r["entry_t"], MISSED, "live", acct=a, bot=r["bot"], strategy=r["member"], instrument="MNQ", decision=f"{r['member']}@{r['entry_t']}",
+            yield event("skip", r["entry_t"], MISSED, "live", acct=a, bot=BOT.get(r["bot"], r["bot"]), strategy=r["member"], instrument="MNQ", decision=f"{r['member']}@{r['entry_t']}",
                         why=r["why"], cause=r["cause"] or r["status"], evidence=r["evidence"], would_have=r["twin_usd"])
 
 
@@ -95,7 +96,7 @@ def kalshi_clock(root):
     """the gold / silver clock on fake money (tools/kalshi_cloud.py): bets, skips and results"""
     R = _json(root, CLOCK)["rows"]
     for r in R:
-        k = dict(source=CLOCK, env="paper", venue="kalshi", acct="kalshi-clock", bot="Kalshi clock", strategy=r["leg"], decision=r.get("of") or r["key"], instrument=f"{r['ticker']}:{r['side']}" if r.get("side") else "")
+        k = dict(source=CLOCK, env="paper", venue="kalshi", acct="kalshi-clock", bot="Kalshi clock desk", strategy=r["leg"], decision=r.get("of") or r["key"], instrument=f"{r['ticker']}:{r['side']}" if r.get("side") else "")
         if r["kind"] == "bet":
             yield event("decision", r["open_t"], side="buy", qty=r["n"], entry=r["ask"], **k); yield event("fill", r["t"], by="model", fill=r["key"], side="buy", qty=r["n"], price=r["price"], fee=r["fee"], raw=r, **k)
         elif r["kind"] == "result":
@@ -124,7 +125,7 @@ def ledger_row(r, source):
     a = L.acct_key(r.get("acct"), r.get("bot"))
     if not a or L.HIDDEN.search(f"{r.get('bot')} {r.get('src')}") or not r.get("entry_t") or r.get("mode") not in ENV: return
     m = L.ATLAS_KEYS.get(r.get("strategy"), r.get("strategy") or "LIT"); res = r.get("result") if isinstance(r.get("result"), dict) else {}
-    k = dict(source=source, env=ENV[r["mode"]], acct=a, bot="ATLAS" if m != "LIT" else "LIT", strategy=m, instrument=res.get("instrument") or "MNQ", decision=f"{m}@{int(r['entry_t'])}", seen=r.get("t")); n = f"live.{a}.{int(r['entry_t'])}"
+    k = dict(source=source, env=ENV[r["mode"]], acct=a, bot="ATLAS" if m != "LIT" else "Zlarior", strategy=m, instrument=res.get("instrument") or "MNQ", decision=f"{m}@{int(r['entry_t'])}", seen=r.get("t")); n = f"live.{a}.{int(r['entry_t'])}"
     try:
         if r.get("side") in ("buy", "sell"):
             yield event("decision", r["entry_t"], side=r["side"], qty=r["qty"], stop=r.get("stop"), target=r.get("target"), entry=r.get("entry"), raw=r, **k)

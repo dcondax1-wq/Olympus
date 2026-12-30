@@ -9,7 +9,7 @@ def book(events):
     """{"positions": {(env, acct, instrument): {qty, avg, usd, fees, fills, state}}, "decisions": {(env, acct, decision): {...}}, "double": [...], "pending": [...]}
     qty is signed. usd = result after fees of what is closed. state: known | unknown (after a lost connection or a restart, until the broker says what is held)"""
     P, D, seen, double, paid = {}, {}, {}, [], {}
-    for e in sorted(events, key=lambda e: (e["at"], TURN.get(e["type"], 1))):
+    for e in sorted(events, key=lambda e: (e["at"], TURN.get(e["type"], 1), e["uid"])):
         k, d, v = (e["env"], e["acct"], e["instrument"]), e["data"], venues.get(e["venue"])
         if e["decision"]:
             t = D.setdefault((e["env"], e["acct"], e["decision"]), dict(bot=e["bot"], strategy=e["strategy"], instrument=e["instrument"], venue=e["venue"], events=[], fills=[], usd=0.0, fees=0.0, qty=0))
@@ -77,7 +77,7 @@ def own_result(t):
     lvl = {"STOP": d.get("stop"), "TARGET": d.get("target"), "BE": t["leg"]["avg"]}.get(str(c.get("reason")).upper())
     if lvl is None: return None, None, f"no exit fill on record and the way out was {c.get('reason') or 'not written down'}"
     v, i, q = venues.get(t["venue"]), t["instrument"], t["qty"]
-    return round(t["usd"] + v.money(i, 1 if q > 0 else -1, abs(q), t["leg"]["avg"], lvl) - v.fee(i, abs(q), lvl), 2), "bracket", f"its own entry fill and its {c['reason'].lower()} at {lvl:g} (the exit fill is not on record)"
+    return round(t["usd"] + v.money(i, 1 if q > 0 else -1, abs(q), t["leg"]["avg"], lvl) - v.fee(i, abs(q), lvl), 2), "bracket", f"its own entry fill and its {c['reason'].lower()} at {venues.px(lvl)} (the exit fill is not on record)"
 
 
 def own_exit_known(t): return bool(t["fills"]) and not t["qty"]

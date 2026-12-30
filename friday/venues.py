@@ -43,7 +43,9 @@ class Futures(Venue):
         from engine.sizing import LIVE_COMM
         p = self.parse(i); return q * (LIVE_COMM if p["micro"] else INSTRUMENTS[p["group"]]["mini_comm_rt"]) / 2
     def good_price(self, i, p): t = self.parse(i)["tick"]; return p > 0 and abs(p / t - round(p / t)) < 1e-6
-    def open_at(self, t): return not cme_calendar.halted(t)
+    def open_at(self, t):
+        """Sunday 18:00 to Friday 17:00 ET, closed 17:00 to 18:00 every day, and the exchange's holidays"""
+        d = dt.datetime.fromtimestamp(t, cme_calendar.ET); w, h = d.weekday(), d.hour; return h != 17 and not (w == 5 or w == 4 and h > 17 or w == 6 and h < 17) and not cme_calendar.halted(t)
 
 
 class Kalshi(Venue):
@@ -66,4 +68,9 @@ class Shares(Venue):
 for _v in (Futures, Kalshi, Shares): add(_v())
 def day(t): return cme_calendar.trading_date(int(t)).isoformat()
 def when(t): return "an unknown time" if t is None else dt.datetime.fromtimestamp(t, cme_calendar.ET).strftime("%a %b %-d %H:%M ET")
+NAMES = {"z50k": "Zlarior 50K", "z25k2": "Zlarior 25K #2", "atlas25f": "ATLAS funded 25K", "atlas25e": "ATLAS 25K test (passed Nov 17)", "rapid25": "Rapid 25K", "rapid2": "Rapid 25K #2", "kalshi-clock": "Kalshi clock paper", "kalshi-lab": "Kalshi lab paper"}
+def px(x): return f"{x:,.2f}"
+def plain(s):
+    """the short keys inside a sentence, as a person says them: z50k, MACD@1797930600"""
+    return re.sub(r"\b[\w-]+\b", lambda m: NAMES.get(m[0], m[0]), re.sub(r"([\w/ ]+?)@(\d{10})\b", lambda m: f"{m[1]} of {when(int(m[2]))}", s))
 def usd(x, sign=False): return f"{'-' if x < 0 else '+' if sign else ''}${abs(x):,.2f}"
