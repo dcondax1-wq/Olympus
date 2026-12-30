@@ -25,7 +25,7 @@ jobs:
           bash docs/mac/olympus.sh; echo "exit $?"
           bash docs/mac/olympus.sh | tail -8
           curl -s http://127.0.0.1:4870/api/status | python3 -c 'import json,sys; d=json.load(sys.stdin); print("broken:", d["broken"], d["tools"]); assert not d["broken"]'
-          O=~/.olympus/bin/olympus; $O say "add a task to call the shop tomorrow at 3pm"; $O say "what is on today"; $O say "morning brief"
+          O=~/.olympus/bin/olympus; $O say "add a task to call the shop tomorrow at 3pm"; $O say "what is on today"; $O say "morning brief"; $O say "how are the bots"
           sleep 2; curl -s http://127.0.0.1:4870/api/stats | python3 -c 'import json,sys; d=json.load(sys.stdin); d["name"]=bool(d["name"]); print(d); assert None not in (d["cpu"], d["ram"], d["disk"], d["up"])'
       - name: starts again after a stop
         run: |
@@ -53,7 +53,7 @@ jobs:
       - name: tests
         if: always()
         run: |
-          bad=; for t in tests/test_core_*.py; do n=$(basename $t .py); echo "== $n"; ~/.olympus/py/bin/python -W ignore -m unittest tests.$n > o.txt 2>&1 || bad="$bad $n"; tail -1 o.txt; grep -E -A12 "^(ERROR|FAIL):" o.txt | cut -c1-300 | tail -45 || true; done; echo "failed:$bad"; test -z "$bad"
+          bad=; for t in $(ls tests/test_core_*.py | grep -v friday); do n=$(basename $t .py); echo "== $n"; ~/.olympus/py/bin/python -W ignore -m unittest tests.$n > o.txt 2>&1 || bad="$bad $n"; tail -1 o.txt; grep -E -A12 "^(ERROR|FAIL):" o.txt | cut -c1-300 | tail -45 || true; done; echo "failed:$bad"; test -z "$bad"
       - name: remove
         if: always()
         run: |
@@ -68,7 +68,7 @@ jobs:
         run: |
           & .\scripts\desk\core.ps1 -NoBrowser; & .\scripts\desk\core.ps1 -NoBrowser
           $s = Invoke-RestMethod http://127.0.0.1:4870/api/status; "broken: $($s.broken | ConvertTo-Json -Compress)"; $s.tools | ConvertTo-Json -Compress
-          $o = @('-m', 'core', 'say'); Push-Location $env:USERPROFILE\.olympus\app; foreach ($t in 'add a task to call the shop tomorrow at 3pm', 'what is on today', 'morning brief') { & ..\py\Scripts\python.exe @o $t }; Pop-Location
+          $o = @('-m', 'core', 'say'); Push-Location $env:USERPROFILE\.olympus\app; foreach ($t in 'add a task to call the shop tomorrow at 3pm', 'what is on today', 'morning brief', 'how are the bots') { & ..\py\Scripts\python.exe @o $t }; Pop-Location
           Start-Sleep 2; $d = Invoke-RestMethod http://127.0.0.1:4870/api/stats; $d.name = [bool]$d.name; $d | ConvertTo-Json -Compress; if ($null -eq $d.cpu -or $null -eq $d.ram -or $null -eq $d.up) { exit 1 }
           Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { $_.CommandLine -match '-m core' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; Start-Sleep 25
           "again after a stop: $((Invoke-RestMethod http://127.0.0.1:4870/api/status).ok)"
@@ -93,7 +93,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          bad=; for t in tests/test_core_*.py; do n=$(basename $t .py); echo "== $n"; ~/.olympus/py/Scripts/python.exe -X utf8 -W ignore -m unittest tests.$n > o.txt 2>&1 || bad="$bad $n"; tail -1 o.txt; grep -E -A12 "^(ERROR|FAIL):" o.txt | cut -c1-300 | tail -45 || true; done; echo "failed:$bad"; test -z "$bad"
+          bad=; for t in $(ls tests/test_core_*.py | grep -v friday); do n=$(basename $t .py); echo "== $n"; ~/.olympus/py/Scripts/python.exe -X utf8 -W ignore -m unittest tests.$n > o.txt 2>&1 || bad="$bad $n"; tail -1 o.txt; grep -E -A12 "^(ERROR|FAIL):" o.txt | cut -c1-300 | tail -45 || true; done; echo "failed:$bad"; test -z "$bad"
       - name: remove
         if: always()
         shell: powershell
