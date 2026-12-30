@@ -275,6 +275,7 @@ def route(agent, text):
     if (h := tools.match(t, True)) and h[0] in WHOLE: return run(*h, agent)
     if S := shape(t): return follow(make(agent, text, S)["id"], len(S)), None
     hit = tools.match(t)
+    if hit and hit[0] in ("app_open", "room_open") and (r := (context.thing if hit[0] == "app_open" else context.alias)(next(iter(hit[1].values()), ""))): hit = ("thing_open", {"what": r["id"]})         # his own name for something
     if hit and (hit[0] not in tools.WEAK or brain.claude_ready() is not True): return run(*hit, agent)
     if not brain.ORDER.search(t) and not (WORLD.match(t) and not hit):
         P = think(t)
@@ -290,7 +291,7 @@ def say(agent, text):
     text = " ".join(str(text).split())[:4000]
     if (m := NAMES.match(text)) and tools.TOOLS: agent = m[1].lower(); text = text if len(text) - m.end() < 2 else text[m.end():]             # "Friday, how are my bots": that agent answers
     if not text: return {"ok": False, "say": "Tell me what you need.", "kind": "bad_input"}
-    out, did = route(agent, text); out.setdefault("agent", agent)
+    context.keep(words=text); out, did = route(agent, text); out.setdefault("agent", agent)
     if did or out.get("mission") or out.get("approval") or out.get("ask") or out.get("items"): context.heard(agent, text, out, did)
     else: context.keep(words=text, ask=None)
     if not context.temporary(): p = context.project(); store.put("chat", {"agent": agent, "text": store.clean(text), "say": store.clean(out.get("say", "")), "did": out.get("did"), "ok": out.get("ok"), "mission": out.get("mission") if isinstance(out.get("mission"), str) else None, "things": context.talk()["things"][:12] if did or out.get("mission") else [], "project": p and p["id"], "used": out.get("used") or []}, by=agent, client=p["client"] if p else "")

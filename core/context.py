@@ -79,10 +79,26 @@ def pointed(q, kinds=()):
     return L
 
 
+def alias(q):
+    """what he said a name means ("when I say Atlas I mean this bot"), or None. In a client's own project the client's name stays the client"""
+    ql, p = " ".join(q.lower().split()).strip(" .!?\"'"), project()
+    if p and p["client"] and any(ql in (str(c.get("company")).lower(), str(c.get("name")).lower()) for c in store.find("contact", client=p["client"], limit=50)): return None
+    return next((r for m in store.find("memory", limit=500, about="alias", subject=ql) if m.get("state", "now") == "now" and (not m.get("project") or p and m["project"] == p["id"]) and (r := store.get(m["value"])) and not r["gone"]), None)
+
+
+def thing(q):
+    """"open the costs brief": a record he names, not an app. None when nothing here has that name"""
+    kinds = [KIND[w] for w in re.findall(r"[a-z]+", q.lower()) if KIND.get(w)]; kinds = tuple(k for x in kinds for k in ((x,) if isinstance(x, str) else x)); rest = " ".join(w for w in words(q) if w not in KIND)
+    if a := alias(q): return a
+    L = [r for r in named(rest or q, kinds) if r["kind"] not in ("chat", "approval", "memory", "schedule", "watch", "saved_search", "connection")] if kinds or re.match(r"(?:the|my|this|that) ", q, re.I) else []
+    n = lambda r: words(missions.name(r)); return next((r for r in L if all(w in n(r) for w in words(rest))), None)
+
+
 def named(q, kinds):
     """records whose name, alias or other words fit, the best fit only"""
     W, ql, best = words(q), " ".join(q.lower().split()).strip(" .!?"), {}
     if not W: return []
+    if (a := alias(q)) and fits(a, kinds or ()): return [a]
     people = lambda c: words(" ".join(x.get("name", "") for x in store.find("contact", client=c, limit=20))) if c else []
     for k in kinds or (None,):
         hits = store.find(k, " ".join(W), scope="real", limit=50); found = {r["id"] for r in hits}

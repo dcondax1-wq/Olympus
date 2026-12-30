@@ -12,13 +12,17 @@ _n = lambda n, w, p="": f"{n} {w if n == 1 else p or w + 's'}"
 def scope():
     """what the search is limited to until he says otherwise -> (filters, words)"""
     s = store.meta("search.only") or {}; return ({k: v for k, v in s.items() if k in ("client", "room", "project")}, s.get("say", "")) if s else ({}, "")
+def past(new=None):
+    """his last 20 searches; in a temporary conversation only in memory"""
+    if new is not None: context.keep(searches=new) if context.temporary() else store.meta("searches", new)
+    return new if new is not None else (context.talk().get("searches") or []) if context.temporary() else store.meta("searches") or []
 def run(f, limit=30, note=True):
     """one search with its filters, remembered so he can open it again"""
     g = dict(f); only, words = scope(); g = {**only, **g}
     if g.get("who") and not isinstance(g["who"], dict): g["who"] = one("contact", g["who"], "who")
     k = g.get("kind"); g["kind"] = tuple(k.split(",")) if isinstance(k, str) and "," in k else k
     H, notes = S.search(limit=limit, **g)
-    if note: store.meta("searches", ([{"f": {**f, **({"who": g["who"]["id"]} if g.get("who") else {})}, "only": only, "say": context.talk().get("words") or f.get("q", ""), "at": time.time(), "ids": [h["id"] for h in H]}] + (store.meta("searches") or []))[:20])
+    if note: past(([{"f": {**f, **({"who": g["who"]["id"]} if g.get("who") else {})}, "only": only, "say": context.talk().get("words") or f.get("q", ""), "at": time.time(), "ids": [h["id"] for h in H]}] + past())[:20])
     return H, notes + ([f"Only {words}."] if words else []), g
 
 
@@ -36,7 +40,9 @@ def search(ctx, q="", **f):
     if isinstance(g.get("kind"), tuple): g["kind"] = ",".join(g["kind"])
     if not any(v not in (None, "") for k, v in g.items()): raise Refused("Search for what?", "which", slot="q", want="text")
     if g.get("image") is not None and g["kind"] == "file": g["q"] = ""
-    H, notes, _ = run(g); return told(H, notes, g.get("q") or raw)
+    try: H, notes, _ = run(g)
+    except Refused as e: e.more.setdefault("args", {k: v for k, v in g.items() if k != "who"} | {"q": g.get("q") or ""}); raise                    # "which Maya": the other filters stay for his answer
+    return told(H, notes, g.get("q") or raw)
 
 
 @tool("search_only", "Search only one client, one project or one room from now on", R, "write", {"what": T}, need=["what"], hear=[r"^(?:only search|search only)(?: in| for)? (?P<what>.+?)[.!]?$", r"^search (?P<what>everything) again[.!]?$"])
@@ -49,14 +55,14 @@ def search_only(ctx, what):
     elif "agency" in w: only = {"room": "agency", "say": "agency work"}
     else: p = one("project", what, "what"); only = {"client": p["client"], "say": p["title"]} if p["client"] else {"project": p["id"], "say": p["title"]}
     if only: store.meta("search.only", only); say = f"From now on I search only {only['say']}. Say search everything again to end it."
-    last = next(iter(store.meta("searches") or []), None)
+    last = next(iter(past()), None)
     if last: H, notes, _ = run({k: v for k, v in last["f"].items() if k not in ("client", "room", "project")}); return {**told(H, notes), "say": say + " " + told(H, notes)["say"], "only": only}
     return {"say": say, "items": [], "only": only}
 
 
 @tool("search_again", "Open an earlier search again, with what is true now", R, "read", {"which": T}, hear=[r"^(?:reopen|open|repeat|redo|show) (?:me )?my (?P<which>previous|last|earlier) (?:query|search)[.!]?$"])
 def search_again(ctx, which=""):
-    L = store.meta("searches") or []
+    L = past()
     if not L: raise Refused("You have not searched for anything yet.", "bad_input")
     s = L[0]; f = {**s["f"], **s["only"]}; H, notes, _ = run(f, note=False); new = [h for h in H if h["id"] not in s["ids"]]; lost = [i for i in s["ids"] if i not in [h["id"] for h in H]]; r = told(H, notes, f.get("q", ""))
     return {**r, "say": f"\"{s['say'].rstrip('.')}\" again. " + r["say"] + (f" {len(new)} new since then." if new else "") + (f" {_n(len(lost), 'earlier result')} can no longer be shown." if lost else ""), "filters": f, "gone": lost}
@@ -105,11 +111,11 @@ _copies = lambda r: sorted((x for x in store.find("file", limit=20000, same=r.ge
 def original(ctx, what=""):
     S.index(True); r = target(what); r = store.get(r["id"]) if r.get("id") else r
     if r.get("shortcut"):                                               # a shortcut whose file moved: look for the same name
-        t = pathlib.Path(r["path"]).parent / r["shortcut"]; hit = next((x for x in store.find("file", limit=20000, indexed=True) if x.get("path") == str(t)), None) or next((x for x in store.find("file", limit=20000, indexed=True) if x["title"] == t.name and not x.get("shortcut")), None)
+        t = pathlib.Path(r["path"]).parent / r["shortcut"]; was = next(iter(store.find("file", limit=1, gone=True, path=str(t))), None); same_ = was and was.get("same") and next((x for x in store.find("file", limit=20000, same=was["same"]) if not x["gone"] and not x.get("shortcut")), None); hit = same_ or next((x for x in store.find("file", limit=20000, indexed=True) if x.get("path") == str(t)), None) or next((x for x in store.find("file", limit=20000, indexed=True) if x["title"] == t.name and not x.get("shortcut")), None)
         if not hit: raise Refused(f"The shortcut points to {t.name}, and that file is not in your approved folders any more.", "failed")
         return {"say": f"{r['title']} is only a shortcut. The file moved: it is now {hit['path']}." if hit["path"] != str(t) else f"{r['title']} is a shortcut to {hit['path']}.", "items": [hit], "record": hit, "moved": hit["path"] != str(t)}
     if r["kind"] != "file": o = store.get(r["source"]) if missions.ID.fullmatch(r["source"] or "") else next((x for x in store.linked(r["id"]) if x["kind"] in ("file", "call", "thread")), None); return {"say": f"It came from {context.label(o)}." if o else f"It was written here, by {r['by']}; its source is \"{r['source'] or 'not noted'}\".", "items": [o] if o else [r]}
-    C = _copies(r); return {"say": f"The original is {C[0]['path']}." + (f" {_n(len(C) - 1, 'identical copy', 'identical copies')}: " + "; ".join(x["path"] for x in C[1:4]) + "." if len(C) > 1 else " There is no copy of it."), "items": C, "record": C[0]}
+    C = _copies(r); return {"say": f"The original is {C[0]['path']}." + (f" {_n(len(C) - 1, 'identical copy', 'identical copies')}: " + "; ".join(x["path"] for x in C[1:4]) + "." if len(C) > 1 else " There is no copy of it."), "items": C, "record": C[0], "copies": [x["path"] for x in C[1:]]}
 
 
 @tool("versions", "The different versions of a document, copies counted once", R, "read", {"q": T}, hear=[r"^(?:show|list)(?: me)? (?:the |all )?(?:unique |different |all )*(?P<q>.+?) versions[.?]?$", r"^(?:show|list)(?: me)? all (?:the )?versions of (?:the |my )?(?P<q>.+?)[.?]?$"])
@@ -124,9 +130,13 @@ def versions(ctx, q=""):
 def version_before(ctx, what=""):
     S.index(True); r = target(what); r = store.get(r["id"]); now = S.body(r); old = next((h for h in reversed(store.history(r["id"])) if S.body(h["data"]) != now), None)
     if not old: return {"say": f"{missions.name(r)} has no earlier version here: I know it as it is since {dt.date.fromtimestamp(r['made'])}." + (" Files keep their history here only from the day I first read them." if r["kind"] == "file" else ""), "found": False, "record": r}
-    text = S.body(old["data"]); a, b = set(text.split("\n")), set(now.split("\n")); return {"say": f"{missions.name(r)} before the last change, from {store.nice(dt.datetime.fromtimestamp(old['data'].get('changed') or old['at']), '%b %d, %I:%M %p')}. " + (f"It said: \"{next((l for l in text.split(chr(10)) if l not in b and l.strip()), '')[:160]}\"" if a - b else ""), "found": True, "text": text, "rev": old["rev"], "record": r, "was": [l for l in text.split("\n") if l not in b], "is": [l for l in now.split("\n") if l not in a]}
+    text = S.body(old["data"]); a, b = set(text.split("\n")), set(now.split("\n")); return {"say": f"{missions.name(r)} before the last change, from {store.nice(dt.datetime.fromtimestamp(old['data'].get('changed') or old['at']), '%b %d, %I:%M %p')}. " + (f"It said: \"{next((l for l in text.split(chr(10)) if l not in b and l.strip()), '')[:160]}\"" if a - b else ""), "found": True, "text": text, "day": dt.date.fromtimestamp(old["data"].get("changed") or old["at"]).isoformat(), "rev": old["rev"], "record": r, "was": [l for l in text.split("\n") if l not in b], "is": [l for l in now.split("\n") if l not in a]}
 
 
+WORDS = dict(zip("two three four five six seven eight nine ten eleven twelve".split(), range(2, 13)))
+def nums(text):
+    """the numbers of a sentence, also the ones written as words"""
+    return {val(x) for x in NUM.findall(text)} | {float(WORDS[w]) for w in re.findall(r"[a-z]+", text.lower()) if w in WORDS}
 NUM = re.compile(r"(?<![\w.])\$?\d[\d,]*(?:\.\d+)?%?(?![\w])")
 val = lambda s: float(re.sub(r"[$,%]", "", s))
 def cells(text):
@@ -144,17 +154,19 @@ def worked(formula, C):
 
 @tool("number_from", "Show where a number comes from", R, "read", {"number": T}, hear=[r"^(?:show|tell)(?: me)? where (?:that|this|the) (?:number|figure|amount|price)(?: (?P<number>[$\d.,%]+))? (?:came|comes) from[.?]?$", r"^where (?:does|did) (?P<number>\$?[\d.,]+%?|that number|this number|that figure) come from[.?]?$"])
 def number_from(ctx, number=""):
-    last = next(iter(store.find("chat", limit=1)), None); n = next(iter(NUM.findall(number)), None) or next((x for x in NUM.findall((last or {}).get("say", "")) if "$" in x), None) or next(iter(NUM.findall((last or {}).get("say", ""))), None)
+    last = next(iter(store.find("chat", limit=1)), None); top = next((r for x in context.talk()["things"][:1] if (r := context.record(x))), None); mine = S.body(top) if top and top["id"] not in [x.get("id") for x in (last or {}).get("things") or []][:1] else ""
+    n = next(iter(NUM.findall(number)), None) or next((x for x in NUM.findall(mine) if "$" in x), None) or next((x for x in NUM.findall((last or {}).get("say", "")) if "$" in x), None) or next(iter(NUM.findall((last or {}).get("say", ""))), None) or next(iter(NUM.findall(S.body(top) if top else "")), None)
     if not n: raise Refused("Which number? The last answer has none.", "bad_input")
-    things = [r for x in (last or {}).get("things") or context.talk()["things"] if (r := context.record(x))]; near, v = [], val(n)
-    for r in things + [store.get(h["id"]) for h in S.search(re.sub(r"[$,%]", "", n), limit=8)[0]]:
+    things = [r for x in [*context.talk()["things"], *((last or {}).get("things") or [])] if (r := context.record(x))]; things = list({r["id"]: r for r in things}.values()); near, v = [], val(n); S.index(); files = [r for r in store.find("file", limit=5000, indexed=True) if str(r.get("path", "")).endswith(".csv") and not S.hidden(r)]
+    for r in things + files + [store.get(h["id"]) for h in S.search(re.sub(r"[$,%]", "", n), limit=8)[0]]:
         for i, l in enumerate(S.body(r).split("\n"), 1):
             if v in [val(x) for x in NUM.findall(l)] and not any(x["id"] == r["id"] for x in near): near.append({"id": r["id"], "kind": r["kind"], "title": missions.name(r), "path": r.get("path"), "line": i, "text": l.strip()[:200], "client": r["client"]})
         if str(r.get("path", "")).endswith(".csv"):
             C = cells(r["text"])
             for k, c in C.items():
                 if c.startswith("=") and (w := worked(c, C))[0] is not None and abs(w[0] - v) < .005: return {"say": f"{n} is worked out in {r['title']}, cell {k}: {c[1:]} = " + " and ".join(f"{x} ({C.get(x, '')})" for x in w[1][:6]) + ".", "items": [{"id": r["id"], "kind": "file", "title": r["title"], "path": r["path"], "cell": k, "text": c}], "formula": c, "inputs": {x: C.get(x) for x in w[1]}}
-    if near: x = near[0]; return {"say": f"{n} is in {x['title']}, line {x['line']}: \"{x['text']}\".", "items": near[:6]}
+    near.sort(key=lambda x: (x["kind"] != "file", x["kind"] in ("brief", "draft", "chat")))             # a file or a call is a source; a text made here only repeats it
+    if near: x = near[0]; return {"say": f"{n} is in {x['title']}, line {x['line']}: \"{x['text']}\".", "items": near[:6], "line": x["line"], "text": x["text"]}
     from itertools import combinations
     pool = [(val(x), x, r) for r in things for x in NUM.findall(S.body(r)) if "$" in x][:14]; c = next((c for k in (2, 3, 4) for c in combinations(pool, k) if abs(sum(a for a, _, _ in c) - v) < .005), None)
     if c: return {"say": f"{n} is not written anywhere as it is; it is the sum of {' and '.join(x for _, x, _ in c)}.", "items": [c[0][2]], "formula": " + ".join(x for _, x, _ in c)}
@@ -163,14 +175,21 @@ def number_from(ctx, number=""):
 
 @tool("claim_check", "Check a claim against the original", R, "read", {"claim": T, "source": T}, hear=[r"^check (?:this|that|the) (?:claim|statement|sentence) against (?:the |its )?(?P<source>.+?)[.?]?$", r"^(?:check|is it true)(?: this| that)?:? (?P<claim>.+?) against (?P<source>.+?)[.?]?$"])
 def claim_check(ctx, claim="", source=""):
-    claim = claim or next((c["say"] for c in store.find("chat", limit=5) if c["say"]), "")
+    top = next((r for x in context.talk()["things"][:1] if (r := context.record(x))), None) if not claim else None; top = top if top and top["kind"] in ("draft", "brief", "note", "message") else None
+    claim = claim or (S.body(top).strip()[:600] if top else "") or next((c["say"] for c in store.find("chat", limit=5) if c["say"]), "")
     if not claim: raise Refused("Which claim? Paste it.", "which", slot="claim", want="text")
-    S.index(True); r = target("" if re.fullmatch(r"originals?|source|document|file|record", source.strip(), re.I) else source); r = store.get(r["id"]); P = lambda t, c=claim: S.passage({"text": t}, [[w, *(S.group(w) - {w})] for w in S.terms(re.sub(r"[$\d.,%]+", " ", c))]); now = P(S.body(r)); N = {val(x) for x in NUM.findall(claim)}; there = {val(x) for x in NUM.findall(now[0])}; words_ = max(1, len(S.terms(re.sub(r"[$\d.,%]+", " ", claim)))); base = {"id": r["id"], "kind": r["kind"], "title": missions.name(r), "line": now[1], "text": now[0]}
+    S.index(True); plain_ = re.fullmatch(r"originals?|source|document|file|record|", source.strip(), re.I)
+    if top and plain_:                                                  # the claim is a text of ours: its original is what it was made from, else the best real source about it
+        o = [x for x in [store.get(top["source"] or ""), *store.linked(top["id"])] if x and x["kind"] in ("file", "call", "thread", "decision")] or [store.get(h["id"]) for h in S.search(re.sub(r"[$\d.,%]+", " ", claim)[:200], kind=("file", "call", "thread", "decision"), client=top["client"] or None, limit=3)[0]]
+        if not o: return {"say": "I found no original that speaks about that. The claim has no support here.", "verdict": "no evidence", "items": [top]}
+        r = o[0]
+    else: r = target("" if plain_ else source)
+    r = store.get(r["id"]); P = lambda t, c=claim: S.passage({"text": t}, [[w, *(S.group(w) - {w})] for w in S.terms(re.sub(r"[$\d.,%]+", " ", c))]); now = P(S.body(r)); N = nums(claim); there = nums(now[0]); words_ = max(1, len(S.terms(re.sub(r"[$\d.,%]+", " ", claim)))); base = {"id": r["id"], "kind": r["kind"], "title": missions.name(r), "line": now[1], "text": now[0]}
     if now[2] < .4 * words_ and not (N and N & there): return {"say": f"{missions.name(r)} says nothing about that. The claim has no support there.", "verdict": "no evidence", "items": [base]}
     if not N or N <= there: return {"say": f"It holds: {missions.name(r)}, line {now[1]}, says \"{now[0]}\".", "verdict": "supported", "items": [base]}
     for h in reversed(store.history(r["id"])):
         o = P(S.body(h["data"]))
-        if N <= {val(x) for x in NUM.findall(o[0])}: return {"say": f"It was true until the original changed. Before: \"{o[0]}\". Now: \"{now[0]}\".", "verdict": "outdated", "items": [base], "before": o[0], "rev": h["rev"]}
+        if N <= nums(o[0]): return {"say": f"It was true until the original changed. Before: \"{o[0]}\". Now: \"{now[0]}\".", "verdict": "outdated", "items": [base], "before": o[0], "rev": h["rev"]}
     return {"say": f"It does not hold: {missions.name(r)}, line {now[1]}, says \"{now[0]}\".", "verdict": "conflict", "items": [base]}
 
 
@@ -187,7 +206,7 @@ def search_clean(ctx):
     gone = S.off(); bad = {r["id"] for r in [*store.find("thread", limit=20000), *store.find("file", limit=20000)] if S.hidden(r, gone)}; n = 0
     for w in store.find("saved_search", limit=200):
         if hit := set(w["seen"]) & bad: n += len(hit); store.put("saved_search", {"seen": [i for i in w["seen"] if i not in bad]}, id=w["id"], keep=False)
-    store.meta("searches", [{**s, "ids": [i for i in s["ids"] if i not in bad]} for s in store.meta("searches") or []]); t = context.talk(); context.keep(things=[x for x in t["things"] if x.get("id") not in bad], lists=[[x for x in L if x.get("id") not in bad] for L in t["lists"]])
+    past([{**s, "ids": [i for i in s["ids"] if i not in bad]} for s in past()]); t = context.talk(); context.keep(things=[x for x in t["things"] if x.get("id") not in bad], lists=[[x for x in L if x.get("id") not in bad] for L in t["lists"]])
     for i in bad:
         with store.db() as c: c.execute("DELETE FROM words WHERE id=?", (i,))
     return {"say": f"{_n(len(bad), 'result')} of disconnected places no longer show{'s' * (len(bad) == 1)} up, also not in saved searches." if bad else "Nothing from a disconnected place is left in the search.", "removed": len(bad), "saved": n}
@@ -195,9 +214,9 @@ def search_clean(ctx):
 
 @tool("search_export", "Save the results as a research packet: links, excerpts, days", R, "write", {"title": T}, hear=[r"^(?:save|export|keep) (?:these|those|the|my) (?:results|findings|hits) as (?:a |an )?(?P<title>.+?)[.!]?$"])
 def search_export(ctx, title="research packet"):
-    s = next(iter(store.meta("searches") or []), None)
+    s = next(iter(past()), None)
     if not s: raise Refused("Search for something first.", "bad_input")
     H, notes, g = run({**s["f"], **s["only"]}, note=False); all_ = [r for i in s["ids"] if (r := store.get(i))]; ok = [h for h in H if not (store.get(h["id"]) or {}).get("restricted")]; no = [r for r in all_ if S.hidden(r)]; now = dt.datetime.now()
     text = "\n".join([f"# {title[0].upper() + title[1:]}: {s['say'].rstrip('.')}", f"Saved {store.nice(now, '%A, %b %d %Y, %I:%M %p')}. {_n(len(ok), 'result')}." + (f" {_n(len(no), 'result')} left out because you may not share or open {'it' if len(no) == 1 else 'them'} here." if no else ""), ""] + [x for i, h in enumerate(ok, 1) for x in (f"## {i}. {h['title']}", f"- Where: {h['source']}" + (f", line {h['line']}" if h["line"] else ""), f"- From: {h['day']}" + (f" ({h['status']})" if h["status"] else ""), f"> {h['text']}" if h["text"] else "", "")] + notes)
     f = store.home() / "exports"; f.mkdir(exist_ok=True); p = store.free(f / f"{re.sub(r'[^a-z0-9]+', '-', (title + ' ' + s['say']).lower()).strip('-')[:60]} {now:%Y-%m-%d %H%M}.md"); p.write_text(text, encoding="utf-8")
-    d = store.put("file", {"title": p.name, "path": str(p), "made_here": True}, key=str(p), by=ctx["agent"], source="search"); return {"say": f"Saved: {p.name}, {_n(len(ok), 'result')}" + (f", {len(no)} left out" if no else "") + ".", "path": str(p), "record": d, "text": text, "left_out": [missions.name(r) if not r.get("restricted") else "a private item" for r in no]}
+    d = store.put("file", {"title": p.name, "path": str(p), "made_here": True}, key=str(p), by=ctx["agent"], source="search"); return {"say": f"Saved: {p.name}, {_n(len(ok), 'result')}" + (f", {len(no)} left out" if no else "") + "." + "".join(f" {x}" for x in notes if "private" in x), "path": str(p), "record": d, "text": text, "left_out": [missions.name(r) if not r.get("restricted") else "a private item" for r in no]}

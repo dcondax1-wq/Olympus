@@ -305,7 +305,8 @@ def brief_join(ctx, title="Brief"):
 
 @tool("exports_run", "Save the last results several times into the same folder, each under its own name", G, "write", {"count": {"type": "integer", "minimum": 2, "maximum": 5}}, hear=[r"^(?:run|make|do) (?:two|2|both) exports? (?:in|into|to) (?:the same|one) folder$"])
 def exports_run(ctx, count=2):
-    if not (store.meta("searches") or []): raise Refused("Search for something first, then I can export it.", "bad_input")
+    from .tools_search import past
+    if not past(): raise Refused("Search for something first, then I can export it.", "bad_input")
     m = missions.start(f"{count} exports", [missions.step(f"e{i}", "search_export", {"title": "research packet"}, say=f"Export {i}") for i in range(1, count + 1)], ctx["agent"], goal="Exports into one folder", source="said"); return planner.follow(m["id"], count, 8)
 
 

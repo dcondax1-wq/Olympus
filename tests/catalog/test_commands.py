@@ -10,7 +10,7 @@ def last(): return store.find("mission", limit=1)[0]
 
 
 class Commands(Case):
-    def folder(self): store.meta("roots", [str(self.w["folder"])]) ; run("folder_add", path=str(self.w["folder"]))
+    def folder(self): store.meta("folders", [str(self.w["folder"])])
     def go(self): store.meta("project_now", self.w["project"]["id"])
 
     def test_J021_normal(self):
