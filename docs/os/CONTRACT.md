@@ -8,7 +8,8 @@ store and the registry, no second database, no framework, no build step, no wrap
 | `core/store.py` | records, revisions, links, log, search, settings in `~/.olympus/core.db` | lead (frozen API) |
 | `core/tools.py` | `@tool`, input checks, levels read / write / ask, one-time approvals, stop switch | lead (frozen API) |
 | `core/missions.py` | goal -> steps -> queue, checkpoint, pause / resume / cancel, handoff, schedule, budget, morning brief | lead |
-| `core/intent.py` | words -> tool call or mission (rules first, no cost) | lead |
+| `core/tools_core.py` | tasks, notes, memory, missions, schedules, the morning brief as tools | lead |
+| `core/tools_income.py` | the income research engine | lane income |
 | `core/brain.py`, `core/tools_sim.py`, `os/jarvis-plus.js` | any open question -> Claude Code / GPT / the owner's free key on this computer; simulations; clap, voice, look at my screen | lane mind |
 | `renaissance/jarvis-reactor.*`, `jarvis/core-visual.js` | the real October reactor and background, with the computer's stats around it | lane reactor |
 | `core/server.py` | the API below + the Olympus pages on the same address, so every page can talk to the core | lead |
@@ -27,6 +28,7 @@ A **task** is `{title, status: open|doing|done, due: "2026-12-30T10:00-05:00"|""
 
 ## Tools
 One `@tool` per thing the owner could ask for, named verb-last (`focus_start`, `lead_find`, `draft_write`), any agent may call any tool. Return `{"say": "one plain sentence", ...data}`; raise `Refused("plain sentence", kind)` when it cannot. `ready=` tells the truth: a missing key, app or permission is "needs setup" with the one thing to do.
+`hear=` lists how the owner would say it (patterns, named groups = inputs): that is how a sentence reaches your tool, in any of the three agents; nobody edits a central word list. Test yours with `tools.match("focus for 25 minutes")`.
 Sending, posting, paying, signing, trading, arming a bot and deleting for good are **not tools**. Drafts and queues end at "ready for you". No shell tool, no free path: fixed commands, folders the owner approved, `subprocess` with a list, never `shell=True`.
 
 ## API (JSON, same address only, header `X-Olympus: <token of this start>` on every POST)
