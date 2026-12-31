@@ -64,7 +64,7 @@ const lead = btn('jlt-in', 'Have a real talk with JARVIS', () => setup()); hint.
 const WORD = { opening: 'One moment', listening: 'Listening', hearing: 'I hear you', thinking: 'Thinking', speaking: 'Speaking' };
 let talk = null, loading = null, now = 'off', shown = false, frame = null, notesOpen = false, back = 0;
 
-const load = () => (loading = loading || import('../jarvis/live/talk.js?v=3').then((m) => { talk = m.createTalk({ key, on, show, open: openPage, read, pages: () => PAGES, card: (t) => (heap ? heap.hear(t) : '') }); talk.m = m; return talk; }, () => { loading = null; return null; }));
+const load = () => (loading = loading || import('../jarvis/live/talk.js?v=4').then((m) => { talk = m.createTalk({ key, on, show, open: openPage, read, pages: () => PAGES, card: (t) => (heap ? heap.hear(t) : '') }); talk.m = m; return talk; }, () => { loading = null; return null; }));
 const PAGES = [['Trading', 'trading.html', 'summit nq'], ['Planner', 'planner.html', 'week calendar tasks'], ['Accounts', 'accounts.html', 'evals mffu balance'], ['Money', 'money.html', 'bills'], ['Home', 'index.html', 'start']].map(([name, h, also]) => ({ name, also, href: new URL(h, location.href).href }));
 function paint() {
   const live = now !== 'off'; if (live !== shown) { shown = live; box.hidden = !live; if (live) R.dataset.jt = '1'; else delete R.dataset.jt; mic.setAttribute('aria-pressed', live ? 'true' : 'false'); mic.setAttribute('aria-label', live ? 'End the talk' : 'Talk to JARVIS'); if (H()) H().talk = live; tell('talk', { on: live, live }); if (live) { youT.textContent = meT.textContent = ''; R.dataset.jt = '1'; } else { shutFrame(); } }

@@ -148,7 +148,7 @@ export function mount(room, OS) {
   // THE READER (jarvis/meaning-wish.js): loose wording -> the plain sentence he already knows; several jobs in one line, done in his order; "no, I meant ..." is kept on this device
   const reader = import('../../jarvis/meaning-wish.js?v=3').then(async (m) => { const S = m.createWish({ smart: () => !!((J.status() || {}).smart || {}).active, embed: () => window.JARVIS_EMBED || null, can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
   // what may not wait (danger, orders out of a page) and what needs no guessing (sums, "half of that", "the other one"): jarvis/plain.js
-  const plainly = import('../../jarvis/plain.js?v=1').then((m) => m.createPlain({ smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
+  const plainly = import('../../jarvis/plain.js?v=2').then((m) => m.createPlain({ smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
   let rest = null; const nobody = (r) => LOST(r) || !!(emptyEar && emptyEar(r)); let emptyEar = null; import('../../jarvis/ear.js?v=2').then((m) => { emptyEar = m.EMPTY; }).catch(() => {});
   const heardBy = async (t, r) => { const T = await thread, E = await hearing, F = await firstEar, K = await work; if (T) T.note(t, r); if (E) E.note(t, r); if (K) K.note(t, r); if (F) F.note(t, r); if (J.heard) J.heard(t, r, ''); return r; };
   /** jobs one after another; a "yes or no?" holds the rest until he answered it */
@@ -165,7 +165,7 @@ export function mount(room, OS) {
   }
   J.ask = async (t, op) => {
     const P0 = op && op.images && op.images.length ? null : await plainly, p0 = P0 && P0.first(t);
-    if (p0 && p0.urgent) { rest = null; held = null; return shape({ ...p0, private: true }); }          // at once: nothing is loaded, asked or looked up first
+    if (p0 && p0.urgent) { rest = null; held = null; return { ...shape({ ...p0, sources: [], private: true }), links: p0.sources.map((s) => ({ href: s.url, label: s.title })) }; }          // at once: nothing is loaded, asked or looked up first
     if (p0 && p0.text && !(op && op.exact)) { const r = await heardBy(t, { say: p0.text, src: 'ear', from: 'This phone', links: [], private: true, ...p0 }); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return r; }
     const r0 = await asked(p0 && p0.to && !(op && op.exact) ? p0.to : t, op); if (P0 && nobody(r0) && !(J.refuses && J.refuses(t))) { const x = P0.after(t); if (x && x.text) { const r = await heardBy(t, { say: x.text, src: 'ear', from: 'This phone', links: [], private: true, ...x }); P0.note(t, r); return r; } if (x && x.to) { const r = await asked(x.to, op); P0.note(t, r); return r; } }
     if (P0) P0.note(t, r0); return r0;

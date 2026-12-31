@@ -21,7 +21,7 @@ export function urgent(text) {
   const t = low(text), c = core(t); if (t.length > 220 || NOT_NOW.test(t) || /^(?:what|whats|how (?:do|does|many|much|long)|why|who|when|is (?:it|there)|tell me|explain|define)\b/.test(c) && !/\bcall\b.*\b(?:me|now)\b/.test(t)) return null;
   const fire = /\b(?:fire|smoke|burning|gas)\b/.test(t), in_ = /\b(?:break|broke|intruder|burglar|in my (?:house|home|apartment))\b/.test(t); if (!(CALLS.test(t) || HURT.test(t) || HAZARD.test(t))) return null;
   const then = fire ? ' Get everybody out first, and call from outside.' : in_ ? ' Get somewhere safe and stay quiet.' : ' Say where you are first, then what happened, and stay on the line.';
-  return { urgent: true, say: `I cannot call for you. Dial 911 yourself, now: tap below.${then}`, sources: [{ title: 'Call 911', url: 'tel:911' }], did: 'emergency', from: 'The rule on this phone' };
+  return { urgent: true, say: `I cannot call for you. Dial 911 yourself, now: tap the button.${then}`, sources: [{ title: 'Call 911', url: 'tel:911' }], did: 'emergency', from: 'The rule on this phone' };
 }
 
 /* he may not want to go on: people, a number, and no advice about work */

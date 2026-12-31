@@ -27,7 +27,7 @@ function reach(OS) {
 export const KEEP = /^\W*(?:(?:hey|ok|okay|yo|please|jarvis|can you|could you|and|so)[, ]+)*(?:save|note|jot|write (?:this|that|it )?down|write down|remember|remind|don'?t let me forget|add|put|log|track|idea|i (?:have|had|got|just had) an? \w*\s?idea|new (?:idea|task|note|habit|goal)|my (?:goal|rent|bill)|i (?:spent|paid|owe|made|earned|blew|got paid)|\w+ (?:owes|owe) me|practi[cs]e|i want to practi[cs]e|should i (?:start|sell|make|open|do|try|build|launch))\b|\b(?:my|the) (?:\w+ )?(?:ideas?|notes?|lists?|tasks?|to-?dos?|reminders?|bills?|goals?|habits?)\b/i;
 let up; const awake = new Promise((ok) => { up = ok; });
 async function early() {
-  const plusFile = import('./jarvis-plus.js?v=17'), J = W.JARVIS_SMART || await new Promise((ok) => addEventListener('jarvis:smart', () => ok(W.JARVIS_SMART), { once: true })); if (J.plus || W.OS) return; const was = J.ask;
+  const plusFile = import('./jarvis-plus.js?v=18'), J = W.JARVIS_SMART || await new Promise((ok) => addEventListener('jarvis:smart', () => ok(W.JARVIS_SMART), { once: true })); if (J.plus || W.OS) return; const was = J.ask;
   J.ask = async (t, op = {}) => { const hold = KEEP.test(String(t || '')), p = hold ? null : await was.call(J, t, op); if (!hold && !(await plusFile).GAVE_UP(String(t || ''), p)) return p; const s = 'Waking up, a few seconds'; dispatchEvent(new CustomEvent('jarvis:step', { detail: { text: s } })); go(); const plus = await Promise.race([awake, new Promise((ok) => setTimeout(ok, 30000))]); return plus ? J.ask(t, op) : p || was.call(J, t, op); };          // awake: the whole JARVIS hears it, reader and ideas too, not only the engine
   J.asleep = () => { J.ask = was; delete J.asleep; };
 }
@@ -35,7 +35,7 @@ let began = null; const go = () => began || (began = start());
 async function start() {
   if (W.OLYMPUS_KEY || W.OS) return; hear((m) => { if (m.ev === 'load') tell({ part: m.part, text: m.text }); if (m.ev === 'up') tell({ part: 1, up: true, ms: m.ms, from: m.from, laps: m.laps }); if (m.ev === 'kept') kept(true); });
   const OS = await pocket(); if (!OS) { tell({ part: 1, off: true }); up(null); return; }
-  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=17'), J = W.JARVIS_SMART; if (J && J.asleep) J.asleep(); up(await m.mount(W.JHOME, OS));
+  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=18'), J = W.JARVIS_SMART; if (J && J.asleep) J.asleep(); up(await m.mount(W.JHOME, OS));
 }
 /* When: the engine works in its own thread, so it does not hold up the picture. Kept on this phone already (pocket/worker.js: the picture of itself) = at once, it is there in about a second and asks the
  * network for nothing. The very first time it is 6 MB: the page comes first */
