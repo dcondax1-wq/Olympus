@@ -12,6 +12,7 @@
 // Rules it never breaks: no trade, no size, no start script, no phrase (now.js safe() reads every line); numbers only from the data; everything out of his Planner, his
 // bills and his memory is marked private and never leaves the phone. Plain ES2020, no DOM. Test: tests/test_n1230_notice.mjs (a year of invented days).
 import { safe, sentences, createNow, dayName } from './now.js?v=11';
+import { workOf, goalsOf } from './learn.js?v=1';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), arr = (x) => (Array.isArray(x) ? x : []), obj = (x) => (isObj(x) ? x : {}), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const pad = (n) => String(n).padStart(2, '0');
@@ -226,16 +227,18 @@ export function createNotice(o0) {
     D.dates = arr(obj(per).dates).filter((x) => isObj(x) && okDay(x.date)).map((x) => ({ name: String(x.name).slice(0, 60), date: x.date, kind: x.kind, yearly: x.yearly === true || /birthday/i.test(`${x.kind} ${x.name}`) }));
     const M = arr(obj(rd('jarvis.memory.v1')).items).filter((x) => isObj(x) && x.text); D.memory = M; D.promises = M.filter((x) => x.kind === 'promise' && !x.done).map((x) => ({ id: x.id, text: shortDay(x), due: x.due, who: x.who || '', dir: x.dir || 'out', t: x.t }));
     for (const x of M) { if (x.kind === 'decision' && x.t) (D.past = arr(D.past)).push({ day: localDay(x.t), text: x.text, kind: 'decision' }); const bd = birthday(x.text); if (bd && !D.dates.some((y) => low(y.name).includes(low(bd.name)))) D.dates.push({ ...bd, kind: 'Birthday', yearly: true, told: true }); }
-    D.payday = paydayOf(M, today); D.leads = leadsOf(rd('agency.crm.v1'), leads); return D;
+    // what he told in passing counts where the Planner says nothing: his work hours and his goals
+    const job = workOf(M); if (job && P && !Object.values(D.workDays).some((l) => l.length)) { for (const d of Object.keys(D.workDays)) if (job.days.includes(dow(d))) D.workDays[d] = [[job.a, job.b]]; D.shift = D.workDays[today]; D.shiftTomorrow = D.workDays[tm] || []; D.atWork = D.shift.some(([a, b]) => min >= a && min < b); const off = (l, w) => l.flatMap(([a, b]) => (w.length ? [[a, Math.min(b, w[0][0])], [Math.max(a, w[0][1]), b]] : [[a, b]])).filter(([a, b]) => b - a >= 5); D.freeToday = off(D.freeToday, D.shift); D.freeTomorrow = off(D.freeTomorrow, D.shiftTomorrow); }
+    if (!arr(D.goals).some((g) => !g.done)) D.goals = arr(D.goals).concat(goalsOf(M)); D.payday = paydayOf(M, today); D.leads = leadsOf(rd('agency.crm.v1'), leads); return D;
   }
-  const state = () => { const s = obj(rd(KEY)); return { v: 1, said: obj(s.said), mute: obj(s.mute), later: obj(s.later), lead: obj(s.lead), day: obj(s.day), push: obj(s.push), seen: num(s.seen) || 0 }; };
+  const state = () => { const s = obj(rd(KEY)); return { v: 1, said: obj(s.said), mute: obj(s.mute), later: obj(s.later), lead: obj(s.lead), day: obj(s.day), push: obj(s.push), last: obj(s.last), seen: num(s.seen) || 0 }; };
   function save(s) { const t = localDay(nowMs()); for (const k of Object.keys(s.said)) if (!okDay(s.said[k].d) || between(s.said[k].d, t) > 400) delete s.said[k]; for (const k of Object.keys(s.later)) if (!(s.later[k] > t)) delete s.later[k]; try { store().setItem(KEY, JSON.stringify(s)); return true; } catch (_) { return false; } }
   let last = [];
   async function look(opt) { const D = await data(), l = notice(D, state(), opt); if (!(opt && opt.peek)) last = l.length ? l : last; return l; }
   const kindOf = (id) => { const k = String(id || '').split(':')[0]; return KINDS[k] ? k : ''; };
   return {
     data, look, state, get last() { return last; }, world: () => world(),
-    shown(x) { const s = state(), t = localDay(nowMs()), y = isObj(x) ? x : last.find((z) => z.id === x); if (!y) return false; const had = s.said[y.id]; if (!(had && had.d === t && had.sig === y.sig)) s.day = { d: t, n: (s.day.d === t ? s.day.n || 0 : 0) + (y.level === 'must' ? 0 : 1) }; s.said[y.id] = { d: t, sig: y.sig }; return save(s); },
+    shown(x) { const s = state(), t = localDay(nowMs()), y = isObj(x) ? x : last.find((z) => z.id === x); if (!y) return false; const had = s.said[y.id]; if (!(had && had.d === t && had.sig === y.sig)) s.day = { d: t, n: (s.day.d === t ? s.day.n || 0 : 0) + (y.level === 'must' ? 0 : 1) }; s.said[y.id] = { d: t, sig: y.sig }; s.last = { id: y.id, kind: y.kind, t: nowMs(), text: y.text, why: y.why, do: y.do }; return save(s); },
     later(id) { const s = state(); s.later[id] = addDays(localDay(nowMs()), 1); return save(s); },
     mute(k) { const s = state(), x = KINDS[k] ? k : kindOf(k); if (!x) return ''; s.mute[x] = localDay(nowMs()); return save(s) ? KINDS[x].name : ''; }, unmute(k) { const s = state(); if (k) delete s.mute[KINDS[k] ? k : kindOf(k)]; else s.mute = {}; return save(s); },
     earlier(k) { const s = state(), x = KINDS[k] ? k : kindOf(k); if (!x) return 0; s.lead[x] = Math.min(5, (num(s.lead[x]) || 0) + 1); save(s); return KINDS[x].lead + s.lead[x]; },
