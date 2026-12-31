@@ -5,13 +5,13 @@ tags:
   - hub/rates
 type: "hub"
 hub: "rates"
-date: "2026-12-29"
+date: "2026-12-30"
 ---
 
 # Data hub: Rates and Fed
 
-> [!info] Curve on 2026-12-29
-> 2-year 4.85%, 10-year 5.07%, 30-year 5.46%; 2s10s 22 bp (normal); 10-year 5 bp on the week.
+> [!info] Curve on 2026-12-30
+> 2-year 4.83%, 10-year 5.06%, 30-year 5.47%; 2s10s 23 bp (normal); 10-year 4 bp on the week.
 
 > [!note] Fed: raised on 2026-12-09
 > Target 4 to 4-1/4%; next decision 2027-01-27.
@@ -20,6 +20,6 @@ date: "2026-12-29"
 > [!info] Headline
 > The yield curve is upward and steady: no big shift in what markets expect; next Fed decision Jan 27.
 
-_As of 2026-12-29T21:05:03-05:00._
+_As of 2026-12-30T21:15:26-05:00._
 
 Back to [[ZEUS Markets]] · [[ZEUS Home]]

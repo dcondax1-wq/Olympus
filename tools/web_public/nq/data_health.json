@@ -1,164 +1,15 @@
 {
  "v": 1,
  "kind": "data-health",
- "built": "2026-12-29 21:03 ET",
- "built_t": 1798596193,
- "status": "amber",
- "say": "9 amber of 15 checks. ES_15m.csv: 1 session(s) with holes.",
+ "built": "2026-12-30 21:13 ET",
+ "built_t": 1798683215,
+ "status": "red",
+ "say": "3 red, 7 amber of 15 checks. NQ_1m.csv: 2 sessions behind; 1 session(s) with holes.",
  "sessions": 30,
- "from": "2026-11-17",
- "to": "2026-12-29",
- "last_session": "2026-12-29",
+ "from": "2026-11-18",
+ "to": "2026-12-30",
+ "last_session": "2026-12-30",
  "files": [
-  {
-   "file": "ES_15m.csv",
-   "rows": 39903,
-   "tf": "15m",
-   "dups": 0,
-   "order": 0,
-   "last": "Mon Dec 28 04:00 ET",
-   "bad_ohlc": 0,
-   "missing_sessions": [],
-   "gap_sessions": 1,
-   "worst": [
-    [
-     "2026-12-28",
-     52,
-     92
-    ]
-   ],
-   "day": "2026-12-28",
-   "behind": 1,
-   "stale": false,
-   "status": "amber",
-   "say": "1 session(s) with holes"
-  },
-  {
-   "file": "ES_1d.csv",
-   "rows": 437,
-   "tf": "1d",
-   "dups": 0,
-   "order": 0,
-   "last": "2026-12-24",
-   "bad_ohlc": 0,
-   "missing_sessions": [],
-   "gap_sessions": 0,
-   "worst": [],
-   "day": "2026-12-24",
-   "behind": 2,
-   "stale": true,
-   "status": "amber",
-   "say": "2 sessions behind"
-  },
-  {
-   "file": "ES_1h.csv",
-   "rows": 9981,
-   "tf": "1h",
-   "dups": 0,
-   "order": 0,
-   "last": "Mon Dec 28 04:00 ET",
-   "bad_ohlc": 0,
-   "missing_sessions": [],
-   "gap_sessions": 1,
-   "worst": [
-    [
-     "2026-12-28",
-     13,
-     23
-    ]
-   ],
-   "day": "2026-12-28",
-   "behind": 1,
-   "stale": false,
-   "status": "amber",
-   "say": "1 session(s) with holes"
-  },
-  {
-   "file": "ES_5m.csv",
-   "rows": 119709,
-   "tf": "5m",
-   "dups": 0,
-   "order": 0,
-   "last": "Mon Dec 28 04:00 ET",
-   "bad_ohlc": 0,
-   "missing_sessions": [],
-   "gap_sessions": 1,
-   "worst": [
-    [
-     "2026-12-28",
-     156,
-     276
-    ]
-   ],
-   "day": "2026-12-28",
-   "behind": 1,
-   "stale": false,
-   "status": "amber",
-   "say": "1 session(s) with holes"
-  },
-  {
-   "file": "NQ_15m.csv",
-   "rows": 122614,
-   "tf": "15m",
-   "dups": 0,
-   "order": 0,
-   "last": "Mon Dec 28 04:15 ET",
-   "bad_ohlc": 0,
-   "missing_sessions": [],
-   "gap_sessions": 1,
-   "worst": [
-    [
-     "2026-12-28",
-     51,
-     92
-    ]
-   ],
-   "day": "2026-12-28",
-   "behind": 1,
-   "stale": false,
-   "status": "amber",
-   "say": "1 session(s) with holes"
-  },
-  {
-   "file": "NQ_1d.csv",
-   "rows": 1342,
-   "tf": "1d",
-   "dups": 0,
-   "order": 0,
-   "last": "2026-12-24",
-   "bad_ohlc": 0,
-   "missing_sessions": [],
-   "gap_sessions": 0,
-   "worst": [],
-   "day": "2026-12-24",
-   "behind": 2,
-   "stale": true,
-   "status": "amber",
-   "say": "2 sessions behind"
-  },
-  {
-   "file": "NQ_1h.csv",
-   "rows": 30666,
-   "tf": "1h",
-   "dups": 0,
-   "order": 0,
-   "last": "Mon Dec 28 05:00 ET",
-   "bad_ohlc": 0,
-   "missing_sessions": [],
-   "gap_sessions": 1,
-   "worst": [
-    [
-     "2026-12-28",
-     12,
-     23
-    ]
-   ],
-   "day": "2026-12-28",
-   "behind": 1,
-   "stale": false,
-   "status": "amber",
-   "say": "1 session(s) with holes"
-  },
   {
    "file": "NQ_1m.csv",
    "rows": 354037,
@@ -177,10 +28,10 @@
     ]
    ],
    "day": "2026-12-28",
-   "behind": 1,
-   "stale": false,
-   "status": "amber",
-   "say": "1 session(s) with holes"
+   "behind": 2,
+   "stale": true,
+   "status": "red",
+   "say": "2 sessions behind; 1 session(s) with holes"
   },
   {
    "file": "NQ_5m.csv",
@@ -200,10 +51,176 @@
     ]
    ],
    "day": "2026-12-28",
-   "behind": 1,
-   "stale": false,
+   "behind": 2,
+   "stale": true,
+   "status": "red",
+   "say": "2 sessions behind; 1 session(s) with holes"
+  },
+  {
+   "file": "VIX_1d.csv",
+   "rows": 1308,
+   "tf": "1d",
+   "dups": 0,
+   "order": 0,
+   "last": "2026-12-28",
+   "missing_sessions": [],
+   "gap_sessions": 0,
+   "worst": [],
+   "bad_ohlc": 0,
+   "day": "2026-12-28",
+   "behind": 2,
+   "stale": true,
+   "status": "red",
+   "say": "2 sessions behind"
+  },
+  {
+   "file": "ES_15m.csv",
+   "rows": 39903,
+   "tf": "15m",
+   "dups": 0,
+   "order": 0,
+   "last": "Mon Dec 28 04:00 ET",
+   "bad_ohlc": 0,
+   "missing_sessions": [],
+   "gap_sessions": 1,
+   "worst": [
+    [
+     "2026-12-28",
+     52,
+     92
+    ]
+   ],
+   "day": "2026-12-28",
+   "behind": 2,
+   "stale": true,
    "status": "amber",
-   "say": "1 session(s) with holes"
+   "say": "2 sessions behind; 1 session(s) with holes"
+  },
+  {
+   "file": "ES_1d.csv",
+   "rows": 437,
+   "tf": "1d",
+   "dups": 0,
+   "order": 0,
+   "last": "2026-12-24",
+   "bad_ohlc": 0,
+   "missing_sessions": [],
+   "gap_sessions": 0,
+   "worst": [],
+   "day": "2026-12-24",
+   "behind": 3,
+   "stale": true,
+   "status": "amber",
+   "say": "3 sessions behind"
+  },
+  {
+   "file": "ES_1h.csv",
+   "rows": 9981,
+   "tf": "1h",
+   "dups": 0,
+   "order": 0,
+   "last": "Mon Dec 28 04:00 ET",
+   "bad_ohlc": 0,
+   "missing_sessions": [],
+   "gap_sessions": 1,
+   "worst": [
+    [
+     "2026-12-28",
+     13,
+     23
+    ]
+   ],
+   "day": "2026-12-28",
+   "behind": 2,
+   "stale": true,
+   "status": "amber",
+   "say": "2 sessions behind; 1 session(s) with holes"
+  },
+  {
+   "file": "ES_5m.csv",
+   "rows": 119709,
+   "tf": "5m",
+   "dups": 0,
+   "order": 0,
+   "last": "Mon Dec 28 04:00 ET",
+   "bad_ohlc": 0,
+   "missing_sessions": [],
+   "gap_sessions": 1,
+   "worst": [
+    [
+     "2026-12-28",
+     156,
+     276
+    ]
+   ],
+   "day": "2026-12-28",
+   "behind": 2,
+   "stale": true,
+   "status": "amber",
+   "say": "2 sessions behind; 1 session(s) with holes"
+  },
+  {
+   "file": "NQ_15m.csv",
+   "rows": 122614,
+   "tf": "15m",
+   "dups": 0,
+   "order": 0,
+   "last": "Mon Dec 28 04:15 ET",
+   "bad_ohlc": 0,
+   "missing_sessions": [],
+   "gap_sessions": 1,
+   "worst": [
+    [
+     "2026-12-28",
+     51,
+     92
+    ]
+   ],
+   "day": "2026-12-28",
+   "behind": 2,
+   "stale": true,
+   "status": "amber",
+   "say": "2 sessions behind; 1 session(s) with holes"
+  },
+  {
+   "file": "NQ_1d.csv",
+   "rows": 1342,
+   "tf": "1d",
+   "dups": 0,
+   "order": 0,
+   "last": "2026-12-24",
+   "bad_ohlc": 0,
+   "missing_sessions": [],
+   "gap_sessions": 0,
+   "worst": [],
+   "day": "2026-12-24",
+   "behind": 3,
+   "stale": true,
+   "status": "amber",
+   "say": "3 sessions behind"
+  },
+  {
+   "file": "NQ_1h.csv",
+   "rows": 30666,
+   "tf": "1h",
+   "dups": 0,
+   "order": 0,
+   "last": "Mon Dec 28 05:00 ET",
+   "bad_ohlc": 0,
+   "missing_sessions": [],
+   "gap_sessions": 1,
+   "worst": [
+    [
+     "2026-12-28",
+     12,
+     23
+    ]
+   ],
+   "day": "2026-12-28",
+   "behind": 2,
+   "stale": true,
+   "status": "amber",
+   "say": "2 sessions behind; 1 session(s) with holes"
   },
   {
    "file": "CBOE_vol_1d.csv",
@@ -217,7 +234,7 @@
    "worst": [],
    "bad_ohlc": 0,
    "day": "2026-12-29",
-   "behind": 0,
+   "behind": 1,
    "stale": false,
    "status": "green",
    "say": "clean: last 30 sessions complete, no duplicates"
@@ -234,23 +251,6 @@
    "worst": [],
    "bad_ohlc": 0,
    "day": "2026-12-29",
-   "behind": 0,
-   "stale": false,
-   "status": "green",
-   "say": "clean: last 30 sessions complete, no duplicates"
-  },
-  {
-   "file": "VIX_1d.csv",
-   "rows": 1308,
-   "tf": "1d",
-   "dups": 0,
-   "order": 0,
-   "last": "2026-12-28",
-   "missing_sessions": [],
-   "gap_sessions": 0,
-   "worst": [],
-   "bad_ohlc": 0,
-   "day": "2026-12-28",
    "behind": 1,
    "stale": false,
    "status": "green",
@@ -268,7 +268,7 @@
    "worst": [],
    "bad_ohlc": 0,
    "day": "2026-12-29",
-   "behind": 0,
+   "behind": 1,
    "stale": false,
    "status": "green",
    "say": "clean: last 30 sessions complete, no duplicates"
@@ -278,10 +278,10 @@
   {
    "what": "NQ 5m vs NQ 1m resampled",
    "status": "green",
-   "n": 7711,
+   "n": 7435,
    "off": 3,
    "max_pts": 17.25,
-   "say": "7,711 common bars; 3 closes differ by more than 1 tick (largest 17.25 pts at Fri Dec 18 16:00 ET)"
+   "say": "7,435 common bars; 3 closes differ by more than 1 tick (largest 17.25 pts at Fri Dec 18 16:00 ET)"
   },
   {
    "what": "NQ 5m vs the PC's chart bars",

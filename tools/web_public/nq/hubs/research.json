@@ -1,7 +1,7 @@
 {
 "id":"research",
 "title":"Research galaxy",
-"asof":"2026-12-29T21:05 ET",
+"asof":"2026-12-30T21:15 ET",
 "headline":"347 research write-ups: 49 kept, 95 rejected, 18 still being tested. 59% of tested ideas failed the proof. this week: why our strategy tests keep losing, and what to build instead.",
 "counts":{
 "kept":49,
@@ -2367,34 +2367,6 @@
 "t":"The second strategy levels",
 "s":"Does the second strategy get better if its S/R member ignores one level on one side? 24 level + side cells, one pick rule fixed first, whole live the second strategy re-run.",
 "v":"rejected"
-},
-{
-"id":"19bfa66d",
-"d":"2026-12-23",
-"t":"S-vix",
-"s":"Five pre-registered intraday rules: VIX 1-day spike reversion, VXN-VIX gap as an opening-drive regime, low-VIX ORB, one-day VIX term-structure relief, and the first CG-1 pass sized by volatility.",
-"v":"note"
-},
-{
-"id":"78501399",
-"d":"2026-12-23",
-"t":"Foundry wave 3",
-"s":"Tested 4 new event rules, pre-registered, no tuning, costs in with wider news slippage. Result: none works.",
-"v":"note"
-},
-{
-"id":"ba842dc2",
-"d":"2026-12-23",
-"t":"Foundry wave 3",
-"s":"0 STRONG, 0 WATCH, 4 FAIL. SMT at the overnight high/low, ES-leads-NQ residual catch-up, the overnight NQ/ES gap fade as a two-leg spread, and the \"both break together\" filter on prior-day high/low breakouts all lose in.",
-"v":"note"
-},
-{
-"id":"27381658",
-"d":"2026-12-23",
-"t":"Foundry wave 4 s-london",
-"s":"Question: s-overnight's O1 made money in all four periods but was break-even over 2021-25. Do the published London-session rules, or ES confirmation, turn that into a real edge?",
-"v":"note"
 }
 ],
 "week_newest":false,

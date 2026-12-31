@@ -5,22 +5,27 @@ tags:
   - source/yields
 type: "scout"
 source: "Yields"
-facts: 16
-date: "2026-12-29"
+facts: 18
+date: "2026-12-30"
 ---
 
 # Scout: Yields
 
-> [!abstract] 16 facts kept · 1 documents read
+> [!abstract] 18 facts kept · 1 documents read
 > The Treasury's daily par yield curve: the 2-, 10- and 30-year yields and the curve's shape.
 
 ## Documents read
 
 | Document | Dated | What | From |
 |---|---|---|---|
-| UST YIELDS | [[Day 2026-12-29\|2026-12-29]] | Daily Treasury par yield curve rates · through December 29, 2026 | home.treasury.gov |
+| UST YIELDS | [[Day 2026-12-30\|2026-12-30]] | Daily Treasury par yield curve rates · through December 30, 2026 | home.treasury.gov |
 
 ## Facts, newest first
+
+### Learned [[Day 2026-12-30|2026-12-30]]
+
+- **UST YIELDS**: 10-year Treasury 5.06%, up 4 basis points on the week. _(+4 bp)_
+- **UST YIELDS**: Yield curve normal: 10-year minus 2-year is +0.23 points. _(+0.23 curve)_
 
 ### Learned [[Day 2026-12-29|2026-12-29]]
 
@@ -57,6 +62,6 @@ date: "2026-12-29"
 - **UST YIELDS**: 10-year Treasury 4.98%, up 10 basis points on the week. _(+10 bp)_
 - **UST YIELDS**: Yield curve normal: 10-year minus 2-year is +0.17 points. _(+0.17 curve)_
 - **UST YIELDS**: Rates and NQ: when the 10-year fell 5+ bp, NQ averaged -0.59% that day; when it rose 5+ bp, -0.07% (123 days). _(-0.59/-0.07)_
-- **UST YIELDS**: The 10-year has moved +88 basis points since January 2026. _(88)_
+- **UST YIELDS**: The 10-year has moved +87 basis points since January 2026. _(87)_
 
 Back to [[ZEUS Markets]] · [[ZEUS Home]]

@@ -988,7 +988,7 @@
   "lit": {
    "confidence": 0.85,
    "lessons": 3,
-   "last_learned": "2026-12-23: 7 LIT setups, 1 taken (03:05 short +0.007R). 12-23 14:15 short: stopped at step 3 (no inducement). setups li",
+   "last_learned": "2026-12-28: 3 LIT setups, 0 taken. 12-28 02:35 long: stopped at step 7 (never filled). setups like it (London, discount,",
    "testing_next": [
     "watching: LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25) vs its own average"
    ],

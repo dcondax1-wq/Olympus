@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "built_by": "tools/money/goals_build.py",
  "market": "2026 Jul-Oct-like",
  "note": "Trading is OFF until you say so (your call; the pause is set to Feb 1 and gets renewed) and Zlarior's strategy (LIT) is paused, so there are no dates here. The odds come from 1,000 runs per market (research, not a promise).",
@@ -31,7 +31,7 @@
    "eval"
   ]
  ],
- "pc": "PC: reporting",
+ "pc": "PC: silent since its last report (Dec 28 3:56 ET): the numbers above are that report, not live. Check the PC.",
  "week": [
   {
    "date": "2026-12-24",

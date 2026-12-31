@@ -1,16 +1,16 @@
 {
- "made": "2026-12-29 21:12 ET",
- "seconds": 9.3,
+ "made": "2026-12-30 21:23 ET",
+ "seconds": 9.1,
  "lines": [
   {
    "name": "Price data",
-   "level": "GREEN",
-   "text": "newest NQ bar is from Mon Dec 28, 1 trading day missing since",
+   "level": "AMBER",
+   "text": "newest NQ bar is from Mon Dec 28, 2 trading days missing since",
    "checks": [
     {
-     "level": "GREEN",
-     "text": "newest NQ bar is from Mon Dec 28, 1 trading day missing since",
-     "behind": 1
+     "level": "AMBER",
+     "text": "newest NQ bar is from Mon Dec 28, 2 trading days missing since",
+     "behind": 2
     },
     {
      "level": "GREEN",
@@ -121,7 +121,7 @@
     },
     {
      "level": "GREEN",
-     "text": "the bot health on his pages is from Tue Dec 29",
+     "text": "the bot health on his pages is from Wed Dec 30",
      "behind": 0
     }
    ]

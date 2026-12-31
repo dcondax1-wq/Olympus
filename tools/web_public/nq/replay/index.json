@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "nq-replay-index",
- "from": "2026-11-25",
+ "from": "2026-11-26",
  "to": "2026-12-28",
  "days": [
   {
@@ -201,15 +201,6 @@
    "lit_usd": 0,
    "atlas_usd": 0,
    "events": 7
-  },
-  {
-   "day": "2026-11-25",
-   "bars": 276,
-   "trades": 0,
-   "setups": 6,
-   "lit_usd": 0,
-   "atlas_usd": 0,
-   "events": 6
   }
  ]
 }

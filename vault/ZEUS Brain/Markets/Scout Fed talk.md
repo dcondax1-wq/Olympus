@@ -24,7 +24,7 @@ date: "2026-12-19"
 
 ### Learned [[Day 2026-12-19|2026-12-19]]
 
-- **FED SPEAK**: FOMC minutes of the October 27-28, 2026 meeting came out Nov 18, 2026. _(2026-11-18)_
+- **FED SPEAK**: FOMC minutes of the December 8-9, 2026 meeting came out Dec 30, 2026. _(2026-12-30)_
 - **FED SPEAK**: Bowman spoke on Dec 15, 2026: Introductory Remarks. _(https://www.federalreserve.gov/newsevents/speech/bowman20261215a.htm)_
 - **FED SPEAK**: Bowman spoke on Dec 16, 2026: Cross Currents in the U.S. Economy and Outlook for Monetary Policy. _(https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm)_
 - **FED SPEAK**: Bowman spoke on Dec 18, 2026: Opening Remarks. _(https://www.federalreserve.gov/newsevents/speech/bowman20261218a.htm)_

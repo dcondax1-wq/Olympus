@@ -31,7 +31,7 @@ _No backtest trade on these days._
 - 2027-05-19 14:00 ET · FOMC minutes (Apr meeting)
 - 2027-04-07 14:00 ET · FOMC minutes (Mar meeting)
 - 2027-02-17 14:00 ET · FOMC minutes (Jan meeting)
-- 2026-12-30 14:00 ET · FOMC minutes (Dec meeting)
+- [[Day 2026-12-30|2026-12-30]] 14:00 ET · FOMC minutes (Dec meeting)
 - [[Day 2026-11-18|2026-11-18]] 14:00 ET · FOMC minutes (Oct meeting)
 
 [[ZEUS News]] · [[Lesson news hit]] · [[Lesson news soon]] · [[ZEUS Home]]
