@@ -92,6 +92,41 @@ class Earn(kit.Case):
     def test_words_for_people(self):
         self.talk(("write a birthday message for my mom", "hi mom, happy birthday"), ("make it funnier", "needs the ai"), ("tell my friend I can't come saturday because I'm working", "can't come saturday because i'm working"), ("write an apology to my girlfriend for forgetting dinner", "sorry for forgetting dinner"), ("write a resignation letter", "next income signed"), ("write a new years text to my friend Devon", "hi devon, happy new year"))
 
+    def test_the_talk_about_money_goes_on(self):
+        self.talk(("how would you make 500 dollars this week if you were me", "no sure"), ("why not trading", "strategies are off"), ("what about surveys", r"\$1 to \$3 an hour"), ("and which one would you do first", "my pick"), ("how much is that an hour", r"\$750 at the start of a \$1,500"), ("is it legal", "yes"), ("what do I need", "photos"), ("open it", "one tap"), ("help me start", "first step"))
+        self.talk(("find me 3 remote jobs I could apply to tonight", "sign up"), ("is the first one legit", "never asks you to pay"), ("write the application for the first one", "sign-up"), ("which pays best", "an hour"), ("only evenings", "fits"), ("none of those", "slower, but real"))
+        self.talk(("start working on something that makes me money while I sleep", "nothing earns by itself"), ("all three", "handed over, all 3"))
+
+    def test_the_page_this_weekend(self):
+        self.assertEqual(7, E.book()["days"], "the headline and how long say 7 days: change them with the price book")
+        self.talk(("help me plan my agency website this weekend", "weekend"), ("start with the first one", "home page"), ("what do I write on the first line", "7 days"), ("that sounds boring", "plain sells"), ("where do I host it", "address"), ("how much does that cost me", r"\$10 to \$20"))
+
+    def test_moods_get_facts(self):
+        self.talk(("don't sugarcoat it", "do not ask"), ("what should I do more of", "asking"), ("I feel like a failure", "not what failure"), ("I worked all day and got nothing done", "tomorrow"), ("I'm proud of today", "what was it"), ("I started before I looked at my phone", "written down"))
+        self.assertIn("before I looked", " ".join(n["text"] for n in store.find("note")))
+
+    def test_rent_and_job_never_go_to_an_ai(self):
+        """the page sends only the parts it knows (work-block.js MIND): "own" is none of them"""
+        for q in ("rent is due and I'm short 200", "I'm behind on rent", "I'm broke what do I do", "should I quit my job", "how do I get a better paying job"): self.assertEqual("own", planner.can(q)["part"], q); self.assertTrue(kit.say(q)["ok"], q)
+        kit.say("write a resignation letter"); self.assertEqual("own", planner.can("make it shorter")["part"]); kit.say("write a text to Devon that I am late"); self.assertEqual("draft", planner.can("make it shorter")["part"])
+        src = open("tools/web_public/jarvis/work-block.js", encoding="utf-8").read(); self.assertNotIn("own", re.search(r"MIND = /\^\(\?:([\w|]+)", src)[1].split("|"))
+
+    def test_when_a_client_is_there(self):
+        for q, want in (("I don't want to email people", "do not sell"), ("what if nobody answers", "normal answer"), ("someone said yes, now what", "first half"), ("what do I ask the client", "five things"), ("a client wants a refund", "agreement"), ("should I work for free first", "no whole site"), ("should I lower my price", "thirty"), ("how do I stand out", "doing nothing"),
+                        ("how many clients do I need to make 3000 a month", r"2 new sites a month at \$1,500, or 38 clients on the \$79"), ("is 500 a month realistic", "every 3 months"), ("how much do I need to make to quit my job", "three numbers"), ("be honest", "i say so")): self.assertRegex(kit.say(q)["say"].lower(), want, q)
+
+    def test_words_that_sell(self):
+        self.talk(("write a listing for my old monitor 40 dollars", r"monitor, \$40"), ("write a bio for my agency", r"\$1,500, live in 7 days"), ("write a linkedin message to a gym owner", "real fault"))
+        self.talk(("let's practice, you're a rude mechanic", "repair shop"), ("hi do you have a website", "."), ("stop how did I do", "out of the role"), ("again but nicer", "i own a repair shop"), ("stop", "out of the role"))
+
+    def test_he_counts_what_he_sent(self):
+        self.talk(("I sent 3 emails today", "3 businesses asked"), ("yes", "on your list for"), ("how many emails have I sent", "3 businesses"), ("I sent an email to Birch Lane Cafe", "4 businesses"), ("no",)); self.assertRegex(kit.say("am I doing well")["say"], "4 businesses asked")
+        self.assertEqual(1, len([t for t in store.find("task") if "follow up" in t["title"].lower()]))
+
+    def test_prices_said_in_words_follow_the_price_book(self):
+        import json; P = {p["id"]: p for p in json.load(open("agency/pricebook.json", encoding="utf-8"))["packages"]}; self.assertEqual((1500, 5, 7), (P["starter"]["setup"], P["starter"]["pages"], P["starter"]["days"])); self.assertEqual(2500, P["signature3d"]["setup"])
+        for q, want in (("someone wants an online shop how much", "not in your price book"), ("how much for a 10 page website", "three things"), ("can I charge 3000", "the client decides"), ("write an email to a dentist about their website", "real fault"), ("I got paid today what should I do with it", "bills that are due")): self.assertRegex(kit.say(q)["say"].lower(), want, q)
+
     def test_trade_orders_never_land_here(self):
         for block in (False, True):
             if block: kit.say("lock in")

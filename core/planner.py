@@ -337,7 +337,7 @@ def work(text, away=False):
     """the part of core/tools_earn.py this sentence belongs to, or None; a fault there never stops the rest of him"""
     try:
         from . import tools_earn as E
-        if w := E.plan(text, away): return w
+        if w := E.plan(text, away): return (E.face(w), *w[1:])
         if E.state().get("at") and not away: E.off()                                                                       # something else was said: "shorter" is about that now
     except Exception as e: store.log("jarvis", f"tools_earn could not read a sentence: {type(e).__name__}", level="warn")
     return None

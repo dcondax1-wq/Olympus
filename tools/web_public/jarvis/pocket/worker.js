@@ -2,7 +2,7 @@
 // in:  { id, up: {keys} } | { id, method, path, body } | { keys } | { save: true }      out: { id, r } | { ev: 'up' | 'load' | 'moved', ... }
 import { loadPyodide } from './py/pyodide.mjs';
 const HERE = new URL('.', import.meta.url).href, V = new URL(import.meta.url).search, HOME = '/home/olympus';
-const PACK = { lib: '38071518', core: 'cc6ffadce8e62163', boot: '606af98db0165280' };                                  // written by tools/pocket_build.py: the pack this worker belongs to
+const PACK = { lib: '38071518', core: '85b427d77770a9f6', boot: '606af98db0165280' };                                  // written by tools/pocket_build.py: the pack this worker belongs to
 self.LINE = { get on() { return navigator.onLine !== false; } };                                                    // boot.py asks before it waits for a site (Python cannot read navigator itself here)
 let py = null, busy = false, dirty = false, saving = null, last = 0, hidden = false; const line = [], say = (m) => postMessage(m), net = self.fetch.bind(self), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const sync = (load) => new Promise((ok, no) => py.FS.syncfs(load, (e) => (e ? no(e) : ok())));

@@ -99,6 +99,7 @@ def draft(sentence, me=""):
     m = ASK.match(sentence.strip().rstrip(".!")); k = m and m["kind"].lower()
     if not m: return None
     kind = "email" if re.match(r"e-?mail|mail|letter", k) else "post" if re.match(r"post|caption|tweet", k) else "text"; who = (m["who"] or "").strip()
+    if re.fullmatch(r"(?:an?|the|some)", who, re.I): return None                 # "to a dentist about ...": nobody is named, so there is no greeting
     if re.fullmatch(r"(?:me|myself|today|tomorrow|later|it|this|that)", who, re.I) or (k == "note" and not who): return None
     if kind == "post":
         rest = tidy(re.sub(r"^\W*(?:(?:for|on) (?:my )?(?:instagram|facebook|linkedin|x|twitter|threads|page)\W*)?", "", f"{'for ' + who if who else ''}{m['rest'] or ''}", flags=re.I)); n = re.match(r"(?:that|saying(?: that)?|to say(?: that)?) (.+)$", rest, re.I)
