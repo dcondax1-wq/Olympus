@@ -1103,7 +1103,7 @@ export function createActPack(opts) {
     ring(); return up.map((x) => ({ id: x.id, text: x.label ? `${x.label}: time is up${/^Focus\b/.test(x.label) && x.dur >= 60e3 ? `. Say "log ${durWords(x.dur)} of focus${x.label.length > 6 ? ' on ' + x.label.slice(7) : ''}"` : ''}` : `Time is up: ${durWords(x.dur)}`, at: x.end, late: now - x.end > 60e3, timer: true }));
   }
   /** the page may show and ring the timers (jarvis/timer-ring.js): told on every change, in a browser only */
-  let bell = null; const seeRing = () => { if (bell || typeof window === 'undefined' || !readTimers().l.length) return; bell = import('./timer-ring.js?v=1').then((m) => m.mountRing({ timers: () => readTimers().l, timersUp: () => timersDue(nowMs()) })).catch(() => { bell = null; }); };
+  let bell = null; const seeRing = () => { if (bell || typeof window === 'undefined' || !readTimers().l.length) return; bell = import('./timer-ring.js?v=2').then((m) => m.mountRing({ timers: () => readTimers().l, timersUp: () => timersDue(nowMs()) })).catch(() => { bell = null; }); };
   function ring() { seeRing(); try { if (typeof dispatchEvent === 'function' && typeof CustomEvent === 'function') dispatchEvent(new CustomEvent('jarvis:timers')); } catch (_) { /* no window */ } }
   /** the reminders whose time came, each once; a repeating one gets its next time (same clock time across the clock change) */
   function due(at1) {

@@ -3,10 +3,10 @@
 // open: a web page cannot ring a locked iPhone, which the answer says too.
 // mountRing(pack) -> { draw, stop }. Words go in with textContent only. Test: tests/test_w26_j-act_ring.cjs (a browser)
 const D = document, el = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-const CSS = `.jring{display:flex;align-items:center;gap:12px;box-sizing:border-box;margin:0 16px;min-height:56px;padding:4px 8px 4px 20px;border-radius:28px;background:#0D1530;color:#fff;box-shadow:inset 0 0 0 1px rgba(143,211,255,.28);font:400 16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;pointer-events:auto}
-.jring[hidden]{display:none}.jring p{flex:1;min-width:0;margin:0;color:#C6D2EA;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jring b{flex:none;font-weight:600;font-size:20px;color:#fff;font-variant-numeric:tabular-nums;padding-right:12px}
-.jring .jring-b.jring-b.jring-b.jring-b{flex:none;min-width:48px;min-height:48px;padding:0 16px;border:0;border-radius:24px;background:none;color:#8FD3FF!important;font:inherit;font-weight:600!important;cursor:pointer}.jring .jring-b:active{background:rgba(143,211,255,.16)}.jring .jring-b:focus-visible{outline:2px solid #8FD3FF;outline-offset:-2px}
-.jring[data-up="1"]{box-shadow:inset 0 0 0 1.5px #8FD3FF,0 0 40px rgba(90,120,255,.28)}.jring[data-up="1"] p{color:#fff;font-weight:600;white-space:normal;padding:8px 0}
+const CSS = `.jring{display:flex;align-items:center;gap:12px;box-sizing:border-box;margin:0 16px;min-height:56px;padding:4px 8px 4px 20px;border-radius:28px;background:rgba(20,8,38,.92);color:#fff;box-shadow:inset 0 0 0 1px rgba(190,130,255,.42);font:400 16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;pointer-events:auto}
+.jring[hidden]{display:none}.jring p{flex:1;min-width:0;margin:0;color:#D9CBEF;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jring b{flex:none;font-weight:600;font-size:20px;color:#fff;font-variant-numeric:tabular-nums;padding-right:12px}
+.jring .jring-b.jring-b.jring-b.jring-b{flex:none;min-width:48px;min-height:48px;padding:0 16px;border:0;border-radius:24px;background:none;color:#CFA0FF!important;font:inherit;font-weight:600!important;cursor:pointer}.jring .jring-b:active{background:rgba(190,130,255,.18)}.jring .jring-b:focus-visible{outline:2px solid #CFA0FF;outline-offset:-2px}
+.jring[data-up="1"]{box-shadow:inset 0 0 0 1.5px #C88BFF,0 0 40px rgba(168,85,247,.34)}.jring[data-up="1"] p{color:#fff;font-weight:600;white-space:normal;padding:8px 0}
 .jring.free{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);width:min(calc(100vw - 32px),420px);margin:0}`;
 const two = (n) => String(n).padStart(2, '0');
 /** milliseconds left -> "4:05", "1:20:00" */
