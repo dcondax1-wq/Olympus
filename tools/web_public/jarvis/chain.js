@@ -416,7 +416,9 @@ export function createJarvis(opts) {
   const plainer = (t) => letter(t).replace(HAHA, '').replace(/\b(took|noticed|notice)\b/gi, 'got').replace(/\b(?:pissed|annoyed|furious|angry|mad)\b/gi, 'tired').replace(/^(\W*(?:(?:ok|and|so|but|well|yeah|haha|lol|nah|no|then|honestly)[, ]+)*)(?:draft|add|take out|cut|drop|skip|put|pick|remove|leave)\b/i, '$1make').replace(EVERYDAY, 'thing').replace(/\b(?:thing\b[ ,]*)+/g, 'thing ').replace(/\b(?:19|20)\d\d\b/g, 'now').trim();
   const FEELS = /^\W*(?:(?:i'?m|i am|so|just|man|honestly) ){1,3}(?:pissed|mad|angry|tired|dead tired|wiped|exhausted|fed up|bored|proud|happy)\b/i;
   const talkOnly = (t) => { try { return (Human.loose || Human.minds(t) || Human.ownWords(t) !== t || FEELS.test(t) || (HAHA.test(t) && ASKW.test(t.replace(HAHA, '')))) && !isPrivate(letter(t)) && !cutOf(t).what.length && !staysHard(plainer(t)); } catch (_) { return false; } };
-  const stays = (t) => (staysHard(t) && !talkOnly(t)) || /\b(?:what|which|who) (?:did|have|do) i (?:promised?|owe)\b|\bmy promises\b/i.test(t);
+  /* what he pays for living, with the figure beside it, is money of his own: it stays, however it is asked (EAR 12-31) */
+  const HIS_BILL = /\b(?:rent|mortgage|(?:car|phone|power|electric(?:ity)?|water|internet|insurance|credit card|student)(?: (?:bill|payments?|loan))?|loan|salary|wages?|pay ?check|savings|debt)\b(?: (?:is|are|was|at|of|costs?|about|like|around|to|up|by|me|plus))* \$?\d{2,}(?![\d.,]* ?(?:%|percent|k\b))/i;
+  const stays = (t) => HIS_BILL.test(t) || (staysHard(t) && !talkOnly(t)) || /\b(?:what|which|who) (?:did|have|do) i (?:promised?|owe)\b|\bmy promises\b/i.test(t);
   const staysHard = (t) => isPrivate(t) || (Keep && typeof Keep.ordinary === 'function' && Keep.ordinary(t) && !plainAsk(t)) || !!(Keep && typeof Keep.staysHere === 'function' && Keep.staysHere(t));
   // the question as it would leave: without an address, a phone, a card or bank number, a password
   const cutOf = (t) => (Keep && typeof Keep.redact === 'function' ? Keep.redact(t) : { text: t, what: [] }), bare = (t) => (Keep && typeof Keep.bareOf === 'function' ? Keep.bareOf(cutOf(t).text) : t);

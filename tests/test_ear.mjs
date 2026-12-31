@@ -1,6 +1,7 @@
 // THE EAR (jarvis/ear.js): one register of the last thing, whoever did it. No browser: a pretend JARVIS that writes down what it was asked. All names and towns are invented.
 //   node tests/test_ear.mjs          The same on the real page: node tests/talk_say.cjs tools/web_public tests/talk_fresh/<n>.json
-import { createEar, core, EMPTY } from '../tools/web_public/jarvis/ear.js';
+import { createEar, core, EMPTY, misfit } from '../tools/web_public/jarvis/ear.js';
+import { SENSES, createSense } from '../tools/web_public/jarvis/sense.js';
 process.env.TZ = 'America/New_York';
 let good = 0, bad = 0; const ok = (n, c, x) => { if (c) good++; else { bad++; console.log('  FAIL', n, x === undefined ? '' : JSON.stringify(x)); } };
 const T0 = Date.parse('2026-12-31T10:00:00-05:00'), engine = (text, did) => ({ text, say: text, src: 'core', intent: 'core_tool', did }), LOSTR = { text: 'That one takes the smart brain, sir, and it is off.', src: 'human', intent: 'no_answer' };
@@ -29,5 +30,21 @@ function world(reply = {}, smart = false) {
 { const w = world({}, true); ok('a feeling is for the mind', !(await w.E.hear("I feel like I'm wasting my time"))); w.E.note('add eggs to my shopping list', engine('On your shopping list: eggs. 1 thing on it.', 'list_put')); ok('the list is not', !!(await w.E.hear('clear it'))); }
 /* it never turns an order into anything: those lines were refused before it, and it gives no way in */
 { const w = world(); for (const q of ['buy 2 nq', 'arm atlas', 'snipe the london low', 'go long', 'pay my rent now', 'send it']) { const h = await w.E.hear(q); ok(q, !h || !h.to, h); } }
+/* round two, 12-31: what a new line may never do */
+{ const w = world(); w.E.note('add eggs and coffee to the list', engine('On your shopping list: eggs, coffee. 2 things on it.', 'list_put')); ok('no coffee = the coffee goes, not the eggs', (await w.E.hear('no coffee')).to === 'take coffee off my shopping list'); }
+{ const w = world(); w.E.note('do I have anything thursday', { text: 'Thu Jan 7 (ET). 8:30 AM Jobless claims.', src: 'page', intent: 'shown' }); const h = await w.E.hear('move it to friday'); ok('"move it" with nothing on the table asks', h && !h.to && /Which one/.test(h.text), h); }
+{ const w = world(); w.E.note('remind me every monday to do laundry', engine('I remind you to do laundry: every Monday at 8:00 AM.', 'routine')); ok('a weekly one moves its day', (await w.E.hear('make it sunday')).to === 'remind me every sunday to do laundry'); }
+{ const w = world(); const h = await w.E.hear('how much would I have left if I paid 85 for groceries out of 300'); ok('what-if is no spending', h && !h.to && /\$215/.test(h.text), h); }
+{ const w = world(); const h = await w.E.hear('we have dish soap'); ok('"we have" adds nothing', !h || !h.to || !/^add/.test(h.to), h); }
+{ const w = world(); ok('milk bread and chicken = three things', (await w.E.hear('put milk bread and chicken on my list')).to === 'add milk, bread and chicken to my shopping list'); }
+{ const w = world(); await w.say('how many days since christmas'); const r = await w.say('and till valentines'); ok('named days', /^45 days/.test(r.text), r.text); ok('a week before', /^remind me to get ready for Valentines on february 7/.test((await w.E.hear('remind me a week before that')).to)); }
+{ const w = world(); const r = await w.say('how much is rent 950 plus power 120 plus phone 45'); ok('a month of bills', /\$1,115/.test(r.text), r.text); ok('one out', /\$1,070/.test((await w.say('leave out the phone')).text)); }
+{ const w = world(); const r = await w.say('split 86 bucks between 4 people'); ok('split', /\$21\.50/.test(r.text)); ok('and a tip', /\$25\.80/.test((await w.say('plus a 20 percent tip')).text)); }
+{ const w = world({}, true); ok('with a key his own bills are still added here', /\$1,115/.test((await w.E.hear('how much is rent 950 plus power 120 plus phone 45')).text));
+  const kept = { text: 'That looks private, so I kept it here. Say "send it" to ask the AI.', intent: 'kept_private', private: true, src: 'smart' }, r = await w.E.after('my girlfriend wants to move in', kept); ok('kept from the AI = answered here', r.private && r.intent !== 'kept_private', r.intent); ok('a mind\'s answer is left alone', (await w.E.after('why is the sky blue', { text: 'Air scatters blue light.', smart: true, intent: 'smart' })).intent === 'smart'); }
+{ ok('an old rule must fit the question', misfit('what about photos', { intent: 'agency', text: 'x' }) && !misfit('how is the agency', { intent: 'agency', text: 'x' }) && misfit('ok what now', { intent: 'next_action', text: 'run tools/bat/STATUS.bat' })); }
+/* the senses: every one answers one way, no sample belongs to two that are heard everywhere, none sends, buys or trades */
+{ const all = new Map(); let two = [], way = [], order = []; for (const s of SENSES) { if ([s.to, s.say, s.act].filter(Boolean).length !== 1) way.push(s.id); if (s.to && /\b(?:buy|sell|arm|start the bot|resume|send|pay|transfer|size)\b/i.test(s.to.replace(/first payout|payout/g, ''))) order.push(s.id); if (!s.on) for (const x of s.ex) { if (all.has(x)) two.push(x); all.set(x, s.id); } }
+  ok('one way each', !way.length, way); ok('no sample twice', !two.length, two); ok('no order in a sense', !order.length, order); ok('manners', !SENSES.some((s) => (s.say || []).some((x) => /[!\u2014]/.test(x)))); const S = createSense({}); ok('by words, before the model is there', ((await S.find('my landlord is raising the rent')) || { s: {} }).s.id === 'rent_up'); }
 ok('core()', core('Ok so, whats the plan, please') === 'whats the plan'); ok('empty', EMPTY(LOSTR) && !EMPTY(engine('Task added: x')));
 console.log(`${good}/${good + bad} passed`); process.exit(bad ? 1 : 0);
