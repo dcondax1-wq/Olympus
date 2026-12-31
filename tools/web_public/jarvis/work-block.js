@@ -8,6 +8,7 @@
 // Nothing here sends, signs up, applies, pays, posts or trades. Test: node tests/test_jarvis_work.mjs
 import { createJobs } from './jobs.js?v=1';
 
+const SITES = () => import('./site60/index.js?v=1').then((m) => m.createSite60()).catch(() => null);          // "build a site for Mike's Barber Shop": made on this device, never online
 const KEY = 'jarvis.work', MIND = /^(?:write|draft|reply|play|ideas|list|topic|explain|two|weekend|prop|proposal|cash|drop)$/, TEXT = /^(?:write|draft|reply|prop|proposal)$/, OPEN = /^(?:remote|money0?|fast|out|charge)$/;
 const HOW = { text: 'Answer with the finished text only, ready to copy: no title, no comment, no quotes. His plain voice: short, everyday words, no flattery.', play: 'Stay in the role of the owner of that business and answer with their next line only, one or two short sentences, not easy to win over. If he says stop, leave the role and give two honest tips about what he said.', say: 'Answer out loud in at most four short sentences, or a short list when he asked for several things.' };
 const flat = (s) => String(s == null ? '' : s).replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(), min = (n) => `${n} minute${n === 1 ? '' : 's'}`;
@@ -29,7 +30,7 @@ export function createWork(o = {}) {
   const W = globalThis, LS = o.storage || W.localStorage, now = o.now || Date.now, D = o.OS, jobs = o.jobs === null ? null : o.jobs || createJobs({ storage: LS }), smart = o.smart || (() => { try { return !!((W.JARVIS_SMART.status() || {}).smart || {}).active; } catch (e) { return false; } });
   const emit = o.emit || ((d) => W.dispatchEvent(new CustomEvent('jarvis:notice', { detail: d }))), line = o.line || ((t) => { try { if (W.OlyJournal && W.OlyJournal.line) W.OlyJournal.line('JARVIS', t); } catch (e) { /* the journal waits */ } });
   const mind = o.mind || ((t, x) => { try { const A = W.JARVIS_SMART.agent; return A ? A.ask(t, x) : null; } catch (e) { return null; } }), hides = o.hides || (async (t) => { try { const m = await import('./brain.js'); return !!m.looksPrivate(t); } catch (e) { return true; } });
-  let handed = '', by = '', ticks = [], talk = [], thought = false, wait = null, calc = null;
+  let sites = o.sites === undefined ? (typeof document === 'undefined' ? null : SITES()) : o.sites; let handed = '', by = '', ticks = [], talk = [], thought = false, wait = null, calc = null;
   const heard = (part, q, a) => { const open = MIND.test(part) || OPEN.test(part); if (!open) return; talk = talk.concat([{ role: 'user', text: q }, { role: 'assistant', text: flat(a).slice(0, 1200) }]).slice(-10); };
   const read = () => { try { return JSON.parse(LS.getItem(KEY)) || null; } catch (e) { return null; } }, save = (b) => { try { if (b) LS.setItem(KEY, JSON.stringify(b)); else LS.removeItem(KEY); } catch (e) { /* no room: the block still runs */ } };
 
@@ -60,6 +61,7 @@ export function createWork(o = {}) {
 
   async function hear(text) {
     const t = flat(text), was = handed; handed = ''; if (!t || t.length > 4000) return null;
+    const S = await sites, made = S ? await S.hear(t).catch(() => null) : null; if (made) { thought = false; return made; }
     if (jobs) {
       if (was === 'new' && YES.test(t)) { handed = was; return { text: 'Claude has it already. You do not have to do anything.', say: 'Claude has it already. You do not have to do anything.', intent: 'jobs', src: 'jobs', links: [], private: true }; }
       if (was === 'drop' && YES.test(t)) return { text: 'Already taken back. Claude will not start it.', say: 'Already taken back. Claude will not start it.', intent: 'jobs', src: 'jobs', links: [], private: true };
