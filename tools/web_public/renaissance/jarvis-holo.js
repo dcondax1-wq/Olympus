@@ -7,7 +7,7 @@
  * A visual is { kind, title, unit, data, from } (docs/JARVIS_FULL.md). Kinds: path line bars day week compare gauge steps split card photo; any other kind is drawn on the pane of light.
  * One canvas, drawn only while something moves (coming together, his finger, the glide after it). Reduce Motion: it stands there finished. Every number is the one in the
  * data, never rounded into another; a point with a fourth number stands flat before him (lists under a turned shape stay easy to read); a value that is missing is a dash and no bar. Letters are never bent and never lie on one another. Nothing follows the phone's tilt. */
-import { more as KINDS } from './jarvis-holo-kinds.js?v=1';
+import { more as KINDS } from './jarvis-holo-kinds.js?v=2';
 const TAU = Math.PI * 2, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => 1 - (1 - cl(t)) ** 3;
 const INK = ['238,232,252', '197,139,255', '140,86,240', '255,92,122'], FB = 'Rajdhani, -apple-system, system-ui, sans-serif', FD = FB;
 const arr = (x) => (Array.isArray(x) ? x : []), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() && Number.isFinite(+v) ? +v : null), str = (s, n = 140) => (s == null || typeof s === 'object' ? '' : String(s).replace(/\s+/g, ' ').trim().slice(0, n));

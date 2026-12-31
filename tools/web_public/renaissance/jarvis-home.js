@@ -17,7 +17,7 @@ import { dataOf } from '../jarvis/hud.js?v=11';
 import { hourly, hourOf, timeOf } from './jarvis-log.js?v=2';
 import './jarvis-thread.js?v=4';
 import './jarvis-scenes.js?v=1';
-import { choose, part, first, why } from './jarvis-picture.js?v=1';
+import { choose, part, first, why } from './jarvis-picture.js?v=2';
 import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=10';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || R.dataset.fx === 'off'; } catch (e) { return false; } };
@@ -201,7 +201,7 @@ function draw() {
 let told = null, whyOn = ''; { const l = $('jline'), tap = () => { if (H.state === 'listening' || place !== 'home' || !told) return; whyOn = whyOn === told.line ? '' : told.line; const w = told.say || why(told); draw(); if (whyOn && window.JPAGE) { window.JPAGE.prime(); window.JPAGE.say(w); } }; l.addEventListener('click', tap); l.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } }); }
 addEventListener('jarvis:tasks', () => draw());
 const refresh = () => read().then(draw);
-import('./jarvis-edge.js?v=1').catch(() => { /* the page works without them */ }); addEventListener('jarvis:hello', () => draw()); import('./jarvis-hello.js?v=1').catch(() => { /* the plain line stays */ });
+import('./jarvis-edge.js?v=2').catch(() => { /* the page works without them */ }); addEventListener('jarvis:hello', () => draw()); import('./jarvis-hello.js?v=1').catch(() => { /* the plain line stays */ });
 
 /* what the answer card says about itself moves the page */
 new MutationObserver(mode).observe(card, { attributes: true, attributeFilter: ['data-empty', 'data-busy'] }); new MutationObserver(mode).observe($('ansa'), { attributes: true, attributeFilter: ['data-wait'] });
