@@ -13,7 +13,7 @@ const KEY = 'jarvis.live', REST = 'jarvis.live.rest', SAID = 'jarvis.live.said',
 const readLS = (k) => quiet(() => JSON.parse(localStorage.getItem(k) || '{}'), {}) || {}, keepLS = (k, v) => quiet(() => localStorage.setItem(k, JSON.stringify(v)));
 export function prefs(x) { const p = { voice: 'Charon', vol: 1, speed: 0, hold: false, ...readLS(KEY) }; if (!VOICES[p.voice]) p.voice = 'Charon'; p.vol = Math.max(0.25, Math.min(2, +p.vol || 1)); if (x) { Object.assign(p, x); keepLS(KEY, p); } return p; }
 const ENDJOB = /\b(stop|end|quit|finish|leave|done with|enough)\b.{0,24}\b(translat\w*|practi[cs]\w*|call|role ?play)\b|^(back to jarvis|jarvis,? (come )?back|thats enough|that is enough)$/;
-const EARS = ['JARVIS', 'ATLAS', 'Zlarior', 'BLITZ', 'payout', 'eval', 'NQ', 'MNQ', 'keep-alive'];          // names Google would write down wrong; all of them stand in public files
+const EARS = ['JARVIS', 'ATLAS', 'Zlarior', 'payout', 'eval', 'NQ', 'MNQ', 'keep-alive'];          // names Google would write down wrong; all of them stand in public files
 const PHONE = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 export function createTalk(U) {

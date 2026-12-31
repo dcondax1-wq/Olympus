@@ -37,6 +37,8 @@ def lines(r):
 NOT = r"(?!to-?do|task|do\b|do-?not|price|lead|call|mail|client|contact|stop)"
 @tool("list_put", "Put things on one of your lists: shopping, packing, books, any name", ME, "write", {"items": T, "list": T}, need=["items"], hear=[rf"^(?:put|add|write) (?P<items>(?!a task).+?) (?:on|to|onto) (?:my |the |our )(?P<list>{NOT}[\w ]+?) list$", rf"^(?:start|make|create) (?:a |my )?(?:new )?(?P<list>{NOT}[\w ]+?) list(?: with|:) ?(?P<items>.+)$", r"^(?:we|i) need (?:more |to buy )?(?P<items>(?:milk|bread|eggs|butter|cheese|coffee|water|paper|soap|fruit|rice|pasta|chicken|sugar|salt|oil|batteries|toilet paper)\b.*)$"])
 def list_put(ctx, items, list=""):
+    if m := re.match(r"(.+?) list,? (?:and then|and|then) (.+?) (?:on|to|onto|in) (?:my |the |our )?(.+)$", list or "", re.I):          # "tape on the hardware list and soap on the grocery list": two lists, both
+        a, b = list_put(ctx, items, m[1]), list_put(ctx, m[2], m[3]); return {"say": f"{a['say']} {b['say']}", "list": a["list"], "items": [*a["items"], *b["items"]]}
     n, r = the(list); have = r["items"] if r else []; new = [x.strip(" .") for x in re.split(r",\s*(?:and )?| and |;", items) if x.strip(" .")]; add = [x for x in new if x.lower() not in {i["text"].lower() for i in have if not i["done"]}]
     r = store.put("list", {**({} if r else {"title": n}), "items": [*[i for i in have if i["text"].lower() not in {a.lower() for a in add}], *[{"text": x, "done": False} for x in add]]}, id=r and r["id"], key=None if r else n, by="owner"); L = [i["text"] for i in r["items"] if not i["done"]]
     return {"say": (f"On your {n} list: {', '.join(add)}." if add else f"That was on your {n} list already.") + f" {n_(len(L), 'thing')} on it.", "list": r, "items": [r]}

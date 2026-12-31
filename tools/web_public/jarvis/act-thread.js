@@ -6,8 +6,8 @@
 //     reply null = not about the last thing: the usual way answers, and note() hears what came of it
 // One timer list: on a phone the page's own (jarvis/act.js, 'jarvis.timers.v1', with the ring and the countdown line), on a computer the engine's (it rings with the page shut). Never both.
 // Trades, bots and accounts are never "it": a word about them, or an answer about them just before, and this file stays out, so the refusals of chain.js and safety.js stand.
-import { digits, createHouse } from './anywhere-house.js';
-import { fix, parse as pageWord } from './anywhere-do.js';
+import { digits, createHouse } from './anywhere-house.js?v=1';
+import { fix, parse as pageWord } from './anywhere-do.js?v=1';
 
 const KEY = 'jarvis.timers.v1', one = (v, n) => String(v == null ? '' : v).replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().slice(0, n || 400), end = (t) => t.replace(/[.!?,\s]+$/, '');
 const LEAD = /^(?:(?:ok(?:ay)?|no|nah|nope|wait|actually|hm+|sorry|and|oh|well|then|jarvis|please|hey|hang on|can you|could you|just|now|so|i mean|i meant|i said)\b[,. ]*)+/i, TAIL = /(?:[, ]+(?:please|then|instead|thanks|thank you|actually|jarvis|for me))+$/i;

@@ -138,7 +138,7 @@ export function mount(room, OS) {
     if ((p && p.private) || !GAVE_UP(q, p)) return p;
     const r = await core(q); if (r.taps) extra = r.taps; return r.miss ? p : r;                              // nobody here knows: the page says so, and the search waits behind a tap
   }
-  const thread = import('../../jarvis/act-thread.js?v=2').then((m) => m.createThread({ ask, page, OS })).catch(() => null);          // "make it 15", "cancel it": the thing he set last
+  const thread = import('../../jarvis/act-thread.js?v=3').then((m) => m.createThread({ ask, page, OS })).catch(() => null);          // "make it 15", "cancel it": the thing he set last
   const work = import('../../jarvis/work-block.js?v=2').then((m) => m.createWork({ ask, page, OS, sync: () => lists(400) })).catch(() => null);          // a work block with a clock, money answers, words for people (core/tools_earn.py decides)
   const ideas = import('../../jarvis/ideas.js?v=1').then((m) => m.createIdeas({ OS })).catch(() => null);          // ideas, bills, goals and the one money move of the day (core/tools_ideas.py decides)
   // THE EAR (jarvis/ear.js): one register of the last thing, whoever did it. It hears every line and every answer; "that takes the smart brain" is only said when nobody else had an answer
@@ -157,7 +157,8 @@ export function mount(room, OS) {
   }
   /** one job: the plain sentence when the reader is sure, his own words first when it is not, and the reader's guess when nobody knew */
   async function line(t, op, g) {
-    let r = null; if (g && g.to && g.how !== 'guess' && !(J.refuses && J.refuses(t))) { r = await one(g.to, op); if (nobody(r) && g.to !== t) { const b = await one(t, op); if (!nobody(b)) r = b; } else if (r) r = { ...r, asked: r.asked || g.to, wish: g.wish, ...(g.lead ? { text: g.lead + r.text, say: g.lead + (r.say || r.text) } : {}) }; return r; }
+    let r = null; if (g && g.to && g.how !== 'guess' && !(J.refuses && J.refuses(t))) { const X = await ideas, h = X && g.wish !== 'taught' && g.wish !== 'fix' ? await X.hear(t).catch(() => null) : null; if (h) { X.note(t, h); return h; }          // ideas, bills and goals: the engine that judges them understands his own words, a rewrite only blurs them (12-31)
+      r = await one(g.to, op); if (nobody(r) && g.to !== t) { const b = await one(t, op); if (!nobody(b)) r = b; } else if (r) r = { ...r, asked: r.asked || g.to, wish: g.wish, ...(g.lead ? { text: g.lead + r.text, say: g.lead + (r.say || r.text) } : {}) }; return r; }
     r = await one(t, op); return r;
   }
   J.ask = async (t, op) => {
