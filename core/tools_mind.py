@@ -13,7 +13,7 @@ def after(days): return (datetime.date.today() + datetime.timedelta(days=days)).
 
 def think(prompt, data=None, kind="quick", agent="jarvis", send=False):
     r = brain.ask(prompt, agent, {"kind": kind, "data": data, "send": send})
-    if r["route"] not in ("claude", "gpt", "kept"): raise Refused(r["say"], "not_ready")
+    if r["route"] not in ("claude", "gpt", "kept", "local"): raise Refused(r["say"], "not_ready")
     return r
 
 
@@ -38,6 +38,15 @@ def mind_private(ctx, on): store.meta("brain.private", True if on else None); re
 
 
 # ------------------------------------------------------------------ 1. poke holes in it
+@tool("local_brain", "Is there a free brain on this Mac that works without the internet", "Missions and memory", "read", {}, hear=[r"^(?:is there|do (?:i|we|you) have|show me|what is|status of) (?:a |the |my )?(?:local|offline) (?:brain|model|ai)\b.*"])
+def local_brain(ctx):
+    try: from .mac import local as L
+    except ImportError: return {"say": "That one lives on the Mac: open me there and ask again.", "items": []}
+    s = L.status()
+    if s["on"]: return {"say": f"Yes: {s['model']} runs on this Mac. It costs nothing and nothing you ask it leaves. Say: ask the local brain, and your question.", "items": s["models"]}
+    return {"say": "No. A free one would take about 4 GB of disk and, while it thinks, about as much memory. Nothing is installed until you say so; the one line for it is below.", "detail": L.INSTALL, "items": []}
+
+
 @tool("poke_holes", "Argue against a plan before it costs money", "Projects and coding", params={"plan": T(4000), "send": {"type": "boolean"}}, need=["plan"], ready=AI, hear=[r"(?:poke holes in|argue against|what could go wrong with|red ?team|what is wrong with my plan)\b[:\s]*(?P<plan>.+)"])
 def poke_holes(ctx, plan, send=False):
     r = think("Argue against the plan in the data like a careful friend with money in it. Give the three strongest reasons it fails, the biggest first, one sentence each. Then one line starting 'Cheapest test:' with something he can do this week for under $50 that would prove it right or wrong. Then one line starting 'Stop if:' with a number.", plan, "deep", ctx.get("agent"), send and not ctx.get("mission"))
