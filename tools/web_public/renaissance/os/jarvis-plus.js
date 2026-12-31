@@ -135,7 +135,7 @@ export function mount(room, OS) {
   const thread = import('../../jarvis/act-thread.js?v=2').then((m) => m.createThread({ ask, page, OS })).catch(() => null);          // "make it 15", "cancel it": the thing he set last
   // THE EAR (jarvis/ear.js): one register of the last thing, whoever did it. It hears every line and every answer; "that takes the smart brain" is only said when nobody else had an answer
   const usual = async (t, op) => { const T = await thread, h = T ? await T.hear(t).catch(() => null) : null, r = h || (await ask(t, op)); if (T) T.note(t, r); return r; };
-  const hearing = import('../../jarvis/ear.js?v=1').then((m) => m.createEar({ ask: (t) => usual(t), run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
+  const hearing = import('../../jarvis/ear.js?v=1').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
   J.ask = async (t, op) => {
     const T = await thread, E = await hearing, plainWords = !(op && ((op.images && op.images.length) || op.exact)); let r = null, t1 = t;
     if (!plainWords) r = await ask(t, op);

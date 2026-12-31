@@ -703,7 +703,7 @@ export function createJarvis(opts) {
     Mean = m.meaning.createMeaning({ book, now: () => Date.now(), lazy: typeof document !== 'undefined' ? 3000 : 0, asks: () => R.C.get('jarvis/meaning-ask.json'), ...mo });
     if (m.phone && !mo.embed) {                                   // the topics' own vectors come with the site; the model from its files, once, after his first question
       let got = false; const vecs = () => { if (got) return; got = true; m.phone.loadVecs(R.C.get).then((v) => v.forEach((x, k) => Mean.vec.set(k, x))).catch(() => {}); };
-      if (typeof Worker !== 'undefined' && typeof document !== 'undefined') { Phone = m.phone.phoneModel({ storage: o.storage, onState: (x) => { if (x === 'loading') vecs(); }, onReady: (f) => { Mean.setEmbed(f); } }); setTimeout(() => Phone.start('open'), 2500); }
+      if (typeof Worker !== 'undefined' && typeof document !== 'undefined') { Phone = m.phone.phoneModel({ storage: o.storage, onState: (x) => { if (x === 'loading') vecs(); }, onReady: (f) => { Mean.setEmbed(f); try { window.JARVIS_EMBED = f; } catch (_) { /* node */ } } }); setTimeout(() => Phone.start('open'), 2500); }
     }
     J.meaning = Mean; return Mean;
   }
@@ -979,7 +979,7 @@ export function createJarvis(opts) {
   /** the page's own sentence (the thread, small talk, his day, his home, a job for Claude): the engine beside this chain leaves it alone */
   const refuses = (t0) => !!Human.guard(str(t0, 600).replace(/’/g, "'"), true);
   const mine = (t0) => { const t = str(t0, 600).replace(/’/g, "'"); try { return !!((held && /^\W*(yes,? )?(please )?send it\b/i.test(t)) || Human.wants(t, talkNow()) || (Jobs && Jobs.match(t)) || (Check && Check.match(t))); } catch (_) { return false; } };
-  const J = { ready, warm, mine, refuses, meaningReady: () => ready.then(() => meanP), due, setPlanToAi, ask, heard, newTalk, human: Human, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
+  const J = { ready, warm, mine, refuses, meaningReady: () => ready.then(() => meanP), warmModel: () => ready.then(() => meanP).then(() => { if (Phone) Phone.start('question'); }).catch(() => {}), due, setPlanToAi, ask, heard, newTalk, human: Human, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
   Object.defineProperty(J, 'vault', { get: vaultOf, enumerable: true });      // the page's Connect Obsidian button: J.ready.then(() => J.vault)
   return J;
 }
