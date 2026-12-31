@@ -132,8 +132,22 @@ export function mount(room, OS) {
     if ((p && p.private) || !GAVE_UP(q, p)) return p;
     const r = await core(q); if (r.taps) extra = r.taps; return r.miss ? p : r;                              // nobody here knows: the page says so, and the search waits behind a tap
   }
-  const thread = import('../../jarvis/act-thread.js?v=1').then((m) => m.createThread({ ask, page, OS })).catch(() => null);          // "make it 15", "cancel it": the thing he set last
-  J.ask = async (t, op) => { const T = await thread, pic = op && op.images && op.images.length, own = T && !pic && !(op && op.exact), h = own ? await T.hear(t).catch(() => null) : null, r = h || (await ask(t, op)); if (own) T.note(t, r); by = r && r.src !== 'core' ? 'page' : 'core'; if (r && r.src === 'core' && J.heard) J.heard(r.asked || t, r, r.did); return r; }; J.stop = () => { if (stopNow) stopNow(); halt(); };
+  const thread = import('../../jarvis/act-thread.js?v=2').then((m) => m.createThread({ ask, page, OS })).catch(() => null);          // "make it 15", "cancel it": the thing he set last
+  // THE EAR (jarvis/ear.js): one register of the last thing, whoever did it. It hears every line and every answer; "that takes the smart brain" is only said when nobody else had an answer
+  const usual = async (t, op) => { const T = await thread, h = T ? await T.hear(t).catch(() => null) : null, r = h || (await ask(t, op)); if (T) T.note(t, r); return r; };
+  const hearing = import('../../jarvis/ear.js?v=1').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
+  J.ask = async (t, op) => {
+    const T = await thread, E = await hearing, plainWords = !(op && ((op.images && op.images.length) || op.exact)); let r = null, t1 = t;
+    if (!plainWords) r = await ask(t, op);
+    else {
+      const no = !!(J.refuses && J.refuses(t)), e = E ? await E.hear(t).catch(() => null) : null, mine = e && (!no || /^add .* to my shopping list$/.test(e.to || '')) ? e : null;          // an order stays refused, whatever else it could mean; bread and milk are no payment
+      if (mine && mine.to) { t1 = mine.to; r = await usual(t1, op); if (r) r = { ...r, asked: r.asked || t1 }; } else if (mine) { r = mine; if (T) T.note(t, r); } else r = await usual(t, op);
+      if (E && !mine) r = await E.after(t, r).catch(() => r); if (E) { E.note(t, r); if (T && T.newest) T.newest(E.kind); }
+    }
+    by = r && r.src !== 'core' ? 'page' : 'core'; if (r && /^(?:core|ear)$/.test(r.src || '') && J.heard) J.heard(r.asked || t, r, r.did); return r;
+  };
+  J.stop = () => { if (stopNow) stopNow(); halt(); };
+  const newTalk = J.newTalk; J.newTalk = () => { held = null; extra = null; if (newTalk) newTalk(); thread.then((T) => T && T.fresh && T.fresh()); hearing.then((E) => E && E.fresh()); };          // a new talk: nothing is "it" any more, in none of the three memories
 
   /* what one answer can still do: the pages it used, the other picture, the quiz card */
   const btn = (text, fn) => { const b = OS.el('button', '', text); b.type = 'button'; b.addEventListener('click', fn); return b; };

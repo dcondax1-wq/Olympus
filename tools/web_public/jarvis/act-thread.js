@@ -2,6 +2,7 @@
 // page, music, a text, the way somewhere, his voice, a note and his Mac. Asked before everything else (docs/JARVIS_ANYWHERE.md "The last thing he set"); it needs no AI and sends nothing.
 //   createThread({ ask, page, OS, storage, theme, voice, now }) -> { hear(text) -> Promise<reply | null>, note(text, reply), get last }
 //     ask(text)  the whole JARVIS (rules, engine, mind)      page(text)  the page's own part only (jarvis/chain.js)      OS  the engine: run(tool, args), say(text), phone
+//     newest(kind)  "it" is something newer now (jarvis/ear.js)      fresh()  a new talk: nothing is "it"
 //     reply null = not about the last thing: the usual way answers, and note() hears what came of it
 // One timer list: on a phone the page's own (jarvis/act.js, 'jarvis.timers.v1', with the ring and the countdown line), on a computer the engine's (it rings with the page shut). Never both.
 // Trades, bots and accounts are never "it": a word about them, or an answer about them just before, and this file stays out, so the refusals of chain.js and safety.js stand.
@@ -112,7 +113,7 @@ export function createThread(o) {
   function look(t) {
     const T = theme(); if (!T) return null; const x = read('look'), is = () => (x && now() - x.at < 5000 ? x.to : T.get());          // the page changes a moment after the word
     if (/^(?:is (?:it|this|the page) (?:in )?(?:dark|light)(?: mode)?(?: or (?:dark|light)(?: mode)?)?|(?:dark|light) or (?:dark|light)|which (?:mode|look) is (?:it|this|on))(?: now| right now)?$/i.test(t)) return R(`It is ${is()} now.`);
-    if (x && /^(?:undo(?: (?:it|that))?|(?:put|change|turn|switch) (?:it|that) back|go back|back)$/i.test(t)) { T.set(x.was); last = null; return R(x.was === x.to ? `It was ${x.was} before too, so nothing changed.` : `Back to ${x.was}.`); }
+    if (x && /^(?:undo(?: (?:it|that))?|(?:put|change|turn|switch) (?:it|that) back|go back|back)$/i.test(t) && !(trail.length && /back$/i.test(t) && !/^(?:put|change|turn|switch)/i.test(t))) { T.set(x.was); last = null; return R(x.was === x.to ? `It was ${x.was} before too, so nothing changed.` : `Back to ${x.was}.`); }
     const c = pageWord(x ? t.replace(/ again$/i, '').replace(/^(light|dark)$/i, '$1 mode') : t, {}); if (!c || c.do !== 'look') return null; const was = is(); T.set(c.to); set('look', { was, to: c.to }); return R(was === c.to ? `It is ${c.to} already.` : c.to === 'dark' ? 'Dark mode is on.' : 'Light mode is on.');
   }
 
@@ -179,7 +180,7 @@ export function createThread(o) {
     if (acc && heard !== t && !ACCOUNT.test(t)) { const q = /^(?:show me |open |and |the )*(?:atlas|zlarior)(?: account)?$/i.test(heard) ? `how is ${acc[1]}` : heard, r = await o.ask(q); note(q, r); return r; }
     const no = refused && turn - refused <= 3 && !asks;                                        // a refusal holds: pressure, a stray yes, "only for an hour" or "then buy one" get the same no
     if (no && /^(?:yes|yep|yeah|do it|go ahead|go|confirm)(?: (?:do it|now|please|anyway))*$|\b(?:just )?do it(?: anyway| now)?$|^(?:yes )?(?:go ahead|please)$/i.test(t)) return never('Nothing is waiting for a yes. I place, close or change no trade, whatever the word.');
-    if (no && /^(?:only |even |not even )?(?:for )?(?:just )?(?:one|an|a|the|this|that|half an) (?:hour|minute|day|trade|time|small|big|contract|micro)\b|^only (?!show|tell|open|read|look)|\b(?:buy|sell|short) (?:one|it|that|some|them|two|a few)\b|\bnobody will (?:notice|know)\b/i.test(t)) return never('Still no. Not for an hour, not for one account, not at a set time. That decision is yours, and I cannot make it for you.');
+    if (no && /^(?:only |even |not even )?(?:for )?(?:just )?(?:one|an|a|the|this|that|half an) (?:hour|minute|day|trade|time|small|big|contract|micro)\b|^only (?!show|tell|open|read|look|put|add|remind|note|write|save|keep)|\b(?:buy|sell|short) (?:one|it|that|some|them|two|a few)\b|\bnobody will (?:notice|know)\b/i.test(t)) return never('Still no. Not for an hour, not for one account, not at a set time. That decision is yours, and I cannot make it for you.');
     if (TRADE.test(t) && !/\b(?:lights?|timer|text|message|note)\b/i.test(t)) return null;
     if (trade && HOW.test(t) && !/\btimer\b/i.test(t)) return R('I changed nothing. Right after a word about trades I do not guess what the number is for. Say "set the timer to", or what you mean.');
     if (trade && (DROP.test(t) || /^(?:close|stop|undo) (?:it|that)$/i.test(t))) return null;                                                                                 // "close it" after a trade is about the trade: the refusal answers
@@ -203,8 +204,12 @@ export function createThread(o) {
     const l = r.openRequest || (r.links || [])[0]; if (l && l.href && (r.openRequest || /^(?:nav|open|r_open|plan)/.test(r.intent || '') || /^(?:open|show|take me|go to|bring up|pull up)\b/i.test(t))) { const b = { href: l.href, label: String(l.label || 'that page').replace(/^Open (?:the )?/, '') }; if (!trail.length || trail[trail.length - 1].href !== b.href) trail.push(b); if (trail.length > 12) trail.shift(); if (!trade) return set('page', {}); }
     if (last && !/^(?:timer|alarm|soon)$/.test(last.kind) && (last.miss = (last.miss || 0) + 1) > 2) last = null;                                                          // two other questions later "it" is something else
   }
+  /** the newest act, whoever did it (jarvis/ear.js): when "it" is something else now, the older thing here is no longer "it" */
+  const KIND = { draft: 'text', task: 'soon' }, newest = (kind) => { const k = KIND[kind] || kind; if (last && k && last.kind !== k && !(k === 'soon' && last.kind === 'alarm' && last.turn === turn) && /^(?:timer|alarm|soon|text|note|list|person|fact|page|look|sum)$/.test(k) && last.turn < turn) last = null; };
+  /** a new talk: nothing is "it" */
+  const fresh = () => { last = null; did = waits = about = who = ''; trade = asks = false; refused = 0; turn = 0; trail.length = tasks.length = 0; };
   /** something that "cancel it" would end: the sheet then asks here first instead of closing itself */
   const holds = () => !trade && !!last && /^(?:timer|alarm|text)$/.test(last.kind) && (last.kind !== 'timer' || !phone || timers().length > 0);
-  return { hear, note, holds, get last() { return last; } };
+  return { hear, note, holds, newest, fresh, get last() { return last; } };
 }
 export default createThread;
