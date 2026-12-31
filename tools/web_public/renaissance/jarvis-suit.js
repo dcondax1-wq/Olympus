@@ -39,7 +39,7 @@ const SHELL = [{ r: 1.5, t: [.1, 0, .2], c: [255, 140, 250], from: .50 }, { r: 1
 
 export function playSuit(host, o = {}) {
   const D = document, cv = D.createElement('canvas'), g = cv.getContext('2d'); cv.className = 'rx-suit'; cv.setAttribute('aria-hidden', 'true'); host.append(cv);
-  let raf = 0, t = 0, last = 0, fast = 1, locked = 0, frames = 0, spent = 0, worst = 0, over = false, W = 0, Hh = 0, K = 1, C = { x: 0, y: 0, d: 1 }; const u0 = () => C.d / 2;
+  let raf = 0, t = 0, last = 0, first = 0, fast = 1, locked = 0, frames = 0, spent = 0, worst = 0, over = false, W = 0, Hh = 0, K = 1, C = { x: 0, y: 0, d: 1 }; const u0 = () => C.d / 2;
   const px = (p) => { const k = ZOOM / (EYE - p[2]) * u0(); return [C.x + p[0] * k, C.y - p[1] * k]; };
   const wire = (P, c, a, w = 1) => { if (a <= .01 || P.length < 2) return; g.strokeStyle = `rgba(${c},${cl(a).toFixed(3)})`; g.lineWidth = w; g.beginPath(); P.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.stroke(); };
   const glow = (x, y, r, c, a) => { if (a <= .005 || r <= 0) return; const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a.toFixed(3)})`); q.addColorStop(.4, `rgba(${c},${(a * .34).toFixed(3)})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
@@ -82,7 +82,7 @@ export function playSuit(host, o = {}) {
     if (o.onLight) o.onLight(p.light); if (p.plates > locked && t < FIRE) { locked = p.plates; if (o.onLock) o.onLock(locked, p.all); } frames += 1;
   }
   const finish = () => { if (over) return; over = true; cancelAnimationFrame(raf); cv.remove(); if (o.onLight) o.onLight(1); if (o.onEnd) o.onEnd(); };
-  function frame(n) { if (over) return; if (!last) last = n; t += Math.min(.25, (n - last) / 1000) * fast; last = n; if (t >= LONG) { finish(); return; } const s = performance.now(); draw(); const ms = performance.now() - s; spent += ms; worst = Math.max(worst, ms); raf = requestAnimationFrame(frame); }
+  function frame(n) { if (over) return; if (!last) { last = n; first = n; } t += Math.min(.5, (n - last) / 1000) * fast; last = n; if (t >= LONG || n - first > 3700) { finish(); return; } const s = performance.now(); draw(); const ms = performance.now() - s; spent += ms; worst = Math.max(worst, ms); raf = requestAnimationFrame(frame); }
   if (o.still) finish(); else raf = requestAnimationFrame(frame);
   /* he has seen it, or he is already talking: the parts fly home in a third of a second and the light goes on */
   return { hurry() { if (over || fast > 1) return; if (t < FIRE) fast = Math.max(1, (FIRE - t) / .22); const back = () => { if (over) return; if (t >= FIRE) fast = 2; else setTimeout(back, 16); }; back(); }, end: finish, set(v) { t = v; cancelAnimationFrame(raf); draw(); }, get t() { return t; }, get done() { return over; }, get stats() { return { frames, ms: frames ? spent / frames : 0, worst }; } };
