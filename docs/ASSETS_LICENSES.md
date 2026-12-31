@@ -138,3 +138,12 @@ and that the whole folder stays inside the size budget (<= 25 MB for the site, <
   distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies. The authors and McGill University make no representations about
   the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
 - Reference: Holmes CJ, Hoge R, Collins L, Woods R, Toga AW, Evans AC (1998), J Comput Assist Tomogr, doi 10.1097/00004728-199803000-00032.
+
+## JARVIS wave one (2026-12-31)
+
+| Asset | Author | Source | Licence | Files |
+|---|---|---|---|---|
+| 60-second website pictures: BarberShopChair_01, Camera_01, croissant, cakes, rubber_duck_toy, ornate_mirror_01, modern_arm_chair_01, lightbulb_01, crossfit_gym | Poly Haven | https://polyhaven.com | CC0 | jarvis/site60/img/ |
+| 60-second website tulips | own Blender render | this repo | own | jarvis/site60/img/tulips-*.webp |
+| 60-second website fonts (28) | see the file | Google Fonts | OFL 1.1 | jarvis/site60/f/OFL.txt |
+| the reader of plain sentences: word vectors derived from sentence-transformers/all-MiniLM-L6-v2, practice sentences written for this project | sentence-transformers | https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2 | Apache-2.0 | jarvis/meaning-wish.json |

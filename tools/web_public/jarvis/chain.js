@@ -38,8 +38,8 @@ const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=26', biz: './biz.js?v=b26', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=15', fixit: './fixit.js?v=17', now: './now.js?v=11', agent: './agent.js?v=14',
+export const PATHS = { data: './data.js', answers: './answers.js?v=26', biz: './biz.js?v=b27', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=15', fixit: './fixit.js?v=17', now: './now.js?v=11', agent: './agent.js?v=15',
   book: './book.js?v=10', meaning: './meaning.js?v=9', phone: './meaning-phone.js?v=2', vault: './vault-link.js?v=6',
   talk: './talk.js?v=6', jobs: './jobs.js?v=1', checkup: './checkup.js?v=1' };
 const OK = {

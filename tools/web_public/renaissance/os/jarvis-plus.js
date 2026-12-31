@@ -139,7 +139,7 @@ export function mount(room, OS) {
     const r = await core(q); if (r.taps) extra = r.taps; return r.miss ? p : r;                              // nobody here knows: the page says so, and the search waits behind a tap
   }
   const thread = import('../../jarvis/act-thread.js?v=2').then((m) => m.createThread({ ask, page, OS })).catch(() => null);          // "make it 15", "cancel it": the thing he set last
-  const work = import('../../jarvis/work-block.js?v=1').then((m) => m.createWork({ ask, page, OS, sync: () => lists(400) })).catch(() => null);          // a work block with a clock, money answers, words for people (core/tools_earn.py decides)
+  const work = import('../../jarvis/work-block.js?v=2').then((m) => m.createWork({ ask, page, OS, sync: () => lists(400) })).catch(() => null);          // a work block with a clock, money answers, words for people (core/tools_earn.py decides)
   const ideas = import('../../jarvis/ideas.js?v=1').then((m) => m.createIdeas({ OS })).catch(() => null);          // ideas, bills, goals and the one money move of the day (core/tools_ideas.py decides)
   // THE EAR (jarvis/ear.js): one register of the last thing, whoever did it. It hears every line and every answer; "that takes the smart brain" is only said when nobody else had an answer
   const usual = async (t, op) => { const T = await thread, K = await work, X = await ideas, no = !!(J.refuses && J.refuses(t)), h = (X && !no ? await X.hear(t).catch(() => null) : null) || (T ? await T.hear(t).catch(() => null) : null) || (K && !no ? await K.hear(t).catch(() => null) : null), r = h || (await ask(t, op)); if (T) T.note(t, r); if (X) X.note(t, r); return r; };

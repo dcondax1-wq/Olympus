@@ -90,7 +90,14 @@ function draw() {
     const open1 = l.filter((x) => x.kind === 'promise' && !x.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), rest = l.filter((x) => !open1.includes(x)).sort((a, b) => b.t - a.t); put('You promised', open1.filter((x) => x.dir !== 'in')); put('Promised to you', open1.filter((x) => x.dir === 'in'));
     const cut = more ? rest : rest.slice(0, FIRST), M = new Map(); for (const x of cut) { const g = group(x); if (!M.has(g)) M.set(g, []); M.get(g).push(x); } M.forEach((v, k) => put(k, v)); if (cut.length < rest.length) box.append(btn('hs-btn mm-showall', `Show ${rest.length - cut.length} more`, () => { more = true; draw(); }));
   }
+  if (!who && !kind) taught(find);
   day();
+}
+/* the words he taught JARVIS (jarvis/meaning-wish.js keeps them on this device only): what he said, what he meant, and one tap to forget it */
+const TAUGHT = 'jarvis.taught.v1', learned = () => { try { const t = JSON.parse(localStorage.getItem(TAUGHT) || '[]'); return Array.isArray(t) ? t.filter((e) => e && e.said && e.to) : []; } catch (_) { return []; } }, keepWords = (t) => { try { localStorage.setItem(TAUGHT, JSON.stringify(t)); return true; } catch (_) { return false; } };
+function taught(find) {
+  const T = learned().filter((e) => find.length < 2 || `${e.said} ${e.to}`.toLowerCase().includes(find.toLowerCase())); if (!T.length) return; const g = el('section', 'mm-g'), u = el('ul'); g.id = 'mmTaught'; g.append(el('h2', '', 'Words you taught me'), u); $('mmList').append(g);
+  for (const e of T) { const li = el('li', 'mm-taught'); li.append(el('span', '', `"${e.said}" means "${e.to}"`), btn('hs-btn', 'Forget', () => { const was = learned(); if (!keepWords(was.filter((x) => x.said !== e.said || x.to !== e.to))) { toast(WHY.full); return; } draw(); toast('Forgotten', () => { keepWords(was); draw(); }); })); u.append(li); }
 }
 
 /* ------------------------------------------------------------------ change, forget, take back */
@@ -132,7 +139,7 @@ $('mmObs').addEventListener('click', async () => {
 });
 $('mmOut').addEventListener('click', () => { const a = el('a'), u = URL.createObjectURL(new Blob([R.mem.exportJson()], { type: 'application/json' })); a.href = u; a.download = `jarvis-memory-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Your copy is in Downloads'); });
 $('mmIn').addEventListener('change', async (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 3e6) { toast('That file is too big to be a memory.'); return; } const was = R.mem.list(), r = R.mem.importJson(await f.text()); draw(); toast(r.ok ? `${n1(r.added, 'line')} added${r.skipped ? `, ${r.skipped} already here` : ''}` : r.reason, r.ok && r.added ? () => { R.mem.clear(); R.mem.restore(was); } : null); });
-let sure = 0; $('mmWipe').addEventListener('click', () => { const b = $('mmWipe'), l = R.all().filter((x) => x.src !== 'planner'); if (!l.length) { toast('There is nothing to forget.'); return; } if (Date.now() - sure > 6000) { sure = Date.now(); b.textContent = `Yes, forget all ${l.length}`; setTimeout(() => { b.textContent = 'Forget everything'; }, 6000); return; } sure = 0; b.textContent = 'Forget everything'; const backs = l.map((x) => R.drop(x.key)).filter((r) => r.ok).map((r) => r.before); draw(); toast(`Forgot ${n1(backs.length, 'thing')}`, () => { R.mem.restore(backs.filter((x) => x.key.startsWith('mem:')).map((x) => x.item)); backs.filter((x) => !x.key.startsWith('mem:')).forEach((x) => R.back(x)); }); });
+let sure = 0; $('mmWipe').addEventListener('click', () => { const b = $('mmWipe'), l = R.all().filter((x) => x.src !== 'planner'); T0 = learned(), all = l.length + T0.length; if (!all) { toast('There is nothing to forget.'); return; } if (Date.now() - sure > 6000) { sure = Date.now(); b.textContent = `Yes, forget all ${all}`; setTimeout(() => { b.textContent = 'Forget everything'; }, 6000); return; } sure = 0; b.textContent = 'Forget everything'; const backs = l.map((x) => R.drop(x.key)).filter((r) => r.ok).map((r) => r.before); if (T0.length) keepWords([]); draw(); toast(`Forgot ${n1(backs.length + T0.length, 'thing')}`, () => { if (T0.length) keepWords(T0); R.mem.restore(backs.filter((x) => x.key.startsWith('mem:')).map((x) => x.item)); backs.filter((x) => !x.key.startsWith('mem:')).forEach((x) => R.back(x)); }); });
 
 const u0 = new URLSearchParams(location.hash.slice(1));   // after the #: a browser never sends that part
  if (u0.get('who')) who = u0.get('who').slice(0, 60); if (u0.get('q')) { q = u0.get('q').slice(0, 100); $('mmQ').value = q; } if (who && !R.person(who)) who = '';

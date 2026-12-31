@@ -121,6 +121,9 @@ def suppress(what, why, scope="real"):
 def suppressed(email="", site="", phone="", name="", scope="real", ids=()):
     """'' = may be written to, else why not. Checks the address, its own domain, the website and the phone, and for real people every older list."""
     dom = norm(email).split("@")[-1] if email else ""; keys = [k for k in (norm(email), dom if dom not in FREE else "", norm(site) if site else "", B.phone10(phone)) if k]
+    if scope == "real":          # what he told JARVIS himself: "never contact X" (core/earn_stop.py), also for a business that is only found later
+        from core import earn_stop
+        if no := earn_stop.said(name, site, phone, email): return no
     for k in keys:
         if hit := store.find("suppression", scope=scope, limit=1, what=k): return hit[0]["why"]
     if scope == "real":

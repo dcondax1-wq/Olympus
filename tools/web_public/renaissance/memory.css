@@ -108,3 +108,4 @@ html[data-scheme="light"] .mm-dlg { background: #FFF; }
 @media (max-width: 1020px) { .mm-toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); } }
 .mm-find input { text-overflow: ellipsis; } .mm-find input::placeholder { text-overflow: ellipsis; }
 @media (min-width: 1021px) { .mm-lead:has(> .mm-about:not([hidden])) { position: static; } .mm-lead .mm-about { padding-top: 40px; } }
+.mm-taught{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}.mm-taught span{min-width:0;overflow-wrap:anywhere}.mm-taught .hs-btn{flex:none;min-height:44px}
