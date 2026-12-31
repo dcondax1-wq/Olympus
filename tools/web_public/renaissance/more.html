@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="hs.css?v=7">
 <link rel="stylesheet" href="jarvis-home.css?v=6"><!-- this page's own rules: the places, the dock, the answer, the desk -->
-<link rel="stylesheet" href="jarvis-reactor.css?v=7"><!-- the reactor: the core, the parts round it, his fonts -->
+<link rel="stylesheet" href="jarvis-reactor.css?v=8"><!-- the reactor: the core, the parts round it, his fonts -->
 <link rel="modulepreload" href="../jarvis/chain.js?v=36"><!-- the brain starts loading with the page, not after it -->
 <script src="../jarvis/ready.js?v=1"></script><!-- his data in memory before he asks, one fetch per file, time limits that fail fast (12-30 night; was the "same file within 15 seconds" lines here) -->
 <link rel="stylesheet" href="light-homes.css?v=1">
@@ -179,9 +179,9 @@
 <script type="module" src="ren-live.js?v=d23"></script>
 <script type="module" src="../jarvis/answers.js?v=26"></script>
 <script src="hs.js?v=2"></script>
-<script src="jarvis-reactor.js?v=10" defer></script><!-- the engine: window.ROOM -->
+<script src="jarvis-reactor.js?v=11" defer></script><!-- the engine: window.ROOM -->
 <script type="module" src="jarvis-ask.js?v=5"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
-<script type="module" src="jarvis-home.js?v=22"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
+<script type="module" src="jarvis-home.js?v=23"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -416,7 +416,7 @@
   function prime() { if (V && speakOn()) V.unlock(); }   /* inside the tap: an iPhone only lets a page talk after one */
   function say(text, lang) {
     if (!speakOn() || !text) return false; var mine = seq;
-    vP.then(function (v) { if (mine !== seq || (v && v.hearing)) return; if (v) v.say(String(text), { lang: lang }); else if (window.__jhud) window.__jhud.setState("idle"); });
+    vP.then(function (v) { if (mine !== seq || (v && v.hearing)) return; if (v) { var all = String(text).split(/\s+/), lit = function (t, e) { dispatchEvent(new CustomEvent("jarvis:said", { detail: { text: t, end: !!e } })); }; v.say(String(text), { lang: lang, onword: function (w, k) { lit(all.slice(0, k + 1).join(" ")); }, onend: function () { lit("", true); } }); } else if (window.__jhud) window.__jhud.setState("idle"); });
     return true;
   }
   $("sugg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; stop(); show(b.dataset.q, b.dataset.a); });

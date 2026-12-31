@@ -16,6 +16,7 @@
 import { dataOf } from '../jarvis/hud.js?v=11';
 import { hourly, hourOf, timeOf } from './jarvis-log.js?v=2';
 import './jarvis-thread.js?v=4';
+import { choose, part, first, why } from './jarvis-picture.js?v=1';
 import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=10';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || R.dataset.fx === 'off'; } catch (e) { return false; } };
@@ -74,11 +75,11 @@ function fill(id) {
 /** a tap on a monitor (or on its line in the desk): it comes to him, with its numbers and one Open button */
 function tapped(id) {
   if (!id || (place === 'mon' && $('mon').dataset.id === id)) { if (place === 'mon') back(); return; } if (place === 'answer' && front === id) return;
-  if (window.JPAGE) window.JPAGE.hush(); stop(); if (!fill(id)) return; card.dataset.empty = '1'; $('mon').hidden = false; H.setState('idle'); fly(id); toTop();
+  if (window.JPAGE) window.JPAGE.hush(); stop(); if (!fill(id)) return; card.dataset.empty = '1'; $('mon').hidden = false; H.setState('idle'); fly(id, part(list.find((x) => x.id === id))); toTop();
 }
 function back() { $('mon').hidden = true; fly(null); H.setState('idle'); draw(); }
 $('monX').addEventListener('click', back); $('monQ').addEventListener('click', () => { const q = ASK[$('mon').dataset.id]; if (q && window.JPAGE) window.JPAGE.show(q, null, false); });
-addEventListener('jarvis:ask', () => { $('mon').hidden = true; showOn = false; fly(null); if (room && room.dark) room.dark(); });
+addEventListener('jarvis:ask', () => { $('mon').hidden = true; showOn = false; early2 = null; fly(null); if (room && room.dark) room.dark(); });
 
 /* which monitor an answer belongs to: his question first, then the pages it links to, then the file it came from */
 const KNOW = [['planner', /\bplanner\b|\btasks?\b|to-?do|remind|my (day|list|calendar)|calendar\/|what should i do/i], ['payout', /payout|pay ?out|first \$?250|my cut|mffu\.html/i], ['news', /\bnews\b|\bcpi\b|\bnfp\b|\bfed\b|\bfomc\b|earnings|on this week|economic/i],
@@ -88,15 +89,14 @@ export function wallOf(r, q) {
   const v = (r && r.visual) || {}, tries = [q, v.title, ((r && r.links) || []).map((l) => l && l.href).join(' '), r && r.from];
   for (const t of tries) { if (!t) continue; const k = KNOW.find((x) => x[1].test(String(t).replace(/focus session/gi, ''))); if (k) return k[0]; } return v.data && v.data.holo ? 'data' : null;      // a shape with no wall of its own (notes, a timeline) is drawn on the data monitor
 }
-/** an answer is here: its monitor flies up and unfolds -> true when the room draws the numbers (else the page draws them under the words) */
-const bare = (id) => { const s = list.find((x) => x.id === id); return !!s && /nothing on this phone yet/i.test(s.say || ''); };   // an empty monitor says nothing: the whole room stays, unless he asked for it
-function show(r, q) { if (window.JUST && Date.now() - window.JUST.at < 8000) q = `task ${q}`;      /* he just made, moved or finished one: the Planner shows it */ $('mon').hidden = true; let id = wallOf(r, q); if (id && bare(id) && !/\b(planner|tasks?|to-?do|list|remind)/i.test(String(q))) id = null; if (!id || !alive() || !list.some((s) => s.id === id)) { fly(null); const v = r && r.visual, up = !!v && alive() && !!room.light && room.light(v); if (up) { mode(); lay(); } return up; } fly(id, r && r.visual); return true; }
-let lastV, showOn = false;
+/** an answer is here: the picture that answers THIS question (jarvis-picture.js) grows out of the core -> true when the room has it (with 3D the page never draws a second one under the words). No picture = the core and the words */
+function show(r, q) { const id = wallOf(r, q), v = choose(r, q, list); $('mon').hidden = true; if (!alive()) { fly(null); return false; } if (!v) { fly(id && list.some((s) => s.id === id) ? id : null, null); return true; } front = null; lastV = undefined; try { room.focus(null); } catch (e) { /* the core stays */ } if (!(room.light && room.light(v))) early2 = v; mode(); lay(); return true; }
+let lastV, showOn = false, early2 = null;
 /** put this on the screen (jarvis:show): over the words when an answer is open, else it has the screen to itself. beside = next to the one that is there */
 function onScreen(v, beside) { if (!v || !room || !room.light) return false; if (!alive()) return false; if (place === 'home' || place === 'mon' || place === 'mission') { $('mon').hidden = true; if (front) fly(null); showOn = true; mode(); } if (front) { front = null; room.focus(null); } if (!room.light(v, beside)) { showOn = !!(room.holo && room.holo.cards.length); mode(); return false; } mode(); toTop(); later1(); return true; }
 let early = null; addEventListener('jarvis:show', (e) => { const v = e.detail; if (onScreen(v, v && v.beside)) { if (e.cancelable) e.preventDefault(); } else if (!(room && room.holo)) early = v; });
-addEventListener('rx:holo', () => { if (early && room && room.holo) { const v = early; early = null; onScreen(v); return; } if (!room || !room.holo || room.holo.cards.length) return; if (showOn) { showOn = false; mode(); later1(); } else if (front && lastV && room.holo.can(lastV) && room.front) { front = null; lastV = undefined; room.focus(null); lay(); } else if (place === 'answer') lay(); });
-function fly(id, visual) { front = id; lastV = visual || undefined; if (room) { try { room.focus(id, lastV); } catch (e) { front = null; } } mode(); lay(); }
+addEventListener('rx:holo', () => { if (early2 && room && room.holo) { const v = early2; early2 = null; if (place === 'answer') room.light(v); lay(); return; } if (early && room && room.holo) { const v = early; early = null; onScreen(v); return; } if (!room || !room.holo || room.holo.cards.length) return; if (showOn) { showOn = false; mode(); later1(); } else if (front && lastV && room.holo.can(lastV) && room.front) { front = null; lastV = undefined; room.focus(null); lay(); } else if (place === 'answer') lay(); });
+function fly(id, visual) { front = id; lastV = visual || undefined; if (room) { try { room.focus(id, visual === undefined ? undefined : visual || null); } catch (e) { front = null; } } mode(); lay(); }
 
 /* ------------------------------------------------------------------ where things are */
 const vh = () => innerHeight;
@@ -104,7 +104,7 @@ function mode() {
   const has = card.dataset.empty !== '1', busy = card.dataset.busy === '1' && $('ansa').dataset.wait === '1', was = place;
   place = showOn && !has && $('jcap').hidden ? 'show' : (H.state === 'listening' && !(H.talk && has && !heardT)) || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : misOn ? 'mission' : 'home';
   host.dataset.mode = place; R.dataset.jm = place; if (was !== place && !(window.JASK && window.JASK.pics.length)) $('q').placeholder = place === 'answer' ? 'Ask a follow-up' : place === 'mission' ? 'Change it, or ask' : 'Ask anything';
-  if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' || place === 'show' ? 'answer' : working ? 'think' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV); drawn++; } catch (e) { /* the still */ } }
+  if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' || place === 'show' ? 'answer' : working ? 'think' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV || null); drawn++; } catch (e) { /* the still */ } }
   if (was !== place) lay(); holdSoon();
 }
 /* the iPhone's back swipe closes what is open (an answer, a monitor, Your talks) instead of leaving the page; back from a page an answer opened = that answer is still here */
@@ -158,7 +158,7 @@ function lost(x) { view.dataset.on = x ? '0' : '1'; host.dataset.gl = x ? '0' : 
 function mount() {
   if (room || film() || !window.ROOM) return;
   try { room = window.ROOM.mount(cv, { still: calm(), onTap: tapped, onReady: () => { lost(false); later1(); } }); } catch (e) { room = null; }
-  if (!room) { lost(true); return; } cv.addEventListener('room:lost', later1); cv.addEventListener('room:back', () => { lost(false); if (front) fly(front, lastV); });
+  if (!room) { lost(true); return; } cv.addEventListener('room:lost', later1); cv.addEventListener('room:back', () => { lost(false); if (front) fly(front, lastV || null); });
   try { if (list.length) room.screens(list); } catch (e) { /* bare glass */ } mode(); later1(); run1();
 }
 new MutationObserver(() => { mount(); run1(); }).observe(R, { attributes: true, attributeFilter: ['class'] }); D.addEventListener('visibilitychange', run1);
@@ -182,7 +182,8 @@ function planner() {                                                // today's o
 function draw() {
   let h = null, qs = []; try { h = headOf(W, N, model()); qs = questionsOf(W, N, window.JPAGE ? window.JPAGE.asked() : []); } catch (e) { /* the page's own three stay */ }
   const G = window.JHELLO; if (G) h = { line: G.line, sub: [h && /^(Today keeps|One thing is due today)/.test(h.line) ? `${h.line} ${h.sub || ''}`.trim() : '', G.sub].filter(Boolean).join(' ') };      // the morning's own sentence (jarvis-hello.js); what trading needs today stays under it
-  if (SAY) { h = { line: SAY.line, sub: SAY.why }; qs = [{ q: SAY.ask, why: '' }].concat(qs.filter((x) => x.q !== SAY.ask)).slice(0, 3); if (!D.hidden) window.JARVIS_SMART.watch.shown(SAY.key); }      // the watch speaks first when it matters
+  const F = first(); told = null; if (F && h && (!G || /\b(things?|one) (is|are) due\b/i.test(h.line)) && !(W && W.today && /^Today keeps/.test(h.line) && F.day !== 'today')) { told = F; h = { line: F.line.replace(/(\d) ([AP]M)\b/g, '$1\u00a0$2'), sub: whyOn === F.line ? why(F) : F.rest ? `${F.rest} more ${F.rest === 1 ? 'thing' : 'things'} ${F.day}.${/paused/i.test(h.sub || '') ? ' ' + h.sub : ''}` : h.sub }; }      // the thing itself, not that there is one
+  if (SAY) { told = null; h = { line: SAY.line, sub: SAY.why }; qs = [{ q: SAY.ask, why: '' }].concat(qs.filter((x) => x.q !== SAY.ask)).slice(0, 3); if (!D.hidden) window.JARVIS_SMART.watch.shown(SAY.key); }      // the watch speaks first when it matters
   if (H.state === 'listening') return; const line = $('jline'), sub = host.querySelector('.jcore-b');
   if (h) { host.dataset.said = '1'; line.textContent = h.line; sub.textContent = h.sub; }
   else { delete host.dataset.said; const b = H.data ? H.data.boot : '', i = b.indexOf('. '); line.textContent = i > 0 ? b.slice(0, i + 1) : 'Ask me anything.'; sub.textContent = b || 'Your accounts, the bots, payouts, dates and your day.'; }
@@ -195,6 +196,8 @@ function draw() {
   }
   const f = $('factsHint'); if (f && N) f.textContent = N.fresh ? 'live' : N.asOf ? 'as of ' + N.asOf.replace(/,.*$/, '') : '';
 }
+let told = null, whyOn = ''; { const l = $('jline'), tap = () => { if (H.state === 'listening' || place !== 'home' || !told) return; whyOn = whyOn === told.line ? '' : told.line; const w = why(told); draw(); if (whyOn && window.JPAGE) { window.JPAGE.prime(); window.JPAGE.say(w); } }; l.tabIndex = 0; l.setAttribute('role', 'button'); l.addEventListener('click', tap); l.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } }); }
+addEventListener('jarvis:tasks', () => draw());
 const refresh = () => read().then(draw);
 import('./jarvis-edge.js?v=1').catch(() => { /* the page works without them */ }); addEventListener('jarvis:hello', () => draw()); import('./jarvis-hello.js?v=1').catch(() => { /* the plain line stays */ });
 
