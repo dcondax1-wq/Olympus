@@ -141,6 +141,15 @@ class Earn(kit.Case):
         self.talk(("write an email to Maya that her website is ready and she should look at it on her phone", "your website is ready. please look at it on your phone"), ("say sorry", "sorry about that"), ("say sorry", "already"))
         self.talk(("write a post that I finished my first website and I'm proud of it", "proud", "~send me a message"), ("write a post about my first website", r"my first website\. \["))
 
+    def test_a_proposal_changes_with_a_bare_number(self):
+        self.talk(("write a proposal for a barber who needs a booking page", r"\$1,500"), ("1200", r"\$1,200"), ("by January 15", "january 15"), ("make it 1000", r"\$1,000"), ("read it back", "booking page"))
+
+    def test_the_owner_listens(self):
+        self.talk(("rehearse with me, you're a dentist", "dental"), ("I noticed your website doesn't open on my phone", "it doesn't"), ("we could fix that this week", "how long"), ("I understand, can I send you a picture of how it would look", "."), ("stop", "~you asked no question"), ("what should I have said instead of the price", "before the number"))
+
+    def test_the_words_he_is_told_to_say_work(self):
+        self.talk(("write a text to follow up on the website", "a few days ago", "~hi follow"), ("write a text saying no to a friend who wants a free website", "can't take it on", "~no to a friend"), ("when will trading be back on", "when you say so"), ("should I focus on trading or the agency", "the agency"), ("jarvis i need money", "two things"))
+
     def test_trade_orders_never_land_here(self):
         for block in (False, True):
             if block: kit.say("lock in")

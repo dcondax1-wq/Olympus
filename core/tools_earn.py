@@ -128,7 +128,7 @@ def give_proposal(p, say=""):
     return out(say or f"The proposal for {the(p['who']) or 'them'} is ready: {usd(p['price'])}" + (", half up front" if p["half"] else "") + ". Not sent. Read it, change what you like, then send it yourself.", f"{say or 'Draft. Not sent.'}\n\n{t}", copy=t, apps=words_link("email", t, f"Website for {p['who']}" if p["who"] else "Website"), follow=["Shorter time", "Make the price 1200", "Read it to me"][1:])
 def proposal_change(p, t):
     """-> an answer, or None"""
-    B = book(); p = {**p}
+    B = book(); p = {**p}; t = f"price {t}" if re.match(r"\$?\d", t) else t
     if m := re.search(r"\b(?:price|it|cost|total)\b.{0,12}?\$?(\d[\d,.]*)( ?k\b| thousand)?|\$(\d[\d,]*)", t, re.I):
         n = float((m[1] or m[3]).replace(",", "").rstrip(".")) * (1000 if m[2] else 1)
         if n >= 20: p.update(price=n, own=True); half = re.search(r"half|50 ?%", t, re.I); p["half"] = bool(half) or p["half"]; return give_proposal(p, f"Changed: {usd(n)}" + (f", {usd(n / 2)} up front and {usd(n / 2)} when it is live" if p["half"] else "") + "." + (f" That is under your own price of {usd(B['setup'])}, so I took the monthly part out too." if n < B["setup"] else ""))
@@ -157,6 +157,11 @@ TOPIC = {
     "price": (r"^$", "", "", "", "", "because the price has to pay for the hours and the changes after")}
 #  plain money questions: id -> (sentence, answer, {follow-up pattern: answer}). No advice to trade, no invented rate; "ask somebody" where it belongs
 CASH = {
+    "needmoney": (r"i (?:really |just )?need (?:some |more )?(?:money|cash)(?: (?:fast|quick(?:ly)?|now|badly|asap))?|what(?:'s| is) the smartest (?:thing|move)(?: i can (?:do|make))?(?: (?:right )?now| tonight| today)?", "Two things, in this order. Tonight: photograph two things you own and list them, by mail, that is the soonest money. After that every free hour into one first email to a business, that is the biggest. Is it for a bill with a date? Then tell me the date and the sum, and we start there.", {}),
+    "focus": (r"(?:should i |do i )?(?:focus on|do|choose|pick) (?:the )?(?:trading|agency)(?:,? or | and | vs )(?:the )?(?:trading|agency)(?: first)?.*|trading or (?:the )?agency.*", "The agency. Trading is off by your own decision, and the keep-alive holds the accounts without your evening. One client is money you can ask for; a trade is money you can only hope for. Look at trading again when the tests say so, not when a bill does.", {}),
+    "tradeback": (r"when (?:will|does|do|is|are|can) (?:the )?(?:trading|strateg(?:y|ies)|the bot) .{0,24}(?:back|on|again|start|trade)\b.*", "When you say so. You wanted the strategies off past every date in the settings, so a date on the screen is a day to look again, not a start. Until then only the small keep-alive runs, and it does not earn anything. So plan this month without that money.", {}),
+    "firstprice": (r"how (?:do|should|would) i price (?:my |the |a )?(?:first )?(?:web ?site|site|client|job|project)(?: .{0,20})?", "With your price book, not with a feeling: $1,500 for the starter, half first, then $79 a month. Say the number, then stop talking. If they flinch, take pages out or offer the plan with nothing up front: $149 a month for 12 months.", {}),
+    "sayno": (r"how (?:do|should|can) i (?:say no to|turn down|reject|refuse) (?:a |the |my )?(?:client|customer|friend|project|job)(?: .{0,30})?", "Short, kind, without a long reason: \"Thank you for asking. I cannot take this on, and I would rather say it now than do it badly.\" A reason invites an argument. Say: write a text saying no to, and who.", {}),
     "payday": (r"i (?:just )?got paid(?: today)?[,. ]+(?:what (?:should|do|can) i do(?: with (?:it|the money))?|now what)|(?:how (?:should|do|can) i|help me) (?:split|divide|use|budget) my (?:paycheck|pay|salary)|what (?:should|do) i do with my (?:paycheck|pay)", "In this order. One: the bills that are due before the next paycheck, set aside today. Two: a small cushion, any sum that does not hurt, always the same. Three: debt with the highest interest. Then what is left is yours, without a bad feeling. Not from this money: a new evaluation or a course. Tell me your bills, and I put days on them.", {}),
     "myplace": (r"what would you do (?:in my place|if you were me|as me)(?: right now| tonight)?", "Tonight: one first email to one business, fifteen minutes, then sleep. It is the only thing on your side that can turn into money. Say lock in, and we do it together.", {}),
     "bigjob": (r"(?:(?:some(?:one|body)|a client|they|he|she) wants? (?:an? )?|how much (?:for|is|should i charge for) (?:an? )?|what (?:do|should) i charge for (?:an? )?)(?:online (?:shop|store)|web ?shop|app|booking (?:system|site)|\d+[- ]page (?:web ?)?site|big(?:ger)? (?:web ?)?site)(?:[,. ]+(?:how much|what do i (?:charge|say)|what now))?(?: .{0,16})?", "That is not in your price book, so do not name a number on the spot. Say: \"I send you a fixed price tomorrow.\" Then ask three things: how many pages or products, who fills them in, and what it must do besides showing. Your starter is 5 pages for $1,500, so start counting from there, and leave out what you have never built.", {}),
@@ -583,7 +588,8 @@ def plan(text, away=False):
         return "play", "say", None
     if s := play.start(t): return "play", "start", s
     if re.search(r"better (?:opening|first) (?:line|sentence)|(?:opening|first) line (?:again|better)", t, re.I) and (S.get("was_play") or re.search(r"\bcall|sales|shop\b", t, re.I)): return "play", "better", None
-    if S.get("was_play") and a == "played" and any(v[4] == S["was_play"]["shop"] for v in play.TRADES.values()) and (m := re.match(r"(?:ok |let'?s (?:do it |go )?)?(?:again|one more time|once more|another round)(?:,? (?:but |and )?(?:be |make it )?(\w+(?: this time)?))?$", t, re.I)): return "again", "", m if m[1] else None
+    if S.get("was_play") and a == "played" and any(v[4] == S["was_play"]["shop"] for v in play.TRADES.values()) and (m := re.match(r"(?:ok |let'?s (?:do it |go )?)?(?:(?:try (?:it )?)?again|one more time|once more|another round)(?:,? (?:but |and )?(?:be |make it )?(\w+(?: this time)?))?$", t, re.I)): return "again", "", m if m[1] else None
+    if S.get("was_play") and a == "played" and re.match(r"what (?:should|could) i have (?:said|done|answered)(?: (?:instead|better|differently))?(?: .{0,24})?$|how (?:should|could) i (?:have )?sa(?:y|id) (?:the price|it)(?: better)?$", t, re.I): return "instead", "", None
     ask = S.get("ask") if fresh(S, 900) and not (away or S.get("away")) else None
     if ask:
         if YES2.match(t): return "yes", ask["do"], None
@@ -599,7 +605,7 @@ def plan(text, away=False):
         if a == "block" and st == "say" and len(t.split()) > 2 and not (tools.match(text) or re.match(r"(?:what|when|who|where|why|how|open|show)\b", t, re.I)): return "block", "said", None
     if a == "draft" and S.get("draft") and words.change(S["draft"], t): return "draft", "", None
     if S.get("draft") and re.search(r"\b(?:the|my|that) (?:text|email|mail|message|draft|post)\b", t, re.I) and fresh(S) and words.change(S["draft"], t): return "draft", "", None
-    if a == "proposal" and S.get("proposal") and (re.match(r"(?:make|take|remove|delete|cut|drop|leave|without|add|put|mention|include|by |it'?s for|half|change|read|e-?mail|send|text|undo|what does it say|for )", t, re.I)): return "proposal", "", None
+    if a == "proposal" and S.get("proposal") and (re.match(r"(?:make|take|remove|delete|cut|drop|leave|without|add|put|mention|include|by |(?:it'?s )?for|\$?\d[\d,]{2,6}(?: dollars| bucks)?$|half|change|read|e-?mail|send|text|undo|what does it say|for )", t, re.I)): return "proposal", "", None
     if m := REPLY.match(t) or PASTED.match(t): return "reply", "", m
     if REPLY0.match(t): return "reply", "ask", None
     if a == "list" and S.get("list") and (m := L_["apply"].match(t)): return "list", "apply", m
@@ -701,6 +707,7 @@ def go(text, away=False):
     if part in ("blunt", "quitit", "moreof", "low", "nothing", "proud"): return moods(part)
     if part == "workon": return work_on(m)
     if part == "occasion": return occasion(m)
+    if part == "instead": return out("Something they get, before the number: \"People look you up on a phone and call from there. I make sure that works, and you see it before you pay.\" Then ask what a new customer is worth to them. When they ask for the price, say it in one breath, and stop talking.", follow=["Again"])
     if part == "again":
         k, v = next((k, v) for k, v in play.TRADES.items() if v[4] == S["was_play"]["shop"]); s = {"trade": k, "shop": v[4], "wants": v[1], "busy": v[2], "now": v[3], "mood": "hard" if m and re.search("rude|hard|tough|mean|angr", m[1], re.I) else "busy", "lines": []}
         keep(about="play", play=s, ask=None, was_play=None); return out(play.opening(s), scene=s["shop"], follow=["Stop, how did I do?"])

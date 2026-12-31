@@ -38,6 +38,8 @@ def opening(s): return f"I own {AN(s['shop'])} and you called me. Say stop when 
 #   what he said -> what the owner says; two or three each, the next one when it comes up again
 REPLIES = (
     ("bye", r"\b(?:bye|goodbye|have a (?:good|great|nice) (?:day|one))\b", ("Alright. Bye.", "Okay, take care.")),
+    ("yours", r"\byour (?:web ?)?(?:site|page)\b.*\b(?:doesn'?t|does not|won'?t|isn'?t|is not|not|slow|broken|old|hard|wrong|small|down)\b", ("It doesn't? It opened fine for me. What did you see?", "My cousin made that page. What exactly is wrong with it?")),
+    ("fix", r"\b(?:i|we) (?:could|can|would) (?:fix|change|repair|build|do|make) (?:that|it|this|you)\b", ("Maybe. How long does that take, and do I have to do anything?", "And if I don't like it afterwards?")),
     ("mail", r"\bcan i (?:e-?mail|send|text|show)\b|\b(?:e-?mail|send) (?:it|you|that)\b", ("Fine. Send it to the shop's mail, and keep it short.", "You can send it. I don't promise I answer.")),
     ("worth", r"\bworth\b|(?:how much|what) (?:does|is|would|do) (?:one|a|each|you) .*\b(?:customer|client|patient|visit|make|earn)", ("Depends. A good one comes back for years, so more than I'd say on the phone.", "Enough that I'd rather not lose one.")),
     ("whoareyou", r"^(?:and |so )?(?:who are you|who am i (?:talking|speaking) (?:to|with)|are you the owner|what(?:'s| is) your name)\b", ("I'm the owner. And who are you?", "Still the owner. Who is this again?")),
@@ -67,7 +69,7 @@ def hear(s, words):
 
 def tips(s):
     """two tips at most and one good thing, only from the words he said"""
-    L = [x["you"] for x in s["lines"]]; all_ = " ".join(L); n = len(L); asked = sum("?" in x or bool(re.match(r"(?:hi |hey |so |and |ok )*(?:how|what|who|where|when|why|do you|are you|would|could|can)\b", x, re.I)) for x in L); first = L[0] if L else ""
+    L = [x["you"] for x in s["lines"]]; all_ = " ".join(L); n = len(L); asked = sum("?" in x or bool(re.match(r"(?:hi |hey |so |and |ok )*(?:how|what|who|where|when|why|do you|are you|would|could|can)\b", x, re.I)) or bool(re.search(r"\b(?:can|could|may|shall|should) i\b|\bwould (?:you|it)\b", x, re.I)) for x in L); first = L[0] if L else ""
     if not n: return {"say": "You did not say anything yet, so there is nothing to judge. Say it once and stop me after.", "good": "", "tips": []}
     price_at = next((i for i, x in enumerate(L) if re.search(r"\$ ?\d|\bdollars\b|\bhundred\b|\bthousand\b", x, re.I)), None); T = []
     if re.search(r"(?:noticed|saw|see) (?:that )?(?:you|your)? ?.*(?:don'?t|do not|no) .*\b(?:web ?site|site)\b", first, re.I): T.append("Your first line told them what they lack. Start with something you liked, then ask one question: \"How do new customers find you today?\"")

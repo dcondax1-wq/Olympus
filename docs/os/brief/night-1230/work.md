@@ -37,7 +37,7 @@ Changed outside my list, please look at these:
 
 No line that passed before fails now. The gain in do, hard and small is mostly the act-thread of COMMANDS, which is part of the Wire lines.
 The key runs used a pretend AI and a pause that keeps its per-minute limit away; at full speed the engine's own answer steps in more often.
-Own tests: 32 in Python, 32 checks in Node. 90 older core suites: the same red tests as before my work, none new.
+Own tests: 35 in Python, 32 checks in Node. 90 older core suites: the same red tests as before my work, none new.
 `tests/smoke.py` 10 of 11; the red one (`tools/site_checks.py`, recall.js version in `sw.js`) is red on the start commit too.
 
 ## Not done or not proven
