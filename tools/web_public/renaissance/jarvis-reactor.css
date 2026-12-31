@@ -176,6 +176,6 @@ html[data-big] :is(.answer, .mon, .rm-desk)::before { width: calc(100vw / var(--
 /* what can be opened under the words, when the same thing already stands in light above: one line, no second panel */
 html[data-look="reactor"] .rm[data-holo="1"] ~ .hs .answer .jobj:not(:has(input, img, video, iframe, canvas, textarea)) { padding: 6px 0 6px 14px; background: none; box-shadow: inset 2px 0 0 -.5px rgba(var(--x1), .8); }
 /* his first line is a button: the light behind it used to take the tap */
-.jvh .rm-line[role="button"] { pointer-events: auto; cursor: pointer; touch-action: manipulation; } .jvh .rm-line[role="button"]:focus-visible { outline: 2px solid rgb(var(--x6)); outline-offset: 6px; border-radius: 6px; } html[data-look="reactor"][data-hs="jarvis"] .jvh[data-why="1"] #jsay .rm-sub { -webkit-line-clamp: 5; color: #FFF; }
+.jvh .rm-line[role="button"] { pointer-events: auto; cursor: pointer; touch-action: manipulation; } .jvh .rm-line[role="button"]:focus-visible { outline: 2px solid rgb(var(--x6)); outline-offset: 6px; border-radius: 6px; } html[data-look="reactor"][data-hs="jarvis"] .jvh[data-why="1"] #jsay .rm-sub { -webkit-line-clamp: 8; color: #FFF; }
 /* a phone on its side: the pictures before this one wait beside the back arrow, clear of the save mark */
 @media (orientation: landscape) and (max-height: 500px) { .jshelf { left: calc(env(safe-area-inset-left, 0px) + 64px); right: auto; top: calc(env(safe-area-inset-top, 0px) + 4px); z-index: 6; display: flex; } }
