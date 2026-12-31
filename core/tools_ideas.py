@@ -367,8 +367,8 @@ def mine(text):
 def first(text):
     """asked by the planner before the work block, "why?" and the splitter get the sentence (they would take "should I start a YouTube channel", "why" and "it costs 8, I sell 10 a week")"""
     if context.talk().get("ask"): return None
-    from . import tools_bills
-    return tools_bills.early_bills(text) or early_ideas(text)
+    from . import tools_bills, tools_goals
+    return tools_goals.early_goals(text) or tools_bills.early_bills(text) or early_ideas(text)
 def early_ideas(text):
     try: return mine(text)
     except Exception as e: store.log("jarvis", f"tools_ideas could not read a sentence: {type(e).__name__}", level="warn"); return None          # a fault here never stops the rest of him

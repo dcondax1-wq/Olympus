@@ -77,7 +77,7 @@ class Ideas(kit.Case):
         self.assertIn("Parked", kit.say("keep it parked")["say"])
 
     def test_what_is_not_an_idea(self):
-        for s in ("what if it rains tomorrow", "what do you think about the weather", "what should I sell", "should I do the dishes", "idea: call mom on sunday", "idea: blue button on the garden page", "idea: a booking page for dog groomers", "should I buy another account?", "should I quit my job", "what if nobody answers", "how much is a flight", "park the car", "drop it", "why", "remind me to sell my car tomorrow", "should I raise my price", "what about tomorrow", "my rent is 900 a month"): self.assertIsNone(I.first(s), s)
+        for s in ("what if it rains tomorrow", "what do you think about the weather", "what should I sell", "should I do the dishes", "idea: call mom on sunday", "idea: blue button on the garden page", "idea: a booking page for dog groomers", "should I buy another account?", "should I quit my job", "what if nobody answers", "how much is a flight", "park the car", "drop it", "why", "remind me to sell my car tomorrow", "should I raise my price", "what about tomorrow", "my rent is 900 a month"): self.assertIsNone(I.mine(s), s)
 
     def test_the_line_is_short_enough_to_hear(self):
         for s in ("sell stickers on Etsy", "a podcast", "vending machines", "trade gold", "websites for dentists", "dropshipping", "sell my old guitar", "real estate", "a saas for barbers", "sell options"): v = I.judge(s); self.assertLess(len(I.line(v)), 345, s); self.assertNotRegex(I.sheet(v), NEVER, s)

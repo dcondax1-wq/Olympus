@@ -16,6 +16,7 @@ today = lambda: dt.date.today()
 D = dt.date.fromisoformat
 nice = lambda d: store.nice(D(d[:10]) if isinstance(d, str) else d, "%A, %B %d") if abs(((D(d[:10]) if isinstance(d, str) else d) - today()).days) < 14 else store.nice(D(d[:10]) if isinstance(d, str) else d, "%B %d")
 out = lambda say, detail="", **k: {"say": say, "read": True, "private": True, **({"detail": detail, "aloud": True} if detail and detail != say else {}), **k}
+year_ = lambda r: usd(round(r["year"] / 100) * 100)                               # a year in whole dollars: nobody hears the cents
 cap = lambda s: s[:1].upper() + s[1:]
 n_ = lambda n, w: f"{n} {w}{'' if n == 1 else 's'}"
 
@@ -136,12 +137,12 @@ def statement_read(ctx, text="", pdf="", name=""):
 def report(H, notes=()):
     F = [f for f in H["found"] if not f["gone"]]; days = (D(H["to"]) - D(H["from"])).days + 1; year = sum(f["year"] for f in F); cut = [f for f in F if not f["need"]]
     if not F: return out(f"I read {n_(H['n'], 'line')} from {n_(days, 'day')} and found no charge that repeats." + (" That is a short stretch: give me three months and I see more." if days < 60 else "") + (f" {n_(len(H['maybe']), 'charge')} could be a subscription: " + ", ".join(m["title"] for m in H["maybe"][:3]) + "." if H["maybe"] else ""), hunt=H)
-    say = f"{n_(len(F), 'charge')} repeat{'s' if len(F) == 1 else ''}: {usd(round(year / 12))} a month, {usd(year)} a year."
+    say = f"{n_(len(F), 'charge')} repeat{'s' if len(F) == 1 else ''}: {usd(round(year / 1200) * 100)} a month, {usd(round(year / 100) * 100)} a year."
     if cut: say += f" Not a basic need: {', '.join(f'{f_name(f)} {per(f)}' for f in cut[:3])}."
     if Z := [f for f in H["found"] if f.get("zombie")]: say += f" {Z[0]['title']} charged you again after you canceled it."
     if H["twice"]: t = H["twice"][0]; say += f" {t['title']} took {usd(t['cents'])} twice around {store.nice(D(t['day']), '%B %d')}: look at that one."
     if U := [f for f in F if f["was"]]: say += f" {U[0]['title']} went from {usd(U[0]['was'])} to {usd(U[0]['cents'])}."
-    P = [f"{f['title']}: {per(f)}, {usd(f['year'])} a year, {f['n']} charges, next about {store.nice(D(f['next']), '%B %d')}" + (f", was {usd(f['was'])}" if f["was"] else "") + ("" if f["steady"] else ", the amount moves") + (", a basic need" if f["need"] else "") for f in F]
+    P = [f"{f['title']}: {per(f)}, {year_(f)} a year, {f['n']} charges, next about {store.nice(D(f['next']), '%B %d')}" + (f", was {usd(f['was'])}" if f["was"] else "") + ("" if f["steady"] else ", the amount moves") + (", a basic need" if f["need"] else "") for f in F]
     P += [f"Looks ended: {f['title']}, last on {store.nice(D(f['last']), '%B %d')}" for f in H["found"] if f["gone"]] + [f"Could be a subscription, seen once: {m['title']} {usd(m['cents'])}, {store.nice(D(m['day']), '%B %d')}" for m in H["maybe"]] + [f"Charged twice: {t['title']} {usd(t['cents'])}, {store.nice(D(t['day']), '%B %d')}" for t in H["twice"]]
     if days < 60: P.append("This covers less than two months, so yearly and most monthly charges cannot show yet.")
     return out(say, "\n".join([say, "", *P, *[cap(n) + "." for n in notes]]), hunt=H, follow=["What should I cancel?", "Forget my statement"])
@@ -187,8 +188,8 @@ def cut_ask(ctx):
     L = [r for r in subs() if not r["need"] and r.get("status") != "cut" and not r.get("kept")]; C = [r for r in subs() if r.get("status") == "cut"]
     if not L and not C: raise Refused("I know no repeating charge you could cancel. Say: read my statement, and I look for them on this device.", "not_ready") if not subs() else Refused("Every repeating charge I know is a basic need or one you keep.", "not_ready")
     if not L: return out(f"All decided. Still to cancel by you: {', '.join(r['title'] for r in C)}.")
-    r = L[0]; say = f"Look at {r['title']} first: {per(r)}, {usd(r['year'])} a year" + (f", next on {nice(r['next'])}" if r["next"] else "") + ". I cannot see whether you use it. Used it in the last month? Say: keep " + r["title"] + f". If not: I want to cancel {r['title']}."
-    return out(say, "\n".join([say, ""] + [f"{x['title']}: {per(x)}, {usd(x['year'])} a year" for x in L] + [f"Marked to cancel: {x['title']}" for x in C]), follow=[f"Keep {r['title']}", f"I want to cancel {r['title']}"])
+    r = L[0]; say = f"Look at {r['title']} first: {per(r)}, {year_(r)} a year" + (f", next on {nice(r['next'])}" if r["next"] else "") + ". I cannot see whether you use it. Used it in the last month? Say: keep " + r["title"] + f". If not: I want to cancel {r['title']}."
+    return out(say, "\n".join([say, ""] + [f"{x['title']}: {per(x)}, {year_(x)} a year" for x in L] + [f"Marked to cancel: {x['title']}" for x in C]), follow=[f"Keep {r['title']}", f"I want to cancel {r['title']}"])
 
 
 @tool("cut_set", "He keeps a repeating charge, or marks it to cancel himself", G, "write", {"what": T, "to": {"type": "string", "enum": ["keep", "cut"]}}, need=["what", "to"])
@@ -199,15 +200,16 @@ def cut_set(ctx, what, to):
     store.put("subscription", {"status": "cut", "kept": ""}, id=r["id"], by="owner"); d = D(r["next"]) - dt.timedelta(1) if r["next"] else None; d = max(d, today()) if d else None; url = None
     try: url = tools.call("sub_cancel", {"what": r["title"]}, ctx["agent"]).get("sources")
     except Exception: url = None
-    return out(f"Marked. I cannot cancel it for you: open their page and do it" + (f" by {nice(d)}, the day before it charges again" if d else "") + f". That saves {usd(r['year'])} a year. When it is done, say: I canceled {r['title']}.", **({"sources": url} if url else {}), follow=[f"Remind me {('on ' + store.nice(d, '%B %d')) if d and d > today() else 'tomorrow'} to cancel {r['title']}", f"I canceled {r['title']}"])
+    return out(f"Marked. I cannot cancel it for you: open their page and do it" + (f" by {nice(d)}, the day before it charges again" if d else "") + f". That saves {year_(r)} a year. When it is done, say: I canceled {r['title']}.", **({"sources": url} if url else {}), follow=[f"Remind me {('on ' + store.nice(d, '%B %d')) if d and d > today() else 'tomorrow'} to cancel {r['title']}", f"I canceled {r['title']}"])
 
 
 @tool("cut_done", "He canceled a repeating charge", G, "write", {"what": T}, need=["what"])
 def cut_done(ctx, what):
     r = find(what)
     if not r: raise Refused(f"I have no repeating charge called {what}.", "bad_input")
-    store.put("subscription", {"status": "cancelled", "ended": str(today())}, id=r["id"], by="owner"); s = store.meta("bills.saved") or []; store.meta("bills.saved", [*s, {"title": r["title"], "year": r["year"], "day": str(today())}]); k = sum(x["year"] for x in [*s, {"year": r["year"]}])
-    return out(f"Done: {r['title']} is off. That is {usd(r['year'])} a year" + (f", {usd(k)} with the ones before" if s else "") + ". If the next statement still shows it, I tell you.", follow=["What should I cancel?"])
+    from .tools_personal import sub_end
+    off = " Its reminder is off." if "reminder" in sub_end(ctx, r["title"])["say"] else ""; store.put("subscription", {"status": "cancelled", "ended": str(today())}, id=r["id"], by="owner"); s = store.meta("bills.saved") or []; store.meta("bills.saved", [*s, {"title": r["title"], "year": r["year"], "day": str(today())}]); k = sum(x["year"] for x in [*s, {"year": r["year"]}])
+    return out(f"Done: {r['title']} is off. That is {year_(r)} a year" + (f", {usd(round(k / 100) * 100)} with the ones before" if s else "") + f".{off} If the next statement still shows it, I tell you.", follow=["What should I cancel?"])
 
 
 # ------------------------------------------------------------------ new-account bonuses
