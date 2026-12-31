@@ -15,7 +15,7 @@ const PHONE = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Macintos
 export function createTalk(U) {
   let P = prefs(), M = {}, job = null, notes = null, lastPrivate = '', reading = false, holding = false, lastSaid = '', leave = 0, endedAt = -1e9, hiddenAt = 0, prac = null, byeT = 0;
   const emit = (t, d) => quiet(() => U.on(t, d));
-  const mods = Promise.all([['safety', '../safety.js'], ['brain', '../brain.js'], ['act', '../act.js'], ['chain', '../chain.js?v=35'], ['now', '../now.js'], ['eyes', '../eyes.js']].map(([k, u]) => import(u).then((m) => { M[k] = m; }, () => {})));          // a rule file that does not load = everything is private (ask.js)
+  const mods = Promise.all([['safety', '../safety.js'], ['brain', '../brain.js'], ['act', '../act.js'], ['chain', '../chain.js?v=36'], ['now', '../now.js'], ['eyes', '../eyes.js']].map(([k, u]) => import(u).then((m) => { M[k] = m; }, () => {})));          // a rule file that does not load = everything is private (ask.js)
   const sound = createSound({ onpcm: (pcm, rms) => { emit('level', { in: Math.min(1, rms * 7), out: 0 }); if (!reading) L.audio(pcm, rms); }, onout: (v) => emit('level', { in: 0, out: Math.min(1, v * 3.2) }), ondrained: () => { L.drained(); if (leave && !L.busy) stop('bye'); }, onlost: (why) => { if (why === 'mic') L.stop('mic'); else emit('bad', { text: 'The phone took the sound away. Tap to go on.', resume: true }); } });
   const cam = createCamera({ onsee: (on, watching) => emit('camera', { on, watching, paper: false }), onframe: (b64) => L.frame(b64), onpaper: (paper) => emit('camera', { on: true, watching: true, paper }) });
   const D = {

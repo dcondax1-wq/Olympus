@@ -44,6 +44,7 @@ for _f in ("obsidian.css", "ob2.css", "home8.css", "pulse.css", "data.css", "mon
     ALLOW[("renaissance/" + _f, "purple")] = "Neon purple lines / glow / accent on black (owner's 2026-12-17 pick)"
 ALLOW[("renaissance/jarvis-reactor.css", "purple")] = "JARVIS, the reactor look (owner 2026-12-29: 'build jarvis ... what we used to have it look like'; his old JARVIS was violet, 'keep the color for sure'): page pure black, violet only as lines, glow, the core and small dark panes; the only JARVIS look since 12-30"
 ALLOW[("renaissance/jarvis-home.css", "purple")] = "the JARVIS page's own layout, in the reactor's violet since 12-30 (the ice-blue room is gone): page pure black, violet as lines, glow and small tints"
+ALLOW[("renaissance/jarvis-talk.js", "purple")] = "the live talk on the JARVIS page (12-30), in the same violet as jarvis-home.css: page pure black, violet as lines, buttons and small dark cards"
 ALLOW[("renaissance/home5.css", "purple")] = "RETIRED 12-19 (nothing loads it; kept until the file goes): the 5-card Home (owner 2026-12-17 night: 'a home page with like 5 cards'): Neon purple lines / accent only; cards black / white"
 ALLOW[("renaissance/portfolio.css", "purple")] = "the Portfolio page (owner 2026-12-21): neon purple lines / glow / accent on black cards (white in light mode)"
 ALLOW[("renaissance/pfcard.css", "purple")] = "Home's Portfolio card (owner 2026-12-21): the wallet's card design in the Home / money neon purple"

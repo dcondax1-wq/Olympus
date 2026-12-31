@@ -48,3 +48,9 @@ New tonight: `window.JLIVE_TALK = { start(), stop(), on, state, see(on) }` (LIVE
 4. Tests: new ones for what you add, each under a minute, plus the old suites your files belong to (`git grep -l <file> tests`). A red that was red before is named, not hidden. After any change in `core/`: `python3 tools/pocket_build.py`.
 5. Commit often on your branch with the usual trailers of your session, push with `git push https://github.com/dcondax1-wq/Olympus HEAD:<branch>` (never to pc). First push by 11:30 PM ET, last by 3:00 AM ET.
 6. End with a file `docs/os/brief/night-1230/<lane>.md` on your branch, under 60 lines: what he can now do (his words, with the exact sentence to say), Wire (exact lines for files you do not own), tests with counts, what only his phone or key can show, what is left. Send nothing else.
+
+## Round two (from 11:50 PM ET), on the joined code: branch `night-1230-join`
+All five parts are joined there. New lanes start from it, push `night-1230-<lane>`, last push 3:15 AM ET, report `docs/os/brief/night-1230/<lane>.md` as before. Test with `node tests/test_jarvis_talk.cjs <part> --misses` too (whole talks; `docs/os/brief/TALK_1230.md` = how bad it was).
+- **LIGHT** `night-1230-light`: owns what DESIGN owned (`renaissance/jarvis-{holo,edge,reactor,home,screens,views,figure,line,hello}.js` and css, markup of more.html) and `jarvis/visuals*.js`.
+- **WORK** `night-1230-work`: new `jarvis/work-block.js`, `core/tools_{income,work}.py` (tools_work.py new), `core/tools_agency*.py` only where an answer is wrong, `docs/os/INCOME.md`.
+- MIND still owns `jarvis/{chain,agent,human,follow,dialogue,talk,now,deep-brain}.js` and `renaissance/os/jarvis-plus.js`: write needed lines under Wire.

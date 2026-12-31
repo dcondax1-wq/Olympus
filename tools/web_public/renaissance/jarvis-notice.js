@@ -13,7 +13,7 @@ let N = null, R = null, list = [], fired = new Set(), waits = false, asked = '',
 const J = () => W.JARVIS_SMART, day = () => new Date().toLocaleDateString('en-CA');
 const helloFirst = () => { try { return !!W.JHELLO && localStorage.getItem('jarvis.hello') !== day(); } catch (e) { return false; } };
 const quiet = () => { const a = D.getElementById('ans'), h = W.__jhud; return !D.hidden && (!h || h.state === 'idle') && (!a || a.dataset.empty !== '0') && !(W.JVOICE && W.JVOICE.hearing) && !D.querySelector('dialog[open]'); };
-const tellAll = (x) => W.dispatchEvent(new CustomEvent('jarvis:notice', { detail: x ? { id: x.id, kind: x.kind, text: x.text, why: x.why, do: x.do, ask: x.ask, level: x.level, private: !!x.private } : null }));
+const tellAll = (x) => W.dispatchEvent(new CustomEvent('jarvis:notice', { detail: x ? { id: x.id, key: `${x.id}|${x.sig}|${day()}`, kind: x.kind, text: x.text, why: x.why, do: x.do, ask: x.ask, level: x.level, private: !!x.private } : null }));
 
 async function boot() {
   for (let i = 0; i < 80 && !J(); i++) await new Promise((r) => setTimeout(r, 100)); const S = J(); if (!S) return null;
@@ -40,4 +40,5 @@ addEventListener('jarvis:reply', () => { const t = asked; asked = ''; if (!t || 
   if (W.OS && R.mem && ABOUT.test(t)) oneMemory({ mem: R.mem, run: W.OS.run }).then((x) => { if (x && x.changed) dispatchEvent(new Event('jarvis:learned')); }).catch(() => {}); });
 const ABOUT = /\b(?:remember|forget|undo|birthday|he|she|they|his|her|their|moved to)\b/i;      // sentences after which the engine may know a line more, or a line less
 D.addEventListener('visibilitychange', () => { if (!D.hidden) look(); }); setInterval(() => { if (!D.hidden) look(); }, 300e3); setTimeout(look, 2500);
+addEventListener('jarvis:notice:gone', (e) => { const id = String((e.detail && e.detail.id) || '').split('|')[0]; if (id && N) { N.later(id); if (best && best.id === id) best = null; } });      // waved away at the edge = not before tomorrow; for good = "stop telling me about ..."
 W.JNOTICE = { list: () => list.slice(), look, notNow: () => { const x = list[0]; if (x && N) { N.later(x.id); best = null; tellAll(null); } return !!x; }, mute: (k) => (N ? N.mute(k) : '') };

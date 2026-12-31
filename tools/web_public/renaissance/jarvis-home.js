@@ -15,7 +15,7 @@
  * window.JHOME = { refresh, brief, stop, front(reply, question), room }. Tests: tests/test_jarvis_page.cjs, test_jarvis_brief.mjs, test_jarvis_core_live.cjs. */
 import { dataOf } from '../jarvis/hud.js?v=11';
 import { hourly, hourOf, timeOf } from './jarvis-log.js?v=2';
-import './jarvis-thread.js?v=3';
+import './jarvis-thread.js?v=4';
 import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=10';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || R.dataset.fx === 'off'; } catch (e) { return false; } };
@@ -94,7 +94,7 @@ function show(r, q) { if (window.JUST && Date.now() - window.JUST.at < 8000) q =
 let lastV, showOn = false;
 /** put this on the screen (jarvis:show): over the words when an answer is open, else it has the screen to itself. beside = next to the one that is there */
 function onScreen(v, beside) { if (!v || !room || !room.light) return false; if (!alive()) return false; if (place === 'home' || place === 'mon' || place === 'mission') { $('mon').hidden = true; if (front) fly(null); showOn = true; mode(); } if (front) { front = null; room.focus(null); } if (!room.light(v, beside)) { showOn = !!(room.holo && room.holo.cards.length); mode(); return false; } mode(); toTop(); later1(); return true; }
-let early = null; addEventListener('jarvis:show', (e) => { const v = e.detail; if (!onScreen(v, v && v.beside) && !(room && room.holo)) early = v; });
+let early = null; addEventListener('jarvis:show', (e) => { const v = e.detail; if (onScreen(v, v && v.beside)) { if (e.cancelable) e.preventDefault(); } else if (!(room && room.holo)) early = v; });
 addEventListener('rx:holo', () => { if (early && room && room.holo) { const v = early; early = null; onScreen(v); return; } if (!room || !room.holo || room.holo.cards.length) return; if (showOn) { showOn = false; mode(); later1(); } else if (front && lastV && room.holo.can(lastV) && room.front) { front = null; lastV = undefined; room.focus(null); lay(); } else if (place === 'answer') lay(); });
 function fly(id, visual) { front = id; lastV = visual || undefined; if (room) { try { room.focus(id, lastV); } catch (e) { front = null; } } mode(); lay(); }
 

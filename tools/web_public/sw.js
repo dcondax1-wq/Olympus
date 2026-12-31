@@ -93,7 +93,7 @@
 // second, liveview, live_panel, main.js subtitles. OTHER_APPS unchanged.
 // v270 (2026-12-08, Project Omega): + 'omega/' + 'research/' (hub.json, now published) in OTHER_APPS (the new Immersive screens: Titan, Capital, Prometheus, ...;
 // network first through the app cache like world/ and brain/).
-const CACHE = 'le-public-v478';
+const CACHE = 'le-public-v479';
 const NAV_WAIT_MS = 3500;
 const APP_WAIT_MS = 2500;   // an app folder's page or file: 2.5 s, then the saved copy (12-26)
 const SOFT_WAIT_MS = 1200;  // a data or code file without a ?v=: the site gets 1.2 s, then the saved copy (12-26)
@@ -175,6 +175,8 @@ self.addEventListener('fetch', (e) => {
     // his files are kept here too (network first, the last good copy without signal), so he still answers offline. Pages of jarvis/ stay its own.
     const brain = rel.startsWith('jarvis/') && req.mode !== 'navigate' && /\.(?:js|css|json|webp|zip|py)$/.test(rel);
     if ((!brain && OWN_WORKER.some((d) => rel === d.slice(0, -1) || rel.startsWith(d))) || req.headers.has('range')) return;   // range = audio/video: the browser's own path
+    // 12-30: his own code with a version tag never changes under that tag (tools/bump_versions.py), so the copy that is here answers at once
+    if (brain && url.searchParams.has('v') && /\.js$/.test(rel)) { e.respondWith(caches.match(req).then((hit) => hit || appNetFirst(req))); return; }
     e.respondWith(appNetFirst(req));
     return;
   }
