@@ -368,6 +368,8 @@ const ASK_FIRST = { add_task: (a) => `Add "${one(a.text, 200)}" to your to-do li
 /** the existing tools.js -> a pack. His notes and memories stay on the phone unless he names the note; every write asks first; BLITZ stays out. */
 export function worldPack(tools, getEnv, o) {
   const skip = new Set(arr(isObj(o) ? o.skip : null)), clean = (x) => { if (!isObj(x)) return x; const y = { ...x }; delete y.blitz; if (isObj(y.bots)) { y.bots = { ...y.bots }; delete y.bots.blitz; } return y; };
+  /** his own names and matters never go out as a search, whoever asks for it: the engine knows them (own?q=). No engine or no answer = not sent */
+  const his = async (q) => { const O = typeof window === 'undefined' ? null : window.OS; if (!O || typeof O.get !== 'function') return false; try { const d = await Promise.race([O.get('own?q=' + encodeURIComponent(q)), new Promise((k) => setTimeout(k, 6000, null))]); return !(d && d.own === false); } catch (_) { return true; } };
   const PRIV = new Set(['obsidian_search', 'obsidian_read', 'recall']);
   return {
     id: 'world',
@@ -376,6 +378,7 @@ export function worldPack(tools, getEnv, o) {
     async run(name, args, env) {
       const E = { ...((await (typeof getEnv === 'function' ? getEnv() : null)) || {}) }, a = { ...args };
       if (/^(web_search|wiki_summary|define)$/.test(name)) Object.keys(a).forEach((k) => { a[k] = one(a[k], 160).replace(/[-+]?\$\s?[\d,.]+\w?/g, '').trim(); });          // his money never leaves inside a search
+      if (/^(web_search|wiki_summary)$/.test(name) && await his(Object.values(a).join(' '))) return { result: { error: 'that is about his own people or things: it stays on this device, so answer from what he told you or say you do not know' } };
       if (ASK_FIRST[name]) return { result: { status: 'waiting for his yes' }, pending: { text: ASK_FIRST[name](a), commit: () => tools.run(name, a, E).then((r) => ({ text: r.text || (isObj(r.result) && r.result.error ? `That did not work: ${r.result.error}.` : 'Done.') })) } };
       const r = await tools.run(name, a, E), res = clean(r.result);
       if (PRIV.has(name)) {
