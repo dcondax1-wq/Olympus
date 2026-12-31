@@ -40,10 +40,10 @@
 | `node tests/test_jarvis_site60.cjs` (all looks at 320, 402, 1440, with short, long and one-word names) | 445 ok |
 | `node tests/test_jarvis_truck.mjs` / `test_jarvis_work.mjs` / `test_jarvis_senses.mjs` | 39 / 32 / 98 ok |
 | `tests.test_core_never`, `test_core_shops`, `test_core_practice`, `test_core_earn`, `test_core_edith`, `catalog.test_lists` | 132 ok |
-| smoke, no gold, no Greek, pocket private, public build privacy | green (smoke 11 of 11) |
+| smoke, no gold, no Greek, pocket private | green (smoke 11 of 11) |
 | The real JARVIS page with a fresh pocket engine, phone and laptop size | the site on both; papers, yes, follow-up, practice, never-contact and new clients on phone size |
 
-Red before me, checked on the starting commit: `test_privacy_sweep` f (phone numbers in core/docs.py and tests/catalog/test_builds.py), `test_w26_j-brain` (1 of 555, "good morning"), and in tests/catalog: `test_when_normal`, `test_J001_normal`, `test_sixty_in_a_row`. In a mixed run of all core tests, two in test_core_mind and one in test_core_store failed; both files pass on their own (26 ok), so it looks like test order. Not chased. `test_core_earn` (2) and `test_core_install` (1) also failed once under full load and passed alone.
+Red before me, checked on the starting commit: `test_public_build_privacy` (58 of 60, both times: it reads 12 bits of `jarvis/pocket/py/pyodide.asm.wasm`, the Python engine from 12-30, as email addresses; the same 12 before and after this branch. An earlier version of this report called it green, that was wrong), `test_privacy_sweep` f (phone numbers in core/docs.py and tests/catalog/test_builds.py), `test_w26_j-brain` (1 of 555, "good morning"), and in tests/catalog: `test_when_normal`, `test_J001_normal`, `test_sixty_in_a_row`. In a mixed run of all core tests, two in test_core_mind and one in test_core_store failed; both files pass on their own (26 ok), so it looks like test order. Not chased. `test_core_earn` (2) and `test_core_install` (1) also failed once under full load and passed alone.
 
 ## Only a real phone or key can show
 - Safari: the light drawing, the share sheet, the photo picker for "Before and after". All tests ran in Chromium.
