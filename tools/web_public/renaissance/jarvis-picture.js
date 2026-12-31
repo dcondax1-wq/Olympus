@@ -18,7 +18,7 @@ async function files() {
 }
 async function rows() { const J = W.JARVIS_SMART; if (!J || !J.now) return; try { const w = await J.now.world(); if (w && Array.isArray(w.rows)) HAVE.rows = w.rows; } catch (e) { /* the last ones stay */ } }
 const idle = (f) => (W.requestIdleCallback ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 1200));
-addEventListener('olympus:os', () => { wrap(); idle(() => { files(); rows(); }); }); addEventListener('jarvis:smart', () => idle(rows)); addEventListener('ren:data', () => idle(rows)); for (const k of ['olympus:list', 'jarvis:reply']) addEventListener(k, () => tasks()); addEventListener('jarvis:ask', () => { kept = []; tasks(); }); wrap(); if (W.OS) idle(() => { files(); rows(); });
+addEventListener('olympus:os', () => { wrap(); idle(() => { files(); rows(); }); }); addEventListener('jarvis:smart', () => idle(rows)); addEventListener('ren:data', () => idle(rows)); for (const k of ['olympus:list', 'jarvis:reply']) addEventListener(k, () => tasks()); addEventListener('jarvis:ask', () => { kept = []; tasks(); if (!HAVE.rows.length) rows(); }); wrap(); if (W.OS) idle(() => { files(); rows(); });
 
 export function choose(r, q, monitors) {
   const x = r || {}, text = String(x.text || x.say || ''), t = same(text), raw = kept.slice().reverse().find((k) => { return [k.say, k.detail].some((y) => { const s = same(y); return s.length > 2 && (t.includes(s.slice(0, 60)) || (t.length > 5 && s.includes(t.slice(0, 60)))); }); }) || null; let v = null; HAVE.last = { q, text, raw };
