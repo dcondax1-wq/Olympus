@@ -15,7 +15,7 @@ export const T = { setup: 12000, tool: 9000, settle: 700, alive: 45000, park: 18
 /** what he reads and hears when it does not work: the real reason, in plain words, and what helps */
 export const WHY = {
   no_key: 'I need your free Google key for this. It takes about a minute.',
-  key: 'Google did not accept the key. Copy it again from Google AI Studio and paste it in the voice settings.',
+  key: 'Google did not accept the key. Copy it again from Google AI Studio and paste it here.',
   quota: 'Google\'s free talks are used up for now. My other voice still works.',
   model: 'Google does not offer the live voice on this key. My other voice still works.',
   place: 'Google does not offer the live voice where this phone is right now.',
@@ -141,7 +141,7 @@ export function createLive(D) {
   function closeMe(cut) { if (!me) return; const x = me; me = null; lastMe = x.text.trim(); if (lastMe) { emit('words', { who: 'jarvis', text: lastMe, done: true, cut: !!cut }); remember('jarvis', lastMe); } }
   function hear(text, sure) {
     if (!text) return;            // Google's words for him may arrive after JARVIS already started to answer: then they still belong to the question
-    if (!you || (you.done && (voiceAt > you.shut || D.now() - you.last > (me ? 3000 : 1500)))) { you = { text: '', maybe: '', at: D.now(), last: 0, done: false, over: playing() || D.now() - soundAt < 500 }; }
+    if (!you || D.now() - you.last > 4000 || (you.done && (voiceAt > you.shut || D.now() - you.last > (me ? 3000 : 1500)))) { you = { text: '', maybe: '', at: D.now(), last: 0, done: false, over: playing() || D.now() - soundAt < 500 }; }
     you.last = D.now(); if (sure) { you.text += text; you.maybe = ''; } else you.maybe = text; const all = (you.text + (you.maybe ? ' ' + you.maybe : '')).replace(/\s+/g, ' ').trim();
     if (state === 'listening') set('hearing'); if (you.kept) you.kept.text = you.text.trim().slice(0, 600); emit('words', { who: 'you', text: all, done: you.done, sure: you.text.trim() }); if (sure) { D.cancel(settleT); const y = you; settleT = D.later(() => settled(y), T.settle); }
   }
@@ -192,7 +192,7 @@ export function createLive(D) {
   function audio(pcm, v) {
     if (muted || state === 'off') return; const ms = pcm.length / 16, now = D.now(), turn = E.feed(v || 0, ms);
     if (turn === 'start') { voiceAt = now; if (state === 'speaking' && !quiet) { ducked = now; D.player.gain(0.22); } else if (state === 'listening') set('hearing'); }
-    if (turn === 'end') { voiceOver = now; if (state === 'hearing') set('thinking'); } if (ducked && !E.on && now - ducked > 600) { ducked = 0; D.player.gain(1); }          // he only coughed: JARVIS goes on at his normal loudness
+    if (turn === 'end') { voiceOver = now; if (state === 'hearing') { set('thinking'); const v = voiceAt; D.later(() => { if (state === 'thinking' && !busy && !calls.size && voiceAt === v && !(you && you.last >= v)) set('listening'); }, 2500); } } if (ducked && !E.on && now - ducked > 600) { ducked = 0; D.player.gain(1); }          // he only coughed: JARVIS goes on at his normal loudness
     if (!L || opening) { hold.push(pcm); held += ms; while (held > T.hold && hold.length > 1) held -= hold.shift().length / 16; return; }          // the first words, or a reconnect: kept a few seconds, then sent
     send({ realtimeInput: { audio: { data: toB64(pcm), mimeType: 'audio/pcm;rate=16000' } } });
   }
@@ -234,7 +234,7 @@ export function createLive(D) {
     },
     stop: (why) => end(why || 'stop', ''), audio, frame, type, note, mute, guard,
     /** another job for the same talk (translate, practice, back): a new session that knows what was said */
-    async turn(m, greet) { if (state === 'off') return { ok: false }; mode = m; stopSound(); closeMe(true); const r = await connect(true); if (!r.ok) { if (r.why !== 'stopped') end(r.why, r.text); return r; } rest(); if (greet) note(greet, true); return r; },
+    async turn(m, greet) { if (state === 'off') return { ok: false }; mode = m; stopSound(); closeYou(); closeMe(true); you = null; const r = await connect(true); if (!r.ok) { if (r.why !== 'stopped') end(r.why, r.text); return r; } rest(); if (greet) note(greet, true); return r; },
     /** he only wants his words written down: JARVIS's sound stays off */
     still(on) { quiet = !!on; if (quiet) stopSound(); }, get quiet() { return quiet; },
     drained() { soundAt = -1e9; if (state === 'speaking' && !busy) rest(); if (goT && !busy && !E.on) move(); }, cut() { if (state === 'speaking' || playing()) { stopSound(); hush = busy; closeMe(true); rest(); } },
