@@ -124,7 +124,8 @@ function over(text, s, w) {
   if (s.w || !(/^(?:spent|earned)$/.test(w) && s.a || w === 'music_play')) return s; const used = new Set([...(s.a || []), ...(s.p || [])].join(' ').toLowerCase().split(' ')), L = text.split(/\s+/).filter((x) => !used.has(x.toLowerCase())), F = L.map((x) => FILL.test(x.replace(/['’,.!?]/g, ''))); let a = F.indexOf(false), b = a; if (a < 0) return s; while (b + 1 < L.length && !F[b + 1]) b++; if (F.slice(b + 1).includes(false)) return s; if (/^(?:job|work)$/i.test(L[b + 1] || '')) b++; return { ...s, w: [L.slice(a, b + 1).join(' ')] };
 }
 /** he may be going on about the line before: then the ones who heard it go first */
-const LEAN = /^(?:so|and|but|or|then|ok so|what about|how about|why)\b|\b(?:he|hes|he's|she|shes|she's|his|him|hers?|they|them|their|it|that|those|these|there|instead|again|else|now)\b/i;
+const TALK = /^(?:greet|thanks|night|how_you|who_you|praise|insult|repeat)$/;
+const LEAN = /^(?:something \w+(?:er|ier)$|so|and|but|or|then|ok so|what about|how about|why)\b|\b(?:he|hes|he's|she|shes|she's|his|him|hers?|they|them|their|it|that|those|these|there|instead|again|else|now)\b/i;
 const POINT = /^(?:it|that|this|them|those|these|one|the same|that one|this one|him|her|he|she|they)$/i;
 const GLUE = /\s*(?:[,;.]\s*(?:and then|and also|then|also|and|plus|oh and)?|\b(?:and then|and also|then|also|and|plus|oh and)\b)\s+/gi;
 
@@ -144,7 +145,9 @@ export function createWish(o = {}) {
   function known(text) {
     const t = flat(text); for (const e of [...taught()].reverse()) { if (e.said === t) return e.to; if (e.a && e.b) { const m = new RegExp('^' + e.a.split('*').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.{2,60}?)') + '$').exec(t); if (m) return e.b.replace('*', m[1]); } } return '';
   }
-  const plain = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const plain = (s) => String(s || '').replace(/^\s*(?:u+m+|u+h+|e+r+m*|h+m+)\b(?:[,. ]+(?:so|like|well|yeah|okay|ok|u+m+|u+h+)\b)*[,. ]*/i, '').replace(/[, ]+(?:u+m+|u+h+|e+r+m+)\b[,.]*(?= )/gi, '').replace(/\s+/g, ' ').trim();
+  // a second job the sentence for him would leave out: "... and text marcus on my way". Then it is not his whole wish, and nobody drops the rest in silence
+  const HALF = /\b(?:and|then|also|plus)\s+((?:text|call|remind|add|set|start|email|note|open|play|tell|put|write|check|show|message)\s.+)$/i, dropped = (t, to) => { const m = HALF.exec(t); if (!m) return false; const T = flat(to), W = flat(m[1]).split(' ').filter((w) => w.length > 2); return W.length > 1 && W.filter((w) => T.includes(w)).length < W.length / 2; };
   function build(text, wish) { const c = P[wish]; if (!c) return null; const s = over(text, times(R.slots(text, wish), text, wish), wish); if (Object.values(s).some((v) => v.some((x) => POINT.test(trim(x))))) return { slots: s, to: '', point: true }; const to = typeof c[0] === 'function' ? c[0](s, norm(text).join(' ').replace(/\b0\b/g, '0') && text.toLowerCase()) : c[0]; let label = ''; try { label = to ? (typeof c[1] === 'function' ? c[1](s) : c[1]) : ''; } catch (e) { /* no label */ } return { slots: s, to: to || '', label, ask: c[2] || '' }; }
   const voice = new Map(); /** the small model's ear for these sentences, when it is loaded; never waited for longer than a moment */
   async function listen(L) { const f = o.embed && o.embed(), need1 = L.filter((x) => !voice.has(x)); if (!f || !need1.length) return; if (voice.size > 300) voice.clear(); const v = await Promise.race([Promise.resolve().then(() => f(need1)).catch(() => null), new Promise((k) => setTimeout(() => k(null), 700))]); if (v) need1.forEach((x, i) => v[i] && voice.set(x, v[i])); }
@@ -167,7 +170,8 @@ export function createWish(o = {}) {
     const piece = (i, j) => { const s = trim(t.slice(beg(i), end(j))); if (s.split(' ').length < 2) return null; const r = read(s); return r && !NEVER.test(r.wish) && r.p >= 0.62 && (r.to || o.also && o.also(r.wish)) ? { say: s, to: r.to, wish: r.wish, p: r.p, label: r.label } : /^(?:sum|convert|stock|needs_key|define)$/.test((r || {}).wish) && r.p >= 0.7 && /^(?:what|whats|how|who|when|convert|\d)/i.test(s) ? { say: s, to: s, wish: r.wish, p: r.p, label: s } : null; };
     // the most pieces that all stand alone; between two ways, the surer one
     const best = (i) => { if (i === n) return { n: 0, p: 0, L: [] }; if (memo.has(i)) return memo.get(i); let b = null; for (let j = i; j < n; j++) { const x = piece(i, j); if (!x) continue; const r = best(j + 1); if (!r) continue; const c = { n: r.n + 1, p: r.p + Math.log(x.p), L: [x, ...r.L] }; if (!b || c.n > b.n || (c.n === b.n && c.p > b.p)) b = c; } memo.set(i, b); return b; };
-    const g = best(0); if (!g || g.n < 2 || g.n > 6) return null; const whole = read(t); if (whole && whole.p > 0.9 && whole.to && g.L.every((x) => x.wish === whole.wish) && /^(?:list_add|list_off|note_add|text|email|remember|claude_job|idea_add)$/.test(whole.wish)) return null; return g.L;
+    // "hey, you up?" is one hello and not two jobs; with a key the mind takes a line that needs it, once
+    const g = best(0); if (!g || g.n < 2 || g.n > 6) return null; const work = g.L.filter((x) => !TALK.test(x.wish)); if (work.length < 2 || o.smart && o.smart() && work.some((x) => MIND.test(x.wish))) return null; g.L = work; const whole = read(t); if (whole && whole.p > 0.9 && whole.to && g.L.every((x) => x.wish === whole.wish) && /^(?:list_add|list_off|note_add|text|email|remember|claude_job|idea_add)$/.test(whole.wish)) return null; return g.L;
   }
   async function hear(text0, x = {}) {
     if (!(await load())) return null; const text = plain(text0); if (!text || text.length > 400) return null; let m;
@@ -180,7 +184,7 @@ export function createWish(o = {}) {
       else if (n.slot) { const r = read(text); if (!r || r.p < 0.7 || r.wish === 'none' || r.wish === n.wish) { const s = { ...n.slots, [n.slot]: [text] }, to = P[n.wish][0](s, text.toLowerCase()); if (to) return { to, wish: n.wish, p: 1, how: 'sure' }; } }
     }
     if (busy && !x.free) return null; const k = known(text); if (k) return { to: k, wish: 'taught', p: 1, how: 'sure' };
-    await listen([text]); const J = await split(text); if (J) return { jobs: J }; const r = read(text); if (!r) return null; sureOf = r;
+    await listen([text]); const J = await split(text); if (J) return { jobs: J }; const r = read(text); if (!r) return null; sureOf = r; if (r.to && dropped(text, r.to)) return null;
     if (NEVER.test(r.wish) || r.point) return null; if (r.wish === 'bills' && r.p >= 0.6) { const b = bills(); if (b) return say(b, 'w_bills', { from: 'Your Personal page, on this phone' }); } if (r.wish === 'repeat' && r.p >= 0.7 && last && last.text) return say(last.text, 'w_again'); const words = norm(text).length, gap = r.p - r.pn, lean = !!last && r.p < 0.97 && (LEAN.test(text) || words < 4 && r.p < 0.9), likely = !last && !WRITES.test(r.wish) && r.p >= 0.5 && gap > 0.25; if (o.smart && o.smart() && (MIND.test(r.wish) || r.p < 0.8 || lean)) return null; if (/\b(?:my|the) (?:mac|macbook|laptop|computer|ipad|watch)\b/i.test(text) && r.wish !== 'pc_on') return null;
     if (r.to) { if (!lean && (r.p >= 0.6 && gap > 0.35 || likely) && words > 1) { const S = SAME[r.wish]; let tool = ''; if ((S || r.p < 0.6) && o.can) { const c = await o.can(text).catch(() => null); tool = (c && !c.weak && !c.ask && c.tool) || ''; } if (tool && (S ? S.test(tool) : true) || tool && r.p < 0.6) return null; return { to: r.to, wish: r.wish, p: r.p, how: 'sure', label: r.label, lead: r.p < 0.6 && r.label ? `I take it you mean ${r.label}. ` : '' }; } return r.p >= (MIND.test(r.wish) ? 0.5 : 0.36) ? { to: r.to, wish: r.wish, p: r.p, how: 'guess', label: r.label, next: r.next, pn: r.pn } : null; }
     return r.ask && r.p >= 0.8 ? { ask: r.ask, wish: r.wish, slots: r.slots, p: r.p, how: 'missing' } : null;

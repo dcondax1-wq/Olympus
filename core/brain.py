@@ -151,7 +151,9 @@ def here(prompt, kind="quick", image=None):
     if image: raise Refused("The model on this computer does not look at pictures here.", "not_ready")
     return L.ask(prompt, SYSTEM, {"quick": 200, "web": 200, "deep": 700}.get(kind, 300))
 def here_ready():
-    from .mac import local as L
+    if phone: return False                                                          # a phone has no model server, and its copy of core has no core/mac
+    try: from .mac import local as L
+    except ImportError: return False
     return L.find() is not None
 
 

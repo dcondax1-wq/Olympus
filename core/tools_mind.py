@@ -40,7 +40,8 @@ def mind_private(ctx, on): store.meta("brain.private", True if on else None); re
 # ------------------------------------------------------------------ 1. poke holes in it
 @tool("local_brain", "Is there a free brain on this Mac that works without the internet", "Missions and memory", "read", {}, hear=[r"^(?:is there|do (?:i|we|you) have|show me|what is|status of) (?:a |the |my )?(?:local|offline) (?:brain|model|ai)\b.*"])
 def local_brain(ctx):
-    from .mac import local as L
+    try: from .mac import local as L
+    except ImportError: return {"say": "That one lives on the Mac: open me there and ask again.", "items": []}
     s = L.status()
     if s["on"]: return {"say": f"Yes: {s['model']} runs on this Mac. It costs nothing and nothing you ask it leaves. Say: ask the local brain, and your question.", "items": s["models"]}
     return {"say": "No. A free one would take about 4 GB of disk and, while it thinks, about as much memory. Nothing is installed until you say so; the one line for it is below.", "detail": L.INSTALL, "items": []}
