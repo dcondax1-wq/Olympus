@@ -141,8 +141,8 @@ function dictate(what, free) {
     on = true; go.textContent = 'Pause'; let used = 0;
     if (!listen({ long(sure, maybe, bad) { if (!on) return; const t = sure.slice(used).trim(); used = sure.length; if (t && free && ends(t) && t.split(' ').length < 9) { soft.textContent = ''; sorted(); return; } if (t) add(t); soft.textContent = maybe; if (bad) { rest(); if (free && /not-allowed|audio-capture/.test(bad)) keys(); } } })) { rest(); if (free) keys(); }
   };
-  page.addEventListener('input', keep); const later = () => { if (free) store.clear(); close(); };
-  if (free) row.append(go, btn('Sort it', sorted), btn('Close', later));
+  page.addEventListener('input', keep);
+  if (free) row.append(go, btn('Sort it', sorted), btn('Close', () => { close(); if (store.last()) note('Your words stay on this phone for three days. Open JARVIS again and they are here.'); }));
   else row.append(go, btn('Save', () => { const t = page.value.trim(); if (!t) { page.focus(); return; } close(); ask(`Make a note: ${name}: ${t}`); }), btn('Copy', (e) => { const b = e.currentTarget; navigator.clipboard.writeText(page.value).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); }, () => page.select()); }), btn('Close', close));
   box.append(label, page, soft, row); hint.before(box); paper = { box, page, close, rest }; run(); dispatchEvent(new Event('resize'));
 }
