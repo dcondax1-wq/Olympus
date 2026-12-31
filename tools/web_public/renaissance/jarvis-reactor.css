@@ -120,7 +120,7 @@ html[data-look="reactor"][data-jm="think"] .jvh #ansq { font: 600 26px/1.16 var(
 .answer:not([data-busy="1"]) .jwork { display: none; }
 
 /* a hologram stands there: the words get a little less room and no line of their own over them */
-.jvh .answer, .jvh .mon { z-index: 1; } .jshow[hidden] { display: none; } .jshow > .rm-ic { position: fixed; z-index: 1; left: calc(var(--hx, 100vw) - 42px); top: calc(var(--hy, 0px) - 12px); opacity: calc(1 - var(--dim) * 3); pointer-events: auto; color: rgb(var(--x8)) !important; } .jshow > .rm-ic[hidden] { display: none !important; }
+.jvh .answer, .jvh .mon { z-index: 1; } .jshow[hidden] { display: none; } .jshow > .rm-ic { position: fixed; z-index: 1; left: calc(var(--hx, 100vw) - 42px); top: calc(var(--hy, 0px) - 12px); opacity: calc(1 - var(--dim) * 3); pointer-events: auto; color: rgb(var(--x8)) !important; } .jshow > .rm-ic[hidden] { display: none !important; } .jshow > #jshowI { left: calc(var(--hx, 100vw) - 88px); } .jshow > #jshowO { left: calc(var(--hx, 100vw) - 134px); }
 .jshelf { position: fixed; z-index: 1; right: 14px; top: calc(var(--head) + 6px); display: grid; gap: 8px; opacity: calc(1 - var(--dim) * 3); } html[data-look="reactor"] .hs .jshelf button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: rgb(var(--x2)); box-shadow: inset 0 0 0 1px rgba(var(--x1), .55), inset 0 0 14px rgba(var(--x4), .5); pointer-events: auto; animation: jwin .3s cubic-bezier(.2, .8, .2, 1) both; } .jshelf button:active { color: #FFF; }
 @media (max-width: 1020px) and (orientation: portrait) { .jshelf { display: flex; } }
 html[data-jm="show"] #jsay, html[data-jm="show"] .rm-first { display: none; } html[data-jm="show"][data-talk] #jsay { display: none; }

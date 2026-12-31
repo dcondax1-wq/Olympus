@@ -3,6 +3,7 @@
  *   part(monitor) -> the picture of a part he tapped           first() -> the one thing that comes first, in his words, or null      why(task) -> why it matters, never a file to start
  * The engine's whole result (window.OS) carries more than the words that reach the page: the last ones are kept for the answer they belong to. Event 'jarvis:tasks' = his list changed.
  * While JARVIS speaks (jarvis:said from more.html, jarvis:words of the live talk) the part he names lights up.       Test: tests/test_jarvis_picture.mjs, tests/test_jarvis_holo.cjs */
+import { apart } from '../jarvis/visuals-apart.js?v=1';
 import { pictureFor, ofScreen, tasksOf, firstOf, nextOf } from '../jarvis/visuals-answer.js?v=1';
 const W = window, HAVE = { items: [], trades: [], leads: [], rows: [] }; let kept = [], run0 = null;
 const same = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -30,4 +31,6 @@ export const why = (f) => { const t = f && f.task, w = t ? String(t.why || '').r
 /* the words he is saying light their part up */
 const holo = () => { const r = W.JHOME && W.JHOME.room; return r && r.holo ? r.holo : null; }; let line = '';
 addEventListener('jarvis:said', (e) => { const h = holo(), d = e.detail || {}; if (!h) return; if (d.end) { h.say(''); return; } h.say(d.text || ''); }); addEventListener('jarvis:words', (e) => { const h = holo(), d = e.detail || {}; if (!h || !/^(jarvis|he|model)$/i.test(d.who || '')) return; line = String(d.text || ''); h.say(line); if (d.done) setTimeout(() => h.say(''), 1600); });
-W.JPICTURE = { choose, part, first, why, next: (n) => { try { return nextOf(list(), HAVE.screens, new Date(), n); } catch (e) { return []; } }, set screens(l) { HAVE.screens = l; dispatchEvent(new Event('jarvis:next')); }, have: HAVE };
+/** what is inside a part of the picture (two fingers, a second tap, "take it apart") */
+export const into = (v, i, hit) => { try { return apart(v, i, hit, { rows: HAVE.rows, trades: HAVE.trades, tasks: list() }); } catch (e) { return null; } };
+W.JPICTURE = { choose, into, part, first, why, next: (n) => { try { return nextOf(list(), HAVE.screens, new Date(), n); } catch (e) { return []; } }, set screens(l) { HAVE.screens = l; dispatchEvent(new Event('jarvis:next')); }, have: HAVE };
