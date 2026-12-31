@@ -52,7 +52,8 @@ def listing(L, head, tail="", **more):
     keep(about="list", list=[{"t": x["t"], "more": x.get("more", ""), "do": x.get("do", ""), "id": x.get("id", ""), "easy": x.get("easy", 50), "why": x.get("why", "")} for x in L], pick=None)
     say = head + " " + " ".join(f"{('One', 'Two', 'Three', 'Four', 'Five')[i]}: {x['t'].rstrip('.')}." for i, x in enumerate(L[:3])) + (f" {tail}" if tail else "")
     return out(say, head + "\n" + "\n".join(f"{i}. {x['t'].rstrip('.')}." + (f" {x['more']}" if x.get("full", True) and x.get("more") else "") for i, x in enumerate(L, 1)) + (f"\n{tail}" if tail else ""), **more)
-def item(w): return {"id": w["id"], "t": w["name"], "more": f"Pays {w['pays']}. First money: {w['first']}. Needs {w['needs']}. {w['catch']}.", "do": f"open {w['name'].split(' on ')[-1]} and finish the sign-up", "easy": w["start"], "why": f"you can begin in {w['start']} minutes, and it pays {w['pays']}"}
+def site(w): return "eBay" if w["id"] == "sell" else w["name"].split(" on ")[-1]
+def item(w): return {"id": w["id"], "t": w["name"], "more": f"Pays {w['pays']}. First money: {w['first']}. Needs {w['needs']}. {w['catch']}.", "do": "photograph two things you own and list them for sale, by mail" if w["id"] == "sell" else f"open {site(w)} and finish the sign-up", "easy": w["start"], "why": "one yes is worth more than all the small work together" if w["id"] == "agency" else f"you can begin in {w['start']} minutes. What it pays: {w['pays']}"}
 
 
 def money(amount=0, days=7):
@@ -140,7 +141,7 @@ def proposal_change(p, t):
         if x: p["extra"] = [e for e in p["extra"] if e not in x]; return give_proposal(p, "That is out.")
         return out(f"There is nothing about {w} in the proposal, so nothing to take out.")
     if m := re.match(r"(?:add|put in|mention|include)(?: that)? (.+)$", t, re.I): x = words.body("that " + m[1]); p["extra"] += [l["t"] for l in x or [] if not l["is"]]; return give_proposal(p, "Added.")
-    if m := re.match(r"(?:make it |it'?s |they need it |needed |ready |have it (?:ready|done) )?(?:by|before|until) (.+)$", t, re.I): p["by"] = m[1]; return give_proposal(p, f"Ready by {m[1]}. Only promise that if your week has the hours.")
+    if m := re.match(r"(?:make it |it'?s |they need it |needed |have it )?(?:ready |done )?(?:by|before|until) (.+)$", t, re.I): p["by"] = m[1]; return give_proposal(p, f"Ready by {m[1]}. Only promise that if your week has the hours.")
     if m := re.match(r"(?:it'?s for|make it for|the name is|for) (.+)$", t, re.I): p["who"] = m[1]; return give_proposal(p, f"Now for {m[1]}.")
     return None
 
@@ -151,7 +152,7 @@ TOPIC = {
     "domain": (r"\bdomain\b|\bweb address\b", "A domain is the address people type, like a street number for a website. You rent it by the year. It should stand in the client's own name, so it stays theirs.", "The domain is the address, the site is the house.", "A florist could rent rosesbyanna and a dot com. If she changes the person who builds her site, she keeps the address.", "Yes, one for each client, in their name and paid by them.", "because it belongs to them, not to you"),
     "good_site": (r"(?:what|how).*\b(?:web ?site|page|site)\b.*\b(?:bring|get|win|make|customers?|sell|work)\b|\b(?:good|great) (?:small business )?web ?site\b", "Three things. It says in one line what they do and where. The phone number or booking button is at the top on a phone. And it has proof: real reviews and real photos. Fast loading comes next. Pretty comes last.", "Clear, easy to call, and real proof. In that order.", "A plumber's page: \"Leaks fixed the same day in Mapleton\", a big call button, five real reviews. That beats any animation.", "Yes, check those three on every client's page before you show it.", "because people decide in seconds, and most of them hold a phone"),
     "builder": (r"\b(?:builder|wix|squarespace|by hand|wordpress)\b", "By hand, with Claude, a simple site costs you no monthly fee, loads fast and is all yours, but you fix it yourself. A website builder is quicker to start and the client can edit it, but it costs every month and you can only do what it allows.", "By hand: free and yours. Builder: easy, but monthly.", "A one-page site for a barber: by hand it can sit on free hosting. On a builder the same page costs a fee every month.", "For a client who wants to edit every week, a builder. For everyone else, by hand.", "because it costs nothing each month, and the monthly plan stays your income"),
-    "deposit": (r"\bdeposit\b|half up ?front|ask .*\b(?:pay|money)\b.*(?:weird|awkward)", "Say it as how you work, not as a favor: \"I take half to start and half when your site is live. I send you the invoice for the first half today.\" Then stop talking. It protects both of you, and a real client expects it.", "\"Half to start, half when it is live.\" Then be quiet.", "\"I can start on Monday. I take half to start, so I send you that invoice today. Does the name of the shop go on it?\"", "Yes, on every job. Your price book says half up front.", "because a client who paid half answers your emails"),
+    "deposit": (r"\b(?:ask|request|bring up|mention|say)\b.*\bdeposit\b|half up ?front|ask .*\b(?:pay|money)\b.*(?:weird|awkward)", "Say it as how you work, not as a favor: \"I take half to start and half when your site is live. I send you the invoice for the first half today.\" Then stop talking. It protects both of you, and a real client expects it.", "\"Half to start, half when it is live.\" Then be quiet.", "\"I can start on Monday. I take half to start, so I send you that invoice today. Does the name of the shop go on it?\"", "Yes, on every job. Your price book says half up front.", "because a client who paid half answers your emails"),
     "price": (r"^$", "", "", "", "", "because the price has to pay for the hours and the changes after")}
 #  plain money questions: id -> (sentence, answer, {follow-up pattern: answer}). No advice to trade, no invented rate; "ask somebody" where it belongs
 CASH = {
@@ -206,8 +207,9 @@ def do_list(S, how, m, t):
     L, g = S["list"], m.groupdict(); at = lambda *k: next((x for x in (nth(g.get(a)) for a in k) if x is not None), None); get_ = lambda i: L[i] if i is not None and -len(L) <= i < len(L) else None
     if how == "mix":
         a, b = get_(at("a", "a2")), get_(at("b", "b2")); a, b = (a, b) if a and b else (L[0], L[min(2, len(L) - 1)]); keep(about="list", pick=L.index(a)); return out(f"Yes, they fit together. Start with the first part: {low(a['t'].rstrip('.'))}. Then the other: {low(b['t'].rstrip('.'))}. The one feeds the other, so do not do both on one evening.", follow=["Remind me tomorrow at 10 to start on that", "Which one first?"])
+    if how == "easy" and re.search(r"fast|quick", t, re.I) and any(x["id"] == "sell" for x in L): return fastest()
     if how in ("pick", "first", "easy"):
-        x = get_(at("n")) or (min(L, key=lambda x: x["easy"]) if how == "easy" else L[S["pick"]] if how == "first" and S.get("pick") is not None else L[0]); keep(pick=L.index(x)); head = "The easiest to start is" if how == "easy" else "First" if how == "first" else "I would pick"; r = out(f"{head}{':' if how == 'first' else ''} {low(x['t'].rstrip('.')) if not re.match(r'[A-Z][a-z]+(?:day)|I ', x['t']) else x['t'].rstrip('.')}" + (f", because {x['why']}" if x["why"] else "") + ". Shall we start on it now?", follow=["Yes, start", "Why?"]); keep(ask={"do": "block", "id": x["id"], "title": x["do"] or x["t"]}); return r
+        x = get_(at("n")) or (min(L, key=lambda x: x["easy"]) if how == "easy" else L[S["pick"]] if how == "first" and S.get("pick") is not None else L[0]); keep(pick=L.index(x)); head = "The easiest to start is" if how == "easy" else "First" if how == "first" else "My pick"; r = out(f"{head}{'' if how == 'easy' else ':'} {low(x['t'].rstrip('.')) if not re.match(r'[A-Z][a-z]+(?:day)|I ', x['t']) else x['t'].rstrip('.')}" + (f", because {x['why']}" if x["why"] else "") + ". Shall we start on it now?", follow=["Yes, start", "Why?"]); keep(ask={"do": "block", "id": x["id"], "title": x["do"] or x["t"]}); return r
     if how == "more":
         x = get_(at("n", "n2", "n3"))
         if not x: return out(f"There {'is' if len(L) == 1 else 'are'} only {n_(len(L), 'thing')} on that list.")
@@ -292,9 +294,10 @@ def steps_of(x):
     if re.match(r"pay\b", t, re.I): return [[f"Open your bank or their page and {t}. I cannot pay, that is your hand.", "", ""]]
     if re.match(r"(?:write|draft|finish|build|make|prepare|design|create)\b", t, re.I): return [[f"Open it, whatever state it is in. Only that. Then say in one sentence what is missing to {t}.", "say", ""], ["Do the smallest part of that now. Rough is fine, no polishing.", "", ""], ["Go over it once, as the person who gets it. Fix what they would trip over.", "", ""]]
     if m := re.match(r"(?-i:[Ss]end) ((?-i:[A-Z])\w+) (?:the |a |an |my |your )?(.+)$", x["title"], re.I): return [[f"Open the {m[2]} once and look at it with {m[1]}'s eyes. Fix only what is wrong.", "", ""], [f"Say: write a text to {m[1]} that the {m[2]} is ready. I put the words together, and you check them.", "", ""], ["Send it yourself, from your phone. Tell me when it is out.", "sent", ""]]
-    if (w := next((w for w in WAYS if w["id"] == x["id"]), None)): return [[f"Open {w['name'].split(' on ')[-1]}, the link is on the screen. You need {w['needs']}.", "", ""], ["Fill it in yourself, with true answers. If it asks for money first, stop, that is not the real page.", "", ""], [f"Write down what it says about pay and when. As far as I know: {w['first']}.", "", ""]]
+    if (w := next((w for w in WAYS if w["id"] == x["id"]), None)): return [[f"Open {site(w)}, the link is on the screen. You need {w['needs']}.", "", ""], ["Fill it in yourself, with true answers. If it asks for money first, stop, that is not the real page.", "", ""], [f"Write down what it says about pay and when. As far as I know: {w['first']}.", "", ""]]
     if re.match(r"(?:call|text|email|send|ask|reply|answer|message)\b", t, re.I): return [[f"Write it in two lines. Say: write a text to, the name, and what about. I put the words together.", "", ""], ["Read it once, send it yourself, and tell me.", "sent", ""]]
     return [[f"Two minutes: open what you need for \"{x['title']}\" and put everything else away.", "", ""], ["Do the first piece you can finish today.", "", ""], ["Close it properly: save it, and tell me what comes next.", "", ""]]
+def seen_all(skip): return bool(skip) and all(x["id"] in skip for x in candidates())
 def pick_one(mins=0, skip=()):
     L = [x for x in candidates() if x["id"] not in skip] or candidates(); return next((x for x in L if not mins or x["min"] <= mins + 5), None) or L[0]
 def start_block(mins=0, x=None, skip=(), again=False):
@@ -311,14 +314,17 @@ def next_step(b, did=""):
     b["i"] = i + 1; b["stuck"] = 0
     if b["i"] >= len(st): return finish(b, True)
     s = st[b["i"]]; keep(about="block", block=b); extra = {}
-    if s[1] == "mail" and b.get("mail"): extra = {"copy": b["mail"], "apps": words_link("email", b["mail"], b.get("subject", ""))}
+    m, about = mail_of(b) if s[1] in ("mail", "sent") else ("", "")
+    if m: extra = {"copy": m, "apps": words_link("email", m, about)}
     if s[1] == "proposal": r = tools.call("proposal_draft", {"which": b["id"]}, "jarvis"); extra = {"copy": r.get("draft", "")}
     if s[2]: extra = {"copy": s[2]}
     head = random.Random(f"{b['at']}{i}").choice(("Good.", "Right.", "That is one off.")); say = f"{head} Next: {s[0]} {cap(left(b))}."; return out(say, say + (f"\n\n{extra['copy']}" if extra.get("copy") else ""), follow=["Done", "Stuck", "Stop"], block=board(), **extra)
+TAIL = "\n[your mailing address]\nNot interested? Tell me and I will not write again."
+def mail_of(b): d = state().get("draft") if b.get("who") else None; return (words.show(d) + TAIL, d.get("subject", "")) if d and d.get("who") == b["who"] else ("", "")
 def first_mail(b, name, fault):
     n = name.strip(" .,"); f = low(fault.strip(" .")); f = re.sub(r"^(?:they have |there is |there's |it has |has )", "", f); f = f if re.match(r"(?:the|your|no|a|an|it|slow|old|broken|tiny)\b", f) or " " in f else f"the {f}"
     see = f"I looked at your page on my phone and noticed: {f}."; L = [see, "People who search on a phone often leave at that point and call the next one.", "I build small websites for local businesses, and I can show you how I would fix it, free, before you decide anything.", "Shall I send you a picture of it?"]
-    t = f"Hi {n},\n\n" + " ".join(L) + f"\n\n{store.meta('my_name') or '[your name]'}\n[your mailing address]\nNot interested? Tell me and I will not write again."; b["mail"], b["subject"], b["who"] = t, f"{n}: one thing on your page", n; store.put("draft", {"type": "mail", "title": f"First email: {n}", "subject": b["subject"], "text": t, "body": t, "status": "draft", "sent": False}, by="jarvis"); return t
+    d = words.new("email", n, [{"t": x, "is": "warm" if "free, before" in x else ""} for x in L], store.meta("my_name") or "[your name]", f"Hi {n}"); d["subject"] = f"{n}: one thing on your page"; keep(draft=d); t = words.show(d) + TAIL; b["who"] = n; store.put("draft", {"type": "mail", "title": f"First email: {n}", "subject": d["subject"], "text": t, "body": t, "status": "draft", "sent": False}, by="jarvis"); return t
 STUCK = {"find": ("Take the last place you ate, or had your hair cut. Open their page on your phone. Can you call them in one tap? If not, that is the fault.", "Then search \"bakery\" and a town near you, and open the third result. The third one usually has something wrong."), "mail": ("Do not make it better, make it true. Is the fault really there? Then it is good enough to send.",), "sent": ("What holds you is the send button, not the email. The worst answer is no answer. One tap.",), "say": ("Say it badly: \"it is missing ...\" and the first thing that comes to mind.",)}
 ANY = ("Make it smaller. What could you finish in the next two minutes, even if it is ugly?", "Say out loud what exactly stops you, in one sentence. If it is a person, write to them. If it is a thing, that is the next step.", "Then leave this one. Say something else, and I give you another, or say stop.")
 def stuck_(b): s = b["steps"][b["i"]]; L = [*STUCK.get(s[1], ()), *ANY]; n = min(b.get("stuck", 0), len(L) - 1); b["stuck"] = n + 1; keep(about="block", block=b); return out(f"{L[n]} {cap(left(b))}.", follow=["Done", "Something else", "Stop"], block=board())
@@ -340,8 +346,10 @@ def do_block(S, how, t, m=None):
     if how == "left": keep(); return out(f"{cap(left(b))}. You are on: {s[0]}", block=board())
     if how == "stop": return finish(b)
     if how == "stuck": return stuck_(b)
-    if how == "other": tools_stop = b["skip"]; return start_block(max(10, round((b["end"] - time.time()) / 60)), None, tools_stop, True)
-    if how == "again": keep(); return out(s[0], copy=s[2] or b.get("mail", "") if s[1] != "find" else "", block=board())
+    if how == "other":
+        if seen_all(b["skip"]): b["skip"] = [b["id"]]; keep(about="block", block=b); return out(f"That was everything I know of that is open. The first one was the best of it: {candidates()[0]['title']}. Say something else to go round again, or tell me what you would rather do.", follow=["Something else", "Stop"])
+        tools_stop = b["skip"]; return start_block(max(10, round((b["end"] - time.time()) / 60)), None, tools_stop, True)
+    if how == "again": keep(); return out(s[0], copy=s[2] or (mail_of(b)[0] if s[1] != "find" else ""), block=board())
     if how == "more": n = clock.minutes(t) or 10; b["end"] = max(time.time(), b["end"]) + n * 60; keep(about="block", block=b); return out(f"{n} more. {cap(left(b))}.", timer={"minutes": max(1, round((b['end'] - time.time()) / 60)), "check": 0}, block=board())
     if how == "found": first_mail(b, m["name"], m["fault"]); return next_step(b, "one business found")
     if how == "said": b["steps"][b["i"] + 1][0] = f"So: {low(t.strip(' .'))}. Do the smallest part of that now, rough is fine."; return next_step(b, t)
@@ -354,8 +362,8 @@ B_ = {k: re.compile(rf"^(?:{p})$", re.I) for k, p in {
     "stop": r"stop(?: (?:it|here|now|the block|working|for (?:now|today|tonight)))?|(?:i'?m|we'?re|that'?s) (?:done for (?:now|today|tonight)|enough(?: for (?:now|today|tonight))?|it for (?:now|today|tonight))|enough|(?:end|finish|quit) (?:the block|it|here)|i (?:have to|gotta|need to) (?:go|stop)|call it a (?:day|night)",
     "done": r"(?:i'?m |it'?s |that'?s |all )?done(?: (?:with (?:it|that)|it))?|(?:i )?did (?:it|that)|finished(?: (?:it|that))?|got it done|(?:it'?s |i )?sent(?: (?:it|that))?|(?:it'?s |it is )?out|check|ready", "next": r"next(?: (?:step|one))?|what'?s next|what now|go on|skip(?: (?:it|this|that)(?: step)?)?|and now",
     "stuck": r"(?:i'?m |i am )?stuck(?: (?:here|on (?:it|this)))?|i (?:don'?t|do not) know(?: (?:how|what|where).*)?|i can'?t(?: (?:do (?:it|this)|find .*|think of .*))?|help(?: me)?|this is (?:hard|too hard)|i (?:don'?t|do not) (?:want to|feel like it)|i can'?t focus|i'?m distracted",
-    "other": r"(?:give me )?(?:something|anything) else|(?:give me )?another one|not (?:that|this)(?: one)?|different (?:one|thing)|i don'?t want (?:that|this)(?: one)?", "again": r"(?:say (?:that|it) |what was that |the step )?again|what (?:was|is) (?:the|my) step|repeat(?: (?:that|it))?|what am i (?:doing|on)|where (?:am i|were we|are we)",
-    "left": r"how (?:long|much time)(?: (?:is|do i have))?(?: left)?|time(?: left)?|how much (?:is )?left", "more": r"(?:give me |i need )?(?:\d+|five|ten|fifteen|twenty) more(?: min\w*)?|(?:\d+|five|ten|fifteen|twenty) min\w* more|more time"}.items()}
+    "other": r"(?:give me )?(?:something|anything) else|(?:give me )?another one|not (?:that|this)(?: one)?|different (?:one|thing)|i don'?t want (?:that|this)(?: one)?", "again": r"(?:say (?:that|it) |what was that |the step )?again|what(?:'s| was| is) (?:the|my) step|repeat(?: (?:that|it))?|what am i (?:doing|on)|where (?:am i|were we|are we)",
+    "left": r"how (?:long|much time)(?: (?:is|do i have))?(?: left)?|time(?: left)?|how much (?:is )?left", "more": r"(?:give me |i need |make (?:it|that) )?(?:\d+|five|ten|fifteen|twenty) more(?: min\w*)?|(?:\d+|five|ten|fifteen|twenty) min\w* more|more time"}.items()}
 
 
 # ------------------------------------------------------------------ the honest coach
@@ -384,6 +392,18 @@ def slowing():
     if not w["blocks"]: L.append("I have no work block from this week, so I cannot see an hour that belongs to you")
     if not L: return out(f"Nothing I can see in your list. {n_(len(w['done']), 'thing')} done, none late. If it still feels slow, it is probably sleep or hours, and those I do not measure.")
     return out(f"From what I can see: {L[0]}" + (f". Also, {L[1]}" if len(L) > 1 else "") + f". One change to try: {change_one(w)}.", follow=["Do it now", "What did I finish this week?"])
+CHORE = ((r"client|customer|invoice|proposal|e-?mail|deadline|\bdue\b|bill|rent", 3, "it is the only one somebody waits for"), (r"cook|dinner|eat|food|sleep|bed|meds|kids?|dog", 2, "that one keeps you going"), (r"gym|run|workout|train", 1, "a missed evening costs nothing, a bad night does"), (r"laundry|clean|dishes|vacuum|tidy|groceries|closet|garage", 0, "it waits, and it is the same tomorrow"))
+def split_list(t): return [re.sub(r"^(?:the|a|an|my|some) ", "", x.strip(" .,"), flags=re.I) for x in re.split(r",| and (?:the |a |an |my )?|(?<=\w) (?=(?:a|an|the|my) )", t) if x.strip(" .,")]
+def drop_one(t):
+    m = DROPS.match(t); L = [x for x in split_list(m["l"]) if len(x.split()) < 6]
+    if len(L) < 2: return None
+    r = lambda x: next(((n, w) for p, n, w in CHORE if re.search(rf"\b(?:{p})", x, re.I)), (1.5, "")); L.sort(key=lambda x: -r(x)[0]); a, z = L[0], L[-1]; keep(about="drop", drop=L, ask=None)
+    return out(f"Drop the {z}{': ' + r(z)[1] if r(z)[1] else ''}. Do the {a} first{', ' + r(a)[1] if r(a)[1] else ''}, ten minutes, then stop. " + (f"The {L[1]} only if there is anything left in you." if len(L) > 2 else ""), follow=["What if I only have an hour?"])
+def lazy(S):
+    w = week(); d = len(w["done"]); L = S.get("drop"); keep(about="coach")
+    seen = f"I see {n_(d, 'thing')} finished this week" + (f" and {n_(len(w['blocks']), 'work block')}" if w["blocks"] else "") + ("" if d else ", and I only see what you tell me")
+    return out(f"Tired and lazy are not the same. Lazy is a free evening, a clear head and still nothing. {seen}. " + (f"Do the {L[0]}, ten minutes, and then rest without a bad conscience." if L else "Test it: ten minutes on one small thing. If it goes, you were stuck, not lazy. If it does not, sleep."), follow=["Lock in", "What did I finish this week?"])
+DROPS = re.compile(r"^.*?\b(?:i (?:still )?(?:got|have|need to do|gotta do)|there'?s(?: still)?)\b(?: still)?(?: to do)? (?P<l>.+?)[.,;?]* (?:what|which)(?: one)? (?:would you|should i|do i|can i) (?:drop|skip|leave|cut|do first)(?: tonight| today)?$", re.I)
 def well():
     w = week(); keep(about="coach", ask={"do": "block", "id": ""}); d, m = len(w["done"]), len(w["money"])
     a = "Mixed" if d and not w["sent"] else "Yes, this week moved" if w["sent"] and d >= 3 else "Partly" if d or w["sent"] else "I cannot say yes from what I see"
@@ -396,7 +416,7 @@ AMT0 = re.sub(r"\?P<\w+>", "?:", AMT)
 P = [(k, re.compile(p, re.I)) for k, p in (
     ("play", r"^$"),
     ("two", r"(?=.*\b(?:agency|site)\b)(?=.*\b(?:remote|job|work)\b)(?=.*\bdeposit\b).{60,}"),
-    ("sleep", r"(?:start |keep )?(?:work(?:ing)?|do|doing|find|make|making|build(?:ing)?|earn\w*) .{0,40}(?:makes?|earns?|making|earning|bring\w*) (?:me |us )?(?:some )?money (?:while|when) i(?:'m| am)? (?:sleep|asleep|at work).*|what (?:can|could|will) you (?:do|make|get done|work on)(?: for me)? (?:while|when) i(?:'m| am)? (?:sleep\w*|asleep|at work)(?: tonight)?|(?:can you )?(?:make|earn) (?:me )?(?:some )?money (?:while|when) i(?:'m| am)? (?:sleep\w*|asleep).*|(?:how (?:do|can) i )(?:make|earn) (?:some )?money (?:while|when) i(?:'m| am)? sleep\w*"),
+    ("sleep", r"(?:start |keep )?(?:work(?:ing)?|do|doing|find|make|making|build(?:ing)?|earn\w*) .{0,40}(?:makes?|earns?|making|earning|bring\w*) (?:me |us )?(?:some )?money (?:while|when) i(?:'m| am)? (?:sleep|asleep|at work).*|what (?:can|could|will) you (?:do|make|get done|work on)(?: for me)? (?:while|when) i(?:'m| am)? (?:sleep\w*|asleep|at work)(?: tonight)?|(?:can you )?(?:make|earn) (?:me )?(?:some )?money (?:while|when) i(?:'m| am)? (?:sleep\w*|asleep|at work|away|out).*|(?:how (?:do|can) i )(?:make|earn) (?:some )?money (?:while|when) i(?:'m| am)? sleep\w*"),
     ("money", rf"(?:how (?:would|do|can|could|should) (?:you|i|we) |help me |i (?:need|want|have) to |what(?:'s| is) the (?:best|fastest|quickest) way to |can (?:i|you|we) )(?:really )?(?:make|earn|get)(?: me)?(?: an?)?(?: extra| another| up to| around| about)? {AMT0}(?: extra| more)?(?P<by> (?:this|by|before|in|a|today|tonight|until|next|over|per|every) ?.{{0,24}}?)?(?: if you were me| in my place| from home| online| fast| quickly)*|i need {AMT0} (?:by|this|before|in) .{{2,24}}"),
     ("money0", r"how (?:would|do|can|could|should) (?:you|i|we) (?:make|earn)(?: some| more| extra| real| quick)* money(?: (?:this week|this month|tonight|today|online|from home|fast|quickly|on the side|at night|if you were me))*|(?:give me |any )?(?:ways|ideas) to make(?: some| more| extra)? money(?: .{0,20})?|money ideas"),
     ("fast", r"(?:which|what)(?:'s| is)? (?:the )?(?:fastest|quickest|easiest|soonest) (?:money|way to (?:make|earn|get) (?:some )?money|cash)(?: .{0,20})?|(?:fastest|quickest|quick|fast) (?:money|cash)"),
@@ -410,6 +430,7 @@ P = [(k, re.compile(p, re.I)) for k, p in (
     ("weekend", r"(?:help me )?(?:plan(?: out)?|build|make|finish|start|set up)(?: out)? (?:my |our )?(?:own )?(?:agency|business|web) ?(?:web ?)?(?:site|website|page|home ?page)?\b.*\b(?:weekend|saturday|sunday)\b.*"),
     ("finished", r"what (?:did|have) i (?:finish(?:ed)?|get done|got(?:ten)? done|done|do|accomplish(?:ed)?|achieve[d]?)(?: (?:this|the past|in the last) week| so far this week)|what(?:'s| is| was) done this week"),
     ("slow", r"what(?:'s| is| has been|s)? (?:slowing|holding|keeping|dragging) me (?:down|back|up)|why am i (?:so slow|not getting (?:anything|things|stuff) done|not making (?:any )?(?:money|progress)|stuck)|where am i wasting (?:my )?time"),
+    ("lazy", r"(?:be honest(?: with me)?,? |honestly,? |tell me straight,? )?am i (?:just )?(?:being )?(?:so )?(?:lazy|a slacker|wasting my (?:time|life)|useless)(?: .{0,16})?"),
     ("well", r"(?:am i|how am i) doing (?:well|good|okay|ok|enough)(?: .{0,24})?|am i (?:on track|getting anywhere|making progress|good enough|productive)|how (?:can|do) i (?:do|get) better(?: .{0,16})?|be honest(?: with me)?,? (?:am i|how am i) doing.*"),
     )]
 YES, NO = context.YES, context.NO
@@ -419,7 +440,7 @@ YES2 = re.compile(r"^(?:yes|yeah|yep|sure|ok|okay|do it|let'?s (?:do it|go|start
 def plan(text, away=False):
     """-> (part, how, match) or None"""
     t = bare(text); S = state()
-    if t and (c := cash_of(t, S.get("cash", "") if fresh(S, 900) and (not (away or S.get("away")) or S.get("cash") == "keepalive") else "")) and not re.search(r"\bbuy (?:it|one|them)\b", t, re.I): return "cash", c[0], c[1]
+    if t and (c := cash_of(t, S.get("cash", "") if fresh(S, 900) and (not (away or S.get("away")) or S.get("cash") == "keepalive") else "")) and not re.search(r"\bbuy (?:it|one|them)\b", t, re.I) and not (c[0] == "pricey" and theirs(text)): return "cash", c[0], c[1]
     if not t or brain.trade(text) and not (S.get("about") == "play" and re.search(r"web ?site|shop", t, re.I)): return None
     a = S.get("about") if fresh(S) and not (away or S.get("away")) else ""; b = S.get("block"); live = b and time.time() < b["end"] + 5400
     if S.get("play") and fresh(S, 1800):
@@ -437,6 +458,7 @@ def plan(text, away=False):
         for k, r in B_.items():
             if (m := r.match(t)) and not ((a != "block") and k in ("again", "left") and a): return "block", k, None
         st = b["steps"][b["i"]][1]
+        if a == "block" and st in ("mail", "sent") and S.get("draft") and not re.match(r"(?:e-?mail|send|mail) ", t, re.I) and words.change(S["draft"], t): return "draft", "", None
         if a == "block" and st == "find" and (m := FIND.match(t)) and not re.match(r"(?:what|when|who|where|why|how|remind|open|show|set|add|write|is|are|do|can)\b", t, re.I): return "block", "found", m
         if a == "block" and st == "say" and len(t.split()) > 2 and not (tools.match(text) or re.match(r"(?:what|when|who|where|why|how|open|show)\b", t, re.I)): return "block", "said", None
     if a == "draft" and S.get("draft") and words.change(S["draft"], t): return "draft", "", None
@@ -445,8 +467,8 @@ def plan(text, away=False):
     if m := REPLY.match(t): return "reply", "", m
     if REPLY0.match(t): return "reply", "ask", None
     if a == "list" and S.get("list") and (m := L_["apply"].match(t)): return "list", "apply", m
-    if words.draft(t): return "write", "", None
-    if re.match(r"(?:help me )?(?:write|draft|make)(?: me)? (?:a |an |another )?(?:\w+ )?(?:post|caption)\b", t, re.I): return "topicpost", "", None
+    if words.draft(t): return None if re.search(r"thank[- ]you|\bposts?\b|caption", t, re.I) and not re.search(r"\bposts? (?:that|saying|to say)\b", t, re.I) and theirs(text) else ("write", "", None)
+    if re.match(r"(?:help me )?(?:write|draft|make)(?: me)? (?:a |an |another )?(?:\w+ )?(?:post|caption)\b", t, re.I) and not theirs(text): return "topicpost", "", None
     if a == "list" and S.get("list"):
         for k, r in L_.items():
             if m := r.match(t): return "list", k, m
@@ -454,14 +476,19 @@ def plan(text, away=False):
         for k, r in T_.items():
             if m := r.match(t): return "topic", k, m
     if S.get("saved") and re.match(r"what did (?:i|you) just (?:save|note|write down|keep)(?: in my notes)?$", t, re.I): return "saved", "", None
+    if a == "drop" and S.get("drop") and re.match(r"(?:and |but |so )?(?:what )?if i(?:'ve)? (?:only )?(?:got|have|had)(?: only)? .{1,24}$|i only (?:have|got) .{1,20}$", t, re.I): return "drop", "less", None
+    if DROPS.match(t) and len(split_list(DROPS.match(t)["l"])) > 1: return "drop", "", None
     for k, r in P:
-        if (m := r.fullmatch(t)): return k, "", m
+        if (m := r.fullmatch(t)): return None if k == "prop" and re.match(r"(?:write|prepare)\b.* (?:for|to) ", t, re.I) and not m["need"] and not m["price"] else (k, "", m)
     if re.match(r"(?:what|how|explain|tell me|compare|why|should i use|is it better|do i need)\b", t, re.I) and not re.search(r"\b(?:price|cost|mine|our|friday|edith)\b", t, re.I):
         for k, x in TOPIC.items():
             if x[1] and re.search(x[0], t, re.I) and (k in ("deposit", "good_site") or re.search(r"\b(?:explain|what(?:'s| is| are)|compare|better|how does)\b", t, re.I)) and (k != "good_site" or re.search(r"small business|customers|good|sell", t, re.I)) and (k != "builder" or re.search(r"\b(?:web ?)?sites?\b|website", t, re.I)): return "explain", k, None
     return None
 
 
+def theirs(text):
+    """an older tool answers this sentence already (a letter to grandma, a caption, "compared to what?"): it keeps it"""
+    h = tools.match(text); return bool(h)
 def yes(S, do):
     a = S["ask"]; keep(ask=None)
     if do == "block":
@@ -492,6 +519,9 @@ def go(text, away=False):
         if how == "stop": keep(about="played", play=None, was_play={k: s[k] for k in ("shop", "wants")}); r = play.tips(s); return out("Out of the role. " + r["say"], follow=["Give me one better opening line", "Again"])
         a = play.hear(s, text); keep(about="play", play=s); return out(a, scene=s["shop"])
     if part == "cash": keep(about="cash", cash=how, ask=None); return out(m)
+    if part == "drop":
+        if how == "less": L = S["drop"]; keep(); return out(f"Then only the {L[0]}. {cap(clock.length(clock.minutes(t) or 60))} is plenty: do it, close everything, and let the {' and the '.join(L[1:])} wait for tomorrow.")
+        return drop_one(t)
     if part == "yes": return yes(S, how)
     if part == "no": keep(ask=None); return out("All right. It stays as it is.")
     if part == "slot": return slot(S, how, t)
@@ -500,7 +530,7 @@ def go(text, away=False):
     if part == "proposal":
         if re.match(r"(?:e-?mail|send|text) ", t, re.I): p = S["proposal"]; x = proposal_text(p); return out("Not sent. I never send anything, and I have no address for them here. Open it in your mail with the button and press send yourself.", copy=x, apps=words_link("email", x, "Website"))
         if re.match(r"(?:read|what does it say)", t, re.I): x = proposal_text(S["proposal"]); keep(); return out(" ".join(x.split("\n")), x, copy=x)
-        return proposal_change(S["proposal"], t)
+        return proposal_change(S["proposal"], t) or out("I did not get that change. Name the price, the day, who it is for, or say take out, and what.")
     if part == "reply":
         g = (m["x"] or m["y"]) if m else ((context.given().get("paste") or {}).get("text") or "")
         if g: return reply(g)
@@ -528,6 +558,7 @@ def go(text, away=False):
         if not w: keep(about="ask", ask={"do": "prop", "step": "name", "p": {}}); return out(ASKS["name"])
         return give_proposal(proposal(w if re.match(r"(?-i:[A-Z])", w) else f"your {w}" if False else w, g["need"] or "", float(g["price"].replace(",", "")) if g["price"] else ""))
     if part == "weekend": return weekend()
+    if part == "lazy": return lazy(S)
     return {"finished": finished, "slow": slowing, "well": well}[part]()
 
 

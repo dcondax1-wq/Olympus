@@ -8,7 +8,7 @@
 // Nothing here sends, signs up, applies, pays, posts or trades. Test: node tests/test_jarvis_work.mjs
 import { createJobs } from './jobs.js?v=1';
 
-const KEY = 'jarvis.work', MIND = /^(?:write|draft|reply|play|ideas|list|topic|explain|two|weekend|prop|proposal|cash)$/, TEXT = /^(?:write|draft|reply|prop|proposal)$/, OPEN = /^(?:remote|money0?|fast|out|charge)$/;
+const KEY = 'jarvis.work', MIND = /^(?:write|draft|reply|play|ideas|list|topic|explain|two|weekend|prop|proposal|cash|drop)$/, TEXT = /^(?:write|draft|reply|prop|proposal)$/, OPEN = /^(?:remote|money0?|fast|out|charge)$/;
 const HOW = { text: 'Answer with the finished text only, ready to copy: no title, no comment, no quotes. His plain voice: short, everyday words, no flattery.', play: 'Stay in the role of the owner of that business and answer with their next line only, one or two short sentences, not easy to win over. If he says stop, leave the role and give two honest tips about what he said.', say: 'Answer out loud in at most four short sentences, or a short list when he asked for several things.' };
 const flat = (s) => String(s == null ? '' : s).replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(), min = (n) => `${n} minute${n === 1 ? '' : 's'}`;
 const YES = /^(?:yes|yep|yeah|ok(?:ay)?|sure|do it|go ahead)(?:[, ]+(?:please|do it|go ahead|cancel it|take it back|drop it))*[.!]*$/i, WEAK = /^(?:no_answer|ai_down|assistant_offline|search|unknown|cant|empty|fallback|tool_error|no_page)$/;
@@ -67,9 +67,10 @@ export function createWork(o = {}) {
     if (calc) { const n = FULL.test(t) ? null : goOn(t, calc); if (n) { calc = n; return { text: n.say, say: n.say, intent: 'work', src: 'core', from: 'Worked out here', private: true, links: [] }; } }
     if (!D || !D.get) return null;
     const c = await D.get('can?q=' + encodeURIComponent(t) + (by === 'page' ? '&last=page' : '')).catch(() => null); if (!c || c.tool !== 'work_say') return null;
-    const part = c.part || '', on = smart(), think = on && (MIND.test(part) || (thought && /^(?:yes|no)$/.test(part)));
+    const part = c.part || '', on = smart(), think = on && !(part === 'draft' && read()) && (MIND.test(part) || (thought && /^(?:yes|no)$/.test(part)));
     const own = await local(t); if (!own) return null;
-    if (!think || own.src === 'jobs' || (await hides(t.replace(/\bask (?:someone|somebody|them|a client|people) for (?:a|the) deposit\b/i, 'ask about it')))) { thought = false; heard(part, t, own.text); return own; }
+    const hidden = on && (await hides(t.replace(/\bshould i work on\b/i, 'what about').replace(/\blook(?:ing)? for remote (?:work|jobs?)\b/i, 'do that').replace(/\bask (?:someone|somebody|them|a client|people) for (?:a|the) deposit\b/i, 'ask about it')));          // a private line answers here and is not in the talk that goes along either
+    if (!think || own.src === 'jobs' || hidden) { thought = false; if (on && !hidden) heard(part, t, own.text); return own; }
     await wait; const me = own.me || '', bare = (x) => (me ? String(x).split(me).join('[my name]') : String(x)), kind = TEXT.test(part) ? 'text' : part === 'play' ? 'play' : 'say';
     const a = await Promise.race([Promise.resolve(mind(`${t}\n\n(${HOW[kind]} Invent no client, number, price, review or result; nothing is sent. My own first version, keep its facts: "${bare(kind === 'text' && own.copy ? own.copy : own.text).slice(0, 1800)}")`, { history: talk.map((x) => ({ ...x, text: bare(x.text) })) })).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), 25e3))]);
     const say = a && a.ok && a.text ? (me ? String(a.text).split('[my name]').join(me) : String(a.text)).trim() : ''; thought = !!say; heard(part, t, say || own.text); if (!say) return own;

@@ -38,6 +38,8 @@ def opening(s): return f"I own {AN(s['shop'])} and you called me. Say stop when 
 #   what he said -> what the owner says; two or three each, the next one when it comes up again
 REPLIES = (
     ("bye", r"\b(?:bye|goodbye|have a (?:good|great|nice) (?:day|one))\b", ("Alright. Bye.", "Okay, take care.")),
+    ("mail", r"\bcan i (?:e-?mail|send|text|show)\b|\b(?:e-?mail|send) (?:it|you|that)\b", ("Fine. Send it to the shop's mail, and keep it short.", "You can send it. I don't promise I answer.")),
+    ("worth", r"\bworth\b|(?:how much|what) (?:does|is|would|do) (?:one|a|each|you) .*\b(?:customer|client|patient|visit|make|earn)", ("Depends. A good one comes back for years, so more than I'd say on the phone.", "Enough that I'd rather not lose one.")),
     ("day", r"\b(?:monday|tuesday|wednesday|thursday|friday|tomorrow|next week|(?:at|around) \d|what time|when (?:works|is good)|good time)\b", ("Tomorrow is bad. Day after, before we open. Ten minutes, not more.", "Fine, but send it to me in writing first.")),
     ("price", r"\$ ?\d|\bdollars\b|\bhundred\b|\bthousand\b|\bprice|\bcosts?\b|a month\b|\bfree\b", ("Hm. And what do I get for that, exactly?", "That's real money for me. My nephew says he can do it for nothing.", "Okay, and what does it cost me a year from now?")),
     ("sample", r"\b(?:sample|mock ?up|preview|example|draft|show you|already (?:built|made))\b", ("You made that without asking me? Alright, I'm curious. Where do I see it?", "Send it. If it looks good on my phone, we talk.")),
@@ -47,7 +49,7 @@ REPLIES = (
     ("ask", r"\b(?:how do (?:you|people|customers)|what do you|who|where do|do you|are you|have you|how many|how often)\b.*", ("{now}. Why do you ask?", "Depends on the week. Mostly they want {wants}.", "Honestly? I never counted.")),
     ("me", r"\b(?:my name is|this is|i'?m |i am |i build|i make|i do)\b", ("Okay. And what do you want from me?", "I get three of these calls a week. What's different about you?")),
     ("hello", r"^(?:hi|hey|hello|good (?:morning|afternoon|evening))\b", ("Yeah, hi. Who is this?", "Hello. Is this about an order?")))
-ELSE = ("Okay, and what does that mean for my shop?", "I'm listening. But I've only got a minute.", "Say that again in plain words?", "Hm. Let me think about it.", "And what do you need from me?")
+ELSE = ("Okay, and what does that mean for my business?", "I'm listening. But I've only got a minute.", "Say that again in plain words?", "Hm. Let me think about it.", "And what do you need from me?")
 HARD = ("Look, I'm busy. ", "Another one of these calls. ", "")
 
 

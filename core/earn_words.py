@@ -78,6 +78,7 @@ def body(rest, who=""):
     if m := re.match(r"(?:inviting|to invite)(?: (?:him|her|them))? (?:to |for )?(.+)$", s, re.I): return L(f"Would you like to come to {Y(m[1]).strip(' .?')}?")
     if m := re.match(r"(?:thanking|to thank)(?: (?:him|her|them))? (?:for )?(.+)$|(?:to say )?(?:thanks|thank you)(?: for (.+))?$", s, re.I): x = m[1] or m[2]; return L(f"Thank you for {Y(x)}" if x else "Thank you. [For what, in a few words.]")
     if m := re.match(r"(?:apologi[sz]ing|to apologi[sz]e|(?:to say |saying )?(?:that )?(?:i'm |i am )?sorry)(?: (?:to )?(?:him|her|them))? (?:for|about|that) (.+)$", s, re.I): x = Y(m[1]); return L(f"I'm sorry {'about' if not re.match(r'(?:being|not|[a-z]+ing)', x, re.I) else 'for'} {x}")
+    if m := re.match(r"(?:about|regarding|because of) (?:the|my|our|a) (broken|leaking|leaky|loud|noisy|clogged|dead) ([\w ]+)$", s, re.I): return L(f"The {m[2]} is {m[1].lower()}", "Could you tell me when it can be fixed?")
     if m := re.match(r"(?:congratulating|to congratulate)(?: (?:him|her|them))? (?:on |for )?(.+)$", s, re.I): return L(f"Congratulations on {Y(m[1])}", ("You earned it", "warm"))
     if m := re.match(r"(?:confirming|to confirm) (?:that )?(.+)$", s, re.I): return L(f"Just confirming {Y(m[1])}")
     if m := re.match(r"(?:following up|to follow up)(?: with \w+)? (?:on|about) (.+)$", s, re.I): return L(f"I wanted to follow up on {Y(m[1])}", "Is there anything you still need from me?")
@@ -158,7 +159,7 @@ def change(d, s):
         return r if r[0] != "same" else ("least", d)
     if how == "warm" and re.match(r"Good question|Fair question|Great\b", e["lines"][0]["t"]): e["greet"] = e["greet"] or "Hi"
     if how == "warm":
-        e["greet"] = re.sub(r"^(?:Hi )?(?=\S)", "Hi ", e["greet"].replace("Hey", "").strip()) if e["greet"] else e["greet"]; t = show(e)
+        e["greet"] = re.sub(r"^(?:Hi\b ?)?", "Hi ", e["greet"].replace("Hey", "").strip(), count=1).strip() if e["greet"] else e["greet"]; t = show(e)
         line = "Thanks for your patience." if any(x["is"] == "sorry" for x in e["lines"]) or re.search(r"\blate\b|delay", t) else "Thank you, I appreciate it." if re.search(r"\?", t) else "I hope your day is going well."
         if not any(x["is"] == "warm" for x in e["lines"]): (e["lines"].insert(0, {"t": line, "is": "warm"}) if line.startswith("I hope") else e["lines"].append({"t": line, "is": "warm"}))
         return done("warm")

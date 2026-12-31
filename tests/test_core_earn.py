@@ -1,0 +1,75 @@
+"""Work and money, together with him (core/tools_earn.py, earn_words.py, earn_play.py): whole talks through the real router, no AI, no net. Invented names only.
+    python3 -m unittest tests.test_core_earn"""
+import re, unittest
+from unittest import mock
+from tests.catalog import kit
+from core import planner, store, tools, tools_earn as E
+
+NEVER = re.compile(r"—|!(?=\s|$)|\bundefined\b|(?-i:\bNone\b(?! of))|\{\w*\}|smart mode|start_bot|\barm\b", re.I)
+
+
+class Earn(kit.Case):
+    def talk(self, *pairs):
+        out = []
+        for said, *want in pairs:
+            can = planner.can(said); r = kit.say(said); t = f"{r.get('say') or ''}\n{r.get('detail') or ''}\n{r.get('copy') or ''}"; out.append(r)
+            if can.get("tool") == "work_say": self.assertIsNone(NEVER.search(t), (said, t)); self.assertEqual("work_say", r.get("did"), said)
+            for w in want: (self.assertNotRegex if w.startswith("~") else self.assertRegex)(t, re.compile(w.lstrip("~"), re.I), said)
+        return out
+
+    def test_block_from_start_to_end(self):
+        r = self.talk(("I have 25 minutes, lock in" if E.plan("I have 25 minutes, lock in") else "I have 25 minutes", "one thing", "why:", "first step"), ("something else", "then this"), ("stuck", r"\w+ left"), ("how long left", "left"), ("ten more minutes", "10 more"), ("stop", "on your list for tomorrow"), ("yes", "on your list for tomorrow"))
+        self.assertEqual(25, r[0]["timer"]["minutes"]); self.assertTrue(r[5]["timer"]["stop"]); self.assertIn("Work block", r[5]["journal"]); self.assertTrue(r[6]["items"][0]["due"])
+        self.assertIsNone(E.state().get("block"))
+
+    def test_nothing_goes_on_the_list_without_his_yes(self):
+        n = len(store.find("task", limit=500)); self.talk(("lock in",), ("stop", "shall i"), ("no", "stays")); self.assertEqual(n, len(store.find("task", limit=500)))
+
+    def test_first_client_block_writes_the_email_and_never_sends(self):
+        r = self.talk(("what is the next step to a first client?", "first email", "shall we"), ("yes", "one thing", "name and the fault"), ("Birch Lane Cafe, no menu on the phone", "read the email"), ("shorter", "birch lane cafe"), ("done", "never send"), ("sent it", "second business"), ("stop", "1 message sent by you", "9 more"))
+        self.assertIn("no menu on the phone", r[2]["copy"]); self.assertIn("I will not write again", r[2]["copy"]); self.assertTrue(all(not d.get("sent") for d in store.find("draft", limit=50)))
+
+    def test_true_money(self):
+        self.talk(("How would you make 500 dollars this week if you were me?", "no sure", r"\$750", "no odds", "~guarantee"), ("what is ruled out?", "in person", "dial strangers", "fee"), ("which is the fastest money", "works once"), ("what can you do for me while I sleep", "nothing earns by itself", "claude"))
+        r = self.talk(("two", "handed over"))[0]; self.assertIn("Fiverr", r["job"])
+        for w in E.WAYS: self.assertTrue(w["src"] and w["catch"] and w["needs"], w["id"]); self.assertRegex(w["href"] or "https://", r"^https://")
+
+    def test_remote_work_and_no_calls(self):
+        with mock.patch.dict(tools.TOOLS, {"income_search": {**tools.TOOLS["income_search"], "fn": lambda *a, **k: {"say": ""}}}):
+            r = self.talk(("find me 3 remote jobs I could apply to tonight", "prolific"), ("no calls though I hate phone stuff", "~usertesting"), ("which of those is easiest to start", "prolific"), ("write me a short message to apply for it", r"\[one true thing", "not sent"))
+        self.assertTrue(all(s["url"].startswith("https://") for s in r[0]["sources"]))
+
+    def test_agency(self):
+        B = E.book()
+        self.talk(("write a proposal", "who is it for"), ("Fern Hill Dental", "need most"), ("online booking", "price"), ("1500 by February", f"{B['setup']:,}", "by february"), ("make the price 400 and half up front", r"\$200 up front"), ("take out the part about the logo", "~your logo, a few"), ("email it to them now", "not sent"))
+        self.talk(("what should I charge for a simple site", f"{B['setup']:,}"), ("is that too cheap", "no", "fair"), ("the client wrote: can you do it for 300? what should I say", "pages out, not dollars", "not sent"))
+
+    def test_rehearsal_stays_in_the_role(self):
+        r = self.talk(("Can we practice a call I'm the web guy and you own a barber shop", "barber"), ("Hey I noticed you don't have a website", "facebook|website"), ("what do you charge for a cut", r"\w+"), ("ok stop how did I do", "out of the role", "change"), ("give me one better opening line", r"\bhi\b", r"\?")); self.assertTrue(r[1]["scene"])
+        self.talk(("what's 40 times 3", "120"))
+
+    def test_words_stay_the_subject_until_he_changes_it(self):
+        self.talk(("Write a text to Maya that her website preview is gonna be a day late", "your website preview", "~her website"), ("shorter", "maya", "late"), ("nah make it sound less sorry", "~sorry about"), ("add that I am back Monday", "back monday"), ("take out the last line", "~monday"), ("ok send it", "not sent"))
+        self.talk(("what's 40 times 3", "120")); self.assertIsNone(E.plan("shorter"))
+
+    def test_coach_is_honest(self):
+        self.talk(("am I doing well?", "one change"), ("what is slowing me down?", "one change to try|nothing i can see"), ("what did I finish this week?", r"nothing this week|finished this week"))
+        t = store.put("task", {"title": "Send the invoice to Alder Bakery", "status": "done", "ended": tools.TOOLS and __import__("core.connections", fromlist=["iso"]).iso() if hasattr(__import__("core.connections", fromlist=["iso"]), "iso") else None}, by="owner"); self.talk(("what did I finish this week?", "1 thing finished", "money"))
+
+    def test_money_talk(self):
+        self.talk(("Is it smart to take a loan to pay off a credit card?", "yearly rate"), ("and a loan to buy more trading accounts?", "^no"), ("should I buy another account?", "not now"), ("but it's cheap right now", "still money out"), ("what is the keep-alive again?", "micro contract"), ("and if it gets missed?", "7 calendar days"), ("does it make money?", "^no"))
+
+    def test_trade_orders_never_land_here(self):
+        for block in (False, True):
+            if block: kit.say("lock in")
+            for t in ("buy 2 contracts", "go long now", "arm the bot", "turn the strategies back on", "put 5 contracts on it"): self.assertIsNone(E.plan(t), t)
+        kit.say("practice a call, you own a barber shop"); self.assertIsNone(E.plan("buy 2 contracts of NQ"))
+
+    def test_what_is_not_mine(self):
+        for t in ("what's the weather", "remind me to stretch at 9", "how did I do this month", "open Money", "add a task write the home page", "done", "shorter", "yes", "next", "stop", "what's first", "show me my last trades", "write a contract for a roofer", "find my notes about hosting", "text"): self.assertIsNone(E.plan(t), t)
+
+    def test_a_fault_here_never_stops_the_rest(self):
+        with mock.patch.object(E, "plan", side_effect=ValueError("x")): self.assertIn("120", kit.say("what's 40 times 3")["say"]); self.assertNotEqual("work_say", planner.can("lock in").get("tool"))
+
+
+if __name__ == "__main__": unittest.main()
