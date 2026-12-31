@@ -10,21 +10,22 @@ WHERE = {"microphone": "Microphone", "screen": "Screen & System Audio Recording"
 
 
 # --- the Mac helper app: built once, on the Mac, and built again only when its source changes (a new build has to be allowed again) --------------------------
-def app(): return store.home() / "Olympus Helper.app"
-def built(): f = app() / "Contents/Resources/source"; return f.is_file() and f.read_text() == hashlib.sha256(SOURCE.read_bytes()).hexdigest() and (app() / "Contents/MacOS/helper").is_file()
-def build():
-    if built(): return app()
+CLAPS = {"source": SOURCE, "bundle": BUNDLE, "name": "Olympus Helper", "resets": ("Microphone", "ScreenCapture"), "why": {
+    "NSMicrophoneUsageDescription": "To hear two claps and wake JARVIS. The sound stays on this Mac and is never stored.", "NSScreenCaptureUsageDescription": "To look at your screen once, when you ask JARVIS to."}}          # the other one: core/mac/word.py
+def app(part=CLAPS): return store.home() / f"{part['name']}.app"
+def built(part=CLAPS): f = app(part) / "Contents/Resources/source"; return f.is_file() and f.read_text() == hashlib.sha256(part["source"].read_bytes()).hexdigest() and (app(part) / "Contents/MacOS/helper").is_file()
+def build(part=CLAPS):
+    if built(part): return app(part)
     if not m.run(["/usr/bin/xcode-select", "-p"]).strip() or not m.run(["/usr/bin/xcrun", "--find", "swiftc"]).strip(): raise Refused(NO_TOOLS, "not_ready")
-    new = store.home() / "helper.new"; shutil.rmtree(new, True); c = new / "Contents"
+    new = store.home() / f"{part['name']}.new"; shutil.rmtree(new, True); c = new / "Contents"
     for d in ("MacOS", "Resources"): (c / d).mkdir(parents=True)
-    c.joinpath("Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": BUNDLE, "CFBundleName": "Olympus Helper", "CFBundleExecutable": "helper", "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "1", "CFBundleVersion": "1", "LSUIElement": True, "LSMinimumSystemVersion": "12.0",
-        "NSMicrophoneUsageDescription": "To hear two claps and wake JARVIS. The sound stays on this Mac and is never stored.", "NSScreenCaptureUsageDescription": "To look at your screen once, when you ask JARVIS to."}))
-    r = subprocess.run(["/usr/bin/xcrun", "--sdk", "macosx", "swiftc", "-O", "-swift-version", "5", "-o", str(c / "MacOS/helper"), str(SOURCE)], capture_output=True, text=True, timeout=240)
+    c.joinpath("Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": part["bundle"], "CFBundleName": part["name"], "CFBundleExecutable": "helper", "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "1", "CFBundleVersion": "1", "LSUIElement": True, "LSMinimumSystemVersion": "12.0", **part["why"]}))
+    r = subprocess.run(["/usr/bin/xcrun", "--sdk", "macosx", "swiftc", "-O", "-swift-version", "5", "-o", str(c / "MacOS/helper"), str(part["source"])], capture_output=True, text=True, timeout=240)
     if r.returncode: store.log("jarvis", "The Mac helper did not build", level="error", why=r.stderr[-1500:]); raise Refused("The small Mac helper did not build. " + next((l.split("error:", 1)[1].strip() for l in r.stderr.splitlines() if "error:" in l), "The reason is in the activity log.")[:200])
-    c.joinpath("Resources/source").write_text(hashlib.sha256(SOURCE.read_bytes()).hexdigest()); subprocess.run(["/usr/bin/codesign", "--force", "--sign", "-", str(new)], capture_output=True, timeout=60, check=True)
-    shutil.rmtree(app(), True); new.rename(app())
-    for w in ("Microphone", "ScreenCapture"): m.run(["/usr/bin/tccutil", "reset", w, BUNDLE])                              # an answer given to an older build no longer counts: ask again
-    return app()
+    c.joinpath("Resources/source").write_text(hashlib.sha256(part["source"].read_bytes()).hexdigest()); subprocess.run(["/usr/bin/codesign", "--force", "--sign", "-", str(new)], capture_output=True, timeout=60, check=True)
+    shutil.rmtree(app(part), True); new.rename(app(part))
+    for w in part["resets"]: m.run(["/usr/bin/tccutil", "reset", w, part["bundle"]])                              # an answer given to an older build no longer counts: ask again
+    return app(part)
 def ready():
     if m.MAC and not built() and not m.run(["/usr/bin/xcode-select", "-p"]).strip(): return NO_TOOLS
     return m.here()
@@ -32,11 +33,11 @@ def ready():
 
 # --- the microphone --------------------------------------------------------------------------------------------------------------------------------------------
 class Off(Exception): "he turned it off in the menu bar"
-def mac_sound(stop):
-    """pieces of sound from the helper app, over a private line on this Mac"""
-    build(); key = secrets.token_hex(16); s = socket.create_server(("127.0.0.1", 0)); s.settimeout(20)
+def mac_sound(stop, part=CLAPS):
+    """pieces of sound from the helper app (from the word app: sentences), over a private line on this Mac"""
+    build(part); key = secrets.token_hex(16); s = socket.create_server(("127.0.0.1", 0)); s.settimeout(20)
     with s:
-        subprocess.run(["/usr/bin/open", "-g", "-n", "-a", str(app()), "--args", "listen", str(s.getsockname()[1]), key], capture_output=True, timeout=30, check=True); yield from pieces(s, key, stop)
+        subprocess.run(["/usr/bin/open", "-g", "-n", "-a", str(app(part)), "--args", "listen", str(s.getsockname()[1]), key], capture_output=True, timeout=30, check=True); yield from pieces(s, key, stop)
 
 
 def pieces(server, key, stop):

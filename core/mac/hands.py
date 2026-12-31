@@ -31,6 +31,9 @@ FIND = """function run(a){const q=a[0].toLowerCase(),A=Application('Music');cons
 if(k>0){A.play(A.playlists[k]);return JSON.stringify('the playlist '+N[k])}const L=A.libraryPlaylists[0];let T=A.search(L,{for:a[0]});if(!T||!T.length)T=L.tracks.whose({genre:{_contains:a[0]}})();if(!T.length)return JSON.stringify('');
 const t=T[Math.floor(Math.random()*Math.min(T.length,50))];A.play(t);return JSON.stringify(t.name()+' by '+t.artist())}"""
 VOLUME = "function run(a){const C=Application.currentApplication();C.includeStandardAdditions=true;if(a[0]==='mute')C.setVolume(null,{outputMuted:a[1]==='1'});else if(a[0])C.setVolume(null,{outputVolume:Number(a[0])});const v=C.getVolumeSettings();return JSON.stringify({level:v.outputVolume,muted:v.outputMuted})}"
+# his words, typed where the cursor stands: only into a text field, never into a password field, never into another program than the one he named, and no Return
+TYPE = SE + """function run(a){const g=JSON.parse(a[0]),p=S.applicationProcesses.byName(g.app);p.frontmost=true;delay(0.4);let r='',s='';try{const e=p.attributes.byName('AXFocusedUIElement').value();r=String(e.attributes.byName('AXRole').value()||'');try{s=String(e.attributes.byName('AXSubrole').value()||'')}catch(x){}}catch(x){if(String(x).match(/1719|25211|assistive/))throw x}
+if(s==='AXSecureTextField')return '"secure"';if(!/^AX(TextField|TextArea|ComboBox)$/.test(r))return '"nofield"';for(let i=0;i<g.text.length;i+=40){if(S.applicationProcesses.whose({frontmost:true})[0].name()!==g.app)return '"moved"';S.keystroke(g.text.slice(i,i+40))}return '"ok"'}"""
 LOGINS = SE + "function run(){return JSON.stringify(S.loginItems().map(i=>({name:i.name(),path:i.path(),hidden:i.hidden()})))}"
 
 
@@ -139,9 +142,18 @@ class Mac:
         if not (n := re.search(r"^Name\s*:\s*(.+)$", t, re.M)): return None
         q = m.run(["/usr/bin/tmutil", "latestbackup"], 30); at = re.search(r"(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)", q); return {"name": n[1].strip(), "online": "Mount Point" in t, "at": dt.datetime(*map(int, at.groups())).timestamp() if at else None, "running": "Running = 1" in m.run(["/usr/bin/tmutil", "status"])}
     # ---- "Do not disturb": macOS lets only a shortcut of his own switch it
-    def shortcut(self, name):
+    def shortcut(self, name, text=""):
+        """True = it ran to its end; False = there is none, or it failed. text = its input"""
         if name not in m.run(["/usr/bin/shortcuts", "list"]).splitlines(): return False
-        return subprocess.run(["/usr/bin/shortcuts", "run", name], capture_output=True, timeout=30).returncode == 0
+        f = store.home() / "shortcut.txt"; text and f.write_text(str(text), encoding="utf-8")
+        try: return subprocess.run(["/usr/bin/shortcuts", "run", name, *(["--input-path", str(f)] if text else [])], capture_output=True, timeout=30, stdin=subprocess.DEVNULL).returncode == 0
+        except subprocess.TimeoutExpired: return False
+        finally: f.unlink(missing_ok=True)
+    def has(self, name): return name in m.run(["/usr/bin/shortcuts", "list"]).splitlines()
+    def link(self, url): m.browse(url)
+    def type(self, app, text):
+        """-> ok | secure (a password field) | nofield | moved (another program came to the front)"""
+        return self._js(TYPE, json.dumps({"app": app, "text": text}), wait=40)
     def placeholder(self, path):
         """only in the cloud, not on this disk (the dataless mark of macOS)"""
         try: return bool(os.lstat(path).st_flags & 0x40000000)
