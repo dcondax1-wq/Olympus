@@ -4,7 +4,7 @@ Nothing here takes a command, a script or a free path. Files: only inside folder
 passwords or browser data, even inside an approved folder. server.serve() calls start(stop) once: it ends focus sessions on time and holds the microphone."""
 import ctypes, datetime as dt, os, pathlib, platform, re, shutil, signal, stat, subprocess, sys, threading, time
 from . import store
-from .mac import ears
+from .mac import ears, word
 from .tools import Refused, tool
 
 OS = {"Darwin": "mac", "Windows": "win"}.get(platform.system(), ""); MAC, WIN = OS == "mac", OS == "win"
@@ -329,11 +329,12 @@ def claps_on(ctx):
 
 
 @tool("claps_off", "Stop listening for claps", "Mac and Olympus", "write", hear=[r"stop listening(?: for (?:two )?claps?)?[.!]?$", r"(?:turn off|no more).{0,16}clap", r"claps? off"])
-def claps_off(ctx): store.meta("claps", None); ears.tend(); return {"say": "The microphone is closed."}
+def claps_off(ctx): store.meta("claps", None); store.meta("word", None); ears.tend(); word.tend(); return {"say": "The microphone is closed."}
 
 
 @tool("claps_status", "Show whether the microphone is open", "Mac and Olympus", hear=[r"are you listening", r"claps? status"])
 def claps_status(ctx):
+    if store.meta("word"): return {"say": word.status(), "wanted": True, "open": word.STATE["on"], "heard": word.STATE["heard"]}
     s, want = dict(ears.STATE), bool(store.meta("claps")); say = "The microphone is closed." if not want else s["why"] or ("The microphone is open but gives only silence. Is it muted or not allowed?" if s["silent"] > 10 else f"Listening for two claps. Heard {s['heard']} time{'s' * (s['heard'] != 1)} since the start." if s["on"] else "Opening the microphone.")
     return {"say": say, "wanted": want, "open": s["on"], "heard": s["heard"]}
 
@@ -374,7 +375,7 @@ def start(stop):
     """called once by server.serve(): ends focus sessions on time, opens and closes the microphone, deletes old pictures"""
     def go():
         while not stop.wait(1):
-            try: focus(); ears.tend(); ears.tidy()
+            try: focus(); ears.tend(); word.tend(); ears.tidy()
             except Exception as e: store.log("jarvis", f"The computer bridge hit a fault: {type(e).__name__}: {e}", level="error"); stop.wait(30)
-        ears.close()
+        ears.close(); word.close()
     t = threading.Thread(target=go, daemon=True); t.start(); return t

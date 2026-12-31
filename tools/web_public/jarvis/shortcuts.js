@@ -1,81 +1,107 @@
-/* Siri + Shortcuts pack (team JARVIS 2026-11-20, owner: "Olympus should work like a real app from the home screen"). Draws six iOS Shortcuts
- * with the Siri phrase, the exact build steps and a Copy button per URL. Free: Apple's Shortcuts app, this site's public pages and the PC's
- * public status post (the ntfy topic in ../status_feed.json, the same one every Olympus page reads). Read only: no shortcut can trade, arm or
- * change anything. No account ids: the spoken lines use names and dollars only. Classic script, textContent only. window.SHORTCUTS for tests. */
+/* SIRI AS THE DOOR (jarvis/shortcuts.html). One shortcut for anything ("Hey Siri, JARVIS"), twelve ready sentences, and the house table.
+ * Addresses used: shortcuts://create-shortcut and shortcuts://run-shortcut?name= (Apple's Shortcuts guide), and this site's own pages. renaissance/more.html?ask=
+ * asks once, cleans the address and answers. Siri opens it in Safari, whose storage is not the installed app's: that is said on the page.
+ * Read only: nothing here can trade, send, pay or change anything. No account ids. Classic script, textContent only. window.SHORTCUTS for tests. */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
-  const SITE = new URL('../', location.href).href;            // the site root (…/jarvis/shortcuts.html -> …/)
-  const J = (q) => new URL('jarvis/?ask=' + encodeURIComponent(q), SITE).href;
-  const state = { topic: '', ntfy: 'https://ntfy.sh', ready: false };
+  const SITE = new URL('../', location.href).href, ASK = new URL('renaissance/more.html?ask=', SITE).href, page = (p) => new URL(p, SITE).href;
+  const state = { topic: '', ntfy: 'https://ntfy.sh', ready: false, ask: ASK };
   window.SHORTCUTS = state;
-
-  function feedUrl() { return state.topic ? `${state.ntfy.replace(/\/+$/, '')}/${encodeURIComponent(state.topic)}/json?poll=1&since=latest` : ''; }
-
-  function list() {
-    const feed = feedUrl();
-    const spoken = (what) => [
-      `Add "Get Contents of URL" and paste the status link (Copy it above).`,
-      'Add "Get Dictionary Value": Get Value for key "message" in Contents of URL.',
-      'Add "Get Dictionary from Input" (input: the Dictionary Value from the step before).',
-    ].concat(what, ['Add "Speak Text" with that Text. Name the shortcut with the Siri phrase above.',
-      'If Siri says blanks: the PC\'s latest post was its extras, not the accounts (it posts both, the accounts last), or the PC is off. Use the Jarvis link below: it merges both and says how old they are.']);
-    return [
-      { id: 'accounts', siri: 'How are my accounts', what: 'Siri reads each account: balance, room left and today, in dollars. Does not open anything.',
-        urls: feed ? [['Status link (the PC\'s latest post)', feed]] : [],
-        steps: spoken([
-          'Add "Get Dictionary Value" three times on the Dictionary: keys "board.lit.balance", "board.lit.room", "board.lit.today_pnl" (Zlarior 50K), then the same with "board.atlas." (ATLAS).',
-          'ATLAS is funded, and a funded account counts from $0 (its balance is the profit): add "Calculate" with the ATLAS balance minus 25,000.',
-          'Add "Text": "Zlarior: [balance] dollars, [room] room left, today [today]. ATLAS funded: [Calculation Result] dollars, today [today]. Floor minus 1,000. Earliest payout at 1,350; goal 1,000 at 2,100, you get 800." (tap each [ ] and pick the matching value).',
-        ]),
-        alt: ['Want it simpler? Use "Open URL" with the Jarvis link below instead: Jarvis opens, answers and reads it out (tap the screen once if it waits for "Tap to hear").', J('How are my accounts?')] },
-      { id: 'intrade', siri: 'Is a bot in a trade', what: 'Siri says whether ATLAS or Zlarior holds a position right now.',
-        urls: feed ? [['Status link (the PC\'s latest post)', feed]] : [],
-        steps: spoken([
-          'Add "Get Dictionary Value": key "board.atlas.position.side" on the Dictionary.',
-          'Add "If" (Dictionary Value has any value): inside add "Text": "ATLAS is in a [side] trade." Otherwise: "ATLAS is flat." Do the same with "board.lit.position.side" for Zlarior.',
-        ]),
-        alt: ['Simpler: "Open URL" with this Jarvis link (it also tells you the $ open and the stop):', J('Is a bot in a trade?')] },
-      { id: 'today', siri: 'How did we do today', what: 'Jarvis opens and says today in NinjaTrader\'s own numbers: the total, each account\'s $, $ to pass / to the payout, open trades (2-3 sentences).',
-        urls: [['Jarvis link', J('How did we do today?')]],
-        steps: ['Add "Open URL" and paste the Jarvis link (Copy it above).', 'Name the shortcut "How did we do today". Say "Hey Siri, how did we do today".',
-          'Jarvis reads it out (tap the screen once if it waits for "Tap to hear"). Numbers older than 30 minutes say how old they are.'] },
-      { id: 'nq', siri: 'Open NQ', what: 'Opens the NQ page (the bots, their room, the live chart).', urls: [['NQ page', new URL('nq/', SITE).href]],
-        steps: ['Add "Open URL" and paste the NQ link.', 'Name the shortcut "Open NQ".'] },
-      { id: 'kalshi', siri: 'Open Kalshi', what: 'Opens the Kalshi page.', urls: [['Kalshi page', new URL('kalshi/', SITE).href]],
-        steps: ['Add "Open URL" and paste the Kalshi link.', 'Name the shortcut "Open Kalshi".'] },
-      { id: 'ask', siri: 'Ask Jarvis', what: 'Siri asks what you want, then Jarvis opens with your question answered.', urls: [['Jarvis ask link (the start)', new URL('jarvis/?ask=', SITE).href]],
-        steps: ['Add "Ask for Input" (prompt: "What do you want to ask?").', 'Add "URL Encode" on the Provided Input.', 'Add "Text": paste the Jarvis ask link, then tap after "=" and pick the URL Encoded Text.', 'Add "Open URL" with that Text. Name it "Ask Jarvis".'] },
-      { id: 'web', siri: 'Websites next step', what: 'Opens the Agency: your website business, the leads and the Website expert.', urls: [['Agency', new URL('agency/', SITE).href], ['Website expert', new URL('agency/expert/', SITE).href]],
-        steps: ['Add "Open URL" and paste the Agency link (or the Website expert link).', 'Name it "Websites next step".'] },
-    ];
+  // [what he says to Siri, what comes back, the question (or a page)]
+  const TWELVE = [
+    ['How are my accounts', 'Each account: its money, what is left to pass or to the payout, and the room.', 'How are my accounts?'],
+    ['How did we do today', 'The day in dollars, account by account.', 'How did we do today?'],
+    ['Is a bot in a trade', 'Yes or no, and which one.', 'Is a bot in a trade?'],
+    ['How close is a payout', 'Dollars left to the next payout, and what holds it up.', 'How close is each account to a payout?'],
+    ['When must accounts trade', 'The account with the fewest days left, and its last day.', 'When must each account trade?'],
+    ['Brief me', 'What is due first, what is coming, and what waits for your yes or no.', 'Brief me'],
+    ['When is the next big news', 'The next two releases that move NQ, with the day and the time in New York.', 'When is the next big news?'],
+    ['What to expect in NQ', 'The likely size of the day, and how often the overnight high and low get reached.', 'What to expect in NQ today?'],
+    ['How is Kalshi doing', 'The paper bets: won, lost, and the money.', 'How is Kalshi doing?'],
+    ['How are my leads', 'How many leads, how many are hot, how many you called.', 'How are my leads?'],
+    ['What did Claude change', 'What is new since you last looked.', 'What did Claude change?'],
+    ['Open NQ', 'The NQ page, with the chart. He does not speak here.', null, 'nq/'],
+  ];
+  const say = (t) => { $('said').textContent = t; };
+  function copy(label, text, box) {
+    const b = el('button', 'b', label); b.type = 'button'; b.dataset.copy = text;
+    b.addEventListener('click', async () => {
+      let done = 'Copied';
+      try { await navigator.clipboard.writeText(text); } catch (_) { done = 'Hold the link to copy'; box.hidden = false; const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+      b.textContent = done; say(done); setTimeout(() => { b.textContent = label; }, 1800);
+    });
+    return b;
   }
+  const go = (label, href, cls) => { const a = el('a', cls || 'b', label); a.href = href; return a; };
+  const NEW = () => go('New shortcut', 'shortcuts://create-shortcut');
+  const link = (u, open) => { const c = el('code', 'url', u); c.hidden = !open; return c; };
+  const steps = (list) => { const ol = el('ol'); for (const s of list) { const li = el('li'); li.append(...[].concat(s)); ol.append(li); } return ol; };
+  const btns = (...x) => { const d = el('div', 'btns'); d.append(...x); return d; };
+  const head = (box, id, title, sub) => { const h = el('h2', '', title); h.id = id; box.append(h); if (sub) box.append(el('p', 'sub', sub)); };
+  const fold = (title) => { const d = el('details'), i = el('div', 'in'); d.append(el('summary', '', title), i); return [d, i]; };
 
-  function copyRow(label, url) {
-    const row = el('div', 'sc-copy');
-    const code = el('code', '', url); code.setAttribute('aria-label', label);
-    const b = el('button', '', 'Copy'); b.type = 'button'; b.setAttribute('aria-label', 'Copy ' + label);
-    b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(url); b.textContent = 'Copied'; } catch (_) { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; } setTimeout(() => { b.textContent = 'Copy'; }, 1800); });
-    row.append(code, b);
-    const wrap = el('div', 'sc-url'); wrap.append(el('p', 'sc-ul', label), row);
-    return wrap;
+  function drawMain() {
+    const box = $('main'), u = link(ASK, true); box.replaceChildren();
+    head(box, 'h-main', 'Hey Siri, JARVIS', 'One shortcut, then ask him anything out loud. About two minutes, once.');
+    const first = copy('Copy the link', ASK, u); first.classList.add('go');
+    box.append(steps([
+      ['Copy this link.', u, btns(first)],
+      ['Make a new shortcut.', btns(NEW())],
+      'Search for Dictate Text and tap it.',
+      'Search for URL Encode and tap it.',
+      'Search for Open URLs and tap it. Hold the URL field, paste, then pick URL Encoded Text above the keyboard so it stands right after the link.',
+      'Tap the name on top, Rename, and type JARVIS. Tap Done.',
+    ]), btns(go('Try it', 'shortcuts://run-shortcut?name=JARVIS')), el('p', 'sub', 'Then say "Hey Siri, JARVIS", wait for the microphone, and ask. The first time, your phone asks if the shortcut may open this page: allow it.'));
   }
-  function draw() {
-    const box = $('list'); box.replaceChildren();
-    for (const s of list()) {
-      const c = el('article', 'sc-card'); c.id = 'sc-' + s.id;
-      c.append(el('h2', '', `"Hey Siri, ${s.siri}"`), el('p', 'sc-what', s.what));
-      for (const [l, u] of s.urls) c.append(copyRow(l, u));
-      if (!s.urls.length && (s.id === 'accounts' || s.id === 'intrade')) c.append(el('p', 'sc-what', 'The status link is not available on this site copy (status_feed.json missing): use the Jarvis version below.'));
-      const ol = el('ol', 'sc-steps'); ol.append(el('li', '', 'Open the Shortcuts app, tap +, then "Add Action".')); for (const st of s.steps) ol.append(el('li', '', st)); c.append(ol);
-      if (s.alt) { c.append(el('p', 'sc-what', s.alt[0])); c.append(copyRow('Jarvis link', s.alt[1])); }
-      box.append(c);
+  function drawTwelve() {
+    const box = $('ready'), list = el('div', 'list'); box.replaceChildren();
+    head(box, 'h-ready', 'Twelve ready sentences', 'One step each: copy the link, make a new shortcut, add Open URLs and paste, then name it with the sentence.');
+    for (const [name, back, q, path] of TWELVE) {
+      const href = q ? ASK + encodeURIComponent(q) : page(path), [d, i] = fold(name), u = link(href), p = el('p', '', back); d.className = 'sc-card'; d.dataset.link = href;
+      const n = el('p', '', 'Name it: '); n.append(el('b', '', name)); i.append(p, n, u, btns(copy('Copy link', href, u), NEW(), go('Try it', href))); list.append(d);
     }
+    box.append(list);
+  }
+  async function drawHouse() {
+    const box = $('house'); box.replaceChildren();
+    head(box, 'h-house', 'Lights, music, alarms', 'Make the ones you want, once. Then say the words to JARVIS, or the name to Siri.');
+    try {
+      const { ROWS, parse } = await import('./anywhere-house.js?v=1'), ul = el('ul', 'rows');
+      for (const r of ROWS) { const c = parse(r.say, {}); if (!c) continue; const li = el('li'), n = el('span', '', 'Name it '); n.append(el('span', 'nm', c.name), document.createTextNode(`. Add ${c.make}.`)); li.append(el('b', '', r.say), n); ul.append(li); }
+      box.append(ul, btns(NEW()));
+    } catch (_) { box.append(el('p', 'sub', 'The table did not load. Check the signal and open this page again.')); }
+    box.append(el('p', 'sub', 'Your own words work too. Tell JARVIS: "when I say movie night, run Dim". A web page is not told whether the shortcut worked, so he says he is asking your phone, not that it is done.'));
+  }
+  function drawTruth() {
+    const box = $('truth'), ul = el('ul', 'rows'); box.replaceChildren(); head(box, 'h-truth', 'What to know');
+    for (const [a, b] of [
+      ['It opens in Safari', 'Safari does not share storage with the JARVIS app on your Home Screen. Accounts, news, Kalshi and leads work. Your key, your notes and what he remembers stay in the app.'],
+      ['If he stays silent, tap once', 'Safari lets a page speak only after a touch. The answer is on the screen either way.'],
+      ['A locked phone asks first', 'Siri wants the phone unlocked before it opens a page.'],
+      ['He cannot listen while closed', 'An iPhone page hears nothing when it is not open. Siri is the way in.'],
+      ['Read only', 'None of these can trade, send, pay or change anything.'],
+    ]) { const li = el('li'); li.append(el('b', '', a), document.createTextNode(b)); ul.append(li); }
+    box.append(ul);
+  }
+  function drawQuiet() {
+    const box = $('quiet'), feed = state.topic ? `${state.ntfy.replace(/\/+$/, '')}/${encodeURIComponent(state.topic)}/json?poll=1&since=latest` : ''; box.replaceChildren();
+    const [d, i] = fold('Siri answers without opening a page'); d.id = 'sc-quiet'; box.append(d);
+    if (!feed) { i.append(el('p', '', 'The status link is not available on this copy of the site. Use the twelve sentences above.')); return; }
+    const u = link(feed, true);
+    i.append(el('p', '', 'Longer to make, about ten minutes each. Siri reads the PC\'s last status post. If the PC is off, that post is old and Siri does not know it.'), u, btns(copy('Copy the status link', feed, u), NEW()),
+      steps(['Add Get Contents of URL and paste the status link.', 'Add Get Dictionary Value, key: message.', 'Add Get Dictionary from Input.',
+        'For the accounts: add Get Dictionary Value for board.lit.balance, board.lit.room and board.lit.today_pnl. The same with board.atlas for ATLAS, which counts from zero once funded, so take 25 thousand off its balance.',
+        'For a trade: add Get Dictionary Value for board.atlas.position.side and board.lit.position.side. No value means flat.',
+        'Add Text with your sentence and the values in it, then Speak Text. Name it with the words you want to say.']),
+      el('p', 'sub', 'If Siri reads blanks, the last post was not the accounts. Use the ready sentence instead.'));
   }
   async function start() {
-    try { const r = await fetch(new URL('status_feed.json', SITE).href, { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (j && typeof j.topic === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(j.topic)) { state.topic = j.topic; if (typeof j.ntfy === 'string' && /^https:\/\/[A-Za-z0-9.-]+$/.test(j.ntfy)) state.ntfy = j.ntfy; } } } catch (_) { /* offline: the Jarvis versions still work */ }
-    draw(); state.ready = true;
+    if (/Windows|Android|Linux|CrOS/.test(navigator.userAgent)) { const w = $('where'); w.textContent = 'These buttons work on an iPhone, iPad or Mac. Open this page there.'; w.hidden = false; }
+    drawMain(); drawTwelve(); drawTruth(); await drawHouse();
+    try { const r = await fetch(page('status_feed.json'), { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (j && typeof j.topic === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(j.topic)) { state.topic = j.topic; if (typeof j.ntfy === 'string' && /^https:\/\/[A-Za-z0-9.-]+$/.test(j.ntfy)) state.ntfy = j.ntfy; } } } catch (_) { /* offline: the ready sentences are still here */ }
+    drawQuiet(); if (/^#(main|ready|house|truth)$/.test(location.hash)) $(location.hash.slice(1)).scrollIntoView(); state.ready = true;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();

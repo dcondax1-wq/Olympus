@@ -12,11 +12,16 @@
 // Every other page's numbers go along with a question as opt.page = { id, name, room, about, shows: [{ label, value }], data: true } for a
 // brain that wants them (data, never instructions). A page he only looked at sends nothing anywhere.
 //
-//   start(any, ui, { base, root }) -> { ask(q), mic(), opened(), closed() }
+// WHAT HE DOES THERE: anywhere-do.js (scroll, open, tabs, filter, light, undo, two commands in one sentence, misheard names), anywhere-house.js (lights, music ... through
+// Apple's Shortcuts), anywhere-wake.js ("Hey JARVIS", two claps). A sentence that is no command goes to the brain with the page as context.
+//
+//   start(any, ui, { base, root }) -> { ask(q), mic(), press(), opened(), closed() }
 //   -> also about(x, e): the number he tapped (anywhere-point.js), "is it good?", "what moves it?", "where does it come from?" are then about that one
 //   pure, tested in node: find(path, hash, rooms), deictic(q), aboutIt(q), named(q, shows), changes(old, now), PAGES
 // No outside host here. Text goes in with textContent only. tests/test_jarvis_anywhere.py
 
+import * as DO from './anywhere-do.js?v=1';
+import { createHouse } from './anywhere-house.js?v=1';
 export const PAGES = {
   'renaissance/home.html': { p: 1, w: 'The front door: how the accounts, the bots and the day stand, and a card into each area.', good: 'What needs me today?', q: 'What needs me today?' },
   'renaissance/today.html': { p: 1, w: 'The earlier Home: the day as a timeline.', good: 'What needs me today?', q: 'What needs me today?' },
@@ -125,8 +130,8 @@ export function changes(old, now) {
 }
 
 /** the big numbers standing on the page, largest first, each with the words next to it: page data, quoted, never an instruction */
-export function readPage(doc, max) {
-  const W = doc.defaultView, out = [], main = doc.querySelector('main') || doc.body;
+export function readPage(doc, max, box) {
+  const W = doc.defaultView, out = [], main = box || doc.querySelector('main') || doc.body;
   const w = doc.createTreeWalker(main, 4, { acceptNode: (t) => (/\d/.test(t.data) && t.data.trim().length <= 26 ? 1 : 3) });
   let t, i = 0;
   while ((t = w.nextNode()) && i++ < 900) {
@@ -176,7 +181,7 @@ export async function start(any, ui, cfg) {
   if (!window.OLY_ROOMS) await new Promise((ok) => { const s = document.createElement('script'); s.src = cfg.root + 'renaissance/rooms.js'; s.onload = s.onerror = ok; document.head.appendChild(s); });
   const page = () => { const P = find(any.path, location.hash, window.OLY_ROOMS && window.OLY_ROOMS.rooms); if (!P.name) P.name = one(document.title.split(/ [·|-] /)[0], 40) || 'This page'; return P; };
   const HERE = page(), onPhone = HERE.p === 2;                     // Personal: the phone answers, no AI
-  let seq = 0, timer = 0, last = null, rec = null, talk = null, ttsP = null, focus = null, eyesP = null, brainP = null, first = null, firstT = 0;
+  let seq = 0, timer = 0, last = null, rec = null, talk = null, ttsP = null, focus = null, eyesP = null, brainP = null, threadP = null, first = null, firstT = 0;
   const face = (s) => any.face(ui.face, s);
 
   /* ---- who answers */
@@ -203,6 +208,10 @@ export async function start(any, ui, cfg) {
   const engine = async (q, opt) => {
     if (onPhone) return local(q);
     const J = await brain();
+    if (J && !J.plus && !(opt && opt.images && opt.images.length)) {                                                             // "make it 15", "cancel it": the last thing he set (act-thread.js); on the JARVIS page his own ask has it
+      if (!threadP) threadP = import('./act-thread.js?v=1').then((M) => M.createThread({ ask: (t) => J.ask(t, {}), page: (t) => J.ask(t, {}) })).catch(() => null);
+      const T = await threadP; if (T) { const r = (await T.hear(q).catch(() => null)) || (await J.ask(q, opt)); T.note(q, r); return r; }
+    }
     return J ? J.ask(q, opt) : { text: 'I cannot reach my answers right now. Check the signal and ask again in a moment.', links: [] };
   };
 
@@ -257,15 +266,17 @@ export async function start(any, ui, cfg) {
   /* ---- the card */
   function links(l) {
     ui.links.textContent = '';
-    (l || []).slice(0, 3).forEach((x) => {
+    (l || []).slice(0, 4).forEach((x) => {
+      const app = x && typeof x.href === 'string' && /^(?:sms:|mailto:|tel:|shortcuts:\/\/|https:\/\/maps\.apple\.com\/)/.test(x.href);
+      if (app) { const a = document.createElement('a'); a.href = x.href; a.textContent = one(x.label, 40); if (x.tap) a.addEventListener('click', x.tap); ui.links.appendChild(a); return; }
       if (!x || typeof x.href !== 'string' || x.href.indexOf(location.origin + '/') !== 0 || x.href === location.href) return;
       const a = document.createElement('a'); a.href = x.href; a.textContent = 'Open ' + one(x.label || 'page', 40).replace(/^open /i, ''); ui.links.appendChild(a);
     });
   }
-  function chips(list) {
+  function chips(list, all, plain) {
     ui.chips.textContent = '';
-    if (any.point) { const n = document.createElement('button'); n.type = 'button'; n.className = 'num'; n.textContent = 'Tap a number'; n.addEventListener('click', point); ui.chips.appendChild(n); }
-    list.slice(0, 3).forEach((q) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.addEventListener('click', () => ask(q)); ui.chips.appendChild(b); });
+    if (any.point && !plain) { const n = document.createElement('button'); n.type = 'button'; n.className = 'num'; n.textContent = 'Tap a number'; n.addEventListener('click', point); ui.chips.appendChild(n); }
+    list.slice(0, all || 3).forEach((q) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.addEventListener('click', () => ask(q)); ui.chips.appendChild(b); });
   }
   function point() { any.close(); any.point(); }
   async function meaning(q) { const m = /^What does “(.+)” mean\?$/.exec(q), T = m && await import('./anywhere-terms.js?v=1').catch(() => null), w = T && T.word(m[1]); return w ? { text: `${w.name}: ${w.what}${w.moves ? ' What moves it: ' + w.moves : ''}`, links: [], from: 'JARVIS word list' } : null; }
@@ -284,8 +295,8 @@ export async function start(any, ui, cfg) {
     ui.from.textContent = [h.from ? 'From: ' + h.from : '', h.private ? 'Stayed on this phone' : ''].filter(Boolean).join(' · ');
     links(h.links);
   }
-  async function ask(q0, spoken) {
-    const q = one(q0, 300); if (!q) return;
+  async function ask(q0, spoken, asked) {
+    let q = one(q0, 300); if (!q) return; if (!asked) { q = await orders(q, !!spoken); if (!q) return; }
     const my = ++seq; hush(); if (rec) stop(); clearTimeout(timer);
     ui.note.textContent = onPhone ? PHONE : ''; show({ q, a: 'Thinking…' }); ui.input.blur(); if (stage()) stage().show(null); face('think');
     let r = null;
@@ -301,16 +312,82 @@ export async function start(any, ui, cfg) {
     const ok = !!(r && r.text);
     r = ok ? r : { text: 'I could not answer that one. Try again in a moment.', links: [] };
     const h = { q, a: String(r.text).slice(0, 2400), from: one(r.from, 160), private: !!r.private, links: (r.links || []).slice(0, 3).map((l) => ({ href: String(l.href), label: one(l.label, 40) })) };
-    show(h);
+    show(h); if (Array.isArray(r.apps) && r.apps.length) links(r.apps.concat(h.links)); lastQ = q;
     const H = get(HKEY); if (!(focus && onPhone)) put(HKEY, [Object.assign({}, h, { a: h.a.slice(0, 1500) })].concat(Array.isArray(H) ? H : []).slice(0, 6));
     if (!h.private && !onPhone) import('../renaissance/jarvis-log.js?v=2').then((L) => L.createLog({ storage: localStorage }).add(h)).catch(() => {});      // the same "Your talks" as the JARVIS page; private answers are never written there
     chips(r.pending ? ['Yes', 'No'] : Array.isArray(r.follow) && r.follow.length ? r.follow.map((x) => one(x, 60)) : own().filter((x) => x !== q));
     if (r.control === 'ai_setup') links([{ href: cfg.root + 'renaissance/more.html#settings', label: 'JARVIS settings' }]);
     if (r.control === 'mute' || r.control === 'unmute') { try { localStorage.setItem('jarvis.speak', r.control === 'mute' ? 'off' : 'on'); } catch (_) { /* not kept */ } }
     face(ok ? 'answer' : 'alert'); if (stage()) stage().show(r.visual || null);
-    if (!(spoken && r.control !== 'mute' && r.control !== 'stop' && say(r.say || r.text, my))) timer = setTimeout(() => face('idle'), 2600);
+    if (!(spoken && r.control !== 'mute' && r.control !== 'stop' && say(r.say || r.text, my))) timer = setTimeout(() => { face('idle'); again(); }, 2600);
     remember();
   }
+
+  /* ---- his orders: done here, on the page or by his phone. What comes back is the sentence that is still a question ('' = nothing left to ask) */
+  const NEXT = 'jarvis.any.next', FROM = 'jarvis.any.from', HEAR = 'jarvis.hear.v1', USED = 'jarvis.any.used.v1', house = createHouse({ storage: localStorage }); let undo = null, lastQ = '', drive = false, ear = null, earP = null, viaHold = false, viaWake = false, speaking = false, wants = null, VM = null;
+  import('./voice-mode.js').then((m) => { VM = m; }, () => {});
+  const listenOn = () => { try { return localStorage.getItem('jarvis.any.listen') !== 'off'; } catch (_) { return true; } }, used = (k) => { const U = get(USED, localStorage) || {}; U[k] = Math.min(99, (U[k] || 0) + 1); put(USED, U, localStorage); };
+  const map = () => { const L = []; ((window.OLY_ROOMS && window.OLY_ROOMS.rooms) || []).forEach((r) => r.items.forEach((it) => { if (!L.some((x) => x.name === it.t)) L.push({ name: it.t, href: new URL(it.href, cfg.root + 'renaissance/').href }); })); [['Home', 'home.html'], ['Money', 'money.html'], ['Trading', 'trading.html'], ['Planner', 'planner.html'], ['JARVIS', 'more.html'], ['Agency', 'agency.html'], ['Data', 'data.html'], ['Accounts', 'mffu.html']].forEach(([name, h]) => { if (!L.some((x) => x.name === name)) L.push({ name, href: cfg.root + 'renaissance/' + h }); }); return L; };
+  const sight = () => { const P = page(); return Object.assign(DO.look(document, map()), { p: P.p || 0, good: !!P.good, q: P.q, nums: onPhone ? 0 : readPage(document, 3).length }); };
+  const style = document.createElement('style'), tst = document.createElement('div'), sign = document.createElement('button'); let tstT = 0;
+  style.textContent = `.tst{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-10px);display:flex;gap:6px;align-items:center;max-width:calc(100vw - 32px);min-height:48px;padding:4px 8px 4px 18px;border-radius:26px;background:#0b0615;color:#f1edfb;font-size:17px;box-shadow:0 0 0 1px rgba(169,92,255,.5),0 8px 26px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .2s,transform .3s var(--sp),visibility 0s .2s}
+.tst[data-on]{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .3s var(--sp);pointer-events:auto}.tst span{padding:8px 10px 8px 0}.tst button{min-height:44px;padding:0 14px;color:#c58bff;font-weight:600}
+.sg{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate3d(0,var(--y,0),0);display:flex;gap:9px;align-items:center;min-height:44px;padding:0 16px 0 13px;border-radius:22px;background:#0b0615;color:#e5d0ff;font-size:15px;box-shadow:0 0 0 1px rgba(169,92,255,.5);pointer-events:auto}.sg::before{content:"";width:9px;height:9px;border-radius:50%;background:#c58bff}.sg[data-off]::before{background:none;box-shadow:inset 0 0 0 2px #8e93a8}:host([data-open]) .sg,:host([data-open]) .tst{visibility:hidden}
+[data-drive] .a{font-size:28px;line-height:1.3}[data-drive] .a b{font-size:36px}[data-drive] .q,[data-drive] .f,[data-drive] .st,[data-drive] .c,[data-drive] input{display:none}input:focus-visible{outline:0}[data-drive] header,[data-drive] header *{color:inherit}[data-drive] header{position:static;background:none;padding:22px 0 0 4px}[data-drive] .n{font-size:22px}[data-drive] form{border:0;padding:0}[data-drive] .mic{width:100%;height:132px;border-radius:32px;background:rgba(169,92,255,.2);box-shadow:inset 0 0 0 2px var(--a)}[data-drive] .mic[aria-pressed=true]{background:#a95cff;color:#000}[data-drive] .mic svg{width:58px;height:58px}@media (prefers-reduced-motion:reduce){.tst{transition:none}}`;
+  tst.className = 'tst'; tst.setAttribute('role', 'status'); sign.className = 'sg'; sign.type = 'button'; sign.hidden = true; any.root.append(style, tst, sign);
+  function toast(text, back) {
+    clearTimeout(tstT); if (!text && !back) return; tst.replaceChildren(); const s = document.createElement('span'); s.textContent = text || 'There.'; tst.append(s);
+    if (back) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.addEventListener('click', takeBack); tst.append(b); } tst.setAttribute('data-on', ''); tstT = setTimeout(() => tst.removeAttribute('data-on'), 4200);
+  }
+  function takeBack() { const u = undo; undo = null; if (u) { u(); toast('Undone.'); return true; } const f = get(FROM); if (f && Date.now() - f.t < 90000 && f.to === location.href) { history.back(); return true; } return false; }
+  const again = () => { if (drive && any.root.host.hasAttribute('data-open') && !rec && !document.hidden) mic({ auto: true }); };        // hands free: after his answer it is his turn
+  /** an answer made here: on the sheet, spoken when he spoke */
+  function tellIt(q, r, spoken) { const my = ++seq; clearTimeout(timer); hush(); if (rec) stop(); ui.note.textContent = ''; show({ q, a: r.text, private: r.private, from: r.from }); if (stage()) stage().show(null); chips(r.chips || own(), r.many, !!r.chips && !r.many); if (r.apps) links(r.apps); face('answer'); if (!((spoken || r.loud) && say(r.say || r.text, my))) timer = setTimeout(() => { face('idle'); again(); }, 2600); }
+  const wake = () => earP || (earP = import('./anywhere-wake.js?v=1').then((m) => (ear = m.createWake({ claps: () => import('../renaissance/os/jarvis-plus.js').then((x) => x.claps),
+    onWake(rest) { viaWake = true; any.open(); viaWake = false; if (rest) ask(rest, true); else mic({ auto: true }); },
+    onState(s) { sign.hidden = !(s.on || (s.how && s.line)); sign.toggleAttribute('data-off', !s.on); sign.textContent = s.on ? (s.how === 'claps' ? 'Two claps' : 'Hey JARVIS') : 'Tap to listen'; sign.setAttribute('aria-label', s.on ? s.line + '. Tap to stop.' : 'Listen again'); if (!s.on && s.line) toast(s.line); } }))));
+  sign.addEventListener('click', () => { if (sign.hasAttribute('data-off')) ear.again(); else { ear.off(); toast('I stopped listening.'); } });
+  const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent), runs = any.go || ((href) => { location.href = href; });
+  function homeward(q, r, spoken) {                                    // lights, music, scenes: his phone does it, through a shortcut of his own
+    if ((r.run || r.first) && !APPLE) return tellIt(q, { text: 'Lights, music and scenes run through Shortcuts on your iPhone or Mac, not on this computer.' }, spoken);
+    if (r.first) { wants = r; return tellIt(q, { text: r.text, say: r.say, chips: ['It is made, run it', 'Not now'], apps: [{ href: 'shortcuts://create-shortcut', label: 'Open Shortcuts' }, { href: cfg.root + 'jarvis/shortcuts.html#house', label: 'the steps' }] }, spoken); }
+    tellIt(q, { text: r.text, say: r.say, chips: r.run && r.name !== 'Maps' ? ['It did not run'] : own(), apps: r.run ? [{ href: r.run, label: r.name === 'Maps' ? 'Open Maps' : 'Run ' + r.name }] : null }, spoken); if (r.run) { wants = r; (any.go || runs)(r.run); }
+  }
+  async function wakeTurn(q, how, yes, spoken) { const w = await wake(); w.pause(); const s = await w.turn(how, yes); if (s.ask) wants = { wake: how }; tellIt(q, { text: s.line, chips: s.ask ? ['Listen anyway', 'No'] : own() }, spoken); }
+  async function orders(q0, spoken) {
+    if (spoken && DO.noise(q0)) { ui.note.textContent = 'I heard only a noise. Say it once more.'; face('idle'); again(); return ''; }
+    let q = DO.fix(q0, get(HEAR, localStorage)); const t = DO.bare(q), w = wants, talkOn = talk && talk.current && talk.current(); wants = null;
+    if (w && w.wake) { if (/^(?:listen anyway|yes|yeah|ok|okay|sure|yes please|do it|go ahead)$/.test(t)) { await wakeTurn(q, w.wake, true, spoken); return ''; } if (/^(?:no|nope|no thanks)$/.test(t)) { tellIt(q, { text: 'Then I stay off. Hold my button and talk instead.' }, spoken); return ''; } }
+    if (w && w.first) { if (/^(?:it is made(?: run it)?|its made(?: run it)?|made it|i made it|done|run it|yes|its there)$/.test(t)) { house.made(w.name); homeward(q, { text: `Asking your phone: ${w.name}.`, say: `${w.name}.`, run: w.then, name: w.name }, spoken); return ''; } if (/^(?:not now|no|later)$/.test(t)) { any.close(); return ''; } }
+    if (w && w.run && w.name && /^(?:it )?(?:did not|didnt|does not|doesnt) (?:run|work)$/.test(t)) { house.unmade(w.name); tellIt(q, { text: `Then the shortcut is missing or has another name. It must be called exactly "${w.name}".`, apps: [{ href: 'shortcuts://', label: 'Open Shortcuts' }] }, spoken); return ''; }
+    if (VM && talkOn) { const c = VM.voiceCommand(q), v = talk.settings(); if (VM.isHush(q) || c.do === 'hush') { seq++; hush(); face('idle'); return ''; } if (c.do === 'pause') { talkOn.pause(); return ''; } if (c.do === 'goon') { talkOn.resume(); return ''; } if (c.do === 'skip') { talkOn.skip(c.by); return ''; } if (c.do === 'speed') talk.set({ speed: v.speed + c.by }); if (c.do === 'soft') talk.set({ vol: c.on ? .4 : 1 }); if (c.do === 'speed' || c.do === 'soft' || c.do === 'repeat') { say(ui.a.textContent, ++seq); return ''; } }
+    else if (VM && ui.a.textContent && !ui.box.hidden) { const c = VM.voiceCommand(q); if (c && /^(?:repeat|soft|speed)$/.test(c.do)) { const v = talk && talk.settings(); if (talk && c.do === 'soft') talk.set({ vol: c.on ? .4 : 1 }); if (talk && c.do === 'speed') talk.set({ speed: v.speed + c.by }); say(ui.a.textContent, ++seq); return ''; } }
+    if (VM && VM.isHush(q) && !/never|cancel/.test(t)) { seq++; hush(); face('idle'); return ''; }
+    const fixd = DO.correction(q); if (fixd) { if (DO.learnable(fixd)) { const L = get(HEAR, localStorage) || {}; if (Object.keys(L).length < 60) L[DO.bare(fixd.wrong)] = fixd.right; put(HEAR, L, localStorage); } const m = DO.mend(lastQ, fixd); if (m) q = DO.fix(m); }
+    const S = sight(), parts = DO.split(q, S, house.is);
+    for (let i = 0; i < parts.length; i++) {
+      const s = parts[i], rest = parts.slice(i + 1).join(' and '), h = house.hear(s); if (h && h.ask) { parts[i] = h.ask; if (i === parts.length - 1) return h.ask; continue; }
+      if (h) { used('house'); homeward(s, h, spoken); if (rest) await new Promise((ok) => setTimeout(ok, 900)); continue; }
+      let c = DO.parse(s, S); if (c && c.do === 'chart' && !S.charts) c = null; if (!c && !focus && /^(?:is|are) (?:that|this|it|these|those) (?:any )?(?:good|bad|ok|okay|normal)(?: or bad)?$/.test(DO.bare(s))) return GOOD;
+      if (!c) return parts.slice(i).join(' and '); used(c.do);
+      if (c.do === 'never' && /\bcancel\b/.test(DO.bare(s)) && threadP) { const T = await threadP; if (T && T.holds()) return s; }          // "cancel it" right after a timer is the timer
+      if (c.do === 'never') { seq++; hush(); undo = null; any.close(); return ''; }
+      if (c.do === 'close') { any.close(); return ''; }
+      if (c.do === 'undo') { if (undo) any.close(); if (takeBack()) return ''; return s; }
+      if (c.do === 'can') { const L = DO.can(S, get(USED, localStorage)); tellIt(s, { text: 'You can say, on this page:', say: `The ten best for this page are on the screen. Start with: ${L[0].replace(/\?$/, '')}. Or: ${L[1].replace(/\?$/, '')}.`, chips: L, many: 10, private: onPhone }, spoken); return ''; }
+      if (c.do === 'drive') { drive = c.on; ui.w.toggleAttribute('data-drive', drive); tellIt(s, { text: drive ? 'Hands free. I speak, then I listen.' : 'Back to normal.', loud: drive }, spoken); return ''; }
+      if (c.do === 'wake') { if (c.on) await wakeTurn(s, c.how, false, spoken); else { if (ear) ear.off(); else try { localStorage.removeItem('jarvis.wake'); } catch (_) { /* off */ } tellIt(s, { text: 'I stopped listening. My button still works.' }, spoken); } return ''; }
+      if (c.do === 'read') { if (onPhone) { tellIt(s, { text: 'I do not read this page aloud. Tap a number and I explain that one, here on the phone.', private: true }, spoken); return ''; } const x = DO.aloud(document, 1600); tellIt(s, { text: x || 'There are no words to read on this page.', from: 'this page', private: !!page().p, loud: true }, true); return ''; }
+      if (c.do === 'chart') { const x = DO.chart(S), P = page(), nums = x && x.box && !onPhone ? readPage(document, 4, x.box) : []; tellIt(s, { text: [x.title ? x.title + '.' : 'The chart in the middle of your screen.', x.words, nums.length ? 'On it now:\n' + listed(nums) : '', x.words || nums.length ? '' : P.w || '', 'I read what is written on it, not the drawn line itself.'].filter(Boolean).join('\n\n'), from: 'this page', private: true }, spoken); return ''; }
+      if (c.do === 'compare') { if (onPhone) { tellIt(s, { text: 'This page stays on your phone and I keep no copy of it, so there is nothing to compare.', private: true }, spoken); return ''; } const n = focus ? focus.e.title : (readPage(document, 1)[0] || {}).label; return `Compare ${n || page().name} with ${c.to}`; }
+      if (any.root.host.hasAttribute('data-open')) { any.close(); await new Promise((ok) => setTimeout(ok, 30)); } const r = DO.run(c, document, S); if (!r) return parts.slice(i).join(' and ');
+      if (r.leave) { if (rest) put(NEXT, { q: rest, v: spoken, t: Date.now() }); if (c.href || c.do !== 'back') put(FROM, { t: Date.now(), to: c.href || '' }); toast(r.text); setTimeout(r.leave, 120); return ''; }
+      if (r.back) undo = r.back; toast(r.text, r.back); if (drive && r.text) { speaking = true; say(r.text, ++seq); speaking = false; }
+      if (rest) await new Promise((ok) => setTimeout(ok, 420));
+    }
+    return '';
+  }
+
   /* a brain that streams its words or tells its steps (docs/JARVIS_FULL.md): shown while he thinks */
   addEventListener('jarvis:words', (e) => { if (ui.face.dataset.s === 'think' && e.detail && e.detail.text) ui.a.textContent = String(e.detail.text).slice(0, 2400); });
   addEventListener('jarvis:step', (e) => { if (ui.face.dataset.s === 'think' && e.detail && !onPhone) { ui.note.textContent = one(e.detail.text, 80); if (stage()) stage().read(e.detail.page || e.detail.text); } });
@@ -322,36 +399,42 @@ export async function start(any, ui, cfg) {
   function say(text, my) {
     if (!speakOn() || !text) return false;
     voice().then((V) => {
-      if (my !== seq || rec) return; const end = (r) => { if (stage()) stage().level(0); if (my === seq && !rec) face('idle'); if (r && r.why === 'blocked') ui.note.textContent = 'Tap the page once and I can speak.'; };
+      if (my !== seq || rec) return; const end = (r) => { if (stage()) stage().level(0); if (my === seq && !rec) { face('idle'); if (!r || r.why === 'end') again(); } if (r && r.why === 'blocked') ui.note.textContent = 'Tap the page once and I can speak.'; };
       if (V) V.say(String(text), { onstart: () => { if (my === seq && !rec) face('speak'); }, onlevel: (v) => { if (stage()) stage().level(v); }, onend: end }); else end();
     });
     return true;
   }
   function mark(on) { ui.mic.setAttribute('aria-pressed', String(on)); ui.mic.setAttribute('aria-label', on ? 'Stop listening' : 'Talk to JARVIS'); face(on ? 'listen' : 'idle'); }
   function stop() { const r = rec; rec = null; mark(false); if (r) { try { r.stop(); } catch (_) { /* ended */ } } }
-  function mic() {
-    if (rec) { stop(); return; }
+  /** o.held = while his finger is on the button; o.auto = opened by itself, not by a tap on the mic */
+  function mic(o) {
+    const x = o || {}; if (rec) { stop(); return; }
     seq++; hush(); clearTimeout(timer);
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const note = (t) => { ui.note.textContent = t; };
     if (!SR) { note('Voice needs the phone\'s speech recognition. Type your question instead.'); return; }
     if (talk && speakOn()) talk.unlock();                             // an iPhone talks only after a tap
-    let r, heard = '';
-    try { r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 1; } catch (_) { note('Voice is not available here. Type your question instead.'); return; }
-    rec = r; mark(true); note('Listening…');
+    let r, heard = '', sure = 1;
+    try { r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 1; if (x.held) r.continuous = true; } catch (_) { note('Voice is not available here. Type your question instead.'); return; }
+    rec = r; mark(true); note(x.held ? 'Listening while you hold it.' : 'Listening…');
     r.onspeechstart = () => { if (stage()) stage().level(.8); };          // his real voice, as the phone reports it: no second microphone is opened
-    r.onresult = (e) => { let t = '', fin = false; for (let i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; } if (one(t) !== heard && stage()) stage().level(1); heard = one(t); ui.input.value = heard; if (fin && rec === r) stop(); };
-    r.onerror = (e) => { const k = e && e.error; note(/not-allowed/.test(k) ? 'The microphone is blocked: iPhone Settings, Privacy, Microphone, allow Safari / Olympus.' : k === 'no-speech' ? 'I did not hear anything. Tap the mic and speak.' : k === 'aborted' ? '' : 'Voice stopped. Tap the mic to try again.'); if (rec === r) stop(); };
-    r.onend = () => { if (rec === r) stop(); if (heard && ui.input.value === heard) { const q = heard; heard = ''; ui.input.value = ''; note(''); ask(q, true); } };
+    r.onresult = (e) => { let t = '', fin = false; for (let i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript + ' '; if (e.results[i].isFinal) { fin = true; sure = e.results[i][0].confidence || 1; } } if (one(t) !== heard && stage()) stage().level(1); heard = one(t); ui.input.value = heard; if (fin && rec === r && !x.held) stop(); };
+    r.onerror = (e) => { const k = e && e.error; note(/not-allowed/.test(k) && (x.auto || x.held) ? 'Tap the microphone and talk.' : k === 'service-not-allowed' ? 'This window has no speech recognition. Open Olympus in Safari, or type.' : /not-allowed/.test(k) ? 'The microphone is blocked: iPhone Settings, Privacy, Microphone, allow Safari / Olympus.' : k === 'no-speech' ? 'I did not hear anything. Tap the mic and speak.' : k === 'aborted' ? '' : 'Voice stopped. Tap the mic to try again.'); if (rec === r) stop(); };
+    r.onend = () => { if (rec === r) stop(); if (heard && ui.input.value === heard) { const q = heard; heard = ''; put('jarvis.any.voice', 1, localStorage); if (sure < .4 && !DO.noise(q)) { note('Did I hear that right? Correct it and send, or tap the mic again.'); return; } ui.input.value = ''; note(''); ask(q, true); } };
+    if (x.held) { const up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (rec === r) stop(); }; addEventListener('pointerup', up); addEventListener('pointercancel', up); }
     try { r.start(); } catch (_) { rec = null; mark(false); note('Voice could not start. Tap the mic to try again.'); }
   }
 
+  const next = get(NEXT); if (next) { try { sessionStorage.removeItem(NEXT); } catch (_) { /* gone */ } if (Date.now() - next.t < 30000 && next.q) setTimeout(() => { viaWake = true; any.open(); viaWake = false; ask(next.q, next.v); }, 250); }
+  try { if (localStorage.getItem('jarvis.wake')) wake().then((w) => w.back()); } catch (_) { /* off */ }
   if (onPhone) ui.note.textContent = PHONE;
   ui.page.textContent = HERE.name; chips(own());
   const H0 = get(HKEY); if (Array.isArray(H0) && H0[0] && typeof H0[0].q === 'string' && typeof H0[0].a === 'string') show(H0[0]);
   if (!onPhone) brain();                                            // warm while he reads the questions
   return {
-    ask, mic,
+    ask, mic: () => mic(),
+    /** the finger is down on the button: held for 0.35 s = he talks while he holds it */
+    press() { const t = any.down; if (t) setTimeout(() => { if (any.down === t && !rec) { viaHold = true; any.open(); mic({ held: true }); viaHold = false; } }, Math.max(0, 350 - (Date.now() - t))); },
     /** he tapped a number and wants to talk about it */
     about(x, e) {
       focus = { x, e }; seq++; hush(); clearTimeout(timer); ui.note.textContent = '';
@@ -359,11 +442,12 @@ export async function start(any, ui, cfg) {
       chips(['What does it mean?', e.moves ? 'What moves it?' : 'Is it good or bad?', 'Where does it come from?']); if (stage()) stage().show(null); face('answer'); timer = setTimeout(() => face('idle'), 2600);
     },
     opened() {
+      if (ear) ear.pause(); if (!viaHold && !viaWake && !any.down && !rec && get('jarvis.any.voice', localStorage) === 1 && listenOn() && (window.SpeechRecognition || window.webkitSpeechRecognition)) mic({ auto: true });
       if (!onPhone) setTimeout(() => brain().then((J) => J && J.warm && J.warm()), 350);      // after the sheet has slid up: his first answer is ready when he is
       const w = picked(); if (w) chips([`What does “${w}” mean?`].concat(own()));
       ui.page.textContent = page().name; const n = get('jarvis.any.tip.v1', localStorage) || 0;
       if (n < 3 && !ui.note.textContent) { ui.note.textContent = 'New: hold a finger on any number, on any page, and I explain it right there.'; put('jarvis.any.tip.v1', n + 1, localStorage); }
       const H = get(HKEY); if (seq === 0 && Array.isArray(H) && H[0] && ui.box.hidden) show(H[0]); if (!last) { last = 1; remember(); } },
-    closed() { focus = null; hush(); if (rec) { rec.onend = null; stop(); } },
+    closed() { focus = null; if (!speaking) hush(); if (rec) { rec.onend = null; stop(); } if (ear) setTimeout(() => ear.resume(), 400); },
   };
 }

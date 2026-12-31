@@ -1,0 +1,29 @@
+/* The Siri page (jarvis/shortcuts.html). Black and violet like the Voice page; its own light side. One scale: 4 8 12 16 24 32 48. */
+:root { --bg: #000; --ink: #F6F2FF; --ink2: #B9B2CC; --line: rgba(255, 255, 255, .15); --acc: #C58BFF; --on: #16062A;
+  --thm-ink: var(--ink); --thm-line: transparent; --thm-bg: transparent; --f: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; color-scheme: dark; }
+:root[data-scheme="light"] { --bg: #FFF; --ink: #140A20; --ink2: #5A5168; --line: rgba(0, 0, 0, .14); --acc: #6E2FB5; --on: #FFF; color-scheme: light; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.45 var(--f); -webkit-text-size-adjust: 100%; padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 48px); }
+h1, h2, p, ol, ul { margin: 0; padding: 0; } button { font: inherit; color: inherit; cursor: pointer; } a, button, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 8px; }
+.top { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 4px) 8px 4px; background: var(--bg); }
+.top h1 { text-align: center; font-size: 17px; font-weight: 600; } .ic { display: grid; place-items: center; width: 48px; height: 48px; color: inherit; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+main { max-width: 1120px; margin: 0 auto; padding: 8px 20px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
+h2 { font-size: 28px; line-height: 1.15; letter-spacing: -.02em; font-weight: 650; text-wrap: balance; }
+.sub { margin-top: 8px; color: var(--ink2); } .note { color: var(--ink2); }
+ol { list-style: none; counter-reset: n; margin-top: 16px; } ol li { counter-increment: n; position: relative; padding: 12px 0 12px 40px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+ol li::before { content: counter(n); position: absolute; left: 0; top: 12px; width: 24px; color: var(--acc); font-weight: 650; font-variant-numeric: tabular-nums; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.b { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 1.5px solid var(--acc); border-radius: 24px; background: none; color: var(--acc); font-weight: 600; text-decoration: none; transition: transform .14s ease-out; } .b:active { transform: scale(.97); }
+.b.go { background: var(--acc); color: var(--on); }
+details { border-bottom: 1px solid var(--line); }
+summary { min-height: 60px; padding: 8px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; font-weight: 600; list-style: none; } summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 24px; font-weight: 400; color: var(--acc); } details[open] > summary::after { content: "\2212"; }
+.in { padding: 0 0 20px; } .in p { color: var(--ink2); } .in p + p { margin-top: 8px; } .in b { color: var(--ink); font-weight: 600; }
+.url { display: block; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; font: 400 15px/1.4 ui-monospace, Menlo, monospace; color: var(--ink2); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.rows { list-style: none; margin-top: 16px; } .rows li { padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--ink2); overflow-wrap: anywhere; } .rows b { display: block; color: var(--ink); font-weight: 600; }
+.list { margin-top: 16px; }
+@media (min-width: 900px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 80px; padding: 32px 48px 0; } h2 { font-size: 34px; } #where { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -32,6 +32,20 @@ The button under JARVIS is the same switch: on such a computer it turns this lis
 | Applause | none |
 Recordings: ESC-50 and Google's mini speech commands; they are not in this repo. Not measured: music from real speakers, your room, your microphone. A false wake opens JARVIS, nothing else. Cost: under 1% of one processor core.
 
+## "Hey JARVIS" and hands on the Mac
+| Say | What happens |
+|---|---|
+| *listen for hey Jarvis*, then Yes | Apple's speech recognition on the Mac itself. A sound wave stands in the menu bar. Only the words after "Hey JARVIS" are used. *stop listening for hey Jarvis* ends it |
+| *put Safari and Notes side by side* | both on one screen; an app that is closed is opened first |
+| *put Safari on the left*, *make this window full screen*, *hide everything*, *put my windows back* | windows move or go down, never closed |
+| *type see you at five in Notes*, *type what I say*, *stop typing* | your words where the cursor stands. No Return, no password field, no terminal, no money or trading window. *type what I say* ends by itself after two quiet minutes. Number words come out as figures |
+| *set up my trading desk*, *set up for work* | a first arrangement; move it, say *save this workspace as trading*, and from then on yours opens. It opens screens, nothing trades |
+| *lights off*, *movie night*, *lights to 30*, *run the shortcut Morning* | your own shortcut of that name (Lights Off, Movie Night, Lights To ...). The first time he says how to make it |
+
+A yes is never taken from "Hey JARVIS": anybody in the room could say it. Tap it.
+A Mac that cannot understand speech by itself says so and stays off; the sound is never sent to anybody. Code: `core/mac/word.swift` (its own small app, "Olympus Ear", so the clap app and its permissions stay as they are), `core/mac/word.py`, `core/tools_macvoice.py`.
+**Not seen on a real Mac yet (12-30):** `word.swift` was never compiled, and the window and typing scripts were only checked as valid JavaScript and on a pretend Mac.
+
 ## Waking the PC over the network
 1. **In the PC's BIOS** turn on *Wake on LAN* (some boards call it *Power on by PCI-E*). In Windows: Device Manager, your network card, Power Management, *Allow this device to wake the computer* and *Only allow a magic packet*.
 2. The PC line above ends with *my PC address is ...*. Say that sentence to JARVIS on the Mac, once. The address stays on the Mac.

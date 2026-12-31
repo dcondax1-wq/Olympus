@@ -11,6 +11,7 @@ class Pretend:
         self.opened, self.mark, self.paste, self.play, self.vol, self.batt, self.out, self.ran = [], {"app": "Notes", "text": ""}, {}, [dict(app="Spotify", state="playing", track=dict(title="Blue Hour", artist="The Invented Band", album="Evening", long=200))], {"level": 50, "muted": False}, {"percent": 62, "charging": False, "left": 190}, [dict(id=1, name="MacBook Speakers", on=True), dict(id=2, name="AirPods Pro", on=False)], []
         self.P = [dict(pid=400 + i, cpu=2.0, mb=300, since=7200, name=a, path=f"{self.A[a]}/Contents/MacOS/{a}") for i, a in enumerate(("Pages", "Safari", "Notes"))]
         self.E, self.R, self.S, self.B, self.alive, self.cloud, self.cuts = [dict(name="Safari", power=31.0), dict(name="Pages", power=4.2)], [], [], None, True, set(), set()
+        self.typed, self.field, self.bright = [], "ok", []
     def windows(self): return [dict(w) for w in self.L]
     def place(self, L):
         out = []
@@ -51,7 +52,13 @@ class Pretend:
     def reports(self, name): return list(self.R)
     def logins(self): return [dict(x) for x in self.S]
     def backup(self): return self.B
-    def shortcut(self, name): self.ran.append(name); return name in self.cuts
+    def shortcut(self, name, text=""): self.ran.append((name, text) if text else name); return name in self.cuts
+    def has(self, name): return name in self.cuts
+    def link(self, url): self.opened.append((url, "")); [w.update(front=False) for w in self.L]; self.L.insert(0, dict(app="Safari", title="NQ", x=80, y=60, w=900, h=700, min=False, doc="", front=True))
+    def type(self, app, text):
+        if self.field == "ok": self.typed.append((app, text))
+        return self.field
+    def brightness(self, to=None, by=None): self.bright.append((to, by))
     def placeholder(self, path): return str(path) in self.cloud
 
 

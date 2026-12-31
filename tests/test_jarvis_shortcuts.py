@@ -1,9 +1,8 @@
 """Siri + Shortcuts pack (tools/web_public/jarvis/shortcuts.html + shortcuts.js, team JARVIS 2026-11-20, owner: "Olympus should work like a real
 app from the home screen") and Jarvis's one-time "Add to Home Screen" hint. Chromium at 390 x 844 on a local copy of the site:
   a. the files: a classic script, text through textContent only, no account ids anywhere on the page
-  b. the page: seven shortcuts with their Siri phrase, steps and Copy buttons (44 px+); the links are this site's own (nq/, kalshi/,
-     agency/, agency/expert/, jarvis/?ask=...) and the status link is built from status_feed.json (ntfy .../json?poll=1&since=latest);
-     no sideways scroll; no page errors; without status_feed.json the spoken ones point to their Jarvis version
+  b. the page (2026-12-30): "Hey Siri, JARVIS" in six steps, twelve ready sentences whose links ask renaissance/more.html, the house table
+     from anywhere-house.js, what does not work from Siri; no sideways scroll at 402 and 320; the status link from status_feed.json
   c. Jarvis on an iPhone in Safari: the "Make it an app" hint once (Siri shortcuts button); not again after it was seen; never on a
      computer and never when opened from the Home Screen
     python -X utf8 -m tests.test_jarvis_shortcuts      (temp server; ~60 s)
@@ -60,37 +59,41 @@ def main():
             p.on("pageerror", lambda e: errs.append(str(e)))
             p.goto(base + "jarvis/shortcuts.html", wait_until="load")
             p.wait_for_function("window.SHORTCUTS && window.SHORTCUTS.ready", timeout=15000)
-            heads = p.locator(".sc-card h2").all_inner_texts()
-            want = ['"Hey Siri, How are my accounts"', '"Hey Siri, Is a bot in a trade"', '"Hey Siri, How did we do today"', '"Hey Siri, Open NQ"', '"Hey Siri, Open Kalshi"', '"Hey Siri, Ask Jarvis"', '"Hey Siri, Websites next step"']
-            check("b. seven shortcuts with their Siri phrase (h7-voice: + How did we do today)", heads == want, heads)
-            urls = p.locator(".sc-copy code").all_inner_texts()
+            heads = p.locator(".sc-card summary").all_inner_texts()
+            check("b. one main shortcut and twelve ready sentences", p.locator("#h-main").inner_text() == "Hey Siri, JARVIS" and len(heads) == 12 and heads[0] == "How are my accounts" and "Open NQ" in heads, heads)
+            links = p.locator(".sc-card").evaluate_all("(l) => l.map((e) => e.dataset.link)")
+            ask = base + "renaissance/more.html?ask="
+            check("b. every sentence asks JARVIS on this site, or opens a page of it", sum(u.startswith(ask) and len(u) > len(ask) for u in links) == 11 and base + "nq/" in links and len(set(links)) == 12, links)
+            check("b. the main link is the ask address, and it asks in words he already answers", p.locator("#main .url").inner_text() == ask and ask + "How%20did%20we%20do%20today%3F" in links, None)
+            check("b. the main one: six steps, New shortcut and Try it use Apple's own addresses", p.locator("#main ol li").count() == 6 and p.locator("#main a").evaluate_all("(l) => l.map((a) => a.getAttribute('href')).join()") == "shortcuts://create-shortcut,shortcuts://run-shortcut?name=JARVIS", None)
+            house = p.locator("#house .rows li").all_inner_texts()
+            check("b. the house table comes from the code that runs it", len(house) >= 9 and any("Lights Off" in x and "Control Home" in x for x in house), house[:3])
+            check("b. it says what does not work from Siri", all(w in p.locator("#truth").inner_text() for w in ("Safari", "tap once", "locked", "closed")), None)
+            p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")
             feed = f"https://ntfy.sh/{topic}/json?poll=1&since=latest"
-            check("b. the status link comes from status_feed.json (the PC's latest public post)", urls.count(feed) == 2, urls[:3])
-            need = [base + "nq/", base + "kalshi/", base + "agency/", base + "agency/expert/", base + "jarvis/?ask=", base + "jarvis/?ask=How%20are%20my%20accounts%3F", base + "jarvis/?ask=Is%20a%20bot%20in%20a%20trade%3F", base + "jarvis/?ask=How%20did%20we%20do%20today%3F"]
-            check("b. every page link is this site's own (NQ, Kalshi, Agency, Website expert, Jarvis ask)", all(u in urls for u in need), [u for u in need if u not in urls])
-            steps = p.locator(".sc-steps li").count()
-            check("b. each shortcut has numbered steps starting in the Shortcuts app", steps >= 18 and p.locator(".sc-steps li").first.inner_text().startswith("Open the Shortcuts app"), steps)
-            m = p.evaluate("""() => ({ sw: document.documentElement.scrollWidth, small: [...document.querySelectorAll('button, a')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).length,
-              tiny: [...document.querySelectorAll('p, li, code, h2')].filter((e) => e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 15).length, text: document.body.innerText })""")
-            check("b. no sideways scroll at 390 px, 44 px+ buttons and links, 15 px+ text", m["sw"] <= 390 and m["small"] == 0 and m["tiny"] == 0, {k: m[k] for k in ("sw", "small", "tiny")})
+            check("b. the status link comes from status_feed.json (the PC's latest public post)", p.locator("#sc-quiet .url").inner_text() == feed, None)
+            for w in (402, 320):
+                p.set_viewport_size({"width": w, "height": 844})
+                m = p.evaluate("""() => ({ sw: document.documentElement.scrollWidth, small: [...document.querySelectorAll('main button, main a, summary')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).length,
+                  tiny: [...document.querySelectorAll('main p, main li, h2, summary')].filter((e) => e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 17).length, text: document.querySelector('main').innerText })""")
+                check(f"b. no sideways scroll at {w} px, 44 px+ targets, 17 px+ text", m["sw"] <= w and m["small"] == 0 and m["tiny"] == 0, {k: m[k] for k in ("sw", "small", "tiny")})
             _ids = re.findall(r"mffu|b25k|eval_|\b\d{4,}\b", re.sub(r"https?://\S+", " ", m["text"].lower()))
             check("a. no account ids on the page (names and dollars only)", not _ids, _ids[:5])
-            p.locator(".sc-copy button").first.click()
+            btn = p.locator("#main button").first
+            btn.click()
             try:                                            # the clipboard answers a moment later
-                p.wait_for_function("['Copied', 'Selected'].includes(document.querySelector('.sc-copy button').textContent)", timeout=5000)
+                p.wait_for_function("/^(Copied|Hold the link to copy)$/.test(document.querySelector('#main button').textContent)", timeout=5000)
             except Exception:                               # noqa: BLE001 - reported below
                 pass
-            check("b. Copy works (or selects the link when the clipboard is not allowed)", p.locator(".sc-copy button").first.inner_text() in ("Copied", "Selected"), p.locator(".sc-copy button").first.inner_text())
+            check("b. Copy works (or selects the link when the clipboard is not allowed)", btn.inner_text() in ("Copied", "Hold the link to copy"), btn.inner_text())
             check("b. no page errors", not errs, errs[:3])
             ctx.close()
-            # without status_feed.json: the spoken ones point to their Jarvis version
             ctx = b.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
             ctx.route(re.compile(r".*/status_feed\.json.*"), lambda r: r.fulfill(status=404, body=""))
             p = ctx.new_page()
             p.goto(base + "jarvis/shortcuts.html", wait_until="load")
             p.wait_for_function("window.SHORTCUTS && window.SHORTCUTS.ready", timeout=15000)
-            t = p.locator("#sc-accounts").inner_text()
-            check("b. no status_feed.json: the accounts shortcut says so and keeps the Jarvis version", "not available on this site copy" in t and "jarvis/?ask=How%20are%20my%20accounts" in t, t[:300])
+            check("b. no status_feed.json: it says so, the twelve stay", "not available on this copy" in p.locator("#sc-quiet").text_content() and p.locator(".sc-card").count() == 12, None)
             ctx.close()
             # c. the hint on Jarvis
             def jarvis(ua, standalone=False, seen=False, fresh=False):
