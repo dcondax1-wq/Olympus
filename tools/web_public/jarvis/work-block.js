@@ -38,8 +38,8 @@ export function createWork(o = {}) {
   function watch() {
     clear(); const b = read(); if (!b) return; if (now() > b.end + 54e5) return save(null);
     const at = (t, f) => { const d = t - now(); if (d > 0) ticks.push(setTimeout(f, d)); };
-    at(b.check, () => emit({ id: 'work-mid', key: 'work-mid', kind: 'work', level: 'tip', text: `${min(Math.max(1, Math.round((b.end - now()) / 6e4)))} left. Still on it?`, why: b.title, do: [{ label: 'Done', ask: 'done' }, { label: 'Stuck', ask: 'stuck' }], ask: 'stuck', private: true }));
-    at(b.end, () => emit({ id: 'work-end', key: 'work-end', kind: 'work', level: 'soon', text: 'Time is up. Say stop and I write down what came out, or ten more minutes.', why: b.title, do: [{ label: 'Stop', ask: 'stop' }, { label: 'Ten more', ask: 'ten more minutes' }], ask: 'stop', private: true }));
+    at(b.check, () => emit({ id: 'work-mid', key: `work-mid|${b.end}`, kind: 'work', level: 'tip', text: `${min(Math.max(1, Math.round((b.end - now()) / 6e4)))} left. Still on it?`, why: b.title, do: 'Say done, stuck or something else.', ask: 'what is my step', private: true }));
+    at(b.end, () => emit({ id: 'work-end', key: `work-end|${b.end}`, kind: 'work', level: 'soon', text: 'Time is up. Say stop and I write down what came out, or ten more minutes.', why: b.title, do: '', ask: 'how long left', private: true }));
   }
   function clock(r) {
     const t = r.timer; if (!t) return; if (t.stop) { save(null); return clear(); }
