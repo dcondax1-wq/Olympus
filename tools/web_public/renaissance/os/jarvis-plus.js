@@ -138,7 +138,7 @@ export function mount(room, OS) {
   // THE EAR (jarvis/ear.js): one register of the last thing, whoever did it. It hears every line and every answer; "that takes the smart brain" is only said when nobody else had an answer
   const usual = async (t, op) => { const T = await thread, K = await work, no = !!(J.refuses && J.refuses(t)), h = (T ? await T.hear(t).catch(() => null) : null) || (K && !no ? await K.hear(t).catch(() => null) : null), r = h || (await ask(t, op)); if (T) T.note(t, r); return r; };
   const hearing = import('../../jarvis/ear.js?v=1').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
-  const firstEar = import('../../jarvis/first.js?v=1').then((m) => m.createFirst({})).catch(() => null);          // loose talk put into the plain sentence he already knows; slang orders and secret numbers stop here
+  const firstEar = import('../../jarvis/first.js?v=1').then((m) => m.createFirst({ smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);          // loose talk put into the plain sentence he already knows; slang orders and secret numbers stop here
   J.ask = async (t, op) => {
     const T = await thread, F = await firstEar, E = await hearing, plainWords = !(op && ((op.images && op.images.length) || op.exact)); let r = null, t1 = t;
     const said = t, f = plainWords && F ? await F.hear(t).catch(() => null) : null; if (f && f.to) t = t1 = f.to; if (f && f.undoFirst) await page('undo', op).catch(() => null);

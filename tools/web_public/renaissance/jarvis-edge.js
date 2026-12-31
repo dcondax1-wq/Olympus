@@ -47,7 +47,7 @@ const edge = $('jedge'), GONE = 'jarvis.notice.gone', L = new Map(); let words =
 const goneList = () => { try { const x = JSON.parse(localStorage.getItem(GONE) || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } }, forget = (id) => { try { localStorage.setItem(GONE, JSON.stringify([id, ...goneList().filter((x) => x !== id)].slice(0, 200))); } catch (e) { /* this visit only */ } };
 const still = () => { const h = W.__jhud; return R.dataset.jm === 'home' && !D.hidden && !(h && (h.state !== 'idle' && h.state !== 'alert')) && !R.classList.contains('kb') && !R.classList.contains('desk') && $('jcap').hidden && !R.hasAttribute('data-talk'); };
 const fold = () => { clearTimeout(foldT); if (words) { words.b.dataset.on = '0'; words.b.dataset.more = '0'; words.t.setAttribute('aria-expanded', 'false'); } words = null; };
-function open(n, more) { if (words && words !== n) fold(); words = n; n.seen = true; n.b.dataset.on = '1'; if (more) n.b.dataset.more = '1'; n.t.setAttribute('aria-expanded', 'true'); clearTimeout(foldT); if (!more) foldT = setTimeout(fold, 9000); }
+function open(n, more) { if (words && words !== n) fold(); words = n; n.seen = true; n.at = Date.now(); n.b.dataset.on = '1'; if (more) n.b.dataset.more = '1'; n.t.setAttribute('aria-expanded', 'true'); clearTimeout(foldT); if (!more) foldT = setTimeout(fold, 9000); }
 const next = () => { if (words || !still()) return; const n = [...L.values()].find((x) => !x.seen); if (n) open(n); };
 function drop(n, dir = -1) { forget(n.id); L.delete(n.id); if (words === n) fold(); n.b.dataset.on = '0'; n.b.style.transition = ''; n.b.style.transform = `translateX(${dir * 110}%)`; n.b.style.opacity = '0'; setTimeout(() => { n.b.remove(); next(); }, calm() ? 0 : 240); dispatchEvent(new CustomEvent('jarvis:notice:gone', { detail: { id: n.id } })); }
 addEventListener('jarvis:notice', (e) => {
@@ -59,7 +59,7 @@ addEventListener('jarvis:notice', (e) => {
   const end = () => { if (!on) return; on = false; b.style.transition = ''; if (Math.abs(dx) > 90) drop(n, Math.sign(dx)); else { b.style.transform = b.style.opacity = ''; } }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
   L.set(id, n); edge.append(b); if (b.dataset.level === 'bad' && W.__jhud && W.__jhud.state === 'idle') { W.__jhud.setState('alert'); setTimeout(() => { if (W.__jhud.state === 'alert' && !D.querySelector('.jbell:not([hidden])')) W.__jhud.setState('idle'); }, 5000); } setTimeout(next, 60);
 });
-addEventListener('jarvis:ask', fold); new MutationObserver(() => { if (!still()) fold(); else setTimeout(next, 500); }).observe(R, { attributes: true, attributeFilter: ['data-jm', 'class'] });
+addEventListener('jarvis:ask', fold); new MutationObserver(() => { if (!still()) { if (words && Date.now() - words.at < 3000) words.seen = false; /* nobody read it yet: it comes back when he is done talking */ fold(); } else setTimeout(next, 500); }).observe(R, { attributes: true, attributeFilter: ['data-jm', 'class'] });
 W.JNOTICE = { get list() { return [...L.keys()]; }, open: (id) => { const n = L.get(id); if (n) open(n, true); }, drop: (id) => { const n = L.get(id); if (n) drop(n); } };
 
 /* ------------------------------------------------------------------ the slot of a live talk */
