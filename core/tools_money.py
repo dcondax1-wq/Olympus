@@ -86,9 +86,10 @@ def side(p):
     if p.get("client"): return "business", 1, cat, "sure", "it is tied to a client"
     if re.search(r"business|agency|company", p["account"], re.I): return "business", 1, cat, k[1] if k else "unsure", f"the account is {p['account']}"
     return ("", 0, cat, "ask", "homes and companies both buy there") if k and k[1] == "ask" else ("business" if k and k[0] in ("Hosting and domains", "Software", "Ads", "Payment fees") else "", 1 if k else 0, cat, k[1] if k else "unsure", f"the payee is {p['text'][:40]}")
+ENDED = ("stopped", "cancelled", "off", "gone")                                             # sub_end writes "cancelled": such a one is not counted any more
 def repeat():
     """recurring charges: what he told me, and what the payments prove (same payee, about the same amount, a month or a year apart)"""
-    out = [{"id": r["id"], "kind": "subscription", "title": r["title"], "cents": r["cents"], "currency": r["currency"], "every": r["every"], "next": r.get("next", ""), "how": "you told me"} for r in S("subscription") if r.get("status") != "stopped"]; g, off = {}, {r["payee"] for r in S("subscription") if r.get("status") == "stopped"}
+    out = [{"id": r["id"], "kind": "subscription", "title": r["title"], "cents": r["cents"], "currency": r["currency"], "every": r["every"], "next": r.get("next", ""), "how": "you told me"} for r in S("subscription") if r.get("status") not in ENDED]; g, off = {}, {r["payee"] for r in S("subscription") if r.get("status") in ENDED}
     for p in pays():
         if p["cents"] < 0 and p["is"] != "move" and p["status"] == "settled": g.setdefault((re.sub(r"[\d#*]+", "", low(p["text"])).strip(), p["currency"]), []).append(p)
     for (n, u), P in g.items():
