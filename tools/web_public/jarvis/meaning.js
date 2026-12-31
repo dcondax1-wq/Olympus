@@ -262,7 +262,7 @@ export function createMeaning(o) {
     if (plan === 'rapid25' && N == null && has(/ (least|minimum|min|fewest|how many) /) && has(/ days? /) && has(/ (pass|passes|passing) /) && !has(/ (odds|left|payouts?) /)) { const m = /at least (\d+) days/.exec((line('rules.rapid-eod-25k') || {}).say || ''); if (m) return out('rapid.days', `At least ${m[1]} traded days, with no single day over 30% of the target.`, 'rules.rapid-eod-25k'); }
     return null;
   }
-  return { answer, judge, monthMoney, exact, wants, carries, ready: (o.lazy ? new Promise((ok) => setTimeout(ok, o.lazy)) : Promise.resolve()).then(read).then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
+  return { answer, judge, monthMoney, exact, wants, carries, ready: (o.lazy ? new Promise((ok) => { setTimeout(ok, o.lazy); const W = globalThis; if (W.JREADY && W.JREADY.asking()) ok(); else if (W.addEventListener) W.addEventListener('jarvis:asking', ok, { once: true }); }) : Promise.resolve()).then(read).then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
     setEmbed(f) { embed = f; model = f ? 'on' : model; if (f && L.length) return fill(); return null; }, status: () => ({ model, lines: L.length, groups: L.groups ? L.groups.length : 0, vecs: vec.size, by: embed ? 'meaning' : 'words' }) };
 }
 export default createMeaning;

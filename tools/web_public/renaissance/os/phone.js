@@ -30,9 +30,13 @@ async function early() {
   J.asleep = () => { J.ask = was; delete J.asleep; };
 }
 async function start() {
-  if (W.OLYMPUS_KEY || W.OS) return; hear((m) => { if (m.ev === 'load') tell({ part: m.part, text: m.text }); if (m.ev === 'up') tell({ part: 1, up: true, ms: m.ms }); });
+  if (W.OLYMPUS_KEY || W.OS) return; hear((m) => { if (m.ev === 'load') tell({ part: m.part, text: m.text }); if (m.ev === 'up') tell({ part: 1, up: true, ms: m.ms, from: m.from, laps: m.laps }); if (m.ev === 'kept') kept(true); });
   early().catch(() => {}); const OS = await pocket(); if (!OS) { tell({ part: 1, off: true }); up(null); return; }
   reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=11'), J = W.JARVIS_SMART; if (J && J.asleep) J.asleep(); up(await m.mount(W.JHOME, OS));
 }
-const soon = () => (W.requestIdleCallback ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 900));
-if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
+/* When: the engine works in its own thread, so it does not hold up the picture. Kept on this phone already (pocket/worker.js: the picture of itself) = at once, it is there in about a second and asks the
+ * network for nothing. The very first time it is 6 MB: the page comes first */
+function kept(yes) { try { if (yes) localStorage.setItem('jarvis.engine', '1'); return localStorage.getItem('jarvis.engine') === '1'; } catch (e) { return false; } }
+const soon = () => (W.requestIdleCallback ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 600));
+let begun = false; const first = () => { if (!begun) { begun = true; soon(); } };
+if (kept()) start(); else if (document.readyState === 'complete') first(); else { addEventListener('load', first, { once: true }); setTimeout(first, 3000); }      // "load" waits for the letters from Google: on a bad signal that is 20 seconds

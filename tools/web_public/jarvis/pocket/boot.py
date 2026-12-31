@@ -22,7 +22,8 @@ SKIP = {"user-agent", "host", "content-length", "accept-encoding", "connection",
 def urlopen(url, data=None, timeout=None, **k):
     """urllib over the browser's own request; the browser decides which sites may be read"""
     import js
-    r = url if isinstance(url, urllib.request.Request) else urllib.request.Request(url, data); x = js.XMLHttpRequest.new(); x.open(r.get_method(), r.full_url, False); x.responseType = "arraybuffer"
+    r = url if isinstance(url, urllib.request.Request) else urllib.request.Request(url, data); x = js.XMLHttpRequest.new(); x.open(r.get_method(), r.full_url, False); x.responseType = "arraybuffer"; x.timeout = int(min(timeout or 15, 60) * 1000)       # one thread: while this waits, nothing else is answered
+    if not js.navigator.onLine: raise urllib.error.URLError("there is no internet right now")
     for h, v in r.header_items():
         if h.lower() not in SKIP: x.setRequestHeader(h, v)
     body = r.data if data is None else data

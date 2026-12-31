@@ -79,7 +79,8 @@ def same_zip(f, D, read=zipfile.ZipFile):
 
 if __name__ == "__main__":
     D, L = pack(); std, rest = library(); PY = OUT / "py"; sid = ident({**std, **{"rest/" + n: b for n, b in rest.items()}})[:8]; want = {f"std-{sid}.zip": std, f"rest-{sid}.zip": rest}
-    S = json.dumps([[n, n.removeprefix("tools/web_public/")] for n in L if n.startswith("tools/web_public/") and n.endswith(".json")]); f = OUT / "core.zip"; ok = same_zip(f, D, opened) and all(same_zip(PY / n, d) for n, d in want.items())
+    asked = {"tools/web_public/" + m for n in L if n.endswith(".py") for m in re.findall(r"""\b(?:site|page)\(["']([\w/-]+\.json)["']""", D[n].decode("utf-8"))} - {"tools/web_public/jarvis/voices/lines.json"}      # what a tool reads from the site by name: here too, or the one thread waits for the network in the middle of an answer
+    S = json.dumps([[n, n.removeprefix("tools/web_public/")] for n in sorted(asked | {n for n in L if n.startswith("tools/web_public/") and n.endswith(".json")})]); f = OUT / "core.zip"; ok = same_zip(f, D, opened) and all(same_zip(PY / n, d) for n, d in want.items())
     b = f.read_bytes() if ok else solid(D); boot = (OUT / "boot.py").read_bytes(); short = lambda x: hashlib.sha256(x).hexdigest()[:16]
     W, J = OUT / "worker.js", OUT / "pocket.js"; w, js = W.read_text("utf-8"), J.read_text("utf-8")
     w0, w = w, re.sub(r"const LIST = \[.*?\];  ", lambda _: f"const LIST = {S};  ", w)
