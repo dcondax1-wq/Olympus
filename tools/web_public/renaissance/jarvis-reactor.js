@@ -70,6 +70,7 @@ function mount(cv, opts = {}) {
   const coreBox = el('div', 'rx-core'), orbit = el('div', 'rx-orbit'), walls = el('div', 'rx-walls'); view.append(walls, orbit, coreBox); let holo = null, H1 = null, free = false, open = false, raw = 0, env = 0, vz = 0, histT = 0, out1 = null; const hist = new Float32Array(56); let sky = null, desk = null, pcs = null, pcNow = null, skyT = 0, slow = 0;
   let list = [], chips = [], scrs = [], front = null, visual = null, vkey = '', state = 'idle', reading = null, lvl = 0, core = null, dead = false, pad = { top: 62, bottom: 300 }, cw = 0, ch = 0, wide = wideNow(), base = 0, hudB = 0, room4 = 300;
   let raf = 0, last = 0, on = false, want = true, frames = 0, em = 16, t0 = 0, drawT = 1, now = 0;
+  let veil = 1, veil0 = 1, suit = null;      // the suit-up scene: how much of the real reactor is there (1 = all of it)
   let boot = 1; try { if (!STILL && !sessionStorage.getItem('rx.woke')) { boot = 0; sessionStorage.setItem('rx.woke', '1'); } } catch (_) { /* private mode */ }
   const S = { x: 0, y: 0, d: 0, o: 1, p: 0, f: 1, c: 1 }, T = { ...S }, lit = () => !!holo && holo.cards.length > 0;      // the core's place and width, the circle's light, the pane's, the floor's
 
@@ -147,7 +148,7 @@ function mount(cv, opts = {}) {
   }
   /* the parts, circling (a phone) */
   function circle() {
-    const r = ring(), n = chips.length, b = out(boot); const o = S.o * S.c; orbit.style.opacity = o.toFixed(3); orbit.style.visibility = o < .01 ? 'hidden' : ''; orbit.classList.toggle('live', o > .7 && jm() === 'home'); orbit.classList.toggle('rest', !open && jm() === 'home'); if (o < .01) return;
+    const r = ring(), n = chips.length, b = out(boot); const o = S.o * S.c; orbit.style.opacity = (o * veil).toFixed(3); orbit.style.visibility = o < .01 ? 'hidden' : ''; orbit.classList.toggle('live', o > .7 && jm() === 'home'); orbit.classList.toggle('rest', !open && jm() === 'home'); if (o < .01) return;
     chips.forEach((c, i) => { const a = -Math.PI / 2 + Math.PI / n + i * TAU / n, q = Math.cos(a), k = Math.abs(q) > .6 ? q : Math.sign(q) * .62; c.x = S.x + k * r.x * b; c.y = S.y + Math.sin(a) * r.y * b; c.e.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) translate(-50%,-50%) scale(${(.4 + .6 * b).toFixed(3)})`; });
   }
   /* the same parts as live screens left and right (a computer) */
@@ -164,10 +165,10 @@ function mount(cv, opts = {}) {
     if (core && (state === 'listen' || state === 'speak')) core.setLevel(lvl);
   }
   function draw() {
-    if (!cw) aim(); ground(now); circle(); const b = out(boot * 1.15); coreBox.style.transform = `translate3d(${S.x.toFixed(1)}px,${S.y.toFixed(1)}px,0) scale(${(S.d / base * (.55 + .45 * b) * (1 + .075 * env * vz)).toFixed(4)})`; coreBox.classList.toggle('mini', S.d < 230 && !!core && core.stats().three === 'on'); if (holo && lit()) holo.src({ x: S.x, y: S.y }); coreBox.style.opacity = b.toFixed(3);
+    if (!cw) aim(); ground(now); circle(); const b = out(boot * 1.15); coreBox.style.transform = `translate3d(${S.x.toFixed(1)}px,${S.y.toFixed(1)}px,0) scale(${(S.d / base * (.55 + .45 * b) * (1 + .075 * env * vz)).toFixed(4)})`; coreBox.classList.toggle('mini', S.d < 230 && !!core && core.stats().three === 'on'); if (holo && lit()) holo.src({ x: S.x, y: S.y }); coreBox.style.opacity = (b * veil).toFixed(3); if (veil !== veil0) { veil0 = veil; const o = veil < 1 ? veil.toFixed(3) : ''; for (const e of [cv, sky && sky.canvas]) if (e) { if (o) { e.style.setProperty('transition', 'none', 'important'); e.style.setProperty('opacity', o, 'important'); } else { e.style.removeProperty('opacity'); e.style.removeProperty('transition'); } } walls.style.opacity = o; }
     frames += 1; if (!t0) { t0 = 1; setTimeout(() => { if (opts.onReady && !dead) opts.onReady(); }, 0); }
   }
-  const busy = () => state !== 'idle' || !!out1 || vz > .02 || boot < 1 || (front && drawT < 1) || Object.keys(S).some((k) => Math.abs(T[k] - S[k]) > .4 * ('opfc'.includes(k) ? .02 : 1));
+  const busy = () => state !== 'idle' || !!suit || !!out1 || vz > .02 || boot < 1 || (front && drawT < 1) || Object.keys(S).some((k) => Math.abs(T[k] - S[k]) > .4 * ('opfc'.includes(k) ? .02 : 1));
   const loop = (n) => { if (!on) return; raf = requestAnimationFrame(loop); const ms = n - last; if (ms < 12 || (!busy() && ms < 31)) return; last = n; const dt = cl(ms / 1000, 0, .05); now += dt; em += (ms - em) * .05; if (sky && !HOLD) { slow = busy() && em > 21 ? slow + ms : Math.max(0, slow - ms * .5); if (slow > 1500 && sky.level > 1) { sky.quality(sky.level - 1); slow = 0; } } step(dt); draw(); };
   const settle = () => { if (dead) return; boot = 1; aim(); Object.assign(S, T); drawT = 1; draw(); }; let wait = 0; const later = () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(() => { if (STILL || !on) settle(); }); };
   const go = () => { if (on || dead || STILL || !want || D.hidden) return; on = true; last = performance.now(); raf = requestAnimationFrame(loop); if (core && core.hold) core.hold(false); if (pcs) pcs.rest(false); }, halt = () => { on = false; if (pcs && !STILL) pcs.rest(true); cancelAnimationFrame(raf); raf = 0; if (core && core.hold) core.hold(true); };
@@ -185,6 +186,10 @@ function mount(cv, opts = {}) {
   const room = {
     set(s) { if (!CORE[s]) return; if (s === state) { aim(); stage(); return; } const was = state; state = s; if (!STILL && s === 'alert') out1 = { t: now, bad: true }; else if (!STILL && (was === 'think' || was === 'speak') && (s === 'answer' || s === 'idle')) out1 = { t: now }; if (s === 'listen' || s === 'speak') hist.fill(0); stage(); if (s !== 'think') room.read(null); if (core) core.setState(CORE[s]); view.dataset.s = s; aim(); if (STILL || !on) later(); },
     level(v) { v = cl(+v || 0); lvl = Math.max(lvl, v); raw = Math.max(raw, v); },
+    /** the suit-up scene (jarvis-suit.js): dark, then the reactor builds itself where it stands. -> a promise of true when it ran; hurry() ends it kindly */
+    async suitUp(x = {}) { if (STILL || dead || suit) return false; const m = await import('./jarvis-suit.js?v=1').catch(() => null); if (!m || dead || suit || D.hidden) return false; want = true; go(); veil = 0;
+      return new Promise((ok) => { suit = m.playSuit(view, { at: () => ({ x: S.x, y: S.y, d: S.d }), onLock: x.onLock, onLight(k) { if (k > 0 && veil === 0 && x.onLight) x.onLight(); veil = k; }, onEnd() { suit = null; veil = 1; ok(true); } }); }); },
+    get suit() { return suit; },
     get holo() { return holo; }, get words() { return H1 ? H1.words : null; }, get open() { return open; }, unfold,
     /** a hologram with no part behind it (jarvis:show): the page calls this, then gives the place 'show' or 'answer' */
     light(v, beside) { if (!holo || !holo.can(v)) return false; free = true; aim(); holo.el.style.visibility = ''; holo.place(stand(), { x: S.x, y: S.y }); drawT = STILL ? 1 : 0; return beside && lit() ? holo.beside(v) : holo.show(v); }, dark() { free = false; if (holo) holo.drop(); aim(); if (STILL || !on) later(); },
@@ -203,7 +208,7 @@ function mount(cv, opts = {}) {
     space(p) { pad = { ...pad, ...(p || {}) }; aim(); hang(); stage(); if (STILL || !on) later(); },
     rect() { const b = cv.getBoundingClientRect(); cw = cv.clientWidth || cw; ch = cv.clientHeight || ch; const L = wide && H1 && lit() && jm() !== 'show' ? { x: (cw - 560) / 2, y: pad.top, w: 560, h: ch * .42 - pad.top } : !wide && cw > ch && lit() ? { x: 0, y: pad.top, w: cw, h: ch - pad.top } : place(); return { x: b.left + L.x, y: b.top + L.y, w: L.w, h: L.h }; },
     stop() { want = false; halt(); if (holo) holo.rest(true); }, start() { want = true; if (holo) holo.rest(false); if (STILL) later(); else go(); },
-    destroy() { dead = true; halt(); D.removeEventListener('visibilitychange', vis); removeEventListener('resize', size); removeEventListener('jarvis:step', onStep); if (ro) ro.disconnect(); if (core) core.destroy(); if (sky) sky.destroy(); if (holo) holo.destroy(); if (pcs) pcs.stop(); if (desk) desk.stop(); for (const e of [walls, orbit, coreBox]) e.remove(); },
+    destroy() { if (suit) suit.end(); dead = true; halt(); D.removeEventListener('visibilitychange', vis); removeEventListener('resize', size); removeEventListener('jarvis:step', onStep); if (ro) ro.disconnect(); if (core) core.destroy(); if (sky) sky.destroy(); if (holo) holo.destroy(); if (pcs) pcs.stop(); if (desk) desk.stop(); for (const e of [walls, orbit, coreBox]) e.remove(); },
     where(id) { const c = wide ? scrs.find((s) => s.id === id) : chips.find((s) => s.id === id); if (!c) return null; const b = cv.getBoundingClientRect(); return wide ? (c.r ? { x: b.left + c.r.x + c.r.w / 2, y: b.top + c.r.y + c.r.h / 2 } : null) : { x: b.left + c.x, y: b.top + c.y }; },
     get frames() { return frames; }, get lost() { return false; }, get state() { return state; }, get front() { return front; }, get visual() { return visual; }, get reading() { return reading; }, get core() { return core; }, get sky() { return sky; }, get pc() { return pcNow; }, get parts() { return list; }, get stats() { const c = core && core.stats ? core.stats() : null; return { ms: Math.round(em * 10) / 10, dpr: K, frames, running: on, flat: !!c && !/^(on|loading)$/.test(c.three), core: c }; },
   };
