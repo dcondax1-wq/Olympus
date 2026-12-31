@@ -66,7 +66,8 @@ export function createWork(o = {}) {
     return shape(r);
   }
 
-  async function hear(text) {
+  async function hear(text0) {
+    let text = text0; const Z = await sites, full = Z && Z.named ? Z.named(text) : ''; if (full) text = full;          // "write the proposal" while a shop's page is up: it is for that shop
     const t = flat(text), was = handed; handed = ''; if (!t || t.length > 4000) return null;
     const S = await sites, made = S ? await S.hear(t).catch(() => null) : null; if (made) { thought = false; await hangUp(); return made; }
     if (roleOn && /^(?:(?:hey|ok(?:ay)?|so|wait)[, ]+)*jarvis\b[, ]*(?!stop\b|end\b|cut\b|enough|(?:how|what) (?:did|was)|that'?s enough)\S/i.test(t)) await hangUp();
@@ -77,7 +78,8 @@ export function createWork(o = {}) {
     }
     if (calc) { const n = FULL.test(t) ? null : goOn(t, calc); if (n) { calc = n; return { text: n.say, say: n.say, intent: 'work', src: 'core', from: 'Worked out here', private: true, links: [] }; } }
     if (!D || !D.get) return null;
-    const c = await D.get('can?q=' + encodeURIComponent(t) + (by === 'page' ? '&last=page' : '')).catch(() => null); if (!c || c.tool !== 'work_say') return null;
+    const c = await D.get('can?q=' + encodeURIComponent(t) + (by === 'page' ? '&last=page' : '')).catch(() => null); if (full && c && c.tool && c.tool !== 'work_say' && o.ask) return o.ask(full);          // an invoice, an agreement: the engine's own papers
+    if (!c || c.tool !== 'work_say') return null;
     const part = c.part || '', on = smart(), think = on && !(part === 'draft' && read()) && (MIND.test(part) || (thought && /^(?:yes|no)$/.test(part)));
     const own = await local(t); if (!own) return null;
     const hidden = on && (await hides(t.replace(/\bshould i work on\b/i, 'what about').replace(/\blook(?:ing)? for remote (?:work|jobs?)\b/i, 'do that').replace(/\bask (?:someone|somebody|them|a client|people) for (?:a|the) deposit\b/i, 'ask about it')));          // a private line answers here and is not in the talk that goes along either

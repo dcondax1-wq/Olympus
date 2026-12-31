@@ -67,6 +67,7 @@ export function createSite60(o = {}) {
     const d = cur(); if (!d) return null; const L = lookOf(d.trade), F = (k, v, w) => { d.facts[k] = v; return edited(d, `${w}: ${v}.`); };
     if (/^(?:show|open|put|see|make)?(?: me| it)?(?: (?:the|that|this) (?:site|page|website))?(?: (?:on|in|go))?(?: the)? ?(?:full ?screen|big|bigger)(?: please)?$/i.test(t) && t) { await open(d, { full: true }); return out(`${d.name}, full screen. Hand it over. The small cross brings you back.`); }
     if (/^(?:show|open|bring back)(?: me)? (?:it|the site|the page|that site|the website|the draft)(?: again| back)?$/i.test(t)) { await open(d, {}); return out(`Here is ${d.name}.`, ['Show it full screen', 'Another color']); }
+    if (/\bbefore (?:and|&) after\b/i.test(t) && t.split(' ').length < 12) { await open(d, {}); return out(`Tap "Before and after" and pick a picture of the page ${d.name} has now. A screenshot is fine. Then slide between the two.`); }
     if (/\b(?:another|different|other|new|change (?:the|its)|next) (?:colou?rs?|look|style|version)\b/i.test(t) && t.split(' ').length < 9) { const n = (L.tones || [0]).length; d.tone = ((d.tone || 0) + 1) % n; d.paint = ''; return edited(d, d.tone ? `Another color. There are ${n} for a ${L.say}.` : 'Back to the first color.'); }
     if ((m = /^(?:make|paint|turn|color)(?: it| the (?:site|page|buttons?))? (?:in )?(?:a )?(?:dark |light |deep |bright )?([a-z]+)$/i.exec(t)) && (PAINT[m[1].toLowerCase()] || /^(?:yellow|gold|white|gr[ae]y|silver)$/i.test(m[1]))) { const w = m[1].toLowerCase(); if (!PAINT[w]) return out(`Not ${w}: it does not read well on a button. I have ${Object.keys(PAINT).slice(0, -1).join(', ')} and ${Object.keys(PAINT).pop()}.`); d.paint = w; return edited(d, `The buttons are ${w} now.`); }
     if (/\b(?:publish|put it (?:up|online|live)|make it (?:live|public)|go live|host it|give it (?:a|an) (?:link|address|domain))\b/i.test(t)) return out(`Not from here. ${d.name} gets no public address until they said yes to you, and you say yes for that shop. Until then show it on your screen, or share it as a file.`, ['Show it full screen']);
@@ -81,5 +82,12 @@ export function createSite60(o = {}) {
     if (m && d.trade === 'shop' && /\b(?:shop|store|studio|place|company|service|school|market|club)$/i.test(m[1]) && m[1].split(' ').length < 5) return F('what', m[1][0].toUpperCase() + m[1].slice(1), 'It says');
     return null;
   }
-  return { hear, list: () => load().list, current: cur, html, forget: () => { ask = null; gone = null; const s = load(); save({ ...s, at: 0 }); } };
+  /** "write the proposal", "make the invoice": for the shop whose page is up. The words with the name in it, or '' */
+  const PAPER = /^(?:(?:ok|okay|now|and|please|can you|could you)[, ]+)*(?:write|draft|make|prepare|create|get)(?: me| up)? (?:the |a |an |his |her |their )?(proposal|quote|offer|invoice|agreement|contract)(?: (?:for|to) (?:it|them|him|her|this(?: shop| one)?|that(?: shop| one)?|the shop))?( (?:for|at) (?:the )?(?:starter|3d|3-d|call engine|\$?\d[\d,]*).*)?$/i, OUT = /^(?:they|he|she) (?:(?:just )?said (?:yes|no)\b|(?:wants?|asked) (?:me )?to (?:think|call)|(?:is|are) not interested)/i;
+  function named(text) {
+    const d = cur(), t = flat(text).replace(/[.!?]+$/, ''); if (!d) return ''; let m;
+    if ((m = PAPER.exec(t))) { const w = m[2] || '', n = /\$?(\d[\d,]*)/.exec(w.replace(/3-?d/i, '')); return `write the ${/quote|offer/i.test(m[1]) ? 'proposal' : m[1].toLowerCase()} for ${d.name}${/starter/i.test(w) ? ' for the starter site' : /3-?d/i.test(w) ? ' for the 3D site' : /call engine/i.test(w) ? ' for the call engine' : n ? ` for $${n[1]}` : ''}`; }
+    if (OUT.test(t)) return t.replace(/^(?:they|he|she)/i, d.name).replace(/ are /, ' is ').replace(/ want to /, ' wants to '); return '';
+  }
+  return { hear, named, list: () => load().list, current: cur, html, forget: () => { ask = null; gone = null; const s = load(); save({ ...s, at: 0 }); } };
 }
