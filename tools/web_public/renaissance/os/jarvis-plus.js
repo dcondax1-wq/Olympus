@@ -68,7 +68,9 @@ export function mount(room, OS) {
   lists(300); if (OS.phone) setTimeout(() => import('./paper.js?v=2').catch(() => {}), 9000);          // the paper's page is here too when there is no signal later
   /** the core's answer in the page's own shape (docs/JARVIS_FULL.md "A reply") */
   const words = (x) => (typeof x === 'string' ? x : x && typeof x === 'object' ? [x.source || x.name || x.text || x.title, x.age || x.as_of].filter((y) => typeof y === 'string' && y).join(', ') : '');          // where it came from can be an object
-  const all = (r) => (r.paper && r.detail ? r.detail.split('\n\n')[0] : r.aloud && r.detail) || r.say, shape = (r) => { const own = r.opinion && r.opinion.answer, text = own || all(r) || 'Done.'; extra = r; return { text, say: r.read === true ? text : firstWords(own || r.say || text), intent: 'core_' + (r.route || 'tool'), src: 'core', did: r.did || r.tool || '', from: words(r.from) || words(r.source) || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined, quiet: r.quiet || '', lang: r.lang || '' }; };
+  /** "I have 1 thing about passport" is a count; he asked for the thing */
+  const told = (r) => { const L = /newest first\.$/.test(r.say || '') && (r.did || r.tool) === 'recall' ? (r.items || []).filter((x) => x && x.kind !== 'memory').slice(0, 3).map((x) => String(x.text || x.title || x.say || x.what || '').trim()).filter(Boolean) : []; return L.length ? L.map((x) => x.replace(/[.]?$/, '.')).join(' ') : ''; };
+  const all = (r) => told(r) || (r.paper && r.detail ? r.detail.split('\n\n')[0] : r.aloud && r.detail) || r.say, shape = (r) => { const own = r.opinion && r.opinion.answer, text = own || all(r) || 'Done.'; extra = r; return { text, say: r.read === true ? text : firstWords(own || told(r) || r.say || text), intent: 'core_' + (r.route || 'tool'), src: 'core', did: r.did || r.tool || '', from: words(r.from) || words(r.source) || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined, quiet: r.quiet || '', lang: r.lang || '' }; };
   /** "Taken back: Alarm, Alarm." is the engine's log; he asked to cancel something */
   const once = (r) => { const m = /^Taken back: (.+?)[.]?$/.exec((r && r.text) || ''), L = m ? m[1].split(/, /) : [], x = L.length > new Set(L).size ? `Taken back: ${[...new Set(L)].join(', ')}.` : ''; return x ? { ...r, text: x, say: x } : r; };          // two steps of one thing are said once
   const tidy = (r) => { const m = /^Taken back: (.+?)[.]?$/.exec(r.text || ''), l = m && /^(shopping|groceries|grocery|packing|ideas|gifts|to-?do)$/i.exec(m[1]), x = l ? `Put back, sir: your ${l[1].toLowerCase()} list is as it was before.` : m ? `Cancelled, sir: ${[...new Set(m[1].split(/, /))].join(', ')}.` : ''; return x ? { ...r, text: x, say: x } : r; };
@@ -141,7 +143,7 @@ export function mount(room, OS) {
   const hearing = import('../../jarvis/ear.js?v=2').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
   const firstEar = import('../../jarvis/first.js?v=2').then((m) => m.createFirst({ smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);          // loose talk put into the plain sentence he already knows; slang orders and secret numbers stop here
   // THE READER (jarvis/meaning-wish.js): loose wording -> the plain sentence he already knows; several jobs in one line, done in his order; "no, I meant ..." is kept on this device
-  const reader = import('../../jarvis/meaning-wish.js?v=1').then(async (m) => { const S = m.createWish({ can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
+  const reader = import('../../jarvis/meaning-wish.js?v=1').then(async (m) => { const S = m.createWish({ embed: () => window.JARVIS_EMBED || null, can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
   let rest = null; const nobody = (r) => LOST(r) || !!(emptyEar && emptyEar(r)); let emptyEar = null; import('../../jarvis/ear.js?v=2').then((m) => { emptyEar = m.EMPTY; }).catch(() => {});
   const heardBy = async (t, r) => { const T = await thread, E = await hearing, F = await firstEar, K = await work; if (T) T.note(t, r); if (E) E.note(t, r); if (K) K.note(t, r); if (F) F.note(t, r); if (J.heard) J.heard(t, r, ''); return r; };
   /** jobs one after another; a "yes or no?" holds the rest until he answered it */
@@ -152,7 +154,7 @@ export function mount(room, OS) {
   }
   /** one job: the plain sentence when the reader is sure, his own words first when it is not, and the reader's guess when nobody knew */
   async function line(t, op, g) {
-    let r = null; if (g && g.to && g.how !== 'guess' && !(J.refuses && J.refuses(t))) { r = await one(g.to, op); if (nobody(r) && g.to !== t) { const b = await one(t, op); if (!nobody(b)) r = b; } else if (r) r = { ...r, asked: r.asked || g.to, wish: g.wish }; return r; }
+    let r = null; if (g && g.to && g.how !== 'guess' && !(J.refuses && J.refuses(t))) { r = await one(g.to, op); if (nobody(r) && g.to !== t) { const b = await one(t, op); if (!nobody(b)) r = b; } else if (r) r = { ...r, asked: r.asked || g.to, wish: g.wish, ...(g.lead ? { text: g.lead + r.text, say: g.lead + (r.say || r.text) } : {}) }; return r; }
     r = await one(t, op); return r;
   }
   J.ask = async (t, op) => {
