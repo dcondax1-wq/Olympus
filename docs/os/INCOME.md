@@ -35,3 +35,20 @@ Looked at, not wired: CanadaBuys (open data, but the few online jobs had no pric
 - His own mark (`status` = applied, skip) is never overwritten. Finds close by themselves when the deadline passes or the post is gone.
 - Rules are word patterns: they miss some good posts and can keep a bad one. Read the post before answering it. A post that speaks to AI assistants is flagged and its instruction is not followed.
 - Tests (`tests/test_core_income.py`) use invented posts and no network.
+
+## Straight answers about money (`core/tools_earn.py`, WAYS; read Dec 31, 2026)
+Said when he asks "how would you make 500 this week", "which is the fastest money", "find me remote work" and no checked post is saved. No odds are given for a client: nobody has been asked yet.
+
+| Way | Pays | First dollar | He needs | Source |
+|---|---|---|---|---|
+| Sell things he owns, by mail | what they bring; my guess $150 in a month, once | often 1 to 2 weeks | photos, a box | own estimate, Dec 28 |
+| Prolific studies | at least $8 an hour (their floor) | a few days once he is in; cash out from $6, first four take 72 hours | ID check, maybe a waiting list; own answers only | Prolific help pages |
+| UserTesting | shown on each test | 14 days after a test, PayPal | a quiet room, he talks out loud | [help page](https://help.usertesting.com/hc/en-us/articles/11880240002845) |
+| DataAnnotation | about $15 to $25 an hour, as reported | not known until he passes | one entry test, one try; AI answers are banned | research of Nov 17 |
+| One Fiverr gig | his price, reported 20% fee | 14 days after an order is finished; first order can take weeks | one page, words are ready | [help page](https://help.fiverr.com/hc/en-us/articles/9234443621137), gig pack |
+| Upwork website tests | estimate: $0 in 30 days, about $200 by day 60 | about 40 days | about 15 bids, $30 | research of Dec 29 |
+| One agency client | half at the start (`agency/pricebook.json`) | the day of the yes; no date | ten first emails, sent by him | price book |
+
+**Ruled out:** anything in person (his rule) · phone sales (he does not dial strangers) · point surveys ($1 to $3 an hour) · anything that wants a fee first · another evaluation or a trade (strategies are off) · a loan · bank bonuses (real, but one to three months away).
+**While he sleeps** nothing earns by itself. JARVIS says so and offers three jobs Claude can prepare overnight (first emails, the gig page, checked posts); they go through `jarvis/jobs.js`.
+A number in this table changes only with a source and a date, here and in WAYS together. Tests: `tests/test_core_earn.py`, `tests/test_jarvis_work.mjs`.

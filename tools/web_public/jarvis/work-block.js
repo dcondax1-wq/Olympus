@@ -47,6 +47,7 @@ export function createWork(o = {}) {
   }
   const LABEL = (s) => String(s.title || s.url).slice(0, 60);
   function shape(r) {
+    if (r.draft && (r.apps || []).every((x) => /^sms:/.test(x.href || ''))) delete r.draft;          // the page opens its email editor for a draft with an id: not for a text or a post
     clock(r); if (r.journal && D.phone) line(r.journal); if (r.sync && o.sync) o.sync();
     const S = (r.sources || []).filter((s) => s && /^https:/.test(s.url || '')), text = r.detail || r.say;
     return { text, say: r.say, intent: 'work', src: 'core', from: D.phone ? 'This phone' : 'This computer', private: true, links: S.map((s) => ({ href: s.url, label: LABEL(s) })), apps: (r.apps || []).filter((a) => /^(?:sms|mailto):/.test(a.href || '')), copy: r.copy || undefined, follow: (r.follow || []).slice(0, 3), block: r.block || undefined, me: r.me || undefined };

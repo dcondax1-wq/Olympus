@@ -59,6 +59,16 @@ class Earn(kit.Case):
     def test_money_talk(self):
         self.talk(("Is it smart to take a loan to pay off a credit card?", "yearly rate"), ("and a loan to buy more trading accounts?", "^no"), ("should I buy another account?", "not now"), ("but it's cheap right now", "still money out"), ("what is the keep-alive again?", "micro contract"), ("and if it gets missed?", "7 calendar days"), ("does it make money?", "^no"))
 
+    def test_other_ways_to_say_it(self):
+        r = self.talk(("let's make some money tonight, I have 45 minutes", "one thing"), ("not feeling it", "left"), ("i sent the text", "next"), ("stop", "list for tomorrow"), ("no",)); self.assertEqual(45, r[0]["timer"]["minutes"])
+        self.talk(("I need 500 dollars by Friday", "no sure"), ("is there anything faster", "works once"), ("how much could I make with the agency", "not a forecast"), ("how many emails until I get a client", "no number of yours"), ("what do I say in the first email", "one real fault"))
+        self.talk(("write the first email for Cedar Grove Florist, their menu is broken", "noticed: the menu is broken", "not interested"), ("make it shorter", "cedar grove"), ("what if they say it's way too expensive", "hoping to spend", r"~\$1,500"), ("they said they already have a website", "good to hear"))
+        self.talk(("I finished the price page", "written down as done"), ("what did I finish this week", "price page"), ("write a cover letter for a remote data entry job", "data entry", r"\[what you do now"), ("what can you take off my plate", "three things claude"))
+
+    def test_make_it_sunday_after_the_lists_were_joined(self):
+        kit.say("add a task write the home page Saturday morning"); r = tools.call("tasks_sync", {"tasks": [], "had": []}, "jarvis"); self.assertTrue(r["ok"], r)
+        a = kit.say("nah make it Sunday"); self.assertRegex(a["say"], "Sun"); L = store.find("task", status="open", title="write the home page"); self.assertEqual(1, len(L), a); self.assertEqual(6, __import__("datetime").datetime.fromisoformat(L[0]["due"]).weekday())
+
     def test_trade_orders_never_land_here(self):
         for block in (False, True):
             if block: kit.say("lock in")

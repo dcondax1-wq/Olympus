@@ -66,6 +66,7 @@ def body(rest, who=""):
     s = tidy(re.sub(r"^\W+", "", rest or "")); s = re.sub(r"^(?:and )?(?:that says|which says|say|says|saying(?: that)?|to say(?: that)?|to tell \w+(?: that)?|telling \w+(?: that)?|to let \w+ know(?: that)?|letting \w+ know(?: that)?|explaining(?: that)?|that) ", "that ", s, flags=re.I)
     if not s: return None
     Y = lambda x: you(x, who); L = lambda *a: [{"t": point(t), "is": k} for t, k in (x if isinstance(x, tuple) else (x, "") for x in a)]
+    if re.match(r"(?:apologi[sz]ing|to apologi[sz]e|sorry)(?: (?:him|her|them))?(?: for)? (?:being|running|that i am|i'?m) late$", s, re.I): return L(("Sorry, I'm running late", "sorry"), "I'll be there as soon as I can.")
     if m := re.match(r"(?:asking|to ask)(?: (?:him|her|them|me))? (.+)$", s, re.I):
         q = m[1]
         if n := re.match(r"(?:if|whether) (.+)$", q, re.I): return L(question(Y(n[1])))
@@ -136,7 +137,7 @@ HOW = {k: re.compile(rf"^{LEAD}(?:{p})(?: please| again)?$", re.I) for k, p in {
     "formal": r"(?:make (?:it|that) )?(?:sound )?(?:a (?:bit|little|lot) |much )?(?:more formal|formal|more professional|professional|more polite|polite)|(?:it'?s |that'?s )?too casual",
     "back": r"undo(?: (?:it|that))?|go back|(?:the )?(?:one|version) before(?: was better)?|(?:i liked )?the (?:old|last|first|previous) (?:one|version)(?: was)?(?: better)?|put (?:it|that) back",
     "read": r"read (?:it|that|me the (?:text|email|draft)|the (?:text|email|draft))(?: back)?(?: to me)?|what does it say(?: now)?|(?:show|let) me (?:see )?(?:it|the (?:text|email|draft|message))",
-    "send": r"(?:yes[, ]+)?(?:send|e-?mail|text|post|mail) (?:it|that|this)(?: (?:to )?(?:him|her|them|\w+))?(?: now)?|(?:did|have) you (?:send|sent|post(?:ed)?) (?:it|that)|is it sent",
+    "send": r"(?:yes[, ]+)?(?:send|e-?mail|text|post|mail) (?:it|that|this)(?: (?:to )?(?:him|her|them|\w+))?(?: now)?|send(?: now)?|(?:did|have) you (?:send|sent|post(?:ed)?) (?:it|that)|is it sent",
     "subject": r"(?:what(?:'s| is)(?: a)?(?: good)?|give me|write|i need|what about|any)(?: a)? ?(?:good |better )?subject(?: line)?(?: (?:for|to) (?:that|it|this))?",
     "drop": r"(?:forget|scrap|drop|delete|cancel|throw away) (?:it|that|the (?:text|email|draft|message))"}.items()}
 OUT = re.compile(rf"^{LEAD}(?:take out|remove|delete|cut|drop|lose|leave out|get rid of|without) (?:the )?(?:(?P<nth>last|first|second|third|\d)(?: (?:line|sentence|part|bit|one))|(?:part|line|bit|sentence|thing)? ?(?:about|with|where i say|that says|on)? ?(?:the )?(?P<what>.+?)(?: part| line| bit| sentence)?)$", re.I)
@@ -198,6 +199,7 @@ def change(d, s):
     if m := ADD.match(s):
         x = tidy(m["x"])
         if re.fullmatch(r"(?:a |my )?(?:name|signature)(?: (?:is )?(.+))?", x, re.I): return None
+        if re.match(r"(?:a |one )?(?:question|call to action)(?: (?:at|to) the end)?$", x, re.I): e["lines"].append({"t": "Who do you know that needs one?" if e["kind"] == "post" else "Does that work for you?", "is": ""}); return done("add")
         if n := re.match(r"(?:a )?(?:thanks|thank you)$", x, re.I): e["lines"].append({"t": "Thank you.", "is": "thanks"}); return done("add")
         if (y := body(("" if re.match(r"(?:asking|to ask|about|thanking|apologi)", x, re.I) else "that ") + x, d["who"])): i = next((i for i, l in enumerate(e["lines"]) if l["is"] == "warm" and i), len(e["lines"])); e["lines"][i:i] = [l for l in y if l["is"] != "sorry"]; return done("add")
     return None
@@ -207,6 +209,7 @@ def change(d, s):
 ANSWERS = (
     ("no", r"\bnot interested\b|\bno thanks?\b|\bno thank you\b|stop (?:writing|emailing|texting)|\bunsubscribe\b|\bremove me\b", ["Understood, thank you for telling me.", "I will not write again."], "They said no. A short thank you, and that is the end of it."),
     ("haggle", r"(?:do (?:it|that|this)|\btake|go|settle|only (?:have|got|pay|spend)|\bbudget (?:is|of)|\boffer(?:ing)?)\b.{0,24}?\$? ?\d{2,4}\b", ["Thank you for being open about it.", "I can work with a smaller number if the site is smaller too: one page with what you do, your hours and a button to call.", "Is one page enough to start with?"], "They name their own number. Do not just say yes: take pages out, not dollars."),
+    ("dear", r"(?:too|so|very|pretty|kind of|bit) (?:expensive|much|high|pricey)|can(?:'?t|not) afford|over (?:my|our) budget", ["I understand.", "What were you hoping to spend?", "I can make it smaller, one page to start with, or there is a plan with nothing up front: {plan}."], "Too much means: too much for what they see. Ask for their number, then take pages out, not dollars."),
     ("price", r"expensive|too much|pric(?:e|ey|ing)|how much|\bcost|\bbudget|cheaper|discount|afford|\brates?\b|\bcharge\b", ["Good question.", "{price}", "If that is too much at once, there is also a plan with nothing up front: {plan}.", "Shall I send you what is included?"], "They ask about the price, so the price comes first, plainly."),
     ("have", r"already have|have (?:a |someone|somebody)|\bmy (?:nephew|cousin|friend|son|daughter)\b.*(?:site|does)|happy with", ["Good to hear.", "When you have a minute, open it on your phone and try to call yourself from it.", "If anything is slow or hard to find, tell me and I will say how I would fix it."], "They have one already. No argument, one useful thing."),
     ("later", r"\blater\b|think about|\bbusy\b|not (?:right )?now|next (?:week|month|year)|get back to you|let you know", ["No rush at all.", "When should I check back with you?"], "They want time. Give it, and get a day."),

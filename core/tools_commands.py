@@ -66,6 +66,10 @@ def change_last(ctx, tool, args, open=False):
         r = next((r for x in context.talk()["things"] if (r := context.record(x)) and r.get("status") in context.OVER), None) if args.get("due") or args.get("start") or args.get("when") else None
         if r: return tools.TOOLS["done_already"]["fn"](ctx, args.get("due") or args.get("start") or args["when"])                                  # finished in the meantime: it is offered again, never quietly redone (core/tools_voice.py)
         back(None, only=tool)
+        if tool == "task_add" and args.get("due") and args.get("title"):                                       # the lists were joined in between (pid): the task got a new revision, so nothing was taken back. The same task moves
+            from . import tools_core as K
+            x = K.when(args["due"]); t = next((t for t in store.find("task", status="open", title=args["title"]) if t.get("pid") and time.time() - t["made"] < 3600), None)
+            if x and t: t = store.put("task", {"due": x.astimezone().isoformat(timespec="seconds") if t.get("ring") else K.iso(x)}, id=t["id"], by="owner"); return {"say": f"Changed. {t['title']}: {K.plain(t['due'])}.", "task": t}
     with store.touching() as new: out = tools.call(tool, args, ctx["agent"], ctx["mission"], ctx["step"])
     store.meta("fixed", {"tool": tool, "ids": list({x[0] for x in new})})                                  # corrected twice ("no, Maya", "no, the other one"): only what this one made goes, the first stays away
     if not out["ok"]: raise Refused(out["say"], out["kind"], **{k: v for k, v in out.items() if k not in ("ok", "say", "kind")})
