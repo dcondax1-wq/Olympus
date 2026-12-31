@@ -5,7 +5,8 @@
     python3 tools/pocket_build.py [--check]      --check = say if the pack is older than the code (by content, so another machine's packer does not matter)"""
 import hashlib, io, json, pathlib, re, sys, urllib.request, zipfile
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent; OUT = ROOT / "tools/web_public/jarvis/pocket"; SKIP = re.compile(r"__pycache__|\.(?:md|swift|plist|sh|webp|woff2)$|web_leads|agency/(?:autopilot/.*(?:html|png|csv)|content|billing|demo|templates|calls|golive|makers|nightly/(?!proof|__init__)|redesign|upsells|roofing)")
+ROOT = pathlib.Path(__file__).resolve().parent.parent; OUT = ROOT / "tools/web_public/jarvis/pocket"; SKIP = re.compile(r"\.(?:md|swift|plist|sh|webp|woff2)$|agency/(?:autopilot/.*(?:html|png|csv)|content|billing|demo|templates|calls|golive|makers|nightly/(?!proof|__init__)|redesign|upsells|roofing)")
+NEVER = re.compile(r"__pycache__|web_leads")                            # not even when a NEEDS.txt asks for it: caches, and real businesses
 OURS = ("core", "agency", "friday", "connector")                       # never the bot's own engine: nothing on the phone can reach an order
 def wanted():
     """core, and every python file of the repo it really imports"""
@@ -20,8 +21,10 @@ def wanted():
             for c in [pre, *[(*pre, *n.split(".")) for n in names]] if m[4] is None else [tuple(n.split(".")) for n in names]:
                 for q in (ROOT.joinpath(*c).with_suffix(".py") if c else ROOT, *[ROOT.joinpath(*c[:i]) / "__init__.py" for i in range(1, len(c) + 1)]):
                     if q.is_file() and q not in seen and q.relative_to(ROOT).parts[0] in OURS: F.add(q); todo.append(q)
-    F |= {ROOT / l.strip() for f in ("core/NEEDS.txt", "agency/os/NEEDS.txt", "friday/NEEDS.txt") if (ROOT / f).is_file() for l in (ROOT / f).read_text().splitlines() if l.strip() and not l.startswith("#") and (ROOT / l.strip()).is_file()} | {p for p in (ROOT / "agency").glob("*.json") if "example" not in p.name}
-    return sorted(str(p.relative_to(ROOT)) for p in F if not SKIP.search(str(p.relative_to(ROOT))) and p.stat().st_size < 600_000)
+    F |= {p for p in (ROOT / "agency").glob("*.json") if "example" not in p.name}
+    asked = {ROOT / l.strip() for f in ("core/NEEDS.txt", "agency/os/NEEDS.txt", "friday/NEEDS.txt") if (ROOT / f).is_file() for l in (ROOT / f).read_text().splitlines() if l.strip() and not l.startswith("#") and (ROOT / l.strip()).is_file()}
+    F = {p for p in F if not SKIP.search(str(p.relative_to(ROOT)))} | asked                # a file asked for by name goes in whatever its kind (2026-12-31: "house party protocol" failed on the phone, its .md was listed and thrown away)
+    return sorted(str(p.relative_to(ROOT)) for p in F if not NEVER.search(str(p.relative_to(ROOT))) and p.stat().st_size < 600_000)
 
 
 LEADS = re.compile(r"^tools/web_public/agency/leads/|^data/board/")        # real businesses, his own notes: on his computer, never on the site
@@ -30,6 +33,7 @@ def public(L):
     import tempfile; sys.path.insert(0, str(ROOT)); from tools import site_privacy as P
     raw = {n: (ROOT / n).read_bytes() for n in L if not LEADS.search(n)}; ok = lambda n: n.startswith("core/adapters/samples/") or n in ("agency/os/sample.json", "agency/config.example.json")   # invented people, .example addresses, 555 numbers
     gone = [n for n in L if n not in raw]
+    for n in [n for n in raw if n.startswith("docs/")]: raw[n] = re.sub(rb"\$[\d][\d,.]*[kKmM]?", b"$...", raw[n])          # the pack is served with the site: a note carries no dollar figure of his
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
         for n, b in raw.items():
