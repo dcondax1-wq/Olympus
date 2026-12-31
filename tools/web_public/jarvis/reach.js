@@ -21,7 +21,7 @@
 
 import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=15';
 import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=11';
-import { createFacts, RAPID25 } from './reach-facts.js?v=7';
+import { createFacts, RAPID25 } from './reach-facts.js?v=8';
 import { canon, createKnow, fits as why } from './know.js?v=7';
 import { createThinker } from './think.js?v=4';
 /** does this reply have the kind of thing he asked for? true / false, for chain.js (every module's reply); why() says the reason in words */
