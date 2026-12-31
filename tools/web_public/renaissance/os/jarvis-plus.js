@@ -141,10 +141,11 @@ export function mount(room, OS) {
   const firstEar = import('../../jarvis/first.js?v=1').then((m) => m.createFirst({})).catch(() => null);          // loose talk put into the plain sentence he already knows; slang orders and secret numbers stop here
   J.ask = async (t, op) => {
     const T = await thread, F = await firstEar, E = await hearing, plainWords = !(op && ((op.images && op.images.length) || op.exact)); let r = null, t1 = t;
-    const said = t, f = plainWords && F ? await F.hear(t).catch(() => null) : null; if (f && f.to) t = t1 = f.to;
+    const said = t, f = plainWords && F ? await F.hear(t).catch(() => null) : null; if (f && f.to) t = t1 = f.to; if (f && f.undoFirst) await page('undo', op).catch(() => null);
     if (!plainWords) r = await ask(t, op);
+    else if (f && f.core) { r = await core(t); if (r.miss) r = await usual(t, op); else r = { ...tidy(r), private: true }; if (T) T.note(t, r); if (E) E.note(t, r); }
     else if (f && f.page) { r = await page(t, op); if (T) T.note(t, r); if (E) E.note(t, r); }          // what the page wrote down, the page takes back
-    else if (f && f.text) { r = f; if (T) T.note(t, r); if (E) { E.note(t, r); if (T && T.newest) T.newest(E.kind); } }
+    else if (f && f.text) { r = f; if (f.drop && OS.post) OS.post('fresh', {}).catch(() => {}); if (T) T.note(t, r); if (E) { E.note(t, r); if (T && T.newest) T.newest(E.kind); } }
     else {
       const no = !!(J.refuses && J.refuses(t)), e = E && !(f && f.plain) ? await E.hear(t).catch(() => null) : null, mine = e && (!no || /^add .* to my shopping list$/.test(e.to || '')) ? e : null;          // an order stays refused, whatever else it could mean; bread and milk are no payment
       if (mine && mine.to) { t1 = mine.to; r = await usual(t1, op); if (r) r = { ...r, asked: r.asked || t1 }; } else if (mine) { r = mine; if (T) T.note(t, r); } else r = await usual(t, op);

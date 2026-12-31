@@ -374,6 +374,7 @@ def told_day(ctx, id, ask):
     if ask == "long": w = round(n / 7); return {"say": ("That is today." if n == 0 else "That is tomorrow." if n == 1 else f"{n} days, until {on}." + (f" About {w} weeks." if n > 20 else "")) if n >= 0 else f"That was {-n} days ago.", "memory": m, "items": [m]}
     c, u = ask.split(); k = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3}.get(c) or int(c); a = d - dt.timedelta(days=k * {"day": 1, "week": 7, "month": 30}[u])
     if a < dt.date.today(): raise Refused(f"{store.nice(dt.datetime(a.year, a.month, a.day), '%A, %B %d')} is over already. Which day instead?", "bad_input")
+    name = re.sub(r"^(your|my) ", "", re.sub(r"\s+(?:is|are|was|will be)(?: on| in)?(?: the)? (?:" + "|".join(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec", "mon", "tue", "wed", "thu", "fri", "sat", "sun", r"\d"]) + r")\w*.*$", "", name, flags=re.I)); name = name[0].upper() + name[1:]          # "Sister Dana's birthday", not "... birthday is March 3rd"
     out = tools.call("task_add", {"title": name, "due": f"{a.isoformat()} at 9 am", "ring": "yes", "another": True}, ctx["agent"], ctx["mission"], ctx["step"])
     if not out["ok"]: raise Refused(out["say"], out["kind"])
     return {**out, "say": f"I remind you {store.nice(dt.datetime(a.year, a.month, a.day), '%A, %B %d')}, 9 AM: {name}."}

@@ -21,9 +21,11 @@ export function holiday(d) {
   if (w === 1) { if (m === 1 && k === 3) return 'Martin Luther King Day'; if (m === 2 && k === 3) return "Presidents' Day"; if (m === 5 && last) return 'Memorial Day'; if (m === 9 && k === 1) return 'Labor Day'; if (m === 10 && k === 2) return 'Columbus Day'; } return m === 11 && w === 4 && k === 4 ? 'Thanksgiving' : '';
 }
 
+const DESKY = /\b(?:m?nq|contracts?|micros?|positions?|trades?|stop|size|longs?|shorts?)\b/;
+
 export function createFirst(o = {}) {
   const now = o.now || Date.now, copyIt = o.copy || ((t) => Promise.race([globalThis.navigator.clipboard.writeText(t), new Promise((_, no) => setTimeout(no, 1200))]));
-  let turn = 0, topic = '', topicAt = 0, items = [], list = '', timers = [], draft = null, sum = null, rate = null, idea = '', change = 0, real = null, meta = 0, task = null, food = [], ev = '', steps = null, ask = null, level = '', offer = null, undone = '', by = '';
+  let plan = null, msgTo = '', prev = '', person = '', debtor = '', quote = '', every = '', turn = 0, topic = '', topicAt = 0, items = [], list = '', timers = [], draft = null, sum = null, rate = null, idea = '', change = 0, real = null, meta = 0, task = null, food = [], ev = '', steps = null, ask = null, level = '', offer = null, undone = '', by = '';
   const R = (text, intent, x) => ({ text, say: text.split('\n').filter(Boolean).slice(0, 2).join(' '), intent: 'f_' + (intent || 'say'), src: 'ear', from: 'This phone', links: [], private: true, ...(x || {}) }), to = (s, x) => ({ to: s, ...(x || {}) }), on = (x, n) => topic === x && turn - topicAt <= (n || 3), set = (x) => { topic = x; topicAt = turn; };
   const day = (t) => { const d = new Date(now()); d.setHours(12, 0, 0, 0); const m = new RegExp(`\\b${DAY}\\b`).exec(t); if (/\btomorrow\b/.test(t)) d.setDate(d.getDate() + 1); else if (m) d.setDate(d.getDate() + ((DAYS.indexOf(m[1]) - d.getDay() + 7) % 7)); return d; };
   const mine = (text, why) => { draft = { text, at: turn, own: true }; return R(`${why}\n\n${text}\n\nNot sent. You press send.`, 'draft', { say: `${why} ${text}`, copy: text }); };
@@ -46,6 +48,8 @@ export function createFirst(o = {}) {
       const v = +m[1] * +m[3]; rate = { v: +m[1], unit: m[2] }; sum = { v, at: turn }; set('sum'); return R(`${money(v)}${m[4] ? ` a ${m[4]}` : ''}, sir: ${m[3]} ${m[2]}${+m[3] === 1 ? '' : 's'} at ${money(+m[1])}.${m[4] === 'week' ? ` About ${money(v * 52 / 12)} a month.` : ''}`, 'sum', { say: `${money(v)}${m[4] ? ` a ${m[4]}` : ''}, sir.` });
     }
     if (sum && turn - sum.at <= 3) {
+      if ((m = /^(?:put|move|set|stash|save|keep)(?: like| about)? \$?(\d+(?:\.\d+)?)(?: dollars| bucks)?(?: (?:of|from) (?:it|that|this|the money))?(?: (?:away|aside|back|in savings|into savings|for savings|for taxes|for bills))$/.exec(t))) { const v = sum.v - +m[1]; sum = { v, at: turn, base: sum.v }; return R(`${money(+m[1])} aside, ${money(v)} left to use, sir. That is only the plan: you move the money yourself.`, 'sum', { drop: true }); }
+      if (sum.base && /^(?:whats|what is|how much is|how much do i have) left(?: over| of it| now)?$|^(?:and )?the rest$/.test(t)) { sum.at = turn; return R(`${money(sum.v)}, sir.`, 'sum'); }
       if ((m = /^(?:minus|less|take (?:away|off|out)|subtract|knock off|after|and|with)? ?(\d+(?:\.\d+)?) ?(?:%|percent)(?: (?:off|gone|less))?(?: (?:for|in|of|to) (?:the )?(.+))?$/.exec(t))) { const cut = sum.v * m[1] / 100, v = sum.v - cut; if (rate) rate = { ...rate, net: (rate.net || rate.v) * (1 - m[1] / 100) }; sum = { v, at: turn }; return R(`${money(cut)}${m[2] ? ` for ${m[2]}` : ' away'}, ${money(v)} left, sir.`, 'sum'); }
       if ((m = /^(plus|add|minus|less|subtract|times|multiplied by|divided by|split by|over) \$?(\d+(?:\.\d+)?)(?: (?:dollars|bucks|more))?$/.exec(t))) { const n = +m[2], v = /plus|add/.test(m[1]) ? sum.v + n : /minus|less|sub/.test(m[1]) ? sum.v - n : /times|multi/.test(m[1]) ? sum.v * n : n ? sum.v / n : NaN; if (Number.isFinite(v)) { sum = { v, at: turn }; return R(`${money(v)}, sir.`, 'sum'); } }
     }
@@ -73,6 +77,20 @@ export function createFirst(o = {}) {
     if (change === turn - 1 && /^(?:did|do) you (?:get|catch|save|write|add|set|note|hear|have) (?:that|it|this)(?: down| up)?$|^(?:is|was) (?:it|that) (?:set|saved|on|added|written down|done)$/.test(t)) return R(`Yes, sir. ${undone ? `It is down: ${undone}.` : 'It is down.'} Say "undo that" if it is wrong.`, 'yes');
     if (/^what can (?:i|you) undo$/.test(t)) return R(change && undone ? `The last thing here was: ${undone}. Say "undo that" and it goes back.` : 'Nothing from this talk, sir. What I write down, set or tick off can be taken back with "undo that".', 'undo');
 
+    /* ---- people: call, text, who owes whom */
+    if (msgTo) { msgTo = ''; if ((m = /^(?:just |ok |and )*(?:say|tell (?:her|him|them)|write|that)(?: that)?[:,]? (.{2,200})$/i.exec(raw)) && !/\b(?:nothing|never ?mind)\b/i.test(m[1])) return to(m[1], { core: true }); }
+    /* an appointment the page wrote down: another hour or day = the old one taken back, the new one put in */
+    if (plan && turn - plan.at <= 4 && (m = new RegExp(`^(?:move|make|change|push|set|put|switch) (?:it|that|this)(?: back| up| over)? ?(?:to |for |at |on )*(?:(\\d{1,2}(?::\\d\\d)?) ?(am|pm)?|${DAY}|(tomorrow))(?: (?:at )?(\\d{1,2}(?::\\d\\d)?) ?(am|pm)?)?(?: instead)?$`).exec(t))) {
+      const h = m[1] || m[5], half = m[2] || m[6], d = m[3] || m[4]; let q2 = plan.q; const TM = /\b(at )?(\d{1,2}(?::\d\d)?) ?(am|pm)?(?!\S)(?!.*\b\d{1,2}(?::\d\d)? ?(?:am|pm)?\b)/i;
+      if (h && TM.test(q2)) q2 = q2.replace(TM, (_, a, x, y) => `${a || 'at '}${h}${half || y ? ` ${half || y}` : ''}`); if (d) q2 = new RegExp(`\\b${DAY}|\\btomorrow\\b|\\btoday\\b`, 'i').test(q2) ? q2.replace(new RegExp(`\\b(?:(?:next|this) )?(?:${DAY}|tomorrow|today)\\b`, 'i'), d) : `${q2} ${d}`;
+      if (q2 !== plan.q) { plan = null; return to(q2, { undoFirst: true }); } }
+    if (person && (m = /^(?:no,? |actually,? |ok,? )*(text|message|email) (?:her|him|them)(?: instead| then)?$/i.exec(raw.replace(/[.!]+$/, '')))) return to(`${m[1].toLowerCase()} my ${person}`);
+    if (person && (m = /^(?:just |ok |and )*(?:text|message|tell|say to) (?:her|him|them) (?:that )?(.{3,200})$/i.exec(raw)) && !/^(?:my|the)\b/i.test(m[1])) return to(`text my ${person}: ${m[1]}`);
+    if ((m = /^(?:please |jarvis,? |hey )*(?:remember|note|write down)(?: that)?[:,]? (.+\bowes? .+)$/i.exec(raw))) return to(m[1].replace(/\bbucks\b/i, 'dollars'));
+    if (debtor && /^(?:he|she|they|it was)(?: just| already| finally)? (?:paid|gave)(?: me| it| back)*(?: (?:back|today|now|the money))*$/.test(t)) return to(`${debtor} paid me back`);
+    if (quote && /^(?:write|text|send|use|draft|copy) (?:that|it|this|that one)(?: down| to (?:her|him|them))?$/.test(t)) { const x = quote; quote = ''; return mine(x, 'Here it is.'); }
+    if (every && /^(?:delete|stop|cancel|remove|drop|turn off|end) (?:the |that )?(?:\w+ )?(?:one|reminder|that|it)$/.test(t) && change && by === 'core') { const x = every; every = ''; return to(`stop reminding me to ${x}`); }
+
     /* ---- the text on the table */
     if (draft && turn - draft.at <= 4) { const x = words(t, raw); if (x && x.clip) { let ok = false; try { await copyIt(x.clip); ok = true; } catch (e) { /* the button under the text */ } draft.at = turn; return R(ok ? 'Copied, sir. Paste it where you want it.' : 'This page may not touch the clipboard by voice. Tap Copy under the text.', 'copied', { copy: x.clip }); } if (x) return x; }
 
@@ -81,6 +99,9 @@ export function createFirst(o = {}) {
     if (items.length && (m = /^(?:never ?mind|forget|scratch|skip|drop|lose|no|not|cancel|take off|remove|(?:i |we )?(?:dont|do not) need)(?: about)? (.{2,40}?)(?: (?:actually|after all|anymore|too|either|off))?$/.exec(low(raw).replace(/^(?:(?:oh|and|ok|actually|wait|so|jarvis) )+/, ''))) && has(m[1])) return to(`take ${has(m[1])} off my ${L} list`);
     if (items.length && (m = /^(?:(?:i|we|ive|weve|already|just) )*(?:got|have|bought|grabbed|picked up|found)(?: already)? (.{2,40}?)(?: (?:already|now|today))?$/.exec(t)) && has(m[1])) return to(`take ${has(m[1])} off my ${L} list`);
     if (/\bwhat (?:do|did|am|was|should) (?:i|we) (?:still )?(?:need|have to (?:get|buy)|getting|buying|supposed to (?:get|buy)|get|buy)\b.*\b(?:store|shop|market|supermarket|grocer\w*|walmart|target|costco)\b/.test(t)) return to('read me my shopping list');
+
+    if ((m = /^(?:please |and |also )*(?:put|add|throw|stick|write) (.{2,60}?) (?:on|to|in) (?:there|it|that)$/.exec(low(raw))) && !DESKY.test(m[1])) return to(`add ${m[1]} to my ${L} list`);
+    if (/^(?:on |to )?(?:the |my )?(?:shopping|grocery) list(?: i mean(?:t)?)?$/.test(t) && list === 'shopping' && on('list', 2)) return R('That is where it went, sir.', 'there');
 
     /* ---- timers */
     if ((on('timer', 6) || /\btimer\b/.test(t)) && (m = new RegExp(`^(?:(?:and|also|plus|set|start|give me|add) )*(?:another|one|one more|a second)(?: one| timer)? (?:for|of) ${W} ?(minutes?|mins?|hours?|seconds?)(?: for (?:the |my )?(.{2,24}))?$`).exec(low(raw)))) return to(`start a ${num(m[1])} ${m[2].replace(/s$/, '')} timer${m[3] ? ` for ${m[3]}` : ''}`);
@@ -95,9 +116,13 @@ export function createFirst(o = {}) {
     if ((m = /^(?:please |jarvis,? |hey |ok |and )*(?:note to self|quick note|new note|make a (?:quick )?note|take a note|jot (?:this |that )?down|write (?:this |that )?down)\s*[:,-]*\s*(?:that |to )?(.{3,300})$/i.exec(raw))) return to(`add a note: ${m[1]}`);
     if (/^(?:what are|whats in|read|show|tell|give|list|check|see)(?: me)?(?: all)?(?: (?:of|the))* ?my notes$|^any notes$|^my notes$/.test(t)) return to('read me my notes');
     if ((m = /^(?:remember |note |fyi |btw )*(?:that )?(?:i |we )?(?:just )?parked (?:the car |my car )?(.{3,80})$/i.exec(raw)) || (m = /^(?:remember |note |fyi |btw )*(?:that )?(?:my|the|our) car(?: is|'s) (?:parked )?((?:on|in|at|by|near|behind|next)\b.{3,80})$/i.exec(raw))) return to(`I put my car ${m[1].replace(/[.!]+$/, '')}`);
+    if ((m = /^(?:please |jarvis,? |remember |note |fyi )*(?:that )?(?:i (?:put|left|keep|hid) )?my ((?:[\w']+ ){0,2}(?:password|passport|pin|keys?|card|wallet|papers?|charger|glasses|license|ticket)) (?:is |are )?((?:in|on|under|behind|at|by|near|inside|next to)\b.{3,80})$/i.exec(raw)) && !/\d{3,}/.test(raw)) return to(`I put my ${m[1]} ${m[2].replace(/[.!]+$/, '')}`, { core: true });          // where the paper lies, never what is on it
     if (/^where (?:did (?:i|we) (?:park|leave the car|put the car)|(?:is|s) (?:my|the|our) car(?: parked)?|am i parked)(?: again)?$/.test(t.replace(/^wheres/, 'where s'))) return to('where is my car');
 
     /* ---- his day */
+    if ((m = /\b(?:at|by|be there(?: at)?|start(?:s)?(?: at)?|in) (\d{1,2})(?::?(\d\d))? ?(am|pm)?\b.*\bwhat time (?:should|do) i (?:have to |need to )?(?:wake up|get up|set (?:my|the) alarm)\b/.exec(low(raw).replace(/ (\d{1,2}) (\d\d)\b/, ' $1:$2'))) && (m[3] || +m[1] < 13)) { const h = (+m[1] % 12) + (m[3] === 'pm' || (!m[3] && +m[1] < 5) ? 12 : 0), x = ((h * 60 + +(m[2] || 0)) - 90 + 1440) % 1440, c = (y) => `${Math.floor(y / 60) % 12 || 12}:${String(y % 60).padStart(2, '0')} ${y >= 720 ? 'PM' : 'AM'}`; const w = (/\b(?:tomorrow|(?:sun|mon|tues|wednes|thurs|fri|satur)day)\b/.exec(t0) || [''])[0], line = `wake me up ${w ? w + ' ' : ''}at ${c(x)}`; offer = { at: turn, set: line, to: line }; return R(`${c(x)}, sir: an hour and a half to wash, eat and get there. For eight hours of sleep, lights out at ${c((x - 480 + 1440) % 1440)}. Say "set it", or give me another time.`, 'wake'); }
+    if (off && off.set && turn - off.at === 1 && /^(?:set|do) (?:it|that)$|^set (?:the |an )?alarm$/.test(t)) return to(off.set);
+    if (/^(?:who|when) am i meeting\b|^any meetings\b|^what meetings\b/.test(t) && !/\btoday|tomorrow\b/.test(t)) return to("what's my week");
     if (/\bon my plate\b/.test(t)) return to('what do I have to do today');
     if ((m = new RegExp(`^(?:what do i have|what have i got|whats|anything|do i have anything)(?: (?:going on|happening|planned|on|for|this|next))* ${DAY}$`).exec(t)) && !/\bopen\b/.test(t)) return to(`what's my day ${m[1]}`);
     if (task && turn - task.at <= 3 && (m = /^(?:can|could|will) (?:it|that|this|they)(?: all)? wait(?: (?:til|till|until|for) (.+))?$/.exec(t))) return R(task.today ? `Not that one, sir: "${task.name}" is due today. The rest can wait${m[1] ? ` for ${m[1]}` : ''}.` : `It can, sir.${m[1] ? ` Say "remind me ${m[1]}" and I bring it back then.` : ''}`, 'wait');
@@ -109,6 +134,10 @@ export function createFirst(o = {}) {
     if (ev && (m = /^what (?:should|do|shall) i (bring|wear|say|ask|take|pack|do)\b/.exec(t)) && turn - topicAt <= 5) return R(m[1] === 'wear' ? 'One step smarter than they dress every day, sir, and clean shoes. Lay it out tonight.' : m[1] === 'ask' ? 'Three, sir: What does a good first month look like? What made the last person good at it? When will I hear from you?' : 'Two copies of your resume, your ID, a pen, and three questions for them. Know the address and one name. Be there ten minutes early, phone off.', 'interview');
 
     /* ---- accounts and the pause */
+    if (/\b(?:just |only )?(?:sitting there|sitting around|doing nothing|sleeping|sits there)\b/.test(t) && /\b(?:it|its|bot|bots|they|theyre)\b/.test(t)) return R('By your own word, sir: trading is off. The only thing it still does is the one small trade a week that keeps the accounts open, and for that the PC has to be on.', 'idle');
+    if (/^is (?:that|it|this) (?:a problem|bad|ok|okay|a risk|dangerous)$/.test(t) && /\btrade/.test(prev)) return to('when do my accounts need a trade');
+    if (/^(?:which|what) (?:ones?|of (?:those|them)) (?:are|is|do i have|have i got) ?(?:mine|i)?$/.test(t) && /\b(?:eval|funded|account)/.test(prev)) return to('how are my accounts');
+    if (/^what if (?:i|we|the bot) (?:trade|traded|risk|risked|go|went)s? (?:twice|double|2x|3x|two times|three times) (?:as big|the size|as much|bigger|the risk)$|^what if (?:i|we) double (?:the )?(?:size|risk)$/.test(t)) return R('Then every bad day costs twice as much, sir, and the room does not grow with it. The goal comes closer faster and so does the floor, and touching the floor once ends the account. Nothing changes unless you say so to Claude.', 'double');
     if (/^(?:show me|whats|what are|give me|read me|tell me|check|pull up) (?:all )?(?:my|the) numbers$/.test(t)) return to('how are my accounts');
     if (on('acct', 3) && /^(?:just|only) (?:the )?(?:funded(?: one| account)?|atlas)$/.test(low(raw))) return to('how is ATLAS doing');
     if ((on('acct', 4) || on('payout', 3)) && /^(?:(?:show|draw|give) (?:me )?(?:it|that|this) )?(?:as|in) (?:a )?(?:picture|chart|graph|drawing)$|^(?:draw|picture|chart) (?:it|that|this)$/.test(t)) return to('how much room does ATLAS have');
@@ -120,6 +149,9 @@ export function createFirst(o = {}) {
     if ((m = /\b(?:tell|let|ping|alert|notify|warn|text|call) me (?:know )?(?:when|if|once|as soon as)\b.*\b(?:it|nq|es|price|nasdaq|market|there|hits?|reach\w*|cross\w*|touch\w*)\b/.exec(t)) && (/\b(?:nq|es|nasdaq|price)\b/.test(t) || (level && /\b(?:there|gets|hits|reaches)\b/.test(t)))) { const n = (/\b(\d{4,6}(?:\.\d+)?)\b/.exec(t) || [])[1] || level; return R(`I will not place anything, but watching a price is fair, sir. No live price reaches this phone, so let TradingView do it: open NQ1!, add an alert${n ? ` at ${Number(n).toLocaleString('en-US')}` : ''}, and it pings you.`, 'alert'); }
 
     /* ---- work and money */
+    if (/\b(?:find|show|give|get|help) me (?:a |some |any |another )?(?:way|ways|idea|ideas)?.*\b(?:make|earn|get|bring in)\b.*\b(?:\$?\d+|money|cash|bucks|dollars|extra)\b/.test(t) || /^how (?:can|do|could) i (?:make|earn|get) (?:an extra |another |some )?(?:\$?\d+|money|cash)\b.*\b(?:this|by|today|tonight|tomorrow|week|fast|quick\w*)\b/.test(t)) { set('work'); return to("let's make some money"); }
+    if (on('work', 5) && /^(?:that|this|it) (?:sounds|is|looks|seems) (?:really |so |too |kind of )?(?:hard|scary|a lot|difficult|annoying|boring|impossible)$/.test(t)) { topicAt = turn; return R('It is fifteen minutes, sir, and the worst that can happen is no answer. Start with one page: open it on your phone and look for one thing that is wrong. What is its name?', 'push'); }
+    if (on('work', 6) && /^(?:whats|what is|give me)(?: the| my)? (?:step one|first step|next step)$/.test(t)) return R('Open the page of one business you know, on your phone. Look for one real fault: slow, hard to read, no prices, no way to call. Tell me the name and the fault, and I write the email.', 'step1');
     if (/^(?:(?:ok|alright|so|come on|time to|ready to|im ready to|i want to|lets|let us) )*(?:work|get to work|get going|get started|grind|hustle|lock in|get it done|get this done)(?: (?:now|today|tonight|then|on something))*$/.test(low(raw)) && !/^(?:work|get going)$/.test(low(raw))) return to('lock in');
     if ((on('work', 6) || on('sale', 6)) && /^(?:something|anything) (?:with|for|about|on|from) (?:the |my )?agency$/.test(low(raw))) return to("what's my next step for the agency");
     if (/^(?:give me|whats|what is|tell me|write) (?:the |my |a )?(?:first|opening) (?:line|sentence|words?)(?: to (?:write|say|send))?$/.test(t)) return to('what do I write in the first email');
@@ -145,6 +177,9 @@ export function createFirst(o = {}) {
     if (/^my (?:bank )?(?:balance|account) (?:is|has|says) \$?\d/.test(t) || /^i (?:only )?have \$?\d+ (?:dollars |bucks )?(?:left|to my name|in the bank)\b/.test(t)) { offer = { at: turn, to: "let's make some money" }; return R('Thank you for the honest number, sir. It stays here. Nothing new goes out this week, and we work on what comes in. Say go and I give you the first step.', 'balance'); }
 
     /* ---- small things */
+    if ((m = /^count down from (\d{1,2})$/.exec(t)) && +m[1] > 1 && +m[1] <= 20) return R(`${Array.from({ length: +m[1] }, (_, i) => +m[1] - i).join('... ')}.`, 'count');
+    if (/^prove it$/.test(t)) return R('Gladly, sir. Ask me how much room the 50K has, or say "remind me at 5 to call the bank" and then "make it 6". I will wait.', 'prove');
+    if (/^is (?:that|it) (?:good|a lot|enough|normal)$/.test(t) && !/\b(?:trade|payout|account)/.test(prev)) return R('Compared with what you need, sir? Give me your number for the month and I hold it against that.', 'compare');
     if (/^whats? (?:is )?a (?:stop loss|stop)$|^what is a stop loss$/.test(t)) return to('what does stop loss mean', { plain: true });
     if (/^(?:make )?(?:the |my )?(?:text|letters?|words|font|writing) (?:size )?(?:bigger|larger|smaller)$|^(?:bigger|larger|smaller) (?:text|letters?|font|words)$|^(?:increase|decrease) (?:the )?(?:text|font)(?: size)?$/.test(t)) return R('That is the phone\'s own setting, sir: Settings, Display & Brightness, Text Size. Or pinch the page.', 'size');
     const s = sums(t); if (s) return s;
@@ -167,7 +202,10 @@ export function createFirst(o = {}) {
   const yes = (r) => !!(r && r.intent === 'act_confirm' && SAFE.test(r.text || '') && !/\b(?:delete|remove|send|pay|clear|\d+ (?:tasks|events|notes))\b/i.test((r.text || '').replace(/"[^"]*"/g, '')));
 
   function note(q, r) {
-    if (!r || !r.text) return; const x = String(r.text), I = String(r.intent || ''), t = low(q); let m;
+    if (!r || !r.text) return; const x = String(r.text), I = String(r.intent || ''), t = low(q); let m; prev = t; if ((m = /^What should it say to ((?:my )?[\w ]{2,24})\?/.exec(x))) msgTo = m[1]; if (I === 'act_done' && /^Done\. [^\n]+: (?:\w+ )?\w+(?: \d+)? at \d/.test(x)) plan = { q: flat((r.asked && !/^(?:yes|undo)/i.test(r.asked)) ? r.asked : q), at: turn };
+    if ((m = /\b(?:call|text|message|email|dial|ring) my (\w+)\b/.exec(t))) person = m[1]; if ((m = /^Written down: ([A-Z][\w ]{1,24}?) owes you\b/.exec(x))) debtor = m[1];
+    if ((m = /^(?:You could say|Say|Write|You could write)[^:\n]{0,30}: "([^"]{15,400})"/.exec(x))) quote = m[1]; if ((m = /^I remind you to (.+?): every /.exec(x))) { every = m[1]; change = turn; by = 'core'; undone = m[1]; }
+    if ((m = /^Good\. From whom did you get \$?(\d[\d,]*)/.exec(x))) sum = { v: +m[1].replace(/,/g, ''), at: turn }; if ((m = /^([\d,.]+), sir: ([\d,.]+) times 0?\.\d+/.exec(x))) { const a = +m[2].replace(/,/g, ''), b = +m[1].replace(/,/g, ''); sum = { v: a - b, at: turn, base: a }; }
     if ((m = /\b(\d{5}(?:\.\d+)?)\b/.exec(t)) && /^(?:refuse|x_z_order|z_order|n_hands)/.test(I)) level = m[1];
     if ((m = /^(On|Off) your ([\w ]+?) list: ([^\n]+?)\. (?:\d+ things? on it|Nothing left)/.exec(x))) { list = m[2].toLowerCase(); const N = m[3].toLowerCase().split(/, /).map((y) => y.replace(/^(?:a|an|some|the) /, '')); items = m[1] === 'On' ? [...new Set([...items, ...N])] : items.filter((i) => !N.includes(i)); if (list !== 'ideas') set('list'); change = turn; by = 'core'; undone = `${N.join(', ')} ${m[1].toLowerCase()} your ${list} list`; }
     else if ((m = /^Your ([\w ]+?) list: ([^\n]+)\.$/.exec(x))) { list = m[1].toLowerCase(); items = m[2].toLowerCase().split(/, /); set('list'); }
@@ -184,7 +222,7 @@ export function createFirst(o = {}) {
     const N = x.split('\n').filter((y) => /^\d+\. /.test(y)).map((y) => y.replace(/^\d+\. /, '')); if (N.length && I !== 'ear_food' && I !== 'work') steps = { L: N, i: -1, at: turn };
     if (/^(?:Say slower|Slower it is|Faster it is|Louder|Quieter)/.test(x) || /\b(?:read that again|say that again|repeat)\b/.test(t)) meta = turn; else if (!/^(?:no_answer|thanks|h_|s_|f_)/.test(I) && x.length > 30) { real = x; }
   }
-  function fresh() { turn = 1; topic = ''; topicAt = 0; items = []; list = ''; timers = []; draft = sum = rate = real = task = steps = ask = offer = null; idea = ''; change = 0; meta = 0; food = []; ev = ''; level = ''; undone = ''; by = ''; }
+  function fresh() { plan = null; msgTo = prev = ''; person = debtor = quote = every = ''; turn = 1; topic = ''; topicAt = 0; items = []; list = ''; timers = []; draft = sum = rate = real = task = steps = ask = offer = null; idea = ''; change = 0; meta = 0; food = []; ev = ''; level = ''; undone = ''; by = ''; }
   return { hear, note, yes, fresh };
 }
 export default createFirst;
