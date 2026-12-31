@@ -86,7 +86,7 @@ function on(type, d) {
   else if (type === 'ramble') ramble(d);
   else if (type === 'score') score(d);
   else if (type === 'reading') { stT.textContent = d.on ? 'Reading on this phone only' : WORD[now] || ''; }
-  else if (type === 'line') { if (d.why === 'line') say(d.text); else meT.textContent = d.text; }
+  else if (type === 'line') { if (d.why === 'line' || d.why === 'voice') say(d.text); else meT.textContent = d.text; }
   else if (type === 'back') say('');
   else if (type === 'bad') { say(d.text); if (d.resume) addEventListener('pointerdown', () => { talk.resume(); say(''); }, { once: true }); }
   else if (type === 'turn') { if (window.JTALKS) window.JTALKS.add({ q: d.q, a: d.a, from: 'Our talk' }); }

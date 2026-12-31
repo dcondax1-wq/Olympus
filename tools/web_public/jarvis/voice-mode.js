@@ -15,7 +15,7 @@
 // iPhone rules kept here: everything starts inside a tap; ONE audio session ('play-and-record': speaker, not earpiece, and the ring switch does not mute it),
 // given back at the end; a phone call, Siri or another app = everything stops and lets go of the mic, and the next tap goes on. opts.loud: the mic is closed
 // while he speaks ('playback', full volume; then cutting in is by tap), for an iPhone that plays him too quietly.
-import { settings, fullVoice, set as setVoice, allSentences, VOICES } from './say.js';
+import { settings, fullVoice, set as setVoice, allSentences, tune, VOICES } from './say.js';
 export const isIOS = (ua, touchPts) => /iPad|iPhone|iPod/.test(String(ua || '')) || (/Macintosh/.test(String(ua || '')) && (touchPts || 0) > 1);
 const safe = (f, d) => { try { return f(); } catch (_) { return d; } };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -27,12 +27,15 @@ export const isHush = (t) => /^(stop|wait|hold on|hang on|quiet|be quiet|shush|s
 export function voiceCommand(text) {
   const t = bare(text).replace(/\b(can you|could you|would you|now|for me)\b/g, ' ').replace(/\s+/g, ' ').trim(); let m;
   if (/^(go on|continue|keep going|carry on|resume|finish( that| it)?|keep talking)$/.test(t)) return { do: 'goon' };
-  if ((m = /^(?:say (?:that|it) (?:again|once more)|repeat(?: that| it)?|come again|pardon(?: me)?|what did you (?:just )?say|(?:one|once) more(?: time)?|again)(?: (slower|slowly|more slowly))?$/.exec(t))) return { do: 'repeat', slow: !!m[1] };
+  if ((m = /^(?:say (?:that|it) (?:again|once more)|repeat(?: that| it)?|come again|pardon(?: me)?|(?:what did you (?:just )?say|what was that)(?: again)?|(?:say|repeat|read) (?:that|it|your last answer|the last answer|the answer|what you (?:just )?said)(?: (?:again|once more|(?:one|once) more time|back))?(?: to me)?|i (?:didnt|did not) (?:catch|hear|get) (?:that|it|you)|(?:one|once) more(?: time)?|again)(?: (slower|slowly|more slowly))?$/.exec(t))) return { do: 'repeat', slow: !!m[1] };
   const READ = '(?:(?:speak|talk|go|read(?: (?:it|that|this|(?:me )?(?:the|my) \\w+))?) )?(?:a (?:bit|little) )?';
   if (new RegExp('^' + READ + '(slower|more slowly|slow down)( a (bit|little))?$|^(you re|youre|thats|you are) too fast$').test(t)) return { do: 'speed', by: -0.12 };
   if (new RegExp('^' + READ + '(faster|quicker|more quickly|speed up)( a (bit|little))?$|^(you re|youre|thats|you are) too slow$').test(t)) return { do: 'speed', by: 0.12 };
-  if (/^(whisper|(start )?whispering|(speak|talk) (quietly|softly|quieter|in a whisper)|(be )?quieter|keep it down|whisper mode( on)?)$/.test(t)) return { do: 'soft', on: true };
-  if (/^(stop whispering|(use )?(your )?normal voice|(speak|talk) (up|normally|louder)|louder|whisper mode off|no whisper(ing)?)$/.test(t)) return { do: 'soft', on: false };
+  const BIT = '(?: (?:a (?:bit|little)|please|more))*', SAY = '(?:(?:speak|talk|be|make it|a (?:bit|little)|even|still|much) )*';
+  if (new RegExp(`^${SAY}louder${BIT}$|^(?:speak|talk) up${BIT}$|^(?:turn )?(?:the |your )?(?:volume|voice) up$|^turn up (?:the |your )?(?:volume|voice)$|^(?:raise|increase) (?:the |your )?(?:volume|voice)$|^(?:you re|youre|you are|thats) too (?:quiet|soft|low)$|^i (?:cant|cannot|can barely|can hardly) hear you$`).test(t)) return { do: 'soft', on: false, by: 1 };
+  if (new RegExp(`^${SAY}(?:quieter|softer)${BIT}$|^(?:turn )?(?:the |your )?(?:volume|voice) down$|^turn down (?:the |your )?(?:volume|voice)$|^(?:lower|decrease) (?:the |your )?(?:volume|voice)$|^(?:you re|youre|you are|thats) too loud$|^not so loud$`).test(t)) return { do: 'soft', on: true, by: -1 };
+  if (/^(whisper|(start )?whispering|(speak|talk) (quietly|softly|in a whisper)|keep it down|whisper mode( on)?)$/.test(t)) return { do: 'soft', on: true };
+  if (/^(stop whispering|(use )?(your )?normal voice|(speak|talk) normally|whisper mode off|no whisper(ing)?)$/.test(t)) return { do: 'soft', on: false };
   if ((m = /^(?:(?:use|switch to|change to|be|give me|i want|(?:speak|talk) (?:as|like)|change (?:your|the) voice to) )(\w+?)s?( voice)?$/.exec(t)) && VOICES[m[1]]) return { do: 'voice', to: m[1] };
   if (/^((change|switch)( (your|the))? voice|(use )?(a )?(different|another|next) voice)$/.test(t)) return { do: 'voice', to: '' };
   if (/^(pause( (it|that|the (reading|briefing)))?|hold that)$/.test(t)) return { do: 'pause' };
@@ -46,6 +49,8 @@ export function voiceCommand(text) {
   if ((m = /^(?:read|play|say) (?:this|it|that|the \w+) (?:through|on|with|over) (?:my |the )?(headset|headphones|earbuds|airpods|speakers?|phone|computer|laptop)$/.exec(t))) return { do: 'out', to: m[1] };
   return '';
 }
+/** the same for any other road (a typed line, an answer engine): "louder" -> done, and the line that says so. '' = not about that */
+export function tuneBy(text) { const c = voiceCommand(text); return c && (c.do === 'speed' || c.do === 'soft') ? tune(c) : ''; }
 /** his own voice coming back through the mic: nearly all the words heard are words just spoken */
 export function isEcho(heard, spoken) {
   const h = bare(heard).split(' ').filter(Boolean), s = ' ' + bare(spoken) + ' ';
@@ -195,8 +200,7 @@ export function createConversation(deps) {
     const slower = (by) => setVoice({ speed: Math.round((v.speed + by) * 100) / 100 });
     if (c.do === 'repeat') { if (!lastSaid) { think(text, { text: "I haven't said anything yet." }); return true; } if (c.slow) slower(-0.12); think(text, lastSaid); return true; }
     const then = (line) => think(text, rest ? { text: line + ' ' + rest.text, private: rest.private } : { text: line });       // cut in mid-answer: he goes on with it in the new way
-    if (c.do === 'speed') { slower(c.by); then(c.by < 0 ? 'Slower it is.' : 'A little faster.'); return true; }
-    if (c.do === 'soft') { setVoice({ vol: c.on ? 0.4 : 1 }); then(c.on ? "I'll keep it down." : 'Back to my normal voice.'); return true; }
+    if (c.do === 'speed' || c.do === 'soft') { then(tune(c)); return true; }
     const all = Object.keys(VOICES); setVoice({ voice: c.to || all[(all.indexOf(v.voice) + 1) % all.length] }); then('This is my voice now.'); return true;
   }
   async function bye() {

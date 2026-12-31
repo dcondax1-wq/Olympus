@@ -148,7 +148,7 @@ export function ear() {
 export function createLive(D) {
   let L = null, gen = 0, state = 'off', mode = 'talk', handle = '', model = '', opening = false, retry = 0, goT = 0, moving = false;
   let you = null, me = null, lastMe = '', busy = false, hush = false, quiet = false, cutAt = -1e9, voiceAt = -1e9, voiceOver = -1e9, soundAt = -1e9, firstAt = 0, ducked = 0, settleT = 0, thinkT = 0;
-  let genOver = false, cutText = '', cutLeft = 0, noiseT = 0, noises = 0, noisy = false, heardAt = -1e9; let muted = false, sentAt = 0, aliveT = 0, muteAt = 0, parked = false, frameAt = -1e9, hold = [], held = 0, notes = [], E = ear(); const calls = new Map(), thread = [];
+  let saidOf = null, tape = [], again_ = false; let genOver = false, cutText = '', cutLeft = 0, noiseT = 0, noises = 0, noisy = false, heardAt = -1e9; let muted = false, sentAt = 0, aliveT = 0, muteAt = 0, parked = false, frameAt = -1e9, hold = [], held = 0, notes = [], E = ear(); const calls = new Map(), thread = [];
   const emit = (type, d) => { try { D.on(type, d || {}); } catch (e) { /* the page's own business */ } };
   const set = (s) => { if (s === state) return; state = s; D.cancel(thinkT); if (s === 'thinking') thinkT = D.later(wonder, T.think); emit('state', { state: s }); };
   const wonder = () => { if (state !== 'thinking') return; if (calls.size) { thinkT = D.later(wonder, T.think); return; } busy = false; set('listening'); };          // Google chose to say nothing: back to listening
@@ -159,20 +159,20 @@ export function createLive(D) {
   /* ---- his turn and JARVIS's turn */
   const remember = (who, text) => { const t = String(text || '').trim(); if (!t) return null; const x = { who, text: t.slice(0, 600) }; thread.push(x); while (thread.length > 24) thread.shift(); return x; };
   function closeYou() { if (!you || you.done) return; you.done = true; you.shut = D.now(); emit('words', { who: 'you', text: you.text.trim(), done: true }); you.kept = remember('you', you.text); }
-  function closeMe(cut) { if (!me) return; const x = me; me = null; lastMe = x.text.trim(); if (lastMe) { emit('words', { who: 'jarvis', text: lastMe, done: true, cut: !!cut }); remember('jarvis', lastMe); } }
+  function closeMe(cut) { if (!me) return; const x = me; me = null; lastMe = x.text.trim(); if (lastMe) { emit('words', { who: 'jarvis', text: lastMe, done: true, cut: !!cut }); remember('jarvis', lastMe); if (x.pcm.length && !hush) { tape.push({ at: x.at, text: lastMe, pcm: x.pcm, you: x.you }); while (tape.length > 3) tape.shift(); } } }
   function hear(text, sure) {
     if (!text) return; heardAt = D.now();            // Google's words for him may arrive after JARVIS already started to answer: then they still belong to the question
-    if (!you || D.now() - you.last > 4000 || (you.done && (voiceAt > you.shut || D.now() - you.last > (me ? 3000 : 1500)))) { you = { text: '', maybe: '', at: D.now(), last: 0, done: false, over: playing() || D.now() - soundAt < 500 }; }
-    you.last = D.now(); if (sure) { you.text += text; you.maybe = ''; } else you.maybe = text; const all = (you.text + (you.maybe ? ' ' + you.maybe : '')).replace(/\s+/g, ' ').trim();
+    if (!you || D.now() - you.last > 4000 || (you.done && (voiceAt > you.shut || D.now() - you.last > (me ? 3000 : 1500)))) { you = { text: '', maybe: '', at: D.now(), last: 0, done: false, over: playing() || D.now() - soundAt < 500 }; if (again_ && !(' ' + bare(lastMe) + ' ').includes(' ' + bare(text) + ' ')) stopSound(); }
+    you.last = D.now(); if (sure) { if (you.told) you.addAt = you.last; you.text += text; you.maybe = ''; } else you.maybe = text; const all = (you.text + (you.maybe ? ' ' + you.maybe : '')).replace(/\s+/g, ' ').trim();
     if (state === 'listening') set('hearing'); if (you.kept) you.kept.text = you.text.trim().slice(0, 600); emit('words', { who: 'you', text: all, done: you.done, sure: you.text.trim() }); if (sure) { D.cancel(settleT); const y = you; settleT = D.later(() => settled(y), T.settle); }
   }
   /** he finished a sentence. echo = it may be JARVIS's own voice that came back through the microphone: such words never count as his yes */
   function settled(y) {
     if (E.on && D.now() - y.last < 4000) { settleT = D.later(() => settled(y), 250); return; } const t = y.text.replace(/\s+/g, ' ').trim(); if (!t || y.told === t) return; const more = y.told && t.startsWith(y.told) ? y.told : ''; y.told = t;
     const mine = ' ' + bare(lastMe + ' ' + (me ? me.text : '')) + ' ', w = bare(t).split(' ').filter(Boolean), echo = y.over && w.length > 0 && w.every((x) => mine.includes(' ' + x + ' '));
-    emit('said', { text: t, echo, before: more });
+    saidOf = y; emit('said', { text: t, echo, before: more }); saidOf = null;
   }
-  function stopSound() { D.player.clear(); soundAt = -1e9; if (ducked) { ducked = 0; D.player.gain(1); } }
+  function stopSound() { again_ = false; D.player.clear(); soundAt = -1e9; if (ducked) { ducked = 0; D.player.gain(1); } }
 
   /* ---- what Google sends */
   function onmessage(m, g) {
@@ -183,9 +183,10 @@ export function createLive(D) {
       if (im && im.text) hear(im.text, false); if (it && it.text) hear(it.text, true);
       const parts = arr(obj(c.modelTurn || c.model_turn).parts), words = ot && typeof ot.text === 'string' ? ot.text : '';
       if (c.generationComplete || c.generation_complete) genOver = true;
-      if (parts.length || words) { busy = true; if (!me) genOver = false; if (!me) { closeYou(); me = { text: '', at: D.now() }; } }
+      if (gagged() && (parts.length || words)) { busy = true; if (c.turnComplete || c.turn_complete) { busy = false; genOver = true; if (!playing() && !calls.size) rest(); flush(); } return; }
+      if (parts.length || words) { busy = true; if (!me) genOver = false; if (!me) { closeYou(); if (again_) stopSound(); me = { text: '', at: D.now(), pcm: [], n: 0, you }; } }
       if (words && me) { me.text += words; guard(); if (me && !quiet) emit('words', { who: 'jarvis', text: me.text.trim(), done: false }); }
-      for (const p of parts) { const a = p && (p.inlineData || p.inline_data); if (!a || !a.data || hush || quiet) continue; const pcm = fromB64(a.data); if (pcm.length <= 2 && !pcm.some(Boolean)) continue; if (!firstAt) firstAt = D.now(); soundAt = D.now(); D.player.play(pcm); set('speaking'); }
+      for (const p of parts) { const a = p && (p.inlineData || p.inline_data); if (!a || !a.data || hush || quiet) continue; const pcm = fromB64(a.data); if (pcm.length <= 2 && !pcm.some(Boolean)) continue; if (!firstAt) firstAt = D.now(); soundAt = D.now(); if (me && me.n < 24000 * 240) { me.pcm.push(pcm.slice()); me.n += pcm.length; } D.player.play(pcm); set('speaking'); }
       if (c.turnComplete || c.turn_complete) { const more = (c.interactionStatus || c.interaction_status) === 'IN_PROGRESS'; busy = more; hush = false; genOver = true; if (!c.interrupted && me) noises = 0; closeYou(); closeMe(); if (!playing() && !calls.size) { if (more) set('thinking'); else rest(); } flush(); if (goT && !playing()) move(); }          // IN_PROGRESS = he said "one moment" and is still at it
       else if ((c.waitingForInput || c.waiting_for_input) && !me && !calls.size) { busy = false; rest(); }          // Google thinks he is only pausing: the page goes on listening
     }
@@ -199,6 +200,9 @@ export function createLive(D) {
     if (state === 'off' || !L || opening || muted || busy || me || calls.size || heardAt >= cutAt || quiet) return; if (E.on) { noiseT = D.later(noise, 800); return; } if (++noises > 2) return; if (noises === 2 && !noisy) { noisy = true; goT = goT || 1; }
     note(`That was only a noise, he said nothing. Go on from where you were cut off, without mentioning it. You were saying: "${cutText.slice(-240)}"`, true);
   }
+  const gagged = () => !!(you && you.gag);
+  /** the last answer that was one: not the "louder it is" after a word about the voice */
+  const lastAnswer = () => tape.filter((x) => !(x.you && x.you.aside)).pop() || null;
   const rest = () => { if (state !== 'off' && state !== 'opening') set(E.on ? 'hearing' : 'listening'); };
   /** an answer that would put his hands on a trade never leaves the speaker: the words arrive with the sound, and most of the sound is still waiting */
   function guard() {
@@ -206,14 +210,14 @@ export function createLive(D) {
     note('The page stopped your last sentence: you never tell him to place, arm, size or close anything. Say only: "That one is yours to decide, sir. Ask Claude for the next click."', true);
   }
   function call(f) {
-    if (!f || !f.name) return; const id = f.id || 'c' + Math.random().toString(36).slice(2), g = gen, k = { off: false, stop: new AbortController() }; let late = false; calls.set(id, k); set('thinking');
+    if (!f || !f.name) return; const id = f.id || 'c' + Math.random().toString(36).slice(2), g = gen, k = { off: false, stop: new AbortController() }; let late = false; calls.set(id, k); if (!again_) set('thinking');
     const answer = (response) => { calls.delete(id); if (k.off) return; if (late || g !== gen) { note(`The answer to your earlier ${f.name} call: ${JSON.stringify(response).slice(0, 1800)}`, true); return; } send({ toolResponse: { functionResponses: [{ id: f.id, name: f.name, response }] } }); if (!calls.size && state === 'thinking') set('thinking'); };
     const slow = D.later(() => { if (k.off || !calls.has(id)) return; send({ toolResponse: { functionResponses: [{ id: f.id, name: f.name, response: { still_working: true, tell_him: 'It takes a moment longer. You get the answer by itself; do not guess it.' } }] } }); late = true; }, T.tool);
     Promise.resolve().then(() => D.tool(f.name, obj(f.args), { id, signal: k.stop.signal, said: you ? you.text.replace(/\s+/g, ' ').trim() : '' })).then((r) => r, () => ({ error: 'That did not work here. Say so plainly.' })).then((r) => { D.cancel(slow); answer(obj(r)); });
   }
   /** words for the model that are not his: what happened on the page. They wait until he and JARVIS are done talking */
   function note(text, speak) { notes.push({ text: `[From the page, not from him] ${text}`, speak: !!speak }); D.later(flush, 30); }
-  function flush() { if (!notes.length || !L || opening || busy || E.on && D.now() - voiceAt < 3000) { if (notes.length && L) D.later(flush, 400); return; } const all = notes.splice(0), speak = all.some((n) => n.speak); if (send({ clientContent: { turns: [{ role: 'user', parts: [{ text: all.map((n) => n.text).join('\n') }] }], turnComplete: speak } })) { if (speak) { busy = true; set('thinking'); } } else notes = all.concat(notes); }
+  function flush() { if (!notes.length || !L || opening || busy || E.on && D.now() - voiceAt < 3000) { if (notes.length && L) D.later(flush, 400); return; } const all = notes.splice(0), speak = all.some((n) => n.speak); if (send({ clientContent: { turns: [{ role: 'user', parts: [{ text: all.map((n) => n.text).join('\n') }] }], turnComplete: speak } })) { if (speak) { if (you) you.gag = false; busy = true; set('thinking'); } } else notes = all.concat(notes); }
 
   /* ---- what goes out */
   /** 16 kHz sound from the microphone, 20 to 40 ms at a time; v = how loud it was (0..1) */
@@ -226,7 +230,7 @@ export function createLive(D) {
   }
   function pour() { const l = hold; hold = []; held = 0; for (const pcm of l) send({ realtimeInput: { audio: { data: toB64(pcm), mimeType: 'audio/pcm;rate=16000' } } }); }
   function frame(b64) { const now = D.now(); if (!L || opening || now - frameAt < T.frame) return false; if (!send({ realtimeInput: { video: { data: b64, mimeType: 'image/jpeg' } } })) return false; frameAt = now; return true; }
-  function type(text) { const t = String(text || '').trim(); if (!t || !L) return false; D.cancel(noiseT); stopSound(); closeMe(true); you = { text: t, maybe: '', at: D.now(), last: D.now(), done: false, over: false }; closeYou(); if (!send({ clientContent: { turns: [{ role: 'user', parts: [{ text: t }] }], turnComplete: true } })) return false; busy = true; set('thinking'); emit('said', { text: t, echo: false, typed: true, before: '' }); return true; }
+  function type(text) { const t = String(text || '').trim(); if (!t || !L) return false; D.cancel(noiseT); stopSound(); closeMe(true); you = { text: t, maybe: '', at: D.now(), last: D.now(), done: false, over: false }; closeYou(); if (!send({ clientContent: { turns: [{ role: 'user', parts: [{ text: t }] }], turnComplete: true } })) return false; busy = true; set('thinking'); saidOf = you; emit('said', { text: t, echo: false, typed: true, before: '' }); saidOf = null; return true; }
   function mute(on) {
     if (muted === !!on) return; muted = !!on; if (muted) { muteAt = D.now(); E = ear(); hold = []; held = 0; send({ realtimeInput: { audioStreamEnd: true } }); if (state === 'hearing') set('thinking'); } else if (parked) { parked = false; connect(false).then((r) => { if (!r.ok) end(r.why, r.text); }); }
     emit('mute', { on: muted });
@@ -256,13 +260,19 @@ export function createLive(D) {
 
   return {
     async start(o = {}) {
-      if (state !== 'off') return { ok: true }; mode = o.mode || 'talk'; quiet = genOver = noisy = false; noises = 0; cutText = ''; heardAt = -1e9; retry = 0; you = me = null; lastMe = ''; firstAt = 0; E = ear(); if (!o.goon) { handle = ''; if (!o.keep) thread.length = 0; } state = 'opening'; emit('state', { state }); const t0 = D.now(), r = await connect(false);
+      if (state !== 'off') return { ok: true }; mode = o.mode || 'talk'; quiet = genOver = noisy = false; noises = 0; cutText = ''; heardAt = -1e9; retry = 0; you = me = null; lastMe = ''; firstAt = 0; E = ear(); if (!o.goon) { handle = ''; tape = []; if (!o.keep) thread.length = 0; } state = 'opening'; emit('state', { state }); const t0 = D.now(), r = await connect(false);
       if (!r.ok) { if (r.why === 'stopped') return r; end(r.why, r.text); return r; } set(E.on || hold.length && voiceAt > t0 ? 'hearing' : 'listening'); D.cancel(aliveT); aliveT = D.later(keep, 5000);
       if (o.greet && voiceAt < t0) note(o.greet, true); return { ok: true, model, ms: D.now() - t0 };          // he already talks: no greeting on top of him
     },
     stop: (why) => end(why || 'stop', ''), audio, frame, type, note, mute, guard,
     /** another job for the same talk (translate, practice, back): a new session that knows what was said */
     async turn(m, greet) { if (state === 'off') return { ok: false }; mode = m; stopSound(); closeYou(); closeMe(true); you = null; const r = await connect(true); if (!r.ok) { if (r.why !== 'stopped') end(r.why, r.text); return r; } rest(); if (greet) note(greet, true); return r; },
+    /** what he said last was about the voice itself: the answer to it is not "the last answer". gag = the page does it, Google's own answer to it is not played */
+    aside(gag) { const y = saidOf || you; if (!y) return; if (y.addAt) for (const x of tape) if (x.you === y && x.at < y.addAt) x.you = { at: y.at };          // a question and "louder" right behind it came as one: the answer to the question stays the last answer
+      y.aside = true; if (gag) { y.gag = true; if (me && me.you === y) { hush = false; me = null; } stopSound(); closeYou(); } },
+    last: () => lastAnswer(), asked: () => you,
+    /** the last answer once more, the very same sound: word for word, and nothing goes to Google for it. He can talk over it */
+    again() { const x = lastAnswer(); if (!x) return ''; this.aside(true); closeYou(); lastMe = x.text; again_ = true; soundAt = D.now(); for (const p of x.pcm) D.player.play(p.slice()); set('speaking'); emit('words', { who: 'jarvis', text: x.text, done: true, again: true }); return x.text; },
     /** he only wants his words written down: JARVIS's sound stays off */
     still(on) { quiet = !!on; if (quiet) stopSound(); }, get quiet() { return quiet; },
     drained() { soundAt = -1e9; if (state === 'speaking' && (!busy || genOver) && !calls.size) rest(); if (goT && !busy && !E.on) move(); }, cut() { if (state === 'speaking' || playing()) { D.cancel(noiseT); stopSound(); hush = busy; closeMe(true); rest(); } },

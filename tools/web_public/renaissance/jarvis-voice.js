@@ -159,7 +159,7 @@ function safeBox() { try { return localStorage; } catch (e) { return { getItem: 
 function learned() { try { return JSON.parse(safeBox().getItem(LEARN) || '{}'); } catch (e) { return {}; } }
 /** one short line with its buttons, over the field; it goes away with the next question */
 function plate(text, L) { if (card) card.remove(); card = null; if (text) { card = el('div', 'jvo'); card.setAttribute('role', 'status'); card.append(el('p', '', text), ...(L || [])); hint.before(card); } dispatchEvent(new Event('resize')); }
-addEventListener('jarvis:reply', () => plate(''));
+addEventListener('jarvis:reply', (e) => { plate(''); const t = e.detail && e.detail.text; if (t) last = { text: String(t) }; }); addEventListener('jarvis:words', (e) => { const d = e.detail || {}; if (d.who === 'jarvis' && d.done && !d.cut && d.text) last = { text: String(d.text) }; });          // "say that again" = the last answer, also one that was only shown
 const jump = (href) => { (window.JARVIS_GO || ((h) => { location.href = h; }))(href); };
 function homeward(r) {
   wants = r; const run = (x) => { house.made(x.name); homeward({ text: `Asking your phone: ${x.name}.`, say: `${x.name}.`, run: x.then, name: x.name }); };
@@ -197,9 +197,9 @@ export function command(text) {
   if (c.do === 'pause') return !!h && h.pause();
   if (c.do === 'goon') return !!h && h.paused() && h.resume();
   if (c.do === 'skip') return !!h && h.skip(c.by);
-  if (c.do === 'repeat') { if (c.slow) V.set({ speed: v.speed - 0.12 }); hush(); return !!last && (say(last.text), true); }
-  if (c.do === 'speed') { V.set({ speed: Math.round((v.speed + c.by) * 100) / 100 }); const s = V.settings().speed, line = s === v.speed ? (c.by < 0 ? 'That is as slow as I go.' : 'That is as fast as I go.') : c.by < 0 ? 'Slower it is.' : 'A little faster.'; if (!h && /brief/i.test(t) && window.JHOME) { window.JHOME.brief(); note(line); return true; } if (!again(line)) { note(line); } return true; }
-  if (c.do === 'soft') { V.set({ vol: c.on ? 0.4 : 1 }); if (!again()) note(c.on ? 'I\'ll keep it down.' : 'Back to my normal voice.'); return true; }
+  if (c.do === 'repeat') { if (!last) return false; if (c.slow) V.set({ speed: v.speed - 0.12 }); hush(); if (V.isOn()) say(last.text); else note('My voice is off. Turn the speaker on and I say it again.'); return true; }
+  if (c.do === 'speed') { const line = V.tune(c); if (!h && /brief/i.test(t) && window.JHOME) { window.JHOME.brief(); note(line); return true; } if (!again(line)) { note(line); } return true; }
+  if (c.do === 'soft') { const line = V.tune(c); if (c.by) { note(V.isOn() ? line : line + ' My voice is off right now.'); if (!h) V.say(line, { lights: true }); return true; } if (!again()) note(line); return true; }
   if (c.do === 'voice') { const all = Object.keys(V.VOICES); V.set({ voice: c.to || all[(all.indexOf(v.voice) + 1) % all.length] }); note(''); if (V.isOn()) V.say('This is my voice now.', { lights: true }); return true; }
   pickDevice(c.do, c.to).then((line) => { note(line); if (c.do === 'out' && !h && last && V.isOn()) say(last.text); }); return true;
 }

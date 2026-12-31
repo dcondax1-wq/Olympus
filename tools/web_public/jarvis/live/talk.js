@@ -2,6 +2,8 @@
  *   createTalk(U) -> { start({ goon }), stop(), mute(on), press(on), camera(), turnCamera(), type(text), yes(), no(), finish(), taste(voice), probe(key), prefs(x), state, on, mode, muted, video, waiting }
  *   U = { key(), on(type, detail), show(r, q), open(href, label), read(text) -> Promise, pages(), card(text) -> what his "keep" or "drop" did, or '' }.  Events: everything of live.js, plus 'level' { in, out }, 'camera' { on, watching, paper }, 'card' { text, kind } | null, 'job' { mode, title, sub }, 'notes' { on, lines, sorting }, 'ramble' { title, note, tasks, drafts, words }, 'score' {...}, 'turn' { q, a }, 'bad' { text } */
 import * as Live from './live.js?v=1';
+import { voiceCommand } from '../voice-mode.js';
+import { tune } from '../say.js';
 import { createHands } from './ask.js?v=1';
 import { createSound, createCamera } from './sound.js?v=1';
 import { sort, fit, told, wants, ends, keeper } from '../ramble.js?v=1';
@@ -15,7 +17,7 @@ const EARS = ['JARVIS', 'ATLAS', 'Zlarior', 'BLITZ', 'payout', 'eval', 'NQ', 'MN
 const PHONE = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 export function createTalk(U) {
-  const K = keeper(); let soft = false, sorting = null, P = prefs(), M = {}, job = null, notes = null, lastPrivate = '', reading = false, holding = false, lastSaid = '', leave = 0, endedAt = -1e9, hiddenAt = 0, prac = null, byeT = 0;
+  const K = keeper(); let soft = false, sorting = null, P = prefs(), M = {}, job = null, notes = null, lastPrivate = '', privOf = null, reading = false, holding = false, lastSaid = '', leave = 0, endedAt = -1e9, hiddenAt = 0, prac = null, byeT = 0;
   const emit = (t, d) => quiet(() => U.on(t, d));
   const mods = Promise.all([['safety', '../safety.js'], ['brain', '../brain.js'], ['act', '../act.js'], ['chain', '../chain.js?v=36'], ['now', '../now.js'], ['eyes', '../eyes.js']].map(([k, u]) => import(u).then((m) => { M[k] = m; }, () => {})));          // a rule file that does not load = everything is private (ask.js)
   const sound = createSound({ onpcm: (pcm, rms) => { emit('level', { in: Math.min(1, rms * 7), out: 0 }); if (!reading) L.audio(pcm, rms); }, onout: (v) => emit('level', { in: 0, out: Math.min(1, v * 3.2) }), ondrained: () => { L.drained(); if (leave && !L.busy) stop('bye'); }, onlost: (why) => { if (why === 'mic') L.stop('mic'); else if (why === 'still') emit('bad', { text: 'The microphone is open, but nothing comes through. Close other apps that use it, then end the talk and tap again.' }); else emit('bad', { text: 'The phone took the sound away. Tap to go on.', resume: true }); } });
@@ -27,12 +29,30 @@ export function createTalk(U) {
   };
   const L = Live.createLive(D);
   const hands = createHands({
-    M, now: () => Date.now(), J: () => window.JARVIS_SMART || null, OS: () => window.OS || null, show: (r, q) => { lastPrivate = hands.mayLeave(r) || r.mine ? '' : String(r.say || r.text || ''); U.show({ ...r, private: !!lastPrivate }, q); }, card: (c) => emit('card', c), note: (t, s) => L.note(t, s), open: (href, label) => U.open(href, label), pages: () => (U.pages ? U.pages() : []),
+    M, now: () => Date.now(), J: () => window.JARVIS_SMART || null, OS: () => window.OS || null, show: (r, q) => { lastPrivate = hands.mayLeave(r) || r.mine ? '' : String(r.say || r.text || ''); privOf = lastPrivate ? L.asked() : null; U.show({ ...r, private: !!lastPrivate }, q); }, card: (c) => emit('card', c), note: (t, s) => L.note(t, s), open: (href, label) => U.open(href, label), pages: () => (U.pages ? U.pages() : []),
     camera: { once: (stay) => cam.once(stay), send: () => cam.send(), drop: () => cam.drop(), watch: () => cam.watch(), stop: () => cam.stop() }, voice: change, notes: take, sorted, job: begin, bye: () => { leave = 1; byeT = setTimeout(() => stop('bye'), 9000); }, read: async () => { if (!lastPrivate) return false; setTimeout(readHere, 50); return true; },
   });
   /** the private answer, read by the phone's own voice: nothing of it goes to Google, so the microphone stays shut while it sounds */
   async function readHere() { if (reading || !lastPrivate) return; for (let i = 0; i < 40 && L.busy; i++) await new Promise((r) => setTimeout(r, 100)); reading = true; sound.clear(); emit('reading', { on: true }); try { await U.read(lastPrivate); } catch (e) { /* it stays on the screen */ } await new Promise((r) => setTimeout(r, 350)); reading = false; quiet(() => { if (navigator.audioSession && sound.live) navigator.audioSession.type = 'play-and-record'; }); emit('reading', { on: false }); }
-  function change(w) { if (w === 'whisper') { soft = true; sound.volume(P.vol * 0.6); return { ok: true, say: 'From now on speak in a near whisper, close and very quiet, until he says normal voice.' }; } if (soft && (w === 'normal' || w === 'louder')) { soft = false; sound.volume(P.vol); return { ok: true, say: 'Stop whispering. Speak in your usual voice again.' }; } if (w === 'louder' || w === 'quieter') { P = prefs({ vol: Math.max(0.25, Math.min(2, P.vol * (w === 'louder' ? 1.4 : 0.7))) }); sound.volume(P.vol); return { ok: true, say: 'It is changed. A word or two is enough.' }; } P = prefs({ speed: w === 'slower' ? -1 : w === 'faster' ? 1 : 0, ...(w === 'normal' ? { vol: 1 } : {}) }); sound.volume(P.vol); return { ok: true, say: P.speed < 0 ? 'From now on speak noticeably slower, with short pauses.' : P.speed > 0 ? 'From now on speak at a brisk pace.' : 'From now on speak at your usual pace.' }; }
+  /** louder, quieter, slower, faster, whisper, normal, again. It comes from his own words (at once) and often from Google too, a moment later or earlier: done once */
+  let did = { w: '', at: -1e9, by: '', r: null }; const LINES = { louder: 'A little louder.', quieter: 'A little quieter.', slower: 'Slower it is.', faster: 'A little faster.', whisper: "I'll keep it down.", normal: 'Back to my normal voice.' };
+  function change(w, by = 'tool') { if (did.w === w && did.by !== by && Date.now() - did.at < 7000) { did.by = 'both'; return did.r; } const r = alter(w); did = { w, by, at: Date.now(), r }; if (w !== 'again') emit('line', { text: r.line || LINES[w], why: 'voice' }); return r; }
+  function alter(w) {
+    if (w === 'again') return repeat(); const loud = () => sound.volume(P.vol * (soft ? 0.6 : 1)), own = { louder: { do: 'soft', on: false, by: 1 }, quieter: { do: 'soft', on: true, by: -1 }, slower: { do: 'speed', by: -0.12 }, faster: { do: 'speed', by: 0.12 }, whisper: { do: 'soft', on: true }, normal: { do: 'soft', on: false } }[w]; if (own) quiet(() => tune(own));          // the device's own voice, which reads the private things, follows
+    if (w === 'whisper') { soft = true; loud(); return { ok: true, say: 'From now on speak in a near whisper, close and very quiet, until he says normal voice.' }; }
+    if (soft && (w === 'normal' || w === 'louder')) { soft = false; loud(); return { ok: true, say: 'Stop whispering. Speak in your usual voice again.' }; }
+    if (w === 'louder' || w === 'quieter') {
+      const was = P.vol; P = prefs({ vol: Math.max(0.25, Math.min(2, P.vol * (w === 'louder' ? 1.4 : 0.7))) }); loud(); if (P.vol !== was) return { ok: true, say: 'It is changed. A word or two is enough.' };
+      const line = w === 'quieter' ? 'That is as quiet as I go.' : `That is as loud as I go. ${PHONE ? 'A web page cannot turn up the phone itself: use the buttons on its side.' : 'For more, turn up the device itself.'}`; return { ok: false, line, say: `Nothing changed. Tell him: ${line}` };
+    }
+    const to = w === 'normal' ? 0 : Math.max(-2, Math.min(2, P.speed + (w === 'slower' ? -1 : 1))); if (to === P.speed && to) { const line = to < 0 ? 'That is as slow as I go.' : 'That is as fast as I go.'; return { ok: false, line, say: `Nothing changed. Tell him: ${line}` }; }
+    P = prefs({ speed: to, ...(w === 'normal' ? { vol: 1 } : {}) }); loud(); return { ok: true, say: ['From now on speak very slowly, with clear pauses between the sentences.', 'From now on speak noticeably slower, with short pauses.', 'From now on speak at your usual pace.', 'From now on speak at a brisk pace.', 'From now on speak as fast as you can while every word stays clear.'][to + 2] };
+  }
+  /** the last answer, word for word. One that was private is read by the device's own voice, never by Google's */
+  function repeat() {
+    const x = L.last(); if (lastPrivate && (!x || !x.you || !privOf || x.you.at <= privOf.at)) { L.aside(true); readHere(); return { ok: true, say: 'The page reads it to him. Say nothing.' }; }
+    return L.again() ? { ok: true, say: 'The page plays it again. Say nothing.' } : { ok: false, say: 'Say your last answer once more, word for word. If you have not said anything yet, tell him so.' };
+  }
 
   /** the page's own rule for "speaks first": only a thing that needs him, and each thing once a day */
   function worth(h) { const t = h ? `${h.line} ${h.sub || ''}`.trim() : ''; if (!t || /^Nothing is due/i.test(t)) return ''; const day = new Date().toLocaleDateString('en-CA'), s = readLS(SAID); if (s.day === day && s.line === t) return ''; pend = { day, line: t }; return t; }
@@ -69,9 +89,10 @@ export function createTalk(U) {
     if (type === 'said') { const t = bare(d.before && d.text.startsWith(d.before) ? d.text.slice(d.before.length) : d.text); lastSaid = d.text;
       if (notes) { if (ends(t)) { closeNotes(); return; } if (!d.echo) { const l = (d.before && d.text.startsWith(d.before) ? d.text.slice(d.before.length) : d.text).trim(); if (l) notes.lines.push(l); K.keep(notes.lines); emit('notes', { on: true, lines: notes.lines.slice() }); } return; }
       if (L.mode !== 'talk') { if (!d.echo && ENDJOB.test(t)) { finish(); return; } if (prac && !d.echo) quiet(() => { prac.c.end = null; prac.O.say(prac.c, d.text); }); emit(type, d); return; }
-      if (!d.echo && !hands.waiting) { if (wants(t)) { take(true); return; } const did = U.card ? U.card(t) : ''; if (did) { L.note(`On the sorted list ${did}. The page does it. Do not read anything out again.`, false); emit(type, d); return; } }
+      if (!d.echo && !hands.waiting) { if (wants(t)) { take(true); return; } const did = U.card ? U.card(t) : ''; if (did) { L.note(`On the sorted list ${did}. The page does it. Do not read anything out again.`, false); emit(type, d); return; }
+        const c = voiceCommand(t), w = !c ? '' : c.do === 'repeat' ? (c.slow ? 'slower' : 'again') : c.do === 'speed' ? (c.by < 0 ? 'slower' : 'faster') : c.do === 'soft' ? (c.by ? (c.by > 0 ? 'louder' : 'quieter') : c.on ? 'whisper' : 'normal') : ''; if (w) { if (!c.slow) L.aside(); const g = change(w, 'heard'); if (w !== 'again' || !g.ok) L.note(c.slow ? `${g.say} He wants your last answer again, the same words.` : g.say, false); emit(type, d); return; } }
       const his = hands.heard(d); if (!his && lastPrivate && /\bread (it|that|this)( (to me|out|aloud|out loud|for me))\b/.test(t)) readHere(); emit(type, d); return; }
-    if (type === 'words' && d.who === 'jarvis') { if (d.text) hands.spoke(d.text); if (d.done && !d.cut && L.mode === 'talk' && lastSaid) { const q = lastSaid; lastSaid = ''; if (!hands.private(q) && !hands.private(d.text)) emit('turn', { q, a: d.text }); } }
+    if (type === 'words' && d.who === 'jarvis') { if (d.text) hands.spoke(d.text); if (d.again) lastSaid = ''; if (d.done && !d.cut && L.mode === 'talk' && lastSaid) { const q = lastSaid; lastSaid = ''; if (!hands.private(q) && !hands.private(d.text)) emit('turn', { q, a: d.text }); } }
     if (type === 'state' && d.state === 'listening' && leave && !L.busy) { setTimeout(() => stop('bye'), 200); }
     if (type === 'end') { endedAt = Date.now(); clearTimeout(byeT); leave = 0; soft = false; job = null; prac = null; if (notes) { const n = notes; notes = null; emit('notes', { on: false, lines: n.lines }); if (n.lines.length) emit('ramble', sort(n.lines, noOrder)); } drop(); cam.stop(); hands.clear(); sound.close(); holding = false; if (d.why === 'mic') d = { why: 'mic', text: Live.WHY.mic }; }
     emit(type, d);
