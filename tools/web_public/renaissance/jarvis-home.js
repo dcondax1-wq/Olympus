@@ -124,7 +124,7 @@ function again() {
 const holoUp = () => !!(room && room.holo && room.holo.cards.length);
 /** the words start where the front monitor ends */
 function lay() {
-  const head = $('toDesk').getBoundingClientRect().bottom + 6, h = vh(), band = clamp(h * 0.37, 200, 350), dockTop = $('dock').getBoundingClientRect().top + kb();
+  const head = $('toDesk').getBoundingClientRect().bottom + 6, h = vh(), band = clamp(h * 0.37, 200, 350), dockTop = R.hasAttribute('data-talk') ? Math.min($('jtalk').getBoundingClientRect().top, h * .68) : $('dock').getBoundingClientRect().top + kb();
   let top = place === 'think' ? h * 0.6 : head + band;
   R.style.setProperty('--shade', Math.round(clamp(h - dockTop, 200, h * 0.6)) + 'px');
   if (room) { try { room.space({ top: Math.round(head), bottom: Math.round(place === 'home' || place === 'think' || place === 'show' ? Math.max(120, h - dockTop) : place === 'mission' && innerWidth > 1020 && innerWidth > h ? h - Math.min(dockTop, document.querySelector('.mi-h').getBoundingClientRect().top || dockTop) : h - head - band) }); if ((front || holoUp()) && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * (h < 500 ? 0.3 : 0.58)); if (h <= 500 && innerWidth > innerHeight && innerWidth < 1021 && holoUp()) top = head - 8; } } catch (e) { /* the band */ } }
