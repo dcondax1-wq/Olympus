@@ -28,7 +28,8 @@ D.head.append(el('style', '', `
 .vmeter{position:absolute;left:20px;right:20px;bottom:5px;height:2px;border-radius:1px;background:linear-gradient(90deg,#8F96A8,#F4F6FA);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}.vmeter[hidden]{display:none}
 .vload{font-variant-numeric:tabular-nums}
 .vdict{margin:0 var(--hs-gut);padding:14px 16px 6px;border-radius:16px;background:#080610;box-shadow:inset 0 0 0 1px var(--hs-line);pointer-events:auto}.vdict[hidden]{display:none}.vdict label{font:600 17px/1.2 var(--hs-font);color:var(--hs-ink2)}
-.vdict textarea{display:block;width:100%;min-height:104px;max-height:34vh;margin-top:6px;padding:0;border:0;outline:0;resize:none;background:none;color:#FFF;font:500 18px/1.45 var(--hs-font)}.vdict i{display:block;min-height:1.4em;font:500 17px/1.4 var(--hs-font);font-style:normal;color:#8E93A8}`));
+.vdict textarea{display:block;width:100%;min-height:104px;max-height:34vh;margin-top:6px;padding:0;border:0;outline:0;resize:none;background:none;color:#FFF;font:500 18px/1.45 var(--hs-font)}.vdict i{display:block;min-height:1.4em;font:500 17px/1.4 var(--hs-font);font-style:normal;color:#8E93A8}
+@media(max-width:899px){html:has(.vdict) :is(#jsay,#first,#pick,.jlt-in){display:none!important}}`));
 
 /* ------------------------------------------------------------------ his voice */
 const now = el('p'), hold = btn('Pause', () => { const h = V.current(); if (!h) return; if (h.paused()) h.resume(); else h.pause(); }), bar = el('div', 'jvo');
