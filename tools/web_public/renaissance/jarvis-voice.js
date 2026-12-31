@@ -4,11 +4,15 @@
  *                Words still being worked out are gray, sure ones white. Touch them while he listens: they wait in the field, are corrected there, and only that text is asked
  *   "Dictate"    "dictate a client update": the words stay through every pause, in a box he can edit. Nothing is kept until he taps Save
  *   the meter    the thin silver line in the field is the real microphone. Where a phone gives no loudness there is no line: it is never made up
+ *   the house    "lights off", "movie night", "play something calm": his own Shortcuts on the iPhone or the Mac (../jarvis/anywhere-house.js); the first time one sentence says what to make
+ *   "Hey JARVIS" "listen for hey JARVIS": off until he says it, a sign stands on the page while it is on, nothing is heard when the page is hidden (../jarvis/anywhere-wake.js)
  *   his words    "slower", "pause", "skip this", "say that again", "use my headset", "stop reading and answer my question" are done here at once, typed or spoken
  * window.JVOICE = what this file exports. Tests: tests/catalog/test_voice.cjs (a pretend microphone and a pretend voice), tests/test_say.cjs */
 import * as V from '../jarvis/say.js';
 import { voiceCommand, isIOS } from '../jarvis/voice-mode.js';
 import { createMic, pickDevice } from '../jarvis/voice-engines.js';
+import { createHouse } from '../jarvis/anywhere-house.js?v=1';
+import * as DO from '../jarvis/anywhere-do.js?v=1';
 const D = document, $ = (id) => D.getElementById(id), mic = $('mic'), hint = $('vhint'), field = $('q'), answer = $('ansa'), H = () => window.__jhud;
 const el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
 const tell = (name, detail) => dispatchEvent(new CustomEvent('jarvis:' + name, { detail })), SR = window.SpeechRecognition || window.webkitSpeechRecognition, IOS = isIOS(navigator.userAgent, navigator.maxTouchPoints);
@@ -82,7 +86,7 @@ export function deaf() { const r = rec; rec = null; dark(); if (!r) return false
 export function listen(o) {
   const x = o || {}; deaf(); hush(); if (!SR) { note('Voice needs the phone\'s own dictation (Safari on the iPhone, Chrome or Edge on a computer). Type your question instead.'); return null; }
   if (V.isOn()) V.unlock(); const me = { long: !!x.long, sr: null, sure: '', heard: '', done: false, quiet: 0, finish: () => {} }; rec = me; note('');
-  const take = () => { if (rec !== me) return; rec = null; dark(); face(false); const t = me.heard; if (t && !x.long) { field.value = ''; if (!command(t)) ask(t); } };
+  const take = () => { if (rec !== me) return; rec = null; dark(); face(false); const t = DO.fix(me.heard, learned()); if (t && !x.long) { field.value = ''; if (!command(t)) ask(t); } };
   const start = () => {
     const r = me.sr = new SR(); r.lang = navigator.language && /^[a-z]{2}-/i.test(navigator.language) ? navigator.language : 'en-US'; r.interimResults = true; r.continuous = !!(x.held || x.long); r.maxAlternatives = 1; const before = me.sure;
     r.onresult = (e) => {
@@ -133,11 +137,42 @@ function dictate(what) {
   box.append(label, page, soft, row); hint.before(box); paper = { box, page, close }; run(); dispatchEvent(new Event('resize'));
 }
 
+/* ------------------------------------------------------------------ the house and "Hey JARVIS": true = done here */
+const house = createHouse({ storage: safeBox() }), APPLE = IOS || /Macintosh/.test(navigator.userAgent), LEARN = 'jarvis.hear.v1'; let waker = null, card = null, wants = null;
+function safeBox() { try { return localStorage; } catch (e) { return { getItem: () => null, setItem() {} }; } }
+function learned() { try { return JSON.parse(safeBox().getItem(LEARN) || '{}'); } catch (e) { return {}; } }
+/** one short line with its buttons, over the field; it goes away with the next question */
+function plate(text, L) { if (card) card.remove(); card = null; if (text) { card = el('div', 'jvo'); card.setAttribute('role', 'status'); card.append(el('p', '', text), ...(L || [])); hint.before(card); } dispatchEvent(new Event('resize')); }
+addEventListener('jarvis:reply', () => plate(''));
+const jump = (href) => { (window.JARVIS_GO || ((h) => { location.href = h; }))(href); };
+function homeward(r) {
+  wants = r; const run = (x) => { house.made(x.name); homeward({ text: `Asking your phone: ${x.name}.`, say: `${x.name}.`, run: x.then, name: x.name }); };
+  if (r.first) plate(r.text, [btn('Open Shortcuts', () => jump('shortcuts://create-shortcut')), btn('It is made, run it', () => run(r)), btn('Not now', () => { wants = null; plate(''); })]);
+  else if (r.run) { plate(r.text, [btn(r.name === 'Maps' ? 'Open Maps' : 'Run again', () => jump(r.run)), ...(r.name === 'Maps' ? [] : [btn('It did not run', () => { house.unmade(r.name); plate(`Then the shortcut is missing or has another name. It must be called exactly "${r.name}".`, [btn('Open Shortcuts', () => jump('shortcuts://'))]); })])]); jump(r.run); } else plate(r.text);
+  if (V.isOn()) V.say(r.say || r.text, { lights: true });
+}
+const wake = async () => waker || (waker = (await import('../jarvis/anywhere-wake.js?v=1')).createWake({ claps: () => import('./os/jarvis-plus.js').then((x) => x.claps),
+  onWake(rest) { waker.held = true; if (rest) { if (!command(rest)) ask(rest); } else listen(); }, onState(s) { sign.hidden = !(s.on || (s.how && s.line)); sign.textContent = s.on ? 'I hear "Hey JARVIS". Stop' : 'Tap to listen again'; sign.dataset.off = s.on ? '' : '1'; if (!s.on && s.line) note(s.line); dispatchEvent(new Event('resize')); } }));
+const sign = btn('', () => { if (sign.dataset.off) waker.again(); else { waker.off(); note('I stopped listening for my name.'); } }, 'rm-chip'); sign.hidden = true; hint.before(sign);
+async function turn(yes) { const w = await wake(); w.pause(); const s = await w.turn('word', yes); w.resume(); plate(s.line, s.ask ? [btn('Listen anyway', () => turn(true)), btn('No', () => plate(''))] : []); }
+/* anything else that has the microphone comes first: the wake word waits for it */
+setInterval(() => { if (!waker || !waker.on) return; const taken = !!rec || V.busy() || (window.JASK && window.JASK.open && window.JASK.open()) || !!(window.JLIVE_TALK && window.JLIVE_TALK.on); if (taken && !waker.held) { waker.pause(); waker.held = true; } else if (!taken && waker.held) { waker.held = false; waker.resume(); } }, 400);
+try { if (localStorage.getItem('jarvis.wake') === 'word') wake().then((w) => w.back()); } catch (e) { /* off */ }
+function around(t) {
+  const b = DO.bare(t), w = wants; wants = null;
+  if (w && w.first && /^(?:it is made(?: run it)?|its made|made it|i made it|its there)$/.test(b)) { house.made(w.name); homeward({ text: `Asking your phone: ${w.name}.`, say: `${w.name}.`, run: w.then, name: w.name }); return true; }
+  if (/^(?:(?:start |keep )?listen(?:ing)? for (?:hey jarvis|your name)|(?:turn on |switch on )?hey jarvis(?: on)?)$/.test(b) && b !== 'hey jarvis') { turn(false); return true; }
+  if (/^(?:stop listening for (?:hey jarvis|your name)|(?:turn|switch) off hey jarvis|hey jarvis off)$/.test(b)) { if (waker) waker.off(); try { localStorage.removeItem('jarvis.wake'); } catch (e) { /* off */ } note('I stopped listening for my name.'); return true; }
+  const h = house.hear(t); if (!h) return false; if (h.ask) { ask(h.ask); return true; }
+  if (!APPLE && (h.run || h.first)) return false; if (!IOS && (h.run || h.first) && !/^(?:.* )?(?:Lights .*|Set Temperature|Movie Night|Bedtime|I Am .*)$/.test(h.name) && !house.own(t)) return false;      // on the Mac its own tools play music and set alarms
+  homeward(h); return true;
+}
+
 /* ------------------------------------------------------------------ "slower", "pause", "say that again": about the talking itself. true = done here, nobody is asked */
 const DICTATE = /^(?:(?:hey |ok(?:ay)? )?jarvis,? )?(?:please )?(?:let me dictate|dictate|take dictation|start dictat(?:ing|ion))(?: (?:of |for )?(?:an?|my|the) ([^.?!]{2,40}))?[.!]?$/i;
 export function command(text) {
-  const t = String(text).trim(), w = DICTATE.exec(t); if (w) { dictate(w[1]); return true; }
-  const c = voiceCommand(t), h = V.current(), v = V.settings(); if (!c) return false;
+  const t = DO.fix(text, learned()), w = DICTATE.exec(t); if (w) { dictate(w[1]); return true; }
+  if (around(t)) return true; const c = voiceCommand(t), h = V.current(), v = V.settings(); if (!c) return false;
   const again = (line) => { if (h) { note(line || ''); return true; } if (!last) return false; note(line || ''); if (V.isOn()) say(last.text); return true; };
   if (c.do === 'deaf') { if (rec) field.value = ''; deaf(); note('The microphone is off.'); return true; }
   if (c.do === 'hush') { if (!h && !c.listen) return false; hush(); if (c.listen) listen(); return true; }
