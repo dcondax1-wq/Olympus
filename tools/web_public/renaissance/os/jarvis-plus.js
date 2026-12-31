@@ -138,19 +138,24 @@ export function mount(room, OS) {
   // THE EAR (jarvis/ear.js): one register of the last thing, whoever did it. It hears every line and every answer; "that takes the smart brain" is only said when nobody else had an answer
   const usual = async (t, op) => { const T = await thread, K = await work, no = !!(J.refuses && J.refuses(t)), h = (T ? await T.hear(t).catch(() => null) : null) || (K && !no ? await K.hear(t).catch(() => null) : null), r = h || (await ask(t, op)); if (T) T.note(t, r); return r; };
   const hearing = import('../../jarvis/ear.js?v=1').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
+  const firstEar = import('../../jarvis/first.js?v=1').then((m) => m.createFirst({})).catch(() => null);          // loose talk put into the plain sentence he already knows; slang orders and secret numbers stop here
   J.ask = async (t, op) => {
-    const T = await thread, E = await hearing, plainWords = !(op && ((op.images && op.images.length) || op.exact)); let r = null, t1 = t;
+    const T = await thread, F = await firstEar, E = await hearing, plainWords = !(op && ((op.images && op.images.length) || op.exact)); let r = null, t1 = t;
+    const said = t, f = plainWords && F ? await F.hear(t).catch(() => null) : null; if (f && f.to) t = t1 = f.to;
     if (!plainWords) r = await ask(t, op);
+    else if (f && f.page) { r = await page(t, op); if (T) T.note(t, r); if (E) E.note(t, r); }          // what the page wrote down, the page takes back
+    else if (f && f.text) { r = f; if (T) T.note(t, r); if (E) { E.note(t, r); if (T && T.newest) T.newest(E.kind); } }
     else {
-      const no = !!(J.refuses && J.refuses(t)), e = E ? await E.hear(t).catch(() => null) : null, mine = e && (!no || /^add .* to my shopping list$/.test(e.to || '')) ? e : null;          // an order stays refused, whatever else it could mean; bread and milk are no payment
+      const no = !!(J.refuses && J.refuses(t)), e = E && !(f && f.plain) ? await E.hear(t).catch(() => null) : null, mine = e && (!no || /^add .* to my shopping list$/.test(e.to || '')) ? e : null;          // an order stays refused, whatever else it could mean; bread and milk are no payment
       if (mine && mine.to) { t1 = mine.to; r = await usual(t1, op); if (r) r = { ...r, asked: r.asked || t1 }; } else if (mine) { r = mine; if (T) T.note(t, r); } else r = await usual(t, op);
-      if (E && !mine) r = await E.after(t, r).catch(() => r); if (E) { E.note(t, r); if (T && T.newest) T.newest(E.kind); }
+      if (F && F.yes(r)) { const d = await usual('yes', op).catch(() => null); if (d && /^act_done$/.test(d.intent || '')) r = d; }          // small, his own words, and undo takes it back: no "yes or no?"
+      if (E && !mine && !(f && f.plain)) r = await E.after(t, r).catch(() => r); if (E) { E.note(t, r); if (T && T.newest) T.newest(E.kind); }
     }
-    if (plainWords) { const K = await work; if (K) K.note(t, r); }
+    if (plainWords) { const K = await work; if (K) K.note(t, r); if (F) F.note(said, r); if (r && f && f.to) r = { ...r, asked: r.asked || f.to }; }
     by = r && r.src !== 'core' ? 'page' : 'core'; if (r && /^(?:core|ear)$/.test(r.src || '') && J.heard) J.heard(r.asked || t, r, r.did); return r;
   };
   J.stop = () => { if (stopNow) stopNow(); halt(); };
-  const newTalk = J.newTalk; J.newTalk = () => { held = null; extra = null; if (newTalk) newTalk(); thread.then((T) => T && T.fresh && T.fresh()); hearing.then((E) => E && E.fresh()); };          // a new talk: nothing is "it" any more, in none of the three memories
+  const newTalk = J.newTalk; J.newTalk = () => { held = null; extra = null; if (newTalk) newTalk(); thread.then((T) => T && T.fresh && T.fresh()); hearing.then((E) => E && E.fresh()); firstEar.then((F) => F && F.fresh()); if (OS.post) OS.post('fresh', {}).catch(() => {}); };          // a new talk: nothing is "it" any more, in none of the three memories
 
   /* what one answer can still do: the pages it used, the other picture, the quiz card */
   const btn = (text, fn) => { const b = OS.el('button', '', text); b.type = 'button'; b.addEventListener('click', fn); return b; };

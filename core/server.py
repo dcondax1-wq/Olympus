@@ -57,6 +57,7 @@ def post(path, b):
     if path == "run": tools.asked(b.get("tool"), b.get("args")); return tools.call(b.get("tool"), b.get("args"), agent)
     if path == "sync": return sync.take(b.get("take"))
     if path == "heard": return missions.heard(b.get("n") or 0)
+    if path == "fresh": context.keep(ask=None, things=[], lists=[], words=""); return {"ok": True}          # a new talk: no open question and no "that one" from the talk before
     if path == "approve": return approve(b.get("id"), b.get("yes") is True)
     if path.startswith("mission/"): return {"ok": True, "mission": missions.do(path[8:], b.get("do"), b.get("to", ""), b.get("note", ""))}
     if path == "stop": store.meta("stop", True if b.get("on") else None); store.log("jarvis", "Everything stopped by the owner." if b.get("on") else "The stop was released.", level="warn"); return {"ok": True, "stopped": bool(b.get("on"))}
