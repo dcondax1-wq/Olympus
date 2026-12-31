@@ -9,6 +9,7 @@
 import { createJobs } from './jobs.js?v=1';
 
 const SITES = () => import('./site60/index.js?v=1').then((m) => m.createSite60()).catch(() => null);          // "build a site for Mike's Barber Shop": made on this device, never online
+const ROLE = 'jarvis.practice', OVER = 'practice over';          // a customer is on the line: kept, so that opening JARVIS again (a new talk) lets him go
 const KEY = 'jarvis.work', MIND = /^(?:write|draft|reply|play|ideas|list|topic|explain|two|weekend|prop|proposal|cash|drop)$/, TEXT = /^(?:write|draft|reply|prop|proposal)$/, OPEN = /^(?:remote|money0?|fast|out|charge)$/;
 const HOW = { text: 'Answer with the finished text only, ready to copy: no title, no comment, no quotes. His plain voice: short, everyday words, no flattery.', play: 'Stay in the role of the owner of that business and answer with their next line only, one or two short sentences, not easy to win over. If he says stop, leave the role and give two honest tips about what he said.', say: 'Answer out loud in at most four short sentences, or a short list when he asked for several things.' };
 const flat = (s) => String(s == null ? '' : s).replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(), min = (n) => `${n} minute${n === 1 ? '' : 's'}`;
@@ -34,6 +35,12 @@ export function createWork(o = {}) {
   const heard = (part, q, a) => { const open = MIND.test(part) || OPEN.test(part); if (!open) return; talk = talk.concat([{ role: 'user', text: q }, { role: 'assistant', text: flat(a).slice(0, 1200) }]).slice(-10); };
   const read = () => { try { return JSON.parse(LS.getItem(KEY)) || null; } catch (e) { return null; } }, save = (b) => { try { if (b) LS.setItem(KEY, JSON.stringify(b)); else LS.removeItem(KEY); } catch (e) { /* no room: the block still runs */ } };
 
+  /* ---- the practice customer (core/earn_play.py): he leaves with "stop", after ten quiet minutes, on a new talk, or when another part of JARVIS answered */
+  const flag = (on) => { try { if (on) LS.setItem(ROLE, '1'); else LS.removeItem(ROLE); } catch (e) { /* only for this page then */ } roleOn = !!on; return roleOn; };
+  let roleOn = false; const role = () => roleOn, hangUp = async () => { if (!roleOn) return; flag(false); talk = []; if (D && D.run) await D.run('work_say', { text: OVER }).catch(() => null); };
+  try { roleOn = LS.getItem(ROLE) === '1'; } catch (e) { /* no storage */ } hangUp();
+  if (D && D.post) { const post = D.post; D.post = async (path, ...x) => { if (path === 'fresh') await hangUp(); return post.call(D, path, ...x); }; }
+
   /* ---- the clock: one look in the middle, one word at the end; both quiet, both only while the page is open */
   const clear = () => { ticks.forEach(clearTimeout); ticks = []; };
   function watch() {
@@ -54,14 +61,15 @@ export function createWork(o = {}) {
     return { text, say: r.say, intent: 'work', src: 'core', from: D.phone ? 'This phone' : 'This computer', private: true, links: S.map((s) => ({ href: s.url, label: LABEL(s) })), apps: (r.apps || []).filter((a) => /^(?:sms|mailto):/.test(a.href || '')), copy: r.copy || undefined, follow: (r.follow || []).slice(0, 3), block: r.block || undefined, me: r.me || undefined };
   }
   async function local(t) {
-    const r = await D.say(t).catch(() => null); if (!r || !r.say || (r.did || r.tool) !== 'work_say') return r && r.say && r.did ? shape(r) : null;
+    const r = await D.say(t).catch(() => null); if (r && (r.scene || roleOn)) flag(r.scene); if (!r || !r.say || (r.did || r.tool) !== 'work_say') return r && r.say && r.did ? shape(r) : null;
     if (r.job && jobs) { const j = await jobs.ask(`have Claude ${r.job}`); handed = 'new'; if (j) return { ...j, follow: ['What is Claude working on?', 'Cancel that job'] }; }
     return shape(r);
   }
 
   async function hear(text) {
     const t = flat(text), was = handed; handed = ''; if (!t || t.length > 4000) return null;
-    const S = await sites, made = S ? await S.hear(t).catch(() => null) : null; if (made) { thought = false; return made; }
+    const S = await sites, made = S ? await S.hear(t).catch(() => null) : null; if (made) { thought = false; await hangUp(); return made; }
+    if (roleOn && /^(?:(?:hey|ok(?:ay)?|so|wait)[, ]+)*jarvis\b[, ]*(?!stop\b|end\b|cut\b|enough|(?:how|what) (?:did|was)|that'?s enough)\S/i.test(t)) await hangUp();
     if (jobs) {
       if (was === 'new' && YES.test(t)) { handed = was; return { text: 'Claude has it already. You do not have to do anything.', say: 'Claude has it already. You do not have to do anything.', intent: 'jobs', src: 'jobs', links: [], private: true }; }
       if (was === 'drop' && YES.test(t)) return { text: 'Already taken back. Claude will not start it.', say: 'Already taken back. Claude will not start it.', intent: 'jobs', src: 'jobs', links: [], private: true };
@@ -81,6 +89,6 @@ export function createWork(o = {}) {
     return { ...own, text: kind === 'text' ? `${say}\n\nNot sent. You press send.` : say, say: kind === 'text' ? say : a.say || say, src: 'agent', from: a.from || 'Your AI, with my own facts', private: false, copy: kind === 'text' ? say : undefined, apps: kind === 'text' ? apps : [], follow: own.follow };
   }
   /** what somebody else answered: "shorter" is about that now */
-  const note = (text, r) => { const n = goOn(text, null); if (n) calc = n; else if (r && r.from !== 'Worked out here') calc = null; if (!r || (r.intent !== 'work' && r.intent !== 'jobs')) { thought = false; talk = []; const q = flat(text), a = r && !r.private && r.text ? flat(r.text).slice(0, 600) : ''; if (q && smart()) wait = hides(q).then((h) => { if (!h) talk = [{ role: 'user', text: q }, ...(a ? [{ role: 'assistant', text: a }] : [])]; }).catch(() => {}); } by = r && r.src !== 'core' && r.intent !== 'work' && r.intent !== 'jobs' ? 'page' : 'core'; };
-  watch(); return { hear, note, block: read, close: clear };
+  const note = (text, r) => { if (roleOn && r && r.intent !== 'work') hangUp(); const n = goOn(text, null); if (n) calc = n; else if (r && r.from !== 'Worked out here') calc = null; if (!r || (r.intent !== 'work' && r.intent !== 'jobs')) { thought = false; talk = []; const q = flat(text), a = r && !r.private && r.text ? flat(r.text).slice(0, 600) : ''; if (q && smart()) wait = hides(q).then((h) => { if (!h) talk = [{ role: 'user', text: q }, ...(a ? [{ role: 'assistant', text: a }] : [])]; }).catch(() => {}); } by = r && r.src !== 'core' && r.intent !== 'work' && r.intent !== 'jobs' ? 'page' : 'core'; };
+  watch(); return { hear, note, role, block: read, close: clear };
 }

@@ -25,7 +25,18 @@ def keep(**k): s = {**state(), **k, "at": time.time(), "away": False}; store.met
 def off():
     """he talked about something else: a bare "shorter" or "yes" is no longer mine; the block goes on"""
     s = state()
-    if not s.get("away") and not s.get("play"): store.meta("earn", {**s, "away": True})
+    if s.get("play"): s = done_playing(s)
+    if not s.get("away"): store.meta("earn", {**s, "away": True})
+def done_playing(s):
+    """the customer has gone: nothing is said to him any more; "how did I do" and "again" still know who it was"""
+    p = s["play"]; return {k: v for k, v in {**s, "play": None, "about": "played", "was_play": {k: p[k] for k in ("shop", "wants")}, "last_play": p}.items() if v is not None}
+def in_role(S, text, t):
+    """is this sentence for the customer? Not after ten quiet minutes, not when it is plainly for JARVIS, never when it is an order to trade"""
+    if not S.get("play") or not fresh(S, 600) or t == OVER: return False
+    if play.STOP.search(t): return True
+    if brain.trade(text) and not re.search(r"web ?site|shop|page|customer", t, re.I): return False
+    h = tools.match(t); return not play.aside(text, h[0] if h else "")
+OVER = "practice over"                                                                                                   # the page says this when he starts a new talk (jarvis/work-block.js); nobody hears an answer
 def fresh(s, most=KEEP): return time.time() - (s.get("at") or 0) < most
 def out(say, detail="", **k):
     """read = these words are meant for the ear as they are (core/aloud.py leaves them alone)"""
@@ -577,18 +588,25 @@ def occasion(m):
     elif "thank" in k: lines = L((f"Thank you for {x}." if x else "Thank you. [For what, in a few words.]", ""), ("It helped me.", "")); why = ""
     else: lines = L(*{"n": (("Happy New Year.", ""), ("I hope this one is good to you.", ""), ("Let's see each other soon.", "warm")), "b": (("Happy birthday.", ""), ("I hope today is a good one.", ""), ("[One thing you like about them, in your words.]", "")), "g": (("I heard you are not well.", ""), ("Get better soon, and tell me if you need anything.", ""))}.get(k[0], (("Merry Christmas.", ""), ("I hope you have a quiet, good day.", "")) if k.startswith("chr") else ((f"Congratulations{' on ' + x if x else ''}.", ""), ("You earned it.", "warm")))); why = ""
     return give_draft(words.new("text", who, lines, me), why)
+HARDER = re.compile(r"^(?:(?:ok(?:ay)?|now|again|and)[, ]+)*(?:(?:make|do|try|be|give me|let'?s (?:do|try|go)|go|switch to|i want) )?(?:it |that |a |an |the |one )?(?:(?:harder|tougher|easier|friendlier|nicer|ruder|meaner)(?: one| customer| this time| now)?|next level|(?:easy|busy|hard|normal|friendly|rude|angry|tough) (?:customer|owner|one|level|mode)|level (?:1|2|3|one|two|three))$", re.I)
 def plan(text, away=False):
     """-> (part, how, match) or None"""
     t = bare(text); S = state()
+    if t == OVER: return "play", "over", None
+    if in_role(S, text, t):
+        if play.STOP.search(t): return "play", "stop", None
+        if (n := HARDER.match(t)): return "play", "level", n
+        if n := play.start(t): return "play", "start", n
+        return "play", "say", None
+    if S.get("play"): S = done_playing(S)
     if t and (c := cash_of(t, S.get("cash", "") if fresh(S, 900) and (not (away or S.get("away")) or S.get("cash") == "keepalive") else "")) and not re.search(r"\bbuy (?:it|one|them)\b", t, re.I) and not (c[0] in ("pricey", "gotyes") and theirs(text)): return "cash", c[0], c[1]
     if not t or brain.trade(text) and not (S.get("about") == "play" and re.search(r"web ?site|shop", t, re.I)): return None
     a = S.get("about") if fresh(S) and not (away or S.get("away")) else ""; b = S.get("block"); live = b and time.time() < b["end"] + 5400
-    if S.get("play") and fresh(S, 600) and not brain.trade(text):
-        if play.STOP.search(t): return "play", "stop", None
-        return "play", "say", None
     if s := play.start(t): return "play", "start", s
+    if S.get("last_play") and a == "played" and re.match(r"(?:so )?(?:how did i do|how was (?:i|that)|(?:what(?:'s| is|s) )?my score|score me)\b.{0,20}$", t, re.I): return "play", "score", None
+    if S.get("was_play") and a == "played" and (n := HARDER.match(t)): return "play", "level", n
     if re.search(r"better (?:opening|first) (?:line|sentence)|(?:opening|first) line (?:again|better)", t, re.I) and (S.get("was_play") or re.search(r"\bcall|sales|shop\b", t, re.I)): return "play", "better", None
-    if S.get("was_play") and a == "played" and any(v[4] == S["was_play"]["shop"] for v in play.TRADES.values()) and (m := re.match(r"(?:ok |let'?s (?:do it |go )?)?(?:(?:try (?:it )?)?again|one more time|once more|another round)(?:,? (?:but |and )?(?:be |make it )?(\w+(?: this time)?))?$", t, re.I)): return "again", "", m if m[1] else None
+    if S.get("was_play") and a == "played" and any(v[4] == S["was_play"]["shop"] for v in play.TRADES.values()) and (m := re.match(r"(?:ok |let'?s (?:do it |go )?)?(?:(?:try (?:it )?|practi[cs]e |call me |play )?again|one more time|once more|another round)(?:,? (?:but |and )?(?:be |make it )?(\w+(?: this time)?))?$", t, re.I)): return "again", "", m if m[1] else None
     if S.get("was_play") and a == "played" and re.match(r"what (?:should|could) i have (?:said|done|answered)(?: (?:instead|better|differently))?(?: .{0,24})?$|how (?:should|could) i (?:have )?sa(?:y|id) (?:the price|it)(?: better)?$", t, re.I): return "instead", "", None
     ask = S.get("ask") if fresh(S, 900) and not (away or S.get("away")) else None
     if ask:
@@ -675,16 +693,27 @@ def slot(S, do, t):
     return give_proposal(proposal(**p))
 
 
+AFTER = ["Practice again", "Make it harder", "Give me one better opening line"]
 def go(text, away=False):
     x = plan(text, away); S = state(); t = bare(text)
     if not x: return None
     part, how, m = x
+    if S.get("play") and part != "play": S = done_playing(S); store.meta("earn", S)                                        # he asked for something of mine: the customer is gone
     if part == "play":
         if how == "start": keep(about="play", play=m, ask=None, was_play=None); return out(play.opening(m), scene=m["shop"], follow=["Stop, how did I do?"])
+        if how == "over":
+            if S.get("play"): store.meta("earn", {**done_playing(S), "about": None, "away": True})
+            return out("The practice is over.")
         if how == "better": return out(play.better(S.get("was_play")))
+        if how == "score": r = play.verdict(S["last_play"]); return out(r["say"], r.get("detail", ""), follow=AFTER)
+        if how == "level":
+            p = S.get("play") or S.get("last_play") or {}; now = p.get("mood", "busy"); i = play.LEVELS.index(now) if now in play.LEVELS else 1; L = play.LEVELS[max(0, min(2, i + (1 if re.search("harder|tougher|next level", t, re.I) else -1)))] if re.search(r"harder|tougher|easier|next level", t, re.I) else play.level(t) or "busy"
+            s = {**(p or play.scene_of(S["was_play"]["shop"])), "mood": L, "lines": [], "hung": ""}; keep(about="play", play=s, ask=None, was_play=None); return out(play.opening(s), scene=s["shop"], follow=["Stop, how did I do?"])
         s = S["play"]
-        if how == "stop": keep(about="played", play=None, was_play={k: s[k] for k in ("shop", "wants")}); r = play.tips(s); return out("Out of the role. " + r["say"], follow=["Give me one better opening line", "Again"])
-        a = play.hear(s, text); keep(about="play", play=s); return out(a, scene=s["shop"])
+        if how == "stop": keep(about="played", play=None, was_play={k: s[k] for k in ("shop", "wants")}, last_play=s); r = play.verdict(s); return out("Out of the role. " + r["say"], "Out of the role. " + r["detail"] if r.get("detail") else "", follow=AFTER, score=r["score"])
+        a = play.hear(s, text)
+        if s.get("hung"): keep(about="played", play=None, was_play={k: s[k] for k in ("shop", "wants")}, last_play=s); r = play.verdict(s); return out(f"\"{a}\" Out of the role. {r['say']}", f"\"{a}\"\n\nOut of the role. {r['detail']}", follow=AFTER, score=r["score"])
+        keep(about="play", play=s); return out(a, scene=s["shop"])
     if part == "cash": keep(about="cash", cash=how, ask=None); return out(m)
     if part == "drop":
         if how == "less": L = S["drop"]; keep(); return out(f"Then only the {L[0]}. {cap(clock.length(clock.minutes(t) or 60))} is plenty: do it, close everything, and let the {' and the '.join(L[1:])} wait for tomorrow.")
@@ -707,9 +736,9 @@ def go(text, away=False):
     if part in ("blunt", "quitit", "moreof", "low", "nothing", "proud"): return moods(part)
     if part == "workon": return work_on(m)
     if part == "occasion": return occasion(m)
-    if part == "instead": return out("Something they get, before the number: \"People look you up on a phone and call from there. I make sure that works, and you see it before you pay.\" Then ask what a new customer is worth to them. When they ask for the price, say it in one breath, and stop talking.", follow=["Again"])
+    if part == "instead": return out("Something they get, before the number: \"People look you up on a phone and call from there. I make sure that works, and you see it before you pay.\" Then ask what a new customer is worth to them. When they ask for the price, say it in one breath, and stop talking.", follow=["Practice again"])
     if part == "again":
-        k, v = next((k, v) for k, v in play.TRADES.items() if v[4] == S["was_play"]["shop"]); s = {"trade": k, "shop": v[4], "wants": v[1], "busy": v[2], "now": v[3], "mood": "hard" if m and re.search("rude|hard|tough|mean|angr", m[1], re.I) else "busy", "lines": []}
+        s = play.scene_of(S["was_play"]["shop"], (play.level(m[1]) if m else "") or (S.get("last_play") or {}).get("mood", "busy"))
         keep(about="play", play=s, ask=None, was_play=None); return out(play.opening(s), scene=s["shop"], follow=["Stop, how did I do?"])
     if part == "tell": return give_draft(words.draft(f"write a text to {m['who']} that {m['x']}", store.meta("my_name") or ""))
     if part == "mailto": b = {}; first_mail(b, m["name"], m["fault"]); d = state()["draft"]; return {**give_draft({**d, "id": None}, "Your first email. True only if you really looked at their page."), "copy": words.show(d) + TAIL}
