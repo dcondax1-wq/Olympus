@@ -46,7 +46,7 @@ export function holidays(y) {
 export const holiday = (d) => holidays(+d.slice(0, 4))[d] || null;
 /** a full market day: the keep-alive trades run in the afternoon, so an early close is not one */
 export const fullDay = (d) => dow(d) > 0 && dow(d) < 6 && !holiday(d);
-const marketDays = (from, to) => { const l = []; for (let d = from, i = 0; d <= to && i < 40; d = addDays(d, 1), i++) if (fullDay(d)) l.push(d); return l; };
+export const marketDays = (from, to) => { const l = []; for (let d = from, i = 0; d <= to && i < 40; d = addDays(d, 1), i++) if (fullDay(d)) l.push(d); return l; };
 
 /* ------------------------------------------------------------------------------------------------ what each kind is worth, and how often it may come back */
 // base = how much it matters on its own   every = days before the same unchanged thing is said again   lead = how many days before (he can ask for more)
@@ -230,6 +230,8 @@ export function createNotice(o0) {
     for (const x of M) { if (x.kind === 'decision' && x.t) (D.past = arr(D.past)).push({ day: localDay(x.t), text: x.text, kind: 'decision' }); const bd = birthday(x.text); if (bd && !D.dates.some((y) => low(y.name).includes(low(bd.name)))) D.dates.push({ ...bd, kind: 'Birthday', yearly: true, told: true }); }
     // what he told in passing counts where the Planner says nothing: his work hours and his goals
     const job = workOf(M); if (job && P && !Object.values(D.workDays).some((l) => l.length)) { for (const d of Object.keys(D.workDays)) if (job.days.includes(dow(d))) D.workDays[d] = [[job.a, job.b]]; D.shift = D.workDays[today]; D.shiftTomorrow = D.workDays[tm] || []; D.atWork = D.shift.some(([a, b]) => min >= a && min < b); const off = (l, w) => l.flatMap(([a, b]) => (w.length ? [[a, Math.min(b, w[0][0])], [Math.max(a, w[0][1]), b]] : [[a, b]])).filter(([a, b]) => b - a >= 5); D.freeToday = off(D.freeToday, D.shift); D.freeTomorrow = off(D.freeTomorrow, D.shiftTomorrow); }
+    // his own calendar too: an hour with a dentist in it is not free
+    if (P) { const minus = (l, d) => D.events.filter((e) => e.day === d && !e.work && e.start).reduce((L, e) => { const p = P.toMin(e.start), q = e.end ? P.toMin(e.end) : 0, z = q > p ? q : p + 60; return L.flatMap(([x, y]) => (z <= x || p >= y ? [[x, y]] : [[x, p], [z, y]])).filter(([x, y]) => y - x >= 5); }, arr(l)); D.freeToday = minus(D.freeToday, today); D.freeTomorrow = minus(D.freeTomorrow, tm); }
     if (!arr(D.goals).some((g) => !g.done)) D.goals = arr(D.goals).concat(goalsOf(M)); D.payday = paydayOf(M, today); D.leads = leadsOf(rd('agency.crm.v1'), leads); return D;
   }
   const state = () => { const s = obj(rd(KEY)); return { v: 1, said: obj(s.said), mute: obj(s.mute), later: obj(s.later), lead: obj(s.lead), day: obj(s.day), push: obj(s.push), last: obj(s.last), seen: num(s.seen) || 0 }; };

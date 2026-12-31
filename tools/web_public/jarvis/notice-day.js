@@ -8,7 +8,7 @@
 // A change (moving what is open to tomorrow) waits for his own yes. Never a trade, a size, the start script. PRIVATE: his plan, bills and memory stay on this phone.
 // Test: tests/test_n1230_day.mjs. Plain ES2020, no DOM.
 import { safe, sentences, dayName } from './now.js?v=11';
-import { notice, createNotice, KINDS, holiday, fullDay, addDays, between, dow, dayWord, clockOf, usd, and, n1, localDay, WDL, sayOf, mirror } from './notice.js?v=1';
+import { notice, createNotice, KINDS, holiday, fullDay, addDays, between, dow, dayWord, clockOf, usd, and, n1, localDay, WDL, sayOf, mirror, marketDays } from './notice.js?v=1';
 
 const arr = (x) => (Array.isArray(x) ? x : []), obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null), okDay = (s) => /^\d{4}-\d\d-\d\d$/.test(String(s || ''));
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s), toMin = (s) => { const m = /^(\d\d):(\d\d)$/.exec(String(s || '')); return m ? +m[1] * 60 + +m[2] : null; }, end = (s) => String(s || '').replace(/\s+/g, ' ').trim().replace(/[.!?,;:]+$/, '');
@@ -19,13 +19,14 @@ const ORD = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', '
 
 /* ------------------------------------------------------------------------------------------------ what he says */
 const RX = [
-  ['morning', /^(?:good ?morning|gm|morning|rise and shine|i'?m (?:up|awake)|just woke up|start my day|(?:give me |read me )?(?:my |the )?(?:morning|daily) brief(?:ing)?|brief me)$/],
-  ['night', /^(?:good ?night|gn|night night|i'?m (?:going|off|heading) to (?:bed|sleep)|going to (?:bed|sleep)|time for bed|(?:i'?m )?(?:done|finished) for (?:today|the day|tonight)|calling it a (?:day|night)|(?:close|end|wrap up|finish) (?:my|the) day|evening close|close (?:it )?out for (?:today|the day))$/],
+  ['morning', /^(?:good ?morning|gm|morning|rise and shine|i(?:'?m| am) (?:up|awake)|just woke up|start my day|(?:give me |read me )?(?:my |the )?(?:morning|daily) brief(?:ing)?|brief me)$/],
+  ['night', /^(?:good ?night|gn|night night|i(?:'?m| am) (?:going |off |heading )+to (?:bed|sleep)|(?:off|heading) to bed|going to (?:bed|sleep)|time for bed|(?:i(?:'?m| am) )?(?:done|finished) for (?:today|the day|tonight)|calling it a (?:day|night)|(?:close|end|wrap up|finish) (?:my|the) day|evening close|close (?:it )?out for (?:today|the day))$/],
   ['tomorrow', /^(?:run|walk|take|talk) me through tomorrow$|^(?:what does|how does) (?:my )?tomorrow look(?: like)?$|^what'?s tomorrow (?:look )?like$|^(?:give me |show me )?(?:my )?tomorrow$/],
   ['week', /^(?:run|walk|take|talk) me through (?:the|my|this|next) week$|^(?:what does|how does) (?:my|the|this|next) week look(?: like)?$|^(?:give me |show me )?(?:my|the) week ahead$/],
   ['review', /^(?:(?:give me |do |let'?s do )?(?:my |the |a )?weekly review|review my week|(?:give me )?my week in five sentences|how was my week)$/],
   ['push', /^(?:push me|give me (?:a|one|my) push|(?:what'?s |what is )?my push(?: for)?(?: today)?|kick me|motivate me|coach me|what(?:'s| is) the one thing(?: (?:today|i should do(?: today)?))?|one thing(?: today)?)$/],
   ['noticed', /^(?:what (?:did|do|have) you noticed?|(?:did|have) you noticed? anything|notice anything|(?:is there )?anything (?:i should|i need to|worth) know(?:ing)?(?: about)?|what should i know(?: (?:about )?(?:today|now|right now))?|what matters(?: (?:now|right now|today|most))?|anything on fire)$/],
+  ['alarm', /^(?:set |give me |put |add |make )?(?:me )?(?:an? |the )?(?:alarm|calendar alarm|reminder)s? (?:for|on|about) (?:the |my )?(?:keep.?alives?|7.day clocks?|seven.day clocks?|clocks?|account clocks?|bot start)$|^(?:put|add) (?:the |my )?(?:keep.?alives?|7.day clocks?|clocks?) (?:in|on|to) my calendar$/],
   ['muted', /^what (?:did i|have i) (?:mute|muted|silence|silenced|switch(?:ed)? off)$|^what are you (?:not telling|keeping from) me$/],
   ['reach', /^(?:can|will|could|do) you (?:reach|notify|alert|text|call|ping|wake|warn|remind) me (?:when|if|while|even if|even when) .*(?:closed|shut|not open|locked|off|away|asleep)$|^(?:what can you do|do you work|can you hear me|are you listening|do you listen) (?:when|while|if) .*(?:closed|shut|locked|not open)$|^how (?:can|do|will) you (?:reach|notify|alert) me$/],
   ['buy', /^(?:should i|can i|i (?:want|need|would like|'?d like|have) to|i'?m (?:going to|gonna|about to|thinking (?:of|about))|let'?s|let me|i(?:'ll| will)|is it (?:smart|a good idea|worth it) to)\s*(?:buy(?:ing)?|get(?:ting)?|purchas(?:e|ing)|order(?:ing)?|start(?:ing)?)\s+(?:a |an |one |the )?(?:another|new|more|second|third|fourth|fifth|sixth|\d+ more|50k|25k|rapid|builder)?\s*(?:new |more |mffu |builder |rapid |eod |50k |25k )*(?:evals?|evaluations?|accounts?|prop (?:firm )?accounts?|challenges?)(?: (?:today|now|this week|tomorrow|tonight|again))?$/],
@@ -97,7 +98,7 @@ function dayLine(D, d, o) {
   if (T.length) bits.push(`due: ${list(T, o && o.long ? 4 : 2)}`); b.forEach((x) => bits.push(`${x.name}, ${usd(x.amount)}${x.autopay ? ' by autopay' : ''}`)); c.forEach((x) => bits.push(`last day of the 7-day clock for ${n1(x.names.length, 'account')}`)); return bits;
 }
 export function tomorrow(D) {
-  const d = addDays(D.today, 1), bits = dayLine(D, d, { long: true }), free = arr(D.freeTomorrow).map(([a, b]) => ({ a, n: b - a })).sort((x, y) => y.n - x.n)[0], fr = free && free.n >= 60 ? `Your longest free stretch starts at ${clockOf(free.a)}, ${n1(Math.floor(free.n / 60), 'hour')}.` : ''; const loose = dueOn(D, d).filter((t) => !t.time && !t.block);
+  const d = addDays(D.today, 1), bits = dayLine(D, d, { long: true }), free = arr(D.freeTomorrow).map(([a, b]) => ({ a, n: b - a })).sort((x, y) => y.n - x.n)[0], known = Object.values(obj(D.workDays)).some((l) => arr(l).length), fr = free && free.n >= 720 ? `Nothing has a fixed time.${!known && dow(d) > 0 && dow(d) < 6 && !holiday(d) ? ' If you work that day, tell me your hours once and I plan around them.' : ''}` : free && free.n >= 60 ? `Your longest free stretch starts at ${clockOf(free.a)}, ${n1(Math.floor(free.n / 60), 'hour')}.` : ''; const loose = dueOn(D, d).filter((t) => !t.time && !t.block);
   const L = [`${WDL[dow(d)]}, ${dayName(d).slice(4)}.${bits.length ? '' : ' Nothing is planned.'}`, ...bits.map((b) => cap(b) + '.'), bits.length || !fr ? fr : fr, loose.length ? `Put ${cut(loose[0].text)} there.` : ''].filter(Boolean); return { text: L.join('\n'), say: L.join(' ').replace(/"/g, ''), empty: !bits.length };
 }
 export function week(D) {
@@ -165,6 +166,11 @@ export function createDay(o0) {
     }
     if (m.k === 'tomorrow') { const r = tomorrow(D); return reply('tomorrow', r.text, { say: r.say }); } if (m.k === 'week') { const r = week(D); return reply('week', r.text, { say: r.say }); } if (m.k === 'review') { const r = review(D); return reply('review', r.text, { say: r.say }); }
     if (m.k === 'push') { const p = pushOf(D, obj(s.push).d && obj(s.push).d < D.today ? obj(s.push).id : ''); if (obj(s.push).d !== D.today) N.keep('push', { d: D.today, id: p.id }); return reply('push', p.text, { say: p.text.replace(/"/g, '') }); }
+    if (m.k === 'alarm') {
+      const c = arr(D.clock).filter((y) => okDay(y.date) && y.date >= D.et && arr(y.names).length)[0], days = c ? marketDays(D.et, c.date).filter((d) => d !== D.et || D.etMin < 840) : []; if (!c) return reply('alarm', 'No account has a 7-day clock running right now, so there is nothing to ring for.', { private: false, from: "The PC's last report" }); if (!days.length) return reply('alarm', `The clock ends ${dayWord(c.date, D.et)} and there is no market day left with time for an alarm. Ask Claude now.`, { private: false, from: "The PC's last report" });
+      const off = ((D.min - D.etMin + 2160) % 1440) - 720, last = days[days.length - 1], use = [...new Set([days[0], last])], file = alarmFile(use.map((d) => ({ title: `PC on by 2:45 PM ET: ${n1(c.names.length, 'account')} ${c.names.length === 1 ? 'needs' : 'need'} a trade`, day: d, min: 840 + off, lead: 0 })), nowMs());
+      return reply('alarm', `Here ${use.length > 1 ? 'are two alarms' : 'is an alarm'} for 2:00 PM ET: ${and(use.map((d) => dayWord(d, D.et)))}.\nTap Add to my calendar and your phone rings even with JARVIS closed. The PC has to be on by 2:45 PM ET, the bot does the rest.`, { private: false, from: "The PC's last report", file });
+    }
     if (m.k === 'buy') { let roi = null; try { roi = await (o.get || (await import('./now.js?v=11')).createNow({}).get)('nq/roi.json'); } catch (_) { roi = null; } const r = buyBack(D, roi); return r ? reply('buy', r.text, { say: r.say, private: false, from: 'Your account ledger and the test results' }) : null; }
     return null;
   }
