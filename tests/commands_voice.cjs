@@ -20,12 +20,18 @@ const FAKE = (local) => {
   const talk = async (p, t, c) => { if (!(await isOpen(p))) await tap(p); if (!(await p.evaluate(() => !!window.__sr))) await p.locator('#jarvis-any .mic').click(); await p.waitForFunction(() => !!window.__sr, null, { timeout: 5000 }); await p.evaluate(([t, c]) => window.__say(t, c), [t, c]); await p.waitForTimeout(450); };
   const toast = (p) => $(p, '($) => $(".tst").hasAttribute("data-on") ? $(".tst span").textContent : ""'), said = (p) => $(p, '($) => $(".a").textContent'), pic = async (p, n) => { if (OUT) await p.screenshot({ path: path.join(OUT, n + '.png') }); };
   const pages = {
+    async phone() {                                                        // a call or a text he sends himself: his own app opens, he presses the button. An invented number
+      const p = await open('renaissance/activity.html', true); await there(p); await talk(p, 'call 555 010 0142'); await p.waitForTimeout(700);
+      const L = () => $(p, '($, $$) => $$("a").map((x) => x.getAttribute("href")).filter((h) => /^(?:tel|sms):/.test(h || ""))');
+      check('"call ...": his phone opens on a tap, he presses call himself', (await L()).includes('tel:5550100142') && /press call yourself/.test(await said(p)), [await L(), await said(p)]); await pic(p, 'call');
+      await talk(p, 'text 555 010 0142 I am running late'); await p.waitForTimeout(700); const T = (await L()).find((h) => /^sms:/.test(h) && /running%20late/.test(h)); check('"text ...": the words are in his app, nothing is sent', !!T, [await L(), await said(p)]);
+    },
     async page() {
       const p = await open('renaissance/activity.html', true); await tap(p); check('the first tap does not open the microphone by itself', !(await p.evaluate(() => !!window.__sr)));
       await talk(p, 'scroll down'); await p.waitForTimeout(500); const y = await p.evaluate(() => scrollY); check('"scroll down": the page moves and the sheet is out of the way', y > 200 && !(await isOpen(p)), y);
       await talk(p, 'undo that'); await p.waitForTimeout(300); check('"undo that" puts it back', (await p.evaluate(() => scrollY)) < 20, await p.evaluate(() => scrollY));
       await there(p); await p.locator('#jarvis-any .b').click(); await p.waitForFunction(() => !!window.__sr, null, { timeout: 3000 }).then(() => check('after his first spoken words, a tap on the button listens at once', true), () => check('after his first spoken words, a tap on the button listens at once', false));
-      await talk(p, 'go dark and make it bigger'); await p.waitForTimeout(500); const z = await p.evaluate(() => [document.documentElement.getAttribute('data-scheme'), (document.querySelector('main') || document.body).style.zoom]); check('two commands in one sentence', z[0] === 'dark' && z[1] === '1.15', z); check('what he did stands there with Undo', /Bigger/.test(await toast(p)), await toast(p)); await pic(p, 'toast');
+      await talk(p, 'go dark and make it bigger'); await p.waitForTimeout(500); const z = await p.evaluate(() => [document.documentElement.getAttribute('data-scheme'), ([...document.querySelector('main').children].find((e) => e.style.zoom) || { style: {} }).style.zoom]); check('two commands in one sentence', z[0] === 'dark' && z[1] === '1.15', z); check('what he did stands there with Undo', /Bigger/.test(await toast(p)), await toast(p)); await pic(p, 'toast');
       await talk(p, 'what can I say here'); const ten = await $(p, '($, $$) => $$(".c button:not(.num)").map((x) => x.textContent)'); check('"what can I say here": ten, to tap', ten.length === 10, ten); await pic(p, 'ten');
       await talk(p, 'what am I looking at'); await p.waitForTimeout(900); check('"what am I looking at" is answered from the page', /What happened, newest first/.test(await said(p)), await said(p));
       await talk(p, 'read this page to me'); check('"read this page to me": its own words', (await said(p)).length > 60, await said(p));

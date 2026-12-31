@@ -16,7 +16,7 @@
     ['Is a bot in a trade', 'Yes or no, and which one.', 'Is a bot in a trade?'],
     ['How close is a payout', 'Dollars left to the next payout, and what holds it up.', 'How close is each account to a payout?'],
     ['When must accounts trade', 'The account with the fewest days left, and its last day.', 'When must each account trade?'],
-    ['What needs me today', 'The decisions waiting for you, most urgent first.', 'What needs me today?'],
+    ['Brief me', 'What is due first, what is coming, and what waits for your yes or no.', 'Brief me'],
     ['When is the next big news', 'The next two releases that move NQ, with the day and the time in New York.', 'When is the next big news?'],
     ['What to expect in NQ', 'The likely size of the day, and how often the overnight high and low get reached.', 'What to expect in NQ today?'],
     ['How is Kalshi doing', 'The paper bets: won, lost, and the money.', 'How is Kalshi doing?'],

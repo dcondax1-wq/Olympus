@@ -346,7 +346,7 @@ export async function start(any, ui, cfg) {
   const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent), runs = any.go || ((href) => { location.href = href; });
   function homeward(q, r, spoken) {                                    // lights, music, scenes: his phone does it, through a shortcut of his own
     if ((r.run || r.first) && !APPLE) return tellIt(q, { text: 'Lights, music and scenes run through Shortcuts on your iPhone or Mac, not on this computer.' }, spoken);
-    if (r.first) { wants = r; return tellIt(q, { text: r.text, say: r.say, chips: ['It is made, run it', 'Not now'], apps: [{ href: 'shortcuts://create-shortcut', label: 'Open Shortcuts' }, { href: cfg.root + 'jarvis/shortcuts.html#house', label: 'Step by step' }] }, spoken); }
+    if (r.first) { wants = r; return tellIt(q, { text: r.text, say: r.say, chips: ['It is made, run it', 'Not now'], apps: [{ href: 'shortcuts://create-shortcut', label: 'Open Shortcuts' }, { href: cfg.root + 'jarvis/shortcuts.html#house', label: 'the steps' }] }, spoken); }
     tellIt(q, { text: r.text, say: r.say, chips: r.run && r.name !== 'Maps' ? ['It did not run'] : own(), apps: r.run ? [{ href: r.run, label: r.name === 'Maps' ? 'Open Maps' : 'Run ' + r.name }] : null }, spoken); if (r.run) { wants = r; (any.go || runs)(r.run); }
   }
   async function wakeTurn(q, how, yes, spoken) { const w = await wake(); w.pause(); const s = await w.turn(how, yes); if (s.ask) wants = { wake: how }; tellIt(q, { text: s.line, chips: s.ask ? ['Listen anyway', 'No'] : own() }, spoken); }

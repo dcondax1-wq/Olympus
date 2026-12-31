@@ -1,0 +1,46 @@
+# COMMANDS lane, night of 12-30 (branch night-1230-commands)
+
+## What he can do now (his words)
+| Say | What happens |
+|---|---|
+| hold the round button and talk | he listens at once; after the first time a tap is enough |
+| what am I looking at · explain this chart · is that good · read this page to me · compare it with last week | answered from the page he is on |
+| scroll down · next one · open the third one · open Money · only show me ATLAS · bigger · go dark | done on the page, with Undo. "go dark and make it bigger" = both |
+| no, I said ATLAS · never mind · undo that | corrected, dropped, put back; a corrected name is remembered |
+| what can I say here | the ten best for this page, the ones he uses first |
+| listen for hey JARVIS · listen for two claps | while a page is open and visible, with a sign; nothing when hidden or closed |
+| lights off · movie night · play something calm · wake me at half past six · take me home · do not disturb | first time: one sentence on the shortcut to make; after that the words are enough |
+| when I say movie night, run Dim | learned; "forget movie night" ends it |
+| call (number) · text (number) I am running late | his own app opens with it; he presses the button |
+| I am driving | large words, one big button, spoken back |
+| Hey Siri, JARVIS (page `jarvis/shortcuts.html`) | one shortcut in six steps, then any question; plus twelve ready sentences, one action each |
+| Mac: put Safari and Notes side by side · type what I say · set up my trading desk · hide everything · listen for hey Jarvis | docs/os/MAC.md |
+
+Doors, locks, trades, bots, money and sending are refused by voice. A yes is never taken from the room microphone on the Mac.
+
+## Wire (files I do not own)
+- `renaissance/theme.js`: `jarvis/anywhere.js?v=22` -> `?v=23`
+- `renaissance/more.html`: `jarvis-voice.js?v=3` -> `?v=4`
+- `sw.js`, if it lists files: `jarvis/anywhere-do.js?v=1`, `jarvis/anywhere-house.js?v=1`, `jarvis/anywhere-wake.js?v=1`, `jarvis/anywhere-ask.js?v=22`, `jarvis/anywhere.css?v=6`, `jarvis/shortcuts.js?v=4`, `jarvis/shortcuts.css?v=1`
+- `core/rooms.json`, id siri-shortcuts, purpose: "Hey Siri, JARVIS in six steps, twelve ready sentences, the house shortcuts"
+- `jarvis/pocket/` was rebuilt here (`tools/pocket_build.py`), SPEED owns it: build it again after the merge, do not merge it by hand.
+- New core file `core/tools_macvoice.py` (found by itself).
+
+## Tests
+| Test | Result |
+|---|---|
+| test_commands_lines.mjs | 208 spoken lines, over 40 that must do nothing; 50 more checks; 0 failed |
+| commands_voice.cjs (pretend microphone and recognition) · commands_siri.cjs | all green |
+| test_core_macvoice.py (new) | 25, OK |
+| w26 anywhere, w26 j_voice 83, jarvis_anywhere, point, senses 97, skills 281 and 82, zeus 119, intro_once, daytruth 16, go 76, core desk screen, catalog voice 20 | green |
+| core mac, windows, install, server, missions; no gold, no Greek, theme switch | green |
+| catalog suites | green except three that were red before (same without my change): change `test_when_normal`, flagship `test_J001_normal`, talk `test_sixty_in_a_row`. They break when Friday is tomorrow or something is due today |
+| test_jarvis_shortcuts.py (rewritten for the new page), test_jarvis_hub, test_no_old_nav | NOT run: Python has no Playwright here. The page part of the first is covered by commands_siri.cjs |
+
+## Only his phone, Mac or key can show
+- iPhone: whether speech recognition exists in the installed app and where its sound goes (he is asked first when the phone does not promise "on this device"); the six Siri steps by hand; Maps opening by car; whether Safari speaks without a tap.
+- Mac: `core/mac/word.swift` was never compiled; window and typing scripts ran on a pretend Mac only. If the build fails, claps are not touched: it is a separate app.
+
+## Left
+- An empty file `/x` was made by mistake at the root of this rented container, outside the repo. It goes with the container.
+- "Type what I say" writes number words as figures ("five" -> 5): the core reads numbers before the tool sees them.

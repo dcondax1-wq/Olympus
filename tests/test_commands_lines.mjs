@@ -9,6 +9,9 @@ const mem = { say: { 'movie night': { run: 'Dim' }, 'morning check': { ask: 'How
 const act = (t) => { const s = D.fix(t); if (D.noise(s)) return 'noise'; const h = H.parse(s, mem); if (h) return h.no ? 'no' : h.teach ? `teach:${h.teach}>${h.run || h.ask}` : h.forget ? 'forget:' + h.forget : h.taught ? 'taught' : h.ask ? 'ask:' + h.ask : `run:${h.name}${h.input ? '|' + h.input : ''}${h.to ? '|' + h.to : ''}`;
   const c = D.parse(s, page); if (!c) return '-'; const v = c.name ?? c.n ?? c.q ?? c.to ?? c.by ?? c.how ?? (c.on === undefined ? undefined : c.on ? 'on' : 'off'); return c.do + (v === undefined ? '' : ':' + v); };
 const LINES = `
+take me to the bottom = scroll:bottom | a little further down = scroll:1 | that's too small = size:1 | I can't see that = size:1 | the last one = nth:-1 | the second one = nth:2 | never mind that = never | the last trade = - | how is at las doing = -
+lights on in the kitchen = run:Kitchen Lights On | wake me up at half past six = run:Set Alarm|6:30 AM | wake me at quarter to seven = run:Set Alarm|6:45 AM | set an alarm for seven thirty = run:Set Alarm|7:30 AM | take me home = run:Drive Home | play jazz = run:Play Music|jazz
+resume the bots = - | flatten everything = - | go live = - | confirm payout = - | turn trading back on = - | sell everything = - | turn off the bots and the lights = - | navigate to buy groceries = -
 go back = back | JARVIS, go back please = back | take me back = back | previous page = back | go forward = forward
 next one = step:1 | next = step:1 | show me the next trade = step:1 | previous one = step:-1 | the one before = step:-1
 scroll down = scroll:1 | scroll up a bit = scroll:-1 | keep scrolling = scroll:1 | a bit further = scroll:1 | go to the top = scroll:top | scroll to the bottom = scroll:bottom | back to the top = scroll:top | to the end of the page = scroll:bottom | page down = scroll:1
