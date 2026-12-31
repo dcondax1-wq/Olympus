@@ -44,3 +44,6 @@ Red while he is heard, like the big core. Test: tests/test_jarvis_anywhere.py
 - "Bigger" enlarges the parts of `main` except its header, so nothing leaves the screen sideways.
 - A web page is not told whether a shortcut worked: he says "Asking your phone", never "done".
 - Tests: `node tests/test_commands_lines.mjs`, `node tests/commands_voice.cjs [folder for pictures]`, `node tests/commands_siri.cjs`.
+
+## The last thing he set (`jarvis/act-thread.js`)
+"Set a timer for 10 minutes", "nah make it 15", "how long is left", "cancel it": one small memory of what "it" is, asked before the rules and before any AI. It knows timers, alarms, lights, dark or light, music, a text, the way somewhere, his speed, a waiting note and his Mac. Trades, bots and accounts are never "it": after a word about them this file stays out and the refusals answer. "Never mind" ends a timer only straight after it was set. Tests: `tests/test_jarvis_thread.mjs`, `tests/commands_voice.cjs` (thread), `tests/test_jarvis_talk.cjs do`.

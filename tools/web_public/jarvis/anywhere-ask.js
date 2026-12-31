@@ -181,7 +181,7 @@ export async function start(any, ui, cfg) {
   if (!window.OLY_ROOMS) await new Promise((ok) => { const s = document.createElement('script'); s.src = cfg.root + 'renaissance/rooms.js'; s.onload = s.onerror = ok; document.head.appendChild(s); });
   const page = () => { const P = find(any.path, location.hash, window.OLY_ROOMS && window.OLY_ROOMS.rooms); if (!P.name) P.name = one(document.title.split(/ [·|-] /)[0], 40) || 'This page'; return P; };
   const HERE = page(), onPhone = HERE.p === 2;                     // Personal: the phone answers, no AI
-  let seq = 0, timer = 0, last = null, rec = null, talk = null, ttsP = null, focus = null, eyesP = null, brainP = null, first = null, firstT = 0;
+  let seq = 0, timer = 0, last = null, rec = null, talk = null, ttsP = null, focus = null, eyesP = null, brainP = null, threadP = null, first = null, firstT = 0;
   const face = (s) => any.face(ui.face, s);
 
   /* ---- who answers */
@@ -208,6 +208,10 @@ export async function start(any, ui, cfg) {
   const engine = async (q, opt) => {
     if (onPhone) return local(q);
     const J = await brain();
+    if (J && !J.plus && !(opt && opt.images && opt.images.length)) {                                                             // "make it 15", "cancel it": the last thing he set (act-thread.js); on the JARVIS page his own ask has it
+      if (!threadP) threadP = import('./act-thread.js?v=1').then((M) => M.createThread({ ask: (t) => J.ask(t, {}), page: (t) => J.ask(t, {}) })).catch(() => null);
+      const T = await threadP; if (T) { const r = (await T.hear(q).catch(() => null)) || (await J.ask(q, opt)); T.note(q, r); return r; }
+    }
     return J ? J.ask(q, opt) : { text: 'I cannot reach my answers right now. Check the signal and ask again in a moment.', links: [] };
   };
 
@@ -366,6 +370,7 @@ export async function start(any, ui, cfg) {
       if (h) { used('house'); homeward(s, h, spoken); if (rest) await new Promise((ok) => setTimeout(ok, 900)); continue; }
       let c = DO.parse(s, S); if (c && c.do === 'chart' && !S.charts) c = null; if (!c && !focus && /^(?:is|are) (?:that|this|it|these|those) (?:any )?(?:good|bad|ok|okay|normal)(?: or bad)?$/.test(DO.bare(s))) return GOOD;
       if (!c) return parts.slice(i).join(' and '); used(c.do);
+      if (c.do === 'never' && /\bcancel\b/.test(DO.bare(s)) && threadP) { const T = await threadP; if (T && T.holds()) return s; }          // "cancel it" right after a timer is the timer
       if (c.do === 'never') { seq++; hush(); undo = null; any.close(); return ''; }
       if (c.do === 'close') { any.close(); return ''; }
       if (c.do === 'undo') { if (undo) any.close(); if (takeBack()) return ''; return s; }

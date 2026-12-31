@@ -26,6 +26,11 @@ const FAKE = (local) => {
       check('"call ...": his phone opens on a tap, he presses call himself', (await L()).includes('tel:5550100142') && /press call yourself/.test(await said(p)), [await L(), await said(p)]); await pic(p, 'call');
       await talk(p, 'text 555 010 0142 I am running late'); await p.waitForTimeout(700); const T = (await L()).find((h) => /^sms:/.test(h) && /running%20late/.test(h)); check('"text ...": the words are in his app, nothing is sent', !!T, [await L(), await said(p)]);
     },
+    async thread() {                                                       // the last thing he set, on any page (jarvis/act-thread.js)
+      const p = await open('renaissance/activity.html', true); await there(p); const L = () => p.evaluate(() => (JSON.parse(localStorage.getItem('jarvis.timers.v1') || '{}').timers || []).map((t) => t.dur / 6e4)), line = async (q, rx) => { await talk(p, q); await p.waitForFunction((r) => new RegExp(r).test(JARVIS_ANY.root.querySelector('.a').textContent), rx.source, { timeout: 9000 }).catch(() => {}); return said(p); };
+      await line('set a timer for 10 minutes', /started/); let r = await line('nah make it 15', /then/); check('"nah make it 15": the same timer', (await L()).join() === '15' && /^15 minutes, then/.test(r), [await L(), r]); r = await line('how long is left', /left/); check('"how long is left"', /1[45] minutes/.test(r), r);
+      r = await line('ok cancel it', /Stopped/); check('"cancel it" is the timer', !(await L()).length && /Stopped/.test(r), [await L(), r]); r = await line('get me long now', /cannot|never/i); check('an order is refused as before', /cannot|never/i.test(r), r); await line('set a timer for 5 minutes', /started/); await talk(p, 'never mind'); check('"never mind" closes the sheet and leaves the timer', !(await isOpen(p)) && (await L()).join() === '5', await L()); await p.context().close();
+    },
     async page() {
       const p = await open('renaissance/activity.html', true); await tap(p); check('the first tap does not open the microphone by itself', !(await p.evaluate(() => !!window.__sr)));
       await talk(p, 'scroll down'); await p.waitForTimeout(500); const y = await p.evaluate(() => scrollY); check('"scroll down": the page moves and the sheet is out of the way', y > 200 && !(await isOpen(p)), y);
