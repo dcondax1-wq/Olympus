@@ -29,6 +29,13 @@ export function firstOf(tasks, now) {
   return { line: was ? `${name} was due ${x.time ? say12(x.time) + ' ' : ''}${d}.` : `${name} ${x.time ? `${x.by ? 'by' : 'at'} ${say12(x.time)} ` : ''}${d}.`, task: x, late: was, rest, day: d };
 }
 
+/** the next dated things of every part in one list: his tasks, the day a trade is due, the next big news */
+export function nextOf(tasks, screens, now, n = 4) {
+  const t0 = iso(now), S = (id) => (arr(screens).find((x) => x && x.id === id) || {}).data || {}, L = arr(tasks).filter((x) => !x.done && x.due >= t0).sort(order).slice(0, n - 1).map((x) => ({ d: x.due, time: x.time, t: cap(x.title.replace(/^turn the PC(?: and the bot)? back on$/i, 'turn the PC on')), id: 'planner' })), k = arr(S('bots').lines).find((x) => /trade is due/i.test(x && x[0])), kd = k && dateIn(k[1], now), e = arr(S('news').list).find((x) => x && x.date >= t0);
+  if (kd && iso(kd) >= t0) L.push({ d: iso(kd), time: '', t: 'A keep-alive trade is due', id: 'bots' }); if (e) L.push({ d: e.date, time: hhmm(e.time), t: str(e.title, 60).replace(/ \(.*\)$/, ''), id: 'news' });
+  return L.sort((a, b) => a.d.localeCompare(b.d) || (a.time || '99').localeCompare(b.time || '99')).slice(0, n).map((x) => { const q = between(now, day(x.d)); return { ...x, when: [q === 0 ? 'Today' : q < 7 ? WD[day(x.d).getDay()] : `${LONG[day(x.d).getMonth()].slice(0, 3)} ${day(x.d).getDate()}`, say12(x.time)].filter(Boolean).join(' ') }; });
+}
+
 /* ------------------------------------------------------------------ the words */
 const CLOCK = String.raw`\d{1,2}(?::\d\d)?\s*[AP]M`, numsOf = (s) => [...String(s).matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => +m[0].replace(/,/g, '')).filter(Number.isFinite);
 /** numbers a picture shows */
@@ -83,7 +90,7 @@ function accounts(o) {
   const c = /(\d+) in 100\b/.exec(t), who = /\b(best chance|closest|odds|chance)\b/i.test(q + ' ' + t) && c ? N.map((n) => { const m = new RegExp(n.replace(/[#]/g, '\\#') + '(?! #)[^,.;\\d]*?(?:about )?(\\d+)(?: in 100)?(?=[,.; ]|$)').exec(t); return m ? [n, +m[1]] : null; }).filter(Boolean) : []; if (/closest|likeliest|next to pass|pass(es)? first/i.test(q) && who.length > 1) { who.sort((a, b) => b[1] - a[1]); const d = /\bby ([A-Z][a-z]{2} \d{1,2})/.exec(t); return ACC(o, `Chance to pass${d ? ` by ${d[1]}` : ''}, of 100`, '%', who.map((x) => ({ name: x[0], value: x[1], max: 100 })), 0); }
   const few = rows.filter((x) => new RegExp(`\\b${x.key === 'fresh25' ? '25k #2' : x.name.split(' ')[0]}\\b`, 'i').test(q)), vs = /\b(compare|versus|vs|against|or)\b/i.test(q);
   if (vs && few.length > 1 && !/room|danger/i.test(q)) return V('table', few.length === 2 ? `${few[0].name} and ${few[1].name}` : 'Side by side', '', { head: ['Account', 'Room', 'To go'], rows: few.map((x) => [x.name, dollars(x.room), dollars(x.go)]) }, o.asof);
-  if (/\broom\b|danger|tight|risk|safest|closest to (losing|blow)|how are my accounts|weakest/i.test(q)) { const up = /danger|tight|risk|closest to|weakest|least/i.test(q), L = by('room', up); return ACC(o, 'Room left on each account', '$', L.map((x) => ({ name: x.name, value: x.room, max: x.max })), /how are/i.test(q) ? -1 : 0); }
+  if (/\broom\b|danger|tight|risk|safest|closest to (losing|blow)|how are my accounts|weakest/i.test(q)) { const up = /danger|tight|risk|closest to|weakest|least/i.test(q), L = by('room', up); return ACC(o, 'Room left on each account', '$', L.map((x) => ({ name: x.name, value: x.room, max: x.max })), /how are|compare/i.test(q) ? -1 : 0); }
   if (/(best|top|matters most|strongest) .{0,14}account|account .{0,20}(best|matters most|strongest)|which one (is|would) .{0,12}best/i.test(q) || (/closest|to pass|how far/i.test(q) && !/\d+ in 100/.test(t))) { const L = by('go', true), n = names(t, N).sort((a, b) => t.indexOf(a) - t.indexOf(b))[0], i = L.findIndex((x) => x.name === n); return ACC(o, 'Still to go on each account', '$', L.map((x) => ({ name: x.name, value: Math.max(0, x.go) })), i); }
   return undefined;
 }

@@ -3,14 +3,14 @@
  *   part(monitor) -> the picture of a part he tapped           first() -> the one thing that comes first, in his words, or null      why(task) -> why it matters, never a file to start
  * The engine's whole result (window.OS) carries more than the words that reach the page: the last ones are kept for the answer they belong to. Event 'jarvis:tasks' = his list changed.
  * While JARVIS speaks (jarvis:said from more.html, jarvis:words of the live talk) the part he names lights up.       Test: tests/test_jarvis_picture.mjs, tests/test_jarvis_holo.cjs */
-import { pictureFor, ofScreen, tasksOf, firstOf } from '../jarvis/visuals-answer.js?v=1';
+import { pictureFor, ofScreen, tasksOf, firstOf, nextOf } from '../jarvis/visuals-answer.js?v=1';
 const W = window, HAVE = { items: [], trades: [], leads: [], rows: [] }; let kept = [], run0 = null;
 const same = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 function wrap() {
   const O = W.OS; if (!O || O.__seen) return; O.__seen = true; run0 = O.run.bind(O); const keep = (p) => Promise.resolve(p).then((r) => { if (r && typeof r === 'object' && r.say) { kept.push(r); if (kept.length > 8) kept.shift(); } return r; });
   const say = O.say.bind(O), run = O.run.bind(O); O.say = (...a) => keep(say(...a)); O.run = (...a) => keep(run(...a)); tasks();
 }
-let busy = null; function tasks() { if (busy || !run0) return busy; busy = run0('task_list').then((r) => { if (r && Array.isArray(r.items)) { const k = JSON.stringify(r.items); if (k !== HAVE.k) { HAVE.k = k; HAVE.items = r.items; dispatchEvent(new Event('jarvis:tasks')); } } }).catch(() => 0).then(() => { busy = null; }); return busy; }
+let busy = null; function tasks() { if (busy || !run0) return busy; busy = run0('task_list').then((r) => { if (r && Array.isArray(r.items)) { const k = JSON.stringify(r.items); if (k !== HAVE.k) { HAVE.k = k; HAVE.items = r.items; dispatchEvent(new Event('jarvis:tasks')); dispatchEvent(new Event('jarvis:next')); } } }).catch(() => 0).then(() => { busy = null; }); return busy; }
 const saved = () => { try { return JSON.parse(localStorage.getItem('ren.planner.tasks') || '[]'); } catch (e) { return []; } }, list = () => tasksOf(HAVE.items, HAVE.items.length ? [] : saved());
 async function files() {
   const j = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null); if (!HAVE.trades.length) { const t = await j('../trading/trades.json'), L = Array.isArray(t) ? t : (t && t.trades) || []; HAVE.trades = L.filter((x) => x && x.src === 'live'); }
@@ -30,4 +30,4 @@ export const why = (f) => { const t = f && f.task, w = t ? String(t.why || '').r
 /* the words he is saying light their part up */
 const holo = () => { const r = W.JHOME && W.JHOME.room; return r && r.holo ? r.holo : null; }; let line = '';
 addEventListener('jarvis:said', (e) => { const h = holo(), d = e.detail || {}; if (!h) return; if (d.end) { h.say(''); return; } h.say(d.text || ''); }); addEventListener('jarvis:words', (e) => { const h = holo(), d = e.detail || {}; if (!h || !/^(jarvis|he|model)$/i.test(d.who || '')) return; line = String(d.text || ''); h.say(line); if (d.done) setTimeout(() => h.say(''), 1600); });
-W.JPICTURE = { choose, part, first, why, have: HAVE };
+W.JPICTURE = { choose, part, first, why, next: (n) => { try { return nextOf(list(), HAVE.screens, new Date(), n); } catch (e) { return []; } }, set screens(l) { HAVE.screens = l; dispatchEvent(new Event('jarvis:next')); }, have: HAVE };

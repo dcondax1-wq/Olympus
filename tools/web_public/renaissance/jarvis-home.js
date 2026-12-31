@@ -60,7 +60,7 @@ let scr = null, scrAt = 0, scrT = 0;
 async function walls() {
   if (Date.now() - scrAt < 4000) { clearTimeout(scrT); scrT = setTimeout(walls, 4200); return; } scrAt = Date.now();
   if (!scr) scr = await import('./jarvis-screens.js?v=15').catch(() => null); if (!scr) return;
-  try { list = (await scr.screens()) || []; } catch (e) { return; }
+  try { list = (await scr.screens()) || []; } catch (e) { return; } window.JPICTURE.screens = list;
   if (room) { try { room.screens(list); } catch (e) { /* bare glass */ } } const U = $('mons'), open = $('mon'); U.textContent = '';
   list.forEach((s) => { const li = el('li'), b = el('button'); b.type = 'button'; b.append(el('b', '', s.name)); if (s.say) b.append(el('span', '', s.say)); b.addEventListener('click', () => tapped(s.id)); li.append(b); U.append(li); });
   if (!open.hidden && open.dataset.id) fill(open.dataset.id);
@@ -103,7 +103,7 @@ const vh = () => innerHeight;
 function mode() {
   const has = card.dataset.empty !== '1', busy = card.dataset.busy === '1' && $('ansa').dataset.wait === '1', was = place;
   place = showOn && !has && $('jcap').hidden ? 'show' : (H.state === 'listening' && !(H.talk && has && !heardT)) || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : misOn ? 'mission' : 'home';
-  host.dataset.mode = place; R.dataset.jm = place; if (was !== place && !(window.JASK && window.JASK.pics.length)) $('q').placeholder = place === 'answer' ? 'Ask a follow-up' : place === 'mission' ? 'Change it, or ask' : 'Ask anything';
+  host.dataset.mode = place; R.dataset.jm = place; if (was !== place && !(window.JASK && window.JASK.pics.length)) $('q').placeholder = R.dataset.jt ? 'Or type it' : place === 'answer' ? 'Ask a follow-up' : place === 'mission' ? 'Change it, or ask' : 'Ask anything';
   if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' || place === 'show' ? 'answer' : working ? 'think' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV || null); drawn++; } catch (e) { /* the still */ } }
   if (was !== place) lay(); holdSoon();
 }
