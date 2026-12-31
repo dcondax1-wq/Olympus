@@ -87,6 +87,7 @@ export function createSite60(o = {}) {
   function named(text) {
     const d = cur(), t = flat(text).replace(/[.!?]+$/, ''); if (!d) return ''; let m;
     if ((m = PAPER.exec(t))) { const w = m[2] || '', n = /\$?(\d[\d,]*)/.exec(w.replace(/3-?d/i, '')); return `write the ${/quote|offer/i.test(m[1]) ? 'proposal' : m[1].toLowerCase()} for ${d.name}${/starter/i.test(w) ? ' for the starter site' : /3-?d/i.test(w) ? ' for the 3D site' : /call engine/i.test(w) ? ' for the call engine' : n ? ` for $${n[1]}` : ''}`; }
+    if (/^(?:they|he|she) (?:wants?|asked) /i.test(t)) return `I talked to ${d.name}, ${t}`;
     if (OUT.test(t)) return t.replace(/^(?:they|he|she)/i, d.name).replace(/ are /, ' is ').replace(/ want to /, ' wants to '); return '';
   }
   return { hear, named, list: () => load().list, current: cur, html, forget: () => { ask = null; gone = null; const s = load(); save({ ...s, at: 0 }); } };

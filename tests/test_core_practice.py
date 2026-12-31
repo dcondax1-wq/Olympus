@@ -50,4 +50,10 @@ class Practice(kit.Case):
         import inspect; src = inspect.getsource(play); self.assertNotRegex(src, r"—"); words = " ".join(re.findall(r'"([^"\n]{12,})"', src)); self.assertNotRegex(words, r"(?i)\b(?:guarantee|more calls|more customers|first page of google|our clients|!\s)")
 
 
+class Anyone(kit.Case):
+    def test_any_customer_will_do(self):
+        for t, n in (("be a customer", 2), ("let me practice on a customer", 2), ("be a tough customer", 3), ("can you be an easy client", 1), ("I want to practice with a tough customer", 3)): self.assertRegex(kit.say(t)["say"], rf"level {n} of 3", t); kit.say("stop")
+        for t in ("play my client's video", "how do I get a customer", "be a friend", "remind me to be nice to the customer", "practice guitar"): self.assertIsNone(play.start(t), t)
+
+
 if __name__ == "__main__": unittest.main()

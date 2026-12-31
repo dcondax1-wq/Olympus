@@ -42,8 +42,10 @@ def aside(raw, tool=""):
     t = re.sub(r"^(?:(?:ok(?:ay)?|so|hey|and|now|wait|please|hold on)[, ]+)+", "", t, flags=re.I); return bool(ORDER.match(t)) or bool(tool and tool != "sort_as" and not re.search(r"\b(?:you|your|you're)\b", t, re.I))
 
 
+ANYONE = re.compile(r"^(?:(?:ok(?:ay)?|so|now|please|jarvis)[, ]+)*(?:(?:can|could|will|would) you |(?:can|could|may) i |let me |let'?s |i (?:want|need|would like) to |i'd like to )?(?:(?:be|play|act like|pretend (?:to be|you(?:'re| are))) (?:a |an |my |the )?(?:\w+ ){0,2}(?:customer|buyer|client)|(?:practi[cs]e|rehearse|train)(?: \w+){0,3} (?:on|with|against) (?:a |an |my |the |you as a )?(?:\w+ ){0,2}(?:customer|buyer|client))(?: (?:for me|now|please|again|who \w+(?: \w+){0,4}))?[.!?]*$", re.I)
 def start(t):
-    """the scene, when he wants to rehearse with a kind of owner he names"""
+    """the scene, when he wants to rehearse: with any customer, or a kind of owner he names"""
+    if ANYONE.match(t): return scene_of("shop", level(t) or "busy")          # "be a tough customer": any shop will do
     if not START.search(t) or not (WANT.search(t) or re.search(r"\bi(?:'m| am) (?:the |a )?(?:web|website|sales)", t, re.I)) or re.search(r"\b(?:how do i|remind|task|piano|guitar|my (?:speech|english|spanish))\b", t, re.I): return None
     k, v = trade_of(t)
     if k == "shop" and not re.search(r"\b(?:shop|store|business|company) ?owner|\bown\b", t, re.I): return None          # "practice a sales call" alone has its own invented buyer (core/tools_sales.py)

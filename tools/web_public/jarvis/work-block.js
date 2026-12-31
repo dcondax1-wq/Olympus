@@ -37,9 +37,10 @@ export function createWork(o = {}) {
 
   /* ---- the practice customer (core/earn_play.py): he leaves with "stop", after ten quiet minutes, on a new talk, or when another part of JARVIS answered */
   const flag = (on) => { try { if (on) LS.setItem(ROLE, '1'); else LS.removeItem(ROLE); } catch (e) { /* only for this page then */ } roleOn = !!on; return roleOn; };
-  let roleOn = false; const role = () => roleOn, hangUp = async () => { if (!roleOn) return; flag(false); talk = []; if (D && D.run) await D.run('work_say', { text: OVER }).catch(() => null); };
+  let planned = 0, roleOn = false; const role = () => roleOn, hangUp = async () => { if (!roleOn) return; flag(false); talk = []; if (D && D.run) await D.run('work_say', { text: OVER }).catch(() => null); };
   try { roleOn = LS.getItem(ROLE) === '1'; } catch (e) { /* no storage */ } hangUp();
-  if (D && D.post) { const post = D.post; D.post = async (path, ...x) => { if (path === 'fresh') await hangUp(); return post.call(D, path, ...x); }; }
+  const others = () => { try { dispatchEvent(new Event('jarvis-practice-over')); } catch (e) { /* no window */ } };          // the older practice calls (bizpack/index.js) hang up with the same word
+  if (D && D.post) { const post = D.post; D.post = async (path, ...x) => { if (path === 'fresh') { others(); await hangUp(); } return post.call(D, path, ...x); }; }
 
   /* ---- the clock: one look in the middle, one word at the end; both quiet, both only while the page is open */
   const clear = () => { ticks.forEach(clearTimeout); ticks = []; };
@@ -71,6 +72,7 @@ export function createWork(o = {}) {
     const t = flat(text), was = handed; handed = ''; if (!t || t.length > 4000) return null;
     const S = await sites, made = S ? await S.hear(t).catch(() => null) : null; if (made) { thought = false; await hangUp(); return made; }
     if (roleOn && /^(?:(?:hey|ok(?:ay)?|so|wait)[, ]+)*jarvis\b[, ]*(?!stop\b|end\b|cut\b|enough|(?:how|what) (?:did|was)|that'?s enough)\S/i.test(t)) await hangUp();
+    if (planned) { const at = planned; planned = 0; if (Date.now() - at < 300e3 && /^(?:yes|yep|yeah|ok(?:ay)?|sure|do it|go ahead|write them|no|nope|not now|the (?:starter|3-?d|call engine).{0,12})(?:[,. ]+(?:please|sir|jarvis|do it|write them|go ahead))*\W*$/i.test(t)) { const r = await local(t); if (r) { if (/\?\s*$/.test((r.text || '').split('\n')[0])) planned = Date.now(); return r; } } }
     if (jobs) {
       if (was === 'new' && YES.test(t)) { handed = was; return { text: 'Claude has it already. You do not have to do anything.', say: 'Claude has it already. You do not have to do anything.', intent: 'jobs', src: 'jobs', links: [], private: true }; }
       if (was === 'drop' && YES.test(t)) return { text: 'Already taken back. Claude will not start it.', say: 'Already taken back. Claude will not start it.', intent: 'jobs', src: 'jobs', links: [], private: true };
@@ -78,7 +80,8 @@ export function createWork(o = {}) {
     }
     if (calc) { const n = FULL.test(t) ? null : goOn(t, calc); if (n) { calc = n; return { text: n.say, say: n.say, intent: 'work', src: 'core', from: 'Worked out here', private: true, links: [] }; } }
     if (!D || !D.get) return null;
-    const c = await D.get('can?q=' + encodeURIComponent(t) + (by === 'page' ? '&last=page' : '')).catch(() => null); if (full && c && c.tool && c.tool !== 'work_say' && o.ask) return o.ask(full);          // an invoice, an agreement: the engine's own papers
+    const c = await D.get('can?q=' + encodeURIComponent(t) + (by === 'page' ? '&last=page' : '')).catch(() => null); if (c && !c.weak && /^(?:agreement|invoice|quote)_make$/.test(c.tool || '')) return local(t);          // an agreement, an invoice: the engine writes it here, whatever the page would say
+    if (c && !c.weak && c.tool === 'yes_plan') { const r = await local(t); planned = r && /\?/.test(r.text || '') ? Date.now() : 0; return r; }          // "they said yes": the plan, and the next yes is for it
     if (!c || c.tool !== 'work_say') return null;
     const part = c.part || '', on = smart(), think = on && !(part === 'draft' && read()) && (MIND.test(part) || (thought && /^(?:yes|no)$/.test(part)));
     const own = await local(t); if (!own) return null;
@@ -91,6 +94,6 @@ export function createWork(o = {}) {
     return { ...own, text: kind === 'text' ? `${say}\n\nNot sent. You press send.` : say, say: kind === 'text' ? say : a.say || say, src: 'agent', from: a.from || 'Your AI, with my own facts', private: false, copy: kind === 'text' ? say : undefined, apps: kind === 'text' ? apps : [], follow: own.follow };
   }
   /** what somebody else answered: "shorter" is about that now */
-  const note = (text, r) => { if (roleOn && r && r.intent !== 'work') hangUp(); const n = goOn(text, null); if (n) calc = n; else if (r && r.from !== 'Worked out here') calc = null; if (!r || (r.intent !== 'work' && r.intent !== 'jobs')) { thought = false; talk = []; const q = flat(text), a = r && !r.private && r.text ? flat(r.text).slice(0, 600) : ''; if (q && smart()) wait = hides(q).then((h) => { if (!h) talk = [{ role: 'user', text: q }, ...(a ? [{ role: 'assistant', text: a }] : [])]; }).catch(() => {}); } by = r && r.src !== 'core' && r.intent !== 'work' && r.intent !== 'jobs' ? 'page' : 'core'; };
+  const note = (text, r) => { if (r && !/^bz_/.test(r.intent || '')) others(); if (roleOn && r && r.intent !== 'work') hangUp(); const n = goOn(text, null); if (n) calc = n; else if (r && r.from !== 'Worked out here') calc = null; if (!r || (r.intent !== 'work' && r.intent !== 'jobs')) { thought = false; talk = []; const q = flat(text), a = r && !r.private && r.text ? flat(r.text).slice(0, 600) : ''; if (q && smart()) wait = hides(q).then((h) => { if (!h) talk = [{ role: 'user', text: q }, ...(a ? [{ role: 'assistant', text: a }] : [])]; }).catch(() => {}); } by = r && r.src !== 'core' && r.intent !== 'work' && r.intent !== 'jobs' ? 'page' : 'core'; };
   watch(); return { hear, note, role, block: read, close: clear };
 }
