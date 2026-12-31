@@ -55,6 +55,16 @@ def mine():
         for r in store.find(k, limit=2000):
             for m in re.findall(r"\b(?:with|for|to|call|text|e-?mail|see|meet|from|ask|tell|pay|owes?|visit|and)\s+([A-Z][\w-]{2,}(?:\s+[A-Z][\w-]{2,})?)", re.sub(r"['’]s\b", "", f"{r.get('title') or ''} {r.get('text') or ''}"[:4000]), re.I): N |= {w for w in m.split() if w[0].isupper()}
     return {w.lower() for w in N} - PLAIN
+SOMEONE = re.compile(r"\b(?:she|he|hers?|his|him|they|them|theirs?|those|these|ones?|instead)\b|\bthat\W*$|\bis that\b", re.I)
+ABOUT = re.compile(r"\b(?:why|what|when|where|who|which) (?:do|did|should|would|are|were|have|will|can) you\b(?! (?:call|do (?:if|when|about)|get when))|\b(?:the|this) (?:pc|bot|site|page|list|app|planner|vet|client|boss|guy|lady|25k|50k)\b", re.I)
+EMPTY = set("""a an the and or but so of on in at to for from with about by as if is are was were be been am do does did done have has had can could will would should may might must not no yes it its this there here what whats which who whos whose when whens where wheres why how hows
+much many more most less least long far old big fast often left now then again else still yet just only ever really very too also over up down out off number numbers list lists total minimum maximum number one two three four five six seven eight nine ten first second third last next day days week weeks month months year years hour hours minute minutes
+time today tomorrow yesterday tonight monday tuesday wednesday thursday friday saturday sunday morning noon night thing things stuff difference total longest shortest fastest slowest oldest newest biggest smallest cheapest good better best bad worse worst same pay paying paid cost costs cheap added add buy go get got take takes took put make made come came happen happened anything something everything nothing
+using used use""".split())
+def scrap(q):
+    """half a sentence that hangs on what was said before ("whats her name", "how many now"): no page on the internet can know, so it is not asked"""
+    W = [w for w in re.findall(r"[a-z][a-z']+", q.lower().replace("’", "'")) if w.replace("'", "") not in EMPTY and len(w) > 2 and not SOMEONE.fullmatch(w)]
+    return bool(ABOUT.search(q)) or len(W) < (3 if SOMEONE.search(q) else 1)
 def private(q):
     """does it name somebody or something of his? Then the question stays here, and goes to no page on the internet"""
     return bool(re.search(r"\b(?:my|mine|our|ours|me|we)\b", re.sub(r"\b(?:tell|give|show|teach) me\b", "", q, flags=re.I), re.I) or brain.PRIVATE.search(q) or HIS.search(q)) or bool(set(re.findall(r"[^\W\d_][\w-]{2,}", re.sub(r"['’]s\b", "", q.lower()))) & mine())

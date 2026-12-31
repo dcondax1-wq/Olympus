@@ -15,6 +15,9 @@ HIS = ("who is Nora", "tell me about Maya", "who is Theo Brandt", "who is Pellwi
 WORLD = ("who is Marie Curie", "what is photosynthesis", "who was Napoleon", "what is the capital of Peru", "tell me about black holes", "what is inflation", "what is coffee", "tell me about the moon", "what is a mortgage", "who wrote Dracula", "what is the bank of England",
          "what is the genetic code", "how does insurance work", "what's the bill of rights", "what is Newton's second law", "who invented the telephone", "how tall is Mount Everest", "what is a security code")
 for q in HIS: check(f"his: {q}", server.GET["own"]({"q": q})["own"])
+SCRAPS = ("whats her last name", "how many are left", "which one is bigger", "how much do they pay", "what about the second one", "why did you say that", "how long is that", "who else", "is the pc on", "what did the client want", "whats the difference")
+for q in SCRAPS: check(f"half a sentence: {q}", server.GET["own"]({"q": q})["own"])
+WORLD += ("why do cats purr when they sleep", "what is milk made of", "why is the sky blue", "how do you boil an egg", "what do you call a baby kangaroo", "is a tomato a fruit", "how long do turtles live", "who won the world cup in 1998", "what is the longest river")
 for q in WORLD: check(f"the world's: {q}", not server.GET["own"]({"q": q})["own"])
 def none(*a, **k): raise tools.Refused("No AI here.", "not_ready")
 brain.phone, brain.claude, brain.gpt = None, none, none            # no AI: the road that ends at Wikipedia
@@ -25,5 +28,5 @@ def through(q):
     except Exception as e: print("   ", type(e).__name__, str(e)[:120])
     return len(asked)
 check("a question about the world does go out (so the next check proves something)", through("who was Napoleon") > 0)
-out = [q for q in HIS if through(q)]; check("none of his lines goes out through the engine", not out, out)
+out = [q for q in HIS + SCRAPS if through(q)]; check("none of his lines goes out through the engine", not out, out)
 print(f"{n - bad}/{n}"); sys.exit(bool(bad))

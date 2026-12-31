@@ -42,7 +42,7 @@ GET = {"sync": lambda q: sync.export(q.get("since"), q.get("to", "")), "can": la
 def own(q):
     """is this about something of his? The page asks before it looks anything up on the internet"""
     from . import tools_quick
-    return {"own": tools_quick.private(q)}
+    return {"own": tools_quick.private(q) or tools_quick.scrap(q)}
 def stamp():
     """when anything here changed last: an open view asks this every few seconds and only then reads again"""
     with store.db() as c: return c.execute("SELECT MAX(at) FROM records WHERE kind NOT IN ('chat','talk','mission')").fetchone()[0] or 0
