@@ -1,6 +1,8 @@
 // MY MEMORY (memory.html, 12-26): what JARVIS keeps, to see, search, edit and forget. All words come from ../jarvis/recall.js (this device); no request carries one, nothing is logged.
 import { createRecall } from '../jarvis/recall.js?v=1';
 import { understand, dayOf, dayPlus, noDay } from '../jarvis/memstore.js';
+import { keyOf } from '../jarvis/learn.js?v=1';
+import { createNotice } from '../jarvis/notice.js?v=1';
 
 const R = createRecall({}), $ = (id) => document.getElementById(id), W = window;
 const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
@@ -12,12 +14,12 @@ let kind = '', who = '', q = '', more = false, L = [], P = [], editing = null, p
 
 /* ------------------------------------------------------------------ what it says first */
 function lead() {
-  const T = today(), mine = R.promises({ dir: 'out' }), late = mine.filter((p) => p.due && p.due < T), now = mine.filter((p) => p.due === T), soon = mine.filter((p) => p.due && p.due > T), one = late[0] || now[0] || soon[0], line = $('mmLine'), sub = $('mmSub');
+  const T = today(), mine = R.promises({ dir: 'out' }), late = mine.filter((p) => p.due && p.due < T), now = mine.filter((p) => p.due === T), soon = mine.filter((p) => p.due && p.due > T), one = late[0] || now[0] || soon[0], fresh = L.filter((x) => x.via === 'talk' && dayOf(x.u || x.t) === T), line = $('mmLine'), sub = $('mmSub');
   if (!L.length) { line.textContent = 'Nothing kept yet'; sub.textContent = 'JARVIS remembers what you tell it, on this device only.'; return; }
   if (late.length) line.textContent = late.length === 1 ? 'One promise is late' : `${late.length} promises are late`;
   else if (now.length) line.textContent = now.length === 1 ? 'One promise is due today' : `${now.length} promises are due today`;
-  else if (mine.length) line.textContent = `${n1(mine.length, 'open promise')}, none late`; else line.textContent = `${n1(L.length, 'thing')} remembered`;
-  sub.textContent = one ? `${noDay(one).replace(/[.]$/, '')}. ${cap(due(one))}.` : mine.length ? 'None of them has a day yet. Tap one to give it a day.' : 'No open promises. You are square with everyone.';
+  else if (mine.length) line.textContent = `${n1(mine.length, 'open promise')}, none late`; else line.textContent = fresh.length ? `I learned ${n1(fresh.length, 'thing')} today` : `${n1(L.length, 'thing')} remembered`;
+  sub.textContent = one ? `${noDay(one).replace(/[.]$/, '')}. ${cap(due(one))}.` : mine.length ? (mine.length === 1 ? 'It has no day yet. Tap it to give it one.' : 'None of them has a day yet. Tap one to give it a day.') : fresh.length ? `${fresh.length === 1 ? 'Is it' : 'Are they'} right? Tap one to correct or forget it.` : 'No open promises. You are square with everyone.';
 }
 const due = (p) => (p.due < today() ? `late, it was for ${R.dw(p.due)}` : `due ${R.dw(p.due)}`);
 
@@ -35,7 +37,7 @@ function people() {
   const go = !(W.OlyOnce && W.OlyOnce.seen('memory.sky')) && !REDUCED.matches; if (!go) { paint(1); return; } if (W.OlyOnce) W.OlyOnce.mark('memory.sky'); const t0 = performance.now(); (function f(t) { const k = Math.min(1, Math.max(0, (t - t0) / 760)); paint(1 - (1 - k) ** 3); if (k < 1) requestAnimationFrame(f); })(t0);
 }
 function paint(k) {
-  if (!sky) return; const c = $('mmC'), d = Math.min(3, W.devicePixelRatio || 1), css = getComputedStyle(document.documentElement), acc = css.getPropertyValue('--hs-acc').trim() || '#8FD3FF', warn = css.getPropertyValue('--hs-warn').trim() || '#FFB15C', light = document.documentElement.getAttribute('data-scheme') === 'light';
+  if (!sky) return; const c = $('mmC'), d = Math.min(3, W.devicePixelRatio || 1), css = getComputedStyle(document.documentElement), acc = css.getPropertyValue('--hs-acc').trim() || '#C79BFF', warn = css.getPropertyValue('--hs-warn').trim() || '#FFB15C', light = document.documentElement.getAttribute('data-scheme') === 'light';
   c.width = Math.round(sky.w * d); c.height = Math.round(sky.h * d); const g = c.getContext('2d'); g.scale(d, d); const dot = (x, y, r, col, glow) => { if (glow && !light) { const q0 = g.createRadialGradient(x, y, 0, x, y, r * 4.5); q0.addColorStop(0, col); q0.addColorStop(1, 'transparent'); g.globalAlpha *= .38; g.fillStyle = q0; g.beginPath(); g.arc(x, y, r * 4.5, 0, 7); g.fill(); g.globalAlpha /= .38; } g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   for (const p of sky.pts) {
     const a = who && !p.on ? .28 : Math.max(.5, 1 - p.age / 120), dx = p.x - sky.you.x, dy = p.y - sky.you.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, s0 = 26, s1 = len - Math.min((p.tw / 2 + 2) / Math.max(.001, Math.abs(ux)), 18 / Math.max(.001, Math.abs(uy))) , e = s0 + (s1 - s0) * k; if (s1 <= s0 + 8) continue;
@@ -48,7 +50,25 @@ function paint(k) {
 
 /* ------------------------------------------------------------------ the list */
 function group(x) { const T = today(), d = dayOf(x.t || 0); if (!x.t) return 'Earlier'; if (d === T) return 'Today'; if (d === dayPlus(T, -1)) return 'Yesterday'; if (d > dayPlus(T, -7)) return 'The last 7 days'; const m = new Date(x.t); return m.toLocaleDateString('en-US', { month: 'long', ...(m.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }); }
-function meta(x) { const l = []; if (x.kind === 'promise') { if (x.done) l.push(`Kept ${R.dw(dayOf(x.done))}`); else if (x.due) l.push([x.due <= today(), cap(due(x))]); else l.push('No day yet'); if (x.dir === 'in' && x.done) l.push('Promised to you'); } else l.push((KINDS.find((k) => k[0] === x.kind) || KINDS[3])[1]); if (x.who && !new RegExp('\\b' + x.who.split(' ')[0].replace(/[^\w\u00c0-\u024f -]/g, '') + '\\b', 'i').test(x.text)) l.push(cap(x.who)); if (x.src === 'planner') l.push('From your Planner'); else if (x.t && x.kind !== 'promise' && group(x) !== 'Today' && group(x) !== 'Yesterday') l.push(R.dw(dayOf(x.t))); return l; }
+/* where a line came from, in a few words: his own sentence when it was not the same one */
+const plainWords = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, '').trim();
+function source(x) {
+  const d = x.t ? R.dw(dayOf(x.via && x.u ? x.u : x.t)) : ''; if (x.src === 'planner') return 'From a note in your Planner'; const how = x.via === 'talk' ? 'You said' : x.via === 'yes' ? 'You said yes to this' : 'You told me';
+  if (x.said && plainWords(x.said) !== plainWords(x.text) && x.via !== 'yes') return `You said ${d}: "${x.said.length > 90 ? x.said.slice(0, 88).replace(/\s+\S*$/, '') + '\u2026' : x.said}"`; return d ? `${how} ${d}` : '';
+}
+/* ------------------------------------------------------------------ what it knows about him: one line each, where it came from, what it is used for */
+const ABOUT = [['name', 'Name', 'I greet you with it.'], ['style', 'Answers', 'Every brief follows it.'], ['work.hours', 'Work', 'I keep those hours free of tasks.'], ['work.place', 'Where you work', ''], ['work.off', 'Days off', ''], ['payday', 'Payday', 'I check your bills against it.'], ['home', 'Home', ''], ['goal', 'Goal', 'One push a day comes from it.'], ['habit', 'Routine', '']];
+const known = () => { const out = []; for (const x of L) { if (x.src !== 'memory' || x.done || x.kind === 'promise' || x.kind === 'decision' || x.kind === 'person') continue; const k = keyOf(x.text), a = k && ABOUT.find((y) => y[0] === k || y[0] === k.split(':')[0]); if (a && (/^(?:goal|habit)$/.test(a[0]) || !out.some((y) => y.a === a))) out.push({ x, a }); } return out.sort((p, q0) => ABOUT.indexOf(p.a) - ABOUT.indexOf(q0.a)); };
+const value = (x, k) => { const t = x.text.replace(/[.]$/, ''), v = k === 'name' ? t.replace(/^(?:call me|my name is) /i, '') : k === 'style' ? t.replace(/^i prefer /i, '') : k === 'work.hours' ? t.replace(/^(?:i work|my shifts? (?:is|are)|my (?:work|usual) (?:hours|days|schedule) (?:are|is)) /i, '') : k === 'work.place' ? t.replace(/^i(?:'m| am)? work(?:ing)? (?:at|for|in) /i, '') : k === 'home' ? t.replace(/^i(?:'m| am)? (?:live|based) (?:in|near|at) /i, '') : k === 'payday' ? t.replace(/^(?:i(?:'m| am)? (?:get|getting) paid|(?:my )?(?:next )?pay ?(?:day|check)(?: (?:is|comes|lands|falls))?) ?/i, '') : k === 'goal' ? t.replace(/^my (?:big |main |next )?goal is (?:to )?/i, '') : t.replace(/^i /i, ''); return cap(v || t); };
+function about() {
+  const box = $('mmAbout'), l = known(), wide = matchMedia('(min-width: 1021px)').matches, home = wide ? document.querySelector('.mm-lead') : $('mmList').parentNode; if (box.parentNode !== home) { if (wide) home.append(box); else home.insertBefore(box, $('mmList')); } box.textContent = ''; box.hidden = !l.length || !!(q.trim() || who || kind); if (box.hidden) return; box.append(el('h2', '', 'What I know about you')); const u = el('ul');
+  for (const { x, a } of l) { const li = el('li'), b = btn('mm-k', null, () => open(x)); b.append(el('span', 'mm-kl', a[1]), el('b', '', value(x, a[0]))); const s = [source(x) + '.', a[2]].filter((y) => y && y !== '.').join(' '); b.append(el('small', '', s.replace('".', '."'))); if (x.prev && x.prev[0]) b.append(el('small', 'mm-was', `Before: ${x.prev[0].text}`)); li.append(b); u.append(li); } box.append(u);
+}
+/* what he told me to be quiet about, and the way back */
+function hushed() {
+  const box = $('mmHush'), N = createNotice({}), g = N.settings(); box.hidden = !g.muted.length; const l = $('mmHushL'); l.textContent = ''; $('mmHushN').textContent = String(g.muted.length || ''); for (const m of g.muted) { const p = el('div', 'mm-hr'); p.append(el('span', '', cap(m.name)), btn('hs-btn', 'Tell me again', () => { N.unmute(m.kind); hushed(); toast(`Back on: ${m.name}`, () => { N.mute(m.kind); hushed(); }); })); l.append(p); }
+}
+function meta(x) { const l = []; if (x.kind === 'promise') { if (x.done) l.push(`Kept ${R.dw(dayOf(x.done))}`); else if (x.due) l.push([x.due <= today(), cap(due(x))]); else l.push('No day yet'); if (x.dir === 'in' && x.done) l.push('Promised to you'); } else l.push((KINDS.find((k) => k[0] === x.kind) || KINDS[3])[1]); if (x.who && !new RegExp('\\b' + x.who.split(' ')[0].replace(/[^\w\u00c0-\u024f -]/g, '') + '\\b', 'i').test(x.text)) l.push(cap(x.who)); const f = source(x); if (f) l.push(f); return l; }
 function row(x) {
   const li = el('li', 'mm-r'), t = btn('mm-t', null, () => open(x)), b = el('b', '', noDay(x)), s = el('small'); if (x.done) li.dataset.done = '1';
   meta(x).forEach((m, i) => { if (i) s.append(' · '); if (Array.isArray(m)) s.append(m[0] ? el('i', '', m[1]) : m[1]); else s.append(m); }); t.append(b, s);
@@ -61,11 +81,12 @@ function chips() {
   add(`All ${L.length}`, !kind, () => { kind = ''; draw(); }); for (const [k, , many] of KINDS) { const n = L.filter((x) => x.kind === k && !(k === 'promise' && x.done)).length; if (n || kind === k) add(`${many} ${n}`, kind === k, () => { kind = kind === k ? '' : k; draw(); }); }
 }
 function draw() {
-  L = R.all(); P = R.people(); lead(); people(); chips(); const box = $('mmList'); box.textContent = ''; $('mmEmpty').hidden = L.length > 0; document.querySelector('.mm-find').hidden = false;
+  L = R.all(); P = R.people(); lead(); people(); chips(); about(); hushed(); const box = $('mmList'); box.textContent = ''; $('mmEmpty').hidden = L.length > 0; document.querySelector('.mm-find').hidden = false;
   let l = L; if (who) { const p = R.person(who); l = p ? p.items : []; } if (kind) l = l.filter((x) => x.kind === kind); const find = q.trim(); if (find.length > 1) { const keys = R.find(find.replace(/^(?:what did i (?:say|tell you) about|about)\s+/i, ''), 60).map((h) => h.item.key), low = find.toLowerCase(), hit = l.filter((x) => keys.includes(x.key) || x.text.toLowerCase().includes(low)); l = hit.sort((a, b) => (keys.indexOf(a.key) + 1 || 99) - (keys.indexOf(b.key) + 1 || 99)); }
   if (!l.length && L.length) { box.append(el('p', 'mm-none', find ? `Nothing about "${find}". You have not told me yet.` : 'Nothing here.')); }
   const put = (h, rows) => { if (!rows.length) return; const g = el('section', 'mm-g'), u = el('ul'); g.append(el('h2', '', h)); rows.forEach((x) => u.append(row(x))); g.append(u); box.append(g); };
   if (find.length > 1) put(n1(l.length, 'match', 'matches'), l.slice(0, 60)); else {
+    if (!$('mmAbout').hidden) { const up = known().map((y) => y.x.key); l = l.filter((x) => !up.includes(x.key)); }      // it stands above already
     const open1 = l.filter((x) => x.kind === 'promise' && !x.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), rest = l.filter((x) => !open1.includes(x)).sort((a, b) => b.t - a.t); put('You promised', open1.filter((x) => x.dir !== 'in')); put('Promised to you', open1.filter((x) => x.dir === 'in'));
     const cut = more ? rest : rest.slice(0, FIRST), M = new Map(); for (const x of cut) { const g = group(x); if (!M.has(g)) M.set(g, []); M.get(g).push(x); } M.forEach((v, k) => put(k, v)); if (cut.length < rest.length) box.append(btn('hs-btn mm-showall', `Show ${rest.length - cut.length} more`, () => { more = true; draw(); }));
   }
@@ -83,7 +104,7 @@ let picked = false;
 function open(x) {
   if (x && x.src === 'planner') { location.href = 'planner.html'; return; }
   editing = x || null; picked = !!x; pick = x ? x.kind : 'fact'; $('mmDlgH').textContent = x ? 'Edit' : 'Keep something'; $('mmT').value = x ? x.text : ''; $('mmW').value = x && x.who ? cap(x.who) : ''; $('mmD').value = x && x.due ? x.due : ''; $('mmY').value = x && x.why ? x.why : ''; $('mmErr').textContent = ''; $('mmDel').hidden = !x; $('mmSave').textContent = x ? 'Save' : 'Keep it';
-  const v = $('mmPrev'); v.textContent = ''; if (x) { if (x.prev) x.prev.slice(0, 3).forEach((p) => v.append(el('p', '', `Before: ${p.text}${p.t ? ` (${R.dw(dayOf(p.t))})` : ''}`))); if (x.t) v.append(el('p', '', `You told me ${R.dw(dayOf(x.t))}.`)); }
+  const v = $('mmPrev'); v.textContent = ''; if (x) { if (x.prev) x.prev.slice(0, 3).forEach((p) => v.append(el('p', '', `Before: ${p.text}${p.t ? ` (${R.dw(dayOf(p.t))})` : ''}`))); const f = source(x); if (f) v.append(el('p', '', /"$/.test(f) ? f : f + '.')); }
   fields(); $('mmDlg').showModal(); if (!x) $('mmT').focus();
 }
 // a new line: what it is, who and when are read from his words until he picks by hand
@@ -115,4 +136,4 @@ let sure = 0; $('mmWipe').addEventListener('click', () => { const b = $('mmWipe'
 
 const u0 = new URLSearchParams(location.hash.slice(1));   // after the #: a browser never sends that part
  if (u0.get('who')) who = u0.get('who').slice(0, 60); if (u0.get('q')) { q = u0.get('q').slice(0, 100); $('mmQ').value = q; } if (who && !R.person(who)) who = '';
-draw(); let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(people, 120); }); addEventListener('storage', () => { if (!$('mmDlg').open) draw(); }); addEventListener('pageshow', (e) => { if (e.persisted) draw(); }); new MutationObserver(() => paint(1)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
+draw(); let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { people(); about(); }, 120); }); addEventListener('storage', () => { if (!$('mmDlg').open) draw(); }); addEventListener('pageshow', (e) => { if (e.persisted) draw(); }); new MutationObserver(() => paint(1)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] });
