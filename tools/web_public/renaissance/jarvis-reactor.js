@@ -6,7 +6,7 @@
  * What he sees     home     the core, eight points of light round it; a tap on the globe (or "My numbers") unfolds them into the eight parts and two boxes; a tap on the core = talk
  *                  listen   his real voice runs round the globe as fine ticks, inward, newest on top; speak: the real sound of JARVIS, outward
  *                  think    the core grows, lightning; the part being read lights up          done / a warning: one ring of light goes out from the core, once
- *                  answer   the core goes small to the top; what can be seen stands in light in front of it (jarvis-holo.js), a part he tapped on a pane of light, the words start under it
+ *                  answer   the core goes small to the top; what can be seen stands in light in front of it (jarvis-holo.js), a part he tapped the same way, the words start under it. No picture = the core and the words, never a panel
  *                  show     the same with no words: the hologram has the whole screen
  *                  a computer: the same parts hang left and right as live screens; while he works and answers the left side says what he does, the right side holds the hologram
  * The core is jarvis/core-visual.js with { hud: true, design: 'nexus' } (three.js; without WebGL its flat 2D core). The pictures are the monitors' own draw()
@@ -67,19 +67,15 @@ function picture(c, scr, w, h, k, t, visual, front) {
 
 function mount(cv, opts = {}) {
   const view = cv.parentElement, g = cv.getContext('2d'), STILL = !!opts.still, HOLD = /[?&]gpu=1/.test(location.search), K = Math.min(3, window.devicePixelRatio || 1);
-  const coreBox = el('div', 'rx-core'), orbit = el('div', 'rx-orbit'), walls = el('div', 'rx-walls'), pane = el('div', 'rx-pane'), pc = el('canvas'); pane.append(pc, el('i'), el('i')); view.append(walls, orbit, coreBox, pane); let holo = null, H1 = null, free = false, open = false, raw = 0, env = 0, vz = 0, histT = 0, out1 = null; const hist = new Float32Array(56); let sky = null, desk = null, pcs = null, pcNow = null, skyT = 0, slow = 0;
+  const coreBox = el('div', 'rx-core'), orbit = el('div', 'rx-orbit'), walls = el('div', 'rx-walls'); view.append(walls, orbit, coreBox); let holo = null, H1 = null, free = false, open = false, raw = 0, env = 0, vz = 0, histT = 0, out1 = null; const hist = new Float32Array(56); let sky = null, desk = null, pcs = null, pcNow = null, skyT = 0, slow = 0;
   let list = [], chips = [], scrs = [], front = null, visual = null, vkey = '', state = 'idle', reading = null, lvl = 0, core = null, dead = false, pad = { top: 62, bottom: 300 }, cw = 0, ch = 0, wide = wideNow(), base = 0, hudB = 0, room4 = 300;
-  let raf = 0, last = 0, on = false, want = true, frames = 0, em = 16, t0 = 0, drawT = 1, paneKey = '', now = 0;
+  let raf = 0, last = 0, on = false, want = true, frames = 0, em = 16, t0 = 0, drawT = 1, now = 0;
   let boot = 1; try { if (!STILL && !sessionStorage.getItem('rx.woke')) { boot = 0; sessionStorage.setItem('rx.woke', '1'); } } catch (_) { /* private mode */ }
   const S = { x: 0, y: 0, d: 0, o: 1, p: 0, f: 1, c: 1 }, T = { ...S }, lit = () => !!holo && holo.cards.length > 0;      // the core's place and width, the circle's light, the pane's, the floor's
 
   /* ---------------------------------------------------------------- where everything goes */
   const jm = () => R.dataset.jm || 'home';
-  function place() {                                                  // the pane of light: as wide as the phone, above the words
-    if (H1 && (free || (visual && H1.build(visual, 360, 240)))) return stand();
-    const w = wide ? Math.min(660, cw - 720) : Math.min(cw - 28, 480), band = cl(ch * .37, 200, 350), y = pad.top + (wide ? 132 : 78), h = wide ? cl(ch * .36, 230, 380) : Math.max(150, pad.top + band - y);
-    return { x: (cw - w) / 2, y, w, h };
-  }
+  const place = () => (lit() || (H1 && (free || (visual && H1.build(visual, 360, 240)))) ? stand() : { x: 14, y: pad.top, w: cw - 28, h: Math.max(60, ch * .4 - pad.top) });      // with a hologram: where it stands; without one the core has the place
   /** where a hologram stands: on a phone under the small core, on a computer at the right side, on a phone held sideways beside it */
   function stand() {
     const m = jm(), only = m === 'show', two = lit() && holo.cards.length > 1;
@@ -96,7 +92,6 @@ function mount(cv, opts = {}) {
     if (st && wide) { T.y = m === 'show' ? pad.top + 96 : pad.top + (ch * .42 - pad.top) / 2; T.d = m === 'show' ? 210 : Math.min(home * .8, ch * .36); T.o = 0; T.p = .6; T.f = .6; }
     else if (st && cw > ch) { T.x = cw - Math.max(44, (cw - 620) / 4); T.y = ch - 40; T.d = Math.min(76, (cw - 600) / 2 - 20); if (T.d < 44) { T.x = cw * .5; T.y = 26; T.d = 44; } T.o = 0; T.p = .6; T.f = .1; }
     else if (st) { const k = ch < 600 ? 50 : ch < 720 ? 84 : cw > 700 ? 130 : 108; T.y = pad.top + k * .5; T.d = k; T.o = 0; T.p = .7; T.f = .12; }
-    else if (front && m !== 'think' && m !== 'home') { T.y = pad.top + (wide ? 66 : 38); T.d = wide ? 190 : 128; T.o = 0; T.p = 1; T.f = .35; }
     else if ((m === 'answer' || m === 'mon' || m === 'mission') && !(wide && m === 'mission')) { const h = ch * (m === 'mission' ? .345 : .4) - pad.top; T.y = pad.top + h * .5; T.d = Math.min(home, h * 1.05); T.o = 0; T.f = .5; }
     else if (m === 'think') { const a = pad.top, b = ch * .6; T.y = (a + b) / 2; T.d = wide ? Math.min(cw * .92, (b - a) * .96, home * 1.12) : Math.min(cw * .84, (b - a) * .80, home * 1.08); T.o = .85; }
     else { T.y = (top + bot) / 2; T.d = home * (state === 'listen' ? 1.05 : 1); }
@@ -162,10 +157,6 @@ function mount(cv, opts = {}) {
     [L, Q].forEach((col, side) => { const y = y0; col.forEach((s, i) => { s.r = { x: side ? cw - x1 - w : x1, y: y + i * (h + gap), w, h, side: side ? 1 : -1 }; s.e.dataset.side = side ? 'r' : 'l'; Object.assign(s.e.style, { left: s.r.x + 'px', top: s.r.y + 'px', width: w + 'px', height: h + 'px' }); const key = `${s.sig}|${w | 0}|${h | 0}`; if (s.key !== key) { s.key = key; picture(s.c, s.scr, w, h, Math.min(2, K), 1, null, false); } }); });
   }
   function light() { for (const c of chips) c.e.classList.toggle('rd', c.id === reading); for (const s of scrs) { s.e.classList.toggle('rd', s.id === reading || s.id === front); s.e.classList.toggle('dim', !!front && s.id !== front); } }
-  /* the pane */
-  function show(t, k) {
-    const s = list.find((x) => x.id === front); if (!s) return; const L = place(), key = `${front}|${vkey}|${s.sig}|${L.w | 0}x${L.h | 0}|${t.toFixed(3)}|${k}`; Object.assign(pane.style, { left: L.x + 'px', top: L.y + 'px', width: L.w + 'px', height: L.h + 'px' }); if (key === paneKey) return; paneKey = key; picture(pc, s, L.w, L.h, k, t, visual, true);
-  }
 
   /* ---------------------------------------------------------------- one step, one frame */
   function step(dt) {
@@ -174,21 +165,21 @@ function mount(cv, opts = {}) {
   }
   function draw() {
     if (!cw) aim(); ground(now); circle(); const b = out(boot * 1.15); coreBox.style.transform = `translate3d(${S.x.toFixed(1)}px,${S.y.toFixed(1)}px,0) scale(${(S.d / base * (.55 + .45 * b) * (1 + .075 * env * vz)).toFixed(4)})`; coreBox.classList.toggle('mini', S.d < 230 && !!core && core.stats().three === 'on'); if (holo && lit()) holo.src({ x: S.x, y: S.y }); coreBox.style.opacity = b.toFixed(3);
-    const pn = !!front && T.p > 0 && !(H1 && visual && lit()); pane.classList.toggle('on', pn); if (pn) show(out(drawT), drawT < 1 ? Math.min(2, K) : K); frames += 1; if (!t0) { t0 = 1; setTimeout(() => { if (opts.onReady && !dead) opts.onReady(); }, 0); }
+    frames += 1; if (!t0) { t0 = 1; setTimeout(() => { if (opts.onReady && !dead) opts.onReady(); }, 0); }
   }
   const busy = () => state !== 'idle' || !!out1 || vz > .02 || boot < 1 || (front && drawT < 1) || Object.keys(S).some((k) => Math.abs(T[k] - S[k]) > .4 * ('opfc'.includes(k) ? .02 : 1));
   const loop = (n) => { if (!on) return; raf = requestAnimationFrame(loop); const ms = n - last; if (ms < 12 || (!busy() && ms < 31)) return; last = n; const dt = cl(ms / 1000, 0, .05); now += dt; em += (ms - em) * .05; if (sky && !HOLD) { slow = busy() && em > 21 ? slow + ms : Math.max(0, slow - ms * .5); if (slow > 1500 && sky.level > 1) { sky.quality(sky.level - 1); slow = 0; } } step(dt); draw(); };
   const settle = () => { if (dead) return; boot = 1; aim(); Object.assign(S, T); drawT = 1; draw(); }; let wait = 0; const later = () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(() => { if (STILL || !on) settle(); }); };
   const go = () => { if (on || dead || STILL || !want || D.hidden) return; on = true; last = performance.now(); raf = requestAnimationFrame(loop); if (core && core.hold) core.hold(false); if (pcs) pcs.rest(false); }, halt = () => { on = false; if (pcs && !STILL) pcs.rest(true); cancelAnimationFrame(raf); raf = 0; if (core && core.hold) core.hold(true); };
-  const vis = () => (D.hidden ? halt() : go()), size = () => { const w = wideNow(); if (w !== wide) { wide = w; base = 0; } tell(); aim(); hang(); paneKey = ''; stage(); later(); };
+  const vis = () => (D.hidden ? halt() : go()), size = () => { const w = wideNow(); if (w !== wide) { wide = w; base = 0; } tell(); aim(); hang(); stage(); later(); };
   D.addEventListener('visibilitychange', vis); addEventListener('resize', size); const ro = window.ResizeObserver ? new ResizeObserver(size) : null; if (ro) ro.observe(cv);
   const onStep = (e) => { const d = e.detail || {}; if (d.text || d.page) room.read(`${d.page || ''} ${d.text || ''}`); }; addEventListener('jarvis:step', onStep);
   const talk = () => { const m = D.getElementById('mic'); if (m && jm() === 'home') m.click(); }; coreBox.addEventListener('click', (e) => { const b = coreBox.getBoundingClientRect(), far = Math.hypot(e.clientX - b.x - b.width / 2, e.clientY - b.y - b.height / 2); if (far > b.width * .40) unfold(!open); else talk(); }); cv.addEventListener('click', () => { if (!wide && jm() === 'home') unfold(!open); });
   try { open = localStorage.getItem('jarvis.open') === '1'; } catch (_) { /* private mode */ }
   function unfold(v) { if (open === !!v) return; open = !!v; try { localStorage.setItem('jarvis.open', open ? '1' : '0'); } catch (_) { /* not kept */ } R.toggleAttribute('data-open', open); aim(); dispatchEvent(new CustomEvent('rx:open', { detail: open })); if (STILL || !on) later(); }
   /* holograms */
-  const stage = () => { if (!holo) return; view.dataset.holo = lit() ? '1' : '0'; if (lit()) { const L = stand(), m = jm(); holo.el.style.visibility = m === 'home' || m === 'think' ? 'hidden' : ''; if (m !== 'home' && m !== 'think') holo.place(L, { x: T.x, y: T.y }); } }, bring = (v) => { if (!holo || !v || !holo.can(v)) return false; aim(); holo.el.style.visibility = ''; holo.place(stand(), { x: S.x, y: S.y }); return holo.show(v); };
-  import('./jarvis-holo.js?v=1').then((m) => { if (dead) return; H1 = m; holo = m.mountHolo(view, { still: STILL, onChange: () => { view.dataset.holo = lit() ? '1' : '0'; if (free && !lit()) free = false; aim(); stage(); paneKey = ''; dispatchEvent(new Event('rx:holo')); if (STILL || !on) later(); } }); if (front && visual) { bring(visual); aim(); if (STILL || !on) later(); } dispatchEvent(new Event('rx:holo')); }).catch(() => { /* the pane of light draws it */ });
+  const stage = () => { if (!holo) return; view.dataset.holo = lit() ? '1' : '0'; if (lit()) { const L = stand(), m = jm(); holo.el.style.visibility = m === 'home' || m === 'think' ? 'hidden' : ''; if (m !== 'home' && m !== 'think') holo.place(L, { x: T.x, y: T.y }); } else holo.el.style.visibility = ''; }, bring = (v) => { if (!holo || !v || !holo.can(v)) return false; aim(); holo.el.style.visibility = ''; holo.place(stand(), { x: S.x, y: S.y }); return holo.show(v); };
+  import('./jarvis-holo.js?v=2').then((m) => { if (dead) return; H1 = m; holo = m.mountHolo(view, { still: STILL, onChange: () => { view.dataset.holo = lit() ? '1' : '0'; if (free && !lit()) free = false; aim(); stage(); dispatchEvent(new Event('rx:holo')); if (STILL || !on) later(); } }); if (front && visual) { bring(visual); aim(); if (STILL || !on) later(); } dispatchEvent(new Event('rx:holo')); }).catch(() => { /* the words stand alone */ });
 
   /* ---------------------------------------------------------------- the page's handle */
   const room = {
@@ -207,12 +198,12 @@ function mount(cv, opts = {}) {
       }
       for (const s of scrs) { s.scr = use.find((x) => x.id === s.id); s.sig = s.scr.sig; } if (front && !list.some((s) => s.id === front)) room.focus(null); aim(); hang(); light(); if (STILL || !on) later();
     },
-    focus(id, v) { const s = id ? list.find((x) => x.id === id) : null, nv = s && v && v.kind ? v : s && v === undefined && s.visual ? s.visual : null, k = nv ? JSON.stringify(nv) : ''; if ((s ? s.id : null) === front && k === vkey && !(nv && H1 && !lit())) return; if (s) free = false; front = s ? s.id : null; visual = nv; vkey = k; drawT = STILL ? 1 : 0; paneKey = ''; if (s) reading = null; light(); if (!(nv && bring(nv)) && !free && holo && holo.cards.length) holo.drop(); aim(); stage(); if (STILL || !on) later(); },
+    focus(id, v) { const s = id ? list.find((x) => x.id === id) : null, nv = s && v && v.kind ? v : s && v === undefined && s.visual ? s.visual : null, k = nv ? JSON.stringify(nv) : ''; if ((s ? s.id : null) === front && k === vkey && !(nv && H1 && !lit())) return; if (s) free = false; front = s ? s.id : null; visual = nv; vkey = k; drawT = STILL ? 1 : 0; if (s) reading = null; light(); if (!(nv && bring(nv)) && !free && holo && holo.cards.length) holo.drop(); aim(); stage(); if (STILL || !on) later(); },
     read(x) { const s = String(x || ''), p = x ? list.find((q) => q.id === s) || list.find((q) => q.reads instanceof RegExp && q.reads.test(s)) || list.find((q) => s.toLowerCase().includes(q.name.toLowerCase())) : null; if ((p ? p.id : null) === reading) return; reading = p ? p.id : null; light(); if (STILL) later(); },
     space(p) { pad = { ...pad, ...(p || {}) }; aim(); hang(); stage(); if (STILL || !on) later(); },
     rect() { const b = cv.getBoundingClientRect(); cw = cv.clientWidth || cw; ch = cv.clientHeight || ch; const L = wide && H1 && lit() && jm() !== 'show' ? { x: (cw - 560) / 2, y: pad.top, w: 560, h: ch * .42 - pad.top } : !wide && cw > ch && lit() ? { x: 0, y: pad.top, w: cw, h: ch - pad.top } : place(); return { x: b.left + L.x, y: b.top + L.y, w: L.w, h: L.h }; },
     stop() { want = false; halt(); if (holo) holo.rest(true); }, start() { want = true; if (holo) holo.rest(false); if (STILL) later(); else go(); },
-    destroy() { dead = true; halt(); D.removeEventListener('visibilitychange', vis); removeEventListener('resize', size); removeEventListener('jarvis:step', onStep); if (ro) ro.disconnect(); if (core) core.destroy(); if (sky) sky.destroy(); if (holo) holo.destroy(); if (pcs) pcs.stop(); if (desk) desk.stop(); for (const e of [walls, orbit, coreBox, pane]) e.remove(); },
+    destroy() { dead = true; halt(); D.removeEventListener('visibilitychange', vis); removeEventListener('resize', size); removeEventListener('jarvis:step', onStep); if (ro) ro.disconnect(); if (core) core.destroy(); if (sky) sky.destroy(); if (holo) holo.destroy(); if (pcs) pcs.stop(); if (desk) desk.stop(); for (const e of [walls, orbit, coreBox]) e.remove(); },
     where(id) { const c = wide ? scrs.find((s) => s.id === id) : chips.find((s) => s.id === id); if (!c) return null; const b = cv.getBoundingClientRect(); return wide ? (c.r ? { x: b.left + c.r.x + c.r.w / 2, y: b.top + c.r.y + c.r.h / 2 } : null) : { x: b.left + c.x, y: b.top + c.y }; },
     get frames() { return frames; }, get lost() { return false; }, get state() { return state; }, get front() { return front; }, get visual() { return visual; }, get reading() { return reading; }, get core() { return core; }, get sky() { return sky; }, get pc() { return pcNow; }, get parts() { return list; }, get stats() { const c = core && core.stats ? core.stats() : null; return { ms: Math.round(em * 10) / 10, dpr: K, frames, running: on, flat: !!c && !/^(on|loading)$/.test(c.three), core: c }; },
   };
@@ -223,7 +214,7 @@ function mount(cv, opts = {}) {
   import('../jarvis/core-visual.js?v=10').then((m) => {
     if (dead) return; core = m.mountCore(coreBox, { hud: true, design: 'nexus', theme: THEME, effects: STILL ? 'off' : 'ultra', least: 'high', adapt: !HOLD }); ready();      // ?gpu=1 holds the quality (tests, pictures)
   }).catch(() => { if (!dead) coreBox.classList.add('plain'); });
-  Promise.all([import('./reactor-stats.js?v=2'), import('./reactor-panels.js?v=4')]).then(([a, b]) => {
+  Promise.all([import('./reactor-stats.js?v=2'), import('./reactor-panels.js?v=5')]).then(([a, b]) => {
     if (dead) return; small.then(() => { if (dead) return; for (const s of scrs) s.key = ''; hang(); }); desk = b.mountPanels(walls, (id) => (opts.onTap ? opts.onTap(id) : room.focus(id))); hang(); const money = () => { if (desk && window.__rxNums) desk.money(window.__rxNums.map((m) => ({ ...m, tap: () => (opts.onTap ? opts.onTap(m.id) : room.focus(m.id)) }))); }; addEventListener('rx:nums', money); money();
     pcs = a.watch((s) => { pcNow = s; if (s.on) hadPc = true; desk.stats(s); tell(); view.dataset.pc = s.on ? 'on' : s.asked ? 'off' : 'ask'; dispatchEvent(new CustomEvent('rx:pc', { detail: s })); }); if (!STILL && !on) pcs.rest(true);
   }).catch(() => { /* the ring keeps its first words */ });
