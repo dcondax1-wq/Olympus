@@ -23,11 +23,12 @@ Branch `night-1230-design`. Pictures: `docs/os/brief/night-1230/design/` (made-u
 6. `renaissance/os/jarvis-plus.js` line 57 loads `today.js?v=2`, the others `?v=3`: make it `?v=3` (the module runs twice today).
 
 ## Tests
-ANSWERS_LINE
 - New `tests/test_jarvis_holo.cjs` 45/45 (31 s): exact numbers, turn, tap, aside, back, side by side, sleep, notices, talk slot, 320 px, largest letters, laptop.
 - Green: reactor 42/42 (one check now accepts the hologram in place of the flat pane), page 46/46, home 66/66, parts 42/42, tiles 11/11, screen 18/18, big 11/11, hello 4/4, brief (catalog) 4/4,
-  j-room page 29/29, j-room 24/24, core live 21/21, figure 24/24, monitor pictures 680/680, hud 24/24, v-super 21/21, no gold 9/9, architecture, theme switch, no Greek theme, no BLITZ, smoke 11/11.
+  j-room page 29/29, j-room 24/24, core live 21/21, figure 24/24, monitor pictures 680/680, hud 24/24, v-super 21/21, no gold 12/12 with `renaissance/more.html` in dark and light, architecture, theme switch, no Greek theme, no BLITZ, smoke 11/11.
 - Red before me too, checked on the base commit: `test_jarvis_brief.mjs` 23/24 (a dated clock check), `test_w26_q_speed.py` 2 fails (`jarvis/now.js` builds a clock formatter per call; `today.js` twice, line 6 above).
+- Red before me too: `test_jarvis_answers.py` 7/8. more.html answers 149 of 190 bank questions as the bank expects (78.4 %, it wants 95 %), the same 149 on the base commit; /jarvis/ 188 of 190.
+  Many misses are old expected prices or a missing "Open" link, a few are real ("premarket high" finds nothing): for MIND.
 - `catalog/test_hello.cjs` failed once with two other browser suites running, and passed 4/4 alone.
 
 ## Only his phone can show
