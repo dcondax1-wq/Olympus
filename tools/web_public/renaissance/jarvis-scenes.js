@@ -59,10 +59,12 @@ let warT = 0; const again = () => { if (!R.dataset.war) return; clearTimeout(war
 let box = null, tick = 0, lock = null, warn = ''; const T = {}, f = (o) => new Intl.DateTimeFormat('en-US', o).format(new Date());
 async function hold() { if (lock || !R.dataset.calm || D.hidden || !navigator.wakeLock) return; try { const k = await navigator.wakeLock.request('screen'); if (!R.dataset.calm) { k.release(); return; } lock = k; k.addEventListener('release', () => { if (lock === k) lock = null; }); } catch (e) { lock = null; } }
 const free = () => { if (lock) { const k = lock; lock = null; k.release().catch(() => 0); } };
+/** the next thing still ahead of him; only when nothing is, the one he is late with. L = JPICTURE.next, f1 = JPICTURE.first. Pure */
+export function aheadOf(L, f1, now) { const p = (n) => String(n).padStart(2, '0'), d = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`, t = `${p(now.getHours())}:${p(now.getMinutes())}`, x = (Array.isArray(L) ? L : []).find((q) => q && (q.d > d || (q.d === d && (!q.time || q.time >= t)))); return x ? `${x.t}, ${x.when.replace(/^Today/, 'today')}` : f1 && f1.late && f1.task ? `late: ${String(f1.task.title).replace(/[.\s]+$/, '')}` : ''; }
 const night = (h) => h >= 23 || h < 6;
 function minute() {
   clearTimeout(tick); if (!R.dataset.calm) return; const n = new Date(), dark = night(n.getHours()), was = R.dataset.calm; R.dataset.calm = dark ? 'night' : 'day'; T.t.textContent = f({ hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, ''); T.d.textContent = f({ weekday: 'long', month: 'long', day: 'numeric' });
-  const P = W.JPICTURE, x = P && P.next ? P.next(1)[0] : null; T.l.textContent = warn || (x ? `${x.t}, ${x.when.replace(/^(Today|Tomorrow)/, (q) => q.toLowerCase())}` : ''); T.l.dataset.warn = warn ? '1' : '0';
+  const P = W.JPICTURE, T0 = P ? aheadOf(P.next(12), P.first(), n) : ''; T.l.textContent = warn || T0; T.l.dataset.warn = warn ? '1' : '0';
   const m = n.getMinutes() % 4; T.t.parentElement.style.translate = `${[0, 5, 0, -5][m]}px ${[-4, 0, 4, 0][m]}px`;      // one small step a minute, so a screen that is always on wears evenly
   if (dark !== (was === 'night') || dark) { const r = room(); if (r) { if (dark) r.stop(); else r.start(); } } hold(); tick = setTimeout(minute, 60050 - (n.getSeconds() * 1000 + n.getMilliseconds()));
 }

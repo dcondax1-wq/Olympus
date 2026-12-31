@@ -71,7 +71,7 @@ function mount(cv, opts = {}) {
   let list = [], chips = [], scrs = [], front = null, visual = null, vkey = '', state = 'idle', reading = null, lvl = 0, core = null, dead = false, pad = { top: 62, bottom: 300 }, cw = 0, ch = 0, wide = wideNow(), base = 0, hudB = 0, room4 = 300;
   let raf = 0, last = 0, on = false, want = true, frames = 0, em = 16, t0 = 0, drawT = 1, now = 0;
   let veil = 1, veil0 = 1, suit = null;      // the suit-up scene: how much of the real reactor is there (1 = all of it)
-  const M = { depth: 0, speed: 1, warn: 0 }, MT = { ...M }; let quiet = false;      // his core's mood: the colour of its light, how fast its sky runs. Never its size, never its shape. quiet = the calm view
+  const M = { depth: 0, speed: 1, warn: 0 }, MT = { ...M }; let quiet = false, stood = false;      // his core's mood: the colour of its light, how fast its sky runs. Never its size, never its shape. quiet = the calm view
   const hue = () => { const c = [112, 44, 230], to = M.depth > 0 ? [158, 74, 255] : [52, 22, 138], k = Math.abs(M.depth); return c.map((v, i) => Math.round(lerp(lerp(v, to[i], k), [214, 34, 96][i], M.warn * .8))).join(); };
   let boot = 1; try { if (!STILL && !sessionStorage.getItem('rx.woke')) { boot = 0; sessionStorage.setItem('rx.woke', '1'); } } catch (_) { /* private mode */ }
   const S = { x: 0, y: 0, d: 0, o: 1, p: 0, f: 1, c: 1 }, T = { ...S }, lit = () => !!holo && holo.cards.length > 0;      // the core's place and width, the circle's light, the pane's, the floor's
@@ -193,12 +193,12 @@ function mount(cv, opts = {}) {
     async suitUp(x = {}) { if (STILL || dead || suit) return false; const m = await import('./jarvis-suit.js?v=1').catch(() => null); if (!m || dead || suit || D.hidden) return false;
       const three = () => (core && core.stats ? core.stats().three : 'loading'); if (three() === 'loading') { const t1 = performance.now(); while (three() === 'loading') { if (dead || D.hidden || performance.now() - t1 > (x.wait || 2500) || (x.off && x.off())) return false; await new Promise((k) => setTimeout(k, 60)); } await new Promise((k) => setTimeout(k, 450)); if (dead || suit || D.hidden || (x.off && x.off())) return false; }      // the drawing gives way to the real one: it has to be there first
       if (x.onStart) x.onStart(); want = true; go(); veil = 0; if (core && core.hold) core.hold(true);      // nobody sees them in the dark: the real ones rest until the light
-      return new Promise((ok) => { suit = m.playSuit(view, { at: () => ({ x: S.x, y: S.y, d: S.d }), onLock: x.onLock, onLight(k) { if (k > 0 && veil === 0) { if (core && core.hold && on) core.hold(false); if (x.onLight) x.onLight(); } veil = k; }, onEnd() { suit = null; veil = 1; ok(true); } }); }); },
+      return new Promise((ok) => { suit = m.playSuit(view, { at: () => ({ x: S.x, y: S.y, d: S.d }), onLock: x.onLock, onLight(k) { if (k > 0 && veil === 0) { if (core && core.hold && on) core.hold(false); stood = true; tell(); if (x.onLight) x.onLight(); } veil = k; }, onEnd() { suit = null; veil = 1; ok(true); } }); }); },
     get suit() { return suit; },
     /** what the core answers to, slowly and never as a beat: depth -1..1 (money, the hour), speed .4..1.6, warn 0..1 */
     mood(m) { for (const [k, a, b] of [['depth', -1, 1], ['speed', .4, 1.6], ['warn', 0, 1]]) if (m && Number.isFinite(m[k])) MT[k] = cl(m[k], a, b); if (STILL || !on) later(); return { ...MT }; }, get feels() { return { ...M }; },
     /** the calm view (jarvis-scenes.js): the core has the screen, about twenty pictures a second */
-    calm(v) { quiet = !!v; aim(); if (STILL || !on) later(); },
+    calm(v) { quiet = !!v; tell(); aim(); if (STILL || !on) later(); },
     get holo() { return holo; }, get words() { return H1 ? H1.words : null; }, get open() { return open; }, unfold,
     /** a hologram with no part behind it (jarvis:show): the page calls this, then gives the place 'show' or 'answer' */
     light(v, beside) { if (!holo || !holo.can(v)) return false; free = true; aim(); holo.el.style.visibility = ''; holo.place(stand(), { x: S.x, y: S.y }); drawT = STILL ? 1 : 0; return beside && lit() ? holo.beside(v) : holo.show(v); }, dark() { free = false; if (holo) holo.drop(); aim(); if (STILL || !on) later(); },
@@ -222,7 +222,7 @@ function mount(cv, opts = {}) {
     get frames() { return frames; }, get lost() { return false; }, get state() { return state; }, get front() { return front; }, get visual() { return visual; }, get reading() { return reading; }, get core() { return core; }, get sky() { return sky; }, get pc() { return pcNow; }, get parts() { return list; }, get stats() { const c = core && core.stats ? core.stats() : null; return { ms: Math.round(em * 10) / 10, dpr: K, frames, running: on, flat: !!c && !/^(on|loading)$/.test(c.three), core: c }; },
   };
   aim(); hang(); view.dataset.s = state; if (STILL) later(); else { draw(); go(); }
-  const tell = () => { if (core && pcNow) core.setStats({ ...pcNow, word: engine().toUpperCase() }, wide, !wide && innerHeight <= 760); }; for (const k of ['olympus:os', 'olympus:load']) addEventListener(k, () => tell());
+  const tell = () => { if (core && (quiet || (stood && !(pcNow && pcNow.on) && engine() === 'waking up'))) core.setStats(null, wide, !wide && innerHeight <= 760);      /* resting, or he just stood up: the ring says what he is, not what still loads */ else if (core && pcNow) core.setStats({ ...pcNow, word: engine().toUpperCase() }, wide, !wide && innerHeight <= 760); }; for (const k of ['olympus:os', 'olympus:load']) addEventListener(k, () => tell());
   const ready = () => { core.setState(CORE[state]); tell(); if (!STILL && !on && core.hold) core.hold(true); };
   import('./reactor-scene.js?v=4').then((m) => { if (dead) return; sky = m.mountScene(view, coreBox); if (sky && !HOLD && Math.min(screen.width, screen.height) < 380) sky.quality(1); if (STILL || !on) later(); }).catch(() => { /* the flat sky stays */ });
   import('../jarvis/core-visual.js?v=10').then((m) => {
