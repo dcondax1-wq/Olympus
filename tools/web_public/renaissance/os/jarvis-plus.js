@@ -101,6 +101,8 @@ export function mount(room, OS) {
     let q = String(text || '').trim(); const was = held, H = J.human || null; held = null; extra = null; if (H && H.ears && H.ears(q) !== q) text = q = H.ears(q);          // "at last account" = the ATLAS account
     if (was && Date.now() - was.at < 120000) { if (/^(yes|yep|yeah|ok|okay|sure|send it|ready|go|do it)([,. ]+(yes|please|then|now|do it|go|go ahead|send it|sir|jarvis|confirm|that|cancel it|sure))*\W*$/i.test(q)) return was.yes(); if (/^(no|nope|cancel|stop|never ?mind)\b/i.test(q)) return plain('OK. Nothing was sent.'); }
     const pics = !!(op.images && op.images.length); if (!pics && J.refuses && J.refuses(q)) return page(text, op);          // an order, a payment, a private thing for a stranger: no, in the page's words, before any engine or AI
+    const up = !pics && /^\W*(?:please |jarvis,? |hey |ok |can you |could you )*(?:look up|wiki(?:pedia)?)(?: on wikipedia| for)? (?!my\b|our\b|online\b|the web\b)(.{2,120}?)[\s?.!]*$/i.exec(q);          // "look up ..." is his own order: Wikipedia, now (it was never sent before 12-31)
+    if (up && !((J.status() || {}).smart || {}).active) { const r = await OS.run('world_fact', { question: up[1] }).catch(() => null); if (r && r.say) return shape(r); }
     const offer = !pics && H ? H.offered(q) : ''; if (offer) text = q = offer;          // "do it" = the thing he just offered, on the page or in the engine
     if (due && /\b(lists?|tasks?|to-?dos?|planner|do|due|today|tomorrow|week|first|next)\b/i.test(q)) await Promise.race([join(), new Promise((ok) => setTimeout(ok, 1500))]);          // what he said a moment ago is on the list he asks about
     const smart = !!((J.status() || {}).smart || {}).active, phone = !!OS.phone;

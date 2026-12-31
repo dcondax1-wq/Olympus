@@ -37,8 +37,12 @@ def live(q):
     return {"same": True, "id": m["id"], "rev": m["rev"], "status": m["status"]} if str(m["rev"]) == q.get("rev") and not any(s["status"] == "running" for s in m["steps"]) else missions.live(m)
 
 
-GET = {"sync": lambda q: sync.export(q.get("since"), q.get("to", "")), "can": lambda q: planner.can(q.get("q", ""), q.get("last", "")), "status": lambda q: status(), "tools": lambda q: {"items": tools.listing(q.get("q", ""))}, "stats": lambda q: stats(), "missions": lambda q: {"items": store.find("mission", limit=60)}, "live": lambda q: live(q), "watch": lambda q: views.close(q.get("view", "")) if q.get("close") else views.see(q.get("view", "page"), q.get("what", "")), "chat": lambda q: {"items": store.find("chat", agent=q.get("agent", "jarvis"), limit=40)[::-1]},
+GET = {"sync": lambda q: sync.export(q.get("since"), q.get("to", "")), "can": lambda q: planner.can(q.get("q", ""), q.get("last", "")), "own": lambda q: own(q.get("q", "")), "status": lambda q: status(), "tools": lambda q: {"items": tools.listing(q.get("q", ""))}, "stats": lambda q: stats(), "missions": lambda q: {"items": store.find("mission", limit=60)}, "live": lambda q: live(q), "watch": lambda q: views.close(q.get("view", "")) if q.get("close") else views.see(q.get("view", "page"), q.get("what", "")), "chat": lambda q: {"items": store.find("chat", agent=q.get("agent", "jarvis"), limit=40)[::-1]},
        "news": lambda q: news(q), "hello": lambda q: hello.first(q), "today": lambda q: tools.call("today" if "today" in tools.TOOLS else "task_list"), "find": lambda q: {"items": store.find(q.get("kind"), q.get("q"), limit=100)}, "stamp": lambda q: {"at": stamp()}, "log": lambda q: {"items": store.logs(int(q.get("after", 0)), q.get("ref") or None, min(20000, int(q.get("limit", 200))))}}
+def own(q):
+    """is this about something of his? The page asks before it looks anything up on the internet"""
+    from . import tools_quick
+    return {"own": tools_quick.private(q)}
 def stamp():
     """when anything here changed last: an open view asks this every few seconds and only then reads again"""
     with store.db() as c: return c.execute("SELECT MAX(at) FROM records WHERE kind NOT IN ('chat','talk','mission')").fetchone()[0] or 0

@@ -2,7 +2,7 @@
 // in:  { id, up: {keys} } | { id, method, path, body } | { keys } | { save: true }      out: { id, r } | { ev: 'up' | 'load' | 'moved', ... }
 import { loadPyodide } from './py/pyodide.mjs';
 const HERE = new URL('.', import.meta.url).href, V = new URL(import.meta.url).search, HOME = '/home/olympus';
-const PACK = { lib: '38071518', core: '5e98ef539e393981', boot: '606af98db0165280' };                                  // written by tools/pocket_build.py: the pack this worker belongs to
+const PACK = { lib: '38071518', core: '48e8205bb084c951', boot: '606af98db0165280' };                                  // written by tools/pocket_build.py: the pack this worker belongs to
 self.LINE = { get on() { return navigator.onLine !== false; } };                                                    // boot.py asks before it waits for a site (Python cannot read navigator itself here)
 let py = null, busy = false, dirty = false, saving = null, last = 0, hidden = false; const line = [], say = (m) => postMessage(m), net = self.fetch.bind(self), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const sync = (load) => new Promise((ok, no) => py.FS.syncfs(load, (e) => (e ? no(e) : ok())));
@@ -96,7 +96,7 @@ async function run() {                                                          
   try {
     for (;;) {
       const m = line.shift();
-      if (m) { let r; try { r = one(m); } catch (e) { r = { ok: false, say: 'The engine on this phone tripped over that one. Nothing was lost.', bad: String(e).slice(-300) }; } say({ id: m.id, r }); ticks = ticks || 2; } else if (ticks) { const more = step(ticks === 1); dirty = dirty || more; if (more) say({ ev: 'moved' }); ticks = more ? 2 : 0; } else break;
+      if (m) { let r; try { r = one(m); } catch (e) { r = { ok: false, say: 'The engine on this phone tripped over that one. Nothing was lost.', bad: String(e).slice(-300) }; } if (m.method === 'POST') { await save(); if (dirty) await save(); if (dirty && r.say) r.say += ' There is no room left on this phone, so this is not saved.'; } say({ id: m.id, r }); ticks = ticks || 2; } else if (ticks) { const more = step(ticks === 1); dirty = dirty || more; if (more) say({ ev: 'moved' }); ticks = more ? 2 : 0; } else break;
       await new Promise((ok) => setTimeout(ok, 0));
     }
   } finally { busy = false; } setTimeout(() => { if (!busy) save(); }, 250);

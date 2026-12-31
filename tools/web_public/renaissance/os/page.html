@@ -21,7 +21,7 @@ addEventListener('click', (e) => { const a = e.target.closest && e.target.closes
 back.addEventListener('click', (e) => { if (!location.hash) return; e.preventDefault(); if (deep > 0) { deep--; history.back(); } else if (brain) location.href = back.href; else { history.replaceState(null, '', location.pathname + location.search); dispatchEvent(new Event('hashchange')); } });
 const phone = () => (window.OlyJournal ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'journal.js?v=3'; s.onload = ok; s.onerror = no; document.head.append(s); }));          // the notes work on a phone too
 if (id === 'obsidian') phone().then(() => import('./obsidian.js?v=6')).then((m) => m.mount(d, window.OS)).catch(() => { d.textContent = 'This screen did not load. Open it once more.'; });
-else if (id === 'remote') import('./remote-ui.js?v=8').then((m) => m.mount(d, window.OS)).catch(() => { d.textContent = 'This screen did not load. Open it once more.'; });
+else if (id === 'remote') import('./remote-ui.js?v=9').then((m) => m.mount(d, window.OS)).catch(() => { d.textContent = 'This screen did not load. Open it once more.'; });
 else if (!window.OS) d.textContent = 'This page works on your computer. Open Olympus there.';
 else import(`./${id}.js?v=1`).then((m) => m.mount(d, OS)).catch(() => { d.textContent = 'This screen is not on this computer yet.'; });
 </script>
