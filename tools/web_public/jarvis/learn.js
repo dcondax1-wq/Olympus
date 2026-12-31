@@ -12,10 +12,12 @@ import { hasSecret, dueIn, isName } from './memstore.js';
 const clean = (s) => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ').trim(), cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s), low = (s) => String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, '').trim();
 const REL = 'mom|mother|dad|father|sister|brother|wife|husband|girlfriend|boyfriend|partner|son|daughter|boss|manager|friend|best friend|roommate|landlord|lawyer|accountant|dentist|doctor|barber|coach|neighbor|cousin|uncle|aunt|grandma|grandpa|teacher|dog|cat|business partner|coworker';
 const NAME = "[A-Z][A-Za-z\\u00c0-\\u024f'-]{1,20}(?: [A-Z][A-Za-z\\u00c0-\\u024f'-]{1,20})?", DAYS = '(?:sun|mon|tues|wednes|thurs|fri|satur)days?', TIME = '\\d{1,2}(?::\\d\\d)?(?: ?[ap]\\.?m\\.?)?';
-const LEAD = /^(?:(?:so|and|but|well|ok|okay|hey|jarvis|oh|yeah|yes|no|btw|by the way|also|look|listen|fyi|just so you know|for the record|remember|keep in mind|note)[, ]+(?:that )?)+/i;
+const LEAD = /^(?:(?:so|and|but|well|ok|okay|hey|jarvis|oh|yeah|yes|no|btw|by the way|also|look|listen|fyi|just so you know|for the record)[, ]+(?:that )?)+/i;
 // a sentence that is not his own plain present fact
 const NOT = /\?|\b(?:if|wish|imagine|suppose|pretend|maybe|perhaps|probably|might|could be|i think|i guess|not sure|i don'?t know|dunno|used to|no longer live|joking|kidding|lol|as if|would have|almost|what if)\b|\b(?:he|she|they|someone|everybody|people|the video|the article) (?:said|says|told|claims?|thinks?)\b|^(?:is|are|was|were|do|does|did|can|could|should|would|will|what|when|where|who|why|how|which)\b/i;
 const ORDER = /^(?:please |can you |could you )?(?:add|remind|set|open|show|tell|give|find|search|play|call|text|send|write|draft|plan|move|delete|forget|stop|make|create|put|start|turn|run|check|look|read|help|explain|calculate|convert|translate|buy|order|book|cancel)\b/i;
+// "remember that ..." is an order: act.js keeps it, with its own yes
+const KEEPS = /^(?:(?:hey|ok|okay|so|and|please|jarvis|can you|could you|will you)[, ]+)*(?:remember|don'?t forget|keep in mind|memorize|note|save|write down|jot)\b/i;
 const VAGUE = /^(?:it|this|that|these|those|them|him|her|you|one|some|more|everything|nothing|anything|something|the idea|the way|what|how|when|where|to (?:know|see|hear|go|sleep|eat|leave|stop|start|talk|ask|say|be honest)|a (?:coffee|break|drink|nap)|coffee|sleep|food|help)\b/i;
 const OWN = /\b(?:atlas|zlarior|rapid|blitz|lit|evals?|payouts?|drawdown|nq|mnq|es|accounts?|balance|bots?|pc|computer|ninjatrader|olympus|jarvis|contracts?|trades?|trading)\b/i;
 const HEALTH = /\b(?:diagnos\w*|medication|meds|pills?|depress\w*|anxiety|panic attacks?|therap(?:y|ist)|pregnan\w*|allerg\w*|disease|cancer|diabet\w*|surgery|adhd|autis\w*|hiv|epilep\w*|asthma|insomnia|blood pressure|addict\w*|alcoholi\w*|sober|rehab|suicid\w*)\b/i, MONEY = /\b(?:in debt|debts?|bankrupt\w*|credit score|salary|i (?:make|earn) (?:about |around )?\$?\d[\d,.]*k?|behind on (?:my )?(?:rent|bills|payments)|loans?|owe (?:the bank|the irs)|savings? (?:is|are|of)|net worth)\b/i, PRIV = /\b(?:broke up|breaking up|divorc\w*|cheat\w*|my ex\b|gay|bisexual|religio\w*|muslim|christian|jewish|catholic|atheist|hindu|buddhist|i voted?|republican|democrat|affair)\b/i, ADDR = /\b\d{1,5} (?:[A-Z][\w.]* ){1,3}(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|boulevard|blvd|court|ct|way|place|pl)\b/i, LEGAL = /\b(?:arrest\w*|lawsuit|sued|court date|probation|felony|immigration|visa status|green card|undocumented|warrant)\b/i;
@@ -52,7 +54,7 @@ const P = [
 const split = (t) => clean(t).replace(/\?\s+/g, '?\n').split(/(?:[.!;]+(?=\s|$)|\n)\s*|, (?:and |but |so )(?=(?:i|my)\b)| (?:and|but) (?=(?:i|my) (?:\w+ ){1,2})/i).map((x) => x.trim()).filter(Boolean);
 /** what one message tells about him, sentence by sentence */
 export function learn(text, now) {
-  const t = clean(text); if (!t || t.length > 600 || hasSecret(t)) return []; const out = [], at = Number(now) || Date.now();
+  const t = clean(text); if (!t || t.length > 600 || hasSecret(t) || KEEPS.test(t)) return []; const out = [], at = Number(now) || Date.now();
   for (const raw of split(t)) {
     const s = cap(raw.replace(LEAD, '').replace(/[,;: ]+$/, '')); if (s.length < 6 || s.length > 160 || NOT.test(raw) || (t.trim().endsWith('?') && raw === split(t).pop()) || (/["]/.test(raw))) continue;
     let hit = null; for (const f of P) { const x = f(s); if (x) { hit = x; break; } } if (!hit) continue; if (hit.soft && NOT.test(s)) continue;
@@ -63,7 +65,7 @@ export function learn(text, now) {
   return out.slice(0, 4);
 }
 /** the message only tells: no question and no order anywhere in it */
-export const isTell = (t) => { const l = split(t); return l.length > 0 && !/\?\s*$/.test(String(t)) && l.every((s) => { const x = s.replace(LEAD, ''); return !NOT.test(s) && (!ORDER.test(x) || /^(?:please )?(?:call me|make (?:it|your)|give me (?:more|long))/i.test(x)); }); };
+export const isTell = (t) => { const l = split(t); return l.length > 0 && !KEEPS.test(clean(t)) && !/\?\s*$/.test(String(t)) && l.every((s) => { const x = s.replace(LEAD, ''); return !NOT.test(s) && (!ORDER.test(x) || /^(?:please )?(?:call me|make (?:it|your)|give me (?:more|long))/i.test(x)); }); };
 /** the key of a line that is already kept (so a new line can take its place) */
 export const keyOf = (text) => { const x = learn(text, 0)[0]; return x ? x.key : ''; };
 

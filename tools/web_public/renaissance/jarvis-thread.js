@@ -83,3 +83,4 @@ addEventListener('jarvis:ask', () => { said = ''; field.blur(); picks(); }); add
 window.JTALKS = { add: (x) => { const r = log.add(x); setTimeout(thread, 0); return r; }, recent: () => log.list().filter((x) => Date.now() - x.t < 3 * 36e5).map((x) => x.q), open, shut, at: (id) => log.list().find((x) => x.i === id) || null, idOf: (q) => { const x = log.list()[0]; return x && x.q === String(q).trim() ? x.i : null; }, picks: (l) => { base = l || []; if (D.activeElement === field) picks(); } };
 if (window.JPAGE && window.JPAGE.early) window.JPAGE.early().forEach((x) => log.add(x));
 thread();
+import('./jarvis-notice.js?v=1').catch(() => { /* the page's own line stays */ });      // 12-30: he speaks first (../jarvis/notice.js)

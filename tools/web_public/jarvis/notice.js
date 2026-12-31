@@ -76,7 +76,7 @@ const EYES = {
   },
   /* the PC is quiet and the strategies are supposed to run (the keep-alive case is in clock) */
   pc(D) {
-    if (D.off || D.pcHeard == null || !fullDay(D.et) || D.etMin < 480 || D.etMin > 945) return []; const h = (D.now - D.pcHeard) / 36e5; if (h < 1) return [];
+    if (D.off || D.pcHeard == null || !fullDay(D.et) || D.etMin < 480 || D.etMin > 945) return []; const h = (D.now - D.pcHeard) / 36e5; if (h < 1 || h > 96) return [];      // after four days it is not news, he knows it is off
     return [{ id: 'pc', sig: dayName(etOf(D.pcHeard).day), hours: 4, level: 'soon', private: false, text: `The PC has not reported for ${h < 48 ? n1(Math.floor(h), 'hour') : n1(Math.floor(h / 24), 'day')}.`, why: 'Your bots only work while it is on.', do: 'Look at the PC when you can.', ask: 'Is the PC on?' }];
   },
   payout(D) {
@@ -199,7 +199,8 @@ const SITE = (() => { try { return new URL('../', import.meta.url).href; } catch
 export function createNotice(o0) {
   const o = obj(o0), nowMs = () => { const t = typeof o.now === 'function' ? +o.now() : Date.now(); return Number.isFinite(t) ? t : Date.now(); };
   const store = () => { if (o.storage) return o.storage; try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (_) { return null; } }, rd = (k) => { try { return JSON.parse(store().getItem(k) || 'null'); } catch (_) { return null; } };
-  const NOW = createNow({ get: o.get, now: nowMs, storage: o.storage, ...(o.live ? { live: o.live } : {}) }), get = o.get || NOW.get, world = typeof o.world === 'function' ? o.world : () => NOW.world();
+  const NOW = createNow({ get: o.get, now: nowMs, storage: o.storage, ...(o.live ? { live: o.live } : {}) }), PG = () => { try { return !o.get && window.JARVIS_SMART && window.JARVIS_SMART.now; } catch (_) { return null; } },      // the page has read the same files already
+    get = o.get || ((p) => ((PG() && PG().get) || NOW.get)(p)), world = typeof o.world === 'function' ? o.world : () => (PG() || NOW).world();
   let C = null; const core = async () => { if (!C) C = await import('../renaissance/plancore.js?v=7'); return C; };
   const soft = async (p) => { try { return await p; } catch (_) { return null; } };
 
