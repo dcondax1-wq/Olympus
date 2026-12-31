@@ -140,7 +140,35 @@ export function mount(room, OS) {
   const usual = async (t, op) => { const T = await thread, K = await work, no = !!(J.refuses && J.refuses(t)), h = (T ? await T.hear(t).catch(() => null) : null) || (K && !no ? await K.hear(t).catch(() => null) : null), r = h || (await ask(t, op)); if (T) T.note(t, r); return r; };
   const hearing = import('../../jarvis/ear.js?v=2').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
   const firstEar = import('../../jarvis/first.js?v=2').then((m) => m.createFirst({ smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);          // loose talk put into the plain sentence he already knows; slang orders and secret numbers stop here
+  // THE READER (jarvis/meaning-wish.js): loose wording -> the plain sentence he already knows; several jobs in one line, done in his order; "no, I meant ..." is kept on this device
+  const reader = import('../../jarvis/meaning-wish.js?v=1').then(async (m) => { const S = m.createWish({ can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
+  let rest = null; const nobody = (r) => LOST(r) || !!(emptyEar && emptyEar(r)); let emptyEar = null; import('../../jarvis/ear.js?v=2').then((m) => { emptyEar = m.EMPTY; }).catch(() => {});
+  const heardBy = async (t, r) => { const T = await thread, E = await hearing, F = await firstEar, K = await work; if (T) T.note(t, r); if (E) E.note(t, r); if (K) K.note(t, r); if (F) F.note(t, r); if (J.heard) J.heard(t, r, ''); return r; };
+  /** jobs one after another; a "yes or no?" holds the rest until he answered it */
+  async function jobs(L, op, done = []) {
+    for (let i = 0; i < L.length; i++) { const r = await line(L[i].say, op, L[i]); done.push({ say: L[i].say, r }); if (r && (r.pending || /_confirm$|core_ask/.test(r.intent || '')) && i + 1 < L.length) { rest = { L: L.slice(i + 1), at: Date.now() }; break; } }
+    const one = (x) => { const s = String((x.r && x.r.text) || 'No answer.').split('\n').filter(Boolean); return nobody(x.r) ? `I could not do "${x.say}".` : s.slice(0, 2).join(' '); }, text = done.map(one).join('\n'), z = done[done.length - 1].r || {}, wait = rest ? `\nThen the rest: ${rest.L.map((x) => x.say).join(', ')}.` : '';
+    return { ...z, text: text + wait, say: text.split('\n').map((s) => firstWords(s, 160)).join(' ') + (rest ? ' Then the rest.' : ''), intent: rest ? z.intent : 'w_jobs', src: z.src || 'ear', did: done.map((x) => (x.r && (x.r.did || x.r.intent)) || '').join(' + '), wishes: done.map((x) => x.say), links: done.flatMap((x) => (x.r && x.r.links) || []).slice(0, 4) };
+  }
+  /** one job: the plain sentence when the reader is sure, his own words first when it is not, and the reader's guess when nobody knew */
+  async function line(t, op, g) {
+    let r = null; if (g && g.to && g.how !== 'guess' && !(J.refuses && J.refuses(t))) { r = await one(g.to, op); if (nobody(r) && g.to !== t) { const b = await one(t, op); if (!nobody(b)) r = b; } else if (r) r = { ...r, asked: r.asked || g.to, wish: g.wish }; return r; }
+    r = await one(t, op); return r;
+  }
   J.ask = async (t, op) => {
+    const S = op && ((op.images && op.images.length) || op.exact) ? null : await reader; if (!S) return one(t, op);
+    if (rest && Date.now() - rest.at < 180000) { const w = rest; rest = null; const r = await one(t, op); if (/^\W*(?:yes|yep|yeah|sure|ok|okay|no|nope|do it|go ahead|skip)\b/i.test(t) && !(r && r.pending)) { const x = await jobs(w.L, op, [{ say: t, r }]); S.note(t, x); return x; } S.note(t, r); return r; } rest = null;
+    const g = await S.hear(t).catch(() => null); let r = null;
+    if (g && g.text) r = await heardBy(t, g);
+    else if (g && g.jobs) r = await jobs(g.jobs, op);
+    else if (g && g.fix) { if (g.undo) await one('undo that', op).catch(() => null); r = await line(g.to, op, null); if (r && !nobody(r)) { const e = S.teach(g.fix.said, g.to); if (e) r = { ...r, text: `${r.text}\nKept: "${e.said}" means that from now on.`, taught: e.said }; } }
+    else {
+      r = await line(t, op, g); const x = g && (g.how === 'guess' || g.how === 'missing') && nobody(r) && !(J.refuses && J.refuses(t)) ? S.guess(t, g) : null;
+      if (x && x.text) r = await heardBy(t, x); else if (x && x.to) { const b = await one(x.to, op); if (b && !nobody(b)) r = { ...b, text: x.lead + b.text, say: x.lead + (b.say || b.text), asked: b.asked || x.to, wish: g.wish }; }
+    }
+    S.note(t, r); return r;
+  };
+  const one = async (t, op) => {
     const T = await thread, F = await firstEar, E = await hearing, plainWords = !(op && ((op.images && op.images.length) || op.exact)); let r = null, t1 = t;
     const said = t, f = plainWords && F ? await F.hear(t).catch(() => null) : null; if (f && f.to) t = t1 = f.to; if (f && f.undoFirst) await page('undo', op).catch(() => null);
     if (!plainWords) r = await ask(t, op);
@@ -158,7 +186,7 @@ export function mount(room, OS) {
     by = r && r.src !== 'core' ? 'page' : 'core'; if (r && /^(?:core|ear)$/.test(r.src || '') && J.heard) J.heard(r.asked || t, r, r.did); return r;
   };
   J.stop = () => { if (stopNow) stopNow(); halt(); };
-  const newTalk = J.newTalk; J.newTalk = () => { held = null; extra = null; if (newTalk) newTalk(); thread.then((T) => T && T.fresh && T.fresh()); hearing.then((E) => E && E.fresh()); firstEar.then((F) => F && F.fresh()); if (OS.post) OS.post('fresh', {}).catch(() => {}); };          // a new talk: nothing is "it" any more, in none of the three memories
+  const newTalk = J.newTalk; J.newTalk = () => { held = null; extra = null; if (newTalk) newTalk(); thread.then((T) => T && T.fresh && T.fresh()); hearing.then((E) => E && E.fresh()); firstEar.then((F) => F && F.fresh()); rest = null; reader.then((S) => S && S.fresh()); if (OS.post) OS.post('fresh', {}).catch(() => {}); };          // a new talk: nothing is "it" any more, in none of the three memories
 
   /* what one answer can still do: the pages it used, the other picture, the quiz card */
   const btn = (text, fn) => { const b = OS.el('button', '', text); b.type = 'button'; b.addEventListener('click', fn); return b; };
