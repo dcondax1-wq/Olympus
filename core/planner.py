@@ -335,7 +335,7 @@ def only_time(t):
 
 def route(agent, text):
     """-> (the answer, {"tool", "args"} of what was done or None)"""
-    from . import server, tools_follow, tools_protocol, tools_small, tools_talk
+    from . import server, tools_earn, tools_follow, tools_protocol, tools_small, tools_talk
     if (r := context.reply(text)) is not None:
         if r.get("drop"): return {"ok": True, "say": "OK, I leave it as it was."}, None
         if "approve" in r: a = store.get(r["approve"]); out = server.approve(a["id"], r["yes"]); return {**out, **({"yes_to": {"tool": a["tool"], "args": a["args"]}} if r["yes"] and out.get("ok") and not a["mission"] else {})}, None
@@ -347,6 +347,8 @@ def route(agent, text):
     if go := GO_ON.match(tools.POLITE.sub("", text)): return go_on(agent, go["name"], go["rest"]), None
     t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", text))))
     if not re.search(r"\w", t): return {"ok": True, "say": tools_small.here(agent), "route": "this computer"}, None                  # only a name, or only a please
+    if tools_earn.plan(text): return run("work_say", {"text": text}, agent)                                                 # the block, the draft, the rehearsal or the list we are on, and every way to start one
+    if tools_earn.state().get("at"): tools_earn.off()                                                                       # something else was said: "shorter" is about that now
     if x := tools_follow.meant(agent, t): return tools_follow.do(agent, x)                                                  # "and tomorrow?", "the other one", "shorter": what it means after the sentence before
     if h := tools_protocol.called(t): return run(*h, agent)                                                                 # the name of a protocol, or a word about something that runs by itself
     if f := fix(t):
@@ -377,7 +379,8 @@ def route(agent, text):
 AFTER = []                                                               # who wants to see what he just had done: f(agent, text, out, did)
 def can(text, last=""):
     """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done. last = "page": the sentence before was answered by the page itself, so "and tomorrow?" is about that one, not about mine"""
-    from . import tools_follow, tools_protocol, tools_tired
+    from . import tools_earn, tools_follow, tools_protocol, tools_tired
+    if not context.talk()["ask"] and not store.meta("stop") and (w := tools_earn.plan(text, last == "page")): return {"ok": True, "tool": "work_say", "part": w[0], "weak": False, "plan": False, "ask": False, "agent": False}
     if last == "page" and context.talk().get("turns"): context.keep(turns=[])
     t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000])))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not (tools.match(t, late=False) or tools.match(tools_tired.bare(t), late=False)))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"] or tools_follow.meant("jarvis", t) or fix(t)), "agent": bool(NAMES.match(text) or HAND.match(text))}
 
