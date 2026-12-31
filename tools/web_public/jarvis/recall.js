@@ -16,7 +16,8 @@
 import { createMemStore, MEM_KEY, understand, dayOf, dayPlus, okDay, dueIn, noDay, keywords, isName, hasSecret } from './memstore.js';
 import { norm, tokens } from './router.js';
 import { createDay } from './notice-day.js?v=1';
-import { learn, keyOf, isTell } from './learn.js?v=1';
+import { learn, keyOf, isTell, homeOf } from './learn.js?v=1';
+import { createThread } from './thread-day.js?v=1';
 
 const ASST = 'jarvis.assistant.v1', PLAN = 'ren.planner.v2', TASKS = 'ren.planner.tasks', WAIT = 180e3;
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), arr = (x) => (Array.isArray(x) ? x : []), str = (v, n) => String(v == null ? '' : v).slice(0, n || 400);
@@ -99,6 +100,8 @@ export function createRecall(o0) {
   const on = (ms) => dw(dayOf(ms));
   let wait = null, did = null, noday = null, lastItem = null;
   const on2 = o.day !== false && (!!o.day || typeof window !== 'undefined' || globalThis.JARVIS_DAY === true), DAY = on2 ? (isObj(o.day) ? o.day : createDay({ storage: o.storage, now: nowMs, get: o.get, world: o.world, prefs: () => mem.prefs() })) : null;
+
+  const TH = DAY ? createThread({ storage: o.storage, now: nowMs, data: () => DAY.data(), town: () => homeOf(mem.list()) }) : null;
 
   /* ---------------------------------------------------------------------------------------------- everything he told, one list, newest first */
   function all() {
@@ -235,8 +238,8 @@ export function createRecall(o0) {
   // right after "Kept. By when?": "Friday", "by the 5th", "tomorrow"
   const dayFor = (t) => { if (!noday || nowMs() - noday.at > WAIT) return null; const s = t.replace(/[?!.,]+$/, '').replace(/^(?:by|on|maybe|say|um|make it|let'?s say|before) /i, ''), d = dueIn(/^the \d/.test(s) ? 'by ' + s : s, nowMs()); return d && s.replace(/^the /, '').length <= d.words.replace(/^by the /, '').length + 1 ? d : null; };
   function match(t0) {
-    const t = plain(t0); if (waiting() && (YES.test(t) || NO.test(t))) return true;
-    if (did && nowMs() - did.at < WAIT && /^\W*(?:undo|undo that|take (?:it|that) back)\W*$/i.test(t)) return true; if (dayFor(t)) return true; wait = null; did = null; noday = null; if (DAY && (aboutLast(t) || DAY.match(t) || told2(t))) return true; const m = recallMatch(t);
+    const t = plain(t0); if (TH) TH.hear(t); if (waiting() && (YES.test(t) || NO.test(t))) return true;
+    if (did && nowMs() - did.at < WAIT && /^\W*(?:undo|undo that|take (?:it|that) back)\W*$/i.test(t)) return true; if (dayFor(t)) return true; wait = null; did = null; noday = null; if (DAY && (aboutLast(t) || TH.match(t) || DAY.match(t) || told2(t))) return true; const m = recallMatch(t);
     if (!m) return false; if (m.k === 'who') return !!person(m.q) || (/^who\b/i.test(t.replace(LEAD, '')) && !DASH.test(m.q) && !!(factOf(t) || {}).who); if (m.k === 'about' && DASH.test(m.q) && !/\bi (?:ever )?(?:said|say|told|tell|mention)/i.test(t)) return find(m.q, 1).length > 0; if (m.k === 'whodoes') return !!whoDoes(t); if (m.k === 'promto') return !!person(m.q) || /^did i promise/i.test(t.replace(LEAD, ''));
     if (m.k === 'decided' || m.k === 'why') return decisions(m.q).length > 0; if (m.k === 'move') return !!dueIn(' by ' + m.to.replace(/^(?:by|on) /i, ''), nowMs()) && promises({ dir: 'out' }).length > 0; if (m.k === 'drop') return aboutAll(m.q).length > 0; if (/^(?:whoprom|name)$/.test(m.k)) return !!person(m.q); if (m.k === 'fact') return !!factOf(t); if (m.k === 'paid') return owed(m.q).length > 0; if (m.k === 'promwho') return find(m.q, 8).some((h) => h.item.kind === 'promise'); if (m.k === 'whyso') return whySo(m.q).length > 0; if (m.k === 'didit' || m.k === 'theydid') return doneBy(m).length > 0; if (m.k === 'when') return find(m.q, 1).length > 0; return true;
   }
@@ -259,7 +262,7 @@ export function createRecall(o0) {
     if (waiting() && YES.test(t)) { const w = wait; wait = null; return w.go(); }
     if (did && nowMs() - did.at < WAIT && /^\W*(?:undo|undo that|take (?:it|that) back)\W*$/i.test(t)) { const x = did; did = null; x.back(); return reply('m_undo', x.say); }
     { const d = dayFor(t); if (d) { const id = noday.id, r = mem.update(id, { due: d.day }); noday = null; if (!r.ok) return reply('m_none', 'That could not be saved.', { links: [] }); did = { at: nowMs(), back: () => mem.restore([r.before]), say: 'The day is off again.' }; return reply('m_kept', `Due ${dw(d.day)}. It shows in your promises.`); } }
-    if (!match(t)) return null; if (DAY) { const a = aboutLast(t); if (a) return a(); if (DAY.match(t)) { const r = await DAY.answer(t, { offer: offerDay }); if (r) return r; } if (told2(t)) return heard(t); }
+    if (!match(t)) return null; if (DAY) { const a = aboutLast(t); if (a) return a(); if (TH.match(t)) { const r = await TH.answer(t, { offer: (s, go, x) => { const y = offerDay(s, go, x); wait.no = 'Okay, not added.'; return y; } }); if (r) return r; } if (DAY.match(t)) { const wait0 = TH.open(); const r = await DAY.answer(t, { offer: offerDay }); if (r && r.intent === 'day_tomorrow') TH.planned(dayPlus(today(), 1)); if (r && r.intent === 'day_tomorrow' && TH.open(dayPlus(today(), 1))) return { ...r, text: `${r.text}\n${wait0}`, say: `${r.say} ${wait0}` }; if (r) return r; } if (told2(t)) return heard(t); }
     const m = recallMatch(t), T = today(); let l; if (!m) return null;
     switch (m.k) {
       case 'tell': return tell(m); case 'move': return move(m); case 'drop': return dropAll(m.q); case 'kept': return kept(m.q);

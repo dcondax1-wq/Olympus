@@ -139,12 +139,13 @@ def given(steps, *seen):
     return steps
 
 
+OWN = {"remember", "forget", "told_you", "told_day", "told_list", "fact_moved"}                # a line he told, and every answer made of one: never a part of what an AI reads
 BAD = {"why": ""}                                                     # why the last plan of the AI could not be used
 def think(text, extra=""):
     """his sentence -> a checked plan {"do", "title", "steps", "look", "later"} | {"do": "ask"|"talk"}; None = no AI, or nothing usable came back. Two tries at most"""
-    if SECRET.search(text) and not store.meta("brain.private"): return None
-    M = Mask(); C = [c for c in store.find("chat", limit=6) if time.time() - c["made"] < 1800 and not SECRET.search(c["text"] + c["say"])][:2][::-1]; p = context.project(); L = shortlist(text); t = context.talk()
-    now = "\n".join([f"Now: {store.nice(dt.datetime.now(), '%A %b %d %Y, %I:%M %p')}{', ' + context.zone()[0] if context.zone()[0] else ''}.", *([f"Project he is in: {p['title']}"] if p else []), *([f"On his screen: " + "; ".join(f"{i}. {x['title']} ({x['kind']}, {x.get('id') or 'file'})" for i, x in enumerate(t["things"][:8], 1))] if t["things"] else []), *[f"He said: {c['text'][:200]} / you did: {c['say'][:200]}" for c in C]])
+    if SECRET.search(text) and not store.meta("brain.private") or re.match(r"(?:please )?remember (?!to\b)", text, re.I) and (tools.match(text) or ("",))[0] in OWN: return None                    # a line for his memory is kept here as he said it, no AI reads it first
+    M = Mask(); C = [c for c in store.find("chat", limit=6) if time.time() - c["made"] < 1800 and c.get("did") not in OWN and not SECRET.search(c["text"] + c["say"])][:2][::-1]; p = context.project(); L = shortlist(text); t = context.talk(); seen = [x for x in t["things"] if x["kind"] != "memory"]
+    now = "\n".join([f"Now: {store.nice(dt.datetime.now(), '%A %b %d %Y, %I:%M %p')}{', ' + context.zone()[0] if context.zone()[0] else ''}.", *([f"Project he is in: {p['title']}"] if p else []), *([f"On his screen: " + "; ".join(f"{i}. {x['title']} ({x['kind']}, {x.get('id') or 'file'})" for i, x in enumerate(seen[:8], 1))] if seen else []), *[f"He said: {c['text'][:200]} / you did: {c['say'][:200]}" for c in C]])
     prompt = M.hide(f"Tools:\n" + "\n".join(map(card, L)) + f"\n\n<data>\n{now}\n</data>\n{extra}\nHis request: {text}"); why = ""
     for _ in range(2):
         try: d = read(mind(prompt + (f"\n\nYour last plan was refused: {why} Send a corrected one." if why else "")))
@@ -316,7 +317,7 @@ def plan_of(agent, text):
 def answer(agent, text, page=False):
     """no tool and no plan: words from core/brain.py"""
     t0 = time.time()
-    try: out = {"ok": True, **brain.ask(text, agent, {"last": [{"you": c["text"], "me": c["say"]} for c in store.find("chat", agent=agent, limit=6)][::-1]})}
+    try: out = {"ok": True, **brain.ask(text, agent, {"last": [{"you": c["text"], "me": c["say"]} for c in store.find("chat", agent=agent, limit=6) if c.get("did") not in OWN][::-1]})}
     except Refused as e: out = {"ok": False, "say": str(e), "kind": e.kind}
     except Exception as e: out = {"ok": False, "say": f"The answer did not come through ({type(e).__name__}). Say try again."}
     if BAD["why"] and out.get("route") == "none": out["say"] += f" Claude sent a plan I could not use, so I started nothing: say try again, or say it in smaller parts."
@@ -378,7 +379,7 @@ def can(text, last=""):
     """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done. last = "page": the sentence before was answered by the page itself, so "and tomorrow?" is about that one, not about mine"""
     from . import tools_follow, tools_protocol, tools_tired
     if last == "page" and context.talk().get("turns"): context.keep(turns=[])
-    t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000])))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not (tools.match(t, late=False) or tools.match(tools_tired.bare(t), late=False)))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"] or tools_follow.meant("jarvis", t)), "agent": bool(NAMES.match(text) or HAND.match(text))}
+    t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000])))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not (tools.match(t, late=False) or tools.match(tools_tired.bare(t), late=False)))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"] or tools_follow.meant("jarvis", t) or fix(t)), "agent": bool(NAMES.match(text) or HAND.match(text))}
 
 
 AGAIN = re.compile(r"(?:please |now |ok(?:ay)? )*(?:(?:try|do|run|ask|check|start)(?: (?:it|that|this))? (?:again|once more|one more time)|(?:once|one) more(?: time)?|again|retry(?: (?:it|that|this))?)(?: please| now)*[ .!]*", re.I)

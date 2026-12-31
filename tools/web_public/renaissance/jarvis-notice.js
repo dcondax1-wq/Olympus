@@ -4,8 +4,10 @@
  *   fires     'jarvis:notice' on window, detail { id, kind, text, why, do, ask, level, private } for the best one, once a day for each (and null when he waved it away)
  *   says it   aloud once, only when his voice is on, the hour is not quiet, he has touched the page and nobody talks. The morning's own sentence (jarvis-hello.js) goes first
  *   learns    after an answer, what he said in passing goes to the memory on this phone (recall.js observe). Never private things, never to anybody
+ *   one memory  what the engine keeps ("remember that ...") and My memory hold the same lines (../jarvis/told.js)
  * window.JNOTICE = { list(), look(), notNow(), mute(kind) }.       Test: tests/test_n1230_page.cjs */
 import { sayOf } from '../jarvis/notice.js?v=1';
+import { oneMemory } from '../jarvis/told.js?v=1';
 const D = document, W = window, SAME = /^(?:clock|silent|payout|bill|event)\b/;                    // what both could say: notice.js says it
 let N = null, R = null, list = [], fired = new Set(), waits = false, asked = '', looking = null, spoke = false, at = 0, best = null;
 const J = () => W.JARVIS_SMART, day = () => new Date().toLocaleDateString('en-CA');
@@ -34,6 +36,8 @@ function aloud(x) {
   D.addEventListener('pointerup', (e) => { waits = false; if (e.target.closest && e.target.closest('a,button,input,textarea,select,summary,label,[role="button"],[contenteditable]')) { spoke = true; return; } if (helloFirst()) return; if (W.JPAGE) W.JPAGE.prime(); setTimeout(() => talk(x), 700); }, { once: true, capture: true });
 }
 addEventListener('jarvis:ask', (e) => { asked = String(typeof e.detail === 'string' ? e.detail : (e.detail && (e.detail.text || e.detail.q)) || ''); });
-addEventListener('jarvis:reply', () => { const t = asked; asked = ''; if (!t || !R || typeof R.observe !== 'function') return; try { if (R.observe(t).length) dispatchEvent(new Event('jarvis:learned')); } catch (e) { /* nothing kept */ } });
+addEventListener('jarvis:reply', () => { const t = asked; asked = ''; if (!t || !R || typeof R.observe !== 'function') return; try { if (R.observe(t).length) dispatchEvent(new Event('jarvis:learned')); } catch (e) { /* nothing kept */ }
+  if (W.OS && R.mem && ABOUT.test(t)) oneMemory({ mem: R.mem, run: W.OS.run }).then((x) => { if (x && x.changed) dispatchEvent(new Event('jarvis:learned')); }).catch(() => {}); });
+const ABOUT = /\b(?:remember|forget|undo|birthday|he|she|they|his|her|their|moved to)\b/i;      // sentences after which the engine may know a line more, or a line less
 D.addEventListener('visibilitychange', () => { if (!D.hidden) look(); }); setInterval(() => { if (!D.hidden) look(); }, 300e3); setTimeout(look, 2500);
 W.JNOTICE = { list: () => list.slice(), look, notNow: () => { const x = list[0]; if (x && N) { N.later(x.id); best = null; tellAll(null); } return !!x; }, mute: (k) => (N ? N.mute(k) : '') };

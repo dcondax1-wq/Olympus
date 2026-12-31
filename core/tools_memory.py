@@ -48,6 +48,7 @@ def save(ctx, text, about="note", subject="", value="", project="", until="", cl
 @tool("remember", "Remember something for good, or until a day", G, "write", {"text": T, "about": T, "until": T}, need=["text"], hear=[r"^(?:please )?remember (?:that )?(?P<text>(?!to\b).+?)(?: (?:until|till) (?P<until>(?:next )?(?:mon|tue|wed|thu|fri|sat|sun|tomorrow|tonight|the end|in |\d|january|february|march|april|may|june|july|august|september|october|november|december).*?))?[.!]?$", r"^note(?: down|:) (?P<text>.+)", r"^(?:make a )?note that (?P<text>.+)"])
 def remember(ctx, text, about="", until=""):
     from . import tools_call
+    text = whose(text)
     if not about and not until and re.match(r"(?:\w+,? )?note(?: down|:) ", context.talk().get("words") or "", re.I) and tools_call.live(): return tools_call.call_line(ctx, text)          # "note: ..." while he is on a call is about that call
     end = ""
     if until:
@@ -89,7 +90,7 @@ def fact_moved(ctx, what, to):
 def forget(ctx, id):
     r = store.get(id)
     if not r or r["kind"] != "memory":
-        W = [w for w in context.words(id) if w not in ("i", "you", "we", "my")]; L = [m for m in store.find("memory", limit=5000) if not m.get("card") and W and all(any(x.startswith(w[:6]) for x in context.words(m["text"])) for w in W)]
+        W = [w for w in context.words(id) if w not in ("i", "you", "we", "my", "thing", "things", "stuff", "part", "bit", "one", "fact")]; L = [m for m in store.find("memory", limit=5000) if not m.get("card") and W and all(any(x.startswith(w[:6]) for x in context.words(m["text"])) for w in W)]
         if not L and (k := next((x for x in store.find("rule", scope="real", on=True, limit=500) if any(w[:6] == str(x.get("part") or "").lower()[:6] for w in W)), None)): store.put("rule", {"on": False}, id=k["id"], by="owner"); return {"say": f"Forgotten: {k['title']}. That time is open again.", "rule": k["id"]}
         if not L: raise Refused(f"I have nothing saved about {id}.", "bad_input")
         if len({m["text"] for m in L}) > 1: context.which("one should I forget", L, "id")
@@ -283,3 +284,108 @@ def answer_why(ctx):
         if not r or any(y["id"] == r["id"] for y in L): continue
         old = "has expired since" if r["kind"] == "memory" and not alive(r) else "was deleted since" if r["gone"] else "changed since" if r["at"] > c["made"] + 1 else ""; q = store.get(r.get("project") or ""); L.append({"id": r["id"], "kind": r["kind"], "title": missions.name(r), "scope": q["title"] if q else r["client"] or "general", "day": dt.date.fromtimestamp(r["made"]).isoformat(), "source": r.get("path") or r["source"] or r["by"], "read": max((x.get("read") or 0 for x in (r.get("seen") or {}).values()), default=0) or min(r["at"], c["made"]), "old": old})
     bad = [x for x in L if x["old"]]; return {"say": f"That answer stood on {len(L)} thing{'s' * (len(L) != 1)}: " + "; ".join(f"{x['title']} ({x['scope']}, {x['day']}, {'not there any more' if 'deleted' in x['old'] else 'read ' + store.nice(dt.datetime.fromtimestamp(x['read']), '%b %d %I:%M %p')})" for x in L[:5]) + "." + (f" Careful: {bad[0]['title']} {bad[0]['old']}, so ask again." if bad else "") if L else "Only on your question" + (f"; the words came from {c['did']}" if c.get("did") else "") + ". No saved record was used.", "items": L, "about": c["text"]}
+
+
+# ------------------------------------------------------------------ the thing said last: "his birthday", "and coffee", "how long till that" (tools_follow.meant asks next_ first)
+HOUR = 3600; NAME = re.compile(r"\b(?!(?:The|My|I|It|This|That|We|Our|His|Her|Their|He|She|They|Remember|Note|And|But|If|When|What|Mon|Tues|Wednes|Thurs|Fri|Satur|Sun|January|February|March|April|May|June|July|August|September|October|November|December)(?:day)?\b)[A-Z][a-z'-]{2,}\b")
+def lately(hours=1): return sorted((m for m in know() if m.get("about") not in ("alias", "style", "format") and time.time() - max(m.get("confirmed") or 0, m["made"]) < hours * HOUR), key=lambda m: -max(m.get("confirmed") or 0, m["made"]))
+def who_():
+    """the person he talked about last, as he told it: "Remember that Tomas is allergic ..." -> Tomas; two people in one line = nobody, never a guess"""
+    for m in lately():
+        N = list(dict.fromkeys(re.sub(r"'s?$", "", x) for x in NAME.findall(m["text"])))
+        if N: return N[0] if len(N) == 1 else ""
+    return ""
+def whose(text):
+    """"his birthday is May 12" -> "Tomas's birthday is May 12": a line that is read again next week needs the name in it"""
+    m = re.match(r"^(?P<own>his|her|their)\b(?! own)|^(?P<is>he|she|they)\b(?='s| is| has| likes| loves| hates| lives| works| wants)", text.strip(), re.I); n = who_() if m else ""
+    return (n + ("'s" if m["own"] else "") + text.strip()[m.end():]) if n else text
+LIKE = [({"eat", "food", "dinner", "cook", "lunch"}, {"allergic", "allergy", "vegan", "vegetarian", "eats", "eat", "hates"}), ({"live", "lives"}, {"lives", "address", "live"}), ({"born", "birthday"}, {"birthday", "born"}), ({"work", "works"}, {"works", "work"})]
+SMALL = set("when what where who which whose how is are was were does do did can can't cannot could should will would has have the a an of for to in on at it that this his her their he she they him them my me i you your we our about again tell so ok okay and please old know say said told name called there coming over s t re know's called".split())
+NUMBERS = re.compile(r"\b(?:accounts?|atlas|zlarior|lit|rapids?|evals?|balance|drawdown|pay ?outs?|trad\w*|bots?|nq|mnq|es|markets?|levels?|news|cpi|fomc|weather|leads?|agency|clients?|tasks?|list|lists|planner|calendar|timer|alarm|reminders?|strateg\w*|jarvis|olympus)\b", re.I)
+ASKS = re.compile(r"\b(?:when(?:'s| is| was)|what(?:'s|s)?|where(?:'s| is| does)|who(?:'s| is)|which|how old|does|can|is)\b", re.I)
+def told(t):
+    """a question that a line he told answers -> that memory, or None. Every word of the question that carries something must be in the line"""
+    if not ASKS.search(t) or NUMBERS.search(t) or len(t) > 140 or re.search(r"\bshould\b|\bwould you\b", t, re.I): return None
+    if m := re.search(r"\b(?:when|what|where|who|which|how)(?:'?s)?\b", t, re.I): t = t[m.start():]                 # "ok he left, what's the code word": the question starts there
+    raw = [re.sub(r"'s$", "", w) for w in re.findall(r"[\w']+", t.lower())]; he = bool({"his", "her", "their", "he", "she", "him", "they", "them"} & set(raw)); n = who_().lower() if he else ""
+    if he and not n: return None
+    hot = next((b for a, b in LIKE if a & set(raw)), None); W = [w for w in raw if w not in SMALL and not (hot and any(w in a for a, _ in LIKE))]
+    if not hot and not W: return None
+    if hot and he: W = []
+    for m in sorted(know(), key=lambda m: -(m.get("confirmed") or m["made"])):
+        if m.get("about") in ("alias", "style", "format"): continue
+        T_ = [re.sub(r"'s$", "", w) for w in re.findall(r"[\w']+", m["text"].lower())]; near = lambda w: any(x == w or len(w) > 4 and x[:5] == w[:5] for x in T_)
+        if (not n or n in T_) and all(near(w) for w in W) and (not hot or hot & set(T_)) and (len(W) > 1 or hot or W and near(W[0]) and same_head(m["text"], W[0])): return m
+    return None
+def same_head(text, w): return bool(re.match(rf"^(?:(?:the|my|our|his|her)\s+)?(?:[\w']+\s+){{0,2}}{re.escape(w[:5])}\w*\b.*\b(?:is|are|was|has|costs?|lives?|=)\b", text, re.I))
+def back_to_him(text): x = re.sub(r"\bmyself\b", "yourself", re.sub(r"\bmy\b", "your", re.sub(r"\bI am\b|\bI'm\b", "you are", re.sub(r"\bme\b", "you", text)))); x = re.sub(r"\bI\b", "you", x).strip(" ."); return x[:1].upper() + x[1:]
+def day_in(m):
+    """the day in a line he told, the next one when it is over: "the wedding is on June 19" """
+    from . import when as clock
+    if not re.search(r"\d|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|tomorrow", m["text"], re.I): return None
+    x = clock.at(m["text"]); return x.start.date() if x else None
+
+LISTS = ("list_put", "list_read", "list_cross", "list_off")
+def next_(L, t):
+    """a short sentence after a list, a task or a thing he told -> what tools_follow.do runs, or None. L = the talk, newest first"""
+    if len(t) > 140: return None
+    b = re.sub(r"^(?:(?:ok(?:ay)?|so|well|hmm|oh|now|actually|no|nah|wait|yeah|yes|and|also|then|please)[, ]+)+", "", t, flags=re.I).strip(" .?!"); low = b.lower(); first = L[0] if L else None; did = first and first["did"] or None; real = did["args"]["tool"] if did and did["tool"] == "change_last" and "tool" in did["args"] else did["tool"] if did else ""
+    if did and real in LISTS:
+        n = (did["args"].get("args") or did["args"]).get("list") or next((str(r["title"]) for r in sorted(store.find("list", limit=200), key=lambda r: -r["at"])), "shopping")
+        if m := re.fullmatch(r"(?:(?:take|cross|strike|scratch|get|leave) (?:off )?(?P<a>.+?)(?: (?:off|out)(?: (?:it|there|that|the list|again))?)?|(?:remove|delete|drop|lose|skip) (?P<b>.+?)(?: from (?:it|there|the list))?|(?:not|without) (?P<c>[\w ]{2,30}))", b, re.I):
+            x = re.sub(r"^(?:the|my) ", "", next(v for v in m.groups() if v), flags=re.I)
+            if (m["b"] or m["c"] or re.search(r"\b(?:off|out)\b|^(?:scratch|strike|cross)", low)) and not re.fullmatch(r"it|that|this|them|list|all|everything", x, re.I): return "run", "list_off", {"item": x}
+        if re.fullmatch(r"(?:read|say|show|tell)(?: me)? (?:it|that|them|the list|the whole (?:thing|list))(?: (?:back|again|out|to me|all))*|what(?:'s| is| do i have)(?: left| still)?(?: on)? (?:it|there|the list|on it|that list|my list)(?: now)?|what(?:'s| is) (?:left|still) on (?:it|there|the list|my list)", b, re.I): return "run", "list_read", {"list": n}
+        if m := re.fullmatch(r"(?:(?:and|also|plus|oh|yeah)[, ]+)+(?:(?:add|put) )?(?P<x>[\w' ,-]{2,60}?)(?: (?:too|as well|also|on (?:it|there)))?", t.strip(" .?!"), re.I) or re.fullmatch(r"(?:add|put) (?P<x>[\w' ,-]{2,60}?)(?: (?:too|as well|also|on (?:it|there|the list)|to (?:it|that|the list)))?", b, re.I):
+            x = re.sub(r"^(?:some|the|a|an) ", "", m["x"], flags=re.I)
+            if len(x.split()) < 7 and not re.match(r"(?:what|when|who|where|how|why|is|are|do|does|can|remind|call|text|email|tomorrow|today|then|task|note)\b", x, re.I) and not re.search(r"\b(?:tasks?|lists?|notes?|calendar|planner|reminders?|tomorrow|tonight)\b|\bto (?:my|the|a|buy|do)\b", x, re.I): return "run", "list_put", {"items": x, "list": n}
+    if real in ("task_add", "task_dated") and (m := re.fullmatch(r"(?:(?:and|also|plus|oh)[, ]+)+(?:another |add )?one (?:to|for) (?P<x>.+)", t.strip(" .?!"), re.I)): return "run", "task_add", {"title": m["x"], "another": True}
+    if did and (m := re.fullmatch(r"(?:it(?:'s| is) )?not (?P<a>[A-Z][\w'-]+),? (?:but |it(?:'s| is) |[Ii] (?:mean|meant|said) )?(?P<b>[A-Z][\w'-]+)", b)) and any(isinstance(v, str) and m["a"] in v for v in did["args"].values()): swap = lambda v: v.replace(m["a"], m["b"]) if isinstance(v, str) else v; return "run", "change_last", {"tool": real, "args": {k: swap(v) for k, v in (did["args"].get("args") or did["args"]).items()}}, swap(first["q"])
+    held = first["things"] if first else []
+    if re.fullmatch(r"(?:please )?(?:(?:never ?mind|(?:forget|cancel|scrap|drop|kill|stop|delete|remove) (?:it|that)(?: one)?)(?:,? (?:and )?|$)){1,2}", b, re.I):
+        if real in ("timer_set", "timer_more", "timer_left"): return "run", "timer_stop", {}
+        seen = held[0]["id"] if len(held) == 1 and held[0]["kind"] == "task" else ""; made = any(x["ok"] and x["did"] and (x["did"]["args"].get("tool") if x["did"]["tool"] == "change_last" else x["did"]["tool"]) == "task_add" and any(y.get("id") == seen for y in x["things"]) for x in L[:4])
+        if seen and made: return "run", "task_drop", {"what": held[0]["id"]}
+    if real == "task_add" and len(held) == 1 and re.fullmatch(r"when (?:is|was) (?:that|it)(?: one)? (?:again|set|now)", b, re.I): return "run", "thing_tell", {"what": held[0]["id"]}
+    if re.fullmatch(r"(?:please )?(?:forget|delete|drop) (?:it|that)(?: too)?", b, re.I) and real == "forget": return "tell", "It is gone already. Say undo to bring it back."
+    if re.fullmatch(r"(?:what(?:'s| is)|what do i have|anything|show(?: me)? what(?:'s| is)) (?:(?:still )?left|still)(?: still)? on (?:my|the)(?: to-?do| task)? list(?: now| today)?|what(?:'s| is) (?:left|still open)(?: to do)?(?: on my list)?|what tasks (?:are|do i have) (?:left|open)", b, re.I): return "run", "tasks_left", {}
+    if m := lately()[0] if lately() else None:
+        about_it = real in ("remember", "told_you") or first is None or any(x.get("id") == m["id"] for x in first["things"]); d = day_in(m) if about_it and re.search(r"\b(?:that|it|then|week|day|before)\b", low) else None
+        if d and re.fullmatch(r"how (?:long|many (?:days|weeks)|far(?: away| off)?)(?: is(?: it| that)?| are(?: there| left)?)?(?: (?:till|until|to|before|left till) (?:that|it|then))?(?: from now| away)?", b, re.I): return "run", "told_day", {"id": m["id"], "ask": "long"}
+        if d and re.fullmatch(r"(?:what|which) (?:day|weekday)(?: of the week)? (?:is|was|will) (?:that|it)(?: be| on)?", b, re.I): return "run", "told_day", {"id": m["id"], "ask": "day"}
+        if d and (x := re.fullmatch(r"remind me (?:of (?:that|it) )?(?P<n>an?|one|two|three|\d+) (?P<u>day|week|month)s? (?:before|ahead|earlier)(?: (?:that|it))?", b, re.I)): return "run", "told_day", {"id": m["id"], "ask": f"{x['n']} {x['u']}".lower()}
+    if (m := told(b)) and not (tools.match(b, True) or ("",))[0] in ("person", "days_to", "until_time"): return "run", "told_you", {"id": m["id"]}
+    return None
+
+
+@tool("told_you", "Answer with a line he told", G, "read", {"id": T}, need=["id"])
+def told_you(ctx, id):
+    m = store.get(id)
+    if not m or m["kind"] != "memory": raise Refused("I have nothing saved about that.", "bad_input")
+    d = (dt.date.today() - dt.datetime.fromtimestamp(m["made"]).date()).days; return {"say": f"{back_to_him(m['text'])}. You told me {'today' if d == 0 else 'yesterday' if d == 1 else 'on ' + _d(m['made'])}.", "memory": m, "items": [m], "private": True}
+
+
+@tool("told_day", "The day in a line he told: how long until then, which weekday, a reminder before it", G, "write", {"id": T, "ask": T}, need=["id", "ask"])
+def told_day(ctx, id, ask):
+    m = store.get(id); d = m and day_in(m)
+    if not d: raise Refused("There is no day in that.", "bad_input")
+    n = (d - dt.date.today()).days; name = back_to_him(m["text"]); on = store.nice(dt.datetime(d.year, d.month, d.day), "%A, %B %d")
+    if ask == "day": return {"say": f"That is a {on}.", "memory": m, "items": [m]}
+    if ask == "long": w = round(n / 7); return {"say": ("That is today." if n == 0 else "That is tomorrow." if n == 1 else f"{n} days, until {on}." + (f" About {w} weeks." if n > 20 else "")) if n >= 0 else f"That was {-n} days ago.", "memory": m, "items": [m]}
+    c, u = ask.split(); k = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3}.get(c) or int(c); a = d - dt.timedelta(days=k * {"day": 1, "week": 7, "month": 30}[u])
+    if a < dt.date.today(): raise Refused(f"{store.nice(dt.datetime(a.year, a.month, a.day), '%A, %B %d')} is over already. Which day instead?", "bad_input")
+    out = tools.call("task_add", {"title": name, "due": f"{a.isoformat()} at 9 am", "ring": "yes", "another": True}, ctx["agent"], ctx["mission"], ctx["step"])
+    if not out["ok"]: raise Refused(out["say"], out["kind"])
+    return {**out, "say": f"I remind you {store.nice(dt.datetime(a.year, a.month, a.day), '%A, %B %d')}, 9 AM: {name}."}
+
+
+@tool("tasks_left", "What is still open on your task list", "Planning", "read", {})
+def tasks_left(ctx):
+    L = sorted((t for t in store.find("task", scope="real", limit=2000) if (t.get("status") or "open") not in ("done", "dropped", "cancelled")), key=lambda t: str(t.get("due") or "9")); from . import tools_follow as F
+    return {"say": f"{len(L)} left: " + "; ".join(t["title"] + (f", {F.day(t['due'], False)}" if t.get("due") else "") for t in L[:6]) + (f"; and {len(L) - 6} more" if len(L) > 6 else "") + "." if L else "Your list is empty. Everything is done.", "items": L[:12]}
+
+
+@tool("told_list", "Every line he told that counts now, for the My memory page", G, "read", {})
+def told_list(ctx):
+    L = [m for m in store.find("memory", scope="real", limit=5000) if not m.get("card") and alive(m) and m.get("about") not in ("alias", "style", "format")]
+    return {"say": f"{len(L)} line{'s' * (len(L) != 1)} you told me.", "lines": [{"id": m["id"], "text": m["text"], "at": m["made"]} for m in L], "private": True}

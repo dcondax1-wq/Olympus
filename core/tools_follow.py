@@ -162,7 +162,11 @@ STOP = {"timer_set": "timer_stop", "timer_left": "timer_stop", "focus_start": "f
 
 def meant(agent, text):
     L = turns(); t = bare(text)
-    from . import planner
+    from . import planner, tools_memory
+    if deep[0] < 2 and not context.talk()["ask"]:
+        try:
+            if x := tools_memory.next_(L, t): return x                      # a list, a fact he told, "that": the thing said last
+        except Refused as e: return ("no", e, "what") if L else None
     if not L or len(t) > 160 or deep[0] > 1: return None
     a, did = L[0], L[0]["did"]; asked = context.talk()["ask"]; low = t.lower(); held = a["things"]                      # only what the last answer held: "delete it" never reaches for something older
     try:
@@ -179,7 +183,7 @@ def meant(agent, text):
         if (m := DROP.match(t)) and not any(x["status"] in ("running", "queued") for x in store.find("mission", limit=20)) and writes(a) and a["ok"] and len(held) == 1:
             if m["c"] or held[0]["kind"] != "task": return "run", "undo_last", {}
             return "run", "task_drop", {"what": held[0]["id"]}
-        if re.fullmatch(r"(?:stop|cancel|end|turn off) (?:it|that)", t, re.I) and did and STOP.get(did["tool"]) in tools.TOOLS: return "run", STOP[did["tool"]], {}
+        if re.fullmatch(r"(?:ok(?:ay)?,? )?(?:stop|cancel|end|kill|turn off) (?:it|that)", t, re.I) and did and STOP.get(did["tool"]) in tools.TOOLS: return "run", STOP[did["tool"]], {}
         if re.fullmatch(r"(?:and )?how (?:long|much)(?: time)? (?:is |do i have )?(?:left|still)", t, re.I) and any(z["did"] and z["did"]["tool"] == "timer_set" for z in L[:3]): return "run", "timer_left", {}
         if DID.match(t): w = next((x for x in L if writes(x) and x["ok"]), None) or next(({"say": c["say"]} for c in store.find("chat", agent=agent, limit=80) if c.get("ok") and time.time() - c["made"] < 7200 and (tools.TOOLS.get(c.get("did") or "") or {}).get("level") in ("write", "ask")), None); return "tell", f"The last thing I did: {w['say'] if w else 'nothing yet, I only looked things up.'}" + (" After that I only looked things up." if w and w is not L[0] else "")
         if FIRST.match(t): C = store.find("chat", agent=agent, limit=200)[::-1]; k = max((i for i in range(1, len(C)) if C[i]["made"] - C[i - 1]["made"] > 7200), default=0); return "tell", f"You asked: \"{C[k]['text'] if 'before' not in low else L[1]['q'] if len(L) > 1 else L[0]['q']}\"." if C else "Nothing yet."
@@ -273,7 +277,7 @@ deep = [0]
 def do(agent, x):
     """-> (the answer, what was done), like planner.route; "turn" in the answer = how the talk memory keeps it"""
     from . import planner
-    k, v, a = x[0], x[1], turns()[0]; here = lambda say, **m: {"ok": True, "say": say, "route": "this computer", **m}; same = {"q": a["q"], "did": a["did"], "things": a["things"], "ai": a["ai"]}
+    k, v, a = x[0], x[1], next(iter(turns()), {"q": "", "did": None, "things": [], "ai": False, "say": ""}); here = lambda say, **m: {"ok": True, "say": say, "route": "this computer", **m}; same = {"q": a["q"], "did": a["did"], "things": a["things"], "ai": a["ai"]}
     if k == "say":
         deep[0] += 1
         try:

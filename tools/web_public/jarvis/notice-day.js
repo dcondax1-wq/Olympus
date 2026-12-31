@@ -21,7 +21,7 @@ const ORD = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', '
 const RX = [
   ['morning', /^(?:good ?morning|gm|morning|rise and shine|i(?:'?m| am) (?:up|awake)|just woke up|start my day|(?:give me |read me )?(?:my |the )?(?:morning|daily) brief(?:ing)?|brief me)$/],
   ['night', /^(?:good ?night|gn|night night|i(?:'?m| am) (?:going |off |heading )+to (?:bed|sleep)|(?:off|heading) to bed|going to (?:bed|sleep)|time for bed|(?:i(?:'?m| am) )?(?:done|finished) for (?:today|the day|tonight)|calling it a (?:day|night)|(?:close|end|wrap up|finish) (?:my|the) day|evening close|close (?:it )?out for (?:today|the day))$/],
-  ['tomorrow', /^(?:run|walk|take|talk) me through tomorrow$|^(?:what does|how does) (?:my )?tomorrow look(?: like)?$|^what'?s tomorrow (?:look )?like$|^(?:give me |show me )?(?:my )?tomorrow$/],
+  ['tomorrow', /^(?:run|walk|take|talk) me through tomorrow$|^(?:what does|how does) (?:my )?tomorrow look(?: like)?(?: now)?$|^what'?s tomorrow (?:look )?like$|^(?:give me |show me )?(?:my )?tomorrow$/],
   ['week', /^(?:run|walk|take|talk) me through (?:the|my|this|next) week$|^(?:what does|how does) (?:my|the|this|next) week look(?: like)?$|^(?:give me |show me )?(?:my|the) week ahead$/],
   ['review', /^(?:(?:give me |do |let'?s do )?(?:my |the |a )?weekly review|review my week|(?:give me )?my week in five sentences|how was my week)$/],
   ['push', /^(?:push me|give me (?:a|one|my) push|(?:what'?s |what is )?my push(?: for)?(?: today)?|kick me|motivate me|coach me|what(?:'s| is) the one thing(?: (?:today|i should do(?: today)?))?|one thing(?: today)?)$/],
