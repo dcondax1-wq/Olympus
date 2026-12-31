@@ -96,7 +96,10 @@ def next_client():
     if n < 1: return f"The next step is the first email. Nobody has been asked yet, and that is the whole reason there is no client. One business, one real fault on their page, five lines. A yes is {usd(B['half'])} at the start.", "write the first email to one business", "client"
     if n < 10: return f"{n_(n, 'business has', 'businesses have')} been asked. Ten is the first number that tells you anything, so the next step is {n_(10 - n, 'more email')}.", f"send {10 - n} more first emails", "client"
     return f"{n} have been asked. Now follow up once with everyone who did not answer after three days, then change one thing in the first line.", "follow up with everyone who did not answer", "follow"
-def agency_next(): say, do, _ = next_client(); keep(about="list", list=[{"t": do, "more": say, "do": do, "id": "client", "easy": 15, "why": "without an ask there is no client"}], ask={"do": "block", "id": "client"}); return out(f"{say} Shall we do it now? It takes about 15 minutes.", follow=["Yes, now", "Remind me tomorrow at 10"])
+def agency_next(who=False):
+    say, do, _ = next_client()
+    if who: say = "The first shop on your lead list, hot ones first: those have a bad site or none, so your email has a real reason. Open Leads, take one, find one true fault. Nobody on it has been asked yet." if not asked() else "The next shop on your lead list that has not heard from you, hot ones first."
+    keep(about="list", list=[{"t": do, "more": say, "do": do, "id": "client", "easy": 15, "why": "without an ask there is no client"}], ask={"do": "block", "id": "client"}); return out(f"{say} Shall we do it now? It takes about 15 minutes.", follow=["Yes, now", "Remind me tomorrow at 10"])
 IDEAS3 = ({"t": "Somebody you already know who runs a business, or knows one", "more": "One text tonight: \"I build websites now. Who do you know with a bad one?\" It costs nothing, and people answer people they know.", "do": "text one person who knows a business owner", "easy": 5, "why": "it is one text to somebody who already trusts you"},
           {"t": "Ten first emails to businesses with one real fault on their page", "more": "Five lines each: what you saw, what it costs them, one question. No calls. I write them, you send them.", "do": "write the first of ten emails to a business", "easy": 15, "why": "it is the only one that can be repeated every week"},
           {"t": "One sample home page for a shop you like, shown before you ask for money", "more": "You have no client work to show yet, so a sample is the honest proof. Send the picture, ask if they want it.", "do": "pick one shop and build its sample home page", "easy": 90, "why": "it is the proof you are missing"})
@@ -150,6 +153,29 @@ TOPIC = {
     "builder": (r"\b(?:builder|wix|squarespace|by hand|wordpress)\b", "By hand, with Claude, a simple site costs you no monthly fee, loads fast and is all yours, but you fix it yourself. A website builder is quicker to start and the client can edit it, but it costs every month and you can only do what it allows.", "By hand: free and yours. Builder: easy, but monthly.", "A one-page site for a barber: by hand it can sit on free hosting. On a builder the same page costs a fee every month.", "For a client who wants to edit every week, a builder. For everyone else, by hand.", "because it costs nothing each month, and the monthly plan stays your income"),
     "deposit": (r"\bdeposit\b|half up ?front|ask .*\b(?:pay|money)\b.*(?:weird|awkward)", "Say it as how you work, not as a favor: \"I take half to start and half when your site is live. I send you the invoice for the first half today.\" Then stop talking. It protects both of you, and a real client expects it.", "\"Half to start, half when it is live.\" Then be quiet.", "\"I can start on Monday. I take half to start, so I send you that invoice today. Does the name of the shop go on it?\"", "Yes, on every job. Your price book says half up front.", "because a client who paid half answers your emails"),
     "price": (r"^$", "", "", "", "", "because the price has to pay for the hours and the changes after")}
+#  plain money questions: id -> (sentence, answer, {follow-up pattern: answer}). No advice to trade, no invented rate; "ask somebody" where it belongs
+CASH = {
+    "keepalive": (r"(?:so )?(?:what(?:'s| is| was)|explain|tell me about) (?:the |this |that )?keep[- ]?alive(?: trade| thing)?(?: again)?(?: for)?", "One trade of a single micro contract, just so MFFU sees the account is used. It is small on purpose and it is not there to earn anything.",
+        {r"(?:and |but )?(?:what (?:happens )?)?if (?:it|one|that|i) (?:gets? |is )?miss(?:ed|es)?(?: it)?.*": "After 7 calendar days without a trade MFFU may close the account, and then it is gone, with the fee you paid for it.", r"(?:and |but )?(?:does|will|can) (?:it|that|this) (?:even |ever )?(?:make|earn|bring)(?: me| in)?(?: any| some)? money.*|(?:is it|is that) (?:for )?(?:profit|worth it).*": "No, not really, and it is not meant to. One tiny trade can end a few dollars up or down. What it saves is the account."}),
+    "request": (r"(?:can|could|will) you (?:please )?(?:request|ask for|take out|withdraw) (?:it|the payout|that|my payout|the money)(?: for me)?.*", "No, that request is yours: it is your account and your money, so you press it on MFFU's own page. I can tell you when the balance allows it and what to type in the amount.", {}),
+    "pricey": (r"(?:what|how) (?:should|do|can|would) i (?:tell|say to|answer|say) (?:to )?(?:a |the |my )?(?:client|customer|owner|somebody|someone|people)?,? ?(?:who|that|when|if)? ?.*\b(?:too (?:expensive|much|high)|can'?t afford|cheaper)\b.*", "Say: \"I understand. What were you hoping to spend?\" Then wait. If their number is lower, take pages out, not dollars. If it is far lower, offer the monthly plan with nothing up front, or thank them and move on.", {}),
+    "card": (r"(?:is it |would it be |should i |is )?.{0,20}\b(?:loan|consolidat\w+)\b.*\b(?:credit card|card|cards|debt)\b.*", "It can be, on two conditions: the loan's yearly rate with all fees is clearly lower than the card's, and the card stays at zero after. If the card fills up again, you have two debts. Never use a loan that wants money up front.",
+        {r"what should i (?:look at|check)(?: first)?|where do i look": "First the yearly rate on both papers, with the fees in it, side by side. Then what you pay in all until it is gone, not the monthly number: a longer loan can cost more even at a lower rate.", r"(?:and )?(?:what about )?(?:a |the )?loan (?:to|for) (?:buy(?:ing)? )?(?:more )?(?:trading |prop |eval\w* )?(?:accounts?|evals?).*": "No. Borrowed money for evaluations is a debt for sure against a payout that may never come, and the strategies are off. Not one dollar of it."}),
+    "acctloan": (r"(?:and |should i |what about |is )?.{0,16}\bloan\b.*\b(?:accounts?|evals?|trading)\b.*", "No. Borrowed money for evaluations is a debt for sure against a payout that may never come, and the strategies are off. Not one dollar of it.", {}),
+    "acct": (r"(?:should i|is it (?:smart|worth it|a good idea) to|do i need to|would you) (?:buy|get|add|start|open) (?:another|a new|one more|more) (?:prop |eval\w* |mffu )?(?:accounts?|evals?|evaluations?)(?: (?:now|today|right now|this week))?", "Not now. The strategies are off, so a new account would sit there and only cost you its fee and one more thing to keep alive. The same money and hours do more on a first website client.",
+        {r"(?:be honest,? ?)?(?:what are|what'?s) the odds.*|be honest.*|how likely.*": "Honest: with nothing trading, the odds of a pass are zero, because nothing would work on it. When you turn trading back on yourself, the test pages have the real pass rates. I will not guess one here.", r"(?:but |yeah but )?(?:it'?s|they'?re|it is) (?:so |really |pretty )?(?:cheap|on sale|a deal|discounted)(?: right now| now| today)?.*": "Cheap is still money out for something you cannot use now. A sale comes back, they always do. Keep it."}),
+    "bills": (r"(?:i (?:get|got) paid .{3,30}[, ]+)?(?:how|what) (?:should|do|can|would) i (?:handle|manage|do about|deal with|split|plan|organi[sz]e|pay) (?:the |my |all (?:the |my )?)?bills?.*", "Give every bill a payday. Write down each one with its date. What is due before the next paycheck comes out of this one, on the day you are paid, before you spend anything. The big monthly one, like rent, you split in half over both checks. What is left is yours, and a small fixed part goes aside first.",
+        {r"(?:can|could) you (?:just )?(?:pay|do) (?:it|them|that)(?: for me| too)*": "No. I never pay anything. I remind you and open the page, the pay button is yours.", r"where do i start|what (?:do|should) i do first": "Write the bills and their dates down tonight. Say: add bill, the name, the amount and the day. I keep the list."}),
+    "tax": (r"(?:so )?how much (?:should|do) i (?:put|set) (?:aside|away|back)(?: for tax(?:es)?)?.*", "The plan on file is 30 percent of every payout or client payment, put aside the day it arrives. It is a safe guess, not your real rate, because that depends on your whole income. Better too much there than a bill you cannot pay.",
+        {r"are you sure.*|should i ask (?:somebody|someone|a pro\w*|an accountant).*|.*\bor should i ask\b.*": "Not sure enough to file on. Ask a tax preparer once, before you file: bring the payouts, the fees you paid and the dates. One hour of theirs is cheaper than one wrong form.", r"(?:and )?(?:the )?fees.*(?:off|deduct\w*|write).*": "Often they can count against that income, but it depends on how your trading is treated. Keep every receipt and ask the preparer. I cannot decide that."}),
+    "goon": (r"(?:honestly,? |be honest,? )?(?:would|should) (?:you|i) (?:keep going|quit|stop|give up|go on)(?: with (?:it|this|trading|the trading))?", "With trading, I would leave it exactly as you set it: off, accounts kept alive, nothing more spent on it until the numbers say otherwise. With the agency, yes, because it has not been tried yet: nobody has been asked.",
+        {r"(?:so )?what would you do (?:with (?:the|that) money|with (?:the|that) time)?(?: instead)?": "First a small cushion, so one bad week does not turn into debt. Then debt that costs interest. Then only things that bring a client closer: a domain, a sample page. Nothing that needs luck."})}
+CASH["instead"] = (r"what would you do with (?:the|that) money(?: instead)?", CASH["goon"][2][next(iter(CASH["goon"][2]))], {}); CASH = {k: (re.compile(rf"^(?:{a})$", re.I), b, [(re.compile(rf"^(?:{p})$", re.I), x) for p, x in c.items()]) for k, (a, b, c) in CASH.items()}
+def cash_of(t, last=""):
+    """-> (id, answer) or None: a follow-up to the question we are on goes first"""
+    for p, x in (CASH[last][2] if last in CASH else ()):
+        if p.match(t): return last, x
+    return next(((k, b) for k, (a, b, _) in CASH.items() if a.match(t)), None)
 def topic(key, how=""):
     x = TOPIC[key]; keep(about="topic", topic=key, ask=None); return out({"": x[1], "short": x[2], "example": x[3], "need": x[4], "why": cap(x[5]) + "."}[how] or x[1], follow=["Simpler", "Give me an example"] if not how else None)
 WEEKEND = ({"t": "Saturday morning: write the home page. What you do, for whom, the price, one button", "more": "Words first, no design yet.", "do": "write the home page: what I do, for whom, the price, one button", "easy": 20, "why": "every other page copies its words from it"}, {"t": "Saturday afternoon: a page with one sample site you built, marked as a sample", "more": "No invented client. A sample is honest.", "do": "put one sample site on its own page", "easy": 40, "why": "it is your proof"},
@@ -215,7 +241,7 @@ def give_draft(d, say=""):
     c = None; t = words.show(d); L = context.named(d["who"], ("contact",)) if d.get("who") else []; c = L[0] if len(L) == 1 else None
     from . import tools_quick as Q; S = [] if d["kind"] == "post" else Q.tap(c, t, "mail" if d["kind"] == "email" else "", d.get("subject", ""))
     r = store.put("draft", {"type": {"email": "mail", "post": "post"}.get(d["kind"], "message"), "title": f"{ {'email': 'Email', 'post': 'Post'}.get(d['kind'], 'Text')}{' to ' + d['who'] if d['who'] else ''}", "subject": d.get("subject", ""), "text": t, "body": t, "status": "draft", "sent": False}, **({"id": d["id"]} if d.get("id") and store.get(d["id"]) else {}), by="jarvis"); d["id"] = r["id"]; keep(about="draft", draft=d, ask=None)
-    head = f"{say} " if say else ""; hole = " Fill in the brackets yourself." if "[" in t and "bracket" not in say else ""; return out(f"{head}{' '.join(t.split())}{hole} Not sent, that is your tap.", f"{say + chr(10) * 2 if say else ''}{'Subject: ' + d['subject'] + chr(10) * 2 if d.get('subject') else ''}{t}\n\nNot sent. You press send.{hole}", copy=t, apps=[{"href": s["url"], "label": s["title"]} for s in S], draft=d["id"], follow=["Shorter", "Warmer", "Read it to me"])
+    head = f"{say} " if say else ""; hole = " Fill in the brackets yourself." if "[" in t and "bracket" not in say else ""; return out(f"{head}{' '.join(t.split())}{hole} Not sent, that is your tap.", f"{say + chr(10) * 2 if say else ''}{'Subject: ' + d['subject'] + chr(10) * 2 if d.get('subject') else ''}{t}\n\nNot sent. You press send.{hole}", copy=t, apps=[{"href": s["url"], "label": s["title"]} for s in S], draft=d["id"], me=d.get("me") or "", follow=["Shorter", "Warmer", "Read it to me"])
 DID = {"short": "Shorter.", "warm": "Warmer.", "firm": "Less sorry.", "easy": "Less formal.", "formal": "More formal.", "add": "Added.", "out": "It is out.", "swap": "Changed.", "back": "Back to the one before."}
 def do_draft(S, t):
     d = S["draft"]; r = words.change(d, t)
@@ -305,7 +331,7 @@ def finish(b, all_=False):
     spent = max(1, round((time.time() - b["at"]) / 60)); did = b["i"]; n = len(b["steps"]); L = store.meta("earn.log") or {}; sent = b.get("sent", 0); L["asked"] = L.get("asked", 0) + (sent if b["id"] == "client" else 0); L["blocks"] = [*L.get("blocks", []), {"at": time.time(), "min": min(spent, 240), "title": b["title"], "steps": did, "of": n, "sent": sent}][-200:]; store.meta("earn.log", L)
     got = f"{n_(did, 'step')} of {n} done" if did else "no step finished"; more = f", {n_(sent, 'message')} sent by you" if sent else ""; j = journal_(f"Work block: {b['title']}. {n_(spent, 'minute')}, {got}{more}.")
     nxt = f"send {n_(max(1, 10 - L['asked']), 'more first email')}" if b["id"] == "client" and sent else b["title"] if not all_ else ""
-    if all_ and b.get("task"): say = f"That is all of it: {spent} minutes, {got}. Is \"{b['title']}\" finished? Then I tick it off."; ask = {"do": "tick", "id": b["id"]}
+    if all_ and b.get("task"): say = f"That is all of it: {n_(spent, 'minute')}, {got}. Is \"{b['title']}\" finished? Then I tick it off."; ask = {"do": "tick", "id": b["id"]}
     elif nxt: say = f"{'That is it' if all_ else 'Stopped'}: {n_(spent, 'minute')}, {got}{more}. " + ("Nothing came out this time, and it is better to know it. " if not did and not sent else "") + f"Shall I put the next step on your list for tomorrow: {low(nxt)}?"; ask = {"do": "list", "title": nxt}
     else: say = f"That is all of it: {n_(spent, 'minute')}, {got}{more}. Rest now, or say next for another."; ask = {"do": "next"}
     keep(about=None, block=None, ask=ask, last={"title": b["title"], "skip": b["skip"], "at": time.time()}); return out(say, journal=j, timer={"stop": True}, follow=["Yes", "No"] if ask["do"] != "next" else ["Next", "That is enough"], ended=True)
@@ -393,6 +419,7 @@ YES2 = re.compile(r"^(?:yes|yeah|yep|sure|ok|okay|do it|let'?s (?:do it|go|start
 def plan(text, away=False):
     """-> (part, how, match) or None"""
     t = bare(text); S = state()
+    if t and (c := cash_of(t, S.get("cash", "") if fresh(S, 900) and (not (away or S.get("away")) or S.get("cash") == "keepalive") else "")) and not re.search(r"\bbuy (?:it|one|them)\b", t, re.I): return "cash", c[0], c[1]
     if not t or brain.trade(text) and not (S.get("about") == "play" and re.search(r"web ?site|shop", t, re.I)): return None
     a = S.get("about") if fresh(S) and not (away or S.get("away")) else ""; b = S.get("block"); live = b and time.time() < b["end"] + 5400
     if S.get("play") and fresh(S, 1800):
@@ -404,7 +431,7 @@ def plan(text, away=False):
     if ask:
         if YES2.match(t): return "yes", ask["do"], None
         if NO.match(t) or re.match(r"^(?:no|nah|not now|later|that'?s enough|no thanks|not tonight)\b[\w ,]{0,14}$", t, re.I): return "no", ask["do"], None
-        if ask["do"] in ("prop", "reply") and not tools.TOOLS.get("") and len(t) > 1 and not re.match(r"(?:what|when|who|where|why|remind|open|show|set)\b", t, re.I): return "slot", ask["do"], None
+        if ask["do"] in ("prop", "reply", "post") and not tools.TOOLS.get("") and len(t) > 1 and not re.match(r"(?:what|when|who|where|why|remind|open|show|set)\b", t, re.I): return "slot", ask["do"], None
         if ask["do"] == "next" and re.match(r"next(?: one)?$", t, re.I): return "yes", "next", None
     if live:
         for k, r in B_.items():
@@ -419,6 +446,7 @@ def plan(text, away=False):
     if REPLY0.match(t): return "reply", "ask", None
     if a == "list" and S.get("list") and (m := L_["apply"].match(t)): return "list", "apply", m
     if words.draft(t): return "write", "", None
+    if re.match(r"(?:help me )?(?:write|draft|make)(?: me)? (?:a |an |another )?(?:\w+ )?(?:post|caption)\b", t, re.I): return "topicpost", "", None
     if a == "list" and S.get("list"):
         for k, r in L_.items():
             if m := r.match(t): return "list", k, m
@@ -444,6 +472,7 @@ def yes(S, do):
     return out("Good.")
 def slot(S, do, t):
     if do == "reply": keep(ask=None); return reply(t)
+    if do == "post": keep(ask=None); return give_draft(words.draft(f"write a post that {t}") or words.new("post", "", [{"t": cap(t.rstrip('.')) + ".", "is": ""}]))
     a = S["ask"]; p = dict(a.get("p") or {}); k = a["step"]; x = t.strip(" .")
     if k == "price": m = re.search(r"\$? ?(\d[\d,]{1,6})\b(?! ?(?:st|nd|rd|th|days?|weeks?|am|pm)\b)", x); p["price"] = float(m[1].replace(",", "")) if m and float(m[1].replace(",", "")) >= 100 else 0; w = re.search(r"\b(?:by|before|until|in) (.+)$", x, re.I); p["by"] = (w[1] if w else "") if not (w and w[1].startswith("$")) else ""
     else: p["who" if k == "name" else "need"] = re.sub(r"^(?:it'?s |for |they (?:need|want) |a proposal for )+", "", x, flags=re.I)
@@ -462,6 +491,7 @@ def go(text, away=False):
         s = S["play"]
         if how == "stop": keep(about="played", play=None, was_play={k: s[k] for k in ("shop", "wants")}); r = play.tips(s); return out("Out of the role. " + r["say"], follow=["Give me one better opening line", "Again"])
         a = play.hear(s, text); keep(about="play", play=s); return out(a, scene=s["shop"])
+    if part == "cash": keep(about="cash", cash=how, ask=None); return out(m)
     if part == "yes": return yes(S, how)
     if part == "no": keep(ask=None); return out("All right. It stays as it is.")
     if part == "slot": return slot(S, how, t)
@@ -475,6 +505,7 @@ def go(text, away=False):
         g = (m["x"] or m["y"]) if m else ((context.given().get("paste") or {}).get("text") or "")
         if g: return reply(g)
         keep(about="ask", ask={"do": "reply"}); return out("Paste it here or read it to me, and I write the answer.")
+    if part == "topicpost": keep(about="ask", ask={"do": "post"}); return out("What should people know after reading it? One sentence, the way you would say it.")
     if part == "write": return give_draft(words.draft(t, store.meta("my_name") or ""))
     if part == "list": return do_list(S, how, m, t)
     if part == "topic": return do_topic(S, how, m)
@@ -489,7 +520,7 @@ def go(text, away=False):
     if part == "out": return ruled_out()
     if part == "remote": g = m.groupdict().get("n") or ""; return remote(min(5, int(g) if g.isdigit() else (nth(g) + 1 if nth(g) is not None else 3)))
     if part == "block": g = m.groupdict().get("t"); return start_block(min(180, clock.minutes(g) or 0) if g else 0)
-    if part == "anext": return agency_next()
+    if part == "anext": return agency_next(t.lower().startswith("who"))
     if part == "ideas": return ideas()
     if part == "charge": return charge()
     if part == "prop":

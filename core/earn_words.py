@@ -9,7 +9,7 @@ KIND = r"(?P<kind>text(?: message)?|message|sms|dm|whatsapp|e-?mail|mail|letter|
 VERB = r"(?:write|draft|compose|word|type(?: up)?|make|prepare|give me|i need|i want|help me (?:to )?(?:write|draft|word|with|compose))"
 WHO = r"(?:my |the |our )?[\w'&-]+(?: (?-i:[A-Z][\w'&-]+)){0,2}"
 JOIN = r"that|saying|says|asking|telling|about|to (?=\w)|because|and|if|letting|reminding|inviting|thanking|apologi[sz]ing|congratulating|confirming|following up|cancel\w*|explaining|for\b"
-ASK = re.compile(rf"^{VERB}(?: me| up)? (?:a |an |the |my |another )?(?:(?:short|quick|nice|polite|friendly|little|formal|new|simple|professional|honest) )*{KIND}\b(?: (?:back )?(?:to|for) (?P<who>(?:my |the |our )?(?!(?:{JOIN})\b)[\w'&-]+(?: (?-i:[A-Z][\w'&-]+)){{0,2}}(?: (?:manager|boss|landlord|client))?))?(?P<rest>\W+.+)?$", re.I)
+ASK = re.compile(rf"^{VERB}(?: me| up)? (?:a |an |the |my |another )?(?:(?:short|quick|thank[- ]you|nice|polite|friendly|little|formal|new|simple|professional|honest) )*{KIND}\b(?: (?:back )?(?:to|for) (?P<who>(?:my |the |our )?(?!(?:{JOIN})\b)[\w'&-]+(?: (?-i:[A-Z][\w'&-]+)){{0,2}}(?: (?:manager|boss|landlord|client))?))?(?P<rest>\W+.+)?$", re.I)
 FAMILY = {"mom", "mum", "dad", "grandma", "grandpa", "aunt", "uncle"}
 SLANG = [(rf"\b{a}\b", b) for a, b in (("gonna", "going to"), ("wanna", "want to"), ("gotta", "have to"), ("kinda", "kind of"), ("dont", "don't"), ("cant", "can't"), ("wont", "won't"), ("didnt", "didn't"), ("doesnt", "doesn't"), ("isnt", "isn't"), ("im", "I'm"), ("ive", "I've"), ("ill (?=be|have|send|do|finish|come|call|get|let|make|take|need|try|bring|start)", "I'll "), ("i(?=['’ ]|$)", "I"), ("thats", "that's"), ("youre", "you're"), ("theres", "there's"), ("tmrw|tmr", "tomorrow"), ("cuz|cause(?= I| we| it)", "because"), ("pls|plz", "please"))]
 AUX = r"can|could|will|would|should|is|are|was|were|has|have|do|does|did|may|might"
@@ -91,6 +91,7 @@ def body(rest, who=""):
     return out
 
 
+SITEPOST = (("I build websites for small businesses.", ""), ("Fast on a phone, easy to call from, one fair price that you know before we start.", ""), ("If yours is old, or you have none, send me your business name and I tell you the first thing I would fix. Free.", "warm"))
 def draft(sentence, me=""):
     m = ASK.match(sentence.strip().rstrip(".!")); k = m and m["kind"].lower()
     if not m: return None
@@ -98,7 +99,8 @@ def draft(sentence, me=""):
     if re.fullmatch(r"(?:me|myself|today|tomorrow|later|it|this|that)", who, re.I) or (k == "note" and not who): return None
     if kind == "post":
         rest = tidy(re.sub(r"^\W*(?:(?:for|on) (?:my )?(?:instagram|facebook|linkedin|x|twitter|threads|page)\W*)?", "", f"{'for ' + who if who else ''}{m['rest'] or ''}", flags=re.I)); n = re.match(r"(?:that|saying(?: that)?|to say(?: that)?) (.+)$", rest, re.I)
-        return {"kind": kind, "who": "", "greet": "", "lines": [{"t": point(x), "is": ""} for x in re.split(r"(?<=[.!?])\s+", n[1])] + [{"t": "If that is you, send me a message.", "is": "warm"}], "end": "", "subject": "", "old": []} if n else None
+        return {"kind": kind, "who": "", "greet": "", "lines": [{"t": point(x), "is": ""} for x in re.split(r"(?<=[.!?])\s+", n[1])] + [{"t": "If that is you, send me a message.", "is": "warm"}], "end": "", "subject": "", "old": []} if n else {"kind": kind, "who": "", "greet": "", "lines": [{"t": x, "is": w} for x, w in SITEPOST], "end": "", "subject": "", "old": []} if re.search(r"about .*(?:web ?sites?|agency|web design)", rest, re.I) else None
+    if re.search(r"thank[- ]you", sentence, re.I) and (f := re.match(r"^\W*for (.+)$", m["rest"] or "", re.I)): x = re.sub(r"^(?:the|her|his|their) ", "the ", f[1].strip(" .!"), flags=re.I); return new("email" if kind == "email" else "text", who, [{"t": f"Thank you for {x}.", "is": "thanks"}, {"t": "It helped me, and I will not forget it.", "is": "warm"}], me)
     L = body(m["rest"], who)
     return new(kind, who, L, me) if L else None
 def new(kind, who, lines, me="", greet=None):
@@ -154,6 +156,7 @@ def change(d, s):
         if e["kind"] == "text" and e["greet"].startswith("Hi "): e["greet"] = e["greet"][3:]
         e["end"] = "" if e["kind"] == "text" else e["end"]; r = done("short")
         return r if r[0] != "same" else ("least", d)
+    if how == "warm" and re.match(r"Good question|Fair question|Great\b", e["lines"][0]["t"]): e["greet"] = e["greet"] or "Hi"
     if how == "warm":
         e["greet"] = re.sub(r"^(?:Hi )?(?=\S)", "Hi ", e["greet"].replace("Hey", "").strip()) if e["greet"] else e["greet"]; t = show(e)
         line = "Thanks for your patience." if any(x["is"] == "sorry" for x in e["lines"]) or re.search(r"\blate\b|delay", t) else "Thank you, I appreciate it." if re.search(r"\?", t) else "I hope your day is going well."
@@ -202,6 +205,7 @@ def change(d, s):
 # ------------------------------------------------------------------ an answer to a message he got
 ANSWERS = (
     ("no", r"\bnot interested\b|\bno thanks?\b|\bno thank you\b|stop (?:writing|emailing|texting)|\bunsubscribe\b|\bremove me\b", ["Understood, thank you for telling me.", "I will not write again."], "They said no. A short thank you, and that is the end of it."),
+    ("haggle", r"(?:do (?:it|that|this)|\btake|go|settle|only (?:have|got|pay|spend)|\bbudget (?:is|of)|\boffer(?:ing)?)\b.{0,24}?\$? ?\d{2,4}\b", ["Thank you for being open about it.", "I can work with a smaller number if the site is smaller too: one page with what you do, your hours and a button to call.", "Is one page enough to start with?"], "They name their own number. Do not just say yes: take pages out, not dollars."),
     ("price", r"expensive|too much|pric(?:e|ey|ing)|how much|\bcost|\bbudget|cheaper|discount|afford|\brates?\b|\bcharge\b", ["Good question.", "{price}", "If that is too much at once, there is also a plan with nothing up front: {plan}.", "Shall I send you what is included?"], "They ask about the price, so the price comes first, plainly."),
     ("have", r"already have|have (?:a |someone|somebody)|\bmy (?:nephew|cousin|friend|son|daughter)\b.*(?:site|does)|happy with", ["Good to hear.", "When you have a minute, open it on your phone and try to call yourself from it.", "If anything is slow or hard to find, tell me and I will say how I would fix it."], "They have one already. No argument, one useful thing."),
     ("later", r"\blater\b|think about|\bbusy\b|not (?:right )?now|next (?:week|month|year)|get back to you|let you know", ["No rush at all.", "When should I check back with you?"], "They want time. Give it, and get a day."),
