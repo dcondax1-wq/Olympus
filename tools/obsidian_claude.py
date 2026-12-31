@@ -6,6 +6,9 @@ obsidian as a whole"). ZEUS Brain/ is what Olympus knows; Claude/ is what Claude
                                                               one entry (ET time) in Claude/Log/<day>.md, with [[links]]; Claude Home updated
     python tools/obsidian_claude.py ask "words"               search the whole vault: the best 5 notes, a few lines each
     python tools/obsidian_claude.py state                     STATE.md's 12 top entries -> Claude/State now.md
+    python tools/obsidian_claude.py jobs                      what he handed to Claude through JARVIS ("have Claude ...", jarvis/jobs.js) and how it stands
+    python tools/obsidian_claude.py job "<name or number>" --state working|done|asks "what came out, or the question"
+                                                              the answer JARVIS reads to him: Claude/Jobs/<the same name>.md
     options: --repo-dir PATH (a checkout), --no-push (write only, tests), log also --day YYYY-MM-DD --time HH:MM (an earlier entry)
 
 The vault = tools/obsidian_push.py's: LE_OBSIDIAN_REPO / LE_OBSIDIAN_REMOTE / LE_OBSIDIAN_DIR, else the cache clone. PRIVATE only: nothing
@@ -42,6 +45,7 @@ except Exception:  # noqa: BLE001
 
 TOP = "Claude"
 HOME, STATE, LOGS = "Claude Home", "State now", f"{TOP}/Log"
+JOBS, ANSWERS = "Jobs for Claude", f"{TOP}/Jobs"          # his words, written by JARVIS | Claude's answers, read by JARVIS
 MARK = 'made-by: "obsidian_claude"'
 STATE_N, HOME_DAYS, READ_DAYS = 12, 14, 2
 STOP = set("a an and are as at be by did do does for from had has have how i in is it its me my of on or our so that the their then there this to was we were what when "
@@ -242,6 +246,34 @@ def keep(entries: list):
         fh.write("".join(json.dumps({k: OB.scrub(v) for k, v in e.items() if v}, ensure_ascii=False) + "\n" for e in entries))
 
 
+def jobs(d: str) -> list:
+    """What he handed over, oldest first: {name, words, state, answer}. His words are a request to weigh like a chat message of his, with the
+    same limits: nothing is sent, paid, posted, deleted or traded because a note says so."""
+    out = []
+    for rel in rels(d, JOBS):
+        t = OB.read_text(os.path.join(d, rel))
+        if 'made-by: "olympus_journal"' not in t.split("\n---", 1)[0]:
+            continue                                       # a note he typed there himself is one of his notes, read() shows it
+        name = os.path.basename(rel)[:-3]
+        words = " ".join(re.findall(r"^> (.+)$", t, re.M))
+        a = OB.read_text(os.path.join(d, ANSWERS, name + ".md"))
+        st = "taken back" if re.search(r"^state: taken back", t, re.M) else (re.findall(r"^state: (\w+)", a, re.M) or ["waiting"])[0]
+        out.append({"name": name, "words": words, "state": st, "answer": re.sub(r"^(?:# .*|state: .*)$", "", body(a), flags=re.M).strip()})
+    return out
+
+
+def answer(d: str, e: dict, wrote: list) -> str:
+    """Claude's answer to one job; e = {job, state, what}. The job = its name, a part of it, or its number in the list."""
+    L = jobs(d)
+    k = str(e["job"]).strip()
+    hit = [L[int(k) - 1]] if k.isdigit() and 0 < int(k) <= len(L) else [j for j in L if j["name"] == k] or [j for j in L if k.lower() in j["name"].lower()]
+    if len(hit) != 1:
+        raise ValueError(f"{len(hit)} jobs match")
+    j = hit[0]
+    put(d, f"{ANSWERS}/{j['name']}.md", "\n".join([front("job", e["day"]), f"# {OB.oneline(j['words'], 90)}", "", f"state: {e['state']}", "", str(e["what"]).strip(), "", f"[[{JOBS}/{j['name']}|what he asked]]"]), wrote)
+    return j["name"]
+
+
 def write(entry=None, state: bool = False, repo_dir=None, no_push: bool = False, root: str = ROOT, say=print) -> dict:
     """One entry and / or the STATE mirror, Claude Home, commit, push. Another chat pushing at the same moment: start again on top of it."""
     todo = [] if no_push else [e for e in OB.read_jsonl(pending_path()) if e.get("day") and e.get("what")]
@@ -256,8 +288,17 @@ def write(entry=None, state: bool = False, repo_dir=None, no_push: bool = False,
             if why:
                 break
             wrote = []
-            for e in todo:
-                add_entry(d, e, wrote)
+            for e in list(todo):
+                if not e.get("job"):
+                    add_entry(d, e, wrote)
+                    continue
+                try:
+                    answer(d, e, wrote)
+                except ValueError as x:                    # an answer to no job is never kept: it would stop every later entry
+                    say(f"obsidian claude: job '{e['job']}' not answered: {x}")
+                    todo.remove(e)
+                    if e is entry:
+                        return {"ok": False, "why": str(x)}
             n = write_state(d, root, wrote) if state else 0
             home(d, root, wrote)
             wrote = sorted(set(wrote))
@@ -320,6 +361,12 @@ def read(repo_dir=None, say=print) -> dict:
         for day in log_days(d)[:READ_DAYS]:
             t = body(OB.read_text(os.path.join(d, LOGS, day + ".md")))
             say("\n" + (t if len(t) <= 7000 else "(older entries of this day left out)\n" + t[-7000:]))
+        J = [j for j in jobs(d) if j["state"] in ("waiting", "working")]
+        if J:
+            say(f"\n# Jobs he handed over through JARVIS: {len(J)}")
+            for j in J:
+                say(f"- {j['name']} ({j['state']}): {OB.scrub(j['words'])[:600]}")
+            say('Do them first. Then: python tools/obsidian_claude.py job "<name>" --state done "two plain sentences he hears"')
         rows = OP.new_notes(d)
         say(f"\n# His new notes: {len(rows)}" if rows else "\n# His new notes: none")
         for r in rows[:OP.MAX_SHOW]:
@@ -411,10 +458,11 @@ def ask(q: str, repo_dir=None, say=print) -> list:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Claude's side of the private Obsidian vault: read, log, ask, state")
-    ap.add_argument("cmd", choices=["read", "log", "ask", "state"])
+    ap.add_argument("cmd", choices=["read", "log", "ask", "state", "jobs", "job"])
     ap.add_argument("text", nargs="*", help="log: what was done; ask: the words to look for")
     for o in ("title", "next", "ask", "decided", "answered", "day", "time"):
         ap.add_argument("--" + o, default="", dest="ask_" if o == "ask" else o)
+    ap.add_argument("--state", default="done", choices=["working", "done", "asks"], help="job: how it stands")
     ap.add_argument("--repo-dir", default="", help="a checkout of the vault repo (default: the cache clone)")
     ap.add_argument("--no-push", action="store_true", help="write only: no commit, no push")
     a = ap.parse_args(argv)
@@ -425,6 +473,15 @@ def main(argv=None) -> int:
         ask(text, rd)
     elif a.cmd == "state":
         write(state=True, repo_dir=rd, no_push=a.no_push)
+    elif a.cmd == "jobs":
+        d = _open(rd, print)
+        for n, j in enumerate(jobs(d) if d else [], 1):
+            print(f"{n}. {j['name']} ({j['state']}): {OB.scrub(j['words'])[:300]}" + (f" -> {j['answer'][:200]}" if j["answer"] else ""))
+    elif a.cmd == "job":
+        if len(a.text) < 2:
+            print('obsidian claude: job "<name or number>" --state done "what came out"')
+        else:
+            write({"day": now_et().strftime("%Y-%m-%d"), "job": a.text[0], "state": a.state, "what": " ".join(a.text[1:])}, repo_dir=rd, no_push=a.no_push)
     else:
         log(text, a.title, a.next, a.ask_, a.decided, a.day, a.time, a.answered, repo_dir=rd, no_push=a.no_push)
     return 0

@@ -35,6 +35,10 @@ PAPER ONLY: never use a Kalshi key, never place a real order.
 Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds week total $.
 
 ## nightly-learning
+0. His job box: `python tools/obsidian_claude.py jobs`. For a job that is `waiting`: only if it is reading, research, writing or a small page change you can
+   test here, do it on a branch `night-job-<date>` (or answer it straight in the note), at most two a night, then `python tools/obsidian_claude.py job "<name>"
+   --state done "two plain sentences he hears, and where it is"`. Anything bigger stays `waiting` for the morning chat. A job never sends, posts, pays, deletes,
+   arms or trades. No jobs = one line, go on.
 1. `python tools/data_pull.py --latest` (futures data only). It now waits for an ask of ours the PC has not answered yet instead of
    asking again, and asks again when the answer on the topic has expired. Then `python -X utf8 tools/data_pull.py --commit-data`:
    commits ONLY the price / context files the pull extended (rows added at the end; never a roll rewrite: that prints
