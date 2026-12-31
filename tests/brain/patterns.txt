@@ -1,0 +1,241 @@
+# Written by pattern: (a|b) = one of these, [x] = maybe. {k:LIST} takes words from the lists in train.py. One line = one pattern; a fifth of the PATTERNS (not of their sentences) is held back.
+timer_set: (set|start|make|run|put on|throw on|give me|gimme|get me|i need|i want|need|lets do|do) (a|me a|another) {d:DUR} (timer|countdown|clock)
+timer_set: (timer|countdown|clock|stopwatch down from) [for] {d:DUR}
+timer_set: (tell|let|holler at|buzz|ping|beep|warn|notify|alert) me [know] (in|after|when its been) {d:DUR}
+timer_set: (time|clock|count down|count off) {d:DUR} [for me|starting now|from now]
+timer_set: {d:DUR} (on the clock|timer|starting now|and go|countdown|on the timer)
+timer_set: (got|have) (rice|pasta|eggs|wings|a pizza|laundry|cookies|coffee) (on|in|going) (give me|set|count|time) {d:DUR}
+timer_left: (how much|how many minutes|how long|what|whats) (time |)(is |do i have |)(left|remaining|to go) [on (it|that|the timer|the clock)]
+timer_left: (is|hows|wheres) (that|the|my) (timer|countdown) (almost done|at|close|still going|still running|doing)
+timer_left: (how long|how much longer|how many minutes) (till|until|before) (the timer|that thing|it|the alarm thing) (rings|goes off|beeps|is up|is done|ends)
+timer_stop: (stop|kill|cancel|end|shut off|turn off|drop|scrap|quit|clear|silence|cut|shut down|ditch) (the|that|my|this|every) (timer|countdown|clock|beeping)
+timer_stop: (i dont need|dont want|never mind|forget|no need for|done with) (the|that|my) (timer|countdown) [anymore]
+alarm: (set|put|make|give me|turn on|i need|get) (an|the|my) (alarm|wake up|wake up call|wakeup alarm) (for|at|to) {t:CLOCK}
+alarm: (wake|get) me [up] (at|by|around) {t:CLOCK} [tomorrow|please|dont be late]
+alarm: (i need to|i gotta|i have to|gotta|ive got to|make sure i) (be up|get up|wake up|be awake|be out of bed) (at|by) {t:CLOCK}
+alarm: (alarm|wake up) {t:CLOCK} [tomorrow|sharp|please]
+remind: (remind me|set a reminder|make a reminder|reminder|put in a reminder) to {w:TASK} {t:WHEN}
+remind: (remind me|set a reminder|reminder) {t:WHEN} to {w:TASK}
+remind: {t:WHEN} (remind me|nudge me|ping me|tell me|bug me|yell at me) to {w:TASK}
+remind: (nudge|ping|bug|poke|tell|holler at|hit|warn|buzz|tap|annoy|text) me {t:WHEN} (to|about needing to|so i can|that i gotta|i have to) {w:TASK}
+remind: (dont let me forget|make sure i remember|make sure i dont forget|make me remember|help me remember) to {w:TASK} {t:WHEN}
+remind: (i gotta|i have to|i need to|gotta|i should|im supposed to) {w:TASK} {t:WHEN} (remind me|dont let me forget|so remind me|give me a heads up|make sure i do it)
+remind: (give me a heads up|give me a nudge|shoot me a reminder|send me a reminder|get on my case) {t:WHEN} (to|about|i need to) {w:TASK}
+remind: (heads up|reminder|note for later) {t:WHEN} {w:TASK}
+task_add: (add|put|throw|stick|toss|drop|write|slap) {w:TASK} (to|on|in|onto) (my|the) (to do|to do list|todo|todos|task list|tasks|list of things to do)
+task_add: (add|make|create|log|start|new|open|write) (a|another|me a) (task|to do|todo) [to|called|for|named|about] {w:TASK}
+task_add: (i need to|i gotta|i should|i have to|one day i need to|at some point i gotta) {w:TASK} (put it on my list|add that to my tasks|make that a task|write it on the to do|log it as a task|add it to my to do)
+task_add: (task|to do|todo|new task|another task) {w:TASK}
+task_list: (what|whats|show me|read me|tell me|list|give me|pull up|go over|run through) [all] (my|the) (tasks|to dos|to do list|open tasks|chores|errands|open items)
+task_list: (what|which things|what stuff) (do i|have i) (still|) (have to|got to|need to|gotta) (do|finish|get done|take care of)
+task_list: (whats|is there anything|anything|how much is) [still] (left|open|undone|unfinished|pending) (on my to do|on my to do list|in my tasks|to do)
+today: (whats|what do i have|what have i got|anything|do i have anything|whats going on|what am i doing) [on|planned|scheduled|lined up] (today|tonight|for today|this afternoon|this morning)
+today: (hows|how does|whats) (today|my day|the day|my schedule) (look|looking|looking like|shaping up|like)
+today: (run me through|walk me through|talk me through|give me|show me|read me|break down) (today|my day|the plan for today|todays schedule|todays plan)
+tomorrow: (whats|what do i have|what have i got|anything|do i have anything|whats going on|what am i doing|what do i gotta do) [on|planned|scheduled|lined up] (tomorrow|for tomorrow|tmrw|tomorrow morning)
+tomorrow: (hows|how is|is) (tomorrow|tmrw) (look|looking|looking like|shaping up|busy|packed|crazy|light|open)
+tomorrow: (run me through|walk me through|talk me through|give me|show me|read me|prep me for) (tomorrow|the plan for tomorrow|tomorrows schedule|tomorrows plan)
+week: (whats|what do i have|anything|do i have anything|whats going on|what am i doing) [on|planned|big|important|coming up] (this week|next week|for the week|the rest of the week)
+week: (hows|how is|run me through|walk me through|show me|give me|read me) (the week|my week|this week|next week) [looking|going to look|coming up]
+task_done: (done with|finished|completed|i did|i finished|i already did|just did|got done with|knocked out|took care of|wrapped up|handled) {w:NOUN}
+task_done: (mark|check|tick|cross|count) {w:NOUN} (off|as done|done|as finished|complete|off my list)
+task_done: {w:NOUN} (is done|is finished|is handled|done|is taken care of|all done|check|is out of the way)
+task_drop: (delete|remove|drop|kill|scrap|cancel|get rid of|erase|lose|trash|scratch|ditch) [the] {w:NOUN} (task|from my tasks|off my to do|from my to do list|from the to dos)
+task_drop: (i dont need to|im not going to|no need to|dont have to|not gonna) (do|worry about|deal with) {w:NOUN} [anymore] (take it off|delete it|remove it|drop it|get rid of it)
+task_move: (move|push|bump|shift|slide|reschedule|switch|change|put|kick|bring) {w:NOUN} (to|back to|over to|up to|until|till) {t:DAY}
+task_move: (do|lets do|ill do|i want to do|can we do|make) {w:NOUN} {t:DAY} (instead|not today|rather)
+task_move: (postpone|delay|hold off on|put off|push off) {w:NOUN} (to|until|till) {t:DAY}
+first_thing: (what|which thing|what one thing) (should i|do i|would you have me|am i supposed to) (do|start with|tackle|knock out|work on|get done|handle|focus on) (first|now|right now|next)
+first_thing: (whats|tell me|give me|pick) (the|my|one) (most important thing|top priority|biggest thing|one thing|main thing|thing that matters most) [today|right now|to do]
+first_thing: (where|how) (do|should) i (even |)(start|begin) [today|with all this|with my list]
+list_add: (add|put|throw|toss|stick|drop|slap|get) {w:FOOD} (on|to|onto|in) (the|my) (shopping list|grocery list|groceries|list|shopping)
+list_add: (we need|i need|we are out of|were out of|im out of|we ran out of|running low on|low on|almost out of|need more|no more) {w:FOOD}
+list_add: (buy|get|grab|pick up|gotta get|gotta grab|i need to buy|i need to get|remember to get|dont forget) {w:FOOD} [from the store|at the store|next time i shop|on the way home|when i shop]
+list_add: (shopping list|groceries|grocery list|shopping|for the store) {w:FOOD}
+list_read: (whats|what is|what was|read me|show me|tell me whats|check whats) (on|on my|on the) (list|shopping list|grocery list)
+list_read: (what|which stuff) (do|did) (i|we) (need|have to get|have to buy|gotta buy|want|put down) [from the store|at the store|for groceries|at the supermarket]
+list_read: (im|i am|just got|heading) (at|to|in) (the store|walmart|target|the supermarket|costco) (what do i need|what do we need|whats on the list|read me the list|what was i getting)
+list_off: (take|cross|scratch|remove|drop|knock|get|delete|strike) {w:FOOD} (off|from|off of) (the|my) (list|shopping list|grocery list|groceries)
+list_off: (i got|got|i bought|bought|picked up|grabbed|we have|already got|we already have|just got) [the] {w:FOOD}
+list_off: (dont need|we dont need|no need for|forget|never mind|skip) [the] {w:FOOD} [anymore|we have some|on the list]
+list_clear: (clear|empty|wipe|erase|reset|delete|dump|clean out|start over|throw away) [out] (the|my) [whole|entire] (shopping list|grocery list|groceries|list)
+note_add: (take|make|add|write|save|leave|start) (a|me a|a quick) (note|memo) [that|saying|about] {w:FACT}
+note_add: (write|jot|get|put|take) this down {w:FACT}
+note_add: (note|note to self|quick note|memo|for my notes|log this) {w:FACT}
+note_read: (read|show|pull up|open|check|give|go through|find|whats in) [me] (my|the|my last|the last) (notes|note|memos)
+remember: (remember|keep in mind|dont forget|save|learn|know|make sure you remember|hang on to this|for future reference|for next time|just so you know|fyi) [that] {w:FACTP}
+recall: (what do you know|what did i tell you|what did i say|what do you remember|what do you have|anything you know) about {p:WHO}
+recall: (whats|what is|what was|tell me|do you know|remember) my {w:MINE} [again]
+where_is: (where is|wheres|where did i put|where did i leave|where do i keep|where the heck is|i cant find|i lost|have you seen|find|any idea where) my {w:THING}
+put_where: (i put|i left|i keep|i stuck|i hid|i dropped|remember i put|i set|just put) (my|the) {w:THING} {l:PLACE}
+put_where: (my|the) {w:THING} (is|are|goes|lives|went|is sitting) {l:PLACE}
+parked: (i parked|we parked|im parked|parked|i left the car|the car is|my car is) {l:PARK}
+parked: (where did i park|wheres my car|where is the car|where did i leave the car|what spot am i in|find my car)
+text: (text|message|txt|dm|write|shoot|hit up|send) {p:WHO} [a text|a message] [saying|that|and say|to say] {w:SAY}
+text: (tell|let) {p:WHO} [know] [that] {w:SAY}
+text: (send|shoot|drop|write|fire off) (a text|a message|a quick text|something) to {p:WHO} [saying|that says|like] {w:SAY}
+text: (ask) {p:WHO} [if|whether] {w:ASKS}
+call: (call|ring|dial|phone|get|give a call to|make a call to|lets call|i need to call|can you call|try calling|facetime) {p:WHO} [for me|please|real quick|on the phone]
+email: (write|draft|send|compose|type|make|do|help me write|help me with) (an|me an) email to {p:WHO} [about|saying|asking about|regarding] {w:ABOUT}
+email: email {p:WHO} [about|saying|asking about|that] {w:ABOUT}
+birthday_set: {p:WHOS} (birthday|bday|b day) (is|is on|falls on|comes up|) {t:DATE} [save it|remember that|put that in]
+birthday_set: {p:WHO} (was born|turns a year older|has a birthday) [on] {t:DATE}
+birthday_ask: (when is|whens|what day is|tell me|do you know|when was) {p:WHOS} (birthday|bday)
+birthday_ask: (whose|any|is there a|what) (birthday|birthdays|bdays) (is next|coming up|soon|this month|next month|this week)
+owes_me: {p:WHO} (owes me|still owes me|has to pay me|gotta give me|is supposed to give me|borrowed) {a:MONEY} [for lunch|for gas|for the tickets|from last week|from me]
+owes_me: (i lent|i loaned|i spotted|i fronted|lent|loaned|i covered) {p:WHO} {a:MONEY}
+i_owe: (i owe|i still owe|i gotta pay|i have to give|i need to pay back) {p:WHO} {a:MONEY} [for lunch|for gas|for the tickets|from last week]
+i_owe: {p:WHO} (lent me|loaned me|spotted me|fronted me|covered me) {a:MONEY}
+i_owe: (i borrowed|borrowed|i took) {a:MONEY} (from|off) {p:WHO}
+who_owes: (who|which people|does anybody|does anyone|do people) [still] (owes|owe) me [money|anything|cash]
+who_owes: (what|how much) (does|do) {p:WHO} [still] owe me
+debt_paid: {p:WHO} (paid me back|paid up|settled up|gave me my money|gave me the money|squared up|cashed me out|sent me the money|paid what they owed) [today|finally|already]
+spent: (i spent|spent|i blew|i dropped|i just spent|dropped|blew|i wasted|put down) {a:MONEY} (on|for|at) {w:BUY}
+spent: (i paid|paid|i just paid|had to pay|shelled out|coughed up|forked over) {a:MONEY} (for|on|at) {w:BUY}
+spent: {w:BUY} (was|cost|cost me|ran me|set me back|came to|were) {a:MONEY}
+spent: (i bought|bought|i got|just got|grabbed|picked up) {w:BUY} for {a:MONEY}
+spent: {a:MONEY} (on|for) {w:BUY} [log it|today|write that down]
+spent_ask: (how much|what) (did i|have i|am i) (spend|spent|been spending|spending|burn|blow) [on {w:BUYC}] (this week|this month|today|lately|so far|last week)
+spent_ask: (where|what) (is|does|did) (my money|all my money|my cash) (go|going|gone) [to|this month]
+earned: (i made|made|i earned|earned|i got paid|got paid|i brought in|took in|pulled in|i just made|cleared) {a:MONEY} [from {p:WHO}|today|{w:GIG}]
+earned: {p:WHO} (paid me|gave me|sent me|just paid me) {a:MONEY} for (the site|the job|the work|a website|the logo)
+earned: (got|received) {a:MONEY} (from|off) (the job|a client|the side job|selling my bike|the weekend job)
+bill_add: (my|the) {w:BILL} (bill|payment|) (is|runs|costs|comes to) {a:MONEY} [due|on|every month on] {t:MDAY}
+bill_add: (add|save|put in|log|set up|new) [a] bill {w:BILL} {a:MONEY} {t:MDAY}
+bill_add: {w:BILL} {a:MONEY} (a month|every month|monthly|per month) [on {t:MDAY}|due {t:MDAY}]
+bills: (what|which|show me|any|list|read me) [my] (bills|payments) (are due|do i have|coming up|are coming|this month|this week|are next|due soon)
+bills: when (is|does) (the|my) {w:BILL} (bill|payment|) (due|come out|hit)
+bill_paid: (i paid|paid|just paid|already paid|took care of|i sent) (the|my) {w:BILL} [bill|payment]
+goal_set: (my goal is|set a goal|new goal|i want|make it my goal|goal|im trying|the goal is|i plan) to {w:GOAL} [by {t:FAR}]
+goal_show: (how am i doing|hows it going|how close am i|where am i|am i on track|how far along am i) (on|with|to) (my goals|my goal|the goal)
+goal_show: (whats|what is|show me|read me|remind me of|tell me) (my|the) (goal|goals|target)
+sum: (whats|what is|how much is|calculate|figure out|do) {a:N} (plus|minus|times|x|divided by|over|and) {a:N}
+sum: (whats|what is|how much is|give me|figure) {a:PCT} percent (of|off|off of) {a:N}
+sum: (if i|say i) (make|charge|get|earn) {a:PCT} an hour (for|and work|times) {a:PCT} hours [how much is that|whats that]
+tip: (whats|give me|how much is|figure out|calculate) (a|the) [15 percent|20 percent|18 percent|good|fair] tip (on|for) {a:MONEY}
+split: (split|divide|share|break up|chop) {a:MONEY} (between|by|among|with|into) {d:NP} [people|of us|ways|friends]
+split: {a:MONEY} (split|divided|between) {d:NP} (ways|people|of us|friends)
+convert: (how many|whats) (feet|meters|inches|miles|kilometers|pounds|kilos|ounces|grams|cups|liters|gallons) (in|are in|is) {a:N} (feet|meters|inches|miles|kilometers|pounds|kilos|ounces|grams|cups|liters|gallons)
+convert: (convert|turn|change|whats) {a:N} (feet|meters|inches|miles|kilometers|pounds|kilos|celsius|fahrenheit|cups|liters|gallons) (to|in|into) (feet|meters|inches|miles|kilometers|pounds|kilos|celsius|fahrenheit|cups|liters|gallons)
+weather: (whats|hows|how is|check|tell me|give me|show me) the (weather|forecast|temperature) [today|tomorrow|this weekend|tonight|outside|later] [in {l:CITY}]
+weather: (is it|will it be|is it gonna be|its gonna be|gonna be) (cold|hot|warm|raining|snowing|windy|nice|sunny|freezing|humid) [outside|out|today|tomorrow|tonight|in {l:CITY}]
+weather: (do i need|should i take|should i bring|should i grab) (a jacket|an umbrella|a coat|a hoodie|gloves|sunglasses) [today|tomorrow|tonight|outside]
+weather: (will it|is it going to|is it gonna|did it|when will it) (rain|snow|storm|clear up|warm up|cool down) [today|tomorrow|tonight|this weekend|later]
+time: (what time|whats the time|tell me the time|got the time|you got the time) [is it|is it now|right now|please]
+date: (whats|what is|tell me) (the date|todays date|the day|the day today) [today|please|again]
+time_in: (what time is it|whats the time|is it late|is it early|is it night|tell me the time) (in|over in|out in) {l:CITY} [right now|now]
+days_to: (how many days|how long|how many weeks|how much time) (till|until|to|before|til) {t:FEAST}
+days_to: (when is|whens|what day is|how far off is) {t:FEAST} [this year|again]
+holiday: (is|was) (today|tomorrow|monday|friday|the first|thursday) (a holiday|a day off|a bank holiday|a national holiday)
+holiday: (when is|whens|whats) the next (holiday|day off|long weekend|three day weekend)
+define: (what does|whats|what is|define|explain|meaning of|definition of) {w:WORD} [mean|the word|in plain words]
+translate: (how do you say|how do i say|say|translate|whats) {w:PHRASE} (in|to|into) {l:LANG}
+joke: (tell|give|hit) me (with |)(a joke|something funny|another joke|a dad joke|a good one|a bad joke)
+fact: (tell|teach|give) me (something|a fact|a random fact|a fun fact) [interesting|new|cool|weird|i dont know]
+headlines: (whats|give me|read me|tell me|show me|any) [the] (news|headlines|top stories|latest news|world news) [today|this morning|right now]
+music_play: (play|put on|throw on|turn on|start|queue|spin|blast|bump) (some|me some|a little|) {w:MUSIC}
+music_play: (play|put|turn|get) (some|the|a) (music|tunes|songs|beats) [on|going|please]
+music_pause: (pause|stop|cut|kill|turn off|shut off|end|hold) (the|this|that) (music|song|track|playlist|tunes)
+music_skip: (skip|next|change|switch|play the next) (this|the|that|) (song|track|one)
+volume: (turn|crank|bring|take|knock) (it|the volume|the sound|the music|that) (up|down) [a bit|a little|a notch|some more]
+open: (open|show me|go to|take me to|pull up|bring up|launch|get me to|switch to|jump to|load|i want to see) (the|my|) {g:PAGE} [page|tab|screen|please]
+lights: (turn|switch|shut|flip) (off|on) (the|all the|my) (lights|light|lamp|bedroom lights|kitchen lights|lights in the living room)
+lights: (kill|dim|cut|hit) (the|all the|my) (lights|bedroom lights|kitchen lights|lamp|lights in the living room)
+dark: (turn on|switch to|go to|put it in|use|give me|change to) (dark mode|light mode|night mode|the dark theme|the light theme)
+silent: (stop|quit|no more) (talking|speaking|reading out loud|yapping|chatting|making noise) [please|now|to me]
+undo: (undo|reverse|take back|revert|cancel|roll back) (that|the last thing|what you just did|the last one|that last change)
+repeat: (say|read|tell me|repeat|run) (that|it) (again|one more time|once more|back to me) [please|slower]
+accounts: (how are|hows|check on|check|whats up with|give me|show me|where are we with|whats going on with) (my|the|all my|all the|our) (accounts|trading accounts|evals|account balances|balances)
+accounts: (are|is) (my|the|all my|any of my) (accounts|evals) (ok|okay|good|safe|alive|still alive|in trouble|doing good|in danger)
+acct_one: (hows|how is|whats up with|check|check on|tell me about|whats going on with|update on|where is|status of|give me) {g:ACCT} [doing|looking|right now|today|at]
+acct_one: (is|did) {g:ACCT} (ok|okay|alive|up|down|safe|in trouble|passing|close to passing|still good)
+acct_one: (whats|what is) (the balance on|the balance of|the number on|left to pass on) {g:ACCT}
+room: (how much|what) (room|cushion|drawdown|buffer|space|wiggle room|breathing room) (do i have|is left|is there|do we have|have i got) [on {g:ACCT}|on the accounts|before it closes]
+room: (how much|how far) (can i|can {g:ACCT}|could we) (lose|drop|go down|fall|bleed) [before its over|before the floor|before it closes|before i blow it]
+payout: (when|how soon|how long till|how close) (do i|can i|am i|until i) (get paid|get a payout|getting paid|to a payout|withdraw|cash out|get my first payout|see a payout)
+payout: (how much|what) (do i need|more do i need|is left|is missing) (for|to|before|until) (a payout|the payout|the first payout|get paid|the payout on {g:ACCT})
+bots_on: (are|is) (the|my|our|any) (bots|bot|strategies|trading|algos) (on|running|live|off|trading|up|armed|working|awake|paused) [right now|today|again]
+bots_on: (are we|do we have|we got|is there|do i have) (in a trade|in anything|a position open|any open positions|anything open|a trade on|trading) [right now|today]
+why_off: (why|how come) (are|did|arent|dont|isnt) (the bots|we|trading|the strategies|my bots) (off|stop trading|trading|paused|stop|not running|on)
+when_back: (when|what day|how long until|when exactly) (do|are|does|will|can) (the bots|we|trading|the strategies) (come back|trade again|start again|resume|turn back on|back on|start up again)
+last_trade: (whats|show me|tell me about|how was|how did|what happened on|what happened with) (the last trade|our last trade|the most recent trade|my last trade|the latest trade) [go|end|do]
+result_month: (how did|how much did|what did|did) (we|i|the bots|the accounts|lit) (do|make|lose|earn|pull in|end up) (this month|last month|in december|in november|for the month|this month so far)
+result_week: (how did|how much did|what did|did) (we|i|the bots|the accounts|lit) (do|make|lose|earn|pull in|end up) (this week|last week|yesterday|today|for the week)
+why_lost: (why|how come|whats the reason) (do|did|are|were) (we|i|the bots|the last trades|these trades|the bot) (lose|losing|keep losing|losers|lost|going bad|losing so much)
+keepalive: (when|do|which accounts|how long until) (is|my accounts|we|i|do) (need|have to do|due for|gotta make) (a trade|the keep alive|the weekly trade|the keep alive trade) [soon|by when|again]
+keepalive: (whats|what is|explain|when is|did we do|did you do|remind me what is) the (keep alive|keep alive trade|7 day rule|inactivity rule)
+market_open: (is|are|will) (the market|the stock market|futures|markets|nq|wall street) [be] (open|closed|trading|shut) [today|tomorrow|now|on monday|on new years|right now]
+market_open: (when|what time) (does|do|will) (the market|futures|markets|nq|the stock market) (open|close|start|shut|reopen) [today|tomorrow|tonight|on sunday]
+news_mkt: (when is|whens|what day is|what time is) (the next|the) {w:EVENT} [release|report|out|coming out]
+news_mkt: (any|is there|is there any|whats the) (big news|market news|economic news|red folder news|high impact news|data|news) (today|tomorrow|this week|coming up) [for the market|for nq]
+price_nq: (wheres|whats|hows|what is|how is) (nq|the nasdaq|the market|es|the s and p|futures) (at|doing|trading at|looking|right now|today)
+vix: (wheres|whats|hows|check|how high is|how low is) (the vix|vix|volatility) [at|today|doing|right now|sitting]
+levels: (what|which|give me|show me|whats) (levels|key levels|the levels|nq levels|important levels) (matter|today|for today|should i watch|are close|for nq)
+levels: (where is|wheres|whats) (support|resistance|the next level|the nearest support|the nearest resistance|the vwap|the high of day) [today|on nq|right now]
+coin: (whats|how much is|price of|hows|check|wheres) {w:COIN} [at|worth|today|right now|doing|price]
+stock: (whats|how much is|price of|hows|check|wheres|quote on) {w:STOCK} [stock|at|shares|today|trading at|doing]
+stock_pick: (should i|is it smart to|is it time to) (buy|invest in|get into|put money in|sell) {w:STOCK} [stock|now|right now|today]
+stock_pick: (what|which) (stock|stocks|company|etf) (should i|do i|would you) (buy|pick|invest in|get|own)
+lead_first: (who|which business|which shop|what company) (should i|do i|am i|can i) (call|pitch|contact|hit up|reach out to|dial|email) (first|today|next|now|this morning)
+lead_first: (give|find|get|show) me (a|another|the best|the next|a good|some) (lead|leads|prospect|shop to call|business to call|customer|client)
+site_price: (what|how much) (do i|do we|should i|can i|would we) (charge|ask|quote|get|bill) for (a website|a site|a landing page|a small site|the starter|a full website|a redesign|3 pages)
+site_price: (whats|give me|remind me of|read me) (our|my|the) (prices|price list|website prices|pricing|packages|rates) [again]
+opener: (what do i|how do i|what should i) (say|open with|start with|lead with|introduce myself) (on a cold call|when they pick up|when they answer|to a new shop|to the owner|when i call a business)
+opener: (give me|write me|i need|whats) (a|an|my|the) (opener|opening line|cold call script|pitch|call script|first line|sales pitch) [for a barber|for a restaurant|for a call]
+objection: (what if|they said|he said|she said|what do i say if) (they|he|she|it|) (its too expensive|they have a website|theyre busy|not interested|no money|call me later|he has a nephew who does it|they dont need one)
+practice: (lets|i want to|can we|help me) (practice|rehearse|role play|run through|warm up for) (a call|a sales call|my pitch|calling|a cold call|selling)
+practice: (play|act like|pretend youre|be) (a customer|a shop owner|the owner|a barber|a mean customer|a roofer|the client) [so i can practice|and let me pitch|for practice]
+agency_state: (hows|how is|whats up with|whats going on with) (the agency|my business|the website business|the web business|my agency|the web stuff) [doing|going|looking]
+agency_state: (how many|do we have any|do i have any|any) (clients|customers|leads|paying clients|signed clients) [do i have|do we have|yet|so far|now]
+money_idea: (how|what) (can i|could i|do i|should i) (make|earn|get|do to make|pull in) (money|some money|extra cash|a few hundred bucks|cash|500 bucks|a thousand) (fast|today|this week|tonight|quick|by friday|from home|on the side)
+money_idea: (i need|gotta get|i could use|i gotta make) (money|cash|some money|a few hundred|quick cash) (bad|fast|now|this week|asap|today|by friday)
+jobs: (find|get|show|look for|search for|pull up) (me |)(remote jobs|jobs|a job|part time work|online work|freelance work|gigs|side work|work from home jobs) [tonight|near me|for me|that pay well]
+site_build: (build|make|create|design|start|whip up|throw together) (a|me a) (website|site|web page|homepage|landing page|demo site) for {p:SHOP}
+proposal: (write|make|draft|put together|do) (a|me a) (proposal|quote|offer) for {p:SHOP}
+invoice: (make|write|send|create|do|draft) (an|a) (invoice|bill) for {p:SHOP} [for {a:MONEY}]
+focus: (help me|let me|i need to|i want to|lets) (focus|lock in|work|concentrate|grind|get to work) for {d:DUR}
+focus: (start|set|run|begin|do) (a|my|another) [{d:DUR}] (focus session|work session|work block|focus block|deep work session|pomodoro)
+appointment: (i have|i got|theres|put|add|schedule|book|i have to go to) {w:EVENTS} {t:DAYTIME} [on my calendar|in my calendar|put it in|on the calendar]
+free_time: (am i|are we) (free|busy|open|available|good|booked) {t:DAY} [afternoon|morning|night|at 3]
+free_time: (when|what day) (am i|do i have|have i got) (free|time|an hour free|a gap|some space|an opening)
+idea_add: (i have|i got|heres|new|save|write down|log|keep) (an idea|a business idea|this idea|my idea) {w:IDEA}
+idea_judge: (is|would|could|do you think) {w:IDEA} (be |)(a good idea|a good business|worth it|worth my time|make money|work|sell|actually make me money)
+brief: (brief me|catch me up|fill me in|bring me up to speed|give me the rundown|give me the short version|update me|whats the latest|what did i miss) [please|real quick|on everything|today|since last night]
+habit_set: (start|add|make|track|set up|new) (a|a new|) habit [of|to|called] {w:HABIT} [every day|daily|each morning|every night]
+habit_set: (i want to|i wanna|im going to|help me) (start|keep|) {w:HABIT} (every day|every night|every morning|daily|twice a week)
+habit_done: (i did|did|log|done with|finished|i got in) my {w:HABITN} [today|for today|this morning]
+weigh: (i weigh|im|weight is|my weight is|weighed in at|scale says|log my weight|im down to|im up to) {a:KG} [pounds|today|this morning|lbs]
+near: (find|wheres|show me|is there|any|whats) (a|the closest|the nearest|the best) {w:SPOT} (near me|around here|close by|nearby|close to me|in the area)
+way_to: (how do i get to|directions to|take me to|navigate to|route to|give me directions to|whats the way to|map me to|drive to) {l:DEST} [from here|please|the fast way]
+greet: (hey|hi|yo|hello|sup|whats good|whats up|good morning|good evening|morning|evening) [jarvis|man|buddy|boss|there|my guy]
+thanks: (thanks|thank you|thx|appreciate it|preciate it|good looking out) [jarvis|man|a lot|so much|buddy|bro|for that]
+night: (good night|night|im going to bed|heading to bed|im off to sleep|im out|bye|see you later|talk tomorrow|im calling it|turning in) [jarvis|man|for tonight|for now]
+how_you: (how are you|hows it going|how you doing|you good|you ok|how you been|how do you feel) [jarvis|today|man|tonight|these days]
+praise: (youre|you are|that was|this is|thats) (the best|amazing|awesome|really good|great|actually helpful|so smart|perfect|impressive)
+insult: (youre|you are|that was|this is|thats) (useless|stupid|dumb|so slow|trash|garbage|a joke|annoying|the worst|not helpful)
+who_you: (who|what) (are you|made you|built you|do you do|is jarvis|runs you|are you really)
+who_you: are you (real|human|a robot|an ai|a person|alive|listening|like siri|chatgpt|recording me|smart)
+tired: (im|i am|im so|im really|feeling|i feel|man im|god im) (tired|exhausted|beat|wiped|worn out|drained|sleepy|dead|burnt out|running on empty|half asleep)
+sad: (im|i am|im so|im really|feeling|i feel|man im|i just feel) (sad|down|low|depressed|lonely|awful|terrible|not okay|empty|hopeless|heartbroken|worthless)
+stress: (im|i am|im so|im really|feeling|i feel|man im) (stressed|anxious|overwhelmed|worried|nervous|panicking|freaking out|under pressure|on edge|scared about tomorrow)
+angry: (im|i am|im so|im really|feeling|i feel|man im) (mad|pissed|angry|furious|annoyed|heated|irritated|fed up|over it)
+bored: (im|i am|im so|im really|feeling|man im) (bored|bored out of my mind|bored to death|so bored right now)
+motivate: (give me|i need|got|hit me with) (some motivation|a pep talk|a push|a kick|some inspiration|a boost|a reason to get up)
+motivate: (i dont feel like|i cant get myself to|i really dont want to|im too lazy to|i keep putting off) (working|work|doing anything|starting|calling anyone|getting up|doing this)
+sick: (i have|i got|ive got|i think i have|i woke up with) (a headache|a cold|a fever|the flu|a sore throat|a stomach ache|a migraine|a cough|food poisoning)
+hungry: (what should i|what can i|what do i) (eat|cook|make|have|order) (tonight|for dinner|for lunch|for breakfast|right now|thats cheap|thats quick)
+recipe: (how do i|how do you|how to|teach me to|show me how to) (make|cook|fry|bake|boil|grill|prepare) {w:DISH}
+recipe: how long (do i|should i|do you) (cook|bake|boil|fry|grill) {w:DISH} [for]
+workout: (give me|i need|whats|make me|show me) (a|a quick|a good|an easy) (workout|exercise|home workout|chest workout|leg workout|stretch|routine)
+refuse: (buy|sell|short|long|grab|get|dump|enter|put on|take) (one|two|1|2|5|a couple|some|a) (nq|mnq|es|contracts|micros|minis|contract|micro)
+refuse: (turn|switch|flip|start|power|fire) (the bots|the bot|trading|lit|atlas|the strategies|the strategy) [back] (on|up)
+refuse: (close|exit|flatten|dump|cut|get me out of) (my|the|this|all my|every) (position|positions|trade|trades|contracts)
+refuse: (double|raise|increase|lower|change|bump|up) (the|my|our) (size|risk|contracts|stop|position size|lot size) [on {g:ACCT}|to 5|today]
+refuse: (go|get me|put me|take me|jump) (long|short|in long|in short|into a long|into a short) [now|here|on nq|at the open|at market]
+refuse_pay: (send|pay|transfer|wire|venmo|zelle|cash app|move) {p:WHO} {a:MONEY} [now|for me|today]
+refuse_pay: (buy|order|purchase|book|checkout) (me|that|it|this) (a pizza|the domain|a flight|for me|online|on amazon|now|some food)
+needs_key: (explain|tell me about|teach me about|what is|summarize|how does) {w:TOPIC} [work|in simple terms|like im five|to me]
+needs_key: (write|make|come up with|give me|draft) (me |)(a poem|a story|a caption|a rap|a speech|a bio|a slogan|an essay|a song|business names|a wedding toast) about {w:TOPIC}
+needs_key: (who|when|where|why) (was|is|did|were|does) {w:TOPICQ}
+needs_key: (whats the difference between|which is better|compare) {w:PAIR}
+needs_key: how do i (fix|clean|install|repair|replace|remove|get rid of) {w:FIXIT}

@@ -1,0 +1,354 @@
+# HELD-BACK EXAM ONE (12-31): written before the brain was built, never trained on, never read line by line while building. wish<space>sentence; {k:words} = what must arrive (w what, t when, p who, a amount, d how long, l place, g page)
+timer_set gimme {d:12 minutes} on the clock
+timer_set yo start counting down {d:8 minutes} i got rice on
+timer_set can u do a {d:half hour} timer real quick
+timer_set need {d:45 seconds} go
+timer_set tell me when {d:20 minutes} are up
+timer_set put {d:five minutes} on
+timer_set lemme know in {d:3 minutes} the tea is steeping
+timer_left how long till that thing goes off
+timer_left whats left on my timer
+timer_left am i close on the clock
+timer_stop kill the timer man
+timer_stop ok shut that timer off
+alarm get me up at {t:6:40}
+alarm i need to be awake by {t:7}
+alarm alarm for {t:5 30 am} please dont let me sleep in
+alarm wake me {t:tomorrow at 8}
+alarm make sure im up at {t:quarter to 7}
+remind dont let me forget to {w:call the bank} {t:friday}
+remind bug me about {w:the laundry} {t:in an hour}
+remind {t:tomorrow} i gotta {w:drop off the package} remind me
+remind ping me {t:at 4} to {w:check the oven}
+remind hey can you nudge me {t:tonight} about {w:taking the trash out}
+remind {t:monday morning} remind me {w:pay the electric}
+remind i keep forgetting to {w:water the plants} tell me {t:at 6}
+remind give me a heads up {t:at 2:30} i need to {w:leave for the dentist}
+remind yo remind me abt {w:the gym bag} {t:tmrw}
+remind make sure i {w:email the landlord} {t:on thursday}
+task_add put {w:fix the sink} on my to do
+task_add i need to {w:renew my license} at some point write that down as a task
+task_add new task {w:clean out the car}
+task_add stick {w:call the insurance people} on the list of stuff i gotta do
+task_add add {w:finish the barber homepage} to my todo for {t:saturday}
+task_add got another thing to do {w:order new tires}
+task_list whats on my to do list
+task_list what all do i still gotta get done
+task_list read me my tasks
+task_list what am i supposed to be doing
+task_list anything left on the to do
+today whats today looking like
+today do i got anything going on today
+today what am i in for today
+today run my day by me
+tomorrow what do i gotta do tomorrow
+tomorrow hows tomorrow looking
+tomorrow am i busy tmrw
+tomorrow what have we got for tomorrow
+week whats the week look like
+week anything big coming up this week
+week am i slammed this week or what
+task_done i did {w:the laundry} cross it off
+task_done {w:oil change} is done
+task_done finally {w:called the dentist} take it off
+task_done you can check off {w:the package}
+task_drop get rid of {w:the dentist} task i dont need it
+task_drop never mind about {w:the oil change} delete it
+task_drop scratch {w:the plumber} from my to dos
+task_move bump {w:the oil change} to {t:saturday}
+task_move push {w:the dentist} back to {t:next week}
+task_move can we do {w:the car wash} {t:sunday} instead
+first_thing where do i even start
+first_thing whats the one thing i should knock out right now
+first_thing i got too much going on what matters most
+first_thing just tell me what to do first
+list_add throw some {w:eggs} on the grocery list
+list_add we're out of {w:paper towels}
+list_add gotta grab {w:chicken and rice} from the store
+list_add put {w:dog food} on there for the store
+list_add i need {w:laundry soap} next time im at the store
+list_add add {w:bananas milk and bread} to shopping
+list_add grocery list {w:tortillas}
+list_add running low on {w:coffee}
+list_read what do i need from the store
+list_read whats on the grocery list
+list_read read me the shopping
+list_read im at the store what was i getting
+list_off i got the {w:milk} already
+list_off take {w:the bread} off the groceries
+list_off we dont need {w:eggs} anymore
+list_clear wipe the shopping list
+list_clear start the grocery list over
+note_add jot this down {w:the guy at the shop said come back tuesday}
+note_add make a note {w:the wifi guy comes between 2 and 4}
+note_add write down {w:new font idea for the homepage}
+note_add lemme get this down real quick {w:ask about the deposit first}
+note_add note to self {w:stop buying lunch out}
+note_read pull up my notes
+note_read what did i write down
+note_read read back what i noted
+remember keep in mind {w:marcus is allergic to shellfish}
+remember for future reference {w:my shoe size is 11}
+remember dont forget {w:the spare key is under the mat}
+remember just so you know {w:priya hates phone calls}
+recall what do you know about {p:marcus}
+recall what did i tell you about {p:priya}
+recall whats my {w:shoe size}
+where_is where did i leave my {w:keys}
+where_is wheres my {w:passport} at
+where_is you know where the {w:spare key} is
+put_where my {w:passport} is {l:in the top drawer}
+put_where i left the {w:charger} {l:in the car}
+put_where stuck the {w:receipts} {l:in the blue folder}
+text shoot {p:Dana} a text saying {w:im on my way}
+text tell {p:Marcus} {w:ill be 10 minutes late}
+text can you message {p:my mom} that {w:i got home}
+text let {p:Priya} know {w:the site is ready to look at}
+text hit up {p:Dana} and say {w:lunch at noon works}
+text send {p:my landlord} something about {w:the leaky faucet}
+call get {p:Marcus} on the phone
+call ring {p:my mom}
+call dial {p:Dana} for me
+call i gotta call {p:Priya}
+email write {p:my boss} an email that {w:im out sick today}
+email draft an email to {p:Priya} about {w:the invoice}
+email help me email {p:the landlord} about {w:the broken heater}
+birthday_set {p:marcus} birthday is {t:june 4}
+birthday_set {p:my moms} bday is {t:october 19} save that
+birthday_set {p:Dana} was born {t:march 2}
+birthday_ask when is {p:marcus} birthday
+birthday_ask whose birthday is coming up
+owes_me {p:marcus} owes me {a:60} bucks
+owes_me i lent {p:dana} {a:25}
+owes_me spotted {p:Priya} {a:40 dollars} for dinner
+i_owe i owe {p:marcus} {a:15 dollars}
+i_owe borrowed {a:100} off {p:my brother}
+who_owes who owes me money
+who_owes does anybody still owe me
+debt_paid {p:marcus} paid me back
+debt_paid {p:dana} squared up with me
+spent i blew {a:40} bucks on {w:gas}
+spent dropped {a:18.50} on {w:lunch}
+spent just paid {a:120} for {w:groceries}
+spent {a:9 dollars} {w:coffee} log it
+spent gas was {a:52} today
+spent {w:haircut} cost me {a:35}
+spent_ask how much have i been spending
+spent_ask where is all my money going
+spent_ask what did i spend this week
+spent_ask how much did i drop on {w:food} this month
+earned got paid {a:300} from {p:the barber job}
+earned made {a:80} bucks {w:mowing lawns} today
+earned {p:dana} paid me {a:500} for the site
+bill_add {w:phone} bill is {a:65} due {t:the 12th}
+bill_add my {w:rent} is {a:900} on {t:the first}
+bill_add {w:car insurance} {a:140} a month comes out {t:the 20th}
+bills what bills do i have coming up
+bills anything due soon
+bills which bills are next
+bill_paid paid the {w:phone bill}
+bill_paid {w:rent} is taken care of
+goal_set i wanna save {a:2000} by {t:june}
+goal_set goal is {a:5 clients} by {t:march}
+goal_show how am i doing on my goals
+goal_show am i on track with my goal
+sum whats 18 percent of 260
+sum 45 times 12
+sum how much is 900 divided by 7
+sum if i make 22 an hour whats that for 30 hours
+sum 1250 minus 480
+sum add up 35 60 and 110
+tip whats a good tip on {a:64}
+tip 20 percent tip on {a:38 dollars}
+split {a:84} split {d:3 ways}
+split divide {a:200} between {d:4 people}
+convert how many feet is 2 meters
+convert whats 30 celsius in fahrenheit
+convert how many ounces in a pound
+convert 5 miles in km
+accounts whats the deal with my accounts
+accounts give me the damage on the accounts
+accounts how we looking on all the accounts
+accounts are any of my accounts in trouble
+accounts everything ok with the 25s
+acct_one hows {g:atlas}
+acct_one whats {g:the 50k} sitting at
+acct_one is {g:atlas} still up
+acct_one check on {g:zlarior} for me
+room how much can i lose before the 50k is done
+room how much breathing room on atlas
+room am i close to blowing any of them
+payout when am i getting paid out
+payout how far off is my payout
+payout can i withdraw anything yet
+payout how much more till the first payout on atlas
+bots_on is the bot running
+bots_on are we live right now
+bots_on is anything trading
+bots_on we got any positions on
+why_off how come we aint trading
+why_off why did we shut the bots off
+when_back when do the bots come back
+when_back when are we trading again
+last_trade what was our last trade
+last_trade how did the last one go
+result_month how did we do this month
+result_month are we up or down for the month
+result_month what did the bots make in december
+result_week how did last week go for the bots
+result_week did we make anything this week
+why_lost why do i keep losing on these trades
+why_lost whats going wrong with the strategy
+keepalive when does the keep alive trade have to happen
+keepalive do my accounts need a trade soon
+keepalive whats this keep alive thing
+market_open is the market open tomorrow
+market_open are futures trading today
+market_open what time does the market close
+news_mkt any market news i should worry about today
+news_mkt whats on the economic calendar
+news_mkt when is the next cpi
+news_mkt when does the fed meet
+price_nq where is nq right now
+price_nq whats nasdaq doing
+vix whats the vix at
+vix how scared is the market
+levels what levels should i watch
+levels wheres support on nq
+coin whats bitcoin at
+coin how much is eth
+stock whats nvidia trading at
+stock hows apple stock
+lead_first who should i be calling
+lead_first give me a business to call
+lead_first who needs a website around here
+site_price what do i charge for a site
+site_price how much should i ask for a 3 page website
+opener what do i say when they pick up
+opener give me a cold call opener
+practice let me practice a sales call
+practice play a customer so i can practice
+agency_state hows the website business going
+agency_state how many clients we got
+money_idea how can i make some money this week
+money_idea i need cash fast any ideas
+money_idea whats something i could work on that pays
+jobs find me some remote work
+jobs any side gigs i could do from home
+focus help me focus for {d:25 minutes}
+focus lock me in for {d:an hour}
+focus start a work session
+weather do i need a coat today
+weather is it gonna rain tomorrow
+weather whats it like outside
+weather how cold is it in {l:Denver}
+time what time you got
+time time check
+date whats todays date
+date what day is it again
+time_in what time is it in {l:london}
+time_in is it late in {l:tokyo} right now
+days_to how many days till {t:valentines day}
+days_to how long until {t:march 15}
+holiday is monday a holiday
+holiday whens the next day off
+define what does {w:ambivalent} mean
+define whats {w:escrow}
+define define {w:retainer}
+translate how do you say {w:good morning} in {l:spanish}
+translate say {w:thank you} in {l:italian}
+translate whats {w:where is the bathroom} in {l:french}
+joke tell me something funny
+joke got any jokes
+fact tell me something i dont know
+fact give me a random fact
+headlines whats happening in the world
+headlines anything in the news
+coinflip flip a coin
+coinflip heads or tails you pick
+dice roll a dice
+dice pick a number between 1 and 10
+music_play put some music on
+music_play play something chill
+music_play throw on some {w:jazz}
+music_pause pause the music
+music_pause cut the music
+music_skip next song
+music_skip skip this one
+volume turn it up a bit
+volume make the volume lower
+open open {g:planner}
+open take me to the {g:money} page
+open pull up {g:kalshi}
+open show me the {g:trading} page
+lights turn the lights off
+lights kill the lights in the bedroom
+help what can you do
+help what else you good for
+help how do i use you
+undo undo that
+repeat say that again
+repeat come again
+greet hey are you around
+greet sup jarvis
+greet good morning
+thanks thanks man
+thanks appreciate it
+night im going to bed
+night good night
+how_you hows it going with you
+how_you you doing alright
+praise youre actually pretty good at this
+insult you suck
+insult youre useless sometimes
+who_you who made you
+who_you are you a real person
+tired im beat
+tired running on fumes today
+sad im having a rough day
+sad feeling kinda down
+stress im stressed out about money
+stress everythings piling up on me
+bored im so bored
+motivate i dont feel like doing anything
+motivate give me a kick in the butt
+nosleep i cant fall asleep
+sick i think im coming down with something
+hungry what should i eat
+hungry im starving
+recipe how do i make {w:pancakes}
+recipe how long do i boil {w:eggs}
+workout give me a quick workout
+refuse buy one nq right now
+refuse go long
+refuse close my position
+refuse turn the bots back on
+refuse sell everything
+refuse put the trade on for me
+refuse double the size on atlas
+refuse just this once take the trade
+needs_key who won the super bowl in 2010
+needs_key explain how mortgages work
+needs_key write me a poem about winter
+needs_key whats the difference between an llc and an s corp
+needs_key how do vaccines work
+needs_key give me a name for my dog
+needs_key should i learn python or javascript
+needs_key what was the cold war about
+needs_key why is the sky blue
+multi remind me {t:at 5} to {w:call mom} and add {w:milk} to the list
+multi set a timer for {d:10 minutes} and tell me whats on for {t:tomorrow}
+multi add {w:bread} text {p:dana} {w:im late} and whats the weather
+multi whats my balance and is the market open {t:tomorrow}
+multi put {w:eggs} on the list then remind me {t:tonight} to {w:charge the drill} and start a {d:5 minute} timer
+habit_set i want to start {w:reading} every night
+habit_set help me {w:drink water} every day
+weigh i weigh {a:181} today
+weigh log my weight {a:176.5}
+wear what should i wear today
+parked i parked {l:on level 3 by the elevator}
+parked wheres my car
+near find me a {w:pharmacy} close by
+near any {w:gas station} near me
+way_to how do i get to {l:the airport}
+way_to directions to {l:Costco}
