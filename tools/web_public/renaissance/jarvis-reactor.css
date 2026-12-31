@@ -120,7 +120,7 @@ html[data-look="reactor"][data-jm="think"] .jvh #ansq { font: 600 26px/1.16 var(
 .answer:not([data-busy="1"]) .jwork { display: none; }
 
 /* a hologram stands there: the words get a little less room and no line of their own over them */
-.jvh .answer, .jvh .mon { z-index: 1; } .jshow[hidden] { display: none; } .jshow > .rm-ic { position: fixed; z-index: 1; left: calc(var(--hx, 100vw) - 42px); top: calc(var(--hy, 0px) - 12px); opacity: calc(1 - var(--dim) * 3); pointer-events: auto; color: rgb(var(--x8)) !important; } .jshow > .rm-ic[hidden] { display: none !important; }
+.jvh .answer, .jvh .mon { z-index: 1; } .jshow[hidden] { display: none; } .jshow > .rm-ic { position: fixed; z-index: 1; left: calc(var(--hx, 100vw) - 42px); top: calc(var(--hy, 0px) - 12px); opacity: calc(1 - var(--dim) * 3); pointer-events: auto; color: rgb(var(--x8)) !important; } .jshow > .rm-ic[hidden] { display: none !important; } .jshow > #jshowI { left: calc(var(--hx, 100vw) - 88px); } .jshow > #jshowO { left: calc(var(--hx, 100vw) - 134px); }
 .jshelf { position: fixed; z-index: 1; right: 14px; top: calc(var(--head) + 6px); display: grid; gap: 8px; opacity: calc(1 - var(--dim) * 3); } html[data-look="reactor"] .hs .jshelf button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: rgb(var(--x2)); box-shadow: inset 0 0 0 1px rgba(var(--x1), .55), inset 0 0 14px rgba(var(--x4), .5); pointer-events: auto; animation: jwin .3s cubic-bezier(.2, .8, .2, 1) both; } .jshelf button:active { color: #FFF; }
 @media (max-width: 1020px) and (orientation: portrait) { .jshelf { display: flex; } }
 html[data-jm="show"] #jsay, html[data-jm="show"] .rm-first { display: none; } html[data-jm="show"][data-talk] #jsay { display: none; }
@@ -179,3 +179,24 @@ html[data-look="reactor"] .rm[data-holo="1"] ~ .hs .answer .jobj:not(:has(input,
 .jvh .rm-line[role="button"] { pointer-events: auto; cursor: pointer; touch-action: manipulation; } .jvh .rm-line[role="button"]:focus-visible { outline: 2px solid rgb(var(--x6)); outline-offset: 6px; border-radius: 6px; } html[data-look="reactor"][data-hs="jarvis"] .jvh[data-why="1"] #jsay .rm-sub { -webkit-line-clamp: 8; color: #FFF; }
 /* a phone on its side: the pictures before this one wait beside the back arrow, clear of the save mark */
 @media (orientation: landscape) and (max-height: 500px) { .jshelf { left: calc(env(safe-area-inset-left, 0px) + 64px); right: auto; top: calc(env(safe-area-inset-top, 0px) + 4px); z-index: 6; display: flex; } }
+
+/* SUIT UP (jarvis-suit.js): everything but the reactor steps out of the light, a live talk keeps its words and its buttons */
+.rm > .rx-suit { position: absolute; z-index: 6; inset: 0; width: 100%; height: 100%; opacity: 1 !important; pointer-events: none; }
+html[data-suit] :is(.rm-top, .rx-hud, .rm-dock, .jedge, .jshow, .rm-desk, nav.tabbar, .rm-shade, .answer, .mon) { opacity: 0 !important; pointer-events: none; transition: opacity .16s linear; }
+html[data-suit="out"] :is(.rm-top, .rx-hud, .rm-dock, .jedge, .jshow, .rm-desk, nav.tabbar, .rm-shade, .answer, .mon) { opacity: 1 !important; transition: opacity .42s linear; }
+html[data-suit][data-jt] .rm-dock { opacity: 1 !important; pointer-events: auto; } html[data-suit][data-jt] .rm-dock > :not(.jlt) { opacity: 0; }
+
+/* THE WAR ROOM (jarvis-scenes.js): a wide screen, his parts as holograms in a half circle round the core. The flat screens rest meanwhile */
+.rm > .rx-holo.rx-war { z-index: 4; transition: opacity .3s linear; } html[data-war] .rx-walls { opacity: 0 !important; visibility: hidden; } html[data-war][data-jm="home"] .rm > .rx-holo.rx-war { pointer-events: auto !important; } html:not([data-jm="home"]) .rm > .rx-holo.rx-war { opacity: 0 !important; pointer-events: none !important; }
+html[data-suit] .rm > .rx-holo.rx-war { opacity: 0 !important; } html[data-war] #jwarX { display: inline-flex; } #jwarX { display: none; position: fixed; z-index: 7; right: 26px; top: calc(var(--head, 60px) + 4px); min-height: 44px; padding: 0 18px; align-items: center; border-radius: 22px; font: 600 17px/1 var(--rx-fb); color: rgb(var(--x16)); background: rgba(var(--x5), .9); box-shadow: inset 0 0 0 1px rgba(var(--x1), .45); } html:not([data-jm="home"]) #jwarX, html[data-calm] #jwarX, html[data-suit] #jwarX { display: none; }
+
+html[data-war][data-jm="home"] #first > :is(.sugg, #unfold) { display: none; }      /* the middle is narrow here, and his numbers already stand left and right */
+
+/* THE CALM VIEW: the reactor, the hour, the next thing. For an iPad on a stand or a phone on its side; a tap leaves it */
+html[data-calm] :is(.rm-top, .rx-hud, .rm-dock, .jedge, .jshow, .rm-desk, nav.tabbar, .rm-shade, .answer, .mon, .jtalk, .rx-orbit, .rx-walls, .rx-war) { opacity: 0 !important; visibility: hidden; pointer-events: none !important; } html[data-calm], html[data-calm] body { overflow: hidden; }
+.jcalm { position: fixed; z-index: 90; inset: 0; display: grid; align-content: end; justify-items: center; gap: 6px; padding: 24px 24px max(9svh, env(safe-area-inset-bottom)); text-align: center; color: #FFF; cursor: pointer; background: transparent; border: 0; width: 100%; -webkit-tap-highlight-color: transparent; } .jcalm[hidden] { display: none; } .jcalm:focus { outline: none; } .jcalm:focus-visible .jc-l { text-decoration: underline; text-underline-offset: 6px; }
+.jc-t { font: 500 clamp(92px, 21vmin, 210px)/.92 var(--rx-fb); letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .jc-d { font: 500 clamp(19px, 3.1vmin, 32px)/1.25 var(--rx-fb); color: rgb(var(--x2)); } .jc-l { margin-top: 1.4vmin; max-width: 24em; font: 500 clamp(20px, 3.4vmin, 36px)/1.28 var(--rx-fb); color: #E9E0FB; text-wrap: balance; overflow-wrap: anywhere; } .jc-l:empty { display: none; } .jc-l[data-warn="1"] { color: #FF8FA3; }
+@media (orientation: landscape) and (max-height: 600px) { .jcalm { align-content: center; justify-items: start; text-align: left; padding: 16px max(28px, env(safe-area-inset-right)) 16px 52vw; } .jc-t { font-size: clamp(72px, 27vh, 130px); } .jc-l { font-size: clamp(18px, 5.4vh, 26px); } }
+@media (orientation: landscape) and (min-height: 601px) { .jcalm { padding-bottom: 7svh; } .jc-t { font-size: clamp(90px, 17vh, 180px); } }
+.jcalm::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #000; opacity: 0; transition: opacity 2s linear; } html[data-calm="night"] .jcalm::before { opacity: .62; } html[data-calm="night"] .jcalm > * { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .jcalm::before { transition: none; } }
