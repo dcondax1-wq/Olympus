@@ -314,7 +314,8 @@
   }
   /* spoken = asked by voice (the mic) or by a Siri shortcut (?ask=): the answer is also read aloud, unless the speaker is off.
      brief = the "Brief me" chip (the brain's morning briefing) */
-  function show(q, kind, spoken, brief, turn) {   /* turn = the open line (jarvis-ask.js): it gets the reply and says it itself */
+  function touched() { var u = navigator.userActivation; return !!(u && u.isActive); }
+  function show(q, kind, spoken, brief, turn) {   if (!spoken && !turn && touched() && speakOn()) { prime(); spoken = 2; }   /* owner 12-31 "isn't talking": typed or tapped by his own hand = answered out loud too (2), what the page asks by itself stays silent */   /* turn = the open line (jarvis-ask.js): it gets the reply and says it itself */
     if (window.JHOME) { if (/^(brief me|give me (my|the) brief(ing)?|morning brief(ing)?)[.!]?$/i.test(String(q).trim())) { window.JHOME.brief(); return; } window.JHOME.stop(); }
     var hand = window.JHOLO && window.JHOLO.hear(q);   /* "show me that again", "put that aside", "side by side", "turn it": what stands in light, no question */
     if (hand) { if (window.__jhud && window.__jhud.state !== "idle") window.__jhud.setState("idle"); if (spoken) say(hand); if (turn) turn({ text: hand }); return; }
@@ -327,7 +328,7 @@
     tell("ask", q); box.dataset.empty = "0"; $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null);
     if (!J && !E) { var a0 = old(q, kind || route(q)); if (a0) remember(q, a0); if (spoken && a0) say(a0); done(); return; }
     box.dataset.busy = "1"; put("Thinking…"); if (window.__jhud) window.__jhud.setState("thinking");
-    var X = window.JASK, op = X ? X.begin(q) : {}; op.voice = !!spoken; op.onWords = function (d) { if (my === seq && box.dataset.busy === "1" && d && d.text) put(d.text); };
+    var X = window.JASK, op = X ? X.begin(q) : {}; op.voice = !!spoken && spoken !== 2; op.onWords = function (d) { if (my === seq && box.dataset.busy === "1" && d && d.text) put(d.text); };
     var p = J ? (brief ? J.briefing() : J.ask(q, op)) : E.ask(q);
     p.then(function (r) {
       if (my !== seq) { if (turn) turn({ text: "" }); return; }

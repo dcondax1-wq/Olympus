@@ -166,7 +166,8 @@ export function context() {
     ctx = safe(() => new AC(), null); if (!ctx) return null;
     out = ctx.createDynamicsCompressor(); out.threshold.value = -22; out.ratio.value = 2.5; out.attack.value = 0.004; out.release.value = 0.18; ears = ctx.createAnalyser(); ears.fftSize = 1024; buf = new Float32Array(1024);
     gain = ctx.createGain(); gain.gain.value = 0.625 * settings().vol; out.connect(gain);
-    const round = ctx.createWaveShaper(), cv = new Float32Array(4097); for (let i = 0; i < cv.length; i++) { const x = (i / 2048 - 1) * 2, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.8 ? a : 0.8 + 0.19 * Math.tanh((a - 0.8) / 0.19)); } round.curve = cv; gain.connect(round); round.connect(ears);          // "louder" bends the peaks softly, it never crackles; at his normal loudness nothing changes ears.connect(ctx.destination); route();
+    const round = ctx.createWaveShaper(), cv = new Float32Array(4097); for (let i = 0; i < cv.length; i++) { const x = (i / 2048 - 1) * 2, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.8 ? a : 0.8 + 0.19 * Math.tanh((a - 0.8) / 0.19)); } round.curve = cv; gain.connect(round); round.connect(ears);          // "louder" bends the peaks softly, it never crackles; at his normal loudness nothing changes
+    ears.connect(ctx.destination); route();          // THE SPEAKER. Its own line: on 12-31 it stood behind the comment above and he was mute from noon to evening (tests/test_say_heard.cjs listens here)
   }
   return ctx;
 }

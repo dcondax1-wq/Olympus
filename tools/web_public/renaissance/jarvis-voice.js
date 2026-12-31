@@ -64,7 +64,7 @@ const load = el('p', 'vhint vload'); load.hidden = true; load.setAttribute('aria
 addEventListener('jarvis:voice-load', (e) => { const t = e.detail.line; load.textContent = t; if (load.hidden !== !t) { load.hidden = !t; dispatchEvent(new Event('resize')); } });
 const begin = () => { const go = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => { if (V.isOn()) V.ready(); }); Promise.race([window.JREADY && window.JREADY.ready, new Promise((ok) => setTimeout(ok, 5000))]).then(go, go); };      // his own numbers first, then the 2.5 MB of voice
  if (D.readyState === 'complete') begin(); else addEventListener('load', begin);
-addEventListener('pointerdown', () => { if (V.isOn()) V.unlock(); }, { once: true, capture: true, passive: true });
+{ const on = ['pointerdown', 'touchend', 'click', 'keydown'], wake = () => { if (V.isOn()) V.unlock(); setTimeout(() => { if (V.stats().ctx === 'running') on.forEach((k) => removeEventListener(k, wake, true)); }, 300); }; on.forEach((k) => addEventListener(k, wake, { capture: true, passive: true })); }          // an iPhone counts the end of a touch, not its start: it goes on until the sound is really open
 addEventListener('jarvis:speaker', (e) => note(e.detail.line)); addEventListener('jarvis:mic', (e) => { if (e.detail.line) note(e.detail.line); });
 
 /* ------------------------------------------------------------------ the meter: a real microphone or nothing */
