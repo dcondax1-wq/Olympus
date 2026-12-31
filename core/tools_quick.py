@@ -45,9 +45,19 @@ def bill_split(ctx, amount, people=0, tip=None):
 
 
 # ------------------------------------------------------------------ the news (facts, words, rates and holidays: core/tools_world.py)
+HIS = re.compile(r"\b(?:the|that|this) (?:(?:rent|landlord|landlady|roommate|dentist|therap\w+|diagnos\w+|prescription|mortgage|passport|lawyer|insurance|paycheck|pay ?check|salary|invoice)\b|(?:doctor|bank|lease|loan|debt|bill)\b(?! of)|(?:\w+ ){1,2}bill\b(?! of)|(?:spare|garage|gate|door|house|home|car|office|alarm|safe|locker|building|front door|back door|wi-?fi) (?:keys?|codes?|word|pin|combination|password)\b)|\b(?!what|who|where|when|how|it|that|there|here|today|let)\w+['’]s? (?:\w+ )?(?:birthday|number|phone|address|e-?mail|bill|rent|code|keys?|password|salary|invoice|appointment)\b|\bwhat (?:bills?|debts?|appointments?|clients?|leads?) do\b|\bthe (?:thing|stuff|one)s? (?:that )?\w+ (?:wanted|said|asked|told|needed|gave|sent|owes?)\b|^\W*who(?:['’]?s| is) \w+\W*$", re.I)
+PLAIN = set("the my our his her their your its i he she it we you they this that these those a an and or but if when where while on in at for to of from by with as is was are were be not no yes do does did has have had will would can could should every each all some any one two three always never usually remember note call text email buy pay send ask tell finish make get take street road avenue lane drive inc llc ltd co company jarvis olympus mr mrs ms dr monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december".split())
+def mine():
+    """the names in what he told me: people and firms he saved, and every name in his memories, tasks, dates and notes (words in small letters, without 's)"""
+    N = {w for k in ("contact", "company", "lead") for c in store.find(k, limit=5000) for w in re.findall(r"[^\W\d_][\w-]{2,}", f"{c.get('name') or ''} {c.get('company') or ''}")[:5]}
+    for r in [*store.find("memory", limit=3000), *(x for k in ("note", "diary") for x in store.find(k, limit=1000) if len(x.get("text") or "") < 600 and not x.get("rows"))]: N |= set(re.findall(r"\b[A-Z][\w-]{2,}", re.sub(r"['’]s\b", "", " ".join(str(r.get(k) or "") for k in ("subject", "about", "text", "say", "title")))))
+    for k in ("task", "event", "reminder"):
+        for r in store.find(k, limit=2000):
+            for m in re.findall(r"\b(?:with|for|to|call|text|e-?mail|see|meet|from|ask|tell|pay|owes?|visit|and)\s+([A-Z][\w-]{2,}(?:\s+[A-Z][\w-]{2,})?)", re.sub(r"['’]s\b", "", f"{r.get('title') or ''} {r.get('text') or ''}"[:4000]), re.I): N |= {w for w in m.split() if w[0].isupper()}
+    return {w.lower() for w in N} - PLAIN
 def private(q):
-    """does it name somebody or something of his? Then the question stays here"""
-    W = set(re.findall(r"[a-z'’-]{3,}", re.sub(r"['’]s\b", "", q.lower()))); return bool(re.search(r"\b(?:my|mine|our|ours|me|we)\b", q, re.I) or brain.PRIVATE.search(q)) or any(w.lower() in W for c in store.find("contact", scope="real", limit=5000) for w in (c.get("name") or "").split()[:2] if len(w) > 2)
+    """does it name somebody or something of his? Then the question stays here, and goes to no page on the internet"""
+    return bool(re.search(r"\b(?:my|mine|our|ours|me|we)\b", re.sub(r"\b(?:tell|give|show|teach) me\b", "", q, flags=re.I), re.I) or brain.PRIVATE.search(q) or HIS.search(q)) or bool(set(re.findall(r"[^\W\d_][\w-]{2,}", re.sub(r"['’]s\b", "", q.lower()))) & mine())
 @tool("headlines", "What people in tech read right now, with links", RS, "read", {"about": T})
 def headlines(ctx, about=""):
     a = re.sub(r"^(?:the|about|on) ", "", about.strip(), flags=re.I)

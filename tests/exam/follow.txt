@@ -1,0 +1,177 @@
+== f1
+whats on tomorrow || dentist|preview
+move the first one to friday || fri|jan 1 && moved|changed|ok|yes or no
+and the other one too || fri|jan 1|which|preview|maya
+so whats tomorrow now || nothing|clear|free|empty || moved.*tomorrow
+== f2
+add a task paint the fence saturday || fence && sat|jan 2
+make it sunday || sun|jan 3
+add the price of paint 45 to that || 45
+whats the task say now || fence && 45|sun|jan 3
+delete it || removed|deleted|gone|yes or no|off your list
+is it gone || yes|gone|not|no\b
+== f3
+i owe Theo 20 || theo && 20
+actually 25 || 25
+who was that again || theo
+ok i paid him || paid|cleared|done|settled|zero
+== f4
+how many tasks do i have || \d|one|two|three|four|five
+which of those is oldest || dentist|preview|task|same|added
+skip it whats next || preview|dentist|task|next|nothing
+done with that one || done|complete|checked|marked|which
+== f5
+remind me to call Nora at 6 || nora && 6
+and Theo || theo && 6|when|time
+no 7 for him || 7 && theo
+so list them || nora && theo
+cancel the first || cancel|removed|off && nora
+whats left || theo
+== f6
+whats 15 times 12 || 180
+and 30 of them || 5,?400
+half || 2,?700
+in words || two thousand seven hundred
+== f7
+start a list called hardware: screws, glue || screws && glue
+add one more, sandpaper || sandpaper
+how many now || 3|three|4|four|5|five
+read them || screws && glue && sandpaper
+the second one i already have || glue|removed|off|checked
+== f8
+write a text to Nora happy birthday || nora && happy birthday
+make it funnier || .{15} || couldn't|did not catch
+in spanish || feliz|@key
+ok just the first version || happy birthday
+== f9
+what did maya want || green|navy|preview
+when is it due || tomorrow|fri|3|three|jan
+can you push it a day || sat|jan 2|moved|yes or no|day
+why did i say that color || green|navy|don't know|told|you said
+== f10
+time in london || \d
+paris? || paris && \d
+whats the difference with here || [56] ?h|five|six
+== f11
+i need to make 300 this week || 300|client|call|site|week|goal
+how || call|client|site|sell|text|list
+the first one, how exactly || call|text|say|list|step|1
+ok remind me to do that tomorrow at 10 || 10 && call|text|client|list|site|300|remind
+== f12
+my back hurts || sorry|stretch|rest|doctor|walk|heat|hope
+remind me to stretch every 2 hours || stretch && 2
+thats too much, 3 || \b3\b|three
+ok stop that tomorrow || stop|off|removed|until|tomorrow|cancel
+== f13
+read my notes || note|nothing|blue|memory|none
+just the last one || note|nothing|blue|vet|passport|plate
+delete it || yes or no|sure|deleted|removed|which|off your list
+no || kept|ok|not|stays
+== f14
+is maya paid up || don't|no\b|nothing|not|owe
+how much should she pay || \$|don't know|not set|price
+make her an invoice for that || maya && invoice|amount|how much|\$
+250 || 250
+== f15
+whats on my grocery list || grocer|empty|nothing|milk|eggs|coffee
+add tortillas || tortillas
+and what goes with that || salsa|cheese|beans|chicken|meat|@key
+add those || added|salsa|cheese|which|beans
+== f16
+call me in 5 || timer|remind|5|can't call|notif
+make it 15 || 15
+what was that for || call|you didn't|nothing|reminder|timer
+== f17
+whats my rent || 900|don't|not
+and if it goes up 5 percent || 945
+per year || 11,?340
+== f18
+good night, anything for tomorrow || tomorrow|dentist|preview|nothing
+ok wake me before the first one || \d && wake|alarm|remind|set
+== g1
+whats my day || dentist|preview|task|nothing
+why that order || time|due|first|date|because|overdue
+ok swap it || which|moved|what|time|swap|ok
+== g2
+i need milk eggs and to call Theo, sort that out || milk && eggs && theo
+where did the milk go || grocer
+and theo || task|call
+== g3
+whats 1200 minus 900 || 300
+put that in savings || 300
+whats in savings || 300
+== g4
+add dentist forms to my list || form
+which list || task|grocer|todo|to.do
+move it to tasks || form && task|moved|already
+== g5
+whats the weather doing || weather|internet|where|town|city|signal|°
+ok then whats on my calendar instead || dentist|preview|calendar|tomorrow|nothing|clear
+== g6
+set up my morning, 7 alarm, 7 15 meds, 8 leave || 7 && 15 && 8
+what was the second one || med|7:15
+make it 7 30 || 7:30
+== g7
+write a note to maya about the colors || maya && green|navy|color|draft
+use the one she likes || green|navy
+dont guess, which did i say last || navy|green
+== g8
+how much is Pellwick paying || 400|\$|don't|not
+and Luna || 350|375|luna
+together || 7\d\d
+== g9
+what do i owe people || jules|30|theo|nothing|nobody
+pay jules || not sent|can't|cannot|yourself|mark|yes or no|paid|won't|yours alone|^no\b
+i did pay him || paid|cleared|done|settled|marked
+so now || nothing|nobody|no one|0|theo|don't
+== g10
+make a list of things for the move: boxes tape dolly || boxes && tape && dolly
+whats the move list again || boxes && dolly
+when is the move || don't|not|no\b|when
+its feb 6 || feb|6
+how long do i have || \d+ ?(days|weeks)|\d
+== g11
+whats on my calendar friday || fri|nothing|dentist|preview|free
+add brunch then at 11 || brunch && 11
+who with || don't|not|you didn't|say|who
+with nora || nora
+read it back || brunch && nora && 11
+== g12
+tell me about atlas || atlas && \$
+is it better than the other one || atlas|zlarior|\$
+~mind which would you keep || keep|atlas|depends|both|@key
+== g13
+add a task water the plants and remind me at 7 || plants && 7
+thats for tomorrow not today || tomorrow|fri|moved|jan 1
+== g14
+i cant remember if i locked the car || don't know|can't|check|not sure|sorry
+remind me to check in 10 || check && 10
+== g15
+ok recap everything i added tonight || added|task|list|nothing|boxes|brunch|plants
+remove the last one || removed|deleted|which|yes or no|off
+== g16
+translate where is the bathroom to spanish || baño|bano|donde|@key
+and french || toilettes|salle|@key
+== g17
+how much water have i had || glass|\d|none|0|track
+log two || 2|two|logged|counted
+total now || \d
+== g18
+help me decide: gym now or after dinner || now|after|dinner|either|free|which
+just pick || now|after|go
+== g19
+whats left before i can sleep || task|nothing|left|done|sleep
+do the dentist one tomorrow obviously || yes|already|tomorrow|9|moved
+== g20
+start a note for the Pellwick call || pellwick && note|what|go ahead|started
+they open at 7 and close at 2 || 7|2
+and no weekends || weekend
+read the note || 7 && 2 && weekend
+== g21
+remind me friday to invoice pellwick || pellwick && fri
+for 400 || 400
+read me that reminder || pellwick && 400
+== g22
+put soccer on sunday at 10 || soccer && sun|jan 3 && 10
+is that this sunday || yes|jan 3
+who else is on sunday || nothing|no one|soccer|only|don't

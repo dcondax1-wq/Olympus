@@ -677,7 +677,14 @@ export function createBrain(opts) {
   // the tools (tools.js, optional): function calling for smart mode, and the no-key answers (weather, Wikipedia, units ...)
   const tools = isObj(o.tools) && typeof o.tools.run === 'function' ? o.tools : null;
   // the free look-ups (Wikipedia, DuckDuckGo ...) send his words out as typed: never a question with an address, a number or a password in it
-  const webLocal = async (raw, q, env, op) => (redact(raw).what.length ? null : tools.local(raw, q, env, op));
+  // and never one about his own people and matters (the Breakers, 2026-12-31): "who is", "what is" ask the engine first, which knows the names he told it. No answer from it = it stays here. "look up ..." is his own order and goes
+  const HIS = /\b(?:the|that|this) (?:rent|landlord|landlady|doctor|dentist|therap\w+|diagnos\w+|prescription|mortgage|passport|lawyer|insurance|pay ?check|salary|invoice|(?:\w+ ){0,2}bill|bank)\b(?! of)|['\u2019]s? (?:\w+ )?(?:birthday|number|phone|address|e-?mail|bill|rent|code|keys?|password|salary|invoice|appointment)\b|\bthe (?:thing|stuff|one)s? (?:that )?\w+ (?:wanted|said|asked|told|needed|gave|sent|owes?)\b|^\W*who(?:['\u2019]?s| is) \w+\W*$/i;             // a first name alone is somebody he knows, "who was Napoleon" is not
+  const own = async (raw) => {
+    if (HIS.test(raw)) return true; if (typeof window === 'undefined') return false;
+    const O = window.OS; if (!O || typeof O.get !== 'function') return /^\W*(?:who(?:['\u2019]?s| is| are)|where(?:['\u2019]?s| is)|(?:tell me )?about)\b/i.test(raw);
+    try { const d = await Promise.race([O.get('own?q=' + encodeURIComponent(raw)), new Promise((k) => setTimeout(k, 6000, null))]); return !(d && d.own === false); } catch (_) { return true; }
+  };
+  const webLocal = async (raw, q, env, op) => (redact(raw).what.length || (op && op.late && await own(raw)) ? null : tools.local(raw, q, env, op));
   // the modes (modes.js, optional, 2026-11-03): Trading / Research / Business / Life / Auto, and "think for me"
   const modes = isObj(o.modes) && typeof o.modes.think === 'function' ? o.modes : null;
   // the bots (bots.js, optional, 2026-11-04): Jarvis x the two live bots. answer() = armed / did we trade today / yesterday / the game

@@ -1,0 +1,163 @@
+== morning
+ok what do i got today || dentist|preview|task|today|nothing|clear|free|calendar
+anything i gotta do before noon || dentist|preview|task|noon|nothing|clear|free|before
+whats the first thing || dentist|preview|first|task|nothing|keep.?alive|\b\d
+and the last one || last|later|preview|dentist|nothing|\b\d || after what
+== tmrw
+what about tmrw || tomorrow|fri|dentist|preview|maya|nothing|clear
+am i busy || busy|free|clear|nothing|\d|yes|no\b
+== slur
+waht day is it || thu|fri|sat|sun|mon|tue|wed
+whats the date tomorow || fri|jan|1\b|sat|\d
+how many days till monday || \b[1-7]\b|one|two|three|four|five|six|tomorrow|today
+== time
+time? || \d{1,2}:\d\d
+what time is it in london rn || london && \d{1,2}(:\d\d)?
+and tokyo || tokyo && \d
+so is it too late to text someone in tokyo || tokyo|late|night|morning|\d
+== remind1
+remind me to take the trash out at 9 tonight || trash && 9|nine|tonight
+actually make that 8 || \b8\b|eight && trash|moved|changed|now
+whats it set for again || \b8\b|eight
+== remind2
+yo remind me in like 20 min to move the car || car && 20|minute|\d:\d\d
+how long left on that || \d+ ?min|\d:\d\d|seconds
+cancel it || cancel|removed|off|stopped|gone|dropped|deleted
+== remind3
+dont let me forget the rent on friday || rent && fri|jan
+when did i say || fri|jan
+== remind4
+remind me tomorrow morning to email Theo about the logo || theo && tomorrow|fri|jan|morning
+and one for Rosa too, same time || rosa && @ok
+== gym
+put gym at 6 tomorrow || gym && 6|six
+move it to 7 || \b7\b|seven
+nvm take it off || removed|off|deleted|cancel|dropped|gone|undid|taken
+== sched
+do i have anything on saturday || sat|nothing|clear|free|\d
+what about next week || week|nothing|clear|mon|tue|\d
+is friday open || fri && open|free|clear|busy|nothing|yes|\d
+== plan
+plan my day im cooked || dentist|preview|first|then|task|nothing|1\.|free || buy|sell
+that's too much just give me one thing || dentist|preview|first|start|task|nothing
+ok what after || next|then|after|preview|dentist|nothing
+== overdue
+what did i miss || miss|overdue|late|nothing|task|all|caught|since|matter
+anything overdue || overdue|late|nothing|none|no\b|task
+push all of it to tomorrow || tomorrow|fri|moved|nothing|yes or no
+== wake
+wake me up at 7 15 || 7:15|seven fifteen|alarm|7 15
+is my alarm on || alarm|7:15|yes|no\b
+== sleep
+i gotta be up at 5 30 how much sleep do i get if i go now || \d+ ?(h|hour)|\d+:\d\d
+ugh set it for 6 instead || \b6\b|six
+== end
+what did i actually get done today || done|finish|complete|nothing|today
+what rolls over || tomorrow|left|open|still|nothing|dentist|preview|task
+night || night|sleep|rest|tomorrow
+== morningbrief
+morning || morning|today|sir|dentist|task
+give me the rundown || today|task|dentist|preview|nothing|calendar
+skip the money part || .{3} || \$\d
+== weather
+do i need a jacket || weather|rain|cold|°|degrees|internet|signal|where|town|city
+is it gonna rain tmrw || rain|weather|internet|signal|where|town|city|%
+== focus
+timer 25 minutes || 25 && timer|min|started|set
+how much is left || \d
+pause it || paus|stopped|held
+start it again || resum|start|going|\d
+kill the timer || cancel|stopped|off|gone|removed
+== countdown
+how long till midnight || \d+ ?(h|hour|m)|\d:\d\d
+how many days left in the year || 0|1|one|none|last day|today|tonight|day
+what day is january 4th || mon
+and the 8th || fri
+== appt
+i got a haircut at 4 on tuesday put that in || haircut && tue|jan && 4|four
+when is my haircut || tue|jan|4
+change it to wednesday same time || wed|jan 6
+so when is it now || wed|jan 6
+== chores
+remind me every sunday to do laundry || laundry && sunday|every|week
+what repeats || laundry|repeat|every|nothing
+stop the laundry one || stop|removed|cancel|off|gone|deleted
+== half
+tmrw morning.. dentist what time || 9|nine
+uh and maya thing || 3|three|preview
+which ones first || dentist|9|nine
+== spanish
+que tengo mañana || tomorrow|mañana|dentist|preview|maya
+remind me mañana a las 10 to buy leche || leche|milk && 10|ten
+== lunch
+block lunch from 12 to 1 tomorrow || lunch && 12|noon
+am i free at 12 30 tomorrow || no\b|lunch|busy|not
+and at 2 || yes|free|clear|nothing|open
+== errands
+i need to hit the bank and the post office and grab dog food, remind me at 5 || bank && post && dog && 5|five
+how many errands is that || 3|three
+== late
+im gonna be 15 minutes late to the dentist what do i say || draft|text|running|late|sorry
+send it || not sent|yourself|can't|cannot|won't|copy|press|never send|you press send|nothing leaves
+== week
+whats my week look like || week|mon|tue|fri|task|nothing|dentist
+any day totally open || mon|tue|wed|thu|fri|sat|sun|free|open
+== done1
+i finished the dentist call || done|nice|checked|marked|complete|good
+is it still on there || no\b|done|gone|not|complete
+== birthday
+my cousin Benny's birthday is march 12 remember that || benny && march|12
+when is it again || march|12
+how many days away || \d+ ?days|\d+
+== d_tired
+brain is mush whats left today || task|dentist|preview|nothing|left
+any of that can wait || wait|later|tomorrow|preview|dentist|yes|no\b|which
+ok push that one || moved|tomorrow|yes or no|which
+== d_cram
+dentist tmrw at 9, how early should i leave if its 25 min away || 8:\d\d|8 ?35|before
+remind me then || 8:\d\d|remind
+== d_meet
+meeting w priya thurs 2pm add it || priya && thu|jan|2
+where is it || don't|no\b|not|didn't|where|add
+its at the library on 3rd || library|3rd|noted|added|saved
+so where am i going thursday || library
+== d_clash
+add call with Theo tomorrow at 9 || theo && 9
+wait does that hit anything || dentist|yes|overlap|same time|conflict|clash
+move theo to 10 30 || 10:30
+== d_habit
+remind me to take my meds every morning at 8 || med && 8 && every|daily|morning
+did i take them today || don't know|not|did you|mark|no\b|tell
+yeah i did || good|marked|noted|done|got it
+== d_vent
+today was a lot man || hear|rough|long|rest|sorry|what|one
+anyway what do i have tonight || tonight|nothing|clear|free|task
+ok cool remind me to shower || shower
+== d_back
+back to back tmrw? || tomorrow|dentist|preview|free|gap|no\b
+whats my longest free stretch || \d|free|hour|after|before
+== d_date
+is jan 15 a weekend || no\b|fri
+what about the 17th || sun|yes
+how many weeks till then || 2|two|3|three
+== d_age
+if i was born in 2001 how old am i this year || 25|24
+== d_two
+whats tmrw and also how much is left on my budget for food || tomorrow|dentist|preview && \$|food|budget|don't|80
+== d_snooze
+remind me at 9 to stretch || stretch && 9
+snooze it an hour || \b10\b
+again, 15 more || 10:15
+== d_cancelall
+cancel all my reminders || yes or no|sure|which|cancelled|removed|none|off:|taken back
+no just the stretch one || stretch && cancel|removed|off|deleted
+== d_after
+whats after the dentist || preview|free|nothing|maya
+how long do i have between them || \d+ ?(h|hour)|\d
+== d_first
+whats the one thing i cant skip tomorrow || dentist|preview|keep|\bPC\b|\bbot\b
+and if i oversleep || call|move|reschedul|alarm|9|later
+set two alarms 7 and 7 30 || 7 && 7:30
+== d_last
+anything else i should know before bed || nothing|tomorrow|dentist|preview|keep
+ok thats it || night|ok|sure|here
