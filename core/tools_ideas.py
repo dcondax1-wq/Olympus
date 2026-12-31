@@ -104,7 +104,7 @@ ASKS = [re.compile("^" + r + "$", re.I) for r in (
     rf"(?:maybe |perhaps )?(?:i|we)(?:'m| am| was|'re| are)? ?(?:(?:could|might|should|can|want to|wanna|would like to|'d like to|thinking (?:about|of)|thought (?:about|of)|plan(?:ning)? to|going to|gonna|consider(?:ing)?|just|maybe|also|always|really|kind of|try(?:ing)? to|start(?:ing)?) ?)+ {X}", rf"(?:maybe |perhaps )?(?:i|we) (?:could|might|should|want to|wanna|was thinking (?:about|of)|am thinking (?:about|of)|'m thinking (?:about|of))(?: (?:just|maybe|also|try|start))* {X}",
     rf"(?:i'm |i am |been )?(?:thinking (?:about|of)|considering) {X}", rf"(?:what about|how about|what do you (?:think|say) (?:about|of|to)|what(?:'s| is) your (?:take|opinion) on|thoughts on|opinion on) {X}", r"(?:is|are|would|was) (?P<x>.+?)(?: be)?(?: still| even| really)? (?:worth (?:it|my time|the money|trying|doing|starting)|a (?:good|smart|bad|dumb|stupid|great) (?:idea|business|move|side hustle)|legit|profitable|any good)(?: .{0,20})?", rf"is it (?:still |even |really )?(?:worth (?:it )?|smart |a good idea |dumb |stupid |profitable )(?:to |for me to )?{X}",
     r"(?:would|will|does|could) (?P<x>.+?) (?:make|bring|earn|pay)(?: me| us)?(?: (?:any|some|real|good|decent))?(?: (?:money|well|anything|off|in money|in anything|cash)).{0,20}", r"(?:would|will|does|could) (?P<x>.+?) (?:work|sell)(?: out| for me)?", rf"(?:can|could|do) (?:i|you|people) (?:really |actually )?(?:make|earn)(?: any| some| real| good)? (?:money|a living|cash) (?:with|by|from|on|off|doing) {X}", rf"how much (?:can|could|would|do) (?:i|you|people|we) (?:make|earn) (?:with|by|from|on|off|doing) {X}")]
-NOTIDEA = re.compile(r"\b(?:remind|timer|alarm|calendar|appointment|weather|birthday|gift|another (?:account|eval\w*)|today'?s?|keep[- ]alive|payout|(?:text|call|email|tell|ask|write|send) (?:her|him|them|my|the)|quit|refund|raise (?:my|the) price|lower|charge (?:for|\$?\d)|first (?:price|message|line))\b|\b(?:for|on|to) (?:the|my|a|this|their) (?:garden|home ?page|proposal|invoice|project|email|video|post|meeting|logo|slide)\b", re.I)
+NOTIDEA = re.compile(r"\b(?:remind|cancel|unsubscribe|keep my|timer|alarm|calendar|appointment|weather|birthday|gift|another (?:account|eval\w*)|today'?s?|keep[- ]alive|payout|(?:text|call|email|tell|ask|write|send) (?:her|him|them|my|the)|quit|refund|raise (?:my|the) price|lower|charge (?:for|\$?\d)|first (?:price|message|line))\b|\b(?:for|on|to) (?:the|my|a|this|their) (?:garden|home ?page|proposal|invoice|project|email|video|post|meeting|logo|slide)\b", re.I)
 DAILY = re.compile(r"^(?:do|say|go|eat|wear|watch|cook|post|focus|work on|start with|sleep|take a|call|write) ?\b", re.I)          # "should I do the dishes" is no idea, "should I do logos" is one
 EARNS = re.compile(r"^(?:should i (?:start |make |do )?(?:a |an |my )?freelance or|freelanc\w+ (?:better|or|vs))", re.I)
 bare = lambda t: re.sub(rf"^{LEAD}", "", " ".join(str(t).replace("’", "'").split()), flags=re.I).strip(" .!?")
@@ -366,7 +366,9 @@ def mine(text):
 
 def first(text):
     """asked by the planner before the work block, "why?" and the splitter get the sentence (they would take "should I start a YouTube channel", "why" and "it costs 8, I sell 10 a week")"""
-    x = early_ideas(text); return x if x and not (context.talk().get("ask")) else None
+    if context.talk().get("ask"): return None
+    from . import tools_bills
+    return tools_bills.early_bills(text) or early_ideas(text)
 def early_ideas(text):
     try: return mine(text)
     except Exception as e: store.log("jarvis", f"tools_ideas could not read a sentence: {type(e).__name__}", level="warn"); return None          # a fault here never stops the rest of him
