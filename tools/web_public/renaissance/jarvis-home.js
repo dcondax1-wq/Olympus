@@ -185,6 +185,7 @@ function draw() {
   const F = first(); told = null; if (F && h && (!G || /\b(things?|one) (is|are) due\b/i.test(h.line)) && !(W && W.today && /^Today keeps/.test(h.line) && F.day !== 'today')) { told = F; h = { line: F.line.replace(/(\d) ([AP]M)\b/g, '$1\u00a0$2'), sub: whyOn === F.line ? why(F) : F.rest ? `${F.rest} more ${F.rest === 1 ? 'thing' : 'things'} ${F.day}.${/paused/i.test(h.sub || '') ? ' ' + h.sub : ''}` : h.sub }; }      // the thing itself, not that there is one
   if (SAY) { told = null; h = { line: SAY.line, sub: SAY.why }; qs = [{ q: SAY.ask, why: '' }].concat(qs.filter((x) => x.q !== SAY.ask)).slice(0, 3); if (!D.hidden) window.JARVIS_SMART.watch.shown(SAY.key); }      // the watch speaks first when it matters
   if (H.state === 'listening') return; const line = $('jline'), sub = host.querySelector('.jcore-b');
+  host.dataset.why = told && whyOn === told.line ? '1' : '0'; if (told) { line.tabIndex = 0; line.setAttribute('role', 'button'); line.setAttribute('aria-expanded', host.dataset.why === '1'); } else for (const k of ['role', 'tabindex', 'aria-expanded']) line.removeAttribute(k);
   if (h) { host.dataset.said = '1'; line.textContent = h.line; sub.textContent = h.sub; }
   else { delete host.dataset.said; const b = H.data ? H.data.boot : '', i = b.indexOf('. '); line.textContent = i > 0 ? b.slice(0, i + 1) : 'Ask me anything.'; sub.textContent = b || 'Your accounts, the bots, payouts, dates and your day.'; }
   if (qs.length && W) {
@@ -196,7 +197,7 @@ function draw() {
   }
   const f = $('factsHint'); if (f && N) f.textContent = N.fresh ? 'live' : N.asOf ? 'as of ' + N.asOf.replace(/,.*$/, '') : '';
 }
-let told = null, whyOn = ''; { const l = $('jline'), tap = () => { if (H.state === 'listening' || place !== 'home' || !told) return; whyOn = whyOn === told.line ? '' : told.line; const w = why(told); draw(); if (whyOn && window.JPAGE) { window.JPAGE.prime(); window.JPAGE.say(w); } }; l.tabIndex = 0; l.setAttribute('role', 'button'); l.addEventListener('click', tap); l.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } }); }
+let told = null, whyOn = ''; { const l = $('jline'), tap = () => { if (H.state === 'listening' || place !== 'home' || !told) return; whyOn = whyOn === told.line ? '' : told.line; const w = why(told); draw(); if (whyOn && window.JPAGE) { window.JPAGE.prime(); window.JPAGE.say(w); } }; l.addEventListener('click', tap); l.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } }); }
 addEventListener('jarvis:tasks', () => draw());
 const refresh = () => read().then(draw);
 import('./jarvis-edge.js?v=1').catch(() => { /* the page works without them */ }); addEventListener('jarvis:hello', () => draw()); import('./jarvis-hello.js?v=1').catch(() => { /* the plain line stays */ });

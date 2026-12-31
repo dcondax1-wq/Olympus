@@ -35,6 +35,12 @@ function kit(w, h) {
 }
 /* rows that can be read: a name, a tube of light, a number */
 function rowsOf(K, L, unit, w, h) {
+  if (w < 230) {          // half a phone: the name and its number on one line, the bar under them, so no name is cut to a stump
+    const n = Math.min(L.length, Math.max(1, Math.floor(h / 40))), gap = Math.min(1 / n, 50 / h), y0 = (n - 1) * gap / 2, up = 8 / h, dn = 11 / h, hh = 3 / h, top = Math.max(1e-9, ...L.map((x) => Math.abs(x.max || x.v || 0)));
+    L.slice(0, n).forEach((x, i) => { const y = y0 - i * gap, t = i * .06, f = x.v === null ? 0 : cl(Math.abs(x.v) / (x.max || top)), bad = x.v !== null && x.v < 0, val = said(x.v, unit), id = K.hit([0, y, 0], `${x.n}: ${val}${x.max ? ` of ${said(x.max, unit)}` : ''}`, 0); K.hits[id].row = gap / 2;
+      K.text(x.n, [-K.A, y + up, 0], { by: 'left', z: 17, fw: 600, max: w - val.length * 9 - 8, t: t + .2, id, rank: 8 }); K.text(val, [K.A, y + up, 0], { by: 'right', z: 17, fw: 700, font: FD, ink: bad ? 3 : 0, t: t + .3, id, rank: 9 }); K.line([-K.A, y - dn, 0], [K.A, y - dn, 0], .28, 2, 1, t, id); if (f > 0) K.box(-K.A, mix(-K.A, K.A, Math.max(f, .012)), y - dn - hh, y - dn + hh, .04, .95, bad ? 3 : 1, t + .1, id, !bad); });
+    return n;
+  }
   const n = Math.min(L.length, Math.max(1, Math.floor(h / 27))), gap = Math.min(1 / n, 46 / h), y0 = (n - 1) * gap / 2, vw = Math.min(.36, 104 / w), nw = w < 260 ? .42 : .36, x0 = mix(-K.A, K.A, nw + .02), x1 = mix(-K.A, K.A, 1 - vw), top = Math.max(1e-9, ...L.map((x) => Math.abs(x.max || x.v || 0)));
   L.slice(0, n).forEach((x, i) => { const y = y0 - i * gap, t = i * .06, f = x.v === null ? 0 : cl(Math.abs(x.v) / (x.max || top)), hh = Math.min(.18 * gap, 5 / h), bad = x.v !== null && x.v < 0, id = K.hit([(x0 + x1) / 2, y, 0], `${x.n}: ${said(x.v, unit)}${x.max ? ` of ${said(x.max, unit)}` : ''}`, 0); K.hits[id].row = gap / 2;
     K.text(x.n, [-K.A, y, 0], { by: 'left', z: 17, fw: 600, max: nw * w - 6, t: t + .2, id, rank: 8 }); K.line([x0, y, 0], [x1, y, 0], .28, 2, 1, t, id); for (const u of [0, 1]) K.line([mix(x0, x1, u), y - hh * 1.5, 0], [mix(x0, x1, u), y + hh * 1.5, 0], .5, 1, 1, t, id);
@@ -142,7 +148,7 @@ export function mountHolo(host, o = {}) {
   const pics = new Map(), pic = (s) => { let i = pics.get(s); if (!i) { i = new Image(); i.onload = () => wake(); i.src = s; pics.set(s, i); if (pics.size > 6) pics.delete(pics.keys().next().value); } return i; };
   const same = (a, b) => { try { return a === b || JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; } };
   const make = (v) => ({ id: ++nid, v, m: null, box: null, key: '', lit: -1, wait: 0, P: STILL ? 1 : 0, yaw: 0, pitch: 0, vy: 0, turned: false, pick: -1, a: 1 });
-  const boxes = () => { if (!R) return []; const n = cards.length; if (n < 2) return [R]; const side = R.w >= 330, q = 14; return side ? cards.map((_, i) => ({ x: R.x + i * (R.w + q) / 2, y: R.y, w: (R.w - q) / 2, h: R.h })) : cards.map((_, i) => ({ x: R.x, y: R.y + i * (R.h + q) / 2, w: R.w, h: (R.h - q) / 2 })); };
+  const boxes = () => { if (!R) return []; const n = cards.length; if (n < 2) return [R]; const side = R.w >= 330 && R.h < 420, q = 14; return side ? cards.map((_, i) => ({ x: R.x + i * (R.w + q) / 2, y: R.y, w: (R.w - q) / 2, h: R.h })) : cards.map((_, i) => ({ x: R.x, y: R.y + i * (R.h + q) / 2, w: R.w, h: (R.h - q) / 2 })); };
   /* the thing he names is further down the list: the list moves until its line is there */
   function follow(c, i) { const h = c.m.hits[i]; if (!h || !c.m.more || h.row2 || h.row && h.p[1] > -1) return; const m = build(c.v, c.box.w, c.box.h, cards.length > 1, i); if (m) c.m = m; }
   function fit() { if (!R) return; const B = boxes(); cards.forEach((c, i) => { const b = B[i], k = [b.w | 0, b.h | 0, cards.length].join(); c.box = b; if (c.key !== k) { c.key = k; c.m = build(c.v, b.w, b.h, cards.length > 1); if (c.m && !c.turned) [c.yaw, c.pitch] = c.m.rot; } }); }
