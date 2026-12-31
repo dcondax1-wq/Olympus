@@ -32,6 +32,7 @@
 import { safe } from './now.js?v=11';
 import { followOn, sums } from './follow.js?v=1';
 import { createHuman } from './human.js?v=1';
+import { dark, urgent } from './plain.js?v=1';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').replace(/[ \t]+/g, ' ').trim().slice(0, n || 2000);
@@ -39,7 +40,7 @@ const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), ne
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
 export const PATHS = { data: './data.js', answers: './answers.js?v=26', biz: './biz.js?v=b27', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=15', fixit: './fixit.js?v=17', now: './now.js?v=11', agent: './agent.js?v=15',
+  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=15', fixit: './fixit.js?v=17', now: './now.js?v=11', agent: './agent.js?v=16',
   book: './book.js?v=10', meaning: './meaning.js?v=9', phone: './meaning-phone.js?v=2', vault: './vault-link.js?v=6',
   talk: './talk.js?v=6', jobs: './jobs.js?v=1', checkup: './checkup.js?v=1' };
 const OK = {
@@ -541,6 +542,7 @@ export function createJarvis(opts) {
     return exact(q);
   }
   async function ask(text0, opt) {
+    const D = dark(text0) || urgent(text0); if (D) return { text: D.say, say: D.say, links: D.sources.map((s) => ({ href: s.url, label: s.title })), intent: 'danger', src: 'human', human: 'danger', from: D.from, private: true };          // somebody is in danger: said at once, on every page, with no engine and no AI (12-31)
     if (/\S/.test(String(text0 || '')) && String(text0).length < 60 && !(isObj(opt) && Array.isArray(opt.images) && opt.images.length)) { const V = await import('./voice-mode.js').catch(() => null), line = V && V.tuneBy ? V.tuneBy(String(text0)) : ''; if (line) return { text: line, say: line, links: [], intent: 'voice', src: 'human' }; }          // "louder", "slower": done, not talked about
     const op = isObj(opt) ? opt : {}, w = { opt: op, tried: null }, t0 = str(text0, 600); run = w;
     let r = await answerOne(text0, op); if (!agentOn() && r.src === 'human' && r.intent === 'no_answer' && !(Array.isArray(op.images) && op.images.length)) r = (await oldWay(text0, op)) || r; const t = r.sentAs || t0; delete r.sentAs; const pics = Array.isArray(op.images) && op.images.length > 0, own = t && !pics ? await vaultHint(t.replace(/’/g, "'"), r) : null; if (own) { r = own; held = ''; }
@@ -673,7 +675,7 @@ export function createJarvis(opts) {
       const his = a && a.intent === 'act_read_dayq' ? a : null, day = b && b.text && !NOANS(b) ? b : null; if (his || day) return his ? { ...norm(his, 'act'), text: [his.text, day ? day.text.split('\n')[0].replace(/^\w{3} \w{3} \d+: (?:a normal day\.? ?)?/, 'Also: ') : ''].filter((x) => x && x !== 'Also: ').join('\n'), private: true } : day; }
     // a first name he never told JARVIS about: said plainly, never his eval costs and never "no signal"
     const who1 = /^\W*(?:who(?:'s| is)|do you know) (?!(?:he|she|they|that|this|it|there|here|you|me|mffu|jarvis|claude|atlas|zlarior|lit|winning|calling|next|first|best)\b)([a-z]{3,14})\W*$/i.exec(t); if (who1) who1[1] = who1[1].charAt(0).toUpperCase() + who1[1].slice(1).toLowerCase();
-    const r1 = await order(text0, opt); if (who1 && !/^bli[t]z/i.test(who1[1]) && (/^k_money|^m_line$/.test(r1.intent) || (NOANS(r1) || /tool_error|no_answer/.test(r1.intent)) && !agentOn())) return norm({ text: `You have not told me about ${who1[1]} yet. Say "remember ${who1[1]} is ..." and I keep it on this phone.`, intent: 'm_none' }, 'talk');
+    const r1 = await order(text0, opt); if (who1 && !/^bli[t]z/i.test(who1[1]) && (/^k_money|^m_line$/.test(r1.intent) || (NOANS(r1) || /tool_error|no_answer/.test(r1.intent)) && !agentOn())) return norm({ text: `You have not told me about ${who1[1]} yet. Say "remember ${who1[1]} is ..." and I keep it on this phone, or say "look up ${who1[1]}".`, intent: 'm_none' }, 'talk');
     const mt = open && state !== 'offline' ? await settle(t, r1) : null; if (mt && mt.said) return mt.said; const r = r1;
     // his own things (bills, shifts, mail, dates) that are not saved on this phone: say so, never a pile of search hits
     if (Talk && !pics && (NOANS(r) || (r.intent === 'plan' && /cannot see your Planner/.test(r.text)))) { const e = Talk.emptyOf(t); if (e) { near = null; return norm(e, 'talk'); } }

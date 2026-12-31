@@ -1,5 +1,5 @@
 /* The mind with a key (jarvis/agent.js enginePack): it can reach the engine for his everyday things, it is told how to say it, and what is his never goes back to it.  node tests/brain/test_mind.mjs */
-import { enginePack, createAgent } from '../../tools/web_public/jarvis/agent.js';
+import { enginePack, createAgent, worldPack } from '../../tools/web_public/jarvis/agent.js';
 let ok = 0, bad = 0; const T = (n, c, x = '') => { if (c) ok++; else { bad++; console.log('FAIL', n, x); } };
 const HIS = { 'read me my shopping list': ['list_read', 'Your shopping list: velvet plums.'], 'who owes me money': ['debts_show', 'Orlen owes you $73.'], 'where is my passport': ['put_where', 'passport: behind the heater.'], 'how much did I spend on food this month': ['spent_on', '$418, this month.'], '2 miles in km': ['convert', '2 miles is 3.22 km.'] }, WRITE = { 'I spent 12 on lunch': 'money_out', 'Theo owes me 20 dollars': 'debt_note', 'add a task: call the plumber tomorrow': 'task_add' }, did = [];
 const OS = { get: async (p) => { const q = decodeURIComponent(p.split('q=')[1] || ''); if (p.startsWith('can')) { const t = (HIS[q] || [])[0] || WRITE[q]; return { ok: true, tool: t || '', weak: false }; } return { items: [{ name: q, level: Object.values(WRITE).includes(q) ? 'write' : 'read' }] }; }, say: async (q) => { did.push(q); return { ok: true, say: (HIS[q] || ['', 'Noted.'])[1] }; }, post: async () => ({ ok: true, say: 'Done.' }) };
@@ -19,4 +19,10 @@ const fetchIt = async (u, o) => { const b = JSON.parse(o.body); sent.push({ u: S
 const m = new Map(), A = createAgent({ packs: [P], getKeys: () => ({ on: true, keys: { groq: 'gsk_PRETEND0000000000000000000000000000' }, models: {} }), fetch: fetchIt, storage: { getItem: (k) => m.get(k) || null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) } });
 const r = await A.ask('who still owes me money', {}); T('the mind picked the tool and he got the answer', r && r.ok && /Orlen owes you \$73/.test(JSON.stringify(r)), JSON.stringify(r).slice(0, 300)); T('two rounds', sent.length >= 1);
 T('the private answer never left', !sent.some((x) => /Orlen|73/.test(x.body.replace(/"max[^,]*,/g, ''))), (sent.find((x) => /Orlen/.test(x.body)) || { body: '' }).body.slice(-300)); T('the key goes in no address and no body', !sent.some((x) => /gsk_PRETEND/.test(x.u + x.body))); T('only its own provider', sent.every((x) => /^https:\/\/api\.groq\.com\//.test(x.u))); T('the answer is marked private', r.private === true, String(r.private));
+/* his own names and matters never go out as a search, whoever asks for it */
+{ const out = [], W = worldPack({ defs: [{ name: 'web_search', description: '' }, { name: 'wiki_summary', description: '' }], run: async (n, a) => { out.push(Object.values(a).join(' ')); return { result: { ok: 1 } }; } });
+  globalThis.window = { OS: { get: async (p) => ({ own: /Orlen/.test(decodeURIComponent(p)) }) } };
+  for (const n of ['web_search', 'wiki_summary']) { const r = await W.run(n, { query: 'Orlen birthday' }); T('kept here: ' + n, r.result.error && !out.length, out); }
+  await W.run('wiki_summary', { query: 'black holes' }); T('the world may be looked up', out.length === 1 && out[0] === 'black holes', out);
+  globalThis.window = { OS: { get: async () => { throw new Error('gone'); } } }; await W.run('web_search', { query: 'Orlen' }); T('no answer about whose it is = not sent', out.length === 1, out); delete globalThis.window; }
 console.log(`${ok}/${ok + bad} passed`); process.exit(bad ? 1 : 0);

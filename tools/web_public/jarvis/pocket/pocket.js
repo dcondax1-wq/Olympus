@@ -1,7 +1,7 @@
 // JARVIS's engine on this phone: the same window.OS as on the Mac (os/os.js), answered by a worker in this page (worker.js). Records stay in this phone's own storage.
 //   pocket() -> Promise<OS | null>     OS = { phone: true, agent, get(path), post(path, body), run(tool, args), say(text), el, ago, on(fn) }     null = this device cannot (old browser), or it is switched off
 // fn hears { ev: 'load', part, text } while it starts, { ev: 'up', tools, ms } and { ev: 'moved' } when a mission took a step.
-import { PROVIDERS, MODELS, ORDER } from '../agent.js?v=15';
+import { PROVIDERS, MODELS, ORDER } from '../agent.js?v=16';
 const V = '?v=ba51abff', can = () => typeof Worker === 'function' && typeof WebAssembly === 'object' && typeof indexedDB === 'object' && !(navigator.deviceMemory && navigator.deviceMemory < 3);
 let made = null; const ears = new Set();
 function keys() {
