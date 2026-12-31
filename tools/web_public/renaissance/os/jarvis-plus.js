@@ -143,7 +143,7 @@ export function mount(room, OS) {
   const hearing = import('../../jarvis/ear.js?v=2').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
   const firstEar = import('../../jarvis/first.js?v=2').then((m) => m.createFirst({ smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);          // loose talk put into the plain sentence he already knows; slang orders and secret numbers stop here
   // THE READER (jarvis/meaning-wish.js): loose wording -> the plain sentence he already knows; several jobs in one line, done in his order; "no, I meant ..." is kept on this device
-  const reader = import('../../jarvis/meaning-wish.js?v=1').then(async (m) => { const S = m.createWish({ embed: () => window.JARVIS_EMBED || null, can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
+  const reader = import('../../jarvis/meaning-wish.js?v=1').then(async (m) => { const S = m.createWish({ smart: () => !!((J.status() || {}).smart || {}).active, embed: () => window.JARVIS_EMBED || null, can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
   let rest = null; const nobody = (r) => LOST(r) || !!(emptyEar && emptyEar(r)); let emptyEar = null; import('../../jarvis/ear.js?v=2').then((m) => { emptyEar = m.EMPTY; }).catch(() => {});
   const heardBy = async (t, r) => { const T = await thread, E = await hearing, F = await firstEar, K = await work; if (T) T.note(t, r); if (E) E.note(t, r); if (K) K.note(t, r); if (F) F.note(t, r); if (J.heard) J.heard(t, r, ''); return r; };
   /** jobs one after another; a "yes or no?" holds the rest until he answered it */
@@ -163,7 +163,7 @@ export function mount(room, OS) {
     const g = await S.hear(t).catch(() => null); let r = null;
     if (g && g.text) r = await heardBy(t, g);
     else if (g && g.jobs) r = await jobs(g.jobs, op);
-    else if (g && g.fix) { if (g.undo) await one('undo that', op).catch(() => null); r = await line(g.to, op, null); if (r && !nobody(r)) { const e = S.teach(g.fix.said, g.to); if (e) r = { ...r, text: `${r.text}\nKept: "${e.said}" means that from now on.`, taught: e.said }; } }
+    else if (g && g.fix) { if (g.undo) await one('undo that', op).catch(() => null); const h = await S.hear(g.to, { free: true }).catch(() => null); r = await line(g.to, op, h && h.to ? h : null); if (r && !nobody(r) && !(J.refuses && J.refuses(g.to))) { const e = S.teach(g.fix.said, g.to); if (e && g.loud) r = { ...r, text: `${r.text}\nKept: "${e.said}" means that from now on.`, taught: e.said }; } }
     else {
       r = await line(t, op, g); const x = g && (g.how === 'guess' || g.how === 'missing') && nobody(r) && !(J.refuses && J.refuses(t)) ? S.guess(t, g) : null;
       if (x && x.text) r = await heardBy(t, x); else if (x && x.to) { const b = await one(x.to, op); if (b && !nobody(b)) r = { ...b, text: x.lead + b.text, say: x.lead + (b.say || b.text), asked: b.asked || x.to, wish: g.wish }; }

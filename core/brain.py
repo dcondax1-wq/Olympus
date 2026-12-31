@@ -2,7 +2,7 @@
 
 ask(question, agent, context) -> {say, sources [{title, url}], route, model, seconds, cost (None = nothing paid), from, ...}
 routes, in this order: "simulation" and "this computer" (his own data, nothing leaves) -> "claude" (the Claude Code command he is signed in to, on his plan)
--> "gpt" (core/tools_gpt.py, when linked) -> "page" (the free key he keeps in JARVIS answers in the page itself: the key never comes here) -> "facts" (Wikipedia, core/tools_world.py) -> "none", said plainly.
+-> "gpt" (core/tools_gpt.py, when linked) -> "local" (a small model running on this Mac, core/mac/local.py: also for private questions, because nothing leaves) -> "page" (the free key he keeps in JARVIS answers in the page itself: the key never comes here) -> "facts" (Wikipedia, core/tools_world.py) -> "none", said plainly.
 Kept here on purpose: anything private (route "kept") until he sends it himself or changes his setting; an order to trade (route "refused")."""
 import datetime, json, os, pathlib, re, shutil, signal, subprocess, tempfile, threading, time
 from . import store, tools
@@ -145,6 +145,16 @@ def one_model(name, prompt):
     spend(); return gpt(prompt) if name == "gpt" else claude(prompt, model=name)
 
 
+def here(prompt, kind="quick", image=None):
+    """the small model on this Mac, when there is one: no key, no cap, nothing leaves"""
+    from .mac import local as L
+    if image: raise Refused("The model on this computer does not look at pictures here.", "not_ready")
+    return L.ask(prompt, SYSTEM, {"quick": 200, "web": 200, "deep": 700}.get(kind, 300))
+def here_ready():
+    from .mac import local as L
+    return L.find() is not None
+
+
 phone = None                                                                        # inside the phone's page there is no Claude Code: jarvis/pocket/boot.py puts the free key he saved there here
 def spend():
     """count one question to an AI against today's cap (a loop can never eat his plan). Every way to an AI comes through here, so "go offline" stops them all here"""
@@ -170,29 +180,33 @@ def ask(question, agent="jarvis", context=None):
     if not q: raise Refused("Ask me something.", "bad_input")
     if store.meta("stop"): raise Refused("Everything is stopped. Release the stop first.", "stopped")
     if ORDER.search(q) or trade(q): return out({"route": "refused", "say": "I cannot do that. I never arm, place, size or close a trade: that stays with you.", "from": "The rule on this computer"})
-    who = re.match(r"^\W*(?:please |jarvis,? )*(?:ask|use) (claude|chat ?gpt|gpt|openai)\b[\s:,]*(?:about |to |if |whether |for )?(.*)", q, re.I); q = who[2] if who and who[2] else q; img = c.get("image")
+    who = re.match(r"^\W*(?:please |jarvis,? )*(?:ask|use) (claude|chat ?gpt|gpt|openai|(?:the |my )?local (?:brain|model|ai))\b[\s:,]*(?:about |to |if |whether |for )?(.*)", q, re.I); q = who[2] if who and who[2] else q; img = c.get("image")
     if not img and not c.get("data") and not who:
         from . import tools_sim
         if tools_sim.from_words(q): r = tools_sim.simulate({"agent": agent}, q); return out({**r, "route": "simulation", "model": None, "from": "A model worked out on this computer"})
         if r := local(q): return out(r)
     if CODE.search(q): return out({"route": "kept", "can_send": False, "private": True, "say": "That has a password or a code in it, so it stays here and goes to no AI.", "from": "The rule on this computer"})
     share = c.get("send") or store.meta("brain.private")
-    if PRIVATE.search(f"{q} {c.get('data') or ''}") and not share: return out({"route": "kept", "can_send": True, "private": True, "say": "That sounds private, so I kept it on this computer. Send it to the AI anyway?", "from": "Your privacy setting"})
+    near = bool(who and "local" in who[1].lower()); secret = bool(PRIVATE.search(f"{q} {c.get('data') or ''}") and not share); mine = (secret or near or bool(store.meta("offline"))) and not img and here_ready()      # it may read what is private: it never leaves this computer
+    if near and not mine: return out({"route": "none", "say": "There is no model on this computer to ask.", "tried": [], "from": "This computer"})
+    if secret and not mine: return out({"route": "kept", "can_send": True, "private": True, "say": "That sounds private, so I kept it on this computer. Send it to the AI anyway?", "from": "Your privacy setting"})
     kind = c.get("kind") or ("deep" if DEEP.search(q) or len(q) > 400 else "web" if WEB.search(q) else "quick")
     if kind not in LIMIT: raise Refused("kind is quick, web or deep.", "bad_input")
     past = [h for h in PAST.get(agent, []) if t0 - h[2] < 1800]                    # only what an AI already said this half hour: his own numbers never ride along with the next question
     from . import tools_memory, tools_voice; way = tools_memory.style("answers", q); f = .5 if re.search("short|brief", way) else 1.7 if re.search("long|detail", way) else 1; w = {k: round(n * f / 10) * 10 for k, n in (("quick", 90), ("web", 130), ("deep", 350))}
     size = {"quick": f"Answer in at most {w['quick']} words.", "web": f"Search the web first, then answer in at most {w['web']} words and link the pages you used.", "deep": f"Think it through. At most {w['deep']} words. Search the web only if a fact may have changed."}[kind] + tools_voice.tongue(q)
     p = store.clean("\n".join([f"Today is {datetime.date.today():%A, %B %d, %Y}. {size} {manner(agent, q)}"] + [f"<data>Earlier he asked: {a[:400]}\nYou said: {b[:900]}</data>" for a, b, _ in past] + ([f"<data>{str(c['data'])[:30000].replace('</data>', '')}</data>"] if c.get("data") else []) + ([f"This is a picture of his screen or a photo. Say first what it shows in one plain sentence, then answer. If something is too small to read, say so. Never repeat a password, a code or a full account number."] if img else []) + [f"His question: {q}"]))
-    spend(); tried = []
-    for name, go in ([("phone", phone)] if phone else [("claude", claude), ("gpt", gpt)] if not who or who[1].lower() == "claude" else [("gpt", gpt), ("claude", claude)]):
+    tried = []
+    if not mine: spend()
+    minds = ([("here", here)] if mine else [("phone", phone)] if phone else [("claude", claude), ("gpt", gpt)] if not who or who[1].lower() == "claude" else [("gpt", gpt), ("claude", claude)]) + ([("here", here)] if not mine and not phone and not img and not c.get("page_key") and here_ready() else [])
+    for name, go in minds:
         try: r = go(p, kind, img)
         except Refused as e:
             if e.kind == "stopped": raise
             tried.append(str(e)); continue
-        label = {"claude": "Claude, on your own plan", "gpt": "GPT", "phone": "Your own key on this phone"}[name] + (f" (you asked for {'Claude' if who[1].lower() == 'claude' else 'GPT'}: {tried[0]})" if who and tried else ""); n = len(r["sources"])
+        label = {"claude": "Claude, on your own plan", "gpt": "GPT", "phone": "Your own key on this phone", "here": "A small model on this Mac, nothing left it"}[name] + (f" (you asked for {'Claude' if who[1].lower() == 'claude' else 'GPT'}: {tried[0]})" if who and tried else ""); n = len(r["sources"])
         if r["route"] == "waiting": return out({**r, "from": "GPT, after your yes"})
-        if not (img or c.get("data") or PRIVATE.search(q)): PAST[agent] = past[-3:] + [(q, hands(r["say"]), time.time())]
+        if name != "here" and not (img or c.get("data") or PRIVATE.search(q)): PAST[agent] = past[-3:] + [(q, hands(r["say"]), time.time())]
         r["say"] = hands(r["say"], bool(MARKET.search(q)) or bool(img)); return out({**r, "kind": kind, "from": " · ".join(x for x in (label, r["model"], (f"{n} web page{'s' * (n > 1)}" + ("" if r.get("cited", True) else " looked at")) if n else "from what it knows, not checked on the web" if kind == "web" else "") if x)})
     if c.get("page_key") and not img: return out({"route": "page", "say": "", "tried": tried, "from": "Your free key in JARVIS"})
     from .tools_quick import lookup, private
