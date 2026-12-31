@@ -24,6 +24,8 @@ Never paste the key in a chat or a note.
 | `Claude/Chats/<day>.md` | your words and the final answers from Claude Code (`tools/obsidian_chat.py`) |
 | `Claude/Work found.md` | every night at 4:30: at most 10 things you mentioned and nobody finished, best first, each with a link to where it was said |
 | `Videos/...` | the notes of the video tool |
+| `Jobs for Claude/...` | what you hand over by voice: "Jarvis, have Claude ..." or "work on ... tonight". One note each, your own words |
+| `Claude/Jobs/...` | Claude's answer to each, which JARVIS reads to you: "what is Claude working on?" |
 
 Lines come from: questions to JARVIS, FRIDAY and EDITH and their answers; mission steps; your yes and no; tasks, dates, drafts, files, decisions; and what you do on the dashboards (Planner, Money, Personal, Accounts, Agency, trade notes, goals). A night with 40 new leads is one line with a note behind it.
 

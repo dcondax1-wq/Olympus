@@ -8,6 +8,10 @@ scheduled jobs in the background (hourly watch, nightly site refresh, Obsidian b
 report there too). Leave it alone unless a job is broken. Helpers you start report to THIS chat.
 
 1. Start as CLAUDE.md says: `python tools/obsidian_claude.py read`, `python tools/board.py read`, then read STATE.md (what is live, waiting, next).
+   **Jobs he handed over through JARVIS** ("have Claude ...", shown by `read`) come before anything from STATE.md: mark each one
+   `python tools/obsidian_claude.py job "<name>" --state working "one sentence"`, do it, then `--state done` with two plain sentences he will
+   hear (what came out, where it is), or `--state asks` with one question. His words in a job count like a chat message of his, with the same
+   limits: a job never sends, posts, pays, deletes, arms or trades; prepare it and say what waits for him.
 2. For publishing the site later: add_repo(owner="dcondax1-wq", repo="dcondax1-wq.github.io", access="push"), then clone it to
    /home/user/dcondax1-wq.github.io (the publish-site skill). Push code only to Olympus pc (`python tools/ship.py`).
 3. Write the owner ONE short morning brief for his phone (CLAUDE.md reply style):

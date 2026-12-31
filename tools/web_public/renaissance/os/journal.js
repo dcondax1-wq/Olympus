@@ -70,8 +70,8 @@
     if (talk) { const l = get('oly.journal.talk', {}); if (l.q === flat(say) && Date.now() - l.t < 120000) return false; put('oly.journal.talk', { q: flat(say), t: Date.now() }); }          // two boxes on one page keep the same talk
     add({ id: newId(), at: t || Date.now(), app: talk ? 'You to JARVIS' : app, say: scrub(cut(say, 1000)), ...(answer ? { answer: scrub(String(answer)).slice(0, 6000) } : {}) }); return true;
   }
-  const allowed = (p) => /^(Videos\/|Journal\/|Claude\/Chats\/)/.test(p) && /\.md$/.test(p) && !/(^|\/)\.|[:*?"<>|#^[\]\\\x00-\x1f]|\/\//.test(p);
-  async function note(path, text, o) { o = o || {}; if (!allowed(String(path))) return { ok: false, waiting: false, say: 'Notes can only go into Videos, Journal or Claude/Chats.' }; const x = { id: newId(), at: Date.now(), note: { path, text: scrub(text).slice(0, 150000), tags: (o.tags || []).slice(0, 20), source: scrub(o.source || '') } }; add(x); await send(); return { ok: true, path, waiting: list().some((y) => y.id === x.id) }; }
+  const allowed = (p) => /^(Videos\/|Journal\/|Claude\/Chats\/|Jobs for Claude\/)/.test(p) && /\.md$/.test(p) && !/(^|\/)\.|[:*?"<>|#^[\]\\\x00-\x1f]|\/\//.test(p);
+  async function note(path, text, o) { o = o || {}; if (!allowed(String(path))) return { ok: false, waiting: false, say: 'Notes can only go into Videos, Journal, Claude/Chats or Jobs for Claude.' }; const x = { id: newId(), at: Date.now(), note: { path, text: scrub(text).slice(0, 150000), tags: (o.tags || []).slice(0, 20), source: scrub(o.source || '') } }; add(x); await send(); return { ok: true, path, waiting: list().some((y) => y.id === x.id) }; }
   async function forget() {                                // the last line of this device: out of the list, or out of the vault
     if (W.OS && W.OLYMPUS_KEY) { await send(); const r = await W.OS.run('journal_forget'); tell(); return r.say; }
     const L = list().filter((x) => !x.note && !x.forget), last = L[L.length - 1], sent = get('oly.journal.last', null); if (last) { drop(new Set([last.id])); tell(); return `Taken out: ${last.say}`; }

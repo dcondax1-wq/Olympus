@@ -6,7 +6,7 @@ FOR OTHER LANES (videos, briefs, anything): one function writes a whole note, th
     journal.note("Videos/Olympus/How prop rules work.md", "# How prop rules work\\n...", tags=["video"], source="https://...")
         -> {"ok": True, "path": "Videos/Olympus/How prop rules work.md", "waiting": False}
 
-  * folders: Videos/, Journal/, Claude/Chats/, Claude/Work found.md. Anything else is refused: the rest of the vault is his.
+  * folders: Videos/, Journal/, Claude/Chats/, Claude/Work found.md, Jobs for Claude/ (what he hands to Claude, jarvis/jobs.js). Anything else is refused: the rest of the vault is his.
   * the front lines (tags, made-by, date, source) are added here; your text starts at "# Title". Keys, card numbers, passwords are blacked out here.
   * calling it again with the same path replaces YOUR note. A note he wrote or changed the "made-by" line of is never touched ({"ok": False}).
   * no vault on this computer yet: the note waits in ~/.olympus/core.db and is written once there is one ("waiting": True). Nothing to do for you.
@@ -28,7 +28,7 @@ try: from zoneinfo import ZoneInfo; ET = ZoneInfo("America/New_York")
 except Exception: ET = None                                              # Windows without a time zone list: the computer's own time
 fname, MARK = text.fname, 'made-by: "olympus_journal"'
 PARTS = {"Journal": ("Mac", "PC", "Phone"), "Claude/Chats": ("Mac", "PC", "Cloud")}
-MINE = ("Videos/", "Journal/", "Claude/Chats/", "Claude/Work found.md")
+MINE = ("Videos/", "Journal/", "Claude/Chats/", "Claude/Work found.md", "Jobs for Claude/")
 
 
 # ---- where the vault is
@@ -208,7 +208,7 @@ def line(say, who="Olympus", kind="work", at=None, id=None, answer="", long="", 
 def note(path, body, tags=(), source="", day=""):
     """a whole note (see the top of this file)"""
     rel = allowed(path)
-    if not rel: return {"ok": False, "path": path, "waiting": False, "say": "Notes can only go into Videos, Journal or Claude/Chats."}
+    if not rel: return {"ok": False, "path": path, "waiting": False, "say": "Notes can only go into Videos, Journal, Claude/Chats or Jobs for Claude."}
     v = vault()
     if v and not ours(v / rel): return {"ok": False, "path": rel, "waiting": False, "say": "There is already a note of yours with that name. I left it alone."}
     more = json.dumps({"tags": list(tags), "source": scrub(source), "day": day or day_of(time.time())})

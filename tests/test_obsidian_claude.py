@@ -185,6 +185,26 @@ def main() -> int:
         check("f. the next run writes the kept entry and clears it", "Written while offline" in show("Claude/Log/2026-12-25.md") and not os.path.isfile(OC.pending_path()))
         check("f. main() ends with 0 on every command, also without words", all(OC.main(a + ["--repo-dir", tmp]) == 0 for a in (["read"], ["ask"], ["log"], ["state"])))
 
+        # h. jobs he hands over through JARVIS (jarvis/jobs.js): read() shows them, job answers, his other notes stay his
+        git(phone, "pull", "-q", "origin", "main")
+        jn = "2026-12-30 2220 make three logo ideas"
+        wr(os.path.join(phone, "Jobs for Claude", jn + ".md"), '---\ntags:\n  - job\nmade-by: "olympus_journal"\ndate: "2026-12-30"\n---\n# Make three logo ideas\n\nHe told JARVIS on 2026-12-30 at 22:20 ET, in his own words:\n\n> make three logo ideas\n\nstate: waiting\n')
+        wr(os.path.join(phone, "Jobs for Claude", "my own list.md"), "# mine\n\n> not a job\n")
+        git(phone, "add", "-A"), git(phone, "commit", "-q", "-m", "job"), git(phone, "push", "-q", "origin", "main")
+        says = []
+        OC.read(say=says.append)
+        t = "\n".join(says)
+        check("h. read shows the job in his words, and not his own note as a job", "Jobs he handed over through JARVIS: 1" in t and f"{jn} (waiting): make three logo ideas" in t and "my own list (waiting)" not in t, t[-900:])
+        for args, st in ((["1"], "working"), (["three logo"], "done")):
+            OC.write({"day": "2026-12-31", "job": args[0], "state": st, "what": f"{st}: three logos on [[Agency]]."}, root=src, say=q)
+        t = show(f"Claude/Jobs/{jn}.md")
+        check("h. the answer has the same name, the newest state, and is Claude's note", "state: done" in t and "state: working" not in t and OC.MARK in t and "three logos" in t, t)
+        says = []
+        OC.read(say=says.append)
+        check("h. a finished job is not shown again; nothing of his was changed", "Jobs he handed over" not in "\n".join(says) and "state: waiting" in show(f"Jobs for Claude/{jn}.md"), says[-6:])
+        r = OC.write({"day": "2026-12-31", "job": "no such job", "state": "done", "what": "x"}, root=src, say=q)
+        check("h. an answer to nothing is one soft line, and is not kept (it would block every later entry)", not r.get("ok") and not OB.read_jsonl(OC.pending_path()), r)
+
         # g. the parts of Olympus, from the real files
         b = OB.Brain(ROOT)
         notes = b.build()
