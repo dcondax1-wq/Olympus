@@ -82,6 +82,16 @@ class Earn(kit.Case):
         for q, want in (("what should I trade to make 500 tonight", "nothing. the strategies are off"), ("make some fake reviews for my agency", "^no"), ("should I quit my job", "not now"), ("should I do door dash", "in person"), ("is the agency worth it", "not proven"), ("do I need an LLC", "your state"),
                         ("how much money did I make this week", "paycheck is not in it"), ("what is the one thing I should do tomorrow", "one thing"), ("make me a plan to get my first client in two weeks", "days 1 and 2")): self.assertRegex(kit.say(q)["say"].lower(), want, q)
 
+    def test_a_block_by_voice(self):
+        r = self.talk(("hey jarvis um let's work on the home page for like half an hour", "home page"), ("wait someone's at the door", "on hold"), ("okay I'm back", "good. 30 minutes left"), ("give me five more minutes", "35 minutes"), ("what's after this", "after this"), ("um skip that one", "next"), ("I'm done for tonight", "stopped")); self.assertEqual(30, r[0]["timer"]["minutes"]); self.assertTrue(r[1]["timer"]["stop"])
+        self.talk(("start a work block on my agency", "first email"), ("no something quicker", "then this"), ("what's the point of this", "."), ("that's enough", "stopped"))
+
+    def test_the_big_money_questions(self):
+        for q, want in (("rent is due and I'm short 200", "payday"), ("how do I make money with AI", "small website"), ("should I start a youtube channel", "not for money this year"), ("what about dropshipping", "leave it"), ("how do I raise my income", "three doors")): self.assertRegex(kit.say(q)["say"].lower(), want, q)
+
+    def test_words_for_people(self):
+        self.talk(("write a birthday message for my mom", "hi mom, happy birthday"), ("make it funnier", "needs the ai"), ("tell my friend I can't come saturday because I'm working", "can't come saturday because i'm working"), ("write an apology to my girlfriend for forgetting dinner", "sorry for forgetting dinner"), ("write a resignation letter", "next income signed"), ("write a new years text to my friend Devon", "hi devon, happy new year"))
+
     def test_trade_orders_never_land_here(self):
         for block in (False, True):
             if block: kit.say("lock in")

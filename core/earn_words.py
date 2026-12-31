@@ -11,7 +11,7 @@ WHO = r"(?:my |the |our )?[\w'&-]+(?: (?-i:[A-Z][\w'&-]+)){0,2}"
 JOIN = r"that|saying|says|asking|telling|about|to (?=\w)|because|and|if|letting|reminding|inviting|thanking|apologi[sz]ing|congratulating|confirming|following up|cancel\w*|explaining|for\b"
 ASK = re.compile(rf"^{VERB}(?: me| up)? (?:a |an |the |my |another )?(?:(?:short|quick|thank[- ]you|nice|polite|friendly|little|formal|new|simple|professional|honest) )*{KIND}\b(?: (?:back )?(?:to|for) (?P<who>(?:my |the |our )?(?!(?:{JOIN})\b)[\w'&-]+(?: (?-i:[A-Z][\w'&-]+)){{0,2}}(?: (?:manager|boss|landlord|client))?))?(?P<rest>\W+.+)?$", re.I)
 FAMILY = {"mom", "mum", "dad", "grandma", "grandpa", "aunt", "uncle"}
-SLANG = [(rf"\b{a}\b", b) for a, b in (("gonna", "going to"), ("wanna", "want to"), ("gotta", "have to"), ("kinda", "kind of"), ("dont", "don't"), ("cant", "can't"), ("wont", "won't"), ("didnt", "didn't"), ("doesnt", "doesn't"), ("isnt", "isn't"), ("im", "I'm"), ("ive", "I've"), ("ill (?=be|have|send|do|finish|come|call|get|let|make|take|need|try|bring|start)", "I'll "), ("i(?=['’ ]|$)", "I"), ("thats", "that's"), ("youre", "you're"), ("theres", "there's"), ("tmrw|tmr", "tomorrow"), ("cuz|cause(?= I| we| it)", "because"), ("pls|plz", "please"))]
+SLANG = [(rf"\b{a}\b", b) for a, b in (("gonna", "going to"), ("wanna", "want to"), ("gotta", "have to"), ("kinda", "kind of"), ("dont", "don't"), ("cant", "can't"), ("wont", "won't"), ("didnt", "didn't"), ("doesnt", "doesn't"), ("isnt", "isn't"), ("im", "I'm"), ("ive", "I've"), ("ill (?=be|have|send|do|finish|come|call|get|let|make|take|need|try|bring|start)", "I'll "), ("i(?=['’ ]|$)", "I"), ("thats", "that's"), ("youre", "you're"), ("theres", "there's"), ("tmrw|tmr", "tomorrow"), ("cuz|(?<!be)cause(?= I| we| it)", "because"), ("pls|plz", "please"))]
 AUX = r"can|could|will|would|should|is|are|was|were|has|have|do|does|did|may|might"
 BASE = {"is": "are", "was": "were", "has": "have", "does": "do", "isn't": "aren't", "wasn't": "weren't", "hasn't": "haven't", "doesn't": "don't"}
 SKIP3 = {"always", "yes", "perhaps", "this", "his", "just"}
@@ -20,6 +20,7 @@ SKIP3 = {"always", "yes", "perhaps", "this", "his", "just"}
 def tidy(s):
     s = " ".join(str(s).replace("’", "'").split()).strip(" ,;")
     for a, b in SLANG: s = re.sub(a, b, s, flags=re.I)
+    s = re.sub(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b", lambda m: m[0][:1].upper() + m[0][1:], s)
     return re.sub(r"\bi\b(?=[' ]|$)", "I", s)
 def point(s): s = cap(s.strip()); return s if re.search(r"[.!?\]]\"?$", s) else s + "."
 def bare(v):

@@ -15,7 +15,8 @@ from .tools import Refused, tool
 T = {"type": "string", "maxLength": 4000}; AG, PLAN = "Agency", "Planning"; KEEP = 45 * 60; DAY = 86400
 n_ = lambda n, w, p="": f"{n} {w if n == 1 else p or w + 's'}"; cap = words.cap; low = lambda s: s[:1].lower() + s[1:]; usd = lambda n: f"${n:,.0f}"
 LEAD = r"(?:(?:ok(?:ay)?|so|well|hey|jarvis|and|now|please|yo|alright|hmm|but|then|actually|honestly|yeah|right|sir)[, ]+)*"
-def bare(t): return re.sub(rf"^{LEAD}", "", " ".join(str(t).replace("’", "'").split()).strip(" .!?"), flags=re.I)
+UM = re.compile(r"(?:^|[, ]+)(?:u+m+|u+h+|e+r+m*)\b,?(?= |$)", re.I)                    # what a voice puts between the words
+def bare(t): return re.sub(rf"^{LEAD}", "", " ".join(UM.sub(" ", str(t).replace("’", "'")).split()).strip(" .!?"), flags=re.I)
 
 
 # ------------------------------------------------------------------ what we are talking about
@@ -156,6 +157,12 @@ TOPIC = {
     "price": (r"^$", "", "", "", "", "because the price has to pay for the hours and the changes after")}
 #  plain money questions: id -> (sentence, answer, {follow-up pattern: answer}). No advice to trade, no invented rate; "ask somebody" where it belongs
 CASH = {
+    "short": (r"(?:i'?m |i am )(?:so |totally |really )?(?:broke|out of money|short(?: on (?:cash|money|rent|the rent))?(?: (?:by )?\$?\d+)?|behind on (?:rent|bills|my (?:rent|bills)))(?:[, ]+(?:what (?:do|should|can) i do|help(?: me)?))?|.{0,30}\b(?:rent|bill|payment) is due and i(?:'m| am) short.{0,12}|i can(?:'?t|not) (?:pay|make|afford) (?:my |the )?(?:rent|bills?)(?: this month)?", "First, write to them today, before it is due, and name a day and an amount you can keep. Most would rather have a date than silence. Then sell two things you own, by mail, tonight. Stay away from payday loans: the fee makes next month worse. In the US you can also call 211, it is free, and they know the help near you. Want me to write the message?", {}),
+    "ai": (r"how (?:do|can|could) i (?:make|earn) money (?:with|using|from) (?:ai|claude|chat ?gpt|a\.?i\.?)(?: .{0,20})?", "Nobody pays for AI, they pay for a thing that is done. What you can sell with it: a small website, finished in days, because Claude does most of the building with you. That is your agency. Where AI is forbidden: paid studies and most training work, there it costs you the account.", {}),
+    "audience": (r"(?:should i |what about |can i )?(?:start |starting |do |try |make money (?:with|on) |sell(?:ing)? )*(?:an? |my own |the )?(?:you ?tube(?: channel)?|tik ?tok|podcast|blog|newsletter|instagram page|(?:online )?course|e-?book)(?: .{0,20})?", "Not for money this year. It pays once many people listen, and that takes months or years without a dollar. A course needs a result you can show, and that comes after the first clients. Your free hours are few, so put them where one yes pays: a website client.", {}),
+    "affiliate": (r"(?:should i |what about |can i |is )?(?:start |starting |do |try )?(?:affiliate marketing|drop ?shipping|print on demand|amazon fba|reselling courses)(?: (?:worth it|good|legit|.{0,20}))?", "I would leave it. You pay for ads or stock first, and the ones who earn for sure are those who sell the course about it. You already have something with no stock and no ad money: one website, sold to one business.", {}),
+    "freelance": (r"(?:is )?freelanc(?:e|ing) (?:is )?(?:better|or|vs\.?|versus)(?: than| or)? (?:an? |the |my )?agency.*|(?:should i )?(?:freelance|agency) or (?:freelance|(?:an? )?agency)", "Right now it is the same thing: you, one client, one site. Call it whatever gets the yes. The difference comes later: a freelancer sells hours, an agency sells a fixed result and a monthly fee. Your price book already does the second, so keep that.", {}),
+    "raise": (r"how (?:do|can|could) i (?:raise|increase|grow|double) my (?:income|pay|salary)|how (?:do|can) i (?:get|find) a better(?:[- ]pay(?:ing|ed))? job|how (?:do|can) i earn more(?: money)?", "Three doors, in this order. One: ask where you work, with one thing you did well and one number; it takes ten minutes. Two: remote posts that pay more than your hour now, I look and you apply. Three: the agency, slow at first and with no ceiling. Which one do we open?", {}),
     "notrade": (r"(?:what|which) (?:should|can|could) i trade\b.*|(?:how (?:do|can) i )?(?:make|earn) .{1,24}\b(?:by |from |with )?trading\b.*", "Nothing. The strategies are off, that was your decision, and I never tell you to take a trade. Money you need by a date cannot come from there. Ask me how to make it another way.", {}),
     "fake": (r"(?:can you )?(?:make|write|create|invent|get)(?: me| up)?(?: some| a few| \d+)? (?:fake |made[- ]up |invented )(?:reviews?|testimonials?|clients?|references?).*", "No. Invented reviews can bring a fine, and one that gets noticed costs you every client after it. The honest way is quick enough: do the first site, then ask for two sentences. I write that message for you.", {}),
     "worth": (r"(?:is|would) (?:the |my )?(?:web ?site |web )?agency (?:be )?(?:really |still |even )?(?:worth it|worth my time|a good idea|a waste of time).*", "Not proven yet, either way: nobody has been asked. Give it a fair test that costs no money: thirty first emails, ten a week. If nobody answers at all, change the offer or drop it. Before that, any answer from me is a guess.", {}),
@@ -365,6 +372,14 @@ def finish(b, all_=False):
     keep(about=None, block=None, ask=ask, last={"title": b["title"], "skip": b["skip"], "at": time.time()}); return out(say, journal=j, timer={"stop": True}, follow=["Yes", "No"] if ask["do"] != "next" else ["Next", "That is enough"], ended=True)
 def do_block(S, how, t, m=None):
     b = S["block"]; s = b["steps"][b["i"]]
+    if how == "why": keep(); return out(f"{cap(b['why'].rstrip('.'))}." if b.get("why") else f"You picked it yourself: {b['title']}. If it does not matter any more, say something else.", block=board())
+    if how == "peek": n = len(b["steps"]) - b["i"] - 1; keep(); return out(f"After this: {b['steps'][b['i'] + 1][0]}" + (f" {n_(n, 'step')} after this one." if n > 1 else " That is the last one.") if n else "Nothing, this is the last step.", block=board())
+    if how == "pause":
+        if b.get("held"): keep(); return out("It is on hold already. Say I am back when you are.")
+        b["held"] = max(1, b["end"] - time.time()); b["end"] = time.time() + 5400; keep(about="block", block=b); return out("On hold, the clock stands still. Say I am back when you are.", timer={"minutes": 0, "stop": True})
+    if b.get("held"): h = b.pop("held"); b["end"] = time.time() + h; keep(about="block", block=b); back = True
+    else: back = False
+    if how == "resume": return out(f"{'Good. ' if back else ''}{cap(left(b))}. You are on: {s[0]}", timer={"minutes": max(1, round((b['end'] - time.time()) / 60)), "check": 0}, block=board())
     if how == "left": keep(); return out(f"{cap(left(b))}. You are on: {s[0]}", block=board())
     if how == "stop": return finish(b)
     if how == "stuck": return stuck_(b)
@@ -372,7 +387,7 @@ def do_block(S, how, t, m=None):
         if seen_all(b["skip"]): b["skip"] = [b["id"]]; keep(about="block", block=b); return out(f"That was everything I know of that is open. The first one was the best of it: {candidates()[0]['title']}. Say something else to go round again, or tell me what you would rather do.", follow=["Something else", "Stop"])
         tools_stop = b["skip"]; return start_block(max(10, round((b["end"] - time.time()) / 60)), None, tools_stop, True)
     if how == "again": keep(); return out(s[0], copy=s[2] or (mail_of(b)[0] if s[1] != "find" else ""), block=board())
-    if how == "more": n = clock.minutes(t) or 10; b["end"] = max(time.time(), b["end"]) + n * 60; keep(about="block", block=b); return out(f"{n} more. {cap(left(b))}.", timer={"minutes": max(1, round((b['end'] - time.time()) / 60)), "check": 0}, block=board())
+    if how == "more": n = clock.minutes(re.sub(r"\b(?:more|another|add|plus)\b ?", "", t, flags=re.I)) or 10; b["end"] = max(time.time(), b["end"]) + n * 60; keep(about="block", block=b); return out(f"{n} more. {cap(left(b))}.", timer={"minutes": max(1, round((b['end'] - time.time()) / 60)), "check": 0}, block=board())
     if how == "found": first_mail(b, m["name"], m["fault"]); return next_step(b, "one business found")
     if how == "said": b["steps"][b["i"] + 1][0] = f"So: {low(t.strip(' .'))}. Do the smallest part of that now, rough is fine."; return next_step(b, t)
     if how in ("done", "next"):
@@ -381,11 +396,12 @@ def do_block(S, how, t, m=None):
         return next_step(b, s[0])
 FIND = re.compile(r"^(?:it'?s |the (?:shop|business|place) is |i (?:found|have|got|picked) )?(?P<name>[\w&'. -]{2,60}?)(?:\s*[,:;]\s*(?:and |but |they |the fault is )?|\s+(?:has|have|with)\s+)(?P<fault>.{3,200})$", re.I)
 B_ = {k: re.compile(rf"^(?:{p})$", re.I) for k, p in {
-    "stop": r"stop(?: (?:it|here|now|the block|working|for (?:now|today|tonight)))?|(?:i'?m|we'?re|that'?s) (?:done for (?:now|today|tonight)|enough(?: for (?:now|today|tonight))?|it for (?:now|today|tonight))|enough|(?:end|finish|quit) (?:the block|it|here)|i (?:have to|gotta|need to) (?:go|stop)|call it a (?:day|night)",
-    "done": r"(?:i'?m |it'?s |that'?s |all )?done(?: (?:with (?:it|that)|it))?|(?:i )?did (?:it|that)|finished(?: (?:it|that))?|got it done|(?:it'?s |i )?(?:just )?sent(?: (?:it|that|the \w+|him|her|them)){0,2}|(?:it'?s |it is )?out|check|ready", "next": r"next(?: (?:step|one))?|what'?s next|what now|go on|skip(?: (?:it|this|that)(?: step)?)?|and now",
+    "stop": r"(?:ok(?:ay)? )?that'?s enough|stop(?: (?:it|here|now|the block|working|for (?:now|today|tonight)))?|(?:i'?m|we'?re|that'?s) (?:done for (?:now|today|tonight)|enough(?: for (?:now|today|tonight))?|it for (?:now|today|tonight))|enough|(?:end|finish|quit) (?:the block|it|here)|i (?:have to|gotta|need to) (?:go|stop)|call it a (?:day|night)",
+    "done": r"(?:i'?m |it'?s |that'?s |all )?done(?: (?:with (?:it|that)|it))?|(?:i )?did (?:it|that)|finished(?: (?:it|that))?|got it done|(?:it'?s |i )?(?:just )?sent(?: (?:it|that|the \w+|him|her|them)){0,2}|(?:it'?s |it is )?out|check|ready", "next": r"next(?: (?:step|one))?|what'?s next|what now|go on|skip(?: (?:it|this|that)(?: (?:step|one))?)?|and now",
     "stuck": r"(?:i'?m |i am )?stuck(?: (?:here|on (?:it|this)))?|i (?:don'?t|do not) know(?: (?:how|what|where).*)?|i can'?t(?: (?:do (?:it|this)|find .*|think of .*))?|help(?: me)?|this is (?:hard|too hard)|i (?:don'?t|do not) (?:want to|feel like it)|i can'?t focus|i'?m distracted|(?:i'm )?not feeling (?:it|this)|i'm tired|this is boring",
-    "other": r"(?:give me )?(?:something|anything) else|(?:give me )?another one|not (?:that|this)(?: one)?|different (?:one|thing)|i don'?t want (?:that|this)(?: one)?", "again": r"(?:say (?:that|it) |what was that |the step )?again|what(?:'s| was| is) (?:the|my) step|repeat(?: (?:that|it))?|what am i (?:doing|on)|where (?:am i|were we|are we)",
-    "left": r"how (?:long|much time)(?: (?:is|do i have))?(?: left)?|time(?: left)?|how much (?:is )?left", "more": r"(?:give me |i need |make (?:it|that) )?(?:\d+|five|ten|fifteen|twenty) more(?: min\w*)?|(?:\d+|five|ten|fifteen|twenty) min\w* more|more time"}.items()}
+    "other": r"(?:give me |no )*(?:something|anything) (?:else|quicker|shorter|smaller|easier|different)|(?:give me )?another one|not (?:that|this)(?: one)?|different (?:one|thing)|i don'?t want (?:that|this)(?: one)?", "again": r"(?:say (?:that|it) |what was that |the step )?again|what(?:'s| was| is) (?:the|my) step|repeat(?: (?:that|it))?|what am i (?:doing|on)|where (?:am i|were we|are we)",
+    "why": r"(?:why|what(?:'s| is) the point)(?: (?:this|that|of (?:this|that|it)|am i doing (?:this|it)))?(?: one)?", "peek": r"what(?:'s| is| comes) after (?:this|that)|how many (?:steps )?(?:are )?left|what else is there after (?:this|that)", "pause": r"(?:wait|hold on|hang on|pause|one (?:sec|second|minute)|give me a (?:sec|second|minute)|be right back|brb)(?: (?:the (?:block|timer)|it|a (?:sec|second|minute)))?|(?:wait,? |hold on,? )(?:some(?:one|body)|the|my|i)(?:'s|'m| ).{2,40}|(?:some(?:one|body)(?:'s| is) at the door)", "resume": r"(?:i'?m |i am )back|resume|carry on|(?:let'?s )?(?:keep going|continue)|where were we",
+    "left": r"how (?:long|much time)(?: (?:is|do i have))?(?: left)?|time(?: left)?|how much (?:is )?left", "more": r"(?:add|plus) (?:another )?(?:\d+|five|ten|fifteen|twenty)(?: more)?(?: min\w*)?|(?:give me |i need |make (?:it|that) )?(?:\d+|five|ten|fifteen|twenty) more(?: min\w*)?|(?:\d+|five|ten|fifteen|twenty) min\w* more|more time"}.items()}
 
 
 # ------------------------------------------------------------------ the honest coach
@@ -466,10 +482,27 @@ YES2 = re.compile(r"^(?:yes|yeah|yep|sure|ok|okay|do it|let'?s (?:do it|go|start
 
 
 BLOCK = dict(P)["block"]
+WORKON = re.compile(r"^(?:let'?s |let us |i want to |i'd like to |i need to |time to |we should |can we |help me |i'?m going to )(?:sit down and )?(?:work|focus) on (?P<x>.+?)(?:,? for (?:like |about |around )*(?P<t>(?:an?|half an|\d+|one|two|three|five|ten|fifteen|twenty|thirty|forty[- ]five) ?(?:hours?|min\w*|hrs?)(?: or so)?))?(?: (?:now|tonight|today|together|with me))*$|^start (?:a |the )?(?:work )?(?:block|session) (?:on|for) (?P<y>.+?)(?:,? for (?P<u>(?:an?|half an|\d+|one|two|ten|fifteen|twenty|thirty|forty[- ]five) ?(?:hours?|min\w*|hrs?)))?$", re.I)
+OCC = re.compile(r"^(?:help me )?(?:write|draft|make)(?: me)? (?:a |an |my )?(?:short |nice |little )?(?P<k>new year'?s?|birthday|christmas|get[- ]well|congratulations?|resignation|apology|sorry|thank[- ]you)(?: (?:text|message|note|card|letter|wish(?:es)?|email))?(?: (?:to|for) (?P<who>(?:my |our )?[\w'-]+(?: [A-Z][\w'-]+)?))?(?: (?:for|about) (?P<x>.+))?$", re.I)
+TELL = re.compile(r"^(?:tell|let) (?P<who>my (?:friend|buddy|boss|mom|mum|dad|brother|sister|girlfriend|boyfriend|wife|husband|landlord|neighbor|coach|cousin|roommate)(?: (?-i:[A-Z])[\w'-]+)?)(?: know)?(?: that)? (?P<x>.{4,})$", re.I)
 FIRSTMAIL = re.compile(r"^(?:help me )?(?:write|draft)(?: me)? (?:a|the|my) (?:first |cold )+(?:e-?mail|mail|message) (?:for|to) (?P<name>[\w&'. -]{2,60}?)(?:[,;:]| because| since| that|,? and) ?(?:they have |there is |their |they |it )?(?P<fault>.{3,200})$", re.I)
 THEYSAY = re.compile(r"^(?:and |but |ok |so )*(?:what (?:if|when) )?(?:they|he|she|somebody|someone|the client|the owner) (?:say|says|said|tells? me|told me)(?: that)? (?P<x>(?:it'?s |they |he |she |i |we |no\b|not |too ).{2,120}?)(?P<y>)$", re.I)
 COVER = re.compile(r"^(?:help me (?:with |write )?|write(?: me)? |draft(?: me)? )(?:a |my )?cover letter(?: (?:for|to) (?:a |an |the |this )?(?P<x>.+))?$", re.I)
 FINISHED = re.compile(r"^i(?:'ve)? (?:just |finally )*(?:finished|completed|got done with) (?:the |my |a )?(?P<x>[\w][\w '&-]{2,80}?)(?: today| tonight| this week)?$", re.I)
+def work_on(m):
+    """the thing he named, not the one I would pick"""
+    x = re.sub(r"^(?:the|my|our|a|an) ", "", (m["x"] or m["y"]).strip(), flags=re.I); g = m["t"] or m["u"] or ""; mins = min(180, clock.minutes(g) or 0) if g else 0
+    if re.fullmatch(r"something|anything|stuff|it|this|that|things|work|money|making (?:some )?money", x, re.I): return start_block(mins)
+    if re.fullmatch(r"(?:web ?site |web )?(?:agency|business|side hustle|clients?|getting (?:a |my )?(?:first )?clients?)", x, re.I): return start_block(mins, next((c for c in candidates() if c["id"] == "client"), None))
+    W = set(re.findall(r"[a-z0-9]{3,}", x.lower())); hit = next((c for c in candidates() if W and W <= set(re.findall(r"[a-z0-9]{3,}", c["title"].lower()))), None)
+    return start_block(mins, hit or {"id": "own", "title": cap(x), "why": "", "min": 25})
+def occasion(m):
+    k, who, x = m["k"].lower(), re.sub(r"^(?:my|our) (?:\w+ )?(?=(?-i:[A-Z]))", "", m["who"] or ""), (m["x"] or "").strip(" ."); me = store.meta("my_name") or ""; L = lambda *a: [{"t": t, "is": w} for t, w in a]
+    if k == "resignation": return give_draft({**words.new("email", "", L(("I am leaving my position as [your job].", ""), ("My last day is [date].", ""), ("I will hand over my work properly, and I thank you for the time here.", "")), me, "Hello [name]"), "subject": "My resignation"}, "Before this goes out: have the next income signed, and check the notice period in your contract. The letter stays short on purpose.")
+    if re.match("apology|sorry", k): lines = L((f"I'm sorry {'for' if re.match(r'(?:being|not|[a-z]+ing)', x) else 'about'} {x}." if x else "I'm sorry. [What happened, in one line.]", "main"), ("That was on me.", ""), ("[How you make it right, in one line.]", "")); why = "No excuse in it, that is what makes it work."
+    elif "thank" in k: lines = L((f"Thank you for {x}." if x else "Thank you. [For what, in a few words.]", ""), ("It helped me.", "")); why = ""
+    else: lines = L(*{"n": (("Happy New Year.", ""), ("I hope this one is good to you.", ""), ("Let's see each other soon.", "warm")), "b": (("Happy birthday.", ""), ("I hope today is a good one.", ""), ("[One thing you like about them, in your words.]", "")), "g": (("I heard you are not well.", ""), ("Get better soon, and tell me if you need anything.", ""))}.get(k[0], (("Merry Christmas.", ""), ("I hope you have a quiet, good day.", "")) if k.startswith("chr") else ((f"Congratulations{' on ' + x if x else ''}.", ""), ("You earned it.", "warm")))); why = ""
+    return give_draft(words.new("text", who, lines, me), why)
 def plan(text, away=False):
     """-> (part, how, match) or None"""
     t = bare(text); S = state()
@@ -513,6 +546,10 @@ def plan(text, away=False):
     if len(bits) > 1 and all(BLOCK.fullmatch(bare(x)) for x in bits): return "block", "", None
     if a in ("list", "coach") and re.match(r"(?:is there |do you have |got )?(?:anything|something|a) (?:faster|quicker|sooner)(?: way)?$", t, re.I): return "fast", "", None
     if a == "list" and re.match(r"(?:what|anything|is there anything) else$|(?:any )?other (?:ideas|ways)$|more (?:ideas|ways)$", t, re.I): return "others", "", None
+    if (m := WORKON.match(t)) and not theirs(text): return "workon", "", m
+    if (m := OCC.match(t)) and not theirs(text): return "occasion", "", m
+    if (m := TELL.match(t)) and not theirs(text) and words.draft(f"write a text to {m['who']} that {m['x']}"): return "tell", "", m
+    if re.match(r"make (?:it|that) (?:a (?:bit|little) )?(?:funnier|funny|more fun|poetic|cooler|smarter|catchier|better)$", t, re.I) and S.get("draft") and a == "draft": return "draft", "taste", None
     if m := FIRSTMAIL.match(t): return "mailto", "", m
     if (m := THEYSAY.match(t)) and not theirs(text): return "reply", "", m
     if (m := COVER.match(t)) and not theirs(text): return "cover", "", m
@@ -567,6 +604,7 @@ def go(text, away=False):
     if part == "no": keep(ask=None); return out("All right. It stays as it is.")
     if part == "slot": return slot(S, how, t)
     if part == "block" and how: return do_block(S, how, t, m)
+    if part == "draft" and how == "taste": keep(); return out("That one needs the AI, and a joke in the wrong place costs more than no joke. Without it I can do shorter, warmer, more direct, or add a line of yours.", copy=words.show(S["draft"]))
     if part == "draft": return do_draft(S, t)
     if part == "proposal":
         if re.match(r"(?:e-?mail|send|text) ", t, re.I): p = S["proposal"]; x = proposal_text(p); return out("Not sent. I never send anything, and I have no address for them here. Open it in your mail with the button and press send yourself.", copy=x, apps=words_link("email", x, "Website"))
@@ -577,6 +615,9 @@ def go(text, away=False):
         if g: return reply(g)
         keep(about="ask", ask={"do": "reply"}); return out("Paste it here or read it to me, and I write the answer.")
     if part == "topicpost": keep(about="ask", ask={"do": "post"}); return out("What should people know after reading it? One sentence, the way you would say it.")
+    if part == "workon": return work_on(m)
+    if part == "occasion": return occasion(m)
+    if part == "tell": return give_draft(words.draft(f"write a text to {m['who']} that {m['x']}", store.meta("my_name") or ""))
     if part == "mailto": b = {}; first_mail(b, m["name"], m["fault"]); d = state()["draft"]; return {**give_draft({**d, "id": None}, "Your first email. True only if you really looked at their page."), "copy": words.show(d) + TAIL}
     if part == "cover": return give_draft(words.new("email", "", [{"t": x, "is": ""} for x in (f"I would like to apply for the {re.sub(r' (?:job|position|role)$', '', m['x'], flags=re.I)} job." if m["x"] else "I would like to apply for the [job].", "[What you do now, in one true line.]", "[One thing you did well that fits this job.]", "I work carefully, I answer fast, and I can start with a small paid task so you see how I work.")], store.meta("my_name") or "", "Hello"), "Keep it this short. The brackets have to be true, so they are yours.")
     if part == "log": r = store.put("task", {"title": cap(m["x"]), "status": "done", "ended": dt.datetime.now().astimezone().isoformat(timespec="seconds")}, by="owner"); return out(f"Written down as done: {r['title']}. It counts for this week.", items=[r], sync=True)
