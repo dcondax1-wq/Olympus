@@ -127,6 +127,20 @@ class Earn(kit.Case):
         import json; P = {p["id"]: p for p in json.load(open("agency/pricebook.json", encoding="utf-8"))["packages"]}; self.assertEqual((1500, 5, 7), (P["starter"]["setup"], P["starter"]["pages"], P["starter"]["days"])); self.assertEqual(2500, P["signature3d"]["setup"])
         for q, want in (("someone wants an online shop how much", "not in your price book"), ("how much for a 10 page website", "three things"), ("can I charge 3000", "the client decides"), ("write an email to a dentist about their website", "real fault"), ("I got paid today what should I do with it", "bills that are due")): self.assertRegex(kit.say(q)["say"].lower(), want, q)
 
+    def test_them_is_the_photos_not_the_person(self):
+        self.talk(("write an email to Devon asking for the photos", "send me the photos"), ("add that I need them by Friday", "i need them by friday"), ("take out the first line", "it is out"), ("actually put it back", "photos"), ("make it a text", "changed", "~thanks"), ("who is it to", "devon"), ("now one to Maya saying the same", "hi maya"))
+        self.assertIn("your", kit.say("write a text to Maya that her page is ready")["say"])
+
+    def test_the_last_block_is_remembered(self):
+        self.talk(("how many blocks did I do this week", "no block yet"), ("let's go make some money", "one thing"), ("done", "."), ("stop", "stopped"), ("no",), ("what did I do in the last block", "1 block", "1 step"))
+        self.talk(("I found one, Cedar Grove Florist, the phone number is wrong", "cedar grove"), ("change phone number to opening hours", "opening hours are wrong"))
+
+    def test_small_words_are_right(self):
+        self.talk(("text to Maya telling her I loved her photos and I'll use them on the page", "loved your photos", "use them on the page"))
+        self.talk(("write an email to Maya that I'm raising my price to 99 a month starting march", "starting march"), ("add that nothing changes for her until then", "changes for you until then")); self.assertIn("March", kit.say("read it back")["say"])
+        self.talk(("write an email to Maya that her website is ready and she should look at it on her phone", "your website is ready. please look at it on your phone"), ("say sorry", "sorry about that"), ("say sorry", "already"))
+        self.talk(("write a post that I finished my first website and I'm proud of it", "proud", "~send me a message"), ("write a post about my first website", r"my first website\. \["))
+
     def test_trade_orders_never_land_here(self):
         for block in (False, True):
             if block: kit.say("lock in")

@@ -17,10 +17,12 @@ BASE = {"is": "are", "was": "were", "has": "have", "does": "do", "isn't": "aren'
 SKIP3 = {"always", "yes", "perhaps", "this", "his", "just"}
 
 
+MONTH = re.compile(r"\b(in |by |from |this |next |last |until |since |early |late |starting |of )(march|may)\b|\b()(january|february|april|june|july|august|september|october|november|december)\b")
 def tidy(s):
     s = " ".join(str(s).replace("’", "'").split()).strip(" ,;")
     for a, b in SLANG: s = re.sub(a, b, s, flags=re.I)
     s = re.sub(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b", lambda m: m[0][:1].upper() + m[0][1:], s)
+    s = MONTH.sub(lambda m: (m[1] or "") + (m[2] or m[4]).capitalize(), s)
     return re.sub(r"\bi\b(?=[' ]|$)", "I", s)
 def point(s): s = cap(s.strip()); return s if re.search(r"[.!?\]]\"?$", s) else s + "."
 def bare(v):
@@ -41,7 +43,7 @@ def you(s, who=""):
     a = re.sub(r"\b(" + "|".join(AUX.split("|")) + r") (?:she|he)\b", lambda m: f"{BASE.get(m[1].lower(), m[1])} you", a, flags=re.I)
     a = re.sub(r"\b(?:she|he) ((?:always|never|really|still|also|just|already) )?([a-z']+)", lambda m: f"you {m[1] or ''}{bare(m[2])}", a, flags=re.I)
     a = re.sub(r"\b(?:herself|himself)\b", "yourself", a, flags=re.I); a = re.sub(r"\b(?:hers|his)\b(?=\s*(?:[.,!?]|$))", "yours", a, flags=re.I); a = re.sub(r"\bhis\b", "your", a, flags=re.I); a = re.sub(r"\bhim\b", "you", a, flags=re.I)
-    a = re.sub(r"\bher\b(?=\s*(?:[.,!?]|$)|\s+(?:to|for|at|on|in|by|when|if|that|the|a|an|my|and|or|about|with|from|back|today|tomorrow|tonight|later|soon|again|know|because|before|after|next|this|as)\b)", "you", a, flags=re.I); a = re.sub(r"\bher\b", "your", a, flags=re.I)
+    a = re.sub(r"\bher\b(?=\s*(?:[.,!?]|$)|\s+(?:to|for|at|on|in|by|when|if|that|the|a|an|my|and|or|about|with|from|back|today|tomorrow|tonight|later|soon|again|know|because|before|after|next|this|as|until|till|once|while|now|first|instead|too|either|but|so|yet|anymore|then)\b)", "you", a, flags=re.I); a = re.sub(r"\bher\b", "your", a, flags=re.I)
     if not re.search(r"\b\w+s\b(?=.*\b(?:their|them|they)\b)", re.sub(r"\b(?:is|was|has|this|its|yes|does)\b", "", a), re.I): a = re.sub(r"\btheir\b", "your", a, flags=re.I); a = re.sub(r"\bthey're\b", "you're", a, flags=re.I); a = re.sub(r"\bthey\b", "you", a, flags=re.I); a = re.sub(r"\bthem\b", "you", a, flags=re.I)
     return a + b
 
@@ -89,7 +91,7 @@ def body(rest, who=""):
     if m := re.match(r"because (.+)$", s, re.I): return L(f"I'm writing because {Y(m[1])}")
     if m := re.match(r"for (.+)$", s, re.I): return L(*ask_for(Y(m[1])))
     if m := re.match(r"to (.+)$", s, re.I): return L(f"Could you {Y(m[1]).strip(' .?')}?")
-    s = re.sub(r"^that ", "", s, flags=re.I); out = L(*[x for x in re.split(r"(?<=[.!?])\s+", Y(s)) if x.strip()])
+    s = re.sub(r"^that ", "", s, flags=re.I); y = re.sub(r",? and (?:that )?you (?:should|need to|have to|can please) (?=\w)", ". Please ", Y(s)); out = L(*[x for x in re.split(r"(?<=[.!?])\s+", y) if x.strip()])
     if re.search(r"\b(?:late|delay\w*|behind|can't make it|cannot make it|won't make it|have to (?:move|cancel|reschedule)|longer than)\b", s, re.I) and not re.search(r"\bsorry\b", s, re.I): out += L(("Sorry about that", "sorry"))
     return out
 
@@ -103,7 +105,8 @@ def draft(sentence, me=""):
     if re.fullmatch(r"(?:me|myself|today|tomorrow|later|it|this|that)", who, re.I) or (k == "note" and not who): return None
     if kind == "post":
         rest = tidy(re.sub(r"^\W*(?:(?:for|on) (?:my )?(?:instagram|facebook|linkedin|x|twitter|threads|page)\W*)?", "", f"{'for ' + who if who else ''}{m['rest'] or ''}", flags=re.I)); n = re.match(r"(?:that|saying(?: that)?|to say(?: that)?) (.+)$", rest, re.I)
-        return {"kind": kind, "who": "", "greet": "", "lines": [{"t": point(x), "is": ""} for x in re.split(r"(?<=[.!?])\s+", n[1])] + [{"t": "If that is you, send me a message.", "is": "warm"}], "end": "", "subject": "", "old": []} if n else {"kind": kind, "who": "", "greet": "", "lines": [{"t": x, "is": w} for x, w in SITEPOST], "end": "", "subject": "", "old": []} if re.search(r"about .*(?:web ?sites?|agency|web design)", rest, re.I) else None
+        if re.search(r"about (?:my|our) (?:first|new|latest|last) (?:web ?site|page|project|client)", rest, re.I): w = re.search(r"(?:my|our) ((?:first|new|latest|last) (?:web ?site|page|project|client))", rest, re.I)[1]; return {"kind": kind, "who": "", "greet": "", "lines": [{"t": x, "is": ""} for x in (f"My {w.lower()}. [What it is and for whom, in one line.]", "[The one thing you are proud of in it.]", "[One thing you would do differently next time.]")], "end": "", "subject": "", "old": []}
+        return {"kind": kind, "who": "", "greet": "", "lines": [{"t": point(x), "is": ""} for x in re.split(r"(?<=[.!?])\s+", n[1])] + ([{"t": "If that is you, send me a message.", "is": "warm"}] if re.search(r"\b(?:for|build|offer|sell|help|looking for)\b", n[1], re.I) and not re.search(r"\b(?:finished|proud|learned|launched)\b", n[1], re.I) else []), "end": "", "subject": "", "old": []} if n else {"kind": kind, "who": "", "greet": "", "lines": [{"t": x, "is": w} for x, w in SITEPOST], "end": "", "subject": "", "old": []} if re.search(r"about .*(?:web ?sites?|agency|web design)", rest, re.I) else None
     if re.search(r"thank[- ]you", sentence, re.I) and (f := re.match(r"^\W*for (.+)$", m["rest"] or "", re.I)): x = re.sub(r"^(?:the|her|his|their) ", "the ", f[1].strip(" .!"), flags=re.I); return new("email" if kind == "email" else "text", who, [{"t": f"Thank you for {x}.", "is": "thanks"}, {"t": "It helped me, and I will not forget it.", "is": "warm"}], me)
     L = body(m["rest"], who)
     return new(kind, who, L, me) if L else None
@@ -185,12 +188,18 @@ def change(d, s):
         e["end"] = "Kind regards" if e["kind"] == "email" else e["end"]; return done("formal")
     if re.match(rf"^{LEAD}(?:what (?:did (?:i|you) change|(?:has |is |'s )?(?:changed|different))|what was the change)(?: in it)?$", s, re.I): return "diff", d
     if re.match(rf"^{LEAD}(?:(?:translate|put|turn|write|say|make) (?:it|that|this) (?:in(?:to)?|to) |in )(?:spanish|german|french|italian|portuguese|polish|chinese|greek|arabic|russian|vietnamese)$", s, re.I): return "lang", d
+    if m := re.match(rf"^{LEAD}(?:make (?:it|that|this) (?:in)?to an? |make (?:it|that|this) an? |turn (?:it|that) into an? |as an? )(text|message|sms|e-?mail|mail)(?: instead)?$", s, re.I):
+        k = "email" if "mail" in m[1].lower() else "text"; e["kind"] = k; e["end"] = ("Thanks" if k == "email" else ""); e["subject"] = (e["subject"] or subject(e)) if k == "email" else ""; return done("swap")
+    if re.match(rf"^{LEAD}who(?:'s| is) (?:it|that|this) (?:to|for)$", s, re.I): return "who", d
+    if m := re.match(rf"^{LEAD}(?:one|another(?: one)?|(?:send |write )?the same(?: (?:one|thing|text|email))?) (?:to|for) (?P<n>(?-i:[A-Z])[\w'-]+)(?:,? (?:saying|with) the same(?: (?:thing|words))?| too| as well)?$", s, re.I): e["who"] = e["name"] = m["n"]; e["greet"] = f"{(e['greet'] or 'Hi').split(' ')[0]} {m['n']}"; e.pop("id", None); return done("copy")
     if (m := NAME.match(s)) and e["kind"] != "post": e["who"] = " ".join(w[:1].upper() + w[1:] for w in m["n"].split()); e["greet"] = f"{(e['greet'] or 'Hi').split(' ')[0]} {e['who']}"; return done("swap")
     if m := SWAP.match(s):
         a, b = m["a"] or m["a2"], m["b"] or m["b2"]
         if a.lower() in ("subject", "subject line"): e["subject"] = cap(b); return done("swap")
         if a.lower() in ("greeting", "hello"): e["greet"] = cap(b); return done("swap")
         for x in e["lines"]: x["t"] = cap(re.sub(rf"(?<!\w){re.escape(a)}(?!\w)", lambda _: tidy(b), x["t"], flags=re.I))
+        if re.search(r"[^s]s$", b) and not re.search(r"[^s]s$", a):
+            for x in e["lines"]: x["t"] = re.sub(rf"({re.escape(tidy(b))}) is\b", r"\1 are", x["t"], flags=re.I)
         e["greet"] = re.sub(rf"(?<!\w){re.escape(a)}(?!\w)", lambda _: b, e["greet"], flags=re.I); r = done("swap"); return r if r[0] != "same" else ("nosuch:" + a, d)
     if (m := OUT.match(s)) and (m["nth"] or m["what"]):
         n = {"first": 0, "second": 1, "third": 2, "last": -1}.get((m["nth"] or "").lower(), int(m["nth"]) - 1 if (m["nth"] or "").isdigit() else None)
@@ -206,8 +215,11 @@ def change(d, s):
         x = tidy(m["x"])
         if re.fullmatch(r"(?:a |my )?(?:name|signature)(?: (?:is )?(.+))?", x, re.I): return None
         if re.match(r"(?:a |one )?(?:question|call to action)(?: (?:at|to) the end)?$", x, re.I): e["lines"].append({"t": "Who do you know that needs one?" if e["kind"] == "post" else "Does that work for you?", "is": ""}); return done("add")
+        if re.match(r"(?:that )?(?:i'?m )?(?:so |very )?sorry$", x, re.I): return ("same", d) if any(re.search(r"\bsorry\b", l["t"], re.I) for l in e["lines"]) else (e["lines"].append({"t": "Sorry about that.", "is": "sorry"}), done("add"))[1]
         if n := re.match(r"(?:a )?(?:thanks|thank you)$", x, re.I): e["lines"].append({"t": "Thank you.", "is": "thanks"}); return done("add")
-        if (y := body(("" if re.match(r"(?:asking|to ask|about|thanking|apologi)", x, re.I) else "that ") + x, d["who"])): i = next((i for i, l in enumerate(e["lines"]) if l["is"] == "warm" and i), len(e["lines"])); e["lines"][i:i] = [l for l in y if l["is"] != "sorry"]; return done("add")
+        things = re.search(r"\b(?!(?:is|was|has|this|its|yes|does|thanks|always|less|unless|sometimes|days?|hours|minutes|weeks|dollars|miss|guess|business)\b)[a-z]{3,}s\b", " ".join(l["t"] for l in e["lines"]))                 # "the photos", then "I need them by Friday": them = the photos, not the person
+        if things: x = re.sub(r"\bthem\b", "th\u200bem", re.sub(r"\bthey(?=\b)", "th\u200bey", x, flags=re.I), flags=re.I)
+        if (y := body(("" if re.match(r"(?:asking|to ask|about|thanking|apologi)", x, re.I) else "that ") + x, d["who"])): i = next((i for i, l in enumerate(e["lines"]) if l["is"] == "warm" and i), len(e["lines"])); e["lines"][i:i] = [{**l, "t": l["t"].replace("\u200b", "")} for l in y if l["is"] != "sorry"]; return done("add")
     return None
 
 
