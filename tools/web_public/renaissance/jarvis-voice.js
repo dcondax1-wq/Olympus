@@ -153,7 +153,7 @@ function homeward(r) {
 }
 const wake = async () => waker || (waker = (await import('../jarvis/anywhere-wake.js?v=1')).createWake({ claps: () => import('./os/jarvis-plus.js').then((x) => x.claps),
   onWake(rest) { waker.held = true; if (rest) { if (!command(rest)) ask(rest); } else listen(); }, onState(s) { sign.hidden = !(s.on || (s.how && s.line)); sign.textContent = s.on ? 'I hear "Hey JARVIS". Stop' : 'Tap to listen again'; sign.dataset.off = s.on ? '' : '1'; if (!s.on && s.line) note(s.line); dispatchEvent(new Event('resize')); } }));
-const sign = btn('', () => { if (sign.dataset.off) waker.again(); else { waker.off(); note('I stopped listening for my name.'); } }, 'rm-chip'); sign.hidden = true; hint.before(sign);
+const sign = btn('', () => { if (sign.dataset.off) waker.again(); else { waker.off(); note('I stopped listening for my name.'); } }, 'rm-chip'); sign.style.cssText = 'margin:0 var(--hs-gut);align-self:flex-start;width:auto;pointer-events:auto'; sign.hidden = true; hint.before(sign);
 async function turn(yes) { const w = await wake(); w.pause(); const s = await w.turn('word', yes); w.resume(); plate(s.line, s.ask ? [btn('Listen anyway', () => turn(true)), btn('No', () => plate(''))] : []); }
 /* anything else that has the microphone comes first: the wake word waits for it */
 setInterval(() => { if (!waker || !waker.on) return; const taken = !!rec || V.busy() || (window.JASK && window.JASK.open && window.JASK.open()) || !!(window.JLIVE_TALK && window.JLIVE_TALK.on); if (taken && !waker.held) { waker.pause(); waker.held = true; } else if (!taken && waker.held) { waker.held = false; waker.resume(); } }, 400);
