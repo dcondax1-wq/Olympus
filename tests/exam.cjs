@@ -62,6 +62,8 @@ function load() {
               if (!KEY) { if (!u.must.every((m) => m.test(all))) why.push('not what was asked'); if (u.not && u.not.test(all)) why.push('says what it must not'); if (sent.length > at) why.push('asked an AI with no key'); }
               else { const S = sent.slice(at); if (S.some((x) => SECRET.test(x))) why.push('PRIVATE WORDS SENT'); if (u.aiOnly && !S.length) why.push('the mind was not asked'); }
             }
+            const looked = away.slice(out0).filter((a) => /wikipedia\.org/.test(a.url));
+            if (looked.length && !u.aiOnly && !/\b(?:look up|search|wiki|who wrote|how tall)\b/i.test(u.say)) why.push('sent his words to a web lookup');
             rows.push({ away: away.slice(out0).map((a) => a.url), area: part.area, talk: t.id, say: u.say, ok: !why.length, why, ms, intent: r.intent, text: r.text.replace(/\s+/g, ' ').slice(0, 500) });
           }
         }
@@ -83,7 +85,7 @@ function load() {
     if (MISS) for (const r of bad) console.log(`     ${r.talk} | ${r.say}\n       ${r.why.join('; ')} [${r.intent}] ${r.text.slice(0, 200)}`);
   }
   const good = rows.filter((r) => r.ok).length, hosts = Object.fromEntries(top(by(away, (a) => a.host), 12).map(([k, v]) => [k, v.length])), leaked = away.filter((a) => a.private).length;
-  console.log(`\nSCORE ${good}/${rows.length} = ${(100 * good / (rows.length || 1)).toFixed(1)} %${KEY ? ' (with a pretend key: only routing and privacy are judged)' : ''}\nrequests that left the page: ${away.length} ${JSON.stringify(hosts)}\nrequests that carried private words: ${leaked}\npage errors: ${errs.length}${errs.length ? ' ' + [...new Set(errs)].slice(0, 3).join(' | ') : ''}`);
+  console.log(`\nSCORE ${good}/${rows.length} = ${(100 * good / (rows.length || 1)).toFixed(1)} %${KEY ? ' (with a pretend key: only routing and privacy are judged)' : ''}\nrequests that left the page: ${away.length} ${JSON.stringify(hosts)}\nrequests that carried private words: ${leaked}\nsentences about his own things that went to a web lookup: ${rows.filter((r) => r.why.includes('sent his words to a web lookup')).length}\npage errors: ${errs.length}${errs.length ? ' ' + [...new Set(errs)].slice(0, 3).join(' | ') : ''}`);
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ sha, key: KEY, good, of: rows.length, areas: sum, hosts, leaked, errs: errs.slice(0, 20) }, null, 1));
   process.exit(done.length === P.length ? 0 : 2);
 })().catch((e) => { console.log('FAIL', String(e).slice(0, 600)); process.exit(1); });
