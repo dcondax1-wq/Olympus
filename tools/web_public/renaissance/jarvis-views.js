@@ -4,7 +4,7 @@
  * One view per kind of thing: a day, a mail, a timeline, a calendar, money, checks, an estimate, versions, two records side by side... A view that can go stale asks its tool again when
  * something moved in the core (LIVE below), and never while he types in it. Text only through textContent. Motion: transform and opacity. Tests: tests/catalog/test_views.cjs */
 const D = document, W = window, HERE = new URL('.', import.meta.url);
-{ const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('jarvis-views.css?v=4', HERE).href; D.head.append(l); }
+{ const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('jarvis-views.css?v=5', HERE).href; D.head.append(l); }
 let C = null; const el = (...a) => C.el(...a), btn = (...a) => C.btn(...a), run = (t, a) => C.OS.run(t, a || {});
 const plural = (n, one, more) => `${n} ${n === 1 ? one : more || one + 's'}`, cap = (s) => (s = String(s || ''), s.charAt(0).toUpperCase() + s.slice(1)), kindOf = (k) => cap(String(k || '').replace(/_/g, ' '));
 const usd = (v, u = 'USD') => `${v < 0 ? '-' : ''}${u === 'USD' ? '$' : u + ' '}${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
@@ -216,7 +216,7 @@ function agendaList(r) {
 
 /* ------------------------------------------------------------------ a result no view knows: its things to open, or a plain table */
 async function plain(r) {
-  const T = []; for (const [k, x] of Object.entries(r)) { if (x && typeof x === 'object' && !Array.isArray(x) && x.id && x.kind && !/^(mission)$/.test(k)) T.push(x); } const L = Object.entries(r).filter(([k, x]) => Array.isArray(x) && x.length && typeof x[0] === 'object' && !/^(notes|choices|links|sources|history|log)$/.test(k)).sort((a, b) => b[1].length - a[1].length)[0], v = pane('');
+  const T = []; for (const [k, x] of Object.entries(r)) { if (x && typeof x === 'object' && !Array.isArray(x) && x.id && x.kind && !/^(mission)$/.test(k)) T.push(x); } const L = Object.entries(r).filter(([k, x]) => Array.isArray(x) && x.length && typeof x[0] === 'object' && !/^(notes|choices|links|apps|sources|history|log)$/.test(k)).sort((a, b) => b[1].length - a[1].length)[0], v = pane('');
   if (T.length) T.slice(0, 3).forEach((x) => v.append(opener({ ...x, title: x.title || x.name || x.text })));
   if (L) { const X = L[1], name = (x) => x.title || x.name || x.subject || x.text, M = X.filter((x) => x.id && x.kind === 'memory' && x.text).slice(0, 4); if (X.every((x) => x.id && (x.kind || name(x)))) { for (const m of M) v.append(memory(m, await C.OS.get('record/' + m.id).catch(() => null))); const O = X.filter((x) => !M.includes(x)); if (O.length) v.append(C.things(O.map((x) => ({ ...x, title: String(name(x) || kindOf(x.kind)).split('\n')[0].slice(0, 90), kind: x.kind || '' })))); } else { const H = Object.keys(X[0]).filter((k) => !/^(id|key|scope|rev|at|made|source|open|room|raw)$/.test(k) && X.some((x) => x[k] != null && x[k] !== '' && typeof x[k] !== 'object')).slice(0, 4); if (H.length > 1) v.append(table(H.map((h) => kindOf(h)), X.slice(0, 12).map((x) => H.map((h) => (typeof x[h] === 'object' ? '' : typeof x[h] === 'number' && !Number.isInteger(x[h]) ? x[h].toFixed(2) : x[h] === true ? 'yes' : x[h] === false ? 'no' : x[h]))))); } }
   return v.childElementCount ? v : null;

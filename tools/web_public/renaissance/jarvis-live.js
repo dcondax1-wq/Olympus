@@ -176,7 +176,7 @@ async function openThing(x, li, b) {
   const was = li.querySelector('.mi-ob'); if (was) { was.remove(); b.setAttribute('aria-expanded', 'false'); return; } b.setAttribute('aria-expanded', 'true'); const h = el('div', 'mi-ob'); h.append(el('p', 'k', 'Opening')); li.append(h);
   const r = x.path ? await OS.run('file_read', { path: x.path }) : await OS.get('record/' + x.id); h.textContent = ''; const v = await views(); h.append(r && r.ok !== false ? v.record(x.path ? { kind: 'file', title: x.title, path: x.path, text: r.text || r.say } : r, ctx) : el('p', 'bad', (r && r.say) || 'That is not here any more.'));
 }
-const views = () => (V ? Promise.resolve(V) : import('./jarvis-views.js?v=5').then((m) => (V = m)));
+const views = () => (V ? Promise.resolve(V) : import('./jarvis-views.js?v=6').then((m) => (V = m)));
 const ctx = { get OS() { return OS; }, el, btn, things, facts, note, draft, calm, follow, go, get mission() { return cur; }, get asked() { return asked; } };
 
 /* ------------------------------------------------------------------ what came out */

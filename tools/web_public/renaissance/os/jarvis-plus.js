@@ -70,6 +70,7 @@ export function mount(room, OS) {
   const words = (x) => (typeof x === 'string' ? x : x && typeof x === 'object' ? [x.source || x.name || x.text || x.title, x.age || x.as_of].filter((y) => typeof y === 'string' && y).join(', ') : '');          // where it came from can be an object
   const all = (r) => (r.paper && r.detail ? r.detail.split('\n\n')[0] : r.aloud && r.detail) || r.say, shape = (r) => { const own = r.opinion && r.opinion.answer, text = own || all(r) || 'Done.'; extra = r; return { text, say: r.read === true ? text : firstWords(own || r.say || text), intent: 'core_' + (r.route || 'tool'), src: 'core', did: r.did || r.tool || '', from: words(r.from) || words(r.source) || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined, quiet: r.quiet || '', lang: r.lang || '' }; };
   /** "Taken back: Alarm, Alarm." is the engine's log; he asked to cancel something */
+  const once = (r) => { const m = /^Taken back: (.+?)[.]?$/.exec((r && r.text) || ''), L = m ? m[1].split(/, /) : [], x = L.length > new Set(L).size ? `Taken back: ${[...new Set(L)].join(', ')}.` : ''; return x ? { ...r, text: x, say: x } : r; };          // two steps of one thing are said once
   const tidy = (r) => { const m = /^Taken back: (.+?)[.]?$/.exec(r.text || ''), x = m ? `Cancelled, sir: ${[...new Set(m[1].split(/, /))].join(', ')}.` : ''; return x ? { ...r, text: x, say: x } : r; };
   const plain = (text, intent = 'core') => ({ text, say: text, intent, src: 'core', links: [], private: true });
   const hold = (text, yes, said) => { held = { yes, at: Date.now() }; const p = plain(text, 'core_ask'); if (said) p.say = said; p.pending = { summary: text }; return p; };
@@ -152,6 +153,7 @@ export function mount(room, OS) {
       if (F && F.yes(r)) { const d = await usual('yes', op).catch(() => null); if (d && /^act_done$/.test(d.intent || '')) r = d; }          // small, his own words, and undo takes it back: no "yes or no?"
       if (E && !mine && !(f && f.plain)) r = await E.after(t, r).catch(() => r); if (E) { E.note(t, r); if (T && T.newest) T.newest(E.kind); }
     }
+    r = once(r);
     if (plainWords) { const K = await work; if (K) K.note(t, r); if (F) F.note(said, r); if (r && f && f.to) r = { ...r, asked: r.asked || f.to }; }
     by = r && r.src !== 'core' ? 'page' : 'core'; if (r && /^(?:core|ear)$/.test(r.src || '') && J.heard) J.heard(r.asked || t, r, r.did); return r;
   };
