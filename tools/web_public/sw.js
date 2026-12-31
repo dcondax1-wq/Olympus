@@ -175,8 +175,8 @@ self.addEventListener('fetch', (e) => {
     // his files are kept here too (network first, the last good copy without signal), so he still answers offline. Pages of jarvis/ stay its own.
     const brain = rel.startsWith('jarvis/') && req.mode !== 'navigate' && /\.(?:js|css|json|webp|zip|py)$/.test(rel);
     if ((!brain && OWN_WORKER.some((d) => rel === d.slice(0, -1) || rel.startsWith(d))) || req.headers.has('range')) return;   // range = audio/video: the browser's own path
-    // 12-30: his own code with a version tag never changes under that tag (tools/bump_versions.py), so the copy that is here answers at once
-    if (brain && url.searchParams.has('v') && /\.js$/.test(rel)) { e.respondWith(caches.match(req).then((hit) => hit || appNetFirst(req))); return; }
+    // 12-30: his own code with a version tag (tools/bump_versions.py): the copy with that very tag answers at once, and is fetched again behind it (a copy caught in the middle of an update heals by the next open)
+    if (brain && url.searchParams.has('v') && /\.js$/.test(rel)) { e.respondWith(caches.open(APP_CACHE).then((c) => c.match(appKey(req))).catch(() => null).then((hit) => { if (!hit) return appNetFirst(req); try { e.waitUntil(appNet(req).catch(() => null)); } catch (_) { /* next time */ } return hit; })); return; }
     e.respondWith(appNetFirst(req));
     return;
   }
