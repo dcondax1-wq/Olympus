@@ -91,8 +91,8 @@ def move_today(ctx, morning=False):
     return out(f"Today's money move: {m['do']}. {m['why']} {m['min']} minutes.", move={k: m[k] for k in ("do", "why", "min", "say")}, follow=[B.cap(m["say"]), "Did it", "Another one"])
 
 
-@tool("move_set", "He did today's money move, or wants another one", G, "write", {"to": {"type": "string", "enum": ["done", "other", "rest"]}}, need=["to"])
-def move_set(ctx, to):
+@tool("move_mark", "He did today's money move, or wants another one", G, "write", {"to": {"type": "string", "enum": ["done", "other", "rest"]}}, need=["to"])
+def move_mark(ctx, to):
     if to == "other":
         m = mark("other")
         if not m: return move_today(ctx)
@@ -114,13 +114,13 @@ OWN = re.compile(r"(?:i )?(?:just )?(?:did|finished|done with) (?:my|the|today's
 def mine(text):
     t = I.bare(text)
     if not t or len(t) > 160: return None
-    if OWN.fullmatch(t): return "move_set", {"to": "done"}
+    if OWN.fullmatch(t): return "move_mark", {"to": "done"}
     for r, n, a in HEAR:
         if r.fullmatch(t): return n, dict(a)
     did = context.talk().get("did") or []
-    if did and did[0]["tool"] in ("move_today", "move_set") and time.time() - did[0]["at"] < 12 * 3600:
+    if did and did[0]["tool"] in ("move_today", "move_mark") and time.time() - did[0]["at"] < 12 * 3600:
         for r, to in ON:
-            if r.fullmatch(t): return "move_set", {"to": to}
+            if r.fullmatch(t): return "move_mark", {"to": to}
     return None
 
 

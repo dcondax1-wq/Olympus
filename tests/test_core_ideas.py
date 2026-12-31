@@ -82,6 +82,8 @@ class Ideas(kit.Case):
     def test_the_line_is_short_enough_to_hear(self):
         for s in ("sell stickers on Etsy", "a podcast", "vending machines", "trade gold", "websites for dentists", "dropshipping", "sell my old guitar", "real estate", "a saas for barbers", "sell options"): v = I.judge(s); self.assertLess(len(I.line(v)), 345, s); self.assertNotRegex(I.sheet(v), NEVER, s)
 
+    def test_no_name_is_taken_twice(self): self.assertEqual(tools.BROKEN, {}, "two tools with one name switch a whole file off")
+
     def test_no_kind_promises(self):
         for k in I.KINDS:
             self.assertIn(k["verdict"], ("DO", "PARK", "DROP")); self.assertTrue(k["kill"] and k["why"], k["id"]); self.assertTrue(k["earn"], k["id"])

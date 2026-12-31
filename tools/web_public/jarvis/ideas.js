@@ -5,7 +5,7 @@
 //     reply null = not about ideas or money: the usual way answers
 // These answers never go to an AI, also with a key on. A statement is read in this page and handed to the engine on the same device; the file is not kept and nothing is sent, paid, opened or canceled.
 // Test: node tests/test_jarvis_ideas.mjs
-const MINE = /^(?:idea_(?!test|desk)|bills_all$|bill_(?:day|due)$|cut_|statement_|bonus_|pay_(?:note|when|left|plan)$|goal_line$|move_(?:today|set)$)/;
+const MINE = /^(?:idea_(?!test|desk)|bills_all$|bill_(?:day|due)$|cut_|statement_|bonus_|pay_(?:note|when|left|plan)$|goal_line$|move_(?:today|mark)$)/;
 const KEY = 'jarvis.ideas', MAC_MAX = 180000, MAX = 12e6, CHOOSE = /^\W*(?:please )?choose (?:the|a) (?:file|statement)\W*$/i;
 const flat = (s) => String(s == null ? '' : s).replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 const CSS = `.idst { position: fixed; inset: 0; z-index: 2147483000; display: grid; align-items: end; justify-items: center; background: rgba(0, 0, 0, .62); font: 400 17px/1.45 system-ui, -apple-system, sans-serif; }

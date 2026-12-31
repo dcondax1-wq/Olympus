@@ -22,9 +22,9 @@ class Goals(kit.Case):
     def test_when_it_is_reached(self): kit.say("Cedar pays $79 a month"); self.ok("what is my goal", "goal_line", "is on file", "who else needs a site"); self.ok("money move", "move_today", "who else needs a website")
 
     def test_one_move_all_day(self):
-        a = self.ok("what's my money move today", "move_today", "first email", "15 minutes"); self.assertEqual(kit.say("money move")["say"], a["say"]); self.ok("did it", "move_set", "Counted", "1 day"); self.ok("money move", "move_today", "Done for today"); self.assertEqual(tools.call("move_today", {"morning": True}, "jarvis")["say"], "")
+        a = self.ok("what's my money move today", "move_today", "first email", "15 minutes"); self.assertEqual(kit.say("money move")["say"], a["say"]); self.ok("did it", "move_mark", "Counted", "1 day"); self.ok("money move", "move_today", "Done for today"); self.assertEqual(tools.call("move_today", {"morning": True}, "jarvis")["say"], "")
         with self.day(1): self.ok("money move", "move_today", "first email")
-    def test_another_one_and_not_today(self): self.ok("money move", "move_today", "first email"); self.ok("another one", "move_set", "statement"); self.ok("not today", "move_set", "Fine"); self.ok("I did my money move", "move_set", "No move is open")
+    def test_another_one_and_not_today(self): self.ok("money move", "move_today", "first email"); self.ok("another one", "move_mark", "statement"); self.ok("not today", "move_mark", "Fine"); self.ok("I did my money move", "move_mark", "No move is open")
     def test_the_emails_he_counts_finish_it(self): self.ok("money move", "move_today", "first email"); store.meta("earn.log", {"asked": 3}); self.ok("money move", "move_today", "Done for today")
     def test_undone_three_days_makes_it_smaller(self):
         for i in range(3):
