@@ -12,13 +12,13 @@
  },
  "todo": [
   {
-   "id": "pc-on-1231",
+   "id": "pc-on-0104",
    "what": "Turn the PC and the bot back on",
-   "by": "by Thu Dec 31, 2:45 PM ET",
+   "by": "by Mon Jan 4, 2:45 PM ET",
    "do": "PC on, NinjaTrader logged in, then double-click START_BOT.bat (keep-alive only, trading stays paused)",
-   "why": "The next keep-alive trades run by themselves Thu 3:33 PM ET, only if the PC is on.",
+   "why": "Last day for all five accounts. The keep-alive trades run by themselves Mon 3:33 PM ET, only if the PC and the bot are on.",
    "say": "Back - run everything",
-   "until": "2026-12-31"
+   "until": "2027-01-04"
   },
   {
    "id": "export-signin",
