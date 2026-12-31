@@ -28,7 +28,7 @@ class Shops(kit.Case):
 
     def test_no_and_never(self):
         self.go("I talked to Fern Hill Dental"); self.go("Fern Hill Dental is not interested", "said no"); self.go("write the follow-up for Fern Hill Dental", "leave it there")
-        self.go("I called Oak Street Garage and they said don't call me again", "off for good"); self.go("I called Oak Street Garage", "that stays"); self.go("write the follow-up for Oak Street Garage", "no words", "~hi oak"); self.assertFalse(tools.call("shop_may", {"name": "Oak Street Garage"}, "jarvis")["may"])
+        self.go("I called Oak Street Garage and they said don't call me again", "off for good"); self.go("I called Oak Street Garage", "that stays"); self.go("write the follow-up for Oak Street Garage", "write nothing", "~hi oak"); self.assertFalse(tools.call("shop_may", {"name": "Oak Street Garage"}, "jarvis")["may"])
         self.assertEqual([], S.due(dt.date.today() + dt.timedelta(90)))
 
     def test_the_agency_list_wins_too(self):

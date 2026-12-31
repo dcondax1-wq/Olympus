@@ -7,7 +7,7 @@
 
 One email gets ONE follow-up, never on a weekend or a holiday. "No" is the end; "don't contact me" is the end for good."""
 import datetime as dt, re, time
-from . import store, when as clock
+from . import earn_stop as never, store, when as clock
 
 KEEP = 300
 TRADE = r"\b(?:barbers?(?: ?shop)?|salon|bakery|baker|caf[eé]|coffee|restaurant|pizz\w*|diner|grill|kitchen|florist|flowers?|plumbing|plumbers?|electric(?:al)?|electricians?|roofing|roofers?|landscaping|lawn(?: care)?|heating|cooling|hvac|cleaning|cleaners?|remodeling|construction|contractors?|builders?|painting|auto(?: ?repair)?|garage|mechanics?|detailing|gym|fitness|yoga|dental|dentists?|dentistry|grooming|vet|law(?: firm| office)?|lawyers?|photography|studio|shop|store|company|co|inc|llc|services?|market|deli|bar|spa|nails?|tattoo|clinic|towing|movers|moving)\b"
@@ -49,6 +49,7 @@ def spoken(iso):
 
 def may(name="", site="", phone="", email=""):
     """'' = nothing says no; else why not. His own word here and the agency's lists, whichever says no first"""
+    if no := never.said(name, site, phone, email): return no
     x = find(name) if name else None
     if x and x.get("state") == "never": return f"They asked not to be contacted ({spoken(x['day'])})." if x.get("day") else "They asked not to be contacted."
     try:
@@ -61,7 +62,7 @@ def may(name="", site="", phone="", email=""):
 def note(name, how, rest=""):
     """what he just told -> (the shop as it stands now, what to say)"""
     today = dt.date.today(); x = find(name) or {"name": name.strip(" ."), "hist": []}; mail = bool(re.search("mail|wrote", how, re.I)); show = how.lower().startswith("showed"); was = x.get("state", ""); r = rest or ""; own = day_of(r)
-    if was == "never": return x, f"{x['name']} asked not to be contacted. That stays, so there is no next day for them."
+    if was == "never" or never.said(x["name"]): return x, f"{x['name']} asked not to be contacted. That stays, so there is no next day for them."
     if NEVER.search(r): st, nx, say = "never", None, f"{x['name']} is off for good. I never put them on a day again, and I write no words to them."
     elif NO.search(r): st, nx, say = "no", None, f"Noted: {x['name']} said no. That is the end of it, no follow-up. On to the next one."
     elif YES.search(r): st, nx, say = "yes", None, f"Well done. Say: {x['name']} said yes to the starter site. Then I get the agreement and the first invoice ready."
@@ -74,6 +75,7 @@ def note(name, how, rest=""):
         if was == "mailed2": return x, f"{x['name']} got one follow-up already. No more from us; silence is an answer."
         st = was or "mailed"; nx = work_day(own or today); say = f"One follow-up is fair: {spoken(nx.isoformat())}. Say: write the follow-up for {x['name']}."
     else: st = "showed" if show else "talked"; nx = work_day(own or today, 0 if own else 2); say = f"Noted. {x['name']} is up {spoken(nx.isoformat())}" + (", the day they named." if own == nx else f", the first working day after the one they named." if own else ", two working days from now.")
+    if st == "never": never.add(x["name"])                                                                               # the same list for everybody (core/earn_stop.py)
     x.update(state=st, at=time.time(), day=today.isoformat(), next=nx.isoformat() if nx else "", said=r.strip(" .")[:200]); x["hist"] = [*x.get("hist", []), {"day": today.isoformat(), "how": how.lower(), "said": x["said"]}][-12:]; save([x, *[y for y in log() if flat(y["name"]) != flat(x["name"])]]); return x, say
 
 
@@ -103,7 +105,7 @@ def lines(x):
 
 def plan(t, known=True):
     """-> (how, match) or None. No side effect"""
-    if m := LIST.match(t): return "list", m
+    if (m := LIST.match(t)) and (log() or re.search(r"shop|business", t, re.I)): return "list", m                          # no shop on it yet: the people he knows (quiet_people) answer
     if (m := WORDS.match(t)) and find(m["who"] or m["w2"]): return "words", m
     if (m := PAST.match(t)) and find(m["who"]): return "past", m
     if (m := DROP.match(t)) and find(m["who"]): return "drop", m

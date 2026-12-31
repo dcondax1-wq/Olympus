@@ -142,9 +142,12 @@ def reply_board(ctx):
 
 @tool("contact_stop", "Never write to this business again", "Agency", "write", {"lead": T}, need=["lead"], hear=[r"^(?:never|don'?t|do not|stop) (?:contact|write to|writing to|email|emailing|contacting) (?P<lead>.+?)(?: again)?$"])
 def contact_stop(ctx, lead):
-    if "@" in lead or B.phone10(lead):
-        leads.suppress(lead, "You said never again."); [mail.check(d) for d in mail.drafts("real")]; return {"say": f"{lead} is on the never-contact list."}
-    x = pick("lead", lead); n = mail.opt_out(x["id"], "You said never again."); return {"say": f"{x['name']} is on the never-contact list. {s(n, 'waiting email')} stopped."}
+    from . import earn_stop as never                                                                                      # anybody, known here or not (owner 12-31)
+    try: x = pick("lead", lead) if not any(never.parts(lead)[1:]) else None
+    except Refused as e:
+        if (never.plan(f"never contact {lead}") or ("",))[0] != "stop": raise Refused("Who is that? Say the name of the business, the address or the number, and it is on the list at once.", "bad_input") from e
+        x = None
+    n = mail.opt_out(x["id"], "You said never again.") if x else 0; e, k = never.add(x["name"] if x else lead); return {"say": f"{never.label(e)} is on the never-contact list. {s(n + k, 'waiting email')} stopped."}
 
 
 # ---- his settings

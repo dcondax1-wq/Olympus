@@ -9,7 +9,7 @@
 plan(sentence) says which part a sentence belongs to and does nothing; work_say(sentence) does it. What we are talking about lives in meta "earn" on this device only.
 JARVIS prepares, he presses: nothing here sends, signs up, applies, pays, posts or trades. A number is his own, from the price book, or stands in WAYS with its source."""
 import datetime as dt, random, re, time
-from . import brain, connections as C, context, earn_play as play, earn_shops as shops, earn_words as words, store, tools, tools_deal as D, tools_income as I, when as clock
+from . import brain, connections as C, context, earn_play as play, earn_shops as shops, earn_stop as never, earn_words as words, store, tools, tools_deal as D, tools_income as I, when as clock
 from .tools import Refused, tool
 
 T = {"type": "string", "maxLength": 4000}; AG, PLAN = "Agency", "Planning"; KEEP = 45 * 60; DAY = 86400
@@ -589,6 +589,39 @@ def occasion(m):
     elif "thank" in k: lines = L((f"Thank you for {x}." if x else "Thank you. [For what, in a few words.]", ""), ("It helped me.", "")); why = ""
     else: lines = L(*{"n": (("Happy New Year.", ""), ("I hope this one is good to you.", ""), ("Let's see each other soon.", "warm")), "b": (("Happy birthday.", ""), ("I hope today is a good one.", ""), ("[One thing you like about them, in your words.]", "")), "g": (("I heard you are not well.", ""), ("Get better soon, and tell me if you need anything.", ""))}.get(k[0], (("Merry Christmas.", ""), ("I hope you have a quiet, good day.", "")) if k.startswith("chr") else ((f"Congratulations{' on ' + x if x else ''}.", ""), ("You earned it.", "warm")))); why = ""
     return give_draft(words.new("text", who, lines, me), why)
+NEWCLIENT = re.compile(r"^(?:add|create|make|save|set up|put in)(?: me)? (?:a |another |my )?(?:new )?client,?:? (?:called |named |whose name is )(?P<who>(?!who\b).+?)(?:,? with (?P<p>(?-i:[A-Z])[\w'-]+(?: (?-i:[A-Z])[\w'-]+)?))?$|^(?!)(?P<x>)", re.I)
+WEB = r"(?:web ?site|web ?page|site|home ?page|landing page)"
+NEWSITE = re.compile(rf"^(?:(?:can|could|will|would) you |let'?s |i (?:need|want)(?: you to)? |go ahead and )*(?:(?:start|build|make|create|design|do|draft|put together|whip up)(?: me| us)? )?(?:(?:a|the|another) )?(?:(?:new|quick|nice|draft|free|60[- ]second) )*{WEB} (?:for|called|named) (?P<a>.+)$|^(?P<b>(?!(?:i|we|who|what|which|he|she|it|they|my|everybody|every)\b).+?) (?:needs|wants) a (?:new )?{WEB}$|^new {WEB}:? (?:for )?(?P<c>.+)$", re.I)
+def firm_of(x):
+    """the name in "a new business called Juniper Cakes", "my client Juniper Cakes in Salem, they do cakes"; '' when no business is named"""
+    x = re.sub(r"[,;.] ?(?:they|he|she|it|a |an |phone|in ).*$", "", x.strip(), flags=re.I); x = re.sub(r"^(?:(?:a|an|the|my|our|this|another) )?(?:(?:new|local|small) )*(?:clients?|customers?|business|company|shop|store|firm|place|barber(?: ?shop)?|bakery|restaurant|caf[eé]|salon)(?:,| (?:called|named)|:)? (?=\S)", "", x, flags=re.I) if re.search(r"^(?:a|an|the|my|our|this|another) |^(?:client|new) | (?:called|named) ", x, re.I) else x
+    x = re.sub(r" in (?:the )?(?-i:[A-Z])[\w.-]+(?: (?-i:[A-Z])[\w.-]+)?$", "", x).strip(" ,.\"'")
+    return "" if len(x) < 2 or len(x) > 60 or re.match(r"(?:a|an|my|our|me|us|him|her|them|it|this|that|some|any|every|free|sale|the (?:agency|planner|bot|dashboard|call|client|business|project)|agency|jarvis|kalshi|trading|clients?|\$?\d+)\b", x, re.I) else x
+WHERE = re.compile(r"^(?:where (?:do|are) (?:we|i) (?:stand )?(?:with|on|at with)|where am i with|how (?:far|are) (?:are )?we (?:with|on)|what(?:'s| is) (?:the status|the state|going on|happening|new) (?:of|with|on|at|for)|status (?:of|on|for)|what do (?:we|you|i) (?:know|have) (?:about|on)|tell me about|show me) (?:my client |the client )?(?P<a>.+)$|^(?:how(?:'s| is)) (?P<b>.+?) (?:going|doing|coming along)$", re.I)
+def client_of(x):
+    """his own client by the full name, exactly as he added it, or '' """
+    same = lambda s: re.sub(r"[^a-z0-9]", "", str(s or "").lower()); return next((c["name"] for c in store.find("company", scope="real", limit=5000) if c.get("stage") == "client" and c.get("name") and same(c["name"]) == same(x)), "")
+def known(who): W = who.lower().split(); return any(all(w in f"{c.get('name')} {c.get('slug')}".lower() for w in W) for sc in ("real", "sample") for c in store.find("company", scope=sc, limit=5000))
+def new_site(who):
+    """a business nobody has on file yet: it goes on file with its name and nothing else, and its first page starts"""
+    from agency import osm
+    name = who if re.search(r"[A-Z]", who) else " ".join(w if w in ("and", "of", "the") and i else w[:1].upper() + w[1:] for i, w in enumerate(who.split())); same = lambda s: re.sub(r"[^a-z0-9]", "", str(s or "").lower()); p = next((x for x in store.find("contact", scope="real", limit=5000) if same(x.get("company")) == same(name)), None); slug = (p or {}).get("client") or osm.slug(name, 30); store.put("company", {"name": name, "title": name, "slug": slug, "stage": "draft"}, key=slug, client=slug, by="owner", source="said")
+    r = tools.call("site_start", {"client": name}, "jarvis"); keep(about="site", ask=None)
+    return out(("" if p else f"{name} is new, so I started with the name alone. ") + r["say"].replace(", No ", ", no ").replace(" and No ", " and no ").replace("there. No ", "there: no ") + f" It is a draft, it is not online, and what I do not know stays blank.", site=r.get("site"), follow=[f"Write the proposal for {name}"]) if r.get("ok") else out(r["say"])
+def stop_talk(how, x):
+    """who is never to be contacted (core/earn_stop.py)"""
+    if how == "last":
+        L = sorted(shops.log(), key=lambda y: -y["at"]); y = L[0] if L and time.time() - L[0]["at"] < 1800 else None
+        if not y: keep(about="ask", ask={"do": "never"}); return out("Who? Say the name, the address or the number.")
+        how, x = "stop", y["name"]
+    if how == "stop":
+        e, n = never.add(x); keep(about="never", ask=None); more = never.ways(e) if e["name"] else []
+        return out(f"{never.label(e)} is off for good{', with ' + ' and '.join(more) if more else ''}. On the never-contact list as of now: no email, no call, no follow-up from here, whatever comes later." + (f" {n_(n, 'waiting email')} stopped." if n else ""))
+    if how == "show":
+        L = never.log(); keep(about="never"); return out(f"{len(L)} on your never-contact list: {'; '.join(never.label(e) for e in L[:6])}{f'; and {len(L) - 6} more' if len(L) > 6 else ''}." if L else "Nobody is on your own never-contact list yet. Say: never contact, and the name, the address or the number.", "\n".join(f"{never.label(e)}: {', '.join(never.ways(e) if e['name'] else []) or 'by name' if e['name'] else 'by address'}, since {e['day']}" for e in L))
+    if how == "unknown": return out(f"{x} is not on your own never-contact list.")
+    if how == "lift": keep(about="ask", ask={"do": "unstop", "id": never.label(x)}); return out(f"Only if they asked you to themselves. Did {never.label(x)} say you may write to them again?", follow=["Yes", "No"])
+    keep(about="never", ask=None); return out(f"No. {never.said(x['name'], (x['site'] or [''])[0], (x['tel'] or [''])[0], (x['mail'] or [''])[0])} That goes first, so I write nothing and start nothing for them.")
 def shop_talk(how, m):
     """the shops he talked to, by day (core/earn_shops.py). Nothing is sent and nothing goes on his list"""
     if how == "list":
@@ -610,6 +643,7 @@ def plan(text, away=False):
     """-> (part, how, match) or None"""
     t = bare(text); S = state()
     if t == OVER: return "play", "over", None
+    if s := never.plan(t): return "never", *s                                                                             # before everything: who is not to be contacted wins over every part that writes, calls or builds
     if in_role(S, text, t):
         if play.STOP.search(t): return "play", "stop", None
         if (n := HARDER.match(t)): return "play", "level", n
@@ -621,6 +655,10 @@ def plan(text, away=False):
     a = S.get("about") if fresh(S) and not (away or S.get("away")) else ""; b = S.get("block"); live = b and time.time() < b["end"] + 5400
     if s := play.start(t): return "play", "start", s
     if s := shops.plan(t): return "shops", *s
+    if m := NEWCLIENT.match(t): return "client", "", m
+    if (m := WHERE.match(t)) and client_of(m["a"] or m["b"]): return "status", client_of(m["a"] or m["b"]), None
+    if (m := NEWSITE.match(t)) and (who := firm_of(m["a"] or m["b"] or m["c"])) and not known(who): return "newsite", who, None
+    if m and re.match(rf"(?:a|an|some|another) (?:[\w-]+ )?{shops.TRADE[2:]}", m["a"] or "", re.I) and len(m["a"].split()) < 5: return "newsite", "", m
     if S.get("last_play") and a == "played" and re.match(r"(?:so )?(?:how did i do|how was (?:i|that)|(?:what(?:'s| is|s) )?my score|score me)\b.{0,20}$", t, re.I): return "play", "score", None
     if S.get("was_play") and a == "played" and (n := HARDER.match(t)): return "play", "level", n
     if re.search(r"better (?:opening|first) (?:line|sentence)|(?:opening|first) line (?:again|better)", t, re.I) and (S.get("was_play") or re.search(r"\bcall|sales|shop\b", t, re.I)): return "play", "better", None
@@ -630,6 +668,7 @@ def plan(text, away=False):
     if ask:
         if YES2.match(t): return "yes", ask["do"], None
         if NO.match(t) or re.match(r"^(?:no|nah|not now|later|that'?s enough|no thanks|not tonight)\b[\w ,]{0,14}$", t, re.I): return "no", ask["do"], None
+        if ask["do"] in ("never", "newsite") and len(t.split()) <= 8 and not never.ORDER.match(t): return "slot", ask["do"], None
         if ask["do"] in ("prop", "reply", "post", "proud") and not tools.TOOLS.get("") and len(t) > 1 and not re.match(r"(?:what|when|who|where|why|remind|open|show|set)\b", t, re.I): return "slot", ask["do"], None
         if ask["do"] == "next" and re.match(r"next(?: one)?$", t, re.I): return "yes", "next", None
     if live:
@@ -692,6 +731,9 @@ def theirs(text):
     h = tools.match(text); return bool(h)
 def yes(S, do):
     a = S["ask"]; keep(ask=None)
+    if do == "unstop":
+        store.meta("earn.never", [e for e in never.log() if never.label(e) != a["id"]]); y = shops.find(a["id"]); shops.save([{**z, "state": "talked"} if y and z["name"] == y["name"] else z for z in shops.log()])
+        return out(f"{a['id']} is off your own list. An address or a number that is on the agency's list stays there; that one is changed by hand.")
     if do == "block":
         L = [x for x in candidates() if x["id"] == a.get("id")] if a.get("id") else []; return start_block(0, L[0] if L else {"id": a.get("id") or "own", "title": a["title"], "why": "", "min": 25} if a.get("title") else None)
     if do == "next": return start_block(0, None, (S.get("last") or {}).get("skip") or (), True)
@@ -700,6 +742,8 @@ def yes(S, do):
     if do == "list": d = (dt.date.today() + dt.timedelta(1)).isoformat(); r = store.put("task", {"title": cap(a["title"]), "status": "open", "due": d, "why": "Next step of your work block", "room": "money"}, by="owner"); return out(f"On your list for tomorrow: {r['title']}.", items=[r], sync=True)
     return out("Good.")
 def slot(S, do, t):
+    if do == "newsite": keep(ask=None); return new_site(firm_of(t) or t.strip(" ."))
+    if do == "never": keep(ask=None); return stop_talk("stop", t.strip(" ."))
     if do == "reply": keep(ask=None); return reply(t)
     if do == "proud": keep(ask=None); note_down(f"What worked: {t.strip(' .')}."); return out("Written down. On a bad evening ask me for your notes, and it is there.")
     if do == "post": keep(ask=None); return give_draft(words.draft(f"write a post that {t}") or words.new("post", "", [{"t": cap(t.rstrip('.')) + ".", "is": ""}]))
@@ -733,6 +777,11 @@ def go(text, away=False):
         if s.get("hung"): keep(about="played", play=None, was_play={k: s[k] for k in ("shop", "wants")}, last_play=s); r = play.verdict(s); return out(f"\"{a}\" Out of the role. {r['say']}", f"\"{a}\"\n\nOut of the role. {r['detail']}", follow=AFTER, score=r["score"])
         keep(about="play", play=s); return out(a, scene=s["shop"])
     if part == "shops": return shop_talk(how, m)
+    if part == "never": return stop_talk(how, m)
+    if part == "client": r = tools.call("client_add", {"name": m["who"].strip(" ,.\"'"), "person": m["p"] or ""}, "jarvis"); keep(about="client", ask=None); return out(r["say"], follow=[f"Build a site for {m['who'].strip()}"])
+    if part == "status": r = tools.call("project_status", {"project": how}, "jarvis"); keep(about="client", ask=None); return out(r["say"], r.get("detail", ""))
+    if part == "newsite" and how: return new_site(how)
+    if part == "newsite": keep(about="ask", ask={"do": "newsite"}); return out(f"What is {re.sub('^(?:a|an|some|another) ', 'the ', m['a'], flags=re.I)} called?")
     if part == "cash": keep(about="cash", cash=how, ask=None); return out(m)
     if part == "drop":
         if how == "less": L = S["drop"]; keep(); return out(f"Then only the {L[0]}. {cap(clock.length(clock.minutes(t) or 60))} is plenty: do it, close everything, and let the {' and the '.join(L[1:])} wait for tomorrow.")
