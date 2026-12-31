@@ -411,7 +411,7 @@
   addEventListener("jarvis:chips", chips);   /* the PC is off or trading is paused: the questions that fit a day off */
   /* VOICE: jarvis-voice.js has his voice (../jarvis/say.js), the microphone and its buttons; this page asks and shows. A spoken question is
      answered out loud unless the speaker is off (localStorage 'jarvis.speak' = 'off'). */
-  var V = null, vP = import("./jarvis-voice.js?v=5").then(function (m) { return (V = m.wire({ ask: function (q) { show(q, null, true); } })); }).catch(function () { return null; });
+  var V = null, vP = import("./jarvis-voice.js?v=6").then(function (m) { return (V = m.wire({ ask: function (q) { show(q, null, true); } })); }).catch(function () { return null; });
   function speakOn() { try { return localStorage.getItem("jarvis.speak") !== "off"; } catch (e) { return true; } }
   function hush() { if (V) V.hush(); }
   function stop() { if (V) V.deaf(); }
