@@ -364,11 +364,12 @@ def mine(text):
     x = idea_of(t); return ("idea_judge", {"idea": x}) if x else None
 
 
-def first(text):
-    """asked by the planner before the work block, "why?" and the splitter get the sentence (they would take "should I start a YouTube channel", "why" and "it costs 8, I sell 10 a week")"""
+def first(text, page=False):
+    """asked by the planner before the work block, "why?" and the splitter get the sentence (they would take "should I start a YouTube channel", "why" and "it costs 8, I sell 10 a week"). page = the answer before came from the page, so a bare "why" or "drop it" is about that one"""
     if context.talk().get("ask"): return None
     from . import tools_bills, tools_goals
-    return tools_goals.early_goals(text) or tools_bills.early_bills(text) or early_ideas(text)
+    x = tools_goals.early_goals(text) or tools_bills.early_bills(text) or early_ideas(text)
+    return None if x and page and (x[0] == "idea_facts" or x[0] in ("idea_why", "idea_set") and "idea" not in x[1] or x[0] == "move_set" and not tools_goals.OWN.fullmatch(bare(text))) else x
 def early_ideas(text):
     try: return mine(text)
     except Exception as e: store.log("jarvis", f"tools_ideas could not read a sentence: {type(e).__name__}", level="warn"); return None          # a fault here never stops the rest of him
