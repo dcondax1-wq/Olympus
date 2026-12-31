@@ -23,21 +23,25 @@ function reach(OS) {
   setTimeout(same, 4000); document.addEventListener('visibilitychange', same);
 }
 /** asked in the first seconds, while the engine still wakes up: what the page cannot answer by itself waits for the engine instead of ending in "that is not in your files" */
+// what has to be KEPT (a note, an idea, a reminder, money spent) or stands in his own records never gets a guess from the page: it waits for the engine (12-31: an idea said four seconds after opening was answered from the research notes and lost)
+export const KEEP = /^\W*(?:(?:hey|ok|okay|yo|please|jarvis|can you|could you|and|so)[, ]+)*(?:save|note|jot|write (?:this|that|it )?down|write down|remember|remind|don'?t let me forget|add|put|log|track|idea|i (?:have|had|got|just had) an? \w*\s?idea|new (?:idea|task|note|habit|goal)|my (?:goal|rent|bill)|i (?:spent|paid|owe|made|earned|blew|got paid)|\w+ (?:owes|owe) me|practi[cs]e|i want to practi[cs]e|should i (?:start|sell|make|open|do|try|build|launch))\b|\b(?:my|the) (?:\w+ )?(?:ideas?|notes?|lists?|tasks?|to-?dos?|reminders?|bills?|goals?|habits?)\b/i;
 let up; const awake = new Promise((ok) => { up = ok; });
 async function early() {
-  const { GAVE_UP } = await import('./jarvis-plus.js?v=15'), J = W.JARVIS_SMART || await new Promise((ok) => addEventListener('jarvis:smart', () => ok(W.JARVIS_SMART), { once: true })); if (J.plus || W.OS) return; const was = J.ask;
-  J.ask = async (t, op = {}) => { const p = await was.call(J, t, op); if (!GAVE_UP(String(t || ''), p)) return p; const s = 'Waking up, a few seconds'; dispatchEvent(new CustomEvent('jarvis:step', { detail: { text: s } })); const plus = await Promise.race([awake, new Promise((ok) => setTimeout(ok, 30000))]); return plus ? plus.ask(t, op) : p; };
+  const plusFile = import('./jarvis-plus.js?v=16'), J = W.JARVIS_SMART || await new Promise((ok) => addEventListener('jarvis:smart', () => ok(W.JARVIS_SMART), { once: true })); if (J.plus || W.OS) return; const was = J.ask;
+  J.ask = async (t, op = {}) => { const hold = KEEP.test(String(t || '')), p = hold ? null : await was.call(J, t, op); if (!hold && !(await plusFile).GAVE_UP(String(t || ''), p)) return p; const s = 'Waking up, a few seconds'; dispatchEvent(new CustomEvent('jarvis:step', { detail: { text: s } })); go(); const plus = await Promise.race([awake, new Promise((ok) => setTimeout(ok, 30000))]); return plus ? J.ask(t, op) : p || was.call(J, t, op); };          // awake: the whole JARVIS hears it, reader and ideas too, not only the engine
   J.asleep = () => { J.ask = was; delete J.asleep; };
 }
+let began = null; const go = () => began || (began = start());
 async function start() {
   if (W.OLYMPUS_KEY || W.OS) return; hear((m) => { if (m.ev === 'load') tell({ part: m.part, text: m.text }); if (m.ev === 'up') tell({ part: 1, up: true, ms: m.ms, from: m.from, laps: m.laps }); if (m.ev === 'kept') kept(true); });
-  early().catch(() => {}); const OS = await pocket(); if (!OS) { tell({ part: 1, off: true }); up(null); return; }
-  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=15'), J = W.JARVIS_SMART; if (J && J.asleep) J.asleep(); up(await m.mount(W.JHOME, OS));
+  const OS = await pocket(); if (!OS) { tell({ part: 1, off: true }); up(null); return; }
+  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=16'), J = W.JARVIS_SMART; if (J && J.asleep) J.asleep(); up(await m.mount(W.JHOME, OS));
 }
 /* When: the engine works in its own thread, so it does not hold up the picture. Kept on this phone already (pocket/worker.js: the picture of itself) = at once, it is there in about a second and asks the
  * network for nothing. The very first time it is 6 MB: the page comes first */
 function kept(yes) { try { if (yes) localStorage.setItem('jarvis.engine', '1'); return localStorage.getItem('jarvis.engine') === '1'; } catch (e) { return false; } }
-const idle = () => (W.requestIdleCallback ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 600));
+const idle = () => (W.requestIdleCallback ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 600));
 const soon = () => { const R = W.JREADY; Promise.race([R ? R.ready : null, new Promise((ok) => setTimeout(ok, 5000))]).then(idle, idle); };      // his own files (0.3 MB) before the engine's 6 MB: they answer most questions
 let begun = false; const first = () => { if (!begun) { begun = true; soon(); } };
-if (kept()) start(); else if (W.JREADY || document.readyState === 'complete') first(); else { addEventListener('load', first, { once: true }); setTimeout(first, 3000); }      // "load" waits for the letters from Google: on a bad signal that is 20 seconds
+if (!W.OLYMPUS_KEY && !W.OS) early().catch(() => {});          // from the first moment, not only once the engine starts
+if (kept()) go(); else if (W.JREADY || document.readyState === 'complete') first(); else { addEventListener('load', first, { once: true }); setTimeout(first, 3000); }      // "load" waits for the letters from Google: on a bad signal that is 20 seconds
