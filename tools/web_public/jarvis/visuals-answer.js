@@ -29,6 +29,9 @@ export function firstOf(tasks, now) {
   return { line: was ? `${name} was due ${x.time ? say12(x.time) + ' ' : ''}${d}.` : `${name} ${x.time ? `${x.by ? 'by' : 'at'} ${say12(x.time)} ` : ''}${d}.`, task: x, late: was, rest, day: d };
 }
 
+/** 'tomorrow 9 AM' for a task */
+const soon = (now, x) => { if (!x.due) return ''; const n = between(now, day(x.due)); return [n === 0 ? 'today' : n === 1 ? 'tomorrow' : nice(day(x.due)), say12(x.time)].filter(Boolean).join(' '); };
+
 /** the next dated things of every part in one list: his tasks, the day a trade is due, the next big news */
 export function nextOf(tasks, screens, now, n = 4) {
   const t0 = iso(now), S = (id) => (arr(screens).find((x) => x && x.id === id) || {}).data || {}, L = arr(tasks).filter((x) => !x.done && x.due >= t0).sort(order).slice(0, n - 1).map((x) => ({ d: x.due, time: x.time, t: cap(x.title.replace(/^turn the PC(?: and the bot)? back on$/i, 'turn the PC on')), id: 'planner' })), k = arr(S('bots').lines).find((x) => /trade is due/i.test(x && x[0])), kd = k && dateIn(k[1], now), e = arr(S('news').list).find((x) => x && x.date >= t0);
@@ -77,9 +80,11 @@ function fromRaw(o) {
   if (obj(r.table) && arr(r.table.rows).length) { const T = r.table.rows, n = T.findIndex((x) => arr(x).some((y) => y && t.includes(String(y)))), price = /price/.test(did); return V('table', price ? 'What we charge' : cap(str(r.table.title, 60) || str(q, 60)), '', { head: arr(r.table.head), rows: T, ...(n >= 0 ? { best: n } : {}) }, price ? 'Our price list' : ''); }
   if (num(r.days) !== null && r.date) { const d = day(r.date) || dateIn(r.date, o.now); return V('until', d ? `Until ${nice(d)}` : 'Until then', '', { days: Math.abs(r.days), to: d ? `${d.toLocaleDateString('en-US', { weekday: 'long' })}, ${LONG[d.getMonth()]} ${d.getDate()}` : str(r.date, 40) }, 'The calendar'); }
   if (did === 'time_now' && r.at) { const m = hhmm(t); return m ? V('clock', 'The time', '', { now: m, words: str(t.split(/[AP]M\.?/i)[1], 50).replace(/^[\s.,]+|\.$/g, '') }, 'This phone') : null; }
+  const did2 = /\b(\d+) tasks? done: (.+?)\.?$/m.exec(t); if (did2) { const L = did2[2].split(/; |, (?=\S)| and (?=\S)/).filter(Boolean); if (L.length === +did2[1]) return V('list', 'Done today', '', { items: L.map((x) => ({ t: cap(x), done: true })), value: did2[1], word: L.length === 1 ? 'thing done' : 'things done' }, 'Your planner, on this phone'); }
+  const fin = /^Done: (.+?)\.?$/m.exec(t); if (fin) { const n = fin[1].toLowerCase(), rest = o.tasks.filter((x) => !x.done && x.due && x.title.toLowerCase() !== n).sort(order).slice(0, 8); return V('list', `Done: ${fin[1]}`, '', { items: [{ t: cap(fin[1]), done: true }, ...rest.map((x) => ({ t: cap(x.title), sub: soon(o.now, x) }))], value: 'Done', word: rest.length ? `${rest.length} still open` : 'nothing else open' }, 'Your planner, on this phone'); }
   const need = arr(r.needs).filter((x) => obj(x) && str(x.title)); if (need.length) return V('list', 'What needs you', '', { items: need.slice(0, 9).map((x) => ({ t: cap(str(x.title, 90)), sub: str(x.why, 60).replace(/^due /i, '') })), word: need.length === 1 ? 'thing needs you' : 'things need you' }, 'Your files');
   if (!items.length && /what should|to-?do|open/i.test(q)) items.push(...arr(r.later).filter(obj)); const dated = items.filter((x) => str(x.title || x.text)); if (!dated.length) return null;
-  if (dated.some((x) => x.due || x.when || x.at) || /task|due|ring|today/.test(did)) { const L = tasksOf(dated).filter((x) => !x.done).sort(order); return L.length ? V('list', /remind/i.test(q) ? 'Your reminders' : /due/i.test(q) ? 'What is due' : 'Open on your list', '', { items: L.map((x) => ({ t: cap(x.title), sub: x.due ? [between(o.now, day(x.due)) === 0 ? 'today' : between(o.now, day(x.due)) === 1 ? 'tomorrow' : nice(day(x.due)), say12(x.time)].filter(Boolean).join(' ') : '' })), word: L.length === 1 ? (/remind/i.test(q) ? 'reminder' : 'thing') : /remind/i.test(q) ? 'reminders' : 'things' }, 'On this phone') : null; }
+  if (dated.some((x) => x.due || x.when || x.at) || /task|due|ring|today/.test(did)) { const got = /\bdone\b|finish/i.test(q), L = tasksOf(dated).filter((x) => !!x.done === got).sort(order); if (got) return L.length ? V('list', 'Done', '', { items: L.map((x) => ({ t: cap(x.title), done: true })), value: String(L.length), word: L.length === 1 ? 'thing done' : 'things done' }, 'On this phone') : null; return L.length ? V('list', /remind/i.test(q) ? 'Your reminders' : /due/i.test(q) ? 'What is due' : 'Open on your list', '', { items: L.map((x) => ({ t: cap(x.title), sub: soon(o.now, x) })), word: L.length === 1 ? (/remind/i.test(q) ? 'reminder' : 'thing') : /remind/i.test(q) ? 'reminders' : 'things' }, 'On this phone') : null; }
   return V('list', /note/i.test(did + q) ? 'Your notes' : /know|recall|memory/i.test(did + q) ? 'What I keep for you' : cap(str(q, 60)), '', { items: dated.map((x) => ({ t: cap(str(x.title || x.text, 140)), done: !!x.done })), word: dated.length === 1 ? 'thing' : 'things' }, 'On this phone');
 }
 
@@ -127,11 +132,22 @@ export function listIn(text) {
   const dots = L.filter((x) => /^(?:[\u2022*-]|\d+[.)]) /.test(x)).map((x) => x.replace(/^(?:[\u2022*-]|\d+[.)]) /, '')); let I = dots.length > 1 ? dots : []; if (!I.length) { const m = [...t.matchAll(/(?:^|\s)(\d)[.)] (.+?)(?=\s\d[.)] |$)/gs)]; if (m.length > 1 && m.every((x, i) => +x[1] === i + 1)) I = m.map((x) => x[2]); } if (I.length < 2 || I.length > 12) return null; return V('list', 'One by one', '', { items: I.map((x) => ({ t: cap(str(x, 140).replace(/[.;]$/, '')) })), word: 'things' });
 }
 
+/** what he just put on his list, read from the words: the list itself hears of it a moment later */
+function fresh(o) {
+  const m = /^(?:Task added|Reminder set|Added to (?:your |the )?(?:Planner|to-do list)): (.+?)\.?$/m.exec(o.text); if (!m) return null; const b = m[1], cut = b.search(/(?:,| \() ?(?:today|tomorrow|(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d|\d{1,2}(?::\d\d)? ?[ap]m)/i), title = (cut > 0 ? b.slice(0, cut) : b).trim(), rest = cut > 0 ? b.slice(cut) : '';
+  const d = /\btoday\b/i.test(rest) ? o.now : /\btomorrow\b/i.test(rest) ? plus(o.now, 1) : dateIn(rest, o.now), t = hhmm(rest) || '', due = d ? iso(d) : t ? iso(o.now) : ''; let x = o.tasks.find((k) => !k.done && k.title.toLowerCase() === title.toLowerCase() && (!due || k.due === due)); if (!x) { x = { title, due, time: t, done: false }; o.tasks = [...o.tasks, x]; } return x;
+}
+function added(o) {
+  const x = fresh(o); if (!x) return undefined; if (x.due) { const d = day(x.due), n = between(o.now, d), v = dayOf({ ...o, text: '' }, d, `${n === 0 ? 'Today, ' : n === 1 ? 'Tomorrow, ' : ''}${nice(d)}`); if (v) v.data.marks = v.data.marks.map((k) => (k.label === cap(x.title) ? { ...k, fresh: true } : k)); return v || undefined; }
+  const L = [x, ...o.tasks.filter((k) => k !== x && !k.done).sort(order)]; return V('list', 'On your list', '', { items: L.map((k) => ({ t: cap(k.title), sub: soon(o.now, k) })), word: L.length === 1 ? 'thing' : 'things' }, 'On this phone');
+}
+
 export function pictureFor(input) {
   const i = input || {}, now = i.now instanceof Date ? i.now : new Date(), text = String(i.text || ''), q = str(i.q, 300), screens = arr(i.screens), S = (id) => screens.find((x) => x && x.id === id), acc = S('accounts');
   const o = { q, text, raw: obj(i.raw) ? i.raw : {}, tasks: arr(i.tasks), rows: arr(i.rows).filter(obj), intent: str(i.intent), screens, trades: arr(i.trades).filter(obj), leads: arr(i.leads), now, events: arr(S('news')?.data?.list).filter((x) => obj(x) && x.date && x.title), asof: acc && acc.data && acc.data.asof ? str(acc.data.asof, 60) : "The PC's last report" }; if (!text || (i.intent && /^(no_answer|search|nav|action_open)/.test(i.intent) && !/session|candle|chart/i.test(q))) return null;
   const pay = obj(i.visual) && i.visual.kind ? i.visual : null, A = (re) => re.test(q); let v;
   const tries = [
+    () => added(o),
     () => (A(/\b(session|candles?|chart)\b/i) && A(/\bnq\b|nasdaq/i) && S('trading') ? ofScreen(S('trading')) : undefined),
     () => (A(/\b(my )?(last|latest|most recent) (live |real )?trades?\b|\btrade\b|\btrades\b/i) || /Entry [\d,.]+, stop/.test(text) ? oneTrade(o) : undefined),
     () => (A(/tomorrow/i) && !A(/weather|rain|umbrella|\bnq\b|market|trade/i) && !o.raw.weather ? dayOf(o, plus(now, 1), `Tomorrow, ${nice(plus(now, 1))}`, A(/\bfree\b|gap|open time|time for/i) ? 'free' : '') : undefined),
