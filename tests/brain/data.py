@@ -106,7 +106,7 @@ def far(rows, X, most=.6):
         a = set(norm(strip(s)))
         if a and all(len(a & e) / len(a | e) < most for e in E): keep.append((w, s))
     return keep, len(rows) - len(keep)
-def build(per=32, seed=5):
+def build(per=42, seed=5):
     """-> {"train", "held_hand", "held_pattern"} of (wish, sentence with its slots)"""
     r = random.Random(seed); X = exam(); H, h_out = far(hand(), X); tr, hh = [x for x in H if fold(x[1])], [x for x in H if not fold(x[1])]; P = patterns(); by = collections.defaultdict(list)
     for i, (w, p) in enumerate(P): by[w].append((i, p))

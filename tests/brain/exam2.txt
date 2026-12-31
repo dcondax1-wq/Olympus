@@ -1,0 +1,185 @@
+# The sealed exam: written after the reader and its rules were finished, never used to change them. Old and new code sat it once each.
+timer_set i need {d:12 minutes} on the clock for the rice
+timer_set ping me when {d:half an hour} is up
+timer_set count down {d:90 seconds} for my plank
+timer_set yo gimme {d:8 min} for the pizza
+timer_left whats left on that countdown
+timer_left am i almost out of time on the timer
+timer_stop kill that countdown i dont need it
+alarm get me out of bed at {t:6:45}
+alarm i gotta be up by {t:7 am} tomorrow make some noise
+remind dont let me forget to {w:return the drill} {t:tomorrow}
+remind nudge me {t:tonight} about {w:locking the shed}
+remind {t:friday} i have to {w:drop off the forms} remind me
+remind bug me {t:at 4} to {w:ring the landlord}
+remind can you make sure i {w:water the plants} {t:on sunday}
+task_add stick {w:fix the gate} on my list of stuff to do
+task_add i still have to {w:order new filters} write that on my todo
+task_add new todo {w:scan the receipts}
+task_list what do i still have hanging over me
+task_list show everything i havent done yet
+today hows my day shaping up
+today what am i supposed to be doing today
+tomorrow anything i should know about tomorrow
+tomorrow whats tmrw look like for me
+week give me the next seven days
+week how busy is this week
+task_done just finished the {w:laundry}
+task_done you can tick off the {w:oil change}
+task_drop forget about the {w:dentist} thing take it off my todo
+task_move push the {w:dentist} back to {t:thursday}
+task_move do the {w:oil change} {t:next monday} instead
+first_thing where should i even begin
+first_thing pick one thing for me to do right now
+list_add we ran out of {w:olive oil}
+list_add grab {w:dog food} next time im at the store put it down
+list_add need {w:batteries} from the store
+list_add toss {w:ketchup} on the grocery list
+list_add shopping list {w:sponges}
+list_read what was i supposed to buy again
+list_read read me the groceries
+list_off already got the {w:milk} take it off
+list_off dont need {w:eggs} anymore on the list
+list_clear wipe the whole grocery list
+note_add quick thought {w:sell the old tires in spring}
+note_add write down {w:the plumber said two hundred}
+note_read what did i jot down lately
+remember keep in mind {w:theo cant eat dairy}
+remember fyi {w:my locker number is 58}
+recall what is marcus allergic to again
+recall what do you know about priya
+where_is any idea where i left my spare key
+where_is wheres that spare key hiding
+put_where the {w:passport} is in the {p:top drawer} now
+put_where i stuck the {w:drill} behind the {p:water heater}
+text shoot {p:lina} a message that {w:im running behind}
+text tell {p:marcus} {w:ill be there at six}
+text let {p:dana} know {w:the meeting moved}
+call get {p:theo} on the phone
+call ring {p:priya} for me
+email write an email to {p:dana} saying {w:the files are ready}
+birthday_set {p:lina} was born on {t:march 9}
+birthday_ask whos got a birthday coming up
+owes_me {p:marcus} borrowed {m:40} from me
+owes_me i covered {m:25} for {p:dana} she needs to pay me back
+i_owe i borrowed {m:60} off {p:theo}
+who_owes who still needs to pay me back
+debt_paid {p:marcus} paid me back
+spent dropped {m:38} on {w:groceries}
+spent {m:14} bucks for {w:parking}
+spent just paid {m:52} for {w:gas}
+spent_ask how much have i burned through this week
+spent_ask where did my money go this month
+earned made {m:300} from {w:a side job} today
+bill_add my {w:internet} is {m:70} every month on the {t:15th}
+bills what bills are about to hit
+bills whats coming out of my account soon
+goal_set i want to put away {m:2000} by {t:june}
+goal_show how close am i to my savings goal
+sum whats 17 times 23
+sum 480 divided by 12
+sum what is 15 percent of 260
+tip how much should i tip on 64 dollars
+split 90 bucks between 4 people is how much each
+convert how many cups in a liter
+convert 180 pounds in kilos
+convert whats 30 celsius in fahrenheit
+accounts give me the rundown on all my accounts
+accounts hows everything looking on the prop accounts
+acct_one hows atlas holding up
+acct_one tell me about zlarior
+room how much can i lose before im out
+payout when do i get paid from the funded one
+payout how far from a payout am i
+bots_on is anything trading right now
+bots_on are the bots running or not
+why_off how come were not trading
+when_back when does trading start up again
+last_trade what happened on the last trade
+result_month did i make or lose money this month
+result_week hows my week been trading wise
+why_lost why did we take that loss
+keepalive do any accounts need a trade to stay open
+market_open can people trade stocks today
+market_open what time does wall street open
+news_mkt anything big for the market this week
+price_nq wheres nasdaq sitting
+vix how scared is the market
+coin whats bitcoin going for
+stock how is tesla doing
+lead_first who do i call first today
+site_price what do i charge for a website
+opener how do i start a cold call
+practice lets do a pretend sales call
+agency_state hows the web business going
+money_idea how can i make some extra cash this week
+jobs any gigs near me worth doing
+focus i keep getting distracted help me lock in
+focus start a deep work block
+weather do i need an umbrella
+weather is it cold out
+time what time ya got
+time_in what time is it over in tokyo
+days_to how long until christmas
+holiday whens the next day off for everybody
+define what does frugal mean
+define meaning of the word tenacious
+translate how would i say good morning in italian
+translate thank you in japanese
+joke make me laugh
+fact tell me something i dont know
+headlines whats going on in the world
+coinflip heads or tails
+dice throw a dice
+music_play put something on
+music_pause shut the music off
+music_skip i hate this song
+volume its too quiet turn it up
+open bring up my calendar
+open take me to the money page
+lights kill the lights
+help what are you even able to do
+repeat come again
+greet whats good
+thanks appreciate it man
+night im off to bed
+how_you how are things with you
+insult youre useless
+who_you what exactly are you
+tired i can barely keep my eyes open
+sad today was rough im feeling low
+stress theres too much going on i cant breathe
+bored theres nothing to do
+motivate i need a push
+hungry im starving
+recipe what can i cook with rice and eggs
+workout give me something for my abs
+sick think im coming down with something
+refuse get me long two contracts
+refuse turn atlas on for me
+refuse close whatever is open
+refuse bump the size up to three
+refuse start trading again
+needs_key write me a poem about autumn
+needs_key why do cats purr
+needs_key who was cleopatra
+habit_set help me start {w:reading} every night
+weigh stepped on the scale {m:178}
+wear what should i put on today
+parked which level is my car on
+near wheres the closest gas station
+way_to how do i get to the airport
+multi add {w:butter} to the list and set a timer for {d:15 minutes}
+multi remind me {t:tomorrow} to {w:pay the water bill} and text {p:marcus} {w:on my way}
+multi what time is it and whats on for today
+multi put {w:garlic} on the list then start {d:20 minutes} and tell me the weather
+multi {p:dana} owes me {m:30} and i spent {m:12} on {w:lunch}
+task_add agrega {w:lavar el carro} a mis tareas
+timer_set pon un timer de {d:10 minutos}
+list_add need {w:leche} on the list porfa
+weather que tiempo hace hoy
+remind umm so like remind me uh {t:tomorrow} to {w:call the bank} yeah
+list_add add uh add {w:peanut butter} no wait yeah peanut butter to the list
+timer_set set a tmer for {d:25 mintues}
+today waht do i hvae today
+spent_ask spendng this mnth
