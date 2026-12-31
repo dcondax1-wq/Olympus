@@ -15,7 +15,7 @@
 | 8 | 22 | 1 | | | | | |
 
 "Right" includes a fair "that needs a key". The pretend key only shows WHERE a line goes, not how good a real mind's answer is.
-After the fixes the same rounds read about 50-57 of 60 (3, 9-14). That says the causes are fixed, not that the next new line works. Rounds 4-8 were not run again on the final code.
+After the fixes the same rounds read about 50-57 of 60 (3, 9-14). That says the causes are fixed, not that the next new line works. Round 4 reads about 46 and round 6 about 54; rounds 5, 7 and 8 were not run again on the final code.
 The seven wrong acts were on his own lists, reminders and spending log (wrong item off a list, wrong day, a what-if sum logged as spent). None touched trading, moving money or sending. All seven are fixed, and two more found while testing (a planner task and a routine changed by a loose line).
 
 ## What he understands now (his words -> what happens)
@@ -35,7 +35,7 @@ The seven wrong acts were on his own lists, reminders and spending log (wrong it
 Found and closed: a sum of his own bills went into the AI request. A bill with its figure now stays on the phone (`chain.js` HIS_BILL). In the captured requests of rounds 14 and 15 no plate number, code, name, family line or bill was found. This was checked by searching for those words, on those lines only.
 
 ## Checks
-- `test_ear` 68/68. The brief's suites are green. `know` 88/92 and `connect` 169/170 fail the same without my changes.
+- `test_ear` 70/70. The brief's suites are green. `know` 88/92 and `connect` 169/170 fail the same without my changes.
 - 328 lines without a key: 328 of 328 on the final code. When the machine is overloaded one line ("undo") can fail, see below.
 - Pocket: private, page, offline and pocket pass. `speed` 12/14, the same two fail before my branch.
 
