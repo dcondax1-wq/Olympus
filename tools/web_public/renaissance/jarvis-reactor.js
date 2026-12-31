@@ -102,7 +102,7 @@ function mount(cv, opts = {}) {
     else { T.y = (top + bot) / 2; T.d = home * (state === 'listen' ? 1.05 : 1); }
     if (!S.d) Object.assign(S, T);
   }
-  const ring = () => ({ x: Math.min(cw / 2 - 33, S.d * .69), y: Math.min(S.d * .69, room4 / 2 - (innerHeight <= 660 ? 24 : 34)) });       // a chip with its word is 62 px high: it never touches the boxes above or his line below
+  const ring = () => ({ x: Math.min(cw / 2 - 33, S.d * .69), y: Math.min(S.d * .69, room4 / 2 - (innerHeight <= 660 ? 24 : 34), jm() === 'think' && !wide ? (ch * .6 - pad.top) / 2 - 48 : 1e4) });       // a chip with its word is 62 px high: it never touches the boxes above or his line below
 
   /* ---------------------------------------------------------------- the floor, the light, the lines */
   const dust = Array.from({ length: 46 }, (_, i) => { const r = (n) => { const v = Math.sin((i + 1) * n) * 43758.5453; return v - Math.floor(v); }; return [r(12.9898), r(78.233), .3 + .7 * r(37.719), r(4.1414)]; });
