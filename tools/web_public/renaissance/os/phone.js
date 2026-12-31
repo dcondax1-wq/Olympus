@@ -40,4 +40,4 @@ function kept(yes) { try { if (yes) localStorage.setItem('jarvis.engine', '1'); 
 const idle = () => (W.requestIdleCallback ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 600));
 const soon = () => { const R = W.JREADY; Promise.race([R ? R.ready : null, new Promise((ok) => setTimeout(ok, 5000))]).then(idle, idle); };      // his own files (0.3 MB) before the engine's 6 MB: they answer most questions
 let begun = false; const first = () => { if (!begun) { begun = true; soon(); } };
-if (kept()) start(); else if (document.readyState === 'complete') first(); else { addEventListener('load', first, { once: true }); setTimeout(first, 3000); }      // "load" waits for the letters from Google: on a bad signal that is 20 seconds
+if (kept()) start(); else if (W.JREADY || document.readyState === 'complete') first(); else { addEventListener('load', first, { once: true }); setTimeout(first, 3000); }      // "load" waits for the letters from Google: on a bad signal that is 20 seconds

@@ -5,6 +5,7 @@
  *   questions  for each: first sign on the screen, the whole answer, every file it waited for, the longest block of the picture
  * --net   4g = 60 ms a request, 12 Mbit/s; fast = none (default: only this machine)      --cpu 4 = four times slower than this machine
  * --gl off   the reactor is not drawn. This machine has no graphics chip, so drawing it costs most of the processor (a phone's chip does it aside): off shows JARVIS's own time, on the worst case
+ * --plane     no signal at all before the questions: the page is opened again from the phone alone
  * --far hang  outside hosts take the question and never answer (a bad signal): the worst case for a question
  * --real  outside hosts are really asked; without it they fail at once, so two runs can be compared
  * Compare two versions with --root (a git worktree of the old one). Seconds depend on the machine: only the same machine compares. */
@@ -43,6 +44,10 @@ const LIMIT = setTimeout(() => { console.log('STOPPED: over the time limit'); pr
     if (EARLY) console.log('   asked at once:', JSON.stringify(await p.evaluate(async () => { for (let k = 0; k < 100 && !(window.__early || {}).ms; k++) await new Promise((r) => setTimeout(r, 100)); return window.__early; })));
     if (i === 0) await p.waitForFunction(() => { try { return localStorage.getItem('jarvis.engine') === '1'; } catch (e) { return true; } }, null, { timeout: 5000 }).catch(() => 0);      // the engine's picture is on the phone: the next visit is a true second one
     if (i === 0) await Promise.race([p.evaluate(async () => { await navigator.serviceWorker.register('/sw.js', { scope: '/' }); await navigator.serviceWorker.ready; }).catch(() => 0), wait(5000)]); if (i < VISITS - 1) { await wait(1500); await p.close(); }
+  }
+  if (arg('plane', false)) {
+    await wait(9000); await p.evaluate(() => window.JREADY && window.JREADY.ready).catch(() => 0); await c.setOffline(true); srv.closeAllConnections(); srv.close(); const t = Date.now(); await p.reload({ waitUntil: 'commit' }).catch((e) => console.log('   the page itself did not open:', String(e).slice(0, 90)));
+    await p.waitForFunction(() => window.__t && window.__t.mounted, null, { timeout: 30000 }).then(() => p.evaluate(() => ({ ...window.__t })), () => p.evaluate(() => ({ ...window.__t }))).then((x) => console.log(`in a plane: can answer ${x.smart} ms, engine ${x.engine} ms, mounted ${x.mounted} ms (${Date.now() - t} ms by the clock)`));
   }
   const Q = ASK === 'none' ? [] : ASK === 'all' ? QUESTIONS : [String(ASK)];
   for (const q of Q) {
