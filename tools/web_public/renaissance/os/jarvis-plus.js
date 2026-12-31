@@ -116,7 +116,8 @@ export function mount(room, OS) {
     if (smart) {          // the mind goes first; the engine does what it knows for certain, and hears what the mind could not answer
       const c = PAGE.test(q) || far ? null : await can(), sure = c && (FIRST.test(q) && (c.tool || c.ask) || c.plan || c.agent && !/^\W*(hey |ok )?jarvis\b/i.test(q) || c.ask || c.tool && !c.weak && (SURE.test(c.tool) || !SOFT.test(c.tool) && !(LEANS.test(q) && POINTS.test(q))));
       if (sure || CORE.test(q)) { const r = await core(q); if (!r.miss) return r; }
-      const p = await page(text, op); if ((p && (p.private || p.smart)) || !GAVE_UP(q, p)) return p;
+      const p = await page(text, op); if (p && p.intent === 'kept_private' && c && c.tool && !c.weak && /^\W*(?:please |can you |ok |and )*(?:text|message|call|remind|add|put|set|note|write down)\b/i.test(q)) { const r = await core(q); if (!r.miss) return { ...r, private: true }; }          // an errand he may not send to an AI is still done here
+      if ((p && (p.private || p.smart)) || !GAVE_UP(q, p)) return p;
       if (p && p.intent === 'ai_down' && !(c && c.tool && !c.weak)) return p;          // its keys rest for a minute: said so, never a guess of the engine in its place
       const r = await core(q); if (r.taps) extra = r.taps; return r.miss ? p : r;
     }
