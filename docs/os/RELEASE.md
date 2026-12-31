@@ -1,6 +1,6 @@
-# JARVIS, build a995695437
+# JARVIS, build 62a286fba8
 
-2026-12-30 10:48, Python 3.13.18. Written by `python3 tools/jarvis_release.py`; run it again to get the same page from this build.
+2026-12-31 08:16, Python 3.13.18. Written by `python3 tools/jarvis_release.py`; run it again to get the same page from this build.
 
 ## Start it
 
@@ -13,14 +13,14 @@
 
 "Prepare me for my next client meeting", with the power cut in the middle: **passed**
 
-- yes: the program starts on a clean profile (0.9 s)
+- yes: the program starts on a clean profile (0.7 s)
 - yes: one sentence starts the job (Prepare me for my next client meeting)
-- yes: the power is cut in the middle (1 of 4 steps were done)
+- yes: the power is cut in the middle (2 of 4 steps were done)
 - yes: it goes on by itself and finishes (done, back after 0.7 s)
-- yes: finished steps did not run again (edith)
+- yes: finished steps did not run again (edith, task)
 - yes: one preparation task (Prepare for Garden & Stone: website call)
 - yes: one timer (Prepare for Garden & Stone: website call)
-- yes: the brief names where each fact is from (827 letters)
+- yes: the brief names where each fact is from (825 letters)
 - yes: nothing of the other client is in it
 
 ## The task list
