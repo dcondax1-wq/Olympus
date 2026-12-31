@@ -40,6 +40,7 @@ REPLIES = (
     ("bye", r"\b(?:bye|goodbye|have a (?:good|great|nice) (?:day|one))\b", ("Alright. Bye.", "Okay, take care.")),
     ("mail", r"\bcan i (?:e-?mail|send|text|show)\b|\b(?:e-?mail|send) (?:it|you|that)\b", ("Fine. Send it to the shop's mail, and keep it short.", "You can send it. I don't promise I answer.")),
     ("worth", r"\bworth\b|(?:how much|what) (?:does|is|would|do) (?:one|a|each|you) .*\b(?:customer|client|patient|visit|make|earn)", ("Depends. A good one comes back for years, so more than I'd say on the phone.", "Enough that I'd rather not lose one.")),
+    ("whoareyou", r"^(?:and |so )?(?:who are you|who am i (?:talking|speaking) (?:to|with)|are you the owner|what(?:'s| is) your name)\b", ("I'm the owner. And who are you?", "Still the owner. Who is this again?")),
     ("day", r"\b(?:monday|tuesday|wednesday|thursday|friday|tomorrow|next week|(?:at|around) \d|what time|when (?:works|is good)|good time)\b", ("Tomorrow is bad. Day after, before we open. Ten minutes, not more.", "Fine, but send it to me in writing first.")),
     ("price", r"\$ ?\d|\bdollars\b|\bhundred\b|\bthousand\b|\bprice|\bcosts?\b|a month\b|\bfree\b", ("Hm. And what do I get for that, exactly?", "That's real money for me. My nephew says he can do it for nothing.", "Okay, and what does it cost me a year from now?")),
     ("sample", r"\b(?:sample|mock ?up|preview|example|draft|show you|already (?:built|made))\b", ("You made that without asking me? Alright, I'm curious. Where do I see it?", "Send it. If it looks good on my phone, we talk.")),
@@ -59,7 +60,8 @@ def hear(s, words):
     if re.match(r"(?:hi|hey|hello)\b", q, re.I) and k in ("site", "ask") and re.search(r"\b(?:noticed|saw|don'?t have|no) .*\b(?:web ?site|site)\b", q, re.I): a = "Yeah, I don't have a website. I've got a Facebook page and my regulars. Who is this?" if "noticed" not in used else "You said that already. So?"; k = "noticed"
     else:
         n = used.count(k); a = R[n % len(R)] if n < len(R) else ELSE[len(L) % len(ELSE)]
-        if L and a.format(**s) == L[-1]["owner"]: a = ELSE[(len(L) + 1) % len(ELSE)]
+        if L and a.format(**s) in L[-1]["owner"] and k != "else" and n + 1 < len(R): a = R[n + 1]
+        if L and a.format(**s) in L[-1]["owner"]: a = ELSE[(len(L) + 1) % len(ELSE)]
     a = a.format(**s); a = (HARD[len(L) % 3] if s["mood"] == "hard" else "") + a; L.append({"you": q[:500], "owner": a, "key": k}); return a
 
 
