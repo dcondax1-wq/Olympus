@@ -133,8 +133,9 @@ export function mount(room, OS) {
     const r = await core(q); if (r.taps) extra = r.taps; return r.miss ? p : r;                              // nobody here knows: the page says so, and the search waits behind a tap
   }
   const thread = import('../../jarvis/act-thread.js?v=2').then((m) => m.createThread({ ask, page, OS })).catch(() => null);          // "make it 15", "cancel it": the thing he set last
+  const work = import('../../jarvis/work-block.js?v=1').then((m) => m.createWork({ ask, page, OS, sync: () => lists(400) })).catch(() => null);          // a work block with a clock, money answers, words for people (core/tools_earn.py decides)
   // THE EAR (jarvis/ear.js): one register of the last thing, whoever did it. It hears every line and every answer; "that takes the smart brain" is only said when nobody else had an answer
-  const usual = async (t, op) => { const T = await thread, h = T ? await T.hear(t).catch(() => null) : null, r = h || (await ask(t, op)); if (T) T.note(t, r); return r; };
+  const usual = async (t, op) => { const T = await thread, K = await work, no = !!(J.refuses && J.refuses(t)), h = (T ? await T.hear(t).catch(() => null) : null) || (K && !no ? await K.hear(t).catch(() => null) : null), r = h || (await ask(t, op)); if (T) T.note(t, r); return r; };
   const hearing = import('../../jarvis/ear.js?v=1').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
   J.ask = async (t, op) => {
     const T = await thread, E = await hearing, plainWords = !(op && ((op.images && op.images.length) || op.exact)); let r = null, t1 = t;
@@ -144,6 +145,7 @@ export function mount(room, OS) {
       if (mine && mine.to) { t1 = mine.to; r = await usual(t1, op); if (r) r = { ...r, asked: r.asked || t1 }; } else if (mine) { r = mine; if (T) T.note(t, r); } else r = await usual(t, op);
       if (E && !mine) r = await E.after(t, r).catch(() => r); if (E) { E.note(t, r); if (T && T.newest) T.newest(E.kind); }
     }
+    if (plainWords) { const K = await work; if (K) K.note(t, r); }
     by = r && r.src !== 'core' ? 'page' : 'core'; if (r && /^(?:core|ear)$/.test(r.src || '') && J.heard) J.heard(r.asked || t, r, r.did); return r;
   };
   J.stop = () => { if (stopNow) stopNow(); halt(); };

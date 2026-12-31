@@ -239,7 +239,7 @@ def shape(text):
 
 
 # ------------------------------------------------------------------ "actually make that 40 minutes"
-FIX = re.compile(r"^(?:(?:no|actually|sorry|wait|i mean(?:t)?|rather|oh)[, ]+)+(?:(?:please )?(?:make|change|set|move|use|put|do|call|take) (?:(?:that|it|this|them|the time|the date)\b ?)?(?:to |at |for |on )?)?(?P<a>.+?)(?: instead)?[.!]?$|^(?:make|change|set|move) (?:that|it|this) (?:to |at |for |on )?(?P<b>.+?)(?: instead)?[.!]?$|^use (?P<c>.+?) instead[.!]?$", re.I)
+FIX = re.compile(r"^(?:(?:no|nah|nope|hmm+|actually|sorry|wait|i mean(?:t)?|rather|oh)[, ]+)+(?:(?:please )?(?:make|change|set|move|use|put|do|call|take) (?:(?:that|it|this|them|the time|the date)\b ?)?(?:to |at |for |on )?)?(?P<a>.+?)(?: instead)?[.!]?$|^(?:make|change|set|move) (?:that|it|this) (?:to |at |for |on )?(?P<b>.+?)(?: instead)?[.!]?$|^use (?P<c>.+?) instead[.!]?$", re.I)
 TIME = ("due", "start", "when", "at", "day", "to")
 def fix(text):
     """a correction of the last thing -> (tool, args, the entry it corrects) or None"""
@@ -333,6 +333,16 @@ def only_time(t):
     w = clock.at(t); left = re.sub(r"\b(?:at|on|by|the|this|for|in|o'clock)\b", " ", re.sub("|".join(map(re.escape, sorted(w.words.lower().split(), key=len, reverse=True))), " ", t.lower())) if w else "x"; return bool(w) and not re.search(r"[a-z0-9]", left)
 
 
+def work(text, away=False):
+    """the part of core/tools_earn.py this sentence belongs to, or None; a fault there never stops the rest of him"""
+    try:
+        from . import tools_earn as E
+        if w := E.plan(text, away): return (E.face(w), *w[1:])
+        if E.state().get("at") and not away: E.off()                                                                       # something else was said: "shorter" is about that now
+    except Exception as e: store.log("jarvis", f"tools_earn could not read a sentence: {type(e).__name__}", level="warn")
+    return None
+
+
 def route(agent, text):
     """-> (the answer, {"tool", "args"} of what was done or None)"""
     from . import server, tools_follow, tools_protocol, tools_small, tools_talk
@@ -347,6 +357,7 @@ def route(agent, text):
     if go := GO_ON.match(tools.POLITE.sub("", text)): return go_on(agent, go["name"], go["rest"]), None
     t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", text))))
     if not re.search(r"\w", t): return {"ok": True, "say": tools_small.here(agent), "route": "this computer"}, None                  # only a name, or only a please
+    if work(text): return run("work_say", {"text": text}, agent)                                                           # the block, the draft, the rehearsal or the list we are on, and every way to start one
     if x := tools_follow.meant(agent, t): return tools_follow.do(agent, x)                                                  # "and tomorrow?", "the other one", "shorter": what it means after the sentence before
     if h := tools_protocol.called(t): return run(*h, agent)                                                                 # the name of a protocol, or a word about something that runs by itself
     if f := fix(t):
@@ -378,6 +389,7 @@ AFTER = []                                                               # who w
 def can(text, last=""):
     """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done. last = "page": the sentence before was answered by the page itself, so "and tomorrow?" is about that one, not about mine"""
     from . import tools_follow, tools_protocol, tools_tired
+    if not context.talk()["ask"] and not store.meta("stop") and (w := work(text, last == "page")): return {"ok": True, "tool": "work_say", "part": w[0], "weak": False, "plan": False, "ask": False, "agent": False}
     if last == "page" and context.talk().get("turns"): context.keep(turns=[])
     t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000])))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not (tools.match(t, late=False) or tools.match(tools_tired.bare(t), late=False)))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"] or tools_follow.meant("jarvis", t) or fix(t)), "agent": bool(NAMES.match(text) or HAND.match(text))}
 

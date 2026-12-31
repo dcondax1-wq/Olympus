@@ -7,10 +7,10 @@ from tests.catalog.kit import Case, get, say
 
 class Forward(Case):
     def test_three_things(self):
-        for q in ("make me the best I can be", "lock in", "what is the biggest thing I should do today", "what should I focus on", "coach me"):
+        for q in ("make me the best I can be", "what is the biggest thing I should do today", "what should I focus on", "coach me"):
             r = say(q); self.assertEqual("best_day", r["did"], q); self.assertIn("For money:", r["say"]); self.assertIn("For you:", r["say"])
     def test_habit_first_then_done(self):
-        say("track my stretching as a habit"); self.assertIn("stretching", say("lock in")["say"]); say("I did my stretching"); self.assertNotIn("stretching", say("lock in")["say"])
+        say("track my stretching as a habit"); self.assertIn("stretching", say("coach me")["say"]); say("I did my stretching"); self.assertNotIn("stretching", say("coach me")["say"])
     def test_paid_today_is_no_answer_to_an_older_question(self):
         self.assertIn("640?", say("I got paid 640 today")["say"]); self.assertIn("200?", say("I made 200 yesterday")["say"]); self.assertIn("$200 from Cedar", say("Cedar")["say"])
     def test_small_word_stays(self):
