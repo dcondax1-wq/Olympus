@@ -18,16 +18,16 @@ addEventListener('rx:pull', (e) => sound(e.detail === 'in' ? 'apart' : 'back'));
 addEventListener('rx:holo', () => { const h = room() && room().holo, n = h ? h.cards.length : 0; if (n > upN) sound('show'); else if (n < upN && h.shelf.length) sound('aside'); upN = n; });
 
 /* ------------------------------------------------------------------ suit up */
-let run = null, eat = 0; const skip = () => { const s = room() && room().suit; if (s) s.hurry(); };
+let run = null, eat = 0, off = false; const skip = () => { const s = room() && room().suit; if (s) s.hurry(); else if (run) off = true; };
 async function suit(asked) {
   const r = room(); if (!r || !r.suitUp || run || still() || D.hidden || R.classList.contains('kb')) return false; if (R.dataset.calm) calm(false); if (!asked && !home()) return false;
-  if (asked && !home()) { if ($('ans').dataset.empty === '0') $('ansX').click(); else if (!$('mon').hidden) $('monX').click(); else if (r.dark) r.dark(); } scrollTo(0, 0); run = asked ? 'asked' : 'self'; R.dataset.suit = 'on'; let ok = false;
-  try { const p = r.suitUp({ onLock(i, n) { const t = performance.now(); if (t - lockAt > 70 && i < n) { lockAt = t; sound('lock'); } }, onLight() { R.dataset.suit = 'out'; sound('light'); } }); setTimeout(() => { if (run && r.suit) sound('suit'); }, 60); ok = await p; } catch (e) { ok = false; }
-  R.dataset.suit = 'out'; setTimeout(() => { if (!run) delete R.dataset.suit; }, ok ? 450 : 0); run = null; return ok;
+  if (asked && !home()) { if ($('ans').dataset.empty === '0') $('ansX').click(); else if (!$('mon').hidden) $('monX').click(); else if (r.dark) r.dark(); } scrollTo(0, 0); run = asked ? 'asked' : 'self'; off = false; let ok = false;
+  try { const p = r.suitUp({ wait: asked ? 8000 : 2500, off: () => off, onStart() { R.dataset.suit = 'on'; sound('suit'); }, onLock(i, n) { const t = performance.now(); if (t - lockAt > 70 && i < n) { lockAt = t; sound('lock'); } }, onLight() { R.dataset.suit = 'out'; sound('light'); } }); ok = await p; } catch (e) { ok = false; }
+  if (R.dataset.suit) { R.dataset.suit = 'out'; setTimeout(() => { if (!run) delete R.dataset.suit; }, ok ? 450 : 0); } run = null; return ok;
 }
 /* a tap anywhere but on the talk's own buttons only hurries it: nothing under his finger is pressed by it */
 const mine = (e) => !!(e.target && e.target.closest && e.target.closest('.jlt, .jtalk'));
-addEventListener('pointerdown', (e) => { if (!run || mine(e)) return; eat = performance.now(); e.stopPropagation(); skip(); }, true); addEventListener('click', (e) => { if (!eat || performance.now() - eat > 700 || mine(e)) { eat = 0; return; } eat = 0; e.preventDefault(); e.stopPropagation(); }, true);
+addEventListener('pointerdown', (e) => { if (!run || !room().suit || mine(e)) return; eat = performance.now(); e.stopPropagation(); skip(); }, true); addEventListener('click', (e) => { if (!eat || performance.now() - eat > 700 || mine(e)) { eat = 0; return; } eat = 0; e.preventDefault(); e.stopPropagation(); }, true);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (run) skip(); else if (R.dataset.calm) calm(false); else if (R.dataset.war && home()) war(false); } });
 for (const k of ['jarvis:ask', 'jarvis:show']) addEventListener(k, () => { skip(); calm(false); }); addEventListener('jarvis:words', (e) => { const d = e.detail || {}; if (!d.text) return; const you = /^(you|user|me)$/i.test(d.who || ''); if (you || run === 'self') skip(); if (you && d.done && live) hear(d.text); });      // in a live talk the page itself does what he says about the screen
 const auto = () => { if (keep('jarvis.suit') !== 'off') suit(false); };
