@@ -6,12 +6,14 @@
 const FLAG = 'jarvis.meaning';
 export function phoneModel(o) {
   const st = () => { try { return o.storage || localStorage; } catch (_) { return null; } }, read = () => { try { return JSON.parse(st().getItem(FLAG)) || {}; } catch (_) { return {}; } }, keep = (x) => { try { st().setItem(FLAG, JSON.stringify(x)); } catch (_) { /* private mode */ } };
-  let W = null, state = 'off', why0 = '', n = 0, asked = false; const wait = new Map(), set = (s) => { state = s; try { if (o.onState) o.onState(s); } catch (_) { /* the page's own trouble */ } };
+  let W = null, state = 'off', why0 = '', n = 0, asked = false, held = false; const wait = new Map(), set = (s) => { state = s; try { if (o.onState) o.onState(s); } catch (_) { /* the page's own trouble */ } };
   const drop = (s) => { try { if (W) W.terminate(); } catch (_) { /* gone */ } W = null; wait.forEach((f) => f(null)); wait.clear(); set(s); };
   function embed(texts) { if (!W || state !== 'on') return Promise.resolve(null); return new Promise((ok) => { const id = ++n; wait.set(id, ok); W.postMessage({ type: 'embed', id, texts: texts.map(String) }); }); }
+  const busy = () => { const W2 = globalThis, L = W2.OS_LOAD; return !!(W2.JREADY && W2.addEventListener && !W2.OS && !W2.OLYMPUS_KEY && !(L && (L.up || L.off))); };      // JARVIS's page while its engine still loads: 25 MB must not stand in the way of the 6 MB that answer him
   function start(why) {
     if (state === 'on' || state === 'loading' || state === 'failed' || typeof Worker === 'undefined') return false;
     const f = read(), saved = why !== 'question'; if (saved && !f.have) return false; if (!saved && asked) return false; if (f.tries >= 2 && Date.now() - (f.at || 0) < 7 * 864e5) return false;
+    if (!saved && busy()) { if (!held) { held = true; const go = () => { if (busy()) return; removeEventListener('olympus:load', go); setTimeout(() => start('question'), 1500); }; addEventListener('olympus:load', go); } return false; }
     if (!saved) { asked = true; const c = typeof navigator !== 'undefined' && navigator.connection; if (c && c.saveData) return false; if (typeof navigator !== 'undefined' && navigator.onLine === false && !f.have) return false; }
     keep({ ...f, tries: (f.tries >= 2 ? 0 : f.tries || 0) + 1, at: Date.now() }); set('loading');
     try { W = new Worker(new URL('./meaning-worker.js?v=1', import.meta.url), { type: 'module', name: 'jarvis-meaning' }); } catch (_) { drop('failed'); return false; }

@@ -7,7 +7,7 @@
  *   no question running      everything as before: a ?t= request is a fresh one, two within 15 seconds share it
  * Never touched: requests with a body or their own headers (keys, his private notes), streams, other kinds of files. status_feed.json and live.json never come from an old copy: they would look live.
  * No timer runs here, so a page nobody looks at costs nothing. Tests: tests/test_jarvis_ready.mjs; how fast: node tools/speed/jarvis_speed.cjs --far hang
- *   window.JREADY = { asking() -> n, files() -> how many are in memory, warm() -> Promise, stats: { net, mem, kept, late } } */
+ *   window.JREADY = { asking() -> n, files() -> how many are in memory, warm() -> Promise, ready: Promise (the first time all of them were asked for), stats: { net, mem, kept, late } } */
 (function (W) {
   'use strict';
   var F = W.fetch; if (!F || !W.Response || W.JREADY) return;
@@ -73,7 +73,7 @@
     } catch (e) { return F.apply(W, arguments); }
   };
   /* ---- before he asks */
-  var warmed = 0, again = null;
+  var warmed = 0, again = null, done, first = new Promise(function (ok) { done = ok; });
   function warm() {
     if (again) return again; warmed = now(); var L = HOT.slice(), one = function () { var f = L.shift(); if (!f || document.hidden || navigator.onLine === false) return Promise.resolve(); var a = new URL(SITE + f, HERE.origin), h = M[a.pathname]; if (h && (h.p || (h.buf && now() - h.at < AGAIN))) return one(); return load(a, a.pathname, { cache: 'no-cache', priority: 'low' }, true).then(one, one); };
     return (again = Promise.all([one(), one(), one(), one()]).then(function () { again = null; }));
@@ -86,6 +86,6 @@
   }
   var smart = W.JARVIS_SMART; wrap(smart);                          // wrapped the moment chain.js puts it there, so a question asked at once counts too
   try { Object.defineProperty(W, 'JARVIS_SMART', { configurable: true, enumerable: true, get: function () { return smart; }, set: function (J) { wrap(J); smart = J; } }); } catch (e) { /* below */ }
-  addEventListener('jarvis:smart', function () { wrap(W.JARVIS_SMART); setTimeout(warm, 60); });
-  W.JREADY = { asking: function () { return asking; }, files: function () { return Object.keys(M).filter(function (k) { return M[k].buf; }).length; }, warm: warm, stats: stats };
+  addEventListener('jarvis:smart', function () { wrap(W.JARVIS_SMART); setTimeout(function () { warm().then(done, done); }, 60); });
+  W.JREADY = { asking: function () { return asking; }, files: function () { return Object.keys(M).filter(function (k) { return M[k].buf; }).length; }, warm: warm, ready: first, stats: stats };
 })(window);

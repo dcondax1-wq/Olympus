@@ -65,7 +65,7 @@ def ident(D): return hashlib.sha256(b"".join(n.encode() + b"\0" + hashlib.sha256
 
 
 def library():
-    """Python's library in two parts. The list of the first one, tools/pocket/std.txt, is what a real start loads (node tests/test_pocket_speed.cjs --std writes it)"""
+    """Python's library in two parts. The list of the first one, tools/pocket/std.txt, is what a real start loads (sys.modules after boot.load). A start or a usual question that needs a module outside it asks for the rest: tests/test_pocket_speed.cjs turns red"""
     f = ROOT / "tools/pocket/python_stdlib.zip"; want = set((ROOT / "tools/pocket/std.txt").read_text("utf-8").split())
     with zipfile.ZipFile(f) as z: D = {n: z.read(n) for n in z.namelist() if not n.endswith("/")}
     first = {n: b for n, b in D.items() if n in want}; return first, {n: b for n, b in D.items() if n not in first}
