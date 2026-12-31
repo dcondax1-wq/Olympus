@@ -142,7 +142,7 @@ def report(H, notes=()):
     if Z := [f for f in H["found"] if f.get("zombie")]: say += f" {Z[0]['title']} charged you again after you canceled it."
     if H["twice"]: t = H["twice"][0]; say += f" {t['title']} took {usd(t['cents'])} twice around {store.nice(D(t['day']), '%B %d')}: look at that one."
     if U := [f for f in F if f["was"]]: say += f" {U[0]['title']} went from {usd(U[0]['was'])} to {usd(U[0]['cents'])}."
-    P = [f"{f['title']}: {per(f)}, {year_(f)} a year, {f['n']} charges, next about {store.nice(D(f['next']), '%B %d')}" + (f", was {usd(f['was'])}" if f["was"] else "") + ("" if f["steady"] else ", the amount moves") + (", a basic need" if f["need"] else "") for f in F]
+    P = [f"{f['title']}: {per(f)}, {year_(f)} a year, {f['n']} charges, next about {store.nice(D(f['next']), '%B %d')}" + (f", was {usd(f['was'])}" if f["was"] else "") + ("" if f["steady"] or f["was"] else ", the amount moves") + (", a basic need" if f["need"] else "") for f in F]
     P += [f"Looks ended: {f['title']}, last on {store.nice(D(f['last']), '%B %d')}" for f in H["found"] if f["gone"]] + [f"Could be a subscription, seen once: {m['title']} {usd(m['cents'])}, {store.nice(D(m['day']), '%B %d')}" for m in H["maybe"]] + [f"Charged twice: {t['title']} {usd(t['cents'])}, {store.nice(D(t['day']), '%B %d')}" for t in H["twice"]]
     if days < 60: P.append("This covers less than two months, so yearly and most monthly charges cannot show yet.")
     return out(say, "\n".join([say, "", *P, *[cap(n) + "." for n in notes]]), hunt=H, follow=["What should I cancel?", "Forget my statement"])

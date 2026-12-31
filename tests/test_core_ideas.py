@@ -50,6 +50,8 @@ class Ideas(kit.Case):
     def test_somebody_ready_to_pay_wins(self):
         self.judge("what if I make candles", "PARK"); r = kit.say("my friend offered to pay me for one"); self.assertIn("That changes it. DO", r["say"]); self.judge("my neighbor wants to pay me for a website", "DO")
 
+    def test_a_worn_thing_still_sells(self): self.judge("should I sell my old laptop", "DO"); self.assertIn("parts or repair", kit.say("its from 2019 and the battery is dead")["say"])
+
     def test_why_and_the_parts(self):
         self.judge("what if I sell stickers on Etsy", "PARK")
         for s, has in (("why", "What kills it"), ("what does it cost", "$0.20"), ("how many hours", "3 a week"), ("what kills it", "audience"), ("what would change your mind", "ten people"), ("did we try it", "Not that I know of")): r = kit.say(s); self.assertEqual(r.get("did"), "idea_why", s); self.assertIn(has.lower(), (r["say"] + (r.get("detail") or "")).lower(), s)
@@ -77,7 +79,7 @@ class Ideas(kit.Case):
         self.assertIn("Parked", kit.say("keep it parked")["say"])
 
     def test_what_is_not_an_idea(self):
-        for s in ("what if it rains tomorrow", "what do you think about the weather", "what should I sell", "should I do the dishes", "idea: call mom on sunday", "idea: blue button on the garden page", "idea: a booking page for dog groomers", "should I buy another account?", "should I quit my job", "what if nobody answers", "how much is a flight", "park the car", "drop it", "why", "remind me to sell my car tomorrow", "should I raise my price", "what about tomorrow", "my rent is 900 a month"): self.assertIsNone(I.mine(s), s)
+        for s in ("what if it rains tomorrow", "what do you think about the weather", "what should I sell", "should I do the dishes", "idea: call mom on sunday", "idea: blue button on the garden page", "idea: a booking page for dog groomers", "should I buy another account?", "should I quit my job", "what if nobody answers", "how much is a flight", "park the car", "drop it", "why", "remind me to sell my car tomorrow", "should I raise my price", "what about tomorrow", "should we launch this site", "can I contact this business", "its from 2019 and the battery is dead", "my rent is 900 a month"): self.assertIsNone(I.mine(s), s)
 
     def test_the_line_is_short_enough_to_hear(self):
         for s in ("sell stickers on Etsy", "a podcast", "vending machines", "trade gold", "websites for dentists", "dropshipping", "sell my old guitar", "real estate", "a saas for barbers", "sell options"): v = I.judge(s); self.assertLess(len(I.line(v)), 345, s); self.assertNotRegex(I.sheet(v), NEVER, s)
