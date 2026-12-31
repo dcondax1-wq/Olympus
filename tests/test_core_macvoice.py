@@ -66,7 +66,7 @@ class Hands(Case):
         out = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True, timeout=30, check=True).stdout); self.assertEqual(out, [list(v.house(t)[:2]) for t in L])
 
     def test_lines_that_are_something_else(self):
-        for t in ("What type of contract is this?", "Hide the task about Maya", "Put milk on the shopping list", "What is on my left?", "Set up a call with Maya", "Lights are expensive this month", "Show me the desk report", "Minimize my risk per trade", "Minimize my risk", "Hide the balance", "Open the garden plan", "Prepare for the call"):
+        for t in ("What type of contract is this?", "Type up the notes from the call", "Hide the task about Maya", "Put milk on the shopping list", "What is on my left?", "Set up a call with Maya", "Lights are expensive this month", "Show me the desk report", "Minimize my risk per trade", "Minimize my risk", "Hide the balance", "Open the garden plan", "Prepare for the call"):
             m = tools.match(t); self.assertFalse(m and tools.TOOLS[m[0]]["fn"].__module__ == "core.tools_macvoice", (t, m))
     def test_not_on_a_mac(self): self.mac.on = False; self.assertIsNone(v.early_type("type hello")); self.assertIsNone(v.early_house("lights off"))
 

@@ -85,7 +85,7 @@ def early_type(text):
     if m := re.match(r"(?:stop|end|finish|done) (?:typing|dictating|dictation)$", text, re.I): return "type_stop", {}
     if s.get("app") and re.fullmatch(r"(?:stop|cancel|never ?mind|quiet|enough)", text, re.I): return "type_stop", {}
     if m := re.match(r"(?:type|write down|dictate) (?:everything |exactly )?what i(?:'m going to)? say(?: (?:in|into|to) (?:the |my )?(?P<app>[\w .&'-]+))?$", text, re.I): return "type_mode", {"app": m["app"] or ""}
-    if m := re.match(r"type (?!of\b|a\b.*\bfor me$)(?:this:? |out |the words? )?(?P<text>.+)$", text, re.I | re.S): t = m["text"]
+    if m := re.match(r"type (?!of\b|up\b|a\b.*\bfor me$)(?:this:? |out |the words? )?(?P<text>.+)$", text, re.I | re.S): t = m["text"]
     elif s.get("app") and time.time() - s.get("at", 0) < 120: t = text + " "
     else: return None
     _his.update(text=t, at=time.time()); return "type_text", {"text": t}

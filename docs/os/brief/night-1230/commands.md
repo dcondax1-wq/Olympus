@@ -21,6 +21,7 @@ Doors, locks, trades, bots, money and sending are refused by voice. A yes is nev
 ## Wire (files I do not own)
 - `renaissance/theme.js`: `jarvis/anywhere.js?v=22` -> `?v=23`
 - `renaissance/more.html`: `jarvis-voice.js?v=3` -> `?v=4`
+- `jarvis/sw.js`: `./shortcuts.js?v=3` -> `./shortcuts.js?v=4`, and add `./shortcuts.css?v=1`. **Until then `tools/site_checks.py` (in smoke) is red with this one fault, and it comes from this lane**
 - `sw.js`, if it lists files: `jarvis/anywhere-do.js?v=1`, `jarvis/anywhere-house.js?v=1`, `jarvis/anywhere-wake.js?v=1`, `jarvis/anywhere-ask.js?v=22`, `jarvis/anywhere.css?v=6`, `jarvis/shortcuts.js?v=4`, `jarvis/shortcuts.css?v=1`
 - `core/rooms.json`, id siri-shortcuts, purpose: "Hey Siri, JARVIS in six steps, twelve ready sentences, the house shortcuts"
 - `jarvis/pocket/` was rebuilt here (`tools/pocket_build.py`), SPEED owns it: build it again after the merge, do not merge it by hand.
@@ -33,6 +34,7 @@ Doors, locks, trades, bots, money and sending are refused by voice. A yes is nev
 | commands_voice.cjs (pretend microphone and recognition) · commands_siri.cjs | all green |
 | test_core_macvoice.py (new) | 25, OK |
 | w26 anywhere, w26 j_voice 83, jarvis_anywhere, point, senses 97, skills 281 and 82, zeus 119, intro_once, daytruth 16, go 76, core desk screen, catalog voice 20 | green |
+| smoke.py | 10 of 11; the one red is the `jarvis/sw.js` line under Wire |
 | core mac, windows, install, server, missions; no gold, no Greek, theme switch | green |
 | catalog suites | green except three that were red before (same without my change): change `test_when_normal`, flagship `test_J001_normal`, talk `test_sixty_in_a_row`. They break when Friday is tomorrow or something is due today |
 | test_jarvis_shortcuts.py (rewritten for the new page), test_jarvis_hub, test_no_old_nav | NOT run: Python has no Playwright here. The page part of the first is covered by commands_siri.cjs |
