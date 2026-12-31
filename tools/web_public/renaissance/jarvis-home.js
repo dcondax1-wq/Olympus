@@ -2,7 +2,8 @@
  * (which stays the page's own script) and jarvis-ask.js (what an answer carries).
  *   the reactor     jarvis-reactor.js (window.ROOM), behind everything. window.__jhud = the page's old handle on it: setState, setLevel, hear, word, heard
  *   four places     home (his line and the first questions), think (the monitors light as he reads), answer (one monitor in front, the words UNDER it),
- *                   mon (a monitor he tapped: its numbers in one sentence, "Open", never a jump by itself), mission (jarvis-live.js: a job and its steps)
+ *                   mon (a monitor he tapped: its numbers in one sentence, "Open", never a jump by itself), mission (jarvis-live.js: a job and its steps),
+ *                   show (jarvis:show with no answer open: the hologram has the screen). Steps, notices, the shelf and the talk slot: jarvis-edge.js
  *   back            the back swipe closes what is open; coming back to the page brings the answer back
  *   the keyboard    the field rides on it, the words move up, the room steps into the dark: nothing he needs is ever covered
  *   "Brief me"      about 20 seconds out loud with captions: the words light up as he says them, one light bar per line; a second tap stops
@@ -77,7 +78,7 @@ function tapped(id) {
 }
 function back() { $('mon').hidden = true; fly(null); H.setState('idle'); draw(); }
 $('monX').addEventListener('click', back); $('monQ').addEventListener('click', () => { const q = ASK[$('mon').dataset.id]; if (q && window.JPAGE) window.JPAGE.show(q, null, false); });
-addEventListener('jarvis:ask', () => { $('mon').hidden = true; fly(null); });
+addEventListener('jarvis:ask', () => { $('mon').hidden = true; showOn = false; fly(null); if (room && room.dark) room.dark(); });
 
 /* which monitor an answer belongs to: his question first, then the pages it links to, then the file it came from */
 const KNOW = [['planner', /\bplanner\b|\btasks?\b|to-?do|remind|my (day|list|calendar)|calendar\/|what should i do/i], ['payout', /payout|pay ?out|first \$?250|my cut|mffu\.html/i], ['news', /\bnews\b|\bcpi\b|\bnfp\b|\bfed\b|\bfomc\b|earnings|on this week|economic/i],
@@ -89,17 +90,21 @@ export function wallOf(r, q) {
 }
 /** an answer is here: its monitor flies up and unfolds -> true when the room draws the numbers (else the page draws them under the words) */
 const bare = (id) => { const s = list.find((x) => x.id === id); return !!s && /nothing on this phone yet/i.test(s.say || ''); };   // an empty monitor says nothing: the whole room stays, unless he asked for it
-function show(r, q) { if (window.JUST && Date.now() - window.JUST.at < 8000) q = `task ${q}`;      /* he just made, moved or finished one: the Planner shows it */ $('mon').hidden = true; let id = wallOf(r, q); if (id && bare(id) && !/\b(planner|tasks?|to-?do|list|remind)/i.test(String(q))) id = null; if (!id || !alive() || !list.some((s) => s.id === id)) { fly(null); return false; } fly(id, r && r.visual); return true; }
-let lastV;
+function show(r, q) { if (window.JUST && Date.now() - window.JUST.at < 8000) q = `task ${q}`;      /* he just made, moved or finished one: the Planner shows it */ $('mon').hidden = true; let id = wallOf(r, q); if (id && bare(id) && !/\b(planner|tasks?|to-?do|list|remind)/i.test(String(q))) id = null; if (!id || !alive() || !list.some((s) => s.id === id)) { fly(null); const v = r && r.visual, up = !!v && alive() && !!room.light && room.light(v); if (up) { mode(); lay(); } return up; } fly(id, r && r.visual); return true; }
+let lastV, showOn = false;
+/** put this on the screen (jarvis:show): over the words when an answer is open, else it has the screen to itself. beside = next to the one that is there */
+function onScreen(v, beside) { if (!v || !room || !room.light) return false; if (!alive()) return false; if (place === 'home' || place === 'mon' || place === 'mission') { $('mon').hidden = true; if (front) fly(null); showOn = true; mode(); } if (front) { front = null; room.focus(null); } if (!room.light(v, beside)) { showOn = !!(room.holo && room.holo.cards.length); mode(); return false; } mode(); toTop(); later1(); return true; }
+let early = null; addEventListener('jarvis:show', (e) => { const v = e.detail; if (!onScreen(v, v && v.beside) && !(room && room.holo)) early = v; });
+addEventListener('rx:holo', () => { if (early && room && room.holo) { const v = early; early = null; onScreen(v); return; } if (!room || !room.holo || room.holo.cards.length) return; if (showOn) { showOn = false; mode(); later1(); } else if (front && lastV && room.holo.can(lastV) && room.front) { front = null; lastV = undefined; room.focus(null); lay(); } else if (place === 'answer') lay(); });
 function fly(id, visual) { front = id; lastV = visual || undefined; if (room) { try { room.focus(id, lastV); } catch (e) { front = null; } } mode(); lay(); }
 
 /* ------------------------------------------------------------------ where things are */
 const vh = () => innerHeight;
 function mode() {
   const has = card.dataset.empty !== '1', busy = card.dataset.busy === '1' && $('ansa').dataset.wait === '1', was = place;
-  place = (H.state === 'listening' && !(H.talk && has && !heardT)) || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : misOn ? 'mission' : 'home';
+  place = showOn && !has && $('jcap').hidden ? 'show' : (H.state === 'listening' && !(H.talk && has && !heardT)) || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : misOn ? 'mission' : 'home';
   host.dataset.mode = place; R.dataset.jm = place; if (was !== place && !(window.JASK && window.JASK.pics.length)) $('q').placeholder = place === 'answer' ? 'Ask a follow-up' : place === 'mission' ? 'Change it, or ask' : 'Ask anything';
-  if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' ? 'answer' : working ? 'think' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV); drawn++; } catch (e) { /* the still */ } }
+  if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' || place === 'show' ? 'answer' : working ? 'think' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV); drawn++; } catch (e) { /* the still */ } }
   if (was !== place) lay(); holdSoon();
 }
 /* the iPhone's back swipe closes what is open (an answer, a monitor, Your talks) instead of leaving the page; back from a page an answer opened = that answer is still here */
@@ -110,19 +115,20 @@ function hold() {
     if (held && history.state && history.state.jr) { const id = place === 'answer' && window.JTALKS ? window.JTALKS.idOf($('ansq').textContent) : null; if ((history.state.id || null) !== id) history.replaceState({ jr: 1, id }, ''); }
   } catch (e) { /* no history here */ }
 }
-addEventListener('popstate', () => { if (mine) { mine--; return; } if (!held) return; held = false; if (talksOn()) { window.JTALKS.shut(); if (place !== 'home') holdSoon(); } else if (place === 'mon') back(); else if (place === 'mission') window.JLIVE.fold(); else $('ansX').click(); });
+addEventListener('popstate', () => { if (mine) { mine--; return; } if (!held) return; held = false; if (talksOn()) { window.JTALKS.shut(); if (place !== 'home') holdSoon(); } else if (place === 'mon') back(); else if (place === 'mission') window.JLIVE.fold(); else if (place === 'show') room.dark(); else $('ansX').click(); });
 addEventListener('jarvis:reply', holdSoon); addEventListener('jarvis:talks', holdSoon);
 function again() {
   let s = null; try { s = history.state; } catch (e) { /* none */ } if (!s || !s.jr) return; held = true; const x = s.id && window.JTALKS && window.JTALKS.at(s.id);
   if (!x || !window.JPAGE || card.dataset.empty !== '1' || Date.now() - x.t > 12 * 36e5) { holdSoon(); return; } window.JPAGE.card(x.q, x.a, [x.f, `asked ${timeOf(x.t)}`].filter(Boolean).join(' \u00b7 '), x.l, true); show({ links: x.l }, x.q);
 }
+const holoUp = () => !!(room && room.holo && room.holo.cards.length);
 /** the words start where the front monitor ends */
 function lay() {
   const head = $('toDesk').getBoundingClientRect().bottom + 6, h = vh(), band = clamp(h * 0.37, 200, 350), dockTop = $('dock').getBoundingClientRect().top + kb();
   let top = place === 'think' ? h * 0.6 : head + band;
   R.style.setProperty('--shade', Math.round(clamp(h - dockTop, 200, h * 0.6)) + 'px');
-  if (room) { try { room.space({ top: Math.round(head), bottom: Math.round(place === 'home' || place === 'think' ? Math.max(120, h - dockTop) : place === 'mission' && innerWidth > 1020 && innerWidth > h ? h - Math.min(dockTop, document.querySelector('.mi-h').getBoundingClientRect().top || dockTop) : h - head - band) }); if (front && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * 0.58); } } catch (e) { /* the band */ } }
-  if (place !== 'think' && !(front && alive())) top = h * (place === 'mission' ? 0.36 : alive() ? 0.47 : 0.4);
+  if (room) { try { room.space({ top: Math.round(head), bottom: Math.round(place === 'home' || place === 'think' || place === 'show' ? Math.max(120, h - dockTop) : place === 'mission' && innerWidth > 1020 && innerWidth > h ? h - Math.min(dockTop, document.querySelector('.mi-h').getBoundingClientRect().top || dockTop) : h - head - band) }); if ((front || holoUp()) && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * (h < 500 ? 0.3 : 0.58)); if (h <= 500 && innerWidth > innerHeight && innerWidth < 1021 && holoUp()) top = head - 8; } } catch (e) { /* the band */ } }
+  if (place !== 'think' && !((front || holoUp()) && alive())) top = h * (place === 'mission' ? 0.36 : alive() ? 0.47 : 0.4);
   R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => !e.hidden && !/^(jsay|first|miTab)$/.test(e.id) && !/mi-foh/.test(e.className) && e.offsetHeight > 0) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
 }
 const later1 = () => { lay(); setTimeout(lay, 420); setTimeout(lay, 1100); };
@@ -190,11 +196,11 @@ function draw() {
   const f = $('factsHint'); if (f && N) f.textContent = N.fresh ? 'live' : N.asOf ? 'as of ' + N.asOf.replace(/,.*$/, '') : '';
 }
 const refresh = () => read().then(draw);
-addEventListener('jarvis:hello', () => draw()); import('./jarvis-hello.js?v=1').catch(() => { /* the plain line stays */ });
+import('./jarvis-edge.js?v=1').catch(() => { /* the page works without them */ }); addEventListener('jarvis:hello', () => draw()); import('./jarvis-hello.js?v=1').catch(() => { /* the plain line stays */ });
 
 /* what the answer card says about itself moves the page */
 new MutationObserver(mode).observe(card, { attributes: true, attributeFilter: ['data-empty', 'data-busy'] }); new MutationObserver(mode).observe($('ansa'), { attributes: true, attributeFilter: ['data-wait'] });
-$('ansX').addEventListener('click', () => { if (window.JPAGE) window.JPAGE.hush(); card.dataset.empty = '1'; fly(null); H.setState('idle'); draw(); toTop(); });
+$('ansX').addEventListener('click', () => { if (window.JPAGE) window.JPAGE.hush(); card.dataset.empty = '1'; showOn = false; fly(null); if (room && room.dark) room.dark(); H.setState('idle'); draw(); toTop(); });
 
 /* ------------------------------------------------------------------ Brief me */
 let run = 0, tick = 0;
@@ -231,7 +237,7 @@ async function brief() {
   rest(); H.setState('idle'); P.card('Brief me', b.lines.map((l) => `${l.k}: ${l.cap}`).join('\n'), b.from); draw();
 }
 btn.addEventListener('click', () => { if (btn.getAttribute('aria-pressed') === 'true') { window.JPAGE.hush(); stop(); } else brief(); });
-window.JHOME = { refresh, brief, stop, mission(v) { misOn = !!v; if (v) { $('mon').hidden = true; fly(null); } mode(); later1(); }, work(v) { if (working === !!v) return; working = !!v; awake(); mode(); }, front: show, tap: tapped, renew: () => { scrAt = 0; return walls(); }, get room() { return room; }, get place() { return place; } };
+window.JHOME = { refresh, brief, stop, mission(v) { misOn = !!v; if (v) { $('mon').hidden = true; fly(null); } mode(); later1(); }, work(v) { if (working === !!v) return; working = !!v; awake(); mode(); }, front: show, onScreen, tap: tapped, renew: () => { scrAt = 0; return walls(); }, get room() { return room; }, get place() { return place; } };
 
 /* ------------------------------------------------------------------ the folds, the feeds */
 function toHash() { const id = location.hash.slice(1), box = { settings: 'setBox', alerts: 'setBox', tools: 'toolsBox' }[id]; if (!box) return; $(box).open = true; setTimeout(() => { try { $(id === 'tools' ? 'toolsBox' : id).scrollIntoView({ block: 'start' }); scrollBy(0, -16); } catch (e) { /* stays */ } }, 60); }
