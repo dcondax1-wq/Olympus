@@ -212,20 +212,20 @@
   "cot-am-net": {
    "id": "cot-am-net",
    "first": "2026-12-20",
-   "d": "2026-12-23",
+   "d": "2026-12-30",
    "k": "trading",
    "src": "COT",
-   "t": "Asset managers are net long 72,801 contracts, +1,003 on the week.",
-   "v": "72801"
+   "t": "Asset managers are net long 73,766 contracts, +965 on the week.",
+   "v": "73766"
   },
   "cot-lev-net": {
    "id": "cot-lev-net",
    "first": "2026-12-20",
-   "d": "2026-12-23",
+   "d": "2026-12-30",
    "k": "trading",
    "src": "COT",
-   "t": "Hedge funds (leveraged funds) are net short 9,957 Nasdaq-100 E-mini contracts (-16,523 on the week): more net long than 83% of the last 3 years.",
-   "v": "-9957"
+   "t": "Hedge funds (leveraged funds) are net short 9,491 Nasdaq-100 E-mini contracts (+466 on the week): more net long than 83% of the last 3 years.",
+   "v": "-9491"
   },
   "earn-aapl": {
    "id": "earn-aapl",
@@ -302,11 +302,11 @@
   "fed-minutes": {
    "id": "fed-minutes",
    "first": "2026-12-19",
-   "d": "2026-12-19",
+   "d": "2026-12-30",
    "k": "money",
    "src": "FED SPEAK",
-   "t": "FOMC minutes of the October 27-28, 2026 meeting came out Nov 18, 2026.",
-   "v": "2026-11-18"
+   "t": "FOMC minutes of the December 8-9, 2026 meeting came out Dec 30, 2026.",
+   "v": "2026-12-30"
   },
   "fed-speech-2026-12-15-bowman": {
    "id": "fed-speech-2026-12-15-bowman",
@@ -776,6 +776,15 @@
    "t": "10-year Treasury 5.07%, up 5 basis points on the week.",
    "v": "+5 bp"
   },
+  "ust-10y-2026-12-30": {
+   "id": "ust-10y-2026-12-30",
+   "first": "2026-12-30",
+   "d": "2026-12-30",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "10-year Treasury 5.06%, up 4 basis points on the week.",
+   "v": "+4 bp"
+  },
   "ust-curve-2026-12-18": {
    "id": "ust-curve-2026-12-18",
    "first": "2026-12-19",
@@ -839,6 +848,15 @@
    "t": "Yield curve normal: 10-year minus 2-year is +0.22 points.",
    "v": "+0.22 curve"
   },
+  "ust-curve-2026-12-30": {
+   "id": "ust-curve-2026-12-30",
+   "first": "2026-12-30",
+   "d": "2026-12-30",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "Yield curve normal: 10-year minus 2-year is +0.23 points.",
+   "v": "+0.23 curve"
+  },
   "ust-nq-link": {
    "id": "ust-nq-link",
    "first": "2026-12-19",
@@ -851,11 +869,11 @@
   "ust-ytd-2026": {
    "id": "ust-ytd-2026",
    "first": "2026-12-19",
-   "d": "2026-12-29",
+   "d": "2026-12-30",
    "k": "money",
    "src": "UST YIELDS",
-   "t": "The 10-year has moved +88 basis points since January 2026.",
-   "v": "88"
+   "t": "The 10-year has moved +87 basis points since January 2026.",
+   "v": "87"
   }
  }
 }
