@@ -19,7 +19,7 @@
 <title>My memory · JARVIS</title>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="hs.css?v=7">
-<link rel="stylesheet" href="memory.css?v=1">
+<link rel="stylesheet" href="memory.css?v=2">
 <link rel="stylesheet" href="chrome.css?v=5">
 <script src="chrome.js?v=26" defer></script><!-- the bottom tab bar; the page keeps its own top row -->
 </head>
@@ -45,6 +45,7 @@
       <button type="button" class="hs-btn" id="mmAdd" data-main>Add</button>
     </div>
     <div class="hs-chips" id="mmChips" role="group" aria-label="Show"></div>
+    <section class="mm-about" id="mmAbout" hidden></section>
     <div id="mmList"></div>
     <section class="mm-empty" id="mmEmpty" hidden>
       <h2>Tell JARVIS, in your own words</h2>
@@ -52,6 +53,7 @@
         <li><b>"I promised Dana the menu by Friday"</b><span>It shows here with its day until you tick it.</span></li>
         <li><b>"We decided to raise the price because we were too cheap"</b><span>Ask "why did we decide that" later.</span></li>
         <li><b>"I met Dana, she runs the bakery"</b><span>Ask "who is Dana" before you call her.</span></li>
+        <li><b>"I work 9 to 5, I get paid every other Friday"</b><span>Your plan and your bills follow it from then on.</span></li>
       </ul>
     </section>
     <section class="mm-more" id="mmMore">
@@ -60,6 +62,7 @@
         <div class="mm-note" id="mmNote"></div>
         <div class="mm-acts"><button type="button" class="hs-btn" id="mmCopy">Copy</button><button type="button" class="hs-btn" id="mmObs">Save to Obsidian</button></div>
       </details>
+      <details class="hs-fold" id="mmHush" hidden><summary>What I stay quiet about<small id="mmHushN"></small></summary><div id="mmHushL"></div></details>
       <details class="hs-fold"><summary>Backup<small>A file you keep</small></summary>
         <p class="mm-p">Clearing Safari's website data erases your memory. Keep a copy, or move it to your computer.</p>
         <div class="mm-acts"><button type="button" class="hs-btn" id="mmOut">Download a copy</button><label class="hs-btn mm-file">Bring a copy back<input type="file" id="mmIn" accept="application/json,.json"></label></div>
@@ -85,6 +88,6 @@
   </form>
 </dialog>
 <div class="mm-toast" id="mmToast" role="status" hidden><span id="mmToastT"></span><button type="button" id="mmUndo">Undo</button></div>
-<script type="module" src="memory.js?v=3"></script>
+<script type="module" src="memory.js?v=4"></script>
 </body>
 </html>

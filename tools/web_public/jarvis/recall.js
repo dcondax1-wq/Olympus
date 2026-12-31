@@ -5,6 +5,8 @@
 //   R.match(text) -> bool            is this one for the memory? Call it for EVERY message: another question lets a waiting "yes or no" go
 //   await R.answer(text) -> { text, say, intent: 'm_*', private: true, from, links, pending? } | null        null = not here, the other parts answer
 //   R.all() / R.find(q, n) / R.people() / R.person(name) / R.promises({ open, dir, who }) / R.decisions(q) / R.day(ymd) / R.note(ymd) -> text of the daily note
+//   R.observe(text)            12-30: what he said in passing, kept without a word (learn.js); private things are only asked for when the whole message is about them
+//   12-30: the day (notice-day.js: good morning, good night, tomorrow, the week, push, not now) answers through match/answer too, on a page (or globalThis.JARVIS_DAY, o.day)
 //   R.dueLines(n) -> [{ text, due, late }]       promises for today or late (the briefings may read them aloud; on this phone only)
 //   R.edit(key, patch) / R.drop(key) / R.back(copy)      the page (memory.html): one change, one delete, take it back
 // Reads (this phone): memstore.js 'jarvis.memory.v1', the assistant's facts and notes 'jarvis.assistant.v1', the Planner's notes and finished tasks. Writes: memstore.js, and the
@@ -13,6 +15,9 @@
 
 import { createMemStore, MEM_KEY, understand, dayOf, dayPlus, okDay, dueIn, noDay, keywords, isName, hasSecret } from './memstore.js';
 import { norm, tokens } from './router.js';
+import { createDay } from './notice-day.js?v=1';
+import { learn, keyOf, isTell, homeOf } from './learn.js?v=1';
+import { createThread } from './thread-day.js?v=1';
 
 const ASST = 'jarvis.assistant.v1', PLAN = 'ren.planner.v2', TASKS = 'ren.planner.tasks', WAIT = 180e3;
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), arr = (x) => (Array.isArray(x) ? x : []), str = (v, n) => String(v == null ? '' : v).slice(0, n || 400);
@@ -93,7 +98,10 @@ export function createRecall(o0) {
   const mem = createMemStore({ storage: o.storage, now: nowMs }), rd = (k) => { try { return JSON.parse(store().getItem(k) || 'null'); } catch (_) { return null; } }, wr = (k, v) => { try { store().setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
   const today = () => dayOf(nowMs()), dw = (day) => { const T = today(), [y, m, d] = day.split('-').map(Number), x = new Date(y, m - 1, d, 12); return day === T ? 'today' : day === dayPlus(T, 1) ? 'tomorrow' : day === dayPlus(T, -1) ? 'yesterday' : `${WD[x.getDay()]} ${MO[m - 1]} ${d}${y !== +T.slice(0, 4) && Math.abs(x - nowMs()) > 200 * 864e5 ? ` ${y}` : ''}`; };
   const on = (ms) => dw(dayOf(ms));
-  let wait = null, did = null, noday = null;
+  let wait = null, did = null, noday = null, lastItem = null;
+  const on2 = o.day !== false && (!!o.day || typeof window !== 'undefined' || globalThis.JARVIS_DAY === true), DAY = on2 ? (isObj(o.day) ? o.day : createDay({ storage: o.storage, now: nowMs, get: o.get, world: o.world, prefs: () => mem.prefs() })) : null;
+
+  const TH = DAY ? createThread({ storage: o.storage, now: nowMs, data: () => DAY.data(), town: () => homeOf(mem.list()) }) : null;
 
   /* ---------------------------------------------------------------------------------------------- everything he told, one list, newest first */
   function all() {
@@ -134,7 +142,7 @@ export function createRecall(o0) {
   /* ---------------------------------------------------------------------------------------------- what he hears */
   const reply = (intent, text, x) => ({ intent, text, private: true, from: 'What you told me, on this phone', links: [{ href: LINK(), label: 'My memory' }], ...(x || {}) });
   const LINK = () => { try { return new URL('../renaissance/memory.html', import.meta.url).href; } catch (_) { return PAGE; } };
-  const line = (x) => { const w = x.kind === 'promise' ? when(x) : x.t ? `${/\bdue\b|\bon (?:the|mon|tue|wed|thu|fri|sat|sun)/i.test(x.text) ? 'you told me ' : ''}${on(x.t)}` : ''; return `${cap(toYou(noDay(x))).replace(/[.]$/, '')}${w ? ` (${w})` : ''}`; };
+  const line = (x) => { if (x.src === 'memory' && x.id) lastItem = { at: nowMs(), id: x.id }; const w = x.kind === 'promise' ? when(x) : x.t ? `${/\bdue\b|\bon (?:the|mon|tue|wed|thu|fri|sat|sun)/i.test(x.text) ? 'you told me ' : ''}${on(x.t)}` : ''; return `${cap(toYou(noDay(x))).replace(/[.]$/, '')}${w ? ` (${w})` : ''}`; };
   const list = (l, n) => l.slice(0, n || 5).map((x) => '• ' + line(x)).join('\n') + (l.length > (n || 5) ? `\nand ${l.length - (n || 5)} more on the page.` : '');
   const told = (l, head, n) => (l.length === 1 ? reply('m_said', dot(line(l[0]))) : reply('m_said', `${head}\n${list(l, n)}`, { say: `${head} ${l.slice(0, 3).map((x) => dot(cap(toYou(x.text)))).join(' ')}` }));
   function about(q, soft) {
@@ -197,11 +205,41 @@ export function createRecall(o0) {
   }
 
   const waiting = () => !!wait && nowMs() - wait.at < WAIT;
+  /* ---------------------------------------------------------------------------------------------- 12-30: heard in passing, and what he says about the last thing said */
+  const LEARN_WHY = { health: 'your health', money: 'your money', private: 'your private life', address: 'your address', legal: 'a legal matter' };
+  const offerDay = (say, go, x) => { const r = offer('day', say, async () => { const y = await go(); if (y && y.back) { did = { at: nowMs(), back: y.back, say: y.backSay || 'Taken back.' }; delete y.back; delete y.backSay; } return y; }, x); wait.no = 'Fine, they stay where they are. Good night.'; return r; };
+  /** one learned line into the memory -> { item, old?, known? } | null */
+  function put(x, said, via) {
+    const l = mem.list(), same = l.find((y) => norm(y.text) === norm(x.text)), old = same || l.find((y) => (y.kind === x.kind || y.via) && keyOf(y.text) === x.key), extra = { via, said: said.slice(0, 200), ...(x.who ? { who: x.who } : {}), ...(x.due ? { due: x.due } : {}) };
+    if (same) return { item: same, known: true }; if (old) { const r = mem.update(old.id, { text: x.text, ...extra, due: x.due || null }); return r.ok ? { item: r.item, old: old.text, oldT: old.u || old.t, before: old } : null; }
+    const r = mem.remember(x.text, { kind: x.kind, ...extra }); return r.ok ? { item: r.item, ...(r.replaced ? { old: r.previous } : {}) } : null;
+  }
+  // the whole message only tells something worth keeping: he gets one short word back. A promise or a decision keeps its own yes (tell)
+  const told2 = (t) => { if (!isTell(t)) return null; const m = recallMatch(t); if (m && /^(?:tell|move|drop|kept|save|didit|theydid)$/.test(m.k)) return null; const l = learn(t, nowMs()); return l.length ? l : null; };
+  function heard(t) {
+    const l = told2(t), hush = l.find((x) => x.ask); if (hush) { const r = offer('keep', `That is about ${LEARN_WHY[hush.ask] || 'something private'}. Shall I keep it, on this phone only? "${hush.text}"`, () => { const p = put(hush, t, 'yes'); if (!p) return reply('m_none', 'That was not saved.', { links: [] }); did = { at: nowMs(), back: () => (p.before ? mem.restore([p.before]) : mem.forget(p.item.id)), say: 'Forgotten again.' }; return reply('m_kept', 'Kept, on this phone only.\nSay "undo" now to take it back.', { say: 'Kept, on this phone only.' }); }, { say: `That is private. Shall I keep it, on this phone only? Yes or no?` }); wait.no = 'Good. It is not kept anywhere.'; return r; }
+    const done = l.map((x) => ({ x, p: put(x, t, 'talk') })).filter((y) => y.p); if (!done.length) return reply('m_none', 'This phone has no room left, so it was not saved.', { links: [] }); const news = done.filter((y) => !y.p.known); lastItem = { at: nowMs(), id: done[0].p.item.id };
+    if (!news.length) return reply('m_learned', 'I know. You told me before.', { links: [] });
+    did = { at: nowMs(), back: () => news.forEach((y) => (y.p.before ? mem.restore([y.p.before]) : mem.forget(y.p.item.id))), say: 'Taken back.' }; const c = news.find((y) => y.p.old), f = news[0].x, one = c ? `Noted: ${dot(toYou(c.x.text))} ${cap(on(c.p.oldT || 0))} you told me "${c.p.old}". The new one counts now.` : f.key === 'style' ? (/short/.test(f.text) ? 'Short from now on.' : 'More detail from now on.') : f.key === 'name' ? `${dot(cap(f.text.replace(/^Call me /, '')))} Noted.` : `Noted: ${and(news.map((y) => toYou(y.x.text).replace(/[.]$/, '')))}.${USE[f.key.split(':')[0]] || USE[f.key] ? ' ' + (USE[f.key] || USE[f.key.split(':')[0]]) : ''}`;
+    return reply('m_learned', one, { say: one.replace(/"/g, '') });
+  }
+  const USE = { payday: 'I hold your bills against it from now on.', date: 'I tell you a few days before.', 'work.hours': 'I keep your day clear of it.', goal: 'I will hold you to it, one small step at a time.' };
+  /** something he said on the way to something else: kept when it is plain, never when it is private */
+  function observe(t0) { if (!DAY) return []; const t = plain(t0); if (!t || HIDE.test(t) || dayFor(t) || (waiting() && (YES.test(t) || NO.test(t)))) return []; return learn(t, nowMs()).filter((x) => !x.ask).map((x) => put(x, t, 'talk')).filter((p) => p && !p.known).map((p) => p.item); }
+  // "how do you know that", "that's wrong, it is Marko", "forget that": about the one line he was just told
+  const HOWKNOW = /^(?:how (?:do|did|would) you know(?: (?:that|this|it))?|where (?:did|do) you (?:get|have|know) (?:that|this|it)(?: from)?|who told you(?: that| this)?|when did i (?:say|tell you) (?:that|this))$/i, WRONG = /^(?:no,? |nope,? |wrong,? )?(?:that'?s|that is|it'?s|this is)? ?(?:wrong|not right|not true|incorrect|old|outdated)?[,.;: ]*(?:it'?s|it is|it should be|make it|change it to|the right (?:one|name|answer) is) (?!not\b|fine|ok|good|wrong|true|right\b)(.{2,80})$/i, FORGET = /^(?:please )?(?:forget|delete|erase|drop) (?:that|this|it)(?: again)?$/i;
+  function aboutLast(t0) {
+    const t = plain(t0).replace(/[?!.\s]+$/, ''), L = lastItem && nowMs() - lastItem.at < 5 * 60e3 ? mem.get(lastItem.id) : null; if (!L) return null;
+    if (HOWKNOW.test(t)) return () => reply('m_how', `You told me ${on(L.t)}${L.via === 'talk' ? ', in passing' : ''}${L.said && norm(L.said) !== norm(L.text) ? `: "${L.said}"` : `: "${L.text}"`}.${L.prev && L.prev[0] ? ` Before that it was "${L.prev[0].text}".` : ''}`);
+    if (FORGET.test(t)) return () => { const r = mem.forget(L.id); lastItem = null; if (!r.ok) return reply('m_none', 'That could not be deleted.', { links: [] }); did = { at: nowMs(), back: () => mem.restore(r.removed), say: `Back again: "${L.text}".` }; return reply('m_kept', `Forgotten: "${L.text}".\nSay "undo" now to take it back.`, { say: 'Forgotten.' }); };
+    const m = WRONG.exec(t); if (!m || !/\b(?:wrong|not right|not true|incorrect|old|outdated|should be|change it|make it|right (?:one|name|answer))\b|^no\b|^nope\b/i.test(t)) return null; const v = end(m[1]), text = L.who && L.text.includes(L.who) && v.split(' ').length <= 3 ? L.text.split(L.who).join(cap(v)) : L.text.replace(/^(.*?\b(?:is|are|was|costs?|lives? in|works? (?:at|for)|paid(?: on| every)?|on|at)\b) (?!.*\b(?:is|are|was|costs?)\b).+$/i, `$1 ${v}`);
+    if (norm(text) === norm(L.text)) return null; return () => { const r = mem.update(L.id, { text, ...(L.who && L.text.includes(L.who) && v.split(' ').length <= 3 ? { who: cap(v) } : {}), said: plain(t0).slice(0, 200) }); if (!r.ok) return reply('m_none', 'That could not be saved.', { links: [] }); did = { at: nowMs(), back: () => mem.restore([r.before]), say: 'Back to how it was.' }; return reply('m_kept', `Corrected: ${dot(cap(toYou(text)))}\nSay "undo" now to take it back.`, { say: `Corrected. ${dot(cap(toYou(text)))}` }); };
+  }
   // right after "Kept. By when?": "Friday", "by the 5th", "tomorrow"
   const dayFor = (t) => { if (!noday || nowMs() - noday.at > WAIT) return null; const s = t.replace(/[?!.,]+$/, '').replace(/^(?:by|on|maybe|say|um|make it|let'?s say|before) /i, ''), d = dueIn(/^the \d/.test(s) ? 'by ' + s : s, nowMs()); return d && s.replace(/^the /, '').length <= d.words.replace(/^by the /, '').length + 1 ? d : null; };
   function match(t0) {
-    const t = plain(t0); if (waiting() && (YES.test(t) || NO.test(t))) return true;
-    if (did && nowMs() - did.at < WAIT && /^\W*(?:undo|undo that|take (?:it|that) back)\W*$/i.test(t)) return true; if (dayFor(t)) return true; wait = null; did = null; noday = null; const m = recallMatch(t);
+    const t = plain(t0); if (TH) TH.hear(t); if (waiting() && (YES.test(t) || NO.test(t))) return true;
+    if (did && nowMs() - did.at < WAIT && /^\W*(?:undo|undo that|take (?:it|that) back)\W*$/i.test(t)) return true; if (dayFor(t)) return true; wait = null; did = null; noday = null; if (DAY && (aboutLast(t) || TH.match(t) || DAY.match(t) || told2(t))) return true; const m = recallMatch(t);
     if (!m) return false; if (m.k === 'who') return !!person(m.q) || (/^who\b/i.test(t.replace(LEAD, '')) && !DASH.test(m.q) && !!(factOf(t) || {}).who); if (m.k === 'about' && DASH.test(m.q) && !/\bi (?:ever )?(?:said|say|told|tell|mention)/i.test(t)) return find(m.q, 1).length > 0; if (m.k === 'whodoes') return !!whoDoes(t); if (m.k === 'promto') return !!person(m.q) || /^did i promise/i.test(t.replace(LEAD, ''));
     if (m.k === 'decided' || m.k === 'why') return decisions(m.q).length > 0; if (m.k === 'move') return !!dueIn(' by ' + m.to.replace(/^(?:by|on) /i, ''), nowMs()) && promises({ dir: 'out' }).length > 0; if (m.k === 'drop') return aboutAll(m.q).length > 0; if (/^(?:whoprom|name)$/.test(m.k)) return !!person(m.q); if (m.k === 'fact') return !!factOf(t); if (m.k === 'paid') return owed(m.q).length > 0; if (m.k === 'promwho') return find(m.q, 8).some((h) => h.item.kind === 'promise'); if (m.k === 'whyso') return whySo(m.q).length > 0; if (m.k === 'didit' || m.k === 'theydid') return doneBy(m).length > 0; if (m.k === 'when') return find(m.q, 1).length > 0; return true;
   }
@@ -220,11 +258,12 @@ export function createRecall(o0) {
   const whoDoes = (t) => { const q = plain(t).replace(LEAD, '').replace(/^who /i, ''), n = keywords(q).length, h = find(q, 3).filter((x) => x.item.who && x.score >= (n > 1 ? 0.85 : 0.95) && n > 0); return h[0] || null; };
   async function answer(t0) {
     const t = plain(t0);
-    if (waiting() && NO.test(t)) { wait = null; return reply('m_no', 'Okay, not kept. Nothing changed.', { links: [] }); }
+    if (waiting() && NO.test(t)) { const w = wait; wait = null; return reply('m_no', w.no || 'Okay, not kept. Nothing changed.', { links: [] }); }
     if (waiting() && YES.test(t)) { const w = wait; wait = null; return w.go(); }
     if (did && nowMs() - did.at < WAIT && /^\W*(?:undo|undo that|take (?:it|that) back)\W*$/i.test(t)) { const x = did; did = null; x.back(); return reply('m_undo', x.say); }
     { const d = dayFor(t); if (d) { const id = noday.id, r = mem.update(id, { due: d.day }); noday = null; if (!r.ok) return reply('m_none', 'That could not be saved.', { links: [] }); did = { at: nowMs(), back: () => mem.restore([r.before]), say: 'The day is off again.' }; return reply('m_kept', `Due ${dw(d.day)}. It shows in your promises.`); } }
-    if (!match(t)) return null; const m = recallMatch(t), T = today(); let l;
+    if (!match(t)) return null; if (DAY) { const a = aboutLast(t); if (a) return a(); if (TH.match(t)) { const r = await TH.answer(t, { offer: (s, go, x) => { const y = offerDay(s, go, x); wait.no = 'Okay, not added.'; return y; } }); if (r) return r; } if (DAY.match(t)) { const wait0 = TH.open(); const r = await DAY.answer(t, { offer: offerDay }); if (r && r.intent === 'day_tomorrow') TH.planned(dayPlus(today(), 1)); if (r && r.intent === 'day_tomorrow' && TH.open(dayPlus(today(), 1))) return { ...r, text: `${r.text}\n${wait0}`, say: `${r.say} ${wait0}` }; if (r) return r; } if (told2(t)) return heard(t); }
+    const m = recallMatch(t), T = today(); let l; if (!m) return null;
     switch (m.k) {
       case 'tell': return tell(m); case 'move': return move(m); case 'drop': return dropAll(m.q); case 'kept': return kept(m.q);
       case 'about': return about(m.q); case 'who': case 'name': { const p = person(m.q); return p ? who(p) : reply('m_who', dot(line(factOf(t)))); }
@@ -258,7 +297,7 @@ export function createRecall(o0) {
   }
   function drop(key) { const [k, id] = String(key).split(':'); if (k === 'mem') { const r = mem.forget(id); return r.ok ? { ok: true, before: { key, item: r.removed[0] } } : { ok: false, reason: r.reason || 'gone' }; } if (k === 'pnote') return { ok: false, reason: 'planner' }; const A = rd(ASST), f = k === 'fact' ? 'facts' : 'notes', x = isObj(A) && arr(A[f]).find((y) => isObj(y) && y.id === id); if (!x) return { ok: false, reason: 'gone' }; A[f] = A[f].filter((y) => y !== x); return wr(ASST, A) ? { ok: true, before: { key, item: x } } : { ok: false, reason: 'full' }; }
   function back(b) { if (!isObj(b) || !b.item) return false; const [k] = String(b.key).split(':'); if (k === 'mem') return mem.restore([b.item]) > 0; if (b.made) mem.forget(b.made); const A = rd(ASST) || { v: 1 }, f = k === 'fact' ? 'facts' : 'notes'; A[f] = arr(A[f]).concat(b.item); return wr(ASST, A); }
-  return { match, answer, all, find, people, person, promises, decisions, day, note, dueLines, edit, drop, back, mem, dw, get pending() { return waiting() ? { kind: wait.kind } : null; } };
+  return { match, answer, observe, get theDay() { return DAY; }, all, find, people, person, promises, decisions, day, note, dueLines, edit, drop, back, mem, dw, get pending() { return waiting() ? { kind: wait.kind } : null; } };
 }
 export { MEM_KEY, toYou as mirror, tokens, isName };
 export default createRecall;
