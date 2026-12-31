@@ -71,6 +71,8 @@ function mount(cv, opts = {}) {
   let list = [], chips = [], scrs = [], front = null, visual = null, vkey = '', state = 'idle', reading = null, lvl = 0, core = null, dead = false, pad = { top: 62, bottom: 300 }, cw = 0, ch = 0, wide = wideNow(), base = 0, hudB = 0, room4 = 300;
   let raf = 0, last = 0, on = false, want = true, frames = 0, em = 16, t0 = 0, drawT = 1, now = 0;
   let veil = 1, veil0 = 1, suit = null;      // the suit-up scene: how much of the real reactor is there (1 = all of it)
+  const M = { depth: 0, speed: 1, warn: 0 }, MT = { ...M }; let quiet = false;      // his core's mood: the colour of its light, how fast its sky runs. Never its size, never its shape. quiet = the calm view
+  const hue = () => { const c = [112, 44, 230], to = M.depth > 0 ? [158, 74, 255] : [52, 22, 138], k = Math.abs(M.depth); return c.map((v, i) => Math.round(lerp(lerp(v, to[i], k), [214, 34, 96][i], M.warn * .8))).join(); };
   let boot = 1; try { if (!STILL && !sessionStorage.getItem('rx.woke')) { boot = 0; sessionStorage.setItem('rx.woke', '1'); } } catch (_) { /* private mode */ }
   const S = { x: 0, y: 0, d: 0, o: 1, p: 0, f: 1, c: 1 }, T = { ...S }, lit = () => !!holo && holo.cards.length > 0;      // the core's place and width, the circle's light, the pane's, the floor's
 
@@ -88,7 +90,7 @@ function mount(cv, opts = {}) {
     cw = cv.clientWidth || innerWidth; ch = cv.clientHeight || innerHeight; const m = jm(), hud = D.getElementById('rxHud'), hb = hud ? hud.offsetTop + hud.offsetHeight : 0; R.toggleAttribute('data-open', open); if (hb) hudB = hb;
     const top = Math.max(pad.top, wide ? 0 : hudB) + 6, bot = Math.max(top + 160, ch - (m === 'home' || m === 'think' || m === 'mission' ? pad.bottom : 300) - 6), z = bot - top; if (m === 'home') room4 = z;
     // October 7: the reactor fills the phone, the parts stand left and right of it
-    const home = wide ? cl(Math.min(z * .94, cw * .4), 260, 640) : cl(Math.min(z * .86, cw * .75), 130, 460); if (!base || Math.abs(home - base) > base * .12) { base = Math.round(home); coreBox.style.width = coreBox.style.height = base + 'px'; coreBox.style.margin = `${-base / 2}px 0 0 ${-base / 2}px`; }
+    const home = wide ? cl(Math.min(z * .94, cw * .4), 260, 640) : cl(Math.min(z * .86, cw * .75), 130, 460); if (!base || (!quiet && Math.abs(home - base) > base * .12)) { base = Math.round(home); coreBox.style.width = coreBox.style.height = base + 'px'; coreBox.style.margin = `${-base / 2}px 0 0 ${-base / 2}px`; }
     T.x = cw / 2; T.o = 1; T.p = 0; T.f = 1; T.c = state === 'listen' || state === 'speak' ? 0 : 1; const st = m !== 'think' && m !== 'home' && (front || free) && H1 && lit();
     if (st && wide) { T.y = m === 'show' ? pad.top + 96 : pad.top + (ch * .42 - pad.top) / 2; T.d = m === 'show' ? 210 : Math.min(home * .8, ch * .36); T.o = 0; T.p = .6; T.f = .6; }
     else if (st && cw > ch) { T.x = cw - Math.max(44, (cw - 620) / 4); T.y = ch - 40; T.d = Math.min(76, (cw - 600) / 2 - 20); if (T.d < 44) { T.x = cw * .5; T.y = 26; T.d = 44; } T.o = 0; T.p = .6; T.f = .1; }
@@ -96,6 +98,7 @@ function mount(cv, opts = {}) {
     else if ((m === 'answer' || m === 'mon' || m === 'mission') && !(wide && m === 'mission')) { const h = ch * (m === 'mission' ? .345 : .4) - pad.top; T.y = pad.top + h * .5; T.d = Math.min(home, h * 1.05); T.o = 0; T.f = .5; }
     else if (m === 'think') { const a = pad.top, b = ch * .6; T.y = (a + b) / 2; T.d = wide ? Math.min(cw * .92, (b - a) * .96, home * 1.12) : Math.min(cw * .84, (b - a) * .80, home * 1.08); T.o = .85; }
     else { T.y = (top + bot) / 2; T.d = home * (state === 'listen' ? 1.05 : 1); }
+    if (quiet && m === 'home') { const side = cw > ch && ch < 600; T.x = side ? cw * .27 : cw / 2; T.y = side ? ch / 2 : cw > ch ? ch * .36 : ch * .40; T.d = side ? Math.min(ch * .74, cw * .4) : cw > ch ? Math.min(ch * .52, cw * .5) : Math.min(cw * .74, ch * .46); T.c = 0; const want = Math.round(cl(T.d, 130, 640)); if (Math.abs(want - base) > base * .12) { base = want; coreBox.style.width = coreBox.style.height = base + 'px'; coreBox.style.margin = `${-base / 2}px 0 0 ${-base / 2}px`; }; }
     if (!S.d) Object.assign(S, T);
   }
   const ring = () => ({ x: Math.min(cw / 2 - 33, S.d * .69), y: Math.min(S.d * .69, room4 / 2 - (innerHeight <= 660 ? 24 : 34), jm() === 'think' && !wide ? (ch * .6 - pad.top) / 2 - 48 : 1e4) });       // a chip with its word is 62 px high: it never touches the boxes above or his line below
@@ -106,8 +109,8 @@ function mount(cv, opts = {}) {
     const k = Math.min(1.5, K), W = Math.round(cw * k), H = Math.round(ch * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, cw, ch); g.globalCompositeOperation = 'lighter';
     const R0 = wide ? Math.min(S.d * .56, cw * .27) : Math.min(S.d * .735, cw * .485), old = S.y + S.d * .30, live = !!sky && !sky.lost, hy = live ? old : S.y + R0 * .92, fl = S.f * boot;
-    const hot = state === 'think' ? 1.3 : state === 'listen' || state === 'speak' ? 1.1 + lvl * .5 : 1; gl(S.x, S.y, Math.max(S.d * 1.9, cw * .5), '104,56,150', .17 * boot); gl(cw * .16, ch * .06, S.d * 1.1, '84,44,134', .12 * boot); gl(cw * .9, ch * .8, S.d * 1.1, '84,44,134', .10 * boot); gl(S.x, S.y, S.d * .98, '112,44,230', .20 * hot * boot);
-    if (sky && t - skyT !== 0) { const dt = cl(t - skyT, 0, .1); skyT = t; sky.draw({ w: cw, h: ch, x: S.x, y: S.y, r: R0, hy: S.y + R0 * (wide ? .94 : .9), t: STILL ? 40 : t, dt: STILL ? 0 : dt, lvl, fade: S.o > .02 || jm() === 'home' ? boot * (.35 + .65 * S.o) : .12, floor: fl, state }); } else if (sky && STILL) sky.draw({ w: cw, h: ch, x: S.x, y: S.y, r: R0, hy: S.y + R0 * (wide ? .94 : .9), t: 40, dt: 0, lvl: 0, fade: .35 + .65 * S.o, floor: fl, state });
+    const hot = state === 'think' ? 1.3 : state === 'listen' || state === 'speak' ? 1.1 + lvl * .5 : 1; gl(S.x, S.y, Math.max(S.d * 1.9, cw * .5), '104,56,150', .17 * boot); gl(cw * .16, ch * .06, S.d * 1.1, '84,44,134', .12 * boot); gl(cw * .9, ch * .8, S.d * 1.1, '84,44,134', .10 * boot); gl(S.x, S.y, S.d * .98, hue(), (.20 + .10 * M.depth + .10 * M.warn) * hot * boot);
+    if (sky && t - skyT !== 0) { const dt = cl(t - skyT, 0, .1); skyT = t; sky.draw({ w: cw, h: ch, x: S.x, y: S.y, r: R0, hy: S.y + R0 * (wide ? .94 : .9), t: STILL ? 40 : t, dt: STILL ? 0 : dt * M.speed, lvl, fade: S.o > .02 || jm() === 'home' ? boot * (.35 + .65 * S.o) * (1 + .22 * M.depth) : .12, floor: fl * (1 + .3 * M.depth), state }); } else if (sky && STILL) sky.draw({ w: cw, h: ch, x: S.x, y: S.y, r: R0, hy: S.y + R0 * (wide ? .94 : .9), t: 40, dt: 0, lvl: 0, fade: .35 + .65 * S.o, floor: fl, state });
     if (!live) wires(R0, state === 'listen' ? '255,77,109' : state === 'think' ? '107,148,255' : '192,70,250', .6 * boot * (.2 + .8 * S.o));
     if (wide && S.o > .05) { g.fillStyle = `rgba(169,92,255,${(.55 * S.o * boot).toFixed(3)})`; for (let i = -16; i < 16; i++) { g.beginPath(); g.arc(S.x + (i + .5) * S.d * .021, S.y + S.d * .505, S.d * .0055, 0, TAU); g.fill(); } }
     if (!live && fl > .02) {                                                   // the neon floor, running slowly toward him
@@ -162,15 +165,15 @@ function mount(cv, opts = {}) {
   /* ---------------------------------------------------------------- one step, one frame */
   function step(dt) {
     aim(); const f = 1 - Math.exp(-dt * 7.5); for (const k in S) S[k] = Math.abs(T[k] - S[k]) < .002 ? T[k] : lerp(S[k], T[k], f); boot = Math.min(1, boot + dt / 1.1); lvl *= Math.exp(-dt * 3.2); raw *= Math.exp(-dt * 11); env += (raw - env) * (1 - Math.exp(-dt * (raw > env ? 26 : 7))); vz += ((state === 'listen' || state === 'speak' ? 1 : 0) - vz) * (1 - Math.exp(-dt * 7)); histT += dt; if (vz > .01 && histT > .034) { histT = 0; hist.copyWithin(1, 0); hist[0] = env; } if (front) drawT = Math.min(1, drawT + dt / .75);
-    if (core && (state === 'listen' || state === 'speak')) core.setLevel(lvl);
+    if (core && (state === 'listen' || state === 'speak')) core.setLevel(lvl); const e = 1 - Math.exp(-dt * .9); for (const k in M) M[k] += (MT[k] - M[k]) * e;
   }
   function draw() {
     if (!cw) aim(); ground(now); circle(); const b = out(boot * 1.15); coreBox.style.transform = `translate3d(${S.x.toFixed(1)}px,${S.y.toFixed(1)}px,0) scale(${(S.d / base * (.55 + .45 * b) * (1 + .075 * env * vz)).toFixed(4)})`; coreBox.classList.toggle('mini', S.d < 230 && !!core && core.stats().three === 'on'); if (holo && lit()) holo.src({ x: S.x, y: S.y }); coreBox.style.opacity = (b * veil).toFixed(3); if (veil !== veil0) { veil0 = veil; const o = veil < 1 ? veil.toFixed(3) : ''; for (const e of [cv, sky && sky.canvas]) if (e) { if (o) { e.style.setProperty('transition', 'none', 'important'); e.style.setProperty('opacity', o, 'important'); } else { e.style.removeProperty('opacity'); e.style.removeProperty('transition'); } } walls.style.opacity = o; }
     frames += 1; if (!t0) { t0 = 1; setTimeout(() => { if (opts.onReady && !dead) opts.onReady(); }, 0); }
   }
   const busy = () => state !== 'idle' || !!suit || !!out1 || vz > .02 || boot < 1 || (front && drawT < 1) || Object.keys(S).some((k) => Math.abs(T[k] - S[k]) > .4 * ('opfc'.includes(k) ? .02 : 1));
-  const loop = (n) => { if (!on) return; raf = requestAnimationFrame(loop); const ms = n - last; if (ms < 12 || (!busy() && ms < 31)) return; last = n; const dt = cl(ms / 1000, 0, .05); now += dt; em += (ms - em) * .05; if (sky && !HOLD) { slow = busy() && em > 21 ? slow + ms : Math.max(0, slow - ms * .5); if (slow > 1500 && sky.level > 1) { sky.quality(sky.level - 1); slow = 0; } } step(dt); draw(); };
-  const settle = () => { if (dead) return; boot = 1; aim(); Object.assign(S, T); drawT = 1; draw(); }; let wait = 0; const later = () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(() => { if (STILL || !on) settle(); }); };
+  const loop = (n) => { if (!on) return; raf = requestAnimationFrame(loop); const ms = n - last; if (ms < 12 || (!busy() && ms < (quiet ? 47 : 31))) return; last = n; const dt = cl(ms / 1000, 0, .05); now += dt; em += (ms - em) * .05; if (sky && !HOLD) { slow = busy() && em > 21 ? slow + ms : Math.max(0, slow - ms * .5); if (slow > 1500 && sky.level > 1) { sky.quality(sky.level - 1); slow = 0; } } step(dt); draw(); };
+  const settle = () => { if (dead) return; boot = 1; aim(); Object.assign(S, T); Object.assign(M, MT); drawT = 1; draw(); }; let wait = 0; const later = () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(() => { if (STILL || !on) settle(); }); };
   const go = () => { if (on || dead || STILL || !want || D.hidden) return; on = true; last = performance.now(); raf = requestAnimationFrame(loop); if (core && core.hold) core.hold(false); if (pcs) pcs.rest(false); }, halt = () => { on = false; if (pcs && !STILL) pcs.rest(true); cancelAnimationFrame(raf); raf = 0; if (core && core.hold) core.hold(true); };
   const vis = () => (D.hidden ? halt() : go()), size = () => { const w = wideNow(); if (w !== wide) { wide = w; base = 0; } tell(); aim(); hang(); stage(); later(); };
   D.addEventListener('visibilitychange', vis); addEventListener('resize', size); const ro = window.ResizeObserver ? new ResizeObserver(size) : null; if (ro) ro.observe(cv);
@@ -190,6 +193,10 @@ function mount(cv, opts = {}) {
     async suitUp(x = {}) { if (STILL || dead || suit) return false; const m = await import('./jarvis-suit.js?v=1').catch(() => null); if (!m || dead || suit || D.hidden) return false; want = true; go(); veil = 0;
       return new Promise((ok) => { suit = m.playSuit(view, { at: () => ({ x: S.x, y: S.y, d: S.d }), onLock: x.onLock, onLight(k) { if (k > 0 && veil === 0 && x.onLight) x.onLight(); veil = k; }, onEnd() { suit = null; veil = 1; ok(true); } }); }); },
     get suit() { return suit; },
+    /** what the core answers to, slowly and never as a beat: depth -1..1 (money, the hour), speed .4..1.6, warn 0..1 */
+    mood(m) { for (const [k, a, b] of [['depth', -1, 1], ['speed', .4, 1.6], ['warn', 0, 1]]) if (m && Number.isFinite(m[k])) MT[k] = cl(m[k], a, b); if (STILL || !on) later(); return { ...MT }; }, get feels() { return { ...M }; },
+    /** the calm view (jarvis-scenes.js): the core has the screen, about twenty pictures a second */
+    calm(v) { quiet = !!v; aim(); if (STILL || !on) later(); },
     get holo() { return holo; }, get words() { return H1 ? H1.words : null; }, get open() { return open; }, unfold,
     /** a hologram with no part behind it (jarvis:show): the page calls this, then gives the place 'show' or 'answer' */
     light(v, beside) { if (!holo || !holo.can(v)) return false; free = true; aim(); holo.el.style.visibility = ''; holo.place(stand(), { x: S.x, y: S.y }); drawT = STILL ? 1 : 0; return beside && lit() ? holo.beside(v) : holo.show(v); }, dark() { free = false; if (holo) holo.drop(); aim(); if (STILL || !on) later(); },

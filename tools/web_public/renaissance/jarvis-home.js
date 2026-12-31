@@ -16,6 +16,7 @@
 import { dataOf } from '../jarvis/hud.js?v=11';
 import { hourly, hourOf, timeOf } from './jarvis-log.js?v=2';
 import './jarvis-thread.js?v=4';
+import './jarvis-scenes.js?v=1';
 import { choose, part, first, why } from './jarvis-picture.js?v=1';
 import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=10';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');
@@ -152,7 +153,7 @@ const film = () => R.classList.contains('oly-intro-on') || R.classList.contains(
 function run1() { if (!room) return; try { if (D.hidden || film() || nap || R.classList.contains('talks-on') || (deskIn && H.state === 'idle')) room.stop(); else room.start(); } catch (e) { /* its own business */ } }
 /* nobody touched it for a while: the room stands still, the phone stays cool */
 let nap = false, napT = 0; const REST = 75e3;
-function awake() { clearTimeout(napT); napT = setTimeout(() => { if (H.state !== 'idle' || H.talk || working) { awake(); return; } nap = true; run1(); }, REST); if (nap) { nap = false; run1(); } }
+function awake() { clearTimeout(napT); napT = setTimeout(() => { if (H.state !== 'idle' || H.talk || working || (R.dataset.calm && R.dataset.calm !== 'night')) { awake(); return; } nap = true; run1(); }, REST); if (nap) { nap = false; run1(); } }
 for (const k of ['pointerdown', 'keydown', 'scroll', 'jarvis:ask']) addEventListener(k, awake, { passive: true }); awake();
 function lost(x) { view.dataset.on = x ? '0' : '1'; host.dataset.gl = x ? '0' : '1'; lay(); }
 function mount() {
