@@ -24,6 +24,7 @@ html[data-jt="1"] #jsay,html[data-jt="1"] #first,html[data-jt="1"] #jcap,html[da
 .jlt-you{margin:0;font:400 17px/1.4 var(--hs-font);color:#C9BFE3;max-height:2.8em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;overflow-wrap:anywhere}.jlt-you:empty{display:none}
 .jlt-me{margin:0;font:600 26px/1.2 var(--hs-disp);letter-spacing:-.015em;color:#FFF;max-height:4.8em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-wrap:pretty;overflow-wrap:anywhere}.jlt-me:empty{display:none}
 .jlt-me[data-cut="1"]{color:#A298BE}html:is([data-jm="answer"],[data-jm="mon"]) .jlt-you{display:none}html:is([data-jm="answer"],[data-jm="mon"]) .jlt-me{font:500 18px/1.35 var(--hs-font);max-height:2.7em;letter-spacing:0}
+html:has(.jlt-ram) :is(.jlt-you,.jlt-me){display:none}
 .jlt-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 [data-hs="jarvis"] .hs .jlt-row button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:64px;padding:8px 2px;border-radius:20px;background:rgba(20,10,40,.86);box-shadow:inset 0 0 0 1px rgba(169,92,255,.26);color:#F1EDFB;font:500 17px/1.1 var(--hs-font);text-align:center;white-space:nowrap}
 [data-hs="jarvis"] .hs .jlt-row button[aria-pressed="true"]{background:var(--hs-acc);color:#14041F}[data-hs="jarvis"] .hs .jlt-row button:active{background:rgba(59,20,130,.95)}[data-hs="jarvis"] .hs .jlt-row button[aria-pressed="true"]:active{background:var(--hs-ink)}
