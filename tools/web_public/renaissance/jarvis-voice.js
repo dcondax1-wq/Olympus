@@ -13,6 +13,7 @@ import { voiceCommand, isIOS } from '../jarvis/voice-mode.js';
 import { createMic, pickDevice } from '../jarvis/voice-engines.js';
 import { createHouse } from '../jarvis/anywhere-house.js?v=1';
 import * as DO from '../jarvis/anywhere-do.js?v=1';
+import { wants as rambles, ends, sort, told, keeper, keepIt, card as heapCard } from '../jarvis/ramble.js?v=1';
 const D = document, $ = (id) => D.getElementById(id), mic = $('mic'), hint = $('vhint'), field = $('q'), answer = $('ansa'), H = () => window.__jhud;
 const el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
 const tell = (name, detail) => dispatchEvent(new CustomEvent('jarvis:' + name, { detail })), SR = window.SpeechRecognition || window.webkitSpeechRecognition, IOS = isIOS(navigator.userAgent, navigator.maxTouchPoints);
@@ -26,8 +27,9 @@ D.head.append(el('style', '', `
 #mic{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .vmeter{position:absolute;left:20px;right:20px;bottom:5px;height:2px;border-radius:1px;background:linear-gradient(90deg,#8F96A8,#F4F6FA);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}.vmeter[hidden]{display:none}
 .vload{font-variant-numeric:tabular-nums}
-.vdict{margin:0 var(--hs-gut);padding:14px 16px 6px;border-radius:16px;background:#080610;box-shadow:inset 0 0 0 1px var(--hs-line);pointer-events:auto}.vdict[hidden]{display:none}.vdict label{font:600 15px/1.2 var(--hs-font);color:var(--hs-ink2)}
-.vdict textarea{display:block;width:100%;min-height:104px;max-height:34vh;margin-top:6px;padding:0;border:0;outline:0;resize:none;background:none;color:#FFF;font:500 18px/1.45 var(--hs-font)}.vdict i{display:block;min-height:1.4em;font:500 17px/1.4 var(--hs-font);font-style:normal;color:#8E93A8}`));
+.vdict{margin:0 var(--hs-gut);padding:14px 16px 6px;border-radius:16px;background:#080610;box-shadow:inset 0 0 0 1px var(--hs-line);pointer-events:auto}.vdict[hidden]{display:none}.vdict label{font:600 17px/1.2 var(--hs-font);color:var(--hs-ink2)}
+.vdict textarea{display:block;width:100%;min-height:104px;max-height:34vh;margin-top:6px;padding:0;border:0;outline:0;resize:none;background:none;color:#FFF;font:500 18px/1.45 var(--hs-font)}.vdict i{display:block;min-height:1.4em;font:500 17px/1.4 var(--hs-font);font-style:normal;color:#8E93A8}
+@media(max-width:899px){html:has(.vdict) :is(#jsay,#first,#pick,.jlt-in){display:none!important}}`));
 
 /* ------------------------------------------------------------------ his voice */
 const now = el('p'), hold = btn('Pause', () => { const h = V.current(); if (!h) return; if (h.paused()) h.resume(); else h.pause(); }), bar = el('div', 'jvo');
@@ -87,12 +89,12 @@ export function deaf() { const r = rec; rec = null; dark(); if (!r) return false
 export function listen(o) {
   const x = o || {}; deaf(); hush(); if (!SR) { note('Voice needs the phone\'s own dictation (Safari on the iPhone, Chrome or Edge on a computer). Type your question instead.'); return null; }
   if (V.isOn()) V.unlock(); const me = { long: !!x.long, sr: null, sure: '', heard: '', done: false, quiet: 0, finish: () => {} }; rec = me; note('');
-  const take = () => { if (rec !== me) return; rec = null; dark(); face(false); const t = DO.fix(me.heard, learned()); if (t && !x.long) { field.value = ''; if (!command(t)) ask(t); } };
+  const take = () => { if (rec !== me) return; rec = null; dark(); face(false); const t = DO.fix(me.heard, learned()); if (x.long) x.long(me.heard, '', 'end'); else if (t) { field.value = ''; if (!command(t)) ask(t); } };
   const start = () => {
     const r = me.sr = new SR(); r.lang = navigator.language && /^[a-z]{2}-/i.test(navigator.language) ? navigator.language : 'en-US'; r.interimResults = true; r.continuous = !!(x.held || x.long); r.maxAlternatives = 1; const before = me.sure;
     r.onresult = (e) => {
       if (rec !== me || me.sr !== r) return; let sure = '', maybe = ''; for (let i = 0; i < e.results.length; i++) { const t = e.results[i][0].transcript.trim(); if (e.results[i].isFinal) sure += t + ' '; else maybe += t + ' '; }
-      me.sure = (before + ' ' + sure).replace(/\s+/g, ' ').trim(); maybe = maybe.replace(/\s+/g, ' ').trim(); me.heard = (me.sure + ' ' + maybe).trim().slice(0, x.long ? 8000 : 400); me.quiet = 0; if (H() && meter.hidden) H().hear();
+      me.sure = (before + ' ' + sure).replace(/\s+/g, ' ').trim(); maybe = maybe.replace(/\s+/g, ' ').trim(); me.heard = (me.sure + ' ' + maybe).trim().slice(0, x.long ? 60000 : 400); me.quiet = 0; if (H() && meter.hidden) H().hear();
       if (x.long) { x.long(me.sure, maybe); return; } field.value = me.heard; words(me.sure, maybe); if (sure && !maybe && !x.held) take(), stopIt(r);
     };
     r.onspeechstart = () => { if (H() && meter.hidden) H().hear(); };
@@ -118,25 +120,38 @@ mic.addEventListener('click', () => { if (skip) { skip = false; return; } if (ot
 /* the space bar is the microphone only when no field, button or window wants it */
 let key = false; const free = () => { const a = D.activeElement; return (!a || a === D.body || a === D.documentElement) && !D.querySelector('dialog[open]') && !other(); };
 addEventListener('keydown', (e) => { if (e.code === 'Escape' && rec) { deaf(); field.value = ''; note(''); return; } if (e.code !== 'Space' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.defaultPrevented || !free()) return; e.preventDefault(); if (e.repeat || key || rec) return; key = true; held = listen({ held: true }); });
-addEventListener('keyup', (e) => { if (e.code === 'Space' && key) { key = false; letGo(); } }); addEventListener('blur', () => { key = false; letGo(); }); D.addEventListener('visibilitychange', () => { if (D.hidden && rec) deaf(); });
+addEventListener('keyup', (e) => { if (e.code === 'Space' && key) { key = false; letGo(); } }); addEventListener('blur', () => { key = false; letGo(); }); D.addEventListener('visibilitychange', () => { if (D.hidden && rec) { if (rec.long && paper) paper.rest(); else deaf(); } });
 /* a misheard name: touch the words, correct them in the field, send. Only what stands there is asked */
 const fix = () => { if (!rec || rec.long) return; const t = rec.heard; deaf(); field.value = t; note(t ? 'Correct it, then send.' : ''); }; field.addEventListener('pointerdown', fix); field.addEventListener('focus', fix); $('jline').addEventListener('click', () => { if (rec) { fix(); field.focus(); } });
 $('ask').addEventListener('submit', (e) => { const t = field.value.trim(); if (!t || (window.JASK && window.JASK.pics && window.JASK.pics.length) || !command(t)) return; e.preventDefault(); e.stopImmediatePropagation(); field.value = ''; }, true);
 
 /* ------------------------------------------------------------------ dictation */
-let paper = null;
-function dictate(what) {
-  if (paper) paper.box.remove(); const box = el('section', 'vdict'), name = what || 'note', label = el('label', '', name[0].toUpperCase() + name.slice(1)), page = el('textarea'), soft = el('i'), row = el('div', 'jvo'); let kept = '', on = false;
-  page.id = 'vdict'; label.htmlFor = 'vdict'; page.setAttribute('autocapitalize', 'sentences'); page.placeholder = 'Talk. Every pause is fine.'; soft.setAttribute('aria-live', 'off');
-  const go = btn('Pause', () => { if (on) rest(); else run(); }), close = () => { rest(); box.remove(); paper = null; dispatchEvent(new Event('resize')); };
-  const rest = () => { on = false; deaf(); soft.textContent = ''; go.textContent = 'Go on talking'; };
+let paper = null, heap = null; const store = keeper();
+/** free = the ramble: every pause starts a new line, "that's all" or Sort it turns the lines into a note, tasks and message drafts (../jarvis/ramble.js) */
+function dictate(what, free) {
+  if (paper) paper.close(); if (heap) { heap.el.remove(); heap = null; } const box = el('section', 'vdict'), name = what || 'note', label = el('label', '', free ? 'Talk as long as you like' : name[0].toUpperCase() + name.slice(1)), page = el('textarea'), soft = el('i'), row = el('div', 'jvo'); let on = false;
+  page.id = 'vdict'; label.htmlFor = 'vdict'; page.setAttribute('autocapitalize', 'sentences'); page.placeholder = free ? 'Ideas, things to do, messages. Every pause is fine. Say "that\'s all" at the end.' : 'Talk. Every pause is fine.'; soft.setAttribute('aria-live', 'off');
+  const lines = () => page.value.split(/\n+/).map((x) => x.trim()).filter(Boolean), keep = () => { if (!free) return; if (lines().length) store.keep(lines()); else store.clear(); };
+  const go = btn('Pause', () => { if (on) rest(); else run(); }), close = () => { rest(); box.remove(); if (paper && paper.box === box) paper = null; dispatchEvent(new Event('resize')); };
+  const rest = () => { if (!on) return; on = false; const half = soft.textContent; deaf(); if (free && half) add(half); soft.textContent = ''; go.textContent = 'Go on talking'; };
+  const add = (t) => { const v = page.value.trim(), up = t[0].toUpperCase() + t.slice(1); page.value = !v ? up : free ? v + '\n' + up : v + (/[.!?]$/.test(v) ? ' ' + up : ' ' + t); page.scrollTop = 9e9; keep(); };
+  const sorted = () => { rest(); const L = lines(), r = L.length ? sort(L) : null; if (!r) { note('There is nothing to sort yet. Talk or type, then tap Sort it.'); page.focus(); return; } close(); note(''); lay(r); };
+  const keys = () => { note('Tap the box and use the microphone on your keyboard. Then tap Sort it.'); go.hidden = true; };          // the installed app on an iPhone has no dictation of its own
   const run = () => {                                                    // what he typed or corrected stays as it is: new words are only added behind it
-    on = true; go.textContent = 'Pause'; let used = 0; kept = page.value.trim();
-    if (!listen({ long(sure, maybe, bad) { const add = sure.slice(used).trim(); used = sure.length; if (add) { const v = page.value.trim(); page.value = v ? v + (/[.!?]$/.test(v) ? ' ' + add[0].toUpperCase() + add.slice(1) : ' ' + add) : add[0].toUpperCase() + add.slice(1); page.scrollTop = 9e9; } soft.textContent = maybe; if (bad) rest(); } })) rest();
+    on = true; go.textContent = 'Pause'; let used = 0;
+    if (!listen({ long(sure, maybe, bad) { if (!on) return; const t = sure.slice(used).trim(); used = sure.length; if (t && free && ends(t) && t.split(' ').length < 9) { soft.textContent = ''; sorted(); return; } if (t) add(t); soft.textContent = maybe; if (bad) { rest(); if (free && /not-allowed|audio-capture/.test(bad)) keys(); } } })) { rest(); if (free) keys(); }
   };
-  row.append(go, btn('Save', () => { const t = page.value.trim(); if (!t) { page.focus(); return; } close(); ask(`Make a note: ${name}: ${t}`); }), btn('Copy', (e) => { const b = e.currentTarget; navigator.clipboard.writeText(page.value).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); }, () => page.select()); }), btn('Close', close));
-  box.append(label, page, soft, row); hint.before(box); paper = { box, page, close }; run(); dispatchEvent(new Event('resize'));
+  page.addEventListener('input', keep);
+  if (free) row.append(go, btn('Sort it', sorted), btn('Close', () => { close(); if (store.last()) note('Your words stay on this phone for three days. Open JARVIS again and they are here.'); }));
+  else row.append(go, btn('Save', () => { const t = page.value.trim(); if (!t) { page.focus(); return; } close(); ask(`Make a note: ${name}: ${t}`); }), btn('Copy', (e) => { const b = e.currentTarget; navigator.clipboard.writeText(page.value).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); }, () => page.select()); }), btn('Close', close));
+  box.append(label, page, soft, row); hint.before(box); paper = { box, page, close, rest }; run(); dispatchEvent(new Event('resize'));
 }
+/** the sorted things over the field, each with Keep and Drop; "keep all" or "drop the second task" works with the microphone too */
+function lay(r) {
+  const h = heap = heapCard(r, { save: (k, t) => keepIt(k, t), done: () => store.clear(), resize: () => dispatchEvent(new Event('resize')), close() { store.clear(); if (heap === h) heap = null; } });
+  h.el.style.margin = '0 var(--hs-gut)'; hint.before(h.el); dispatchEvent(new Event('resize')); if (V.isOn()) V.say(told(r), { lights: true });
+}
+addEventListener('jarvis:talk', () => { if (paper && window.JLIVE_TALK && window.JLIVE_TALK.on) paper.rest(); });
 
 /* ------------------------------------------------------------------ the house and "Hey JARVIS": true = done here */
 const house = createHouse({ storage: safeBox() }), APPLE = IOS || /Macintosh/.test(navigator.userAgent), LEARN = 'jarvis.hear.v1'; let waker = null, card = null, wants = null;
@@ -144,7 +159,7 @@ function safeBox() { try { return localStorage; } catch (e) { return { getItem: 
 function learned() { try { return JSON.parse(safeBox().getItem(LEARN) || '{}'); } catch (e) { return {}; } }
 /** one short line with its buttons, over the field; it goes away with the next question */
 function plate(text, L) { if (card) card.remove(); card = null; if (text) { card = el('div', 'jvo'); card.setAttribute('role', 'status'); card.append(el('p', '', text), ...(L || [])); hint.before(card); } dispatchEvent(new Event('resize')); }
-addEventListener('jarvis:reply', () => plate(''));
+addEventListener('jarvis:reply', (e) => { plate(''); const t = e.detail && e.detail.text; if (t) last = { text: String(t) }; }); addEventListener('jarvis:words', (e) => { const d = e.detail || {}; if (d.who === 'jarvis' && d.done && !d.cut && d.text) last = { text: String(d.text) }; });          // "say that again" = the last answer, also one that was only shown
 const jump = (href) => { (window.JARVIS_GO || ((h) => { location.href = h; }))(href); };
 function homeward(r) {
   wants = r; const run = (x) => { house.made(x.name); homeward({ text: `Asking your phone: ${x.name}.`, say: `${x.name}.`, run: x.then, name: x.name }); };
@@ -173,6 +188,7 @@ function around(t) {
 const DICTATE = /^(?:(?:hey |ok(?:ay)? )?jarvis,? )?(?:please )?(?:let me dictate|dictate|take dictation|start dictat(?:ing|ion))(?: (?:of |for )?(?:an?|my|the) ([^.?!]{2,40}))?[.!]?$/i;
 export function command(text) {
   const t = DO.fix(text, learned()), w = DICTATE.exec(t); if (w) { dictate(w[1]); return true; }
+  if (rambles(t) && !(window.JLIVE_TALK && window.JLIVE_TALK.on)) { dictate('', true); return true; } if (heap && heap.hear(t)) return true;
   if (around(t)) return true; const c = voiceCommand(t), h = V.current(), v = V.settings(); if (!c) return false;
   const again = (line) => { if (h) { note(line || ''); return true; } if (!last) return false; note(line || ''); if (V.isOn()) say(last.text); return true; };
   if (c.do === 'deaf') { if (rec) field.value = ''; deaf(); note('The microphone is off.'); return true; }
@@ -181,9 +197,9 @@ export function command(text) {
   if (c.do === 'pause') return !!h && h.pause();
   if (c.do === 'goon') return !!h && h.paused() && h.resume();
   if (c.do === 'skip') return !!h && h.skip(c.by);
-  if (c.do === 'repeat') { if (c.slow) V.set({ speed: v.speed - 0.12 }); hush(); return !!last && (say(last.text), true); }
-  if (c.do === 'speed') { V.set({ speed: Math.round((v.speed + c.by) * 100) / 100 }); const s = V.settings().speed, line = s === v.speed ? (c.by < 0 ? 'That is as slow as I go.' : 'That is as fast as I go.') : c.by < 0 ? 'Slower it is.' : 'A little faster.'; if (!h && /brief/i.test(t) && window.JHOME) { window.JHOME.brief(); note(line); return true; } if (!again(line)) { note(line); } return true; }
-  if (c.do === 'soft') { V.set({ vol: c.on ? 0.4 : 1 }); if (!again()) note(c.on ? 'I\'ll keep it down.' : 'Back to my normal voice.'); return true; }
+  if (c.do === 'repeat') { if (!last) return false; if (c.slow) V.set({ speed: v.speed - 0.12 }); hush(); if (V.isOn()) say(last.text); else note('My voice is off. Turn the speaker on and I say it again.'); return true; }
+  if (c.do === 'speed') { const line = V.tune(c); if (!h && /brief/i.test(t) && window.JHOME) { window.JHOME.brief(); note(line); return true; } if (!again(line)) { note(line); } return true; }
+  if (c.do === 'soft') { const line = V.tune(c); if (c.by) { note(V.isOn() ? line : line + ' My voice is off right now.'); if (!h) V.say(line, { lights: true }); return true; } if (!again()) note(line); return true; }
   if (c.do === 'voice') { const all = Object.keys(V.VOICES); V.set({ voice: c.to || all[(all.indexOf(v.voice) + 1) % all.length] }); note(''); if (V.isOn()) V.say('This is my voice now.', { lights: true }); return true; }
   pickDevice(c.do, c.to).then((line) => { note(line); if (c.do === 'out' && !h && last && V.isOn()) say(last.text); }); return true;
 }

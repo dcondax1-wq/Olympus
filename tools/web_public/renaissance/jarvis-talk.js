@@ -3,7 +3,9 @@
  *   the talk     what both say, mute, the camera with a small picture and a red light, hold to talk, end          the card     Yes / No for what waits
  *   the setup    three steps, the honest sentence about Google, a test that really opens a talk, the voices, slower, a loud place
  *   the frame    another page of his opens over this one while the talk goes on (a real page change would end it)
+ *   the ramble   what he said for five minutes, sorted (../jarvis/ramble.js), each thing with Keep and Drop
  * window.JLIVE_TALK = { start(), stop(), on, state, see(on), setup() }.   Fires 'jarvis:words' { text, done, who }, 'jarvis:level', 'jarvis:talk', 'jarvis:show' (cancelable). Test: tests/test_live_page.cjs */
+import { card as rambleCard, keepIt, keeper, sort } from '../jarvis/ramble.js?v=1';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), H = () => window.__jhud || {};
 const el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; };
@@ -22,12 +24,13 @@ html[data-jt="1"] #jsay,html[data-jt="1"] #first,html[data-jt="1"] #jcap,html[da
 .jlt-you{margin:0;font:400 17px/1.4 var(--hs-font);color:#C9BFE3;max-height:2.8em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;overflow-wrap:anywhere}.jlt-you:empty{display:none}
 .jlt-me{margin:0;font:600 26px/1.2 var(--hs-disp);letter-spacing:-.015em;color:#FFF;max-height:4.8em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-wrap:pretty;overflow-wrap:anywhere}.jlt-me:empty{display:none}
 .jlt-me[data-cut="1"]{color:#A298BE}html:is([data-jm="answer"],[data-jm="mon"]) .jlt-you{display:none}html:is([data-jm="answer"],[data-jm="mon"]) .jlt-me{font:500 18px/1.35 var(--hs-font);max-height:2.7em;letter-spacing:0}
+html:has(.jlt-ram) :is(.jlt-you,.jlt-me){display:none}
 .jlt-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 [data-hs="jarvis"] .hs .jlt-row button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:64px;padding:8px 2px;border-radius:20px;background:rgba(20,10,40,.86);box-shadow:inset 0 0 0 1px rgba(169,92,255,.26);color:#F1EDFB;font:500 17px/1.1 var(--hs-font);text-align:center;white-space:nowrap}
 [data-hs="jarvis"] .hs .jlt-row button[aria-pressed="true"]{background:var(--hs-acc);color:#14041F}[data-hs="jarvis"] .hs .jlt-row button:active{background:rgba(59,20,130,.95)}[data-hs="jarvis"] .hs .jlt-row button[aria-pressed="true"]:active{background:var(--hs-ink)}
 [data-hs="jarvis"] .hs .jlt-row button:disabled{opacity:.4}[data-hs="jarvis"] .hs .jlt-hold{min-height:64px;border-radius:32px;background:var(--hs-acc);color:#14041F;font:600 18px/1 var(--hs-font);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}[data-hs="jarvis"] .hs .jlt-hold[data-on="1"]{background:var(--hs-ink);color:#14041F}
 .jlt-ask,.jlt-job{display:grid;gap:10px;padding:16px 18px;border-radius:24px;background:#160C2C;box-shadow:inset 0 0 0 1px rgba(169,92,255,.5)}.jlt-ask p,.jlt-job p{margin:0;font:600 18px/1.35 var(--hs-font);color:#FFF;overflow-wrap:anywhere;max-height:8.2em;overflow:auto}.jlt-job small{font:400 17px/1.35 var(--hs-font);color:#C9BFE3}
-.jlt-b{display:flex;gap:10px;flex-wrap:wrap}[data-hs="jarvis"] .hs .jlt-b button,.jset .jlt-b button{min-height:48px;min-width:92px;padding:0 20px;border-radius:24px;box-shadow:inset 0 0 0 1px rgba(169,92,255,.4);color:#F1EDFB;font:600 17px/1 var(--hs-font);text-align:center;background:none;border:0;cursor:pointer}[data-hs="jarvis"] .hs .jlt-b .pri,.jset .jlt-b .pri{background:var(--hs-acc);color:#14041F;box-shadow:none}
+.jlt-ram{margin:0 var(--hs-gut)}.jlt-b{display:flex;gap:10px;flex-wrap:wrap}[data-hs="jarvis"] .hs .jlt-b button,.jset .jlt-b button{min-height:48px;min-width:92px;padding:0 20px;border-radius:24px;box-shadow:inset 0 0 0 1px rgba(169,92,255,.4);color:#F1EDFB;font:600 17px/1 var(--hs-font);text-align:center;background:none;border:0;cursor:pointer}[data-hs="jarvis"] .hs .jlt-b .pri,.jset .jlt-b .pri{background:var(--hs-acc);color:#14041F;box-shadow:none}
 .jlt-see{position:relative;width:132px;height:99px;border-radius:18px;overflow:hidden;background:#0A0613;box-shadow:0 0 0 1px rgba(169,92,255,.5)}.jlt-see video{width:100%;height:100%;object-fit:cover;display:block}.jlt-seen{display:flex;gap:14px;align-items:center}.jlt-seen p{margin:0;font:400 17px/1.35 var(--hs-font);color:#D9D0EC}
 .jlt-see i{position:absolute;top:9px;left:9px;width:12px;height:12px;border-radius:50%;background:#FF3B5C;box-shadow:0 0 0 3px rgba(0,0,0,.55)}[data-hs="jarvis"] .hs .jlt-seen button{min-height:44px;color:#C58BFF;font:600 17px/1 var(--hs-font);padding:0}
 [data-hs="jarvis"] .hs .jlt-in{justify-self:start;min-height:44px;padding:0;color:#C58BFF;font:600 17px/1.3 var(--hs-font);pointer-events:auto;margin:0 var(--hs-gut)}
@@ -61,7 +64,7 @@ const lead = btn('jlt-in', 'Have a real talk with JARVIS', () => setup()); hint.
 const WORD = { opening: 'One moment', listening: 'Listening', hearing: 'I hear you', thinking: 'Thinking', speaking: 'Speaking' };
 let talk = null, loading = null, now = 'off', shown = false, frame = null, notesOpen = false, back = 0;
 
-const load = () => (loading = loading || import('../jarvis/live/talk.js?v=1').then((m) => { talk = m.createTalk({ key, on, show, open: openPage, read, pages: () => PAGES }); talk.m = m; return talk; }, () => { loading = null; return null; }));
+const load = () => (loading = loading || import('../jarvis/live/talk.js?v=1').then((m) => { talk = m.createTalk({ key, on, show, open: openPage, read, pages: () => PAGES, card: (t) => (heap ? heap.hear(t) : '') }); talk.m = m; return talk; }, () => { loading = null; return null; }));
 const PAGES = [['Trading', 'trading.html', 'summit nq'], ['Planner', 'planner.html', 'week calendar tasks'], ['Accounts', 'accounts.html', 'evals mffu balance'], ['Money', 'money.html', 'bills'], ['Home', 'index.html', 'start']].map(([name, h, also]) => ({ name, also, href: new URL(h, location.href).href }));
 function paint() {
   const live = now !== 'off'; if (live !== shown) { shown = live; box.hidden = !live; if (live) R.dataset.jt = '1'; else delete R.dataset.jt; mic.setAttribute('aria-pressed', live ? 'true' : 'false'); mic.setAttribute('aria-label', live ? 'End the talk' : 'Talk to JARVIS'); if (H()) H().talk = live; tell('talk', { on: live, live }); if (live) { youT.textContent = meT.textContent = ''; R.dataset.jt = '1'; } else { shutFrame(); } }
@@ -80,9 +83,10 @@ function on(type, d) {
   else if (type === 'camera') eyes(d);
   else if (type === 'job') { job.hidden = !d || d.mode === 'talk'; if (!job.hidden && $('ansX') && $('ans').dataset.empty === '0') { $('ansX').click(); face(now); } if (!job.hidden) { const b = el('div', 'jlt-b'); b.append(btn('', d.mode === 'practice' ? 'End the call' : 'Stop translating', () => talk.finish())); job.replaceChildren(el('p', '', d.title), el('small', '', d.sub), b); } bCam.disabled = !job.hidden; later(); }
   else if (type === 'notes') notes(d);
+  else if (type === 'ramble') ramble(d);
   else if (type === 'score') score(d);
   else if (type === 'reading') { stT.textContent = d.on ? 'Reading on this phone only' : WORD[now] || ''; }
-  else if (type === 'line') { if (d.why === 'line') say(d.text); else meT.textContent = d.text; }
+  else if (type === 'line') { if (d.why === 'line' || d.why === 'voice') say(d.text); else meT.textContent = d.text; }
   else if (type === 'back') say('');
   else if (type === 'bad') { say(d.text); if (d.resume) addEventListener('pointerdown', () => { talk.resume(); say(''); }, { once: true }); }
   else if (type === 'turn') { if (window.JTALKS) window.JTALKS.add({ q: d.q, a: d.a, from: 'Our talk' }); }
@@ -91,7 +95,7 @@ function on(type, d) {
 /** why it ended, in one line, and the way on */
 function over(d) {
   if (/^(stop|bye|left|stopped)$/.test(d.why)) { say(''); return; } if (d.why === 'away') { say('I hung up while you were away. Tap the microphone and we go on.'); return; }
-  say(d.text); if (/^(key|no_key)$/.test(d.why)) setup(d.text); else if (/^(quota|model|field|place|sound)$/.test(d.why)) back = Date.now() + (d.why === 'quota' ? 90e3 : 6e5);          // for a while the button is today's voice again, so he is never left without one
+  say(d.text); if (/^(key|no_key|leaked|scope)$/.test(d.why)) setup(d.text); else if (/^(quota|model|field|place|sound|down|project)$/.test(d.why)) back = Date.now() + (d.why === 'quota' ? 90e3 : 6e5);          // for a while the button is today's voice again, so he is never left without one
 }
 /** an open answer goes when something needs him now: half an answer above a question helps nobody */
 const putAway = () => { if ($('ansX') && $('ans').dataset.empty === '0' && R.dataset.jm === 'answer') { $('ansX').click(); face(now); } };
@@ -112,8 +116,13 @@ function reader() { const T = $('acts') || D.querySelector('.jacts'); if (!T || 
 const read = (t) => import('../jarvis/say.js').then((V) => { V.unlock(); return V.say(t, { force: true }).done; });
 function notes(d) {
   job.hidden = false; const b = el('div', 'jlt-b'), text = d.lines.join('\n'); if (d.on) { b.append(btn('pri', 'Finished', () => talk.finish())); job.replaceChildren(el('p', '', d.lines.slice(-3).join(' ') || 'Talk. I write along and stay silent.'), el('small', '', `${d.lines.length} ${d.lines.length === 1 ? 'line' : 'lines'}. Say "that's all" when you are done. Google turns your words into text.`), b); }
-  else if (!text) { job.hidden = true; } else { const s = el('small', '', 'Only on this page until you save it.'); b.append(btn('pri', 'Save as a note', async (e) => { const t = e.currentTarget; t.disabled = true; const J = window.JARVIS_SMART, O = window.OS; let ok = false; try { const r = O ? await O.say('make a note: ' + text) : await J.ask('make a note: ' + text, { exact: true }); ok = !!r && r.ok !== false; if (!O && r && r.pending) { const x = await J.ask('yes', { exact: true }); ok = !!x && !x.pending; } } catch (x) { ok = false; } s.textContent = ok ? 'Saved.' : 'It was not saved. Copy it instead.'; if (!ok) t.disabled = false; }), btn('', 'Copy', () => navigator.clipboard.writeText(text).then(() => { s.textContent = 'Copied.'; }, () => { s.textContent = 'Hold the text to copy it.'; })), btn('', 'Close', () => { job.hidden = true; paint(); })); const p = el('p', '', text); p.style.whiteSpace = 'pre-wrap'; job.replaceChildren(p, s, b); if (now === 'off') { box.hidden = false; row.hidden = true; } }
+  else if (!text) { job.hidden = true; store.clear(); } else { job.replaceChildren(el('p', '', 'Sorting what you said.')); }
   if (now !== 'off') row.hidden = false; later();
+}
+/* what he said, sorted: one note, the tasks, the message drafts, each with Keep and Drop. It stays when the talk ends, and after a closed app until he is done with it */
+let heap = null; const store = keeper();
+function ramble(r) {
+  job.hidden = true; if (heap) heap.el.remove(); putAway(); const h = heap = rambleCard(r, { save: (k, t) => keepIt(k, t), done: () => store.clear(), resize: later, close() { store.clear(); if (heap === h) heap = null; paint(); } }); h.el.classList.add('jlt-ram'); hint.before(h.el); if (frame) shutFrame(); later(); return h;
 }
 function score(s) { const L = (s.parts || []).filter((p) => p.got != null).map((p) => `${p.name}: ${p.got} of ${p.max}. ${p.note}`), fix = s.fix ? `Fix this first: ${s.fix.note || s.fix.better || s.fix.name || s.fix}` : ''; show({ text: [`${s.total} of 100. ${s.word || ''}`, fix, ...L].filter(Boolean).join('\n'), title: `Your call with ${s.name}`, from: 'Counted on this phone from what you said', private: true, links: [] }, 'Practice call'); }
 
@@ -133,20 +142,23 @@ function setup(why) {
   const steps = el('div'); steps.style.cssText = 'display:grid;gap:18px'; if (!has) { const core = el('div', 'jset-core'); core.setAttribute('aria-hidden', 'true'); core.append(el('i'), el('i'), el('b')); W.prepend(core); steps.append(el('p', 'jset-in', 'One tap, then you just talk. He answers at once, you can cut him off, and he can look through the camera. It needs a free key from Google.')); }
   const ol = el('ol'), l1 = el('li'), a = el('a', '', 'aistudio.google.com/apikey'); a.href = 'https://aistudio.google.com/apikey'; a.target = '_blank'; a.rel = 'noopener noreferrer'; l1.append('Open ', a, ' and sign in with Google. No card needed.'); ol.className = 'jset-st'; ol.append(l1, el('li', '', 'Tap "Create API key", then copy it.'), el('li', '', 'Come back, paste it here and tap Test.'));
   const inp = el('input'); inp.type = 'password'; inp.autocomplete = 'off'; inp.placeholder = has ? 'A new key, if you need one' : 'Paste the key'; inp.setAttribute('aria-label', 'Google key'); inp.spellcheck = false; const bT = btn('pri', 'Test', () => go(false)), bS = btn('', 'Save', () => go(true)), b = el('div', 'jlt-b'); b.append(bT, bS);
-  const clean = () => inp.value.trim().replace(/^["'\s]+|["'\s]+$/g, '') || key();
+  /** whatever the phone pasted (a line break, a space in the middle, "API key: ..."): only the key */
+  const clean = () => { const v = inp.value.replace(/[\s\u200b-\u200d\ufeff"'\u2018-\u201d]+/g, ''), m = /(?:AIza[\w-]{30,}|AQ\.[\w.-]{20,})/.exec(v); return (m ? m[0] : v) || key(); };
   async function go(keep) {
-    const k = clean(); if (!k) { tellIt('Paste the key first.', false); inp.focus(); return; } bT.disabled = bS.disabled = true; tellIt('Opening a talk with Google to see whether the key works.'); const T = await load(), r = T ? await T.probe(k) : { ok: false, text: 'The talk did not load. Check the signal and try again.' }; bT.disabled = bS.disabled = false; if (!r.ok) { tellIt(r.text, false); return; }
-    if (!keep) { tellIt(`It works. Google answered in ${(r.ms / 1000).toFixed(1)} seconds.`, true); return; } if (inp.value.trim()) { const J = window.JARVIS_SMART; if (!J) { tellIt('JARVIS is still loading. Try again in a moment.', false); return; } J.setSmart({ key: k, on: true }); } if (!key()) { tellIt('This phone did not keep the key. A private window cannot save it.', false); return; } inp.value = ''; back = 0; close(); say('Saved on this phone. Tap the microphone and talk.');
+    const k = clean(); if (!k) { tellIt('Paste the key first.', false); inp.focus(); return; } bT.disabled = bS.disabled = true; tellIt('Opening a talk with Google to see whether the key works.'); const T = await load(); let r = T ? await T.probe(k) : { ok: false, text: 'The talk did not load. Check the signal and try again.' };
+    for (let i = 0; i < 4 && r.why === 'fresh' && sheet === S; i++) { tellIt('Google is still waking up your new key. That can take a minute; I keep trying by myself.'); await new Promise((ok) => setTimeout(ok, window.__jfast || 15000)); r = await T.probe(k); } bT.disabled = bS.disabled = false; if (!r.ok) { tellIt(r.text, false); return; }
+    if (!keep) { tellIt(`It works. Google answered in ${(r.ms / 1000).toFixed(1)} seconds.`, true); return; } if (inp.value.trim()) { const J = window.JARVIS_SMART; if (!J) { tellIt('JARVIS is still loading. Try again in a moment.', false); return; } J.setSmart({ key: k, provider: 'gemini', on: true }); } if (!key()) { tellIt('This phone did not keep the key. A private window cannot save it.', false); return; } inp.value = ''; back = 0; close(); say('Saved on this phone. Tap the microphone and talk.');
   }
   const priv = el('p', 'why', 'On the free key Google may read and use what you say and show in a talk. Your notes, mail, bills, tasks and calendar are never sent: JARVIS puts those on the screen instead.');
   if (!has) { steps.append(ol, inp, b, msg, priv); W.append(steps); } else W.append(msg);
   const more = el('div'); more.style.cssText = 'display:grid;gap:14px'; W.append(more); if (has) load().then((T) => {
     if (!T) return; const p = T.prefs(), ul = el('ul'); more.append(el('h3', '', 'His voice'), ul); Object.entries(T.m.VOICES).forEach(([id, words]) => { const li = el('li'), L = el('label'), r = el('input'), t = el('div', '', id), h = btn('', 'Hear it', async () => { h.disabled = true; h.textContent = 'Wait'; const z = await T.taste(id).catch(() => null); h.disabled = false; h.textContent = 'Hear it'; if (z && z.ok === false) tellIt(z.text, false); }); r.type = 'radio'; r.name = 'jvoice'; r.checked = p.voice === id; r.addEventListener('change', () => { T.prefs({ voice: id }); tellIt(T.on ? 'You hear it from the next talk on.' : `${id} it is.`, true); }); h.setAttribute('aria-label', `Hear ${id}`); t.append(el('span', '', words)); L.append(r, t); li.append(L, h); ul.append(li); });
     const sw = (text, sub, val, fn) => { const L = el('label'), c = el('input'), t = el('div', '', text); c.type = 'checkbox'; c.checked = val; c.addEventListener('change', () => { fn(c.checked); paint(); }); t.append(el('span', '', sub)); L.append(c, t); more.append(L); }; more.append(el('h3', '', 'How we talk')); sw('Hold to talk', 'For a loud place. He hears you only while you hold the button.', p.hold, (v) => T.prefs({ hold: v })); sw('Speak slower', 'You can also just tell him: slower, faster, louder, quieter.', p.speed < 0, (v) => T.prefs({ speed: v ? -1 : 0 }));
-    more.append(el('h3', '', 'Try saying')); const tr = el('ul'); ['How close is ATLAS to payout?', 'What am I looking at?', 'Take notes while I talk.', 'Translate between Spanish and English.', "Let's practice a sales call."].forEach((t) => { const li = el('li'), q = el('p', '', t); q.style.padding = '12px 0'; li.append(q); tr.append(li); }); more.append(tr, priv, el('h3', '', 'The key'), inp, b);
+    more.append(el('h3', '', 'Try saying')); const tr = el('ul'); ['How close is ATLAS to payout?', 'What am I looking at?', 'Let me ramble for five minutes.', 'Whisper.', 'Translate between Spanish and English.', "Let's practice a sales call."].forEach((t) => { const li = el('li'), q = el('p', '', t); q.style.padding = '12px 0'; li.append(q); tr.append(li); }); more.append(tr, priv, el('h3', '', 'The key'), inp, b);
     bS.textContent = 'Save the key'; more.append(el('p', '', 'On an iPhone the talk stops when you lock the phone or close the app. Come back, tap the microphone, and he knows where you were.'));
   }); D.body.append(S); S.focus({ preventScroll: true });
 }
+{ const x = store.last(); if (x) { const b = btn('jlt-in', 'What you said last time is still here', () => { b.remove(); ramble(sort(x.lines)); }); hint.before(b); addEventListener('jarvis:talk', () => b.remove(), { once: true }); } }          // the phone was locked or the app closed in the middle of it
 const rows = $('setBox') && $('setBox').querySelector('.brow'); if (rows) { const b = btn('bpill', 'Talking with JARVIS: voice and key', () => setup()); b.dataset.s = 'basic'; rows.append(b); }
 
 /* ------------------------------------------------------------------ the one button */

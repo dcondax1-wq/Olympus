@@ -31,8 +31,9 @@ export const DEFS = [
   F('show', 'Puts a short text or list on his screen while you talk. Your own words only, never his numbers.', { title: S('A few words'), lines: { type: 'ARRAY', items: { type: 'STRING' }, description: 'One to eight short lines' } }, ['title', 'lines']),
   F('look', 'Takes one picture with his camera, only when he asks you to look at something or read something. The picture reaches you right after this call.', { question: S('What he wants to know about it') }, ['question']),
   F('watch', 'Keeps the camera on for a while, one picture a second, or turns it off.', { on: { type: 'BOOLEAN' } }, ['on']),
-  F('voice', 'Changes how you sound for him.', { change: S('What he asked for', { enum: ['louder', 'quieter', 'slower', 'faster', 'normal'] }) }, ['change']),
-  F('notes', 'Writes down what he says while he talks. While it is on you stay silent.', { on: { type: 'BOOLEAN' } }, ['on']),
+  F('voice', 'Changes how you sound for him.', { change: S('What he asked for', { enum: ['louder', 'quieter', 'slower', 'faster', 'whisper', 'normal', 'again'] }) }, ['change']),
+  F('notes', 'Writes down what he says while he talks: notes, a ramble, a brain dump, thinking out loud. While it is on you stay silent.', { on: { type: 'BOOLEAN' } }, ['on']),
+  F('sorted', 'Only when the page asks you to sort what he just said. Hands the page one clean note, the tasks and the message drafts. Use only what he said, in his words, without filler words; leave out what he took back. Never add a fact, a name, a number or a date of your own.', { title: S('A few words of his that name it'), note: { type: 'ARRAY', items: { type: 'STRING' }, description: 'The thoughts that are neither a task nor a message, one short clear sentence each' }, tasks: { type: 'ARRAY', items: { type: 'STRING' }, description: 'What he said he has to do, each starting with a verb, with the day or time if he said one' }, drafts: { type: 'ARRAY', items: { type: 'OBJECT', properties: { to: S('Who it is for, as he said it'), text: S('The message in his voice, short, ready to send') }, required: ['to', 'text'] }, description: 'Messages he said he wants to send to somebody' } }, ['note', 'tasks', 'drafts']),
   F('job', 'Starts another job for this talk: translate between two languages, or practise a sales call with an invented shop owner.', { kind: S('', { enum: ['translate', 'practice'] }), languages: { type: 'ARRAY', items: { type: 'STRING' }, description: 'For translate: the two languages in English, e.g. ["Spanish", "English"]' }, who: S('For practice: the kind of owner he asked for, e.g. "roofer", or nothing') }, ['kind']),
   F('read_aloud', 'Reads the private answer on his screen to him with the phone\'s own voice. You stay silent and never learn what it says. Only when he asks you to read it to him.'),
   F('good_night', 'Ends the talk, only when he says he is done talking. Say your goodbye first.'),
@@ -110,6 +111,7 @@ export function createHands(H) {
     async watch(a) { if (a.on === false) { H.camera.stop(); return { camera: 'off' }; } const words = said(); if (call('eyes', 'sensitive', about(), '')) return look('', true); const go = async () => { const r = await H.camera.watch(); return r && r.ok ? { ok: true } : { ok: false, why: (r && r.why) || '' }; }; if (!asksToLook(words)) return wait({ kind: 'look', text: 'Let JARVIS keep watching through the camera?', run: go }); const r = await go(); return r.ok ? { camera: 'on', note: `You get one picture a second until he says stop. Speak only when something changes or he asks. ${INPIC}` } : { camera: 'off', say: r.why || 'The camera did not open.' }; },
     async voice(a) { return H.voice(str(a.change, 12)) || { ok: true }; },
     async notes(a) { return H.notes(a.on !== false); },
+    async sorted(a) { return H.sorted ? H.sorted(a) : { on_screen: false }; },          // every line is checked against his own words there (../ramble.js fit)
     async job(a) { return H.job(str(a.kind, 12), { languages: arr(a.languages).map((x) => str(x, 24)), who: str(a.who, 40), said: said() }); },
     async read_aloud() { return (await H.read()) ? { reading: true, say: 'Say nothing now. The phone reads it.' } : { reading: false, say: 'There is nothing private on the screen to read.' }; },
     async good_night() { H.bye(); return { ok: true }; },
@@ -119,7 +121,7 @@ export function createHands(H) {
     async run(name, args, ctx) {
       const a = args && typeof args === 'object' ? args : {}, now = str(ctx && ctx.said, 600); if (now && !last.some((x) => x.text === now)) last.push({ text: now, at: H.now() }); while (last.length > 6) last.shift();
       if (!Object.prototype.hasOwnProperty.call(run, name)) return { error: 'There is no such tool.' };
-      const words = Object.values(a).flat().filter((x) => typeof x === 'string').join('. '); if (name !== 'show' && name !== 'look' && (order(words) || (name === 'do' && (order(now) || clean(words) !== words)))) return { refused: true, say: NOTMINE };
+      const words = Object.values(a).flat().filter((x) => typeof x === 'string').join('. '); if (name !== 'show' && name !== 'look' && name !== 'sorted' && (order(words) || (name === 'do' && (order(now) || clean(words) !== words)))) return { refused: true, say: NOTMINE };
       return run[name](a);
     },
     /** something he said, whole. true = it was his yes or no to what waits */

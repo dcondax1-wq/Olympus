@@ -57,8 +57,19 @@ export async function* whole(words) {
 const breaths = (s) => { const l = []; while (s.length > 240) { const h = s.slice(0, 220), i = Math.max(h.lastIndexOf(', '), h.lastIndexOf('; '), h.lastIndexOf(': ')), k = i > 60 ? i + 1 : h.lastIndexOf(' ') > 0 ? h.lastIndexOf(' ') : 220; l.push(s.slice(0, k)); s = s.slice(k).trim(); } return l.concat(s); };
 
 // ---------------------------------------------------------------- what he picked
-export function settings() { const s = read(KEY); return { voice: VOICES[s.voice] ? s.voice : DEFAULT, speed: Math.max(0.75, Math.min(1.35, +s.speed || 1)), vol: s.vol > 0 && s.vol < 1 ? +s.vol : 1, sounds: s.sounds !== false, out: s.out || '', mic: s.mic || '', full: s.full || '' }; }
-export function set(x) { keep(KEY, { ...settings(), ...x }); if (x.voice) { for (const w of ['small', 'big']) if (eng[w].on) load(w); } if (x.out !== undefined) route(); if (gain) gain.gain.value = 1.25 * settings().vol; if (job && x.speed) job.speed(settings().speed); tell('jarvis:say', settings()); }
+const QUIET = 0.15, LOUD = 2;
+export function settings() { const s = read(KEY); return { voice: VOICES[s.voice] ? s.voice : DEFAULT, speed: Math.max(0.75, Math.min(1.35, +s.speed || 1)), vol: s.vol > 0 ? Math.max(QUIET, Math.min(LOUD, +s.vol)) : 1, sounds: s.sounds !== false, out: s.out || '', mic: s.mic || '', full: s.full || '' }; }
+export function set(x) { keep(KEY, { ...settings(), ...x }); if (x.voice) { for (const w of ['small', 'big']) if (eng[w].on) load(w); } if (x.out !== undefined) route(); if (gain) gain.gain.value = 0.625 * settings().vol; if (job && x.speed) job.speed(settings().speed); tell('jarvis:say', settings()); }
+/** "louder", "quieter", "slower", "faster", "whisper", "normal voice" (c = voiceCommand's answer): done at once, also in the middle of a sentence. -> what is true now, in one plain line.
+    A page has its own loudness only; the phone's volume belongs to the buttons on its side, and that is said when his "louder" ends there */
+export function tune(c) {
+  const s = settings(), IOS = safe(() => /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), false), keys = IOS ? 'A web page cannot turn up the iPhone itself: use the buttons on its side.' : 'For more, turn up the device itself.';
+  if (c.do === 'speed') { set({ speed: Math.round((s.speed + c.by) * 100) / 100 }); return settings().speed === s.speed ? (c.by < 0 ? 'That is as slow as I go.' : 'That is as fast as I go.') : c.by < 0 ? 'Slower it is.' : 'A little faster.'; }
+  if (c.do !== 'soft') return ''; if (!c.by) { set({ vol: c.on ? 0.4 : 1 }); return c.on ? 'I\'ll keep it down.' : 'Back to my normal voice.'; }
+  const top = byPhone ? 1 : LOUD, was = Math.min(top, s.vol), to = Math.max(QUIET, Math.min(top, Math.round(was * (c.by > 0 ? 1.4 : 0.7) * 100) / 100)); set({ vol: to });
+  if (to === was) return c.by > 0 ? `That is as loud as I go. ${keys}` : 'That is as quiet as I go.';
+  return (c.by > 0 ? 'A little louder.' : 'A little quieter.') + (byPhone && IOS ? ' If you hear no difference, use the buttons on the side: this is the iPhone\'s own voice.' : '');
+}
 export const isOn = () => safe(() => localStorage.getItem(OFF) !== 'off', true);
 export function turn(on) { safe(() => localStorage.setItem(OFF, on ? 'on' : 'off')); if (!on) stop(); return isOn(); }
 
@@ -148,13 +159,14 @@ export async function clip(text, voice) {
 const remember = (k, x) => { made.set(k, x); if (made.size > 40) made.delete(made.keys().next().value); };
 
 // ---------------------------------------------------------------- the speaker
-let ctx = null, out = null, gain = null, ears = null, buf = null, mine = false, gone = false;
+let byPhone = false, ctx = null, out = null, gain = null, ears = null, buf = null, mine = false, gone = false;
 export function context() {
   const AC = win.AudioContext || win.webkitAudioContext; if (!AC) return null;
   if (!ctx || ctx.state === 'closed') {
     ctx = safe(() => new AC(), null); if (!ctx) return null;
     out = ctx.createDynamicsCompressor(); out.threshold.value = -22; out.ratio.value = 2.5; out.attack.value = 0.004; out.release.value = 0.18; ears = ctx.createAnalyser(); ears.fftSize = 1024; buf = new Float32Array(1024);
-    gain = ctx.createGain(); gain.gain.value = 1.25 * settings().vol; out.connect(gain); gain.connect(ears); ears.connect(ctx.destination); route();
+    gain = ctx.createGain(); gain.gain.value = 0.625 * settings().vol; out.connect(gain);
+    const round = ctx.createWaveShaper(), cv = new Float32Array(4097); for (let i = 0; i < cv.length; i++) { const x = (i / 2048 - 1) * 2, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.8 ? a : 0.8 + 0.19 * Math.tanh((a - 0.8) / 0.19)); } round.curve = cv; gain.connect(round); round.connect(ears);          // "louder" bends the peaks softly, it never crackles; at his normal loudness nothing changes ears.connect(ctx.destination); route();
   }
   return ctx;
 }
@@ -238,7 +250,7 @@ function reply(input, o) {
   function tryStart() {
     if (over || on || held || end <= zero) return; const pace = used ? eng[used].pace : 0, slow = pace > 0.85, enough = need || (pace < 0.4 ? 0.2 : 0.6);
     if (!full && (slow ? L.filter((l) => l.made && l.at >= zero).length < 2 : end - zero < enough) && !(L.length && L.every((l) => l.made))) return;
-    org = Math.ceil((ctx.currentTime + 0.04) * ctx.sampleRate) / ctx.sampleRate - zero; on = true; const q = queue; queue = []; q.forEach(node); if (!begun) { begun = true; first = performance.now() - t0; lastFirst = first; lastUsed = used; call('onstart'); } poke();
+    org = Math.ceil((ctx.currentTime + 0.04) * ctx.sampleRate) / ctx.sampleRate - zero; on = true; const q = queue; queue = []; q.forEach(node); if (!begun) { begun = true; first = performance.now() - t0; lastFirst = first; lastUsed = used; byPhone = false; call('onstart'); } poke();
   }
   // 4. sixty times a second: which sentence, which word, how loud
   const where = (l, t) => { const sec = l.r0 + (t - l.at) * speed, all = l.made ? l.n / RATE : Math.max(l.n / RATE, l.say.length / 15); return Math.max(0, Math.min(1, sec / Math.max(0.2, all - 0.3))); };
@@ -258,11 +270,11 @@ function reply(input, o) {
     clearInterval(dogT);
     const v = own(abroad || 'en'); zero = end; on = false;
     if (!v) { const c = i || o.quiet ? null : await Promise.race([clip('It is on your screen.'), sleep(1000).then(() => null)]); if (over) return; if (c) { const l = { show: '', say: '', lead: true, line: -1, words: [], raw: [], n: 0, r0: 0 }; L.length = 0; L.push(l); l.made = true; me.last = 'silent'; me.left = left(i); full = true; piece(l, c); return; } me.finish('silent'); return; }
-    let pulse = 0; me.phone = () => (on ? 0.2 + 0.5 * Math.exp(-(performance.now() - pulse) / 140) : 0);
+    byPhone = true; let pulse = 0; me.phone = () => (on ? 0.2 + 0.5 * Math.exp(-(performance.now() - pulse) / 140) : 0);
     for (let k = i; ; k++) {
       await until(() => L[k] || done); if (over) return; if (!L[k]) break;
       await until(() => !held); if (over) return; const l = L[k]; cur = k;
-      const r = await new Promise((ok) => { const u = new win.SpeechSynthesisUtterance(l.say), dog = setTimeout(() => ok('blocked'), 5000); u.voice = v; u.lang = v.lang; u.rate = speed; u.onstart = () => { clearTimeout(dog); on = true; pulse = performance.now(); if (!begun) { begun = true; call('onstart'); } if (k > told) { told = k; call('onsentence', l.show, k, l.line); show('on'); } }; u.onboundary = (e) => { pulse = performance.now(); spoken(l, (e.charIndex || 0) / l.say.length); }; u.onend = () => { clearTimeout(dog); ok('end'); }; u.onerror = () => { clearTimeout(dog); ok('end'); }; me.cutPhone = () => { clearTimeout(dog); ok('cut'); win.speechSynthesis.cancel(); }; win.speechSynthesis.speak(u); });
+      const r = await new Promise((ok) => { const u = new win.SpeechSynthesisUtterance(l.say), dog = setTimeout(() => ok('blocked'), 5000); u.voice = v; u.lang = v.lang; u.rate = speed; u.volume = Math.min(1, settings().vol); u.onstart = () => { clearTimeout(dog); on = true; pulse = performance.now(); if (!begun) { begun = true; call('onstart'); } if (k > told) { told = k; call('onsentence', l.show, k, l.line); show('on'); } }; u.onboundary = (e) => { pulse = performance.now(); spoken(l, (e.charIndex || 0) / l.say.length); }; u.onend = () => { clearTimeout(dog); ok('end'); }; u.onerror = () => { clearTimeout(dog); ok('end'); }; me.cutPhone = () => { clearTimeout(dog); ok('cut'); win.speechSynthesis.cancel(); }; win.speechSynthesis.speak(u); });
       on = false; if (over) return; if (r === 'cut') { k = cur - 1; continue; } if (r === 'blocked') { me.finish('blocked'); return; }
     }
     me.finish('end');
