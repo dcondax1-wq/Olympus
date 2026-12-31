@@ -1,11 +1,11 @@
 """The phone's engine pack goes out with the public site: it holds no lead list, no notes of his, no private file, and it is as new as the code."""
-import json, pathlib, subprocess, sys, unittest, zipfile
+import json, pathlib, subprocess, sys, unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, str(ROOT))
-from tools import site_privacy as P
+from tools import pocket_build as B, site_privacy as P
 PACK = ROOT / "tools/web_public/jarvis/pocket/core.zip"; MADE_UP = ("core/adapters/samples/", "agency/os/sample.json", "agency/config.example.json")
 PLAIN = {"beauty salon", "cutting edge", "first call", "hair studio", "nail salon", "performance", "starter site", "the agency"}      # plain words that are also somebody's name; agency/categories.py lists the big chains
 class Pack(unittest.TestCase):
-    def setUp(self): self.z = zipfile.ZipFile(PACK); self.names = [n for n in self.z.namelist() if not n.startswith("tzdata/")]
+    def setUp(self): self.z = B.opened(PACK); self.names = [n for n in self.z.namelist() if not n.startswith("tzdata/")]
     def test_nothing_private(self):
         self.assertGreater(len(self.names), 100); self.assertEqual([], [n for n in self.names if not n.startswith(MADE_UP) and not n.endswith(".py") and P.private_file(n, self.z.read(n))]); self.assertEqual([], [n for n in self.names if "/leads/" in n or n.startswith("data/board/")])
     def test_no_lead_names(self):

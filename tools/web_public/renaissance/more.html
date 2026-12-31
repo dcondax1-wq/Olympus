@@ -24,20 +24,7 @@
 <link rel="stylesheet" href="jarvis-home.css?v=6"><!-- this page's own rules: the places, the dock, the answer, the desk -->
 <link rel="stylesheet" href="jarvis-reactor.css?v=6"><!-- the reactor: the core, the parts round it, his fonts -->
 <link rel="modulepreload" href="../jarvis/chain.js?v=35"><!-- the brain starts loading with the page, not after it -->
-<script>/* the same data file asked for by several parts of this page within 15 seconds is downloaded once (12-26: decisions.json was read 5 times on every open).
-   A "?t=" request (must be fresh) only shares another fresh one; a plain request may take the fresh one too, and then leaves a copy for the times with no signal (sw.js keeps plain requests only) */
-(function(){var F=window.fetch,M={};if(!F||!window.Response)return;
-  function keep(h,r){try{if(!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;var c=r.clone();caches.keys().then(function(k){k=k.filter(function(x){return /^le-public-/.test(x);}).pop();return k&&caches.open(k).then(function(x){return x.put(h,c);});}).catch(function(){});}catch(e){}}
-  window.fetch=function(u,o){
-  try{var a=typeof u==="string"?new URL(u,location.href):null,q=a?a.search:"",t=/^\?t=\d+$/.test(q);
-    if(!a||a.origin!==location.origin||!/\.json$/.test(a.pathname)||(q&&!t)||(o&&(o.headers||o.body||(o.method&&o.method!=="GET"))))return F.apply(this,arguments);
-    var k=a.pathname,h=M[k],s=o&&o.signal,old=!h||Date.now()-h.t>15e3||(t&&!h.fresh);
-    if(old){var c={};for(var n in o||{})if(n!=="signal")c[n]=o[n];h=M[k]={t:Date.now(),fresh:t,p:F(u,c)};var mine=h,drop=function(){if(M[k]===mine)delete M[k];};h.p.then(function(r){if(!r.ok)drop();},drop);}
-    var got=h.p.then(function(r){return r.clone();});
-    if(!t&&!old&&h.fresh)got=got.then(function(r){if(!r.ok)return F(u,o);if(!h.kept){h.kept=1;keep(a.href,r);}return r;},function(){return F(u,o);});
-    if(!s)return got;
-    return new Promise(function(ok,no){function stop(){no(new DOMException("Aborted","AbortError"));}if(s.aborted)return stop();s.addEventListener("abort",stop,{once:true});got.then(ok,no);});
-  }catch(e){return F.apply(this,arguments);}};})();</script>
+<script src="../jarvis/ready.js?v=1"></script><!-- his data in memory before he asks, one fetch per file, time limits that fail fast (12-30 night; was the "same file within 15 seconds" lines here) -->
 <link rel="stylesheet" href="light-homes.css?v=1">
 </head>
 <body class="t-room">

@@ -1,5 +1,8 @@
-"""Packs core/ for the phone: tools/web_public/jarvis/pocket/core.zip (the engine, the same on every build of the same files) and files.json (the site's own data files it reads fresh).
-    python3 tools/pocket_build.py [--check]      --check = say if the pack is older than the code"""
+"""Packs core/ for the phone, tools/web_public/jarvis/pocket/:
+    core.zip         the engine: one LZMA member "all.zip" that holds every file unpacked, so files alike shrink each other (a third smaller than a plain zip)
+    py/std-<id>.zip  the part of Python's own library that the engine loads at its start; py/rest-<id>.zip = everything else, fetched only when something asks for it (boot.py: Rest)
+    worker.js        knows the ids of its pack and the site's own data files the tools read fresh (PACK and LIST are written here)
+    python3 tools/pocket_build.py [--check]      --check = say if the pack is older than the code (by content, so another machine's packer does not matter)"""
 import hashlib, io, json, pathlib, re, sys, urllib.request, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent; OUT = ROOT / "tools/web_public/jarvis/pocket"; SKIP = re.compile(r"__pycache__|\.(?:md|swift|plist|sh|webp|woff2)$|web_leads|agency/(?:autopilot/.*(?:html|png|csv)|content|billing|demo|templates|calls|golive|makers|nightly/(?!proof|__init__)|redesign|upsells|roofing)")
@@ -40,17 +43,52 @@ def public(L):
 
 
 def pack():
-    b = io.BytesIO(); z = zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED, compresslevel=9); D, _ = public(wanted()); L = sorted(D); stamp = lambda n: zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0))
-    for n in L: i = stamp(n); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, D[n])
-    tz = next(iter(sorted((ROOT / "tools/pocket").glob("tzdata-*.whl"))), None)
+    """-> {name: bytes} of everything the engine needs, [the repo's own names]"""
+    D, _ = public(wanted()); L = sorted(D); D = {n: D[n] for n in L}; tz = next(iter(sorted((ROOT / "tools/pocket").glob("tzdata-*.whl"))), None)
     if not tz: sys.exit("[STOP] tools/pocket/tzdata-*.whl is not in this checkout: without it the phone knows no time zones (git sparse-checkout add tools/pocket)")
-    if tz:
-        with zipfile.ZipFile(tz) as w: [z.writestr((lambda i: (setattr(i, "compress_type", zipfile.ZIP_DEFLATED), i)[1])(stamp(n)), w.read(n)) for n in sorted(w.namelist()) if n.startswith("tzdata/")]
-    z.close(); return b.getvalue(), L
+    with zipfile.ZipFile(tz) as w: D.update((n, w.read(n)) for n in sorted(w.namelist()) if n.startswith("tzdata/"))
+    std = set((ROOT / "tools/pocket/std.txt").read_text("utf-8").split()); top = {m for n, b in D.items() if n.endswith(".py") for x in re.finditer(r"^(?:from ([\w.]+) import|import ([^\n#;]+))", b.decode("utf-8"), re.M) for m in ([x[1]] if x[1] else [y.strip().split(" as ")[0] for y in x[2].split(",")])}
+    D["lib.txt"] = "\n".join(sorted(m for m in top if m.replace(".", "/") + ".py" in std or m.replace(".", "/") + "/__init__.py" in std)).encode()
+    with zipfile.ZipFile(ROOT / "tools/pocket/python_stdlib.zip") as z: D["rest.txt"] = "\n".join(sorted(n[:-3].removesuffix("/__init__").replace("/", ".") for n in z.namelist() if n.endswith(".py") and n not in std)).encode()
+    return D, L
+def zipped(D, how):
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w", how, compresslevel=9) as z:
+        for n in D: i = zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0)); i.compress_type = how; z.writestr(i, D[n], compresslevel=9)
+    return b.getvalue()
+def solid(D):
+    kind = lambda n: n.rsplit(".", 1)[-1] if n.endswith((".py", ".json", ".css", ".js")) else "z"; return zipped({"all.zip": zipped({n: D[n] for n in sorted(D, key=lambda n: (kind(n), n))}, zipfile.ZIP_STORED)}, zipfile.ZIP_LZMA)
+def opened(f):
+    """core.zip -> the zip with every file (tests read it with this)"""
+    return zipfile.ZipFile(io.BytesIO(zipfile.ZipFile(f).read("all.zip")))
+def ident(D): return hashlib.sha256(b"".join(n.encode() + b"\0" + hashlib.sha256(D[n]).digest() for n in sorted(D))).hexdigest()
+
+
+def library():
+    """Python's library in two parts. The list of the first one, tools/pocket/std.txt, is what a real start loads (sys.modules after boot.load). A start or a usual question that needs a module outside it asks for the rest: tests/test_pocket_speed.cjs turns red"""
+    f = ROOT / "tools/pocket/python_stdlib.zip"; want = set((ROOT / "tools/pocket/std.txt").read_text("utf-8").split())
+    with zipfile.ZipFile(f) as z: D = {n: z.read(n) for n in z.namelist() if not n.endswith("/")}
+    first = {n: b for n, b in D.items() if n in want}; return first, {n: b for n, b in D.items() if n not in first}
+
+
+def same_zip(f, D, read=zipfile.ZipFile):
+    try:
+        with read(f) as z: return sorted(z.namelist()) == sorted(D) and all(z.read(n) == D[n] for n in D)
+    except (OSError, KeyError, zipfile.BadZipFile): return False
 
 
 if __name__ == "__main__":
-    b, L = pack(); f = OUT / "core.zip"; same = f.is_file() and f.read_bytes() == b; S = [[n, n.removeprefix("tools/web_public/")] for n in L if n.startswith("tools/web_public/") and n.endswith(".json")]
-    J = OUT / "pocket.js"; js = J.read_text("utf-8"); v = hashlib.sha256(b + b"".join((OUT / n).read_bytes() for n in ("boot.py", "worker.js"))).hexdigest()[:8]; new = re.sub(r"const V = '\?v=\w+'", f"const V = '?v={v}'", js); same = same and new == js      # a phone never mixes an old engine with a new page
-    if "--check" in sys.argv: print("[OK] the phone's engine is up to date" if same else "[FIX] run python3 tools/pocket_build.py"); sys.exit(not same)
-    f.write_bytes(b); J.write_text(new, "utf-8"); (OUT / "files.json").write_text(json.dumps(S)); print(f"{len(L)} files, {len(b) / 1024:.0f} KB, version {v}")
+    D, L = pack(); std, rest = library(); PY = OUT / "py"; sid = ident({**std, **{"rest/" + n: b for n, b in rest.items()}})[:8]; want = {f"std-{sid}.zip": std, f"rest-{sid}.zip": rest}
+    asked = {"tools/web_public/" + m for n in L if n.endswith(".py") for m in re.findall(r"""\b(?:site|page)\(["']([\w/-]+\.json)["']""", D[n].decode("utf-8"))} - {"tools/web_public/jarvis/voices/lines.json"}      # what a tool reads from the site by name: here too, or the one thread waits for the network in the middle of an answer
+    S = json.dumps([[n, n.removeprefix("tools/web_public/")] for n in sorted(asked | {n for n in L if n.startswith("tools/web_public/") and n.endswith(".json")})]); f = OUT / "core.zip"; ok = same_zip(f, D, opened) and all(same_zip(PY / n, d) for n, d in want.items())
+    b = f.read_bytes() if ok else solid(D); boot = (OUT / "boot.py").read_bytes(); short = lambda x: hashlib.sha256(x).hexdigest()[:16]
+    W, J = OUT / "worker.js", OUT / "pocket.js"; w, js = W.read_text("utf-8"), J.read_text("utf-8")
+    w0, w = w, re.sub(r"const LIST = \[.*?\];  ", lambda _: f"const LIST = {S};  ", w)
+    nw = re.sub(r"const PACK = \{[^}]*\}", f"const PACK = {{ lib: '{sid}', core: '{short(b)}', boot: '{short(boot)}' }}", w)                # the phone keeps a pack only when it is the one this worker knows
+    v = hashlib.sha256(b + boot + nw.encode()).hexdigest()[:8]; nj = re.sub(r"const V = '\?v=\w+'", f"const V = '?v={v}'", js); ok = ok and nw == w0 and nj == js      # a phone never mixes an old engine with a new page
+    if "--check" in sys.argv: print("[OK] the phone's engine is up to date" if ok else "[FIX] run python3 tools/pocket_build.py"); sys.exit(not ok)
+    f.write_bytes(b); W.write_text(nw, "utf-8"); J.write_text(nj, "utf-8")
+    for old in [x for g in ("std-*.zip", "rest-*.zip") for x in PY.glob(g) if x.name not in want]: old.unlink()
+    for n, d in want.items():
+        if not same_zip(PY / n, d): (PY / n).write_bytes(zipped(d, zipfile.ZIP_DEFLATED))
+    print(f"{len(L)} files, engine {len(b) / 1024:.0f} KB, Python's library {(PY / f'std-{sid}.zip').stat().st_size / 1024:.0f} KB (+ {(PY / f'rest-{sid}.zip').stat().st_size / 1024:.0f} KB only when asked for), version {v}")

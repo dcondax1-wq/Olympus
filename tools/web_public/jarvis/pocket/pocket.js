@@ -2,7 +2,7 @@
 //   pocket() -> Promise<OS | null>     OS = { phone: true, agent, get(path), post(path, body), run(tool, args), say(text), el, ago, on(fn) }     null = this device cannot (old browser), or it is switched off
 // fn hears { ev: 'load', part, text } while it starts, { ev: 'up', tools, ms } and { ev: 'moved' } when a mission took a step.
 import { PROVIDERS, MODELS, ORDER } from '../agent.js?v=13';
-const V = '?v=b06b4dbe', can = () => typeof Worker === 'function' && typeof WebAssembly === 'object' && typeof indexedDB === 'object' && !(navigator.deviceMemory && navigator.deviceMemory < 3);
+const V = '?v=8f1a6e96', can = () => typeof Worker === 'function' && typeof WebAssembly === 'object' && typeof indexedDB === 'object' && !(navigator.deviceMemory && navigator.deviceMemory < 3);
 let made = null; const ears = new Set();
 function keys() {
   try { const s = JSON.parse(localStorage.getItem('jarvis.smart') || '{}'); if (s.on === false) return { keys: {}, models: {}, urls: {} }; const models = {}; for (const id of ORDER.think) { const m = MODELS[id]; (models[m.p] = models[m.p] || []).push(m.id); } if (s.models) for (const p in s.models) models[p] = [s.models[p], ...(models[p] || [])]; return { keys: s.keys || {}, models, urls: Object.fromEntries(Object.entries(PROVIDERS).map(([k, v]) => [k, v.url])), order: [s.provider, 'groq', 'gemini', 'openrouter', 'anthropic'].filter((x, i, a) => x && a.indexOf(x) === i) }; } catch (e) { return { keys: {}, models: {}, urls: {} }; }
@@ -19,7 +19,7 @@ export function pocket({ agent = 'jarvis' } = {}) {
     const post = (path, body) => { same(); return send({ method: 'POST', path, body: { agent, ...body } }); };
     const OS = { phone: true, agent, get: (path) => send({ method: 'GET', path }), post, run: (tool, args) => post('run', { tool, args: args || {} }), say: (text) => post('say', { text }), el, ago, on: (f) => { ears.add(f); return () => ears.delete(f); } };
     const k = keys(); was = JSON.stringify(k); send({ up: { keys: k } }).then((r) => { if (!r.ok) { made = null; w.terminate(); return ok(null); } OS.tools = r.tools; ok(OS); });
-    addEventListener('visibilitychange', () => { if (document.hidden) w.postMessage({ save: true }); }); addEventListener('pagehide', () => w.postMessage({ save: true }));
+    addEventListener('visibilitychange', () => w.postMessage({ hidden: document.hidden })); addEventListener('pagehide', () => w.postMessage({ save: true }));
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* it still keeps them */ }
   }));
 }

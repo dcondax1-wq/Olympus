@@ -1,6 +1,6 @@
 """The same engine that runs on the Mac (core/), inside this page. What a phone cannot do is said plainly: no programs, no folders, no background threads; the internet only where a site lets a web page read it.
 worker.js calls: up(home), call(method, path, body) -> json text, work() -> json text of the missions that moved."""
-import concurrent.futures as cf, email.message, io, json, os, shutil, sqlite3, sys, threading, time, urllib.error, urllib.parse, urllib.request, zlib
+import concurrent.futures as cf, email.message, io, json, os, shutil, sqlite3, sys, threading, time, urllib.error, urllib.parse, urllib.request
 
 threading.Thread.start = lambda self: None                          # there is one thread. What a helper thread did on the computer is done by work() here, or not at all
 class Inline(cf.Executor):
@@ -22,7 +22,8 @@ SKIP = {"user-agent", "host", "content-length", "accept-encoding", "connection",
 def urlopen(url, data=None, timeout=None, **k):
     """urllib over the browser's own request; the browser decides which sites may be read"""
     import js
-    r = url if isinstance(url, urllib.request.Request) else urllib.request.Request(url, data); x = js.XMLHttpRequest.new(); x.open(r.get_method(), r.full_url, False); x.responseType = "arraybuffer"
+    r = url if isinstance(url, urllib.request.Request) else urllib.request.Request(url, data); x = js.XMLHttpRequest.new(); x.open(r.get_method(), r.full_url, False); x.responseType = "arraybuffer"; x.timeout = int(min(timeout or 15, 60) * 1000)       # one thread: while this waits, nothing else is answered
+    if not js.LINE.on: raise urllib.error.URLError("there is no internet right now")
     for h, v in r.header_items():
         if h.lower() not in SKIP: x.setRequestHeader(h, v)
     body = r.data if data is None else data
@@ -61,23 +62,79 @@ def ai(prompt, kind="quick", image=None, system=None):
     raise Refused(tried, "not_ready")
 
 
-def ready_made(home, root="/olympus"):
-    """what Python made of these files stays on the phone: the next start of the same version reads that instead of working it out again. Another version gets its own folder, the old one goes"""
+class Rest:
+    """Python's library comes in two parts. The first holds what the engine loads; the second (a megabyte) is fetched the first time something asks for a module that is not there"""
+    url = ""; tried = False; names = None
+    def find_spec(self, name, path=None, target=None):
+        if self.names is None and os.path.exists("/olympus/rest.txt"): self.names = set(open("/olympus/rest.txt").read().split())
+        if self.tried or not self.url or name not in (self.names or ()): return None
+        self.tried = True; import importlib.util, js
+        x = js.XMLHttpRequest.new(); x.open("GET", self.url, False); x.responseType = "arraybuffer"
+        try: x.send(None)
+        except Exception: self.tried = False; return None                        # no signal: the next time
+        if x.status != 200: self.tried = False; return None
+        with open("/lib/rest.zip", "wb") as f: f.write(x.response.to_py())
+        sys.path.append("/lib/rest.zip")
+        for n, m in list(sys.modules.items()):                                    # a package whose other half lies in the second part
+            if hasattr(m, "__path__") and str(getattr(m, "__file__", "")).startswith("/lib/python") and isinstance(m.__path__, list): m.__path__.append("/lib/rest.zip/" + n.replace(".", "/"))
+        return importlib.util.find_spec(name) if "." not in name else next((s for f in sys.meta_path if f is not self and (s := f.find_spec(name, sys.modules[name.rpartition(".")[0]].__path__))), None)
+REST = Rest(); sys.meta_path.append(REST)
+
+
+def unpack(f, made=None):
+    """the engine's files out of core.zip; made = what Python worked out of the files of the last version (kept()): a file that did not change is not worked out again"""
+    import zipfile
+    with zipfile.ZipFile(f) as z: b = io.BytesIO(z.read("all.zip")) if z.namelist() == ["all.zip"] else f
+    with zipfile.ZipFile(b) as z:
+        z.extractall("/olympus"); C = {i.filename: i.CRC for i in z.infolist()}
+    for n in C:
+        if n.endswith(".py"): os.utime("/olympus/" + n, (1e9, 1e9))
+    json.dump(C, open("/olympus/.crc", "w")); os.makedirs("/made", exist_ok=True); sys.pycache_prefix, sys.dont_write_bytecode = "/made", False      # the folder must be there: Python makes the missing ones beside itself
+    if not made or not os.path.exists(made): return
     try:
-        L = sorted(os.path.join(d, f) for d, _, F in os.walk(root) for f in F if f.endswith(".py")); n = 0
-        for f in L:
-            with open(f, "rb") as x: n = zlib.crc32(x.read(), n)
-            os.utime(f, (1e9, 1e9))
-        top = os.path.join(home, ".made"); mine = os.path.join(top, f"{n:08x}-{sys.version_info[0]}{sys.version_info[1]}")
-        for d in os.listdir(top) if os.path.isdir(top) else []:
-            if os.path.join(top, d) != mine: shutil.rmtree(os.path.join(top, d), ignore_errors=True)
-        sys.pycache_prefix, sys.dont_write_bytecode = mine, False
-    except OSError: pass                                                 # no room: it only starts slower
+        with zipfile.ZipFile(made) as z:
+            was = json.loads(z.read("crc"))
+            if was.pop("python", "") != sys.version: return
+            for n in z.namelist():
+                src = n.removeprefix("olympus/").rsplit(".", 2)[0] + ".py"
+                if n != "crc" and C.get(src) == was.get(src): z.extract(n, "/made")
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile): pass                 # it only starts slower
+    finally: os.remove(made)
+def kept(f):
+    import zipfile
+    C = json.load(open("/olympus/.crc"))
+    with zipfile.ZipFile(f, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
+        z.writestr("crc", json.dumps({**C, "python": sys.version}))
+        for d, _, F in os.walk("/made/olympus"):
+            for x in F: p = os.path.join(d, x); z.write(p, os.path.relpath(p, "/made"))
+def loose(f, to):
+    """core.zip as the plain zip inside it: the next starts need not press it open again"""
+    import zipfile
+    with open(to, "wb") as o, zipfile.ZipFile(f) as z: o.write(z.read("all.zip"))
+
+
+def library():
+    """the parts of Python's own library that the engine's files ask for (lib.txt, written by the packer): known before the engine itself, so an update of the engine does not wait for them"""
+    import importlib
+    for n in open("/olympus/lib.txt").read().split():
+        try: importlib.import_module(n)
+        except ImportError: pass
+def load(home):
+    """every part and every tool, but nothing of his: no records, no keys. What Python looks like after this is what the phone keeps as a picture (worker.js) and wakes up from"""
+    os.environ["OLYMPUS_HOME"] = home
+    from core import brain, missions, server, store, tools, tools_core
+    from engine import cme_calendar, instruments; from friday import book, checks, journal, learn, replay, sources, strategies, venues       # what the first look at his records needs
+    tools.load(); brain.phone = brain.claude = ai; brain.claude_ready = lambda: True if any((AI.get("keys") or {}).values()) else NO_KEY
+def wake():
+    """after a picture: whatever must not be the same at every start"""
+    import random, secrets
+    from core import server
+    random.seed(); server.TOKEN = secrets.token_urlsafe(24); sys.path_importer_cache.clear()
 def up(home):
     """opens the records on this phone and every tool that can work here"""
-    os.environ["OLYMPUS_HOME"] = home; os.makedirs(home, exist_ok=True); ready_made(home)
-    from core import brain, missions, server, store, tools, tools_core
-    tools.load(); brain.phone = brain.claude = ai; brain.claude_ready = lambda: True if any((AI.get("keys") or {}).values()) else NO_KEY; missions.recover(); fine = store.meta("first") or tools_core.first_run()
+    os.makedirs(home, exist_ok=True); shutil.rmtree(os.path.join(home, ".made"), ignore_errors=True)
+    from core import missions, server, store, tools, tools_core
+    server.START = time.time(); missions.recover(); store.meta("first") or tools_core.first_run()
     return json.dumps({"tools": sum(tools.state(t)[0] == "ready" for t in tools.TOOLS.values()), "broken": tools.BROKEN})
 
 
