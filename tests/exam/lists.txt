@@ -1,0 +1,114 @@
+== groc
+start a grocery list milk eggs bread || milk && eggs && bread
+oh and butter || butter
+scratch the bread || bread
+whats on it now || milk && butter && eggs || bread
+== groc2
+add bananas to groceries || bananas
+and chicken, rice and hot sauce || chicken && rice && hot sauce
+how many things is that || \d
+i got the milk || milk
+whats left || eggs|butter|bananas || \bmilk\b
+== pack
+make me a packing list for the weekend: charger, jeans, toothbrush || charger && jeans && toothbrush
+add socks and my headphones || socks && headphones
+read it back || charger && socks && headphones
+delete the whole list || yes or no|sure|delete|removed|gone|cleared
+no wait keep it || kept|back|undone|ok|still|restored|fine|not delet
+== typo
+ad protien powder to shoping list || protein|protien
+whats on my shopping lsit || protein|protien
+== two
+put tape on the hardware list and soap on the grocery list || tape && soap && hardware && grocery
+show me the hardware one || tape || soap
+== todo
+new todo call the bank || bank
+another one, cancel the gym membership || gym
+read me my todos || bank && gym
+mark the bank one done || bank && done|checked|complete|marked
+whats still open || gym || call the bank
+== order
+i need to: email Rosa, fix the van light, pay the water bill || rosa && van && water
+put the water bill first || water && first|top|moved|ok
+whats first || water
+== move
+move tape to the grocery list || tape && moved|grocer
+is it off hardware now || yes|no\b|not|empty|moved
+== dupes
+add eggs again || already|eggs
+== clear
+empty my grocery list || yes or no|sure|cleared|emptied|empty
+yes || cleared|emptied|empty|done|gone|removed
+whats on it || empty|nothing
+undo that || back|restored|eggs|milk|undone
+== movies
+add the matrix to stuff to watch || matrix
+also add dune || dune
+pick one for tonight || matrix|dune
+== gifts
+gift ideas for Nora: candle, a scarf || candle && scarf
+whats on her list || candle && scarf
+== count
+how many lists do i have || \d|one|two|three|four|five|six
+name them || grocer
+== aisle
+whats on the list || which|grocer|shop|\?|list
+== num
+remove the second one || removed|off|deleted|which|\?
+== spanish
+agrega huevos a la lista || huevos|eggs
+== long
+ok list for the van: oil change, new wipers, air filter, check tire pressure, vacuum it || oil && wipers && filter && tire && vacuum
+i did the wipers and the vacuum || wipers && vacuum
+what havent i done || oil && filter && tire || wipers
+== priorities
+my top 3 today are invoices, the Maya preview and laundry || invoice && preview && laundry
+what was number 2 || preview|maya
+swap 1 and 3 || laundry|swapped|done|ok
+so whats number 1 || laundry
+== wishlist
+i want a standing desk eventually put it on a wishlist || standing desk
+how much was that desk || don't know|not|no price|add|\$|you didn't
+its 220 || 220
+total my wishlist || 220
+== shop
+we're out of coffee and paper towels || coffee && paper towel
+what do i need at the store || coffee
+== done
+cross off coffee || coffee
+did i get paper towels || no\b|not yet|still|on (?:the|your)
+== l_party
+new list party: cups, ice, chips || cups && ice && chips
+who has the party list || cups|ice|chips|don't|you
+two more: napkins and soda || napkins && soda
+ice is done || \bice\b
+whats still needed || cups && chips && napkins
+== l_q
+do i have milk on a list || yes|no\b|not|milk
+which list is coffee on || grocer|not|none
+== l_natural
+oh we need dish soap || soap
+and i should probably call the landlord || landlord
+is the landlord thing on the grocery list || no\b|task|not
+== l_sort
+alphabetize my grocery list || \w+
+how many left to buy || \d|one|two|three|four|five|six|none
+== l_bulk
+grocery: apples, oats, yogurt, coffee creamer, ground beef, tortillas, limes || apples && oats && yogurt && creamer && beef && tortillas && limes
+i got everything except the limes and the beef || limes && beef
+so what do i still need || limes && beef || yogurt|oats
+== l_typo2
+remvoe limes || limes && removed|off|deleted|yes or no
+== l_bag
+whats in my gym bag list || don't|no\b|empty|nothing|start|which
+make one then: shoes towel headphones || shoes && towel && headphones
+whats in it || shoes && towel
+== l_cap
+add TAX STUFF to my todo list in caps || tax
+== l_undo
+add ketchup || ketchup|which
+no wait mustard || mustard
+did ketchup get added || ketchup && no\b|removed|yes|replaced|not
+== l_end
+how many things on all my lists || \d
+which is longest || grocer|todo|task|list

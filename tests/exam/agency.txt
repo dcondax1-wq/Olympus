@@ -1,0 +1,87 @@
+== status
+hows the agency doing || lead|client|\$\s?\d|goal|agency
+any new replies || repl|none|no\b|nothing|inbox|0
+who have i contacted this week || none|nobody|no one|0|nothing
+== client
+add a client called Pellwick Bakery || pellwick
+they want a one page site with hours and a menu || pellwick|hours|menu|noted|added|saved
+what did Pellwick want || hours|menu
+== pipeline
+move Pellwick to proposal sent || pellwick && proposal
+whos at proposal stage || pellwick
+they said yes || congrat|nice|great|invoice|agreement|deposit|which|who
+== price
+what do i charge for a one pager || \$\s?\d
+with monthly care || month|\$\s?\d
+whats the cheapest package || \$\s?\d
+== site
+make a website for Corner Fade Barbers || corner fade && site|page|draft|ready|built
+change the phone number to 555 0199 || 0199
+add their hours 9 to 6 || 9|hours
+is it online || no\b|not|only|private|no (?:public )?(?:address|link)
+send it to them || not sent|yourself|can't|cannot|won't|copy|share|yes|never send|you press send
+== google
+do they have a google listing || check|don't know|look|can't|listing|search|where
+~mind how do i get them on google maps || business profile|google|verify|claim|@key
+== email
+write a first email to Brickside Pizza || brickside && draft|subject|hi |hello
+shorter || brickside|pizza|website|site
+mention i saw their menu is a photo || menu
+dont say cheap || .{20} || \bcheap\b
+== followups
+who needs a follow up || nobody|none|no one|follow|pellwick|lead
+draft the follow up for Luna Nails || luna && draft|hi |hello|follow|checking
+== money
+whats my goal for the agency || goal|\$\s?\d
+how close am i || \$|away|left|client|0
+~mind how many clients do i need for 2000 a month || \d && client|@key
+== dnc
+they asked me to stop emailing them, Harbor Auto || harbor auto && do.not.contact|blocked|never|won't|stop|noted
+who is on the do not contact list || harbor
+== call
+prep me for calling Luna Nails || luna && ask|hi |script|say|open
+what if they say they use facebook || facebook|site|google|search|own
+ok and if they ask how long it takes || day|week|hour
+== visit
+im walking into shops today give me the line || hi |hello|website|quick|i'm
+they said leave a card || card|follow|back|thank|write
+log it: visited Quillon no answer || noted|logged|saved|added|quillon|do.not.contact
+== proposal
+send pellwick the proposal || not sent|yourself|can't|cannot|won't|draft|copy|press send|nothing leaves
+show me the proposal || proposal|pellwick
+== invoice
+did pellwick pay || no\b|not|nothing|unpaid|don't|yet
+mark pellwick paid 400 || 400|yes or no
+how much have i collected || 400|\$\s?0|\$
+== portfolio
+how many sites have i built || \d|none|one|two
+== area
+~mind what kind of business should i go after first || barber|restaurant|salon|contract|local|@key
+~mind why them || because|website|owner|walk|cash|need|@key
+== law
+do i need a contract for a 300 dollar site || yes|agreement|short|lawyer|in writing|@key|recommend
+can i use photos from their facebook || permission|ask|no\b|not without|their
+== morning
+whats the one thing for the business today || call|send|follow|build|visit|ask|first
+== a_two
+add lead Fern and Fig Florist, met the owner, they want a site in spring || fern && spring|added|saved|lead
+remind me to check back in march || march && fern|check|remind
+what do i know about the florist || fern|spring
+== a_price
+a customer only has 200, what can i offer || \$|one page|page|smaller|starter
+~mind is that worth my time || hour|worth|depends|\$|@key
+== a_tired
+i sent 5 messages today count them || \b5\b|five
+did anybody write back || no\b|none|nothing|don't|not|0
+~mind is 5 enough || more|10|day|week|volume|@key
+== a_site2
+make a site for Quillon Roofing || do.not.contact|asked|won't|not|draft|page|private
+make one for Fern and Fig Florist instead || fern && site|page|draft|ready|built
+what did you put for reviews || none|blank|not|no\b|invent
+and the phone number || blank|none|missing|need|add|don't|0199
+== a_truck
+i saw a plumber truck that says Delmar Drains, add them || delmar && added|saved|lead|noted
+who did i just add || delmar
+== a_more
+list my leads || lead|fern|pellwick|none|no
+which ones are hot || hot|none|fern|pellwick|no

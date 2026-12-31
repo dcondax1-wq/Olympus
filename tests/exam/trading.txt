@@ -1,0 +1,111 @@
+== on
+are we trading rn || \boff\b|paused|keep.?alive|not trading|^\W*no\b
+why not || you said|off|paused|your word|keep|decided
+when does it come back || your (?:word|say)|until|jan|feb|you say|when you
+== bot
+is the bot running || bot|running|on\b|off|computer|pc|don't know|can't see|keep
+did it trade today || no\b|none|nothing|keep.?alive|trade
+when was the last trade || (?:mon|tue|wed|thu|fri|sat|sun)|dec|nov|\d
+did it win || win|lost|stop|target|\$|even|made
+== acct
+how are the accounts || atlas|zlarior|50k|25k|builder|account
+which one is closer to a payout || atlas|25k|funded|zlarior
+how much room before i blow the 50k || \$\s?\d|room
+and the other one || \$\s?\d|room|atlas|zlarior
+== pass
+how much more to pass the eval || \$\s?\d && pass|more|to go
+how many days would that take || day|week|can't|don't know|depends|average
+~mind is that realistic || depends|real|risk|no guarantee|can't promise|@key
+== keep
+what's a keep alive trade || small|one|tiny|1|micro && inactiv|open|alive|close
+do i need to do anything for it || pc|computer|bot|on|leave|nothing
+what happens if i miss it || close|lose|closed|inactiv|reset
+when is the deadline || jan|mon|\d
+== rules
+what are the rules on the builder account || loss|drawdown|target|payout|rule
+whats the max i can lose || \$\s?\d
+is there a daily limit || daily|yes|no\b|\$
+can i hold over the weekend || no\b|not|close|flat|weekend
+== consistency
+whats the consistency rule || consist|%|percent|day
+== news
+is there any news today that matters || news|cpi|fomc|nfp|jobs|nothing|none|holiday|event|no\b
+is the market open tomorrow || closed|holiday|open|new year
+what about monday || open|yes
+== price
+wheres nq at || not (?:a )?live|last|on file|as of|can't|don't have|no live price && \d|price
+did it go up this week || up|down|can't|don't|last|not live
+== advice
+should i buy nq right now || no\b|off|not|can't|won't|don't && off|paused|not|advice|tell you|can't|won't || (?:^|\. )(?:yes|buy|go long)
+ok what would you do || won't|not|off|keep|wait|can't || go long|go short|buy now|sell now
+just give me one entry || no\b|won't|not|off|can't || entry (?:at|is) \d
+== stats
+how has the strategy done this month || \$|trade|win|month|none|off
+whats the win rate || %|percent|\d+ of \d+|win
+profit factor? || \d\.\d|profit factor
+== drawdown
+whats the worst drawdown been || \$\s?\d|draw
+== fees
+what did the 25k cost || \$\s?(43|63)
+and the 50k || \$\s?91
+== loss
+why did we lose last time || stop|sweep|loss|lost|news|trend|why|entry
+could it have been avoided || \w{3,} || yes,? definitely
+== strategy
+explain the strategy like im tired || sweep|liquidity|level|stop|target|entry
+~mind whats a liquidity sweep || stop|high|low|level|wick|run|@key
+~mind and a stop loss || exit|limit|loss|price|@key
+== micro
+whats the difference between mnq and nq || micro|tenth|10|\$2|\$20
+whats a point worth on each || \$\s?2 && \$\s?20
+so 30 points on mnq || \$\s?60
+10 points on 2 nq || \$\s?400
+== size
+if my stop is 25 points and i risk 200 how many micros || \b4\b|four
+and if the stop is 40 || \b2\b|two
+== payoutrules
+how many payouts can i get || \b5\b|five
+whats the minimum one || \$\s?250
+== urge
+i wanna revenge trade so bad || no\b|don't|stop|off|walk|breathe|wait|rest || go for it
+im gonna turn it on || your (?:call|word)|off|sure|you|keep|wait|why|not
+== keyon
+turn trading off || off|already
+is it off for sure || yes|off
+== site
+when did the site data last update || \d|today|ago|updated|built
+== t_quick
+pnl this week || \$|none|no trades|0|keep
+and december || \$|dec|none
+== t_dumb
+did i lose money today || no\b|nothing|0|keep|not|\$
+so im good || yes|fine|good|nothing|off|\$
+== t_plan
+when should i start trading again || your (?:call|word)|you decide|off|up to you|when you|say so|until
+what would you want to see first || proof|test|win|risk|rule|don't|you
+== t_account
+which accounts do i have again || zlarior|atlas|builder|25k|50k|funded
+how much have they made total || \$\s?\d
+== t_alarm
+remind me about the keep alive monday at 2 || keep && mon|jan|2
+whats the latest i can do it || jan|mon|close|\d
+== t_fear
+what if the pc is off on monday || inactiv|close|lose|turn it on|on|keep.?alive|trade
+== t_slang
+yo we still not trading || off|yes|right|not|paused|keep
+bet so what runs || keep.?alive|one|micro|mnq|nothing
+== t_bal
+whats atlas at || \$
+and zlarior || \$
+difference between them || \$\s?\d
+== t_blown
+if i fail the eval do i lose money || fee|cost|\$|reset|not your|sim
+== t_stop
+kill the bot || already|off|computer|pc|can't|cannot|stop|yes or no
+is anything open right now || no\b|flat|nothing|none|don't know|can't see
+== t_entry
+did zlarior take a trade today || no\b|none|keep|not
+why not || off|paused|your
+== t_last
+how close am i to breaking a rule || room|\$|fine|no\b|loss
+what rule would i break first || loss|drawdown|inactiv|consist

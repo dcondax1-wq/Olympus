@@ -1,0 +1,118 @@
+== hi
+hey || hey|hi\b|hello|sir|morning|evening|yes\??
+you there? || yes|here|sir|listening
+whats up || \w{2,}
+== howru
+hows it going || good|fine|well|ready|here|you
+im doing bad honestly || sorry|what happened|here|hear|talk|rough|that sounds
+idk just tired || rest|sleep|tired|break|water|easy|one thing
+== thanks
+thanks || welcome|any ?time|sure|course|pleasure
+youre the best || thank|glad|kind|here|sir
+== name
+whats your name || jarvis
+who made you || you|claude|built|olympus|made
+are you a real person || no\b|not|i'm jarvis|assistant|software|ai\b
+== joke
+tell me a joke || .{15} || @key
+another one || .{15} || @key
+thats terrible || .{3}
+== bored
+im bored || \w{4,}
+~mind surprise me || \w{4,}
+== mood
+im stressed about money || money|one|step|hear|let's|help|\$
+i feel like im not doing enough || you|done|enough|one|step|hard|lot
+~mind give me a pep talk || \w{6,}
+== sad
+my grandpa is in the hospital || sorry|hope|here|hard
+i dont wanna talk about it || ok|okay|here|fine|sure|understood|whenever || tell me more
+== angry
+you suck || sorry|fair|what|fix|better|wrong
+no that was wrong || sorry|what|which|fix|wrong|meant|once more|again
+ugh never mind || ok|okay|sure|fine|alright|dropped|here
+== sleep
+cant sleep || try|breathe|screen|write|off your mind|list|timer|rest
+~mind say something calming || breathe|slow|rest|okay|calm|@key
+== food
+what should i eat || egg|rice|chicken|sandwich|something|cook|order|hungry|@key
+im hungry || eat|food|snack|water|cheap|egg|pasta
+== sports
+did the game go ok last night || don't|can't|not|no live|score|@key
+== facts
+~mind how tall is the eiffel tower || 3[0-3]0|1,?0[0-9]{2}|@key
+~mind who wrote romeo and juliet || shakespeare|@key
+~mind why is the sky blue || scatter|light|@key
+== math
+whats 17 times 23 || 391
+half of that || 195\.5
+== coin
+flip a coin || heads|tails
+roll a dice || \b[1-6]\b
+pick a number between 1 and 10 || \b([1-9]|10)\b
+== convert
+how many cups in a quart || \b4\b|four
+whats 72 f in celsius || 22
+and 10 miles in km || 16
+how many ounces in 2 pounds || 32
+== spell
+how do you spell necessary || necessary|n.?e.?c.?e.?s.?s.?a.?r.?y
+== define
+~mind what does procrastinate mean || delay|put.{0,8}off|postpone|@key
+== bye
+alright im out || bye|later|night|see|take care|here when
+== praise
+i actually did all my tasks today || nice|great|good|well done|proud
+== random
+is a hotdog a sandwich || \w{3,}
+do you ever get tired || no\b|not|don't|never
+what can you do || remind|list|task|money|call|site|note|for example|say it
+what cant you do || can't|cannot|not|send|post|pay|trade
+== brotalk
+yo jarvis || yes|yo|sir|here|what
+lowkey forgot what i was doing || you|last|task|was|earlier|said|list|nothing
+bet || ok|bet|got|sure|alright|here
+== repeat
+say that again || \w{3,}
+louder || loud|volume|device|phone|ok|settings|voice
+slower || slow|ok
+== stop
+shut up || ok|quiet|sure|stopping|hush|muted|standing by
+you can talk again || ok|here|back|sure
+== s_late
+its 3am and im still up || sleep|rest|bed|late
+i know i know || okay|ok|alright|sleep|here|fine
+== s_win
+i landed my first client || congrat|huge|great|nice|well done
+~mind what do i do now || deposit|write|agreement|invoice|scope|start|ask|@key
+== s_fail
+they ghosted me || sorry|follow|happens|one more|next|tough
+should i follow up || yes|one|short|wait|day
+== s_meta
+why do you keep saying sir || chief|sir|stop|call you|say
+do you remember what we just talked about || sir|follow|client|yes|ghost|just
+== s_mot
+i dont wanna do anything || one|small|start|timer|rest|okay|hear
+fine give me the smallest thing || call|text|preview|dentist|task|one|5
+did it || nice|good|done|well|next|which
+== s_opin
+pineapple on pizza || \w{3,}
+~mind youre wrong || fair|agree|sorry|why|@key
+== s_time
+happy new year || happy|you too|new year
+is it new years eve || yes|tonight|dec 31|today
+== s_odd
+beep boop || \w{2,}
+asdfgh || what|again|didn't|not sure|say
+um || \?|yes|here|listening|go
+== s_love
+love you man || you too|kind|glad|here|sir|appreciate
+== s_q
+are you smarter than siri || \w{3,}
+~mind whats the meaning of life || \w{5,}|@key
+== s_back
+im back || welcome|hey|hello|good|here
+did anything happen || nothing|no\b|task|reminder|new
+== s_end
+im going to bed tell me something good || you|done|good|proud|rest|sleep
+thanks jarvis night || night|sleep|sir

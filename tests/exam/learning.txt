@@ -1,0 +1,88 @@
+== teach
+when i say the usual i mean add coffee to my grocery list || usual|got it|learned|will|ok
+the usual || coffee
+== correct
+remind me at five thirty to stretch || 5:30|five thirty|stretch
+no i meant am not pm || am\b|a\.m|morning|5:30 AM
+== alias
+call the grocery list the run || run|got it|ok|learned|call
+add limes to the run || limes
+== wording
+note this down fix the gate || gate
+no, i meant add it as a task || task && gate
+next time note this down means a task || task|got it|learned|ok|will
+note this down buy stamps || stamps && task
+== meaning
+if i say im cooked it means read my tasks || cooked|got it|learned|ok|will
+im cooked || task|dentist|preview
+== name
+Theo goes by T, learn that || theo|got it|T\b
+add a task call T || theo|T\b
+== forgetrule
+what have i taught you || usual|cooked|run|nothing|taught
+forget the usual || forgot|removed|gone|yes or no|sure
+the usual || what|not|don't|mean|forgot|\? || added coffee
+== study
+quiz me on capital cities || \?|capital
+paris || \?|yes|correct|right|france|next
+stop the quiz || stop|ok|done|score
+== learn
+~mind teach me what a roth ira is in three lines || tax|retire|@key
+~mind explain it simpler || tax|money|later|save|@key
+~mind give me an example || \$|\d|example|@key
+~mind test me on it || \?|@key
+== lesson
+teach me something about sales || .{40}|@key
+save that || saved|kept|noted|what|which
+== spanishlesson
+how do you say thank you in spanish || gracias
+and how much || cuanto|cu[aá]nto
+quiz me on those || \?|gracias|cuanto|@key
+== wrong
+thats not what i asked || sorry|what|meant|say|which|wrong
+i said tomorrow not today || tomorrow|sorry|which|what
+== pref
+stop saying sir || won't|ok|sure|got it|stop
+whats on today || task|today|nothing|dentist|calendar || \bsir\b
+== habit
+i want to drink more water track it || water && track|habit|count|log
+i had a glass || 1|one|logged|counted|glass
+another one || 2|two
+hows my water today || 2|two
+== habit2
+did i work out this week || workout|work out|no\b|not|nothing|logged|track
+log a workout, 30 min run || 30|run|workout|logged
+how many this week || 1|one
+== journal
+journal: rough day but i shipped the preview || saved|noted|journal|kept|got it
+what did i write in my journal || preview|rough
+== review
+what have you learned about me lately || green|navy|sister|memory|theo|learned|remember
+== practice
+quiz me on my own price list || \?|price|\$
+== progress
+how am i doing this week || done|task|water|workout|nothing|\d
+== improve
+what should you do better || tell|correct|learn|say|feedback|miss
+== skill
+~mind i want to get better at cold calls, give me a drill || call|say|practice|1|repeat|@key
+== memoryshow
+show me my memory || memory|green|sister|theo|remember
+== le_map
+when i say payday i mean add 1200 to income || payday|got it|learned|will|ok
+payday || 1,?200
+== le_call
+my word for the dentist is Dr Teeth || teeth|got it|ok|learned|remember
+when do i see Dr Teeth || 9|tomorrow|fri|jan
+== le_fix
+add jimmy to my contacts || jimmy|contact|saved|added|number
+its Jimi with one m and an i || jimi
+whats that guys name i just added || jimi
+== le_style
+shorter answers from now on || short|ok|got it|will|brief
+explain the keep alive || .{10} || ^[\s\S]{300}
+== le_q
+did you learn that or do i have to say it again || learned|remember|kept|saved|yes|got|what
+== le_end
+whats one thing you still dont understand about me || tell|don't|not|learn|yet|\?
+i like answers in one line || one line|short|got it|ok|will

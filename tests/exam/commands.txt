@@ -1,0 +1,110 @@
+== open
+open my tasks || task|open|dentist
+show me the calendar || calendar|tomorrow|dentist|open|week
+go to memory || memory|remember|open
+take me home || home|open
+== voice
+whisper || quiet|whisper|ok|low
+talk normal || normal|ok|back
+stop talking || ok|quiet|sure|stopp|standing by
+== sound
+turn the sounds off || off|quiet|muted
+sounds back on || \bon\b|back
+== screen
+show it big || big|screen|full|which|show
+close that || closed|ok|gone|done|nothing
+clear the screen || clear|ok|done|gone
+== lights
+turn the lights off || light|device|mac|can't|cannot|home|shortcut|not
+make it darker || dark|theme|light|mode|can't
+light mode || light
+dark mode again || dark
+== music
+play some music || music|play|mac|phone|can't|cannot|shortcut|open
+pause || paus|stopped|nothing
+next song || song|track|skip|mac|can't|music
+volume down || volume|device|mac|can't|button|down
+== timers
+set a timer for 3 minutes for the eggs || 3 && timer|egg|min
+another for 10 || 10
+how many timers are running || \b2\b|two|egg[\s\S]*10|10[\s\S]*egg
+kill them all || cancel|stopped|removed|off|cleared|yes or no
+== protocol
+house party protocol || bot|agency|day|today|thing || No such|FileNotFound|failed
+clean slate || clean|away|cleared|nothing is deleted|put
+make a protocol called morning: read my tasks and tell me the time || morning
+morning || task|dentist|\d:\d\d|morning
+what protocols do i have || morning|house party
+delete the morning one || yes or no|deleted|removed|gone|sure
+== routine
+when i say lights out, set a timer for 20 minutes || lights out
+lights out || timer|20
+== mac
+open safari || safari|mac|can't|cannot|phone|not|open
+take a screenshot || screenshot|can't|cannot|button|phone|mac
+lock my mac || mac|can't|cannot|not (?:connected|reach)|lock
+== phone
+call Nora || call|number|tap|don't have|phone|nora
+text Theo im here || theo && here|draft|not sent|text
+open maps to alder street || map|alder|open
+directions to the dentist || map|address|where|direction|don't have
+== app
+add this to my home screen || home screen|share|add
+send me a notification at 4 || notif|remind|4
+can you hear me || yes|hear|here
+are you listening when the app is closed || no\b|not|can't|cannot|only (?:while|when)|open
+== undo
+add a task water plants || water
+undo that || undone|removed|back|taken|deleted
+undo again || nothing|undone|removed|back|can't
+== help
+help || remind|list|task|try|say|ask
+what can i say || remind|list|try|say|for example|say it
+how do i turn on smart mode || key|smart|settings|tap|free|@key
+== settings
+how do i change your voice || voice|setting|tap
+use a british accent || british|english|voice|setting|key
+== export
+back up my stuff || back|copy|save|export|file
+whats using space || space|storage|mb|phone|can't|don't
+== web
+search for barber shops near me || search|internet|key|open|map|where|town
+~mind look up the hours for the library || search|library|which|where|town|internet|open|@key
+== fix
+youre broken || sorry|what|fix|happened
+something is wrong with the app || what|wrong|check|reload|sorry|broke
+run a check on yourself || check|ok|ready|fine|broke|working|tools
+== stop
+stop everything || stop
+ok start again || start|resum|releas|back|ok|go
+== c_chain
+add milk to groceries, set a timer for 5 minutes and tell me the time || milk && timer|5 && \d:\d\d
+== c_chain2
+remind me at 4 to call Theo and also whats on tomorrow || theo && dentist|preview
+== c_chain3
+cancel the timer then add eggs || cancel|off|stopped|removed && eggs
+== c_slang
+yo throw a 10 min timer on || 10 && timer|min
+nah kill it || cancel|removed|off|stopped|gone
+== c_half
+uh timer || how long|how many|\?|minutes
+like 12 || \b12\b
+== c_half2
+remind me || what|when|\?
+to water the plants || water|when|\?
+at 6 || water && 6
+== c_cam
+take a picture || camera|photo|can't|tap|picture
+what am i looking at || camera|see|picture|show|key
+== c_read
+read this page to me || read|which|page|nothing|open
+skip || skip|ok|next|stopped
+== c_focus
+start focus mode || focus|timer|min|started|set|quiet
+end it || end|stop|done|off|cancel
+== c_pin
+pin that || pin|saved|which|what|kept
+copy that || cop|which|what|hold
+== c_neg
+dont add anything just tell me if i have eggs on a list || eggs|yes|no\b || added
+dont remind me anymore about water || water|off|stopped|won't|cancel|removed|no reminder

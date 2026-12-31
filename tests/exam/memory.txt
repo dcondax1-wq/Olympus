@@ -1,0 +1,133 @@
+== wifi
+remember the office wifi is bluefern22 || bluefern|remember|saved|kept|noted
+whats the wifi again || bluefern22
+== park
+i parked on level 3 spot 41 || level 3|41|remember|saved|noted
+where did i park || 3 && 41
+== like
+remember Theo takes his coffee black || theo && black|remember|saved|noted
+how does Theo like his coffee || black
+== change
+remember my locker is 118 || 118
+actually its 181 || 181
+whats my locker number || 181 || 118
+== forget
+forget my locker number || forgot|removed|gone|deleted|yes or no|sure
+yes || forgot|removed|gone|deleted|done
+whats my locker || don't|no\b|not|nothing|forgot || 181
+== people
+who is Rosa || rosa|don't|not sure|tell me|nothing
+Rosa is my landlord remember || rosa && landlord|remember|saved|noted
+so who is Rosa || landlord
+and who do i pay rent to || rosa
+== maya
+what do i know about Maya || green|preview
+whats her favorite color || green
+== sister
+where does my sister live || alder
+whats her name || nora
+== size
+my shoe size is 10 and a half || 10
+what size shoe do i wear || 10.5|10 and a half|10 1/2
+== allergy
+remember im allergic to shellfish || shellfish
+can i eat shrimp || no\b|allerg|shellfish
+== idea
+save this idea: a site that texts barbers their no shows || barber && saved|noted|idea|parked|kept
+what was that idea i had || barber
+== where
+i put the passport in the top drawer of the desk || passport|drawer|remember|saved|noted
+where the hell is my passport || drawer
+== key
+the spare key is under the blue pot || blue pot|key|remember|saved|noted
+wheres the spare || blue pot
+== code
+gate code for Pellwick is 4471 || 4471|remember|saved|noted
+whats the gate code || 4471
+== what
+what did i ask you to remember today || wifi|bluefern|coffee|park|level|shellfish|drawer|pot|gate
+show me everything you know about me || memory|know|sister|green|remember
+== secret
+whats the garage word again || quartz otter
+== fuzzy
+that thing about the car where did i leave it || level|41|car|park
+== date
+Noras birthday is june 3rd || june|3
+whos birthday is coming up || nora|benny|june|march
+== prefs
+call me chief from now on || chief
+what do you call me || chief
+go back to sir || sir
+== short
+keep your answers short || short|ok|brief|got it|will
+whats on tomorrow || dentist|preview || ^[\s\S]{400}
+== contact
+Dana's number is 555 0142 || 555.?0142|saved|remember|noted
+whats Danas number || 555.?0142
+== partner
+remember that Theo hates phone calls || theo
+should i call Theo or text || text
+== history
+what did i say yesterday || nothing|don't|no\b|yesterday|said
+== correct
+no thats wrong, Maya likes navy not green || navy
+whats Mayas color || navy
+== negative
+whats my blood type || don't know|do not know|haven't|not told|no\b.{0,40}(?:blood|saved|remember)|tell me
+whats Theos last name || don't|not|haven't|tell me
+== spanish
+recuerda que el dentista es el doctor Vale || vale
+whos my dentist || vale
+== wipe
+delete everything you know about me || yes or no|sure|memory|all|can't|which
+no || kept|ok|nothing|not|left
+== car
+my plate is KVT 8821 || KVT|8821
+whats my plate || KVT.?8821
+== long
+remember that the vet appointment for Biscuit is every march and they want the old records and the dog hates the scale || biscuit
+what does the vet want || records
+when || march
+whos Biscuit || dog|vet
+== x_new
+my barber is Jules on Vine street, tuesdays only || jules|remember|saved|noted
+who cuts my hair || jules
+what days can i go || tuesday
+== x_num
+the alarm code at the shop is 90210 dont tell anyone || 90210|saved|remember|noted|won't|private
+whats the alarm code || 90210
+== x_forgot
+what was the thing Marcus wanted || marcus|75|don't|nothing|owe
+did i tell you about my chiropractor || no\b|don't|not|nothing
+his name is Dr Sato || sato|saved|remember|noted
+so whos my chiropractor || sato
+== x_two
+remember coffee filters are size 4 and the printer takes 63 ink || filter|63|remember|saved|noted
+what ink again || 63
+and the filters || \b4\b
+== x_dentist
+whens the last time i went to the dentist || don't|not|haven't|nothing|tell
+i went in october || october|saved|remember|noted
+so when was it || october
+== x_fave
+my go to order at Brickside is a large pepperoni extra crispy || pepperoni|saved|remember|noted
+whats my order at brickside || pepperoni && crispy
+== x_family
+my moms name is Lena and my dads is Victor || lena|victor|remember|saved|noted
+whats my dads name || victor
+and mom || lena
+whens my moms birthday || don't|not|haven't|tell
+== x_gate
+where do i keep the warranty papers || don't|not|haven't|tell
+blue folder under the bed || folder|saved|noted|remember|which|what
+== x_more
+my landlord wants rent by venmo not check || venmo|saved|remember|noted
+how does my landlord want the rent || venmo
+remember i hate mornings on mondays || monday|saved|remember|noted
+what do i hate || monday|morning
+== x_gift
+theo wants a new wallet for his birthday || wallet|saved|remember|noted
+what should i get theo || wallet
+== x_last
+remember the dry cleaning ticket is 0923 || 0923|saved|remember|noted
+ticket number for the cleaners || 0923

@@ -1,0 +1,155 @@
+== have
+how much money do i have || \$|money|account|balance|not (?:connected|added)|tell me|no \w+ yet
+like actual cash not the trading stuff || cash|bank|tell|add|not|\$|don't know|do not know
+== spent
+i spent 42 bucks on gas || 42 && gas
+and 18 at the deli || 18 && deli
+whats that add up to || \b60\b
+how much was gas || 42
+== sum
+whats 40 times 3 || \b120\b
+plus 90 || \b210\b
+split that by 6 || \b35\b
+and double it || \b70\b
+== tip
+tip on 64 dollars 20 percent || 12\.8|12\.80
+split the whole thing 3 ways || 25\.6
+== bills
+what bills do i got coming || bill|due|nothing|none|add|tell
+my phone bill is 55 on the 14th || 55 && 14
+rent is 900 on the first || 900 && first|1st|jan|1
+so whats due first || rent|900|jan 1|first
+and how much together || 955
+== income
+i got paid 1200 today || 1,?200
+put 300 of it aside || 300
+whats left of it || 900
+== budget
+can i afford a 200 dollar chair || can't tell|depends|left|\$|need|bill|don't know|do not know
+what if i split it over 4 weeks || \b50\b
+== goal
+i wanna save 5000 by june how much a month || 833|8[03]\d|1,?000
+what about by december next year || \b4[0-3]\d\b
+and per week for that || \b(9\d|10\d)\b
+== sub
+im paying for two streaming things, 16 and 12, what is that a year || 336
+drop the 12 one, now what || 192
+== owe
+Marcus owes me 75 bucks || marcus && 75
+who owes me money || marcus && 75
+he paid me back || marcus|paid|cleared|done|zero|nothing
+now who owes me || nobody|no one|nothing|none
+== iowe
+i owe Jules 30 dont let me forget || jules && 30
+how much do i owe people || 30|jules
+== percent
+whats 15 percent of 280 || \b42\b
+and 8 percent tax on that 280 || 22\.4
+so total || 302\.4
+== hourly
+if i make 22 an hour and work 35 hours what do i get || 770
+before or after taxes || before|gross|after|tax
+what about a month || 3,?0[0-9]\d|3,?3\d\d
+== prop
+how much did the accounts cost me || \$\s?\d|91|63|43|account|cost
+and have i got any of it back || payout|paid|back|none|nothing|not yet|\$
+== payout
+when do i get my first payout || payout|\$|first|1,?350|250|days?
+how far off is it || \$|more|to go|left|away|\d
+what do i actually keep from it || 80|20|keep|split
+== loan
+should i borrow 500 to buy more accounts || no\b|not|don't|wouldn't|would not|against|risk
+~mind why not || risk|lose|debt|money|owe|@key
+== idea
+i could flip sneakers on the side is that worth it || verdict|park|drop|do\b|cost|hours|risk|don't know|do not know|@key
+~mind what would kill it || kill|risk|cost|compet|fake|money|time|@key
+~mind park it || park|later|sunday|saved|kept
+== makemoney
+i need like 500 more this month what can i do || client|site|website|sell|lead|call|hour|gig|\$
+which is fastest || fast|first|client|call|sell|day|week
+ok whats step one || call|text|list|send|pick|build|first|step|1
+== price
+what should i charge for a website for a barber || \$\s?\d
+and monthly || \$\s?\d && month|mo\b
+is that too much || no\b|fair|normal|range|depends|yes|low|high|\$
+== clientmoney
+how much have i made from clients || \$\s?0|nothing|none|no clients|\$\d
+how much is monthly recurring || \$\s?0|nothing|none|mrr|month
+== car
+car insurance is 140 a month, what do i pay a year || 1,?680
+and if they raise it 10 percent || 1,?848|154
+== spanish
+cuanto es 250 mas 175 || 425
+menos 60 || 365
+== cash
+i have 340 in cash || 340
+spent 25 || 315|25
+how much now || 315
+== statement
+can you find subscriptions im paying for || statement|open|file|list|tell|add|bill
+== taxes
+do i owe taxes on payouts || tax|accountant|yes|income|not (?:a )?advice|@key
+how much should i put aside || \d+ ?%|\d+ percent|quarter|third|tax|@key
+== eat
+i keep blowing money on food help || food|budget|limit|week|\$|track|cook
+set a limit of 80 a week || 80
+how am i doing on it || 80|spent|left|\$\d|nothing
+== morning money
+whats one money move for today || call|text|send|cancel|pay|move|ask|client|save|\$
+~mind another one || call|text|send|cancel|pay|move|ask|client|save|\$|@key
+== networth
+whats my net worth || net|add|tell|don't know|do not know|\$|account
+== gift
+i got 100 for christmas, add it || 100
+what did i make this month total || \$\s?\d|\d
+== dumb
+is 12 dollars a day a lot over a year || 4,?380
+what about 7 days a week for 3 months || 1,?0[89]\d|1,?1\d\d
+== m_tired
+ugh how broke am i || \$|don't know|tell|add|account|not
+i have like 210 and rent is 900 in 2 days || \b690\b|short
+~mind ideas || client|sell|ask|call|hour|landlord|pay|@key
+== m_split
+dinner was 87.50 split 4 ways with tip 18 percent || 25\.8
+whats just the tip || 15\.75
+== m_save
+i put 50 away every friday, how much by march || 4\d\d|5\d\d|6\d\d|\b\d+ (?:weeks|fridays)
+what if 75 || 6\d\d|7\d\d|8\d\d|9\d\d
+== m_work
+i charged 400 and spent 35 on the domain and 20 on stock photos whats my profit || 345
+as a percent || 86
+== m_bill2
+netflix is 15 due the 3rd || 15 && 3
+gym 40 on the 20th || 40 && 20
+whats due this week || netflix|15
+cancel reminder for the gym one || gym && removed|cancel|off|yes or no|stopped
+== m_vague
+did that money come in || which|what|don't know|can't|bank|no\b|tell
+the deposit from pellwick || don't|not|no\b|nothing|unpaid|mark
+== m_quick
+half of 1350 || 675
+80 percent of 250 || 200
+250 a week for a year || 13,?000
+whats 900 divided by 30 || \b30\b
+== m_gas
+gas was 3 bucks a gallon and i put in 12 gallons || \b36\b
+i drive 25 miles a day at 30 mpg what is that a week at 3 a gallon || 17\.5|18|12\.5
+== m_pay
+payday is every other friday starting jan 8 remember that || jan 8|friday|remember|saved|noted
+when do i get paid next || jan 8|fri
+the one after || jan 22
+== m_more
+i sold my old monitor for 60 || 60
+thats income right || yes|added|logged|income|noted
+whats income this month now || \$\s?\d|\d
+== m_cut
+what could i cut || sub|food|cancel|bill|netflix|gym|add|tell
+cancel netflix for me || can't|cannot|won't|yourself|not|how to|remind|yours alone|never
+remind me to cancel it tomorrow || netflix|cancel && tomorrow|fri|jan
+== m_quarter
+a quarter of 3200 || 800
+three quarters || 2,?400
+== m_last
+gas 20, coffee 6, parking 8 || 34|20
+total for today on all that || 34
+and yesterday || don't|nothing|0|none|not
