@@ -165,6 +165,7 @@ const T = [
   ['worldclock', 'data', 'World clock', 'renaissance/hubs/worldclock.html', ['world clock page'], ['worldclock'], ['nq/hubs/worldclock.json'], 'which markets are open, and how far NQ moves'],
   // JARVIS
   ['jarvis', 'jarvis', 'JARVIS', 'renaissance/more.html', ['jarvis page', 'jarvis tab', 'supercomputer', 'super computer', 'full screen jarvis', 'jarvis full screen', 'big screen jarvis', 'the reactor'], ['jarvis', 'more', 'supercomputer'], ['renaissance/databrain.json'], 'ask anything, by voice or text'],
+  ['secondbrain', 'jarvis', 'Second brain', 'renaissance/second-brain.html', ['second brain', 'second brain page', 'my brain', 'the living brain', 'my notes as a brain'], [], ['renaissance/databrain.json'], 'all your notes as one living brain: turn it, zoom in, tap a light to read the note'],
   ['obsidian', 'jarvis', 'Obsidian', 'renaissance/os/page.html?p=obsidian', ['obsidian page', 'obsidian notes page'], ['obsidian'], [], 'your notes, and what is written into them'],
   ['remote', 'jarvis', 'Phone and Mac', 'renaissance/os/page.html?p=remote', ['phone and mac page', 'mac remote', 'remote control page'], ['remote'], [], 'tell your Mac what to do from your phone'],
   ['videos', 'jarvis', 'Videos', 'videos/', ['videos page', 'video notes page', 'youtube notes'], ['videos'], ['videos/list.json'], 'Google watches YouTube for you and writes notes'],
@@ -643,6 +644,10 @@ export function createReachPack(opts) {
     async graph() {
       const j = await get('renaissance/databrain.json'), g = obj(obj(j).graph); if (!num(g.notes)) return gone('the Knowledge graph', 'renaissance/databrain.json');
       return { text: `${n0(g.notes)} notes joined by ${n0(g.links)} links in ${n0(g.groups)} groups. The biggest: ${arr(g.g).slice(0, 3).map((x) => `${x[0]} (${n0(x[1])})`).join(', ')}.`, facts: { notes: g.notes, links: g.links, groups: arr(g.g).slice(0, 12).map((x) => ({ group: x[0], notes: x[1] })) }, ...from('Knowledge graph', g.asof) };
+    },
+    async secondbrain() {      // the counts are the public notes of Olympus; his own notes are read on the page itself, on this phone
+      const j = await get('renaissance/databrain.json'), g = obj(obj(j).graph); if (!num(g.notes)) return gone('the Second brain', 'renaissance/databrain.json');
+      return { text: `The Second brain is all your notes as one living brain. Olympus alone has ${n0(g.notes)} notes joined by ${n0(g.links)} links; your own notes light up in it on your phone, and nowhere else.`, facts: { notes: g.notes, links: g.links }, ...from('Second brain', g.asof) };
     },
     async brainview() {
       const [r, j] = await Promise.all([con('what have we learned', 'Brain view'), get('nq/hubs/brain_summary.json')]); if (r.nodata) return gone('the Brain view', 'nq/hubs/brain_summary.json');
