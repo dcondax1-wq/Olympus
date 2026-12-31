@@ -229,7 +229,7 @@ export function mountKeySteps(form) {
     <li>Open <code>console.groq.com/keys</code> in Safari and sign in with Google.</li>
     <li>Tap <b>Create API Key</b>, name it Jarvis, then <b>Copy</b>.</li>
     <li>Paste it in <b>API key</b> below and tap <b>Save</b>. Jarvis switches to Groq by itself.</li>
-  </ol><small>Or Google's free Gemini key: <code>aistudio.google.com/apikey</code> → Create API key (starts with AIza), or OpenRouter's free models: <code>openrouter.ai/keys</code> (starts with sk-or-). The key stays on this phone; only your bots' numbers and the question are sent, never other keys.</small>`;
+  </ol><small>Or Google's free Gemini key: <code>aistudio.google.com/apikey</code> → Create API key (starts with AIza or AQ.), or OpenRouter's free models: <code>openrouter.ai/keys</code> (starts with sk-or-). The key stays on this phone; only your bots' numbers and the question are sent, never other keys.</small>`;
   const anchor = form.querySelector('#setProv') ? form.querySelector('#setProv').closest('label') : null;
   if (anchor) form.insertBefore(box, anchor); else form.appendChild(box);
   return box;
@@ -242,8 +242,8 @@ export function mountKeySteps(form) {
 const KEY_STEPS = {
   groq: { name: 'Groq', tag: 'free, fastest', rx: /^gsk_/, hint: 'gsk_…', url: 'https://console.groq.com/keys',
     steps: ['Open <b>console.groq.com/keys</b> (button below) and sign in with Google.', 'Tap <b>Create API Key</b>, name it Jarvis, then <b>Copy</b>.', 'Paste it here, tap <b>Test</b>, then <b>Save</b>.'] },
-  gemini: { name: 'Gemini', tag: 'free, Google', rx: /^AIza/, hint: 'AIza…', url: 'https://aistudio.google.com/apikey',
-    steps: ['Open <b>aistudio.google.com/apikey</b> (button below) and sign in with Google.', 'Tap <b>Create API key</b>, then copy it (it starts with AIza).', 'Paste it here, tap <b>Test</b>, then <b>Save</b>.'] },
+  gemini: { name: 'Gemini', tag: 'free, Google', rx: /^(?:AIza|AQ\.)/, hint: 'AIza… or AQ.…', url: 'https://aistudio.google.com/apikey',
+    steps: ['Open <b>aistudio.google.com/apikey</b> (button below) and sign in with Google.', 'Tap <b>Create API key</b>, then copy it (it starts with AIza or AQ.).', 'Paste it here, tap <b>Test</b>, then <b>Save</b>.'] },
   openrouter: { name: 'OpenRouter', tag: 'free models', rx: /^sk-or-/, hint: 'sk-or-…', url: 'https://openrouter.ai/keys',
     steps: ['Open <b>openrouter.ai/keys</b> (button below) and sign in with Google.', 'Tap <b>Create Key</b>, name it Jarvis, then copy it (it starts with sk-or-).', 'Paste it here, tap <b>Test</b>, then <b>Save</b>. Jarvis uses a free model (about 50 questions a day).'] },
 };

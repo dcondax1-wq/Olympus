@@ -65,7 +65,7 @@ export function toYou(s) {
     .replace(/\byou is\b/g, 'you are').replace(/\byou has\b/g, 'you have').replace(/\byou was\b/g, 'you were').replace(/\byou likes\b/g, 'you like').replace(/\byou loves\b/g, 'you love');
 }
 // never kept, never sent: passwords, API keys, tokens, card numbers, SSNs
-const SECRET_RX = /\b(password|passcode|pass code|pin code|pin is|api key|secret key|private key|seed phrase|recovery phrase|ssn|social security)\b|\b(gsk_|sk-|sk_live|AIza|github_pat_|ghp_|xox[bp]-)[A-Za-z0-9_-]{6,}|\b(?:\d[ -]?){13,19}\b/i;
+const SECRET_RX = /\b(password|passcode|pass code|pin code|pin is|api key|secret key|private key|seed phrase|recovery phrase|ssn|social security)\b|\b(gsk_|sk-|sk_live|AIza|AQ\.|github_pat_|ghp_|xox[bp]-)[A-Za-z0-9_-]{6,}|\b(?:\d[ -]?){13,19}\b/i;
 export const hasSecret = (s) => SECRET_RX.test(String(s || ''));
 
 // words that mean the bots / the system: those questions stay with the brain's own answers

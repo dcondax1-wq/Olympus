@@ -1,6 +1,6 @@
 // One watched video -> the same Obsidian note core/video_notes.py writes on the computer (tests/test_core_video.py compares the two).
 // Everything a video says comes from strangers: cleaned to plain text, so nothing in it can become a link, an embed, a script or a tag.
-const HID = '[hidden]', KEYS = [/(sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AIza[\w-]{30,}|xox[abprs]-[\w-]{10,}|AKIA\w{16}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*)/g,
+const HID = '[hidden]', KEYS = [/(sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AIza[\w-]{30,}|AQ\.[\w-]{20,}|xox[abprs]-[\w-]{10,}|AKIA\w{16}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*)/g,
   /(?:api[_-]?key|token|secret|password|authorization)["']?\s*[:=]\s*["']?(?:bearer\s+)?[^\s"',}]{8,}/gi, /\bAQ\.[\w-]{20,}/g, /\b(?:account|routing|card|iban|ssn)\b[^.\n]{0,20}?\d[\d -]{6,}\d/gi];
 const luhn = (d) => [...d].reverse().reduce((s, c, i) => { const x = +c * (1 + (i % 2)); return s + Math.floor(x / 10) + (x % 10); }, 0) % 10 === 0;
 const scrub = (t) => KEYS.reduce((s, r) => s.replace(r, HID), String(t)).replace(/(?<![\d.,])\d(?:[ -]?\d){12,18}(?![\d.,]*\d)/g, (m) => (luhn(m.replace(/\D/g, '')) ? HID : m));

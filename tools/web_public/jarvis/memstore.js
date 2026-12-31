@@ -31,7 +31,7 @@ export const MEM_KEY = 'jarvis.memory.v1';
 export const MAX_ITEMS = 1500;
 export const KINDS = ['fact', 'pref', 'note', 'person', 'decision', 'promise'];
 export const MAX_TEXT = 400;
-const SECRET_RX = /\b(password|passcode|pass code|pin code|pin is|api key|secret key|private key|seed phrase|recovery phrase|ssn|social security)\b|\b(gsk_|sk-|sk_live|AIza|github_pat_|ghp_|xox[bp]-)[A-Za-z0-9_-]{6,}|\b(?:\d[ -]?){13,19}\b/i;
+const SECRET_RX = /\b(password|passcode|pass code|pin code|pin is|api key|secret key|private key|seed phrase|recovery phrase|ssn|social security)\b|\b(gsk_|sk-|sk_live|AIza|AQ\.|github_pat_|ghp_|xox[bp]-)[A-Za-z0-9_-]{6,}|\b(?:\d[ -]?){13,19}\b/i;
 export const hasSecret = (s) => SECRET_RX.test(String(s || ''));
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const STOP = new Set(['that', 'this', 'with', 'about', 'what', 'when', 'have', 'from', 'your', 'they', 'them', 'then', 'than', 'there', 'would', 'could', 'should', 'into', 'just', 'like', 'also', 'were', 'been', 'being', 'will', 'does', 'said', 'told', 'say', 'the', 'and', 'for', 'you', 'are', 'was', 'any', 'did', 'has', 'had', 'his', 'her', 'she', 'him', 'our', 'its', 'can', 'not', 'but', 'ever', 'anything', 'something', 'everything']);

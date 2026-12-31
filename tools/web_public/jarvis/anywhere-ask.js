@@ -186,7 +186,7 @@ export async function start(any, ui, cfg) {
 
   /* ---- who answers */
   const brain = () => {                                             // the same module address as renaissance/more.html: one copy on the phone
-    if (!brainP) brainP = import('./chain.js?v=36').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
+    if (!brainP) brainP = import('./chain.js?v=37').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
     return brainP;
   };
   const local = async (q) => {                                      // no AI in any of these three
@@ -360,8 +360,8 @@ export async function start(any, ui, cfg) {
     if (w && w.wake) { if (/^(?:listen anyway|yes|yeah|ok|okay|sure|yes please|do it|go ahead)$/.test(t)) { await wakeTurn(q, w.wake, true, spoken); return ''; } if (/^(?:no|nope|no thanks)$/.test(t)) { tellIt(q, { text: 'Then I stay off. Hold my button and talk instead.' }, spoken); return ''; } }
     if (w && w.first) { if (/^(?:it is made(?: run it)?|its made(?: run it)?|made it|i made it|done|run it|yes|its there)$/.test(t)) { house.made(w.name); homeward(q, { text: `Asking your phone: ${w.name}.`, say: `${w.name}.`, run: w.then, name: w.name }, spoken); return ''; } if (/^(?:not now|no|later)$/.test(t)) { any.close(); return ''; } }
     if (w && w.run && w.name && /^(?:it )?(?:did not|didnt|does not|doesnt) (?:run|work)$/.test(t)) { house.unmade(w.name); tellIt(q, { text: `Then the shortcut is missing or has another name. It must be called exactly "${w.name}".`, apps: [{ href: 'shortcuts://', label: 'Open Shortcuts' }] }, spoken); return ''; }
-    if (VM && talkOn) { const c = VM.voiceCommand(q), v = talk.settings(); if (VM.isHush(q) || c.do === 'hush') { seq++; hush(); face('idle'); return ''; } if (c.do === 'pause') { talkOn.pause(); return ''; } if (c.do === 'goon') { talkOn.resume(); return ''; } if (c.do === 'skip') { talkOn.skip(c.by); return ''; } if (c.do === 'speed') talk.set({ speed: v.speed + c.by }); if (c.do === 'soft') talk.set({ vol: c.on ? .4 : 1 }); if (c.do === 'speed' || c.do === 'soft' || c.do === 'repeat') { say(ui.a.textContent, ++seq); return ''; } }
-    else if (VM && ui.a.textContent && !ui.box.hidden) { const c = VM.voiceCommand(q); if (c && /^(?:repeat|soft|speed)$/.test(c.do)) { const v = talk && talk.settings(); if (talk && c.do === 'soft') talk.set({ vol: c.on ? .4 : 1 }); if (talk && c.do === 'speed') talk.set({ speed: v.speed + c.by }); say(ui.a.textContent, ++seq); return ''; } }
+    if (VM && talkOn) { const c = VM.voiceCommand(q); if (VM.isHush(q) || c.do === 'hush') { seq++; hush(); face('idle'); return ''; } if (c.do === 'pause') { talkOn.pause(); return ''; } if (c.do === 'goon') { talkOn.resume(); return ''; } if (c.do === 'skip') { talkOn.skip(c.by); return ''; } if (c.do === 'speed' || c.do === 'soft' || c.do === 'repeat') { const l = c.do === 'repeat' ? '' : talk.tune(c); say(/^That is as/.test(l) ? l : ui.a.textContent, ++seq); return ''; } }
+    else if (VM && ui.a.textContent && !ui.box.hidden) { const c = VM.voiceCommand(q); if (c && /^(?:repeat|soft|speed)$/.test(c.do)) { const l = talk && c.do !== 'repeat' ? talk.tune(c) : ''; say(/^That is as/.test(l) ? l : ui.a.textContent, ++seq); return ''; } }
     if (VM && VM.isHush(q) && !/never|cancel/.test(t)) { seq++; hush(); face('idle'); return ''; }
     const fixd = DO.correction(q); if (fixd) { if (DO.learnable(fixd)) { const L = get(HEAR, localStorage) || {}; if (Object.keys(L).length < 60) L[DO.bare(fixd.wrong)] = fixd.right; put(HEAR, L, localStorage); } const m = DO.mend(lastQ, fixd); if (m) q = DO.fix(m); }
     const S = sight(), parts = DO.split(q, S, house.is);

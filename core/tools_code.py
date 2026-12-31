@@ -532,7 +532,7 @@ def docs_setup(ctx, project=""):
     return {"say": f"The set-up part of the README has {n_(len(L), 'command')}, each one tried here{'; the old part is replaced' if m else ''}." + (f" {sub[0][0]} works only inside {sub[0][1]}, so the command goes there by itself." if sub else "") + " It is in the trial copy. Say: take it over.", "text": t, "trial": q["id"], "commands": [f"(cd {s_} && {c})" if s_ else c for _, s_, c in L]}
 
 
-SECRET = re.compile(r"\b(?:sk_live_\w{8,}|sk-ant-[\w-]{12,}|AKIA[0-9A-Z]{16}|gh[pousr]_\w{20,}|AIza[\w-]{30,})\b|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY")
+SECRET = re.compile(r"\b(?:sk_live_\w{8,}|sk-ant-[\w-]{12,}|AKIA[0-9A-Z]{16}|gh[pousr]_\w{20,}|AIza[\w-]{30,}|AQ\.[\w-]{20,})\b|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY")
 @tool("release_check", "Rehearse a release: tests, open changes, version, notes, keys, connections. Nothing goes out", DEV, "write", {"project": T}, ready=ready, hear=[r"^(?:prepare|rehearse|check) (?P<project>this|the project|.+?) for (?:a |the )?release$", r"^(?:do a |run a )?release (?:check|rehearsal)$"])
 def release_check(ctx, project=""):
     p, f = cur("" if project.lower() in ("this", "this one", "it", "the project") else project); r = baseline(ctx, p, f); tag = git(f, "describe", "--tags", "--abbrev=0", ok=False); v = str(pack(f).get("version") or (re.search(r'^version *= *"([^"]+)"', body(f, "pyproject.toml"), re.M) or ["", ""])[1] if (f / "pyproject.toml").is_file() or pack(f) else ""); log = next((body(f, n) for n in ("CHANGELOG.md", "CHANGES.md") if (f / n).is_file()), ""); D = dirty(f); keys = [f"{x}:{t[:m.start()].count(chr(10)) + 1}" for x in files(f) if (m := SECRET.search(t := body(f, x)))]

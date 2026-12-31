@@ -9,7 +9,7 @@
 const ASSIST_KEY = 'jarvis.assistant.v1', LEARNED_KEY = 'jarvis.vault.learned', LOCAL_KEY = 'jarvis.vault.local';
 const MAX_FACTS = 400, KEEP_LOCAL = 199, KEEP_LEARNED = 199;
 // passwords, API keys, card numbers: never kept (the same list Jarvis uses)
-const PRIVATE = /\b(pass ?word|pass ?code|pin code|pin is|api key|private key|seed phrase|recovery phrase|ssn|social security)\b|\b(gsk_|sk-|sk_live|AIza|github_pat_|ghp_|xox[bp]-)[A-Za-z0-9_-]{6,}|\b(?:\d[ -]?){13,19}\b/i;
+const PRIVATE = /\b(pass ?word|pass ?code|pin code|pin is|api key|private key|seed phrase|recovery phrase|ssn|social security)\b|\b(gsk_|sk-|sk_live|AIza|AQ\.|github_pat_|ghp_|xox[bp]-)[A-Za-z0-9_-]{6,}|\b(?:\d[ -]?){13,19}\b/i;
 const oneLine = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 

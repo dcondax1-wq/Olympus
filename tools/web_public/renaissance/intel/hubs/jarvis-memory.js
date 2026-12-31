@@ -2,7 +2,7 @@
 // it; the last removal can be undone. "You told him" and "he worked it out" are never mixed. Edits go into JARVIS's own two stores.
 import { h, s, hub, phone, T, ago, n0, pl, src, sec, lead, chips, search, find, peek, ops, words } from './ops-kit.js';
 const AK = 'jarvis.assistant.v1', MK = 'jarvis.memory.v1', arr = (x) => (Array.isArray(x) ? x : []);
-const SECRET = /\b(password|passcode|pin code|api key|secret key|private key|seed phrase|recovery phrase|ssn|social security)\b|\b(gsk_|sk-|AIza|ghp_|github_pat_)[\w-]{6,}|\b(?:\d[ -]?){13,19}\b/i;
+const SECRET = /\b(password|passcode|pin code|api key|secret key|private key|seed phrase|recovery phrase|ssn|social security)\b|\b(gsk_|sk-|AIza|AQ\.|ghp_|github_pat_)[\w-]{6,}|\b(?:\d[ -]?){13,19}\b/i;
 const TOPICS = [['people', 'People', /\b(mom|dad|brother|sister|friend|girlfriend|boyfriend|cousin|uncle|aunt|birthday|wife|son|daughter)\b/i], ['work', 'Work and money', /\b(client|agency|website|sell|invoice|job|work|shift|pay|owe|business|money|\$)\b/i], ['trading', 'Trading', /\b(trade|trading|nq|mffu|eval|payout|zlarior|atlas|futures|chart)\b/i], ['goals', 'Goals', /\b(goal|want to|plan to|by (january|february|march|april|may|june|july|august|september|october|november|december)|target|aim)\b/i], ['prefs', 'How you like things', /\b(prefer|like|love|hate|always|never|short|long|call me|don'?t)\b/i], ['other', 'Everything else', /./]];
 export function items() {
   const a = phone(AK, {}) || {}, out = [], top = (t) => TOPICS.find((x) => x[2].test(t))[0];

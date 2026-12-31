@@ -22,7 +22,7 @@ export const SRC = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(+v) ? +v : null);
-const SECRETY = /(gsk_[\w-]{6,}|ghp_[\w]{6,}|sk-[\w-]{10,}|AIza[\w-]{10,}|token\s*[:=]|api[_-]?key\s*[:=]|password\s*[:=]|bearer\s+[\w.-]{10,})/i;
+const SECRETY = /(gsk_[\w-]{6,}|ghp_[\w]{6,}|sk-[\w-]{10,}|AIza[\w-]{10,}|AQ\.[\w-]{20,}|token\s*[:=]|api[_-]?key\s*[:=]|password\s*[:=]|bearer\s+[\w.-]{10,})/i;
 /** one plain line: whitespace squeezed, cut, and "" when it looks like a secret */
 export function clean(v, n = 180) {
   const s = (typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : '').replace(/\s+/g, ' ').trim();

@@ -503,7 +503,7 @@ const rtOf = (j) => num(+obj(obj(j).reporter).t) || num(+obj(j).rt) || num(+obj(
 const LOG_KEY = 'jarvis.req.log', MAX_DAY = 5, DUP_MS = 3600e3, TOPIC_RX = /^[A-Za-z0-9_-]{1,64}$/;
 const hash = (s) => { let h = 0x811c9dc5; const t = N(s); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); };
 /* nothing private leaves the phone: an account number, an email, a key-like token or a long number is cut out of the text */
-const privacy = (s) => scrub(s, 600).replace(/\b(sk|gsk|pk|rk|xai|key)[-_][A-Za-z0-9_-]{8,}/gi, '[key]').replace(/\bAIza[0-9A-Za-z_-]{20,}/g, '[key]')
+const privacy = (s) => scrub(s, 600).replace(/\b(sk|gsk|pk|rk|xai|key)[-_][A-Za-z0-9_-]{8,}/gi, '[key]').replace(/\b(?:AIza|AQ\.)[0-9A-Za-z_-]{20,}/g, '[key]')
   .replace(/\b[A-Za-z0-9_-]{32,}\b/g, '[key]');
 
 export function createFixit(opts) {

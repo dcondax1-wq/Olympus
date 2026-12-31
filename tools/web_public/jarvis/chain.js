@@ -39,7 +39,7 @@ const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), ne
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
 export const PATHS = { data: './data.js', answers: './answers.js?v=26', biz: './biz.js?v=b26', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=15', fixit: './fixit.js?v=16', now: './now.js?v=11', agent: './agent.js?v=14',
+  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=15', fixit: './fixit.js?v=17', now: './now.js?v=11', agent: './agent.js?v=14',
   book: './book.js?v=10', meaning: './meaning.js?v=9', phone: './meaning-phone.js?v=2', vault: './vault-link.js?v=6',
   talk: './talk.js?v=6', jobs: './jobs.js?v=1', checkup: './checkup.js?v=1' };
 const OK = {
@@ -541,6 +541,7 @@ export function createJarvis(opts) {
     return exact(q);
   }
   async function ask(text0, opt) {
+    if (/\S/.test(String(text0 || '')) && String(text0).length < 60 && !(isObj(opt) && Array.isArray(opt.images) && opt.images.length)) { const V = await import('./voice-mode.js').catch(() => null), line = V && V.tuneBy ? V.tuneBy(String(text0)) : ''; if (line) return { text: line, say: line, links: [], intent: 'voice', src: 'human' }; }          // "louder", "slower": done, not talked about
     const op = isObj(opt) ? opt : {}, w = { opt: op, tried: null }, t0 = str(text0, 600); run = w;
     let r = await answerOne(text0, op); if (!agentOn() && r.src === 'human' && r.intent === 'no_answer' && !(Array.isArray(op.images) && op.images.length)) r = (await oldWay(text0, op)) || r; const t = r.sentAs || t0; delete r.sentAs; const pics = Array.isArray(op.images) && op.images.length > 0, own = t && !pics ? await vaultHint(t.replace(/’/g, "'"), r) : null; if (own) { r = own; held = ''; }
     if (r.src !== 'vault' && !(r.src === 'human' && !/^(m_line|h_last)$/.test(r.intent))) r = await dress(r, t); const about = r.src === 'human' && ABOUT.test(r.human) && !(r.human === 'talk' && /^h_(cando|canfor|flatten|arm|updown|loan|mac|camera|versus|how|nocalls|practice)$/.test(r.intent));      // small talk and "shorter" leave the thing he asks about where it was

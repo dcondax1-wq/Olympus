@@ -3,7 +3,7 @@
 // or in the answers. Nothing else leaves the page; the answers go back by his own copy / paste. What Google writes is shown as text, never as HTML.
 // A job runs on Google's side ("background"), its id is kept, so a locked phone or a closed page picks it up again (Google keeps it 1 day).
 // On his computer the core does the same without a page (core/tools_video.py); both use list.json and write the same note (notes.js).
-import { answer, day, ids, note, path, plain } from './notes.js?v=1';
+import { answer, day, ids, note, path, plain } from './notes.js?v=2';
 const API = new URLSearchParams(location.search).get('mock') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin + '/mock' : 'https://generativelanguage.googleapis.com/v1beta';
 const FAST = API.endsWith('/mock'), POLL = FAST ? 60 : 8000, REST = FAST ? 80 : 65000, DAY = 23 * 3600e3, STUCK = 40 * 60e3, SIDE = 2;
 const MODELS = ['gemini-helium', 'gemini-3.8-flash'], KEY = 'lit.videos.key', STORE = 'lit.videos.v1', MSTORE = 'videos.mine.v1';
