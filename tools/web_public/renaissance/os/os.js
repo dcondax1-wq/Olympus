@@ -26,5 +26,5 @@
   add('hand.js?v=2'); add('journal.js?v=3');          // what he does here goes into his Obsidian notes
   const room = document.getElementById('jhud');
   if (!desk && !window.DESK && !document.getElementById('stage')) import('./news.js?v=1').then((m) => m.start(OS)).catch(() => {});          // a page on its own: what JARVIS says by himself is shown there (the desk and JARVIS start it themselves)
-  if (room) import('./jarvis-plus.js?v=12').then((m) => m.mount(window.JHOME, OS)).catch(() => { /* the JARVIS page works without it */ });
+  if (room) import('./jarvis-plus.js?v=13').then((m) => m.mount(window.JHOME, OS)).catch(() => { /* the JARVIS page works without it */ });
 })();
