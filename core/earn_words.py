@@ -156,7 +156,9 @@ SWAP = re.compile(rf"^{LEAD}(?:change|replace|swap) (?:the )?[\"“]?(?P<a>.+?)[
 
 def change(d, s):
     """-> (word for what happened, the draft after it) or None when the sentence is not about the draft"""
-    s = " ".join(s.split()).rstrip(".!?"); e = copy.deepcopy(d); how = next((k for k, r in HOW.items() if r.match(s)), "")
+    s = " ".join(s.split()).rstrip(".!?")
+    if re.match(r"(?:please |and |also )*add (?:a |an |another |the |new )*(?:tasks?|to-?dos?|reminders?|clients?|leads?|contacts?|events?|appointments?|meetings?)\b", s, re.I): return None          # that goes on his list, never into the text
+    e = copy.deepcopy(d); how = next((k for k, r in HOW.items() if r.match(s)), "")
     keep = {k: v for k, v in d.items() if k != "old"}; done = lambda say: (say, {**e, "old": [*d["old"], keep][-8:]}) if show(e) != show(d) or e["subject"] != d["subject"] else ("same", d)
     if how in ("read", "send", "subject", "drop"): return how, d
     if how == "back": return ("back", {**d["old"][-1], "old": d["old"][:-1]}) if d["old"] else ("none", d)

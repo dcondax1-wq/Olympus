@@ -10,7 +10,7 @@ import { rank, brief, markOf, MARKS, CALLS, tradeIn, townIn, TRADES, source, kin
 import { book, itemsIn, quote, goal, priceWords, OBJECTIONS, objectionIn, answerTo, draft, draftKind, DRAFTS, me, leftWords } from './sell.js?v=1';
 import { OWNERS, LEVELS, ownerIn, startCall, say, score, hangUp, grade, ENDS } from './owner.js?v=1';
 
-export const LOG_KEY = 'jarvis.bizpack.v1', HOLD_MS = 15 * 60e3, SITE = (() => { try { return new URL('../../', import.meta.url).href; } catch (_) { return '/'; } })();
+export const LOG_KEY = 'jarvis.bizpack.v1', HOLD_MS = 10 * 60e3, SITE = (() => { try { return new URL('../../', import.meta.url).href; } catch (_) { return '/'; } })();
 const ROOM = { href: SITE + 'jarvis/bizpack/room.html', label: 'Sales room' }, LEADS = { href: SITE + 'agency/leads/', label: 'All leads' }, OFFERS = { href: SITE + 'agency/offers/', label: 'Offers' };
 const net = async (path) => { const c = typeof AbortController === 'function' ? new AbortController() : null, t = c ? setTimeout(() => c.abort(), 8000) : 0; try { const r = await fetch(SITE + path, { cache: 'no-cache', ...(c ? { signal: c.signal } : {}) }); return r.ok ? await r.json() : null; } catch (_) { return null; } finally { clearTimeout(t); } };
 
@@ -65,6 +65,7 @@ export function createBizPack(opts) {
   const get = reader(typeof o.getJSON === 'function' ? o.getJSON : net);
   let last = null, live = null;                              // last = { list, i, at } the businesses he was just told; live = { c, at, mode } a practice call
   const fresh = () => (last && clock() - last.at < 10 * 60e3 ? last : null), holding = () => { if (live && clock() - live.at > HOLD_MS) live = null; return !!live; };
+  if (typeof addEventListener === 'function') addEventListener('jarvis-practice-over', () => { live = null; });          // a new talk, or something else was asked: the customer is gone
   const theBook = async () => { const [a, b] = await Promise.all([get(FILES.offers), get(FILES.price)]); return book(a, b); };
   const R = (intent, text, more) => ({ intent: 'bz_' + intent, text, say: text, ...(more || {}) });
   const noBook = () => R('missing', 'I cannot read the price book right now, so I will not say a price.', { nodata: true, links: [OFFERS] });

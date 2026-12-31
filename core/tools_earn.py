@@ -9,7 +9,7 @@
 plan(sentence) says which part a sentence belongs to and does nothing; work_say(sentence) does it. What we are talking about lives in meta "earn" on this device only.
 JARVIS prepares, he presses: nothing here sends, signs up, applies, pays, posts or trades. A number is his own, from the price book, or stands in WAYS with its source."""
 import datetime as dt, random, re, time
-from . import brain, connections as C, context, earn_play as play, earn_words as words, store, tools, tools_deal as D, tools_income as I, when as clock
+from . import brain, connections as C, context, earn_play as play, earn_shops as shops, earn_stop as never, earn_words as words, store, tools, tools_deal as D, tools_income as I, when as clock
 from .tools import Refused, tool
 
 T = {"type": "string", "maxLength": 4000}; AG, PLAN = "Agency", "Planning"; KEEP = 45 * 60; DAY = 86400
@@ -25,7 +25,18 @@ def keep(**k): s = {**state(), **k, "at": time.time(), "away": False}; store.met
 def off():
     """he talked about something else: a bare "shorter" or "yes" is no longer mine; the block goes on"""
     s = state()
-    if not s.get("away") and not s.get("play"): store.meta("earn", {**s, "away": True})
+    if s.get("play"): s = done_playing(s)
+    if not s.get("away"): store.meta("earn", {**s, "away": True})
+def done_playing(s):
+    """the customer has gone: nothing is said to him any more; "how did I do" and "again" still know who it was"""
+    p = s["play"]; return {k: v for k, v in {**s, "play": None, "about": "played", "was_play": {k: p[k] for k in ("shop", "wants")}, "last_play": p}.items() if v is not None}
+def in_role(S, text, t):
+    """is this sentence for the customer? Not after ten quiet minutes, not when it is plainly for JARVIS, never when it is an order to trade"""
+    if not S.get("play") or not fresh(S, 600) or t == OVER: return False
+    if play.STOP.search(t): return True
+    if brain.trade(text) and not re.search(r"web ?site|shop|page|customer", t, re.I): return False
+    h = tools.match(t); return not play.aside(text, h[0] if h else "")
+OVER = "practice over"                                                                                                   # the page says this when he starts a new talk (jarvis/work-block.js); nobody hears an answer
 def fresh(s, most=KEEP): return time.time() - (s.get("at") or 0) < most
 def out(say, detail="", **k):
     """read = these words are meant for the ear as they are (core/aloud.py leaves them alone)"""
@@ -366,6 +377,7 @@ def candidates():
         d = C.epoch(b["next"]) if b.get("next") else 0
         if d and now - DAY < d < now + 3 * DAY: L.append((70, {"id": b["id"], "title": f"pay {b['title']}", "why": f"it is due {clock.say(d, False)}. You pay it yourself, I only remind you", "min": 5}))
     if clients() or True: say, do, k = next_client(); L.append((60, {"id": "client", "title": do, "why": f"nobody pays before somebody is asked. One yes is {usd(B['half'])} at the start; no promise when", "min": 15} if k == "client" else {"id": k, "title": do, "why": "a warm client is worth more than ten cold ones" if k == "refer" else "most answers come after the second email", "min": 15}))
+    for x in shops.due()[:1]: L.append((72, {"id": "own", "title": f"follow up with {x['name']}", "why": shops.why(x), "min": 10}))
     for o in I.ranked()[:1]: L.append((58 if not o["missing"] else 45, {"id": o["id"], "title": f"answer the post {o['title']}", "why": f"it pays {o['pay']} as written, and I can draft the answer. Most answers get no reply, so it is a try", "min": 30}))
     L.append((30, {"id": "gig", "title": "put up one small gig page on Fiverr", "why": "it takes an evening once and can bring orders later. The first can take weeks", "min": 45})); L.sort(key=lambda x: -x[0]); return [x for _, x in L]
 def steps_of(x):
@@ -577,23 +589,86 @@ def occasion(m):
     elif "thank" in k: lines = L((f"Thank you for {x}." if x else "Thank you. [For what, in a few words.]", ""), ("It helped me.", "")); why = ""
     else: lines = L(*{"n": (("Happy New Year.", ""), ("I hope this one is good to you.", ""), ("Let's see each other soon.", "warm")), "b": (("Happy birthday.", ""), ("I hope today is a good one.", ""), ("[One thing you like about them, in your words.]", "")), "g": (("I heard you are not well.", ""), ("Get better soon, and tell me if you need anything.", ""))}.get(k[0], (("Merry Christmas.", ""), ("I hope you have a quiet, good day.", "")) if k.startswith("chr") else ((f"Congratulations{' on ' + x if x else ''}.", ""), ("You earned it.", "warm")))); why = ""
     return give_draft(words.new("text", who, lines, me), why)
+NEWCLIENT = re.compile(r"^(?:add|create|make|save|set up|put in)(?: me)? (?:a |another |my )?(?:new )?client,?:? (?:called |named |whose name is )(?P<who>(?!who\b).+?)(?:,? with (?P<p>(?-i:[A-Z])[\w'-]+(?: (?-i:[A-Z])[\w'-]+)?))?$|^(?!)(?P<x>)", re.I)
+WEB = r"(?:web ?site|web ?page|site|home ?page|landing page)"
+NEWSITE = re.compile(rf"^(?:(?:can|could|will|would) you |let'?s |i (?:need|want)(?: you to)? |go ahead and )*(?:(?:start|build|make|create|design|do|draft|put together|whip up)(?: me| us)? )?(?:(?:a|the|another) )?(?:(?:new|quick|nice|draft|free|60[- ]second) )*{WEB} (?:for|called|named) (?P<a>.+)$|^(?P<b>(?!(?:i|we|who|what|which|he|she|it|they|my|everybody|every)\b).+?) (?:needs|wants) a (?:new )?{WEB}$|^new {WEB}:? (?:for )?(?P<c>.+)$", re.I)
+def firm_of(x):
+    """the name in "a new business called Juniper Cakes", "my client Juniper Cakes in Salem, they do cakes"; '' when no business is named"""
+    x = re.sub(r"[,;.] ?(?:they|he|she|it|a |an |phone|in ).*$", "", x.strip(), flags=re.I); x = re.sub(r"^(?:(?:a|an|the|my|our|this|another) )?(?:(?:new|local|small) )*(?:clients?|customers?|business|company|shop|store|firm|place|barber(?: ?shop)?|bakery|restaurant|caf[eé]|salon)(?:,| (?:called|named)|:)? (?=\S)", "", x, flags=re.I) if re.search(r"^(?:a|an|the|my|our|this|another) |^(?:client|new) | (?:called|named) ", x, re.I) else x
+    x = re.sub(r" in (?:the )?(?-i:[A-Z])[\w.-]+(?: (?-i:[A-Z])[\w.-]+)?$", "", x).strip(" ,.\"'")
+    return "" if len(x) < 2 or len(x) > 60 or re.match(r"(?:a|an|my|our|me|us|him|her|them|it|this|that|some|any|every|free|sale|the (?:agency|planner|bot|dashboard|call|client|business|project)|agency|jarvis|kalshi|trading|clients?|\$?\d+)\b", x, re.I) else x
+WHERE = re.compile(r"^(?:where (?:do|are) (?:we|i) (?:stand )?(?:with|on|at with)|where am i with|how (?:far|are) (?:are )?we (?:with|on)|what(?:'s| is) (?:the status|the state|going on|happening|new) (?:of|with|on|at|for)|status (?:of|on|for)|what do (?:we|you|i) (?:know|have) (?:about|on)|tell me about|show me) (?:my client |the client )?(?P<a>.+)$|^(?:how(?:'s| is)) (?P<b>.+?) (?:going|doing|coming along)$", re.I)
+def client_of(x):
+    """his own client by the full name, exactly as he added it, or '' """
+    same = lambda s: re.sub(r"[^a-z0-9]", "", str(s or "").lower()); return next((c["name"] for c in store.find("company", scope="real", limit=5000) if c.get("stage") == "client" and c.get("name") and same(c["name"]) == same(x)), "")
+def known(who): W = who.lower().split(); return any(all(w in f"{c.get('name')} {c.get('slug')}".lower() for w in W) for sc in ("real", "sample") for c in store.find("company", scope=sc, limit=5000))
+def new_site(who):
+    """a business nobody has on file yet: it goes on file with its name and nothing else, and its first page starts"""
+    from agency import osm
+    name = who if re.search(r"[A-Z]", who) else " ".join(w if w in ("and", "of", "the") and i else w[:1].upper() + w[1:] for i, w in enumerate(who.split())); same = lambda s: re.sub(r"[^a-z0-9]", "", str(s or "").lower()); p = next((x for x in store.find("contact", scope="real", limit=5000) if same(x.get("company")) == same(name)), None); slug = (p or {}).get("client") or osm.slug(name, 30); store.put("company", {"name": name, "title": name, "slug": slug, "stage": "draft"}, key=slug, client=slug, by="owner", source="said")
+    r = tools.call("site_start", {"client": name}, "jarvis"); keep(about="site", ask=None)
+    return out(("" if p else f"{name} is new, so I started with the name alone. ") + r["say"].replace(", No ", ", no ").replace(" and No ", " and no ").replace("there. No ", "there: no ") + f" It is a draft, it is not online, and what I do not know stays blank.", site=r.get("site"), follow=[f"Write the proposal for {name}"]) if r.get("ok") else out(r["say"])
+def stop_talk(how, x):
+    """who is never to be contacted (core/earn_stop.py)"""
+    if how == "last":
+        L = sorted(shops.log(), key=lambda y: -y["at"]); y = L[0] if L and time.time() - L[0]["at"] < 1800 else None
+        if not y: keep(about="ask", ask={"do": "never"}); return out("Who? Say the name, the address or the number.")
+        how, x = "stop", y["name"]
+    if how == "stop":
+        e, n = never.add(x); keep(about="never", ask=None); more = never.ways(e) if e["name"] else []
+        return out(f"{never.label(e)} is off for good{', with ' + ' and '.join(more) if more else ''}. On the never-contact list as of now: no email, no call, no follow-up from here, whatever comes later." + (f" {n_(n, 'waiting email')} stopped." if n else ""))
+    if how == "show":
+        L = never.log(); keep(about="never"); return out(f"{len(L)} on your never-contact list: {'; '.join(never.label(e) for e in L[:6])}{f'; and {len(L) - 6} more' if len(L) > 6 else ''}." if L else "Nobody is on your own never-contact list yet. Say: never contact, and the name, the address or the number.", "\n".join(f"{never.label(e)}: {', '.join(never.ways(e) if e['name'] else []) or 'by name' if e['name'] else 'by address'}, since {e['day']}" for e in L))
+    if how == "unknown": return out(f"{x} is not on your own never-contact list.")
+    if how == "lift": keep(about="ask", ask={"do": "unstop", "id": never.label(x)}); return out(f"Only if they asked you to themselves. Did {never.label(x)} say you may write to them again?", follow=["Yes", "No"])
+    keep(about="never", ask=None); return out(f"No. {never.said(x['name'], (x['site'] or [''])[0], (x['tel'] or [''])[0], (x['mail'] or [''])[0])} That goes first, so I write nothing and start nothing for them.")
+def shop_talk(how, m):
+    """the shops he talked to, by day (core/earn_shops.py). Nothing is sent and nothing goes on his list"""
+    if how == "list":
+        g = m.groupdict(); say, detail, L = shops.board(next((g[k] for k in "abc" if g.get(k)), "") or "today"); keep(about="shops"); return out(say, detail, follow=[f"Write the follow-up for {L[0]['name']}"] if L else [])
+    if how in ("log", "said"):
+        x, say = shops.note(m["who"], m["v"] if how == "log" else "talked to", m["rest"] or ""); keep(about="shops")
+        if how == "log" and re.search("mail|wrote", m["v"], re.I): L = store.meta("earn.log") or {}; store.meta("earn.log", {**L, "asked": L.get("asked", 0) + 1, "told": [*L.get("told", []), [time.time(), 1]][-60:]})      # it counts as one business asked
+        return out(say, follow=["Who do I follow up with this week?"] if x.get("next") else [])
+    x = shops.find(m["who"] or m.groupdict().get("w2")); keep(about="shops")
+    if how == "past": return out(f"{x['name']}: {'; '.join(h['how'] + ' ' + shops.spoken(h['day']) + (', ' + h['said'] if h['said'] else '') for h in x['hist'][-4:])}." + (f" Next: {shops.spoken(x['next'])}." if x.get("next") else " No next day."))
+    if how == "drop": shops.save([{**y, "next": ""} if y["name"] == x["name"] else y for y in shops.log()]); return out(f"{x['name']} has no follow-up day any more. What happened stays noted.")
+    if no := shops.may(x["name"]): return out(f"No words for {x['name']}. {no}")
+    if x["state"] in ("no", "yes", "mailed2"): return out({"no": f"{x['name']} said no. I leave it there.", "yes": f"{x['name']} is a yes. Say: {x['name']} said yes to the starter site.", "mailed2": f"{x['name']} got one follow-up already. No more from us."}[x["state"]])
+    kind, L = shops.lines(x)
+    if not L: return out(f"Nobody was there, so there is nothing to write yet. Go by or call {shops.spoken(x['next']) if x.get('next') else 'at another hour'}. First sentence: I was here before and missed you. How do new customers reach you today?")
+    return give_draft({**words.new(kind, x["name"], [{"t": t, "is": ""} for t in L], store.meta("my_name") or "[your name]", f"Hi {x['name']}"), "subject": f"Your page, {x['name']}"}, "One follow-up, no more than that. Your mailing address goes under it.")
+HARDER = re.compile(r"^(?:(?:ok(?:ay)?|now|again|and)[, ]+)*(?:(?:make|do|try|be|give me|let'?s (?:do|try|go)|go|switch to|i want) )?(?:it |that |a |an |the |one )?(?:(?:harder|tougher|easier|friendlier|nicer|ruder|meaner)(?: one| customer| this time| now)?|next level|(?:easy|busy|hard|normal|friendly|rude|angry|tough) (?:customer|owner|one|level|mode)|level (?:1|2|3|one|two|three))$", re.I)
 def plan(text, away=False):
     """-> (part, how, match) or None"""
     t = bare(text); S = state()
+    if t == OVER: return "play", "over", None
+    if s := never.plan(t): return "never", *s                                                                             # before everything: who is not to be contacted wins over every part that writes, calls or builds
+    if in_role(S, text, t):
+        if play.STOP.search(t): return "play", "stop", None
+        if (n := HARDER.match(t)): return "play", "level", n
+        if n := play.start(t): return "play", "start", n
+        return "play", "say", None
+    if S.get("play"): S = done_playing(S)
     if t and (c := cash_of(t, S.get("cash", "") if fresh(S, 900) and (not (away or S.get("away")) or S.get("cash") == "keepalive") else "")) and not re.search(r"\bbuy (?:it|one|them)\b", t, re.I) and not (c[0] in ("pricey", "gotyes") and theirs(text)): return "cash", c[0], c[1]
     if not t or brain.trade(text) and not (S.get("about") == "play" and re.search(r"web ?site|shop", t, re.I)): return None
     a = S.get("about") if fresh(S) and not (away or S.get("away")) else ""; b = S.get("block"); live = b and time.time() < b["end"] + 5400
-    if S.get("play") and fresh(S, 600) and not brain.trade(text):
-        if play.STOP.search(t): return "play", "stop", None
-        return "play", "say", None
     if s := play.start(t): return "play", "start", s
+    if s := shops.plan(t): return "shops", *s
+    if m := NEWCLIENT.match(t): return "client", "", m
+    if (m := WHERE.match(t)) and client_of(m["a"] or m["b"]): return "status", client_of(m["a"] or m["b"]), None
+    if (m := NEWSITE.match(t)) and (who := firm_of(m["a"] or m["b"] or m["c"])) and not known(who): return "newsite", who, None
+    if m and re.match(rf"(?:a|an|some|another) (?:[\w-]+ )?{shops.TRADE[2:]}", m["a"] or "", re.I) and len(m["a"].split()) < 5: return "newsite", "", m
+    if S.get("last_play") and a == "played" and re.match(r"(?:so )?(?:how did i do|how was (?:i|that)|(?:what(?:'s| is|s) )?my score|score me)\b.{0,20}$", t, re.I): return "play", "score", None
+    if S.get("was_play") and a == "played" and (n := HARDER.match(t)): return "play", "level", n
     if re.search(r"better (?:opening|first) (?:line|sentence)|(?:opening|first) line (?:again|better)", t, re.I) and (S.get("was_play") or re.search(r"\bcall|sales|shop\b", t, re.I)): return "play", "better", None
-    if S.get("was_play") and a == "played" and any(v[4] == S["was_play"]["shop"] for v in play.TRADES.values()) and (m := re.match(r"(?:ok |let'?s (?:do it |go )?)?(?:(?:try (?:it )?)?again|one more time|once more|another round)(?:,? (?:but |and )?(?:be |make it )?(\w+(?: this time)?))?$", t, re.I)): return "again", "", m if m[1] else None
+    if S.get("was_play") and a == "played" and any(v[4] == S["was_play"]["shop"] for v in play.TRADES.values()) and (m := re.match(r"(?:ok |let'?s (?:do it |go )?)?(?:(?:try (?:it )?|practi[cs]e |call me |play )?again|one more time|once more|another round)(?:,? (?:but |and )?(?:be |make it )?(\w+(?: this time)?))?$", t, re.I)): return "again", "", m if m[1] else None
     if S.get("was_play") and a == "played" and re.match(r"what (?:should|could) i have (?:said|done|answered)(?: (?:instead|better|differently))?(?: .{0,24})?$|how (?:should|could) i (?:have )?sa(?:y|id) (?:the price|it)(?: better)?$", t, re.I): return "instead", "", None
     ask = S.get("ask") if fresh(S, 900) and not (away or S.get("away")) else None
     if ask:
         if YES2.match(t): return "yes", ask["do"], None
         if NO.match(t) or re.match(r"^(?:no|nah|not now|later|that'?s enough|no thanks|not tonight)\b[\w ,]{0,14}$", t, re.I): return "no", ask["do"], None
+        if ask["do"] in ("never", "newsite") and len(t.split()) <= 8 and not never.ORDER.match(t): return "slot", ask["do"], None
         if ask["do"] in ("prop", "reply", "post", "proud") and not tools.TOOLS.get("") and len(t) > 1 and not re.match(r"(?:what|when|who|where|why|remind|open|show|set)\b", t, re.I): return "slot", ask["do"], None
         if ask["do"] == "next" and re.match(r"next(?: one)?$", t, re.I): return "yes", "next", None
     if live:
@@ -656,6 +731,9 @@ def theirs(text):
     h = tools.match(text); return bool(h)
 def yes(S, do):
     a = S["ask"]; keep(ask=None)
+    if do == "unstop":
+        store.meta("earn.never", [e for e in never.log() if never.label(e) != a["id"]]); y = shops.find(a["id"]); shops.save([{**z, "state": "talked"} if y and z["name"] == y["name"] else z for z in shops.log()])
+        return out(f"{a['id']} is off your own list. An address or a number that is on the agency's list stays there; that one is changed by hand.")
     if do == "block":
         L = [x for x in candidates() if x["id"] == a.get("id")] if a.get("id") else []; return start_block(0, L[0] if L else {"id": a.get("id") or "own", "title": a["title"], "why": "", "min": 25} if a.get("title") else None)
     if do == "next": return start_block(0, None, (S.get("last") or {}).get("skip") or (), True)
@@ -664,6 +742,8 @@ def yes(S, do):
     if do == "list": d = (dt.date.today() + dt.timedelta(1)).isoformat(); r = store.put("task", {"title": cap(a["title"]), "status": "open", "due": d, "why": "Next step of your work block", "room": "money"}, by="owner"); return out(f"On your list for tomorrow: {r['title']}.", items=[r], sync=True)
     return out("Good.")
 def slot(S, do, t):
+    if do == "newsite": keep(ask=None); return new_site(firm_of(t) or t.strip(" ."))
+    if do == "never": keep(ask=None); return stop_talk("stop", t.strip(" ."))
     if do == "reply": keep(ask=None); return reply(t)
     if do == "proud": keep(ask=None); note_down(f"What worked: {t.strip(' .')}."); return out("Written down. On a bad evening ask me for your notes, and it is there.")
     if do == "post": keep(ask=None); return give_draft(words.draft(f"write a post that {t}") or words.new("post", "", [{"t": cap(t.rstrip('.')) + ".", "is": ""}]))
@@ -675,16 +755,33 @@ def slot(S, do, t):
     return give_proposal(proposal(**p))
 
 
+AFTER = ["Practice again", "Make it harder", "Give me one better opening line"]
 def go(text, away=False):
     x = plan(text, away); S = state(); t = bare(text)
     if not x: return None
     part, how, m = x
+    if S.get("play") and part != "play": S = done_playing(S); store.meta("earn", S)                                        # he asked for something of mine: the customer is gone
     if part == "play":
         if how == "start": keep(about="play", play=m, ask=None, was_play=None); return out(play.opening(m), scene=m["shop"], follow=["Stop, how did I do?"])
+        if how == "over":
+            if S.get("play"): store.meta("earn", {**done_playing(S), "about": None, "away": True})
+            return out("The practice is over.")
         if how == "better": return out(play.better(S.get("was_play")))
+        if how == "score": r = play.verdict(S["last_play"]); return out(r["say"], r.get("detail", ""), follow=AFTER)
+        if how == "level":
+            p = S.get("play") or S.get("last_play") or {}; now = p.get("mood", "busy"); i = play.LEVELS.index(now) if now in play.LEVELS else 1; L = play.LEVELS[max(0, min(2, i + (1 if re.search("harder|tougher|next level", t, re.I) else -1)))] if re.search(r"harder|tougher|easier|next level", t, re.I) else play.level(t) or "busy"
+            s = {**(p or play.scene_of(S["was_play"]["shop"])), "mood": L, "lines": [], "hung": ""}; keep(about="play", play=s, ask=None, was_play=None); return out(play.opening(s), scene=s["shop"], follow=["Stop, how did I do?"])
         s = S["play"]
-        if how == "stop": keep(about="played", play=None, was_play={k: s[k] for k in ("shop", "wants")}); r = play.tips(s); return out("Out of the role. " + r["say"], follow=["Give me one better opening line", "Again"])
-        a = play.hear(s, text); keep(about="play", play=s); return out(a, scene=s["shop"])
+        if how == "stop": keep(about="played", play=None, was_play={k: s[k] for k in ("shop", "wants")}, last_play=s); r = play.verdict(s); return out("Out of the role. " + r["say"], "Out of the role. " + r["detail"] if r.get("detail") else "", follow=AFTER, score=r["score"])
+        a = play.hear(s, text)
+        if s.get("hung"): keep(about="played", play=None, was_play={k: s[k] for k in ("shop", "wants")}, last_play=s); r = play.verdict(s); return out(f"\"{a}\" Out of the role. {r['say']}", f"\"{a}\"\n\nOut of the role. {r['detail']}", follow=AFTER, score=r["score"])
+        keep(about="play", play=s); return out(a, scene=s["shop"])
+    if part == "shops": return shop_talk(how, m)
+    if part == "never": return stop_talk(how, m)
+    if part == "client": r = tools.call("client_add", {"name": m["who"].strip(" ,.\"'"), "person": m["p"] or ""}, "jarvis"); keep(about="client", ask=None); return out(r["say"], follow=[f"Build a site for {m['who'].strip()}"])
+    if part == "status": r = tools.call("project_status", {"project": how}, "jarvis"); keep(about="client", ask=None); return out(r["say"], r.get("detail", ""))
+    if part == "newsite" and how: return new_site(how)
+    if part == "newsite": keep(about="ask", ask={"do": "newsite"}); return out(f"What is {re.sub('^(?:a|an|some|another) ', 'the ', m['a'], flags=re.I)} called?")
     if part == "cash": keep(about="cash", cash=how, ask=None); return out(m)
     if part == "drop":
         if how == "less": L = S["drop"]; keep(); return out(f"Then only the {L[0]}. {cap(clock.length(clock.minutes(t) or 60))} is plenty: do it, close everything, and let the {' and the '.join(L[1:])} wait for tomorrow.")
@@ -707,9 +804,9 @@ def go(text, away=False):
     if part in ("blunt", "quitit", "moreof", "low", "nothing", "proud"): return moods(part)
     if part == "workon": return work_on(m)
     if part == "occasion": return occasion(m)
-    if part == "instead": return out("Something they get, before the number: \"People look you up on a phone and call from there. I make sure that works, and you see it before you pay.\" Then ask what a new customer is worth to them. When they ask for the price, say it in one breath, and stop talking.", follow=["Again"])
+    if part == "instead": return out("Something they get, before the number: \"People look you up on a phone and call from there. I make sure that works, and you see it before you pay.\" Then ask what a new customer is worth to them. When they ask for the price, say it in one breath, and stop talking.", follow=["Practice again"])
     if part == "again":
-        k, v = next((k, v) for k, v in play.TRADES.items() if v[4] == S["was_play"]["shop"]); s = {"trade": k, "shop": v[4], "wants": v[1], "busy": v[2], "now": v[3], "mood": "hard" if m and re.search("rude|hard|tough|mean|angr", m[1], re.I) else "busy", "lines": []}
+        s = play.scene_of(S["was_play"]["shop"], (play.level(m[1]) if m else "") or (S.get("last_play") or {}).get("mood", "busy"))
         keep(about="play", play=s, ask=None, was_play=None); return out(play.opening(s), scene=s["shop"], follow=["Stop, how did I do?"])
     if part == "tell": return give_draft(words.draft(f"write a text to {m['who']} that {m['x']}", store.meta("my_name") or ""))
     if part == "mailto": b = {}; first_mail(b, m["name"], m["fault"]); d = state()["draft"]; return {**give_draft({**d, "id": None}, "Your first email. True only if you really looked at their page."), "copy": words.show(d) + TAIL}
@@ -751,6 +848,7 @@ def go(text, away=False):
         L = store.meta("earn.log") or {}
         if part == "sentmail":
             n = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}.get(m["n"].lower()) or int(m["n"]); who = (m["who"] or "").strip(" .")
+            if who and shops.shoplike(who): shops.note(who, "e-mailed")
             store.meta("earn.log", {**L, "asked": L.get("asked", 0) + n, "told": [*L.get("told", []), [time.time(), n]][-60:]}); tot = len(asked()) + L.get("asked", 0) + n; keep(about="coach", ask={"do": "list3", "id": "", "title": f"follow up with {who or 'the businesses I wrote to'}, once"})
             return out(f"Counted. {n_(tot, 'business', 'businesses')} asked so far{', and after thirty you know your own rate' if tot < 30 else ', enough to look at your own rate now'}. In four days comes one follow-up. Shall I put it on your list?", follow=["Yes", "No"])
         n = len(asked()) + L.get("asked", 0); return out(f"{n_(n, 'business', 'businesses')} that I know of. {'Tell me when you send more, and I keep the count.' if n else 'If you sent some without me, say: I sent, and the number.'}", follow=["What is the next step to a client?"])
@@ -772,5 +870,7 @@ def work_say(ctx, text, away=False):
     r = go(text, bool(away))
     if r is None: raise Refused("That is not about the work we were on.", "bad_input")
     return {k: v for k, v in r.items() if v not in (None, "")}
+@tool("shop_may", "Say if anything forbids writing to a business: your own word or a never-contact list", AG, "read", {k: {"type": "string", "maxLength": 120} for k in ("name", "site", "phone", "email")})
+def shop_may(ctx, name="", site="", phone="", email=""): no = shops.may(name, site, phone, email); return {"say": no or "Nothing on file says no.", "may": not no, "why": no}
 @tool("work_state", "What work is open between us: the block that runs, its step and its time", PLAN, "read", {})
 def work_state(ctx): S = state(); b = S.get("block"); return {"say": f"{b['title']}: {left(b)}." if b else "No work block is running.", "block": board(), "about": S.get("about") or "", "at": S.get("at")}

@@ -1,5 +1,7 @@
 """A rehearsal: JARVIS plays the owner of any small business he names and stays in the role until he says stop, then two honest tips from what he really said. Every shop is invented, nobody is contacted.
-start(sentence) -> a scene or None        hear(scene, words) -> what the owner answers (the scene keeps both)        tips(scene) -> what he hears at the end"""
+Three customers: easy (open, has time), busy (the usual one) and hard (short, and hangs up when he is pitched at). The practice ends with "stop", after ten quiet minutes, with a new talk, or when he plainly asks JARVIS for something (aside).
+start(sentence) -> a scene or None        hear(scene, words) -> what the owner answers (the scene keeps both; scene["hung"] = he hung up)        aside(sentence) -> it is for JARVIS, not for the customer
+tips(scene) -> what he hears at the end: a score out of ten, only from the words he said, and the two sentences to say better"""
 import re
 
 #   the trade: (words for it, what customers want there, what the owner is in the middle of, how they get customers now, one job in dollars is never made up)
@@ -26,13 +28,34 @@ def trade_of(t):
     w = "" if re.search(r"\b(?:call|sales|discovery|cold|guy|me|you|talk|pitch)\b", w) else w; return w or "shop", ("", "what you sell", "I'm with a customer", "Word of mouth", w + (" shop" if w and not re.search("shop|store|company|business|studio|office", w) else "") if w else "small shop")
 
 
+LEVELS = ("easy", "busy", "hard")
+def level(t):
+    """easy, busy or hard, when his words say so"""
+    if re.search(r"\b(?:angry|grumpy|rude|hard(?:er|est)?|tough(?:er|est)?|difficult|skeptical|mean(?:er)?|level (?:3|three)|third level)\b", t, re.I): return "hard"
+    if re.search(r"\b(?:easy|easier|easiest|friendly|friendlier|nice|nicer|kind|warm[- ]?up|gentle|level (?:1|one)|first level)\b", t, re.I): return "easy"
+    return "busy" if re.search(r"\b(?:busy|normal|usual|medium|middle|level (?:2|two)|second level)\b", t, re.I) else ""
+ORDER = re.compile(r"^(?:remind me (?:to|at|in|on|tomorrow|tonight)|(?:set|start|cancel|stop) (?:a |an |the |my )?(?:[\w-]+ )?(?:[\w-]+ )?(?:timer|alarm)|what time is it|what(?:'?s| is) (?:the (?:weather|time|date|news)|my |on my |\d)|what day is (?:it|today)|how (?:are|is) my |how(?:'s| is) the (?:market|weather|agency|bot)|(?:add|put) .* (?:to|on) my |(?:open|show|read|check)(?: me)? (?:my|the (?:planner|agency|dashboard|calendar))\b|(?:build|make|create) (?:me )?(?:a |the )?(?:web ?site|site|page) for |(?:play|pause|skip) (?:some |the |this |my )?(?:music|song)|turn (?:on|off|up|down) |good ?night$|lock in$|write (?:me )?(?:a|an|the|my) |call it a (?:night|day)$|what is the capital|who won |note that i |take a note|tell me a joke|translate |search (?:for|the web)|google )", re.I)
+def aside(raw, tool=""):
+    """plainly for JARVIS, not for the customer on the line. tool = the part of him that would take exactly this sentence, if any"""
+    t = " ".join(str(raw).split()).strip(" .!?"); m = re.match(r"(?:(?:hey|ok(?:ay)?|so|wait|hold on)[, ]+)*jarvis\b[, ]*(.*)$", t, re.I)
+    if m: return bool(m[1]) and not STOP.search(m[1])
+    t = re.sub(r"^(?:(?:ok(?:ay)?|so|hey|and|now|wait|please|hold on)[, ]+)+", "", t, flags=re.I); return bool(ORDER.match(t)) or bool(tool and tool != "sort_as" and not re.search(r"\b(?:you|your|you're)\b", t, re.I))
+
+
+ANYONE = re.compile(r"^(?:(?:ok(?:ay)?|so|now|please|jarvis)[, ]+)*(?:(?:can|could|will|would) you |(?:can|could|may) i |let me |let'?s |i (?:want|need|would like) to |i'd like to )?(?:(?:be|play|act like|pretend (?:to be|you(?:'re| are))) (?:a |an |my |the )?(?:\w+ ){0,2}(?:customer|buyer|client)|(?:practi[cs]e|rehearse|train)(?: \w+){0,3} (?:on|with|against) (?:a |an |my |the |you as a )?(?:\w+ ){0,2}(?:customer|buyer|client))(?: (?:for me|now|please|again|who \w+(?: \w+){0,4}))?[.!?]*$", re.I)
 def start(t):
-    """the scene, when he wants to rehearse with a kind of owner he names"""
+    """the scene, when he wants to rehearse: with any customer, or a kind of owner he names"""
+    if ANYONE.match(t): return scene_of("shop", level(t) or "busy")          # "be a tough customer": any shop will do
     if not START.search(t) or not (WANT.search(t) or re.search(r"\bi(?:'m| am) (?:the |a )?(?:web|website|sales)", t, re.I)) or re.search(r"\b(?:how do i|remind|task|piano|guitar|my (?:speech|english|spanish))\b", t, re.I): return None
     k, v = trade_of(t)
     if k == "shop" and not re.search(r"\b(?:shop|store|business|company) ?owner|\bown\b", t, re.I): return None          # "practice a sales call" alone has its own invented buyer (core/tools_sales.py)
-    mood = "hard" if re.search(r"angry|grumpy|rude|hard|tough|difficult|skeptic", t, re.I) else "busy"; return {"trade": k, "shop": v[4], "wants": v[1], "busy": v[2], "now": v[3], "mood": mood, "lines": []}
-def opening(s): return f"I own {AN(s['shop'])} and you called me. Say stop when you have had enough. \"Yeah, hello? {s['busy']}, so make it quick.\""
+    mood = level(t) or "busy"; return {"trade": k, "shop": v[4], "wants": v[1], "busy": v[2], "now": v[3], "mood": mood, "lines": []}
+def scene_of(shop, mood="busy"):
+    """the same kind of owner once more, with nothing said yet"""
+    k, v = next(((k, v) for k, v in TRADES.items() if v[4] == shop), ("shop", ("", "what you sell", "I'm with a customer", "Word of mouth", shop))); return {"trade": k, "shop": v[4], "wants": v[1], "busy": v[2], "now": v[3], "mood": mood if mood in LEVELS else "busy", "lines": []}
+HELLO = {"easy": "Hi there, how can I help?", "busy": "Yeah, hello? {busy}, so make it quick.", "hard": "What is it? {busy}, and I don't buy on the phone."}
+def opening(s):
+    n = LEVELS.index(s["mood"]) if s["mood"] in LEVELS else 1; return f"{('Easy', 'Busy', 'Hard')[n]} customer, level {n + 1} of 3. I own {AN(s['shop'])} and you called me. Say stop when you have had enough. \"{HELLO[LEVELS[n]].format(**s)}\""
 
 
 #   what he said -> what the owner says; two or three each, the next one when it comes up again
@@ -54,6 +77,15 @@ REPLIES = (
     ("hello", r"^(?:hi|hey|hello|good (?:morning|afternoon|evening))\b", ("Yeah, hi. Who is this?", "Hello. Is this about an order?")))
 ELSE = ("Okay, and what does that mean for my business?", "I'm listening. But I've only got a minute.", "Say that again in plain words?", "Hm. Let me think about it.", "And what do you need from me?")
 HARD = ("Look, I'm busy. ", "Another one of these calls. ", "")
+EASY = {"site": ("I only have a Facebook page. I always meant to do something about that.", "I had one years ago, and nobody looked after it."), "price": ("Okay. What do I get for that?", "That sounds fair, if I can see it first."), "sample": ("Oh, I'd like to see that. Where do I look?", "Nice, send it over."),
+        "day": ("Sure, that works. In the morning, before we open.", "Good, I'll be here."), "mail": ("Sure, send it to the shop.", "Yes, please do."), "me": ("Nice to meet you. What is it about?", "Okay, and how can you help me?"), "problem": ("You know, somebody told me the same last week.", "That could be. What would you do about it?"),
+        "fix": ("That would be great. How does it work?", "And what do you need from me?"), "yours": ("Oh. I had no idea. What did you see?", "That explains a few things. Can it be fixed?")}
+QUIT = {"price": "You gave me a number before you asked me one thing. No thanks. Bye.", "speech": "You talk a lot. I've got people waiting. Bye.", "gap": "You called to tell me what I don't have? Bye."}
+PRICE = r"\$ ?\d|\b\d[\d,]* ?(?:dollars|bucks)\b|\bdollars\b|\bhundred\b|\bthousand\b"; NEXT = r"\b(?:monday|tuesday|wednesday|thursday|friday|tomorrow|next week|when (?:works|is)|(?:can|could|may) i (?:send|show|e-?mail|text|come|call|stop by)|(?:i'll|i will|let me) (?:send|show))\b"
+WHO = r"\b(?:my name is|this is (?-i:[A-Z])|i'?m (?-i:[A-Z])|i am (?-i:[A-Z])|i (?:build|make|design|do) (?:web|small|one|simple|sites|pages))"; WORTH = r"\b(?:how many|how much|how often|what happens|do you (?:lose|miss|get)|worth|what do (?:people|they|customers)|how do (?:new |your )*(?:customers|people|they|you))\b"
+LIKED = r"\b(?:i (?:saw|noticed|looked|found|read|like|liked|love|loved|walked|drove|came)|i was (?:looking|in|at|there)|your (?:work|cuts|photos|pictures|shop|food|reviews) )\b"
+asks = lambda x: "?" in x or bool(re.match(r"(?:hi |hey |hello |so |and |ok )*(?:how|what|who|where|when|why|do you|are you|would|could|can)\b", x, re.I)) or bool(re.search(r"\b(?:can|could|may|shall|should) i\b|\bwould (?:you|it)\b", x, re.I))
+GAP = re.compile(r"(?:noticed|saw|see) (?:that )?(?:you|your)? ?.*(?:don'?t|do not|no) .*\b(?:web ?site|site)\b", re.I)
 
 
 def hear(s, words):
@@ -64,7 +96,49 @@ def hear(s, words):
         n = used.count(k); a = R[n % len(R)] if n < len(R) else ELSE[len(L) % len(ELSE)]
         if L and a.format(**s) in L[-1]["owner"] and k != "else" and n + 1 < len(R): a = R[n + 1]
         if L and a.format(**s) in L[-1]["owner"]: a = ELSE[(len(L) + 1) % len(ELSE)]
-    a = a.format(**s); a = (HARD[len(L) % 3] if s["mood"] == "hard" else "") + a; L.append({"you": q[:500], "owner": a, "key": k}); return a
+    if s["mood"] == "easy" and k in EASY and used.count(k) < len(EASY[k]): a = EASY[k][used.count(k)]
+    a = a.format(**s); mine = [x["you"] for x in L] + [q]
+    if s["mood"] == "hard":
+        why = "price" if re.search(PRICE, q, re.I) and not any(map(asks, mine)) else "speech" if len(q.split()) > 45 else "gap" if len(L) >= 2 and not any(map(asks, mine)) else ""
+        a = QUIT[why] if why else HARD[len(L) % 3] + a; s["hung"] = why
+    L.append({"you": q[:500], "owner": a, "key": k}); return a
+
+
+def score(s):
+    """out of ten, from the words he said and nothing else -> (points, [(what, got, of)])"""
+    L = [x["you"] for x in s["lines"]]; n = len(L); all_ = "\n".join(L); at = lambda rx: next((i for i, x in enumerate(L) if re.search(rx, x, re.I)), None); q = next((i for i, x in enumerate(L) if asks(x)), None); p, w = at(PRICE), at(WORTH)
+    P = [("You said who you are", 1 if re.search(WHO, all_, re.I) else 0, 1), ("You opened with something about their shop", 1 if L and re.search(LIKED, L[0], re.I) and not GAP.search(L[0]) else 0, 1), ("You asked a question early", 0 if q is None else 2 if q < 2 else 1, 2),
+         ("You asked about their customers", 2 if w is not None else 0, 2), ("The price waited for a reason", 0 if not n or p is not None and (w is None or w > p) else 1, 1), ("Your lines were short", 1 if n and max(len(x.split()) for x in L) <= 30 else 0, 1), ("You asked for a next step", 2 if at(NEXT) is not None else 0, 2)]
+    got = sum(x[1] for x in P); return (min(got, 3) if n < 2 else 0 if s.get("hung") and got < 2 else got), P
+
+
+def sharper(s):
+    """his own weak lines with a better one for each, two at most: (what he said, what to say)"""
+    out = []; L = s["lines"]; sh = AN(s["shop"]); seen = False
+    def put(i, new):
+        if len(out) < 2 and all(i != x[0] for x in out) and all(new != x[2] for x in out): out.append((i, L[i]["you"], new))
+    for i, x in enumerate(L):
+        y = x["you"]; before = L[i - 1]["owner"] if i else ""
+        if i == 0 and (GAP.search(y) or not asks(y)): put(i, f"Hi, I was looking for {sh} nearby and found you. How do new customers reach you today?")
+        elif re.search(PRICE, y, re.I) and not seen: put(i, "Before I say a number: what do people ask you most when they call?")
+        elif len(y.split()) > 30: put(i, "I build small pages for shops like yours. Can I show you yours on my phone?")
+        elif re.search(r"why would i need|had one years ago", before, re.I) and not asks(y): put(i, "So people see your prices and hours without calling you. What do they call to ask?")
+        elif re.search(r"nephew|cousin", before, re.I) and not asks(y): put(i, "He may be good at it. Who fixes it when he is busy?")
+        elif re.search(r"what do i get|what does that mean", before, re.I) and not re.search(r"\bpages?\b|\bphone\b|\bhours\b", y, re.I): put(i, "One page with your hours, your prices and a button to book. You see it before you pay.")
+        elif re.search(r"\b(?:sorry to bother|i was just|just wondering|maybe|kind of|sort of|i think i could|i guess)\b", y, re.I): put(i, re.sub(r"\s+", " ", re.sub(r"\b(?:sorry to bother you|sorry to bother|just wondering|i was just|maybe|kind of|sort of|i think|i guess)\b[, ]*", "", y, flags=re.I)).strip(" ,").capitalize() if len(y.split()) > 7 else "I have one question, then I let you go.")
+        seen = seen or bool(re.search(WORTH, y, re.I))
+    if L and not re.search(NEXT, "\n".join(x["you"] for x in L), re.I): put(len(L) - 1, "Can I send you a draft of your own page tomorrow?")
+    if L and not re.search(WORTH, "\n".join(x["you"] for x in L), re.I): put(max(range(len(L)), key=lambda i: len(L[i]["you"].split())), "What do people ask you most when they call?")
+    return [(a, b) for _, a, b in sorted(out)]
+
+
+def verdict(s):
+    """what he hears when he comes out of the role"""
+    r = tips(s); n, P = score(s); B = sharper(s)
+    if not s["lines"]: return {**r, "score": None, "better": [], "points": []}
+    cut = lambda x: x if len(x) < 90 else x[:84].rsplit(" ", 1)[0] + " and so on"; end = " He hung up on you." if s.get("hung") else ""
+    say = f"{n} out of 10.{end} {r['good'] + ' ' if r['good'] else ''}" + ("Two sentences to change. " if len(B) > 1 else "One sentence to change. " if B else "") + " ".join(f"You said: \"{cut(a).rstrip('.')}.\" Say: \"{b}\"" for a, b in B) + ("" if B else r["say"].replace(r["good"], "").strip())
+    detail = say + "\n\n" + "\n".join(f"{'Yes' if g == of else 'Partly' if g else 'Not yet'}: {what[0].lower() + what[1:]} ({g} of {of})" for what, g, of in P); return {"say": say, "detail": detail, "score": n, "better": B, "points": P, "good": r["good"], "tips": r["tips"]}
 
 
 def tips(s):
