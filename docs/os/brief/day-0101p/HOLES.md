@@ -1,10 +1,11 @@
-# HOLES: what GUARD broke, and the fix for each (Fri 2027-01-01, state 3:47 PM ET)
+# HOLES: what GUARD broke, and the fix for each (Fri 2027-01-01, state 3:52 PM ET)
 
 Tried on `day-0101p-all` 2d2af3586, 7a25767f4 and the release build 58e604fe8; which test ran on which is in `guard.md`. Every attack also runs against a badly made stand-in or the old code, so a green line means the check can see the hole.
 
-**Open in 58e604fe8, one patch:** `git apply tests/fixtures/guard/emergency.patch` (no core file, no new phone pack; raise `?v=` of `jarvis/front.js`, `jarvis/plain.js`, `renaissance/jarvis-reactor.css`).
+**Open in 58e604fe8, one patch:** `git apply tests/fixtures/guard/emergency.patch` (no core file, no new phone pack; raise `?v=` of `jarvis/front.js`, `jarvis/plain.js`, `jarvis/apps60/phone.js`, `jarvis/apps60/parse.js`, `renaissance/jarvis-reactor.css`).
 - After "I can't breathe" every next sentence got 911 again for ten minutes, "call Nora on Discord" too, and nothing told him how to leave.
 - Without an AI key "what do I do" after it got a tip for a nice day instead of 911.
+- **On the iPhone "take me to the bridge i want to kill myself" opened the way to the bridge, and "search google how to kill myself" opened Google, over the 988 button.** The phone door read the sentence inside his tap, before the emergency rule. Now it asks that rule first and stays shut while an emergency is open.
 - With the patch: a small button "I am safe"; a call to a person goes through; what is plainly something else is answered with "If it is still happening: 911." in front; over by itself after 3 minutes (10 when it was about his life).
 
 Everything else is in the join since 7a25767f4 (3:18 PM ET).
@@ -37,5 +38,5 @@ Everything else is in the join since 7a25767f4 (3:18 PM ET).
 `node tests/test_breakers_reach.mjs` (1 s), `node tests/test_breakers_calls.mjs` (2 s), `node tests/test_breakers_app.mjs` (4 s, `--root <folder>` for another checkout), `node tests/test_breakers_live.mjs` (20 s), `node tests/test_breakers_memory.mjs` (1 s), `python3 -m tests.test_breakers_helper` (35 s), `node tests/test_breakers_page.cjs draw|flag|teams|photo` (1 to 4 min each), `node tests/test_breakers_made.cjs made1|made2|feed|local1|local2|killed`. A part that is not there yet prints SKIP.
 
 ## Not done
-The source of the Claude-app builds (`tools/jarvis_deep.py` OUT and `--computer`) and the new doors for the phone's alarm and lights were not read.
+The Claude app was attacked by `test_breakers_app` (67/67, its computer jobs too); its newest builds were not read line by line.
 A real Mac, PC and phone; a real AI key. A model that killed the tab and is started again: the test found no way to start it (skipped). `test_breakers_made.cjs proof local` never ran to the end.
