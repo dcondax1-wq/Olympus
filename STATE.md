@@ -7,6 +7,13 @@ docs/BOARD.md). 2. Read this file. 3. Answer owner notes with `python tools/boar
 
 <!-- first screen -->
 ## Live now
+- **JARVIS at full power (owner Fri 01-01 ~12:55 PM ET: "build Jarvis to its full potential. Make it able to answer any question in the world ... smart responses ... access any dashboard, add features ... call people on Discord ... everything done by 4 o'clock today"): released Fri 01-01 before 4 PM ET.** 18 cloud teams + 3 testers, brief `docs/os/brief/JARVIS_0101P.md`, reports `docs/os/brief/day-0101p/`. Exam, same 500 questions, no AI key: **41% right -> 75%** (everyday 37 -> 84, commands 30 -> 68, world 48 -> 74; with a key 72 -> 90% reach the AI); the same words twice 7 -> 0 of 20. New parts:
+  - Talk without a key (`jarvis/wit/`), his questions to open sources when nobody knows (`extra/web.js`, no key), AI first when he has a key (`front.js`), what he may send (`window.JABOUT`).
+  - Apps from one sentence on the phone (`apps60/`, one button, his tap opens it), on the Mac (`docs/mac`, `core/mac_*`) and the PC (`scripts/desk/core.ps1`): both need the install line pasted ONCE more. Calls and messages per app: `docs/CALLS.md`; Discord: his chat link once, then "call <name>"; on the phone the last tap is his, on a computer he chooses once whether JARVIS presses the call key.
+  - Every dashboard by voice (`jarvis/dash/`, index rebuilt by `node tools/dash_index.cjs` before a publish), panels / counters / buttons / themes he asks for (`jarvis/make/`, kept on his device).
+  - Offline brain: off until he says "turn on the offline brain" (352 MB on the iPhone); real speed and quality not seen yet.
+  - Claude-app JARVIS in two builds (`tools/jarvis_deep.py`, `--computer` = JARVIS Desk; docs/JARVIS_DEEP.md). Every test: `bash tests/run_jarvis.sh` (PART=1/3 for three machines).
+  - Not proven on his devices: a real iPhone, his Mac and PC helper, the Discord call key, the offline brain, a real key. Agency pages keep their older, calmer motion (the new one failed 1 of 5 runs).
 - **Trading is OFF** (his words). Only the tiny 7-day keep-alive trades may run. Repo pause: until 2027-02-01. The PC's own pause: until Mon 01-11, keep-alive on (confirmed by the PC 12-29 20:36 ET).
 - **The PC was on** Tue 12-29 19:56 to 21:37 ET (bot stopped and flat, all five accounts in NinjaTrader) and posted once more Wed 12-30 15:03 ET, silent since: off or asleep. He traded all five by hand on 12-28 (his word; the PC's own record does not know it).
 - **Next deadline: Mon 01-04, the LAST day** (keep-alive trades 15:33 ET; PC and bot on by 2:45 PM ET). Thu 12-31: no bot keep-alive ran; at 15:49 ET the PC was on, bot stopped, NinjaTrader closed. Hand trades that day: unknown, asked. Accounts and numbers: `python tools/board.py read`.
