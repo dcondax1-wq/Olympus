@@ -32,8 +32,11 @@ const SKY = /^(?:what(?:'?s| is) the |how(?:'?s| is) the |the )?(?:weather|forec
 const SHORT_YES = /^(?:yes|yep|yeah|yup|sure|ok|okay|no|nope|nah|do it|go ahead|go|confirm|cancel|stop|never ?mind|the (?:first|second|third|last|other) one|\d{1,2}|send it|always send (?:it|them))(?:[,. ]+(?:please|sir|jarvis|then|do it|it|that|go ahead))*\W*$/i;
 const LEANS = /^(?:and\b|what about|how about|same|again|make it|change it|cancel|no,? |not |the (?:first|second|third|last|other)|it\b|that one|them|when is (?:it|that)|where is (?:it|that)|who is (?:it|that)|until|at \d|tomorrow|today|tonight|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|next week|\d)/i;
 
+/** who may read his words: loose.js keeps that choice. Never the mind's: with a key, 'keep my words here' went to the AI and was not obeyed */
+const CHOICE = /^(?:keep (?:all )?my (?:own |private )?words (?:here|private|on (?:this|my) phone)|(?:stop|don'?t|never) send(?:ing)? my (?:own |private )?words(?: to the ai)?|(?:always )?(?:let|allow) (?:the |your )?(?:ai|ai brain|smart brain) (?:to )?(?:read|see|have|use) (?:everything|all|what|my)\b.{0,24}|don'?t ask(?: me)? (?:again|every time))(?:[, ]+(?:please|sir|jarvis))*\W*$/i;
+
 export function place(t0, c0) {
-  const c = c0 || {}, raw = plain(t0), t = bare(t0); if (!t || c.refuses) return 'device';
+  const c = c0 || {}, raw = plain(t0), t = bare(t0); if (!t || c.refuses || CHOICE.test(t)) return 'device';
   if (c.waiting && (SHORT_YES.test(raw) || SHORT_YES.test(t))) return 'device'; if (/^(?:send it|always send (?:it|them|that))\b/i.test(t) && c.waiting !== false) return 'device'; if (c.onhand || CLOCK.test(t) || SUM.test(t) || SKY.test(t)) return 'device';
   if (/^(?:stop|be quiet|shut up|enough|thats enough|that's enough|quiet|hush)(?: (?:it|talking|that|now|please))*\W*$/i.test(t)) return 'device';
   if (c.hands) return 'mind' === c.hands ? 'mind' : 'device';          // a team's own tool heard its own words

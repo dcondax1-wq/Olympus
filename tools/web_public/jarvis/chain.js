@@ -845,7 +845,7 @@ export function createJarvis(opts) {
     if (r.src !== 'search' && !/^(tool_error|no_live|assistant_offline|fallback|unknown)$/.test(r.intent)) return r;
     const hit = RESEARCH.test(t) && /^Closest matches: /.test(r.text) ? r.text.replace(/^Closest matches: /, 'From your research notes: ') : '';
     if (hit) return { ...r, text: str(hit, 700), say: str(hit, 300) };
-    const n = kept(t) || norm(Human.lost(t), 'human'); near = null; return { ...r, text: n.text + (r.links.length ? '\nThe closest page is below.' : ''), say: n.say, intent: 'no_answer', from: '' };
+    const n = kept(t) || norm(Human.lost(t), 'human'); near = null; const door = !r.links.length && !r.private && !n.private && n.sources ? { sources: n.sources } : {}; return { ...r, ...door, text: n.text + (r.links.length ? '\nThe closest page is below.' : ''), say: n.say, intent: 'no_answer', from: '' };      // the line may say "the web is below": its door comes along as a source (01-01)
   }
   // exact, on the phone, with or without a key: maths, an account that is not here, how LIT works, two questions in one, a follow-up on the last one
   async function plainly(t, open) {
