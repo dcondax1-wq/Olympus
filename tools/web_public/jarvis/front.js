@@ -62,6 +62,7 @@ export function createFront(o) {
   /** a model on this device: nothing leaves, so what is private may be asked too */
   async function near(t, op) {
     const L = o.local ? o.local() : null; if (!L || typeof L.ask !== 'function' || (L.state && !/^(?:ready|on|available)$/.test(typeof L.state === 'string' ? L.state : L.state.state || ''))) return null;
+    if (typeof L.rescue === 'function') return L.rescue(t, op).catch(() => null);          // it says itself what it may not take (errands, his numbers, news), reads what he told, and marks a private answer
     try { const B = J.talkFor ? J.talkFor(t) : [], r = await Promise.race([L.ask([...B, { role: 'user', content: t }], { onWords: op && op.onWords, signal: op && op.signal }), new Promise((ok) => setTimeout(ok, 45000, null))]), text = String((r && (r.text || r)) || '').trim(); return text && typeof (r.text || r) === 'string' ? { text, say: text.slice(0, 480), md: r.md, intent: 'local', src: 'local', from: 'This device', brain: 'This device', links: [], smart: true, private: false } : null; } catch (_) { return null; }
   }
   /** nobody had it. why = the AI's own trouble in plain words ('' = there is no key here) */
