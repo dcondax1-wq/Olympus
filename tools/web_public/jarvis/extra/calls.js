@@ -1,6 +1,6 @@
-// CALLS: "call D1 FPC3" and every other way to reach somebody. Rules: ./index.js. The work is in ../calls/ (who, which app, what opens); this file only knows when to load it:
+// CALLS: "call K1 TRX9" and every other way to reach somebody. Rules: ./index.js. The work is in ../calls/ (who, which app, what opens); this file only knows when to load it:
 // a sentence that could be about a call, a Discord link, or a question of his that is still open from before the page was closed.
-const LOOKS = /\b(?:call|calls|ring|dial|redial|phone|buzz|face ?time|discord|this cord|whats ?app|what'?s app|telegram|signal|insta(?:gram)?|snap(?:chat)?|messenger|zoom|meet|teams|text|message|msg|dm|hit up|hang ?up|un?mute|un?deafen|nickname|number|answer|decline|reject)\b|\bwhen i say\b/i;
+const LOOKS = /\b(?:call|calls|ring|dial|redial|phone|buzz|face ?time|discord|this cord|whats ?app|what'?s app|telegram|signal|insta(?:gram)?|snap(?:chat)?|messenger|zoom|meet|teams|text|message|msg|dm|hit up|hang ?up|un?mute|un?deafen|nickname|number|answer|decline|reject|911|112|999|988|police|ambulance)\b|\bwhen i say\b/i;
 export function create(o = {}) {
   let C = null, P = null; const load = () => (P = P || import('../calls/index.js?v=1').then((m) => { C = m.createCalls(o); return C; }).catch(() => { P = null; return null; }));
   try { if (/"wait":\{/.test((o.storage || localStorage).getItem('jarvis.calls') || '')) load(); } catch (e) { /* no storage */ }

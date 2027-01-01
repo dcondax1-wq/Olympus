@@ -1,7 +1,7 @@
 // THE PEOPLE BOOK: who is who, and where each one can be reached. It stays on this device (localStorage 'jarvis.calls') and goes to no AI.
 //   const B = createBook({ storage, now })
-//   B.find('D1 F P C three')  -> { sure: person } | { ask: [person, person] } | {}        sure = nobody else sounds like it
-//   B.set('D1 FPC3', 'discord', { dm: '...' })   B.nick(person, 'Dee')   B.drop(person)   B.people()   B.last()   B.called(person, way, job)   B.opt(key, value)   B.wait(x)
+//   B.find('K1 T R X nine')  -> { sure: person } | { ask: [person, person] } | {}        sure = nobody else sounds like it
+//   B.set('K1 TRX9', 'discord', { dm: '...' })   B.nick(person, 'Dee')   B.drop(person)   B.people()   B.last()   B.called(person, way, job)   B.opt(key, value)   B.wait(x)
 // person = { id, name, nick: [], heard: [], main, ways: { discord: { dm, user, title }, phone: { num }, whatsapp: { num }, telegram: { user }, ... } }
 const KEY = 'jarvis.calls';
 const NUM = { zero: '0', one: '1', won: '1', two: '2', too: '2', three: '3', tree: '3', free: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', ate: '8', nine: '9', ten: '10', eleven: '11', twelve: '12', thirteen: '13', fourteen: '14', fifteen: '15', sixteen: '16', seventeen: '17', eighteen: '18', nineteen: '19' };
@@ -9,14 +9,14 @@ const TENS = { twenty: 2, thirty: 3, forty: 4, fifty: 5, sixty: 6, seventy: 7, e
 const LETTER = { ay: 'a', bee: 'b', be: 'b', see: 'c', sea: 'c', cee: 'c', dee: 'd', ee: 'e', eff: 'f', ef: 'f', gee: 'g', aitch: 'h', eye: 'i', jay: 'j', kay: 'k', okay: 'ok', el: 'l', ell: 'l', em: 'm', en: 'n', oh: 'o', pee: 'p', pea: 'p', cue: 'q', queue: 'q', are: 'r', ar: 'r', ess: 's', tee: 't', tea: 't', you: 'u', vee: 'v', ex: 'x', why: 'y', wye: 'y', zee: 'z', zed: 'z', to: '2', for: '4' };
 const LIKE = ['bcdegptvz3', 'fsx', 'mn', 'ahjk8', 'iy59', 'quw2', 'o0', 'il1'];          // what a microphone mixes up when letters are spelled out
 const low = (s) => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']s\b/g, 's').replace(/[’']/g, '');
-/** the ways a name can be written down by ear: "D1 F P C three", "dee one FPC 3", "the one fpc3" -> d1fpc3 */
+/** the ways a name can be written down by ear: "K1 T R X nine", "kay one TRX 9", "k1trx9" -> k1trx9 */
 export function forms(name) {
   const W = low(name).replace(/\bdouble ?(?:you|u)\b/g, 'w').split(/[^\p{L}\p{N}]+/u).filter((w) => w && !MARK.test(w)), out = new Set([W.join('')]), num = [];
   for (let i = 0; i < W.length; i++) { const d = TENS[W[i]], n = NUM[W[i + 1]] || (/^[1-9]$/.test(W[i + 1] || '') ? W[i + 1] : ''); if (d && /^[1-9]$/.test(n)) { num.push(d + n); i++; } else num.push(d ? d + '0' : NUM[W[i]] || W[i]); }
   out.add(num.join('')); const say = num.map((w, i) => (w === 'the' && i === 0 && /^\d/.test(num[1] || '') ? 'd' : num.length > 1 && LETTER[w] || w)).join(''); out.add(say);
   for (const f of [...out]) { const t = f.replace(/\d/g, (c, i) => (/[a-z]/.test(f[i - 1] || '') && /[a-z]/.test(f[i + 1] || '') ? { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' }[c] || c : c)); out.add(t); } return [...out].filter(Boolean);
 }
-/** a new name the way it is written, out of what the microphone made of it: "D1 F P C three" -> "D1 FPC3" */
+/** a new name the way it is written, out of what the microphone made of it: "K1 T R X nine" -> "K1 TRX9" */
 export function neat(name) {
   const W = String(name || '').trim().split(/\s+/), out = []; let run = ''; const one = (w, i) => (/^[a-z]$/i.test(w) ? w.toUpperCase() : /^\d$/.test(w) ? w : run && NUM[w.toLowerCase()] && (i === W.length - 1 || /^[a-z\d]$/i.test(W[i + 1])) ? NUM[w.toLowerCase()] : '');
   W.forEach((w, i) => { const c = one(w, i); if (c) run += c; else { if (run) out.push(run); run = ''; out.push(w); } }); if (run) out.push(run); return out.join(' ');
