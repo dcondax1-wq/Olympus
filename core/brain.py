@@ -68,7 +68,7 @@ def local(q):
             bal = lambda r: r["balance"] - 25000 if r["stage"] == "funded" and r["balance"] > 20000 else r["balance"]                 # MFFU shows a funded account from $0
             return T(" ".join(f"{r['name']}: ${bal(r):,.0f}, ${r['room']:,.0f} of room" + (f", ${r['to_pass']:,.0f} to pass." if r.get("to_pass") else ".") for r in one), f"The PC's last report, {d.get('asof', 'date unknown')} (not live)")
     if m := FIND.search(q):
-        w = [x for x in re.findall(r"\w+", m[1].lower()) if x not in SKIP]; hits = store.find(text=" ".join(w), limit=6) if w else []; hits = [h for h in hits if h["kind"] not in ("approval", "connection")]
+        w = [x for x in re.findall(r"\w+", m[1].lower()) if x not in SKIP]; hits = store.find(text=" ".join(w), limit=6) if w else []; hits = [h for h in hits if h["kind"] not in ("approval", "connection", "chat", "talk")]          # his own question is no record of an answer
         if hits:
             name = lambda h: next((str(h[k]) for k in ("title", "name", "text", "say", "subject") if h.get(k)), h["kind"])[:140]
             return T("I have " + "; ".join(f"{name(h)} ({h['kind']}{', sample' if h['scope'] != 'real' else ''})" for h in hits[:5]) + ".", "Your records on this computer", ids=[h["id"] for h in hits])

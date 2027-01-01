@@ -228,11 +228,12 @@ export function createKnows(o0) {
     const T = gone.map((x) => norm(x.text)), has = (s) => { const n = norm(s); return n.length > 5 && T.some((t) => n.includes(t) || t.includes(n)); }; let eng = [];
     if (o.run) try { const r = await o.run('told_list', {}); for (const y of (r && r.lines) || []) if (has(y.text)) { const z = await o.run('forget', { id: y.id }); if (z && z.ok !== false) eng.push(y); } } catch (_) { /* the engine is not there */ }
     try { const st = store(), K = 'jarvis.log.v1', L = JSON.parse(st.getItem(K) || '[]'), said = gone.flatMap((x) => [x.text, x.said || '']).filter((s) => s.length > 5).map(norm), k = L.filter((x) => !said.some((s) => norm(`${x.q} ${x.a}`).includes(s))); if (k.length !== L.length) st.setItem(K, JSON.stringify(k)); } catch (_) { /* no kept talks */ }
-    did = { at: nowMs(), gone: back, text: gone[0].text, eng }; seen = null; noday = null; if (gone.some((x) => low(x.who) === low(last.who))) last = { who: '', at: 0 };
+    let kept = []; try { if (typeof window !== 'undefined' && window.JARVIS_KEPT) kept = window.JARVIS_KEPT.drop(has); } catch (_) { /* that list is not there */ }
+    did = { at: nowMs(), gone: back, text: gone[0].text, eng, kept }; seen = null; noday = null; if (gone.some((x) => low(x.who) === low(last.who))) last = { who: '', at: 0 };
     return say('k_forgot', gone.length === 1 ? `Forgotten: ${bare(gone[0])}` : `Forgotten: ${n1(gone.length, 'thing')} about ${mirror(what)}.`, ['Say "undo" to bring it back.'], { links: [] });
   }
   async function takeBack() {
-    const d = did; did = null; noday = null; if (d.gone) { d.gone.forEach((b) => R.back(b)); for (const y of d.eng || []) try { await o.run('remember', { text: y.text }); } catch (_) { /* it is on the phone again */ } return say('k_undo', d.gone.length === 1 ? `Back again: ${bare(d.gone[0].item)}` : `All ${d.gone.length} are back.`, []); }
+    const d = did; did = null; noday = null; if (d.gone) { d.gone.forEach((b) => R.back(b)); try { if (d.kept && d.kept.length) window.JARVIS_KEPT.back(d.kept); } catch (_) { /* that list is not there */ } for (const y of d.eng || []) try { await o.run('remember', { text: y.text }); } catch (_) { /* it is on the phone again */ } return say('k_undo', d.gone.length === 1 ? `Back again: ${bare(d.gone[0].item)}` : `All ${d.gone.length} are back.`, []); }
     undo(d.back, d.made); return say('k_undo', d.open ? `That promise is open again: ${dot(mirror(d.text))}` : `Taken back: ${dot(mirror(d.text))}`, [], { links: [] });
   }
 
@@ -326,7 +327,8 @@ export function createKnows(o0) {
     return r;
   }
   /** somebody else answered: "his" is the person he named last, and an "undo" now is about their thing, not about mine */
-  function note(t0, r) { if (r && /^k_/.test(r.intent || '')) return; if (r) mine = false; if (r && (r.pending || /^act_done$/.test(r.intent || '') || /^(?:Task added|Added|Noted|Written|Changed|Set|Done|Removed|Cancelled|Taken back|Moved|I will remember|On your|Off your|\d+ (?:minute|hour|second))/.test(r.text || ''))) did = null; noday = null; const K = known(), n = K.all().filter((x) => new RegExp(`\\b${x.split(' ')[0]}\\b`, 'i').test(str(t0))); if (n.length === 1) last = { who: n[0], at: nowMs() }; }
+  function note(t0, r) { if (r && /^k_/.test(r.intent || '')) return; if (r) mine = false; if (r && (r.pending || /^act_done$/.test(r.intent || '') || /^(?:Task added|Added|Noted|Written|Changed|Set|Done|Removed|Cancelled|Taken back|Moved|I will remember|On your|Off your|\d+ (?:minute|hour|second))/.test(r.text || ''))) did = null; noday = null; if (/^(?:so |and |ok |hey )?(?:who(?:'s| is| was)|what(?:'s| is) the name of|tell me about|what do you know about|look up) (?!I\b|me\b|you\b|my\b|he\b|she\b|they\b|that\b|this\b|it\b|him\b|her\b)/i.test(str(t0))) last = { who: '', at: 0 };          // he asked about somebody else: "how old is he" is that one now, not the man of ten minutes ago
+    const K = known(), n = K.all().filter((x) => new RegExp(`\\b${x.split(' ')[0]}\\b`, 'i').test(str(t0))); if (n.length === 1) last = { who: n[0], at: nowMs() }; }
   /** the same, for a caller that stands before everybody else: "undo" and "forget that" belong to whoever spoke last, so they are taken here only when that was this file */
   const first = async (t, op) => (!mine && /^\W*(?:\w+ )?(?:undo|take|scratch|forget|delete|erase|bring|don'?t)\b.{0,24}\b(?:it|that|this|them|back|undo)\W*$|^\W*undo\W*$|^.{0,14}$/i.test(String(t)) && !/\b(?:who|what|when)/i.test(String(t)) ? null : hear(t, op));
   return { hear, first, note, find, recall: R, get last() { return last.who; } };

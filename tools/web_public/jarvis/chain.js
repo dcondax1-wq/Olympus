@@ -349,6 +349,7 @@ export function createJarvis(opts) {
     try { agent = AG ? AG.createAgent({ storage: o.storage, safe, packs: () => packs, getCore, scrub, ...(isObj(o.agentOpts) ? o.agentOpts : {}) }) : null; } catch (_) { agent = null; }
     J.agent = agent;
     try { assistant = m.assistant ? m.assistant.createAssistant() : null; } catch (_) { assistant = null; }
+    try { if (assistant && typeof window !== 'undefined') window.JARVIS_KEPT = { drop: (has) => assistant.dropFacts(has), back: (L) => assistant.backFacts(L) }; } catch (_) { /* no page */ }          // "forget that" in knows.js reaches this list too
     try { tools = m.tools ? m.tools.createTools({ geo }) : null; } catch (_) { tools = null; }
     if (m.brain && D) {
       const deps = { getFacts: facts, open: () => {}, now: () => new Date(), autoOpen: false };

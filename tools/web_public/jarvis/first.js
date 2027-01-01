@@ -223,7 +223,7 @@ export function createFirst(o = {}) {
 
   let team = -9;          // the turn a team answered last: what it did, it takes back itself
   function note(q, r) {
-    if (r && r.team) team = turn;
+    if (r && (r.team || /^(?:assistant_fact|ear_told|assistant_recall|k_\w+)$/.test(String(r.intent || '')))) team = turn;
     if (!r || !r.text) return; const x = String(r.text), I = String(r.intent || ''), t = low(q); let m; prev = t; if (/^Noted: \$[\d,.]+ for /.test(x)) spent = turn; { const f1 = /\bToday: ([^\n]{4,60}?)(?: by [A-Z][^\n]*)?(?:,| then|\n|\.|$)/.exec(x); if (f1 && !/No tasks/.test(f1[1])) task = { name: f1[1].trim(), today: true, at: turn }; } if ((m = /\bwon (\d+) of (\d+)\b/.exec(x))) share = [+m[1], +m[2]]; if (/\bprice files go to\b/.test(x)) set('data'); if ((m = /^What should it say to ((?:my )?[\w ]{2,24})\?/.exec(x))) msgTo = m[1]; if (I === 'act_done' && /^Done\. [^\n]+: (?:\w+ )?\w+(?: \d+)? at \d/.test(x)) plan = { q: flat((r.asked && !/^(?:yes|undo)/i.test(r.asked)) ? r.asked : q), at: turn };
     if ((m = /\b(?:call|text|message|email|dial|ring) my (\w+)\b/.exec(t))) person = m[1]; if ((m = /^Written down: ([A-Z][\w ]{1,24}?) owes you\b/.exec(x))) debtor = m[1];
     if ((m = /^(?:You could say|Say|Write|You could write)[^:\n]{0,30}: "([^"]{15,400})"/.exec(x))) quote = m[1]; if ((m = /^I remind you to (.+?): every /.exec(x))) { every = m[1]; change = turn; by = 'core'; undone = m[1]; }
@@ -233,7 +233,7 @@ export function createFirst(o = {}) {
     else if ((m = /^Your ([\w ]+?) list: ([^\n]+)\.$/.exec(x))) { list = m[1].toLowerCase(); items = m[2].toLowerCase().split(/, /); set('list'); }
     if ((m = /^([A-Z][\w -]{1,24}): \d+ (?:minutes?|hours?|seconds?), started/.exec(x))) { timers.push(m[1].toLowerCase()); set('timer'); change = turn; by = 'timer'; undone = `the ${m[1]} timer`; } else if (/^\d+ (?:minutes?|hours?|seconds?), started/.test(x)) { set('timer'); change = turn; by = 'timer'; undone = 'the timer'; } else if (/\btimer: \d+/i.test(x)) set('timer');
     if ((m = /^Stopped the (.+?) timer/.exec(x))) { timers = timers.filter((y) => y !== m[1].toLowerCase()); set('timer'); }
-    if (I === 'act_done' || /^(?:Task added|Written down|I remember|Noted|Changed|Set for|Done(?=\.)|Remembered|I will remember|Put down)\b/.test(x)) { change = turn; by = I === 'act_done' ? 'page' : 'core'; undone = (/: ([^\n.]{3,70})/.exec(x) || /^Set for ([^\n]{4,60}?), and it rings/.exec(x) || [0, 'what I just wrote down'])[1]; }
+    if (I === 'act_done' || /^(?:Task added|Written down|I remember|Noted|Changed|Set for|Done(?=\.)|Remembered|I will remember|Put down)\b/.test(x) && I !== 'assistant_fact') { change = turn; by = I === 'act_done' ? 'page' : 'core'; undone = (/: ([^\n.]{3,70})/.exec(x) || /^Set for ([^\n]{4,60}?), and it rings/.exec(x) || [0, 'what I just wrote down'])[1]; }
     if (/^(?:Taken back|Cancelled|Nothing to undo|Undone|Stopped the)\b/.test(x)) change = 0;
     if ((m = /^(?:Done\. |Add ")?([^:"\n]*\b(?:interview|meeting|appointment|dentist|date)\b[^:"\n]*)(?:"|:)/i.exec(x)) && /\binterview\b/i.test(m[1])) { ev = m[1]; set('event'); }
     if ((m = /^(?:Start with|Do this first:|First:|\d+ things? for today, first:) ([^:.;\n]{4,80})(?:: (due [^.\n]+))?/.exec(x))) { const d = new Date(now()), D = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); task = { name: m[1].trim(), today: /things? for today/.test(x) || (m[2] || '').includes(D) || /today/.test(m[2] || ''), at: turn }; }

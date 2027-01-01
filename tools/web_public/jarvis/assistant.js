@@ -544,6 +544,7 @@ export function createAssistant(opts) {
     todos: () => D.todos.filter((x) => !x.done).map((x) => ({ id: x.id, text: x.text })),
     facts: () => D.facts.map((f) => ({ id: f.id, text: f.text, t: f.t })),
     reload() { D = load(); },
+    dropFacts(has) { const out = D.facts.filter((f) => has(f.text)); if (out.length) { D.facts = D.facts.filter((f) => !out.includes(f)); save(); } return out; }, backFacts(L) { for (const f of L || []) if (!D.facts.some((x) => x.id === f.id)) D.facts.push(f); save(); },
   };
 }
 export default createAssistant;
