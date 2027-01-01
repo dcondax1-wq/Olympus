@@ -53,7 +53,7 @@ function put(text, md, live) {
 }
 /** the answer is whole: the final words with their sources */
 /** an answer about the world or from a mind on his device (no key) stands there whole too, never as half a sentence with "…" */
-const known = (x) => !x.pending && (/^(?:(?:world|local|look)(?:_|$)|wit_(?:how|joke|fact|roast|game|story|song|able))/.test(x.intent || '') || /^(?:world|local)$/.test(x.src || x.team || ''));
+const known = (x) => !x.pending && (/^(?:(?:world|local|look)(?:_|$)|wit_(?:how|joke|fact|roast|game|story|song|able)|m_learned)/.test(x.intent || '') || /^(?:world|local)$/.test(x.src || x.team || ''));
 /** plain words without a shape: the first sentence leads, the rest stands under it */
 const prose = (t) => { if (t.length <= LINE || /\n/.test(t)) return t; const a = firstSentence(t); return a.length > 24 && a.length < 200 && a.length < t.length - 20 ? `${a}\n\n${t.slice(a.length).trim()}` : t; };
 function end(r, text0) { const x = r || {}, cut = nextOf(typeof x.md === 'string' ? x.md : ''), md = cut.md.trim() ? cut.md : '', text = nextOf(text0).md; if (!md && !host && !known(x) && !(x.smart && (x.provider || x.brain) && !x.pending)) return false; const all = md || (host ? text : prose(text)); if (!put(text, all, true)) return false; const S = sources(x); be(sort(all)); rich.done(all, { sources: S }); ahead(x, cut.next, md); if (md) keep(text, { ...x, md }); return true; }
