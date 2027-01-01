@@ -235,6 +235,12 @@ def history(id):
     with db() as c: return [{"rev": r["rev"], "by": r["by"], "at": r["at"], "data": json.loads(r["data"])} for r in c.execute("SELECT * FROM revisions WHERE id=? ORDER BY rev", (id,))]
 
 
+def touched(r, rev):
+    """was this record changed after version `rev`? A task that only met the Planner's list, or rang, was not: those writes keep no version (keep=False)"""
+    if r["rev"] == rev or r["kind"] != "task": return r["rev"] != rev
+    with db() as c: return bool(c.execute("SELECT 1 FROM revisions WHERE id=? AND rev>=?", (r["id"], rev)).fetchone())
+
+
 def undo(id, rev=None, by="owner"):
     """back to the version before (or to `rev`); the undo is itself a new version"""
     h = history(id); old = next((x for x in h if x["rev"] == rev), None) if rev else h[-1] if h else None

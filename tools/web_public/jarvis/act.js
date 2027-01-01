@@ -334,6 +334,7 @@ function readStep1(seg0, P, today) {
     const k = /^(?:(?:a|an|the|another|new) )*(task|to-?do|event|appointment|calendar event)\b(?: (?:to|for|called|named|that says))?\s*[:,-]?\s*(.*)$/i.exec(b);
     const kind = /^task|^to/.test(vb) || (k && /task|do/i.test(k[1])) ? 'task' : k || vb === 'event' ? 'event' : '';
     if (k) b = k[2];
+    if (/^put/.test(vb)) b = b.replace(/^(?:(?:the|my|a|an) )?(.{2,60}?) in(?: there)?(?= (?:for|on|at|by|around|today|tonight|tomorrow|next|this|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b)/i, '$1');          // "put the gym in (there) tomorrow at 11" is the gym
     const w = W(b); let title = unq(w.rest).replace(/^(?:for )?(?:(?:a|an) )?(?=\w)/i, '').replace(LISTX, '');
     if (/^(?:put|create|new|book|set up|i have|i've got|i got|got|pencil in|block)/.test(vb) && !kind && !listed && !(w.t || w.rel || w.mid) && !(wk && w.day)) return null;
     if (/^(?:i have|i've got|i got|got)/.test(vb) && !w.t) return null;
@@ -794,8 +795,8 @@ export function createActPack(opts) {
       undoOk = saveUndo(l);
       const ref = p.ops.slice().reverse().find((x) => x.ref); if (ref) last = ref.ref; lapsed = null;
       const text = `${lines.length === 1 ? (u ? lines[0] : `Done. ${cap(lines[0])}.`) : `Done, ${lines.length} changes saved:\n${lines.map((x, i) => `${i + 1}. ${cap(x)}`).join('\n')}`}${u ? (p.quick && !u.redo ? '\nSay "redo" to put it back.' : '') : undoOk ? '\nSay "undo" within a day to take it back.' : '\nThis one cannot be undone: there was no room to keep the old copy.'}`;
-      const rem = p.ops.filter((x) => x.path && x.path.startsWith('rem:') && x.item);
-      const out = reply('done', rem.length ? text.replace(/\nSay "undo"/, '\nI show it when JARVIS is open; for a ring with the phone locked, add it to your calendar too.\nSay "undo"') : text, { say: lines.length === 1 ? (u ? lines[0] : `Done. ${lines[0]}.`) : `Done. ${lines.length} changes saved.`, links: [p.priv ? LINK.personal : p.ops.every((x) => x.money || (u && x.c.every((y) => /^(?:spend|income|sgoal):/.test(y.p)))) ? { href: SITE + 'renaissance/money.html', label: 'Money' } : LINK.planner], private: p.priv, saved: true, result: p.priv ? { saved: '[private, shown to him]' } : { saved: lines } });
+      const rem = p.ops.filter((x) => x.path && x.path.startsWith('rem:') && x.item), z = ref || p.ops[p.ops.length - 1], made = u ? { k: 'undo', redo: !!u.redo } : { k: ref ? ref.ref.k : z.k === 'cut' ? 'cut' : 'other', id: ref ? ref.ref.id : z.k === 'cut' ? String(z.path || '').split(':').pop() : '', was: z.k === 'cut' ? String(z.path || '').split(':')[0] : '', op: z.k, title: p.priv ? '' : str((z.item && (z.item.title || z.item.text)) || z.title || '', 120) };          // made: the thing itself, for "make it noon" and "cancel that" (newest.js)
+      const out = reply('done', rem.length ? text.replace(/\nSay "undo"/, '\nI show it when JARVIS is open; for a ring with the phone locked, add it to your calendar too.\nSay "undo"') : text, { say: lines.length === 1 ? (u ? lines[0] : `Done. ${lines[0]}.`) : `Done. ${lines.length} changes saved.`, links: [p.priv ? LINK.personal : p.ops.every((x) => x.money || (u && x.c.every((y) => /^(?:spend|income|sgoal):/.test(y.p)))) ? { href: SITE + 'renaissance/money.html', label: 'Money' } : LINK.planner], private: p.priv, saved: true, made, result: p.priv ? { saved: '[private, shown to him]' } : { saved: lines } });
       if (rem.length) out.file = ics(rem.map((x) => x.item));
       return out;
     } catch (e) { if (e instanceof Stop) return err('stop', e.message, { private: p.priv }); throw e; }
@@ -812,9 +813,9 @@ export function createActPack(opts) {
   /* His own "undo that" within 10 minutes of the change, with nothing changed since: done at once, because taking it back IS what he asked, he read that
      change when he said yes to it, and "redo" puts it back. Older, or partly changed since, or asked by the model: the summary and a "yes", as ever. */
   const UNDO_QUICK = 600e3;
-  async function undo(redo, careful) {
+  async function undo(redo, careful, only) {
     const S = await load(), F = flat(S); let l = undoList(), e = null; const stale = (x) => (redo ? [] : x.c).length && x.c.every((y) => /^(?:timer|watch):/.test(y.p) && (F.get(y.p) || null) !== y.b);
-    for (;;) { e = l.slice().reverse().find((x) => !!x.undone === !!redo); if (e && stale(e)) { l = l.filter((x) => x !== e); saveUndo(l); } else break; }          // a timer that already rang is not a change to take back
+    for (;;) { e = l.slice().reverse().find((x) => !!x.undone === !!redo && (!only || x.c.some((y) => y.p === only))); if (e && stale(e)) { l = l.filter((x) => x !== e); saveUndo(l); } else break; }          // a timer that already rang is not a change to take back
     if (!e) return err('undo', redo ? 'Nothing to redo.' : 'Nothing to undo: I made no change in the last day.');
     const c = e.c.map((x) => (redo ? { p: x.p, a: x.b, b: x.a } : x)), ok = c.filter((x) => (F.get(x.p) || null) === x.b), off = c.length - ok.length;
     if (!ok.length) { saveUndo(l.filter((x) => x !== e)); return err('undo', `You changed that yourself since then, so I left it alone:\n${e.say.join('\n')}`); }
@@ -1039,6 +1040,11 @@ export function createActPack(opts) {
   const door = createDoors();                                         // "open YouTube and search lofi" before the engine is awake (act-doors.js)
   const ask = async (text, env) => (await door(text)) || hush(await ask1(text, env));
   const asks0 = (x) => isQuestion(x);
+  /** "make it noon", "cancel that" about the entry he made a moment ago (newest.js): that one by its id, whatever he looked at since */
+  async function onIt(id, text) {
+    const S = await load(); if (!S.st.events.some((e) => e.id === id)) return hush(err('stop', 'That one is no longer in your Planner. Nothing was changed.'));
+    last = { k: 'event', id }; seen = null; return hush(text === 'undo' ? await undo(false, false, `event:${id}`) : await ask1(text));
+  }
   async function ask1(text0, env) {
     let text = saidAs(str(text0, 900)); const t = plain(text); if (!text || (GOTO.test(text) && !question)) return null; live();
     if (YES.test(t) && !(question && question.options.some((x) => x.yes))) {
@@ -1122,6 +1128,6 @@ export function createActPack(opts) {
   const ready = planner().then(() => true, () => false);
   try { undoList(); } catch (_) { /* pruned next time */ }
   seeRing();                                                         // a timer still running from before the page was closed
-  return { id: 'act', defs: DEFS.map((d) => ({ ...d })), ready, pick, match, looksPrivate, run, ask, confirm: async (t) => hush(await confirm(t)), cancel: () => hush(cancel()), due, knowNow, planDay: (d) => run('plan_day', { day: d }), get pending() { const p = live(); return p ? { token: p.token, id: p.token, summary: p.summary, steps: p.steps.slice() } : null; }, timers: () => readTimers().l.map((x) => ({ ...x })), undoable: () => undoList().filter((x) => !x.undone).map((x) => ({ t: x.t, say: x.say })) };
+  return { id: 'act', defs: DEFS.map((d) => ({ ...d })), ready, pick, match, looksPrivate, run, ask, onIt, letGo: () => { last = null; seen = null; }, confirm: async (t) => hush(await confirm(t)), cancel: () => hush(cancel()), due, knowNow, planDay: (d) => run('plan_day', { day: d }), get pending() { const p = live(); return p ? { token: p.token, id: p.token, summary: p.summary, steps: p.steps.slice() } : null; }, timers: () => readTimers().l.map((x) => ({ ...x })), undoable: () => undoList().filter((x) => !x.undone).map((x) => ({ t: x.t, say: x.say })) };
 }
 export default createActPack;

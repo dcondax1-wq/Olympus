@@ -48,7 +48,7 @@ export async function show(d, o) {
   }
   // while the page is up, his words are about the page first ("another color" is a client's question anywhere else)
   const J = window.JARVIS_SMART; let wasAsk = null, mine = null;
-  const ears = (on) => { if (!J || !o.hear) return; if (on) { wasAsk = J.ask; mine = J.ask = async (t, op) => (await o.hear(t).catch(() => null)) || wasAsk.call(J, t, op); } else if (mine && J.ask === mine) J.ask = wasAsk; };
+  const ears = (on) => { if (!J || !o.hear) return; if (on) { wasAsk = J.ask; mine = J.ask = async (t, op) => { const r = await o.hear(t).catch(() => null); if (r && J.aside) J.aside(t, r); return r || wasAsk.call(J, t, op); }; } else if (mine && J.ask === mine) J.ask = wasAsk; };
   const big = (on) => { root.classList.toggle('big', on); for (const q of boxes) if (q.f.contentWindow) q.f.contentWindow.postMessage({ site60big: on }, '*'); if (on) { timers.forEach(clearTimeout); boxes.forEach((q) => { q.x.classList.add('done'); q.f.style.removeProperty('--cut'); }); x.focus({ preventScroll: true }); } else size(); };
   const close = () => { timers.forEach(clearTimeout); offOld(); removeEventListener('message', heard); ears(false); removeEventListener('resize', size); removeEventListener('keydown', key, true); root.remove(); if (url) URL.revokeObjectURL(url); document.documentElement.style.overflow = over; live = null; if (was && was.focus) was.focus({ preventScroll: true }); };
   const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); if (root.classList.contains('big')) big(false); else close(); } };

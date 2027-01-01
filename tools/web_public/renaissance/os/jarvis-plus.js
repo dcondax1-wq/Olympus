@@ -149,6 +149,9 @@ export function mount(room, OS) {
     if ((p && p.private) || !GAVE_UP(q, p)) return p;
     const r = await core(q); if (r.taps) extra = r.taps; return r.miss ? p : r;                              // nobody here knows: the page says so, and the search waits behind a tap
   }
+  // THE NEWEST THING HE MADE (jarvis/newest.js, 2027-01-01): "make it noon", "move it", "cancel that" are about it and never about the one before. Asked before every ear; it hears what the engine wrote, whoever asked for it
+  const newest = import('../../jarvis/newest.js').then((m) => m.createNewest({ letGo: () => { if (J.act) J.act.letGo(); }, run: (tool, args) => OS.run(tool, args), act: async (id, text) => { const r = J.act ? await (id ? J.act.onIt(id, text) : J.act.ask(text)) : null; return r && r.text ? { from: '', links: [], ...r, src: 'act', ...(r.pending ? { pending: true } : {}) } : null; } })).catch(() => null); let N0 = null; newest.then((N) => { N0 = N; });
+  for (const k of ['run', 'say']) { const f = OS[k].bind(OS); OS[k] = async (...a) => { const s = N0 && N0.shut(k === 'run' ? a[0] : 'say', k === 'run' ? a[1] : a[0]); if (s && s.r) return s.r; const r = s ? await OS.run(s.tool, s.args) : await f(...a); if (N0) N0.wrote(k === 'run' ? a[0] : '', r); return r; }; }
   const thread = import('../../jarvis/act-thread.js?v=4').then((m) => m.createThread({ ask, page, OS })).catch(() => null);          // "make it 15", "cancel it": the thing he set last
   const work = import('../../jarvis/work-block.js?v=4').then((m) => m.createWork({ ask, page, OS, sync: () => lists(400) })).catch(() => null);          // a work block with a clock, money answers, words for people (core/tools_earn.py decides)
   const ideas = import('../../jarvis/ideas.js?v=2').then((m) => m.createIdeas({ OS })).catch(() => null);          // ideas, bills, goals and the one money move of the day (core/tools_ideas.py decides)
@@ -167,7 +170,7 @@ export function mount(room, OS) {
   const heardBy = async (t, r) => { const T = await thread, E = await hearing, F = await firstEar, K = await work; if (T) T.note(t, r); if (E) E.note(t, r); if (K) K.note(t, r); if (F) F.note(t, r); if (J.heard) J.heard(t, r, ''); return r; };
   /** jobs one after another; a "yes or no?" holds the rest until he answered it */
   async function jobs(L, op, done = []) {
-    for (let i = 0; i < L.length; i++) { const r = await line(L[i].say, op, L[i]); done.push({ say: L[i].say, r }); if (r && (r.pending || /_confirm$|core_ask/.test(r.intent || '')) && i + 1 < L.length) { rest = { L: L.slice(i + 1), at: Date.now() }; break; } }
+    for (let i = 0; i < L.length; i++) { const r = await gated(L[i].say, op, (x) => line(x, op, x === L[i].say ? L[i] : null), (done[done.length - 1] || {}).r); done.push({ say: L[i].say, r }); if (r && (r.pending || /_confirm$|core_ask/.test(r.intent || '')) && i + 1 < L.length) { rest = { L: L.slice(i + 1), at: Date.now() }; break; } }
     const one = (x) => { const s = String((x.r && x.r.text) || 'No answer.').split('\n').filter(Boolean); return nobody(x.r) ? `I could not do "${x.say}".` : s.slice(0, 2).join(' '); }, text = done.map(one).join('\n'), z = done[done.length - 1].r || {}, wait = rest ? `\nThen the rest: ${rest.L.map((x) => x.say).join(', ')}.` : '';
     return { ...z, text: text + wait, say: text.split('\n').map((s) => firstWords(s, 160)).join(' ') + (rest ? ' Then the rest.' : ''), intent: rest ? z.intent : 'w_jobs', src: z.src || 'ear', did: done.map((x) => (x.r && (x.r.did || x.r.intent)) || '').join(' + '), wishes: done.map((x) => x.say), links: done.flatMap((x) => (x.r && x.r.links) || []).slice(0, 4) };
   }
@@ -178,7 +181,15 @@ export function mount(room, OS) {
     r = await one(t, op); return r;
   }
   const MONEYED = /(?=.*\d)\b(?:deposit\w*|bonus(?:es)?|dollars?|bucks|paid|earned|made|spent|owes?|owed|lent|borrowed|sold|charged|opened an? (?:\w+ )?account)\b|(?=.*\b(?:deposit\w*|bonus)\b)\d|\$ ?\d/i;          // money he tells is written down; small talk is not in its way ("I deposited 400 for the bonus" got a joke and no entry, 2027-01-01)
-  const ears = async (t0, op) => {
+  /** is this about the newest thing he made? Then it is done or said here; else the usual way, and what came of it is heard */
+  const gated = async (t, op, next, last) => {
+    const N = await newest; if (!N) return next(t); N.open(); const free = !(op && (op.exact || (op.images && op.images.length))) && !held && !rest && (!(J.waits && J.waits()) || !!(J.act && J.act.pending)) && !(J.refuses && J.refuses(t)), h = free ? await N.hear(t, last || lastR).catch(() => null) : null;
+    const said = async (h) => { const r = once(await heardBy(t, h)); N.note(t, r); const [P, S, M] = await Promise.all([plainly, reader, teams]); for (const X of [P, S, M]) if (X) X.note(t, r); by = r.src === 'core' ? 'core' : 'page'; lastR = r; if (r.src === 'core') lists(400); return r; };
+    if (h && h.text) return said(h); const k = N.turn, r = h && h.pass ? await N.under(() => next(h.to || t)) : await next(t); if (h && h.pass && (!r || nobody(r))) return said(h.otherwise); if (N.turn === k) N.note(t, r); await N.settle(); return r;
+  };
+  J.aside = (t, r) => newest.then((N) => { if (N) { N.note(t, r); lastR = r; } });          // an answer that came before the ears (the stage of a draft site)
+  const ears = (t, op) => gated(t, op, (x) => heardAll(x, op));
+  const heardAll = async (t0, op) => {
     let t = t0; const L0 = (op && ((op.images && op.images.length) || op.exact)) || (window.JMAKE && window.JMAKE.sure && window.JMAKE.sure(t)) ? null : await loosely, l1 = L0 && !(J.refuses && J.refuses(t)) ? L0.hear(t, lastR) : null, coin = l1 && /^wit_said_/.test(l1.intent || '') && MONEYED.test(t) ? l1 : null, l0 = coin ? null : l1, kept = (r) => { lastR = r; if (L0 && !(r && r.did && MONEYED.test(t))) L0.note(t, r); return r; };
     if (l0 && l0.to) t = l0.to;
     else if (l0) { const r = l0.run ? await OS.run(l0.run[0], l0.run[1]).then(shape).catch(() => null) : { src: 'ear', from: 'This phone', links: [], private: true, ...l0 }; if (r && !nobody(r)) { if (typeof l0.words === 'boolean') { try { localStorage.setItem(WORDS, l0.words ? '1' : '0'); } catch (e) { r.text = r.say = 'This phone does not let me keep that choice, sir. Say "send it" each time.'; } } rest = null; const P = await plainly, S = await reader; await heardBy(t, r); if (P) P.note(t, r); if (S) S.note(t, r); by = r.src === 'core' ? 'core' : 'page'; return kept(r); } }
@@ -203,7 +214,7 @@ export function mount(room, OS) {
     const r = await F.ask(t, op); if (r && r.smart && !r.pending) { rest = null; held = null; await Promise.race([heardMind(t, r), new Promise((ok) => setTimeout(ok, 60))]); } return r;
   };
   { const ask0 = J.ask, clock = import('../../jarvis/later.js').catch(() => null); J.ask = async (t, op) => { const C = await clock; if (C) C.running(1); try { return await ask0(t, op); } finally { if (C) C.running(-1); } }; }          // what waits for a quiet page waits while he is answered
-  const heardMind = async (t, r) => { const [T, E, F, K, S, P, M] = await Promise.all([thread, hearing, firstEar, work, reader, plainly, teams]); for (const X of [T, E, F, K, S, P, M]) try { if (X && X.note) X.note(t, r); } catch (e) { /* one ear's fault is its own */ } if (window.JWIT) window.JWIT.note(t, r); by = 'page'; lastR = r; };
+  const heardMind = async (t, r) => { const [T, E, F, K, S, P, M, N] = await Promise.all([thread, hearing, firstEar, work, reader, plainly, teams, newest]); for (const X of [T, E, F, K, S, P, M, N]) try { if (X && X.note) X.note(t, r); } catch (e) { /* one ear's fault is its own */ } if (window.JWIT) window.JWIT.note(t, r); by = 'page'; lastR = r; };
   const WORDS = 'jarvis.words2ai', mayRead = () => { try { return localStorage.getItem(WORDS) === '1'; } catch (e) { return false; } };
   const answer = async (t, op) => {
     const P0 = op && op.images && op.images.length ? null : await plainly, p0 = P0 && P0.first(t);
@@ -254,7 +265,7 @@ export function mount(room, OS) {
     return r;
   };
   J.stop = () => { if (stopNow) stopNow(); halt(); };
-  const newTalk = J.newTalk; J.newTalk = () => { held = null; extra = null; if (newTalk) newTalk(); thread.then((T) => T && T.fresh && T.fresh()); hearing.then((E) => E && E.fresh()); firstEar.then((F) => F && F.fresh()); rest = null; front.then((F) => F && F.fresh()); reader.then((S) => S && S.fresh()); plainly.then((P) => P && P.fresh()); if (OS.post) OS.post('fresh', {}).catch(() => {}); };          // a new talk: nothing is "it" any more, in none of the three memories
+  const newTalk = J.newTalk; J.newTalk = () => { held = null; extra = null; if (newTalk) newTalk(); thread.then((T) => T && T.fresh && T.fresh()); hearing.then((E) => E && E.fresh()); firstEar.then((F) => F && F.fresh()); rest = null; front.then((F) => F && F.fresh()); reader.then((S) => S && S.fresh()); plainly.then((P) => P && P.fresh()); newest.then((N) => N && N.fresh()); if (OS.post) OS.post('fresh', {}).catch(() => {}); };          // a new talk: nothing is "it" any more, in none of the three memories
 
   /* what one answer can still do: the pages it used, the other picture, the quiz card */
   const btn = (text, fn) => { const b = OS.el('button', '', text); b.type = 'button'; b.addEventListener('click', fn); return b; };
