@@ -42,6 +42,12 @@ def work_day(d, n=0):
     return d
 def day_of(text):
     """the day they named themselves: "until Friday", "in two weeks", "Tuesday" """
+    t, now = (text or "").lower(), dt.date.today(); M = "january february march april may june july august september october november december".split()
+    if re.search(r"\bnext month\b|\bin a month\b", t): return max(dt.date(now.year + now.month // 12, now.month % 12 + 1, 1), now + dt.timedelta(14))          # said on the 31st it is not tomorrow
+    if m := re.search(r"\b(?:in|until|till|after|early|by|maybe|around) (" + "|".join(M) + r")\b(?! \d)", t): n = M.index(m[1]) + 1; return dt.date(now.year + (n <= now.month), n, 1)
+    if m := re.search(r"\bafter (?:the )?(?:christmas|xmas|holidays?|new year)", t): return max(dt.date(now.year + (now.month > 1), 1, 4), now + dt.timedelta(3))
+    if m := re.search(r"\b(?:the|this|next|in) (spring|summer|fall|autumn|winter)\b", t): n = {"spring": 3, "summer": 6, "fall": 9, "autumn": 9, "winter": 12}[m[1]] + 3 * ("after" in t); n = (n - 1) % 12 + 1; return dt.date(now.year + (n <= now.month), n, 1)
+    if re.search(r"\bnext year\b|\bnew year\b", t): return dt.date(now.year + 1, 1, 4)
     w = clock.at(re.sub(r"\buntil\b|\btill\b|\bafter\b", "on", text or "", flags=re.I)); return w.start.date() if w and w.start.date() > dt.date.today() else None
 def spoken(iso):
     d = dt.date.fromisoformat(iso); n = (d - dt.date.today()).days; return "today" if n == 0 else "tomorrow" if n == 1 else "yesterday" if n == -1 else f"{d:%A}" if -7 < n < 7 else f"{d:%A}, {d:%B} {d.day}"

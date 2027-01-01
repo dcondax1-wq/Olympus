@@ -28,7 +28,7 @@ def which(say, slot, **args): raise Refused(say, "which", slot=slot, want="pack"
 def fits(want, t):
     """is this the answer to my question? A package or an amount, or the name of a business; never the next order (core/context.py asks)"""
     if want == "percent" and re.fullmatch(r"\w+(?: |-)?\w* ?(?:%|percent)(?: off)?", t, re.I): return t
-    if want == "firm": t = re.sub(r"^(?:it(?:'s| is) )?(?:for|to) (?=\w)", "", t, flags=re.I); return t if len(t.split()) < 7 and not re.search(r"\d{3}|\b(?:that|about|said|please)\b", t, re.I) and not re.match(r"(?:send|text|call|email|mail|write|make|show|open|remind|add|set|play|read|tell|find|search|cancel|delete|start|stop|turn|go|give|put|check|i|what|when|who|how|why|where|is|are|do|did|can|my|no|yes)\b", t, re.I) and not tools.match(t) else None
+    if want == "firm": t = re.sub(r"^(?:it(?:'s| is) )?(?:for|to) (?=\w)", "", t, flags=re.I); return t if len(t.split()) < 7 and not re.search(r"\d{3}|\b(?:that|about|said|please|owns|runs|wants|needs|lives|works|has a|has an|has the|is a|is an|is the|is my|was|were|owes|likes|loves|hates|paid|told|asked|called)\b", t, re.I) and not re.match(r"(?:send|text|call|email|mail|write|make|show|open|remind|add|set|play|read|tell|find|search|cancel|delete|start|stop|turn|go|give|put|check|i|what|when|who|how|why|where|is|are|do|did|can|my|no|yes)\b", t, re.I) and not tools.match(t) else None
     return t if (amount_of(t)[0] and len(t.split()) < 9 or want == "pack" and pack(t) and len(t.split()) < 7) and not tools.match(t, True) else None
 def firm(who):
     """his words for a client -> (the name on the paper, slug, the person or None, is the name known?)"""

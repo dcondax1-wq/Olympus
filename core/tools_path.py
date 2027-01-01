@@ -401,7 +401,9 @@ def _first(text):
     lately = time.time() - now().get("at", 0) < 3600
     for k, name in (("signed", "deal_signed"), ("yes", "deal_yes"), ("price", "deal_price"), ("dear", "deal_dear"), ("no", "deal_no"), ("silent", "deal_follow"), ("maybe", "deal_maybe")):
         if not (m := R.get(k)): continue
-        who = g(m, "who"); n = deal_who(who, k in ("price", "dear", "yes") or k == "maybe" and not shops.find(who))
+        who = g(m, "who")
+        if k in ("maybe", "no") and not known(who) and re.match(r"(?:push|move|bump|shift|reschedule|postpone|delay|put|call|text|email|finish|send|new (?:lead|client|customer))\b|.*\bremind me\b", who, re.I): continue          # "push call the dentist to next week": his own list, no client
+        n = deal_who(who, k in ("price", "dear", "yes") or k == "maybe" and not shops.find(who))
         if n is None or k == "signed" and not any(r.get("type") == "agreement" for r in papers_of(known(n) or current())): continue
         if k == "yes" and (x := g(m, "what")) and not (D.pack(x) or SITEWORD.search(x) or re.fullmatch(r"(?:it|that|this|us|me|the (?:price|offer|proposal|draft|deal|plan|agreement|whole thing))", x, re.I)): continue          # "he said yes to the date"
         if not n and re.fullmatch(r"he|she|him|her", who, re.I) and not lately: continue                                  # one person, and no deal on the table: somebody else
