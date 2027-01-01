@@ -20,6 +20,7 @@ const shape = (r, more) => ({ text: String((r && r.say) || 'Done.'), say: String
 export function create({ OS, far = () => import('../../renaissance/os/remote.js?v=2'), now = Date.now, soon = SOON, tell = (d) => dispatchEvent(new CustomEvent('jarvis:notice', { detail: d })) } = {}) {
   if (!OS) return null;
   let held = null, last = null, late = null, moved = -Infinity, n = 0;
+  const NOPAIR = 'No Mac is paired with this phone yet. On the Mac, say: pair my phone.'; let alone = -Infinity;          // he asked for his Mac, and there is none: "why not" is about that
   const phone = () => !!OS.phone, word = (text) => shape({ say: text });
   const paired = async () => { try { return !!(await far()).state().paired; } catch (e) { return false; } };
   /** every answer comes through here: a question is held, and what "it" means is kept */
@@ -42,20 +43,22 @@ export function create({ OS, far = () => import('../../renaissance/os/remote.js?
     if (held && (YES.test(t) || NO.test(t))) { const id = held.id, yes = YES.test(t); held = null; return send(async () => { const r = await OS.post('approve', { id, yes }); return yes ? r : { ...r, say: r && r.ok === false ? r.say : 'Left as it is.' }; }, 'yes'); }
     if (late && DONE.test(t)) { if (!late.r) return word('Not yet. Your Mac is still on it.'); const r = late.r, job = late.job; late = null; return took(r, job); }
     if (ISON.test(t)) return ison();
+    if (now() - alone < 120000) { if (/^(?:why(?: not)?|how come|how(?: do i do (?:that|it))?)$/i.test(t)) return word('This phone has never been linked to your Mac. On the Mac, open Olympus and say: pair my phone.'); if (/^(?:then )?(?:put|turn|shut|restart|lock|wake|open|close|start|quit)\b.*\b(?:it|there)\b/i.test(t)) return word('I cannot reach your Mac until it is paired. On the Mac, say: pair my phone.'); alone = -Infinity; }
     const fresh = last && now() - last.at < AFTER, here = phone(), named = ON.test(t) || NAMED.test(t);
     if (fresh && here && !named && (IT.test(t) || last.which && (WHICH.test(t) || /^[\w .()&'-]{2,80}\.\w{2,5}$/.test(t)))) return send(() => OS.say(`${t} on my mac`), 'it');
     if (here && !named && BACK.test(t) && now() - moved < 3600000) { moved = -Infinity; return send(() => OS.say('put them back on my mac'), 'back'); }          // the files he just had moved, even when he asked something else in between
-    if (!named && !PLACE.test(t) && !FILE.test(t)) return null;
+    if (!named && (/\bmy (?:pc|windows)\b/i.test(t) || !PLACE.test(t) && !FILE.test(t))) return null;          // "to my pc as a text file" is for the PC
     // the phone's engine is asked which job it is: nothing is done by that. A sentence without "my Mac" in it goes over only when a Mac is paired
     if (here && !named && !(await paired())) return null;
     const q = t.replace(ON, 'on this computer'), which = async (s) => { const c = await OS.get('can?q=' + encodeURIComponent(s)).catch(() => null); return (c && c.ok !== false && c.tool) || ''; };
     let say = q, job = await which(q); if (!MINE.test(job) && here && !named) { say = `${q} on this computer`; job = await which(say); } if (!MINE.test(job)) return null;
+    if (here && named && job === 'app_open' && !(await paired())) { alone = now(); return word(NOPAIR); }
     if (job === 'mac_research') say = say.replace(AND, 'fill a folder with research about $1$2');          // "... and save it in a folder" alone reads as two jobs over there
     return send(() => OS.say(say), job);
   }
   async function ison() {
     if (!phone()) return word('Yes. You are on it.'); let R; try { R = await far(); } catch (e) { return null; }
-    const s = R.state(), name = s.mac && s.mac !== 'Mac' ? s.mac : 'Mac'; if (!s.paired) return word('No Mac is paired with this phone yet. On the Mac, say: pair my phone.');
+    const s = R.state(), name = s.mac && s.mac !== 'Mac' ? s.mac : 'Mac'; if (!s.paired) { alone = now(); return word(NOPAIR); }
     const M = await R.remote(12000).catch(() => null); last = null; return word(M ? `Yes, your ${name} is on.` : `Your ${name} is not answering.${s.heard ? ` I last heard it at ${clock(s.heard)}.` : ''} It has to be awake, with Olympus open.`);
   }
   /** anybody else answered in between: "it" is theirs now, and a yes after that is not for the Mac any more */
