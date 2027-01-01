@@ -24,8 +24,10 @@ export function order(said) {
   return /^(?:remind|add|set|read|show|open|find|write|make|draft|look up|look for|start|note|book|put|tell|explain|search|plan)\b/.test(x) ? x.replace(/^(remind me to be in bed by \d{1,2})$/, '$1 pm') : '';
 }
 
+const US = (x) => '$' + x.toLocaleString('en-US', { minimumFractionDigits: x % 1 ? 2 : 0, maximumFractionDigits: 2 }), nn = (x) => x.toLocaleString('en-US', { maximumFractionDigits: 2 }), PER = { day: 365, week: 52, month: 12, year: 1 };
+const says = (text, intent, x = {}) => ({ text, say: text, intent, private: false, ...x });
 export function createLoose(o = {}) {
-  const now = o.now || Date.now; let paused = '', want = false, goal = null, kin = null, at = 0; const fresh = (x) => x && now() - x.at < 1200000;
+  const now = o.now || Date.now; let paused = '', want = false, goal = null, kin = null, tongue = null, at = 0; const fresh = (x) => x && now() - x.at < 1200000;
   return {
     hear(text, last) {
       const raw = String(text == null ? '' : text).trim(), t = digits(core(low(raw))), L = last || {}; let m; if (!t || t.length > 140) return null;
@@ -57,10 +59,29 @@ export function createLoose(o = {}) {
       if ((m = /^(?:change|update|switch|move|raise|lower|set) (?:my |the |that )?goal to (.{1,120})$/i.exec(raw.replace(/[.!?]+$/, ''))) || (fresh(goal) && /^Your goal/.test(L.text || '') && (m = /^(?:(?:no|actually|wait|nah) )?(?:make|change|set) (?:it|that) (?:to )?(\d[\d,]*(?: [a-z ]{2,40})?)(?: instead)?$/.exec(t)))) return { run: ['goal_change', { to: m[1] }] };
       if (/^(?:drop|delete|remove|forget|cancel|scratch) (?:my |the |that |this )goal$/.test(t)) return { run: ['goal_drop', {}] };
       if ((m = /^(?:please )?(?:remember|save|note|keep)(?: that)? ([a-z]{2,14}['’]?s (?:cell |phone |work |home )?(?:number|phone|cell|email|address) is .{4,60})$/i.exec(raw.replace(/[.!]+$/, '')))) return { to: m[1] };
+      // the day itself
+      if ((m = /^(?:a )?(happy new years?|merry christmas|merry xmas|happy holidays|happy thanksgiving|happy halloween|happy easter|happy 4th of july|happy fourth of july)(?: to you(?: too)?| man| my friend| buddy)?$/.exec(t))) { const w = { 'happy new years': 'Happy New Year', 'happy new year': 'Happy New Year', 'merry xmas': 'Merry Christmas', 'happy 4th of july': 'Happy Fourth of July' }[m[1]] || m[1].replace(/\b(?!of\b)[a-z]/g, (c) => c.toUpperCase()); return says(/New Year/.test(w) ? 'Happy New Year, sir. Say "plan my day" and we start it well.' : `${w}, sir.`, 'greet'); }
+      // a sum goes on with its own result: "and if I close 4 of those", "how much is that a year"
+      const S0 = String(L.text || '');
+      if ((m = /^(?:what |how much )?if (?:i |we )?(?:just )?(?:close|sell|get|do|have|make|land|did|sold|closed|got) (\d{1,4}) (?:of )?(?:those|them|of that)(?: (?:a|per|each|every) (day|week|month|year))?$/.exec(t)) || (m = /^(?:what (?:about|is)|whats|how about|times) (\d{1,4}) (?:of )?(?:those|them)$/.exec(t))) { const all = [...new Set([...S0.matchAll(/\$([\d,]+(?:\.\d+)?)/g)].map((y) => y[1]))], first = /^\$?([\d,]+(?:\.\d+)?)\b/.exec(S0), v = first ? first[1] : all.length === 1 ? all[0] : ''; if (v) { const a = +v.replace(/,/g, ''), b = +m[1], cash = S0.includes('$' + v), f = cash ? US : nn; return says(`${f(a * b)}${m[2] ? ` a ${m[2]}` : ''}, sir: ${b} times ${f(a)}.`, 'h_sum'); } }
+      if ((m = /^(?:and )?(?:how much is (?:that|it|this)|whats that|what is that|thats how much|so how much)(?: (?:in|for))? (?:a|per|each|every|one) (day|week|month|year)$|^(?:how much is (?:that|it) )?(?:dai|week|month|year)ly$/.exec(t))) { const y = /(\$[\d,]+(?:\.\d+)?) (?:a|per|each|every) (day|week|month|year)\b/.exec(S0), to = m[1] || { d: 'day', w: 'week', m: 'month', y: 'year' }[(/(dai|week|month|year)ly/.exec(t) || ['d'])[1] ? /(d|w|m|y)[a-z]*ly$/.exec(t)[1] : 'y']; if (y && y[2] !== to) { const a = +y[1].replace(/[$,]/g, ''), x = a * PER[y[2]] / PER[to]; return says(`${US(Math.round(x * 100) / 100)} a ${to}, sir: ${y[1]} a ${y[2]}, ${PER[y[2]] > PER[to] && !(PER[y[2]] % PER[to]) ? `times ${PER[y[2]] / PER[to]}` : 'over the whole year'}.`, 'h_sum', { private: L.private !== false }); } }
+      // the fast money answer, one step further: what to say next, until the first email stands there
+      if (L.intent === 'q_fastmoney') {
+        if (/^(?:which (?:(?:one|1|way) )?(?:is |would be )?(?:the )?(?:fastest|quickest|easiest|best|first)|whats (?:the )?(?:fastest|quickest|easiest|best)(?: (?:one|1|way))?)$/.test(t)) return says('One website for a local shop, sir: $750 the day they say yes. Say "let\'s do it" and I give you the first step.', 'q_fastmoney');
+        if (/^(?:lets do (?:it|that|this)(?: (?:one|1))?|do (?:it|that)(?: (?:one|1))?|i want to do (?:it|that)(?: (?:one|1))?|how do i start|where do i start|lets go|im in|start|first step|whats the first step|how)$/.test(t) || YES.test(low(raw))) return says('Say "find me five roofers with a bad website in" and a town, sir. Then "write the first email to" and one of the names. You read it, you press send.', 'q_fastmoney');
+      }
+      if (/LLC \(limited/.test(S0) && /^(?:which (?:(?:one|1) )?(?:should i (?:get|pick|choose|do|go with|start with)|do i need|is better(?: for me)?)|what should i (?:get|do|pick)|so which(?: (?:one|1))?)$/.test(t)) return says('Start under your own name, sir. An LLC is worth the fee once clients pay you every month, or when a mistake on a job could cost somebody real money. An accountant settles it in one short talk.', 'q_llc', { from: 'General US information, not legal advice' });
+      if (/\bcall to action\b/.test(t) && (!S0 || L.intent === 'no_answer')) return says('There is no text on the table yet, sir. Ask me for the post first, then I add the line that makes them call.', 'control');
+      if (/^(?:nah |no )?(?:something|anything) (?:to do )?(?:outside|outdoors|out of the house)$/.test(t)) return says('Walk down the nearest main street and read the shop signs, sir. Write down each one you cannot find a good website for. Twenty minutes of air, and any of them could be $750.', 'f_bored');
+      // one language stays on the table: "how do you say thank you"
+      if ((m = /^(?:translate .{1,90}|how (?:do|would) (?:you|i) say .{1,90}|(?:what is|whats) .{1,90}) (?:to|into|in) (spanish|french|german|italian|portuguese|dutch|polish|japanese|chinese|korean|arabic|russian|greek|turkish|hindi|latin|swedish)$/.exec(t))) tongue = { w: m[1], at: now() };
+      else if (fresh(tongue) && (m = /^(?:how (?:do|would) (?:you|i) say|translate) (.{2,80})$/.exec(t))) return { to: `translate ${m[1]} to ${tongue.w}` };
+      // "remind me an hour before that", right after "it opens again Monday, January 4, at 9:30 AM"
+      if ((m = /^remind me (?:(a|an|\d{1,2}|half an) (hours?|minutes?)|(\d{1,2}) min) before (?:that|it|then|it opens|the open)$/.exec(t)) && /\bopens\b/.test(S0)) { const all = [...S0.matchAll(/\b((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}),? at (\d{1,2})(?::(\d\d))? ?(AM|PM)/g)], y = all[all.length - 1]; if (y) { const n = m[3] ? +m[3] : /half/.test(m[1]) ? 30 : (/^an?$/.test(m[1]) ? 1 : +m[1]) * (/hour/.test(m[2]) ? 60 : 1), v = (+y[2] % 12 + (y[4] === 'PM' ? 12 : 0)) * 60 + +(y[3] || 0) - n; if (v >= 0) return { to: `remind me to check the market open on ${y[1]} at ${Math.floor(v / 60) % 12 || 12}:${String(v % 60).padStart(2, '0')} ${v >= 720 ? 'pm' : 'am'}` }; } }
       // "my sister got a job" ... "what's her name": the one we talk about, never mine
       if ((m = new RegExp(`\\bmy (${KIN})\\b`).exec(t))) kin = { w: m[1], at: now() };
-      if ((m = new RegExp(`^(?:what is |whats |what was |tell me )?my (${KIN})s name(?: again)?$`).exec(t))) return { to: `who is my ${m[1]}` };
-      if (/^(?:what is |whats |what was |remind me )(?:her|his|their) name(?: again)?$/.test(t)) { const who = /^Noted: |^You never told me who/.test(L.text || '') || !fresh(kin) ? '' : kin.w, n = /^k_/.test(L.intent || ''); if (fresh(kin) && (who || n)) return { to: `who is my ${kin.w}` }; if (n) return { to: /\bhis\b/.test(t) ? 'who is he' : 'who is she' }; }
+      if ((m = new RegExp(`^(?:what is |whats |what was |tell me )?my (${KIN})s name(?: again)?$`).exec(t))) return { to: `what is my ${m[1]}'s name` };
+      if (/^(?:what is |whats |what was |remind me )(?:her|his|their) name(?: again)?$/.test(t)) { const who = /^Noted: |^You never told me who/.test(L.text || '') || !fresh(kin) ? '' : kin.w, n = /^k_/.test(L.intent || ''); if (fresh(kin) && (who || n)) return { to: `what is my ${kin.w}'s name` }; if (n) return { to: /\bhis\b/.test(t) ? 'who is he' : 'who is she' }; }
       // a season or a holiday he counts down to
       if ((m = /^(?:how (?:many (?:more )?days|long)(?: is it| are (?:there|left))?|days|countdown) (?:until|till|til|to|before) (?:the )?(spring|summer|fall|autumn|winter|christmas(?: eve)?|halloween|thanksgiving|new ?years?(?: day| eve)?|valentines(?: day)?|independence day|fourth of july|4th of july)$/.exec(t))) return { run: ['days_to', { day: /july/.test(m[1]) ? 'independence day' : m[1].replace(/^newyear/, 'new year') }] };
       // a list by its name
@@ -76,6 +97,6 @@ export function createLoose(o = {}) {
       const s = String((r && r.text) || ''), m = /^Stopped the .{0,40}timer\. It had (.+?) left/.exec(s); if (want && m) { paused = m[1]; r.text = r.say = `Paused, sir. ${m[1]} left. Say "resume" and it runs on.`; } else if (/^\S+ (?:minutes?|hours?|seconds?).{0,30}, started\b/.test(s)) paused = ''; want = false;
       if (/^Your goal(?: is now)?: /.test(s)) goal = { at: now() };
     },
-    fresh() { paused = ''; want = false; goal = null; kin = null; },
+    fresh() { paused = ''; want = false; goal = null; kin = null; tongue = null; },
   };
 }
