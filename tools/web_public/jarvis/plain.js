@@ -80,9 +80,20 @@ export function createPlain(o = {}) {
     }
     return null;
   }
+  /* once danger is open the talk stays on it: the next lines are about that, until he says it is over or plainly asks for something else */
+  let alarm = null; const BUTTON = [{ title: 'Call 911', url: 'tel:911' }], stay = (say, x) => ({ urgent: true, say, sources: alarm.dark ? LIFE : BUTTON, did: 'emergency', from: 'The rule on this phone', ...(x || {}) });
+  const ELSE = /^(?:set|start|stop|add|remind|play|open|show|text|email|what(?:s| is) (?:the (?:weather|date|time)|on my|my|next)|what time|what day|how (?:much (?:did|do|is)|many)|whats \d|tell me a|read|write|make|build|who (?:is|was|should)|good (?:morning|night))\b/;
+  function still(text) {
+    if (!alarm || now() - alarm.at > 600000) { alarm = null; return null; } const t = low(text), c = core(t);
+    if (/\bfalse alarm\b|\b(?:im|i am|were|we are|hes|shes|he is|she is|everyone is|everybody is|its|all) (?:\w+ )?(?:ok|okay|fine|safe|good|better|all right|alright|breathing|awake)(?: now| again)?$|\b(?:just|only) (?:kidding|a joke|toast|a test|testing|steam)\b|^(?:never ?mind|its over|they(?:re| are) here|help is here|the (?:ambulance|police|fire ?fighters?|paramedics) (?:is|are|came|got) ?(?:here|there)?)$/.test(t) && !/\b(?:not|isnt|arent|maybe|probably|think|hope|guess|will be|ill be)\b/.test(t)) { const d = alarm.dark; alarm = null; return R(d ? 'I am glad, sir. 988 stays there for you, day and night, and so do I.' : 'Good, sir. If it comes back, dial 911 first and me after.', { intent: 'w_over' }); }
+    if (/\b(?:called|calling|dialed|on the (?:phone|line)|on (?:their|the) way|coming)\b/.test(t) && !/\b(?:not|didnt|havent|should|dont|cant)\b/.test(t)) return stay(alarm.dark ? 'Good. Stay with them, and say it to them the way you said it to me.' : 'Good. Stay on the line, do what they tell you, and unlock the door if you can.');
+    if (ELSE.test(c) && !urgent(text) && !/\b(?:hurt|hurts|pain|blood|breath\w*|fire|smoke|pills?)\b/.test(t)) return null;
+    alarm.at = now(); if (alarm.dark) return stay('I am still here with you. Call or text 988 now: a person answers, day and night, and you do not need the right words. If you are in danger this minute, dial 911.');
+    if (/\b(?:what (?:do|should|can) i do|help|now what|what now)\b/.test(t)) return stay('Dial 911 now: they tell you what to do, step by step, until help is there.'); return stay('Do not wait and do not look it up. Dial 911 now: tap the button, and tell them that too.');
+  }
   return {
     first(text) {
-      const u = dark(text) || urgent(text) || quoted(text); if (u) return u; const t = low(text), c = core(t); if (now() - at > 600000) { items = []; added = []; verb = null; }
+      const d0 = dark(text), u = d0 || urgent(text) || quoted(text); if (u) { if (u.did === 'emergency') alarm = { at: now(), dark: !!d0 }; return u; } const g = still(text); if (g) return g; const t = low(text), c = core(t); if (now() - at > 600000) { items = []; added = []; verb = null; }
       if (!smart() && DOWN.test(c)) return { to: 'I feel really down today', mood: true }; if (!smart() && FLAT.test(t) && !(last && /\?\s*$|yes or no/i.test(last.text))) return R('One of those, then. Something small to do, a joke, or just quiet: say which, sir.', { intent: 'w_flat' });
       const s = sums(text, now); if (s) return s;
       const mv = /^(?:(?:actually|can we|could we|lets|let us|id rather|can you) )*(?:do|have|make) (?:the |my )?(.{3,40}?) (?:on |for |to )?((?:next |this )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|tomorrow)(?: at [\w: ]{1,8})? instead$/.exec(c) || /^(?:actually )?(?:the |my )(.{3,40}?) (?:is|got moved|moved|was moved|got pushed|got changed) (?:to |on )?((?:next )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|tomorrow) (?:now|instead)$/.exec(t); if (mv && !/^(?:it|that|this)$/.test(mv[1])) { const h = / (at [\w: ]{1,8}) instead$/.exec(c); return { to: `move ${mv[1]} to ${mv[2]}${h ? ` ${h[1]}` : ''}` }; } if (added.length > 1) { const w = which(c); if (w && w.to) return w; }
@@ -106,6 +117,6 @@ export function createPlain(o = {}) {
       turn++; at = now(); if (!r || !r.text) return; const m = /^Task added: (.+?)(?:, (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \w{3} \d.*)?\.(?:\s|$)/.exec(r.text); if (m) { added = added.filter((x) => x !== m[1]).concat(m[1]); }
       const L = listed(r.text); if (L.length > 1) { items = L; if (!m) added = []; } last = { text: r.text };
     },
-    fresh() { last = null; items = []; added = []; verb = null; at = 0; },
+    fresh() { alarm = null; last = null; items = []; added = []; verb = null; at = 0; },
   };
 }
