@@ -111,7 +111,7 @@ def files_move(ctx, batch):
         except PermissionError: bad.append((x, "macOS did not let me"))
         except (Refused, OSError) as e: bad.append((x, str(e).rstrip(".")))
     n = sum(bool(x.get("done")) for x in b["rows"]); store.put("batch", {"rows": b["rows"], "status": "done" if n else "failed", "at_time": time.time()}, id=b["id"], by="owner"); S.index(True)
-    return {"say": f"{n} of {len(b['rows'])} done." + (" Not: " + "; ".join(f"{pathlib.Path(x['from']).name}, {w}" for x, w in bad[:5]) + "." if bad else "") + (" Say undo the last file moves to take it back." if n else ""), "batch": b["id"], "done": n, "failed": [x["from"] for x, _ in bad]}
+    return {"say": ("Done." if n == len(b["rows"]) == 1 else f"Done, {n_(n, 'file')}." if n == len(b["rows"]) else f"{n} of {len(b['rows'])} done.") + (" Not: " + "; ".join(f"{pathlib.Path(x['from']).name}, {w}" for x, w in bad[:5]) + "." if bad else "") + (f" Say put {'it' if n == 1 else 'them'} back if that was wrong." if n else ""), "batch": b["id"], "count": f"{n} of {len(b['rows'])} done", "done": n, "failed": [x["from"] for x, _ in bad]}
 
 
 @tool("files_back", "Put the files of the last batch back where they were", M, "write", {"batch": T}, hear=[r"^(?:undo|restore|take back|reverse|revert) (?:the |my )?(?:last|latest|recent)(?: approved)? (?:file |folder )?(?:moves?|organi[sz]ation|sorting|rename|renames|renaming|batch|archive|archiving)(?: batch)?(?: of files)?$", r"^(?:put|move) (?:the|my|those|these) files back(?: where they were)?$"])

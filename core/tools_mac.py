@@ -163,7 +163,8 @@ def folder_approve(ctx, folder):
     except (OSError, RuntimeError): raise Refused(f"There is no folder {folder} in your home folder.", "bad_input")
     if not p.is_dir(): raise Refused("That is a file, not a folder.", "bad_input")
     if home.is_relative_to(p) or p.is_relative_to(store.home().resolve()) or any(NEVER.match(x) for x in (p.relative_to(home).parts if p.is_relative_to(home) else p.parts[1:])) or (not p.is_relative_to(home) and not str(p).startswith("/Volumes/") and not (WIN and p.drive and p.drive != home.drive)): raise Refused("Not that one: it holds more than work files. Pick a folder inside your home folder, like Documents/Olympus.", "denied")
-    store.meta("folders", sorted({str(p), *map(str, roots())})); return {"say": f"Approved: {p.name}.", "folder": str(p)}
+    store.meta("folders", sorted({str(p), *map(str, roots())})); from . import tools_macjobs; go = tools_macjobs.after_yes(p, ctx)          # the job that waited for this folder goes on
+    return {**go, "folder": str(p), "say": f"{p.name} is open to me. {go['say']}"} if go else {"say": f"Approved: {p.name}.", "folder": str(p)}
 
 
 @tool("folder_revoke", "Take a folder away from the agents", "Mac and Olympus", "write", {"folder": NAME}, need=["folder"], hear=[r"(?:revoke|unapprove|take away|remove) (?:the |my )?(?:folder (?P<folder>.+))"])

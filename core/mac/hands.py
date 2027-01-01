@@ -37,6 +37,12 @@ if(s==='AXSecureTextField')return '"secure"';if(!/^AX(TextField|TextArea|ComboBo
 LOGINS = SE + "function run(){return JSON.stringify(S.loginItems().map(i=>({name:i.name(),path:i.path(),hidden:i.hidden()})))}"
 
 
+RUNNING = "ObjC.import('AppKit');function run(){const L=$.NSWorkspace.sharedWorkspace.runningApplications,out=[];for(let i=0;i<L.count;i++){const a=L.objectAtIndex(i);if(a.activationPolicy===0||Number(a.activationPolicy)===0)out.push(ObjC.unwrap(a.localizedName))}return JSON.stringify(out)}"
+# asked the normal way (what Command Q does): an app with unsaved work shows its question and stays
+QUIT = "ObjC.import('AppKit');function run(a){const L=$.NSWorkspace.sharedWorkspace.runningApplications;let n=0;for(let i=0;i<L.count;i++){const x=L.objectAtIndex(i);if(Number(x.activationPolicy)===0&&ObjC.unwrap(x.localizedName)===a[0]){x.terminate;n++}}return JSON.stringify(n)}"
+JOIN = "ObjC.import('Quartz');function run(a){const u=p=>$.NSURL.fileURLWithPath(p),out=$.PDFDocument.alloc.init;for(const p of a.slice(1)){const d=$.PDFDocument.alloc.initWithURL(u(p));if(d.isNil()||d.isLocked)return 'false';for(let i=0;i<d.pageCount;i++)out.insertPageAtIndex(d.pageAtIndex(i),out.pageCount)}return JSON.stringify(!!out.writeToURL(u(a[0])))}"
+
+
 class Mac:
     """the real one"""
     @property
@@ -59,6 +65,24 @@ class Mac:
         r = subprocess.run(["/usr/bin/open", *(["-a", app] if app else []), str(path)], capture_output=True, text=True, timeout=30)
         if r.returncode: raise Refused(f"{pathlib.Path(path).name} did not open.", "failed")
     def lock(self): subprocess.run(["/usr/bin/pmset", "displaysleepnow"], capture_output=True, timeout=20)
+    def sleep(self): subprocess.run(["/usr/bin/pmset", "sleepnow"], capture_output=True, timeout=20)
+    def running(self):
+        """the names of the apps with a window or a place in the Dock"""
+        return sorted(set(self._js(RUNNING) or []))
+    def quit(self, app):
+        """Command Q; waits up to six seconds for it to go"""
+        self._js(QUIT, app); t = time.time() + 6
+        while time.time() < t and app in self.running(): time.sleep(.4)
+    def picture(self, a, b, to):
+        """a picture as another kind, at the new place b (nothing stands there); sips is the Mac's own"""
+        r = subprocess.run(["/usr/bin/sips", "-s", "format", {"jpg": "jpeg"}.get(to, to), str(a), "--out", str(b)], capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+        if r.returncode or not b.is_file(): raise Refused(f"{a.name} did not turn into a {to.upper()}", "failed")
+    def join(self, L, to): return self._js(JOIN, str(to), *map(str, L), wait=60) is True
+    def about(self):
+        """{model, chip, memory, system}; no serial number, nothing that names him"""
+        try: h = json.loads(m.run(["/usr/sbin/system_profiler", "-json", "-detailLevel", "mini", "SPHardwareDataType"], 30) or "{}")["SPHardwareDataType"][0]
+        except (ValueError, KeyError, IndexError): h = {}
+        return {"model": h.get("machine_name", ""), "chip": h.get("chip_type") or h.get("cpu_type", ""), "memory": h.get("physical_memory", ""), "system": m.run(["/usr/bin/sw_vers", "-productVersion"]).strip()}
     def launch(self, app):
         if subprocess.run(["/usr/bin/open", "-a", app], capture_output=True, timeout=30).returncode: raise Refused(f"{pathlib.Path(app).stem} did not open.", "failed")
     def apps(self): return m.apps()
