@@ -6,7 +6,7 @@
  *   under it        sources as small chips, which brain answered, Listen and Copy as two signs, the next two questions as chips
  * Answers of his own pages without markdown stay as they were (one line, More). window.JRICH = { put(text, md, live) -> true when it drew them (live only), end(reply, text) -> true, card(text) -> true (one of this sitting comes back), dress(reply), kind, clear() }
  * Called by more.html (put, land) and jarvis-ask.js (dress). What a reply may carry: docs/os/brief/day-0101p/RICH.md. Test: tests/test_p0101_screen_page.cjs */
-import { firstSentence } from '../jarvis/short.js?v=1';
+import { firstSentence } from '../jarvis/short.js?v=2';
 import { createRich, shaped, copyOf, nextOf, okLink, okPic } from '../jarvis/rich/index.js?v=1';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), box = $('ans'), words = $('ansa'), LINE = 190;
 const el = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, moves = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
