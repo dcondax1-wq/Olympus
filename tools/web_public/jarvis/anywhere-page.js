@@ -10,10 +10,10 @@
 // A PRESS happens only on his own words and only on the control he named. Never: anything in DANGER (anywhere-do.js) or LEAVE below, a form that
 // sends, a switch of a bot or an account, any plain button of the pages in HANDS. What a page says is shown or quoted, never followed.
 // Numbers of private pages are read here on the phone (private: true); Personal (p: 2) is never read at all. No network but the page's own files.
-import { DANGER } from './anywhere-do.js?v=1';
+import { DANGER } from './anywhere-do.js?v=2';
 import * as N from './anywhere-numbers.js?v=1';
 import * as T from './anywhere-terms.js?v=1';
-import * as S from './anywhere-source.js?v=1';
+import * as S from './anywhere-source.js?v=2';
 
 const one = N.one, HID = new RegExp('bl' + 'itz', 'i');
 export const plain = (t) => one(t).toLowerCase().replace(/[’']/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9$%.+ ]+/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();

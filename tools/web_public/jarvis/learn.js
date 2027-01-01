@@ -1,5 +1,5 @@
 // WHAT HE SAYS IN PASSING (12-30): people, dates, his work, his payday, how he likes answers, goals. Heard in an ordinary sentence, kept on this phone, never asked for twice.
-//   import { learn, keyOf, workOf, goalsOf, homeOf } from './learn.js?v=1';
+//   import { learn, keyOf, workOf, goalsOf, homeOf } from './learn.js?v=2';
 //   learn(text, now) -> [{ text, kind, key, who?, due?, ask?: 'health' | 'money' | 'private' | 'address' | 'legal' }]      [] = nothing worth keeping. Pure, his words only
 //        key = the thing it is about ('payday', 'home', 'rel:sister', 'pref:sushi'): a second sentence with the same key is news about the same thing, not a second thing
 //        ask = too private to keep without his yes

@@ -22,8 +22,8 @@
 //   pure, tested in node: find(path, hash, rooms), deictic(q), aboutIt(q), named(q, shows), changes(old, now), PAGES
 // No outside host here. Text goes in with textContent only. tests/test_jarvis_anywhere.py
 
-import * as DO from './anywhere-do.js?v=1';
-import { createHouse } from './anywhere-house.js?v=1';
+import * as DO from './anywhere-do.js?v=2';
+import { createHouse } from './anywhere-house.js?v=2';
 const PAGE_ITSELF = import('./anywhere-page.js?v=1').catch(() => null);      // on its way at once; without it everything else still works
 export const PAGES = {
   'renaissance/home.html': { p: 1, w: 'The front door: how the accounts, the bots and the day stand, and a card into each area.', good: 'What needs me today?', q: 'What needs me today?' },
@@ -190,13 +190,13 @@ export async function start(any, ui, cfg) {
 
   /* ---- who answers */
   const brain = () => {                                             // the same module address as renaissance/more.html: one copy on the phone
-    if (!brainP) brainP = import('./chain.js?v=41').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
+    if (!brainP) brainP = import('./chain.js?v=42').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
     return brainP;
   };
   /* what stands on the page (anywhere-page.js): loaded with the sheet */
   const pg = () => pgP || (pgP = PAGE_ITSELF.then((M) => M || import('./anywhere-page.js?v=1')).then((M) => { wantOf = M.want; easy = M.easy; afar = M.afar; PG = M.createPage({ doc: document, root: cfg.root, page, rooms: () => (window.OLY_ROOMS && window.OLY_ROOMS.rooms) || [], never: any.never || (() => false), path: any.path }); return PG; }).catch(() => { pgP = null; return null; }));
   const local = async (q) => {                                      // no AI in any of these three
-    const [N, C, D] = await Promise.all([import('./now.js?v=11'), import('./connect.js?v=15'), import('./answers.js?v=26')].map((p) => p.catch(() => null)));
+    const [N, C, D] = await Promise.all([import('./now.js?v=12'), import('./connect.js?v=15'), import('./answers.js?v=27')].map((p) => p.catch(() => null)));
     const tries = [[C && C.createConnect, C], [N && N.createNow, N], [D && D.createAnswers, D]];
     for (const [make, M] of tries) {
       try { if (!make || !M.match(q)) continue; const r = await make({}).ask(q); if (r && r.text && !r.nodata) return Object.assign({}, r, { text: N ? N.safe(r.text) : r.text, links: r.links || [], private: true }); } catch (_) { /* the next one */ }
@@ -215,7 +215,7 @@ export async function start(any, ui, cfg) {
     if (onPhone) return local(q);
     const J = await brain();
     if (J && !J.plus && !(opt && opt.images && opt.images.length)) {                                                             // "make it 15", "cancel it": the last thing he set (act-thread.js); on the JARVIS page his own ask has it
-      if (!threadP) threadP = import('./act-thread.js?v=3').then((M) => M.createThread({ ask: (t) => J.ask(t, {}), page: (t) => J.ask(t, {}) })).catch(() => null);
+      if (!threadP) threadP = import('./act-thread.js?v=4').then((M) => M.createThread({ ask: (t) => J.ask(t, {}), page: (t) => J.ask(t, {}) })).catch(() => null);
       const T = await threadP; if (T) { const r = (await T.hear(q).catch(() => null)) || (await J.ask(q, opt)); T.note(q, r); return r; }
     }
     return J ? J.ask(q, opt) : { text: 'I cannot reach my answers right now. Check the signal and ask again in a moment.', links: [] };
@@ -235,9 +235,9 @@ export async function start(any, ui, cfg) {
   const eyes = () => { if (!eyesP) eyesP = import('./anywhere-numbers.js?v=1').catch(() => { eyesP = null; return null; }); return eyesP; };
   /* the number he tapped: answered from its own card, on the phone */
   async function onIt(kind) {
-    if (!focus.e) focus.e = (await import('./anywhere-point.js?v=2')).explain(focus.x);
+    if (!focus.e) focus.e = (await import('./anywhere-point.js?v=3')).explain(focus.x);
     const { x, e } = focus, from = 'this page', pre = `${e.title || 'This number'}: ${x.value}.`;
-    if (kind === 'from') { const S = await import('./anywhere-source.js?v=1'), s = onPhone ? null : await S.source(x, { root: cfg.root }).catch(() => null); return { text: s && s.found ? `${pre} ${s.t}.` : `${pre} No file this page reads holds that exact number, so most likely the page worked it out.`, links: [], private: true }; }
+    if (kind === 'from') { const S = await import('./anywhere-source.js?v=2'), s = onPhone ? null : await S.source(x, { root: cfg.root }).catch(() => null); return { text: s && s.found ? `${pre} ${s.t}.` : `${pre} No file this page reads holds that exact number, so most likely the page worked it out.`, links: [], private: true }; }
     if (kind === 'moves') return { text: e.moves ? `${pre} ${e.moves}` : `${pre} I have no plain rule for what moves this one.`, links: [], from, private: true };
     if (kind === 'good') return { text: e.j ? `${e.j.t} ${pre} ${e.more.join(' ')}`.trim() : `Neither by itself. ${pre} ${e.what}`, links: [], from, private: true };
     return { text: [pre, e.j ? e.j.t : '', e.what].concat(e.more).filter(Boolean).join(' '), links: [], from, private: true };
@@ -357,7 +357,7 @@ export async function start(any, ui, cfg) {
     const h = { q, a: String(r.text).slice(0, 2400), from: one(r.from, 160), private: !!r.private, links: (r.links || []).slice(0, 3).map((l) => ({ href: String(l.href), label: one(l.label, 40) })) };
     show(h); if (Array.isArray(r.apps) && r.apps.length) links(r.apps.concat(h.links)); lastQ = q;
     const H = get(HKEY); if (!(focus && onPhone)) put(HKEY, [Object.assign({}, h, { a: h.a.slice(0, 1500) })].concat(Array.isArray(H) ? H : []).slice(0, 6));
-    if (!h.private && !onPhone) import('../renaissance/jarvis-log.js?v=3').then((L) => L.createLog({ storage: localStorage }).add(h)).catch(() => {});      // the same "Your talks" as the JARVIS page; private answers are never written there
+    if (!h.private && !onPhone) import('../renaissance/jarvis-log.js?v=4').then((L) => L.createLog({ storage: localStorage }).add(h)).catch(() => {});      // the same "Your talks" as the JARVIS page; private answers are never written there
     const fol = Array.isArray(r.follow) && r.follow.length; chips(r.pending ? ['Yes', 'No'] : fol ? r.follow.map((x) => one(x, 60)) : Array.isArray(r.chips) ? r.chips.concat(own()).filter((x, i, a) => x !== q && a.indexOf(x) === i) : own().filter((x) => x !== q), 0, false, !!fol);
     if (r.control === 'ai_setup') links([{ href: cfg.root + 'renaissance/more.html#settings', label: 'JARVIS settings' }]);
     if (r.control === 'mute' || r.control === 'unmute') { try { localStorage.setItem('jarvis.speak', r.control === 'mute' ? 'off' : 'on'); } catch (_) { /* not kept */ } }

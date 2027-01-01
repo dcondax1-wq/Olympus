@@ -3,7 +3,7 @@
  *   a dark layer = a missed day that was forgiven, a thin outline above = his longest run, small shards beside it = runs that ended
  *   the ice blue ones are his habits, the violet ones grow by themselves from finished tasks and focus
  * A tick in the sheet is the planner's own tick: the crystal grows its layer on the spot. Data + writes: lifecore.js, this phone only. */
-import { boot, THREE, H, tag } from './hubs.js?v=12';
+import { boot, THREE, H, tag } from './hubs.js?v=13';
 import * as L from './lifecore.js?v=1';
 import { $, h, esc, short, EX, LS, data, mine, exampleOn, exampleBar, mineLink, seen, calm } from './lifeui.js?v=1';
 

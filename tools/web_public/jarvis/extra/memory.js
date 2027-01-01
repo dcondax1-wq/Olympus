@@ -1,6 +1,6 @@
 // MEMORY: what he told, in any wording, found in any other (../knows.js). Rules: ./index.js      window.JKNOWS.first(text) = the same for the page, before its ear guesses
 //   window.JABOUT.about(text) -> { mayGo, stays, block, after, offer }      the few lines that matter for this question, split by what an outside AI may read (../mem/about.js)
-import { createKnows } from '../knows.js?v=1';
+import { createKnows } from '../knows.js?v=2';
 import { later } from '../later.js';
 import { createCal } from '../mem/cal.js?v=1';
 export function create({ OS, ask } = {}) {

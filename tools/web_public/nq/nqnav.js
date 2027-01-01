@@ -1,5 +1,5 @@
 /* NQ nav (night-nq-nav 2026-11-27; day-1218-oldlook 2026-12-18): ONE line makes any NQ page part of the app.
- *     <script src="nqnav.js?v=7f0" defer></script>          (pages in tools/web_public/nq/; it loads nqnav.css itself)
+ *     <script src="nqnav.js?v=7f1" defer></script>          (pages in tools/web_public/nq/; it loads nqnav.css itself)
  * - THE NEW CHROME (owner 2026-12-18: "getting rid of all this old stuff there's still ways to get to it and I don't want anything with
  *   it"): it loads ../renaissance/chrome.js, the Renaissance pages' own frame (the "‹ Trading" top row with the light / dark button, the
  *   NQ pages' small row: Bots live, Live, Chart, Accounts, Order flow, Brains, PC health, and the Home / Trading / Planner / Agency /
@@ -115,7 +115,7 @@
   }
   function chrome() {   // the new chrome (../renaissance/chrome.js): the top row, the NQ pages' row, the tab bar
     if (w.OlyChrome || d.querySelector('script[src*="renaissance/chrome.js"]')) return;
-    var s = d.createElement('script'); s.src = base + '../renaissance/chrome.js?v=34'; s.async = true; (d.head || d.documentElement).appendChild(s);
+    var s = d.createElement('script'); s.src = base + '../renaissance/chrome.js?v=35'; s.async = true; (d.head || d.documentElement).appendChild(s);
   }
   function start() {
     css();

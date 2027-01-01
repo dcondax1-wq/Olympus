@@ -148,7 +148,7 @@
     const box = $('house'), [d, i] = fold('Lights, music, alarms', 'And warmth, scenes, the way home'); box.replaceChildren(); d.querySelector('.t').id = 'h-house'; box.append(d);
     i.append(text('Make the ones you want, once. Then say the words to JARVIS, or the name to Siri.'));
     try {
-      const { ROWS, parse } = await import('./anywhere-house.js?v=1'), ul = el('ul', 'rows');
+      const { ROWS, parse } = await import('./anywhere-house.js?v=2'), ul = el('ul', 'rows');
       for (const r of ROWS) { const c = parse(r.say, {}); if (!c) continue; const li = el('li'), n = el('span', '', 'Name it '); li.id = 'r-' + r.id; n.append(el('span', 'nm', c.name), document.createTextNode(`. Add ${c.make}.`)); li.append(el('b', '', r.say), n); ul.append(li); }
       i.append(ul, btns(NEW()));
     } catch (_) { i.append(el('p', '', 'The table did not load. Check the signal and open this page again.')); }

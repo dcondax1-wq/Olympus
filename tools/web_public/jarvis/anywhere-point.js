@@ -7,7 +7,7 @@
 // Parts: anywhere-numbers.js (finds and names), anywhere-terms.js (means), anywhere-source.js (comes from). Test: tests/jarvis_anywhere_point.cjs
 import * as N from './anywhere-numbers.js?v=1';
 import * as T from './anywhere-terms.js?v=1';
-import * as S from './anywhere-source.js?v=1';
+import * as S from './anywhere-source.js?v=2';
 const CSS = `
 :host([data-point]) { z-index: 2147482000; }
 .pt, .pt * { -webkit-tap-highlight-color: transparent; }

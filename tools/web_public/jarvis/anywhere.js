@@ -117,7 +117,7 @@
   /* ---- the sheet */
   var ui = null, mind = null, y1 = 0, was = false;
   function brain() {
-    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=27').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
+    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=28').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
     return mind.catch(function () { mind = null; ui.a.textContent = 'I could not load. Check the signal and try again.'; ui.box.hidden = false; return null; });
   }
   /* the slice of the reactor; the words work without it */
@@ -172,7 +172,7 @@
   /* ---- tap a number */
   var pt = null, held = 0;
   A.point = function (x, y) {
-    if (!pt) pt = import(BASE + 'anywhere-point.js?v=2').then(function (m) { return m.start(A, { root: ROOT, sheet: load }); });
+    if (!pt) pt = import(BASE + 'anywhere-point.js?v=3').then(function (m) { return m.start(A, { root: ROOT, sheet: load }); });
     return pt.then(function (p) { return x == null ? p.on() : p.at(x, y); }, function () { pt = null; });
   };
   if (!/planner|terminal|replay|trainer|^kalshi\/$/.test(path)) D.addEventListener('touchstart', function (e) {

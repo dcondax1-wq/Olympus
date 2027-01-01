@@ -2,8 +2,8 @@
  * (far end 1971, front today), its depth at every week IS how far the index stood below its record (nq/hubs/canyon.json), one pale line for
  * every 10%. The river on the floor is the index. The slider walks through the years and the ground opens as it goes; 'Fly the canyon' takes
  * the camera down to the water. Side walls are the same steepness everywhere, so a deep fall is also a wide one. */
-import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=12';
-import { GLSL, lines, segs, filmed } from './filmkit.js?v=6';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=13';
+import { GLSL, lines, segs, filmed } from './filmkit.js?v=7';
 
 const L = 170, HALF = 34, DEEP = 0.40, STEEP = 1.9, ICE = 0x6FD6FF;           // 1% below the record = 0.40 units down
 const DAY = 864e5, day = (s) => Date.parse(s + 'T00:00:00Z');

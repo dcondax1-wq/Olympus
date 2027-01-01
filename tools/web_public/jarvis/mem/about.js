@@ -12,7 +12,7 @@
 // switched that on). No setting opens these. people: a name, a relative, his town, where he works. plain: what he likes, his habits, goals, work in progress, decisions. style: how he likes answers.
 // His choice is kept in 'jarvis.know2ai'. Not chosen = style only ('plain' when he once said "always send my words"). Plain ES2020, no DOM. Test: tests/test_p0101_memory_about.mjs
 import { keywords, hasSecret, isName, dayOf, noDay } from '../memstore.js';
-import { secretKind } from '../learn.js?v=1';
+import { secretKind } from '../learn.js?v=2';
 
 export const KNOW = 'jarvis.know2ai', LEVELS = ['none', 'style', 'plain', 'people'];
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n || 240), low = (s) => String(s || '').toLowerCase(), arr = (x) => (Array.isArray(x) ? x : []);

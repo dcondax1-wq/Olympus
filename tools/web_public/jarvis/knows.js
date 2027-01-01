@@ -5,9 +5,9 @@
 // Kept in the same place as everything he told (memstore.js, this phone only), shown and changed on the page My memory. Every reply is private: true. Kept at once, "undo" takes it back.
 // Never kept here: questions, orders, moods, guesses, passwords, his accounts and trades, numbers of money he spends (those have their own books), his own health and debts (learn.js asks first).
 // Plain ES2020, no DOM, no network. Test: tests/test_n0101_memory_knows.mjs
-import { createRecall, mirror, HIDE } from './recall.js?v=3';
+import { createRecall, mirror, HIDE } from './recall.js?v=4';
 import { dueIn, dayOf, dayPlus, keywords, hasSecret, noDay, understand, MEM_KEY } from './memstore.js';
-import * as LEARN from './learn.js?v=1'; const keyOf = LEARN.keyOf, secretKind = LEARN.secretKind, learn = LEARN.learn, isTell = LEARN.isTell, askTail = LEARN.askTail || (() => null), pieces = LEARN.pieces || ((t) => [t]), WHY = LEARN.WHY || {};          // by name of the module: a saved old learn.js has no pieces and no WHY
+import * as LEARN from './learn.js?v=2'; const keyOf = LEARN.keyOf, secretKind = LEARN.secretKind, learn = LEARN.learn, isTell = LEARN.isTell, askTail = LEARN.askTail || (() => null), pieces = LEARN.pieces || ((t) => [t]), WHY = LEARN.WHY || {};          // by name of the module: a saved old learn.js has no pieces and no WHY
 export { askTail };
 import { createSelf } from './mem/self.js?v=1';
 import { setLevel, levelOf, pageAbout, FIRST } from './mem/about.js?v=1';

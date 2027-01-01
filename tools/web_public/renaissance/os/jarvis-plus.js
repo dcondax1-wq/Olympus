@@ -148,21 +148,21 @@ export function mount(room, OS) {
     if ((p && p.private) || !GAVE_UP(q, p)) return p;
     const r = await core(q); if (r.taps) extra = r.taps; return r.miss ? p : r;                              // nobody here knows: the page says so, and the search waits behind a tap
   }
-  const thread = import('../../jarvis/act-thread.js?v=3').then((m) => m.createThread({ ask, page, OS })).catch(() => null);          // "make it 15", "cancel it": the thing he set last
-  const work = import('../../jarvis/work-block.js?v=3').then((m) => m.createWork({ ask, page, OS, sync: () => lists(400) })).catch(() => null);          // a work block with a clock, money answers, words for people (core/tools_earn.py decides)
+  const thread = import('../../jarvis/act-thread.js?v=4').then((m) => m.createThread({ ask, page, OS })).catch(() => null);          // "make it 15", "cancel it": the thing he set last
+  const work = import('../../jarvis/work-block.js?v=4').then((m) => m.createWork({ ask, page, OS, sync: () => lists(400) })).catch(() => null);          // a work block with a clock, money answers, words for people (core/tools_earn.py decides)
   const ideas = import('../../jarvis/ideas.js?v=2').then((m) => m.createIdeas({ OS })).catch(() => null);          // ideas, bills, goals and the one money move of the day (core/tools_ideas.py decides)
   // THE EAR (jarvis/ear.js): one register of the last thing, whoever did it. It hears every line and every answer; "that takes the smart brain" is only said when nobody else had an answer
-  const teams = import('../../jarvis/extra/index.js?v=1').then((m) => m.createExtra({ OS, ask: (t, op) => ask(t, op || {}) })).catch(() => null);          // what the teams add, one file each (jarvis/extra)
+  const teams = import('../../jarvis/extra/index.js?v=2').then((m) => m.createExtra({ OS, ask: (t, op) => ask(t, op || {}) })).catch(() => null);          // what the teams add, one file each (jarvis/extra)
   const usual = async (t, op) => { const T = await thread, K = await work, X = await ideas, M = await teams, no = !!(J.refuses && J.refuses(t)), h = (M && !no ? await M.hear(t, op).catch(() => null) : null) || (X && !no ? await X.hear(t).catch(() => null) : null) || (T ? await T.hear(t).catch(() => null) : null) || (K && !no ? await K.hear(t).catch(() => null) : null), r = h || (await ask(t, op)); if (T) T.note(t, r); if (X) X.note(t, r); if (M) M.note(t, r); return r; };
-  const hearing = import('../../jarvis/ear.js?v=3').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => aiOn() })).catch(() => null);
-  const firstEar = import('../../jarvis/first.js?v=3').then((m) => m.createFirst({ smart: () => aiOn() })).catch(() => null);          // loose talk put into the plain sentence he already knows; slang orders and secret numbers stop here
+  const hearing = import('../../jarvis/ear.js?v=4').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => aiOn() })).catch(() => null);
+  const firstEar = import('../../jarvis/first.js?v=4').then((m) => m.createFirst({ smart: () => aiOn() })).catch(() => null);          // loose talk put into the plain sentence he already knows; slang orders and secret numbers stop here
   // THE READER (jarvis/meaning-wish.js): loose wording -> the plain sentence he already knows; several jobs in one line, done in his order; "no, I meant ..." is kept on this device
-  const reader = import('../../jarvis/meaning-wish.js?v=4').then(async (m) => { const S = m.createWish({ smart: () => aiOn(), embed: () => window.JARVIS_EMBED || null, can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
+  const reader = import('../../jarvis/meaning-wish.js?v=5').then(async (m) => { const S = m.createWish({ smart: () => aiOn(), embed: () => window.JARVIS_EMBED || null, can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
   // what may not wait (danger, orders out of a page) and what needs no guessing (sums, "half of that", "the other one"): jarvis/plain.js
-  const plainly = import('../../jarvis/plain.js?v=4').then((m) => m.createPlain({ smart: () => aiOn() })).catch(() => null);
+  const plainly = import('../../jarvis/plain.js?v=5').then((m) => m.createPlain({ smart: () => aiOn() })).catch(() => null);
   // everyday wording that has a tool but never reached it ("i did 30 pushups", "make it 5" after a goal, "pause the timer", "yeah" to his own offer, "mute"): jarvis/loose.js
-  const loosely = import('../../jarvis/loose.js?v=1').then((m) => m.createLoose()).catch(() => null); let lastR = null;
-  let rest = null; const nobody = (r) => LOST(r) || !!(emptyEar && emptyEar(r)); let emptyEar = null; import('../../jarvis/ear.js?v=3').then((m) => { emptyEar = m.EMPTY; }).catch(() => {});
+  const loosely = import('../../jarvis/loose.js?v=2').then((m) => m.createLoose()).catch(() => null); let lastR = null;
+  let rest = null; const nobody = (r) => LOST(r) || !!(emptyEar && emptyEar(r)); let emptyEar = null; import('../../jarvis/ear.js?v=4').then((m) => { emptyEar = m.EMPTY; }).catch(() => {});
   const heardBy = async (t, r) => { const T = await thread, E = await hearing, F = await firstEar, K = await work; if (T) T.note(t, r); if (E) E.note(t, r); if (K) K.note(t, r); if (F) F.note(t, r); if (J.heard) J.heard(t, r, ''); return r; };
   /** jobs one after another; a "yes or no?" holds the rest until he answered it */
   async function jobs(L, op, done = []) {

@@ -1,5 +1,5 @@
 // THE DAY'S BOOKENDS AND THE COACH (12-30): good morning, good night, tomorrow, the week, one push a day, five sentences on the week, and "not now".
-//   import { createDay, dayMatch } from './notice-day.js?v=2';
+//   import { createDay, dayMatch } from './notice-day.js?v=3';
 //   dayMatch(text) -> 'morning' | 'night' | 'tomorrow' | 'week' | 'review' | 'push' | 'noticed' | 'why' | 'later' | 'mute' | 'unmute' | 'earlier' | 'muted' | 'buy' | 'reach' | null      his words only
 //   const Y = createDay({ storage?, now?, get?, world?, notice? });
 //   Y.match(text) -> bool      await Y.answer(text, { offer }) -> { text, say, intent: 'day_*', private, from, links, file?, follow? } | null       offer = recall.js's own yes or no
@@ -7,8 +7,8 @@
 // Spoken length: 2.6 words a second, so the morning stays under 95 words (37 s). Every number is counted from the data; a part with nothing in it is left out.
 // A change (moving what is open to tomorrow) waits for his own yes. Never a trade, a size, the start script. PRIVATE: his plan, bills and memory stay on this phone.
 // Test: tests/test_n1230_day.mjs. Plain ES2020, no DOM.
-import { safe, sentences, dayName } from './now.js?v=11';
-import { notice, createNotice, KINDS, holiday, fullDay, addDays, between, dow, dayWord, clockOf, usd, and, n1, localDay, WDL, sayOf, mirror, marketDays } from './notice.js?v=2';
+import { safe, sentences, dayName } from './now.js?v=12';
+import { notice, createNotice, KINDS, holiday, fullDay, addDays, between, dow, dayWord, clockOf, usd, and, n1, localDay, WDL, sayOf, mirror, marketDays } from './notice.js?v=3';
 
 const arr = (x) => (Array.isArray(x) ? x : []), obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null), okDay = (s) => /^\d{4}-\d\d-\d\d$/.test(String(s || ''));
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s), toMin = (s) => { const m = /^(\d\d):(\d\d)$/.exec(String(s || '')); return m ? +m[1] * 60 + +m[2] : null; }, end = (s) => String(s || '').replace(/\s+/g, ' ').trim().replace(/[.!?,;:]+$/, '');
@@ -171,7 +171,7 @@ export function createDay(o0) {
       const off = ((D.min - D.etMin + 2160) % 1440) - 720, last = days[days.length - 1], use = [...new Set([days[0], last])], file = alarmFile(use.map((d) => ({ title: `PC on by 2:45 PM ET: ${n1(c.names.length, 'account')} ${c.names.length === 1 ? 'needs' : 'need'} a trade`, day: d, min: 840 + off, lead: 0 })), nowMs());
       return reply('alarm', `Here ${use.length > 1 ? 'are two alarms' : 'is an alarm'} for 2:00 PM ET: ${and(use.map((d) => dayWord(d, D.et)))}.\nTap Add to my calendar and your phone rings even with JARVIS closed. The PC has to be on by 2:45 PM ET, the bot does the rest.`, { private: false, from: "The PC's last report", file });
     }
-    if (m.k === 'buy') { let roi = null; try { roi = await (o.get || (await import('./now.js?v=11')).createNow({}).get)('nq/roi.json'); } catch (_) { roi = null; } const r = buyBack(D, roi); return r ? reply('buy', r.text, { say: r.say, private: false, from: 'Your account ledger and the test results' }) : null; }
+    if (m.k === 'buy') { let roi = null; try { roi = await (o.get || (await import('./now.js?v=12')).createNow({}).get)('nq/roi.json'); } catch (_) { roi = null; } const r = buyBack(D, roi); return r ? reply('buy', r.text, { say: r.say, private: false, from: 'Your account ledger and the test results' }) : null; }
     return null;
   }
   return { match, answer, data, notice: N, morning, night, tomorrow, week, review, push: pushOf };
