@@ -48,4 +48,8 @@ function world(o = {}) {
   const a = world(); is(await a.w.hear('what is ada example', {}), null); is(a.sent.length, 0, 'loose: others first'); const b = world(); ok(/mathematician/.test((await b.w.hear('what is ada example', { late: true })).text)); }
 // 12. his records cannot be read: the name stays here
 { let n2 = 0; const w = create({ OS: { get: async () => { throw new Error('down'); } }, fetch: async () => { n2++; return J({}); }, now: () => NOW }); for (const q of ['who is ada example', 'how old is ada example']) is(await w.hear(q, { late: true }), null, q); is(n2, 0, 'closed'); }
+// 13. small words that looked like his own: a lead singer is no lead, things to do in a town is no list, a last name may be a first name
+{ for (const [q, late] of [['who was the lead singer of testland', true], ['things to do in testland', false], ['how tall is lebron james', false], ['when is the next episode of family guy', false]]) { const { w, sent } = world(); await w.hear(q, { late }); ok(sent.length > 0, q + ' looks it up'); }
+  for (const q of ['how old is coach james', 'how tall is dave', 'how old is uncle james', 'who is my new lead', 'things to do in the morning', 'what is left to do']) { const { w, sent } = world(); await w.hear(q, { late: true }); is(sent.length, 0, q + ' stays: ' + sent); }
+  is(knowhow('what does ubiquitous mean'), null); is(knowhow('what does quite mean'), null); ok(/resignation|leaving my position/.test((knowhow('how do i write a resignation letter') || {}).text || '')); const { w } = world(); ok(!/Nothing about/.test((await w.hear('any big news today', {})).text)); }
 console.log(`WORLD: ${n} checks green`);
