@@ -5,6 +5,7 @@
 # Known reds that are older than 12-31: jarvis_visuals 398/401, jarvis_connect 169/170, w26_j-coach 2, w26_j-agent 640/645, jarvis_know 88/92, w26_start_by 21/23, jarvis_bank 373 of 385.
 cd "$(dirname "$0")/.." || exit 1
 export NODE_PATH=${NODE_PATH:-$(npm root -g)} OUT=${OUT:-$(mktemp -d)}
+export PATH="$PWD/tests/fixtures/guard/bin:$PATH"          # no test asks a real AI: a stand-in "claude" that only says no comes first
 one() { local f=$1 n; n=$(basename "$f"); case $n in *.py) timeout 600 python3 -X utf8 -m "tests.${n%.py}";; test_breakers_page.cjs) timeout 1500 node "$f";; *) timeout 600 node "$f";; esac > "$OUT/$n.txt" 2>&1; echo "$? $n | $(grep -v '^$' "$OUT/$n.txt" | tail -1 | cut -c1-140)"; }
 export -f one
 ls tests/test_p0101_*.mjs tests/test_p0101_*.cjs tests/test_p0101_*.py tests/test_motion_everywhere.cjs tests/test_first.mjs tests/test_ear.mjs tests/test_jarvis_*.mjs tests/test_live_*.mjs tests/test_n1230_*.mjs tests/test_n1231_*.mjs tests/test_n0101_*.mjs tests/test_w26_j-*.mjs tests/test_live_page.cjs tests/test_n1230_*.cjs tests/test_n1231_*.cjs tests/test_n0101_*.cjs \
