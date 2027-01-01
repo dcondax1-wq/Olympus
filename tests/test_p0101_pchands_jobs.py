@@ -35,6 +35,13 @@ class Desk(kit.PC):
         store.meta("pc_call_press", True); self.f.in_call = True; r = self.t("call Nova_7 on discord"); self.assertIn("hang up first", r["say"]); self.assertEqual(self.f.rang, []); self.assertEqual(self.t("hang up")["say"], "Hung up."); self.assertIn("no call", self.t("hang up")["say"])
     def test_the_key_does_nothing_then_the_button_once(self):
         store.meta("pc_call_press", True); self.f.key_works = False; self.assertTrue(self.t("call Nova_7 on discord")["rings"]); self.assertEqual(self.f.rang, ["Nova_7"]); self.f.in_call, self.f.offers = False, False; r = self.t("call Nova_7 on discord"); self.assertIn("Press the phone sign", r["say"]); self.assertEqual(len(self.f.rang), 1)
+    def test_a_name_never_lands_in_the_open_chat(self):
+        store.meta("pc_call_press", True); self.f.w("discord")["title"] = "Discord | @xX_dark_Xx"; self.f.cursor = "text"; r = self.t("call Nova_7 on discord"); self.assertIn("typed nothing", r["say"]); self.assertEqual((self.f.rang, self.f.text, [x for x in self.f.did if x[-1] == "enter"]), ([], {}, []))
+        self.f.cursor = "?"; self.assertFalse(self.t("call Nova_7 on discord")["ok"]); self.assertEqual(self.f.text, {})
+    def test_without_the_microphone_note_the_red_button_tells(self):
+        store.meta("pc_call_press", True); self.f.note = False; self.assertTrue(self.t("call Nova_7 on discord")["rings"]); self.assertIn("hang up first", self.t("call K1 TRX9 on discord")["say"]); self.assertEqual(self.f.rang, ["Nova_7"])
+    def test_a_half_written_message_is_not_sent_by_answering(self):
+        self.f.cursor = "draft"; self.assertEqual(dial.hand({"job": "answer"})["why"], "draft"); self.assertFalse([x for x in self.f.did if x[0] == "key"]); self.f.cursor = ""; self.assertTrue(dial.hand({"job": "answer"})["ok"])
     def test_no_discord_here(self):
         self.f.L.remove(self.f.w("discord")); self.f.apps.discard("discord"); self.assertIn("not installed", self.t("call Nova_7 on discord")["say"])
     def test_whose_chat_the_title_names(self):
@@ -42,7 +49,7 @@ class Desk(kit.PC):
     def test_the_question_of_the_calls_team(self):
         u = "discord://-/channels/@me/111111111111111111"; self.assertEqual(dial.hand({"job": "call", "url": u, "expect": ["Kay"]}), {"ok": False, "why": "who", "title": "Nova_7"}); self.assertEqual(self.f.rang, [])
         self.assertEqual(dial.hand({"job": "call", "url": u, "expect": ["nova 7"]}), {"ok": True, "state": "rings", "title": "Nova_7"}); self.assertEqual(dial.hand({"job": "video", "url": u, "expect": ["Nova_7"]})["why"], "busy"); self.assertEqual(dial.hand({"job": "hangup"})["state"], "over")
-        self.assertEqual(dial.hand({"job": "call", "url": u, "expect": ["Kay"], "anyway": True})["state"], "rings"); self.assertEqual(dial.hand({"job": "call", "find": "x", "expect": ["x"], "anyway": True})["ok"], False)
+        self.assertEqual(dial.hand({"job": "call", "url": u, "expect": ["Kay"], "anyway": True})["why"], "who"); u2 = u.replace("1", "9"); self.f.w("discord")["title"] = "Discord"; self.assertEqual(dial.hand({"job": "call", "url": u2, "expect": ["Kay"]})["why"], "who"); self.assertEqual(dial.hand({"job": "call", "find": "x", "expect": ["x"], "anyway": True})["ok"], False)
         for bad in ({"job": "call"}, {"job": "x", "find": "Nova"}, {"job": "call", "url": "discord://x"}, {"job": "call", "url": u + "&calc"}, {"job": "call", "find": "a;b"}, {}): self.assertEqual(dial.hand(bad)["why"], "address", bad)
     def test_steps_from_the_calls_team_only_known_things(self):
         d = self.h / "steps.json"; d.write_text(json.dumps({"discord": {"win": {"keys": {"call": "alt+f4"}, "buttons": {"call": ["Delete Account;x", "Start Voice Call", "Ring"], "hangup": "x"}, "wait": {"chat": 99999, "rings": "soon", "still": True}, "script": "calc"}}}))
@@ -82,6 +89,8 @@ class Desk(kit.PC):
     # ---- letters
     def test_type_asks_first_and_presses_no_enter(self):
         r = self.asked("type see you at noon in notepad"); self.assertIn('Type "see you at noon" into Notepad', r["say"]); self.assertEqual(self.f.text, {}); self.assertIn("Enter is yours", self.yes(r)["say"]); self.assertEqual(self.f.text, {"notepad.exe": "see you at noon"}); self.assertFalse([x for x in self.f.did if x[0] == "key"])
+    def test_type_needs_a_cursor(self):
+        r = self.asked("type hello in notepad"); self.f.cursor = "none"; self.assertIn("no cursor", self.yes(r)["say"]); self.assertEqual(self.f.text, {})
     def test_type_goes_to_no_other_window(self):
         r = self.asked("type hello in discord"); self.f.w("discord")["title"] = "Discord | @Nova_7"; self.assertIn("Another page", self.yes(r)["say"]); self.assertEqual(self.f.text, {}); r = self.asked("type hello in notepad"); self.f.L.remove(self.f.w("notepad")); self.assertIn("gone", self.yes(r)["say"]); self.assertEqual(self.f.text, {})
     def test_type_never_into_a_password_or_a_broker(self):
@@ -104,8 +113,14 @@ class Desk(kit.PC):
     # ---- two things in one sentence, and sentences that are not mine
     def test_two_things(self):
         self.assertEqual(planner.can("open spotify and turn it up")["tool"], "pc_say"); r = self.say("open spotify and turn it up"); self.assertIn("Spotify", " ".join(self.b.opened), r); self.assertEqual(self.f.loud, [62, False], r); self.say("mute and minimize everything"); self.assertEqual(self.f.loud[1], True); self.assertTrue(self.f.w("discord")["min"])
+    def test_from_there_on(self):
+        for s, d in (("open my planner on my pc", "pc_page"), ("open the money page on my pc", "pc_page"), ("set a timer for 10 minutes on my pc", "pc_say"), ("open discord on my pc", "pc_open")): self.assertEqual(planner.can(s)["tool"], d, s)
+        self.say("open my planner on my pc"); self.assertRegex(self.b.shown[-1], r"^" + re.escape(M.BASE) + r"/renaissance/.*planner"); r = self.say("set a timer for 10 minutes on my pc"); self.assertEqual(r["did"], "timer_set", r); self.assertIn("in front", self.say("open discord")["say"])
+        r = self.say("close it"); self.assertEqual(r["say"], "Close Discord?"); self.assertIsNotNone(self.f.w("discord")); self.yes(r); self.assertIsNone(self.f.w("discord"))
+        self.say("put notepad on the left and spotify on the right"); self.assertEqual(self.say("put them back")["did"], "pc_windows"); self.assertEqual(self.f.w("notepad")["x"], 60)
+        for s in ("side by side", "louder", "next", "pause", "full screen", "minimize it", "mute it"): self.assertTrue(self.say(s)["ok"], s)
     def test_not_mine(self):
-        for s in ("call mom", "text mom i am late", "play a game", "play chess with me", "close my position", "close the day", "next", "how do i close a deal", "who should i call today", "switch to planning", "focus on my project", "go to sleep", "message the team that we are late", "play devil's advocate", "what is playing on my mind", "write an email to K1", "hide my balance", "type of music i like"):
+        for s in ("call mom", "text mom i am late", "play a game", "play chess with me", "close my position", "close the day", "next", "how do i close a deal", "who should i call today", "switch to planning", "focus on my project", "go to sleep", "message the team that we are late", "play devil's advocate", "what is playing on my mind", "write an email to K1", "hide my balance", "type of music i like", "open my planner", "set a timer for 10 minutes"):
             r = kit.W.early_win(s); self.assertFalse(r and r[0] != "pc_no" and r[0].startswith("pc_"), (s, r))
     def test_only_his_own_sentence(self):
         m = {"mission": "m1", "step": 1}

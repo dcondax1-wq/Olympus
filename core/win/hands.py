@@ -5,9 +5,10 @@ changes goes in as a value. Three rules are kept HERE, whoever asks:
   1. a key or a letter goes only to the one window that was named, and only while that window is in front: looked at again before every few letters,
   2. never to, and nothing else done with, a window of NinjaTrader, the trading bot, Python or a console (leave()); never a letter into a trading or a sign-in page (shut()),
   3. nothing is closed by force: close() asks the window, as the X does, so a program still asks about unsaved work."""
-import ctypes, os, re, time
+import ctypes, os, re, subprocess, time
 from ctypes import wintypes as T
 from .. import tools_mac as M
+from ..tools import Refused
 
 LEAVE = re.compile(r"ninja\s*_?-?trader|nq[ _-]?liquidity|\bbots?\b|start_?bot|\btradovate\b|\brithmic\b", re.I)
 PROGRAMS = re.compile(r"^(?:ninjatrader.*|pythonw?|py|cmd|powershell|pwsh|conhost|openconsole|windowsterminal|wt|regedit|mmc|taskmgr|consent|credentialuibroker|lockapp|logonui|securityhealth\w*)$", re.I)
@@ -20,8 +21,14 @@ BUTTON = r"""$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName UIAutomatio
 $w = $A::FromHandle([IntPtr][int64]$env:OLY_W); $kind = New-Object Windows.Automation.PropertyCondition $A::ControlTypeProperty, ([Windows.Automation.ControlType]::Button); $end = (Get-Date).AddSeconds([int]$env:OLY_S)
 do { foreach ($b in $w.FindAll('Descendants', $kind)) { $n = [string]$b.Current.Name; $hit = $false
 foreach ($x in $env:OLY_N.Split('|')) { if ($x.EndsWith('*')) { if ($n.StartsWith($x.TrimEnd('*'), 'OrdinalIgnoreCase') -and $n.IndexOf($env:OLY_Q, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $hit = $true } } elseif ($n -eq $x) { $hit = $true } }
-if ($hit -and $b.Current.IsEnabled) { $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Write-Output 'ok'; exit 0 } }
+if ($hit -and $b.Current.IsEnabled) { if (-not $env:OLY_L) { $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }; Write-Output 'ok'; exit 0 } }
 Start-Sleep -Milliseconds 400 } while ((Get-Date) -lt $end); Write-Output 'none'"""
+# where the cursor stands, told apart by what a screen reader sees: a search field, a text with or without words in it, or nothing to write in. Not one word of it is read out
+FIELD = r"""$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $end = (Get-Date).AddSeconds([int]$env:OLY_S); $x = 'none'
+do { try { $f = [Windows.Automation.AutomationElement]::FocusedElement; $c = $f.Current; $k = $c.ControlType.Id; $ro = $false; $own = $c.ClassName -match 'slate|markup|editor'; try { $ro = $f.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.IsReadOnly } catch { }
+if ($ro -or -not ($own -or $k -eq 50003 -or $k -eq 50004 -or $k -eq 50030)) { $x = 'none' } elseif (($k -eq 50003 -or $k -eq 50004) -and -not $own -and $c.Name -notmatch '[@#]') { $x = 'search' }
+else { $t = ''; try { $t = $f.GetCurrentPattern([Windows.Automation.TextPattern]::Pattern).DocumentRange.GetText(20) } catch { }; if ($t -replace '[\s\uFEFF\u200B]', '') { $x = 'draft' } else { $x = 'text' } } } catch { $x = 'none' }
+if ($x -eq $env:OLY_X -or (-not $env:OLY_X -and $x -ne 'none')) { break }; Start-Sleep -Milliseconds 200 } while ((Get-Date) -lt $end); Write-Output $x"""
 
 
 def leave(w):
@@ -156,10 +163,15 @@ class Hands:
     def media(self, what):
         """the play, next and back keys of a keyboard: Windows gives them to the player, whatever is in front"""
         self._u(); v = MEDIA[what]; return self._send([self._key(v, more=1), self._key(v, True, 1)])
-    def button(self, w, names, words="", seconds=5):
-        """press the one button that is called like that -> True when it was there"""
+    def button(self, w, names, words="", seconds=5, look=False):
+        """press the one button that is called like that -> True when it was there. look = only see whether it is there"""
         if leave(w) or not self.there(w): return False
-        return M.powershell(BUTTON, seconds + 12, OLY_W=str(w["id"]), OLY_N="|".join(names), OLY_Q=words, OLY_S=str(seconds)).strip().endswith("ok")
+        return M.powershell(BUTTON, seconds + 12, OLY_W=str(w["id"]), OLY_N="|".join(names), OLY_Q=words, OLY_S=str(seconds), OLY_L="1" if look else "").strip().endswith("ok")
+    def field(self, want="", seconds=2):
+        """where the cursor is: "search" (a plain field) | "text" (an empty text) | "draft" (a text with words in it) | "none" | "?" (Windows did not say). want = wait for that one"""
+        try: x = M.powershell(FIELD, seconds + 12, OLY_S=str(seconds), OLY_X=want).strip().split()
+        except (Refused, OSError, subprocess.SubprocessError): return "?"
+        return x[-1] if x and x[-1] in ("search", "text", "draft", "none") else "?"
 
     # ---- sound
     def volume(self, to=None, mute=None):

@@ -162,9 +162,14 @@ def pc_open(ctx, what):
     if "." not in low:
         A = M.keep("apps", 300, M.apps); hit = [n for n in A if n.lower() == low] or [n for n in A if re.search(rf"(?:^|\s){re.escape(low)}(?:\s|$)", n.lower())]
         if hit: r = M.app_open(ctx, min(hit, key=len)); return {**r, "say": f"{r['app']} is open on the PC."}
+        if (x := desk.find(w, titles=False)) and hands.now.focus(x): return {"say": f"{desk.name(x)} is in front on the PC."}          # open already, under a name the Start menu does not know
     if M.roots() and (d := next((d for r in M.roots() for d in r.iterdir() if d.is_dir() and d.name.lower() == low and not off.off(d)), None)): box.now.show(M.inside(str(d))); return {"say": f"The folder {d.name} is open on the PC."}
     if not M.roots(): raise Refused(f"I found no app called {w} on the PC.", "bad_input")
     return launch(the(what))
+@tool("pc_page", "Open one of his Olympus pages in the browser of the Windows PC", G, "write", {"room": {"type": "string", "enum": list(M.ROOMS)}}, ready=here, need=["room"])
+def pc_page(ctx, room):
+    from .tools_org import PAGE
+    M.browse(f"{M.BASE}/{PAGE.get(M.ROOMS[room], 'renaissance/os/index.html#' + M.ROOMS[room])}"); return {"say": f"{room.capitalize()} is open on the PC."}
 def launch(p):
     if p.is_dir(): box.now.show(p); return {"say": f"The folder {p.name} is open on the PC.", "path": str(p)}
     if p.suffix.lower() not in OPENS: box.now.show(p.parent); return {"say": f"I do not start {p.suffix or 'that kind of'} files. Its folder is open on the PC.", "path": str(p)}
@@ -416,6 +421,11 @@ def hear(text, sure=False):
     if re.match(r"(?:wake|turn on|switch on|power on|boot|is|are|where)\b(?: up| on)?(?: on| online| awake| off| up)?$", t, re.I) and marked or re.search(r"\b(?:pc|network|mac) address\b|\bprices? (?:of|for)\b|\bbuy\b|\bcosts?\b.*\bpc\b|how much (?:is|are|does|do) (?:a|the|this|my) ", raw, re.I): return None          # waking it, and a PC in a shop, are others' work
     if re.search(r"ninja ?trader|\b(?:trading )?bots?\b|\bnq[- ]liquidity", t, re.I) and re.match(r"(?:open|launch|start|close|quit|kill|stop|end|delete|remove|move|rename|uninstall|restart|zip|pack|tidy|clean|edit|change|update)\b", t, re.I) and (marked or sure or "ninja" in t.lower()): return "pc_no", {"what": "bot"}
     if not any(n in ("pc_no", "off") and r.match(t) for r, n, _ in SAY) and (x := desk.hear(t, marked or sure)): return x          # calls, music, sound, windows, letters: core/win/desk.py
+    if (marked or sure) and (m := PAGES.match(t)): return "pc_page", {"room": m[1].lower()}
+    if (marked or sure) and re.search(r"\b(?:timers?|alarm)\b", t, re.I):                                                  # "set a timer for 10 minutes on my PC": the PC rings
+        for n in RINGS:
+            for h in tools.TOOLS[n]["hear"] if n in tools.TOOLS else ():
+                if m := h.search(t): return n, {k: v for k, v in m.groupdict().items() if v}
     for r, name, more in SAY:
         if not (m := r.match(t)): continue
         g = {k.rstrip("0123456789"): v.strip(" \"'") for k, v in m.groupdict().items() if v}; a = {**more, **{k: v for k, v in g.items() if k in ("what", "q") or name == "pc_move"}}
@@ -438,6 +448,7 @@ def hear(text, sure=False):
         if name == "pc_runs" and re.search(r"\b(?:market|site|website|page|light|lights|store|shop)\b", g["what"], re.I): return None
         return name, a
     return None
+RINGS = ("timer_set", "timer_left", "timer_stop", "alarm"); PAGES = re.compile(rf"(?:open|show|pull up|bring up|go to)(?: me| up)?(?: my| the)? ({'|'.join(M.ROOMS)})(?: page| room| board)?$", re.I)
 FILES = ("pc_find", "pc_new", "pc_read", "pc_make", "pc_turn", "pc_zip", "pc_move")
 THEN = re.compile(r"(?:,? and then|,? then|,? and|,) (?=(?:please )?(?:open|launch|play|pause|resume|mute|unmute|turn|set|lock|close|quit|take a|screen ?shot|type|put|call|hang up|search|skip|next song|minimi[sz]e|maximi[sz]e|bring|switch to|go to|start|find|read|zip|tidy|show|make)\b)", re.I)
 def parts(text):
@@ -469,12 +480,13 @@ def early_win(text):
         x = hear(text)
         if (M.WIN or MARK.search(text)) and parts(text) and not (x and x[0] == "pc_no"): return "pc_say", {"text": text}
         if not x and M.WIN and ((context.talk().get("did") or [{}])[0].get("tool") or "").startswith("pc_"): x = back(text)
-        if x and M.WIN and not M.roots() and x[0] in FILES: return "pc_say", {"text": text}
+        if x and (M.WIN and not M.roots() and x[0] in FILES or x[0] in RINGS): return "pc_say", {"text": text}
         return x
     except Exception as e: store.log("jarvis", f"tools_win could not read a sentence: {type(e).__name__}", level="warn"); return None
 def back(text):
     """he goes on from the last answer about the PC: "open the second one", "read it to me", "put it back" """
     t = re.sub(r"^(?:(?:actually|wait|no|nah|hmm|ok|and|now|please|can you|could you)\b[ ,]*)+", "", text.strip(" .!?"), flags=re.I)
+    if re.fullmatch(r"(?:put|bring|move) (?:it|that|them) back|undo(?: (?:that|it))?", t, re.I) and time.time() - (store.meta("pc_windows_were") or {"at": 0})["at"] < 600: return "pc_windows", {"do": "back"}          # he moved windows a moment ago
     if re.fullmatch(r"(?:put|bring|move) (?:it|that|them|everything|my files)(?: all)? back|undo(?: (?:that|it))?", t, re.I) and tidy.fit() is True: return "pc_tidy_back", {}
     return hear(t, True) if re.search(rf"^(?:open|read|zip|pack|unzip|turn|convert|save|make|show|rename|move|put)(?: up| me)? {THAT}\b", t, re.I) else None
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_win"]; tools.EARLY.insert(0, early_win)

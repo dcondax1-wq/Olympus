@@ -60,7 +60,7 @@ def learn(who, id, title): b = book(); b.update({plain(who): title, **({f"id{id}
 def no(why, say, kind="failed", **more): return Refused(say, kind, why=why, **more)
 
 
-def chat(who, id="", names=(), limit=READY):
+def chat(who, id="", names=(), limit=READY, blank=False):
     """open his chat with this person -> (window, the name in its title bar). Nothing is rung or sent"""
     H, S, t0 = hands.now, steps(), time.monotonic(); left = lambda: max(.3, limit - (time.monotonic() - t0)); was = window(); want = known(who, id, names)
     if not was and not H.knows("discord"): raise no("app", "Discord is not installed on the PC. Install it from discord.com and sign in there once.", "not_ready")
@@ -72,10 +72,11 @@ def chat(who, id="", names=(), limit=READY):
     if not id and plain(old) not in want:                                                                                # no link saved: Discord's own "find or start a conversation"
         gone = lambda: no("front", "Another window came to the front, so I stopped. Nothing rings.")
         if not H.press(w, "ctrl+k"): raise gone()
-        time.sleep(.45)
+        if H.field("search", 3) != "search": H.press(w, "esc"); raise no("search", f"I could not see that Discord's search opened, so I typed nothing. Give me the link of your chat with {who} once: right-click the chat in Discord, Copy Link.", "bad_input")          # else the name would stand in the open chat, and Enter would send it
         if H.type(w, "@" + re.sub(r"[^\w .'-]+", " ", who)[:40].strip()) != "ok": raise gone()
-        time.sleep(1.1)
-        if not H.press(w, "enter"): raise gone()
+        time.sleep(.6)
+        if H.field("search", 1) != "search" or not H.press(w, "enter"): raise gone()
+    elif id and was and plain(old) in want: time.sleep(1.5)                                                              # somebody of the same name was open before: give the right chat time to come
     seen = {"n": "", "at": 0}
     def there():
         """the title names him and has stood still for a moment"""
@@ -86,21 +87,21 @@ def chat(who, id="", names=(), limit=READY):
     if not x: raise no("app", "Discord closed while I was looking. Nothing rings.")
     n = who_(x["title"])
     if plain(n) not in want and not id and plain(n) == plain(old): H.press(x, "esc"); raise no("who", f"I did not find {who} in your Discord. Say the name as Discord shows it, or give me the link of the chat once.", "bad_input", title=n)
-    if not n: raise no("who", f"Discord did not open a chat with {who}. Nothing rings." + (" Is the saved link still right?" if id else ""), title="")
+    if not n and not blank: raise no("who", f"Discord did not open a chat with {who}. Nothing rings." + (" Is the saved link still right?" if id else ""), title="")
     return x, n
 
 
 def ring(w, name, video=False, key=""):
     """press call in this chat; looked at once more that it is still this chat and in front"""
-    H, S = hands.now, steps(); x = same(w); on = lambda: H.mic("discord")
+    H, S = hands.now, steps(); x = same(w); first = H.mic("discord"); on = (lambda: H.button(w, S["end"], "", 1, look=True) or None) if first is None else (lambda: H.mic("discord"))          # no note about the microphone: the red button tells
     if not x or plain(who_(x["title"])) != plain(name) or not H.focus(x): raise no("front", f"Discord moved away from {name}, so I did not press call.")
-    if on() is True: raise no("busy", "You are in a call or a voice channel on Discord already. Say hang up first.", "bad_input")
+    if on(): raise no("busy", "You are in a call or a voice channel on Discord already. Say hang up first.", "bad_input")
     done = not video and H.press(x, combo(key) or S["call"])
     if done and until(on, S["rings"], .3): return {"say": f"Calling {name} on Discord.", "rings": True}
     y = same(w)                                                                                                          # the key did nothing that can be seen: the button itself, only if it is still offered (in a call it is not)
     if y and plain(who_(y["title"])) == plain(name) and H.button(y, S["startvideo"] if video else S["start"]):
         r = bool(until(on, S["rings"], .3)); return {"say": f"Calling {name} on Discord{', with video' if video else ''}." if r else f"I pressed call for {name} on Discord, but I cannot see that it rings. Look there once.", "rings": r}
-    if done and on() is None: return {"say": f"I pressed call for {name} on Discord. I cannot see from here whether it rings.", "rings": None}
+    if done and first is None: return {"say": f"I pressed call for {name} on Discord. I cannot see from here whether it rings.", "rings": None}
     raise no("nobutton", f"The chat with {name} is open, but I see no call starting. Press the {'camera' if video else 'phone'} sign at the top once.")
 
 
@@ -123,11 +124,12 @@ def hand(g):
         if job in ("answer", "decline", "mute", "deafen"):
             w = window()
             if not w: return {**bad, "why": "app"}
+            if job in ("answer", "decline") and hands.now.focus(w) and hands.now.field("", 1) in ("draft", "?"): return {**bad, "why": "draft"}          # Ctrl+Enter would send a half written message, Esc would drop it
             if not hands.now.focus(w) or not hands.now.press(w, S[job]): return {**bad, "why": "front"}
             return {"ok": True, "state": "pressed", "title": ""}
         if not m and not find: return bad
-        w, title = chat(find or (E[0] if E else ""), m[1] if m else "", E, 25 if not window() else 15); right = plain(title) in {plain(x) for x in (*E, find) if plain(x)}
+        w, title = chat(find or (E[0] if E else ""), m[1] if m else "", E, 25 if not window() else 15, g.get("anyway") is True and bool(m)); right = plain(title) in {plain(x) for x in (*E, find) if plain(x)}
         if job == "open": return {"ok": True, "state": "open", "title": title}
-        if not right and not (g.get("anyway") is True and m): return {**bad, "why": "who", "title": title}
+        if not right and not (g.get("anyway") is True and m and not title): return {**bad, "why": "who", "title": title}
         r = ring(w, title, job == "video", (g.get("keys") or {}).get("call")); return {"ok": True, "state": "rings" if r["rings"] else "pressed", "title": title}
     except Refused as e: return {"ok": False, "why": e.more.get("why") or "failed", "title": str(e.more.get("title", title))}
