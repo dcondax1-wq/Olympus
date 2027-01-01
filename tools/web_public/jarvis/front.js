@@ -154,6 +154,7 @@ export function createFront(o) {
     const done = (r) => { last = r || null; return r; }; if (on && where === 'mind' && !no && typeof window !== 'undefined' && window.JKNOWS && window.JKNOWS.owns && window.JKNOWS.owns(t)) where = 'device';          // "how do you know that", "what food do I like": only his memory can know
     let m = null, r = null;
     const easy = !no && !(op && op.exact) && !waits() ? sum(t) : null; if (easy && !(on && easy.steps)) return done(easy);          // an equation: the mind shows the steps, this is its net
+    const W1 = last && /^(?:(?:ok|so|but|and) )*why (?:that|this)(?: (?:one|first))?(?: first)?$/.test(bare(t)) && /^(?:.*\. )?Start with (.+?): ([^.]+)\./.exec(last.text || ''); if (W1) { const x = `Because of this: ${W1[2]}. Nothing else on your list that can be done now weighs more.`; return done({ links: [], follow: [], src: 'front', from: 'Your list', intent: 'why_first', text: x, say: x, private: true }); }          // "what matters most" -> "why that one": the reasons the list itself gave (core/tools_work.py)
     const P = on && !no && !(op && op.exact) && !waits() && !(J.whole && J.whole(t)) ? parts(t) : null; if (P) { const x = await both(P, op).catch(() => null); if (x) return done(x); }
     if (on && where === 'mind') { m = await J.mind(t, op).catch((e) => ({ why: 'failed', error: '' })); if (m && m.text) return done(m); }
     if (easy) return done(easy);
