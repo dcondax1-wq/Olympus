@@ -5,7 +5,7 @@
     python3 tools/pocket_build.py [--check]      --check = say if the pack is older than the code (by content, so another machine's packer does not matter)"""
 import hashlib, io, json, pathlib, re, sys, urllib.request, zipfile
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent; OUT = ROOT / "tools/web_public/jarvis/pocket"; SKIP = re.compile(r"\.(?:md|swift|plist|sh|webp|woff2)$|agency/(?:autopilot/.*(?:html|png|csv)|content|billing|demo|templates|calls|golive|makers|nightly/(?!proof|__init__)|redesign|upsells|roofing)")
+ROOT = pathlib.Path(__file__).resolve().parent.parent; OUT = ROOT / "tools/web_public/jarvis/pocket"; SKIP = re.compile(r"\.(?:md|swift|plist|sh|ps1|psm1|bat|cmd|vbs|webp|woff2)$|agency/(?:autopilot/.*(?:html|png|csv)|content|billing|demo|templates|calls|golive|makers|nightly/(?!proof|__init__)|redesign|upsells|roofing)")
 NEVER = re.compile(r"__pycache__|web_leads")                            # not even when a NEEDS.txt asks for it: caches, and real businesses
 OURS = ("core", "agency", "friday", "connector")                       # never the bot's own engine: nothing on the phone can reach an order
 def wanted():
