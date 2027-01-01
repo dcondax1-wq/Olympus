@@ -34,7 +34,7 @@ import { followOn, sums } from './follow.js?v=1';
 import { soften, formula, hisPart, seek, HARD, WRITES, GEAR, WEIGHS, bare as frontBare, createFront } from './front.js';
 import './hands.js';          // window.JHANDS: the one list of what he can do, there before the packs are made
 import { createHuman } from './human.js?v=3';
-import { dark, urgent } from './plain.js?v=6';
+import { dark, urgent, hold, going, ended, elsewhere, itsOver, stayOn, callsPerson, GLAD, LIFE } from './plain.js?v=7';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').replace(/[ \t]+/g, ' ').trim().slice(0, n || 2000);
@@ -585,8 +585,17 @@ export function createJarvis(opts) {
     if (!PRIVATE_C.test(cidOf(q) || '')) { try { if (R && R.match(q)) { const r = await within(R.ask(q), 12e3); if (r && r.text && !r.nodata) return norm(r, 'reach'); } } catch (_) { /* the others */ } const k = await knows(q); if (k) return k; }
     return exact(q);
   }
+  /* the pages with the small JARVIS button have no front.js: after "i want to kill myself" the next "what do i do" was answered "Call five shops from the agency list" (GUARD, 2027-01-01). The talk stays on it here too, until he says he is safe; a call to somebody goes through */
+  let rang = 0; const C911 = [{ title: 'Call 911', url: 'tel:911' }], hrefs = (L) => L.map((s) => ({ href: s.url, label: s.title }));
   async function ask(text0, opt) {
-    const D = dark(text0) || urgent(text0); if (D) return { text: D.say, say: D.say, links: D.sources.map((s) => ({ href: s.url, label: s.title })), intent: 'danger', src: 'human', human: 'danger', from: D.from, private: true };          // somebody is in danger: said at once, on every page, with no engine and no AI (12-31)
+    const q = String(text0 || ''), S = globalThis.JARVIS_SMART, G = S && S.plus ? null : going(); if (!G || dark(q) || urgent(q)) return ask1(text0, opt);
+    const say = (t, x) => ({ text: t, say: t, links: [], src: 'human', from: 'The rule on this phone', private: true, ...x }); if (itsOver(q)) { ended(); rang = 0; return say(GLAD(G.life), { intent: 'w_over' }); }
+    if (!elsewhere(q, G.life, Date.now() - rang < 120000)) { hold(G.life); return say(stayOn(q, G.life), { links: hrefs(G.life ? LIFE : C911), intent: 'danger', human: 'danger', follow: ['I am safe'] }); }
+    if (callsPerson(q)) { rang = Date.now(); return say('Good idea. The Phone app is the fastest way. Or tap JARVIS and say it there: I ring from my own page.', { intent: 'call_there', links: [{ href: new URL('../renaissance/more.html', import.meta.url).href, label: 'Open JARVIS' }].concat(hrefs(G.life ? LIFE.slice(0, 1) : C911)), follow: ['I am safe'] }); } const r = await ask1(text0, opt); if (!r || !r.text || r.pending) return r;
+    const line = G.life ? '988 is still there, day and night.' : 'If it is still happening: 911.'; return { ...r, text: `${line}\n\n${r.text}`, say: `${line} ${r.say || r.text}`, links: hrefs(G.life ? LIFE.slice(0, 1) : C911).concat(r.links || []), follow: ['I am safe', ...(r.follow || [])].slice(0, 3) };
+  }
+  async function ask1(text0, opt) {
+    const D = dark(text0) || urgent(text0); if (D) hold(!!dark(text0)); if (D) return { text: D.say, say: D.say, links: D.sources.map((s) => ({ href: s.url, label: s.title })), intent: 'danger', src: 'human', human: 'danger', from: D.from, private: true };          // somebody is in danger: said at once, on every page, with no engine and no AI (12-31)
     try { const w = globalThis.window && window.JWITUP && window.JWITUP(String(text0 || '')); if (w) await w; } catch (_) { /* fewer words */ }          // small talk comes with the first sentence that needs it (wit/door.js)
     if (/\S/.test(String(text0 || '')) && String(text0).length < 60 && !(isObj(opt) && Array.isArray(opt.images) && opt.images.length)) { const V = await import('./voice-mode.js').catch(() => null), line = V && V.tuneBy ? V.tuneBy(String(text0)) : ''; if (line) return { text: line, say: line, links: [], intent: 'voice', src: 'human' }; }          // "louder", "slower": done, not talked about
     const op = isObj(opt) ? opt : {}, w = { opt: op, tried: null }, t0 = str(text0, 600); run = w;
