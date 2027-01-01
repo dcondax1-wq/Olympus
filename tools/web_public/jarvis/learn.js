@@ -85,7 +85,7 @@ const P = [
 ];
 // a fact in front of a question, with no full stop between them: "i'm vegetarian by the way, what should i cook", "im learning spanish how do i get better". No lookbehind: an older iPhone does not read it
 const ASKS = /, (?=(?:what|whats|what's|how|hows|where|when|who|which|why|should|can|could|would|do|does|did|is|are|any|give|tell|find|help|show|suggest|recommend|make|plan|write|draft) )/gi, RUNON = / (?=(?:what should i|what can i|what do i|how do i|how can i|how should i|where can i|where should i|when should i|should i|can you|could you|any (?:tips|ideas|advice|suggestions))\b)/gi;
-const split = (t) => clean(t).replace(/\?\s+/g, '?\n').replace(/,? ?\b(?:by the way|btw|fyi|just so you know)\b,? ?/gi, '\n').replace(ASKS, '\n').split(/(?:[.!;]+(?=\s|$)|\n)\s*|, (?:and |but |so )?(?=(?:i|my)\b)| (?:and|but) (?=(?:i|my) (?:\w+ ){1,2})/i).flatMap((x) => (/^(?:(?:since|because|so|and|well|ok|hey) )?i(?:'?m| am|'?ve) /i.test(x || '') ? x.replace(RUNON, '\n').split('\n') : [x || ''])).map((x) => x.trim()).filter(Boolean);
+const split = (t) => clean(t).replace(/\?\s+/g, '?\n').replace(/,? ?\b(?:by the way|btw|fyi|just so you know)\b,? ?/gi, '\n').replace(ASKS, '\n').split(/(?:[.!;]+(?=\s|$)|\n)\s*|, (?:and |but |so )?(?=(?:i|my)\b)| (?:and|but) (?=(?:i|my) (?:[\w']+ ){1,2})/i).flatMap((x) => (/^(?:(?:since|because|so|and|well|ok|hey) )?i(?:'?m| am|'?ve) /i.test(x || '') ? x.replace(RUNON, '\n').split('\n') : [x || ''])).map((x) => x.trim()).filter(Boolean);
 /** what one message tells about him, sentence by sentence */
 export function learn(text, now) {
   const t = clean(text); if (!t || t.length > 600 || hasSecret(t) || KEEPS.test(t)) return []; const out = [], at = Number(now) || Date.now();
