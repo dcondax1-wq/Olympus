@@ -53,7 +53,7 @@ export function createJobs(c) {
   const song = (r) => (r.track ? `${r.track}${r.artist ? ' by ' + r.artist : ''}` : '');
   async function music({ do: d0, what, app: a0 }) {
     let d = { stop: 'pause', resume: 'play', skip: 'next', back: 'previous', last: 'previous', search: 'play' }[fold(d0)] || fold(d0); if (!what && d && !/^(?:play|pause|next|previous|now|toggle)$/.test(d)) { what = one(d0, 80).replace(/^play /i, ''); d = 'play'; }          // "play Drake" from a mind that fills one field only
-    const q = one(what, 80).replace(/\s+(?:on|in|with) (?:spotify|apple music)$/i, ''), P = await player(a0 || what); if (closed(q)) throw new Say(closed(q));
+    const q = one(what, 80).replace(/\s+(?:on|in|with) (?:spotify|apple music)$/i, ''), P = await player(a0 || what); if (closed('play ' + q)) throw new Say(closed('play ' + q));          // "Sell Out" is a song
     if (q && d === 'play') {
       if (P === 'Music') { const r = await m.library(q); if (r.found) return { text: `${song(r)}, from your library.` }; await m.link('https://music.apple.com/us/search?term=' + encodeURIComponent(q)); return { text: `${q} is not in your library. I opened it in Apple Music: pick the one you want.` }; }
       const was = await m.player('Spotify', 'now').catch(() => ({})); let why = '';

@@ -1,9 +1,9 @@
 // The Claude-app JARVIS installed on his Mac: his own sentences, the real jobs, the real osascript texts, a pretend Mac.   node tests/test_p0101_apphands_mac.mjs
-import { computer, CALLS, check, done, memory, neighbour } from './test_p0101_apphands_kit.mjs';
+import { computer, CALLS, SAFETY, check, done, memory, neighbour } from './test_p0101_apphands_kit.mjs';
 import { createHands } from '../tools/jarvis_deep/hands/index.js';
 const L = neighbour('tools/web_public/jarvis/hands.js'); let mk = null; if (L) { mk = (await import(L)).createHands; } else console.log('note: jarvis/hands.js (BRAIN) is not here, the jobs run without it');
 const now = () => new Date(2027, 0, 1, 13, 15).getTime();
-async function mac(o = {}) { const c = computer({ kind: 'mac', ...o }), storage = o.storage || memory(); const H = await createHands({ desktop: c.desktop, doc: c.doc, ui: c.ui, storage, calls: CALLS || {}, pause: 0, stats: !!o.stats, now, every: 1e6, hands: mk ? mk() : null, cfg: { site: 'https://example.org' } }); await H.started; return { ...c, H, storage, hear: (t, x) => H.hear(t, x) }; }
+async function mac(o = {}) { const c = computer({ kind: 'mac', ...o }), storage = o.storage || memory(); const H = await createHands({ desktop: c.desktop, doc: c.doc, ui: c.ui, storage, calls: CALLS || {}, safety: SAFETY, pause: 0, stats: !!o.stats, now, every: 1e6, hands: mk ? mk() : null, cfg: { site: 'https://example.org' } }); await H.started; return { ...c, H, storage, hear: (t, x) => H.hear(t, x) }; }
 let m = await mac(), r;
 /* open */
 r = await m.hear('hey jarvis, can you open Spotify for me'); check('open an app', r.ok && m.log.opened.at(-1) === '/Applications/Spotify.app', [r, m.log.opened]);

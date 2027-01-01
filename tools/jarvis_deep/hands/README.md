@@ -24,6 +24,7 @@ The October SYSTEM CORE panel gets the computer's real numbers (`stats.js`) ever
 
 ## What the page needs to hold
 - it is the computer's own page: `python tools/jarvis_deep.py OUT2 --computer` (APPBRAIN) declares `desktop`, writes the permission list and leaves web search out, because the platform allows only one of the two
+- the trade check: `jarvis/safety.js` (`orderAsk` for his sentence, `orderIn` for what would be opened or typed). Without it `guard.js` has only its own short list
 - the calls: `jarvis/calls/` (CALLS) and `jarvis/hands.js` (BRAIN) beside the page's tree, as `face/build.py` puts them. Without them it builds and runs, without calls
 - everything a model, a mail or a page wrote is set as text, never as markup: this page may run programs.
 

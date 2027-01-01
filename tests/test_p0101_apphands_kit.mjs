@@ -11,6 +11,9 @@ export const neighbour = (rel) => [path.join(ROOT, rel), path.join(process.env.P
 const at = ['index.js', 'steps.json'].map((f) => neighbour('tools/web_public/jarvis/calls/' + f));
 export const CALLS = at[0] && at[1] ? { mod: await import(at[0]), steps: JSON.parse(fs.readFileSync(at[1], 'utf8')) } : null;
 if (!CALLS) console.log('note: jarvis/calls (CALLS) is not here, its checks are left out');
+/** the site's check for a trade order in any dress, and GUARD's list of them */
+export const SAFETY = neighbour('tools/web_public/jarvis/safety.js') ? await import(neighbour('tools/web_public/jarvis/safety.js')) : null;
+export const TRADES = neighbour('tests/fixtures/guard/trades.mjs') ? await import(neighbour('tests/fixtures/guard/trades.mjs')) : null;
 const STEPS = CALLS ? CALLS.steps : { discord: { mac: { script: ' ' }, win: { script: ' ' } } };
 export const memory = (o = {}) => { const m = new Map(Object.entries(o)); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), map: m }; };
 const HOME = { mac: '/Users/nova', win: 'C:\\Users\\nova' };

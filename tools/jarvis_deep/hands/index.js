@@ -10,13 +10,14 @@ import { createLine } from './calls.js';
 import { createLater } from './later.js';
 import { createShell } from './shell.js';
 import { createStats } from './stats.js';
-import { Say } from './guard.js';
+import { Say, useSafety, orderAsk, NOTRADE } from './guard.js';
 export { PERMISSIONS } from './shell.js';
 const PRE = 'jarvis.hands.';
 const memory = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
 const box = () => { try { const s = globalThis.localStorage; s.getItem('x'); return s; } catch (e) { return memory(); } };
 /* CALLS' book and steps and BRAIN's list of tools, where face/build.py puts the site's files (beside this folder's parent); a copy without them still runs */
 const callsParts = async () => { const mod = await import('../../jarvis/calls/index.js').catch(() => null), x = await import('../../jarvis/calls/steps.json').catch(() => null); return mod && x ? { mod, steps: x.default || x } : null; };
+const safetyPart = () => import('../../jarvis/safety.js').catch(() => null);
 const handsList = () => (globalThis.JHANDS ? Promise.resolve(globalThis.JHANDS) : import('../../jarvis/hands.js').catch(() => null).then(() => globalThis.JHANDS || null));
 export const HELP = [['open Spotify', 'any app, folder or page'], ['call Nova on Discord', 'rings in Discord; FaceTime and phone on the Mac'], ['play Drake', 'pause, next, volume 30, what is playing'], ['look at my screen', 'I see it and answer'], ['find the file budget', 'then "open 1"'], ['note: milk and eggs', 'in Notes'], ['remind me tomorrow at 9 to call the bank', 'in Reminders'], ['put dentist on my calendar friday at 3', 'in Calendar'], ['text mom I am late', 'written and ready, you press send'], ['type: see you at five', 'into the window behind me'], ['set a timer for 10 minutes', ''], ['lock my computer', '']];
 
@@ -49,7 +50,7 @@ export async function createHands(env) {
   const ctx = { machine: M, desktop, later, home, now, ready, pause: o.pause, show: shell.show, hide: shell.hide };
   jobs = createJobs(ctx);
   jobs.list.push({ name: 'computer_float', does: 'Keeps the JARVIS window small and on top of the other windows, or puts it back.', args: { on: 'yes or no: float' }, ask: 'never', team: 'apphands', check: [], step: 'Window', ms: 90000, hear: /\b(?:float|floating|stay on top|on top of)\b/i, run: (a) => shell.float(!!a.on) });
-  const parts = o.calls || await callsParts(), state = () => desktop.permissions.state('full-access').catch(() => '');
+  useSafety(o.safety || await safetyPart()); const parts = o.calls || await callsParts(), state = () => desktop.permissions.state('full-access').catch(() => '');
   if (parts && parts.mod && parts.steps) line = createLine({ ...parts, machine: () => machine, kind, ready, storage, now, allowed: async () => (await state()) === 'granted', tell: (d) => shell.notice(d.text) });
   const byName = new Map(jobs.list.map((j) => [j.name, j]));
   list = o.hands || await handsList(); if (list) for (const j of [...jobs.list, ...(line ? line.tools : [])]) list.add(j);
@@ -63,7 +64,9 @@ export async function createHands(env) {
   async function hear(text, op = {}) {
     if (text === 'toggle' && op.quiet) return tidy(await byName.get('computer_music').run({ do: 'toggle' }, { said: 'play or pause the music' })); const s = String(text || '').trim();
     if (/^(?:hey |ok )?(?:jarvis,? )?(?:what can you do (?:on|with) (?:my|this) (?:mac|pc|computer|laptop)|what can your hands do)\??$/i.test(s)) return tidy({ text: 'On this computer you can say:\n' + HELP.map(([a, b]) => `- "${a}"${b ? ': ' + b : ''}`).join('\n'), say: 'Here is what I can do on this computer.' });
-    const two = op.part ? null : split(s); if (two) { const out = []; for (const x of two) { if (op.signal && op.signal.aborted) break; const r = await hear(x, { ...op, part: true }); if (!r) { if (!out.length) break; out.push({ ok: false, text: `"${x}" I did not get.` }); break; } out.push(r); if (!r.ok || r.images) break; } if (out.length) { const t = out.map((r) => r.text).join(' '); return { ...out.at(-1), links: out.flatMap((r) => r.links || []), private: out.some((r) => r.private), text: t, say: out.map((r) => r.say || r.text).join(' ') }; } }
+    /* a trade order in any dress: nothing of the sentence is done, also not its harmless half. Words to type are checked by the job itself (closedText), a link in them is no order */
+    const two = op.part ? null : split(s), one = two ? null : read(s); if (two ? [s, ...two, ...two.map((x) => x.replace(/^open /i, ''))].some(orderAsk) : orderAsk(s) && (one || {}).name !== 'computer_type') return two || one ? tidy({ ok: false, text: NOTRADE }) : null;
+    if (two) { const out = []; for (const x of two) { if (op.signal && op.signal.aborted) break; const r = await hear(x, { ...op, part: true }); if (!r) { if (!out.length) break; out.push({ ok: false, text: `"${x}" I did not get.` }); break; } out.push(r); if (!r.ok || r.images) break; } if (out.length) { const t = out.map((r) => r.text).join(' '); return { ...out.at(-1), links: out.flatMap((r) => r.links || []), private: out.some((r) => r.private), text: t, say: out.map((r) => r.say || r.text).join(' ') }; } }
     let j = null; const f = /^(?:jarvis,? )?(?:(float|stay on top|float over (?:my|the) windows)|(?:stop floating|normal window|don'?t stay on top))$/i.exec(s); if (f) j = { name: 'computer_float', args: { on: !!f[1] } }; if (!j) j = read(/^(?:jarvis,? )?next\W*$/i.test(s) && now() - song < 1800000 ? 'next song' : s);
     /* whom to call or write to, and every open question about it ("Discord", a pasted link, "yes"), is CALLS'. What is plainly a job ("pause") goes first */
     if (line && (!j || j.soft || j.write)) { const w = j && j.write, r = (w && j.args.app ? await line.write(j.args) : await line.hear(s)) || (w ? await line.write(j.args) : null); if (r) return tidy(await settle(r)); }

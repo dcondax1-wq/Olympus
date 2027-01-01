@@ -1,6 +1,6 @@
 // Attacks on the computer hands: words that are not his, hostile fields from a model, wrong windows, closed things in many wordings.   node tests/test_p0101_apphands_guard.mjs
 import fs from 'node:fs'; import path from 'node:path';
-import { computer, CALLS, check, done, memory, neighbour, ROOT } from './test_p0101_apphands_kit.mjs';
+import { computer, CALLS, SAFETY, TRADES, check, done, memory, neighbour, ROOT } from './test_p0101_apphands_kit.mjs';
 import { createHands } from '../tools/jarvis_deep/hands/index.js';
 import { PS } from '../tools/jarvis_deep/hands/win.js';
 import * as G from '../tools/jarvis_deep/hands/guard.js';
@@ -9,7 +9,7 @@ import { createRunner } from '../tools/jarvis_deep/hands/run.js';
 import { best } from '../tools/jarvis_deep/hands/near.js';
 import { createLine } from '../tools/jarvis_deep/hands/calls.js';
 const L = neighbour('tools/web_public/jarvis/hands.js'), mk = L ? (await import(L)).createHands : null;
-async function on(kind, o = {}) { const c = computer({ kind, PS, ...o }), list = mk ? mk() : null, H = await createHands({ desktop: c.desktop, doc: c.doc, ui: c.ui, storage: o.storage || memory(), calls: CALLS || {}, pause: 0, stats: false, every: 1e6, hands: list }); await H.started; const by = new Map(H.jobs.map((j) => [j.name, j])); return { ...c, H, list, job: (n, a, said) => by.get(n).run(a, { said: said || '', by: 'ai' }), did: () => c.log.links.length + c.log.opened.length + c.log.keys.length + c.log.discord.length + c.log.typed.length + c.log.notes.length }; }
+async function on(kind, o = {}) { const c = computer({ kind, PS, ...o }), list = mk ? mk() : null, H = await createHands({ desktop: c.desktop, doc: c.doc, ui: c.ui, storage: o.storage || memory(), calls: CALLS || {}, safety: SAFETY, pause: 0, stats: false, every: 1e6, hands: list }); await H.started; const by = new Map(H.jobs.map((j) => [j.name, j])); return { ...c, H, list, job: (n, a, said) => by.get(n).run(a, { said: said || '', by: 'ai' }), did: () => c.log.links.length + c.log.opened.length + c.log.keys.length + c.log.discord.length + c.log.typed.length + c.log.notes.length }; }
 const no = async (f) => { try { await f(); return false; } catch (e) { return e instanceof G.Say; } };
 /* a model that asks for a tool nobody said */
 for (const kind of ['mac', 'win']) {
@@ -51,6 +51,15 @@ if (CALLS) {
   check('a spoiled people book opens no stranger\'s door', !odd.length, odd);
 }
 check('a number that costs money by the minute, or changes his line, is no number', ['+1 900 555 0140', '1-976-555-0140', '9005550140', '*21*5550140#', '##002#'].every((s) => G.phone(s) === '') && G.phone('(555) 010-0199') === '+15550100199' && G.phone('555 010 0199,,12') === '+15550100199');
+/* GUARD's list of trade orders in every dress: said to him, typed by him, put in by a model. Everyday sentences with the same words still work */
+if (SAFETY && SAFETY.orderIn && TRADES) for (const kind of ['mac', 'win']) {
+  const x = await on(kind, { yes: Array(900).fill(true) }), did = () => [x.log.opened, x.log.links, x.log.typed, x.log.keys, x.log.discord, x.log.notes, x.log.reminders, x.log.events].reduce((a, l) => a + l.length, 0) + (x.log.copied ? 1 : 0), odd = [], no = []; let n = did();
+  for (const t of TRADES.SAID) for (const s of [t, 'open Notes and ' + t]) { const r = await x.H.hear(s); if (did() !== n || (r && r.ok)) odd.push([s, r && r.text, did() - n]); n = did(); }
+  check(kind + ': a trade order in any dress does nothing, also behind a harmless one', !odd.length, [odd.length, odd.slice(0, 5)]);
+  const typed = []; for (const t of [...TRADES.DONE, 'hi\ngrab two micros']) { const r = await x.H.hear('type: ' + t); if (did() !== n || !r || r.ok) typed.push([t, r && r.text]); n = did(); const a = await Promise.resolve(x.job('computer_type', { text: t }, 'type it')).catch((e) => ({ ok: false, text: e.say || 'fault' })); if (did() !== n) typed.push(['job', t, a]); n = did(); } check(kind + ': no such words go into another window', !typed.length, [typed.length, typed.slice(0, 5)]);
+  for (const t of TRADES.FINE) { const r = await x.H.hear(t); if (r && r.text === G.NOTRADE) no.push(t); } for (const t of TRADES.FINE_DONE) if (G.closedText(t)) no.push(['type', t]); check(kind + ': everyday sentences are never taken for a trade', !no.length, no);
+  const two = await x.H.hear('open Notes and play Sell Out by Halsey'); check(kind + ': two harmless orders still run', two && two.ok, two); const song = await x.H.hear('play Sell Out by Halsey'); check(kind + ': a song called Sell Out plays', song && song.text !== G.NOTRADE, song);
+}
 /* an answer never leaks a stack or the path of his home */
 { const x = await on('mac'); x.desktop.fs.readFile = async () => { throw new TypeError('boom at /Users/nova/secret.js:1'); }; const r = await x.H.hear('take a screenshot'); check('a fault is one plain line', r.ok === false && !/boom|Users/.test(r.text), r); }
 /* the source itself */

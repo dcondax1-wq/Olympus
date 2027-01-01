@@ -1,12 +1,12 @@
 // The same hands on his Windows PC: his sentences, the fixed PowerShell texts, a pretend PC. With PowerShell on this machine (PWSH=/path/to/pwsh) every text also goes
 // through PowerShell's own parser and the harmless ones really run.   node tests/test_p0101_apphands_win.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
-import { computer, CALLS, check, done, memory, neighbour } from './test_p0101_apphands_kit.mjs';
+import { computer, CALLS, SAFETY, check, done, memory, neighbour } from './test_p0101_apphands_kit.mjs';
 import { createHands } from '../tools/jarvis_deep/hands/index.js';
 import { PS } from '../tools/jarvis_deep/hands/win.js';
 import { b64 } from '../tools/jarvis_deep/hands/run.js';
 const L = neighbour('tools/web_public/jarvis/hands.js'), mk = L ? (await import(L)).createHands : null, now = () => new Date(2027, 0, 1, 13, 15).getTime();
-async function pc(o = {}) { const c = computer({ kind: 'win', PS, ...o }); const H = await createHands({ desktop: c.desktop, doc: c.doc, ui: c.ui, storage: o.storage || memory(), calls: CALLS || {}, pause: 0, stats: false, now, every: 1e6, hands: mk ? mk() : null }); await H.started; return { ...c, H, hear: (t) => H.hear(t) }; }
+async function pc(o = {}) { const c = computer({ kind: 'win', PS, ...o }); const H = await createHands({ desktop: c.desktop, doc: c.doc, ui: c.ui, storage: o.storage || memory(), calls: CALLS || {}, safety: SAFETY, pause: 0, stats: false, now, every: 1e6, hands: mk ? mk() : null }); await H.started; return { ...c, H, hear: (t) => H.hear(t) }; }
 let p = await pc(), r;
 r = await p.hear('open spotify'); check('open an app by its id', p.log.opened.at(-1) === 'Spotify!App', [r, p.log.opened]);
 r = await p.hear('open my videos folder'); check('a folder', p.log.opened.at(-1) === 'C:\\Users\\nova\\Videos', p.log.opened);
