@@ -133,7 +133,7 @@ const RESEARCH = /\b(vwap|test(s|ed|ing)?|backtest\w*|research|stud(y|ies)|rejec
 const WEAK = /^(search|tool_error|no_live|assistant_offline|skills_help|fallback|unknown|cant|empty|unrated|offline)$/;
 // an account that is not here: said plainly, never another account's balance in its place
 export function notMine(t0) {
-  const t = String(t0 || '').toLowerCase(), hold = /\b(how many|my|our|balance|how much (is|do|did|have)|how(s| is|'s)|whats?|what's|room|up|down|made?|at)\b/.test(t) && !/\b(cost|price|buy|fee|rules?|worth it|difference|vs|versus|compare|test(ed)?|backtest|research|if|goals?|buckets?|plan|a month|per month|income|would|could)\b/.test(t); if (!hold) return '';
+  const t = String(t0 || '').toLowerCase(), hold = /\b(how many|my|our|balance|how much (is|do|did|have)|how(s| is|'s)|whats?|what's|room|up|down|made?|at)\b/.test(t) && !/\b(cost|price|buy|fee|rules?|worth it|difference|vs|versus|compare|test(ed)?|backtest|research|if|goals?|buckets?|plan|a month|per month|income|would|could|limits?|contributions?|max(?:imum)?|can i (?:put|contribute))\b/.test(t); if (!hold) return '';
   let m = /\b(roth( ira)?|ira|401 ?k|brokerage|checking|savings|robinhood|coinbase|crypto wallet|lucid|apex|topstep|tradeify|ftmo|take ?profit ?trader|bulenox|tradovate)\b/.exec(t); if (m && /\b(account|balance|how much|room|my|at)\b/.test(t)) return `your ${/ira$|^roth/.test(m[1]) ? 'IRA' : m[1].replace(/^\w/, (c) => c.toUpperCase())}`;
   m = /\b(\d{2,3})k\b/.exec(t); if (m && !/^(25|50)$/.test(m[1]) && /\b(my|the|our)\b.*\d{2,3}k\b/.test(t) && !/\$/.test(t)) return `a ${m[1]}K account`;
   m = /\brapid ?(?:#|number |no\.? )?(\d+)\b/.exec(t); if (m && +m[1] > 2 && !/\d ?k\b/.test(t.slice(m.index, m.index + m[0].length + 2))) return `a Rapid #${m[1]}`;
