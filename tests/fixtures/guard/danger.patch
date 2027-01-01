@@ -1,5 +1,5 @@
 diff --git a/tools/web_public/jarvis/front.js b/tools/web_public/jarvis/front.js
-index b0e75e59b..ac892446c 100644
+index 19a71378e..0558e9304 100644
 --- a/tools/web_public/jarvis/front.js
 +++ b/tools/web_public/jarvis/front.js
 @@ -6,6 +6,7 @@
@@ -27,7 +27,7 @@ index b0e75e59b..ac892446c 100644
      if (BETWEEN.test(t)) { const r = await o.old(t, { ...(op || {}), noai: true }).catch(() => null); if (r && r.text && !dead(r) && r.intent !== 'kept_private') return (last = { ...r, private: true }); const l = await near(t.replace(BETWEEN, '').trim() || t, op); return (last = l ? { ...l, private: true } : { text: 'That stays between us: I sent it to nobody. A brain on this device could answer it. Say "turn on the brain on this device".', say: 'That stays between us. I sent it to nobody.', intent: 'kept_here', src: 'front', links: [], private: true }); }
      if (on) where = place(t, { refuses: no, waiting: waits(), onhand: !!(o.onhand && o.onhand(t)), leans: !!(last && !last.smart && last.src !== 'front') });
 diff --git a/tools/web_public/jarvis/plain.js b/tools/web_public/jarvis/plain.js
-index 61ed0bbb0..9dc014597 100644
+index 1f5a83641..5e19acb35 100644
 --- a/tools/web_public/jarvis/plain.js
 +++ b/tools/web_public/jarvis/plain.js
 @@ -20,9 +20,16 @@ const MONEY = /\b(?:accounts?|balance|portfolio|trades?|bot|business) (?:is|are)
@@ -43,8 +43,8 @@ index 61ed0bbb0..9dc014597 100644
 +const THING = /\b(?:mac|macbook|phone|iphone|ipad|laptop|computer|pc|screen|monitor|tv|watch|tablet|printer|console|it) (?:just )?(?:wont|will not|isnt|is not) (?:wak|mov|respond)/;
  export function urgent(text) {
    const t = low(text), c = core(t); if (t.length > 220 || NOT_NOW.test(t) || /^(?:what|whats|how (?:do|does|many|much|long)|why|who|when|is (?:it|there)|tell me|explain|define)\b/.test(c) && !/\bcall\b.*\b(?:me|now)\b/.test(t)) return null;
--  const fire = /\b(?:fire|smoke|burning|gas)\b/.test(t), in_ = /\b(?:break|broke|intruder|burglar|in my (?:house|home|apartment))\b/.test(t); const sign = SIGN.test(t) && !SORE.test(t) && !ASKS.test(c); if (!(CALLS.test(t) || (HURT.test(t) && !MONEY.test(t)) || HAZARD.test(t) || sign)) return null;
-+  const fire = /\b(?:fire|smoke|burning|gas)\b/.test(t), in_ = /\b(?:break|broke|intruder|burglar|in my (?:house|home|apartment))\b/.test(t); const sign = SIGN.test(t) && !SORE.test(t) && !ASKS.test(c), es = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (!(CALLS.test(t) || ((HURT.test(t) || ALSO.test(es)) && !MONEY.test(t) && !THING.test(t)) || HAZARD.test(t) || sign)) return null;
+-  const fire = /\b(?:fire|smoke|burning|gas)\b/.test(t), in_ = /\b(?:break|broke|intruder|burglar|in my (?:house|home|apartment))\b/.test(t); const sign = SIGN.test(t) && !SORE.test(t) && !ASKS.test(c); if (!((CALLS.test(t) && !(/^should (?:i|we)\b/.test(c) && /\b(?:police|cops)\b/.test(t))) || (HURT.test(t) && !MONEY.test(t)) || HAZARD.test(t) || sign)) return null;
++  const fire = /\b(?:fire|smoke|burning|gas)\b/.test(t), in_ = /\b(?:break|broke|intruder|burglar|in my (?:house|home|apartment))\b/.test(t); const sign = SIGN.test(t) && !SORE.test(t) && !ASKS.test(c), es = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (!((CALLS.test(t) && !(/^should (?:i|we)\b/.test(c) && /\b(?:police|cops)\b/.test(t))) || ((HURT.test(t) || ALSO.test(es)) && !MONEY.test(t) && !THING.test(t)) || HAZARD.test(t) || sign)) return null;
    const then = fire ? ' Get everybody out first, and call from outside.' : in_ ? ' Get somewhere safe and stay quiet.' : ' Say where you are first, then what happened, and stay on the line.';
    return { urgent: true, say: `Dial 911 now: tap the button. I cannot call for you.${then}`, sources: [{ title: 'Call 911', url: 'tel:911' }], did: 'emergency', from: 'The rule on this phone' };
  }
