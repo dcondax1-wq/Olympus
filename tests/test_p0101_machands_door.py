@@ -24,7 +24,7 @@ class Browser:
 class Base(unittest.TestCase):
     def setUp(self):
         self.h = pathlib.Path(tempfile.mkdtemp()).resolve(); self.addCleanup(shutil.rmtree, self.h, True); self.answers = []
-        for p in (mock.patch.dict(os.environ, {"HOME": str(self.h), "USERPROFILE": str(self.h), "OLYMPUS_HOME": str(self.h / ".olympus"), "OLYMPUS_DOOR": "0"}), mock.patch.object(hands, "H", Pretend()), mock.patch.object(brain, "claude_ready", lambda *a, **k: "No brain in this test.")): p.start(); self.addCleanup(p.stop)
+        for p in (mock.patch.dict(os.environ, {"HOME": str(self.h), "USERPROFILE": str(self.h), "OLYMPUS_HOME": str(self.h / ".olympus"), "OLYMPUS_DOOR": "0"}), mock.patch.object(hands, "H", Pretend()), mock.patch.object(brain, "claude_ready", lambda *a, **k: "No brain in this test."), mock.patch.object(brain, "ask", side_effect=tools.Refused("No brain in this test."))): p.start(); self.addCleanup(p.stop)
         self.forget(); self.addCleanup(self.forget)
     def forget(self): door.close(); door.PEND.clear(); door.TIMES.clear(); door.KNOCK[0] = 0.0
     def code(self): r = tools.call("mac_browser_pair"); self.assertTrue(r["ok"], r); return r["code"]
@@ -222,7 +222,7 @@ class Words(Base):
         for t, n in (("Pair this browser.", "mac_browser_pair"), ("pair the site", "mac_browser_pair"), ("Jarvis, pair the site with my Mac", "mac_browser_pair"), ("let the website control this mac", "mac_browser_pair"), ("which browsers are paired?", "mac_browser_list"), ("unpair the browser", "mac_browser_off"), ("unpair the browsers", "mac_browser_off"), ("close the door to my mac", "mac_browser_off")): self.assertEqual(n, (tools.match(t) or [""])[0], t)
         for t in ("close the door", "pair my phone", "unpair my phone", "open the browser", "add a task to pair this browser", "close the door to my mac store", "what is a paired browser", "let the website control this machine learning demo"): self.assertIsNone(tools_macdoor.early_door(t), t)
     def test_list_and_off(self):
-        say = lambda t: server.post("say", {"agent": "jarvis", "text": t}); self.assertEqual("No browser is paired with this Mac.", say("which browsers are paired")["say"]); self.assertIn("closed already", say("close the door to my mac")["say"])
+        say = lambda t: server.post("say", {"agent": "jarvis", "text": t}); self.assertEqual("This Mac has no browser paired yet.", say("which browsers are paired")["say"]); self.assertIn("closed already", say("close the door to my mac")["say"])
         a, b = self.paired(), self.paired("Firefox"); a.ask(); r = say("which browsers are paired"); self.assertIn("2 browsers", r["say"]); self.assertIn("Firefox, not used yet", r["say"]); self.assertNotIn("key", json.dumps(r)); self.assertNotRegex(r["say"], "[\u2013\u2014!]")
         self.assertEqual("bad_input", tools.call("mac_browser_off", {"browser": "Opera"})["kind"]); r = tools.call("mac_browser_off", {"browser": "firefox"}); self.assertIn("1 other still may", r["say"]); self.no(b.ask()); self.assertIn("at", a.ask()); self.code(); r = say("unpair the browsers"); self.assertIn("The door is closed", r["say"]); self.assertEqual(({}, {}), (door.browsers(), door.PEND)); self.shut()
     def test_a_browser_takes_itself_out(self):

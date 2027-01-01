@@ -39,9 +39,11 @@ const T = {
   async 'a phone never asks at the door'() { const w = world({ door: async () => { throw new Error('asked'); } }); assert.ok(await w.M.hear('volume 40 on my mac')); assert.equal(w.log.length, 1); assert.equal(await w.M.hear('pair this browser'), null); },
   async 'a question of the Mac does not swallow an order, and his own words go over whole'() {
     const WHEN = { ok: false, kind: 'which', want: 'text', say: 'When is Dentist?', choices: [] }, WORDS = { ...WHEN, want: 'words', say: 'What should it say to Mom?' }; let w = world({ say: () => WHEN, can: (s) => (/calendar/.test(s) ? 'mac_event' : /balance/.test(s) ? 'money_now' : '') });
-    for (const s of ["what's my balance", 'show me my tasks', 'did the bot trade', 'my balance']) { await w.M.hear('add dentist to apple calendar on my mac'); const n = w.log.length; await w.M.hear(s); assert.equal(w.log.length, n, s); }
+    for (const s of ["what's my balance", 'show me my tasks', 'did the bot trade', 'my balance', 'good morning', 'hang up']) { await w.M.hear('add dentist to apple calendar on my mac'); const n = w.log.length; await w.M.hear(s); assert.equal(w.log.length, n, s); }
     await w.M.hear('add dentist to apple calendar on my mac'); await w.M.hear('tomorrow at 3pm'); assert.match(w.log.at(-1)[1], /^tomorrow at 3pm/);
-    w = world({ phone: false, say: () => WORDS, can: () => 'mac_reach' }); await w.M.hear('text mom on my mac'); await w.M.hear('are you home'); assert.match(w.log.at(-1)[1], /^are you home/);
+    w = world({ phone: false, say: () => WORDS, can: () => 'mac_reach' }); await w.M.hear('text mom on my mac'); await w.M.hear('are you home?'); assert.equal(w.log.at(-1)[1], 'are you home?');
+    w = world({ say: () => WORDS, can: () => 'mac_reach' }); await w.M.hear('text mom on my mac'); await w.M.hear('The photos are on my Mac, are you home?'); assert.equal(w.log.at(-1)[1], 'The photos are on my Mac, are you home?', 'his words, and nothing behind them');
+   
     w = world({ phone: false, can: () => 'mac_reach' }); await w.M.hear('text mom the photos are on my mac'); assert.equal(w.log.at(-1)[1], 'text mom the photos are on my mac');
   },
   async 'without a Mac nothing is sent and he hears why'() { const w = world({ paired: false }); assert.match((await w.M.hear('volume 40 on my mac')).text, /pair my phone/); assert.deepEqual(w.log, []); },
