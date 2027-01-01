@@ -1,4 +1,4 @@
-// EVERY APP HE CAN SAY (team PHONE, 2027-01-01): three files of data, one list. What each link may do and where it is proven: docs/PHONE.md.
+// EVERY APP HE CAN SAY (team PHONE, 2027-01-01): three files of data, one list. What each link may do and where it is proven: apps60/PHONE.md.
 import { APPS as media } from './apps-media.js';
 import { APPS as go } from './apps-go.js';
 import { APPS as work } from './apps-work.js';

@@ -1,4 +1,4 @@
-// OPENING THE APP FROM A WEB PAGE ON AN iPHONE (team PHONE, 2027-01-01). What iOS really does, with sources: docs/PHONE.md.
+// OPENING THE APP FROM A WEB PAGE ON AN iPHONE (team PHONE, 2027-01-01). What iOS really does, with sources: apps60/PHONE.md.
 //   A fresh tap + the maker's https link = the app opens, no question asked; without the app the same link is the web page. That is the first choice.
 //   A custom address (spotify:, photos-redirect:) = iOS asks "Open in ...?" first. No tap behind it (he talked): a page cannot open an app, so a real button stands there, as big as his thumb.
 //   Nobody tells the page whether it worked. It sees one thing: the page goes out of sight. That is kept per app, so the better way is taken next time.
