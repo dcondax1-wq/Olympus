@@ -5,7 +5,7 @@ Discord has no official way to start a call for software, and software that logs
 when the name over the chat is the one he said. Not sure = one question. Nothing is typed into a chat.
 early_hands(sentence) says which job a sentence means. "... on my Mac" works behind every Mac job; on the phone it goes over as mac_do."""
 import datetime as dt, functools, html, json, pathlib, re, threading, time, urllib.parse
-from . import context, store, tools, tools_desk as desk, tools_mac, tools_macjobs as J, when
+from . import brain, context, planner, store, tools, tools_desk as desk, tools_mac, tools_macjobs as J, when
 from .mac import hands
 from .tools import Refused, call, tool
 
@@ -253,6 +253,33 @@ def mac_do(ctx, text):
     if r["ok"] or r.get("approval"): return {**r, "did": m[0]}
     raise Refused(r["say"], r["kind"], **{**{k: v for k, v in r.items() if k not in ("ok", "say", "kind")}, **({"ask": did} if r["kind"] == "which" else {})})
 
+@tool("mac_then", "Two to four Mac jobs out of one sentence of his, one after the other", M, "write", {"parts": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 4}}, ready=hands.ready, need=["parts"])
+def mac_then(ctx, parts):
+    """"call Nova_7 on discord and mute the music": his own words, so no plan is made of it. The first thing that does not work, or that needs his yes, ends it, and he hears what is left"""
+    mine(ctx); said, hits = [], [(p, tools.match(p, True)) for p in parts]
+    if len(hits) < 2 or not all(fits(p, h) for p, h in hits): raise Refused("I have no job for all of that on the Mac. Say one thing at a time.", "bad_input")
+    for i, (p, (n, a)) in enumerate(hits):
+        r = call(n, a, ctx["agent"]); left = f" Then say: {'; '.join(parts[i + 1:])}." if parts[i + 1:] else ""
+        if not r["ok"] and not r.get("approval"): raise Refused(" ".join([r["say"] + left, *said]), r["kind"], **{**{k: v for k, v in r.items() if k not in ("ok", "say", "kind")}, **({"ask": {"tool": n, "args": a}} if r["kind"] == "which" else {})})
+        said.append(r["say"])
+        if r.get("approval"): return {**r, "say": " ".join([said[-1] + left, *said[:-1]])}
+    return {"say": " ".join(said)}
+def fits(p, hit): return bool(hit) and hit[0] not in ("mac_do", "mac_then", "remember", "recall") and tools.TOOLS[hit[0]]["group"] == M and not tools.half(p, hit[0]) and not brain.trade(p)
+CUT, THING = re.compile(r",? and then |,? then |; ?|, (?:and )?| and ", re.I), re.compile(r"\b(?:it|that|them|this|these|those)\b", re.I)
+def several(t):
+    """the parts of a sentence that is two to four Mac jobs, or None. "find the lease and open it" needs what the first one found: that stays a plan"""
+    def cut(p):
+        for m in CUT.finditer(p):
+            a, b = p[:m.start()].strip(" ,."), p[m.end():].strip(" ,.")
+            if a and b and fits(a, tools.match(a, True)) and (L := cut(b)): return [a, *L]
+        return [p] if fits(p, tools.match(p, True)) else None
+    if getattr(_in, "cut", False) or len(t) > 300 or not CUT.search(t): return None
+    _in.cut = True
+    try: L = cut(t); return L if L and 1 < len(L) < 5 and not any(THING.search(p) and not re.match(r"(?:turn|mute|pause|stop|make|crank) ", p, re.I) for p in L[1:]) else None
+    finally: _in.cut = False
+planner.WHOLE |= {"mac_then", "mac_shot", "mac_do"}                    # they take the whole sentence; the planner does not cut it at "and"
+planner.NEVER |= set("mac_discord mac_hangup mac_discord_press mac_discord_key mac_reach mac_note mac_remind mac_event mac_search mac_tab mac_copy mac_clip mac_shot mac_apps mac_app mac_dark mac_do mac_then mac_allow mac_update mac_update_auto mac_browser_pair mac_browser_off".split())          # no AI puts these into a plan; they would refuse there anyway
+
 
 # ------------------------------------------------------------------ which job a sentence means
 ON = re.compile(rf"[ ,]*\b(?:(?:on|from|with|using|of) (?:my|the|this) {J.MACW})\b", re.I); WHO = r"(?P<who>(?:my |the )?[\w@+.'&!*~-]+(?: [\w.'&!*~-]+){0,3}?)"; SAID = r"(?:,|:| that| saying(?: that)?| to say| and (?:say|tell \w+)(?: that)?)?"
@@ -262,6 +289,7 @@ SAYS = [(re.compile(rf"^(?:{p})$", re.I), t, a, named) for p, t, a, named in (
     (rf"(?:(?:voice |video )?call|ring|dial|phone|buzz|hit up)(?: up)? {WHO}(?: back)? (?:on|over|through|via|using|in) discord|discord (?:call|ring) (?:with )?(?P<who2>.+)|start a (?:discord )?call with (?P<who3>.+?) on discord|give (?P<who4>.+?) a (?:quick )?(?:call|ring) (?:on|over) discord", "mac_discord", {"do": "call"}, False),
     (rf"(?:message|text|write|dm|tell|send)(?: a (?:message|dm) to)? {WHO} (?:on|over|in) discord{SAID} (?P<text>.+)|(?:send|write) (?:a )?(?:discord (?:message|dm)|dm) to (?P<who2>[\w@.'-]+(?: [A-Z0-9][\w.'-]*)?){SAID} (?P<text2>.+)", "mac_discord", {"do": "message"}, False),
     (r"(?:open|show|go to|pull up)(?: me)? (?:the |my )?(?:chat|dms?|conversation|messages) (?:with|from|of) (?P<who>.+?) (?:on|in) discord|(?:open|show)(?: me)? (?P<who2>.+?)(?:'s)? (?:on|in) discord", "mac_discord", {"do": "open"}, False),
+    (r"(?:mute|silence|cut|kill) (?:the |my )?(?:music|song|spotify)", "music_pause", {}, False),                    # never the whole Mac: a call may be on
     (r"(?:from now on )?(?:press (?:discord(?:'s)? )?call for me(?: (?:in|on) discord)?|(?P<press>(?:only|just)) open the (?:discord )?chat)", "mac_discord_press", {}, False),
     (r"(?:mute|unmute) (?:me|myself|my mic(?:rophone)?)(?: (?:on|in) discord)?|discord (?:mute|unmute)", "mac_discord", {"do": "mute"}, False), (r"(?:deafen|undeafen)(?: me)?(?: (?:on|in) discord)?", "mac_discord", {"do": "deafen"}, False),
     (r"(?:answer|pick up|accept|take) (?:the |my |that )?(?:discord )?(?:call|discord)(?: (?:on|in) discord)?", "mac_discord", {"do": "answer"}, False), (r"(?:decline|reject|ignore) (?:the |that )?(?:discord )?call(?: (?:on|in) discord)?", "mac_discord", {"do": "decline"}, False),
@@ -337,6 +365,7 @@ def early_hands(text):
             if not x and one.lower() in J.SITES and not ALSO.fullmatch(one) and one.lower() not in tools_mac.ROOMS: return "mac_site", {"site": one}
             L = [re.sub(r"^(?:the|my|open) ", "", x.strip(), flags=re.I) for x in re.split(r",\s*(?:and )?|\s+and\s+", m["a"]) if x.strip()]
             if len(L) > 1 and all(map(has, L)): return "mac_apps", {"apps": L}
+    if here and (L := several(t)): return "mac_then", {"parts": L}
     if named and not J.early_mac(raw):                                                                                       # "pause the music on my Mac", "volume 40 on this computer"
         _in.busy = True
         try: m = tools.match(t)
