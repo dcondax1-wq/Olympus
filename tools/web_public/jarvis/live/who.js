@@ -82,5 +82,6 @@ export function wordsFor(o) {
 /** how he opens: he speaks first only when something matters (`one` = a line from the public files, checked by the page) or the very first time they talk, so he hears that it works. '' = he listens */
 export function opening(o) {
   const c = clock(o.now); if (o.back || !(o.one || o.first)) return '';
+  if (o.said) return o.one ? `He just opened the line and you have said "${o.said}" already, so no greeting now. Say this one thing in your own words, exactly as true as it stands: "${o.one}". One short sentence.` : '';
   return `He just opened the line. Greet him in a few words that fit ${c.part}, then ${o.one ? `say this one thing in your own words, exactly as true as it stands: "${o.one}"` : 'nothing more: he will talk'}. One or two short sentences, no question like "how can I help".`;
 }

@@ -306,6 +306,8 @@ export function createLive(D) {
     restore(x) { if (state !== 'off' || thread.length || !x) return false; arr(x.thread).slice(-24).forEach((y) => { if (y && y.text) remember(y.who === 'you' ? 'you' : 'jarvis', y.text); }); handle = typeof x.handle === 'string' ? x.handle : ''; return thread.length > 0; },
     stop: (why) => end(why || 'stop', ''), audio, frame, type, note, mute, guard,
     /** another job for the same talk (translate, practice, back): a new session that knows what was said */
+    /** his first word, at once: a short line that is kept on this device, while the line to Google still opens. -> was it said */
+    opener(text, pcm) { if (state === 'off' || !text || !pcm || me || busy || E.on || quiet || playing()) return false; filled = text; fillAt = soundAt = D.now(); D.player.play(pcm.slice()); emit('filler', { text }); return true; },
     async turn(m, greet) { if (state === 'off') return { ok: false }; mode = m; stopSound(); closeYou(); closeMe(true); you = null; const r = await connect(true); if (!r.ok) { if (r.why !== 'stopped') end(r.why, r.text); return r; } rest(); if (greet) note(greet, true); return r; },
     /** what he said last was about the voice itself: the answer to it is not "the last answer". gag = the page does it, Google's own answer to it is not played */
     aside(gag) { const y = saidOf || you; if (!y) return; if (y.addAt) for (const x of tape) if (x.you === y && x.at < y.addAt) x.you = { at: y.at };          // a question and "louder" right behind it came as one: the answer to the question stays the last answer
