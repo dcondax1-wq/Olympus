@@ -59,4 +59,8 @@ function world(o = {}) {
   for (const q of ['who wrote this', 'who wrote the note about the roof', 'any news on the cpi', 'any news today', 'any news on my invoice', 'news about my client', 'things to do in the morning', 'things to do today', 'how tall is dave', 'who sings that', 'add who wrote 1984 to my list', 'how many jobs are there', 'any news from my landlord']) ok(!w.sure(q), q); }
 // 16. a score is also a picture (HOLO's `game`)
 { const { w } = world(); const v = (await w.hear('did the blazers win', {})).visual; is(v.kind, 'game'); is(v.data.home.name, 'Trail Blazers'); is(v.data.home.score, 132); is(v.data.away.score, 118); is(v.data.state, 'Final'); const x = (await w.hear('when do the blazers play next', {})).visual; ok(x && x.data.home.score === undefined && !x.data.state && /^\w{3} \w{3} \d+$/.test(x.data.when), JSON.stringify(x)); }
+// 17. who won: the winner out of the words of the final's own page, and no other cup when it does not say
+{ const cup = (extract) => create({ OS: { get: async () => ({ items: [] }) }, now: () => NOW, fetch: async () => J({ query: { pages: [{ title: '2026 FIFA World Cup final', index: 1, description: '', pageprops: {}, extract }] } }) });
+  const r = await cup("The final was played on July 19, 2026. En route to the final, Testland finished first, before defeating Otherland in the round of 32. In extra time a goal came to secure a 1–0 victory for Testland. With a few minutes left, nothing changed.").hear('who won the last world cup', {}); ok(/^Testland, in 2026\./.test(r.text), r.text);
+  const z = await cup('The final was played in the evening.').hear('who won the last world cup', {}); is(z.found, false); ok(/no clear winner/.test(z.text)); }
 console.log(`WORLD: ${n} checks green`);
