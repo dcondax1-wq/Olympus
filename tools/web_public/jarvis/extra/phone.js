@@ -1,6 +1,7 @@
 // PHONE: the apps on his iPhone. Rules: ./index.js. Big part: ../apps60/phone.js (loaded after the page is up, on a phone only). Siri's door: ../apps60/siri.js. Facts and sources: apps60/PHONE.md.
 //   "open Spotify", "put on some Drake", "take me to the gym", "Uber home", "search TikTok for ...", "my liked songs", "use Waze for directions", "open the Hevy app"
 // An iPhone lets a page open an app only inside his own tap. So what he sends with his finger is read before anything else, in the tap itself; what he says out loud gets one big button.
+import { later } from '../later.js';
 const iphone = (w) => { const n = w.navigator || {}; return /iPad|iPhone|iPod|Android/.test(n.userAgent || '') || (/Macintosh/.test(n.userAgent || '') && (n.maxTouchPoints || 0) > 1); };
 const box = (w) => { try { return w.localStorage; } catch (e) { return undefined; } };
 /** the page has one phone part: act.js starts it before the engine is awake, the teams' list takes the same one */
@@ -23,7 +24,8 @@ export function create(o = {}) {
     }, true);
     win.addEventListener('jarvis:ask', () => { if (P.go.hide) P.go.hide(); });
   }
-  if (on && win && !o.still) { const soon = () => (win.requestIdleCallback ? win.requestIdleCallback(() => load(), { timeout: 1500 }) : win.setTimeout(load, 700)); if (win.document.readyState === 'complete') soon(); else win.addEventListener('load', soon, { once: true });
+  if (on && win && !o.still) { const soon = () => (win.requestIdleCallback ? win.requestIdleCallback(() => load(), { timeout: 1500 }) : win.setTimeout(load, 700)); if (desk) { const q = win.document.getElementById('q'), typed = () => load(); if (q) { q.addEventListener('focus', typed, { once: true }); q.addEventListener('input', typed, { once: true }); if (win.document.activeElement === q) soon(); } later(load); }          // a computer: the 14 files come when he is in the field (long before he presses Enter), or when the page is quiet
+    else if (win.document.readyState === 'complete') soon(); else win.addEventListener('load', soon, { once: true });
     if (here && /^#(?:k=[\w-]{6,40}&)?say=/.test(win.location.hash)) import('../apps60/siri.js').then((m) => m.open({ win, storage: box(win) })).catch(() => {}); }
   const hear = async (text, op) => { if (!on || (op && op.images && op.images.length)) return null; const S = win && win.JARVIS_SMART; if (S && S.refuses && S.refuses(text)) return null; const X = P || (await load()); if (!X || (desk && handy() && !X.pressed(text))) return null; hands(); return X.hear(text, op && op.exact ? { dry: true } : undefined); };
   /** "google ...", "look up ...": with a key the AI looks it up and answers; without one, or when it is silent, the page opens here */
