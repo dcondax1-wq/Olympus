@@ -17,8 +17,8 @@ const PRE = 'jarvis.hands.';
 const memory = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
 const box = () => { try { const s = globalThis.localStorage; s.getItem('x'); return s; } catch (e) { return memory(); } };
 /* CALLS' book and steps and BRAIN's list of tools, where face/build.py puts the site's files (beside this folder's parent); a copy without them still runs */
-const callsParts = () => Promise.all([import('../../jarvis/calls/index.js'), import('../../jarvis/calls/steps.json')]).then(([mod, x]) => ({ mod, steps: x.default || x })).catch(() => null);
-const handsList = () => (globalThis.JHANDS ? Promise.resolve(globalThis.JHANDS) : import('../../jarvis/hands.js').then(() => globalThis.JHANDS).catch(() => null));
+const callsParts = async () => { const mod = await import('../../jarvis/calls/index.js').catch(() => null), x = await import('../../jarvis/calls/steps.json').catch(() => null); return mod && x ? { mod, steps: x.default || x } : null; };
+const handsList = () => (globalThis.JHANDS ? Promise.resolve(globalThis.JHANDS) : import('../../jarvis/hands.js').catch(() => null).then(() => globalThis.JHANDS || null));
 export const HELP = [['open Spotify', 'any app, folder or page'], ['call Nova on Discord', 'rings in Discord; FaceTime and phone on the Mac'], ['play Drake', 'pause, next, volume 30, what is playing'], ['look at my screen', 'I see it and answer'], ['find the file budget', 'then "open 1"'], ['note: milk and eggs', 'in Notes'], ['remind me tomorrow at 9 to call the bank', 'in Reminders'], ['put dentist on my calendar friday at 3', 'in Calendar'], ['text mom I am late', 'written and ready, you press send'], ['type: see you at five', 'into the window behind me'], ['set a timer for 10 minutes', ''], ['lock my computer', '']];
 
 export async function createHands(env) {

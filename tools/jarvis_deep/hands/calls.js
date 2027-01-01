@@ -36,20 +36,18 @@ export function createLine({ mod, steps, machine, kind, ready, allowed, storage,
     const d = (r.apps || [])[0]; if (!d || !/^call_(?:call|video|text|open)$/.test(r.intent || '')) return r; const href = String(d.href);
     try {
       if (!DOOR.test(href)) throw new Say('I do not open that kind of link.'); await ready(); if (r.copy) await machine().copy(r.copy);
-      if (kind === 'win' && /^(?:sms|facetime)/.test(href)) return { ...r, ok: false, apps: [], text: `${/^sms/.test(href) ? 'Messages' : 'FaceTime'} lives on your Mac and your iPhone, not on this PC.${r.copy ? ' Your words are on the clipboard.' : ''}`, say: '' };
-      await machine().link(href); const t = r.text.replace(/ ?Tap to open it, then (\S)/, (x, c) => ' ' + c.toUpperCase()); return { ...r, apps: [], copy: '', text: t, say: '' };
+      await machine().link(href); return { ...r, apps: [], copy: '' };
     } catch (e) { return { ...r, text: `${r.text}${e instanceof Say ? ' ' + e.say : ''}` }; }
   }
   /** CALLS' reply in the shape of the hands. Its yes-or-no question becomes two buttons; typed or spoken "yes" works as well */
   async function shape(r) {
     if (!r) return null; r = await carry(r); let text = r.text, follow = r.follow;
-    if (/^I do not (?:know how to reach|have .{1,60} yet\b)/.test(text) && two.length > 1) { text = `Which one: ${two.join(' or ')}?`; follow = two.map((n) => 'Call ' + n); } else if (trouble && !text.includes(trouble)) text += ' ' + trouble; two = []; trouble = '';
+    if (r.intent === 'call_ask' && !r.pending && two.length > 1) { text = `Which one: ${two.join(' or ')}?`; follow = two.map((n) => 'Call ' + n); } else if (trouble && !text.includes(trouble)) text += ' ' + trouble; two = []; trouble = '';
     const out = { ok: r.ok !== false, text, say: text === r.text && r.say ? r.say : text, private: true, links: (r.apps || []).map((a) => ({ href: a.href, label: a.label })), ...(follow ? { follow } : {}) };
-    if (r.pending) out.pending = { text, commit: () => hear('yes'), cancel: () => hear('no') }; return out;
+    if (r.pending) { const p = r.pending, own = typeof p.commit === 'function'; out.pending = { text, commit: own ? async () => shape(await p.commit()) : () => hear('yes'), cancel: own && p.cancel ? async () => shape(await p.cancel()) : () => hear('no') }; } return out;
   }
   async function hear(text) { trouble = ''; two = []; let t = text; const L = C.book.last(); if (L && L.way === 'discord' && now() - L.at < 14400000 && /^\W*(?:un)?mute (?:me|myself|my mic(?:rophone)?)\W*$/i.test(t)) t = 'mute me on discord'; return shape(await C.hear(t, {})); }
-  const will = { call_person: (a) => `${/^(?:yes|true|1)$/i.test(a.video || '') ? 'Video call' : 'Call'} ${a.who}${a.app ? ' on ' + a.app : ''}`, message_person: (a) => `Open a chat with ${a.who}${a.app ? ' on ' + a.app : ''}${a.text ? `, with the words "${a.text}"` : ''}. You press send` };
   /** what a model may ask for. It waits for his yes every time (CALLS: ask 'first') */
-  const maybe = (d) => (/^optional\b/i.test(d) ? d : 'optional: ' + d), tools = C.tools().map((t) => ({ ...t, args: Object.fromEntries(Object.entries(t.args || {}).map(([k, d]) => [k, k === 'who' ? d : maybe(String(d))])), team: 'apphands', ms: 120000, step: t.name === 'people_list' ? 'Looking' : 'Calling', ...(will[t.name] ? { will: will[t.name] } : { reads: true }), hear: { call_person: /\b(?:call|ring|dial|face ?time|phone)\b/i, message_person: /\b(?:text|message|imessage|dm|write to)\b/i, people_list: /\b(?:who can (?:i|you) call|call(?:ing)? list|people book)\b/i }[t.name], run: async (a) => { trouble = ''; two = []; return shape(await t.run(a)); } }));
+  const tools = C.tools().map((t) => ({ ...t, team: 'apphands', ms: 120000, run: async (a) => { trouble = ''; two = []; return shape(await t.run(a)); } }));
   return { hear, tools, book: C.book, waits: () => C.waits(), write: (a) => tools.find((t) => t.name === 'message_person').run(a) };
 }
