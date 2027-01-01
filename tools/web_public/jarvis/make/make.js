@@ -6,7 +6,7 @@
 // An AI gets in only for what read.js cannot place (mind.js), and through window.JHANDS: make_panel, change_screen, made_list.
 // Tests: node tests/test_p0101_make_read.mjs, node tests/test_p0101_make_page.cjs
 import { read, spoken, bare, stepsOf, many, find, title } from './read.js';
-import { check, checkCommand, line, plainWhen, COLOURS } from './spec.js';
+import { check, checkCommand, line, plainWhen, trades, HIS, COLOURS } from './spec.js';
 import { boot } from './boot.js';
 import { dayOf, zoneOf } from './when.js';
 import { wear } from './look.js';
@@ -20,7 +20,7 @@ export function createMake({ OS = {}, ask, W = globalThis, mind: mindAsk, stored
   const S = boot(W, stored), store = S.store, page = !!(W.document && W.document.createElement), here = OS.phone ? 'On this phone' : 'On this computer', J = () => W.JARVIS_SMART; let last = null, mine = false, pend = null, running = 0, rest = null, turn = 0, heardAt = null, ordered1 = null;
   const ls = { get(k) { try { return W.localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { W.localStorage.setItem(k, v); } catch (e) { /* this visit only */ } } };
   const reply = (text, x = {}) => ({ text, say: text, links: [], intent: 'make', src: 'make', from: here, private: true, ...x }), vary = (...L) => L[turn++ % L.length];
-  const refuses = (t) => { try { return TRADE.test(t) || !!(J() && J().refuses && J().refuses(t)); } catch (e) { return TRADE.test(t); } }, no = () => reply(vary('Not on a button either. Trades, sizes and money stay in your own hands.', 'That one stays with you. I build nothing that trades or pays.'), { intent: 'refused' });
+  const asking = /^(?:what|how|when|who|where|which|why|is|are|do|does|did|tell me|show|open|read)\b/i, refuses = (t) => { try { return TRADE.test(t) || !asking.test(t) && trades([t]) || !!(J() && J().refuses && J().refuses(t)); } catch (e) { return TRADE.test(t); } }, no = () => reply(vary('Not on a button either. Trades, sizes and money stay in your own hands.', 'That one stays with you. I build nothing that trades or pays.'), { intent: 'refused' });
   const state = () => ({ doc: store.doc(), last, mine, rooms: W.OLY_ROOMS || null });
   const { feeds, show, screen } = S, parts = () => import('./draw.js');
 
@@ -46,7 +46,7 @@ export function createMake({ OS = {}, ask, W = globalThis, mind: mindAsk, stored
   // ---------------------------------------------------------------- putting something up
   const named = (t) => ({ weather: t.of ? `The weather in ${t.of}` : 'The weather', news: 'This week\'s US news', stories: 'The tech stories' }[t.src]) || (t.kind === 'link' && t.links.length === 1 ? `The ${t.title} button` : t.kind === 'steps' ? `The ${t.title} button` : t.kind === 'note' ? 'Your note' : t.kind === 'clock' ? `The clock for ${t.place}` : t.kind === 'countdown' ? `The days to ${t.title}` : t.title);
   async function put(list, o = {}) {
-    const good1 = [], bad = []; for (const x of list) { const r = check(x); if (!r.ok) { bad.push(r.why); continue; } if (r.thing.kind === 'steps' && r.thing.steps.some(refuses) || r.thing.kind === 'ask' && refuses(r.thing.q)) return no(); good1.push(r.thing); }
+    const good1 = [], bad = []; for (const x of list) { const r = check(x); if (!r.ok) { if (r.why === HIS) return no(); bad.push(r.why); continue; } if (r.thing.kind === 'steps' && r.thing.steps.some(refuses) || r.thing.kind === 'ask' && refuses(r.thing.q)) return no(); good1.push(r.thing); }
     if (!good1.length) return reply(bad[0] || 'I could not read that one.', { intent: 'make_ask' });
     const d = store.doc(), twin = good1.length === 1 && d.things.find((t) => t.kind === good1[0].kind && t.title.toLowerCase() === good1[0].title.toLowerCase() && (t.of || '') === (good1[0].of || '') && !/^(?:note|steps|page)$/.test(t.kind));
     if (twin) { last = { id: twin.id, at: Date.now() }; if (!twin.on) store.change(`Put ${twin.title} back`, (x) => { x.things.find((t) => t.id === twin.id).on = true; }); show(twin.id); return reply(twin.on ? `You have ${twin.title} up there already. Tell me what to change on it.` : `${twin.title} ${is(twin.title)} back, with everything that was in it.`); }

@@ -67,7 +67,7 @@ function subject(s0, c) {
     if (!what && pre) what = pre; if (!what) return ask('steps', { kind: 'steps', ...base }, 'What should the button do?'); if (pre && !base.title && what !== pre) base.title = title(pre);
     const steps = stepsOf(what), one = steps.length === 1 ? steps[0].replace(/^(?:open|go to|launch|take me to|bring up|visit|start)(?: up)? (?:the |my )?/i, '').replace(/ (?:app|website|site|page)$/i, '') : '', d = one && (one !== steps[0] || one === pre || one.split(' ').length < 4) ? door(one) || house(steps[0], c.rooms) : null;
     if (d) return ok({ kind: 'link', ...base, title: T(d.label), links: [d] });
-    return ok({ kind: 'steps', ...base, title: T(steps[0].replace(rx(`^(?:${DO})(?: me| up)?\\b ?(?:the |my |a )?`), '') || steps[0]), steps });
+    const who = /^(call|text|message|facetime|dm|email) (?:my )?((?:(?!that\b|and\b|to\b|saying\b|about\b)\S+ ?){1,2})/i.exec(steps[0]); if (who) return ok({ kind: 'steps', ...base, title: T(`${title(who[1])} ${who[2].trim()}`), steps }); return ok({ kind: 'steps', ...base, title: T(steps[0].replace(rx(`^(?:${DO})(?: me| up)?\\b ?(?:the |my |a )?`), '') || steps[0]), steps });
   }
   // the clock of another place, and the days to something
   if ((m = /\bcount ?downs?\b\s*(?:clock |timer |panel )?(?:to|until|til|till|for|of)?\s*(.*)$/i.exec(s)) || (m = /^(?:the |how many |shows? )?(?:number of |many )?days? (?:left |there are |are left |it is )?(?:to|until|till|til|before) (.+)$/i.exec(s))) {

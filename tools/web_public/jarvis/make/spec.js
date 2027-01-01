@@ -22,6 +22,7 @@
 //   command = { id, when: 'good night', steps: [...], on, at }          said = the steps are said for him
 //   look    = { colour, name }                    colour of JARVIS himself; name = what stands at the top of the screen
 // Tests: node tests/test_p0101_make_spec.mjs
+import { orderIn } from '../safety.js';
 export const KINDS = ['counter', 'list', 'note', 'timer', 'countdown', 'clock', 'chart', 'link', 'feed', 'ask', 'calc', 'pick', 'steps', 'page'];
 export const FEEDS = ['weather', 'coin', 'rate', 'news', 'stories'];
 export const COLOURS = { violet: '#a855f7', blue: '#3b82f6', ice: '#38d4f0', teal: '#2dd4bf', green: '#4ade80', lime: '#a3e635', orange: '#fb8c3c', red: '#ff4d6d', pink: '#f472b6', white: '#e8e6f0' };
@@ -43,7 +44,7 @@ export function href(x) {
   const s = (x == null ? '' : String(x)).trim(); if (!s || s.length > 600 || /[\u0000-\u0020<>"'`\\]/.test(s) || PAY.test(s)) return '';
   if (/^https:\/\//i.test(s)) { try { const u = new URL(s); return u.username || u.password ? '' : u.href; } catch (e) { return ''; } }
   if (APP.test(s)) return s;
-  return /^(?:\.\.?\/)*[\w-][\w./-]*(?:\?[\w=&%.+-]*)?(?:#[\w-]*)?$/.test(s) && !/^[\w.+-]+:/.test(s) ? s : '';          // one of our own pages
+  return /^(?:\.\.?\/)*(?!api\b)(?:[\w-]+\/)*(?:[\w-]+\.html|[\w-]+\/)(?:\?[\w=&%.+-]*)?(?:#[\w-]*)?$/.test(s) && !/(?:^|\/)api\//.test(s) ? s : '';          // one of our own pages, never an address of the engine
 }
 const list = (x, n) => (Array.isArray(x) ? x.slice(0, n) : []);
 const bad = (why) => ({ ok: false, why });
@@ -70,10 +71,12 @@ const OWN = {
     return fields.length && out.length ? { fields, out } : 'A calculator needs at least one box and one sum.';
   },
   pick(t) { const o = list(t.options, 40).map((x) => line(x, 60)).filter(Boolean); return o.length > 1 ? { options: o, last: line(t.last, 60) } : 'I need at least two things to choose from.'; },
-  steps(t) { const s = steps(t.steps); return s.length ? { steps: s } : 'What should the button do?'; },
+  steps(t) { const s = steps(t.steps); return trades(s) ? HIS : s.length ? { steps: s } : 'What should the button do?'; },
   page(t) { const h = typeof t.html === 'string' ? t.html.trim() : ''; return h.length < 20 ? 'That page is empty.' : h.length > MAX.html ? 'That page is too big for a panel.' : { html: h, about: line(t.about, 160) }; },
 };
 /** sentences he could have said himself */
+/** nothing that touches a trade, a size, a bot or its files ever stands on a button or behind a phrase, whoever wrote it (GUARD's detector, ../safety.js) */
+export const HIS = 'Not on a button either. Trades, sizes and money stay in your own hands.', trades = (L) => L.some((x) => orderIn(x));
 export const steps = (x) => list(x, MAX.steps).map((s) => line(s, 200)).filter((s) => s.length > 1);
 
 /** anything -> { ok, thing } or { ok: false, why }: a plain sentence he can hear */
@@ -85,7 +88,7 @@ export function check(t, was) {
 }
 export const plainWhen = (s) => line(s, 60).toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 export function checkCommand(c) {
-  if (!isObj(c)) return bad('I could not read that one.'); const when = plainWhen(c.when), s = steps(c.steps); if (when.length < 2) return bad('What do you want to say for it?'); if (!s.length) return bad('What should I do when you say it?');
+  if (!isObj(c)) return bad('I could not read that one.'); const when = plainWhen(c.when), s = steps(c.steps); if (when.length < 2) return bad('What do you want to say for it?'); if (trades([...s, when])) return bad(HIS); if (!s.length) return bad('What should I do when you say it?');
   if (s.some((x) => plainWhen(x) === when)) return bad('That one would call itself. Give it another name.');
   return { ok: true, command: { id: /^c[a-z0-9]{4,20}$/.test(c.id || '') ? c.id : uid('c'), when, steps: s, on: c.on !== false, at: num(c.at, Date.now(), 0, 1e14) } };
 }
