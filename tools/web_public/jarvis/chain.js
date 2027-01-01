@@ -519,7 +519,7 @@ export function createJarvis(opts) {
     let a = null; try { a = await within(agentAsk(t, { pass: true, sendIt, mind: true, desk, web, him: me && me.block, light: !desk, coreMs: 1300, env: { said: his, before: turns.filter((x) => x.role === 'user').slice(-3).map((x) => x.text).join('\n') } }), 80e3); } finally { [also, alsoFrom, light] = was; }
     if (!a || !a.ok) return a && a.reason === 'stopped' ? norm({ text: 'Stopped.', intent: 'stopped' }, 'agent') : { why: (a && a.reason) || 'failed', error: whyDown() || (a && a.reason === 'offline' ? 'There is no signal right now' : a && a.reason === 'resting' ? 'My free AI turns for this minute are used, they are back in a moment' : str(a && a.error, 160) || 'The AI did not answer in time') };
     const r = norm(a, 'agent'); if (Array.isArray(a.queries) && a.queries[0]) r.sources = (r.sources || []).concat(seek(a.queries[0], 'More on Google'));
-    if (me && me.after && !r.pending && !r.acted) { r.text += '\n\n' + me.after; if (r.md) r.md += '\n\n' + me.after; r.after = me.after; } if (me && me.offer && !me.after) r.offer0 = me.offer;
+    if (me && me.after && !r.pending && !r.acted) { r.text += '\n\n' + me.after; if (r.md) r.md += '\n\n' + me.after; r.after = me.after; } if (me && me.offer && !r.pending && !r.acted) r.offer0 = me.offer;
     if (near1 && !r.links.length) r.links = near1.links; if (desk && near1 && !r.visual && near1.visual) r.visual = near1.visual; return keepMind(t, r);
   }
   /** the exact line of his dashboards for a question near his desk; quick or not at all */
