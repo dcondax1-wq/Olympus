@@ -25,7 +25,7 @@ Each app, its links and the maker's page: `tools/web_public/jarvis/apps60/PHONE.
 
 ## Tests
 - **Sentences never seen before, first try:** ordinary 92.5% of 120 and 91.3% of 200, slang 67.0% of 220, hard on purpose 47.8% of 160. In all: 1 wrong app and 3 openings nobody asked for in the last two exams. After fixing the causes 96.6 to 100%, but those sentences are known now, so only the first numbers say what to expect.
-- On the join d1a22da8 with my newest files: page 31 of 31, Siri 53 of 53. Links 40 of 40, extra 5 of 5, no gold 9 of 9 (its picture part skipped), old Siri tests green. BRAIN 38 and 68, CALLS 31, GUARD's calls 11: green next to mine.
+- On the joins d1a22da8 and d499a2b5d with my newest files: page 31 of 31, Siri 53 of 53. d499a2b5d as pushed has no `pocket/py/std-3e1bcec0.zip` and `rest-3e1bcec0.zip`, so no phone starts the engine there: run `python3 tools/pocket_build.py`, then `git add tools/web_public/jarvis/pocket/py`. Links 40 of 40, extra 5 of 5, no gold 9 of 9 (its picture part skipped), old Siri tests green. BRAIN 38 and 68, CALLS 31, GUARD's calls 11: green next to mine.
 - 14,595 sentences from the repo's own tests and docs: 25 open something, nearly all real app wishes, none about trading. NinjaTrader, brokers, bots and trades are never opened or run.
 - "start a Zoom" and "... on my Mac / PC" are left to CALLS and the computer teams.
 
