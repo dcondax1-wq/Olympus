@@ -10,29 +10,31 @@
  * What goes out: his voice (16 kHz), pictures (one a second at most), typed words, tool answers. Muted = nothing of his goes out at all. */
 export const MODELS = ['gemini-4-live', 'gemini-live-1'];          // both free; the second allows 20 talks a day
 export const HOST = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
-export const T = { setup: 9000, tool: 9000, settle: 700, noise: 2500, alive: 45000, park: 180000, think: 9000, frame: 1000, back: [250, 1000, 3000, 6000], hold: 6000 };
+export const T = { setup: 6000, setup2: 4000, tool: 9000, hand: 2600, signal: 120000, firm: 380, hum: { after: 5000, dip: 240, gap: 9000 }, settle: 700, noise: 2500, alive: 45000, park: 180000, think: 9000, frame: 1000, back: [250, 1000, 3000, 6000, 9000], hold: 10000 };
 
 /** what he reads and hears when it does not work: the real reason, in plain words, and what helps */
 export const WHY = {
-  no_key: 'I need your free Google key for this. It takes about a minute.',
-  key: 'Google did not accept the key. Copy it again from Google AI Studio and paste it here.',
-  fresh: 'Google does not know this key yet. A new key can take a minute to wake up. Wait a minute, then tap again.',
-  leaked: 'Google switched this key off because it was seen in public. Make a new one in Google AI Studio and paste it here.',
-  scope: 'This key is not allowed to use the live voice from this page. Make a new one in Google AI Studio and paste it here.',
-  project: 'Google wants something checked on the account behind this key. Open Google AI Studio and look there. My other voice still works.',
-  down: 'Google\'s voice service is not answering right now. My other voice still works; try again in a few minutes.',
-  quota: 'Google\'s free talks are used up for now. My other voice still works.',
-  model: 'Google does not offer the live voice on this key. My other voice still works.',
+  no_key: 'I need your free Google key for this.',
+  key: 'Google did not accept the key: copy it again from Google AI Studio and paste it here.',
+  fresh: 'Google does not know this key yet: a new key can take a minute to wake up.',
+  leaked: 'Google switched this key off because it was seen in public, so you need a new one.',
+  scope: 'This key is not allowed to use the live voice from this page, so you need a new one.',
+  project: 'Google wants something checked on the account behind this key: open Google AI Studio and look there.',
+  down: 'Google\'s voice service is not answering right now.',
+  quota: 'Google\'s free talks are used up for now.',
+  model: 'Google does not offer the live voice on this key.',
   place: 'Google does not offer the live voice where this phone is right now.',
-  offline: 'There is no signal, so I cannot talk live. I still answer from what is saved here.',
-  slow: 'Google did not answer in time. Try once more in a moment.',
-  field: 'Google did not accept how I opened the talk. That is mine to fix, not yours. My other voice still works.',
-  busy: 'Another talk with this key is still open. Close it on the other device, then tap again.',
-  mic: 'The microphone is blocked for this site. Allow it in the settings of the phone or the browser, then tap again.',
-  micbusy: 'Another app is using the microphone. End the call or close that app, then tap again.',
-  nomic: 'I do not find a microphone here. You can still type.',
-  lost: 'The line to Google dropped and did not come back. Tap to talk again.',
-  sound: 'This browser cannot play a live voice. My other voice still works.',
+  offline: 'There is no signal, so I cannot reach Google.',
+  slow: 'Google did not answer in time.',
+  field: 'Google did not accept how I opened the talk, and that is mine to fix, not yours.',
+  busy: 'Another talk with this key is still open on another device.',
+  mic: 'The microphone is blocked for this site: allow it in the settings of the phone or the browser, then tap again.',
+  micbusy: 'Another app is using the microphone: end the call or close that app, then tap again.',
+  nomic: 'I do not find a microphone here, so type to me.',
+  lost: 'The line to Google dropped and did not come back.',
+  sound: 'This browser cannot play a live voice.',
+  asked: 'The phone asked whether I may use the microphone, and nobody tapped Allow.',
+  call: 'A call or another app took the microphone.',
 };
 
 /** Google's own words, short and without anything that could be a key, a link or a project number: shown when none of the sentences above fits */
@@ -116,7 +118,7 @@ export async function dial(D, make, hooks, key, stopped = () => false) {
     let lean = false, lines = 0; const drop = new Set();
     for (let tries = 0; tries < 9; tries++) {
       if (stopped()) return { ok: false, why: 'stopped', text: '' };
-      const L = link(D, address(key), setupOf({ ...make(lean), model, lean, drop }), hooks(lean, model)), r = await L.ready; if (r.ok) { if (stopped()) { L.close(); return { ok: false, why: 'stopped', text: '' }; } return { ok: true, model, lean, drop: [...drop], L }; } if (r.reason === 'stopped') return { ok: false, why: 'stopped', text: '' };
+      const L = link(D, address(key), setupOf({ ...make(lean), model, lean, drop }), { wait: last ? T.setup2 : T.setup, ...hooks(lean, model) }), r = await L.ready; if (r.ok) { if (stopped()) { L.close(); return { ok: false, why: 'stopped', text: '' }; } return { ok: true, model, lean, drop: [...drop], L }; } if (r.reason === 'stopped') return { ok: false, why: 'stopped', text: '' };
       let c = r.reason === 'timeout' ? { why: 'slow', again: 'model' } : readClose(r.code, r.reason); c.said = r.reason === 'timeout' ? '' : quote(r.reason);
       if (c.why === 'handle') { if (make(lean).handle && !drop.has('sessionResumption')) return { ok: false, why: 'handle', text: '' }; c = { ...c, why: 'field', again: 'lean' }; }
       if (c.again === 'lean') { const n = named(r.reason).filter((k) => !drop.has(k)); if (n.length) { n.forEach((k) => drop.add(k)); continue; } if (!lean) { lean = true; continue; } if (!drop.has('voiceName')) { drop.add('voiceName'); continue; } }          // the refused part first, then every optional one, then the voice itself
@@ -126,7 +128,7 @@ export async function dial(D, make, hooks, key, stopped = () => false) {
       return { ok: false, why: c.why, text: WHY[c.why] || WHY.lost, said: c.said };
     }
   }
-  last = last || { why: 'model' }; return { ok: false, why: last.why, said: last.said || '', text: last.why === 'field' && last.said ? `Google refused to open the talk and said: "${last.said}" My other voice still works.` : WHY[last.why] || WHY.model };
+  last = last || { why: 'model' }; return { ok: false, why: last.why, said: last.said || '', text: last.why === 'field' && last.said ? `Google refused to open the talk and said: "${last.said}"` : WHY[last.why] || WHY.model };
 }
 const hooks0 = { onmessage() {}, onclose() {} };
 /** does this key really open a talk? Opens one with the very same first message as the real talk (nothing private is in it), waits for Google's yes, closes it. Nothing of his is sent */
@@ -138,17 +140,18 @@ export async function taste(D, key, { voice, lang, line }) {
   const n = parts.reduce((s, p) => s + p.length, 0); if (!n) return { ok: false, why: 'slow', text: WHY.slow }; const all = new Int16Array(n); let i = 0; for (const p of parts) { all.set(p, i); i += p.length; } return all;
 }
 
-/* ------------------------------------------------------------------ his voice in the room: loud enough, long enough. Only for the reactor and for making JARVIS quieter at once; Google decides when he really cut in */
+/* ------------------------------------------------------------------ his voice in the room: loud enough, long enough. For the reactor and for stopping JARVIS at once; Google decides whether it was really a cut.
+ * out = JARVIS is sounding: what of him comes back through the microphone is learned (leak) and only something clearly louder counts */
 export function ear() {
-  let floor = 0.004, on = 0, off = 0, talking = false;
-  return { feed(v, ms) { const up = v > Math.max(0.012, floor * 3.2); if (!talking) floor += (v - floor) * (v > floor ? 0.02 : 0.2); if (up) { on += ms; off = 0; } else { off += ms; if (off > 160) on = 0; } if (!talking && on >= 160) { talking = true; return 'start'; } if (talking && off >= 500) { talking = false; on = 0; return 'end'; } return ''; }, get on() { return talking; } };
+  let floor = 0.004, on = 0, off = 0, talking = false, leak = 0, outMs = 0, top = 0;
+  return { feed(v, ms, out) { outMs = out ? outMs + ms : 0; const up = v > Math.max(0.012, floor * 3.2, out ? leak * 1.8 : 0, out && outMs < 250 ? 0.05 : 0); if (out && !talking && !up) leak = Math.max(v, leak * 0.995); if (talking) top = Math.max(top, v); else top = 0; if (!talking && !out) floor += (v - floor) * (v > floor ? 0.02 : 0.2); if (up) { on += ms; off = 0; } else { off += ms; if (off > 160) on = 0; } if (!talking && on >= 160) { talking = true; return 'start'; } if (talking && off >= 500) { talking = false; on = 0; return 'end'; } return ''; }, get on() { return talking; }, get off() { return off; }, /** it was not him: that loud is JARVIS himself or the room */ wrong() { leak = Math.min(0.2, Math.max(leak, top * 0.8)); talking = false; on = off = 0; } };
 }
 
 /* ------------------------------------------------------------------ the talk */
 export function createLive(D) {
   let L = null, gen = 0, state = 'off', mode = 'talk', handle = '', model = '', opening = false, retry = 0, goT = 0, moving = false;
   let you = null, me = null, lastMe = '', busy = false, hush = false, quiet = false, cutAt = -1e9, voiceAt = -1e9, voiceOver = -1e9, soundAt = -1e9, firstAt = 0, ducked = 0, settleT = 0, thinkT = 0;
-  let saidOf = null, tape = [], again_ = false; let genOver = false, cutText = '', cutLeft = 0, noiseT = 0, noises = 0, noisy = false, heardAt = -1e9; let muted = false, sentAt = 0, aliveT = 0, muteAt = 0, parked = false, frameAt = -1e9, hold = [], held = 0, notes = [], E = ear(); const calls = new Map(), thread = [];
+  let saidOf = null, tape = [], again_ = false; let genOver = false, cutText = '', cutLeft = 0, noiseT = 0, noises = 0, noisy = false, heardAt = -1e9; let muted = false, sentAt = 0, aliveT = 0, firm = false, firmT = 0, humAt = -1e9, waitS = 0, muteAt = 0, parked = false, frameAt = -1e9, hold = [], held = 0, notes = [], E = ear(); const calls = new Map(), thread = [];
   const emit = (type, d) => { try { D.on(type, d || {}); } catch (e) { /* the page's own business */ } };
   const set = (s) => { if (s === state) return; state = s; D.cancel(thinkT); if (s === 'thinking') thinkT = D.later(wonder, T.think); emit('state', { state: s }); };
   const wonder = () => { if (state !== 'thinking') return; if (calls.size) { thinkT = D.later(wonder, T.think); return; } busy = false; set('listening'); };          // Google chose to say nothing: back to listening
@@ -172,7 +175,7 @@ export function createLive(D) {
     const mine = ' ' + bare(lastMe + ' ' + (me ? me.text : '')) + ' ', w = bare(t).split(' ').filter(Boolean), echo = y.over && w.length > 0 && w.every((x) => mine.includes(' ' + x + ' '));
     saidOf = y; emit('said', { text: t, echo, before: more }); saidOf = null;
   }
-  function stopSound() { again_ = false; D.player.clear(); soundAt = -1e9; if (ducked) { ducked = 0; D.player.gain(1); } }
+  function stopSound() { again_ = false; firm = false; D.cancel(firmT); D.player.clear(); soundAt = -1e9; if (ducked) { ducked = 0; D.player.gain(1); } }
 
   /* ---- what Google sends */
   function onmessage(m, g) {
@@ -212,7 +215,7 @@ export function createLive(D) {
   function call(f) {
     if (!f || !f.name) return; const id = f.id || 'c' + Math.random().toString(36).slice(2), g = gen, k = { off: false, stop: new AbortController() }; let late = false; calls.set(id, k); if (!again_) set('thinking');
     const answer = (response) => { calls.delete(id); if (k.off) return; if (late || g !== gen) { note(`The answer to your earlier ${f.name} call: ${JSON.stringify(response).slice(0, 1800)}`, true); return; } send({ toolResponse: { functionResponses: [{ id: f.id, name: f.name, response }] } }); if (!calls.size && state === 'thinking') set('thinking'); };
-    const slow = D.later(() => { if (k.off || !calls.has(id)) return; send({ toolResponse: { functionResponses: [{ id: f.id, name: f.name, response: { still_working: true, tell_him: 'It takes a moment longer. You get the answer by itself; do not guess it.' } }] } }); late = true; }, T.tool);
+    const slow = D.later(() => { if (k.off || !calls.has(id)) return; send({ toolResponse: { functionResponses: [{ id: f.id, name: f.name, response: { still_working: true, tell_him: f.name === 'hand_over' ? 'It runs. Say so in three words if you have not yet, and go on talking with him. The result comes to you by itself; do not guess it.' : 'It takes a moment longer. You get the answer by itself; do not guess it.' } }] } }); late = true; }, f.name === 'hand_over' ? T.hand : T.tool);
     Promise.resolve().then(() => D.tool(f.name, obj(f.args), { id, signal: k.stop.signal, said: you ? you.text.replace(/\s+/g, ' ').trim() : '' })).then((r) => r, () => ({ error: 'That did not work here. Say so plainly.' })).then((r) => { D.cancel(slow); answer(obj(r)); });
   }
   /** words for the model that are not his: what happened on the page. They wait until he and JARVIS are done talking */
@@ -222,12 +225,17 @@ export function createLive(D) {
   /* ---- what goes out */
   /** 16 kHz sound from the microphone, 20 to 40 ms at a time; v = how loud it was (0..1) */
   function audio(pcm, v) {
-    if (muted || state === 'off') return; const ms = pcm.length / 16, now = D.now(), turn = E.feed(v || 0, ms);
+    if (muted || state === 'off') return; const ms = pcm.length / 16, now = D.now(), turn = E.feed(v || 0, ms, playing() && !firm);
     if (turn === 'start') { voiceAt = now; if (state === 'speaking' && !quiet) { ducked = now; D.player.gain(0.22); } else if (state === 'listening') set('hearing'); }
+    if (E.on && ducked && !firm && now - ducked >= T.firm && playing() && !quiet && D.player.hold) { firm = true; D.player.hold(true); if (state === 'speaking') set('hearing'); }
+    if (turn === 'end' && firm) { D.cancel(firmT); const v = voiceAt; firmT = D.later(() => loosen(v), 1100); }
+    if (D.hum && E.on && !playing() && mode === 'talk' && !quiet && !busy && !calls.size && now - voiceAt > T.hum.after && E.off >= T.hum.dip && E.off < T.hum.dip + 120 && now - Math.max(humAt, cutAt) > T.hum.gap) { humAt = now; D.hum(); }          // a breath in a long thought: "mm-hm"
     if (turn === 'end') { voiceOver = now; if (state === 'hearing') { set('thinking'); const v = voiceAt; D.later(() => { if (state === 'thinking' && !busy && !calls.size && voiceAt === v && !(you && you.last >= v)) set('listening'); }, 2500); } } if (ducked && !E.on && now - ducked > 600) { ducked = 0; D.player.gain(1); }          // he only coughed: JARVIS goes on at his normal loudness
     if (!L || opening) { hold.push(pcm); held += ms; while (held > T.hold && hold.length > 1) held -= hold.shift().length / 16; return; }          // the first words, or a reconnect: kept a few seconds, then sent
     send({ realtimeInput: { audio: { data: toB64(pcm), mimeType: 'audio/pcm;rate=16000' } } });
   }
+  /** he made JARVIS stop and then nothing came of it (a cough, the room, JARVIS's own echo): he goes on in the middle of the word where he stopped */
+  function loosen(v) { if (!firm || state === 'off') return; if (E.on) { firmT = D.later(() => loosen(v), 500); return; } if (you && you.last >= v && !nod(you.text + ' ' + you.maybe)) { stopSound(); return; } firm = false; if (!(you && you.last >= v)) E.wrong(); ducked = 0; D.player.gain(1); D.player.hold(false); if (playing()) set('speaking'); else rest(); }
   function pour() { const l = hold; hold = []; held = 0; for (const pcm of l) send({ realtimeInput: { audio: { data: toB64(pcm), mimeType: 'audio/pcm;rate=16000' } } }); }
   function frame(b64) { const now = D.now(); if (!L || opening || now - frameAt < T.frame) return false; if (!send({ realtimeInput: { video: { data: b64, mimeType: 'image/jpeg' } } })) return false; frameAt = now; return true; }
   function type(text) { const t = String(text || '').trim(); if (!t || !L) return false; D.cancel(noiseT); stopSound(); closeMe(true); you = { text: t, maybe: '', at: D.now(), last: D.now(), done: false, over: false }; closeYou(); if (!send({ clientContent: { turns: [{ role: 'user', parts: [{ text: t }] }], turnComplete: true } })) return false; busy = true; set('thinking'); saidOf = you; emit('said', { text: t, echo: false, typed: true, before: '' }); saidOf = null; return true; }
@@ -253,17 +261,20 @@ export function createLive(D) {
   async function move() { if (!goT || moving || state === 'off') return; moving = true; D.cancel(goT); goT = 0; const r = await connect(false); moving = false; if (!r.ok && r.why !== 'stopped') again(r.why, r.text); else if (r.ok) emit('back', { silent: true }); }
   function lost(code, reason, g) { if (g !== gen || state === 'off') return; const c = readClose(code, reason); L = null; if (/^(key|fresh|leaked|scope|project|place|busy)$/.test(c.why)) { end(c.why, WHY[c.why]); return; } if (c.why === 'quota') { if (D.rest) D.rest(model, !!c.day); handle = ''; } again('lost', WHY.lost); }
   async function again(why, text) {
-    if (state === 'off') return; busy = false; closeMe(true); opening = true; const g = ++gen; if (retry >= T.back.length || /^(key|fresh|leaked|scope|project|place|busy|no_key|quota|model|field)$/.test(why)) { end(why, text); return; } if (retry) emit('line', { text: 'One moment, the line dropped.', why: 'line' });
+    if (state === 'off') return; busy = false; closeMe(true); opening = true; const g = ++gen;
+    if (D.online && !D.online()) { if (!waitS) waitS = D.now(); if (D.now() - waitS > T.signal) { end('offline', WHY.offline); return; } emit('line', { text: 'No signal. I go on when it is back.', why: 'line', wait: true }); for (let t0 = waitS; !D.online() && D.now() - t0 < T.signal;) { await new Promise((ok) => D.later(ok, 300)); if (g !== gen || state === 'off') return; } if (!D.online()) { end('offline', WHY.offline); return; } retry = 0; why = 'lost'; } waitS = 0; if (retry >= T.back.length || /^(key|fresh|leaked|scope|project|place|busy|no_key|quota|model|field)$/.test(why)) { end(why, text); return; } if (retry) emit('line', { text: 'One moment, the line dropped.', why: 'line' });
     await new Promise((ok) => D.later(ok, T.back[retry++])); if (g !== gen || state === 'off') return; const r = await connect(false); if (r.ok) { D.later(() => { if (state !== 'off') retry = 0; }, 20000); emit('back', { silent: retry < 2 }); rest(); } else if (r.why !== 'stopped') again(r.why, r.text);
   }
-  function end(why, text) { if (state === 'off') return; gen++; const old = L; L = null; if (old) old.close(); for (const k of calls.values()) { k.off = true; k.stop.abort(); } calls.clear(); [goT, settleT, thinkT, aliveT, noiseT].forEach((t) => D.cancel(t)); goT = 0; closeYou(); stopSound(); closeMe(true); hold = []; held = 0; notes = []; muted = parked = quiet = hush = opening = moving = busy = false; set('off'); emit('end', { why: why || 'stop', text: text || '' }); }
+  function end(why, text) { if (state === 'off') return; gen++; const old = L; L = null; if (old) old.close(); for (const k of calls.values()) { k.off = true; k.stop.abort(); } calls.clear(); [goT, settleT, thinkT, aliveT, noiseT, firmT].forEach((t) => D.cancel(t)); goT = 0; closeYou(); stopSound(); closeMe(true); hold = []; held = 0; notes = []; muted = parked = quiet = hush = opening = moving = busy = false; set('off'); emit('end', { why: why || 'stop', text: text || '' }); }
 
   return {
     async start(o = {}) {
       if (state !== 'off') return { ok: true }; mode = o.mode || 'talk'; quiet = genOver = noisy = false; noises = 0; cutText = ''; heardAt = -1e9; retry = 0; you = me = null; lastMe = ''; firstAt = 0; E = ear(); if (!o.goon) { handle = ''; tape = []; if (!o.keep) thread.length = 0; } state = 'opening'; emit('state', { state }); const t0 = D.now(), r = await connect(false);
       if (!r.ok) { if (r.why === 'stopped') return r; end(r.why, r.text); return r; } set(E.on || hold.length && voiceAt > t0 ? 'hearing' : 'listening'); D.cancel(aliveT); aliveT = D.later(keep, 5000);
-      if (o.greet && voiceAt < t0) note(o.greet, true); return { ok: true, model, ms: D.now() - t0 };          // he already talks: no greeting on top of him
+      const hi = (t) => { if (t && g1 === gen && state !== 'off' && voiceAt < t0 && !(you && you.at >= t0) && !me && !busy) note(t, true); }, g1 = gen; if (o.greet && o.greet.then) o.greet.then(hi, () => {}); else hi(o.greet); return { ok: true, model, ms: D.now() - t0 };          // he already talks: no greeting on top of him
     },
+    /** after a closed app: what was said before, and Google's own handle to it */
+    restore(x) { if (state !== 'off' || thread.length || !x) return false; arr(x.thread).slice(-24).forEach((y) => { if (y && y.text) remember(y.who === 'you' ? 'you' : 'jarvis', y.text); }); handle = typeof x.handle === 'string' ? x.handle : ''; return thread.length > 0; },
     stop: (why) => end(why || 'stop', ''), audio, frame, type, note, mute, guard,
     /** another job for the same talk (translate, practice, back): a new session that knows what was said */
     async turn(m, greet) { if (state === 'off') return { ok: false }; mode = m; stopSound(); closeYou(); closeMe(true); you = null; const r = await connect(true); if (!r.ok) { if (r.why !== 'stopped') end(r.why, r.text); return r; } rest(); if (greet) note(greet, true); return r; },
@@ -280,3 +291,5 @@ export function createLive(D) {
   };
 }
 export const bare = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+/** "yeah", "mm-hm", "right" while JARVIS talks: a nod, not a question */
+export const nod = (t) => /^(?:(?:yeah|yep|yes|yup|uh ?huh|mm+(?: ?hm+)?|hm+|mhm|ok|okay|right|sure|got it|i see|cool|nice|true|exactly|go on|ah|oh) ?)+$/.test(bare(t));
