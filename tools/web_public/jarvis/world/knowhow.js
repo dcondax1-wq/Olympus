@@ -349,7 +349,7 @@ const K = [
   [/diarrhea/, 'Drink, small and often, with some salt and sugar; rice, toast, bananas. Doctor: blood, fever over 102, more than two days, or a dry mouth and no urine.' + H],
   [/acne|pimples?/, 'Wash gently twice a day, benzoyl peroxide or salicylic acid, no squeezing, and give it six to eight weeks.' + H, /how|what|get rid|stop|treat/],
   [/(?:dandruff)/, 'A shampoo with zinc, ketoconazole or selenium, twice a week, left on for five minutes.' + H],
-  [/stop (?:\w+ )?(?:smoking|vaping)|quit (?:smoking|vaping|nicotine)/, 'Pick a day, throw it all out, and use patches with gum: together they double your odds. The urge lasts about five minutes. Free coach: 1-800-QUIT-NOW.' + H],
+  [/stop (?:\w+ )?(?:smoking|vaping)|quit\b (?:smoking|vaping|nicotine)/, 'Pick a day, throw it all out, and use patches with gum: together they double your odds. The urge lasts about five minutes. Free coach: 1-800-QUIT-NOW.' + H],
   [/stop (?:\w+ )?snoring/, 'Sleep on your side, no alcohol before bed, clear the nose, lose some weight if you can. Gasping or tired all day: ask for a sleep test.' + H, /how|stop/],
   // ------------------------------------------------ small kitchen and everyday measures
   [/how many (?:tablespoons|tbsp) .*(?:quarter|1\/4) cup/, 'Four.'], [/how many (?:tablespoons|tbsp) .*(?:half|1\/2) (?:a )?cup/, 'Eight.'], [/how many (?:tablespoons|tbsp) .*(?:third|1\/3) (?:of a )?cup/, 'Five and a third: five tablespoons and one teaspoon.'], [/how many (?:tablespoons|tbsp) .*stick/, 'Eight tablespoons in a stick of butter, half a cup.'],
@@ -385,9 +385,12 @@ const SAME = { thanks: 'thank you', hi: 'hello', bye: 'goodbye', mandarin: 'chin
 /** "how do you say thank you in japanese" */
 function phrase(q) { const m = /^(?:how (?:do|would|can) (?:you|i) say|what is|whats|say|translate) (.+?) (?:in|to|into) (spanish|french|german|italian|portug[u]?ese|japanese|chinese|mandarin|korean|russian|arabic)$/.exec(q); if (!m) return null; const P = PHRASE[SAME[m[1]] || m[1]], i = TONGUE.indexOf(SAME[m[2]] || m[2]); return P && i >= 0 ? `${P.split('|')[i].replace(/[.?]$/, (c) => c)}${/[?]$/.test(P.split('|')[i]) ? '' : '.'}` : null; }
 /** the answer out of the pack, or null. d = today */
+/** a hit starts where a word starts: "quit" is not in "ubiquitous" */
+const at = (rx, q) => { const g = new RegExp(rx.source, 'g'); let m; while ((m = g.exec(q))) { if (!m.index || !/[a-z0-9à-ÿ]/.test(q[m.index - 1]) || !/^[a-z0-9]/.test(q.slice(m.index))) return true; g.lastIndex = m.index + 1; } return false; };
 export function knowhow(text, d = new Date()) {
   const q = bare(text); if (!q || q.length > 160) return null; const ph = phrase(q); if (ph) return { text: ph, kind: 'plain' }; if (MINE.test(q) || /\bjust the\b|\bis that\b|\bif i go\b/.test(q) || ORDERS.test(q) || !ASKS.test(q)) return null;
-  for (let i = 0; i < K.length; i++) { const [rx, a, also] = K[i]; if (rx.test(q) && (!also || also.test(q))) return { text: typeof a === 'function' ? a(d) : a, n: i, kind: String(a).includes(H) ? 'health' : String(a).includes(L) ? 'law' : 'plain' }; }
+  const word = /^(?:what does [a-z'-]+ mean|define [a-z'-]+|(?:what is the )?(?:meaning|definition) of [a-z'-]+)$/.test(q);          // a word asked for its meaning goes to the dictionary
+  for (let i = 0; i < K.length; i++) { const [rx, a, also] = K[i]; if (word && !/mean|stand/.test(rx.source)) continue; if (at(rx, q) && (!also || at(also, q))) return { text: typeof a === 'function' ? a(d) : a, n: i, kind: String(a).includes(H) ? 'health' : String(a).includes(L) ? 'law' : 'plain' }; }
   return null;
 }
 export const COUNT = K.length;
