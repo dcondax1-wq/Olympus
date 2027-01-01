@@ -65,7 +65,7 @@ def main():
             ask = base + "renaissance/more.html?ask="
             check("b. every sentence asks JARVIS on this site, or opens a page of it", sum(u.startswith(ask) and len(u) > len(ask) for u in links) == 11 and base + "nq/" in links and len(set(links)) == 12, links)
             check("b. the main link is the ask address, and it asks in words he already answers", p.locator("#main .url").inner_text() == ask and ask + "How%20did%20we%20do%20today%3F" in links, None)
-            check("b. the main one: six steps, New shortcut and Try it use Apple's own addresses", p.locator("#main ol li").count() == 6 and p.locator("#main a").evaluate_all("(l) => l.map((a) => a.getAttribute('href')).join()") == "shortcuts://create-shortcut,shortcuts://run-shortcut?name=JARVIS", None)
+            check("b. the main one: four steps with a picture each, New shortcut and Try it use Apple's own addresses", p.locator("#main ol li").count() == 4 and p.locator("#main ol li > svg.pic").count() == 4 and p.locator("#main a").evaluate_all("(l) => l.map((a) => a.getAttribute('href')).join()") == "shortcuts://create-shortcut,shortcuts://run-shortcut?name=JARVIS", None)
             house = p.locator("#house .rows li").all_inner_texts()
             check("b. the house table comes from the code that runs it", len(house) >= 9 and any("Lights Off" in x and "Control Home" in x for x in house), house[:3])
             check("b. it says what does not work from Siri", all(w in p.locator("#truth").inner_text() for w in ("Safari", "tap once", "locked", "closed")), None)

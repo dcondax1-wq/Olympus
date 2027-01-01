@@ -8,6 +8,7 @@
 //     opts: force (speaks although the voice is off: the Play buttons), voice, speed, private (words that are never kept), lights: false (no 'jarvis:level')
 //   unlock()    inside a tap: an iPhone lets a page make sound only after one        ready() -> Promise<bool>   starts the download by itself, once
 //   event 'jarvis:saying' { phase: 'on' | 'paused' | 'off', text, i }: what he says now, for the page's pause and skip buttons; current() = the handle of it
+//   keepOpen()  the first tap anywhere on this page opens the speaker     waiting() = the answer the phone did not let him say: he says it at the next tap on empty page
 //   fullVoice(yes)  the big voice, about 70 MB: it is only fetched after his yes (progress().ask = the question, '' = nothing to ask)
 //   progress()  { part 0..1, line: 'Getting my voice: 40%' | '', small, big }        event 'jarvis:voice-load' with the same
 //
@@ -70,8 +71,19 @@ export function tune(c) {
   if (to === was) return c.by > 0 ? `That is as loud as I go. ${keys}` : 'That is as quiet as I go.';
   return (c.by > 0 ? 'A little louder.' : 'A little quieter.') + (byPhone && IOS ? ' If you hear no difference, use the buttons on the side: this is the iPhone\'s own voice.' : '');
 }
+/** his speaker switch, the same on every page */
 export const isOn = () => safe(() => localStorage.getItem(OFF) !== 'off', true);
 export function turn(on) { safe(() => localStorage.setItem(OFF, on ? 'on' : 'off')); if (!on) stop(); return isOn(); }
+
+// "pronounce Kwame as Kwah may": a name he says wrong is said right from then on, on every page of this device
+const NAMES = 'jarvis.say.names'; export const names = () => read(NAMES);
+/** as = '' forgets it. -> the line that says so */
+export function teach(word, as) {
+  const w = String(word || '').trim().slice(0, 40), a = String(as || '').replace(/[^\p{L}\p{N}' -]+/gu, ' ').trim().slice(0, 60), l = names(), k = w.toLowerCase(); if (!w) return '';
+  if (!a) { const had = l[k]; delete l[k]; keep(NAMES, l); return had ? `I say ${w} my own way again.` : `I was not told how to say ${w}.`; }
+  l[k] = a; const all = Object.keys(l); if (all.length > 200) delete l[all[0]]; keep(NAMES, l); return `Got it: ${w}.`;
+}
+const spelled = (t) => { const l = names(), all = Object.keys(l); if (!all.length) return t; return t.replace(new RegExp('(^|[^\\p{L}\\p{N}])(' + all.sort((a, b) => b.length - a.length).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}])', 'giu'), (m, p, w) => p + l[w.toLowerCase()]); };
 
 // ---------------------------------------------------------------- the two sizes of the voice, each in its own worker
 const eng = { small: { got: 0, of: 0, pace: 0 }, big: { got: 0, of: 0, pace: 0 } }, orders = new Map(); let nr = 0, readyP = null;
@@ -165,9 +177,12 @@ export function context() {
   if (!ctx || ctx.state === 'closed') {
     ctx = safe(() => new AC(), null); if (!ctx) return null;
     out = ctx.createDynamicsCompressor(); out.threshold.value = -22; out.ratio.value = 2.5; out.attack.value = 0.004; out.release.value = 0.18; ears = ctx.createAnalyser(); ears.fftSize = 1024; buf = new Float32Array(1024);
-    gain = ctx.createGain(); gain.gain.value = 0.625 * settings().vol; out.connect(gain);
-    const round = ctx.createWaveShaper(), cv = new Float32Array(4097); for (let i = 0; i < cv.length; i++) { const x = (i / 2048 - 1) * 2, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.8 ? a : 0.8 + 0.19 * Math.tanh((a - 0.8) / 0.19)); } round.curve = cv; gain.connect(round); round.connect(ears);          // "louder" bends the peaks softly, it never crackles; at his normal loudness nothing changes
-    ears.connect(ctx.destination); route();          // THE SPEAKER. Its own line: on 12-31 it stood behind the comment above and he was mute from noon to evening (tests/test_say_heard.cjs listens here)
+    gain = ctx.createGain(); gain.gain.value = 0.625 * settings().vol;
+    const round = ctx.createWaveShaper(), cv = new Float32Array(4097); for (let i = 0; i < cv.length; i++) { const x = (i / 2048 - 1) * 2, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.8 ? a : 0.8 + 0.19 * Math.tanh((a - 0.8) / 0.19)); } round.curve = cv;          // "louder" bends the peaks softly, it never crackles; at his normal loudness nothing changes
+    // THE WAY TO THE SPEAKER, one list: on 12-31 its last step stood behind a comment and he was mute from noon to evening. A missing step is now a missing word in this
+    // list, and then nothing plays at all (tests/test_say_heard.cjs and tests/test_n0101_voice_pages.cjs listen at the destination)
+    [out, gain, round, ears, ctx.destination].reduce((from, to) => { from.connect(to); return to; });
+    route();
   }
   return ctx;
 }
@@ -176,14 +191,40 @@ export async function outputs() { const l = await safe(() => navigator.mediaDevi
 async function route() { const id = settings().out; gone = false; if (ctx && ctx.setSinkId) await ctx.setSinkId(id).catch(() => { gone = true; }); return !gone; }
 safe(() => navigator.mediaDevices.addEventListener('devicechange', async () => { const id = settings().out; if (!id || !ctx || !ctx.setSinkId) return; const here = (await outputs()).some((d) => d.deviceId === id); if (!here && !gone) { gone = true; if (job) job.handle.pause(); tell('jarvis:speaker', { gone: true, line: 'Your headphones went away, so I stopped reading. The words are on the screen.' }); } else if (here && gone) { route(); tell('jarvis:speaker', { gone: false, line: '' }); } }));
 const session = () => safe(() => { if (navigator.audioSession && navigator.audioSession.type === 'auto') { navigator.audioSession.type = 'playback'; mine = true; } });          // an iPhone on silent still lets him speak
-export function unlock() {
-  const c = context(); ready(); if (!c) return false;
-  session();
+// After a call an iPhone can say "running" while its clock stands still, and then nothing is ever heard again: such a speaker is thrown away and a new one is opened
+let seenT = -1, seenAt = 0;
+const look = () => { if (ctx) { seenT = ctx.currentTime; seenAt = performance.now(); } }, drop = () => { const c = ctx; ctx = null; seenT = -1; if (c) safe(() => { const p = c.close(); if (p && p.catch) p.catch(() => null); }); };
+const frozen = () => !!ctx && ctx.state === 'running' && seenT > 0 && ctx.currentTime === seenT && performance.now() - seenAt > 600;
+function open() {
+  if (frozen()) drop(); const c = context(); if (!c) return false;
   safe(() => { if (c.state !== 'running') c.resume().catch(() => null); const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, c.sampleRate); s.connect(c.destination); s.start(0); });
-  return true;
+  look(); return true;
 }
-async function awake() { const c = context(); if (!c) return false; session(); if (c.state !== 'running') { safe(() => c.resume().catch(() => null)); for (let i = 0; i < 12 && c.state !== 'running'; i++) await sleep(40); } return c.state === 'running'; }
-if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden && job) { if (ctx && ctx.state !== 'running') safe(() => ctx.resume().catch(() => null)); job.wake(); } });
+export function unlock() { const c = open(); ready(); if (!c) return false; session(); return true; }
+async function awake(second) {
+  if (frozen()) drop(); const c = context(); if (!c) return false; session(); const touched = safe(() => navigator.userActivation.hasBeenActive, false);
+  if (c.state !== 'running') { safe(() => c.resume().catch(() => null)); for (let i = 0; i < (touched ? 25 : 12) && c.state !== 'running'; i++) await sleep(40); } if (c.state !== 'running') return false;
+  const t = c.currentTime; for (let i = 0; i < (t ? 20 : 80) && c === ctx && c.currentTime === t; i++) await sleep(25); if (c === ctx && c.currentTime === t) { drop(); return second ? false : awake(true); }          // its clock has not moved for half a second (a brand-new one may take longer to start): a new speaker, once
+  look(); return true;
+}
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ctx && ctx.state !== 'running') safe(() => ctx.resume().catch(() => null)); if (job) job.wake(true); } });
+
+// THE NEXT TAP. A call, a locked screen, Siri or another app takes the sound away, and only a tap gives it back. Every page that speaks gets this by itself: a tap opens the speaker
+// again, and an answer the phone did not let him say is said then (a tap on empty page; a tap on a button or a field means he has moved on). keepOpen() = open it at the first tap already
+let late = null, eager = false; const LATE = 120e3;
+export const keepOpen = () => { eager = true; };
+/** the answer that waits for his tap, or '' */
+export const waiting = () => (late && Date.now() - late.at < LATE ? late.text : '');
+function tapped(e) {
+  const may = isOn() || !!job; if (!may) return; if (!ctx ? eager || waiting() : ctx.state !== 'running' || frozen()) open();
+  if (!waiting() || e.type !== 'pointerup') return; const x = late, on = safe(() => e.composedPath(), []) || [];
+  if (on.some((n) => n && n.matches && n.matches('a[href],button,input,textarea,select,summary,label,[role="button"],[contenteditable]'))) { late = null; return; }
+  setTimeout(() => { if (late === x && !job && isOn() && !document.hidden) { late = null; job = reply(x.text, { ...x.o, again: true }); } }, 150);          // pointerup: a scroll has none. The touchend behind it is what opens an iPhone's speaker
+}
+if (typeof win.addEventListener === 'function') {
+  for (const k of ['touchend', 'pointerup', 'click', 'keydown']) win.addEventListener(k, tapped, { capture: true, passive: true });
+  win.addEventListener('storage', (e) => { if (e.key === OFF && e.newValue === 'off') stop(); else if (e.key === KEY && gain) gain.gain.value = 0.625 * settings().vol; });          // switched off or made quieter on another page that is open
+}
 /** 0..1, measured from the sound that is playing right now */
 export const level = () => { if (!job || !job.playing()) return 0; if (job.phone) return job.phone(); ears.getFloatTimeDomainData(buf); return loud(buf); };
 export const rms = () => { if (!job || !job.playing() || job.phone) return 0; ears.getFloatTimeDomainData(buf); let s = 0; for (const x of buf) s += x * x; return Math.sqrt(s / buf.length); };
@@ -194,7 +235,7 @@ const own = (lang = 'en') => { const l = safe(() => win.speechSynthesis.getVoice
 
 // ---------------------------------------------------------------- saying it
 let job = null;
-export function stop() { const j = job; if (j) j.finish('stop'); return !!j; }
+export function stop() { late = null; const j = job; if (j) j.finish('stop'); return !!j; }
 export function say(input, opts) { stop(); job = reply(input, opts || {}); return job.handle; }
 
 function reply(input, o) {
@@ -206,7 +247,7 @@ function reply(input, o) {
   const depth = (l) => l.depth || 1, spot = () => { const l = L[cur]; return l ? l.r0 + (now() - l.at) * speed : 0; };          // how many seconds into this sentence he is
 
   // 1. the words arrive: one text, a list of lines, or words that are still being thought of
-  const add = (text, line, priv) => { const s = String(text || '').trim(); if (!s) return; for (const t of allSentences(s).flatMap(breaths)) { const w = abroad ? t : safe(() => speechText(t), t) || t; L.push({ show: t, say: w, line, priv: !!priv || !!o.private, raw: [], n: 0, r0: 0, at: 0, words: t.split(/\s+/).filter(Boolean) }); } poke(); };
+  const add = (text, line, priv) => { const s = String(text || '').trim(); if (!s) return; for (const t of allSentences(s).flatMap(breaths)) { const w = abroad ? t : safe(() => speechText(safe(() => spelled(t), t)), t) || t; L.push({ show: t, say: w, line, priv: !!priv || !!o.private, raw: [], n: 0, r0: 0, at: 0, words: t.split(/\s+/).filter(Boolean) }); } poke(); };
   async function words() {
     try { let i = 0; for await (const x of whole(input)) { if (over) return; add(x.text, i++, x.private); } } catch (e) { me.why = 'words'; }
     done = true; poke();
@@ -255,7 +296,8 @@ function reply(input, o) {
   }
   // 4. sixty times a second: which sentence, which word, how loud
   const where = (l, t) => { const sec = l.r0 + (t - l.at) * speed, all = l.made ? l.n / RATE : Math.max(l.n / RATE, l.say.length / 15); return Math.max(0, Math.min(1, sec / Math.max(0.2, all - 0.3))); };
-  function tick() {
+  function tick(back) {
+    if (back === true) alive = performance.now();          // he was away: the clock gets its time to start again
     if (over) return; clearTimeout(frame); frame = setTimeout(tick, 250); if (win.requestAnimationFrame && !raf) raf = win.requestAnimationFrame(() => { raf = 0; tick(); }); poke();
     const t = now(), v = level(); lv += (v - lv) * (v > lv ? 0.5 : 0.12); if (lv < 0.004) lv = 0; if (o.lights !== false) tell('jarvis:level', { in: 0, out: +lv.toFixed(3), est: !!me.phone }); call('onlevel', lv);
     if (!on || me.phone) return;
@@ -290,11 +332,11 @@ function reply(input, o) {
     playing: () => on && !over, wake: tick,
     speed(v) { const sec = spot(); speed = v; if (!me.phone && L.length) { lay(Math.max(0, cur), sec); tryStart(); } },
     finish(why) {
-      if (over) return; over = true; on = false; clearTimeout(frame); clearTimeout(slowT); clearInterval(dogT); silence(); if (order) order.stop(); if (me.cutPhone) me.cutPhone(); if (job === me) job = null; poke(); if (why === 'blocked' && ctx) { const c = ctx; ctx = null; safe(() => c.close().catch(() => null)); }
+      if (over) return; over = true; on = false; clearTimeout(frame); clearTimeout(slowT); clearInterval(dogT); silence(); if (order) order.stop(); if (me.cutPhone) me.cutPhone(); if (job === me) job = null; poke(); if (why === 'blocked') drop(); else look();
       if (safe(() => typeof input === 'object' && input.return, null)) safe(() => { const p = input.return(); if (p && p.catch) p.catch(() => null); });
       if (o.lights !== false) tell('jarvis:level', { in: 0, out: 0, est: false }); call('onlevel', 0); show('off');
       if (mine) setTimeout(() => { if (!job) safe(() => { navigator.audioSession.type = 'auto'; mine = false; }); }, 400);
-      const r = { why, said: L.slice(0, told + 1).filter((l) => !l.lead).map((l) => l.show), left: me.left || left(Math.max(0, told + (why === 'end' ? 1 : 0))), private: L.some((l) => l.priv), first }; call('onend', r); ended(r);
+      const r = { why, said: L.slice(0, told + 1).filter((l) => !l.lead).map((l) => l.show), left: me.left || left(Math.max(0, told + (why === 'end' ? 1 : 0))), private: L.some((l) => l.priv), first }; if (why === 'blocked' && typeof input === 'string' && !o.force && !o.again && isOn()) late = { text: r.left || input, o, at: Date.now() }; call('onend', r); ended(r);
     },
     handle: {
       stop: () => me.finish('stop'), done: doneP,

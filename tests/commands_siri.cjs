@@ -20,7 +20,7 @@ async function main() {
   const p = await open('', true), ask = B + 'renaissance/more.html?ask=';
   const L = await p.$$eval('.sc-card', (l) => l.map((e) => e.dataset.link));
   ok('twelve sentences: eleven ask JARVIS, one opens NQ, all different', L.length === 12 && new Set(L).size === 12 && L.filter((u) => u.startsWith(ask) && u.length > ask.length).length === 11 && L.includes(B + 'nq/'), L);
-  ok('the main one: six steps and the ask link', (await p.$$('#main ol li')).length === 6 && await p.textContent('#main .url') === ask);
+  ok('the main one: four steps and the ask link', (await p.$$('#main ol li')).length === 4 && await p.textContent('#main .url') === ask);
   const A = await p.$$eval('a[href^="shortcuts:"]', (l) => l.map((a) => a.getAttribute('href')));
   ok("only Apple's own Shortcuts addresses", A.length > 12 && A.every((h) => /^shortcuts:\/\/(create-shortcut|run-shortcut\?name=JARVIS)$/.test(h)), A);
   const H = await p.$$eval('#house .rows li', (l) => l.map((e) => e.innerText));
