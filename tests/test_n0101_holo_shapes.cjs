@@ -1,5 +1,5 @@
 // HOLO: the solid objects (renaissance/jarvis-holo-solid.js) on the real page. Made-up names and numbers; nothing leaves the machine.   node tests/test_n0101_holo_shapes.cjs
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), T = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2' };
 let good = 0, all = 0; const ok = (n, v, x) => { all += 1; if (v) good += 1; console.log(`[${v ? 'PASS' : 'FAIL'}] ${n}${v || x === undefined ? '' : '  -> ' + JSON.stringify(x).slice(0, 400)}`); };
 const B = [{ name: 'Rent', amount: 1200, due: 'Jan 1', days: 0 }, { name: 'Phone', amount: 84.5, due: 'Jan 9', days: 8 }], HOW = { kind: 'howto', id: 'sink', title: 'Unclog a sink', data: { items: ['Put a bucket under the trap', 'Turn the nut', 'Clean it'], need: ['bucket'] } };

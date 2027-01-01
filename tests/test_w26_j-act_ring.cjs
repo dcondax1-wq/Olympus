@@ -1,5 +1,5 @@
 // The timer he can see and hear (jarvis/timer-ring.js) on the real JARVIS page, iPhone size, no outside network:  node tests/test_w26_j-act_ring.cjs [shots folder]
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), OUT = process.argv[2], T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg' };
 let n = 0, bad = 0; const ok = (m, c, x) => { n++; if (!c) { bad++; console.log('FAIL', m, JSON.stringify(x === undefined ? '' : x).slice(0, 400)); } };
 (async () => {

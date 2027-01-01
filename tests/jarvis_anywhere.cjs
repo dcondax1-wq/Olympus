@@ -1,6 +1,6 @@
 /* The browser half of tests/test_jarvis_anywhere.py (the pre-installed Node Playwright). One part per run, results as [PASS] / [FAIL] lines.
      node tests/jarvis_anywhere.cjs phone|desk|sheet|ask */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
 let bad = 0;

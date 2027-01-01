@@ -1,6 +1,6 @@
 // The JARVIS page with its new hands (renaissance/more.html + jarvis-ask.js), in a real browser at the iPhone 16 Pro's size, no outside network:
 //   node tests/test_jarvis_page.cjs [shots folder]
-const { hum } = require('./fixtures/humming_voice.js'), { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { hum } = require('./fixtures/humming_voice.js'), { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), OUT = process.argv[2], T = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2' };
 let n = 0, bad = 0; const ok = (name, c, x) => { n++; if (!c) bad++; console.log(`[${c ? 'PASS' : 'FAIL'}] ${name}${c ? '' : '  -> ' + JSON.stringify(x === undefined ? '' : x).slice(0, 400)}`); };
 /* the room itself: every place he can be in, on phones that can and cannot draw it */

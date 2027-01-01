@@ -1,6 +1,6 @@
 // The look of 2026-12-31: suit up, holograms pulled apart, the war room, the calm view, the core's mood, his sounds.
 // node tests/test_jarvis_look.cjs      made-up names, trades and numbers only; nothing leaves the machine
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), T = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2' };
 let good = 0, all = 0; const ok = (n, v, x) => { all += 1; if (v) good += 1; console.log(`[${v ? 'PASS' : 'FAIL'}] ${n}${v || x === undefined ? '' : '  -> ' + JSON.stringify(x).slice(0, 500)}`); };
 const trade = (i, ak, an, usd, more = {}) => ({ ak, an, day: `2026-12-${String(i).padStart(2, '0')}`, hm: '9:45', side: i % 2 ? 'long' : 'short', e: 20100, s: i % 2 ? 20080 : 20120, tg: i % 2 ? 20170 : 20030, x: 20100 + (i % 2 ? 1 : -1) * usd / 4, xt: 1796569200 + i * 86400, usd, q: 2, src: 'live', ...more });

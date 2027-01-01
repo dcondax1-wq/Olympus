@@ -1,7 +1,7 @@
 /* ONE VOICE ON EVERY PAGE, HEARD (2026-12-31). He was mute for six hours while every test listened to a meter; this one listens where the sound leaves the page, on every
    page that speaks, and for what an iPhone does to the sound: a call, a locked screen, a speaker whose clock stands still, no touch yet.
    The voice engine is a stand-in that hums (fixtures/humming_voice.js).   NODE_PATH=$(npm root -g) node tests/test_n0101_voice_pages.cjs [pages|tap|whole|sheet|siri]   (no part = all) */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { hum } = require('./fixtures/humming_voice.js');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path'), { hum } = require('./fixtures/humming_voice.js');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), T = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', css: 'text/css', svg: 'image/svg+xml', wasm: 'application/wasm', webp: 'image/webp', woff2: 'font/woff2' };
 let n = 0, bad = 0; const ok = (name, c, x) => { n++; if (!c) bad++; console.log(`[${c ? 'PASS' : 'FAIL'}] ${name}${c ? '' : '  -> ' + JSON.stringify(x === undefined ? '' : x).slice(0, 500)}`); };
 /* every context of the page gets an ear beside its speaker; window.heard = the loudest sample since it was last set to 0. window.call(how) = what a phone call does */

@@ -1,6 +1,6 @@
 /* Your Obsidian, the row in the JARVIS page's Settings (renaissance/jarvis-notes.js): pick the folder once, his notes answer, a note is saved, off again; on an iPhone the key form.
  *   node tests/test_jarvis_notes.cjs   (a real browser, an invented vault, no outside network) */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'tools', 'web_public'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
 let n = 0, bad = 0; const ok = (c, t, x) => { n++; if (!c) bad++; console.log(`[${c ? 'PASS' : 'FAIL'}] ${t}${c || x === undefined ? '' : '  -> ' + JSON.stringify(x).slice(0, 400)}`); };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });

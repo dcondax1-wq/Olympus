@@ -1,6 +1,6 @@
 // The JARVIS page (renaissance/more.html, jarvis-reactor.js): the violet reactor, the only look there is (owner 2026-12-29: "It should only be one"):
 //   node tests/test_jarvis_reactor.cjs
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), T = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2' };
 let n = 0, bad = 0; const ok = (name, c, x) => { n++; if (!c) bad++; console.log(`[${c ? 'PASS' : 'FAIL'}] ${name}${c ? '' : '  -> ' + JSON.stringify(x === undefined ? '' : x).slice(0, 400)}`); };
 let stats = null, asked = 0;      // the fake core: null = nobody answers

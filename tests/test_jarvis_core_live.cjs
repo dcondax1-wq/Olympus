@@ -7,7 +7,7 @@
 // No network: only the local port; everything else is refused. Needs the preinstalled Playwright (SKIP without it).
 'use strict';
 const { hum } = require('./fixtures/humming_voice.js'), http = require('http'), fs = require('fs'), path = require('path');
-let pw; try { pw = require('playwright'); } catch (e) { console.log('SKIP: no playwright for node here'); process.exit(0); }
+let pw; try { pw = require('./_still.cjs'); } catch (e) { console.log('SKIP: no playwright for node here'); process.exit(0); }
 const HERE = __dirname, ROOT = path.join(HERE, '..', 'tools', 'web_public');
 const MT = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 const DEC = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'jarvis30', 'dec24.json'), 'utf8')), NIGHT = new Date('2026-12-25T01:00:00Z');

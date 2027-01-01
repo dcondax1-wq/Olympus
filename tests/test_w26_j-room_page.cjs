@@ -1,5 +1,5 @@
 // The conversation on the JARVIS page (jarvis-thread.js) in a real browser, iPhone 16 Pro size, no outside network:  node tests/test_w26_j-room_page.cjs [shots folder]  (~40 s)
-const { chromium } = require('playwright'), { hum } = require('./fixtures/humming_voice.js'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), { hum } = require('./fixtures/humming_voice.js'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), OUT = process.argv[2], T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', svg: 'image/svg+xml', png: 'image/png' };
 let n = 0, bad = 0; const ok = (name, c, x) => { n++; if (!c) bad++; console.log(`[${c ? 'PASS' : 'FAIL'}] ${name}${c ? '' : '  -> ' + JSON.stringify(x === undefined ? '' : x).slice(0, 500)}`); };
 (async () => {

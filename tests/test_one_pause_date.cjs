@@ -31,7 +31,7 @@ function unit() {
 
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', mp4: 'video/mp4' };
 async function pages() {
-  const { chromium } = require('playwright'), over = { '/status_feed.json': { ntfy: 'https://ntfy.sh', topic: 'test-topic' }, '/home.json': { v: 1 }, '/renaissance/trading_state.json': STATE, '/pc_off.json': { days: [] } };
+  const { chromium } = require('./_still.cjs'), over = { '/status_feed.json': { ntfy: 'https://ntfy.sh', topic: 'test-topic' }, '/home.json': { v: 1 }, '/renaissance/trading_state.json': STATE, '/pc_off.json': { days: [] } };
   const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(R, u); if (over[u]) { r.writeHead(200, { 'content-type': 'application/json' }); return r.end(JSON.stringify(over[u])); } fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); r.end(b); }); });
   await new Promise((k) => srv.listen(0, '127.0.0.1', k)); const U = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch(), c = await b.newContext({ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, timezoneId: 'America/New_York', reducedMotion: 'reduce' });
   await c.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => (/^https:\/\/ntfy\.sh\//.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/x-ndjson', body: JSON.stringify({ id: 'x1', time: AT - 120, event: 'message', topic: 'test-topic', message: JSON.stringify(post()) }) + '\n' }) : r.abort()));

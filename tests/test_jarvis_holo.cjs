@@ -1,6 +1,6 @@
 // JARVIS alive (owner 2026-12-30): holograms (renaissance/jarvis-holo.js), what stands around the reactor (renaissance/jarvis-edge.js), the calm first screen.
 // node tests/test_jarvis_holo.cjs      made-up numbers and names only; nothing leaves the machine
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), T = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2' };
 let good = 0, all = 0; const ok = (n, v, x) => { all += 1; if (v) good += 1; console.log(`[${v ? 'PASS' : 'FAIL'}] ${n}${v || x === undefined ? '' : '  -> ' + JSON.stringify(x).slice(0, 400)}`); };
 const PIC = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPj/HwADBwIAMCbHYQAAAABJRU5ErkJggg==';

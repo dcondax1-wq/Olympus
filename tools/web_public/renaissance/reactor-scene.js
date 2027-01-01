@@ -3,7 +3,7 @@
  * the violet and rose dust in two clouds, soft discs of light, small stars, the wavy grid floor under it all. Own WebGL2, no library, no picture files.
  * Light only: it draws on nothing, so black stays black. The camera stands still: no sway, no gyro; only the globe turns and the floor runs.
  *   mountScene(host, before) -> null (no WebGL2) | { canvas, lost, draw(o), quality(0..2), destroy() }
- *   draw({ w, h, x, y, r, hy, t, dt, lvl, fade, floor, hot, state })      all in CSS px: r = the globe's radius, hy = the floor's horizon */
+ *   draw({ w, h, x, y, r, hy, t, dt, lvl, fade, floor, hot, state, phone })      all in CSS px: r = the globe's radius, hy = the floor's horizon; phone = his phone of October 7: a faint floor, fewer and larger soft lights */
 const TAU = Math.PI * 2, mixc = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 const INK = { violet: [.55, .30, .92], wire: [.84, .36, .94], pink: [.66, .22, .76], blue: [.47, .26, .80], rose: [.60, .22, .44], pale: [.90, .82, 1] }, RED = [1, .3, .43], THINK = [.42, .58, 1];
 const HEAD = `#version 300 es
@@ -28,11 +28,11 @@ float hill(vec2 p){ return .03 * sin(p.x * 1.15 + p.y * .55) + .022 * sin(p.x * 
 vec3 at(vec3 g){ float z = g.z - fract(uRun) * STEP * g.y, x = g.x, w = z + uRun * STEP; float amp = smoothstep(.3, 3.4, abs(x)) * 3.5 + .36; vec2 s = vec2(uF.x + x * uF.z / z, uF.y + (.5 - hill(vec2(x, w)) * amp) * uF.z / z); return vec3(s, z); }
 void main(){ vec3 s = at(aA), e = at(aB); float a = smoothstep(12.5, 4., s.z) * smoothstep(.75, 1.7, s.z), b = smoothstep(12.5, 4., e.z) * smoothstep(.75, 1.7, e.z); ribbon(s.xy, e.xy, vec4(uAcc, a * aK.y), vec4(uAcc, b * aK.y), .45); }`.replace(/STEP/g, '.42');
 /** aP = place, aS = size px, softness 0..1, phase; aK = kind (0 star, 1 dust round the globe, 2 a disc of light, 3 a light on the globe), ink */
-const DOTS = HEAD + `in vec3 aP, aS; in vec2 aK; uniform vec3 uInk[5]; uniform float uSpin, uL, uMax; out vec4 vC; out vec2 vS;
+const DOTS = HEAD + `in vec3 aP, aS; in vec2 aK; uniform vec3 uInk[5]; uniform float uSpin, uL, uMax, uPh; out vec4 vC; out vec2 vS;
 void main(){ vec2 p; float a = 1., s = aS.x, k = aK.x; vec3 c = uInk[int(aK.y + .5)]; vec2 sway = vec2(sin(uT * .06 + aS.z * 6.28), cos(uT * .05 + aS.z * 9.)) ;
   if (k < .5) { p = aP.xy * uV + sway * 3.; a = .35 + .65 * aP.z; a *= .75 + .25 * sin(uT * (.5 + aS.z) + aS.z * 40.); }
   else if (k < 1.5) { p = uC.xy + aP.xy * uC.z + sway * (5. + 9. * aS.y); a = .54 * (1. - .45 * aS.y); }
-  else if (k < 2.5) { p = aP.xy * uV + sway * 14.; a = aP.z; s *= clamp(uV.x / 402., 1., 1.8); }
+  else if (k < 2.5) { p = aP.xy * uV + sway * 14.; a = aP.z; s *= clamp(uV.x / 402., 1., 1.8); if (uPh > .5) { float low = smoothstep(.45, .7, aP.y); s *= 1.75; a *= aS.y > .5 ? 1.5 : aS.z < mix(.44, .2, low) ? mix(.70, .5, low) : 0.; } }
   else { vec3 q = turn(aP, uSpin); vec3 e = see(q); p = e.xy; a = q.z < 0. ? .25 : .95; }
   vC = vec4(c * a, k); vS = aS.yz; gl_Position = clip(p); gl_PointSize = min(uMax, s * uD); }`;
 const DOTF = `#version 300 es
@@ -76,9 +76,9 @@ export function mountScene(host, before) {
       const think = o.state === 'think', k = 1 - Math.exp(-(o.dt || .03) * 6), red = o.state === 'listen' || o.state === 'alert'; spin += (o.dt || 0) * (.06 + (think ? .8 : 0) + .25 * o.lvl); run += (o.dt || 0) * (.35 + (think ? 5 : 0) + 1.2 * o.lvl);
       tone.a = mixc(tone.a, red ? RED : think ? THINK : INK.wire, o.dt ? k : 1); tone.m = mixc(tone.m, red ? RED : think ? THINK : INK.violet, o.dt ? k : 1);
       g.viewport(0, 0, W, H); g.clear(g.COLOR_BUFFER_BIT); const f = o.fade * (.9 + .25 * o.lvl), up = (c, m) => c.map((v) => v * m), use = (p) => { g.useProgram(p.p); g.uniform2f(p.u('uV'), o.w, o.h); g.uniform3f(p.u('uC'), o.x, o.y, o.r); g.uniform1f(p.u('uT'), o.t % 7200); g.uniform1f(p.u('uD'), dpr); g.uniform1f(p.u('uL'), o.lvl); };
-      const D = P.dots; use(D.p); g.uniform3fv(D.p.u('uInk[0]'), [INK.violet, INK.rose, INK.pink, INK.blue, INK.pale].flatMap((c) => up(red ? mixc(c, RED, .5) : think ? mixc(c, THINK, .45) : c, .3 + .7 * o.fade))); g.uniform1f(D.p.u('uSpin'), spin); g.uniform1f(D.p.u('uMax'), P.max); g.bindVertexArray(D.vao); g.drawArrays(g.POINTS, 0, D.one + Math.round(D.n * [.5, .7, .7][q] * (o.w < 700 ? .5 : 1)));
-      if (o.floor > .02) { const F = P.floor; use(F.p); g.uniform3fv(F.p.u('uAcc'), up(mixc(tone.a, tone.m, .12), (o.w > 1000 ? .5 : .95) * o.floor)); g.uniform3f(F.p.u('uF'), o.w / 2, o.hy, Math.max(520, o.h * .84)); g.uniform1f(F.p.u('uRun'), run); g.bindVertexArray(F.vao); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, F.n); }
-      if (f > .02) { const L = P.line; use(L.p); g.uniform3fv(L.p.u('uMain'), up(tone.m, .9 * f)); g.uniform3fv(L.p.u('uAcc'), up(tone.a, (o.w > 1000 ? 1.25 : 1) * f)); g.uniform1f(L.p.u('uSpin'), spin); g.bindVertexArray(L.vao); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, L.n); }
+      const D = P.dots; use(D.p); g.uniform3fv(D.p.u('uInk[0]'), [INK.violet, INK.rose, INK.pink, INK.blue, INK.pale].flatMap((c) => up(red ? mixc(c, RED, .5) : think ? mixc(c, THINK, .45) : c, .3 + .7 * o.fade))); g.uniform1f(D.p.u('uSpin'), spin); g.uniform1f(D.p.u('uMax'), P.max); g.uniform1f(D.p.u('uPh'), o.phone ? 1 : 0); g.bindVertexArray(D.vao); g.drawArrays(g.POINTS, 0, D.one + Math.round(D.n * [.5, .7, .7][q] * (o.w < 700 ? .5 : 1)));
+      if (o.floor > .02) { const F = P.floor; use(F.p); g.uniform3fv(F.p.u('uAcc'), up(mixc(tone.a, tone.m, .12), (o.phone ? .27 : o.w > 1000 ? .5 : .95) * o.floor)); g.uniform3f(F.p.u('uF'), o.w / 2, o.hy, Math.max(520, o.h * .84)); g.uniform1f(F.p.u('uRun'), run); g.bindVertexArray(F.vao); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, F.n); }
+      if (f > .02) { const L = P.line; use(L.p); g.uniform3fv(L.p.u('uMain'), up(tone.m, .9 * f)); g.uniform3fv(L.p.u('uAcc'), up(o.phone ? mixc(tone.a, tone.m, .12) : tone.a, (o.phone ? .72 : o.w > 1000 ? 1.25 : 1) * f)); g.uniform1f(L.p.u('uSpin'), spin); g.bindVertexArray(L.vao); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, L.n); }
       return true;
     },
     destroy() { if (dead) return; dead = true; cv.removeEventListener('webglcontextlost', gone); cv.removeEventListener('webglcontextrestored', back); const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); cv.remove(); },
