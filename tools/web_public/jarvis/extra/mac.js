@@ -11,6 +11,7 @@ const PLACE = /\b(?:my|the|in|on|to) (?:downloads?|desktop|documents)(?: folder)
 const YES = /^\W*(?:(?:yes|yep|yeah|yup|sure|ok|okay|do it|go ahead|go for it|please do|sounds good)(?:[ ,]+(?:please|do it|go ahead|sir|jarvis|thanks))*)\W*$/i, NO = /^\W*(?:no|nope|nah|don'?t|do not|cancel|stop|leave it|never ?mind|not now)(?:[ ,]+(?:thanks|thank you|jarvis|don'?t|cancel|leave it|not now))*\W*$/i;
 const ISON = new RegExp(`^(?:is )?(?:my|the) ${MACW} (?:on|online|awake|there|up|connected|reachable|answering)$|^(?:can you|do you) (?:reach|see|hear) (?:my|the) ${MACW}$`, 'i'), DONE = new RegExp(`^(?:is (?:it|that|the folder|(?:my|the) ${MACW}) (?:done|ready|finished)(?: yet)?|did (?:it|(?:my|the) ${MACW}) (?:finish|work|answer)|(?:what|anything) (?:did|from) (?:my|the) ${MACW}(?: say| answer| find)?)$`, 'i');
 const IT = /^(?:(?:open|read|show|zip|convert|rename|move|put) (?:me )?(?:it|that|them|this|that one|the file)\b.*|(?:put|move|bring) (?:it|them|everything|those) back.*|undo(?: (?:it|that|this))?|take (?:it|that) back)$/i, WHICH = /^(?:the )?(?:(?:first|second|third|fourth|last|newest|latest|other|[1-5])(?: one)?|one|two|three|number (?:\w+))$/i;
+const OWN = /^mac_(?:reach|discord|note|copy)$/, ORDER = /^(?:what|who|when|where|why|how|which|did|do|does|is|are|was|can|could|should|will|show|open|play|call|text|tell|find|search|read|add|make|set|turn|stop|start)\b/i;
 const BACK = /^(?:put|move|bring) (?:it|them|everything|those|the files?) back(?: where (?:it|they) (?:was|were))?$/i;
 const AND = /^(?:research|look up|collect|gather|find)(?: me)?(?: (?:research|info|information|articles|pages|everything|stuff))?(?: (?:about|on))? (.+?),? (?:and )?(?:then )?(?:put|save|drop|collect|store) (?:it|them|that|everything) (?:in|into|to) an? (?:new )?folder\b(.*)$/i;
 const LEAD = /^(?:(?:hey|hi|ok|okay|please|jarvis|so|and|now|can you|could you|would you)\b[ ,]*)+/i, MINE = /^(?:(?:mac|files?|folder|clean|space)_\w+|computer_stats|app_open)$/;
@@ -40,7 +41,7 @@ export function create({ OS, far = () => import('../../renaissance/os/remote.js?
   /** every answer comes through here: a question is held, and what "it" means is kept */
   const took = (r, job) => {
     if (r && /\bback if that was wrong/.test(r.say || '')) moved = now(); const ask = r && r.approval; if (ask) held = { id: ask, at: now() };
-    last = { at: now(), which: !!(r && (r.kind === 'which' || r.choices)), yes: !!(r && r.yes), free: !!(r && r.kind === 'which' && r.want), titles: ((r && r.kind === 'which' && r.choices) || []).map((c) => plain(c.title)).filter(Boolean), job }; if (!ask) return shape(r, r && r.ok === false ? { ok: false } : {});
+    last = { at: now(), which: !!(r && (r.kind === 'which' || r.choices)), yes: !!(r && r.yes), free: (r && r.kind === 'which' && r.want) || '', titles: ((r && r.kind === 'which' && r.choices) || []).map((c) => plain(c.title)).filter(Boolean), job }; if (!ask) return shape(r, r && r.ok === false ? { ok: false } : {});
     // the page shows the first sentence, big, over the Yes button: it has to be the question itself
     const q = String(r.say || '').replace(/^Waiting for your OK: /, '').replace(/[.]$/, ''), m = /^([^:;]+)[:;] (.)(.*)$/.exec(q), say = /\?/.test(r.say || '') ? r.say : m ? `${m[1]}? ${m[2].toUpperCase()}${m[3]}.` : `${q}?`; return shape(r, { text: say, say, intent: 'mac_ask', pending: { summary: say } });
   };
@@ -57,7 +58,8 @@ export function create({ OS, far = () => import('../../renaissance/os/remote.js?
     if (held && (YES.test(t) || NO.test(t))) { const id = held.id, yes = YES.test(t); held = null; return send(async (X) => { const r = await X.post('approve', { id, yes }); return yes ? r : { ...r, say: r && r.ok === false ? r.say : 'Left as it is.' }; }, 'yes'); }
     if (last && last.which && now() - last.at < HOLD) {          // the Mac asked "which one", "is that Nova_7" or "shall I press it": his answer goes there
       const p = plain(t), pick = last.titles.some((x) => x === p || p.length > 2 && ` ${x} `.includes(` ${p} `)), no = NO.test(t) && (last.yes || last.titles.length);
-      if (pick || last.yes && YES.test(t) || last.free && t.split(' ').length < 12 && !/\?$/.test(text) || no) { const job = last.job; last = null; return no ? send((X) => X.say(phone() ? 'no on my mac' : 'no').then(() => ({ ok: true, say: 'Left as it is.' })), job) : send((X) => X.say(phone() ? `${t} on my mac` : t), job); }
+      const free = last.free && t.split(' ').length < (last.free === 'words' ? 60 : 12) && (last.free === 'words' || !/\?$/.test(text) && !ORDER.test(t) && !(await order(t)));          // asked for the words of a message, anything is the answer; asked when or who, "show me my tasks" is none
+      if (pick || last.yes && YES.test(t) || free || no) { const job = last.job; last = null; return no ? send((X) => X.say(phone() ? 'no on my mac' : 'no').then(() => ({ ok: true, say: 'Left as it is.' })), job) : send((X) => X.say(phone() ? `${t} on my mac` : t), job); }
     }
     if (late && DONE.test(t)) { if (!late.r) return word('Not yet. Your Mac is still on it.'); const r = late.r, job = late.job; late = null; return took(r, job); }
     if (ISON.test(t)) return ison(); { const p = await pairing(t); if (p) return p; }
@@ -72,8 +74,11 @@ export function create({ OS, far = () => import('../../renaissance/os/remote.js?
     let say = q, job = await which(q); if (!MINE.test(job) && here && !named) { say = `${q} on this computer`; job = await which(say); } if (!MINE.test(job)) return null;
     if (here && named && !(await paired())) { alone = now(); return nopair(); }
     if (job === 'mac_research') say = say.replace(AND, 'fill a folder with research about $1$2');          // "... and save it in a folder" alone reads as two jobs over there
+    if (OWN.test(job) && (named || !here)) say = String(text).replace(/’/g, "'").replace(/\s+/g, ' ').trim();          // his own words in a text or a note: with their question mark, and "the photos are on my Mac" stays whole
     return send((X) => X.say(say), job);
   }
+  /** is that sentence a command of its own? The engine is asked, nothing is done by that */
+  async function order(t) { const c = await OS.get('can?q=' + encodeURIComponent(t)).catch(() => null); return !!(c && c.ok !== false && c.tool && !c.weak); }
   async function ison() {
     if (!phone()) return word('Yes. You are on it.'); if (await direct()) return word('Yes. This browser reaches it directly.'); let R; try { R = await far(); } catch (e) { return null; }
     const s = R.state(), name = s.mac && s.mac !== 'Mac' ? s.mac : 'Mac'; if (!s.paired) { alone = now(); return word(NOPAIR); }

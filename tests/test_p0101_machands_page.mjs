@@ -4,7 +4,7 @@ const src = readFileSync(new URL('../tools/web_public/jarvis/extra/mac.js', impo
 const WHICH = { ok: false, kind: 'which', say: 'The chat with Nova_7 is open. Press it for you, or only open the chat?', slot: 'press', choices: [{ id: 'me', title: 'Press it for me' }, { id: 'you', title: 'Only open the chat' }] };
 function world(o = {}) {
   let t = 1e6; const log = [], tools = {}; globalThis.JHANDS = { add: (x) => { tools[x.name] = x; return true; } };
-  const OS = { phone: o.phone !== false, get: async (p) => { const q = decodeURIComponent(p.split('q=')[1]); return { ok: true, tool: /volume|discord|screenshot|tidy/.test(q) && /computer/.test(q) ? 'mac_do' : '' }; }, say: async (s) => { log.push(['say', s]); return o.say ? o.say(s) : { ok: true, say: 'Done there.' }; }, run: async (n, a) => { log.push([n, a]); return o.run ? o.run(n, a) : { ok: true, say: 'Done there.' }; }, post: async (p, b) => { log.push([p, b.id, b.yes]); return { ok: true, say: 'Done, moved.' }; } };
+  const OS = { phone: o.phone !== false, get: async (p) => { const q = decodeURIComponent(p.split('q=')[1]); if (o.can) return { ok: true, tool: o.can(q) }; return { ok: true, tool: /volume|discord|screenshot|tidy/.test(q) && /computer/.test(q) ? 'mac_do' : '' }; }, say: async (s) => { log.push(['say', s]); return o.say ? o.say(s) : { ok: true, say: 'Done there.' }; }, run: async (n, a) => { log.push([n, a]); return o.run ? o.run(n, a) : { ok: true, say: 'Done there.' }; }, post: async (p, b) => { log.push([p, b.id, b.yes]); return { ok: true, say: 'Done, moved.' }; } };
   const M = create({ OS, far: async () => ({ state: () => ({ paired: o.paired !== false, mac: 'Mac' }), remote: async () => ({}) }), now: () => t, soon: 300, tell() {}, ...(o.door ? { door: o.door } : {}) }); return { M, log, tools, later: (ms) => { t += ms; } };
 }
 const T = {
@@ -37,6 +37,13 @@ const T = {
     } finally { Object.defineProperty(globalThis, 'navigator', was); }
   },
   async 'a phone never asks at the door'() { const w = world({ door: async () => { throw new Error('asked'); } }); assert.ok(await w.M.hear('volume 40 on my mac')); assert.equal(w.log.length, 1); assert.equal(await w.M.hear('pair this browser'), null); },
+  async 'a question of the Mac does not swallow an order, and his own words go over whole'() {
+    const WHEN = { ok: false, kind: 'which', want: 'text', say: 'When is Dentist?', choices: [] }, WORDS = { ...WHEN, want: 'words', say: 'What should it say to Mom?' }; let w = world({ say: () => WHEN, can: (s) => (/calendar/.test(s) ? 'mac_event' : /balance/.test(s) ? 'money_now' : '') });
+    for (const s of ["what's my balance", 'show me my tasks', 'did the bot trade', 'my balance']) { await w.M.hear('add dentist to apple calendar on my mac'); const n = w.log.length; await w.M.hear(s); assert.equal(w.log.length, n, s); }
+    await w.M.hear('add dentist to apple calendar on my mac'); await w.M.hear('tomorrow at 3pm'); assert.match(w.log.at(-1)[1], /^tomorrow at 3pm/);
+    w = world({ phone: false, say: () => WORDS, can: () => 'mac_reach' }); await w.M.hear('text mom on my mac'); await w.M.hear('are you home'); assert.match(w.log.at(-1)[1], /^are you home/);
+    w = world({ phone: false, can: () => 'mac_reach' }); await w.M.hear('text mom the photos are on my mac'); assert.equal(w.log.at(-1)[1], 'text mom the photos are on my mac');
+  },
   async 'without a Mac nothing is sent and he hears why'() { const w = world({ paired: false }); assert.match((await w.M.hear('volume 40 on my mac')).text, /pair my phone/); assert.deepEqual(w.log, []); },
 };
 let bad = 0; for (const [n, f] of Object.entries(T)) try { await f(); console.log('ok   ' + n); } catch (e) { bad++; console.log('FAIL ' + n + '\n     ' + String(e.stack).split('\n').slice(0, 8).join(' ')); }
