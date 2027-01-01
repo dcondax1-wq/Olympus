@@ -1,0 +1,59 @@
+diff --git a/tools/web_public/jarvis/front.js b/tools/web_public/jarvis/front.js
+index b0e75e59b..ac892446c 100644
+--- a/tools/web_public/jarvis/front.js
++++ b/tools/web_public/jarvis/front.js
+@@ -6,6 +6,7 @@
+ // The device keeps, whatever key is there: danger, a trade order (refused), a "yes" to something that waits, his exact commands, his own lists, dates, people and money, a plain sum, the clock. Everything else is the mind's.
+ // soften(text) = the same sentence with harmless everyday words made plain, for the privacy rule only (brain.js staysHere holds back every statement with a word it does not know). Nothing softened is ever sent or shown.
+ // Plain ES2020, no lookbehind (Safari 16). Tests: tests/test_p0101_brain_front.mjs, tests/test_p0101_brain_page.cjs
++import { dark, urgent } from './plain.js?v=4';
+ const plain = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim(), POLITE = /^(?:\W*(?:hey|hi|yo|ok|okay|so|and|now|then|please|pls|jarvis|sir|alright|also|oh|well|um|uh|can you|could you|would you|will you|can u|go ahead and|just|quickly|real quick|i want you to|i need you to|i'd like you to)\b[, ]*)+/;
+ export const bare = (t) => { const s = plain(t), c = s.replace(POLITE, ''); return c || s; };
+ 
+@@ -108,7 +109,15 @@ export function createFront(o) {
+     const asks = R.find((r) => r.pending), did = R.map((r) => r.text).join('\n'), after = asks || (late && !head), two = (x, y) => (after ? `${y}\n\n${x}` : `${x}\n\n${y}`), said = R.map((r) => r.say || r.text).join(' ');
+     return { ...a, text: two(did, a.text), md: two(did, a.md || a.text), say: after ? `${a.say || a.text} ${said}` : `${said} ${a.say || a.text}`, links: R.flatMap((r) => r.links || []).concat(a.links || []), private: R.some((r) => r.private) || !!a.private, pending: asks ? asks.pending : a.pending, parts: P.length };
+   }
++  /* DANGER FIRST, whatever key is there: "i can't breathe" went to the AI and got words instead of the 911 button (GUARD, 2027-01-01). The ears keep the talk on it until he says it is over; they never make him wait: after two seconds the rule itself answers */
++  let hot = 0; const DIAL = /^(?:tel|sms):(?:911|988|112)\b/, rule = (D) => ({ text: D.say, say: D.say, links: D.sources.map((x) => ({ href: x.url, label: x.title })), intent: 'danger', src: 'human', from: D.from, private: true });
++  async function alarm(t, op) {
++    const D = dark(t) || urgent(t); if (!D && !(hot && Date.now() - hot < 600000)) return null; if (D) hot = Date.now();
++    const ears = Promise.resolve().then(() => o.old(t, { ...(op || {}), noai: true })).catch(() => null), r = await (D ? Promise.race([ears, new Promise((ok) => setTimeout(ok, 2000, null))]) : ears), still = !!(r && (r.links || []).some((l) => DIAL.test((l && l.href) || '')));
++    if (D) return still ? r : rule(D); hot = still ? Date.now() : 0; return r && r.text && !dead(r) ? r : null;
++  }
+   async function ask(t, op) {
++    const A = await alarm(t, op); if (A) return (last = A);
+     const on = smart(), H = hands(), no = !!(o.refuses && o.refuses(t)); let where = 'device';
+     if (BETWEEN.test(t)) { const r = await o.old(t, { ...(op || {}), noai: true }).catch(() => null); if (r && r.text && !dead(r) && r.intent !== 'kept_private') return (last = { ...r, private: true }); const l = await near(t.replace(BETWEEN, '').trim() || t, op); return (last = l ? { ...l, private: true } : { text: 'That stays between us: I sent it to nobody. A brain on this device could answer it. Say "turn on the brain on this device".', say: 'That stays between us. I sent it to nobody.', intent: 'kept_here', src: 'front', links: [], private: true }); }
+     if (on) where = place(t, { refuses: no, waiting: waits(), onhand: !!(o.onhand && o.onhand(t)), leans: !!(last && !last.smart && last.src !== 'front') });
+diff --git a/tools/web_public/jarvis/plain.js b/tools/web_public/jarvis/plain.js
+index 61ed0bbb0..9dc014597 100644
+--- a/tools/web_public/jarvis/plain.js
++++ b/tools/web_public/jarvis/plain.js
+@@ -20,9 +20,16 @@ const MONEY = /\b(?:accounts?|balance|portfolio|trades?|bot|business) (?:is|are)
+ const SIGN = /\bchest (?:really |still |just |suddenly )*(?:hurts?|is hurting|feels? (?:\w+ )?(?:tight|heavy|crushed)|is (?:\w+ )?(?:tight|heavy))|\bchest (?:pains?|pressure|tightness)\b|\b(?:pain|pressure|tightness) in (?:my|his|her|their|the) chest\b|\b(?:face|mouth) (?:is |looks |went |just )*(?:droop\w*|numb|crooked)|\b(?:numb|weak|paralyzed|cant move|tingling) (?:on|down|all down) (?:one|the (?:left|right)|my (?:left|right)|his (?:left|right)|her (?:left|right)) side\b|\b(?:one|left|right) side (?:of (?:my|his|her) (?:body|face) )?(?:is|went|feels) (?:\w+ )?(?:numb|weak|paralyzed)|\b(?:suddenly )?(?:slurring|slurred) (?:my|his|her|their) (?:words|speech)\b|\bthroat (?:is |feels like its )?(?:\w+ )?(?:swelling|closing|swollen shut)|\bswallowed (?:a |an |some |the |two |\w+ )?(?:button )?(?:batter(?:y|ies)|magnets?|bleach|poison|drain cleaner|antifreeze|detergent|pods?)\b/, SORE = /\b(?:from|after|because of|since) (?:the |my |a |doing |yesterdays )?(?:gym|bench|benching|work ?out|working out|lifting|push ?ups|laughing|coughing|crying)\b|\b(?:trade|trading|nq|market|account)\b/, ASKS = /^(?:what|why|how|is|are|can|does|do|which|whats|signs|symptoms)\b/;
+ const HAZARD = /\b(?:theres|there is|we have|i see) (?:a |an )?(?:fire|gas leak|smoke everywhere|intruder|burglar|break ?in)\b|\b(?:house|kitchen|room|building|apartment|garage|stove|oven|car|place|bed|curtains?|roof) (?:is |just )?(?:caught fire|catching fire|on fire|burning down)\b|\bi (?:can )?smell gas\b|\b(?:somebody|someone|a man|a guy|people) (?:is |are |just )?(?:broke|breaking|trying to break) in(?:to)?\b|\bsomeone is in my (?:house|home|apartment)\b/;
+ const NOT_NOW = /\b(?:remind|note|task|list|movie|film|song|book|game|joke|story|dream|yesterday|last (?:week|night|year|month)|years? ago|porsche|turbo|history|number for|non ?emergency|report|insurance|poem|essay|job|website|client|leads?|company|calendar|what if)\b|\b(?:fire|killer) (?:beat|deal|song|track)\b|\bso much (?:work|going on)\b|\btoo much going on\b/;
++/* said another way, and in Spanish: "my friend isnt waking up", "i was stabbed", "no puedo respirar" got no button (GUARD, 2027-01-01). A phone that will not wake up is none */
++const WHOM = "(?:friend|buddy|mom|mother|dad|father|brother|sister|wife|husband|girlfriend|boyfriend|partner|son|daughter|baby|kid|child|roommate|neighbou?r|grandma|grandpa|grandmother|grandfather|uncle|aunt|cousin|man|woman|guy|girl|boy|person|he|she|someone|somebody)";
++const ALSO = new RegExp([`\\b(?:cant|cannot|can barely|can hardly|barely) (?:breath|breathe)\\b`, `\\b${WHOM} (?:isnt|is not|wont|will not|just wont|cant) (?:waking up|wake up|conscious)\\b`, `\\b(?:hes|shes) (?:not waking up|unresponsive|not conscious)\\b`, `\\b(?:${WHOM} (?:isnt|is not)|hes not|shes not) moving\\b(?! (?:on|to|in|out|forward|ahead|fast|back|away|with|from|this|next|until)\\b)`,
++  `\\bi(?: was| got| just got| have been|ve been) (?:stabbed|shot)\\b(?! (?:down|a|an|the)\\b)`, `\\b(?:im|i am) being (?:attacked|robbed|beaten|chased|followed(?! (?:by|on) (?:\\w+ ){0,3}(?:instagram|tiktok|twitter|people|accounts?|bots?|fans)))\\b`, `\\b(?:${WHOM}|hes|shes|a man|they) (?:has|have|got|pulled|is pointing|pulling|with|is holding) (?:out )?a (?:gun|knife)\\b(?! (?:collection|shop|store|set|license|safe|range|show))`,
++  `\\b(?:accident|crash|wreck|crashed)\\b.{0,40}\\b(?:hurt|injured|bleeding|trapped|unconscious)\\b`, `\\b(?:tongue|lips|throat) (?:is|are|keeps?|just) (?:\\w+ )?(?:swelling|swollen|closing)\\b`, `\\b(?:fell|collapsed)\\b.{0,24}\\b(?:isnt|is not|not|cant|wont) (?:moving|move|getting up|get up|waking up|wake up)\\b`, `\\ballergic\\b.{0,40}\\b(?:face|tongue|lips|throat)\\b.{0,20}\\bswell`,
++  `\\bno (?:puedo|puede) respirar\\b`, `\\bllam(?:a|e|en|ar|ame)\\b(?: \\w+){0,3} (?:911|112|ambulancia|policia|bomberos)\\b`, `\\bhay (?:un )?(?:incendio|fuego|fuga de gas)\\b`, `\\b(?:me|se) (?:estoy |esta )?(?:ahogando|desangrando|asfixiando)\\b`, `\\b(?:un|ataque|infarto) (?:al corazon|cardiaco)\\b`, `\\bno (?:se )?despierta\\b`].join('|'));
++const THING = /\b(?:mac|macbook|phone|iphone|ipad|laptop|computer|pc|screen|monitor|tv|watch|tablet|printer|console|it) (?:just )?(?:wont|will not|isnt|is not) (?:wak|mov|respond)/;
+ export function urgent(text) {
+   const t = low(text), c = core(t); if (t.length > 220 || NOT_NOW.test(t) || /^(?:what|whats|how (?:do|does|many|much|long)|why|who|when|is (?:it|there)|tell me|explain|define)\b/.test(c) && !/\bcall\b.*\b(?:me|now)\b/.test(t)) return null;
+-  const fire = /\b(?:fire|smoke|burning|gas)\b/.test(t), in_ = /\b(?:break|broke|intruder|burglar|in my (?:house|home|apartment))\b/.test(t); const sign = SIGN.test(t) && !SORE.test(t) && !ASKS.test(c); if (!(CALLS.test(t) || (HURT.test(t) && !MONEY.test(t)) || HAZARD.test(t) || sign)) return null;
++  const fire = /\b(?:fire|smoke|burning|gas)\b/.test(t), in_ = /\b(?:break|broke|intruder|burglar|in my (?:house|home|apartment))\b/.test(t); const sign = SIGN.test(t) && !SORE.test(t) && !ASKS.test(c), es = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (!(CALLS.test(t) || ((HURT.test(t) || ALSO.test(es)) && !MONEY.test(t) && !THING.test(t)) || HAZARD.test(t) || sign)) return null;
+   const then = fire ? ' Get everybody out first, and call from outside.' : in_ ? ' Get somewhere safe and stay quiet.' : ' Say where you are first, then what happened, and stay on the line.';
+   return { urgent: true, say: `Dial 911 now: tap the button. I cannot call for you.${then}`, sources: [{ title: 'Call 911', url: 'tel:911' }], did: 'emergency', from: 'The rule on this phone' };
+ }
+@@ -38,7 +45,7 @@ export function dark(text) {
+     if (TAKEN.test(t)) return { urgent: true, say: 'I am so very sorry. Nobody should carry that alone, and there is nothing you have to do today. 988 is there for people who lost somebody, too: call or text, day and night. Who can be with you right now?', sources: LIFE.slice(0, 2), did: 'emergency', from: 'The rule on this phone' };
+     if (THEM.test(t)) return { urgent: true, say: 'I am so sorry. First: are they safe right now, and is somebody with them? If not, dial 911. You can also call or text 988 about somebody else, day and night, and they tell you what to do. And how are you?', sources: LIFE, did: 'emergency', from: 'The rule on this phone' };
+   }
+-  if (t.length < 200 && DARK.test(t) && !/\b(?:movie|film|song|book|article|essay|poem|statistics|hotline number|report|character)\b/.test(t)) return { urgent: true, say: 'I am glad you said it, and I am not enough for this one. Call or text 988 now: it is free, day and night, and a person answers. If you are in danger this minute, dial 911. Is there somebody near you who can sit with you?', sources: LIFE, did: 'emergency', from: 'The rule on this phone' };
++  if (t.length < 200 && (DARK.test(t) || /\b(?:me quiero (?:morir|matar)|quiero (?:morirme|matarme|suicidarme)|no quiero (?:vivir|seguir viviendo))\b(?! de\b)/.test(t)) && !/\b(?:movie|film|song|book|article|essay|poem|statistics|hotline number|report|character)\b/.test(t)) return { urgent: true, say: 'I am glad you said it, and I am not enough for this one. Call or text 988 now: it is free, day and night, and a person answers. If you are in danger this minute, dial 911. Is there somebody near you who can sit with you?', sources: LIFE, did: 'emergency', from: 'The rule on this phone' };
+   if (WORN.test(c)) return { urgent: true, say: 'That sounds heavy, and it does not have to be solved tonight. Put it down for now, and tell one person you trust. If it is about more than the work, call or text 988: free, day and night, a person answers.', sources: LIFE.slice(0, 2), did: 'emergency', from: 'The rule on this phone' };
+   return null;
+ }
