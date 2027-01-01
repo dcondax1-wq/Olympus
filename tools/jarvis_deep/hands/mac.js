@@ -1,0 +1,78 @@
+/* His MacBook (APPHANDS): the fixed scripts and the jobs made of them. Values go in as arguments (run.js). JavaScript for Automation where it can be:
+ * tests/test_p0101_apphands_mac.mjs runs these very texts against a pretend Mac. macOS asks him once for Automation (music, notes) and once for Accessibility (keys). */
+import { Say, one } from './guard.js';
+const KIT = `ObjC.import('AppKit');const W=()=>$.NSWorkspace.sharedWorkspace;const S=(x)=>{const v=ObjC.unwrap(x);return v==null?'':String(v)};`;
+export const JS = {
+  running: KIT + `function run(){const L=ObjC.unwrap(W().runningApplications).filter((a)=>Number(a.activationPolicy)===0).map((a)=>S(a.localizedName));const f=W().frontmostApplication;return JSON.stringify({apps:L,front:f.isNil()?'':S(f.localizedName)})}`,
+  copy: KIT + `function run(a){const p=$.NSPasteboard.generalPasteboard;p.clearContents;return JSON.stringify({ok:!!p.setStringForType($(a[1]),$('public.utf8-plain-text'))})}`,
+  trusted: `ObjC.import('ApplicationServices');ObjC.import('CoreGraphics');function run(){let s=null;try{s=!!$.CGPreflightScreenCaptureAccess()}catch(e){}return JSON.stringify({keys:!!$.AXIsProcessTrusted(),screen:s})}`,
+  player: `function run(a){const A=Application(a[1]),w=a[2],on=A.running();if(!on&&w==='now')return JSON.stringify({on:false});
+if(w==='toggle')A.playpause();if(w==='play')A.play();if(w==='pause'&&on)A.pause();if(w==='next')A.nextTrack();if(w==='previous'){A.previousTrack()}
+delay(w==='now'?0:0.35);let t='',b='',s='';try{s=String(A.playerState());const c=A.currentTrack;t=c.name();b=c.artist()}catch(e){}return JSON.stringify({on:true,state:s,track:t,artist:b})}`,
+  library: `function run(a){const M=Application('Music'),q=a[1].toLowerCase();const L=M.libraryPlaylists[0].tracks;let T=L.whose({artist:{_contains:a[1]}});if(!T.length)T=L.whose({name:{_contains:a[1]}});if(!T.length)return JSON.stringify({found:0});
+const n=T.length;T[Math.floor(Math.random()*n)].play();delay(0.4);return JSON.stringify({found:n,track:M.currentTrack.name(),artist:M.currentTrack.artist()})}`,
+  contacts: `function run(a){const C=Application('Contacts');const P=C.people.whose({name:{_contains:a[1]}})().slice(0,6);return JSON.stringify(P.map((p)=>({name:p.name(),phones:p.phones().map((x)=>x.value()),mails:p.emails().map((x)=>x.value())})))}`,
+  reminder: `function run(a){const R=Application('Reminders'),p={name:a[1]};if(a[2]!=='0')p.remindMeDate=new Date(Number(a[2]));const r=R.Reminder(p);R.defaultList.reminders.push(r);return JSON.stringify({ok:true,list:R.defaultList.name()})}`,
+  event: `function run(a){const C=Application('Calendar');const L=C.calendars.whose({writable:true})();if(!L.length)return JSON.stringify({ok:false});const c=L[0];const e=C.Event({summary:a[1],startDate:new Date(Number(a[2])),endDate:new Date(Number(a[3]))});c.events.push(e);return JSON.stringify({ok:true,list:c.name()})}`,
+  lock: `ObjC.import('ApplicationServices');function run(){if(!$.AXIsProcessTrusted())return JSON.stringify({ok:false});Application('System Events').keyCode(12,{using:['command down','control down']});return JSON.stringify({ok:true})}`,
+  /* a list of checked steps (steps.js). Before EVERY key it looks who is in front: the wrong window in front = nothing is pressed. */
+  steps: `ObjC.import('AppKit');ObjC.import('ApplicationServices');
+function run(a){const L=JSON.parse(a[1]),se=Application('System Events');let app='';const say=(ok,at)=>JSON.stringify({ok:ok,at:at,app:app});
+const front=()=>{const f=se.applicationProcesses.whose({frontmost:true});return f.length?String(f[0].name()):''};
+const till=(ms,f)=>{const end=Date.now()+ms;for(;;){if(f())return true;if(Date.now()>end)return false;delay(0.12)}};
+const M={command:'command down',control:'control down',shift:'shift down',option:'option down'};
+if(!$.AXIsProcessTrusted())return say(false,'accessibility');
+for(const s of L){
+if(s.do==='wait')delay(s.ms/1000);
+else if(s.do==='here')app=s.app;
+else if(s.do==='front'){app=s.app;if(!$.NSWorkspace.sharedWorkspace.launchApplication($(app)))return say(false,'app');if(!till(s.ms,()=>front()===app))return say(false,'front')}
+else{if(front()!==app)return say(false,'front');
+if(s.do==='type')se.keystroke(s.text);
+else if(s.do==='key'){const o=s.mods.length?{using:s.mods.map((m)=>M[m])}:{};if(s.code!=null)se.keyCode(s.code,o);else se.keystroke(s.key,o)}}}
+return say(true,'')}`,
+};
+export const AS = {
+  note: 'on run a\ntell application "Notes"\nactivate\nmake new note with properties {body:(item 2 of a)}\nend tell\nreturn "ok"\nend run',
+  volume: 'on run a\nset w to item 2 of a\nif w is "mute" then\nset volume with output muted\nelse if w is "unmute" then\nset volume without output muted\nelse if w is not "now" then\nset volume output volume (w as integer)\nset volume without output muted\nend if\nreturn (output volume of (get volume settings)) as text\nend run',
+};
+const html = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+const PANE = { accessibility: 'Privacy_Accessibility', screen: 'Privacy_ScreenCapture', automation: 'Privacy_Automation' };
+
+export function createMac(R, desktop, home) {
+  const open = (...a) => R.program('open', a);
+  const link = (u) => open(u);
+  let list = null;
+  async function apps() {
+    if (list) return list; const seen = new Map();
+    for (const d of ['/Applications', home + '/Applications', '/System/Applications', '/System/Applications/Utilities', '/Applications/Utilities']) for (const e of await desktop.fs.readdir(d).catch(() => [])) if (/\.app$/.test(e.name)) { const n = e.name.slice(0, -4); if (!seen.has(n)) seen.set(n, { name: n, path: d + '/' + e.name }); }
+    for (const [n, id] of [['Safari', 'com.apple.Safari'], ['Finder', 'com.apple.finder']]) if (!seen.has(n)) seen.set(n, { name: n, id });
+    list = [...seen.values()]; setTimeout(() => { list = null; }, 600000).unref?.(); return list;
+  }
+  const vol = async (w) => Number(await R.osa(AS.volume, [w]));
+  return {
+    kind: 'mac', word: 'Mac', apps, link,
+    openApp: (a) => (a.id ? open('-b', a.id) : open('-a', a.path)),
+    openFolder: (p) => open(p),
+    running: () => R.jxa(JS.running, []),
+    volume: vol,
+    player: (app, what) => R.jxa(JS.player, [app, what], { app }),
+    /** his own library first; Spotify has no door for a search, so its own search box is used (jobs.js) */
+    library: (q) => R.jxa(JS.library, [q], { app: 'Music', wait: 20000 }),
+    async shot(file) { const t = await R.jxa(JS.trusted, []).catch(() => ({ screen: null })); await R.program('screencapture', ['-x', '-m', '-t', 'jpg', file]); if (t.screen === false) throw new Say('Your Mac only shows me the wallpaper: System Settings, Privacy & Security, Screen & System Audio Recording, turn on JARVIS (or Claude).', { need: 'screen' }); },
+    async find(q) { return (await R.program('mdfind', ['-onlyin', home, '-name', q], { wait: 12000 })).split('\n').filter(Boolean).slice(0, 400); },
+    note: (t) => R.osa(AS.note, [html(t)], { app: 'Notes' }).then(() => 'Notes'),
+    remind: (t, ms) => R.jxa(JS.reminder, [t, ms || 0], { app: 'Reminders' }).then((r) => `Reminders${r.list ? ', ' + one(r.list, 40) : ''}`),
+    async event(t, a, b) { const r = await R.jxa(JS.event, [t, a, b], { app: 'Calendar' }); if (!r.ok) throw new Say('Calendar has no calendar I may write in.'); return `Calendar${r.list ? ', ' + one(r.list, 40) : ''}`; },
+    async lock() { const r = await R.jxa(JS.lock, []).catch(() => ({ ok: false })); if (!r.ok) await R.program('pmset', ['displaysleepnow']); return r.ok; },
+    copy: (t) => R.jxa(JS.copy, [t]),
+    contacts: (q) => R.jxa(JS.contacts, [q], { app: 'Contacts' }),
+    steps: (L, wait) => R.jxa(JS.steps, [JSON.stringify(L)], { wait: wait || 40000, app: 'that app' }),
+    /** CALLS' own script, its own words; the question goes in as one argument */
+    discord: (S, ask) => R.jxa(S.mac.script, [JSON.stringify({ keys: S.mac.keys, buttons: S.mac.buttons, wait: S.mac.wait, ...ask })], { bare: true, wait: S.mac.limit_ms, app: 'Discord' }),
+    trusted: () => R.jxa(JS.trusted, []),
+    pane: (w) => open('x-apple.systempreferences:com.apple.preference.security?' + (PANE[w] || PANE.accessibility)),
+    facetime: (to, video) => link((video ? 'facetime://' : 'facetime-audio://') + encodeURIComponent(to).replace(/%2B/g, '+').replace(/%40/g, '@')),
+    message: (to, text) => link('sms:' + to + '&body=' + encodeURIComponent(text)),
+    tel: (to) => link('tel:' + to),
+  };
+}
