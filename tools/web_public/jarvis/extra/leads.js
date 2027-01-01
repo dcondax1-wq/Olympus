@@ -3,5 +3,7 @@ const MAYBE = /\b(?:web ?-?s[it]{1,3}e?s?|sites?|web ?pages?|home ?pages?|webist
 export function create({ OS, ask }) {
   let L = null, open = 0; const load = () => L || (L = import('../leads/index.js?v=1').then((m) => m.createLeads({ OS, ask })).catch((e) => { L = null; throw e; }));
   const fresh = () => { if (Date.now() - open < 36e5) return true; try { return Date.now() - ((JSON.parse(localStorage.getItem('jarvis.leads')) || {}).at || 0) < 36e5; } catch (e) { return false; } };
-  return { hear: async (text) => { const t = String(text || ''); if (!fresh() && !(HUNT.test(t) && MAYBE.test(t))) return null; const r = await (await load()).hear(t); if (r && r.intent === 'leads') open = Date.now(); return r; } };
+  // while a list of shops is open, "show me the list", "number two" and "yes" are about it; the ear before the teams would read them as his shopping list (the draft's stage does the same: site60/stage.js)
+  let over = false; function first() { const J = globalThis.window && window.JARVIS_SMART; if (over || !J || !J.ask) return; over = true; const was = J.ask; J.ask = async function (t, op) { if (fresh() && !(op && ((op.images && op.images.length) || op.exact)) && !(J.refuses && J.refuses(t))) { const r = await load().then((A) => A.open(t)).catch(() => null); if (r) return { ...r, team: 'leads' }; } return was.apply(J, arguments); }; }
+  return { hear: async (text) => { const t = String(text || ''); if (!fresh() && !(HUNT.test(t) && MAYBE.test(t))) return null; const r = await (await load()).hear(t); if (r && r.intent === 'leads') { open = Date.now(); first(); } return r; } };
 }

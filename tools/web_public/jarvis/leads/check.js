@@ -27,6 +27,12 @@ export const FAULT = {
   title: [12, 'Google shows it without saying what they do or where'],
   noform: [10, 'there is no way to ask for a quote on it'],
 };
+// the same in two to five words, for the list on the screen
+const FEW = { gone: 'address for sale', dead: 'web address gone, ring first', google: 'page switched off by Google', down: 'does not open', filler: 'filler text on it', dials: 'dials a wrong number', broken: 'contact link broken', small: 'tiny on a phone', social: 'social media page only', booking: 'booking page only', mail: 'email link broken', lock: 'marked not secure', nophone: 'no phone number', silent: 'did not open for me', old: 'built long ago', year: 'still says {y}', notap: 'no call button', title: 'no title for Google', noform: 'no way to ask' };
+export const few = (f) => FEW[f.code].replace('{y}', f.y || 'an old year');
+// and what the draft does about it: for the talk with the owner
+const FIXED = { small: 'it fits a phone', lock: 'it opens safely once it has its address', nophone: 'the number is the first thing to tap', notap: 'one tap calls them', dials: 'the button dials the number it shows', old: 'it looks like this year', year: 'nothing on it gets old', title: 'Google reads who they are and where', noform: 'a visitor asks for a day in three taps', filler: 'their own words are on it', broken: 'the way to reach them works', mail: 'the way to reach them works', gone: 'there is a page again', dead: 'there is a page again', google: 'there is a page again', down: 'there is a page again', silent: 'there is a page that opens', social: 'the page is theirs', booking: 'the page is theirs' };
+export const fixed = (found) => [...new Set(found.map((f) => FIXED[f.code]))].slice(0, 3);
 export const line = (f) => FAULT[f.code][1].replace('{y}', f.y || 'an old year');
 const FREE = /(?:wixsite\.com|weebly\.com|godaddysites\.com|wordpress\.com|blogspot\.com|square\.site|webs\.com|tripod\.com|angelfire\.com)$/i;
 export const freeHost = (h) => FREE.test(h);
