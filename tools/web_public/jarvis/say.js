@@ -10,6 +10,7 @@
 //   event 'jarvis:saying' { phase: 'on' | 'paused' | 'off', text, i }: what he says now, for the page's pause and skip buttons; current() = the handle of it
 //   keepOpen()  the first tap anywhere on this page opens the speaker     waiting() = the answer the phone did not let him say: he says it at the next tap on empty page
 //   fullVoice(yes)  the big voice, about 70 MB: it is only fetched after his yes (progress().ask = the question, '' = nothing to ask)
+//   can(text), warm([lines])  short lines that must come at once: how soon he could say one (2 | 1 | 0), and making them while nobody waits
 //   progress()  { part 0..1, line: 'Getting my voice: 40%' | '', small, big }        event 'jarvis:voice-load' with the same
 //
 // Where the sound comes from, best first: 1. lines made beforehand (voices/<voice>.mp3s: "Good evening.", "On it."), 2. the voice made on this device (say-worker.js:
@@ -157,7 +158,8 @@ function make(what, text, onpiece, voice) {
 
 // ---------------------------------------------------------------- the lines made beforehand
 let listP = null; const packs = {}, made = new Map();
-const lines = () => listP || (listP = fetch(new URL('./voices/lines.json', import.meta.url)).then((r) => r.json()).then((l) => { pack(settings().voice, l); return l; }).catch(() => { listP = null; return {}; }));
+let listNow = null;
+const lines = () => listP || (listP = fetch(new URL('./voices/lines.json', import.meta.url)).then((r) => r.json()).then((l) => { listNow = l; pack(settings().voice, l); return l; }).catch(() => { listP = null; return {}; }));
 const pack = (v, l) => (l[v] ? packs[v] || (packs[v] = fetch(new URL('./voices/' + l[v].file, import.meta.url)).then((r) => r.arrayBuffer()).catch(() => { delete packs[v]; return null; })) : null);
 /** a ready-made line as 24 kHz sound, or null */
 export async function clip(text, voice) {
@@ -168,7 +170,17 @@ export async function clip(text, voice) {
   const b = await new Promise((ok, no) => { const p = new O(1, 1, RATE).decodeAudioData(all.slice(at[0], at[0] + at[1]), ok, no); if (p && p.then) p.then(ok, no); }).catch(() => null);
   if (b) remember(k, b.getChannelData(0)); return b && b.getChannelData(0);
 }
-const remember = (k, x) => { made.set(k, x); if (made.size > 40) made.delete(made.keys().next().value); };
+const remember = (k, x) => { made.set(k, x); if (made.size > 60) made.delete(made.keys().next().value); };
+/** how soon could he say this short line? 2 = at once (made beforehand, or already made here), 1 = his quick voice is here and makes it in a moment, 0 = not at all: then nobody should count on it */
+export const can = (text) => { const v = settings().voice, b = bare(text); return made.has(v + '|' + b) || (listNow && listNow[v] && listNow[v].lines[b] && packs[v]) ? 2 : eng.small.on || eng.big.on ? 1 : 0; };
+/** short lines he will need in a moment ("One second."), made while nobody waits, so they start at once later. Nothing is played, and nothing is downloaded that was not coming anyway */
+export async function warm(texts) {
+  if (!readyP || !isOn()) return; for (const t of texts) {
+    const v = settings().voice, w = speechText(t) || t, k = v + '|' + bare(w); if (made.has(k) || await clip(t, v) || job || orders.size || !(eng.small.on || eng.big.on)) continue;
+    const what = await size(); if (!what || job || (what === 'small' && voiceOf(v).depth !== 1)) continue; const all = []; if (!(await make(what, w, (p) => all.push(p)).done) || settings().voice !== v) continue;
+    const y = new Float32Array(all.reduce((a, p) => a + p.length, 0)); let a = 0; for (const p of all) { y.set(p, a); a += p.length; } if (a) remember(k, y);
+  }
+}
 
 // ---------------------------------------------------------------- the speaker
 let byPhone = false, ctx = null, out = null, gain = null, ears = null, buf = null, mine = false, gone = false;
@@ -304,7 +316,7 @@ function reply(input, o) {
     if (ctx.currentTime !== clock) { clock = ctx.currentTime; alive = performance.now(); } else if (!document.hidden && performance.now() - alive > 900) { if (performance.now() - alive > 3500) { me.finish('blocked'); return; } safe(() => ctx.resume().catch(() => null)); }      // a call or another app took the sound
     for (let k = Math.max(0, cur); k < L.length && L[k].sh && L[k].at <= t + 0.001; k++) if (k > told) { cur = k; told = k; L[k].w = -1; if (!L[k].lead) { call('onsentence', L[k].show, k, L[k].line); show('on'); } if (k > 8) { L[k - 8].raw = []; L[k - 8].n = 0; } } else cur = k;
     spoken(L[cur], L[cur] ? where(L[cur], t) : 0);
-    if (t >= end - 0.002) { if (full) { if (ctx.currentTime - org > end + 0.05) me.finish(me.last || 'end'); } else { zero = end; on = false; need = Math.min(3, (need || 0.4) * 2); poke(); } }
+    if (t >= end - 0.002) { if (full) { if (ctx.currentTime - org > end + 0.05) me.finish(me.last || 'end'); } else { zero = end; on = false; if (L.some((l) => !l.made)) need = Math.min(3, (need || 0.4) * 2); poke(); } }
   }
   function spoken(l, f) { if (!l || l.lead) return; const n = l.words.length, k = Math.min(n - 1, Math.floor(f * n)); if (k > (l.w === undefined ? -1 : l.w)) { l.w = k; const same = L.filter((x) => x.line === l.line), before = same.slice(0, same.indexOf(l)).reduce((a, x) => a + x.words.length, 0); call('onword', l.words[k], before + k, same.reduce((a, x) => a + x.words.length, 0), l.line); } }
   const left = (i) => L.slice(i).filter((l) => !l.lead).map((l) => l.show).join(' ');
@@ -340,7 +352,7 @@ function reply(input, o) {
     },
     handle: {
       stop: () => me.finish('stop'), done: doneP,
-      pause() { if (over || held) return false; held = true; if (me.phone) { if (me.cutPhone) me.cutPhone(); } else if (L.length) lay(Math.max(0, cur), spot() - 0.15); show('paused'); return true; },
+      pause() { if (over || held) return false; held = true; if (me.phone) { if (me.cutPhone) me.cutPhone(); } else if (L.length && (on || end > zero)) lay(Math.max(0, cur), spot() - 0.15); show('paused'); return true; },
       resume() { if (over || !held) return false; held = false; poke(); tryStart(); show('on'); return true; },
       /** the next sentence, or -1 = the one before (or this one again when he is well into it) */
       skip(n) {
