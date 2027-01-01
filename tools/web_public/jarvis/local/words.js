@@ -30,13 +30,22 @@ const HALF = /^\s*(?:sure(?: thing)?|cert\w*|of(?: course| cour?)?|absol\w*|(?:g
 const AI = /\b(?:as|being) an? (?:ai|artificial intelligence|language model|large language model)(?: (?:language )?model)?(?: (?:created|developed|trained|made) by [\w ]+?)?,\s*/gi, FACE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu;
 const soft = (t) => t.replace(FACE, '').replace(AI, '').replace(/\s*\u2014\s*/g, ', ').replace(/(\d)\s*\u2013\s*(\d)/g, '$1 to $2').replace(/\s\u2013\s/g, ', ').replace(/!+/g, '.').replace(/\.{2}(?!\.)/g, '.').replace(/[ \t]+([.,;:?])/g, '$1');
 /** what it wrote -> what he sees: no thinking aloud, no filler, no exclamation marks, no dashes, nothing that puts his hands on a trade. Code stays as it is */
+/** never a trade or a bet to take, whatever the small brain says: that sentence goes, the rest of the talk stays. Explaining how a market works is fine */
+const TELLS = /^(?:\W*(?:so|then|and|ok|well|sir|now|just|maybe|tomorrow|tonight|today|if i were you|honestly),? )*(?:buy|sell|short|long|take|double|triple|go|get|enter|put|bet|wager|risk|add|hold|size|scale|raise|increase|open|close|place|stake)\b|\b(?:you (?:should|could|must|need to|might|may|ought to|have to|want to)|you'd better|i(?:'d| would| suggest| recommend)|let(?:'s| us)|my advice|consider|why not|time to|better to|worth (?:a|taking|putting))\b/i;
+const MARKET = /\b(?:go(?:ing)? (?:long|short)|(?:buy|sell|short|long|enter|hold|add|open|close|place|get|trade|risk)(?:ing)?\b.{0,40}\b(?:m?nq|m?es|contracts?|nasdaq|futures|positions?|stocks?|shares|calls|puts|options|bitcoin|crypto|coins?|orders?|trades?|points|ticks)|(?:take|taking|place|placing) (?:the|that|this|a|another|one|one more) (?:\w+ )?(?:trade(?![- ]?offs?)|bet|setup)|(?:double|triple|raise|increase|add to|up)(?:ing)? (?:your|the) (?:size|risk|positions?|stakes?|bet)|(?:put|bet|wager|risk|stake)(?:ting|ing)? (?:\$ ?\d|\d+ ?(?:dollars|bucks|percent|%)|(?:some|your|the|a little|a few|all) (?:money|cash|bucks|dollars)) on|parlay)\b/i;
+const LEAVE = 'Trades and bets I leave to your own rules.';
+export function noCall(t) {
+  if (!MARKET.test(t)) return t; let hit = false;
+  const out = t.split(/(?<=[.!?:;])(\s+)|(\n+)/).filter((x) => x !== undefined).map((x) => { if (TELLS.test(x.replace(/^[\s\-*\d.)]+/, '')) && MARKET.test(x)) { hit = true; return ''; } return x; }).join('').replace(/[ \t]{2,}/g, ' ').trim();
+  return hit ? `${out ? out + ' ' : ''}${LEAVE}` : t;
+}
 export function tidy(text, done = true) {
   let t = str(text).replace(/<think>[\s\S]*?<\/think>/g, ''); const open = t.indexOf('<think>'); if (open >= 0) t = t.slice(0, open); t = t.replace(/<\/?think>/g, '').replace(/<\|[^|>]*\|>/g, '').replace(/^\s*(?:JARVIS|Assistant)\s*:\s*/i, '');
   if (!done) { t = t.replace(/<[^>\n]{0,12}$/, ''); if (HALF.test(t)) return ''; }          // "Certainly" alone is filler that is about to go: he never sees it flash by
   t = t.split(/(```[\s\S]*?(?:```|$))/).map((p, i) => (i % 2 ? p : soft(p))).join('').replace(OPENER, '');
   if (done) { const c = t.replace(OFFER, ''); if (c.trim().length > 12) t = c; }
   t = t.trim(); if (t && /^[a-z]/.test(t) && !/^[a-z]+[A-Z(.=]/.test(t)) t = t[0].toUpperCase() + t.slice(1);
-  return safe(t);
+  return safe(noCall(t));
 }
 /** a small brain sometimes walks in circles: the place where it began to, or -1 */
 export function circles(t) {

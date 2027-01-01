@@ -27,7 +27,7 @@ const HIS = /\b(?:my (?:accounts?|bots?|trades?|trading|balance|payouts?|planner
 
 export function create({ OS, W = typeof window === 'undefined' ? null : window, brain = null, now = Date.now } = {}) {
   let L = brain; if (!L && W && W.document) try { L = start(W); } catch (e) { L = null; } if (!L) return { hear: async () => null, note() {} };
-  let held = null, asked = false; const J = () => (W && W.JARVIS_SMART) || null, smart = () => { try { return !!(J().status().smart || {}).active; } catch (e) { return false; } }, refused = (t) => { try { return !!J().refuses(t); } catch (e) { return false; } };
+  let held = null, asked = -1e9; const J = () => (W && W.JARVIS_SMART) || null, smart = () => { try { return !!(J().status().smart || {}).active; } catch (e) { return false; } }, refused = (t) => { try { return !!J().refuses(t); } catch (e) { return false; } };
   const word = (text, x) => ({ text, say: text, intent: 'local_brain', src: 'ear', from: 'This device', private: true, links: [], ...(x || {}) }), fire = (n, detail) => { try { W.dispatchEvent(new W.CustomEvent(n, { detail })); } catch (e) { /* no page */ } };
   const tell = (text, why) => fire('jarvis:notice', { key: `brain-${now()}`, text, why, ask: '' });
   if (W && W.document) import('../local/panel.js?v=1').then((m) => m.mount(L, W)).catch(() => { /* the card in Settings is missing; his words still work */ });
@@ -37,7 +37,7 @@ export function create({ OS, W = typeof window === 'undefined' ? null : window, 
     const s = L.status(), o = s.own, b = s.browser, kept = o.kept.map(byId).filter(Boolean)[0];
     if (o.state === 'loading') return o.phase === 'load' ? 'It is here and waking up now.' : `It is on its way: ${Math.round(o.p * 100)} percent of ${size(o.mb)}.`; if (b.state === 'loading') return `${b.name} is fetching it: ${Math.round(b.p * 100)} percent.`;
     if (o.state === 'ready' || b.state === 'ready') return `Yes. ${o.state === 'ready' ? `The brain I keep here is on (${o.name}, ${size(o.mb)})` : `${b.name}'s own brain is on`}. It works without a key and without the internet, and nothing you say leaves this device. What it does not have is today's news, prices or your numbers.`;
-    if (o.state === 'failed') return o.why; if (s.state === 'none') return `Not on this device. ${o.why}`; return `It is off. Say "turn on the brain on this device": ${kept ? 'its files are already here.' : `one download of ${size(best().mb)}, and then I can talk without a key and without the internet.`}`;
+    if (o.state === 'failed') return o.why; if (s.state === 'none') return `Not on this device. ${o.why}`; return `It is off. Say "turn on the offline brain": ${kept ? 'its files are already here.' : `one download of ${size(best().mb)}, and then I can talk without a key and without the internet.`}`;
   }, best = () => { const O = L.own.offers(); return O.find((x) => x.best) || O[0]; };
   /** his yes came: it starts, he can go on talking, and hears when it is there */
   function fetchIt(id) { const m = byId(id); L.own.turnOn(id).then((ok) => (ok ? tell('The brain on this device is ready.', 'It answers without a key now, and nothing you say leaves this device.') : L.own.why && tell('The brain on this device did not start.', L.own.why))); return word(`It is coming, ${size(m.mb)}. Keep this page open; you can go on talking, and I tell you when it is ready.`); }
@@ -50,38 +50,45 @@ export function create({ OS, W = typeof window === 'undefined' ? null : window, 
   /** his sentences about the brain itself: they are done at once, with every kind of brain */
   async function about(t) {
     if (held && now() - held.at > 120000) held = null; if (held && YES.test(t)) { const id = held.id; held = null; return fetchIt(id); } if (held && NO.test(t)) { held = null; return word('Left as it is.'); }
-    const z = SIZE.exec(t); if (z && (asked || held || L.state !== 'none')) return on(/quick|small/i.test(z[1]) ? 'small' : /best|big/i.test(z[1]) ? 'big' : 'mid');
-    if (ON.test(t)) { asked = true; return on(); } if (HALT.test(t) && L.own.state === 'loading') { L.own.stop(); return word('Stopped. What already came is kept, so it goes on from there next time.'); }
+    const z = SIZE.exec(t); if (z && sizeIsMine(t)) return on(/quick|small/i.test(z[1]) ? 'small' : /best|big/i.test(z[1]) ? 'big' : 'mid');
+    if (ON.test(t)) { asked = now(); return on(); } if (HALT.test(t) && L.own.state === 'loading') { L.own.stop(); return word('Stopped. What already came is kept, so it goes on from there next time.'); }
     if (OFF.test(t)) { L.own.turnOff(); if (L.browser.state === 'ready') L.browser.turnOff(); return word('It is off. Its files stay here for next time.'); }
     if (GONE.test(t)) { const mb = L.own.kept.map(byId).filter(Boolean).reduce((n, m) => n + m.mb, 0), n = await L.own.remove(); return word(n ? `Removed. ${size(mb || L.own.mb || 0)} are free again.` : 'There is nothing of it on this device.'); }
     if (HOW.test(t)) { await L.ready; return word(how()); } return null;
   }
   const stream = (op) => (text, done) => { const d = { text, done: !!done }; if (op && typeof op.onWords === 'function') try { op.onWords(d); } catch (e) { /* the page's fault */ } fire('jarvis:words', d); };
   /** the question to the brain, the words while they come, never longer than the one who asks will wait */
+  const told = (q) => { try { return W.JABOUT ? W.JABOUT.about(q) : null; } catch (e) { return null; } };
   async function think(q, op, x = {}) {
     await L.ready; if (L.state !== 'ready') return null; fire('jarvis:step', { text: L.own.state === 'ready' && !L.own.awake && L.browser.state !== 'ready' ? 'Waking the brain on this device' : 'Thinking on this device' });
-    let A = null; try { A = W.JABOUT ? W.JABOUT.about(q) : null; } catch (e) { A = null; }          // what he told JARVIS about himself (extra/memory.js): here even the lines that never leave may be read
-    const out = stream(op), r = await L.reply(q, { onWords: (t) => out(t), signal: op && op.signal, facts: (A && A.stays) || [], known: (A && A.mayGo) || [], within: (op && op.late) || 18500 }); if (r) out(r.text, true); return r && x.secret ? { ...r, private: true } : r;
+    const A = told(q);          // what he told JARVIS about himself (extra/memory.js): here even the lines that never leave may be read
+    const out = stream(op), r = await L.reply(q, { onWords: (t) => out(t), signal: op && op.signal, facts: (!x.out && A && A.stays) || [], known: (A && A.mayGo) || [], within: (op && op.late) || 18500 }); if (r) out(r.text, true); return r && x.secret ? { ...r, private: true } : r;
   }
   /** what he says to the brain here and to nobody else */
   async function aside(t, op) {
     const m = ASKIT.exec(t) || SECRET.exec(t); if (!m || refused(m[1])) return null; await L.ready;
-    const r = await think(m[1], op, { secret: true }); return r || word(L.state === 'ready' ? 'The brain on this device did not manage that one. Ask it once more.' : `I keep that here, and the brain on this device is not on, so nobody has read it. ${L.state === 'none' ? L.own.why : 'Say "turn on the brain on this device".'}`);
+    const r = await think(m[1], op, { secret: true }); if (r) sec = now(); return r || word(L.state === 'ready' ? 'The brain on this device did not manage that one. Ask it once more.' : `I keep that here, and the brain on this device is not on, so nobody has read it. ${L.state === 'none' ? L.own.why : 'Say "turn on the offline brain".'}`);
   }
   /** a dead end ("that takes the smart brain", kept private, a source that is down): the last word before he hears it. Called by the page (jarvis-plus.js), never for an errand, his numbers, the news or a hard fact a small brain gets wrong */
   let fell = { q: '', at: 0 };
-  async function rescue(text, op, was) {
+  async function rescue(text, op, was, out = false) {
     if (!plainAsk(op) || refused(text)) return null; const t = clean(text); if (t.length < 3 || t.length > 4000 || DOES.test(t) || NEVER.test(t) || FRESH.test(t) || (fell.q === t && now() - fell.at < 90000)) return null;
-    await L.ready; if (L.state !== 'ready' || (FACT.test(t) && L.grade < 2)) return null; if (HIS.test(t)) { let A = null; try { A = W.JABOUT ? W.JABOUT.about(text) : null; } catch (e) { A = null; } if (!A || !((A.stays || []).length + (A.mayGo || []).length)) return null; }          // about his own things only with his own lines in front of it
-    return think(text, { ...(op || {}), late: 45000 }, { secret: !!was && was.intent === 'kept_private' });
+    await L.ready; if (L.state !== 'ready' || (FACT.test(t) && L.grade < 2)) return null; if (HIS.test(t)) { const A = told(text); if (!A || !((out ? [] : A.stays || []).length + (A.mayGo || []).length)) return null; }          // about his own things only with his own lines in front of it
+    return think(text, { ...(op || {}), late: 43000 }, { secret: !!was && was.intent === 'kept_private', out });
   }
+  /** the page's short way in (jarvis/front.js near): a bare question gets the same door as rescue, and the page's kind of words. He who brings his own instructions (a system message) or raw asks the brain itself */
+  const ask0 = L.ask; if (ask0) L.ask = (M, o = {}) => { const z = Array.isArray(M) && M.length ? M[M.length - 1] : null; if (!z || z.role !== 'user' || o.raw || o.max || M.some((m) => m && m.role === 'system')) return ask0(M, o); return rescue(z.content, { onWords: o.onWords, signal: o.signal }, null, true); };          // out: its answer may be read elsewhere later, so nothing that never leaves goes in
   L.rescue = rescue;
   const tried = async (t, text, op) => { const r = await think(text, op); if (!r) fell = { q: t, at: now() }; return r; };          // it had its chance: not the same wait twice
+  /** what belongs to this brain alone: his word about it, "between us: ...", a "yes" to its own question, "make it shorter" about a secret. The page asks this BEFORE any AI with a key hears him (jarvis-plus.js J.ask), or the secret would go out */
+  const sizeIsMine = (t) => /(?:brain|model)$/i.test(t) || !!held || now() - asked < 180000;          // "the best one" is about this brain only while he talks about it
+  let sec = 0; const secretLast = (t) => sec && now() - sec < 600000 && !!(L.last && L.last.local) && MORE.test(t);
+  L.mine = (text) => { const t = clean(text); return !!t && ([ON, OFF, GONE, HOW, HALT, ASKIT, SECRET].some((x) => x.test(t)) || (SIZE.test(t) && sizeIsMine(t)) || (!!held && now() - held.at < 120000 && (YES.test(t) || NO.test(t))) || secretLast(t)); };
   const plainAsk = (op) => !(op && (op.exact || (op.images && op.images.length)));
   return {
     late: 60000,
     /** before anything else hears it: his word about the brain, and what stays between the two of them */
-    async first(text, op) { if (!plainAsk(op) || refused(text)) return null; const t = clean(text); if (!t || t.length > 2000) return null; return (await about(t)) || aside(t, op); },
+    async first(text, op) { if (!plainAsk(op) || refused(text)) return null; const t = clean(text); if (!t || t.length > 2000) return null; return (await about(t)) || (await aside(t, op)) || (secretLast(t) ? think(text, op, { secret: true }) : null); },
     async hear(text, op) {
       if (!plainAsk(op)) return null; const t = clean(text); if (!t || t.length > 4000) return null; const a = (await about(t)) || (await aside(t, op)); if (a) return a;
       await L.ready; if (L.state !== 'ready' || smart() || refused(text)) return null;          // with a key the mind with the key answers; BRAIN asks JLOCAL itself when that one is silent
@@ -89,6 +96,6 @@ export function create({ OS, W = typeof window === 'undefined' ? null : window, 
       const H = (J() || {}).human || null, asks = MAKE.test(t) || FUN.test(t) || !!(H && ((H.minds && H.minds(t)) || (H.world && H.world(t)))); if (!asks || HIS.test(t) || NEVER.test(t) || (FRESH.test(t) && !/^(?:write|draft|compose|rewrite|translate|proofread|summari[sz]e)\b/i.test(t)) || (FACT.test(t) && L.grade < 2)) return null;
       return tried(t, text, op);
     },
-    note(text, r) { L.note(text, r); },
+    note(text, r) { if (held && !(r && r.intent === 'local_ask')) held = null; L.note(text, r); },          // he went on to something else: a later "yes" is not a yes to the download
   };
 }

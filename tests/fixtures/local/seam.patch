@@ -1,25 +1,24 @@
-diff --git a/tools/web_public/jarvis/extra/index.js b/tools/web_public/jarvis/extra/index.js
-index 2b245fe03..e9afe0e8a 100644
---- a/tools/web_public/jarvis/extra/index.js
-+++ b/tools/web_public/jarvis/extra/index.js
-@@ -11,7 +11,7 @@ const LATE = 20000, TEAMS = { calls, talk, memory, eyes, make, phone, paper, lea
- export function createExtra(o = {}) {
-   const T = Object.entries(o.teams || TEAMS).map(([name, m]) => { try { return { name, m: m.create(o) }; } catch (e) { return null; } }).filter((x) => x && x.m), late = o.late || LATE;
-   async function hear(text, op) {
--    for (const { name, m } of T) { let t; const r = await Promise.race([Promise.resolve().then(() => m.hear(text, op || {})).catch(() => null), new Promise((ok) => { t = setTimeout(ok, late, null); })]); clearTimeout(t); if (r && r.text) return { ...r, team: name }; }
-+    for (const { name, m } of T) { let t; const r = await Promise.race([Promise.resolve().then(() => m.hear(text, m.late ? { ...(op || {}), late: m.late - 1500 } : op || {})).catch(() => null), new Promise((ok) => { t = setTimeout(ok, o.late || m.late || late, null); })]); clearTimeout(t); if (r && r.text) return { ...r, team: name }; }
-     return null;
+diff --git a/tools/web_public/jarvis/front.js b/tools/web_public/jarvis/front.js
+index 58bc51e0c..89cfef168 100644
+--- a/tools/web_public/jarvis/front.js
++++ b/tools/web_public/jarvis/front.js
+@@ -62,6 +62,7 @@ export function createFront(o) {
+   /** a model on this device: nothing leaves, so what is private may be asked too */
+   async function near(t, op) {
+     const L = o.local ? o.local() : null; if (!L || typeof L.ask !== 'function' || (L.state && !/^(?:ready|on|available)$/.test(typeof L.state === 'string' ? L.state : L.state.state || ''))) return null;
++    if (typeof L.rescue === 'function') return L.rescue(t, op).catch(() => null);          // it says itself what it may not take (errands, his numbers, news), reads what he told, and marks a private answer
+     try { const B = J.talkFor ? J.talkFor(t) : [], r = await Promise.race([L.ask([...B, { role: 'user', content: t }], { onWords: op && op.onWords, signal: op && op.signal }), new Promise((ok) => setTimeout(ok, 45000, null))]), text = String((r && (r.text || r)) || '').trim(); return text && typeof (r.text || r) === 'string' ? { text, say: text.slice(0, 480), md: r.md, intent: 'local', src: 'local', from: 'This device', brain: 'This device', links: [], smart: true, private: false } : null; } catch (_) { return null; }
    }
-   /** the picture he shows, before anybody reads the sentence */
+   /** nobody had it. why = the AI's own trouble in plain words ('' = there is no key here) */
 diff --git a/tools/web_public/renaissance/os/jarvis-plus.js b/tools/web_public/renaissance/os/jarvis-plus.js
-index 7f2ca1929..1305f1dc8 100644
+index 34a5cb94d..5296f6639 100644
 --- a/tools/web_public/renaissance/os/jarvis-plus.js
 +++ b/tools/web_public/renaissance/os/jarvis-plus.js
-@@ -195,6 +195,7 @@ export function mount(room, OS) {
-     // "test my key", "google ...", "find three, compare them and put the best in my notes": one wish for the mind, never cut into jobs or reworded on the way
-     if (P0 && !(op && op.exact) && J.whole && J.whole(t) && !(J.refuses && J.refuses(t))) { rest = null; held = null; const r = once(await page(t, op)); if (r && !nobody(r) && r.intent !== 'ai_down') { const [T, E, F, K, S] = await Promise.all([thread, hearing, firstEar, work, reader]); for (const X of [T, E, F, K, S, P0]) if (X && X.note) X.note(t, r); by = 'page'; return r; } }
-     let r0 = await asked(p0 && p0.to && !(op && op.exact) ? p0.to : t, op); const site = r0 && r0.intent === 'open' && /^(.{2,40}?) is not one of your dashboards here/.exec(String(r0.text || '')); if (site) { const l = await OS.run('site_link', { site: site[1].toLowerCase() }).catch(() => null); r0 = l && l.ok ? shape(l) : { ...r0, text: `I have no door to ${site[1]} from here, sir. Say "open" and its address, like open example.com, and I give you the link.`, say: `I have no door to ${site[1]} from here.` }; } if (P0 && nobody(r0) && !(J.refuses && J.refuses(t))) { const x = P0.after(t); if (x && x.text) { const r = await heardBy(t, { say: x.text, src: 'ear', from: 'This phone', links: [], private: true, ...x }); P0.note(t, r); return r; } if (x && x.to) { const r = await asked(x.to, op); P0.note(t, r); return r; } }
-+    if (free && window.JLOCAL && window.JLOCAL.rescue && (nobody(r0) || /^(?:kept_private|ai_down|world_down)$/.test(r0.intent || ''))) { const r = await window.JLOCAL.rescue(t, op, r0).catch(() => null); if (r) { if (P0) P0.note(t, r); return heardBy(t, r); } }          // nobody knew: the brain on his own device has the last word (jarvis/extra/local.js)
-     if (r0 && /task|list|remind|event|appoint/.test(String(r0.did || ''))) lists(400);          // what an ear wrote down is on his Planner before the next question about it
-     if (P0) P0.note(t, r0); return r0;
-   };
+@@ -191,6 +191,7 @@ export function mount(room, OS) {
+   const keyUp = import('../../jarvis/key-setup.js').then((m) => m.createKeySetup({ J })).catch(() => null); J.setupKey = (o) => keyUp.then((K) => !!(K && K.open(o)));          // "set up smart mode": open the page, paste, it tests itself and says hello
+   keyUp.then((K) => K && K.borrow()).then((b) => { if (b && window.JPAGE && window.JPAGE.card) window.JPAGE.card('Your AI key', b.text, 'Your videos page', [], true); }).catch(() => {});
+   J.ask = async (t, op) => {
++    await teams; const Z = op && (op.exact || (op.images && op.images.length)) ? null : window.JLOCAL; if (Z && Z.mine && Z.mine(t)) return ears(t, op);          // "between us: ..." and his words about the brain on this device: before the key window, before any AI outside
+     const K = op && op.exact ? null : await keyUp; if (K) { const d = await K.drop(t); if (d) return d; if (K.wants(t)) { K.open({ text: t }); const s = 'Three steps, sir: open the page, copy the key, paste it. I do the rest.'; return { text: s, say: s, intent: 'key_setup', src: 'rules', links: [], private: true }; } }
+     const F = op && (op.exact || (op.images && op.images.length)) ? null : await front; if (!F || !/\S/.test(String(t || ''))) return ears(t, op);
+     const H = window.JHANDS, p = H && H.pending; if (p && /^\W*(?:yes|yep|yeah|yup|sure|ok|okay|do it|go ahead|no|nope|nah|cancel|never ?mind|stop)\b[\w ,.]{0,20}$/i.test(t)) { const r = await (/^\W*(?:no|nope|nah|cancel|never ?mind|stop)\b/i.test(t) ? H.no() : H.yes()); if (J.agent && J.agent.drop) J.agent.drop(); if (r) return { links: [], from: '', intent: 'hands_done', src: 'hands', private: false, ...r, say: r.say || r.text, pending: r.pending ? { summary: r.text } : undefined }; }
