@@ -374,11 +374,11 @@
   "gauge-score": {
    "id": "gauge-score",
    "first": "2026-12-20",
-   "d": "2026-12-28",
+   "d": "2026-12-31",
    "k": "trading",
    "src": "RISK GAUGE",
-   "t": "The risk gauge reads 82 of 100: risk-on (VIX term ratio 0.84).",
-   "v": "82"
+   "t": "The risk gauge reads 68 of 100: risk-on (VIX term ratio 0.88).",
+   "v": "68"
   },
   "googl-2026-09-30-eps": {
    "id": "googl-2026-09-30-eps",
@@ -566,7 +566,7 @@
    "d": "2026-12-29",
    "k": "trading",
    "src": "NQ WEEK",
-   "t": "Volatility sets the day: with VXN at 21.7 (Dec 29 close), NQ's next day has averaged about 465 points of range at today's price (under 18: 345; above 25: 810).",
+   "t": "Volatility sets the day: with VXN at 23.6 (Dec 31 close), NQ's next day has averaged about 465 points of range at today's price (under 18: 345; above 25: 810).",
    "v": "465"
   },
   "nq-week-2026-12-18": {
@@ -785,6 +785,15 @@
    "t": "10-year Treasury 5.06%, up 4 basis points on the week.",
    "v": "+4 bp"
   },
+  "ust-10y-2026-12-31": {
+   "id": "ust-10y-2026-12-31",
+   "first": "2026-12-31",
+   "d": "2026-12-31",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "10-year Treasury 5.21%, up 18 basis points on the week.",
+   "v": "+18 bp"
+  },
   "ust-curve-2026-12-18": {
    "id": "ust-curve-2026-12-18",
    "first": "2026-12-19",
@@ -857,6 +866,15 @@
    "t": "Yield curve normal: 10-year minus 2-year is +0.23 points.",
    "v": "+0.23 curve"
   },
+  "ust-curve-2026-12-31": {
+   "id": "ust-curve-2026-12-31",
+   "first": "2026-12-31",
+   "d": "2026-12-31",
+   "k": "money",
+   "src": "UST YIELDS",
+   "t": "Yield curve normal: 10-year minus 2-year is +0.23 points.",
+   "v": "+0.23 curve"
+  },
   "ust-nq-link": {
    "id": "ust-nq-link",
    "first": "2026-12-19",
@@ -869,11 +887,11 @@
   "ust-ytd-2026": {
    "id": "ust-ytd-2026",
    "first": "2026-12-19",
-   "d": "2026-12-30",
+   "d": "2026-12-31",
    "k": "money",
    "src": "UST YIELDS",
-   "t": "The 10-year has moved +87 basis points since January 2026.",
-   "v": "87"
+   "t": "The 10-year has moved +102 basis points since January 2026.",
+   "v": "102"
   }
  }
 }
