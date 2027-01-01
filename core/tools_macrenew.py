@@ -7,9 +7,9 @@ from .tools import Refused, tool
 
 G, EVERY, AGAIN, FIRST, GOOD, CALM = "Mac and Olympus", 6 * 3600, 900, 180, 60, 600
 S = {"stop": None, "run": None, "job": None, "now": False}         # the stop of this program, the version that runs (the one on disk can be newer), his own update while it goes on, he wants it now
+ONCE = "This Olympus cannot update itself. Paste the line on the screen once in Terminal on your Mac, then it can."
 def mine():
-    t = "This Olympus cannot update itself. Paste the line on the screen once in Terminal on your Mac, then it can."
-    if not (h := renew.here()): raise Refused(t, "not_ready", line=renew.LINE, detail=f"{t}\n\n{renew.LINE}")
+    if not (h := renew.here()): raise Refused(ONCE, "not_ready", line=renew.LINE, detail=f"{ONCE}\n\n{renew.LINE}")
     return h
 def waits(h): return bool(S["run"]) and S["run"]["sha"] != h["sha"]          # the new one is loaded, the old one still runs
 def working(): return next((missions.name(m) for m in store.find("mission", status="running", limit=1)), "")
@@ -17,6 +17,7 @@ def working(): return next((missions.name(m) for m in store.find("mission", stat
 
 @tool("mac_version", "Which version of Olympus this Mac has, and whether a newer one is there", G, "read", {}, ready=hands.ready)
 def mac_version(ctx):
+    if not renew.here(): return {"say": ONCE, "newer": None, "detail": f"{ONCE}\n\n{renew.LINE}"}          # an answer, not a refusal: on a refusal the planner asks an AI, and that one knows nothing of this Mac
     h = mine(); run = S["run"] or h; say = f"You have the version that came on {store.nice(dt.datetime.fromtimestamp(run['at']), '%a, %b %d')}."
     if waits(h): return {"say": f"{say} A newer one is loaded and runs from the next start.", "version": run["sha"], "newer": True}
     try: v = renew.look(h); say += " A newer one is there. Say: update Olympus." if v["new"] else " The newest one did not run well here, so I wait for the next." if v["bad"] else " It is the newest."

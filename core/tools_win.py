@@ -414,7 +414,7 @@ KIND = (("folder", "folder"), ("excel|sheet", "sheet"), ("pdf", "pdf"), ("text|n
 STRONG = {"pc_no", "pc_tidy", "pc_tidy_back", "pc_allow", "pc_memory", "pc_starts", "new"}                                # understood on the PC itself without "on my PC"
 def hear(text, sure=False):
     """(tool, inputs) for a sentence about the PC, or None. sure = it is known to be about the PC (the page heard it, or he goes on from there); else he names the PC, or he sits at it and the words are clearly mine"""
-    raw = " ".join(str(text).split()).strip(" .!?"); was = None
+    raw = " ".join(str(text).split()).strip(" .!?"); was = None; plan = bool(re.match(r"(?:\W*(?:hey|ok|okay|so|and|jarvis)\b)*\W*i (?:need|have|got|want) to\b|i wanna\b", raw, re.I))          # "I need to call Nova on Discord" is a plan for later, not an order
     while raw != was: was = raw; raw = SOFT.sub("", raw).strip(" ,.!?")
     if M.WIN: raw = MINE.sub(r"\1\2 pc", raw)          # at the PC itself his computer is this one
     if M.WIN and re.fullmatch(r"is (?:my|the|this) pc(?: (?:on|online|awake|running))?", raw, re.I): return "pc_health", {}                  # asked at the PC itself
@@ -423,7 +423,7 @@ def hear(text, sure=False):
     if not (marked or sure or home) or len(raw) > 2000: return None
     if re.match(r"(?:wake|turn on|switch on|power on|boot|is|are|where)\b(?: up| on)?(?: on| online| awake| off| up)?$", t, re.I) and marked or re.search(r"\b(?:pc|network|mac) address\b|\bprices? (?:of|for)\b|\bbuy\b|\bcosts?\b.*\bpc\b|how much (?:is|are|does|do) (?:a|the|this|my) ", raw, re.I): return None          # waking it, and a PC in a shop, are others' work
     if re.search(r"ninja ?trader|\b(?:trading )?bots?\b|\bnq[- ]liquidity", t, re.I) and re.match(r"(?:open|launch|start|close|quit|kill|stop|end|delete|remove|move|rename|uninstall|restart|zip|pack|tidy|clean|edit|change|update)\b", t, re.I) and (marked or sure or "ninja" in t.lower()): return "pc_no", {"what": "bot"}
-    if not any(n in ("pc_no", "off") and r.match(t) for r, n, _ in SAY) and (x := desk.hear(t, marked or sure)): return x          # calls, music, sound, windows, letters: core/win/desk.py
+    if not any(n in ("pc_no", "off") and r.match(t) for r, n, _ in SAY) and (x := desk.hear(t, marked or sure)) and not (plan and not marked and x[0] in ("pc_call", "pc_message", "pc_desk", "pc_close", "pc_hangup", "pc_lock", "pc_type")): return x          # calls, music, sound, windows, letters: core/win/desk.py
     if (marked or sure) and (m := PAGES.match(t)): return "pc_page", {"room": m[1].lower()}
     if (marked or sure) and re.search(r"\b(?:timers?|alarm)\b", t, re.I):                                                  # "set a timer for 10 minutes on my PC": the PC rings
         for n in RINGS:
@@ -458,7 +458,13 @@ def parts(text):
     """"open spotify and play drake" -> both sentences, when every one of them is a job here; else None. What he dictates is never cut"""
     t = SOFT.sub("", " ".join(text.split()).strip(" .!?")); L = [x.strip() for x in THEN.split(t)]
     if not 1 < len(L) < 5 or re.match(r"(?:type|write|dm|message|text|tell|make|create|rename|save)\b", t, re.I) or (w := desk.hear(" ".join(MARK.sub(" ", t).split()), True)) and w[0] == "pc_side": return None
-    return L if all((x := hear(p, True)) and not (x[0] == "pc_open" and re.search(r"\band\b", x[1]["what"])) for p in L) else None
+    def ours(p):
+        """is this half surely about the PC? Without "on my PC" a file, a person or a page of his is more likely meant by others' words"""
+        x = hear(p, True)
+        if not x or x[0] == "pc_open" and re.search(r"\band\b", x[1]["what"]): return False
+        if MARK.search(text): return True
+        return x[0] not in ("pc_find", "pc_read", "pc_new") and not (x[0] in ("pc_call", "pc_message") and "discord" not in p.lower()) and not (x[0] == "pc_open" and not desk.app_there(x[1]["what"]) and re.sub(r"^(?:my|the) ", "", x[1]["what"].lower()) not in SITES and not re.fullmatch(rf"(?:my |the )?(?:{PL})(?: folder)?", x[1]["what"], re.I))
+    return L if all(ours(p) for p in L) else None
 def go(text, agent="jarvis", mission=None, step=None):
     if L := parts(text):
         R = []

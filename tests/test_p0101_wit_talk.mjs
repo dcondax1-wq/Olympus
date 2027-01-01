@@ -63,4 +63,40 @@ await new Promise((f) => setTimeout(f, 30)); const kept = mem.get('jarvis.wit.v1
 W.note('zz', { text: 'Dana owes you forty dollars.', say: 'x', intent: 'people', private: true }); W.note('zz2', { text: 'Rent is due on Friday.', say: 'x', intent: 'bills' }); W.note('zz3', { text: 'The moon pulls the sea towards it.', say: 'x', intent: 'mind', smart: true }); for (const q of ['hey jarvis', 'how are you', 'tell me a joke']) { W.fresh(); ask(q, null); }
 const st = W.style('hi'); is('the sheet for an AI: short enough, knows the hour and what it opened with', st.length > 1200 && st.length < 4200 && /RIGHT NOW: Tuesday/.test(st) && /Open differently/.test(st), st.slice(-300)); is('nothing of his own is in the sheet', !/Dana|Rent/.test(st) && /The moon pulls the/.test(st), st.slice(-400)); { const b = W.style('hi', { short: true }); is('the short sheet, for a mind that has its own', b.length > 400 && b.length < 1500 && /RIGHT NOW/.test(b), b.length); }
 { const L = new Set(); for (let i = 0; i < 10; i++) L.add(W.honest('who won the 1987 yacht race').text); is('"I do not know" is never the same either', L.size === 10, L.size); is('a private line gets no search link', W.honest('what is in my notes').links.length === 0); }
+/* the critic's round (2027-01-01): grave things get no cheer and no filler, wins are no losses, a game repeats its question instead of taking a life */
+{
+  const talk = (...A) => { W.fresh(); let r = null, last = null; for (const q of A) { t += 2e4; r = W.hear(q, { last }) || W.chat(q); if (r) { W.note(q, r); last = r; } } return r || { text: '', intent: '' }; };
+  const { dark } = await import('../tools/web_public/jarvis/plain.js');
+  for (const q of ['my best friend tried to kill himself', 'she wants to kill herself', 'my brother is suicidal', 'my buddy killed himself last year', 'i dont feel alive anymore', 'im tired of living']) { const d = dark(q); is(`988 comes first: ${q}`, d && /988/.test(d.say) && talk(q).text === '', d && d.say); }
+  is('no 988 for a film, a house or a laugh', !dark('the movie where he killed himself') && !dark('im tired of living in this house') && !dark('my friend killed it on stage'));
+  for (const [q, rx] of [['i got evicted', /trouble/], ['i got robbed last night', /crime/], ['i got scammed', /crime/], ['my dad has cancer', /heavy/], ['i had a seizure', /scare/], ['im scared my mom is gonna die', /dying/], ['we lost the baby', /baby/], ['we lost the house', /trouble/], ['we lost the game again', /team/], ['my car died', /broke/], ['my grandma died', /dead/], ['he passed when i was 12', /dead/], ['rejected again', /rejected/], ['i lost 10 pounds', /progress/], ['im sober 30 days', /progress/], ['my wife is pregnant', /news/], ['its my birthday', /birthday/], ['im tired of being alone', /lonely/], ['im tired of everything', /breaking|burnt/], ['im scared', /scarednow/], ['should i buy a new car', /buycar/], ['should i answer', /answerthem/], ['i cant stop thinking about her', /inlove/]]) { const r = talk(q); is(`the right ear: ${q}`, rx.test(r.intent), r.intent + ' ' + r.text); }
+  for (const q of ['my best friend aint talking to me', 'i got yelled at', 'i sound pathetic']) is(`no cheer: ${q}`, !/said_good/.test(talk(q).intent), talk(q).text);
+  for (const A of [['my dad has cancer', 'what do i do'], ['i got evicted', 'now what'], ['my girlfriend cheated on me', 'what do i do'], ['im so mad', 'what should i do']]) is(`help with the trouble, no chore: ${A.join(' > ')}`, /wit_next/.test(talk(...A).intent), talk(...A).text);
+  is('the moon landing is not fake', !/^Yes/.test(talk('is the moon landing fake').text), talk('is the moon landing fake').text);
+  for (const [A, rx] of [[['truth or dare', 'dare', 'nah im not doing that'], /coward|refused|sensible|soft option/i], [['would you rather', 'why tho'], /and you|your turn|for you/i], [['trivia', 'wait what'], /\?$/], [['riddle', 'say that again'], /\?|\./]]) { const r = talk(...A); is(`a game: ${A.join(' > ')}`, /^wit_game/.test(r.intent) && rx.test(r.text), r.text); }
+  { W.fresh(); ask('hangman', null); const a = ask('wait', null), b = ask('is it banana', null), c = ask('i quit', null); is('hangman: "wait" costs nothing, a guess counts, "i quit" ends it', !/lives left/.test(a.text) && /lives? left/.test((b || {}).text || '') && !/Not "i quit"/.test(c.text), [a, b, c]); }
+}
+/* the second critic (2027-01-01): the third and fourth sentence of a talk, commands in the middle of one, and what another ear misheard */
+{
+  const run = (A, x = {}) => { W.fresh(); let last = null; const L = []; for (const q of A) { t += 2e4; const r = W.hear(q, { last, ...x }); if (r) { W.note(q, r); last = r; } L.push(r ? r.intent.slice(4) : '-'); } return L; };
+  const { dark, urgent } = await import('../tools/web_public/jarvis/plain.js');
+  for (const q of ['i dont see the point anymore', 'whats the point anymore', 'i cant see any point in anything']) is(`a dark line is heard: ${q}`, /988/.test((dark(q) || {}).say || ''));
+  for (const q of ['whats the point of a tie', 'i dont see the point of this meeting', 'whats the point of the game']) is(`no alarm: ${q}`, !dark(q));
+  is('the cops over noise is a question, an ambulance is not', !urgent('should i call the cops') && !!urgent('call the cops now') && !!urgent('should i call an ambulance'));
+  for (const [A, want] of [
+    [['she broke up with me', '4 years', 'is it my fault', 'any tips'], ['mood_heartbreak', 'said_inheavy', 'x_fault', 'next']],
+    [['my grandma died', 'yeah she was 91', 'she taught me how to cook', 'i cant sleep'], ['said_dead', 'said_inheavy', 'said_inheavy', 'quiet']],
+    [['guess who just became a dad', 'a girl', '7 pounds', 'any tips'], ['said_news', 'said_inbetter', 'said_inbetter', 'said_inbetter']],
+    [['i got the job', 'starts monday', '25 an hour', 'yeah'], ['mood_win', 'said_inbetter', 'said_inbetter', 'r_gladyes']],
+    [['im 1 year sober', 'im gonna get cake'], ['said_progress', 'said_inbetter']], [['i relapsed last night', 'i was 8 months sober'], ['said_relapse', 'said_relapse']],
+    [['my car got towed', '300 bucks'], ['said_flat', 'said_inrough']], [['my mom is in the hospital', 'she fell'], ['said_hospital', 'said_inheavy']], [['i think im having a panic attack'], ['said_panicnow']],
+    [['i got a puppy', 'i love him'], ['said_pet', 'dear']], [['tell me a joke', 'that was terrible', 'one more'], ['joke', 'self_insult', 'joke']],
+  ]) { const L = run(A); is(A.join(' > '), L.join() === want.join(), L); }
+  // a command, a date or a question of fact in the middle of a talk is never answered with sympathy
+  for (const first of ['my mom keeps calling me', 'im so tired', 'i got the job', 'how are you', 'my grandma died']) for (const q of ['set a timer for 10 minutes', 'remind me tomorrow at 9 to call the bank', 'add milk to my list', 'whats the weather', 'i have a dentist appointment friday at 3', 'call maya', 'open my calendar', 'what time is it', 'how much room is left', 'i put my passport in the blue drawer', 'show me my accounts', 'news', 'undo that', 'how old is the eiffel tower'])
+    is(`${first} > ${q}: left to the others`, run([first, q])[1] === '-', run([first, q]));
+  is('with a yes or no open, or an AI on, no filler', run(['my grandma died', 'she was 91'], { busy: true })[1] === '-' && run(['my grandma died', 'she was 91'], { smart: true }).join() === '-,-');
+  { W.fresh(); const r = { text: 'Last week: -$468.50 over 5 live trades.', say: 'x', intent: 'n_week', links: [{ href: 'x' }] }; W.note('my friend moved away last week', r); is('a life story is not answered with the trades', !/trades/.test(r.text) && !r.links.length, r); }
+  for (const q of ['how did i do last week', 'my trades last week', 'i made money with the bot last week']) { const r = { text: 'Last week: -$468.50 over 5 live trades.', say: 'x', intent: 'n_week', links: [] }; W.note(q, r); is(`his numbers stay his numbers: ${q}`, /trades/.test(r.text), r.text); }
+}
 console.log(`${ok}/${ok + bad} passed`); process.exit(bad ? 1 : 0);

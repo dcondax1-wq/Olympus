@@ -11,11 +11,12 @@ const PLACE = /\b(?:my|the|in|on|to) (?:downloads?|desktop|documents)(?: folder)
 const YES = /^\W*(?:(?:yes|yep|yeah|yup|sure|ok|okay|do it|go ahead|go for it|please do|sounds good)(?:[ ,]+(?:please|do it|go ahead|sir|jarvis|thanks))*)\W*$/i, NO = /^\W*(?:no|nope|nah|don'?t|do not|cancel|stop|leave it|never ?mind|not now)(?:[ ,]+(?:thanks|thank you|jarvis|don'?t|cancel|leave it|not now))*\W*$/i;
 const ISON = new RegExp(`^(?:is )?(?:my|the) ${MACW} (?:on|online|awake|there|up|connected|reachable|answering)$|^(?:can you|do you) (?:reach|see|hear) (?:my|the) ${MACW}$`, 'i'), DONE = new RegExp(`^(?:is (?:it|that|the folder|(?:my|the) ${MACW}) (?:done|ready|finished)(?: yet)?|did (?:it|(?:my|the) ${MACW}) (?:finish|work|answer)|(?:what|anything) (?:did|from) (?:my|the) ${MACW}(?: say| answer| find)?)$`, 'i');
 const IT = /^(?:(?:open|read|show|zip|convert|rename|move|put) (?:me )?(?:it|that|them|this|that one|the file)\b.*|(?:put|move|bring) (?:it|them|everything|those) back.*|undo(?: (?:it|that|this))?|take (?:it|that) back)$/i, WHICH = /^(?:the )?(?:(?:first|second|third|fourth|last|newest|latest|other|[1-5])(?: one)?|one|two|three|number (?:\w+))$/i;
-const OWN = /^mac_(?:reach|discord|note|copy)$/, ORDER = /^(?:what|who|when|where|why|how|which|did|do|does|is|are|was|can|could|should|will|show|open|play|call|text|tell|find|search|read|add|make|set|turn|stop|start)\b/i;
+const OWN = /^mac_(?:reach|discord|note|copy)$/, ORDER = /^(?:what|who|when|where|why|how|which|did|do|does|is|are|was|can|could|should|will|show|open|play|call|text|tell|find|search|read|add|make|set|turn|stop|start|hang up|thanks?|thank you|hello|good (?:morning|afternoon|evening|night))\b/i;
 const BACK = /^(?:put|move|bring) (?:it|them|everything|those|the files?) back(?: where (?:it|they) (?:was|were))?$/i;
 const AND = /^(?:research|look up|collect|gather|find)(?: me)?(?: (?:research|info|information|articles|pages|everything|stuff))?(?: (?:about|on))? (.+?),? (?:and )?(?:then )?(?:put|save|drop|collect|store) (?:it|them|that|everything) (?:in|into|to) an? (?:new )?folder\b(.*)$/i;
 const LEAD = /^(?:(?:hey|hi|ok|okay|please|jarvis|so|and|now|can you|could you|would you)\b[ ,]*)+/i, MINE = /^(?:(?:mac|files?|folder|clean|space)_\w+|computer_stats|app_open)$/;
 const clean = (t) => String(t || '').replace(/’/g, "'").replace(/\s+/g, ' ').trim().replace(LEAD, '').replace(/[ .!?]+$/, '');
+const raw = (t) => String(t || '').replace(/’/g, "'").replace(/\s+/g, ' ').trim();
 const plain = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const clock = (t) => new Date(t * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 /** the engine's answer -> his reply (docs/JARVIS_FULL.md) */
@@ -30,7 +31,7 @@ export function create({ OS, far = () => import('../../renaissance/os/remote.js?
   const onMac = () => { try { return /^Mac/.test(navigator.platform) && !(navigator.maxTouchPoints > 1); } catch (e) { return false; } };
   // his Mac's own browser shows the public site. Paired once ("pair this browser"), it asks the helper here directly (../mac/door.js); else the helper's own address is shown, never with a job in it
   const gate = async () => { if (!phone() || !onMac()) return null; try { return await door(); } catch (e) { return null; } };
-  const direct = async () => { const D = await gate(), M = D && await D.OS().catch(() => null); if (M) near = true; return M && { ...M, say: (s) => M.say(s.replace(/ on my mac$/i, '')) }; };
+  const direct = async () => { const D = await gate(), M = D && await D.OS().catch(() => null); if (M) near = true; return M && { ...M, near: true }; }, on = (X, s) => X.say(phone() && !X.near ? `${s} on my mac` : s);          // a letter from the phone says where it is for; on the Mac itself nothing is added, and nothing of his is cut off
   const CODE = /^(?:pair|link|connect|the code is|code|my code is)\b.*?\b([a-z0-9]{4})[- ]?([a-z0-9]{4})[- ]?([a-z0-9]{4})$/i, PAIR = /^(?:pair|link|connect) (?:this|the|my) (?:browser|page|site|website)(?: (?:with|to) (?:my|this|the) mac(?:book)?)?$/i;
   async function pairing(t) {
     const m = CODE.exec(t); if (!m && !PAIR.test(t) || !onMac() || !phone()) return null; const D = await gate(), s = D && D.state(); if (!s) return null; if (!s.can) return word(s.why);
@@ -59,14 +60,14 @@ export function create({ OS, far = () => import('../../renaissance/os/remote.js?
     if (last && last.which && now() - last.at < HOLD) {          // the Mac asked "which one", "is that Nova_7" or "shall I press it": his answer goes there
       const p = plain(t), pick = last.titles.some((x) => x === p || p.length > 2 && ` ${x} `.includes(` ${p} `)), no = NO.test(t) && (last.yes || last.titles.length);
       const free = last.free && t.split(' ').length < (last.free === 'words' ? 60 : 12) && (last.free === 'words' || !/\?$/.test(text) && !ORDER.test(t) && !(await order(t)));          // asked for the words of a message, anything is the answer; asked when or who, "show me my tasks" is none
-      if (pick || last.yes && YES.test(t) || free || no) { const job = last.job; last = null; return no ? send((X) => X.say(phone() ? 'no on my mac' : 'no').then(() => ({ ok: true, say: 'Left as it is.' })), job) : send((X) => X.say(phone() ? `${t} on my mac` : t), job); }
+      if (pick || last.yes && YES.test(t) || free || no) { const job = last.job, asked = last.free, own = raw(text); last = null; return no ? send((X) => on(X, 'no').then(() => ({ ok: true, say: 'Left as it is.' })), job) : send((X) => (free && !pick && asked === 'words' ? X.say(own) : on(X, t)), job); }
     }
     if (late && DONE.test(t)) { if (!late.r) return word('Not yet. Your Mac is still on it.'); const r = late.r, job = late.job; late = null; return took(r, job); }
     if (ISON.test(t)) return ison(); { const p = await pairing(t); if (p) return p; }
     if (now() - alone < 120000) { if (/^(?:why(?: not)?|how come|how(?: do i do (?:that|it))?)$/i.test(t)) return word('This phone has never been linked to your Mac. On the Mac, open Olympus and say: pair my phone.'); if (/^(?:then )?(?:put|turn|shut|restart|lock|wake|open|close|start|quit)\b.*\b(?:it|there)\b/i.test(t)) return word('I cannot reach your Mac until it is paired. On the Mac, say: pair my phone.'); alone = -Infinity; }
     const fresh = last && now() - last.at < AFTER, here = phone(), named = ON.test(t) || NAMED.test(t);
-    if (fresh && here && !named && (IT.test(t) || last.which && (WHICH.test(t) || /^[\w .()&'-]{2,80}\.\w{2,5}$/.test(t)))) return send((X) => X.say(`${t} on my mac`), 'it');
-    if (here && !named && BACK.test(t) && now() - moved < 3600000) { moved = -Infinity; return send((X) => X.say('put them back on my mac'), 'back'); }          // the files he just had moved, even when he asked something else in between
+    if (fresh && here && !named && (IT.test(t) || last.which && (WHICH.test(t) || /^[\w .()&'-]{2,80}\.\w{2,5}$/.test(t)))) return send((X) => on(X, t), 'it');
+    if (here && !named && BACK.test(t) && now() - moved < 3600000) { moved = -Infinity; return send((X) => on(X, 'put them back'), 'back'); }          // the files he just had moved, even when he asked something else in between
     if (!named && (/\bmy (?:pc|windows)\b/i.test(t) || !PLACE.test(t) && !FILE.test(t))) return null;          // "to my pc as a text file" is for the PC
     // the phone's engine is asked which job it is: nothing is done by that. A sentence without "my Mac" in it goes over only when a Mac is paired
     if (here && !named && !(await paired())) return null;
@@ -74,7 +75,7 @@ export function create({ OS, far = () => import('../../renaissance/os/remote.js?
     let say = q, job = await which(q); if (!MINE.test(job) && here && !named) { say = `${q} on this computer`; job = await which(say); } if (!MINE.test(job)) return null;
     if (here && named && !(await paired())) { alone = now(); return nopair(); }
     if (job === 'mac_research') say = say.replace(AND, 'fill a folder with research about $1$2');          // "... and save it in a folder" alone reads as two jobs over there
-    if (OWN.test(job) && (named || !here)) say = String(text).replace(/’/g, "'").replace(/\s+/g, ' ').trim();          // his own words in a text or a note: with their question mark, and "the photos are on my Mac" stays whole
+    if (OWN.test(job) && (named || !here)) say = raw(text);          // his own words in a text or a note: with their question mark, and "the photos are on my Mac" stays whole
     return send((X) => X.say(say), job);
   }
   /** is that sentence a command of its own? The engine is asked, nothing is done by that */

@@ -144,6 +144,38 @@ class Small(Base):
         self.assertEqual(([], [], [], []), (self.mac.asks, self.mac.went, self.mac.keys, self.mac.kept))
 
 
+class Again(Base):
+    """the second look, an hour later"""
+    def setUp(self): super().setUp(); self.mac.book = [dict(name=n, nick="", phones=[["mobile", p]], mails=[]) for n, p in (("Mom", "5550102345"), ("Dad", "5550102346"), ("Christopher Hale", "5550102347"), ("Sam Poe", "5550102348"))]
+    def words(self, s): self.mac.went.clear(); self.ok(self.say(s)); self.assertEqual(1, len(self.mac.went), s); return urllib.parse.unquote(self.mac.went[0]).split("body=")[1]
+    def test_a_message_is_never_cut(self):
+        for s in ("read the contract and call me back", "please pick up milk and call dad", "let's eat pizza and watch a movie", "I got the job and I love you", "finish and then call me back", "open the file and take a screenshot", "I love you and open spotify"): self.assertEqual(s, self.words("text sam " + s), s)
+        self.say("call Nova_7 on discord"); self.say("only open the chat"); self.say("message Nova_7 on discord that I'm on and call me back"); self.assertEqual("I'm on and call me back", self.mac.clip)
+        self.assertEqual("I'm late", self.words("text mom I'm late and then open spotify"))          # "then" and something only this Mac does
+    def test_whole_names(self):
+        for s, n, w in (("text christopher hale I'm here", "2347", "I'm here"), ("text sam poe running late", "2348", "running late"), ("text sam will you come", "2348", "will you come?"), ("text mom mom's here", "2345", "mom's here"), ("text sam poe", "2348", None)):
+            if w: self.assertEqual(w, self.words(s), s); self.assertIn(n, self.mac.went[0])
+    def test_marks(self):
+        for a, b in (("do it tomorrow", ""), ("have the kids ready at 5", ""), ("how long it took", ""), ("what a day", ""), ("will do", ""), ("how long will it take", "?"), ("are you home", "?"), ("have you eaten", "?"), ("what time is dinner", "?"), ("when is it", "?")): self.assertEqual(a + b, self.words("text dad " + a), a)
+        self.no(self.say("text mom"), "What should it say to mom"); self.assertEqual("are you home?", self.words("are you home?"))
+    def test_on_my_mac(self):
+        for s in ("I'm on my mac", "I work on my mac", "I lost it on my laptop", "there is a virus on my mac", "the photos are on my mac"): self.assertEqual(s, self.words("text sam " + s), s)
+        self.assertEqual("I'm late", self.words("text sam I'm late on my mac"))
+    def test_every_day(self):
+        r = self.ok(self.say("remind me on my mac to take my pills every day at 9am"), "every morning at 9:00 AM"); self.assertEqual(1, len(store.find("schedule", limit=9))); r = self.ok(tools.call("mac_remind", {"what": "stretch every day at 10am"}, "jarvis"), "every"); self.assertIn("not Apple Reminders", r["say"]); self.assertEqual(2, len(store.find("schedule", limit=9))); self.assertFalse([k for k in self.mac.kept if k[0] == "remind"]); self.assertEqual([], store.find("task", limit=9))
+    def test_dad_is_dad(self):
+        for n, p in (("Dad Joke Apparel", "5550108001"), ("Mom's Kitchen", "5550108002"), ("Lee Family Bakery", "5550108003")): store.put("contact", {"title": n, "name": n, "phone": p})
+        for w, n in (("dad", "2346"), ("mom", "2345")): self.words(f"text {w} I'm late"); self.assertIn(n, self.mac.went[0]); self.ok(self.say(f"call {w}"), "iPhone"); self.assertIn(n, self.mac.went[-1])
+        self.mac.went.clear(); self.no(self.say("facetime lee"), "Lee Family Bakery"); self.assertEqual([], self.mac.went)
+        store.put("contact", {"title": "Sam Poe", "name": "Sam Poe", "phone": "(555) 010-2348"}); self.words("text sam I'm here"); self.assertIn("2348", self.mac.went[0])          # in both books, one person
+        store.put("contact", {"title": "Sam Hill", "name": "Sam Hill", "phone": "5550108005"}); self.mac.went.clear(); self.no(self.say("facetime sam"), "Sam"); self.assertEqual([], self.mac.went)
+    def test_both_questions(self):
+        self.no(self.say("call her"), "Who"); self.ok(self.say("mom"), "iPhone"); self.assertIn("2345", self.mac.went[-1])
+        r = self.ok(self.say("facetime mom and open notes"), "FaceTime is ready for Mom"); self.assertIn("Notes", r["say"])
+    def test_long_rows_are_quick(self):
+        t = time.time(); tools.match(" and ".join(["open spotify"] * 15) + " and buy 2 nq"); tools.match(" and ".join(["open spotify"] * 8) + " and buy 2 nq"); self.assertLess(time.time() - t, 5)
+
+
 class Review(Base):
     """what a second pair of eyes found on January 1"""
     def setUp(self): super().setUp(); self.mac.book = [dict(name="Christopher Hale", nick="", phones=[["mobile", "(555) 010-1111"]], mails=[]), dict(name="Joanna Lee", nick="", phones=[["mobile", "(555) 010-2222"]], mails=[]), dict(name="Mom", nick="", phones=[["mobile", "(555) 010-2345"]], mails=[])]
@@ -168,7 +200,7 @@ class Review(Base):
         for s, w in (("text mom the photos are on my mac", "the photos are on my mac"), ("text mom I'm leaving now", "I'm leaving now"), ("text mom are you home?", "are you home?"), ("text mom what time is dinner", "what time is dinner?"), ("text mom what a day", "what a day"), ("text mom 10 minutes away", "10 minutes away"), ("text Mom OK see you soon", "OK see you soon"), ("text Mom Running late", "Running late"), ("text mom I'm late on my mac", "I'm late")): self.ok(self.say(s), "Mom"); self.assertTrue(self.sent().endswith("body=" + w), (s, self.sent())); self.assertIn("5550102345", self.sent())
         self.ok(self.say("text 555 010 7777 that the page is ready")); self.assertIn("5550107777", self.sent()); self.assertNotEqual("mac_note", self.did("make a note that the invoice is on my laptop")); self.mac.clip = "old"; self.say("copy that to my clipboard"); self.assertEqual("old", self.mac.clip)
     def test_mixed(self):
-        self.assertEqual({"parts": ["text mom I'm late", "open the calendar"]}, tools.match("text mom I'm late and open the calendar")[1]) if self.did("open the calendar") not in tools.WEAK else None
+        self.assertEqual({"parts": ["text mom I'm late", "open spotify"]}, tools.match("text mom I'm late, then open spotify")[1])
         r = self.ok(self.say("take a screenshot and open spotify"), "picture"); self.assertIn("Spotify", r["say"]); self.ok(self.say("text mom I'm late and bring milk")); self.assertTrue(self.sent().endswith("I'm late and bring milk")); r = self.say("open spotify and start a timer for 10 minutes"); self.assertTrue(r["ok"], r)
     def test_when(self):
         self.no(self.say("add dentist to apple calendar"), "When is Dentist"); self.ok(self.say("tomorrow at 3pm"), "Dentist is in your calendar"); self.assertEqual("Dentist", self.mac.kept[-1][1]); n = len(self.mac.kept)

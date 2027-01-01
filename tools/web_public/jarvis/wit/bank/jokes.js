@@ -1,7 +1,7 @@
 // Jokes, knock knocks, tongue twisters and puns. Plain data, no imports.
 export const JOKES = [
   // dry
-  { k: 'dry', t: `A man bought a book on how to be decisive. It came in two colours. He is still in the shop.` },
+  { k: 'dry', t: `A man bought a book on how to be decisive. It came in two colors. He is still in the shop.` },
   { k: 'dry', t: `He agreed to meet her halfway. She has been standing on a roundabout since Tuesday.` },
   { k: 'dry', t: `The flat was advertised as two minutes from the station. By phone, it turned out.` },
   { k: 'dry', t: `A minimalist was burgled last week. It took the police two hours to be sure.` },
@@ -20,7 +20,7 @@ export const JOKES = [
   { k: 'dad', t: `Why did the tap dancer retire? He kept falling in the sink.` },
   { k: 'dad', t: `Why was the broom late for work? It overswept.` },
   { k: 'dad', t: `Thirty years he drove a steamroller, and everybody loved him. Very flattering man.` },
-  { k: 'dad', t: `A lorry full of onions overturned on the motorway. Drivers are asked to find a hard shoulder to cry on.` },
+  { k: 'dad', t: `A truck full of onions overturned on the motorway. Drivers are asked to find a hard shoulder to cry on.` },
   { k: 'dad', t: `The origami club folded. The stamp club never stuck. The astronomy club meets once in a blue moon. I am treasurer of all three.` },
   { k: 'dad', t: `I know a couple who met at the lost property office. Nobody claimed either of them, so they went for lunch.` },
 
@@ -34,7 +34,7 @@ export const JOKES = [
   { k: 'dark', t: `Life insurance is a bet that you will die, and it is the only bet where the bookmaker wishes you a long life and means it.` },
   { k: 'dark', t: `The parachute company has never had a single complaint. Not from anyone with grounds for one.` },
   { k: 'dark', t: `A gravestone has two dates on it, and you do not get to proofread either.` },
-  { k: 'dark', t: `He wants his ashes scattered in the supermarket car park. That way the family will visit twice a week.` },
+  { k: 'dark', t: `He wants his ashes scattered in the supermarket parking lot. That way the family will visit twice a week.` },
 
   // nerd
   { k: 'nerd', t: `Rome was not built in a day. Anyone who has hired a builder would like to know how they got him to come back for the second.` },
@@ -57,7 +57,7 @@ export const JOKES = [
   { k: 'money', t: `The free trial lasted seven days. The relationship lasted four years, because nobody could remember the password to leave.` },
   { k: 'money', t: `He made a budget and he stuck to it. With a magnet. On the fridge. Under the takeaway menu.` },
   { k: 'money', t: `He sold his old sofa for fifty. The new owner found a hundred and twelve in the cushions and sent a very warm thank you card.` },
-  { k: 'money', t: `The house was described as cosy, which is estate agent for "you can vacuum all of it from one socket".` },
+  { k: 'money', t: `The house was described as cozy, which is estate agent for "you can vacuum all of it from one socket".` },
   { k: 'money', t: `He asked the bank for a statement. The bank looked at his account and said no comment.` },
 
   // life
@@ -67,7 +67,7 @@ export const JOKES = [
   { k: 'life', t: `He did a silent retreat for a weekend. He has not stopped talking about it since.` },
   { k: 'life', t: `"We must catch up soon" is what two people say so that neither of them has to open a calendar.` },
   { k: 'life', t: `You know you have grown up when somebody cancels on you and it feels like winning a car.` },
-  { k: 'life', t: `He has one chair for clothes that are too dirty for the cupboard and too clean for the wash. Nobody has sat on it since 2019.` },
+  { k: 'life', t: `He has one chair for clothes that are too dirty for the closet and too clean for the wash. Nobody has sat on it since 2019.` },
   { k: 'life', t: `Fourteen people in the group chat, six hundred messages, and the plan for Saturday is still a thumbs up.` },
   { k: 'life', t: `Adult life is saying "it calms down after this week" once a week, for forty years.` },
   { k: 'life', t: `He took up meditation to stop worrying. Now he worries about whether he is doing it right, but sitting down.` },
@@ -102,7 +102,7 @@ export const JOKES = [
   { k: 'gym', t: `He asked the trainer which machine would impress people most. The trainer pointed at the cash machine.` },
   { k: 'gym', t: `How do you find out if somebody has run a marathon? Stand still.` },
   { k: 'gym', t: `He joined the gym in January and went twice. They write to him every month. It is his most faithful relationship.` },
-  { k: 'gym', t: `Protein powder comes in chocolate, vanilla and strawberry. Those are the colours.` },
+  { k: 'gym', t: `Protein powder comes in chocolate, vanilla and strawberry. Those are the colors.` },
   { k: 'gym', t: `He does three sets every session: getting changed, filling the bottle, and choosing the song.` },
   { k: 'gym', t: `After leg day, every chair is a decision.` },
   { k: 'gym', t: `There is a man in every gym who lifts one weight and then has to sit on the machine and think about his career.` },
@@ -118,7 +118,7 @@ export const JOKES = [
   { k: 'food', t: `The menu said "market price". He is a brave man with a good job, and he ordered the soup.` },
   { k: 'food', t: `You buy twelve teaspoons. A year later there are four. The forks know something and they have agreed on a story.` },
   { k: 'food', t: `Decaf is a hot brown promise with nobody behind it.` },
-  { k: 'food', t: `She asked if he had followed the recipe. He said yes, for a while, but then it lost him in the car park.` },
+  { k: 'food', t: `She asked if he had followed the recipe. He said yes, for a while, but then it lost him in the parking lot.` },
 
   // tech
   { k: 'tech', t: `The printer refuses to print black because it is out of blue. That is not a fault. That is a hostage situation.` },

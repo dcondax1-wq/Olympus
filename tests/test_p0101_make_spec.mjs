@@ -34,6 +34,10 @@ is('a trade that was written into the record is gone when it is read', checkDoc(
 for (const w of ['yes', 'stop', 'call nora', 'send it']) { const g = rig(), r = await g.say(`when I say ${w}, open spotify`); is(`"${w}" is never taken for a phrase`, !g.doc().cmds.length, r); }
 { const g = rig({ ask: async () => { await new Promise((k) => setTimeout(k, 120)); return { text: 'Two goals.' }; } }); await g.say('make a panel with my goals'); const r = await g.M.hear('add a habit tracker for the gym', {}); is('he can go on while a tile is still asking', !!r && g.doc().things.length === 2, r); await new Promise((k) => setTimeout(k, 260)); is('and the tile has its answer', g.doc().things.find((t) => t.kind === 'ask').last === 'Two goals.', g.doc().things); }
 
+{ const g = rig(); await g.say('put a savings goal on my screen, 5000 by june'); const r = await g.say('add 500 to my savings'), q = await g.say('how much is in my savings'); is('a savings goal: dollars, and how much is left', g.doc().things[0].goal === 5000 && r.text === '$500 on Savings by June, $4,500 to go.' && q.text === 'Savings by June: $500 of $5,000.', [r, q]); }
+{ const g = rig(); await g.say('add a chart for my weekly income'); await g.say('log 800 for my weekly income'); is('his own chart hears "my weekly income"', g.doc().things[0].points.length === 1 && g.doc().things[0].points[0][1] === 800, g.doc().things); }
+for (const [w, t] of [['add a profit calculator', 'Margin and markup'], ['add an hourly rate calculator', 'Salary to hourly'], ['add a calculator for what to charge for a website', 'Job quote']]) { const g = rig(); await g.say(w); is(`${w}: ready, no AI`, (g.doc().things[0] || {}).title === t, g.doc().things); }
+
 // ---- the hands a model gets
 { const H = new Map(), g = rig({ W: { JHANDS: { add: (t) => (H.set(t.name, t), true), has: (k) => H.has(k) } } }); is('three hands', ['make_panel', 'change_screen', 'made_list'].every((k) => H.has(k)), [...H.keys()]);
   const mk = (a, said) => H.get('make_panel').run(a, { said, by: 'ai' }), ch = (words, said) => H.get('change_screen').run({ words }, { said, by: 'ai' });

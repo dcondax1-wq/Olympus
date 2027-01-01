@@ -103,7 +103,7 @@ export const EAT = [
 export const WATCH = [
   { t: 'Heat, from 1995. Two professionals who are better at work than at life. Watch the coffee scene twice.' },
   { t: 'The Grand Budapest Hotel. Ninety-nine minutes, not one lazy picture in it, and a concierge with my sense of duty.' },
-  { t: 'Whiplash. You will either want to practise something for ten hours or never touch a drum. Both are useful.' },
+  { t: 'Whiplash. You will either want to practice something for ten hours or never touch a drum. Both are useful.' },
   { t: 'Chernobyl, the series. Five parts about what a lie costs. Bring a blanket and do not start at midnight.' },
   { t: 'The Founder. A man who did not invent the hamburger, the system, or good manners, and took all three. A business lesson with a bad taste in its mouth.' },
   { t: 'Moneyball. It is about baseball the way chess is about horses. Watch it before you price anything.' },
@@ -145,7 +145,7 @@ export const HEAR = [
   { t: 'Silence, for one commute. It is the album nobody finishes any more.' },
 ];
 export const LEARN = [
-  { t: 'Writing short, plain emails that get answers. It is half of every job that pays well, and almost nobody practises it.', more: 'Practice: take a mail you sent this week and cut it to half without losing anything. Do that five days and you will never go back.' },
+  { t: 'Writing short, plain emails that get answers. It is half of every job that pays well, and almost nobody practices it.', more: 'Practice: take a mail you sent this week and cut it to half without losing anything. Do that five days and you will never go back.' },
   { t: 'How to sell without lying. Ask, listen, repeat back, name the price, then be quiet. The last one takes years.' },
   { t: 'Editing short video. Everybody has footage, nobody has time. You could be the time.' },
   { t: 'Spreadsheets, properly. Three formulas and a pivot table and half the office thinks you are a wizard.' },
@@ -161,7 +161,7 @@ export const LEARN = [
   { t: 'How search engines pick who comes first. Shops pay monthly for that and most of it is patience and good headings.' },
   { t: 'Sleep. I am serious. Same time up each day is the cheapest performance drug there is, and it is legal.' },
   { t: 'Storytelling: somebody wanted something, something stood in the way, then it changed. Use it in pitches, toasts and apologies.' },
-  { t: 'How compound interest works, with your own numbers in it. It is the only maths that gets romantic with age.' },
+  { t: 'How compound interest works, with your own numbers in it. It is the only math that gets romantic with age.' },
   { t: 'Chess, just to lose politely. It teaches you to look at what the other side wants before you move.' },
 ];
 export const DATES = [

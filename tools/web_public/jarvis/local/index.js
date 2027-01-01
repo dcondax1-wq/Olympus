@@ -15,6 +15,12 @@ import { createDeviceBrain } from './device.js?v=1';
 import { sheet, notes, fit, tidy, circles, whole, aloud } from './words.js?v=1';
 const MINE = /\b(?:my|mine|our|i'?m|i am|i'?ve|i have|i was|i did|i feel|i (?:told|lost|owe|earn|make|hate|love|need))\b/i;
 
+/** it stopped inside a sentence, on the same line as a whole one (no list, no poem, no code) */
+const HALFWAY = /[.!?]["')]? +[^.!?:\n`]*[a-z,]$/;
+/** it says it did something, or writes an order for a tool. It can do neither: nothing of that is shown, except in a text he asked it to write */
+const DID = /^\W*(?:(?:done|all set|all done|consider it done|right away|very (?:good|well)|of course)\b[,.! ]*(?:sir\b[,.! ]*)?)?(?:i(?:'ve| have)?(?: just| already| now)* (?:called|rung|texted|emailed|messaged|sent|deleted|removed|erased|cleared|bought|sold|ordered|paid|booked|posted|opened|saved|added|scheduled|cancell?ed|started|turned (?:on|off))|it(?:'s| has been)(?: now)? (?:sent|deleted|booked|scheduled|paid)|(?:all )?your [\w ]{2,30}(?:is|are|has been|have been)(?: now)? (?:sent|deleted|removed|cleared|booked|paid))\b|^\W*(?:all )?done\W*(?:sir\W*)?$/i, TOOL = /"(?:tool|name|function|arguments)"\s*:|<tool_call>/i;
+const WRITES = /^\W*(?:(?:please|can you|could you|jarvis)\W+)*(?:write|draft|compose|rewrite|reword|rephrase|translate|proofread|pretend|make up|(?:tell|give|make) me (?:a|an|some) (?:\w+ )?(?:story|joke|poem|note|text|message|toast|caption|speech|line|example))\b/i, claims = (q, t) => TOOL.test(t) || (!WRITES.test(q) && DID.test(t));
+
 export function createLocal(o = {}) {
   const now = o.now || Date.now, ears = new Set(), keep = o.keep || { getItem: () => null, setItem() {} }; let was = '';
   const tell = () => { for (const f of ears) try { f(api); } catch (e) { /* one listener's fault is its own */ } const s = JSON.stringify([api.state, own.state, browser.state, own.phase, Math.round(own.p * 100), Math.round(browser.p * 100), own.awake]); if (s !== was) { was = s; if (o.event) o.event(api.status()); } };
@@ -35,7 +41,7 @@ export function createLocal(o = {}) {
       const hear = (t) => { if (!first) first = now() - t0; bad = circles(t); const c = tidy(bad >= 0 ? t.slice(0, bad) : t, false); if (c && c !== shown) { shown = c; if (onWords) try { onWords(c); } catch (e) { /* the page's fault, not his */ } } return bad < 0; };
       try {
         const r = await X.ask(M, { onWords: hear, signal, max, warmth }); if (r.why === 'stopped' || (signal && signal.aborted)) return null;
-        const cut = bad >= 0 ? r.text.slice(0, bad) : r.text, text = tidy(r.why === 'long' || bad >= 0 ? whole(cut) : cut); if (!text) continue;
+        const cut = bad >= 0 ? r.text.slice(0, bad) : r.text, text = tidy(r.why === 'long' || bad >= 0 || HALFWAY.test(cut) ? whole(cut) : cut); if (!text) continue;
         return { text, say: aloud(text), who: whoIs(where), where, grade: Math.round(grade(where)), ms: now() - t0, first, why: bad >= 0 ? 'circles' : r.why };
       } catch (e) { if (signal && signal.aborted) return null; /* this one cannot: the next */ }
     }
@@ -52,9 +58,9 @@ export function createLocal(o = {}) {
   async function reply(text, { onWords, signal, facts = [], known = [], spanish, max, within = 0 } = {}) {
     const q = String(text || '').trim(); if (!q || api.state !== 'ready') return null; const before = talk();
     // `within`: he who asks waits only so long. What stands there by then, up to its last whole sentence, is the answer; nothing yet = null, and the brain goes on waking for the next question
-    let seen = '', t = 0; const stop = new AbortController(), cut = () => stop.abort(); if (signal) { if (signal.aborted) return null; signal.addEventListener('abort', cut, { once: true }); }
-    const going = ask([...before.flatMap((x) => [{ role: 'user', content: x.q }, { role: 'assistant', content: x.a }]), { role: 'user', content: q }], { onWords: (w) => { seen = w; if (onWords) onWords(w); }, signal: stop.signal, facts: [...known, ...facts], spanish, max });
-    const r = await (within ? Promise.race([going, new Promise((ok) => { t = setTimeout(() => { const code = (seen.split('```').length - 1) % 2, w = seen && (code ? seen + '\n```' : whole(seen)), f = order()[0]; stop.abort(); ok(w && (code || /[.!?:]$/.test(w)) && f ? { text: tidy(w), say: aloud(tidy(w)), who: whoIs(f[0]), grade: Math.round(grade(f[0])), ms: within } : null); }, within); })]) : going); clearTimeout(t); if (signal) signal.removeEventListener('abort', cut); if (!r) return null;
+    let seen = '', t = 0, t2 = 0; const stop = new AbortController(), cut = () => stop.abort(); if (signal) { if (signal.aborted) return null; signal.addEventListener('abort', cut, { once: true }); }
+    const going = ask([...before.flatMap((x) => [{ role: 'user', content: x.q }, { role: 'assistant', content: x.a }]), { role: 'user', content: q }], { onWords: (w) => { seen = w; if (onWords && !claims(q, w)) onWords(w); }, signal: stop.signal, facts: [...known, ...facts], spanish, max });
+    const r = await (within ? Promise.race([going, new Promise((ok) => { t2 = setTimeout(() => { if (!seen) { stop.abort(); ok(null); } }, Math.min(within, 11000)); }), new Promise((ok) => { t = setTimeout(() => { const code = (seen.split('```').length - 1) % 2, w = seen && (code ? seen + '\n```' : whole(seen)), f = order()[0]; stop.abort(); ok(w && (code || /[.!?:]$/.test(w)) && f ? { text: tidy(w), say: aloud(tidy(w)), who: whoIs(f[0]), grade: Math.round(grade(f[0])), ms: within } : null); }, within); })]) : going); clearTimeout(t); clearTimeout(t2); if (signal) signal.removeEventListener('abort', cut); if (!r) return null; if (claims(q, r.text)) return { text: 'The brain on this device only talks, sir: nothing was done. Say the order itself, plainly, and I do it.', say: 'Nothing was done. Say the order itself, plainly.', intent: 'local', src: 'local', from: r.who, private: true, links: [] };
     return { text: r.text, say: r.say, intent: 'local', src: 'local', smart: true, from: `${r.who}, from memory, not looked up`, private: !!facts.length || before.some((x) => x.own) || MINE.test(q), links: [], grade: r.grade, ms: r.ms };          // private: he spoke of himself, or his own things went in. So it never reaches an AI outside later
   }
   const api = {

@@ -199,3 +199,5 @@ function screen() {
   return { read, made, unmade, get mode() { return MODES[mode][0]; }, setMode, refresh() { get(); list(); yes(); } };
 }
 if (typeof document !== 'undefined' && R.dataset.oct) W.JOCT = screen();
+/* the panels he had JARVIS make: drawn again at every opening, loaded only when there are any (jarvis/make) */
+try { if (typeof document !== 'undefined' && R.dataset.oct && localStorage.getItem('olympus.made')) import('../jarvis/make/boot.js?v=1').then((m) => m.boot()).catch(() => {}); } catch (e) { /* storage shut */ }

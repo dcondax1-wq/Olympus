@@ -26,18 +26,18 @@ def trial(app, home, new=False):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
         if (home / "core.db").is_file():
             with contextlib.closing(sqlite3.connect(home / "core.db")) as a, contextlib.closing(sqlite3.connect(pathlib.Path(t) / "core.db")) as b: a.backup(b)
-        try: r = subprocess.run([sys.executable, "-c", "import sys; from core import server, store, tools; tools.load(); store.find(limit=5); bad = [f'{k}: {v}' for k, v in tools.BROKEN.items() if k.startswith('tools_mac')] if os.environ.get('OLY_WHOLE') else []; print('fine' if not bad else bad[0], len(tools.TOOLS))".replace("import sys;", "import os, sys;")], cwd=app, env={**os.environ, "OLYMPUS_HOME": t, "OLYMPUS_TEST": "1", "PYTHONDONTWRITEBYTECODE": "1", **({"OLY_WHOLE": "1"} if new and (sys.platform == "darwin" or os.environ.get("OLY_MAC")) else {})}, capture_output=True, text=True, timeout=180)
+        try: r = subprocess.run([sys.executable, "-c", "import os, sys; from core import server, store, tools; tools.load(); store.find(limit=5); bad = [f'{k}: {v}' for k, v in tools.BROKEN.items() if k.startswith('tools_mac')] if os.environ.get('OLY_WHOLE') else []; print('fine' if not bad else bad[0], len(tools.TOOLS))"], cwd=app, env={**os.environ, "OLYMPUS_HOME": t, "OLYMPUS_TEST": "1", "PYTHONDONTWRITEBYTECODE": "1", **({"OLY_WHOLE": "1"} if new and (sys.platform == "darwin" or os.environ.get("OLY_MAC")) else {})}, capture_output=True, text=True, timeout=180)
         except (OSError, subprocess.TimeoutExpired) as e: return type(e).__name__
         if r.returncode or not r.stdout.strip().split("\n")[-1].startswith("fine"): return ((r.stderr or r.stdout).strip().split("\n") or ["no words"])[-1][:200]
         return answers(app, t) if new else ""
 
 
 def answers(app, t, wait=60):
-    """the whole program, started for a moment with an empty home and on a free place: does it answer? No records of his are in there, so nothing of his runs twice -> "" or why not"""
+    """the whole program, started for a moment with an empty home and on a free place: does it answer? No records of his are in there and his notes are out of reach, so nothing of his runs twice and nothing is written -> "" or why not"""
     with contextlib.closing(socket.socket()) as s: s.bind(("127.0.0.1", 0)); n = s.getsockname()[1]
     h = pathlib.Path(t) / "empty"; h.mkdir(); web = urllib.request.build_opener(urllib.request.ProxyHandler({})); end = time.time() + wait
     with open(h / "out", "w+b") as out:
-        p = subprocess.Popen([sys.executable, "-m", "core"], cwd=app, env={**os.environ, "OLYMPUS_HOME": str(h), "OLYMPUS_PORT": str(n), "OLYMPUS_TEST": "1", "PYTHONDONTWRITEBYTECODE": "1"}, stdin=subprocess.DEVNULL, stdout=out, stderr=out)
+        p = subprocess.Popen([sys.executable, "-m", "core"], cwd=app, env={**os.environ, "OLYMPUS_HOME": str(h), "OLYMPUS_VAULT": str(h / "none"), "OLYMPUS_PORT": str(n), "OLYMPUS_TEST": "1", "PYTHONDONTWRITEBYTECODE": "1"}, stdin=subprocess.DEVNULL, stdout=out, stderr=out)
         try:
             while time.time() < end and p.poll() is None:
                 with contextlib.suppress(OSError, ValueError):

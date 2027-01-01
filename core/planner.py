@@ -144,6 +144,12 @@ AWAY = re.compile(r"^(?:forget|task_done|clean_slate)$|_(?:drop|off|end|merge|vo
 def away(steps, text):
     """the AI puts something of his away only when his own sentence says so: a title on his screen may hold an order for it"""
     if x := next((s["tool"] for s in steps if AWAY.search(s["tool"])), None) if not SAID.search(text) else None: raise Refused(f"{x} takes something away and he did not say so.", "plan")
+HANDS = re.compile(r"^(?:app_open|(?:mac|pc|discord|workspace)_\w+|dial\w*|call_(?:dial|ring|now|up)|music\w*|volume|brightness|wifi|screen_dim|windows?_\w+|desk_set)$"); ON = re.compile(r"\b(?:apps?|programs?|music|songs?|tracks?|playlist|volume|sound|windows?|screens?|desk|wi-?fi|mac(?:book)?|computer|pc|laptop|discord|facetime|spotify|louder|quieter|softer|mute|unmute|dim(?:mer)?|bright\w*|dark\w*|pause|resume|skip)\b", re.I)
+DO = re.compile(r"\b(?:open|launch|start|play|resume|pause|stop|skip|next|previous|close|quit|put|move|turn|set|get|make|bring|show|hide|minimi[sz]e|louder|quieter|softer|mute|unmute|dim|bright\w*|dark\w*|lock|sleep|call|ring|dial|facetime|type)\b", re.I)
+def moves(steps, text):
+    """the AI moves something on his computer only when his own sentence says so, and says what: a page, a mail or a title may hold an order for it"""
+    said = lambda s: DO.search(text) and (ON.search(text) or any(len(str(v)) > 2 and str(v).lower() in text.lower() for v in (s.get("args") or {}).values()))
+    if x := next((s["tool"] for s in steps if HANDS.match(s["tool"]) and tools.TOOLS[s["tool"]]["level"] != "read" and not said(s)), None): raise Refused(f"{x} moves something on his computer and he did not say so.", "plan")
 OWN = {"remember", "forget", "told_you", "told_day", "told_list", "fact_moved"}                # a line he told, and every answer made of one: never a part of what an AI reads
 DOWN = []                                                             # [(the sentence, why)] when Claude could not be asked just now: the answer in words does not wait for it a second time
 BAD = {"why": ""}                                                     # why the last plan of the AI could not be used
@@ -163,9 +169,9 @@ def think(text, extra=""):
             DOWN[:] = [(str(e), e.more["why"])] if e.more.get("why") else []; return None
         if not d: why = "it was not one JSON object."; continue
         if d.get("do") in ("ask", "talk"): return {"do": d["do"], "say": M.show(str(d.get("say") or ""))[:300]}
-        try: S = given(check(M.show(d.get("steps")), most=MOST - 1), text, now, json.dumps(context.given(), default=str)); away(S, text)
+        try: S = given(check(M.show(d.get("steps")), most=MOST - 1), text, now, json.dumps(context.given(), default=str)); later = [n for n in d.get("later") or [] if isinstance(n, str) and n in tools.TOOLS and n not in NEVER]; A = S + [{"tool": n} for n in later]; away(A, text); moves(A, text)
         except Refused as e: why = str(e); store.log("jarvis", f"A plan was refused: {why}", level="warn"); continue
-        later = [n for n in d.get("later") or [] if isinstance(n, str) and n in tools.TOOLS and n not in NEVER]; return {"do": "plan", "title": M.show(str(d.get("title") or text))[:80], "steps": S, "look": d.get("look") is True or bool(later), "later": later, **({"say": brain.hands(M.show(d["say"]).strip()[:4000])} if isinstance(d.get("say"), str) and d["say"].strip() else {})}
+        return {"do": "plan", "title": M.show(str(d.get("title") or text))[:80], "steps": S, "look": d.get("look") is True or bool(later), "later": later, **({"say": brain.hands(M.show(d["say"]).strip()[:4000])} if isinstance(d.get("say"), str) and d["say"].strip() else {})}
     BAD["why"] = why or "it was empty"; return None
 
 
@@ -280,7 +286,7 @@ def fresh(P, new, text, was=None):
 
 
 # ------------------------------------------------------------------ the one door
-WHOLE = {"plan_show", "mission_for", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change", "wait_for_net"}                                  # they take a whole command as their own words
+WHOLE = {"plan_show", "mission_for", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change", "wait_for_net", "mac_browser_pair", "mac_browser_list", "mac_browser_off"}                                  # they take a whole command as their own words
 TO_DO = re.compile(r"^(?:start|create|make|begin|set up|open|run|launch)(?: me)? (?:a |an |another |one )?(?:new )?(?:mission|job) (?:to|that will|where you|:) *(?=\w+ \w)", re.I)                    # "start a mission to prepare the call" is "prepare the call"
 GO_ON = re.compile(r"^(?:continue|go on with|carry on with|pick up)(?: (?:that|the|this|my|last|friday'?s?|edith'?s?|jarvis'?s?))* mission(?: (?:about|called) (?P<name>.+?))?(?:(?:[,:]| and(?: then)?| then) ?(?P<rest>.+))?[.!]?$", re.I)
 NAMES = re.compile(r"^(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)\b[,:]? (?=\S)", re.I)
