@@ -160,7 +160,7 @@ def audit_one(br, origin, app, w, h, timeout, shots, q="low", device=None):
         ctx = br.new_context(**{k: v for k, v in device.items() if k not in ("default_browser_type", "_label")}, reduced_motion="reduce")
     else:
         ctx = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, is_mobile=True, has_touch=True, reduced_motion="reduce")
-    ctx.add_init_script("try { localStorage.setItem('jfx', 'low'); } catch (e) {}")
+    ctx.add_init_script("try { localStorage.setItem('jfx', 'low'); localStorage.setItem('oly.motion', 'still'); } catch (e) {}")
     bad_req, soft, off, errs = [], [], [], []
 
     def route(r):
