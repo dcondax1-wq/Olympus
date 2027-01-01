@@ -51,6 +51,9 @@ export const pathOk = (p, home) => { const s = String(p || ''), h = String(home 
 export const query = (q) => { const s = one(q, 80).replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/^[\s.-]+/, '').replace(/\s+/g, ' ').trim(); if (s.length < 2) throw new Say('Which file?'); return s; };
 /** a name typed into a search box */
 export const handle = (s) => { const t = one(s, 40).replace(/[^\p{L}\p{N} ._#'-]+/gu, '').trim(); if (!t) throw new Say('Who?'); return t; };
-export const phone = (s) => { const t = String(s || '').replace(/[^\d+]/g, '').replace(/(?!^)\+/g, ''); return /^\+?\d{7,15}$/.test(t) ? (t[0] === '+' || t.length !== 10 ? t : '+1' + t) : ''; };
+/** a line that costs money by the minute (900 and 976) is never rung or written to */
+export const costly = (s) => /^\+?1?9(?:00|76)\d{7}$/.test(String(s || '').replace(/[^\d+]/g, ''));
+/** a phone number, or ''. What stands behind a comma is an extension; * and # are codes that change his line */
+export const phone = (s) => { const own = String(s || '').split(/[,;]/)[0], t = own.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, ''); return /^\+?\d{7,15}$/.test(t) && !/[*#]/.test(own) && !costly(t) ? (t[0] === '+' || t.length !== 10 ? t : '+1' + t) : ''; };
 export const mail = (s) => { const t = one(s, 120); return /^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,24}$/i.test(t) ? t : ''; };
 export const int = (v, lo, hi, what) => { const n = Math.round(Number(v)); if (!Number.isFinite(n)) throw new Say(what || 'Which number?'); return Math.max(lo, Math.min(hi, n)); };
