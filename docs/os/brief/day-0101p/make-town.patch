@@ -1,0 +1,81 @@
+diff --git a/tools/web_public/jarvis/human.js b/tools/web_public/jarvis/human.js
+index 5cedb9d75..a8de14958 100644
+--- a/tools/web_public/jarvis/human.js
++++ b/tools/web_public/jarvis/human.js
+@@ -18,6 +18,7 @@
+ //   wants().mind = with a key on the AI says it better (chain.js asks it first and comes back here when it cannot).
+ // Kept on this phone in 'jarvis.human.v1': which line was said last, and whether a shortcut or the key was explained before. No network of its own, no DOM.
+ // Plain ES2020, no lookbehind (Safari 16). Test: tests/test_jarvis_human.mjs
++import { placeish } from './make/towns.js';
+ import { sentences, dayName, etDay } from './now.js?v=11';
+ 
+ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
+@@ -345,7 +346,7 @@ export function createHuman(opts) {
+     const c = obj(c0), t = bare(q), last = isObj(c.last) && c.last.text ? c.last : null, mine = (id, more) => ({ id, t, ...(more || {}) }), OW = ownWords(q), own1 = OW.body ? bare(OW.own) : ''; if (!t) return null;
+     if (own1 && !/^(?:(?:ok|please|jarvis|and|also) )*(?:add|remind|remember|put|set|note|text|message|email|save|make a note)\b/.test(own1) && /\b(?:summari[sz]e|sum up|read|tell me|what (?:do|does)|whats|explain|shorten|answer|reply|translate|proofread)\b/.test(own1)) return mine('paste', { t0: q, mind: true });
+     if (t.length > 170) return null;
+-    if (wx && !SKY.test(t) && t.split(' ').length <= 6) { const m = TOWN.exec(t); if (m && !NOTOWN.test(m[1])) return mine('town', { town: m[1] }); }
++    if (wx && !SKY.test(t) && t.split(' ').length <= 6) { const m = TOWN.exec(t); if (m && !NOTOWN.test(m[1]) && placeish(t.replace(/^(?:its|it is|im in|i live in|we are in|my (?:city|town) is) /, ''))) return mine('town', { town: m[1] }); }
+     let m0; if (doneText && talkAt - doneAt < 6 && /^(?:so )?what (?:did|have) (?:you|we|i) (?:just )?(?:add|added|do|done|save|saved|change|changed|set|write|written|put|just do)(?: (?:there|just now|down|for me))?$/.test(t)) return mine('did');
+     if (notes.length && /^(?:what|whats|where|wheres|who|whos|when|whens|which|how|tell me|read me)\b/.test(t)) { const W1 = (x) => x.toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !/^(?:the|what|whats|was|were|are|is|for|and|where|who|when|which|how|you|did|tell|read|note|about|that|this|again|with|say|said|have|has|had|does)$/.test(w)).map((w) => w.replace(/s$/, '')), q1 = W1(t), hit = notes.map((x) => ({ x, n: W1(x).filter((w) => q1.includes(w)).length })).sort((a, b) => b.n - a.n)[0]; if (hit.n >= 2 || (hit.n === 1 && q1.length === 1)) return mine('noted', { note: hit.x }); }
+     if (/^what (?:do you think )?(?:should|must|would|do) i (?:need to |have to )?(?:focus on|concentrate on|work on|start with|prioriti[sz]e)(?: (?:today|now|first|next|right now|tonight))?$|^what (?:do you think )?i should (?:focus|work) on(?: \w+)?$|^what (?:should|must) i do (?:tonight|this evening|(?:right )?now)$/.test(t)) return { id: 'to', t, say: 'what should I work on' };
+diff --git a/tools/web_public/jarvis/thread-day.js b/tools/web_public/jarvis/thread-day.js
+index b8965acd0..b24dca2ed 100644
+--- a/tools/web_public/jarvis/thread-day.js
++++ b/tools/web_public/jarvis/thread-day.js
+@@ -3,6 +3,7 @@
+ //   T.hear(text)      every message, before anything answers: remembers the day in it for ten minutes
+ //   T.match(text) -> bool      T.answer(text, { offer }) -> { text, say, intent, private, from } | null      T.open() -> the line for a thing that still waits for his yes
+ // A thing goes into the Planner only on his yes, with undo. The town stays in localStorage ('jarvis.town'); only the free weather service hears it, like tools.js already does. Test: tests/test_n1230_thread.mjs
++import { placeish } from './make/towns.js';
+ const arr = (x) => (Array.isArray(x) ? x : []), obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), KEEP = 600e3, KEY = 'jarvis.town', TASKS = 'ren.planner.tasks';
+ const LONG = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+ const pad = (n) => String(n).padStart(2, '0'), ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, plus = (day, n) => { const [y, m, d] = day.split('-').map(Number); return ymd(new Date(y, m - 1, d + n, 12)); }, wd = (day) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d, 12).getDay(); };
+@@ -32,7 +33,7 @@ export function createThread(o) {
+     if (held && !FIX.test(bare(t)) && !SPAN.test(bare(t)) && !/\b(?:tomorrow|look|day)\b/i.test(t)) held = null;
+   }
+   const said2 = (t) => { const d = dayIn(t, today()); return !d || d === today() ? 'today' : d === plus(today(), 1) ? 'tomorrow' : LONG[wd(d)]; };
+-  const follow = (t) => /^(?:(?:and|what about|how about|then|for)[, ]+)*(?:on )?(?:today|tonight|tomorrow|(?:sun|mon|tues|wednes|thurs|fri|satur)day)(?: (?:morning|afternoon|evening|night))?$/i.test(clean(t)), townOf = (t) => { const m = TOWN.exec(clean(t)); return m && !NOTOWN.test(clean(t)) && !NOPLACE.test(clean(t)) && clean(t).length < 40 ? m[1].trim() : ''; };
++  const follow = (t) => /^(?:(?:and|what about|how about|then|for)[, ]+)*(?:on )?(?:today|tonight|tomorrow|(?:sun|mon|tues|wednes|thurs|fri|satur)day)(?: (?:morning|afternoon|evening|night))?$/i.test(clean(t)), townOf = (t) => { const m = TOWN.exec(clean(t)); return m && !NOTOWN.test(clean(t)) && !NOPLACE.test(clean(t)) && placeish(clean(t)) && clean(t).length < 40 ? m[1].trim() : ''; };
+   /** what stands at a fixed time that day, and what is free between waking and sleeping */
+   function fixed(D, d) { const ev = arr(D.events).filter((e) => e.day === d && e.start).map((e) => ({ t: e.title, a: mins(e.start), b: mins(e.end) > mins(e.start) ? mins(e.end) : mins(e.start) + 60 })), T = arr(D.tasks).filter((x) => !x.done).flatMap((x) => (x.due === d && x.time ? [{ t: x.text, a: mins(x.time), b: mins(x.time) + (+x.est || 30) }] : x.block && x.block.day === d ? [{ t: x.text, a: mins(x.block.start), b: mins(x.block.end) }] : [])); return ev.concat(T, arr(obj(D.workDays)[d]).map(([a, b]) => ({ t: 'work', a, b }))).filter((x) => x.a != null && x.b != null).sort((x, y) => x.a - y.a); }
+   const free = (F, a, b) => F.reduce((L, x) => L.flatMap(([p, q]) => (x.b <= p || x.a >= q ? [[p, q]] : [[p, x.a], [x.b, q]])).filter(([p, q]) => q - p >= 5), [[a, b]]);
+diff --git a/tools/web_public/jarvis/tools.js b/tools/web_public/jarvis/tools.js
+index a995f86a6..8491ba8a0 100644
+--- a/tools/web_public/jarvis/tools.js
++++ b/tools/web_public/jarvis/tools.js
+@@ -20,6 +20,7 @@
+ // instant answers plus Wikipedia's search: there is no free key-less full web search a browser can call, and Jarvis says so.
+ // iPhone Safari 16: plain ES2020, no regex lookbehind.
+ 
++import { placeish } from './make/towns.js';
+ export const HOSTS = ['https://api.open-meteo.com', 'https://geocoding-api.open-meteo.com', 'https://en.wikipedia.org', 'https://api.dictionaryapi.dev', 'https://api.duckduckgo.com'];
+ const STORE_KEY = 'jarvis.tools';          // { last: {name, lat, lon, tz} } the last weather place (this phone only)
+ const TIMEOUT_MS = 6000;
+@@ -194,6 +195,7 @@ export function createTools(opts) {
+ 
+   // ---------------------------------------------------------------------------------------------- weather (open-meteo, free, no key)
+   async function geocode(name) {
++    if (!placeish(name)) return null;          // a sentence of his never leaves as a town
+     const j = await get(`https://geocoding-api.open-meteo.com/v1/search?name=${enc(str(name, 60))}&count=1&language=en&format=json`);
+     const g = arr(j && j.results)[0];
+     if (!isObj(g) || !Number.isFinite(+g.latitude)) return null;
+diff --git a/tools/web_public/jarvis/web/sources/sky.js b/tools/web_public/jarvis/web/sources/sky.js
+index ef7e8b421..298d55f46 100644
+--- a/tools/web_public/jarvis/web/sources/sky.js
++++ b/tools/web_public/jarvis/web/sources/sky.js
+@@ -1,5 +1,6 @@
+ // AIR, SUNRISE, SUNSET, UV for a named place (2027-01-01). Leaves the phone: the place's name, then (air, UV) its point on the map; the sun's times are worked out here. Without a place: null, his own place is the page's business.
+ // Terms https://open-meteo.com/en/terms : free for non-commercial use, under 10,000 calls a day, no key, CC BY 4.0 with a link (the page's weather already comes from there); https://open-meteo.com/en/docs/air-quality-api asks to name CAMS ENSEMBLE for the air.
++import { placeish } from '../../make/towns.js';
+ import { tidy, at, clock, MON } from './kit.js';
+ const US = 'alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming';
+ const T = '(?: (today|tonight|tomorrow|right now|now|this evening|this morning))?', NOPLACE = /^(?:here|town|the (?:city|house|office|room|morning|evening)|home|this|that|my|an hour|a\b|\d)/;
+@@ -12,6 +13,7 @@ export function sunTimes(y, m, d, la, lo) {
+ export function createSky({ net, now = () => new Date() }) {
+   async function spot(s0) {
+     let s = s0.replace(/^the /, '').replace(/^nyc$/, 'new york').replace(/^la$/, 'los angeles').replace(/^new york city$/, 'new york').replace(/^washington d ?c$/, 'washington'), st = ''; const m = new RegExp(`^(.+?) (${US})$`).exec(s); if (m) { s = m[1]; st = m[2]; }
++    if (!placeish(s)) return null;          // a sentence of his never leaves as a town
+     const d = await net.json(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(s)}&count=${st ? 10 : 1}&language=en&format=json`), g = ((d && d.results) || []).find((x) => !st || (x.admin1 || '').toLowerCase() === st); return g && Number.isFinite(g.latitude) && g.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f.']/g, '') === s.replace(/['.]/g, '') ? { q: `latitude=${g.latitude.toFixed(2)}&longitude=${g.longitude.toFixed(2)}`, name: g.country_code === 'US' ? [g.name, g.admin1].filter((x, i, A) => x && A.indexOf(x) === i).join(', ') : [g.name, g.country].filter((x, i, A) => x && A.indexOf(x) === i).join(', '), pt: [g.latitude, g.longitude], z: g.timezone } : null;
+   }
+   const links = (p) => [{ href: 'https://open-meteo.com/', label: 'Weather data by Open-Meteo.com' }], clk = (s) => { const [h, m] = s.slice(11, 16).split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
