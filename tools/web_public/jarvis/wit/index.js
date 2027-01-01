@@ -9,7 +9,7 @@
 // Order: danger and orders are never heard here; an open game; "why", "more", "another one"; games; choices; hello and himself; feelings and life; opinions; what to do; jokes, facts, stories, verse.
 // With an AI on (smart) only games and coins are heard: a model talks better than a list. Kept on this device: marks of sentences, never the sentences. Test: tests/test_p0101_wit_*.{mjs,cjs}
 import { createPicker, clock, mark } from './pick.js?v=1';
-import { hear as self } from './self.js?v=1';
+import { hear as self, SELF } from './self.js?v=1';
 import { createGames, DARE, TRUTH } from './games.js?v=1';
 import { fix, extra, react } from './tell.js?v=1';
 import { reply, GLAD, GRAVE, HEAVY } from './reply.js?v=1';
@@ -111,6 +111,7 @@ export function createWit(o = {}) {
   // the third and fourth sentence of a talk: "4 years", "a girl", "she taught me how to cook". Nobody else can know what it is about, and a web search is an insult
   const ERRAND = /^(?:(?:hey |ok |and |then |now |please |can you |could you |jarvis )*(?:set|start|open|call|text|remind|add|play|show|turn|read|send|write|find|search|google|look|cancel|delete|note|remember|navigate|close|mute|unmute|create|make (?:a|an|me|my|the)|put|save|pause|resume|stop|tell|give|schedule|book|log|track|translate|define|spell|explain|draft|check|run|switch|go to|take me|undo|redo|change|move|skip|list|help|lower|raise|wake|quiz|convert|calculate)\b|(?:what|whats|who|whos|when|whens|where|wheres|which|why|how|hows|is|are|am|was|were|do|does|did|can|could|would|will|should|has|have you|any|hows)\b)/, SCREEN = /\b(?:weather|forecast|news|accounts?|timer|alarm|plan|calendar|lists?|tasks?|map|stocks?|price|settings|dark mode|light mode|volume|louder|quieter|home|page|screen|website|site|client|leads?|e?mails?|translate|appointment|meeting|dentist|due|deadline|invoice|bills?|budget|spent|password|goals?|reminder|today is|called|named|number is|address|lives? (?:in|at)|works? (?:at|as)|born|\d ?(?:am|pm)|at \d|remember)\b/, DAYS = /\b(?:today|tomorrow|tmrw|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|june|july|august|september|october|november|december)\b/, LOGS = /\bi (?:just )?(?:did|ran|walked|spent|drank|ate|slept|lifted|paid|made|earned|owe|weigh|read|biked|swam|cycled|put|left|parked|keep|bought|sold|lent|am|like|prefer)\b.*\d/, KEPT = /\bi (?:put|left|parked|keep|hid|store) (?:my|the|our) (?!(?:dog|cat|girlfriend|boyfriend|wife|husband)\b)/;
   function follow(t, all, raw, c) {
+    if (last && now() - last.at < 18e4 && /\bgood ?night$/.test(all)) return all.split(' ').length > 3 ? say('self.night', SELF.night, c) : null; if (/\b(?:thanks|thank you|bye|goodbye|see you)\b/.test(all)) return null;
     if (!last || now() - last.at > 18e4 || /\?\s*$/.test(raw) || t.split(' ').length > 16 || ERRAND.test(t) || ERRAND.test(all) || SCREEN.test(all) || KEPT.test(all) || (LOGS.test(all) && !/^(?:mood|said|next)/.test(last.id))) return null;
     const id = last.id, x = react(t); if (x) return say(x.id, x.pool, c); const asked = /\?\s*$/.test(last.text);
     const glad = GLAD.test(id) || (now() - joy < 24e4 && /^(?:said|r\.)/.test(id)), k = trouble && now() - trouble.at < 3e5 && !glad && !/^(?:game|joke|fact|story|op|fav|pick)/.test(id) || (HEAVY.test(id) && !GLAD.test(id)) ? 'inheavy' : glad ? (BADW.test(t) ? 'bad' : 'inbetter') : DAYS.test(t) ? '' : /^(?:said|r\.|hello|self\.|x\.|op|fav|should|how|next)/.test(id) && (asked || TELLS.test(t) || PIECE.test(t)) && !(t.split(' ').length < 2 && !asked) ? (BADW.test(t) ? 'bad' : goodOne(t) ? 'good' : TELLS.test(t) ? 'plain' : 'answered') : ''; if (!k) return null;
@@ -171,7 +172,7 @@ export function createWit(o = {}) {
     return !c0.busy && lastMine && !theirs ? follow(t, all, raw, c) : null;
   }
   const SAME = ['No change since you last asked.', 'Same picture as last time.', 'I looked again and it stands.', 'Nothing has moved there.', 'Still true.', 'That one has not changed.', 'As it was, I checked.', 'You asked before and the answer held up.', 'Still the case.', 'Unchanged, for better or worse.'];
-  const ai0 = smart, MISHEARD = /\b(?:trades?|ATLAS|Zlarior|LIT|NQ|payouts?|leads|bots?|evals?|regime|accounts?)\b/, MONEYTALK = /\b(?:money|cash|market|week|month|made|lost|won|up|down|profit|loss|spent|earn\w*|business|client|customers?|sales?|call list)\b(?=.*\b(?:account|trade|dollars?|bucks|\$|k)\b)|\$\d/;
+  const ai0 = smart, MISHEARD = /\b(?:trades|live trade|across (?:your|the|all) accounts|[Tt]he bots|ATLAS|Zlarior|LIT|NQ|regime|[\d,]+ leads)\b/, MONEYTALK = /\b(?:money|cash|market|profit|earn\w*|business|clients?|customers?|sales?|accounts?|bank|deposit\w*|bonus|pay|paid|card|loan|rent|budget|dollars?|bucks|invoice|deal|phase|firm|news|open|close[sd]? at)\b|\$/;
   const LOUD = /^(?:danger|refuse|emergency)$/;
   function note(text, r) {
     if (!r || typeof r.text !== 'string' || LOUD.test(r.intent || '') || r.did === 'emergency') return r; const mine = /^wit_/.test(r.intent || '');
