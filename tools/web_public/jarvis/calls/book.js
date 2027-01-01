@@ -16,6 +16,11 @@ export function forms(name) {
   out.add(num.join('')); const say = num.map((w, i) => (w === 'the' && i === 0 && /^\d/.test(num[1] || '') ? 'd' : num.length > 1 && LETTER[w] || w)).join(''); out.add(say);
   for (const f of [...out]) { const t = f.replace(/\d/g, (c, i) => (/[a-z]/.test(f[i - 1] || '') && /[a-z]/.test(f[i + 1] || '') ? { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' }[c] || c : c)); out.add(t); } return [...out].filter(Boolean);
 }
+/** a new name the way it is written, out of what the microphone made of it: "D1 F P C three" -> "D1 FPC3" */
+export function neat(name) {
+  const W = String(name || '').trim().split(/\s+/), out = []; let run = ''; const one = (w, i) => (/^[a-z]$/i.test(w) ? w.toUpperCase() : /^\d$/.test(w) ? w : run && NUM[w.toLowerCase()] && (i === W.length - 1 || /^[a-z\d]$/i.test(W[i + 1])) ? NUM[w.toLowerCase()] : '');
+  W.forEach((w, i) => { const c = one(w, i); if (c) run += c; else { if (run) out.push(run); run = ''; out.push(w); } }); if (run) out.push(run); return out.join(' ');
+}
 const cost = (a, b) => (a === b ? 0 : LIKE.some((g) => g.includes(a) && g.includes(b)) ? 0.35 : 1);
 function far(a, b) { let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const r = [i]; for (let j = 1; j <= b.length; j++) r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + cost(a[i - 1], b[j - 1])); p = r; } return p[b.length]; }
 /** 1 = the same by ear, 0 = nothing alike */

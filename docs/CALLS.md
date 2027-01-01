@@ -6,7 +6,7 @@ No app lets a web page ring a friend without one press in that app or on the sys
 
 | App | iPhone | Mac | PC | He saves once |
 |---|---|---|---|---|
-| **Discord** | Opens the chat, he presses the phone [1] | Opens the chat and presses call for him (helper on, choice made) [2] | same as Mac [2] | the link of the chat |
+| **Discord** | Opens the chat, he presses the phone [1] | Opens the chat and presses call for him (helper on, choice made) [2] | same as Mac [2] | on a computer only his yes to the chat that opened; on the iPhone the link of the chat |
 | **Phone** | Asks, then rings [3] | Asks, rings through the iPhone [4] | Phone Link opens, he presses Dial [5] | the number |
 | **FaceTime** | Asks, then rings; voice only works too [6] | Asks, then rings [6] | no; a PC can only join a link [7] | number or Apple mail |
 | **Messages** | Opens with the words in, he sends [8] | same | no | the number |
@@ -30,6 +30,8 @@ Skype closed on May 5 2025, so it is not in the list.
 ## How the right person is made sure
 1. Exactly one person in his book has that name or nickname. If it is only close, he is asked.
 2. On the computer the title of the open Discord window has to name that person, before the key and again right before it. Otherwise nobody is rung and he is asked.
+   Somebody new is looked up in Discord's own search, and he says once whether the open chat is the right one. Two friends with the very same shown name can only be told apart by the chat's link: paste it once and it is exact.
+   Discord's search gets the name only when its field has the focus, so a name never lands in a chat.
 3. One sentence = one call. A second sentence while one is running is refused.
 
 ## The keys

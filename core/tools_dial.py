@@ -20,7 +20,7 @@ def run(where, d, ask):
     try: r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", timeout=d["limit_ms"] / 1000, stdin=subprocess.DEVNULL, env=env, **({"creationflags": 0x08000000} if where == "win" else {}))
     except (OSError, subprocess.TimeoutExpired): return {"ok": False, "why": "unsure"}
     try: return json.loads(r.stdout.strip().splitlines()[-1])
-    except (ValueError, IndexError): return {"ok": False, "why": "permission" if re.search(r"-1719|-25211|-1743|assistive|not authori[sz]ed", r.stderr or "", re.I) else "failed"}
+    except (ValueError, IndexError): return {"ok": False, "why": "permission" if re.search(r"-1719|-25211|-1743|assistive|not authori[sz]ed|not allowed to send keystrokes", r.stderr or "", re.I) else "failed"}
 
 
 @tool("discord_hands", "Call somebody in your own Discord app, or hang up", "Mac and Olympus", "ask", {"job": {"type": "string", "enum": JOBS}, "url": T, "find": T, "expect": {"type": "array", "items": T, "maxItems": 4}, "name": T, "anyway": {"type": "boolean"}, "key": {"type": "string", "enum": KEYS}}, ready=here, need=["job"])
@@ -33,5 +33,5 @@ def discord_hands(ctx, job, url="", find="", expect=None, name="", anyway=False,
     finally: ONE.release()
     title = re.sub(r"[\x00-\x1f<>]", "", str(r.get("title") or ""))[:80]; k = r.get("state") if r.get("ok") else r.get("why") or "failed"
     line = {"unsure": "Discord did not answer in time, so I cannot tell whether it rang. Look there before you say it again."}.get(k) or says.get("who_blank" if k == "who" and not title else k) or says["failed"]
-    if r.get("ok") and not chat and job != "hangup": line = {"answer": "Answered.", "decline": "Declined.", "mute": "Done. Discord shows whether your mic is on.", "deafen": "Done. Discord shows whether you hear them."}[job]
+    if r.get("ok") and not chat and job != "hangup": line = {"answer": "I pressed answer. Look at Discord.", "decline": "I pressed decline. Look at Discord.", "mute": "Done. Discord shows whether your mic is on.", "deafen": "Done. Discord shows whether you hear them."}[job]
     return {"ok": bool(r.get("ok")), "say": line.replace("{name}", name or title or "them").replace("{title}", title), "kind": "done" if r.get("ok") else "failed", "state": k if r.get("ok") else "", "why": "" if r.get("ok") else k, "title": title, "private": True}
