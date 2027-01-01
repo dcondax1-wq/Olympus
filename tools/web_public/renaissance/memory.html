@@ -64,6 +64,15 @@
         <div class="mm-acts"><button type="button" class="hs-btn" id="mmCopy">Copy</button><button type="button" class="hs-btn" id="mmObs">Save to Obsidian</button></div>
       </details>
       <details class="hs-fold" id="mmHush" hidden><summary>What I stay quiet about<small id="mmHushN"></small></summary><div id="mmHushL"></div></details>
+      <details class="hs-fold" id="mmAi"><summary>What an AI may read<small id="mmAiN"></small></summary>
+        <div class="mm-lv" id="mmLv" role="radiogroup" aria-label="What an AI may read"></div>
+        <p class="mm-p">Money, health, numbers, addresses, passwords and your accounts never go, whatever you choose.</p>
+        <div id="mmGo"></div>
+      </details>
+      <details class="hs-fold" id="mmLearn"><summary>Learning from what I say<small id="mmLearnN"></small></summary>
+        <p class="mm-p" id="mmLearnT"></p>
+        <div class="mm-acts"><button type="button" class="hs-btn" id="mmLearnB"></button></div>
+      </details>
       <details class="hs-fold"><summary>Backup<small>A file you keep</small></summary>
         <p class="mm-p">Clearing Safari's website data erases your memory. Keep a copy, or move it to your computer.</p>
         <div class="mm-acts"><button type="button" class="hs-btn" id="mmOut">Download a copy</button><label class="hs-btn mm-file">Bring a copy back<input type="file" id="mmIn" accept="application/json,.json"></label></div>
@@ -72,7 +81,7 @@
         <p class="mm-p">Deletes every line JARVIS kept on this device. Your Planner and your Obsidian stay as they are.</p>
         <div class="mm-acts"><button type="button" class="hs-btn mm-bad" id="mmWipe">Forget everything</button></div>
       </details>
-      <p class="mm-foot">Only on this device. Nothing here is sent to an AI.</p>
+      <p class="mm-foot" id="mmFoot">Kept on this device.</p>
     </section>
   </div>
 </main>
@@ -83,6 +92,7 @@
     <div class="mm-f" role="group" aria-label="What it is"><span>What it is</span><div class="mm-kinds" id="mmK"></div></div>
     <div class="mm-two"><label class="mm-f" id="mmWhoF"><span>Person</span><input id="mmW" type="text" maxlength="60"></label><label class="mm-f" id="mmDueF"><span>By when</span><input id="mmD" type="date"></label></div>
     <label class="mm-f" id="mmWhyF"><span>Why</span><input id="mmY" type="text" maxlength="200"></label>
+    <label class="mm-between"><input id="mmH" type="checkbox"><span>Between us. No AI ever reads this line</span></label>
     <div class="mm-prev" id="mmPrev"></div>
     <p class="mm-err" id="mmErr" role="alert"></p>
     <div class="mm-acts"><button type="submit" class="hs-btn" data-main id="mmSave">Save</button><button type="button" class="hs-btn mm-bad" id="mmDel">Forget this</button></div>
