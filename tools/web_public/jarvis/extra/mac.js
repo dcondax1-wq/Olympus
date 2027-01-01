@@ -20,14 +20,22 @@ const clock = (t) => new Date(t * 1000).toLocaleTimeString('en-US', { hour: 'num
 /** the engine's answer -> his reply (docs/JARVIS_FULL.md) */
 const shape = (r, more) => ({ text: String((r && r.say) || 'Done.'), say: String((r && r.say) || 'Done.'), intent: 'mac', src: 'ear', did: (r && (r.did || r.tool)) || '', from: typeof (r && r.from) === 'string' && r.from ? r.from : 'Your Mac', private: true, hands: 'mac', links: [], visual: (r && r.visual) || undefined, ...more });
 
-export function create({ OS, far = () => import('../../renaissance/os/remote.js?v=2'), now = Date.now, soon = SOON, tell = (d) => dispatchEvent(new CustomEvent('jarvis:notice', { detail: d })) } = {}) {
+export function create({ OS, far = () => import('../../renaissance/os/remote.js?v=2'), door = () => import('../mac/door.js'), now = Date.now, soon = SOON, tell = (d) => dispatchEvent(new CustomEvent('jarvis:notice', { detail: d })) } = {}) {
   if (!OS) return null;
   let near = false, held = null, last = null, late = null, moved = -Infinity, n = 0;
   const NOPAIR = 'No Mac is paired with this phone yet. On the Mac, say: pair my phone.'; let alone = -Infinity;          // he asked for his Mac, and there is none: "why not" is about that
   const phone = () => !!OS.phone, word = (text) => shape({ say: text });
-  const paired = async () => { try { near = !!(await far()).state().paired; } catch (e) { near = false; } return near; };
+  const paired = async () => { if (await direct()) return true; try { near = !!(await far()).state().paired; } catch (e) { near = false; } return near; };
   const onMac = () => { try { return /^Mac/.test(navigator.platform) && !(navigator.maxTouchPoints > 1); } catch (e) { return false; } };
-  // his Mac's browser shows the public site: the engine on that Mac serves the same pages with hands. Only the address, never a job in it
+  // his Mac's own browser shows the public site. Paired once ("pair this browser"), it asks the helper here directly (../mac/door.js); else the helper's own address is shown, never with a job in it
+  const gate = async () => { if (!phone() || !onMac()) return null; try { return await door(); } catch (e) { return null; } };
+  const direct = async () => { const D = await gate(), M = D && await D.OS().catch(() => null); if (M) near = true; return M && { ...M, say: (s) => M.say(s.replace(/ on my mac$/i, '')) }; };
+  const CODE = /^(?:pair|link|connect|the code is|code|my code is)\b.*?\b([a-z0-9]{4})[- ]?([a-z0-9]{4})[- ]?([a-z0-9]{4})$/i, PAIR = /^(?:pair|link|connect) (?:this|the|my) (?:browser|page|site|website)(?: (?:with|to) (?:my|this|the) mac(?:book)?)?$/i;
+  async function pairing(t) {
+    const m = CODE.exec(t); if (!m && !PAIR.test(t) || !onMac() || !phone()) return null; const D = await gate(), s = D && D.state(); if (!s) return null; if (!s.can) return word(s.why);
+    if (m) { const r = await D.pair(m.slice(1).join('')); if (r.ok) near = true; return word(r.say); }
+    return shape({ say: s.paired ? 'This browser is paired with your Mac already.' : 'Open Olympus on this Mac and say: pair this browser. It shows a code. Then type here: pair, and the code.' }, { links: s.paired ? [] : [{ text: 'Open Olympus on this Mac', url: 'http://127.0.0.1:4870/jarvis/' }] });
+  }
   const nopair = () => (onMac() ? shape({ say: 'This page cannot touch your Mac. Open Olympus on this Mac and say it there.' }, { links: [{ text: 'Open Olympus on this Mac', url: 'http://127.0.0.1:4870/jarvis/' }] }) : word(NOPAIR));
   /** every answer comes through here: a question is held, and what "it" means is kept */
   const took = (r, job) => {
@@ -38,7 +46,7 @@ export function create({ OS, far = () => import('../../renaissance/os/remote.js?
   };
   /** one order, sent once. Too slow for a talk: a word now, the answer as a card */
   async function send(go, job) {
-    const me = ++n, p = Promise.resolve().then(go).catch(() => ({ ok: false, say: 'Your Mac did not answer.' })); let t; const quick = await Promise.race([p, new Promise((ok) => { t = setTimeout(ok, soon, null); })]); clearTimeout(t);
+    const me = ++n, p = Promise.resolve().then(async () => go(await direct() || OS)).catch(() => ({ ok: false, say: 'Your Mac did not answer.' })); let t; const quick = await Promise.race([p, new Promise((ok) => { t = setTimeout(ok, soon, null); })]); clearTimeout(t);
     if (quick) return took(quick, job);
     late = { me, job, r: null }; p.then((r) => { const text = String((r && r.say) || 'Done.'); if (late && late.me === me) late.r = r; try { tell({ key: `mac-${now()}`, text, why: 'From your Mac.', ask: r && r.approval ? 'is my mac done' : '' }); } catch (e) { /* no page */ } });
     return shape({ say: 'Your Mac is on it. I tell you when it is done.' }, { quiet: '' });
@@ -46,17 +54,17 @@ export function create({ OS, far = () => import('../../renaissance/os/remote.js?
   async function hear(text, op = {}) {
     if (op.exact || op.images && op.images.length) return null; const t = clean(text); if (!t || t.length > 1500) return null;
     if (held && now() - held.at > HOLD) held = null;
-    if (held && (YES.test(t) || NO.test(t))) { const id = held.id, yes = YES.test(t); held = null; return send(async () => { const r = await OS.post('approve', { id, yes }); return yes ? r : { ...r, say: r && r.ok === false ? r.say : 'Left as it is.' }; }, 'yes'); }
+    if (held && (YES.test(t) || NO.test(t))) { const id = held.id, yes = YES.test(t); held = null; return send(async (X) => { const r = await X.post('approve', { id, yes }); return yes ? r : { ...r, say: r && r.ok === false ? r.say : 'Left as it is.' }; }, 'yes'); }
     if (last && last.which && now() - last.at < HOLD) {          // the Mac asked "which one", "is that Nova_7" or "shall I press it": his answer goes there
       const p = plain(t), pick = last.titles.some((x) => x === p || p.length > 2 && ` ${x} `.includes(` ${p} `)), no = NO.test(t) && (last.yes || last.titles.length);
-      if (pick || last.yes && YES.test(t) || last.free && t.split(' ').length < 12 && !/\?$/.test(text) || no) { const job = last.job; last = null; return no ? send(() => OS.say(phone() ? 'no on my mac' : 'no').then(() => ({ ok: true, say: 'Left as it is.' })), job) : send(() => OS.say(phone() ? `${t} on my mac` : t), job); }
+      if (pick || last.yes && YES.test(t) || last.free && t.split(' ').length < 12 && !/\?$/.test(text) || no) { const job = last.job; last = null; return no ? send((X) => X.say(phone() ? 'no on my mac' : 'no').then(() => ({ ok: true, say: 'Left as it is.' })), job) : send((X) => X.say(phone() ? `${t} on my mac` : t), job); }
     }
     if (late && DONE.test(t)) { if (!late.r) return word('Not yet. Your Mac is still on it.'); const r = late.r, job = late.job; late = null; return took(r, job); }
-    if (ISON.test(t)) return ison();
+    if (ISON.test(t)) return ison(); { const p = await pairing(t); if (p) return p; }
     if (now() - alone < 120000) { if (/^(?:why(?: not)?|how come|how(?: do i do (?:that|it))?)$/i.test(t)) return word('This phone has never been linked to your Mac. On the Mac, open Olympus and say: pair my phone.'); if (/^(?:then )?(?:put|turn|shut|restart|lock|wake|open|close|start|quit)\b.*\b(?:it|there)\b/i.test(t)) return word('I cannot reach your Mac until it is paired. On the Mac, say: pair my phone.'); alone = -Infinity; }
     const fresh = last && now() - last.at < AFTER, here = phone(), named = ON.test(t) || NAMED.test(t);
-    if (fresh && here && !named && (IT.test(t) || last.which && (WHICH.test(t) || /^[\w .()&'-]{2,80}\.\w{2,5}$/.test(t)))) return send(() => OS.say(`${t} on my mac`), 'it');
-    if (here && !named && BACK.test(t) && now() - moved < 3600000) { moved = -Infinity; return send(() => OS.say('put them back on my mac'), 'back'); }          // the files he just had moved, even when he asked something else in between
+    if (fresh && here && !named && (IT.test(t) || last.which && (WHICH.test(t) || /^[\w .()&'-]{2,80}\.\w{2,5}$/.test(t)))) return send((X) => X.say(`${t} on my mac`), 'it');
+    if (here && !named && BACK.test(t) && now() - moved < 3600000) { moved = -Infinity; return send((X) => X.say('put them back on my mac'), 'back'); }          // the files he just had moved, even when he asked something else in between
     if (!named && (/\bmy (?:pc|windows)\b/i.test(t) || !PLACE.test(t) && !FILE.test(t))) return null;          // "to my pc as a text file" is for the PC
     // the phone's engine is asked which job it is: nothing is done by that. A sentence without "my Mac" in it goes over only when a Mac is paired
     if (here && !named && !(await paired())) return null;
@@ -64,16 +72,16 @@ export function create({ OS, far = () => import('../../renaissance/os/remote.js?
     let say = q, job = await which(q); if (!MINE.test(job) && here && !named) { say = `${q} on this computer`; job = await which(say); } if (!MINE.test(job)) return null;
     if (here && named && !(await paired())) { alone = now(); return nopair(); }
     if (job === 'mac_research') say = say.replace(AND, 'fill a folder with research about $1$2');          // "... and save it in a folder" alone reads as two jobs over there
-    return send(() => OS.say(say), job);
+    return send((X) => X.say(say), job);
   }
   async function ison() {
-    if (!phone()) return word('Yes. You are on it.'); let R; try { R = await far(); } catch (e) { return null; }
+    if (!phone()) return word('Yes. You are on it.'); if (await direct()) return word('Yes. This browser reaches it directly.'); let R; try { R = await far(); } catch (e) { return null; }
     const s = R.state(), name = s.mac && s.mac !== 'Mac' ? s.mac : 'Mac'; if (!s.paired) { alone = now(); return word(NOPAIR); }
     const M = await R.remote(12000).catch(() => null); last = null; return word(M ? `Yes, your ${name} is on.` : `Your ${name} is not answering.${s.heard ? ` I last heard it at ${clock(s.heard)}.` : ''} It has to be awake, with Olympus open.`);
   }
   /** anybody else answered in between: "it" is theirs now, and a yes after that is not for the Mac any more */
   function note(text, r) { if (!r || r.team === 'mac' || r.hands === 'mac') return; last = held = null; }
-  const can = () => (phone() ? near : onMac()), run = (tool, args) => send(() => OS.run(tool, args), tool);
+  const can = () => (phone() ? near : onMac()), run = (tool, args) => send((X) => X.run(tool, args), tool);
   /** every mind may ask for these. What goes over is his own sentence or a name out of it; the Mac checks it again */
   function hands(H) {
     const add = (t) => H.add({ team: 'mac', ready: can, missing: NOPAIR, private: true, ms: 80000, step: 'On your Mac', ...t, run: async (a, env) => { const r = await t.run(a, env); return r.pending ? { ...r, pending: { text: r.text, commit: () => hear('yes'), cancel: () => hear('no') } } : r; } });

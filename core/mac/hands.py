@@ -226,6 +226,7 @@ class Mac:
     def note(self, html): return self._js(NOTE, html, wait=40)
     def remind(self, title, at=None, day=False): return self._js(REMIND, json.dumps({"title": title, "at": at, "day": day}), wait=40)
     def event(self, title, at, end, day=False): return self._js(EVENT, json.dumps({"title": title, "at": at, "end": end, "day": day}), wait=40)
+    def dark(self, on): self._js(SE + "function run(a){S.appearancePreferences.darkMode=a[0]==='1';return 'true'}", "1" if on else "0")
     def copy(self, text): subprocess.run(["/usr/bin/pbcopy"], input=text, text=True, encoding="utf-8", env={**os.environ, "LC_CTYPE": "UTF-8"}, timeout=10)
     def shot(self, to, box=None):
         """a picture of the screen, or of one place on it, at the new place `to`"""

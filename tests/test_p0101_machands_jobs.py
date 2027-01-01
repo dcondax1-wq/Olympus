@@ -1,5 +1,5 @@
 """python3 -m unittest tests.test_p0101_machands_jobs   (core/tools_machands.py by his plain sentences on a PRETEND Mac: no real one ran this, nobody is rung)"""
-import json, pathlib, re, time, unittest
+import json, pathlib, re, subprocess, time, unittest
 from unittest import mock
 from core import brain, context, server, store, tools, tools_machands as H
 from core.mac import hands
@@ -32,6 +32,7 @@ class Mac(N.Mac):
     def remind(self, t, at=None, day=False): self.kept.append(("remind", t, at, day)); return "Reminders"
     def event(self, t, a, b, day=False): self.kept.append(("event", t, a, b, day)); return "Home"
     def copy(self, t): self.clip = t
+    def dark(self, on): self.kept.append(("dark", on))
     def shot(self, to, box=None): self.kept.append(("shot", str(to), box)); pathlib.Path(to).write_bytes(b"png")
 
 
@@ -56,6 +57,8 @@ class Discord(Base):
         store.meta("discord.press", "me")
         for why, w in (("busy", "hang up first"), ("front", "pressed nothing"), ("permission", "allow yourself to control my Mac")): self.mac.broken = why; self.no(self.say("call Nova_7 on discord"), w)
         self.assertNotIn("Discord", self.mac.sound)
+    def test_one_call_at_a_time(self):
+        store.meta("discord.press", "me"); self.no(self.say("call Nova_7 and K1 TRX9 on discord"), "One call at a time"); self.assertEqual([], self.mac.asks); self.ok(self.say("nova_7"), "Ringing Nova_7"); self.ok(self.say("give K1 TRX9 a call on discord") if not self.mac.sound.clear() else {}, "Ringing K1 TRX9")
     def test_link_number(self):
         store.meta("discord.press", "me"); r = server.post("run", {"tool": "mac_discord", "args": {"do": "call", "who": "Nova_7", "id": "100200300400500600"}}); self.ok(r, "Ringing"); self.assertEqual("discord://-/channels/@me/100200300400500600", self.mac.asks[-1]["url"]); self.assertEqual("", self.mac.asks[-1]["find"])
         self.ok(self.say("call Nova_7 on discord")); self.assertTrue(self.mac.asks[-1]["url"].endswith("600"))          # kept with the name
@@ -81,6 +84,7 @@ class People(Base):
     def setUp(self): super().setUp(); self.mac.book = [dict(name="Mom", nick="", phones=[["mobile", "(555) 010-2345"]], mails=["m@example.com"]), dict(name="Sam Poe", nick="", phones=[["_$!<Mobile>!$_", "555-010-1111"], ["_$!<Work>!$_", "555-010-2222"]], mails=[]), dict(name="Sam Roe", nick="", phones=[["iPhone", "+44 7700 900123"]], mails=[])]
     def test_facetime(self):
         self.ok(self.say("facetime mom"), "Press Call"); self.assertEqual("facetime://+15550102345", self.mac.went[-1]); self.ok(self.say("facetime audio mom")); self.assertEqual("facetime-audio://+15550102345", self.mac.went[-1]); self.ok(self.say("call mom on facetime")); self.ok(self.say("call mom from my mac"), "iPhone"); self.assertEqual("tel://+15550102345", self.mac.went[-1])
+    def test_call_mom(self): self.ok(self.say("call mom"), "Press Call"); self.assertEqual("tel://+15550102345", self.mac.went[-1]); self.ok(self.say("send mom a text saying I'm late")); self.assertTrue(self.mac.went[-1].endswith("I%27m%20late")); n = len(self.mac.went); self.say("call the roofer"); self.say("call Zed"); self.assertEqual(n, len(self.mac.went))
     def test_two_sams(self): r = self.no(self.say("facetime sam"), "Sam Poe", "Sam Roe"); self.assertFalse(r["ok"]); self.ok(self.say("sam roe"), "Sam Roe"); self.assertEqual("facetime://+447700900123", self.mac.went[-1])
     def test_nobody(self): self.assertFalse(self.no(self.say("facetime Zed"), "no number for Zed")["ok"]); self.assertEqual([], self.mac.went)
     def test_message_ready(self): self.ok(self.say("text mom I'm running late & sorry"), "Press Return to send"); self.assertEqual("sms:+15550102345&body=I%27m%20running%20late%20%26%20sorry", self.mac.went[-1]); self.ok(self.say("text Zed I'm late"), "pick who"); self.assertEqual("sms:&body=I%27m%20late", self.mac.went[-1])
@@ -109,6 +113,13 @@ class Small(Base):
         self.mac.launch(self.mac.A["Safari"]); self.ok(self.say("new tab")); self.assertEqual(["new tab"], self.mac.keys); self.ok(self.say("close this tab")); self.ok(self.say("scroll down on my mac")); next(w for w in self.mac.L if w["app"] == "Safari")["title"] = "Olympus"; self.assertFalse(self.no(self.say("close this tab"), "is me")["ok"])
     def test_apps(self):
         self.ok(self.say("open spotify on my mac")); self.assertEqual("Spotify", self.mac.opened[-1][1]); self.ok(self.say("focus spotify")); self.ok(self.say("open spotify and notes"), "Spotify", "Notes"); self.ok(self.say("switch to notes")); self.ok(self.say("which app is in front"), "Notes")
+    def test_at_once(self):
+        for s, w in (("open spotify", "Spotify"), ("launch chrome", "Google Chrome"), ("open discord", "Discord"), ("switch to notes", "Notes"), ("open the notes app", "Notes")): self.assertEqual("mac_app", self.did(s), s); self.ok(self.say(s)); self.assertEqual(w, self.mac.opened[-1][1])
+        for s in ("open my tasks", "show me my notes", "show me my calendar"): self.assertNotEqual("mac_app", self.did(s), s)          # his own pages of that name come first
+        self.ok(self.say("open youtube")); self.assertIn("youtube.com", self.mac.opened[-1][0]); self.ok(self.say("turn on dark mode on my mac"), "dark"); self.assertEqual(("dark", True), self.mac.kept[-1])
+    def test_the_other_computer(self):
+        for s in ("discord call Nova_7 on my pc", "video call mom on my pc", "call mom on my pc", "open spotify on my pc", "switch to notes on the pc"): self.assertFalse(str(self.did(s)).startswith("mac_"), s)
+        self.assertEqual("mac_reach", self.did("text mom saying the file is on my pc"))
     def test_tail(self):
         self.ok(self.say("volume 40 on my mac")); self.assertEqual(40, self.mac.vol["level"]); self.ok(self.say("pause the music on this computer"))
     def test_trading_stays_closed(self):
@@ -121,6 +132,29 @@ class Small(Base):
             if n == "mac_shot": a = {}
             r = tools.call(n, a, "jarvis", mission="m1", step="s1"); self.assertFalse(r["ok"], (n, r)) if n != "mac_apps" else self.assertEqual([], self.mac.went)
         self.assertEqual(([], [], [], []), (self.mac.asks, self.mac.went, self.mac.keys, self.mac.kept))
+
+
+class Scripts(unittest.TestCase):
+    """the fixed scripts for osascript, each run once in node against a small stand-in for the Mac: no typo reaches his machine. What macOS really does with them, only a Mac can show"""
+    def js(self, script, *args, **w):
+        h = """const [src, args, w] = JSON.parse(require('fs').readFileSync(0, 'utf8')), log = []; let n = 0;
+const list = (L) => Object.assign(() => L, L, { whose: (q) => list(L.filter((x) => q._or ? q._or.some((o) => Object.entries(o).every(([k, v]) => String(x[k]() || '').includes(v._contains))) : Object.entries(q).every(([k, v]) => x[k]() === v))), push: (x) => log.push(['push', x.o]) });
+const P = (w.procs || []).map((name) => { const o = { name: () => name, windows: list([{ name: () => w.title }]) }; Object.defineProperty(o, 'frontmost', { get: () => () => (w.steal && n >= w.steal ? 'Mail' : w.front) === name, set: () => { w.front = name; } }); return o; }); P.byName = (x) => P.find((p) => p.name() === x);
+const mk = (o) => ({ o, name: () => 'x' }), S = { applicationProcesses: Object.assign(list(P), { byName: P.byName }), keystroke: (k, o) => { n++; log.push([k, o ? o.using : 0]); }, keyCode: (k, o) => { n++; log.push([k, o ? o.using : 0]); }, appearancePreferences: {}, people: list((w.people || []).map((p) => ({ name: () => p[0], nickname: () => p[1], phones: () => [{ label: () => 'mobile', value: () => p[2] }], emails: () => [] }))),
+  defaultAccount: { defaultFolder: { notes: list([]) } }, defaultList: { reminders: list([]), name: () => 'Reminders' }, calendars: list([{ writable: () => false, name: () => 'Holidays', events: list([]) }, { writable: () => true, name: () => 'Home', events: list([]) }]), Note: mk, Reminder: mk, Event: mk };
+const out = new Function('Application', 'ObjC', '$', 'delay', src + ';return run;')(() => S, { import() {}, unwrap: (x) => x }, {}, () => {})(args); console.log(JSON.stringify([JSON.parse(out), log, S.appearancePreferences]));"""
+        r = subprocess.run(["node", "-e", h], input=json.dumps([script, list(map(str, args)), w]), capture_output=True, text=True, timeout=20); self.assertEqual(0, r.returncode, r.stderr[-400:]); return json.loads(r.stdout)
+    def test_keys_only_in_the_right_app(self):
+        M = hands.Mac(); got = {}
+        def keep(script, *a, wait=20): got.update(s=script, a=a); return "ok"
+        with mock.patch.object(hands.Mac, "_js", staticmethod(keep)): M.press("Spotify", "switch", .5, "all", ("type", "drake"), 1, "play", front=True)
+        r, log, _ = self.js(got["s"], *got["a"], procs=["Spotify", "Mail"], front="Mail", title="x"); self.assertEqual(("ok", [["k", ["command down"]], ["a", ["command down"]], ["drake", 0], [36, ["shift down"]]]), (r, log))
+        r, log, _ = self.js(got["s"], *got["a"], procs=["Spotify", "Mail"], front="Mail", title="x", steal=2); self.assertEqual(("moved", 2), (r, len(log)))          # Mail jumped in front: not one key more
+    def test_top_and_people(self): self.assertEqual({"app": "Discord", "title": "@Nova_7 - Discord"}, self.js(hands.TOP, procs=["Discord"], front="Discord", title="@Nova_7 - Discord")[0]); self.assertEqual([{"name": "Mom", "nick": "", "phones": [["mobile", "555"]], "mails": []}], self.js(hands.PEOPLE, "Mom", people=[["Mom", "", "555"], ["Sam", "", "1"]])[0])
+    def test_keeps(self):
+        self.assertEqual({"body": "<div>Hi</div>"}, self.js(hands.NOTE, "<div>Hi</div>")[1][0][1]); r, log, _ = self.js(hands.REMIND, json.dumps({"title": "Rent", "at": 1800000000})); self.assertEqual(("Reminders", "Rent"), (r, log[0][1]["name"])); self.assertEqual(log[0][1]["dueDate"], log[0][1]["remindMeDate"])
+        self.assertEqual({"name": "Milk"}, self.js(hands.REMIND, json.dumps({"title": "Milk", "at": None}))[1][0][1]); self.assertIn("alldayDueDate", self.js(hands.REMIND, json.dumps({"title": "Milk", "at": 1800000000, "day": True}))[1][0][1])
+        r, log, _ = self.js(hands.EVENT, json.dumps({"title": "Gym", "at": 1800000000, "end": 1800003600})); self.assertEqual(("Home", "Gym", False), (r, log[0][1]["summary"], log[0][1]["alldayEvent"]))
 
 
 class Phone(Base):

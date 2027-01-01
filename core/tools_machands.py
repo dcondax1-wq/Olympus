@@ -67,6 +67,7 @@ def mac_discord(ctx, do, who="", id="", handle="", text="", press="", sure="", a
     if HIM.fullmatch(who.strip()): who = last().get("who", "") if last().get("way") == "discord" else ""
     who = one_line(who).lstrip("@"); handle = handle.strip().lstrip("@").lower(); args = {a: b for a, b in (("do", do), ("who", who), ("id", id), ("handle", handle), ("text", text)) if b}
     if not who: raise Refused("Who on Discord? Say the name.", "which", slot="who", want="name", args=args, choices=[])
+    if do in ("call", "video") and glue(who) not in friends() and len(L := [x.strip() for x in re.split(r",| and | & ", who) if x.strip()]) > 1: raise Refused(f"One call at a time. Who first: {' or '.join(L[:3])}?", "which", slot="who", args=args, choices=[{"id": x, "kind": "choice", "title": x} for x in L[:3]])
     if id and not re.fullmatch(r"\d{15,22}", id) or handle and not re.fullmatch(r"[a-z0-9_.]{2,32}", handle) or not re.fullmatch(r"[\w .'&()!+*~-]{1,60}", who): raise Refused("That is not a name or a chat number Discord uses.", "bad_input")
     k = friends(who); id, handle = id or k.get("id", ""), handle or k.get("handle", ""); find = handle or one_line(re.sub(r"[^\w. -]", " ", who))[:40]; names = [sure] if sure else [who, handle, k.get("title", "")]
     if do == "message" and not one_line(text): raise Refused(f"What should it say to {who}?", "which", slot="text", want="words", args=args, choices=[])
@@ -208,6 +209,13 @@ def mac_shot(ctx, what="screen", where="desktop"):
 
 
 # ------------------------------------------------------------------ apps, and how the Mac feels
+def installed(want):
+    """the one app that name can mean, or None: "chrome" -> Google Chrome. Two = the usual way asks"""
+    w = one_line(want).lower().removesuffix(" app"); L = hands.H.apps() if hands.H.on is True else {}; hit = [n for n in L if n.lower() == w] or [n for n in L if re.search(rf"\b{re.escape(w)}\b", n.lower())]; return hit[0] if len(hit) == 1 and len(w) > 1 else None
+@tool("mac_app", "Open an app on the Mac at once, or bring it to the front", M, "write", {"app": T}, ready=hands.ready, need=["app"])
+def mac_app(ctx, app): mine(ctx); return desk.launch(app)
+@tool("mac_dark", "Dark or light mode of the whole Mac", M, "write", {"on": {"type": "boolean"}}, ready=hands.ready, need=["on"])
+def mac_dark(ctx, on): mine(ctx); hands.H.dark(on); return {"say": f"Your Mac is in {'dark' if on else 'light'} mode."}
 @tool("mac_apps", "Open several apps on the Mac at once", M, "write", {"apps": {"type": "array"}}, ready=hands.ready, need=["apps"])
 def mac_apps(ctx, apps):
     ok, no = [], []
@@ -251,7 +259,7 @@ ON = re.compile(rf"[ ,]*\b(?:(?:on|from|with|using|of) (?:my|the|this) {J.MACW})
 ONE = r"(?P<who>(?:my |the )?[\w'+-]+(?: (?-i:(?!I(?:\b|'))[A-Z0-9][\w'-]*)){0,2})"; ENG = {"google": "google", "google images": "images", "google maps": "maps", "maps": "maps", "twitter": "x", **{k: k for k in ENGINES if k not in ("images", "directions", "maps")}}; EN = "|".join(sorted(map(re.escape, ENG), key=len, reverse=True))
 # (pattern, job, inputs, only with "on my Mac" in it?)
 SAYS = [(re.compile(rf"^(?:{p})$", re.I), t, a, named) for p, t, a, named in (
-    (rf"(?:(?:voice |video )?call|ring|dial|phone|buzz|hit up)(?: up)? {WHO}(?: back)? (?:on|over|through|via|using|in) discord|discord (?:call|ring) (?:with )?(?P<who2>.+)|start a (?:discord )?call with (?P<who3>.+?) on discord", "mac_discord", {"do": "call"}, False),
+    (rf"(?:(?:voice |video )?call|ring|dial|phone|buzz|hit up)(?: up)? {WHO}(?: back)? (?:on|over|through|via|using|in) discord|discord (?:call|ring) (?:with )?(?P<who2>.+)|start a (?:discord )?call with (?P<who3>.+?) on discord|give (?P<who4>.+?) a (?:quick )?(?:call|ring) (?:on|over) discord", "mac_discord", {"do": "call"}, False),
     (rf"(?:message|text|write|dm|tell|send)(?: a (?:message|dm) to)? {WHO} (?:on|over|in) discord{SAID} (?P<text>.+)|(?:send|write) (?:a )?(?:discord (?:message|dm)|dm) to (?P<who2>[\w@.'-]+(?: [A-Z0-9][\w.'-]*)?){SAID} (?P<text2>.+)", "mac_discord", {"do": "message"}, False),
     (r"(?:open|show|go to|pull up)(?: me)? (?:the |my )?(?:chat|dms?|conversation|messages) (?:with|from|of) (?P<who>.+?) (?:on|in) discord|(?:open|show)(?: me)? (?P<who2>.+?)(?:'s)? (?:on|in) discord", "mac_discord", {"do": "open"}, False),
     (r"(?:from now on )?(?:press (?:discord(?:'s)? )?call for me(?: (?:in|on) discord)?|(?P<press>(?:only|just)) open the (?:discord )?chat)", "mac_discord_press", {}, False),
@@ -260,7 +268,7 @@ SAYS = [(re.compile(rf"^(?:{p})$", re.I), t, a, named) for p, t, a, named in (
     (r"hang up(?: (?:now|on (?:him|her|them)|(?:the |this |that |my )?(?:discord |facetime |zoom )?call))?|(?:end|leave|drop|get off|disconnect(?: from)?) (?:the |this |that |my )?(?:discord |facetime |zoom |whats ?app )?call(?: (?:on|in) (?:discord|facetime))?(?: now)?", "mac_hangup", {}, False),
     (r"(?:the |my )?(?:discord(?:'s)? call key|call key (?:in|on|for) discord|key (?:to|that) (?:start|starts) (?:a )?(?:call|calls) (?:in|on) discord) is (?P<mod>command|cmd|control|ctrl)(?:(?: (?:and|plus))? | ?\+ ?)(?P<key>.+)", "mac_discord_key", {}, False),
     (rf"(?:face ?time|call|video call) {WHO} (?:on|over|with|through|via) (?P<way>face ?time(?: audio)?)|(?P<way2>face ?time audio|face ?time|video ?call|video chat)(?: call)?(?: (?:with|to))? (?P<who2>.+)|(?:voice|audio) face ?time (?P<who3>.+)", "mac_reach", {"way": "facetime"}, False),
-    (rf"(?:call|ring|dial|phone)(?: up)? {WHO}", "mac_reach", {"way": "phone"}, True),
+    (rf"(?:call|ring|dial|phone)(?: up)? {WHO}|give (?P<who2>.+?) a (?:quick )?(?:call|ring)", "mac_reach", {"way": "phone"}, True),
     (rf"(?:make|create|add|write|new|put|save|take)(?: me)?(?: an?)?(?: new)? ?(?:note )?(?:in|on|to|into) (?:the |my )?(?:apple notes|notes app|notes)(?: app)?{SAID} (?P<text>.+)|(?:add|put|save|write) (?P<text2>.+?) (?:in|to|into|on) (?:the |my )?(?:apple notes|notes app)(?: app)?", "mac_note", {}, False),
     (rf"(?:make|create|add|write|take|new|save)(?: me)?(?: an?| another)?(?: new)? note(?: with)?{SAID} (?P<text>.+)|note(?: down)?:? (?P<text2>.+)", "mac_note", {}, True),
     (rf"(?:make|create|add|set|put|new)(?: me)?(?: an?)? ?(?:reminder )?(?:in|on|to|into) (?:the |my )?(?:apple reminders|reminders app|reminders)(?: app)?(?: to| that| for|:|,)? (?P<what>.+)|(?:add|put) (?P<what2>.+?) (?:in|to|into|on) (?:the |my )?(?:apple reminders|reminders app|reminders)(?: app)?", "mac_remind", {}, False),
@@ -268,7 +276,7 @@ SAYS = [(re.compile(rf"^(?:{p})$", re.I), t, a, named) for p, t, a, named in (
     (r"(?:add|put|create|make|enter) (?P<what>.+?) (?:in|to|into|on) (?:the |my )?(?:apple calendar|calendar app)(?: app)?(?P<more> .+)?|(?:add|put|create|make) (?:an? )?(?:event|entry|appointment) (?:in|to|into|on) (?:the |my )?(?:apple calendar|calendar app)(?: for|:|,)? (?P<what2>.+)", "mac_event", {}, False),
     (r"(?:add|put|create|make|enter) (?P<what>.+?) (?:in|to|into|on) (?:the |my )?calendar(?P<more> .+)?", "mac_event", {}, True),
     (rf"(?:message|text|write to) {ONE} (?:on|in|over|via) whats ?app{SAID} (?P<text>.+)|(?:whats ?app|send (?:a )?whats ?app(?: message)? to) {ONE.replace('?P<who>', '?P<who2>')}{SAID} (?P<text2>.+)", "mac_reach", {"way": "whatsapp"}, False),
-    (rf"(?:text|sms|i?message|write to|send a (?:text|message)(?: to)?) {ONE}{SAID} (?P<text>.+ .+|.{{2,}})", "mac_reach", {"way": "message"}, False),
+    (rf"(?:text|sms|i?message|write to|send a (?:text|message)(?: to)?) {ONE}{SAID} (?P<text>.+ .+|.{{2,}})", "mac_reach", {"way": "message"}, False), (rf"(?:send|shoot) {ONE} (?:a |an )?(?:text|i?message|sms){SAID} (?P<text>.+)", "mac_reach", {"way": "message"}, False),
     (rf"(?:search|look on|check|open) (?P<where>{EN})(?: and (?:search|look)(?: for)?| for) (?P<words>.+)|(?:search|look)(?: for)? (?P<words2>.+?) on (?P<where2>{EN})|play (?P<words3>.+) on (?P<where3>youtube|netflix)", "mac_search", {}, False),
     (r"google (?P<words>(?!maps\b|drive\b|docs\b|calendar\b).+)", "mac_search", {"where": "google"}, True), (r"(?:get |show )?(?:me )?(?:the )?(?:directions|way|route) to (?P<words>.+)", "mac_search", {"where": "directions"}, True),
     (r"(?:open |make |start )?(?:a |another )?new tab", "mac_tab", {"do": "new tab"}, False), (r"close (?:this |the |that )(?:browser )?tab", "mac_tab", {"do": "close tab"}, False), (r"(?:bring back|reopen|restore|open) (?:the |that |my )?(?:last |closed )?(?:closed )?tab(?: again| back)?", "mac_tab", {"do": "last tab"}, False),
@@ -276,12 +284,19 @@ SAYS = [(re.compile(rf"^(?:{p})$", re.I), t, a, named) for p, t, a, named in (
     (r"copy(?: this| the words?)?: ?(?P<text>.+)|(?:put|copy) (?P<text2>(?!it$|that$|this$).+) (?:on|in|to|into) (?:my |the )?clipboard", "mac_copy", {}, False), (r"what(?:'s| is)(?: there)? (?:on|in) (?:my |the )?clipboard|(?:read|show)(?: me)? (?:my |the )?clipboard|what did i (?:just )?copy", "mac_clip", {}, False),
     (r"(?:take|make|grab|get)(?: me)? (?:a |another )?(?:screen ?shot|screen ?cap(?:ture)?|screen ?grab|picture of (?:my|the|this) (?:screen|window))(?: of (?:my |the |this )?(?P<what>screen|window|whole screen|desktop)| of (?P<what2>this))?(?:,? (?:and )?(?:save|put|keep) (?:it )?(?:on|to|in) (?:my |the )?(?P<where>desktop|downloads|documents|pictures))?|screen ?shot(?: (?:this|my|the)(?: (?P<what3>screen|window))?)?", "mac_shot", {}, False),
     (rf"what(?:'s| is)? ?(?:slowing|dragging|holding)(?: down)? (?:my|the|this) {J.MACW}(?: down)?|why(?:'s| is| does)? (?:my|the|this) {J.MACW} (?:so |being |is |running |run |feel )*(?:slow|laggy|lagging|hot|loud|sluggish|stuck|slow(?:ly)?)(?: today| right now| again)?|(?:my|the|this) {J.MACW} is (?:so |really |very |too |super )*(?:slow|laggy|lagging|hot|loud|sluggish)(?: today| right now| again)?|what(?:'s| is) (?:using|taking|eating)(?: up)? (?:all )?(?:my |the )?(?:memory|ram|cpu|processor)(?: right now)?", "mac_slow", {}, False),
+    (r"(?:turn|switch|put) (?:on )?(?:the )?(?P<on>dark|light) mode(?: on)?|(?P<on2>dark|light) mode|(?:put|set|switch|turn) (?:it |the screen )?(?:in|to|into) (?P<on3>dark|light) mode", "mac_dark", {}, True),
     (r"(?:what|which) (?:app|window|program)(?: is| am i)? (?:in front|open in front|in right now|in)(?: right now)?", "mac_front", {}, False), (rf"what can (?:you|i|jarvis) do (?:on|with) (?:my|the|this) {J.MACW}|what (?:works|can i say) on (?:my|the) {J.MACW}", "mac_can", {}, False),
 )]
 NOT_A_NAME = re.compile(r"(?:to .*|or|only|under|me|you|a|an|the|it|this|that|up|out|off|someone|somebody|everyone|now|back|file|files?|disk|notes?|memory|clipboard|for help|support|in|911|988|112)", re.I)
 ALSO = re.compile(r"(?:calendar|notes|reminders|music|mail|messages|photos|home|news|stocks|weather|maps|contacts|clock|settings|system settings|files|finder|books|podcasts|chess|games?|tasks|passwords|dashboard|journal|freeform|tips|olympus.*)", re.I)          # also a page or a question of his own: "show me my calendar"
 _in = threading.local()
 def has(app): return hands.H.on is True and app.strip().lower().removesuffix(" app") in {a.lower() for a in hands.H.apps()}
+def base(t):
+    """the job this sentence means without this file"""
+    _in.busy = True
+    try: return (tools.match(t) or ("",))[0]
+    finally: _in.busy = False
+PC, HIS = re.compile(r"\bon (?:my|the) (?:windows )?pc\W*$", re.I), {"mac_note", "mac_remind", "mac_event", "mac_copy"}          # "call Nova_7 on my pc" is for the other computer; the same words inside a note or a message are his text
 def early_hands(text):
     if getattr(_in, "busy", False) or (q := context.talk().get("ask")) and q.get("want") in ("text", "words", "name"): return None          # he is answering a question with words of his own
     raw = one_line(str(text).replace("’", "'")); here = hands.H.on is True; named = bool(ON.search(raw))
@@ -298,21 +313,28 @@ def early_hands(text):
         if name == "mac_reach": a["way"] = "facetime audio" if "audio" in a["way"].lower() or re.match(r"(?:voice|audio) face", t, re.I) else "facetime" if re.match(r"face|video", a["way"], re.I) else a["way"]
         if name == "mac_search": a["where"] = ENG.get(a["where"].lower(), a["where"]) if a["where"] not in ENGINES else a["where"]
         if name == "mac_shot": a["what"] = "window" if re.fullmatch(r"window|this", a.get("what") or "", re.I) else "screen"
+        if name == "mac_dark": a["on"] = a["on"].lower() == "dark"
         if name == "mac_tab": a["do"] = a["do"].lower()
         if name == "mac_discord_press": a["press"] = "you" if a.get("press") else "me"
         if name == "mac_discord_key": a["mod"] = "control" if "t" in a["mod"].lower() else "command"
+        if PC.search(raw) and name not in HIS and "text" not in a: continue
         if "who" in a and (NOT_A_NAME.fullmatch(a["who"]) or re.search(r"\b(?:lead|client|task|next (?:lead|one))\b", a["who"], re.I)): continue
         if here and (name == "mac_hangup" and not any(x in hands.H.running() for x in TALKS) or name == "mac_discord" and "who" not in a and "discord" not in t.lower() and not any(x.startswith("Discord") for x in hands.H.running())): continue
         if name == "mac_reach" and a["way"] in ("message", "whatsapp") and re.match(r"the ", a["who"], re.I) and not named: continue          # "text the roofer ...": a lead of his (text_tap)
         if name == "mac_discord" and "who" in a: a["who"] = a["who"].lstrip("@")
         return name, a
+    if PC.search(raw): return None
     if here:
         if (m := re.match(r"(?:call|ring|hit up)(?: up)? (?P<who>.+?)(?: back| again)?$", t, re.I)):                              # a name he reached on Discord before, or "call him back"
             if HIM.fullmatch(t.split(" ", 1)[1]) and (l := last()).get("way"): return ("mac_discord", {"do": "call", "who": l["who"]}) if l["way"] == "discord" else ("mac_reach", {"way": l["way"] if l["way"] in ("facetime", "facetime audio") else "phone", "who": l["who"], "to": l["to"]})
             if glue(m["who"]) in friends(): return "mac_discord", {"do": "call", "who": m["who"]}
+        if (m := re.fullmatch(rf"(?:call|ring|dial|phone)(?: up)? {ONE}", t, re.I)) and not NOT_A_NAME.fullmatch(m["who"]) and not re.match(r"the ", m["who"], re.I) and not context.named(re.sub(r"^my ", "", m["who"], flags=re.I), ("contact", "lead")) and hands.H.people(re.sub(r"^my ", "", m["who"], flags=re.I)): return "mac_reach", {"way": "phone", "who": m["who"]}          # only when his Mac's Contacts know that name
         if m := re.match(r"(?P<how>focus(?: on)?|go to|switch to|jump to|bring up|pull up|show me) (?:the |my )?(?P<app>[\w .&'-]{2,40}?)(?P<w> app)?$", t, re.I):
-            if has(m["app"]) and (m["w"] or named or m["how"].lower() in ("focus", "switch to") or not ALSO.fullmatch(m["app"])): return "app_open", {"app": m["app"]}
+            if (a := installed(m["app"])) and (m["w"] or named or m["how"].lower() in ("focus", "switch to") or not ALSO.fullmatch(m["app"])): return "mac_app", {"app": a}
         if m := re.match(r"(?:open|launch|start)(?: up)? (?P<a>.+)$", t, re.I):
+            one = re.sub(r"^(?:the|my) ", "", m["a"], flags=re.I); x = installed(one)
+            if x and (named or one.lower().endswith(" app") or not ALSO.fullmatch(one) or base(t) == "app_open"): return "mac_app", {"app": x}
+            if not x and one.lower() in J.SITES and not ALSO.fullmatch(one) and one.lower() not in tools_mac.ROOMS: return "mac_site", {"site": one}
             L = [re.sub(r"^(?:the|my|open) ", "", x.strip(), flags=re.I) for x in re.split(r",\s*(?:and )?|\s+and\s+", m["a"]) if x.strip()]
             if len(L) > 1 and all(map(has, L)): return "mac_apps", {"apps": L}
     if named and not J.early_mac(raw):                                                                                       # "pause the music on my Mac", "volume 40 on this computer"
