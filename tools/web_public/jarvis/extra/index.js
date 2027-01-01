@@ -4,6 +4,7 @@
 //     reply  { text, say, links, visual, intent, from, private }     private: true = made of his own things: never to an AI, never to a cloud voice
 //     null   = not mine. Be strict: a sentence that is only close to yours is not yours.
 // A fault or a slow team never stops him: after LATE ms the next one is asked.
+import '../hands.js';          // window.JHANDS: the one list of tools, there before any team's create()
 import * as talk from './talk.js';
 import * as memory from './memory.js'; import * as eyes from './eyes.js'; import * as paper from './paper.js'; import * as leads from './leads.js'; import * as jobs from './jobs.js'; import * as mac from './mac.js'; import * as pc from './pc.js'; import * as world from './world.js';
 import * as calls from './calls.js'; import * as phone from './phone.js'; import * as make from './make.js'; import * as dash from './dash.js'; import * as local from './local.js'; import * as web from './web.js';
