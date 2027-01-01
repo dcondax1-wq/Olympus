@@ -279,7 +279,7 @@ def paper_out(ctx, id):
 def part_paid(ctx, who, part="", amount=""):
     from . import tools_path as P
     name, slug, _ = firm(P.known(who) or who)
-    if not name: from . import tools_paid; name = who = P.current(2 * 86400) if P.papers_of(P.current(2 * 86400)) else tools_paid.the_one()["client_name"]; slug = firm(who)[1]
+    if not name: from . import tools_paid; cur = P.current(2 * 86400); name = who = cur if P.papers_of(cur) and not {low(r["client_name"]) for r, _ in tools_paid.open_()} - {low(cur)} else tools_paid.the_one()["client_name"]          # money: with two open invoices he is asked; slug = firm(who)[1]
     if amount:
         if (d := next((r for r in papers() if r["kind"] == "invoice" and low(r["client_name"]) == low(name)), None)) and d["status"] == "draft": store.put("invoice", {"status": "sent", "sent": dt.date.today().isoformat()}, id=d["id"], by="owner")      # money came for it, so it went out
         return MO.money_in(ctx, amount, name or who)

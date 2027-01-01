@@ -174,9 +174,9 @@ def proposal_make(ctx, who="", what="", amount=""):
 
 
 # ------------------------------------------------------------------ what happened
-@tool("deal_sent", "He sent the letter or the paper that was ready: write it down, with the day of the next step", AG, "write", {"who": T})
-def deal_sent(ctx, who=""):
-    w = waits(); name = known(who) if who and not re.fullmatch(PRON, who.strip(), re.I) else w.get("name", "")
+@tool("deal_sent", "He sent the letter or the paper that was ready: write it down, with the day of the next step", AG, "write", {"who": T, "kind": {**T, "enum": ["price", "proposal"]}})
+def deal_sent(ctx, who="", kind=""):
+    w = {"kind": kind, "name": pick(who), "id": ""} if kind else waits(); name = known(who) if who and not re.fullmatch(PRON, who.strip(), re.I) else w.get("name", "")
     if not w or D.low(w["name"]) != D.low(name or w["name"]): raise Refused("Nothing of mine waits to be sent" + (f" for {name}" if name else "") + ". Say: write the first email to, and the name.", "bad_input")
     k, name, t = w["kind"], w["name"], today(); x = entry(name); r = store.get(w.get("id") or ""); after = lambda n: iso(shops.work_day(t + dt.timedelta(n)))
     if k == "invoice": out = D.invoice_sent(ctx, (r or {}).get("number", "")); now(name); return out
@@ -194,7 +194,9 @@ def deal_sent(ctx, who=""):
     now(name); return {"say": say, "read": True}
 @tool("deal_no", "They said no: the deal is closed, no follow-up", AG, "write", {"who": T, "said": T})
 def deal_no(ctx, who="", said=""):
-    name = pick(who); x, say = shops.note(name, "talked to", "said no" + (f", {said}" if len(said.split()) > 2 else "")); now(name); return {"say": say, "read": True}
+    name = pick(who); x, say = shops.note(name, "talked to", "said no" + (f", {said}" if len(said.split()) > 2 else "")); now(name)
+    if papers_of(name): from . import tools_paid; off = tools_paid.no_note(ctx, name)["say"].split(".", 1)[1].split(" To try again", 1)[0]; say += off          # the plan that waits goes too, and an invoice that never went out is named
+    return {"say": say, "read": True}
 @tool("deal_signed", "They signed the agreement: next is the invoice for the first half", AG, "write", {"who": T})
 def deal_signed(ctx, who=""):
     name = pick(who); L = papers_of(name); a = next((r for r in L if r.get("type") == "agreement"), None); mark(name, "signed", state="signed", next="")
@@ -326,7 +328,7 @@ RX = {k: re.compile(rf"^(?:{p})$", re.I) for k, p in {
     "follow": rf"{MK}(?: an?| the| my| another| next| last| second)* follow[- ]?ups?(?: {MAIL}| text| note)?(?: (?:for|to|with) {W_})?|(?:please )?follow up with {W_.replace('who>', 'who2>')}",
     "prop": rf"{MK}(?: an?| the| my| our)? (?:one[- ]page )?proposal(?: (?:for|to) (?!(?:the |a )?(?:starter|3 ?-?d|signature|call ?engine)\b){W_})??(?:,? (?:for|with|of|at) (?P<what>(?:the |a )?(?:starter|3 ?-?d|signature|call ?engine)\b.*?))?(?:,? (?:for|at|of) (?P<amount>\$ ?[\d,.]+k?|[\d,.]+ ?(?:dollars|bucks|usd)))?",
     "signed": rf"{W_} (?:just |have |has )*(?:signed(?: (?:it|the (?:agreement|contract)))?|agreed(?: to (?:it|the (?:agreement|contract)))?|accepted the (?:agreement|contract)|(?:said|says|wrote|answered) i agree)",
-    "yes": rf"{W_} (?:just |have |has )*(?:said|says|say|told me|wrote|answered|replied) (?:yes|yeah|ok|okay|sure|let'?s do it|lets do it|they'?re in|they want it|go ahead|they'?ll take it|sounds good)(?: to (?P<what>.+))?|{W_.replace('who>', 'who2>')} (?:want|wants|take|takes|took|went with|picked|chose) (?P<what2>(?:the |our )?(?:starter|3 ?-?d|call ?engine|signature)\b.*)|{W_.replace('who>', 'who3>')} (?:is|are) in",
+    "yes": rf"{W_} (?:just |have |has )*(?:said|says|say|told me|wrote|answered|replied) (?:yes|yeah|ok|okay|sure|let'?s do it|lets do it|they'?re in|they want it|go ahead|they'?ll take it|sounds good)(?: to (?P<what>.+))?|{W_.replace('who>', 'who2>')} (?:want|wants|take|takes|took|went with|picked|chose) (?P<what2>(?:the |our )?(?:starter|3 ?-?d|call ?engine|signature)\b.*)|{W_.replace('who>', 'who3>')} (?:is|are) in|(?P<who4>they)'?re in",
     "thanks": rf"{MK}(?: an?| the| my)? thank[- ]?you(?: (?:note|{MAIL}|card|letter|text))?(?: (?:to|for) {W_})?|(?:please )?(?:say thank you to|thank) {W_.replace('who>', 'who2>')}|(?:ask|write) {W_.replace('who>', 'who3>')} (?:for|to) (?:an? |one |give me an? )?(?:referral|name|introduction|intro|recommendation|other names?)s?(?: of .*)?|ask {W_.replace('who>', 'who4>')} who (?:else )?(?:they know|needs .*)",
     "board": r"(?:(?:show|read|tell|give|list|open)(?: me)?(?: all)?(?: of)? |what(?:'s| is|s|s in| are)? (?:in |up with |going on with )?|how (?:are|is|r) |check )?(?:all )?(?:my|our|the)(?: open| website| current)? (?:deals|deal list|pipeline|sales pipeline)(?: (?:doing|looking|going|at|now|today))*|deals|pipeline|what deals (?:do i have|are open|have i got).*|where (?:do|are|is) (?:all )?(?:my|our|the) (?:deals|pipeline)(?: stand| at)?|how many deals (?:do i have|are open)?.*|how much (?:money )?is (?:in|on) (?:my |the )?(?:pipeline|table)|who am i (?:talking to|selling to|working on)",
     "money": r"(?:and )?how much (?:money |cash )?(?:is|do i have|do we have|have i got) (?:still )?(?:open|outstanding|unpaid|coming in|owed)(?: (?:from|with|by) (?:my |the )?(?:clients?|customers?|deals?))?(?: now| right now)?|how much (?:money )?(?:do|does) (?:my |the )?(?:clients|customers|people|everybody|everyone) (?:still )?owe me|what(?:'s| is) (?:still )?(?:outstanding|unpaid)",
@@ -336,6 +338,7 @@ RX = {k: re.compile(rf"^(?:{p})$", re.I) for k, p in {
     "mailat": rf"(?:{W_}(?:'s|s)? )(?:e-?mail|mail)(?: address)?(?: is|:) (?P<email>\S+@\S+)|(?:send (?:it|that|this) to|(?:it|that) goes to|e-?mail (?:them|him|her) at) (?P<email2>[^\s@]+@\S+)",
     "practice": r"(?:(?:can|could|let'?s|lets|i (?:want|need|wanna) to?|help me|we)(?: you| we| i)? )?(?:practi[cs]e|rehearse|role ?play|train)(?: me)?(?: (?:an? |my |the |some |for an? )?(?:sales |cold |client |real |phone )*(?:calls?|pitch|selling|sales|talk))(?: (?:with|on) (?:me|you|an? (?P<level>easy|friendly|nice|busy|tough|hard|rude|mean) (?:one|customer|client|buyer|owner)))?(?: (?:now|please|tonight|today))?|(?:be|play|act like|pretend (?:to be|you are|you're)) (?:an? |my )?(?P<level2>easy|friendly|nice|busy|tough|hard|difficult|angry|grumpy|rude|mean) (?:customer|client|buyer)(?: (?:for me|now|please))?"}.items()}
 SENT = re.compile(rf"^(?:(?:ok|okay|yes|yep|yeah|done|alright)[, ]+)*(?:(?:i|we) )?(?:have |'ve |just |already |finally )*(?:sent|e-?mailed|mailed)(?: (?:it|that|this|them|him|her|(?:the |my |that )?(?:first |cold |follow[- ]?up |price |thank[- ]you )*(?:{MAIL}|letter|note|proposal|agreement|contract|follow[- ]?up|thank[- ]you|answer|price|prices)))?(?: (?:out|off))?(?: to (?P<who>(?!me\b)[\w&'][\w&'. -]{{1,48}}?))?(?: (?:today|just now|now|already))?$|^(?:it|that|(?:the|my) (?:{MAIL}|letter|proposal|agreement|contract|follow[- ]?up|answer)(?: (?:to|for) (?P<who2>[\w&'][\w&'. -]{{1,48}}?))?)(?:'s| is|s| went) (?:sent|out|gone|on its way)(?: now| today)?$|^(?:mark|note) (?:it|that) (?:as |down as )?sent$", re.I)
+TOLD = re.compile(r"^(?:(?:ok|okay|yes|so)[, ]+)*i (?:just |already |have )*(?:sent|gave|told|e-?mailed|texted) (?P<who>them|him|her|(?!(?:the|my)\b)[\w&'][\w&'. -]{1,40}?) (?:the |my |a )?(?P<what>prices?|proposal)$", re.I)          # by his own hand, without a letter of mine
 ORDER = re.compile(rf"^(?:(?:ok|okay|yes|now)[, ]+)*(?:send|e-?mail|mail|shoot)(?: (?:it|that|this|them|him|her|(?:the |my )?(?:{MAIL}|letter|proposal|answer|follow[- ]?up)))(?: (?:off|out|now|over))*(?: to (?:them|him|her))?$", re.I)
 GENERIC = re.compile(r"^(?:me|us|you|my|i|we|nobody|everybody|everyone|somebody|someone|people|mom|mum|dad|grandma|boss|teacher|doctor|landlord|wife|husband|girlfriend|boyfriend|sister|brother|friend|what|who|when|where|why|how|if|maybe|and|so|but|jarvis|edith|friday|claude|google|the (?:weather|market|bank|news|doctor|teacher|boss|landlord|police|court|email|mail|post)|market|weather)\b", re.I)
 def bare(t):
@@ -353,7 +356,7 @@ def first(text):
     finally: BUSY[0] = False
 def _first(text):
     from . import tools_earn as E
-    raw = " ".join(str(text or "").split()); t = bare(raw)
+    raw = " ".join(str(text or "").split()); t = re.sub(r"^(.{2,60}? (?:said|says|wrote(?: back)?|replied|answered|asked|texted)) ?[:,] ?[\"']?", r"\1 ", bare(raw)).strip(" \"?")
     if not t or len(t) > 300 or never.plan(t) or brain.trade(raw) and not SITEWORD.search(t): return None          # the never-contact list and the trade guard answer first
     if never.log() and re.search(r"\b(?:client|customer|lead|contacts?)\b", t, re.I) and (x := never.named(t)) and ((tools.match(t) or ("",))[0] in ("client_add", "contact_add", "lead_add", "yes_plan") or E.NEWCLIENT.match(t)): return "deal_refused", {"who": never.label(x)}
     S = E.state()
@@ -363,8 +366,9 @@ def _first(text):
     if "board" in R: return "deal_board", {}
     if "money" in R: return "deal_money", {}
     if "next" in R and (shops.log() or open_()): return "deal_next", {}
-    asks = raw.rstrip().endswith("?"); iffy = asks or bool(re.match(r"(?:if|when|what if|suppose|did|do|does|has|have|will|would|is|are)\b", t, re.I))
+    asks = raw.rstrip().endswith("?") and "price" not in R; iffy = asks or bool(re.match(r"(?:if|when|what if|suppose|did|do|does|has|have|will|would|is|are)\b", t, re.I))
     w = waits()
+    if not iffy and (m := TOLD.match(t)) and (x := "" if re.fullmatch(PRON, g(m, "who") or "them", re.I) else g(m, "who")) is not None and (known(x) if x else current()) and not (w and w["kind"] == m["what"].lower().rstrip("s")): return "deal_sent", {"who": x, "kind": m["what"].lower().rstrip("s")}
     if (m := SENT.match(t)) and w and not iffy:
         n = g(m, "who")
         if not n or re.fullmatch(PRON, n, re.I) or D.low(known(n)) == D.low(w["name"]): return "deal_sent", {"who": "" if re.fullmatch(PRON, n or "it", re.I) else n}
