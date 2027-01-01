@@ -57,4 +57,6 @@ function world(o = {}) {
 // 15. sure: what the page may bring here before anybody rewrites it
 { const { w } = world(); for (const q of ['who wrote 1984', 'latest news about ukraine', 'any news on spacex', 'who was the lead singer of nirvana', 'things to do in san diego', 'how hot is the sun', 'how long to bake chicken thighs at 400', 'is martin luther king day a bank holiday', 'who plays batman in the dark knight']) ok(w.sure(q), q);
   for (const q of ['who wrote this', 'who wrote the note about the roof', 'any news on the cpi', 'any news today', 'any news on my invoice', 'news about my client', 'things to do in the morning', 'things to do today', 'how tall is dave', 'who sings that', 'add who wrote 1984 to my list', 'how many jobs are there', 'any news from my landlord']) ok(!w.sure(q), q); }
+// 16. a score is also a picture (HOLO's `game`)
+{ const { w } = world(); const v = (await w.hear('did the blazers win', {})).visual; is(v.kind, 'game'); is(v.data.home.name, 'Trail Blazers'); is(v.data.home.score, 132); is(v.data.away.score, 118); is(v.data.state, 'Final'); const x = (await w.hear('when do the blazers play next', {})).visual; ok(x && x.data.home.score === undefined && !x.data.state && /^\w{3} \w{3} \d+$/.test(x.data.when), JSON.stringify(x)); }
 console.log(`WORLD: ${n} checks green`);
