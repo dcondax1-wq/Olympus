@@ -1926,7 +1926,8 @@ async function start() {
   for (const m of j.memory || []) S.mem[m.id] = m;
   wireVault();
   // owner 12-19 ("the spiders aren't moving on my pc"): Windows' animation switch / effects off no longer freeze the hive, they calm it
-  S.still = /[?&]still=1(&|$)/.test(WIN.location.search || '');
+  // 01-01: "hold still" in Settings is HIS word, not Windows': then the hive holds one frame
+  S.still = !!(WIN.OlyMotion && WIN.OlyMotion.still) || /[?&]still=1(&|$)/.test(WIN.location.search || '');
   const pos = store.get('scout.hive.v1', {}) || {};
   const np = Math.min(MAXP, S.docs.length), first = firstDocs(np);
   S.R = Array.from({ length: np }, (_, i) => mkReader(i));

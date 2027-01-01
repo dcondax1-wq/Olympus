@@ -164,7 +164,7 @@ export const FX_EXPLAIN = [
 export function fxWhy(flags) {
   const f = flags || {}, d = FX_EXPLAIN.find((l) => l[0] === f.level) || FX_EXPLAIN[1], name = d[1];
   if (f.saver) return 'You are on ' + name + ' because Battery saver is on. Turn it off to get your old choice back.';
-  if (f.reduced && f.level !== 'ultra' && f.level !== 'high') return 'You are on ' + name + ' because your phone asks for less motion, and Olympus follows it.';
+  if (f.reduced && f.level !== 'ultra' && f.level !== 'high') return 'You are on ' + name + ' because you asked for less motion (Motion and battery, "Everything moves").';
   if (f.chosen) return 'You are on ' + name + ' because you chose it. Pick Auto and Olympus decides for you.';
   return 'You are on ' + name + ' because Auto picked it. Auto sharpens each scene up to your screen\'s full resolution while it stays smooth; a phone that draws 3D slowly is held to Battery so the apps stay smooth.';
 }

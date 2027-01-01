@@ -1,0 +1,38 @@
+# MEMORY, 01-01: he knows you, and uses it in every answer
+
+## Say this
+| Say | He answers |
+|---|---|
+| "my cousin tony is getting married in june", later "when is tony getting married" | June |
+| "what do you know about me", "how do you know that", "that's wrong, I like mayo", "undo" | what he has, where it is from, corrected, back |
+| "what did I tell you today", "where did I park", "who has my drill", "mike gave it back" | the line; the lent thing is closed |
+| "I'm allergic to peanuts" | asks first, keeps it on this phone only; then it stands under every dinner idea |
+| "use what you know about me" / "keep what you know here" | opens or closes what an AI may read |
+| "stop remembering" / "off the record" (two hours) / "start remembering" | holds for every ear and the talk log |
+| "forget everything about tony" | gone from memory, talk log and engine; "undo" brings it back |
+
+He learns from every talk without being told, also when an AI answers. My memory (`renaissance/memory.html`): the exact lines an AI may read, "Keep here" on each, learning on or off.
+
+## What may leave
+Four settings: nothing, style (now, until he chooses), plain (likes, routines, goals, projects), people (names, town). It works the strict way round: only a line of a known harmless kind may go, everything else stays. Never, at any setting: money, health, moods, faith, the law, addresses, when the house is empty, accounts, and what he marked "between us". 89 private sentences are in the test, and all stay.
+
+## Wire (lead)
+1. `jarvis/front.js`, in `ask`, before `let m = null, r = null;` (tried on a copy, works):
+   `if (on && where === 'mind' && !no && typeof window !== 'undefined' && window.JKNOWS && window.JKNOWS.owns && window.JKNOWS.owns(t)) where = 'device';`
+   Without it "how do you know that" and "what food do I like" go to the AI, which cannot know.
+2. `jarvis/chain.js`, in `mind`: "what should i cook tonight", "what should i do today", "what should i focus on this week" count as news and take the web road, whose prompt knows nothing of him. Tried on a copy, works: `AG.freshIn === 'function' && AG.freshIn(t)` becomes `AG.freshIn === 'function' && !/\bshould i\b/i.test(t) && AG.freshIn(t)`.
+3. `offer0` on a reply is shown by nobody: one small line, two taps (`offer.yes`, `offer.no` are sentences to ask), then `JABOUT.asked()`.
+4. Advice by the engine or a search: `r = JKNOWS.season(t, r, { ai: false })` on the finished answer.
+5. Tools for the brains (in `JHANDS` by themselves): `memory_keep`, `memory_find`, `memory_correct`, `memory_forget`. APPBRAIN can import `mem/about.js` and `mem/tools.js`.
+6. Service worker, new: `jarvis/mem/about.js?v=1`, `jarvis/mem/self.js?v=1`, `jarvis/mem/tools.js?v=1`. Raise `?v=`: `jarvis/{knows,learn,memstore,notice,recall}.js`, `jarvis/extra/memory.js`, `renaissance/jarvis-log.js`, `renaissance/memory.{js,css}`.
+
+## Tests
+New, on the joined branch (`day-0101p-all` of 2:05 PM) with this one merged in and both wires on: `test_p0101_memory_about.mjs` 158/158, `_self.mjs` 168/168, `_page.cjs` 23/23, `_talk.cjs` 14/14 (real page). `_ai.cjs` 14/14 (pretend AI, every request read) on BRAIN's branch plus this one.
+Older memory tests: knows 174/174, learn 130/130, j-memory 173/173, day 48/48, notice 49/49, thread 36/36, the five memory pages, brain3 354/354, no_gold, no_greek_theme, no_blitz, theme_switch green.
+Red, and the same red on the code before this lane (run both ways): bank 370 (floor 385), book 145/146, brief 23/24, connect 168/170, human 328/334, know 88/92, reach 431/432, visuals 398/401, holo 29/32, few_words 28/31, jarvis_page, live_page, breakers_rough 11/12, pocket_speed 13/14, j-brain 1 of 555. j-coach 2 and j-agent 640/645 are on the known list.
+One older test line changed: `test_n0101_memory_page.cjs` no longer wants the word "Noted" (his answers vary now).
+
+## Not done, not proven
+- "i'm flying to lisbon on friday, what should i pack": kept private with a key, the market calendar without one. The trip itself is kept and comes up the evening before.
+- Goals and projects of the engine are not in `about()` yet (needs a read-only tool in `core/` and a pack rebuild). Next.
+- Python browser tests cannot run here (no Python playwright). Only a real phone shows: how he hears names, and the page after a day of Safari cleaning up.

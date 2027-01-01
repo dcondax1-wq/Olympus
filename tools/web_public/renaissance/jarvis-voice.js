@@ -179,6 +179,7 @@ async function turn(yes) { const w = await wake(); w.pause(); const s = await w.
 setInterval(() => { if (!waker || !waker.on) return; const taken = !!rec || V.busy() || (window.JASK && window.JASK.open && window.JASK.open()) || !!(window.JLIVE_TALK && window.JLIVE_TALK.on); if (taken && !waker.held) { waker.pause(); waker.held = true; } else if (!taken && waker.held) { waker.held = false; waker.resume(); } }, 400);
 try { if (localStorage.getItem('jarvis.wake') === 'word') wake().then((w) => w.back()); } catch (e) { /* off */ }
 function around(t) {
+  if (window.JPHONE && window.JPHONE.takes && window.JPHONE.takes(t)) return false;          // "play some Drake", "directions to the gym": his phone, not the house
   const b = DO.bare(t), w = wants; wants = null;
   if (w && w.first && /^(?:it is made(?: run it)?|its made|made it|i made it|its there)$/.test(b)) { house.made(w.name); homeward({ text: `Asking your phone: ${w.name}.`, say: `${w.name}.`, run: w.then, name: w.name }); return true; }
   if (/^(?:(?:start |keep )?listen(?:ing)? for (?:hey jarvis|your name)|(?:turn on |switch on )?hey jarvis(?: on)?)$/.test(b) && b !== 'hey jarvis') { turn(false); return true; }

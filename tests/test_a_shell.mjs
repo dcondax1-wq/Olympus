@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const WEB = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'web_public'), DIR = 'deepfield', require = createRequire(import.meta.url);
-const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/node22/lib/node_modules/playwright'); } })();
+const { chromium } = (() => { try { return require('./_still.cjs'); } catch (e) { return require('/opt/node22/lib/node_modules/playwright'); } })();
 const N = await import(`../tools/web_public/${DIR}/core/norm.js`);
 let bad = 0; const ok = (name, c, why = '') => { if (!c) bad++; console.log((c ? '[PASS] ' : '[FAIL] ') + name + (c ? '' : '  ' + JSON.stringify(why))); };
 

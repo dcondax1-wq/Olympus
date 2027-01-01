@@ -21,12 +21,14 @@ export function createLog(o) {
     try { L = arr(JSON.parse(x0 || '[]')).filter((x) => x && typeof x.q === 'string' && typeof x.a === 'string' && Number.isFinite(x.t)); } catch (e) { L = []; } L = L.filter((x) => now() - x.t < KEEP * 864e5).slice(0, MAX); return L; };
   const save = () => { for (let k = 0; k < 4; k++) { try { if (L.length) st.setItem(KEY, JSON.stringify(L)); else st.removeItem(KEY); was0 = st.getItem(KEY); return true; } catch (e) { L = L.slice(0, Math.floor(L.length / 2)); } } return false; };   // the phone is full: the oldest go first
   const on = () => { try { return st.getItem(OFF) !== '1'; } catch (e) { return false; } };
+  /* "stop remembering", "off the record": ../jarvis/knows.js writes the mark (1, or a time until which nothing is kept) */
+  const still = () => { try { const v = st.getItem('jarvis.learn.off'); return v === '1' || +v > now(); } catch (e) { return false; } };
   const api = {
     get on() { return on(); },
     keep(v) { try { if (v) st.removeItem(OFF); else st.setItem(OFF, '1'); } catch (e) { /* not kept */ } },
     list: () => load().slice(),
     add(x) {
-      const q = str(hide(x && x.q), 200), a = str(hide(x && x.a), 1500); if (!q || !a || SKIP.test(q) || !on()) return null; load();
+      const q = str(hide(x && x.q), 200), a = str(hide(x && x.a), 1500); if (!q || !a || SKIP.test(q) || !on() || still()) return null; load();
       const links = arr(x.links).filter((l) => l && typeof l.href === 'string' && typeof l.label === 'string').slice(0, 2).map((l) => ({ href: l.href.slice(0, 200), label: l.label.slice(0, 40) }));
       const same = L.findIndex((y) => y.q.toLowerCase() === q.toLowerCase() && now() - y.t < 10 * 60e3); if (same >= 0) L.splice(same, 1);   // asked twice in ten minutes = one line, the newest answer
       const r = { i: now().toString(36) + (n++).toString(36), t: now(), q, a }; if (x.from) r.f = str(x.from, 120); if (links.length) r.l = links; L.unshift(r); L = L.slice(0, MAX); save(); return r;

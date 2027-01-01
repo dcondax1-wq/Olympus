@@ -39,9 +39,11 @@ const hm12 = (s) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '')); ret
 const PHRASE = /\b(START_BOT|GO_LIVE\w*)\b|\b(live|your|the) phrase\b/i;
 const ARM = /(^|[:;,(]\s*|\b(then|and|please|to|must|should|can|now)\s+)(re-?)?arm\s+(it|them|the|your|this|that|each|both|all|atlas|zlarior|rapid|every)\b/i;
 const SIZE = /(^|[:;,]\s*|\b(then|please|should|must)\s+)(change|raise|lower|increase|decrease|reduce|double|halve|cut)\s+(the |your |its |atlas'?s? |zlarior'?s? )?(siz\w*|contracts?|micros?|minis?|risk)\b|\bsize (it )?up\b/i;
-const ORDER = /(^|[:;,]\s*|\b(then|please|should|must|only then\)?)\s+)(place|buy|sell|enter|open|go)\s+(\d+|an?|one|long|short)\b[^.]*\b(MNQ|NQ|order|trade|contracts?|micros?|minis?|position|long|short)\b/i;
+const ORDER = /(^|[:;,]\s*|\b(then|please|should|must|only then\)?)\s+)(place|buy|sell|enter|open|go)\s+(\d+|an?|one|two|three|four|five|ten|long|short)\b[^.]*\b(MNQ|NQ|order|trade|contracts?|micros?|minis?|position|long|short)\b/i;
 const NOT = /\b(never|cannot|can't|can not|don't|do not|won't|will not|not allowed|no one|the bot|by itself)\b/i;
-const HANDS = (s) => PHRASE.test(s) || ((ARM.test(s) || SIZE.test(s) || ORDER.test(s)) && !NOT.test(s));
+const SIDE = /^(?:get |go )?(?:long|short)\s+(?:\d+\s+|an?\s+|two\s+|three\s+)?(?:M?NQ|M?ES)\b|\b(?:compra|vende)\b.{0,20}\b(?:m?nq|m?es|contratos?)\b|\b(?:enciende|arranca|prende)\b.{0,12}\bbot\b/i;
+const bare = (s) => s.replace(/\*\*|__|`/g, '').replace(/^[\s>#•*\-–"'“”(]+/, '').replace(/\bnever ?mind\b/gi, '');        // a bullet, bold or a quotation mark in front hides nothing
+const HANDS = (s0) => { const s = bare(s0); return PHRASE.test(s) || /\bGO LIVE\b/.test(s) || ((ARM.test(s) || SIZE.test(s) || ORDER.test(s) || SIDE.test(s)) && !NOT.test(s)); };
 /** a text -> its sentences (a dot inside START_BOT.bat or $1,158.90 is not an end) */
 export function sentences(t) { const out = []; let cur = ''; const s = String(t || ''); for (let i = 0; i < s.length; i++) { cur += s[i]; if (/[.!?]/.test(s[i]) && (i + 1 >= s.length || /\s/.test(s[i + 1]))) { out.push(cur.trim()); cur = ''; } } if (cur.trim()) out.push(cur.trim()); return out; }
 /** any answer -> the same answer without a sentence that puts his hands on arming, the phrase, sizing or an order */

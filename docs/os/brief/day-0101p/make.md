@@ -1,0 +1,42 @@
+# MAKE: he says "add a ..." and it is there (Fri 2027-01-01)
+State: done, works by itself on branch day-0101p-make, nothing in progress.
+
+## What he can now do (the exact sentence)
+| Say | What happens |
+|---|---|
+| "add a panel with the weather", "put bitcoin on my screen", "add eth too" | live panel, stays after a reload, no key needed |
+| "make a counter for cold calls with a goal of 50 a day", then "I made 12 cold calls" | 12 today, 38 to go |
+| "put a savings goal on my screen, 5000 by June", then "add 500 to my savings" | $500, $4,500 to go |
+| "add a chart for my weekly income", then "log 800 for my weekly income" | the line grows |
+| "add a calculator for what to charge for a website", "add a profit calculator" | 17 ready calculators |
+| "add a button that opens Discord", "add a list of roofers to call", "add a stopwatch", "add snake" | buttons, lists, 11 ready pages and games |
+| "when I say work mode, open the agency page and start a 50 minute timer", then "work mode" | his own command |
+| "change your colour to red and call me boss", "move the bitcoin panel to the left", "take it off again", "put it back", "undo that" | changed, moved, off, back |
+| "build me an app that tracks my workouts" | a counter at once; an app no ready part fits becomes an order |
+| "change the planner so it shows two weeks", then "yes" | an order: his words, one line, one yes. His yes opens Claude with it; "not now" keeps it, "undo that" drops it |
+
+Safe: panels are data, never code. Richer pages run in a closed frame (`sandbox="allow-scripts"`, no same origin, no network). Trades, sizes, bots and payments are refused when made, when read back and when run.
+
+## Wire
+1. **Open, BRAIN: with an AI key his own sentences go to the AI first** (7 of 15 tried, with a pretend key; 1 with this line, "what did I order" on an empty list).
+   `renaissance/os/jarvis-plus.js`, in `createFront({ ... })`: `onhand: (t) => ONHAND.test(tidyUrl(t)) || !!(window.JMAKE && window.JMAKE.sure && window.JMAKE.sure(t)),`
+2. Settled at 2:17 PM: the join missed the engine's two library files for a while (`pocket/py/std-*.zip`, `rest-*.zip`). After each rebuild: `git add tools/web_public/jarvis/pocket`.
+3. `sw.js` and `tools/build_web_dashboard.py`: `jarvis/make/**` with `make.css`. Register the 8 suites below.
+4. In already: panels at page load, his counter before the old ear. APPBRAIN can use `createMake({ mind: ask })`; not tried there.
+
+**Files**, all new: `jarvis/make/` (17 files), `jarvis/extra/make.js`, `core/tools_make.py`, `tests/test_p0101_make_*`. Nothing else was touched.
+
+## Tests
+On the newest day-0101p-all, with the two engine files built locally: read 283, spec 66, mind 181, draw 55, page 62, GUARD's reach 13 of 13: all green.
+One merge earlier, also green: feeds 64, core 11, frame 79, october 56, no gold 9, no Greek theme, no leak 20, 43 node suites. October phone 54 on the earlier base.
+Red, not from here: `test_p0101_web_book` (16 wrong, WEB), `test_jarvis_human` 328 of 334, `test_tired`, `test_attack`, `test_repo_secrets` (`research/lit/taught/watch.py`).
+
+## Only a real device can show
+iPhone Safari (frame, app links, swipe), the timer's sound, a real AI key writing a panel, live feeds on his network, Mac and PC.
+
+## What does not work
+- "move it up" alone: the guard takes it for a stop order. "Move the weather up" works. Left as it is on purpose.
+- "add a panel for the nasdaq price": an older rule answers it as a trade order. Not our file.
+- A made page with an endless loop can freeze Safari once; the next time it waits for his tap.
+- Without a key, free wishes outside the ready parts become an order (Instagram followers, a soundboard).
+- Next: Nasdaq price as a panel from our own files, agency numbers (leads, pipeline $) as live tiles, his own photo on a panel.

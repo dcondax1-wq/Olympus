@@ -125,7 +125,7 @@ tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_type"]; tools.E
 # ------------------------------------------------------------------ a desk in one sentence
 DESKS = {"trading": (), "work": ("mail", "calendar", "notes"), "writing": ("writing", "notes")}
 @tool("desk_set", "Set up my desk for trading, work or writing", M, "write", {"name": {"type": "string", "enum": list(DESKS)}}, ready=hands.ready, need=["name"], hear=[
-    r"^(?:set up|prepare|get|make|open|build)(?: me)?(?: my| the| a)? (?P<name>trading|work|writing) (?:desk|setup|set ?up|screens?|layout)(?: ready)?$", r"^(?:set (?:me |things |everything |the desk )?up|get (?:me |everything )?ready|prepare) (?:for |to )(?:my )?(?P<name>trading|work|writing)$"])
+    r"^(?:set up|prepare|get|make|open|build)(?: me)?(?: my| the| a)? (?P<name>trading|work|writing) (?:desk|setup|set ?up|screens?|layout)(?: ready)?$", r"^(?:set (?:me |things |everything |the desk )?up|get (?:me |everything )?ready|prepare) (?:for |to )(?:my )?(?P<name>trading|work|writing)$", r"^(?:set up|prepare|get|make|open|build)(?: me)?(?: my| the| a)? (?:desk|setup|set ?up|screens?|layout)(?: ready)? for (?:my )?(?P<name>trading|work|writing)$", r"^open (?:all )?(?:my |the )?(?P<name>trading) (?:pages?|sites?|charts?)$"])
 def desk_set(ctx, name):
     """his own saved arrangement when there is one; else a first one, to be moved and kept"""
     title = desk.place(name)[0]

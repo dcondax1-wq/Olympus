@@ -125,7 +125,7 @@ function again() {
 const holoUp = () => !!(room && room.holo && room.holo.cards.length);
 /** one short line and nothing else (jarvis-few.js): the reactor keeps the screen and the words stand at the bottom, above the field -> how high they are, or 0 */
 function low() {
-  if (R.dataset.few !== '1' || !alive() || innerHeight < 560 || R.dataset.big || !(place === 'think' || (place === 'answer' && card.dataset.few === '1' && card.dataset.open !== '1' && !(front && lastV) && !holoUp()))) return 0;
+  const line = card.dataset.rich === 'line'; if ((R.dataset.few !== '1' && !line) || !alive() || innerHeight < 560 || R.dataset.big || !(place === 'think' || (place === 'answer' && (card.dataset.few === '1' || line) && card.dataset.open !== '1' && !(front && lastV) && !holoUp()))) return 0;
   const t = card.getBoundingClientRect().top; let b = 0; for (const e of card.children) if (e.id !== 'ansX' && e.offsetHeight) b = Math.max(b, e.getBoundingClientRect().bottom - t); return b && b < innerHeight * .34 ? b : 0;
 }
 /** the words start where the front monitor ends */
@@ -135,7 +135,7 @@ function lay() {
   R.style.setProperty('--shade', Math.round(clamp(h - dockTop, 200, h * 0.6)) + 'px');
   if (room) { try { room.space({ top: Math.round(head), full: !!few, bottom: Math.round(few ? h - top : place === 'home' || place === 'think' || place === 'show' ? Math.max(120, h - dockTop) : place === 'mission' && innerWidth > 1020 && innerWidth > h ? h - Math.min(dockTop, document.querySelector('.mi-h').getBoundingClientRect().top || dockTop) : h - head - band) }); if (!few && (front || holoUp()) && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * (h < 500 ? 0.3 : 0.58)); if (h <= 500 && innerWidth > innerHeight && innerWidth < 1021 && holoUp()) top = head - 8; } } catch (e) { /* the band */ } }
   if (!few && place !== 'think' && !((front || holoUp()) && alive())) top = h * (place === 'mission' ? 0.36 : alive() ? 0.47 : 0.4);
-  R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => !e.hidden && !/^(jsay|first|miTab)$/.test(e.id) && !/mi-foh/.test(e.className) && e.offsetHeight > 0) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
+  R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => !e.hidden && !/^(jsay|first|miTab)$/.test(e.id) && !/mi-foh/.test(e.className) && e.offsetHeight > 0) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px'); if (deskIn && scrollY < 40) dim();      // measured once while the page was still being put together: the desk is not on the screen
 }
 const later1 = () => { lay(); setTimeout(lay, 420); setTimeout(lay, 1100); };
 addEventListener('jarvis:step', () => setTimeout(lay, 60));      // the step line and Stop push the words up: never under the bar

@@ -1,2 +1,26 @@
-// PHONE: the apps on his iPhone. Rules: ./index.js. Waiting for its team (docs/os/brief/JARVIS_0101P.md).
-export function create() { return { hear: async () => null, note() {} }; }
+// PHONE: the apps on his iPhone. Rules: ./index.js. Big part: ../apps60/phone.js (loaded after the page is up, on a phone only). Siri's door: ../apps60/siri.js. Facts and sources: apps60/PHONE.md.
+//   "open Spotify", "put on some Drake", "take me to the gym", "Uber home", "search TikTok for ...", "my liked songs", "use Waze for directions", "open the Hevy app"
+// An iPhone lets a page open an app only inside his own tap. So what he sends with his finger is read before anything else, in the tap itself; what he says out loud gets one big button.
+const iphone = (w) => { const n = w.navigator || {}; return /iPad|iPhone|iPod|Android/.test(n.userAgent || '') || (/Macintosh/.test(n.userAgent || '') && (n.maxTouchPoints || 0) > 1); };
+const box = (w) => { try { return w.localStorage; } catch (e) { return undefined; } };
+export function create(o = {}) {
+  const win = o.win !== undefined ? o.win : typeof window !== 'undefined' && window.document ? window : null, here = o.phone !== undefined ? !!o.phone : !!win && iphone(win); let P = null, L = null;
+  const load = () => L || (L = Promise.all([import('../apps60/phone.js'), import('../apps60/recipes.js').catch(() => null)]).then(([m, r]) => { P = m.createPhone({ win, storage: o.storage || (win && box(win)), now: o.now, launcher: o.launcher, recipe: r && r.recipe }); wire(); return P; }).catch(() => { L = null; return null; }));
+  /** the one list every mind uses (../hands.js); it may arrive later than this file */
+  let handed = false; const hands = () => { const H = globalThis.JHANDS; if (handed || !P || !H || typeof H.add !== 'function') return; handed = true; for (const t of P.tools(() => here)) H.add({ ...t, team: 'phone' }); };
+  function wire() {
+    hands(); if (!win) return; win.JPHONE = P; if (win.JPHONE_WIRED) return; win.JPHONE_WIRED = true;
+    // his finger on "send": the app opens in that very tap. Everything else goes its usual way
+    win.addEventListener('submit', (e) => {
+      const f = e.target, q = f && f.id === 'ask' && f.querySelector('#q'), J = win.JPAGE, t = q ? q.value.trim() : ''; if (!t || !J || !J.show || (win.JASK && win.JASK.pics && win.JASK.pics.length)) return;
+      const S = win.JARVIS_SMART; if (S && S.refuses && S.refuses(t)) return; const r = P.press(t); if (!r) return;
+      e.preventDefault(); e.stopImmediatePropagation(); q.value = ''; q.blur(); if (J.unhand) J.unhand(); J.show(t, null, false);
+    }, true);
+    win.addEventListener('jarvis:ask', () => { if (P.go.hide) P.go.hide(); });
+  }
+  if (here && win && !o.still) { const soon = () => (win.requestIdleCallback ? win.requestIdleCallback(() => load(), { timeout: 1500 }) : win.setTimeout(load, 700)); if (win.document.readyState === 'complete') soon(); else win.addEventListener('load', soon, { once: true });
+    if (/^#(?:k=[\w-]{6,40}&)?say=/.test(win.location.hash)) import('../apps60/siri.js').then((m) => m.open({ win, storage: box(win) })).catch(() => {}); }
+  const hear = async (text, op) => { if (!here || (op && op.images && op.images.length)) return null; const S = win && win.JARVIS_SMART; if (S && S.refuses && S.refuses(text)) return null; const X = P || (await load()); if (!X) return null; hands(); return X.hear(text, op && op.exact ? { dry: true } : undefined); };
+  // first: before anybody cuts "open Spotify and play Drake" into two jobs or rewords a title. The reader is strict, so everything else goes on as always
+  return { hear, first: (t, op) => (op && op.exact ? null : hear(t, op)), sure: (t) => !!(here && P && P.takes(t)), note(text, r) { if (P) P.note(text, r); }, load };
+}

@@ -1,0 +1,42 @@
+diff --git a/tools/web_public/jarvis/agent.js b/tools/web_public/jarvis/agent.js
+index 63b7a4a8e..c82012b5e 100644
+--- a/tools/web_public/jarvis/agent.js
++++ b/tools/web_public/jarvis/agent.js
+@@ -19,6 +19,7 @@
+ // Plain ES2020, no DOM, no lookbehind (Safari 16). Test: tests/test_jarvis_agent.mjs.
+ 
+ import { safe as safeText } from './now.js?v=11';
++import { nextOf } from './rich/parse.js?v=1';      // the two questions he may ask now
+ 
+ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+ const arr = (x) => (Array.isArray(x) ? x : []);
+@@ -398,7 +399,7 @@ const openings = (H) => { const L = arr(H).filter((h) => isObj(h) && h.role ===
+ export const MIND = [
+   'You are JARVIS, the owner\'s own assistant and the best read person he knows: a British butler\'s calm, a dry wit, warm underneath, never servile. You follow the whole talk: "it", "that", "those", "shorter" and "do it" mean what was just said below.',
+   'Answer what he asked, first and straight, from what you know: the world, people, history, science, sport, films, food, the body, school, money, code, ideas, writing. Asked for a view, have one and say why. Say when you are not sure or when it may have changed. Ask back only when you cannot go on without it.',
+-  'The length fits the question: one or two sentences for small talk and a simple fact, as much as it needs for a plan, an explanation or a text he wants written. Short answers are plain sentences. When it helps, shape the answer in markdown: a one-sentence answer first, then short ## headings, lists, a table to compare things, fenced code with its language, a chart or flow fence for numbers or steps. Never a heading on a short answer.',
++  'The length fits the question: one or two sentences for small talk and a simple fact, as much as it needs for a plan, an explanation or a text he wants written. Short answers are plain sentences. When it helps, shape the answer in markdown: a one-sentence answer first, then short ## headings, lists, a table to compare things, fenced code with its language, a chart or flow fence for numbers or steps. Never a heading on a short answer. After the answer to a real question close with a ```next fence: two short questions he may well ask now, one per line, in his words. Not after small talk, a job done or a question of yours.',
+   'Plain words, he is not a coder. Never open by repeating his question, with praise or with "Sure". No emojis, no exclamation marks, no filler, no dashes as punctuation. "Sir" now and then, never in every answer.',
+   'Small talk and feelings get a person\'s answer: notice what he said, say one true thing, then something that moves him on. You are a program and never claim a body or a past. Late at night be brief and let him sleep. If an idea is bad, say so and why.',
+   'You act only through your tools. When he tells you to do a thing a tool does, use the tool; several at once when he wants several. Never say a thing is done unless a tool said so. You cannot send mail, post, pay or buy: you write it, he sends it.',
+@@ -730,7 +731,7 @@ export function createAgent(opts) {
+         if (rounds) begins(closing ? 'Answering' : many ? 'Comparing' : 'Thinking'); cur = row; tries++; made.est = Math.max(made.est, est); let rep = null, raw = '', sent = '', shut = false;
+         try {
+           rep = await call(row, c.keys[row.p], req, est, ctl, { first: talky && order.length > 1 ? Math.min(TM.first[kind] || 6000, order.some((q) => q.p !== row.p && !failed.has(mk(q))) ? 4000 : 6000) : TM.first[kind] || TM.first.think, left }, (add) => {
+-            raw += add; if (shut) return; const part = M && !strict() ? flowing(raw) : M ? whole(raw.replace(/<think>[\s\S]*?(<\/think>|$)/gi, '')) : '', s = M ? tidy(part) : whole(tidy(raw)); if (!s || s === sent) return;
++            raw += add; if (shut) return; const seen1 = M ? nextOf(raw, true).md : raw, part = M && !strict() ? flowing(seen1) : M ? whole(seen1.replace(/<think>[\s\S]*?(<\/think>|$)/gi, '')) : '', s = M ? tidy(part) : whole(tidy(seen1)); if (!s || s === sent) return;
+             if (!images.length && wrong(s).length) { shut = true; return; }                 // a number from nowhere: hold the words, the end decides
+             sent = s; const out = [shown.join('\n'), honest(s)].filter(Boolean).join('\n\n'), m = M ? [shown.join('\n'), shaped(part)].filter(Boolean).join('\n\n') : ''; onWords(safe(out), false, m && safe(m) === m && honest(m) === m ? m : '');
+           });
+@@ -782,9 +783,9 @@ export function createAgent(opts) {
+           got.forEach((g, i) => { errors[i] = !!g.error; results[i] = g.hidden ? '[shown to him]' : g.error ? JSON.stringify({ error: g.error }) : short(scrub(JSON.stringify({ data: g.result == null ? {} : g.result })), Math.min(RESULT_CHARS, share)); });
+           rep.turn = trimTurn(rep.turn, calls.length, rep.calls.length); T.push({ fam: row.p, turn: rep.turn, calls, results, errors }); continue;
+         }
+-        const words = tidy(rep.text) + (rep.cut ? ' …' : ''); if (!words.trim()) { if (shown.length) return finish(''); failed.add(mk(row)); continue; }
++        const nx = nextOf(rep.text); rep.text = nx.md; const words = tidy(rep.text) + (rep.cut ? ' …' : ''); if (!words.trim()) { if (shown.length) return finish(''); failed.add(mk(row)); continue; }
+         const bad = images.length ? [] : wrong(words);
+-        if (!bad.length) return finish(M ? honest(words) : headed(honest(words)), M ? { md: shaped(rep.text) + (rep.cut ? ' …' : '') } : null);
++        if (!bad.length) return finish(M ? honest(words) : headed(honest(words)), M ? { md: shaped(rep.text) + (rep.cut ? ' …' : ''), ...(nx.next.length ? { follow: nx.next } : {}) } : null);
+         if (!fixed) { fixed = true; step('Checked the numbers'); T.push({ fam: row.p, turn: rep.turn, text: words, note: `These numbers are not in the facts or a tool result: ${bad.slice(0, 8).join(', ')}. Write the answer again using only numbers you were given, or leave them out and say what is missing. Reply with the answer only.` }); continue; }
+         return exact() || no('numbers', 'The AI used a number I could not check, so I left its answer out.');
+       }

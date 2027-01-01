@@ -13,6 +13,7 @@
      Theme-native: the page's own colours and background in dark and light. Kit + contract: dash-kit.js. -->
 <style>html,body{margin:0;height:100%;overflow:hidden}</style>
 <link rel="modulepreload" href="dash-kit.js">
+<script src="../../renaissance/motion.js?v=2"></script>
 <script>/* the data starts with the document, not after the modules: the page's own file, as fresh as the page reads it (money.js) */
 try { window.__introData = fetch(new URL('../../money/truth.json?t=' + Math.floor(Date.now() / 60000), location.href).href, { cache: 'no-store' })
   .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { window.__introData = null; }</script>

@@ -12,9 +12,10 @@ html[data-hs="trading"][data-scheme="light"] body { --tab-bg: rgba(255,255,255,.
 /* the hero: the number sits in the dark above the field, the ridge below it (the film's own framing) */
 /* the film's whole last frame, where the film left it (hs.css data-film); our picture is its rows 90 to 710, so it is laid there */
 .tr .hs-view { --hs-lift: calc(-1 * min(76px, max(14.9vw, 6.9svh))); container-type: size; }
-.tr .hs-view > :is(img, video, .tr-win, .tr-edge, .tr-dot) { inset: auto; --fw: max(100cqw, 46cqh); left: calc((100cqw - var(--fw)) / 2); top: calc(var(--fw) * .22388); width: var(--fw); height: calc(var(--fw) * 1.54229); }
+.tr .hs-view > :is(img, video, .tr-win, .tr-edge, .tr-dot, .tr-life) { inset: auto; --fw: max(100cqw, 46cqh); left: calc((100cqw - var(--fw)) / 2); top: calc(var(--fw) * .22388); width: var(--fw); height: calc(var(--fw) * 1.54229); }
 .tr-win { overflow: hidden; will-change: transform; } .tr-win > canvas { display: block; width: 100%; height: 100%; will-change: transform; }
 .tr .hs-view > .tr-edge { width: calc(var(--fw) * .22388); will-change: transform; }      /* 90 of 402 */
+.tr-life { pointer-events: none; transition: opacity .3s linear; }      /* the living light (trading-life.js) */
 .tr-dot { pointer-events: none; will-change: transform; } .tr-dot i { position: absolute; left: 0; top: 0; border-radius: 50%; opacity: 0; }
 .tr-dot[data-mode="head"] i { width: 92px; height: 92px; margin: -46px; opacity: 1; background: radial-gradient(closest-side, rgba(226,244,255,.95), rgba(74,168,246,.42) 14%, rgba(74,168,246,.09) 45%, rgba(74,168,246,0)); }
 .tr-dot[data-mode="read"] i { width: 68px; height: 68px; margin: -34px; opacity: 1; background: radial-gradient(closest-side, #F4FBFF, rgba(214,241,255,.9) 9%, rgba(140,214,255,.46) 24%, rgba(110,196,255,.16) 58%, rgba(74,168,246,0)); }
@@ -108,3 +109,24 @@ html[data-hs="trading"][data-scheme="light"] .tr .hs-next:not([data-tone]) { bac
 .tr-track.is-thin .pt { box-shadow: 0 0 18px 4px color-mix(in srgb, var(--hs-warn) 60%, transparent); }
 .tr .hs-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(150,205,255,.1), inset 0 1px 0 rgba(190,228,255,.26); }
 @media (min-width: 700px) { html[data-hs="trading"]:not([data-scheme="light"]) .hs-view { -webkit-mask-image: linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent); mask-image: linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent); } }
+
+/* 2027-01-01 (owner: "Move every page"): the cards under the hero live too. Only transform and opacity move; words and numbers stand. motion.js decides if this counts.
+   The card: a slow sheen behind its words. A line: a light runs to where the account stands, and the point there takes it on. The calendar: the same, towards the last day. */
+@media (prefers-reduced-motion: no-preference) {
+  .tr .hs-next { overflow: hidden; isolation: isolate; }
+  .tr .hs-next::after { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 35%; pointer-events: none; opacity: .22; background: linear-gradient(102deg, transparent 8%, #fff 50%, transparent 92%); transform: translateX(-110%); animation: trSheen 9s 1.2s ease-in-out infinite; }
+  .tr .hs-next[data-tone="calm"]::after { opacity: .07; }
+  .tr-track .fill { overflow: hidden; } .tr-track .fill::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 34%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.95) 84%, transparent); transform: translateX(-102%); animation: trRun 7s var(--wait, 0s) cubic-bezier(.45,.05,.4,1) infinite; }
+  .tr-track .pt::after, .tr-clock .end::after { content: ""; position: absolute; inset: -15px; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--hs-acc) 90%, #fff) 24%, color-mix(in srgb, var(--hs-acc) 40%, transparent) 50%, transparent); animation: trLit 7s var(--wait, 0s) linear infinite; z-index: -1; }
+  .tr-track .pt, .tr-clock .bar .end { isolation: auto; } .tr-track, .tr-clock .bar { isolation: isolate; }
+  .tr-track.is-thin .pt::after { background: radial-gradient(closest-side, var(--hs-warn) 24%, color-mix(in srgb, var(--hs-warn) 40%, transparent) 50%, transparent); }
+  .tr-clock .rest { overflow: hidden; } .tr-clock .rest::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 34%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.95) 84%, transparent); transform: translateX(-102%); animation: trRun 7s var(--wait, 0s) cubic-bezier(.45,.05,.4,1) infinite; }
+  .tr-lane:nth-child(2), .tr-clock:nth-child(3) { --wait: 1.1s; } #twOthers .tr-lane:nth-child(1), .tr-clock:nth-child(4) { --wait: 2.3s; } #twOthers .tr-lane:nth-child(2), .tr-clock:nth-child(5) { --wait: 3.2s; } #twOthers .tr-lane:nth-child(n+3), .tr-clock:nth-child(n+6) { --wait: 4.4s; }
+  /* the two pictures: the camera glides along them */
+  .tr .hs-tile > img { scale: 1.09; animation: trGlide 23s ease-in-out infinite alternate; } .tr .hs-tile:nth-child(2) > img { animation-duration: 29s; animation-direction: alternate-reverse; }
+}
+@keyframes trSheen { 0% { transform: translateX(-110%); } 29%, 100% { transform: translateX(310%); } }
+@keyframes trRun { 0% { transform: translateX(-102%); } 34%, 100% { transform: translateX(296%); } }
+@keyframes trLit { 0%, 27% { opacity: 0; } 36% { opacity: .85; } 72%, 100% { opacity: 0; } }
+@keyframes trGlide { from { translate: -3.6% -1.5%; } to { translate: 3.6% 1.5%; } }
+html[data-scheme="light"][data-hs="trading"] .tr-track .pt::after, html[data-scheme="light"][data-hs="trading"] .tr-clock .end::after { background: radial-gradient(closest-side, color-mix(in srgb, var(--hs-acc) 55%, transparent) 40%, transparent); }

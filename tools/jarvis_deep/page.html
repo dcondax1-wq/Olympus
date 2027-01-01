@@ -1,265 +1,57 @@
+<!doctype html>
+<html lang="en" data-hs="jarvis" data-look="reactor" data-few="1" data-jm="home" data-theme="dark" data-scheme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>JARVIS Deep</title>
-<meta name="claude:search" content="JARVIS Deep: a private assistant console for the Olympus trading and business app. Ask by text, voice or photo and Claude answers from a dated copy of every dashboard and the docs, shows what it read, draws the numbers, can search the web, and can read connected mail, notes and calendar when allowed. A dark round command room with a machine of light rings around a glass core, an ask box, preset questions, an answer card and a status table. Also called an AI assistant, chat console or trading copilot.">
+<meta name="claude:search" content="JARVIS Deep: a private assistant for the Olympus trading and business app. Ask by voice, text or photo; Claude answers out loud while the words appear, from a dated copy of every dashboard and the docs, with its sources, and can search the web and read connected mail, notes and calendar when allowed. The screen is a dark violet command room: a turning reactor of light over a globe, glass panels for the system, approvals, to-do, this week's US news and a verse, and a command bar at the foot. Also called an AI assistant, voice assistant, JARVIS, command center.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f5f8,#000);--card:light-dark(#fff,#05090d);--ink:light-dark(#08131c,#e3f5ff);--mut:light-dark(#4a5c6b,#8fb2c4);--line:light-dark(#d2dde7,rgba(95,214,255,.2));--acc:light-dark(#07679f,#5fd6ff);--acc2:light-dark(#0a80c2,#2aa8ff);--on:light-dark(#fff,#00121b);--soft:light-dark(#e5f0f7,rgba(42,168,255,.08));--ok:light-dark(#10744a,#45d29a);--bad:light-dark(#b42318,#ff7b72);--off:light-dark(#65727e,#7f8d98);--vio:light-dark(#5b4bc4,#9b8cff);--glow:light-dark(rgba(10,128,194,.10),rgba(42,168,255,.20))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1120px;margin:0 auto}
-button,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.hero{color-scheme:dark;color:var(--ink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:0;background:#000;position:relative}
-claude-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:44px;--claude-color:var(--ink);--claude-background:var(--soft);--claude-radius:12px;--claude-font-family:Inter,system-ui,sans-serif}
-.brand{font-weight:600;font-size:15px;letter-spacing:.34em;color:#cfeeff;margin-right:auto}
-claude-header{position:relative;z-index:3}
-.chip{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-size:15px;color:var(--mut);background:rgba(8,12,28,.7)}
-.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--off)}
-.chip[data-k=ok]::before{background:var(--ok)}.chip[data-k=bad]::before{background:var(--bad)}.chip[data-k=busy]::before{background:var(--acc)}
-/* the command room: dark in both modes, like the films */
-.st{position:relative;height:var(--sh);--sh:336px;margin:-62px calc(-1*max(5vw,16px)) 0;overflow:hidden;transition:height .6s cubic-bezier(.32,.72,0,1)}
-.st .rm{width:600px;height:392px;margin-left:-300px;transform:translate3d(0,-18px,0)}
-.st .mc{left:159px;top:55px;width:282px;height:282px}
-.st::after{height:96px}
-:root[data-asked] .st{--sh:212px}
-:root[data-asked] .st .rm{transform:translate3d(0,-72px,0) scale(.68)}
-.top{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;position:relative;z-index:1}
-.say{display:grid;gap:6px;margin-top:-10px;position:relative;z-index:1}
-:root[data-asked] .say .lede,:root[data-asked]:not([data-busy="1"]) .say h1{display:none}
-h1{font-size:30px;line-height:1.14;margin:0;font-weight:600;letter-spacing:-.018em;text-wrap:balance}
-.dock{position:sticky;bottom:0;z-index:2;display:grid;gap:8px;margin:0 calc(-1*max(5vw,16px));padding:14px max(5vw,16px) calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(transparent,#000 22px)}
-.ans{order:1}.dock{order:2}.hero .chips.start{order:3;padding-bottom:28px}
-@media(min-width:900px){
-.st{--sh:520px;margin:0}:root[data-asked] .st{--sh:520px}.st .rm,:root[data-asked] .st .rm{transform:translate3d(0,60px,0) scale(1.12);-webkit-mask-image:radial-gradient(closest-side,#000 66%,transparent);mask-image:radial-gradient(closest-side,#000 66%,transparent)}.hero .top .ans{margin-top:12px}
-.room{grid-row:1/9;position:sticky;top:0}.top{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:48px;align-items:start;padding-bottom:40px}
-.say{margin-top:-24px;text-align:center;justify-items:center}.dock{margin:0;padding-inline:0}.hero .chips.start{padding-bottom:0}}
-.lede{margin:0;color:var(--mut);font-size:15px}
-textarea{width:100%;min-height:96px;resize:vertical;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-size:16px;line-height:1.45}
-textarea::placeholder{color:var(--mut)}
-.pill{display:flex;align-items:flex-end;gap:2px;padding:4px 5px 4px 6px;border-radius:29px;background:rgba(14,18,40,.9);box-shadow:inset 0 0 0 1px rgba(150,190,255,.26)}
-.pill:focus-within{box-shadow:inset 0 0 0 1px rgba(143,211,255,.7),0 0 34px rgba(90,150,255,.2)}
-.pill textarea{flex:1;border:0;background:none;outline:none;min-height:48px;height:48px;max-height:148px;padding:12px 6px 12px 14px;font-size:17px;line-height:24px;resize:none}
-.pill .btn{flex:none;border:0;background:none;border-radius:50%;width:48px;height:48px;padding:0;display:grid;place-items:center}
-.pill .btn.pri{background:var(--acc);color:#00121b}.pill .btn[hidden]{display:none}
-.pill .icon[aria-pressed=true]{background:var(--acc);color:#00121b}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.btn{min-height:44px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
-.btn.pri{background:var(--acc2);border-color:var(--acc2);color:var(--on)}
-.btn:disabled{opacity:.55;cursor:default}
-.icon{width:44px;padding:0;display:inline-grid;place-items:center}
-.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.icon[aria-pressed=true]{background:var(--acc2);color:var(--on);border-color:var(--acc2)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:15px;text-align:left}
-.load{margin:0;color:var(--mut);font-size:15px}.load:empty{display:none}
-.ans{animation:up .5s cubic-bezier(.2,.8,.2,1) backwards}
-@keyframes up{from{opacity:0;transform:translateY(12px)}}
-@keyframes unfold{from{opacity:0;transform:perspective(800px) translateY(-30px) rotateX(-52deg) scale(.6)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
-.ans{display:grid;gap:10px}
-.hero .ans{background:none;border:0;padding:0;margin-top:-6px}
-.ans .q{order:-1}.ans #viz{order:-2}:root:not([data-busy="1"]) .ans #trail{order:1}.ans>.row,.ans>.chips,.ans>.confirm{order:2}
-.ans .q{font-weight:400;font-size:16px;margin:0;color:var(--mut)}
-.ans .how{font-size:15px;color:var(--acc);margin:0}
-.ans .a{margin:0;font-size:17px}
-.ans .a p.hd{font-size:26px;line-height:1.18;font-weight:600;letter-spacing:-.015em;text-wrap:balance;margin-bottom:6px}
-.src{margin:0;font-size:13px;color:var(--mut)}
-.confirm{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
-.confirm textarea{min-height:140px;font-size:15px}
-.confirm p{margin:0;font-size:14px;color:var(--mut)}
-.stale{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0;font-size:14px;color:var(--mut)}
-h2{font-size:clamp(22px,3.4vw,30px);line-height:1.1;margin:0 0 14px;letter-spacing:-.01em}
-h3{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
-.now .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-@media(min-width:760px){.now .grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
-.bot{display:grid;gap:4px;border-left:4px solid var(--off);padding-left:14px;margin-bottom:12px}
-.bot[data-k=ok]{border-color:var(--ok)}.bot[data-k=bad]{border-color:var(--bad)}
-.bot b{font-size:20px}.bot span{color:var(--mut);font-size:14px}
-.head{margin:0 0 14px;font-size:15px}
-.tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
-td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-ol.ev,ol.hist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-ol.ev li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;font-size:15px}
-ol.ev li b{color:var(--acc);font-weight:600}
-ol.ev li.own b{color:var(--ink)}
-.dec{margin:14px 0 0;font-size:15px}
-ol.hist li{display:grid;gap:2px;border-bottom:1px solid var(--line);padding-bottom:10px}
-ol.hist button{border:0;background:none;padding:6px 0;text-align:left;font-weight:600;font-size:16px;min-height:44px}
-ol.hist span{color:var(--mut);font-size:14px}
-.foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
-.foot p{margin:0 0 6px;max-width:70ch}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}.stack td.n{text-align:start}.stack td:first-child{font-weight:600}}
-.seg{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--mut);cursor:pointer}
-.seg input{width:20px;height:20px;accent-color:var(--acc2);margin:0}
-select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:0 10px}
-input[type=text]{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px}
-.pics{display:flex;gap:8px;flex-wrap:wrap}.pics:empty{display:none}
-.pics span{position:relative;display:block}.pics img{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
-.pics button{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:start end}
-.pics button::after{content:"\00d7";width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:15px;line-height:1;margin:3px}
-.ans .a p{margin:0 0 10px;overflow-wrap:anywhere}.ans .a ul{margin:0 0 10px;padding-left:20px}.ans .a li{margin-bottom:4px}
-.trail{font-size:15px;color:var(--mut)}.trail summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--acc)}
-.trail ol{margin:0 0 6px;padding:0;list-style:none;display:grid;gap:6px}
-.trail li{padding-left:18px;position:relative;overflow-wrap:anywhere}.trail li::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
-.trail li[data-k=web]::before,.trail li[data-k=think]::before{background:var(--vio)}.trail li[data-k=miss]::before{background:var(--off)}
-.srcs{display:grid;gap:4px;font-size:15px;color:var(--mut)}.srcs a{color:var(--acc);overflow-wrap:anywhere}.srcs b{color:var(--ink)}
-.links{display:flex;flex-wrap:wrap;gap:8px}.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
-.viz{margin:0;padding:16px;border-radius:16px;display:grid;gap:9px;background:linear-gradient(165deg,rgba(26,46,98,.62),rgba(5,9,24,.8) 60%);box-shadow:inset 0 0 0 1px rgba(143,211,255,.5),0 0 34px rgba(80,120,255,.22);transform-origin:50% 0;animation:unfold .62s cubic-bezier(.2,.8,.2,1) backwards}
-.vt{font-weight:600;font-size:15px}.vr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:14px}.vl{color:var(--mut)}.vn{font-variant-numeric:tabular-nums}
-.vb{grid-column:1/-1;height:8px;border-radius:6px;background:var(--line);overflow:hidden}.vb i{display:block;height:100%;background:var(--acc2);border-radius:6px}.neg .vb i{background:var(--vio)}
-.vp{position:relative;height:10px;border-radius:6px;background:var(--line);margin:6px 7px}.vp i{position:absolute;inset:0 auto 0 0;background:var(--acc2);border-radius:6px}.vp b{position:absolute;top:-3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ink)}
-.vk{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.vk b{color:var(--ink)}.vf{font-size:13px;color:var(--mut)}
-.viz svg{width:100%;height:110px;display:block}.viz polyline{fill:none;stroke:var(--acc2);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}.vs{margin:0;padding-left:20px;font-size:15px}
-.rows{list-style:none;margin:0;padding:0}.rows li{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}.rows li>div{flex:1 1 200px}.rows b{display:block}.rows span{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
-.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}@media(min-width:760px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
-.hint{margin:0;color:var(--mut);font-size:14px}[hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.st,.ans,.viz{animation:none;transition:none}}
-#sound{width:44px;height:44px;flex:none}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-
-<section class="band hero">
-  <div class="wrap">
-    <claude-header><span class="brand">JARVIS Deep</span><span class="chip" id="st" data-k="busy" role="status">Starting…</span></claude-header>
-    <div class="top">
-      <div class="room">
-        <div class="st" id="stage" aria-hidden="true"></div>
-        <div class="say">
-          <h1 id="title">What do you want to know?</h1>
-          <p class="lede" id="asof">Loading your Olympus data…</p>
-          <p class="load" id="load" aria-live="polite"></p>
-        </div>
+<meta name="theme-color" content="#000000">
+<script>/*MOTION*/</script>
+<script>/* the screen of October 7: "1" = a computer, "p" = a phone or a narrow window. Before the styles, so nothing else flashes by */
+document.documentElement.dataset.oct = innerWidth >= 1021 && innerWidth > innerHeight ? "1" : "p";</script>
+<style>/*CSS*/</style>
+</head>
+<body class="t-room">
+<div class="rm" id="jview" aria-hidden="true"><canvas id="room"></canvas></div>
+<div class="rm-shade" aria-hidden="true"></div>
+<div class="f-pre" id="pre" aria-hidden="true"></div>
+<main class="hs">
+  <section class="jv jvh jhud jcore" id="jhud" data-net="1" data-state="idle" data-mode="home" aria-labelledby="jh">
+    <header class="rm-top">
+      <button class="rm-ic" type="button" id="toBack" aria-label="Close this answer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <h1 id="jh" aria-label="JARVIS"><small>OLYMPUS</small><span>J.A.R.V.I.S.</span></h1>
+      <button class="rm-ic" type="button" id="toLog" aria-label="Your talks" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.200 9.500A8.250 8.250 0 1 1 3.750 13M4 5v4.700h4.700M12 8v4.400l3 1.800"/></svg></button>
+      <button class="rm-ic" type="button" id="toDesk" aria-label="Settings" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h10"/></svg></button>
+    </header>
+    <div class="rm-stage" id="stage"></div>
+    <div class="rm-dock" id="dock">
+      <div class="rm-say" id="jsay">
+        <p class="rm-k jcore-s jhud-mid" role="status">Standing by</p>
+        <p class="rm-line" id="jline">Ask me anything.</p><script>(function(){var h=new Date().getHours();document.getElementById("jline").textContent=h>=4&&h<12?"Good morning.":h>=12&&h<18?"Good afternoon.":"Good evening."})()</script>
+        <p class="rm-sub jcore-b jhud-bt"></p>
       </div>
-      <article class="card ans" id="ans" hidden>
-        <p class="how" id="ahow"></p>
-        <p class="q" id="aq"></p>
-        <details class="trail" id="trail" hidden><summary id="tsum">What I am reading</summary><ol id="tlist"></ol></details>
-        <div id="viz" hidden></div>
-        <div class="a" id="aa"></div>
-        <div class="srcs" id="asrc" hidden></div>
-        <div class="links" id="alinks" hidden></div>
-        <div class="confirm" id="draft" hidden>
-          <b>Email draft: check it first</b>
-          <p>Only you save it. JARVIS never sends mail.</p>
-          <label class="sr" for="dto">To</label><input type="text" id="dto" inputmode="email" autocomplete="off" placeholder="To">
-          <label class="sr" for="dsub">Subject</label><input type="text" id="dsub" autocomplete="off" placeholder="Subject">
-          <label class="sr" for="dbody">Message</label><textarea id="dbody"></textarea>
-          <div class="row"><button class="btn pri" id="dsave" type="button">Save as Gmail draft</button><button class="btn" id="dcopy" type="button">Copy</button><button class="btn" id="dno" type="button">Discard</button></div>
-          <p id="dmsg" role="status"></p>
-        </div>
-        <div class="row">
-          <button class="btn" id="speak" type="button" hidden>Read aloud</button>
-          <button class="btn" id="deeper" type="button" hidden>Think deeper</button>
-          <button class="btn" id="send" type="button" hidden>Send to Claude Code</button>
-          <button class="btn" id="copy" type="button" hidden>Copy</button>
-        </div>
-        <div class="chips" id="follow" aria-label="Good next questions" hidden></div>
-        <div class="confirm" id="confirm" hidden>
-          <label for="ctext"><b>Request for Claude Code</b></label>
-          <p id="chow"></p>
-          <textarea id="ctext"></textarea>
-          <div class="row"><button class="btn pri" id="csend" type="button">Send to Claude Code</button><button class="btn" id="ccancel" type="button">Cancel</button></div>
-          <p id="cmsg" role="status"></p>
-        </div>
-      </article>
-      <form class="dock" id="f">
-        <div class="pics" id="pics"></div>
-        <div class="pill">
-          <button class="btn icon" id="photo" type="button" aria-label="Add photos" hidden><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.6"/><path d="M8 6l1.6-2.5h4.8L16 6"/></svg></button>
-          <label class="sr" for="q">Your question</label>
-          <textarea id="q" name="q" rows="1" enterkeyhint="send" placeholder="Ask anything"></textarea>
-          <button class="btn icon" id="mic" type="button" aria-label="Ask by voice" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
-          <button class="btn icon" id="stop" type="button" aria-label="Stop" hidden><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button>
-          <button class="btn pri icon" id="ask" type="submit" aria-label="Ask"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-        </div>
-        <input class="sr" id="file" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
-        <div class="row">
-          <label class="seg"><input type="checkbox" id="hard"> Think hard</label>
-          <label class="seg" id="webl" hidden><input type="checkbox" id="web" checked> Web</label>
-          <button class="btn" id="newt" type="button" hidden>New topic</button>
-        </div>
+      <div class="rm-say jcap" id="jcap" hidden></div>
+      <div class="rm-first" id="first" hidden></div>
+      <div class="f-tray" id="tray" aria-label="Photos for this question" hidden></div>
+      <p class="f-note" id="note" role="status" hidden></p>
+      <form class="ask" id="ask" role="search">
+        <label class="sr-only" for="q">Ask JARVIS</label>
+        <input id="q" type="text" placeholder="Ask Jarvis" autocomplete="off" enterkeyhint="send">
+        <button class="mic" type="button" id="cam" aria-label="Add a photo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500h3l1.600-2.500h6.800L17 8.500h3v10.500H4z"/><circle cx="12" cy="13.300" r="3.200"/></svg></button>
+        <button class="mic" type="button" id="mic" aria-label="Talk to JARVIS" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       </form>
-        <div class="chips start" id="chips" aria-label="Quick questions">
-          <button type="button" data-q="Brief me: what happened and what is next?">Brief me</button>
-          <button type="button" data-q="What needs me today?">What needs me today?</button>
-          <button type="button" data-q="Why aren't the Rapids trading?">Why aren't the Rapids trading?</button>
-          <button type="button" data-q="How far is each account from its next goal, and what is the fastest safe path? Show it as a picture.">Path to each goal</button>
-          <button type="button" data-q="Plan my strategy week: what should we test next and why? Check the tested-and-rejected list first." data-hard="1">Plan my strategy week</button>
-        </div>
-
     </div>
+  </section>
+  <div class="f-stand" id="stand">
+    <article class="fa" id="ans" aria-live="polite" data-empty="1"></article>
+    <button class="f-x" type="button" id="ansX" aria-label="Close this answer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
-</section>
-
-<section class="band now" aria-labelledby="nh">
-  <div class="wrap">
-    <h2 id="nh">Your Olympus at the last copy</h2>
-    <p class="stale" id="stale" hidden>This snapshot is more than 12 hours old. <button class="btn" id="refresh" type="button">Ask Claude Code to refresh it</button></p>
-    <div class="grid">
-      <div class="card">
-        <div class="bot" id="bot"><b id="botl">Waiting for data</b><span id="bots"></span></div>
-        <p class="head" id="head"></p>
-        <div class="tw" id="accw" hidden><table class="stack"><thead><tr><th>Account</th><th class="n">Balance</th><th class="n">Room</th><th class="n">Next goal</th></tr></thead><tbody id="acc"></tbody></table></div>
-      </div>
-      <div class="card">
-        <div id="evw" hidden><h3>Coming up</h3><ol class="ev" id="ev"></ol></div>
-        <p class="dec" id="dec"></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band" aria-labelledby="ph">
-  <div class="wrap">
-    <h2 id="ph">Voice, apps and memory</h2>
-    <div class="two">
-      <div class="card">
-        <h3>Voice</h3>
-        <div id="voicew" hidden>
-          <div class="row"><label class="seg"><input type="checkbox" id="auto"> Read every answer aloud</label><span id="sound" hidden></span></div>
-          <div class="row"><label class="sr" for="voice">Voice</label><select id="voice"><option value="">My Claude voice</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select>
-          <label class="sr" for="rate">Speed</label><select id="rate"><option value="0.9">Slower</option><option value="1" selected>Normal speed</option><option value="1.15">Faster</option><option value="1.3">Fastest</option></select></div>
-        </div>
-        <p class="hint" id="voiceno">Reading aloud is not available in this view.</p>
-        <p class="hint" id="micno">To talk here, use the microphone on your keyboard.</p>
-        <div id="appsw" hidden>
-          <h3 style="margin-top:18px">Your apps</h3>
-          <p class="hint">Off until you allow them. Read only when your question is about them, by Claude on your plan. Never saved, never in a web search.</p>
-          <ul class="rows" id="apps"></ul>
-        </div>
-      </div>
-      <div class="card">
-        <h3>What I remember</h3>
-        <p class="hint" id="memhint">Say "remember that ..." and it stays here, private to you. Nothing else is kept.</p>
-        <ul class="rows" id="mem"></ul>
-        <p class="hint" id="memmsg" role="status"></p>
-        <div class="row"><button class="btn" id="memall" type="button" hidden>Forget everything</button></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="histw" aria-labelledby="hh" hidden>
-  <div class="wrap">
-    <h2 id="hh">Asked on this device</h2>
-    <ol class="hist" id="hist"></ol>
-    <div class="row" style="margin-top:12px"><button class="btn" id="forget" type="button">Forget this list</button></div>
-  </div>
-</section>
-
-<footer class="band foot">
-  <div class="wrap">
-    <p>JARVIS reads a dated copy of your dashboards and docs, never live numbers. It never trades, arms a bot, changes sizing or spends money: those stay yours.</p>
-    <p>Answers use your own Claude plan. Requests sent to Claude Code are fixes only until you say yes in chat.</p>
-  </div>
-</footer>
-<script>window.JARVIS_DEEP_CFG = /*CFG*/{}/*END CFG*/;</script>
-<!--BUNDLE-->
+</main>
+<div id="sound" class="f-sound" hidden></div>
+<input type="file" id="file" accept="image/*" multiple hidden tabindex="-1" aria-hidden="true">
+<script>window.JARVIS_DEEP_CFG = /*CFG*/{}/*END CFG*/; window.JSTILL = "/*STILL*/";
+(function () { var p = document.getElementById("pre"), i = new Image(); i.alt = ""; i.src = window.JSTILL; p.append(i); })();   // the first picture: the reactor itself, painted once, there before any program runs</script>
+<script type="module">/*APP*/</script>
+</body>
+</html>

@@ -1021,7 +1021,9 @@ window.DESK_DATA={"record":{"ema":{},"sr":{},"macd":{}},"line":{}};
 
   /** a replay clock: KIT.player({ id, T, speed, on(T, player) }) -> { T, id, playing, play(), pause(), seek(T), speed } . speed = market seconds per real second */
   function player(o) {
-    const D = () => day(p.id); let last = 0, raf = 0; const p = { id: o.id, T: o.T, speed: o.speed || 60, playing: false, dirty: true, play() { if (p.T >= D().t1 - 1) p.T = D().open; p.playing = true; last = 0; }, pause() { p.playing = false; }, seek(t) { p.T = Math.max(D().t0 + 600, Math.min(D().t1, t)); p.dirty = true; }, go(id, t) { p.id = id; p.seek(t); }, stop() { cancelAnimationFrame(raf); } };
+    const D = () => day(p.id); let last = 0, raf = 0; const p = { id: o.id, T: o.T, speed: o.speed || 60, playing: false, dirty: true, play() { if (p.T >= D().t1 - 1) p.T = D().open; p.playing = true; last = 0; }, pause() { p.playing = false; }, seek(t) { p.T = Math.max(D().t0 + 600, Math.min(D().t1, t)); p.dirty = true; }, go(id, t) { p.id = id; p.seek(t); }, stop() { ended = true; cancelAnimationFrame(raf); } }; let ended = false;
+    /* another tab in front: the clock sleeps, and goes on where it was when he comes back */
+    document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); last = 0; if (!document.hidden && !ended) raf = requestAnimationFrame(step); });
     const step = (now) => { raf = requestAnimationFrame(step); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; if (p.playing) { p.T = Math.min(D().t1, p.T + dt * p.speed); if (p.T >= D().t1) p.playing = false; } o.on(p.T, dt, p, now); };
     raf = requestAnimationFrame(step); return p;
   }

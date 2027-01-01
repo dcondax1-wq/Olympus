@@ -19,6 +19,7 @@ def steps_of(r): return [s["say"].rstrip(".") for s in r["steps"]]
 def protocol_make(ctx, name, what, replace=False):
     name = plain(name); old = saved(name)
     if not name: raise Refused("How should it be called?", "which", slot="name", want="text")
+    if re.fullmatch(r"(?:yes|yeah|yep|yup|no|nope|nah|ok|okay|sure|go ahead|do it|send it|never ?mind|not now|later|thanks|thank you)(?: (?:please|sir|jarvis))?", name, re.I): raise Refused(f"\"{name}\" is how you answer me. Give it another name.", "which", slot="name", want="text", args={"what": what})          # else every "no" of his would do it (GUARD, 2027-01-01)
     if h := tools.match(name, True): raise Refused(f"\"{name}\" is a command already ({tools.TOOLS[h[0]]['say'][0].lower()}{tools.TOOLS[h[0]]['say'][1:]}). Give it another name.", "which", slot="name", want="text", args={"what": what})
     S = steps_for(ctx, spoken(what))
     if old and not replace: raise Refused(f"There is a {old['title']} already, with {n_(len(old['steps']), 'step')}: {'; '.join(steps_of(old))}. Replace it? The old one stays in its history.", "which", slot="name", want="text", yes={"replace": True}, args={"what": what})

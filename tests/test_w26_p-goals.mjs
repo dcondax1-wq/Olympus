@@ -65,7 +65,7 @@ T('target: $ and counts are read, rhythms and years are not', eq(K.readTarget('S
 
 /* ------------------------------------------------------------------ the page */
 if (!process.argv.includes('--core')) {
-  const { chromium } = createRequire('/opt/')('playwright'), TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+  const { chromium } = createRequire(import.meta.url)('./_still.cjs'), TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
   const srv = http.createServer((q, r) => { const f = path.join(WEB, path.normalize(q.url.split('?')[0])); if (!f.startsWith(WEB) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(r); });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = `http://127.0.0.1:${srv.address().port}`, br = await chromium.launch();
   const c = await br.newContext({ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', timezoneId: 'America/New_York' }), p = await c.newPage(), errs = [];
