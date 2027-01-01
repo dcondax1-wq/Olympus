@@ -22,16 +22,15 @@ The pretend AI says one plain sentence, so here only the road is judged: right =
 |---|---|---|---|---|---|---|
 | world | 300 | **90%** | 183 | 88 | 8 | 21 |
 | everyday | 100 | **63%** | 42 | 21 | 20 | 17 |
-| commands | 100 | **26%** | 2 | 24 | 22 | 52 |
-| all | 500 | **72%** | 227 | 133 | 50 | 90 |
+| commands | 100 | **28%** | 2 | 26 | 22 | 50 |
+| all | 500 | **72%** | 227 | 135 | 50 | 88 |
 
 What goes wrong **only with a key** (all BRAIN):
 1. **"That looks private, so I kept it here": 29 of 500 lines, and not one of them held a secret.** Jokes, games, riddles, sums, a word of comfort, a message to a friend. This is why he feels dull with the key in.
 2. **Orders go to an AI that has no hands.** "Open <app>", the way somewhere, a panel, a counter, hang up: 19 lines reach the AI, and the tools it is offered are reading his pages and a calculator. Without a key the same order at least makes a link. Exact orders first, `JHANDS` in the request.
 3. **An old ear still speaks before the AI**: a tired line gets a market table, good news about work gets "Claude has nothing from you", a history date gets a sales line about discounts.
-4. **"The AI used a number I could not check, so I left its answer out"** on a question that has nothing to do with his numbers. Any world answer with a figure in it can die like this.
-5. **Two lists.** What the AI road puts on a list, the phone does not find a moment later: "your list is empty".
-6. Two answers in a row within a minute, and "my AI keys need a rest" comes up: say it once, answer from WEB meanwhile.
+4. **"The AI used a number I could not check, so I left its answer out"** on an opinion question that has nothing to do with his numbers (1 of 228 here). The check for invented numbers belongs to his own money only.
+5. About fifteen questions in a minute and "my AI keys need a short rest" is the whole answer (2 of 300): say it once, and answer from WEB meanwhile.
 
 ## The ten that hurt most
 1. **"Tap it", and there is nothing to tap.** "Open <app>", "play <music>", "call <number>", "the way to <place>": the link is made, but it is hidden in the short view. Apps do not even show "More", so he cannot reach it at all. Every CALLS and PHONE answer will die here. (SCREEN: `.jacts` has to be visible at rest whenever the answer has a link or a button. PHONE: open it at once, his sentence was the yes.)
@@ -42,7 +41,7 @@ What goes wrong **only with a key** (all BRAIN):
 6. **"Call <gamer name>" looks for a phone number**, then offers a reminder to call. Discord, last call, hang up, a shop nearby: not known. (CALLS)
 7. **"Add a ..." becomes a task or a shopping item**, or is not understood. None of the made things exist yet; "call me <name>" is the only one that works. (MAKE)
 8. **"Open <page>" describes the page and waits for another tap**, or explains where the button is. (DASH)
-9. **The same card again and again.** Five different questions about him, one identical answer. Of 20 lines said twice in one sitting, 7 got the very same words. (WIT)
+9. **The same card again and again.** Seven different questions about him, one identical answer. Of 20 lines said twice in one sitting, 7 got the very same words. (WIT)
 10. **The open encyclopedia page is right, the sentence is not.** Asked for one fact, he reads the sentence that shares the most words, often about another person, year or thing. Or "no clear answer, the closest page is ...", and the closest page has it in its first line. (WEB)
 
 ## By team (lines not right; kinds, how many)
