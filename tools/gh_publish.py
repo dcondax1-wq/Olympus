@@ -215,6 +215,8 @@ def main(argv=None):
             shutil.copy2(full, dst)
     from tools import motion_tag           # owner 2027-01-01 "Move every page": a page a builder wrote again gets the motion script back
     motion_tag.main(["--apply", out])
+    from tools import alive_tag            # and the page that stood still by itself gets its quiet scene back (renaissance/alive.js)
+    alive_tag.main(["--apply", out])
     changed = 0
     for name in ("home.json", "data.json"):
         p = os.path.join(out, name)
