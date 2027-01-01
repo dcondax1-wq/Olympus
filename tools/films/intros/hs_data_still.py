@@ -18,7 +18,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=WEB))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as pw:
-    b = pw.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]); c = b.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=3, reduced_motion="reduce"); p = c.new_page()
+    b = pw.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]); c = b.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=3, reduced_motion="reduce"); c.add_init_script("localStorage.setItem('oly.motion', 'still')"); p = c.new_page()
     p.goto(f"http://127.0.0.1:{srv.server_port}/renaissance/data.html?intro=0&oly-tier=off"); p.wait_for_function("window.DATAPAGE && DATAPAGE.field() && DATAPAGE.field().gl"); p.wait_for_timeout(800)
     url = p.evaluate("""async () => { const { field } = await import('./data-field.js?v=3'), d = await (await fetch('../nq/threads.json')).json(), box = document.createElement('div'), cv = document.createElement('canvas'), v = document.getElementById('dtView').getBoundingClientRect();
       box.style.cssText = `position:fixed;left:0;top:0;width:${v.width}px;height:${v.height}px`; box.append(cv); document.body.append(box); const F = await field(cv, d, { base: () => document.getElementById('dtSay').offsetTop - 6, still: true }); F.redraw(); return cv.toDataURL('image/png'); }""")

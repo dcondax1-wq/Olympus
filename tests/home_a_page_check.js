@@ -1,5 +1,5 @@
 /* the browser half of tests/test_home_a.py: node tests/home_a_page_check.js <site folder>. One JSON line per check: [name, ok, info] */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.resolve(process.argv[2] || 'tools/web_public'), IDS = ['trading', 'chart', 'data', 'jarvis', 'obsidian', 'planner', 'money', 'agency', 'personal'];
 const say = (n, ok, info) => console.log(JSON.stringify([n, !!ok, info === undefined ? '' : info]));
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', svg: 'image/svg+xml', mp4: 'video/mp4', woff2: 'font/woff2' };

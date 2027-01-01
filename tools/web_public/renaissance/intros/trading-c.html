@@ -8,6 +8,7 @@
 <title>Trading intro · Five bots wake</title>
 <!-- perf (12-18): the bars are fetched from here, at once (the kit picks the same request up: trading-kit.js getJSON), and every module the
      film needs is fetched in parallel (modulepreload) instead of one level after another; names.js no longer holds the parser -->
+<script src="../../renaissance/motion.js?v=2"></script>
 <script>window.__introGet = {}; try { window.__introGet['nq/dataroom.json'] = fetch('../../nq/dataroom.json?m=' + Math.floor(Date.now() / 300000)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); } catch (e) { /* the kit fetches it */ }</script>
 <link rel="modulepreload" href="../../jarvis/three.module.min.js" fetchpriority="high">
 <link rel="modulepreload" href="trading-kit.js?v=14">

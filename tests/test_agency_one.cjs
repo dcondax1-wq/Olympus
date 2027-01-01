@@ -1,7 +1,7 @@
 /* The Agency tab in a real browser (renaissance/agency.html). node tests/test_agency_one.cjs   (about 1 minute; no network: the weather is
  * a made-up answer, every other outside address is refused). Run by tests/test_agency_one.py. Shop names here are made up. */
 const http = require('http'), fs = require('fs'), path = require('path');
-const { chromium } = require('playwright');
+const { chromium } = require('./_still.cjs');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), CFG = JSON.parse(fs.readFileSync(path.join(WEB, 'renaissance/agency_one.json')));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.mp4': 'video/mp4', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/json' };
 const BOT = { v: 1, kind: 'agency-bot', made: '2026-12-28T03:15:21Z', money: { collected: 0, mrr: 0, clients: 0 }, goal_month: 5000, top: [], queue: [['Placeholder Roofing', 'Roofing', 'none'], ['Example Roofing, Siding and Gutter Services', 'roofing', 'down'], ['Not This Furnace', 'HVAC', 'none'], ['Demo Exteriors', 'Roofing', 'weak'], ['Test Roof Co', 'roofer', 'none']].map(([name, trade, site], i) => ({ id: 't' + i, name, town: 'Frederick', trade, site, score: 100 - i })) };
