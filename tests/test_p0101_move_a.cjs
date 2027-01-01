@@ -11,7 +11,7 @@ const PAGES = {
   trading: { hero: '.hs-hero', least: 0.8, words: '.hs-say, .hs-top, .tr-ax, .hs-next .tx, #alive h2' },
   planner: { hero: '.hs-hero', least: 0.4, words: '.dw-say, .wc-head, .wc-dnav, .dw-days' },
   agency: { hero: '.hs-hero, .ag-hero, main section', least: 0.4, words: 'h1, h2' },
-  livechart: { hero: '#gl', least: 0.05, words: '#head, #when, #said, #atlas' },
+  livechart: { hero: '#gl', least: 0.5, words: '#head, #when, #said, #atlas' },
 };
 const ONLY = process.argv.slice(2).filter((a) => PAGES[a]), RUN = Object.keys(PAGES).filter((k) => !ONLY.length || ONLY.includes(k));
 (async () => {
@@ -23,7 +23,7 @@ const ONLY = process.argv.slice(2).filter((a) => PAGES[a]), RUN = Object.keys(PA
   const VIEW = { phone: { viewport: { width: 402, height: 874 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, wide: { viewport: { width: 1280, height: 800 } } };
   async function look(name, view, scheme, still) {
     const P = PAGES[name], x = await b.newContext({ ...VIEW[view], reducedMotion: 'reduce', serviceWorkers: 'block', timezoneId: 'America/New_York' }); await x.route(/^(?!http:\/\/127\.0\.0\.1)/, (r) => r.abort());
-    await x.addInitScript(([s, t]) => { try { if (s) localStorage.setItem('oly.motion', 'still'); localStorage.setItem('ren.theme', t); } catch (e) { /* none */ }
+    await x.addInitScript(([s, t]) => { try { if (s) localStorage.setItem('oly.motion', 'still'); localStorage.setItem('ren.theme', t); localStorage.setItem('olympus.desk.hint', '1'); /* the chart's first-visit hint leaves by itself: that is not life */ } catch (e) { /* none */ }
       const R = window.requestAnimationFrame.bind(window); window.__raf = 0; window.requestAnimationFrame = (f) => R((n) => { window.__raf++; f(n); }); }, [still, scheme]);
     const p = await x.newPage(), err = []; p.on('pageerror', (e) => err.push(String(e).slice(0, 200)));
     await p.goto(`${U}${name}.html?intro=0`, { waitUntil: 'load' }); await p.waitForTimeout(5200);
