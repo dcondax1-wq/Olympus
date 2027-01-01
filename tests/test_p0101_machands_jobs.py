@@ -117,6 +117,16 @@ class Small(Base):
         for s, w in (("open spotify", "Spotify"), ("launch chrome", "Google Chrome"), ("open discord", "Discord"), ("switch to notes", "Notes"), ("open the notes app", "Notes")): self.assertEqual("mac_app", self.did(s), s); self.ok(self.say(s)); self.assertEqual(w, self.mac.opened[-1][1])
         for s in ("open my tasks", "show me my notes", "show me my calendar"): self.assertNotEqual("mac_app", self.did(s), s)          # his own pages of that name come first
         self.ok(self.say("open youtube")); self.assertIn("youtube.com", self.mac.opened[-1][0]); self.ok(self.say("turn on dark mode on my mac"), "dark"); self.assertEqual(("dark", True), self.mac.kept[-1])
+    def test_no_plan_of_an_ai(self):
+        from core import planner
+        for n, t in tools.TOOLS.items():
+            if n.startswith("mac_") and t["level"] != "read" and "core.tools_mac" in t["fn"].__module__ and t["fn"].__module__ not in ("core.tools_mac", "core.tools_macjobs", "core.tools_macvoice"): self.assertIn(n, planner.NEVER)
+    def test_several_at_once(self):
+        store.meta("discord.press", "me"); self.assertEqual({"parts": ["call Sam on discord", "pause the music", "take a screenshot"]}, tools.match("call Sam on discord, pause the music and take a screenshot")[1])
+        self.ok(self.say("take a screenshot and put it in downloads"), "Downloads"); self.ok(self.say("volume 30 and take a screenshot"), "30")
+        r = self.say("call Nova_7 and K1 TRX9 on discord and take a screenshot"); self.assertFalse(r["ok"]); self.assertIn("One call at a time", r["say"]); self.assertIn("take a screenshot", r["say"])          # the first one that stops ends it, and he hears what is left
+        for s in ("find the lease and open it", "call Nova_7 on discord and buy 2 nq", "open spotify and remind me to call Maya", "text mom I'm late and take care"): self.assertNotEqual("mac_then", self.did(s), s)
+        self.assertEqual("denied", tools.call("mac_then", {"parts": ["volume 30", "take a screenshot"]}, "jarvis", mission="m1")["kind"]); self.assertFalse(tools.call("mac_then", {"parts": ["volume 30", "buy 2 nq"]}, "jarvis")["ok"])
     def test_the_other_computer(self):
         for s in ("discord call Nova_7 on my pc", "video call mom on my pc", "call mom on my pc", "open spotify on my pc", "switch to notes on the pc"): self.assertFalse(str(self.did(s)).startswith("mac_"), s)
         self.assertEqual("mac_reach", self.did("text mom saying the file is on my pc"))
