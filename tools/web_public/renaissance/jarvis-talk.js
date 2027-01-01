@@ -120,7 +120,7 @@ const fewer = () => { const f = document.documentElement.dataset.few === '1', u 
 const WORD = { opening: 'One moment', paused: 'Paused', type: 'Type to me', listening: 'Listening', hearing: 'I hear you', thinking: 'Thinking', speaking: 'Speaking' };
 let allow = false, kind = '', turns = null, turnsP = null, earOn = false, doing = '', follow = 0, talk = null, loading = null, now = 'off', shown = false, frame = null, notesOpen = false, back = 0, go = 0, answered = false, resting = false, reading = false;
 
-const load = () => (loading = loading || import('../jarvis/live/talk.js?v=9').then((m) => { talk = m.createTalk({ key, on, show, open: openPage, read, pages: () => PAGES, card: (t) => (heap ? heap.hear(t) : '') }); talk.m = m; return talk; }, () => { loading = null; return null; }));
+const load = () => (loading = loading || import('../jarvis/live/talk.js?v=10').then((m) => { talk = m.createTalk({ key, on, show, open: openPage, read, pages: () => PAGES, card: (t) => (heap ? heap.hear(t) : '') }); talk.m = m; return talk; }, () => { loading = null; return null; }));
 const PAGES = [['Trading', 'trading.html', 'summit nq'], ['Planner', 'planner.html', 'week calendar tasks'], ['Accounts', 'accounts.html', 'evals mffu balance'], ['Money', 'money.html', 'bills'], ['Home', 'index.html', 'start']].map(([name, h, also]) => ({ name, also, href: new URL(h, location.href).href }));
 /* the line of the two voices: it is drawn from the real loudness ('jarvis:level') and from nothing else. What is heard now leaves the middle to both sides; nobody speaks = a straight line, and nothing is drawn any more */
 const wave = (() => {
@@ -301,7 +301,7 @@ const rows = $('setBox') && $('setBox').querySelector('.brow'); if (rows) { cons
 const mine = () => now !== 'off' || (!!key() && Date.now() > back);
 /* ---- the talk without the live voice: turn by turn, his own voice, no tap in between */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition, groq = () => { const s = saved(); return s.on !== false && s.keys && typeof s.keys.groq === 'string' ? s.keys.groq.trim() : ''; };
-const warmTurns = () => (turnsP = turnsP || import('../jarvis/live/turns.js?v=2').then((m) => { turns = m.createTurns({ on: turnOn, act, keys: () => ({ groq: groq(), gemini: key() }), first: aside, turn: askPage }); turns.m = m; return turns; }, () => { turnsP = null; return null; }));
+const warmTurns = () => (turnsP = turnsP || import('../jarvis/live/turns.js?v=3').then((m) => { turns = m.createTurns({ on: turnOn, act, keys: () => ({ groq: groq(), gemini: key() }), first: aside, turn: askPage }); turns.m = m; return turns; }, () => { turnsP = null; return null; }));
 /** his question goes the page's own way; a card of one short line (data-plain) would only repeat what JARVIS says: then the words stand in the frame alone */
 let spoken = [], whole = '';
 async function askPage(t) { spoken = []; whole = ''; R.removeAttribute('data-jd'); const r = (await window.JPAGE.turn(t)) || {}; if (!r.quiet && !r.private) { whole = r.say || r.text || ''; if (whole) R.dataset.jd = '1'; } return r; }

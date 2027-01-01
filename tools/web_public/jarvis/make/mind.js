@@ -6,7 +6,7 @@
 //   write -> { ok: true, make: [thing], change: [{ id, set }], command, look, say, by, left }      left = what was refused, as plain lines      look = only the fields he wants changed
 //         |  { ok: false, why, order?: true, need?: 'key' }                                        order: true = too big for a panel, or not his page: order.js writes it down for Claude
 // Tests: node tests/test_p0101_make_mind.mjs
-import { PROVIDERS, MODELS, ORDER, readRefusal } from '../agent.js?v=18';
+import { PROVIDERS, MODELS, ORDER, readRefusal } from '../agent.js?v=19';
 import { HANDS } from './order.js';
 import { dark, urgent } from '../plain.js?v=7';
 import { KINDS, FEEDS, COLOURS, COINS, MAX, HIS, check, checkCommand, checkLook, line, isObj } from './spec.js';
