@@ -23,6 +23,7 @@
 //   look    = { colour, name }                    colour of JARVIS himself; name = what stands at the top of the screen
 // Tests: node tests/test_p0101_make_spec.mjs
 import { orderIn } from '../safety.js';
+import { dark, urgent } from '../plain.js?v=4';
 export const KINDS = ['counter', 'list', 'note', 'timer', 'countdown', 'clock', 'chart', 'link', 'feed', 'ask', 'calc', 'pick', 'steps', 'page'];
 export const FEEDS = ['weather', 'coin', 'rate', 'news', 'stories'];
 export const COLOURS = { violet: '#a855f7', blue: '#3b82f6', ice: '#38d4f0', teal: '#2dd4bf', green: '#4ade80', lime: '#a3e635', orange: '#fb8c3c', red: '#ff4d6d', pink: '#f472b6', white: '#e8e6f0' };
@@ -42,9 +43,9 @@ export const uid = (p = 'm') => p + Date.now().toString(36) + Math.random().toSt
 /** an address a made button may open, cleaned; '' = not allowed */
 export function href(x) {
   const s = (x == null ? '' : String(x)).trim(); if (!s || s.length > 600 || /[\u0000-\u0020<>"'`\\]/.test(s) || PAY.test(s)) return '';
-  if (/^https:\/\//i.test(s)) { try { const u = new URL(s); return u.username || u.password ? '' : u.href; } catch (e) { return ''; } }
+  if (/^https:\/\//i.test(s)) { try { const u = new URL(s); return u.username || u.password || /^(?:localhost|.*\.(?:local|internal|lan|home)|\[.*\]|\d+(?:\.\d+){3})$/i.test(u.hostname) ? '' : u.href; } catch (e) { return ''; } }
   if (APP.test(s)) return s;
-  return /^(?:\.\.?\/)*(?!api\b)(?:[\w-]+\/)*(?:[\w-]+\.html|[\w-]+\/)(?:\?[\w=&%.+-]*)?(?:#[\w-]*)?$/.test(s) && !/(?:^|\/)api\//.test(s) ? s : '';          // one of our own pages, never an address of the engine
+  return /^(?:\.\.?\/)*(?!api\b)(?:[\w-]+\/)*(?:[\w-]+\.html|[\w-]+\/)(?:\?[\w=&%.+-]*)?(?:#[\w-]*)?$/.test(s) && !/(?:^|\/)api\//.test(s) && !/[?&](?:q|ask|say|run|do)=/i.test(s) ? s : '';          // one of our own pages, never an address of the engine
 }
 const list = (x, n) => (Array.isArray(x) ? x.slice(0, n) : []);
 const bad = (why) => ({ ok: false, why });
@@ -88,7 +89,7 @@ export function check(t, was) {
 }
 export const plainWhen = (s) => line(s, 60).toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 export function checkCommand(c) {
-  if (!isObj(c)) return bad('I could not read that one.'); const when = plainWhen(c.when), s = steps(c.steps); if (when.length < 2) return bad('What do you want to say for it?'); if (trades([...s, when])) return bad(HIS); if (!s.length) return bad('What should I do when you say it?');
+  if (!isObj(c)) return bad('I could not read that one.'); const when = plainWhen(c.when), s = steps(c.steps); if (when.length < 2) return bad('What do you want to say for it?'); if (dark(when) || urgent(when)) return bad('Those words are for an emergency: they always bring the 911 button.'); if (trades([...s, when])) return bad(HIS); if (!s.length) return bad('What should I do when you say it?');
   if (s.some((x) => plainWhen(x) === when)) return bad('That one would call itself. Give it another name.');
   return { ok: true, command: { id: /^c[a-z0-9]{4,20}$/.test(c.id || '') ? c.id : uid('c'), when, steps: s, on: c.on !== false, at: num(c.at, Date.now(), 0, 1e14) } };
 }
