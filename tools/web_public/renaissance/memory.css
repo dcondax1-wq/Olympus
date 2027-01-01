@@ -109,3 +109,14 @@ html[data-scheme="light"] .mm-dlg { background: #FFF; }
 .mm-find input { text-overflow: ellipsis; } .mm-find input::placeholder { text-overflow: ellipsis; }
 @media (min-width: 1021px) { .mm-lead:has(> .mm-about:not([hidden])) { position: static; } .mm-lead .mm-about { padding-top: 40px; } }
 .mm-taught{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}.mm-taught span{min-width:0;overflow-wrap:anywhere}.mm-taught .hs-btn{flex:none;min-height:44px}
+/* what an AI may read, learning on or off, one line between us (0101p) */
+.mm-lv { display: grid; gap: 8px; padding: 4px 0 16px; }
+.mm-lo { position: relative; display: block; width: 100%; min-height: 64px; padding: 12px 16px 12px 52px; border: 1px solid var(--hs-line); border-radius: 18px; background: transparent; color: var(--hs-ink); text-align: left; }
+.mm-lo::before { content: ""; position: absolute; left: 16px; top: 15px; width: 20px; height: 20px; box-sizing: border-box; border: 2px solid var(--hs-ink3); border-radius: 50%; }
+.mm-lo[aria-checked="true"] { border-color: var(--hs-acc); background: var(--hs-fill); } .mm-lo[aria-checked="true"]::before { border: 6px solid var(--hs-acc); }
+.mm-lo b { display: block; font: 600 17px/1.3 var(--hs-font); } .mm-lo small { display: block; margin-top: 2px; font: 400 17px/1.35 var(--hs-font); color: var(--hs-ink2); text-wrap: pretty; }
+.mm-gh { margin: 20px 0 4px; font: 600 17px/1.3 var(--hs-font); color: var(--hs-ink); } .mm-hr > span { min-width: 0; overflow-wrap: anywhere; } #mmGo { padding-bottom: 16px; }
+.mm-between { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 16px; font: 400 17px/1.35 var(--hs-font); color: var(--hs-ink); cursor: pointer; }
+.mm-between input { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 44px; height: 44px; margin: 0 -10px; background: none; border: 0; cursor: pointer; }
+.mm-between input::before { content: ""; position: absolute; inset: 10px; box-sizing: border-box; border: 2px solid var(--hs-ink3); border-radius: 7px; } .mm-between input:checked::before { border-color: var(--hs-acc); background: var(--hs-acc); }
+.mm-between input:checked::after { content: ""; position: absolute; left: 19px; top: 14px; width: 6px; height: 11px; box-sizing: border-box; border: solid var(--hs-on-acc, #0A0A0A); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); } .mm-between input:focus-visible { outline: 2px solid var(--hs-acc); outline-offset: -4px; border-radius: 12px; }

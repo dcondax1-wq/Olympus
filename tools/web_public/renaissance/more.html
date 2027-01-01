@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="light-homes.css?v=1">
 <script>/* October 7: its rules come last and before the first picture, so nothing of December flashes by */
 (function(){var o=document.documentElement.dataset.oct;if(!o)return;document.write('<link rel="stylesheet" href="jarvis-october.css?v=3">'+(o==="p"?'<link rel="stylesheet" href="jarvis-october-phone.css?v=2">':""))})();</script>
+<link rel="stylesheet" href="../jarvis/rich/rich.css?v=1"><link rel="stylesheet" href="jarvis-rich.css?v=1"><!-- the answer on the glass: nothing of it at rest -->
 </head>
 <body class="t-room">
 <script src="intro.js?v=6" data-intro="intros/film.html?f=jarvis" data-intro-id="jarvis"></script><!-- the tab's film (owner 2026-12-25 "I love those new dashboard intros replace all of those"): full screen once per app open; player: intros/film.html -->
@@ -188,7 +189,7 @@
 <script type="module" src="../jarvis/answers.js?v=26"></script>
 <script src="hs.js?v=2"></script>
 <script src="jarvis-reactor.js?v=16" defer></script><!-- the engine: window.ROOM -->
-<script type="module" src="jarvis-few.js?v=4"></script><!-- one line on the screen, he says the rest (12-31) --><script type="module" src="jarvis-ask.js?v=6"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
+<script type="module" src="jarvis-rich.js?v=1"></script><!-- the answer itself: streaming words, tables, code, maths, drawings, sources (01-01) --><script type="module" src="jarvis-few.js?v=4"></script><!-- one line on the screen, he says the rest (12-31) --><script type="module" src="jarvis-ask.js?v=6"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
 <script type="module">if(document.documentElement.dataset.oct)import("./jarvis-october.js?v=2")</script><script type="module" src="jarvis-home.js?v=27"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
@@ -222,7 +223,8 @@
   }
   function old(q, kind) { var a = kind && answer(kind); put(a || "I cannot answer that one offline. Ask about your trades, accounts, money or this week."); return a; }
   /* the answer card (12-25): the answer in one line, the detail under it; the text is the same, only set in two sizes */
-  function put(text) {
+  function put(text, md, live) {
+    if (window.JRICH && window.JRICH.put(text, md, live)) return;   /* words that stream in, headings, tables, code, drawings (jarvis-rich.js) */
     var a = $("ansa"), t = String(text || ""), i = t.indexOf("\n"), k = -1, m, rx = /[.!?](?=\s+[A-Z0-9$+])/g;
     if (i < 0 || i > 110) { while ((m = rx.exec(t)) && m.index < 24) { /* a very short first sentence takes the next one with it */ } k = m ? m.index + 1 : -1; if (k > 0 && (i < 0 || k < i)) i = k; }
     a.dataset.wait = t === "Thinking\u2026" ? "1" : "0"; a.textContent = "";   /* jarvis-home.js: no words yet = the whole room, words = one monitor and the words under it */
@@ -245,7 +247,7 @@
   /* a new answer lands: a short rise, at the top of the page, under the front monitor */
   function land() {
     box.dataset.busy = "0"; box.classList.remove("in"); void box.offsetWidth; box.classList.add("in");
-    if (scrollY > 40) { var calm = false; try { calm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* no word */ } scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); }   /* the words start where the front monitor ends (jarvis-home.js lay) */
+    if (scrollY > 40 && !(window.JRICH && window.JRICH.kind === "sheet")) { var calm = false; try { calm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* no word */ } scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); }   /* the words start where the front monitor ends (jarvis-home.js lay) */
   }
   /* night-jarvis 2026-12-13: the SAME answer engine as the full JARVIS (../jarvis/answers.js): the exact number + one-tap "Open <page>" links;
      unsure = the closest pages from Jarvis's search index. Without it (an old copy offline): the six answers above. */
@@ -336,12 +338,12 @@
     tell("ask", q); box.dataset.empty = "0"; $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null);
     if (!J && !E) { var a0 = old(q, kind || route(q)); if (a0) remember(q, a0); if (spoken && a0) say(a0); done(); return; }
     box.dataset.heard = spoken === true ? "1" : "0"; box.dataset.busy = "1"; put("Thinking…"); if (window.__jhud) window.__jhud.setState("thinking");
-    var X = window.JASK, op = X ? X.begin(q) : {}; op.voice = !!spoken && spoken !== 2; op.onWords = function (d) { if (my === seq && box.dataset.busy === "1" && d && d.text) put(d.text); };
+    var X = window.JASK, op = X ? X.begin(q) : {}; op.voice = !!spoken && spoken !== 2; op.onWords = function (d) { if (my === seq && box.dataset.busy === "1" && d && (d.text || d.md)) put(d.text || d.md, d.md, true); };
     var p = J ? (brief ? J.briefing() : J.ask(q, op)) : E.ask(q);
     p.then(function (r) {
       if (my !== seq) { if (turn) turn({ text: "" }); return; }
       var text = r && r.text ? r.text : "I could not answer that one.";
-      put(text);
+      if (!(window.JRICH && window.JRICH.end(r, text))) put(text);
       links(r && r.openRequest ? r.links.filter(function (l) { return l.href !== r.openRequest.href; }) : r && r.links); deep(q, r); from(r); fixit(r); if (X) X.reply(r, q); land(); tell("reply", { text: text, from: r && r.from });
       lastR = r || null;
       if (!(r && r.private)) remember(q, text);   /* his notes, Personal, Google: never kept in the list of earlier answers */
@@ -454,7 +456,7 @@
   setTimeout(ready, 6000);
   /* for jarvis-home.js (Brief me): the same voice, the same card, the same list of earlier answers */
   window.JPAGE = { turn: function (q) { return new Promise(function (ok) { show(q, null, false, false, ok); }); }, unhand: stop, speakOn: speakOn, prime: prime, hush: function () { seq++; hush(); stop(); }, show: show, say: say, early: function () { return early.splice(0); }, asked: function () { return window.JTALKS ? window.JTALKS.recent() : []; },
-    card: function (q, text, src, list, kept) { box.dataset.empty = "0"; box.dataset.busy = "0"; $("ansq").textContent = q; put(text); links(list); $("ansDeep").hidden = true; fixit(null); if (window.JASK) window.JASK.clear(); from({ from: src }); lastR = { from: src }; if (!kept) remember(q, text); box.dataset.n = String(+(box.dataset.n || 0) + 1); } };
+    card: function (q, text, src, list, kept) { box.dataset.empty = "0"; box.dataset.busy = "0"; $("ansq").textContent = q; if (!(window.JRICH && window.JRICH.card(text))) put(text); links(list); $("ansDeep").hidden = true; fixit(null); if (window.JASK) window.JASK.clear(); from({ from: src }); lastR = { from: src }; if (!kept) remember(q, text); box.dataset.n = String(+(box.dataset.n || 0) + 1); } };
   $("nb").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("bot"); });
   $("na").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("agency"); });
   $("nm").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });

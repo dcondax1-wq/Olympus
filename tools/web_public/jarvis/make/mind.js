@@ -62,7 +62,7 @@ const TAKEN = /^(?:yes|yeah|yep|no|nope|ok|okay|sure|stop|stop (?:it|that|everyt
 const FACE = /[\p{Extended_Pictographic}\u{1f1e6}-\u{1f1ff}\u{fe0f}\u{200d}]/gu, plain = (s, n) => line(typeof s === 'string' ? s.replace(FACE, '') : s, n);
 
 // ------------------------------------------------------------------ what leaves the phone
-const SECRET = /\b(?:pass ?(?:word|code)|pin|log ?in code|api key|secret(?: key)?)\b\s*(?:is|=|:|are)\s*\S+|\b(?:sk-[\w-]{8,}|gsk_\w{8,}|AIza[\w-]{10,}|gh[pousr]_\w{10,}|github_pat_\w+)|\b\d{3}-\d{2}-\d{4}\b|\b\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{1,7}\b/i;
+const SECRET = /\b(?:pass ?(?:word|code)|pin|log ?in code|api key|secret(?: key)?)\b\s*(?:is|=|:|are)\s*\S+|\b(?:sk-[\w-]{8,}|gsk_\w{8,}|AIza[\w-]{10,}|AQ\.[\w.-]{20,}|gh[pousr]_\w{10,}|github_pat_\w+)|\b\d{3}-\d{2}-\d{4}\b|\b\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{1,7}\b/i;
 /** his phone numbers and mail addresses stay here: the AI sees NUMBER1, MAIL1 */
 export function hide(text) {
   const nums = [], mails = []; let s = String(text || '').replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (m) => { mails.push(m); return `MAIL${mails.length}`; });

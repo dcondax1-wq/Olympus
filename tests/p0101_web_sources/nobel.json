@@ -1,0 +1,3 @@
+{
+"https://api.nobelprize.org/2.1/nobelPrizes?nobelPrizeYear=2019&nobelPrizeCategory=pea": {"nobelPrizes":[{"awardYear":"2019","laureates":[{"knownName":{"en":"Abiy Ahmed Ali"},"motivation":{"en":"for his efforts to achieve peace and international cooperation, and in particular for his decisive initiative to resolve the border conflict with neighbouring Eritrea"}}]}]}
+}

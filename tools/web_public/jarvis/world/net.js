@@ -1,7 +1,10 @@
 // WORLD: the one way out (2027-01-01). Only the hosts below, only a GET, only the thing he asked about, never his sentence when it holds something of his.
 //   N.json(url) -> JSON; throws Error('offline' | 'slow' | 'busy' | 'refused' | 'broken')        N.wiki(site, params)   N.sent = every address, for the tests
 // Terms (read 2026-12-31): Wikimedia (CC BY-SA text, CC0 data; waits when told to), api.frankfurter.dev (no key, no quota), api.tvmaze.com (CC BY-SA with a link).
-export const HOSTS = ['https://en.wikipedia.org', 'https://simple.wikipedia.org', 'https://www.wikidata.org', 'https://en.wikibooks.org', 'https://en.wikivoyage.org', 'https://api.frankfurter.dev', 'https://api.tvmaze.com', 'https://api.dictionaryapi.dev'];
+export const HOSTS = ['https://en.wikipedia.org', 'https://simple.wikipedia.org', 'https://www.wikidata.org', 'https://en.wikibooks.org', 'https://en.wikivoyage.org', 'https://api.frankfurter.dev', 'https://api.tvmaze.com', 'https://api.dictionaryapi.dev',
+  // the special services of ../web/sources (terms and limits stand at the top of each file there; the same list is HOSTS in ../web/sources/index.js, a test compares them)
+  'https://api.stackexchange.com', 'https://api.worldbank.org', 'https://openlibrary.org', 'https://ll.thespacedevs.com', 'https://api.wheretheiss.at', 'https://earthquake.usgs.gov', 'https://nagerholidays.com', 'https://en.wiktionary.org', 'https://hn.algolia.com',
+  'https://geocoding-api.open-meteo.com', 'https://air-quality-api.open-meteo.com', 'https://api.open-meteo.com', 'https://api.tidesandcurrents.noaa.gov', 'https://api.weather.gov', 'https://api.fda.gov', 'https://api.fiscaldata.treasury.gov', 'https://api.nobelprize.org'];
 const KEEP = 10 * 60e3, MOST = 60;
 export function createNet(o = {}) {
   const call = o.fetch || ((...a) => fetch(...a)), now = o.now || (() => Date.now()), wait = o.wait || ((ms) => new Promise((f) => setTimeout(f, ms))), kept = new Map(), sent = [];
