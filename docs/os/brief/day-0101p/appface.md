@@ -14,7 +14,7 @@ Branch `day-0101p-appface`. Everything was tested with a pretend Claude in Chrom
 ## Wire (lead)
 1. Merge this branch as it is: `face/build.py` finds `mind/`, `hands/` and `jarvis/hands.js` by itself. Checked on `day-0101p-all` of 13:47 with the newest APPBRAIN and APPHANDS: builds, privacy check clean.
 2. Two builds, as decided: the default never offers the install and has no permission list; `--computer` offers it, and with `--web-link` an answer that needs today's facts shows one door, "Ask the JARVIS that can search". Both seen in a browser.
-3. The old page test goes: `git rm tests/test_jarvis_deep_page.cjs` and `sed -i 's/test_jarvis_deep_page\.cjs/test_p0101_appface_page.cjs/' tests/test_jarvis_deep.py`.
+3. `tests/test_jarvis_deep.py` needs nothing (APPBRAIN fitted it, 50/50 with `--build`); it skips the old screen. The new screen on a built page: `node tests/test_p0101_appface_page.cjs OUT/page`.
 4. `docs/JARVIS_DEEP.md`, row "Look": "the October 7 screen of the site (`face/build.py`), WebGL in `face3d.js`; without WebGL the drawn reactor".
 5. `tests/test_p0101_apphands_page.cjs`, last check: it looks for the word `hands.around` in the page. The mind asks the hands itself (APPBRAIN's way), so that one check can go; its other 21 pass.
 6. `STATE.md`: "Claude-app JARVIS: new screen + voice on day-0101p-appface, waits for the lead's publish of two pages."
