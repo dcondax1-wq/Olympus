@@ -65,7 +65,7 @@ rim=mix(rim,rim*f*(1.25+.9*f),uInk);if(uBack>.5){o=vec4(vC*rim*open*(.30-.18*uIn
 float flow=.5+.5*sin(vP.x*5.-uT*.55+sin(vP.y*6.+uT*.3)*1.6+vP.z*4.);
 float g=(vL.x*.62+vL.y*.38)*11.,gw=max(fwidth(g),1e-4),cut=(1.-smoothstep(.35,1.25,abs(fract(g)-.5)/gw))*(1.-smoothstep(.16,.42,gw))*(1.-vL.z*.7);
 float k=1.-uInk;vec3 l=vC*(.007*k+(.30-.265*uInk)*d*d*d*open*open*(.10+.90*top*top)+(.17-.06*uInk)*e*e*e*open*open+(1.45*rim+.55*f*f*top*top*open*(k+uInk*.62*f*f))*(.10+.90*open)*(.80+.40*flow)+cut*(.055+.17*f+.12*d)*(.25+.75*open)*(1.-.45*uInk)+uInk*smoothstep(.62,.18,vL.x)*(.05+.30*f*f)*top)+mix(vC,vec3(dot(vC,vec3(.4))),.45)*(s*.50*open*top+rim*rim*.85*open);
-l+=(uBlood*.8+vC*.35)*web*(.10+.34*d+.28*f*f)*(.25+.75*open)*(1.-vL.z*.6);if(uMo>.001){float wv=wave(vP+.05*sin(vP.yzx*13.)),net=pow(.5+.5*sin(vP.x*31.+sin(vP.y*27.+uMT*1.4)*1.7+vP.z*23.-uMT*2.3),3.);l+=min(uMo,1.3)*wv*(vC*(.07+.45*f+.9*net*top)+vec3(dot(vC,vec3(.16)))*net*top)*(.15+.85*open)*(.4+.6*uInk+.3*(1.-uInk));}o=vec4(l*a*vS*uGlass,1.);}`],
+l+=(uBlood*.8+vC*.35)*web*(.10+.34*d+.28*f*f)*(.25+.75*open)*(1.-vL.z*.6);if(uMo>.001){float wv=wave(vP+.05*sin(vP.yzx*13.)),net=pow(.5+.5*sin(vP.x*31.+sin(vP.y*27.+uMT*1.4)*1.7+vP.z*23.-uMT*2.3),3.);l+=min(uMo,1.3)*.75*wv*(vC*(.07+.45*f+.9*net*top)+vec3(dot(vC,vec3(.16)))*net*top)*(.15+.85*open)*(.4+.6*uInk+.3*(1.-uInk));}o=vec4(l*a*vS*uGlass,1.);}`],
   // blood vessels: thin glass tubes over the folds, a pulse of light runs from the trunk to the ends
   vein: [V + COME + `layout(location=0) in vec3 aA;layout(location=1) in vec3 aB;layout(location=2) in vec3 aN;layout(location=3) in vec4 aD;layout(location=4) in vec3 aE;uniform mat4 uVP;uniform vec2 uRes;uniform vec3 uEye,uTint;uniform float uPx,uMin,uA;out vec3 vC,vQ;out float vS,vK;
 void main(){float t=float(gl_VertexID/2),side=float(gl_VertexID%2)*2.-1.;vec4 A=uVP*vec4(aA,1.),B=uVP*vec4(aB,1.);vec3 q=t<.5?aA:aB,e=uEye-q;float d=length(e),c=dot(aN,e/d),w=mix(aD.x,aD.y,t)*uPx/d,l=uLit[int(aE.x+.5)];vC=vQ=vec3(0.);vS=vK=0.;
@@ -104,7 +104,7 @@ float h(float x){return fract(sin(x*78.233)*43758.5453);}
 float s=clamp((uBuild*1.5-aD.z*.95-aD.w*.22)/.33,0.,1.);s=1.-pow(max(1.-s,0.),3.);
 vec3 far=vec3(0.,-5.7+aD.z*5.2,0.)*(.35+.65*aD.z)+vec3(0.,-2.6*(1.-aD.z),0.)+rd*(1.1+2.2*r2);far.y-=1.2;
 vec3 q=mix(far,aP,s);float g=clamp(uGone*1.35-r1*.35,0.,1.);g=g*g*(3.-2.*g);q+=(aN*.5+rd*.9)*g*(.6+1.3*r3)+vec3(0.,g*g*(.8*r2-.2),0.);
-float mk=1.;if(uMo>.001){if(k>=7){float u=fract(uMT*(.035+.05*r2)+r3);q=breath(q);if(r1<.5){q.y-=(u-.5)*.34;mk=min(1.,sin(3.14159*u)*1.7);}mk*=1.+1.3*uMo*exp(-abs(fract(q.y*.30+uMT*.11)-.5)*9.);}else mk=1.+1.9*uMo*wave(aP);}
+float mk=1.;if(uMo>.001){if(k>=7){float u=fract(uMT*(.035+.05*r2)+r3);q=breath(q);if(r1<.5){q.y-=(u-.5)*.34;mk=min(1.,sin(3.14159*u)*1.7);}mk*=1.+1.3*uMo*exp(-abs(fract(q.y*.30+uMT*.11)-.5)*9.);}else mk=1.+1.4*uMo*wave(aP);}
 vec3 e=uEye-q;float d=length(e),nl=dot(aN,aN),c=dot(aN,e/d),f=max(1.-abs(c),0.);float L=nl<.25?1.:(.16+.84*pow(f,2.2))*(c<0.?.5:1.);
 float px=uPx*uSize/d,b=min(1.,px/uMin);gl_PointSize=clamp(px,uMin,7.);b*=px>7.?px*px/49.:1.;
 float a=aD.y*L*mix(.10+.5*s,1.,s*s)*step(.001,s)*(1.-g)*(1.-g)*uGain*uLit[k]*b*mk;vC=uCol[k]*a;gl_Position=a<.0015?vec4(2.,2.,2.,1.):uVP*vec4(q,1.);}`,
@@ -224,8 +224,8 @@ const LAST = V + `in vec2 u;uniform sampler2D s,b,r;uniform vec2 uRes,uC;uniform
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
 void main(){vec2 q=(u-uC)*vec2(uRes.x/uRes.y,1.);float d=length(q),v=smoothstep(1.30,.18,length((u-.5)*vec2(1.05,1.)));float mo=min(uMo,1.);vec2 p=q*2.6+vec2(uT*.012,-uT*.009)+uMT*vec2(.045,-.030);float f=n2(p+n2(p*1.7+3.)*1.3)*.62+n2(p*2.3+7.)*.38;f=mix(1.,.45+1.15*f*f*1.6,uFog);
 vec3 bg=mix(uBg,uMid,exp(-d*d*3.2)*f)*(.08+.92*v)+uGlow*(exp(-d*d*7.)*.55+exp(-d*2.4)*.45)*mix(1.,f,.5);
-vec2 far=q-vec2(.30*sin(uMT*.23),.38*sin(uMT*.17+1.));bg+=mo*uGlow*exp(-dot(far,far)*9.)*.55*f;vec2 sd=vec2(cos(uMT*.07),sin(uMT*.07));float sw=dot(q,sd)-.62*sin(uMT*.37);float lamp=1.+mo*(.34*exp(-sw*sw*14.)-.06);
-vec3 c=texture(s,u).rgb+texture(b,u).rgb*uBloom+texture(r,u).rgb*uRay;c*=lamp;float m=max(c.r,max(c.g,c.b)),k=1.-exp(-m*uExp);c=mix(c/max(m,1e-4),vec3(1.),smoothstep(0.,1.,1.-exp(-max(0.,m-.85)*.36)))*k;c=bg+c*(1.-bg*.6);float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));o=vec4(c+(n-.5)/255.,1.);}`;
+vec2 far=q-vec2(.30*sin(uMT*.23),.38*sin(uMT*.17+1.));bg+=mo*uGlow*exp(-dot(far,far)*9.)*.55*f;vec2 sd=vec2(cos(uMT*.07),sin(uMT*.07));float sw=dot(q,sd)-.62*sin(uMT*.37);float lamp=1.+mo*(.24*exp(-sw*sw*14.)-.06);
+vec3 c=texture(s,u).rgb+texture(b,u).rgb*uBloom+texture(r,u).rgb*uRay*(1.-.65*mo);c*=lamp;float m=max(c.r,max(c.g,c.b)),k=1.-exp(-m*uExp);c=mix(c/max(m,1e-4),vec3(1.),smoothstep(0.,1.,1.-exp(-max(0.,m-.85)*.36)))*k;c=bg+c*(1.-bg*.6);float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));o=vec4(c+(n-.5)/255.,1.);}`;
 
 /** canvas, the model (shape.js), how many notes, how many links can shine at once, the big notes (dust) -> { draw(state), notes, links, sparks (arrays to fill), upload(), ... } or null without WebGL2 */
 export function light(canvas, M, N, CAP, seeds) {
