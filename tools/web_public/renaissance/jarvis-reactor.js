@@ -225,7 +225,7 @@ function mount(cv, opts = {}) {
   const tell = () => { if (core && (quiet || (stood && !(pcNow && pcNow.on) && engine() === 'waking up'))) core.setStats(null, wide, !wide && innerHeight <= 760);      /* resting, or he just stood up: the ring says what he is, not what still loads */ else if (core && pcNow) core.setStats({ ...pcNow, word: engine().toUpperCase() }, wide, !wide && innerHeight <= 760); }; for (const k of ['olympus:os', 'olympus:load']) addEventListener(k, () => tell());
   const ready = () => { core.setState(CORE[state]); tell(); if (!STILL && !on && core.hold) core.hold(true); };
   import('./reactor-scene.js?v=4').then((m) => { if (dead) return; sky = m.mountScene(view, coreBox); if (sky && !HOLD && Math.min(screen.width, screen.height) < 380) sky.quality(1); if (STILL || !on) later(); }).catch(() => { /* the flat sky stays */ });
-  import('../jarvis/core-visual.js?v=10').then((m) => {
+  import('../jarvis/core-visual.js?v=11').then((m) => {
     if (dead) return; core = m.mountCore(coreBox, { hud: true, design: 'nexus', theme: THEME, effects: STILL ? 'off' : 'ultra', least: 'high', adapt: !HOLD }); ready();      // ?gpu=1 holds the quality (tests, pictures)
   }).catch(() => { if (!dead) coreBox.classList.add('plain'); });
   Promise.all([import('./reactor-stats.js?v=2'), import('./reactor-panels.js?v=5')]).then(([a, b]) => {

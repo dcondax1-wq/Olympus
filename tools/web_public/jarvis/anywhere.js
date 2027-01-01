@@ -117,12 +117,12 @@
   /* ---- the sheet */
   var ui = null, mind = null, y1 = 0, was = false;
   function brain() {
-    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=25').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
+    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=26').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
     return mind.catch(function () { mind = null; ui.a.textContent = 'I could not load. Check the signal and try again.'; ui.box.hidden = false; return null; });
   }
   /* the slice of the reactor; the words work without it */
   function stage() {
-    import(BASE + 'anywhere-stage.js?v=3').then(function (m) {
+    import(BASE + 'anywhere-stage.js?v=4').then(function (m) {
       if (ui.face.jm) return; ui.face.jm = m.createStage(ui.face, { root: ROOT, calm: W.matchMedia('(prefers-reduced-motion: reduce)').matches });
       A.face(ui.face, ui.face.getAttribute('data-s')); if (opened) ui.face.jm.open();
     }).catch(function () { /* the plain dark header stays */ });

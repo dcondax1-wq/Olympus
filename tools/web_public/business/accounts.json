@@ -96,7 +96,7 @@
   }
  ],
  "decisions": [
-  "Turn the PC and the bot back on (by Thu Dec 31, 2:45 PM ET): PC on, NinjaTrader logged in, then double-click START_BOT.bat (keep-alive only, trading stays paused)",
+  "Turn the PC and the bot back on (by Mon Jan 4, 2:45 PM ET): PC on, NinjaTrader logged in, then double-click START_BOT.bat (keep-alive only, trading stays paused)",
   "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
   "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
  ],

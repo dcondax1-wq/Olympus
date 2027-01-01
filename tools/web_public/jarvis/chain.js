@@ -32,7 +32,7 @@
 import { safe } from './now.js?v=11';
 import { followOn, sums } from './follow.js?v=1';
 import { createHuman } from './human.js?v=1';
-import { dark, urgent } from './plain.js?v=2';
+import { dark, urgent } from './plain.js?v=3';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').replace(/[ \t]+/g, ' ').trim().slice(0, n || 2000);
