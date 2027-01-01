@@ -58,10 +58,11 @@ export function create({ OS, W = typeof window === 'undefined' ? null : window, 
   }
   const stream = (op) => (text, done) => { const d = { text, done: !!done }; if (op && typeof op.onWords === 'function') try { op.onWords(d); } catch (e) { /* the page's fault */ } fire('jarvis:words', d); };
   /** the question to the brain, the words while they come, never longer than the one who asks will wait */
+  const told = (q) => { try { return W.JABOUT ? W.JABOUT.about(q) : null; } catch (e) { return null; } };
   async function think(q, op, x = {}) {
     await L.ready; if (L.state !== 'ready') return null; fire('jarvis:step', { text: L.own.state === 'ready' && !L.own.awake && L.browser.state !== 'ready' ? 'Waking the brain on this device' : 'Thinking on this device' });
-    let A = null; try { A = W.JABOUT ? W.JABOUT.about(q) : null; } catch (e) { A = null; }          // what he told JARVIS about himself (extra/memory.js): here even the lines that never leave may be read
-    const out = stream(op), r = await L.reply(q, { onWords: (t) => out(t), signal: op && op.signal, facts: (A && A.stays) || [], known: (A && A.mayGo) || [], within: (op && op.late) || 18500 }); if (r) out(r.text, true); return r && x.secret ? { ...r, private: true } : r;
+    const A = told(q);          // what he told JARVIS about himself (extra/memory.js): here even the lines that never leave may be read
+    const out = stream(op), r = await L.reply(q, { onWords: (t) => out(t), signal: op && op.signal, facts: (!x.out && A && A.stays) || [], known: (A && A.mayGo) || [], within: (op && op.late) || 18500 }); if (r) out(r.text, true); return r && x.secret ? { ...r, private: true } : r;
   }
   /** what he says to the brain here and to nobody else */
   async function aside(t, op) {
@@ -70,11 +71,13 @@ export function create({ OS, W = typeof window === 'undefined' ? null : window, 
   }
   /** a dead end ("that takes the smart brain", kept private, a source that is down): the last word before he hears it. Called by the page (jarvis-plus.js), never for an errand, his numbers, the news or a hard fact a small brain gets wrong */
   let fell = { q: '', at: 0 };
-  async function rescue(text, op, was) {
+  async function rescue(text, op, was, out = false) {
     if (!plainAsk(op) || refused(text)) return null; const t = clean(text); if (t.length < 3 || t.length > 4000 || DOES.test(t) || NEVER.test(t) || FRESH.test(t) || (fell.q === t && now() - fell.at < 90000)) return null;
-    await L.ready; if (L.state !== 'ready' || (FACT.test(t) && L.grade < 2)) return null; if (HIS.test(t)) { let A = null; try { A = W.JABOUT ? W.JABOUT.about(text) : null; } catch (e) { A = null; } if (!A || !((A.stays || []).length + (A.mayGo || []).length)) return null; }          // about his own things only with his own lines in front of it
-    return think(text, { ...(op || {}), late: 45000 }, { secret: !!was && was.intent === 'kept_private' });
+    await L.ready; if (L.state !== 'ready' || (FACT.test(t) && L.grade < 2)) return null; if (HIS.test(t)) { const A = told(text); if (!A || !((out ? [] : A.stays || []).length + (A.mayGo || []).length)) return null; }          // about his own things only with his own lines in front of it
+    return think(text, { ...(op || {}), late: 43000 }, { secret: !!was && was.intent === 'kept_private', out });
   }
+  /** the page's short way in (jarvis/front.js near): a bare question gets the same door as rescue, and the page's kind of words. He who brings his own instructions (a system message) or raw asks the brain itself */
+  const ask0 = L.ask; if (ask0) L.ask = (M, o = {}) => { const z = Array.isArray(M) && M.length ? M[M.length - 1] : null; if (!z || z.role !== 'user' || o.raw || o.max || M.some((m) => m && m.role === 'system')) return ask0(M, o); return rescue(z.content, { onWords: o.onWords, signal: o.signal }, null, true); };          // out: its answer may be read elsewhere later, so nothing that never leaves goes in
   L.rescue = rescue;
   const tried = async (t, text, op) => { const r = await think(text, op); if (!r) fell = { q: t, at: now() }; return r; };          // it had its chance: not the same wait twice
   const plainAsk = (op) => !(op && (op.exact || (op.images && op.images.length)));
