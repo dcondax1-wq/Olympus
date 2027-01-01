@@ -5,21 +5,24 @@ const YES = /^(?:yes|yeah|yep|yup|sure|ok(?:ay)?|do it|go(?: ahead| for it)?|mov
 const THAT = "(?:it|that|this|(?:that|this|the) (?:file|one|document|doc|picture|photo|pdf|folder)|the (?:first|second|third|fourth|fifth|last|newest|latest)(?: one| file| result)?|number \\d)";
 const ON = new RegExp(`^(?:(?:(?:can|could) you|please|ok|and|now|actually|wait|no|nah)\\b[ ,]*)*(?:(?:open|read|zip|pack|unzip|turn|convert|rename|move|put|show)(?: up| me)? ${THAT}\\b.*|(?:put|bring|move) (?:it|that|them|everything|my files)(?: all)? back|undo(?: (?:that|it))?)$`, 'i');
 const GO = /^(?:(?:now|and|ok(?:ay)?|please|a (?:bit|little))[ ,]+)*(?:louder|quieter|softer|(?:turn|make) it (?:up|down|louder|quieter)|(?:volume|turn it) (?:up|down|(?:to )?\d{1,3}(?: ?%| percent)?)|(?:un)?mute(?: it)?|next(?: (?:one|song|track))?|skip(?: (?:it|this|that))?|(?:previous|last) (?:one|song|track)|(?:pause|play|resume|unpause)(?: it)?|stop the music|hang ?up|full ?screen|side by side|(?:maximi[sz]e|minimi[sz]e|close|quit) (?:it|that|this)|(?:put|move|snap) (?:it|that) (?:on|to) the (?:left|right|other screen)|bring it (?:back|to the front)|minimi[sz]e everything|lock it)(?: (?:a (?:bit|little)|please|again|now))*$/i;
+// heard before the page rewrites his words ("volume 30" became "volume up") or takes them for its own: an exact number, and his desk, which only opens his pages. "mute" alone stays JARVIS's own mute
+const EXACT = /^(?:(?:can|could) you |please )*(?:(?:set|turn|put|make) )?(?:the |my )?(?:volume|sound)(?: (?:up|down))?(?: (?:to|at))? \d{1,3}(?: ?%| percent)?$/i, SOON = 2 * 60e3, STEER = /^(?:louder|quieter|softer|a (?:bit|little) (?:louder|quieter)|turn it (?:up|down)(?: a (?:bit|little))?|next(?: (?:one|song|track))?|skip(?: (?:it|this|that))?|pause(?: it)?|play(?: it)?|resume)$/i;
+const DESK = /^(?:(?:can|could) you |please )*(?:(?:set up|open|prepare|get) my (?:trading|work|planning) (?:desk|pages)(?: ready)?|(?:set up|get|prepare) my desk (?:ready )?for (?:trading|work|planning))$/i;
 const COPY = /^(?:(?:can|could) you |please )*(?:copy|put|send) (?:that|this|it|your answer|the answer) (?:on|to|onto|in) (?:(?:my|the) (?:windows )?pc(?:'s)?(?: clipboard)?|(?:my|the) clipboard (?:on|of) (?:my|the) pc)$/i;
 const LINE = 'irm https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/scripts/desk/core.ps1 | iex';          // the same line as in core/win/fresh.py
 const SAVE = /^(?:(?:can|could) you |please )*(?:save|put|keep|write) (?:that|this|it|your answer|the answer)(?: down)? (?:on|to|onto|in) (?:my|the) (?:windows )?pc(?: as (?:an? )?(word|pdf|text)(?: doc(?:ument)?| file)?)?(?: (?:called|named) (.{1,80}))?$/i;
 const NAMES = /\b(?:my|the|this) (?:windows )?pc\b|\bwindows (?:pc|computer)\b/i, KEEP = 10 * 60e3, ASKED = 2 * 60e3;
 const WIN = () => { try { return /Win/.test(navigator.platform || navigator.userAgent || ''); } catch (e) { return false; } };
 export function create({ OS, remote, now = () => Date.now(), hands = null, win = WIN } = {}) {
-  let open = null, mine = 0, last = '';
+  let open = null, mine = 0, last = '', did = '';
   const far = remote || (() => import('../../renaissance/os/remote.js?v=2')), bare = (t) => String(t || '').trim().replace(/[\s.!?]+$/, '');
-  const out = (r) => { const say = String(r.say || 'Done.').trim(); return { text: r.detail ? `${say}\n${r.detail}` : say, say, intent: `pc_${String(r.did || 'job').replace(/^pc_/, '')}`, src: 'core', from: r.from || 'Your PC', links: [], private: true, did: r.did || '', ...see(r) }; };
+  const out = (r) => { const say = String(r.say || 'Done.').trim(); return { text: r.detail && !say.includes(r.detail) ? `${say}\n${r.detail}` : say, say, intent: `pc_${String(r.did || 'job').replace(/^pc_/, '')}`, src: 'core', from: r.from || 'Your PC', links: [], private: true, did: r.did || '', ...see(r) }; };
   /** the picture in light: the files it found or made, or how full the memory is (docs/os/brief/night-0101/SHAPES.md) */
   const see = (r) => { const f = (r.items || []).filter((i) => i && i.path).slice(0, 8).map((i) => ({ name: String(i.title || i.name || '').slice(0, 30), type: (/\.(\w{1,5})$/.exec(i.title || i.name || '') || [])[1], where: i.folder || '' })).filter((i) => i.name), m = r.facts && r.facts.used;
     return f.length ? { visual: { kind: 'file', id: 'pc', title: 'On your PC', unit: '', from: 'Your PC', data: f.length > 1 ? { items: f } : f[0] } } : m >= 0 ? { visual: { kind: 'gauge', id: 'pc', title: 'PC memory in use', unit: '%', from: 'Your PC', data: { value: m, min: 0, max: 100 } } } : {}; };
   const line = (say, intent = 'pc_off', more = '', links = []) => ({ text: more ? `${say}\n${more}` : say, say, intent, src: 'core', from: 'This device', links, private: true, off: intent === 'pc_off' });
   /** the engine's answer; one that waits for his yes keeps the question here */
-  function told(r) { open = r.approval ? { id: r.approval, at: now() } : null; mine = now(); const p = out(r); if (open) { if (!/\?/.test(p.say)) p.text = p.say = `${p.say} OK?`; p.pending = { summary: p.say }; } return p; }
+  function told(r) { open = r.approval ? { id: r.approval, at: now() } : null; mine = now(); did = String(r.did || ''); const p = out(r); if (open) { if (!/\?/.test(p.say)) p.text = p.say = `${p.say} OK?`; p.pending = { summary: p.say }; } return p; }
   async function run(tool, args) {
     if (OS.phone) {          // a phone: only when it is paired, and only with the PC itself
       const R = await far().catch(() => null), s = R && R.state ? R.state() : {};
@@ -47,6 +50,11 @@ export function create({ OS, remote, now = () => Date.now(), hands = null, win =
     if (c.tool === 'pc_no') { const r = await OS.say(t).catch(() => null); return r && r.ok ? told(r) : null; }          // what he never does needs no PC: every engine knows it
     return run('pc_say', { text: t });
   }
+  async function first(text, op = {}) {
+    const t = bare(text); if (!OS || op.exact || (op.images && op.images.length)) return null;
+    if (mine && now() - mine < SOON && /^pc_(?:volume|music)$/.test(did) && STEER.test(t)) return run('pc_say', { text: t });
+    return !OS.phone && (EXACT.test(t) || DESK.test(t)) ? hear(text) : null;
+  }
   /* ---------------------------------------------------------------- the same jobs for an AI (jarvis/hands.js) */
   let paired = false; if (OS && OS.phone) Promise.resolve().then(far).then((R) => { paired = !!(R && R.state && R.state().paired); if (R && R.on) R.on(() => { paired = !!R.state().paired; }); }).catch(() => {});
   const there = () => !!OS && (OS.phone ? paired : win()), want = (v, L) => L.find((x) => x === String(v || '').toLowerCase().trim());
@@ -70,7 +78,8 @@ export function create({ OS, remote, now = () => Date.now(), hands = null, win =
     T('pc_lock', 'Locks his Windows PC.', {}, /\block\b/i, () => job('pc_lock', {})),
     T('pc_look', 'Says what is open on his PC, or how it is and what slows it down.', { about: 'windows or speed' }, /\b(?:slow|lag|open on|running on|how is my pc|memory)\b/i, (a) => job(/window|open|program/i.test(a.about) ? 'pc_windows' : 'pc_slow', /window|open|program/i.test(a.about) ? { do: 'list' } : {}), { reads: true, check: [] }),
   ];
-  const H = hands || (typeof window !== 'undefined' && window.JHANDS); if (OS && H && H.add) for (const t of tools()) try { H.add({ ...t, team: 'pc' }); } catch (e) { /* not taken */ }
+  const WILL = { pc_open: (a) => `Open ${a.what} on your PC`, pc_sound: (a) => (a.to >= 0 ? `Set the PC to ${a.to} percent` : `The sound of the PC: ${a.way || 'look'}`), pc_music: (a) => (a.what ? `Play ${a.what} on your PC` : `The music on your PC: ${a.do}`), pc_window: (a) => `Move ${a.what} on your PC: ${a.how}`, pc_side: (a) => `Put ${a.left} left and ${a.right} right on your PC`, pc_close: (a) => `Close ${a.what} on your PC, the normal way`, pc_type: (a) => `Type on your PC${a.into ? `, in ${a.into}` : ''}: "${a.text}"`, pc_search: (a) => `Search ${a.site || 'Google'} for ${a.q} on your PC`, pc_picture: () => 'Take a picture of the screen of your PC', pc_desk: (a) => `Open your ${a.name} pages on your PC`, pc_lock: () => 'Lock your PC' };          // the line he reads before a yes
+  const H = hands || (typeof window !== 'undefined' && window.JHANDS); if (OS && H && H.add) for (const t of tools()) try { H.add({ ...t, team: 'pc', ...(WILL[t.name] ? { will: WILL[t.name] } : {}) }); } catch (e) { /* not taken */ }
 
-  return { hear, note(text, reply) { const i = String((reply && reply.intent) || ''); if (reply && reply.text && !SAVE.test(bare(text)) && !/^pc_(?:off|no)$/.test(i)) last = String(reply.text); if (!/^pc_/.test(i) && reply && reply.text) { mine = 0; open = null; } } };          // another subject ends the thread, and a yes to it is never a yes to mine
+  return { hear, first, note(text, reply) { const i = String((reply && reply.intent) || ''); if (reply && reply.text && !SAVE.test(bare(text)) && !/^pc_(?:off|no)$/.test(i)) last = String(reply.text); if (!/^pc_/.test(i) && reply && reply.text) { mine = 0; open = null; } } };          // another subject ends the thread, and a yes to it is never a yes to mine
 }
