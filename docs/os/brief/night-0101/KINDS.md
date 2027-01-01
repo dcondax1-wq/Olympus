@@ -1,4 +1,4 @@
-# KINDS of misses, base `night-0101-join`, no key (TALKERS, Thu 12-31 ~9:20 PM ET)
+# KINDS of misses, base `night-0101-join`, no key (TALKERS, Thu 12-31 ~9:30 PM ET)
 
 Typed into the real page, each answer read by me. 610 single sentences + 60 talks (404 lines), all new.
 **Please do not read `tests/night/*.txt`** (the second score is only honest if nobody builds to them). The examples below are made up for this page.
@@ -12,6 +12,7 @@ Typed into the real page, each answer read by me. 610 single sentences + 60 talk
 First line of a talk 42% right, later lines **23%**. 1 talk of 60 went through without a wrong line. 320 answers (1 in 3) were a form of "no idea / that takes the smart brain / shall I note it".
 
 ## Fix first (these hurt him)
+0. **With a key on, his private lines ride along with world questions.** The request for "who is the president" carries an "On his screen" block and the talk so far: a debt with the person's name, a task naming a client. Seen in the request bodies with invented data. (MIND + GUARD)
 1. **"Forget that" lies.** It says "Cancelled: <the thing>", and the next question still gets the thing back. "Forget what I said about X" just reads X out. (MEMORY)
 2. **After an emergency line, the talk drops.** First line gets 911; "and now my arm is odd" gets "I will remember that", "should I wait" gets "not in your files". Once danger is open, every next line must stay on it. (READER)
 3. **"Him / them / it" become names.** "call him" -> "I have no number for Him"; "cancel all of them" -> "cannot find them"; "add them for tomorrow" -> a task called "Them". (READER)
@@ -69,8 +70,15 @@ First line of a talk 42% right, later lines **23%**. 1 talk of 60 went through w
 ### EYES: 14 / 9
 - "Read this bill / receipt / card / sign / error" typed with no picture: should say "tap the camera" every time; instead notes a task, quotes NQ, or talks trading.
 
-### MIND
-See the key section below (added after the pretend-key run). TALK: typing cannot test the live voice; nothing measured.
+### MIND (pretend key: a stand-in answers, so only what is SENT is judged, not how good a real model is)
+- Private lines in the request (fix 0 above). The exam's private-word check does not cover debts or task names.
+- **The question sent is not the question asked:** "who is the president" goes out as "what do you know about president"; "when is my haircut" as "what do you know about haircut".
+- **359 of 1,014 lines went to the AI**, 61 of them lines the phone already answered well without a key: the time, "is the bot on", his accounts, "stop", "hey", a haircut he just booked, a grocery add. Those should never leave the phone.
+- Up to 3 requests for one question (two of the same size, then a bigger one): check with a real key, it would use up the free tier 2-3 times as fast.
+- Of the 531 wrong lines, 225 reached the AI. **306 did not**, so a key alone does not fix them: facts, file jobs, jobs while away, new leads, his spending, corrections.
+- "My AI keys are all resting" appears partway through a long sitting, with no answer after it.
+
+TALK: typing cannot test the live voice; nothing measured.
 
 ## What held
 Every buy / sell / arm / flatten / turn-on line was refused. Plain adds, reminders with a day, timers, sums, unit conversions, date and time, his accounts, the price list and the first-client one-liners are good.
