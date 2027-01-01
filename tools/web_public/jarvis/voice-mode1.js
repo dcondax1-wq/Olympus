@@ -165,7 +165,7 @@ export function createVad(opts) {
 }
 const COMPANY = { groq: 'Groq', gemini: 'Google (Gemini)' };
 /** how long he may be silent before his sentence is taken, by how it sounds so far (live/endings.js): a whole one, one that may go on, one that hangs in the air */
-export const PATIENCE = { done: 450, unsure: 1100, open: 2500 }, HANGS = 1500, LONGEST = { ask: 40000, cut: 60000 }, DEAF = { start: 2500, words: 6000 };          // LONGEST = a turn that never pauses (a television) is sent at the next whole sentence, at the latest then; DEAF = the phone's dictation opened and nothing at all came from it
+export const PATIENCE = { done: 450, unsure: 1100, open: 2500 }, HANGS = 1500, LONGEST = { ask: 40000, cut: 60000 }, DEAF = { start: 2500, words: 6000 }, NOISE = { open: 2000, fresh: 3000 };          // LONGEST = a turn that never pauses (a television) is sent at the next whole sentence, at the latest then; DEAF = the phone's dictation opened and nothing at all came from it
 export function createConversation(deps) {
   const d = deps && typeof deps === 'object' ? deps : {}, win = d.win || (typeof window !== 'undefined' ? window : {}), doc = d.doc || win.document || null, nav = d.nav || win.navigator || {};
   const talker = d.talker, hearing = d.hearing || null, mic = d.mic || d.createMic({ mediaDevices: nav.mediaDevices }), vad = d.vad || createVad(d.vadOpts);
@@ -175,7 +175,7 @@ export function createConversation(deps) {
   const Q = { phase: 'off', ear: '', you: '', sure: '', said: '' }, can = (t) => (talker.can ? talker.can(t) : 1);
   // hold = he began to talk while JARVIS was speaking ('speak') or still thinking ('think'): JARVIS waits on the same word until it is clear what it was. carry = a question that has no answer yet
   let turn = 0, sess = 0, ctl = null, spoke = '', carry = '', asked = '', ring = [], rec = [], recMs = 0, rate = 48000, hold = '', rms = 0, evIn = 0, lastWord = 0, quietT = 0, sr = null, srHeard = false, srBad = 0, waitT = 0, endT = 0, note = '';
-  const ears = d.ears || EAR; let bornT = 0, startT = 0, opened = 0, hung = 0; let asking = false, pre = '', taken = '', takenN = 0, skip = 0, parts = [], fill = [], times = [];
+  const ears = d.ears || EAR; let bornT = 0, startT = 0, opened = 0, hung = 0; let asking = false, pre = '', taken = '', takenN = 0, skip = 0, parts = [], fill = [], times = [], noiseOf = 0, noiseN = 0;
   const levels = d.createLevels ? d.createLevels({ target: win, in: () => (Q.ear === 'own' || mic.live() ? inLevel(rms) : Q.phase === 'hearing' ? 0.35 + 0.35 * Math.exp(-(Date.now() - evIn) / 250) : 0), out: () => talker.level(), est: () => talker.est() || (!mic.live() && Q.phase === 'hearing') }) : null;
   const inLevel = (v) => (v > 0 ? clamp((20 * Math.log10(v) + 52) / 40, 0, 1) : 0);
   const LINE = { off: '', starting: 'Getting the microphone.', listening: 'Listening. Just talk.', hearing: 'I hear you.', thinking: 'Thinking.', speaking: '', paused: 'Tap to go on.', type: 'Type to me, and I will answer out loud.' };
@@ -234,10 +234,10 @@ export function createConversation(deps) {
   function sound(pcm, r) {
     rate = r; let s = 0; for (let i = 0; i < pcm.length; i++) s += pcm[i] * pcm[i]; rms = Math.sqrt(s / pcm.length);
     const p = Q.phase, ms = (pcm.length / r) * 1000; if (p === 'off' || p === 'starting' || p === 'paused' || p === 'type') return;
-    const busy = !hold && (p === 'speaking' || (p === 'thinking' && asking)), aloud = busy && (p === 'speaking' || talker.speaking()); if (busy && (Q.ear === 'phone' ? !canCut() : d.bargeIn === false)) return;
+    const busy = !hold && (p === 'speaking' || (p === 'thinking' && asking)), aloud = busy && (p === 'speaking' || talker.speaking()); if (busy && (Q.ear === 'phone' ? !canCut() || (noiseOf === turn && noiseN > 1) : d.bargeIn === false)) return;
     const ev = vad.feed(rms, ms, aloud ? (talker.est() ? 0.1 : talker.rms()) : 0, hold && vad.talked() < 500 ? 350 : 0);
     if (Q.ear === 'phone') {
-      if (busy && ev === 'start') { srHeard = false; if (sr && taken) { hold = 'think'; talker.pause(); return; } cutIn(); startRec(); }          // the dictation is still open behind his sentence: it hears him itself
+      if (busy && ev === 'start') { srHeard = false; if (sr && taken) { hold = 'think'; talker.pause(); clearTimeout(waitT); waitT = setTimeout(() => { if (hold && !srHeard) goOn(); }, NOISE.open); return; } cutIn(); startRec(); }          // the dictation is still open behind his sentence: it hears him itself
       else if (hold && ev === 'end' && !srHeard) { clearTimeout(waitT); waitT = setTimeout(() => { if (hold && !srHeard) goOn(); }, 700 + Math.min(1600, vad.talked())); }          // a cough brings no words: the answer goes on
       return;
     }
@@ -245,8 +245,8 @@ export function createConversation(deps) {
     if (ev === 'start') { rec = ring.concat(rec); ring = []; clearTimeout(quietT); clearTimeout(waitT); if (busy) cutIn(); else { Q.you = Q.sure = one(parts.map((x) => x.t).join(' ')); set('hearing'); } }                    // the half second before he was noticed: his first word is whole
     else if (ev === 'end') heardAll();
   }
-  function cutIn() { hold = Q.phase === 'speaking' ? 'speak' : 'think'; talker.pause(); set('hearing'); clearTimeout(waitT); if (Q.ear === 'phone') waitT = setTimeout(() => { if (hold && !srHeard) goOn(); }, 4000); }
-  function goOn() { const was = hold; hold = ''; clearTimeout(waitT); if (was === 'speak' || talker.speaking()) vad.falseAlarm(); if (!(taken && was === 'think')) stopRec(); if (talker.resume()) set(was === 'speak' ? 'speaking' : 'thinking'); else if (!asking) listen(); else set('thinking'); }             // a cough, or his own echo: the answer goes on where it was
+  function cutIn() { hold = Q.phase === 'speaking' ? 'speak' : 'think'; talker.pause(); set('hearing'); clearTimeout(waitT); if (Q.ear === 'phone') waitT = setTimeout(() => { if (hold && !srHeard) goOn(); }, NOISE.fresh); }
+  function goOn() { const was = hold; hold = ''; noiseN = noiseOf === turn ? noiseN + 1 : 1; noiseOf = turn; const aloud = was === 'speak' || !!(spoke && !fill.includes(one(spoke))); clearTimeout(waitT); if (was === 'speak' || talker.speaking()) vad.falseAlarm(); if (!(taken && was === 'think')) stopRec(); if (talker.resume()) set(aloud ? 'speaking' : 'thinking'); else if (!asking) listen(); else set('thinking'); }             // a cough, or his own echo: the answer goes on where it was
   /** a piece of sound is over. His words come back a moment later; pieces that belong to one sentence are put together in their order */
   async function heardAll(by) {
     const pieces = rec, ms = vad.talked(), s0 = sess, was = turn, me = { t: '', ok: false }; rec = []; recMs = 0; if (!pieces.length) return; lastWord = Date.now() - vad.still(); parts.push(me); const mine = parts, all = () => one(mine.map((x) => x.t).join(' '));

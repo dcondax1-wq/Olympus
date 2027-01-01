@@ -191,9 +191,10 @@ function paintGo() {
 }
 /** he stopped talking: in ms it is sent */
 function fillGo(ms) { if (!ms) { if (go1.dataset.c === '1') go1.dataset.c = '0'; return; } go1.dataset.c = '0'; go1.style.setProperty('--c', ms + 'ms'); void go1.offsetWidth; go1.dataset.c = '1'; }
-let wentAt = 0; const went = (was) => { if (was === 'hearing' && now !== 'hearing') wentAt = Date.now(); };
+let wentAt = 0, doneAt = 0; const went = (was) => { if (was === 'hearing' && now !== 'hearing') wentAt = Date.now(); if (was === 'speaking' && now === 'listening') doneAt = Date.now(); };
 function goTap() {
   if (now === 'off' || now === 'opening') return; if (now !== 'hearing' && now !== 'listening' && Date.now() - wentAt < 900) return;          // his words went out by themselves a moment before the finger came down: that tap meant "send", never "be quiet"
+  if (now === 'listening' && Date.now() - doneAt < 900) return;          // JARVIS finished by himself under his finger: that tap meant "be quiet", and he is; it is no empty question
   if (kind === 'turns') { if (turns && now !== 'thinking') turns.send(); return; } if (!talk) return;
   if (talk.muted && now !== 'speaking') { talk.mute(false); return; } if (now === 'speaking' && !reading) { talk.cut(); return; } talk.send();
 }

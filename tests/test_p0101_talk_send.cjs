@@ -23,13 +23,15 @@ const MIC = () => { localStorage.setItem('jarvis.smart', JSON.stringify({ on: tr
     return p;
   }
   if (PART === 'live') {
-    const p = await open({ live: 1 }); await p.hit('#mic'); ok('he is heard', await p.is('listening', 20000), await p.st()); await wait(600); let g = await p.go(); ok('one big button, free to tap', g && g.h >= 48 && g.w > 200 && g.free, g); ok('it says when to tap', /Tap when done/.test(g && g.t), g);
+    const p = await open({ live: 1 }); await p.hit('#mic'); ok('he is heard', await p.is('listening', 20000), await p.st()); await wait(600); await till(async () => (await p.st()) === 'listening', 5000); let g = await p.go(); ok('one big button, free to tap', g && g.h >= 48 && g.w > 200 && g.free, g); ok('it says when to tap', /Tap when done/.test(g && g.t), g);
     await p.evaluate(() => window.__loud(0.4)); await wait(500); p.S().hears('Tell me about the big green'); ok('he talks: the button is Send', await till(async () => /^Send/.test((await p.go()).t), 2000), await p.go()); await p.shot('1-send');
     /* he goes on making noise (a voice beside him): only the tap can end it */
     const ended = p.S().ended || 0; await p.hit('.jlt-go'); const t0 = Date.now(); ok('tap: the turn is closed at once', await till(() => (p.S().ended || 0) > ended, 600), p.S().ended); ok('and he sees it', await p.is('thinking', 600), await p.st()); ok('Sent', /Sent/.test((await p.go()).t), await p.go()); await p.shot('2-sent'); void t0;
-    const S = p.S(); S.say('The green what, sir?', 2600); ok('he answers', await p.is('speaking', 3000), await p.st()); await p.evaluate(() => window.__loud(0)); await wait(900); ok('the button is Cut in', /Cut in/.test((await p.go()).t), await p.go()); await p.shot('3-cut'); await p.hit('.jlt-go'); ok('one tap and it is quiet, he listens', await p.is('listening', 1500), await p.st());
+    const S = p.S(); S.say('The green what, sir?', 9000); ok('he answers', await p.is('speaking', 3000), await p.st()); await p.evaluate(() => window.__loud(0)); await wait(900); ok('the button is Cut in', /Cut in/.test((await p.go()).t), await p.go()); await p.shot('3-cut'); await p.hit('.jlt-go'); ok('one tap and it is quiet, he listens', await p.is('listening', 1500), await p.st());
     /* the microphone itself: with words there it sends, it does not stop the talk */
     const two = p.S(); await wait(600); await p.evaluate(() => window.__loud(0.4)); await wait(400); two.hears('And now the blue'); await wait(200); const e2 = two.ended || 0; await p.evaluate(() => document.getElementById('mic').click()); ok('a tap on the microphone sends too', await till(() => (two.ended || 0) > e2, 800), two.ended); ok('and the talk goes on', (await p.st()) !== 'off', await p.st()); await p.evaluate(() => window.__loud(0));
+    /* JARVIS ends his sentence just before the finger comes down */
+    const watch = p.evaluate(() => new Promise((done) => { const t0 = Date.now(); let spoke = false; const look = () => { const s = window.JLIVE_TALK.state; if (s === 'speaking') spoke = true; if ((spoke && s === 'listening') || Date.now() - t0 > 12000) { document.querySelector('.jlt-go').click(); setTimeout(() => done([s, window.JLIVE_TALK.state]), 400); } else setTimeout(look, 10); }; look(); })); await wait(150); two.say('Blue, sir.', 1500); const late = await watch; ok('a tap just after JARVIS finished is no empty question', late.join() === 'listening,listening', late);
     await p.c.close();
   }
   if (PART === 'plain') {
