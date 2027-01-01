@@ -76,6 +76,18 @@ The exact capabilities object:
   approval: live money, sizing, arming and strategy still need his yes in chat.
 - Refreshing the data = steps 1, 2 and 4 again. The page offers a refresh request when its copy is over 12 hours old.
 
+## Two pages from one build (2027-01-01)
+The platform shuts web search on any page that asks for full access to the computer (`sample` doc, contract 0.2.114). One page cannot have both.
+
+| Page | Build | He has | He does not have |
+|---|---|---|---|
+| JARVIS (the artifact above): phone, browser | `python tools/jarvis_deep.py OUT` | web search, mail, pages, memory | hands on the computer |
+| JARVIS for the computer: a NEW private artifact, he installs it from the Claude desktop app | `python tools/jarvis_deep.py OUT2 --computer` | hands (`hands/README.md`), screen, mail, pages | web search; he says so and can open a search page |
+
+- The builder alone writes the permission list into the page. It takes any such list out of the first page, whatever the face wrote.
+- `OUT2/publish.json` has its own capabilities (`desktop`, no `webSearch`) and title. Full access is asked by the Claude app and answered by him, again after every publish.
+- Each artifact has its own database: what he tells one JARVIS, the other does not know yet.
+
 ## What the builder writes
 `page/index.html` (and the face's extra files), `snapshot.json` (the home numbers), `know.json` (docs by section), `data/index.json` (dashboards, files, the age of
 each), `data/find.json` (search rows), `data/<file>.json` (one per data file, at most 90 KB, long lists cut and marked).
