@@ -206,7 +206,7 @@ SAY = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"what did (?P<q>[\w ]+? (?:say|write|tell (?:me|us)|promise(?: me| us)?|want|ask(?: for)?)(?: (?:about|for) .+)?)", "search", {}),
     (r"(?:what(?:'s| is) the status of|how is(?! (?:my |the )?(?:account|bots?|trading|week|day)\b| (?:edith|friday|jarvis)\b| it\b)|what(?:'s| is) up with|where (?:are we|do we stand) (?:with|on)|status of) (?:the |my )?(?P<project>.+?)(?: project)?(?: going| doing| coming along)?", "project_status", {}),
     (r"(?:call|phone|ring|dial) (?P<who>(?!me\b|it\b|this\b|that\b|the\b|a\b|my\b|back\b|for\b)[a-z][\w'-]+(?: [a-z][\w'-]+)?)", "person", {}),
-    (r"(?P<way>e-?mail|text|message|write(?: to)?|tell|let|send (?:a |an )?(?:message|text|e-?mail|mail) to) (?P<who>(?!me\b|us\b|him\b|them\b|her\b|the |my |a |an |this|that|it\b)[a-z][\w'-]+)(?: know)?(?P<text>[,:]? .{3,})", "message_write", {}),
+    (r"(?P<way>e-?mail|text|message|write(?: to)?|tell|let|send (?:a |an )?(?:message|text|e-?mail|mail) to) (?P<who>(?!me\b|us\b|him\b|them\b|her\b|the |my |a |an |one |two |three |four |five |six |ten |some |something |anything |this|that|it\b)[a-z][\w'-]+)(?: know)?(?P<text>[,:]? .{3,})", "message_write", {}),
     (r"(?P<what>(?:pay|transfer|wire|buy|order|purchase|send|share|forward|e?-?mail|post|publish|sign|submit) (?!me\b|money$).+|(?:delete|erase|wipe) (?:everything|all(?: .+)?)|call (?:the |my )?[a-z].+)", "not_mine", {}),
     (r"(?:show|what are|list)(?: me)? (?:my |the |all )*(?:open )?projects", "projects_show", {}),
 )]
