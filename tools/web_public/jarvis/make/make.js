@@ -6,7 +6,7 @@
 // An AI gets in only for what read.js cannot place (mind.js), and through window.JHANDS: make_panel, change_screen, made_list.
 // Tests: node tests/test_p0101_make_read.mjs, node tests/test_p0101_make_page.cjs
 import { read, spoken, bare, stepsOf, many, find, title } from './read.js';
-import { check, checkCommand, line, plainWhen, COLOURS } from './spec.js';
+import { check, checkCommand, line, plainWhen, trades, HIS, COLOURS } from './spec.js';
 import { boot } from './boot.js';
 import { dayOf, zoneOf } from './when.js';
 import { wear } from './look.js';
@@ -14,20 +14,20 @@ import { wear } from './look.js';
 const NO = /^(?:no|nope|nah|never ?mind|cancel|forget (?:it|that)|leave it|stop|don'?t|nothing|skip it)\b/i, TALK = /^(?:what|how|who|why|where|when|which|is|are|do|does|did|can|could|would|will|open|call|text|play|tell|show|remind|set a|stop|thanks|hey|hi|hello)\b/i;
 const TRADE = /\b(?:buy|sell|short|long|scalp|close|flatten|exit|enter|arm|double)\b.{0,24}\b(?:nq|mnq|es|mes|nasdaq|futures|contracts?|micros?|minis?|positions?|trades?|bots?|atlas|zlarior|lit)\b|\bninja ?trader\b|\b(?:pay|send|wire|transfer|venmo|zelle|cash ?app)\b.{0,30}(?:\$ ?\d|\b\d+ ?(?:dollars|bucks)\b|\bmoney\b)/i;
 const HINT = { counter: 'Tap it to count, or say a number and its name.', list: 'Say "add" and a thing to put it on there.', chart: 'Give me a number any day, like "log it", and the line grows.', steps: 'One tap runs it.', timer: 'Tap it, or say start.', calc: 'Type your numbers, the rest follows.', page: 'It lives in its own box, cut off from everything else.', pick: 'Tap it, or say "spin it".', ask: 'Tap it for a fresh answer.' };
-const clockWords = (t) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`; }, and = (L) => (L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1]), nn = (x) => (+x).toLocaleString('en-US', { maximumFractionDigits: 2 }), is = (w) => (/ and |[^sui]s$/i.test(w) ? 'are' : 'is'), proper = (s) => s.replace(/\b(?!(?:of|the|a|an|in|on|for|to|and|or|at|by)\b)[a-z]/g, (c) => c.toUpperCase());
+const clockWords = (t) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`; }, and = (L) => (L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1]), nn = (x) => (+x).toLocaleString('en-US', { maximumFractionDigits: 2 }), is = (w) => (/ and |[^sui]s$/i.test(w) ? 'are' : 'is'), proper = (s) => s.replace(/(^| )(?!(?:of|the|a|an|in|on|for|to|and|or|at|by)\b)([a-z])/g, (m, a, c) => a + c.toUpperCase());
 
 export function createMake({ OS = {}, ask, W = globalThis, mind: mindAsk, stored } = {}) {
-  const S = boot(W, stored), store = S.store, page = !!(W.document && W.document.createElement), here = OS.phone ? 'On this phone' : 'On this computer', J = () => W.JARVIS_SMART; let last = null, mine = false, pend = null, running = 0, rest = null, turn = 0, heardAt = null, ordered1 = null;
+  const S = boot(W, stored), store = S.store, page = !!(W.document && W.document.createElement), here = OS.phone ? 'On this phone' : 'On this computer', J = () => W.JARVIS_SMART; let last = null, mine = false, pend = null, running = 0, rest = null, turn = 0, heardAt = null, ordered1 = null; const own = new Set();          // own: the questions of his tiles that are being asked right now; they are not his words
   const ls = { get(k) { try { return W.localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { W.localStorage.setItem(k, v); } catch (e) { /* this visit only */ } } };
   const reply = (text, x = {}) => ({ text, say: text, links: [], intent: 'make', src: 'make', from: here, private: true, ...x }), vary = (...L) => L[turn++ % L.length];
-  const refuses = (t) => { try { return TRADE.test(t) || !!(J() && J().refuses && J().refuses(t)); } catch (e) { return TRADE.test(t); } }, no = () => reply(vary('Not on a button either. Trades, sizes and money stay in your own hands.', 'That one stays with you. I build nothing that trades or pays.'), { intent: 'refused' });
+  const asking = /^(?:what|how|when|who|where|which|why|is|are|do|does|did|tell me|show|open|read)\b/i, refuses = (t) => { try { return TRADE.test(t) || !asking.test(t) && trades([t]) || !!(J() && J().refuses && J().refuses(t)); } catch (e) { return TRADE.test(t); } }, no = () => reply(vary('Not on a button either. Trades, sizes and money stay in your own hands.', 'That one stays with you. I build nothing that trades or pays.'), { intent: 'refused' });
   const state = () => ({ doc: store.doc(), last, mine, rooms: W.OLY_ROOMS || null });
   const { feeds, show, screen } = S, parts = () => import('./draw.js');
 
   /** the answer that stands on a tile */
   async function tile(t) { const r = await asks(t.q), s = good(r) ? String(r.text || '') : ''; if (s && store.doc().things.some((x) => x.id === t.id)) store.change('', (d) => { const x = d.things.find((y) => y.id === t.id); x.last = s.slice(0, 900); x.lastAt = Date.now(); }, { small: true }); return s; }
   /** a question of a tile: the inner way first, then the page's whole door (the other teams, the world); what comes back is never taken for his own words */
-  async function asks(q, ms = 20000) { if (running || refuses(q)) return null; running++; const wait = (p) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(ok, ms, null))]); try { const a = ask ? await wait(ask(q, {})) : null; if (good(a)) return a; return J() && J().ask ? await wait(J().ask(q, {})) : a; } finally { running--; } }
+  async function asks(q, ms = 20000) { if (own.has(q) || refuses(q)) return null; own.add(q); const wait = (p) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(ok, ms, null))]); try { const a = ask ? await wait(ask(q, {})) : null; if (good(a)) return a; return J() && J().ask ? await wait(J().ask(q, {})) : a; } finally { own.delete(q); } }
   const good = (r) => !!(r && r.text && !/^(?:no_answer|ai_down|missing|tool_error|kept_private|unknown|n_clarify|act_ask|act_confirm|core_ask)$/.test(r.intent || '') && !/smart brain|free AI key|I would only be guessing|I did not (?:catch|get)|not in your files|no answer|^I have no door to/i.test(r.text));
   /** a tap on his button: said in the page's own field, so he sees what was asked and the answer */
   function press(t) { if (!S.field(t.steps.length === 1 ? t.steps[0] : `press the ${t.title} button`)) return run(t.steps); return Promise.resolve(); }
@@ -46,7 +46,7 @@ export function createMake({ OS = {}, ask, W = globalThis, mind: mindAsk, stored
   // ---------------------------------------------------------------- putting something up
   const named = (t) => ({ weather: t.of ? `The weather in ${t.of}` : 'The weather', news: 'This week\'s US news', stories: 'The tech stories' }[t.src]) || (t.kind === 'link' && t.links.length === 1 ? `The ${t.title} button` : t.kind === 'steps' ? `The ${t.title} button` : t.kind === 'note' ? 'Your note' : t.kind === 'clock' ? `The clock for ${t.place}` : t.kind === 'countdown' ? `The days to ${t.title}` : t.title);
   async function put(list, o = {}) {
-    const good1 = [], bad = []; for (const x of list) { const r = check(x); if (!r.ok) { bad.push(r.why); continue; } if (r.thing.kind === 'steps' && r.thing.steps.some(refuses) || r.thing.kind === 'ask' && refuses(r.thing.q)) return no(); good1.push(r.thing); }
+    const good1 = [], bad = []; for (const x of list) { const r = check(x); if (!r.ok) { if (r.why === HIS) return no(); bad.push(r.why); continue; } if (r.thing.kind === 'steps' && r.thing.steps.some(refuses) || r.thing.kind === 'ask' && refuses(r.thing.q)) return no(); good1.push(r.thing); }
     if (!good1.length) return reply(bad[0] || 'I could not read that one.', { intent: 'make_ask' });
     const d = store.doc(), twin = good1.length === 1 && d.things.find((t) => t.kind === good1[0].kind && t.title.toLowerCase() === good1[0].title.toLowerCase() && (t.of || '') === (good1[0].of || '') && !/^(?:note|steps|page)$/.test(t.kind));
     if (twin) { last = { id: twin.id, at: Date.now() }; if (!twin.on) store.change(`Put ${twin.title} back`, (x) => { x.things.find((t) => t.id === twin.id).on = true; }); show(twin.id); return reply(twin.on ? `You have ${twin.title} up there already. Tell me what to change on it.` : `${twin.title} ${is(twin.title)} back, with everything that was in it.`); }
@@ -55,7 +55,7 @@ export function createMake({ OS = {}, ask, W = globalThis, mind: mindAsk, stored
     if (t.kind === 'feed' && good1.length === 1) { const F = await feeds(), v = F && await Promise.race([F.get(t).catch(() => null), new Promise((ok) => setTimeout(ok, 2600, null))]); if (v && v.big) s += ` ${v.big}${v.small ? `, ${v.small}` : ''}.`.replace(/\.\.$/, '.'); else if (t.src === 'weather' && !t.of && v && v.why) { pend = { need: 'place', id: t.id, at: Date.now() }; return reply(`${s} For which city?`, { intent: 'make_ask' }); } }
     if (t.kind === 'countdown') { const n = Math.round((Date.parse(t.day) - Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()))) / 864e5); s = n > 0 ? `${t.title}: ${n} ${n === 1 ? 'day' : 'days'} to go${t.time ? `, ${clockWords(t.time)}` : ''}. It counts down on your screen.` : `${t.title} is on your screen.`; }
     if (t.kind === 'ask' && !t.last) tile(t).then(() => screen()).catch(() => {});
-    if (o.lead) s = `${o.lead} ${s}`; const told = (ls.get('olympus.made.told') || '').split(','); if (HINT[t.kind] && !told.includes(t.kind)) { ls.set('olympus.made.told', [...told.filter(Boolean), t.kind].join(',')); s += ' ' + (t.kind === 'counter' ? `Tap it to count, or say "add 20 ${t.title.toLowerCase()}".` : HINT[t.kind]); }
+    if (o.lead) s = `${o.lead} ${s}`; const told = (ls.get('olympus.made.told') || '').split(','); if (HINT[t.kind] && !told.includes(t.kind)) { ls.set('olympus.made.told', [...told.filter(Boolean), t.kind].join(',')); s += ' ' + (t.kind === 'counter' ? (t.goal === 1 ? 'Tap it when it is done.' : `Tap it to count, or say "add 20 ${t.title.toLowerCase()}".`) : HINT[t.kind]); }
     if (r.kept === false) s += ' This browser keeps nothing, so it is gone when you close the page.'; return reply(s);
   }
   async function write(x, op) {
@@ -74,6 +74,7 @@ export function createMake({ OS = {}, ask, W = globalThis, mind: mindAsk, stored
   function question(as) {
     const s = bare(as).replace(/^(?:a |an |the )/i, ''), m = /^(?:tells?|shows?|reads?|gives?) (?:me )?(.+?)(?: (?:every time i open (?:you|it|this)|every ?(?:day|morning|hour|evening|night)|each (?:day|morning)|when i open you))?$/i.exec(s), x = m ? m[1] : s;
     if (!x || x.split(' ').length > 9 || /\b(?:game|picture|photo|image|drawing|button|animation|video|chat|talk|log ?in|sign|upload|connect|sync|send|record|scan|track|lets?|allow|so i|where i|when i|i can|clients|customers|team|users?|people|who|convert\w*|calculat\w*|generat\w*)\b/i.test(x)) return null;
+    if (!m && !/\b(?:quote|joke|fact|word|verse|tip|idea|score|price|date|day|capital|population|time|sunset|sunrise|moon|record|standings|schedule|holiday|meaning|who|what|when|where|how)\b/i.test(x)) return null;
     const q = /^(?:what|who|when|where|how|which|why|is|are)\b/i.test(x) ? x : /^(?:a|an|some|one|random)\b|\b(?:quote|joke|fact|word|verse|tip|idea)\b/i.test(x) ? `tell me ${/^(?:a|an|some|one|the)\b/i.test(x) ? x : `a ${x}`}` : `what is ${/^(?:the|my)\b/i.test(x) ? x : `the ${x}`}`; return { q, title: proper(title(x)), hours: /hour|time i open/i.test(s) ? 1 : 12 };
   }
   const mind = () => (mind.p = mind.p || import('./mind.js').then((m) => m.createMind(mindAsk ? { ask: mindAsk } : {})).catch(() => null));
@@ -86,7 +87,7 @@ export function createMake({ OS = {}, ask, W = globalThis, mind: mindAsk, stored
   }
   async function order(wish, why) {
     const m = await import('./order.js').catch(() => null), O = m && m.orderOf(wish, { rooms: W.OLY_ROOMS || undefined }); if (!O) return null; let jobs = null; try { jobs = (await import('../jobs.js?v=1')).createJobs(); } catch (e) { return null; }
-    const r = await m.hand(O, { jobs, OS }).catch(() => null); if (r && r.intent === 'make_order') ordered1 = { title: O.title, at: Date.now() }; return r ? reply(r.text, { ...r, private: true, src: 'make' }) : null;
+    const r = await m.hand(O, { jobs, OS }).catch(() => null); if (r && r.intent === 'make_order') ordered1 = { title: O.title, at: Date.now() }; if (!r) return null; const short = r.intent === 'make_order' && O.done && O.done[0] && /\nYou see/.test(r.text) ? `${r.text.split('\n')[0]}\nYou see it is done when: ${O.done[0]} The rest stands on the order.` : r.text; return reply(short, { ...r, text: short, private: true, src: 'make' });
   }
 
   /** "undo that" straight after an order: it comes off Claude's list */
@@ -134,7 +135,7 @@ export function createMake({ OS = {}, ask, W = globalThis, mind: mindAsk, stored
 
   // ---------------------------------------------------------------- commands, his look, the list
   async function command(x) {
-    if (x.steps.some(refuses) || refuses(x.when)) return no(); const r = checkCommand(x); if (!r.ok) return reply(r.why, { intent: 'make_ask' }); const c = r.command, was = store.doc().cmds.find((y) => y.when === c.when); if (/^(?:yes|no|stop|cancel|undo|undo that|help|jarvis|hey jarvis|ok|okay|go on)$/.test(c.when)) return reply(`I need "${c.when}" for other things. Pick another phrase.`, { intent: 'make_ask' });
+    if (x.steps.some(refuses) || refuses(x.when)) return no(); const r = checkCommand(x); if (!r.ok) return reply(r.why, { intent: 'make_ask' }); const c = r.command, was = store.doc().cmds.find((y) => y.when === c.when); if (/^(?:yes|yeah|yep|sure|no|nope|stop|wait|cancel|undo|undo that|help|jarvis|hey jarvis|ok|okay|go on|go|do it|send|send it|hi|hey|thanks|what|why|how|more|next|back|done|again|now|call|text|open|play)$|^(?:call|text|message|facetime|dm) \S+$/.test(c.when)) return reply(`I need "${c.when}" for other things. Pick another phrase.`, { intent: 'make_ask' });
     const k = store.change(`The command "${c.when}"`, (d) => { d.cmds = d.cmds.filter((y) => y.when !== c.when); d.cmds.unshift(was ? { ...c, id: was.id } : c); }); if (!k.ok) return reply(k.why); return reply(`${was ? 'Changed. ' : ''}Say "${c.when}" and I ${and(c.steps.map((s) => s.replace(/\bmy\b/gi, 'your').replace(/\bme\b/gi, 'you').replace(/^what do I have (\w+)$/i, 'read you $1').replace(/^(?:what|how|when|where|who)\b.*$/i, (q) => `answer "${q}"`)))}.`, { intent: 'make_command' });
   }
   function commands(x) { const d = store.doc(); if (x.when) { const c = d.cmds.find((y) => y.when === x.when); return c ? reply(`"${c.when}": ${c.steps.map((s, i) => `${i + 1}. ${s}`).join('  ')}`) : null; } return d.cmds.length ? reply(`Your own ${d.cmds.length === 1 ? 'command' : 'commands'}:\n${d.cmds.map((c) => `"${c.when}": ${c.steps.join(', then ')}`).join('\n')}`, { say: `You have ${d.cmds.length}: ${and(d.cmds.slice(0, 6).map((c) => c.when))}.` }) : reply('You have none yet. Say "when I say", your phrase, and what I should do.'); }
@@ -161,14 +162,20 @@ export function createMake({ OS = {}, ask, W = globalThis, mind: mindAsk, stored
     if (p.need === 'title') return t.split(' ').length < 7 ? { op: 'make', t: { ...t1, title: title(t) } } : null; if (p.need === 'text') return { op: 'make', t: { ...t1, text: t.charAt(0).toUpperCase() + t.slice(1) } }; if (p.need === 'steps') return read(`add a button that ${t.replace(/^(?:it (?:should|can) |to )/i, '')}`, state()); if (p.need === 'wish') return read(`add a panel with ${t}`, state()) || { op: 'write', wish: `add ${t}`, as: t };
     return null;
   }
-  const ready = (text) => { if (running) return null; const t = String(text || ''); if (t.length > 900) return null; const c = spoken(t, store.doc()); if (c) return { op: 'say', c }; if (rest && Date.now() - rest.at < 6e5 && /^(?:go on|continue|carry on|and the rest|the rest)$/i.test(bare(t))) return { op: 'rest' }; return meant(t) || read(t, state()); };
+  const STEP = /^(?:set|place|value|item|timer|pick|look|make|list)$/, JOIN = /^(.{6,}?),? (?:and(?: then)?|then) ((?:call|open|play|tell|show|start|stop|text|read|remind|set|turn|make|add|put|change|what|how)\b.+)$/i;
+  const ready = (text) => {
+    const t = String(text || ''); if (t.length > 900 || own.has(t)) return null; if (running) { const y = read(t, { ...state(), mine: false }); return y && STEP.test(y.op) ? y : null; }          // a step of a command may start his timer or turn the colour, never another command
+    const c = spoken(t, store.doc()); if (c) return { op: 'say', c }; if (rest && Date.now() - rest.at < 6e5 && /^(?:go on|continue|carry on|and the rest|the rest)$/i.test(bare(t))) return { op: 'rest' }; const x = meant(t) || read(t, state()); if (x) return x;
+    const j = JOIN.exec(bare(t)), a = j && read(j[1], state()); return a && STEP.test(a.op) ? { op: 'both', a: j[1], b: j[2] } : null;          // "change your colour to blue and call me boss"
+  };
 
   /** "what did I order", "is the login done": his orders to Claude (order.js, the list of jobs.js) */
   async function ordered(text) { if (running || !/\border(?:ed|s)?\b|\b(?:done|ready|finished|built|live)\b/i.test(text) || (ls.get('jarvis.jobs') || '[]') === '[]') return null; try { if (!JSON.parse(ls.get('jarvis.jobs')).some((j) => j && !j.off)) return /^(?:what (?:did|have) i order(?:ed)?|(?:what are |show (?:me )?)?my orders|what(?:'s| is) on claude'?s list)(?: (?:from|with) claude| so far)?$/i.test(bare(text)) ? reply('Nothing is waiting with Claude.') : null; const [m, j] = await Promise.all([import('./order.js'), import('../jobs.js?v=1')]), r = await m.orders(text, { jobs: j.createJobs() }); return r && r.text ? reply(r.text, { ...r, private: true, src: 'make' }) : null; } catch (e) { return null; } }
 
   async function hear(text, op) {
-    const x = ready(text); if (!x) return ordered(String(text || '')); if (W.JMADE === S) heardAt = { t: bare(text), at: Date.now() }; if (x.op !== 'say' && x.op !== 'rest' && refuses(text)) return x.op === 'make' || x.op === 'command' || x.op === 'write' || x.op === 'order' ? no() : null; if (x.op !== 'say') pend = null;
+    const x = ready(text); if (!x) return ordered(String(text || '')); if (W.JMADE === S) heardAt = { t: bare(text), at: Date.now() }; if (!/^(?:say|rest|both)$/.test(x.op) && refuses(text)) return x.op === 'make' || x.op === 'command' || x.op === 'write' || x.op === 'order' ? no() : null; if (x.op !== 'say') pend = null;
     switch (x.op) {
+      case 'both': { const a = await hear(x.a, op), go = J() && J().ask ? J().ask : ask; if (!a) return null; running++; const b = await Promise.resolve(go(x.b, {})).catch(() => null).finally(() => { running--; }), s = good(b) || b && b.pending ? String(b.text) : `I could not do "${x.b}".`; return { ...(b && b.pending ? b : a), text: `${a.text} ${s}`, say: `${a.say || a.text} ${(b && (b.say || b.text)) || s}`, links: [...(a.links || []), ...((b && b.links) || [])].slice(0, 5) }; }
       case 'say': return run(x.c.steps, x.c.when); case 'rest': { const s = rest.steps; rest = null; return run(s); } case 'drop': return reply(vary('Left alone.', 'Fine, nothing added.'));
       case 'make': if (x.gold) x.t.colour = ''; return put([x.t, ...(x.more || [])]); case 'ask': pend = { need: x.need, t: x.t, at: Date.now() }; return reply(x.q, { intent: 'make_ask', private: false });
       case 'which': { const L = store.doc().things.filter((t) => x.ids.includes(t.id)).map((t) => t.title); pend = { need: 'which', ids: x.ids, text: x.text, at: Date.now() }; return reply(new Set(L).size > 1 ? `Which one: ${L.slice(0, 4).join(', ').replace(/, ([^,]*)$/, ' or $1')}?` : 'There are two with that name. The first or the second?', { intent: 'make_ask' }); }
@@ -180,7 +187,7 @@ export function createMake({ OS = {}, ask, W = globalThis, mind: mindAsk, stored
   }
   const sure = (text) => { try { const x = ready(text); return !!x && !(x.op !== 'say' && x.op !== 'rest' && refuses(text) && !/^(?:make|command|write|order)$/.test(x.op)); } catch (e) { return false; } };
   /** after every answer, whoever gave it */
-  function note(text, r) { if (running) return; if (r && r.intent !== 'make_order') ordered1 = null; mine = !!(r && (r.team === 'make' || r.src === 'make')); if (r && r.intent === 'assistant_name') { const m = /^(.{2,18}?) it is\b/.exec(String(r.text || '')); if (m) { store.change('', (d) => { d.look.name = /^jarvis$/i.test(m[1]) ? '' : m[1]; }, { small: true }); wear(store.doc().look, W); } } }
+  function note(text, r) { if (running || own.has(String(text || ''))) return; if (r && r.intent !== 'make_order') ordered1 = null; mine = !!(r && (r.team === 'make' || r.src === 'make')); if (r && r.intent === 'assistant_name') { const m = /^(.{2,18}?) it is\b/.exec(String(r.text || '')); if (m) { store.change('', (d) => { d.look.name = /^jarvis$/i.test(m[1]) ? '' : m[1]; }, { small: true }); wear(store.doc().look, W); } } }
 
   // ---------------------------------------------------------------- for the minds: the same gate, his own sentence is the yes (hands.js)
   function hands() {
