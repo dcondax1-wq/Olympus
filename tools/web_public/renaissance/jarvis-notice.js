@@ -27,8 +27,11 @@ const asLine = (y) => ({ key: 'n:' + y.id, kind: y.kind, line: y.text, why: [y.w
 /** the best thing to say now, or null */
 async function look() {
   if (looking) return looking; if (at && Date.now() - at < 240e3) return best;      // one thing at a time: the next one waits its four minutes
-  looking = (async () => { await ready; if (!N) return null; const l = await N.look(); const x = l[0] || null; list = l; at = Date.now(); best = x; if (x && !fired.has(x.id + x.sig)) { fired.add(x.id + x.sig); N.shown(x); tellAll(x); aloud(x); } return x || null; })().catch(() => null); const r = await looking; looking = null; return r;
+  looking = (async () => { await ready; if (!N) return null; await facts(); const l = await N.look(); const x = l[0] || null; list = l; at = Date.now(); best = x; if (x && !fired.has(x.id + x.sig)) { fired.add(x.id + x.sig); N.shown(x); tellAll(x); aloud(x); } return x || null; })().catch(() => null); const r = await looking; looking = null; return r;
 }
+/** bills told by voice, his payday and the last step toward a client live in the engine: asked only when it is already awake (never woken for this), for two seconds at most; else what it said last time counts */
+let heard = 0, after = 0;
+async function facts() { if (!W.OS || !W.OS.run || Date.now() - heard < 60e3) return; const p = W.OS.run('notice_facts', {}).then((r) => { if (r && r.ok && N.learn(r)) heard = Date.now(); }).catch(() => {}); await Promise.race([p, new Promise((r) => setTimeout(r, 2000))]); }
 function talk(x) { if (spoke || !quiet() || helloFirst() || !W.JPAGE || !W.JPAGE.speakOn() || !N.mayTalk()) return; spoke = true; W.JPAGE.say(sayOf(x)); }
 /** once on a visit; an iPhone lets a page speak only after a touch, so then his first tap on an empty place says it */
 function aloud(x) {
@@ -36,7 +39,7 @@ function aloud(x) {
   D.addEventListener('pointerup', (e) => { waits = false; if (e.target.closest && e.target.closest('a,button,input,textarea,select,summary,label,[role="button"],[contenteditable]')) { spoke = true; return; } if (helloFirst()) return; if (W.JPAGE) W.JPAGE.prime(); setTimeout(() => talk(x), 700); }, { once: true, capture: true });
 }
 addEventListener('jarvis:ask', (e) => { asked = String(typeof e.detail === 'string' ? e.detail : (e.detail && (e.detail.text || e.detail.q)) || ''); });
-addEventListener('jarvis:reply', () => { const t = asked; asked = ''; if (!t || !R || typeof R.observe !== 'function') return; try { if (R.observe(t).length) dispatchEvent(new Event('jarvis:learned')); } catch (e) { /* nothing kept */ }
+addEventListener('jarvis:reply', () => { if (N && W.OS) { heard = 0; clearTimeout(after); after = setTimeout(facts, 2500); } const t = asked;      /* a step or a bill he just told counts the next time he opens */ asked = ''; if (!t || !R || typeof R.observe !== 'function') return; try { if (R.observe(t).length) dispatchEvent(new Event('jarvis:learned')); } catch (e) { /* nothing kept */ }
   if (W.OS && R.mem && ABOUT.test(t)) oneMemory({ mem: R.mem, run: W.OS.run }).then((x) => { if (x && x.changed) dispatchEvent(new Event('jarvis:learned')); }).catch(() => {}); });
 const ABOUT = /\b(?:remember|forget|undo|birthday|he|she|they|his|her|their|moved to)\b/i;      // sentences after which the engine may know a line more, or a line less
 D.addEventListener('visibilitychange', () => { if (!D.hidden) look(); }); setInterval(() => { if (!D.hidden) look(); }, 300e3); setTimeout(look, 2500);

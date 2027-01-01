@@ -105,6 +105,8 @@ def leads_call(ctx, next=False):
 @tool("client_add", "Add a client: the company on file, with a person when you name one", AG, "write", {"name": T, "person": T}, need=["name"], hear=[r"^(?:add|create|make|save|set up) (?P<name>(?!(?:a|an|the|this|that|it|them|new)\b).+?)(?:,? with (?P<person>[A-Z][\w'-]+(?: [A-Z][\w'-]+)?),?)? as (?:a |my |our )?(?:new )?client$", r"^(?:add|create) (?:a )?new client:? (?:called |named )?(?P<name>.+?)(?:,? with (?P<person>[A-Z][\w'-]+(?: [A-Z][\w'-]+)?))?$", r"^(?P<name>[A-Z][\w&' .-]+?) is (?:now )?(?:a |my |our )(?:new )?client(?: now)?$"])
 def client_add(ctx, name, person=""):
     from agency import osm
+    from . import earn_stop
+    if no := earn_stop.said(name.strip(" .\"'")): raise Refused(f"{no} So that name is not filed as a client. If that changed, say: take {name.strip()} off the never-contact list.", "not_ready")
     name = name.strip(" .\"'"); same = lambda s: re.sub(r"[^a-z0-9]", "", str(s or "").lower()); old = next((r for r in store.find("company", scope="real", limit=5000) if same(r.get("name")) == same(name)), None); p = next((x for x in store.find("contact", scope="real", limit=5000) if same(x.get("company")) == same(name) or person and same(x["name"]) == same(person)), None)
     if old and old.get("stage") == "client": return {"say": f"{old['name']} is already your client.", "items": [old]}
     slug = (old or {}).get("slug") or (p or {}).get("client") or osm.slug(name, 30); r = store.put("company", {"name": name, "title": name, "slug": slug, "stage": "client"}, **({"id": old["id"]} if old else {"key": slug}), client=slug, by="owner", source="said")

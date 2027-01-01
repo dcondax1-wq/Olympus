@@ -390,3 +390,14 @@ def tasks_left(ctx):
 def told_list(ctx):
     L = [m for m in store.find("memory", scope="real", limit=5000) if not m.get("card") and alive(m) and m.get("about") not in ("alias", "style", "format")]
     return {"say": f"{len(L)} line{'s' * (len(L) != 1)} you told me.", "lines": [{"id": m["id"], "text": m["text"], "at": m["made"]} for m in L], "private": True}
+
+
+@tool("notice_facts", "What the page needs to notice something in time: the bills he told, the next payday, the last step toward a client", G, "read", {})
+def notice_facts(ctx):
+    """read only, no word of it is ever sent: renaissance/jarvis-notice.js keeps the answer on this device and jarvis/notice.js says the one thing that matters"""
+    from . import tools_bills as B, tools_earn as E
+    day = lambda t: dt.datetime.fromtimestamp(t).date().isoformat(); L = [d.get("at") or 0 for d in E.asked()]; g = store.meta("earn.log") or {}; L += [x[0] for x in g.get("told", []) if x]
+    for k in ("call", "payment", "agreement", "proposal"): L += [r.get("at") or 0 for r in store.find(k, scope="real", limit=2000)]
+    pays = B.paydays(B.pay(), B.today() + dt.timedelta(1), 1) if B.pay() else []
+    return {"ok": True, "say": "Read.", "private": True, "bills": [{"name": r["title"], "amount": r["cents"] / 100, "due": r["next"], "every": r["every"]} for r in B.subs() if r.get("next")][:60],
+            "payday": str(pays[0]) if pays else "", "step": day(max(L)) if any(L) else "", "client": bool(E.clients()) or any(c.get("stage") == "client" for c in store.find("company", scope="real", limit=3000)), "asked": g.get("asked", 0) + len(E.asked())}

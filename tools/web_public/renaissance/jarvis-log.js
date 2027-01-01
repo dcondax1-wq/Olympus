@@ -16,9 +16,10 @@ export const hide = (s) => String(s == null ? '' : s).replace(KEYS, '[hidden]').
 const SKIP = /^(yes|no|yep|nope|ok(ay)?|stop|cancel|undo|mute|unmute|thanks?( you)?|(set ?up|turn (on|off)) (the )?(smart|ai).*)[.!?]*$/i;
 
 export function createLog(o) {
-  const st = (o && o.storage) || null, now = (o && o.now) || Date.now; let L = null, n = 0;
-  const load = () => { if (L) return L; try { L = arr(JSON.parse(st.getItem(KEY) || '[]')).filter((x) => x && typeof x.q === 'string' && typeof x.a === 'string' && Number.isFinite(x.t)); } catch (e) { L = []; } L = L.filter((x) => now() - x.t < KEEP * 864e5).slice(0, MAX); return L; };
-  const save = () => { for (let k = 0; k < 4; k++) { try { if (L.length) st.setItem(KEY, JSON.stringify(L)); else st.removeItem(KEY); return true; } catch (e) { L = L.slice(0, Math.floor(L.length / 2)); } } return false; };   // the phone is full: the oldest go first
+  const st = (o && o.storage) || null, now = (o && o.now) || Date.now; let L = null, n = 0, was0 = null;
+  const load = () => { let x0 = null; try { x0 = st.getItem(KEY); } catch (e) { /* closed */ } if (L && x0 === was0) return L; was0 = x0;      // another page, or "forget that", wrote since: what is gone stays gone
+    try { L = arr(JSON.parse(x0 || '[]')).filter((x) => x && typeof x.q === 'string' && typeof x.a === 'string' && Number.isFinite(x.t)); } catch (e) { L = []; } L = L.filter((x) => now() - x.t < KEEP * 864e5).slice(0, MAX); return L; };
+  const save = () => { for (let k = 0; k < 4; k++) { try { if (L.length) st.setItem(KEY, JSON.stringify(L)); else st.removeItem(KEY); was0 = st.getItem(KEY); return true; } catch (e) { L = L.slice(0, Math.floor(L.length / 2)); } } return false; };   // the phone is full: the oldest go first
   const on = () => { try { return st.getItem(OFF) !== '1'; } catch (e) { return false; } };
   const api = {
     get on() { return on(); },

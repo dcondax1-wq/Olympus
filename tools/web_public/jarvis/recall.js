@@ -225,7 +225,7 @@ export function createRecall(o0) {
   }
   const USE = { payday: 'I hold your bills against it from now on.', date: 'I tell you a few days before.', 'work.hours': 'I keep your day clear of it.', goal: 'I will hold you to it, one small step at a time.' };
   /** something he said on the way to something else: kept when it is plain, never when it is private */
-  function observe(t0) { if (!DAY) return []; const t = plain(t0); if (!t || HIDE.test(t) || dayFor(t) || (waiting() && (YES.test(t) || NO.test(t)))) return []; return learn(t, nowMs()).filter((x) => !x.ask).map((x) => put(x, t, 'talk')).filter((p) => p && !p.known).map((p) => p.item); }
+  function observe(t0) { if (!DAY) return []; const t = plain(t0); if (!t || HIDE.test(t) || dayFor(t) || mem.list().some((x) => x.said && norm(x.said) === norm(t0) && nowMs() - x.u < 300e3) || (waiting() && (YES.test(t) || NO.test(t)))) return []; return learn(t, nowMs()).filter((x) => !x.ask).map((x) => put(x, t, 'talk')).filter((p) => p && !p.known).map((p) => p.item); }
   // "how do you know that", "that's wrong, it is Marko", "forget that": about the one line he was just told
   const HOWKNOW = /^(?:how (?:do|did|would) you know(?: (?:that|this|it))?|where (?:did|do) you (?:get|have|know) (?:that|this|it)(?: from)?|who told you(?: that| this)?|when did i (?:say|tell you) (?:that|this))$/i, WRONG = /^(?:no,? |nope,? |wrong,? )?(?:that'?s|that is|it'?s|this is)? ?(?:wrong|not right|not true|incorrect|old|outdated)?[,.;: ]*(?:it'?s|it is|it should be|make it|change it to|the right (?:one|name|answer) is) (?!not\b|fine|ok|good|wrong|true|right\b)(.{2,80})$/i, FORGET = /^(?:please )?(?:forget|delete|erase|drop) (?:that|this|it)(?: again)?$/i;
   function aboutLast(t0) {

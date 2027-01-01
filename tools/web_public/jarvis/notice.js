@@ -53,7 +53,7 @@ export const marketDays = (from, to) => { const l = []; for (let d = from, i = 0
 export const KINDS = {
   clock: { base: 40, every: 1, lead: 2, name: 'the 7-day clocks' }, pc: { base: 25, every: 1, lead: 1, name: 'the PC being quiet' }, payout: { base: 40, every: 3, lead: 0, name: 'payouts' }, passed: { base: 40, every: 3, lead: 0, name: 'passed accounts' },
   room: { base: 35, every: 2, lead: 0, name: 'accounts close to their limit' }, bill: { base: 30, every: 1, lead: 2, name: 'bills' }, soon: { base: 45, every: 1, lead: 0, name: 'what starts soon' }, deadline: { base: 28, every: 1, lead: 1, name: 'deadlines' },
-  promise: { base: 30, every: 1, lead: 1, name: 'promises' }, owed: { base: 18, every: 4, lead: 0, name: 'what people owe you' }, lead: { base: 26, every: 3, lead: 0, name: 'leads' }, waiting: { base: 16, every: 4, lead: 0, name: 'open answers' }, decide: { base: 24, every: 1, lead: 1, name: 'decisions' },
+  promise: { base: 30, every: 1, lead: 1, name: 'promises' }, nodate: { base: 23, every: 4, lead: 0, name: 'promises without a day' }, client: { base: 27, every: 3, lead: 0, name: 'the first client' }, owed: { base: 18, every: 4, lead: 0, name: 'what people owe you' }, lead: { base: 26, every: 3, lead: 0, name: 'leads' }, waiting: { base: 16, every: 4, lead: 0, name: 'open answers' }, decide: { base: 24, every: 1, lead: 1, name: 'decisions' },
   date: { base: 22, every: 2, lead: 3, name: 'birthdays and dates' }, moved: { base: 14, every: 7, lead: 0, name: 'tasks you keep moving' }, data: { base: 20, every: 1, lead: 0, name: 'old data' }, streak: { base: 22, every: 7, lead: 0, name: 'losing streaks' }, pattern: { base: 12, every: 30, lead: 0, name: 'patterns in your trades' },
   habit: { base: 10, every: 4, lead: 0, name: 'habits' }, goal: { base: 8, every: 7, lead: 0, name: 'goals' }, usual: { base: 9, every: 6, lead: 0, name: 'what you usually do' }, hour: { base: 6, every: 30, lead: 0, name: 'your best hour' }, year: { base: 6, every: 300, lead: 0, name: 'a year ago' }, good: { base: 12, every: 400, lead: 0, name: 'good news' },
 };
@@ -113,6 +113,16 @@ const EYES = {
   promise(D, L) {
     return arr(D.promises).filter((p) => p.dir !== 'in' && !p.done && okDay(p.due) && between(D.today, p.due) <= L && between(D.today, p.due) >= -14).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 2).map((p) => { const k = between(D.today, p.due), s = cut(p.text, 90).replace(/[.!?]+$/, '');
       return { id: `promise:${p.id}`, sig: k < 0 ? 'late' : String(k), hours: Math.max(0, k * 24 + 17 - D.min / 60), level: 'soon', private: true, text: `${cap(mirror(s))}. ${k < 0 ? `That was for ${dayWord(p.due, D.today)}` : `That is ${dayWord(p.due, D.today)}`}.`, why: p.t ? `You told me ${dayWord(localDay(p.t), D.today)}.` : 'You told me.', do: k < 0 ? 'Do it today, or tell them a new day.' : 'Do it, then say "I kept my promise".', ask: 'What did I promise?' }; });
+  },
+  /* what he promised and gave no day: once it is a day old, then every fourth day, the oldest first */
+  nodate(D) {
+    const O = arr(D.promises).filter((p) => p.dir !== 'in' && !p.done && !okDay(p.due) && num(p.t) && between(localDay(p.t), D.today) >= 1 && between(localDay(p.t), D.today) <= 60).sort((a, b) => a.t - b.t), p = O[0]; if (!p) return []; const k = between(localDay(p.t), D.today), who = /^[A-Z]/.test(p.who || '') ? p.who : p.who ? `the ${p.who}`.replace(/^the (my|the) /, '$1 ') : '';
+    return [{ id: `nodate:${p.id}`, sig: 'open', hours: null, level: 'soon', private: true, text: `${cap(mirror(cut(p.text, 90).replace(/[.!?]+$/, '')))}. It has no day yet.`, why: `You told me ${k === 1 ? 'yesterday' : `${k} days ago`}.${O.length > 1 ? ` ${n1(O.length - 1, 'more', 'more')} like that.` : ''}`, do: who ? `Give it one: say "the promise to ${who} is for Friday".` : 'Give it a day, or do it now.', ask: 'What did I promise?' }];
+  },
+  /* no client yet, and three days without a step that this device can see. One step is the whole answer */
+  client(D) {
+    const c = obj(D.client); if (c.has !== false || D.min < 480 || arr(D.leads).some((l) => okDay(l.won))) return []; const last = [c.step, ...arr(D.leads).map((l) => l.last)].filter((x) => okDay(x) && x <= D.today).sort().pop() || '', from = last || c.since; if (!okDay(from)) return []; const k = between(from, D.today); if (k < 3) return [];
+    return [{ id: 'client:first', sig: from, hours: null, level: 'soon', private: true, text: last ? `${n1(k, 'day')} without a step toward your first client, as far as I can see.` : `In ${n1(k, 'day')} I have not seen one step toward your first client.`, why: c.asked ? `${n1(c.asked, 'business was', 'businesses were')} asked so far. Nobody pays before somebody is asked.` : 'Nobody was asked yet, and nobody pays before somebody is asked.', do: 'One message to one shop today is enough. I write it, you send it.', ask: 'write the first email to one business' }];
   },
   owed(D) { return arr(D.promises).filter((p) => p.dir === 'in' && !p.done && okDay(p.due) && between(D.today, p.due) <= -1 && between(D.today, p.due) >= -30).slice(0, 1).map((p) => ({ id: `owed:${p.id}`, sig: 'late', hours: null, level: 'soon', private: true, text: `${cap(mirror(cut(p.text, 90).replace(/[.!?]+$/, '')))}. That was for ${dayWord(p.due, D.today)}.`, why: 'You have not told me that it came.', do: `Ask ${p.who || 'them'} today.`, ask: 'Who owes me?' })); },
   /* the agency: a callback that is due, then the ones who heard nothing for three days */
@@ -194,7 +204,7 @@ export function notice(D, S0, opt) {
 export const sayOf = (x) => [x.text, x.level === 'must' || x.kind === 'soon' || x.level === 'good' ? '' : sentences(x.why)[0] || '', x.do].filter(Boolean).join(' ').replace(/"/g, '');
 
 /* ------------------------------------------------------------------------------------------------ the data: everything that is already on this phone */
-export const KEY = 'jarvis.notice.v1';
+export const KEY = 'jarvis.notice.v1', FACTS = 'jarvis.facts.v1';
 const SITE = (() => { try { return new URL('../', import.meta.url).href; } catch (_) { return '/'; } })();
 export function createNotice(o0) {
   const o = obj(o0), nowMs = () => { const t = typeof o.now === 'function' ? +o.now() : Date.now(); return Number.isFinite(t) ? t : Date.now(); };
@@ -232,15 +242,23 @@ export function createNotice(o0) {
     const job = workOf(M); if (job && P && !Object.values(D.workDays).some((l) => l.length)) { for (const d of Object.keys(D.workDays)) if (job.days.includes(dow(d))) D.workDays[d] = [[job.a, job.b]]; D.shift = D.workDays[today]; D.shiftTomorrow = D.workDays[tm] || []; D.atWork = D.shift.some(([a, b]) => min >= a && min < b); const off = (l, w) => l.flatMap(([a, b]) => (w.length ? [[a, Math.min(b, w[0][0])], [Math.max(a, w[0][1]), b]] : [[a, b]])).filter(([a, b]) => b - a >= 5); D.freeToday = off(D.freeToday, D.shift); D.freeTomorrow = off(D.freeTomorrow, D.shiftTomorrow); }
     // his own calendar too: an hour with a dentist in it is not free
     if (P) { const minus = (l, d) => D.events.filter((e) => e.day === d && !e.work && e.start).reduce((L, e) => { const p = P.toMin(e.start), q = e.end ? P.toMin(e.end) : 0, z = q > p ? q : p + 60; return L.flatMap(([x, y]) => (z <= x || p >= y ? [[x, y]] : [[x, p], [z, y]])).filter(([x, y]) => y - x >= 5); }, arr(l)); D.freeToday = minus(D.freeToday, today); D.freeTomorrow = minus(D.freeTomorrow, tm); }
-    if (!arr(D.goals).some((g) => !g.done)) D.goals = arr(D.goals).concat(goalsOf(M)); D.payday = paydayOf(M, today); D.leads = leadsOf(rd('agency.crm.v1'), leads); return D;
+    if (!arr(D.goals).some((g) => !g.done)) D.goals = arr(D.goals).concat(goalsOf(M)); D.payday = paydayOf(M, today); facts(D); D.leads = leadsOf(rd('agency.crm.v1'), leads); return D;
+  }
+  /** what the engine on this device knows (bills told by voice, his payday, the last step toward a client): read by renaissance/jarvis-notice.js, kept in this device's own storage */
+  function facts(D) {
+    const f = obj(rd(FACTS)); if (!okDay(f.day)) return; const P = { addMonths: (d, n, dom) => { const [y, m] = d.split('-').map(Number), x = new Date(Date.UTC(y, m - 1 + n, 1)), e = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate(); return `${x.getUTCFullYear()}-${pad(x.getUTCMonth() + 1)}-${pad(Math.min(dom, e))}`; } };
+    for (const b of arr(f.bills)) if (isObj(b) && okDay(b.due) && !D.bills.some((x) => low(x.name) === low(b.name))) D.bills.push({ name: cap(String(b.name || 'A bill').slice(0, 40)), amount: num(b.amount) || 0, due: nextBill(P, b, D.today), autopay: false, every: b.every });
+    if (okDay(f.payday) && f.payday > D.today) D.payday = f.payday; D.client = { has: f.client === true, step: okDay(f.step) ? f.step : '', since: okDay(f.since) ? f.since : f.day, asked: num(f.asked) || 0 };
   }
   const state = () => { const s = obj(rd(KEY)); return { v: 1, said: obj(s.said), mute: obj(s.mute), later: obj(s.later), lead: obj(s.lead), day: obj(s.day), push: obj(s.push), last: obj(s.last), seen: num(s.seen) || 0 }; };
   function save(s) { const t = localDay(nowMs()); for (const k of Object.keys(s.said)) if (!okDay(s.said[k].d) || between(s.said[k].d, t) > 400) delete s.said[k]; for (const k of Object.keys(s.later)) if (!(s.later[k] > t)) delete s.later[k]; try { store().setItem(KEY, JSON.stringify(s)); return true; } catch (_) { return false; } }
   let last = [];
   async function look(opt) { const D = await data(), l = notice(D, state(), opt); if (!(opt && opt.peek)) last = l.length ? l : last; return l; }
   const kindOf = (id) => { const k = String(id || '').split(':')[0]; return KINDS[k] ? k : ''; };
+  /** the answer of the engine's notice_facts, kept with the first day it was read */
+  function learn(r) { if (!isObj(r) || !Array.isArray(r.bills)) return false; const o = obj(rd(FACTS)), t = localDay(nowMs()); try { store().setItem(FACTS, JSON.stringify({ day: t, since: okDay(o.since) ? o.since : t, bills: r.bills.slice(0, 60), payday: r.payday || '', step: r.step || '', client: r.client === true, asked: num(r.asked) || 0 })); return true; } catch (_) { return false; } }
   return {
-    data, look, state, get last() { return last; }, world: () => world(),
+    learn, data, look, state, get last() { return last; }, world: () => world(),
     shown(x) { const s = state(), t = localDay(nowMs()), y = isObj(x) ? x : last.find((z) => z.id === x); if (!y) return false; const had = s.said[y.id]; if (!(had && had.d === t && had.sig === y.sig)) s.day = { d: t, n: (s.day.d === t ? s.day.n || 0 : 0) + (y.level === 'must' ? 0 : 1) }; s.said[y.id] = { d: t, sig: y.sig }; s.last = { id: y.id, kind: y.kind, t: nowMs(), text: y.text, why: y.why, do: y.do }; return save(s); },
     later(id) { const s = state(); s.later[id] = addDays(localDay(nowMs()), 1); return save(s); },
     mute(k) { const s = state(), x = KINDS[k] ? k : kindOf(k); if (!x) return ''; s.mute[x] = localDay(nowMs()); return save(s) ? KINDS[x].name : ''; }, unmute(k) { const s = state(); if (k) delete s.mute[KINDS[k] ? k : kindOf(k)]; else s.mute = {}; return save(s); },

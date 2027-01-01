@@ -21,11 +21,13 @@
 // 12-26 (he remembers): an item may also carry   kind 'person' | 'decision' | 'promise'   who (a name)   dir ('in' = promised TO him)   due (YYYY-MM-DD)
 // done (ms, a promise that was kept)   why (a decision's reason)   pin   prev: [{ t, text }] (what it said before, newest first, 5 at most).
 //   12-30: via 'talk' (heard in passing) | 'yes' (he said yes to keeping it) | 'page', and said = his own sentence, so "how do you know that" has an answer
+//   2027-01-01: on = the day it happened (YYYY-MM-DD), when that is not simply the day he told it
 //   understand(text, now)           -> { kind, who?, dir?, due?, why? }   what one sentence of his is (used by remember, act.js, recall.js, the page)
 //   mem.update(id, patch)           -> { ok, item, before }      mem.restore(items) -> n      mem.lastError = 'full' when the phone had no room
 // Every read looks at the phone again (two pages, or act.js, may have written), a full phone is said, and nothing old is dropped in silence.
 
 import { norm, tokens, fuzzyEq } from './router.js';
+import { kept, settled, ready } from './memkeep.js?v=1';
 
 export const MEM_KEY = 'jarvis.memory.v1';
 export const MAX_ITEMS = 1500;
@@ -115,7 +117,7 @@ export function createMemStore(opts) {
   }
   // the extra fields, only when they are there (an old item stays byte for byte what it was)
   function more(x) {
-    const m = {}, who = clean(x.who).slice(0, 60); if (who) m.who = who; if (x.dir === 'in') m.dir = 'in'; if (okDay(x.due)) m.due = x.due; if (Number.isFinite(x.done) && x.done > 0) m.done = x.done; if (x.pin === true) m.pin = true;
+    const m = {}, who = clean(x.who).slice(0, 60); if (who) m.who = who; if (x.dir === 'in') m.dir = 'in'; if (okDay(x.due)) m.due = x.due; if (okDay(x.on)) m.on = x.on; if (Number.isFinite(x.done) && x.done > 0) m.done = x.done; if (x.pin === true) m.pin = true;
     if (/^(?:talk|page|note|yes)$/.test(x.via)) m.via = x.via; const said = clean(x.said).slice(0, 200); if (said && !hasSecret(said)) m.said = said;      // 12-30: how it got here, and his own sentence
     const why = clean(x.why).slice(0, 200); if (why && !hasSecret(why)) m.why = why;
     const prev = (Array.isArray(x.prev) ? x.prev : []).filter((p) => isObj(p) && clean(p.text) && !hasSecret(p.text)).slice(0, 5).map((p) => ({ t: Number.isFinite(p.t) ? p.t : 0, text: clean(p.text) })); if (prev.length) m.prev = prev;
@@ -133,11 +135,15 @@ export function createMemStore(opts) {
     let txt = null, raw = null;
     try { const st = store(); if (!st && D) return D; txt = st ? st.getItem(MEM_KEY) : null; } catch (_) { if (D) return D; }
     if (D && txt === seen0) return D;             // the same text as the last read or write; another page's write is taken in
-    try { raw = JSON.parse(txt || 'null'); } catch (_) { raw = null; }
+    try { raw = JSON.parse(txt || 'null'); } catch (_) { raw = null; try { store().setItem('jarvis.memory.damaged', txt); } catch (_) { /* no room for it */ } }      // a text that cannot be read is put aside, never written over
     D = normalise(raw); seen0 = txt;
     return D;
   }
-  function save() { lastError = ''; try { const st = store(), x = JSON.stringify(D); if (st) { st.setItem(MEM_KEY, x); seen0 = st.getItem(MEM_KEY); } return true; } catch (_) { lastError = 'full'; D = null; return false; } }
+  function save() {
+    lastError = ''; try { const st = store(), x = JSON.stringify(D); if (st) { try { st.setItem(MEM_KEY, x); } catch (e) { if (!room(st)) throw e; st.setItem(MEM_KEY, x); } seen0 = st.getItem(MEM_KEY); kept(x, st); } return true; } catch (_) { lastError = 'full'; D = null; return false; }
+  }
+  /** the phone is full: what he told goes before old talks, so the older half of those makes room. Nothing else is touched */
+  function room(st) { try { const L = JSON.parse(st.getItem('jarvis.log.v1') || '[]'); if (!Array.isArray(L) || L.length < 4) return false; st.setItem('jarvis.log.v1', JSON.stringify(L.slice(0, Math.floor(L.length / 2)))); return true; } catch (_) { return false; } }
   const FULL = () => ({ ok: false, reason: 'full' });
 
   function score(it, qk, qtoks) {
@@ -227,7 +233,7 @@ export function createMemStore(opts) {
     return out;
   }
   return {
-    remember, search, forget, update, restore, get lastError() { return lastError; }, exportJson, importJson, prefs,
+    settled, ready, remember, search, forget, update, restore, get lastError() { return lastError; }, exportJson, importJson, prefs,
     list: () => load().items.slice().reverse(), get: (id) => load().items.find((x) => x.id === id) || null, count: () => load().items.length,
     clear: () => { const n = load().items.length; D = { v: 1, items: [] }; save(); return n; }, reload: () => { D = null; seen0 = null; return load().items.length; },
   };
