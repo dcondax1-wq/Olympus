@@ -1,0 +1,19 @@
+/* What he planned a moment ago is in the next answer about that day, however slow the joining of his two lists is (his own records and the Planner's list, renaissance/os/today.js sync).
+ * 2027-01-01: "put the gym in there at 11", "nah make it noon", "so how does tomorrow look now" left the gym out when the join was already on its way: kept, on the right day, and not said.
+ *   node tests/test_p0101_list_join.cjs        made-up tasks only, nothing leaves the page */
+const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../tools/web_public');
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' };
+let n = 0, bad = 0; const ok = (name, x, d) => { n++; if (!x) { bad++; console.log('FAIL', name, '->', JSON.stringify(d).slice(0, 700)); } };
+(async () => {
+  const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(ROOT, u); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', T[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
+  await new Promise((k) => srv.listen(0, '127.0.0.1', k)); const b = await chromium.launch({ args: ['--disable-gpu', '--disable-3d-apis'] });
+  const one = async (slow) => {
+    const c = await b.newContext({ ...devices['iPhone 15 Pro'], viewport: { width: 402, height: 874 }, timezoneId: 'America/New_York', serviceWorkers: 'block' }), p = await c.newPage(); await c.route(/^https?:\/\/(?!127)/, (q) => q.abort());
+    await p.goto(`http://127.0.0.1:${srv.address().port}/renaissance/more.html?nointro=1`); await p.waitForFunction(() => window.OS && window.JARVIS_SMART && window.JARVIS_SMART.plus, null, { timeout: 90000, polling: 200 });
+    const ask = (q) => p.evaluate(async (x) => { const t = performance.now(), r = (await window.JARVIS_SMART.ask(x)) || {}; return { text: String(r.text || ''), ms: Math.round(performance.now() - t) }; }, q);
+    for (const s of ['Add a task: finish the preview for Maya tomorrow at 3', 'Add a task: call the dentist tomorrow at 9', 'When am I free tomorrow', 'so what about between the dentist and 3']) await ask(s); await p.waitForTimeout(1500);
+    await p.evaluate((d) => { const O = window.OS, run = O.run.bind(O); O.run = async (name, a) => { if (name === 'tasks_sync') await new Promise((k) => setTimeout(k, d)); return run(name, a); }; }, slow);          // only the join is slow
+    const put = await ask('put the gym in there at 11'), noon = await ask('nah make it noon'), day = await ask('so how does tomorrow look now'), at = await p.evaluate(() => JSON.parse(localStorage.getItem('ren.planner.tasks') || '[]').filter((t) => /gym/i.test(t.text)).map((t) => t.time));
+    ok(`join ${slow} ms late: added`, /gym/i.test(put.text) && /gym.*12 PM/i.test(noon.text), [put, noon]); ok(`join ${slow} ms late: the gym is in tomorrow, at noon`, /gym at 12:00 PM/i.test(day.text), day); ok(`join ${slow} ms late: the two he had are still there`, /dentist at 9:00 AM/i.test(day.text) && /Maya at 3:00 PM/i.test(day.text), day); ok(`join ${slow} ms late: once on the Planner's list, at noon`, at.length === 1 && at[0] === '12:00', at); ok(`join ${slow} ms late: no longer than the join and a little`, day.ms < 2 * slow + 4500, day.ms); await c.close(); };
+  const Q = [0, 1000, 2500]; await Promise.all([0, 1].map(async () => { while (Q.length) await one(Q.shift()); })); await b.close(); srv.close(); console.log(`${n - bad}/${n}`); process.exit(bad ? 1 : 0);
+})().catch((e) => { console.log('FAIL', String(e.stack || e).slice(0, 700)); process.exit(1); });
