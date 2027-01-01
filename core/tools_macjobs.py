@@ -479,7 +479,7 @@ def early_mac(text):
         if name == "mac_find" and re.search(r"\b(?:big|large|unused|duplicates?|doubles|identical|copies|missing|conflict\w*)\b", w, re.I) or name == "mac_close_all" and not re.search(rf"apps?|programs|windows|{ON}", t, re.I): continue
         if name in ("mac_open", "mac_find", "mac_read") and OTHERS.search(w): continue
         if name == "mac_write" and re.match(r"\w+(?: me)?(?: an?)?(?: new)? (?:note|document|doc)\b", t, re.I) and not a.get("where") and not re.search(ON, t, re.I): continue          # "make a note called groceries" is a note, not a file
-        if name == "mac_open" and re.match(r"(?:pictures?|photos?|images?|videos?|clips?|songs?) of\b", w, re.I) and not re.search(ON, t, re.I): continue
+        if name in ("mac_open", "mac_find") and re.match(r"(?:pictures?|photos?|images?|videos?|clips?|songs?) of\b", w, re.I) and not re.search(ON, t, re.I): continue
         if name == "mac_zip" and not re.match("zip", t, re.I) and not (re.search(rf"folder|{FILEY}|{ON}", t, re.I)): continue
         if name == "mac_unzip" and not re.search(r"zip", t, re.I): continue
         if name == "mac_research": a["topic"] = re.sub(r"^(?:about|on|for) ", "", a["topic"], flags=re.I)
