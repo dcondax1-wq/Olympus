@@ -30,7 +30,6 @@ CFG = json.loads(AK.read(os.path.join(REN, "agency_one.json")))
 
 def static():
     html, js, core, roof, css = (AK.read(os.path.join(REN, f)) for f in ("agency.html", "agency-one.js", "agency-onecore.js", "agency-roof.js", "agency-one.css"))
-    roof += AK.read(os.path.join(REN, "agency-life.js"))      # what moves by itself in the picture of the house
     book = {p["id"]: p for p in json.loads(AK.read(os.path.join(AK.ROOT, "agency/pricebook.json")))["packages"]}
     o = CFG["offer"]
     b = book[o["package"]]
@@ -43,7 +42,7 @@ def static():
     check("a. the words, the price and the three tries are the sales kit's (agency/roofing_kit.json; the agency name stays out until he picks one)", mine == {x["id"]: plain(x["say"]) for x in kit["openers"]}
           and [kit["offer"][k] for k in ("setup", "monthly", "min_months")] == [o["setup"], o["monthly"], o["min_months"]] and kit["rules"]["try_days"] == CFG["try_days"] and kit["rules"]["per_day"] == CFG["day_goal"]
           and [f["say"] for f in next(x for x in kit["openers"] if x["id"] == "weak")["facts"]] == [f["say"] for f in CFG["facts"]], (mine, kit["openers"]))
-    ours = "".join(AK.read(os.path.join(REN, n)) for n in ("agency.html", "agency_one.json", "agency-one.js", "agency-onecore.js", "agency-roof.js", "agency-life.js"))
+    ours = "".join(AK.read(os.path.join(REN, n)) for n in ("agency.html", "agency_one.json", "agency-one.js", "agency-onecore.js", "agency-roof.js"))
     check("a. where he is stays rough: a town for the maps and one decimal for the forecast (whole degrees put it 36 miles off), no key called home or place, no exact spot in any file of the page", set(CFG["area"]) == {"town", "lat", "lon"} and all(round(CFG["area"][k], 1) == CFG["area"][k] for k in ("lat", "lon"))
           and not {"home", "place"} & set(CFG) and "{home}" not in says and not re.search(r"\b39\.[2-6]\d|\b77\.[2-6]\d|\b(?:his|my|your) (?:home|house|address|street)\b", ours, re.I), CFG["area"])
     check("a. nothing a roofer may not promise is in the words", not re.search(r"free roof|deductible|insurance claim|guarantee|#1|number one|our clients|other clients", says, re.I))
