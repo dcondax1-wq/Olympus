@@ -1,5 +1,5 @@
 /* every business, planner and money hub on an empty and on a made-up phone, plus the entry forms (run by tests/test_d_biz.py) */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const ROOT = path.join(__dirname, '../tools/web_public'), T = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(e ? '' : b); }); });
 (async () => {

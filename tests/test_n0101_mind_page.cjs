@@ -44,7 +44,7 @@ let pass = 0; const bad = [], ok = (n, x, d) => { if (x) pass++; else { bad.push
       r = await z.ask('is my key working'); ok('7. no key yet: says so, and how', /^There is no Google key on this device yet/.test(r.text) && !z.G.asked, r);
     };
     await Promise.all([first(), rest(), gates()]);
-    { const p = y.p, n = await p.evaluate(() => { const i = document.querySelector('#jq, .jask input, .jask textarea, input[type=text], textarea'); if (i) { i.focus(); return i.id || i.className; } return ''; }); await p.keyboard.type('test my key'); await p.keyboard.press('Enter'); const seen = await p.waitForFunction(() => /You need a new key from Google AI Studio/.test(document.body.innerText), null, { timeout: 12000, polling: 300 }).then(() => true, () => false); ok('9. typed on the page: the one thing to do stands on the screen', seen, n); if (process.env.SHOT) { await p.waitForTimeout(1500); await p.screenshot({ path: process.env.SHOT }); } }
+    { const p = y.p, n = await p.evaluate(() => { const i = document.querySelector('#q'); if (i) { i.focus(); return i.id || i.className; } return ''; }); await p.keyboard.type('test my key'); await p.keyboard.press('Enter'); const seen = await p.waitForFunction(() => /You need a new key from Google AI Studio/.test(document.body.innerText), null, { timeout: 12000, polling: 300 }).then(() => true, () => false); ok('9. typed on the page: the one thing to do stands on the screen', seen, n); if (process.env.SHOT) { await p.waitForTimeout(1500); await p.screenshot({ path: process.env.SHOT }); } }
     console.log(`${pass}/${pass + bad.length} passed`);
   } finally { await b.close(); srv.close(); }
   process.exit(bad.length ? 1 : 0);

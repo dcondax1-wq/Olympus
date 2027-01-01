@@ -1,5 +1,5 @@
 // node tests/test_core_org.cjs [folder for pictures]   Today and Clean-up on a real core with an empty home and a made-up Downloads folder; one task in Today, Planner and Home
-const { chromium } = require('playwright'), { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
+const { chromium } = require('./_still.cjs'), { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const PORT = 5900 + (process.pid % 900), U = `http://127.0.0.1:${PORT}`, H = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'org-'))), D = path.join(H, 'Downloads'), pics = process.argv[2]; let bad = 0;
 fs.mkdirSync(path.join(D, 'Filed'), { recursive: true }); const old = Date.now() / 1000 - 60 * 86400, put = (n, t) => { fs.writeFileSync(path.join(D, n), t); fs.utimesSync(path.join(D, n), old, old); };
 put('Filed/plan.pdf', 'same'); put('plan (1).pdf', 'same'); put('tool.dmg', 'disk'); put('note.txt', 'x'); for (let i = 1; i < 4; i++) put(`Screenshot 2026-10-0${i} at 10.00.00.png`, 's' + i);
