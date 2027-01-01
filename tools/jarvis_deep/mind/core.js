@@ -45,7 +45,7 @@ export function createCore(o) {
     const seen = (r) => { const P = arr(r && r.images); if (!P.length || !L.images) return false; S.shot = { images: P.slice(0, Math.min(4, L.images.maxCount || 4)), then: String(r.then || '').slice(0, 400) }; S.priv = true; return true; };
 
     /* one clear command for a job that is here: done before Claude could have said a word */
-    const direct = jobs.length && !opt.hard ? plainJob(q, J) : null;
+    const direct = jobs.length && !opt.hard && opt.direct !== false ? plainJob(q, J) : null;
     if (direct) { const r = await J.run(direct.name, direct.args, { said: q, before: last ? last.q : '', by: 'him', step: (t) => step(t, 'do'), signal: opt.signal }); if (r.private) S.priv = true; if (!seen(r)) return finish({ body: await settle(r, S, step, opt), next: [], note: '' }, { lane: 'do', raw: true, from: 'Done here' }); }
 
     const mem = o.memory && o.memory.ok ? o.memory : null, all = mem ? mem.about(q) : { near: [], more: [] }, wantsMe = FOR_ME.test(q) || R.place;

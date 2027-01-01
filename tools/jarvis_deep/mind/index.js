@@ -106,6 +106,7 @@ export async function createMind(env) {
   /* "I live in ..." style lines are caught by Claude (@@note); "remember that ..." needs no model */
 
   /* ------------------------------------------------------------------ ask */
+  const myHands = () => { try { return (env.hands ? env.hands() : (globalThis.JFACE || {}).hands) || null; } catch (e) { return null; } };
   const E = (code, x) => ({ text: SAY[code] || SAY.upstream_error, sources: [], links: [], pictures: [], follow: [], from: '', private: true, error: { code, text: SAY[code] || SAY.upstream_error }, ...(x || {}) });
   const full = (r) => ({ say: r.text, sources: [], links: [], pictures: [], visual: null, follow: [], from: 'Claude', private: false, ...r });
   async function ask(text, opt) {
@@ -113,6 +114,13 @@ export async function createMind(env) {
     const o = { ...opt, signal: ctl.signal }, step = (x) => { try { if (opt.onStep) opt.onStep(x); if (ui.status) ui.status(x.text); } catch (e) { /* the face */ } }; o.onStep = step;
     const Q = q || 'What is in this picture, and what should I know about it?', quick = first(Q, pick); if (quick) { if (!quick.urgent) thread.add({ q: Q, a: quick.text, lane: 'own', open: false }); return full(quick); }
     try {
+      /* "open Spotify", "look at my screen": his own computer reads his exact words first (../hands/, only in the installed app); null = not for it */
+      const H = myHands(); if (H && H.hear && !arr(opt.images).length && !asked) {
+        const last = thread.last, h = await Promise.resolve(H.hear(Q, { before: last ? last.q : '', signal: ctl.signal, onStep: step })).catch(() => null); if (ctl.signal.aborted) return E('cancelled', { text: '' });
+        if (h && arr(h.images).length && sample) { await LATE(claude, 0); return full(await core.ask(h.then || Q, { ...o, images: h.images, private: true, direct: false })); }
+        if (h) { thread.add({ q: Q, a: h.text, lane: 'own', open: false, ...(h.private ? { priv: true } : {}) }); return full({ ...h, images: undefined, private: !!h.private }); } o.direct = false;
+      }
+      const only = H && H.missing ? H.missing(Q) : ''; if (only && !arr(opt.images).length) return full({ text: only, from: 'This device' });
       const mo = memoryOrder(Q); if (mo) { await LATE(people, 9000); const t = await remember(mo); panels(); return full({ text: t, from: 'Memory', private: true }); }
       if (/^(?:jarvis,? )?(?:send (?:it|the order)|yes,? send it)\W*$/i.test(Q) && kept.length) { const s = await orders.offer(kept[kept.length - 1]); return full({ text: s.text, from: 'Order' }); }
       await LATE(claude, sample ? 0 : 12000); if (!sample || !core) { const t = await ready(Q); return t ? full({ text: t, from: 'Records' }) : E('sampling_disabled', { text: 'For this one I need Claude, and Claude is not open in this view. Open me in the Claude app, signed in.' }); }
