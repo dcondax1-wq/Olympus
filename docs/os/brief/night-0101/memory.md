@@ -36,7 +36,7 @@ New: `jarvis/knows.js`, `jarvis/memkeep.js`, 3 tests. Changed: the files in Wire
 
 ## Tests
 Mine: `test_n0101_memory_knows.mjs` 174/174, `_page.cjs` 8/8 (with Wire 1 and 2), `_tabs.cjs` 4/4.
-The whole `run_jarvis.sh` with Wire 1 and 2: no red of mine is left. Two it found were mine and are fixed: BLITZ named in `knows.js`, and told bills read too late at opening. After those last fixes I reran the suites they touch, not the whole list.
+The whole `run_jarvis.sh` with Wire 1 and 2: no red of mine is left. Two it found were mine and are fixed: the hidden bot named in `knows.js`, and told bills read too late at opening. After those last fixes I reran the suites they touch, not the whole list.
 Red, and the same on the base: bank 370, brief 23/24, human 328/334, book 145/146, j-brain 1, talk 348/351 (base 347), live_page (line open time).
 On the known list: visuals, connect, know, j-agent, j-coach, pocket_speed 13/14. `test_pocket_offline` failed once under load, 4/4 alone. `test_sw_pages.py` did not run (no Playwright for Python here).
 
