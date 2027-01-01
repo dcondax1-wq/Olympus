@@ -14,7 +14,7 @@ const IT = /^(?:(?:ok|okay|yes|so|and|then|please|jarvis|can you|could you|just)
 export function create({ OS, ask, W = globalThis, look, remote, leads, claude, start = 4000, every = 20000 } = {}) {
   const ls = W.localStorage, D = W.document, read = (k, or) => { try { const v = JSON.parse(ls.getItem(k)); return v == null ? or : v; } catch (e) { return or; } }, put = (k, v) => { try { ls.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const phone = () => !!OS.phone, me = Math.random().toString(36).slice(2) + Date.now().toString(36), who = (() => { if (!(W.navigator && W.navigator.locks)) return me; const k = read(COPY + '.who', '') || me; put(COPY + '.who', k); return k; })(), uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-  const brain = look ? Promise.resolve(look) : import('./jobs-brain.js').then((m) => m.createLook()).catch(() => null), far = () => (remote ? Promise.resolve(remote) : import('../../renaissance/os/remote.js').catch(() => null));
+  const brain = look ? Promise.resolve(look) : import('./jobs-brain.js').then((m) => m.createLook()).catch(() => null), far = () => (remote ? Promise.resolve(remote) : import('../../renaissance/os/remote.js?v=2').catch(() => null));
   let near = false, last = '', busy = false, polled = 0;
   async function can() { const B = await brain, R = phone() ? await far() : null, s = R ? R.state() : {}; return phone() ? { key: !!(B && B.ready()), mac: s.paired ? s.mac || 'Mac' : '', vault: !!s.vault } : { key: true }; }
 
@@ -34,7 +34,7 @@ export function create({ OS, ask, W = globalThis, look, remote, leads, claude, s
     return { text: r.say, say: r.short || r.say, links: L, visual: r.visual || undefined, intent: 'jobs', from: r.sources && r.sources.length ? 'Web pages, linked on the page' : phone() ? 'On this phone' : 'On this computer', private: r.private !== false, sources: r.sources || undefined };
   };
   const withClaude = async (r, t) => {                                                                                       // what he gave Claude stands in the same list
-    if (!r.jobs || !/\bjobs?\b|working on|waiting/i.test(t)) return r; const C = await Promise.race([Promise.resolve().then(async () => { const c = claude || (await import('../jobs.js')).createJobs(); return (await c.jobs()).list.filter((j) => j.state !== 'done').slice(-4); }).catch(() => []), new Promise((ok) => setTimeout(ok, 2500, []))]);
+    if (!r.jobs || !/\bjobs?\b|working on|waiting/i.test(t)) return r; const C = await Promise.race([Promise.resolve().then(async () => { const c = claude || (await import('../jobs.js?v=1')).createJobs(); return (await c.jobs()).list.filter((j) => j.state !== 'done').slice(-4); }).catch(() => []), new Promise((ok) => setTimeout(ok, 2500, []))]);
     if (!C.length) return r; if (!r.jobs.length) return null; return { ...r, say: `${r.say}\nWith Claude: ${C.map((j) => String(j.words).slice(0, 90)).join('; ')}.` };
   };
   async function hear(text) {
