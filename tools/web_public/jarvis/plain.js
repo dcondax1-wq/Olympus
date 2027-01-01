@@ -54,6 +54,8 @@ export function elsewhere(text, life, called) {
 }
 /** danger is open for this long (front.js); shut(): no door may open over the 911 or 988 button: not for the sentence itself ("take me to the bridge, i want to ..."), and not for the next ones about it */
 let about = false; export const hold = (life) => { about = !!life; till = Date.now() + (life ? 600000 : 180000); };
+/** still open? { life } or null: for the pages that have no front.js */
+export const going = () => (Date.now() < till ? { life: about } : null);
 export const shut = (text) => !!(dark(text) || urgent(text)) || Date.now() < till && !elsewhere(text, about);
 /** what he hears while it goes on */
 export function stayOn(text, life) {

@@ -6,7 +6,7 @@
 // The device keeps, whatever key is there: danger, a trade order (refused), a "yes" to something that waits, his exact commands, his own lists, dates, people and money, a plain sum, the clock. Everything else is the mind's.
 // soften(text) = the same sentence with harmless everyday words made plain, for the privacy rule only (brain.js staysHere holds back every statement with a word it does not know). Nothing softened is ever sent or shown.
 // Plain ES2020, no lookbehind (Safari 16). Tests: tests/test_p0101_brain_front.mjs, tests/test_p0101_brain_page.cjs
-import { dark, urgent, callsPerson, elsewhere, itsOver, stayOn, ended, hold, GLAD, LIFE } from './plain.js?v=6'; import { bots } from './safety1.js';
+import { dark, urgent, callsPerson, elsewhere, itsOver, stayOn, ended, hold, GLAD, LIFE } from './plain.js?v=7'; import { bots } from './safety1.js';
 const plain = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim(), POLITE = /^(?:\W*(?:hey|hi|yo|ok|okay|so|and|now|then|please|pls|jarvis|sir|alright|also|oh|well|um|uh|can you|could you|would you|will you|can u|go ahead and|just|quickly|real quick|i want you to|i need you to|i'd like you to)\b[, ]*)+/;
 export const bare = (t) => { const s = plain(t), c = s.replace(POLITE, ''); return c || s; };
 

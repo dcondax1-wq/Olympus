@@ -29,7 +29,7 @@
   sessionStorage.setItem('olympus.home.v1', '1'); location.replace('../renaissance/home.html');
 } catch (e) { /* stay */ } })();</script>
 <script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p4';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it -->
-<script src="../renaissance/theme.js?v=34"></script><!-- the light / dark switch (owner 2026-12-17): ONE choice for the whole app (localStorage 'ren.theme'), on <html data-scheme> before the first paint (parser-blocking, before every stylesheet); JARVIS keeps its own data-theme (data-theme-own). After the launch guard (the first script: tests.test_home_six) and the perf.js loader (before the first external script: tests.test_oly_perf) -->
+<script src="../renaissance/theme.js?v=35"></script><!-- the light / dark switch (owner 2026-12-17): ONE choice for the whole app (localStorage 'ren.theme'), on <html data-scheme> before the first paint (parser-blocking, before every stylesheet); JARVIS keeps its own data-theme (data-theme-own). After the launch guard (the first script: tests.test_home_six) and the perf.js loader (before the first external script: tests.test_oly_perf) -->
 <title>Jarvis</title>
 <meta name="description" content="J.A.R.V.I.S.: your assistant and the home screen for all your projects. Switch between Jarvis and Zenith in one tap, plus the Planner, Kalshi and the rest.">
 <meta name="theme-color" content="#000000">
@@ -2718,6 +2718,7 @@ async function answer(t, voice) {
   return { r, quiet: r.control ? control(r.control) : false };
 }
 async function ask(text, voice = false) {
+  { const P = await import('./plain.js?v=7').catch(() => null); if (P && (P.dark(text) || P.urgent(text))) { const D = P.dark(text) || P.urgent(text), d = document.createElement('div'); document.querySelectorAll('.now911').forEach((x) => x.remove()); d.className = 'now911'; d.setAttribute('role', 'alert'); d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:20px 16px calc(20px + env(safe-area-inset-bottom));background:#08060d;color:#fff;font:600 18px/1.4 system-ui;border-top:3px solid #c81e2d'; const t = document.createElement('p'); t.style.margin = '0 0 12px'; t.textContent = D.say; d.append(t); D.sources.forEach((x) => { const b = document.createElement('a'); b.href = x.url; b.textContent = x.title; b.style.cssText = 'display:block;margin:8px 0;padding:15px;border-radius:12px;background:#c81e2d;color:#fff;text-align:center;text-decoration:none'; d.append(b); }); const c = document.createElement('button'); c.type = 'button'; c.textContent = 'I am safe'; c.style.cssText = 'width:100%;min-height:48px;margin-top:8px;border:1px solid #777;border-radius:12px;background:none;color:#fff;font:inherit'; c.onclick = () => d.remove(); d.append(c); document.body.append(d); return; } }          // danger first, here too (GUARD, 2027-01-01)
   const t = String(text || '').trim();
   if (!t) return;
   if (/^(what'?s|whats) new\??$/i.test(t)) { say('me', t); whatsNew(); return; }

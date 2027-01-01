@@ -190,7 +190,7 @@ export async function start(any, ui, cfg) {
 
   /* ---- who answers */
   const brain = () => {                                             // the same module address as renaissance/more.html: one copy on the phone
-    if (!brainP) brainP = import('./chain.js?v=43').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
+    if (!brainP) brainP = import('./chain.js?v=44').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
     return brainP;
   };
   /* what stands on the page (anywhere-page.js): loaded with the sheet */

@@ -160,7 +160,7 @@ export function mount(room, OS) {
   // THE READER (jarvis/meaning-wish.js): loose wording -> the plain sentence he already knows; several jobs in one line, done in his order; "no, I meant ..." is kept on this device
   const reader = import('../../jarvis/meaning-wish.js?v=5').then(async (m) => { const S = m.createWish({ smart: () => aiOn(), embed: () => window.JARVIS_EMBED || null, can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
   // what may not wait (danger, orders out of a page) and what needs no guessing (sums, "half of that", "the other one"): jarvis/plain.js
-  const plainly = import('../../jarvis/plain.js?v=6').then((m) => m.createPlain({ smart: () => aiOn() })).catch(() => null);
+  const plainly = import('../../jarvis/plain.js?v=7').then((m) => m.createPlain({ smart: () => aiOn() })).catch(() => null);
   // everyday wording that has a tool but never reached it ("i did 30 pushups", "make it 5" after a goal, "pause the timer", "yeah" to his own offer, "mute"): jarvis/loose.js
   const loosely = import('../../jarvis/loose.js?v=2').then((m) => m.createLoose()).catch(() => null); let lastR = null;
   let rest = null; const nobody = (r) => LOST(r) || !!(emptyEar && emptyEar(r)); let emptyEar = null; import('../../jarvis/ear.js?v=4').then((m) => { emptyEar = m.EMPTY; }).catch(() => {});
