@@ -16,7 +16,7 @@
 import { createMemStore, MEM_KEY, understand, dayOf, dayPlus, okDay, dueIn, noDay, keywords, isName, hasSecret } from './memstore.js';
 import { norm, tokens } from './router.js';
 import { createDay } from './notice-day.js?v=2';
-import { learn, keyOf, isTell, homeOf, WHY as LEARN_WHY } from './learn.js?v=1';
+import * as LEARN from './learn.js?v=1'; const learn = LEARN.learn, keyOf = LEARN.keyOf, isTell = LEARN.isTell, homeOf = LEARN.homeOf, LEARN_WHY = LEARN.WHY || {};          // by name of the module: a saved old learn.js has no pieces and no WHY
 import { createThread } from './thread-day.js?v=2';
 
 const ASST = 'jarvis.assistant.v1', PLAN = 'ren.planner.v2', TASKS = 'ren.planner.tasks', WAIT = 180e3;

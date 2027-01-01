@@ -22,7 +22,7 @@
 //   command = { id, when: 'good night', steps: [...], on, at }          said = the steps are said for him
 //   look    = { colour, name }                    colour of JARVIS himself; name = what stands at the top of the screen
 // Tests: node tests/test_p0101_make_spec.mjs
-import { orderIn } from '../safety.js';
+import { orderIn } from '../safety1.js';
 import { dark, urgent } from '../plain.js?v=4';
 export const KINDS = ['counter', 'list', 'note', 'timer', 'countdown', 'clock', 'chart', 'link', 'feed', 'ask', 'calc', 'pick', 'steps', 'page'];
 export const FEEDS = ['weather', 'coin', 'rate', 'news', 'stories'];
