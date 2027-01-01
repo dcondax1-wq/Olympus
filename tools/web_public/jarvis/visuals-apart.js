@@ -28,9 +28,11 @@ export function account(name, have) {
   const $ = (v) => (num(v) === null ? '' : `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 2 })}`), rows = [[r.funded ? 'Profit' : 'Balance', $(r.bal)], ['Room', $(r.room)], [r.funded ? 'To payout' : 'To pass', $(r.go)]].filter((q) => q[1]); return rows.length ? V('card', title, '', { name: title, sub: 'no trades in the log yet', rows }, "The PC's last report") : null;
 }
 const task = (t) => (obj(t) && str(t.title) ? V('card', 'On your list', '', { name: str(t.title, 60), sub: t.done ? 'done' : 'open', rows: [['When', [t.due ? nice(t.due) : '', clock(t.time)].filter(Boolean).join(', ')], ['Why', str(t.why, 120)]].filter((x) => x[1]) }, 'Your planner') : null);
+const ROWS = { bill: 1, deal: 1, job: 1, file: 1, site: 1 }, one1 = (v, x, d) => V(v.kind, str(x.name, 60), v.unit || '', { ...(v.kind === 'deal' && Array.isArray(d.stages) ? { stages: d.stages } : {}), ...x }, str(v.from, 60));
 export function apart(v, i, hit, have) {
   if (!obj(v) || !obj(v.data) || !(i >= 0)) return null; const d = v.data, H = obj(have) ? have : {}, trades = arr(H.trades).filter(real), ref = hit && hit.ref !== undefined ? hit.ref : i;
   if (Array.isArray(d.into)) return obj(d.into[i]) ? d.into[i] : null;
+  if (ROWS[v.kind] && Array.isArray(d.items)) { const x = d.items[ref]; if (!obj(x)) return null; const s = one1(v, x, d); return d.items.length > 1 ? s : null; }          /* a row of his bills, deals, jobs, files, shops: that one, solid */
   if (v.kind === 'run') return d.items && d.items[ref] ? one(d.items[ref].trade) : null;
   if (v.kind === 'compare' || v.kind === 'bars' || v.kind === 'table') { const x = arr(d.items || d.rows)[ref], name = Array.isArray(x) ? x[0] : x && (x.name || x.label); return name ? account(name, { rows: H.rows, trades }) : null; }
   if (v.kind === 'path') { const f = arr(H.rows).filter((r) => r.funded); return f.length === 1 && /payout/i.test(v.title) ? account(f[0].name, { rows: H.rows, trades }) : null; }
