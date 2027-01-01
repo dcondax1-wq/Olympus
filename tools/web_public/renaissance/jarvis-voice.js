@@ -9,7 +9,7 @@
  *   his words    "slower", "pause", "skip this", "say that again", "use my headset", "stop reading and answer my question" are done here at once, typed or spoken
  * window.JVOICE = what this file exports. Tests: tests/catalog/test_voice.cjs (a pretend microphone and a pretend voice), tests/test_say.cjs */
 import * as V from '../jarvis/say.js';
-import { voiceCommand, isIOS, isHail, PATIENCE } from '../jarvis/voice-mode.js';
+import { voiceCommand, isIOS, isHail, PATIENCE } from '../jarvis/voice-mode1.js';
 import { createMic, pickDevice } from '../jarvis/voice-engines.js';
 import { createHouse } from '../jarvis/anywhere-house.js?v=1';
 import * as DO from '../jarvis/anywhere-do.js?v=1';

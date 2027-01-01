@@ -1,7 +1,7 @@
 // WEB: the world as a tool for every mind, and as window.JWEB (2027-01-01). The answers themselves are made in ./world.js (who may ask what) and ../web/ (where it is looked up).
 //   await window.JWEB.ask('why do cats purr') -> { text, say, links, from, found? }      found: false = nothing certain; text is then an honest line
 // He asks about the world in the usual way and ./world.js answers; this file only hands the same thing to an AI, the live voice and whoever comes last.
-import { shared } from './world.js';
+import * as WORLD from './world.js'; const shared = WORLD.shared || { world: null };
 export function create() {
   const look = (q) => (shared.world ? shared.world.look(q) : Promise.resolve({ text: 'I cannot look that up yet.', say: 'I cannot look that up yet.', links: [], found: false }));
   if (typeof window !== 'undefined') {
