@@ -26,10 +26,11 @@ export function feedPanels(mind, say, hands) {
   }
   /* SYSTEM CORE: the computer's numbers when the hands have them, else what he runs on here, in the same four bars */
   const ME = []; function core() {
-    const c = arr(P().core).filter((x) => x && x.k), pc = c.filter((x) => /^(cpu|ram|disk|battery)$/.test(x.k)), sc = document.querySelector('#oct .sc'); if (pc.length && W.JSTATS) { const s = { on: true }; for (const x of pc) s[x.k] = x.v; W.JSTATS(s); } if (!sc || pc.length || !c.length) { for (const r of ME) r.hidden = true; return; }
-    const old = [...sc.querySelectorAll('.ba:not([data-me])')]; if (!old.length) return; if (!ME.length) for (const o of old) { const r = o.cloneNode(true); r.dataset.me = '1'; r.dataset.h = ''; o.style.display = 'none'; sc.insertBefore(r, sc.querySelector('.k1')); ME.push(r); } ME[0].style.marginTop = '8px';
+    const c = arr(P().core).filter((x) => x && x.k), pc = c.filter((x) => /^(cpu|ram|disk|battery)$/.test(x.k)), sc = document.querySelector('#oct .sc'); if (pc.length && W.JSTATS) { const s = { on: true }; for (const x of pc) s[x.k] = x.v; W.JSTATS(s); } const live = pc.length || (W.JSTATS_LAST && W.JSTATS_LAST.on); if (!sc || live || !c.length) { for (const r of ME) { r.style.display = 'none'; } if (ME.length && sc) for (const o of sc.querySelectorAll('.ba:not([data-me])')) o.style.display = ''; return; }
+    const old = [...sc.querySelectorAll('.ba:not([data-me])')]; if (!old.length) return; for (const o of old) o.style.display = 'none'; if (!ME.length) for (const o of old) { const r = o.cloneNode(true); r.style.display = ''; r.dataset.me = '1'; r.dataset.h = ''; sc.insertBefore(r, sc.querySelector('.k1')); ME.push(r); } ME[0].style.marginTop = '8px';
     ME.forEach((r, i) => { const x = c[i]; r.style.display = x ? '' : 'none'; if (!x) return; const v = Math.max(0, Math.min(100, Math.round(+x.v || 0))); r.classList.toggle('no', !v); r.firstChild.textContent = String(x.k).toUpperCase(); r.querySelector('b').style.setProperty('--v', v); r.lastChild.textContent = x.t != null ? x.t : v + '%'; r.setAttribute('aria-label', `${x.k}: ${r.lastChild.textContent}`); }); sc.title = 'What I run on here';
   }
+  addEventListener('jarvis:stats', core);
   const refresh = () => { pull(); core(); dispatchEvent(new Event('olympus:os')); }; refresh();
   return { refresh, push };
 }

@@ -15,6 +15,7 @@ env = {
   use(name),                        // claude.use(name) or null, never throws; asked once per name
   cfg,                              // { trigger, built, site }
   getJSON(path), // a file beside the page or null
+  hands(),       // what createHands gave, or null. The mind hears with it first (hands.hear), once; null while he tapped a next question Claude wrote
   ui: {
     confirm({ title, text, yes, no, edit }) -> Promise<false | string>,   // he sees exactly what will happen. String = the (edited) text he said yes to. Only HIS tap or HIS spoken "yes" resolves it
     status(word),                   // one small word under the globe, e.g. 'Searching the web'
@@ -59,6 +60,7 @@ hands.install()  // called straight from his click; the face draws the button on
 hands.onSummon(fn)   // Option+Space / Alt+J: the face comes up, stops talking, puts the cursor in the field
 hands.note       // one line when something is missing, or ''
 ```
+The numbers of his computer go to `window.JSTATS(s)` (and `window.JSTATS_LAST`); the SYSTEM CORE panel shows them instead of the page's own four bars.
 Jobs register themselves in `window.JHANDS`; the mind calls them. `ask: 'first'` goes through `env.ui.confirm`.
 
 ## Build (APPBRAIN owns `tools/jarvis_deep.py`; the page itself is built by `face/build.py`)

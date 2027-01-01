@@ -159,11 +159,7 @@ def write(folder, cfg):
     for x in left:
         print("skipped (the page lives without it):", x)
     html = read(os.path.join(SRC, "page.html"))
-    shell = os.path.join(SRC, "hands", "shell.js")            # installed on his computer: what the Claude app asks him for, once (the list is the hands' own)
-    ask = re.search(r"PERMISSIONS\s*=\s*\[([^\]]*)\]", read(shell)) if os.path.isfile(shell) else None
-    if ask:
-        asked = json.dumps({"permissions": re.findall(r"[\"']([\w-]+)[\"']", ask.group(1))}, separators=(",", ":"))
-        html = html.replace("<script>/*MOTION*/", f'<script type="application/json" id="claude-artifacts-manifest">{asked}</script>\n<script>/*MOTION*/', 1)
+    # the list of what his computer allows is not written here: tools/jarvis_deep.py puts it on the computer's page only (it would switch web search off)
     c = json.dumps(cfg, separators=(",", ":")).replace("<", "\\u003c")
     put = {"/*CFG*/{}/*END CFG*/": c, "/*CSS*/": styles(), "/*MOTION*/": read(os.path.join(WEB, "renaissance", "motion.js")), "/*STILL*/": data_uri("renaissance/jarvis-reactor-still.webp"), "/*APP*/": app}
     for k, v in put.items():

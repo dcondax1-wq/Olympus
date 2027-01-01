@@ -18,7 +18,7 @@ function load3d() {
 }
 
 export function createRoom({ field, onTap }) {
-  const host = $('jhud'), ans = $('ans'), stand = $('stand'), view = $('jview'), pre = $('pre'); let room = null, place = 'home', state = 'idle', long = false, kb = 0, nap = false, napT = 0, lv = 0;
+  const host = $('jhud'), ans = $('ans'), stand = $('stand'), view = $('jview'), pre = $('pre'); let room = null, place = 'home', state = 'idle', long = false, kb = 0, nap = false, napT = 0, lv = 0, seen = null;
   const k = () => +getComputedStyle(R).getPropertyValue('--ok') || 1, tall = () => innerHeight >= innerWidth || innerHeight >= 560;
 
   /* the core's place for a long answer; every other place is the reactor's own October rule */
@@ -39,7 +39,7 @@ export function createRoom({ field, onTap }) {
     } else {
       const dock = $('dock').getBoundingClientRect(), bar = Math.round(h - dock.top + 10), head = $('toDesk').getBoundingClientRect().bottom || 56, d = cl(h * .17, 84, 168);
       st.setProperty('--dock', `${bar}px`); st.setProperty('--fx', '0px'); st.setProperty('--fr', '0px'); st.setProperty('--fb', `${Math.max(bar, 74)}px`); st.setProperty('--fs', Math.max(1, Math.min(1.12, innerWidth / 390)).toFixed(3));
-      const word = D.querySelector('#oct .st'), wr = word && word.getClientRects().length ? word.getBoundingClientRect() : null, under = wr && wr.top > h * .3 ? (place === 'think' ? wr.bottom + 8 : wr.top - 4) : h * .58;      // the word under the globe, and right below it the words
+      const word = D.querySelector('#oct .st'), wr = word && word.getClientRects().length ? word.getBoundingClientRect() : null, at = wr && wr.top + scrollY > h * .3 ? (seen = { w: innerWidth, h, top: wr.top + scrollY, bottom: wr.bottom + scrollY }) : seen && seen.w === innerWidth && seen.h === h ? seen : null, under = at ? (place === 'think' ? at.bottom + 8 : at.top - 4) : h * .58;      // the word under the globe, and right below it the words
       if (place === 'answer' && !long && tall() && h - bar - under < 170) long = true;                                       // no room under the globe (a wide, low window): the small core at once
       if (!tall()) { st.setProperty('--fx', `${Math.round(innerWidth * .36)}px`); st.setProperty('--fr', '0px'); }
       st.setProperty('--ft', long && place === 'answer' && tall() ? `${Math.round(head + d * 1.02)}px` : tall() ? `${Math.round(Math.min(under, h - bar - 64))}px` : `${head + 2}px`);

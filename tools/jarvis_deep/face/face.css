@@ -53,3 +53,9 @@ html[data-float="1"] :is(#oct .hd, .rm-top) { -webkit-app-region: drag; app-regi
 #ans .fb { margin: 4px 0; }
 #oct .ba[data-me] span { font-size: 9px; letter-spacing: 0; }
 @media (orientation: landscape) and (max-height: 559px) { html[data-oct="p"] .rm-dock::before { display: none; } }
+/* no blur over a picture that moves sixty times a second: on a phone it costs frames, and the bar is dark enough without it */
+html[data-oct="p"] #oct .cm { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.fa .fa-tool { white-space: nowrap; }
+@media (max-width: 345px) { html[data-look="reactor"] .rm-top h1 span { font-size: 18px; letter-spacing: .08em; } }
+/* a fully solid bar lets the browser skip the part of the moving picture behind it, and some draw the top of the picture wrong then (seen at 720 x 900) */
+html[data-oct="p"] #dock { opacity: .996; }

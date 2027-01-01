@@ -2,7 +2,7 @@
  * The hands (Mac / PC, installed) or the page itself put numbers in with window.JSTATS({ on, cpu, ram, disk, battery, name }). Same shape as the site's watch(). */
 export function watch(tell) {
   let on = true, last = window.JSTATS_LAST || { on: false, asked: true, cpu: null, ram: null, disk: null, battery: null };
-  window.JSTATS = (s) => { last = window.JSTATS_LAST = { on: false, asked: true, cpu: null, ram: null, disk: null, battery: null, ...s }; if (on) tell(last); };
+  window.JSTATS = (s) => { last = window.JSTATS_LAST = { on: false, asked: true, cpu: null, ram: null, disk: null, battery: null, ...s }; if (on) tell(last); dispatchEvent(new Event('jarvis:stats')); };
   setTimeout(() => on && tell(last), 0);
   return { rest() {}, stop() { on = false; } };
 }
