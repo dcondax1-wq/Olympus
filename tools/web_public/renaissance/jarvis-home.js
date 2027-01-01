@@ -16,7 +16,7 @@
 import { dataOf } from '../jarvis/hud.js?v=11';
 import { hourly, hourOf, timeOf } from './jarvis-log.js?v=3';
 import './jarvis-thread.js?v=5';
-import './jarvis-scenes.js?v=2';
+import './jarvis-scenes.js?v=3';
 import { choose, part, first, why } from './jarvis-picture.js?v=3';
 import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=10';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');
@@ -138,6 +138,7 @@ function lay() {
   R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => !e.hidden && !/^(jsay|first|miTab)$/.test(e.id) && !/mi-foh/.test(e.className) && e.offsetHeight > 0) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
 }
 const later1 = () => { lay(); setTimeout(lay, 420); setTimeout(lay, 1100); };
+addEventListener('jarvis:step', () => setTimeout(lay, 60));      // the step line and Stop push the words up: never under the bar
 function dim() { const y = Math.max(0, scrollY), h = vh(); R.style.setProperty('--dim', clamp((y - (place === 'home' ? 0 : 6)) / (h * (place === 'home' ? 0.34 : 0.2)), 0, 1).toFixed(3)); const d = $('desk').getBoundingClientRect().top < h * 0.55; if (d !== deskIn) { deskIn = d; $('toDesk').setAttribute('aria-label', d ? 'Back to the room' : 'Monitors, tools and settings'); R.classList.toggle('desk', d); run1(); } }
 let deskIn = false; addEventListener('scroll', dim, { passive: true });
 const toTop = () => scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
