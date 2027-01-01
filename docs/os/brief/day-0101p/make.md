@@ -19,19 +19,16 @@ Safe: panels are data, never code. Richer pages run in a closed frame (`sandbox=
 An open question ("For which city?", "What do I count?", "Shall he start now?") takes an answer to it and nothing else. Any other line closes it and goes its normal way, so a later "yes" starts nothing.
 
 ## Wire
-1. **Open, privacy, four files that are not mine:** `git apply docs/os/brief/day-0101p/make-town.patch` (`jarvis/{thread-day,human,tools}.js`, `jarvis/web/sources/sky.js`; one import and one check each).
-   Without it, and without any panel of mine: "what is the weather", "Which city?", "my tooth hurts badly" goes out to the town search. With it: nothing goes out, "Boston" and small towns still work.
-2. `sw.js` and `tools/build_web_dashboard.py`: `jarvis/make/**` with `make.css` and the new `towns.js`. Register the 8 suites. Rebuild the phone engine only if its files changed.
-3. In already: panels at page load, his counter before the old ear, his build sentences before the AI. APPBRAIN can use `createMake({ mind: ask })`; not tried there.
+1. `sw.js` and `tools/build_web_dashboard.py`: `jarvis/make/**` with `make.css` and the new `towns.js`, if they are not in yet. Register the 8 suites and `test_p0101_make_city.mjs`.
+2. In already: panels at page load, his counter before the old ear, his build sentences before the AI, and `make-town.patch` (four older files sent "my tooth hurts badly" out as a city after "Which city?"; that needed no panel).
+3. `tests/test_jarvis_october.cjs`, "a click on the core: he listens" is red in the join, and the click works: the live talk (`jarvis-talk.js`) takes it before the microphone button, and the test counts the button. It should look at `JLIVE_TALK.on`.
+4. APPBRAIN can use `createMake({ mind: ask })`; not tried there.
 
 **Files**, all new: `jarvis/make/` (18 files), `jarvis/extra/make.js`, `core/tools_make.py`, `tests/test_p0101_make_*`. Nothing else was touched.
 
 ## Tests
-On day-0101p-all as of 2:44 PM: spec 87, read 283, mind 181, feeds 64, city 39, draw 55, BRAIN's front 174, GUARD's reach 13: green.
-**Page: 70 of 70 with make-town.patch, 64 of 70 without it.** The six are the guard test for the hole above; they stay red until the patch is in.
-With the patch the neighbours are as before: thread 36, WEB sources 1469 and engine 112, agent 269, `test_jarvis_human` 328 of 334 (the same six red).
-One merge earlier, also green: frame 79, core 11, no gold 9, no leak 20.
-Red, not from here: `test_p0101_web_book` (16 wrong, WEB), `test_tired`, `test_attack`, `test_repo_secrets` (`research/lit/taught/watch.py`).
+On day-0101p-all as of 2:49 PM: page 70, draw 55, frame 79, spec 87, read 283, mind 181, feeds 64, city 39, core 11, BRAIN's front 174, GUARD's reach 13, no gold 9, no leak 20: green.
+Red, not from here: October 55 of 56 (see Wire 3), and when last run: `test_p0101_web_book` (16 wrong), `test_jarvis_human` 328 of 334, `test_tired`, `test_attack`, `test_repo_secrets`.
 
 ## Only a real device can show
 iPhone Safari (frame, app links, swipe), the timer's sound, a real AI key writing a panel, live feeds on his network, Mac and PC.
