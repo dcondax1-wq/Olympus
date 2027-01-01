@@ -547,7 +547,7 @@ export function createHuman(opts) {
     m = /\bhow (?:much sleep|many hours|long)\b.*\b(?:at|by) (\d{1,2})(?:[: ](\d\d))?\b/.exec(t); return m ? { h: bed.h, m: bed.m, down: (+m[1] % 12 + (+m[1] >= 6 && +m[1] < 12 ? 12 : 0)) * 60 + (+m[2] || 0) } : null;
   }
   let lastDid = '';
-  const gap = (q0) => { const q = q0 || askedNow, w = Wit && q ? Wit.hear(q, { smart: false }) : null; if (w) return R(w.text, w.intent, { private: w.private, links: w.links }); const h = Wit ? Wit.honest(q) : null; return h ? R(h.text, 'no_answer', { worldly: true, links: h.links }) : null; };
+  const gap = (q0) => { const q = q0 || askedNow, w = Wit && q ? Wit.hear(q, { smart: false }) : null; if (w) return R(w.text, w.intent, { private: w.private, links: w.links }); const told = Wit && q ? Wit.chat(q) : null; if (told) return R(told.text, 'h_said', { private: true }); const h = Wit ? Wit.honest(q) : null; return h ? R(h.text, 'no_answer', { worldly: true, links: h.links }) : null; };
   const lean = (kind, q) => (!kind && gap(q)) || (kind === 'heard' && Wit && ((w) => w && R(w.text, 'h_said', { private: true }))(Wit.chat(askedNow))) || R(line(kind || 'brainy'), 'no_answer', { worldly: true });
   const STATE = /\b(?:i|im|ive|id|ill|we|he|hes|she|shes|they|its|it|thats|that|you|youre)\b/, ORDERLY = /^(?:(?:ok|and|so|now|then|please|just|no|nah|yeah) )*(?:make|cut|take|add|put|drop|skip|leave|shorten|expand|rewrite|rephrase|change|swap|use|try|write|draft|turn|keep|explain|say|start|end|finish|pick|choose|continue|go on|say more|more|less|shorter|longer|simpler|again)\b/;
   /** no answer anywhere: one honest line. A question about the world, a thing he only told, or one for a mind */

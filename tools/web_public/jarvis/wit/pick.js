@@ -6,8 +6,8 @@
 //   P.note(text)          everything he was told, by anybody: a line of the AI counts too
 //   P.plain(text)         "sir" stays in about one answer of six; the rest of them lose it
 //   P.openers()           the first words of his last answers, for an AI that must not open the same way again
-// Kept: short marks of sentences (never the sentences), 2,600 at most, localStorage 'jarvis.wit.v1'. Nothing is sent anywhere. Plain ES2020, no lookbehind.
-const KEY = 'jarvis.wit.v1', MOST = 2600, DAY = 864e5;
+// Kept: short marks of sentences (never the sentences), 5,200 at most (about 100 KB), localStorage 'jarvis.wit.v1'. Nothing is sent anywhere. Plain ES2020, no lookbehind.
+const KEY = 'jarvis.wit.v1', MOST = 5200, DAY = 864e5;
 export const sentences = (t) => String(t || '').replace(/\s+/g, ' ').split(/([.?!:]["')]?\s+)/).reduce((l, x, i) => (i % 2 ? (l[l.length - 1] += x, l) : (l.push(x), l)), []).map((x) => x.trim()).filter(Boolean);
 const norm = (s) => String(s || '').toLowerCase().replace(/,? sir\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 export const mark = (s) => { let h = 2166136261; const t = norm(s); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };

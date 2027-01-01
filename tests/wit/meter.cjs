@@ -1,9 +1,9 @@
 /* HOW DULL IS HE (team WIT, 2027-01-01): 216 everyday lines, each asked on five made-up days, in the real JARVIS page with its memory kept from day to day. No key, nothing leaves the machine.
- *   node tests/wit/meter.cjs OUT.json [--days 5] [--pick word] [--key]     then   node tests/wit/meter.cjs --read OUT.json [--show]
+ *   node tests/wit/meter.cjs OUT.json [--days 5] [--pick word] [--key] [--lines fresh.txt: lines nobody tuned the words for]     then   node tests/wit/meter.cjs --read OUT.json [--show]
  * What counts as dull: the same sentence for the same line on another day, one sentence used for many different lines, a list of buttons instead of an answer, "that takes ...", his own words handed back, "sir" in every line.
  * Answers that must be the same (who made you, a rule, a number) are still counted: he should word them anew. */
 const fs = require('fs'), path = require('path'), http = require('http'), A = process.argv.slice(2), opt = (k, d) => (A.includes(k) ? A[A.indexOf(k) + 1] : d);
-const all = []; let area = ''; for (const l of fs.readFileSync(path.join(__dirname, 'lines.txt'), 'utf8').split('\n')) { if (l.startsWith('## ')) area = l.slice(3); else if (l.trim()) all.push({ say: l.trim(), area }); }
+const all = []; let area = ''; for (const l of fs.readFileSync(path.join(__dirname, opt('--lines', 'lines.txt')), 'utf8').split('\n')) { if (l.startsWith('## ')) area = l.slice(3); else if (l.trim()) all.push({ say: l.trim(), area }); }
 const FOLLOWS = new Set(['another one', 'roast me harder', 'i give up', 'rock', 'im free what now']);
 const DAYS = ['2027-01-04T08:10:00-05:00', '2027-01-05T13:20:00-05:00', '2027-01-06T18:40:00-05:00', '2027-01-08T22:15:00-05:00', '2027-01-09T11:30:00-05:00'];
 const DEAD = /smart brain|free AI key|Closest (?:I have|matches)|I would only be guessing|not in your files|did not catch|no answer|I cannot (?:answer|do that)|nothing saved|I found no|does not answer|not know what you mean|Say "?(?:help|what can you do)/i, MENU = /(?:you can (?:ask|say)|try (?:asking|saying)|say ".+" or ".+"|ask me (?:about|for) .+, .+ or )|(?:• .+\n?){4,}/i;
