@@ -262,7 +262,7 @@ def mac_app(ctx, app): return desk.launch(app)          # the same as app_open, 
 def mac_dark(ctx, on): mine(ctx); hands.H.dark(on); return {"say": f"Your Mac is in {'dark' if on else 'light'} mode."}
 @tool("mac_apps", "Open several apps on the Mac at once", M, "write", {"apps": {"type": "array"}}, ready=hands.ready, need=["apps"])
 def mac_apps(ctx, apps):
-    ok, no = [], []
+    mine(ctx); ok, no = [], []
     for a in [str(x)[:60] for x in apps][:8]:
         try: ok.append(call("app_open", {"app": a}, ctx["agent"], ctx["mission"], ctx["step"])); ok[-1]["ok"] or no.append(a)
         except Refused: no.append(a)
