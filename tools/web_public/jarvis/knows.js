@@ -385,7 +385,13 @@ export function createKnows(o0) {
     const K = known(), n = K.all().filter((x) => new RegExp(`\\b${x.split(' ')[0]}\\b`, 'i').test(str(t0))); if (n.length === 1) last = { who: n[0], at: nowMs() }; }
   /** the same, for a caller that stands before everybody else: "undo" and "forget that" belong to whoever spoke last, so they are taken here only when that was this file */
   const first = async (t, op) => (!mine && !(did && did.live !== false && nowMs() - did.at < TEN && /^\W*(?:undo|take (?:it|that) back|bring (?:it|that|them) back)\W*$/i.test(String(t))) && /^\W*(?:\w+ )?(?:undo|take|scratch|forget|delete|erase|bring|don'?t)\b.{0,24}\b(?:it|that|this|them|back|undo)\W*$|^\W*undo\W*$|^.{0,14}$/i.test(String(t)) && !/\b(?:who|what|when|where|how|i|i'?m|my)\b/i.test(String(t)) ? null : hear(t, op));
-  return { hear, first, note, keepLine, find, recall: R, self: S, about: ABT, get quiet() { return quiet(); }, get last() { return last.who; } };
+  /** advice that somebody else gave him (a list of dinners, an AI's gift ideas): what he told that matters for it stands under it. ai = an outside AI wrote it, so it had read what may go; else nobody had */
+  const ADVICE = /\b(?:should i|could i|can i (?:eat|cook|make|watch|wear|get|give|do)|what to|where to|recommend|suggest\w*|ideas?|help me (?:pick|choose|decide|plan)|gifts?|present for|best .{2,30} for me|any good)\b/i;
+  function season(t0, r, op) {
+    if (!r || !r.text || r.pending || r.ok === false || /^(?:k_|no_answer|ai_|m_)/.test(r.intent || '') || typeof t0 !== 'string' || !ADVICE.test(t0) || /\?\s*$/.test(String(r.text).trim().split('\n').pop())) return r;
+    const a = ABT.about(t0, { local: !(op && op.ai) }).after; if (!a) return r; const have = norm(`${r.text} ${r.say || ''}`), body = norm(a.replace(/^You told me: /, '')); if (have.includes(body)) return r; return { ...r, text: `${String(r.text).trimEnd()}\n${a}`, say: `${String(r.say || r.text).trimEnd()} ${a}`, private: true };
+  }
+  return { hear, first, note, season, keepLine, find, recall: R, self: S, about: ABT, get quiet() { return quiet(); }, get last() { return last.who; } };
 }
 export { MEM_KEY };
 export default createKnows;
