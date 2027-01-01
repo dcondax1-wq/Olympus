@@ -2,6 +2,7 @@
 // modules: the old hub's order (answers.js -> biz.js -> brain.js), "no data here" falls through, "pardon me" = the closest pages, an app the
 // brain wants = an "Open <page>" link to the CURRENT page, every module optional, and the real modules load and answer.
 //     node tests/test_jarvis_chain.mjs
+import { wit } from '../tools/web_public/jarvis/wit/index.js?v=1'; const WITS = wit();
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -75,12 +76,13 @@ check('a. "open X": the link to the current page (answers.js nav), no jump', r.s
 calls.length = 0;
 r = await J.ask('my calendar this week');
 check('a. "no data here" (answers.js nodata) lets the brain try; the brain\'s "pardon me" then keeps the dashboards\' line', r.src === 'search' || (r.src === 'answers' && /No calendar/.test(r.text)), { r, calls });
+WITS.note('my calendar this week', { ...r });          // the page tells the wit what somebody else answered (renaissance/os/jarvis-plus.js), so nothing is open any more
 r = await J.ask('a mystery question');
-check('a. the brain\'s "pardon me" = "not in your files" and the closest page as a link, never a dump of hits (12-25)', r.src === 'search' && /not in your files/.test(r.text) && !/Closest matches/.test(r.text) && r.links.length === 1, r);
+check('a. the brain\'s "pardon me" = an honest no in other words each time and the closest page as a link, never a dump of hits (12-25, 01-01)', r.src === 'search' && r.intent === 'no_answer' && r.text.length > 20 && !/Closest matches|smart brain|Good answer|remember it/i.test(r.text) && r.links.length === 1, r);
 r = await J.ask('what did we test about vwap');
 check('a. no key: a research question gets the research hits (even with no page link), not the "connect the AI" line', r.src === 'search' && /VWAP/.test(r.text), r);
 r = await J.ask('blorp zzz qqq');
-check('a. no key and nothing found: the brain\'s own line (how to turn on the smart brain), not "I do not have that one"', r.src === 'brain' && /smart brain/.test(r.text), r);
+check('a. no key and nothing found: an honest no with a way on, no longer the same line about the smart brain (01-01)', r.intent === 'no_answer' && r.text.length > 20 && !/smart brain|Good answer/i.test(r.text) && [...(r.links || []), ...(r.sources || [])].length > 0, r);
 r = await J.ask('javascript link please');
 check('a. a link that is not this site (javascript:, another host) is never shown', r.links.length === 0, r);
 r = await J.ask('');
