@@ -84,12 +84,12 @@ export function mount(el) {
       for (; lo < C.length && C[lo].r < v.r + 0.8; lo += 1) { const e = C[lo], d = v.r - e.r; put(e.q, a * (d < 0 ? 1 + d / 0.8 : 1 - d / 2.6) * (0.25 + 0.75 * e.n)); }
     }
     G.wave = G.wave.filter((v) => v.r < v.R); flush('120,200,255', 1);
-    // 3. sparks along the seams of the glass, round a corner now and then; they die at the ridge
+    // 3. sparks along the seams of the glass, round a corner now and then; they die at the ridge and before the words above it
     c.lineWidth = G.big ? 1.3 : 1.1; c.lineCap = 'round';
     for (const s of G.seam) {
       if (s.left <= 0) { s.wait -= dt; if (s.wait > 0) continue; const e = one(G.close); s.p = [[e.x + 0.5, e.z + 0.5]]; s.h = Math.random() < 0.5 ? [Math.random() < 0.5 ? 1 : -1, 0] : [0, Math.random() < 0.6 ? -1 : 1]; s.left = s.all = any(12, 30); s.f = 0; s.v = any(9, 17); }
       s.f += dt * s.v;
-      while (s.f >= 1 && s.left > 0) { s.f -= 1; s.left -= 1; const q = s.p[0], n = [q[0] + s.h[0], q[1] + s.h[1]]; if (!G.free(n[0], n[1]) || !G.free(n[0] - 1, n[1] - 1)) { s.left = Math.min(s.left, 2); break; } s.p.unshift(n); if (s.p.length > 7) s.p.pop(); if (Math.random() < 0.11) s.h = s.h[0] ? [0, Math.random() < 0.5 ? 1 : -1] : [Math.random() < 0.5 ? 1 : -1, 0]; }
+      while (s.f >= 1 && s.left > 0) { s.f -= 1; s.left -= 1; const q = s.p[0], n = [q[0] + s.h[0], q[1] + s.h[1]]; if (!G.free(n[0], n[1]) || !G.free(n[0] - 1, n[1] - 1) || G.at([n[0], G.glass, n[1]])[1] < G.topY - 6) { s.left = Math.min(s.left, 2); break; } s.p.unshift(n); if (s.p.length > 7) s.p.pop(); if (Math.random() < 0.11) s.h = s.h[0] ? [0, Math.random() < 0.5 ? 1 : -1] : [Math.random() < 0.5 ? 1 : -1, 0]; }
       if (s.left <= 0) { s.wait = any(0.4, 3.4); continue; }
       const P = s.p.map((q) => G.at([q[0], G.glass, q[1]])), q = G.at([s.p[0][0] + s.h[0] * Math.min(1, s.f), G.glass, s.p[0][1] + s.h[1] * Math.min(1, s.f)]), a = Math.min(1, (s.all - s.left + s.f) / 3, (s.left - s.f) / 4); P.unshift(q); c.strokeStyle = `rgb(${HOT})`;
       for (let i = P.length - 1; i > 0; i -= 1) { c.globalAlpha = Math.max(0, a * 0.8 * Math.pow(1 - i / 8, 1.7)); c.beginPath(); c.moveTo(P[i][0], P[i][1]); c.lineTo(P[i - 1][0], P[i - 1][1]); c.stroke(); }
