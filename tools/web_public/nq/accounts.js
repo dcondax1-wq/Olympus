@@ -353,9 +353,9 @@ function feedOn() {
 }
 
 async function load(first) {
-  const [home, biz, payday, fc, plan, board, review] = await Promise.all([getJSON('../home.json'), first || !S.biz ? getJSON('../business/accounts.json') : S.biz,
-    first || !S.payday ? getJSON('../business/payday.json') : S.payday, getJSON('../business/forecast.json'), first || !S.plan ? getJSON('./plan12.json') : S.plan, getJSON('../board/board.json'), first || !S.review ? getJSON('./week_review.json') : S.review]);
-  S.board = board || S.board; S.review = review || S.review;
+  const [home, biz, payday, fc, plan, board, review, dec] = await Promise.all([getJSON('../home.json'), first || !S.biz ? getJSON('../business/accounts.json') : S.biz,
+    first || !S.payday ? getJSON('../business/payday.json') : S.payday, getJSON('../business/forecast.json'), first || !S.plan ? getJSON('./plan12.json') : S.plan, getJSON('../board/board.json'), first || !S.review ? getJSON('./week_review.json') : S.review, getJSON('../business/decisions.json')]);
+  S.board = board || S.board; S.review = review || S.review; if (S.review && dec && dec.hand) S.review = { ...S.review, hand: dec.hand };   // the day he traded every account by hand
   S.home = home; S.biz = biz; S.payday = payday; S.forecast = fc || S.forecast; S.plan = plan || S.plan;
   if (S.trades === undefined) getJSON('../trading/trades.json').then((f) => { S.trades = f || false; dispatchEvent(new Event('nq-trades')); });   // the P&L calendar's history (nq/pnlcal.js)
   if (!S.tstate) S.tstate = await getJSON('../renaissance/trading_state.json');
