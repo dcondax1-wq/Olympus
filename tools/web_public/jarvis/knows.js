@@ -343,7 +343,7 @@ export function createKnows(o0) {
   }
   /** the whole message is about himself, and all of it is understood: kept and said. Half of it, or a fact in front of a question: kept without a word (hear) */
   function mineTell(raw) {
-    if (!isTell(raw)) return null; const P = pieces(raw), l = learn(raw, nowMs()); if (!l.length || l.some((x) => x.ask) || l.length < P.length || l.some((x) => /^(?:name|style|goal:|rel:|who:|date:|payday)/.test(x.key) || (/^project:/.test(x.key) && /\b(?:web ?site|site|web ?page|logo|app)\b/i.test(x.text)))) return null;
+    if (!isTell(raw)) return null; const P = pieces(raw), l = learn(raw, nowMs()); if (!l.length || l.some((x) => x.ask) || l.length < P.length || l.some((x) => /^(?:name|style|goal:|rel:|who:|date:|payday)/.test(x.key) || (/^project:/.test(x.key) && /\b(?:web ?site|site|web ?page|logo)\b/i.test(x.text)))) return null;
     return { items: l.map((x) => ({ text: x.text, kind: x.kind, key: x.key, ...(x.due ? { due: x.due } : {}) })), who: '', order: '' };
   }
   const ABT = pageAbout({ hide: HIDE, recall: R, storage: o.storage, now: nowMs }), mayAi = (x) => ABT.may(x);
@@ -403,6 +403,12 @@ export function createKnows(o0) {
   function note(t0, r) { if (r && /^k_/.test(r.intent || '')) return; if (r && r.smart && typeof t0 === 'string' && t0.length < 500 && !(ear.t === norm(t0) && nowMs() - ear.at < 180e3) && !quiet() && !hasSecret(t0)) { S.turn(t0); try { passing(t0); } catch (_) { /* nothing learned */ } }          // an AI heard him before this file did: what he said in passing is kept all the same
     if (r && o.run && /\b(?:remember|keep in mind|note|don'?t forget|forget|memorize)\b/i.test(str(t0))) same = oneMemory({ mem, run: o.run, storage: store() }).catch(() => {}); if (r) mine = false; if (r && (r.pending || /^act_done$/.test(r.intent || '') || /^(?:Task added|Added|Noted|Written|Changed|Set|Done|Removed|Cancelled|Taken back|Moved|I will remember|On your|Off your|\d+ (?:minute|hour|second))/.test(r.text || ''))) did = null; noday = null; if (/^(?:so |and |ok |hey )?(?:who(?:'s| is| was)|what(?:'s| is) the name of|tell me about|what do you know about|look up) (?!I\b|me\b|you\b|my\b|he\b|she\b|they\b|that\b|this\b|it\b|him\b|her\b)/i.test(str(t0))) last = { who: '', at: 0 };          // he asked about somebody else: "how old is he" is that one now, not the man of ten minutes ago
     const K = known(), n = K.all().filter((x) => new RegExp(`\\b${x.split(' ')[0]}\\b`, 'i').test(str(t0))); if (n.length === 1) last = { who: n[0], at: nowMs() }; }
+  /** is this sentence about his memory itself? Then it is answered here and no AI is asked (front.js): "what food do I like", "how do you know that", "that's wrong, I like mayo", "forget that I love sushi". Reads only, changes nothing */
+  const OWNS = /^(?:(?:please )?(?:forget|remember|keep in mind|don't forget) (?:that |everything |what |I |my )|(?:stop|start) (?:remembering|learning)\b|(?:off|back on) the record\b|(?:use|keep|don't (?:share|send)) what (?:you|I)\b|what (?:do|did|have) (?:you|I) (?:know|told|tell|remember|learned?)\b.*\b(?:me|you|today|yesterday)\b|I(?:'ve)? changed my mind (?:about|on)\b)/i;
+  function owns(t0) {
+    if (typeof t0 !== 'string' || t0.length > 300) return false; const t = strip(tidy(t0)); if (!t || hasSecret(t)) return false; if (OWNS.test(t) || S.ask(t)) return true;
+    return mine && /^(?:but |and |so )?(?:how (?:do|did|would) you know(?: (?:that|this|it|all that))?|who told you(?: (?:that|this))?|where (?:did|do) you (?:get|have|know) (?:that|this|it)(?: from)?|when did I (?:tell you|say)(?: (?:that|this))?|says who|(?:no|nope|wrong|that's (?:wrong|not right|not true|old))\b.{0,60}|undo(?: that)?|forget (?:that|it)|keep (?:that|this|it) (?:between us|to yourself|private|here))$/i.test(t.replace(/[?!.]+$/, ''));
+  }
   /** the same, for a caller that stands before everybody else: "undo" and "forget that" belong to whoever spoke last, so they are taken here only when that was this file */
   const first = async (t, op) => (!mine && !(did && did.live !== false && nowMs() - did.at < TEN && /^\W*(?:undo|take (?:it|that) back|bring (?:it|that|them) back)\W*$/i.test(String(t))) && /^\W*(?:\w+ )?(?:undo|take|scratch|forget|delete|erase|bring|don'?t)\b.{0,24}\b(?:it|that|this|them|back|undo)\W*$|^\W*undo\W*$|^.{0,14}$/i.test(String(t)) && !/\b(?:who|what|when|where|how|i|i'?m|my)\b/i.test(String(t)) ? null : hear(t, op));
   /** advice that somebody else gave him (a list of dinners, an AI's gift ideas): what he told that matters for it stands under it. ai = an outside AI wrote it, so it had read what may go; else nobody had */
@@ -411,7 +417,7 @@ export function createKnows(o0) {
     if (!r || !r.text || r.pending || r.ok === false || /^(?:k_|no_answer|ai_|m_)/.test(r.intent || '') || typeof t0 !== 'string' || !ADVICE.test(t0) || /\?\s*$/.test(String(r.text).trim().split('\n').pop())) return r;
     const a = ABT.about(t0, { local: !(op && op.ai) }).after; if (!a) return r; const have = norm(`${r.text} ${r.say || ''}`), body = norm(a.replace(/^You told me: /, '')); if (have.includes(body)) return r; return { ...r, text: `${String(r.text).trimEnd()}\n${a}`, say: `${String(r.say || r.text).trimEnd()} ${a}`, private: true };
   }
-  return { hear, first, note, season, keepLine, find, recall: R, self: S, about: ABT, get quiet() { return quiet(); }, get last() { return last.who; } };
+  return { hear, first, owns, note, season, keepLine, find, recall: R, self: S, about: ABT, get quiet() { return quiet(); }, get last() { return last.who; } };
 }
 export { MEM_KEY };
 export default createKnows;
