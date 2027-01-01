@@ -19,7 +19,7 @@ export const WALL = {
     for (let i = 0; i < n; i++) { const q = (i + 1) / n * H, x = X + i * W, on = cl(f * n - i); if (on > 0) I.box(x + 1, y1 - q, W - 2, q, 'r', .3 + .6 * on); else { I.round(x + 1.2, y1 - q, W - 2.4, q, .5, 'b', .55, .8); I.box(x + 1.2, y1 - q, W - 2.4, q, 'b', .07); } }
   },
   planner(g, w, h, d, icon) {
-    if (!d || !Array.isArray(d.days) || !d.days.length) return false; const I = ink(g), N = d.days.slice(0, 7), y0 = top(g, w, icon, String(N.reduce((a, x) => a + (+x.n || 0), 0))), y1 = h - 16, W = (w - 2 * X) / N.length, r = Math.min(5, (y1 - y0) / 14), most = Math.max(2, Math.floor((y1 - y0 - 8) / (r * 2 + 4)));      // a week, a dot for each thing
+    const I = ink(g), N = d && Array.isArray(d.days) && d.days.length ? d.days.slice(0, 7) : Array.from({ length: 7 }, () => ({ n: 0 })), y0 = top(g, w, icon, String(N.reduce((a, x) => a + (+x.n || 0), 0))), y1 = h - 16, W = (w - 2 * X) / N.length, r = Math.min(5, (y1 - y0) / 14), most = Math.max(2, Math.floor((y1 - y0 - 8) / (r * 2 + 4)));      // a week, a dot for each thing
     N.forEach((x, i) => { const c = X + (i + .5) * W; I.round(c - W / 2 + 3, y1 - 4, W - 6, 3, 1.5, i ? 'b' : 'r', i ? .5 : .95); for (let j = 0; j < Math.min(most, +x.n || 0); j++) I.dot(c, y1 - 14 - j * (r * 2 + 4), r, i ? 'b' : 'r', i ? 1 : .95); });
   },
   data(g, w, h, d, icon) {

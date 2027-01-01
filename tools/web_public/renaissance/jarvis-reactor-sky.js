@@ -38,7 +38,7 @@ void main(){ vec2 p; float a = 1., s = aS.x, k = aK.x; vec3 c = uInk[int(aK.y + 
   vC = vec4(c * a, k); vS = aS.yz; gl_Position = clip(p); gl_PointSize = min(uMax, s * uD); }`;
 const DOTF = `#version 300 es
 precision highp float; in vec4 vC; in vec2 vS; out vec4 o; void main(){ float d = length(gl_PointCoord - .5) * 2., a; if (d > 1.) discard;
-  if (vC.a > 1.5 && vC.a < 2.5) { a = pow(1. - d, 2.2) * .17; } else { float soft = pow(1. - d, 2.), hard = smoothstep(.55, .2, d) + soft * .5; a = mix(hard, soft * .62, clamp(vS.x * 1.6, 0., 1.)); }
+  if (vC.a > 1.5 && vC.a < 2.5) { a = pow(1. - d, 2.2) * .20; } else { float soft = pow(1. - d, 2.), hard = smoothstep(.55, .2, d) + soft * .5; a = mix(hard, soft * .62, clamp(vS.x * 1.6, 0., 1.)); }
   o = vec4(vC.rgb * a, 0.); }`;
 
 export function mountScene(host, before) {
@@ -60,7 +60,7 @@ export function mountScene(host, before) {
   function floor() { const d = []; for (let i = 0; i < 28; i++) for (let j = -30; j < 30; j++) d.push(j * .4, 1, 1 + i * .42, (j + 1) * .4, 1, 1 + i * .42, 0, .8, 0, 0); for (let i = -13; i <= 13; i++) for (let j = 0; j < 46; j++) d.push(i * .62, 0, .8 + j * .255, i * .62, 0, .8 + (j + 1) * .255, 0, i ? .6 : .9, 0, 0); return d; }
   function dots(city) {
     const d = [], ink = () => [0, 0, 0, 0, 1, 2, 2, 3, 3][Math.floor(rnd() * 9)]; let one = 0;
-    for (let i = 0; i < 13; i++) d.push(rnd(), .04 + .60 * rnd(), .45 + .5 * rnd(), 150 + 210 * rnd(), 0, rnd(), 2, [0, 3, 0, 2, 3][i % 5]); for (const c of city) d.push(...c, 3 + 3 * rnd(), .3, rnd(), 3, rnd() < .75 ? 0 : 4); one = d.length / 8;
+    for (let i = 0; i < 8; i++) d.push((i + rnd()) / 8, .04 + .60 * rnd(), .55 + .45 * rnd(), 140 + 170 * rnd(), 0, rnd(), 2, [0, 3, 0, 2, 3][i % 5]); for (const c of city) d.push(...c, 3 + 3 * rnd(), .3, rnd(), 3, rnd() < .75 ? 0 : 4); one = d.length / 8;
     const few = [], n = 2600; for (let i = 0; i < n; i++) { if (i % 11 === 0) { few.push(rnd(), rnd(), rnd() * .7, 1.5 + 1.9 * rnd() * rnd(), .15, rnd(), 0, rnd() < .6 ? 4 : ink()); continue; } const side = rnd() < .5 ? -1 : 1, far = rnd(), x = side * (.86 + .34 * bell() + .25 * far * far), y = .28 * side + .52 * bell() - .3 * far * far, soft = .25 + .75 * Math.pow(rnd(), .9); few.push(x, y, bell(), 5 + 19 * soft * soft, soft, rnd(), 1, ink()); }
     return { d: d.concat(few), one, n };
   }

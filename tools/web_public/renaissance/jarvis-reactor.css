@@ -202,3 +202,30 @@ html[data-calm] :is(.rm-top, .rx-hud, .rm-dock, .jedge, .jshow, .rm-desk, nav.ta
 @media (prefers-reduced-motion: reduce) { .jcalm::before { transition: none; } }
 /* the first picture (01-01): the reactor painted once (jarvis-reactor-still.webp), under the real one, gone when its 3D is there */
 .rx-first { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; transition: opacity .55s linear; animation: rxfirst .42s cubic-bezier(.2, .7, .2, 1) both; } .rx-first.out { opacity: 0; animation: none; } @keyframes rxfirst { from { opacity: 0; transform: scale(.94); } } @media (prefers-reduced-motion: reduce) { .rx-first { animation: none; transition: none; } }
+
+/* FEW WORDS ON THE JARVIS SCREEN: what is seen while <html data-few="1"> (jarvis-few.js decides the rest). In the head, so the first paint is already the calm one (01-01) */
+html[data-few="1"] #ans[data-few="1"]:not([data-open="1"])>:is(#ansa,.afrom,.atools,.jhow,.jnext,.jthread,.jwork,.fix,.jpap,.jobj:not([data-show])),html[data-few="1"] #ans[data-few="1"]:not([data-open="1"]):not([data-danger="1"])>.jlinks{display:none!important}
+html[data-few="1"] #ans[data-few="1"]:not([data-heard="1"]):not([data-open="1"])>.q{visibility:hidden;height:0;padding:0;margin:0}
+html[data-few="1"] #ans[data-few="1"]:not([data-open="1"])>.jacts>:not(.pri):not(.keep){display:none!important}html[data-few="1"] #ans[data-few="1"]:not([data-open="1"])>.jacts:not(:has(>.pri,>.keep)){display:none!important}
+.few{display:none}html[data-few="1"] #ans[data-few="1"]>.few{display:grid;justify-items:center;gap:4px;padding:6px 0 0;text-align:center}html[data-few="1"] #ans[data-open="1"]>.few .few-l{display:none}
+[data-hs="jarvis"] .hs .few-l{padding:4px 6px;text-align:center;font:600 28px/1.18 var(--hs-disp);letter-spacing:-.018em;color:#FFF;text-wrap:balance;overflow-wrap:anywhere;max-width:22ch}[data-hs="jarvis"] .hs .few-l[data-long="1"]{font-size:23px;line-height:1.24;max-width:28ch}
+[data-hs="jarvis"] .hs .few-m{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;color:#C58BFF;font:600 16px/1 var(--hs-font)}.few-m svg{transition:transform .2s}[data-open="1"] .few-m svg{transform:rotate(180deg)}.few-m[hidden]{display:none!important}
+html[data-few="1"] #jhud .rm-sub{display:none!important}html[data-few="1"] #jhud[data-why="1"] .rm-sub{display:block!important}
+html[data-few="1"] #jh small{display:none}@media(max-width:899px){html[data-few="1"] .rx-hi{display:none}}
+html[data-few="1"] .jedge[data-same="1"]{display:none}
+html[data-few="1"] #a2hs[data-late="1"]{display:none}
+html[data-few="1"][data-jm="think"] .rx-chip:not(.rd) span{opacity:0}
+html[data-few="1"] .vload{display:none}html[data-few="1"][data-jm="answer"] .vload[data-bad="1"]{display:block}
+html[data-few="1"][data-plain] .jvh .answer{min-height:0}html[data-few="1"][data-plain][data-jm="think"] .jvh .answer{text-align:center}html[data-few="1"][data-plain][data-jm="think"] .jvh #ansq{padding:0 40px;text-align:center}html[data-few="1"][data-plain] .jvh .answer::after{opacity:0}html[data-few="1"][data-plain] .jvh .answer::before{top:-60px;background:linear-gradient(to bottom,transparent,rgba(0,0,0,.56) 90px)!important}
+@media(min-width:1021px) and (orientation:landscape){html[data-few="1"] .rx-hi,html[data-few="1"] .rm-first .sugg{display:none!important}
+html[data-few="1"] .rx-walls:not(.pc)>.rx-sys,html[data-few="1"] .rx-walls>.rx-now{display:none}
+html[data-few="1"] .rx-walls{perspective:1500px;perspective-origin:50% 46%}html[data-few="1"] .rx-walls>.rx-scr{backface-visibility:hidden}
+html[data-few="1"] .rx-walls>[data-side="l"]{transform-origin:0 50%;transform:rotateY(17deg)}html[data-few="1"] .rx-walls>[data-side="r"]{transform-origin:100% 50%;transform:rotateY(-17deg)}
+html[data-few="1"] .rx-walls>.rx-scr:hover::before{content:attr(data-name);position:absolute;z-index:2;left:46px;top:17px;font:600 17px/1 var(--rx-fb);color:#F1EDFB}
+html[data-few="1"][data-plain][data-jm="think"] .jvh .answer::before{background:radial-gradient(closest-side,rgba(0,0,0,.66),rgba(0,0,0,.4) 55%,transparent)!important}
+html[data-few="1"] .rm-dock::before{background:radial-gradient(closest-side,rgba(0,0,0,.8),rgba(0,0,0,.5) 60%,transparent)!important;left:-16%!important;right:-16%!important}
+html[data-few="1"][data-jm="think"] .rx-walls>.rx-scr{opacity:.62!important;pointer-events:auto}
+html[data-few="1"][data-jm="answer"] .rx-walls>.rx-scr[data-side="l"],html[data-few="1"][data-jm="answer"] .rm:not([data-holo="1"]) .rx-walls>.rx-scr{opacity:.38!important;pointer-events:auto}
+html[data-few="1"][data-jm="answer"] #ans[data-few="1"]:not([data-open="1"])::before{width:150%!important;background:radial-gradient(closest-side,rgba(0,0,0,.72),rgba(0,0,0,.5) 45%,transparent)!important}}
+@media(max-width:359px){html[data-few="1"] .rm-first .sugg{gap:0}html[data-few="1"] .rm-first .sugg>*{padding-left:8px!important;padding-right:8px!important}html[data-few="1"] .rm-first{gap:8px}}
+html[data-few="1"] .rm-first .rm-chip{min-width:44px}

@@ -96,6 +96,7 @@ export function mountCore(el, opts) {
     S = w; dpr = px / w;
     if (r3) r3.size(w, Math.min(d, tier > 1 ? 2 : tier ? 1.5 : 1));
   }
+  let now3 = null, w3 = 0;                  // the 3D canvas on the screen and the width it was last drawn at
   let scrolling = false, scrollT = 0;       // revamp 2026-11-20: no core frame while a finger scrolls the page (the owner's "lag"); back 250 ms after
   let held = false;
   const live = () => !dead && !still && !held && !document.hidden && onScreen && !scrolling;
@@ -120,7 +121,7 @@ export function mountCore(el, opts) {
   if (mq) { if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq); }
   const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; kick(); }) : null;
   if (io) io.observe(box);
-  const resized = () => { const w = box.clientWidth; if (!w || Math.abs(w - S) < 0.5) return; if (still) snap(); else fit(); };
+  const resized = () => { const w = box.clientWidth; if (!w || Math.abs(w - S) < 0.5) return; if (still) snap(); else { fit(); if (live() && raf) render(); } };      // a new size empties the canvas too
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resized) : null;
   if (ro) ro.observe(box);
 
@@ -152,7 +153,7 @@ export function mountCore(el, opts) {
       c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0' + (hud ? ';-webkit-mask-image:' + fade + ';mask-image:' + fade : '') + (still ? '' : ';transition:opacity .8s ease');
       try { r3 = makeReactor(T, RC, c, c.gl, A, design, tier, theme, hud); } catch (e) { console.warn('reactor: ' + e.message); r3 = null; drop3D(); return; }
       c.addEventListener('webglcontextlost', onLost);
-      box.insertBefore(c, cv); three = 'on'; labKey = ''; fit(); rewarm();
+      box.insertBefore(c, cv); now3 = c; w3 = 0; three = 'on'; labKey = ''; fit(); rewarm();
       if (still) snap(); else kick();
       void c.offsetWidth; c.style.opacity = '1';
     }, () => { if (cv3 === c) drop3D(); });
@@ -176,7 +177,7 @@ export function mountCore(el, opts) {
     const stb = W[4] * Math.pow(0.5 + 0.5 * Math.sin(t * TAU * 1.25), 6), fe = (t - flareAt) / 1.6;
     F.t = t; F.L = L; F.pulse = pulse; F.stb = stb; F.fl = W[4] * (fe >= 0 && fe < 1 ? (1 - fe) * (1 - fe) : 0); F.tier = tier;
     draw(!r3);
-    if (r3) { r3.render(F); frames3++; }
+    if (r3) { r3.render(F); frames3++; if (now3 && now3.width !== w3) { if (w3) r3.render(F); w3 = now3.width; } }      // the page lowers the resolution after a draw, and that empties the canvas: drawn again at once, or the core blinks (01-01)
   }
   // quality: every 30 frames look at the mean frame time; under ~45 fps step down, a steady 58+ fps for ~3 s climbs back
   function rewarm() { warm = acc = nAcc = good = 0; }   // shader compiles and uploads are not a slow device
