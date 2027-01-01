@@ -295,6 +295,8 @@ export async function start(any, ui, cfg) {
     ui.from.textContent = [h.from ? 'From: ' + h.from : '', h.private ? 'Stayed on this phone' : ''].filter(Boolean).join(' · ');
     links(h.links);
   }
+  /** a typed question is answered out loud too, as on the JARVIS page (12-31). Not on his Personal pages: those are read aloud only when he spoke */
+  const aloud = (spoken) => !!spoken || !onPhone;
   async function ask(q0, spoken, asked) {
     let q = one(q0, 300); if (!q) return; if (!asked) { q = await orders(q, !!spoken); if (!q) return; }
     const my = ++seq; hush(); if (rec) stop(); clearTimeout(timer);
@@ -319,7 +321,7 @@ export async function start(any, ui, cfg) {
     if (r.control === 'ai_setup') links([{ href: cfg.root + 'renaissance/more.html#settings', label: 'JARVIS settings' }]);
     if (r.control === 'mute' || r.control === 'unmute') { try { localStorage.setItem('jarvis.speak', r.control === 'mute' ? 'off' : 'on'); } catch (_) { /* not kept */ } }
     face(ok ? 'answer' : 'alert'); if (stage()) stage().show(r.visual || null);
-    if (!(spoken && r.control !== 'mute' && r.control !== 'stop' && say(r.say || r.text, my))) timer = setTimeout(() => { face('idle'); again(); }, 2600);
+    if (!(aloud(spoken) && r.control !== 'mute' && r.control !== 'stop' && say(r.say || r.text, my))) timer = setTimeout(() => { face('idle'); again(); }, 2600);
     remember();
   }
 
@@ -342,7 +344,7 @@ export async function start(any, ui, cfg) {
   function takeBack() { const u = undo; undo = null; if (u) { u(); toast('Undone.'); return true; } const f = get(FROM); if (f && Date.now() - f.t < 90000 && f.to === location.href) { history.back(); return true; } return false; }
   const again = () => { if (drive && any.root.host.hasAttribute('data-open') && !rec && !document.hidden) mic({ auto: true }); };        // hands free: after his answer it is his turn
   /** an answer made here: on the sheet, spoken when he spoke */
-  function tellIt(q, r, spoken) { const my = ++seq; clearTimeout(timer); hush(); if (rec) stop(); ui.note.textContent = ''; show({ q, a: r.text, private: r.private, from: r.from }); if (stage()) stage().show(null); chips(r.chips || own(), r.many, !!r.chips && !r.many); if (r.apps) links(r.apps); face('answer'); if (!((spoken || r.loud) && say(r.say || r.text, my))) timer = setTimeout(() => { face('idle'); again(); }, 2600); }
+  function tellIt(q, r, spoken) { const my = ++seq; clearTimeout(timer); hush(); if (rec) stop(); ui.note.textContent = ''; show({ q, a: r.text, private: r.private, from: r.from }); if (stage()) stage().show(null); chips(r.chips || own(), r.many, !!r.chips && !r.many); if (r.apps) links(r.apps); face('answer'); if (!((aloud(spoken) || r.loud) && say(r.say || r.text, my))) timer = setTimeout(() => { face('idle'); again(); }, 2600); }
   const wake = () => earP || (earP = import('./anywhere-wake.js?v=1').then((m) => (ear = m.createWake({ claps: () => import('../renaissance/os/jarvis-plus.js').then((x) => x.claps),
     onWake(rest) { viaWake = true; any.open(); viaWake = false; if (rest) ask(rest, true); else mic({ auto: true }); },
     onState(s) { sign.hidden = !(s.on || (s.how && s.line)); sign.toggleAttribute('data-off', !s.on); sign.textContent = s.on ? (s.how === 'claps' ? 'Two claps' : 'Hey JARVIS') : 'Tap to listen'; sign.setAttribute('aria-label', s.on ? s.line + '. Tap to stop.' : 'Listen again'); if (!s.on && s.line) toast(s.line); } }))));
@@ -392,14 +394,14 @@ export async function start(any, ui, cfg) {
   addEventListener('jarvis:words', (e) => { if (ui.face.dataset.s === 'think' && e.detail && e.detail.text) ui.a.textContent = String(e.detail.text).slice(0, 2400); });
   addEventListener('jarvis:step', (e) => { if (ui.face.dataset.s === 'think' && e.detail && !onPhone) { ui.note.textContent = one(e.detail.text, 80); if (stage()) stage().read(e.detail.page || e.detail.text); } });
 
-  /* ---- voice: as on the JARVIS page. The phone's own speech recognition; a spoken question is answered aloud unless his speaker is off */
+  /* ---- voice: as on the JARVIS page. The phone's own speech recognition; every answer is said aloud unless his speaker is off */
   const speakOn = () => { try { return localStorage.getItem('jarvis.speak') !== 'off'; } catch (_) { return true; } };
-  const voice = () => ttsP || (ttsP = import('./say.js').catch(() => null)); voice().then((V) => { talk = V; });
+  const voice = () => ttsP || (ttsP = import('./say.js').catch(() => null)); voice().then((V) => { talk = V; if (V && V.keepOpen) V.keepOpen(); });
   const hush = () => { if (talk) talk.stop(); };
   function say(text, my) {
     if (!speakOn() || !text) return false;
     voice().then((V) => {
-      if (my !== seq || rec) return; const end = (r) => { if (stage()) stage().level(0); if (my === seq && !rec) { face('idle'); if (!r || r.why === 'end') again(); } if (r && r.why === 'blocked') ui.note.textContent = 'Tap the page once and I can speak.'; };
+      if (my !== seq || rec) return; const end = (r) => { if (stage()) stage().level(0); if (my === seq && !rec) { face('idle'); if (!r || r.why === 'end') again(); } if (r && r.why === 'blocked') ui.note.textContent = 'Tap an empty place and I say it.'; };
       if (V) V.say(String(text), { onstart: () => { if (my === seq && !rec) face('speak'); }, onlevel: (v) => { if (stage()) stage().level(v); }, onend: end }); else end();
     });
     return true;

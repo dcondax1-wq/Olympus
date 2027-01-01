@@ -49,7 +49,7 @@ addEventListener('jarvis:saying', (e) => {
 export function say(words, o) {
   const x = o || {}, plain = typeof words === 'string'; if (plain) last = { text: words };
   const h = V.say(words, { ...x, onstart() { if (H() && !rec) H().setState('speaking'); tell('voice', { on: true }); if (x.onstart) x.onstart(); },
-    onend(r) { tell('voice', { on: false }); if (H() && !rec && !V.busy()) H().setState('idle'); if (r.why === 'end') offer(); if (r.why === 'blocked') note('Tap anywhere, then ask me again. I will say it.'); else if (r.why === 'silent') note(x.lang && !/^en/i.test(x.lang) ? 'I speak English out loud. This answer is on the screen.' : V.progress().line ? 'My voice is still loading.' : 'No voice here yet.'); if (x.onend) x.onend(r); } });
+    onend(r) { tell('voice', { on: false }); if (H() && !rec && !V.busy()) H().setState('idle'); if (r.why === 'end') offer(); if (r.why === 'blocked') note(V.waiting() ? 'Tap an empty place and I say it.' : 'Tap once, then ask me again.'); else if (r.why === 'silent') note(x.lang && !/^en/i.test(x.lang) ? 'I speak English out loud. This answer is on the screen.' : V.progress().line ? 'My voice is still loading.' : 'No voice here yet.'); if (x.onend) x.onend(r); } });
   return h;
 }
 /* his full voice is 70 MB: asked once, after the first answer he heard in the quick one. "Get your full voice" and the Voice page do the same any time */
@@ -64,7 +64,7 @@ const load = el('p', 'vhint vload'); load.hidden = true; load.setAttribute('aria
 addEventListener('jarvis:voice-load', (e) => { const t = e.detail.line; load.textContent = t; if (load.hidden !== !t) { load.hidden = !t; dispatchEvent(new Event('resize')); } });
 const begin = () => { const go = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => { if (V.isOn()) V.ready(); }); Promise.race([window.JREADY && window.JREADY.ready, new Promise((ok) => setTimeout(ok, 5000))]).then(go, go); };      // his own numbers first, then the 2.5 MB of voice
  if (D.readyState === 'complete') begin(); else addEventListener('load', begin);
-{ const on = ['pointerdown', 'touchend', 'click', 'keydown'], wake = () => { if (V.isOn()) V.unlock(); setTimeout(() => { if (V.stats().ctx === 'running') on.forEach((k) => removeEventListener(k, wake, true)); }, 300); }; on.forEach((k) => addEventListener(k, wake, { capture: true, passive: true })); }          // an iPhone counts the end of a touch, not its start: it goes on until the sound is really open
+V.keepOpen();          // the first tap opens the speaker, and every later tap opens it again after a call or a locked screen (say.js does the listening)
 addEventListener('jarvis:speaker', (e) => note(e.detail.line)); addEventListener('jarvis:mic', (e) => { if (e.detail.line) note(e.detail.line); });
 
 /* ------------------------------------------------------------------ the meter: a real microphone or nothing */
