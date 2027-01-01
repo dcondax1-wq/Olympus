@@ -1,7 +1,7 @@
 // The phone's side of the Mac jobs: tools/web_public/jarvis/extra/mac.js with a pretend engine and a pretend Mac.   node tests/test_n0101_mac_page.mjs
 import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 const src = readFileSync(new URL('../tools/web_public/jarvis/extra/mac.js', import.meta.url)), { create } = await import('data:text/javascript;base64,' + src.toString('base64'));
-const JOBS = [[/^open bank/, 'mac_open'], [/^tidy/, 'mac_tidy'], [/^find .* on this computer$/, 'mac_find'], [/^what .*computer/, 'mac_about'], [/^find/, 'search']];
+const JOBS = [[/^look up/, 'mac_research'], [/^open bank/, 'mac_open'], [/^tidy/, 'mac_tidy'], [/^find .* on this computer$/, 'mac_find'], [/^what .*computer/, 'mac_about'], [/^find/, 'search']];
 function world(o = {}) {
   let t = 1e6; const log = [], cards = [], OS = { phone: o.phone !== false, get: async (p) => { const q = decodeURIComponent(p.split('q=')[1]); log.push(['can', q]); return { ok: true, tool: (JOBS.find(([r]) => r.test(q)) || [0, ''])[1] }; },
     say: async (s) => { log.push(['say', s]); return o.say ? o.say(s) : { ok: true, say: 'bank.csv is open.' }; }, post: async (p, b) => { log.push([p, b.id, b.yes]); return o.post ? o.post(b) : { ok: true, say: 'Done.' }; } };
@@ -23,6 +23,8 @@ const T = {
     let r = await w.M.hear('tidy my downloads'); assert.ok(r.pending); r = await w.M.hear('yes'); assert.ok(r.pending, 'the second question waits too'); r = await w.M.hear('yes please'); assert.equal(r.text, 'Done, 8 files.'); assert.ok(!r.pending);
     assert.deepEqual(w.sent().slice(1), [['approve', 'a1', true], ['approve', 'a2', true]]); assert.equal(await w.M.hear('yes'), null, 'a yes counts once');
   },
+  async 'the first sentence is the question his yes answers'() { const w = world({ say: () => ({ approval: 'a', say: 'Waiting for your OK: Put the Mac to sleep: it answers again when somebody opens it.' }) }); assert.equal((await w.M.hear('open bank.csv')).text, 'Put the Mac to sleep? It answers again when somebody opens it.'); },
+  async '"look it up and save it in a folder" is one job'() { const w = world(); await w.M.hear('look up roof shingles and save it in a folder on my mac'); assert.deepEqual(w.sent(), [['say', 'fill a folder with research about roof shingles on this computer']]); },
   async 'no means no, and an old or foreign yes does nothing'() {
     const ask = { say: () => ({ ok: true, approval: 'a1', say: 'Do it?' }) }; let w = world(ask); await w.M.hear('tidy my downloads'); const r = await w.M.hear('no thanks'); assert.equal(r.text, 'Left as it is.'); assert.deepEqual(w.sent()[1], ['approve', 'a1', false]);
     w = world(ask); await w.M.hear('tidy my downloads'); w.later(121000); assert.equal(await w.M.hear('yes'), null);
@@ -36,6 +38,10 @@ const T = {
   async '"open it" and "the second one" go to the Mac only right after its answer'() {
     const w = world({ say: () => ({ ok: false, kind: 'which', say: 'Which one?' }) }); await w.M.hear('open bank.csv'); await w.M.hear('the second one'); await w.M.hear('bank 2.csv'); await w.M.hear('open it'); assert.deepEqual(w.sent().map((x) => x[1]), ['open bank.csv', 'the second one on my mac', 'bank 2.csv on my mac', 'open it on my mac']);
     w.M.note('x', { team: 'world', text: 'x' }); assert.equal(await w.M.hear('open it'), null); await w.M.hear('open bank.csv'); w.later(700000); assert.equal(await w.M.hear('put them back'), null);
+  },
+  async 'files that were just moved come back, even after another question, once'() {
+    const w = world({ say: () => ({ ok: true, say: 'Done, 8 files. Say put them back if that was wrong.' }) }); await w.M.hear('open bank.csv'); w.M.note('weather', { team: 'world', text: 'Rain.' }); await w.M.hear('put them back'); assert.deepEqual(w.sent()[1], ['say', 'put them back on my mac']);
+    const v = world(); await v.M.hear('open bank.csv'); v.M.note('x', { text: 'x' }); assert.equal(await v.M.hear('put them back'), null);
   },
   async 'is my mac on'() {
     assert.equal((await world().M.hear('Is my Mac on?')).text, 'Yes, your Mac is on.'); assert.match((await world({ asleep: true }).M.hear('is my macbook on')).text, /^Your Mac is not answering\. I last heard it at/);

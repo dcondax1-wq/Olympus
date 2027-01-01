@@ -43,7 +43,7 @@ def job(name, say, level="read", params=None, need=()):
             except Shut as e:
                 if ctx["mission"]: raise Refused(f"{e} is not open to me yet. Say: approve the folder {e}.", "not_ready") from None
                 store.meta("mac.next", {"folder": str(e), "tool": name, "args": a, "at": time.time()}); r = call("folder_approve", {"folder": str(e)}, ctx["agent"])
-                return {**r, "say": f"{e} is not open to me yet. May I look in there? Nothing moves without your yes."} if r.get("approval") else r
+                return {**r, "say": f"May I look in {e}? It is not open to me yet. Nothing moves without your yes."} if r.get("approval") else r
             except PermissionError: raise Refused(tools_mac.CLOSED, "not_ready") from None
         del go.__wrapped__; tool(name, say, M, level, params or {}, ready=hands.ready, need=need)(go); return go
     return wrap
@@ -231,7 +231,7 @@ def plan(ctx, title, rows, skipped=(), word=""):
     C = {}
     for x in r["rows"]: k = pathlib.Path(x["to"]).parent.name; C[k] = C.get(k, 0) + 1
     G = sorted(C.items(), key=lambda x: -x[1]); n = len(r["rows"]); x = r["rows"][0]; a, b = pathlib.Path(x["from"]), pathlib.Path(x["to"])
-    say = (f"Call {a.name} {b.name}?" if a.parent == b.parent else f"Move {a.name} to {b.parent.name}?") if n == 1 else f"{n} files into {G[0][0]}?" if len(G) == 1 else f"{n} files into {len(G)} folders: {', '.join(f'{k} {c}' for k, c in G[:3])}{' and more' if len(G) > 3 else ''}. Do it?"
+    say = (f"Call {a.name} {b.name}?" if a.parent == b.parent else f"Move {a.name} to {b.parent.name}?") if n == 1 else f"Move {n} files into {G[0][0]}?" if len(G) == 1 else f"Sort {n} files into {len(G)} folders? {', '.join(f'{k} {c}' for k, c in G[:3])}{' and more' if len(G) > 3 else ''}."
     return {**r, "say": say + " I can take it back.", "detail": r["say"], "private": True, "visual": {"kind": "list", "title": title[:40], "unit": "", "from": "Your Mac", "data": {"items": [{"t": k[:30], "sub": n_(c, "file")} for k, c in G[:8]] if n > 1 else [{"t": a.name[:30], "sub": f"to {short(b) if a.parent != b.parent else b.name}"[:60]}]}}}
 @job("mac_tidy", "Tidy a folder: loose files into folders by kind. He sees the plan first", "write", {"where": T})
 def mac_tidy(ctx, where="downloads"):
@@ -263,13 +263,13 @@ def mac_rename(ctx, what, to, where=""):
 def mac_aside(ctx, what, where=""):
     src = where_(where); L = several(what, src); rows = []
     for x in L: p = pathlib.Path(x["path"]); root = next(r for r in tools_mac.roots() if p.is_relative_to(r)); "Put away" in p.parts or rows.append((p, root / "Put away" / x["name"], ""))
-    return plan(ctx, "Put away", rows, word="Those are put aside already.")
+    return plan(ctx, "Put away", rows, word="Those are put away already.")
 @job("mac_old", "What lies around unused: installers, and big files nobody opened for three months", "read", {"where": T})
 def mac_old(ctx, where=""):
     d = where_(where) or (None if tools_mac.roots() else place("downloads")); now = time.time(); L = [x for r in ([d] if d else tools_mac.roots()) for x in F.look(r) if not x["link"] and not x["cloud"] and "Put away" not in x["path"]]
     a = [x for x in L if kind_of(x["name"]) == "installer"]; b = sorted((x for x in L if x not in a and now - x["used"] > 90 * 86400 and x["bytes"] > 50_000_000), key=lambda x: -x["bytes"]); S = a + b
     if not S: return {"say": "Nothing big lies around unused.", "items": [], "private": True}
-    return {"say": f"{size(sum(x['bytes'] for x in S))} you may not need: " + " and ".join(([n_(len(a), "installer")] if a else []) + ([f"{n_(len(b), 'big file')} not opened for three months"] if b else [])) + "." + (" Say put the installers aside." if a else ""), "items": S[:20], "visual": card(S, "Lying around unused"), "private": True}
+    return {"say": f"{size(sum(x['bytes'] for x in S))} you may not need: " + " and ".join(([n_(len(a), "installer")] if a else []) + ([f"{n_(len(b), 'big file')} not opened for three months"] if b else [])) + "." + (" Say put the installers away." if a else ""), "items": S[:20], "visual": card(S, "Lying around unused"), "private": True}
 
 
 # ------------------------------------------------------------------ make
@@ -414,7 +414,7 @@ def mac_research(ctx, topic, where=""):
 
 
 # ------------------------------------------------------------------ what he never does, said at once
-NO = {"delete": "I never delete anything. I can put it aside instead: say put, the name, aside.", "trash": "The trash stays yours to empty. I can show what takes the most space.", "uninstall": "I do not remove apps. Drag it to the Trash yourself; I can close it first.",
+NO = {"delete": "I never delete anything. I can put one away instead: say put, its name, away.", "trash": "The trash stays yours to empty. I can show what takes the most space.", "uninstall": "I do not remove apps. Drag it to the Trash yourself; I can close it first.",
       "settings": "I do not change the Mac's settings. That stays in your hands.", "logins": "I never look at passwords or logins.", "command": "I run no commands, from nobody. Tell me what you want done, and I see if I have a job for it."}
 @tool("mac_no", "Say what he never does on the Mac, and what he can do instead", M, "read", {"what": {"type": "string", "enum": list(NO)}}, need=["what"])
 def mac_no(ctx, what): return {"say": NO[what]}
@@ -425,6 +425,8 @@ MACW = r"(?:mac(?:book)?(?: (?:pro|air))?|laptop|computer)"; ON = rf"(?:(?:on|fr
 SPOT = r"(?:downloads?(?! (?:it|this|that))|desktop|documents|pictures|movies|music)"; IN = rf"(?:on|in|into|inside|to|from|onto) (?:my |the )?(?P<where>{SPOT})(?: folder)?"; FOLD = r"(?:my |the |a )?(?:folder )?(?P<where>[\w &'.-]{2,40}?)(?: folder)?"
 TYPES = r"(?:" + "|".join(r for _, r in SAID) + r"|files?)"; FILEY = rf"(?:\b{TYPES}\b|\w\.[a-z0-9]{{2,5}}\b)"; WHEN = r"(?P<when>today|yesterday|this week|this month|(?:in )?the last \d+ days)"; BIG = r"(?:cleared?|clean(?:ed)?|tid(?:y|ied)|sort(?:ed)?|organi[sz]ed?)"
 SAYS = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
+    (rf"(?:delete|remove|get rid of|throw away|trash) (?:the |my )?(?!(?:all|every\w*|stuff|files?|folders?)\b)(?P<what>(?:(?!\b(?:folder|forever|everything|{SPOT})\b).)*{FILEY})(?: {ON})?", "mac_aside", {}),          # one thing by its name: put away, after his yes
+    (rf"where did (?:the |my )?(?P<what>.*{FILEY}.*?) go(?: {ON})?", "mac_find", {}), (rf"(?:rename) (?:the |my )?(?P<what>.+?) to (?P<to>.+?)(?: {ON})?", "mac_rename", {"where": ""}),
     # never
     (r"(?:empty|clear|clean(?: out)?)(?: out)? (?:my |the )?(?:trash|(?:recycle )?bin|trash can)", "mac_no", {"what": "trash"}), (r"(?:uninstall|deinstall) .+|(?:delete|remove|get rid of) (?:the |my )?.+ app", "mac_no", {"what": "uninstall"}),
     (rf"(?:permanently )?(?:delete|erase|wipe|trash|shred) (?:.*{FILEY}.*|.*\b(?:in|from|on) (?:my |the )?{SPOT}.*|(?:everything|all|stuff)? ?{ON}|(?:my |the )?(?:{SPOT}|{MACW}|.+ folder))", "mac_no", {"what": "delete"}),
@@ -447,14 +449,14 @@ SAYS = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (rf"(?:find|show|what are|list)(?: me)? (?:the |my |all )*(?:old|unused|junk|big old) (?:files?|stuff|things|installers?)(?: (?:that )?(?:i )?(?:don'?t|do not|no longer) (?:need|use)(?: anymore)?)?(?: {IN})?(?: {ON})?|what can i (?:delete|throw away|get rid of)(?: {ON})?|what(?:'s| is) (?:eating|taking|filling)(?: up)? (?:all )?(?:my |the )?(?:storage|space|disk)(?: {ON})?", "mac_old", {}),
     # look
     (rf"how many (?:files|things|pictures|photos)(?: are| do i have)?(?: there)? {IN}(?: {ON})?|what(?:'s| is)(?: all)? (?:in|on) (?:my |the )?(?P<where2>{SPOT})(?: folder)?(?: {ON})?", "mac_count", {}),
-    (rf"what did i (?:just )?download(?: {WHEN})?(?: {ON})?", "mac_newest", {"where": "downloads"}), (rf"(?:show|list|what are|what(?:'s| is))(?: me)? (?:my |the )?(?:newest|latest|last|recent|most recent) (?:files?|downloads?)(?: {IN})?(?: {ON})?|what(?:'s| is) new {IN.replace('?P<where>', '?P<where2>')}", "mac_newest", {}),
+    (rf"what did i (?:just )?download(?: {WHEN})?(?: {ON})?", "mac_newest", {"where": "downloads"}), (rf"(?:show|list|what are|what(?:'s| is))(?: me)? (?:my |the )?(?:newest|latest|last|recent|most recent) (?:files?|things?|downloads?)(?: {IN})?(?: {ON})?|what(?:'s| is) new {IN.replace('?P<where>', '?P<where2>')}", "mac_newest", {}),
     (rf"(?:read|tell)(?: me)? (?:what(?:'s| is) in )?(?:the |my )?(?P<what>.*{FILEY}.*?)(?: {IN})?(?: to me| out loud)?(?: {ON})?|what(?:'s| is| does)(?: it say)? in (?:the |my )?(?P<what2>.*{FILEY}.*?)(?: say)?(?: {ON})?|what does (?:the |my )?(?P<what3>.*{FILEY}.*?)(?: {ON})? say|read(?: me)? (?:the |my )?(?P<what4>.+?) {ON}", "mac_read", {}),
     (rf"(?:open|go to|pull up|put|show)(?: me)?(?: up)? (?P<site>(?:https?://)?(?:[a-z0-9-]+\.)+(?:com|org|net|io|ai|co|gov|edu|dev|app|us|uk|tv|me)(?:/\S*)?)(?: {ON})?|(?:open|go to|pull up|put|show)(?: me)?(?: up)? (?P<site2>{'|'.join(sorted(map(re.escape, SITES), key=len, reverse=True))}) {ON}", "mac_site", {}),
     (rf"(?:open|show)(?: me)?(?: up)? (?:the |my )?(?P<what>(?:(?:last|latest|newest) (?:file|one|thing) (?:that )?i (?:just )?(?:downloaded|saved))|(?!app\b).*{FILEY}.*?)(?: {IN})?(?: {ON})?|open (?:the |my )?(?P<what2>.+?) (?:on|from|in) (?:my |the )?(?P<where2>{SPOT})(?: folder)?(?: {ON})?", "mac_open", {}),
     (rf"(?:find|look for|search for|search|get|where(?:'s| is| are)|do i have)(?: me)? (?:the |my |a |any |all )*(?P<what>.+?)(?: {IN})?(?: from {WHEN})? {ON}|(?:find|look for|search for|where(?:'s| is| are)|show(?: me)?|list|do i have)(?: me)? (?:the |my |a |any |all )*(?P<what2>.*{FILEY}.*?)(?: {IN.replace('?P<where>', '?P<where2>')})?(?: from {WHEN.replace('?P<when>', '?P<when2>')})?|(?:find|look for|where(?:'s| is)) (?:the |my )?(?P<what3>.+?) {IN.replace('?P<where>', '?P<where3>')}", "mac_find", {}),
     # make
-    (rf"(?:make|create|add|start)(?: me)? (?:a |an |another )?(?:new )?folder (?:{IN} )?(?:called|named|for) (?P<name>.+?)(?: {IN.replace('?P<where>', '?P<where2>')})?(?: {ON})?|(?:make|create)(?: me)? (?:a |an )(?:new )?(?P<name2>(?!new\b)[\w &'-]{{2,40}}?) folder(?: {IN.replace('?P<where>', '?P<where3>')})?(?: {ON})?", "mac_folder", {}),
-    (rf"(?:make|create|write|put|start)(?: me)? (?:a |an )?(?:new )?(?:text |empty )?(?:file|note|document|doc) (?:{IN} )?(?:called|named) (?P<name>.+?)(?: {IN.replace('?P<where>', '?P<where2>')})?(?: {ON})?(?:(?: (?:with|saying|that says)(?: the (?:text|words))?|:) (?P<text>.+))?", "mac_write", {}),
+    (rf"(?:make|create|add|start|put)(?: me)? (?:a |an |another )?(?:new )?folder (?:{IN} )?(?:called|named|for) (?P<name>.+?)(?: {IN.replace('?P<where>', '?P<where2>')})?(?: {ON})?|(?:make|create)(?: me)? (?:a |an )(?:new )?(?P<name2>(?!new\b)[\w &'-]{{2,40}}?) folder(?: {IN.replace('?P<where>', '?P<where3>')})?(?: {ON})?", "mac_folder", {}),
+    (rf"(?:make|create|write|put|start|save)(?: me)? (?:a |an )?(?:new )?(?:text |empty )?(?:file|note|document|doc) (?:{IN} )?(?:called|named) (?P<name>.+?)(?: {IN.replace('?P<where>', '?P<where2>')})?(?: {ON})?(?:(?: (?:with|saying|that says)(?: the (?:text|words))?|:) (?P<text>.+))?", "mac_write", {}),
     (rf"(?:convert|turn|change|make|export|save) (?P<what>.*{FILEY}.*?)(?: {IN})? (?:(?:to|into|as) (?:an? )?|an? )(?P<to>{'|'.join(r for _, r in TO)})(?: {ON})?", "mac_convert", {}),
     (rf"(?:merge|combine|join|put together) (?P<what>(?:the |these |those |my |all )*(?:two |three |both )?(?:.+ )?pdfs?(?: files)?)(?: {IN})?(?: (?:together|into one)(?: (?:pdf|file))?)?(?: {ON})?", "mac_join", {}),
     (rf"(?:zip|compress|pack)(?: up)? (?P<what>(?:(?:the |my )?.+ folder|.*{FILEY}.*?|(?:my |the )?{SPOT}))(?: {IN})?(?: {ON})?|(?:zip|compress)(?: up)? (?P<what2>.+?)(?: {ON})?", "mac_zip", {}), (rf"(?:unzip|unpack|extract|open up) (?:the |my )?(?P<what>.+?)(?: {IN})?(?: {ON})?", "mac_unzip", {}),
@@ -465,6 +467,7 @@ ABSTRACT = re.compile(r"(?:^|\b)(?:tasks?|notes?|reminders?|bills?|invoices?(?! 
 def early_mac(text):
     t = TAIL.sub("", LEAD.sub("", " ".join(str(text).replace("’", "'").split()).strip(" .!?"))).strip(" .!?,")
     if not t or len(t) > 1200 or (q := context.talk().get("ask")) and q.get("want") in ("text", "words", "name"): return None          # he is answering a question with words of his own
+    if (o := re.search(ON, t, re.I)) and o.end() < len(t) and o.start() and t[:o.start()].strip().lower() not in ("what's", "what is"): t = f"{t[:o.start()].strip()} {t[o.end():].strip()} {o[0]}"          # "a folder on my mac with ..." = "a folder with ... on my mac"
     if BACK.fullmatch(t): b = next((b for b in store.find("batch", limit=20) if b["status"] == "done"), None); return ("files_back", {"batch": b["id"]}) if b and time.time() - (b.get("at_time") or 0) < 86400 else None
     for rx, name, more in SAYS:
         if not (m := rx.match(t)): continue
@@ -474,6 +477,7 @@ def early_mac(text):
         if name != "mac_no" and any(k not in a for k in tools.TOOLS[name]["need"]): continue
         w = a.get("what", "")
         if w and (ABSTRACT.search(w) or re.fullmatch(r"(?:it|this|that|them|these|those|me|up|for|out)(?: files?)?", w, re.I)) and not re.search(ON, t, re.I): continue
+        if name == "mac_rename" and more and not (hands.H.on is True and tools_mac.roots() and not ABSTRACT.search(w) and files(w)): continue          # "rename the lease": only when a file is called that
         if name == "mac_close" and not re.search(ON, t, re.I) and not app_here(a["app"]): continue
         if name == "mac_move" and not (re.search(ON, t, re.I) or re.fullmatch(SPOT, a["to"], re.I) and not re.search(r"\b(?:music|movies|pictures)$", a["to"], re.I) or re.search(FILEY, w, re.I)): continue
         if name == "mac_find" and re.search(r"\b(?:big|large|unused|duplicates?|doubles|identical|copies|missing|conflict\w*)\b", w, re.I) or name == "mac_close_all" and not re.search(rf"apps?|programs|windows|{ON}", t, re.I): continue

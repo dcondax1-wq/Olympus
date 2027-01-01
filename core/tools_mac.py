@@ -128,6 +128,7 @@ def _here(): from .mac import hands; return True if hands.H.on else here()
 @tool("app_open", "Open an app on this computer, or bring it to the front", "Mac and Olympus", "write", {"app": NAME, "role": NAME}, ready=_here, need=["app"], hear=[r"^(?:please )?(?:open|launch)(?: up)? (?P<app>[^/\\]+)$"])
 def app_open(ctx, app, role=""):
     from . import tools_desk
+    if app.strip().lower() in ("it", "that", "this", "them", "one", "that one", "the app"): raise Refused("Open what? Say its name.", "which", slot="app", choices=[])
     if not WIN: return tools_desk.launch(app, role)
     L = keep("apps", 300, apps); name = pick(app, L, "app"); subprocess.Popen(["explorer.exe", "shell:AppsFolder\\" + L[name]]); return {"say": f"Opening {name}.", "app": name}
 
@@ -164,7 +165,7 @@ def folder_approve(ctx, folder):
     if not p.is_dir(): raise Refused("That is a file, not a folder.", "bad_input")
     if home.is_relative_to(p) or p.is_relative_to(store.home().resolve()) or any(NEVER.match(x) for x in (p.relative_to(home).parts if p.is_relative_to(home) else p.parts[1:])) or (not p.is_relative_to(home) and not str(p).startswith("/Volumes/") and not (WIN and p.drive and p.drive != home.drive)): raise Refused("Not that one: it holds more than work files. Pick a folder inside your home folder, like Documents/Olympus.", "denied")
     store.meta("folders", sorted({str(p), *map(str, roots())})); from . import tools_macjobs; go = tools_macjobs.after_yes(p, ctx)          # the job that waited for this folder goes on
-    return {**go, "folder": str(p), "say": f"{p.name} is open to me. {go['say']}"} if go else {"say": f"Approved: {p.name}.", "folder": str(p)}
+    return {**go, "folder": str(p), "say": f"{go['say']} {p.name} is open to me now."} if go else {"say": f"Approved: {p.name}.", "folder": str(p)}
 
 
 @tool("folder_revoke", "Take a folder away from the agents", "Mac and Olympus", "write", {"folder": NAME}, need=["folder"], hear=[r"(?:revoke|unapprove|take away|remove) (?:the |my )?(?:folder (?P<folder>.+))"])

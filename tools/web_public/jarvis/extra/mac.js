@@ -9,7 +9,9 @@ const PLACE = /\b(?:my|the|in|on|to) (?:downloads?|desktop|documents)(?: folder)
 const YES = /^\W*(?:(?:yes|yep|yeah|yup|sure|ok|okay|do it|go ahead|go for it|please do|sounds good)(?:[ ,]+(?:please|do it|go ahead|sir|jarvis|thanks))*)\W*$/i, NO = /^\W*(?:no|nope|nah|don'?t|do not|cancel|stop|leave it|never ?mind|not now)(?:[ ,]+(?:thanks|thank you|jarvis|don'?t|cancel|leave it|not now))*\W*$/i;
 const ISON = new RegExp(`^(?:is )?(?:my|the) ${MACW} (?:on|online|awake|there|up|connected|reachable|answering)$|^(?:can you|do you) (?:reach|see|hear) (?:my|the) ${MACW}$`, 'i'), DONE = new RegExp(`^(?:is (?:it|that|the folder|(?:my|the) ${MACW}) (?:done|ready|finished)(?: yet)?|did (?:it|(?:my|the) ${MACW}) (?:finish|work|answer)|(?:what|anything) (?:did|from) (?:my|the) ${MACW}(?: say| answer| find)?)$`, 'i');
 const IT = /^(?:(?:open|read|show|zip|convert|rename|move|put) (?:me )?(?:it|that|them|this|that one|the file)\b.*|(?:put|move|bring) (?:it|them|everything|those) back.*|undo(?: (?:it|that|this))?|take (?:it|that) back)$/i, WHICH = /^(?:the )?(?:(?:first|second|third|fourth|last|newest|latest|other|[1-5])(?: one)?|one|two|three|number (?:\w+))$/i;
-const LEAD = /^(?:(?:hey|hi|ok|okay|please|jarvis|so|and|now|can you|could you|would you)\b[ ,]*)+/i, MINE = /^(?:mac_\w+|folder_approve|files_\w+)$/;
+const BACK = /^(?:put|move|bring) (?:it|them|everything|those|the files?) back(?: where (?:it|they) (?:was|were))?$/i;
+const AND = /^(?:research|look up|collect|gather|find)(?: me)?(?: (?:research|info|information|articles|pages|everything|stuff))?(?: (?:about|on))? (.+?),? (?:and )?(?:then )?(?:put|save|drop|collect|store) (?:it|them|that|everything) (?:in|into|to) an? (?:new )?folder\b(.*)$/i;
+const LEAD = /^(?:(?:hey|hi|ok|okay|please|jarvis|so|and|now|can you|could you|would you)\b[ ,]*)+/i, MINE = /^(?:(?:mac|files?|folder|clean|space)_\w+|computer_stats|app_open)$/;
 const clean = (t) => String(t || '').replace(/’/g, "'").replace(/\s+/g, ' ').trim().replace(LEAD, '').replace(/[ .!?]+$/, '');
 const clock = (t) => new Date(t * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 /** the engine's answer -> his reply (docs/JARVIS_FULL.md) */
@@ -17,14 +19,15 @@ const shape = (r, more) => ({ text: String((r && r.say) || 'Done.'), say: String
 
 export function create({ OS, far = () => import('../../renaissance/os/remote.js?v=1'), now = Date.now, soon = SOON, tell = (d) => dispatchEvent(new CustomEvent('jarvis:notice', { detail: d })) } = {}) {
   if (!OS) return null;
-  let held = null, last = null, late = null, n = 0;
+  let held = null, last = null, late = null, moved = -Infinity, n = 0;
   const phone = () => !!OS.phone, word = (text) => shape({ say: text });
   const paired = async () => { try { return !!(await far()).state().paired; } catch (e) { return false; } };
   /** every answer comes through here: a question is held, and what "it" means is kept */
   const took = (r, job) => {
-    const ask = r && r.approval; if (ask) held = { id: ask, at: now() };
+    if (r && /\bback if that was wrong/.test(r.say || '')) moved = now(); const ask = r && r.approval; if (ask) held = { id: ask, at: now() };
     last = { at: now(), which: !!(r && (r.kind === 'which' || r.choices)), job }; if (!ask) return shape(r);
-    const say = /\?/.test(r.say || '') ? r.say : `${String(r.say || '').replace(/^Waiting for your OK: /, '').replace(/[.]$/, '')}. OK?`; return shape(r, { text: say, say, intent: 'mac_ask', pending: { summary: say } });
+    // the page shows the first sentence, big, over the Yes button: it has to be the question itself
+    const q = String(r.say || '').replace(/^Waiting for your OK: /, '').replace(/[.]$/, ''), m = /^([^:;]+)[:;] (.)(.*)$/.exec(q), say = /\?/.test(r.say || '') ? r.say : m ? `${m[1]}? ${m[2].toUpperCase()}${m[3]}.` : `${q}?`; return shape(r, { text: say, say, intent: 'mac_ask', pending: { summary: say } });
   };
   /** one order, sent once. Too slow for a talk: a word now, the answer as a card */
   async function send(go, job) {
@@ -41,11 +44,13 @@ export function create({ OS, far = () => import('../../renaissance/os/remote.js?
     if (ISON.test(t)) return ison();
     const fresh = last && now() - last.at < AFTER, here = phone(), named = ON.test(t) || NAMED.test(t);
     if (fresh && here && !named && (IT.test(t) || last.which && (WHICH.test(t) || /^[\w .()&'-]{2,80}\.\w{2,5}$/.test(t)))) return send(() => OS.say(`${t} on my mac`), 'it');
+    if (here && !named && BACK.test(t) && now() - moved < 3600000) { moved = -Infinity; return send(() => OS.say('put them back on my mac'), 'back'); }          // the files he just had moved, even when he asked something else in between
     if (!named && !PLACE.test(t) && !FILE.test(t)) return null;
     // the phone's engine is asked which job it is: nothing is done by that. A sentence without "my Mac" in it goes over only when a Mac is paired
     if (here && !named && !(await paired())) return null;
     const q = t.replace(ON, 'on this computer'), which = async (s) => { const c = await OS.get('can?q=' + encodeURIComponent(s)).catch(() => null); return (c && c.ok !== false && c.tool) || ''; };
     let say = q, job = await which(q); if (!MINE.test(job) && here && !named) { say = `${q} on this computer`; job = await which(say); } if (!MINE.test(job)) return null;
+    if (job === 'mac_research') say = say.replace(AND, 'fill a folder with research about $1$2');          // "... and save it in a folder" alone reads as two jobs over there
     return send(() => OS.say(say), job);
   }
   async function ison() {

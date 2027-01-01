@@ -53,11 +53,11 @@ class Sentences(Base):
         self.ok(self.say("turn bank.csv into an excel")); self.assertTrue((self.h / "Downloads/bank.xlsx").is_file()); self.assertTrue((self.h / "Downloads/bank.csv").is_file()); self.ok(self.say("convert IMG_1.jpeg to png")); self.assertTrue((self.h / "Downloads/IMG_1.png").is_file())
         self.put("Downloads/B.pdf", b"%PDF"); self.ok(self.say("merge the two pdfs in my downloads")); self.assertEqual(["B.pdf", "Invoice-0042.pdf"], self.mac.joined)
     def test_tidy_waits_for_his_yes_and_comes_back(self):
-        was = self.tree(); r = self.ok(self.say("tidy my downloads"), "4 files", "Do it?"); self.assertEqual(was, self.tree()); self.yes(r, False); self.assertEqual(was, self.tree())
+        was = self.tree(); r = self.ok(self.say("tidy my downloads"), "Sort 4 files"); self.assertEqual(was, self.tree()); self.yes(r, False); self.assertEqual(was, self.tree())
         self.ok(self.yes(self.say("tidy my downloads")), "Done, 4 files"); self.assertIn("Downloads/PDFs/Invoice-0042.pdf", self.tree()); self.ok(self.say("put them back")); self.assertEqual(was, self.tree())
     def test_rename_move_and_away(self):
         self.ok(self.yes(self.say("rename bank.csv to december bank"))); self.assertIn("Downloads/december bank.csv", self.tree()); self.ok(self.yes(self.say("move todo.txt to documents"))); self.assertIn("Documents/todo.txt", self.tree())
-        n = len(self.tree()); self.ok(self.yes(self.say("delete december bank.csv"))); self.assertIn("Downloads/Put away/december bank.csv", self.tree()); self.assertEqual(n, len(self.tree()))
+        self.assertRegex(self.say("rename the setup to printer")["say"], "^Call Setup.dmg printer.dmg"); self.assertRegex(self.say("get rid of the setup dmg")["say"], "^Move Setup.dmg to Put away"); n = len(self.tree()); self.ok(self.yes(self.say("delete december bank.csv"))); self.assertIn("Downloads/Put away/december bank.csv", self.tree()); self.assertEqual(n, len(self.tree()))
     def test_two_files_of_one_name_never_lose_one(self):
         self.put("Downloads/PDFs/Invoice-0042.pdf", b"%PDF the older one"); self.yes(self.say("tidy my downloads")); self.assertEqual({b"%PDF", b"%PDF the older one"}, {p.read_bytes() for p in (self.h / "Downloads/PDFs").iterdir()})
     def test_apps(self):
@@ -69,7 +69,7 @@ class Sentences(Base):
 class Closed(Base):
     shut = True
     def test_first_the_folder_then_the_job(self):
-        r = self.ok(self.say("tidy my downloads"), "not open to me yet"); was = self.tree(); r = self.ok(self.yes(r), "Downloads is open to me", "Do it?"); self.assertEqual(was, self.tree(), "the yes for the folder moves nothing"); self.ok(self.yes(r), "Done, 4 files")
+        r = self.ok(self.say("tidy my downloads"), "May I look in Downloads?"); was = self.tree(); r = self.ok(self.yes(r), "Downloads is open to me now"); self.assertRegex(r["say"], r"^Sort 4 files into 4 folders\?", "the first sentence is the question his yes answers"); self.assertEqual(was, self.tree(), "the yes for the folder moves nothing"); self.ok(self.yes(r), "Done, 4 files")
         self.assertEqual([self.h / "Downloads"], [pathlib.Path(x) for x in tools_mac.roots()], "one yes opens one folder")
     def test_no_stays_no(self): self.yes(self.say("what's in my downloads"), False); self.assertEqual([], list(tools_mac.roots()))
     def test_a_late_yes_opens_but_runs_nothing_old(self):
