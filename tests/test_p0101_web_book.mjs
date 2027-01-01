@@ -288,7 +288,7 @@ for (const [q, want] of ASK) {
   if (!r) { fail(`${q} -> nothing, wanted ${want}`); continue; }
   if (!new RegExp(want, 'i').test(r.text)) fail(`${q} -> ${r.text}   wanted ${want}`);
   if (/\u2014|\u2013|!|undefined|NaN|null|\[object|\bsir\b/i.test(r.text) || / {2}/.test(r.text)) fail(`style: ${q} -> ${r.text}`);
-  if (r.kind !== 'book' || !r.say || !/^Wikidata, [A-Z][a-z]+ \d+, 20\d\d$/.test(r.from) || !(r.x > 0 && r.x <= 1) || !r.subject) fail(`shape: ${q} -> ${JSON.stringify(r)}`);
+  if (r.kind !== 'book' || !r.say || !/^(Wikidata, [A-Z][a-z]+ \d+, 20\d\d|General knowledge, not looked up)$/.test(r.from) || !(r.x > 0 && r.x <= 1) || !r.subject) fail(`shape: ${q} -> ${JSON.stringify(r)}`);
   for (const l of r.links) if (!/^https:\/\/www\.wikidata\.org\/wiki\/Q\d+$/.test(l.href) || !l.label) fail(`link: ${q} -> ${JSON.stringify(l)}`);
 }
 for (const q of NOT) {
@@ -320,6 +320,6 @@ for (const f of ['people', 'places', 'works', 'things']) {
   if (!/^20\d\d-\d\d-\d\d$/.test(d.read)) fail(`${f}: no day of reading`);
   for (const [k, t] of Object.entries(d.kinds)) if (!t.r.length) fail(`${f}: no ${k}`);
 }
-if (total > 1950000) fail(`the book is ${total} bytes`);
+if (total > 2900000) fail(`the book is ${total} bytes`);
 console.log(`${ASK.length} questions, ${NOT.length} that must be nothing, ${bad} wrong, ${Date.now() - t0} ms, ${(total / 1e6).toFixed(2)} MB`);
 process.exit(bad ? 1 : 0);

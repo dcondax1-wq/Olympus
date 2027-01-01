@@ -217,7 +217,7 @@ const K = [
   [/do fish sleep/, 'Yes, sort of: they rest, hang still and slow down, but have no eyelids to close. Some sharks keep swimming while they do.'],
   [/why .*(?:cats? purr)/, 'Mostly because they are content, sometimes to calm themselves when hurt or scared.'],
   [/why .*dogs? .*(?:eat grass|tilt|lick|sniff)/, 'Mostly it is normal. Grass: they like it or the stomach is off. Head tilt: to hear you better. Licking: affection, salt and attention. Sudden and all the time: see a vet.'],
-  [/(?:dogs?|cats?) (?:eat|have) .*(?:chocolate|grapes?|raisins?|onions?|xylitol)|(?:chocolate|grapes?|onions?) .*(?:dogs?|cats?)/, 'No, that is poison for them. Chocolate, grapes, raisins, onions, garlic and the sweetener xylitol: call a vet or ASPCA Poison Control, 888-426-4435, right away.'],
+  [/(?:dogs?|cats?) (?:eat|have) .*(?:chocolate|grapes?|raisins?|onions?|xylitol)|(?:chocolate|grapes?|onions?) .*(?:dogs?|cats?)/, 'No, that is poison for them. Chocolate, grapes, raisins, onions, garlic and the sweetener xylitol: call a vet right away, or ASPCA Poison Control at 888-426-4435.'],
   [/(?:why|what makes|what causes) .*(?:rain|rainbow)/, 'Rain: warm air rises, cools, and its water joins into drops too heavy to float. A rainbow is sunlight split by those drops; it stands opposite the sun.'],
   [/(?:what causes|why .*) .*(?:earthquakes?)/, 'Plates of the Earth\'s crust stick, strain builds, then they slip all at once.'],
   [/(?:what causes|why .*) .*(?:tides?)\b/, 'The moon\'s pull, and a little of the sun\'s. Two high tides a day; strongest at new and full moon.'],
