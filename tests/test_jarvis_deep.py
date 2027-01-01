@@ -105,8 +105,8 @@ def builder():
     check("b. the built page is a whole UTF-8 document (published as a file, nothing else names its encoding)",
           html.startswith("<!DOCTYPE html>") and '<meta charset="utf-8">' in html[:200] and html.count("<body>") == 1 and html.rstrip().endswith("</html>"), html[:200])
     doc = open(os.path.join(ROOT, "docs", "JARVIS_DEEP.md"), encoding="utf-8").read()
-    m = re.search(r"```json\n(.*?)```", doc, re.S)
-    check("b. docs/JARVIS_DEEP.md holds the exact capabilities object of the builder", bool(m) and json.loads(m.group(1)) == J.CAPABILITIES)
+    m = [json.loads(x) for x in re.findall(r"```json\n(.*?)```", doc, re.S)]
+    check("b. docs/JARVIS_DEEP.md holds the exact capabilities objects of both pages, in this order: phone and browser, computer", m == [J.capabilities(), J.capabilities(True)])
     check("b. capabilities: the browser's own listening (speech) beside dictation and tts", all(J.CAPABILITIES.get(k) == {} for k in ("speech", "dictation", "tts", "db", "user")))
     tools = {t for x in J.CAPABILITIES["mcp"]["servers"] for t in x["tools"]}
     check("b. no declared tool sends mail, deletes, or writes to Notion", tools == {"search_threads", "get_thread", "create_draft", "notion-search", "notion-fetch",
@@ -233,12 +233,14 @@ def guard_planted(tmp):
         check("g. the page for phone and browser: web search declared, never a permission list for the computer, whatever the face wrote", "claude-artifacts-manifest" not in html
               and "full-access" not in html and pub["capabilities"]["sample"].get("webSearch") is True and "desktop" not in pub["capabilities"] and '"computer"' not in html, html[:300])
         with patched(J, dashboards=lambda *a: small("fine"), **{**base, "bundle": boom}):
-            rc, said = run_main(J, out, "--offline", "--computer")
+            rc, said = run_main(J, out, "--offline", "--computer", "--web-link", "https://claude.ai/artifact/abc123")
         pub2 = json.load(open(os.path.join(out, "publish.json"), encoding="utf-8"))
         html2 = open(os.path.join(out, "page", "index.html"), encoding="utf-8").read()
         check("g. --computer: the other page: one permission list, before every script, the desktop capability, and no web search", rc == 0 and html2.count("claude-artifacts-manifest") == 1
               and html2.index("full-access") < html2.index("NEWFACE") and pub2["capabilities"].get("desktop") == {} and "webSearch" not in pub2["capabilities"]["sample"]
               and '"computer": true' in html2 and pub2["title"] != pub["title"], said[:300])
+        check("g. --web-link: the address of the other JARVIS is on the computer's page only; an address elsewhere stops the build", '"webLink": "https://claude.ai/artifact/abc123"' in html2 and "webLink" not in html
+              and run_main(J, out, "--offline", "--computer", "--web-link", "https://evil.example/x")[0] == 2)
 
         put(src, {"face/build.py": "def write(folder, cfg):\n    open(folder + '/index.html', 'w').write('x')\n    open(folder + '/face3d.js', 'w').write('// by " + name + "')\n"})
         with patched(J, dashboards=lambda *a: small("fine"), **{**base, "bundle": boom}):

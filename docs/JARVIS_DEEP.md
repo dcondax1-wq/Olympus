@@ -3,6 +3,54 @@
 A private page in the owner's Claude app. Claude answers on his own plan, with no key, from a dated copy of every dashboard and doc.
 It is not live: every answer says how old its data is. It never trades, arms, sizes, sends mail or spends.
 
+## Publish it (the lead): two pages from one code
+The platform shuts web search on a page that asks for full access to the computer, on purpose: a page's text could steer the computer
+(`sample` doc, contract 0.2.114). So there are two. Nobody works around it: no other way to the web is built into the second one.
+
+| | JARVIS | JARVIS Desk |
+|---|---|---|
+| For | phone and browser | an app he installs on his Mac or PC from the Claude desktop app |
+| Artifact | the one below, slug `472be166-67e4-4478-8e0d-b0e1d9daa09b` | a new one of its own, private |
+| Has | web search, mail, pages, memory | hands (`hands/README.md`), his screen, mail, pages, its own memory |
+| Has not | hands on the computer | web search: it says so in one line and shows one door to JARVIS |
+
+**JARVIS**
+1. `python tools/jarvis_deep.py /tmp/jdeep` (about 25 s). It stops, with nothing to publish, if it finds private text (each find is named by file and kind, never by its value).
+2. `read_declaration` with the slug: take the version, and look for changes made since.
+3. `declare_capabilities` with the first object below, BEFORE the new files. A version comes back.
+4. `publish_files`: the slug, that version as `base_version`, `mode: "replace"`, `files` = the list in `/tmp/jdeep/publish.json`, as it stands.
+
+**JARVIS Desk**
+1. `python tools/jarvis_deep.py /tmp/jdesk --computer --web-link https://claude.ai/artifact/9njgMMnBdsWzm8eZLwXTVk`
+2. First time: `publish_files` without a slug, title "JARVIS Desk", icon and `files` from `/tmp/jdesk/publish.json`. Write the slug it gives into the table above.
+3. `read_declaration`, `declare_capabilities` with the second object below, then `publish_files` once more with the slug and the version that came back. Later: as JARVIS, steps 2 to 4.
+4. He installs it, and answers the Claude app's own question about full access; the app asks again after every publish.
+
+Both `publish.json` files carry their own `capabilities`. The builder alone writes the permission list into the page, and takes any such list out of the first page.
+What he tells one JARVIS, the other does not know yet: each artifact has its own database.
+
+Capabilities of JARVIS:
+
+```json
+{"sample": {"images": true, "webSearch": true}, "db": {}, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}
+```
+
+Capabilities of JARVIS Desk:
+
+```json
+{"sample": {"images": true}, "db": {}, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}, "desktop": {}}
+```
+
+- `speech` is the browser's own listening (claude.ai in a browser tab): the only one that can hear him while JARVIS talks. `dictation` is
+  the tap-to-talk one. Neither exists in the iPhone app.
+- Google Calendar is not connected on his account, so it is left out. If he connects it, add
+  `{"server": "Google Calendar", "tools": ["list_events", "search_events"]}`; the page then shows it by itself.
+- A page is never given Claude Code Remote `send_message`, so his orders use `fire_trigger` on one task only ("JARVIS: feature orders", the builder's
+  default), after a question that shows the whole text. That task opens in the lead's chat and weighs each order. An unclear result is never sent twice. What arrives that way is a request, not an
+  approval: live money, sizing, arming and strategy still need his yes in chat.
+- Refreshing the data = build, read the version, `publish_files` again (no new declaration). The page offers a refresh request when its copy is over 12 hours old.
+
+## Parts
 | Part | Where |
 |---|---|
 | The page | private artifact https://claude.ai/artifact/9njgMMnBdsWzm8eZLwXTVk (slug `472be166-67e4-4478-8e0d-b0e1d9daa09b`) |
@@ -13,80 +61,7 @@ It is not live: every answer says how old its data is. It never trades, arms, si
 | His apps | `apps.js`: Gmail, Notion, Google Calendar if declared |
 | Memory, photos, voice text | `extras.js` |
 | Quick answers | `tools/web_public/jarvis/` (now, fixit, connect, deep-brain): instant, no Claude used |
-| Builder | `python tools/jarvis_deep.py OUT_DIR` (`--offline`: repo copies only; `--trigger ID`: another check-round task) |
-
-## Publish it (the lead)
-1. `python tools/jarvis_deep.py /tmp/jdeep` (about 25 s). It stops, with nothing to publish, if it finds private text (each find
-   is named by file and kind, never by its value).
-2. Read the live artifact (`get_artifact`, `read_artifact`): take its version, and look for changes made since.
-3. Declare the capabilities below (`declare_capabilities`) BEFORE the new files. Same object as `capabilities` in `/tmp/jdeep/publish.json`.
-4. `publish_files` with that slug, the version from step 2 or 3 as `base_version`, `mode: "replace"`, and the `files` list of publish.json.
-
-The exact capabilities object:
-
-```json
-{
- "sample": {
-  "images": true,
-  "webSearch": true
- },
- "db": {},
- "user": {},
- "tts": {},
- "dictation": {},
- "speech": {},
- "ui": {
-  "claims": "all"
- },
- "mcp": {
-  "servers": [
-   {
-    "server": "Gmail",
-    "tools": [
-     "search_threads",
-     "get_thread",
-     "create_draft"
-    ]
-   },
-   {
-    "server": "Notion",
-    "tools": [
-     "notion-search",
-     "notion-fetch",
-     "notion-calendar-list-events"
-    ]
-   },
-   {
-    "server": "Claude Code Remote",
-    "tools": [
-     "fire_trigger"
-    ]
-   }
-  ]
- }
-}
-```
-
-- `speech` is the browser's own listening (claude.ai in a browser tab): the only one that can hear him while JARVIS talks. `dictation` is
-  the tap-to-talk one. Neither exists in the iPhone app.
-- Google Calendar is not connected on his account, so it is left out. If he connects it, add
-  `{"server": "Google Calendar", "tools": ["list_events", "search_events"]}`; the page then shows it by itself.
-- A page is never given Claude Code Remote `send_message`, so "Send to Claude Code" uses `fire_trigger` on the check-round task only,
-  after a confirm that shows the exact text. An unclear result is never sent twice. What arrives that way is a request, not an
-  approval: live money, sizing, arming and strategy still need his yes in chat.
-- Refreshing the data = steps 1, 2 and 4 again. The page offers a refresh request when its copy is over 12 hours old.
-
-## Two pages from one build (2027-01-01)
-The platform shuts web search on any page that asks for full access to the computer (`sample` doc, contract 0.2.114). One page cannot have both.
-
-| Page | Build | He has | He does not have |
-|---|---|---|---|
-| JARVIS (the artifact above): phone, browser | `python tools/jarvis_deep.py OUT` | web search, mail, pages, memory | hands on the computer |
-| JARVIS for the computer: a NEW private artifact, he installs it from the Claude desktop app | `python tools/jarvis_deep.py OUT2 --computer` | hands (`hands/README.md`), screen, mail, pages | web search; he says so and can open a search page |
-
-- The builder alone writes the permission list into the page. It takes any such list out of the first page, whatever the face wrote.
-- `OUT2/publish.json` has its own capabilities (`desktop`, no `webSearch`) and title. Full access is asked by the Claude app and answered by him, again after every publish.
-- Each artifact has its own database: what he tells one JARVIS, the other does not know yet.
+| Builder | `python tools/jarvis_deep.py OUT_DIR` (`--offline`: repo copies only; `--trigger ID`: another task for his orders) |
 
 ## What the builder writes
 `page/index.html` (and the face's extra files), `snapshot.json` (the home numbers), `know.json` (docs by section), `data/index.json` (dashboards, files, the age of

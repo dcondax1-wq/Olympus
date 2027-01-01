@@ -14,7 +14,7 @@ connectors (`mcp`) on his own Claude plan, so JARVIS Deep answers big questions 
   4. writes OUT_DIR/page/: index.html, snapshot.json, know.json (the docs, masked), data/index.json (pages, files, ages), data/find.json
      (one search row per record), data/<file>.json; and OUT_DIR/publish.json = the exact files list + capabilities for the lead.
      The build STOPS if the owner's name, email, handle, an account id or a secret is anywhere in the output.
-  --computer writes the second page: JARVIS as an app on his Mac / PC (may use the computer, has no web search; see COMPUTER_PERMISSIONS).
+  --computer [--web-link https://claude.ai/...] writes the second page, JARVIS Desk: JARVIS as an app on his Mac / PC (may use the computer, has no web search; see COMPUTER_PERMISSIONS).
 Publish: docs/JARVIS_DEEP.md (declare the capabilities first, then publish_files with publish.json's list). Nothing here touches the bot.
 """
 from __future__ import annotations
@@ -41,8 +41,9 @@ SITE = "https://dcondax1-wq.github.io"
 # this host and nothing else: a handle alone, a mail, a GitHub account or repo path, a longer host around it still stop the build.
 SITE_HOST = SITE.split("//", 1)[1]
 OWN_HOST_RX = re.compile(r"(?<![a-z0-9._@-])" + re.escape(SITE_HOST) + r"(?![a-z0-9_@-]|\.[a-z0-9])", re.I)
-# where "Send to Claude Code" goes: the check-round task (a page is never given send_message; docs/JARVIS_DEEP.md)
-TRIGGER = "trig_01BmmkvFEQqVcbo8uPVpWVCS"
+# where his orders go ("add a feature to ...", after his yes): the task "JARVIS: feature orders" in the builder's chat, which weighs each one
+# (a page is never given send_message; docs/JARVIS_DEEP.md)
+TRIGGER = "trig_019xE9Pkqut5Y5C8ec6rkumM"
 # the Olympus docs JARVIS can search (most useful first; the rest of docs/*.md smallest first, to the cap)
 KNOW_FIRST = ["STATE.md", "STRATEGY.md", "docs/ACCOUNT_RULES.md", "docs/TESTED_AND_REJECTED.md", "docs/OLYMPUS_MAP.md", "docs/WHERE_EVERYTHING_IS.md",
               "docs/DECEMBER_PLAN.md", "docs/MONEY_MACHINE.md", "docs/MONEY_MACHINES.md", "docs/FIRM2_RULES.md", "docs/AGENCY.md", "docs/BUSINESS.md",
@@ -551,6 +552,10 @@ def main(argv=None):
     opt = lambda k, d: a[a.index(k) + 1] if k in a else d   # noqa: E731
     out = a[0] if a and not a[0].startswith("--") else "."
     site, offline, computer = opt("--site", SITE), "--offline" in a, "--computer" in a
+    link = opt("--web-link", "")                              # the other JARVIS, the one that can search: one door to it on the computer's page
+    if link and not re.fullmatch(r"https://claude\.ai/[\w/-]+", link):
+        print("STOPPED: --web-link must be the address of the other JARVIS (https://claude.ai/...)")
+        return 2
     face, js, have = face_builder(), "", []
     if face is None:                                          # today's page: page.html + one bundle of deep.js
         tmp = tempfile.mkdtemp(prefix="jarvis-deep-")
@@ -564,7 +569,7 @@ def main(argv=None):
     from_repo = []
     index, docs, rows = dashboards(site, offline, snap["t"], from_repo)
     know, left_out = knowledge()
-    cfg = {"trigger": opt("--trigger", TRIGGER), "built": snap["t"], "site": site, **({"computer": True} if computer else {})}
+    cfg = {"trigger": opt("--trigger", TRIGGER), "built": snap["t"], "site": site, **({"computer": True} if computer else {}), **({"webLink": link} if computer and link else {})}
     folder = os.path.join(out, "page")
     shutil.rmtree(folder, ignore_errors=True)
     os.makedirs(os.path.join(folder, "data"))
@@ -590,7 +595,7 @@ def main(argv=None):
             os.remove(os.path.join(out, "publish.json"))
         return 1
     files = sorted(os.path.relpath(os.path.join(b, f), folder).replace(os.sep, "/") for b, _d, F in os.walk(folder) for f in F)
-    json.dump({"title": "JARVIS for the computer" if computer else "JARVIS Deep", "icon": "Agent", "mode": "replace", "capabilities": capabilities(computer),
+    json.dump({"title": "JARVIS Desk" if computer else "JARVIS Deep", "icon": "Agent", "mode": "replace", "capabilities": capabilities(computer),
                "files": [{"as": f, "path": os.path.abspath(os.path.join(folder, f))} for f in files]}, open(os.path.join(out, "publish.json"), "w", encoding="utf-8"), indent=1)
     kb = lambda f: os.path.getsize(os.path.join(folder, f)) // 1024   # noqa: E731
     raw = snap["raw"] or {}
