@@ -107,6 +107,9 @@
       next();
     };
     var idle0 = idle; idle = function (f) { return window.requestIdleCallback ? idle0(f, { timeout: 5000 }) : idle0(f); };          // a page that never rests (JARVIS's core) still gets it
-    if (document.readyState === 'complete') idle(go); else addEventListener('load', function () { idle(go); });
+    var start = function () { idle(go); };
+    // 2027-01-01: on JARVIS's page the next tabs (28 files) wait until JARVIS himself is up, at most 30 s: they took the line while his engine was loading
+    if (/\/more\.html$/.test(location.pathname)) { var n = 0, wait = function () { var J = window.JARVIS_SMART; if (++n < 30 && !(J && J.plus)) setTimeout(wait, 1000); else setTimeout(function () { idle(go); }, 4000); }; start = wait; }
+    if (document.readyState === 'complete') start(); else addEventListener('load', function () { start(); });
   } catch (e) { /* never break a page */ }
 })();
