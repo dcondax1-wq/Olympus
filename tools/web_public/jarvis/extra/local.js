@@ -19,6 +19,8 @@ const FACT = /^(?:who|when|where|whose|which (?:country|city|year|team|president
 const MAKE = /^(?:write|draft|compose|rewrite|reword|rephrase|proofread|translate|summari[sz]e|sum up|brainstorm|come up with|think of|invent|imagine|explain|describe|teach me|help me (?:write|understand|decide|think|word|say|phrase|come up)|give me (?:\w+ ){0,3}?(?:ideas?|tips|advice|reasons?|ways|examples?|names?|titles?|lines?|pep talk|arguments?)|tell me (?:a story|a joke|a riddle|about|why|how|what you think)|convince me|argue|debate|pretend|play (?:the )?devil's advocate|make up|what do you think|what would you|what if|why (?:do|does|did|are|is|was|were|don't|can't|would|should)|how (?:do|does|did|would|should|can|could) (?:you|i|we|one|people|a|an|the|it)|is it (?:better|worth|smart|wise|normal|bad|good|ok|okay|rude|true|weird)|should (?:i|people|you)|pros and cons|compare|what(?:'s| is| are) (?:a|an|the (?:difference|point|best way|meaning|purpose|idea))|what does .{2,60} mean)\b/i;
 /** never from memory: a trade or a bet to take, people and firms to contact, addresses and numbers: a small brain would make them up */
 const NEVER = /\b(?:trad(?:e|es|ing)|futures?|contracts?|positions?|entry|entries|stop ?loss|long or short|go (?:long|short)|options? (?:play|trade)|invest(?:ing|ment|ments)?|bets?|parlays?|leads|prospects|companies to|businesses to|phone numbers?|email address(?:es)?|address of|websites? (?:for|to|of))\b/i;
+/** something to DO: this brain has no hands here, so it may not sound as if it did it */
+const DOES = /^(?:please |can you |could you |will you |ok |now |and )*(?:open|close|call|dial|text|message|send|e-?mail|post|publish|buy|sell|order|pay|book|reserve|delete|remove|add|put|set|start|stop|pause|resume|cancel|turn|switch|play|remind|schedule|move|rename|save|log|track|update|install|download|upload|search|look up|google|find|check|show|read|scan|click|type|run|arm)\b/i;
 const FUN = /^(?:roast me|(?:give|tell|ask) me (?:a|another|one|some|something)(?: \w+){0,2} ?(?:riddles?|jokes?|puns?|trivia(?: question)?|fun facts?|poems?|stor(?:y|ies)|brain teasers?|limericks?|compliment|challenge|topic)|make (?:me )?(?:a|an|some|up) (?:\w+ )?(?:haiku|poem|limerick|rap|song|story|joke|speech|toast|caption|slogan|recipe)\b.*|plan (?:me )?(?:a|an|the|my) (?:\w+ )?(?:weekend|trip|day out|date|party|vacation|holiday|evening|road trip|picnic|dinner|itinerary)\b.*|what (?:movie|film|show|book|song|game|gift|sport|hobby|language|instrument|podcast)s? should i\b.*|what should i (?:say|write|cook|wear|watch|read|bring|name|get (?:my|him|her|them|a))\b.*|what would happen if\b.*|what(?:'s| is) your (?:opinion|take|view) (?:on|of)\b.*|(?:is|are) .{2,40} (?:bad|good|safe|healthy|dangerous|worth it|overrated|harmful)(?: for (?:you|me|kids|dogs|cats|people|your \w+))?|can (?:dogs|cats|you|people|humans|i) (?:eat|drink|mix|freeze|reheat|use|wash)\b.*|recommend .+|suggest .+|pros and cons\b.*|difference between\b.*)$/i;
 const MORE = /^(?:(?:make (?:it|that) |a (?:bit|little) |much |even )*(?:shorter|longer|funnier|simpler|nicer|warmer|ruder|politer|more \w+|less \w+|better)(?: please)?|(?:but )?why(?: (?:is that|not|so))?|how so|go on|continue|keep going|and then|tell me more|more|more detail|(?:another|one more)(?: one)?|again|try again|(?:say|put|write) (?:it|that) (?:again|differently|another way|in .{2,30})|(?:explain|simplify) (?:it|that)(?: .{2,40})?|(?:in|now in) (?:one sentence|plain words|plain english|spanish|english|two lines)|give me (?:an example|another|more|two more|three more)|what do you mean(?: by that)?|like what|for example|are you sure|really|what else|turn (?:it|that) into .{3,40}|make (?:it|that) .{3,50}|add .{3,60} to it|rewrite (?:it|that)(?: .{2,40})?|which (?:one )?(?:would you (?:pick|choose|take)|is (?:best|better)))$/i;
 const HIS = /\b(?:my (?:accounts?|bots?|trades?|trading|balance|payouts?|planner|list|tasks?|calendar|reminders?|bills?|notes?|files?|email|mail|inbox|leads?|clients?|week|day|schedule|goals?|numbers|dashboards?|pages?)|atlas|zlarior|lit|mffu|kalshi|olympus|ninjatrader|keep-?alive|nq|mnq|payouts?|drawdown|agency|jarvis)\b/i;
@@ -66,6 +68,15 @@ export function create({ OS, W = typeof window === 'undefined' ? null : window, 
     const m = ASKIT.exec(t) || SECRET.exec(t); if (!m || refused(m[1])) return null; await L.ready;
     const r = await think(m[1], op, { secret: true }); return r || word(L.state === 'ready' ? 'The brain on this device did not manage that one. Ask it once more.' : `I keep that here, and the brain on this device is not on, so nobody has read it. ${L.state === 'none' ? L.own.why : 'Say "turn on the brain on this device".'}`);
   }
+  /** a dead end ("that takes the smart brain", kept private, a source that is down): the last word before he hears it. Called by the page (jarvis-plus.js), never for an errand, his numbers, the news or a hard fact a small brain gets wrong */
+  let fell = { q: '', at: 0 };
+  async function rescue(text, op, was) {
+    if (!plainAsk(op) || refused(text)) return null; const t = clean(text); if (t.length < 3 || t.length > 4000 || DOES.test(t) || NEVER.test(t) || FRESH.test(t) || (fell.q === t && now() - fell.at < 90000)) return null;
+    await L.ready; if (L.state !== 'ready' || (FACT.test(t) && L.grade < 2)) return null; if (HIS.test(t)) { let A = null; try { A = W.JABOUT ? W.JABOUT.about(text) : null; } catch (e) { A = null; } if (!A || !((A.stays || []).length + (A.mayGo || []).length)) return null; }          // about his own things only with his own lines in front of it
+    return think(text, { ...(op || {}), late: 45000 }, { secret: !!was && was.intent === 'kept_private' });
+  }
+  L.rescue = rescue;
+  const tried = async (t, text, op) => { const r = await think(text, op); if (!r) fell = { q: t, at: now() }; return r; };          // it had its chance: not the same wait twice
   const plainAsk = (op) => !(op && (op.exact || (op.images && op.images.length)));
   return {
     late: 60000,
@@ -74,9 +85,9 @@ export function create({ OS, W = typeof window === 'undefined' ? null : window, 
     async hear(text, op) {
       if (!plainAsk(op)) return null; const t = clean(text); if (!t || t.length > 4000) return null; const a = (await about(t)) || (await aside(t, op)); if (a) return a;
       await L.ready; if (L.state !== 'ready' || smart() || refused(text)) return null;          // with a key the mind with the key answers; BRAIN asks JLOCAL itself when that one is silent
-      const z = L.last, follows = z && z.local && now() - z.at < 600000 && MORE.test(t); if (follows) return think(text, op);
+      const z = L.last, follows = z && z.local && now() - z.at < 600000 && MORE.test(t); if (follows) return tried(t, text, op);
       const H = (J() || {}).human || null, asks = MAKE.test(t) || FUN.test(t) || !!(H && ((H.minds && H.minds(t)) || (H.world && H.world(t)))); if (!asks || HIS.test(t) || NEVER.test(t) || (FRESH.test(t) && !/^(?:write|draft|compose|rewrite|translate|proofread|summari[sz]e)\b/i.test(t)) || (FACT.test(t) && L.grade < 2)) return null;
-      return think(text, op);
+      return tried(t, text, op);
     },
     note(text, r) { L.note(text, r); },
   };
