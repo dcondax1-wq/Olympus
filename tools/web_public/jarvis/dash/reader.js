@@ -17,7 +17,7 @@ export function stamp(j, path) {
 const ROOT = new URL('../../', import.meta.url).href;
 const SKIP = 'script,style,noscript,template,nav,input,textarea,select,option,button,svg,canvas,[hidden],[aria-hidden=true],[data-private-value],.tabbar,.oc-top,.hub-nav,.hub-back,.hub-where,.hub-rail,.hub-tags,.hub-hint,.hub-fallback,.thm-slot,#jarvis-any,footer';
 const HOLLOW = /^(?:loading|one moment|reading|waiting|no signal|n\/a|—|-|…|\.\.\.)[ .…]*$/i;
-const BROKEN = /^(?:reading|loading|fetching|getting|opening|waiting for)\b[^.]{0,60}(?:\.{1,3}|…)?$|· —\.?$|^(?:bars|data) to \w+ \d+, waiting\b|\b(?:did not load|could not load|failed to load|no signal|3D is resting|3D could not|check the signal)\b/i;
+const BROKEN = /\bWebGL\b|cannot draw the|^(?:reading|loading|fetching|getting|opening|waiting for)\b[^.]{0,60}(?:\.{1,3}|…)?$|· —\.?$|^(?:bars|data) to \w+ \d+, waiting\b|\b(?:did not load|could not load|failed to load|no signal|3D is resting|3D could not|check the signal)\b/i;
 /** a caption that says what its number is, on its own. "of 14 = 2 of 14", "NQ up after, days = 5" and "Crowd: cut 1, hold , hike 90 = 9" are pieces of a table or a heading, not facts */
 const LOOSE = /(?:^|[\s,:])(?:days?|years?|months?|weeks?|minutes?|hours?|sessions?|times|nights?|after|over|under|past|up|down|by|in|of|to|from|than|until|ago|about|first moved|last|the|a|an|and|or|per)$/i;
 export function fair(label, value) {
@@ -49,7 +49,7 @@ function blocks(doc) {
   return out;
 }
 const sentence = (t) => t.length >= 24 && t.length <= 420 && t.split(' ').length >= 5 && /^[A-Z0-9“"‘'$+−–-]/.test(t) && !/^(?:sources?|bron|data):/i.test(t);
-const plain = (t) => t.replace(/^(?:what it means|in short|short answer)[.:]?\s+(?=[A-Z])/i, '');
+const plain = (t) => t.replace(/^(?:what it means|in short|short answer)[.:]?\s+(?=[A-Z])/i, '').replace(/^For NQ\s+(?=(?:The|No|NQ|A|An|All|It)\b)/, '');
 /** the one thing the page says: its takeaway line, else its caption, else the first real sentence near the top */
 function leadOf(B) {
   const by = (re) => { const b = B.find((x) => re.test(x.cls) && sentence(x.t) && !BROKEN.test(x.t)); return b && b.t; };

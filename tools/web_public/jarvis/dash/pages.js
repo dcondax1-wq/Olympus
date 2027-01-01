@@ -60,7 +60,7 @@ export function createPages(index, rooms) {
   function find(ref, o = {}) {
     const c = core(ref); if (!c || c.length < 2) return null; const one = (L, how) => (L.length === 1 ? { page: L[0], how, plain: PLAIN.has(c) } : { two: L.slice(0, 3), page: L[0], how });
     const hit = (x) => (strong.has(x) ? one(strong.get(x), 'name') : weak.has(x) ? one(weak.get(x), 'weak') : null);
-    const flat = c.replace(/^(?:one|thing) (?:with|about|for|on|that shows?) /, ''); let r = hit(c) || hit(flat) || hit(c.replace(/s$/, '')) || hit(c + 's') || hit(c.replace(/ (?:map|board|check|clock|room|weather|field|radar|center|hq|lab|bot|report|view|calendar)$/, '')); if (r) return r;
+    const flat = c.replace(/^(?:one|thing) (?:with|about|for|on|that shows?) /, ''); const full = bare(ref).replace(/^(?:(?:the|my|our|a)\s+)+/, '').replace(/\s+(?:page|dashboard|hub|screen)$/, ''), exact = full !== c && pages.filter((p) => bare(p.t) === full); let r = (exact && exact.length === 1 && { page: exact[0], how: 'name', plain: PLAIN.has(full) }) || hit(c) || hit(flat) || hit(c.replace(/s$/, '')) || hit(c + 's') || hit(c.replace(/ (?:map|board|check|clock|room|weather|field|radar|center|hq|lab|bot|report|view|calendar)$/, '')); if (r) return r;
     /* said to a microphone: one or two letters off, or the words glued together */
     const g = c.replace(/ /g, ''); let b = null, d0 = 9; if (g.length > 3) for (const [M, how] of [[strong, 'name'], [weak, 'weak']]) for (const [k, L] of M) { const kk = k.replace(/ /g, ''), max = kk.length > 9 ? 2 : kk.length > 4 ? 1 : 0; if (kk.length < 4) continue; const d = lev(g, kk, max); if (d <= max && d < d0) { d0 = d; b = { ...one(L, how), how: d ? 'sound' : how }; } } if (b) return b;
     /* all his words are in one page's names */
