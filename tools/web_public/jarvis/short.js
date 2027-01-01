@@ -19,6 +19,7 @@ export function shortOf(text) {
   if (LEAD.test(s)) { const rest = all.slice(all.indexOf(s) + s.length).trim(); if (rest) { const r = shortOf(rest.replace(/^(?:\d+[.)]|[-*•])\s+/, '')); return { line: `${s.replace(/:$/, '.')} ${r.line}`, more: r.more }; } }
   if (s.length < 12 && row.length > s.length) { const two = firstSentence(row.slice(s.length)); if (s.length + two.length < LINE) s = `${s} ${two.trim()}`; }          // "Yes." takes the next one with it when both are short
   const next = row.slice(s.length).trim(); if (STILL.test(next)) s = `${s} ${firstSentence(next)}`;                                    // "You can. But only if ...": the condition stands with it
+  if (/^(?:say|try|ask me) "/i.test(s) && s.length <= MOST) return { line: s, more: all.length > s.length + 1 };          // words to say back are never cut in the middle
   if (s.length > LINE) {
     if (TURN.test(s)) return s.length <= MOST ? { line: s, more: all.length > s.length + 1 } : { line: `${s.slice(0, MOST).replace(/\s+\S*$/, '')}…`, more: true };
     let at = -1; for (const m of s.matchAll(/[:;,](?=\s)|\s(?=(?:and|because|which|while)\s)/g)) { if (m.index < 14) continue; if (m.index > LINE) break; at = m.index; if (m[0] === ':' || m[0] === ';') break; }
