@@ -160,7 +160,7 @@ export function ear() {
 export function createLive(D) {
   let L = null, gen = 0, state = 'off', mode = 'talk', handle = '', model = '', opening = false, retry = 0, goT = 0, moving = false;
   let you = null, me = null, lastMe = '', busy = false, hush = false, quiet = false, cutAt = -1e9, voiceAt = -1e9, voiceOver = -1e9, soundAt = -1e9, firstAt = 0, ducked = 0, settleT = 0, thinkT = 0;
-  let saidOf = null, tape = [], again_ = false; let genOver = false, cutText = '', cutLeft = 0, noiseT = 0, noises = 0, noisy = false, heardAt = -1e9; let openAt = 0, sentTextAt = -1e9, fillT = 0, filled = '', fillAt = -1e9, fillOf = null, fills = 0, closedAt = -1e9, doneAt = 0, soundFrom = 0; const quick = []; let muted = false, sentAt = 0, aliveT = 0, firm = false, firmT = 0, humAt = -1e9, waitS = 0, muteAt = 0, parked = false, frameAt = -1e9, hold = [], held = 0, notes = [], E = ear(); const calls = new Map(), thread = [];
+  let saidOf = null, tape = [], again_ = false; let genOver = false, cutText = '', cutLeft = 0, noiseT = 0, noises = 0, noisy = false, heardAt = -1e9; let openAt = 0, sentTextAt = -1e9, fillT = 0, filled = '', fillAt = -1e9, echoTill = 0, fillOf = null, fills = 0, closedAt = -1e9, doneAt = 0, soundFrom = 0; const quick = []; let muted = false, sentAt = 0, aliveT = 0, firm = false, firmT = 0, humAt = -1e9, waitS = 0, muteAt = 0, parked = false, frameAt = -1e9, hold = [], held = 0, notes = [], E = ear(); const calls = new Map(), thread = [];
   const emit = (type, d) => { try { D.on(type, d || {}); } catch (e) { /* the page's own business */ } };
   const set = (s) => { if (s === state) return; state = s; D.cancel(thinkT); if (s === 'thinking') thinkT = D.later(wonder, T.think); emit('state', { state: s }); };
   const wonder = () => { if (state !== 'thinking') return; if (calls.size) { thinkT = D.later(wonder, T.think); return; } busy = false; set('listening'); };          // Google chose to say nothing: back to listening
@@ -241,9 +241,12 @@ export function createLive(D) {
     if (turn === 'end' && firm) { D.cancel(firmT); const v = voiceAt; firmT = D.later(() => loosen(v), 1100); }
     if (D.hum && E.on && !playing() && mode === 'talk' && !quiet && !busy && !calls.size && now - voiceAt > T.hum.after && E.off >= T.hum.dip && E.off < T.hum.dip + 120 && now - Math.max(humAt, cutAt) > T.hum.gap) { humAt = now; D.hum(); }          // a breath in a long thought: "mm-hm"
     if (turn === 'end') { voiceOver = now; if (closedAt < voiceAt) doneAt = now - E.off; if (state === 'hearing') { wait_(T.fill - sinceWord()); set('thinking'); const v = voiceAt; D.later(() => { if (state === 'thinking' && !busy && !calls.size && voiceAt === v && !(you && you.last >= v)) set('listening'); }, 2500); } } if (ducked && !E.on && now - ducked > 600) { ducked = 0; D.player.gain(1); }          // he only coughed: JARVIS goes on at his normal loudness
-    early(now); if (!L || opening) { hold.push(pcm); held += ms; while (held > (parked && !opening ? 900 : T.hold) && hold.length > 1) held -= hold.shift().length / 16; if (parked && !opening && turn === 'start') unpark(); return; }          // the first words, or a reconnect: kept a few seconds, then sent
-    send({ realtimeInput: { audio: { data: toB64(pcm), mimeType: 'audio/pcm;rate=16000' } } });
+    early(now); if (!L || opening) { if (turn === 'start') hold.slice(-12).forEach((x) => { x.own = false; }); hold.push({ pcm, own: !E.on && now < echoTill }); held += ms; while (held > (parked && !opening ? 900 : T.hold) && hold.length > 1) held -= hold.shift().pcm.length / 16; if (parked && !opening && turn === 'start') unpark(); return; }          // the first words, or a reconnect: kept a few seconds, then sent
+    if (now < echoTill) { if (!E.on) { lag.push(pcm); if (lag.length > 5) voice(new Int16Array(lag.shift().length)); return; } echoTill = 0; lag.splice(0).forEach(voice); } else lag.splice(0).forEach((x) => voice(new Int16Array(x.length)));
+    voice(pcm);
   }
+  /** a short line of his own (the first word, a filler) sounds and his speaker stands next to the microphone: Google gets silence, not the echo. The moment he talks over it, the last fifth of a second goes out too */
+  const lag = [], voice = (pcm) => send({ realtimeInput: { audio: { data: toB64(pcm), mimeType: 'audio/pcm;rate=16000' } } });
   /** the words so far are a whole sentence and he is silent for a third of a second: the turn is closed now ("the stream ended, answer"), not after Google's 0.8 s. The next sound opens the
    *  stream again by itself, so nothing he adds is lost. A sentence that hangs in the air, or words that are not here yet, get Google's own patience */
   function early(now) {
@@ -256,12 +259,13 @@ export function createLive(D) {
     if (state !== 'thinking' || quiet || muted || opening || !L || me || playing() || gagged() || again_ || fills > 1) return; if (E.on && E.off < 300) { wait_(300); return; }
     const k = [...calls.values()].pop(); if (!k && !(you && you.last >= voiceAt - 400 && ending(you.text) === 'done')) return;          // a cough or a thought that hangs in the air is no question: silence is right there
     const f = D.filler({ said: you ? you.text.trim() : '', tool: k ? k.name : '', nth: fills }); if (!f || !f.pcm) return;
-    fills++; filled = f.text; fillAt = D.now(); fillOf = you; closeYou(); soundAt = D.now(); D.player.play(f.pcm.slice()); emit('filler', { text: f.text }); wait_(T.fill2);
+    fills++; filled = f.text; fillAt = D.now(); fillOf = you; closeYou(); soundAt = D.now(); echoTill = soundAt + f.pcm.length / 24 + 250; D.player.play(f.pcm.slice()); emit('filler', { text: f.text }); wait_(T.fill2);
   }
   /** he made JARVIS stop and then nothing came of it (a cough, the room, JARVIS's own echo): he goes on in the middle of the word where he stopped */
   function loosen(v) { if (!firm || state === 'off') return; if (E.on) { firmT = D.later(() => loosen(v), 500); return; } if (you && you.last >= v && !nod(you.text + ' ' + you.maybe)) { stopSound(); return; } firm = false; if (!(you && you.last >= v)) E.wrong(); ducked = 0; D.player.gain(1); D.player.hold(false); if (playing()) set('speaking'); else rest(); }
   function unpark() { if (!parked || state === 'off') return; parked = false; emit('rest', { on: false }); connect(false).then((r) => { if (!r.ok && r.why !== 'stopped') again(r.why, r.text); }); }
-  function pour() { const l = hold; hold = []; held = 0; for (const pcm of l) send({ realtimeInput: { audio: { data: toB64(pcm), mimeType: 'audio/pcm;rate=16000' } } }); }
+  /** what was kept goes out; while JARVIS's own first word sounded and he was silent, silence goes instead of its echo */
+  function pour() { const l = hold; hold = []; held = 0; for (const { pcm, own } of l) send({ realtimeInput: { audio: { data: toB64(own ? new Int16Array(pcm.length) : pcm), mimeType: 'audio/pcm;rate=16000' } } }); }
   function frame(b64) { const now = D.now(); if (!L || opening || now - frameAt < T.frame) return false; if (!send({ realtimeInput: { video: { data: b64, mimeType: 'image/jpeg' } } })) return false; frameAt = now; return true; }
   function type(text) { const t = String(text || '').trim(); if (!t) return false; if (parked && !muted || opening && state !== 'opening') { unpark(); const on = (k) => { if (state === 'off') return; if (L && !opening) type(t); else if (k < 60) D.later(() => on(k + 1), 150); }; on(0); return true; } if (!L) return false; sentTextAt = D.now(); D.cancel(noiseT); stopSound(); closeMe(true); you = { text: t, maybe: '', at: D.now(), last: D.now(), done: false, over: false }; closeYou(); if (!send({ clientContent: { turns: [{ role: 'user', parts: [{ text: t }] }], turnComplete: true } })) return false; busy = true; set('thinking'); saidOf = you; emit('said', { text: t, echo: false, typed: true, before: '' }); saidOf = null; return true; }
   function mute(on) {
@@ -307,7 +311,7 @@ export function createLive(D) {
     stop: (why) => end(why || 'stop', ''), audio, frame, type, note, mute, guard,
     /** another job for the same talk (translate, practice, back): a new session that knows what was said */
     /** his first word, at once: a short line that is kept on this device, while the line to Google still opens. -> was it said */
-    opener(text, pcm) { if (state === 'off' || !text || !pcm || me || busy || E.on || quiet || playing()) return false; filled = text; fillAt = soundAt = D.now(); D.player.play(pcm.slice()); emit('filler', { text }); return true; },
+    opener(text, pcm) { if (state === 'off' || !text || !pcm || me || busy || E.on || quiet || playing()) return false; filled = text; fillAt = soundAt = D.now(); echoTill = fillAt + pcm.length / 24 + 250; D.player.play(pcm.slice()); emit('filler', { text }); return true; },
     async turn(m, greet) { if (state === 'off') return { ok: false }; mode = m; stopSound(); closeYou(); closeMe(true); you = null; const r = await connect(true); if (!r.ok) { if (r.why !== 'stopped') end(r.why, r.text); return r; } rest(); if (greet) note(greet, true); return r; },
     /** what he said last was about the voice itself: the answer to it is not "the last answer". gag = the page does it, Google's own answer to it is not played */
     aside(gag) { const y = saidOf || you; if (!y) return; if (y.addAt) for (const x of tape) if (x.you === y && x.at < y.addAt) x.you = { at: y.at };          // a question and "louder" right behind it came as one: the answer to the question stays the last answer
