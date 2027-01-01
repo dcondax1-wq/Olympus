@@ -70,9 +70,9 @@ export function mount(room, OS) {
   let noAi = 0; const aiOn = () => !noAi && !!((J.status() || {}).smart || {}).active;          // noAi: the mind could not take this sentence, so the ears do it as if there were no key
   let by = 'core', held = null, extra = null, stopNow = null, ear = null, soon = 0;
   /** his Planner and the engine keep ONE list: joined when JARVIS starts and after every answer of the engine (today.js: sync) */
-  let due = false; const join = () => { clearTimeout(soon); due = false; return import('./today.js?v=4').then((m) => m.sync(OS)).then((r) => { if (r && r.ok && (r.change.length || r.remove.length)) dispatchEvent(new Event('olympus:list')); return r; }).catch(() => { /* the next answer joins them */ }); };
-  const lists = (ms) => { clearTimeout(soon); due = true; soon = setTimeout(join, ms); };
-  lists(300); if (OS.phone) setTimeout(() => import('./paper.js?v=2').catch(() => {}), 9000);          // the paper's page is here too when there is no signal later
+  let due = false, going = null, fresh = false; const join = () => { clearTimeout(soon); due = false; const p = import('./today.js?v=4').then((m) => m.sync(OS)).then((r) => { if (r && r.ok && (r.change.length || r.remove.length)) dispatchEvent(new Event('olympus:list')); return r; }).catch(() => { /* the next answer joins them */ }).then((r) => { if (going === p) { going = null; if (!due) fresh = false; } return r; }); return (going = p); };
+  const lists = (ms, first) => { clearTimeout(soon); due = true; if (!first) fresh = true; soon = setTimeout(join, ms); };
+  lists(300, true); if (OS.phone) setTimeout(() => import('./paper.js?v=2').catch(() => {}), 9000);          // the paper's page is here too when there is no signal later
   /** the core's answer in the page's own shape (docs/JARVIS_FULL.md "A reply") */
   const words = (x) => (typeof x === 'string' ? x : x && typeof x === 'object' ? [x.source || x.name || x.text || x.title, x.age || x.as_of].filter((y) => typeof y === 'string' && y).join(', ') : '');          // where it came from can be an object
   /** "I have 1 thing about passport" is a count; he asked for the thing */
@@ -114,7 +114,7 @@ export function mount(room, OS) {
     const up = !pics && /^\W*(?:please |jarvis,? |hey |ok |can you |could you )*(?:look up|wiki(?:pedia)?)(?: on wikipedia| for)? (?!my\b|our\b|online\b|the web\b)(.{2,120}?)[\s?.!]*$/i.exec(q);          // "look up ..." is his own order: Wikipedia, now (it was never sent before 12-31)
     if (up && !aiOn()) { const r = await OS.run('world_fact', { question: up[1] }).catch(() => null); if (r && r.say) return shape(r); }
     const offer = !pics && H ? H.offered(q) : ''; if (offer) text = q = offer;          // "do it" = the thing he just offered, on the page or in the engine
-    if (due && /\b(lists?|tasks?|to-?dos?|planner|do|due|today|tonight|tomorrow|week|weekend|first|next|have|when|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(q)) await Promise.race([join(), new Promise((ok) => setTimeout(ok, 1500))]);          // what he said a moment ago is on the list he asks about
+    if ((due || going) && /\b(lists?|tasks?|to-?dos?|planner|do|due|today|tonight|tomorrow|week|weekend|first|next|have|when|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(q)) await Promise.race([due ? join() : going, new Promise((ok) => setTimeout(ok, fresh ? 6000 : 1500))]);          // what he said a moment ago is on the list he asks about, also when the join is already on its way ("gym at noon" was left out of tomorrow, 01-01)
     const smart = aiOn(), phone = !!OS.phone;
     if (pics && !smart) { const f = op.images[0]; return hold('This picture goes to Claude on your own plan to be read. Send it?', async () => shape(await run('look_at_picture', { picture: f.data, question: q || 'What is this?' }, 'Claude is looking at the picture'))); }
     if (pics) return page(text, op);
