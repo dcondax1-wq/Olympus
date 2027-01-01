@@ -39,7 +39,8 @@ const his = (e) => { if (!kind || (e.type === 'keydown' && !/^(Arrow|Page|Home|E
 down.addEventListener('click', () => { mine = false; const s = scroller(), [a, b] = s.room(); const to = Math.min(s.top() + (b - a) * .82, s.end()); if (PC()) box.scrollTo({ top: to, behavior: moves() ? 'smooth' : 'auto' }); else scrollTo({ top: to, behavior: moves() ? 'smooth' : 'auto' }); });
 
 /* ------------------------------------------------------------------ the words */
-function grown() { if (kind === 'line') relay(); else { go(); if (!glide) see(); } }
+let tall = 0;      // a word more in the same line moves nothing: the page measures again only when a line was added
+function grown() { if (kind === 'line') { const h = words.offsetHeight; if (h !== tall) { tall = h; relay(); } } else { go(); if (!glide) see(); } }
 function be(k) { if (k === kind) return; const rise = k === 'sheet' && box.dataset.busy === '1' && moves() && box.animate; kind = k; if (k) box.dataset.rich = k; else delete box.dataset.rich; box.dataset.few = '0'; big.hidden = !(k === 'sheet' && PC()); relay(); setTimeout(relay, 320); if (rise) box.animate([{ opacity: 0, transform: 'translateY(46px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2, .8, .2, 1)' }); }
 function clear() { if (rich) rich.clear(); if (host) host.remove(); host = rich = null; cancelAnimationFrame(glide); glide = 0; y = null; lit = null; litK = 0; pace = 0; mine = true; spoke = false; whole = false; hadMd = false; src.textContent = ''; src.hidden = by.hidden = down.hidden = big.hidden = true; if (kind) be(''); }
 const sort = (s) => (kind === 'sheet' || shaped(s) || s.length > LINE || /\n\s*\n/.test(s.trim()) && s.length > 120 ? 'sheet' : 'line');
@@ -50,11 +51,12 @@ function put(text, md, live) {
   words.dataset.wait = '0'; be(sort(s)); rich.words(s); return true;
 }
 /** the answer is whole: the final words with their sources */
-function end(r, text0) { const x = r || {}, cut = nextOf(typeof x.md === 'string' ? x.md : ''), md = cut.md.trim() ? cut.md : '', text = nextOf(text0).md; if (!md && !host && !(x.smart && (x.provider || x.brain) && !x.pending)) return false; if (!put(text, md || text, true)) return false; const S = sources(x); be(sort(md || text)); rich.done(md || text, { sources: S }); ahead(x, cut.next, md); if (md) { const k = String(text).slice(0, 300); kept.delete(k); kept.set(k, { ...x, md }); if (kept.size > 30) kept.delete(kept.keys().next().value); } return true; }
+function end(r, text0) { const x = r || {}, cut = nextOf(typeof x.md === 'string' ? x.md : ''), md = cut.md.trim() ? cut.md : '', text = nextOf(text0).md; if (!md && !host && !(x.smart && (x.provider || x.brain) && !x.pending)) return false; if (!put(text, md || text, true)) return false; const S = sources(x); be(sort(md || text)); rich.done(md || text, { sources: S }); ahead(x, cut.next, md); if (md) keep(text, { ...x, md }); return true; }
+function keep(text, x) { const k = String(text || '').slice(0, 300); if (!k) return; kept.delete(k); kept.set(k, x); if (kept.size > 30) kept.delete(kept.keys().next().value); }
 /** what he may ask now: what came with the answer; else the part it only touched, by its own heading. Short answers without one stay short */
 function ahead(x, next, md) { if ((Array.isArray(x.follow) && x.follow.length) || x.pending) return; let l = next; if (!l.length && md) { const H = (md.replace(/```[\s\S]*?(?:```|$)/g, '').match(/^#{2,3}\s+.+$/gm) || []).map((h) => h.replace(/^#+\s+|[*_`:?.]|\s+#+$/g, '').trim()).filter((h) => h.length > 3 && h.length < 34 && !/^(?:summary|conclusion|answer|sources?|tips?|notes?|example)/i.test(h)); if (H.length > 1) l = H.slice(-2).map((h) => `Tell me more about ${/^(?:[A-Z][a-z]+|[A-Z])(?:\s|$)/.test(h) && !/\s[A-Z]/.test(h) ? h[0].toLowerCase() + h.slice(1) : h}`); } if (l.length) try { x.follow = l; } catch (e) { /* a frozen reply has none */ } }
 /** an answer of this sitting comes back (earlier answers, the open line): with its shape, at once. Only in memory, gone with the page */
-const kept = new Map();
+const kept = new Map(); addEventListener('jarvis:words', (e) => { const d = e.detail || {}; if (d.done && d.md && d.text && !kept.has(String(d.text).slice(0, 300))) { const c = nextOf(d.md); if (shaped(c.md)) keep(d.text, { md: c.md, follow: c.next, private: d.private }); } });      // the open line asks by itself and brings only the words: its answers get their shape here
 function card(text) { const x = kept.get(String(text || '').slice(0, 300)); if (!x) return false; clear(); if (!put(text, x.md, true)) return false; rich.done(x.md, { sources: sources(x), now: true }); setTimeout(() => host && dress(x), 0); return true; }
 
 /* ------------------------------------------------------------------ what came with it */
