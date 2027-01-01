@@ -729,7 +729,7 @@ export function createAgent(opts) {
         if (cur && cur.p !== row.p) step(`Switched to ${PROVIDERS[row.p].name}`);
         if (rounds) begins(closing ? 'Answering' : many ? 'Comparing' : 'Thinking'); cur = row; tries++; made.est = Math.max(made.est, est); let rep = null, raw = '', sent = '', shut = false;
         try {
-          rep = await call(row, c.keys[row.p], req, est, ctl, { first: talky && order.length > 1 ? Math.min(TM.first[kind] || 6000, 6000) : TM.first[kind] || TM.first.think, left }, (add) => {
+          rep = await call(row, c.keys[row.p], req, est, ctl, { first: talky && order.length > 1 ? Math.min(TM.first[kind] || 6000, order.some((q) => q.p !== row.p && !failed.has(mk(q))) ? 4000 : 6000) : TM.first[kind] || TM.first.think, left }, (add) => {
             raw += add; if (shut) return; const part = M && !strict() ? flowing(raw) : M ? whole(raw.replace(/<think>[\s\S]*?(<\/think>|$)/gi, '')) : '', s = M ? tidy(part) : whole(tidy(raw)); if (!s || s === sent) return;
             if (!images.length && wrong(s).length) { shut = true; return; }                 // a number from nowhere: hold the words, the end decides
             sent = s; const out = [shown.join('\n'), honest(s)].filter(Boolean).join('\n\n'), m = M ? [shown.join('\n'), shaped(part)].filter(Boolean).join('\n\n') : ''; onWords(safe(out), false, m && safe(m) === m && honest(m) === m ? m : '');

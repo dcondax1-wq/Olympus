@@ -170,6 +170,7 @@ export function createKeySetup({ J, doc = document, store = localStorage } = {})
     const say = (x) => ({ text: x, say: x.replace(/"/g, ''), intent: 'key_borrow', src: 'rules', links: [], private: true }); if (own && !mine) return say('I do not use the key from the videos page. The one I have is the one you gave me here. To remove it, open Settings and tap Remove next to it.'); if (!own) return say('Understood. I leave the key of the videos page alone.');
     B.forgetKey('gemini'); tell({ borrowed: false, provider: 'gemini' }); return say('Done. I no longer use that key, and the videos page still has it. Say "set up smart mode" when you want to give me my own.');
   }
-  return { open, close, borrow, drop, wants: (t) => ASKS.test(plain(t)), drops: (t) => DROPS.test(plain(t)), get isOpen() { return !!(box && box.open); } };
+  return { open, close, borrow, drop, wants: (t) => ASKS.test(plain(t)) && (/\bkey\b/i.test(t) || !/\b(?:offline|local|on-?device|built-?in)\b|\b(?:on|in|for|from|off) (?:this|the|my) (?:device|phone|iphone|mac|macbook|computer|laptop|pc|browser)\b/i.test(t)),          // "turn on the brain on this device" is the other one (extra/local.js)
+    drops: (t) => DROPS.test(plain(t)), get isOpen() { return !!(box && box.open); } };
 }
 export default createKeySetup;
