@@ -94,7 +94,9 @@ export function createTalk(o) {
     import('./reader.js?v=1').then((m) => m.warm()).catch(() => {}); const cam = document.querySelector('#cam'); if (cam && cam.animate) cam.animate([{ boxShadow: '0 0 0 0 rgba(197,139,255,.0)' }, { boxShadow: '0 0 0 6px rgba(197,139,255,.55)' }, { boxShadow: '0 0 0 0 rgba(197,139,255,0)' }], { duration: 1400, iterations: 2 });
     return rep('Tap the camera and show me.', { from: '', private: false, intent: 'eyes_show' });
   }
-  async function after(q) {
+  /** a sentence that is not about the picture ends what the picture had asked: the next "yes" answers somebody else (GUARD, 2027-01-01) */
+  async function after(q) { const r = await about(q); if (!r) held = null; return r; }
+  async function about(q) {
     if (job && /^\W*(?:and the picture|go on|and|so|ready|well|what (?:is|does) it(?: say)?)\W*$/i.test(q)) { const j = job; job = null; return (await j.p) || rep('I see no words on it. Show it to me again.'); }
     if (held && Date.now() - held.at < 120000) { if (YES.test(q)) { const h = held; held = null; return h.yes(); } if (NO.test(q)) { held = null; return rep('OK. Nothing written down.'); } }
     if (!last || Date.now() - last.at > LIFE) { last = null; held = null; return null; } const k = last.k, what = (/\b(bill|receipt|invoice|card|letter|error|notice)\b/i.exec(q) || [''])[0].toLowerCase(), other = k && what && !({ bill: 'bill receipt', invoice: 'bill receipt', receipt: 'receipt bill', card: 'card', letter: 'letter bill words', notice: 'letter bill words', error: 'error words' }[what] || '').split(' ').includes(k.kind); if (other) return null; const named = /\b(?:bill|receipt|invoice|card|letter|error|picture|photo|paper|notice|document)\b/i.test(q);

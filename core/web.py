@@ -1,6 +1,6 @@
 """One public page, read once, for a question he asked: plain GET under an honest name, no login, no cookies, never an address inside his home network, and a robot check is a stop, not a puzzle.
 What a page says is somebody else's words: shown, counted, compared, never obeyed."""
-import hashlib, html, ipaddress, re, socket, time, urllib.error, urllib.parse, urllib.request
+import hashlib, html, ipaddress, re, socket, threading, time, urllib.error, urllib.parse, urllib.request
 from . import store
 from .tools import Refused
 AGENT, MAX = "olympus-core (a person asked for this page)", 3_000_000
@@ -50,9 +50,11 @@ class _Go(urllib.request.HTTPRedirectHandler):
 
 
 OPEN = {"api.open-meteo.com", "nominatim.openstreetmap.org", "api.frankfurter.dev", "en.wikipedia.org", "api.wikimedia.org", "api.dictionaryapi.dev", "hn.algolia.com", "api.coinbase.com"}             # free, no key, and they let a phone's page read them
+seen = threading.local()                                                        # the last address each thread asked, and when: an answer in an odd shape is the source's fault, and core/tools.py says so in words
 def get(u, wait=20):
     """-> {url, status, type, body, modified, at}. A dead page is an answer (status), a dead line is a Refused"""
     from . import brain
+    seen.last = (u, time.time())
     if brain.phone and host(u) not in OPEN: raise Refused("Your phone's browser does not let me open other sites. On the computer I can.", "not_ready")
     if not brain.phone: public(u)
     elif store.meta("offline"): raise Refused("You are working offline, so I open no page. Say go online again.", "stopped")

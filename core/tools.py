@@ -4,7 +4,7 @@ level "read"    looks, changes nothing                          runs at once
 level "write"   changes something here that can be undone       runs at once, logged
 level "ask"     moves files, or leaves this computer            waits for the owner's yes to this exact call (args included), once
 Tools that trade, arm a bot, pay, sign or delete for good do not exist here, on purpose."""
-import hashlib, importlib, json, pathlib, pkgutil, re, time
+import hashlib, importlib, json, pathlib, pkgutil, re, sys, time
 from . import store
 
 TOOLS, GROUPS = {}, ("Mac and Olympus", "Planning", "Research", "Projects and coding", "AI collaboration", "Missions and memory", "Agency", "Markets and money", "Documents")
@@ -146,6 +146,7 @@ def call(name, args=None, agent="jarvis", mission=None, step=None):
     except Refused as e: kind, say, more = e.kind, str(e), e.more
     except Exception as e:
         kind, say = "failed", f"{name} failed: {type(e).__name__}: {store.clean(str(e))[:200]}"
+        if isinstance(e, (AttributeError, TypeError, KeyError, IndexError)) and (w := sys.modules.get(f"{__package__}.web")) and (u := getattr(w.seen, "last", None)) and u[1] >= t0: store.log(agent, say, ref=mission, level="warn", tool=name, step=step, kind="failed"); kind, say = "no_connection", f"{w.called(u[0])} sent something I cannot read. Try again in a minute."          # a list where a page should be: his sentence gets words, the log keeps the reason
         if used and isinstance(getattr(e, "reason", e), (TimeoutError, ConnectionError)): kind, say = "unsure", f"No answer came back, so I cannot tell whether this went through: {t['say']}. Please look before you ask for it again."
     if used: store.put("approval", {"over": time.time(), "failed": say[:200]}, id=used, by=agent)
     store.log(agent, say, ref=mission, level="warn", tool=name, step=step, kind=kind); return {"ok": False, "kind": kind, "say": say, **more}
