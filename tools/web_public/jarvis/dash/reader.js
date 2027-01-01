@@ -6,7 +6,13 @@
 //   extract(doc) -> the same without the frame (the page he stands on; the builder tools/dash_index.cjs)
 // Tests: tests/test_p0101_dash_page.cjs
 import { numbers as find, one, tidy } from '../anywhere-numbers.js';
-import { stamp } from '../anywhere-source.js';
+const ms1 = (v) => { if (typeof v === 'number') return v > 1e12 ? v : v > 1e9 ? v * 1000 : null; if (typeof v === 'string' && /^\w{3}, \d\d? \w{3} 20\d\d [\d:]+ GMT$/.test(v)) return Date.parse(v) || null; const m = /^(20\d\d-\d\d-\d\d)(?:[T ](\d\d:\d\d(?::\d\d(?:\.\d+)?)?)\s*(Z|ET|EST|EDT|[+-]\d\d:?\d\d)?)?$/.exec(typeof v === 'string' ? v.trim() : ''); if (!m) return null; if (!m[2]) return Date.parse(m[1] + 'T21:00:00Z'); const mo = +m[1].slice(5, 7), z = !m[3] || /^E/.test(m[3]) ? (m[3] === 'EDT' || m[3] !== 'EST' && mo > 3 && mo < 11 ? '-04:00' : '-05:00') : m[3], t = Date.parse(`${m[1]}T${m[2]}${z}`); return Number.isFinite(t) ? t : null; };
+/** when a file's numbers are from, by its own words. The moment the site was published is not that moment: no word in the file = null, and he says so */
+export function stamp(j, path) {
+  if (!j || typeof j !== 'object') return null;
+  if (/(?:^|\/)board\.json$/.test(path || '') && Array.isArray(j.accounts)) { const L = j.accounts.map((a) => ms1(a && a.src_t)).filter(Boolean); if (L.length) return Math.max(...L); }        // his accounts: when the PC last spoke, not when the cloud wrote it down
+  for (const k of ['asof', 'asof_et', 'as_of', 'generated', 'generated_at', 'updated', 'updated_at', 'built_t', 'built', 'made', 'fetched', 'checked', 'at', 'ts', 't', 'time', 'date']) { const t = ms1(j[k]); if (t) return t; } return null;
+}
 
 const ROOT = new URL('../../', import.meta.url).href;
 const SKIP = 'script,style,noscript,template,nav,input,textarea,select,option,button,svg,canvas,[hidden],[aria-hidden=true],[data-private-value],.tabbar,.oc-top,.hub-nav,.hub-back,.hub-where,.hub-rail,.hub-tags,.hub-hint,.hub-fallback,.thm-slot,#jarvis-any,footer';
@@ -82,9 +88,11 @@ function quiet(w, log) {
     const m = String((o && o.method) || (u && u.method) || 'GET').toUpperCase(); if (m !== 'GET' && m !== 'HEAD') return Promise.reject(new TypeError('reading only'));          // a page that is only read sends nothing
     log.busy++; log.last = Date.now(); const done = () => { log.busy--; log.last = Date.now(); }, p = f(u, o);
     p.then((r) => { done(); const url = new URL(String((u && u.url) || u), w.location.href), path = url.href.indexOf(ROOT) ? '' : url.href.slice(ROOT.length).split('?')[0];
-      if (path && /\.json$/.test(path) && r.ok) { const e = { path, at: null, header: r.headers.get('last-modified') }; log.files.push(e); r.clone().json().then((j) => { const s = stamp(j, e.header, path); e.at = typeof s === 'number' ? s : s && typeof s === 'object' ? (s.t || s.at || s.ms || null) : null; }, () => {}); } }, done);
+      if (path && /\.json$/.test(path) && r.ok) { const e = { path, at: null }; log.files.push(e); r.clone().json().then((j) => { e.at = stamp(j, path); }, () => {}); } }, done);
     return p; }; } catch (e) { /* the files stay unnamed */ }
 }
+const PC = /^(?:nq\/(?!hubs\/|market|orderflow|terminal)|journal\/|ledger\/|renaissance\/(?:trading|bots|activity|mffu|livechart)\.html)/;          // pages whose numbers come from the PC's report
+const HERE = /^renaissance\/(?:planner|personal|more|today|memory)\.html/;          // pages that live on this device: no file says when
 let line = Promise.resolve();          // one frame at a time: a phone has little memory
 export function readLive(path, opt) { const job = line.then(() => frame(path, opt || {})); line = job.catch(() => {}); return job; }
 async function frame(path, { ms = 7000, signal, root = ROOT, keep } = {}) {
@@ -113,7 +121,8 @@ async function frame(path, { ms = 7000, signal, root = ROOT, keep } = {}) {
     const w = win(); if (w && w.document.body) { out = extract(w.document); out.nofile = !!(w.HUB && w.HUB.error); }
   } catch (e) { out = null; } finally { if (watch) try { watch.disconnect(); } catch (e) { /* gone */ } if (!keep) f.remove(); }
   if (!out) return { path, ok: false, title: '', lead: '', lines: [], numbers: [], inline: [], heads: [], files: [], at: null, ms: Date.now() - t0 };
-  const name = path.split('/').pop().replace(/\.html$/, ''), own = log.files.filter((x) => x.path.split('/').pop().replace(/\.json$/, '') === name && Number.isFinite(x.at)), some = log.files.filter((x) => !/(?:crawler|index|rooms|strip|status|manifest)\.json$/.test(x.path));          // the page's own file says how old it is; a side file (the crawler's line) does not
-  const times = (own.length ? own : some.length ? some : log.files).map((x) => x.at).filter((x) => Number.isFinite(x) && x <= Date.now() + 864e5), ok = !out.nofile && !!(out.lead || out.numbers.length || out.lines.length);
-  return { path, ok, ...out, files: log.files, at: times.length ? Math.max(...times) : null, ms: Date.now() - t0 };
+  const base = (x) => x.path.split('/').pop().replace(/\.json$/, ''), name = path.split('/').pop().replace(/\.html$/, ''), now = Date.now(), F = log.files.filter((x) => Number.isFinite(x.at) && x.at <= now + 864e5), own = F.filter((x) => base(x) === name), pc = PC.test(path) ? F.filter((x) => base(x) === 'board') : [];
+  const some = F.filter((x) => !/^(?:board|crawler|index|rooms|strip|status|manifest|news_week|goals|callrules|pc_off|today_grade|scores|brief)$/.test(base(x)));          // the page's own file says how old it is, then the PC's report; a side file (the crawler's line, the calendar) does not
+  const times = (own.length ? own : pc.length ? pc : some).map((x) => x.at), ok = !out.nofile && !!(out.lead || out.numbers.length || out.lines.length);
+  return { path, ok, ...out, files: log.files, at: times.length && !HERE.test(path) ? Math.min(now, Math.max(...times)) : null, ms: Date.now() - t0 };
 }
