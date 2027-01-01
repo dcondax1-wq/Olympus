@@ -12,7 +12,7 @@ Then, without a key: "roast me", "write a toast", "explain the tides", "is coffe
 "between us: ..." (only this device hears it), "ask the offline brain ...", "is the offline brain on", "turn off the offline brain", "remove the offline brain".
 By itself it never takes an errand, a trade, a bet, leads or phone numbers, today's news or his account numbers, and a sentence that tells him to take a trade is cut out in code.
 
-## Wire: `git apply tests/fixtures/local/seam.patch` AFTER BRAIN is merged (made on 6297f0b3a; three lines, his own 47 page checks stay green)
+## Wire: `git apply tests/fixtures/local/seam.patch` AFTER BRAIN is merged (tested on 804975c06; three lines, his own 47 page checks stay green)
 1. `renaissance/os/jarvis-plus.js`, top of `J.ask`: `JLOCAL.mine(t)` goes to the ears first. Without it "turn on the brain on this device" opens the **Google key window**, and "make it shorter" after a "between us" goes to the AI with the key (the secret itself did not go out in any of my tries). "Turn on the offline brain" works either way.
 2. `jarvis/front.js`, `near()`: `JLOCAL.rescue(t, op)` in place of the bare `ask`. It works without it; with it the answer may use what he told JARVIS, says "from memory, not looked up", and is marked private when it is.
 3. `jarvis/extra/index.js`: a team's own time limit (`m.late`). Without it a slow phone is cut off at 18.5 s.
@@ -26,7 +26,7 @@ New: `jarvis/local/` (models, worker, chrome, device, words, index, panel, `lib/
 
 ## Tests (pretend engine; no model was fetched or run)
 - `test_p0101_local.mjs` 160/160. Real page: phone 18/18, computer 4/4, killed page 1/1, real library without a model 3/3.
-- With BRAIN's 6297f0b3a merged in: dead ends 7/7; with a pretend key 14/14 with the patch, 11/14 without it (point 1). Alone on my branch these two print NOT YET.
+- With BRAIN's 804975c06 merged in: dead ends 7/7; with a pretend key 14/14 with the patch, 11/14 without it (point 1). Alone on my branch these two print NOT YET.
 - Older: extra 5/5, breakers_extra 79/79, breakers_reach 3/3, october 56/56, october_phone 54/54, few_words 32/32, no_gold 9/9 (its browser part skipped), Greek, theme and motion guards green. `test_sw_pages.py` could not run: Python Playwright is not installed here.
 
 ## Only his machines can show
