@@ -47,7 +47,7 @@ export function createMisc({ net, facts, now = () => new Date(), word }) {
   }
   return { match(q) {
     const t = days(q, now()); if (t) return { id: 'day', local: true, run: async () => ({ text: t, links: [], from: 'The calendar' }) }; const m = moneyIn(q); if (m) return { id: 'money', run: () => money(m) };
-    let x = /^(?:how (?:do|would) (?:you|i) spell|how is|spell)(?: the word)? ([a-z'-]{2,30})(?: spelled)?$/.exec(q); if (x) return { id: 'spell', subject: x[1], run: () => words('spell', x[1]) };
+    let x = (/^(?:how (?:do|would) (?:you|i) spell|spell)(?: the word)? ([a-z'-]{2,30})$/.exec(q) || /^how is (?:the word )?([a-z'-]{2,30}) spelled$/.exec(q)); if (x) return { id: 'spell', subject: x[1], run: () => words('spell', x[1]) };
     x = /^(?:what is |whats |give me )?(?:another|a different|a better|an other|some other) words? (?:for|to say) ([a-z-]{2,30})$|^(?:what (?:is|are) )?(?:a |an |some |the )?synonyms? (?:for|of) ([a-z-]{2,30})$/.exec(q); if (x) { const w = x[1] || x[2]; return { id: 'synonym', subject: w, run: () => words('synonyms', w) }; }
     x = /^(?:what is )?(?:the )?(?:opposite|antonym) (?:of|for) ([a-z-]{2,30})$/.exec(q); if (x) return { id: 'opposite', subject: x[1], run: () => words('antonyms', x[1]) };
     x = FAR.exec(q); if (x && !/^(?:it|here|there|now|home|work|the (?:moon|sun)|me|us|this|i)$/.test(x[1]) && !/^(?:here|there|home|work|now|me|us|the (?:moon|sun)|it)$/.test(x[2]) && !/\b(?:how long (?:to|do|did)|cook|bake|until|get rid)\b/.test(q) && /\b(?:far|miles|drive|driving|fly|flight|trip|get|hours?)\b/.test(q)) return { id: 'far', run: () => far(x[1].replace(/^(?:take )?(?:to )?(?:drive |fly |get )?(?:from )?/, ''), x[2], q) };
