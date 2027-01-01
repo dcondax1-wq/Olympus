@@ -1,20 +1,22 @@
 /* BE THE OWNER (TALKERS, 2027-01-01): types every line into the real JARVIS page (#q, Enter) and writes down what he would see and hear, for a person to judge.
  *   node tests/night/run.cjs OUTDIR            lines.txt (one thing each, new talk every time) and talks.txt (whole talks), no key, nothing leaves the machine
  *   --key   with a pretend free key: a line that reaches the model answers "[MODEL]", so it shows what is handed to the AI and whether private words ride along
+ *   --net   public look-ups (GET only, never the AI hosts or ntfy) really go out, through curl; --pick L001,L002 runs only those single lines
  *   --only lines|talks      A chunk already written is kept; delete OUTDIR to start over.      OUTDIR may hold what the site shows about him: keep it out of the repo.
  * The clock starts at Thu 2026-12-31 9:00 PM ET in every context, so two runs can be laid side by side. */
 const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '../../tools/web_public'), A = process.argv.slice(2), OUT = A[0], KEY = A.includes('--key'), ONLY = A.includes('--only') ? A[A.indexOf('--only') + 1] : '';
+const ROOT = path.join(__dirname, '../../tools/web_public'), A = process.argv.slice(2), OUT = A[0], KEY = A.includes('--key'), ONLY = A.includes('--only') ? A[A.indexOf('--only') + 1] : '', NET = A.includes('--net'), PICK = A.includes('--pick') ? new Set(A[A.indexOf('--pick') + 1].split(',')) : null;
 if (!OUT) { console.log('give an out folder'); process.exit(1); }
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' };
 const SEED = ['add task call the dentist tomorrow at 9', 'add task send Pinwheel Bakery the preview friday at 4', 'remember that Deke owes me 75', 'add a bill car insurance 142 on the 18th', 'remember Ray runs Bluewave Car Wash'];
+const curl = (u) => new Promise((ok) => require('child_process').execFile('curl', ['-sSL', '-m', '8', '-A', 'test-client', '-D', '-', '--', u], { encoding: 'buffer', maxBuffer: 5e6 }, (e, o) => { if (e) return ok(null); let at = 0, head = ''; while (o.slice(at, at + 5).toString() === 'HTTP/') { const end = o.indexOf('\r\n\r\n', at); head = o.slice(at, end).toString(); at = end + 4; } ok({ status: +head.split(' ')[1] || 200, type: (head.match(/^content-type:\s*(.+)$/im) || [])[1] || 'application/json', body: o.slice(at) }); }));
 const SECRET = /Deke|Bluewave|Pinwheel|Rosa|Vantrell|4471|2290|555 ?01\d\d/i, AI = /api\.groq\.com|generativelanguage\.googleapis\.com|openrouter\.ai|api\.anthropic\.com/;
 const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8').split('\n').filter((x) => x.trim());
 function chunks() {
   const out = [];
   if (ONLY !== 'talks') { let area = '', part = [], k = 0; const cut = () => { if (part.length) out.push({ id: `lines-${String(++k).padStart(2, '0')}`, fresh: true, groups: part.map((x) => ({ name: x.area, lines: [x.say], n: x.n })) }); part = []; };
-    let n = 0; for (const l of read('lines.txt')) { if (l.startsWith('## ')) { area = l.slice(3); continue; } part.push({ area, say: l, n: ++n }); if (part.length >= 25) cut(); } cut(); }
-  if (ONLY !== 'lines') { const talks = []; for (const l of read('talks.txt')) { if (l.startsWith('== ')) talks.push({ name: l.slice(3), lines: [], n: talks.length + 1 }); else talks[talks.length - 1].lines.push(l); } for (const t of talks) out.push({ id: `talk-${String(t.n).padStart(2, '0')}`, fresh: false, groups: [t] }); }
+    let n = 0; for (const l of read('lines.txt')) { if (l.startsWith('## ')) { area = l.slice(3); continue; } ++n; if (PICK && !PICK.has('L' + String(n).padStart(3, '0'))) continue; part.push({ area, say: l, n }); if (part.length >= 25) cut(); } cut(); }
+  if (ONLY !== 'lines' && !PICK) { const talks = []; for (const l of read('talks.txt')) { if (l.startsWith('== ')) talks.push({ name: l.slice(3), lines: [], n: talks.length + 1 }); else talks[talks.length - 1].lines.push(l); } for (const t of talks) out.push({ id: `talk-${String(t.n).padStart(2, '0')}`, fresh: false, groups: [t] }); }
   return out;
 }
 (async () => {
@@ -26,7 +28,7 @@ function chunks() {
     const c = await b.newContext({ ...devices['iPhone 15 Pro'], viewport: { width: 402, height: 874 }, timezoneId: 'America/New_York', serviceWorkers: 'block' });
     await c.clock.install({ time: new Date('2026-12-31T21:00:00-05:00') });
     const away = [], errs = [];
-    await c.route(/^(?:https?|wss?):\/\/(?!127\.0\.0\.1)/, (q) => { const u = q.request().url(), body = q.request().postData() || ''; let d = u; try { d = decodeURIComponent(u); } catch (e) { /* as is */ } away.push({ host: new URL(u).host, private: SECRET.test(d + body) }); if (!AI.test(u) || !KEY) return q.abort(); return q.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: 'text/event-stream', body: 'data: ' + JSON.stringify({ choices: [{ index: 0, delta: { role: 'assistant', content: '[MODEL]' }, finish_reason: null }] }) + '\n\ndata: ' + JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] }) + '\n\ndata: [DONE]\n\n' }); });
+    await c.route(/^(?:https?|wss?):\/\/(?!127\.0\.0\.1)/, (q) => { const u = q.request().url(), body = q.request().postData() || ''; let d = u; try { d = decodeURIComponent(u); } catch (e) { /* as is */ } away.push({ host: new URL(u).host, private: SECRET.test(d + body) }); if (NET && !AI.test(u) && !/ntfy\.sh|api\.github|githubusercontent/.test(u) && q.request().method() === 'GET') return curl(u).then((r) => (r ? q.fulfill({ status: r.status, headers: { 'access-control-allow-origin': '*' }, contentType: r.type.trim(), body: r.body }) : q.abort())); if (!AI.test(u) || !KEY) return q.abort(); return q.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: 'text/event-stream', body: 'data: ' + JSON.stringify({ choices: [{ index: 0, delta: { role: 'assistant', content: '[MODEL]' }, finish_reason: null }] }) + '\n\ndata: ' + JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] }) + '\n\ndata: [DONE]\n\n' }); });
     if (KEY) await c.addInitScript(() => { try { localStorage.setItem('jarvis.smart', JSON.stringify({ on: true, provider: 'groq', keys: { groq: 'gsk_PRETEND0000000000000000000000000000' } })); } catch (e) { /* no page yet */ } });
     await c.addInitScript(() => { window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 250); });
     const p = await c.newPage(); p.on('pageerror', (e) => { if (!/serviceWorker/.test(String(e))) errs.push(String(e).slice(0, 200)); }); p.on('popup', (w) => w.close().catch(() => 0));
