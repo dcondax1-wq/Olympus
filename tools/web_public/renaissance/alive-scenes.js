@@ -267,6 +267,7 @@
   var io = W.IntersectionObserver && new IntersectionObserver(function (L) { L.forEach(function (e) { for (var i = 0, A = cards.concat(words); i < A.length; i++) if (A[i].el === e.target) A[i].on = e.isIntersecting; }); }, { rootMargin: '20px' });
   function free(el, which) { var c = getComputedStyle(el, which).content; return c === 'none' || c === 'normal'; }
   function wear(el, kind) { if (/\balv-/.test(el.className)) return true; var s = free(el, '::after') ? 'a' : free(el, '::before') ? 'b' : ''; if (!s) return false; el.classList.add('alv-' + kind, 'alv-' + s); return true; }
+  function rail(el) { var n = el.closest('nav'); return !!n && (n.offsetHeight < 200 || /fixed|sticky/.test(getComputedStyle(n).position)); }      // the bar you tap is not a card, a long list of links is
   function look() {                                                 // find them; runs once the page stands, again after the page drew something new (3 s apart at most)
     var all = D.body.getElementsByTagName('*'), got = [], say = [], big = null, size = 0, bars = 0, i, W1 = innerWidth, lim = Math.min(all.length, 2600), H1 = innerHeight;
     for (i = 0; i < lim; i++) {
@@ -279,7 +280,7 @@
       if (r.width >= 130 && r.height >= 52 && (!full || (over && r.width < W1 + 4 && r.height < H1 * .9)) && r.height <= H1 * 1.7 && got.length < 60) {
         cs = getComputedStyle(el); var bw = parseFloat(cs.borderTopWidth) || 0, q = parseFloat(cs.borderTopLeftRadius) || 0, bg = rgb(cs.backgroundColor), own = (bg && bg[3] > .03) || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none';
         var chart = tag === 'CANVAS' && r.width >= 200 && r.height >= 110, seam = over && (parseFloat(cs.borderRightWidth) || parseFloat(cs.borderBottomWidth) || parseFloat(cs.borderLeftWidth) || own);      // a chart counts as a card; where panels lie edge to edge, their seams do
-        if ((chart || (full ? bw > 0 || parseFloat(cs.borderBottomWidth) > 0 : over ? bw > 0 || seam : q >= 5 && (bw > 0 || own))) && cs.position !== 'fixed' && cs.position !== 'sticky' && cs.visibility !== 'hidden' && +cs.opacity > .3 && !el.closest('nav,dialog,[aria-hidden="true"]')) {
+        if ((chart || (full ? bw > 0 || parseFloat(cs.borderBottomWidth) > 0 : over ? bw > 0 || seam : q >= 5 && (bw > 0 || own))) && cs.position !== 'fixed' && cs.position !== 'sticky' && cs.visibility !== 'hidden' && +cs.opacity > .3 && !el.closest('dialog,[aria-hidden="true"]') && !rail(el)) {
           var inside = got.some(function (c) { return c.solid && c.el.contains(el); }); if (!inside || over) got.push({ el: el, q: q, solid: solid(cs), bw: bw });
         }
       }
