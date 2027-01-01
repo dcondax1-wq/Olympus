@@ -147,3 +147,4 @@ and that the whole folder stays inside the size budget (<= 25 MB for the site, <
 | 60-second website tulips | own Blender render | this repo | own | jarvis/site60/img/tulips-*.webp |
 | 60-second website fonts (28) | see the file | Google Fonts | OFL 1.1 | jarvis/site60/f/OFL.txt |
 | the reader of plain sentences: word vectors derived from sentence-transformers/all-MiniLM-L6-v2, practice sentences written for this project | sentence-transformers | https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2 | Apache-2.0 | jarvis/meaning-wish.json |
+| the reader of words in pictures: tesseract.js-core 7.0.0 (core.js, core.wasm), English data `@tesseract.js-data/eng` 1.0.0, 4.0.0_best_int (eng.gz) | Tesseract / naptha | https://www.npmjs.com/package/tesseract.js-core , https://www.npmjs.com/package/@tesseract.js-data/eng | Apache-2.0 (data package: MIT) | jarvis/ocr/ (LICENSE.txt) |
