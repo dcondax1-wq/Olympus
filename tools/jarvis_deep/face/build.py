@@ -40,6 +40,7 @@ PATCHES = [
     ("renaissance/jarvis-reactor.js", "import(HERE + '", "import('./", False),
     ("renaissance/jarvis-reactor.js", "import(OCT || PH7 ? './reactor-scene.js' : './jarvis-reactor-sky.js')", "import('./reactor-scene.js')", False),
     ("renaissance/jarvis-reactor.js", "PH7 && ch >= cw", "PH7 && (ch >= cw || ch >= 560)", True),               # a low wide window of the Claude app is a phone's screen too, unless it is a phone on its side
+    ("renaissance/jarvis-reactor.js", "if (core && p7() && !quiet)", "if (core && (p7() || (OCT && !(pcNow && pcNow.on))) && !quiet)", True),   # no numbers of a computer here: the ring says the market and the day, as on his phone
     ("renaissance/jarvis-october.js", "matchMedia('(orientation: portrait)')", "matchMedia('(orientation: portrait), (min-height: 560px)')", True),
     ("renaissance/jarvis-october.js", "location.reload()", "window.JREFLOW()", True),
 ]
@@ -93,7 +94,7 @@ def put(tmp, rel, left):
     if os.path.isfile(dst):
         return
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    src = os.path.join(WEB, rel)
+    src = os.path.join(WEB, rel[11:] if rel.startswith("web_public/") else rel)      # hands/ names the site as ../../web_public
     if not os.path.isfile(src):
         return                                            # the bundler names what is missing
     t = re.sub(r"(\.m?js)\?v=[\w.\-]+", r"\1", read(src))
@@ -158,6 +159,11 @@ def write(folder, cfg):
     for x in left:
         print("skipped (the page lives without it):", x)
     html = read(os.path.join(SRC, "page.html"))
+    shell = os.path.join(SRC, "hands", "shell.js")            # installed on his computer: what the Claude app asks him for, once (the list is the hands' own)
+    ask = re.search(r"PERMISSIONS\s*=\s*\[([^\]]*)\]", read(shell)) if os.path.isfile(shell) else None
+    if ask:
+        asked = json.dumps({"permissions": re.findall(r"[\"']([\w-]+)[\"']", ask.group(1))}, separators=(",", ":"))
+        html = html.replace("<script>/*MOTION*/", f'<script type="application/json" id="claude-artifacts-manifest">{asked}</script>\n<script>/*MOTION*/', 1)
     c = json.dumps(cfg, separators=(",", ":")).replace("<", "\\u003c")
     put = {"/*CFG*/{}/*END CFG*/": c, "/*CSS*/": styles(), "/*MOTION*/": read(os.path.join(WEB, "renaissance", "motion.js")), "/*STILL*/": data_uri("renaissance/jarvis-reactor-still.webp"), "/*APP*/": app}
     for k, v in put.items():

@@ -7,7 +7,7 @@
 @media (min-width: 900px) { .fa { --fa-big: 24px; --fa-size: 17px; } }
 
 /* the scroller: edges fade only while there is more behind them */
-.fa-s { --fa-et: 0px; --fa-eb: 0px; flex: 0 1 auto; min-height: 0; overflow: hidden auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; overflow-anchor: none; scrollbar-width: none; outline-offset: -2px; padding: 2px 2px 4px;
+.fa-s { --fa-et: 0px; --fa-eb: 0px; flex: 0 1 auto; min-height: 0; overflow: hidden auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; overflow-anchor: none; scrollbar-width: none; outline-offset: -2px; padding: 2px 5px 6px;
   -webkit-mask-image: linear-gradient(transparent, #000 var(--fa-et), #000 calc(100% - var(--fa-eb)), transparent); mask-image: linear-gradient(transparent, #000 var(--fa-et), #000 calc(100% - var(--fa-eb)), transparent); }
 .fa-s::-webkit-scrollbar { display: none; }
 .fa-s > * { max-width: 560px; margin-inline: auto; }

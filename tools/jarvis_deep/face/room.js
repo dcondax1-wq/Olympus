@@ -23,6 +23,7 @@ export function createRoom({ field, onTap }) {
 
   /* the core's place for a long answer; every other place is the reactor's own October rule */
   W.JROOM_AT = (T, m, cw, ch) => {
+    if (!PC && !tall() && (m === 'answer' || m === 'think')) return { x: cw * .18, y: ch * .44, d: Math.min(ch * .6, cw * .3), o: 0, p: 0, f: .6, c: 0, g: .7 };      // a phone on its side: he stands left of the words
     if (m !== 'answer' || !long) return null;
     if (PC) { const s = k(), w = (cw / s - 68) / 3.2; return { x: (19 + w / 2) * s, y: ch * .43, d: Math.min(w * s * .98, ch * .5), o: 1, p: 0, f: .9, c: 0, g: .9 }; }
     const st = parseFloat(getComputedStyle($('toDesk')).height) || 48, d = cl(ch * .17, 84, 168), top = $('toDesk').getBoundingClientRect().bottom || st; return { x: cw / 2, y: top + d * .46, d, o: 0, p: 0, f: .12, c: 0, g: .25 };
@@ -37,15 +38,17 @@ export function createRoom({ field, onTap }) {
       st.setProperty('--fb', `${foot}px`); st.setProperty('--fs', s.toFixed(4)); st.setProperty('--fw', `${mid * s}px`);
     } else {
       const dock = $('dock').getBoundingClientRect(), bar = Math.round(h - dock.top + 10), head = $('toDesk').getBoundingClientRect().bottom || 56, d = cl(h * .17, 84, 168);
-      st.setProperty('--fx', '0px'); st.setProperty('--fr', '0px'); st.setProperty('--fb', `${Math.max(bar, 74)}px`); st.setProperty('--fs', Math.max(1, Math.min(1.12, innerWidth / 390)).toFixed(3));
-      const word = D.querySelector('#oct .st'), wr = word && word.getClientRects().length ? word.getBoundingClientRect() : null, under = wr && wr.top > h * .3 && wr.top < h * .72 ? (place === 'think' ? wr.bottom + 8 : wr.top - 4) : h * .58;      // the word under the globe, and right below it the words
-      st.setProperty('--ft', long && place === 'answer' ? `${Math.round(head + d * 1.02)}px` : tall() ? `${Math.round(under)}px` : `${head + 6}px`);
+      st.setProperty('--dock', `${bar}px`); st.setProperty('--fx', '0px'); st.setProperty('--fr', '0px'); st.setProperty('--fb', `${Math.max(bar, 74)}px`); st.setProperty('--fs', Math.max(1, Math.min(1.12, innerWidth / 390)).toFixed(3));
+      const word = D.querySelector('#oct .st'), wr = word && word.getClientRects().length ? word.getBoundingClientRect() : null, under = wr && wr.top > h * .3 ? (place === 'think' ? wr.bottom + 8 : wr.top - 4) : h * .58;      // the word under the globe, and right below it the words
+      if (place === 'answer' && !long && tall() && h - bar - under < 170) long = true;                                       // no room under the globe (a wide, low window): the small core at once
+      if (!tall()) { st.setProperty('--fx', `${Math.round(innerWidth * .36)}px`); st.setProperty('--fr', '0px'); }
+      st.setProperty('--ft', long && place === 'answer' && tall() ? `${Math.round(head + d * 1.02)}px` : tall() ? `${Math.round(Math.min(under, h - bar - 64))}px` : `${head + 2}px`);
     }
     if (room) { const low = !PC && tall() && place !== 'home' && !(place === 'answer' && long), head = PC ? h * .15 : 60; R.toggleAttribute('data-plain', low); room.space({ top: Math.round(head), full: low, bottom: Math.round(PC ? 120 : 190) }); }
     else R.toggleAttribute('data-plain', !PC && tall() && place !== 'home' && !(place === 'answer' && long));
   }
   const fits = () => { const s = ans.querySelector('.fa-s') || ans; return s.scrollHeight <= s.clientHeight + 6; };
-  function draw() { host.dataset.state = state; host.dataset.mode = place; R.dataset.jm = place; R.toggleAttribute('data-long', long && place === 'answer'); put(); if (room) { try { room.set(state === 'idle' && place === 'answer' ? 'answer' : WORD[state] || 'idle'); } catch (e) { /* the still */ } } wake(); }
+  function draw() { host.dataset.state = state; host.dataset.mode = place; R.dataset.jm = place; put(); R.toggleAttribute('data-long', long && place === 'answer' && (PC || tall())); if (room) { try { room.set(state === 'idle' && place === 'answer' ? 'answer' : WORD[state] || 'idle'); } catch (e) { /* the still */ } } wake(); }
   function wake() { clearTimeout(napT); napT = setTimeout(() => { if (state !== 'idle') { wake(); return; } nap = true; run(); }, 75e3); if (nap) { nap = false; run(); } }
   function run() { if (room) try { if (D.hidden || nap || R.hasAttribute('data-sheet')) room.stop(); else room.start(); } catch (e) { /* its own business */ } }
 

@@ -14,11 +14,12 @@ html[data-oct="p"] .f-x { display: none; } html[data-oct="p"][data-plain] .f-x {
 html[data-oct="1"][data-long] #oct :is(.co, .md, .ms, .st, .sb) { opacity: 0 !important; visibility: hidden; pointer-events: none; } html[data-oct="1"][data-jm="think"] #oct .st { opacity: 1; }
 html[data-oct="1"][data-long] .f-stand { border: 1px solid rgba(118, 72, 190, .58); background: linear-gradient(rgba(12, 10, 20, .66), rgba(12, 10, 20, .84)); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); box-shadow: inset 0 0 60px rgba(168, 85, 247, .08); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); top: calc(92px * var(--fs, 1)); }
 html[data-oct="1"][data-long] .f-stand::before { content: ""; position: absolute; left: 0; top: 0; width: 64px; height: 2px; background: linear-gradient(90deg, #c084fc, #a855f7); box-shadow: 0 0 9px rgba(168, 85, 247, .9); } html[data-oct="1"][data-long] #oct .cm { z-index: 3; }
-html[data-oct="1"][data-long] .f-stand { bottom: auto; min-height: calc(300px * var(--fs, 1)); } html[data-oct="1"][data-long] .f-stand > .fa { position: relative; inset: auto; box-sizing: border-box; height: auto; max-height: calc(100vh - 92px * var(--fs, 1) - var(--fb, 80px)); padding: calc(20px * var(--fs, 1)) calc(64px * var(--fs, 1)) calc(18px * var(--fs, 1)) calc(34px * var(--fs, 1)); } html[data-oct="1"][data-long] .fa-s > * { max-width: 800px; margin-inline: 0; }
+html[data-oct="1"][data-long] .f-stand { bottom: auto; min-height: calc(300px * var(--fs, 1)); } html[data-oct="1"][data-long] .f-stand > .fa { position: relative; inset: auto; box-sizing: border-box; height: auto; max-height: calc(100vh - 92px * var(--fs, 1) - var(--fb, 80px)); padding: calc(20px * var(--fs, 1)) calc(64px * var(--fs, 1)) calc(18px * var(--fs, 1)) calc(34px * var(--fs, 1)); } html[data-oct="1"][data-long] .fa-s > * { max-width: 800px; } html[data-oct="1"][data-long] .fa :is(p, li, blockquote) { max-width: 78ch; }
 html[data-oct="1"][data-jm]:not([data-jm="home"]) #jsay { display: none; } html[data-oct="1"]:not([data-jm="home"]) .rm-dock { pointer-events: none; }
 
 /* phone: the words keep a margin from the glass */
-html[data-oct="p"] .f-stand > .fa { padding-inline: max(20px, calc(50vw - 300px)); }
+html[data-oct="p"] .f-stand > .fa { padding-inline: max(20px, calc(50vw - 300px)); } html[data-oct] .fa-s > * { max-width: none; margin-inline: 0; } html[data-jm="home"] #toBack { visibility: hidden; }
+@media (orientation: landscape) and (max-height: 559px) { html[data-oct="p"] .f-stand > .fa { padding-inline: 8px max(20px, env(safe-area-inset-right, 0px)); } html[data-oct="p"]:not([data-jm="home"]) .rm-shade { background: linear-gradient(to right, transparent 24%, rgba(0, 0, 0, .78) 40%); } html[data-oct="p"] .f-x { display: none !important; } }
 /* phone: the long answer under the small core */
 html[data-oct="p"][data-long] .rm-shade { background: linear-gradient(to bottom, transparent 120px, rgba(0, 0, 0, .55) 240px, rgba(0, 0, 0, .8)); } html[data-oct="p"][data-jm="think"] #oct .st { visibility: visible; }
 html[data-oct="p"]:is([data-jm="think"], [data-plain]) .rm-shade { background: linear-gradient(to top, #000 0, rgba(0, 0, 0, .92) 30%, transparent 52%); } html[data-oct="p"][data-plain] .rm-dock .rm-say { display: none; }
@@ -46,3 +47,9 @@ html[data-oct="1"] .f-note { position: fixed; left: 50%; bottom: calc(76px * var
 .fs-f { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding-top: 14px; } .fs input[type="range"] { width: 100%; accent-color: #a855f7; min-height: 44px; }
 @media (max-width: 1020px) { .fs { place-items: end center; padding: calc(var(--st) + 24px) 0 0; } .fs-p { width: 100%; max-height: 100%; padding-bottom: var(--sb); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); } .fs { font-size: 18px; } .fs-b small { font-size: 17px; } .fs .fb { padding: 0 15px; font: 600 17px/1.1 "Rajdhani", sans-serif !important; letter-spacing: .02em; text-transform: none; } .fs-t { gap: 6px; padding-inline: 12px; } .fs-t .fb { flex: 1 1 auto; padding: 0 8px; } .fs h2 { font-size: 15px; } }
 html[data-motion="still"] :is(.f-pre, .fs) { animation: none; }
+
+/* installed on his computer and floating: the head is the handle of the window */
+html[data-float="1"] :is(#oct .hd, .rm-top) { -webkit-app-region: drag; app-region: drag; } html[data-float="1"] :is(#oct .hd, .rm-top) :is(a, button) { -webkit-app-region: no-drag; app-region: no-drag; }
+#ans .fb { margin: 4px 0; }
+#oct .ba[data-me] span { font-size: 9px; letter-spacing: 0; }
+@media (orientation: landscape) and (max-height: 559px) { html[data-oct="p"] .rm-dock::before { display: none; } }

@@ -5,7 +5,7 @@ const btn = (x, c, f) => { const b = el('button', 'fb ' + (c || ''), x); b.type 
 const TABS = [['talks', 'Talks'], ['apps', 'My apps'], ['memory', 'Memory'], ['settings', 'Settings']];
 const when = (t) => { try { return new Date(t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
 
-export function createSheets({ mind, voice, hands, onAsk, onOpen, onChange }) {
+export function createSheets({ mind, voice, hands, talks, onAsk, onOpen, onChange }) {
   let box = null, back = null, shut = null;
   const close = (v) => { if (!box) return; box.remove(); box = null; R.removeAttribute('data-sheet'); const s = shut; shut = null; if (s) s(v); if (back && back.isConnected) try { back.focus({ preventScroll: true }); } catch (e) { /* gone */ } onOpen && onOpen(false); };
   addEventListener('keydown', (e) => { if (!box) return; if (e.key === 'Escape') { e.stopPropagation(); close(false); return; } if (e.key !== 'Tab') return; const L = [...box.querySelectorAll('button, a[href], input, textarea')].filter((x) => x.offsetParent && !x.disabled); if (!L.length) return; const i = L.indexOf(D.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); L[L.length - 1].focus(); } else if (!e.shiftKey && i === L.length - 1) { e.preventDefault(); L[0].focus(); } }, true);
@@ -20,9 +20,9 @@ export function createSheets({ mind, voice, hands, onAsk, onOpen, onChange }) {
   let at = 'settings';
   const PAGES = {
     async talks(b) {
-      const m = mind(), L = m && m.history ? await m.history() : []; if (!L.length) { b.append(el('p', '', 'Nothing yet. What you ask stays here, private to you.')); return; }
+      const m = mind(), L = m && m.history ? await m.history() : talks.list(); if (m && m.newTopic && L.length) { const f = el('div', 'fs-f'); f.append(btn('New talk', 'on', () => { m.newTopic(); close(false); onAsk({ fresh: 1 }); })); b.append(f); } if (!L.length) { b.append(el('p', '', 'Nothing yet. What you ask stays here, private to you.')); return; }
       for (const t of L.slice(0, 40)) { const r = el('button', 'ft1'); r.type = 'button'; r.append(t.q || t.text || '', el('small', '', `${when(t.t)} \u00B7 ${String(t.a || '').replace(/[*_`#|]/g, '').slice(0, 110)}`)); r.addEventListener('click', () => { close(false); onAsk({ show: t }); }); b.append(r); }
-      if (m.forgetHistory) { const f = el('div', 'fs-f'); f.append(btn('Forget all talks', 'r', async () => { await m.forgetHistory(); open('talks'); })); b.append(f); }
+      if (!m.history) { const f = el('div', 'fs-f'); f.append(btn('Forget all talks', 'r', () => { talks.forget(); open('talks'); })); b.append(f); } else if (m.forgetHistory) { const f = el('div', 'fs-f'); f.append(btn('Forget all talks', 'r', async () => { await m.forgetHistory(); open('talks'); })); b.append(f); }
     },
     async apps(b) {
       const m = mind(), L = m && m.apps ? m.apps() : []; row(b, 'Claude', m && m.ready === 'claude' ? 'Ready, on your own plan. No key and no bill.' : m && m.ready === 'records' ? 'Not allowed yet: I answer from your records only. Ask anything and press Allow.' : 'Not here.');
@@ -41,8 +41,9 @@ export function createSheets({ mind, voice, hands, onAsk, onOpen, onChange }) {
       if (c.handsFree) { row(b, 'Hands-free talk', 'I listen again after each answer. Say "stop" or tap the core to end it.', sw(!!v.handsFree(), (x) => v.handsFree(x))); if (v.wake) row(b, '"Hey Jarvis"', 'I answer only when you say my name first.', sw(!!v.wake(), (x) => v.wake(x))); }
       else row(b, 'Talking to me', c.talk === 'dictation' ? 'Tap the core or hold the space bar, and talk. Tap again and I answer.' : c.talk === 'keyboard' ? 'Tap the core, then the microphone on your keyboard. I answer when you stop talking.' : 'Type your question.');
       row(b, 'Moving effects', R.dataset.motion === 'still' ? 'Everything stands still.' : 'Everything moves, also when the computer says "reduce motion".', sw(R.dataset.motion !== 'still', (x) => { if (window.OlyMotion) window.OlyMotion.set(!x); }));
-      const h = hands && hands(); if (h && h.state === 'can-install') row(b, 'JARVIS as an app on this computer', h.note || 'His own window and a key that calls him.', btn('Install', 'on', () => h.install())); else if (h && h.state === 'installed') row(b, 'JARVIS on this computer', h.note || 'Installed.');
-      const m = mind(), p = m && m.panels ? m.panels() : null; if (p && p.asof) b.append(el('p', '', ''), el('small', '', `Your records here are a copy: ${p.asof}.`));
+      const h = hands && hands(); if (h && (h.button || h.state === 'can-install')) row(b, 'JARVIS on this computer', h.note || 'His own window, a key that calls him, and he can open, call, play and write things for you.', btn(h.state === 'can-open' ? 'Open' : 'Install', 'on', () => { h.install().then(() => open('same')).catch(() => {}); }));
+      else if (h && h.state === 'installed') { row(b, 'On this computer', h.note || (h.keys ? `${h.keys} calls me from anywhere.` : 'I am installed here.'), h.allowed ? btn('Change', '', () => { if (h.allow) h.allow().then(() => open('same')); }) : btn('Allow', 'on', () => { h.allow().then(() => open('same')); })); const L = h.help ? h.help() : []; if (L.length) { const r = row(b, 'What to say', ''), w = el('div', 'fw'); for (const [x] of L) w.append(btn(x, '', () => { close(false); onAsk({ q: x }); })); r.append(w); } }
+      const m = mind(), p = m && m.panels ? m.panels() : null; if (p && p.asof) b.append(el('p', '', ''), el('small', '', `Your records here are a copy. ${/^data/i.test(p.asof) ? p.asof : 'Taken ' + p.asof}.`));
     },
   };
   async function open(id) { const same = id === 'same'; if (same && !box) return; at = same ? at : PAGES[id] ? id : 'settings'; const y = same && box ? box.querySelector('.fs-b').scrollTop : 0, b = frame(TABS.find((t) => t[0] === at)[1], true, at), mine = at; try { await PAGES[at](b); } catch (e) { if (at === mine) b.append(el('p', '', 'This did not load. Close it and open it again.')); } if (y) b.scrollTop = y; onChange && onChange(); }

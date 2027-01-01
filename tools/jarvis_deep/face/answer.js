@@ -358,7 +358,7 @@ export function createAnswer(host, { onAsk, onCopy, onOpen, calm } = {}) {
   /* ---- what he does right now */
   function drawStep() {
     const s = steps[steps.length - 1]; ST.hidden = !steps.length; if (!s) { ST.replaceChildren(); return; }
-    const open = ST.dataset.open === '1', line = el('p', 'fa-now'), n = busy ? steps.length - 1 : steps.length; line.dataset.kind = s.kind; line.append(el('i', 'fa-dia')); if (busy) line.append(el('span', still() ? '' : 'fa-w', s.text));
+    const open = ST.dataset.open === '1', line = el('p', 'fa-now'), n = busy ? steps.length - 1 : steps.length; line.dataset.kind = s.kind; line.append(el('i', 'fa-dia')); if (busy) { line.append(el('span', still() || s.seen ? '' : 'fa-w', s.text)); s.seen = true; }
     if (n > 0) { const b = pill(n + (n === 1 ? ' step' : ' steps'), () => { ST.dataset.open = ST.dataset.open === '1' ? '0' : '1'; drawStep(); ST.querySelector('.fa-steps').focus(); }, 'fa-steps'); b.setAttribute('aria-expanded', String(open)); line.append(b); }
     ST.dataset.done = busy ? '0' : '1'; ST.replaceChildren(line); if (open && n > 0) { const o = el('ol', 'fa-past'); for (const x of busy ? steps.slice(0, -1) : steps) { const li = el('li', '', x.text); li.dataset.kind = x.kind; o.append(li); } ST.append(o); }
   }
