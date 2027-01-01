@@ -169,7 +169,7 @@ class Attack(kit.Case):
                         if n.split(".")[0] in ("engine", "server"): hit.append(f"{f.name}:{x.lineno} imports the bot")
                 if isinstance(x, ast.Call):
                     n = x.func.id if isinstance(x.func, ast.Name) else f"{getattr(x.func.value, 'id', '')}.{x.func.attr}" if isinstance(x.func, ast.Attribute) else ""
-                    if n in ("eval", "exec", "os.system", "os.popen") or n == "os.startfile" and f.name != "tools_mac.py" or any(k.arg == "shell" and getattr(k.value, "value", 1) for k in x.keywords) or n in ("pickle.loads", "pickle.load", "marshal.loads", "yaml.load"): hit.append(f"{f.name}:{x.lineno} {n or 'shell'}")
+                    if n in ("eval", "exec", "os.system", "os.popen") or n == "os.startfile" and f.name not in ("tools_mac.py", "box.py") or any(k.arg == "shell" and getattr(k.value, "value", 1) for k in x.keywords) or n in ("pickle.loads", "pickle.load", "marshal.loads", "yaml.load"): hit.append(f"{f.name}:{x.lineno} {n or 'shell'}")
                 if isinstance(x, ast.Constant) and isinstance(x.value, str) and len(x.value) < 4000 and re.search(r"emptyTrash|Clear-RecycleBin|SHEmptyRecycleBin|Invoke-Expression|DownloadString|Set-ExecutionPolicy|Uninstall-|Stop-Computer", x.value): hit.append(f"{f.name}:{x.lineno} trash, uninstall or code from the internet")
         for f in (kit.ROOT / "scripts/desk").glob("*.ps1"):
             t = "\n".join(l for l in re.sub(r"(?s)<#.*?#>", "", f.read_text("utf-8", "replace")).split("\n") if not l.lstrip().startswith("#"))

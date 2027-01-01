@@ -225,8 +225,8 @@ export function twoIn(t0) { const m = /^(.{6,}?)[,;]? and (?=(?:when|what|whats|
 const MFFU_PAY = /\b(?:pay ?)?che(?:ck|que)s?(?: from (?:mffu|them|the firm))?\b|\bmoney from mffu\b/i;                     // "my first check from mffu" = a payout
 const SITE = (() => { try { return new URL('../', import.meta.url).href; } catch (_) { return '/'; } })();
 // a link the page may show: this site only (the page's origin; in node tests, the site folder), never javascript: or another site
-const KINDS = /^(path|line|bars|day|compare|split|gauge|week|steps)$/;
-const okVisual = (v) => (isObj(v) && KINDS.test(v.kind) && isObj(v.data) ? { kind: v.kind, title: str(v.title, 80), unit: str(v.unit, 24), data: v.data, from: isObj(v.from) ? v.from : str(v.from, 160), ...(v.private ? { private: true } : {}) } : null);
+const KINDS = /^(path|line|bars|day|compare|split|gauge|week|steps|bill|deal|person|place|game|howto|recipe|versus|job|file|paper|mail|site|fact|media|word|weather|hours|weekdays|month|timer|until|clock|list|table|timeline|card|doc|sum)$/;
+const okVisual = (v) => (isObj(v) && KINDS.test(v.kind) && isObj(v.data) ? { kind: v.kind, title: str(v.title, 80), unit: str(v.unit, 24), data: v.data, from: isObj(v.from) ? v.from : str(v.from, 160), ...(v.id ? { id: str(v.id, 80) } : {}), ...(v.private ? { private: true } : {}) } : null);
 const follows = (a) => (Array.isArray(a) ? a.map((x) => str(safe(isObj(x) ? x.text || x.q : x), 90)).filter(Boolean).slice(0, 3) : []);
 const okLink = (u) => {
   try {

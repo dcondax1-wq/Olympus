@@ -106,7 +106,7 @@ def subs():
     """every charge that repeats and still runs, his own words and the statement together, with the next day rolled forward"""
     L = []
     for r in store.find("subscription", scope="real", limit=2000):
-        if r.get("status") in ENDED or not r.get("cents"): continue
+        if r.get("status") in ENDED or not r.get("cents") or r.get("every") not in EVERY: continue
         n = r.get("next") or ""
         if n and D(n[:10]) < today():
             d = first = D(n[:10]); k = 0

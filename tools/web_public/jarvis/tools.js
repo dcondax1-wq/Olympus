@@ -294,7 +294,7 @@ export function createTools(opts) {
     if (ans) return { text: `${sentences(ans, 3)}${j.AbstractSource ? ` (${str(j.AbstractSource, 40)})` : ''}`, speak: sentences(ans, 2), intent: 'tool_search', result: { answer: ans, source: str(j.AbstractSource, 40) || 'DuckDuckGo' } };
     const w = await wikiSummary(q).catch(() => null);
     if (w) return { text: `${sentences(w.extract, 3)} (Wikipedia: ${w.title})`, speak: sentences(w.extract, 2), intent: 'tool_search', result: w };
-    return { text: 'No quick answer for that, and I have no full web search (there is no free one a phone page can call).', intent: 'tool_search', result: { found: false, note: 'no instant answer; full web search is not available' } };
+    return { text: 'No quick answer for that, and I have no full web search without the free Google key.', intent: 'tool_search', result: { found: false, note: 'no instant answer; full web search is not available' } };
   }
   async function timeIn(place) {
     const p = str(place, 60).replace(/[?.!]+$/, '');

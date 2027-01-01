@@ -160,13 +160,17 @@ export function mount(room, OS) {
   }
   /** one job: the plain sentence when the reader is sure, his own words first when it is not, and the reader's guess when nobody knew */
   async function line(t, op, g) {
-    let r = null; if (g && g.to && g.how !== 'guess' && !(J.refuses && J.refuses(t))) { const X = await ideas, h = X && g.wish !== 'taught' && g.wish !== 'fix' ? await X.hear(t).catch(() => null) : null; if (h) { X.note(t, h); return h; }          // ideas, bills and goals: the engine that judges them understands his own words, a rewrite only blurs them (12-31)
+    let r = null; if (g && g.to && g.how !== 'guess' && !(J.refuses && J.refuses(t))) { const X = await ideas, M = await teams, own = g.wish !== 'taught' && g.wish !== 'fix', j = M && own && /\bjobs?\b|\bwhile i was\b/i.test(t) ? await M.hear(t, op).catch(() => null) : null; if (j) { M.note(t, j); return j; } const h = X && own ? await X.hear(t).catch(() => null) : null; if (h) { X.note(t, h); return h; }          // ideas, bills and goals: the engine that judges them understands his own words, a rewrite only blurs them (12-31)
       r = await one(g.to, op); if (nobody(r) && g.to !== t) { const b = await one(t, op); if (!nobody(b)) r = b; } else if (r) r = { ...r, asked: r.asked || g.to, wish: g.wish, ...(g.lead ? { text: g.lead + r.text, say: g.lead + (r.say || r.text) } : {}) }; return r; }
     r = await one(t, op); return r;
   }
   J.ask = async (t, op) => {
     const P0 = op && op.images && op.images.length ? null : await plainly, p0 = P0 && P0.first(t);
     if (p0 && p0.urgent) { rest = null; held = null; return { ...shape({ ...p0, sources: [], private: true }), links: p0.sources.map((s) => ({ href: s.url, label: s.title })) }; }          // at once: nothing is loaded, asked or looked up first
+    const free = !(op && op.exact) && !(J.refuses && J.refuses(t)), M0 = op && op.exact ? null : await teams;
+    if (M0 && M0.first) { const r = await M0.first(t, op).catch(() => null); if (r) { M0.note(t, r); return heardBy(t, r); } }          // a picture he shows, and what he says about the last one (jarvis/extra/eyes.js)
+    if (P0 && free) { const X = await ideas, h = X && X.first ? await X.first(t).catch(() => null) : null; if (h) { const r = await heardBy(t, h); X.note(t, r); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return r; } }          // a deal or a practice call that is open right now: "they said yes" is about it
+    if (P0 && free && M0 && M0.sure && M0.sure(t)) { const r = await M0.hear(t, op).catch(() => null); if (r) { M0.note(t, r); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return heardBy(t, r); } }          // a question about the world, not about him
     if (p0 && p0.text && !(op && op.exact)) { const r = await heardBy(t, { say: p0.text, src: 'ear', from: 'This phone', links: [], private: true, ...p0 }); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return r; }
     // "test my key", "google ...", "find three, compare them and put the best in my notes": one wish for the mind, never cut into jobs or reworded on the way
     if (P0 && !(op && op.exact) && J.whole && J.whole(t) && !(J.refuses && J.refuses(t))) { rest = null; held = null; const r = once(await page(t, op)); if (r && !nobody(r) && r.intent !== 'ai_down') { const [T, E, F, K, S] = await Promise.all([thread, hearing, firstEar, work, reader]); for (const X of [T, E, F, K, S, P0]) if (X && X.note) X.note(t, r); by = 'page'; return r; } }
@@ -174,6 +178,7 @@ export function mount(room, OS) {
     if (P0) P0.note(t, r0); return r0;
   };
   const asked = async (t, op) => {
+    const kn = (await teams, window.JKNOWS) && !(op && ((op.images && op.images.length) || op.exact)) && !(J.refuses && J.refuses(t)) ? await window.JKNOWS.first(t, op).catch(() => null) : null; if (kn) { rest = null; const r = await heardBy(t, { src: 'ear', ...kn }); reader.then((S) => S && S.note(t, r)); return r; }          // what he tells about people, and what he told (jarvis/knows.js): before anybody rewrites his words
     const S = op && ((op.images && op.images.length) || op.exact) ? null : await reader; if (!S) return one(t, op);
     if (rest && Date.now() - rest.at < 180000) { const w = rest; rest = null; const r = await one(t, op); if (/^\W*(?:yes|yep|yeah|sure|ok|okay|no|nope|do it|go ahead|skip)\b/i.test(t) && !(r && r.pending)) { const x = await jobs(w.L, op, [{ say: t, r }]); S.note(t, x); return x; } S.note(t, r); return r; } rest = null;
     const g = await S.hear(t).catch(() => null); let r = null;

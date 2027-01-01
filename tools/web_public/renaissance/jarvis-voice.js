@@ -100,7 +100,7 @@ export function listen(o) {
     r.onspeechstart = () => { if (H() && meter.hidden) H().hear(); };
     r.onerror = (e) => {
       const k = e && e.error; if (rec !== me || me.sr !== r || k === 'aborted' || (k === 'no-speech' && (x.long || x.held))) return;
-      note(k === 'not-allowed' || k === 'service-not-allowed' ? (x.held && IOS ? 'On this phone, tap the microphone instead of holding it.' : 'The microphone is blocked. Allow it for this site in the settings of the phone or the browser.') : k === 'no-speech' ? 'I did not hear anything. Tap the mic and speak.' : k === 'audio-capture' ? 'I don\'t find a microphone here. Type your question instead.' : 'Voice stopped. Tap the mic to try again.');
+      note(k === 'service-not-allowed' ? 'This phone does not let me write down your voice here. Tap the field and use the microphone on the keyboard.' : k === 'not-allowed' ? (x.held && IOS ? 'On this phone, tap the microphone instead of holding it.' : 'The microphone is blocked. Allow it for this site in the settings of the phone or the browser.') : k === 'no-speech' ? 'I did not hear anything. Tap the mic and speak.' : k === 'audio-capture' ? 'I don\'t find a microphone here. Type your question instead.' : 'Voice stopped. Tap the mic to try again.');
       if (x.long) { x.long(me.sure, '', k); return; } if (!me.heard) deaf();
     };
     r.onend = () => { if (rec !== me || me.sr !== r) return; if ((x.long || x.held) && !me.done && me.quiet++ < 40) { if (x.long) { me.sure = me.heard; x.long(me.sure, ''); } else me.sure = me.heard; setTimeout(() => { if (rec === me && !me.done) try { start(); } catch (e) { take(); } }, 120); return; } take(); };

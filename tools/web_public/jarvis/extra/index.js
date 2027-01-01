@@ -5,12 +5,15 @@
 //     null   = not mine. Be strict: a sentence that is only close to yours is not yours.
 // A fault or a slow team never stops him: after LATE ms the next one is asked.
 import * as memory from './memory.js'; import * as eyes from './eyes.js'; import * as paper from './paper.js'; import * as leads from './leads.js'; import * as jobs from './jobs.js'; import * as mac from './mac.js'; import * as pc from './pc.js'; import * as world from './world.js';
-const LATE = 20000, TEAMS = { memory, eyes, paper, leads, jobs, mac, pc, world };
+const LATE = 20000, TEAMS = { talk, memory, eyes, paper, leads, jobs, mac, pc, world };
 export function createExtra(o = {}) {
   const T = Object.entries(o.teams || TEAMS).map(([name, m]) => { try { return { name, m: m.create(o) }; } catch (e) { return null; } }).filter((x) => x && x.m), late = o.late || LATE;
   async function hear(text, op) {
     for (const { name, m } of T) { let t; const r = await Promise.race([Promise.resolve().then(() => m.hear(text, op || {})).catch(() => null), new Promise((ok) => { t = setTimeout(ok, late, null); })]); clearTimeout(t); if (r && r.text) return { ...r, team: name }; }
     return null;
   }
-  return { hear, note(text, reply) { for (const { m } of T) try { if (m.note) m.note(text, reply); } catch (e) { /* one team's fault is its own */ } } };
+  /** the picture he shows, before anybody reads the sentence */
+  async function first(text, op) { for (const { name, m } of T) if (m.first) { const r = await Promise.resolve().then(() => m.first(text, op || {})).catch(() => null); if (r && r.text) return { ...r, team: name }; } return null; }
+  const sure = (t) => T.some(({ m }) => { try { return !!(m.sure && m.sure(t)); } catch (e) { return false; } });
+  return { hear, first, sure, note(text, reply) { for (const { m } of T) try { if (m.note) m.note(text, reply); } catch (e) { /* one team's fault is its own */ } } };
 }

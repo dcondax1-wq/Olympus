@@ -5,10 +5,13 @@ from .tools import Refused, tool
 
 TEXT = {"type": "string"}; ID = {"id": TEXT}
 SPOT = {"morning": 9, "noon": 12, "afternoon": 15, "evening": 18, "tonight": 20, "night": 20}
+SHORT = re.compile(r"\b(?:thurs|thur|tues|weds)\b", re.I)          # "thurs at 3" was heard as "at 3"
+BOTH = re.compile(r"\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,? (?:the )?(?=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d)", re.I)          # "sunday january 10": the date counts, not the next Sunday
 
 
 def when(text, now=None):
     """words -> a local datetime (core/when.py reads them); a day without a time is nine in the morning"""
+    text = SHORT.sub(lambda m: {"th": "thursday", "tu": "tuesday", "we": "wednesday"}[m[0][:2].lower()], BOTH.sub("", text)) if text else text
     z, said = clock.zone(text)
     if said and z is None: raise Refused(f"I do not know the time zone \"{said}\", so I took no time from it. Say it like: Friday at 5 PM Pacific time.", "bad_input")
     if re.match(r"\s*\d{4}-\d\d-\d\d", text or "") and not z:
@@ -24,7 +27,7 @@ def _when(text, now=None):
     day = None
     if "tomorrow" in t: day = 1
     elif "today" in t or "tonight" in t: day = 0
-    elif m := re.search(r"\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b", t): day = (missions.DAYS.index(m[1]) - now.weekday()) % 7 or 7
+    elif m := re.search(r"\b(mon|tue|wed|thu|fri|sat|sun)(?:day|s|sday|nesday|rs|rsday|urday)?\b", t): day = (missions.DAYS.index(m[1]) - now.weekday()) % 7 or 7
     c = re.search(r"\b(?:at )?(\d{1,2})(?::(\d\d))?\s*(am|pm)\b|\bat (\d{1,2})(?::(\d\d))?\b|\b(\d{1,2}):(\d\d)\b", t); w = next((h for k, h in SPOT.items() if k in t), None)
     if day is None and not c and w is None: return None
     h, mi = (int(c[1] or c[4] or c[6]), int(c[2] or c[5] or c[7] or 0)) if c else (w if w is not None else 9, 0)
@@ -67,7 +70,7 @@ def task_add(ctx, title, due="", why="", room="", ring="", another=False):
     t = same[0] if same else store.put("task", {"title": title, "status": "open", "due": d, "why": why, "room": room, **({"project": p["id"]} if p else {}), **({"ring": True} if ring else {})}, by=ctx["agent"], source=ctx["mission"] or "said", client=p["client"] if p else "")
     if same and ring and d: t = store.put("task", {"due": d, "ring": True}, id=t["id"], by="owner")
     if ctx["mission"]: store.link(t["id"], ctx["mission"], "from")
-    return {"say": f"{'Already on your list' if same else 'Task added'}: {title}" + (f", in {p['title']}" if p else "") + (f", {plain(t['due'])}." if t["due"] else ".") + ((" I say it then." if t["due"] else " Say when, and I remind you then: snooze that until 5.") if ring else ""), "task": t}
+    return {"say": f"{'Already on your list' if same else 'Task added'}: {title}" + (f", in {p['title']}" if p else "") + (f", {plain(t['due'])}." if t["due"] else ".") + ((" I say it then." if t["due"] else " Say when, and I remind you then.") if ring else ""), "task": t}
 
 
 @tool("task_done", "Mark a task done", "Planning", "write", {"task": TEXT}, need=["task"], hear=[r"^(?:mark|set|check off|tick off) (?P<task>.+?) (?:as )?(?:done|finished|complete)$", r"^(?:check|tick) off (?P<task>.+?)$", r"^i(?: have|'ve)?(?: just)? (?:finished|did|done) (?P<task>(?!not\b|the step|this step|my step).+?)$", r"^(?P<task>(?!.*\b(?:when|once|if|until|what|which|who|how)\b|(?:this|that|the|my) (?:client|project|mission)\b(?! \w+ is)).+?) is (?:done|finished)$"])

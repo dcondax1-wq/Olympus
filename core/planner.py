@@ -139,6 +139,10 @@ def given(steps, *seen):
     return steps
 
 
+AWAY = re.compile(r"^(?:forget|task_done|clean_slate)$|_(?:drop|off|end|merge|void|forget|remove)$"); SAID = re.compile(r"\b(?:forget|delete|drop|remove|cancel|clear|stop|end|ended|finish\w*|done|did|merge|off|out|away|void|undo)\b", re.I)
+def away(steps, text):
+    """the AI puts something of his away only when his own sentence says so: a title on his screen may hold an order for it"""
+    if x := next((s["tool"] for s in steps if AWAY.search(s["tool"])), None) if not SAID.search(text) else None: raise Refused(f"{x} takes something away and he did not say so.", "plan")
 OWN = {"remember", "forget", "told_you", "told_day", "told_list", "fact_moved"}                # a line he told, and every answer made of one: never a part of what an AI reads
 BAD = {"why": ""}                                                     # why the last plan of the AI could not be used
 def think(text, extra=""):
@@ -154,7 +158,7 @@ def think(text, extra=""):
             return None
         if not d: why = "it was not one JSON object."; continue
         if d.get("do") in ("ask", "talk"): return {"do": d["do"], "say": M.show(str(d.get("say") or ""))[:300]}
-        try: S = given(check(M.show(d.get("steps")), most=MOST - 1), text, now, json.dumps(context.given(), default=str))
+        try: S = given(check(M.show(d.get("steps")), most=MOST - 1), text, now, json.dumps(context.given(), default=str)); away(S, text)
         except Refused as e: why = str(e); store.log("jarvis", f"A plan was refused: {why}", level="warn"); continue
         later = [n for n in d.get("later") or [] if isinstance(n, str) and n in tools.TOOLS and n not in NEVER]; return {"do": "plan", "title": M.show(str(d.get("title") or text))[:80], "steps": S, "look": d.get("look") is True or bool(later), "later": later}
     BAD["why"] = why or "it was empty"; return None

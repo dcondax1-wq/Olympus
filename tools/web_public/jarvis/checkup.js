@@ -36,8 +36,8 @@ export function createCheckup(o0) {
       if (!on) return { t, ok: false, say: 'Your AI key is saved but switched off.', fix: 'Open Settings on this page, "JARVIS\'s AI brain", and tap Save.' };
       if (!j || typeof j.testKey !== 'function') return { t, ok: null, say: 'Your AI key is saved. I could not try it just now.' };
       const L = await Promise.all(k.map(async (p) => ({ p, r: await by(() => j.testKey({ provider: p }), LIMIT) }))), good = L.filter((x) => x.r && x.r.ok), bad = L.filter((x) => !(x.r && x.r.ok));
-      const why = bad.map((x) => (x.r && x.r.error ? str(x.r.error, 160) : `${NAMES[x.p]} did not answer in time`)).join('. ');
-      return good.length ? { t: `${t}: ${good.map((x) => NAMES[x.p]).join(' and ')}`, ok: true, say: bad.length ? `${why}.` : '' } : { t, ok: false, say: `${why}.`, fix: /refused/.test(why) ? 'Copy the key again and paste it in Settings, "JARVIS\'s AI brain".' : /resting|limit/.test(why) ? 'Nothing to do: it comes back by itself.' : 'Try again when the signal is better.' };
+      const why = bad.map((x) => (x.r && (x.r.line || x.r.error) ? str(x.r.line || x.r.error, 160) : `${NAMES[x.p]} did not answer in time`)).join('. ');
+      return good.length ? { t: `${t}: ${good.map((x) => NAMES[x.p]).join(' and ')}`, ok: true, say: bad.length ? `${why}.` : '' } : { t, ok: false, say: `${why}.`, fix: bad[0].r && bad[0].r.fix ? str(bad[0].r.fix, 200) : /refused/.test(why) ? 'Copy the key again and paste it in Settings, "JARVIS\'s AI brain".' : /resting|limit/.test(why) ? 'Nothing to do: it comes back by itself.' : 'Try again when the signal is better.' };
     },
     async live() {
       const s = saved('jarvis.smart') || {}, has = !!(s.keys && s.keys.gemini) && s.on !== false, t = 'A real talk (one tap, then just speak)'; if (!talk()) return { t, ok: false, say: 'The live voice did not load.', fix: 'Close Olympus and open it again.' };

@@ -14,7 +14,9 @@ const named = (b, label) => { b.setAttribute('aria-label', label); return b; }, 
 
 const KEY = 'ren.planner.tasks', HAD = 'olympus.core.had';
 const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
-export async function sync(OS) {
+let line = Promise.resolve();          // one after the other: two at once put an old day back
+export const sync = (OS) => (line = line.then(() => both(OS), () => both(OS)));
+async function both(OS) {
   const raw = read(KEY).map((t) => (t && typeof t === 'object' ? t : { text: String(t) })), r = await OS.run('tasks_sync', { tasks: raw.map(({ history, checklist, block, recur, deps, ...t }) => t), had: read(HAD) }); if (!r.ok) return r;
   if (Object.keys(r.named || {}).length) localStorage.setItem(KEY, JSON.stringify(read(KEY).map((t, i) => { const o = t && typeof t === 'object' ? t : { text: String(t) }; return !o.id && r.named[i] && o.text === (raw[i] || {}).text ? { ...o, id: r.named[i] } : t; })));      // an old list without ids gets them once
   if (r.change.length || r.remove.length) {

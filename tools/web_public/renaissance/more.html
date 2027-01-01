@@ -387,6 +387,7 @@
     J.testKey(key ? { key: key } : {}).then(function (r) {
       busyB(false);
       msg(r && r.ok ? "Works: " + (NAMES[r.provider] || "the AI") + " answered in " + (r.ms != null ? (r.ms / 1000).toFixed(1) + " s" : "time") + "." : (r && r.error) || "The test did not work.", !!(r && r.ok));
+      if (r && r.link && /^https:/.test(r.link.href)) { var a = document.createElement("a"); a.href = r.link.href; a.textContent = r.link.label; a.target = "_blank"; a.rel = "noopener"; $("bmsg").append(" ", a); }
     });
   });
   $("bsave").addEventListener("click", function () {

@@ -280,7 +280,7 @@ export function createConversation(deps) {
     if (p === 'off' || p === 'paused') return start();
     if (p === 'type') { talker.unlock(); return start(); }
     if (p === 'speaking' || p === 'thinking') { halt(); vad.reset(); drop(); talker.unlock(); if (d.loud && Q.ear === 'own' && !mic.live()) { session('play-and-record'); openMic().then(listen, () => lost('mic')); } else listen(); return true; }
-    if (p === 'hearing') { if (Q.ear === 'own') { vad.reset(); heardAll(); } else if (sr) safe(() => sr.stop()); return true; }           // "send it now"
+    if (p === 'hearing') { if (Q.ear === 'own') { heardAll(); vad.reset(); } else if (sr) safe(() => sr.stop()); return true; }           // "send it now"
     end('tap'); return true;                                           // starting or listening: a tap ends it
   }
   function submit(text) { const t = String(text || '').trim(); if (!t) return; if (Q.phase === 'off' || Q.phase === 'type') talker.unlock(); halt(); stopRec(); drop(); vad.reset(); think(t); }

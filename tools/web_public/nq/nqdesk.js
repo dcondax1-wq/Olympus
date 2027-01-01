@@ -756,7 +756,8 @@ function drawHero(box, H) {
     for (const b of H.bots) {
       const c = el('div', 'hx-bot tone-' + b.tone);
       const hd = el('div', 'hx-bot-h'); hd.appendChild(el('b', '', b.name)); hd.appendChild(el('span', 'hx-bot-w', b.word + (b.side ? ' · ' + b.side : '')));
-      c.appendChild(hd); c.appendChild(el('p', 'hx-bot-l' + (b.ntDiff ? ' nt' : ''), b.line || ''));   // day-nttruth: the differs line is never cut c.appendChild(el('span', 'hx-bot-age', b.ageText || ''));
+      c.appendChild(hd); c.appendChild(el('p', 'hx-bot-l' + (b.ntDiff ? ' nt' : ''), b.line || ''));   // day-nttruth: the differs line is never cut
+      c.appendChild(el('span', 'hx-bot-age', b.ageText || ''));
       bb.appendChild(c);
     }
   }
