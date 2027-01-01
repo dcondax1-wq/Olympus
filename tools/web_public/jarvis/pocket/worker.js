@@ -6,7 +6,21 @@ const PACK = { lib: '38071518', core: '000039d0030cae2e', boot: '606af98db016528
 self.LINE = { get on() { return navigator.onLine !== false; } };                                                    // boot.py asks before it waits for a site (Python cannot read navigator itself here)
 let py = null, busy = false, dirty = false, saving = null, last = 0, hidden = false; const line = [], say = (m) => postMessage(m), net = self.fetch.bind(self), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const sync = (load) => new Promise((ok, no) => py.FS.syncfs(load, (e) => (e ? no(e) : ok())));
-async function save() { if (!dirty || !py) return; if (saving) return saving; dirty = false; py.runPython('import boot; boot.tidy()'); saving = sync(false).catch((e) => { dirty = true; say({ ev: 'load', text: 'This phone is out of room, so nothing new is kept.', bad: String(e) }); }).finally(() => { saving = null; }); return saving; }
+/* ---- two pages open at once share one file of records, and each works on its own copy. So a turn goes: take the lock, take in what the other page wrote, work, write, give the lock back.
+ * A page the phone froze while it held the lock is not waited for longer than LONG; when it wakes up it sees that the file moved on, and does its turn again on the new one */
+const LONG = 8000, LOCKS = (self.navigator && navigator.locks) || null, CORE = HOME + '/core.db'; let seen = null;
+async function locked(f) {
+  if (!LOCKS) return f(); const a = new AbortController(), t = setTimeout(() => a.abort(), LONG); let out;
+  const go = async () => { clearTimeout(t); out = { v: await f() }; };
+  try { await LOCKS.request('olympus-records', { signal: a.signal }, go); } catch (e) { if (out) return out.v; if (!a.signal.aborted) throw e; await LOCKS.request('olympus-records', { steal: true }, go).catch((x) => { if (!out) throw x; }); } finally { clearTimeout(t); } return out.v;
+}
+/** when the records on the phone were last written (the file system's own list, nothing of it is read) */
+const stamp = () => new Promise((ok) => { try { py.FS.filesystems.IDBFS.getDB(HOME, (e, db) => { if (e || !db) return ok(null); try { const q = db.transaction(['FILE_DATA'], 'readonly').objectStore('FILE_DATA').index('timestamp').openKeyCursor(); q.onsuccess = () => { const c = q.result; if (!c) return ok(0); if (c.primaryKey === CORE) return ok(+c.key); c.continue(); }; q.onerror = () => ok(null); } catch (x) { ok(null); } }); } catch (x) { ok(null); } });
+/** what the other page wrote comes in -> true when there was something */
+async function theirs() {
+  const s = await stamp(); if (s === null || s === seen || seen === null) return false; py.runPython("from core import store as _s\nif getattr(_s._local, 'path', None): _s._local.c.close(); _s._local.path = None"); await sync(true); seen = s; dirty = false; return true;
+}
+async function save() { if (!dirty || !py) return; if (saving) return saving; if (seen !== null) { const s = await stamp(); if (s !== null && s !== seen) return 'moved'; } dirty = false; py.runPython('import boot; boot.tidy()'); saving = sync(false).then(async () => { seen = await stamp(); }).catch((e) => { dirty = true; say({ ev: 'load', text: 'This phone is out of room, so nothing new is kept.', bad: String(e) }); }).finally(() => { saving = null; }); return saving; }
 
 /* ---- what stays on the phone, so that the second start asks the network for nothing
  *   le-pocket-<python>   Python itself (py/), the same cache the site's worker (sw.js) reads and fills
@@ -56,10 +70,12 @@ async function up(keys) {
     let base = null; if (from === 'new') { py.runPython('boot.library()'); if (!tired && SQUEEZE) base = picture(); lap('library'); }
     py.runPython(`boot.load(${JSON.stringify(HOME)})`); lap('parts'); if (!tired) shot = { image: picture(), base }; lap('look');
   }
-  say({ ev: 'load', part: 0.85 });
-  py.FS.mkdirTree(HOME); try { py.FS.mount(py.FS.filesystems.IDBFS, {}, HOME); await sync(true); } catch (e) { say({ ev: 'load', text: 'This browser keeps nothing between visits (private window).' }); } lap('records');
+  say({ ev: 'load', part: 0.85 }); let x = null;
+  await locked(async () => {
+  py.FS.mkdirTree(HOME); try { py.FS.mount(py.FS.filesystems.IDBFS, {}, HOME); await sync(true); seen = await stamp(); } catch (e) { say({ ev: 'load', text: 'This browser keeps nothing between visits (private window).' }); } lap('records');
   await Promise.race([data, wait(250)]); await settle(); lap('data'); if (keys) use(keys);                           // the site's files had the whole start to arrive; late ones go in when they come
-  const x = JSON.parse(py.runPython(`boot.up(${JSON.stringify(HOME)})`)); lap('up'); dirty = true; say({ ev: 'up', ...x, ms: Math.round(performance.now() - t0), from, laps: { ...laps, ...(blind ? { blind } : {}) } }); setInterval(clock, 20000); setTimeout(save, 400); setTimeout(() => keep(shot), 2500); return x;                     // he can ask at once; writing to the phone comes after
+  x = JSON.parse(py.runPython(`boot.up(${JSON.stringify(HOME)})`)); lap('up'); dirty = true; await save();
+  }); say({ ev: 'up', ...x, ms: Math.round(performance.now() - t0), from, laps: { ...laps, ...(blind ? { blind } : {}) } }); setInterval(clock, 20000); setTimeout(() => keep(shot), 2500); return x;                     // he can ask at once; writing to the phone comes after
 }
 let blind = ''; function picture() { try { return py.makeMemorySnapshot(); } catch (e) { blind = String(e).slice(0, 300); return null; } }
 /** once he can ask: the pictures and the files go to the phone, those of older versions go away */
@@ -89,21 +105,29 @@ function fresh() {
 async function settle() { for (const [to] of LIST) if (!news.has(to)) { const r = await read('data/' + to); if (r && !news.has(to)) into(to, await bytes(r)); } open = true; news.forEach((b, to) => into(to, b)); news.clear(); }
 
 function one(m) { const f = py.globals.get('boot').call, r = JSON.parse(f(m.method || 'GET', m.path, m.body ? JSON.stringify(m.body) : '')); f.destroy(); if (m.method === 'POST') dirty = true; return r; }
+const safe = (m) => { try { return one(m); } catch (e) { return { ok: false, say: 'The engine on this phone tripped over that one. Nothing was lost.', bad: String(e).slice(-300) }; } };
+/** one thing he said: it is on the phone before he hears that it is, or he hears that it is not */
+async function his(m) {
+  for (let k = 0; ; k++) { await theirs(); const r = safe(m); if (await save() === 'moved' && k < 3) continue; if (dirty) await save(); if (dirty && r.say) r.say += ' There is no room left on this phone, so this is not saved.'; return r; }
+}
 let ticks = 0; const step = (c) => { const f = py.globals.get('boot').work, r = f(!!c); f.destroy(); return r; };
+const late = () => { if (dirty && py && !busy) locked(save).catch(() => 0); };
 let beat = 0; async function clock() { if (busy || (hidden && beat++ % 3)) return; if (!hidden && Date.now() - last > 600000) fresh(); ticks = 1; run(); }           // a page nobody looks at: no files, one look a minute
 async function run() {                                                              // his words first, then the missions one step at a time
   if (busy || !py) return; busy = true;
   try {
     for (;;) {
       const m = line.shift();
-      if (m) { let r; try { r = one(m); } catch (e) { r = { ok: false, say: 'The engine on this phone tripped over that one. Nothing was lost.', bad: String(e).slice(-300) }; } if (m.method === 'POST') { await save(); if (dirty) await save(); if (dirty && r.say) r.say += ' There is no room left on this phone, so this is not saved.'; } say({ id: m.id, r }); ticks = ticks || 2; } else if (ticks) { const more = step(ticks === 1); dirty = dirty || more; if (more) say({ ev: 'moved' }); ticks = more ? 2 : 0; } else break;
+      if (m && m.method !== 'POST') { await theirs(); say({ id: m.id, r: safe(m) }); }
+      else if (m) { say({ id: m.id, r: await locked(() => his(m)) }); ticks = ticks || 2; }
+      else if (ticks) { const more = await locked(async () => { await theirs(); const x = step(ticks === 1); dirty = dirty || x; if (await save() === 'moved') await theirs(); return x; }); if (more) say({ ev: 'moved' }); ticks = more ? 2 : 0; } else break;
       await new Promise((ok) => setTimeout(ok, 0));
     }
-  } finally { busy = false; } setTimeout(() => { if (!busy) save(); }, 250);
+  } finally { busy = false; } if (dirty) setTimeout(() => { if (!busy) late(); }, 250);
 }
 let ready = null;
 onmessage = async ({ data: m }) => {
-  if (m.keys && !m.up) { if (py) use(m.keys); return; } if ('hidden' in m) hidden = m.hidden; if (m.save || 'hidden' in m) return void (hidden || m.save ? save() : 0);
+  if (m.keys && !m.up) { if (py) use(m.keys); return; } if ('hidden' in m) hidden = m.hidden; if (m.save || 'hidden' in m) return void (hidden || m.save ? late() : 0);
   if (m.up) { try { ready = ready || up(m.up.keys); say({ id: m.id, r: { ok: true, ...(await ready) } }); } catch (e) { ready = null; say({ id: m.id, r: { ok: false, off: true, say: 'The engine did not start on this phone.', bad: String(e).slice(-400) } }); } return; }
   try { await ready; } catch (e) { /* told already */ } line.push(m); run();
 };
