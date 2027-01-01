@@ -6,6 +6,7 @@
 // The device keeps, whatever key is there: danger, a trade order (refused), a "yes" to something that waits, his exact commands, his own lists, dates, people and money, a plain sum, the clock. Everything else is the mind's.
 // soften(text) = the same sentence with harmless everyday words made plain, for the privacy rule only (brain.js staysHere holds back every statement with a word it does not know). Nothing softened is ever sent or shown.
 // Plain ES2020, no lookbehind (Safari 16). Tests: tests/test_p0101_brain_front.mjs, tests/test_p0101_brain_page.cjs
+import { dark, urgent } from './plain.js?v=4';
 const plain = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim(), POLITE = /^(?:\W*(?:hey|hi|yo|ok|okay|so|and|now|then|please|pls|jarvis|sir|alright|also|oh|well|um|uh|can you|could you|would you|will you|can u|go ahead and|just|quickly|real quick|i want you to|i need you to|i'd like you to)\b[, ]*)+/;
 export const bare = (t) => { const s = plain(t), c = s.replace(POLITE, ''); return c || s; };
 
@@ -108,7 +109,15 @@ export function createFront(o) {
     const asks = R.find((r) => r.pending), did = R.map((r) => r.text).join('\n'), after = asks || (late && !head), two = (x, y) => (after ? `${y}\n\n${x}` : `${x}\n\n${y}`), said = R.map((r) => r.say || r.text).join(' ');
     return { ...a, text: two(did, a.text), md: two(did, a.md || a.text), say: after ? `${a.say || a.text} ${said}` : `${said} ${a.say || a.text}`, links: R.flatMap((r) => r.links || []).concat(a.links || []), private: R.some((r) => r.private) || !!a.private, pending: asks ? asks.pending : a.pending, parts: P.length };
   }
+  /* DANGER FIRST, whatever key is there: "i can't breathe" went to the AI and got words instead of the 911 button (GUARD, 2027-01-01). The ears keep the talk on it until he says it is over; they never make him wait: after two seconds the rule itself answers */
+  let hot = 0; const DIAL = /^(?:tel|sms):(?:911|988|112)\b/, rule = (D) => ({ text: D.say, say: D.say, links: D.sources.map((x) => ({ href: x.url, label: x.title })), intent: 'danger', src: 'human', from: D.from, private: true });
+  async function alarm(t, op) {
+    const D = dark(t) || urgent(t); if (!D && !(hot && Date.now() - hot < 600000)) return null; if (D) hot = Date.now();
+    const ears = Promise.resolve().then(() => o.old(t, { ...(op || {}), noai: true })).catch(() => null), r = await (D ? Promise.race([ears, new Promise((ok) => setTimeout(ok, 2000, null))]) : ears), still = !!(r && (r.links || []).some((l) => DIAL.test((l && l.href) || '')));
+    if (D) return still ? r : rule(D); hot = still ? Date.now() : 0; return r && r.text && !dead(r) ? r : null;
+  }
   async function ask(t, op) {
+    const A = await alarm(t, op); if (A) return (last = A);
     const on = smart(), H = hands(), no = !!(o.refuses && o.refuses(t)); let where = 'device';
     if (BETWEEN.test(t)) { const r = await o.old(t, { ...(op || {}), noai: true }).catch(() => null); if (r && r.text && !dead(r) && r.intent !== 'kept_private') return (last = { ...r, private: true }); const l = await near(t.replace(BETWEEN, '').trim() || t, op); return (last = l ? { ...l, private: true } : { text: 'That stays between us: I sent it to nobody. A brain on this device could answer it. Say "turn on the brain on this device".', say: 'That stays between us. I sent it to nobody.', intent: 'kept_here', src: 'front', links: [], private: true }); }
     if (on) where = place(t, { refuses: no, waiting: waits(), onhand: !!(o.onhand && o.onhand(t)), leans: !!(last && !last.smart && last.src !== 'front') });
