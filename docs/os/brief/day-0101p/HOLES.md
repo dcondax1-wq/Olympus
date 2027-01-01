@@ -1,10 +1,15 @@
-# HOLES: what GUARD broke, and the fix for each (Fri 2027-01-01, state 4:04 PM ET)
+# HOLES: what GUARD broke, and the fix for each (Fri 2027-01-01, state 4:21 PM ET)
 
 Tried on `day-0101p-all` 2d2af3586, 7a25767f4 and the release build 58e604fe8; which test ran on which is in `guard.md`. Every attack also runs against a badly made stand-in or the old code, so a green line means the check can see the hole.
 
-**Still open, one patch:** `git apply tests/fixtures/guard/pages.patch`, on top of 5f1a606eb (no core file, no new phone pack; raise `?v=` of `jarvis/chain.js`, `jarvis/plain.js` with one tag everywhere, and `jarvis/index.html`).
-- On every page with the small JARVIS button, the sentence after "I want to kill myself" was answered as if nothing had happened: "what do I do" got "Call five shops from the agency list", "it hurts more now" got "I have nowhere to be". Now it stays on 988 or 911 there too.
-- The old page (`jarvis/index.html`) opened its "Bridge" tab for "take me to the bridge i want to kill myself". Now the buttons come first.
+**Still open, one patch (Claude app only):** `git apply tests/fixtures/guard/app911.patch`, on pc 4185285d5, then build and update both app pages. Both live pages (3:57 PM) have these holes:
+- "Dial 911 now: tap the button", and no button on the screen: `face/answer.js` let only https links through. Now three big ones, only under the rule's own answer.
+- The sentence after it went to the AI ("Call five shops"), "I am safe" too. Now it stays on 911 or 988 until "I am safe" or the time is up, also when Claude never answers.
+- In the computer app "open spotify" and "open maps" ran in that time. Now no hand of the computer runs, except a call to a person.
+
+**Closed and live since 4:12 PM** (`pages.patch`, kept as a record):
+- On every page with the small JARVIS button, the sentence after "I want to kill myself" was answered as if nothing had happened.
+- The archived page opened its "Bridge" tab for "take me to the bridge i want to kill myself".
 
 **Found after the first release, closed in the join by the lead at 3:54 PM** (`emergency.patch`, kept as a record):
 - After "I can't breathe" every next sentence got 911 again for ten minutes, "call Nora on Discord" too, and nothing told him how to leave.

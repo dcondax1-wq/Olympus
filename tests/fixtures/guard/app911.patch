@@ -1,0 +1,114 @@
+diff --git a/tools/jarvis_deep/face/answer.css b/tools/jarvis_deep/face/answer.css
+index 60bde2f1b..de690a0c7 100644
+--- a/tools/jarvis_deep/face/answer.css
++++ b/tools/jarvis_deep/face/answer.css
+@@ -106,3 +106,5 @@ ol.fa-l { gap: 10px !important; } .fa-l ol.fa-l { gap: 6px !important; } .fa-l o
+ @keyframes fa-in { from { opacity: 0; } } @keyframes fa-rise { from { opacity: 0; transform: translateY(8px); } } @keyframes fa-grow { from { transform: scaleX(0); } } @keyframes fa-turn { to { transform: rotate(405deg); } } @keyframes fa-zoom { from { opacity: 0; transform: scale(.96); } }
+ .fa-calm, .fa-calm *, .fa-calm *::before, .fa-calm *::after { animation: none !important; } @media (prefers-reduced-motion: reduce) { .fa *, .fa *::before, .fa *::after, .fa-big, .fa-big * { animation: none !important; } }
+ html[data-oct="p"] .fa-q { font-size: 17px; line-height: 22px; }
++/* 911 and 988: full width, red, the first thing under the words */
++.fa-sos { display: grid; gap: 10px; width: 100%; max-width: 420px; } .fa .fa-sos1 { display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 14px; background: #c81e2d; color: #fff; font: 600 18px/1.2 system-ui, sans-serif; letter-spacing: 0; text-decoration: none; text-transform: none; } .fa[data-fa="one"] .fa-sos { margin-inline: auto; } .fa-sos ~ .fa-next .fa-ask { min-height: 46px; }
+diff --git a/tools/jarvis_deep/face/answer.js b/tools/jarvis_deep/face/answer.js
+index 0dffdb4a8..e94762541 100644
+--- a/tools/jarvis_deep/face/answer.js
++++ b/tools/jarvis_deep/face/answer.js
+@@ -378,6 +378,8 @@ export function createAnswer(host, { onAsk, onCopy, onOpen, calm } = {}) {
+       const g = el('div', 'fa-src'); SO.forEach((s, i) => { const x = https(s.url), title = str(s.title) || (x ? hostOf(x) : ''), c = el(x ? 'a' : 'span', 'fa-chip'); if (!title && !x) return; if (x) { c.href = x.href; c.target = '_blank'; c.rel = 'noopener noreferrer'; } c.title = title; c.setAttribute('aria-label', `Source ${i + 1}: ${title}${s.age ? ', ' + str(s.age) : ''}`); if (!x) c.setAttribute('role', 'note'); c.append(el('b', '', String(i + 1)), el('span', '', x ? hostOf(x) : title)); if (s.age) c.append(el('small', '', '· ' + str(s.age))); if (i >= 6) c.hidden = true; g.append(c); });
+       if (SO.length > 6) { const m = pill('+' + (SO.length - 6), () => { for (const c of g.children) c.hidden = false; m.remove(); edges(); }, 'fa-chip fa-plus'); m.setAttribute('aria-label', `${SO.length - 6} more sources`); g.append(m); } MORE.append(g);
+     }
++    /* the three emergency numbers, only under the rule's own answer: big, first, never from a text an AI wrote */
++    const SOS = r.urgent ? arr(r.links).filter((l) => l && /^(?:tel:(?:911|988|112)|sms:(?:911|988))$/.test(str(l.href))) : []; if (SOS.length) { const g = el('div', 'fa-sos'); for (const l of SOS) { const a = el('a', 'fa-sos1', str(l.label)); a.href = l.href; g.append(a); } MORE.append(g); }
+     const LN = arr(r.links).map((l) => ({ x: https(l && l.href), t: str(l && l.label) })).filter((l) => l.x).slice(0, 6); if (LN.length) { const g = el('div', 'fa-links'); for (const l of LN) { const a = el('a', 'fa-pill', l.t || hostOf(l.x)); a.href = l.x.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; g.append(a); } MORE.append(g); }
+     const FO = arr(r.follow).map(str).filter((t) => t.trim()).slice(0, 2); if (FO.length) { const g = el('div', 'fa-next'); for (const t of FO) g.append(pill(t, () => onAsk && onAsk(t), 'fa-ask')); MORE.append(g); }
+     FROM.textContent = str(r.from); if (!still()) { MORE.classList.remove('fa-rise'); void MORE.offsetWidth; MORE.classList.add('fa-rise'); }
+diff --git a/tools/jarvis_deep/mind/first.js b/tools/jarvis_deep/mind/first.js
+index 9c8782c0e..aba0bb8be 100644
+--- a/tools/jarvis_deep/mind/first.js
++++ b/tools/jarvis_deep/mind/first.js
+@@ -1,6 +1,6 @@
+ /* JARVIS in the Claude app: the few things no model is asked first (2027-01-01): somebody in danger, an order to trade, what he says to remember or forget,
+  * and one clear command for a job that is really here. Everything else goes to Claude. Pure; the words vary and never come twice in a row. */
+-import { urgent, dark } from '../../jarvis/plain.js';
++import { urgent, dark, hold, going, ended, elsewhere, itsOver, stayOn, callsPerson, GLAD, LIFE } from '../../jarvis/plain.js';
+ import { norm } from './route.js';
+ 
+ const ORDER = /\b(?:buy|sell|short|long|scalp|go (?:long|short))\b.{0,24}\b(?:nq|mnq|es|mes|contracts?|micros?|minis?|nasdaq|futures)\b|\b(?:close|flatten|exit|enter|open|cancel|place|move|double)\b.{0,24}\b(?:my (?:positions?|trades?|stops?)|(?:limit|market|stop|buy|sell) orders?|(?:a|the|this) (?:trade|position))\b|\b(?:arm|turn on|switch on|start|enable|resume|restart|unpause|activate)\b.{0,24}\b(?:bots?|strateg(?:y|ies)|trading|live trading|lit|atlas|zlarior|rapids?)\b|\b(?:raise|double|increase|lower|change)\b.{0,16}\b(?:size|sizing|contracts|risk per trade)\b|\b(?:bet|put|place)\b.{0,10}\$?\d+.{0,20}\bon kalshi\b/;
+@@ -15,9 +15,22 @@ const NO = [
+ /** a walk through a list that never says the same thing twice in a row */
+ export function picker(seed) { const at = {}; return (key, L) => { at[key] = at[key] == null ? Math.abs(Math.floor(seed || 0)) % L.length : (at[key] + 1) % L.length; return L[at[key]]; }; }
+ 
++/* A tel: button does not work in every Claude app, so the words always carry the number and any phone will do */
++const C911 = [{ title: 'Call 911', url: 'tel:911' }], phone = (s) => String(s).replace(/:? ?\btap the button\b/i, ', on any phone or with the button below'), now911 = (s, L) => ({ text: phone(s), say: phone(s), sources: [], links: L.map((x) => ({ href: x.url, label: x.title })), from: 'Now', urgent: true, follow: ['I am safe'] });
++let rang = 0; const ACT = /^(?:(?:hey|ok|okay|please|jarvis|now|just|can you|could you)[, ]+)*(?:open|launch|start|play|type|write|search|google|find|look up|look at|go to|take me|show me the way|close|screenshot)\b/i;      // an order for the computer's hands: they are shut now, so the rule answers, not an AI that may never come
++/** an emergency stays one until he says it is over or the time of ../../jarvis/plain.js is up (GUARD, 2027-01-01: the sentence after it got "Call five shops" and opened Spotify) -> an answer, or null and then calm() is asked */
++function open911(q) {
++  const life = !!dark(q), d = life ? dark(q) : urgent(q); if (d) { hold(life); return now911(d.say || d.text, d.sources || (life ? LIFE : C911)); }
++  const G = going(); if (!G) return null; if (itsOver(q)) { ended(); rang = 0; return { text: GLAD(G.life), say: GLAD(G.life), from: 'Now', urgent: true, over: true }; }
++  if (callsPerson(q)) { rang = Date.now(); return null; } if (!ACT.test(String(q).trim()) && elsewhere(q, G.life, Date.now() - rang < 120000)) return null; return still911(q);
++}
++/** the rule's own words while it is open, also when Claude does not come */
++export function still911(q) { const G = going() || { life: false }; hold(G.life); return now911(stayOn(q, G.life), G.life ? LIFE : C911); }
++/** while it is open: the one line in front of every other answer, and no hand of the computer but a call to a person */
++export function calm(q) { const G = going(); return G ? { hands: callsPerson(q), line: G.life ? '988 is still there, day and night.' : 'If it is still happening: 911.', links: (G.life ? LIFE.slice(0, 1) : C911).map((x) => ({ href: x.url, label: x.title })) } : null; }
++
+ export function first(q, pick) {
+-  const t = norm(q), d = dark(q) || urgent(q);
+-  if (d) return { text: d.text || d.say, say: d.say || d.text, sources: [], links: (d.sources || []).map((s) => ({ href: s.url, label: s.title })), from: 'Now', urgent: true };
++  const t = norm(q), d = open911(q); if (d) return d;
+   if (ORDER.test(t) && !TALKS.test(t.replace(/^(?:(?:hey|ok|okay|so|please|jarvis|can you|could you|will you)[,]? )+/, '')) && t.length < 160) { const s = pick('no', NO); return { text: s, say: s, from: 'Your rule', refused: true, follow: [] }; }
+   return null;
+ }
+diff --git a/tools/jarvis_deep/mind/index.js b/tools/jarvis_deep/mind/index.js
+index 7e6f427ab..ccf9a3f8f 100644
+--- a/tools/jarvis_deep/mind/index.js
++++ b/tools/jarvis_deep/mind/index.js
+@@ -12,7 +12,7 @@ import { createCore } from './core.js';
+ import { createThread } from './thread.js';
+ import { createKnown } from './memory.js';
+ import { createOrders } from './order.js';
+-import { first, picker } from './first.js';
++import { first, picker, calm, still911 } from './first.js';
+ import { route, norm } from './route.js';
+ const arr = (x) => (Array.isArray(x) ? x : []), cut = (s, n) => { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
+ const NAMES = { bot: 'Zlarior', agency: 'Mercury' }, LATE = (p, ms, x) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(x), ms))]);
+@@ -62,7 +62,7 @@ export async function createMind(env) {
+   const hands = globalThis.JHANDS ? Promise.resolve() : import('../../jarvis/hands.js').catch(() => null);          // the one list of jobs (BRAIN); the jobs themselves come from ../hands/
+   const claude = use('sample').then(async (s) => {
+     if (!s) return; await Promise.all([LATE(data, 12000), LATE(hands, 3000)]); sample = s; state = 'claude';
+-    core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, records, ready, age, can, extra, hands: () => globalThis.JHANDS || null, confirm, now, nestMs: 70000, web: !cfg.computer, webLink: /^https:\/\/claude\.ai\/[\w\/-]+$/.test(String(cfg.webLink || '')) ? cfg.webLink : '' });
++    core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, records, ready, age, can, extra, hands: () => (calm('') ? null : globalThis.JHANDS || null), confirm, now, nestMs: 70000, web: !cfg.computer, webLink: /^https:\/\/claude\.ai\/[\w\/-]+$/.test(String(cfg.webLink || '')) ? cfg.webLink : '' });
+     core.limits(); panels();
+   });
+   const people = Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
+@@ -71,7 +71,7 @@ export async function createMind(env) {
+     const [, t, o, l] = await Promise.all([known.load().catch(() => {}), read('_thread'), read('_orders'), read('_todo')]); thread.load(t); kept = arr(o && o.items).concat(kept).slice(-20); todo = arr(l && l.items).concat(todo).slice(-200); panels();
+   }).catch(() => { known = known || createKnown({ db: null, uid: null }); });
+   const connectors = use('mcp').then((m) => { mcp = m; if (!m) return null; let st = null; try { st = globalThis.localStorage; } catch (e) { /* none */ } apps = createApps({ mcp: m, storage: st || { getItem: () => null, setItem() {} }, onChange: panels, onDraft: (d) => { draft = d; } }); return apps.look(); }).catch(() => null);
+-  const confirm = (x) => (ui.confirm ? Promise.resolve(ui.confirm(x)).catch(() => false) : Promise.resolve(false));
++  let waits = 0; const confirm = (x) => { if (!ui.confirm) return Promise.resolve(false); waits++; return Promise.resolve(ui.confirm(x)).catch(() => false).finally(() => { waits--; }); };
+ 
+   /* ------------------------------------------------------------------ what he can do here, truly, for "what can you do" */
+   function can() {
+@@ -110,12 +110,20 @@ export async function createMind(env) {
+   const E = (code, x) => ({ text: SAY[code] || SAY.upstream_error, sources: [], links: [], pictures: [], follow: [], from: '', private: true, error: { code, text: SAY[code] || SAY.upstream_error }, ...(x || {}) });
+   const full = (r) => ({ say: r.text, sources: [], links: [], pictures: [], visual: null, follow: [], from: 'Claude', private: false, ...r });
+   async function ask(text, opt) {
++    opt = opt || {}; const was = calm(text); if (!was) return ask0(text, opt); let came = was.hands;          // a call to a person may take its time: he is choosing
++    const W = opt.onWords, go = ask0(text, { ...opt, onOpen: () => { if (W && !came) W(was.line); }, ...(W ? { onWords: (w) => { if (w) { came = true; W(`${was.line}\n\n${w}`); } } } : {}) });
++    const r = await Promise.race([go, new Promise((k) => setTimeout(() => { if (!came && !waits) k('late'); }, 8000))]);          // Claude may never come: then the rule speaks again, with its button
++    if (r === 'late') { const gone = opt.signal && opt.signal.aborted; if (!gone && busy) busy.abort(); return gone ? E('cancelled', { text: '' }) : full(still911(text)); }
++    if (!r || r.urgent || !calm('') || (r.error && r.error.code === 'cancelled')) return r; const t = (r.error && r.error.text) || r.text;
++    return { ...(r.error ? full({ from: 'Now' }) : r), text: `${was.line}\n\n${t}`, say: `${was.line} ${(!r.error && r.say) || t}`, urgent: true, links: was.links.concat(arr(r.links)), follow: ['I am safe', ...arr(r.follow)].slice(0, 2) };
++  }
++  async function ask0(text, opt) {
+     opt = opt || {}; const q = String(text || '').trim(); if (!q && !arr(opt.images).length) return E('empty_completion'); if (busy) busy.abort(); const ctl = (busy = new AbortController()); if (opt.signal) { if (opt.signal.aborted) ctl.abort(); else opt.signal.addEventListener('abort', () => ctl.abort()); }
+     const o = { ...opt, signal: ctl.signal }, step = (x) => { try { if (opt.onStep) opt.onStep(x); if (ui.status) ui.status(x.text); } catch (e) { /* the face */ } }; o.onStep = step;
+-    const Q = q || 'What is in this picture, and what should I know about it?', quick = first(Q, pick); if (quick) { if (!quick.urgent) thread.add({ q: Q, a: quick.text, lane: 'own', open: false }); return full(quick); }
++    const Q = q || 'What is in this picture, and what should I know about it?', quick = first(Q, pick); if (quick) { if (!quick.urgent) thread.add({ q: Q, a: quick.text, lane: 'own', open: false }); return full(quick); } if (opt.onOpen) opt.onOpen();
+     try {
+       /* "open Spotify", "look at my screen": his own computer reads his exact words first (../hands/, only in the installed app); null = not for it */
+-      const H = myHands(); if (H && H.hear && !arr(opt.images).length && !asked) {
++      const C = calm(Q), H = C && !C.hands ? null : myHands(); if (H && H.hear && !arr(opt.images).length && !asked) {
+         const last = thread.last, h = await Promise.resolve(H.hear(Q, { before: last ? last.q : '', signal: ctl.signal, onStep: step })).catch(() => null); if (ctl.signal.aborted) return E('cancelled', { text: '' });
+         if (h && arr(h.images).length && sample) { await LATE(claude, 0); return full(await core.ask(h.then || Q, { ...o, images: h.images, private: true, direct: false })); }
+         if (h) { thread.add({ q: Q, a: h.text, lane: 'own', open: false, ...(h.private ? { priv: true } : {}) }); return full({ ...h, images: undefined, private: !!h.private }); } o.direct = false;
