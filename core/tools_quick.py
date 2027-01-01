@@ -340,7 +340,7 @@ def cannot(ctx, what): return {"say": CANNOT.get("macphone" if what == "mac" and
 @tool("on_this_day", "Something that happened on this day, from Wikipedia", ME, "read", {})
 def on_this_day(ctx):
     t = dt.date.today(); k = f"day:{t:%m-%d}"; L = store.meta(k)
-    if not L: L = [{"year": e.get("year"), "text": e.get("text", "")} for e in fetch(f"https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/{t:%m/%d}").get("selected") or [] if e.get("text")][:30]; store.meta(k, L)
+    if not L: d = fetch(f"https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/{t:%m/%d}"); d = d.get("selected") if isinstance(d, dict) else None; L = [{"year": e.get("year"), "text": e["text"]} for e in (d if isinstance(d, list) else []) if isinstance(e, dict) and isinstance(e.get("text"), str) and e["text"]][:30]; store.meta(k, L)
     if not L: raise Refused("I found nothing for today.", "bad_input")
     x = random.SystemRandom().choice(L); return {"say": f"On this day in {x['year']}: {x['text'].rstrip('.')}.", "sources": link("Wikipedia, this day", f"https://en.wikipedia.org/wiki/{t:%B}_{t.day}")}
 @tool("sites_sold", "How many websites were sold, and to whom", "Agency", "read", {})

@@ -336,5 +336,6 @@ def ask(question, agent="jarvis", context=None):
         from . import tools_world
         try: r = soon(lambda: tools_world.plain(q))
         except Refused as e: r = None; tried.append(str(e))
+        except Exception: r = None; tried.append("Wikipedia sent something I could not read.")          # an answer in an odd shape is words, never an AttributeError on his screen
         if r and r["found"]: return out({**r, "route": "facts", "kind": kind, "tried": tried, "why": why, "from": f"Wikipedia: {r['page']}"})
     return out({"route": "none", "tried": tried, "why": why, "say": reason(why, tried[0] if tried else "Nobody here can answer that right now.") + (" You can tap to look it up." if (look := lookup(q)) else ""), "sources": look, "from": "This computer"})
