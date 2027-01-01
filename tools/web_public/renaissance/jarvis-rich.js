@@ -1,0 +1,77 @@
+/* THE ANSWER ON THE JARVIS PAGE (owner 2027-01-01: "the highest quality possible"): the words come in one by one, and what has a shape gets it: headings, lists, tables, code with Copy, maths, drawings, sources.
+ * The drawing itself is ../jarvis/rich/ (no page knowledge there); this file is its place on the screen:
+ *   a few words     stand where his short line always stood, the globe does not move (#ans[data-rich="line"])
+ *   a whole answer  a pane of October glass under the small globe (#ans[data-rich="sheet"]). It begins at its first word. When it is longer than the glass it goes on by itself at reading speed;
+ *                   while he speaks it goes where he is, and the part he says is lit. His finger, the wheel or a key takes over at once; the round arrow goes on
+ *   under it        sources as small chips, which brain answered, Listen and Copy as two signs, the next two questions as chips
+ * Answers of his own pages without markdown stay as they were (one line, More). window.JRICH = { put(text, md, live) -> true when it drew them (live only), end(reply) -> true, kind, clear() }
+ * Called by more.html (put, land) and jarvis-ask.js (dress). What a reply may carry: docs/os/brief/day-0101p/RICH.md. Test: tests/test_p0101_screen_page.cjs */
+import { createRich, shaped, plainOf, okLink, okPic } from '../jarvis/rich/index.js?v=1';
+const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), box = $('ans'), words = $('ansa'), LINE = 190;
+const el = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, moves = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
+const PC = () => R.dataset.oct === '1' && innerWidth > 1020, relay = () => dispatchEvent(new Event('resize'));
+let host = null, rich = null, kind = '', mine = true, glide = 0, gt = 0, y = null, lit = null, litK = 0, pace = 0, whole = false, spoke = false;
+
+/* ------------------------------------------------------------------ the pieces under the words */
+const src = el('div', 'rsrc'), foot = el('div', 'rfoot'), by = el('span', 'rby'), down = el('button', 'rdown'), big = el('button', 'rbig'); src.hidden = by.hidden = down.hidden = big.hidden = true; down.type = big.type = 'button'; down.setAttribute('aria-label', 'Go on reading'); big.setAttribute('aria-label', 'Wider'); big.setAttribute('aria-pressed', 'false');
+down.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+big.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+words.after(src); { const t = $('atools'); t.append(by); src.after(foot); foot.append(t); } $('dock').before(down); box.insertBefore(big, $('ansX').nextSibling);
+big.addEventListener('click', () => { const on = !R.hasAttribute('data-rwide'); R.toggleAttribute('data-rwide', on); big.setAttribute('aria-pressed', String(on)); relay(); setTimeout(see, 60); });
+
+/* ------------------------------------------------------------------ where the glass is: on a phone the page moves, on a computer the pane does */
+const scroller = () => (PC() ? { top: () => box.scrollTop, go: (v) => { box.scrollTop = v; }, end: () => box.scrollHeight - box.clientHeight, room: () => { const r = box.getBoundingClientRect(); return [r.top, r.bottom - 14]; } }
+  : { top: () => scrollY, go: (v) => scrollTo(0, v), end: () => Math.max(0, box.getBoundingClientRect().bottom + scrollY - dockTop()), room: () => [$('toDesk').getBoundingClientRect().bottom + 10, dockTop() - 14] });
+const dockTop = () => $('ask').getBoundingClientRect().top, wordsEnd = () => { let b = words.getBoundingClientRect().bottom; if (whole) for (const e of box.children) if (e !== big && e.id !== 'ansX' && e.offsetHeight) b = Math.max(b, e.getBoundingClientRect().bottom); return b; };
+/** is there more below the glass: then the arrow */
+function see() { if (kind !== 'sheet' || box.dataset.empty === '1' || R.dataset.jm !== 'answer') { down.hidden = true; return; } const s = scroller(), more = box.lastElementChild && wordsEnd() > s.room()[1] + 24; down.hidden = !more; }
+/** how far it may go by itself. First: until the answer's beginning stands at the top of the glass. Then at the speed he reads, or where the voice is */
+function aim(now) {
+  const s = scroller(), [a, b] = s.room(), e = wordsEnd(), t = s.top(); if (e <= b) return t; const need = t + e - b + 8, head = PC() ? 0 : Math.max(0, t + box.getBoundingClientRect().top - a + 2);
+  if (lit && spoke) { const r = lit.getBoundingClientRect(), want = t + r.top - (a + (b - a) * .3); return Math.max(Math.min(head, need), Math.min(want, need)); } if (t < head - 1) return Math.min(head, need); if (!pace) pace = now + Math.min(9000, 1500 + (b - a) / 26 * 1900 * .55); return now > pace ? Math.min(need, t + 60) : t;
+}
+function step(now) {
+  glide = 0; if (!mine || kind !== 'sheet' || R.dataset.jm !== 'answer' || D.hidden) { y = null; return; } const s = scroller(), t = s.top(), dt = Math.min(.05, (now - gt) / 1000 || .016); gt = now; if (y === null || Math.abs(y - t) > 3) y = t; const to = aim(now), slow = pace && now > pace && !(lit && spoke);
+  if (to > y + .4 || (lit && spoke && Math.abs(to - y) > 1)) { y = slow ? Math.min(to, y + dt * 15) : y + (to - y) * Math.min(1, dt * 6.5); s.go(y); } else if (!rich.busy && !(pace && now < pace) && !(lit && spoke)) { y = null; see(); return; } see(); glide = requestAnimationFrame(step);
+}
+const go = () => { if (!glide && mine && moves() && kind === 'sheet') { gt = performance.now(); glide = requestAnimationFrame(step); } };
+const his = (e) => { if (!kind || (e.type === 'keydown' && !/^(Arrow|Page|Home|End| )/.test(e.key))) return; if (e.type === 'keydown' && /^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName)) return; if (e.target && e.target.closest && e.target.closest('#dock, .rm-top, #oct .hd')) return; mine = false; setTimeout(see, 80); }; for (const k of ['touchmove', 'wheel', 'keydown']) addEventListener(k, his, { passive: true }); addEventListener('scroll', () => kind && see(), { passive: true }); box.addEventListener('scroll', see, { passive: true });
+down.addEventListener('click', () => { mine = false; const s = scroller(), [a, b] = s.room(); const to = Math.min(s.top() + (b - a) * .82, s.end()); if (PC()) box.scrollTo({ top: to, behavior: moves() ? 'smooth' : 'auto' }); else scrollTo({ top: to, behavior: moves() ? 'smooth' : 'auto' }); });
+
+/* ------------------------------------------------------------------ the words */
+function grown() { if (kind === 'line') relay(); else { go(); if (!glide) see(); } }
+function be(k) { if (k === kind) return; kind = k; if (k) box.dataset.rich = k; else delete box.dataset.rich; box.dataset.few = '0'; big.hidden = !(k === 'sheet' && PC()); relay(); setTimeout(relay, 320); }
+function clear() { if (rich) rich.clear(); if (host) host.remove(); host = rich = null; cancelAnimationFrame(glide); glide = 0; y = null; lit = null; litK = 0; pace = 0; mine = true; spoke = false; whole = false; src.textContent = ''; src.hidden = by.hidden = down.hidden = big.hidden = true; if (kind) be(''); }
+const sort = (s) => (kind === 'sheet' || shaped(s) || s.length > LINE || /\n\s*\n/.test(s.trim()) && s.length > 120 ? 'sheet' : 'line');
+/** the words so far -> true = they are on the screen. live = more is coming */
+function put(text, md, live) {
+  const s = String(md || text || ''); if (!live || !s) { clear(); return false; }
+  if (!host) { words.textContent = ''; host = el('div', 'rc'); words.append(host); rich = createRich(host, { motion: moves, onGrow: grown, onEnd: () => { whole = true; box.dataset.done = '1'; grown(); } }); box.dataset.done = '0'; }
+  words.dataset.wait = '0'; be(sort(s)); rich.words(s); return true;
+}
+/** the answer is whole: the final words with their sources */
+function end(r, text) { const x = r || {}, md = typeof x.md === 'string' && x.md.trim() ? x.md : ''; if (!md && !host && !(x.smart && (x.provider || x.brain) && !x.pending)) return false; if (!put(text, md || text, true)) return false; const S = sources(x); be(sort(md || text)); rich.done(md || text, { sources: S }); return true; }
+
+/* ------------------------------------------------------------------ what came with it */
+const sources = (r) => (Array.isArray(r.sources) ? r.sources : []).map((s) => (s && okLink(s.url || s.href) ? { url: okLink(s.url || s.href), title: String(s.title || '').replace(/\s+/g, ' ').trim().slice(0, 80), age: String(s.age || '').slice(0, 20) } : null)).filter((s) => s && /^https:/.test(s.url)).slice(0, 8);
+const site = (u) => { try { return new URL(u).hostname.replace(/^(?:www|en|m)\./, ''); } catch (e) { return ''; } };
+const BY = { groq: 'Groq', gemini: 'Gemini', openrouter: 'OpenRouter', anthropic: 'Claude', local: 'This device', device: 'This device' };
+/** sources, the picture that came along, the brain's name (jarvis-ask.js calls it with every reply, also the plain ones: a fact from the net names its page there too) */
+function dress(r) {
+  const x = r || {}, S = sources(x); src.textContent = ''; S.slice(0, 5).forEach((s, i) => { const a = el('a', 'rs'), d = site(s.url); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = s.title || d; a.append(el('i', '', String(i + 1)), el('b', '', s.title && s.title.length <= 34 ? s.title : d)); if (s.age) a.append(el('small', '', s.age)); src.append(a); }); src.hidden = !S.length;
+  const b = String(x.brain || BY[x.provider] || (x.smart ? 'AI' : '')).replace(/\s+/g, ' ').trim().slice(0, 18); by.textContent = b; by.hidden = !b; if (x.smart && /^From: The AI brain/.test($('ansFrom').textContent)) $('ansFrom').hidden = true;
+  const P = (Array.isArray(x.pictures) ? x.pictures : []).map((p) => ({ src: okPic(p && p.src), alt: String((p && p.alt) || '').slice(0, 120), credit: String((p && p.credit) || '').slice(0, 60), href: okLink(p && p.href) })).filter((p) => p.src).slice(0, 3);
+  if (P.length && host) { const f = el('figure', 'rpic'), my = host; f.dataset.n = P.length; let left = P.length; const ready = () => { if (--left || !f.children.length || host !== my) return; const c = P.map((p) => p.credit).filter(Boolean)[0]; const w = el('div', 'rpics'), n = el('div'); n.append(f); if (c) n.append(el('small', '', c)); w.append(n); words.insertBefore(w, host); void w.offsetWidth; w.dataset.on = '1'; be('sheet'); setTimeout(grown, 400); }; P.forEach((p) => { const i = el('img'); i.alt = p.alt; i.decoding = 'async'; i.referrerPolicy = 'no-referrer'; i.onload = () => { f.append(p.href ? Object.assign(el('a'), { href: p.href, target: '_blank', rel: 'noopener noreferrer' }) : el('span')); f.lastChild.append(i); ready(); }; i.onerror = ready; i.src = p.src; }); }
+}
+
+/** Copy takes the answer as he sees it: lists with their dashes, a table in columns, the code as it is, no marks */
+$('aCopy').addEventListener('click', (e) => { if (!kind || !rich || !rich.md) return; e.stopImmediatePropagation(); const b = e.currentTarget, s = b.querySelector('span'), ok = (t) => { s.textContent = t; b.dataset.ok = '1'; clearTimeout(b.t0); b.t0 = setTimeout(() => { s.textContent = 'Copy'; delete b.dataset.ok; }, 1600); }; (navigator.clipboard ? navigator.clipboard.writeText(plainOf(rich.md)) : Promise.reject(new Error('no clipboard'))).then(() => ok('Copied'), () => ok('Hold the text to copy')); }, true);
+
+/* ------------------------------------------------------------------ while he says it: the part he is at is lit and stays in view */
+const bare = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+addEventListener('jarvis:said', (e) => {
+  if (!host || kind !== 'sheet') return; const d = e.detail || {}; if (d.end) { if (lit) lit.classList.remove('sp'); lit = null; spoke = false; host.removeAttribute('data-say'); pace = 0; see(); return; } const w = bare(d.text).split(' '); if (w.length < 3) return; const t = w.slice(-4).join(' ');
+  const B = [...host.querySelectorAll('p, h3, h4, li, tr, .ch-b')].filter((x) => !(x.tagName === 'LI' && x.querySelector('li'))); let k = -1; for (let i = litK; i < B.length; i++) if (bare(B[i].textContent).includes(t)) { k = i; break; } if (k < 0) return; litK = k; if (B[k] === lit) return; if (lit) lit.classList.remove('sp'); lit = B[k]; lit.classList.add('sp'); host.setAttribute('data-say', '1'); spoke = true; go();
+});
+addEventListener('jarvis:ask', clear); new MutationObserver(() => { if (box.dataset.empty === '1') { down.hidden = true; R.removeAttribute('data-rwide'); big.setAttribute('aria-pressed', 'false'); } }).observe(box, { attributes: true, attributeFilter: ['data-empty'] }); new MutationObserver(see).observe(R, { attributes: true, attributeFilter: ['data-jm'] }); addEventListener('resize', () => { big.hidden = !(kind === 'sheet' && PC()); setTimeout(see, 60); });
+window.JRICH = { put, end, dress, clear, get kind() { return kind; }, get busy() { return !!rich && rich.busy; }, get md() { return rich ? rich.md : ''; } };

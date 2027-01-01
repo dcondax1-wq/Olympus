@@ -82,6 +82,7 @@ function reply(r0, q) {
   const sts = Array.isArray(r.steps) ? r.steps.filter(Boolean).slice(0, 12) : []; how.textContent = ''; how.open = false; how.hidden = sts.length < 3 || !!r.pending;
   if (!how.hidden) { const ol = el('ol'); sts.forEach((t) => ol.append(el('li', '', String(t)))); how.append(el('summary', '', `How I worked it out, ${sts.length} steps`), ol); }
   if (r.private && !/phone/i.test($('ansFrom').textContent)) { const f = $('ansFrom'); f.textContent = [f.textContent, 'Stayed on this phone'].filter(Boolean).join(' · '); f.hidden = false; }
+  if (window.JRICH) window.JRICH.dress(r);      // its sources, which brain, the picture that came along
   pic.hidden = true; if (r.visual) looks().then(() => { if (last === r) paint(); });
 }
 function clear() { last = null; told.textContent = ''; step.hidden = pic.hidden = acts.hidden = more.hidden = how.hidden = true; acts.textContent = more.textContent = ''; }

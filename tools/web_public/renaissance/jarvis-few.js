@@ -18,13 +18,13 @@ line.addEventListener('click', () => { if (!more.hidden) open(true); }); more.ad
 
 /** every change of the answer's words sets the line again; while he still thinks the page looks as it always did */
 function set() {
-  if (!on() || box.dataset.busy === '1' || box.dataset.empty === '1') { box.dataset.few = '0'; return; }
+  if (!on() || box.dataset.busy === '1' || box.dataset.empty === '1' || box.dataset.rich) { box.dataset.few = '0'; return; }
   for (const o of box.querySelectorAll(':scope>.jobj')) o.toggleAttribute('data-show', !!o.querySelector('iframe,img,canvas,video,svg,input,textarea,select'));
   const s = shortOf(words.textContent); box.dataset.few = s.line ? '1' : '0'; line.textContent = s.line; line.dataset.long = s.line.length > 46 ? '1' : '0'; more.hidden = !s.more && !box.querySelector(':scope>.jnext:not([hidden]),:scope>.jhow:not([hidden]),:scope>.jpap,:scope>.jobj:not([data-show]),:scope>#fix:not([hidden])') && !($('ansLinks').children.length && box.dataset.danger !== '1');
 }
 let t = 0, was = ''; const soon = () => { clearTimeout(t); t = setTimeout(() => { set(); const k = [box.dataset.few, line.textContent, more.hidden].join('|'); if (k !== was) { was = k; if (box.dataset.empty !== '1') relay(); } }, 0); };          // the page measures again only when something really changed: a room that rests stays asleep
 new MutationObserver(soon).observe(words, { childList: true, characterData: true, subtree: true });
-new MutationObserver(soon).observe(box, { attributes: true, attributeFilter: ['data-busy', 'data-empty', 'data-danger'], childList: true });
+new MutationObserver(soon).observe(box, { attributes: true, attributeFilter: ['data-busy', 'data-empty', 'data-danger', 'data-rich'], childList: true });
 addEventListener('jarvis:ask', () => { open(false); box.dataset.heard = '0'; }); addEventListener('jarvis:reply', soon);
 
 /** how far his voice is loaded is nobody's business; that it did not come is, once he waits for an answer */
