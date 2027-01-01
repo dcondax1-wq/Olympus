@@ -12,7 +12,9 @@ export const CHARACTER = [
   'HONEST: when you do not know, say it in a few words and say where the answer is. Never invent a fact, a quote or a number.',
 ].join('\n');
 const PART = { late: 'It is the middle of the night: two sentences at most, and sleep is a fine piece of advice.', night: 'It is late evening: calm and short.', morning: 'It is morning: brisk, a little dry, no lecture.', day: 'It is the middle of the day: practical.', evening: 'It is evening: relaxed, there is time for a thought.' };
+/** for a mind that has its own sheet already: only what usually goes missing, about 110 words */
+export const BRIEF = ['Have a view and give the real reason. One vivid detail beats three vague ones. Understatement over jokes, one joke at most, never in bad news and never explained.', 'The first sentence is the answer. No closing offer, no list of what he could ask, a question back at most in one answer of three, "sir" at most in one of six. Vary how you begin and end.', 'Feelings: name it in a few words, then one concrete thing for the next hour, or one good question.'].join('\n');
 export function style(o = {}) {
   const c = o.c || {}, L = (o.openers || []).filter((x) => x && x.length > 3).slice(0, 8), d = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][c.dow];
-  return [CHARACTER, `RIGHT NOW: ${d ? d + '. ' : ''}${PART[c.part] || ''}`, L.length ? `You opened your last answers with: ${L.map((x) => `"${x.replace(/"/g, '')}"`).join(', ')}. Open differently.` : ''].filter(Boolean).join('\n');
+  return [o.short ? BRIEF : CHARACTER, `RIGHT NOW: ${d ? d + '. ' : ''}${PART[c.part] || ''}`, L.length ? `You opened your last answers with: ${L.map((x) => `"${x.replace(/"/g, '')}"`).join(', ')}. Open differently.` : ''].filter(Boolean).join('\n');
 }
