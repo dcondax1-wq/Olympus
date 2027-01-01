@@ -8,7 +8,7 @@
 // Tests: node tests/test_p0101_make_mind.mjs
 import { PROVIDERS, MODELS, ORDER, readRefusal } from '../agent.js?v=18';
 import { HANDS } from './order.js';
-import { dark, urgent } from '../plain.js?v=5';
+import { dark, urgent } from '../plain.js?v=6';
 import { KINDS, FEEDS, COLOURS, COINS, MAX, HIS, check, checkCommand, checkLook, line, isObj } from './spec.js';
 const NOBODY = 'Nobody but you touches a trade or a bot, so that step is not in it.', hisOwn = (r) => (r.why === HIS ? { why: NOBODY, hard: true } : { why: r.why });          // the record gate said no to a trade: final, no second try
 const FREE = ['gemini', 'groq', 'openrouter'], REST = 'olympus.jobs.rest', MS = 30000, ALL = 60000, MOST = 4;
