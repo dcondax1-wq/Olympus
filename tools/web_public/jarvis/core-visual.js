@@ -264,6 +264,7 @@ export function mountCore(el, opts) {
   const pv = (v) => (v === null || v === undefined ? '--' : Math.round(v) + '%');
   function words(k) {
     const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), clock = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), on = !!(pc && pc.on);
+    if (!on && document.documentElement.dataset.few === '1') return ['', k ? WORD[k] : '', '', ''];          // few words (jarvis-few.js): the ring says what he does, nothing at rest
     return [on && !wideHud && pc.battery !== null ? 'POWER ' + pv(pc.battery) : on || !pc || wideHud ? 'JARVIS // CORE' : '', clock + ' · ' + WORD[k], on ? 'DISK ' + pv(pc.disk) : '',
       on ? 'CPU ' + pv(pc.cpu) + ' · RAM ' + pv(pc.ram) : !pc ? 'J.A.R.V.I.S · ' + SUB[k] : pc.asked ? pc.word || 'COMPUTER NOT CONNECTED' : 'READING THE COMPUTER'];
   }

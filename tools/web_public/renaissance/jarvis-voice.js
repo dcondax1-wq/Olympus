@@ -49,7 +49,7 @@ addEventListener('jarvis:saying', (e) => {
 export function say(words, o) {
   const x = o || {}, plain = typeof words === 'string'; if (plain) last = { text: words };
   const h = V.say(words, { ...x, onstart() { if (H() && !rec) H().setState('speaking'); tell('voice', { on: true }); if (x.onstart) x.onstart(); },
-    onend(r) { tell('voice', { on: false }); if (H() && !rec && !V.busy()) H().setState('idle'); if (r.why === 'end') offer(); if (r.why === 'blocked') note('Tap Listen and I read it to you.'); else if (r.why === 'silent') note(x.lang && !/^en/i.test(x.lang) ? 'I speak English out loud. This answer is on the screen.' : V.progress().line ? 'My voice is still on its way. The words are on the screen.' : 'I could not get my voice here. The words are on the screen.'); if (x.onend) x.onend(r); } });
+    onend(r) { tell('voice', { on: false }); if (H() && !rec && !V.busy()) H().setState('idle'); if (r.why === 'end') offer(); if (r.why === 'blocked') note('Tap anywhere, then ask me again. I will say it.'); else if (r.why === 'silent') note(x.lang && !/^en/i.test(x.lang) ? 'I speak English out loud. This answer is on the screen.' : V.progress().line ? 'My voice is still loading.' : 'No voice here yet.'); if (x.onend) x.onend(r); } });
   return h;
 }
 /* his full voice is 70 MB: asked once, after the first answer he heard in the quick one. "Get your full voice" and the Voice page do the same any time */

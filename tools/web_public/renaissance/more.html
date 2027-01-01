@@ -180,7 +180,7 @@
 <script type="module" src="../jarvis/answers.js?v=26"></script>
 <script src="hs.js?v=2"></script>
 <script src="jarvis-reactor.js?v=12" defer></script><!-- the engine: window.ROOM -->
-<script type="module" src="jarvis-ask.js?v=5"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
+<script>document.documentElement.dataset.few=(function(){try{return localStorage.getItem("jarvis.few")==="0"?"0":"1"}catch(e){return"1"}})()</script><script type="module" src="jarvis-few.js?v=1"></script><!-- one line on the screen, he says the rest (12-31) --><script type="module" src="jarvis-ask.js?v=5"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
 <script type="module" src="jarvis-home.js?v=24"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
@@ -327,7 +327,7 @@
     }
     tell("ask", q); box.dataset.empty = "0"; $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null);
     if (!J && !E) { var a0 = old(q, kind || route(q)); if (a0) remember(q, a0); if (spoken && a0) say(a0); done(); return; }
-    box.dataset.busy = "1"; put("Thinking…"); if (window.__jhud) window.__jhud.setState("thinking");
+    box.dataset.heard = spoken === true ? "1" : "0"; box.dataset.busy = "1"; put("Thinking…"); if (window.__jhud) window.__jhud.setState("thinking");
     var X = window.JASK, op = X ? X.begin(q) : {}; op.voice = !!spoken && spoken !== 2; op.onWords = function (d) { if (my === seq && box.dataset.busy === "1" && d && d.text) put(d.text); };
     var p = J ? (brief ? J.briefing() : J.ask(q, op)) : E.ask(q);
     p.then(function (r) {

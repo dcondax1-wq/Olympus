@@ -53,14 +53,12 @@ MIN25 = 250.0                     # owner 2026-11-23: the FIRST payout at MFFU's
 
 # This week. The lead edits this list (dates ET; "done": True once the owner did it). "status" is worked out from the date.
 WEEK = [
-    {"date": "2026-12-24", "what": "Christmas Eve: futures stop at 13:15 ET, closed Friday. The PC is off, nothing to do",
-     "why": "Trading is off (your call). Every account is flat.", "done": False, "auto": True},
     {"date": "2026-12-28", "what": "Monday, by 2:45 PM ET (before 3:15 PM ET is the last moment that can still work): double-click START_BOT.bat on the PC and follow its window",
      "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: "
             "the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive, by itself, 3:33-3:48 PM ET. First check NinjaTrader is logged in and lists all 5 accounts. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.", "done": True},
-    {"date": "2026-12-31", "what": "Turn the PC and bot back on by Thursday 2:45 PM ET, then leave them on until 4 PM",
-     "why": "The PC has been silent since Mon 3:56 AM ET. Monday's trades start a new 7 days. With the PC on, the bot sends the next keep-alive by itself Thu Dec 31 at 3:33 PM ET. "
-            "If the PC is off then, the last day for all 5 accounts is Mon Jan 4, by 2:45 PM ET (before 3:15 PM ET is the last moment that can still work).", "done": False},
+    {"date": "2027-01-04", "what": "Turn the PC and the bot on by Monday 2:45 PM ET, then leave them on until 4 PM",
+     "why": "Last day for all 5 accounts: MFFU can close an account after 7 days without a trade, and the last trades were Mon Dec 28. No keep-alive ran Thu Dec 31, the market is closed Fri Jan 1. "
+            "With the PC and the bot on, the bot places the 1-contract keep-alive by itself Mon 3:33 PM ET (3:15 PM ET is the last moment to start it that can still work). Trading stays paused.", "done": False},
     {"date": "2027-02-01", "what": "The pause is renewed again, unless you want trading back",
      "why": "The pause ends Mon Feb 1 and Claude renews it before that. Zlarior's strategy (LIT) stays off either way. Nothing starts without your words.", "done": False, "auto": True},
 ]

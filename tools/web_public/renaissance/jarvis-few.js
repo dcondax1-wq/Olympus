@@ -1,0 +1,56 @@
+/* FEW WORDS (owner 12-31: "And to much words on screen for it"): JARVIS is somebody you listen to, not a page you read.
+ *   at rest     one line under the reactor. Tap it: why (he says it too). No clock, no date, no second copy of the same line
+ *   an answer   one short line, big; its picture; the buttons that need his finger (Yes / No, Call 911, Open the message). He says the rest out loud
+ *               a thing he made to look at (a website, a map, a picture, a form) stays; a list in words waits behind More
+ *   More        a tap on the line or on More: everything as before (the whole text, where it came from, Listen, Copy, next questions)
+ * Off: Settings, "Few words on the screen" (localStorage 'jarvis.few' = '0'). The full text is always in the page (#ansa), this file only decides what is seen.
+ * Test: tests/test_few_words.cjs */
+import { shortOf } from '../jarvis/short.js?v=1';
+const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), box = $('ans'), words = $('ansa');
+const on = () => { try { return localStorage.getItem('jarvis.few') !== '0'; } catch (e) { return true; } };
+const css = D.createElement('style'); css.textContent = `
+html[data-few="1"] #ans[data-few="1"]:not([data-open="1"])>:is(#ansa,.afrom,.atools,.jhow,.jnext,.jthread,.jwork,.fix,.jpap,.jobj:not([data-show])),html[data-few="1"] #ans[data-few="1"]:not([data-open="1"]):not([data-danger="1"])>.jlinks{display:none!important}
+html[data-few="1"] #ans[data-few="1"]:not([data-heard="1"]):not([data-open="1"])>.q{visibility:hidden;height:0;padding:0;margin:0}
+html[data-few="1"] #ans[data-few="1"]:not([data-open="1"])>.jacts>:not(.pri):not(.keep){display:none!important}html[data-few="1"] #ans[data-few="1"]:not([data-open="1"])>.jacts:not(:has(>.pri,>.keep)){display:none!important}
+.few{display:none}html[data-few="1"] #ans[data-few="1"]>.few{display:grid;justify-items:center;gap:4px;padding:6px 0 0;text-align:center}html[data-few="1"] #ans[data-open="1"]>.few .few-l{display:none}
+[data-hs="jarvis"] .hs .few-l{padding:4px 6px;text-align:center;font:600 28px/1.18 var(--hs-disp);letter-spacing:-.018em;color:#FFF;text-wrap:balance;overflow-wrap:anywhere;max-width:22ch}[data-hs="jarvis"] .hs .few-l[data-long="1"]{font-size:23px;line-height:1.24;max-width:28ch}
+[data-hs="jarvis"] .hs .few-m{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;color:#C58BFF;font:600 16px/1 var(--hs-font)}.few-m svg{transition:transform .2s}[data-open="1"] .few-m svg{transform:rotate(180deg)}.few-m[hidden]{display:none!important}
+html[data-few="1"] #jhud .rm-sub{display:none!important}html[data-few="1"] #jhud[data-why="1"] .rm-sub{display:block!important}
+html[data-few="1"] #jh small{display:none}@media(max-width:899px){html[data-few="1"] .rx-hi{display:none}}
+html[data-few="1"] .jedge[data-same="1"]{display:none}
+html[data-few="1"] #a2hs[data-late="1"]{display:none}`;
+D.head.append(css);
+
+const few = D.createElement('div'); few.className = 'few';
+const line = D.createElement('button'), more = D.createElement('button'), lab = D.createElement('span'); line.type = more.type = 'button'; line.className = 'few-l'; more.className = 'few-m'; lab.textContent = 'More';
+more.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'; more.prepend(lab); few.append(line, more); words.before(few);
+const relay = () => dispatchEvent(new Event('resize'));
+function open(v) { const w = box.dataset.open === '1'; box.dataset.open = v ? '1' : '0'; lab.textContent = v ? 'Less' : 'More'; more.setAttribute('aria-expanded', v ? 'true' : 'false'); line.setAttribute('aria-expanded', v ? 'true' : 'false'); if (w !== !!v) relay(); }
+line.addEventListener('click', () => { if (!more.hidden) open(true); }); more.addEventListener('click', () => open(box.dataset.open !== '1'));
+
+/** every change of the answer's words sets the line again; while he still thinks the page looks as it always did */
+function set() {
+  if (!on() || box.dataset.busy === '1' || box.dataset.empty === '1') { box.dataset.few = '0'; return; }
+  for (const o of box.querySelectorAll(':scope>.jobj')) o.toggleAttribute('data-show', !!o.querySelector('iframe,img,canvas,video,svg,input,textarea,select'));
+  const s = shortOf(words.textContent); box.dataset.few = s.line ? '1' : '0'; line.textContent = s.line; line.dataset.long = s.line.length > 46 ? '1' : '0'; more.hidden = !s.more && !box.querySelector(':scope>.jnext:not([hidden]),:scope>.jhow:not([hidden]),:scope>.jpap,:scope>.jobj:not([data-show]),:scope>#fix:not([hidden])') && !($('ansLinks').children.length && box.dataset.danger !== '1');
+}
+let t = 0, was = ''; const soon = () => { clearTimeout(t); t = setTimeout(() => { set(); const k = [box.dataset.few, line.textContent, more.hidden].join('|'); if (k !== was) { was = k; if (box.dataset.empty !== '1') relay(); } }, 0); };          // the page measures again only when something really changed: a room that rests stays asleep
+new MutationObserver(soon).observe(words, { childList: true, characterData: true, subtree: true });
+new MutationObserver(soon).observe(box, { attributes: true, attributeFilter: ['data-busy', 'data-empty', 'data-danger'], childList: true });
+addEventListener('jarvis:ask', () => { open(false); box.dataset.heard = '0'; }); addEventListener('jarvis:reply', soon);
+
+/** at rest: the notice at the edge is not a second copy of the line in the middle */
+const bare = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9$]+/g, ' ').trim();
+function same() { const e = $('jedge'), l = $('jline'); if (!e || !l) return; const a = bare(l.textContent), n = [...e.querySelectorAll('.jn-t>b')].map((b) => bare(b.textContent)); e.dataset.same = n.length && n.every((x) => x === a) ? '1' : '0'; }
+{ const o = new MutationObserver(same), e = $('jedge'), l = $('jline'); if (e) o.observe(e, { childList: true, subtree: true, characterData: true }); if (l) o.observe(l, { childList: true, characterData: true, subtree: true }); same(); }
+
+/** "Full screen: Share, then Add to Home Screen" was read the first two times */
+try { const k = 'jarvis.a2hs.seen', n = +(localStorage.getItem(k) || 0); if (n >= 2) { const f = () => { const h = $('a2hs'); if (h) h.dataset.late = '1'; }; f(); setTimeout(f, 1500); } else localStorage.setItem(k, String(n + 1)); } catch (e) { /* shown as before */ }
+
+/** the switch in Settings */
+const lb = D.createElement('label'), tick = D.createElement('input'), txt = D.createElement('span'); lb.className = 'jsw'; tick.type = 'checkbox'; tick.id = 'fewOn'; tick.checked = on(); txt.textContent = 'Few words on the screen. JARVIS says the rest.'; lb.append(tick, txt);
+{ const s = $('setBox'), h = s && s.querySelector('summary'); if (h) h.after(lb); }
+function apply() { R.dataset.few = on() ? '1' : '0'; dispatchEvent(new Event('jarvis:few')); set(); same(); relay(); }
+tick.addEventListener('change', () => { try { localStorage.setItem('jarvis.few', tick.checked ? '1' : '0'); } catch (e) { /* this visit only */ } apply(); });
+window.JFEW = { open, get line() { return line.textContent; }, get on() { return on(); } };
+apply();

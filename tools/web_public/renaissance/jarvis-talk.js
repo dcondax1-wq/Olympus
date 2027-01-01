@@ -61,6 +61,7 @@ const b4 = (svg, text, label, fn) => { const b = btn('', '', fn), s = el('span',
 const bMute = b4(I.mic, 'Mute', 'Mute your microphone', () => { const T = talk; if (T) T.mute(!T.muted); }), bCam = b4(I.cam, 'Camera', 'Let JARVIS look through the camera', () => { if (talk) talk.camera(); }), bSet = b4(I.set, 'Voice', 'Voice and talk settings', () => setup()), bEnd = b4(I.end, 'End', 'End the talk', () => stop());
 row.append(bMute, bCam, bSet, bEnd); box.append(st, you, me, job, card, see, hold, row); hint.before(box);
 const lead = btn('jlt-in', 'Have a real talk with JARVIS', () => setup()); hint.before(lead);
+const fewer = () => { const f = document.documentElement.dataset.few === '1', u = $('unfold'); lead.className = f && u ? 'rm-chip jlt-in' : 'jlt-in'; lead.textContent = ''; lead.append(f && u ? el('b', '', 'Talk') : 'Have a real talk with JARVIS'); lead.setAttribute('aria-label', 'Have a real talk with JARVIS'); if (f && u) u.after(lead); else hint.before(lead); }; fewer(); addEventListener('jarvis:few', fewer);          // few words (jarvis-few.js): one of the three buttons at rest
 const WORD = { opening: 'One moment', listening: 'Listening', hearing: 'I hear you', thinking: 'Thinking', speaking: 'Speaking' };
 let talk = null, loading = null, now = 'off', shown = false, frame = null, notesOpen = false, back = 0;
 

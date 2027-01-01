@@ -7,7 +7,7 @@ let n = 0, bad = 0; const ok = (name, c, x) => { n++; if (!c) bad++; console.log
 async function open(b, U, o) {
   const c = await b.newContext({ viewport: o.vp || { width: 402, height: 874 }, deviceScaleFactor: OUT ? 2 : 1, isMobile: true, hasTouch: true, reducedMotion: o.moves ? 'no-preference' : 'reduce', colorScheme: o.light ? 'light' : 'dark', serviceWorkers: 'block' });
   await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
-  await c.addInitScript((o2) => { try { sessionStorage.setItem('oly.intro', '1'); if (o2.light) localStorage.setItem('oly.theme', 'light'); } catch (e) { /* none */ }
+  await c.addInitScript((o2) => { try { sessionStorage.setItem('oly.intro', '1'); localStorage.setItem('jarvis.few', '0'); if (o2.light) localStorage.setItem('oly.theme', 'light'); } catch (e) { /* none */ }
     if (o2.flat) { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; }
     class SR { start() { window.__rec = this; } stop() { if (this.onend) this.onend(); } abort() { this.stop(); } hear(t, f) { const x = [{ transcript: t }]; x.isFinal = f; this.onresult({ results: [x], resultIndex: 0 }); } } window.SpeechRecognition = window.webkitSpeechRecognition = SR;
     window.speechSynthesis.getVoices = () => []; }, { flat: !!o.flat, light: !!o.light });
@@ -59,11 +59,11 @@ async function room(b, U, ok) {
 }
 // the voice hangs: the words are on the screen at once, the page goes on by itself, the briefing too
 async function stuck(b, U, ok) {
-  const c = await b.newContext({ viewport: { width: 402, height: 874 }, reducedMotion: 'reduce' }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort()); await hum(c, { mute: true }); await c.addInitScript(() => { sessionStorage.setItem('oly.intro', '1'); class SR { start() { window.__rec = this; } stop() { this.onend && this.onend(); } abort() {} hear(t) { const x = [{ transcript: t }]; x.isFinal = true; this.onresult({ results: [x] }); } } window.SpeechRecognition = window.webkitSpeechRecognition = SR; });
+  const c = await b.newContext({ viewport: { width: 402, height: 874 }, reducedMotion: 'reduce' }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort()); await hum(c, { mute: true }); await c.addInitScript(() => { sessionStorage.setItem('oly.intro', '1'); localStorage.setItem('jarvis.few', '0'); class SR { start() { window.__rec = this; } stop() { this.onend && this.onend(); } abort() {} hear(t) { const x = [{ transcript: t }]; x.isFinal = true; this.onresult({ results: [x] }); } } window.SpeechRecognition = window.webkitSpeechRecognition = SR; });
   const p = await c.newPage(); await p.goto(U + '?nointro=1'); await p.waitForFunction(() => window.JASK && window.JVOICE && window.JHOME && window.JARVIS_SMART && window.JARVIS_SMART.status().brain !== 'loading', null, { timeout: 30000 });
   await p.click('#mic'); await p.waitForFunction(() => window.__rec); const t0 = Date.now(); await p.evaluate(() => window.__rec.hear('how close is ATLAS to payout')); await p.waitForFunction(() => /\$921/.test(document.getElementById('ansa').textContent), null, { timeout: 6000 }).catch(() => {}); const t1 = Date.now() - t0;
   await p.waitForFunction(() => window.__jhud.state === 'idle', null, { timeout: 9000 }).catch(() => {}); const t2 = Date.now() - t0, s = await p.evaluate(() => [window.__jhud.state, document.getElementById('vhint').textContent]);
-  ok('a voice that hangs: the answer is readable long before 6 seconds, then he is quiet and says why', t1 < 3000 && t2 < 8500 && s[0] === 'idle' && /on the screen/.test(s[1]), [t1, t2, s]);
+  ok('a voice that hangs: the answer is readable long before 6 seconds, then he is quiet and says why', t1 < 3000 && t2 < 8500 && s[0] === 'idle' && /still loading|No voice here/.test(s[1]), [t1, t2, s]);
   await p.evaluate(() => { window.JHOME.brief(); }); const b1 = await p.waitForFunction(() => { const j = document.getElementById('jcap'); return !j.hidden && j.innerText.length > 20; }, null, { timeout: 5000 }).then(() => true, () => false), one = await p.innerText('#jcap'), on = await p.waitForFunction((x) => document.getElementById('jcap').innerText !== x, one, { timeout: 20000 }).then(() => true, () => false);
   ok('the briefing too: its first line is there at once and it goes on without the voice', b1 && on, [one]); await c.close();
 }
@@ -72,7 +72,7 @@ async function stuck(b, U, ok) {
   const U = `http://127.0.0.1:${srv.address().port}/renaissance/more.html`, b = await chromium.launch(), c = await b.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: OUT ? 2 : 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] }); await hum(c);
   const errs = [], sent = []; let ai = () => ({ status: 503, body: '{}' });
   await c.route((u) => u.hostname !== '127.0.0.1', async (r) => { const u = r.request().url(); if (/groq|generativelanguage/.test(u)) { sent.push(r.request().postData() || ''); const a = ai(u, r.request().postData()); return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: a.type || 'application/json', ...a }); } return r.abort(); });
-  await c.addInitScript(() => { try { sessionStorage.setItem('oly.intro', '1'); } catch (e) { /* none */ } });
+  await c.addInitScript(() => { try { sessionStorage.setItem('oly.intro', '1'); localStorage.setItem('jarvis.few', '0'); } catch (e) { /* none */ } });
   const p = await c.newPage(); p.on('pageerror', (e) => errs.push(String(e))); await p.goto(U + '?nointro=1', { waitUntil: 'load' });
   await p.waitForFunction(() => window.JASK && window.JARVIS_SMART && window.JARVIS_SMART.status().brain !== 'loading', null, { timeout: 30000 });
   await p.evaluate(() => { document.documentElement.classList.remove('oly-intro-on'); document.querySelectorAll('.oly-intro,#olyIntro').forEach((e) => e.remove()); });
