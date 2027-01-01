@@ -122,12 +122,14 @@ def serve(site, virtual=None):
 
 
 LEFT = os.path.join(ROOT, "tools", "theme_leftovers.js")
+STILL = "try { localStorage.setItem('oly.motion', 'still'); } catch (e) { /* no storage */ }"          # the pages follow his word about motion, not the browser's (renaissance/motion.js)
 
 
 def shoot(br, origin, theme, key, path, raw, leftovers=False, mix=None):
     ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, is_mobile=True, has_touch=True, service_workers="block",
                          reduced_motion="reduce")
     ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
+    ctx.add_init_script(STILL)
     ctx.add_init_script("try { sessionStorage.setItem('jarvis.booted', '1'); localStorage.setItem('jarvis.seen', JSON.stringify('j9'));"
                         " localStorage.setItem('jarvis.intro', 'off'); localStorage.setItem('olympus.intro', 'off'); localStorage.setItem('olympus.theme.v', '2');"
                         f" localStorage.setItem('olympus.theme', {json.dumps(theme)});"
@@ -531,6 +533,7 @@ def run_matrix(br, origin, looks, pages, out, raw, agora, focus=True, screens=2,
         if any(x[3] == v for x in pages):
             c = br.new_context(service_workers="block", reduced_motion="reduce", **VIEW[v])
             c.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
+            c.add_init_script(STILL)
             c.add_init_script(BOOT)
             c.add_init_script(FIRST)
             ctxs[v] = c
@@ -624,6 +627,7 @@ def live_check(br, origin, pages, a="midnight", b="ivory", log=print):
     """another tab picks a look: every open page repaints at once, no reload (the storage event); then back"""
     ctx = br.new_context(service_workers="block", reduced_motion="reduce", **VIEW["phone"])
     ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
+    ctx.add_init_script(STILL)
     ctx.add_init_script(BOOT)
     p, q = ctx.new_page(), ctx.new_page()
     set_look(q, origin, a)
@@ -671,6 +675,7 @@ def mix_check(br, origin, log=print):
     of = of_map()
     ctx = br.new_context(service_workers="block", reduced_motion="reduce", **VIEW["phone"])
     ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
+    ctx.add_init_script(STILL)
     ctx.add_init_script(BOOT)
     p = ctx.new_page()
     set_look(p, origin, "midnight", {"district": MIX_LOOKS, "app": {}, "of": of})

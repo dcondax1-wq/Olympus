@@ -6,7 +6,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
-const load = () => { const q = createRequire(import.meta.url); try { return q('playwright'); } catch (e) { return q(path.join(execSync('npm root -g').toString().trim(), 'playwright')); } };
+const load = () => { const q = createRequire(import.meta.url); try { return q('./_still.cjs'); } catch (e) { return q(path.join(execSync('npm root -g').toString().trim(), 'playwright')); } };
 const { chromium } = load();
 const WEB = path.resolve(import.meta.dirname, '../tools/web_public'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/json' };
 const srv = http.createServer((q, r) => { const p = path.join(WEB, path.normalize(decodeURIComponent(q.url.split('?')[0]))); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });

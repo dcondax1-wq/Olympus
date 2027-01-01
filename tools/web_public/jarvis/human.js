@@ -18,10 +18,11 @@
 //   wants().mind = with a key on the AI says it better (chain.js asks it first and comes back here when it cannot).
 // Kept on this phone in 'jarvis.human.v1': which line was said last, and whether a shortcut or the key was explained before. No network of its own, no DOM.
 // Plain ES2020, no lookbehind (Safari 16). Test: tests/test_jarvis_human.mjs
+import { placeish } from './make/towns.js';
 import { sentences, dayName, etDay } from './now.js?v=11';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
-let Wit = null; import('./wit/index.js?v=1').then((m) => { Wit = m.wit(); }).catch(() => { /* the lines here do */ });          // never the same line twice, and what a person would say (jarvis/wit)
+let Wit = null; import('./wit/door.js').then((m) => m.when((w) => { Wit = w; })).catch(() => { /* the lines here do */ });          // never the same line twice, and what a person would say (jarvis/wit)
 const KEY = 'jarvis.human.v1', HIDDEN = /^bli[t]z/i, DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const usd = (v, sign) => (v < 0 ? '-' : sign && v > 0 ? '+' : '') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: Math.round(v * 100) % 100 ? 2 : 0, maximumFractionDigits: 2 }), pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const and = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`), step = (ymd, n) => new Date(Date.parse(ymd + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10), dow = (ymd) => new Date(ymd + 'T12:00:00Z').getUTCDay();
@@ -345,7 +346,7 @@ export function createHuman(opts) {
     const c = obj(c0), t = bare(q), last = isObj(c.last) && c.last.text ? c.last : null, mine = (id, more) => ({ id, t, ...(more || {}) }), OW = ownWords(q), own1 = OW.body ? bare(OW.own) : ''; if (!t) return null;
     if (own1 && !/^(?:(?:ok|please|jarvis|and|also) )*(?:add|remind|remember|put|set|note|text|message|email|save|make a note)\b/.test(own1) && /\b(?:summari[sz]e|sum up|read|tell me|what (?:do|does)|whats|explain|shorten|answer|reply|translate|proofread)\b/.test(own1)) return mine('paste', { t0: q, mind: true });
     if (t.length > 170) return null;
-    if (wx && !SKY.test(t) && t.split(' ').length <= 6) { const m = TOWN.exec(t); if (m && !NOTOWN.test(m[1])) return mine('town', { town: m[1] }); }
+    if (wx && !SKY.test(t) && t.split(' ').length <= 6) { const m = TOWN.exec(t); if (m && !NOTOWN.test(m[1]) && placeish(t.replace(/^(?:its|it is|im in|i live in|we are in|my (?:city|town) is) /, ''))) return mine('town', { town: m[1] }); }
     let m0; if (doneText && talkAt - doneAt < 6 && /^(?:so )?what (?:did|have) (?:you|we|i) (?:just )?(?:add|added|do|done|save|saved|change|changed|set|write|written|put|just do)(?: (?:there|just now|down|for me))?$/.test(t)) return mine('did');
     if (notes.length && /^(?:what|whats|where|wheres|who|whos|when|whens|which|how|tell me|read me)\b/.test(t)) { const W1 = (x) => x.toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !/^(?:the|what|whats|was|were|are|is|for|and|where|who|when|which|how|you|did|tell|read|note|about|that|this|again|with|say|said|have|has|had|does)$/.test(w)).map((w) => w.replace(/s$/, '')), q1 = W1(t), hit = notes.map((x) => ({ x, n: W1(x).filter((w) => q1.includes(w)).length })).sort((a, b) => b.n - a.n)[0]; if (hit.n >= 2 || (hit.n === 1 && q1.length === 1)) return mine('noted', { note: hit.x }); }
     if (/^what (?:do you think )?(?:should|must|would|do) i (?:need to |have to )?(?:focus on|concentrate on|work on|start with|prioriti[sz]e)(?: (?:today|now|first|next|right now|tonight))?$|^what (?:do you think )?i should (?:focus|work) on(?: \w+)?$|^what (?:should|must) i do (?:tonight|this evening|(?:right )?now)$/.test(t)) return { id: 'to', t, say: 'what should I work on' };
@@ -547,7 +548,7 @@ export function createHuman(opts) {
     m = /\bhow (?:much sleep|many hours|long)\b.*\b(?:at|by) (\d{1,2})(?:[: ](\d\d))?\b/.exec(t); return m ? { h: bed.h, m: bed.m, down: (+m[1] % 12 + (+m[1] >= 6 && +m[1] < 12 ? 12 : 0)) * 60 + (+m[2] || 0) } : null;
   }
   let lastDid = '';
-  const gap = (q0) => { const q = q0 || askedNow, w = Wit && q ? Wit.hear(q, { smart: false }) : null; if (w) return R(w.text, w.intent, { private: w.private, links: w.links }); const told = Wit && q ? Wit.chat(q) : null; if (told) return R(told.text, 'h_said', { private: true }); const h = Wit ? Wit.honest(q) : null; return h ? R(h.text, 'no_answer', { worldly: true, links: h.links }) : null; };
+  const gap = (q0) => { const q = q0 || askedNow, w = Wit && q ? Wit.hear(q, { smart: false }) : null; if (w) return R(w.text, w.intent, { private: w.private, links: w.links }); const told = Wit && q ? Wit.chat(q) : null; if (told) return R(told.text, 'h_said', { private: true }); const h = Wit ? Wit.honest(q) : null; return h ? R(h.text, 'no_answer', { worldly: true, sources: h.sources }) : null; };
   const lean = (kind, q) => (!kind && gap(q)) || (kind === 'heard' && Wit && ((w) => w && R(w.text, 'h_said', { private: true }))(Wit.chat(askedNow))) || R(line(kind || 'brainy'), 'no_answer', { worldly: true });
   const STATE = /\b(?:i|im|ive|id|ill|we|he|hes|she|shes|they|its|it|thats|that|you|youre)\b/, ORDERLY = /^(?:(?:ok|and|so|now|then|please|just|no|nah|yeah) )*(?:make|cut|take|add|put|drop|skip|leave|shorten|expand|rewrite|rephrase|change|swap|use|try|write|draft|turn|keep|explain|say|start|end|finish|pick|choose|continue|go on|say more|more|less|shorter|longer|simpler|again)\b/;
   /** no answer anywhere: one honest line. A question about the world, a thing he only told, or one for a mind */

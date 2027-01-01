@@ -43,6 +43,8 @@ ALLOW = {
 for _f in ("obsidian.css", "ob2.css", "home8.css", "pulse.css", "data.css", "money-hud.css", "night.html"):   # night.html: the JARVIS tab's Night report
     ALLOW[("renaissance/" + _f, "purple")] = "Neon purple lines / glow / accent on black (owner's 2026-12-17 pick)"
 ALLOW[("renaissance/jarvis-reactor.css", "purple")] = "JARVIS, the reactor look (owner 2026-12-29: 'build jarvis ... what we used to have it look like'; his old JARVIS was violet, 'keep the color for sure'): page pure black, violet only as lines, glow, the core and small dark panes; the only JARVIS look since 12-30"
+for _f in ("jarvis/rich/rich.css", "renaissance/jarvis-rich.css"):   # new 2027-01-01 (docs/os/brief/JARVIS_0101P.md, SCREEN): the answer inside the October 7 screen, so the same violet on the same black page
+    ALLOW[(_f, "purple")] = "the answer on JARVIS's October 7 screen: page pure black, violet as lines, glow and small tints, near-black panes; same owner pick as jarvis-october.css"
 for _f in ("jarvis-october.css", "jarvis-october-phone.css"):
     ALLOW[("renaissance/" + _f, "purple")] = "JARVIS's screen of October 7, 2026 (owner 2027-01-01, on the picture of that evening: 'I want this exact look for Jarvis', then 'Switch my phone too'): page pure black, violet as lines, glow and tints"
 ALLOW[("renaissance/jarvis-home.css", "purple")] = "the JARVIS page's own layout, in the reactor's violet since 12-30 (the ice-blue room is gone): page pure black, violet as lines, glow and small tints"

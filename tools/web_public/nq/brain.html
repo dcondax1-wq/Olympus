@@ -18,6 +18,7 @@
      research/handoff/2026-11-21/brain3d/SPEC.md). The 2D brain (the steps in order with their live state + every module) paints first from
      braincore.js; DESIGN's 3D brain (olympus/brain3d.js, three.js) comes only on this page, after the first paint, and never on LITE.
      Read only: it reads the PC's status post (ntfy, pc_feed.js) and the site's JSON files, sends nothing, places nothing. -->
+<script src="../renaissance/motion.js?v=2"></script>
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
 <script>(function () { var J = {}; window.NQ_EARLY = { json: J, text: {} }; if (typeof fetch !== 'function') return;
   ['../home.json', '../business/accounts.json', '../business/goals.json', './brief.json', './news_week.json', '../edge.json', '../trading/trades.json']
@@ -41,6 +42,7 @@
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
      Inter where the phone has it, else the system sans) -->
 <link rel="stylesheet" href="summit.css">
+<script src="../renaissance/alive.js?v=1" data-scene="lattice" data-tone="ice" defer></script>
 </head>
 <body>
 <main id="app">

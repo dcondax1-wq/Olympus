@@ -326,7 +326,7 @@
   }
   async function run() {
     try {
-      const raw = await U.load(['trades', 'money', 'news', 'review', 'board']);
+      const raw = await U.load(['trades', 'money', 'news', 'review', 'board', 'decisions']);
       S.ctx = H.context(raw, Date.now() / 1000);
       U.fresh(S.ctx.feed);
       show(S.key);

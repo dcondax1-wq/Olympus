@@ -1,6 +1,6 @@
 // The new hubs of 12-28 in a real browser, for tests/test_newhubs_1228.py:  node tests/newhubs_1228.cjs btcclock,metals
 // Phone, reduced motion. Prints one [PASS]/[FAIL] line per check, 7 per hub.
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public');
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', jpg: 'image/jpeg', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml' };
 const srv = http.createServer((q, s) => { const f = path.join(WEB, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { s.writeHead(e ? 404 : 200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); s.end(e ? '' : b); }); });

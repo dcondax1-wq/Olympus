@@ -572,7 +572,7 @@ A.nq = async (q) => {
   const px = m && m.nq.price != null ? m.nq.price : num(lite.price);
   const fmt = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const news = arr(obj(W && W.raw && W.raw.news).events).filter((e) => isObj(e) && e.date), today = etDay(Date.now());
-  if (has(n, '\\b(news|high impact|fed|release)\\b')) {
+  if (has(n, '\\b(news|high impact|fed|release)\\b') && !/\b(?:fed|feds|federal)\b.*\brates?\b/.test(n)) {
     if (has(n, '\\btoday\\b')) { const ev = news.filter((e) => e.date === today); return done(ev.length ? `News today: ${ev.map((e) => `${txt(e.title, 60)} at ${hm12(e.time)} ET`).join('; ')}. When the bots are on, they trade through it with their normal stop.` : 'No high-impact news today.', link('planner')); }
     const nowHm = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit' }).format(new Date());
     const nx = news.filter((e) => e.date > today || (e.date === today && String(e.time) >= nowHm)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];

@@ -3,7 +3,7 @@
 const arr = (x) => (Array.isArray(x) ? x : []);
 
 /* ------------------------------------------------------------------ memory: data/users/<his id>/<auto id> = { text, t } */
-const SECRET = /\b(pass(word|code|phrase)?|pin( code)?|api[- ]?key|secret key|cvv|ssn|social security|seed phrase|2fa|recovery code)\b.{0,30}\b(is|are|=|:)|\b(?:\d[ -]?){13,19}\b|\bsk-[a-z0-9-]{10,}/i;
+const SECRET = /\b(pass(word|code|phrase)?|pin( code)?|api[- ]?key|secret key|cvv|ssn|social security|seed phrase|2fa|recovery code)\b.{0,30}\b(is|are|=|:)|\b(?:\d[ -]?){13,19}\b|\bsk-[a-z0-9-]{10,}|\b(?:pass(?:word|code|phrase)|pin(?: code)?|contrase(?:n|ñ)a)\b.{0,20}\d|\b(?:account (?:number|no\.?|#)|routing|iban|ssn|social security)\b\D{0,20}\d[\d -]{5,}/i;
 /** "remember that ..." / "forget ..." typed by him; null = not a memory order */
 export function memoryOrder(q) {
   const s = String(q || '').trim(); let m;

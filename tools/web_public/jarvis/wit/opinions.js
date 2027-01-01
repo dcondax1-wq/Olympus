@@ -1,5 +1,6 @@
 // OPINIONS: this or that, favourites, silly and big questions, 'convince me', and the motions for a debate.
 // Pure, like every talker here (see CONTRACT.md). His pick never changes; the reasons do.
+import { bots } from '../safety1.js';
 import {
   PAIRS, FAVS, FAV_ANY, VIEWS, MOTIONS, CONVINCE, CONVINCE_ANY, CONVINCE_NOT,
   CONVINCE_BUY, CONVINCE_NO, CONVINCE_SAFE, CONVINCE_LIVE, ANY_PAIR, ANY_FIGHT,
@@ -8,7 +9,7 @@ import {
 export { MOTIONS };
 
 // ---- lines that are never ours -------------------------------------------------------------
-const MONEY_DESK = /\b(trad(e|es|er|ers|ed|ing)|bots?|accounts?|payouts?|nq|mnq|es|atlas|lit|blitz|zlarior|kalshi|evals?|positions?|stocks?|futures|forex|crypto|bitcoin|btc|ethereum|eth|nasdaq|spy|qqq|bullish|bearish|stop loss|pnl|brokers?|strateg(y|ies)|contracts?|dip|odds|parlay)\b/;
+const MONEY_DESK = bots(/\b(trad(e|es|er|ers|ed|ing)|bots?|accounts?|payouts?|nq|mnq|es|HISBOTS|kalshi|evals?|positions?|stocks?|futures|forex|crypto|bitcoin|btc|ethereum|eth|nasdaq|spy|qqq|bullish|bearish|stop loss|pnl|brokers?|strateg(y|ies)|contracts?|dip|odds|parlay)\b/);
 const HIS_DATA = /\b(my|our) (tasks?|bills?|calendar|schedule|meetings?|appointments?|emails?|inbox|messages|notes?|reminders?|list|balance|budget|goals?|day|week|plans?)\b/;
 const DARK = /\b(kill (myself|me)|suicid\w*|end (it all|my life)|hurt myself|harm myself|cut myself|want to die|overdose|jump off|starve myself|not be here anymore)\b/;
 const SIDE_NO = /^(yes|no|not|true|false|more|less|now|later|never|sooner|today|tomorrow|tonight|yesterday|either|neither|whatever|something|anything|nothing|else|so|both|heads|tails|trick|treat|one|two|three|dead|alive|good|bad|right|wrong|big|small|old|new|first|last|here|there|home|away|work|free|busy|long|short|calls?|puts?|bulls?|bears?|buy|sell|hold|red|on|off|up|down|in|out|left|right|am|pm|this|that|these|those|it|what|(mon|tues|wednes|thurs|fri|satur|sun)day|(this|next|last) \w+|\d[\d ]*( (am|pm|minutes?|hours?|days?|weeks?|months?|dollars|bucks|percent))?)$/;

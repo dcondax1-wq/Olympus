@@ -1,7 +1,7 @@
 /* The six pages he opens most, on a small phone (375x667), with Display Zoom (320 wide) and with 130 % letters:
    nothing cut, no words on other words, nothing past the side of the screen, every button at least 44 px.
    Run: flock /tmp/olympus_browser.lock node tests/test_small_phone.cjs [pages] [s375,s320,t130]        SHOTS=<folder> keeps the pictures. */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..', 'tools', 'web_public'), PAGES = (process.argv[2] || 'home,trading,planner,agency,money,more').split(','), WHICH = (process.argv[3] || 's375,s320,t130').split(','), T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', mp4: 'video/mp4' };
 const SIZE = { s375: [375, 667, 100, 'small phone'], s320: [320, 693, 100, 'Display Zoom'], t130: [402, 874, 130, 'large letters'] };
 const look = () => {

@@ -1,7 +1,7 @@
 // Browser part of tests/test_brain_app.py (Node Playwright, software GL). argv: <base url> <shots dir or ''> <scenario json file>. Prints one JSON line.
 // The PC post: the real pc_feed.js with fetchLatest answering the scenario's parsed post (or null = the SAMPLE fixture); the chart post via the
 // ntfy route; the status feed is the test topic (no signing key). cdnjs is blocked: three.js comes from the site's own r160 copy.
-const { chromium } = require('playwright');
+const { chromium } = require('./_still.cjs');
 const fs = require('fs');
 const path = require('path');
 const [, , BASE, SHOTS, SCF] = process.argv;

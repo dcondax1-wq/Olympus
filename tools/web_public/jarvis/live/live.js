@@ -6,11 +6,13 @@
  *   D.setup({ mode, thread }) -> { text, tools, search, voice, lang, vocab }                 (who.js)
  *   D.tool(name, args, { said, id, signal }) -> what the model may know                         (ask.js decides what that is)
  *   D.player { play(Int16Array 24 kHz), clear(), left() ms, gain(0..1) }                     (sound.js)      L.drained() = the player ran empty
+ *   D.filler({ said, tool, nth }) -> { text, pcm } | null      (2027-01-01) a few words in his own voice while Google is still thinking or a tool works: no dead air. Optional
  *   D.on(type, detail)      'state' { state }  'words' { who: 'you'|'jarvis', text, done }  'said' { text, echo }  'cut'  'line' { text, why }  'end' { why, text }  'back'
  * What goes out: his voice (16 kHz), pictures (one a second at most), typed words, tool answers. Muted = nothing of his goes out at all. */
+import { patience, ending } from './endings.js?v=1';
 export const MODELS = ['gemini-4-live', 'gemini-live-1'];          // both free; the second allows 20 talks a day
 export const HOST = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
-export const T = { setup: 6000, setup2: 4000, tool: 9000, hand: 2600, signal: 120000, firm: 380, hum: { after: 5000, dip: 240, gap: 9000 }, settle: 700, noise: 2500, alive: 45000, park: 180000, think: 9000, frame: 1000, back: [250, 1000, 3000, 6000, 9000], hold: 10000 };
+export const T = { setup: 6000, setup2: 4000, tool: 9000, hand: 2600, signal: 120000, firm: 380, hum: { after: 5000, dip: 240, gap: 9000 }, settle: 700, noise: 2500, alive: 45000, park: 180000, rest: 150000, think: 9000, frame: 1000, fast: { done: 340, unsure: 1e9, open: 1e9 }, fill: 1500, fillCall: 180, fill2: 6500, back: [250, 1000, 3000, 6000, 9000], hold: 10000 };
 
 /** what he reads and hears when it does not work: the real reason, in plain words, and what helps */
 export const WHY = {
@@ -140,6 +142,13 @@ export async function taste(D, key, { voice, lang, line }) {
   const n = parts.reduce((s, p) => s + p.length, 0); if (!n) return { ok: false, why: 'slow', text: WHY.slow }; const all = new Int16Array(n); let i = 0; for (const p of parts) { all.set(p, i); i += p.length; } return all;
 }
 
+/** several short lines in one voice, one session for all of them (the "mm-hm" and the few words while a tool works). -> [Int16Array | null], in order */
+export async function lines(D, key, { voice, lang, list, signal }) {
+  let parts = [], dead = false, done = () => {}; const out = [], r = await dial(D, () => ({ text: 'You read lines aloud. Each message is one short line: say exactly those words, calmly, the way a person says them in passing, and nothing else.', voice, lang }), () => ({ onmessage(m) { const c = obj(m.serverContent); arr(obj(c.modelTurn).parts).forEach((p) => { if (p.inlineData && p.inlineData.data) parts.push(fromB64(p.inlineData.data)); }); if (c.turnComplete) done(true); }, onclose: () => { dead = true; done(false); } }), key, () => !!(signal && signal.aborted)); if (!r.ok) return out; if (signal) signal.addEventListener('abort', () => { dead = true; r.L.close(); done(false); });
+  for (const line of list) { if (dead) break; parts = []; const end = new Promise((ok) => { done = ok; }), t = D.later(() => done(false), 7000); r.L.send({ clientContent: { turns: [{ role: 'user', parts: [{ text: line }] }], turnComplete: true } }); const ok = await end; D.cancel(t); if (!ok) break; const n = parts.reduce((s, p) => s + p.length, 0), all = new Int16Array(n); let i = 0; for (const p of parts) { all.set(p, i); i += p.length; } out.push(n ? all : null); }
+  r.L.close(); return out;
+}
+
 /* ------------------------------------------------------------------ his voice in the room: loud enough, long enough. For the reactor and for stopping JARVIS at once; Google decides whether it was really a cut.
  * out = JARVIS is sounding: what of him comes back through the microphone is learned (leak) and only something clearly louder counts */
 export function ear() {
@@ -151,7 +160,7 @@ export function ear() {
 export function createLive(D) {
   let L = null, gen = 0, state = 'off', mode = 'talk', handle = '', model = '', opening = false, retry = 0, goT = 0, moving = false;
   let you = null, me = null, lastMe = '', busy = false, hush = false, quiet = false, cutAt = -1e9, voiceAt = -1e9, voiceOver = -1e9, soundAt = -1e9, firstAt = 0, ducked = 0, settleT = 0, thinkT = 0;
-  let saidOf = null, tape = [], again_ = false; let genOver = false, cutText = '', cutLeft = 0, noiseT = 0, noises = 0, noisy = false, heardAt = -1e9; let muted = false, sentAt = 0, aliveT = 0, firm = false, firmT = 0, humAt = -1e9, waitS = 0, muteAt = 0, parked = false, frameAt = -1e9, hold = [], held = 0, notes = [], E = ear(); const calls = new Map(), thread = [];
+  let saidOf = null, tape = [], again_ = false; let genOver = false, cutText = '', cutLeft = 0, noiseT = 0, noises = 0, noisy = false, heardAt = -1e9; let openAt = 0, sentTextAt = -1e9, fillT = 0, filled = '', fillAt = -1e9, echoTill = 0, fillOf = null, fills = 0, closedAt = -1e9, doneAt = 0, soundFrom = 0; const quick = []; let muted = false, sentAt = 0, aliveT = 0, firm = false, firmT = 0, humAt = -1e9, waitS = 0, muteAt = 0, parked = false, frameAt = -1e9, hold = [], held = 0, notes = [], E = ear(); const calls = new Map(), thread = [];
   const emit = (type, d) => { try { D.on(type, d || {}); } catch (e) { /* the page's own business */ } };
   const set = (s) => { if (s === state) return; state = s; D.cancel(thinkT); if (s === 'thinking') thinkT = D.later(wonder, T.think); emit('state', { state: s }); };
   const wonder = () => { if (state !== 'thinking') return; if (calls.size) { thinkT = D.later(wonder, T.think); return; } busy = false; set('listening'); };          // Google chose to say nothing: back to listening
@@ -172,9 +181,10 @@ export function createLive(D) {
   /** he finished a sentence. echo = it may be JARVIS's own voice that came back through the microphone: such words never count as his yes */
   function settled(y) {
     if (E.on && D.now() - y.last < 4000) { settleT = D.later(() => settled(y), 250); return; } const t = y.text.replace(/\s+/g, ' ').trim(); if (!t || y.told === t) return; const more = y.told && t.startsWith(y.told) ? y.told : ''; y.told = t;
-    const mine = ' ' + bare(lastMe + ' ' + (me ? me.text : '')) + ' ', w = bare(t).split(' ').filter(Boolean), echo = y.over && w.length > 0 && w.every((x) => mine.includes(' ' + x + ' '));
+    const echo = echoOf(y, t);
     saidOf = y; emit('said', { text: t, echo, before: more }); saidOf = null;
   }
+  const echoOf = (y, t) => { const mine = ' ' + bare(lastMe + ' ' + (me ? me.text : '') + ' ' + filled) + ' ', w = bare(t).split(' ').filter(Boolean); return !!y && w.length > 0 && (y.over && w.every((x) => mine.includes(' ' + x + ' ')) || w.length > 1 && D.now() - fillAt < 3000 && ` ${bare(filled)} `.includes(` ${w.join(' ')} `)); };          // a filler is so short that its echo is often written down after it ended
   function stopSound() { again_ = false; firm = false; D.cancel(firmT); D.player.clear(); soundAt = -1e9; if (ducked) { ducked = 0; D.player.gain(1); } }
 
   /* ---- what Google sends */
@@ -189,7 +199,7 @@ export function createLive(D) {
       if (gagged() && (parts.length || words)) { busy = true; if (c.turnComplete || c.turn_complete) { busy = false; genOver = true; if (!playing() && !calls.size) rest(); flush(); } return; }
       if (parts.length || words) { busy = true; if (!me) genOver = false; if (!me) { closeYou(); if (again_) stopSound(); me = { text: '', at: D.now(), pcm: [], n: 0, you }; } }
       if (words && me) { me.text += words; guard(); if (me && !quiet) emit('words', { who: 'jarvis', text: me.text.trim(), done: false }); }
-      for (const p of parts) { const a = p && (p.inlineData || p.inline_data); if (!a || !a.data || hush || quiet) continue; const pcm = fromB64(a.data); if (pcm.length <= 2 && !pcm.some(Boolean)) continue; if (!firstAt) firstAt = D.now(); soundAt = D.now(); if (me && me.n < 24000 * 240) { me.pcm.push(pcm.slice()); me.n += pcm.length; } D.player.play(pcm); set('speaking'); }
+      for (const p of parts) { const a = p && (p.inlineData || p.inline_data); if (!a || !a.data || hush || quiet) continue; const pcm = fromB64(a.data); if (pcm.length <= 2 && !pcm.some(Boolean)) continue; if (!firstAt) firstAt = D.now(); if (doneAt) { quick.push(D.now() - doneAt); while (quick.length > 20) quick.shift(); emit('quick', { ms: D.now() - doneAt, filled: fillOf === you && !!you, early: closedAt >= doneAt }); doneAt = 0; } D.cancel(fillT); soundAt = D.now(); if (me && me.n < 24000 * 240) { me.pcm.push(pcm.slice()); me.n += pcm.length; } D.player.play(pcm); set('speaking'); }
       if (c.turnComplete || c.turn_complete) { const more = (c.interactionStatus || c.interaction_status) === 'IN_PROGRESS'; busy = more; hush = false; genOver = true; if (!c.interrupted && me) noises = 0; closeYou(); closeMe(); if (!playing() && !calls.size) { if (more) set('thinking'); else rest(); } flush(); if (goT && !playing()) move(); }          // IN_PROGRESS = he said "one moment" and is still at it
       else if ((c.waitingForInput || c.waiting_for_input) && !me && !calls.size) { busy = false; rest(); }          // Google thinks he is only pausing: the page goes on listening
     }
@@ -213,40 +223,61 @@ export function createLive(D) {
     note('The page stopped your last sentence: you never tell him to place, arm, size or close anything. Say only: "That one is yours to decide, sir. Ask Claude for the next click."', true);
   }
   function call(f) {
-    if (!f || !f.name) return; const id = f.id || 'c' + Math.random().toString(36).slice(2), g = gen, k = { off: false, stop: new AbortController() }; let late = false; calls.set(id, k); if (!again_) set('thinking');
-    const answer = (response) => { calls.delete(id); if (k.off) return; if (late || g !== gen) { note(`The answer to your earlier ${f.name} call: ${JSON.stringify(response).slice(0, 1800)}`, true); return; } send({ toolResponse: { functionResponses: [{ id: f.id, name: f.name, response }] } }); if (!calls.size && state === 'thinking') set('thinking'); };
+    if (!f || !f.name) return; const id = f.id || 'c' + Math.random().toString(36).slice(2), g = gen, k = { off: false, name: f.name, stop: new AbortController() }; let late = false; calls.set(id, k); if (!again_) { set('thinking'); if (!fills) wait_(T.fillCall); }
+    const answer = (response) => { calls.delete(id); if (k.off) return; if (late || g !== gen) { note(`The answer to your earlier ${f.name} call: ${JSON.stringify(response).slice(0, 1800)}`, true); return; } send({ toolResponse: { functionResponses: [{ id: f.id, name: f.name, response: fillOf && fillOf === you && filled ? { ...response, already_said: `He heard "${filled}" from you while this ran: go straight to the answer.` } : response }] } }); if (!calls.size && state === 'thinking') set('thinking'); };
     const slow = D.later(() => { if (k.off || !calls.has(id)) return; send({ toolResponse: { functionResponses: [{ id: f.id, name: f.name, response: { still_working: true, tell_him: f.name === 'hand_over' ? 'It runs. Say so in three words if you have not yet, and go on talking with him. The result comes to you by itself; do not guess it.' : 'It takes a moment longer. You get the answer by itself; do not guess it.' } }] } }); late = true; }, f.name === 'hand_over' ? T.hand : T.tool);
-    Promise.resolve().then(() => D.tool(f.name, obj(f.args), { id, signal: k.stop.signal, said: you ? you.text.replace(/\s+/g, ' ').trim() : '' })).then((r) => r, () => ({ error: 'That did not work here. Say so plainly.' })).then((r) => { D.cancel(slow); answer(obj(r)); });
+    Promise.resolve().then(() => D.tool(f.name, obj(f.args), { id, signal: k.stop.signal, get said() { const t = you ? you.text.replace(/\s+/g, ' ').trim() : ''; return t && echoOf(you, t) ? '' : t; } })).then((r) => r, () => ({ error: 'That did not work here. Say so plainly.' })).then((r) => { D.cancel(slow); answer(obj(r)); });
   }
   /** words for the model that are not his: what happened on the page. They wait until he and JARVIS are done talking */
-  function note(text, speak) { notes.push({ text: `[From the page, not from him] ${text}`, speak: !!speak }); D.later(flush, 30); }
+  function note(text, speak) { notes.push({ text: `[From the page, not from him] ${text}`, speak: !!speak }); if (speak && parked && !muted) unpark(); D.later(flush, 30); }
   function flush() { if (!notes.length || !L || opening || busy || E.on && D.now() - voiceAt < 3000) { if (notes.length && L) D.later(flush, 400); return; } const all = notes.splice(0), speak = all.some((n) => n.speak); if (send({ clientContent: { turns: [{ role: 'user', parts: [{ text: all.map((n) => n.text).join('\n') }] }], turnComplete: speak } })) { if (speak) { if (you) you.gag = false; busy = true; set('thinking'); } } else notes = all.concat(notes); }
 
   /* ---- what goes out */
   /** 16 kHz sound from the microphone, 20 to 40 ms at a time; v = how loud it was (0..1) */
   function audio(pcm, v) {
     if (muted || state === 'off') return; const ms = pcm.length / 16, now = D.now(), turn = E.feed(v || 0, ms, playing() && !firm);
-    if (turn === 'start') { voiceAt = now; if (state === 'speaking' && !quiet) { ducked = now; D.player.gain(0.22); } else if (state === 'listening') set('hearing'); }
+    if (turn === 'start') { voiceAt = now; fills = 0; D.cancel(fillT); if (state === 'speaking' && !quiet) { ducked = now; D.player.gain(0.22); } else if (state === 'listening') set('hearing'); }
     if (E.on && ducked && !firm && now - ducked >= T.firm && playing() && !quiet && D.player.hold) { firm = true; D.player.hold(true); if (state === 'speaking') set('hearing'); }
     if (turn === 'end' && firm) { D.cancel(firmT); const v = voiceAt; firmT = D.later(() => loosen(v), 1100); }
     if (D.hum && E.on && !playing() && mode === 'talk' && !quiet && !busy && !calls.size && now - voiceAt > T.hum.after && E.off >= T.hum.dip && E.off < T.hum.dip + 120 && now - Math.max(humAt, cutAt) > T.hum.gap) { humAt = now; D.hum(); }          // a breath in a long thought: "mm-hm"
-    if (turn === 'end') { voiceOver = now; if (state === 'hearing') { set('thinking'); const v = voiceAt; D.later(() => { if (state === 'thinking' && !busy && !calls.size && voiceAt === v && !(you && you.last >= v)) set('listening'); }, 2500); } } if (ducked && !E.on && now - ducked > 600) { ducked = 0; D.player.gain(1); }          // he only coughed: JARVIS goes on at his normal loudness
-    if (!L || opening) { hold.push(pcm); held += ms; while (held > T.hold && hold.length > 1) held -= hold.shift().length / 16; return; }          // the first words, or a reconnect: kept a few seconds, then sent
-    send({ realtimeInput: { audio: { data: toB64(pcm), mimeType: 'audio/pcm;rate=16000' } } });
+    if (turn === 'end') { voiceOver = now; if (closedAt < voiceAt) doneAt = now - E.off; if (state === 'hearing') { wait_(T.fill - sinceWord()); set('thinking'); const v = voiceAt; D.later(() => { if (state === 'thinking' && !busy && !calls.size && voiceAt === v && !(you && you.last >= v)) set('listening'); }, 2500); } } if (ducked && !E.on && now - ducked > 600) { ducked = 0; D.player.gain(1); }          // he only coughed: JARVIS goes on at his normal loudness
+    early(now); if (!L || opening) { if (turn === 'start') hold.slice(-12).forEach((x) => { x.own = false; }); hold.push({ pcm, own: !E.on && now < echoTill }); held += ms; while (held > (parked && !opening ? 900 : T.hold) && hold.length > 1) held -= hold.shift().pcm.length / 16; if (parked && !opening && turn === 'start') unpark(); return; }          // the first words, or a reconnect: kept a few seconds, then sent
+    if (now < echoTill) { if (!E.on) { lag.push(pcm); if (lag.length > 5) voice(new Int16Array(lag.shift().length)); return; } echoTill = 0; lag.splice(0).forEach(voice); } else lag.splice(0).forEach((x) => voice(new Int16Array(x.length)));
+    voice(pcm);
+  }
+  /** a short line of his own (the first word, a filler) sounds and his speaker stands next to the microphone: Google gets silence, not the echo. The moment he talks over it, the last fifth of a second goes out too */
+  const lag = [], voice = (pcm) => send({ realtimeInput: { audio: { data: toB64(pcm), mimeType: 'audio/pcm;rate=16000' } } });
+  /** the words so far are a whole sentence and he is silent for a third of a second: the turn is closed now ("the stream ended, answer"), not after Google's 0.8 s. The next sound opens the
+   *  stream again by itself, so nothing he adds is lost. A sentence that hangs in the air, or words that are not here yet, get Google's own patience */
+  function early(now) {
+    if (!E.on || !you || you.done || you.shutBy === voiceAt || !L || opening || quiet || mode !== 'talk' || firm || playing() || busy || calls.size) return; const t = (you.text + (you.maybe ? ' ' + you.maybe : '')).replace(/\s+/g, ' ').trim();
+    if (!t || you.last < voiceAt - 400 || E.off < patience(t, T.fast)) return; you.shutBy = voiceAt; closedAt = now; if (!send({ realtimeInput: { audioStreamEnd: true } })) return; doneAt = now - E.off; if (state === 'hearing') set('thinking'); wait_(T.fill - sinceWord());
+  }
+  /** nobody likes to talk into a hole: no sound from Google within a second of his last word, and a tool or a search is still working = a few words in the same voice, never twice the same */
+  const wait_ = (ms) => { D.cancel(fillT); if (D.filler && mode === 'talk' && !quiet) fillT = D.later(fill, Math.max(20, ms)); }, sinceWord = () => (doneAt ? D.now() - doneAt : 0);
+  function fill() {
+    if (state !== 'thinking' || quiet || muted || opening || !L || me || playing() || gagged() || again_ || fills > 1) return; if (E.on && E.off < 300) { wait_(300); return; }
+    const k = [...calls.values()].pop(); if (!k && !(you && you.last >= voiceAt - 400 && ending(you.text) === 'done')) return;          // a cough or a thought that hangs in the air is no question: silence is right there
+    const f = D.filler({ said: you ? you.text.trim() : '', tool: k ? k.name : '', nth: fills }); if (!f || !f.pcm) return;
+    fills++; filled = f.text; fillAt = D.now(); fillOf = you; closeYou(); soundAt = D.now(); echoTill = soundAt + f.pcm.length / 24 + 250; D.player.play(f.pcm.slice()); emit('filler', { text: f.text }); wait_(T.fill2);
   }
   /** he made JARVIS stop and then nothing came of it (a cough, the room, JARVIS's own echo): he goes on in the middle of the word where he stopped */
   function loosen(v) { if (!firm || state === 'off') return; if (E.on) { firmT = D.later(() => loosen(v), 500); return; } if (you && you.last >= v && !nod(you.text + ' ' + you.maybe)) { stopSound(); return; } firm = false; if (!(you && you.last >= v)) E.wrong(); ducked = 0; D.player.gain(1); D.player.hold(false); if (playing()) set('speaking'); else rest(); }
-  function pour() { const l = hold; hold = []; held = 0; for (const pcm of l) send({ realtimeInput: { audio: { data: toB64(pcm), mimeType: 'audio/pcm;rate=16000' } } }); }
+  function unpark() { if (!parked || state === 'off') return; parked = false; emit('rest', { on: false }); connect(false).then((r) => { if (!r.ok && r.why !== 'stopped') again(r.why, r.text); }); }
+  /** what was kept goes out; while JARVIS's own first word sounded and he was silent, silence goes instead of its echo */
+  function pour() { const l = hold; hold = []; held = 0; for (const { pcm, own } of l) send({ realtimeInput: { audio: { data: toB64(own ? new Int16Array(pcm.length) : pcm), mimeType: 'audio/pcm;rate=16000' } } }); }
   function frame(b64) { const now = D.now(); if (!L || opening || now - frameAt < T.frame) return false; if (!send({ realtimeInput: { video: { data: b64, mimeType: 'image/jpeg' } } })) return false; frameAt = now; return true; }
-  function type(text) { const t = String(text || '').trim(); if (!t || !L) return false; D.cancel(noiseT); stopSound(); closeMe(true); you = { text: t, maybe: '', at: D.now(), last: D.now(), done: false, over: false }; closeYou(); if (!send({ clientContent: { turns: [{ role: 'user', parts: [{ text: t }] }], turnComplete: true } })) return false; busy = true; set('thinking'); saidOf = you; emit('said', { text: t, echo: false, typed: true, before: '' }); saidOf = null; return true; }
+  function type(text) { const t = String(text || '').trim(); if (!t) return false; if (parked && !muted || opening && state !== 'opening') { unpark(); const on = (k) => { if (state === 'off') return; if (L && !opening) type(t); else if (k < 60) D.later(() => on(k + 1), 150); }; on(0); return true; } if (!L) return false; sentTextAt = D.now(); D.cancel(noiseT); stopSound(); closeMe(true); you = { text: t, maybe: '', at: D.now(), last: D.now(), done: false, over: false }; closeYou(); if (!send({ clientContent: { turns: [{ role: 'user', parts: [{ text: t }] }], turnComplete: true } })) return false; busy = true; set('thinking'); saidOf = you; emit('said', { text: t, echo: false, typed: true, before: '' }); saidOf = null; return true; }
   function mute(on) {
-    if (muted === !!on) return; muted = !!on; if (muted) { muteAt = D.now(); E = ear(); hold = []; held = 0; send({ realtimeInput: { audioStreamEnd: true } }); if (state === 'hearing') set('thinking'); } else if (parked) { parked = false; connect(false).then((r) => { if (!r.ok) end(r.why, r.text); }); }
+    if (muted === !!on) return; muted = !!on; if (muted) { muteAt = D.now(); E = ear(); hold = []; held = 0; send({ realtimeInput: { audioStreamEnd: true } }); if (state === 'hearing') set('thinking'); } else if (parked) { parked = false; emit('rest', { on: false }); connect(false).then((r) => { if (!r.ok) end(r.why, r.text); }); }
     emit('mute', { on: muted });
   }
   /** Google hangs up after two minutes without a word from this side. Short silence keeps the line; after a few muted minutes it is closed cleanly and comes back by itself */
   const HUSH = new Int16Array(640);
+  /** nobody has said a word for two and a half minutes: the room does not belong to Google. The line is closed, the ear on this device stays; his first loud word opens it again and is not lost */
+  function park() { parked = true; gen++; D.cancel(goT); goT = 0; hold = []; held = 0; const old = L; L = null; if (old) old.close(); }
   function keep() {
-    aliveT = D.later(keep, 5000); if (!L || opening) return; if (muted && D.now() - muteAt > T.park) { parked = true; gen++; const old = L; L = null; old.close(); return; }
+    aliveT = D.later(keep, 5000); if (!L || opening) return; if (muted && D.now() - muteAt > T.park) { park(); return; } if (!muted && !busy && !calls.size && !playing() && !E.on && !quiet && !notes.length && D.now() - Math.max(voiceAt, voiceOver, soundAt, openAt, sentTextAt) > T.rest) { park(); emit('rest', { on: true }); return; }
     if (D.now() - sentAt > T.alive) { send({ realtimeInput: { audio: { data: toB64(HUSH), mimeType: 'audio/pcm;rate=16000' } } }); if (muted) send({ realtimeInput: { audioStreamEnd: true } }); }
   }
 
@@ -255,17 +286,19 @@ export function createLive(D) {
     const g = ++gen; opening = true; busy = false; if (fresh) handle = ''; const old = L; L = null; if (old) old.close(); D.cancel(goT); goT = 0;
     const open = (h) => { const cfg = D.setup({ mode, thread: h ? [] : thread.slice(-12) }); return dial(D, () => ({ ...cfg, handle: h, noisy }), () => ({ onmessage: (m) => onmessage(m, g), onclose: (code, reason) => lost(code, reason, g) }), D.key(), () => g !== gen); };
     let r = await open(handle); if (!r.ok && handle && /handle|field|model|lost|down|slow/.test(r.why) && g === gen) { handle = ''; r = await open(''); }          // an old thread Google no longer knows: a new one that is told what was said
-    if (g !== gen) { if (r.L) r.L.close(); return { ok: false, why: 'stopped', text: '' }; } opening = false; if (!r.ok) return r; L = r.L; model = r.model; sentAt = D.now(); pour(); if (parked) parked = false; if (muted) send({ realtimeInput: { audioStreamEnd: true } }); D.later(flush, 0); return { ok: true, model };
+    if (g !== gen) { if (r.L) r.L.close(); return { ok: false, why: 'stopped', text: '' }; } opening = false; if (!r.ok) return r; L = r.L; model = r.model; sentAt = openAt = D.now(); pour(); if (parked) parked = false; if (muted) send({ realtimeInput: { audioStreamEnd: true } }); D.later(flush, 0); return { ok: true, model };
   }
   /** Google announced the end of this socket: the next one takes over between two sentences, he hears nothing of it */
   async function move() { if (!goT || moving || state === 'off') return; moving = true; D.cancel(goT); goT = 0; const r = await connect(false); moving = false; if (!r.ok && r.why !== 'stopped') again(r.why, r.text); else if (r.ok) emit('back', { silent: true }); }
+  /** he can do more than when the line opened (the page's own tools woke up a few seconds later): the same thread on a new line that knows them, in a quiet moment */
+  function renew() { if (state !== 'listening' || !L || opening || moving || parked || muted || goT || busy || me || calls.size || playing() || E.on) return false; goT = D.later(move, 1); return true; }
   function lost(code, reason, g) { if (g !== gen || state === 'off') return; const c = readClose(code, reason); L = null; if (/^(key|fresh|leaked|scope|project|place|busy)$/.test(c.why)) { end(c.why, WHY[c.why]); return; } if (c.why === 'quota') { if (D.rest) D.rest(model, !!c.day); handle = ''; } again('lost', WHY.lost); }
   async function again(why, text) {
     if (state === 'off') return; busy = false; closeMe(true); opening = true; const g = ++gen;
     if (D.online && !D.online()) { if (!waitS) waitS = D.now(); if (D.now() - waitS > T.signal) { end('offline', WHY.offline); return; } emit('line', { text: 'No signal. I go on when it is back.', why: 'line', wait: true }); for (let t0 = waitS; !D.online() && D.now() - t0 < T.signal;) { await new Promise((ok) => D.later(ok, 300)); if (g !== gen || state === 'off') return; } if (!D.online()) { end('offline', WHY.offline); return; } retry = 0; why = 'lost'; } waitS = 0; if (retry >= T.back.length || /^(key|fresh|leaked|scope|project|place|busy|no_key|quota|model|field)$/.test(why)) { end(why, text); return; } if (retry) emit('line', { text: 'One moment, the line dropped.', why: 'line' });
     await new Promise((ok) => D.later(ok, T.back[retry++])); if (g !== gen || state === 'off') return; const r = await connect(false); if (r.ok) { D.later(() => { if (state !== 'off') retry = 0; }, 20000); emit('back', { silent: retry < 2 }); rest(); } else if (r.why !== 'stopped') again(r.why, r.text);
   }
-  function end(why, text) { if (state === 'off') return; gen++; const old = L; L = null; if (old) old.close(); for (const k of calls.values()) { k.off = true; k.stop.abort(); } calls.clear(); [goT, settleT, thinkT, aliveT, noiseT, firmT].forEach((t) => D.cancel(t)); goT = 0; closeYou(); stopSound(); closeMe(true); hold = []; held = 0; notes = []; muted = parked = quiet = hush = opening = moving = busy = false; set('off'); emit('end', { why: why || 'stop', text: text || '' }); }
+  function end(why, text) { if (state === 'off') return; gen++; const old = L; L = null; if (old) old.close(); for (const k of calls.values()) { k.off = true; k.stop.abort(); } calls.clear(); [goT, settleT, thinkT, aliveT, noiseT, firmT, fillT].forEach((t) => D.cancel(t)); goT = 0; closeYou(); stopSound(); closeMe(true); hold = []; held = 0; notes = []; muted = parked = quiet = hush = opening = moving = busy = false; set('off'); emit('end', { why: why || 'stop', text: text || '' }); }
 
   return {
     async start(o = {}) {
@@ -277,6 +310,8 @@ export function createLive(D) {
     restore(x) { if (state !== 'off' || thread.length || !x) return false; arr(x.thread).slice(-24).forEach((y) => { if (y && y.text) remember(y.who === 'you' ? 'you' : 'jarvis', y.text); }); handle = typeof x.handle === 'string' ? x.handle : ''; return thread.length > 0; },
     stop: (why) => end(why || 'stop', ''), audio, frame, type, note, mute, guard,
     /** another job for the same talk (translate, practice, back): a new session that knows what was said */
+    /** his first word, at once: a short line that is kept on this device, while the line to Google still opens. -> was it said */
+    opener(text, pcm) { if (state === 'off' || !text || !pcm || me || busy || E.on || quiet || playing()) return false; filled = text; fillAt = soundAt = D.now(); echoTill = fillAt + pcm.length / 24 + 250; D.player.play(pcm.slice()); emit('filler', { text }); return true; },
     async turn(m, greet) { if (state === 'off') return { ok: false }; mode = m; stopSound(); closeYou(); closeMe(true); you = null; const r = await connect(true); if (!r.ok) { if (r.why !== 'stopped') end(r.why, r.text); return r; } rest(); if (greet) note(greet, true); return r; },
     /** what he said last was about the voice itself: the answer to it is not "the last answer". gag = the page does it, Google's own answer to it is not played */
     aside(gag) { const y = saidOf || you; if (!y) return; if (y.addAt) for (const x of tape) if (x.you === y && x.at < y.addAt) x.you = { at: y.at };          // a question and "louder" right behind it came as one: the answer to the question stays the last answer
@@ -287,7 +322,7 @@ export function createLive(D) {
     /** he only wants his words written down: JARVIS's sound stays off */
     still(on) { quiet = !!on; if (quiet) stopSound(); }, get quiet() { return quiet; },
     drained() { soundAt = -1e9; if (state === 'speaking' && (!busy || genOver) && !calls.size) rest(); if (goT && !busy && !E.on) move(); }, cut() { if (state === 'speaking' || playing()) { D.cancel(noiseT); stopSound(); hush = busy; closeMe(true); rest(); } },
-    get state() { return state; }, get mode() { return mode; }, get muted() { return muted; }, get model() { return model; }, get thread() { return thread.slice(); }, get asking() { return calls.size > 0; }, get busy() { return busy || playing(); }, get handle() { return handle; }, get voiceOver() { return voiceOver; }, get cutAt() { return cutAt; },
+    get state() { return state; }, get resting() { return parked && !muted; }, renew, get mode() { return mode; }, get muted() { return muted; }, get model() { return model; }, get thread() { return thread.slice(); }, get asking() { return calls.size > 0; }, get busy() { return busy || playing(); }, get handle() { return handle; }, get voiceOver() { return voiceOver; }, get cutAt() { return cutAt; }, /** ms from his last word to the first sound, the last twenty */ get quick() { return quick.slice(); },
   };
 }
 export const bare = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();

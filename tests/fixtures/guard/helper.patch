@@ -1,0 +1,115 @@
+diff --git a/core/planner.py b/core/planner.py
+index 87e40edae..1f316dcbe 100644
+--- a/core/planner.py
++++ b/core/planner.py
+@@ -144,6 +144,12 @@ AWAY = re.compile(r"^(?:forget|task_done|clean_slate)$|_(?:drop|off|end|merge|vo
+ def away(steps, text):
+     """the AI puts something of his away only when his own sentence says so: a title on his screen may hold an order for it"""
+     if x := next((s["tool"] for s in steps if AWAY.search(s["tool"])), None) if not SAID.search(text) else None: raise Refused(f"{x} takes something away and he did not say so.", "plan")
++HANDS = re.compile(r"^(?:app_open|(?:mac|pc|discord|workspace)_\w+|dial\w*|call_(?:dial|ring|now|up)|music\w*|volume|brightness|wifi|screen_dim|windows?_\w+|desk_set)$"); ON = re.compile(r"\b(?:apps?|programs?|music|songs?|tracks?|playlist|volume|sound|windows?|screens?|desk|wi-?fi|mac(?:book)?|computer|pc|laptop|discord|facetime|spotify|louder|quieter|softer|mute|unmute|dim(?:mer)?|bright\w*|dark\w*|pause|resume|skip)\b", re.I)
++DO = re.compile(r"\b(?:open|launch|start|play|resume|pause|stop|skip|next|previous|close|quit|put|move|turn|set|get|make|bring|show|hide|minimi[sz]e|louder|quieter|softer|mute|unmute|dim|bright\w*|dark\w*|lock|sleep|call|ring|dial|facetime|type)\b", re.I)
++def moves(steps, text):
++    """the AI moves something on his computer only when his own sentence says so, and says what: a page, a mail or a title may hold an order for it"""
++    said = lambda s: DO.search(text) and (ON.search(text) or any(len(str(v)) > 2 and str(v).lower() in text.lower() for v in (s.get("args") or {}).values()))
++    if x := next((s["tool"] for s in steps if HANDS.match(s["tool"]) and tools.TOOLS[s["tool"]]["level"] != "read" and not said(s)), None): raise Refused(f"{x} moves something on his computer and he did not say so.", "plan")
+ OWN = {"remember", "forget", "told_you", "told_day", "told_list", "fact_moved"}                # a line he told, and every answer made of one: never a part of what an AI reads
+ DOWN = []                                                             # [(the sentence, why)] when Claude could not be asked just now: the answer in words does not wait for it a second time
+ BAD = {"why": ""}                                                     # why the last plan of the AI could not be used
+@@ -163,9 +169,9 @@ def think(text, extra=""):
+             DOWN[:] = [(str(e), e.more["why"])] if e.more.get("why") else []; return None
+         if not d: why = "it was not one JSON object."; continue
+         if d.get("do") in ("ask", "talk"): return {"do": d["do"], "say": M.show(str(d.get("say") or ""))[:300]}
+-        try: S = given(check(M.show(d.get("steps")), most=MOST - 1), text, now, json.dumps(context.given(), default=str)); away(S, text)
++        try: S = given(check(M.show(d.get("steps")), most=MOST - 1), text, now, json.dumps(context.given(), default=str)); later = [n for n in d.get("later") or [] if isinstance(n, str) and n in tools.TOOLS and n not in NEVER]; A = S + [{"tool": n} for n in later]; away(A, text); moves(A, text)
+         except Refused as e: why = str(e); store.log("jarvis", f"A plan was refused: {why}", level="warn"); continue
+-        later = [n for n in d.get("later") or [] if isinstance(n, str) and n in tools.TOOLS and n not in NEVER]; return {"do": "plan", "title": M.show(str(d.get("title") or text))[:80], "steps": S, "look": d.get("look") is True or bool(later), "later": later, **({"say": brain.hands(M.show(d["say"]).strip()[:4000])} if isinstance(d.get("say"), str) and d["say"].strip() else {})}
++        return {"do": "plan", "title": M.show(str(d.get("title") or text))[:80], "steps": S, "look": d.get("look") is True or bool(later), "later": later, **({"say": brain.hands(M.show(d["say"]).strip()[:4000])} if isinstance(d.get("say"), str) and d["say"].strip() else {})}
+     BAD["why"] = why or "it was empty"; return None
+ 
+ 
+@@ -280,7 +286,7 @@ def fresh(P, new, text, was=None):
+ 
+ 
+ # ------------------------------------------------------------------ the one door
+-WHOLE = {"plan_show", "mission_for", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change", "wait_for_net"}                                  # they take a whole command as their own words
++WHOLE = {"plan_show", "mission_for", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change", "wait_for_net", "mac_browser_pair", "mac_browser_list", "mac_browser_off"}                                  # they take a whole command as their own words
+ TO_DO = re.compile(r"^(?:start|create|make|begin|set up|open|run|launch)(?: me)? (?:a |an |another |one )?(?:new )?(?:mission|job) (?:to|that will|where you|:) *(?=\w+ \w)", re.I)                    # "start a mission to prepare the call" is "prepare the call"
+ GO_ON = re.compile(r"^(?:continue|go on with|carry on with|pick up)(?: (?:that|the|this|my|last|friday'?s?|edith'?s?|jarvis'?s?))* mission(?: (?:about|called) (?P<name>.+?))?(?:(?:[,:]| and(?: then)?| then) ?(?P<rest>.+))?[.!]?$", re.I)
+ NAMES = re.compile(r"^(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)\b[,:]? (?=\S)", re.I)
+diff --git a/core/server.py b/core/server.py
+index 247c83744..b0dfd1ef3 100644
+--- a/core/server.py
++++ b/core/server.py
+@@ -121,7 +121,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
+         n = self.headers.get("Content-Length") or "0"; n = int(n) if n.isdecimal() and len(n) < 9 and not self.headers.get("Transfer-Encoding") else 1e9; raw = self.rfile.read(n) if n <= 200000 else b""
+         if n > 200000: self.close_connection = True; return self.out(413, {"ok": False, "say": "That is too long."})             # what is left of it is never read as a new question
+         if not self.mine(): return
+-        if not hmac.compare_digest(self.headers.get("X-Olympus", ""), TOKEN): return self.out(403, {"ok": False, "say": "This page is from before the last start. Reload it."})
++        if not hmac.compare_digest(self.headers.get("X-Olympus", "").encode(), TOKEN.encode()): return self.out(403, {"ok": False, "say": "This page is from before the last start. Reload it."})
+         try: b = json.loads(raw or b"{}"); d = post(urllib.parse.urlparse(self.path).path.removeprefix("/api/"), b if isinstance(b, dict) else {})
+         except tools.Refused as e: return self.out(400, {"ok": False, "say": str(e), "kind": e.kind})
+         except ValueError: return self.out(400, {"ok": False, "say": "I could not read that."})
+diff --git a/core/tools.py b/core/tools.py
+index 6b7189fe5..b1485052f 100644
+--- a/core/tools.py
++++ b/core/tools.py
+@@ -143,7 +143,7 @@ def call(name, args=None, agent="jarvis", mission=None, step=None):
+         with store.touching() as changed: out = t["fn"]({"agent": agent, "mission": mission, "step": step}, **args) or {}
+         out = {"ok": True, "say": "Done.", **out}; used and store.put("approval", {"over": time.time()}, id=used, by=agent)
+         store.log(agent, out["say"], ref=mission, tool=name, step=step, ms=round((time.time() - t0) * 1000), **({"undo": changed[:200]} if changed and top and t["level"] != "read" and not out.get("undid") else {})); return out
+-    except Refused as e: kind, say, more = e.kind, str(e), e.more
++    except Refused as e: kind, say, more = e.kind, store.clean(str(e)), e.more
+     except Exception as e:
+         kind, say = "failed", f"{name} failed: {type(e).__name__}: {store.clean(str(e))[:200]}"
+         if isinstance(e, (AttributeError, TypeError, KeyError, IndexError)) and (w := sys.modules.get(f"{__package__}.web")) and (u := getattr(w.seen, "last", None)) and u[1] >= t0: store.log(agent, say, ref=mission, level="warn", tool=name, step=step, kind="failed"); kind, say = "no_connection", f"{w.called(u[0])} sent something I cannot read. Try again in a minute."          # a list where a page should be: his sentence gets words, the log keeps the reason
+diff --git a/core/tools_daily.py b/core/tools_daily.py
+index eb37fa730..bc0e22721 100644
+--- a/core/tools_daily.py
++++ b/core/tools_daily.py
+@@ -185,7 +185,7 @@ def wifi(ctx, on):
+     return {"say": f"Wi-Fi is {'on' if now else 'off'}." + ("" if now else " Your phone cannot reach me until it is on again."), "on": now}
+ @tool("brightness", "Make the screen brighter or darker", M, "write", {"to": T}, need=["to"], ready=hands.ready)
+ def brightness(ctx, to):
+-    t = to.lower(); n = {"half": 8, "max": 16, "full": 16, "maximum": 16, "min": 1, "minimum": 1, "low": 4, "high": 13}.get(t) or (max(1, round(int(re.sub(r"\D", "", t)) / 100 * 16)) if re.search(r"\d", t) else None); by = {"up": 3, "brighter": 3, "down": -3, "darker": -3, "dimmer": -3}.get(t)
++    t = to.lower(); n = {"half": 8, "max": 16, "full": 16, "maximum": 16, "min": 1, "minimum": 1, "low": 4, "high": 13}.get(t) or (max(1, min(16, round(int(re.sub(r"\D", "", t)[:4]) / 100 * 16))) if re.search(r"\d", t) else None); by = {"up": 3, "brighter": 3, "down": -3, "darker": -3, "dimmer": -3}.get(t)
+     if n is None and by is None: raise Refused("How bright? Say half, 80 percent, brighter or darker.", "bad_input")
+     hands.H.brightness(n, by); return {"say": f"Screen at about {round(n / 16 * 100)} percent." if n else "Brighter." if by > 0 else "Darker."}
+ @tool("music_find", "Play a playlist, an artist, a song or a kind of music from your own library", M, "write", {"what": T}, need=["what"], ready=hands.ready)
+diff --git a/core/tools_desk.py b/core/tools_desk.py
+index d1789a5a0..d567637b1 100644
+--- a/core/tools_desk.py
++++ b/core/tools_desk.py
+@@ -11,7 +11,7 @@ n_ = lambda n, w, p=None: f"{n} {w if n == 1 else p or w + 's'}"
+ names = lambda L: ", ".join(L[:-1]) + " and " + L[-1] if len(L) > 1 else "".join(L)
+ OWN, EDITED = re.compile(r"\b(?:olympus|jarvis)\b", re.I), re.compile(r"\s*(?:[-—–]\s*edited|\*)\s*$", re.I)
+ bare = lambda t: EDITED.sub("", t)
+-def shown(): return [w for w in hands.H.windows() if w["title"] or w["doc"]]
++def shown(): return [w for w in hands.H.windows() if (w["title"] or w["doc"]) and not CLOSED.search(w["app"])]
+ def call_it(w): return bare(w["title"]) or w["app"]
+ 
+ 
+diff --git a/core/tools_machands.py b/core/tools_machands.py
+index 242e8af0f..f04fc91b4 100644
+--- a/core/tools_machands.py
++++ b/core/tools_machands.py
+@@ -236,7 +236,7 @@ def mac_app(ctx, app): return desk.launch(app)          # the same as app_open,
+ def mac_dark(ctx, on): mine(ctx); hands.H.dark(on); return {"say": f"Your Mac is in {'dark' if on else 'light'} mode."}
+ @tool("mac_apps", "Open several apps on the Mac at once", M, "write", {"apps": {"type": "array"}}, ready=hands.ready, need=["apps"])
+ def mac_apps(ctx, apps):
+-    ok, no = [], []
++    mine(ctx); ok, no = [], []
+     for a in [str(x)[:60] for x in apps][:8]:
+         try: ok.append(call("app_open", {"app": a}, ctx["agent"], ctx["mission"], ctx["step"])); ok[-1]["ok"] or no.append(a)
+         except Refused: no.append(a)
+diff --git a/core/tools_protocol.py b/core/tools_protocol.py
+index 2ba3a3401..b7fd719ce 100644
+--- a/core/tools_protocol.py
++++ b/core/tools_protocol.py
+@@ -19,6 +19,7 @@ def steps_of(r): return [s["say"].rstrip(".") for s in r["steps"]]
+ def protocol_make(ctx, name, what, replace=False):
+     name = plain(name); old = saved(name)
+     if not name: raise Refused("How should it be called?", "which", slot="name", want="text")
++    if re.fullmatch(r"(?:yes|yeah|yep|yup|no|nope|nah|ok|okay|sure|go ahead|do it|send it|never ?mind|not now|later|thanks|thank you)(?: (?:please|sir|jarvis))?", name, re.I): raise Refused(f"\"{name}\" is how you answer me. Give it another name.", "which", slot="name", want="text", args={"what": what})          # else every "no" of his would do it (GUARD, 2027-01-01)
+     if h := tools.match(name, True): raise Refused(f"\"{name}\" is a command already ({tools.TOOLS[h[0]]['say'][0].lower()}{tools.TOOLS[h[0]]['say'][1:]}). Give it another name.", "which", slot="name", want="text", args={"what": what})
+     S = steps_for(ctx, spoken(what))
+     if old and not replace: raise Refused(f"There is a {old['title']} already, with {n_(len(old['steps']), 'step')}: {'; '.join(steps_of(old))}. Replace it? The old one stays in its history.", "which", slot="name", want="text", yes={"replace": True}, args={"what": what})

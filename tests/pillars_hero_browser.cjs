@@ -1,5 +1,5 @@
 // Browser part of tests/test_pillars_hero.py (Node Playwright). argv: <base url> <shots dir or ''>. Prints one JSON line.
-const { chromium } = require('playwright');
+const { chromium } = require('./_still.cjs');
 const [, , BASE, SHOTS] = process.argv;
 const out = {};
 (async () => {

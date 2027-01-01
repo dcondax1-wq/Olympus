@@ -326,11 +326,17 @@ def day_in(m):
     x = clock.at(m["text"]); return x.start.date() if x else None
 
 LISTS = ("list_put", "list_read", "list_cross", "list_off")
+IT_OFF = lambda b: re.fullmatch(r"(?:(?:take|cross|scratch|strike|get) (?:it|that|this|them|those) (?:back )?(?:off|out)(?: (?:of )?(?:my|the|that|your) (?:[\w']+ )?list)?|(?:remove|delete) (?:it|that|this|them|those) from (?:my|the|that|your) (?:[\w']+ )?list)", b, re.I)
 def next_(L, t):
     """a short sentence after a list, a task or a thing he told -> what tools_follow.do runs, or None. L = the talk, newest first"""
     if len(t) > 140: return None
     b = re.sub(r"^(?:(?:ok(?:ay)?|so|well|hmm|oh|now|actually|no|nah|wait|yeah|yes|and|also|then|please)[, ]+)+", "", t, flags=re.I).strip(" .?!"); low = b.lower(); first = L[0] if L else None; did = first and first["did"] or None; real = did["args"]["tool"] if did and did["tool"] == "change_last" and "tool" in did["args"] else did["tool"] if did else ""
     if did and real in LISTS:
+        b = re.sub(r"^(?:can|could|would|will) you (?:please )?|(?:,? (?:please|for me|now|thanks|thank you|too))+$", "", b, flags=re.I); b = re.sub(r"(?:(?: (?:off|from|on) (?:my|the|your|that) (?:[\w']+ )?list){1,2})( (?:off|from) (?:my|the|your|that) (?:[\w']+ )?list)$", r"\1", b, flags=re.I); low = b.lower()                                    # "can you take bread off my list please"
+        if IT_OFF(b):
+            x = (did["args"].get("args") or did["args"]).get("items") if real == "list_put" else ""; x = ", ".join(x) if isinstance(x, (list, tuple)) else x or ""; new = next(iter(sorted(store.find("list", limit=200), key=lambda r: -r["at"])), None)
+            if new and new["at"] > first["at"] + 1: x = next((i["text"] for i in reversed(new["items"]) if not i["done"]), "")                                                                  # put there by the page since that turn
+            return ("run", "list_off", {"item": x}) if x and not re.search(r",| and ", x) else ("tell", "Which one? Say, for example: take the milk off my list.")
         n = (did["args"].get("args") or did["args"]).get("list") or next((str(r["title"]) for r in sorted(store.find("list", limit=200), key=lambda r: -r["at"])), "shopping")
         if m := re.fullmatch(r"(?:(?:take|cross|strike|scratch|get|leave) (?:off )?(?P<a>.+?)(?: (?:off|out)(?: (?:it|there|that|the list|again))?)?|(?:remove|delete|drop|lose|skip) (?P<b>.+?)(?: from (?:it|there|the list))?|(?:not|without) (?P<c>[\w ]{2,30}))", b, re.I):
             x = re.sub(r"^(?:the|my) ", "", next(v for v in m.groups() if v), flags=re.I)
@@ -342,6 +348,7 @@ def next_(L, t):
     if real in ("task_add", "task_dated") and (m := re.fullmatch(r"(?:(?:and|also|plus|oh)[, ]+)+(?:another |add )?one (?:to|for) (?P<x>.+)", t.strip(" .?!"), re.I)): return "run", "task_add", {"title": m["x"], "another": True}
     if did and (m := re.fullmatch(r"(?:it(?:'s| is) )?not (?P<a>[A-Z][\w'-]+),? (?:but |it(?:'s| is) |[Ii] (?:mean|meant|said) )?(?P<b>[A-Z][\w'-]+)", b)) and any(isinstance(v, str) and m["a"] in v for v in did["args"].values()): swap = lambda v: v.replace(m["a"], m["b"]) if isinstance(v, str) else v; return "run", "change_last", {"tool": real, "args": {k: swap(v) for k, v in (did["args"].get("args") or did["args"]).items()}}, swap(first["q"])
     held = first["things"] if first else []
+    if real == "task_add" and len(held) == 1 and held[0]["kind"] == "task" and IT_OFF(re.sub(r",? please$", "", b, flags=re.I)): return "run", "task_drop", {"what": held[0]["id"]}                       # "put batteries on my list" was a task: the same one goes, and undo brings it back
     if re.fullmatch(r"(?:please )?(?:(?:never ?mind|(?:forget|cancel|scrap|drop|kill|stop|delete|remove) (?:it|that)(?: one)?)(?:,? (?:and )?|$)){1,2}", b, re.I):
         if real in ("timer_set", "timer_more", "timer_left"): return "run", "timer_stop", {}
         seen = held[0]["id"] if len(held) == 1 and held[0]["kind"] == "task" else ""; made = any(x["ok"] and x["did"] and (x["did"]["args"].get("tool") if x["did"]["tool"] == "change_last" else x["did"]["tool"]) == "task_add" and any(y.get("id") == seen for y in x["things"]) for x in L[:4])

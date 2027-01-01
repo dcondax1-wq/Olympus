@@ -21,6 +21,7 @@
 // 12-26 (he remembers): an item may also carry   kind 'person' | 'decision' | 'promise'   who (a name)   dir ('in' = promised TO him)   due (YYYY-MM-DD)
 // done (ms, a promise that was kept)   why (a decision's reason)   pin   prev: [{ t, text }] (what it said before, newest first, 5 at most).
 //   12-30: via 'talk' (heard in passing) | 'yes' (he said yes to keeping it) | 'page', and said = his own sentence, so "how do you know that" has an answer
+//   2027-01-01: hush = stays between us: no AI ever gets this line, whatever he opened (mem/about.js)
 //   2027-01-01: on = the day it happened (YYYY-MM-DD), when that is not simply the day he told it
 //   understand(text, now)           -> { kind, who?, dir?, due?, why? }   what one sentence of his is (used by remember, act.js, recall.js, the page)
 //   mem.update(id, patch)           -> { ok, item, before }      mem.restore(items) -> n      mem.lastError = 'full' when the phone had no room
@@ -117,7 +118,7 @@ export function createMemStore(opts) {
   }
   // the extra fields, only when they are there (an old item stays byte for byte what it was)
   function more(x) {
-    const m = {}, who = clean(x.who).slice(0, 60); if (who) m.who = who; if (x.dir === 'in') m.dir = 'in'; if (okDay(x.due)) m.due = x.due; if (okDay(x.on)) m.on = x.on; if (Number.isFinite(x.done) && x.done > 0) m.done = x.done; if (x.pin === true) m.pin = true;
+    const m = {}, who = clean(x.who).slice(0, 60); if (who) m.who = who; if (x.dir === 'in') m.dir = 'in'; if (okDay(x.due)) m.due = x.due; if (okDay(x.on)) m.on = x.on; if (Number.isFinite(x.done) && x.done > 0) m.done = x.done; if (x.pin === true) m.pin = true; if (x.hush === true) m.hush = true;
     if (/^(?:talk|page|note|yes)$/.test(x.via)) m.via = x.via; const said = clean(x.said).slice(0, 200); if (said && !hasSecret(said)) m.said = said;      // 12-30: how it got here, and his own sentence
     const why = clean(x.why).slice(0, 200); if (why && !hasSecret(why)) m.why = why;
     const prev = (Array.isArray(x.prev) ? x.prev : []).filter((p) => isObj(p) && clean(p.text) && !hasSecret(p.text)).slice(0, 5).map((p) => ({ t: Number.isFinite(p.t) ? p.t : 0, text: clean(p.text) })); if (prev.length) m.prev = prev;

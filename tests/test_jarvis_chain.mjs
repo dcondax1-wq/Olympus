@@ -78,11 +78,13 @@ r = await J.ask('my calendar this week');
 check('a. "no data here" (answers.js nodata) lets the brain try; the brain\'s "pardon me" then keeps the dashboards\' line', r.src === 'search' || (r.src === 'answers' && /No calendar/.test(r.text)), { r, calls });
 WITS.note('my calendar this week', { ...r });          // the page tells the wit what somebody else answered (renaissance/os/jarvis-plus.js), so nothing is open any more
 r = await J.ask('a mystery question');
-check('a. the brain\'s "pardon me" = an honest no in other words each time and the closest page as a link, never a dump of hits (12-25, 01-01)', r.src === 'search' && r.intent === 'no_answer' && r.text.length > 20 && !/Closest matches|smart brain|Good answer|remember it/i.test(r.text) && r.links.length === 1, r);
+// 2027-01-01: the one fixed "not in your files" became many honest lines (wit/, today's brief), so what counts is that he says no, names no figure and gives the page
+check('a. the brain\'s "pardon me" = an honest no and the closest page as a link, never a dump of hits (12-25)', r.src === 'search' && r.text.length > 40 && !/\d/.test(r.text) && /The closest page is below\.$/.test(r.text) && !/Closest matches/.test(r.text) && r.links.length === 1, r);
+check('a. a question nobody can answer never gets "Good answer" (01-01)', !/^Good answer|I will remember it/.test(r.text), r);
 r = await J.ask('what did we test about vwap');
 check('a. no key: a research question gets the research hits (even with no page link), not the "connect the AI" line', r.src === 'search' && /VWAP/.test(r.text), r);
 r = await J.ask('blorp zzz qqq');
-check('a. no key and nothing found: an honest no with a way on, no longer the same line about the smart brain (01-01)', r.intent === 'no_answer' && r.text.length > 20 && !/smart brain|Good answer/i.test(r.text) && [...(r.links || []), ...(r.sources || [])].length > 0, r);
+check('a. no key and nothing found: the brain\'s own honest no, no figure, and the web as the way on (until 12-31: "that takes the smart brain", taken away on purpose)', r.src === 'brain' && r.intent === 'no_answer' && r.text.length > 20 && !/\d/.test(r.text) && (r.sources || []).some((s) => /^https:\/\/www\.google\.com\/search\?q=/.test(s.url)), r);
 r = await J.ask('javascript link please');
 check('a. a link that is not this site (javascript:, another host) is never shown', r.links.length === 0, r);
 r = await J.ask('');
