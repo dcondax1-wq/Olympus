@@ -75,6 +75,16 @@ export function tune(c) {
 export const isOn = () => safe(() => localStorage.getItem(OFF) !== 'off', true);
 export function turn(on) { safe(() => localStorage.setItem(OFF, on ? 'on' : 'off')); if (!on) stop(); return isOn(); }
 
+// "pronounce Kwame as Kwah may": a name he says wrong is said right from then on, on every page of this device
+const NAMES = 'jarvis.say.names'; export const names = () => read(NAMES);
+/** as = '' forgets it. -> the line that says so */
+export function teach(word, as) {
+  const w = String(word || '').trim().slice(0, 40), a = String(as || '').replace(/[^\p{L}\p{N}' -]+/gu, ' ').trim().slice(0, 60), l = names(), k = w.toLowerCase(); if (!w) return '';
+  if (!a) { const had = l[k]; delete l[k]; keep(NAMES, l); return had ? `I say ${w} my own way again.` : `I was not told how to say ${w}.`; }
+  l[k] = a; const all = Object.keys(l); if (all.length > 200) delete l[all[0]]; keep(NAMES, l); return `Got it: ${w}.`;
+}
+const spelled = (t) => { const l = names(), all = Object.keys(l); if (!all.length) return t; return t.replace(new RegExp('(^|[^\\p{L}\\p{N}])(' + all.sort((a, b) => b.length - a.length).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}])', 'giu'), (m, p, w) => p + l[w.toLowerCase()]); };
+
 // ---------------------------------------------------------------- the two sizes of the voice, each in its own worker
 const eng = { small: { got: 0, of: 0, pace: 0 }, big: { got: 0, of: 0, pace: 0 } }, orders = new Map(); let nr = 0, readyP = null;
 const news = () => tell('jarvis:voice-load', progress());
@@ -237,7 +247,7 @@ function reply(input, o) {
   const depth = (l) => l.depth || 1, spot = () => { const l = L[cur]; return l ? l.r0 + (now() - l.at) * speed : 0; };          // how many seconds into this sentence he is
 
   // 1. the words arrive: one text, a list of lines, or words that are still being thought of
-  const add = (text, line, priv) => { const s = String(text || '').trim(); if (!s) return; for (const t of allSentences(s).flatMap(breaths)) { const w = abroad ? t : safe(() => speechText(t), t) || t; L.push({ show: t, say: w, line, priv: !!priv || !!o.private, raw: [], n: 0, r0: 0, at: 0, words: t.split(/\s+/).filter(Boolean) }); } poke(); };
+  const add = (text, line, priv) => { const s = String(text || '').trim(); if (!s) return; for (const t of allSentences(s).flatMap(breaths)) { const w = abroad ? t : safe(() => speechText(safe(() => spelled(t), t)), t) || t; L.push({ show: t, say: w, line, priv: !!priv || !!o.private, raw: [], n: 0, r0: 0, at: 0, words: t.split(/\s+/).filter(Boolean) }); } poke(); };
   async function words() {
     try { let i = 0; for await (const x of whole(input)) { if (over) return; add(x.text, i++, x.private); } } catch (e) { me.why = 'words'; }
     done = true; poke();

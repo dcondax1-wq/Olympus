@@ -193,6 +193,7 @@ export function command(text) {
   const again = (line) => { if (h) { note(line || ''); return true; } if (!last) return false; note(line || ''); if (V.isOn()) say(last.text); return true; };
   if (c.do === 'deaf') { if (rec) field.value = ''; deaf(); note('The microphone is off.'); return true; }
   if (c.do === 'hush') { if (!h && !c.listen) return false; hush(); if (c.listen) listen(); return true; }
+  if (c.do === 'name') { const line = V.teach(c.word, c.as); note(line); if (V.isOn()) V.say(line, { lights: true }); return true; }
   if (c.do === 'full') { offer(true); return true; }
   if (c.do === 'pause') return !!h && h.pause();
   if (c.do === 'goon') return !!h && h.paused() && h.resume();

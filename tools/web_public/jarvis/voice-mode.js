@@ -15,7 +15,7 @@
 // iPhone rules kept here: everything starts inside a tap; ONE audio session ('play-and-record': speaker, not earpiece, and the ring switch does not mute it),
 // given back at the end; a phone call, Siri or another app = everything stops and lets go of the mic, and the next tap goes on. opts.loud: the mic is closed
 // while he speaks ('playback', full volume; then cutting in is by tap), for an iPhone that plays him too quietly.
-import { settings, fullVoice, set as setVoice, allSentences, tune, VOICES } from './say.js';
+import { settings, fullVoice, set as setVoice, allSentences, tune, teach, VOICES } from './say.js';
 export const isIOS = (ua, touchPts) => /iPad|iPhone|iPod/.test(String(ua || '')) || (/Macintosh/.test(String(ua || '')) && (touchPts || 0) > 1);
 const safe = (f, d) => { try { return f(); } catch (_) { return d; } };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -26,6 +26,10 @@ export const isHush = (t) => /^(stop|wait|hold on|hang on|quiet|be quiet|shush|s
 /** what he may say about the talking itself, any time: "go on", "say that again", "slower", "whisper", "normal voice", "use Reuben's voice". '' = a question */
 export function voiceCommand(text) {
   const t = bare(text).replace(/\b(can you|could you|would you|now|for me)\b/g, ' ').replace(/\s+/g, ' ').trim(); let m;
+  // how a name is said. "say X like Y" is not taken: that is a sentence for somebody else
+  const raw = String(text || '').trim().replace(/^(?:(?:hey |ok(?:ay)? )?jarvis,? )?(?:please )?/i, '').replace(/[.!]+$/, ''), WHO = '["“]?([\\p{L}][\\p{L}\\p{N}\'’ -]{0,38}?)["”]?', HOW = '["“]?([\\p{L}][\\p{L}\\p{N}\'’ -]{0,58}?)["”]?';
+  if ((m = new RegExp(`^(?:pronounce ${WHO} (?:as|like)|${WHO} is pronounced(?: as| like)?) ${HOW}$`, 'iu').exec(raw)) && !/^(?:how|what|who|it|that|this)\b/i.test(m[1] || m[2]) && !/\b(?:wrong|badly|right|correctly|the same)$/i.test(m[3])) return { do: 'name', word: m[1] || m[2], as: m[3] };
+  if ((m = new RegExp(`^forget how (?:to|i) (?:say|pronounce) ${WHO}$`, 'iu').exec(raw))) return { do: 'name', word: m[1], as: '' };
   if (/^(go on|continue|keep going|carry on|resume|finish( that| it)?|keep talking)$/.test(t)) return { do: 'goon' };
   if ((m = /^(?:say (?:that|it) (?:again|once more)|repeat(?: that| it)?|come again|pardon(?: me)?|(?:what did you (?:just )?say|what was that)(?: again)?|(?:say|repeat|read) (?:that|it|your last answer|the last answer|the answer|what you (?:just )?said)(?: (?:again|once more|(?:one|once) more time|back))?(?: to me)?|i (?:didnt|did not) (?:catch|hear|get) (?:that|it|you)|(?:one|once) more(?: time)?|again)(?: (slower|slowly|more slowly))?$/.exec(t))) return { do: 'repeat', slow: !!m[1] };
   const READ = '(?:(?:speak|talk|go|read(?: (?:it|that|this|(?:me )?(?:the|my) \\w+))?) )?(?:a (?:bit|little) )?';
@@ -50,7 +54,7 @@ export function voiceCommand(text) {
   return '';
 }
 /** the same for any other road (a typed line, an answer engine): "louder" -> done, and the line that says so. '' = not about that */
-export function tuneBy(text) { const c = voiceCommand(text); return c && (c.do === 'speed' || c.do === 'soft') ? tune(c) : ''; }
+export function tuneBy(text) { const c = voiceCommand(text); return !c ? '' : c.do === 'name' ? teach(c.word, c.as) : c.do === 'speed' || c.do === 'soft' ? tune(c) : ''; }
 /** his own voice coming back through the mic: nearly all the words heard are words just spoken */
 export function isEcho(heard, spoken) {
   const h = bare(heard).split(' ').filter(Boolean), s = ' ' + bare(spoken) + ' ';
@@ -197,6 +201,7 @@ export function createConversation(deps) {
     if ((c.do === 'mic' || c.do === 'out') && d.pickDevice) { think(text, d.pickDevice(c.do, c.to).then(async (line) => { if (c.do === 'mic' && mic.live()) { mic.close(); await openMic(); } return { text: line }; })); return true; }
     if (c.do === 'goon') { if (!rest) return false; think(text, rest); return true; }
     if (c.do === 'full') { fullVoice(true); think(text, { text: 'I am getting it. Stay on Wi-Fi until it is here.' }); return true; }
+    if (c.do === 'name') { think(text, { text: teach(c.word, c.as) }); return true; }
     const slower = (by) => setVoice({ speed: Math.round((v.speed + by) * 100) / 100 });
     if (c.do === 'repeat') { if (!lastSaid) { think(text, { text: "I haven't said anything yet." }); return true; } if (c.slow) slower(-0.12); think(text, lastSaid); return true; }
     const then = (line) => think(text, rest ? { text: line + ' ' + rest.text, private: rest.private } : { text: line });       // cut in mid-answer: he goes on with it in the new way

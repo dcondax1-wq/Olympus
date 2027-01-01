@@ -42,17 +42,26 @@
   const head = (box, id, title, sub) => { const h = el('h2', '', title); h.id = id; box.append(h); if (sub) box.append(el('p', 'sub', sub)); };
   const fold = (title) => { const d = el('details'), i = el('div', 'in'); d.append(el('summary', '', title), i); return [d, i]; };
 
+  /* one picture each: what the screen of the Shortcuts app shows at that step, drawn in lines. Words in it are the words on his phone */
+  function art(name) {
+    const NS = 'http://www.w3.org/2000/svg', v = document.createElementNS(NS, 'svg'), put = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; v.append(e); return e; };
+    const box = (x, y, w, h, r, c) => put('rect', { x, y, width: w, height: h, rx: r, class: c || 'l' }), word = (x, y, t, c) => put('text', { x, y, class: c || 't' }, t), line = (d, c) => put('path', { d, class: c || 'l' });
+    v.setAttribute('viewBox', '0 0 300 132'); v.setAttribute('class', 'pic'); v.setAttribute('aria-hidden', 'true'); v.dataset.pic = name;
+    if (name === 'copy') { box(14, 34, 122, 64, 14); line('M38 76h-6a10 10 0 0 1 0-20h12M56 56h6a10 10 0 0 1 0 20h-12M38 66h18', 'a'); word(84, 72, 'Link'); line('M150 66h28m-9-9 9 9-9 9', 'a'); box(196, 26, 80, 80, 20, 'a'); line('M236 50v32M220 66h32', 'a'); }
+    if (name === 'add') ['Dictate Text', 'URL Encode', 'Open URLs'].forEach((t, k) => { const y = 4 + k * 43; box(40, y, 220, 36, 10); put('circle', { cx: 60, cy: y + 18, r: 10, class: 'f' }); word(60, y + 23, String(k + 1), 'n'); word(82, y + 24, t); if (k < 2) line(`M150 ${y + 36}v7`, 'a'); });
+    if (name === 'paste') { box(8, 20, 284, 92, 14); word(24, 48, 'Open'); word(24, 84, '...more.html?ask=', 'u'); box(148, 64, 132, 30, 15, 'a'); word(214, 84, 'URL Encoded Text', 'c'); }
+    if (name === 'name') { box(54, 12, 192, 44, 22, 'a'); word(150, 40, 'JARVIS', 'm'); line('M218 30l7 7 7-7', 'a'); line('M150 64v14m-7-7 7 7 7-7'); word(150, 108, 'Done', 'd'); }
+    return v;
+  }
   function drawMain() {
     const box = $('main'), u = link(ASK, true); box.replaceChildren();
-    head(box, 'h-main', 'Hey Siri, JARVIS', 'One shortcut, then ask him anything out loud. About two minutes, once.');
+    head(box, 'h-main', 'Hey Siri, JARVIS', 'One shortcut, then ask him anything out loud. Four steps, once.');
     const first = copy('Copy the link', ASK, u); first.classList.add('go');
     box.append(steps([
-      ['Copy this link.', u, btns(first)],
-      ['Make a new shortcut.', btns(NEW())],
-      'Search for Dictate Text and tap it.',
-      'Search for URL Encode and tap it.',
-      'Search for Open URLs and tap it. Hold the URL field, paste, then pick URL Encoded Text above the keyboard so it stands right after the link.',
-      'Tap the name on top, Rename, and type JARVIS. Tap Done.',
+      [art('copy'), 'Copy this link, then open a new shortcut.', u, btns(first, NEW())],
+      [art('add'), 'Search for these three and tap each one, in this order: Dictate Text, URL Encode, Open URLs.'],
+      [art('paste'), 'In Open URLs, tap the field and paste the link. URL Encoded Text stands right behind it: pick it above the keyboard if it is not there.'],
+      [art('name'), 'Tap the name on top, Rename, type JARVIS. Tap Done.'],
     ]), btns(go('Try it', 'shortcuts://run-shortcut?name=JARVIS')), el('p', 'sub', 'Then say "Hey Siri, JARVIS", wait for the microphone, and ask. The first time, your phone asks if the shortcut may open this page: allow it.'));
   }
   function drawTwelve() {

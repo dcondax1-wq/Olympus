@@ -24,6 +24,9 @@ summary::after { content: "+"; font-size: 24px; font-weight: 400; color: var(--a
 .in { padding: 0 0 20px; } .in p { color: var(--ink2); } .in p + p { margin-top: 8px; } .in b { color: var(--ink); font-weight: 600; }
 .url { display: block; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; font: 400 15px/1.4 ui-monospace, Menlo, monospace; color: var(--ink2); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 .rows { list-style: none; margin-top: 16px; } .rows li { padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--ink2); overflow-wrap: anywhere; } .rows b { display: block; color: var(--ink); font-weight: 600; }
+.pic { display: block; width: 100%; max-width: 300px; height: auto; margin: 4px 0 12px; } .pic .l { stroke: var(--line); } .pic .a { stroke: var(--acc); } .pic .f { fill: var(--acc); stroke: none; }
+.pic text { fill: var(--ink); stroke: none; font: 600 17px var(--f); } .pic .u { fill: var(--ink2); font-weight: 400; font-size: 14px; } .pic .n { fill: var(--on); font-size: 14px; text-anchor: middle; } .pic .c { fill: var(--acc); font-size: 14px; text-anchor: middle; }
+.pic .m { text-anchor: middle; } .pic .d { fill: var(--acc); text-anchor: middle; }
 .list { margin-top: 16px; }
 @media (min-width: 900px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 80px; padding: 32px 48px 0; } h2 { font-size: 34px; } #where { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
