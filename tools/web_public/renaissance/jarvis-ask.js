@@ -66,7 +66,7 @@ function paint() { if (!last || !last.visual || !vis) return; if (onWall) { pic.
 let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(paint, 150); });
 const flash = (b, t) => { const was = b.textContent; b.textContent = t; setTimeout(() => { b.textContent = was; }, 1600); };
 /** a link out of an answer: his own pages, and the kinds a phone opens without running anything */
-const goes = (h) => { try { const u = new URL(String(h), location.href); return u.origin === location.origin && /^https?:$/.test(u.protocol) || /^(?:https|mailto|sms|tel|maps|shortcuts|obsidian|facetime|facetime-audio|webcal|discord|spotify|music|podcasts|youtube|instagram|snapchat|whatsapp|tg|sgnl|fb-messenger|slack|zoomus|msteams|twitter|waze|comgooglemaps|uber|lyft|calshow|photos-redirect|googlegmail):$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; } };
+const goes = (h) => { try { const u = new URL(String(h), location.href); return u.origin === location.origin && /^https?:$/.test(u.protocol) || /^(?:https|mailto|sms|tel|maps|shortcuts|obsidian|facetime|facetime-audio|discord|webcal):$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; } };
 function reply(r0, q) {
   const r = r0 || {}; last = r; told.textContent = ''; onWall = !!(window.JHOME && window.JHOME.front && window.JHOME.front(r, q)); step.hidden = true; acts.textContent = ''; more.textContent = '';
   const again = (t) => page().show(t, null, false);
