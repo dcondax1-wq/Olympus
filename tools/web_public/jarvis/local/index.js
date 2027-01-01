@@ -7,13 +7,13 @@
 //       facts     lines he may know for this answer: his memory, a page that was read, tool results. Private ones are fine here, nothing leaves
 //       onWords(text)  ALL the words so far, clean; replace, do not add. null = it cannot, ask the next one. It never throws
 //   read(question, lines, { from }) -> the answer out of these lines only, or null when they do not say it
-//   reply(text, { onWords, signal, facts }) -> his whole reply shape ({ text, say, intent: 'local', src: 'local', from, private, links }), with the talk so far, or null
+//   reply(text, { onWords, signal, facts, known }) -> his whole reply shape ({ text, say, intent: 'local', src: 'local', from, private, links }), with the talk so far, or null. facts = lines that never leave (the answer is then private), known = lines that may
 //   warm()  wake it before the first question            grade   how clever the one is that would answer: 1 talks well, 2 good, 3 best            status()  everything, for a settings row
 //   on(fn)  hear every change; also the event `jarvis:local`            browser / own: { turnOn(), turnOff(), ... }, for a button of his only, never because an AI or a page said so
 import { createBrowserBrain } from './chrome.js?v=1';
 import { createDeviceBrain } from './device.js?v=1';
 import { sheet, notes, fit, tidy, circles, whole, aloud } from './words.js?v=1';
-const MINE = /\b(?:my|mine|our|i|i'm|im|i've|me)\b/i;
+const MINE = /\b(?:my|mine|our|i'?m|i am|i'?ve|i have|i was|i did|i feel|i (?:told|lost|owe|earn|make|hate|love|need))\b/i;
 
 export function createLocal(o = {}) {
   const now = o.now || Date.now, ears = new Set(), keep = o.keep || { getItem: () => null, setItem() {} }; let was = '';
@@ -49,12 +49,12 @@ export function createLocal(o = {}) {
   // THE TALK: what was said, by anybody, so that "shorter" and "why" mean something. It stays in this page and ends with it
   const T = []; const note = (q, r) => { const a = r && String(r.text || '').trim(); if (!a || !q) return; const z = T[T.length - 1]; if (z && z.q === q && z.a === a) return; T.push({ q: String(q).slice(0, 600), a: a.slice(0, 900), own: !!r.private, local: r.src === 'local', at: now() }); if (T.length > 8) T.shift(); };
   const talk = () => T.filter((x) => now() - x.at < 1200000).slice(-5);
-  async function reply(text, { onWords, signal, facts = [], spanish, max, within = 0 } = {}) {
+  async function reply(text, { onWords, signal, facts = [], known = [], spanish, max, within = 0 } = {}) {
     const q = String(text || '').trim(); if (!q || api.state !== 'ready') return null; const before = talk();
     // `within`: he who asks waits only so long. What stands there by then, up to its last whole sentence, is the answer; nothing yet = null, and the brain goes on waking for the next question
     let seen = '', t = 0; const stop = new AbortController(), cut = () => stop.abort(); if (signal) { if (signal.aborted) return null; signal.addEventListener('abort', cut, { once: true }); }
-    const going = ask([...before.flatMap((x) => [{ role: 'user', content: x.q }, { role: 'assistant', content: x.a }]), { role: 'user', content: q }], { onWords: (w) => { seen = w; if (onWords) onWords(w); }, signal: stop.signal, facts, spanish, max });
-    const r = await (within ? Promise.race([going, new Promise((ok) => { t = setTimeout(() => { const w = seen && whole(seen), f = order()[0]; stop.abort(); ok(w && /[.!?:]$/.test(w) && f ? { text: tidy(w), say: aloud(tidy(w)), who: whoIs(f[0]), grade: Math.round(grade(f[0])), ms: within } : null); }, within); })]) : going); clearTimeout(t); if (signal) signal.removeEventListener('abort', cut); if (!r) return null;
+    const going = ask([...before.flatMap((x) => [{ role: 'user', content: x.q }, { role: 'assistant', content: x.a }]), { role: 'user', content: q }], { onWords: (w) => { seen = w; if (onWords) onWords(w); }, signal: stop.signal, facts: [...known, ...facts], spanish, max });
+    const r = await (within ? Promise.race([going, new Promise((ok) => { t = setTimeout(() => { const code = (seen.split('```').length - 1) % 2, w = seen && (code ? seen + '\n```' : whole(seen)), f = order()[0]; stop.abort(); ok(w && (code || /[.!?:]$/.test(w)) && f ? { text: tidy(w), say: aloud(tidy(w)), who: whoIs(f[0]), grade: Math.round(grade(f[0])), ms: within } : null); }, within); })]) : going); clearTimeout(t); if (signal) signal.removeEventListener('abort', cut); if (!r) return null;
     return { text: r.text, say: r.say, intent: 'local', src: 'local', smart: true, from: `${r.who}, from memory, not looked up`, private: !!facts.length || before.some((x) => x.own) || MINE.test(q), links: [], grade: r.grade, ms: r.ms };          // private: he spoke of himself, or his own things went in. So it never reaches an AI outside later
   }
   const api = {

@@ -40,8 +40,8 @@ export function createDeviceBrain({ nav = {}, keep, files, makeWorker, tell = ()
         let still = 0; const fail = (k) => { clearTimeout(still); S.try = null; write(); end(); no(Object.assign(new Error(k), { kind: k })); }, move = () => { clearTimeout(still); still = setTimeout(fail, mayFetch ? 240000 : 90000, mayFetch ? 'net' : 'slow'); if (still && still.unref) still.unref(); };
         quit = () => { clearTimeout(still); no(Object.assign(new Error('stopped'), { kind: 'stopped' })); };
         try { w = makeWorker(); } catch (e) { fail('other'); return; } move(); w.onerror = () => fail('other');
-        w.onmessage = (e) => { const d = e.data || {}; if (d.t === 'progress') { move(); set(state, { p: d.p, phase: d.phase }); } else if (d.t === 'ready') { clearTimeout(still); S.try = null; write(); awake = true; quit = null; w.onmessage = heard; w.onerror = () => { end(); set('failed', { why: WHY.other }); }; sleepy(); ok(true); } else if (d.t === 'error') fail(d.kind || 'other'); };
-        w.postMessage({ t: 'load', rec: m.rec, mayFetch: !!mayFetch });
+        w.onmessage = (e) => { const d = e.data || {}; if (d.t === 'progress') { move(); set(state, { p: d.phase === phase ? Math.max(p, d.p) : d.p, phase: d.phase }); } else if (d.t === 'ready') { clearTimeout(still); S.try = null; write(); awake = true; quit = null; w.onmessage = heard; w.onerror = () => { end(); set('failed', { why: WHY.other }); }; sleepy(); ok(true); } else if (d.t === 'error') fail(d.kind || 'other'); };
+        w.postMessage({ t: 'load', rec: m.rec, mayFetch: !!mayFetch, mb: m.mb });
       });
     })().finally(() => { waking = null; });
     return waking;
@@ -57,8 +57,9 @@ export function createDeviceBrain({ nav = {}, keep, files, makeWorker, tell = ()
     const have = await has(m); if (me !== mine) return false;
     if (!have && nav.storage && nav.storage.estimate) { const e = await nav.storage.estimate().catch(() => null), left = e && e.quota ? (e.quota - (e.usage || 0)) / 1e6 : Infinity; if (left < m.mb * 1.1) { set('failed', { why: `It needs ${size(m.mb)} of free space and this browser has ${size(Math.max(0, left))} left for this site.` }); return false; } }
     if (nav.storage && nav.storage.persist) nav.storage.persist().catch(() => {});          // so the browser does not throw it away when space gets short
+    let lit = null; if (nav.wakeLock) nav.wakeLock.request('screen').then((l) => { lit = l; if (state !== 'loading') l.release(); }).catch(() => {});          // a phone that goes dark drops the line
     try { await wake(m, true); const n = await count(m); S.on = true; S.killed = 0; S.got = { ...(S.got || {}), [m.id]: n || 1 }; write(); set('ready', { p: 1, why: '' }); return true; }
-    catch (e) { if (e && e.kind === 'stopped') { set('off', { why: '' }); return false; } set('failed', { why: WHY[e && e.kind] || WHY.other }); return false; }
+    catch (e) { if (e && e.kind === 'stopped') { set('off', { why: '' }); return false; } set('failed', { why: WHY[e && e.kind] || WHY.other }); return false; } finally { if (lit) lit.release().catch(() => {}); }
   }
   /** he changed his mind while it comes: what already arrived stays for the next time */
   function stop() { if (state !== 'loading') return; mine++; S.try = null; write(); const q = quit; quit = null; end(); if (q) q(); set('off', { why: '' }); }
