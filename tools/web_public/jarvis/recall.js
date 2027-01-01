@@ -22,7 +22,7 @@ import { createThread } from './thread-day.js?v=1';
 const ASST = 'jarvis.assistant.v1', PLAN = 'ren.planner.v2', TASKS = 'ren.planner.tasks', WAIT = 180e3;
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), arr = (x) => (Array.isArray(x) ? x : []), str = (v, n) => String(v == null ? '' : v).slice(0, n || 400);
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], LONG = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-const HIDE = /\bblitz\b/i;                                        // a paper test he does not want named
+export const HIDE = /\bblitz\b/i;                                        // a paper test he does not want named
 export const PAGE = 'renaissance/memory.html';
 /** his words back to him: "I promised Dana" -> "you promised Dana" */
 export function toYou(s) {
