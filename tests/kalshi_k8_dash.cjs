@@ -5,7 +5,7 @@
 //   node tests/kalshi_k8_dash.cjs <site dir (tools/web_public)> <k8 fixture> [--shots <dir>]
 // Prints one JSON line: {"steps": [[name, ok, info]], "errors": [...]}.
 const http = require('http'), fs = require('fs'), path = require('path');
-const { chromium } = require('playwright');
+const { chromium } = require('./_still.cjs');
 const { PAGE_BG, nightBlack } = require('./page_bg.cjs');   // the effective page background (OLYMPUS NIGHT paints <html>)
 const [dir, fxPath] = [path.resolve(process.argv[2]), process.argv[3]];
 const SHOTS = process.argv.indexOf('--shots') > 0 ? process.argv[process.argv.indexOf('--shots') + 1] : '';

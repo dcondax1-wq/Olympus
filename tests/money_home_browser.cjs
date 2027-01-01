@@ -1,6 +1,6 @@
 /* The Money home screen in a phone-size browser (node Playwright). Run by tests/test_money_home.py; prints one JSON list of [name, ok, detail].
  * Serves tools/web_public from a local port, answers nothing off that origin, writes nothing. */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const W = path.join(__dirname, '..', 'tools', 'web_public'), OUT = [];
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.mp4': 'video/mp4', '.svg': 'image/svg+xml' };
 const check = (n, ok, d) => OUT.push([n, !!ok, ok ? '' : JSON.stringify(d === undefined ? null : d).slice(0, 500)]);
