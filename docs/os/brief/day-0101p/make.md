@@ -27,9 +27,11 @@ An open question ("For which city?", "What do I count?", "Shall he start now?") 
 **Files**, all new: `jarvis/make/` (18 files), `jarvis/extra/make.js`, `core/tools_make.py`, `tests/test_p0101_make_*`. Nothing else was touched.
 
 ## Tests
-On the newest day-0101p-all, with the two engine files built locally: read 283, spec 66, mind 181, draw 55, page 62, GUARD's reach 13 of 13: all green.
-One merge earlier, also green: feeds 64, core 11, frame 79, october 56, no gold 9, no Greek theme, no leak 20, 43 node suites. October phone 54 on the earlier base.
-Red, not from here: `test_p0101_web_book` (16 wrong, WEB), `test_jarvis_human` 328 of 334, `test_tired`, `test_attack`, `test_repo_secrets` (`research/lit/taught/watch.py`).
+On day-0101p-all as of 2:36 PM: spec 87, read 283, mind 181, feeds 64, city 39, draw 55, BRAIN's front 155: green.
+**Page: 70 of 70 with make-town.patch, 64 of 70 without it.** The six are the guard test for the hole above; they stay red until the patch is in.
+With the patch the neighbours are as before: thread 36, WEB sources 1469 and engine 112, agent 269, `test_jarvis_human` 328 of 334 (the same six red).
+One or two merges earlier, also green: frame 79, core 11, GUARD's reach 13, october 56, no gold 9, no leak 20.
+Red, not from here: `test_p0101_web_book` (16 wrong, WEB), `test_tired`, `test_attack`, `test_repo_secrets` (`research/lit/taught/watch.py`).
 
 ## Only a real device can show
 iPhone Safari (frame, app links, swipe), the timer's sound, a real AI key writing a panel, live feeds on his network, Mac and PC.
