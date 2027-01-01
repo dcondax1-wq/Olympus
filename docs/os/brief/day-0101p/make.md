@@ -31,7 +31,7 @@ Safe: panels are data, never code. Richer pages run in a closed frame (`sandbox=
 ## Tests
 read 283, spec 61, mind 181, feeds 64, core 11, draw 55, frame 79, page 52: all green. In the scratch join: draw 55, SCREEN's page 36, BRAIN 38 + 68, GUARD's reach 12 of 12.
 Around it: october 56, october phone 54, no gold 9, no Greek theme, parse, no leak 20, 27 more JARVIS node suites green.
-Red before me, same on join: `test_jarvis_human` 328 of 334, `test_tired` (1), `test_attack` (1), `test_repo_secrets` (1, `research/lit/taught/watch.py`). `test_change` was red too (no free hour left today); not compared with join.
+Red on join as well, not from here: `test_jarvis_human` 328 of 334, `test_tired` (1), `test_attack` (1), `test_repo_secrets` (1, `research/lit/taught/watch.py`). `test_change` was red too (no free hour left today); not compared with join.
 
 ## Only a real device can show
 iPhone Safari (frame, app links, swipe), the timer's sound, a real AI key writing a panel, live feeds on his network, Mac and PC.
@@ -40,6 +40,4 @@ iPhone Safari (frame, app links, swipe), the timer's sound, a real AI key writin
 - "add a panel for the nasdaq price": an older rule answers it as a trade order. Not our file.
 - A made page with an endless loop can freeze Safari once; the next time it waits for his tap.
 - Without a key, free wishes outside the ready parts become an order (Instagram followers, a soundboard).
-
-## Next
-Nasdaq price as a panel from our own files, agency numbers (leads, pipeline $) as live tiles, his own photo on a panel.
+- Next: Nasdaq price as a panel from our own files, agency numbers (leads, pipeline $) as live tiles, his own photo on a panel.
