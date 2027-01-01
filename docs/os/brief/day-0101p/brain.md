@@ -12,7 +12,6 @@ With a free key on this device every sentence goes to the AI first, with the tal
 | "split a bill of 86 dollars between four people with a 20 percent tip" | $25.80 each, at once, no AI |
 | "between us: ..." | never sent to an AI |
 | "send it" (after "I kept it here") | his yes for that one sentence |
-
 First: danger lines, no to trade orders, his commands, private things. Then the AI, a second provider when one is out of turns or silent for 4 s, the real reason in plain words, WEB, LOCAL, WIT.
 On this device on purpose: bills, tips, discounts, the date, the clock, plain weather, account numbers.
 
@@ -28,9 +27,10 @@ On this device on purpose: bills, tips, discounts, the date, the clock, plain we
 
 ## Tests
 - Mine, green: front 178, hands 38, page 58 (talk 29, hands 8, mix 11, down 10), key setup 77 (alone; runs out of time beside two other browsers), core 18.
-- Old ones, green: chain 56, agent 269, mind key 72, private ask 39, breakers tricks 28, deep brain 52, follow 33, ready 17, GUARD danger 10, greedy 12, lists 4. Whole talks: ideas 23/23, money 51/51.
-- Red: `jarvis_human` 328/334 (the same 6 before me). `n0101_mind_page` 17/21: two were a bug of mine, fixed; "latest iphone" now answers from the web with its pages and "google ..." opens Google (PHONE), so those two lines of the test are old. Talks work 52/53, day 54/55, small 52/53: the key offer on a follow-up is fixed since, not run again; "Thanks, good night" gets an odd line (WIT). `hard`, `do` not run.
-- For WIT: `wit/index.js` `note()` takes the word "account" in a saved bonus for a misunderstanding; I stop it in `jarvis-plus.js` only for sentences with money in them.
+- Old ones, green: chain 56, agent 269, mind key 72, private ask 39, breakers tricks 28, deep brain 52, follow 33, ready 17, GUARD danger 10, greedy 12, lists 4. Whole talks: ideas 23, money 51, work 53, day 55, hard 64, all of them.
+- Red, talks `do` 48/52 (52/52 this morning, red since the join of 2:04 PM; **PHONE**): "wake me up at 7" and "lights off" now open the iPhone's app, so "actually 6 30", "never mind", "movie night instead" find nothing to change. "turn it on then" is refused as a trade. Decide: JARVIS's own alarm first, or PHONE learns the follow-ups.
+- Red, others: `jarvis_human` 328/334 (the same 6 before me). `n0101_mind_page` 17/21: two were a bug of mine, fixed, the whole file not run again; two lines are old ("latest iphone" answers from the web, "google ..." opens Google). Talks `small` 52/53 ("Thanks, good night" gets an odd line, WIT).
+- For WIT: `wit/index.js` `note()` reads the word "account" in a saved bonus as a misunderstanding; `jarvis-plus.js` stops it for money only.
 
 ## Only a real key, phone or computer can show
 No real key was used: real speed, the providers' real limits, Google's search with his key, pasting on a real iPhone, Claude on his own PC or Mac. To check the core, 51 sentences went to the signed-in `claude` in this container: plan turns, no key, no payment.
@@ -41,5 +41,4 @@ No real key was used: real speed, the providers' real limits, Google's search wi
 - Without a key many questions about the world still end in "One tap looks it up". The key is the real fix.
 - "turn my phone to silent" goes to the AI, which can only explain it: a web page cannot do it.
 
-## Next
-Show MEMORY's offer as two buttons; the steps of a long job as a list he can stop; Google's suggestions under the answer.
+**Next:** Show MEMORY's offer as two buttons; the steps of a long job as a list he can stop; Google's suggestions under the answer.
