@@ -1,8 +1,24 @@
 diff --git a/tools/web_public/jarvis/calls/index.js b/tools/web_public/jarvis/calls/index.js
-index 5242f8e25..88faa90c1 100644
+index 07c9b8a0d..5c59d66b3 100644
 --- a/tools/web_public/jarvis/calls/index.js
 +++ b/tools/web_public/jarvis/calls/index.js
-@@ -142,7 +142,7 @@ export function createCalls({ OS = null, storage, now = Date.now, device = devic
+@@ -92,13 +92,13 @@ export function createCalls({ OS = null, storage, now = Date.now, device = devic
+     });
+   }
+   async function discord(p, c, there, more = {}) {
+-    const w = p.ways.discord || {}; if (/call|video/.test(c.job) && B.opt('press') === undefined) return ask(`Shall I press Discord's call button for you, although its rules warn about automated accounts? It is your own app and one call at a time. Discord does not say whether that is allowed, so it is your choice. No means I only open the chat.`, 'press', { p, c, there });
++    const w = { ...p.ways.discord }; if (!/^\d{15,22}$/.test(w.dm || '')) delete w.dm; if (/call|video/.test(c.job) && B.opt('press') === undefined) return ask(`Shall I press Discord's call button for you, although its rules warn about automated accounts? It is your own app and one call at a time. Discord does not say whether that is allowed, so it is your choice. No means I only open the chat.`, 'press', { p, c, there });
+     const job = B.opt('press') === false && /call|video/.test(c.job) || c.job === 'text' ? 'open' : c.job, key = (B.opt('keys') || {})[there ? 'far' : device];
+     const args = { job, url: w.dm ? `discord://-/channels/@me/${w.dm}` : '', find: w.dm ? '' : seek(w.user, w.title, p.name), expect: (w.dm ? [w.title, w.user, p.name] : [w.title]).filter(Boolean), name: p.name, ...(key ? { key } : {}), ...more };
+     return work(args, there, p.name, (r) => result(r, p, c, there, job));
+   }
+   function result(r, p, c, there, job) {
+-    const x = { intent: 'call_discord', from: there ? 'Your computer' : 'This computer' }, d = p.ways.discord || {}, web = d.dm ? [{ href: `https://discord.com/channels/@me/${d.dm}`, label: `Open ${p.name} in Discord` }] : [];
++    const x = { intent: 'call_discord', from: there ? 'Your computer' : 'This computer' }, d = p.ways.discord || {}, web = /^\d{15,22}$/.test(d.dm || '') ? [{ href: `https://discord.com/channels/@me/${d.dm}`, label: `Open ${p.name} in Discord` }] : [];
+     if (!r || r.off) return R(there ? 'Your computer is not answering. Is it on, with Olympus open?' : 'The helper on this computer does not answer.', { ...x, apps: web }); if (/There is no tool called/.test(r.say || '')) return R('The Olympus on that computer is older than this page. Paste its one line there again, then I can. Until then, open the chat and press the phone.', { ...x, apps: web });
+     if (r.state) { if (c.job !== 'text') B.called(p, 'discord', c.job); if (r.title && p.id && !d.title) B.title(p, r.title); if (c.job === 'text') return R(`The chat with ${p.name} is open, paste your words and press send.`, { ...x, ...(c.body ? { copy: c.body } : {}) }); return R(job === 'open' && c.job !== 'open' ? `The chat with ${p.name} is open. Press the phone at the top.` : r.say, x); }
+     if (r.why === 'search' && !d.dm) return need(p, 'discord', c); if (r.why === 'who') { if (d.dm || r.title) return ask(r.title ? `Is ${r.title} the same person as ${p.name}? That chat opened, so I rang nobody.` : `Is the chat that is open in Discord the one with ${p.name}? Discord does not say, so I rang nobody.`, 'right', { p, c, there, title: r.title || '' }); }
+@@ -155,7 +155,7 @@ export function createCalls({ OS = null, storage, now = Date.now, device = devic
      if (OTHERKEY.test(t)) { const O = ORDER[device === 'win' ? 'win' : 'mac'], K = B.opt('keys') || {}, n = O[(O.indexOf(K[device] || O[0]) + 1) % O.length]; B.opt('keys', { ...K, [device]: n, far: n }); return R(`I press ${n.replace('ctrl', 'Control').replace('cmd', 'Command').replace('+', ' and ')} from now on. Discord lists its own key under Control and slash.`); }
      if ((m = NEW.exec(t))) { const w = WAYS[appOf(m.groups.app)]; return R(`${w.name} opens a new room. Tap, ${w.fresh.tap}.`, { apps: [w.fresh] }); }
      for (const [r, job] of CALLS) if ((m = r.exec(t))) {
