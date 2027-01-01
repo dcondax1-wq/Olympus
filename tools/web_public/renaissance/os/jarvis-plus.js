@@ -200,6 +200,7 @@ export function mount(room, OS) {
     await Promise.race([teams, new Promise((ok) => setTimeout(ok, 400))]);          // the first sentence after the page opened: the teams' tools are there for the mind
     const r = await F.ask(t, op); if (r && r.smart && !r.pending) { rest = null; held = null; await Promise.race([heardMind(t, r), new Promise((ok) => setTimeout(ok, 60))]); } return r;
   };
+  { const ask0 = J.ask, clock = import('../../jarvis/later.js').catch(() => null); J.ask = async (t, op) => { const C = await clock; if (C) C.running(1); try { return await ask0(t, op); } finally { if (C) C.running(-1); } }; }          // what waits for a quiet page waits while he is answered
   const heardMind = async (t, r) => { const [T, E, F, K, S, P, M] = await Promise.all([thread, hearing, firstEar, work, reader, plainly, teams]); for (const X of [T, E, F, K, S, P, M]) try { if (X && X.note) X.note(t, r); } catch (e) { /* one ear's fault is its own */ } by = 'page'; lastR = r; };
   const WORDS = 'jarvis.words2ai', mayRead = () => { try { return localStorage.getItem(WORDS) === '1'; } catch (e) { return false; } };
   const answer = async (t, op) => {

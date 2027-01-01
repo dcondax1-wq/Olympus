@@ -1,14 +1,15 @@
 // LATER (2027-01-01): JARVIS opens with what every sentence needs; the rest comes with the first sentence that needs it, or when the page is quiet, one thing after the other.
 //   later(load)      load() runs about 4 s after the page is quiet: his files and the engine are here, no question is running, somebody looks at it. Without a page (a test) nothing runs by itself
 //   everyday(text)   his tasks, lists, reminders, timers, sums, accounts and the clock: no team beside the usual way ever takes one of these, so nothing is fetched first. Strict: in doubt false
-//   heard()          a question came: the quiet starts again
+//   running(1 | -1)  a question begins, a question is answered: the quiet starts again
 // Who uses it: extra/index.js (the teams), wit/door.js (small talk), renaissance/more.html (how an answer is drawn). Test: tests/test_p0101_later.mjs
-const W = globalThis, D = W.document, L = [], wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); let at = 0, on = false;
+const W = globalThis, D = W.document, L = [], wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); let at = 0, on = false, open = 0;
 const seen = () => (D.hidden ? new Promise((ok) => D.addEventListener('visibilitychange', ok, { once: true })) : 0);
 /** a question runs or ran just now, or JARVIS's page is still waking its engine (20 s at most: with no signal it may never come) */
-const born = Date.now(), busy = () => !!(W.JREADY && (W.JREADY.asking() || (!(W.JARVIS_SMART && W.JARVIS_SMART.plus) && Date.now() - born < 20000))) || Date.now() - at < 3500;
-export const heard = () => { at = Date.now(); };
-async function still(s) { for (let k = 0, n = 0; k < s && n < 40; n++) { await wait(1000); await seen(); k = busy() ? 0 : k + 1; } }
+const born = Date.now(), busy = () => open > 0 || !!(W.JREADY && (W.JREADY.asking() || (!(W.JARVIS_SMART && W.JARVIS_SMART.plus) && Date.now() - born < 20000))) || Date.now() - at < 3500;
+/** the page tells when a question begins (1) and when it is answered (-1) */
+export const running = (n) => { open = Math.max(0, open + n); at = Date.now(); };
+async function still(s) { for (let k = 0, n = 0; k < s && n < 90; n++) { await wait(1000); await seen(); k = busy() ? 0 : k + 1; } }
 async function go() {
   await Promise.race([W.JREADY ? W.JREADY.ready : 0, wait(20000)]); await still(4);
   while (L.length) { await seen(); if (busy()) await still(2); try { await L.shift()(); } catch (e) { /* it comes with the sentence that needs it */ } await wait(40); }

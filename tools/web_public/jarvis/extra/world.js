@@ -5,6 +5,7 @@ import { bare, knowhow } from '../world/knowhow.js';
 import { createWeb } from '../web/index.js';
 import { plain } from '../web/shape.js';
 import { rules } from '../web/rules.js';
+import { later } from '../later.js';
 /** the one WORLD that is running: extra/web.js hands it to the minds as a tool, and as window.JWEB */
 export const shared = { world: null };
 const HIS = /\b(?:my|mine|our|ours|i|im|ive|id|ill|me|we|us|myself)\b/, MEANT = /\b(?:can|do|should|could|would|how do|must) (?:i|we)\b(?! (?:have|owe|own|say|owe|need to|know|work|live|pay|meet|see|still|got))|\b(?:tell|give|show|teach|find|get|recommend|suggest|read) me\b|\bif i\b|\bthe us\b|\bin us dollars\b|\b(?:is|in) us\b/g;
@@ -94,7 +95,7 @@ export function create({ OS, fetch: f, now, late: slowest, embed, parts } = {}) 
   /** a mind asks (the tool look_up, window.JWEB): the same gate, and always a line he can use */
   async function look(text) { const r = await hear(text, { late: true }).catch(() => null); return r || { text: 'I found nothing in the open sources for that one.', say: 'I found nothing in the open sources for that one.', links: [], intent: 'world_none', from: '', src: 'world', found: false }; }
   const same = (t) => { const q = bare(t); return !!web && !/[\n@]|https?:/.test(String(t)) && !DO.test(q) && !DESK.test(q) && !SHOP.test(q) && ASK.test(q) && !HIS.test(q.replace(MEANT, ' ')) && !NEAR.test(q) && !web.changes(q) && web.packs.now(q) >= 1; };          // the packs are awake and hold this very question
-  if (typeof window !== 'undefined' && typeof document !== 'undefined') setTimeout(() => { const read = () => load().then(() => web.packs.warm()).catch(() => {}); if (document.hidden) document.addEventListener('visibilitychange', read, { once: true }); else read(); }, 7000);          // after the page has settled: the packs are read once (1.8 MB), and never for a page nobody looks at
+  later(() => load().then(() => web.packs.warm()));          // when the page is quiet: the packs are read once (1.8 MB), never in the middle of a question, never for a page nobody looks at (../later.js)
   const me = { hear, look, sure: (t) => certain(t) || same(t), note(t, r) { if (r && r.team !== 'world' && r.src !== 'world') lastOne = null; } };
   if (OS) shared.world = me; return me;
 }
