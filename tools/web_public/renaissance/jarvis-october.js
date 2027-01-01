@@ -144,6 +144,11 @@ function screen() {
     const by = new Map(); for (const r of L) by.set(r.day, (by.get(r.day) || 0) + r.pnl); const S = [...by.values()].slice(-12), cv = q('.sky'), g = cv && cv.getContext('2d'); if (!S.length || !g) return; cv.width = 364; cv.height = 170; const top = Math.max(...S.map(Math.abs), 1), w = 364 / S.length; S.forEach((x, i) => { const h = Math.max(7, Math.abs(x) / top * 74), y = x < 0 ? 84 : 84 - h, G = g.createLinearGradient(0, y, 0, y + h), C = x < 0 ? '214,62,104' : '60,190,122'; G.addColorStop(0, `rgba(${C},${x < 0 ? .7 : .35})`); G.addColorStop(1, `rgba(${C},${x < 0 ? .25 : .85})`); g.fillStyle = G; g.fillRect(i * w + w * .1, y, w * .8, h); });
   });
 
+  /* what moves by itself: the line of light down the glass; a ring of light where he touches; the panels power up once, when the app is opened (never on the way back) */
+  const calm = () => !!(W.OlyMotion && W.OlyMotion.still), once = (() => { try { if (sessionStorage.getItem('oct.on')) return false; sessionStorage.setItem('oct.on', '1'); return true; } catch (_) { return false; } })();
+  box.append(Object.assign(el('i', 'sw'), { ariaHidden: 'true' })); box.querySelectorAll('.pn').forEach((p, i) => p.style.setProperty('--i', i)); if (once && !calm()) { R.setAttribute('data-oin', ''); setTimeout(() => R.removeAttribute('data-oin'), 2200); }
+  { const tap = el('i'); tap.id = 'octtap'; tap.setAttribute('aria-hidden', 'true'); D.body.append(tap); let run = null; addEventListener('pointerdown', (e) => { if (calm() || !tap.animate) return; if (run) run.cancel(); run = tap.animate([{ transform: `translate(${e.clientX}px, ${e.clientY}px) scale(.15)`, opacity: 1 }, { opacity: .8, offset: .4 }, { transform: `translate(${e.clientX}px, ${e.clientY}px) scale(1)`, opacity: 0 }], { duration: 680, easing: 'cubic-bezier(.22, .8, .36, 1)' }); }, { passive: true }); }
+
   /* the command bar */
   const V = () => W.JVOICE, P0 = () => W.JPAGE, loud = () => keep.get('jarvis.speak') !== 'off', desk = (id) => { const s = $('setBox'); if (s) s.open = true; const t = $(id); if (t) t.scrollIntoView({ block: 'center' }); };
   const key = () => { desk('bpill'); const b = $('bcard'); if (b && b.hidden) $('bpill').click(); setTimeout(() => { const k = $('bkey'); if (k) { k.scrollIntoView({ block: 'center' }); k.focus({ preventScroll: true }); } }, 60); };

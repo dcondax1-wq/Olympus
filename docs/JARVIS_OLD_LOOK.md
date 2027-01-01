@@ -11,6 +11,16 @@ working page, measured on the picture of that evening (1440 x 900): `tools/web_p
 DEFAULT on every window of 1021 px and wider. The screen of December: LOOK -> The new one, the switch in Settings (`localStorage 'jarvis.pc' = 'new'`) or `more.html?pc=new` for one visit.
 Every old button works (`tests/test_jarvis_october.cjs`); a click on the core = he listens; the command bar stays on the Settings too.
 
+**2027-01-01, the phone too (owner: "Switch my phone too"; "the Jarvis that I pull up isn't the same level of effects"):** the phone screen of October 7, 2026, measured on the picture of that
+evening (390 x 844, every part within 4 px): `tools/web_public/renaissance/jarvis-october-phone.css`, the `PH` layout in `jarvis-october.js`, and the phone's own heart (shells, curls, pale disc) in
+`jarvis/core-visual.js` and `reactor-scene.js` (`phone`). `html[data-oct]` = `1` on a computer, `p` on a phone or tablet held upright; sideways = December's screen. Buttons that are not in the picture sit behind "...".
+The small pill beside the Kalshi box is the old monkey: it hides his money numbers (`localStorage 'jarvis.hide'`), on both screens; it was never a link to the second brain.
+**What moves by itself:** the core and the sky, the light along the panels, a line of light down the glass (12 s), the diamonds, a split second of split colour in the name, a ring where he touches; the
+panels power up once per opening, never on the way back.
+**Motion follows HIS word, not the system's** (`renaissance/motion.js`, loaded first on JARVIS and the second brain): his PC has the system setting "reduce motion" on, the old JARVIS ignored it, the pages since
+obeyed it and stood still. Now they always move; Settings -> "Everything moves" off (`localStorage 'oly.motion' = 'still'`, or `?motion=still`) makes them stand still. Tests that need a standing picture open
+pages through `tests/_still.cjs`. Tests: `tests/test_jarvis_october_phone.cjs`, `tests/test_jarvis_october.cjs`.
+
 **Night A 2026-11-16 ("bring back our Jarvis we had"):** the violet HUD is back as an opt-in look, **Classic Jarvis**: ⋯ → Look →
 Jarvis look → Classic Jarvis, or say "classic Jarvis" / "bring back the old Jarvis" ("agora look" switches back). Black + Eclipse violet
 `#a855f7 / #7c3aed / #c084fc`, Orbitron titles, Rajdhani text, glowing capital labels, the violet core (the sheet's --c colours). Its own sheet
