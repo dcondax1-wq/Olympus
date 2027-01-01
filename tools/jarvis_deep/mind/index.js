@@ -12,7 +12,7 @@ import { createCore } from './core.js';
 import { createThread } from './thread.js';
 import { createKnown } from './memory.js';
 import { createOrders } from './order.js';
-import { first, picker } from './first.js';
+import { first, picker, calm, still911 } from './first.js';
 import { route, norm } from './route.js';
 const arr = (x) => (Array.isArray(x) ? x : []), cut = (s, n) => { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
 const NAMES = { bot: 'Zlarior', agency: 'Mercury' }, LATE = (p, ms, x) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(x), ms))]);
@@ -62,7 +62,7 @@ export async function createMind(env) {
   const hands = globalThis.JHANDS ? Promise.resolve() : import('../../jarvis/hands.js').catch(() => null);          // the one list of jobs (BRAIN); the jobs themselves come from ../hands/
   const claude = use('sample').then(async (s) => {
     if (!s) return; await Promise.all([LATE(data, 12000), LATE(hands, 3000)]); sample = s; state = 'claude';
-    core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, records, ready, age, can, extra, hands: () => globalThis.JHANDS || null, confirm, now, nestMs: 70000, web: !cfg.computer, webLink: /^https:\/\/claude\.ai\/[\w\/-]+$/.test(String(cfg.webLink || '')) ? cfg.webLink : '' });
+    core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, records, ready, age, can, extra, hands: () => (calm('') ? null : globalThis.JHANDS || null), confirm, now, nestMs: 70000, web: !cfg.computer, webLink: /^https:\/\/claude\.ai\/[\w\/-]+$/.test(String(cfg.webLink || '')) ? cfg.webLink : '' });
     core.limits(); panels();
   });
   const people = Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
@@ -71,7 +71,7 @@ export async function createMind(env) {
     const [, t, o, l] = await Promise.all([known.load().catch(() => {}), read('_thread'), read('_orders'), read('_todo')]); thread.load(t); kept = arr(o && o.items).concat(kept).slice(-20); todo = arr(l && l.items).concat(todo).slice(-200); panels();
   }).catch(() => { known = known || createKnown({ db: null, uid: null }); });
   const connectors = use('mcp').then((m) => { mcp = m; if (!m) return null; let st = null; try { st = globalThis.localStorage; } catch (e) { /* none */ } apps = createApps({ mcp: m, storage: st || { getItem: () => null, setItem() {} }, onChange: panels, onDraft: (d) => { draft = d; } }); return apps.look(); }).catch(() => null);
-  const confirm = (x) => (ui.confirm ? Promise.resolve(ui.confirm(x)).catch(() => false) : Promise.resolve(false));
+  let waits = 0; const confirm = (x) => { if (!ui.confirm) return Promise.resolve(false); waits++; return Promise.resolve(ui.confirm(x)).catch(() => false).finally(() => { waits--; }); };
 
   /* ------------------------------------------------------------------ what he can do here, truly, for "what can you do" */
   function can() {
@@ -110,12 +110,20 @@ export async function createMind(env) {
   const E = (code, x) => ({ text: SAY[code] || SAY.upstream_error, sources: [], links: [], pictures: [], follow: [], from: '', private: true, error: { code, text: SAY[code] || SAY.upstream_error }, ...(x || {}) });
   const full = (r) => ({ say: r.text, sources: [], links: [], pictures: [], visual: null, follow: [], from: 'Claude', private: false, ...r });
   async function ask(text, opt) {
+    opt = opt || {}; const was = calm(text); if (!was) return ask0(text, opt); let came = was.hands;          // a call to a person may take its time: he is choosing
+    const W = opt.onWords, go = ask0(text, { ...opt, onOpen: () => { if (W && !came) W(was.line); }, ...(W ? { onWords: (w) => { if (w) { came = true; W(`${was.line}\n\n${w}`); } } } : {}) });
+    const r = await Promise.race([go, new Promise((k) => setTimeout(() => { if (!came && !waits) k('late'); }, 8000))]);          // Claude may never come: then the rule speaks again, with its button
+    if (r === 'late') { const gone = opt.signal && opt.signal.aborted; if (!gone && busy) busy.abort(); return gone ? E('cancelled', { text: '' }) : full(still911(text)); }
+    if (!r || r.urgent || !calm('') || (r.error && r.error.code === 'cancelled')) return r; const t = (r.error && r.error.text) || r.text;
+    return { ...(r.error ? full({ from: 'Now' }) : r), text: `${was.line}\n\n${t}`, say: `${was.line} ${(!r.error && r.say) || t}`, urgent: true, links: was.links.concat(arr(r.links)), follow: ['I am safe', ...arr(r.follow)].slice(0, 2) };
+  }
+  async function ask0(text, opt) {
     opt = opt || {}; const q = String(text || '').trim(); if (!q && !arr(opt.images).length) return E('empty_completion'); if (busy) busy.abort(); const ctl = (busy = new AbortController()); if (opt.signal) { if (opt.signal.aborted) ctl.abort(); else opt.signal.addEventListener('abort', () => ctl.abort()); }
     const o = { ...opt, signal: ctl.signal }, step = (x) => { try { if (opt.onStep) opt.onStep(x); if (ui.status) ui.status(x.text); } catch (e) { /* the face */ } }; o.onStep = step;
-    const Q = q || 'What is in this picture, and what should I know about it?', quick = first(Q, pick); if (quick) { if (!quick.urgent) thread.add({ q: Q, a: quick.text, lane: 'own', open: false }); return full(quick); }
+    const Q = q || 'What is in this picture, and what should I know about it?', quick = first(Q, pick); if (quick) { if (!quick.urgent) thread.add({ q: Q, a: quick.text, lane: 'own', open: false }); return full(quick); } if (opt.onOpen) opt.onOpen();
     try {
       /* "open Spotify", "look at my screen": his own computer reads his exact words first (../hands/, only in the installed app); null = not for it */
-      const H = myHands(); if (H && H.hear && !arr(opt.images).length && !asked) {
+      const C = calm(Q), H = C && !C.hands ? null : myHands(); if (H && H.hear && !arr(opt.images).length && !asked) {
         const last = thread.last, h = await Promise.resolve(H.hear(Q, { before: last ? last.q : '', signal: ctl.signal, onStep: step })).catch(() => null); if (ctl.signal.aborted) return E('cancelled', { text: '' });
         if (h && arr(h.images).length && sample) { await LATE(claude, 0); return full(await core.ask(h.then || Q, { ...o, images: h.images, private: true, direct: false })); }
         if (h) { thread.add({ q: Q, a: h.text, lane: 'own', open: false, ...(h.private ? { priv: true } : {}) }); return full({ ...h, images: undefined, private: !!h.private }); } o.direct = false;

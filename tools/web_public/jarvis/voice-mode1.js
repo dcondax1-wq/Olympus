@@ -15,6 +15,7 @@
 // iPhone rules kept here: everything starts inside a tap; ONE audio session ('play-and-record': speaker, not earpiece, and the ring switch does not mute it),
 // given back at the end; a phone call, Siri or another app = everything stops and lets go of the mic, and the next tap goes on. opts.loud: the mic is closed
 // while he speaks ('playback', full volume; then cutting in is by tap), for an iPhone that plays him too quietly.
+import { EAR } from './ear-state.js?v=1';
 import { settings, fullVoice, set as setVoice, allSentences, tune, teach, VOICES } from './say.js';
 export const isIOS = (ua, touchPts) => /iPad|iPhone|iPod/.test(String(ua || '')) || (/Macintosh/.test(String(ua || '')) && (touchPts || 0) > 1);
 const safe = (f, d) => { try { return f(); } catch (_) { return d; } };
@@ -142,27 +143,29 @@ export function answerStream(pick) {
 /** when he starts and stops talking, from the mic's own sound. feed(rms, ms, outRms, off) -> '' | 'start' | 'end'. While JARVIS speaks (outRms > 0) his voice in
     the mic is expected: only something clearly louder, for longer, counts (bargeMs: silent within a quarter of a second). off = a shorter end, after a cough */
 export function createVad(opts) {
-  const o = Object.assign({ min: 0.008, up: 3, onMs: 120, bargeMs: 170, offMs: 650, maxMs: 30000 }, opts || {});
-  let floor = 0.003, on = false, run = 0, quiet = 0, len = 0, couple = 0.25;
+  const o = Object.assign({ min: 0.005, up: 3, onMs: 120, bargeMs: 170, offMs: 650, maxMs: 15000 }, opts || {});
+  let floor = 0.003, on = false, run = 0, quiet = 0, len = 0, couple = 0.25, his = 0, since = 1e9; const low = [];
   return {
+    /* a loud room (2027-01-01): the room = the quietest moment of the last second and a half, also while he talks; a voice must be near HIS loudness (a third of it) while he talks and for five seconds after */
     feed(rms, ms, out, off) {
-      const thr = Math.min(0.06, Math.max(o.min, floor * o.up)), need = out > 0 ? Math.max(thr * 1.4, couple * out * 2.2) : on ? thr * 0.7 : thr, hot = rms > need;
+      if (!(out > 0)) { low.push(rms); if (low.length * ms > 1500) low.shift(); if (low.length * ms > 600) floor = Math.min(...low); }
+      since += ms; const thr = Math.min(0.06, Math.max(o.min, floor * (floor > 0.01 ? 1.8 : o.up), since < 5000 ? his * 0.32 : 0)), need = out > 0 ? Math.max(thr * 1.4, couple * out * 2.2, his * 0.3) : on ? Math.max(o.min * 0.7, floor * 1.5, his * 0.32) : thr, hot = rms > need; if (on && hot) his += (rms - his) * (rms > his ? 0.25 : 0.004);
       if (!on) {
-        if (!hot) { floor += (rms - floor) * (rms < floor ? 0.2 : 0.02); if (out > 0.01) couple += (Math.min(1, rms / out) - couple) * 0.05; run = Math.max(0, run - ms * 2); return ''; }
+        if (!hot) { if (out > 0.01) couple += (Math.min(1, rms / out) - couple) * 0.05; run = Math.max(0, run - ms * 2); return ''; }
         run += ms;
         if (run < (out > 0 ? o.bargeMs : o.onMs)) return '';
-        on = true; quiet = 0; len = run; run = 0; return 'start';
+        on = true; quiet = 0; len = run; run = 0; if (since > 5000) his = rms; return 'start';
       }
       len += ms; quiet = hot ? 0 : quiet + ms;
       if (quiet < Math.min(o.offMs, off || 1e9) && len < o.maxMs) return '';
-      on = false; run = 0; return 'end';
+      on = false; run = 0; since = 0; return 'end';
     },
     talked: () => Math.max(0, len - quiet), still: () => quiet, on: () => on, reset() { on = false; run = 0; quiet = 0; len = 0; }, falseAlarm() { couple = Math.min(1.5, couple * 1.8); }, coupling: () => couple,
   };
 }
 const COMPANY = { groq: 'Groq', gemini: 'Google (Gemini)' };
 /** how long he may be silent before his sentence is taken, by how it sounds so far (live/endings.js): a whole one, one that may go on, one that hangs in the air */
-export const PATIENCE = { done: 450, unsure: 1100, open: 2500 }, HANGS = 1500;
+export const PATIENCE = { done: 450, unsure: 1100, open: 2500 }, HANGS = 1500, LONGEST = { ask: 40000, cut: 60000 }, DEAF = { start: 2500, words: 6000 }, NOISE = { open: 2000, fresh: 3000 };          // LONGEST = a turn that never pauses (a television) is sent at the next whole sentence, at the latest then; DEAF = the phone's dictation opened and nothing at all came from it
 export function createConversation(deps) {
   const d = deps && typeof deps === 'object' ? deps : {}, win = d.win || (typeof window !== 'undefined' ? window : {}), doc = d.doc || win.document || null, nav = d.nav || win.navigator || {};
   const talker = d.talker, hearing = d.hearing || null, mic = d.mic || d.createMic({ mediaDevices: nav.mediaDevices }), vad = d.vad || createVad(d.vadOpts);
@@ -172,7 +175,7 @@ export function createConversation(deps) {
   const Q = { phase: 'off', ear: '', you: '', sure: '', said: '' }, can = (t) => (talker.can ? talker.can(t) : 1);
   // hold = he began to talk while JARVIS was speaking ('speak') or still thinking ('think'): JARVIS waits on the same word until it is clear what it was. carry = a question that has no answer yet
   let turn = 0, sess = 0, ctl = null, spoke = '', carry = '', asked = '', ring = [], rec = [], recMs = 0, rate = 48000, hold = '', rms = 0, evIn = 0, lastWord = 0, quietT = 0, sr = null, srHeard = false, srBad = 0, waitT = 0, endT = 0, note = '';
-  let asking = false, pre = '', taken = '', takenN = 0, skip = 0, parts = [], fill = [], times = [];
+  const ears = d.ears || EAR; let bornT = 0, startT = 0, opened = 0, hung = 0; let asking = false, pre = '', taken = '', takenN = 0, skip = 0, parts = [], fill = [], times = [], noiseOf = 0, noiseN = 0;
   const levels = d.createLevels ? d.createLevels({ target: win, in: () => (Q.ear === 'own' || mic.live() ? inLevel(rms) : Q.phase === 'hearing' ? 0.35 + 0.35 * Math.exp(-(Date.now() - evIn) / 250) : 0), out: () => talker.level(), est: () => talker.est() || (!mic.live() && Q.phase === 'hearing') }) : null;
   const inLevel = (v) => (v > 0 ? clamp((20 * Math.log10(v) + 52) / 40, 0, 1) : 0);
   const LINE = { off: '', starting: 'Getting the microphone.', listening: 'Listening. Just talk.', hearing: 'I hear you.', thinking: 'Thinking.', speaking: '', paused: 'Tap to go on.', type: 'Type to me, and I will answer out loud.' };
@@ -193,7 +196,7 @@ export function createConversation(deps) {
     if (!talker) return false;
     const my = ++sess; ++turn; Q.you = Q.said = ''; carry = hold = ''; srBad = 0; vad.reset(); drop();
     Q.ear = hearing && hearing.ready() && nav.mediaDevices && !d.noMic ? 'own' : SR ? 'phone' : '';
-    session(Q.ear ? 'play-and-record' : 'playback');
+    session(!Q.ear ? 'playback' : ios && Q.ear === 'phone' ? 'auto' : 'play-and-record');          // an iPhone's dictation went deaf under 'play-and-record' (ear-state.js)
     talker.unlock();                                                  // before any await: still inside the tap
     const c = talker.context(); if (c) c.onstatechange = () => { if (my === sess && c.state === 'interrupted') lost('call'); };
     if (doc) doc.addEventListener('visibilitychange', hide);
@@ -231,10 +234,10 @@ export function createConversation(deps) {
   function sound(pcm, r) {
     rate = r; let s = 0; for (let i = 0; i < pcm.length; i++) s += pcm[i] * pcm[i]; rms = Math.sqrt(s / pcm.length);
     const p = Q.phase, ms = (pcm.length / r) * 1000; if (p === 'off' || p === 'starting' || p === 'paused' || p === 'type') return;
-    const busy = !hold && (p === 'speaking' || (p === 'thinking' && asking)), aloud = busy && (p === 'speaking' || talker.speaking()); if (busy && (Q.ear === 'phone' ? !canCut() : d.bargeIn === false)) return;
+    const busy = !hold && (p === 'speaking' || (p === 'thinking' && asking)), aloud = busy && (p === 'speaking' || talker.speaking()); if (busy && (Q.ear === 'phone' ? !canCut() || (noiseOf === turn && noiseN > 1) : d.bargeIn === false)) return;
     const ev = vad.feed(rms, ms, aloud ? (talker.est() ? 0.1 : talker.rms()) : 0, hold && vad.talked() < 500 ? 350 : 0);
     if (Q.ear === 'phone') {
-      if (busy && ev === 'start') { srHeard = false; if (sr && taken) { hold = 'think'; talker.pause(); return; } cutIn(); startRec(); }          // the dictation is still open behind his sentence: it hears him itself
+      if (busy && ev === 'start') { srHeard = false; if (sr && taken) { hold = 'think'; talker.pause(); clearTimeout(waitT); waitT = setTimeout(() => { if (hold && !srHeard) goOn(); }, NOISE.open); return; } cutIn(); startRec(); }          // the dictation is still open behind his sentence: it hears him itself
       else if (hold && ev === 'end' && !srHeard) { clearTimeout(waitT); waitT = setTimeout(() => { if (hold && !srHeard) goOn(); }, 700 + Math.min(1600, vad.talked())); }          // a cough brings no words: the answer goes on
       return;
     }
@@ -242,10 +245,10 @@ export function createConversation(deps) {
     if (ev === 'start') { rec = ring.concat(rec); ring = []; clearTimeout(quietT); clearTimeout(waitT); if (busy) cutIn(); else { Q.you = Q.sure = one(parts.map((x) => x.t).join(' ')); set('hearing'); } }                    // the half second before he was noticed: his first word is whole
     else if (ev === 'end') heardAll();
   }
-  function cutIn() { hold = Q.phase === 'speaking' ? 'speak' : 'think'; talker.pause(); set('hearing'); clearTimeout(waitT); if (Q.ear === 'phone') waitT = setTimeout(() => { if (hold && !srHeard) goOn(); }, 4000); }
-  function goOn() { const was = hold; hold = ''; clearTimeout(waitT); if (was === 'speak' || talker.speaking()) vad.falseAlarm(); if (!(taken && was === 'think')) stopRec(); if (talker.resume()) set(was === 'speak' ? 'speaking' : 'thinking'); else if (!asking) listen(); else set('thinking'); }             // a cough, or his own echo: the answer goes on where it was
+  function cutIn() { hold = Q.phase === 'speaking' ? 'speak' : 'think'; talker.pause(); set('hearing'); clearTimeout(waitT); if (Q.ear === 'phone') waitT = setTimeout(() => { if (hold && !srHeard) goOn(); }, NOISE.fresh); }
+  function goOn() { const was = hold; hold = ''; noiseN = noiseOf === turn ? noiseN + 1 : 1; noiseOf = turn; const aloud = was === 'speak' || !!(spoke && !fill.includes(one(spoke))); clearTimeout(waitT); if (was === 'speak' || talker.speaking()) vad.falseAlarm(); if (!(taken && was === 'think')) stopRec(); if (talker.resume()) set(aloud ? 'speaking' : 'thinking'); else if (!asking) listen(); else set('thinking'); }             // a cough, or his own echo: the answer goes on where it was
   /** a piece of sound is over. His words come back a moment later; pieces that belong to one sentence are put together in their order */
-  async function heardAll() {
+  async function heardAll(by) {
     const pieces = rec, ms = vad.talked(), s0 = sess, was = turn, me = { t: '', ok: false }; rec = []; recMs = 0; if (!pieces.length) return; lastWord = Date.now() - vad.still(); parts.push(me); const mine = parts, all = () => one(mine.map((x) => x.t).join(' '));
     if (ms < 180) me.ok = true; else {
       if (!hold) set('thinking'); let r = null;
@@ -258,9 +261,9 @@ export function createConversation(deps) {
       }
       me.t = r.text; me.ok = true;
     }
-    if (vad.on() || mine.some((x) => !x.ok)) return;                     // he talks again, or an earlier piece is not written down yet: the last one of them decides
+    if (mine.some((x) => !x.ok) || (vad.on() && !by && mine.length < 4)) return;                     // he talks again, or an earlier piece is not written down yet: the last one of them decides
     const t = all(); if (!t || (hold && isEcho(t, spoke))) { parts = []; if (hold) goOn(); else listen(); return; }
-    if (!E || E.ending(t) !== 'open' || atOnce(t)) { heard(t); return; }
+    if (by || !E || E.ending(t) !== 'open' || atOnce(t)) { heard(t); return; }
     Q.you = Q.sure = t; set('hearing'); clearTimeout(waitT); waitT = setTimeout(() => { if (mine === parts && !vad.on()) heard(t); }, me.t ? HANGS : 700);          // it hangs in the air: he is given the time to finish it
   }
   const atOnce = (t) => isBye(t) || isHush(t) || isThanks(t) || isHail(t) || isMore(t) || !!voiceCommand(t);
@@ -301,24 +304,30 @@ export function createConversation(deps) {
   }
 
   // ---------------------------------------------------------------- the phone's own dictation (no key)
-  function closeEar() { const r = sr; sr = null; taken = ''; skip = 0; if (r) safe(() => (r.abort ? r.abort() : r.stop())); }
+  const clock = (ms) => { if (typeof d.onclock === 'function') safe(() => d.onclock(ms > 600 ? ms : 0)); };
+  function closeEar() { clearTimeout(startT); const r = sr; sr = null; taken = ''; skip = 0; if (r) safe(() => (r.abort ? r.abort() : r.stop())); }
   function stopRec() { clearTimeout(endT); closeEar(); }
   const count = (t) => one(t).split(' ').filter(Boolean).length;
   /** his sentence is whole. On a computer the dictation stays open behind it until JARVIS makes a sound: when he only took a breath, the rest still arrives */
-  function mine(t) {
-    clearTimeout(endT); clearTimeout(waitT); lastWord = evIn || Date.now(); srBad = 0;
+  function mine(t, shut) {
+    clearTimeout(endT); clearTimeout(waitT); clock(0); bornT = 0; lastWord = evIn || Date.now(); srBad = 0;
     if (hold && isEcho(t, spoke)) { stopRec(); goOn(); return; }
-    if (sr && sr.continuous && !d.loud) { taken = low(t); takenN = count(t); } else closeEar();
+    if (sr && sr.continuous && !d.loud && !shut) { taken = low(t); takenN = count(t); } else closeEar();
     heard(t);
   }
   /** nothing new for a while: is he done? As long as the microphone beside the dictation still hears him, he is not */
-  function silence() { if (Q.phase !== 'hearing' || !Q.you) return; if (mic.live() && vad.on() && vad.still() < 200 && Date.now() - evIn < 4000) { endT = setTimeout(silence, 120); return; } mine(Q.you); }
+  function silence() { if (Q.phase !== 'hearing' || !Q.you) return; if (mic.live() && vad.on() && vad.still() < 200 && Date.now() - evIn < 1800) { endT = setTimeout(silence, 120); return; } mine(Q.you); }
+  /** the phone opened its dictation and is silent: no start, or sound and never a word. Once it worked in this talk a new one is opened by itself; before that the phone may still be asking him for the microphone, so he is only told */
+  function watch(r, ms) { clearTimeout(startT); startT = setTimeout(() => { if (sr !== r || Q.phase !== 'listening') return; if (!opened && ms === DEAF.start) { set('listening', { line: 'Tap Allow if your phone asks. Else tap the button once.' }); return; } if (ios) { if (ms === DEAF.words && !ears.silent()) return; if (ms === DEAF.words || ++hung > 1) { gone(); return; } } else if (++hung > 3) { lost('tap'); return; } startRec(); }, ms); }
+  /** this phone gives no more words in this launch: no loop of new ears, he is told and goes another way */
+  function gone() { ears.mark(); release(); Q.ear = ''; set('type', { why: 'deaf' }); }
   function startRec(on) {                                               // on = he is still in his sentence, only the ear closed
-    if (on) closeEar(); else { stopRec(); pre = ''; Q.you = Q.sure = ''; }
+    if (on) closeEar(); else { stopRec(); pre = ''; bornT = 0; Q.you = Q.sure = ''; }
     let best = '', was = '', full = ''; const seen = () => (skip ? full.split(' ').slice(skip).join(' ') : full), r = safe(() => new SR(), null); if (!r) { Q.ear = ''; set('type', { why: 'mic' }); return; }
     sr = r; r.lang = 'en-US'; r.interimResults = true; r.continuous = !ios; r.maxAlternatives = 1;
+    r.onstart = r.onaudiostart = () => { if (sr !== r) return; opened = 1; if (ios && !best && !pre) watch(r, DEAF.words); else clearTimeout(startT); }; r.onspeechstart = () => { if (sr !== r || best) return; clearTimeout(startT); if (!ios) watch(r, DEAF.words); };
     r.onresult = (e) => {
-      if (sr !== r) return;
+      if (sr !== r) return; clearTimeout(startT); opened = 1; hung = 0; ears.words();
       let fin = '', mid = ''; const l = (e && e.results) || [];
       for (let i = 0; i < l.length; i++) { const x = l[i] && l[i][0]; if (x) { if (l[i].isFinal) fin += x.transcript + ' '; else mid += x.transcript + ' '; } }
       best = one(fin + mid); if (!best) return; full = one(pre + ' ' + best);
@@ -327,7 +336,10 @@ export function createConversation(deps) {
         if (!again) skip += takenN; taken = ''; ++turn; if (ctl) safe(() => ctl.abort()); ctl = null; asking = false; hold = carry = ''; talker.stop();          // he goes on: what is not answered yet is one question with it, what is done stays done
       }
       const all = seen(); if (!all) return; srHeard = true; clearTimeout(quietT); Q.you = all; Q.sure = skip ? all : one(pre + ' ' + fin); const sure = !mid.trim() && !!fin.trim();
-      if (low(all) !== was) { was = low(all); evIn = Date.now(); clearTimeout(endT); if (E) endT = setTimeout(silence, ios && isHail(all) ? 650 : E.patience(all, PATIENCE)); } else if (Q.phase === 'hearing' && !sure) return;
+      if (low(all) !== was) {
+        was = low(all); evIn = Date.now(); clearTimeout(endT); bornT = bornT || evIn; const age = evIn - bornT; if (age > LONGEST.cut || (age > LONGEST.ask && E && E.ending(all) !== 'open')) { mine(all, true); return; }
+        if (E) { const p = ios && isHail(all) ? 650 : E.patience(all, PATIENCE); endT = setTimeout(silence, p); clock(p); }
+      } else if (Q.phase === 'hearing' && !sure) return;
       set('hearing'); if (sure && (!E || E.ending(all) === 'done' || atOnce(all))) mine(all);
     };
     const over = (err) => {
@@ -340,7 +352,7 @@ export function createConversation(deps) {
       if (Q.phase === 'listening' || Q.phase === 'hearing') { const my = turn, s0 = sess; setTimeout(() => { if (s0 === sess && my === turn && !sr && Q.phase === 'listening') startRec(); }, 300); }
     };
     r.onerror = (e) => over((e && e.error) || 'error'); r.onend = () => over('');
-    try { r.start(); } catch (_) { over('not-allowed'); }
+    ears.opened(); if (ios) session('auto'); watch(r, DEAF.start); try { r.start(); } catch (_) { over('not-allowed'); }
   }
 
   // ---------------------------------------------------------------- his answer
@@ -382,12 +394,18 @@ export function createConversation(deps) {
     if (p === 'speaking' || p === 'thinking') { halt(); vad.reset(); drop(); stopRec(); talker.unlock(); if (d.loud && Q.ear === 'own' && !mic.live()) { session('play-and-record'); openMic().then(listen, () => lost('mic')); } else listen(); return true; }
     if (p === 'hearing') {                                             // "send it now"
       if (Q.ear !== 'own') { if (Q.you) mine(Q.you); else if (sr) safe(() => sr.stop()); return true; }
-      const t = one(parts.map((x) => x.t).join(' ')); if (rec.length) { heardAll(); vad.reset(); } else if (t) heard(t); return true;
+      const t = one(parts.map((x) => x.t).join(' ')); if (rec.length) { heardAll(true); vad.reset(); } else if (t) heard(t); return true;
     }
     end('tap'); return true;                                           // starting or listening: a tap ends it
   }
+  /** the big button. What he said until now is the question, whatever the room does; while JARVIS talks it cuts in; while he only listens it opens a fresh ear. It never ends the talk and never throws a word away */
+  function send() {
+    const p = Q.phase; if (p === 'starting') return true; if (p !== 'hearing' && p !== 'listening') return tap();
+    if (Q.ear !== 'own') { if (Q.you) { mine(Q.you, true); return true; } if (hold) goOn(); else if (ears.silent()) gone(); else { talker.unlock(); startRec(); set('listening', { line: 'I did not catch a word. Say it again.' }); armQuiet(); } return true; }
+    const t = one(parts.map((x) => x.t).join(' ')); if (rec.length) { heardAll(true); vad.reset(); } else if (t) heard(t); else { vad.reset(); set('listening', { line: 'I did not catch a word. Say it again.' }); armQuiet(); } return true;
+  }
   function submit(text) { const t = String(text || '').trim(); if (!t) return; if (Q.phase === 'off' || Q.phase === 'type') talker.unlock(); halt(); stopRec(); drop(); vad.reset(); lastWord = Date.now(); think(t); }
-  return { start, tap, end: () => end('end'), submit, hears: (t) => { halt(); lastWord = Date.now(); heard(String(t || '')); }, phase: () => Q.phase, active: () => Q.phase !== 'off', sound,
+  return { start, tap, send, end: () => end('end'), submit, hears: (t) => { halt(); lastWord = Date.now(); heard(String(t || '')); }, phase: () => Q.phase, active: () => Q.phase !== 'off', sound,
     stats: () => ({ phase: Q.phase, ear: Q.ear, mic: mic.live(), you: Q.you, said: Q.said, voice: talker ? talker.voice() : '', coupling: +vad.coupling().toFixed(3) }) };
 }
 export default createConversation;

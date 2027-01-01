@@ -1,7 +1,7 @@
 /* THE TALK WITHOUT GOOGLE'S LIVE VOICE: he talks, JARVIS answers, he listens again, until "that's all" or End. Used when there is no key, and by itself when Google refuses.
  *   createTurns(U) -> { start({ not }), stop(), tap(), on, phase }      start and tap belong inside a tap (an iPhone gives sound and microphone only then)
  *   U = { on(type, detail), turn(text) -> Promise<reply> (the page's own road: the answer stands on the screen), first(text) -> reply | null, keys() -> { groq, gemini } }
- *   U.on('state', { state, you, sure, line })     state: off | opening | listening | hearing | thinking | speaking | paused | type          U.on('why', { why, text }) = it cannot go on, and the true reason
+ *   U.on('clock', { ms }) = he is taken to be done in ms, 0 = not now     U.on('state', { state, you, sure, line })     state: off | opening | listening | hearing | thinking | speaking | paused | type          U.on('why', { why, text }) = it cannot go on, and the true reason
  * The ears are voice-mode.js (the phone's own dictation, or his own key where the phone has none), the voice is say.js: nothing JARVIS says leaves the device. Test: tests/test_n0101_talk_turns.cjs */
 import { createConversation, answerStream, isIOS } from '../voice-mode1.js';
 import { createTalker, createHearing, createLevels, createMic, wavOf, pickDevice } from '../voice-engines.js';
@@ -11,6 +11,7 @@ const IOS = isIOS(navigator.userAgent, navigator.maxTouchPoints), APP = navigato
 /** one plain sentence each: what is true, and what helps */
 export const WHY = {
   app: 'This phone refused dictation inside the installed app: use the microphone on your keyboard, or add the free Google key.',
+  deaf: 'Your iPhone stopped passing me your words: a fault in iOS, not you. Use the microphone on your keyboard, it sends by itself.',
   dictation: 'Dictation is switched off on this phone: turn it on under Settings, General, Keyboard.',
   none: 'This browser cannot write down what you say: use the microphone on your keyboard, or add the free Google key.',
   mic: 'The microphone is blocked for this site: allow it in the settings of the phone or the browser, then tap again.',
@@ -75,7 +76,7 @@ export function createTurns(U) {
   talker.speakStream = async (w, on) => { const r = await speak(w, on); if (r.why === 'off') why('off'); else if (r.why === 'silent') why('silent', silent()); return r; };          // no sound came: the real reason, not a shrug
   function change(d) {
     if (d.phase === 'off') { last = ''; U.on('state', { state: 'off', why: d.why }); if (d.why === 'quiet') setTimeout(() => { if (!C.active()) ear.start(); }, 400); return; }
-    const k = readEar(last); if (d.phase === 'type' || (d.phase === 'paused' && (d.why === 'mic' || /^(?:app|dictation|none)$/.test(k)))) { const w = k || (d.why === 'mic' && !window.SpeechRecognition && !window.webkitSpeechRecognition ? 'none' : /blocked/.test(d.line) ? 'mic' : 'signal'); C.end(); why(w); return; }
+    const k = readEar(last); if (d.phase === 'type' || (d.phase === 'paused' && (d.why === 'mic' || /^(?:app|dictation|none)$/.test(k)))) { const w = d.why === 'deaf' ? 'deaf' : k || (d.why === 'mic' && !window.SpeechRecognition && !window.webkitSpeechRecognition ? 'none' : /blocked/.test(d.line) ? 'mic' : 'signal'); C.end(); why(w); return; }
     U.on('state', { state: STATE[d.phase] || 'listening', you: d.you, sure: d.sure, line: PLAIN.test(d.line || '') ? '' : d.line || '' });
   }
   /** his question -> what JARVIS says, from the first whole sentence on ('jarvis:words', jarvis/chain.js), and the rest of it for "more". The question is on its way at once, whether anybody listens or not */
@@ -84,13 +85,13 @@ export function createTurns(U) {
     const A = answerStream(), hear = (e) => { const d = e.detail; if (d && !d.who && typeof d.text === 'string' && stands(d.text)) A.words(d); }; window.addEventListener('jarvis:words', hear);
     (async () => (await U.first(t)) || (await U.turn(t)) || {})().then((r) => A.reply(callOf(r, U.act)), () => A.fail()).then(() => window.removeEventListener('jarvis:words', hear)); return A;
   }
-  const make = () => createConversation({ talker, endings: E, pickDevice, wavOf, createLevels, createMic, onchange: change, quietMs: IOS ? 40000 : 20000, answer,
+  const make = () => createConversation({ talker, endings: E, pickDevice, wavOf, createLevels, createMic, onchange: change, onclock: (ms) => U.on('clock', { ms }), quietMs: IOS ? 40000 : 20000, answer,
     hearing: createHearing({ keys: () => { const k = U.keys() || {}; return { groq: k.groq, gemini: not.gemini ? '' : k.gemini }; } }) });
   const ear = createStandby((rest) => { called = { rest, at: Date.now() }; const L = window.JLIVE_TALK; if (L && L.start && !L.on) L.start(); else api.start(); });          // he said the name: the same way in as a tap, and his words behind the name are the first question
   const api = {
     /** not = { gemini: true }: the key was just refused, so his words are not sent there either */
     start(o = {}) { not = o.not || {}; last = told = ''; ear.off(); if (!C) C = make(); if (C.active()) return true; const by = called; called = null; const p = C.tap(); if (by && Date.now() - by.at < 5000) Promise.resolve(p).then((ok) => { if (ok !== false && C.active()) C.hears(by.rest || 'hey jarvis'); }); return p; },
-    stop() { if (C && C.active()) C.end(); }, tap() { if (C) return C.tap(); return false; }, /** the dictation refused (the page listens to every one of them) */ refused(k) { last = k; },
+    stop() { if (C && C.active()) C.end(); }, tap() { if (C) return C.tap(); return false; }, /** the big button: what he said until now is the question, whatever the room does */ send() { if (C) return C.send(); return false; }, /** the dictation refused (the page listens to every one of them) */ refused(k) { last = k; },
     get on() { return !!C && C.active(); }, get phase() { return C ? C.phase() : 'off'; }, voiceOn: isOn, /** the ear for his name after a talk: { on, start(), off(), allow(yes) } */ ear,
   };
   return api;

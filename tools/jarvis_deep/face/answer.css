@@ -106,3 +106,5 @@ ol.fa-l { gap: 10px !important; } .fa-l ol.fa-l { gap: 6px !important; } .fa-l o
 @keyframes fa-in { from { opacity: 0; } } @keyframes fa-rise { from { opacity: 0; transform: translateY(8px); } } @keyframes fa-grow { from { transform: scaleX(0); } } @keyframes fa-turn { to { transform: rotate(405deg); } } @keyframes fa-zoom { from { opacity: 0; transform: scale(.96); } }
 .fa-calm, .fa-calm *, .fa-calm *::before, .fa-calm *::after { animation: none !important; } @media (prefers-reduced-motion: reduce) { .fa *, .fa *::before, .fa *::after, .fa-big, .fa-big * { animation: none !important; } }
 html[data-oct="p"] .fa-q { font-size: 17px; line-height: 22px; }
+/* 911 and 988: full width, red, the first thing under the words */
+.fa-sos { display: grid; gap: 10px; width: 100%; max-width: 420px; } .fa .fa-sos1 { display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 14px; background: #c81e2d; color: #fff; font: 600 18px/1.2 system-ui, sans-serif; letter-spacing: 0; text-decoration: none; text-transform: none; } .fa[data-fa="one"] .fa-sos { margin-inline: auto; } .fa-sos ~ .fa-next .fa-ask { min-height: 46px; }

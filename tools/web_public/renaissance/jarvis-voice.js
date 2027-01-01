@@ -8,6 +8,7 @@
  *   "Hey JARVIS" "listen for hey JARVIS": off until he says it, a sign stands on the page while it is on, nothing is heard when the page is hidden (../jarvis/anywhere-wake.js)
  *   his words    "slower", "pause", "skip this", "say that again", "use my headset", "stop reading and answer my question" are done here at once, typed or spoken
  * window.JVOICE = what this file exports. Tests: tests/catalog/test_voice.cjs (a pretend microphone and a pretend voice), tests/test_say.cjs */
+import { EAR } from '../jarvis/ear-state.js?v=1';
 import * as V from '../jarvis/say.js';
 import { voiceCommand, isIOS, isHail, PATIENCE } from '../jarvis/voice-mode1.js';
 import { createMic, pickDevice } from '../jarvis/voice-engines.js';
@@ -96,7 +97,7 @@ export function listen(o) {
     const r = me.sr = new SR(); r.lang = navigator.language && /^[a-z]{2}-/i.test(navigator.language) ? navigator.language : 'en-US'; r.interimResults = true; r.continuous = !!(x.held || x.long); r.maxAlternatives = 1; const before = me.sure;
     r.onresult = (e) => {
       if (rec !== me || me.sr !== r) return; let sure = '', maybe = ''; for (let i = 0; i < e.results.length; i++) { const t = e.results[i][0].transcript.trim(); if (e.results[i].isFinal) sure += t + ' '; else maybe += t + ' '; }
-      me.sure = (before + ' ' + sure).replace(/\s+/g, ' ').trim(); maybe = maybe.replace(/\s+/g, ' ').trim(); const had = me.heard; me.heard = (me.sure + ' ' + maybe).trim().slice(0, x.long ? 60000 : 400); me.quiet = 0; if (H() && meter.hidden) H().hear();
+      EAR.words(); me.sure = (before + ' ' + sure).replace(/\s+/g, ' ').trim(); maybe = maybe.replace(/\s+/g, ' ').trim(); const had = me.heard; me.heard = (me.sure + ' ' + maybe).trim().slice(0, x.long ? 60000 : 400); me.quiet = 0; if (H() && meter.hidden) H().hear();
       if (x.long) { x.long(me.sure, maybe); return; } field.value = me.heard; words(me.sure, maybe); if (x.held) return; if (ENDS && me.heard && (me.heard !== had || !me.endT)) calm(); if (sure && !maybe && (!ENDS || ENDS.ending(me.heard) === 'done' || voiceCommand(me.heard))) take(), stopIt(r);
     };
     r.onspeechstart = () => { if (H() && meter.hidden) H().hear(); };
@@ -106,17 +107,17 @@ export function listen(o) {
       if (x.long) { x.long(me.sure, '', k); return; } if (!me.heard) deaf();
     };
     r.onend = () => { if (rec !== me || me.sr !== r) return; if (one && me.endT && !me.done) { me.sure = me.heard; try { start(); } catch (e) { /* the clock goes on, and what he said is asked */ } return; } if ((x.long || x.held) && !me.done && me.quiet++ < 40) { if (x.long) { me.sure = me.heard; x.long(me.sure, ''); } else me.sure = me.heard; setTimeout(() => { if (rec === me && !me.done) try { start(); } catch (e) { take(); } }, 120); return; } take(); };
-    r.start();
+    EAR.opened(); if (EAR.ios) try { navigator.audioSession.type = 'auto'; } catch (e) { /* as it is */ } r.start();
   };
   const stopIt = (r) => { try { r.stop(); } catch (e) { /* ended */ } };
   /** he let go: a moment for the last word to arrive, then it is asked */
-  me.finish = () => { if (rec !== me || me.done) return; me.done = true; stopIt(me.sr); setTimeout(take, 1500); };
+  me.finish = () => { if (rec !== me || me.done) return; me.done = true; stopIt(me.sr); setTimeout(take, me.heard && !x.held ? 600 : 1500); };
   try { start(); } catch (e) { rec = null; note('Voice could not start. Tap the mic to try again.'); return null; }
   if (!x.long) face(true); lightUp(); return me;
 }
 const other = () => !!window.JASK && window.JASK.open && window.JASK.open();   // "Keep talking" has the microphone (jarvis-ask.js)
 let holdT = 0, held = null, skip = false;
-mic.addEventListener('pointerdown', (e) => { clearTimeout(holdT); skip = false; if (other() || rec || e.button) return; holdT = setTimeout(() => { held = listen({ held: true }); skip = true; }, 380); });
+mic.addEventListener('pointerdown', (e) => { clearTimeout(holdT); skip = false; if (other() || rec || e.button || e.pointerType === 'touch') return; holdT = setTimeout(() => { held = listen({ held: true }); skip = true; }, 380); });
 const letGo = () => { clearTimeout(holdT); if (held) { const h = held; held = null; h.finish(); } }; addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo); mic.addEventListener('contextmenu', (e) => { if (skip) e.preventDefault(); });
 mic.addEventListener('click', () => { if (skip) { skip = false; return; } if (other()) return; if (rec) { const r = rec; if (r.heard) r.finish(); else { deaf(); note(''); } return; } listen(); });
 /* the space bar is the microphone only when no field, button or window wants it */
@@ -169,7 +170,7 @@ function homeward(r) {
   else if (r.run) { plate(r.text, [btn(r.name === 'Maps' ? 'Open Maps' : 'Run again', () => jump(r.run)), ...(r.name === 'Maps' ? [] : [btn('It did not run', () => { house.unmade(r.name); plate(`Then the shortcut is missing or has another name. It must be called exactly "${r.name}".`, [btn('Open Shortcuts', () => jump('shortcuts://'))]); })])]); jump(r.run); } else plate(r.text);
   if (V.isOn()) V.say(r.say || r.text, { lights: true });
 }
-const wake = async () => waker || (waker = (await import('../jarvis/anywhere-wake.js?v=1')).createWake({ claps: () => import('./os/jarvis-plus.js').then((x) => x.claps),
+const wake = async () => waker || (waker = (await import('../jarvis/anywhere-wake.js?v=2')).createWake({ claps: () => import('./os/jarvis-plus.js').then((x) => x.claps),
   onWake(rest) { waker.held = true; if (rest) { if (!command(rest)) ask(rest); } else listen(); }, onState(s) { sign.hidden = !(s.on || (s.how && s.line)); sign.textContent = s.on ? 'I hear "Hey JARVIS". Stop' : 'Tap to listen again'; sign.dataset.off = s.on ? '' : '1'; if (!s.on && s.line) note(s.line); dispatchEvent(new Event('resize')); } }));
 const sign = btn('', () => { if (near) { near(); note('I stopped listening for my name.'); } else if (sign.dataset.off) waker.again(); else { waker.off(); note('I stopped listening for my name.'); } }, 'rm-chip'); sign.style.cssText = 'margin:0 var(--hs-gut);align-self:flex-start;width:auto;pointer-events:auto'; sign.hidden = true; hint.before(sign);
 /* the same ear for ten minutes after a talk that ended by itself (../jarvis/live/turns.js): the same sign while it is open, one tap shuts it */

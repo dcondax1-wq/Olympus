@@ -15,7 +15,7 @@ const CLAUDE_VOICES = [['buttery', 'Buttery (British, smooth)'], ['rounded', 'Ro
 
 const CAP = 1300;                     // about 90 seconds of talk
 const REST = 'The rest is on your screen.', CODE = 'The code is on your screen.', TABLE = 'The table is on your screen.';
-const TURN_MS = 1300, TURN_LONG_MS = 2200, QUIET_MS = 25000, ECHO_MS = 700, SEND_MS = 1800;
+const TURN_MS = 1300, TURN_LONG_MS = 2200, QUIET_MS = 25000, ECHO_MS = 700, SEND_MS = 1800, SEND_SHORT_MS = 2600, LONGEST_MS = 40000;          // no turn is longer than LONGEST: a television that never stops cannot keep it open
 const BACKOFF = [150, 500, 1200, 2500, 5000, 8000];
 
 /* ------------------------------------------------------------------ plain words out of an answer */
@@ -328,14 +328,14 @@ export function createVoice(opt = {}) {
 
   /* ---------------------------------------------------------------- listening with the browser's recogniser */
   let rec = null, want = false, granted = false, gaveUp = false, killed = false, deaf = false, fails = 0, base = 0, marks = [], results = [], carry = '', lastTurn = '';
-  let turnOpen = false, mode = '', woke = false, spoke = false, closing = false, turnT = 0, quietT = 0, againT = 0, cutT = 0, waiting = 0;      // mode 'wake': only "hey jarvis" counts
+  let turnOpen = false, mode = '', woke = false, spoke = false, closing = false, turnAt = 0, recAt = 0, heardOnce = false, silent = 0, turnT = 0, quietT = 0, againT = 0, cutT = 0, waiting = 0;      // mode 'wake': only "hey jarvis" counts
   function startRec() {
     againT = clear(againT); if (rec || speechDead || dead) return; let r, got = false, err = ''; const t0 = now();
     try { r = new Rec(); } catch (e) { speechOff(); return; }
     r.continuous = true; r.interimResults = true; r.maxAlternatives = 1; r.lang = 'en-US'; base = 0; marks = []; results = []; deaf = false; rec = r;
     r.onstart = () => { if (rec === r) { granted = true; if (noted === 'Tap to talk again.') noted = ''; } };
-    r.onspeechstart = () => { if (rec === r) spoke = true; };
-    r.onresult = (e) => { if (rec !== r || deaf || dead) return; got = true; granted = true; results = e.results || []; hear(); };
+    r.onspeechstart = () => { if (rec === r) { spoke = true; silent = 0; } }; recAt = t0;
+    r.onresult = (e) => { if (rec !== r || deaf || dead) return; got = true; granted = true; spoke = heardOnce = true; silent = 0; results = e.results || []; hear(); };
     r.onerror = (e) => { if (rec === r) err = (e && e.error) || 'error'; if (rec === r && (err === 'not-allowed' || err === 'service-not-allowed')) { rec = null; denied(); } };
     r.onend = () => {
       if (rec !== r) return; const mine = deaf; if (!deaf) carry = turnText(); rec = null; results = []; base = 0; marks = []; deaf = false; if (!want || dead) return;
@@ -347,6 +347,8 @@ export function createVoice(opt = {}) {
     try { r.start(); } catch (e) { rec = null; fails++; if (fails > 5) giveUp('I lost the microphone. Tap me to talk again.'); else if (want) againT = after(BACKOFF[fails], () => { againT = 0; if (want) startRec(); }); }
   }
   function stopEar() { want = false; mode = ''; againT = clear(againT); closeTurn(); const r = rec; rec = null; results = []; base = 0; marks = []; carry = ''; if (r) { try { (r.abort || r.stop).call(r); } catch (e) { /* ignore */ } } }
+  /** an iPhone whose recogniser runs but never passes a sound on (WebKit bugs 326069 and 321436: after the first time in one launch). by = he tapped "send" and there is not one word */
+  function deafEar(by) { if (!IOS || spoke || !rec || now() - recAt < 2500) return false; silent++; if (!(heardOnce && by) && silent < 2) return false; silent = 0; speechOff(); note('Your iPhone stopped passing me your words: a fault in iOS, not you. Tap the box and use the microphone key of your keyboard, it sends by itself.'); sync(); return true; }
   function giveUp(text) { stopEar(); gaveUp = true; fails = 0; note(text); sync(); }
   function speechOff() { speechDead = true; stopEar(); refreshCaps(); }
   function denied() {
@@ -388,22 +390,22 @@ export function createVoice(opt = {}) {
   function cutIn() { cutT = clear(cutT); const t = turnText(); turnOpen = true; hush(); heard(t); sync(); }
   function heard(t) {
     if (t === lastTurn) return; const more = words(t).length - words(lastTurn).length; lastTurn = t; kick(more); pulse(); call(opt.onHeard, t, false);
-    quietT = clear(quietT); clear(turnT); turnT = after(closing ? 300 : unfinished(t) ? TURN_LONG_MS : TURN_MS, endTurn);
+    quietT = clear(quietT); if (closing === 2 && turnT) return; if (closing) closing = 2; if (!turnAt) turnAt = now(); clear(turnT); turnT = after(Math.max(0, Math.min(closing ? 300 : unfinished(t) ? TURN_LONG_MS : TURN_MS, turnAt + LONGEST_MS - now())), endTurn);
   }
   function openTurn() {
     turnOpen = true; spoke = closing = false; waiting = clear(waiting); mode = ''; gaveUp = false; want = true; startRec();
     clear(quietT); quietT = after(QUIET_MS, rest); sync();
   }
-  function closeTurn() { turnOpen = false; closing = false; lastTurn = ''; turnT = clear(turnT); quietT = clear(quietT); cutT = clear(cutT); }
+  function closeTurn() { turnOpen = false; closing = false; turnAt = 0; lastTurn = ''; turnT = clear(turnT); quietT = clear(quietT); cutT = clear(cutT); }
   /** Nobody speaks: be still. With the wake word switched on, the ear stays open for "hey jarvis" only. */
-  function rest() { const keep = wakeOn() && want; closeTurn(); if (keep) { forget(); mode = 'wake'; if (!rec && !againT) startRec(); } else stopEar(); sync(); }
+  function rest() { if (turnOpen && !lastTurn && deafEar(false)) return; const keep = wakeOn() && want; closeTurn(); if (keep) { forget(); mode = 'wake'; if (!rec && !againT) startRec(); } else stopEar(); sync(); }
   /** These words are done. A result the browser has not closed would come back with old words in it, so then the recogniser starts anew. */
   function forget() {
     const openEnd = results.length > base && !isFinal(); base = results.length; carry = ''; lastTurn = ''; turnT = clear(turnT);
     if (openEnd && rec) { const r = rec; deaf = true; try { (r.abort || r.stop).call(r); } catch (e) { /* ignore */ } after(1500, () => { if (rec === r && deaf) { rec = null; deaf = false; if (want) startRec(); } }); }
   }
   function endTurn() {
-    turnT = clear(turnT); const t = afterWake(turnText()); forget();
+    turnT = clear(turnT); turnAt = 0; const t = afterWake(turnText()); forget();
     const stop1 = closing && !t; closing = false; if (stop1) { rest(); return; }
     if (!t || hushOnly(t)) { if (t) call(opt.onHeard, t, true); if (A && !A.ended && /\b(?:stop|quiet|silence|hush|shut|enough)\b/.test(plain(t))) A.muted = true; quietT = clear(quietT); if (handsOn() || /jarvis|wait|hold/i.test(t)) quietT = after(QUIET_MS, rest); else rest(); flush(); sync(); return; }
     closeTurn(); if (!handsOn()) { if (wakeOn()) mode = 'wake'; else stopEar(); } else { clear(waiting); waiting = after(180000, rest); }
@@ -423,9 +425,9 @@ export function createVoice(opt = {}) {
       flush(); sync();
     });
   }
-  function dictWords() { const d = D; if (!d) return; const t = dText(d); if (t === d.last) return; kick(words(t).length - words(d.last).length); d.last = t; call(opt.onHeard, t, false); if (d.ending) return; clear(d.t); d.t = after(t ? (unfinished(t) ? TURN_LONG_MS : TURN_MS) : 12000, () => endDict(d)); }
+  function dictWords() { const d = D; if (!d) return; const t = dText(d); if (t === d.last) return; kick(words(t).length - words(d.last).length); d.last = t; call(opt.onHeard, t, false); if (d.ending) return; clear(d.t); if (t && !d.from) d.from = now(); d.t = after(t ? Math.max(0, Math.min(unfinished(t) ? TURN_LONG_MS : TURN_MS, d.from + LONGEST_MS - now())) : 12000, () => endDict(d)); }
   function endDict(d) {
-    if (D !== d || d.ending) return; d.ending = true; clear(d.t); d.t = after(4000, () => dictDone(d)); let p;
+    if (D !== d || d.ending) return; d.ending = true; clear(d.t); d.t = after(dText(d) ? 1500 : 3000, () => dictDone(d)); let p;
     try { p = dict.stop(); } catch (e) { p = null; } Promise.resolve(p).then(() => dictDone(d), () => dictDone(d));
   }
   function dictDone(d, drop) { if (D !== d || dead) return; D = null; clear(d.t); const t = dText(d); if (t && !drop && !hushOnly(t)) send(t); else { if (t) call(opt.onHeard, t, true); flush(); } sync(); }
@@ -447,14 +449,14 @@ export function createVoice(opt = {}) {
     const ty = (e && e.inputType) || ''; if (!kb.seen && !was.trim() && now() - kb.keyAt > 80) kbReset();   // an empty field starts a new text
     kb.seen = false; if (NOT_SPOKEN.test(ty)) kb.typed = true; if (kb.typed) { kbStop(); return; }
     const one = more === 1, pickd = one && (/\s$/.test(v) || ty === 'insertReplacementText');      // the suggestion bar puts one whole word and a space
-    if (more > 0 && !pickd) kb.n += more; if (kb.n < 3 || !autoSend()) { kbStop(); return; }
+    if (more > 0 && !pickd) kb.n += more; if (kb.n < 1 || !autoSend()) { kbStop(); return; }
     if (talking()) hush(); kick(Math.max(1, more)); kb.live = true; kb.at = now(); kb.t = clear(kb.t); call(opt.onSending, 0); kb.t = after(60, kbTick); sync();
   }
   function kbTick() {
     kb.t = 0; if (!kb.live) return; if (String(field.value || '') !== kb.val) { kbStop(); return; }   // the page changed the field: not ours any more
-    const f = Math.min(1, (now() - kb.at) / (unfinished(kb.val) ? SEND_MS + 700 : SEND_MS)); call(opt.onSending, f); if (f >= 1) kbSend(); else kb.t = after(60, kbTick);
+    const f = Math.min(1, (now() - kb.at) / (kb.n < 3 ? SEND_SHORT_MS : unfinished(kb.val) ? SEND_MS + 1200 : SEND_MS)); call(opt.onSending, f); if (f >= 1) kbSend(); else kb.t = after(60, kbTick);
   }
-  function kbSend() { const t = kb.val.trim(); kbReset(); kb.val = ''; kbStop(); if (t) { noted = ''; call(opt.onAsk, t); } }
+  function kbSend() { const t = kb.val.trim(); kbReset(); kb.val = ''; kbStop(); if (t) { noted = ''; if (IOS) { try { field.blur(); } catch (e) { /* ignore */ } } call(opt.onAsk, t); } }          // without the blur the keyboard goes on dictating into the next question
   if (field) { on(field, 'keydown', kbKey); on(field, 'beforeinput', kbBefore); on(field, 'input', kbInput); }
 
   /* ---------------------------------------------------------------- the platform answers (late, or never) */
@@ -508,7 +510,7 @@ export function createVoice(opt = {}) {
       if (D) { if (dText(D) || D.t) endDict(D); else { const d = D; d.ending = true; try { quiet(dict.stop()); } catch (e) { /* ignore */ } dictDone(d, true); } return; }
       if (turnOpen && !talking()) { 
         /* his last words may still be on their way: give them a moment, but a second tap ends it at once */
-        const t = turnText(), late = t ? now() - ear.at < 350 : spoke; if (closing || !late) { if (t) endTurn(); else rest(); } else { closing = true; clear(turnT); turnT = after(t ? 350 : 900, endTurn); } return;
+        const t = turnText(), late = t ? now() - ear.at < 350 : spoke; if (closing || !late) { if (t) endTurn(); else if (!deafEar(true)) rest(); } else { closing = true; clear(turnT); turnT = after(t ? 350 : 900, endTurn); } return;
       }
       if (caps.talk === 'speech') { if (mode === 'wake' && rec) forget(); turnOpen = true; openTurn(); hush(); } else if (caps.talk === 'dictation') { startDict(); hush(); } else if (caps.talk === 'keyboard') { hush(); try { field.focus(); } catch (e) { /* ignore */ } }
     },
