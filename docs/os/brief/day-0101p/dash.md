@@ -11,6 +11,7 @@ Branch `day-0101p-dash`, on top of `day-0101p-join` 4475377b. All on his device,
 | "Which page shows oil", "is there a page about insiders" | the page, its one line, the door |
 | "What changed since yesterday", "did anything change on gamma" | only what moved, new number (was old number) |
 | "Search everything for gold" | pages, tests, rejected ideas, his own tasks and notes, in under 0.2 s |
+| After any page: "what does it say about the ten year", "read me more", "which one is newer", "open it" | he stays on the page just named |
 | "How old is the Kalshi data", "which dashboards are out of date" | the day and the age |
 | On any page: "where am I", "what does this say", "show me the biggest number", "press Week", "next page" | he answers from the screen, scrolls and lights it up, presses a harmless button, walks on |
 
@@ -22,3 +23,24 @@ Private: accounts, money, agency, planner, personal stay on the device (`private
 3. `sw.js` / build list: `jarvis/dash/pages.js`, `talk.js`, `reader.js`, `everything.js`, `index.json`, and `jarvis/anywhere-page.js`.
 4. Tags: `anywhere-ask.js?v=27` to 28 in `jarvis/anywhere.js`; `anywhere-do.js?v=1` to 2 in `anywhere-ask.js`, `anywhere-page.js`, `act-thread.js`, `renaissance/jarvis-voice.js`; `extra/index.js?v=1` to 2 in `renaissance/os/jarvis-plus.js`. Then the pocket.
 5. With BRAIN's `jarvis/hands.js` in, my 7 tools add themselves through `window.JHANDS` (tried with their file). APPBRAIN can bundle `jarvis/dash/index.json` and `pages.js` as they are.
+6. `STATE.md`: one line that DASH is on `day-0101p-dash`, waiting for the lead to join it.
+
+## Changed files
+`jarvis/dash/{pages,talk,reader,everything}.js`, `jarvis/dash/index.json` (built), `jarvis/extra/dash.js`, `jarvis/anywhere-{ask,do,page,source}.js`, `tools/dash_index.cjs`, `tests/test_p0101_dash_{talk,any_lines}.mjs`, `tests/test_p0101_dash_{page,any_page}.cjs`, the patch above.
+
+## Tests
+@@TESTS@@
+- Older suites, same on the join without my work: jarvis_page 77/77, jarvis_talk 351/351, n0101_talk_core 105/105, n0101_talk_turns, w26_j-anywhere, rooms_map 16/16, no_gold 9/9, no_greek.
+- Red before me, still red: jarvis_bank 370 (floor 385), jarvis_connect 168/170, jarvis_visuals 398/401, jarvis_know 88/92, jarvis_reach 431/432, w26_j-agent 640/645, w26_start_by 19/23, mffu_center 40/41, privacy_sweep 5/7, public_build_privacy (random bytes in the pocket's Python file), test_no_blitz_public (`jarvis/safety.js` names it a third time, GUARD's file). `test_jarvis_ask.py` did not run: no Python Playwright here.
+
+## Only a real phone shows
+How fast a page is read on the iPhone (0.2 to 0.6 s here), his voice, and a page opening inside a talk.
+
+## Did not work, or is thin
+- Pages that are only a 3D picture (Data room, The giant) have no words: he says so and offers the door.
+- Voice typing is caught for the names here ("cal she", "vicks", "emfu", "um"); other mishearings will turn up on the phone.
+- "What does Olympus say about the first hour" still picks Oil Wednesday: the words match, the subject does not.
+- Many pages carry old numbers (Overnight is from Dec 23 and still says "a tiny gap down"). He now says the day out loud; the pages themselves do not.
+
+## Next
+A small picture of the page next to the answer (the posters exist, the answer has no place for a picture yet), and the same reader as the source for the morning brief.

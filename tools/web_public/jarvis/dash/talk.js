@@ -97,8 +97,8 @@ export function createDash(o) {
 
   /** one page, read now (kept for two minutes); null when it could not be read */
   async function look(p, op = {}) {
-    const k = fresh.get(p.p); if (k && clock() - k.t < 120000) return k.r; step(`Reading ${p.t}`); let r = null; try { r = await read(p.p, { ms: op.ms || 7000, signal: op.signal }); } catch (e) { r = null; }
-    if (!r || !r.ok || r.broken && !r.lead) return null; remember(p, r);
+    const k = fresh.get(p.p); if (k && clock() - k.t < 120000) return k.r; step(`Reading ${p.t}`); let r = null; try { r = await read(p.p, { ms: op.ms || 7000, signal: op.signal, few: !his(p) && !(p.m || []).length }); } catch (e) { r = null; }
+    if (!r || !r.ok || r.broken && !r.lead || r.late && !r.numbers.length) return null; remember(p, r);          // half a page is no page: its last known line, with its day, is the better answer
     /* "2 accounts need a trade by Mon Dec 28" read on Jan 1: never said as if it still stood, wherever he uses this page */
     if (his(p) && gone(r.lead)) { const T = P.get('renaissance/trading.html'), t = /\ba trade by\b/.test(r.lead) && T && T !== p ? await look(T, op) : null, now = t && /\ba trade by\b/.test(t.lead || '') && !gone(t.lead) ? dot(t.lead) : ''; r = { ...r, lead: now ? `${now} ${p.t} is behind: it still says ${low1(r.lead)}` : `This page is behind, but still says: ${low1(r.lead)}` }; }
     fresh.set(p.p, { t: clock(), r }); return r;
@@ -127,7 +127,7 @@ export function createDash(o) {
   async function readPage(p, w, op) {
     if (/^(?:what |which |the )?(?:main |big |key )?(?:numbers?|figures?|things?|top)(?: (?:is|are))?$/.test(w.about || '')) w = { ...w, about: '', all: /s\b/.test(w.about) };
     /* his own rooms have answers that were tuned to his numbers: those first, the page itself when they have nothing */
-    if (his(p) && !w.about && !w.all && ask) { const t = await usual(`what does the ${bare(p.t)} page say`); if (t) return keep('read', [p], R('read', t.text, { say: t.say, from: t.from || p.t, links: [link(p)], visual: t.visual || null, private: true })); }
+    if (his(p) && !w.about && !w.all && ask) { const t = await Promise.race([usual(`what does the ${bare(p.t)} page say`), new Promise((ok) => setTimeout(ok, 3000, null))]); if (t) return keep('read', [p], R('read', t.text, { say: t.say, from: t.from || p.t, links: [link(p)], visual: t.visual || null, private: true })); }
     const r = await look(p, op);
     if (!r) { if (!his(p) && p.l) return keep('read', [p], R('read', `${dot(p.l)}\nThat is how it stood on ${dayOf(P.day)}: the page did not load just now.`, { from: p.t, links: [link(p)] })); return keep('read', [p], R('door', `${p.t}: ${dot(low1(p.d))} It has to be seen, I cannot read it out. Say "open it" and you are there.`, { from: 'The page map', links: [link(p)], private: his(p) })); }
     const d = dated(r), from = `${p.t}${d ? ', ' + d : ''}`;
@@ -152,7 +152,7 @@ export function createDash(o) {
 
   async function compare(w, op) {
     const A = P.find(w.a, { loose: true }), B = P.find(w.b, { loose: true }), a = A && A.page, b = B && B.page; if (!a || !b) return null; if (a === b) return readPage(a, {}, op); const ra = await look(a, op), rb = await look(b, op); if (!ra && !rb) return null;
-    const pv = his(a) || his(b), L = (p, r) => `${p.t}: ${r ? dot(low1(r.lead || p.d)) : 'it did not load just now.'}`, na = ra ? tell(a, ra, 30) : [], nb = rb ? tell(b, rb, 30) : [], both = na.map(([l, v]) => { const m = nb.find(([x]) => bare(x) === bare(l)); return m && [l, v, m[1]]; }).filter(Boolean).slice(0, 5);
+    const pv = his(a) || his(b), L = (p, r) => `${p.t}: ${r ? dot(low1(r.lead || p.d)) : !his(p) && p.l ? `${dot(low1(p.l))} (That is from ${dayOf(P.day)}.)` : 'it did not load just now.'}`, na = ra ? tell(a, ra, 30) : [], nb = rb ? tell(b, rb, 30) : [], both = na.map(([l, v]) => { const m = nb.find(([x]) => bare(x) === bare(l)); return m && [l, v, m[1]]; }).filter(Boolean).slice(0, 5);
     /* the same number on both pages stands in a table; different numbers are not put side by side as if they were one thing */
     const own = (p, N) => (!both.length && N.length ? `\n${p.t}: ${N.slice(0, 2).map(lineOf).join(', ')}` : ''), rows = both;
     const text = `${L(a, ra)}\n${L(b, rb)}${both.length ? '\n' + both.map(([l, x, y]) => `${l}: ${x} against ${y}`).join('\n') : ''}${own(a, na)}${own(b, nb)}`;
@@ -286,6 +286,7 @@ export function createDash(o) {
   /** is this sentence about a page here? instant, never loads anything by itself */
   function plan(text) {
     if (!P) return null; const w = parse(text); if (!w || THIS.test(w.a || '') || /^(?:the )?(?:first|second|third|fourth|last|other|next|previous)(?: one| two| page)?$/.test(w.a || '')) return null; const pageWord = new RegExp(`\\b${PG}\\b`).test(w.q), f = w.a && w.a !== 'it' ? P.find(w.a) : null;
+    if (!pageWord && /^(?:read|open|changed|fresh)$/.test(w.kind) && /^(?:today s |day s )?plan(?: (?:for )?(?:today|tomorrow|tonight|this week|the day))?$/.test(w.a || '')) return null;          // "what is on my plan" is his day, not the money page
     if (/^(?:list|newpages|stale|accounts)$/.test(w.kind)) return w.kind === 'list' && w.a && !P.room(w.a) && !groupOf(w.a) ? null : w;
     if (w.kind === 'round') return groupOf(w.a) || HIS[P.room(w.a)] || P.room(w.a) === 'data' ? w : null;
     if (w.kind === 'all') return w; if (w.kind === 'several') { const L = w.L.map((n) => P.find(n)).filter((x) => x && !x.two && x.how !== 'sound').map((x) => x.page); return L.length > 2 && L.length === w.L.length ? { ...w, L } : null; }

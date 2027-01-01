@@ -95,16 +95,18 @@ function quiet(w, log) {
 }
 const PC = /^(?:nq\/(?!hubs\/|market|orderflow|terminal)|journal\/|ledger\/|renaissance\/(?:trading|bots|activity|mffu|livechart)\.html)/;          // pages whose numbers come from the PC's report
 const HERE = /^renaissance\/(?:planner|personal|more|today|memory)\.html/;          // pages that live on this device: no file says when
+/* words or numbers stand there already: on a slow phone the scene can be up before them */
+const has = (d, both) => { const x = extract(d); return both ? !!x.lead && x.numbers.length > 0 : !!x.lead || x.numbers.length > 0; };
 let line = Promise.resolve();          // one frame at a time: a phone has little memory
 export function readLive(path, opt) { const job = line.then(() => frame(path, opt || {})); line = job.catch(() => {}); return job; }
-async function frame(path, { ms = 7000, signal, root = ROOT, keep } = {}) {
+async function frame(path, { ms = 7000, signal, root = ROOT, keep, few } = {}) {
   const D = globalThis.document, t0 = Date.now(), hub = /^renaissance\/hubs\//.test(path), url = new URL(path, root), log = { busy: 0, last: t0, files: [] };
   if (url.href.indexOf(root)) throw new Error('not a page of this site');
   if (hub) { url.searchParams.set('peek', '1'); url.searchParams.set('still', '1'); } url.searchParams.set('oly-tier', 'off');
   const f = D.createElement('iframe'); f.title = ''; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.setAttribute('inert', ''); f.dataset.dash = '1';
   f.style.cssText = `position:fixed;left:-3000px;top:0;width:${hub ? 1180 : 402}px;height:${hub ? 900 : 874}px;border:0;opacity:.01;pointer-events:none;z-index:-1;contain:strict`;
   f.src = url.href; (D.body || D.documentElement).appendChild(f);
-  let moved = t0, watch = null, loaded = false, ready = 0, out = null; f.addEventListener('load', () => { loaded = true; });
+  let moved = t0, watch = null, loaded = false, ready = 0, out = null, done = false; f.addEventListener('load', () => { loaded = true; });
   const win = () => { try { const w = f.contentWindow; return w && w.location && w.location.href !== 'about:blank' && w.document && w.document.documentElement ? w : null; } catch (e) { return null; } };
   try {
     while (Date.now() - t0 < ms) {
@@ -114,13 +116,13 @@ async function frame(path, { ms = 7000, signal, root = ROOT, keep } = {}) {
         quiet(w, log);
         if (!watch && w.document.body) { watch = new w.MutationObserver(() => { moved = Date.now(); }); watch.observe(w.document.body, { childList: true, characterData: true, subtree: true }); }
         if (hub && w.HUB && (w.HUB.ready || w.HUB.error)) {                                                    // ready = the scene stands; its words may still be on their way on a slow phone
-          if (!ready) ready = Date.now(); const o = w.document.querySelector('.hub-one'), said = o ? one(o.textContent) : ''; if (w.HUB.error || Date.now() - ready > 2500 || log.busy <= 0 && Date.now() - Math.max(moved, log.last) > 130 && Date.now() - ready > 50 && (!o || o.hidden || said.length > 20)) break; await sleep(30); continue;
+          if (!ready) ready = Date.now(); const o = w.document.querySelector('.hub-one'), said = o ? one(o.textContent) : ''; if (w.HUB.error || Date.now() - ready > 4500 || Date.now() - ready > 2500 && has(w.document) || log.busy <= 0 && Date.now() - Math.max(moved, log.last) > 130 && Date.now() - ready > 50 && (!o || o.hidden || said.length > 20) && has(w.document, !few)) { done = true; break; } await sleep(30); continue;
         }
-        const now = Date.now(); if (loaded && log.busy <= 0 && now - log.last > 220 && (now - moved > 260 || now - Math.max(log.last, t0) > 1500)) break;
+        const now = Date.now(); if (loaded && log.busy <= 0 && now - log.last > 220 && (now - moved > 260 || now - Math.max(log.last, t0) > 1500) && (now - t0 > 6000 || has(w.document, hub && !few && now - t0 < 3500))) { done = true; break; }
       }
       await sleep(w ? 30 : 4);
     }
-    const w = win(); if (w && w.document.body) { only(w.document, url.hash.slice(1)); out = extract(w.document); out.nofile = !!(w.HUB && w.HUB.error); }
+    const w = win(); if (w && w.document.body) { only(w.document, url.hash.slice(1)); out = extract(w.document); out.nofile = !!(w.HUB && w.HUB.error); out.late = !done; }
   } catch (e) { out = null; } finally { if (watch) try { watch.disconnect(); } catch (e) { /* gone */ } if (!keep) f.remove(); }
   if (!out) return { path, ok: false, title: '', lead: '', lines: [], numbers: [], inline: [], heads: [], files: [], at: null, ms: Date.now() - t0 };
   const base = (x) => x.path.split('/').pop().replace(/\.json$/, ''), name = path.split('/').pop().replace(/\.html$/, ''), now = Date.now(), F = log.files.filter((x) => Number.isFinite(x.at) && x.at <= now + 864e5), own = F.filter((x) => base(x) === name), pc = PC.test(path) ? F.filter((x) => base(x) === 'board') : [];
