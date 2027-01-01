@@ -76,11 +76,12 @@ def change_last(ctx, tool, args, open=False):
     return {**out, "say": f"Changed. {out['say']}"}
 
 
-def back(mission=None, only=None):
-    """take back what the last tool call (or a whole mission) changed. What he changed since then stays"""
+def back(mission=None, only=None, record=None):
+    """take back what the last tool call (or a whole mission) changed. What he changed since then stays. record = the last change to that one thing, whatever was done after it"""
     done, L = set(store.meta("undone") or []), [l for l in reversed(store.logs(ref=mission, limit=3000)) if l["data"].get("undo")]; L = [l for l in L if l["n"] not in done]
     F = (store.meta("fixed") or {}) if only and L and L[0]["data"].get("tool") == "change_last" else None
     if only: L = [l for l in L[:1] if l["data"].get("tool") == only or F and F["tool"] == only]
+    if record: L = [l for l in L if any(id == record for id, *_ in l["data"]["undo"])]
     L = L if mission else L[:1]; took, kept = [], []
     with store.db():
         for l in L:
@@ -92,9 +93,11 @@ def back(mission=None, only=None):
                 if first[id] == -1:
                     if r["gone"]: store.put(r["kind"], {}, id=id, by="owner"); took.append(r)
                 elif r["gone"]: continue
-                elif r["rev"] != last[id]: kept.append(r)
+                elif store.touched(r, last[id]): kept.append(r)
                 elif first[id] == 0: store.drop(id); took.append(r)
-                else: store.undo(id, first[id]); took.append(r)
+                else:
+                    store.undo(id, first[id]); took.append(r)
+                    if r["kind"] == "task" and r.get("pid"): store.put("task", {k: r[k] for k in ("pid", "synced") if r.get(k)}, id=id, keep=False)          # what the Planner holds is still what it held: otherwise its old hour comes back
         store.meta("undone", [*done, *(l["n"] for l in L)][-500:])
     return L, took, kept
 
@@ -109,10 +112,10 @@ def files_too(ctx):
     return out and {**out, "undid": True}
 
 
-@tool("undo_last", "Undo the last thing, or everything one mission did", ME, "write", {"mission": T}, hear=[r"^(?:undo|take back|reverse) (?:that|it|this|the last (?:thing|one|step|action))?[.!]?$", r"^undo[.!]?$", r"^undo (?:the )?mission (?P<mission>.+)"])
-def undo_last(ctx, mission=""):
-    if not mission and (f := files_too(ctx)): return f
-    m = one("mission", mission, closed=True) if mission else None; L, took, kept = back(m and m["id"])
+@tool("undo_last", "Undo the last thing, or everything one mission did", ME, "write", {"mission": T, "record": T}, hear=[r"^(?:undo|take back|reverse) (?:that|it|this|the last (?:thing|one|step|action))?[.!]?$", r"^undo[.!]?$", r"^undo (?:the )?mission (?P<mission>.+)"])
+def undo_last(ctx, mission="", record=""):
+    if not mission and not record and (f := files_too(ctx)): return f
+    m = one("mission", mission, closed=True) if mission else None; L, took, kept = back(m and m["id"], record=record)
     if not L: raise Refused("There is nothing here I can take back.", "bad_input")
     paths = [r["path"] for r in took if r.get("path")]; say = f"Taken back: {', '.join(missions.name(r) for r in took[:4])}." if took else "Nothing was taken back."
     return {"undid": True, "say": say + (f" {', '.join(missions.name(r) for r in kept[:3])} changed since then, so that stays." if kept else "") + (" The file itself is still in its folder." if paths else ""), "items": took, "kept": kept}
