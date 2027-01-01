@@ -13,7 +13,7 @@
 What each app allows on each device, with the pages: `docs/CALLS.md`.
 **His choice, asked once before the first key:** Discord warns about automated accounts and clears nothing. "No" = JARVIS only opens the chat.
 
-## Wire (each line tried in Chromium on a changed copy, not committed)
+## Wire (2, 3 and 4 tried in Chromium on a changed copy; the rest not)
 1. `core/NEEDS.txt`, add: `tools/web_public/jarvis/calls/steps.json` (without it the helper has no steps).
 2. `renaissance/jarvis-ask.js`, `goes()`: `obsidian|facetime|webcal` -> `obsidian|facetime|facetime-audio|discord|webcal` (else the Discord button is dropped on a computer).
 3. Same file, the `r.apps` line: `.forEach((x) => { const a = el('a', 'jgo', ...` -> `.forEach((x, i) => { const a = el('a', i ? 'jgo' : 'jgo keep', ...` (else the one button he needs hides behind "More").
@@ -22,15 +22,14 @@ What each app allows on each device, with the pages: `docs/CALLS.md`.
 6. Lead: `?v=` tags and `sw.js` for `jarvis/extra/calls.js` and `jarvis/calls/*`, pocket rebuild, STATE.md.
 7. BRAIN: `call_person` and `message_person` register in `JHANDS` with `ask: 'first'` (an AI's wish waits for his yes; his own sentence comes through my ear and needs none). GUARD's `hands.patch` changes nothing for them.
 
-## Changed files
-New: `tools/web_public/jarvis/calls/{index,book,ways,discord.mac}.js`, `calls/discord.win.ps1`, `calls/steps.json`, `jarvis/extra/calls.js`, `core/tools_dial.py`, `docs/CALLS.md`, this file, `tests/test_p0101_calls_{talk.mjs,hands.py,steps.py}`.
+**New files:** `tools/web_public/jarvis/calls/{index,book,ways,discord.mac}.js`, `calls/discord.win.ps1`, `calls/steps.json`, `jarvis/extra/calls.js`, `core/tools_dial.py`, `docs/CALLS.md`, this file, `tests/test_p0101_calls_{talk.mjs,hands.py,steps.py}`.
 
 ## Tests
 - `PWSH=<pwsh 7> python3 tests/test_p0101_calls_steps.py`: Mac 33 of 33, Windows 33 of 33, against a pretend Discord (pwsh 7 on Linux, not 5.1). Without pwsh the Windows half is skipped and says so.
-- `node tests/test_p0101_calls_talk.mjs`: 27 of 27, and 28 of 28 with BRAIN's list (`JHANDS_FILE=<hands.js>`); GUARD's 25 tricks about calls ring nobody.
-- `python3 -m unittest tests.test_p0101_calls_hands`: 10 of 10. `tests/test_no_gold.py`, `tests/test_no_greek_theme.py`: as before, green.
+- `node tests/test_p0101_calls_talk.mjs`: 27 of 27, and 28 of 28 with BRAIN's list (`JHANDS_FILE=<hands.js>`); 25 sentences that only talk about a call (most of them GUARD's) ring nobody.
+- `python3 -m unittest tests.test_p0101_calls_hands`: 10 of 10. `tests/test_no_gold.py`, `tests/test_no_greek_theme.py`: green.
 - Real page in Chromium, iPhone and Mac size: the whole first conversation, with Wire 2 to 4 in place the button is seen (48 px).
-- A second reader went through both scripts: 12 findings, 11 fixed (ringing twice after an error, a search that could type into the open chat, an old chat with the same name).
+- A second reader went through both scripts: 12 findings, 11 fixed, the Windows front one solved another way (below). Among them: ringing twice after an error, a search that could type into the open chat, an old chat with the same name.
 
 ## Only his devices can show
 Whether `Ctrl + '` is Discord's call key on the Mac (if not, the button is pressed; "use the other call key" changes it); what Discord writes in its window title today; links from the home-screen icon; `&body=` in Messages. Mac: Accessibility (and System Events under Automation) has to be switched on once, macOS asks. If Discord's search field looks different to the system than expected, nothing is typed and he is asked for the link.
