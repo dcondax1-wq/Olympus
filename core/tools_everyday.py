@@ -152,8 +152,10 @@ def unit(u): u = u.lower().replace("square feet", "sqft").replace("square foot",
 def convert(ctx, n, a, b):
     a, b = unit(a), unit(b); h = HOT.get(a), HOT.get(b)
     if all(h): x = n if h[0] == h[1] else (n - 32) / 1.8 if h[0] == "f" else n * 1.8 + 32; N = {"f": "degrees Fahrenheit", "c": "degrees Celsius"}; return {"say": f"{num(n)} {N[h[0]]} is {num(round(x, 1))} {N[h[1]]}.", "value": x}
-    if a not in U or b not in U or U[a][0] != U[b][0]: raise Refused(f"I cannot turn {a} into {b}.", "bad_input")
-    x = n * U[a][1] / U[b][1]; return {"say": f"{num(n)} {a} is {num(round(x, 3 if abs(x) < 100 else 1))} {b}.", "value": x}
+    OZ = ("oz", "ounce", "ounces"); fluid = lambda x, y: ("l", .0295735295625) if x in OZ and U.get(y, ("",))[0] == "l" else U.get(x)          # ounces beside a cup are fluid ounces
+    u, v = fluid(a, b), fluid(b, a)
+    if not u or not v or u[0] != v[0]: raise Refused(f"I cannot turn {a} into {b}.", "bad_input")
+    x = n * u[1] / v[1]; return {"say": f"{num(n)} {a} is {num(round(x, 3 if abs(x) < 100 else 1))} {b}.", "value": x}
 HOLY = {"spring": (3, 20), "summer": (6, 21), "fall": (9, 22), "autumn": (9, 22), "winter": (12, 21), "christmas": (12, 25), "christmas eve": (12, 24), "new year": (1, 1), "new years": (1, 1), "new years day": (1, 1), "new years eve": (12, 31), "new year's": (1, 1), "new year's day": (1, 1), "new year's eve": (12, 31), "halloween": (10, 31), "valentine's day": (2, 14), "valentines day": (2, 14), "independence day": (7, 4), "the fourth of july": (7, 4)}
 @tool("days_to", "How many days until a day, and which weekday it is", ME, "read", {"day": T}, need=["day"])
 def days_to(ctx, day):

@@ -38,7 +38,8 @@ export function createLoose(o = {}) {
       // his voice, on this phone
       if (/^(?:mute|mute (?:yourself|your voice|it)|go silent|silent mode|no voice|voice off|sound off|text only|(?:turn|switch) (?:your |the )?(?:voice|sound) off|(?:turn|switch) off (?:your |the )?(?:voice|sound)|(?:stop|dont) (?:reading|read) (?:it |that |things |everything )?out loud|stop talking out loud)$/.test(t)) return { text: 'Muted, sir. I answer on the screen until you say "unmute".', say: '', control: 'mute', intent: 'control' };
       if (/^(?:unmute|unmute (?:yourself|your voice)|voice on|sound on|talk again|(?:start|keep) talking(?: again)?|you can (?:talk|speak)(?: again)?|speak again|(?:turn|switch) (?:your |the )?(?:voice|sound) (?:back )?on|(?:turn|switch) (?:back )?on (?:your |the )?(?:voice|sound)|use your voice|talk to me out loud)$/.test(t)) return { text: 'Voice on, sir.', say: 'Voice on, sir.', control: 'unmute', intent: 'control' };
-      if (L.text && /^(?:(?:read|say) (?:it|that|this)(?: (?:to me|out loud|aloud|again))+|read (?:it|that)|read it out)$/.test(t)) return { text: L.text, say: L.text, control: 'unmute', intent: 'w_again', private: L.private !== false };
+      // a file he just found is read by the one who found it
+      if (L.text && !/\?\s*(?:\n|$)|\.(?:txt|pdf|docx?|xlsx?|csv|md|rtf|pages|html?)\b/i.test(L.text) && /^(?:(?:read|say) (?:it|that|this)(?: (?:to me|out loud|aloud|again))+|read (?:it|that)|read it out)$/.test(t)) return { text: L.text, say: L.text, control: 'unmute', intent: 'w_again', private: L.private !== false };
       if (/^(?:change|switch|use)(?: to)? (?:your |a |the |another |a different |a new |different )*voice$|^(?:next|another|different|new) voice$|^i dont like (?:your|this) voice$/.test(t)) return { text: 'Pick it on the Voice page, sir: tap one and you hear it at once. Mine changes with it.', intent: 'control', links: [{ href: '../jarvis/voice.html', label: 'Voices' }] };
       // a timer that waits
       if (/^(?:pause|hold|freeze) (?:the |my )?(?:timer|countdown)$/.test(t)) { want = true; return { to: 'stop the timer' }; }
@@ -55,6 +56,8 @@ export function createLoose(o = {}) {
       if ((m = /^(?:change|update|switch|move|raise|lower|set) (?:my |the |that )?goal to (.{1,120})$/i.exec(raw.replace(/[.!?]+$/, ''))) || (fresh(goal) && /^Your goal/.test(L.text || '') && (m = /^(?:(?:no|actually|wait|nah) )?(?:make|change|set) (?:it|that) (?:to )?(\d[\d,]*(?: [a-z ]{2,40})?)(?: instead)?$/.exec(t)))) return { run: ['goal_change', { to: m[1] }] };
       if (/^(?:drop|delete|remove|forget|cancel|scratch) (?:my |the |that |this )goal$/.test(t)) return { run: ['goal_drop', {}] };
       if ((m = /^(?:please )?(?:remember|save|note|keep)(?: that)? ([a-z]{2,14}['’]?s (?:cell |phone |work |home )?(?:number|phone|cell|email|address) is .{4,60})$/i.exec(raw.replace(/[.!]+$/, '')))) return { to: m[1] };
+      // a season or a holiday he counts down to
+      if ((m = /^(?:how (?:many (?:more )?days|long)(?: is it| are (?:there|left))?|days|countdown) (?:until|till|til|to|before) (?:the )?(spring|summer|fall|autumn|winter|christmas(?: eve)?|halloween|thanksgiving|new ?years?(?: day| eve)?|valentines(?: day)?|independence day|fourth of july|4th of july)$/.exec(t))) return { run: ['days_to', { day: /july/.test(m[1]) ? 'independence day' : m[1].replace(/^newyear/, 'new year') }] };
       // a list by its name
       if ((m = new RegExp(`^(?:add|put) (.{2,120}?) (?:to|on|in|onto) (?:the |my )?(${LISTS})$`, 'i').exec(raw.replace(/[.!?]+$/, '')))) return { to: `add ${m[1]} to my ${m[2].toLowerCase()} list` };
       if ((m = new RegExp(`^(?:whats|what is|show me|read me|read|show) (?:on )?my (${LISTS}) list$`).exec(t))) return { run: ['list_read', { list: m[1] }] };

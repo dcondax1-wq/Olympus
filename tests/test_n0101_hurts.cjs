@@ -28,6 +28,8 @@ const TALKS = [
   [["tony's number is 410-555-0142", /0142/], ['call him', /^Tony: 410-555-0142/, /who, sir/]],
   [['write an email to a roofer about his slow site', /Subject/], ['shorter', /^Shorter\./, /from now on/]],
   [['every morning tell me the weather', /every day/i, /Which city/]],
+  // an order is never a fact about somebody; a cup is a cup; a season has a day
+  [['build a website for a bakery called Sweet Oak', /Sweet Oak/, /^Noted|is the website/], ['how many ounces in a cup', /8 ounces/], ['how many days until summer', /June 21/], ['marcus owns a tile shop called Blue Slate', /Blue Slate/]],
 ];
 (async () => {
   const s = http.createServer((q, r) => { const f = path.join(WEB, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', T[path.extname(f)] || 'application/octet-stream'); r.end(fs.readFileSync(f)); }); await new Promise((k) => s.listen(0, '127.0.0.1', k));

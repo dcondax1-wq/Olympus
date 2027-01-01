@@ -205,7 +205,7 @@ export function accounts(home, biz, nowS, chart) {
   return out;
 }
 
-// ------------------------------------------------------------------------------------------------ the pre-market brief (./brief.json, docs/BRIEF.md v 1)
+// the pre-market brief (./brief.json, docs/BRIEF.md v 1)
 // Built by tools/premarket_brief.py (helper day-brief). Read when present, never needed. Contract rules followed: any field may be null, unknown
 // fields ignored, v must be 1, data.stale lines shown, a bias call with context_only = true is shown grey as context, never as advice.
 // -> { bias: {side LONG|SHORT|NONE, text, context, verdict} | null, levels, news, waiting, recap, stale[], headline, day }
@@ -590,7 +590,7 @@ function drawPast(box, L) {
 function nice2(d) { const t = Date.parse(d + 'T12:00:00Z'); return isNaN(t) ? d : new Date(t).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }); }
 draw.gate = drawGate; draw.day = drawDay; draw.past = drawPast;
 
-// ------------------------------------------------------------------------------------------------ 5. the HERO (night-nq-main 2026-11-27, owner 00:00 ET:
+// 5. the HERO (night-nq-main 2026-11-27, owner 00:00 ET:
 // "the NQ dashboard still looks poorly done ... make everything better, 3D, higher quality"). The first screen: today's $ (with its age), each
 // account's way to pass / to payout + the room left, LIT and ATLAS in one word each, where the trading day is and what comes next. Only the models
 // above (accounts / goals / thinking / phase): nothing new is guessed; an empty or old report says so.
