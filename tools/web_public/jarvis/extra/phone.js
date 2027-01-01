@@ -1,4 +1,4 @@
-// PHONE: the apps on his iPhone. Rules: ./index.js. Big part: ../apps60/phone.js (loaded after the page is up, on a phone only). Siri's door: ../apps60/siri.js. Facts and sources: docs/PHONE.md.
+// PHONE: the apps on his iPhone. Rules: ./index.js. Big part: ../apps60/phone.js (loaded after the page is up, on a phone only). Siri's door: ../apps60/siri.js. Facts and sources: apps60/PHONE.md.
 //   "open Spotify", "put on some Drake", "take me to the gym", "Uber home", "search TikTok for ...", "my liked songs", "use Waze for directions", "open the Hevy app"
 // An iPhone lets a page open an app only inside his own tap. So what he sends with his finger is read before anything else, in the tap itself; what he says out loud gets one big button.
 const iphone = (w) => { const n = w.navigator || {}; return /iPad|iPhone|iPod|Android/.test(n.userAgent || '') || (/Macintosh/.test(n.userAgent || '') && (n.maxTouchPoints || 0) > 1); };

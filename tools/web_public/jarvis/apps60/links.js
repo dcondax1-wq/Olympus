@@ -1,6 +1,6 @@
 // FROM WHAT HE WANTS TO THE DOOR (team PHONE, 2027-01-01). Pure, runs in node: no page, no storage.
 //   door(app, want, { places }) -> { id, name, app?, web?, first, label, line, say, limit?, private?, ask? }
-//     app / web   the maker's own address with his words in it (docs/PHONE.md says where each form is proven)          first: 'web' = the https link opens the app by itself
+//     app / web   the maker's own address with his words in it (apps60/PHONE.md says where each form is proven)          first: 'web' = the https link opens the app by itself
 //     ask         one thing is missing ("home" without an address): nothing is opened
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s), one = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n || 280);
 /** only these may ever leave as an app's address. javascript:, data:, file: and the rest never */
