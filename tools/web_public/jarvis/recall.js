@@ -17,7 +17,7 @@ import { createMemStore, MEM_KEY, understand, dayOf, dayPlus, okDay, dueIn, noDa
 import { norm, tokens } from './router.js';
 import { createDay } from './notice-day.js?v=2';
 import { learn, keyOf, isTell, homeOf } from './learn.js?v=1';
-import { createThread } from './thread-day.js?v=1';
+import { createThread } from './thread-day.js?v=2';
 
 const ASST = 'jarvis.assistant.v1', PLAN = 'ren.planner.v2', TASKS = 'ren.planner.tasks', WAIT = 180e3;
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), arr = (x) => (Array.isArray(x) ? x : []), str = (v, n) => String(v == null ? '' : v).slice(0, n || 400);

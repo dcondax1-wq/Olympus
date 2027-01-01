@@ -28,7 +28,7 @@
 import { etDay, dayName, needs, safe, askTodos, CLICK, botStart } from './now.js?v=11';
 import { createMemStore, hasSecret, MEM_KEY } from './memstore.js';
 import { tokens, fuzzyEq } from './router.js';
-import { createMore, readMore, durWords, readDur, MORE_VERB, TIMER_KEY, MONEY_KEY } from './act-more.js?v=1';
+import { createMore, readMore, durWords, readDur, MORE_VERB, TIMER_KEY, MONEY_KEY } from './act-more.js?v=2';
 import { compose, tweak, kindOf } from './drafts.js?v=1';
 
 export const PENDING_MS = 180000;
