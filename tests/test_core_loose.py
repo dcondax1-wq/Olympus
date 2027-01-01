@@ -10,6 +10,9 @@ def run(name, **a): return tools.call(name, a, "owner")
 
 
 class Loose(kit.Case):
+    def test_lines_are_nobody(self):          # "write two lines about a lighthouse" got "I do not know anybody called Two" (2027-01-01)
+        for q in ("write two lines about a lighthouse", "write three short sentences about rain", "write lyrics about the sea"): self.assertNotIn("anybody called", kit.say(q).get("say", ""), q)
+        self.assertIn("anybody called Nova", kit.say("write Nova I am running late").get("say", ""))
     def test_counts_add_up_and_days_stay_apart(self):
         run("done_log", n=30, unit="push-ups", verb="did"); run("done_log", n=12, unit="push-ups", verb="did"); run("done_log", n=2, unit="glasses", verb="drank")
         self.assertIn("42 push-ups today", run("done_count", what="push-ups")["say"]); self.assertIn("2 glasses today", run("done_count", what="drink")["say"])
