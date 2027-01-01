@@ -406,9 +406,69 @@ const TONGUE = ['spanish', 'french', 'german', 'italian', 'portuguese', 'japanes
   'cheers': 'Salud|Santé|Prost|Salute, or cin cin|Saúde|Kanpai|Gānbēi|Geonbae|Za zdorov\'ye|Fi sihatik',
   'happy birthday': 'Feliz cumpleaños|Joyeux anniversaire|Alles Gute zum Geburtstag|Buon compleanno|Feliz aniversário|Otanjōbi omedetō|Shēngrì kuàilè|Saengil chukhahae|S dnyom rozhdeniya|Eid milad sa\'id'
 };
-const SAME = { thanks: 'thank you', hi: 'hello', bye: 'goodbye', mandarin: 'chinese', portugese: 'portuguese', 'i am sorry': 'sorry', 'im sorry': 'sorry', 'excuse me': 'sorry', 'how much does it cost': 'how much is it', 'how much does this cost': 'how much is it', 'where is the toilet': 'where is the bathroom' };
+// the next ones in six languages only, the ones a traveller needs
+Object.assign(PHRASE, {
+  'i am hungry': "Tengo hambre|J'ai faim|Ich habe Hunger|Ho fame|Estou com fome|Onaka ga sukimashita",
+  'i am thirsty': "Tengo sed|J'ai soif|Ich habe Durst|Ho sete|Estou com sede|Nodo ga kawakimashita",
+  'i am tired': "Estoy cansado|Je suis fatigué|Ich bin müde|Sono stanco|Estou cansado|Tsukaremashita",
+  'i am lost': "Estoy perdido|Je suis perdu|Ich habe mich verlaufen|Mi sono perso|Estou perdido|Michi ni mayoimashita",
+  'i am sick': "Estoy enfermo|Je suis malade|Ich bin krank|Sono malato|Estou doente|Guai ga warui desu",
+  'i need help': "Necesito ayuda|J'ai besoin d'aide|Ich brauche Hilfe|Ho bisogno di aiuto|Preciso de ajuda|Tasukete kudasai",
+  'i need a doctor': "Necesito un médico|J'ai besoin d'un médecin|Ich brauche einen Arzt|Ho bisogno di un medico|Preciso de um médico|Isha ga hitsuyō desu",
+  'call the police': "Llame a la policía|Appelez la police|Rufen Sie die Polizei|Chiami la polizia|Chame a polícia|Keisatsu o yonde kudasai",
+  'call an ambulance': "Llame a una ambulancia|Appelez une ambulance|Rufen Sie einen Krankenwagen|Chiami un'ambulanza|Chame uma ambulância|Kyūkyūsha o yonde kudasai",
+  'where is the train station': "¿Dónde está la estación de tren?|Où est la gare?|Wo ist der Bahnhof?|Dov'è la stazione?|Onde fica a estação de trem?|Eki wa doko desu ka?",
+  'where is the airport': "¿Dónde está el aeropuerto?|Où est l'aéroport?|Wo ist der Flughafen?|Dov'è l'aeroporto?|Onde fica o aeroporto?|Kūkō wa doko desu ka?",
+  'where is the beach': "¿Dónde está la playa?|Où est la plage?|Wo ist der Strand?|Dov'è la spiaggia?|Onde fica a praia?|Bīchi wa doko desu ka?",
+  'where is the hotel': "¿Dónde está el hotel?|Où est l'hôtel?|Wo ist das Hotel?|Dov'è l'hotel?|Onde fica o hotel?|Hoteru wa doko desu ka?",
+  'the check please': "La cuenta, por favor|L'addition, s'il vous plaît|Die Rechnung, bitte|Il conto, per favore|A conta, por favor|Okaikei onegaishimasu",
+  'a table for two': "Una mesa para dos|Une table pour deux|Ein Tisch für zwei|Un tavolo per due|Uma mesa para dois|Futari desu",
+  'i would like a coffee': "Quisiera un café|Je voudrais un café|Ich hätte gern einen Kaffee|Vorrei un caffè|Eu queria um café|Kōhī o kudasai",
+  'a beer please': "Una cerveza, por favor|Une bière, s'il vous plaît|Ein Bier, bitte|Una birra, per favore|Uma cerveja, por favor|Bīru o kudasai",
+  'water please': "Agua, por favor|De l'eau, s'il vous plaît|Wasser, bitte|Acqua, per favore|Água, por favor|Mizu o kudasai",
+  'i do not understand': "No entiendo|Je ne comprends pas|Ich verstehe nicht|Non capisco|Não entendo|Wakarimasen",
+  'i do not speak spanish': "No hablo español",
+  'do you speak english': "¿Habla inglés?|Vous parlez anglais?|Sprechen Sie Englisch?|Parla inglese?|Você fala inglês?|Eigo o hanasemasu ka?",
+  'what is your name': "¿Cómo te llamas?|Comment vous appelez-vous?|Wie heißen Sie?|Come si chiama?|Qual é o seu nome?|Onamae wa nan desu ka?",
+  'my name is': "Me llamo|Je m'appelle|Ich heiße|Mi chiamo|Meu nome é|Watashi no namae wa",
+  'nice to meet you': "Mucho gusto|Enchanté|Freut mich|Piacere|Prazer em conhecê-lo|Hajimemashite",
+  'i miss you': "Te extraño|Tu me manques|Ich vermisse dich|Mi manchi|Sinto sua falta|Aitai desu",
+  'you are beautiful': "Eres hermosa|Tu es belle|Du bist schön|Sei bellissima|Você é linda|Kirei desu",
+  'congratulations': "Felicidades|Félicitations|Herzlichen Glückwunsch|Congratulazioni|Parabéns|Omedetō gozaimasu",
+  'good luck': "Buena suerte|Bonne chance|Viel Glück|Buona fortuna, or in bocca al lupo|Boa sorte|Ganbatte",
+  'merry christmas': "Feliz Navidad|Joyeux Noël|Frohe Weihnachten|Buon Natale|Feliz Natal|Merī Kurisumasu",
+  'happy new year': "Feliz año nuevo|Bonne année|Frohes neues Jahr|Buon anno|Feliz ano novo|Akemashite omedetō",
+  'welcome': "Bienvenido|Bienvenue|Willkommen|Benvenuto|Bem-vindo|Yōkoso",
+  'see you tomorrow': "Hasta mañana|À demain|Bis morgen|A domani|Até amanhã|Mata ashita",
+  'see you later': "Hasta luego|À plus tard|Bis später|A dopo|Até logo|Mata ne",
+  'what time is it': "¿Qué hora es?|Quelle heure est-il?|Wie spät ist es?|Che ore sono?|Que horas são?|Nanji desu ka?",
+  'i do not know': "No sé|Je ne sais pas|Ich weiß nicht|Non lo so|Não sei|Wakarimasen",
+  'be careful': "Ten cuidado|Fais attention|Sei vorsichtig|Stai attento|Cuidado|Ki o tsukete",
+  'hurry up': "Date prisa|Dépêche-toi|Beeil dich|Sbrigati|Depressa|Isoide",
+  'too expensive': "Demasiado caro|Trop cher|Zu teuer|Troppo caro|Caro demais|Takasugimasu",
+  'family': "Familia|Famille|Familie|Famiglia|Família|Kazoku",
+  'friend': "Amigo|Ami|Freund|Amico|Amigo|Tomodachi",
+  'money': "Dinero|Argent|Geld|Soldi|Dinheiro|Okane",
+  'house': "Casa|Maison|Haus|Casa|Casa|Ie",
+  'dog': "Perro|Chien|Hund|Cane|Cachorro|Inu",
+  'cat': "Gato|Chat|Katze|Gatto|Gato|Neko",
+  'beautiful': "Hermoso|Beau, or belle|Schön|Bello|Lindo|Kirei",
+  'love': "Amor|Amour|Liebe|Amore|Amor|Ai",
+  'work': "Trabajo|Travail|Arbeit|Lavoro|Trabalho|Shigoto",
+  'food': "Comida|Nourriture|Essen|Cibo|Comida|Tabemono",
+  'car': "Coche, or carro in Latin America|Voiture|Auto|Macchina|Carro|Kuruma",
+  'brother': "Hermano|Frère|Bruder|Fratello|Irmão|Kyōdai",
+  'sister': "Hermana|Sœur|Schwester|Sorella|Irmã|Shimai",
+  'mother': "Madre|Mère|Mutter|Madre|Mãe|Haha",
+  'father': "Padre|Père|Vater|Padre|Pai|Chichi",
+  'left': "Izquierda|Gauche|Links|Sinistra|Esquerda|Hidari",
+  'right': "Derecha|Droite|Rechts|Destra|Direita|Migi",
+  'today': "Hoy|Aujourd'hui|Heute|Oggi|Hoje|Kyō",
+  'tomorrow': "Mañana|Demain|Morgen|Domani|Amanhã|Ashita"
+});
+const SAME = { thanks: 'thank you', hi: 'hello', bye: 'goodbye', mandarin: 'chinese', portugese: 'portuguese', 'i am sorry': 'sorry', 'im sorry': 'sorry', 'excuse me': 'sorry', 'how much does it cost': 'how much is it', 'how much does this cost': 'how much is it', 'where is the toilet': 'where is the bathroom', 'im hungry': 'i am hungry', 'im thirsty': 'i am thirsty', 'im tired': 'i am tired', 'im lost': 'i am lost', 'im sick': 'i am sick', 'help me': 'i need help', 'the bill please': 'the check please', 'can i have the check': 'the check please', 'can i get the check': 'the check please', 'check please': 'the check please', 'i dont understand': 'i do not understand', 'i dont speak spanish': 'i do not speak spanish', 'i dont know': 'i do not know', 'whats your name': 'what is your name', 'youre beautiful': 'you are beautiful', 'where is the station': 'where is the train station', 'wheres the train station': 'where is the train station', 'wheres the airport': 'where is the airport', 'wheres the beach': 'where is the beach', 'can i have water': 'water please', 'can i have a beer': 'a beer please', mom: 'mother', dad: 'father' };
 /** "how do you say thank you in japanese" */
-function phrase(q) { const m = /^(?:how (?:do|would|can) (?:you|i) say|what is|whats|say|translate) (.+?) (?:in|to|into) (spanish|french|german|italian|portug[u]?ese|japanese|chinese|mandarin|korean|russian|arabic)$/.exec(q); if (!m) return null; const P = PHRASE[SAME[m[1]] || m[1]], i = TONGUE.indexOf(SAME[m[2]] || m[2]); return P && i >= 0 ? `${P.split('|')[i].replace(/[.?]$/, (c) => c)}${/[?]$/.test(P.split('|')[i]) ? '' : '.'}` : null; }
+function phrase(q) { const m = /^(?:how (?:do|would|can) (?:you|i) say|what is|whats|say|translate) (.+?) (?:in|to|into) (spanish|french|german|italian|portug[u]?ese|japanese|chinese|mandarin|korean|russian|arabic)$/.exec(q); if (!m) return null; const P = PHRASE[SAME[m[1]] || m[1]], i = TONGUE.indexOf(SAME[m[2]] || m[2]); return P && i >= 0 && P.split('|')[i] ? `${P.split('|')[i].replace(/[.?]$/, (c) => c)}${/[?]$/.test(P.split('|')[i]) ? '' : '.'}` : null; }
 /** the answer out of the pack, or null. d = today */
 /** a hit starts where a word starts: "quit" is not in "ubiquitous" */
 const at = (rx, q) => { const g = new RegExp(rx.source, 'g'); let m; while ((m = g.exec(q))) { if (!m.index || !/[a-z0-9à-ÿ]/.test(q[m.index - 1]) || !/^[a-z0-9]/.test(q.slice(m.index))) return true; g.lastIndex = m.index + 1; } return false; };
