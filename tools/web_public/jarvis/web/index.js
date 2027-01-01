@@ -11,14 +11,14 @@ import { rules } from './rules.js';
 const FRESH = /\b(?:current|currently|now|today|tonight|tomorrow|yesterday|this (?:year|week|month|season|time)|latest|newest|recent|recently|next|last (?:year|night|week|month|season)|these days|upcoming|new)\b|\b(?:202[6-9])\b/, OFFICE = /\b(?:president|prime minister|ceo|chief executive|king|queen|mayor|governor|pope|chancellor|speaker|secretary|coach|runs|running|champions?|record|richest|leader)\b/;
 export const changes = (q) => FRESH.test(q) || OFFICE.test(q) && !/\b(?:first|second|third|was|were|who did|during|when|killed|shot|19\d\d|18\d\d|17\d\d)\b/.test(q);
 export function createWeb({ net, now = () => new Date(), embed, parts = {} }) {
-  const live = createLive({ net, now, embed }), packs = parts.packs || createPacks(); let bk = null, sr = null;
-  const book = () => bk || (bk = (parts.book ? Promise.resolve(parts.book) : import('./book.js').then((m) => m.createBook({ now }))).catch(() => null)), sources = () => sr || (sr = (parts.sources ? Promise.resolve(parts.sources) : import('./sources/index.js').then((m) => m.createSources({ net, now }))).catch(() => null));
+  const live = createLive({ net, now, embed }), packs = parts.packs || createPacks({ embed }); let bk = null, sr = null;
+  const book = () => bk || (bk = (parts.book ? Promise.resolve(parts.book) : import('./book.js').then((m) => m.createBook({ now, load: parts.load }))).catch(() => null)), sources = () => sr || (sr = (parts.sources ? Promise.resolve(parts.sources) : import('./sources/index.js').then((m) => m.createSources({ net, now }))).catch(() => null));
   const door = (q) => ({ href: 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(q), label: 'Look it up' });
   const packed = (r, q) => r && { text: r.text, say: r.say, from: 'General knowledge on this phone, January 2027', links: [door(r.form)], kind: 'pack', x: r.x, file: r.file };
   const safe = async (p) => { try { return await p; } catch (e) { return { error: (e && e.message) || 'broken' }; } };
   /** what is on the phone, at once: sure or null */
   async function local(q, fresh) {
-    const t = plain(q), f = fresh || changes(q), c = rules(q, now()); if (c) return c; const a = await packs.ask(t); if (a && a.x >= 0.84 && !f) return packed(a, t); const B = await book(), b = B ? await safe(B.ask(t)) : null; if (b && b.text) return b; return a && !f ? packed(a, t) : null;
+    const t = plain(q), f = fresh || changes(q), c = rules(q, now()); if (c) return c; const a = await packs.ask(t, false, true); if (a && (a.x >= 0.84 || a.c) && !f) return packed(a, t); const B = await book(), b = B ? await safe(B.ask(t)) : null; if (b && b.text) return b; return a && !f ? packed(a, t) : null;
   }
   /** what the phone holds even if it can have changed since: for when no source answers. It carries its date */
   async function dated(q) { const t = plain(q), B = await book(), b = B ? await safe(B.ask(t)) : null; if (b && b.text) return b; const p = await packs.ask(t); return p && p.x >= 1 ? packed(p, t) : null; }

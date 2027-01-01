@@ -235,7 +235,7 @@ def julian(y, m, d):
 
 KINDS = {
     # kind: [(where, least sitelinks, ceiling or None), ...]
-    'country': [(a('Q3624078'), 60, None)],
+    'country': [('{ ?x wdt:P31 wd:Q3624078 } UNION { VALUES ?x { wd:Q35 wd:Q55 wd:Q225 } }', 60, None)],
     'state': [(a('Q35657'), 40, None)],
     'mountain': [(under('Q8502'), 30, None), (a('Q8072', 'Q1197120', 'Q332602', 'Q46831'), 45, None)],
     'river': [(under('Q4022'), 35, None)],
@@ -329,17 +329,62 @@ WITH_FAME = {'film', 'series'}              # where it matters how well known th
 WITH_PLACE = {'country', 'state', 'city', 'building', 'mountain', 'island', 'university'}
 
 
-def fetch_kind(kind, ids):
+def fetch_kind(kind, ids, tag=''):
     """Everything about one kind, as one dictionary."""
-    d = DETAIL[kind]
-    out = {'ids': ids, 'names': names(kind, ids), 'alias': aliases(kind, ids)}
-    out['links'] = links(kind, ids, d[0].split(), n=500 if kind in WITH_FAME else 900, pop=kind in WITH_FAME) if d[0] else {}
-    out['dates'] = dates(kind, ids, d[1].split()) if d[1] else {}
-    out['si'] = amounts(kind, ids, d[2].split()) if d[2] else {}
-    out['num'] = amounts(kind, ids, d[3].split(), si=False) if d[3] else {}
-    out['terms'] = {p: terms(f'{kind}-{p}', ids, p) for p in d[4].split()}
-    out['at'] = coords(kind, ids) if kind in WITH_PLACE else {}
+    d, tag = DETAIL[kind], tag or kind
+    out = {'ids': ids, 'names': names(tag, ids), 'alias': aliases(tag, ids)}
+    out['links'] = links(tag, ids, d[0].split(), n=500 if kind in WITH_FAME else 900, pop=kind in WITH_FAME) if d[0] else {}
+    out['dates'] = dates(tag, ids, d[1].split()) if d[1] else {}
+    out['si'] = amounts(tag, ids, d[2].split()) if d[2] else {}
+    out['num'] = amounts(tag, ids, d[3].split(), si=False) if d[3] else {}
+    out['terms'] = {p: terms(f'{tag}-{p}', ids, p) for p in d[4].split()}
+    out['at'] = coords(tag, ids) if kind in WITH_PLACE else {}
     return out
+
+
+# what people ask for although Wikidata files it under another class or few languages have a page: looked up by its name
+WISH = {
+    'city': ('wdt:P17 wd:Q30 ; wdt:P1082 ?w ; wdt:P625 ?g', '''Los Angeles;Philadelphia;Salt Lake City;San Jose;Miami;Jersey City;Hoboken;Wilmington;Burlington;Stamford'''),
+    'company': ('wdt:P571 ?w ; wdt:P17 ?g', '''Instagram;WhatsApp;Twitter;LinkedIn;TikTok;Snapchat;Oracle Corporation;Home Depot;Burger King;Starbucks;Adidas;Reddit;Samsung;Zara;Louis Vuitton;Dell;Dell Technologies;Adobe;Adobe Inc.;Chick-fil-A
+In-N-Out Burger;Pizza Hut;Krispy Kreme;Tesla;Chipotle Mexican Grill;Trader Joe's;Whole Foods Market;Wells Fargo;Morgan Stanley;Citigroup;Charles Schwab Corporation;Robinhood Markets;Palantir Technologies;Nasdaq, Inc.;CME Group;Lululemon Athletica;Under Armour;New Balance;Puma;Red Bull GmbH;Monster Beverage;Warner Bros.;Hulu;Roblox Corporation;Twitch;Pinterest;Discord;Tinder;Lyft;DoorDash;Coinbase;Binance;Hooters;Taco Bell;Popeyes;Five Guys;Shake Shack;Wawa;CVS Pharmacy;Best Buy'''),
+    'series': ('wdt:P495 wd:Q30 ; wdt:P580 ?w', '''Billions;Jeopardy!;Star Trek: The Original Series;Wheel of Fortune;The Price Is Right;Survivor;Shark Tank;Blue Bloods;Chicago P.D.;Chicago Fire;Law & Order: Special Victims Unit;Criminal Minds;Landman;Tulsa King;1883;1923;Power;Ballers;Silicon Valley;Veep;Entourage;Boardwalk Empire;True Detective;Fargo;The Americans;Sons of Anarchy;Mayor of Kingstown;Severance;The Bear;Only Murders in the Building;Impractical Jokers;Pawn Stars;Cops;The Golden Girls;Married... with Children;The King of Queens;Home Improvement;Boy Meets World;That '70s Show;Scrubs;New Girl;Gossip Girl;The O.C.;One Tree Hill;Gilmore Girls;Desperate Housewives;The Good Wife;White Collar;Burn Notice;Monk'''),
+    'film': ('wdt:P57 ?w ; wdt:P577 ?g', '''Star Wars: Episode IV – A New Hope;Seven;Step Brothers;Anchorman: The Legend of Ron Burgundy;When Harry Met Sally...;Talladega Nights: The Ballad of Ricky Bobby;Boiler Room;Margin Call;Trading Places;Wall Street;Wall Street: Money Never Sleeps;The Sandlot;Rudy;Miracle;Remember the Titans;Hoosiers;Caddyshack;Happy Gilmore;Billy Madison;The Waterboy;Big Daddy;Dodgeball: A True Underdog Story;Old School;Wedding Crashers;Tommy Boy;Office Space;Ferris Bueller's Day Off;The Breakfast Club;Sixteen Candles;A Bronx Tale;Donnie Brasco;Carlito's Way;My Cousin Vinny;Rounders;The Sting;Cool Hand Luke;My Big Fat Greek Wedding;The Goonies;National Lampoon's Christmas Vacation;A Christmas Story;Animal House;Airplane!;Friday;Creed;The Town;Gone Baby Gone;Prisoners;Sicario;Wind River;Hell or High Water;Tombstone;Unforgiven'''),
+    'book': ('wdt:P50 ?w', '''Frankenstein; or, The Modern Prometheus;Frankenstein;Think and Grow Rich;Reminiscences of a Stock Operator;The Intelligent Investor;The 48 Laws of Power;Atomic Habits;Green Eggs and Ham;The Psychology of Money;Liar's Poker;The Big Short;Trading in the Zone;Market Wizards;A Random Walk Down Wall Street;Security Analysis;One Up on Wall Street;When Genius Failed;Flash Boys;Moneyball;Man's Search for Meaning;Can't Hurt Me;12 Rules for Life;The Subtle Art of Not Giving a F*ck;The Power of Now;The 4-Hour Workweek;Zero to One;The Lean Startup;Good to Great;Thinking, Fast and Slow;Outliers;The Tipping Point;Blink;Freakonomics;Sapiens: A Brief History of Humankind;How to Win Friends and Influence People;The 7 Habits of Highly Effective People;The Richest Man in Babylon;Goodnight Moon;The Very Hungry Caterpillar;The Giving Tree;Where the Wild Things Are;Oh, the Places You'll Go!;How the Grinch Stole Christmas!;Into the Wild;Unbroken;American Sniper;Friday Night Lights;The Outsiders;Holes;Hatchet;The Giver;Night;The Diary of a Young Girl;Elon Musk;Steve Jobs;Open;Shoe Dog;The Road;No Country for Old Men;Blood Meridian;The Firm;A Time to Kill;The Pelican Brief;Jurassic Park;Killing Floor;Gone Girl;The Girl on the Train;Where the Crawdads Sing;It Ends with Us;Verity;The Secret;Becoming;Educated;A Promised Land'''),
+    'song': ('wdt:P175 ?w', '''Born in the U.S.A.;Sweet Caroline;Piano Man;Respect;Don't Stop Believin';Juicy;Flowers;Tiny Dancer;Sweet Home Alabama;Brown Eyed Girl;Theme from New York, New York;The Sound of Silence;Thunder Road;Born to Run;Dancing in the Dark;Livin' on a Prayer;Wanted Dead or Alive;It's My Life;Fly Me to the Moon;That's Life;Strangers in the Night;My Girl;Ain't No Sunshine;Lean on Me;Stand by Me;Let's Stay Together;Superstition;Isn't She Lovely;September;Le Freak;Stayin' Alive;I Will Survive;Y.M.C.A.;Don't Stop 'Til You Get Enough;Man in the Mirror;Smooth Criminal;Beat It;Bad;Black or White;When Doves Cry;Kiss;Little Red Corvette;1999;Free Fallin';American Girl;Take It Easy;Dream On;I Don't Want to Miss a Thing;Walk This Way;Back in Black;Highway to Hell;Thunderstruck;You Shook Me All Night Long;Paradise City;Welcome to the Jungle;November Rain;Enter Sandman;Nothing Else Matters;Wonderwall;Creep;Under the Bridge;Californication;Come as You Are;Mr. Brightside;Seven Nation Army;In the Air Tonight;Don't You (Forget About Me);Tainted Love;Everybody Wants to Rule the World;Every Breath You Take;Roxanne;With or Without You;Sultans of Swing;Money for Nothing;Gimme Shelter;Paint It Black;Sympathy for the Devil;Start Me Up;Brown Sugar;(I Can't Get No) Satisfaction;Fortunate Son;Bad Moon Rising;Have You Ever Seen the Rain?;Proud Mary;All Along the Watchtower;Purple Haze;Light My Fire;Riders on the Storm;Comfortably Numb;Another Brick in the Wall;Wish You Were Here;Whole Lotta Love;Kashmir;Baba O'Riley;Landslide;Dreams;Go Your Own Way;Jolene;9 to 5;I Walk the Line;Ring of Fire;Hurt;Folsom Prison Blues;Friends in Low Places;Cruise;Take Me Home, Country Roads;Tennessee Whiskey;Forever and Ever, Amen;Jailhouse Rock;Hound Dog;Can't Help Falling in Love;Suspicious Minds;Blue Suede Shoes;Johnny B. Goode;Tutti Frutti;Great Balls of Fire;La Bamba;Twist and Shout;I Want to Hold Your Hand;Come Together;Here Comes the Sun;Blackbird;Help!;Lose Yourself;Without Me;The Real Slim Shady;Stan;Not Afraid;Love the Way You Lie;99 Problems;Empire State of Mind;N.Y. State of Mind;Big Poppa;Hypnotize;California Love;Changes;Dear Mama;Nuthin' but a 'G' Thang;Gin and Juice;Still D.R.E.;In da Club;Candy Shop;Gold Digger;Stronger;Heartless;Hotline Bling;God's Plan;One Dance;Started from the Bottom;HUMBLE.;Not Like Us;Sicko Mode;Rockstar;Sunflower;Circles;Congratulations;Starboy;The Hills;Can't Feel My Face;Hey Ya!;Ms. Jackson;Yeah!;Ice Ice Baby;U Can't Touch This;Baby Got Back;No Diggity;No Scrubs;Waterfalls;Crazy in Love;Halo;Single Ladies (Put a Ring on It);Umbrella;Diamonds;We Found Love;Firework;Roar;Teenage Dream;Bad Romance;Poker Face;Shallow;...Baby One More Time;Toxic;Oops!... I Did It Again;I Want It That Way;Bye Bye Bye;Genie in a Bottle;Wannabe;All I Want for Christmas Is You;Last Christmas;Jingle Bell Rock;White Christmas;Rudolph the Red-Nosed Reindeer;Happy;Get Lucky;Can't Stop the Feeling!;Counting Stars;Viva la Vida;Yellow;Fix You;Clocks;The Scientist;Radioactive;Believer;Thunder;Someone like You;Set Fire to the Rain;Perfect;Thinking Out Loud;Stay with Me;As It Was;Watermelon Sugar;Levitating;drivers license;Anti-Hero;Love Story;Blank Space;Cruel Summer;Espresso;A Bar Song (Tipsy);Lose Control;Beautiful Things;Dynamite;Party in the U.S.A.;We Are the Champions;We Will Rock You;Don't Stop Me Now;Another One Bites the Dust;Somebody to Love;Under Pressure;Heroes;Let's Dance;Crocodile Rock;Candle in the Wind;Goodbye Yellow Brick Road;I'm Still Standing;Uptown Girl;We Didn't Start the Fire;Maggie May;Margaritaville;Cheeseburger in Paradise;Copacabana;Mandy;Time After Time;Girls Just Want to Have Fun;Like a Virgin;Material Girl;Vogue;Total Eclipse of the Heart;The Final Countdown;Jump;Pour Some Sugar on Me;Every Rose Has Its Thorn;More Than a Feeling;Carry On Wayward Son;Dust in the Wind;Smoke on the Water;Iron Man;Paranoid;Crazy Train;Ace of Spades'''),
+    'album': ('wdt:P175 ?w ; wdt:P577 ?g', '''Thriller;Back in Black;The Dark Side of the Moon;Abbey Road;Rumours;Hotel California;Born in the U.S.A.;Nevermind;Led Zeppelin IV;The Wall;Purple Rain;Bad;Jagged Little Pill;21;1989;The Chronic;Illmatic;Ready to Die;All Eyez on Me;The Marshall Mathers LP;The Blueprint;Get Rich or Die Tryin';The College Dropout;Graduation;My Beautiful Dark Twisted Fantasy;good kid, m.A.A.d city;To Pimp a Butterfly;Take Care;Lemonade;Folklore;Midnights;The Tortured Poets Department;Blonde;OK Computer;The Joshua Tree;Appetite for Destruction;Metallica;Sgt. Pepper's Lonely Hearts Club Band;Pet Sounds;Exile on Main St.;Blood on the Tracks;Songs in the Key of Life;What's Going On;Kind of Blue'''),
+    'painting': ('wdt:P170 ?w', '''The Scream;The Great Wave off Kanagawa;Under the Wave off Kanagawa;Christina's World;Whistler's Mother;Washington Crossing the Delaware;Campbell's Soup Cans;Dogs Playing Poker;Freedom from Want;Nighthawks;Girl with Balloon;Balloon Dog;The Thinker;David;Pietà;The Two Fridas;Sunflowers;Water Lilies'''),
+}
+
+
+def fetch_wish(data):
+    """Look the wishes up and add them to the tables, a little ahead of their fame."""
+    for kind, (must, text) in WISH.items():
+        found = {}
+        for i, part in enumerate(chunk_list([x for x in re.split(r'[;\n]', text.replace('Frankenstein; or,', 'Frankenstein or,')) if x], 130)):
+            both = ' '.join(f'{json.dumps(x, ensure_ascii=False)}@en {json.dumps(x, ensure_ascii=False)}@mul' for x in part)
+            for r in ask(f'w-{kind}{i}', f'SELECT DISTINCT ?x ?l ?s WHERE {{ VALUES ?l {{ {both} }} ?x rdfs:label ?l ; {must} ; wikibase:sitelinks ?s . FILTER(?s>=4) }}'):
+                found.setdefault(r['l'], []).append((int(r['s']), r['x']))
+        ids = {}
+        for l, hits in found.items():
+            hits = sorted(set(hits), reverse=True)
+            if len(hits) == 1 or hits[0][0] >= 1.5 * hits[1][0]:
+                ids[hits[0][1]] = hits[0][0]
+        d = data[kind]
+        new = {q: s for q, s in ids.items() if q not in d['ids'] or q not in d['names']}
+        more = fetch_kind(kind, new, 'w-' + kind) if new else None
+        if more:
+            d['ids'] = {**d['ids'], **new}
+            for f in ('names', 'alias', 'links', 'dates', 'si', 'num', 'at'):
+                if more[f]:
+                    d[f] = {**d[f], **more[f]}
+            for p, got in more['terms'].items():
+                d['terms'][p] = {**d['terms'].get(p, {}), **got}
+        d['wish'] = set(ids)
+        print(f'-- wish {kind}: {len(ids)} found, {len(new)} new, not clear: {[l for l in found if sorted(found[l], reverse=True)[0][1] not in ids][:30]}', flush=True)
+
+
+def chunk_list(items, n):
+    return [items[i:i + n] for i in range(0, len(items), n)]
 
 
 def fetch_people():
@@ -394,6 +439,7 @@ def fetch():
             ids = {**add, **ids}
         data[kind] = fetch_kind(kind, {q: ids.get(q, 30) for q in best})
         print(f'-- {kind}: {len(best)} read', flush=True)
+    fetch_wish(data)
     return data, extra
 
 
@@ -450,8 +496,31 @@ Arizona|19120214|Grand Canyon State|Phoenix
 Alaska|19590103|Last Frontier|Anchorage
 Hawaii|19590821|Aloha State|Honolulu"""
 
-# states whose governor does not change in the winter of 2026 to 2027
-CALM = {'Delaware', 'Indiana', 'Missouri', 'Montana', 'North Carolina', 'North Dakota', 'Utah', 'Washington', 'West Virginia', 'Virginia', 'New Jersey', 'Kentucky', 'Louisiana', 'Mississippi'}
+# United Nations estimates for 2024, in millions, where the table of Wikidata runs behind
+POP24 = dict(l.rsplit(' ', 1) for l in '''India 1451;Nigeria 232.7;Ethiopia 132.1;Tanzania 68.6;Kenya 56.4;Myanmar 54.5;South Korea 51.7;Thailand 71.7;Iraq 46;Sudan 50.4;Somalia 19
+Mozambique 34.6;Niger 27;Vietnam 101;Yemen 40.6;Angola 37.9;Uganda 50;Nicaragua 6.9;Jamaica 2.84;Honduras 10.8;Laos 7.8;Togo 9.5;South Sudan 11.9;Haiti 11.8;Lebanon 5.8;Malawi 21.7
+Paraguay 6.9;Oman 5.3;Qatar 3.05;Papua New Guinea 10.6;Guatemala 18.4;Sri Lanka 23.1;Tunisia 12.3;Sierra Leone 8.6;United Kingdom 69.1;Canada 41.3;Afghanistan 42.6;Indonesia 283.5
+Ukraine 37.9;United Arab Emirates 11;Kuwait 4.9;Singapore 6.04;Saudi Arabia 34;Iran 91.6;Pakistan 251.3;Brazil 212;Bangladesh 173.6;Ghana 34.4;Peru 34.2'''.replace('\n', ';').split(';'))
+# what Wikidata mixes up about a country, set right by hand
+LAND = {
+    'United States': dict(lang=['English']), 'France': dict(cur=['euro']), 'Netherlands': dict(cur=['euro'], lang=['Dutch'], hp='Vaalserberg', gdp=0), 'Argentina': dict(cur=['Argentine peso']), 'Mexico': dict(cur=['Mexican peso'], lang=['Spanish']),
+    'Japan': dict(cur=['Japanese yen']), 'Peru': dict(cur=['Peruvian sol']), 'South Africa': dict(cur=['South African rand']), 'South Korea': dict(cur=['South Korean won'], lang=['Korean']), 'North Korea': dict(lang=['Korean']),
+    'Ethiopia': dict(cur=['Ethiopian birr']), 'Vanuatu': dict(cur=['vatu']), 'Venezuela': dict(cur=['bolívar'], lang=['Spanish']), 'El Salvador': dict(cur=['United States dollar']), 'Timor-Leste': dict(cur=['United States dollar']),
+    'Marshall Islands': dict(cur=['United States dollar']), 'Zimbabwe': dict(cur=0, lang=0), 'China': dict(cur=['renminbi'], lang=['Mandarin Chinese']), 'Taiwan': dict(lang=['Mandarin Chinese']), 'Norway': dict(lang=['Norwegian', 'Sámi']),
+    'Afghanistan': dict(lang=['Pashto', 'Dari']), 'Mali': dict(lang=0), 'Senegal': dict(lang=['French']), 'Burkina Faso': dict(lang=0), 'Niger': dict(lang=0), 'Philippines': dict(lang=['Filipino', 'English']), 'Uruguay': dict(lang=['Spanish']), 'Bangladesh': dict(lang=['Bengali']),
+    'Guinea': dict(lang=['French']), 'Somalia': dict(lang=['Somali', 'Arabic']), 'Cyprus': dict(lang=['Greek', 'Turkish'], hor=0, hgr=0), 'Grenada': dict(lang=['English']), 'Ecuador': dict(lang=['Spanish']), 'Vatican City': dict(lang=['Italian', 'Latin']),
+    'Antigua and Barbuda': dict(lang=['English']), 'Algeria': dict(lang=['Arabic', 'Berber']), 'Morocco': dict(lang=['Arabic', 'Berber']), 'Brunei': dict(lang=['Malay']), 'Malawi': dict(lang=['English', 'Chichewa']), 'Sierra Leone': dict(lang=['English']),
+    'Singapore': dict(lang=['English', 'Malay', 'Mandarin Chinese', 'Tamil']), 'Papua New Guinea': dict(lang=['English', 'Tok Pisin', 'Hiri Motu']), 'Australia': dict(hp='Mount Kosciuszko'), 'Colombia': dict(hp='Pico Cristóbal Colón'), 'Tanzania': dict(hp='Mount Kilimanjaro'),
+    'India': dict(hp='Kangchenjunga'), 'Yemen': dict(cap='Sanaa'), 'Palestine': dict(cap=0), 'Bosnia and Herzegovina': dict(area=51197), 'Denmark': dict(hp='Møllehøj'), 'Switzerland': dict(ho=0, hg=0), 'Turkey': dict(call='+90'), 'Dominican Republic': dict(call='+1'),
+}
+# who leads: only where many eyes keep Wikidata fresh; the rest of the world goes stale or is played with
+WATCHED = {'United States', 'Canada', 'Mexico', 'Brazil', 'Argentina', 'Chile', 'Colombia', 'United Kingdom', 'Ireland', 'France', 'Germany', 'Italy', 'Spain', 'Portugal', 'Netherlands', 'Belgium', 'Austria', 'Sweden', 'Norway',
+           'Denmark', 'Finland', 'Iceland', 'Poland', 'Czech Republic', 'Hungary', 'Greece', 'Turkey', 'Ukraine', 'Russia', 'Israel', 'Egypt', 'Saudi Arabia', 'Iran', 'India', 'Pakistan', 'China', 'Japan', 'South Korea', 'North Korea', 'Taiwan', 'Australia',
+           'New Zealand', 'South Africa', 'Nigeria', 'Kenya', 'Indonesia', 'Philippines', 'Singapore', 'Vatican City'}
+GOVERNORS = {'Delaware': 'Matt Meyer', 'Indiana': 'Mike Braun', 'Missouri': 'Mike Kehoe', 'Montana': 'Greg Gianforte', 'North Carolina': 'Josh Stein', 'North Dakota': 'Kelly Armstrong', 'Utah': 'Spencer Cox', 'Washington': 'Bob Ferguson',
+             'West Virginia': 'Patrick Morrisey', 'Virginia': 'Abigail Spanberger', 'New Jersey': 'Mikie Sherrill', 'Kentucky': 'Andy Beshear', 'Louisiana': 'Jeff Landry', 'Mississippi': 'Tate Reeves'}
+# states that touch only across a lake or at a corner
+APART = {('Michigan', 'Illinois'), ('Michigan', 'Minnesota'), ('Arizona', 'Colorado'), ('Utah', 'New Mexico')}
 
 BIGGEST = {
     'United States': 'New York City', 'Canada': 'Toronto', 'Brazil': 'São Paulo', 'Australia': 'Sydney', 'Pakistan': 'Karachi', 'Turkey': 'Istanbul',
@@ -881,6 +950,8 @@ class Kind:
 
     def base(self, q, desc=False, aliases_=5, extra=()):
         l, d, s = self.d['names'][q]
+        if q in self.d.get('wish', ()):
+            s += 40                                # asked for by name: never cut away
         it = {'q': int(q[1:]), 'n': l, 's': s, 'al': keep_alias(l, list(extra) + self.d['alias'].get(q, [])[:30], aliases_ + len(extra))}
         if desc and d:
             it['d'] = d[:90]
@@ -1096,8 +1167,12 @@ def build_places(D, statemap):
     tidy_ = lambda n: short.get(n, n)
     for q in k.qs():
         n = tidy_(D['country']['names'][q][0])
+        if q in ('Q29999', 'Q756617', 'Q172107', 'Q161885', 'Q34266', 'Q203493'):
+            continue                              # kingdoms of old, and two that stand twice
         pop, popy = newest(k.nu(q, 'P1082'))
-        area = middle(k.si(q, 'P2046'), 1e5, 2e13, 0.35)
+        if n in POP24 and popy < 2024:
+            pop, popy = float(POP24[n]) * 1e6, 2024
+        area = middle(k.si(q, 'P2046'), 1e5, 2e13, 0.35) or LAND.get(n, {}).get('area', 0) * 1e6
         if not pop or not area:
             print('  country without numbers:', n, pop, area)
             continue
@@ -1106,13 +1181,15 @@ def build_places(D, statemap):
         cap_ = k.ls(q, 'P36')
         it.update(pop=int(pop), popy=popy, area=sig(area / 1e6, 5), cap=cap_[0] if len(cap_) == 1 else cap_)
         it['cur'] = [x[:1].lower() + x[1:] if x in ('Euro',) else x for x in k.ls(q, 'P38', 3)]
-        it['lang'] = k.ls(q, 'P37', 14)
+        it['lang'] = [x for x in k.ls(q, 'P37', 14) if 'Sign Language' not in x]
         cont = CONTINENTS.get(n) or [{'Insular Oceania': 'Oceania', 'Australian continent': 'Oceania', 'Australia': 'Oceania', 'Americas': 'North America', 'Eurasia': 'Asia', 'Central America': 'North America'}.get(x, x) for x in k.ls(q, 'P30')]
         it['cont'] = list(dict.fromkeys(cont))
         ho, hg = k.now(q, 'P35'), k.now(q, 'P6')
-        it['ho'], it['hg'] = ho[0]['l'] if ho else 0, hg[0]['l'] if hg else 0
+        it['ho'], it['hg'] = ho[0]['l'] if ho and n in WATCHED else 0, hg[0]['l'] if hg and n in WATCHED else 0
         role = lambda p: next(iter(k.ls(q, p)), 0)
-        it['hor'], it['hgr'] = role('P1906'), role('P1313')
+        it['hor'], it['hgr'] = role('P1906') if it['ho'] else 0, role('P1313') if it['hg'] else 0
+        if it['hor'] and it['hor'] == it['hgr'] and it['ho'] != it['hg']:
+            it['hg'] = it['hgr'] = 0
         life, lifey = newest(k.nu(q, 'P2250'))
         it['life'], it['lifey'] = num(life, 1) if 40 < life < 95 else 0, lifey
         call = [v[0] for v in k.lk(q, 'P474')]
@@ -1125,6 +1202,7 @@ def build_places(D, statemap):
         dr = {v[0] for v in k.lk(q, 'P1622')}
         it['dr'] = 1 if dr == {'Q13196750'} else 2 if dr == {'Q14565199'} else 0
         it['la'], it['lo'] = D['country']['at'].get(q, (0, 0))
+        it.update(LAND.get(n, {}))
         lands.append(it)
     have = {c['n'] for c in lands}
     full = {D['country']['names'][q][0]: tidy_(D['country']['names'][q][0]) for q in k.qs()}
@@ -1162,8 +1240,8 @@ def build_places(D, statemap):
         it['hp'] = next(iter(k.ls(q, 'P610')), 0)
         it['nb'] = [x for x in k.ls(q, 'P47', 30) if x in by and x != n]
         it['la'], it['lo'] = D['state']['at'].get(q, (0, 0))
-        gov = k.now(q, 'P6') if n in CALM else []          # the other states chose a governor in November 2026
-        it['gov'] = gov[0]['l'] if gov else 0
+        it['gov'] = GOVERNORS.get(n, 0)           # by hand, as of 2026; the other states chose anew in November 2026
+        it['nb'] = [x for x in it['nb'] if (n, x) not in APART and (x, n) not in APART]
         states.append(it)
     parts = [  # the four parts of the United Kingdom count as countries in every pub, not in a ranking
         dict(q=21, n='England', s=150, pop=57700000, popy=2023, area=130310, cap='London', cur=['pound sterling'], lang=['English'], cont=['Europe'], nb=['Scotland', 'Wales'], big='London', ho='Charles III', hor='king of the United Kingdom', part=1, hp='Scafell Pike'),
@@ -1276,20 +1354,38 @@ def build_places(D, statemap):
 PLAYS = re.compile(r'\b(actor|actress|comedian|performer|entertainer|rapper|singer|musician|wrestler|dancer|model|filmmaker|bodybuilder|martial artist|magician|television|presenter|drag queen)\b', re.I)
 
 
-def leads(vals, people, skip, most=5):
-    """The best known players of a film; people who only passed by are left out."""
-    out = []
-    for q, l, n in sorted(vals, key=lambda v: -v[2]):
-        if not good(l) or l in out or l in skip:
-            continue
+def fetch_cast(data):
+    """Who has a part with a name in it, and who counts the film among his best work."""
+    part, pride = defaultdict(set), defaultdict(set)
+    for kind in ('film', 'series'):
+        for i, ids in chunks(data[kind]['ids'], 600):
+            for r in ask(f'x-part-{kind}{i}', f'SELECT DISTINCT ?f ?v WHERE {{ VALUES ?f {{ {val(ids)} }} ?f p:P161 ?st . ?st ps:P161 ?v ; pq:P453 ?c }}'):
+                part[r['f']].add(r['v'])
+            for r in ask(f'x-pride-{kind}{i}', f'SELECT DISTINCT ?f ?v WHERE {{ VALUES ?f {{ {val(ids)} }} ?v wdt:P800 ?f }}'):
+                pride[r['f']].add(r['v'])
+    return part, pride
+
+
+def leads(q_, vals, people, cast, most=5, strict=False, by=()):
+    """The best known players; people who only passed by are left out."""
+    part, pride = cast[0].get(q_, set()), cast[1].get(q_, set())
+    named = sum(1 for v in vals if v[0] in part) >= 3
+    got = []
+    for q, l, n in vals:
         d = people.get(q)
-        if d and not PLAYS.search(d[1]):
+        if not good(l) or (d and not PLAYS.search(d[1])) or (l in by and not (d and re.search(r'actor|actress|comedian|comic', d[1]))):
             continue
-        out.append(l)
+        if strict and q not in pride and not (named and q in part):
+            continue
+        got.append((n * (1.3 if q in part else 1) * (2 if q in pride else 1), l))
+    out = []
+    for _, l in sorted(got, reverse=True):
+        if l not in out:
+            out.append(l)
     return out[:most]
 
 
-def build_works(D, extra):
+def build_works(D, extra, cast):
     t = Table()
     people = D['people']['names']
     roles = defaultdict(dict)
@@ -1304,7 +1400,7 @@ def build_works(D, extra):
         y = first_day(k.dt(q, 'P577'))
         it['y'] = y[0] if y else 0
         it['dir'] = k.ls(q, 'P57', 3)
-        it['cast'] = leads(k.lk(q, 'P161'), people, set() if len(it['dir']) != 1 else set())
+        it['cast'] = leads(q, k.lk(q, 'P161'), people, cast, by=it['dir'])
         box = [v[0] for v in k.nu(q, 'P2142') if v[1] == 'Q4917' and 1e5 < v[0] < 4e9]
         it['box'] = num(max(box) / 1e6, 1) if box else 0
         mins = [v for v in k.nu(q, 'P2047') if v[1] == 'Q7727']
@@ -1336,7 +1432,9 @@ def build_works(D, extra):
         ep = [v[0] for v in k_.nu(q, 'P1113')]
         it['sea'], it['ep'] = int(max(sea)) if sea else 0, int(max(ep)) if ep else 0
         it['by'], it['net'] = k_.ls(q, 'P170', 4), k_.ls(q, 'P449', 2)
-        it['cast'] = leads(k_.lk(q, 'P161'), people, set())
+        it['cast'] = leads(q, k_.lk(q, 'P161'), people, cast, strict=True)
+        if z and b and it['sea'] > 2 and z[0] - b[0] < it['sea'] * 0.45:
+            it['z'] = 0                            # an end that does not fit the seasons
         return it if b else None
 
     def book(k_, q, it):
@@ -1664,7 +1762,7 @@ def build(cut=6800):
         statemap, land, state, town = {}, {}, {}, {}
     saved = sorted(CACHE.glob('list-people0-*.json'))
     read = dt.datetime.fromtimestamp(saved[0].stat().st_mtime).strftime('%Y-%m-%d') if saved else dt.date.today().isoformat()
-    works, films = build_works(data, extra)
+    works, films = build_works(data, extra, fetch_cast(data))
     places = build_places(data, statemap)
     things = build_things(data, extra, statemap)
     people, _ = build_people(data['people'], films, land, state, town, extra, cut)
@@ -1680,6 +1778,7 @@ def main():
         data, _ = fetch()
         mend(data)
         fetch_states(data)
+        fetch_cast(data)
     elif what == 'build':
         OFFLINE = True
         build()

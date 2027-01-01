@@ -155,6 +155,9 @@ const HINTS = [
 // A first name alone is someone he knows, not someone in the book.
 const GIVEN = new Set(('aaron abby abigail adam adrian alan albert alex alexa alexander alexandra alexis alice alicia allison alyssa amanda amber amy andrea andrew andy angel angela angie ann anna anne annie anthony antonio april ari ariana arthur ashley audrey austin ava barbara ben benjamin beth betty bill billy bob bobby brad bradley brandon brenda brian brianna brittany brooke bruce bryan caleb cameron carl carla carlos carol caroline carolyn carrie catherine cathy chad charles charlie charlotte chelsea cheryl chloe chris christian christina christine christopher cindy claire claudia cody cole colin connor courtney craig crystal cynthia daisy dale dan dana daniel danielle danny dave david dawn dean debbie deborah debra demetri demetrius denise dennis derek diana diane diego dominic don donald donna doug douglas drew dustin dylan earl ed eddie edward elaine eleanor elena eli elijah elizabeth ella ellen emily emma eric erica erik erin ethan eva evan evelyn faith felix fiona frances francis frank fred gabriel gabriella gary gavin george gina gloria grace grant greg gregory hailey hannah harold harry heather heidi helen henry holly hunter ian isaac isabel isabella ivan jack jackie jackson jacob jade jake james jamie jan jane janet janice jared jasmine jason jay jean jeff jeffrey jen jenna jennifer jenny jeremy jerry jesse jessica jill jim jimmy jo joan joanna jodi joe joel joey john johnny jon jonathan jordan jose joseph josh joshua joy joyce juan judith judy julia julian julie justin kaitlyn karen karl kate katherine kathleen kathryn kathy katie kayla keith kelly ken kenneth kenny kevin kim kimberly kyle laura lauren laurie leah lee leo leon leslie liam lily linda lisa logan lori louis louise lucas lucy luis luke lynn madison maggie marc marcus margaret maria marie marilyn mario mark martha martin marvin mary mason matt matthew max megan melanie melissa mia michael michele michelle miguel mike mila miles molly monica morgan nancy naomi natalie nate nathan nicholas nick nicole nina noah nora norma oliver olivia oscar owen pam pamela pat patricia patrick paul paula pedro peggy penny peter phil philip phillip phyllis rachel ralph ray raymond rebecca renee rhonda ricardo richard rick ricky rita rob robert roberta robin rodney roger ron ronald rosa rose roy ruben ruby russell ruth ryan sabrina sally sam samantha samuel sandra sara sarah scott sean sebastian seth shane shannon sharon shaun shawn sheila shelby sherry shirley sierra simon sofia sonia sophia sophie spencer stacy stan stella stephanie stephen steve steven stuart sue susan suzanne sydney sylvia tammy tanya tara taylor ted teresa terry theo theresa thomas tiffany tim timothy tina todd tom tommy toni tony tracy travis trevor troy tyler valerie vanessa veronica vic vicki victor victoria vincent virginia walter wanda warren wayne wendy wesley whitney will william willie xavier yvonne zach zachary zoe').split(' '));
 
+// An office is no surname: "the pope" is never Alexander Pope.
+const OFFICE = /^(?:(?:us|current|first|last|former|new|next|vice|deputy) )*(?:pope|president|vice president|king|queen|mayor|governor|speaker|prime minister|chancellor|emperor|empress|prince|princess|monarch|pharaoh|first lady|senator|secretary|general|judge|chief|boss|ceo|coach|captain|sultan|emir|bishop|leader|minister|director|chairman)s?(?: of .+| in .+)?$/;
+
 // Countries and others that carry "the".
 const THE = /^(united (states|kingdom|arab)|netherlands|philippines|bahamas|gambia|maldives|czech republic|dominican republic|democratic republic|republic of|central african|solomon islands|marshall islands|seychelles|comoros|great (wall|pyramid|barrier|sphinx)|soviet|white house|pentagon$|colosseum|louvre|acropolis|parthenon|alamo|kremlin|shard|space needle|taj|alhambra|alps|himalaya|andes)/i;
 const THE_END = /\b(tower|bridge|building|museum|monument|memorial|pyramid|pyramids|canal|dam|arch|wall|desert|sea|ocean|gate|war|wars|revolution|islands|center|library|gallery|accords|plague|pandemic|disaster|crisis|massacre)$/i;
@@ -222,6 +225,7 @@ export function createBook({ load, now } = {}) {
     return e;
   }
   const rowsOf = (kind) => ((shelf[HOME[kind]] || { kinds: {} }).kinds[kind] || []).map(entry);
+  const whole = (kind) => rowsOf(kind).filter((r) => !r.part);        // England is not ranked beside the United Kingdom
   const lists = (f) => shelf[f].data.lists || {};
   function asOf(f) { const d = shelf[f].data.read.split('-').map(Number); return `${MONTHS[d[1] - 1]} ${d[2]}, ${d[0]}`; }
 
@@ -242,6 +246,7 @@ export function createBook({ load, now } = {}) {
     await opened(kinds);
     const text = canon(raw);
     if (!text) return null;
+    if (kinds.indexOf('person') >= 0 && OFFICE.test(text)) { const o = await officer(text); if (o) return { e: o, x: 0.9 }; }
     const tries = [[text, kinds]];
     for (const [re, ks] of HINTS) {
       const m = re.exec(text);
@@ -255,8 +260,9 @@ export function createBook({ load, now } = {}) {
     }
     for (let [t, ks, hinted] of tries) {
       if (!pair && !hinted && GIVEN.has(t)) ks = ks.filter((x) => x !== 'person');
+      if (OFFICE.test(t)) ks = ks.filter((x) => x !== 'person');
       let h = hits(t, ks), tail = false;
-      if (!h.length && ks.indexOf('person') >= 0) {
+      if (!h.length && ks.indexOf('person') >= 0 && !/^the /.test(plain(raw))) {
         h = hits(t, ['person'], true);
         tail = true;
         const first = shelf.people.firsts.get(t) || [];
@@ -271,6 +277,17 @@ export function createBook({ load, now } = {}) {
       return { e, other: twin ? other : null, twin, x: tail ? 0.8 : twin ? 0.85 : 0.95, article: /^the /.test(plain(raw)) };
     }
     return null;
+  }
+  // "the president of france", "the pope": the person who holds the office in the table of countries
+  async function officer(text) {
+    const m = /^(?:current )?(president|prime minister|king|queen|chancellor|emperor|monarch|pope)(?: (?:of|in) (.+))?$/.exec(text);
+    if (!m) return null;
+    const land = m[2] || { president: 'united states', pope: 'vatican city' }[m[1]];
+    const c = land && await sure(land, ['country']);
+    if (!c) return null;
+    const hit = [[c.e.hor, c.e.ho], [c.e.hgr, c.e.hg]].find((x) => x[0] && x[1] && (SAME[m[1]] || /pope/i).test(x[0]));
+    const row = hit && hits(canon(hit[1]), ['person'])[0], e = row && entry(row.row);
+    return e && !e.e && !(m[1] === 'queen' && e.x !== 1) && !(m[1] === 'king' && e.x !== 2) ? e : null;
   }
   const sure = async (raw, kinds, opt) => { const p = await pick(raw, kinds, opt); return p && !p.unsure ? p : null; };
 
@@ -497,6 +514,10 @@ export function createBook({ load, now } = {}) {
     const p = await sure('united states', ['country']);
     return p && p.e.ho ? reply(p, `${p.e.ho} is the president of the United States, as of ${asOf('places')}.`, '') : null;
   });
+  rule('pope', /^who is (?:the )?(?:current )?pope(?: (?:right )?now| today| currently)?$/, async () => {
+    const p = await sure('vatican city', ['country']);
+    return p && p.e.ho && /pope/i.test(p.e.hor || '') ? reply(p, `${/^pope /i.test(p.e.ho) ? p.e.ho : `Pope ${p.e.ho}`} is the pope, as of ${asOf('places')}.`, '') : null;
+  });
   const presidents = () => lists('people').presidents || [];
   function president(row, text, more) {
     const [n, name, b, z] = row, e = rowsOf('person').find((r) => r.n === name) || { n: name, kind: 'person' }, again = presidents().find((r) => r[1] === name && r[0] !== n);
@@ -557,8 +578,8 @@ export function createBook({ load, now } = {}) {
     if (!e.pop) return null;
     let more = '';
     if (e.kind === 'country' || e.kind === 'state') {
-      const all = rowsOf(e.kind).filter((r) => r.pop).sort((a, b) => b.pop - a.pop), i = all.indexOf(e) + 1;
-      more = i === 1 ? `That makes it the most populated ${e.kind === 'state' ? 'US state' : 'country in the world'}.` : e.kind === 'state' || i <= 60 ? `That is number ${i} among the ${e.kind === 'state' ? '50 states' : 'countries of the world'}.` : e.cap ? `The capital is ${list(arr(e.cap))}.` : '';
+      const all = whole(e.kind).filter((r) => r.pop).sort((a, b) => b.pop - a.pop), i = all.indexOf(e) + 1;
+      more = i && i === 1 ? `That makes it the most populated ${e.kind === 'state' ? 'US state' : 'country in the world'}.` : i && (e.kind === 'state' || i <= 60) ? `That is number ${i} among the ${e.kind === 'state' ? '50 states' : 'countries of the world'}.` : e.cap ? `The capital is ${list(arr(e.cap))}.` : '';
     } else if (e.kind === 'city' && e.c) more = `It is in ${whereLine(e)}.`;
     return reply(p, `About ${big(e.pop)} people live in ${mid(p)}${e.popy ? `${p.twin ? ',' : ''} (${e.popy})`.replace(/^, /, ', ') : ''}.`, more);
   });
@@ -569,8 +590,8 @@ export function createBook({ load, now } = {}) {
     if (!e.area) return null;
     let more = e.c ? `It is in ${whereLine(e)}.` : '';
     if (e.kind === 'country' || e.kind === 'state') {
-      const all = rowsOf(e.kind).filter((r) => r.area).sort((a, b) => b.area - a.area), i = all.indexOf(e) + 1, tx = rowsOf('state').find((r) => r.n === 'Texas');
-      more = i <= 10 ? `That makes it the ${i === 1 ? '' : nth(i) + ' '}biggest ${e.kind === 'state' ? 'US state' : 'country in the world'}.` : e.kind === 'country' && tx && tx.area ? (e.area > tx.area * 1.15 ? `That is about ${ratio(e.area / tx.area)} the size of Texas.` : e.area > tx.area / 1.15 ? 'That is about the size of Texas.' : `Texas is about ${ratio(tx.area / e.area)} as big.`) : popLine(e);
+      const all = whole(e.kind).filter((r) => r.area).sort((a, b) => b.area - a.area), i = all.indexOf(e) + 1, tx = rowsOf('state').find((r) => r.n === 'Texas');
+      more = i && i <= 10 ? `That makes it the ${i === 1 ? '' : nth(i) + ' '}biggest ${e.kind === 'state' ? 'US state' : 'country in the world'}.` : e.kind === 'country' && tx && tx.area ? (e.area > tx.area * 1.15 ? `That is about ${ratio(e.area / tx.area)} the size of Texas.` : e.area > tx.area / 1.15 ? 'That is about the size of Texas.' : `Texas is about ${ratio(tx.area / e.area)} as big.`) : popLine(e);
     }
     return reply(p, `${which(p)} covers about ${mi2(e.area)} square miles (${km2(e.area)} square kilometers).`, more);
   }, soft);
@@ -618,7 +639,7 @@ export function createBook({ load, now } = {}) {
   one('neighbors', LANDS, ['(?:what|which|how many) (?:countries|country|states|nations) (?:border|borders|touch|surround|are next to|share a border with|are around) X', '(?:what|which|how many) (?:countries|states) (?:does|do) X (?:border|touch)', 'what are X neighbors', 'what (?:countries|states) are the neighbors of X', 'who (?:borders|are the neighbors of) X', 'what does X border', 'what (?:countries|states) is X next to'], (p) => {
     const e = p.e, nb = e.nb;
     if (!nb) return null;
-    return reply(p, nb.length === 1 ? `${the1(nb[0])} is the only ${e.kind} that borders ${nm(p)}.` : `${list(nb.map(the1))} border ${nm(p)}.`, nb.length > 1 ? `That makes ${nb.length} neighbors by land.` : '');
+    return reply(p, nb.length === 1 ? `${the1(nb[0])} is the only ${e.kind} that borders ${nm(p)}.` : `${list(nb.map(the1))} border ${nm(p)}.`, nb.length > 1 ? `That makes ${nb.length} neighbors.` : '');
   });
   rule('borders', /^(?:does|do|is) (.+) (?:border|touch|share a border with|next to) (.+)$/, async (m) => {
     for (const ks of [['country'], ['state']]) {
@@ -629,10 +650,11 @@ export function createBook({ load, now } = {}) {
     }
     return undefined;
   });
-  one('biggestcity', LANDS, ['what is the (?:biggest|largest|most populated|most populous) (?:city|town) (?:in|of) X', 'what is X (?:biggest|largest) city', 'what city in X has the most people', '(?:biggest|largest) city in X'], (p) => {
+  one('biggestcity', LANDS, ['what is the (?:biggest|largest|most populated|most populous) (?:city|town) (?:in|of) X', 'what is X (?:biggest|largest) city', 'what city in X has the most people', '(?:biggest|largest) city in X'], (p) => bigCity(p), soft);
+  function bigCity(p) {
     const e = p.e, c = e.big && cityOf(e, e.big), caps = arr(e.cap);
     return e.big && reply(c ? [{ e: c }, p] : p, `${e.big} is the biggest city in ${mid(p)}${c && c.pop ? `, with about ${big(c.pop)} people` : ''}.`, caps.length ? (caps.indexOf(e.big) >= 0 ? 'It is also the capital.' : `The capital is ${list(caps)}.`) : '');
-  }, soft);
+  }
   one('statejoined', ['state'], ['(?:when|what year) did X (?:become a state|get statehood|join the (?:union|united states|us|usa))', 'what number state is X', 'when was X admitted to the union'], (p) => p.e.ord && reply(p, `${Nm(p)} became a state ${onDay(p.e.join)}, the ${nth(p.e.ord)} to join.`, `The capital is ${p.e.cap}.`));
   one('nickname', ['state'], ['what is X (?:state )?nickname', 'what is the (?:state )?nickname (?:of|for) X', 'what is X known as', 'what do they call X'], (p) => p.e.nick && reply(p, `${Nm(p)} is called the ${p.e.nick}.`, `It joined the United States in ${year(p.e.join)}.`), soft);
   rule('whosnickname', /^what state is (?:called |known as |nicknamed )?(?:the )?(.+ state)$/, async (m) => {
@@ -984,7 +1006,7 @@ export function createBook({ load, now } = {}) {
       if (!zone) return undefined;
     }
     if (noun === 'country' || noun === 'state' || noun === 'planet' || noun === 'continent') return full(n, deg, noun, zone);
-    if (noun === 'city' && n === 1 && (deg === 'big' || deg === 'people') && zone && zone.e.kind !== 'continent') return ask(`what is the biggest city in ${zone.e.kind === 'state' ? 'the state of ' : ''}${zone.e.n}`);
+    if (noun === 'city' && n === 1 && (deg === 'big' || deg === 'people') && zone && zone.e.kind !== 'continent') return (zone.e.kind !== 'city' && bigCity(zone)) || null;
     // the rest: only what the list of firsts holds for sure
     const tops = lists('places').tops || {}, z = zone ? zone.e.n : 'world';
     const t = tops[`${deg} ${noun}|${z}`] || (deg === 'big' && tops[`${{ mountain: 'tall', river: 'long', building: 'tall' }[noun]} ${noun}|${z}`]);
@@ -1001,7 +1023,7 @@ export function createBook({ load, now } = {}) {
     }
     if (noun === 'state' && (deg === 'old' || deg === 'young') && n === 1) return null;
     if (!key) return null;
-    let all = rowsOf(noun).filter((r) => r[key] && (noun !== 'planet' || r.pl));
+    let all = whole(noun).filter((r) => r[key] && (noun !== 'planet' || r.pl));
     if (zone && noun === 'state') { if (zone.e.n !== 'United States') return null; }
     else if (zone) { if (noun !== 'country' || zone.e.kind !== 'continent') return null; all = all.filter((r) => arr(r.cont).indexOf(zone.e.n) >= 0); }
     const down = deg === 'small' || deg === 'few';
