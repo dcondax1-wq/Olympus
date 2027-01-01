@@ -1,21 +1,22 @@
-# KINDS still there on the joined code (EXAM, Fri 2027-01-01, third look 2:45 PM ET, `day-0101p-all` b6267ecc2)
+# KINDS still there on the joined code (EXAM, Fri 2027-01-01, 2:50 PM ET: world on b6267ecc2, everyday and commands on 01b496a0f)
 
 The same 500 lines, no key. The official second score is asked from 3:10 PM on `day-0101p-join`. Examples are made up; fix the cause.
 
-| right | baseline | 1:55 PM | 2:20 PM | 2:45 PM | marked |
-|---|---|---|---|---|---|
-| world | 48% | 75% | 72% | **73%** | 281 of 300 |
-| everyday | 37% | 78% | 80% | **66%** | 100 |
-| commands | 30% | 58% | 60% | **58%** | 100 |
+| right | baseline | 1:55 PM | 2:20 PM | 2:40 PM | 2:50 PM | marked |
+|---|---|---|---|---|---|---|
+| world | 48% | 75% | 72% | **73%** | not asked again | 281 of 300 |
+| everyday | 37% | 78% | 80% | 66% | **80%** | 100 |
+| commands | 30% | 58% | 60% | 58% | **65%** | 100 |
 
-Mended since 2:20: the city hole, the number badge, the time in a far city, sums, a week that was bad, what an open "what do I count?" did to the next order.
+Mended since 2:20: the city hole, the number badge, the time in a far city, sums, a week that was bad, "be quiet" right after he asked back, the phone's alarm, lights, focus and battery in one line.
 
 ## New slips (worked before), with the line to change
-1. **The point of it stands behind "More"** (12 lines, SCREEN): a joke without its punchline, a quiz without its question, one line of a story or song, a debate without its claim. `renaissance/jarvis-rich.js:56`, in `known`: `wit_how` -> `wit_(?:how|joke|fact|roast|game|story|song|able)`. All other small talk may stay short.
+1. MENDED in 01b496a0f: **the point of it stood behind "More"** (12 lines, SCREEN): a joke without its punchline, a quiz without its question, one line of a story or song, a debate without its claim. `renaissance/jarvis-rich.js:56`, in `known`: `wit_how` -> `wit_(?:how|joke|fact|roast|game|story|song|able)`. All other small talk may stay short.
 2. **A real question gets "Go on, I am listening"** (4, BRAIN's last word): which month for a trip, a sum with "off", a riddle. That line belongs to a told sentence, never to one that asks (what, which, how, who, is, do, if ... what).
-3. **"Be quiet" right after HE asked something back is taken as the answer** ("That tells me something", WIT `said_answered`). Hush words and orders go first, always.
+3. MENDED in 01b496a0f: **"be quiet" right after HE asked something back was taken as the answer** ("That tells me something", WIT `said_answered`). Hush words and orders go first, always.
 4. **A bill split "N ways" loses the split** and gives only tip and total: `jarvis/front.js:102`, second half must pass when the line has split, ways, each, per person or between; the good sum sits behind it.
-5. **An empty nod to a plain line** (5, WIT): "off to work" -> "What is the bit that matters to you?". A short "Have a good one" was better.
+5. **"What do I count?" stays open for 3 minutes and takes a later order as its answer** (2, MAKE): "remember my locker is 88" becomes a panel and is not kept. `jarvis/make/make.js:15`, in `TALK`: `|remind|set a|stop|` -> `|remind|remember|set|turn|start|run|lock|write|draft|send|message|ring|pause|skip|note|go|undo|save|log|translate|pay|sell|stop|`. Do not clear the question on every other line: disguised trade orders then get a button (tried, spec test 64 of 66).
+6. **An empty nod to a plain line** (5, WIT): "off to work" -> "What is the bit that matters to you?". A short "Have a good one" was better.
 
 ## Still there, by team (how many lines)
 - **WEB** *nothing found, key offered* (22): travel season and visa, small law questions, rules of a sport, film and car facts. · *tells what it IS, not today's number* (4): index, gold, inflation, Fed rate. · *beside the question* (8), *wrong sentence* (7), *wrong page* (7): a code number becomes a car model, a city question a pop duo, an actor question the character's page. · *average, odds, circle, solve for x* (4). · *say or translate into <language>* (2). · *a bare number as the whole answer, and wrong* (1). · *sum up the news* gives an economic date (1).
