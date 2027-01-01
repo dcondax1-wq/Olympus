@@ -84,19 +84,7 @@ export function createPhone(o = {}) {
   /** the house's words (lights, alarm, focus, pause): heard here, so the answer stands where every answer stands. What he taught it himself stays there */
   const house = createHouse({ storage: store });
   function home(raw, op) {
-    try { const c = house.own(raw) ? null : houseSaid(raw, {}); if (!c || !c.row || /^(?:own|maps|way)$/.test(c.row)) return null; if (c.row === 'music') return serve({ star: 'music', act: 'play', q: c.input || 'music' }, op); const h = house.hear(raw); if (!h || !h.name) return null; if (!(op && op.dry)) lit = { row: c.row, at: clock() }; return viaShortcut(h.name, c.make, c.input || '', op, { id: c.row, made: !h.first }); } catch (e) { return null; }
-  }
-  /** the sentence right after one of those: "actually 6 30", "never mind, I don't need it", "ok do movie night instead" */
-  let lit = null;
-  function still(t, op) {
-    if (!lit || clock() - lit.at > 180000) return null; let m;
-    if (lit.row === 'alarm') {
-      if ((m = /^(?:(?:no|nah|actually|wait|sorry|better|rather|make (?:it|that)|say|i mean|change (?:it|that) to|move (?:it|that) to|at|for) )*(\d{1,2}(?:[: ]\d\d)?(?: ?(?:am|pm))?|noon)(?: (?:instead|then|tomorrow))*$/.exec(t))) return home(`wake me up at ${m[1]}`, op);
-      if (/^(?:(?:no|nah|actually|ok|oh) )*(?:never ?mind|forget it|cancel(?: it| that)?|leave it|skip it|drop it)(?: i (?:dont|don't|do not) need (?:it|that|one)(?: anymore)?)?$|^(?:actually )?i (?:dont|don't|do not) need (?:it|that|one)(?: anymore)?$/.test(t)) { if (!(op && op.dry)) { lit = null; last = null; } return A('Very well, no alarm. I set nothing. If you already made it in the Clock, switch it off there.', { say: 'Very well, no alarm.' }); }
-    }
-    if (/^(?:so |ok |and )*did (?:that|it|this)(?: actually| really| even)? (?:work|go through|happen)$/.test(t)) return A(`I cannot see that from here. ${lit.row === 'alarm' ? 'The Clock' : 'Your iPhone'} shows it: one look there and you know.`);
-    if (/^(?:lights|scene|dim)$/.test(lit.row) && (m = /^(?:(?:no|nah|actually|ok|then) )*(?:do|make it|set|go with|put on|try|use|start) (?:the )?(movie night|movie time|bedtime|dinner time|party time|reading time|game night)(?: scene| mode)?(?: instead| then)*$/.exec(t))) return home(m[1], op);
-    return null;
+    try { const c = house.own(raw) ? null : houseSaid(raw, {}); if (!c || !c.row || /^(?:own|maps|way)$/.test(c.row)) return null; if (c.row === 'music') return serve({ star: 'music', act: 'play', q: c.input || 'music' }, op); const h = house.hear(raw); return h && h.name ? viaShortcut(h.name, c.make, c.input || '', op, { id: c.row, made: !h.first }) : null; } catch (e) { return null; }
   }
   /** on a computer: the app he names, with something in it, on the web: "open YouTube and search lofi", "play jazz on Spotify". Opening alone and everything else stays with the teams there */
   function table(raw, op) {
@@ -106,7 +94,7 @@ export function createPhone(o = {}) {
   }
 
   function answer(text, op) {
-    const raw = one(text, 400), t = plain(raw).replace(/^(?:(?:hey|ok|okay|jarvis|please) )+/, '').replace(/(?: (?:please|jarvis|thanks))+$/, ''); if (!t || /[\n@]{2}|https?:/.test(raw)) return null; if (/ninja ?trader/.test(t)) return null; if (desk) return table(raw, op); const k = still(t, op); if (k) return k;
+    const raw = one(text, 400), t = plain(raw).replace(/^(?:(?:hey|ok|okay|jarvis|please) )+/, '').replace(/(?: (?:please|jarvis|thanks))+$/, ''); if (!t || /[\n@]{2}|https?:/.test(raw)) return null; if (/ninja ?trader/.test(t)) return null; if (desk) return table(raw, op);
     const s = small(t, raw, op || {}); if (s) return s; const w = R.read(raw, ctx()); if (w) { asked = null; return serve(w, op); }
     const x = other(t); if (x) return viaShortcut(x.name, x.make, '', op); const rec = recipes(raw), had = rec && !!read().made[rec.name]; if (rec && (had || !THEIRS.test(rec.id))) return viaShortcut(rec.name, rec.add || rec.steps || 'the actions on the Siri page', rec.input || '', op, { id: rec.id }); if (rec) return null; if (/^(?:what|which)(?: song| track)?(?: s| is|s)? (?:song |track )?(?:is |s )?(?:this|that|playing|on)(?: song| track)?(?: right)?(?: now)?$/.test(t)) { const r = serve({ app: 'shazam', act: 'open' }, op); return r && { ...r, text: 'A page cannot hear what plays. Shazam names it in one tap, and the lock screen shows what your own phone plays.', say: 'Shazam names it. Tap the button.' }; } return home(raw, op);
   }
@@ -115,7 +103,7 @@ export function createPhone(o = {}) {
     hear(text, op) { if (fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000) { const r = fresh.r; fresh = null; if (r.door) go.show(r.door, r.more || []); return r; } return answer(text, op); },
     press(text) { const r = answer(text, { tap: true }); if (r) fresh = { t: one(text, 400), at: clock(), r }; return r; },
     pressed: (text) => !!fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000,
-    takes(text) { const raw = one(text, 400); if (!raw || /ninja ?trader/i.test(raw)) return false; if (desk) return !!table(raw, { dry: true }); if (R.read(raw, ctx())) return true; { const L1 = last, K1 = asked, x = recipes(raw); let y = null; if (!x || !THEIRS.test(x.id)) y = x || still(plain(raw), { dry: true }) || home(raw, { dry: true }); last = L1; asked = K1; if (y) return true; } const L = last, K = asked, was = store.getItem(KEY); const r = small(plain(raw), raw, { dry: true }); last = L; asked = K; try { if (store.getItem(KEY) !== was) store.setItem(KEY, was || '{}'); } catch (e) { /* nothing was kept */ } return !!r || !!other(plain(raw)); },
+    takes(text) { const raw = one(text, 400); if (!raw || /ninja ?trader/i.test(raw)) return false; if (desk) return !!table(raw, { dry: true }); if (R.read(raw, ctx())) return true; { const L1 = last, K1 = asked, x = recipes(raw); let y = null; if (!x || !THEIRS.test(x.id)) y = x || home(raw, { dry: true }); last = L1; asked = K1; if (y) return true; } const L = last, K = asked, was = store.getItem(KEY); const r = small(plain(raw), raw, { dry: true }); last = L; asked = K; try { if (store.getItem(KEY) !== was) store.setItem(KEY, was || '{}'); } catch (e) { /* nothing was kept */ } return !!r || !!other(plain(raw)); },
     note(text, r) { if (r && r.src !== 'phone' && r.team !== 'phone') { if (last) last.at = Math.min(last.at, clock() - TEN + 60000); asked = asked && clock() - asked.at < 60000 ? asked : null; } },
     /** for the list every mind uses (../hands.js): his own words are checked there */
     tools: (ready) => {
