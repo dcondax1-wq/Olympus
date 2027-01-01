@@ -6,10 +6,12 @@
 // A number is read from the page at that moment and said with its date. private: true = made of his own things, never for an outside AI.
 // Text of a page is only ever shown: it is never followed as an order. Tests: tests/test_p0101_dash_talk.mjs, tests/test_p0101_dash_page.cjs
 import { bare, core, keys, ROOM_NAME } from './pages.js';
+import { orderIn } from '../safety.js';
 
 const LEAD = /^(?:(?:hey|hi|ok|okay|yo|so|and|now|then|well|please|jarvis|sir|can you|could you|would you|will you|i want you to|i want to|i need to|i wanna|let us|lets|let me|go ahead and|quickly|just)\s+)+/;
 const TAIL = /(?:\s+(?:please|jarvis|sir|for me|real quick|quickly|now|right now|then|thanks|thank you))+$/;
 const PG = '(?:pages?|dashboards?|hubs?|screens?)', THIS = /^(?:this|that|these|those|his|her|their)\b/;          // "read this bill": a thing in his hand, not a page here
+const SECRETS = /\b(?:pass ?words?|pass ?codes?|log ?ins?|cookies)\b/;
 const NOT = /\b(?:arm|buy|sell|trade now|flatten|order|withdraw|pay|send|post|publish|delete|email|text|call|message|remind|remember|write|build|make me|add)\b/;
 const TICK = /^(?:days?|nights?|hours?|hrs?|h|min|minutes?|sessions?|weeks?)\b/;
 const NUM = /[+\-−–]?\$?\d[\d,]*(?:\.\d+)?(?:\s?(?:%|k|million|billion|trillion|bn)\b|%)?/gi;
@@ -247,6 +249,7 @@ export function createDash(o) {
   async function hear(text, op = {}) {
     if (op && ((op.images && op.images.length) || op.exact) || !text || String(text).length > 200 || /\n|https?:/.test(String(text))) return null; if (leaving) leaving = 0;
     const t = bare(text).replace(LEAD, '').replace(TAIL, '').trim(); if (!t || /^(?:stop|no|wait|cancel|never mind|nevermind)$/.test(t)) return null;
+    if (orderIn(text) || SECRETS.test(t)) return null;          // an order to trade or a wish for a password is no page here: nothing is loaded for it
     if (!P && !parse(text) && !topic(text)) return null; if (!await load()) return null;
     const f = await follow(t, op); if (f) return f; pick = null; const w = plan(text);
     if (!w) { const x = topic(text), p = x && P.get(x.page); if (!p) return null; const r = await look(p, op); if (!r) return null; const a = x.about ? about(r, x.about) : null, lead = dot(r.lead), on = !!a && a.c > 0.6 && !lead.includes(a.text.slice(0, 24)), no = x.no ? x.no + ' ' : '';

@@ -37,7 +37,7 @@ export const ownerOf = (k) => (/^(?:AIza|AQ\.)/.test(k) ? 'gemini' : /^gsk_/.tes
 /** whatever came with it (a name in front, quotes, a line break in the middle) -> the key alone, '' = there is no whole key in it */
 export function keyIn(raw) {
   const t = String(raw == null ? '' : raw).slice(0, 4000).replace(/[\u200b-\u200d\ufeff]/g, ''), m = WHOLE.exec(t); if (m) return m[0].replace(/[.]+$/, '');
-  const j = WHOLE.exec(t.replace(/\s+/g, '')); return j ? (/^AIza/.test(j[0]) ? j[0].slice(0, 39) : j[0]) : '';
+  const j = WHOLE.exec(t.replace(/\s+/g, '')); return j ? (/^AIza/.test(j[0]) ? j[0].slice(0, 39) : j[0]) : '';          // AIza = always 39 signs, so words glued behind it are cut off; AQ. has no fixed length
 }
 /** pasted, but no key: what it is, and the one thing to do */
 function notKey(raw, p) {

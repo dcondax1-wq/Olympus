@@ -5,7 +5,7 @@
 // Test: tests/test_p0101_dash_talk.mjs
 import { bare, keys } from './pages.js';
 const BOX = [['ren.planner.v2', 'Planner'], ['jarvis.assistant.v1', 'Note'], ['jarvis.memory.v1', 'Memory'], ['ren.personal.v1', 'Personal']];
-const SECRET = /\b(?:pass ?(?:word|code|key)|pin|ssn|social security|cvv|routing|seed phrase|secret|token|api ?key|login)\b|\b(?:sk|gsk|ghp|AIza)[-_A-Za-z0-9]{8,}|\b\d{9,}\b/i;
+const SECRET = /\b(?:pass ?(?:word|code|key)|pin|ssn|social security|cvv|routing|seed phrase|secret|token|api ?key|login)\b|\b(?:sk|gsk|ghp|AIza)[-_A-Za-z0-9]{8,}|\bAQ\.[\w.-]{20,}|\b\d{9,}\b/i;
 const SAYS = /^(?:title|text|name|note|label|what|task|body)$/, NOT = /^(?:id|src|log|undo|trash|deleted|settings|kind|v|by|key|lock|sync|history)$/;
 export function mine(box) {
   const out = [], seen = new Set(); let locked = false; try { locked = !!box.getItem('ren.personal.lock'); } catch (e) { return out; }
