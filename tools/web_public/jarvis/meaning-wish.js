@@ -6,7 +6,7 @@
 //   S.taught(), S.unteach(i)          "no, I meant ...": the wordings he taught, kept on this device only, each one removable (renaissance/memory.html may list them)
 // A wish is never a yes: what changes something goes the way it always went, with the same questions and the same refusals. Trading and paying are refused before this is asked.
 // Made by tests/brain/train.py; the two must cut a sentence the same way (tests/brain/test_wish.mjs). Word numbers come from all-MiniLM-L6-v2 (Apache-2.0).
-import { createGist } from './gist.js?v=2';
+import { createGist } from './gist.js?v=3';
 export const TAUGHT = 'jarvis.taught.v1';
 export const norm = (s) => String(s == null ? '' : s).toLowerCase().replace(/[’'`]/g, '').replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/\d+(?:[:.]\d+)*/g, '0').replace(/[^a-z0$% ]+/g, ' ').split(' ').filter(Boolean);
 const fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h; };

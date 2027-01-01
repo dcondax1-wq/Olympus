@@ -33,7 +33,7 @@ import { safe } from './now.js?v=12';
 import { followOn, sums } from './follow.js?v=1';
 import { soften, formula, hisPart, seek, HARD, WRITES, GEAR, WEIGHS, bare as frontBare, createFront } from './front.js';
 import './hands.js';          // window.JHANDS: the one list of what he can do, there before the packs are made
-import { createHuman } from './human.js?v=3';
+import { createHuman } from './human.js?v=4';
 import { dark, urgent, hold, going, ended, elsewhere, itsOver, stayOn, callsPerson, GLAD, LIFE } from './plain.js?v=7';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);

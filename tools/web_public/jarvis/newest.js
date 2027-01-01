@@ -6,7 +6,7 @@
 //     pass = the usual way may know it ("make it 5" after a goal), but while it looks nothing may touch a task: shut() is asked before every call of the engine, and `otherwise` is the answer when it tried
 //     null = a task, a reminder, an alarm or a timer is the newest (act-thread.js, gist.js and ear.js do those), or the sentence is not about "it"
 // It never falls back to the thing before: what cannot be moved is said, and nothing is changed. Plain ES2020, no lookbehind. Tests: tests/test_p0101_newest_thing.cjs
-import { when } from './gist.js?v=2';
+import { when } from './gist.js?v=3';
 
 const low = (t) => String(t == null ? '' : t).toLowerCase().replace(/[\u2018\u2019`']/g, '').replace(/\b([ap])\.m\b\.?/g, '$1m').replace(/[?!,;]+|\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
 const LEAD = /^(?:(?:no|nah|nope|actually|wait|ok|okay|so|and|oh|sorry|hm+|um+|well|hey|jarvis|please|just|then|now|i mean|i meant|i said|lets|can you|could you|can we|will you|go ahead and|on second thought|scratch that|never ?mind|forget it)(?= |$) ?)+/, TAIL = /(?: (?:please|then|instead|rather|actually|thanks|thank you|sir|jarvis|for me))+$/;
