@@ -1,7 +1,7 @@
 // The talker for life itself: how he feels, pep, "how do i ...", "should i ...". Words in bank/moods.js, the contract in CONTRACT.md.
 //   hear(t, c) -> null | { id, pool }     ids: 'mood.tired', 'pep.hype', 'how.focus', 'should.coffee', 'should.any'
 // Pure: no DOM, no network, no clock, no lookbehind.
-import { bots } from '../safety.js';
+import { bots } from '../safety1.js';
 import { MOODS, ASKS, HOW, SHOULD, SHOULD_ANY } from './bank/moods.js';
 
 // Someone who may be in danger: another part answers first, never this one.

@@ -2,32 +2,32 @@
 
 | He says | What happens |
 |---|---|
-| "open Spotify", "open the Hevy app", "get youtube up" | 121 apps. Typed: it opens in that tap. Said out loud: one big button (Apple lets a page open an app only inside a tap) |
+| "open youtube and search lofi", "open spotify and play some jazz", "search running shoes on amazon" | **Phone and computer.** Typed: that app or page opens on the right search in the same key press, also before the engine is awake. Said out loud: one button with the search in it |
+| "open Spotify", "open the Hevy app", "get youtube up" | 121 iPhone apps |
 | "put on some Drake" | asks once Spotify or Apple Music, then always there. He taps the song |
-| "take me to the gym", "gas near me", "directions to the airport on Google Maps" | the way, in his maps app |
-| "uber home" | asks once where home is, kept on the phone only. He confirms the ride |
-| "search TikTok for air fryer recipes", "my liked songs on spotify", "tweet The new site is live" | 54 apps search, 67 open a named place, 15 take his words. He presses post |
-| "run my Gym shortcut", "turn on low power mode", "set an alarm for 7" | his own shortcut by name; the first time the page shows how to make it |
-| "Hey Siri, JARVIS", then any sentence | one shortcut, three pictures: `jarvis/shortcuts.html`, with 24 ready recipes and what an iPhone page cannot do |
+| "take me to the gym", "gas near me", "uber home" | the way or the ride, in his app. Where home is he says once; it stays on the phone |
+| "my liked songs on spotify", "tweet The new site is live" | 67 apps open a named place, 15 take his words. He presses post |
+| "lights off", "set an alarm for 7", "do not disturb", "pause the music" | **one tap opens the right app**, in the normal answer. "Do it by word next time" (one shortcut) waits behind "More"; a shortcut he already made just runs |
+| "run my Gym shortcut"; "Hey Siri, JARVIS", then any sentence | his shortcut by name; one Siri shortcut, three pictures, 24 recipes: `jarvis/shortcuts.html` |
 
 Each app, its links and the maker's page: `tools/web_public/jarvis/apps60/PHONE.md`.
 
 ## Wire
-1. **Most important.** `renaissance/jarvis-voice.js`, first line in `around(t)`: `if (window.JPHONE && window.JPHONE.takes(t)) return false;` Without it spoken "play some Drake" and "directions to the gym" go to the house and ask for a shortcut. Tried on the join in Chromium: both reach me, lights, alarm, pause and next song stay with the house.
-2. `jarvis/shortcuts.html`: raise `shortcuts.js?v=5` and `shortcuts.css?v=2`. The usual `sw.js` version and pocket rebuild; nothing to list there, no JARVIS part is in its SHELL.
-3. `tests/test_n0101_voice_pages.cjs` line 61: `l.length === 4` -> `l.length === 3` (the Siri page has three steps on purpose). Red until then, 36 of 37.
-4. `jarvis/anywhere-house.js` line 29: the Shortcuts action is called "Open Directions", not "Show Directions".
-5. `jarvis/anywhere-ask.js`, before `house.hear(s)`: the same check as 1. JPHONE lives on JARVIS's own page only, so other pages also need `import('./apps60/phone.js')`. Not tried.
-6. BRAIN: nothing. `open_app`, `play_music`, `directions`, `get_ride`, `run_shortcut` register in `JHANDS`; an app or search he did not say himself waits for his yes.
+1. **Most important, with his AI key on.** `renaissance/os/jarvis-plus.js`, in `createFront({ ... onhand:`: after `ONHAND.test(tidyUrl(t)) ||` add `!!(window.JPHONE && window.JPHONE.owns && window.JPHONE.owns(t)) ||`. Without it "open youtube and search lofi" goes to the AI first: five requests, seconds lost. Tried on the join with a pretend key: none sent. `tests/test_p0101_phone_open.cjs` prints [WIRE] until the line is in, then checks it.
+2. `jarvis/shortcuts.html`: raise `shortcuts.js?v=5` and `shortcuts.css?v=2`. New file `jarvis/act-doors.js` (imported by `act.js`): raise the `?v=` of `act.js` where it has one.
+3. `tests/test_n0101_voice_pages.cjs` line 61: `l.length === 4` -> `l.length === 3` (three steps on purpose). Red until then.
+4. `tests/commands_voice.cjs` line 74: "lights off" on his own page may now be answered by PHONE ("one tap away, in the Home app"), as EXAM asked. Green when run alone today, because the test speaks before my part is loaded.
+5. LIVE, `jarvis-voice.js`: "volume ..." changes only his own voice; its remark should say so ("My voice. The phone's own volume is on its side buttons.").
+6. My branch holds the join 01b496a0f (conflict in `extra/phone.js` settled: mine is the newer one), so merging it is clean.
 
 ## Changed files
-`jarvis/apps60/**` (new), `jarvis/extra/phone.js`, `jarvis/shortcuts.{html,js,css}`, `tests/test_p0101_phone_*`, `tests/p0101_phone/`, on purpose `tests/commands_siri.cjs`, `tests/test_jarvis_shortcuts.py`.
+`jarvis/apps60/**` (new), `jarvis/act-doors.js` (new), `jarvis/act.js` (2 lines), `jarvis/extra/phone.js`, `jarvis/shortcuts.{html,js,css}`, `tests/test_p0101_phone_*`, `tests/p0101_phone/`, on purpose `tests/commands_siri.cjs`, `tests/test_jarvis_shortcuts.py`.
 
 ## Tests
 - **Sentences never seen before, first try:** ordinary 92.5% of 120 and 91.3% of 200, slang 67.0% of 220, hard on purpose 47.8% of 160. In all: 1 wrong app and 3 openings nobody asked for in the last two exams. After fixing the causes 96.6 to 100%, but those sentences are known now, so only the first numbers say what to expect.
-- On the joins d1a22da8 and d499a2b5d with my newest files: page 31 of 31, Siri 53 of 53. d499a2b5d as pushed has no `pocket/py/std-3e1bcec0.zip` and `rest-3e1bcec0.zip`, so no phone starts the engine there: run `python3 tools/pocket_build.py`, then `git add tools/web_public/jarvis/pocket/py`. Links 40 of 40, extra 5 of 5, no gold 9 of 9 (its picture part skipped), old Siri tests green. BRAIN 38 and 68, CALLS 31, GUARD's calls 11: green next to mine.
+- On the join 01b496a0f with my files: new `test_p0101_phone_open.cjs` 48 of 48 (ten apps on phone and on computer, spoken, before the engine, with a pretend key and Wire 1), page 31 of 31, Siri 54 of 54, links 40 of 40, act 654, no gold 9 of 9 (its picture part skipped). BRAIN 38 and 120, CALLS 31, GUARD 79, 13 and 11: green next to mine.
 - 14,595 sentences from the repo's own tests and docs: 25 open something, nearly all real app wishes, none about trading. NinjaTrader, brokers, bots and trades are never opened or run.
-- "start a Zoom" and "... on my Mac / PC" are left to CALLS and the computer teams.
+- Left to others: "start a Zoom" (CALLS), "... on my Mac / PC", a spoken wish where the Mac or PC itself can do it, "google ..." with a key (the AI), looking for clients. "The closest star to earth" no longer opens the map.
 
 ## Only a real iPhone can show
 Nothing was tried on one. Weakest links, try first: Settings, Camera, Home, Journal, Canva, Apple Music / Podcasts / TV search, TikTok search, Uber to a typed address, Lyft. Also which questions iOS asks. 10 apps have no link and go through one shortcut each.

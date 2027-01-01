@@ -1,6 +1,6 @@
 // OPINIONS: this or that, favourites, silly and big questions, 'convince me', and the motions for a debate.
 // Pure, like every talker here (see CONTRACT.md). His pick never changes; the reasons do.
-import { bots } from '../safety.js';
+import { bots } from '../safety1.js';
 import {
   PAIRS, FAVS, FAV_ANY, VIEWS, MOTIONS, CONVINCE, CONVINCE_ANY, CONVINCE_NOT,
   CONVINCE_BUY, CONVINCE_NO, CONVINCE_SAFE, CONVINCE_LIVE, ANY_PAIR, ANY_FIGHT,

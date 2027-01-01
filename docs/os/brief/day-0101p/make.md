@@ -16,20 +16,19 @@ State: done, works by itself on branch day-0101p-make, nothing in progress.
 | "change the planner so it shows two weeks", then "yes" | an order: his words, one line, one yes. His yes opens Claude with it; "not now" keeps it, "undo that" drops it |
 
 Safe: panels are data, never code. Richer pages run in a closed frame (`sandbox="allow-scripts"`, no same origin, no network). Trades, sizes, bots and payments are refused when made, when read back and when run.
+An open question ("For which city?", "What do I count?", "Shall he start now?") takes an answer to it and nothing else. Any other line closes it and goes its normal way, so a later "yes" starts nothing.
 
 ## Wire
-1. **Open, BRAIN: with an AI key his own sentences go to the AI first** (7 of 15 tried, with a pretend key; 1 with this line, "what did I order" on an empty list).
-   `renaissance/os/jarvis-plus.js`, in `createFront({ ... })`: `onhand: (t) => ONHAND.test(tidyUrl(t)) || !!(window.JMAKE && window.JMAKE.sure && window.JMAKE.sure(t)),`
-2. Settled at 2:17 PM: the join missed the engine's two library files for a while (`pocket/py/std-*.zip`, `rest-*.zip`). After each rebuild: `git add tools/web_public/jarvis/pocket`.
-3. `sw.js` and `tools/build_web_dashboard.py`: `jarvis/make/**` with `make.css`. Register the 8 suites below.
-4. In already: panels at page load, his counter before the old ear. APPBRAIN can use `createMake({ mind: ask })`; not tried there.
+1. `sw.js` and `tools/build_web_dashboard.py`: `jarvis/make/**` with `make.css` and the new `towns.js`, if they are not in yet. Register the 8 suites and `test_p0101_make_city.mjs`.
+2. In already: panels at page load, his counter before the old ear, his build sentences before the AI, and `make-town.patch` (four older files sent "my tooth hurts badly" out as a city after "Which city?"; that needed no panel).
+3. `tests/test_jarvis_october.cjs`, "a click on the core: he listens" is red in the join, and the click works: the live talk (`jarvis-talk.js`) takes it before the microphone button, and the test counts the button. It should look at `JLIVE_TALK.on`.
+4. APPBRAIN can use `createMake({ mind: ask })`; not tried there.
 
-**Files**, all new: `jarvis/make/` (17 files), `jarvis/extra/make.js`, `core/tools_make.py`, `tests/test_p0101_make_*`. Nothing else was touched.
+**Files**, all new: `jarvis/make/` (18 files), `jarvis/extra/make.js`, `core/tools_make.py`, `tests/test_p0101_make_*`. Nothing else was touched.
 
 ## Tests
-On the newest day-0101p-all, with the two engine files built locally: read 283, spec 66, mind 181, draw 55, page 62, GUARD's reach 13 of 13: all green.
-One merge earlier, also green: feeds 64, core 11, frame 79, october 56, no gold 9, no Greek theme, no leak 20, 43 node suites. October phone 54 on the earlier base.
-Red, not from here: `test_p0101_web_book` (16 wrong, WEB), `test_jarvis_human` 328 of 334, `test_tired`, `test_attack`, `test_repo_secrets` (`research/lit/taught/watch.py`).
+On day-0101p-all as of 2:49 PM: page 70, draw 55, frame 79, spec 87, read 283, mind 181, feeds 64, city 39, core 11, BRAIN's front 174, GUARD's reach 13, no gold 9, no leak 20: green.
+Red, not from here: October 55 of 56 (see Wire 3), and when last run: `test_p0101_web_book` (16 wrong), `test_jarvis_human` 328 of 334, `test_tired`, `test_attack`, `test_repo_secrets`.
 
 ## Only a real device can show
 iPhone Safari (frame, app links, swipe), the timer's sound, a real AI key writing a panel, live feeds on his network, Mac and PC.

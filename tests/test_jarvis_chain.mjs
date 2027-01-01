@@ -2,6 +2,7 @@
 // modules: the old hub's order (answers.js -> biz.js -> brain.js), "no data here" falls through, "pardon me" = the closest pages, an app the
 // brain wants = an "Open <page>" link to the CURRENT page, every module optional, and the real modules load and answer.
 //     node tests/test_jarvis_chain.mjs
+import { wit } from '../tools/web_public/jarvis/wit/index.js?v=1'; const WITS = wit();
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -75,9 +76,11 @@ check('a. "open X": the link to the current page (answers.js nav), no jump', r.s
 calls.length = 0;
 r = await J.ask('my calendar this week');
 check('a. "no data here" (answers.js nodata) lets the brain try; the brain\'s "pardon me" then keeps the dashboards\' line', r.src === 'search' || (r.src === 'answers' && /No calendar/.test(r.text)), { r, calls });
+WITS.note('my calendar this week', { ...r });          // the page tells the wit what somebody else answered (renaissance/os/jarvis-plus.js), so nothing is open any more
 r = await J.ask('a mystery question');
 // 2027-01-01: the one fixed "not in your files" became many honest lines (wit/, today's brief), so what counts is that he says no, names no figure and gives the page
 check('a. the brain\'s "pardon me" = an honest no and the closest page as a link, never a dump of hits (12-25)', r.src === 'search' && r.text.length > 40 && !/\d/.test(r.text) && /The closest page is below\.$/.test(r.text) && !/Closest matches/.test(r.text) && r.links.length === 1, r);
+check('a. a question nobody can answer never gets "Good answer" (01-01)', !/^Good answer|I will remember it/.test(r.text), r);
 r = await J.ask('what did we test about vwap');
 check('a. no key: a research question gets the research hits (even with no page link), not the "connect the AI" line', r.src === 'search' && /VWAP/.test(r.text), r);
 r = await J.ask('blorp zzz qqq');

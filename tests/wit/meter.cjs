@@ -29,7 +29,7 @@ if (require.main === module) {
     const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(ROOT, u); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', T[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(0), url = `http://127.0.0.1:${srv.address().port}/renaissance/more.html`;
     const one = async (b, part) => {
       const c = await b.newContext({ ...devices['iPhone 15 Pro'], viewport: { width: 402, height: 874 }, deviceScaleFactor: 1, timezoneId: 'America/New_York', serviceWorkers: 'block' }); await c.clock.install({ time: new Date(DAYS[0]) }); await c.route(/^(?:https?|wss?):\/\/(?!127\.0\.0\.1)/, (q) => q.abort());
-      await c.addInitScript(() => { window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 250); });
+      await c.addInitScript(() => { window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 250); window.cancelAnimationFrame = (i) => clearTimeout(i); });
       const p = await c.newPage();
       for (let d = 0; d < nd; d++) {
         await c.clock.setSystemTime(new Date(DAYS[d % 5]));
