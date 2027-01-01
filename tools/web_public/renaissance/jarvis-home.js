@@ -16,7 +16,7 @@
 import { dataOf } from '../jarvis/hud.js?v=11';
 import { hourly, hourOf, timeOf } from './jarvis-log.js?v=3';
 import './jarvis-thread.js?v=5';
-import './jarvis-scenes.js?v=2';
+import './jarvis-scenes.js?v=3';
 import { choose, part, first, why } from './jarvis-picture.js?v=3';
 import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=10';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');

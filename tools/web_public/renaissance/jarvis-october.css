@@ -98,6 +98,8 @@ html[data-oct] #oct .lk { position: absolute; right: auto; bottom: 74px; display
 html[data-oct="1"][data-look] .jvh :is(.answer, .mon) { width: calc(500px * var(--ok, 1)); min-width: 0; min-height: 0 !important; max-height: calc(100svh - var(--top) - 76px * var(--ok, 1)); overflow: hidden auto; scrollbar-width: none; padding-bottom: 18px !important; } html[data-oct="1"][data-jm="show"] #oct :is(.co, .md), html[data-oct="1"][data-oh] #oct .co.r { opacity: 0; pointer-events: none; visibility: hidden; }
 html[data-oct="1"][data-ocore] #oct :is(.hd, .md, .ms, .co, .sb), html[data-oct="1"][data-ocore] #jsay { opacity: 0; visibility: hidden; pointer-events: none; }
 html[data-oct="1"]:is([data-calm], [data-suit]) #oct { opacity: 0; visibility: hidden; }
+html[data-oct="1"][data-war] #oct :is(.co, .md, .ms) { opacity: 0; visibility: hidden; pointer-events: none; }      /* the war room: his pictures hang where the panels stand */
+html[data-oct="1"] #jwarX { top: calc(77px * var(--ok, 1) + 10px); right: auto; left: 50%; transform: translateX(-50%); }
 html[data-ol] #oct :is(.pn, .hd, .cm) { -webkit-backdrop-filter: none; backdrop-filter: none; } html[data-ol] #oct :is(.pn, .cm)::before { animation: none; }
 /* what moves by itself (owner 2027-01-01: "the same level of effects"): a line of light down the glass, the small diamonds turn, a split second of split colour in the name,
  * a ring where he touches, the panels power up once when the app is opened. Only transform, opacity and the shadow of ten letters: the letters themselves never shake. */
