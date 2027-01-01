@@ -16,11 +16,14 @@ html[data-oct="p"]:is([data-jm="answer"]:not([data-plain]), [data-jm="mon"], [da
 html[data-oct="p"] #oct { position: relative; z-index: 2; left: auto; top: auto; width: auto; max-width: 560px; height: auto; min-height: calc(100svh / var(--pk, 1)); margin: 0 auto; padding: max(9px, calc((var(--st) + 2px) / var(--pk, 1))) 0 26px; transform: none; zoom: var(--pk, 1); }
 html[data-oct="p"] #oct > :not(.cm, .lk) { opacity: 1; } html[data-oct="p"] #oct::before { display: none; } html[data-oct="p"] #oct::after { position: fixed; z-index: 9; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .075) 0 1px, transparent 1px 3px); }
 html[data-oct="p"]:is([data-jm="home"], :not([data-jm])):not([data-talk], [data-jt]) #stage { display: none; }
-html[data-oct="p"]:not([data-jm="home"]) #oct, html[data-oct="p"]:is([data-talk], [data-jt]) #oct { position: absolute; left: 0; right: 0; top: 0; min-height: 0; } html[data-oct="p"]:not([data-jm="home"]) #oct :is(.pn, .sb), html[data-oct="p"]:is([data-talk], [data-jt]) #oct > * { display: none; }
+html[data-oct="p"]:not([data-jm="home"]) #oct, html[data-oct="p"]:is([data-talk], [data-jt]) #oct { position: absolute; left: 0; right: 0; top: 0; min-height: 0; } html[data-oct="p"]:not([data-jm="home"]) #oct :is(.pn, .sb), html[data-oct="p"]:is([data-talk], [data-jt]) #oct > * { display: none !important; }
 html[data-oct="p"][data-jm="answer"] #oct .st { visibility: hidden; } html[data-oct="p"]:is([data-jm="answer"]:not([data-plain]), [data-jm="mon"], [data-jm="mission"], [data-jm="show"]) #oct { display: none; }
 html[data-oct="p"][data-ocore] #oct :is(.hd, .md, .sb, .pn) { visibility: hidden; } html[data-oct="p"]:is([data-calm], [data-suit]) #oct { opacity: 0; visibility: hidden; }
 html[data-oct="p"] #oct :is(a, button)::after { content: ""; position: absolute; inset: -5px -3px; }      /* a finger is wider than the picture */
 html[data-oct="p"] #oct .pl { position: relative; }
+
+html[data-oct="p"][data-jt="1"] #ask.ty [data-do="send"] { display: inline-flex !important; }      /* the live talk: he types, so there is a Send */
+html[data-oct] #setBox { scroll-margin-top: 84px; }
 
 /* the head */
 html[data-oct="p"] #oct .hd { position: relative; left: auto; right: auto; top: auto; display: block; height: 133px; margin: 0 13px; padding: 0; border-bottom-color: rgba(76, 47, 134, .9); background: linear-gradient(rgba(12, 10, 20, .44), rgba(12, 10, 20, .6)); -webkit-backdrop-filter: none; backdrop-filter: none; clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%); }
