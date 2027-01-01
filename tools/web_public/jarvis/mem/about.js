@@ -72,6 +72,7 @@ const T = [
   ['wear', /\b(?:wear|outfit|clothes|shoes|sneakers|dress|suit|jacket|shirt|size|fit|style)\b/i, /\b(?:wear|size|shoes?|sneakers|nike|adidas|jordans?|black clothes|suits?|jackets?|hoodies?|shirts?)\b/i],
   ['home', /\b(?:dog|cat|pet|puppy|kitten|vet|walk the)\b/i, /\b(?:dogs?|cats?|pets?|puppy|kitten)\b/i],
 ];
+export const FOOD = T[0][2];
 // questions about the day, his life or a choice: what he is after belongs in there, whatever the topic
 const OPEN = /\b(?:what should i|should i|what do you think|what would you do|help me (?:decide|choose|pick|plan|focus|think)|plan my|my (?:day|week|weekend|month|year|life|goals?|plan|focus|priorit\w+|future)|motivat\w+|advice|i(?:'?m| am)? (?:so )?(?:bored|stuck|lazy|lost|stressed|overwhelmed|unmotivated)|what(?:'s| is) next|best use of|be (?:better|the best)|improve|worth it|good idea|focus on|today|this week|tonight|free time|something (?:to do|fun|new|interesting))\b/i;
 const AIM = /\b(?:goal|want to|plan to|trying to|working on|work on|building|learning|training for|decided|saving for)\b/i, GIFT = /\b(?:gift|present|birthday|buy|get (?:him|her|them)|surprise|christmas|anniversary)\b/i, LIKES = /\b(?:like|love|prefer|favou?rite|enjoy|fan|hate|can'?t stand|don'?t (?:like|eat|drink)|never (?:eat|drink)|into)\b/i;
