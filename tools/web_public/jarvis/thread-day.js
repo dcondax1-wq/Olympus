@@ -3,6 +3,7 @@
 //   T.hear(text)      every message, before anything answers: remembers the day in it for ten minutes
 //   T.match(text) -> bool      T.answer(text, { offer }) -> { text, say, intent, private, from } | null      T.open() -> the line for a thing that still waits for his yes
 // A thing goes into the Planner only on his yes, with undo. The town stays in localStorage ('jarvis.town'); only the free weather service hears it, like tools.js already does. Test: tests/test_n1230_thread.mjs
+import { placeish } from './make/towns.js';
 const arr = (x) => (Array.isArray(x) ? x : []), obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), KEEP = 600e3, KEY = 'jarvis.town', TASKS = 'ren.planner.tasks';
 const LONG = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pad = (n) => String(n).padStart(2, '0'), ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, plus = (day, n) => { const [y, m, d] = day.split('-').map(Number); return ymd(new Date(y, m - 1, d + n, 12)); }, wd = (day) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d, 12).getDay(); };
@@ -32,7 +33,7 @@ export function createThread(o) {
     if (held && !FIX.test(bare(t)) && !SPAN.test(bare(t)) && !/\b(?:tomorrow|look|day)\b/i.test(t)) held = null;
   }
   const said2 = (t) => { const d = dayIn(t, today()); return !d || d === today() ? 'today' : d === plus(today(), 1) ? 'tomorrow' : LONG[wd(d)]; };
-  const follow = (t) => /^(?:(?:and|what about|how about|then|for)[, ]+)*(?:on )?(?:today|tonight|tomorrow|(?:sun|mon|tues|wednes|thurs|fri|satur)day)(?: (?:morning|afternoon|evening|night))?$/i.test(clean(t)), townOf = (t) => { const m = TOWN.exec(clean(t)); return m && !NOTOWN.test(clean(t)) && !NOPLACE.test(clean(t)) && clean(t).length < 40 ? m[1].trim() : ''; };
+  const follow = (t) => /^(?:(?:and|what about|how about|then|for)[, ]+)*(?:on )?(?:today|tonight|tomorrow|(?:sun|mon|tues|wednes|thurs|fri|satur)day)(?: (?:morning|afternoon|evening|night))?$/i.test(clean(t)), townOf = (t) => { const m = TOWN.exec(clean(t)); return m && !NOTOWN.test(clean(t)) && !NOPLACE.test(clean(t)) && placeish(clean(t)) && clean(t).length < 40 ? m[1].trim() : ''; };
   /** what stands at a fixed time that day, and what is free between waking and sleeping */
   function fixed(D, d) { const ev = arr(D.events).filter((e) => e.day === d && e.start).map((e) => ({ t: e.title, a: mins(e.start), b: mins(e.end) > mins(e.start) ? mins(e.end) : mins(e.start) + 60 })), T = arr(D.tasks).filter((x) => !x.done).flatMap((x) => (x.due === d && x.time ? [{ t: x.text, a: mins(x.time), b: mins(x.time) + (+x.est || 30) }] : x.block && x.block.day === d ? [{ t: x.text, a: mins(x.block.start), b: mins(x.block.end) }] : [])); return ev.concat(T, arr(obj(D.workDays)[d]).map(([a, b]) => ({ t: 'work', a, b }))).filter((x) => x.a != null && x.b != null).sort((x, y) => x.a - y.a); }
   const free = (F, a, b) => F.reduce((L, x) => L.flatMap(([p, q]) => (x.b <= p || x.a >= q ? [[p, q]] : [[p, x.a], [x.b, q]])).filter(([p, q]) => q - p >= 5), [[a, b]]);

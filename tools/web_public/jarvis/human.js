@@ -18,6 +18,7 @@
 //   wants().mind = with a key on the AI says it better (chain.js asks it first and comes back here when it cannot).
 // Kept on this phone in 'jarvis.human.v1': which line was said last, and whether a shortcut or the key was explained before. No network of its own, no DOM.
 // Plain ES2020, no lookbehind (Safari 16). Test: tests/test_jarvis_human.mjs
+import { placeish } from './make/towns.js';
 import { sentences, dayName, etDay } from './now.js?v=11';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
@@ -345,7 +346,7 @@ export function createHuman(opts) {
     const c = obj(c0), t = bare(q), last = isObj(c.last) && c.last.text ? c.last : null, mine = (id, more) => ({ id, t, ...(more || {}) }), OW = ownWords(q), own1 = OW.body ? bare(OW.own) : ''; if (!t) return null;
     if (own1 && !/^(?:(?:ok|please|jarvis|and|also) )*(?:add|remind|remember|put|set|note|text|message|email|save|make a note)\b/.test(own1) && /\b(?:summari[sz]e|sum up|read|tell me|what (?:do|does)|whats|explain|shorten|answer|reply|translate|proofread)\b/.test(own1)) return mine('paste', { t0: q, mind: true });
     if (t.length > 170) return null;
-    if (wx && !SKY.test(t) && t.split(' ').length <= 6) { const m = TOWN.exec(t); if (m && !NOTOWN.test(m[1])) return mine('town', { town: m[1] }); }
+    if (wx && !SKY.test(t) && t.split(' ').length <= 6) { const m = TOWN.exec(t); if (m && !NOTOWN.test(m[1]) && placeish(t.replace(/^(?:its|it is|im in|i live in|we are in|my (?:city|town) is) /, ''))) return mine('town', { town: m[1] }); }
     let m0; if (doneText && talkAt - doneAt < 6 && /^(?:so )?what (?:did|have) (?:you|we|i) (?:just )?(?:add|added|do|done|save|saved|change|changed|set|write|written|put|just do)(?: (?:there|just now|down|for me))?$/.test(t)) return mine('did');
     if (notes.length && /^(?:what|whats|where|wheres|who|whos|when|whens|which|how|tell me|read me)\b/.test(t)) { const W1 = (x) => x.toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !/^(?:the|what|whats|was|were|are|is|for|and|where|who|when|which|how|you|did|tell|read|note|about|that|this|again|with|say|said|have|has|had|does)$/.test(w)).map((w) => w.replace(/s$/, '')), q1 = W1(t), hit = notes.map((x) => ({ x, n: W1(x).filter((w) => q1.includes(w)).length })).sort((a, b) => b.n - a.n)[0]; if (hit.n >= 2 || (hit.n === 1 && q1.length === 1)) return mine('noted', { note: hit.x }); }
     if (/^what (?:do you think )?(?:should|must|would|do) i (?:need to |have to )?(?:focus on|concentrate on|work on|start with|prioriti[sz]e)(?: (?:today|now|first|next|right now|tonight))?$|^what (?:do you think )?i should (?:focus|work) on(?: \w+)?$|^what (?:should|must) i do (?:tonight|this evening|(?:right )?now)$/.test(t)) return { id: 'to', t, say: 'what should I work on' };
