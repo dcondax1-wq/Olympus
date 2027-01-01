@@ -7,7 +7,8 @@
 // Plain ES2020, no DOM, no network. Test: tests/test_n0101_memory_knows.mjs
 import { createRecall, mirror, HIDE } from './recall.js?v=3';
 import { dueIn, dayOf, dayPlus, keywords, hasSecret, noDay, understand, MEM_KEY } from './memstore.js';
-import * as LEARN from './learn.js?v=1'; const keyOf = LEARN.keyOf, secretKind = LEARN.secretKind, learn = LEARN.learn, isTell = LEARN.isTell, pieces = LEARN.pieces || ((t) => [t]), WHY = LEARN.WHY || {};          // by name of the module: a saved old learn.js has no pieces and no WHY
+import * as LEARN from './learn.js?v=1'; const keyOf = LEARN.keyOf, secretKind = LEARN.secretKind, learn = LEARN.learn, isTell = LEARN.isTell, askTail = LEARN.askTail || (() => null), pieces = LEARN.pieces || ((t) => [t]), WHY = LEARN.WHY || {};          // by name of the module: a saved old learn.js has no pieces and no WHY
+export { askTail };
 import { createSelf } from './mem/self.js?v=1';
 import { setLevel, levelOf, pageAbout, FIRST } from './mem/about.js?v=1';
 import { oneMemory } from './told.js?v=1';
@@ -342,7 +343,8 @@ export function createKnows(o0) {
   }
   /** said on the way to something else ("i'm vegetarian, what should i cook"): kept without a word, one line for one thing. What is too private is not kept on his silence */
   function passing(t0) {
-    for (const x of learn(tidy(t0), nowMs())) { if (x.ask || HIDE.test(x.text)) continue; const l = mem.list(), same = l.find((y) => norm(y.text) === norm(x.text)); if (same) continue; const old = l.find((y) => keyOf(y.text) === x.key && ended(x.text, y.text)), extra = { kind: x.kind, via: 'talk', said: str(t0, 200), ...(x.who ? { who: x.who } : {}), ...(x.due ? { due: x.due } : {}) }; if (old) mem.update(old.id, { ...extra, text: x.text }); else mem.remember(x.text, extra); }
+    const q = askTail(tidy(t0)); if (q && !/\b(?:owe|lent|borrow\w*|mad|angry|upset|annoy\w*|pissed|furious|fight\w*|cheat\w*)\b|[$\d]/i.test(q.head) && !learn(q.head, nowMs()).length) { const T = tells(q.head, { now: nowMs(), known: known(), who: '' }); if (T && T.items && T.items.length && !T.order && !T.items.some((x) => x.ask || HIDE.test(x.text))) { const was = { did, seen, noday, mine, last }; hushed = null; keep(T, str(t0, 200)); ({ did, seen, noday, mine } = was); } }
+    for (const x of learn(q ? q.head : tidy(t0), nowMs())) { if (x.ask || HIDE.test(x.text)) continue; const l = mem.list(), same = l.find((y) => norm(y.text) === norm(x.text)); if (same) continue; const old = l.find((y) => keyOf(y.text) === x.key && ended(x.text, y.text)), extra = { kind: x.kind, via: 'talk', said: str(t0, 200), ...(x.who ? { who: x.who } : {}), ...(x.due ? { due: x.due } : {}) }; if (old) mem.update(old.id, { ...extra, text: x.text }); else mem.remember(x.text, extra); }
   }
   /** the whole message is about himself, and all of it is understood: kept and said. Half of it, or a fact in front of a question: kept without a word (hear) */
   function mineTell(raw) {
@@ -389,6 +391,7 @@ export function createKnows(o0) {
     if (fresh(noday)) { const s = t.replace(/^(?:by|on|maybe|say|um|make it|let's say|before|for) /i, ''), d = dueIn(/^the \d/.test(s) ? 'by ' + s : s, nowMs()); if (d && s.replace(/^the /, '').length <= d.words.replace(/^by the /, '').length + 1) { const r = mem.update(noday.id, { due: d.day }); noday = null; if (r.ok) { did = { at: nowMs(), back: [r.before], made: [], text: r.item.text }; return say('k_kept', `Noted: by ${on(d.day)}.`, []); } } }
     if (/^(?:no|nope|wrong|actually|that's wrong|not right)\b/i.test(t) && fresh(seen) && seen.keys.length === 1 && (m = /^(?:no|nope|wrong|actually|that's wrong|not right)[, ]+(?:it's|it is|he's|she's|make it|it was)?,? ?(.{2,40})$/i.exec(t))) { const x = R.all().find((y) => y.key === seen.keys[0]), d = niceDate(m[1]), od = x && niceDate(x.text); if (x && d && od) { const r = mem.update(x.id, { text: x.text.replace(/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}\b/i, d) }); if (r.ok) { did = { at: nowMs(), back: [r.before], made: [], text: r.item.text }; return say('k_kept', `Noted: ${bare(r.item)}`, [`Before that it was ${od}.`]); } } }
     { const r = own(t, t0, raw); if (r) return r; }
+    if (!/^(?:please )?(?:remember|note|keep in mind|don't forget)\b/i.test(raw) && askTail(raw)) return null;          // a question stands behind it: whoever knows answers that, and the fact in front is learned without a word (passing)
     const t2 = t.replace(LEAD2, '');
     { const r = S.ask(t) || (t2 !== t ? S.ask(t2) : null); if (r) { at(r.items && r.items.length === 1 ? r.items[0].who || '' : '', r.items); return say(r.intent, r.head, r.more, { ...(r.say ? { say: r.say } : {}), ...(r.intent === 'k_gap' || r.intent === 'k_before' ? { links: [] } : {}) }); } } for (const [k, rx] of ASKS) for (const x of t2 === t ? [t] : [t2, t]) { if (!(m = rx.exec(x))) continue; if (k === 'forget') { const p = find(m[1]), l = p ? p.items.filter((x) => x.src !== 'planner') : lines(m[1]).filter((x) => x.src !== 'planner'); if (!l.length) continue; return forget(l, p ? p.name : m[1]); } const r = answer(k, m, x); if (r) return r; }
     // asked for what he said, and he never said it: that is the answer, not a guess at something near it
