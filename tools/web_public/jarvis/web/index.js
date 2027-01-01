@@ -5,7 +5,9 @@
 // Nothing here knows him: who calls has already made sure that nothing of his is in the question (../extra/world.js gate).
 import { createPacks } from './pack.js';
 import { createLive } from './live.js';
-import { trim1 } from './shape.js';
+import { short } from '../world/net.js';
+import { plain } from './shape.js';
+import { rules } from './rules.js';
 const FRESH = /\b(?:current|currently|now|today|tonight|tomorrow|yesterday|this (?:year|week|month|season|time)|latest|newest|recent|recently|next|last (?:year|night|week|month|season)|these days|upcoming|new)\b|\b(?:202[6-9])\b/, OFFICE = /\b(?:president|prime minister|ceo|chief executive|king|queen|mayor|governor|pope|chancellor|speaker|secretary|coach|runs|running|champions?|record|richest|leader)\b/;
 export const changes = (q) => FRESH.test(q) || OFFICE.test(q) && !/\b(?:first|second|third|was|were|who did|during|when|killed|shot|19\d\d|18\d\d|17\d\d)\b/.test(q);
 export function createWeb({ net, now = () => new Date(), embed, parts = {} }) {
@@ -15,17 +17,17 @@ export function createWeb({ net, now = () => new Date(), embed, parts = {} }) {
   const packed = (r, q) => r && { text: r.text, say: r.say, from: 'General knowledge on this phone, January 2027', links: [door(r.form)], kind: 'pack', x: r.x, file: r.file };
   const safe = async (p) => { try { return await p; } catch (e) { return { error: (e && e.message) || 'broken' }; } };
   /** what is on the phone, at once: sure or null */
-  async function local(q) {
-    const t = trim1(q), a = await packs.ask(t); if (a && a.x >= 0.84 && !changes(t)) return packed(a, t); const B = await book(), b = B ? await safe(B.ask(t)) : null; if (b && b.text) return b; return a && !changes(t) ? packed(a, t) : null;
+  async function local(q, fresh) {
+    const t = plain(q), f = fresh || changes(q), c = rules(q, now()); if (c) return c; const a = await packs.ask(t); if (a && a.x >= 0.84 && !f) return packed(a, t); const B = await book(), b = B ? await safe(B.ask(t)) : null; if (b && b.text) return b; return a && !f ? packed(a, t) : null;
   }
   /** what the phone holds even if it can have changed since: for when no source answers. It carries its date */
-  async function dated(q) { const t = trim1(q), B = await book(), b = B ? await safe(B.ask(t)) : null; if (b && b.text) return b; const p = await packs.ask(t); return p && p.x >= 1 ? packed(p, t) : null; }
+  async function dated(q) { const t = plain(q), B = await book(), b = B ? await safe(B.ask(t)) : null; if (b && b.text) return b; const p = await packs.ask(t); return p && p.x >= 1 ? packed(p, t) : null; }
   /** the service that knows this kind of question, or null */
-  async function special(q) { const S = await sources(), m = S && S.match(trim1(q)); return m ? { ...m, id: 'source_' + m.id } : null; }
+  async function special(q) { const S = await sources(), m = S && S.match(plain(q)); return m ? { ...m, id: 'source_' + m.id } : null; }
   /** the encyclopedia, then a near line of the packs, then the honest line */
   async function rest(q) {
-    const t = trim1(q), w = await safe(live.ask(t)); if (w && w.text) return { kind: 'live', ...w }; const near = (await dated(t)) || (!changes(t) && packed(await packs.ask(t, true), t)); if (near) return near;
-    if (w && w.error) return { down: w.error }; if (w && w.miss) return { kind: 'miss', found: false, text: `I found no clear answer to that in the open sources. The closest page is ${w.page.title}.`, from: 'Wikipedia', links: [{ href: w.page.url, label: w.page.title }], x: w.x }; return null;
+    const t = plain(q), w = await safe(live.ask(t)); if (w && w.text) return { kind: 'live', ...w }; const near = (await dated(t)) || (!changes(t) && packed(await packs.ask(t, true), t)); if (near) return near;
+    if (w && w.error) return { down: w.error }; if (w && w.miss) return { kind: 'miss', found: false, text: `I found no clear answer to that in the open sources. The closest page is ${w.page.title}.${w.lead ? ' ' + short(w.lead, 200) : ''}`, say: `I found no clear answer to that. The closest page is ${w.page.title}.`, from: 'Wikipedia', links: [{ href: w.page.url, label: w.page.title }], x: w.x }; return null;
   }
   async function ask(q, o = {}) {
     const a = await local(q); if (a || o.local) return a; const S = await special(q); if (S) { const r = await safe(S.run()); if (r && r.text) return { kind: S.id, ...r }; } return rest(q);

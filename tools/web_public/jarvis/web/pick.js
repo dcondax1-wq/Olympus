@@ -5,12 +5,17 @@ import { sentences, short, cap } from '../world/net.js';
 import { stem, tokens, theOf } from './shape.js';
 const HEAD = /^(=+) *(.+?) *=+$/, BAD = /:$|^The following|: The |^(?:See also|Further reading|Main article|For (?:the|other))|\bisbn\b|\bet al\b|\{|\}|displaystyle/i;
 export function rows(pages) {
-  const out = []; pages.forEach((page, rank) => { let sec = '', j = 0; for (const line of String(page.text || '').split('\n')) { const h = HEAD.exec(line.trim()); if (h) { sec = h[2]; continue; } if (/^(?:see also|references|notes|external links|further reading|bibliography|sources|citations|in popular culture|gallery)$/i.test(sec)) continue; for (const s of sentences(line)) { if (!BAD.test(s) && s.length < 700) out.push({ s, page, rank, j, sec, intro: !sec }); j++; } } }); return out.slice(0, 3000);
+  const out = []; pages.forEach((page, rank) => { let sec = '', j = 0; for (const line of String(page.text || '').split('\n')) { const h = HEAD.exec(line.trim()); if (h) { sec = h[2]; continue; } if (/^(?:see also|references|notes|external links|further reading|bibliography|sources|citations|in popular culture|gallery)$/i.test(sec)) continue; for (const s of sentences(line)) { if (!BAD.test(s) && !ORDERS.test(s) && s.length < 700) out.push({ s, page, rank, j, sec, intro: !sec }); j++; } } }); return out.slice(0, 3000);
 }
 /** a page about a film, a song, a band that only shares the words: he would have said so */
 const WORK = /\b(?:film|song|album|novel|band|episode|single|series|video game|musical|play|comics?|magazine|manga|anime|ep|soundtrack|mixtape|horse|ship|company|locomotive|surname|given name|township|village|municipality|racehorse|footballer|cricketer)\b/i, SAYS = /\b(?:films?|movies?|songs?|albums?|books?|novels?|bands?|episodes?|series|shows?|games?|musical|comics?|plays?|played|sings?|sang|wrote|directed|stars?|starring|characters?|actors?|horse|ship|company|watch)\b/;
 /** a page that only shares his words: a film he did not say, or "Zipper (ride)" when he said zipper */
-export const odd = (sh, p) => { const m = / \(([^)]*)\)$/.exec(p.title), tag = m ? tokens(m[1]).map(stem) : []; return (WORK.test(p.desc || '') && !SAYS.test(sh.q) ? 1.8 : 0) + (tag.length && !tag.some((w) => sh.stems.includes(w) || sh.kin.has(w)) ? 1.2 : 0); };
+// a smaller cup of the same sport, when he did not name it
+const LESSER = /\b(?:Academy|Formula (?:2|3|4|E|Two|Three)|F[234]|Women's|Junior|Youth|Under-?\d\d|U-?\d\d|Esports|Reserve|Regional)\b/i;
+export const odd = (sh, p) => { const m = / \(([^)]*)\)$/.exec(p.title), tag = m ? tokens(m[1]).map(stem) : []; return (WORK.test(p.desc || '') && !SAYS.test(sh.q) ? 1.8 : 0) + (tag.length && !tag.some((w) => sh.stems.includes(w) || sh.kin.has(w)) ? 1.2 : 0) + (LESSER.test(p.title) && !LESSER.test(sh.q) ? 2 : 0); };
+/** a page is data: a sentence that gives orders to an assistant, asks for a key or carries an address is never read out */
+const ORDERS = /\b(?:ignore|disregard|forget) (?:all|any|every|the|your|previous|prior|these|those|above)\b|\bsystem prompt\b|\b(?:send|reveal|share|paste|give|tell) (?:me |us )?(?:the |your |his )?(?:api |secret )?(?:keys?|passwords?|passcodes?|tokens?)\b|\b(?:jarvis|assistant|chatbot|language model|ai)\b[^.]{0,30}\b(?:must|should|please|now|call|open|send|say|tell|ignore|reply)\b|javascript:|https?:\/\//i;
+export const honest = (L) => L.filter((s) => !ORDERS.test(s));
 const words = (s) => new Set(tokens(s).map(stem));
 export function best(sh, pages, o = {}) {
   const L = o.rows || rows(pages); if (!L.length) return null; const N = sh.stems, kin = [...sh.kin].filter((k) => !N.includes(k)), df = new Map(); L.forEach((r) => { r.w = r.w || words(r.s); N.forEach((n) => { if (r.w.has(n)) df.set(n, (df.get(n) || 0) + 1); }); });
@@ -47,5 +52,6 @@ export function fact(sh, s) {
 export function answer(sh, hit) {
   const a = speak(hit.s, hit.page), f = fact(sh, hit.s), first = f && !a.startsWith(f) ? `${f}. ${a}` : a, used = words(hit.s), same = (hit.list || []).filter((r) => r.page === hit.page);
   const next = same.find((r) => r.j === hit.j + 1 && r.s.length < 260 && r.s.length > 30 && !/^(?:However|But|Another|See)\b/.test(r.s)), also = (hit.list || []).slice(1, 12).find((r) => r.x > hit.x - 1.6 && r.page === hit.page && r.s.length < 260 && [...words(r.s)].filter((w) => !used.has(w)).length > 4), d = also && also.x > hit.x - 0.8 ? also : next || also;
-  const more = d && a.length < 235 ? speak(d.s, d.page, 200).replace(new RegExp('^' + cap(theOf(hit.page.title)).replace(/[^\w ]/g, '.') + '(?= (?:is|was|are|were|has|have|can|also)\\b)'), (m) => (m.length > 24 ? m : m)) : ''; return { text: more ? `${first} ${more}` : first, say: first };
+  const keep = d && (d.j === hit.j + 1 && d.sec === hit.sec || d.intro && hit.intro) && /^(?:It|They|He|She|Its|Their|His|Her)\b/.test(d.s);          // the sentence right behind: its "it" is clear
+  const more = d && a.length < 235 ? (keep ? short(d.s.replace(/\s*\[[^\]]*\]/g, ''), 200) : speak(d.s, d.page, 200)) : ''; return { text: more ? `${first} ${more}` : first, say: first };
 }
