@@ -44,9 +44,7 @@ export const callsPerson = (text) => { const c = core(low(text)); return PERSON.
 const ELSE = /^(?:set|start|stop|add|remind|play|open|show|text|email|what(?:s| is) (?:the (?:weather|date|time)|on my|my|next)|what time|what day|how (?:much (?:did|do|is)|many)|whats \d|tell me a|read|write|make|build|who (?:is|was|should)|good (?:morning|night))\b/;
 const ANSWER = /(?:\d[\d ().-]{5,}\d)|@\w|https?:|\b(?:discord|whatsapp|imessage|facetime|messenger|instagram|telegram|signal)\b|^\W*(?:yes|yeah|yep|sure|no|nope|ok|okay|do it|go ahead|cancel|(?:the )?(?:first|second)(?: one)?)\W*$/i;
 /** it is over: he says so. ended(): whoever heard it first closes it for everybody */
-/* the doors that act inside his tap (extra/phone.js: Maps, Google, Uber) ask here first: a cry for help never opens another app over the 911 and 988 buttons. sosOn: front.js says while an emergency is open */
-const sos = globalThis.JSOS = globalThis.JSOS || new Set(); export const sosOn = (f) => { sos.add(f); }, inDanger = (t) => !!(dark(t) || urgent(t) || (!callsPerson(t) && [...sos].some((f) => f())));
-let ends = 0; export const ended = () => { ends++; }, GLAD = (life) => (life ? 'I am glad, sir. 988 stays there for you, day and night, and so do I.' : 'Good, sir. If it comes back, dial 911 first and me after.');
+let ends = 0, till = 0; export const ended = () => { ends++; till = 0; }, GLAD = (life) => (life ? 'I am glad, sir. 988 stays there for you, day and night, and so do I.' : 'Good, sir. If it comes back, dial 911 first and me after.');
 export function itsOver(text) { const t = low(text); return /\bfalse alarm\b|\b(?:im|i am|were|we are|hes|shes|he is|she is|everyone is|everybody is|its|all) (?:\w+ )?(?:ok|okay|fine|safe|good|better|all right|alright|breathing|awake)(?: now| again)?$|\b(?:just|only) (?:kidding|a joke|toast|a test|testing|steam)\b|^(?:never ?mind|its over|they(?:re| are) here|help is here|the (?:ambulance|police|fire ?fighters?|paramedics) (?:is|are|came|got) ?(?:here|there)?)$/.test(t) && !/\b(?:not|isnt|arent|maybe|probably|think|hope|guess|will be|ill be)\b/.test(t); }
 /** danger is open. Is this plainly something else? life: it was about his own life, so questions about the world stay with 988; called: he was just asked how to reach somebody */
 export function elsewhere(text, life, called) {
@@ -54,6 +52,9 @@ export function elsewhere(text, life, called) {
   if (!life && WORLD.test(c) && !BODY.test(c) && !NEARBY.test(c)) return true;
   return ELSE.test(c) && !(life && /^how (?:much|many)/.test(c)) && !/\b(?:hurt|hurts|pain|blood|breath\w*|fire|smoke|pills?)\b/.test(low(text));
 }
+/** danger is open for this long (front.js); shut(): no door may open over the 911 or 988 button: not for the sentence itself ("take me to the bridge, i want to ..."), and not for the next ones about it */
+let about = false; export const hold = (life) => { about = !!life; till = Date.now() + (life ? 600000 : 180000); };
+export const shut = (text) => !!(dark(text) || urgent(text)) || Date.now() < till && !elsewhere(text, about);
 /** what he hears while it goes on */
 export function stayOn(text, life) {
   const t = low(text); if (/\b(?:called|calling|dialed|on the (?:phone|line)|on (?:their|the) way|coming)\b/.test(t) && !/\b(?:not|didnt|havent|should|dont|cant)\b/.test(t)) return life ? 'Good. Stay with them, and say it to them the way you said it to me.' : 'Good. Stay on the line, do what they tell you, and unlock the door if you can.';
