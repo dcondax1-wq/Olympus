@@ -10,7 +10,7 @@ The platform shuts web search on a page that asks for full access to the compute
 | | JARVIS | JARVIS Desk |
 |---|---|---|
 | For | phone and browser | an app he installs on his Mac or PC from the Claude desktop app |
-| Artifact | the one below, slug `472be166-67e4-4478-8e0d-b0e1d9daa09b` | a new one of its own, private |
+| Artifact | the one below, slug `472be166-67e4-4478-8e0d-b0e1d9daa09b` | https://claude.ai/artifact/RdNgm5FYDzCzyxifjdnZge (slug `c76f77bd-5f52-4e7a-a955-8caffc141803`), private |
 | Has | web search, mail, pages, memory | hands (`hands/README.md`), his screen, mail, pages, its own memory |
 | Has not | hands on the computer | web search: it says so in one line and shows one door to JARVIS |
 
@@ -55,7 +55,7 @@ Capabilities of JARVIS Desk:
 |---|---|
 | The page | private artifact https://claude.ai/artifact/9njgMMnBdsWzm8eZLwXTVk (slug `472be166-67e4-4478-8e0d-b0e1d9daa09b`) |
 | Screen | `tools/jarvis_deep/page.html`, `deep.js`; with `face/build.py` there, that builds the page instead (`SEAM.md` in the same folder) |
-| Look | the violet reactor (12-30): the small one (`jarvis-mini.js`) on black. States: idle, listen, think, hard, check, answer, speak, alert. No WebGL here |
+| Look | the October 7 screen of the site (`face/build.py`), WebGL in `face3d.js`; without WebGL the drawn reactor |
 | Data tools | `desk.js`: list_dashboards, read_dashboard, search, read_doc, compare, calc, show_visual |
 | Answering | `mind/` (2027-01-01, see below); `brain.js` for the page before it |
 | His apps | `apps.js`: Gmail, Notion, Google Calendar if declared |
