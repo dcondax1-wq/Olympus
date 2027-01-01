@@ -93,7 +93,7 @@ function blocks(L, open, deep) {
     }
     if (open && i === n - 1 && /^\s*\|/.test(line)) break; if (open && i >= n - 2 && /^\s*\|.*\|\s*$/.test(line) && /^[\s|:-]*$/.test(L[i + 1] || '')) break;          // the head of a table before its line of dashes
     if (QUOTE.test(line)) { const from = i, B = []; while (i < n && L[i].trim() && (QUOTE.test(L[i]) || !starts(L, i))) { B.push(QUOTE.test(L[i]) ? QUOTE.exec(L[i])[1] : L[i]); i++; } const y = /^\s*\[!(\w+)\]\s*/.exec(B[0]), k = y ? y[1].toLowerCase() : ''; if (y) { B[0] = B[0].slice(y[0].length).trim(); if (B[0] && B[1] && B[1].trim() && !/[*`]/.test(B[0])) B[0] = `**${B[0]}**  `; } const c = deep > 4 ? [] : blocks(B, last(i), deep + 1); add({ t: 'quote', c, k }, from, i); continue; }
-    if ((m = ITEM.exec(line))) {
+    if ((m = ITEM.exec(line)) && !(/^\d/.test(m[2]) && parseInt(m[2], 10) > 1 && !L.slice(i + 1).some((x) => /^\s*\d{1,3}[.)]\s/.test(x)))) {
       const from = i, pad = m[1].length, num = /\d/.test(m[2]), items = [], start = num ? parseInt(m[2], 10) : 0; let loose = false;
       while (i < n) {
         const k = ITEM.exec(L[i]); if (!k || k[1].length > pad + 1 || k[1].length < pad - 1 || /\d/.test(k[2]) !== num || RULE.test(L[i])) break; const body = [k[3]], inn = k[1].length + k[2].length + 1; i++; let gap = 0;

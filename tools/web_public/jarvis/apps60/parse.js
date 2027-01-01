@@ -177,6 +177,8 @@ export function createReader(APPS) {
   /** his sentence as he said it; only when that says nothing, the same wish in plainer words */
   /** "the lakers instagram", "the starbucks page": that s is part of the name; "mrbeasts channel": it is not */
   const ess = (r, t) => { if (!r || !r.q || !/^(?:profile|search)$/.test(r.act) || / |s$/.test(r.q)) return r; const p = plain(t), q = r.q + 's'; return new RegExp(`\\bthe ${esc(q)}(?: |$)`).test(p) || (names.has(q) && p.includes(q)) ? { ...r, q } : r; };
-  function read(text, ctx) { const t = one(text, 400), e = loose.ready(t); if (e && typeof e === 'object') return e.act === 'compose' ? { ...e, q: words(t, e.q) } : ess(e, t); const r = strict(e, ctx); if (r) return ess(r, t); return ess(loose.second(t, ctx) || slots(t, ctx), t); }
+  // another team's: a job for his computer (MACHANDS, PCHANDS), and a new room for a call (CALLS opens a real new one)
+  const ELSEWHERE = /\b(?:on|from|with|using) (?:my|the) (?:mac(?:book|mini)?|imac|computer|pc|laptop|desktop|windows(?: pc| computer)?)(?: please| now)?[.!?]*$/i, LOOKING = /\b(?:how (?:to|do|can)|search|look up|google|find) .*\b(?:on|with) (?:my|the)\b/i, ROOM = /^(?:please |can you |could you )?(?:start|open|create|make|begin) (?:an? |a new |new )(?:zoom|google meet)(?: call| meeting| room)?[.!?]*$/i;
+  function read(text, ctx) { const t = one(text, 400); if (ROOM.test(t) || (ELSEWHERE.test(t) && !LOOKING.test(t))) return null; const e = loose.ready(t); if (e && typeof e === 'object') return e.act === 'compose' ? { ...e, q: words(t, e.q) } : ess(e, t); const r = strict(e, ctx); if (r) return ess(r, t); return ess(loose.second(t, ctx) || slots(t, ctx), t); }
   return { read, strict, find, byId, names };
 }

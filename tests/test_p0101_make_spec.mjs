@@ -38,6 +38,11 @@ for (const w of ['yes', 'stop', 'call nora', 'send it']) { const g = rig(), r = 
 { const g = rig(); await g.say('add a chart for my weekly income'); await g.say('log 800 for my weekly income'); is('his own chart hears "my weekly income"', g.doc().things[0].points.length === 1 && g.doc().things[0].points[0][1] === 800, g.doc().things); }
 for (const [w, t] of [['add a profit calculator', 'Margin and markup'], ['add an hourly rate calculator', 'Salary to hourly'], ['add a calculator for what to charge for a website', 'Job quote']]) { const g = rig(); await g.say(w); is(`${w}: ready, no AI`, (g.doc().things[0] || {}).title === t, g.doc().things); }
 
+// ---- EXAM, 1:55 PM: take it off again, move it, an app, an order with one yes
+{ const g = rig(); await g.say('add a counter for my pushups'); await g.say('put bitcoin on my screen'); await g.say('take it off again'); const off = g.doc().things.length; const r = await g.say('put it back'); is('"take it off again", "put it back"', off === 1 && g.doc().things.length === 2 && /is back/.test(r.text), r); const q = await g.say('move it'); is('"move it" right after is about that one', /^Bitcoin /.test(q.text), q); await g.say('I do not need that one anymore'); is('"I do not need that one anymore"', g.doc().things.length === 1, g.doc().things); }
+{ const g = rig(); await g.say('build me an app that tracks my workouts'); is('an app that tracks = a counter, at once', (g.doc().things[0] || {}).kind === 'counter', g.doc().things); }
+{ const O = await import('../tools/web_public/jarvis/make/order.js'), R = { rooms: [{ name: 'Plan', items: [{ t: 'Planner', href: '../planner/' }] }] }, a = O.orderOf('change the planner so it shows two weeks', { rooms: R }); is('"so it shows" is the wish, on the page he names, as the real map gives it', a.title === 'Make the planner show two weeks' && a.where === 'Planner' && !a.why && a.done[0] === 'Open Planner on your iPhone: it shows two weeks.', a); }
+
 // ---- the hands a model gets
 { const H = new Map(), g = rig({ W: { JHANDS: { add: (t) => (H.set(t.name, t), true), has: (k) => H.has(k) } } }); is('three hands', ['make_panel', 'change_screen', 'made_list'].every((k) => H.has(k)), [...H.keys()]);
   const mk = (a, said) => H.get('make_panel').run(a, { said, by: 'ai' }), ch = (words, said) => H.get('change_screen').run({ words }, { said, by: 'ai' });

@@ -6,6 +6,7 @@
 // The device keeps, whatever key is there: danger, a trade order (refused), a "yes" to something that waits, his exact commands, his own lists, dates, people and money, a plain sum, the clock. Everything else is the mind's.
 // soften(text) = the same sentence with harmless everyday words made plain, for the privacy rule only (brain.js staysHere holds back every statement with a word it does not know). Nothing softened is ever sent or shown.
 // Plain ES2020, no lookbehind (Safari 16). Tests: tests/test_p0101_brain_front.mjs, tests/test_p0101_brain_page.cjs
+import { dark, urgent } from './plain.js?v=4';
 const plain = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim(), POLITE = /^(?:\W*(?:hey|hi|yo|ok|okay|so|and|now|then|please|pls|jarvis|sir|alright|also|oh|well|um|uh|can you|could you|would you|will you|can u|go ahead and|just|quickly|real quick|i want you to|i need you to|i'd like you to)\b[, ]*)+/;
 export const bare = (t) => { const s = plain(t), c = s.replace(POLITE, ''); return c || s; };
 
@@ -38,6 +39,7 @@ const LEANS = /^(?:and\b|what about|how about|same|again|make it|change it|cance
 const SETTING = /^(?:keep (?:all )?(?:my|what you|everything|it|that|this)\b.*\b(?:here|private|on (?:this|my) phone)|(?:always )?(?:let|allow) (?:the |your |my )?(?:ai|brain|smart brain|ai brain)\b|always send\b|don'?t ask(?: me)? (?:again|every time)\b|(?:stop|dont|don't|do not|never) send(?:ing)?\b.*|use what you know\b|what (?:may|can|does) (?:the |your |my )?(?:ai|brain|ai brain) (?:read|see|know|hear)\b|(?:ask|use|turn (?:on|off)|switch (?:on|off)|remove|delete|download|install|is|stop) (?:the |your )?(?:offline|local|on-?device|built-?in) (?:brain|ai|model)\b|(?:ask|use|turn (?:on|off)|switch (?:on|off)|remove|delete|download|install|is) (?:the |your )?(?:brain|ai|model) (?:on|from|for) (?:this|the|my) )/i;
 /** "between us: ..." = answered on this device or not at all, key or no key */
 export const BETWEEN = /^\W*(?:(?:hey|ok|okay|jarvis|so|and)\b[, ]*)*(?:(?:just |strictly )?between (?:us|you and me|me and you)|(?:this is )?(?:private|confidential|off the record)|(?:answer (?:this |me )?)(?:privately|offline|on this (?:device|phone|computer|mac)))\s*(?:[,:.-]|\bonly\b)/i;
+
 /** a knob of his phone or computer, nothing of his in it */
 export const GEAR = /^(?:turn|set|put|switch|change|make|raise|lower|dim) (?:my |the |this )?(?:phone|iphone|ringtone|ringer|volume|screen|brightness|wallpaper|mac|pc|computer)\b(?!.*\d{3})[\w ]{0,40}$/i;
 export function place(t0, c0) {
@@ -90,7 +92,7 @@ export function sum(t0) {
   if ((m = new RegExp(`^(?:how (?:do|would|should) (?:i|we) )?(?:split|divide|share) (?:up )?(?:a |an |the |this |our )?(?:(?:bill|check|tab|dinner|lunch|cost)(?: of| for)? )?${money}(?: (?:bill|check|tab|dinner|lunch))?\\b.*?\\b(?:between|among|by|with|across|for|over|into) (?:the )?(\\d+|${Object.keys(NUM).join('|')})\\b(.*)$`).exec(t))) { const a = val(m[1]), n = NUM[m[2]] || +m[2], tip = (new RegExp(pc + ' tip').exec(t) || [])[1]; if (!a || !n || n > 500) return null; const all = a * (1 + (tip ? +tip / 100 : 0)); return say(`${usd(all / n)} each${tip ? `. With the ${tip}% tip it is ${usd(all)} in all, for ${n} people.` : `, for ${n} people.`}`); }
   if ((m = new RegExp(`\\b${pc} tip (?:on|for|of) (?:a |an |the )?(?:bill of |check of )?${money}`).exec(t)) || (m = new RegExp(`${money} .{0,24}?${pc} tip\\b`).exec(t)) && (m = [0, m[2], m[1]])) return say(`${usd(val(m[2]) * +m[1] / 100)} tip, ${usd(val(m[2]) * (1 + +m[1] / 100))} in all.`);
   if ((m = new RegExp(`${money}\\b.{0,40}?\\b${pc} (?:off|discount|cheaper|less)\\b`).exec(t)) || (m = new RegExp(`\\b${pc} (?:off|discount on) (?:of )?(?:a |an |the )?(?:[a-z]+ (?:that |for |at |of )?(?:costs? )?)?${money}`).exec(t)) && (m = [0, m[2], m[1]])) { const a = val(m[1]), p = +m[2]; return p > 100 ? null : say(`${usd(a * (1 - p / 100))}. You save ${usd(a * p / 100)}.`); }
-  if ((m = /^(?:solve|what is x (?:if|in|when)|find x(?: if| in| when)?)[: ]+(?:for x[: ,]*)?([-+\d.x* ]+)=([-+\d.x* ]+)$/.exec(t))) { const side = (q) => { let x = 0, c = 0, left = q.replace(/[ *]/g, '').replace(/([+-]?)(\d*\.?\d*)(x?)/g, (z, g, d, v) => { if (!d && !v) return g; const n = (g === '-' ? -1 : 1) * (d ? +d : 1); if (v) x += n; else c += n; return ''; }); return left ? null : [x, c]; }, A = side(m[1]), B = side(m[2]); if (!A || !B || A[0] === B[0]) return null; const x = (B[1] - A[1]) / (A[0] - B[0]); return Number.isFinite(x) ? say(`x = ${Math.round(x * 1e4) / 1e4}.`) : null; }
+  if ((m = /^(?:solve|what is x (?:if|in|when)|find x(?: if| in| when)?)[: ]+(?:for x[: ,]*)?([-+\d.x* ]+)=([-+\d.x* ]+)$/.exec(t))) { const side = (q) => { let x = 0, c = 0, left = q.replace(/[ *]/g, '').replace(/([+-]?)(\d*\.?\d*)(x?)/g, (z, g, d, v) => { if (!d && !v) return g; const n = (g === '-' ? -1 : 1) * (d ? +d : 1); if (v) x += n; else c += n; return ''; }); return left ? null : [x, c]; }, A = side(m[1]), B = side(m[2]); if (!A || !B || A[0] === B[0]) return null; const x = (B[1] - A[1]) / (A[0] - B[0]); return Number.isFinite(x) ? { ...say(`x = ${Math.round(x * 1e4) / 1e4}.`), steps: true } : null; }
   return null;
 }
 const THANKS = /^(?:(?:ok|okay|great|perfect|nice|awesome|cool|wow)[, ]+)*(?:thank(?:s| you)|thx|ty|cheers|much appreciated|appreciate it)\b(?!.*\b(?:but|what|how|can|could|now)\b)/i, ASKED = /\?\s*$|^(?:what|what's|whats|who|who's|whose|which|when|where|why|how|is|are|am|was|were|do|does|did|has|have|can|could|will|would|should|may|tell|explain|describe|define|show|give|find|look|search|google|list|name|compare|translate|write|make|calculate|solve|recommend|suggest|help)\b/i;
@@ -137,14 +139,23 @@ export function createFront(o) {
     const asks = R.find((r) => r.pending), did = R.map((r) => r.text).join('\n'), after = asks || (late && !head), two = (x, y) => (after ? `${y}\n\n${x}` : `${x}\n\n${y}`), said = R.map((r) => r.say || r.text).join(' ');
     return { ...a, text: two(did, a.text), md: two(did, a.md || a.text), say: after ? `${a.say || a.text} ${said}` : `${said} ${a.say || a.text}`, links: R.flatMap((r) => r.links || []).concat(a.links || []), private: R.some((r) => r.private) || !!a.private, pending: asks ? asks.pending : a.pending, parts: P.length };
   }
+  /* DANGER FIRST, whatever key is there: "i can't breathe" went to the AI and got words instead of the 911 button (GUARD, 2027-01-01). The ears keep the talk on it until he says it is over; they never make him wait: after two seconds the rule itself answers */
+  let hot = 0; const DIAL = /^(?:tel|sms):(?:911|988|112)\b/, rule = (D) => ({ text: D.say, say: D.say, links: D.sources.map((x) => ({ href: x.url, label: x.title })), intent: 'danger', src: 'human', from: D.from, private: true });
+  async function alarm(t, op) {
+    const D = dark(t) || urgent(t); if (!D && !(hot && Date.now() - hot < 600000)) return null; if (D) hot = Date.now();
+    const ears = Promise.resolve().then(() => o.old(t, { ...(op || {}), noai: true })).catch(() => null), r = await (D ? Promise.race([ears, new Promise((ok) => setTimeout(ok, 2000, null))]) : ears), still = !!(r && (r.links || []).some((l) => DIAL.test((l && l.href) || '')));
+    if (D) return still ? r : rule(D); hot = still ? Date.now() : 0; return r && r.text && !dead(r) ? r : null;
+  }
   async function ask(t, op) {
+    const A = await alarm(t, op); if (A) return (last = A);
     const on = smart(), H = hands(), no = !!(o.refuses && o.refuses(t)); let where = 'device';
     if (BETWEEN.test(t)) { const r = await o.old(t, { ...(op || {}), noai: true }).catch(() => null); if (r && r.text && !dead(r) && r.intent !== 'kept_private') return (last = { ...r, private: true }); const l = await near(t.replace(BETWEEN, '').trim() || t, op); return (last = l ? { ...l, private: true } : { text: 'That stays between us: I sent it to nobody. A brain on this device could answer it. Say "turn on the brain on this device".', say: 'That stays between us. I sent it to nobody.', intent: 'kept_here', src: 'front', links: [], private: true }); }
     if (on) where = place(t, { refuses: no, waiting: waits(), onhand: !!(o.onhand && o.onhand(t)), leans: !!(last && !last.smart && last.src !== 'front') });
     const done = (r) => { last = r || null; return r; }; let m = null, r = null;
-    if (!no && !(op && op.exact)) { const q = sum(t); if (q) return done(q); }
+    const easy = !no && !(op && op.exact) && !waits() ? sum(t) : null; if (easy && !(on && easy.steps)) return done(easy);          // an equation: the mind shows the steps, this is its net
     const P = on && !no && !(op && op.exact) && !waits() ? parts(t) : null; if (P) { const x = await both(P, op).catch(() => null); if (x) return done(x); }
     if (on && where === 'mind') { m = await J.mind(t, op).catch((e) => ({ why: 'failed', error: '' })); if (m && m.text) return done(m); }
+    if (easy) return done(easy);
     // the ears: his commands and his own things; and every question the mind could not take. A command is heard without the AI behind them ("add eggs and flour to my list" is done, not talked about)
     const b = bare(t), cmd = on && where === 'device' && (DO.test(b) || GEAR.test(b)) && !(SHORT_YES.test(b) && waits()); r = await o.old(t, cmd || (on && m && m.why !== 'private') ? { ...(op || {}), noai: true } : op); let kept = !!r && r.intent === 'kept_private'; if (!no && !kept && misfit(t, r)) { const W = typeof window !== 'undefined' && window.JWEB, w = W ? await W.ask(t).catch(() => null) : null; r = w && w.found !== false && w.text ? { intent: 'world', src: 'world', links: [], private: false, ...w, say: w.say || w.text } : { ...r, beside: true }; }          // a line of his desk beside a question about the world: looked up instead
     if (!kept && (!dead(r) || (r && r.pending))) return done(r && m && m.error && !r.smart ? { ...r, note: m.error } : r);
@@ -153,6 +164,7 @@ export function createFront(o) {
     if (m && m.why === 'private' && !kept && J.keepHere) { r = J.keepHere(t); kept = true; }          // he gave an order or asked for his own thing and no ear knew it: the mind, with all its tools
     const to = r && r.intent === 'kept_private' ? /^(?:text|message|msg|dm|ping|call|ring|phone|facetime) ((?:(?!(?:that|saying|and|on|about|i|i'm|im)\b)[\w'.-]+ ?){1,3})/i.exec(bare(t)) : null, at = to ? t.toLowerCase().indexOf(to[1].trim().toLowerCase()) : -1, who = to ? (at < 0 ? to[1].trim() : t.slice(at, at + to[1].trim().length)) : ''; if (who) return done({ text: `I have nobody called ${who} saved yet. Say "call ${who} on Discord", or whatever app you use, and I ask for the one thing I need.`, say: `I have nobody called ${who} saved yet. Say, call ${who} on Discord, and I ask for the one thing I need.`, intent: 'who', src: 'front', links: [], private: true });
     if (kept) { const l = await near(t, op); return done(l ? { ...l, private: true } : r); }
+    if (r && r.intent === 'tool_error' && r.text) return done(r);          // his own tool knew what he meant and its service is down: that line is the truth, not "I do not know"
     return done((await byHand(t, op)) || (await near(t, op)) || honest(t, r, on ? (m && m.error) || 'My AI needs a moment' : ''));
   }
   return { ask, place: (t) => place(t, { refuses: !!(o.refuses && o.refuses(t)), waiting: waits(), onhand: !!(o.onhand && o.onhand(t)), leans: !!(last && !last.smart) }), fresh() { last = null; } };

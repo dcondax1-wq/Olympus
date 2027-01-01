@@ -258,5 +258,5 @@
   {"say":"open my bookmarks on twitter","app":"x","act":"place","q":["bookmarks","my bookmarks"]},
   {"say":"open bluetooth settings on my phone","app":"settings","act":"place","q":["bluetooth","bluetooth settings"]},
   {"say":"target the high of the day","app":null,"why":"trading talk, not the shop"},
-  {"say":"start a new google meet","app":"meet","act":["new","open"]}
+  {"say":"start a new google meet","app":null,"why":"team CALLS opens the new room (jarvis/calls)"}
 ]

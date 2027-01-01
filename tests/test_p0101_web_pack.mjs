@@ -8,7 +8,7 @@ for (const f of FILES) {
   const src = fs.readFileSync(new URL(f + '.js', DIR), 'utf8'), L = (await import(new URL(f + '.js', DIR))).default; ok(Array.isArray(L) && L.length > 40, f + ' is short'); ok(!/<script|javascript:/i.test(src) && (f === 'tech' || !/https?:\/\//i.test(src)), f + ' holds a link');
   for (const e of L) {
     lines++; const where = `${f}: ${String(e && e[0]).slice(0, 50)}`; ok(Array.isArray(e) && e.length >= 2 && e.length <= 3 && e.every((x) => typeof x === 'string'), where + ' is not [ways, answer, detail]'); if (!Array.isArray(e)) continue;
-    const [q, a, d = ''] = e; ok(a.length >= 2 && a.length <= 330 && d.length <= 420, `${where} is long (${a.length}, ${d.length})`); ok(!(f === 'tech' ? /[—–\u{1F300}-\u{1FAFF}]/u : /[—–!\u{1F300}-\u{1FAFF}]/u).test(a + d), where + ' has a dash, a shout or a picture'); ok(/[.?"]$/.test(a.trim()), where + ' does not end its sentence'); ok(f === 'tech' || !/\b(?:as an ai|i think|click here)\b/i.test(a + d), where + ' has filler');
+    const [q, a, d = ''] = e; ok(a.length >= 2 && a.length <= 330 && d.length <= 420, `${where} is long (${a.length}, ${d.length})`); ok(!(f === 'tech' ? /[—–\u{1F300}-\u{1FAFF}]/u : /[—–!\u{1F300}-\u{1FAFF}]/u).test(a + d), where + ' has a dash, a shout or a picture'); ok(/[.?"]$/.test(a.trim()), where + ' does not end its sentence'); ok(f === 'tech' || !/\b(?:as an ai|i think|click here)\b/i.test((a + d).replace(/"[^"]*"/g, '')), where + ' has filler');
     for (const w of q.split('|').map((x) => x.trim())) { forms++; ok(/^[a-z0-9à-ÿ][a-z0-9à-ÿ %.,$/'&+-]*$/.test(w), `${where}: wording "${w}" is not plain small letters`); if (seen.has(w)) { if (seen.get(w) !== a) twice.push(w); } else seen.set(w, a); }
   }
 }

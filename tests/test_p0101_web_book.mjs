@@ -13,6 +13,37 @@ const now = () => new Date(2027, 0, 1, 13, 0);
 const book = createBook({ load, now });
 
 const ASK = `
+who is the pope | Leo XIV
+who wrote the hunger games | Suzanne Collins
+who is in titanic | Leonardo DiCaprio (and|,) Kate Winslet|Leonardo DiCaprio, Kate Winslet
+who invented the iphone | Apple
+what is albert einstein known for | relativity
+what is vladimir putin known for | President
+what countries border japan | No country
+what countries border france | 8 neighbors
+what countries border china | Laos, Tajikistan, Vietnam
+where is japan | Asia
+where is greenland | Kingdom of Denmark
+who founded netflix | Reed Hastings
+when was netflix founded | 1997
+where do the texas rangers play | Globe Life Field
+where do the bills play | Highmark
+where do the nationals play | Nationals Park
+where does real madrid play | Bernab
+when did covid start | December 2019
+how many died in 9/11 | 2,977
+when did 9/11 happen | They took place
+when was the treaty of versailles signed | June 28, 1919
+who won best picture in 1998 | Titanic
+who designed the statue of liberty | Bartholdi
+who sings levitating | Dua Lipa
+who sings respect | Aretha Franklin
+who sings dancing queen | ABBA
+who sings my heart will go on | Celine Dion
+who sings ring of fire | Johnny Cash
+who wrote frankenstein | Mary Shelley
+who wrote atomic habits | James Clear
+who wrote verity | Colleen Hoover
 how tall is tom hanks | 6 feet
 how tall is the eiffel tower | 1,0\\d\\d feet
 how tall is michael jordan | 6 feet 6
@@ -228,6 +259,16 @@ do you know who painted guernica | Picasso
 `.trim().split('\n').map((l) => l.split(/ \| /));
 
 const NOT = `
+what is atlas
+who is the greatest
+who coaches the jets
+who is the coach of the yankees
+who is the ceo of honda
+who invented tasmania
+does france border brazil
+who is the richest man in the world
+when was lincoln shot
+who sings silent night
 how old is my sister
 who is nora
 what is the plan today
@@ -288,7 +329,7 @@ for (const [q, want] of ASK) {
   if (!r) { fail(`${q} -> nothing, wanted ${want}`); continue; }
   if (!new RegExp(want, 'i').test(r.text)) fail(`${q} -> ${r.text}   wanted ${want}`);
   if (/\u2014|\u2013|!|undefined|NaN|null|\[object|\bsir\b/i.test(r.text) || / {2}/.test(r.text)) fail(`style: ${q} -> ${r.text}`);
-  if (r.kind !== 'book' || !r.say || !/^(Wikidata, [A-Z][a-z]+ \d+, 20\d\d|General knowledge, not looked up)$/.test(r.from) || !(r.x > 0 && r.x <= 1) || !r.subject) fail(`shape: ${q} -> ${JSON.stringify(r)}`);
+  if (r.kind !== 'book' || !r.say || !/^(World book on this phone, mostly Wikidata, [A-Z][a-z]+ \d+, 20\d\d|General knowledge, not looked up)$/.test(r.from) || !(r.x > 0 && r.x <= 1) || !r.subject) fail(`shape: ${q} -> ${JSON.stringify(r)}`);
   for (const l of r.links) if (!/^https:\/\/www\.wikidata\.org\/wiki\/Q\d+$/.test(l.href) || !l.label) fail(`link: ${q} -> ${JSON.stringify(l)}`);
 }
 for (const q of NOT) {
