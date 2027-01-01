@@ -26,8 +26,13 @@ const say = (t) => { homeLine = t; $('jline').textContent = t; };
 function note(t, ms) { clearTimeout(noteT); const n = $('note'); n.textContent = t || ''; n.hidden = !t; room.put(); if (t) noteT = setTimeout(() => note(''), ms || 7000); }
 const fire = (n, d) => dispatchEvent(d ? new CustomEvent(n, { detail: d }) : new Event(n));
 
+/** the frame of the Claude app may close the clipboard to a page: then the old way, from the same tap. false = it did not copy */
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* the old way */ }
+  const a = D.createElement('textarea'); a.value = text; a.readOnly = true; a.style.cssText = 'position:fixed;left:0;top:0;opacity:0;font-size:17px'; D.body.append(a); a.select(); a.setSelectionRange(0, text.length); let ok = false; try { ok = D.execCommand('copy'); } catch (e) { /* no */ } a.remove(); if (!ok) note('I could not copy it here. Hold the words and choose Copy.'); return ok;
+}
 const room = createRoom({ field, onTap: () => voice.tap() });
-const answer = createAnswer($('ans'), { onAsk: (q) => ask(q), onCopy: () => note('Copied.', 2000), onOpen: () => {}, calm: R.dataset.motion === 'still' });
+const answer = createAnswer($('ans'), { onAsk: (q) => ask(q, { chip: true }), onCopy: copy, onOpen: () => {}, calm: R.dataset.motion === 'still' });
 
 /* ------------------------------------------------------------------ his ears and his voice */
 const BUSY = () => !!ctl; let vstate = 'idle';
@@ -48,33 +53,35 @@ function caps() {
 }
 
 /* ------------------------------------------------------------------ one question */
-let streaming = false;
+let streaming = false, chip = false;
 async function ask(text, o = {}) {
   const q = String(text || '').trim(); if (!q && !photos.length) return; if (sheets.on) sheets.close(); stopAsk(); const me = ++run, c = (ctl = new AbortController()), pics = o.images || photos; streaming = false; setPhotos([]); note('');
-  if (!o.voice) voice.hush(); const asked = q || 'What is in this picture?'; answer.start(asked, { photos: pics.map((p) => p.src) }); room.go('think'); voice.begin({ q: asked, voice: !!o.voice }); mood(); fire('jarvis:ask', { q: asked });
+  if (!o.voice) voice.hush(); const asked = q || 'What is in this picture?'; bare(); answer.start(asked, { photos: pics.map((p) => p.src) }); room.go('think'); voice.begin({ q: asked, voice: !!o.voice }); mood(); fire('jarvis:ask', { q: asked });
   const on = () => me === run && !c.signal.aborted, words = (w) => { if (!on() || !w) return; if (!streaming) { streaming = true; room.go('answer'); } answer.words(w); voice.words(w); room.fit(big(w)); mood(); };
   let r; try {
     const st = (s) => { if (!on()) return; answer.step(s); room.step(s.text || s.word, s.page); }; await Promise.race([handsIn, wait(2500)]); if (!on()) return;
-    const h = hands && hands.hear && !pics.length ? await hands.hear(asked, { before: last ? last.a : '', signal: c.signal, onStep: st }) : null, no = !h && hands && hands.missing ? hands.missing(asked) : ''; if (!on()) return;      // his own computer first: "open Spotify", "call Nova"
-    if (no) r = { text: no, say: no, from: '', put: hands.button };
-    else if (h && !h.then) r = h; const pic = h && h.then ? [].concat(h.images || []) : pics.map((p) => p.blob), m = r ? null : await ready; if (!on()) return; if (!r) r = await m.ask(h && h.then ? h.then : asked, { voice: !!o.voice, images: pic, hard: !!o.hard, signal: c.signal, onWords: words, onStep: st });
+    const m = await ready; if (!on()) return; chip = !!o.chip;                       // the mind gives his exact words to his own computer first (env.hands). A next question Claude wrote is not his own sentence: it never goes there
+    r = await m.ask(asked, { voice: !!o.voice, images: pics.map((p) => p.blob), hard: !!o.hard, signal: c.signal, onWords: words, onStep: st });
   } catch (e) { r = { error: { code: e && e.name === 'AbortError' ? 'stopped' : 'failed', text: 'That did not work. Ask me again.' } }; }
   if (me !== run) return; ctl = null; streaming = false; if (c.signal.aborted) return; room.go('answer'); r = r || { error: { code: 'empty', text: 'I got no answer. Ask me again.' } };
   if (r.error && r.error.code === 'cancelled') { closeAnswer(true); return; }
   if (r.error) { answer.error(r.error.text || r.text, { retry: () => ask(asked, { ...o, images: pics }) }); voice.end({ say: r.error.text }); room.state1('alert'); setTimeout(mood, 2400); }
-  else { answer.done(r); voice.end(r); mood(); room.fit(!!(r.visual || (r.pictures && r.pictures.length))); last = { q: asked, a: r.text, r }; if (r.put) putHands(r.put); else if (r.text) talks.add({ q: asked, a: r.private ? '' : r.text, from: r.from, private: !!r.private }); }
+  else { answer.done(r); voice.end(r); mood(); room.fit(!!(r.visual || (r.pictures && r.pictures.length))); last = { q: asked, a: r.text, r }; if (!o.chip && hands && hands.button && hands.missing && hands.missing(asked)) putHands(hands.button); else if (r.text) { if (!o.hard && /^(?:Claude|Web|Your data)$/.test(r.from || '') && !pics.length) harder(asked, o); talks.add({ q: asked, a: r.private ? '' : r.text, from: r.from, private: !!r.private }); } }
   setTimeout(() => room.fit(), 60); fire('jarvis:reply', { q: asked, a: r.text || '' }); if (panels) panels.refresh();
 }
 /** a long one is seen early, so it takes its wide place while it is still short: a table, code, a list with more than two points, or many words */
 const big = (w) => w.length > (PC ? 420 : 260) || /^\s*\|.+\|/m.test(w) || /```/.test(w) || (w.match(/^\s*(?:[-*]|\d+[.)])\s+\S/gm) || []).length > 2 || (/^#{1,3}\s/m.test(w) && w.length > 160);
 let last = null;
+const bare = () => { for (const b of answer.tools.querySelectorAll('[data-extra]')) b.remove(); };
 /** the install button under "that one needs me on your computer": straight from his click */
-function putHands(words) { const b = D.createElement('button'); b.type = 'button'; b.className = 'fb on'; b.textContent = words; b.addEventListener('click', () => hands.install().then(() => note(hands.note || 'Done.')).catch(() => {})); answer.tools.append(b); }
+function putHands(words) { const b = D.createElement('button'); b.type = 'button'; b.className = 'fb on'; b.dataset.extra = '1'; b.textContent = words; b.addEventListener('click', () => hands.install().then(() => note(hands.note || 'Done.')).catch(() => {})); answer.tools.append(b); }
+/** the same question once more, with more thought */
+function harder(q, o) { const b = D.createElement('button'); b.type = 'button'; b.className = 'fa-tool'; b.dataset.extra = '1'; b.textContent = 'Think harder'; b.addEventListener('click', () => ask(q, { ...o, voice: false, hard: true })); answer.tools.append(b); }
 /* his talks on this device (the mind may keep its own). What came out of his mail, notes or calendar is never written down: only his question is */
 const talks = { list() { try { return JSON.parse(store.get('jdeep.talks') || '[]'); } catch (e) { return []; } }, add(x) { const L = talks.list().filter((y) => y.q !== x.q).slice(0, 39); L.unshift({ ...x, a: String(x.a || '').slice(0, 6000), t: Date.now() }); store.set('jdeep.talks', JSON.stringify(L)); }, forget() { store.set('jdeep.talks', null); } };
 function stopAsk() { if (ctl) { try { ctl.abort(); } catch (e) { /* done */ } ctl = null; } run++; streaming = false; }
 function closeAnswer(quiet) { stopAsk(); if (!quiet) voice.hush(); answer.clear(); room.go('home'); mood(); }
-function show(t) { stopAsk(); voice.hush(); answer.start(t.q, {}); room.go('answer'); answer.done({ text: t.a || '', say: '', sources: t.sources || [], links: t.links || [], follow: [], from: t.from || '', ...t.r }); last = { q: t.q, a: t.a, r: t.r }; room.fit(); setTimeout(() => room.fit(), 60); mood(); }
+function show(t) { stopAsk(); voice.hush(); bare(); answer.start(t.q, {}); room.go('answer'); answer.done({ text: t.a || '', say: '', sources: t.sources || [], links: t.links || [], follow: [], from: t.from || '', ...t.r }); last = { q: t.q, a: t.a, r: t.r }; room.fit(); setTimeout(() => room.fit(), 60); mood(); }
 
 /* ------------------------------------------------------------------ the sheets, and what the October buttons mean here */
 const sheets = createSheets({ mind: () => mind, voice, hands: () => hands, talks, onAsk: (x) => (x.fresh ? (closeAnswer(), last = null) : x.show ? (x.show.private && !x.show.a ? ask(x.show.q) : show(x.show)) : ask(x.q)), onOpen: (on) => { if (on) voice.hush(); room.run(); labels(); }, onChange: () => labels() });
@@ -116,12 +123,13 @@ const oct = import('../renaissance/jarvis-october.js').then(() => { for (const a
 const hello = homeLine.replace(/\.$/, ''); let lined = '';
 function line() { let p = {}; try { p = (mind && mind.panels()) || {}; } catch (e) { /* not yet */ } const t = String(p.line || '').trim(); if (!t || t === lined || (homeLine !== `${hello}.` && homeLine !== `${hello}. ${lined}`)) return; lined = t; homeLine = `${hello}. ${t}`; if (voice.state !== 'listening') $('jline').textContent = homeLine; }
 if (PC) Promise.all([import('../renaissance/live-screens.js'), fetch('../nq/hubs/vol.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)]).then(([m, v]) => { const off = m.daysOff(v), f = () => { const w = `NQ ${m.session(Date.now(), off).open ? 'OPEN' : 'CLOSED'} \u00B7 ${new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }).format(new Date()).replace(',', '').toUpperCase()}`, at = (W.JOCT_AT = W.JOCT_AT || {}); if (w !== at.word) { at.word = w; fire('olympus:load'); } }; f(); setInterval(f, 60000); }).catch(() => { /* the ring keeps its clock */ });
-const env = { use, cfg: CFG, getJSON, ui: { confirm: (x) => sheets.confirm(x), status: () => {}, panels: () => { if (panels) panels.refresh(); line(); }, say: (t) => say(t) } };
+const env = { use, cfg: CFG, getJSON, hands: () => (chip ? null : hands), ui: { confirm: (x) => sheets.confirm(x), status: () => {}, panels: () => { if (panels) panels.refresh(); line(); }, say: (t) => say(t) } };
 const ready = createMind(env).then(async (m) => {
   mind = m; await Promise.race([oct, wait(1500)]); panels = feedPanels(m, say, () => hands); line(); labels(); return m;
 });
 ready.catch(() => say('My records did not load. Close me and open me again.'));
-const handsIn = createHands ? createHands(env).then((h) => { hands = h; if (!h) return; R.dataset.hands = h.state; if (panels) panels.refresh(); if (h.onSummon) h.onSummon((x) => { voice.hush(); W.focus(); if (x && x.text) ask(x.text); else if (voice.caps.talk === 'keyboard') field.focus(); else if (voice.state !== 'listening') voice.tap(); }); }).catch(() => { /* no hands here */ }) : Promise.resolve();
+/* env.hands is the mind's way to them; to createHands the same name would mean a list of jobs, so it does not get it */
+const { hands: _ask, ...own } = env, handsIn = createHands ? createHands(own).then((h) => { hands = h; if (!h) return; R.dataset.hands = h.state; if (panels) panels.refresh(); if (h.onSummon) h.onSummon((x) => { voice.hush(); W.focus(); if (x && x.text) ask(x.text); else if (voice.caps.talk === 'keyboard') field.focus(); else if (voice.state !== 'listening') voice.tap(); }); }).catch(() => { /* no hands here */ }) : Promise.resolve();
 
 /* typed words and an open answer survive a new version of the page and a window made smaller */
 const hot = W.claude && W.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ q: field.value, last: room.place === 'answer' && !BUSY() ? last : null }));

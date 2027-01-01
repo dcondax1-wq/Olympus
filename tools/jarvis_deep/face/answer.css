@@ -105,3 +105,4 @@ ol.fa-l { gap: 10px !important; } .fa-l ol.fa-l { gap: 6px !important; } .fa-l o
 .fa-w { animation: fa-in .42s ease-out backwards; } .fa-rise { animation: fa-rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
 @keyframes fa-in { from { opacity: 0; } } @keyframes fa-rise { from { opacity: 0; transform: translateY(8px); } } @keyframes fa-grow { from { transform: scaleX(0); } } @keyframes fa-turn { to { transform: rotate(405deg); } } @keyframes fa-zoom { from { opacity: 0; transform: scale(.96); } }
 .fa-calm, .fa-calm *, .fa-calm *::before, .fa-calm *::after { animation: none !important; } @media (prefers-reduced-motion: reduce) { .fa *, .fa *::before, .fa *::after, .fa-big, .fa-big * { animation: none !important; } }
+html[data-oct="p"] .fa-q { font-size: 17px; line-height: 22px; }
