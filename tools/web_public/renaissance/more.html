@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="motion.js?v=1"></script><!-- his word about motion, not the computer's: it moves (owner 2027-01-01); first of all scripts and styles -->
 <script>/* one JARVIS (owner 2026-12-29: "It should only be one"): the violet reactor. An old choice on this device or in the address is forgotten */
 (function(){try{if(/^(room|reactor)$/.test(localStorage.getItem("jarvis.look")))localStorage.removeItem("jarvis.look");localStorage.removeItem("jarvis.core");var u=new URL(location.href),n=0;["look","core","room","wall","at"].forEach(function(k){if(u.searchParams.has(k)){u.searchParams.delete(k);n=1;}});if(n)history.replaceState(history.state,"",u.pathname+u.search+u.hash);}catch(e){}})();</script>
-<script>/* a computer wears the screen of October 7 (owner 2027-01-01: "I want this exact look for Jarvis"); the screen of December: LOOK -> The new one (localStorage "jarvis.pc" = "new"), or ?pc=new for this visit. A phone never loads it. */
-(function(){try{var k=new URL(location.href).searchParams.get("pc")||localStorage.getItem("jarvis.pc");if(k!=="new"&&innerWidth>=1021&&innerWidth>innerHeight){document.documentElement.dataset.oct="1";var l=document.createElement("link");l.rel="preload";l.as="style";l.href="jarvis-october.css?v=1";document.head.appendChild(l);document.addEventListener("DOMContentLoaded",function(){var c=document.createElement("link");c.rel="stylesheet";c.href="jarvis-october.css?v=1";document.head.appendChild(c)});}}catch(e){}})();</script>
+<script>/* the screen of October 7 (owner 2027-01-01: "I want this exact look for Jarvis", "Switch my phone too"): "1" = a computer, "p" = a phone; the screen of December: LOOK -> The new one (localStorage "jarvis.pc" = "new"), or ?pc=new for this visit */
+(function(){try{var k=new URL(location.href).searchParams.get("pc")||localStorage.getItem("jarvis.pc");if(k!=="new")document.documentElement.dataset.oct=innerWidth>=1021&&innerWidth>innerHeight?"1":"p"}catch(e){}})();</script>
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
 <script src="theme.js?v=31"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
@@ -31,6 +32,8 @@
 <link rel="modulepreload" href="../jarvis/chain.js?v=41"><!-- the brain starts loading with the page, not after it -->
 <script src="../jarvis/ready.js?v=1"></script><!-- his data in memory before he asks, one fetch per file, time limits that fail fast (12-30 night; was the "same file within 15 seconds" lines here) -->
 <link rel="stylesheet" href="light-homes.css?v=1">
+<script>/* October 7: its rules come last and before the first picture, so nothing of December flashes by */
+(function(){var o=document.documentElement.dataset.oct;if(!o)return;document.write('<link rel="stylesheet" href="jarvis-october.css?v=2">'+(o==="p"?'<link rel="stylesheet" href="jarvis-october-phone.css?v=1">':""))})();</script>
 </head>
 <body class="t-room">
 <script src="intro.js?v=6" data-intro="intros/film.html?f=jarvis" data-intro-id="jarvis"></script><!-- the tab's film (owner 2026-12-25 "I love those new dashboard intros replace all of those"): full screen once per app open; player: intros/film.html -->
@@ -186,7 +189,7 @@
 <script src="hs.js?v=2"></script>
 <script src="jarvis-reactor.js?v=15" defer></script><!-- the engine: window.ROOM -->
 <script type="module" src="jarvis-few.js?v=3"></script><!-- one line on the screen, he says the rest (12-31) --><script type="module" src="jarvis-ask.js?v=6"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
-<script type="module">if(document.documentElement.dataset.oct)import("./jarvis-october.js?v=1")</script><script type="module" src="jarvis-home.js?v=25"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
+<script type="module">if(document.documentElement.dataset.oct)import("./jarvis-october.js?v=2")</script><script type="module" src="jarvis-home.js?v=25"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }

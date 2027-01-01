@@ -265,7 +265,7 @@ export function mountCore(el, opts) {
   const pv = (v) => (v === null || v === undefined ? '--' : Math.round(v) + '%');
   function words(k) {
     const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), clock = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), on = !!(pc && pc.on);
-    if (!on && document.documentElement.dataset.few === '1') return ['', k === 1 || k === 4 ? WORD[k] : '', '', ''];          // few words (jarvis-few.js): the ring says LISTENING (the microphone is open) and a warning; thinking and speaking are seen and heard
+    if (!on && document.documentElement.dataset.few === '1' && !(document.documentElement.dataset.oct && wideHud)) return ['', k === 1 || k === 4 ? WORD[k] : '', '', ''];          // few words (jarvis-few.js): the ring says LISTENING (the microphone is open) and a warning; thinking and speaking are seen and heard
     return [on && !wideHud && pc.battery !== null ? 'POWER ' + pv(pc.battery) : on || !pc || wideHud ? 'JARVIS // CORE' : '', clock + ' · ' + WORD[k], on ? 'DISK ' + pv(pc.disk) : '',
       on ? 'CPU ' + pv(pc.cpu) + ' · RAM ' + pv(pc.ram) : !pc ? 'J.A.R.V.I.S · ' + SUB[k] : pc.asked ? pc.word || 'COMPUTER NOT CONNECTED' : 'READING THE COMPUTER'];
   }
@@ -275,7 +275,7 @@ export function mountCore(el, opts) {
     labKey = key;
     lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, lab.width, lab.height);
     lg.setTransform(dpr, 0, 0, dpr, S * dpr / 2, S * dpr / 2);
-    const oct = document.documentElement.dataset.oct === '1', big = clamp(S * 0.028, S < 200 ? 9 : 12, 17) * (oct ? .88 : 1), low = big * 0.84, face = 'px "Orbitron","Bahnschrift","Segoe UI",sans-serif';
+    const oct = !!document.documentElement.dataset.oct, big = clamp(S * 0.028, S < 200 ? 9 : 12, 17) * (oct ? .88 : 1), low = big * 0.84, face = 'px "Orbitron","Bahnschrift","Segoe UI",sans-serif';
     lg.textAlign = 'center'; lg.textBaseline = 'middle'; lg.shadowColor = col(C[0], 0.9); lg.shadowBlur = 4 * dpr;
     const put = (i, mid, inv, fs, al) => { if (!txt[i]) return; lg.font = (oct ? '500 ' : '600 ') + fs.toFixed(1) + face; lg.fillStyle = col(cc, al * (oct ? .62 : 1));      // the screen of October 7 (jarvis-october.js) says them softer
        curved(txt[i], r, mid, inv, fs * 0.12); };
@@ -296,7 +296,7 @@ export function mountCore(el, opts) {
     sets.forEach((q, j) => {
       if (!q.length) return; g.beginPath();
       for (let i = 0; i < q.length; i += 2) { const x = Math.cos(q[i]), y = Math.sin(q[i]), e = r - S * q[i + 1]; g.moveTo(r * x, r * y); g.lineTo(e * x, e * y); }
-      if (j) { g.lineWidth = 1; g.strokeStyle = col(j === 2 && document.documentElement.dataset.oct !== '1' ? BAD : c1, (document.documentElement.dataset.oct === '1' ? 0.24 : 0.42) * gb); g.stroke(); } else { g.lineWidth = 1; g.strokeStyle = dim; g.stroke(); }
+      if (j) { g.lineWidth = 1; g.strokeStyle = col(j === 2 && !document.documentElement.dataset.oct ? BAD : c1, (!!document.documentElement.dataset.oct ? 0.24 : 0.42) * gb); g.stroke(); } else { g.lineWidth = 1; g.strokeStyle = dim; g.stroke(); }
     });
     g.beginPath(); for (const a of [0, Math.PI]) { g.moveTo(r * 1.0 * Math.cos(a - 0.16), r * Math.sin(a - 0.16)); g.arc(0, 0, r, a - 0.16, a + 0.16); } glow(stb > 0.5 ? c1 : c0, 0.6 * gb, 2);
     if (bare) return; labels(S * 0.459, k);
@@ -755,7 +755,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
   // ---------------------------------------------------------------- designs
   const BUILD = {
     nexus(r) {                             // measured off his picture of October 7 (1440 x 900): sizes against the ring = 3.55, every tilt from the ring's outline on the screen
-      const oc = document.documentElement.dataset.oct === '1';      // the screen of October 7 on a computer: the finer wire, the marbled heart
+      const oc = !!document.documentElement.dataset.oct;      // the screen of October 7 on a computer: the finer wire, the marbled heart
       const g = new T.Group(); g.scale.setScalar(1.0); r.add(g); X.nexus = true; X.own = [];
       const toWorld = (x, y, z) => V(x, y, z).applyQuaternion(cam.quaternion), own = (m) => { X.own.push(m); return m; }, L0 = toWorld(0, 0.86, 0.5).normalize();
       // ---- metal: one shader for the three rings and the cubes. seg = plates, w1 / w2 = the bright and the grey plates, rib = fine grooves, dark = 0 satin lavender .. 1 black violet glass
