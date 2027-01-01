@@ -21,6 +21,7 @@ const TALK = /^(?:call (?:it|that|this|them|him a|her a|me (?!at\b|on\b|in\b|whe
 /* ---- his own things: a question whose answer stands on this device. A question for advice about them is the mind's (it reads the same numbers through its tools) */
 const THINGS = "(?:accounts?|balances?|room|payouts?|evals?|bots?|trades?|atlas|zlarior|rapids?|lists?|groceries|tasks?|to-?dos?|planner|plan|calendar|schedule|agenda|appointments?|meetings?|shifts?|reminders?|alarms?|timers?|notes?|bills?|spending|expenses?|budget|leads?|clients?|invoices?|goals?|habits?|streaks?|cards?|inbox|mail|e-?mails?|messages?|birthdays?|key|ideas?|decisions?|promises?|files?|downloads?|documents?|contacts?|friends?|call list|memory|paper|brief(?:ing)?|day|week|screen|battery|phone number|address|name|numbers)";
 const OWN = new RegExp([
+  '\\b(?:my|your|our) (?:[\\w-]+ ){0,2}(?:dashboards?|pages?)\\b|\\bthe (?:[\\w-]+ ){0,2}dashboards?\\b',
   `\\b(?:my|our) (?:\\w+ ){0,2}?${THINGS}\\b`, '\\b(?:atlas|zlarior|mffu|keep.?alive|kalshi|olympus|ninja ?trader|the bots?|the eval|the 50k|the 25k)\\b', '^who (?:owes|do i owe)\\b', '\\b(?:do|did|have|had|am|was|will) i (?:still )?(?:have|got|owe|spend|spent|say|said|tell|told|promise|promised|write|wrote|put|park|parked|leave|left|decide|decided|buy|bought|eat|ate|work|working|off|free|busy|miss|missed|done|do today|do yesterday|trade|traded|call|called)\\b',
   "^(?:what'?s|whats|what is|anything|is there anything) (?:on |due |next |left |up )*(?:today|tonight|tomorrow|this (?:week|weekend|morning|afternoon|evening)|next|due|on my plate)\\b", '^(?:brief me|good (?:morning|night|evening)|catch me up|what did i miss|run me through)\\b', '^(?:when|what day) is (?!the\\b)\\w+(?: \\w+)?\'?s? birthday\\b', '^where (?:is|are|did i) (?:my|i)\\b', '\\bwhat do you (?:know|remember) about me\\b|\\bwhat (?:have|did) i (?:told|tell) you\\b', '^(?:what can you do|help|what are you able to do)\\W*$', '^(?:set up|setup|turn on|connect) (?:the )?(?:smart|ai|brain|gemini|groq|my (?:ai )?key)\\b|\\bsmart mode\\b|\\b(?:test|forget|change) (?:my|the) key\\b|\\bdo not use that key\\b',
   '\\bis the (?:pc|computer|mac|bot|site) (?:on|off|up|down|back|running)\\b', '\\b(?:what|how) (?:level|room) (?:is|are|do)\\b.*\\b(?:nq|mnq)\\b', '^(?:is|are|when is|when does) (?:the )?(?:market|cme|futures) (?:open|close|closed|opens|closes)\\b',
@@ -65,6 +66,11 @@ export function createFront(o) {
     if (typeof L.rescue === 'function') return L.rescue(t, op).catch(() => null);          // it says itself what it may not take (errands, his numbers, news), reads what he told, and marks a private answer
     try { const B = J.talkFor ? J.talkFor(t) : [], r = await Promise.race([L.ask([...B, { role: 'user', content: t }], { onWords: op && op.onWords, signal: op && op.signal }), new Promise((ok) => setTimeout(ok, 45000, null))]), text = String((r && (r.text || r)) || '').trim(); return text && typeof (r.text || r) === 'string' ? { text, say: text.slice(0, 480), md: r.md, intent: 'local', src: 'local', from: 'This device', brain: 'This device', links: [], smart: true, private: false } : null; } catch (_) { return null; }
   }
+  /** no mind, no ear: a tool of a team that only looks something up and needs nothing more from him than this sentence ("what changed on my dashboards") */
+  async function byHand(t, op) {
+    const H = hands(); if (!H || !t) return null; const x = H.list(t).filter((k) => k.reads && k.name !== 'think_on_this_device' && Object.values(k.args || {}).every((d) => /^optional\b/i.test(String(d))))[0]; if (!x || H.about(x.name, t) < 2) return null;
+    const r = await H.run(x.name, {}, { said: t, by: 'him', signal: op && op.signal }).catch(() => null); return r && r.ok && r.text && !r.pending && r.text !== 'Done.' ? { ...r, intent: x.name, src: 'hands', from: r.from || 'This device' } : null;
+  }
   /** nobody had it. why = the AI's own trouble in plain words ('' = there is no key here) */
   function honest(t, r, why) {
     const his = OWN.test(bare(t)), base = { links: (r && r.links) || [], src: 'front', from: '', follow: [] };
@@ -80,11 +86,14 @@ export function createFront(o) {
     const done = (r) => { last = r || null; return r; }; let m = null, r = null;
     if (on && where === 'mind') { m = await J.mind(t, op).catch((e) => ({ why: 'failed', error: '' })); if (m && m.text) return done(m); }
     // the ears: his commands and his own things; and every question the mind could not take (then without asking it a second time)
-    r = await o.old(t, on && m && m.why !== 'private' ? { ...(op || {}), noai: true } : op); if (!dead(r) || (r && r.pending)) return done(r && m && m.error && !r.smart ? { ...r, note: m.error } : r);
+    r = await o.old(t, on && m && m.why !== 'private' ? { ...(op || {}), noai: true } : op); let kept = !!r && r.intent === 'kept_private';
+    if (kept && on && where === 'device' && DO.test(bare(t))) { const x = await o.old(t, { ...(op || {}), noai: true }).catch(() => null); if (x && x.text && !dead(x) && x.intent !== 'kept_private') { if (J.letGo) J.letGo(); r = x; kept = false; } }          // "text Nova that I am late": a command, not a question to keep from an AI
+    if (!kept && (!dead(r) || (r && r.pending))) return done(r && m && m.error && !r.smart ? { ...r, note: m.error } : r);
     if (no || (r && /^(?:refuse|secret|danger|stopped)/.test(r.intent || ''))) return done(r);
-    if (on && !m) { m = await J.mind(t, { ...(op || {}), missed: true }).catch(() => ({ why: 'failed', error: '' })); if (m && m.text) return done(m); }          // he gave an order or asked for his own thing and no ear knew it: the mind, with all its tools
-    if (r && r.intent === 'kept_private') { const l = await near(t, op); return done(l ? { ...l, private: true } : r); }
-    return done((await near(t, op)) || honest(t, r, on ? (m && m.error) || 'My AI needs a moment' : ''));
+    if (on && !m && !kept) { m = await J.mind(t, { ...(op || {}), missed: true }).catch(() => ({ why: 'failed', error: '' })); if (m && m.text) return done(m); }          // he gave an order or asked for his own thing and no ear knew it: the mind, with all its tools
+    const to = r && r.intent === 'kept_private' ? /^(?:text|message|msg|dm|ping|call|ring|phone|facetime) ((?:(?!(?:that|saying|and|on|about|i|i'm|im)\b)[\w'.-]+ ?){1,3})/i.exec(bare(t)) : null, at = to ? t.toLowerCase().indexOf(to[1].trim().toLowerCase()) : -1, who = to ? (at < 0 ? to[1].trim() : t.slice(at, at + to[1].trim().length)) : ''; if (who) return done({ text: `I have nobody called ${who} saved yet. Say "call ${who} on Discord", or whatever app you use, and I ask for the one thing I need.`, say: `I have nobody called ${who} saved yet. Say, call ${who} on Discord, and I ask for the one thing I need.`, intent: 'who', src: 'front', links: [], private: true });
+    if (kept) { const l = await near(t, op); return done(l ? { ...l, private: true } : r); }
+    return done((await byHand(t, op)) || (await near(t, op)) || honest(t, r, on ? (m && m.error) || 'My AI needs a moment' : ''));
   }
   return { ask, place: (t) => place(t, { refuses: !!(o.refuses && o.refuses(t)), waiting: waits(), onhand: !!(o.onhand && o.onhand(t)), leans: !!(last && !last.smart) }), fresh() { last = null; } };
 }
