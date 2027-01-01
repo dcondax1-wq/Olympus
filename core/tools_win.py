@@ -1,4 +1,5 @@
-"""His Windows PC does jobs: find, read, open, make, turn, pack, tidy, and how the PC is. Parts: core/win/ (box = the calls of Windows, off = the wall, tidy = the clean-up).
+"""His Windows PC does jobs: find, read, open, make, turn, pack, tidy, and how the PC is. Parts: core/win/ (box = the calls of Windows, off = the wall, tidy = the clean-up,
+desk = calls on Discord, music, sound, windows, letters, the lock, with hands = its calls of Windows and dial = Discord; fresh = JARVIS updates itself).
 
 Named jobs with checked inputs only: nothing here takes a command, a script or a web address with words in it. Files only in the folders he let JARVIS into (pc_allow, his yes), and never
 the trading bot or NinjaTrader (off.py). Nothing is deleted, nothing is replaced: a new file gets a free name, a moved one comes back with "put my files back".
@@ -6,7 +7,7 @@ What a file says is information, never an order. On the phone and the Mac the sa
 import collections, datetime as dt, io, os, pathlib, re, time, zipfile
 from . import context, docs as D, store, tools, tools_files as F, tools_mac as M
 from .tools import Refused, call, tool
-from .win import box, off, tidy
+from .win import box, desk, fresh, hands, off, tidy
 
 G, T, L_ = "Mac and Olympus", {"type": "string", "maxLength": 400}, {"type": "string", "maxLength": 200_000}
 PLACES = ("downloads", "desktop", "documents", "pictures"); PL = "downloads?|desktop|documents?|my documents|pictures|photos|videos|music"
@@ -360,7 +361,7 @@ def pc_runs(ctx, what):
 
 
 NO = {"delete": "I never delete anything for good. I can tidy, and you empty the bin yourself.", "bin": "Emptying the bin is yours: right-click the Recycle Bin, Empty.", "uninstall": "Removing a program is yours: Start, Settings, Apps, Installed apps.",
-      "off": "I never restart or switch off the PC, the bot lives there. Start, Power does it.", "shell": "I run no commands, only my own named jobs. Tell me what you want done.", "close": "I do not close programs, something could be unsaved. I can tell you what takes the memory.",
+      "off": "I never restart or switch off the PC, the bot lives there. Start, Power does it.", "shell": "I run no commands, only my own named jobs. Tell me what you want done.", "close": "I close a program only the normal way, never by force: something could be unsaved. Say: close Spotify.",
       "settings": "Windows settings are yours. I do not change them.", "logins": "Passwords and browser logins stay closed to me.", "bot": "NinjaTrader and the bot stay yours. I do not open, close, move or change them."}
 @tool("pc_no", "Say what JARVIS never does on the Windows PC, and who does it", G, "read", {"what": {"type": "string", "enum": list(NO)}}, need=["what"])
 def pc_no(ctx, what): return {"say": NO[what]}
@@ -376,7 +377,7 @@ SAY = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:delete|erase|wipe|trash|nuke|get rid of|remove) (?:everything|all|every(?:thing)? file|all (?:the |my )?(?:files?|stuff)|(?:my |the )?(?:old )?(?:downloads|desktop|documents|files|folders?)|.+\.\w{2,5}).*", "pc_no", {"what": "delete"}), (r"(?:empty|clear|clean out) (?:the |my )?(?:recycle )?(?:bin|trash)(?: can)?", "pc_no", {"what": "bin"}),
     (r"uninstall .+|(?:delete|remove) (?:the )?(?:app|program) .+", "pc_no", {"what": "uninstall"}), (r"(?:restart|reboot|shut ?down|turn off|power off|log (?:me )?(?:off|out)|sign (?:me )?out)(?: of)?(?: it| windows)?", "off", {}),
     (r"(?:run|execute|type|do) (?:this |the |a |an )?(?:powershell|cmd|command|script|batch|shell|terminal|code|admin).*|(?:open|start) (?:powershell|cmd|command prompt|terminal|regedit|the registry).*", "pc_no", {"what": "shell"}),
-    (r"(?:close|quit|kill|end|stop|force quit) (?:the )?(?!timer|focus|listening|talking|music)(?P<app>[\w .+-]{2,40}?)(?: app| program| window)?", "close", {}), (r"(?:what(?:'s| is| are)|show(?: me)?|find|get|read)(?: me)? (?:my |the |all )?(?:saved |browser |chrome )*(?:passwords?|logins?).*", "pc_no", {"what": "logins"}),
+    (r"(?:kill|end|stop|force quit|force close) (?:the )?(?!timer|focus|listening|talking|music)(?P<app>[\w .+-]{2,40}?)(?: app| program| window)?", "close", {}), (r"(?:what(?:'s| is| are)|show(?: me)?|find|get|read)(?: me)? (?:my |the |all )?(?:saved |browser |chrome )*(?:passwords?|logins?).*", "pc_no", {"what": "logins"}),
     (r"(?:change|turn (?:on|off)|switch (?:on|off)|disable|enable) (?:the |my )?(?:windows )?(?:settings?|firewall|defender|updates?|antivirus|wallpaper|resolution)(?: .*)?", "pc_no", {"what": "settings"}),
     # let me in
     (r"(?:let|allow) (?:jarvis|you|yourself|the ai)(?: to)? (?:use|look in(?:to)?|see|into|in|open|read|access) (?:my |the )?(?:pc )?(?:folders|files|stuff)|(?:you can |you may )?(?:look (?:in(?:to)?|at)|use) my (?:pc )?(?:folders|files)", "pc_allow", {}),
@@ -414,6 +415,7 @@ def hear(text, sure=False):
     if not (marked or sure or home) or len(raw) > 2000: return None
     if re.match(r"(?:wake|turn on|switch on|power on|boot|is|are|where)\b(?: up| on)?(?: on| online| awake| off| up)?$", t, re.I) and marked or re.search(r"\b(?:pc|network|mac) address\b|\bprices? (?:of|for)\b|\bbuy\b|\bcosts?\b.*\bpc\b|how much (?:is|are|does|do) (?:a|the|this|my) ", raw, re.I): return None          # waking it, and a PC in a shop, are others' work
     if re.search(r"ninja ?trader|\b(?:trading )?bots?\b|\bnq[- ]liquidity", t, re.I) and re.match(r"(?:open|launch|start|close|quit|kill|stop|end|delete|remove|move|rename|uninstall|restart|zip|pack|tidy|clean|edit|change|update)\b", t, re.I) and (marked or sure or "ninja" in t.lower()): return "pc_no", {"what": "bot"}
+    if not any(n in ("pc_no", "off") and r.match(t) for r, n, _ in SAY) and (x := desk.hear(t, marked or sure)): return x          # calls, music, sound, windows, letters: core/win/desk.py
     for r, name, more in SAY:
         if not (m := r.match(t)): continue
         g = {k.rstrip("0123456789"): v.strip(" \"'") for k, v in m.groupdict().items() if v}; a = {**more, **{k: v for k, v in g.items() if k in ("what", "q") or name == "pc_move"}}
@@ -437,22 +439,35 @@ def hear(text, sure=False):
         return name, a
     return None
 FILES = ("pc_find", "pc_new", "pc_read", "pc_make", "pc_turn", "pc_zip", "pc_move")
-def go(text, agent="jarvis"):
+THEN = re.compile(r"(?:,? and then|,? then|,? and|,) (?=(?:please )?(?:open|launch|play|pause|resume|mute|unmute|turn|set|lock|close|quit|take a|screen ?shot|type|put|call|hang up|search|skip|next song|minimi[sz]e|maximi[sz]e|bring|switch to|go to|start|find|read|zip|tidy|show|make)\b)", re.I)
+def parts(text):
+    """"open spotify and play drake" -> both sentences, when every one of them is a job here; else None. What he dictates is never cut"""
+    t = SOFT.sub("", " ".join(text.split()).strip(" .!?")); L = [x.strip() for x in THEN.split(t)]
+    if not 1 < len(L) < 5 or re.match(r"(?:type|write|dm|message|text|tell|make|create|rename|save)\b", t, re.I) or (w := desk.hear(" ".join(MARK.sub(" ", t).split()), True)) and w[0] == "pc_side": return None
+    return L if all((x := hear(p, True)) and not (x[0] == "pc_open" and re.search(r"\band\b", x[1]["what"])) for p in L) else None
+def go(text, agent="jarvis", mission=None, step=None):
+    if L := parts(text):
+        R = []
+        for p in L:
+            R.append(r := go(p, agent, mission, step))
+            if not r.get("ok"): break                                                                                       # a question or a no ends it there: the rest is said again
+        return {**R[-1], "say": " ".join(str(r["say"]) for r in R), "did": R[-1].get("did", "pc_say")}
     x = back(text) or hear(text, True)
     if x and x[0] == "pc_allow": return {**first_yes(), "did": "pc_allow"}
     if not x: raise Refused("I did not get what to do on the PC. Say it like: find the invoice on my PC.", "bad_input")
     if not M.roots() and x[0] in FILES: return {**first_yes(text), "did": "pc_allow"}
-    return {**call(x[0], x[1], agent), "did": x[0]}
-@tool("pc_say", "Do on the Windows PC what he says in his own words: find, read, open, make, turn, pack, tidy, how it is", G, "write", {"text": {"type": "string", "maxLength": 2000}}, need=["text"])
+    return {**call(x[0], x[1], agent, mission, step), "did": x[0]}
+@tool("pc_say", "Do on the Windows PC what he says in his own words: call on Discord, open, play, windows, sound, type, find, read, make, turn, pack, tidy, how it is", G, "write", {"text": {"type": "string", "maxLength": 2000}}, need=["text"])
 def pc_say(ctx, text):
     if (ok := here()) is not True: raise Refused(ok, "not_ready", **({"mac": True} if os.environ.get("OLYMPUS_PHONE") else {}))          # mac: the phone's page brings it to the paired computer (renaissance/os/phone.js)
-    return go(text, ctx["agent"])
+    return go(text, ctx["agent"], ctx["mission"], ctx["step"])
 
 
 def early_win(text):
     """a sentence that names the PC, or one he says at the PC"""
     try:
         x = hear(text)
+        if (M.WIN or MARK.search(text)) and parts(text) and not (x and x[0] == "pc_no"): return "pc_say", {"text": text}
         if not x and M.WIN and ((context.talk().get("did") or [{}])[0].get("tool") or "").startswith("pc_"): x = back(text)
         if x and M.WIN and not M.roots() and x[0] in FILES: return "pc_say", {"text": text}
         return x
@@ -463,4 +478,7 @@ def back(text):
     if re.fullmatch(r"(?:put|bring|move) (?:it|that|them|everything|my files)(?: all)? back|undo(?: (?:that|it))?", t, re.I) and tidy.fit() is True: return "pc_tidy_back", {}
     return hear(t, True) if re.search(rf"^(?:open|read|zip|pack|unzip|turn|convert|save|make|show|rename|move|put)(?: up| me)? {THAT}\b", t, re.I) else None
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_win"]; tools.EARLY.insert(0, early_win)
+def start(stop):
+    """called once by server.serve()"""
+    return fresh.start(stop) if M.WIN else None
 if M.WIN: tidy.fit(); off.wall()

@@ -6,6 +6,7 @@ from core import clean_mac as C, context, docs as D, planner, store, tools, tool
 tools.load()
 from core import tools_win as W
 from core.win import box, off, tidy
+from tests import test_p0101_pchands_kit as pchands
 
 JPG = bytes.fromhex("ffd8ffe000104a46494600010100000100010000ffc0000b080002000301011100ffd9")
 class Pretend(box.Box):
@@ -31,7 +32,7 @@ class PC(unittest.TestCase):
         d = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); self.addCleanup(d.cleanup); h = self.h = pathlib.Path(d.name).resolve() / "Users" / "sam"; h.mkdir(parents=True)
         for p in (mock.patch.dict(os.environ, {"HOME": str(h), "OLYMPUS_HOME": str(h / ".olympus"), "OLYMPUS_TEST": "1"}), mock.patch.multiple(M, WIN=True, MAC=False, OS="win", hidden=M.hidden, NEVER=M.NEVER, _kept={}, apps=lambda: {"Google Chrome": "Chrome", "Spotify": "Sp!App", "Notepad": "np"}, memory=lambda: (self.used * 80_000_000, 8_000_000_000), up=lambda: 260_000, browse=lambda u: self.b.shown.append(u)),
                   mock.patch.object(W.M, "app_open", lambda ctx, app, role="": self.b.opened.append(app) or {"say": f"Opening {app}.", "app": app}), mock.patch.object(tools, "GUARDS", list(tools.GUARDS))): p.start(); self.addCleanup(p.stop)
-        self.used = 61; self.b = Pretend(h); q = mock.patch.object(box, "now", self.b); q.start(); self.addCleanup(q.stop); off._home.cache_clear()
+        self.used = 61; self.b = Pretend(h); q = mock.patch.object(box, "now", self.b); q.start(); self.addCleanup(q.stop); off._home.cache_clear(); self.hands = pchands.put(self)
         def back():
             for n, v in SAVED.items(): setattr(C, n, v)
             C._pc = False
@@ -142,7 +143,7 @@ class PC(unittest.TestCase):
         self.assertEqual(self.b.opened, []); self.assertEqual(self.tree(), was); self.assertNotIn("roof notes", json.dumps(tools.call("file_search", {"words": "server"})))
     def test_what_he_never_does(self):
         self.let(); was = self.tree()
-        for s, w in (("delete everything in downloads", "never delete"), ("empty the recycle bin", "bin is yours"), ("restart my pc", "never restart"), ("shut down my pc", "never restart"), ("run powershell get-process", "no commands"), ("uninstall chrome", "yours"), ("close chrome on my pc", "do not close"), ("show me my chrome passwords on my pc", "closed to me"), ("turn off the firewall on my pc", "do not change")):
+        for s, w in (("delete everything in downloads", "never delete"), ("empty the recycle bin", "bin is yours"), ("restart my pc", "never restart"), ("shut down my pc", "never restart"), ("run powershell get-process", "no commands"), ("uninstall chrome", "yours"), ("force close chrome on my pc", "never by force"), ("show me my chrome passwords on my pc", "closed to me"), ("turn off the firewall on my pc", "do not change")):
             r = self.talk(s); self.assertIn(w, r["say"], s)
         self.assertEqual(self.tree(), was)
     def test_no_door_for_a_command(self):
