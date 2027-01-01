@@ -10,7 +10,7 @@ from .mac import hands
 from .tools import Refused, call, tool
 
 M, T, LONG = "Mac and Olympus", {"type": "string", "maxLength": 300}, {"type": "string", "maxLength": 2000}
-glue = lambda s: re.sub(r"[^a-z0-9]", "", str(s or "").lower()) or str(s or "").strip().casefold()          # "D1 FPC 3" = "d1 fpc3"
+glue = lambda s: re.sub(r"[^a-z0-9]", "", str(s or "").lower()) or str(s or "").strip().casefold()          # "M4 QRS 2" = "m4 qrs2"
 one_line = lambda s: " ".join(str(s or "").split())
 quote = lambda s: urllib.parse.quote(s, safe="")
 HIM = re.compile(r"(?:him|her|them|(?:him|her|them) (?:back|again)|back|again|the last (?:one|person)|the same (?:one|person)|last one)", re.I)

@@ -22,7 +22,7 @@ export function first(q, pick) {
   return null;
 }
 
-/** "call D1 FPC3", "open Spotify": one verb, one short thing, a job that is here and wants exactly that -> { name, args } ; anything longer is Claude's to read */
+/** "call M4 QRS2", "open Spotify": one verb, one short thing, a job that is here and wants exactly that -> { name, args } ; anything longer is Claude's to read */
 export function plainJob(q, J) {
   if (!J || typeof J.list !== 'function') return null; const s = String(q || '').trim().replace(/^(?:(?:hey|ok|okay|please|jarvis)[, ]+)+/i, '').replace(/[,.!?]*(?:\s+(?:please|now|jarvis|for me))*[.!?]*$/i, '');
   const m = /^(call|ring|dial|open|launch|play|start|facetime|find|close|focus|lock|mute|unmute|pause|resume|skip|next|previous|screenshot)(?:\s+(?:the |my |up )?(.{1,40}))?$/i.exec(s); if (!m || (m[2] && (m[2].split(/\s+/).length > 4 || /\b(?:and|then|on|in|with|via|from|to|at|about|if|when|because|tomorrow|later)\b/i.test(m[2])))) return null;
