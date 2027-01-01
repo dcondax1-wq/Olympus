@@ -21,6 +21,8 @@ export function create(o = {}) {
   if (here && win && !o.still) { const soon = () => (win.requestIdleCallback ? win.requestIdleCallback(() => load(), { timeout: 1500 }) : win.setTimeout(load, 700)); if (win.document.readyState === 'complete') soon(); else win.addEventListener('load', soon, { once: true });
     if (/^#(?:k=[\w-]{6,40}&)?say=/.test(win.location.hash)) import('../apps60/siri.js').then((m) => m.open({ win, storage: box(win) })).catch(() => {}); }
   const hear = async (text, op) => { if (!here || (op && op.images && op.images.length)) return null; const S = win && win.JARVIS_SMART; if (S && S.refuses && S.refuses(text)) return null; const X = P || (await load()); if (!X) return null; hands(); return X.hear(text, op && op.exact ? { dry: true } : undefined); };
+  /** "google ...", "look up ...": with a key the AI looks it up and answers; without one, or when it is silent, the page opens here */
+  const minds = (t) => { try { const S = win && win.JARVIS_SMART; return !!(S && S.whole && (S.status().smart || {}).active && S.whole(t)); } catch (e) { return false; } };
   // first: before anybody cuts "open Spotify and play Drake" into two jobs or rewords a title. The reader is strict, so everything else goes on as always
-  return { hear, first: (t, op) => (op && op.exact ? null : hear(t, op)), sure: (t) => !!(here && P && P.takes(t)), note(text, r) { if (P) P.note(text, r); }, load };
+  return { hear, first: (t, op) => (op && op.exact ? null : minds(t) ? null : hear(t, op)), sure: (t) => !!(here && P && P.takes(t)), note(text, r) { if (P) P.note(text, r); }, load };
 }

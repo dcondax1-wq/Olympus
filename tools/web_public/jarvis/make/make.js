@@ -9,7 +9,7 @@ import { read, spoken, bare, stepsOf, many, find, title, DO } from './read.js';
 import { check, checkCommand, line, plainWhen, trades, HIS, COLOURS } from './spec.js';
 import { boot } from './boot.js';
 import { dayOf, zoneOf } from './when.js';
-import { townOf } from './towns.js';
+import { townOf, maybeTown } from './towns.js';
 import { wear } from './look.js';
 
 const ASKED = /^(?:what (?:did|have) i order(?:ed)?|(?:what are |show (?:me )?)?my orders|what(?:'s| is) on claude'?s list)(?: (?:from|with) claude| so far)?$/i;
@@ -176,7 +176,7 @@ export function createMake({ OS = {}, ask, W = globalThis, mind: mindAsk, stored
     if (p.need === 'which') { if (ASIDE.test(t) || ALIVE.test(t)) return null; const d = store.doc(), h = find({ ...d, things: d.things.filter((x) => p.ids.includes(x.id)) }, t.replace(/^the /i, ''), null) || (/\b(?:first|second|third)\b/i.test(t) ? { id: p.ids[/first/i.test(t) ? 0 : /second/i.test(t) ? 1 : 2] } : null); if (!h || !h.id) return null; return read(p.text, { ...state(), doc: { ...d, things: d.things.filter((x) => x.id === h.id) } }); }
     if (read(text, state()) || n > 30) return null;
     switch (p.need) {
-      case 'place': { const of = townOf(t); return of ? { op: 'set', id: p.id, set: { of, title: `${of.split(',')[0]} weather` }, say: 'of' } : null; }
+      case 'place': { const of = (p.of && YES.test(t) && p.of) || townOf(t), q = of || other(t.replace(/^(?:i live in|i'?m (?:in|from)|in|it'?s|it is) /i, '')) ? '' : maybeTown(t); return of ? { op: 'set', id: p.id, set: { of, title: `${of.split(',')[0]} weather` }, say: 'of' } : q && { op: 'town', id: p.id, of: q } || null; }
       case 'zone': { const z = zoneOf(t); return z ? { op: 'make', t: { ...t1, title: z.place, ...z } } : null; }
       case 'day': { const k = t1.title && t.toLowerCase().replace(/^(?:my|the) /, '').startsWith(`${t1.title.toLowerCase()} is `) ? t.replace(/^.*? is (?:on )?/i, '') : t.replace(/^(?:it'?s|it is) (?:on )?/i, ''), d = other(k) ? null : dayOf(k); return d && d.day ? { op: 'make', t: { ...t1, title: t1.title || d.name || title(d.label), day: d.day, time: d.time || '' } } : null; }
       case 'options': { const L = many(t); return L.length > 1 && (/^(?:yes|no),? (?:or|and) /i.test(t) || !other(t)) ? { op: 'make', t: { ...t1, options: L } } : null; }
@@ -203,7 +203,7 @@ export function createMake({ OS = {}, ask, W = globalThis, mind: mindAsk, stored
       case 'say': return run(x.c.steps, x.c.when); case 'rest': { const s = rest.steps; rest = null; return run(s); } case 'later': return reply('It stays on the list. Say "what did I order" any time.', { intent: 'make_later' }); case 'start': return start(x); case 'drop': return reply(vary('Left alone.', 'Fine, nothing added.'));
       case 'make': if (x.gold) x.t.colour = ''; return put([x.t, ...(x.more || [])]); case 'ask': pend = { need: x.need, t: x.t, at: Date.now() }; return reply(x.q, { intent: 'make_ask', private: false });
       case 'which': { const L = store.doc().things.filter((t) => x.ids.includes(t.id)).map((t) => t.title); pend = { need: 'which', ids: x.ids, text: x.text, at: Date.now() }; return reply(new Set(L).size > 1 ? `Which one: ${L.slice(0, 4).join(', ').replace(/, ([^,]*)$/, ' or $1')}?` : 'There are two with that name. The first or the second?', { intent: 'make_ask' }); }
-      case 'write': return write(x, op); case 'order': return order(x.wish); case 'set': return set(x); case 'place': return place(x); case 'remove': return remove(x); case 'value': return value(x); case 'item': return item(x); case 'timer': return timer(x); case 'pick': return pick(x);
+      case 'write': return write(x, op); case 'order': return order(x.wish); case 'set': return set(x); case 'town': pend = { need: 'place', id: x.id, of: x.of, at: Date.now() }; return reply(`Is ${x.of} the city?`, { intent: 'make_ask' }); case 'place': return place(x); case 'remove': return remove(x); case 'value': return value(x); case 'item': return item(x); case 'timer': return timer(x); case 'pick': return pick(x);
       case 'run': { const t = store.doc().things.find((y) => y.id === x.id); last = { id: x.id, at: Date.now() }; return t.kind === 'link' ? reply(`${t.title}: one tap and it opens.`, { links: t.links.map((l) => ({ href: l.href, label: l.label })) }) : run(t.steps, t.title); }
       case 'undo': case 'redo': if (x.op === 'undo' && ordered1 && mine && Date.now() - ordered1.at < 3e5) return unorder(); return back(x); case 'list': return list(); case 'look': return look(x); case 'command': return command(x); case 'cmd_show': return commands(x);
       case 'cmd_drop': { const r = store.change(`Dropped "${x.when}"`, (d) => { d.cmds = d.cmds.filter((c) => c.when !== x.when); }); return reply(r.ok ? `Forgotten. "${x.when}" is just words again.` : r.why); } case 'cmd_add': { const c = store.doc().cmds.find((y) => y.when === x.when); return command({ when: x.when, steps: [...c.steps, ...x.steps] }); }
