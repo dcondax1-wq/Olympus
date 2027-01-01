@@ -11,7 +11,7 @@
 //   recall (12-26, recall.js) = what he told JARVIS himself (people, promises, decisions, facts, the daily note): asked first, his notes add to it; works with no Obsidian at all.
 //   status().busy = the notes are being read (done / total). o (tests): { store, storage, kv, fetch, picker, now }
 import { createVault, parseNote, tokens, plainText, ymdOf, safePath, CFG_KEY } from './obsidian.js';
-import { createRecall, recallMatch } from './recall.js?v=2';
+import { createRecall, recallMatch } from './recall.js?v=3';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), str = (v, n) => String(v == null ? '' : v).slice(0, n || 4000);
 const SKIP_DIR = /^(\.|node_modules$)/, MAX_NOTES = 8000, MAX_BYTES = 300000, MAX_DEPTH = 12, SLICE = 12, STALE = 120e3, GH_STALE = 600e3;

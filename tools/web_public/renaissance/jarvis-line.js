@@ -5,7 +5,7 @@
  *   the microphone  while it is open there is a sign with Stop over the field, whatever he looks at, and the core knows it too ("is the microphone on")
  *   focus           a running focus session counts beside the mission, to the end the core saved
  * window.JLINE = { look, keep, back }        Tests: tests/catalog/test_screen.cjs */
-import { hide } from './jarvis-log.js?v=2';
+import { hide } from './jarvis-log.js?v=3';
 const D = document, W = window, $ = (id) => D.getElementById(id), q = $('q'), el = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 let OS = W.OS || null; const got = (e) => { OS = (e && e.detail) || W.OS; }; addEventListener('olympus:os', (e) => { got(e); look(); clock(); }); const relay = () => dispatchEvent(new Event('resize'));
 

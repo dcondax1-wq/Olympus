@@ -1,8 +1,8 @@
 // THE 60-SECOND WEBSITE, the ear and the memory (owner 2026-12-31, lane CLOSER). "build a site for Mike's Barber Shop" -> a whole page with that name, made on this device from page.js, shown by stage.js. No key, no net after the first time.
 //   createSite60({ storage, now, open, files }) -> { hear(text) -> reply | null, list(), current(), html(draft), forget() }
 // It gets NO public address and nothing is sent: the only ways out are his own screen and a file he shares himself. Test: node tests/test_jarvis_site60.mjs
-import { LOOKS } from './looks.js?v=1';
-import { page, lookOf, PAINT } from './page.js?v=1';
+import { LOOKS } from './looks.js?v=2';
+import { page, lookOf, PAINT } from './page.js?v=2';
 
 const KEY = 'jarvis.site60', ON = 45 * 60e3, flat = (s) => String(s == null ? '' : s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 const LEAD = /^(?:(?:ok(?:ay)?|so|hey|jarvis|please|now|and|alright|yo|quick(?:ly)?|can you|could you|would you|will you|i want you to|i need you to|i want|i need|let'?s|go ahead and|just|um+|uh+)[, ]+)*/i;
@@ -45,7 +45,7 @@ export function createSite60(o = {}) {
   /** the other looks, fetched quietly after the first site, so a shop without signal is no problem */
   let warmed = false; function warm() { if (warmed || !globalThis.caches || (navigator.connection || {}).saveData) return; warmed = true; const u = [...new Set(LOOKS.flatMap((L) => [...Object.values(L.img || {}).map((v) => `img/${v}.webp`), ...Object.values(L.fonts).map((f) => `f/${f}.woff2`)]))]; setTimeout(async () => { const C = await caches.open('site60-1').catch(() => null); if (C) for (const x of u) if (!(await C.match(HERE + x))) await C.add(HERE + x).catch(() => {}); }, 6000); }
   async function html(d) { const F = await files(lookOf(d.trade)); return { html: page(d, F), missing: F.missing }; }
-  const open = o.open || (async (d, opt) => { const m = await import('./stage.js?v=1'); warm(); const it = () => load().list.find((x) => x.id === d.id) || d; return m.show(d, { html: () => html(it()), set, hear, tone: () => { const x = it(); x.tone = ((x.tone || 0) + 1) % (lookOf(x.trade).tones || [0]).length; x.paint = ''; keep(x); return x; }, was: () => was(it()), ...opt }); });
+  const open = o.open || (async (d, opt) => { const m = await import('./stage.js?v=2'); warm(); const it = () => load().list.find((x) => x.id === d.id) || d; return m.show(d, { html: () => html(it()), set, hear, tone: () => { const x = it(); x.tone = ((x.tone || 0) + 1) % (lookOf(x.trade).tones || [0]).length; x.paint = ''; keep(x); return x; }, was: () => was(it()), ...opt }); });
 
   async function build(r) {
     const d = { id: id(), at: now(), tone: 0, ...r }; if (!d.svc) delete d.svc; const kept = keep(d); ask = null; await open(d, { fresh: true }); const L = lookOf(d.trade), miss = ['phone', 'address', 'hours', 'town'].filter((k) => !d.facts[k]).map((k) => ({ phone: 'phone', address: 'address', hours: 'hours', town: 'town' }[k]));

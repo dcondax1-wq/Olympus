@@ -3,8 +3,8 @@
  *   part(monitor) -> the picture of a part he tapped           first() -> the one thing that comes first, in his words, or null      why(task) -> why it matters, never a file to start
  * The engine's whole result (window.OS) carries more than the words that reach the page: the last ones are kept for the answer they belong to. Event 'jarvis:tasks' = his list changed.
  * While JARVIS speaks (jarvis:said from more.html, jarvis:words of the live talk) the part he names lights up.       Test: tests/test_jarvis_picture.mjs, tests/test_jarvis_holo.cjs */
-import { apart } from '../jarvis/visuals-apart.js?v=1';
-import { pictureFor, ofScreen, tasksOf, firstOf, nextOf } from '../jarvis/visuals-answer.js?v=1';
+import { apart } from '../jarvis/visuals-apart.js?v=2';
+import { pictureFor, ofScreen, tasksOf, firstOf, nextOf } from '../jarvis/visuals-answer.js?v=2';
 const W = window, HAVE = { items: [], trades: [], leads: [], rows: [] }; let kept = [], run0 = null;
 const same = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 function wrap() {

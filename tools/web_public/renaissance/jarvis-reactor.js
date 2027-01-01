@@ -194,7 +194,7 @@ function mount(cv, opts = {}) {
   function unfold(v) { if (open === !!v) return; open = !!v; try { localStorage.setItem('jarvis.open', open ? '1' : '0'); } catch (_) { /* not kept */ } R.toggleAttribute('data-open', open); aim(); dispatchEvent(new CustomEvent('rx:open', { detail: open })); if (STILL || !on) later(); }
   /* holograms */
   const stage = () => { if (!holo) return; view.dataset.holo = lit() ? '1' : '0'; if (lit()) { const L = stand(), m = jm(); holo.el.style.visibility = m === 'home' || m === 'think' ? 'hidden' : ''; if (m !== 'home' && m !== 'think') holo.place(L, { x: T.x, y: T.y }); } else holo.el.style.visibility = ''; }, bring = (v) => { if (!holo || !v || !holo.can(v)) return false; aim(); holo.el.style.visibility = ''; holo.place(stand(), { x: S.x, y: S.y }); return holo.show(v); };
-  import('./jarvis-holo.js?v=3').then((m) => { if (dead) return; H1 = m; holo = m.mountHolo(view, { still: STILL, into: (v, i, hit) => (window.JPICTURE && window.JPICTURE.into ? window.JPICTURE.into(v, i, hit) : null), onPull: (d) => dispatchEvent(new CustomEvent('rx:pull', { detail: d })), onChange: () => { view.dataset.holo = lit() ? '1' : '0'; if (free && !lit()) free = false; aim(); stage(); dispatchEvent(new Event('rx:holo')); if (STILL || !on) later(); } }); if (front && visual) { bring(visual); aim(); if (STILL || !on) later(); } dispatchEvent(new Event('rx:holo')); }).catch(() => { /* the words stand alone */ });
+  import('./jarvis-holo.js?v=4').then((m) => { if (dead) return; H1 = m; holo = m.mountHolo(view, { still: STILL, into: (v, i, hit) => (window.JPICTURE && window.JPICTURE.into ? window.JPICTURE.into(v, i, hit) : null), onPull: (d) => dispatchEvent(new CustomEvent('rx:pull', { detail: d })), onChange: () => { view.dataset.holo = lit() ? '1' : '0'; if (free && !lit()) free = false; aim(); stage(); dispatchEvent(new Event('rx:holo')); if (STILL || !on) later(); } }); if (front && visual) { bring(visual); aim(); if (STILL || !on) later(); } dispatchEvent(new Event('rx:holo')); }).catch(() => { /* the words stand alone */ });
 
   /* ---------------------------------------------------------------- the page's handle */
   const room = {
@@ -236,7 +236,7 @@ function mount(cv, opts = {}) {
   const tell = () => { if (core && (quiet || (stood && !(pcNow && pcNow.on) && engine() === 'waking up'))) core.setStats(null, wide, !wide && innerHeight <= 760);      /* resting, or he just stood up: the ring says what he is, not what still loads */ else if (core && pcNow) core.setStats({ ...pcNow, word: engine().toUpperCase() }, wide, !wide && innerHeight <= 760); }; for (const k of ['olympus:os', 'olympus:load']) addEventListener(k, () => tell());
   const ready = () => { core.setState(CORE[state]); tell(); if (!STILL && !on && core.hold) core.hold(true); };
   import('./jarvis-reactor-sky.js?v=1').then((m) => { if (dead) return; sky = m.mountScene(view, coreBox); if (sky && !HOLD && Math.min(screen.width, screen.height) < 380) sky.quality(1); if (STILL || !on) later(); }).catch(() => { /* the flat sky stays */ });
-  import('../jarvis/core-visual.js?v=11').then((m) => {
+  import('../jarvis/core-visual.js?v=12').then((m) => {
     if (dead) return; core = m.mountCore(coreBox, { hud: true, design: 'nexus', theme: THEME, effects: STILL ? 'off' : 'ultra', least: 'high', adapt: !HOLD }); ready();      // ?gpu=1 holds the quality (tests, pictures)
   }).catch(() => { if (!dead) coreBox.classList.add('plain'); });
   import('./reactor-stats.js?v=2').then((a) => {

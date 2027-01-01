@@ -235,7 +235,7 @@ function settle(r) { const b = title.getBoundingClientRect(); if (!b.width || !r
 /** into a room with this very record in his hand (carry.js marks it there); the way back brings the same mission, step and scroll */
 const place = () => { if (id && on) keep({ id, on, sel, y: Math.round(scrollY), left: left.querySelector('.mi-plan').scrollTop }); };
 export async function go(room, x) {
-  place(); const rec = { ...(x || {}) }; let hash = ''; if (room === 'planner' && rec.id && OS) { try { await (await import('./os/today.js?v=3')).sync(OS); } catch (e) { /* the list stays as it is */ } const d = rec.due ? new Date(rec.due) : null; if (!d || d > new Date(new Date().setHours(23, 59, 59))) hash = '#tasks'; }
+  place(); const rec = { ...(x || {}) }; let hash = ''; if (room === 'planner' && rec.id && OS) { try { await (await import('./os/today.js?v=4')).sync(OS); } catch (e) { /* the list stays as it is */ } const d = rec.due ? new Date(rec.due) : null; if (!d || d > new Date(new Date().setHours(23, 59, 59))) hash = '#tasks'; }
   if (rec.id && OS) { const f = await OS.get('record/' + rec.id).catch(() => null); if (f && f.pid) rec.id = f.pid; }      // the Planner knows a task by its own id
   try { sessionStorage.setItem('olympus.carry', JSON.stringify({ room, id: String(rec.id || '').replace(/[^\w-]/g, '').slice(0, 40), kind: rec.kind, title: rec.title || rec.name || (cur && cur.title) || '', why: cur && on ? `From the mission "${cur.title}"` : 'From JARVIS', back: 1, hash, at: Date.now() })); } catch (e) { /* the room opens without the mark */ } let desk = null; try { desk = parent !== W && parent.DESK; } catch (e) { /* another site's frame */ } if (desk) desk.open(room); else location.href = room + '.html';
 }

@@ -17,7 +17,7 @@ const clock = (t) => new Date(t * 1000).toLocaleTimeString('en-US', { hour: 'num
 /** the engine's answer -> his reply (docs/JARVIS_FULL.md) */
 const shape = (r, more) => ({ text: String((r && r.say) || 'Done.'), say: String((r && r.say) || 'Done.'), intent: 'mac', src: 'ear', did: (r && (r.did || r.tool)) || '', from: typeof (r && r.from) === 'string' && r.from ? r.from : 'Your Mac', private: true, links: [], visual: (r && r.visual) || undefined, ...more });
 
-export function create({ OS, far = () => import('../../renaissance/os/remote.js?v=1'), now = Date.now, soon = SOON, tell = (d) => dispatchEvent(new CustomEvent('jarvis:notice', { detail: d })) } = {}) {
+export function create({ OS, far = () => import('../../renaissance/os/remote.js?v=2'), now = Date.now, soon = SOON, tell = (d) => dispatchEvent(new CustomEvent('jarvis:notice', { detail: d })) } = {}) {
   if (!OS) return null;
   let held = null, last = null, late = null, moved = -Infinity, n = 0;
   const phone = () => !!OS.phone, word = (text) => shape({ say: text });

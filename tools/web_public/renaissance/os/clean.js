@@ -1,6 +1,6 @@
 /* The clean-up: choose folders, see every move first, say yes to one batch, undo. mount(el, OS). Each move waits for the owner's yes, shown right under its list. */
 import { button, line } from './parts.js?v=1';
-import { box, field, p } from './today.js?v=3';
+import { box, field, p } from './today.js?v=4';
 const mb = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${Math.round(n / 1e6)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`), name = (f) => f.split('/').pop(), dir = (f) => f.split('/').slice(0, -1).join('/'), short = (f) => f.replace(/^\/(Users|home)\/[^/]+/, '~');
 
 export function mount(el, OS) {

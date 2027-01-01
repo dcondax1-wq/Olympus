@@ -1,5 +1,5 @@
 // THE DAY'S BOOKENDS AND THE COACH (12-30): good morning, good night, tomorrow, the week, one push a day, five sentences on the week, and "not now".
-//   import { createDay, dayMatch } from './notice-day.js?v=1';
+//   import { createDay, dayMatch } from './notice-day.js?v=2';
 //   dayMatch(text) -> 'morning' | 'night' | 'tomorrow' | 'week' | 'review' | 'push' | 'noticed' | 'why' | 'later' | 'mute' | 'unmute' | 'earlier' | 'muted' | 'buy' | 'reach' | null      his words only
 //   const Y = createDay({ storage?, now?, get?, world?, notice? });
 //   Y.match(text) -> bool      await Y.answer(text, { offer }) -> { text, say, intent: 'day_*', private, from, links, file?, follow? } | null       offer = recall.js's own yes or no
@@ -8,7 +8,7 @@
 // A change (moving what is open to tomorrow) waits for his own yes. Never a trade, a size, the start script. PRIVATE: his plan, bills and memory stay on this phone.
 // Test: tests/test_n1230_day.mjs. Plain ES2020, no DOM.
 import { safe, sentences, dayName } from './now.js?v=11';
-import { notice, createNotice, KINDS, holiday, fullDay, addDays, between, dow, dayWord, clockOf, usd, and, n1, localDay, WDL, sayOf, mirror, marketDays } from './notice.js?v=1';
+import { notice, createNotice, KINDS, holiday, fullDay, addDays, between, dow, dayWord, clockOf, usd, and, n1, localDay, WDL, sayOf, mirror, marketDays } from './notice.js?v=2';
 
 const arr = (x) => (Array.isArray(x) ? x : []), obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null), okDay = (s) => /^\d{4}-\d\d-\d\d$/.test(String(s || ''));
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s), toMin = (s) => { const m = /^(\d\d):(\d\d)$/.exec(String(s || '')); return m ? +m[1] * 60 + +m[2] : null; }, end = (s) => String(s || '').replace(/\s+/g, ' ').trim().replace(/[.!?,;:]+$/, '');

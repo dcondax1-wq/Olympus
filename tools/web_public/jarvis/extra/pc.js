@@ -7,7 +7,7 @@ const SAVE = /^(?:(?:can|could) you |please )*(?:save|put|keep|write) (?:that|th
 const NAMES = /\b(?:my|the|this) (?:windows )?pc\b|\bwindows (?:pc|computer)\b/i, KEEP = 10 * 60e3, ASKED = 2 * 60e3;
 export function create({ OS, remote, now = () => Date.now() } = {}) {
   let open = null, mine = 0, last = '';
-  const far = remote || (() => import('../../renaissance/os/remote.js?v=1')), bare = (t) => String(t || '').trim().replace(/[\s.!?]+$/, '');
+  const far = remote || (() => import('../../renaissance/os/remote.js?v=2')), bare = (t) => String(t || '').trim().replace(/[\s.!?]+$/, '');
   const out = (r) => { const say = String(r.say || 'Done.').trim(); return { text: r.detail ? `${say}\n${r.detail}` : say, say, intent: `pc_${String(r.did || 'job').replace(/^pc_/, '')}`, src: 'core', from: r.from || 'Your PC', links: [], private: true, did: r.did || '', ...see(r) }; };
   /** the picture in light: the files it found or made, or how full the memory is (docs/os/brief/night-0101/SHAPES.md) */
   const see = (r) => { const f = (r.items || []).filter((i) => i && i.path).slice(0, 8).map((i) => ({ name: String(i.title || i.name || '').slice(0, 30), type: (/\.(\w{1,5})$/.exec(i.title || i.name || '') || [])[1], where: i.folder || '' })).filter((i) => i.name), m = r.facts && r.facts.used;

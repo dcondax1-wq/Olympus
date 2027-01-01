@@ -1,6 +1,6 @@
 // WHAT JARVIS NOTICES (12-30): reads what is already here (the published files, his Planner, his bills, what he told JARVIS, the clock) and finds at most three
 // things worth saying now. Most days and most hours it finds nothing, and then it says nothing.
-//   import { notice, createNotice } from './notice.js?v=1';
+//   import { notice, createNotice } from './notice.js?v=2';
 //   notice(D, S)  -> [{ id, kind, text, why, do, ask, level, usd, hours, sig, private }]      pure: the same data and the same clock give the same answer. 3 at most, best first
 //        text one plain sentence   why the number behind it, and where it is from   do the one thing to do ('' = nothing)   ask his question to hear more
 //        level 'must' (it costs money today or tomorrow) | 'soon' | 'tip' | 'good'            hours time left (null = no clock on it)

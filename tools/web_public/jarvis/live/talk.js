@@ -1,13 +1,13 @@
 /* THE WHOLE TALK in a browser: live.js (the line) + sound.js (ears, mouth, eyes) + ask.js (what it may reach) + who.js (who he is). The page (renaissance/jarvis-talk.js) draws it.
  *   createTalk(U) -> { start({ goon }), stop(), mute(on), press(on), camera(), turnCamera(), type(text), yes(), no(), finish(), taste(voice), probe(key), prefs(x), state, on, mode, muted, video, waiting }
  *   U = { key(), on(type, detail), show(r, q), open(href, label), read(text) -> Promise, pages(), card(text) -> what his "keep" or "drop" did, or '' }.  Events: everything of live.js, plus 'level' { in, out }, 'camera' { on, watching, paper }, 'card' { text, kind } | null, 'doing' { text }, 'allow' { on }, 'hum', 'job' { mode, title, sub }, 'notes' { on, lines, sorting }, 'ramble' { title, note, tasks, drafts, words }, 'score' {...}, 'turn' { q, a }, 'bad' { text } */
-import * as Live from './live.js?v=2';
+import * as Live from './live.js?v=3';
 import { voiceCommand } from '../voice-mode.js';
 import { tune } from '../say.js';
-import { createHands } from './ask.js?v=2';
-import { createSound, createCamera } from './sound.js?v=2';
+import { createHands } from './ask.js?v=3';
+import { createSound, createCamera } from './sound.js?v=3';
 import { sort, fit, told, wants, ends, keeper } from '../ramble.js?v=1';
-import { VOICES, LINE, LANG, LANGS, wordsFor, opening, langsIn } from './who.js?v=2';
+import { VOICES, LINE, LANG, LANGS, wordsFor, opening, langsIn } from './who.js?v=3';
 export { VOICES, LINE };
 const KEY = 'jarvis.live', REST = 'jarvis.live.rest', SAID = 'jarvis.live.said', LAST = 'jarvis.live.last', FRESH = 12 * 60e3, quiet = (f, d) => { try { return f(); } catch (e) { return d; } }, bare = Live.bare;
 const readLS = (k) => quiet(() => JSON.parse(localStorage.getItem(k) || '{}'), {}) || {}, keepLS = (k, v) => quiet(() => localStorage.setItem(k, JSON.stringify(v)));
@@ -20,7 +20,7 @@ const T_ASK = 45000, T_HUM = 4000;
 export function createTalk(U) {
   const K = keeper(); let soft = false, sorting = null, P = prefs(), M = {}, job = null, notes = null, lastPrivate = '', privOf = null, reading = false, holding = false, lastSaid = '', leave = 0, endedAt = -1e9, hiddenAt = 0, prac = null, byeT = 0;
   const emit = (t, d) => quiet(() => U.on(t, d));
-  const mods = Promise.all([['safety', '../safety.js'], ['brain', '../brain.js'], ['act', '../act.js'], ['chain', '../chain.js?v=40'], ['now', '../now.js'], ['eyes', '../eyes.js']].map(([k, u]) => import(u).then((m) => { M[k] = m; }, () => {})));          // a rule file that does not load = everything is private (ask.js)
+  const mods = Promise.all([['safety', '../safety.js'], ['brain', '../brain.js'], ['act', '../act.js'], ['chain', '../chain.js?v=41'], ['now', '../now.js'], ['eyes', '../eyes.js']].map(([k, u]) => import(u).then((m) => { M[k] = m; }, () => {})));          // a rule file that does not load = everything is private (ask.js)
   const sound = createSound({ onpcm: (pcm, rms) => { emit('level', { in: Math.min(1, rms * 7), out: 0 }); if (!reading) L.audio(pcm, rms); }, onout: (v) => emit('level', { in: 0, out: Math.min(1, v * 3.2) }), ondrained: () => { L.drained(); if (leave && !L.busy) stop('bye'); }, onlost: (why) => { if (why === 'mic' || why === 'call') L.stop(why); else if (why === 'still') emit('bad', { text: 'The microphone is open, but nothing comes through: another app has it.' }); else emit('bad', { text: 'The phone took the sound away: tap and I go on.', resume: true }); } });
   const cam = createCamera({ onsee: (on, watching) => emit('camera', { on, watching, paper: false }), onframe: (b64) => L.frame(b64), onpaper: (paper) => emit('camera', { on: true, watching: true, paper }) });
   const D = {

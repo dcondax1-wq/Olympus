@@ -5,7 +5,7 @@
  *   Listen, Copy under every answer
  * Everything stays on this phone; a private answer is never kept (more.html show()). Text goes in with textContent only.
  * window.JTALKS = { add(x), recent(), open(), shut(), at(id), idOf(question), picks(list) }. Tests: tests/test_w26_j-room.mjs (logic), tests/test_w26_j-room_page.cjs (the page). */
-import { createLog, timeOf, match } from './jarvis-log.js?v=2';
+import { createLog, timeOf, match } from './jarvis-log.js?v=3';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), box = $('ans'), field = $('q');
 const el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; };
@@ -83,4 +83,4 @@ addEventListener('jarvis:ask', () => { said = ''; field.blur(); picks(); }); add
 window.JTALKS = { add: (x) => { const r = log.add(x); setTimeout(thread, 0); return r; }, recent: () => log.list().filter((x) => Date.now() - x.t < 3 * 36e5).map((x) => x.q), open, shut, at: (id) => log.list().find((x) => x.i === id) || null, idOf: (q) => { const x = log.list()[0]; return x && x.q === String(q).trim() ? x.i : null; }, picks: (l) => { base = l || []; if (D.activeElement === field) picks(); } };
 if (window.JPAGE && window.JPAGE.early) window.JPAGE.early().forEach((x) => log.add(x));
 thread();
-import('./jarvis-notice.js?v=1').catch(() => { /* the page's own line stays */ });      // 12-30: he speaks first (../jarvis/notice.js)
+import('./jarvis-notice.js?v=2').catch(() => { /* the page's own line stays */ });      // 12-30: he speaks first (../jarvis/notice.js)

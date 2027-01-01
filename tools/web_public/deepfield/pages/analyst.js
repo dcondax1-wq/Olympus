@@ -4,7 +4,7 @@ import research from '../core/research.js';
 import * as A from '../core/analyst.js?v=1';
 import { keepCsv } from '../core/import.js?v=1';
 import { open } from '../core/mem.js?v=1';
-import { aiSpec, hasAi } from '../core/ai.js?v=10';
+import { aiSpec, hasAi } from '../core/ai.js?v=11';
 
 const KIND = { fact: 'Fact', estimate: 'Estimate', idea: 'Idea', unknown: 'Not known' };
 let ui, h, fill, C = null, T = null, els = {}, busy = false, turn = 0;

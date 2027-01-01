@@ -47,7 +47,7 @@ export function createStage(el, cfg) {
   };
   async function raise() {
     if (room || wait || !can()) return;
-    wait = true; const m = await import(new URL('./core-visual.js?v=11', import.meta.url).href).catch(() => null); wait = null;
+    wait = true; const m = await import(new URL('./core-visual.js?v=12', import.meta.url).href).catch(() => null); wait = null;
     if (!opened || !m || room) return;
     try {
       cv = mk('div', 'lv'); room$.append(cv);

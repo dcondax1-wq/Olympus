@@ -1,6 +1,6 @@
 // JARVIS remembers (12-26): what he told JARVIS, asked back in his own words. People, promises, decisions, facts, "what did I say about X", the daily note.
 // One ES module, no DOM, no network, no new storage of its own words: it reads what is already on this phone.
-//   import { createRecall } from './recall.js?v=2';
+//   import { createRecall } from './recall.js?v=3';
 //   const R = createRecall({ storage?, now?, save? });      save({ title, text }) -> Promise<{ ok, path, uri, error }>  (vault-link.js: the daily note into his Obsidian)
 //   R.match(text) -> bool            is this one for the memory? Call it for EVERY message: another question lets a waiting "yes or no" go
 //   await R.answer(text) -> { text, say, intent: 'm_*', private: true, from, links, pending? } | null        null = not here, the other parts answer
@@ -15,7 +15,7 @@
 
 import { createMemStore, MEM_KEY, understand, dayOf, dayPlus, okDay, dueIn, noDay, keywords, isName, hasSecret } from './memstore.js';
 import { norm, tokens } from './router.js';
-import { createDay } from './notice-day.js?v=1';
+import { createDay } from './notice-day.js?v=2';
 import { learn, keyOf, isTell, homeOf } from './learn.js?v=1';
 import { createThread } from './thread-day.js?v=1';
 

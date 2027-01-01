@@ -1,7 +1,7 @@
 // THE 60-SECOND WEBSITE, the page itself (owner 2026-12-31, lane CLOSER). page(draft, files) -> one complete HTML file as text: its own look by trade (looks-*.js), its pictures and letters inside it, no outside address.
 //   draft = { id, name, trade, town, tone, facts: { phone, address, hours, town, p0.. }, svc: ['Beard trim', ..] }      files = { fonts: { 'anton': 'data:..' }, img: { 'chair': 'data:..' } }
 // Honest by construction: what nobody told us is a dashed blank (B below) that the shop owner can tap and fill; the first line and the foot say it is a draft. No review, rating, licence, award, year or number is ever written here.
-import { LOOKS } from './looks.js?v=1';
+import { LOOKS } from './looks.js?v=2';
 
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const lookOf = (id) => LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === 'shop');

@@ -6,7 +6,7 @@
 // The rule: a line is only changed when the thing it points at was really said or shown in this talk. Otherwise null, and everybody else answers as before.
 // It never trades, pays or sends, and it never makes an order out of a "yes" or an "it": a line about his trading world is left alone. Nothing leaves the page, nothing is kept after the talk.
 // Test: node tests/test_n0101_reader_gist.mjs
-import { low, core, DESK } from './ear.js?v=2';
+import { low, core, DESK } from './ear.js?v=3';
 import { english } from './spanish.js?v=1';
 import { PRICES } from './drafts.js?v=1';
 
@@ -61,7 +61,7 @@ const FAIL = /^(?:no_answer|ai_down|assistant_offline|unknown|empty|search|missi
 export function createGist(o = {}) {
   const now = o.now || Date.now, W = globalThis.window || {}, smart = () => !!(o.smart && o.smart()), run = o.run || ((t, a) => (W.OS ? W.OS.run(t, a) : Promise.resolve(null))), box = () => { if (o.storage) return o.storage; try { return globalThis.localStorage; } catch (e) { return null; } };
   // one join at a time and never two at once: a second one that read the old list would put the old day back
-  let joins = Promise.resolve(), soon = 0; const sync = o.sync || (() => { if (!W.OS) return; clearTimeout(soon); soon = setTimeout(() => { joins = joins.then(() => import('../renaissance/os/today.js?v=3')).then((m) => m.sync(W.OS)).then((r) => { if (r && r.ok && (r.change.length || r.remove.length)) dispatchEvent(new Event('olympus:list')); }).catch(() => {}); }, 700); });
+  let joins = Promise.resolve(), soon = 0; const sync = o.sync || (() => { if (!W.OS) return; clearTimeout(soon); soon = setTimeout(() => { joins = joins.then(() => import('../renaissance/os/today.js?v=4')).then((m) => m.sync(W.OS)).then((r) => { if (r && r.ok && (r.change.length || r.remove.length)) dispatchEvent(new Event('olympus:list')); }).catch(() => {}); }, 700); });
   let joke = -99, income = 0, gift = -99, tip = null, peeked = '', spentL = null, place = null, lead = null, pitch = '', routine = null, out = null, held = null, alarms = [], turn = 0, log = [], things = [], items = [], itemsKind = '', made = [], who = '', facts = {}, event = null, ask = null, bills = [], spends = 0, lastQ = '', busy = false, at = 0, resolved = '', told = 0, fact = null, shown = 0, whole = '', sale = -99, lastN = null, zone = null, days = [], limit = null, play = 0, wx = -99, callP = -99, site = null, shop = null, msg = null, clockAt = -99, mail = -99, debt = null, appt = null, goal = null, fit = null;
   const R = (text, intent, x) => ({ text, say: text.split('\n')[0], intent: 'g_' + (intent || 'say'), src: 'ear', from: 'This phone', links: [], private: true, ...(x || {}) }), to = (s) => ({ to: s, how: 'sure', wish: 'taught', p: 1 }), jobs = (L) => (L.length === 1 ? to(L[0]) : { jobs: L.map((s) => ({ say: s, to: s, how: 'sure', wish: 'taught' })) });
   const top = (...k) => { for (let i = things.length; i--;) if ((!k.length || k.includes(things[i].kind)) && turn - things[i].at <= 9) return things[i]; return null; }, newest = () => top();
