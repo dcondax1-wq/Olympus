@@ -2,7 +2,7 @@
      flock -w 900 /tmp/olympus_browser.lock node tests/jarvis_anywhere_point.cjs [one | walk]
    one  : the MFFU page on a phone: marks, the right account and verdict, the file it comes from, never on the number, compare, ask, hold, Done; Personal keeps nothing
    walk : every page he can open, phone and computer: three numbers each, the card stands beside the number and on the screen, no errors, the page is left as it was */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), part = process.argv[2] || 'one';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 let bad = 0; const check = (n, ok, got) => { console.log((ok ? '[PASS] ' : '[FAIL] ') + n + (ok ? '' : '   got: ' + JSON.stringify(got || '').slice(0, 1500))); if (!ok) bad++; };

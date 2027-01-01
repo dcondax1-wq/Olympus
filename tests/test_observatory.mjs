@@ -36,7 +36,7 @@ if (fs.existsSync(real)) {
 }
 
 // ---- the page
-const req = createRequire(import.meta.url); let chromium; try { ({ chromium } = req('playwright')); } catch (e) { try { ({ chromium } = req('/opt/node22/lib/node_modules/playwright')); } catch (x) { console.log('no playwright: page part skipped'); } }
+const req = createRequire(import.meta.url); let chromium; try { ({ chromium } = req('./_still.cjs')); } catch (e) { try { ({ chromium } = req('/opt/node22/lib/node_modules/playwright')); } catch (x) { console.log('no playwright: page part skipped'); } }
 if (chromium) {
   const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
   const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURIComponent(q.url.split('?')[0])), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(e ? '' : d); })); await new Promise((r) => srv.listen(0, r));
