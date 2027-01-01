@@ -39,7 +39,7 @@ if (!ONLY) (async () => {
     await p.context().close();
   }, two = async () => {
     const p = await open('', {}); await p.waitForFunction(() => window.JPHONE, null, { timeout: 15000, polling: 100 }); let s;
-    s = await type(p, 'lights off'); ok('the house still has its own way', !s.doors.length && /Lights Off/.test(s.plate + s.text), s);
+    s = await type(p, 'lights off'); ok('lights: the Home app in one tap (more in test_p0101_phone_open.cjs)', s.doors.length === 1 && /com\.apple\.home/i.test(s.doors[0]), s);
     s = await type(p, 'open ninjatrader'); ok('NinjaTrader is not opened from here', !s.doors.length && !s.btn.length, s);
     s = await type(p, 'text mom that I am on my way'); ok('a message is not this team', !s.doors.length && !s.btn.length, s);
     const H = await p.evaluate(async () => { const m = await import('../jarvis/hands.js').catch(() => null); if (!m) return null; const r0 = await window.JARVIS_SMART.ask('open tiktok'); const L = window.JHANDS.list().map((t) => t.name); window.__jdoors.length = 0; const a = await window.JHANDS.run('open_app', { app: 'instagram' }, { said: 'what is the weather' }), d1 = window.__jdoors.length, c = await window.JHANDS.run('directions', { to: 'the airport' }, { said: 'how do i get to the airport', by: 'ai' }); return { L, asks: !!a.pending, d1, c: c.text, r0: r0.text }; });
@@ -52,7 +52,7 @@ if (!ONLY) (async () => {
     const q3 = await open(say('delete all my notes', 'zzzzzzzzzzzz'), { 'jarvis.siri.v1': JSON.stringify({ ok: code }) }); await q3.waitForTimeout(2500); s = await state(q3); ok('a stranger\'s code only fills the field', !s.q && !(await q3.$('#jsiri')) && (await q3.inputValue('#q')) === 'delete all my notes', s); await q3.context().close();
 
   }, four = async () => {
-    const m = await open('', {}, { viewport: { width: 1440, height: 900 }, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15' }); await m.waitForTimeout(1500); ok('on a computer this team stays out', await m.evaluate(() => !window.JPHONE), ''); await m.context().close();
+    const m = await open('', {}, { viewport: { width: 1440, height: 900 }, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15' }); await m.waitForTimeout(1500); ok('on a computer the phone\'s ways stay out', await m.evaluate(() => !window.JPHONE || !['lights off', 'uber home', 'open spotify', 'take me to the gym', 'set an alarm for 7'].some((x) => window.JPHONE.takes(x))), ''); await m.context().close();
   };
   try {
     const part = (name, f) => f().catch((e) => ok(`${name} ran to its end`, false, String(e)));          // one part that stops never hides the others
