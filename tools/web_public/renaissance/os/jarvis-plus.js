@@ -186,7 +186,7 @@ export function mount(room, OS) {
   };
   // WITH A KEY THE MIND GOES FIRST (jarvis/front.js, 2027-01-01): his commands and his own things stay with the ears, everything else is the AI's; without a key, or when no AI answers, the ears are asked and then the model on this device
   const tidyUrl = (t) => String(t || '').toLowerCase().replace(/[\u2019']/g, '').replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const front = import('../../jarvis/front.js').then((m) => m.createFront({ J, nobody: (r) => nobody(r), refuses: (t) => !!(J.refuses && J.refuses(t)), onhand: (t) => ONHAND.test(tidyUrl(t)), waits: () => !!held || !!rest || !!(J.waits && J.waits()), local: () => window.JLOCAL || null,
+  const front = import('../../jarvis/front.js').then((m) => m.createFront({ J, nobody: (r) => nobody(r), refuses: (t) => !!(J.refuses && J.refuses(t)), onhand: (t) => ONHAND.test(tidyUrl(t)) || !!(window.JMAKE && window.JMAKE.sure && window.JMAKE.sure(t)), waits: () => !!held || !!rest || !!(J.waits && J.waits()), local: () => window.JLOCAL || null,
     old: async (t, op) => { if (!(op && op.noai)) return ears(t, op); noAi++; try { return await ears(t, op); } finally { noAi--; } } })).catch(() => null);
   const keyUp = import('../../jarvis/key-setup.js').then((m) => m.createKeySetup({ J })).catch(() => null); J.setupKey = (o) => keyUp.then((K) => !!(K && K.open(o)));          // "set up smart mode": open the page, paste, it tests itself and says hello
   keyUp.then((K) => K && K.borrow()).then((b) => { if (b && window.JPAGE && window.JPAGE.card) window.JPAGE.card('Your AI key', b.text, 'Your videos page', [], true); }).catch(() => {});

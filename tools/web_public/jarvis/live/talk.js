@@ -20,7 +20,7 @@ const T_ASK = 45000, T_HUM = 4000;
 export function createTalk(U) {
   const K = keeper(); let soft = false, sorting = null, P = prefs(), M = {}, job = null, notes = null, lastPrivate = '', privOf = null, reading = false, holding = false, lastSaid = '', leave = 0, endedAt = -1e9, hiddenAt = 0, prac = null, byeT = 0;
   const emit = (t, d) => quiet(() => U.on(t, d));
-  const mods = Promise.all([['safety', '../safety.js'], ['brain', '../brain.js'], ['act', '../act.js'], ['chain', '../chain.js?v=41'], ['now', '../now.js'], ['eyes', '../eyes.js']].map(([k, u]) => import(u).then((m) => { M[k] = m; }, () => {})));          // a rule file that does not load = everything is private (ask.js)
+  const mods = Promise.all([['safety', '../safety.js'], ['brain', '../brain.js'], ['act', '../act.js'], ['chain', '../chain.js?v=41'], ['now', '../now.js'], ['eyes', '../eyes.js'], ['plain', '../plain.js?v=4']].map(([k, u]) => import(u).then((m) => { M[k] = m; }, () => {})));          // a rule file that does not load = everything is private (ask.js)
   const sound = createSound({ onpcm: (pcm, rms) => { emit('level', { in: Math.min(1, rms * 7), out: 0 }); if (!reading) { L.audio(pcm, rms); return; } if (over) { pre.push([pcm, rms]); while (pre.length > 25) pre.shift(); if (over.feed(rms, pcm.length / 16, true) === 'start') cutRead(); } }, onout: (v) => emit('level', { in: 0, out: Math.min(1, v * 3.2) }), ondrained: () => { L.drained(); if (leave && !L.busy) stop('bye'); }, onlost: (why) => { if (why === 'mic' || why === 'call') L.stop(why); else if (why === 'still') emit('bad', { text: 'The microphone is open, but nothing comes through: another app has it.' }); else emit('bad', { text: 'The phone took the sound away: tap and I go on.', resume: true }); } });
   const cam = createCamera({ onsee: (on, watching) => emit('camera', { on, watching, paper: false }), onframe: (b64) => L.frame(b64), onpaper: (paper) => emit('camera', { on: true, watching: true, paper }) });
   const D = {
@@ -143,7 +143,14 @@ export function createTalk(U) {
   }
 
   let earsUp = true;
+  /** somebody is in danger: the 911 / 988 buttons stand on the screen at once, whatever the talk is doing, and in a talk JARVIS says it too (GUARD, 2027-01-01: the live voice had no such rule) */
+  function danger(d) {
+    const t = d.before && d.text.startsWith(d.before) ? d.text.slice(d.before.length) : d.text, A = quiet(() => M.plain.dark(t) || M.plain.urgent(t) || M.plain.dark(d.text) || M.plain.urgent(d.text), null); if (!A) return;
+    quiet(() => U.show({ title: A.sources.some((x) => /988/.test(x.url)) ? 'Call 988' : 'Call 911', text: A.say, say: A.say, from: A.from, links: A.sources.map((x) => ({ href: x.url, label: x.title })), mine: true }, d.text));
+    if (L.mode === 'talk' && !notes) L.note(`This is an emergency. Say this now, calmly, and nothing else, no joke and no tool: "${A.say}"`, true);
+  }
   function heard(type, d) {
+    if (type === 'said' && !d.echo) danger(d);
     if (type === 'state' && !earsUp && /^(listening|hearing)$/.test(d.state)) d = { state: 'opening' };          // the line stands before the microphone does: he is only told "Listening" when it is true
     if (type === 'said') { const t = bare(d.before && d.text.startsWith(d.before) ? d.text.slice(d.before.length) : d.text); lastSaid = d.text;
       if (notes) { if (ends(t)) { closeNotes(); return; } if (!d.echo) { const l = (d.before && d.text.startsWith(d.before) ? d.text.slice(d.before.length) : d.text).trim(); if (l) notes.lines.push(l); K.keep(notes.lines); emit('notes', { on: true, lines: notes.lines.slice() }); } return; }
