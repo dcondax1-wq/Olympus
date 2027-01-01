@@ -145,10 +145,13 @@ def away(steps, text):
     if x := next((s["tool"] for s in steps if AWAY.search(s["tool"])), None) if not SAID.search(text) else None: raise Refused(f"{x} takes something away and he did not say so.", "plan")
 OWN = {"remember", "forget", "told_you", "told_day", "told_list", "fact_moved"}                # a line he told, and every answer made of one: never a part of what an AI reads
 BAD = {"why": ""}                                                     # why the last plan of the AI could not be used
+POINTS = re.compile(r"\b(?:it|its|that|this|these|those|them|they|he|she|him|her|his|one|ones|first|second|third|fourth|last|latest|other|both|same|again|also|too|instead|back|undo|there|all|everything|rest)\b", re.I)
 def think(text, extra=""):
     """his sentence -> a checked plan {"do", "title", "steps", "look", "later"} | {"do": "ask"|"talk"}; None = no AI, or nothing usable came back. Two tries at most"""
     if SECRET.search(text) and not store.meta("brain.private") or re.match(r"(?:please )?remember (?!to\b)", text, re.I) and (tools.match(text) or ("",))[0] in OWN: return None                    # a line for his memory is kept here as he said it, no AI reads it first
-    M = Mask(); C = [c for c in store.find("chat", limit=6) if time.time() - c["made"] < 1800 and c.get("did") not in OWN and not SECRET.search(c["text"] + c["say"])][:2][::-1]; p = context.project(); L = shortlist(text); t = context.talk(); seen = [x for x in t["things"] if x["kind"] != "memory"]
+    if re.match(r"what do you know about\b", text, re.I): return None                    # his own records answer that, or nobody
+    ref = bool(extra or POINTS.search(text))                    # what is on his screen and what he said before go along only when his sentence points at it (12-31: a task and what he spent rode along with "who is the president")
+    M = Mask(); C = [c for c in (store.find("chat", limit=6) if ref else []) if time.time() - c["made"] < 1800 and c.get("did") not in OWN and not SECRET.search(c["text"] + c["say"])][:2][::-1]; p = context.project(); L = shortlist(text); t = context.talk(); seen = [x for x in t["things"] if x["kind"] != "memory"] if ref else []
     now = "\n".join([f"Now: {store.nice(dt.datetime.now(), '%A %b %d %Y, %I:%M %p')}{', ' + context.zone()[0] if context.zone()[0] else ''}.", *([f"Project he is in: {p['title']}"] if p else []), *([f"On his screen: " + "; ".join(f"{i}. {x['title']} ({x['kind']}, {x.get('id') or 'file'})" for i, x in enumerate(seen[:8], 1))] if seen else []), *[f"He said: {c['text'][:200]} / you did: {c['say'][:200]}" for c in C]])
     prompt = M.hide(f"Tools:\n" + "\n".join(map(card, L)) + f"\n\n<data>\n{now}\n</data>\n{extra}\nHis request: {text}"); why = ""
     for _ in range(2):
