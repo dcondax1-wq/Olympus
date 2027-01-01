@@ -1,3 +1,5 @@
+diff --git a/tools/web_public/jarvis/hands.js b/tools/web_public/jarvis/hands.js
+index da4048681..31d717a33 100644
 --- a/tools/web_public/jarvis/hands.js
 +++ b/tools/web_public/jarvis/hands.js
 @@ -23,17 +23,27 @@
@@ -9,7 +11,7 @@
 +import { orderAsk, orderIn } from './safety.js';
  const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), str = (x, n) => (x == null ? '' : String(x)).replace(/[\u0000-\u0008\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n || 400);
 -const FREE = /^(message|text|body|note|words|title|query|what|idea|content|reason|subject|details?)$/, TWO_MIN = 120000;
-+const FREE = /^(message|text|body|note|words|title|query|what|idea|content|reason|subject|details?)$/, TWO_MIN = 120000, WHO = /^(?:who|whom|person|name|to|contact|friend)$/;
++const FREE = /^(message|text|body|note|words|title|what|idea|content|reason|subject|details?)$/, TWO_MIN = 120000, WHO = /^(?:who|whom|person|name|to|contact|friend)$/;
  const STOP = new Set('a an the to of in on at for with and or it its is are be do does did my your his her our this that what when where who how me you i we he she they them him can could would will please jarvis hey ok okay so just some any one thing from by as up out if not no yes now then than'.split(' '));
  /** the words of a sentence, small and without endings, for matching only */
  const stem = (w) => w.replace(/(?:ing|ers?|ed|es|s)$/, (m, i) => (i >= 3 ? '' : m)), wordsOf = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').split(/[^a-z0-9]+/).filter(Boolean), keys = (t) => wordsOf(t).filter((w) => !STOP.has(w)).map(stem);
@@ -26,13 +28,14 @@
 +}
  
  export function createHands(o = {}) {
-   const T = new Map(), now = o.now || (() => Date.now()); let held = null;
+-  const T = new Map(), now = o.now || (() => Date.now()); let held = null;
 -  const refuses = (t) => { if (!t) return false; if (ORDER.test(t)) return true; try { const J = o.refuses || (globalThis.JARVIS_SMART && globalThis.JARVIS_SMART.refuses); return !!(J && J(t)); } catch (_) { return false; } };
++  const T = new Map(), once = new Map(), now = o.now || (() => Date.now()); let held = null;
 +  const refuses = (t) => { if (!t) return false; if (orderAsk(t)) return true; try { const J = o.refuses || (globalThis.JARVIS_SMART && globalThis.JARVIS_SMART.refuses); return !!(J && J(t)); } catch (_) { return false; } };
    const tell = (state, t, extra) => { try { if (typeof dispatchEvent === 'function' && typeof CustomEvent === 'function') dispatchEvent(new CustomEvent('jarvis:hands', { detail: { state, name: t.name, step: t.step || '', ...(extra || {}) } })); } catch (_) { /* no page */ } };
    const ready = (t) => { try { return t.ready ? !!t.ready() : true; } catch (_) { return false; } };
    const kindOf = (d) => (/^(?:optional[:,]? *)?number\b/i.test(d) ? 'number' : /^(?:optional[:,]? *)?yes or no\b/i.test(d) ? 'boolean' : 'string'), optional = (d) => /^optional\b/i.test(d);
-@@ -60,18 +70,19 @@
+@@ -60,18 +70,19 @@ export function createHands(o = {}) {
      const a = {}, src = isObj(a0) ? a0 : {};
      for (const k of Object.keys(t.args)) {
        const d = str(t.args[k]), kind = kindOf(d); let v = src[k]; if (v == null || v === '') { if (!optional(d)) return [null, `Tell me ${d.replace(/^(?:number|yes or no): */i, '') || k}.`]; continue; }
@@ -57,19 +60,35 @@
    }
    const line = (t, a) => { try { const w = t.will ? str(t.will(a), 900) : ''; if (w) return w; } catch (_) { /* made from the fields */ } const n = t.name.replace(/_/g, ' '), v = Object.keys(a).map((k) => `${k}: ${str(a[k], 300)}`).join(', '); return n.charAt(0).toUpperCase() + n.slice(1) + (v ? ` (${v})` : ''); };
  
-@@ -92,12 +103,13 @@
+@@ -92,13 +103,18 @@ export function createHands(o = {}) {
    async function run(name, args, op) {
      const env = isObj(op) ? op : {}, t = T.get(String(name || '')), said = str(env.said, 2000), no = (text, more) => ({ ok: false, text, say: text, links: [], visual: null, private: false, tool: String(name || ''), ...(more || {}) });
      if (!t) return no('I have no such tool here.', { why: 'unknown' });
 -    if (!t.reads && (refuses(said) || refuses(`${t.name.replace(/_/g, ' ')} ${Object.values(isObj(args) ? args : {}).filter((v) => typeof v === 'string').join(' ')}`))) return no('Trades, sizes and arming are never done here. Ask Claude for the next click.', { why: 'refused' });
-+    if (!t.reads && (refuses(said) || Object.values(isObj(args) ? args : {}).some((v) => v != null && orderIn(typeof v === 'string' ? v : JSON.stringify(v))))) return no('Trades, sizes and arming are never done here. Ask Claude for the next click.', { why: 'refused' });
++    if (env.signal && env.signal.aborted) return no('Stopped.', { why: 'stopped' });                                   // he pressed Stop: nothing starts after it
++    if (!t.reads && (refuses(said) || (/\b(?:it|that|this|so|them|again|yes)\b/i.test(said) && orderIn(str(env.before, 2000).split(/\n/).filter(Boolean).pop())) || Object.values(isObj(args) ? args : {}).some((v) => v != null && orderIn(typeof v === 'string' ? v : JSON.stringify(v))))) return no('Trades, sizes and arming are never done here. Ask Claude for the next click.', { why: 'refused' });
      if (!ready(t)) return no(str(t.missing, 300) || 'That does not work on this device right now.', { why: 'not_ready' });
 +    if (held && said && held.said !== said) { held.done = true; held = null; }          // he went on to something else: an older question is over
      const [a, bad] = clean(t, args); if (bad) return no(bad, { why: 'args' });
      const by = env.by === 'him' ? 'him' : 'ai', free = t.reads || t.ask !== 'first' && (by === 'him' ? !!said : saidIt(t, a, said, str(env.before, 2000)));
-     if (t.ask !== 'first' && free) return go(t, a, { ...env, said, by });
+-    if (t.ask !== 'first' && free) return go(t, a, { ...env, said, by });
 -    const w = line(t, a).replace(/[.?!]\s*$/, ''), q = `${w}. Shall I?`, p = hold(t, q, () => go(t, a, { ...env, said, by })); tell('asks', t);
-+    const w = line(t, a).replace(/[.?!]\s*$/, ''), q = `${w}. Shall I?`, p = hold(t, q, () => go(t, a, { ...env, said, by })); p.said = said; tell('asks', t);
-     return { ok: true, text: q, say: q, links: [], visual: null, private: !!t.private, tool: t.name, pending: p };
+-    return { ok: true, text: q, say: q, links: [], visual: null, private: !!t.private, tool: t.name, pending: p };
++    const key = JSON.stringify([t.name, a, said, str(env.before, 400)]); for (const [k, x] of once) if (now() - x > 15000) once.delete(k);
++    if (by === 'ai' && !t.reads && once.has(key)) return no('That is done already. Say it again if you want it twice.', { ok: true, why: 'twice' });
++    if (t.ask !== 'first' && free) { if (!t.reads) once.set(key, now()); const r = await go(t, a, { ...env, said, by }); if (!r.ok) once.delete(key); return r; }
++    const first = held && !held.done && said && held.said === said && now() - held.at <= TWO_MIN ? held : null; if (first && first.key === key) return first.again;      // the same question twice is one question
++    const w = line(t, a).replace(/[.?!]\s*$/, ''), rest = Object.values(a).filter((v) => typeof v === 'string' && v.length > 200 && !w.includes(v)), q = `${[w, ...rest].join('\n\n')}. Shall I?`, p = hold(t, q, () => go(t, a, { ...env, said, by, signal: undefined })); p.said = said; p.key = key; p.also = first ? [...(first.also || [first]), p] : null; tell('asks', t);      // he reads every word that will run
++    return p.again = { ok: true, text: q, say: q, links: [], visual: null, private: !!t.private, tool: t.name, pending: p };
    }
  
+   const schema = (t) => { const properties = {}, required = []; for (const k of Object.keys(t.args)) { const d = str(t.args[k], 200); properties[k] = { type: kindOf(d), description: d.replace(/^optional[:,]? */i, '').replace(/^(?:number|yes or no): */i, '') }; if (!optional(d)) required.push(k); } return { type: 'object', properties, ...(required.length ? { required } : {}) }; };
+@@ -109,7 +125,7 @@ export function createHands(o = {}) {
+     id: 'hands', get defs() { return [...T.values()].filter(ready).map((t) => ({ ...def(t), step: t.step, word: /^\w+$/.test(t.step || '') ? t.step : undefined, private: !!t.private, acts: !t.reads, ms: t.ms || 20000 })); }, pick: (text) => list(text).slice(0, 5).map((t) => t.name),
+     async run(name, args, env) { const r = await run(name, args, { said: env && env.question, before: env && env.before, by: 'ai', step: env && env.step, signal: env && env.signal }); return { result: r.ok ? { done: !r.pending, answer: r.text } : { error: r.text }, text: r.text, say: r.say, links: r.links, visual: r.visual, sources: r.sources, from: r.from, private: r.private, acted: r.ok && !r.pending && !(T.get(name) || {}).reads, ...(r.pending ? { pending: { text: r.pending.text, commit: r.pending.commit, cancel: r.pending.cancel } } : {}) }; },
+   });
+-  return { add, list, run, defs, pack, has: (n) => T.has(n), remove: (n) => T.delete(n), about: (n, text) => (T.has(n) ? about(T.get(n), text) : 0), get pending() { return held && now() - held.at <= TWO_MIN ? held : null; }, yes: async () => (held ? held.commit() : null), no: async () => (held ? held.cancel() : null) };
++  return { add, list, run, defs, pack, has: (n) => T.has(n), remove: (n) => T.delete(n), about: (n, text) => (T.has(n) ? about(T.get(n), text) : 0), get pending() { return held && now() - held.at <= TWO_MIN ? held : null; }, yes: async () => { if (!held) return null; const W = (held.also || []).filter((p) => !p.done); if (W.length < 2) return held.commit(); const text = `${W.length} things wait for you: ${W.map((p, i) => `${i + 1}. ${p.text.replace(/ Shall I\?$/, '')}`).join(' ')} Tap the one you want.`; return { ok: false, text, say: text, links: [], why: 'several' }; }, no: async () => (held ? held.cancel() : null) };
+ }
+ if (!globalThis.JHANDS) globalThis.JHANDS = createHands();
+ export default globalThis.JHANDS;
