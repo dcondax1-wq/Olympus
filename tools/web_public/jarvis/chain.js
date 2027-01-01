@@ -31,7 +31,7 @@
 
 import { safe } from './now.js?v=11';
 import { followOn, sums } from './follow.js?v=1';
-import { soften, formula, hisPart, seek, HARD, WRITES, GEAR, bare as frontBare, createFront } from './front.js';
+import { soften, formula, hisPart, seek, HARD, WRITES, GEAR, WEIGHS, bare as frontBare, createFront } from './front.js';
 import './hands.js';          // window.JHANDS: the one list of what he can do, there before the packs are made
 import { createHuman } from './human.js?v=2';
 import { dark, urgent } from './plain.js?v=4';
@@ -505,7 +505,7 @@ export function createJarvis(opts) {
   /* ------------------------------------------------------------------------------------ THE MIND FIRST (2027-01-01, front.js sends him here): with a key on, the AI hears him before any fixed answer does */
   const always = () => { try { const st = o.storage || (typeof localStorage !== 'undefined' ? localStorage : null); return !!st && st.getItem('jarvis.words2ai') === '1'; } catch (_) { return false; } };
   /** what stays on this device until he says "send it": his saved names and words, his bills, his calendar and mail, a code, a date, one of his people with a figure. Judged on the softened sentence, so a knee that hurts or a sum is no secret */
-  const holds = (t) => { const x = bare(t), y = bare(soften(t)); if (HIS_BILL.test(t) || savedWord(t) || told(t)) return true; if (formula(t) || GEAR.test(frontBare(t))) return false; if (PRIVATE_C.test(cidOf(t) || '') && !(WRITES.test(t) && !/\b(?:inbox|gmail|my (?:e-?)?mails?|calendar|bills?)\b/i.test(t))) return true; if (Keep && Keep.looksPrivate(x) && !plainAsk(t)) return stays(x); return stays(y) && stays(x); };
+  const holds = (t) => { const x = bare(t), y = bare(soften(t)); if (HIS_BILL.test(t) || savedWord(t) || told(t)) return true; if (formula(t) || GEAR.test(frontBare(t))) return false; if (PRIVATE_C.test(cidOf(t) || '') && !(WRITES.test(t) && !/\b(?:inbox|gmail|my (?:e-?)?mails?|calendar|bills?)\b/i.test(t)) && !(WEIGHS.test(t) && !/\bmy (?:job|work)\b/i.test(soften(t)) && !PRIVATE_C.test(cidOf(y) || ''))) return true; if (Keep && Keep.looksPrivate(x) && !plainAsk(t)) return stays(x); return stays(y) && stays(x); };
   const DESKY = /\b(?:nq|mnq|es futures|futures|payouts?|evals?|mffu|zlarior|atlas|rapids?|prop (?:firm|account)s?|drawdown|backtest\w*|bots?|trad(?:e|es|ing|ed|er)|strateg(?:y|ies)|keep.?alive|kalshi|olympus|dashboards?|agency|leads?|clients?|cold calls?|web ?sites?|invoices?|proposals?|my (?:\w+ )?(?:money|cash|income|business|accounts?|day|week|month|plan|goals?|tasks?|list|calendar|numbers|sales|prices?|pricing|job|bills?|budget))\b/i;
   async function mind(text0, op0) {
     const op = isObj(op0) ? op0 : {}, t = str(text0, 6000).replace(/\u2019/g, "'"); await within(ready, 6000); if (!t || !agent || !agent.active) return { why: 'no_key', error: '' }; if (state === 'offline') return { why: 'offline', error: 'There is no signal right now' };

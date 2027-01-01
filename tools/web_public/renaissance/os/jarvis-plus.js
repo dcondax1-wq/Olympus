@@ -176,11 +176,12 @@ export function mount(room, OS) {
       r = await one(g.to, op); if (nobody(r) && g.to !== t) { const b = await one(t, op); if (!nobody(b)) r = b; } else if (r) r = { ...r, asked: r.asked || g.to, wish: g.wish, ...(g.lead ? { text: g.lead + r.text, say: g.lead + (r.say || r.text) } : {}) }; return r; }
     r = await one(t, op); return r;
   }
+  const MONEYED = /(?=.*\d)\b(?:deposit\w*|bonus(?:es)?|dollars?|bucks|paid|earned|made|spent|owes?|owed|lent|borrowed|sold|charged|opened an? (?:\w+ )?account)\b|(?=.*\b(?:deposit\w*|bonus)\b)\d|\$ ?\d/i;          // money he tells is written down; small talk is not in its way ("I deposited 400 for the bonus" got a joke and no entry, 2027-01-01)
   const ears = async (t0, op) => {
-    let t = t0; const L0 = (op && ((op.images && op.images.length) || op.exact)) || (window.JMAKE && window.JMAKE.sure && window.JMAKE.sure(t)) ? null : await loosely, l0 = L0 && !(J.refuses && J.refuses(t)) ? L0.hear(t, lastR) : null, kept = (r) => { lastR = r; if (L0) L0.note(t, r); return r; };
+    let t = t0; const L0 = (op && ((op.images && op.images.length) || op.exact)) || (window.JMAKE && window.JMAKE.sure && window.JMAKE.sure(t)) ? null : await loosely, l1 = L0 && !(J.refuses && J.refuses(t)) ? L0.hear(t, lastR) : null, coin = l1 && /^wit_said_/.test(l1.intent || '') && MONEYED.test(t) ? l1 : null, l0 = coin ? null : l1, kept = (r) => { lastR = r; if (L0 && !(r && r.did && MONEYED.test(t))) L0.note(t, r); return r; };
     if (l0 && l0.to) t = l0.to;
     else if (l0) { const r = l0.run ? await OS.run(l0.run[0], l0.run[1]).then(shape).catch(() => null) : { src: 'ear', from: 'This phone', links: [], private: true, ...l0 }; if (r && !nobody(r)) { if (typeof l0.words === 'boolean') { try { localStorage.setItem(WORDS, l0.words ? '1' : '0'); } catch (e) { r.text = r.say = 'This phone does not let me keep that choice, sir. Say "send it" each time.'; } } rest = null; const P = await plainly, S = await reader; await heardBy(t, r); if (P) P.note(t, r); if (S) S.note(t, r); by = r.src === 'core' ? 'core' : 'page'; return kept(r); } }
-    let r1 = await answer(t, op);
+    let r1 = await answer(t, op); if (coin && nobody(r1)) return kept({ src: 'ear', from: 'This phone', links: [], private: true, ...coin });
     if (r1 && r1.intent === 'kept_private' && mayRead() && !(op && op.exact)) { const s = once(await page('send it', op)); if (s && !nobody(s) && !/^(?:ai_down|kept_private)$/.test(s.intent || '')) { await heardBy(t, s); r1 = s; } }          // he said "always send it" once: the same way as his "send it", with codes, passwords and numbers cut out
     return kept(r1);
   };
