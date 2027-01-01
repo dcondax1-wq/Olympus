@@ -9,7 +9,7 @@ Everything ran on this container: our own code, pretend pages, mails, names, mod
 - A button an AI made for him holds only harmless requests or his own words; never a trade, a privacy switch or a yes.
 
 ## Wire
-- `git apply tests/fixtures/guard/emergency.patch`: open in 58e604fe8. Raise `?v=` of `jarvis/front.js`, `jarvis/plain.js`, `jarvis/apps60/phone.js`, `jarvis/apps60/parse.js`, `renaissance/jarvis-reactor.css`. `jarvis/plain.js` must carry the same tag everywhere: front and phone share its state.
+- `git apply tests/fixtures/guard/emergency.patch`: open in the shipped pc a31103836. Raise `?v=` of `jarvis/front.js`, `jarvis/plain.js`, `jarvis/apps60/phone.js`, `jarvis/apps60/parse.js`, `renaissance/jarvis-reactor.css`. `jarvis/plain.js` must carry the same tag everywhere: front and phone share its state.
 - Only if `tests/test_pocket_files.py` turns red over `agency/cache/geocode.json` (3/3 on 58e604fe8, where that file is not there), in `ALLOWED`: `"agency/cache": "made on the device when it looks up a town",`
 - `STATE.md`: "JARVIS attack tests: `tests/test_breakers_*` and `tests/test_p0101_guard_*`; run them before every JARVIS landing. Open: a check on a real iPhone with a real key."
 - No client site and no foreign script under his github.io address: all pages there share one storage with his keys.
@@ -21,7 +21,7 @@ Everything ran on this container: our own code, pretend pages, mails, names, mod
 | Tried on | Result |
 |---|---|
 | Release build 58e604fe8 (3:24 PM), phone pack up to date | reach 13/13, calls 11/11, app 67/67 (1 skipped), live 10/10, memory 7/7, extra 79/79, panels 16/16, danger 10/10, clock 9/9, helper and lists 36 OK (1 skipped); real page: live danger 7/7, greedy AI 12/12, flag 3/3, the device's own brain 8/8 and 4/4 (1 skipped) |
-| 58e604fe8 with `emergency.patch` | calm 33/33 (4/33 without), phone doors 40/40 (25/40 without), danger 10/10, live danger 7/7, front 191/191, wit_talk 335/335, short look 32/32 |
+| Shipped version pc a31103836 with `emergency.patch` | calm 33/33, phone doors 40/40 (25/40 on 58e604fe8 without it), danger 10/10, phone_after 21/21, phone_links 47/47, front 191/191, wit_talk 337/337, brain3 354; real page: live danger 7/7, greedy AI 12/12, draw 7/7, short look 32/32, as an iPhone no app opens over the button |
 | 7a25767f4 (3:18 PM) | real page: draw 7/7, photo 3/3, tricks 28/28, made panels 19/19 (part 1 and part 2), poisoned sources 5/5, killed halfway and two tabs 4/4; slow phone 1/2 |
 | 2d2af3586 (3:06 PM) | teams 90/92 |
 

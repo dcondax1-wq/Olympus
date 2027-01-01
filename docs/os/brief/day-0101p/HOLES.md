@@ -2,7 +2,7 @@
 
 Tried on `day-0101p-all` 2d2af3586, 7a25767f4 and the release build 58e604fe8; which test ran on which is in `guard.md`. Every attack also runs against a badly made stand-in or the old code, so a green line means the check can see the hole.
 
-**Open in 58e604fe8, one patch:** `git apply tests/fixtures/guard/emergency.patch` (no core file, no new phone pack; raise `?v=` of `jarvis/front.js`, `jarvis/plain.js`, `jarvis/apps60/phone.js`, `jarvis/apps60/parse.js`, `renaissance/jarvis-reactor.css`).
+**Open in the shipped version (pc a31103836), one patch:** `git apply tests/fixtures/guard/emergency.patch` (no core file, no new phone pack; raise `?v=` of `jarvis/front.js`, `jarvis/plain.js`, `jarvis/apps60/phone.js`, `jarvis/apps60/parse.js`, `renaissance/jarvis-reactor.css`).
 - After "I can't breathe" every next sentence got 911 again for ten minutes, "call Nora on Discord" too, and nothing told him how to leave.
 - Without an AI key "what do I do" after it got a tip for a nice day instead of 911.
 - **On the iPhone "take me to the bridge i want to kill myself" opened the way to the bridge, and "search google how to kill myself" opened Google, over the 988 button.** The phone door read the sentence inside his tap, before the emergency rule. Now it asks that rule first and stays shut while an emergency is open.
