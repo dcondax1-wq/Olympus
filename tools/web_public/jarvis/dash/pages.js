@@ -57,7 +57,10 @@ export function createPages(index, rooms) {
   }
   function bestLine(p, K) { let b = null; for (const l of lines) { if (l.p !== p) continue; let g = 0, a = 0; for (const t of K) { const w = wt(t); a += w; if (l.k.has(t)) g += w; else if ([...like(t)].some(([v]) => l.k.has(v))) g += w * 0.7; } const c = a ? g / a : 0, s = c - Math.min(0.2, l.t.length / 2400) + (l.m ? 0.04 : 0); if (c > 0.3 && (!b || s > b.s)) b = { s, c, text: l.t, m: l.m }; } return b; }
   /** the page he names. { page, how: 'name' | 'weak' | 'sound' | 'words', plain } or { two: [a, b] } or null. loose = also by what it shows ("the one with the yield curve") */
+  /* Home is no row of the map: the map is what Home shows */
+  const HOME = { p: 'renaissance/home.html', t: 'Home', d: 'Your start page', r: 'home', n: [], pv: 1, k: '', l: '', m: [], a: null };
   function find(ref, o = {}) {
+    if (/^(?:(?:the|my|our|olympus) )*(?:home|main|front)(?: ?(?:page|dashboard|tab))?$/.test(bare(ref)) && !/^(?:main|front)$/.test(bare(ref))) return { page: HOME, how: 'name', plain: !/page|dashboard|tab/.test(bare(ref)) };
     const c = core(ref); if (!c || c.length < 2) return null; const one = (L, how) => (L.length === 1 ? { page: L[0], how, plain: PLAIN.has(c) } : { two: L.slice(0, 3), page: L[0], how });
     const hit = (x) => (strong.has(x) ? one(strong.get(x), 'name') : weak.has(x) ? one(weak.get(x), 'weak') : null);
     const flat = c.replace(/^(?:one|thing) (?:with|about|for|on|that shows?) /, ''); const full = bare(ref).replace(/^(?:(?:the|my|our|a)\s+)+/, '').replace(/\s+(?:page|dashboard|hub|screen)$/, ''), exact = full !== c && pages.filter((p) => bare(p.t) === full); let r = (exact && exact.length === 1 && { page: exact[0], how: 'name', plain: PLAIN.has(full) }) || hit(c) || hit(flat) || hit(c.replace(/s$/, '')) || hit(c + 's') || hit(c.replace(/ (?:map|board|check|clock|room|weather|field|radar|center|hq|lab|bot|report|view|calendar)$/, '')); if (r) return r;

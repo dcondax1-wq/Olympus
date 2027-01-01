@@ -11,7 +11,7 @@ export function create({ ask } = {}) {
   const box = { get() { try { return JSON.parse(localStorage.getItem(SEEN) || '{}'); } catch (e) { return {}; } }, set(v) { const s = JSON.stringify(v); if (s.length < 400000) localStorage.setItem(SEEN, s); } };
   const dash = createDash({ ask: ask || null, store: typeof localStorage === 'undefined' ? null : box,
     load: async () => { const [x, r] = await Promise.all([json('../dash/index.json'), rooms()]); return createPages(x, r); },
-    read: async (p, op) => (await import('../dash/reader.js')).readLive(p, op), accounts: () => json('../../board/board.json', { cache: 'no-cache' }),
+    read: async (p, op) => (await import('../dash/reader.js')).readLive(p, op), accounts: () => json('../../board/board.json', { cache: 'no-cache' }), state: () => json('../../renaissance/trading_state.json', { cache: 'no-cache' }),
     site: () => site || (site = Promise.all([import('../search.js'), json('../search-index.json')]).then(([m, j]) => m.createSearch(j)).catch(() => (site = null))), own: () => localStorage,
     /* while he talks (jarvis-talk.js) the page opens inside the talk, by openRequest; else this screen goes there. "Stop" within the second keeps it here */
     go: (l) => { const T = window.JLIVE_TALK; if (T && T.on) return; location.assign(l.href); } });
