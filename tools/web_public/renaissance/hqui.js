@@ -25,7 +25,7 @@
   }
   /** needs: list of 'trades' | 'review' | 'news' | 'money' | 'replay' | 'board' */
   async function load(needs) {
-    const P = { trades: '../trading/trades.json', review: '../nq/week_review.json', news: '../nq/news_week.json', money: '../money/truth.json', replay: '../nq/replay/index.json', board: '../board/board.json' };
+    const P = { trades: '../trading/trades.json', review: '../nq/week_review.json', news: '../nq/news_week.json', money: '../money/truth.json', replay: '../nq/replay/index.json', board: '../board/board.json', decisions: '../business/decisions.json' };
     const keys = needs.filter((k) => P[k]);
     const got = await Promise.all([liteFeed()].concat(keys.map((k) => getJSON(P[k]))));
     const raw = { lite: got[0] };

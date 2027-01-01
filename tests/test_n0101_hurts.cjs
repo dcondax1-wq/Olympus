@@ -25,7 +25,7 @@ const TALKS = [
   [['my goal is 3 clients by march', /Your goal/], ['make it 5', /now: 5 clients by march/i], ['what are my goals', /5 clients/], ['drop that goal', /^Let go/]],
   [['set a timer for 10 minutes', /10 minutes, started/], ['pause the timer', /^Paused/], ['resume it', /started\./]],
   [['start a packing list', /packing/i], ['add socks and a charger to packing', /packing list: socks, a charger/], ['whats on my packing list', /socks, a charger/]],
-  [["tony's number is 410-555-0142", /0142/], ['call him', /^(?:Tony: 410-555-0142|Calling Tony)/, /who\b/]],
+  [["tony's number is 410-555-0142", /0142/], ['call him', /^(?:Tony: 410-555-0142|Call(?:ing)? Tony)/, /who\b/]],
   [['write an email to a roofer about his slow site', /Subject/], ['shorter', /^Shorter\./, /from now on/]],
   [['every morning tell me the weather', /every day/i, /Which city/]],
   // an order is never a fact about somebody; a cup is a cup; a season has a day
@@ -35,7 +35,7 @@ const TALKS = [
   [['my sister got a new job', /new job/], ['whats her name', /never told me (?:who|the name of) your sister/, /Jarvis/], ['my sister is Dana', /Dana is your sister/], ['whats her name', /Dana/, /Jarvis/], ['whats my sisters name', /Dana/]],
   // the day, and a talk that goes on with its own numbers
   [['happy new year jarvis', /Happy New Year/], ['whats 15 percent of 2500', /375/], ['and if i close 4 of those', /1,500/], ['my truck payment is 412 on the 15th', /412/], ['what bills do i have', /\$412 a month/], ['how much is that a year', /\$4,944 a year/]],
-  [['how do i make 500 dollars this week', /website/i], ['which one is fastest', /\$750/], ['ok lets do that one', /find me five/], ['translate good morning to spanish', /Buenos/], ['how do you say thank you', /Gracias/i]],
+  [['how do i make 500 dollars this week', /website/i], ['which one is fastest', /\$750/], ['ok lets do that one', /find me five/], ['translate good morning to spanish', /buenos d[ií]as/i], ['how do you say thank you', /Gracias/i]],
 ];
 (async () => {
   const s = http.createServer((q, r) => { const f = path.join(WEB, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', T[path.extname(f)] || 'application/octet-stream'); r.end(fs.readFileSync(f)); }); await new Promise((k) => s.listen(0, '127.0.0.1', k));

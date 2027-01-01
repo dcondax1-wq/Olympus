@@ -24,7 +24,7 @@ def list_drop(ctx, name):
 @tool("list_off", "Take something off the list you used last", ME, "write", {"item": T}, need=["item"])
 def list_off(ctx, item):
     m = re.fullmatch(r"(?P<w>.+?) (?:off|from|out of|on)(?: of)? (?:my|the|that|your|our) (?:(?P<l>[\w' ]+?) )?list", item.strip(" ."), re.I); item, own = (m["w"], m["l"]) if m else (item, None)          # "eggs off the shopping list"
-    w = re.sub(r"^(?:the|my|those|that) ", "", item, flags=re.I).lower(); L = [r for r in lists() if own and own.lower() in r["title"].lower()] or lists(); r = next((r for r in L if any(w in i["text"].lower() and not i["done"] for i in r["items"])), None); item = w if m else item
+    w = re.sub(r"^(?:the|my|those|that) ", "", item, flags=re.I).lower(); own = "shopping" if own and re.fullmatch(r"grocer(?:y|ies)|food", own, re.I) and not named(own) else own; flat = lambda x: re.sub(r"[\s-]+", " ", x.lower()); L = [r for r in lists() if own and own.lower() in r["title"].lower()] or lists(); r = next((r for r in L if any(flat(w) in flat(i["text"]) and not i["done"] for i in r["items"])), None); item = w if m else item
     if not r: raise Refused(f"I see no {w} on any list.", "bad_input")
     return go(ctx, "list_cross", item=item, list=bare(r["title"]))
 

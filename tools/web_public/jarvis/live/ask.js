@@ -214,10 +214,10 @@ export function createHands(H) {
     heard(x) {
       if (!x || !x.text) return false; const t = x.before && x.text.startsWith(x.before) ? x.text.slice(x.before.length) : x.text; if (!x.echo) { last.push({ text: t, at: H.now() }); while (last.length > 6) last.shift(); }
       if (!x.echo && !P && asking() && bare(t).split(' ').length < 12 && !order(t)) { const o = ear(t); o.p.then((r) => { if (o.shown || !isCall(r)) return; o.shown = true; const y = onCall(r, t); H.note(y.say, !y.asks_him); }).catch(() => {}); return true; }
-      if (!P || x.echo || !(P.asked || x.typed)) return false; if (H.now() - P.at > WAIT) { clear(); return false; } if (isYes(t)) { settle(true, 'voice'); return true; } if (isNo(t)) { settle(false, 'voice'); return true; } return false;
+      if (!P || x.echo || !(P.asked || x.typed)) return false; if (H.now() - P.at > WAIT) { clear(); return false; } if (isYes(t)) { settle(true, 'voice'); return true; } if (isNo(t)) { settle(false, 'voice'); return true; } P.other = H.now() - P.at > 3000; return false;
     },
     /** JARVIS said something since the card stands. A spoken yes counts only when he heard what it is for: JARVIS's question has to name it (his tap always counts, the card says it) */
-    spoke(text) { if (!P || P.asked) return; const h = new Set(toks(text)), k = toks(P.key || P.text); P.asked = P.kind === 'do' || !P.kind ? k.length > 0 && k.filter((w) => h.has(w) || (w.length > 4 && [...h].some((x) => x.length > 3 && (x.startsWith(w.slice(0, 4)))))).length * 2 >= k.length : /\b(look|see|camera|picture|watch|show)/.test(bare(text)); },
+    spoke(text) { if (!P || P.asked && !P.other) return; P.other = false; const h = new Set(toks(text)), k = toks(P.key || P.text); P.asked = P.kind === 'do' || !P.kind ? k.length > 0 && k.filter((w) => h.has(w) || (w.length > 4 && [...h].some((x) => x.length > 3 && (x.startsWith(w.slice(0, 4)))))).length * 2 >= k.length : /\b(look|see|camera|picture|watch|show)/.test(bare(text)); },
     yes: () => settle(true, 'tap'), no: () => settle(false, 'tap'),
   };
 }

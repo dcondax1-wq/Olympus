@@ -1,5 +1,6 @@
 // AIR, SUNRISE, SUNSET, UV for a named place (2027-01-01). Leaves the phone: the place's name, then (air, UV) its point on the map; the sun's times are worked out here. Without a place: null, his own place is the page's business.
 // Terms https://open-meteo.com/en/terms : free for non-commercial use, under 10,000 calls a day, no key, CC BY 4.0 with a link (the page's weather already comes from there); https://open-meteo.com/en/docs/air-quality-api asks to name CAMS ENSEMBLE for the air.
+import { placeish } from '../../make/towns.js';
 import { tidy, at, clock, MON } from './kit.js';
 const US = 'alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming';
 const T = '(?: (today|tonight|tomorrow|right now|now|this evening|this morning))?', NOPLACE = /^(?:here|town|the (?:city|house|office|room|morning|evening)|home|this|that|my|an hour|a\b|\d)/;
@@ -12,6 +13,7 @@ export function sunTimes(y, m, d, la, lo) {
 export function createSky({ net, now = () => new Date() }) {
   async function spot(s0) {
     let s = s0.replace(/^the /, '').replace(/^nyc$/, 'new york').replace(/^la$/, 'los angeles').replace(/^new york city$/, 'new york').replace(/^washington d ?c$/, 'washington'), st = ''; const m = new RegExp(`^(.+?) (${US})$`).exec(s); if (m) { s = m[1]; st = m[2]; }
+    if (!placeish(s)) return null;          // a sentence of his never leaves as a town
     const d = await net.json(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(s)}&count=${st ? 10 : 1}&language=en&format=json`), g = ((d && d.results) || []).find((x) => !st || (x.admin1 || '').toLowerCase() === st); return g && Number.isFinite(g.latitude) && g.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f.']/g, '') === s.replace(/['.]/g, '') ? { q: `latitude=${g.latitude.toFixed(2)}&longitude=${g.longitude.toFixed(2)}`, name: g.country_code === 'US' ? [g.name, g.admin1].filter((x, i, A) => x && A.indexOf(x) === i).join(', ') : [g.name, g.country].filter((x, i, A) => x && A.indexOf(x) === i).join(', '), pt: [g.latitude, g.longitude], z: g.timezone } : null;
   }
   const links = (p) => [{ href: 'https://open-meteo.com/', label: 'Weather data by Open-Meteo.com' }], clk = (s) => { const [h, m] = s.slice(11, 16).split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };

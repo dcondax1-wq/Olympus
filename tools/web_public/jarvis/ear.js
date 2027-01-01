@@ -7,7 +7,7 @@
 //   E.after(text, r)   -> r, or something better, when nobody had an answer ("that takes the smart brain" is the last resort, never the first)
 //   E.note(text, r)    what was said and what came of it          E.kind   what "it" is now          E.fresh()   a new talk: nothing is "it" any more
 // It never trades, pays or sends: an order was refused before this file is asked. It keeps nothing after the talk, and sends nothing anywhere. Test: tests/test_ear.mjs, tests/talk_fresh/
-import { wit } from './wit/index.js?v=1';
+import { up } from './wit/door.js';
 const one = (v) => String(v == null ? '' : v).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 /** small letters, no signs, no "ok so, um" in front and no "please, sir" behind: what the rules below read */
 const FRONT = /^(?:(?:ok(?:ay)?|yo|hey|hi|jarvis|so|and|but|well|um+|uh+|hmm+|oh|ah|like|alright|right|man|bro|dude|please|now|then|also|actually|wait|sorry|listen|look|cool|nice|great|lol|haha|whatever|ugh|god|damn|honestly|seriously|yeah|no|nah|just|quick question|real quick|fine) )+(?=\S)/, TAIL = /(?: (?:please|sir|jarvis|man|bro|dude|thanks|thank you|lol|haha|though|tho|again|for me|real quick|then|anyway|or what|or something|right|huh))+$/;
@@ -621,8 +621,8 @@ export function createEar(o) {
   /** an older rule answered: what the talk is about is remembered all the same */
   async function topicOf(q) { if (topicAt === turn) return; const f = await Sense.find(core(q), { topics: topicsNow() }).catch(() => null); if (f && f.s.topic && f.score >= (f.by === 'meaning' ? 0.6 : 0.8) && !(topic && near(topicAt, 1) && f.score < 0.7)) hint = { topic: f.s.topic, at: turn }; }
   async function after(q, r) {
-    if (!smart() && r && r.intent === 'core_ask' && /Send it to the AI/i.test(r.text || '')) r = { ...r, pending: false, text: 'That one takes the smart brain, sir, and it is off.', say: 'That one takes the smart brain, sir.', intent: 'no_answer', links: [], from: '', private: true };
-    if (!smart() && r && !EMPTY(r) && !r.pending && r.src !== 'ear' && !/^(?:refuse|secret|h_)/.test(r.intent || '') && low(r.asked || q) === low(q) && misfit(q, r) && !(/^(?:agency|bz_who)$/.test(r.intent) && on('sale')) && !(/^market$/.test(r.intent) && on('market'))) r = { links: [], ...wit().honest(q), src: 'ear', human: 'ear', intent: 'no_answer', private: true, from: '' };
+    if (!smart() && r && r.intent === 'core_ask' && /Send it to the AI/i.test(r.text || '')) { const W = (await up()) || (globalThis.window && window.JWIT), w = W ? W.hear(q, {}) || W.chat(q) || W.honest(q) : null, s = w ? w.text : 'That one takes the smart brain, sir, and it is off.'; r = { ...r, pending: false, text: s, say: s, intent: 'no_answer', links: (w && w.links) || [], from: '', private: true }; }
+    if (!smart() && r && !EMPTY(r) && !r.pending && r.src !== 'ear' && !/^(?:refuse|secret|h_)/.test(r.intent || '') && low(r.asked || q) === low(q) && misfit(q, r) && !(/^(?:agency|bz_who)$/.test(r.intent) && on('sale')) && !(/^market$/.test(r.intent) && on('market'))) r = { links: [], ...((await up()) || { honest: () => ({ text: 'I do not have that one.', say: 'I do not have that one.' }) }).honest(q), src: 'ear', human: 'ear', intent: 'no_answer', private: true, from: '' };
     if (!smart() && r && !EMPTY(r)) await topicOf(q);
     const t = core(q); if (!t) return r;
     /* with a key: what stays private never reaches the AI, so the phone answers it itself when it can */

@@ -26,10 +26,16 @@ Four settings: nothing, style (now, until he chooses), plain (likes, routines, g
 5. Tools for the brains (in `JHANDS` by themselves): `memory_keep`, `memory_find`, `memory_correct`, `memory_forget`. APPBRAIN can import `mem/about.js` and `mem/tools.js`.
 6. Service worker, new: `jarvis/mem/about.js?v=1`, `jarvis/mem/self.js?v=1`, `jarvis/mem/tools.js?v=1`. Raise `?v=`: `jarvis/{knows,learn,memstore,notice,recall}.js`, `jarvis/extra/memory.js`, `renaissance/jarvis-log.js`, `renaissance/memory.{js,css}`.
 
+## After the exam's list (2:23 to 2:45 PM, on top of `day-0101p-all` 84a3348b)
+- New `jarvis/mem/cal.js`: "what is on my calendar today", "any meetings tomorrow", "when is dinner with Sam" read his Planner, his Google events and a calendar on his Mac, and say so when none is connected. Before, a dinner he had just added was "nothing is written down". Service worker: one more new file.
+- `core/tools_memory.py`: "take it off my list" is the thing he just put there, several at once = "which one?", "please" is no part of a thing. **The pocket pack has to be rebuilt** (`python3 tools/pocket_build.py`) or the phone keeps the old one.
+- "undo" after a timer and chat lines filed as notes (12 tried): already right on the joined code.
+- Tests: `test_p0101_memory_cal.mjs` 63/63, `test_p0101_memory_lists.py` 2/2.
+
 ## Tests
-New, on the joined branch (`day-0101p-all` of 2:05 PM) with this one merged in and both wires on: `test_p0101_memory_about.mjs` 158/158, `_self.mjs` 168/168, `_page.cjs` 23/23, `_talk.cjs` 14/14 (real page). `_ai.cjs` 14/14 (pretend AI, every request read) on BRAIN's branch plus this one.
-Older memory tests: knows 174/174, learn 130/130, j-memory 173/173, day 48/48, notice 49/49, thread 36/36, the five memory pages, brain3 354/354, no_gold, no_greek_theme, no_blitz, theme_switch green.
-Red, and the same red on the code before this lane (run both ways): bank 370 (floor 385), book 145/146, brief 23/24, connect 168/170, human 328/334, know 88/92, reach 431/432, visuals 398/401, holo 29/32, few_words 28/31, jarvis_page, live_page, breakers_rough 11/12, pocket_speed 13/14, j-brain 1 of 555. j-coach 2 and j-agent 640/645 are on the known list.
+New, on the joined branch (`day-0101p-all` of 2:05 PM) with this one merged in and both wires on: `test_p0101_memory_about.mjs` 158/158, `_self.mjs` 171/171, `_page.cjs` 23/23, `_talk.cjs` 14/14 (real page). `_ai.cjs` 14/14 (pretend AI, every request read) on BRAIN's branch plus this one.
+Older memory tests: knows 174/174, learn 130/130, j-memory 173/173, day 48/48, notice 49/49, thread 36/36, the five memory pages, brain3 354/354, the whole talks (`test_jarvis_talk.cjs`, all seven parts) 351/351, no_gold, no_greek_theme, no_blitz, theme_switch green.
+Red, and the same lines red on the code before this lane (run both ways and compared): bank 370 (floor 385), book 145/146, brief 23/24, connect 168/170, human 328/334, know 88/92, reach 431/432, visuals 398/401, holo 29/32, few_words 28/31, jarvis_page, live_page, breakers_rough 11/12, pocket_speed 13/14, j-brain 1 of 555. j-coach 2 and j-agent 640/645 are on the known list.
 One older test line changed: `test_n0101_memory_page.cjs` no longer wants the word "Noted" (his answers vary now).
 
 ## Not done, not proven

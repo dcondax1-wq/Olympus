@@ -16,7 +16,7 @@
 import { createMemStore, MEM_KEY, understand, dayOf, dayPlus, okDay, dueIn, noDay, keywords, isName, hasSecret } from './memstore.js';
 import { norm, tokens } from './router.js';
 import { createDay } from './notice-day.js?v=2';
-import { learn, keyOf, isTell, homeOf, WHY as LEARN_WHY } from './learn.js?v=1';
+import * as LEARN from './learn.js?v=1'; const learn = LEARN.learn, keyOf = LEARN.keyOf, isTell = LEARN.isTell, homeOf = LEARN.homeOf, LEARN_WHY = LEARN.WHY || {};          // by name of the module: a saved old learn.js has no pieces and no WHY
 import { createThread } from './thread-day.js?v=2';
 
 const ASST = 'jarvis.assistant.v1', PLAN = 'ren.planner.v2', TASKS = 'ren.planner.tasks', WAIT = 180e3;
@@ -210,7 +210,7 @@ export function createRecall(o0) {
   /** one learned line into the memory -> { item, old?, known? } | null */
   function put(x, said, via) {
     const l = mem.list(), same = l.find((y) => norm(y.text) === norm(x.text)), old = same || l.find((y) => (y.kind === x.kind || y.via) && keyOf(y.text) === x.key), extra = { via, said: said.slice(0, 200), ...(x.who ? { who: x.who } : {}), ...(x.due ? { due: x.due } : {}) };
-    if (same) return { item: same, known: true }; if (old) { const r = mem.update(old.id, { text: x.text, ...extra, due: x.due || null }); return r.ok ? { item: r.item, old: old.text, oldT: old.u || old.t, before: old } : null; }
+    if (same) { const just = nowMs() - (+same.u || +same.t || 0) < 9e4, was = just && Array.isArray(same.prev) && same.prev[0]; return { item: same, known: !just, ...(was && was.text ? { old: was.text, oldT: was.t, before: { ...same, text: was.text, prev: same.prev.slice(1) } } : {}) }; } /* kept in passing a moment ago, by another ear: for him it is still the first time */ if (old) { const r = mem.update(old.id, { text: x.text, ...extra, due: x.due || null }); return r.ok ? { item: r.item, old: old.text, oldT: old.u || old.t, before: old } : null; }
     const r = mem.remember(x.text, { kind: x.kind, ...extra }); return r.ok ? { item: r.item, ...(r.replaced ? { old: r.previous } : {}) } : null;
   }
   // the whole message only tells something worth keeping: he gets one short word back. A promise or a decision keeps its own yes (tell)

@@ -20,6 +20,7 @@
 // instant answers plus Wikipedia's search: there is no free key-less full web search a browser can call, and Jarvis says so.
 // iPhone Safari 16: plain ES2020, no regex lookbehind.
 
+import { placeish } from './make/towns.js';
 export const HOSTS = ['https://api.open-meteo.com', 'https://geocoding-api.open-meteo.com', 'https://en.wikipedia.org', 'https://api.dictionaryapi.dev', 'https://api.duckduckgo.com'];
 const STORE_KEY = 'jarvis.tools';          // { last: {name, lat, lon, tz} } the last weather place (this phone only)
 const TIMEOUT_MS = 6000;
@@ -194,6 +195,7 @@ export function createTools(opts) {
 
   // ---------------------------------------------------------------------------------------------- weather (open-meteo, free, no key)
   async function geocode(name) {
+    if (!placeish(name)) return null;          // a sentence of his never leaves as a town
     const j = await get(`https://geocoding-api.open-meteo.com/v1/search?name=${enc(str(name, 60))}&count=1&language=en&format=json`);
     const g = arr(j && j.results)[0];
     if (!isObj(g) || !Number.isFinite(+g.latitude)) return null;
