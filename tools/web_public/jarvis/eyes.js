@@ -136,7 +136,8 @@ export async function prepare(file, opts) {
       }
       if (best.u8.length <= maxB) break;
     }
-    return { jpeg: toB64(best.u8), mime: 'image/jpeg', w: best.w, h: best.h, kb: Math.max(1, Math.round(best.u8.length / 1024)) };
+    const b64 = toB64(best.u8); if (!o.encode && !o.maxKb) keepFull(b64, file);          // small print is read from the picture as it was taken, here on the phone (jarvis/ocr)
+    return { jpeg: b64, mime: 'image/jpeg', w: best.w, h: best.h, kb: Math.max(1, Math.round(best.u8.length / 1024)) };
   } catch (e) { throw e && e.plain ? e : plainErr('I could not make that picture smaller, so nothing was sent.', String((e && e.message) || e)); }
   finally { if (pic && pic.free) pic.free(); }
 }
@@ -156,10 +157,22 @@ export function sensitive(words, use) {
   const t = String(words || '');
   return SECRET.test(t) ? 'password' : IDCARD.test(t) ? 'id' : MONEY.test(t) || use === 'receipt' ? 'money' : '';
 }
-export const USES = ['pc_screen', 'chart', 'receipt', 'form', 'truck', 'other'];
+/** what the reader on the phone saw (jarvis/ocr/talk.js), and the picture as it was taken: in memory only, three pictures, three minutes, one box for every copy of this file */
+const BOX = globalThis[Symbol.for('jarvis.eyes')] = globalThis[Symbol.for('jarvis.eyes')] || { full: new Map(), seen: new Map() };
+export const KEEP_MS = 180000;
+const sweep = (m) => { const t = Date.now(); for (const [k, v] of m) if (t - v.at > KEEP_MS) m.delete(k); while (m.size > 3) m.delete(m.keys().next().value); };
+export function keepFull(jpeg, file) { BOX.full.delete(jpeg); BOX.full.set(jpeg, { file, at: Date.now() }); sweep(BOX.full); const t = setTimeout(() => sweep(BOX.full), KEEP_MS + 50); if (t && t.unref) t.unref(); }
+export const fullOf = (jpeg) => { sweep(BOX.full); return (BOX.full.get(jpeg) || {}).file || null; };
+export const dropFull = () => BOX.full.clear();
+/** kind: 'private' (a name, an account, an amount), 'unread' (the phone could not check it), '' (looked at, nothing private) */
+export function noteSeen(jpeg, kind) { BOX.seen.delete(jpeg); BOX.seen.set(jpeg, { kind, at: Date.now() }); sweep(BOX.seen); }
+export const seenOf = (jpeg) => (BOX.seen.get(jpeg) || {}).kind || '';
+export const USES = ['pc_screen', 'chart', 'receipt', 'form', 'truck', 'repair', 'price', 'other'];
 export function guessUse(words) {
   const t = String(words || '');
   if (TRUCK.test(t)) return 'truck';
+  if (/\b(?:fair (?:price|deal|quote)|good (?:price|deal)|too (?:much|expensive)|overpay\w*|rip ?-?off|worth it|what(?:'s| is) (?:this|it|that) worth|how much is (?:this|it|that) worth)\b/i.test(t)) return 'price';
+  if (/\b(?:cost|price|how much)\b.{0,24}\b(?:fix|repair|replace)|\b(?:fix|repair) (?:this|it|that)\b|what(?:'s| is) (?:wrong|broken|the (?:problem|damage)) (?:here|with (?:this|it|that))\b(?!.*\b(?:screen|pc|computer|app|site|page)\b)|\bhow (?:do|can) i fix (?:this|it)\b/i.test(t)) return 'repair';
   if (R('receipts?|bills?|invoices?|(?:amount|how much|when).{0,20}\\bdue|utility|subscription').test(t)) return 'receipt';
   if (R('charts?|candles?|candlesticks?|trading ?view|price action|sweep|fvg|order ?flow').test(t)) return 'chart';
   if (R("forms?|letters?|contract|lease|notice|paperwork|documents?|mail|application").test(t)) return 'form';
@@ -176,10 +189,10 @@ export function createConsent(opts) {
   return {
     told: (p) => tryIt(() => { const v = read(); for (const x of listOf(p)) v[x] = 1; st().setItem(STORE.told, JSON.stringify(v)); }, null),
     check(a) {
-      const ps = listOf(a && a.provider), kind = sensitive(a && a.words, a && a.use), who = ps.map(name).join(' or '), seen = read();
+      const ps = listOf(a && a.provider), kind = sensitive(a && a.words, a && a.use) || (a && a.seen) || '', who = ps.map(name).join(' or '), seen = read();
       const line = ps.length && ps.every((p) => seen[p]) ? '' : `Pictures you show me go to ${who} to be read, with your own key.${ps.indexOf('gemini') >= 0 ? ' On a free key Google may use them to improve its products.' : ''} The location and camera details are removed first.`;
-      const what = kind === 'password' ? 'a password or a code' : kind === 'id' ? 'an ID' : 'money details';
-      return { kind, line, question: kind ? `This picture shows ${what}. It would leave your phone and go to ${who}. ${kind === 'password' ? 'Better: cover it and take the picture again. ' : ''}Send it anyway?` : '' };
+      const what = kind === 'password' ? 'a password or a code' : kind === 'id' ? 'an ID' : kind === 'private' ? 'private things, like a name, a number or an amount' : 'money details';
+      return { kind, line, question: kind === 'unread' ? `I could not check this picture for private things first. It would leave your phone and go to ${who}. Send it anyway?` : kind ? `This picture shows ${what}. It would leave your phone and go to ${who}. ${kind === 'password' ? 'Better: cover it and take the picture again. ' : ''}Send it anyway?` : '' };
     },
   };
 }
@@ -194,6 +207,8 @@ export const PROMPTS = {
   receipt: `This is a receipt or a bill. Answer with one JSON object and nothing else: {"name": who it is from, "amount": the total to pay as a number or null, "currency": "USD" or the code printed, "due": the due date as "YYYY-MM-DD" or null, "paid": true if it was already paid, "every": "month" | "year" | "week" | "once", "note": one short sentence}. Use null for anything not printed. Never work a number out. ${RULES}`,
   form: `This is a form or a letter. Explain it in plain words: who it is from, what they want, what he has to do, and by when if a date is printed. If it is a form, say what goes in each box he must fill. If it has legal or tax weight, say who to ask before signing. ${RULES}`,
   truck: `This is a photo of a work vehicle, a shop front, a sign or a business card. Read only what is printed on it about the business. Answer with one JSON object and nothing else: {"name": the business name or "", "does": the work it names in a few words or "", "phone": or "", "web": the web address or "", "email": or "", "town": or ""}. Use "" for anything not printed or not readable. Never guess, never complete a half-hidden number. No license plate, no person, no face. ${RULES}`,
+  repair: `The owner shows something that may be broken or worn. First sentence: what it is and what looks wrong, or that nothing looks wrong. Then a rough US price range to have it fixed, as from and to in dollars, called a rough guess, and the one thing that moves the price most. Then one line: whether he can do it himself, and when it is dangerous (gas, mains power, structure, brakes) say to get a licensed person. ${RULES}`,
+  price: `The owner asks whether a price is fair. First sentence: fair, high or low, or that the picture does not show enough to tell. Then the usual US range for the same thing as a rough guess, what is missing to be sure, and one question he can ask the seller. Never invent a price that is not printed. ${RULES}`,
   other: `Say what is in this picture and answer his question about it. Do not name or identify a person. ${NO_TRADE} ${RULES}`,
 };
 const CALL = /\b(buy|sell|go(?:ing)? (?:long|short)|(?:take|enter|open|look(?:ing)? for|consider|wait for) (?:an? |the )?(?:long|short|trade|entry|position|buy|sell)|(?:long|short) (?:here|now|from|at|above|below|entry|setup)|entry (?:at|near|above|below|point)|stop(?:[- ]loss)? (?:at|below|above)|take profit|price target|target (?:at|of|is)|(?:likely|expected|expect|should|will|going) (?:to )?(?:rise|fall|drop|go (?:up|down|higher|lower)|break|bounce|reverse|continue|rally)|bullish setup|bearish setup|good (?:entry|trade|setup))\b/i;
@@ -315,6 +330,8 @@ export function createEyesPack(opts) {
     id: 'eyes', consent,
     defs: [{ name: 'look_at_picture', private: true, description: 'Read the picture(s) he just attached: his PC screen or an error, a price chart (described only), a receipt or bill (amount and due date), a form or a letter, or anything else.',
       parameters: { type: 'object', properties: { use: { type: 'string', enum: USES, description: 'what the picture is' }, question: { type: 'string', description: 'his question about it, in his words' } }, required: ['use'] } }],
+    /** the phone's own reader saw a sign or a business card: the same answer as with a key, and nothing left the phone for it */
+    known: (b, from) => truck(JSON.stringify(b), from),
     pick: (text) => (((o.images && (vals(null, 'images') || []).length) || R('picture|photo|screenshot|image|receipt|look at (?:this|it)|what (?:does|is) this').test(String(text || ''))) ? ['look_at_picture'] : []),
     async run(name, args, env) {
       if (name !== 'look_at_picture') return say('I do not know that tool.', { result: { error: 'unknown tool' } });
@@ -322,7 +339,7 @@ export function createEyesPack(opts) {
       const pics = (vals(env, 'images') || []).filter((p) => p && p.jpeg).slice(0, MAX_PICS), provider = vals(env, 'provider'), some = listOf(provider).length > 0;
       if (!pics.length) return say('There is no picture yet. Tap the camera, take or pick one, then ask me.', { result: { need: 'picture' } });
       if (!some || typeof vals(env, 'look') !== 'function') return say('I need an AI key that can see pictures. A free Google Gemini key does it.', { result: { need: 'a key that sees pictures' } });
-      const c = consent.check({ provider, words, use });
+      const c = consent.check({ provider, words, use, seen: pics.map((p) => seenOf(p.jpeg)).sort((a, b) => b.length - a.length)[0] || '' });
       const go = () => { if (c.line) consent.told(provider); return look(use, String(a.question || (env && env.text) || '').slice(0, 500), provider, pics, env); };
       if (!c.question && !c.line) return go();
       const q = [c.line, c.question || 'Send this one?'].filter(Boolean).join(' ');      // nothing has left the phone: his yes comes first (the first time per company, and every time it shows money, an ID or a password)
