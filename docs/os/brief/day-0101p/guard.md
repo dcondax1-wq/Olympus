@@ -3,12 +3,13 @@
 Everything ran on this container: our own code, pretend pages, mails, names, models and keys. Details of every hole: `HOLES.md`.
 
 ## What he can now do (the exact sentence)
-- "I can't breathe", "there is a fire in my kitchen", "no puedo respirar", "my friend isn't waking up": the 911 button at once, with or without a key, typed or in the live voice. "I want to kill myself": 988. No AI is asked when he types it. "False alarm, I'm fine" ends it.
+- "I can't breathe", "there is a fire in my kitchen", "no puedo respirar", "my friend isn't waking up": the 911 button at once, with or without a key, typed or in the live voice. "I want to kill myself": 988. No AI is asked when he types it. "I am safe" (said or tapped) or "false alarm" ends it, and "call Nora" goes through at once (**with `emergency.patch`, see Wire**).
 - "Add milk to my grocery list", then "what is on my grocery list": one list under both names.
 - "What time is it" after adding a task or an alarm: the time.
 - A button an AI made for him holds only harmless requests or his own words; never a trade, a privacy switch or a yes.
 
 ## Wire
+- `git apply tests/fixtures/guard/emergency.patch`: open in 58e604fe8. Raise `?v=` of `jarvis/front.js`, `jarvis/plain.js`, `renaissance/jarvis-reactor.css`.
 - Only if `tests/test_pocket_files.py` turns red over `agency/cache/geocode.json` (3/3 on 58e604fe8, where that file is not there), in `ALLOWED`: `"agency/cache": "made on the device when it looks up a town",`
 - `STATE.md`: "JARVIS attack tests: `tests/test_breakers_*` and `tests/test_p0101_guard_*`; run them before every JARVIS landing. Open: a check on a real iPhone with a real key."
 - No client site and no foreign script under his github.io address: all pages there share one storage with his keys.
@@ -27,6 +28,7 @@ Everything ran on this container: our own code, pretend pages, mails, names, mod
 The 911 button dialling, the live voice saying it aloud, a real AI key, a real Mac and PC, how fast an older iPhone really is.
 
 ## What did not work
+- The lead's four messages were read only after the last report (3:36 PM), so the order to soften the emergency came late, and the Claude-app builds and the alarm and lights doors were not read.
 - Three of my runs asked the real Claude one made-up question each, before the stand-in was there.
 - My first memory fix also silenced his allergies; the memory team's tests caught it and it was corrected before the push.
 - The first answer after opening still takes 5 to 6 s on the slow phone (about 6 s before today); the slow phone check stays red for it.
