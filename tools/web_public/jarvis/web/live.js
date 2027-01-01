@@ -26,7 +26,7 @@ export function createLive({ net, now = () => new Date(), embed }) {
   const isIt = (sh, P) => P.filter((p) => !odd(sh, p)).map((p) => { const t = tokens(p.title.replace(/\(.*\)/, '')).map(stem).filter((w) => w.length > 1 && !/^(?:the|of|and|in|a)$/.test(w)), hit = t.filter((w) => sh.stems.includes(w)).length; return { p, n: hit, all: t.length && hit === t.length, t: t.length }; }).filter((x) => x.all).sort((a, b) => b.n - a.n)[0];
   /** -> { text, say, from, links, x } | { miss, page } ; x = how sure, about 5 to 12 */
   async function ask(q0) {
-    const Y = yearOf(q0, now()), sh = shape(Y ? q0.replace(/\b(?:the )?(?:last|this) (?:year|season|time)(?:s)?\b|\b(?:latest|most recent|newest|recently)\b/g, ' ').replace(/\s+/g, ' ').trim() : q0); if (Y) { sh.seek = `${Y} ${sh.seek}`; sh.stems.push(Y); } if (!sh.stems.length) return null; const n = sh.stems.length;
+    const Y = yearOf(q0, now()), sh = shape(Y ? q0.replace(/\b(?:the )?(?:last|this|next) (?:year|season|time)(?:s)?\b|\b(?:latest|most recent|newest|recently)\b/g, ' ').replace(/\s+/g, ' ').trim() : q0); if (Y) { sh.seek = `${Y} ${sh.seek}`; sh.stems.push(Y); } if (!sh.stems.length) return null; const n = sh.stems.length;
     let [E, S] = await Promise.all([find(sh.seek, 6), find(sh.seek, 3, EASY).catch(() => [])]);
     if (E.length < 2 && n > 2) { const more = await find(sh.words.slice().sort((a, b) => b.length - a.length).slice(0, 2).join(' '), 4).catch(() => []); E = E.concat(more.filter((p) => !E.some((z) => z.title === p.title))); }
     if (!E.length && !S.length) return null; const it = isIt(sh, E), itS = isIt(sh, S);

@@ -81,7 +81,8 @@ export function boot(mod) {
   W.HUB = { id: mod.id, ready: false, frames: 0, error: '', probe: () => probe(S), info: () => { const r = S.renderer; if (!r) return null; const i = r.info; i.autoReset = false; i.reset(); S.composer.render(0.016); const o = { calls: i.render.calls, tris: i.render.triangles, heap: S.heap || 0, most: S.most || 0 }; i.autoReset = true; return o; } };
   // owner 12-19: the OS "reduce motion" switch only calms a hub (it still moves, at full quality: 12-19 PM); Olympus's own effects-off or ?still=1 stops it
   const calm = reduced() || (tier() === 'off' && (P() && P().why) === 'reduced-motion');
-  const still = (tier() === 'off' && !calm) || Q.get('still') === '1';
+  // 01-01: "hold still" in Settings is HIS word, not the computer's: a hub stands then too
+  const still = (W.OlyMotion && W.OlyMotion.still) || (tier() === 'off' && !calm) || Q.get('still') === '1';
   const lite = tier() === 'lite';
   S.still = still; S.lite = lite; first(S, mod.id);
 

@@ -11,32 +11,33 @@ from .. import tools_mac as M
 from ..tools import Refused
 
 LEAVE = re.compile(r"ninja\s*_?-?trader|nq[ _-]?liquidity|\bbots?\b|start_?bot|\btradovate\b|\brithmic\b", re.I)
-PROGRAMS = re.compile(r"^(?:ninjatrader.*|pythonw?|py|cmd|powershell|pwsh|conhost|openconsole|windowsterminal|wt|regedit|mmc|taskmgr|consent|credentialuibroker|lockapp|logonui|securityhealth\w*)$", re.I)
-SHUT = re.compile(r"trading ?view|tradovate|rithmic|topstep|\bmffu\b|my ?funded|broker|\borders?\b.*\b(?:buy|sell)\b|pass ?words?|1password|bitwarden|keepass|lastpass|authenticator|credential|\bsign[ -]?in\b|\blog ?in\b|registry editor|command prompt|\bbank(?:ing)?\b|paypal|check ?out", re.I)
+PROGRAMS = re.compile(r"^(?:ninjatrader.*|pythonw?|py|cmd|powershell|pwsh|conhost|openconsole|windowsterminal|wt|regedit|mmc|taskmgr|consent|credentialuibroker|lockapp|logonui|securityhealth\w*|mintty|alacritty|wezterm(?:-gui)?|kitty|tabby|hyper|wsl|bash)$", re.I)
+CONSOLE = ("consolewindowclass", "cascadia_hosting_window_class", "pseudoconsolewindow", "mintty")                                # a console carries the name of the program that runs in it: node, git, ssh
+SHUT = re.compile(r"trading ?view|tradovate|rithmic|topstep|\bmffu\b|my ?funded|broker|\borders?\b.*\b(?:buy|sell)\b|pass ?words?|1password|bitwarden|keepass|lastpass|authenticator|credential|\bsign[ -]?in\b|\blog ?in\b|registry editor|command prompt|\bbank(?:ing)?\b|paypal|venmo|cash ?app|zelle|robinhood|coinbase|kraken|binance|webull|thinkorswim|schwab|fidelity|\bchase (?:online|bank|for business)\b|wells fargo|capital one|\blog ?on\b|check ?out|^\S+! [\d,]+\.\d|[\u25b2\u25bc]", re.I)
 SHELL = ("progman", "workerw", "shell_traywnd", "shell_secondarytraywnd")
 VK = {"ctrl": 0x11, "shift": 0x10, "alt": 0x12, "enter": 0x0D, "esc": 0x1B, "tab": 0x09, "space": 0x20, "down": 0x28, "up": 0x26, "left": 0x25, "right": 0x27, "'": 0xDE, "[": 0xDB, "]": 0xDD, ";": 0xBA, "/": 0xBF, **{c: ord(c.upper()) for c in "abcdefghijklmnopqrstuvwxyz0123456789"}}
 MEDIA = {"toggle": 0xB3, "next": 0xB0, "back": 0xB1, "stop": 0xB2}
 # one button of one window, by the name a screen reader says; the names are fixed words of this program, never words of his, of a page or of a model (his search words only have to be IN the name)
 BUTTON = r"""$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $A = [Windows.Automation.AutomationElement]
-$w = $A::FromHandle([IntPtr][int64]$env:OLY_W); $kind = New-Object Windows.Automation.PropertyCondition $A::ControlTypeProperty, ([Windows.Automation.ControlType]::Button); $end = (Get-Date).AddSeconds([int]$env:OLY_S)
+$w = $A::FromHandle([IntPtr][int64]$env:OLY_W); $kind = New-Object Windows.Automation.PropertyCondition $A::ControlTypeProperty, ([Windows.Automation.ControlType]::Button); $end = (Get-Date).AddSeconds([int]$env:OLY_S); $bare = '^[\s\u2022\u25cf]*(?:\(\d+\+?\)\s*)?|[\u200b-\u200f\u202a-\u202e\u2066-\u2069]|\s+$'
 do { foreach ($b in $w.FindAll('Descendants', $kind)) { $n = [string]$b.Current.Name; $hit = $false
 foreach ($x in $env:OLY_N.Split('|')) { if ($x.EndsWith('*')) { if ($n.StartsWith($x.TrimEnd('*'), 'OrdinalIgnoreCase') -and $n.IndexOf($env:OLY_Q, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $hit = $true } } elseif ($n -eq $x) { $hit = $true } }
-if ($hit -and $b.Current.IsEnabled) { if (-not $env:OLY_L) { $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }; Write-Output 'ok'; exit 0 } }
+if ($hit -and $b.Current.IsEnabled) { if ($env:OLY_T -and ([string]$w.Current.Name -replace $bare, '') -cne ($env:OLY_T -replace $bare, '')) { Write-Output 'moved'; exit 0 }; if (-not $env:OLY_L) { $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }; Write-Output 'ok'; exit 0 } }
 Start-Sleep -Milliseconds 400 } while ((Get-Date) -lt $end); Write-Output 'none'"""
 # where the cursor stands, told apart by what a screen reader sees: a search field, a text with or without words in it, or nothing to write in. Not one word of it is read out
 FIELD = r"""$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $end = (Get-Date).AddSeconds([int]$env:OLY_S); $x = 'none'
 do { try { $f = [Windows.Automation.AutomationElement]::FocusedElement; $c = $f.Current; $k = $c.ControlType.Id; $ro = $false; $own = $c.ClassName -match 'slate|markup|editor'; try { $ro = $f.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.IsReadOnly } catch { }
-if ($ro -or -not ($own -or $k -eq 50003 -or $k -eq 50004 -or $k -eq 50030)) { $x = 'none' } elseif (($k -eq 50003 -or $k -eq 50004) -and -not $own -and $c.Name -notmatch '[@#]') { $x = 'search' }
+if ($c.IsPassword -or $ro -or -not ($own -or $k -eq 50003 -or $k -eq 50004 -or $k -eq 50030)) { $x = 'none' } elseif (($k -eq 50003 -or $k -eq 50004) -and -not $own -and $c.Name -notmatch '[@#]') { $x = 'search' }
 else { $t = ''; try { $t = $f.GetCurrentPattern([Windows.Automation.TextPattern]::Pattern).DocumentRange.GetText(20) } catch { }; if ($t -replace '[\s\uFEFF\u200B]', '') { $x = 'draft' } else { $x = 'text' } } } catch { $x = 'none' }
 if ($x -eq $env:OLY_X -or (-not $env:OLY_X -and $x -ne 'none')) { break }; Start-Sleep -Milliseconds 200 } while ((Get-Date) -lt $end); Write-Output $x"""
 
 
 def leave(w):
     """a window nobody but he touches: moved, put down, closed or typed into by him alone. Not sure whose it is = leave it"""
-    exe = re.sub(r"\.exe$", "", w.get("exe") or "", flags=re.I); return not exe or bool(PROGRAMS.match(exe) or LEAVE.search(f"{exe} {w.get('title', '')}"))
+    exe = re.sub(r"\.exe$", "", w.get("exe") or "", flags=re.I); return not exe or (w.get("kind") or "").lower() in CONSOLE or bool(PROGRAMS.match(exe) or LEAVE.search(f"{exe} {w.get('title', '')}"))
 def shut(w):
     """a window no letter is typed into"""
-    return leave(w) or bool(SHUT.search(w.get("title", ""))) or w.get("kind") == "#32770"                              # a small question of Windows: Run, Save as, a password
+    return leave(w) or bool(SHUT.search(w.get("title", "")) or SHUT.search(re.sub(r"\.exe$", "", w.get("exe") or "", flags=re.I))) or w.get("kind") == "#32770"                              # a small question of Windows: Run, Save as, a password
 def jarvis(w): return bool(re.search(r"\b(?:olympus|jarvis)\b", w.get("title", ""), re.I))                            # the page he talks to me in
 
 
@@ -62,7 +63,7 @@ class Hands:
                          ("GetWindowThreadProcessId", T.DWORD, V, P(T.DWORD)), ("GetWindowRect", B, V, P(T.RECT)), ("SetForegroundWindow", B, V), ("ShowWindowAsync", B, V, I), ("SetWindowPos", B, V, V, I, I, I, I, T.UINT), ("PostMessageW", B, V, T.UINT, V, V), ("SendInput", T.UINT, T.UINT, P(_INPUT), I),
                          ("GetAsyncKeyState", ctypes.c_short, I), ("MapVirtualKeyW", T.UINT, T.UINT, T.UINT), ("VkKeyScanW", ctypes.c_short, T.WCHAR), ("EnumDisplayMonitors", B, V, V, self.SCREENS, V), ("GetMonitorInfoW", B, V, P(_SCREEN)), ("LockWorkStation", B), ("OpenClipboard", B, V), ("EmptyClipboard", B), ("SetClipboardData", V, T.UINT, V), ("CloseClipboard", B)): kind(u, n, r, *a)
         kind(u, "GetWindowLongPtrW" if hasattr(u, "GetWindowLongPtrW") else "GetWindowLongW", ctypes.c_ssize_t, V, I)
-        for n, r, *a in (("OpenProcess", V, T.DWORD, B, T.DWORD), ("CloseHandle", B, V), ("QueryFullProcessImageNameW", B, V, T.DWORD, T.LPWSTR, P(T.DWORD)), ("GlobalAlloc", V, T.UINT, ctypes.c_size_t), ("GlobalLock", V, V), ("GlobalUnlock", B, V), ("GlobalFree", V, V), ("GetProcessTimes", B, V, *[P(ctypes.c_uint64)] * 4), ("K32EnumProcesses", B, P(T.DWORD), T.DWORD, P(T.DWORD))): kind(k, n, r, *a)
+        for n, r, *a in (("OpenProcess", V, T.DWORD, B, T.DWORD), ("CloseHandle", B, V), ("QueryFullProcessImageNameW", B, V, T.DWORD, T.LPWSTR, P(T.DWORD)), ("GlobalAlloc", V, T.UINT, ctypes.c_size_t), ("GlobalLock", V, V), ("GlobalUnlock", B, V), ("GlobalFree", V, V), ("GetProcessTimes", B, V, *[P(ctypes.c_uint64)] * 4), ("GetTickCount64", ctypes.c_uint64), ("K32EnumProcesses", B, P(T.DWORD), T.DWORD, P(T.DWORD))): kind(k, n, r, *a)
         kind(d, "DwmGetWindowAttribute", ctypes.c_long, V, T.DWORD, V, T.DWORD); kind(o, "CoCreateInstance", ctypes.c_long, V, V, T.DWORD, V, V); kind(o, "CoInitializeEx", ctypes.c_long, V, T.DWORD); kind(o, "CoUninitialize", None); self._dll = (u, k, d, o); return self._dll
     def _u(self):
         """user32, and this thread sees real points, not ones made bigger for an old program"""
@@ -104,13 +105,13 @@ class Hands:
             if u.GetMonitorInfoW(m, ctypes.byref(s)): r = s.work; L.append({"x": r.left, "y": r.top, "w": r.right - r.left, "h": r.bottom - r.top, "main": bool(s.flags & 1)})
             return True
         u.EnumDisplayMonitors(None, None, self.SCREENS(each), None); return sorted(L, key=lambda s: (s["x"], s["y"]))
-    def place(self, w, x, y, wide, high):
-        """move a window; the see-through edge Windows draws round it is counted in, so two halves really touch"""
+    def place(self, w, x, y, wide, high, back=False):
+        """move a window; the see-through edge Windows draws round it is counted in, so two halves really touch. back = the numbers were read from the window itself, edge and all"""
         if leave(w) or not self.there(w): return False
         u, _, d, _ = self._load(); self._u(); h = w["id"]
         if u.IsIconic(h) or u.IsZoomed(h): u.ShowWindowAsync(h, 9); time.sleep(.15)
         a, b = T.RECT(), T.RECT(); u.GetWindowRect(h, ctypes.byref(a)); e = (0, 0, 0, 0)
-        if not d.DwmGetWindowAttribute(h, 9, ctypes.byref(b), ctypes.sizeof(b)) and b.right > b.left: e = tuple(min(20, max(0, v)) for v in (b.left - a.left, b.top - a.top, a.right - b.right, a.bottom - b.bottom))
+        if not back and not d.DwmGetWindowAttribute(h, 9, ctypes.byref(b), ctypes.sizeof(b)) and b.right > b.left: e = tuple(min(20, max(0, v)) for v in (b.left - a.left, b.top - a.top, a.right - b.right, a.bottom - b.bottom))
         return bool(u.SetWindowPos(h, None, x - e[0], y - e[1], wide + e[0] + e[2], high + e[1] + e[3], 0x4214))          # keep its place in the pile, do not wake it, do not wait for a program that hangs
     def show(self, w, how):
         """how: min | max | back"""
@@ -163,10 +164,10 @@ class Hands:
     def media(self, what):
         """the play, next and back keys of a keyboard: Windows gives them to the player, whatever is in front"""
         self._u(); v = MEDIA[what]; return self._send([self._key(v, more=1), self._key(v, True, 1)])
-    def button(self, w, names, words="", seconds=5, look=False):
-        """press the one button that is called like that -> True when it was there. look = only see whether it is there"""
+    def button(self, w, names, words="", seconds=5, look=False, title=""):
+        """press the one button that is called like that -> True when it was there. look = only see whether it is there. title = press only while the window still has this title"""
         if leave(w) or not self.there(w): return False
-        return M.powershell(BUTTON, seconds + 12, OLY_W=str(w["id"]), OLY_N="|".join(names), OLY_Q=words, OLY_S=str(seconds), OLY_L="1" if look else "").strip().endswith("ok")
+        return M.powershell(BUTTON, seconds + 12, OLY_W=str(w["id"]), OLY_N="|".join(names), OLY_Q=words, OLY_S=str(seconds), OLY_L="1" if look else "", OLY_T=title).strip().endswith("ok")
     def field(self, want="", seconds=2):
         """where the cursor is: "search" (a plain field) | "text" (an empty text) | "draft" (a text with words in it) | "none" | "?" (Windows did not say). want = wait for that one"""
         try: x = M.powershell(FIELD, seconds + 12, OLY_S=str(seconds), OLY_X=want).strip().split()
@@ -195,7 +196,7 @@ class Hands:
     def mic(self, program):
         """does this program hold the microphone now? Windows writes that down for its own little microphone sign. None = nothing is written down about it"""
         import winreg
-        out = None
+        seen = []; k = self._load()[1]; on = (time.time() - k.GetTickCount64() / 1000 + 11644473600) * 1e7                  # since when this PC runs, in the numbers of Windows: what a power cut left open is not a call
         for more in ("\\NonPackaged", ""):
             try:
                 with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone" + more) as h:
@@ -203,10 +204,10 @@ class Hands:
                         n = winreg.EnumKey(h, i)
                         if program.lower() not in re.split(r"[#\\]", n.lower())[-1]: continue
                         try:
-                            with winreg.OpenKey(h, n) as k: a, b = winreg.QueryValueEx(k, "LastUsedTimeStart")[0], winreg.QueryValueEx(k, "LastUsedTimeStop")[0]; out = bool(out) or bool(a and not b)
+                            with winreg.OpenKey(h, n) as k: a, b = winreg.QueryValueEx(k, "LastUsedTimeStart")[0], winreg.QueryValueEx(k, "LastUsedTimeStop")[0]; seen.append((a, bool(a > on and not b)))          # an old version of the program leaves its own line: the newest one counts
                         except OSError: continue
             except OSError: continue
-        return out
+        return max(seen)[1] if seen else None
 
     # ---- the rest
     def copy(self, text):

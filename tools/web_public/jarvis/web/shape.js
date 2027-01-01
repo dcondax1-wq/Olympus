@@ -46,7 +46,7 @@ export function plain(q0) {
   return q.replace(/\bthe (?:us|usa|states)\b/g, 'the united states').replace(/^us (?=[a-z])/, 'united states ') || String(q0);
 }
 /** "last year", "last season", "this time" as a year, for the encyclopedia's titles; '' = he named none */
-export function yearOf(q, now = new Date()) { const y = now.getFullYear(); if (/\b(?:19|20)\d\d\b/.test(q)) return ''; return /\blast (?:year|season)\b/.test(q) ? String(y - 1) : /\bthis (?:year|season|time)\b|\b(?:latest|most recent|newest|recently)\b/.test(q) ? String(now.getMonth() > 5 ? y : y - 1) : ''; }
+export function yearOf(q, now = new Date()) { const y = now.getFullYear(); if (/\b(?:19|20)\d\d\b/.test(q)) return ''; if (/\bthis year\b/.test(q) && !/\b(?:won|wins?|winners?|champions?|took)\b/.test(q)) return String(y); if (/\bnext year\b/.test(q)) return String(y + 1); return /\blast (?:year|season)\b/.test(q) ? String(y - 1) : /\bthis (?:year|season|time)\b|\b(?:latest|most recent|newest|recently)\b/.test(q) ? String(now.getMonth() > 5 ? y : y - 1) : ''; }
 export function shape(q0) {
   const q = trim1(String(q0)), all = tokens(q).map((w) => w.toLowerCase()), words = all.filter((w) => !SMALL.has(w) || w === 'one' && / formula one\b/.test(' ' + q)), base = words.length ? words : all.filter((w) => w.length > 3), stems = [...new Set(base.map(stem))], kin = new Set();
   for (const w of all) { const k = KIN[w] || KIN[stem(w)] || KIN[w.replace(/s$/, '')]; if (k) k.split(' ').forEach((x) => kin.add(stem(x))); }

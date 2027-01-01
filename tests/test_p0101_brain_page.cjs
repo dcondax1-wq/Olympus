@@ -1,6 +1,6 @@
 /* JARVIS with a key, on the real page with a pretend AI (team BRAIN, 2027-01-01): the mind answers first, his commands and his own things stay with the ears, the tools, the yes, the second provider, the words as they come.
- *   NODE_PATH=$(npm root -g) node tests/test_p0101_brain_page.cjs [talk|hands|down]          without a word: all three, side by side */
-const { rig, KEYS } = require('./p0101_brain_rig.cjs'), { spawnSync, spawn } = require('child_process');
+ *   NODE_PATH=$(npm root -g) node tests/test_p0101_brain_page.cjs [talk|hands|mix|down]          without a word: all four, two at a time */
+const { rig, KEYS } = require('./p0101_brain_rig.cjs'), { spawn } = require('child_process');
 let ok = 0, bad = 0; const check = (n, v, x) => { if (v) { ok++; console.log('PASS ' + n); } else { bad++; console.log('FAIL ' + n + '  -> ' + JSON.stringify(x === undefined ? v : x).slice(0, 500)); } };
 const DEAD = /smart(?:er)? brain|AI brain|cannot answer that one|resting/i, fresh = (R) => R.p.evaluate(() => { window.JARVIS_SMART.agent && window.JARVIS_SMART.agent.fresh(); });
 const SECRET = /quartz|otter|4412|Dana|Fern Street|hunter2/i;
@@ -33,6 +33,16 @@ const PART = {
     plan = (a) => (a.tools.includes('googleSearch') ? { status: 403, body: { error: { code: 403, message: 'this model is not available' } } } : a.tools.includes('browser_search') ? { text: 'The newest one is out since Friday【2†L1-L3】.' } : 'I do not know.'); r = await say('what is the latest version of python right now'); check("Google's search shut: Groq's own search answers, its marks cut out", /since Friday\./.test(r.text), [r.text, r.asked.map((a) => a.tools)]);
     check('no page error', !R.errs.length, R.errs); await R.close();
   },
+  async mix() {
+    const R = await rig({ think: (a) => `Here is what I know about ${a.question.slice(0, 60)}.` }); const say = async (t) => { await fresh(R); return R.say(t); };
+    let r = await say('hello'); check('the very first sentence is the mind\'s', r.brain === 'Groq', [r.intent, r.text]);
+    r = await say('add eggs and flour to my shopping list'); check('a command right after a chat is done, on the right list', !r.asked.length && /eggs, flour/.test(r.text) && r.intent === 'core_tool', [r.intent, r.text]); r = await say("what's on my shopping list"); check('and it is there', !r.asked.length && /eggs, flour/.test(r.text), r.text);
+    r = await say('remind me to stretch at 6 pm and tell me who Ada Lovelace was'); check('to do and to know in one sentence: both', /stretch/.test(r.text) && /Here is what I know about tell me who Ada Lovelace was/.test(r.text) && r.asked.length === 1 && !/stretch/.test(JSON.stringify(r.asked[0].body)), [r.text, r.asked.length]);
+    r = await say('tell me about Rome and set a timer for 3 minutes'); check('also the other way round', /3 minutes, started/.test(r.text) && /about Rome/.test(r.text), r.text);
+    r = await say('between us: I hate my job'); check('"between us" goes to nobody', !r.asked.length && r.text, [r.text, r.asked.length]); r = await say('keep my words here'); check('his privacy choice is heard on the device', !r.asked.length && r.intent === 'words_off', [r.intent, r.text]);
+    r = await say('text Nova_7 that I am late'); check('a message is made ready here, not "kept private"', !r.asked.length && /I am late/.test(r.text) && r.intent !== 'kept_private', [r.intent, r.text]);
+    r = await say('turn on the brain on this device'); check('the brain on this device is not the key page', r.intent !== 'key_setup', [r.intent, r.text]); r = await say('set up smart mode'); check('"set up smart mode" opens the three steps', r.intent === 'key_setup' && await R.p.evaluate(() => !!document.querySelector('dialog.jks[open]')), r.intent); check('no page error', !R.errs.length, R.errs); await R.close();
+  },
   async down() {
     let plan = () => 'Fine.'; const R = await rig({ keys: { groq: KEYS.groq, gemini: 'AIzaPRETEND000000000000000000000000000' }, think: (a) => plan(a) }); await R.say('hello'); const say = async (t) => { await fresh(R); return R.say(t); };
     plan = (a) => (a.provider === 'groq' ? { status: 429, body: { error: { message: 'Rate limit reached for requests per day (RPD): Limit 100. Please try again in 7m12s.' } } } : 'Gemini took over, sir.'); let r = await say('tell me about volcanoes'); check('one is out of turns: the other answers, and says so in one word', /Gemini took over/.test(r.text) && r.brain === 'Gemini', [r.text, r.brain]);
@@ -43,6 +53,7 @@ const PART = {
 };
 (async () => {
   const one = process.argv[2]; if (one) { await PART[one](); console.log(`${one}: ${ok}/${ok + bad} passed`); process.exit(bad ? 1 : 0); }
-  const R = await Promise.all(Object.keys(PART).map((k) => new Promise((done) => { let o = ''; const c = spawn(process.execPath, [__filename, k], { env: process.env }); c.stdout.on('data', (d) => { o += d; }); c.stderr.on('data', (d) => { o += d; }); c.on('close', (code) => done([code, o])); })));
+  const go1 = (k) => new Promise((done) => { let o = ''; const c = spawn(process.execPath, [__filename, k], { env: process.env }); c.stdout.on('data', (d) => { o += d; }); c.stderr.on('data', (d) => { o += d; }); c.on('close', (code) => done([code, o])); });
+  const L = Object.keys(PART), R = [], lane = async () => { while (L.length) R.push(await go1(L.shift())); }; await Promise.all([lane(), lane()]);
   R.forEach(([, o]) => console.log(o.trim())); const p = R.map((x) => (x[1].match(/^PASS/gm) || []).length).reduce((a, b) => a + b, 0), f = R.map((x) => (x[1].match(/^FAIL/gm) || []).length).reduce((a, b) => a + b, 0); console.log(`\n${p}/${p + f} passed`); process.exit(f || R.some((x) => x[0]) ? 1 : 0);
 })().catch((e) => { console.log('FAIL crashed', e); process.exit(1); });

@@ -2,7 +2,7 @@
 import hashlib, http.server, json, os, pathlib, re, shutil, sqlite3, subprocess, sys, tempfile, threading, time, types, unittest, urllib.parse
 from unittest import mock
 os.environ.setdefault("OLYMPUS_HOME", tempfile.mkdtemp())
-from core import context, server, store, tools, tools_macrenew as R
+from core import brain, context, server, store, tools, tools_macrenew as R
 from core.mac import fetch, renew
 from tests import pretend_mac
 tools.load()
@@ -40,7 +40,7 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.h = pathlib.Path(tempfile.mkdtemp()).resolve(); self.addCleanup(shutil.rmtree, self.h, True); self.hub = Hub(self); self.left = []
         for p in (mock.patch.dict(os.environ, {"OLYMPUS_HOME": str(self.h), "OLY_API": self.hub.url, "OLY_RAW": self.hub.url, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}), mock.patch.object(renew, "ROOT", self.h / "app"), mock.patch.object(renew, "launched", lambda: True), mock.patch.object(renew, "leave", lambda stop=None: self.left.append(1) or True),
-                  mock.patch.dict(R.S, {"stop": None, "run": None, "job": None, "now": False})): p.start(); self.addCleanup(p.stop)
+                  mock.patch.dict(R.S, {"stop": None, "run": None, "job": None, "now": False}), mock.patch.object(brain, "ask", side_effect=tools.Refused("No AI in this test."))): p.start(); self.addCleanup(p.stop)
         pretend_mac.on(self); self.put("app", A, TINY)
     def put(self, where, sha, files):
         for k, v in {**files, "VERSION": f"pc {sha}\n".encode()}.items(): f = self.h / where / k; f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(v)
@@ -90,7 +90,7 @@ class Look(Base):
     def test_not_an_installed_copy(self):
         with mock.patch.object(renew, "ROOT", ROOT):
             self.assertIsNone(renew.here()); self.assertFalse(renew.renew()["ok"])
-            for s in ("update olympus", "which version are you"): r = self.say(s); self.assertFalse(r["ok"]); self.assertIn("cannot update itself", r["say"]); self.assertIn(renew.LINE, r["detail"]); self.assertNotIn("bash", r["say"])
+            for s in ("update olympus", "which version are you"): r = self.say(s); self.assertEqual("version" in s, r["ok"]); self.assertIn("cannot update itself", r["say"]); self.assertIn(renew.LINE, r["detail"]); self.assertNotIn("bash", r["say"])
             self.assertIn(renew.LINE, tools.call("mac_update")["detail"])
             with mock.patch.object(R.M, "MAC", True): self.assertIsNone(R.start(threading.Event()))
         self.assertEqual([], self.hub.asked)
@@ -142,6 +142,12 @@ class Trial(unittest.TestCase):
     def test_a_mac_part_that_is_broken(self):
         (self.a / "core/tools.py").write_text("TOOLS, BROKEN = {}, {'tools_macrenew': 'ImportError: x'}\ndef load(): pass\n")
         with mock.patch.dict(os.environ, {"OLY_MAC": "1"}): self.assertIn("tools_macrenew", fetch.trial(self.a, self.h, new=True))
+    def test_his_notes_are_out_of_reach(self):
+        from core import journal
+        (self.h / "Olympus Notes/.obsidian").mkdir(parents=True); (self.a / "core/__main__.py").write_text("import os, sys\nsys.exit('vault: ' + os.environ['OLYMPUS_VAULT'])\n")
+        with mock.patch.dict(os.environ, {"HOME": str(self.h)}):
+            self.assertEqual(self.h / "Olympus Notes", journal.vault()); v = fetch.answers(self.a, self.h); self.assertRegex(v, r"^vault: .+/none$")
+            with mock.patch.dict(os.environ, {"OLYMPUS_VAULT": v[7:]}): self.assertIsNone(journal.vault())
     def test_his_records_are_not_in_the_one_that_starts(self):
         sqlite3.connect(self.h / "core.db").close(); (self.a / "core/__main__.py").write_text("import os, pathlib, sys\nsys.exit('home: ' + ','.join(sorted(os.listdir(os.environ['OLYMPUS_HOME']))))\n"); self.assertEqual("home: out", fetch.trial(self.a, self.h, new=True))
 

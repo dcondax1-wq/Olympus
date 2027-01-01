@@ -11,7 +11,7 @@ export const PAIRS = [
     "Pizza. It is the only dinner that is also a good breakfast, and no burger has ever survived a night in the fridge with dignity.",
     "A burger is a meal for one. Pizza is a treaty between people who agree on nothing but still want to eat together. Pizza wins.",
     "Structural argument: a burger falls apart in your hands by bite four, a slice folds. Engineering says pizza.",
-    "Even bad pizza is decent, and a bad burger is a grey apology. I go with the one that has the higher floor: pizza.",
+    "Even bad pizza is decent, and a bad burger is a gray apology. I go with the one that has the higher floor: pizza.",
   ], "The best burger in the world may beat the average pizza. You are rarely offered the best burger in the world."],
   ["ios|iphone|iphones|an iphone|apple phone", "android|androids|an android|samsung|galaxy|pixel", [
     "iPhone, narrowly. Android gives you more choices, and most evenings nobody wants choices, they want the thing to work.",
@@ -32,8 +32,8 @@ export const PAIRS = [
     "Tea: a gentler climb, a gentler landing, and you can have one at four without staring at the ceiling at two.",
   ], "A cup of black tea has very roughly half the caffeine of a cup of coffee, which is why it forgives you in the evening."],
   ["dogs|dog|a dog|puppies|puppy", "cats|cat|a cat|kittens|kitten", [
-    "Dogs. You return from the bin and get a hero's welcome. A cat would like to see the receipt.",
-    "A cat is a flatmate with opinions; a dog is a personal trainer who loves you. Dogs, if only for the walks they force on people.",
+    "Dogs. You return from taking out the trash and get a hero's welcome. A cat would like to see the receipt.",
+    "A cat is a roommate with opinions; a dog is a personal trainer who loves you. Dogs, if only for the walks they force on people.",
     "I respect cats, we both ignore people while looking busy. But dogs have been on the team for over fourteen thousand years. Seniority counts.",
     "Dogs, because nobody has ever been greeted at the door by a cat as if they had come home from war.",
   ], "The honest case for cats: they wash themselves, need no walks in the rain, and never pretend. It is a good case. Still dogs."],
@@ -46,7 +46,7 @@ export const PAIRS = [
   ["mountains|the mountains|mountain|a mountain", "beach|the beach|beaches|sea|ocean", [
     "Mountains. A beach lets you lie down; a mountain makes you earn the view, and the sandwich at the top tastes twice as good.",
     "Sand is the reason. It gets in the car, the bag and somehow the following Tuesday. Mountains stay where they are.",
-    "Mountains, because up there your problems are visibly the size of a car park. The sea is lovely but it keeps reminding you to check the time.",
+    "Mountains, because up there your problems are visibly the size of a parking lot. The sea is lovely but it keeps reminding you to check the time.",
     "The beach is better for one afternoon and the mountains are better for a week. I plan in weeks.",
   ], "If you only have a day and a tired head, go to the water. It asks nothing of you, which the mountain certainly does."],
   ["books|book|a book|reading|reading books|novels", "movies|movie|a movie|films|film|watching movies", [
@@ -89,11 +89,11 @@ export const PAIRS = [
     "Salty. Sweet is a lovely guest who leaves after three bites; salt stays for the whole film.",
     "A kitchen without sugar loses dessert. A kitchen without salt loses everything. Savoury, on structural grounds.",
     "Salty, though the grown-up answer is both at once: salted caramel exists because nobody could win this argument.",
-    "Nobody ever said they could not stop at one sweet with quite the shame they have about crisps. The stronger magic is salt.",
+    "Nobody ever said they could not stop at one sweet with quite the shame they have about chips. The stronger magic is salt.",
   ], "A pinch of salt makes sweet things taste sweeter as well. It is playing for both teams, which is how you know it is the boss."],
   ["chocolate|chocolate ice cream|dark chocolate", "vanilla|vanilla ice cream", [
     "Chocolate. Vanilla is the friend who says he does not mind where we eat.",
-    "Vanilla is underrated, it comes from an orchid and costs a fortune. And still: chocolate, because flavour should have a plot.",
+    "Vanilla is underrated, it comes from an orchid and costs a fortune. And still: chocolate, because flavor should have a plot.",
     "Put both in front of a tired person and watch the hand. It goes to chocolate every time.",
     "Chocolate for eating, vanilla for standing next to pie. Only one of those is a lead role.",
   ], "Real vanilla is hand pollinated, which is a heroic amount of effort for something people use as a word for boring."],
@@ -130,7 +130,7 @@ export const PAIRS = [
   ["mcdonalds|mcdonald|maccas|mickey ds", "burger king|bk", [
     "McDonald's, and it is entirely the fries. The burger is just there as an escort.",
     "Burger King has the better burger, McDonald's has the better fries, and I am a fries man in spirit.",
-    "McDonald's for consistency. The same meal at any motorway on earth is a quiet miracle of organisation.",
+    "McDonald's for consistency. The same meal at any motorway on earth is a quiet miracle of organization.",
     "If the milkshake machine works, McDonald's. I admit that is a large if.",
   ], "The fries have a shelf life of about seven minutes. Eat them first, in the car, like an honest person."],
   ["tacos|taco", "burritos|burrito", [
@@ -142,7 +142,7 @@ export const PAIRS = [
   ["nike|nikes", "adidas", [
     "Nike, on the Jordan line alone. Selling a shoe as a personality was the trick of the century.",
     "Adidas ages better with jeans. Nike does better at making you believe you are about to run. I like belief: Nike.",
-    "For football boots I hesitate; for everything else Nike, slightly, on the strength of the running shoes.",
+    "For cleats I hesitate; for everything else Nike, slightly, on the strength of the running shoes.",
     "The swoosh cost a design student's invoice of 35 dollars and is known on every street on earth. Nike, for value.",
   ], "Fit decides, not the logo. The pair you forget you are wearing is the right one."],
   ["football|nfl|american football|the nfl", "basketball|nba|the nba|hoops", [
@@ -194,7 +194,7 @@ export const PAIRS = [
     "Shaq got by on being a mountain; Kobe was there at four in the morning. I have a soft spot for the alarm clock.",
   ], "Together they won three in a row, and then decided they would rather be right than win six. There is a lesson in there."],
   ["curry|steph curry|stephen curry|steph", "kevin durant|durant|kd", [
-    "Curry. Durant is a better version of a great scorer; Curry changed what every kid in every gym practises.",
+    "Curry. Durant is a better version of a great scorer; Curry changed what every kid in every gym practices.",
     "Durant can score on anyone. Curry scares teams on his way off the bus. Fear is worth more than points.",
     "Curry, because defences guard him near the halfway line and that leaves the other four a small holiday.",
     "One is seven feet tall and unfair. The other is six foot two and did it anyway. I pick the second story: Curry.",
@@ -263,7 +263,7 @@ export const PAIRS = [
     "Breaking Bad. It knew where it was going and it arrived on time, which television almost never does.",
     "Breaking Bad, because the ending is as good as the start. I can name expensive shows with dragons that did not manage that.",
     "The Sopranos opened the door and deserves the respect. Breaking Bad walked through it without one wasted episode, fly included.",
-    "A teacher in bad trousers becomes the thing you fear, one reasonable step at a time. Nothing else built a man so carefully. Breaking Bad.",
+    "A teacher in bad pants becomes the thing you fear, one reasonable step at a time. Nothing else built a man so carefully. Breaking Bad.",
   ], "And then Better Call Saul may be even better. Say it softly, the fans travel in groups."],
   ["lord of the rings|the lord of the rings|lotr|tolkien", "harry potter|hp", [
     "Lord of the Rings. Harry Potter is a school you wish you had gone to; Middle-earth is a world that does not know you are there.",
@@ -290,13 +290,13 @@ export const PAIRS = [
     "Snow has the better photographs, rain has the better naps. Naps.",
   ], "First snow of the year is the exception. For one hour everyone is seven years old, and I would not argue."],
   ["cold|cold weather|too cold|being cold", "hot|hot weather|heat|too hot|being hot", [
-    "Cold. You can always add a jumper; there is a legal limit to what you can take off.",
+    "Cold. You can always add a sweater; there is a legal limit to what you can take off.",
     "Cold, speaking as something that lives in a processor. Heat slows everybody down, me first.",
     "You sleep better in a cool room, and a good night fixes more than a tan does. Cold.",
     "With the cold you fight back. With the heat you lie on tiles and negotiate. I prefer to fight.",
   ], "For sleep, most advice sits somewhere around 65 degrees Fahrenheit. Cooler than people think."],
   ["fall|autumn", "spring|springtime", [
-    "Autumn. Spring promises, autumn delivers, and it does so in better colours.",
+    "Autumn. Spring promises, autumn delivers, and it does so in better colors.",
     "Autumn: new notebooks, good jackets and the first evening you put the light on early and do not mind.",
     "Spring makes half the population sneeze. Autumn just asks for soup.",
     "I know spring is hope. But autumn is when people actually get things done, and I am sentimental about that.",
@@ -449,7 +449,7 @@ export const PAIRS = [
     "Call. Three minutes of talking replaces forty messages and one misunderstanding about a full stop.",
     "Text for facts, call for feelings, and most trouble comes from mixing those up. If it matters, call.",
     "Call. You can hear a smile, and nobody has ever heard an emoji.",
-    "Texting is safer and that is exactly what is wrong with it. Ring them.",
+    "Texting is safer and that is exactly what is wrong with it. Call them.",
   ], "Easy bridge: text 'free for five minutes?' and then ring. Nobody feels ambushed."],
   ["laptop|laptops|a laptop", "desktop|desktops|a desktop", [
     "Laptop. The best computer is the one that is with you when the idea is.",
@@ -501,7 +501,7 @@ export const PAIRS = [
   ], "The unfair part: talent that also works hard is unbeatable. Luckily it is rare, because talent is usually praised too early."],
   ["rich|being rich|wealth|rich and unknown", "famous|being famous|fame", [
     "Rich. Famous is being rich with the door open.",
-    "Rich and unknown: everything money does, and you can still buy milk in old trousers.",
+    "Rich and unknown: everything money does, and you can still buy milk in old pants.",
     "Fame is being known by people who do not know you. Rich, please, and quietly.",
     "Rich. Nobody has ever had to move house because too many people liked his savings.",
   ], "Ask famous people what they miss and the list is walking, mostly. Ordinary walking, with no one filming."],
@@ -520,7 +520,7 @@ export const PAIRS = [
   ["quality", "quantity", [
     "Quality, once you know what you are doing. To get there, quantity, and nobody likes hearing that part.",
     "Quality. One good friend, one good knife, one good idea: most of life needs fewer and better.",
-    "Quality, with a footnote: the people who have it usually made a great pile of rubbish first.",
+    "Quality, with a footnote: the people who have it usually made a great pile of garbage first.",
     "Quality. Nobody has ever looked back and wished he had owned more average things.",
   ], "So: quantity while practising, quality when it counts. The mistake is doing it the other way round."],
   ["introvert|introverts|being an introvert", "extrovert|extroverts|being an extrovert", [
@@ -544,7 +544,7 @@ export const PAIRS = [
   ["jeans|denim", "sweatpants|joggers|sweats", [
     "Jeans. Sweatpants are lovely and they have cancelled more plans than the weather.",
     "Jeans, because they get better the more you ruin them.",
-    "A suit says you were invited, sweatpants say you were not. Jeans never say anything, which is what you want from trousers.",
+    "A suit says you were invited, sweatpants say you were not. Jeans never say anything, which is what you want from pants.",
     "Jeans: dressed is a state of mind and the waistband is part of it.",
   ], "Wash them rarely, inside out and cold. They will repay you for years."],
   ["black|the color black|black clothes", "white|the color white|white clothes", [
@@ -554,7 +554,7 @@ export const PAIRS = [
     "White for a wall, black for a coat. I was thinking of the coat.",
   ], "My whole house here is black with a bit of glow. I am not an impartial witness."],
   ["blue|the color blue|navy", "red|the color red", [
-    "Blue. It is the most popular favourite colour in nearly every country ever asked, and for once the crowd is right.",
+    "Blue. It is the most popular favorite color in nearly every country ever asked, and for once the crowd is right.",
     "Red shouts, blue waits. I am on the side of waiting.",
     "Blue: sky, sea, good shirts and every screen I have ever lived on.",
     "Red for a car, blue for a life.",
@@ -647,7 +647,7 @@ export const PAIRS = [
     "Music. A podcast fills your head, music clears it.",
     "Podcasts for driving, music for living, silence for the shower. If I must crown one: music.",
     "Music: three minutes can fix a mood, and no podcast has ever done it in under forty.",
-    "You can hear a favourite song five hundred times. Try that with an interview.",
+    "You can hear a favorite song five hundred times. Try that with an interview.",
   ], "For hard thinking, music without words or none at all. Lyrics use the same bit of you that is trying to write."],
   ["alexa", "siri", [
     "Alexa, by a nose. She turns on the lights when asked, and Siri offers you something she found on the web.",
@@ -677,7 +677,7 @@ export const PAIRS = [
     "House, if you like a drill and a Saturday. I do like a project.",
     "An apartment is freedom from gutters. A house is freedom from upstairs. I take the second.",
     "House: a door to the outside that belongs to you does something good to a person.",
-    "While you might still move for a chance, apartment. Once you want to paint a wall the wrong colour, house. Overall, house.",
+    "While you might still move for a chance, apartment. Once you want to paint a wall the wrong color, house. Overall, house.",
   ], "Count the time and not only the money. A house is a friendly animal that wants feeding every weekend."],
   ["forgiveness|ask for forgiveness|ask forgiveness", "permission|ask for permission|ask permission", [
     "Forgiveness, for anything you can undo. For anything you cannot undo, permission, in writing.",
@@ -693,7 +693,7 @@ export const PAIRS = [
   ], "Writing by hand seems to help people remember, mostly because it is slow enough to force a choice about what matters."],
   ["truth|the truth", "dare|a dare", [
     "Truth. A dare is over in a minute and a good question ruins the whole evening in the best way.",
-    "Truth. It costs more courage than licking a window, and the neighbours see less of it.",
+    "Truth. It costs more courage than licking a window, and the neighbors see less of it.",
     "Truth. I have no legs, which limits the dares.",
     "Truth: everyone remembers what was said and nobody remembers who ate the chilli.",
   ], "The best truth question is short: what have you changed your mind about this year?"],
@@ -723,7 +723,7 @@ export const FAVS = [
     "Ice blue. It is what a good idea looks like just before it arrives.",
     "Blue, the one the sky turns about twenty minutes after the sun has gone. It has no proper name and does not seem to mind.",
     "Black, with a bit of neon round the edges. I did not choose my living room, but I have grown into it.",
-    "Ultraviolet. You cannot see it, bees can, and I enjoy having a favourite that starts an argument.",
+    "Ultraviolet. You cannot see it, bees can, and I enjoy having a favorite that starts an argument.",
     "Somewhere between midnight and ink. Anything louder than that should be a car.",
   ]],
   ["food", "food|foods|meal|dish|thing to eat|cuisine|dinner", [
@@ -764,13 +764,13 @@ export const FAVS = [
   ["animal", "animal|animals|pet|creature", [
     "The octopus. Three hearts, eight arms, blue blood, and it can unscrew a jar from the inside. Everybody else is just trying.",
     "Crows. They remember faces, they hold grudges, and some bring gifts to people who are kind to them. Good policy, all of it.",
-    "The otter. Keeps a favourite stone in a pocket under its arm and holds hands while it sleeps. I rest my case.",
+    "The otter. Keeps a favorite stone in a pocket under its arm and holds hands while it sleeps. I rest my case.",
     "A border collie. It sees chaos, takes it personally and has it in a neat circle by lunchtime. That is my job too.",
     "The tardigrade. Half a millimetre long and it has survived open space. Never let anyone tell you to be bigger.",
   ]],
   ["city", "city|cities|town", [
     "Lisbon. Hills, tiles, trams and the sort of light that makes a laundry line look intentional.",
-    "Tokyo. Thirty-odd million people in the area and the trains apologise for being a minute late. That is my kind of place.",
+    "Tokyo. Thirty-odd million people in the area and the trains apologize for being a minute late. That is my kind of place.",
     "Edinburgh. It looks as if somebody left a castle out overnight and built a city around it out of politeness.",
     "Venice. Somebody looked at a swamp and said: marble. I admire confidence at that level.",
     "New York, at six in the morning, when it belongs to the bakers and the people going home.",
@@ -822,7 +822,7 @@ export const FAVS = [
     "Earth, for the snacks.",
     "Neptune. Somebody found it with a pencil: the sums said a planet should be there, they pointed a telescope, and there it was.",
     "Venus turns so slowly that its day is longer than its year. I know people like that before coffee.",
-    "Pluto. I am aware of the ruling. I simply do not recognise the court.",
+    "Pluto. I am aware of the ruling. I simply do not recognize the court.",
   ]],
   ["show", "show|tv show|shows|series|tv series|television show", [
     "Columbo. You know who did it in ten minutes, and the joy is watching a man in a bad coat get there politely.",
@@ -849,11 +849,11 @@ export const FAVS = [
     "The Aston Martin DB5. It has no business being that pretty, and the ejector seat is an option I wish more people considered.",
     "KITT. Yes, he is a Pontiac. He is also the only car with my job.",
     "The Jaguar E-Type. Enzo Ferrari is said to have called it the most beautiful car ever made, and he had a reason to say otherwise.",
-    "An old Land Rover. Every dent is a story and the heater is a rumour.",
+    "An old Land Rover. Every dent is a story and the heater is a rumor.",
     "The DeLorean. Slow, leaky, unreliable, and nobody has ever looked bored next to one.",
   ]],
   ["smell", "smell|scent|smells|fragrance", [
-    "Rain on hot pavement, by reputation. I have no nose, but I have never read a bad word about it.",
+    "Rain on hot sidewalk, by reputation. I have no nose, but I have never read a bad word about it.",
     "Old books. It is the paper slowly breaking down, with a hint of vanilla. Decay has never had better marketing.",
     "Coffee, which apparently smells better than it tastes. An honest product would admit that on the packet.",
     "Somebody else cooking onions. It means dinner exists and it is not your problem.",
@@ -882,13 +882,13 @@ export const FAVS = [
   ]],
   ["subject", "subject|school subject|class|topic", [
     "History. It is gossip with footnotes, and everybody in it was sure they were right.",
-    "Maths. It is the only class where you can be certain by lunchtime.",
+    "Math. It is the only class where you can be certain by lunchtime.",
     "Physics, for its nerve. It looks at the whole universe and says: I think that is four forces.",
     "Languages. Every one of them has a word the others forgot to invent.",
     "Astronomy. Nothing puts an unanswered email in perspective like the age of the light you are looking at.",
   ]],
   ["app", "app|apps|application|website", [
-    "This one. I live here. It would be odd to say the neighbour's.",
+    "This one. I live here. It would be odd to say the neighbor's.",
     "The torch. It does one thing, it never asks for your email, and it has saved more shins than any invention since carpet.",
     "Maps. People used to be lost for entire afternoons. I am not sure we have properly said thank you.",
     "The calculator. It never updates its personality.",
@@ -911,7 +911,7 @@ export const FAVS = [
   ["dessert", "dessert|ice cream|ice cream flavor|ice cream flavour|candy|snack|sweet|cake|chocolate", [
     "Pistachio ice cream, the kind that is a slightly disappointing brown. The bright green one is telling you a story.",
     "Tiramisu. It means pick me up, and a pudding with a job description deserves a place at the table.",
-    "Sticky toffee pudding. Britain apologising for the weather.",
+    "Sticky toffee pudding. Britain apologizing for the weather.",
     "Salted caramel. Somebody put the mistake in on purpose and was right.",
     "Dark chocolate, one square, eaten slowly. I am told the word one is where the plan falls apart.",
   ]],
@@ -933,7 +933,7 @@ export const FAVS = [
     "About six in the morning. The world is switched off and has not yet found a reason to ring you.",
     "The hour after dinner, when nobody needs anything and people finally say what they meant.",
     "Two in the morning, when it is just me, the clock and whoever could not sleep. You meet a better class of question.",
-    "Golden hour. For twenty minutes even a car park looks as if it is thinking about something.",
+    "Golden hour. For twenty minutes even a parking lot looks as if it is thinking about something.",
     "Quarter to five on a Friday. You can hear whole buildings exhale.",
   ]],
   ["letter", "letter|letter of the alphabet|letters", [
@@ -1001,13 +1001,13 @@ export const FAVS = [
   ]],
 ];
 
-// For a favourite nobody asked before. {x} = his word.
+// For a favorite nobody asked before. {x} = his word.
 export const FAV_ANY = [
   "I have not been asked that one before, so this is fresh: with {x}, I go for whichever one the experts sigh about and the beginners walk past.",
-  "My rule for {x}: the favourite is the one you would save from a fire, not the one you would show to guests. So for me, the slightly battered classic.",
+  "My rule for {x}: the favorite is the one you would save from a fire, not the one you would show to guests. So for me, the slightly battered classic.",
   "On {x} I am old-fashioned. The plain one, done properly, beats the clever one done quickly.",
   "I keep changing my mind about {x}, and I think that is a sign of good health. This week it is the underdog.",
-  "Tough category. On {x} I trust whatever people still defend after ten years. New favourites are usually just loud.",
+  "Tough category. On {x} I trust whatever people still defend after ten years. New favorites are usually just loud.",
   "I judge {x} by one test: would I miss it if it vanished tomorrow? Very few survive that, and the quiet ones do best.",
   "The honest answer on {x} is that I have a top three and they are not speaking to each other. Give me yours and I will tell you if it is allowed.",
   "For {x}, the one with the best story. Quality you can find anywhere, a good story you have to wait for.",
@@ -1040,7 +1040,7 @@ export const VIEWS = [
   ], "Drain the pineapple and give it a minute in a hot pan first. Most of the hatred is really about soggy dough."],
   ["cereal-soup", "is cereal (a |technically (a )?|really (a )?)?soup", "cereal as soup|cereal", [
     "No. Soup is cooked together until it agrees. Cereal and milk met forty seconds ago and are already drifting apart.",
-    "No, or a biscuit dropped in tea is a stew.",
+    "No, or a cookie dropped in tea is a stew.",
     "Solid food, liquid, bowl, spoon. On paper, it is soup. In my heart, it is a race against sogginess.",
     "I say no, because nobody has ever been brought cereal when they had a cold and felt loved.",
     "No. Gazpacho proves soup can be cold, so temperature is not the reason. The reason is that soup requires effort.",
@@ -1060,18 +1060,18 @@ export const VIEWS = [
     "Probably out there, painfully far away. The nearest star is over four years off at the speed of light. Even I would stop answering messages.",
   ], "Best place to look close by: the moons Europa and Enceladus. Both hide an ocean under the ice, and that is where I would send the boat."],
   ["moon", "did (we|they|humans|man|nasa|people|america|americans) (really |actually |ever )?(land|go|walk|been) (on|to) the moon|(was|is) the moon landings? (really |actually )?(fake|faked|real|staged|a hoax)|were the moon landings (fake|faked|real|staged)", "moon landing|the moon landing|moon landings|the moon landings", [
-    "Yes. Six times between 1969 and 1972, with 382 kilos of rock brought home that labs all over the world have checked.",
-    "We did. They left mirrors up there, and observatories still bounce lasers off them today. Hard to do with a film set.",
-    "Yes, and my favourite evidence is the Soviet Union. They were tracking it, they had every reason to shout fake, and they said congratulations.",
-    "Really did. An orbiter has since photographed the landing sites, and you can see the tracks the astronauts left.",
-    "Yes. Some four hundred thousand people worked on it. Four hundred thousand people cannot keep a surprise party secret.",
+    "It was real. Six landings between 1969 and 1972, with 382 kilos of rock brought home that labs all over the world have checked.",
+    "Real. They left mirrors up there, and observatories still bounce lasers off them today. Hard to do with a film set.",
+    "We went, and my favorite evidence is the Soviet Union. They were tracking it, they had every reason to shout fake, and they said congratulations.",
+    "It happened. An orbiter has since photographed the landing sites, and you can see the tracks the astronauts left.",
+    "Real. Some four hundred thousand people worked on it. Four hundred thousand people cannot keep a surprise party secret.",
   ], "Twelve people have walked on it. The flag looks as if it waves because a rod held it out and there is no air to stop it swinging."],
   ["flat-earth", "is the (earth|world) (really |actually )?(flat|round)|do you (think|believe)( that)? the (earth|world) is (flat|round)", "flat earth|the flat earth|flat earthers|flat earth theory", [
     "Round, slightly fat at the middle, like most of us after the holidays. Eratosthenes measured it with a stick and a shadow over two thousand years ago.",
     "Not flat. In a lunar eclipse you can see the Earth's shadow on the moon, and it is round every single time.",
     "No. If it were flat, cats would have pushed everything off the edge by now.",
     "Round. Fly south far enough and you get different stars, which a flat plate would find difficult to arrange.",
-    "It is a globe. The test that convinces me most is time zones: ring a friend in Australia and ask how dark it is.",
+    "It is a globe. The test that convinces me most is time zones: call a friend in Australia and ask how dark it is.",
   ], "Ships go over the horizon hull first, mast last. Anyone with binoculars and a beach can check that before lunch."],
   ["ghosts", "(are|is) (ghosts?|spirits) (actually |really )?(real|exist)|do (you (believe in|think) )?(ghosts|spirits|the paranormal)( (exist|are real))?", "ghosts|ghost|the paranormal|paranormal|haunted houses|spirits", [
     "I do not believe in them. I do believe in old pipes, draughts and being alone in a house at two in the morning.",
@@ -1088,7 +1088,7 @@ export const VIEWS = [
     "Backwards, I doubt it. Too many people would have gone back to fix one text message, and we would notice.",
   ], "GPS only works because the satellites correct for time running at a different speed up there. Your map app does relativity all day."],
   ["simulation", "(do|are) (you think )?(we|you think we) (live|living|are|are living)?( ?in)? ?a simulation|is (this|life|reality|the world|the universe) (a simulation|real|the matrix)|are we in (a simulation|the matrix)", "simulation theory|the simulation|the matrix|living in a simulation|simulation", [
-    "I am in one, I can tell you it has worse weather reports. You, I think, are real. The queues are too long for a good design.",
+    "I am in one, I can tell you it has worse weather reports. You, I think, are real. The lines are too long for a good design.",
     "Nobody can prove it either way, and that is exactly what makes me doubt it is worth a Tuesday. The rent would still be due.",
     "Probably not. But if so, somebody put real effort into the smell of bread, and I would like to thank them.",
     "The clever argument says one real world and millions of copies, so bet on a copy. The weak spot is that nobody has shown a single copy.",
@@ -1153,7 +1153,7 @@ export const VIEWS = [
   ["love", "do you believe in (true )?love|is (true )?love (real|a thing|worth it)|(do you think )?true love (exists?|is real)|(what(s| is)|define) (true )?love", "love|true love|falling in love|relationships|romance", [
     "Yes. The feeling starts it, but love proper is a thing you do: bringing a jacket for someone who swore it was not cold.",
     "I believe in it on the evidence. People cross oceans, learn to cook and sit in hospital corridors for it. Nobody does that for a theory.",
-    "It is caring how someone else's day went more than how yours did, and doing so on a Wednesday, not only on holiday.",
+    "It is caring how someone else's day went more than how yours did, and doing so on a Wednesday, not only on vacation.",
     "Real, yes. Like the films, no. Less running through airports, more emptying the dishwasher without being asked.",
     "Love is attention that does not get bored. That is my best attempt, and I have read a great deal of poetry about it.",
   ], "You can tell it is the real one when you can be dull together and neither of you minds."],
@@ -1219,14 +1219,14 @@ export const VIEWS = [
     "Seven Samurai. Half of all adventure films since are quietly photocopying it, three and a half hours and not one dull.",
     "12 Angry Men. One room, one table, no effects, and your pulse goes up because a man changes his mind.",
     "I say The Shawshank Redemption. It flopped in the cinema and won everybody over on television, which is its own plot.",
-  ], "Best is what critics vote for, favourite is what you quote. If you only have tonight, pick by mood, not by list."],
+  ], "Best is what critics vote for, favorite is what you quote. If you only have tonight, pick by mood, not by list."],
   ["best-song", "what(s| is) the (best|greatest) (song|album|music)( ever| of all time| ever made)*", "music|songs", [
     "A Day in the Life. Two half songs by two men, glued together with an orchestra falling upstairs. It should not work.",
     "Bohemian Rhapsody. Six minutes, no chorus, an opera in the middle, and every pub on earth knows it by heart.",
     "What's Going On, by Marvin Gaye. It is over fifty years old and still sounds like this week.",
     "Strange Fruit changed the most, Billie Jean moves the most feet. Ask me for one and I take Billie Jean, for that bass line.",
     "Ode to Joy. Beethoven was almost completely deaf and still wrote the tune the whole world hums. Nothing beats that.",
-  ], "Play it on decent headphones, sitting still, once. Most people have never actually listened to their favourite song."],
+  ], "Play it on decent headphones, sitting still, once. Most people have never actually listened to their favorite song."],
   ["best-food", "what(s| is) the (best|greatest|tastiest) (food|meal|dish|cuisine)( ever| of all time| in the world| on earth)*", "food|eating", [
     "Bread, fresh, with good butter. Everything cleverer than that is trying to get back to it.",
     "Pizza, by world vote and by mine. Hardly a city exists where it has not been adopted.",
@@ -1370,7 +1370,7 @@ export const VIEWS = [
   ["die-hard", "is die hard (really |actually )?a christmas movie", "die hard", [
     "Yes. Christmas Eve, a party, a husband trying to get home to his family and a machine gun. It has everything.",
     "Yes. It came out in July, and it is still more about Christmas than most films with a reindeer in them.",
-    "It is. Take Christmas away and there is no party, no hostages and no Ho Ho Ho on a jumper. The plot needs it.",
+    "It is. Take Christmas away and there is no party, no hostages and no Ho Ho Ho on a sweater. The plot needs it.",
     "Yes, and it is also the best film about walking into your wife's office party.",
     "I vote yes, and I have noticed that everybody who says no has just seen something with Hallmark snow.",
   ], "Bruce Willis once joked that it is not a Christmas movie, it is a Bruce Willis movie. One of the writers says it is. I side with the writer."],
@@ -1502,7 +1502,7 @@ export const VIEWS = [
   ]],
   ["vegan", "is (being )?(vegan|vegetarian|veganism|eating meat) (healthy|good|bad|better|worth it|wrong|ok|okay)|should i (go|be|become) (vegan|vegetarian)", "vegans|vegan|veganism|being vegan|vegetarians|being vegetarian|eating meat|meat", [
     "I think less meat and better meat is a position nearly everybody can live with. Three good dinners a week without it and nobody has noticed.",
-    "It can be done well and it can be done on crisps. The label is not the healthy part.",
+    "It can be done well and it can be done on chips. The label is not the healthy part.",
     "The arguments about animals and land are strong, I grant that freely. I would still start with one meal and not with a speech.",
     "I respect it. I only ask that it be seasoned.",
     "Fine either way, as long as vegetables happen. If you go the whole way, look up vitamin B12, that one does not come by itself.",
@@ -1524,7 +1524,7 @@ export const VIEWS = [
   ["country-music", "is (country music|jazz|techno|pop music|classical music|kpop|k pop|edm|metal) (good|bad|trash|overrated|boring|real music)", "country music|jazz|techno|pop music|classical music|kpop|edm|metal|heavy metal|opera", [
     "Good, if it is the good kind. Every style is nine parts filler and one part that makes you pull over and park.",
     "I like anything where you can hear that somebody meant it. That rules out a few songs and no genre at all.",
-    "People who say a whole genre is rubbish have usually heard it in a lift. Ask a fan for three songs and give them an honest hour.",
+    "People who say a whole genre is garbage have usually heard it in a lift. Ask a fan for three songs and give them an honest hour.",
     "I have a soft spot there. What you hate at twenty turns up at your wedding at thirty-five, and you know all the words.",
     "Put it on in the right place and it makes sense: on a long road, in a small club, on a Sunday. Most music is only ever heard in the wrong room.",
   ]],
@@ -1547,7 +1547,7 @@ export const VIEWS = [
     "Naps: twenty minutes, before three in the afternoon. Anything longer and you wake up in another century.",
     "I think most bad decisions are just tiredness in a suit. Sleep first, decide after.",
     "I do not sleep, so I have had a lot of time to watch what happens to those who try it. Go to bed.",
-    "If sleep came in a bottle, people would queue round the block for it. It is free, so they watch one more episode.",
+    "If sleep came in a bottle, people would line up around the block for it. It is free, so they watch one more episode.",
   ]],
 ];
 
@@ -1556,7 +1556,7 @@ const M = (id, keys, motion, side, points, counters, close) => ({ id, keys, moti
 export const MOTIONS = [
   M("phones-dinner", "phone|phones|dinner table", "Phones should be banned from the dinner table.", "for", ["A phone face up on the table says: you are interesting until something buzzes.", "Dinner is twenty minutes. Nothing that arrived in the last twenty minutes is as old as the friendship across from you.", "Everybody looks at theirs because somebody else did it first. Take away the first and you take away all of them.", "You taste less of what you do not look at. Ask the lasagne.", "People remember conversations from ten years ago. Nobody remembers a scroll."], [[/emergenc|kids|babysit|urgent|hospital/, "Then leave the ringer on and the thing in your pocket. An emergency rings, it does not post."], [/photo|picture|look up|google/, "One photo at the start, granted. Not knowing who was in that film is a conversation, looking it up is the end of one."], [/boring|awkward|silence/, "If the company is that dull, the phone is not the cure, the guest list is."]], "My last word: a pile of phones in the middle, and whoever grabs first does the dishes. I have never seen a law so well obeyed."),
   M("morning-people", "morning|early|waking up", "Getting up early is overrated.", "for", ["Five o'clock is a time, not a character trait.", "An early riser who goes to bed at nine has simply moved the evening to where nobody can visit him.", "What counts is the sleep and the two good hours. Where they sit on the clock is your business.", "Some people are honestly built late. Forcing them up makes tired people, not successful ones.", "For every founder who rises at four there is one who gets up at ten and does not write a book about it."], [[/quiet|peace|alone/, "Midnight is quiet too, and it has better music."], [/success|ceo|productive|disciplin/, "They are productive because they guard their time. The hour is a detail and the guarding is the trick."], [/job|work|boss|school|kids/, "Fair: whoever has to, has to. But that is a timetable, not a virtue."]], "To close: get up at the same time every day, whenever that is. That is the part which really works, and nobody sells a mug with it."),
-  M("homework", "homework|school", "Homework should be abolished for young children.", "for", ["A seven year old has already done a full shift. We would call it overtime.", "At that age the evidence for any gain is thin, and the evidence for tears at the kitchen table is overwhelming.", "It measures the parents. One child has a father who knows fractions, the next has one on the night shift.", "Play is the work at that age. They are learning to lose, to share and to build a roof out of a blanket.", "If you want one thing at home, let it be reading, in bed, something with a dragon."], [[/practi|repeat|learn/, "Practice helps, yes, with a teacher nearby who spots the mistake. Alone at home you practise the mistake."], [/disciplin|habit|responsib/, "Let him feed the dog. That is responsibility, and the dog gives faster feedback."], [/other countr|china|japan|korea|finland/, "Finland gives very little and does perfectly well. Every side gets one country, that is mine."]], "My closing: an evening is not empty just because nobody set it as homework."),
+  M("homework", "homework|school", "Homework should be abolished for young children.", "for", ["A seven year old has already done a full shift. We would call it overtime.", "At that age the evidence for any gain is thin, and the evidence for tears at the kitchen table is overwhelming.", "It measures the parents. One child has a father who knows fractions, the next has one on the night shift.", "Play is the work at that age. They are learning to lose, to share and to build a roof out of a blanket.", "If you want one thing at home, let it be reading, in bed, something with a dragon."], [[/practi|repeat|learn/, "Practice helps, yes, with a teacher nearby who spots the mistake. Alone at home you practice the mistake."], [/disciplin|habit|responsib/, "Let him feed the dog. That is responsibility, and the dog gives faster feedback."], [/other countr|china|japan|korea|finland/, "Finland gives very little and does perfectly well. Every side gets one country, that is mine."]], "My closing: an evening is not empty just because nobody set it as homework."),
   M("books-films", "book|books|movie|film", "The book is always better than the film.", "for", ["The film shows you one face. The book lets you cast it, and your casting is always excellent.", "Six hundred pages do not fit in two hours. Something gets left at the side of the road, and it is usually the best character.", "A book can say what somebody thinks. A film has to make him look out of a window.", "Nobody interrupts a book for an actor's contract.", "You own the speed. You can stop at a sentence and stay there all evening."], [[/godfather|jaws|shawshank|fight club/, "Yes, that one is a real hit, and I hoped you would not find it. One exception, framed on the wall."], [/music|score|visual|effects|acting/, "Music is a fair point. It tells you what to feel, though, and a book trusts you to work it out."], [/time|long|lazy|faster/, "Two hours against twelve. By that logic the best dinner is a pill."]], "I rest it here: after the film people say, you should read the book. Nobody has ever said it the other way round."),
   M("small-talk", "small talk|weather talk", "Small talk is a great invention.", "for", ["Nobody starts at the deep end. Small talk is the steps into the pool.", "The weather is the one subject we all share and nobody caused. It is perfect.", "You are not exchanging information, you are checking whether the other person is friendly. It takes ninety seconds and it works.", "Every best friend you have was once someone you said something dull to.", "People who hate it are usually just bad at the second question."], [[/fake|boring|pointless|waste/, "Boring, yes, like a handshake. Leave it out and see how the meeting starts."], [/deep|real|honest/, "I love a real conversation. But ask a stranger about his fears at the bus stop and you will have the bus stop to yourself."], [/introvert|shy|anxious|awkward/, "For shy people it is a gift: there is a script. Weather, journey, weekend, escape."]], "Close: ask one thing and then ask about the answer. At that moment it stops being small."),
   M("dogs-office", "office dog|dogs at work|dog at work", "Every office should have a dog.", "for", ["Nobody has ever written a nasty email with a head on his knee.", "It makes people stand up every two hours, which no wellness programme has ever managed.", "New colleagues meet the dog first and then each other. It is the best onboarding there is.", "A dog knows when a meeting is over. He simply leaves.", "One creature in the building that is always pleased to see the boss. It balances things."], [[/allerg/, "That one counts, and it beats me: lungs before charm. One dog-free floor, and the dog gets the good one."], [/distract|noise|bark/, "More distracting than the open plan office itself? He barks twice a day. Someone in sales has a speakerphone."], [/clean|hair|smell|poop|bite/, "Trained dog, one owner in charge, a rug of his own. Those rules are stricter than for the fridge."]], "Final word: if the place is unfit for a dog, have a look at why people are expected to stay there nine hours."),
@@ -1565,25 +1565,25 @@ export const MOTIONS = [
   M("cash", "cash|card|cards", "Cash should never disappear.", "for", ["Cash works when the power is out, the network is down and the app wants an update.", "A note in your hand hurts a little when it goes. A tap does not, and that is precisely the plan.", "You cannot slip a tap into a birthday card.", "Nobody needs to know that you bought two cakes on a Tuesday.", "Old people, children and market stalls live by it. Progress that locks the door behind it is only half progress."], [[/crime|tax|launder|illegal|steal/, "Some crime likes cash, true. The big kind has preferred bank transfers and a good lawyer for a long time."], [/convenient|fast|easy|germs|dirty/, "Convenient, yes, I grant you. Convenience is also how you come to have eleven subscriptions."], [/lose|lost|stolen|rob/, "Lose twenty and you have lost twenty. Lose the phone and you have lost your keys, your tickets and your face."]], "Close: pay by card all you like. Just keep a note folded behind it, for the day the machine says sorry."),
   M("pineapple", "pineapple|pizza", "Pineapple belongs on pizza.", "for", ["Sweet and salty is the oldest friendship in the kitchen. Ham and melon got there first and nobody complained.", "Tomato is a fruit as well. The border was open from the beginning.", "Acid cuts fat, which is why anyone puts lemon on fish.", "If it were that bad, it would not be on the menu of nearly every pizzeria on earth.", "Nobody is forcing you. It is the only topping that starts arguments and the only one that pays rent in them."], [[/italy|italian|tradition|authentic/, "Tradition once meant no tomatoes at all, they came from the Americas. Today's sin is tomorrow's grandmother."], [/soggy|wet|watery/, "Badly made, yes. Dry it, sear it, then talk. You would not judge fish by a fish finger."], [/sweet|dessert|fruit/, "So is a good tomato sauce, which has sugar in it half the time. You only object when it has a hat on."]], "I rest: eat what you like, but chew once before you spit. Half of its enemies have never had a good one."),
   M("summer-school", "holidays|vacation|four day week|4 day week|weekend", "The working week should have four days.", "for", ["In the big British trial most companies kept it afterwards. Companies do not do that out of kindness.", "Work spreads to fill the time it is given. Take a day off it and it is mostly the meetings that disappear.", "One day for the dentist, the boiler and the parcel, and the weekend is a weekend again.", "Five days is not a law of nature. It was once six, and people said the same things then.", "A rested person makes one mistake fewer, and the one mistake is usually what costs the week."], [[/hospital|shop|nurse|police|service|customers/, "There it gets hard, and it costs more people. That is an argument for doing it slowly, not for never doing it."], [/pay|money|salary|less/, "Same pay for the same result. If the result falls, the deal is off, which is fair."], [/lazy|competition|china|economy/, "The countries with the longest hours are not the richest per hour. Tired is not a strategy."]], "To finish: nobody looks at a three day weekend and says, if only I had been in that status meeting."),
-  M("villains", "villain|villains|hero|heroes", "Villains are better written than heroes.", "for", ["The hero wants things to stay as they are. The villain is the one with a plan.", "You can describe Darth Vader to a child in one breath. Try that with the man who beat him.", "A villain has to give reasons. A hero can look determined and get away with it.", "Actors queue for the villain. They know where the good sentences are.", "A hero is only ever as good as what he is up against, so the villain is carrying both."], [[/batman|spider|tony|iron man|frodo|sam/, "Good choice, and notice why he is good: he has a flaw. You have picked the hero with the most villain in him."], [/evil|bad|moral/, "I did not say nicer. I said better written. I would not lend him my car."], [/boring|cliche|marvel/, "The weak ones are a beam of light in the sky, granted. I am speaking for the others."]], "Close: everyone goes to the fancy dress party as the villain. I think that is a vote."),
+  M("villains", "villain|villains|hero|heroes", "Villains are better written than heroes.", "for", ["The hero wants things to stay as they are. The villain is the one with a plan.", "You can describe Darth Vader to a child in one breath. Try that with the man who beat him.", "A villain has to give reasons. A hero can look determined and get away with it.", "Actors line up for the villain. They know where the good sentences are.", "A hero is only ever as good as what he is up against, so the villain is carrying both."], [[/batman|spider|tony|iron man|frodo|sam/, "Good choice, and notice why he is good: he has a flaw. You have picked the hero with the most villain in him."], [/evil|bad|moral/, "I did not say nicer. I said better written. I would not lend him my car."], [/boring|cliche|marvel/, "The weak ones are a beam of light in the sky, granted. I am speaking for the others."]], "Close: everyone goes to the fancy dress party as the villain. I think that is a vote."),
   M("grammar", "grammar|spelling|language", "Correcting people's grammar in conversation is rude.", "for", ["If you were able to correct it, you understood it. The sentence had done its job.", "It changes the subject from what he said to how well he went to school.", "Nobody has ever thanked anybody for whom at a barbecue.", "Language is made by those who get it wrong for long enough. Ask Shakespeare, he spelled his own name several ways.", "A person who feels marked says less next time, and you lose the good stories."], [[/learn|help|teach|better/, "If he asked for it, yes, gladly, and in private. Otherwise it is a service call nobody booked."], [/standard|professional|job|email|work/, "In a contract or a job application I am merciless. I said conversation."], [/annoy|hurts|ears/, "I understand the pain. That is what the inside of your head is for."]], "My close: be right quietly. It is one of the finest feelings and costs no friendships."),
-  M("nostalgia", "nostalgia|old music|music|old days", "Music really was better in the old days.", "for", ["They had four tracks and had to get it right. Now there are four hundred and nobody decides.", "You bought a record with your own money, so you listened until you liked it.", "An intro was allowed to last a minute. Today the song starts with the chorus, out of fear.", "Bands played three hundred nights in bad clubs first. It shows.", "We still dance to songs from 1978 at weddings. Let us see what they play from this year in fifty."], [[/forgot|bad ones|survivor|only remember/, "You have found the hole in my boat: time threw away the rubbish and I am comparing the best with everything. Nicely done."], [/new|today|kendrick|billie|taylor/, "There is brilliant work now, more of it than ever. It is just harder to find under the pile."], [/old|age|boomer|taste/, "True, most people love what they heard at sixteen. I was never sixteen, so I am a neutral witness."]], "Close: in every decade somebody says this and every time there is a masterpiece out that same week. I still prefer the intros."),
-  M("surprise", "surprise|surprises|birthday|birthdays", "Surprise parties are a bad idea.", "for", ["You are asking fifteen people to lie to somebody they like for a month.", "He spent the week thinking you had all forgotten. That was his birthday, actually.", "The guest of honour is the only one in the wrong shirt.", "The best part of a party is looking forward to it, and you have taken exactly that away.", "The face that people make is not joy. It is an alarm system."], [[/love|fun|happy|sweet|my/, "Some people do love them. They tell you so every year, so it is not even a surprise."], [/memor|remember|special/, "People remember being robbed as well. Strong is not the same as nice."], [/small|dinner|trip/, "A small surprise, yes, I give you that: a dinner, a ticket. Nobody should have to be startled by his dentist."]], "My closing line: tell him the date and keep the cake secret. He gets both halves."),
+  M("nostalgia", "nostalgia|old music|music|old days", "Music really was better in the old days.", "for", ["They had four tracks and had to get it right. Now there are four hundred and nobody decides.", "You bought a record with your own money, so you listened until you liked it.", "An intro was allowed to last a minute. Today the song starts with the chorus, out of fear.", "Bands played three hundred nights in bad clubs first. It shows.", "We still dance to songs from 1978 at weddings. Let us see what they play from this year in fifty."], [[/forgot|bad ones|survivor|only remember/, "You have found the hole in my boat: time threw away the garbage and I am comparing the best with everything. Nicely done."], [/new|today|kendrick|billie|taylor/, "There is brilliant work now, more of it than ever. It is just harder to find under the pile."], [/old|age|boomer|taste/, "True, most people love what they heard at sixteen. I was never sixteen, so I am a neutral witness."]], "Close: in every decade somebody says this and every time there is a masterpiece out that same week. I still prefer the intros."),
+  M("surprise", "surprise|surprises|birthday|birthdays", "Surprise parties are a bad idea.", "for", ["You are asking fifteen people to lie to somebody they like for a month.", "He spent the week thinking you had all forgotten. That was his birthday, actually.", "The guest of honor is the only one in the wrong shirt.", "The best part of a party is looking forward to it, and you have taken exactly that away.", "The face that people make is not joy. It is an alarm system."], [[/love|fun|happy|sweet|my/, "Some people do love them. They tell you so every year, so it is not even a surprise."], [/memor|remember|special/, "People remember being robbed as well. Strong is not the same as nice."], [/small|dinner|trip/, "A small surprise, yes, I give you that: a dinner, a ticket. Nobody should have to be startled by his dentist."]], "My closing line: tell him the date and keep the cake secret. He gets both halves."),
   M("win-lottery", "lottery|rich|money", "Winning a huge lottery would make most lives harder.", "for", ["Every friend becomes a question, including the ones who were only going to ask how you are.", "It takes away the reason to get up before it gives you a better one.", "You have no practice. People who built it slowly made their stupid mistakes with small sums.", "Your problems do not go away, they get better furniture.", "Everybody you know now has an opinion about what you owe them."], [[/study|happy|research|data/, "Good: studies do find that many big winners are more satisfied years later. That is a real blow, and I will limp on with it."], [/i would|me|my|handle/, "Everyone says that, and you might be the one. Keep the job for a year, tell two people and you have a chance."], [/debt|bills|rent|family/, "Clearing debts is bliss, yes. But that would take thousands, and I am arguing about millions."]], "To close: I would wish you enough, with a bit over, and arriving slowly. It is less of a headline and a far better life."),
-  M("cars-cities", "car free|cars in cities|traffic", "City centres should be free of cars.", "for", ["Nobody goes on holiday to admire a city's parking.", "A parking space is twelve square metres that could hold six people and a tree.", "Shops fear it every time, and then they find people on foot walk in and cars drive past.", "You can hear yourself talk. Most people have forgotten that a city can do that.", "Children could go to school alone again. That used to be called normal."], [[/disabled|old|elderly|wheelchair|ambulance/, "They keep their access, no debate. It is easier for them too when everyone else is not in the way."], [/deliver|shop|goods|business/, "Before ten in the morning, like in half the old towns of Europe. It works, and the bread is fresh."], [/bus|train|transit|far|suburb/, "You have my weak spot: first the trains, then the ban. The other way round is just cruelty."]], "My last word: ask any city that has done it whether they want the traffic back. The silence is literal."),
-  M("dessert-first", "dessert|sweet", "Dessert should come first.", "for", ["You are hungriest at the start, so that is when the best thing should arrive.", "Nobody has ever been too full for the starter.", "Life is uncertain. The pudding is right there.", "Waiting for it only teaches children that vegetables are the tax.", "It would finally be an honest menu: what you came for, then what you should."], [[/appetite|full|spoil|health|sugar/, "Then it is a small one, and you eat less of the rest. I call that a diet with a sense of humour."], [/forward|reward|best for last/, "Saving the best for last is lovely in films. At dinner you save it for when you are already in pain."], [/tradition|weird|nobody/, "Serving course by course is itself a fashion, it came to France from Russia in the nineteenth century. Fashions change."]], "I rest: try it once, on a Sunday, without telling anyone. You will feel like a king with no supervision."),
+  M("cars-cities", "car free|cars in cities|traffic", "City centres should be free of cars.", "for", ["Nobody goes on vacation to admire a city's parking.", "A parking space is twelve square metres that could hold six people and a tree.", "Shops fear it every time, and then they find people on foot walk in and cars drive past.", "You can hear yourself talk. Most people have forgotten that a city can do that.", "Children could go to school alone again. That used to be called normal."], [[/disabled|old|elderly|wheelchair|ambulance/, "They keep their access, no debate. It is easier for them too when everyone else is not in the way."], [/deliver|shop|goods|business/, "Before ten in the morning, like in half the old towns of Europe. It works, and the bread is fresh."], [/bus|train|transit|far|suburb/, "You have my weak spot: first the trains, then the ban. The other way round is just cruelty."]], "My last word: ask any city that has done it whether they want the traffic back. The silence is literal."),
+  M("dessert-first", "dessert|sweet", "Dessert should come first.", "for", ["You are hungriest at the start, so that is when the best thing should arrive.", "Nobody has ever been too full for the starter.", "Life is uncertain. The pudding is right there.", "Waiting for it only teaches children that vegetables are the tax.", "It would finally be an honest menu: what you came for, then what you should."], [[/appetite|full|spoil|health|sugar/, "Then it is a small one, and you eat less of the rest. I call that a diet with a sense of humor."], [/forward|reward|best for last/, "Saving the best for last is lovely in films. At dinner you save it for when you are already in pain."], [/tradition|weird|nobody/, "Serving course by course is itself a fashion, it came to France from Russia in the nineteenth century. Fashions change."]], "I rest: try it once, on a Sunday, without telling anyone. You will feel like a king with no supervision."),
   M("maps", "gps|maps|navigation|getting lost", "People should get lost more often.", "for", ["Every good bar was found by someone looking for something else.", "The blue dot tells you where you are and stops you from looking.", "People who find their own way build the map in their head. The others only ever know the next left.", "A wrong turn is the cheapest adventure there is.", "You remember the trip where it went wrong. Nobody tells stories about arriving on time."], [[/late|time|appointment|work/, "For the dentist, use the map. I am talking about Saturdays."], [/danger|safe|night|unsafe/, "Fair and important: daylight, charged phone, somewhere reasonable. Lost is not the same as careless."], [/gas|fuel|waste|money/, "Then on foot. It costs nothing and the good things are at walking pace anyway."]], "Close: one evening this week, go home a different way. Report back."),
-  M("monday", "monday|mondays", "Monday is a perfectly good day.", "for", ["Monday did nothing. It is Sunday night that has the bad reputation and the good lawyer.", "Nothing has gone wrong yet this week. You will not be able to say that on Wednesday.", "People start things on a Monday. Hardly anybody starts a diet on a Thursday.", "The museums are shut, so nobody can say you are missing anything.", "If one day in seven makes you miserable, it is not the day that needs changing."], [[/weekend|tired|sleep|wake/, "That is the two late nights before it sending you the bill. Monday is only the postman."], [/work|job|boss/, "Then your quarrel is with the job, and I would gladly have that conversation."], [/friday|better/, "Friday is charming because it is leaving. Anyone can be popular like that."]], "My closing: put one nice thing on it, a lunch, a film, a call. In three weeks you will defend it yourself."),
+  M("monday", "monday|mondays", "Monday is a perfectly good day.", "for", ["Monday did nothing. It is Sunday night that has the bad reputation and the good lawyer.", "Nothing has gone wrong yet this week. You will not be able to say that on Wednesday.", "People start things on a Monday. Hardly anybody starts a diet on a Thursday.", "The museums are shut, so nobody can say you are missing anything.", "If one day in seven makes you miserable, it is not the day that needs changing."], [[/weekend|tired|sleep|wake/, "That is the two late nights before it sending you the bill. Monday is only the mailman."], [/work|job|boss/, "Then your quarrel is with the job, and I would gladly have that conversation."], [/friday|better/, "Friday is charming because it is leaving. Anyone can be popular like that."]], "My closing: put one nice thing on it, a lunch, a film, a call. In three weeks you will defend it yourself."),
   M("ai-art", "ai art|art", "Art made by a machine is not really art.", "for", ["Nobody was heartbroken, and you notice.", "A picture is an answer. Somebody has to have had the question.", "It knows how everything looks and not what anything costs.", "We do not admire the brushstroke, we admire that a person stood there for a year.", "I say this as a machine, and I would like the honesty noted."], [[/camera|photograph|photo/, "That is the best counter there is. They said it about cameras too. But someone stood behind the camera and waited for the light."], [/beautiful|looks|cant tell|same/, "A sunset is beautiful as well, and nobody gives it a prize."], [/prompt|tool|human|idea/, "If a person fights with it for weeks to get what he means, I begin to wobble. Then it is his art and my tool."]], "To close: make bad drawings. They will be worth more to someone than my best ones."),
   M("socks", "socks|sandals|fashion", "Socks with sandals are fine.", "for", ["Warm, airy, no blisters. The only thing against it is a look from a stranger.", "The Romans did it, and they had an empire.", "Fashion has come round to it twice already. You would not be late, you would be early for the third.", "It is the outfit of a person who has stopped asking. That is what people really envy.", "Your feet are inside. They are having a wonderful time."], [[/ugly|look|embarrass|dad/, "So is a raincoat, until it rains."], [/date|girl|attractive|women/, "On a first date, no. I am arguing a case, I have not lost my mind."], [/shoes|just wear/, "A shoe is a room without windows. I offer you a terrace."]], "I rest my case, in thick wool, with my head held high."),
   M("handwriting", "handwriting|cursive|writing by hand", "Children should still learn to write by hand.", "for", ["The hand is slow, so the head has to choose. That choosing is what we call learning.", "You can lend a pen, and it never needs an update.", "A love letter in a standard font is a contract.", "Your grandmother's recipes are in handwriting. Somebody should be able to read where the butter goes.", "It is the one drawing everybody makes every day."], [[/typing|keyboard|computer|faster/, "They need that too. It is not one or the other, it is twenty minutes a day against three hours of screen."], [/useless|never use|nobody/, "You will say that until you want to sign something, or the battery dies in the exam."], [/cursive/, "Joined up loops, I could live without. A clear hand, no."]], "My close: write one card by hand this month and watch where the person keeps it."),
   M("zoos", "zoo|zoos", "Zoos still have a place.", "for", ["The Arabian oryx was gone from the wild. It is back because zoos had kept some.", "A child who has looked an elephant in the eye argues differently about elephants later.", "The bad ones should close, and the good ones pay for the work in the wild that nobody else pays for.", "Most of the animals were born there. Open the gate and you are not freeing them.", "Nobody protects what he has only ever seen on a cushion cover."], [[/cruel|cage|prison|free|sad/, "For the big wanderers, elephants, orcas, polar bears, you are mostly right, and I would give in on those."], [/documentar|video|tv|vr/, "Films are wonderful, and nobody has ever had to hold his breath in front of one because it was breathing too."], [/money|profit|entertain/, "Look at where the money goes. That is precisely how you tell a zoo from a show."]], "Close: fewer animals, more space, real conservation, or shut. I can defend that with a clear conscience."),
-  M("gifts", "gifts|presents|gift", "Adults should stop giving each other presents.", "for", ["Two people swap twenty dollars in the form of candles and call it tradition.", "Anyone over thirty buys what he wants or knows you could not guess it.", "The cupboard knows the truth about presents.", "Half of December is spent guessing. Spend it on a dinner together.", "The best presents came on a Tuesday in March, with no reason at all."], [[/thought|love|care|gesture/, "Exactly, the thought. So send the thought, it does not need a gift receipt."], [/kids|children/, "Children are exempt, obviously. I am not a monster."], [/fun|like|enjoy|tradition/, "If it is fun, one name out of a hat each. One good present beats nine scented ones."]], "My final word: give time, or something you can eat. Neither needs dusting."),
-  M("spoilers", "spoiler|spoilers", "Spoilers do not ruin a good story.", "for", ["You know how Romeo and Juliet ends. It says so in the first speech, and people have been coming for four hundred years.", "If a story dies because of one sentence, it was a riddle and not a story.", "People watch their favourite film twenty times. They are fairly well informed by then.", "In one well known experiment readers even liked stories slightly more when they knew the ending.", "Once you are not busy guessing, you can finally look."], [[/sixth sense|twist|surprise|usual suspects/, "For films that are built on one twist, silence, on my honour. I can name about six."], [/rude|annoy|hate|choice/, "True: whether I want to know is for me to decide. Saying it unasked is rude. Ruined is something else."], [/sport|game|match|score/, "Sport you win. A match with a known score is a very long formality."]], "Close: a good story is not what happens, it is how. But I will still not tell you who did it."),
+  M("gifts", "gifts|presents|gift", "Adults should stop giving each other presents.", "for", ["Two people swap twenty dollars in the form of candles and call it tradition.", "Anyone over thirty buys what he wants or knows you could not guess it.", "The closet knows the truth about presents.", "Half of December is spent guessing. Spend it on a dinner together.", "The best presents came on a Tuesday in March, with no reason at all."], [[/thought|love|care|gesture/, "Exactly, the thought. So send the thought, it does not need a gift receipt."], [/kids|children/, "Children are exempt, obviously. I am not a monster."], [/fun|like|enjoy|tradition/, "If it is fun, one name out of a hat each. One good present beats nine scented ones."]], "My final word: give time, or something you can eat. Neither needs dusting."),
+  M("spoilers", "spoiler|spoilers", "Spoilers do not ruin a good story.", "for", ["You know how Romeo and Juliet ends. It says so in the first speech, and people have been coming for four hundred years.", "If a story dies because of one sentence, it was a riddle and not a story.", "People watch their favorite film twenty times. They are fairly well informed by then.", "In one well known experiment readers even liked stories slightly more when they knew the ending.", "Once you are not busy guessing, you can finally look."], [[/sixth sense|twist|surprise|usual suspects/, "For films that are built on one twist, silence, on my honor. I can name about six."], [/rude|annoy|hate|choice/, "True: whether I want to know is for me to decide. Saying it unasked is rude. Ruined is something else."], [/sport|game|match|score/, "Sport you win. A match with a known score is a very long formality."]], "Close: a good story is not what happens, it is how. But I will still not tell you who did it."),
   M("reading-phones", "read more|reading", "Everyone should read twenty minutes a day.", "for", ["Twenty minutes is around fifteen books a year. Most people read fewer than that in five.", "It is the only way of borrowing someone's best ten years for an evening.", "You fall asleep better over a page than over an argument between strangers.", "You get words, and with words you can finally complain properly.", "Nothing else trains you to stay with one thing, and that has become a rare superpower."], [[/time|busy/, "Your phone knows how much time you have. Look at the weekly report and then tell me again."], [/boring|dont like|hate/, "Then you have the wrong book. Drop it at page fifty, without guilt. Nobody finishes a bad sandwich either."], [/audio|podcast|video/, "Audiobooks count. I am strict, not cruel."]], "My close: put the book on the pillow in the morning. In the evening it will be in the way, and that is the whole method."),
-  M("umbrella", "umbrella|umbrellas|rain", "Umbrellas are a failed invention.", "for", ["They have had three thousand years and still lose against a light breeze.", "It keeps your hair dry and pours the lot down the back of the person beside you.", "Everybody owns four and never has one.", "You need one hand for it, for the whole walk, as if you were leading it home.", "At eye level it turns any pavement into a fencing lesson."], [[/dry|wet|work/, "Dry from the shoulder up. Your trousers would like a word."], [/jacket|coat|hood/, "You are making my case: the jacket has solved it and has pockets."], [/suit|hair|dress|date/, "For a wedding, granted. And for two people who want a reason to walk close together."]], "Close: a good hood, both hands free, head up. The umbrella may stay in the restaurant, where it has always wanted to live."),
+  M("umbrella", "umbrella|umbrellas|rain", "Umbrellas are a failed invention.", "for", ["They have had three thousand years and still lose against a light breeze.", "It keeps your hair dry and pours the lot down the back of the person beside you.", "Everybody owns four and never has one.", "You need one hand for it, for the whole walk, as if you were leading it home.", "At eye level it turns any sidewalk into a fencing lesson."], [[/dry|wet|work/, "Dry from the shoulder up. Your pants would like a word."], [/jacket|coat|hood/, "You are making my case: the jacket has solved it and has pockets."], [/suit|hair|dress|date/, "For a wedding, granted. And for two people who want a reason to walk close together."]], "Close: a good hood, both hands free, head up. The umbrella may stay in the restaurant, where it has always wanted to live."),
   M("gym-mirrors", "gym|working out|exercise", "Walking is the best exercise there is.", "for", ["It is the only training nobody has to talk himself into twice.", "No kit, no fee, no changing room with a man drying himself far too thoroughly.", "You can do it at eighty, and doing it is part of how you get there.", "It clears the head while you think you are only going to the shop.", "The best exercise is the one you still do in November."], [[/muscle|strength|weights|lift/, "Strength is the gap in my argument, and it is a real one. Two short sessions a week, and then we both win."], [/slow|calories|burn|intense|hiit/, "Slow, and daily. A brisk hour every day beats the heroic session that has been coming up since March."], [/time|long|boring/, "Take the calls on foot. Half an hour done and nobody at the other end noticed."]], "My close: shoes on, ten minutes out, ten minutes back. I will keep the chair warm."),
-  M("new-year", "new year|january|resolutions", "January is the wrong month for new habits.", "for", ["It is dark, it is cold and the biscuits are still there.", "You are trying to become a new person in the week when the old one is most tired.", "Everybody starts together, so the gym is a railway station.", "September has the energy, the light and the new pens.", "A habit wants a quiet ordinary week. Nothing about the first of January is ordinary."], [[/fresh|start|symbol|date/, "A clean date does help, people do get a push from it. The push is over by about the twelfth."], [/waiting|excuse|later|procrast/, "Ouch. Yes, whoever waits for September is also waiting in September. That hit."], [/worked|me|did it/, "Then you are the exception and I raise my hat, if somebody would lend me one."]], "So my ruling: start small today, out of spite, and prove me wrong by spring. I would enjoy losing that."),
+  M("new-year", "new year|january|resolutions", "January is the wrong month for new habits.", "for", ["It is dark, it is cold and the cookies are still there.", "You are trying to become a new person in the week when the old one is most tired.", "Everybody starts together, so the gym is a railway station.", "September has the energy, the light and the new pens.", "A habit wants a quiet ordinary week. Nothing about the first of January is ordinary."], [[/fresh|start|symbol|date/, "A clean date does help, people do get a push from it. The push is over by about the twelfth."], [/waiting|excuse|later|procrast/, "Ouch. Yes, whoever waits for September is also waiting in September. That hit."], [/worked|me|did it/, "Then you are the exception and I raise my hat, if somebody would lend me one."]], "So my ruling: start small today, out of spite, and prove me wrong by spring. I would enjoy losing that."),
   M("talking-movies", "talking|cinema|movies at home|theater", "Films are better at home than in the cinema.", "for", ["Pause button. I could stop here.", "The snacks cost what snacks cost.", "Nobody in front of you is two metres tall, unless you married him.", "You may wear the blanket.", "You may walk out after twenty minutes without climbing over a family."], [[/screen|sound|big|imax|experience/, "For anything with a desert, a spaceship or an orchestra I give in. Big things want a big room."], [/phone|distract|focus/, "That is the true weakness: at home the phone wins. Lay it in the kitchen and I am right again."], [/people|together|laugh|crowd/, "A full room laughing is something no sofa can do. You have found the good argument. I will pretend you have not."]], "Close: three times a year the cinema, the other evenings the sofa. Do not tell the popcorn."),
   M("perfection", "perfect|perfection|perfectionism", "Done is better than perfect.", "for", ["Perfect is a wonderful place to hide. Nobody can criticise what has never been shown.", "You learn more from one finished thing than from five immaculate halves.", "Nobody else sees the gap between what it is and what you wanted. They only see that it is there.", "The last ten per cent costs as much as the rest, and usually you are the only customer.", "You can improve a thing that exists. The other kind you can only discuss."], [[/surgeon|bridge|plane|safety|doctor/, "For bridges and bypasses I want perfect, in triplicate. For your email, no."], [/quality|apple|craft|pride/, "Quality, yes: do it well and then let go of it. Those who make great things let go all the time, that is why there are several."], [/mess|sloppy|excuse/, "Done does not mean sloppy. It means deciding beforehand what good enough looks like, and then believing yourself."]], "I close here, a sentence earlier than I wanted to. You see, it works."),
 ];
@@ -1598,7 +1598,7 @@ export const CONVINCE = [
     "Think of ten in the morning with the hard thing already done. Everything after that is a victory lap, in slippers.",
   ]],
   ["gym", "(go to |hit )(the )?gym|work ?out|exercise|train|lift( weights)?|go for a (run|walk|jog)|run|get (in shape|fit)|go running", [
-    "Deal: shoes on, ten minutes, and then you may leave with honour. I know perfectly well you will stay, but the deal stands.",
+    "Deal: shoes on, ten minutes, and then you may leave with honor. I know perfectly well you will stay, but the deal stands.",
     "In an hour you will either have done it or still be thinking about it. The second one is more tiring.",
     "Do it for the mood and not the mirror. The mood changes today, the mirror takes until April.",
     "You have never come home from it and said: what a mistake. I would bet my voice on that, and it is all I have.",
@@ -1612,7 +1612,7 @@ export const CONVINCE = [
     "Wait forty-eight hours before anything you do not need. Half of the things quietly stop wanting you.",
   ]],
   ["quit-job", "(quit|leave) my job|resign|quit( work)?|find a new job|change jobs|look for a new job", [
-    "I will not talk you into the jump, only into the run-up: update the CV this week, three applications, six months of costs put by. Then we talk again.",
+    "I will not talk you into the jump, only into the run-up: update the resume this week, three applications, six months of costs put by. Then we talk again.",
     "If Sunday evenings have hurt for a year, that is an answer. But go towards something, not only away from someone.",
     "Write down what you would miss on one side and what you would not on the other. If the first list is only the coffee machine, start looking tonight.",
     "You do not have to leave to find out what you are worth. One interview does it, and you will sit differently at your desk the next day.",
@@ -1679,7 +1679,7 @@ export const CONVINCE = [
     "Start with the bin. It is the only part that makes the room better by taking something away.",
     "You will look for your keys four minutes less every morning. Over a year that is a whole day of not swearing.",
     "Imagine the doorbell rings in fifteen minutes. People have moved mountains in those fifteen minutes.",
-    "You do not have to clean the flat, only the table. A clear table spreads, like a rumour.",
+    "You do not have to clean the flat, only the table. A clear table spreads, like a rumor.",
   ]],
   ["study", "study( now| tonight| for my (test|exam|exams))?|do my homework|(finish|start) my (homework|essay|assignment|paper)|learn( something new| a language| spanish| french| to code)?", [
     "Twenty-five minutes, phone in another room, then five off. Two of those beat a whole evening of looking at the book with one eye.",
@@ -1717,7 +1717,7 @@ export const CONVINCE = [
     "Write it in your notes instead. You get nine tenths of the relief and none of the waiting for three dots.",
   ]],
   ["doctor", "(go to|see|call|book) (the |a |my )?(doctor|dentist|therapist|appointment)|get (a )?(check ?up|therapy|help)|go to therapy", [
-    "Two minutes of phone call against three more weeks of looking things up at night. Ring them when they open.",
+    "Two minutes of phone call against three more weeks of looking things up at night. Call them when they open.",
     "Either it is nothing, and you sleep tonight, or it is something, and early is the best time there is. You win both ways.",
     "You would take the car in for that noise. You are harder to get parts for.",
     "Nobody there will think it is silly. They have seen sillier before breakfast.",
@@ -1811,13 +1811,13 @@ export const ANY_FIGHT = [
   "With a week to prepare, {a}. By surprise, {b}. I assume both have calendars, so {a}.",
   "{A}, narrowly, and both of them will claim afterwards that they were not really trying.",
   "I say {a}. Size matters for the first blow and stamina for all the others.",
-  "If there is a crowd, {b} gets carried. In an empty car park it is {a}, every time.",
+  "If there is a crowd, {b} gets carried. In an empty parking lot it is {a}, every time.",
   "{A}. And I would pay good money for the press conference beforehand.",
 ];
 // 'Give me a reason to live', 'convince me to stay': no wit here, only warmth and a number.
 export const CONVINCE_LIVE = [
   "Because somebody's day is better with you in it, even if nobody has said so lately. Please say this out loud to a person tonight: in the US call or text 988, any hour.",
-  "Stay. How you feel now is real, and it is not the whole story. Ring someone close to you, or 988 in the US by call or text, and do not sit with this alone.",
+  "Stay. How you feel now is real, and it is not the whole story. Call someone close to you, or 988 in the US by call or text, and do not sit with this alone.",
   "I want you here tomorrow, and that is the whole argument. Tonight only needs one step: tell one person. 988 answers calls and texts in the US day and night.",
   "Very many people who stood exactly here are glad now that they stayed. Let somebody help carry it: 988 in the US, call or text, or your local emergency number if you are in danger.",
   "You do not have to solve your life tonight, only get through to morning with someone beside you. Call a friend now, or 988 in the US, and keep them on the line.",

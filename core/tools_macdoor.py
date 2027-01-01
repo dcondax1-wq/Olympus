@@ -30,7 +30,7 @@ def used(t): return f"last used {store.nice(dt.datetime.fromtimestamp(t), '%b %d
 @tool("mac_browser_list", "Which browsers on this Mac may ask this Mac directly", G, "read", {}, ready=hands.ready)
 def mac_browser_list(ctx):
     P = [{"id": k, "title": v.get("name") or "Browser", "kind": "browser", "seen": v.get("seen"), "since": v.get("made")} for k, v in door.browsers().items()]; open_ = door.PEND.get("until", 0) > time.time()
-    return {"say": (f"{len(P)} browser{'s' * (len(P) != 1)} may ask this Mac directly: " + "; ".join(f"{p['title']}, {used(p['seen'])}" for p in P) + "." if P else "No browser is paired with this Mac.") + (" A code is open right now." if open_ else ""), "browsers": P, "open_code": open_}
+    return {"say": (f"{len(P)} browser{'s' * (len(P) != 1)} may ask this Mac directly: " + "; ".join(f"{p['title']}, {used(p['seen'])}" for p in P) + "." if P else "This Mac has no browser paired yet.") + (" A code is open right now." if open_ else ""), "browsers": P, "open_code": open_}
 
 
 @tool("mac_browser_off", "Put a browser out, or all of them: the website can no longer ask this Mac directly", G, "write", {"browser": {"type": "string", "maxLength": 60}}, ready=hands.ready)

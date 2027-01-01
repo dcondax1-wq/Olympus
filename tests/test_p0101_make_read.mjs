@@ -148,6 +148,19 @@ const NEW = [          // nothing made yet
   ['add a button that emails my client', 'make {t:{kind:"steps",title:"Email client",steps:["email my client"]}}'],
   ['add 20 pushups to my screen', 'make {t:{kind:"counter",title:"Pushups",goal:20,every:"day",step:1}}'],
   ['add a countdown to my birthday list', 'ask {need:"day",t:{kind:"countdown",title:"Birthday"}}'],
+  // money (2 PM)
+  ['add a tracker for how much money i made this week', 'make {t:{kind:"counter",title:"Money",every:"week",step:10,unit:"$"}}'],
+  ['put a savings goal on my screen, 5000 by june', 'make {t:{kind:"counter",title:"Savings by June",goal:5000,step:100,unit:"$"}}'],
+  ['add a savings goal of $10,000 to my screen', 'make {t:{kind:"counter",title:"Savings",goal:10000,step:100,unit:"$"}}'],
+  ['add a list of roofers to call', 'make {t:{kind:"list",title:"Roofers to call"}}'],
+  ['add a list of eggs, milk and bread', '-'],
+  ['add a list of things to do', '-'],
+  ['add a profit calculator', 'write {as:"profit calculator"}'],
+  ['add a calculator for what to charge for a website', 'write {as:"calculator for what to charge for a website"}'],
+  ['add a chart for my weekly income', 'make {t:{kind:"chart",title:"Income",wide:true,style:"line"}}'],
+  ['add a tracker for my payouts', 'make {t:{kind:"counter",title:"Payouts",step:10,unit:"$"}}'],
+  ['what should i charge for a website', '-'],
+  ['add a position size calculator', 'write {as:"position size calculator"}'],
 ];
 const HAS = [          // nine panels and one command of his stand there; Pushups was the last one
   ['add milk to my shopping list', '-'],

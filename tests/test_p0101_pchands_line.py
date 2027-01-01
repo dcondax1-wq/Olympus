@@ -24,11 +24,14 @@ class Line(unittest.TestCase):
     @unittest.skipUnless(PWSH, "no pwsh here")
     def test_a_failed_update_leaves_him_with_one_that_runs(self):
         with tempfile.TemporaryDirectory() as d:
-            p = pathlib.Path(d) / "app.old/core/mac"; p.mkdir(parents=True); (p / "fetch.py").write_text("x"); E = dict(F=str(F), B=d, N="Restore-Core", BAD="0")
+            p = pathlib.Path(d) / "app.old/core/mac"; p.mkdir(parents=True); (p / "fetch.py").write_text("# --back"); E = dict(F=str(F), B=d, N="Restore-Core", BAD="0")
             # Windows' own "\\" in the path: on Linux the file of that name
             shutil.copyfile(p / "fetch.py", pathlib.Path(d) / "app.old\\core\\mac\\fetch.py")
             self.assertEqual(ps(TAKE, **E, ST="0", ON="1"), ""); self.assertEqual(ps(TAKE, **E, ST="1", ON="1"), "stop|start|say:The Olympus you had is on again.")
-            r = ps(TAKE, **E, ST="1", ON="0,1"); self.assertRegex(r, r"^stop\|start\|stop\|(?:back\|)?start\|say:The Olympus from before is on again"); E["BAD"] = "1"; self.assertNotIn("before is on", ps(TAKE, **E, ST="1", ON="0,1"))
+            r = ps(TAKE, **E, ST="1", ON="0,1"); self.assertRegex(r, r"^stop\|start\|stop\|(?:back\|)?start\|say:The Olympus from before is on again"); E["BAD"] = "1"; self.assertNotIn("before is on", ps(TAKE, **E, ST="1", ON="0,1")); E["BAD"] = "0"
+            for f in (p / "fetch.py", pathlib.Path(d) / "app.old\\core\\mac\\fetch.py"): f.write_text("an older one that cannot go back")
+            self.assertEqual(ps(TAKE, **E, ST="1", ON="0,1"), "stop|start")          # nobody here knows how to go back: nothing is broken on the way
+            q = pathlib.Path(d) / "app/core/mac"; q.mkdir(parents=True); (q / "fetch.py").write_text("# --back"); shutil.copyfile(q / "fetch.py", pathlib.Path(d) / "app\\core\\mac\\fetch.py"); self.assertIn("from before is on again", ps(TAKE, **E, ST="1", ON="0,1"))
 
 
 if __name__ == "__main__": unittest.main()

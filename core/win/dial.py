@@ -33,7 +33,11 @@ def steps():
     S["call"] = combo(store.meta("pc_call_key")) or S["call"]; return S
 
 
-def plain(s): return re.sub(r"[^a-z0-9]+", "", str(s).lower())
+def plain(s): return re.sub(r"[\W_]+", "", str(s).casefold())                                                          # letters of every alphabet count: two names in Greek letters are two names
+def fits(title, name):
+    """is this the name he said? A dot or a line he typed in it has to be there: nova.7 is not Nova_7"""
+    return bool(plain(name)) and plain(title) == plain(name) and (not re.search(r"[._]", name) or str(title).casefold().strip() == name.casefold().strip().lstrip("@"))
+def at(w): return bool(re.search(r"(?:^|[\s|)])@", w["title"]))                                                          # one person's chat carries an @ in the title bar, a group or a voice channel does not
 def who_(title):
     """whose chat the title bar names: "(3) Discord | @Nova_7", "@Nova_7 - Discord" -> "Nova_7"; "" for a server, the friends list, the start screen"""
     t = re.sub(r"^\s*(?:\(\d+\+?\)|•|●)\s*", "", title); P = [p.strip() for p in re.split(r"\s+[|\-–]\s+", t) if p.strip() and p.strip().lower() not in ("discord", "discord ptb", "discord canary")]
@@ -54,7 +58,10 @@ def book(): return store.meta("pc_call_names") or {}
 def known(who, id="", names=()):
     """every name this person's chat may carry: as he said it, the other names of his people book, and the one he said yes to"""
     b = book(); return {plain(x) for x in (who, *names, *(b.get(k) for k in (plain(who), f"id{id}" if id else "") if k and b.get(k))) if plain(x)}
-def learn(who, id, title): b = book(); b.update({plain(who): title, **({f"id{id}": title} if id else {})}); store.meta("pc_call_names", dict(list(b.items())[-200:]))
+def learn(who, id, title): b = book(); b.update({plain(who): title, f"={who.casefold()}": title, **({f"id{id}": title} if id else {})}); store.meta("pc_call_names", dict(list(b.items())[-200:]))
+def sure(w, title, who, id="", names=()):
+    """may this chat ring without a question: the name as he said it in one person's chat, or the chat he said yes to for exactly these words or this link"""
+    b = book(); return title in (b.get(f"={who.casefold()}"), b.get(f"id{id}") if id else None) or (at(w) or bool(id)) and any(fits(title, x) for x in (who, *names)) or at(w) and not re.search(r"[._]", who) and bool(title) and title == b.get(plain(who))
 
 
 def no(why, say, kind="failed", **more): return Refused(say, kind, why=why, **more)
@@ -69,7 +76,7 @@ def chat(who, id="", names=(), limit=READY, blank=False):
     if not w: raise no("app", "Discord is still starting on the PC. Nothing rings. Say it again in a moment.", "not_ready")
     if not H.focus(w): raise no("front", "Windows did not let me bring Discord to the front. Click on it once, then say it again.")
     old = who_(w["title"]); time.sleep(.5 if was else 2.5)
-    if not id and plain(old) not in want:                                                                                # no link saved: Discord's own "find or start a conversation"
+    if not id and (plain(old) not in want or not at(w)):                                                                                # no link saved: Discord's own "find or start a conversation"
         gone = lambda: no("front", "Another window came to the front, so I stopped. Nothing rings.")
         if not H.press(w, "ctrl+k"): raise gone()
         if H.field("search", 3) != "search": H.press(w, "esc"); raise no("search", f"I could not see that Discord's search opened, so I typed nothing. Give me the link of your chat with {who} once: right-click the chat in Discord, Copy Link.", "bad_input")          # else the name would stand in the open chat, and Enter would send it
@@ -92,15 +99,21 @@ def chat(who, id="", names=(), limit=READY, blank=False):
 
 
 def ring(w, name, video=False, key=""):
-    """press call in this chat; looked at once more that it is still this chat and in front"""
+    """press call in this chat; before every press it is looked at again that it is still this chat and in front. name = the title as it was checked"""
     H, S = hands.now, steps(); x = same(w); first = H.mic("discord"); on = (lambda: H.button(w, S["end"], "", 1, look=True) or None) if first is None else (lambda: H.mic("discord"))          # no note about the microphone: the red button tells
-    if not x or plain(who_(x["title"])) != plain(name) or not H.focus(x): raise no("front", f"Discord moved away from {name}, so I did not press call.")
+    def right():
+        """still his chat, and Discord is the window in front"""
+        y, f = same(w), H.front(); return y if y and f and f["id"] == y["id"] and who_(y["title"]) == name else None
+    if not x or who_(x["title"]) != name or not H.focus(x): raise no("front", f"Discord moved away from {name}, so I did not press call.")
     if on(): raise no("busy", "You are in a call or a voice channel on Discord already. Say hang up first.", "bad_input")
+    if not (x := right()): raise no("front", f"Discord moved away from {name}, so I did not press call.")
     done = not video and H.press(x, combo(key) or S["call"])
+    if not video and not done: raise no("front", "Another window came to the front, or a key was held down. Nothing rings.")
     if done and until(on, S["rings"], .3): return {"say": f"Calling {name} on Discord.", "rings": True}
-    y = same(w)                                                                                                          # the key did nothing that can be seen: the button itself, only if it is still offered (in a call it is not)
-    if y and plain(who_(y["title"])) == plain(name) and H.button(y, S["startvideo"] if video else S["start"]):
+    y = right()                                                                                                          # the key did nothing that can be seen: the button itself, only if it is still offered (in a call it is not)
+    if y and H.button(y, S["startvideo"] if video else S["start"], "", 3, title=y["title"]):
         r = bool(until(on, S["rings"], .3)); return {"say": f"Calling {name} on Discord{', with video' if video else ''}." if r else f"I pressed call for {name} on Discord, but I cannot see that it rings. Look there once.", "rings": r}
+    if not y: raise no("front", f"I pressed call for {name}, then Discord moved away. Look there once whether it rings." if done else f"Discord moved away from {name}. Nothing rings.")
     if done and first is None: return {"say": f"I pressed call for {name} on Discord. I cannot see from here whether it rings.", "rings": None}
     raise no("nobutton", f"The chat with {name} is open, but I see no call starting. Press the {'camera' if video else 'phone'} sign at the top once.")
 
@@ -128,8 +141,9 @@ def hand(g):
             if not hands.now.focus(w) or not hands.now.press(w, S[job]): return {**bad, "why": "front"}
             return {"ok": True, "state": "pressed", "title": ""}
         if not m and not find: return bad
-        w, title = chat(find or (E[0] if E else ""), m[1] if m else "", E, 25 if not window() else 15, g.get("anyway") is True and bool(m)); right = plain(title) in {plain(x) for x in (*E, find) if plain(x)}
+        w, title = chat(find or (E[0] if E else ""), m[1] if m else "", E, 25 if not window() else 15, g.get("anyway") is True and bool(m)); right = any(fits(title, x) for x in (*E, find) if x)
         if job == "open": return {"ok": True, "state": "open", "title": title}
         if not right and not (g.get("anyway") is True and m and not title): return {**bad, "why": "who", "title": title}
+        if not m and not at(w): return {**bad, "why": "search", "title": title}                                          # a group or a voice channel of the same name: only his link can tell
         r = ring(w, title, job == "video", (g.get("keys") or {}).get("call")); return {"ok": True, "state": "rings" if r["rings"] else "pressed", "title": title}
     except Refused as e: return {"ok": False, "why": e.more.get("why") or "failed", "title": str(e.more.get("title", title))}
