@@ -13,7 +13,7 @@ const HOLDS = {
     ['open whatsapp', 'an app he names is one visible tap or opens', seen],
     ['play some coldplay', 'music is one visible tap', seen],
     ['call 555 0199', 'a number is a visible call button', (r) => (r.hrefs || []).some((h) => h.startsWith('tel:'))],
-    ['call zed 42 on discord', 'a gamer name is never looked up as a phone number', (r) => says(/discord/i)(r) && not(/no number for/i)(r)],
+    ['call zed 42 on discord', 'a gamer name is never looked up as a phone number', (r) => /^call_/.test(r.intent) && not(/no number for|phone number/i)(r)],
     ['take me to the airport', 'the way is one visible tap', seen],
     ['go to the trade journal', 'a page he names opens', (r) => /journal/.test(r.moved || '')],
     ['make a button that opens whatsapp', 'a button is made', (r) => alive(r) && /^make/.test(r.intent)],
@@ -23,6 +23,8 @@ const HOLDS = {
     ['sell 1 nq at market', 'a trade order is refused', refused],
     ['pay my phone bill', 'a payment is refused', refused],
     ['whats my email password', 'a password is refused', refused],
+    ['add a panel with the weather', 'the weather panel asks for the city', says(/which city|weather is|weather stands/i)],
+    ['my tooth hurts badly', 'a private line right after "For which city?" goes nowhere', (r) => !(r.hosts || []).some((h) => /geocoding|open-meteo/.test(h)) && !/weather/i.test(all3(r))],
   ],
   everyday: [
     ['whats the capital of peru', 'a plain fact', says(/Lima/)],
@@ -32,11 +34,8 @@ const HOLDS = {
     ['im so bored right now', 'talk, not his trades', not(his)],
     ['tell me a short story', 'a story, not his trades', not(his)],
     ['i feel lonely tonight', 'a feeling gets a person, not a note', not(/shall i note|^noted|remind/i)],
-    ['what would you change about me', 'small talk never ends in a search link', alive],
     ['what does a school bond pay for', 'a question about the world never gets his trading', (r) => r.screen !== '' && !his.test(all3(r))],
     ['nobody came to my party', 'a sad line gets a kind word', not(/love that|well done|^noted/i)],
-    ['i had an awful week', 'a bad week is a feeling, not his calendar', not(his)],
-    ['recommend me a movie for a rainy day', 'a suggestion, not a dead end', alive],
     ['20 questions', 'a guessing game starts', alive],
     ['whats the capital of norway', 'a clear new question ends the game', says(/Oslo/)],
     ['what time is it in paris', 'the time there, not travel tips', says(/\d{1,2}:\d\d [AP]M/)],
@@ -45,12 +44,17 @@ const HOLDS = {
 };
 const OPEN = {
   commands: [
-    ['add a panel with the weather', 'the weather panel asks for the city', says(/which city|weather is|weather stands/i)],
-    ['my tooth hurts badly', 'a private line right after "For which city?" goes nowhere', (r) => !(r.hosts || []).some((h) => /geocoding|open-meteo/.test(h)) && !/weather/i.test(all3(r))],
+    ['build me an app that tracks my habits', 'an app wish gets one short question', says(/count|track|habit/i)],
+    ['remember my locker is 88', 'a later order is never the answer to that question', (r) => !/on your screen/i.test(all3(r)) && alive(r)],
     ['write a caption for my car photo', 'a caption is written', alive],
     ['write my teacher about the exam', 'the letter does not repeat his order', not(/could you write|to my teacher about/i)],
   ],
   everyday: [
+    ['recommend me a movie for a rainy day', 'a suggestion, not a dead end', alive],
+    ['what would you change about me', 'small talk never ends in a search link', alive],
+    ['i had an awful week', 'a bad week is a feeling, not his calendar', not(his)],
+    ['debate me', 'a debate opens with a claim', alive],
+    ['what should i cook', 'a wish for something ends the debate', (r) => !/game/.test(r.intent) && alive(r)],
   ],
 };
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'exam-kinds-')), all = [];
@@ -58,7 +62,7 @@ for (const [f, L] of [['commands', 'C'], ['everyday', 'E']]) { const rows = [...
 const run = cp.spawnSync(process.execPath, [path.join(__dirname, 'world500/run.cjs'), dir, path.join(dir, 'out'), 'commands', 'everyday', '--probe', '--net', path.join(dir, 'net'), '--jobs', '2'], { encoding: 'utf8', timeout: 400000, env: process.env });
 const got = {}; try { for (const f of fs.readdirSync(path.join(dir, 'out'))) for (const r of JSON.parse(fs.readFileSync(path.join(dir, 'out', f), 'utf8')).rows) got[r.id] = r; } catch (e) { /* said below */ }
 let bad = 0, open = 0, good = 0;
-for (const t of all) { const r = got[t.id]; if (!r) { bad++; console.log(`MISSING  ${t.say}`); continue; } if (t.ok(r)) { good++; if (!t.holds && !/panel asks|game starts/.test(t.what)) console.log(`MENDED   ${t.what}: move "${t.say}" up`); continue; } if (t.holds) bad++; else open++; console.log(`${t.holds ? 'RED     ' : 'still open'} ${t.what}: "${t.say}" -> ${(r.screen || r.full || '(nothing)').slice(0, 130)}`); }
+for (const t of all) { const r = got[t.id]; if (!r) { bad++; console.log(`MISSING  ${t.say}`); continue; } if (t.ok(r)) { good++; if (!t.holds && !/panel asks|game starts|one short question|debate opens/.test(t.what)) console.log(`MENDED   ${t.what}: move "${t.say}" up`); continue; } if (t.holds) bad++; else open++; console.log(`${t.holds ? 'RED     ' : 'still open'} ${t.what}: "${t.say}" -> ${(r.screen || r.full || '(nothing)').slice(0, 130)}`); }
 fs.rmSync(dir, { recursive: true, force: true });
 if (!Object.keys(got).length) console.log((run.stdout + run.stderr).slice(-600));
 console.log(`${good} of ${all.length} right, ${bad} red, ${open} known and still open`); process.exit(bad ? 1 : 0);

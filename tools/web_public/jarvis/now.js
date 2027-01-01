@@ -274,7 +274,7 @@ export function createNow(opts) {
         if (has(n, '\\b(room|floor|drawdown|left)\\b')) return reply('acct', `${r.name} has ${usd(r.room)} of room.\nIt is at ${usd(r.bal, r.funded)}. Max loss on this plan: ${usd(r.max)}.`, from.acct(W), ['mffu']);
         if (has(n, '\\b(pass|need|needs|to go)\\b') || r.funded) return reply('acct', r.funded ? `${r.name} is at ${usd(r.bal, true)}.\n${usd(r.go)} to its first payout (${usd(FIRST.pays)} at ${usd(big)}), ${usd(r.room)} room.` : `${r.name} needs ${usd(r.go)} to pass.\nIt is at ${usd(r.bal)} with ${usd(r.room)} room.`, from.acct(W), ['mffu']);
         return reply('acct', `${r.name} is at ${usd(r.bal)}.\n${usd(r.go)} to pass, ${usd(r.room)} room.`, from.acct(W), ['mffu']); }
-      return reply('acct', `${ks.length ? '' : `${rs.length} accounts: ${rs.filter((r) => r.funded).length} funded, ${rs.filter((r) => !r.funded).length} evals.\n`}${rs.map(line).join('\n')}`, from.acct(W), ['mffu']); },
+      const low = rs.filter((r) => r.room != null && r.max).sort((x, y) => x.room / x.max - y.room / y.max)[0]; return reply('acct', `${ks.length ? '' : `${low ? `The tight one is ${low.name}: ${usd(low.room)} of room.\n` : ''}${rs.length} accounts: ${rs.filter((r) => r.funded).length} funded, ${rs.filter((r) => !r.funded).length} evals.\n`}${rs.map(line).join('\n')}`, from.acct(W), ['mffu']); },
   };
   async function ask(q) {
     const id = match(q); if (!id) return null;
