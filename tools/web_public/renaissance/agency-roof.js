@@ -1,7 +1,10 @@
 // THE ROOF ON THE AGENCY TAB (night 12-28, second round): a real house in three dimensions, no library, no picture files. Every call he logs
 // lays one shingle: 15 make a course (a day), 14 courses reach the ridge (the plan's calls for a first client). mount(cv, box) draws it into the
-// canvas; the box says where the house stands. It draws on demand and then stops; only rain or snow keeps it going, 30 a second. On a phone
-// that cannot keep up it uses fewer pixels. Without WebGL2 it returns null and the still picture in agency-one.css stays.
+// canvas; the box says where the house stands. The house itself is drawn only when something on it changes. That finished drawing is kept, and
+// agency-life.js adds what moves by itself (clouds, smoke, lights, birds, leaves, rain, snow) 30 times a second without drawing the house again.
+// Nothing moves with his "hold still", off the screen, in another tab or behind a sheet. A phone that cannot keep up gets fewer pixels, then fewer
+// pictures a second. Without WebGL2 it returns null and the still picture in agency-one.css stays.
+import { life, viewOf, WHAT } from './agency-life.js?v=1';
 export const COURSE = 15, COURSES = 14, FULL = COURSE * COURSES;
 const PW = .76, EX = .66, W = COURSE * PW, L = COURSES * EX, A = 50 * Math.PI / 180, SA = Math.sin(A), CA = Math.cos(A), T = .075, LEN = EX * 1.85;   // a shingle, the slope, its lean, how thick
 const RY = L * SA, RZ = -L * CA, BASE = -3.1;                                                                // the ridge, the lawn (0 = the eave)
@@ -39,7 +42,7 @@ const GRADE = `vec3 grade(vec3 c,float sky){float late=smoothstep(.58,1.,HR)*(1.
  float edge=(smoothstep(.20,0.,HR)+smoothstep(.75,1.,HR))*DAY*(1.-st);return c*mix(vec3(1.),vec3(1.04,.955,.90),edge*.7);}`;
 const FS = `#version 300 es
 ${LIB}in vec3 vW,vN,vQ,vR;flat in vec4 vI;flat in vec3 vJ;out vec4 O;
-uniform sampler2DShadow SM;uniform sampler2D TB,TF,TS,TL;uniform mat4 LVP,RV;uniform vec4 RW,FD;uniform vec3 EYE,KD,KC,SK,LP,LC,BG;uniform float N,N0,DAY,HR,RAIN,SNOW,LIT,SWR,SWX,SWI,ALL,FEL,FLY,SET;
+uniform sampler2DShadow SM;uniform sampler2D TB,TF,TS,TL;uniform mat4 LVP,RV;uniform vec4 RW,FD;uniform vec3 EYE,KD,KC,SK,LP,LC,BG;uniform float N,N0,DAY,HR,RAIN,SNOW,LIT,WIN,SWR,SWX,SWI,ALL,FEL,FLY,SET;
 const float EX=${EX},PW=${PW};
 const vec3 NR=vec3(0.,${CA.toFixed(5)},${SA.toFixed(5)}),UP=vec3(0.,${SA.toFixed(5)},${(-CA).toFixed(5)});
 float shadow(vec3 w,vec3 n){vec4 q=LVP*vec4(w+n*.018,1.);vec3 p=q.xyz*.5+.5;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.)return 1.;p.z-=.0009;float s=0.;vec2 o=1.1/vec2(textureSize(SM,0));
@@ -63,14 +66,14 @@ void main(){
  }else if(m<1.5){                                                                                        // the boards, and the felt that is rolled out ahead of him
   float fe=step(q.y,FEL);c=fe>.5?pic(TF,vR):pic(TB,vR)*(1.-.50*smoothstep(.12,.0,q.y-FEL));c*=1.+((vn(vec2(q.x*2.3+floor(q.y/.44)*7.,q.y*58.))*.6+vn(vec2(q.x*6.,q.y*130.))*.4)-.5)*.62*fine*(1.-fe);sh=shadow(vW,n);
  }else if(m>5.5&&m<6.5){c=vec3(.40,.42,.45)*(KC*max(dot(n,KD),0.)*.8+SK*(.5+.5*n.y)*1.4)+KC*.35*pow(max(dot(n,normalize(KD+V)),0.),36.);      // the ladder
- }else{c=m>8.5&&m<9.5&&vN.y>.5&&vW.y>${(RY - .3).toFixed(2)}?pic(TS,vR):pic(TB,vR);c=mix(c,pic(TL,vR),lt);}
+ }else{c=m>8.5&&m<9.5&&vN.y>.5&&vW.y>${(RY - .3).toFixed(2)}?pic(TS,vR):pic(TB,vR);c=mix(c,pic(TL,vR),m>1.5&&m<4.5&&abs(vR.x+1.05)<.68&&vR.y>-2.26&&vR.y<-.52&&vR.z>-.62?max(lt,WIN):lt);}
  c*=mix(mix(vec3(.36,.38,.50),vec3(.34,.38,.48),DAY),vec3(1.),sh);
  vec3 lv=LP-vW;float ld=length(lv);lv/=ld;float a=1./(1.+ld*ld*.42)*smoothstep(9.,2.,ld);c+=(c*2.2+.008)*LC*max(dot(n,lv)*.8+.2,0.)*a;                              // the work lamp by the next shingle
  float wet=max(RAIN,SNOW*.35);if(m<1.5||m>8.5){c*=1.-.30*wet;c+=(m<.5?.035:.02)*wet*pow(1.-max(dot(n,V),0.),3.)*mix(vec3(.7,.6,.75),vec3(1.6),DAY);}
  float sn=SNOW*smoothstep(.455,.525,normalize(vN).y*.72+.42*(vn(vec2(vW.x*.9,vW.y*1.5)+7.)*.62+vn(vec2(vW.x*3.1,vW.y*4.6))*.26+vn(vec2(vW.x*11.,vW.y*15.))*.12-.5)+snowy+.10*(h1(floor(vW.xy*34.))-.5)*fine);c=mix(c,mix(vec3(.22,.24,.36),vec3(.78,.82,.88),DAY)*mix(.62,1.,sh)*(.9+.2*vn(vW.xy*3.)),sn*.94);em*=1.-sn*.6;
  c=mix(grade(c,0.),c*.72,mine*.75*max(RAIN,SNOW*.8))+em;c=pow(clamp(c,0.,1.),vec3(1./2.2));
  float sy=(FD.z-gl_FragCoord.y)/FD.w;c=mix(c,BG,smoothstep(FD.x,FD.y,-sy));                              // the foot of the picture goes into the page
- c+=(h1(gl_FragCoord.xy*.71)-.5)*.008;O=vec4(c,1.);}`;
+ c+=(h1(gl_FragCoord.xy*.71)-.5)*.008;O=vec4(c,0.);}`;                                              // alpha: what this point is (agency-life.js WHAT), 0 = the house
 // the drawing on the wood: every shingle still to come, today's in chalk, the next one brightest
 const VL = `#version 300 es
 ${LIB}layout(location=0)in vec3 aP;layout(location=3)in vec4 aI;uniform mat4 VP;out vec2 q;out vec2 u;flat out vec4 vI;
@@ -87,9 +90,9 @@ void main(){float w=vI.y-vI.x,d=min(min(u.x,1.-u.x)*w,min(u.y,1.-u.y)*${EX}),fw=
 const VQ = `#version 300 es
 layout(location=0)in vec2 a;void main(){gl_Position=vec4(a,.99999,1.);}`;
 const FQ = `#version 300 es
-${LIB}out vec4 O;uniform sampler2D TK;uniform vec2 R;uniform vec4 SV,WN,FD,SC;uniform float DAY,HR,RAIN,SNOW,T,SPX,LITS,BIRD,U;uniform vec3 BG;                     // SV: where the horizon is on the screen, how many pixels a unit has; WN: the window the picture shows
+${LIB}out vec4 O;uniform sampler2D TK;uniform vec2 R;uniform vec4 SV,WN,FD,SC;uniform float DAY,HR,RAIN,SNOW,T,SPX,LITS,BIRD,U;uniform vec3 BG;${WHAT}                     // SV: where the horizon is on the screen, how many pixels a unit has; WN: the window the picture shows
 ${GRADE}
-void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),s=vec2(px.x-SV.x,SV.y-px.y)/SV.z,u=1.-abs(1.-abs((s-WN.xz)/(WN.yw-WN.xz)));vec3 c=pow(texture(TK,vec2(u.x,1.-u.y)).rgb,vec3(2.2));
+void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),s=vec2(px.x-SV.x,SV.y-px.y)/SV.z,u=1.-abs(1.-abs((s-WN.xz)/(WN.yw-WN.xz)));vec3 raw=texture(TK,vec2(u.x,1.-u.y)).rgb,c=pow(raw,vec3(2.2));
  c+=c*LITS*(1.-DAY)*1.6*smoothstep(.10,.30,c.r)*step(s.y,.016);c*=mix(vec3(1.),vec3(.50,.52,.80),(1.-DAY)*smoothstep(-.02,-.07,s.y));c=grade(c,step(.012,s.y));
  float lo=smoothstep(.62,1.,HR),st=max(RAIN,SNOW*.8);
  {float cs=R.x/max(18.,R.x/(54.*U));vec2 ce=floor(px/cs);vec2 h=vec2(fract(sin(dot(ce,vec2(127.1,311.7)))*43758.5),fract(sin(dot(ce,vec2(269.5,183.3)))*24634.6));float br=fract(sin(dot(ce,vec2(419.2,371.9)))*31415.9);c+=step(.62,br)*smoothstep(.055,.0,length(px/cs-ce-.1-.8*h))*(br-.5)*1.1*lo*(1.-DAY)*(1.-st)*smoothstep(.14,.34,s.y);}
@@ -97,7 +100,7 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),s=vec2(px.x-SV.x,SV.
  float k=SC.x*smoothstep(SC.y,SC.z,SC.w>.5?px.x:px.y);c=mix(c,mix(c*vec3(.26,.27,.34),mix(c,vec3(.80,.88,.98),.35),DAY),k);
  if(BIRD>0.&&BIRD<1.)for(int k=0;k<9;k++){float f=float(k),r1=h1(vec2(f,1.)),r2=h1(vec2(f,2.));vec2 b=vec2(SPX+(-1.+BIRD*(9.+3.*r1)-r2*2.2)*.035,(2.6+BIRD*(2.6+1.6*r2)+r1*1.3)*.035),d=(s-b)/((.13+.05*r1)*.035);float fl=.35+.55*sin(BIRD*46.+f*2.);
   float wg=smoothstep(.16,.05,abs(d.y-abs(d.x)*fl+.2*d.x*d.x))*step(abs(d.x),1.);c=mix(c,mix(vec3(.004),vec3(.05,.07,.11),DAY),wg*smoothstep(0.,.08,BIRD)*smoothstep(1.,.8,BIRD));}
- c=pow(clamp(c,0.,1.),vec3(1./2.2));float sy=(FD.z-gl_FragCoord.y)/FD.w;c=mix(c,BG,smoothstep(FD.x,FD.y,-sy));c+=(h1(px*.7)-.5)*.008;O=vec4(c,1.);}`;
+ c=pow(clamp(c,0.,1.),vec3(1./2.2));float sy=(FD.z-gl_FragCoord.y)/FD.w;c=mix(c,BG,smoothstep(FD.x,FD.y,-sy));c+=(h1(px*.7)-.5)*.008;O=vec4(c,what(raw,mix(WN.xz,WN.yw,u),DAY));}`;
 // dust and chalk: points that fly up and fall
 const VP_ = `#version 300 es
 ${LIB}layout(location=5)in vec4 aS;uniform mat4 VP;uniform vec4 AT;uniform float AGE,PX,FOR,WIDE;out float a;out float k;
@@ -166,9 +169,10 @@ const stand = (f) => { const aim = [0, RY * .46, RZ * .5], eye = [aim[0] + f.dis
 
 /** cv: the canvas; box: the element the house stands in. -> {set, to, lay, finish, nudge, lean, size, get, alive} or null */
 export function mount(cv, box, o = {}) {
-  const calm = !!o.calm, held = o.held || (() => document.hidden);
-  let gl = null; try { gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep }); } catch (_) { /* no WebGL2 */ }
+  const calm = !!o.calm, held = o.held || (() => document.hidden), quiet = o.quiet || (() => false);          // quiet: something lies over the picture, so nothing moves by itself
+  let gl = null; try { gl = cv.getContext('webgl2', { antialias: calm, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep }); } catch (_) { /* no WebGL2 */ }
   if (!gl) return null;
+  const who = gl.getExtension('WEBGL_debug_renderer_info'), weak = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(String(gl.getParameter(who ? who.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));      // no graphics card at work, the processor paints: fewer pixels, eight pictures a second
   const make = (vs, fs) => { const pr = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const q = gl.createShader(k); gl.shaderSource(q, s); gl.compileShader(q); gl.attachShader(pr, q); if (o.log && !gl.getShaderParameter(q, gl.COMPILE_STATUS)) o.log(gl.getShaderInfoLog(q)); } gl.linkProgram(pr); return pr; };
   const G = { main: make(VS, FS), deep: make(VD, FD), line: make(VL, FL), sky: make(VQ, FQ), dust: make(VP_, FP) }; let wx = null;
   const U = new Map(); for (const p of Object.values(G)) { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null; }
@@ -185,11 +189,12 @@ export function mount(cv, box, o = {}) {
   const SZ = 2048, sm = gl.createTexture(), fb = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, sm); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SZ, SZ);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, sm, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const living = calm ? null : life(gl, { make, names, use, full: VA.full, up: weak ? 3 : 2, lamp: [2.38, BASE + 1.72, -.48], flue: [2.895, RY + 2.04, RZ - .80], panes: [[-4.10, -2.12, -.525, 1.10, 1.46], [-1.60, -2.12, -.525, 1.10, 1.46], [3.20, -2.12, -.525, 1.10, 1.46], [.86, BASE + 2.22, -.485, 1.08, .30]] }), Z = { win: 1 };      // Z: what the last drawing of the house looked like
 
   // value now, value wanted, speed (how much of the gap closes in a second; 99 = at once)
-  const V = { n: [0, 0, 99], n0: [0, 0, 99], goal: [COURSE, COURSE, 99], chalk: [1, 1, 3], day: [0, 0, 99], hour: [.3, .3, 2], snow: [0, 0, 1.5], rain: [0, 0, 1.5], zoom: [0, 0, 7], yaw: [0, 0, 5], tip: [0, 0, 5], ready: [1, 1, 6], lit: [0, 0, 1.1], town: [0, 0, 1.4], felt: [EX * 2, EX * 2, 4], glow: [1, 1, 5], sx: [0, 0, 8], sy: [0, 0, 8] };
+  const V = { n: [0, 0, 99], n0: [0, 0, 99], goal: [COURSE, COURSE, 99], chalk: [1, 1, 3], day: [0, 0, 99], hour: [.3, .3, 2], snow: [0, 0, 1.5], rain: [0, 0, 1.5], zoom: [0, 0, 7], yaw: [0, 0, 5], tip: [0, 0, 5], ready: [1, 1, 6], lit: [0, 0, 1.1], win: [0, 0, 3], town: [0, 0, 1.4], felt: [EX * 2, EX * 2, 4], glow: [1, 1, 5], sx: [0, 0, 8], sy: [0, 0, 8] };
   const F = { fly: 0, hit: 9, wide: 0, swr: -9, swx: 0, swi: 0, all: -9, bird: 0, set: 1e6, shake: 0, at: [0, 0, 0, 1], nail: 0 };       // what only the moment moves
-  let dpr = clamp(window.devicePixelRatio || 1, 1.5, o.dpr || 2.5), cw = 0, ch = 0, bx = null, raf = 0, last = 0, t = o.t || 40, seen = true, slow = 0, dead = false, shown = false, job = null, pan = 0, sc = 0, cam = FILM.phone;
+  let dpr = clamp(window.devicePixelRatio || 1, 1.5, o.dpr || (innerWidth < 700 ? 2.5 : 2)), pace = weak ? 130 : 30, late = 0, cw = 0, ch = 0, bx = null, raf = 0, last = 0, t = o.t || 40, seen = true, slow = 0, dead = false, shown = false, job = null, pan = 0, sc = 0, cam = FILM.phone;
   // the pictures: town, boards, felt, shingles, shingles with the lights on. Only the set for this screen and this light is fetched
   const from = o.from || new URL('./roof/', import.meta.url).href, sets = {}, aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   const paint = (img) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); return x; };
@@ -198,14 +203,14 @@ export function mount(cv, box, o = {}) {
   function film() {
     const key = (cam === FILM.wide ? 'wide' : 'phone') + (V.day[1] > .5 ? '-day' : '-eve'), st = sets[key] || (sets[key] = { on: 0 });
     const get_ = (k) => { if (st[k] !== undefined) return; st[k] = null; fetchPic(key + '-' + k).then((i) => new Promise((r) => requestAnimationFrame(() => r(i)))).then((i) => { if (dead) return; st[k] = paint(i); if (cw) draw(); go(); }, () => { if (!dead && k !== 'lit') { dead = true; cv.classList.remove('on'); if (o.lost) o.lost(); } }); };
-    ['back', 'bare', 'felt', 'full'].forEach(get_); if (F.home || V.lit[1] > 0) get_('lit'); return st.back && st.bare && st.felt && st.full ? st : null;
+    ['back', 'bare', 'felt', 'full'].forEach(get_); if (F.home || V.lit[1] > 0 || (F.eve && V.day[1] < .5)) get_('lit'); return st.back && st.bare && st.felt && st.full ? st : null;
   }
   const slot = (i) => { const k = clamp(Math.floor(i), 0, FULL - 1) * 6; return { u: (I[k] + I[k + 1]) / 2, w: I[k + 1] - I[k], r: I[k + 2], v: (I[k + 2] + .5) * EX }; };
   const felt = (n) => (n >= FULL ? L + 1 : Math.min(L + 1, (Math.floor(n / COURSE) + 2) * EX + .30));
   function size() {
     const a = cv.getBoundingClientRect(), b = box.getBoundingClientRect(); if (!a.width) return; cw = a.width; ch = a.height; bx = { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height };
     cam = bx.w > cw * .8 ? FILM.phone : FILM.wide;
-    const k = Math.min(dpr, 2800 / cw), w = Math.round(cw * k), h = Math.round(ch * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } draw();
+    const k = Math.min(dpr, 2560 / cw, weak && living ? Math.sqrt(7.5e5 / (cw * ch)) : 9), w = Math.round(cw * k), h = Math.round(ch * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } draw();
   }
   /** the camera: it stands to the right, a little above the ridge; the house is fitted into the box, whatever its shape */
   function camera() {
@@ -220,7 +225,7 @@ export function mount(cv, box, o = {}) {
   }
   const flying = (n) => { const s = slot(n), c = on(s.u, s.v, 0), l = 1 - F.fly, up = F.fly < 0 ? 0 : 0; return { s, c, l, up }; };
   function draw() {
-    if (dead || !cw) return; const pics = film(); if (!pics) { if (shown) { shown = false; cv.classList.remove('on'); } return; } const v = (k) => V[k][0], c = camera(), q = cv.width / cw, n = Math.min(FULL, Math.floor(v('n') + 1e-3)), day = v('day'), hr = v('hour'), st = Math.max(v('rain'), v('snow') * .8), done = n >= FULL && F.set > FULL;
+    if (dead || !cw) return; const pics = film(); if (!pics) { if (shown) { shown = false; cv.classList.remove('on'); } return; } V.win[1] = living && pics.lit && V.day[1] < .5 ? 1 : 0; const out = living && living.size(cv.width, cv.height) ? living.into : null, v = (k) => V[k][0], c = camera(), q = cv.width / cw, n = Math.min(FULL, Math.floor(v('n') + 1e-3)), day = v('day'), hr = v('hour'), st = Math.max(v('rain'), v('snow') * .8), done = n >= FULL && F.set > FULL;
     // the light: by day the sun crosses, in the evening it stands low on the left and rakes the slope
     const az = mix(-1.05, .95, hr), high = .55 + .55 * Math.sin(Math.PI * clamp(hr, .08, .92)), KD = unit(mix3([-1, .50, .62], [Math.sin(az), high, Math.cos(az) * .75], day)), late = clamp((hr - .62) / .38);
     const KC = mix3([1.5, .62, .44], [1.42, 1.33, 1.26], day), SK = mix3([.075, .080, .150], [.40, .48, .62], day);
@@ -232,30 +237,37 @@ export function mount(cv, box, o = {}) {
     const FEL = v('felt'), set = F.set, count = Math.min(FULL, set < FULL ? Math.ceil(set + 26) : n), base = { FM: FM || move([0, 0, 0]), SET: set, LVP: LV, VP: c.VP };
     const shapes = (p, all) => { use(p, { ...base, FLY: 0 }); if (all) { gl.bindVertexArray(VA.house); gl.vertexAttrib4f(3, 0, 0, 0, 0); gl.vertexAttrib2f(4, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, hs.n + (done ? hs.cap : 0)); } if (count > 0) { gl.bindVertexArray(VA.slab); gl.drawArraysInstanced(gl.TRIANGLES, 0, 30, count); } if (FM) { use(p, { FLY: 1 }); gl.bindVertexArray(VA.one); gl.drawArraysInstanced(gl.TRIANGLES, 0, 30, 1); } };
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SZ, SZ); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.2, 2); shapes(G.deep, false); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SZ, SZ); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.2, 2); shapes(G.deep, false); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, out);
     gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sm);
     [pics.bare, pics.felt, pics.full, pics.lit || pics.full, pics.back].forEach((x, i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
     const hx = c.ox + c.k * Math.tan(c.yaw - cam.yaw) * .9, FD = [cam.foot[0] + c.dip, cam.foot[1] + c.dip, cv.height - c.oy * q, c.k * q];
-    use(G.main, { SM: 0, TB: 1, TF: 2, TS: 3, TL: 4, RV: cam.view || (cam.view = stand(cam)), RW: cam.house, FD, EYE: c.eye, KD, KC, SK, LP, LC, BG, N: n, N0: Math.min(v('n0'), n), DAY: day, HR: hr, RAIN: v('rain'), SNOW: v('snow'), LIT: pics.lit ? v('lit') : 0, SWR: F.swr, SWX: F.swx, SWI: F.swi, ALL: F.all, FEL }); shapes(G.main, true);
+    use(G.main, { SM: 0, TB: 1, TF: 2, TS: 3, TL: 4, RV: cam.view || (cam.view = stand(cam)), RW: cam.house, FD, EYE: c.eye, KD, KC, SK, LP, LC, BG, N: n, N0: Math.min(v('n0'), n), DAY: day, HR: hr, RAIN: v('rain'), SNOW: v('snow'), LIT: pics.lit ? v('lit') : 0, WIN: pics.lit ? v('win') : 0, SWR: F.swr, SWX: F.swx, SWI: F.swi, ALL: F.all, FEL }); shapes(G.main, true);
     // behind it the town and the sky: the same picture at any crop, calmer where his words stand
-    const tall = cam === FILM.phone, soft = mix(tall ? .80 : .86, tall ? .55 : .62, day);
-    use(G.sky, { TK: 5, R: [cv.width, cv.height], SV: [hx * q, c.oy * q, c.k * q, 0], WN: cam.back, FD: [cam.lawn[0] + c.dip * .6, cam.lawn[1] + c.dip * .6, FD[2], FD[3]], SC: tall ? [soft, (bx.y + bx.h * .20) * q, (bx.y - bx.h * .10) * q, 0] : [soft, (bx.x + bx.w * .16) * q, (bx.x - bx.w * .22) * q, 1], DAY: day, HR: hr, RAIN: v('rain'), SNOW: v('snow'), T: t % 600, U: 1, SPX: cam.sp, LITS: v('town'), BIRD: F.bird, BG }); gl.bindVertexArray(VA.full); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    const tall = cam === FILM.phone, soft = mix(tall ? .80 : .86, tall ? .55 : .62, day), LD = [cam.lawn[0] + c.dip * .6, cam.lawn[1] + c.dip * .6, FD[2], FD[3]], SC = tall ? [soft, (bx.y + bx.h * .20) * q, (bx.y - bx.h * .10) * q, 0] : [soft, (bx.x + bx.w * .16) * q, (bx.x - bx.w * .22) * q, 1], VW = viewOf(!tall);
+    use(G.sky, { TK: 5, R: [cv.width, cv.height], SV: [hx * q, c.oy * q, c.k * q, 0], WN: cam.back, FD: LD, SC, BEL: VW.bel, TR: VW.tr, DAY: day, HR: hr, RAIN: v('rain'), SNOW: v('snow'), T: t % 600, U: 1, SPX: cam.sp, LITS: v('town'), BIRD: F.bird, BG }); gl.bindVertexArray(VA.full); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false);
     if (n < FULL && set > FULL) { use(G.line, { VP: c.VP, N: n, NG: Math.min(FULL, Math.max(v('n0') + v('goal'), n + 1)), DAY: day, CH: v('chalk'), RDY: v('ready'), FEL }); gl.bindVertexArray(VA.line); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, FULL); }
     if (F.hit < 1.1) { use(G.dust, { VP: c.VP, AT: F.at, AGE: F.hit, PX: c.unit * q, FOR: F.wide ? 1 : 0, WIDE: F.wide, C: mix3([1, .80, .77], F.wide ? [1, .97, .96] : [.62, .52, .48], day) }); gl.bindVertexArray(VA.dust); gl.drawArrays(gl.POINTS, 0, F.wide ? 200 : 54); }
-    if (v('rain') + v('snow') > .01) { if (!wx) { wx = make(VQ, FW); names(wx); } gl.disable(gl.DEPTH_TEST); use(wx, { R: [cv.width, cv.height], T: t % 600, DAY: day, RAIN: v('rain'), SNOW: v('snow'), U: q, BOT: cv.height }); gl.bindVertexArray(VA.full); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    gl.bindVertexArray(null); gl.depthMask(true); if (!shown) { shown = true; cv.classList.add('on'); if (o.drawn) o.drawn(); }
+    if (out) { const st_ = sets[(tall ? 'phone' : 'wide') + (V.day[1] > .5 ? '-day' : '-eve')]; living.keep(); if (!st_.sky) st_.sky = living.clean(pics.back, cam, !tall, day > .5 ? 1 : 0);
+      Object.assign(Z, { w: cw, h: ch, q, cam, wide: !tall, c, day, hour: hr, rain: v('rain'), snow: v('snow'), sky: st_.sky, SC: tall ? [SC[0], cv.height - SC[1], cv.height - SC[2], 0] : SC, FD, LD, hx, home: n >= FULL && !!F.home, top: tall ? bx.y : 0 }); show(true); }
+    else { weather(v('rain'), v('snow'), day, q); gl.bindVertexArray(null); gl.depthMask(true); } if (!shown) { shown = true; cv.classList.add('on'); if (living) setTimeout(() => { F.eve = true; if (!dead && cw && V.day[1] < .5) { film(); go(); } }, 1600); if (o.drawn) o.drawn(); }
   }
+  /** rain or snow in front of it all */
+  const weather = (r, s, day, q) => { if (r + s <= .01) return; if (!wx) { wx = make(VQ, FW); names(wx); } gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); use(wx, { R: [cv.width, cv.height], T: t % 600, DAY: day, RAIN: r, SNOW: s, U: q, BOT: cv.height }); gl.bindVertexArray(VA.full); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  /** the kept drawing on the screen, with what moves by itself in it */
+  const show = (quick) => { Z.t = t; living.frame(Z, Z.rain + Z.snow > .01 ? () => weather(Z.rain, Z.snow, Z.day, Z.q) : null, quick); };
   const falling = () => !calm && V.snow[0] + V.rain[0] + V.snow[1] + V.rain[1] > .02;
   function step(now) {
     raf = 0; if (held() || !seen) { last = 0; return; }
     const gap = last ? now - last : 16, dt = Math.min(.05, gap / 1000); let moving = false;
     if (job) { if (job.at == null) job.at = now; if (job.run(now - job.at)) moving = true; else { const d = job.done; job = null; d(); moving = true; } }
     for (const x of Object.values(V)) { const d = x[1] - x[0]; if (!d) continue; if (calm || x[2] >= 99 || Math.abs(d) < .0006) x[0] = x[1]; else { x[0] += d * (1 - Math.exp(-dt * x[2])); moving = true; } }
-    if (!moving && gap < 30) { raf = requestAnimationFrame(step); return; }          // only the weather moves: 30 a second is plenty
-    last = now; t += dt; draw();
-    if (gap > 45 && gap < 500) { if (++slow > 14 && dpr > .9) { dpr *= .78; slow = 0; size(); } } else slow = Math.max(0, slow - 1);   // too much for this phone: fewer pixels, same picture
-    if (moving || falling()) raf = requestAnimationFrame(step); else last = 0;
+    const alive = living && shown && !quiet(); if (!moving && last && gap < pace - 1) { raf = requestAnimationFrame(step); return; }          // only the clouds, the smoke, the weather move: 30 a second is plenty
+    last = now; t += Math.min(.2, gap / 1000); if (moving || !alive) draw(); else show();
+    // too much for this phone: fewer pixels, same picture. What moves by itself never makes the picture coarse: it then comes less often
+    if (moving) { if (gap > 45 && gap < 500) { if (++slow > 14 && dpr > .9) { dpr *= .78; slow = 0; size(); } } else slow = Math.max(0, slow - 1); }
+    else if (gap > pace * 1.7 && gap < 900) { late += Math.min(4, gap / pace); if (late > 20) { late = 0; if (dpr > 1.5) { dpr = Math.max(1.5, dpr * .8); size(); } else if (dpr > 1.1 && gap > 90) { dpr = 1.1; size(); } else pace = Math.min(weak ? 240 : 95, pace * 1.5); } } else late = Math.max(0, late - 1);
+    if (moving || alive || (!living && falling())) raf = requestAnimationFrame(step); else last = 0;
   }
   const go = () => { if (!raf && !dead) raf = requestAnimationFrame(step); };
   const rest = () => { Object.assign(F, { fly: 0, hit: 9, wide: 0, swr: -9, swi: 0, all: -9, bird: 0, set: 1e6, shake: 0, pose: null }); V.zoom[1] = 0; V.ready[0] = V.ready[1] = 1; };
