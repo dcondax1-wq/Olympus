@@ -8,7 +8,7 @@ const load = () => { try { return normTasks(arr(JSON.parse(get(KEY) || '[]'))); 
 
 export function feedPanels(mind, say, hands) {
   const H = () => { const h = hands && hands(), no = get('jdeep.nohands') === '1'; return h && h.button && !no ? [{ id: 'hands', text: `${h.button.replace(/[.?]$/, '')}?`, yes: () => h.install().then(() => h.note || true), no: () => { set('jdeep.nohands', '1'); return 'As you like. It stays in Settings.'; } }] : []; };
-  const P = () => { let p; try { p = mind.panels() || {}; } catch (e) { p = {}; } return { ...p, approvals: [...arr(p.approvals), ...H()] }; }, more = (t, x) => { const p = P(), f = p.addTodo || mind.addTodo; return f ? f(t, x) : null; };
+  const P = () => { let p; try { p = mind.panels() || {}; } catch (e) { p = {}; } const h = hands && hands(); return { ...p, ...(h && h.core ? { core: h.core } : {}), approvals: [...arr(p.approvals), ...H()] }; }, more = (t, x) => { const p = P(), f = p.addTodo || mind.addTodo; return f ? f(t, x) : null; };
   W.OS = {
     run: async (name) => (name === 'decide_queue' ? { approvals: arr(P().approvals).map((a) => ({ id: a.id, do: a.text })) } : null),
     post: async (name, { id, yes }) => { const a = arr(P().approvals).find((x) => x.id === id); if (!a) return { say: 'That one is gone already.' }; const r = await (yes ? a.yes() : a.no()); return { say: typeof r === 'string' ? r : r && typeof r.text === 'string' ? r.text.replace(/\*\*/g, '') : r === false ? 'I left it alone.' : yes ? 'Done.' : 'Left alone.' }; },
