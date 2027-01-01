@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/motion.js?v=2"></script>
 <script src="../renaissance/theme.js?v=32"></script><!-- the light / dark switch (one choice for the whole app), before the CSS: no flash -->
 <title>Settings</title>
 <meta name="description" content="OLYMPUS SETTINGS: one place for the whole system. Quality and look (3D quality, theme, motion, battery saver, intros, transitions, sounds, haptics), Jarvis (voice, alerts, quiet hours, briefing, mode, key status), this phone's saved data (clear, export, import), health shortcuts, and a six-card first-run tour. Nothing leaves this phone; keys are never shown.">
@@ -68,7 +69,8 @@
       <div class="seg" id="schemeSeg" role="radiogroup" aria-label="Light or dark"></div>
       <p class="note" id="schemeNote"></p></article>
     <article class="ag-card card" id="c-motion"><h2>Motion and battery</h2>
-      <p class="row ro"><span><b>Reduce motion</b><small id="rmNote">Your phone setting</small></span><button type="button" class="mini" id="still">Make everything still</button></p>
+      <label class="row"><span><b>Everything moves</b><small id="rmNote">Every page moves, whatever this device asks for</small></span><input type="checkbox" class="sw" id="moves" role="switch" checked></label>
+      <p class="row ro"><span><b>3D scenes</b><small>Hold only the 3D scenes still</small></span><button type="button" class="mini" id="still">Hold 3D still</button></p>
       <label class="row"><span><b>Battery saver</b><small>Battery quality, no intro films, sounds off. Turn it off to get your old choices back.</small></span><input type="checkbox" class="sw" id="saver" role="switch"></label>
       <label class="row"><span><b>Intro films</b><small>The short opening of each 3D app</small></span><input type="checkbox" class="sw" id="intro" role="switch"></label>
       <div class="intro-prev" id="introPrev" aria-hidden="true"><i></i><span>OLYMPUS</span></div>
@@ -169,7 +171,7 @@
     <div class="tour-a"><button type="button" class="go ghost" id="tourBack">Back</button><button type="button" class="go" id="tourNext">Next</button></div>
   </div>
 </div>
-<script type="module" src="settings.js?v=s13"></script>
+<script type="module" src="settings.js?v=s14"></script>
 <script src="../age.js?v=2" defer></script>
 <script src="extras.js?v=3" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=6';s.dataset.page='settings';document.body.appendChild(s)},400)})</script><!-- olyfx -->

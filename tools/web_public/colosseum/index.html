@@ -19,6 +19,7 @@
      Reads ../archive/index.json (+ its runs-<k>.json shards after the first paint), ./extra.json (max drawdown, dec10, pass_med: built offline by tools/colosseum_build.py), ../home.json (the three bots)
      and fixture.json (DEMO, never blank); sends nothing, stores nothing. Text only through textContent / createElementNS. A number that is not stored is "no contest",      A number that is not stored is "no contest", never guessed. Every champion is a person (docs/PERSONA_API.md): tap a name plate, then Talk. With the shared kit loaded (window.OLYMPUS_PEOPLE; its script tag is added by the lead once olympus/people.js exists: a missing file would raise the kit's 'could not load' banner) that opens its chat;
      without it the page answers five questions from the run's stored numbers. -->
+<script src="../renaissance/motion.js?v=2"></script>
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
 <link rel="stylesheet" href="../olympus/olympus.css?v=o9">
 <link rel="stylesheet" href="../olympus/agora.css?v=a14">

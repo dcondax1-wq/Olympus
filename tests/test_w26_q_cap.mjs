@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 let chromium;
-try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright is not installed here (not a page bug)'); process.exit(0); }
+try { ({ chromium } = require('./_still.cjs')); } catch (e) { console.log('SKIP: playwright is not installed here (not a page bug)'); process.exit(0); }
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const has = (k) => process.argv.includes(k);
 const ROOT = path.resolve(arg('--root', path.join(path.dirname(fileURLToPath(import.meta.url)), '..')));

@@ -24,7 +24,7 @@ T('a tick just after midnight counts for the evening before', K.doneDay(C, { don
   T('no appendChild with two children', !two.length, two); }
 
 /* ---- the page */
-const need = createRequire(import.meta.url); let pw; try { pw = need('playwright'); } catch (e) { pw = createRequire(execSync('npm root -g').toString().trim() + '/x.js')('playwright'); }
+const need = createRequire(import.meta.url); let pw; try { pw = need('./_still.cjs'); } catch (e) { pw = createRequire(execSync('npm root -g').toString().trim() + '/x.js')('playwright'); }
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { const f = path.join(WEB, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(WEB) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' }); fs.createReadStream(f).pipe(r); });
 await new Promise((k) => srv.listen(0, '127.0.0.1', k)); const base = `http://127.0.0.1:${srv.address().port}`, br = await pw.chromium.launch({ args: ['--no-sandbox'] }), errs = [];

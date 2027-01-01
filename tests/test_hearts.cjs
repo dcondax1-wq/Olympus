@@ -5,7 +5,7 @@
 // No network: only the local port. Needs the preinstalled Playwright (SKIP without it).
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
-let pw; try { pw = require('playwright'); } catch (e) { console.log('SKIP: no playwright for node here'); process.exit(0); }
+let pw; try { pw = require('./_still.cjs'); } catch (e) { console.log('SKIP: no playwright for node here'); process.exit(0); }
 const HERE = __dirname, ROOT = path.join(HERE, '..', 'tools', 'web_public'), DEC = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'jarvis30', 'dec24.json'), 'utf8'));
 const MT = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', mp4: 'video/mp4', webmanifest: 'application/manifest+json' };
 let ok = 0, bad = 0; const check = (n, c, x) => { c ? ok++ : bad++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : '  -> ' + (JSON.stringify(x) || '').slice(0, 500)}`); };

@@ -182,6 +182,7 @@ async def _scan(pages, themes=("dark", "light"), conc=4, settle_ms=1500):
         ctxs = {}
         for t in themes:
             ctx = await br.new_context(viewport={"width": 402, "height": 874}, device_scale_factor=1, reduced_motion="reduce")
+            await ctx.add_init_script("try { localStorage.setItem('oly.motion', 'still'); } catch (e) { /* no storage */ }")          # the pages follow his word about motion, not the browser's (renaissance/motion.js)
             # a human visitor: old pages redirect for people (they skip it for navigator.webdriver); the theme choice is set
             await ctx.add_init_script("try{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});"
                                       "localStorage.setItem('ren.theme',%s);localStorage.setItem('oly.intro.seen','1')}catch(e){}" % json.dumps(t))

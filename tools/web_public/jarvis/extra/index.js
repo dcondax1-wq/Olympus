@@ -12,7 +12,7 @@ const LATE = 20000, TEAMS = { calls, talk, memory, eyes, make, phone, paper, lea
 export function createExtra(o = {}) {
   const T = Object.entries(o.teams || TEAMS).map(([name, m]) => { try { return { name, m: m.create(o) }; } catch (e) { return null; } }).filter((x) => x && x.m), late = o.late || LATE;
   async function hear(text, op) {
-    for (const { name, m } of T) { let t; const r = await Promise.race([Promise.resolve().then(() => m.hear(text, op || {})).catch(() => null), new Promise((ok) => { t = setTimeout(ok, late, null); })]); clearTimeout(t); if (r && r.text) return { ...r, team: name }; }
+    for (const { name, m } of T) { let t; const r = await Promise.race([Promise.resolve().then(() => m.hear(text, m.late ? { ...(op || {}), late: m.late - 1500 } : op || {})).catch(() => null), new Promise((ok) => { t = setTimeout(ok, o.late || m.late || late, null); })]); clearTimeout(t); if (r && r.text) return { ...r, team: name }; }
     return null;
   }
   /** the picture he shows, before anybody reads the sentence */

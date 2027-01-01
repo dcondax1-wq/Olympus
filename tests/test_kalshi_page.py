@@ -1608,11 +1608,11 @@ def part_v4(br, url, tmp):
     release()
     ready(p, 20000)
     FEED["mode"] = "ok"
-    p.emulate_media(reduced_motion="reduce")
+    p.evaluate("localStorage.setItem('oly.motion', 'still')")          # his word, not the device's (renaissance/motion.js)
     open_(paused_bot(time.time()), clear=False)
     an = p.evaluate("[...document.querySelectorAll('.sp-g, .sp-r, .vr-w, .gauge .g-v')].map((e) => getComputedStyle(e).animationName)")
     check("v4. reduced motion: the sparkline light, ring and gauge do not animate", len(an) >= 3 and all(a_ == "none" for a_ in an), an)
-    p.emulate_media(reduced_motion="no-preference")
+    p.evaluate("localStorage.removeItem('oly.motion')")
     # the preview sample also shows the new views
     FEED["mode"] = "404"
     p.goto(page_url)
