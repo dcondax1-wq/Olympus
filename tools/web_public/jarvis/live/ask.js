@@ -7,8 +7,12 @@
  *   show(r, q)            the answer on his screen, with its picture                      card({ text, kind }) / card(null)   the Yes / No on his screen
  *   note(text, speak)     tells the model what happened                                  camera { on, once(), watch(), stop() }      open(href, label)      voice(what)      job(kind, o)      notes(on)      bye()
  *   doing(text)           three words for the screen while a tool works
+ *   hands()               window.JHANDS (jarvis/hands.js): every team's tools, each with its own rule; here they become functions Google's voice can call (2027-01-01)
+ *   about(topic)          window.JABOUT: what he told earlier, split into what may go out and what stays        act({ text, state, href, label })  the line on the call screen: what happens right now
+ *   aloud()               true = a private answer is read to him right away by the phone's own voice (Google hears nothing of it), so JARVIS does not have to say "it is on your screen"
+ *   handoff()             a call began on this device: JARVIS says his word and lets go of the microphone
  *   pages()               [{ name, href }]                                               now() */
-const str = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 300), arr = (x) => (Array.isArray(x) ? x : []);
+const quiet = (f) => { try { return f(); } catch (e) { return undefined; } }, str = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 300), arr = (x) => (Array.isArray(x) ? x : []);
 export const bare = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 const YES = /^(?:(?:um|uh|oh|well|jarvis|and) )*(?:yes|yeah|yep|yup|sure|ok|okay|alright|do it|go ahead|please do|confirm|confirmed|correct|absolutely|of course|save it|send it|show it)(?: (?:yes|yeah|please|sure|ok|okay|do it|do that|go ahead|save it|send it|jarvis|thanks|thank you|its fine|thats fine|thats right|correct|now))*$/;
 const NO = /^(?:(?:um|uh|oh|well|jarvis) )*(?:no|nope|nah|dont|do not|cancel|stop|never ?mind|leave it|forget it|not now|wait)\b/;
@@ -39,9 +43,17 @@ export const DEFS = [
   F('sorted', 'Only when the page asks you to sort what he just said. Hands the page one clean note, the tasks and the message drafts. Use only what he said, in his words, without filler words; leave out what he took back. Never add a fact, a name, a number or a date of your own.', { title: S('A few words of his that name it'), note: { type: 'ARRAY', items: { type: 'STRING' }, description: 'The thoughts that are neither a task nor a message, one short clear sentence each' }, tasks: { type: 'ARRAY', items: { type: 'STRING' }, description: 'What he said he has to do, each starting with a verb, with the day or time if he said one' }, drafts: { type: 'ARRAY', items: { type: 'OBJECT', properties: { to: S('Who it is for, as he said it'), text: S('The message in his voice, short, ready to send') }, required: ['to', 'text'] }, description: 'Messages he said he wants to send to somebody' } }, ['note', 'tasks', 'drafts']),
   F('job', 'Starts another job for this talk: translate between two languages, or practise a sales call with an invented shop owner.', { kind: S('', { enum: ['translate', 'practice'] }), languages: { type: 'ARRAY', items: { type: 'STRING' }, description: 'For translate: the two languages in English, e.g. ["Spanish", "English"]' }, who: S('For practice: the kind of owner he asked for, e.g. "roofer", or nothing') }, ['kind']),
   F('read_aloud', 'Reads the private answer on his screen to him with the phone\'s own voice. You stay silent and never learn what it says. Only when he asks you to read it to him.'),
+  F('about_him', 'What he told you before today: people, likes, plans, habits, what he is working on. Call it when he refers to something you should know ("my brother", "the thing I told you") or asks what you know about him.', { topic: S('What it is about, in his words') }, ['topic']),
   F('good_night', 'Ends the talk, only when he says he is done talking. Say your goodbye first.'),
 ];
 
+/** the other teams' tools (JHANDS) as Google wants them: capitals for the kinds, no empty field lists; a name of ours wins; the ones that do something come first, forty at most */
+const OURS = new Set(DEFS.map((d) => d.name)), up = (p) => (!p || typeof p !== 'object' ? { type: 'STRING' } : { type: String(Array.isArray(p.type) ? p.type[0] : p.type || 'string').toUpperCase(), ...(p.description ? { description: str(p.description, 200) } : {}), ...(Array.isArray(p.enum) && p.enum.length && /string/i.test(p.type || 'string') ? { enum: p.enum.map(String) } : {}), ...(p.items || /array/i.test(p.type) ? { items: up(p.items) } : {}), ...(p.properties ? { properties: Object.fromEntries(Object.entries(p.properties).map(([k, v]) => [k, up(v)])) } : {}), ...(Array.isArray(p.required) && p.required.length ? { required: p.required } : {}) });
+const TWIN = /^(?:open_page|show_page|take_note|ask_ai|web_search|search_web|world|chat|talk|timer|set_timer|remember)$/;          // he has these already, or Google does it better
+export function handDefs(K) {
+  let all = []; try { all = K && K.list ? K.list() : []; } catch (e) { return []; } const by = new Map(); try { K.defs('', 400).forEach((d) => by.set(d.name, d)); } catch (e) { return []; }
+  return all.filter((t) => by.has(t.name) && !OURS.has(t.name) && !TWIN.test(t.name) && /^[a-zA-Z_][\w.:-]{0,63}$/.test(t.name)).sort((a, b) => !!a.reads - !!b.reads).slice(0, 40).map((t) => { const d = by.get(t.name), q = d.parameters, has = q && q.properties && Object.keys(q.properties).length; return { name: t.name, description: str(d.description, 300) + (t.private ? ' The answer goes to his screen only; you do not learn it.' : ''), ...(has ? { parameters: up(q) } : {}) }; });
+}
 /** what the screen says while a tool works: three words, never what it is about */
 export function doing(name, a) {
   const q = bare((a && (a.request || a.question)) || ''), has = (r) => r.test(q);
@@ -71,6 +83,8 @@ export function createHands(H) {
     H.note(r && r.ok ? `He said yes, and it is done${r.shown ? '; the result is on his screen' : ''}. Tell him in a few words.` : 'He said yes, but it did not work. Say so plainly; the reason is on his screen.', true); return true;
   }
 
+  /** a private answer: Google learns only that there was one. His own phone reads it to him when its voice is on; otherwise JARVIS points at the screen */
+  const kept = (o) => (quiet(() => H.aloud && H.aloud()) ? { shown: true, ...o, read_to_him: true, say: 'Private: his own phone reads it to him this moment, in its own voice. You do not know what it says. Stay completely silent now, not even "it is on your screen".' } : { shown: true, ...o, say: 'Private. It is on his screen now, and you do not know what it says. Tell him it is on the screen.' });
   /* ---- his engine */
   const okOf = (r) => !!r && r.ok !== false && !r.error && r.kind !== 'not_mine';
   const engineShow = (r, q) => H.show({ text: str((r && (r.say || r.text)) || 'That did not work.', 1200), from: 'Your engine', private: true, links: [] }, q);
@@ -111,7 +125,7 @@ export function createHands(H) {
       const q = str(a.question, 200); if (!q) return { found: false }; const J = H.J(); if (!J) return { found: false, say: 'The dashboards are still loading. Say so.' };
       const r = await J.ask(q, { exact: true, look: true }).catch(() => null); if (!r || !r.text || r.nodata || /^(no_answer|stopped|offline|missing)$/.test(r.intent || '')) return { found: false, say: 'The dashboards have no answer to that. Say that you do not have it; do not guess.' };
       if (r.pending) { await J.ask('no', { exact: true }).catch(() => null); return { found: false, say: 'That is a change, not a question. Use the tool "do" with his words.' }; }
-      H.show(r, q); if (!open(r)) return { shown: true, say: 'Private. It is on his screen now, and you do not know what it says. Tell him it is on the screen.' };
+      H.show(r, q); if (!open(r)) return kept();
       return { answer: str(clean(r.text), 1200), ...(r.from ? { source: str(r.from, 120) } : {}), on_screen: true };
     },
     async do(a) { const q = str(a.request, 300); if (!q) return { done: false }; if (isYes(q) || isNo(q) || /^(approve|confirm|accept)\b/.test(bare(q))) return { done: false, say: 'You never pass on a yes or a no. The page hears him itself.' }; if (P && P.kind !== 'look') clear(); return act(q); },
@@ -119,7 +133,7 @@ export function createHands(H) {
     async hand_over(a) {
       const q = str(a.request, 300), J = H.J(); if (!q) return { started: false }; if (isYes(q) || isNo(q)) return { started: false, say: 'You never pass on a yes or a no. The page hears him itself.' }; if (!J) return { started: false, say: 'His page is still loading. Ask him to try again in a moment.' }; if (P && P.kind !== 'look') clear();
       const go = async () => { const r = await J.ask(q, {}).catch(() => null); if (!r || !r.text || r.nodata || /^(no_answer|stopped|offline|missing|ai_down|assistant_offline)$/.test(r.intent || '')) return { none: true }; H.show(r, q); if (r.openRequest) H.open(r.openRequest.href, r.openRequest.label); return r; };
-      const tell = (r) => (r.none ? { done: false, say: 'None of his tools can do that yet. Say so plainly.' } : open(r) ? { done: true, answer: str(clean(r.say || r.text), 900), on_screen: true } : { done: true, on_screen: true, say: 'The result is on his screen; you do not know what it says. Say in a few words that it is there.' });
+      const tell = (r) => (r.none ? { done: false, say: 'None of his tools can do that yet. Say so plainly.' } : open(r) ? { done: true, answer: str(clean(r.say || r.text), 900), on_screen: true } : kept({ done: true, on_screen: true }));
       if (!hisWords(q, said())) return wait({ text: q, key: q, run: async () => { const r = await go(); if (r.pending) { H.note('It asks him one more thing on the screen. Tell him to look there.', true); again(r, q); return { quiet: true }; } return { ok: !r.none, shown: true }; } });
       const r = await go(); return r.pending ? again(r, q) : tell(r);
     },
@@ -136,14 +150,38 @@ export function createHands(H) {
     async sorted(a) { return H.sorted ? H.sorted(a) : { on_screen: false }; },          // every line is checked against his own words there (../ramble.js fit)
     async job(a) { return H.job(str(a.kind, 12), { languages: arr(a.languages).map((x) => str(x, 24)), who: str(a.who, 40), said: said() }); },
     async read_aloud() { return (await H.read()) ? { reading: true, say: 'Say nothing now. The phone reads it.' } : { reading: false, say: 'There is nothing private on the screen to read.' }; },
+    async about_him(a) {
+      const A = H.about ? H.about(str(a.topic, 200)) : null; if (!A) return { known: false, say: 'You do not have that. Say so, and ask one short question if it helps.' }; const go = arr(A.mayGo).map((x) => str(x, 200)).filter((x) => x && !secret(x)).slice(0, 8), stays = arr(A.stays).length > 0 || !!A.after;
+      if (stays) H.show({ text: str(A.after, 600) || arr(A.stays).slice(0, 6).map((x) => str(x, 200)).join('\n'), from: 'What you told me', private: true, links: [] }, str(a.topic, 80)); if (!go.length) return stays ? kept() : { known: false, say: 'He has not told you that. Say so plainly; do not guess.' };
+      return { he_told_you: go, ...(stays ? { note: 'There is more on his screen that you do not see.' } : {}), say: 'Use it the way a friend would: no list, no "you told me that".' };
+    },
     async good_night() { H.bye(); return { ok: true }; },
   };
+  /* ---- everybody else's hands (jarvis/hands.js). Its own rules stand: his sentence is the yes when it names the tool and the person, the app or the page; otherwise he sees the line and says yes */
+  const spent = new Map(), CALLS = /(?:^|_)(?:call|dial|ring|facetime|phone)(?:_|$)/, K = () => { try { return (H.hands && H.hands()) || null; } catch (e) { return null; } }, nap = (ms) => new Promise((r) => setTimeout(r, ms));
+  const short = (a) => str(Object.values(a).find((v) => typeof v === 'string' && v.trim() && v.length < 40) || '', 40), act_ = (d) => { if (H.act) H.act(d); };
+  /** what came of it: the line on the call screen, the card when there is something to read, and only then what Google may know of it */
+  function came(name, t, r, q) {
+    const link = arr(r.links).find((l) => l && l.href && (/^(?!https?:)[a-z][\w+.-]*:/i.test(l.href) || l.tap)) || null, big = r.visual || r.private || String(r.text || '').length > 160 || (t.reads && r.ok !== false), calls = CALLS.test(name);
+    act_({ text: str(r.ok === false ? r.text : big && !calls ? r.say || r.text : r.text, 120), state: r.ok === false ? 'failed' : link ? 'tap' : 'done', ...(link ? { href: link.href, label: str(link.label || link.text || 'Open', 40) } : {}) }); if (big && r.ok !== false) H.show({ ...r, from: r.from || 'His own tools' }, q);
+    if (r.ok === false) { const why = str(clean(r.text), 400); return { done: false, say: secret(why) || r.private ? 'It did not work. The reason is on his screen.' : `It did not work: ${why} Say so plainly in one sentence.` }; } if (calls && !link && H.handoff) H.handoff();
+    const text = str(clean(r.say || r.text), 900); if (r.private || t.private || secret(text)) { if (!big) H.show({ ...r, private: true }, q); return kept({ done: true, on_screen: true }); }
+    return { done: true, result: text, ...(link ? { say: 'A button for it stands on his screen: tell him to tap it, in a few words.' } : { say: t.reads ? 'Tell him the answer in your own words, short.' : 'If you already said that you do it, say nothing more; else two or three words.' }) };
+  }
+  async function hand(name, a, ctx, go) {
+    const J = K(), t = J && arr(J.list()).find((x) => x.name === name); if (!t) return { error: 'There is no such tool.' }; if (P && P.kind !== 'look') clear(); const words = () => str(ctx && ctx.said, 600), ask = (said) => J.run(name, a, { said, before: last.map((x) => x.text).filter((x) => x !== said).slice(-4).join('. '), by: 'ai', signal: ctx && ctx.signal, step: (w) => act_({ text: str(`${w} ${short(a)}`, 80), state: 'doing' }) });
+    const L = last[last.length - 1]; let said = words() || (L && H.now() - L.at < 9000 ? str(L.text, 600) : ''), r; const once = () => `${name} ${JSON.stringify(a)} ${bare(said)}`; if (!t.reads && said && spent.has(once()) && H.now() - spent.get(once()) < 90000) return { done: true, say: 'That is done already, from this same sentence. Say nothing more about it.' }; r = await ask(said);
+    for (let i = 0; i < 9 && r && r.pending && t.ask !== 'first'; i++) { await nap(90); const w = words(); if (!w || w === said) continue; said = w; try { await r.pending.cancel(); } catch (e) { /* nothing had begun */ } r = await ask(said); }          // Google calls the tool before the last of his words are written down: they get most of a second
+    if (!r) return { done: false, say: 'It did not work. Say so plainly.' }; if (!r.pending) { if (!t.reads && r.ok !== false && said) { spent.set(once(), H.now()); while (spent.size > 20) spent.delete(spent.keys().next().value); } return came(name, t, r, said || name); } const p = r.pending, q = str(p.text, 400); act_(null);
+    return wait({ text: q, key: q.replace(/\s*Shall I\?\s*$/i, ''), no: () => p.cancel(), run: async () => { const x = (await p.commit()) || {}; if (x.pending) { H.note('It asks him one more thing on the screen. Tell him to look there.', true); wait({ text: str(x.pending.text, 400), key: str(x.pending.text, 400), no: () => x.pending.cancel(), run: async () => { const y = await x.pending.commit(); const z = came(name, t, y || {}, q); H.note(`He said yes. ${z.result || ''} ${z.say || ''}`, true); return { quiet: true }; } }); return { quiet: true }; } const z = came(name, t, x, q); H.note(`He said yes${z.done ? ', and it is done' : ''}. ${z.result ? `Result: ${z.result} ` : ''}${z.say || ''}`, true); return { quiet: true, ok: z.done }; } });
+  }
   return {
-    defs: DEFS, get waiting() { return P ? { text: P.text, kind: P.kind || 'do' } : null; }, clear, private: secret, order, mayLeave: open,
+    get defs() { return DEFS.concat(handDefs(K())); }, get waiting() { return P ? { text: P.text, kind: P.kind || 'do' } : null; }, clear, private: secret, order, mayLeave: open,
     async run(name, args, ctx) {
       const a = args && typeof args === 'object' ? args : {}, now = str(ctx && ctx.said, 600); if (now && !last.some((x) => x.text === now)) last.push({ text: now, at: H.now() }); while (last.length > 6) last.shift();
-      if (!Object.prototype.hasOwnProperty.call(run, name)) return { error: 'There is no such tool.' };
-      const words = Object.values(a).flat().filter((x) => typeof x === 'string').join('. '); if (name !== 'show' && name !== 'look' && name !== 'sorted' && (order(words) || ((name === 'do' || name === 'hand_over') && (order(now) || clean(words) !== words)))) return { refused: true, say: NOTMINE };
+      const mine = Object.prototype.hasOwnProperty.call(run, name), other = !mine && /^\w{2,64}$/.test(name) && K() && K().has && K().has(name); if (!mine && !other) return { error: 'There is no such tool.' };
+      const words = Object.values(a).flat().filter((x) => typeof x === 'string').join('. '); if (name !== 'show' && name !== 'look' && name !== 'sorted' && (order(words) || ((name === 'do' || name === 'hand_over' || other) && (order(now) || clean(words) !== words)))) return { refused: true, say: NOTMINE };
+      if (other) { try { return await hand(name, a, ctx); } catch (e) { act_({ text: 'That did not work.', state: 'failed' }); return { done: false, say: 'It did not work. Say so plainly.' }; } }
       const w = doing(name, a); if (w && H.doing) H.doing(w); try { return await run[name](a); } finally { if (w && H.doing) H.doing(''); }
     },
     /** something he said, whole. true = it was his yes or no to what waits */
