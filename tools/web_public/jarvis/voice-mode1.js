@@ -149,7 +149,7 @@ export function createVad(opts) {
     /* a loud room (2027-01-01): the room = the quietest moment of the last second and a half, also while he talks; a voice must be near HIS loudness (a third of it) while he talks and for five seconds after */
     feed(rms, ms, out, off) {
       if (!(out > 0)) { low.push(rms); if (low.length * ms > 1500) low.shift(); if (low.length * ms > 600) floor = Math.min(...low); }
-      since += ms; const thr = Math.min(0.06, Math.max(o.min, floor * (floor > 0.01 ? 1.8 : o.up), since < 5000 ? his * 0.32 : 0)), need = out > 0 ? Math.max(thr * 1.4, couple * out * 2.2) : on ? Math.max(o.min * 0.7, floor * 1.5, his * 0.32) : thr, hot = rms > need; if (on && hot) his += (rms - his) * (rms > his ? 0.25 : 0.004);
+      since += ms; const thr = Math.min(0.06, Math.max(o.min, floor * (floor > 0.01 ? 1.8 : o.up), since < 5000 ? his * 0.32 : 0)), need = out > 0 ? Math.max(thr * 1.4, couple * out * 2.2, his * 0.3) : on ? Math.max(o.min * 0.7, floor * 1.5, his * 0.32) : thr, hot = rms > need; if (on && hot) his += (rms - his) * (rms > his ? 0.25 : 0.004);
       if (!on) {
         if (!hot) { if (out > 0.01) couple += (Math.min(1, rms / out) - couple) * 0.05; run = Math.max(0, run - ms * 2); return ''; }
         run += ms;

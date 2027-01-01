@@ -386,7 +386,7 @@ export async function start(any, ui, cfg) {
   const again = () => { if (drive && any.root.host.hasAttribute('data-open') && !rec && !document.hidden) mic({ auto: true }); };        // hands free: after his answer it is his turn
   /** an answer made here: on the sheet, spoken when he spoke */
   function tellIt(q, r, spoken) { const my = ++seq; away = null; keepX = null; clearTimeout(timer); hush(); if (rec) stop(); ui.note.textContent = ''; show({ q, a: r.text, private: r.private, from: r.from, links: r.links }); if (stage()) stage().show(null); chips(r.chips || own(), r.many, !!r.chips && !r.many); if (r.apps) links(r.apps); face('answer'); if (!((aloud(spoken) || r.loud) && say(r.say || r.text, my))) timer = setTimeout(() => { face('idle'); again(); }, 2600); }
-  const wake = () => earP || (earP = import('./anywhere-wake.js?v=1').then((m) => (ear = m.createWake({ claps: () => import('../renaissance/os/jarvis-plus.js').then((x) => x.claps),
+  const wake = () => earP || (earP = import('./anywhere-wake.js?v=2').then((m) => (ear = m.createWake({ claps: () => import('../renaissance/os/jarvis-plus.js').then((x) => x.claps),
     onWake(rest) { viaWake = true; any.open(); viaWake = false; if (rest) ask(rest, true); else mic({ auto: true }); },
     onState(s) { sign.hidden = !(s.on || (s.how && s.line)); sign.toggleAttribute('data-off', !s.on); sign.textContent = s.on ? (s.how === 'claps' ? 'Two claps' : 'Hey JARVIS') : 'Tap to listen'; sign.setAttribute('aria-label', s.on ? s.line + '. Tap to stop.' : 'Listen again'); if (!s.on && s.line) toast(s.line); } }))));
   sign.addEventListener('click', () => { if (sign.hasAttribute('data-off')) ear.again(); else { ear.off(); toast('I stopped listening.'); } });

@@ -190,7 +190,7 @@
 <script src="hs.js?v=2"></script>
 <script src="jarvis-reactor.js?v=16" defer></script><!-- the engine: window.ROOM -->
 <script type="module">import { later } from "../jarvis/later.js"; var up = function () { return window.JRICHUP.p || (window.JRICHUP.p = new Promise(function (ok) { var l = document.createElement("link"), r = document.getElementById("richCss"); l.rel = "stylesheet"; l.href = "../jarvis/rich/rich.css?v=1"; l.onload = l.onerror = ok; r.before(l); }).then(function () { return import("./jarvis-rich.js?v=1"); }).catch(function () { window.JRICHUP.p = null; })); }; window.JRICHUP = up; addEventListener("jarvis:ask", up); addEventListener("jarvis:talk", up, { once: true }); later(up);</script><!-- the answer itself: streaming words, tables, code, maths, drawings, sources (01-01) --><script type="module" src="jarvis-few.js?v=5"></script><!-- one line on the screen, he says the rest (12-31) --><script type="module" src="jarvis-ask.js?v=7"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
-<script type="module">if(document.documentElement.dataset.oct)import("./jarvis-october.js?v=3")</script><script type="module" src="jarvis-home.js?v=28"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
+<script type="module">if(document.documentElement.dataset.oct)import("./jarvis-october.js?v=4")</script><script type="module" src="jarvis-home.js?v=28"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }

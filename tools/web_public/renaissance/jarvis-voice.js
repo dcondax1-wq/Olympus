@@ -117,7 +117,7 @@ export function listen(o) {
 }
 const other = () => !!window.JASK && window.JASK.open && window.JASK.open();   // "Keep talking" has the microphone (jarvis-ask.js)
 let holdT = 0, held = null, skip = false;
-mic.addEventListener('pointerdown', (e) => { clearTimeout(holdT); skip = false; if (other() || rec || e.button) return; holdT = setTimeout(() => { held = listen({ held: true }); skip = true; }, 380); });
+mic.addEventListener('pointerdown', (e) => { clearTimeout(holdT); skip = false; if (other() || rec || e.button || e.pointerType === 'touch') return; holdT = setTimeout(() => { held = listen({ held: true }); skip = true; }, 380); });
 const letGo = () => { clearTimeout(holdT); if (held) { const h = held; held = null; h.finish(); } }; addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo); mic.addEventListener('contextmenu', (e) => { if (skip) e.preventDefault(); });
 mic.addEventListener('click', () => { if (skip) { skip = false; return; } if (other()) return; if (rec) { const r = rec; if (r.heard) r.finish(); else { deaf(); note(''); } return; } listen(); });
 /* the space bar is the microphone only when no field, button or window wants it */
@@ -170,7 +170,7 @@ function homeward(r) {
   else if (r.run) { plate(r.text, [btn(r.name === 'Maps' ? 'Open Maps' : 'Run again', () => jump(r.run)), ...(r.name === 'Maps' ? [] : [btn('It did not run', () => { house.unmade(r.name); plate(`Then the shortcut is missing or has another name. It must be called exactly "${r.name}".`, [btn('Open Shortcuts', () => jump('shortcuts://'))]); })])]); jump(r.run); } else plate(r.text);
   if (V.isOn()) V.say(r.say || r.text, { lights: true });
 }
-const wake = async () => waker || (waker = (await import('../jarvis/anywhere-wake.js?v=1')).createWake({ claps: () => import('./os/jarvis-plus.js').then((x) => x.claps),
+const wake = async () => waker || (waker = (await import('../jarvis/anywhere-wake.js?v=2')).createWake({ claps: () => import('./os/jarvis-plus.js').then((x) => x.claps),
   onWake(rest) { waker.held = true; if (rest) { if (!command(rest)) ask(rest); } else listen(); }, onState(s) { sign.hidden = !(s.on || (s.how && s.line)); sign.textContent = s.on ? 'I hear "Hey JARVIS". Stop' : 'Tap to listen again'; sign.dataset.off = s.on ? '' : '1'; if (!s.on && s.line) note(s.line); dispatchEvent(new Event('resize')); } }));
 const sign = btn('', () => { if (near) { near(); note('I stopped listening for my name.'); } else if (sign.dataset.off) waker.again(); else { waker.off(); note('I stopped listening for my name.'); } }, 'rm-chip'); sign.style.cssText = 'margin:0 var(--hs-gut);align-self:flex-start;width:auto;pointer-events:auto'; sign.hidden = true; hint.before(sign);
 /* the same ear for ten minutes after a talk that ended by itself (../jarvis/live/turns.js): the same sign while it is open, one tap shuts it */

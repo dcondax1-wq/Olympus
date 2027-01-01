@@ -157,7 +157,7 @@ export function ear() {
   let floor = 0.003, on = 0, off = 0, talking = false, leak = 0, outMs = 0, top = 0, his = 0, since = 1e9, lull = 1e9; const low = [];
   return { feed(v, ms, out) {
     outMs = out ? outMs + ms : 0; since += ms; if (!out) { low.push(v); if (low.length * ms > 1600) low.shift(); if (low.length * ms > 600) floor = Math.min(...low); }
-    const up = v > Math.max(out ? 0.012 : 0.006, floor * (floor > 0.01 ? 1.7 : 3), talking || since < 5000 ? his * 0.32 : 0, out ? leak * 1.8 : 0, out && outMs < 250 ? 0.05 : 0);
+    const up = v > Math.max(out ? 0.012 : 0.006, floor * (floor > 0.01 ? 1.7 : 3), talking || out || since < 5000 ? his * 0.32 : 0, out ? leak * 1.8 : 0, out && outMs < 250 ? 0.05 : 0);
     if (out && !talking && !up) leak = Math.max(v, leak * 0.995); if (talking) top = Math.max(top, v); else top = 0; if (talking && up) his += (v - his) * (v > his ? 0.3 : 0.006);
     if (up) { on += ms; off = 0; } else { off += ms; if (off > 160) on = 0; } lull = talking && up ? 0 : lull + ms;
     if (!talking && on >= 160) { talking = true; lull = 0; if (since > 5000) his = v; return 'start'; } if (talking && off >= 500) { talking = false; on = 0; since = 0; return 'end'; } return '';
@@ -168,7 +168,7 @@ export function ear() {
 export function createLive(D) {
   let L = null, gen = 0, state = 'off', mode = 'talk', handle = '', model = '', opening = false, retry = 0, goT = 0, moving = false;
   let you = null, me = null, lastMe = '', busy = false, hush = false, quiet = false, cutAt = -1e9, voiceAt = -1e9, voiceOver = -1e9, soundAt = -1e9, firstAt = 0, ducked = 0, settleT = 0, thinkT = 0;
-  let saidOf = null, tape = [], again_ = false; let genOver = false, cutText = '', cutLeft = 0, noiseT = 0, noises = 0, noisy = false, heardAt = -1e9; let openAt = 0, sentTextAt = -1e9, fillT = 0, filled = '', fillAt = -1e9, echoTill = 0, fillOf = null, fills = 0, closedAt = -1e9, doneAt = 0, soundFrom = 0; const quick = []; let gotAt = -1e9, clip = [], clipMs = 0, kept = null, muted = false, gate = 0, sureT = 0, api = null, sentAt = 0, aliveT = 0, firm = false, firmT = 0, humAt = -1e9, waitS = 0, muteAt = 0, parked = false, frameAt = -1e9, hold = [], held = 0, notes = [], E = ear(); const calls = new Map(), thread = [];
+  let saidOf = null, tape = [], again_ = false; let genOver = false, cutText = '', cutLeft = 0, noiseT = 0, noises = 0, noisy = false, heardAt = -1e9; let openAt = 0, sentTextAt = -1e9, fillT = 0, filled = '', fillAt = -1e9, echoTill = 0, fillOf = null, fills = 0, closedAt = -1e9, doneAt = 0, soundFrom = 0; const quick = []; let hailAt = 0, gotAt = -1e9, clip = [], clipMs = 0, kept = null, muted = false, gate = 0, sureT = 0, api = null, sentAt = 0, aliveT = 0, firm = false, firmT = 0, humAt = -1e9, waitS = 0, muteAt = 0, parked = false, frameAt = -1e9, hold = [], held = 0, notes = [], E = ear(); const calls = new Map(), thread = [];
   const emit = (type, d) => { try { D.on(type, d || {}); } catch (e) { /* the page's own business */ } };
   const set = (s) => { if (s === state) return; state = s; D.cancel(thinkT); if (s === 'thinking') thinkT = D.later(wonder, T.think); emit('state', { state: s }); };
   const wonder = () => { if (state !== 'thinking') return; if (calls.size) { thinkT = D.later(wonder, T.think); return; } busy = false; set('listening'); };          // Google chose to say nothing: back to listening
@@ -244,7 +244,7 @@ export function createLive(D) {
   /** 16 kHz sound from the microphone, 20 to 40 ms at a time; v = how loud it was (0..1) */
   function audio(pcm, v) {
     if (muted || state === 'off') return; const ms = pcm.length / 16, now = D.now(), turn = E.feed(v || 0, ms, playing() && !firm);
-    if (turn === 'start') { voiceAt = now; fills = 0; D.cancel(fillT); if (state === 'speaking' && !quiet) { ducked = now; D.player.gain(0.22); } else if (state === 'listening') set('hearing'); }
+    if (turn === 'start') { voiceAt = now; fills = 0; if (now > hailAt + 60) hailed(); D.cancel(fillT); if (state === 'speaking' && !quiet) { ducked = now; D.player.gain(0.22); } else if (state === 'listening') set('hearing'); }
     if (state === 'hearing' && !firm && hollow()) set('listening');          // a beep, a machine, a song: six seconds of sound and not one word. The page does not pretend to hear him
     if (E.on && ducked && !firm && now - ducked >= T.firm && playing() && !quiet && D.player.hold) { firm = true; D.player.hold(true); if (state === 'speaking') set('hearing'); }
     if (turn === 'end' && firm) { D.cancel(firmT); const v = voiceAt; firmT = D.later(() => loosen(v), 1100); }
@@ -260,6 +260,8 @@ export function createLive(D) {
   const lag = [], voice = (pcm) => send({ realtimeInput: { audio: { data: toB64(pcm), mimeType: 'audio/pcm;rate=16000' } } });
   /** HIS TURN IS OVER. Three clocks, the first one ends it: he is silent (a third of a second after a whole sentence, longer after one that hangs in the air); the room is too loud to tell, but no new word came for
    *  some seconds; his finger (commit). Google's own clock runs beside them. "The stream ended, answer" closes the turn; the next sound opens it again by itself, so nothing he adds is lost */
+  /** the greeting was asked for and does not come: he is not kept waiting for it. He talks, or three seconds are over = the line is his */
+  function hailed(late) { if (!hailAt) return; if (me || playing() || calls.size || D.now() - hailAt > 3500 || closedAt > hailAt) { hailAt = 0; return; } if (late && E.on) return; hailAt = 0; busy = false; if (state === 'thinking') set(E.on ? 'hearing' : 'listening'); }
   const hollow = () => E.on && D.now() - voiceAt > 6000 && heardAt < voiceAt;
   let clockOn = false; const tellClock = (ms) => { if (!!ms === clockOn) return; clockOn = !!ms; emit('clock', { ms: Math.round(ms) }); };
   const whole = () => (you ? (you.text + (you.maybe ? ' ' + you.maybe : '')).replace(/\s+/g, ' ').trim() : '');
@@ -335,7 +337,7 @@ export function createLive(D) {
     async start(o = {}) {
       if (state !== 'off') return { ok: true }; mode = o.mode || 'talk'; quiet = genOver = noisy = false; noises = 0; cutText = ''; heardAt = -1e9; retry = 0; you = me = null; lastMe = ''; firstAt = 0; E = ear(); if (!o.goon) { handle = ''; tape = []; if (!o.keep) thread.length = 0; } state = 'opening'; emit('state', { state }); const t0 = D.now(), r = await connect(false);
       if (!r.ok) { if (r.why === 'stopped') return r; end(r.why, r.text); return r; } set(E.on || hold.length && voiceAt > t0 ? 'hearing' : 'listening'); D.cancel(aliveT); aliveT = D.later(keep, 5000);
-      const hi = (t) => { if (t && g1 === gen && state !== 'off' && voiceAt < t0 && !(you && you.at >= t0) && !me && !busy) note(t, true); }, g1 = gen; if (o.greet && o.greet.then) o.greet.then(hi, () => {}); else hi(o.greet); return { ok: true, model, ms: D.now() - t0 };          // he already talks: no greeting on top of him
+      const hi = (t) => { if (t && g1 === gen && state !== 'off' && voiceAt < t0 && !(you && you.at >= t0) && !me && !busy) { note(t, true); hailAt = D.now(); D.later(() => hailed(true), 3000); } }, g1 = gen; if (o.greet && o.greet.then) o.greet.then(hi, () => {}); else hi(o.greet); return { ok: true, model, ms: D.now() - t0 };          // he already talks: no greeting on top of him
     },
     /** after a closed app: what was said before, and Google's own handle to it */
     restore(x) { if (state !== 'off' || thread.length || !x) return false; arr(x.thread).slice(-24).forEach((y) => { if (y && y.text) remember(y.who === 'you' ? 'you' : 'jarvis', y.text); }); handle = typeof x.handle === 'string' ? x.handle : ''; return thread.length > 0; },
