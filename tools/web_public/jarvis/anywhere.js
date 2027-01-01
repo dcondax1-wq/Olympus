@@ -122,7 +122,7 @@
   }
   /* the slice of the reactor; the words work without it */
   function stage() {
-    import(BASE + 'anywhere-stage.js?v=6').then(function (m) {
+    import(BASE + 'anywhere-stage.js?v=7').then(function (m) {
       if (ui.face.jm) return; ui.face.jm = m.createStage(ui.face, { root: ROOT, calm: W.matchMedia('(prefers-reduced-motion: reduce)').matches });
       A.face(ui.face, ui.face.getAttribute('data-s')); if (opened) ui.face.jm.open();
     }).catch(function () { /* the plain dark header stays */ });
