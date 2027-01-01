@@ -1,5 +1,5 @@
 diff --git a/tools/web_public/jarvis/agent.js b/tools/web_public/jarvis/agent.js
-index 4eeae1814..278797f30 100644
+index 63b7a4a8e..c82012b5e 100644
 --- a/tools/web_public/jarvis/agent.js
 +++ b/tools/web_public/jarvis/agent.js
 @@ -19,6 +19,7 @@
@@ -22,7 +22,7 @@ index 4eeae1814..278797f30 100644
 @@ -730,7 +731,7 @@ export function createAgent(opts) {
          if (rounds) begins(closing ? 'Answering' : many ? 'Comparing' : 'Thinking'); cur = row; tries++; made.est = Math.max(made.est, est); let rep = null, raw = '', sent = '', shut = false;
          try {
-           rep = await call(row, c.keys[row.p], req, est, ctl, { first: talky && order.length > 1 ? Math.min(TM.first[kind] || 6000, 6000) : TM.first[kind] || TM.first.think, left }, (add) => {
+           rep = await call(row, c.keys[row.p], req, est, ctl, { first: talky && order.length > 1 ? Math.min(TM.first[kind] || 6000, order.some((q) => q.p !== row.p && !failed.has(mk(q))) ? 4000 : 6000) : TM.first[kind] || TM.first.think, left }, (add) => {
 -            raw += add; if (shut) return; const part = M && !strict() ? flowing(raw) : M ? whole(raw.replace(/<think>[\s\S]*?(<\/think>|$)/gi, '')) : '', s = M ? tidy(part) : whole(tidy(raw)); if (!s || s === sent) return;
 +            raw += add; if (shut) return; const seen1 = M ? nextOf(raw, true).md : raw, part = M && !strict() ? flowing(seen1) : M ? whole(seen1.replace(/<think>[\s\S]*?(<\/think>|$)/gi, '')) : '', s = M ? tidy(part) : whole(tidy(seen1)); if (!s || s === sent) return;
              if (!images.length && wrong(s).length) { shut = true; return; }                 // a number from nowhere: hold the words, the end decides
