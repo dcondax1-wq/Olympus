@@ -6,6 +6,7 @@
  *   J() / OS()            his brain (jarvis/chain.js) and his engine, or null            M   { safety, brain, act, chain, now, eyes }: the rules those files already have
  *   show(r, q)            the answer on his screen, with its picture                      card({ text, kind }) / card(null)   the Yes / No on his screen
  *   note(text, speak)     tells the model what happened                                  camera { on, once(), watch(), stop() }      open(href, label)      voice(what)      job(kind, o)      notes(on)      bye()
+ *   doing(text)           three words for the screen while a tool works
  *   pages()               [{ name, href }]                                               now() */
 const str = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 300), arr = (x) => (Array.isArray(x) ? x : []);
 export const bare = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -27,6 +28,7 @@ const F = (name, description, properties, required) => ({ name, description, ...
 export const DEFS = [
   F('ask_dashboards', 'His own dashboards answer one plain question with exact numbers: accounts, room, payouts, odds, the trading pause, the news calendar, account rules, his web agency, his plan, tasks, notes, money. One topic per call, in English.', { question: S('A short plain question, e.g. "how close is ATLAS to payout?"') }, ['question']),
   F('do', 'Does something small for him with his own engine: a timer, a reminder, a task, a note, a change to a list. Pass his request in his own words. Never for trades. Never pass a yes.', { request: S('What he asked for, in his words') }, ['request']),
+  F('hand_over', 'Hands a real piece of work to his own tools and lets you go on talking: find shops with a bad website, check a website, research something, draft a site, an email, a proposal or an invoice, find or sort files on his Mac or PC, line up a job for the night. Pass his request in his own words, with every detail he gave. Never for trades.', { request: S('What he wants done, in his words') }, ['request']),
   F('open_page', 'Opens one of his own pages while you keep talking.', { name: S('The page in plain words, e.g. "trading", "planner", "accounts"') }, ['name']),
   F('show', 'Puts a short text or list on his screen while you talk. Your own words only, never his numbers.', { title: S('A few words'), lines: { type: 'ARRAY', items: { type: 'STRING' }, description: 'One to eight short lines' } }, ['title', 'lines']),
   F('look', 'Takes one picture with his camera, only when he asks you to look at something or read something. The picture reaches you right after this call.', { question: S('What he wants to know about it') }, ['question']),
@@ -39,6 +41,14 @@ export const DEFS = [
   F('good_night', 'Ends the talk, only when he says he is done talking. Say your goodbye first.'),
 ];
 
+/** what the screen says while a tool works: three words, never what it is about */
+export function doing(name, a) {
+  const q = bare((a && (a.request || a.question)) || ''), has = (r) => r.test(q);
+  if (name === 'ask_dashboards') return has(/\b(calendar|plan|planner|today|tomorrow|task|tasks|week)\b/) ? 'Checking your day' : has(/\b(news|cpi|fed|jobs report)\b/) ? 'Checking the calendar' : 'Checking your numbers';
+  if (name === 'look' || name === 'watch') return 'Taking a look'; if (name === 'open_page') return 'Opening it now'; if (name === 'do') return has(/\b(timer|remind|reminder|alarm)\b/) ? 'Setting it now' : 'Doing it now'; if (name === 'sorted') return 'Sorting your words';
+  if (name === 'hand_over') return has(/\b(find|search|look for|look up|leads?|shops?)\b/) ? 'Finding them now' : has(/\b(research|compare|read up)\b/) ? 'Looking into it' : has(/\b(write|draft|email|proposal|invoice|letter|text)\b/) ? 'Writing it now' : has(/\b(build|make|design|site|website)\b/) ? 'Building it now' : has(/\b(file|files|folder|downloads|mac|pc)\b/) ? 'Going through files' : 'Working on it';
+  return '';
+}
 export function createHands(H) {
   const M = () => H.M || {}, call = (m, f, a, d) => { try { const x = M()[m]; return x && typeof x[f] === 'function' ? x[f](a) : d; } catch (e) { return d; } };
   let P = null, last = [], paperOk = 0;                                              // what waits for his yes; what he said lately; until when he allowed a paper to be sent
@@ -49,7 +59,7 @@ export function createHands(H) {
   const secret = (t) => !t ? false : !M().brain || !M().act ? true : !!(call('brain', 'looksPrivate', t, true) || call('act', 'looksPrivate', t, true) || arr((call('brain', 'redact', t, { what: ['x'] }) || {}).what).length);
   const clean = (t) => call('now', 'safe', t, '') || '';
   /** may this answer leave the phone? Only a known public part of the site, and only words that do not look private themselves */
-  function open(r) { if (!r || r.private || r.pending || !OPEN_SRC.test(r.src || '')) return false; if (r.intent === 'plan' && !(M().brain && call('brain', 'planToAi', undefined, false))) return false; return !secret(`${r.text || ''} ${r.say || ''}`); }
+  function open(r) { if (!r || r.private || r.pending || !(OPEN_SRC.test(r.src || '') || (r.team === 'world' && r.private !== true))) return false; if (r.intent === 'plan' && !(M().brain && call('brain', 'planToAi', undefined, false))) return false; return !secret(`${r.text || ''} ${r.say || ''}`); }
 
   function wait(p) { P = { ...p, at: H.now(), asked: false }; H.card({ text: p.text, kind: p.kind || 'do' }); return { waits_for_his_yes: true, ask_him: p.ask || `Ask him in one short question whether you should: "${str(p.key || p.text, 160)}". Name what it is. Then stop talking.` }; }
   function clear() { if (P) { P = null; H.card(null); } }
@@ -79,6 +89,9 @@ export function createHands(H) {
     return open(r) ? { answer: str(clean(r.text), 900), note: 'This is an answer, not a change. Do not claim that something was changed.' } : { shown: true, say: 'It is on his screen. You do not know whether something was changed; say only that it is on the screen.' };
   }
 
+  /** the tool itself asks "yes or no?": his yes goes to the same place a typed yes goes */
+  const again = (r, q) => wait({ text: str(r.text, 400), key: q, run: async () => { const x = await H.J().ask('yes', {}).catch(() => null); if (x) H.show(x, q); return { ok: !!x && !x.pending && !/^(cancel|refuse)/.test(x.intent || ''), shown: true }; }, no: () => H.J().ask('no', {}) });
+
   /* ---- his eyes */
   const PAPER = 'This may show private things. Google\'s free service may keep what it sees.';
   async function look(question, more) {
@@ -101,6 +114,14 @@ export function createHands(H) {
       return { answer: str(clean(r.text), 1200), ...(r.from ? { source: str(r.from, 120) } : {}), on_screen: true };
     },
     async do(a) { const q = str(a.request, 300); if (!q) return { done: false }; if (isYes(q) || isNo(q) || /^(approve|confirm|accept)\b/.test(bare(q))) return { done: false, say: 'You never pass on a yes or a no. The page hears him itself.' }; if (P && P.kind !== 'look') clear(); return act(q); },
+    /** real work for the other teams' tools: the very same road as a typed line, so their cards, their "yes or no?" and their refusals are the same. Only his own words start it at once */
+    async hand_over(a) {
+      const q = str(a.request, 300), J = H.J(); if (!q) return { started: false }; if (isYes(q) || isNo(q)) return { started: false, say: 'You never pass on a yes or a no. The page hears him itself.' }; if (!J) return { started: false, say: 'His page is still loading. Ask him to try again in a moment.' }; if (P && P.kind !== 'look') clear();
+      const go = async () => { const r = await J.ask(q, {}).catch(() => null); if (!r || !r.text || r.nodata || /^(no_answer|stopped|offline|missing|ai_down|assistant_offline)$/.test(r.intent || '')) return { none: true }; H.show(r, q); if (r.openRequest) H.open(r.openRequest.href, r.openRequest.label); return r; };
+      const tell = (r) => (r.none ? { done: false, say: 'None of his tools can do that yet. Say so plainly.' } : open(r) ? { done: true, answer: str(clean(r.say || r.text), 900), on_screen: true } : { done: true, on_screen: true, say: 'The result is on his screen; you do not know what it says. Say in a few words that it is there.' });
+      if (!hisWords(q, said())) return wait({ text: q, key: q, run: async () => { const r = await go(); if (r.pending) { H.note('It asks him one more thing on the screen. Tell him to look there.', true); again(r, q); return { quiet: true }; } return { ok: !r.none, shown: true }; } });
+      const r = await go(); return r.pending ? again(r, q) : tell(r);
+    },
     async open_page(a) {
       const J = H.J(), g = J ? await J.ask("open " + str(a.name, 60), { exact: true }).catch(() => null) : null; if (g && g.openRequest && g.openRequest.href) return H.open(g.openRequest.href, g.openRequest.label) === false ? { opened: false, say: "It did not open. Say so." } : { opened: true, page: str(g.openRequest.label, 60) };
       const w = bare(a.name).replace(/^(the|my) /, '').replace(/ (page|dashboard|tab)$/, ''), L = arr(H.pages()); let best = null, top = 0; for (const p of L) { const n = bare(p.name + ' ' + (p.also || '')), s = n.split(' ').includes(w) || bare(p.name) === w ? 3 : n.includes(w) && w.length > 3 ? 2 : w.split(' ').filter((x) => x.length > 3 && n.includes(x)).length ? 1 : 0; if (s > top) { top = s; best = p; } }
@@ -121,8 +142,8 @@ export function createHands(H) {
     async run(name, args, ctx) {
       const a = args && typeof args === 'object' ? args : {}, now = str(ctx && ctx.said, 600); if (now && !last.some((x) => x.text === now)) last.push({ text: now, at: H.now() }); while (last.length > 6) last.shift();
       if (!Object.prototype.hasOwnProperty.call(run, name)) return { error: 'There is no such tool.' };
-      const words = Object.values(a).flat().filter((x) => typeof x === 'string').join('. '); if (name !== 'show' && name !== 'look' && name !== 'sorted' && (order(words) || (name === 'do' && (order(now) || clean(words) !== words)))) return { refused: true, say: NOTMINE };
-      return run[name](a);
+      const words = Object.values(a).flat().filter((x) => typeof x === 'string').join('. '); if (name !== 'show' && name !== 'look' && name !== 'sorted' && (order(words) || ((name === 'do' || name === 'hand_over') && (order(now) || clean(words) !== words)))) return { refused: true, say: NOTMINE };
+      const w = doing(name, a); if (w && H.doing) H.doing(w); try { return await run[name](a); } finally { if (w && H.doing) H.doing(''); }
     },
     /** something he said, whole. true = it was his yes or no to what waits */
     heard(x) {

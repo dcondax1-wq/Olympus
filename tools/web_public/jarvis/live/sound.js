@@ -4,7 +4,7 @@
  *   createCamera({ onsee(on, watching), onframe(b64), onpaper() }) -> { on, video, once(stay), send(b64 -> ok), drop(), watch(), stop() } */
 const nap = (ms) => new Promise((r) => setTimeout(r, ms)), quiet = (f) => { try { return f(); } catch (e) { return undefined; } };
 export function createSound(H) {
-  let ctx = null, out = null, mic = null, src = null, stream = null, master = null, duck = null, end = 0, lock = null, live = false, shut = false, dead = 0, vol = 1, opening = null;
+  let ctx = null, out = null, mic = null, src = null, stream = null, master = null, duck = null, end = 0, kept = -1, lock = null, live = false, shut = false, dead = 0, vol = 1, opening = null;
   const session = (type) => quiet(() => { if (navigator.audioSession) navigator.audioSession.type = type; });       // iPhone 17 and later: also with the silent switch on, and not over the earpiece
   function prime() {
     const A = window.AudioContext || window.webkitAudioContext; if (!A || !window.AudioWorkletNode) return false; session('play-and-record');
@@ -17,21 +17,25 @@ export function createSound(H) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return { ok: false, why: 'nomic' }; let s; try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); } catch (e) { return { ok: false, why: /NotReadable|Abort|TrackStart/.test(e && e.name) ? 'micbusy' : /NotFound|Overconstrained|DevicesNotFound/.test(e && e.name) ? 'nomic' : 'mic' }; }
     if (stream) stream.getTracks().forEach((t) => t.stop()); stream = s; const t = s.getAudioTracks()[0]; t.onended = () => { if (live && stream === s) again(); }; return { ok: true };
   }
-  let tries = 0; async function again() { if (!live) return; if (document.hidden) { setTimeout(again, 800); return; } if (++tries > 4) { H.onlost('mic'); return; } const r = await ears(); if (!live) { drop(); return; } if (r.ok) { plug(); setTimeout(() => { tries = 0; }, 15000); } else { await nap(700); again(); } }          // headphones out, a phone call: the microphone is asked for again
+  let tries = 0; async function again() { if (!live) return; if (document.hidden) { setTimeout(again, 800); return; } if (++tries > 4) { H.onlost(tries === 99 ? 'mic' : 'call'); return; } const r = await ears(); if (!r.ok && r.why === 'mic') tries = 98; if (!live) { drop(); return; } if (r.ok) { plug(); setTimeout(() => { tries = 0; }, 15000); } else { await nap(700); again(); } }          // headphones out, a phone call: the microphone is asked for again
   function plug() { quiet(() => src && src.disconnect()); src = ctx.createMediaStreamSource(stream); src.connect(mic); }
   const drop = () => { if (stream) { const s = stream; stream = null; s.getTracks().forEach((t) => { t.onended = null; t.stop(); }); } };
   /** six seconds of exact zeros is no quiet room: another app has the microphone (dead) */
   async function open() {
     if (!ctx && !prime()) return { ok: false, why: 'sound' }; const [e, w] = await Promise.all([ears(), ctx.ready]); if (!e.ok) { close(); return e; } if (!w) { close(); return { ok: false, why: 'sound' }; } live = true; tries = 0; await Promise.race([ctx.resume().catch(() => {}), nap(1200)]);
     mic = new AudioWorkletNode(ctx, 'jarvis-mic', { numberOfOutputs: 0 }); mic.port.onmessage = (m) => { if (!live) return; if (m.data.rms > 0 || shut) dead = 0; else if (++dead === 150) H.onlost('still'); H.onpcm(m.data.pcm, m.data.rms); }; out = new AudioWorkletNode(ctx, 'jarvis-out', { numberOfInputs: 0, outputChannelCount: [1] }); duck = ctx.createGain(); master = ctx.createGain(); master.gain.value = vol; const top = ctx.createDynamicsCompressor(); top.threshold.value = -6; top.ratio.value = 12; out.connect(duck).connect(master).connect(top).connect(ctx.destination);
-    out.port.onmessage = (m) => { const d = m.data; if (d.left != null) { end = performance.now() + d.left; H.onout(d.level); } if (d.drained) { end = 0; H.onout(0); H.ondrained(); } }; plug(); awake(); if (ctx.state !== 'running') wake(); document.addEventListener('visibilitychange', seen); return { ok: true };
+    out.port.onmessage = (m) => { const d = m.data; if (d.left != null) { if (kept < 0) end = performance.now() + d.left; H.onout(d.level); } if (d.drained) { end = 0; H.onout(0); H.ondrained(); } }; plug(); awake(); if (ctx.state !== 'running') wake(); document.addEventListener('visibilitychange', seen); return { ok: true };
   }
   const awake = () => { if (navigator.wakeLock && !document.hidden && live) navigator.wakeLock.request('screen').then((l) => { if (!live) l.release(); else lock = l; }, () => {}); };
   const seen = () => { if (document.hidden || !live) return; awake(); if (ctx.state !== 'running') wake(); };
   function close() { live = shut = false; dead = 0; document.removeEventListener('visibilitychange', seen); drop(); [mic, out].forEach((n) => quiet(() => { n.port.postMessage({ stop: 1 }); n.port.onmessage = null; n.disconnect(); })); quiet(() => src.disconnect()); mic = out = src = null; end = 0; if (lock) { lock.release().catch(() => {}); lock = null; } const c = ctx; ctx = null; if (c) c.close().catch(() => {}); session('auto'); }
   return {
     prime, open: () => (opening = opening || open().finally(() => { opening = null; })), close, get ctx() { return ctx; }, get live() { return live; },
-    play(pcm) { if (!out) return; end = Math.max(performance.now() + 80, end) + pcm.length / 24; out.port.postMessage({ pcm }, [pcm.buffer]); }, clear() { end = 0; if (out) out.port.postMessage({ clear: 1 }); }, left: () => Math.max(0, end - performance.now()),
+    play(pcm) { if (!out) return; if (kept >= 0) kept += pcm.length / 24; end = Math.max(performance.now() + 80, end) + pcm.length / 24; out.port.postMessage({ pcm }, [pcm.buffer]); }, clear() { end = 0; kept = -1; if (out) out.port.postMessage({ clear: 1 }); }, left: () => (kept >= 0 ? kept : Math.max(0, end - performance.now())),
+    /** he talks over JARVIS: silence at once, nothing is lost; still(false) = on from the same place */
+    still(on) { if (!out || on === (kept >= 0)) return; if (on) kept = Math.max(0, end - performance.now()); else { end = performance.now() + kept; kept = -1; } out.port.postMessage({ hold: !!on }); },
+    /** a short sound of its own, beside everything else: "mm-hm" while he talks */
+    hum(pcm, v = 0.5) { if (!ctx || !master || ctx.state !== 'running') return false; const b = ctx.createBuffer(1, pcm.length, 24000), f = b.getChannelData(0), s = ctx.createBufferSource(), g = ctx.createGain(); for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 32768; g.gain.value = v; s.buffer = b; s.connect(g).connect(master); s.onended = () => quiet(() => { s.disconnect(); g.disconnect(); }); s.start(); return true; },
     gain(v) { if (duck) duck.gain.setTargetAtTime(v, ctx.currentTime, 0.02); }, volume(v) { vol = v; if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.05); },
     hold(on) { shut = !!on; if (stream) stream.getAudioTracks().forEach((t) => { t.enabled = !on; }); },          // muted = the microphone itself is silent, not only the line
   };

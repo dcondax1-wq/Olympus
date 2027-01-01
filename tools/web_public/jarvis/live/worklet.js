@@ -13,13 +13,16 @@ export class Resampler {
 }
 /** a queue of sound: starts after a short head start, fades in 5 ms when it has to stop at once */
 export class Queue {
-  constructor(rate) { this.rate = rate; this.l = []; this.n = 0; this.i = 0; this.on = false; this.fade = 0; this.since = 0; this.last = 0; }
+  constructor(rate) { this.rate = rate; this.l = []; this.n = 0; this.i = 0; this.on = false; this.fade = 0; this.since = 0; this.last = 0; this.held = false; }
+  /** he talks over JARVIS: silence at once (5 ms), everything is kept; hold(false) goes on at the same place */
+  hold(on) { if (on && !this.held && this.on) { this.tail = this.last; this.fade = this.f0 = Math.round(this.rate * 0.005); } this.held = !!on; }
   push(f) { if (!f.length) return; this.l.push(f); if (!this.n) this.since = 0; this.n += f.length; }
-  clear() { this.tail = this.on ? this.last : 0; this.l = []; this.n = this.i = 0; this.on = false; this.fade = this.tail ? Math.round(this.rate * 0.005) : 0; this.f0 = this.fade; }
+  clear() { this.held = false; this.tail = this.on ? this.last : 0; this.l = []; this.n = this.i = 0; this.on = false; this.fade = this.tail ? Math.round(this.rate * 0.005) : 0; this.f0 = this.fade; }
   get left() { return (this.n / this.rate) * 1000; }
   /** -> true when it ran empty in this block */
   fill(o) {
     let k = 0; for (; k < o.length && this.fade > 0; k++) { o[k] = this.tail * (this.fade-- / this.f0); }
+    if (this.held) return false;
     if (!this.on) { if (!this.n) return false; this.since += o.length; if (this.left < 80 && this.since < this.rate * 0.12) return false; this.on = true; }
     for (; k < o.length && this.n > 0; k++) { const h = this.l[0]; o[k] = this.last = h[this.i++]; this.n--; if (this.i >= h.length) { this.l.shift(); this.i = 0; } }
     if (this.n > 0) return false; this.on = false; this.last = 0; return true;
@@ -35,10 +38,10 @@ if (typeof registerProcessor === 'function') {
     }
   });
   registerProcessor('jarvis-out', class extends AudioWorkletProcessor {
-    constructor() { super(); this.r = new Resampler(24000, sampleRate); this.q = new Queue(sampleRate); this.k = 0; this.port.onmessage = (e) => { const d = e.data; if (d.stop) this.dead = true; if (d.clear) { this.q.clear(); this.r.reset(); } if (d.pcm) { const f = new Float32Array(d.pcm.length); for (let i = 0; i < f.length; i++) f[i] = d.pcm[i] / 32768; this.q.push(this.r.push(f)); } }; }
+    constructor() { super(); this.r = new Resampler(24000, sampleRate); this.q = new Queue(sampleRate); this.k = 0; this.port.onmessage = (e) => { const d = e.data; if (d.stop) this.dead = true; if (d.clear) { this.q.clear(); this.r.reset(); } if (d.hold != null) this.q.hold(d.hold); if (d.pcm) { const f = new Float32Array(d.pcm.length); for (let i = 0; i < f.length; i++) f[i] = d.pcm[i] / 32768; this.q.push(this.r.push(f)); } }; }
     process(_, output) {
       if (this.dead) return false; const o = output[0], a = o[0]; a.fill(0); const dry = this.q.fill(a); for (let i = 1; i < o.length; i++) o[i].set(a); let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * a[i]; this.v = Math.max((this.v || 0) * 0.9, Math.sqrt(s / a.length));
-      if (dry) this.port.postMessage({ drained: 1 }); if (this.q.on || this.v > 0.001) { if (++this.k % 18 === 0) this.port.postMessage({ left: this.q.left, level: this.v }); } return true;
+      if (dry) this.port.postMessage({ drained: 1 }); if (this.q.on && !this.q.held || this.v > 0.001) { if (++this.k % 18 === 0) this.port.postMessage({ left: this.q.left, level: this.v }); } return true;
     }
   });
 }
