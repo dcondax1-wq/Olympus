@@ -15,6 +15,8 @@
 // WHAT HE DOES THERE: anywhere-do.js (scroll, open, tabs, filter, light, undo, two commands in one sentence, misheard names), anywhere-house.js (lights, music ... through
 // Apple's Shortcuts), anywhere-wake.js ("Hey JARVIS", two claps). A sentence that is no command goes to the brain with the page as context.
 //
+// THE PAGE ITSELF: anywhere-page.js answers about what stands on it, lights a thing up, presses what he names, and walks to the next page of the room.
+//
 //   start(any, ui, { base, root }) -> { ask(q), mic(), press(), opened(), closed() }
 //   -> also about(x, e): the number he tapped (anywhere-point.js), "is it good?", "what moves it?", "where does it come from?" are then about that one
 //   pure, tested in node: find(path, hash, rooms), deictic(q), aboutIt(q), named(q, shows), changes(old, now), PAGES
@@ -22,6 +24,7 @@
 
 import * as DO from './anywhere-do.js?v=1';
 import { createHouse } from './anywhere-house.js?v=1';
+const PAGE_ITSELF = import('./anywhere-page.js?v=1').catch(() => null);      // on its way at once; without it everything else still works
 export const PAGES = {
   'renaissance/home.html': { p: 1, w: 'The front door: how the accounts, the bots and the day stand, and a card into each area.', good: 'What needs me today?', q: 'What needs me today?' },
   'renaissance/today.html': { p: 1, w: 'The earlier Home: the day as a timeline.', good: 'What needs me today?', q: 'What needs me today?' },
@@ -181,7 +184,7 @@ export async function start(any, ui, cfg) {
   if (!window.OLY_ROOMS) await new Promise((ok) => { const s = document.createElement('script'); s.src = cfg.root + 'renaissance/rooms.js'; s.onload = s.onerror = ok; document.head.appendChild(s); });
   const page = () => { const P = find(any.path, location.hash, window.OLY_ROOMS && window.OLY_ROOMS.rooms); if (!P.name) P.name = one(document.title.split(/ [·|-] /)[0], 40) || 'This page'; return P; };
   const HERE = page(), onPhone = HERE.p === 2;                     // Personal: the phone answers, no AI
-  let seq = 0, timer = 0, last = null, rec = null, talk = null, ttsP = null, focus = null, eyesP = null, brainP = null, threadP = null, first = null, firstT = 0;
+  let seq = 0, timer = 0, last = null, pgP = null, PG = null, wantOf = () => null, easy = (x) => x, loose = null, rec = null, talk = null, ttsP = null, focus = null, eyesP = null, brainP = null, threadP = null, first = null, firstT = 0;
   const face = (s) => any.face(ui.face, s);
 
   /* ---- who answers */
@@ -189,6 +192,8 @@ export async function start(any, ui, cfg) {
     if (!brainP) brainP = import('./chain.js?v=41').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
     return brainP;
   };
+  /* what stands on the page (anywhere-page.js): loaded with the sheet */
+  const pg = () => pgP || (pgP = PAGE_ITSELF.then((M) => M || import('./anywhere-page.js?v=1')).then((M) => { wantOf = M.want; easy = M.easy; PG = M.createPage({ doc: document, root: cfg.root, page, rooms: () => (window.OLY_ROOMS && window.OLY_ROOMS.rooms) || [], never: any.never || (() => false), path: any.path }); return PG; }).catch(() => { pgP = null; return null; }));
   const local = async (q) => {                                      // no AI in any of these three
     const [N, C, D] = await Promise.all([import('./now.js?v=11'), import('./connect.js?v=15'), import('./answers.js?v=26')].map((p) => p.catch(() => null)));
     const tries = [[C && C.createConnect, C], [N && N.createNow, N], [D && D.createAnswers, D]];
@@ -229,6 +234,7 @@ export async function start(any, ui, cfg) {
   const eyes = () => { if (!eyesP) eyesP = import('./anywhere-numbers.js?v=1').catch(() => { eyesP = null; return null; }); return eyesP; };
   /* the number he tapped: answered from its own card, on the phone */
   async function onIt(kind) {
+    if (!focus.e) focus.e = (await import('./anywhere-point.js?v=2')).explain(focus.x);
     const { x, e } = focus, from = 'this page', pre = `${e.title || 'This number'}: ${x.value}.`;
     if (kind === 'from') { const S = await import('./anywhere-source.js?v=1'), s = onPhone ? null : await S.source(x, { root: cfg.root }).catch(() => null); return { text: s && s.found ? `${pre} ${s.t}.` : `${pre} No file this page reads holds that exact number, so most likely the page worked it out.`, links: [], private: true }; }
     if (kind === 'moves') return { text: e.moves ? `${pre} ${e.moves}` : `${pre} I have no plain rule for what moves this one.`, links: [], from, private: true };
@@ -243,8 +249,10 @@ export async function start(any, ui, cfg) {
   async function about(kind) {
     if (kind === 'screen') return onScreen();
     const P = page(), shows = onPhone ? [] : readPage(document, 5), from = shows.length ? 'The numbers on this page' : 'The page itself';
-    if (kind === 'explain') {
-      const R = await reach(), now = R ? await R.P.read(R.me.id).catch(() => null) : null;
+    if (kind === 'explain' || kind === 'says') {
+      const R = await reach(), now = R ? await R.P.read(R.me.id).catch(() => null) : null, G = PG && !onPhone ? PG.gist() : null;
+      if (kind === 'says' && now && now.text && !now.nodata) return { text: now.text, links: [], from: now.from, private: !!now.private };
+      if (G && (G.lines.length || G.big.length) && !(now && now.text && !now.nodata)) return { text: [kind === 'says' ? '' : P.w || (P.d ? P.d + '.' : `This is ${P.name}.`), G.lines.join(' '), G.big.join('\n')].filter(Boolean).join('\n\n'), links: [], from: 'this page', private: !!P.p };
       const lines = [P.w || (P.d ? P.d + '.' : 'This is ' + P.name + '.')];
       if (now && now.text && !now.nodata) return { text: `${lines[0]}\n\nRight now: ${now.text}`, links: [], from: now.from, private: !!now.private };
       if (shows.length) lines.push('On it now:\n' + listed(shows));
@@ -252,7 +260,8 @@ export async function start(any, ui, cfg) {
     }
     if (kind === 'changed') {
       if (onPhone) return { text: 'I do not keep a copy of this page, so I cannot compare it. Ask me what is due or when you work next.', links: [], private: true };
-      const moved = firstT ? changes(first, snap()) : [];
+      const moved = firstT ? changes(first, snap()) : [], C = PG ? await PG.changed().catch(() => null) : null;
+      if (C) return { text: C.text, links: [], from: 'the files of this page', private: !!P.p };
       if (moved.length) return { text: `Since you asked me here on ${day(firstT)}:\n${moved.slice(0, 6).join('\n')}`, links: [], from, private: !!P.p };
       const none = firstT ? `The main numbers are the same as when you asked me here on ${day(firstT)}.` : 'First time you ask me here. I have noted the main numbers, so next time I can tell you what moved.';
       const R = await reach(), news = R ? await R.P.run('whats_new', { topic: R.me.name }, {}).catch(() => null) : null;
@@ -273,10 +282,11 @@ export async function start(any, ui, cfg) {
       const a = document.createElement('a'); a.href = x.href; a.textContent = 'Open ' + one(x.label || 'page', 40).replace(/^open /i, ''); ui.links.appendChild(a);
     });
   }
-  function chips(list, all, plain) {
+  /** foreign: these words were not written by him or by this file (an AI's follow-up): a tap asks them, it never presses a button of the page */
+  function chips(list, all, plain, foreign) {
     ui.chips.textContent = '';
     if (any.point && !plain) { const n = document.createElement('button'); n.type = 'button'; n.className = 'num'; n.textContent = 'Tap a number'; n.addEventListener('click', point); ui.chips.appendChild(n); }
-    list.slice(0, all || 3).forEach((q) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.addEventListener('click', () => ask(q)); ui.chips.appendChild(b); });
+    list.slice(0, all || 3).forEach((q) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.addEventListener('click', () => ask(q, false, false, foreign)); ui.chips.appendChild(b); });
   }
   function point() { any.close(); any.point(); }
   async function meaning(q) { const m = /^What does “(.+)” mean\?$/.exec(q), T = m && await import('./anywhere-terms.js?v=1').catch(() => null), w = T && T.word(m[1]); return w ? { text: `${w.name}: ${w.what}${w.moves ? ' What moves it: ' + w.moves : ''}`, links: [], from: 'JARVIS word list' } : null; }
@@ -291,24 +301,30 @@ export async function start(any, ui, cfg) {
   }
   const stage = () => ui.face.jm || null;                            // the slice of the room (anywhere-stage.js), when it is there
   function show(h) {
-    ui.box.hidden = false; ui.q.textContent = h.q; words(h.a);
+    ui.box.hidden = false; ui.q.textContent = loose && h.q === loose[1] ? loose[0] : h.q; words(h.a);
     ui.from.textContent = [h.from ? 'From: ' + h.from : '', h.private ? 'Stayed on this phone' : ''].filter(Boolean).join(' · ');
     links(h.links);
   }
   /** a typed question is answered out loud too, as on the JARVIS page (12-31). Not on his Personal pages: those are read aloud only when he spoke */
   const aloud = (spoken) => !!spoken || !onPhone;
-  async function ask(q0, spoken, asked) {
-    let q = one(q0, 300); if (!q) return; if (!asked) { q = await orders(q, !!spoken); if (!q) return; }
+  async function ask(q0, spoken, asked, foreign) {
+    let q = one(q0, 300); if (!q) return; if (!asked) {
+      const early = !PG; if (early) { show({ q, a: 'Thinking…' }); await pg(); }      // the page's own file is still on its way
+      q = await orders(q, !!spoken, !!foreign); if (!q) { if (early && ui.a.textContent === 'Thinking…') { const H = get(HKEY); if (Array.isArray(H) && H[0]) show(H[0]); else ui.box.hidden = true; } return; }
+    }
     const my = ++seq; hush(); if (rec) stop(); clearTimeout(timer);
     ui.note.textContent = onPhone ? PHONE : ''; show({ q, a: 'Thinking…' }); ui.input.blur(); if (stage()) stage().show(null); face('think');
     let r = null;
     try {
-      const it = focus && aboutIt(q), kind = it ? null : deictic(q), P = page();
+      const it = focus && aboutIt(q); if (!it && focus && focus.auto) focus = null;
+      const said = !it && PG ? await PG.answer(q) : null, kind = it || said ? null : (wantOf(q) || {}).k === 'says' ? 'says' : deictic(q), P = page();
       if (kind === 'point') { ui.box.hidden = true; face('idle'); point(); return; }
-      const here = !kind && !it && !onPhone && /\b(here|on (this|the|my) (page|screen))\b/i.test(q) ? await eyes() : null, hits = here ? named(q, here.numbers(document, { all: 1, max: 400 }).filter((x) => x.full && !x.prose).map((x) => ({ label: x.full, value: x.value }))) : [];
+      const here = !kind && !it && !said && !onPhone && /\b(here|on (this|the|my) (page|screen))\b/i.test(q) ? await eyes() : null, hits = here ? named(q, here.numbers(document, { all: 1, max: 400 }).filter((x) => x.full && !x.prose).map((x) => ({ label: x.full, value: x.value }))) : [];
       const opt = { voice: !!spoken }; if (!P.p) opt.page = { id: P.id, title: P.name, name: P.name, room: P.room, about: P.w || P.d, shows: kind ? [] : readPage(document, 6), data: true };
-      if (opt.page && focus) opt.page.focus = { label: focus.e.title, value: focus.x.value };
-      r = it ? await onIt(it) : hits.length ? { text: hits.length === 1 ? `${hits[0].value}. ${hits[0].label}.` : listed(hits), links: [], from: 'the numbers on this page', private: true } : kind ? await about(kind) : await meaning(q) || await engine(q, opt);
+      if (opt.page && focus && focus.e) opt.page.focus = { label: focus.e.title, value: focus.x.value };
+      r = it ? await onIt(it) : said ? said : hits.length ? { text: hits.length === 1 ? `${hits[0].value}. ${hits[0].label}.` : listed(hits), links: [], from: 'the numbers on this page', private: true } : kind ? await about(kind) : await meaning(q) || await engine(q, opt);
+      if (said && said.x) focus = { x: said.x, e: null, auto: true };
+      if (PG && !said && !it && !hits.length && (!r || !r.text || r.intent === 'no_answer' || /\bsmart brain\b/.test(r.text) || /^Top \d+ for "/.test(r.text) && (wantOf(q) || {}).k === 'show')) { const w = PG.weak(q); if (w) r = w; }      // nobody knew: the line of this page that comes closest
     } catch (_) { r = null; }
     if (my !== seq) return;
     const ok = !!(r && r.text);
@@ -317,7 +333,7 @@ export async function start(any, ui, cfg) {
     show(h); if (Array.isArray(r.apps) && r.apps.length) links(r.apps.concat(h.links)); lastQ = q;
     const H = get(HKEY); if (!(focus && onPhone)) put(HKEY, [Object.assign({}, h, { a: h.a.slice(0, 1500) })].concat(Array.isArray(H) ? H : []).slice(0, 6));
     if (!h.private && !onPhone) import('../renaissance/jarvis-log.js?v=3').then((L) => L.createLog({ storage: localStorage }).add(h)).catch(() => {});      // the same "Your talks" as the JARVIS page; private answers are never written there
-    chips(r.pending ? ['Yes', 'No'] : Array.isArray(r.follow) && r.follow.length ? r.follow.map((x) => one(x, 60)) : own().filter((x) => x !== q));
+    const fol = Array.isArray(r.follow) && r.follow.length; chips(r.pending ? ['Yes', 'No'] : fol ? r.follow.map((x) => one(x, 60)) : Array.isArray(r.chips) ? r.chips.concat(own()).filter((x, i, a) => x !== q && a.indexOf(x) === i) : own().filter((x) => x !== q), 0, false, !!fol);
     if (r.control === 'ai_setup') links([{ href: cfg.root + 'renaissance/more.html#settings', label: 'JARVIS settings' }]);
     if (r.control === 'mute' || r.control === 'unmute') { try { localStorage.setItem('jarvis.speak', r.control === 'mute' ? 'off' : 'on'); } catch (_) { /* not kept */ } }
     face(ok ? 'answer' : 'alert'); if (stage()) stage().show(r.visual || null);
@@ -332,19 +348,19 @@ export async function start(any, ui, cfg) {
   const map = () => { const L = []; ((window.OLY_ROOMS && window.OLY_ROOMS.rooms) || []).forEach((r) => r.items.forEach((it) => { if (!L.some((x) => x.name === it.t)) L.push({ name: it.t, href: new URL(it.href, cfg.root + 'renaissance/').href }); })); [['Home', 'home.html'], ['Money', 'money.html'], ['Trading', 'trading.html'], ['Planner', 'planner.html'], ['JARVIS', 'more.html'], ['Agency', 'agency.html'], ['Data', 'data.html'], ['Accounts', 'mffu.html']].forEach(([name, h]) => { if (!L.some((x) => x.name === name)) L.push({ name, href: cfg.root + 'renaissance/' + h }); }); return L; };
   const sight = () => { const P = page(); return Object.assign(DO.look(document, map()), { p: P.p || 0, good: !!P.good, q: P.q, nums: onPhone ? 0 : readPage(document, 3).length }); };
   const style = document.createElement('style'), tst = document.createElement('div'), sign = document.createElement('button'); let tstT = 0;
-  style.textContent = `.tst{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-10px);display:flex;gap:6px;align-items:center;max-width:calc(100vw - 32px);min-height:48px;padding:4px 8px 4px 18px;border-radius:26px;background:#0b0615;color:#f1edfb;font-size:17px;box-shadow:0 0 0 1px rgba(169,92,255,.5),0 8px 26px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .2s,transform .3s var(--sp),visibility 0s .2s}
+  style.textContent = `.tst{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-10px);display:flex;gap:6px;align-items:center;width:max-content;box-sizing:border-box;max-width:calc(100vw - 32px);min-height:48px;padding:4px 8px 4px 18px;border-radius:26px;background:#0b0615;color:#f1edfb;font-size:17px;box-shadow:0 0 0 1px rgba(169,92,255,.5),0 8px 26px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .2s,transform .3s var(--sp),visibility 0s .2s}
 .tst[data-on]{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .3s var(--sp);pointer-events:auto}.tst span{padding:8px 10px 8px 0}.tst button{min-height:44px;padding:0 14px;color:#c58bff;font-weight:600}
 .sg{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate3d(0,var(--y,0),0);display:flex;gap:9px;align-items:center;min-height:44px;padding:0 16px 0 13px;border-radius:22px;background:#0b0615;color:#e5d0ff;font-size:15px;box-shadow:0 0 0 1px rgba(169,92,255,.5);pointer-events:auto}.sg::before{content:"";width:9px;height:9px;border-radius:50%;background:#c58bff}.sg[data-off]::before{background:none;box-shadow:inset 0 0 0 2px #8e93a8}:host([data-open]) .sg,:host([data-open]) .tst{visibility:hidden}
 [data-drive] .a{font-size:28px;line-height:1.3}[data-drive] .a b{font-size:36px}[data-drive] .q,[data-drive] .f,[data-drive] .st,[data-drive] .c,[data-drive] input{display:none}input:focus-visible{outline:0}[data-drive] header,[data-drive] header *{color:inherit}[data-drive] header{position:static;background:none;padding:22px 0 0 4px}[data-drive] .n{font-size:22px}[data-drive] form{border:0;padding:0}[data-drive] .mic{width:100%;height:132px;border-radius:32px;background:rgba(169,92,255,.2);box-shadow:inset 0 0 0 2px var(--a)}[data-drive] .mic[aria-pressed=true]{background:#a95cff;color:#000}[data-drive] .mic svg{width:58px;height:58px}@media (prefers-reduced-motion:reduce){.tst{transition:none}}`;
   tst.className = 'tst'; tst.setAttribute('role', 'status'); sign.className = 'sg'; sign.type = 'button'; sign.hidden = true; any.root.append(style, tst, sign);
   function toast(text, back) {
     clearTimeout(tstT); if (!text && !back) return; tst.replaceChildren(); const s = document.createElement('span'); s.textContent = text || 'There.'; tst.append(s);
-    if (back) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.addEventListener('click', takeBack); tst.append(b); } tst.setAttribute('data-on', ''); tstT = setTimeout(() => tst.removeAttribute('data-on'), 4200);
+    if (back) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.addEventListener('click', takeBack); tst.append(b); } tst.setAttribute('data-on', ''); tstT = setTimeout(() => tst.removeAttribute('data-on'), Math.max(4200, 2200 + 55 * String(text || '').length));
   }
   function takeBack() { const u = undo; undo = null; if (u) { u(); toast('Undone.'); return true; } const f = get(FROM); if (f && Date.now() - f.t < 90000 && f.to === location.href) { history.back(); return true; } return false; }
   const again = () => { if (drive && any.root.host.hasAttribute('data-open') && !rec && !document.hidden) mic({ auto: true }); };        // hands free: after his answer it is his turn
   /** an answer made here: on the sheet, spoken when he spoke */
-  function tellIt(q, r, spoken) { const my = ++seq; clearTimeout(timer); hush(); if (rec) stop(); ui.note.textContent = ''; show({ q, a: r.text, private: r.private, from: r.from }); if (stage()) stage().show(null); chips(r.chips || own(), r.many, !!r.chips && !r.many); if (r.apps) links(r.apps); face('answer'); if (!((aloud(spoken) || r.loud) && say(r.say || r.text, my))) timer = setTimeout(() => { face('idle'); again(); }, 2600); }
+  function tellIt(q, r, spoken) { const my = ++seq; clearTimeout(timer); hush(); if (rec) stop(); ui.note.textContent = ''; show({ q, a: r.text, private: r.private, from: r.from, links: r.links }); if (stage()) stage().show(null); chips(r.chips || own(), r.many, !!r.chips && !r.many); if (r.apps) links(r.apps); face('answer'); if (!((aloud(spoken) || r.loud) && say(r.say || r.text, my))) timer = setTimeout(() => { face('idle'); again(); }, 2600); }
   const wake = () => earP || (earP = import('./anywhere-wake.js?v=1').then((m) => (ear = m.createWake({ claps: () => import('../renaissance/os/jarvis-plus.js').then((x) => x.claps),
     onWake(rest) { viaWake = true; any.open(); viaWake = false; if (rest) ask(rest, true); else mic({ auto: true }); },
     onState(s) { sign.hidden = !(s.on || (s.how && s.line)); sign.toggleAttribute('data-off', !s.on); sign.textContent = s.on ? (s.how === 'claps' ? 'Two claps' : 'Hey JARVIS') : 'Tap to listen'; sign.setAttribute('aria-label', s.on ? s.line + '. Tap to stop.' : 'Listen again'); if (!s.on && s.line) toast(s.line); } }))));
@@ -356,7 +372,14 @@ export async function start(any, ui, cfg) {
     tellIt(q, { text: r.text, say: r.say, chips: r.run && r.name !== 'Maps' ? ['It did not run'] : own(), apps: r.run ? [{ href: r.run, label: r.name === 'Maps' ? 'Open Maps' : 'Run ' + r.name }] : null }, spoken); if (r.run) { wants = r; (any.go || runs)(r.run); }
   }
   async function wakeTurn(q, how, yes, spoken) { const w = await wake(); w.pause(); const s = await w.turn(how, yes); if (s.ask) wants = { wake: how }; tellIt(q, { text: s.line, chips: s.ask ? ['Listen anyway', 'No'] : own() }, spoken); }
-  async function orders(q0, spoken) {
+  /** do it on the page: the sheet goes first (closing it puts the page back where it was). true = the page is being left */
+  async function carry(go, rest, spoken) {
+    if (any.root.host.hasAttribute('data-open')) { any.close(); await new Promise((ok) => setTimeout(ok, 30)); } const r = await go(); if (!r) return false;
+    if (r.leave) { if (rest) put(NEXT, { q: rest, v: spoken, t: Date.now() }); if (r.href != null) put(FROM, { t: Date.now(), to: r.href }); toast(r.text); setTimeout(r.leave, 120); return true; }
+    if (r.back) undo = r.back; toast(r.text, r.back); if ((drive || spoken) && r.text && r.text.length > 12) { speaking = true; say(r.text, ++seq); speaking = false; }
+    if (rest) await new Promise((ok) => setTimeout(ok, 420)); return false;
+  }
+  async function orders(q0, spoken, foreign) {
     if (spoken && DO.noise(q0)) { ui.note.textContent = 'I heard only a noise. Say it once more.'; face('idle'); again(); return ''; }
     let q = DO.fix(q0, get(HEAR, localStorage)); const t = DO.bare(q), w = wants, talkOn = talk && talk.current && talk.current(); wants = null;
     if (w && w.wake) { if (/^(?:listen anyway|yes|yeah|ok|okay|sure|yes please|do it|go ahead)$/.test(t)) { await wakeTurn(q, w.wake, true, spoken); return ''; } if (/^(?:no|nope|no thanks)$/.test(t)) { tellIt(q, { text: 'Then I stay off. Hold my button and talk instead.' }, spoken); return ''; } }
@@ -366,11 +389,15 @@ export async function start(any, ui, cfg) {
     else if (VM && ui.a.textContent && !ui.box.hidden) { const c = VM.voiceCommand(q); if (c && /^(?:repeat|soft|speed)$/.test(c.do)) { const l = talk && c.do !== 'repeat' ? talk.tune(c) : ''; say(/^That is as/.test(l) ? l : ui.a.textContent, ++seq); return ''; } }
     if (VM && VM.isHush(q) && !/never|cancel/.test(t)) { seq++; hush(); face('idle'); return ''; }
     const fixd = DO.correction(q); if (fixd) { if (DO.learnable(fixd)) { const L = get(HEAR, localStorage) || {}; if (Object.keys(L).length < 60) L[DO.bare(fixd.wrong)] = fixd.right; put(HEAR, L, localStorage); } const m = DO.mend(lastQ, fixd); if (m) q = DO.fix(m); }
-    const S = sight(), parts = DO.split(q, S, house.is);
+    { const e = easy(q); loose = e !== q ? [q, e] : null; q = e; }
+    const S = sight(), parts = DO.split(q, S, (x) => house.is(x) || !/ (?:and|then) |, /.test(x) && ((w) => !!w && (/^(?:room|fill|home|front)$/.test(w.k) || w.k === 'press' && w.sure))(wantOf(x)));
     for (let i = 0; i < parts.length; i++) {
       const s = parts[i], rest = parts.slice(i + 1).join(' and '), h = house.hear(s); if (h && h.ask) { parts[i] = h.ask; if (i === parts.length - 1) return h.ask; continue; }
       if (h) { used('house'); homeward(s, h, spoken); if (rest) await new Promise((ok) => setTimeout(ok, 900)); continue; }
-      let c = DO.parse(s, S); if (c && c.do === 'chart' && !S.charts) c = null; if (!c && !focus && /^(?:is|are) (?:that|this|it|these|those) (?:any )?(?:good|bad|ok|okay|normal)(?: or bad)?$/.test(DO.bare(s))) return GOOD;
+      let c = DO.parse(s, S); if (c && c.do === 'chart' && !S.charts && !(PG && PG.chart(null))) c = null; if (!c && !focus && /^(?:is|are) (?:that|this|it|these|those) (?:any )?(?:good|bad|ok|okay|normal)(?: or bad)?$/.test(DO.bare(s))) return GOOD;
+      if (c) c.items = S.items; const pl = PG && PG.plan(s, c, foreign);                                    // the page itself: go there, light it, press it, the next page
+      if (pl && pl.tell) { tellIt(s, pl.tell, spoken); lastQ = s; return ''; }
+      if (pl) { used(c ? c.do : 'page'); if (await carry(pl.go, rest, spoken)) return ''; continue; }
       if (!c) return parts.slice(i).join(' and '); used(c.do);
       if (c.do === 'never' && /\bcancel\b/.test(DO.bare(s)) && threadP) { const T = await threadP; if (T && T.holds()) return s; }          // "cancel it" right after a timer is the timer
       if (c.do === 'never') { seq++; hush(); undo = null; any.close(); return ''; }
@@ -380,12 +407,9 @@ export async function start(any, ui, cfg) {
       if (c.do === 'drive') { drive = c.on; ui.w.toggleAttribute('data-drive', drive); tellIt(s, { text: drive ? 'Hands free. I speak, then I listen.' : 'Back to normal.', loud: drive }, spoken); return ''; }
       if (c.do === 'wake') { if (c.on) await wakeTurn(s, c.how, false, spoken); else { if (ear) ear.off(); else try { localStorage.removeItem('jarvis.wake'); } catch (_) { /* off */ } tellIt(s, { text: 'I stopped listening. My button still works.' }, spoken); } return ''; }
       if (c.do === 'read') { if (onPhone) { tellIt(s, { text: 'I do not read this page aloud. Tap a number and I explain that one, here on the phone.', private: true }, spoken); return ''; } const x = DO.aloud(document, 1600); tellIt(s, { text: x || 'There are no words to read on this page.', from: 'this page', private: !!page().p, loud: true }, true); return ''; }
-      if (c.do === 'chart') { const x = DO.chart(S), P = page(), nums = x && x.box && !onPhone ? readPage(document, 4, x.box) : []; tellIt(s, { text: [x.title ? x.title + '.' : 'The chart in the middle of your screen.', x.words, nums.length ? 'On it now:\n' + listed(nums) : '', x.words || nums.length ? '' : P.w || '', 'I read what is written on it, not the drawn line itself.'].filter(Boolean).join('\n\n'), from: 'this page', private: true }, spoken); return ''; }
+      if (c.do === 'chart') { const pc = PG && PG.chart(S.charts ? DO.chart(S) : null); if (pc) { tellIt(s, pc, spoken); return ''; } const x = DO.chart(S), P = page(), nums = x && x.box && !onPhone ? readPage(document, 4, x.box) : []; tellIt(s, { text: [x.title ? x.title + '.' : 'The chart in the middle of your screen.', x.words, nums.length ? 'On it now:\n' + listed(nums) : '', x.words || nums.length ? '' : P.w || '', 'I read what is written on it, not the drawn line itself.'].filter(Boolean).join('\n\n'), from: 'this page', private: true }, spoken); return ''; }
       if (c.do === 'compare') { if (onPhone) { tellIt(s, { text: 'This page stays on your phone and I keep no copy of it, so there is nothing to compare.', private: true }, spoken); return ''; } const n = focus ? focus.e.title : (readPage(document, 1)[0] || {}).label; return `Compare ${n || page().name} with ${c.to}`; }
-      if (any.root.host.hasAttribute('data-open')) { any.close(); await new Promise((ok) => setTimeout(ok, 30)); } const r = DO.run(c, document, S); if (!r) return parts.slice(i).join(' and ');
-      if (r.leave) { if (rest) put(NEXT, { q: rest, v: spoken, t: Date.now() }); if (c.href || c.do !== 'back') put(FROM, { t: Date.now(), to: c.href || '' }); toast(r.text); setTimeout(r.leave, 120); return ''; }
-      if (r.back) undo = r.back; toast(r.text, r.back); if (drive && r.text) { speaking = true; say(r.text, ++seq); speaking = false; }
-      if (rest) await new Promise((ok) => setTimeout(ok, 420));
+      let none = false; if (await carry(() => { const r = DO.run(c, document, S); if (!r) none = true; else if (c.do !== 'back') r.href = c.href || ''; return r; }, rest, spoken)) return ''; if (none) return parts.slice(i).join(' and ');
     }
     return '';
   }
@@ -445,7 +469,7 @@ export async function start(any, ui, cfg) {
     },
     opened() {
       if (ear) ear.pause(); if (!viaHold && !viaWake && !any.down && !rec && get('jarvis.any.voice', localStorage) === 1 && listenOn() && (window.SpeechRecognition || window.webkitSpeechRecognition)) mic({ auto: true });
-      if (!onPhone) setTimeout(() => brain().then((J) => J && J.warm && J.warm()), 350);      // after the sheet has slid up: his first answer is ready when he is
+      pg(); if (!onPhone) setTimeout(() => brain().then((J) => J && J.warm && J.warm()), 350);      // after the sheet has slid up: his first answer is ready when he is
       const w = picked(); if (w) chips([`What does “${w}” mean?`].concat(own()));
       ui.page.textContent = page().name; const n = get('jarvis.any.tip.v1', localStorage) || 0;
       if (n < 3 && !ui.note.textContent) { ui.note.textContent = 'New: hold a finger on any number, on any page, and I explain it right there.'; put('jarvis.any.tip.v1', n + 1, localStorage); }
