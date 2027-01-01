@@ -29,8 +29,8 @@ New: `jarvis/rich/{parse,tex,code,draw,paint,index}.js`, `rich.css`, `renaissanc
 
 ## Tests
 On day-0101p-all (merged 2:57 PM) + this branch: October computer 56/56, October phone 54/54, my page 55/55, few words 32/32, look 61/61, no gold 9/9, no Greek theme green. One step before: reactor 43/43, my reader 22/22.
-- Red, not solved: `test_jarvis_page.cjs` stops in its room part, waiting for the "Keep talking, no taps" button under the line (it was 77/77 before the other teams' work came in). I did not touch that line.
-- `test_jarvis_holo.cjs` 45/46 beside other suites ("a notice: one line at the edge"), 46/46 alone this afternoon, not rerun alone on the merged code.
+- Red, not solved: `test_jarvis_page.cjs` stops in its room part, waiting for the "Keep talking, no taps" button under the line (it was 77/77 before the other teams' work came in). Likely cause: a tap on the microphone now starts the live talk, and `jarvis-talk.js:27` hides that button while it is on; the October checks got a patch for the same change, this test did not.
+- `test_jarvis_holo.cjs` 45/46 beside other suites ("a notice: one line at the edge"), 46/46 alone before the merge; on the merged code 45/46 with one other suite beside it, not yet seen green there.
 - Red with and without my work at 2:27 PM: `test_live_page.cjs` (a time limit), `test_n0101_hurts.cjs` (never finishes here).
 
 ## Only his devices can show
