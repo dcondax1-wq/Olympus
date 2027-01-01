@@ -46,7 +46,9 @@ def newest_goal():
 
 @tool("goal_change", "Change the goal you set last", PLAN, "write", {"to": T}, need=["to"])
 def goal_change(ctx, to):
-    g = newest_goal(); to = to.strip(" ."); new = to
+    to = to.strip(" ."); new = to
+    if not store.find("goal", limit=1, status="active") and not to.replace(",", "").isdigit(): return W.goal_set(ctx, to)          # no goal yet: then this is the first one
+    g = newest_goal()
     if to.replace(",", "").isdigit():                       # only the number changes, the rest of the goal stays
         old = g.get("number"); new = g["title"].replace(f"{old:g}" if isinstance(old, float) else str(old), to, 1) if old else f"{to} {g['title']}"
     elif g.get("by_day") and not W.clock.at(to):            # he named no new day: the old one stays

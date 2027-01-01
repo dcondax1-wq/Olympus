@@ -9,6 +9,7 @@ const core = (t) => t.replace(/^(?:(?:hey|ok|okay|so|and|well|please|jarvis|can 
 // "twenty five" -> 25, up to ninety nine; "a hundred" -> 100
 const ONE = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), TEN = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
 const digits = (t) => t.replace(/\b(?:a|one) hundred\b/g, '100').replace(new RegExp(`\\b(${TEN.join('|')})(?:[ -](${ONE.slice(0, 9).join('|')}))?\\b`, 'g'), (_, a, b) => String((TEN.indexOf(a) + 2) * 10 + (b ? ONE.indexOf(b) + 1 : 0))).replace(new RegExp(`\\b(${ONE.join('|')})\\b(?! (?:more|another|time))`, 'g'), (w) => String(ONE.indexOf(w) + 1));
+const KIN = 'mom|mother|dad|father|sister|brother|wife|husband|girlfriend|boyfriend|son|daughter|boss|manager|friend|roommate|landlord|lawyer|accountant|dentist|doctor|barber|coach|neighbor|cousin|uncle|aunt|grandma|grandpa|teacher|nephew|niece|partner|coworker|trainer|mechanic|dog|cat';
 const YES = /^(?:yes|yeah|yep|yup|ya|sure|ok|okay|please|yes please|do it|go ahead|go for it|sounds good|please do|ok do it|yeah do (?:it|that)|yes do (?:it|that)|sure do it|lets do it|that would be (?:great|nice|good))$/;
 const DAY = '(?:today|yesterday|this morning|last night|(?:on |last |this )?(?:mon|tues|wednes|thurs|fri|satur|sun)day)', NUM = '\\$?(\\d[\\d,]*(?:\\.\\d+)?)(?: ?(?:bucks|dollars|usd))?';
 const TRADE = /\b(?:trad\w*|atlas|zlarior|rapid|nq|mnq|kalshi|bitcoin|payouts?|evals?|contracts?|bots?|stocks?|crypto|accounts?)\b/;
@@ -24,7 +25,7 @@ export function order(said) {
 }
 
 export function createLoose(o = {}) {
-  const now = o.now || Date.now; let paused = '', want = false, goal = null, at = 0; const fresh = (x) => x && now() - x.at < 1200000;
+  const now = o.now || Date.now; let paused = '', want = false, goal = null, kin = null, at = 0; const fresh = (x) => x && now() - x.at < 1200000;
   return {
     hear(text, last) {
       const raw = String(text == null ? '' : text).trim(), t = digits(core(low(raw))), L = last || {}; let m; if (!t || t.length > 140) return null;
@@ -56,6 +57,10 @@ export function createLoose(o = {}) {
       if ((m = /^(?:change|update|switch|move|raise|lower|set) (?:my |the |that )?goal to (.{1,120})$/i.exec(raw.replace(/[.!?]+$/, ''))) || (fresh(goal) && /^Your goal/.test(L.text || '') && (m = /^(?:(?:no|actually|wait|nah) )?(?:make|change|set) (?:it|that) (?:to )?(\d[\d,]*(?: [a-z ]{2,40})?)(?: instead)?$/.exec(t)))) return { run: ['goal_change', { to: m[1] }] };
       if (/^(?:drop|delete|remove|forget|cancel|scratch) (?:my |the |that |this )goal$/.test(t)) return { run: ['goal_drop', {}] };
       if ((m = /^(?:please )?(?:remember|save|note|keep)(?: that)? ([a-z]{2,14}['’]?s (?:cell |phone |work |home )?(?:number|phone|cell|email|address) is .{4,60})$/i.exec(raw.replace(/[.!]+$/, '')))) return { to: m[1] };
+      // "my sister got a job" ... "what's her name": the one we talk about, never mine
+      if ((m = new RegExp(`\\bmy (${KIN})\\b`).exec(t))) kin = { w: m[1], at: now() };
+      if ((m = new RegExp(`^(?:what is |whats |what was |tell me )?my (${KIN})s name(?: again)?$`).exec(t))) return { to: `who is my ${m[1]}` };
+      if (/^(?:what is |whats |what was |remind me )(?:her|his|their) name(?: again)?$/.test(t)) { const who = /^Noted: |^You never told me who/.test(L.text || '') || !fresh(kin) ? '' : kin.w, n = /^k_/.test(L.intent || ''); if (fresh(kin) && (who || n)) return { to: `who is my ${kin.w}` }; if (n) return { to: /\bhis\b/.test(t) ? 'who is he' : 'who is she' }; }
       // a season or a holiday he counts down to
       if ((m = /^(?:how (?:many (?:more )?days|long)(?: is it| are (?:there|left))?|days|countdown) (?:until|till|til|to|before) (?:the )?(spring|summer|fall|autumn|winter|christmas(?: eve)?|halloween|thanksgiving|new ?years?(?: day| eve)?|valentines(?: day)?|independence day|fourth of july|4th of july)$/.exec(t))) return { run: ['days_to', { day: /july/.test(m[1]) ? 'independence day' : m[1].replace(/^newyear/, 'new year') }] };
       // a list by its name
@@ -71,6 +76,6 @@ export function createLoose(o = {}) {
       const s = String((r && r.text) || ''), m = /^Stopped the .{0,40}timer\. It had (.+?) left/.exec(s); if (want && m) { paused = m[1]; r.text = r.say = `Paused, sir. ${m[1]} left. Say "resume" and it runs on.`; } else if (/^\S+ (?:minutes?|hours?|seconds?).{0,30}, started\b/.test(s)) paused = ''; want = false;
       if (/^Your goal(?: is now)?: /.test(s)) goal = { at: now() };
     },
-    fresh() { paused = ''; want = false; goal = null; },
+    fresh() { paused = ''; want = false; goal = null; kin = null; },
   };
 }

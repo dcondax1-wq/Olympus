@@ -26,6 +26,7 @@ class Loose(kit.Case):
         self.assertEqual(1, len([g for g in store.find("goal", limit=20, status="active")])); r = run("goal_change", to="8 clients by june"); self.assertEqual(8, r["goal"]["number"])
         self.assertIn("Let go", run("goal_drop")["say"]); self.assertEqual([], store.find("goal", limit=20, status="active"))
         r = run("goal_change", to="5"); self.assertFalse(r.get("ok")); self.assertEqual([], store.find("goal", limit=20, status="active"))
+        r = run("goal_change", to="5 clients"); self.assertIn("5 clients", r["say"]); self.assertEqual(1, len(store.find("goal", limit=20, status="active")))
 
 
 if __name__ == "__main__": unittest.main()

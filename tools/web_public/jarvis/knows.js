@@ -250,7 +250,7 @@ export function createKnows(o0) {
     switch (k) {
       case 'about': case 'who': {
         if (k === 'who' && OWN.test(q)) return null; p = find(q); if (p) return card(p, k === 'who' ? 'k_who' : 'k_about'); if (k === 'who' && !/^(?:tell me|what about)/i.test(t) && !/^(?:the|that|my) /i.test(q)) return null; if (PRO.test(q)) return null;
-        l = lines(q); return l.length ? listed('k_about', l.slice(0, 8)) : null;
+        l = lines(q); const rl = k === 'who' && new RegExp(`^my (${REL})$`, 'i').exec(q); return l.length ? listed('k_about', l.slice(0, 8)) : rl ? say('k_gap', `You never told me who your ${low(rl[1])} is. Say: my ${low(rl[1])} is, and the name.`, [], { links: [] }) : null;
       }
       case 'whoname': { p = find(q); if (!p) { l = lines(q).filter((x) => x.who); p = l[0] && find(l[0].who); } if (!p) return null; if (p.nameless) return say('k_gap', `You never told me the name of ${nameOf(p)}.`, [], { links: [] }); at(p.name, p.items.filter((x) => RANK(x) === 0)); const r = p.items.find((x) => RANK(x) === 0); return say('k_who', `${p.name}.`, r ? [bare(r)] : [], { who: p.name }); }
       case 'met': { const w = low(q).replace(/^(?:on|last) /, ''), T = today(), wd = WD.findIndex((d) => low(d) === w); l = R.all().filter((x) => x.on && /^I (?:met|talked|spoke|ran into|had|got off)/.test(x.text)); const a = w === 'today' ? T : w === 'yesterday' ? dayPlus(T, -1) : wd >= 0 ? PAST('last ' + w, nowMs()) : dayPlus(T, w === 'last week' ? -14 : -7), b = w === 'yesterday' || wd >= 0 ? a : T; l = l.filter((x) => x.on >= a && x.on <= b); return l.length ? listed('k_met', l) : null; }

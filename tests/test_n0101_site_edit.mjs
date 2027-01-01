@@ -1,0 +1,25 @@
+// Changing a built page by talking (jarvis/site60): the first line, the button, hours said loosely, a price by name, "show me", "undo". No browser, no net.
+//   node tests/test_n0101_site_edit.mjs
+import { createSite60 } from '../tools/web_public/jarvis/site60/index.js';
+import { LOOKS } from '../tools/web_public/jarvis/site60/looks.js';
+import { page } from '../tools/web_public/jarvis/site60/page.js';
+let bad = 0, n = 0; const ok = (name, x, more) => { n++; if (!x) { bad++; console.log('FAIL', name, more === undefined ? '' : JSON.stringify(more).slice(0, 300)); } };
+const box = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
+const t = { now: 1e12 }, opened = [], S = createSite60({ storage: box(), now: () => t.now, open: async (d, o) => { opened.push([d, o]); }, files: async () => 'data:,' }), d = () => S.current(), F = () => d().facts, say = async (x) => { t.now += 5000; return S.hear(x); };
+ok('nothing built yet: not his', (await say('make the button bigger')) === null && (await say('add their hours 7 to 3')) === null);
+await say('build a website for a bakery called Sweet Oak');
+ok('built', d().name === 'Sweet Oak' && d().trade === 'bakery', d());
+ok('bigger', /bigger/.test((await say('make the button bigger')).text) && d().big === 1); ok('only once', /biggest/.test((await say('make the button bigger')).text));
+for (const [said, line] of [['change the headline to Fresh bread daily', 'Fresh bread daily'], ['the headline should say baked at dawn', 'Baked at dawn'], ['make the tagline say warm by seven', 'Warm by seven'], ['put "Open early" as the slogan', 'Open early'], ['add a slogan that says we love crumbs', 'We love crumbs']]) { const r = await say(said); ok(said, r && F().line === line, [r && r.text, F()]); }
+ok('undo', /Back to how/.test((await say('undo that')).text) && F().line === 'Open early', F()); ok('undo only once', (await say('undo that')) === null);
+for (const [said, h] of [['add their hours 7 to 3', '7 AM to 3 PM'], ['set the hours to 7am to 3pm', '7 AM to 3 PM'], ['hours are mon to fri 8 to 5', 'Mon to Fri 8 AM to 5 PM'], ['change the hours to tuesday to saturday 10 to 6', 'Tuesday to Saturday 10 AM to 6 PM'], ["they're open 24 hours", '24 hours'], ['put their hours as every day 6-2', 'Every day 6 AM to 2 PM'], ['open 9 to 5', '9 AM to 5 PM']]) { const r = await say(said); ok(said, r && F().hours === h, [r && r.text, F().hours]); }
+ok('address', (await say('add their address 12 main street')) && F().address === '12 Main Street', F()); ok('town', (await say('set the town to portland')) && F().town === 'Portland', F());
+const first = (LOOKS.find((l) => l.id === 'bakery').svc[0] || [])[0]; await say(`${first.toLowerCase()} is 4 dollars`); ok('a price by its name', F().p0 === '$4', [first, F()]);
+ok('the button says', (await say('change the button to order now')) && F().go === 'Order now', F()); ok('a colour is still a colour', (await say('make the button blue')) && d().paint === 'blue' && F().go === 'Order now', d());
+ok('show me', /^Here is Sweet Oak/.test((await say('show me')).text)); t.now += 12e5; ok('show me, much later, is not about the page', (await S.hear('show me')) === null);
+for (const x of ['change the font', 'make the text bigger', 'change the picture']) ok(`says what it cannot: ${x}`, /^I cannot change the/.test(((await say(x)) || {}).text || ''));
+for (const x of ['remind me to call Sam at 7', 'what time is it', 'coffee is 4 dollars at the gas station today', 'I spent 30 on gas', 'set a timer for 5 minutes', 'open the calendar', 'make a list for groceries', 'my goal is 3 clients']) { const r = await say(x); ok(`not about the page: ${x}`, r === null, r && r.text); }
+const H = page(d(), { img: {}, fonts: {} }); ok('on the page', /class="sub line">Open early</.test(H) && /Order now/.test(H) && /min-height:68px/.test(H) && /7 AM|9 AM/.test(H) && /\$4/.test(H));
+for (const L of LOOKS) { const h = page({ id: 'x', name: 'Nia', trade: L.id, tone: 0, facts: { line: '<b>Hi</b> & "you"', go: '<i>Go</i>' } }, { img: {}, fonts: {} }); ok(`${L.id}: first line stands once, escaped`, h.split('class="sub line"').length === 2 && h.includes('&lt;b&gt;Hi&lt;/b&gt; &amp; &quot;you&quot;') && !h.includes('<b>Hi</b>') && !h.includes('<i>Go</i>'), L.id); ok(`${L.id}: untouched without it`, !page({ id: 'x', name: 'Nia', trade: L.id, tone: 0, facts: {} }, { img: {}, fonts: {} }).includes('sub line')); }
+for (const L of LOOKS) { const h = page({ id: 'x', name: 'Nia', trade: L.id, tone: 0, facts: {} }, { img: {}, fonts: {} }), k = [...h.matchAll(/data-b="(\w+)"/g)].map((m) => m[1]); ok(`${L.id}: every blank has its own number`, !k.some((x) => /undefined/.test(x)) && !/undefined|\[object/.test(h.replace(/<script>[\s\S]*<\/script>/, '')), k); const p = k.filter((x) => /^p\d/.test(x)); ok(`${L.id}: no price shares a blank`, new Set(p).size === p.length, p); }
+console.log(`${n - bad}/${n}`); process.exit(bad ? 1 : 0);

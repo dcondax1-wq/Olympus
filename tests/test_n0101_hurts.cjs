@@ -30,6 +30,9 @@ const TALKS = [
   [['every morning tell me the weather', /every day/i, /Which city/]],
   // an order is never a fact about somebody; a cup is a cup; a season has a day
   [['build a website for a bakery called Sweet Oak', /Sweet Oak/, /^Noted|is the website/], ['how many ounces in a cup', /8 ounces/], ['how many days until summer', /June 21/], ['marcus owns a tile shop called Blue Slate', /Blue Slate/]],
+  // a built page is changed by talking, and "her name" is hers
+  [['build a website for a bakery called Blue Crumb', /Blue Crumb has a page/], ['make the button bigger', /button is bigger/], ['change the headline to Fresh bread daily', /Fresh bread daily/], ['add their hours 7 to 3', /7 AM to 3 PM/], ['show me', /Here is Blue Crumb/], ['undo that', /./, /\bI cannot\b/]],
+  [['my sister got a new job', /new job/], ['whats her name', /never told me who your sister is/, /Jarvis/], ['my sister is Dana', /Dana is your sister/], ['whats her name', /Dana/, /Jarvis/], ['whats my sisters name', /Dana/]],
 ];
 (async () => {
   const s = http.createServer((q, r) => { const f = path.join(WEB, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', T[path.extname(f)] || 'application/octet-stream'); r.end(fs.readFileSync(f)); }); await new Promise((k) => s.listen(0, '127.0.0.1', k));
