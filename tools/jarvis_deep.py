@@ -14,6 +14,7 @@ connectors (`mcp`) on his own Claude plan, so JARVIS Deep answers big questions 
   4. writes OUT_DIR/page/: index.html, snapshot.json, know.json (the docs, masked), data/index.json (pages, files, ages), data/find.json
      (one search row per record), data/<file>.json; and OUT_DIR/publish.json = the exact files list + capabilities for the lead.
      The build STOPS if the owner's name, email, handle, an account id or a secret is anywhere in the output.
+  --computer writes the second page: JARVIS as an app on his Mac / PC (may use the computer, has no web search; see COMPUTER_PERMISSIONS).
 Publish: docs/JARVIS_DEEP.md (declare the capabilities first, then publish_files with publish.json's list). Nothing here touches the bot.
 """
 from __future__ import annotations
@@ -70,6 +71,28 @@ CAPABILITIES = {
         {"server": "Claude Code Remote", "tools": ["fire_trigger"]},
     ]},
 }
+# The same JARVIS as an app on his Mac / PC (--computer): it may use the computer (tools/jarvis_deep/hands/), and for that reason it cannot search
+# the web: "on a page that asks for full access ... the [webSearch] call fails" (the platform's own words, contract 0.2.114). So they are two pages,
+# and the permission list is written here and nowhere else: one list on the wrong page would switch his web search off on the phone too.
+COMPUTER_PERMISSIONS = ["full-access", "overlay", "shortcuts", "notifications", "menu-bar"]
+MANIFEST_RX = re.compile(r"""<script\b[^>]*\bid=["']claude-artifacts-manifest["'][^>]*>.*?</script>\s*""", re.S | re.I)
+
+
+def capabilities(computer=False):
+    """what the lead declares for the page; the computer's page trades web search for the computer"""
+    return {**CAPABILITIES, "sample": {"images": True}, "desktop": {}} if computer else CAPABILITIES
+
+
+def permissions(html, computer=False):
+    """the page with exactly the permission list it may have: none for the phone and the browser"""
+    html = MANIFEST_RX.sub("", html)
+    if computer:
+        tag = '<script type="application/json" id="claude-artifacts-manifest">' + json.dumps({"permissions": COMPUTER_PERMISSIONS}, separators=(",", ":")) + "</script>\n"
+        html, n = re.subn(r"(<head\b[^>]*>)", lambda m: m.group(1) + tag, html, count=1, flags=re.I)
+        assert n, "index.html has no <head>"
+    return html
+
+
 # files a page reads that are not its numbers: sample data, settings, keys to other services, raw bars, 3D geometry
 NOT_DATA = re.compile(r"(^|[/_-])(fixture|demo)|-demo|_fixture|status_feed|push_relay|(^|/)worlds_bars|kgraph|sites\.json$|/trainer/|personal|household|fixit_feed|odeon/trades\.json$|(^|/)samples?\.json$", re.I)
 FETCHERS = 8                               # dashboard files asked of the site at the same time
@@ -527,7 +550,7 @@ def main(argv=None):
     a = list(sys.argv[1:] if argv is None else argv)
     opt = lambda k, d: a[a.index(k) + 1] if k in a else d   # noqa: E731
     out = a[0] if a and not a[0].startswith("--") else "."
-    site, offline = opt("--site", SITE), "--offline" in a
+    site, offline, computer = opt("--site", SITE), "--offline" in a, "--computer" in a
     face, js, have = face_builder(), "", []
     if face is None:                                          # today's page: page.html + one bundle of deep.js
         tmp = tempfile.mkdtemp(prefix="jarvis-deep-")
@@ -541,7 +564,7 @@ def main(argv=None):
     from_repo = []
     index, docs, rows = dashboards(site, offline, snap["t"], from_repo)
     know, left_out = knowledge()
-    cfg = {"trigger": opt("--trigger", TRIGGER), "built": snap["t"], "site": site}
+    cfg = {"trigger": opt("--trigger", TRIGGER), "built": snap["t"], "site": site, **({"computer": True} if computer else {})}
     folder = os.path.join(out, "page")
     shutil.rmtree(folder, ignore_errors=True)
     os.makedirs(os.path.join(folder, "data"))
@@ -552,6 +575,7 @@ def main(argv=None):
     else:                                                     # index.html and its extra files (face3d.js)
         have = list(face.write(folder, cfg) or [])
         assert os.path.isfile(os.path.join(folder, "index.html")), "tools/jarvis_deep/face/build.py wrote no index.html"
+    w("index.html", permissions(open(os.path.join(folder, "index.html"), encoding="utf-8").read(), computer))
     w("snapshot.json", one(snap))
     w("know.json", lines_json(know))
     w("data/index.json", one(index))
@@ -566,7 +590,7 @@ def main(argv=None):
             os.remove(os.path.join(out, "publish.json"))
         return 1
     files = sorted(os.path.relpath(os.path.join(b, f), folder).replace(os.sep, "/") for b, _d, F in os.walk(folder) for f in F)
-    json.dump({"title": "JARVIS Deep", "icon": "Agent", "mode": "replace", "capabilities": CAPABILITIES,
+    json.dump({"title": "JARVIS for the computer" if computer else "JARVIS Deep", "icon": "Agent", "mode": "replace", "capabilities": capabilities(computer),
                "files": [{"as": f, "path": os.path.abspath(os.path.join(folder, f))} for f in files]}, open(os.path.join(out, "publish.json"), "w", encoding="utf-8"), indent=1)
     kb = lambda f: os.path.getsize(os.path.join(folder, f)) // 1024   # noqa: E731
     raw = snap["raw"] or {}
@@ -576,7 +600,7 @@ def main(argv=None):
     print(f"wrote {folder}: {len(files)} files, {sum(kb(f) for f in files)} KB (page {kb('index.html')} KB, modules {', '.join(have) or 'deep brain only'})\n"
           f"  {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(snap['t']))}, PC post {'yes' if raw.get('lite') else 'none'}, home {'yes' if raw.get('home') else 'none'}\n"
           f"  {len(index['dashboards'])} dashboards, {len(withf)} with data files; {len(docs)} data files{how}; {len(rows)} search rows\n"
-          f"  know.json: {len({k['d'] for k in know})} docs, {len(know)} sections, left out for privacy {len(left_out)}\n  privacy check: clean. Lead: publish with {out}/publish.json")
+          f"  know.json: {len({k['d'] for k in know})} docs, {len(know)} sections, left out for privacy {len(left_out)}\n  {'for his computer: hands, no web search' if computer else 'for phone and browser: web search, no hands'}\n  privacy check: clean. Lead: publish with {out}/publish.json")
     return 0
 
 

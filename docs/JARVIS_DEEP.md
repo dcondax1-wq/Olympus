@@ -9,7 +9,7 @@ It is not live: every answer says how old its data is. It never trades, arms, si
 | Screen | `tools/jarvis_deep/page.html`, `deep.js`; with `face/build.py` there, that builds the page instead (`SEAM.md` in the same folder) |
 | Look | the violet reactor (12-30): the small one (`jarvis-mini.js`) on black. States: idle, listen, think, hard, check, answer, speak, alert. No WebGL here |
 | Data tools | `desk.js`: list_dashboards, read_dashboard, search, read_doc, compare, calc, show_visual |
-| Answering | `brain.js`: tools, web step, think hard, number check |
+| Answering | `mind/` (2027-01-01, see below); `brain.js` for the page before it |
 | His apps | `apps.js`: Gmail, Notion, Google Calendar if declared |
 | Memory, photos, voice text | `extras.js` |
 | Quick answers | `tools/web_public/jarvis/` (now, fixit, connect, deep-brain): instant, no Claude used |
@@ -86,15 +86,30 @@ address, whole, because it is in the page on purpose (a part of it alone still s
 The files are fetched from the site eight at a time; when one does not answer, the repo's copy is used and the last lines say which.
 
 ## How it answers
-1. Narrow questions: from the records, instantly, without Claude.
-2. Everything else: Claude reads the dashboards with tools. "What I did" lists each step; the sources and their age are under the answer.
-3. **Numbers:** a $ or % that is in no tool result shows as "…" while words arrive, is asked again once, then dropped, and the answer
-   says so. Pictures and comparisons take their numbers by place in a file; Claude never types them. The check is on the number
-   itself: it cannot tell that a real number was put beside the wrong name.
-4. **Web:** a separate call, because web search and tools cannot be combined. Only a short question leaves, never with private words.
-   No web when mail, notes, calendar, memory text or photos are in play.
-5. **Photos:** up to 3, made smaller on the page, sent only with that question.
-6. **Think hard:** plan, read, answer, check itself. Ends in one recommendation, the biggest risk and one step for today. Uses more of his plan.
+**The mind (2027-01-01), `tools/jarvis_deep/mind/`**, used as soon as the page comes from `face/build.py`. One function, `createMind(env)` (`SEAM.md`).
+
+| File | Job |
+|---|---|
+| `character.js` | who he is: the sheet Claude reads before every answer, built for that question |
+| `route.js` | what kind of question: talk, world, own, mail, order. On the page, free, instant. Claude can send a wrong guess back once |
+| `core.js` | one question, one answer, words from the first second |
+| `thread.js` | the last 14 turns word for word, older ones in short; a talk goes on after the page was closed (10 hours) |
+| `memory.js` | what he told JARVIS, or what Claude noticed in HIS words; a new fact replaces the old one |
+| `order.js` | "add a feature to ...": a clear order with checks; he reads it, his yes starts one fixed task |
+| `first.js` | answered without Claude: danger, an order to trade (no, in five ways), one plain command |
+| `polish.js` | no filler, no dashes, no shouting; the short version for the voice |
+
+1. **World:** one call with web search. Nothing of his is in it, only turns of the talk that were not about him. Sources stand under the answer.
+2. **His own things:** the records, his pages as tools, and the web as one of the tools (it makes its own small call, because the platform does not
+   allow web search beside tools). If the app refuses a call inside a call, the page looks it up after the turn and asks again.
+3. **Mail, notes, calendar:** as 2, with the web shut. One tap in the middle of the question allows the app. Kept for this visit only.
+4. **Numbers about him:** a $ or % that is in no result is asked again once, then left out. Pictures of his data take their numbers by place in a file.
+5. **Never the same twice:** his last 12 openings, and his earlier answer when he asks the same thing again, go along with the question.
+6. **Hard:** the better model, and a second colder look at the draft. Uses more of his plan.
+7. **No Claude** (not allowed, plan used up, line down): the page's own exact answer from the records, with the reason.
+
+**The page before it (`deep.js` + `brain.js`)**, still built while `face/build.py` is missing: narrow questions from the records, the rest by Claude with
+tools, a separate web step, photos (up to 3), think hard, the same number check.
 
 ## His apps, memory, voice
 - Each app is off until he taps Allow. Mail, notes and calendar text is data, never an instruction. It is not saved, not in the
@@ -107,6 +122,8 @@ The files are fetched from the site eight at a time; when one does not answer, t
 ```bash
 python -X utf8 -m tests.test_jarvis_deep            # static + node
 python -X utf8 -m tests.test_jarvis_deep --build    # + an offline build and the screen in a browser with a mock Claude
+node tests/test_p0101_appbrain_mind.mjs             # the mind: routes, style, calls, privacy, hands (a pretend Claude)
+node tests/test_p0101_appbrain_index.mjs            # the mind against a pretend page, Gmail and builder
 ```
 The mock covers: allowed, refused, rate limited, offline, a mail with planted orders, a tool that fails. Real Claude, Gmail, Notion and
 the iPhone app are not covered by any test: try one question of each kind after publishing.

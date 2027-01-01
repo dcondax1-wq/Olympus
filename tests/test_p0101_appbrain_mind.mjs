@@ -24,6 +24,15 @@ should i learn python or javascript|talk world
 why is my dog licking his paws|world
 my back hurts what do i do|world
 why|talk
+should i turn trading back on|own
+what's the most useful dashboard i never look at|own
+how do i make an excel dashboard|world own
+i got rejected by a girl today|talk
+my dog died this morning|talk
+what did we talk about so far|talk
+sum up this talk|talk
+i was fired today can they just do that|world talk
+what did we test on vwap|own
 why do cats purr|world
 why is the sky dark at night|world
 no way he won again|world
@@ -87,6 +96,8 @@ ok('2. while words come: never filler, never a @@ line, only growing', shown.len
 ok('2. a broken picture is no picture', P.split('x\n@@show: {"kind":"bars"').show === null && P.picture({ kind: 'bars', title: 'x', items: [['a', 'b']] }) === null);
 ok('2. for the ear: no marks, a long one by its heart', !/[*|#`]/.test(P.sayable('### A\n- **b** 5%\n| x | y |')) && P.sayable('up 5%') === 'up 5 percent.' && P.spoken('One two three four five six seven eight nine ten. '.repeat(20)).length < 420);
 
+ok('2. a number with a point does not end the first sentence', P.opening('About $3.3 billion, going by Forbes. The rest is talk.') === 'About $3.3 billion, going by Forbes.', P.opening('About $3.3 billion, going by Forbes. The rest is talk.'));
+
 /* ---------------- 3. a pretend Claude */
 function claude(script, lim) {
   const calls = []; let i = 0;
@@ -103,7 +114,7 @@ const desk = createDesk({ index: { t: NOW / 1000 - 7200, files: { 'board/board.j
 const fakeDb = () => { const D = {}; return { D, doc: (p) => ({ get: async () => ({ exists: p in D, data: () => D[p] }), set: async (v) => { D[p] = JSON.parse(JSON.stringify(v)); }, delete: async () => { delete D[p]; } }), collection: (p) => ({ get: async () => ({ docs: Object.keys(D).filter((k) => k.startsWith(p + '/')).map((k) => ({ id: k.split('/').pop(), exists: true, data: () => D[k] })) }), add: async (v) => { const id = 'n' + Object.keys(D).length + Math.random().toString(36).slice(2, 6); D[p + '/' + id] = v; return { id }; }, doc: (id) => ({ delete: async () => { delete D[p + '/' + id]; } }) }) }; };
 async function mind(script, x) {
   x = x || {}; const s = claude(script, x.lim), thread = createThread({ now: () => NOW }), db = fakeDb(), known = createKnown({ db, uid: 'u1', now: () => NOW }); for (const t of x.knows || []) await known.add(t);
-  const core = createCore({ sample: s, desk, thread, memory: known, records: async () => 'Account ATLAS (funded): profit $429, drawdown room $546.', ready: async () => '', age: () => '2 hours ago', now: () => NOW, tz: 'America/New_York', hands: () => x.hands || null, confirm: x.confirm, nestMs: x.nestMs || 300 });
+  const core = createCore({ sample: s, desk, thread, memory: known, records: async () => 'Account ATLAS (funded): profit $429, drawdown room $546.', ready: async () => '', age: () => '2 hours ago', now: () => NOW, tz: 'America/New_York', hands: () => x.hands || null, confirm: x.confirm, nestMs: x.nestMs || 300, web: x.web });
   const words = [], steps = []; return { s, core, thread, known, words, steps, ask: (q, op) => core.ask(q, { onWords: (t) => words.push(t), onStep: (t) => steps.push(t.text), ...(op || {}) }) };
 }
 const SRC = [{ url: 'https://fed.test/a', title: 'Fed' }, { url: 'javascript:alert(1)', title: 'bad' }, { url: 'http://plain.test', title: 'old' }];
@@ -134,6 +145,8 @@ const W = m.s.calls.find((c) => c.op.webSearch); ok('5. his data and the web in 
 m = await mind((c, k) => (c.op.webSearch ? (c.op.signal && k < 4 ? new Promise((_, no) => c.op.signal.addEventListener('abort', () => no({ code: 'cancelled' }))) : { text: 'The Fed meets January 27.', sources: SRC }) : /WHAT THE WEB SAID/.test(c.all) ? { text: 'January 27, and you have $546 of room.' } : { tools: [['ask_web', { question: 'next Fed meeting date' }]], text: '@@look: next Fed meeting date' }), { nestMs: 60 }); r = await m.ask('what does the next fed meeting mean for my accounts');
 ok('5. the app makes the small call wait: given up after a while, done after the turn, he still gets one answer', r.text === 'January 27, and you have $546 of room.' && m.core.nested === false, [r.text, m.s.calls.length]);
 m = await mind([{ fail: 'web_search_unavailable' }, { text: 'Jensen Huang, as far as I know.' }]); r = await m.ask('who is the ceo of nvidia'); ok('5. no web here: he still answers', r.text === 'Jensen Huang, as far as I know.' && /cannot search right now/.test(m.s.calls[1].all));
+m = await mind([{ fail: 'some_new_code' }, { text: 'Jensen Huang.' }]); r = await m.ask('who is the ceo of nvidia'); ok('5. the web call breaks in a way nobody told us: he still answers', r.text === 'Jensen Huang.' && m.s.calls.length === 2, r.text);
+m = await mind([{ text: 'Jensen Huang, last I knew.' }], { web: false }); r = await m.ask('who is the ceo of nvidia'); ok('5. the page for the computer never asks for the web', m.s.calls.length === 1 && !m.s.calls[0].op.webSearch && !/@@look:/.test(m.s.calls[0].all), r.text);
 m = await mind([{ fail: 'rate_limited' }]); let code = ''; try { await m.ask('who is the ceo of nvidia'); } catch (e) { code = e.code; } ok('5. a limit is passed on at once, never tried again', code === 'rate_limited' && m.s.calls.length === 1);
 
 /* memory: used in the right place, never in a web call; a new fact only from his own words */
@@ -148,7 +161,14 @@ const { createHands } = await load('../jarvis/hands.js').catch(() => ({})); if (
   m = await mind([{ text: 'never' }], { hands: J }); r = await m.ask('open Spotify'); ok('7. one plain command: done at once, no call to Claude', did[0] === 'Spotify' && !m.s.calls.length && r.text === 'Spotify is open.', [r.text, did]);
   r = await m.ask('call Nova_7'); ok('7. a name with a number in it', did[1] === 'call Nova_7', did);
   m = await mind([{ tools: [['open_app', { app: 'Spotify' }]], text: 'Spotify is up. Put the phone down for an hour.' }], { hands: J }); r = await m.ask('open spotify for me and tell me how to focus'); ok('7. more than a command: Claude uses the job', did[2] === 'Spotify' && /focus|hour/.test(r.text), [did, r.text]);
-  let asked = ''; m = await mind([{ tools: [['call_person', { who: 'K1 TRX9' }]], text: 'I can ring them.' }], { hands: J, confirm: async (x) => { asked = x.text; return false; } }); r = await m.ask('should i ring someone tonight, who is worth it'); ok('7. a name HE never said is never called: he is asked, his no holds', /K1 TRX9/.test(asked) && !did.includes('call K1 TRX9') && /Left alone/.test(r.text), [asked, did, r.text]);
+  let asked = ''; m = await mind([{ tools: [['call_person', { who: 'K1 TRX9' }]], text: 'I can ring them.' }], { hands: J, confirm: async (x) => { asked = x.text; return false; } }); r = await m.ask('ring someone for me tonight, whoever is worth it'); ok('7. a name HE never said is never called: he is asked, his no holds', /K1 TRX9/.test(asked) && !did.includes('call K1 TRX9') && /Left alone/.test(r.text), [asked, did, r.text]);
+  const pic = [{ size: 9000 }], J2 = createHands(); let looked = 0; J2.add({ name: 'computer_look', does: 'Takes a picture of his screen and looks at it.', args: { question: 'optional: what he wants to know' }, hear: /\b(?:screenshot|(?:on|at) (?:my|the) screen)\b/i, run: async (a) => { looked++; return { text: 'I have your screen.', images: pic, then: a.question || 'What is on my screen?', private: true }; } });
+  J2.add({ name: 'computer_find', does: 'Finds files by name.', args: { name: 'words of the file name' }, hear: /\bfind\b.{0,40}\bfile/i, reads: true, run: async () => ({ text: '1. secret budget.xlsx (Documents)', private: true }) });
+  m = await mind((c) => (c.op.images ? { text: 'A spreadsheet. Row 4 adds up wrong.' } : { tools: [['computer_look', { question: 'what is wrong here' }]], text: 'looking' }), { hands: J2 }); r = await m.ask('look at my screen and tell me what is wrong here');
+  ok('7. his screen: the job takes the picture, Claude looks at it, one answer, nothing kept', looked === 1 && r.text === 'A spreadsheet. Row 4 adds up wrong.' && r.private === true && r.from === 'Your screen' && !m.words.join().includes('looking') && m.s.calls.every((c) => !c.op.webSearch) && m.s.calls.at(-1).op.images.length === 1 && !JSON.stringify(m.thread.dump()).includes('spreadsheet'), [r, m.words]);
+  m = await mind((c) => (c.op.images ? { text: 'A browser with nine tabs.' } : { text: 'never' }), { hands: J2 }); r = await m.ask('screenshot'); ok('7. one word is enough', r.text === 'A browser with nine tabs.' && m.s.calls.length === 1, [r.text, m.s.calls.length]);
+  m = await mind([{ tools: [['computer_find', { name: 'budget' }]], text: 'Found it.' }], { hands: J2 }); r = await m.ask('find the file budget and tell me if it is there'); ok('7. what a private job found is shown to him and never to Claude', /secret budget/.test(r.text) && !JSON.stringify(m.s.calls.map((c) => c.results)).includes('secret') && r.private, [r.text, m.s.calls.map((c) => c.results)]);
+  m = await mind([{ text: 'The S26.', sources: SRC }], { hands: J }); r = await m.ask('what is the best phone to call people with'); ok('7. a question with the word "call" in it is a question: web, no jobs', m.s.calls[0].op.webSearch === true && !m.s.calls[0].op.tools, Object.keys(m.s.calls[0].op));
 }
 
 /* long answers, pictures, hard thinking, a dropped line */

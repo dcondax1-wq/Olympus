@@ -221,7 +221,7 @@ def guard_planted(tmp):
 
         put(src, {"face/build.py": "import json, os\ndef write(folder, cfg):\n"
                   "    assert os.path.isdir(os.path.join(folder, 'data'))\n"
-                  "    open(os.path.join(folder, 'index.html'), 'w').write('<!DOCTYPE html><html>NEWFACE ' + json.dumps(cfg) + '</html>')\n"
+                  "    open(os.path.join(folder, 'index.html'), 'w').write('<!DOCTYPE html><html><head><script type=\"application/json\" id=\"claude-artifacts-manifest\">{\"permissions\":[\"full-access\"]}</script></head>NEWFACE ' + json.dumps(cfg) + '</html>')\n"
                   "    open(os.path.join(folder, 'face3d.js'), 'w').write('export const three = 1;')\n    return ['mind', 'hands']\n"})
         boom = lambda t: (_ for _ in ()).throw(AssertionError("the old bundle ran"))   # noqa: E731
         with patched(J, dashboards=lambda *a: small("fine"), **{**base, "bundle": boom}):
@@ -230,6 +230,16 @@ def guard_planted(tmp):
         html = open(os.path.join(out, "page", "index.html"), encoding="utf-8").read()
         check("g. main with face/build.py: its write(folder, cfg) makes the page, its extra file is in the publish list, its modules are named", rc == 0 and "NEWFACE" in html
               and f'"trigger": "{J.TRIGGER}"' in html and J.SITE in html and "face3d.js" in {f["as"] for f in pub["files"]} and "modules mind, hands" in said, said[-300:])
+        check("g. the page for phone and browser: web search declared, never a permission list for the computer, whatever the face wrote", "claude-artifacts-manifest" not in html
+              and "full-access" not in html and pub["capabilities"]["sample"].get("webSearch") is True and "desktop" not in pub["capabilities"] and '"computer"' not in html, html[:300])
+        with patched(J, dashboards=lambda *a: small("fine"), **{**base, "bundle": boom}):
+            rc, said = run_main(J, out, "--offline", "--computer")
+        pub2 = json.load(open(os.path.join(out, "publish.json"), encoding="utf-8"))
+        html2 = open(os.path.join(out, "page", "index.html"), encoding="utf-8").read()
+        check("g. --computer: the other page: one permission list, before every script, the desktop capability, and no web search", rc == 0 and html2.count("claude-artifacts-manifest") == 1
+              and html2.index("full-access") < html2.index("NEWFACE") and pub2["capabilities"].get("desktop") == {} and "webSearch" not in pub2["capabilities"]["sample"]
+              and '"computer": true' in html2 and pub2["title"] != pub["title"], said[:300])
+
         put(src, {"face/build.py": "def write(folder, cfg):\n    open(folder + '/index.html', 'w').write('x')\n    open(folder + '/face3d.js', 'w').write('// by " + name + "')\n"})
         with patched(J, dashboards=lambda *a: small("fine"), **{**base, "bundle": boom}):
             rc, said = run_main(J, out, "--offline")

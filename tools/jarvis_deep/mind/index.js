@@ -24,7 +24,7 @@ const SAY = {
 
 export async function createMind(env) {
   const now = () => Date.now(), ui = env.ui || {}, cfg = env.cfg || {}, use = (n) => Promise.resolve(env.use(n)).catch(() => null), panels = () => { try { if (ui.panels) ui.panels(); } catch (e) { /* the face's own trouble */ } };
-  let sample = null, mcp = null, db = null, uid = null, known = null, apps = null, SNAP = null, M = null, INDEX = null, FIND = null, KNOW = [], nowQ = null, desk = null, core = null, state = 'off', draft = null, kept = [], todo = [], NEWS = [], KAL = null, DEC = null, busy = null;
+  let sample = null, mcp = null, db = null, uid = null, known = null, apps = null, SNAP = null, M = null, INDEX = null, FIND = null, KNOW = [], nowQ = null, desk = null, core = null, state = 'off', draft = null, kept = [], todo = [], NEWS = [], KAL = null, DEC = null, BOARD = null, busy = null;
   const pick = picker(Math.floor(now() / 6e4)), R = () => globalThis.REN, et = (t) => { try { const e = R().et(t); return `${e.md} ${e.hm} ET`; } catch (e) { return ''; } };
   const doc = (id) => (db && uid ? db.doc(`data/users/${uid}/${id}`) : null), thread = createThread({ now, save: async (d) => { const x = doc('_thread'); if (x) await x.set(d); } });
   /* one write at a time per list */
@@ -36,7 +36,15 @@ export async function createMind(env) {
   const rows = async () => { if (!FIND) FIND = Promise.resolve(env.getJSON('data/find.json')).catch(() => null).then((j) => { if (!Array.isArray(j)) { FIND = null; return []; } return j; }); return FIND; };
   const ageH = () => (SNAP && SNAP.t ? (now() / 1000 - SNAP.t) / 3600 : null), age = () => { const h = ageH(); return h == null ? 'age unknown' : `taken ${et(SNAP.t)}, ${h < 1 ? 'under an hour ago' : h < 48 ? Math.round(h) + ' hours ago' : Math.round(h / 24) + ' days ago'}; not live`; };
   const path = (p) => String(p || '').replace(/^\.?\/+/, '').replace(/\?.*$/, '').replace(/^(\.\.\/)+/, '');
-  const records = async () => { await LATE(data, 9000); return M ? packet(M, R(), NAMES) : ''; };
+  /** the packet of the model, plus what it leaves out: is trading on, how old the balances are, the accounts beside the first two */
+  const records = async () => { await LATE(data, 9000); if (!M) return ''; if (BOARD == null) BOARD = await beside().catch(() => ''); return [packet(M, R(), NAMES), BOARD].filter(Boolean).join('\n'); };
+  async function beside() {
+    const r = R(), L = [], B = await file('board/board.json'), A = arr(B && B.accounts).filter((a) => a && a.name && typeof a.balance === 'number' && a.src_t && !a.plan_only), p = nowQ ? await nowQ.ask('is trading paused').catch(() => null) : null;
+    if (p && /paused until/.test(p.text || '')) L.push(`Trading now: ${p.text.replace(/\n/g, ' ')} (his own order; a line that says what a bot does on a day describes its rule, not today).`);
+    if (A.length) L.push(`The balances are from the PC's last report, ${et(Math.max(...A.map((a) => a.src_t)))}.`);
+    for (const a of A) { if (['zlarior', 'atlas'].includes(a.key) && arr(M.accounts).some((x) => x.id === (a.key === 'atlas' ? 'atlas' : 'lit'))) continue; L.push(`Account ${a.name} (${a.stage || 'eval'}${a.status && a.status !== 'live' ? ', ' + a.status : ''}): balance ${r.usd0(a.balance)}${typeof a.to_pass === 'number' ? `, ${r.usd0(a.to_pass)} to pass` : ''}${typeof a.room === 'number' ? `, drawdown room ${r.usd0(a.room)}` : ''}.`); }
+    return L.join('\n');
+  }
   /** the page's own exact answer, as material for Claude and as the answer when Claude is not there */
   async function ready(q) {
     await LATE(data, 9000); try { const r = nowQ ? await nowQ.ask(q) : null; if (r && r.text) return r.text; } catch (e) { /* next */ } try { const a = M ? answer(q, M, R(), NAMES) : null; if (a && a.text) return a.text; } catch (e) { /* none */ } return '';
@@ -51,9 +59,10 @@ export async function createMind(env) {
   })().catch(() => {});
 
   /* ------------------------------------------------------------------ Claude, his apps, his corner of the database: each may be missing */
+  const hands = globalThis.JHANDS ? Promise.resolve() : import('../../jarvis/hands.js').catch(() => null);          // the one list of jobs (BRAIN); the jobs themselves come from ../hands/
   const claude = use('sample').then(async (s) => {
-    if (!s) return; await LATE(data, 12000); sample = s; state = 'claude';
-    core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, records, ready, age, can, extra, hands: () => globalThis.JHANDS || null, confirm, now, nestMs: 70000 });
+    if (!s) return; await Promise.all([LATE(data, 12000), LATE(hands, 3000)]); sample = s; state = 'claude';
+    core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, records, ready, age, can, extra, hands: () => globalThis.JHANDS || null, confirm, now, nestMs: 70000, web: !cfg.computer });
     core.limits(); panels();
   });
   const people = Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
@@ -67,9 +76,9 @@ export async function createMind(env) {
   /* ------------------------------------------------------------------ what he can do here, truly, for "what can you do" */
   function can() {
     const J = globalThis.JHANDS, jobs = J ? arr(J.list()) : [], A = apps ? apps.list() : [];
-    return ['Answer anything about the world, with a web search when it can have changed; explain, write, translate, calculate, code, argue, plan.', 'Look at pictures he adds (up to 4).', `Read his ${desk ? desk.pages.length : ''} Olympus pages from a copy ${age()}, compare their numbers and draw them.`,
+    return [cfg.computer ? 'Answer anything about the world from what you know; explain, write, translate, calculate, code, argue, plan. No web search in this window: the platform shuts it where you may use his computer. His JARVIS on the phone or in the browser has it, and here you can open a search page on his screen.' : 'Answer anything about the world, with a web search when it can have changed; explain, write, translate, calculate, code, argue, plan.', 'Look at pictures he adds (up to 4).', `Read his ${desk ? desk.pages.length : ''} Olympus pages from a copy ${age()}, compare their numbers and draw them.`,
       A.length ? `Read ${A.map((a) => a.name).join(', ')} when he switched them on here (${A.filter((a) => a.on).map((a) => a.name).join(', ') || 'none is on yet'}); write a Gmail draft he sends himself.` : '', known && known.ok ? 'Remember what he tells you, for the next talks; he can see and delete all of it.' : '', 'Write an order for a new feature or a fix and, on his yes, send it to his builder.',
-      jobs.length ? `On this device: ${jobs.slice(0, 24).map((j) => j.name.replace(/_/g, ' ')).join(', ')}.` : 'NOT here: calling people, opening other apps, alarms, or anything on the phone itself. That works in the JARVIS app on his Mac or PC and on his Olympus site.', 'Never: trade, arm a bot, send, post, buy or pay.'].filter(Boolean);
+      jobs.length ? `On this device: ${jobs.slice(0, 24).map((j) => j.name.replace(/_/g, ' ')).join(', ')}.` : 'NOT here: calling people, opening other apps, alarms, or anything on the phone itself. That works in the JARVIS he installs on his Mac or PC and on his Olympus site.', 'Never: trade, arm a bot, send, post, buy or pay.'].filter(Boolean);
   }
   /* his list, as a tool and as a panel */
   const addTodo = (text, x) => { const t = { id: 't' + now().toString(36) + todo.length, text: cut(text, 200), due: (x && x.due) || '', pri: (x && x.pri) || 0, done: false }; todo.push(t); saveTodo(); panels(); return t; };
@@ -89,7 +98,7 @@ export async function createMind(env) {
   /* ------------------------------------------------------------------ memory he speaks about */
   async function remember(o) {
     if (!known || !known.ok) return 'I can only keep things when you open me in the Claude app, signed in. Here it is gone when you close the page.';
-    if (o.add) { const x = await known.add(o.add); return pick('mem', [`Kept: ${x.text}`, `I have it: ${x.text}`, `That stays with me: ${x.text}`]).replace(/([^.!?])$/, '$1.'); }
+    if (o.add) { const x = await known.add(o.add.replace(/^i(?=['’ ])/, 'I').replace(/^[a-z]/, (c) => c.toUpperCase())); return pick('mem', [`Kept: ${x.text}`, `I have it: ${x.text}`, `That stays with me: ${x.text}`]).replace(/([^.!?])$/, '$1.'); }
     if (o.show) return known.list().length ? known.list().slice(0, 40).map((x) => '- ' + x.text).join('\n') : 'Nothing yet. Tell me things as they come up; I keep what matters, and you can delete any of it.';
     if (o.all) { const y = await confirm({ title: 'Forget everything?', text: `${known.list().length} things you told me. They are gone for good.`, yes: 'Forget all', no: 'Keep them' }); if (y === false) return 'Nothing was deleted.'; await known.clear(); panels(); return 'All gone. We start fresh.'; }
     const F = known.match(o.drop); if (F.length === 1) { await known.remove(F[0].id); return `Forgotten: ${F[0].text}`; } return F.length ? `Which one?\n${F.slice(0, 6).map((x) => '- ' + x.text).join('\n')}` : 'I have nothing about that.';

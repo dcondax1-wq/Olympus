@@ -48,6 +48,7 @@ const OWN = `HIS OWN THINGS
 - Every $ or % about HIM must stand in a result, the records or his question. Sums and differences through calc.
 - Mention the age of a number only when it could have moved since and that matters to what he asked; then half a sentence, not a warning label.
 - Profit on an evaluation or a simulated account is not money until it is paid out. Say so only when he mixes them up.
+- You cannot see which pages he opens or what he does all day: never act as if you could.
 - Do not read him the dashboard back. Say what it means: what is closest, what is at risk, what is wasted, what you would do first.`;
 
 const WEB = `THE WEB
@@ -87,7 +88,7 @@ export function sheet(o) {
   if (o.pictures) P.push(`He attached ${o.pictures} picture${o.pictures > 1 ? 's' : ''} to his last message. Look properly: say what matters in it, read small print, and answer what he wants from it.`);
   const last = arr(o.opened).filter(Boolean).slice(-12);
   if (last.length) P.push('YOUR LAST OPENINGS. Do not begin like any of these, do not reuse their jokes, images or sentence shapes:\n' + last.map((x) => '- ' + x).join('\n'));
-  if (o.before) P.push(`HE ASKED THIS BEFORE (${o.before.ago}). You said: "${o.before.a}"\nIf nothing changed, do not say it again the same way: be shorter, or take the side he did not get last time. Do not point out that he asked before, unless it is funny.`);
+  if (o.before) P.push(`HE ASKED THIS BEFORE (${o.before.ago}). You said: "${o.before.a}"\nIf nothing changed, do not say it again the same way: the same fact in new words, and with it the part he did not get last time. Do not point out that he asked before, unless it is funny.`);
   return P.join('\n\n') + tail(o);
 }
 export const PARTS = { WHO, TALK, HARD, VOICE, OWN, WEB, MIX };
