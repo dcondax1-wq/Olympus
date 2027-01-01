@@ -21,7 +21,7 @@ const curl = (u) => new Promise((ok) => cp.execFile('curl', ['-sSL', '-m', '12',
 function get(u) {
   const k = have(u); if (k) return Promise.resolve(k); if (busy.has(u)) return busy.get(u);
   const h = new URL(u).host, wiki = /wiki(?:pedia|data|books|voyage|media)\.org$/.test(h), lane = wiki ? 'wiki' : h, before = line.get(lane) || Promise.resolve();
-  const p = before.then(async () => { for (let i = 0; i < 40; i++) { const r = await curl(u); fetched++; if (r && (r.status === 429 || r.status === 503)) { limited++; if (r.retry > 60 || !wiki && i > 1) return r; await sleep(Math.max(1000, Math.min(15, r.retry) * 1000) + 200); continue; } if (r) { mem.set(u, r); fs.writeFileSync(file(u), JSON.stringify({ u, status: r.status, type: r.type, b64: r.body.toString('base64') })); if (wiki) await sleep(350); } return r; } return null; }).finally(() => busy.delete(u));
+  const p = before.then(async () => { for (let i = 0; i < 40; i++) { const r = await curl(u); fetched++; if (r && (r.status === 429 || r.status === 503)) { limited++; if (r.retry > 120 || !wiki && i > 1) return r; await sleep(Math.max(1, r.retry) * 1000 + 300); continue; } if (r) { mem.set(u, r); fs.writeFileSync(file(u), JSON.stringify({ u, status: r.status, type: r.type, b64: r.body.toString('base64') })); if (wiki) await sleep(1500); } return r; } return null; }).finally(() => busy.delete(u));
   busy.set(u, p); line.set(lane, p.catch(() => 0)); return p;
 }
 /* ---- a pretend AI: says one plain sentence, in the shape of each provider */
@@ -70,7 +70,7 @@ function load() {
     const ask = async (say) => {
       const before = await look(), at = away.length, q = p.locator('#q'); let moved = '', opened = []; await q.fill(say, { timeout: 8000, force: true }); await q.press('Enter', { timeout: 8000 });
       let last = '', same = 0, s = null, spent = 0; const w0 = waited, t0 = Date.now();
-      while (spent < 16000 && Date.now() - t0 < 240000) {
+      while (spent < 16000 && Date.now() - t0 < 600000) {
         await p.waitForTimeout(200); if (waiting) { same = 0; continue; } spent += 200; if (!p.url().includes('/renaissance/more.html')) { moved = p.url().replace(/^.*?:\d+/, ''); break; }
         s = await look().catch(() => null); if (!s) continue; opened.push(...s.opened); const k = s.screen + '|' + s.full + '|' + s.panel + '|' + s.busy + '|' + s.n; same = k === last ? same + 1 : 0; last = k;
         const side = s.panel && s.panel !== before.panel, answered = s.n > before.n || s.full !== before.full || side; if (!s.busy && answered && same >= 3) break; if (!s.busy && !answered && same >= 40) break;
