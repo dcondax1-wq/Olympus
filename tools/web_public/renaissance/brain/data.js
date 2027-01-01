@@ -14,7 +14,7 @@ export async function load() {
   const N = d.n.length, E = Uint32Array.from(d.e), col = (k) => d.n.map((x) => x[k]), folder = col(1), date = col(3), o = { mine, why, areas: d.a, folders: d.g, N, title: col(0), folder, area: folder.map((f) => d.g[f][1]), links: col(2), date, line: col(4), path: col(5), E };
   // each note's links, once
   const at = new Uint32Array(N + 1); for (const x of E) at[x + 1]++; for (let i = 0; i < N; i++) at[i + 1] += at[i]; const fill = at.slice(), to = new Uint32Array(E.length), by = new Uint32Array(E.length); for (let k = 0; k < E.length; k += 2) { const a = E[k], b = E[k + 1]; to[fill[a]] = b; by[fill[a]++] = k / 2; to[fill[b]] = a; by[fill[b]++] = k / 2; }
-  o.near = (i) => Array.from(to.subarray(at[i], at[i + 1])); o.wires = (i) => Array.from(by.subarray(at[i], at[i + 1]));
+  o.near = (i) => Array.from(to.subarray(at[i], at[i + 1])); o.deg = (i) => at[i + 1] - at[i]; o.other = (i, k) => to[at[i] + k]; o.wires = (i) => Array.from(by.subarray(at[i], at[i + 1]));
   // its place in time; a note without a date, or about a day still to come, stands where the notes it links to stand
   const now = new Date(), today = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), T = [...Array(N).keys()].filter((i) => date[i] && date[i] <= today).sort((a, b) => (date[a] < date[b] ? -1 : date[a] > date[b] ? 1 : a - b)), when = new Float32Array(N).fill(-1); T.forEach((i, k) => { when[i] = k / Math.max(1, T.length - 1); }); for (let i = 0; i < N; i++) if (when[i] < 0) { const L = o.near(i).filter((j) => date[j] && date[j] <= today); when[i] = L.length ? L.reduce((s, j) => s + when[j], 0) / L.length : .5; } o.when = when; o.days = T.map((i) => date[i]); return o;
 }
