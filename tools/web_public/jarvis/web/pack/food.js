@@ -1,5 +1,6 @@
 export default [
-['how many calories are in an egg | calories in an egg | how much protein is in an egg | protein in an egg', 'About 70 calories and 6 grams of protein in a large egg.', 'Nearly half of that protein is in the yolk, along with almost all of the vitamins.'],
+['how much protein is in an egg | protein in an egg | how many grams of protein in an egg', 'About 6 grams in a large egg.', 'Nearly half of it is in the yolk, along with almost all of the vitamins.'],
+['how many calories are in an egg | calories in an egg', 'About 70 calories and 6 grams of protein in a large egg.', 'Nearly half of that protein is in the yolk, along with almost all of the vitamins.'],
 ['how many calories are in an egg white | calories in egg whites | how much protein is in an egg white | protein in egg whites', 'About 17 calories and close to 4 grams of protein.', 'Two tablespoons from a carton equal about one large egg white.'],
 ['how many calories are in a chicken breast | calories in chicken breast | how much protein is in a chicken breast | protein in chicken breast', 'About 165 calories and 31 grams of protein in 3 and a half ounces, cooked without skin.', 'A whole breast from the store is often twice that size.'],
 ['how many calories are in a chicken thigh | calories in chicken thighs | how much protein is in a chicken thigh | protein in chicken thighs', 'About 200 calories and 25 grams of protein in 3 and a half ounces, cooked without skin.', 'Leaving the skin on adds around 40 more.'],
