@@ -200,6 +200,7 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 | [JARVIS_BOOK_BRIEF](JARVIS_BOOK_BRIEF.md) | **ref** | the book of facts and the meaning finder |
 | [JARVIS_SENSES](JARVIS_SENSES.md) | **ref** | eyes and voice |
 | [JARVIS_DEEP](JARVIS_DEEP.md) | **ref** | JARVIS on Claude, in the Claude app |
+| [CALLS](CALLS.md) | **ref** | what each app allows for calls and messages, per device |
 | [JARVIS_ANYWHERE](JARVIS_ANYWHERE.md) | **ref** | the JARVIS button on every page: how it loads and why |
 | [JARVIS_OBSIDIAN](JARVIS_OBSIDIAN.md) | **ref** | notes in JARVIS |
 | [JARVIS_APPS](JARVIS_APPS.md) | **ref** | plug an outside dashboard in |

@@ -35,6 +35,8 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 SITE = os.path.join(ROOT, "tools", "web_public")
 SKIP = ("agency/",)
 RX = re.compile(r"(?<![a-z])(?:blitz|acctc(?![a-z])|acctrb\d*(?![a-z]))", re.I)
+# 2027-01-01: world knowledge (the brief of that day: any question in the world) knows the Blitz of 1940, blitz chess and a blitz in football. There the word counts only on a line that speaks of his bots or accounts
+WORLD, HIS = ("jarvis/web/pack/",), re.compile(r"(?<![a-z])(?:bots?|mffu|zlarior|atlas (?:bot|account|lane)|accounts?|evals?|payouts?|m?nq|trad(?:e|es|ing)|paper lane|acctc|acctrb\d*)(?![a-z])", re.I)
 
 # c. per file: how many times the CODE names the hidden bot (renders it when the data has it / hides it). Never raise a number.
 CODE_BASELINE = {
@@ -61,7 +63,7 @@ CODE_BASELINE = {
     "jarvis/apps.js": 1, "jarvis/assistant.js": 1, "jarvis/biz.js": 10, "jarvis/bots.js": 2, "jarvis/brain.js": 78,
     "jarvis/copilot-card.js": 1, "jarvis/copilot.js": 12, "jarvis/data.js": 45, "jarvis/index.html": 31, "jarvis/jdata.js": 1,
     "jarvis/jpeople.js": 2, "jarvis/kalshi-brain.js": 1, "jarvis/modes.js": 1, "jarvis/obsidian.js": 1, "jarvis/router.js": 1,
-    "jarvis/safety.js": 2, "jarvis/skills3.js": 4, "jarvis/speech-text.js": 2, "jarvis/tools.js": 4, "jarvis/tours.js": 1,
+    "jarvis/safety.js": 1, "jarvis/skills3.js": 4, "jarvis/speech-text.js": 2, "jarvis/tools.js": 4, "jarvis/tours.js": 1,
     "jarvis/zenith-mode.js": 23, "jarvis/zeus.js": 12, "journal/edgecore.js": 2, "live.js": 2, "liveview.css": 1,
     "liveview.js": 12, "liveviewchart.js": 5, "main.js": 20, "mindcore.js": 10,
     "mission.js": 3, "missioncore.js": 21, "moirai/moirai.js": 3, "moirai/moiraicore.js": 8, "moneynowcore.js": 8,
@@ -142,7 +144,7 @@ def scan_site() -> None:
             if RX.search(outside):
                 m = RX.search(outside)
                 vis.append(f"{rel}: ...{outside[max(0, m.start() - 50):m.end() + 20]!r}")
-        n = len(RX.findall(text))
+        n = len(RX.findall(text)) if not rel.startswith(WORLD) else sum(len(RX.findall(x)) for x in text.splitlines() if HIS.search(x))
         if n:
             code[rel] = n
     check("b. no page names BLITZ outside its scripts (chip, pillar, meta description, link, comment)", not vis, "; ".join(vis[:5]))

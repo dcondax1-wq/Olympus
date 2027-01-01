@@ -7,8 +7,10 @@
  *   drawHero(m, file, now), wireRidge() : the page. Drag along the ridge (or arrow keys): the big number becomes that minute. Text only.
  * From 700 px up (iPad, laptop, PC) there is no phone film to match: geoOf(w, h) gives a level camera over a field as wide as the hero, and the
  *   glass, the ridge and the light in the gaps are drawn for exactly that size (floor()), again after a resize. Look of the page: trading-wide.css.
- * Moves: the glass (a muted loop) and, while the market trades, the newest pin breathes. The ridge is uncovered once per app open. */
+ * Moves: the glass (a muted loop), the living light on top (trading-life.js: only light, never the line) and, while the market trades, the newest
+ *   pin breathes. The ridge is uncovered once per app open. */
 import { etParts } from './home8.js?v=9';
+import { mount } from './trading-life.js?v=1';
 import { barsOf, priceOf, wordsOf, marketOf, dayWord, clock } from './nqline.js?v=7';
 
 const PHONE = { p: [9.6, 135, -112], r: [0.99614396, 0, 0.08773378], u: [-0.06815698, 0.62967167, 0.77386576], f: [-0.05524348, -0.77686137, 0.62724363], focal: 804.8539, cx: 201, cy: 347 };   // hs_trading.py prints these
@@ -115,7 +117,7 @@ function* floor(grid, k) {
 const $ = (id) => document.getElementById(id);
 const say = (e, s) => { if (e && e.textContent !== s) e.textContent = s; };
 const fmt = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
-const S = { bars: [], grid: [], sig: '', pick: null, open: false, img: null, view: null, lit: null, dim: null, dot: null, X: [], enter: false, ready: false, busy: false, words: null };
+const S = { bars: [], grid: [], sig: '', pick: null, open: false, img: null, view: null, lit: null, dim: null, dot: null, X: [], enter: false, ready: false, busy: false, words: null, life: null };
 const HSK = () => window.HS || {};
 
 /* The picture is drawn ONCE per set of bars, on two canvases laid on the film's field (speed, 12-25: every layer every frame was 6 fps on a slow phone):
@@ -146,8 +148,10 @@ function build() {
     const L = { G: WIDE ? yield* floor(grid, k) : yield* gaps(grid, img, k), R, b1, b2 }; yield;
     if (S.enter) cut(S.lit, 0); fit(S.lit, k); yield; yield* mixed(S.lit, L, 1, end); yield;
     fit(S.dim, k); yield* mixed(S.dim, L, 0.32, null);      // past the finger: the same picture, stepped back
-  })(), () => { S.ready = true; S.X = grid.map((g) => at(g, g.z)); ends(); if (S.enter) { S.enter = false; free(uncover); } else rest(); });
+  })(), () => { S.ready = true; S.X = grid.map((g) => at(g, g.z)); ends(); if (S.enter) { S.enter = false; free(uncover); } else { rest(); alive(); } });
 }
+/** the picture stands: the light on it starts to live */
+function alive() { if (S.life) S.life.field({ at: project, ground, grid: S.grid, cols: COLS, w: IW, h: IH, glass: GLASS, top: RIDGE, half: HALF, k: K(), wide: WIDE, img: !WIDE && S.img && S.img.width ? S.img : null }); }
 /** wide: the time labels stand under the ridge's own two ends */
 function ends() { const a = document.querySelector('.tr-ax'); if (!a) return; a.style.left = WIDE ? `${Math.round(S.X[0][0] - 8)}px` : ''; a.style.right = WIDE ? `${Math.round(IW - S.X[COLS - 1][0] - 8)}px` : ''; }
 function fit(cv, k) { const w = Math.round(IW * k), h = Math.round(IH * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
@@ -161,7 +165,7 @@ function free(fn) {
 function uncover() {
   const SOFT = WIDE ? Math.round(IW * 0.16) : 90, W = S.lit.width, H = S.lit.height, k = W / IW, sw = Math.round(SOFT * k), e = canvas(sw, H), c = e.getContext('2d'), me = run, t0 = performance.now(), fade = c.createLinearGradient(0, 0, sw, 0);
   fade.addColorStop(0, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)'); e.className = 'tr-edge'; if (WIDE) e.style.width = `${SOFT / IW * 100}%`; e.setAttribute('aria-hidden', 'true'); S.lit.parentNode.after(e); S.busy = true;
-  const end = () => { e.remove(); S.busy = false; rest(); };
+  const end = () => { e.remove(); S.busy = false; rest(); if (me === run) alive(); };
   const step = (now) => {
     if (me !== run) { end(); return; }
     let p = Math.min(1, Math.max(0, (now - t0) / 1300)); p = p * p * (3 - 2 * p); if (p >= 1) { end(); return; }
@@ -176,6 +180,7 @@ function uncover() {
 function light(q, mode) { const d = S.dot; if (!d) return; d.dataset.mode = q ? mode : ''; if (q) d.style.transform = `translate(${(q[0] / IW * 100).toFixed(3)}%, ${(q[1] / IH * 100).toFixed(3)}%)`; }
 function rest() {
   if (!S.ready || S.busy) return;
+  if (S.life) S.life.quiet(S.pick != null);
   const P = S.pick == null ? null : S.grid.findIndex((g) => S.pick <= g.b), i = P == null ? COLS - 1 : P < 0 ? COLS - 1 : P, q = S.X[i];
   if (P == null) { cut(S.lit, 100); cut(S.dim, 100); light(S.open ? q : null, 'live'); return; }
   const x = Math.min(100, Math.max(0, (q[0] + 2) / IW * 100)); cut(S.lit, x); cut(S.dim, x); light(q, 'read');
@@ -209,6 +214,7 @@ export function wireRidge() {
   film(); const cal = document.querySelector('.tr-calfold'); if (cal && WIDE) cal.open = true;
   S.dim = canvas(1, 1); S.lit = canvas(1, 1); S.dot = document.createElement('i'); S.dim.className = 'tr-dim'; S.lit.className = 'tr-lit'; S.dot.className = 'tr-dot'; S.dot.appendChild(document.createElement('i'));
   for (const e of [S.dim, S.lit, S.dot]) { let o = e; if (e !== S.dot) { o = document.createElement('div'); o.className = 'tr-win'; o.appendChild(e); cut(e, 100); } o.setAttribute('aria-hidden', 'true'); el.appendChild(o); }
+  S.life = mount(el);
   const src = 'assets/hs-trading-gaps.webp', ok = (b) => { S.img = b; build(); }, plain = () => { const im = new Image(); im.decoding = 'async'; im.onload = im.onerror = () => ok(im); im.src = src; };
   const load = () => { if (S.img || WIDE) return; if (window.createImageBitmap) fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => createImageBitmap(b)).then(ok).catch(plain); else plain(); };      // decoded off the main thread
   load(); let again = 0;

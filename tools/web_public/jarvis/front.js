@@ -36,8 +36,11 @@ const LEANS = /^(?:and\b|what about|how about|same|again|make it|change it|cance
 const SETTING = /^(?:keep (?:all )?(?:my|what you|everything|it|that|this)\b.*\b(?:here|private)|(?:always )?(?:let|allow) (?:the |your |my )?(?:ai|brain|smart brain|ai brain)\b|always send\b|(?:stop|dont|don't|do not|never) send(?:ing)?\b.*|use what you know\b|what (?:may|can|does) (?:the |your |my )?(?:ai|brain|ai brain) (?:read|see|know|hear)\b|(?:ask|use|turn (?:on|off)|switch (?:on|off)|remove|delete|download|install|is|stop) (?:the |your )?(?:offline|local|on-?device|built-?in) (?:brain|ai|model)\b|(?:ask|use|turn (?:on|off)|switch (?:on|off)|remove|delete|download|install|is) (?:the |your )?(?:brain|ai|model) (?:on|from|for) (?:this|the|my) )/i;
 /** "between us: ..." = answered on this device or not at all, key or no key */
 export const BETWEEN = /^\W*(?:(?:hey|ok|okay|jarvis|so|and)\b[, ]*)*(?:(?:just |strictly )?between (?:us|you and me|me and you)|(?:this is )?(?:private|confidential|off the record)|(?:answer (?:this |me )?)(?:privately|offline|on this (?:device|phone|computer|mac)))\s*(?:[,:.-]|\bonly\b)/i;
+/** who may read his words: loose.js keeps that choice. Never the mind's: with a key, 'keep my words here' went to the AI and was not obeyed */
+const CHOICE = /^(?:keep (?:all )?my (?:own |private )?words (?:here|private|on (?:this|my) phone)|(?:stop|don'?t|never) send(?:ing)? my (?:own |private )?words(?: to the ai)?|(?:always )?(?:let|allow) (?:the |your )?(?:ai|ai brain|smart brain) (?:to )?(?:read|see|have|use) (?:everything|all|what|my)\b.{0,24}|don'?t ask(?: me)? (?:again|every time))(?:[, ]+(?:please|sir|jarvis))*\W*$/i;
+
 export function place(t0, c0) {
-  const c = c0 || {}, raw = plain(t0), t = bare(t0); if (!t || c.refuses) return 'device';
+  const c = c0 || {}, raw = plain(t0), t = bare(t0); if (!t || c.refuses || CHOICE.test(t)) return 'device';
   if (c.waiting && (SHORT_YES.test(raw) || SHORT_YES.test(t))) return 'device'; if (/^(?:send it|always send (?:it|them|that))\b/i.test(t) && c.waiting !== false) return 'device'; if (c.onhand || CLOCK.test(t) || SUM.test(t) || SKY.test(t)) return 'device';
   if (/^(?:stop|be quiet|shut up|enough|thats enough|that's enough|quiet|hush)(?: (?:it|talking|that|now|please))*\W*$/i.test(t)) return 'device';
   if (SETTING.test(t) || BETWEEN.test(raw)) return 'device';
@@ -80,6 +83,7 @@ export function createFront(o) {
   /** a model on this device: nothing leaves, so what is private may be asked too */
   async function near(t, op) {
     const L = o.local ? o.local() : null; if (!L || typeof L.ask !== 'function' || (L.state && !/^(?:ready|on|available)$/.test(typeof L.state === 'string' ? L.state : L.state.state || ''))) return null;
+    if (typeof L.rescue === 'function') return L.rescue(t, op).catch(() => null);          // it says itself what it may not take (errands, his numbers, news), reads what he told, and marks a private answer
     try { const B = J.talkFor ? J.talkFor(t) : [], r = await Promise.race([L.ask([...B, { role: 'user', content: t }], { onWords: op && op.onWords, signal: op && op.signal }), new Promise((ok) => setTimeout(ok, 45000, null))]), text = String((r && (r.text || r)) || '').trim(); return text && typeof (r.text || r) === 'string' ? { text, say: text.slice(0, 480), md: r.md, intent: 'local', src: 'local', from: 'This device', brain: 'This device', links: [], smart: true, private: false } : null; } catch (_) { return null; }
   }
   /** no mind, no ear: a tool of a team that only looks something up and needs nothing more from him than this sentence ("what changed on my dashboards") */

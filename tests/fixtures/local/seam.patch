@@ -1,0 +1,24 @@
+diff --git a/tools/web_public/jarvis/front.js b/tools/web_public/jarvis/front.js
+index 58bc51e0c..89cfef168 100644
+--- a/tools/web_public/jarvis/front.js
++++ b/tools/web_public/jarvis/front.js
+@@ -62,6 +62,7 @@ export function createFront(o) {
+   /** a model on this device: nothing leaves, so what is private may be asked too */
+   async function near(t, op) {
+     const L = o.local ? o.local() : null; if (!L || typeof L.ask !== 'function' || (L.state && !/^(?:ready|on|available)$/.test(typeof L.state === 'string' ? L.state : L.state.state || ''))) return null;
++    if (typeof L.rescue === 'function') return L.rescue(t, op).catch(() => null);          // it says itself what it may not take (errands, his numbers, news), reads what he told, and marks a private answer
+     try { const B = J.talkFor ? J.talkFor(t) : [], r = await Promise.race([L.ask([...B, { role: 'user', content: t }], { onWords: op && op.onWords, signal: op && op.signal }), new Promise((ok) => setTimeout(ok, 45000, null))]), text = String((r && (r.text || r)) || '').trim(); return text && typeof (r.text || r) === 'string' ? { text, say: text.slice(0, 480), md: r.md, intent: 'local', src: 'local', from: 'This device', brain: 'This device', links: [], smart: true, private: false } : null; } catch (_) { return null; }
+   }
+   /** nobody had it. why = the AI's own trouble in plain words ('' = there is no key here) */
+diff --git a/tools/web_public/renaissance/os/jarvis-plus.js b/tools/web_public/renaissance/os/jarvis-plus.js
+index 34a5cb94d..5296f6639 100644
+--- a/tools/web_public/renaissance/os/jarvis-plus.js
++++ b/tools/web_public/renaissance/os/jarvis-plus.js
+@@ -191,6 +191,7 @@ export function mount(room, OS) {
+   const keyUp = import('../../jarvis/key-setup.js').then((m) => m.createKeySetup({ J })).catch(() => null); J.setupKey = (o) => keyUp.then((K) => !!(K && K.open(o)));          // "set up smart mode": open the page, paste, it tests itself and says hello
+   keyUp.then((K) => K && K.borrow()).then((b) => { if (b && window.JPAGE && window.JPAGE.card) window.JPAGE.card('Your AI key', b.text, 'Your videos page', [], true); }).catch(() => {});
+   J.ask = async (t, op) => {
++    await teams; const Z = op && (op.exact || (op.images && op.images.length)) ? null : window.JLOCAL; if (Z && Z.mine && Z.mine(t)) return ears(t, op);          // "between us: ..." and his words about the brain on this device: before the key window, before any AI outside
+     const K = op && op.exact ? null : await keyUp; if (K) { const d = await K.drop(t); if (d) return d; if (K.wants(t)) { K.open({ text: t }); const s = 'Three steps, sir: open the page, copy the key, paste it. I do the rest.'; return { text: s, say: s, intent: 'key_setup', src: 'rules', links: [], private: true }; } }
+     const F = op && (op.exact || (op.images && op.images.length)) ? null : await front; if (!F || !/\S/.test(String(t || ''))) return ears(t, op);
+     const H = window.JHANDS, p = H && H.pending; if (p && /^\W*(?:yes|yep|yeah|yup|sure|ok|okay|do it|go ahead|no|nope|nah|cancel|never ?mind|stop)\b[\w ,.]{0,20}$/i.test(t)) { const r = await (/^\W*(?:no|nope|nah|cancel|never ?mind|stop)\b/i.test(t) ? H.no() : H.yes()); if (J.agent && J.agent.drop) J.agent.drop(); if (r) return { links: [], from: '', intent: 'hands_done', src: 'hands', private: false, ...r, say: r.say || r.text, pending: r.pending ? { summary: r.text } : undefined }; }

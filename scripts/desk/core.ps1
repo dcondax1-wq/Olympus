@@ -9,7 +9,7 @@ param([switch]$Remove, [switch]$NoBrowser)
 $Ref = $env:OLY_REF; if (-not $Ref) { $Ref = 'pc' }
 $Raw = 'https://raw.githubusercontent.com/dcondax1-wq/Olympus/' + $Ref; $Url = 'http://127.0.0.1:4870'; $UvV = '0.11.32'
 $Base = Join-Path $env:USERPROFILE '.olympus'; $Bin = Join-Path $Base 'bin'; $Py = Join-Path $Base 'py\Scripts\python.exe'; $Keep = Join-Path $Base 'app\core\mac\keep.py'
-$Lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'Olympus core.lnk'
+$Lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'Olympus core.lnk'; $Now = @{ stopped = $false }
 function Say([string]$T, [string]$C = 'Gray') { Write-Host ('  ' + $T) -ForegroundColor $C }
 function Stop-Core {        # only our own Python, known by its folder; first the keeper, so that it starts nothing again
     foreach ($part in @('keep\.py', '-m core')) { Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($Base) -and $_.CommandLine -match $part } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } }
@@ -17,6 +17,18 @@ function Stop-Core {        # only our own Python, known by its folder; first th
 }
 function Test-Core { try { $r = [Net.HttpWebRequest]::Create($Url + '/api/status'); $r.Proxy = $null; $r.Timeout = 3000; $r.GetResponse().Close(); return $true } catch { return $false } }
 
+function Start-Core([int]$Seconds = 40) {       # the keeper, without a window; true when Olympus answers
+    $w = Join-Path $Base 'py\Scripts\pythonw.exe'; if (-not (Test-Path -LiteralPath $w) -or -not (Test-Path -LiteralPath $Keep)) { return $false }
+    Start-Process -FilePath $w -ArgumentList ('"' + $Keep + '"') -WorkingDirectory $Base
+    for ($n = 0; $n -lt $Seconds; $n++) { if (Test-Core) { return $true }; Start-Sleep -Seconds 1 }; return (Test-Core)
+}
+function Restore-Core {     # an update that failed after Olympus was stopped never leaves him without it: the copy he has starts again, and if that one does not answer, the one before it
+    if (-not $Now.stopped -or (Test-Core)) { return }
+    Stop-Core; if (Start-Core) { Say 'The Olympus you had is on again.'; return }
+    $b = Join-Path $Base 'app.old\core\mac\fetch.py'; if (-not (Test-Path -LiteralPath $b)) { return }
+    Stop-Core; $t = Join-Path $env:TEMP 'olympus-back.py'; Copy-Item -LiteralPath $b -Destination $t -Force; $got = (& $Py $t --back $Base 2>&1 | Out-String).Trim(); $bad = $LASTEXITCODE; Remove-Item -LiteralPath $t -Force
+    if (-not $bad -and (Start-Core)) { Say ('The Olympus from before is on again. ' + $got) }
+}
 function Find-Bot {         # the same places as scripts/big_clean.ps1; the folder is only read
     $c = @(); $desks = @((Join-Path $env:USERPROFILE 'Desktop'), (Join-Path $env:USERPROFILE 'OneDrive\Desktop')); $sh = New-Object -ComObject WScript.Shell
     foreach ($l in @(Get-ChildItem -LiteralPath $desks -Filter '*.lnk' -ErrorAction SilentlyContinue)) { try { $s = $sh.CreateShortcut($l.FullName); foreach ($p in @($s.WorkingDirectory, (Split-Path -Parent $s.TargetPath))) { for ($i = 0; $p -and $i -lt 3; $i++) { $c += $p; $p = Split-Path -Parent $p } } } catch { } }
@@ -57,14 +69,13 @@ function Install-Olympus {
 
     Say '2 of 3  Olympus'
     $f = Join-Path $env:TEMP 'olympus-fetch.py'; try { Invoke-WebRequest -UseBasicParsing -Uri ($Raw + '/core/mac/fetch.py') -OutFile $f -ErrorAction Stop } catch { throw 'Olympus did not download. Is the PC online?' }
-    Stop-Core
+    Stop-Core; $Now.stopped = $true
     $got = (& $Py $f $Base $Ref 2>&1 | Out-String).Trim(); if ($LASTEXITCODE) { throw $got }; Say ('done: ' + $got); Remove-Item -LiteralPath $f -Force
 
     Say '3 of 3  Starts by itself'
     if (Test-Core) { throw ('Something else already answers at ' + $Url + '. Close the window where Olympus runs, then run the same line again.') }
     $w = Join-Path $Base 'py\Scripts\pythonw.exe'; $s = (New-Object -ComObject WScript.Shell).CreateShortcut($Lnk); $s.TargetPath = $w; $s.Arguments = '"' + $Keep + '"'; $s.WorkingDirectory = $Base; $s.Description = 'Olympus core'; $s.Save()
-    Start-Process -FilePath $w -ArgumentList ('"' + $Keep + '"') -WorkingDirectory $Base
-    $n = 0; while (-not (Test-Core)) { $n++; if ($n -gt 40) { throw ('Olympus did not start. Its last words: ' + ((Get-Content -LiteralPath (Join-Path $Base 'core.log') -Tail 3 -ErrorAction SilentlyContinue) -join ' ')) }; Start-Sleep -Seconds 1 }
+    if (-not (Start-Core)) { throw ('Olympus did not start. Its last words: ' + ((Get-Content -LiteralPath (Join-Path $Base 'core.log') -Tail 3 -ErrorAction SilentlyContinue) -join ' ')) }
 
     Copy-StopLists
     Push-Location (Join-Path $Base 'app'); & $Py -m core.mac.check; $fine = -not $LASTEXITCODE; Pop-Location
@@ -75,5 +86,5 @@ function Install-Olympus {
     if (-not $fine) { throw 'Olympus is on, but not all of it works: see DOES NOT WORK above.' }
 }
 $Was = Get-Location
-try { Install-Olympus } catch { Write-Host ''; Say ('STOPPED: ' + $_.Exception.Message) 'Yellow'; Say 'Your records are untouched. Send Claude a photo of this window.' }
+try { Install-Olympus } catch { Write-Host ''; Say ('STOPPED: ' + $_.Exception.Message) 'Yellow'; Restore-Core; Say 'Your records are untouched. Send Claude a photo of this window.' }
 Set-Location -LiteralPath $Was.Path

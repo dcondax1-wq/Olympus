@@ -66,3 +66,10 @@
 }
 @media (min-width: 700px) and (hover: hover) { .dw-col > :is(.wc-panel, .dw-slot):hover::after { opacity: 1; } }
 @media (min-width: 700px) and (prefers-reduced-motion: reduce) { .dw-col > *::after { transition: none; } }
+/* the cards catch the light of the horizon: a short bright line wanders along the top edge of each, at its own pace (wcdawn.css has the keyframes) */
+@media (min-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .dw-col > .wc-panel::before { content: ""; position: absolute; left: 24px; top: 0; width: calc((100% - 48px) * .3); height: 1px; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, rgba(190, 212, 255, .95), transparent); animation: dw-line 13s ease-in-out 1s infinite; }
+  html[data-scheme="light"] .dw-col > .wc-panel::before { background: linear-gradient(90deg, transparent, rgba(42, 85, 201, .75), transparent); }
+  .dw-col:nth-child(2) > .wc-panel::before { animation-duration: 16s; animation-delay: 3.5s; } .dw-col:nth-child(3) > .wc-panel::before { animation-duration: 19s; animation-delay: 6s; }
+  html.oly-intro-on .dw-col > .wc-panel::before { animation-play-state: paused; }
+}
