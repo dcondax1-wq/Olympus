@@ -3,7 +3,7 @@
 //   block  { t: 'p', c } · { t: 'h', l, c } · { t: 'ul' | 'ol', start, items: [{ c: [block], tick }] } · { t: 'table', al, head, rows } · { t: 'code', lang, text, open } · { t: 'quote', c } · { t: 'math', tex, open } · { t: 'hr' }
 //   inline string · { t: 'b' | 'i' | 's' | 'a', c, href } · { t: 'code' | 'math', x } · { t: 'cite', n } · { t: 'br' } · { t: 'img', src, alt }
 //   shaped(md) -> does it carry any shape at all      plainOf(md) -> the same words without the marks (the log, the voice)
-//   okLink(href), okPic(src) -> the address, or '' : a link opens nothing that runs; a picture comes only from our own site, the answer itself, or Wikimedia (an address can carry his words away)
+//   copyOf(md) -> what Copy takes along      okLink(href), okPic(src) -> the address, or '' : a link opens nothing that runs; a picture comes only from our own site, the answer itself, or Wikimedia (an address can carry his words away)
 // Money is never maths: "$5 and $10" stays money, "$x^2$" is maths.      Test: tests/test_p0101_screen_parse.mjs
 const SELF = (() => { try { return new URL('../../', import.meta.url).origin; } catch (_) { return ''; } })();
 export function okLink(h) { try { const s = String(h || '').trim(); if (/^(?:mailto|tel|sms):[^\s<>]+$/i.test(s)) return s; const u = new URL(s); return u.protocol === 'https:' && !u.username ? u.href : ''; } catch (_) { return ''; } }
@@ -92,7 +92,7 @@ function blocks(L, open, deep) {
       add({ t: 'table', al, head: fit(head), rows: rows.map(fit), raw: rows, hraw: head, open: last(i) }, from, i); continue;
     }
     if (open && i === n - 1 && /^\s*\|/.test(line)) break; if (open && i >= n - 2 && /^\s*\|.*\|\s*$/.test(line) && /^[\s|:-]*$/.test(L[i + 1] || '')) break;          // the head of a table before its line of dashes
-    if (QUOTE.test(line)) { const from = i, B = []; while (i < n && L[i].trim() && (QUOTE.test(L[i]) || !starts(L, i))) { B.push(QUOTE.test(L[i]) ? QUOTE.exec(L[i])[1] : L[i]); i++; } const y = /^\s*\[!(\w+)\]\s*/.exec(B[0]), k = y ? y[1].toLowerCase() : ''; if (y) B[0] = B[0].slice(y[0].length); const c = deep > 4 ? [] : blocks(B, last(i), deep + 1); add({ t: 'quote', c, k }, from, i); continue; }
+    if (QUOTE.test(line)) { const from = i, B = []; while (i < n && L[i].trim() && (QUOTE.test(L[i]) || !starts(L, i))) { B.push(QUOTE.test(L[i]) ? QUOTE.exec(L[i])[1] : L[i]); i++; } const y = /^\s*\[!(\w+)\]\s*/.exec(B[0]), k = y ? y[1].toLowerCase() : ''; if (y) { B[0] = B[0].slice(y[0].length).trim(); if (B[0] && B[1] && B[1].trim() && !/[*`]/.test(B[0])) B[0] = `**${B[0]}**  `; } const c = deep > 4 ? [] : blocks(B, last(i), deep + 1); add({ t: 'quote', c, k }, from, i); continue; }
     if ((m = ITEM.exec(line))) {
       const from = i, pad = m[1].length, num = /\d/.test(m[2]), items = [], start = num ? parseInt(m[2], 10) : 0; let loose = false;
       while (i < n) {
@@ -120,4 +120,7 @@ export function shaped(md) {
 const flat = (c) => c.map((x) => (typeof x === 'string' ? x : x.t === 'br' ? '\n' : x.t === 'cite' || x.t === 'img' ? '' : x.c ? flat(x.c) : x.x || '')).join('');
 const said = (B) => B.map((b) => (b.t === 'p' || b.t === 'h' ? flat(b.c) : b.t === 'ul' || b.t === 'ol' ? b.items.map((x, i) => `${b.t === 'ol' ? `${b.start + i}. ` : '\u2022 '}${said(x.c)}`).join('\n') : b.t === 'table' ? [b.head].concat(b.rows).map((r) => r.map(flat).join(', ')).join('\n') : b.t === 'quote' ? said(b.c) : b.t === 'code' ? b.text : b.t === 'math' ? b.tex : '')).filter(Boolean).join('\n\n');
 export const plainOf = (md) => said(parse(md)).replace(/[ \u00a0]{2,}/g, ' ').trim();
+/** what Copy takes along: dashes and numbers for lists, a table with tabs (it lands in cells of a sheet), the code exactly as it is */
+const line = (c) => flat(c).replace(/[ \u00a0]{2,}/g, ' ').replace(/ +([.,;:!?])/g, '$1').trim(), took = (B, tight) => B.map((b) => (b.t === 'p' || b.t === 'h' ? line(b.c) : b.t === 'ul' || b.t === 'ol' ? b.items.map((x, i) => `${b.t === 'ol' ? `${b.start + i}. ` : '- '}${took(x.c, true).replace(/\n/g, '\n   ')}`).join('\n') : b.t === 'table' ? [b.head].concat(b.rows).map((r) => r.map(line).join('\t')).join('\n') : b.t === 'quote' ? took(b.c) : b.t === 'code' ? b.text : b.t === 'math' ? b.tex : '')).filter(Boolean).join(tight ? '\n' : '\n\n');
+export const copyOf = (md) => took(parse(md)).trim();
 export const textOf = flat;
