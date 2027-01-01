@@ -55,7 +55,7 @@ export function createPaint(host, o = {}) {
       case 'h': return b.c.length ? h(b.l === 2 ? 'h3' : 'h4', '', null, inl(b.c)) : null; case 'hr': return h('hr');
       case 'ul': case 'ol': return h(b.t, b.items.some((x) => x.tick != null) ? 'tk' : '', b.t === 'ol' && b.start > 1 ? { start: b.start, style: `counter-reset:li ${b.start - 1}` } : null, b.items.map((x, i) => h('li', '', x.tick != null ? { 'data-t': String(x.tick) } : null, x.c.map((y, k) => block(y, `${key}.${i}.${k}`)).filter(Boolean))));
       case 'quote': return h('blockquote', '', b.k ? { 'data-k': b.k } : null, b.c.map((x, i) => block(x, `${key}.${i}`)).filter(Boolean)); case 'math': return b.tex ? own('M:' + b.tex, () => { const d = D.createElement('div'); d.className = 'mb'; d.tabIndex = 0; const m = mathml(b.tex, true); if (m) d.append(m); else { const c = D.createElement('code'); c.className = 'ic'; c.textContent = b.tex; d.append(c); } return d; }) : null;
-      case 'table': return table(b, key); case 'code': return b.lang === 'chart' ? chart(b) : b.lang === 'flow' || b.lang === 'mermaid' && (b.open || flowOf(b.text)) ? flow(b) : box(b); default: return null;
+      case 'table': return table(b, key); case 'code': return b.lang === 'next' ? null : b.lang === 'chart' ? chart(b) : b.lang === 'flow' || b.lang === 'mermaid' && (b.open || flowOf(b.text)) ? flow(b) : box(b); default: return null;
     }
   }
   function draw(B, x = {}) {

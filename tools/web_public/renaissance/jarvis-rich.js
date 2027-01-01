@@ -6,7 +6,7 @@
  *   under it        sources as small chips, which brain answered, Listen and Copy as two signs, the next two questions as chips
  * Answers of his own pages without markdown stay as they were (one line, More). window.JRICH = { put(text, md, live) -> true when it drew them (live only), end(reply, text) -> true, card(text) -> true (one of this sitting comes back), dress(reply), kind, clear() }
  * Called by more.html (put, land) and jarvis-ask.js (dress). What a reply may carry: docs/os/brief/day-0101p/RICH.md. Test: tests/test_p0101_screen_page.cjs */
-import { createRich, shaped, copyOf, okLink, okPic } from '../jarvis/rich/index.js?v=1';
+import { createRich, shaped, copyOf, nextOf, okLink, okPic } from '../jarvis/rich/index.js?v=1';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), box = $('ans'), words = $('ansa'), LINE = 190;
 const el = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, moves = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
 const PC = () => R.dataset.oct === '1' && innerWidth > 1020, relay = () => dispatchEvent(new Event('resize'));
@@ -45,12 +45,14 @@ function clear() { if (rich) rich.clear(); if (host) host.remove(); host = rich 
 const sort = (s) => (kind === 'sheet' || shaped(s) || s.length > LINE || /\n\s*\n/.test(s.trim()) && s.length > 120 ? 'sheet' : 'line');
 /** the words so far -> true = they are on the screen. live = more is coming */
 function put(text, md, live) {
-  const s = String(md || text || ''); if (!live || !s) { clear(); return false; } if (host && !md && rich.md && hadMd) return true; hadMd = !!md;      // one beat without its shape (a check is still running on it): the words on the glass stay
+  const s = nextOf(md || text || '', true).md; if (!live || !s) { clear(); return false; } if (host && !md && rich.md && hadMd) return true; hadMd = !!md;      // one beat without its shape (a check is still running on it): the words on the glass stay
   if (!host) { words.textContent = ''; host = el('div', 'rc'); words.append(host); rich = createRich(host, { motion: moves, onGrow: grown, onEnd: () => { whole = true; box.dataset.done = '1'; grown(); } }); box.dataset.done = '0'; }
   words.dataset.wait = '0'; be(sort(s)); rich.words(s); return true;
 }
 /** the answer is whole: the final words with their sources */
-function end(r, text) { const x = r || {}, md = typeof x.md === 'string' && x.md.trim() ? x.md : ''; if (!md && !host && !(x.smart && (x.provider || x.brain) && !x.pending)) return false; if (!put(text, md || text, true)) return false; const S = sources(x); be(sort(md || text)); rich.done(md || text, { sources: S }); if (md) { const k = String(text).slice(0, 300); kept.delete(k); kept.set(k, x); if (kept.size > 30) kept.delete(kept.keys().next().value); } return true; }
+function end(r, text0) { const x = r || {}, cut = nextOf(typeof x.md === 'string' ? x.md : ''), md = cut.md.trim() ? cut.md : '', text = nextOf(text0).md; if (!md && !host && !(x.smart && (x.provider || x.brain) && !x.pending)) return false; if (!put(text, md || text, true)) return false; const S = sources(x); be(sort(md || text)); rich.done(md || text, { sources: S }); ahead(x, cut.next, md); if (md) { const k = String(text).slice(0, 300); kept.delete(k); kept.set(k, { ...x, md }); if (kept.size > 30) kept.delete(kept.keys().next().value); } return true; }
+/** what he may ask now: what came with the answer; else the part it only touched, by its own heading. Short answers without one stay short */
+function ahead(x, next, md) { if ((Array.isArray(x.follow) && x.follow.length) || x.pending) return; let l = next; if (!l.length && md) { const H = (md.replace(/```[\s\S]*?(?:```|$)/g, '').match(/^#{2,3}\s+.+$/gm) || []).map((h) => h.replace(/^#+\s+|[*_`:?.]|\s+#+$/g, '').trim()).filter((h) => h.length > 3 && h.length < 34 && !/^(?:summary|conclusion|answer|sources?|tips?|notes?|example)/i.test(h)); if (H.length > 1) l = H.slice(-2).map((h) => `Tell me more about ${/^(?:[A-Z][a-z]+|[A-Z])(?:\s|$)/.test(h) && !/\s[A-Z]/.test(h) ? h[0].toLowerCase() + h.slice(1) : h}`); } if (l.length) try { x.follow = l; } catch (e) { /* a frozen reply has none */ } }
 /** an answer of this sitting comes back (earlier answers, the open line): with its shape, at once. Only in memory, gone with the page */
 const kept = new Map();
 function card(text) { const x = kept.get(String(text || '').slice(0, 300)); if (!x) return false; clear(); if (!put(text, x.md, true)) return false; rich.done(x.md, { sources: sources(x), now: true }); setTimeout(() => host && dress(x), 0); return true; }

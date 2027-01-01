@@ -3,7 +3,7 @@
 //   block  { t: 'p', c } · { t: 'h', l, c } · { t: 'ul' | 'ol', start, items: [{ c: [block], tick }] } · { t: 'table', al, head, rows } · { t: 'code', lang, text, open } · { t: 'quote', c } · { t: 'math', tex, open } · { t: 'hr' }
 //   inline string · { t: 'b' | 'i' | 's' | 'a', c, href } · { t: 'code' | 'math', x } · { t: 'cite', n } · { t: 'br' } · { t: 'img', src, alt }
 //   shaped(md) -> does it carry any shape at all      plainOf(md) -> the same words without the marks (the log, the voice)
-//   copyOf(md) -> what Copy takes along      okLink(href), okPic(src) -> the address, or '' : a link opens nothing that runs; a picture comes only from our own site, the answer itself, or Wikimedia (an address can carry his words away)
+//   nextOf(md, open) -> { md, next: [question] }      copyOf(md) -> what Copy takes along      okLink(href), okPic(src) -> the address, or '' : a link opens nothing that runs; a picture comes only from our own site, the answer itself, or Wikimedia (an address can carry his words away)
 // Money is never maths: "$5 and $10" stays money, "$x^2$" is maths.      Test: tests/test_p0101_screen_parse.mjs
 const SELF = (() => { try { return new URL('../../', import.meta.url).origin; } catch (_) { return ''; } })();
 export function okLink(h) { try { const s = String(h || '').trim(); if (/^(?:mailto|tel|sms):[^\s<>]+$/i.test(s)) return s; const u = new URL(s); return u.protocol === 'https:' && !u.username ? u.href : ''; } catch (_) { return ''; } }
@@ -123,4 +123,6 @@ export const plainOf = (md) => said(parse(md)).replace(/[ \u00a0]{2,}/g, ' ').tr
 /** what Copy takes along: dashes and numbers for lists, a table with tabs (it lands in cells of a sheet), the code exactly as it is */
 const line = (c) => flat(c).replace(/[ \u00a0]{2,}/g, ' ').replace(/ +([.,;:!?])/g, '$1').trim(), took = (B, tight) => B.map((b) => (b.t === 'p' || b.t === 'h' ? line(b.c) : b.t === 'ul' || b.t === 'ol' ? b.items.map((x, i) => `${b.t === 'ol' ? `${b.start + i}. ` : '- '}${took(x.c, true).replace(/\n/g, '\n   ')}`).join('\n') : b.t === 'table' ? [b.head].concat(b.rows).map((r) => r.map(line).join('\t')).join('\n') : b.t === 'quote' ? took(b.c) : b.t === 'code' ? b.text : b.t === 'math' ? b.tex : '')).filter(Boolean).join(tight ? '\n' : '\n\n');
 export const copyOf = (md) => took(parse(md)).trim();
+/** the last fence ```next holds the two questions he may ask now, one per line: they are buttons, never words of the answer. open = it is still coming (half a fence waits too) */
+export function nextOf(md, open) { const s = String(md || ''), m = (open ? /(?:^|\n)\s*```(?:n(?:e(?:x(?:t(?:\n[\s\S]*)?)?)?)?)?$/ : /(?:^|\n)\s*```next[ \t]*\n([\s\S]*?)(?:\n\s*```\s*)?$/).exec(s) || (open ? /(?:^|\n)\s*```next[ \t]*\n[\s\S]*$/.exec(s) : null); return m ? { md: s.slice(0, m.index).trimEnd(), next: open ? [] : String(m[1] || '').split('\n').map((x) => x.replace(/^\s*(?:[-*\u2022]|\d[.)])\s*/, '').replace(/[*_`]/g, '').trim()).filter((x) => x.length > 3 && x.length < 90).slice(0, 2) } : { md: s, next: [] }; }
 export const textOf = flat;
