@@ -31,9 +31,11 @@ def role(app, have):
     raise Refused(f"Which one do you use for {'writing' if r == 'writing' else r}: {', '.join(C[:-1])} or {C[-1]}? I will remember it.", "which", slot="app", choices=[{"id": a, "kind": "app", "title": a} for a in C], args={"role": r})
 
 
+CLOSED = re.compile(r"ninja ?trader|tradovate|rithmic|metatrader", re.I)          # programs that place orders
 def launch(app, r=""):
     """open an app or bring it forward (the tool app_open, core/tools_mac.py)"""
     L = hands.H.apps(); app, m = role(app, L); name = tools_mac.pick(app, L, "app"); r = r or m
+    if CLOSED.search(f"{app} {name}"): raise Refused(f"{name} stays closed for me. You open that one yourself.", "denied")
     if r: store.meta("apps.mine", {**(store.meta("apps.mine") or {}), r: name})
     was = any(p["path"].startswith(L[name].rstrip("/") + "/") for p in hands.H.programs()); hands.H.launch(L[name]); return {"say": f"{name} was open already; it is in front." if was else f"Opening {name}.", "app": name, "open": was}
 
