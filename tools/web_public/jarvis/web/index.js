@@ -5,7 +5,6 @@
 // Nothing here knows him: who calls has already made sure that nothing of his is in the question (../extra/world.js gate).
 import { createPacks } from './pack.js';
 import { createLive } from './live.js';
-import { short } from '../world/net.js';
 import { plain } from './shape.js';
 import { rules } from './rules.js';
 const FRESH = /\b(?:current|currently|now|today|tonight|tomorrow|yesterday|this (?:year|week|month|season|time)|latest|newest|recent|recently|next|last (?:year|night|week|month|season)|these days|upcoming|new)\b|\b(?:202[6-9])\b/, OFFICE = /\b(?:president|prime minister|ceo|chief executive|king|queen|mayor|governor|pope|chancellor|speaker|secretary|coach|runs|running|champions?|record|richest|leader)\b/;
@@ -27,7 +26,7 @@ export function createWeb({ net, now = () => new Date(), embed, parts = {} }) {
   /** the encyclopedia, then a near line of the packs, then the honest line */
   async function rest(q) {
     const t = plain(q), w = await safe(live.ask(t)); if (w && w.text) return { kind: 'live', ...w }; const near = (await dated(t)) || (!changes(t) && packed(await packs.ask(t, true), t)); if (near) return near;
-    if (w && w.error) return { down: w.error }; if (w && w.miss) return { kind: 'miss', found: false, text: `I found no clear answer to that in the open sources. The closest page is ${w.page.title}.${w.lead ? ' ' + short(w.lead, 200) : ''}`, say: `I found no clear answer to that. The closest page is ${w.page.title}.`, from: 'Wikipedia', links: [{ href: w.page.url, label: w.page.title }], x: w.x }; return null;
+    if (w && w.error) return { down: w.error }; if (w && w.miss) return { kind: 'miss', found: false, text: `I found no clear answer to that in the open sources. The closest page is ${w.page.title}.`, say: `I found no clear answer to that. The closest page is ${w.page.title}.`, from: 'Wikipedia', links: [{ href: w.page.url, label: w.page.title }], x: w.x }; return null;
   }
   async function ask(q, o = {}) {
     const a = await local(q); if (a || o.local) return a; const S = await special(q); if (S) { const r = await safe(S.run()); if (r && r.text) return { kind: S.id, ...r }; } return rest(q);
