@@ -1,6 +1,7 @@
 /* His MacBook (APPHANDS): the fixed scripts and the jobs made of them. Values go in as arguments (run.js). JavaScript for Automation where it can be:
  * tests/test_p0101_apphands_mac.mjs runs these very texts against a pretend Mac. macOS asks him once for Automation (music, notes) and once for Accessibility (keys). */
 import { Say, one } from './guard.js';
+import { macStats } from './stats.js';
 const KIT = `ObjC.import('AppKit');const W=()=>$.NSWorkspace.sharedWorkspace;const S=(x)=>{const v=ObjC.unwrap(x);return v==null?'':String(v)};`;
 export const JS = {
   running: KIT + `function run(){const L=ObjC.unwrap(W().runningApplications).filter((a)=>Number(a.activationPolicy)===0).map((a)=>S(a.localizedName));const f=W().frontmostApplication;return JSON.stringify({apps:L,front:f.isNil()?'':S(f.localizedName)})}`,
@@ -70,6 +71,7 @@ export function createMac(R, desktop, home) {
     /** CALLS' own script, its own words; the question goes in as one argument */
     discord: (S, ask) => R.jxa(S.mac.script, [JSON.stringify({ keys: S.mac.keys, buttons: S.mac.buttons, wait: S.mac.wait, ...ask })], { bare: true, wait: S.mac.limit_ms, app: 'Discord' }),
     trusted: () => R.jxa(JS.trusted, []),
+    async stats() { const q = (p) => p.catch(() => ''); const [top, vm, df, batt, total] = await Promise.all([q(R.program('top', ['-l', '2', '-n', '0', '-s', '1'])), q(R.program('vm', [])), q(R.program('df', ['-k', '/System/Volumes/Data'])), q(R.program('pmset', ['-g', 'batt'])), desktop.os.totalmem().catch(() => NaN)]); return macStats({ top, vm, df, batt, total }); },
     pane: (w) => open('x-apple.systempreferences:com.apple.preference.security?' + (PANE[w] || PANE.accessibility)),
     facetime: (to, video) => link((video ? 'facetime://' : 'facetime-audio://') + encodeURIComponent(to).replace(/%2B/g, '+').replace(/%40/g, '@')),
     message: (to, text) => link('sms:' + to + '&body=' + encodeURIComponent(text)),

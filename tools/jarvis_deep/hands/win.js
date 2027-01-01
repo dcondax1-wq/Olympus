@@ -2,6 +2,7 @@
  * arrives as one base64 word ($b, run.js). Before EVERY key the script looks who is in front: the wrong window in front = nothing is pressed.
  * tests/test_p0101_apphands_win.mjs gives every text to PowerShell's own parser. Nothing here needs admin. */
 import { Say, one } from './guard.js';
+import { winStats } from './stats.js';
 const HEAD = `$ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 try{[Console]::OutputEncoding=New-Object Text.UTF8Encoding $false}catch{}
@@ -31,6 +32,14 @@ Out-J @{apps=$L;front=(Front)}`,
 Out-J @{ok=$true}`,
   volume: HEAD + USER32 + `if($d.to -ge 0){1..50|ForEach-Object{Tap 0xAE};$n=[int][Math]::Round($d.to/2);if($n -gt 0){1..$n|ForEach-Object{Tap 0xAF}}}
 Out-J @{ok=$true}`,
+  stats: HEAD + `$o=Get-CimInstance Win32_OperatingSystem
+$c=(Get-CimInstance Win32_Processor|Measure-Object -Property LoadPercentage -Average).Average
+$k=Get-CimInstance Win32_LogicalDisk|Where-Object{$_.DeviceID -eq $env:SystemDrive}|Select-Object -First 1
+$w=Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue|Select-Object -First 1
+$r=@{cpu=$c;ram=100*($o.TotalVisibleMemorySize-$o.FreePhysicalMemory)/$o.TotalVisibleMemorySize;disk=$null;battery=$null}
+if($k -and $k.Size){$r.disk=100*($k.Size-$k.FreeSpace)/$k.Size}
+if($w){$r.battery=[int]$w.EstimatedChargeRemaining}
+Out-J $r`,
   player: HEAD + `$p=@(Get-Process -Name Spotify -ErrorAction SilentlyContinue|Where-Object{$_.MainWindowTitle})
 if($p.Count){Out-J @{on=$true;title=[string]$p[0].MainWindowTitle}}else{Out-J @{on=$false;title=''}}`,
   shot: HEAD + USER32 + `[void][JW]::SetProcessDPIAware()
@@ -97,6 +106,7 @@ export function createWin(R, desktop, home) {
     /** CALLS' own script, its own words; the question arrives in OLY_G, which the one line before it fills from the base64 word */
     discord: (S, ask) => R.ps("$env:OLY_G=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b))\n" + S.win.script, { keys: S.win.keys, buttons: S.win.buttons, wait: S.win.wait, ...ask }, { wait: S.win.limit_ms, app: 'Discord' }),
     trusted: async () => ({ keys: true, screen: true }),
+    stats: () => run('stats', {}).then(winStats),
     pane: () => link('ms-settings:privacy-microphone'),
     facetime: () => Promise.reject(new Say('FaceTime lives on your Mac and your iPhone, not on this PC.')),
     message: () => Promise.reject(new Say('Messages lives on your Mac and your iPhone, not on this PC.')),

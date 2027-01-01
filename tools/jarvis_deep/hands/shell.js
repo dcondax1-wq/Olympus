@@ -21,8 +21,15 @@ export function createShell({ desktop, kind, doc, store, site, onSummon, say, ru
   async function dress() {
     const float = !!store.get('float') && await ok('overlay'), W = (store.get('win') || []).filter((t) => now() - t < 60000); if (W.length >= 3) return false;
     const r = await quiet(desktop.window.setOptions(look(float))); if (r && r.reloading) { store.set('win', [...W, now()]); return true; }
-    if (doc.documentElement) { doc.documentElement.dataset.app = kind; doc.documentElement.dataset.float = float ? '1' : '0'; }
+    if (doc.documentElement) { doc.documentElement.dataset.app = kind; doc.documentElement.dataset.float = float ? '1' : '0'; handle(float); }
     if (float) { await quiet(desktop.window.place({ anchor: 'top_right', margin: 18 })); await quiet(desktop.window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })); } return false;
+  }
+  /** without a frame he still needs something to hold the window by, and a way back */
+  function handle(on) {
+    const was = doc.getElementById && doc.getElementById('jhold'); if (!on) { if (was) was.remove(); return; } if (was || !doc.body || !doc.body.append) return;
+    const b = doc.createElement('div'), x = doc.createElement('button'), g = doc.createElement('i'); b.id = 'jhold'; x.type = 'button'; x.textContent = '\u00D7'; x.setAttribute('aria-label', 'Back to a normal window'); x.addEventListener('click', () => float(false)); b.append(g, x);
+    b.style.cssText = 'position:fixed;inset:0 0 auto 0;height:30px;z-index:2147483000;display:flex;align-items:center;justify-content:center;app-region:drag;-webkit-app-region:drag'; g.style.cssText = 'width:46px;height:4px;border-radius:2px;background:rgba(196,181,253,.5)';
+    x.style.cssText = 'position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:#ddd6fe;font:400 22px/1 system-ui;cursor:pointer;app-region:no-drag;-webkit-app-region:no-drag'; doc.body.append(b);
   }
   const show = () => quiet(desktop.window.show()), hide = () => quiet(desktop.window.hide());
   /** the keys or the menu: he comes up and listens; once more = he goes away */

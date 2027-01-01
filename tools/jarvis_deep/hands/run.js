@@ -2,7 +2,7 @@
  * Only the programs of PROGRAMS, each with an argument LIST (never a shell, never `exec`, never a terminal). Scripts are fixed texts from mac.js / win.js:
  * a value never becomes part of a script. Mac: it is an argument of osascript. Windows: one base64 word (letters, digits, + / =) that the fixed script opens. */
 import { Say } from './guard.js';
-const PROGRAMS = { osascript: '/usr/bin/osascript', open: '/usr/bin/open', mdfind: '/usr/bin/mdfind', screencapture: '/usr/sbin/screencapture', pmset: '/usr/bin/pmset', powershell: 'powershell.exe', lock: 'rundll32.exe' };
+const PROGRAMS = { osascript: '/usr/bin/osascript', open: '/usr/bin/open', mdfind: '/usr/bin/mdfind', screencapture: '/usr/sbin/screencapture', pmset: '/usr/bin/pmset', top: '/usr/bin/top', vm: '/usr/bin/vm_stat', df: '/bin/df', powershell: 'powershell.exe', lock: 'rundll32.exe' };
 const MAX = 400000;
 export const b64 = (o) => { const u = new TextEncoder().encode(JSON.stringify(o)); let s = ''; for (const c of u) s += String.fromCharCode(c); return btoa(s); };
 /** what the system said -> one plain line */
@@ -24,7 +24,7 @@ export function createRunner(desktop, o = {}) {
     const A = (args || []).map(String); if (A.some((x) => x.includes('\u0000'))) return Promise.reject(new Say('That did not work on this computer.'));
     return new Promise((ok, no) => {
       let out = '', err = '', done = false, p = null; const end = (f, v) => { if (done) return; done = true; clearTimeout(t); f(v); };
-      const t = setTimeout(() => { try { if (p) p.kill().catch(() => {}); } catch (e) { /* gone */ } end(no, new Say(opt.slow || 'This computer took too long.')); }, opt.wait || 15000);
+      const t = setTimeout(() => { try { if (p) p.kill().catch(() => {}); } catch (e) { /* gone */ } end(no, new Say(opt.slow || 'This computer took too long.', { late: true })); }, opt.wait || 15000);
       try { p = desktop.childProcess.spawn(file, A, opt.cwd ? { cwd: opt.cwd } : {}); } catch (e) { return end(no, whyNot(e && e.message, opt.app)); }
       p.stdout.on('data', (c) => { if (out.length < MAX) out += c; }); p.stderr.on('data', (c) => { if (err.length < 8000) err += c; });
       p.on('error', (e) => end(no, whyNot(e && e.message, opt.app)));
