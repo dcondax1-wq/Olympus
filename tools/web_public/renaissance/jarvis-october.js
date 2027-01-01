@@ -43,7 +43,7 @@ export const QUOTES = [['Be happy now, without reason - or you never will be at 
   ['Things do not change; we change.', 'Henry David Thoreau'], ['Learning without thought is labour lost; thought without learning is perilous.', 'Confucius'], ['Lost time is never found again.', 'Benjamin Franklin'], ['No pessimist ever discovered the secret of the stars.', 'Helen Keller'], ['Do every act of thy life as if it were the last.', 'Marcus Aurelius'], ['No gains without pains.', 'Benjamin Franklin']];
 
 /* ------------------------------------------------------------------ what his question is read as */
-const MODES = [['CHAT', '#a855f7', 'everyday conversation, quick answers'], ['CODE', '#38a8f0', 'pages, apps and scripts, written for you'], ['TRADE', '#34d07f', 'your accounts, the bots and the market, read only'], ['RESEARCH', '#e08f24', 'looked up, with where it came from']];
+const MODES = [['CHAT', '#a855f7', 'everyday conversation, quick answers'], ['CODE', '#38a8f0', 'pages, apps and scripts, written for you'], ['TRADE', '#34d07f', 'your accounts, the bots and the market, read only'], ['RESEARCH', '#e0802a', 'looked up, with where it came from']];
 let mode = 0; const TRADING = /\b(?:nq|es|mnq|trad\w*|accounts?|atlas|zlarior|bots?|pay ?outs?|stops?|market|news|draw ?down|floor|room|lit|loss\w*|wins?|won|lost|p ?& ?l|risk|futures|fed|cpi|kalshi|evals?)\b/i;
 const DONE = /^\W*(?:yes|yep|yeah|no|nope|ok(?:ay)?|stop|cancel|undo|next|more|thanks?|thank you|hey|hi|hello|mute|unmute|never ?mind)\b|^.{0,3}$/i;
 /** the words as they are asked: in CHAT as he typed them; never touched when they already say it, or when they are a yes, a no or a command */
