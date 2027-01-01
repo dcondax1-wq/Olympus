@@ -34,6 +34,7 @@ function tail(o) {
   const L = [];
   if (o.follow !== false) L.push('@@next: two short things HE would want to ask next, in his words, that open something new, divided by | (leave the line out after small talk, a joke, sadness, a plain yes or no, or when you asked him something)');
   if (o.note) L.push('@@note: only if he just told you something lasting about himself (a person, a taste, a goal, a date, a place): that one fact, one short sentence, in his own words. Never a guess, never something from the web, never a password or a number of a card');
+  if (o.shut) L.push('@@look: when a right answer needs facts that can have changed since you learned them: say in one short line that you cannot check it in this window, give what you know with its date, and end with this line and one short question.' + (o.shut === 'door' ? ' He gets one door to your other window, which can search' : ' Your other window, on his phone or in the browser, can search'));
   if (o.look) L.push('@@look: ONLY if the truth may have changed since you learned it (a price, a score, who is in office, a version, a law) and you cannot give a right answer without looking: write nothing else, just this line with one short web search. The page looks it up and asks you again');
   if (o.desk) L.push('@@desk: ONLY if this is really about his own accounts, bots, pages, plans, agency, mail or notes, which you cannot see here: write nothing else, just this line. The page asks you again with his data');
   if (o.show) L.push('@@show: rarely, only when a small picture says it faster than words: at least three items, or a difference that surprises the eye, never for two small numbers: one line of JSON, {"kind":"bars|compare|split|line|steps","title":"...","unit":"$|%|","items":[["name",12.3]]} (line: "points":[["2019",1.2]], steps: "items":["first","then"]), real numbers only, the same ones as in your answer');
@@ -66,7 +67,7 @@ export function clock(now, tz) {
   return `It is ${day}, ${time}.`;
 }
 
-/** o: { lane, now, tz, voice, sir, mix, web, look, desk, show, note, opened:[...], before:{q,a,ago}, about:[...], gist, can:[...], records, ready, age, dashboards, jobs, plan, pictures, hard }  -> the first turn */
+/** o: { lane, now, tz, voice, sir, mix, web, look, shut, desk, show, note, opened:[...], before:{q,a,ago}, about:[...], gist, can:[...], records, ready, age, dashboards, jobs, plan, pictures, hard }  -> the first turn */
 export function sheet(o) {
   const P = [WHO, TALK];
   if (o.lane === 'own' || o.lane === 'mail') P.push(OWN);

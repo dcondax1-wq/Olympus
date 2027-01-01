@@ -4,13 +4,13 @@ import { execFileSync } from 'node:child_process'; import { tmpdir } from 'node:
 export const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export function mount() {
   const T = mkdtempSync(path.join(tmpdir(), 'jmind-')); writeFileSync(path.join(T, 'package.json'), '{"type":"module"}'); cpSync(path.join(ROOT, 'tools/jarvis_deep'), path.join(T, 'deep'), { recursive: true });
-  const seen = new Set(), take = (f) => { if (seen.has(f)) return; seen.add(f); const s = path.join(ROOT, 'tools/web_public', f); if (!existsSync(s)) return; mkdirSync(path.dirname(path.join(T, f)), { recursive: true }); cpSync(s, path.join(T, f)); for (const m of readFileSync(s, 'utf8').matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.[^'"?]+)/g)) take(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1]))); };
-  for (const f of ['jarvis/now.js', 'jarvis/plain.js', 'jarvis/deep-brain.js', 'renaissance/ren-live.js']) take(f);
+  /* a file of the site: the one in the tree, else team BRAIN's (or the join's) newest, when that was fetched */
+  const show = (f) => { for (const b of ['origin/day-0101p-brain', 'origin/day-0101p-join']) try { return execFileSync('git', ['show', `${b}:tools/web_public/${f}`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { /* next */ } return null; };
+  /* what a fetched file imports comes from the same place, so the two fit */
+  const here = (f) => { const s = path.join(ROOT, 'tools/web_public', f); return existsSync(s) ? readFileSync(s, 'utf8') : null; };
+  const seen = new Set(), take = (f, far) => { if (seen.has(f)) return; seen.add(f); const a = here(f), t = far ? show(f) ?? a : a ?? show(f); if (t == null) return; far = far || a == null; mkdirSync(path.dirname(path.join(T, f)), { recursive: true }); writeFileSync(path.join(T, f), t); for (const m of t.matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.[^'"?]+)/g)) take(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])), far); };
+  for (const f of ['jarvis/now.js', 'jarvis/plain.js', 'jarvis/deep-brain.js', 'renaissance/ren-live.js', 'jarvis/hands.js']) take(f);
   /* like the real build: the copy of the data layer never asks the network by itself */
   const rl = path.join(T, 'renaissance/ren-live.js'), src = readFileSync(rl, 'utf8'); writeFileSync(rl, src.replace(/^ {2}run\(\); setInterval.*\n.*visibilitychange.*\n/m, ''));
-  /* his hands come from team BRAIN: the file in the tree, or JHANDS_FILE, or their branch when it was fetched */
-  const H = [path.join(ROOT, 'tools/web_public/jarvis/hands.js'), process.env.JHANDS_FILE].find((x) => x && existsSync(x)); let h = H ? readFileSync(H, 'utf8') : '';
-  if (!h) try { h = execFileSync('git', ['show', 'origin/day-0101p-brain:tools/web_public/jarvis/hands.js'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) {}
-  if (h) writeFileSync(path.join(T, 'jarvis/hands.js'), h);
   return (f) => import(pathToFileURL(path.join(T, 'deep', f)).href);
 }

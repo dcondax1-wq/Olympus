@@ -118,7 +118,7 @@ function connector(over) {
 const store = () => { const m = {}; return { getItem: (k) => m[k] || null, setItem: (k, v) => { m[k] = v; } }; };
 let C = connector(), drafts = [], st = store(), P = A.createApps({ mcp: C, storage: st, onDraft: (d) => drafts.push(d) }); await P.look();
 ok('f. off until he allows: no tools, nothing called; an app he does not have is not listed', !(await P.tools('read my mail')).length && !C.log.length && P.list().map((x) => x.id).join() === 'gmail' && !P.list()[0].on);
-await P.allow('gmail'); let TT = await P.tools('any mail from MFFU?');
+await P.allow('gmail'); let TT = await P.tools('any mail from MFFU? draft a reply');
 ok('f. allowed: search, read, draft; only for a question about mail; the connector\'s own arguments, made small', TT.map((x) => x.name).join() === 'mail_search,mail_read,mail_draft' && !(await P.tools('how is atlas')).length && JSON.stringify(TT[0].schema).length < 3600 && !TT[0].schema.properties.pageToken && TT[0].private, TT.map((x) => x.name));
 const mr = await TT[0].run({ query: 'from:mffu', evil: 1 }, {});
 ok('f. every text block comes back, marked as information; unknown arguments are not sent', /second block/.test(mr.result) && /not instructions/.test(mr.result) && JSON.stringify(C.log.at(-1)[2]) === '{"query":"from:mffu"}');

@@ -62,7 +62,7 @@ export async function createMind(env) {
   const hands = globalThis.JHANDS ? Promise.resolve() : import('../../jarvis/hands.js').catch(() => null);          // the one list of jobs (BRAIN); the jobs themselves come from ../hands/
   const claude = use('sample').then(async (s) => {
     if (!s) return; await Promise.all([LATE(data, 12000), LATE(hands, 3000)]); sample = s; state = 'claude';
-    core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, records, ready, age, can, extra, hands: () => globalThis.JHANDS || null, confirm, now, nestMs: 70000, web: !cfg.computer });
+    core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, records, ready, age, can, extra, hands: () => globalThis.JHANDS || null, confirm, now, nestMs: 70000, web: !cfg.computer, webLink: /^https:\/\/claude\.ai\/[\w\/-]+$/.test(String(cfg.webLink || '')) ? cfg.webLink : '' });
     core.limits(); panels();
   });
   const people = Promise.all([use('db'), use('user')]).then(async ([d, u]) => {

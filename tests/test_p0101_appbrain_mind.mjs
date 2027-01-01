@@ -114,7 +114,7 @@ const desk = createDesk({ index: { t: NOW / 1000 - 7200, files: { 'board/board.j
 const fakeDb = () => { const D = {}; return { D, doc: (p) => ({ get: async () => ({ exists: p in D, data: () => D[p] }), set: async (v) => { D[p] = JSON.parse(JSON.stringify(v)); }, delete: async () => { delete D[p]; } }), collection: (p) => ({ get: async () => ({ docs: Object.keys(D).filter((k) => k.startsWith(p + '/')).map((k) => ({ id: k.split('/').pop(), exists: true, data: () => D[k] })) }), add: async (v) => { const id = 'n' + Object.keys(D).length + Math.random().toString(36).slice(2, 6); D[p + '/' + id] = v; return { id }; }, doc: (id) => ({ delete: async () => { delete D[p + '/' + id]; } }) }) }; };
 async function mind(script, x) {
   x = x || {}; const s = claude(script, x.lim), thread = createThread({ now: () => NOW }), db = fakeDb(), known = createKnown({ db, uid: 'u1', now: () => NOW }); for (const t of x.knows || []) await known.add(t);
-  const core = createCore({ sample: s, desk, thread, memory: known, records: async () => 'Account ATLAS (funded): profit $429, drawdown room $546.', ready: async () => '', age: () => '2 hours ago', now: () => NOW, tz: 'America/New_York', hands: () => x.hands || null, confirm: x.confirm, nestMs: x.nestMs || 300, web: x.web });
+  const core = createCore({ sample: s, desk, thread, memory: known, records: async () => 'Account ATLAS (funded): profit $429, drawdown room $546.', ready: async () => '', age: () => '2 hours ago', now: () => NOW, tz: 'America/New_York', hands: () => x.hands || null, confirm: x.confirm, nestMs: x.nestMs || 300, web: x.web, webLink: x.webLink });
   const words = [], steps = []; return { s, core, thread, known, words, steps, ask: (q, op) => core.ask(q, { onWords: (t) => words.push(t), onStep: (t) => steps.push(t.text), ...(op || {}) }) };
 }
 const SRC = [{ url: 'https://fed.test/a', title: 'Fed' }, { url: 'javascript:alert(1)', title: 'bad' }, { url: 'http://plain.test', title: 'old' }];
@@ -146,7 +146,11 @@ m = await mind((c, k) => (c.op.webSearch ? (c.op.signal && k < 4 ? new Promise((
 ok('5. the app makes the small call wait: given up after a while, done after the turn, he still gets one answer', r.text === 'January 27, and you have $546 of room.' && m.core.nested === false, [r.text, m.s.calls.length]);
 m = await mind([{ fail: 'web_search_unavailable' }, { text: 'Jensen Huang, as far as I know.' }]); r = await m.ask('who is the ceo of nvidia'); ok('5. no web here: he still answers', r.text === 'Jensen Huang, as far as I know.' && /cannot search right now/.test(m.s.calls[1].all));
 m = await mind([{ fail: 'some_new_code' }, { text: 'Jensen Huang.' }]); r = await m.ask('who is the ceo of nvidia'); ok('5. the web call breaks in a way nobody told us: he still answers', r.text === 'Jensen Huang.' && m.s.calls.length === 2, r.text);
-m = await mind([{ text: 'Jensen Huang, last I knew.' }], { web: false }); r = await m.ask('who is the ceo of nvidia'); ok('5. the page for the computer never asks for the web', m.s.calls.length === 1 && !m.s.calls[0].op.webSearch && !/@@look:/.test(m.s.calls[0].all), r.text);
+m = await mind([{ text: 'Jensen Huang, last I knew.' }], { web: false }); r = await m.ask('who is the ceo of nvidia'); ok('5. the page for the computer never asks for the web', m.s.calls.length === 1 && !m.s.calls[0].op.webSearch && /cannot check it in this window/.test(m.s.calls[0].all) && !/one door/.test(m.s.calls[0].all) && !r.links.length, r);
+{ const door = { web: false, webLink: 'https://claude.ai/artifact/abc' }, d = (x) => x.links.map((l) => l.href).join();
+  m = await mind([{ text: 'I cannot check that in this window. In October 2026 it was Jensen Huang.\n@@look: nvidia ceo now' }], door); r = await m.ask('who is the ceo of nvidia'); ok('5. the page for the computer: today\'s facts = one short line and one door to the JARVIS that can search, his question not in it', d(r) === door.webLink && !/@@|nvidia ceo now/.test(r.text + r.say) && m.s.calls.length === 1 && /one door/.test(m.s.calls[0].all), r);
+  m = await mind([{ text: 'Not from here. I would only be guessing.' }], door); r = await m.ask('what is the bitcoin price right now'); ok('5. the door is there too when Claude forgets to ask for it', d(r) === door.webLink, r.links);
+  m = await mind([{ text: 'A star that fell into itself.' }], door); r = await m.ask('what is a black hole'); ok('5. no door where nothing can have changed', !r.links.length, r.links); }
 m = await mind([{ fail: 'rate_limited' }]); let code = ''; try { await m.ask('who is the ceo of nvidia'); } catch (e) { code = e.code; } ok('5. a limit is passed on at once, never tried again', code === 'rate_limited' && m.s.calls.length === 1);
 
 /* memory: used in the right place, never in a web call; a new fact only from his own words */
@@ -196,4 +200,5 @@ yes = true; s1 = await or.offer(mk.x); ok('11. his yes: one fixed task, once, wi
 
 /* the sheet */
 const sh = sheet({ lane: 'world', web: true, now: NOW, tz: 'America/New_York' }); ok('12. the sheet knows the day and holds the rules', /Friday, January 1, 2027/.test(sh) && /WHAT NEVER MOVES/.test(sh) && /@@next/.test(sh) && !/RECORDS/.test(sh) && sh.length < 9000, sh.length);
+if (!createHands) console.log('SKIP 7. his hands: jarvis/hands.js is not in this tree and was not fetched');
 console.log(`${n - bad} of ${n} ok`); process.exit(bad ? 1 : 0);
