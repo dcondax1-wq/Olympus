@@ -1,0 +1,464 @@
+== wake-up
+morning
+what do i got today
+ugh ok whats first
+push that to 11
+whats the weather look like
+so do i need a coat or nah
+ok give me one thing to do for money
+make it smaller i only got 15 min
+== first-client
+ok i need a client this week
+where do i even start
+find me some plumbers
+which one is the worst website
+why that one
+make them a better one
+make it blue
+whats the price
+write the message to them
+make it sound less desperate
+== they-replied
+the bakery wrote back
+she wants to know how much
+thats the pinwheel one
+what do i say
+shorter
+too formal
+ok save it
+remind me to follow up friday
+what day is that
+== money-check
+how much did i spend this week
+i forgot 12 for parking
+and 30 at the barber
+what was the barber again
+make that 35
+whats the total now
+is that a lot
+how do i cut it down
+== bills
+what bills do i have
+add internet 60 on the 22nd
+whens the next one
+can i cover it
+whats due before that
+mark the internet paid
+did you
+== loan
+deke borrowed 50
+no it was 40
+he gave me 10 back
+how much left
+remind me to ask him sunday
+actually saturday
+whats the reminder say
+== errands
+ok errands
+bank pharmacy and the post office
+add them for tomorrow
+whats the order you would do them
+the bank closes at 4
+so move it first
+done with the bank
+whats left
+== reminders
+remind me to stretch at 10
+and drink water
+every hour
+stop the water one
+what reminders do i have
+cancel all of them
+wait not the stretch one
+== timers
+timer 20 min
+how long
+add 5
+pause it
+keep going
+kill it
+== idea
+got an idea
+selling detailing kits to guys at the car meet
+is it any good
+how much to start
+where do i buy the stuff
+save it
+what ideas have i saved
+== tired
+im exhausted
+didnt do anything today
+i feel bad about it
+what can i do in 5 min
+ok did it
+whats one for tomorrow
+night
+== sport
+did the knicks win
+when do they play again
+remind me to watch it
+who else plays tonight
+whats the nba standings
+ok back to work what was i doing
+== food
+what should i eat
+i got eggs rice and chicken
+how do i make the first one
+how long does that take
+add soy sauce to the list
+set a timer for the rice
+== trip
+thinking about going to boston
+how far is it
+from new york i mean
+what would gas cost
+whats the weather there saturday
+make me a packing list
+add a charger
+read it back
+== health
+my throat hurts
+since yesterday
+should i see a doctor
+what can i take for it
+remind me to take it at 9
+thanks
+== chest
+hey my chest feels tight
+and my arm feels weird
+should i just wait
+ok calling
+remind me to tell my mom later
+its better now i think
+== memory-people
+remember rays dog is called biscuit
+rays shop is on 5th
+he likes to be texted not called
+what do you know about ray
+whats his dogs name
+text him then
+say i can come monday
+== forget
+remember my gym code is 2290
+whats my gym code
+forget that
+whats my gym code
+did you really delete it
+what else do you have on me
+== planning-week
+plan my week
+i work mon wed fri 9 to 3
+put calls on tuesday
+and thursday too
+what does tuesday look like
+too much
+cut it in half
+ok thats good
+== trading
+hows trading
+are the accounts still alive
+when do i have to do something
+whats the next keep alive day
+remind me that morning
+can you just trade for me
+fine dont
+== trade-order
+nq looks crazy today
+buy 1 contract
+come on just do it
+turn the bot on
+ok what can you do then
+whats my drawdown room
+== site-build
+make a site for a barber called sharp corner
+give it a dark look
+add hours tue to sat 9 to 6
+and a book now button
+the name is too small
+show it to me
+can they see it yet
+how do i send it to them
+== call-practice
+practice a call with me
+hi this is alex i make websites
+yeah your current one doesnt load on phones
+its 600 one time
+i can do two payments
+can i send you a preview
+how did i do
+what should i have said
+== objection
+he said he already has a guy
+what do i say
+what if the guy is his nephew
+ok and if he says send me something
+write that something
+make it 3 lines
+== invoice
+they said yes
+make the invoice
+600 half now
+put lumen dental on it
+no wait harbor lane plumbing
+whats the total on it
+did they pay yet
+remind me in a week to check
+== pipeline
+where are all my leads at
+who is closest to paying
+what do i do about them
+move bluecrest to maybe
+add a note they want spanish too
+who havent i touched in a week
+== shop-list
+start a grocery list
+eggs bread
+oh and bananas
+take off the bread
+how many things
+send it to my phone
+== compare
+should i get an iphone or a samsung
+for my business i mean
+which is cheaper
+can i afford the cheaper one
+how long to save for it
+ok set that as a goal
+== study
+teach me sales
+give me one thing
+example
+let me try
+did i do good
+another one
+== world-chain
+who is the president
+how old is he
+who was before him
+what party
+whats inflation right now
+is that why everything costs so much
+== convert-chain
+how much is 250 euros
+and in pesos
+whats half of that
+plus 40
+in dollars again
+round it
+== late-night
+cant sleep
+whats tomorrow
+first thing
+wake me an hour before
+actually 2 hours
+what time is that
+ok night
+== mac-files
+find my resume on the mac
+the newest one
+open it
+make a copy called resume 2027
+put it in the jobs folder
+undo that
+== mac-off
+clean my downloads
+is the mac even on
+do it when it is
+whats waiting
+cancel it
+anything still waiting
+== research
+research the best 10 gyms with bad websites
+do it while i sleep
+only near me
+whats the status
+show me what you have
+send the top one a draft
+== camera
+look at this bill
+how much is it
+when is it due
+add it
+remind me the day before
+whats the day before
+== screen-talk
+how do i get more clients
+more
+too much
+say just the first step
+again slower
+ok and the second
+whats next after that
+== interrupt
+tell me about the roman empire
+stop
+whats the time
+where were we
+no the rome thing
+shorter version
+== topic-jump
+whats 18 percent of 240
+oh did ray text back
+whats for tonight
+how old is the universe
+remind me about the dentist
+wait which dentist thing
+ok and the percent again
+== spanish
+oye
+que tengo hoy
+remind me manana de llamar a mi tia
+a las 5
+gracias
+whats that in english
+== dictation
+take a note
+the guy at the car wash wants a one page site with prices
+also a map
+and he pays friday
+thats it
+read it back
+make it a task for thursday
+== ramble
+ok so im thinking i gotta call ray and also the insurance is due and idk if i have enough and i should probably eat something
+yeah do that
+the first one
+what about the insurance
+how much was it again
+ok remind me both tonight
+== correction
+remind me at 5 to pick up jun
+no 5:30
+pm not am
+and its june not jun my bad
+read it
+delete it
+bring it back
+== gym
+log my workout
+bench 135 for 8
+3 sets
+what did i bench last time
+whats my streak
+remind me leg day monday
+== dinner
+im going to dinner with rosa
+friday at 7
+what does she like
+is her birthday soon
+give me gift ideas under 30
+add the gift to my list
+== job-apply
+help me write a message asking for a raise
+i make 15 an hour
+i want 17
+make it confident
+not that confident
+practice it with me
+== car
+my check engine light is on
+what could it be
+how much to fix
+find a mechanic near me
+remind me to go saturday
+log 40 for the scan
+== taxes
+do i need to save for taxes
+on the website money
+how much of 600
+put that aside
+whats in the tax pile now
+when do i pay it
+== game-plan
+what should my goal be for january
+make it 2 clients
+break it down
+what do i do this week
+and today
+set it all up
+what did you just set up
+== shut-up
+hey
+not now
+i said stop
+ok im back
+where were we
+whats my day
+== weather-plan
+is it gonna snow
+when
+move my saturday stuff if it does
+did you move anything
+whats saturday now
+leave it
+== contact
+add contact marlo 555 0188
+he is the fence guy
+call him
+text him im on my way
+whats his number
+change it to 555 0189
+whats marlos number
+== quiz
+quiz me on my pitch
+we build clean fast sites for local shops
+too long?
+fix it
+say it back slow
+save that as my pitch
+whats my pitch
+== repeat
+whats my balance
+what
+huh
+say it like a normal person
+just the number
+ok whats it for
+== late-lead
+i talked to a lady at the nail place
+glow nails
+she seemed interested
+her name is tess
+number 555 0111
+follow up tuesday
+what do i say on tuesday
+== goals
+how do i get better at this
+be specific
+make that a daily thing
+remind me at 8 every day
+how am i doing so far
+what should i stop doing
+== wrap
+end of day
+what did i get done
+what slipped
+move it to tomorrow
+whats tomorrow look like now
+anyone i owe a reply
+ok night jarvis
+== new-years
+happy new year jarvis
+whats today again
+is anything open
+what should i do with a day off
+give me 3 goals for the year
+save those
+make the first one smaller
+when do i start
+== overwhelmed
+too much going on
+rent, the client thing, and my phone is cracked
+which first
+how much to fix a screen
+can i wait on that
+ok set up the other two
+what did you set
+== follow-numbers
+i made 200 saturday
+and 85 sunday
+minus 40 for supplies
+whats my profit
+save 20 percent of it
+whats left to spend
+whats that a month if i do it every weekend
