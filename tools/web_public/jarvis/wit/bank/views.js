@@ -1060,11 +1060,11 @@ export const VIEWS = [
     "Probably out there, painfully far away. The nearest star is over four years off at the speed of light. Even I would stop answering messages.",
   ], "Best place to look close by: the moons Europa and Enceladus. Both hide an ocean under the ice, and that is where I would send the boat."],
   ["moon", "did (we|they|humans|man|nasa|people|america|americans) (really |actually |ever )?(land|go|walk|been) (on|to) the moon|(was|is) the moon landings? (really |actually )?(fake|faked|real|staged|a hoax)|were the moon landings (fake|faked|real|staged)", "moon landing|the moon landing|moon landings|the moon landings", [
-    "Yes. Six times between 1969 and 1972, with 382 kilos of rock brought home that labs all over the world have checked.",
-    "We did. They left mirrors up there, and observatories still bounce lasers off them today. Hard to do with a film set.",
-    "Yes, and my favourite evidence is the Soviet Union. They were tracking it, they had every reason to shout fake, and they said congratulations.",
-    "Really did. An orbiter has since photographed the landing sites, and you can see the tracks the astronauts left.",
-    "Yes. Some four hundred thousand people worked on it. Four hundred thousand people cannot keep a surprise party secret.",
+    "It was real. Six landings between 1969 and 1972, with 382 kilos of rock brought home that labs all over the world have checked.",
+    "Real. They left mirrors up there, and observatories still bounce lasers off them today. Hard to do with a film set.",
+    "We went, and my favourite evidence is the Soviet Union. They were tracking it, they had every reason to shout fake, and they said congratulations.",
+    "It happened. An orbiter has since photographed the landing sites, and you can see the tracks the astronauts left.",
+    "Real. Some four hundred thousand people worked on it. Four hundred thousand people cannot keep a surprise party secret.",
   ], "Twelve people have walked on it. The flag looks as if it waves because a rod held it out and there is no air to stop it swinging."],
   ["flat-earth", "is the (earth|world) (really |actually )?(flat|round)|do you (think|believe)( that)? the (earth|world) is (flat|round)", "flat earth|the flat earth|flat earthers|flat earth theory", [
     "Round, slightly fat at the middle, like most of us after the holidays. Eratosthenes measured it with a stick and a shadow over two thousand years ago.",
