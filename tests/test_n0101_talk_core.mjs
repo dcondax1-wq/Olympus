@@ -1,5 +1,5 @@
 // A talk like with a person, without a page: cut in at once and on from the same word, nods, listening sounds, no signal, a closed app, work handed over. Pretend Google (live_server.cjs). node tests/test_n0101_talk_core.mjs  (~25 s)
-import { createRequire } from 'module'; import { createLive, WHY, T, nod } from '../tools/web_public/jarvis/live/live.js'; import { createHands, doing } from '../tools/web_public/jarvis/live/ask.js'; import { wordsFor } from '../tools/web_public/jarvis/live/who.js'; import { asksWhy, wantsTalk, create } from '../tools/web_public/jarvis/extra/talk.js';
+import { createRequire } from 'module'; import { createLive, WHY, T, nod } from '../tools/web_public/jarvis/live/live.js'; import { createHands, doing } from '../tools/web_public/jarvis/live/ask.js'; import { wordsFor } from '../tools/web_public/jarvis/live/who.js'; import { asksWhy, wantsTalk, create } from '../tools/web_public/jarvis/extra/talk.js'; import { Queue } from '../tools/web_public/jarvis/live/worklet.js';
 const { Google } = createRequire(import.meta.url)('./live_server.cjs'), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let n = 0, bad = 0; const ok = (name, good, was = '') => { n++; if (!good) { bad++; console.log('FAIL', name, typeof was === 'string' ? was : JSON.stringify(was)); } };
 const till = async (f, ms = 3000) => { const t = Date.now(); while (Date.now() - t < ms) { if (f()) return true; await wait(5); } return false; };
@@ -14,7 +14,9 @@ function talk(o = {}) {
 }
 const mic = async (x, ms, v = 0.2) => { for (let t = Date.now(); Date.now() - t < ms;) { x.L.audio(v > 0.02 ? loud() : new Int16Array(640), v); await wait(38); } };          // real time: what counts here is how fast
 
-const parts = [async () => { // he cuts in
+const parts = [async () => { // the sound thread: silent at once without a click, and not one sample lost
+  const q = new Queue(48000), src = Float32Array.from({ length: 48000 }, (_, i) => 0.3 * Math.sin(i / 30)), got = [], b = new Float32Array(128), run = (k) => { const o = []; while (k--) { b.fill(0); q.fill(b); o.push(...b); } return o; }; q.push(src.slice()); got.push(...run(50)); const left = q.left; q.hold(true); const h = run(40); ok('silent within 6 ms', h.slice(288).every((v) => v === 0)); ok('without a click', h.every((v, i) => !i || Math.abs(v - h[i - 1]) < 0.05)); ok('kept', q.left === left); q.hold(false); got.push(...run(400)); ok('on from the same sample', src.every((v, i) => Math.abs(v - got[i]) < 1e-6)); q.push(src.slice()); run(20); q.hold(true); q.clear(); run(5); ok('thrown away when it was meant', q.left === 0 && run(5).every((v) => v === 0)); q.push(src.slice()); ok('and the next answer sounds', run(20).some((v) => v));
+}, async () => { // he cuts in
   const x = talk(); await x.L.start(); const S = x.S(); S.say('This is a long story about the garden, sir, and it goes on for quite a while yet', 9000, { end: false }); await till(() => x.L.state === 'speaking'); await mic(x, 400, 0.002);
   const t0 = Date.now(); await mic(x, 800); const h = x.P.holds[0]; ok('silent by itself before Google says anything', h && h[0] === true && h[1] - t0 < 750, h && h[1] - t0); ok('the screen hears him', x.L.state === 'hearing', x.L.state); ok('nothing is thrown away yet', x.P.cleared === 0 && x.P.left() > 1000);
   await mic(x, 2000, 0.002); ok('it was nothing: on from the same word', x.P.holds.length === 2 && x.P.holds[1][0] === false && Math.abs(x.P.holds[1][2] - h[2]) < 1500 && x.L.state === 'speaking', x.P.holds);
