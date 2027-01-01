@@ -1,5 +1,5 @@
 diff --git a/tools/web_public/jarvis/ear.js b/tools/web_public/jarvis/ear.js
-index 101b3cfd1..46055fe06 100644
+index 82f6045db..9c920c7f0 100644
 --- a/tools/web_public/jarvis/ear.js
 +++ b/tools/web_public/jarvis/ear.js
 @@ -167,7 +167,7 @@ export function createEar(o) {
@@ -12,10 +12,10 @@ index 101b3cfd1..46055fe06 100644
      /* ---- pages: back, the first one */
      if (/^(?:go |take me |bring me |send me |get me )?(?:back|one back|a page back)(?: (?:a page|one|to (?:the )?(?:last|previous|other) (?:one|page)|where i was|there))?$|^(?:go )?back to (?:the )?(?:last|previous|other|one before) ?(?:one|page)?$/.test(t) && pageL.length && (!it || it.kind === 'page')) { if (pageL.length < 2) return R(`${pageL[0].label} is the only page of this talk, sir. Swipe from the left edge to leave it.`, 'ear_back'); pageL.pop(); const p = pageL[pageL.length - 1]; return R(`Back to ${p.label}, sir.`, 'ear_back', { links: [{ href: p.href, label: 'Open ' + p.label }], openRequest: p }); }
 diff --git a/tools/web_public/jarvis/extra/world.js b/tools/web_public/jarvis/extra/world.js
-index b5ee1d687..86014e54a 100644
+index 547ba6dac..78ff31e46 100644
 --- a/tools/web_public/jarvis/extra/world.js
 +++ b/tools/web_public/jarvis/extra/world.js
-@@ -18,6 +18,7 @@ const PLAINLY = /^(?:what|whats|does|have|this|that|with|from|your|about|when|wh
+@@ -20,6 +20,7 @@ const PLAINLY = /^(?:what|whats|does|have|this|that|with|from|your|about|when|wh
  const strange = (q, k) => { const own = `${k.text} ${ruleOf(k.n)}`.toLowerCase(); return (q.match(/[a-z]{3,}/g) || []).filter((w) => (w.length > 3 || ELSEWHERE.test(w)) && !PLAINLY.test(w) && !own.includes(w.slice(0, 5).replace(/(?:es|s|ed|ing)$/, ''))); };
  const LOOSE = /^(?!what is in the (?:news|world))(?:what|who|where|when|how|which|whats)(?: (?:is|are|was|were|much|many|about))* (?:up|on|in|at|left|due|due first|next|new|open|good|here|there|today|tomorrow|tonight|first|needed|still|running|missing|the (?:total|plan|move|date|time|rest|spare|wifi|list|code|password|thing|one|next one|first one|second one|other one|score of it))\b(?! (?:in|with|about|from) (?!there|here))(?:.{0,18})$/;
  const DO = /^(?:remind|add|put|set|note|write|log|schedule|text|call|email|message|move|delete|open|play|buy|order|book|start|stop|cancel|remember|save|create|make me|turn|send|post|pay|sell|show my|read my|draft|plan)\b/;
@@ -23,7 +23,7 @@ index b5ee1d687..86014e54a 100644
  const ASK = /^(?:convert|best|good|fun|who|whos|what|whats|when|where|which|why|how|is|are|was|were|did|does|do|can|has|have|explain|define|tell me (?:about|who|what|when|where|why|how)|give me|recipe|any|recommend|suggest|news|latest|things to do|movies?|films?|shows?|books?|another word|synonyms?|opposite)\b|\b(?:recipe|news|score|capital|population|birthday|net worth|age|height|record|standings)$| recipe\b/;
  /** a question that can only be about the world, so it may go before everybody else. The rest waits until nobody here knew (op.late) */
  const SURELY = [/^how many [a-z]+ [a-z]+(?: [a-z]+)* (?:books|movies|films|seasons|episodes|songs|albums) are there$/, /^why (?:do|does|are|is|did|was|were|cant|can)\b|^what (?:causes?|caused)\b/, /^(?:who|which [a-z]+) (?:invented|discovered|built|killed|shot|assassinated|composed|conquered|designed|was the (?:first|last|[a-z]+th|youngest|oldest)|has the most|won the)\b/,
-@@ -44,7 +45,7 @@ export function steps(q, text) {
+@@ -46,7 +47,7 @@ export function steps(q, text) {
  }
  const MORE = /\b(?:explain|like (?:im|i am|youre|you are) |in detail|in depth|deeper|step by step|compare|pros and cons|for (?:a |an )?(?:kid|child|beginner|dummy|dummie)s?\b|essay|examples?)\b/;
  export function create({ OS, fetch: f, now, late: slowest, embed, parts } = {}) {
@@ -32,20 +32,20 @@ index b5ee1d687..86014e54a 100644
    const load = () => kit || (kit = Promise.all(['net', 'facts', 'sports', 'news', 'culture', 'misc'].map((n) => import(`../world/${n}.js`))).then(([a, b, c, d, e, g]) => {
      const net = a.createNet({ fetch: f, ...(slowest ? { late: slowest } : {}) }), facts = b.createFacts({ net, now: clock }), o = { net, facts, now: clock }, word = (w) => net.json('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w));
      return { net, facts, sports: c.createSports(o), news: d.createNews(o), culture: e.createCulture(o), misc: g.createMisc({ ...o, word }), web: web = createWeb({ net, now: clock, parts, embed: embed || (() => (typeof window !== 'undefined' && window.JARVIS_EMBED) || null) }) };
-@@ -74,6 +75,8 @@ export function create({ OS, fetch: f, now, late: slowest, embed, parts } = {})
+@@ -77,6 +78,8 @@ export function create({ OS, fetch: f, now, late: slowest, embed, parts } = {})
      const about = lastOne && clock() - lastOne.at < 300000 ? lastOne : null; if (about && /\b(?:he|she|they|him|her|it)\b/.test(q) && !/\b(?:they|it)\b.* in [a-z]/.test(q) && q.split(' ').length < 10 && !HIS.test(q) && !/\b(?:does|is|did|was|will) it (?:mean|take|safe|true|bad|ok|okay|legal|illegal|normal|possible|cheaper|better|worth|cost to)\b/.test(q)) q = q.replace(/\b(?:he|she|they|him|her|it)\b/, about.name.toLowerCase().replace(/ \(.*\)$/, '').replace(/[^a-z0-9à-ÿ ]/g, ''));
      if (/^(?:how|hows) (?:is|are|was|were|did) (?:the |an? )?[a-z'-]+(?: [a-z'-]+)?(?: (?:doing|going|looking|today|now|so far))*$/.test(q) && !/ (?:made|spelled|calculated|formed|born|built|grown|produced|created|measured|elected|chosen|invented|discovered|die|died|fall|start|begin|end)$/.test(q)) return null;          // "how is X" asks after something of his
      // the very same question is in the packs on this phone: nothing leaves, so "my" in it does no harm ("why does my cat purr")
 +    // the first question unpacks the encyclopedia: on a slow phone "what time is it" stood 20 seconds behind it (GUARD, 2027-01-01). What is plainly this device's own goes on at once and the packs wake up meanwhile
 +    if (warm < 2 && !(op && op.late) && (OWNQ.test(q) || DO.test(q) && !rules(q, clock()))) { clearTimeout(rest); if (!warm) rest = setTimeout(() => { warm = 1; load().then(() => web.packs.ask('how tall is a giraffe')).then(() => { warm = 2; }, () => { warm = 0; }); }, 6000); return null; }          // six quiet seconds first: the work would slow his next answer
      const was = q, late0 = !!(op && op.late), K = await load(), W = web, easy0 = / in (?:simple|plain|easy) (?:words|terms|english)$| (?:simply|explain it like im (?:five|5)|like im (?:five|5))$/, real = /\b(?:real|full|birth|actual|legal) name\b/.test(q), plainQ = plain(q.replace(easy0, '')); if (real && !smart && !HIS.test(q) && !NEAR.test(q)) { const p = await W.packs.ask(q, false, true).catch(() => null); if (p) return back(W.packed(p, q), 'pack', q); }
-     if (!smart) { const c = rules(q, clock()); if (c) return back(c, 'rule', q); const d0 = DO.test(q) || DESK.test(q) || LOOSE.test(q) || HIS.test(q.replace(MEANT, ' ')) ? null : K.misc.match(q); if (d0 && d0.local) return back(await d0.run(), d0.id, q); } const fresh = W.changes(q); if (plainQ !== q && !HIS.test(q)) q = plainQ;
-     if (!smart && !DO.test(q) && !(DESK.test(q) && !late0)) { const toMe = /^(?:(?:what|how|who|where|why|when)(?: [a-z]+)? )?(?:are|were|do|did|have|can|will|would) you\b/.test(q) || !ASK.test(q) && !late0, p = (await W.packs.exact(was).catch(() => null)) || (toMe ? null : await W.packs.ask(plainQ).catch(() => null)); const own = HIS.test(q.replace(MEANT, ' ')) || NEAR.test(q); if (p && p.x >= (own ? 1 : 0.84) && (!own || p.n > 1 || p.x >= 2) && (!fresh || dated(p.text, q))) return back(W.packed(p, plainQ), 'pack', q); }
+     if (!smart) { const c = rules(q, clock()); if (c) return back(c, 'rule', q); const d0 = DO.test(q) || DESK.test(q) || LOOSE.test(q) || HIS.test(q.replace(MEANT, ' ')) ? null : K.misc.match(q); if (d0 && d0.local) return back(await d0.run(), d0.id, q); } const LAST = /^who (?:won|were the winners of) (?:the |this )?(?:last|latest|most recent|newest)\b/.test(q), fresh = LAST || W.changes(q); if (plainQ !== q && !HIS.test(q)) q = plainQ;
+     if (!smart && !DO.test(q) && !(DESK.test(q) && !late0)) { const toMe = /^(?:(?:what|how|who|where|why|when)(?: [a-z]+)? )?(?:are|were|do|did|have|can|will|would) you\b/.test(q) || !ASK.test(q) && !late0, p = (await W.packs.exact(was).catch(() => null)) || (toMe ? null : await W.packs.ask(plainQ).catch(() => null)); const own = (HIS.test(q.replace(MEANT, ' ')) || NEAR.test(q)) && !FILM.test(q); if (p && p.x >= (own ? 1 : 0.84) && (!own || p.n > 1 || p.x >= 2) && (!fresh || dated(p.text, q))) return back(W.packed(p, plainQ), 'pack', q); }
 diff --git a/tools/web_public/jarvis/human.js b/tools/web_public/jarvis/human.js
-index 5cedb9d75..84a1e8c12 100644
+index e382ade39..8785bfc17 100644
 --- a/tools/web_public/jarvis/human.js
 +++ b/tools/web_public/jarvis/human.js
-@@ -531,7 +531,7 @@ export function createHuman(opts) {
+@@ -532,7 +532,7 @@ export function createHuman(opts) {
        if ((m = /^(?:make (?:it|that)(?: one)?|make the [a-z]+ one|change (?:it|that) to|move (?:it|that) to|better|rather|lets say) (.+)$/.exec(t)) || (just && (m = /^((?:at )?\d{1,2}(?:[: ]\d\d)?(?: ?[ap]m)?|noon|midnight|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)$/.exec(t))) || (m = /^the [a-z]+ one (?:at|to|on) (.+)$/.exec(t))) return /^(shorter|funnier|sound|less|more|a |two|three|simpler)\b/.test(m[1]) ? null : { run: [`make it ${timeOf(m[1])}`] };
        const sw = /\bnot ([A-Z][\w']+),?\s+(?:i meant?|but|it'?s|make it|its)\s+([A-Z][\w']+)/i.exec(raw) || (/\bi meant ([A-Z][\w']+),? not ([A-Z][\w']+)/i.exec(raw) || []).slice(0, 3).reverse(); const T0 = /(?:added|Set for|Set):\s*(.+)$/m.exec(M.text), parts = T0 ? T0[1].replace(/\. I say it then.*$|\.$/, '').split(', ') : [];
        if (sw && sw[1] && sw[2] && parts.length > 1) { const [from, to] = /\bi meant? \S+,? not\b/i.test(raw) ? [sw[0], sw[1]] : [sw[1], sw[2]], what = parts[0]; if (what.toLowerCase().includes(from.toLowerCase())) return { run: ['undo the last thing', `remind me to ${what.replace(new RegExp(from, 'i'), to)} on ${parts.slice(1).join(' at ')}`] }; }
