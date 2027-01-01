@@ -618,6 +618,7 @@ export function createJarvis(opts) {
   /** an answer the engine gave beside this chain (renaissance/os/jarvis-plus.js): "that" and "it" are about it now. Only a harmless one (its tool is on the list) may enter the talk the AI sees */
   function heard(q, r, tool) {
     const t = str(q, 600); if (!t || !isObj(r) || !r.text) return; Human.told(t, r); lastText = str(r.text, 2400); lastQ = t; lastR = { links: [], follow: [], steps: [], ...r, text: str(r.text, 2400), intent: str(r.intent, 40) || 'core', src: 'core', private: !HARMLESS.test(tool || '') || !!r.private };
+    if (/^(?:phone|calls|mac|pc)$/.test(r.team || r.src || '')) return;          // an order to an app carries a name, a message or what he searches for: none of it is talk for an AI ("google" and his garage word, 2027-01-01)
     if (!lastR.private && !r.pending && !stays(t) && !cutOf(t).what.length && !(Keep && Keep.looksPrivate(r.text))) keepTurn(t, r); else if (!stays(t) && !cutOf(t).what.length && !HUSH.test(t) && !MINE.test(t) && !named(t) && !OWNED.test(tool || '')) keepTurn(t, { text: SHOWN });
   }
   /* ------------------------------------------------------------------------------------ the person in the talk (human.js) and the mind (docs/os/brief/MIND_FIRST.md) */
