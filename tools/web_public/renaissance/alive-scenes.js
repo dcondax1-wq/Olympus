@@ -1,5 +1,18 @@
-/* The scenes and the lights of renaissance/alive.js (read its header: what this is, who gets which scene, the rules). alive.js brings this file in once the page is up, with the
- * page's own words on its tag (data-scene, data-tone, data-acc, data-over, data-mode). One canvas; 30 pictures a second; whatever goes wrong here ends this file, never the page. */
+/* A PAGE THAT STOOD STILL GETS ITS OWN QUIET LIFE (owner 2027-01-01: "Nothing really moves unless I make it move ... have like moving parts", "I love your current layout", "Move every page").
+ * One canvas BEHIND the content, no layout change, no text moved, no number touched. alive.js only starts it: this file comes in after the page has loaded, with the page's own words on its tag, and not at all when he says
+ * "hold still" (OlyMotion.still). tools/alive_tag.py says which page gets which scene and writes the line:
+ *   <script src="../renaissance/alive.js?v=1" data-scene="price" data-tone="ice" defer></script>
+ * scene (what flows behind):  price  threads of price that drift by, a light runs along each        runway  a floor of light lines towards the horizon, lights come slowly nearer
+ *                             silk   a ribbon of fine threads that turns over itself                sky     stars that wheel round a pole over a dawn line
+ *                             routes the lines of a page being drawn, a light follows each          surface a slow swell of fine points
+ *                             arcs   fine rings with ticks, each turning its own way                motes   dust in light, near soft and far sharp
+ *                             lattice a net of points turning in space, lights along its threads   air     only fine points of light that sink through a picture
+ * tone: ice (trading), neon (home, money), dawn (planner), coral (agency), cyan (JARVIS and settings), page (the page's own --hub-acc), or data-acc="#rrggbb".
+ * data-over="#id": where the page shows a dark picture of its own on top (Home's mountain), the scene runs in front of that one element, never over its words. data-mode="edges": only edges.
+ * inside (what is there already): a light travels along the edge of the cards, along progress bars and drawn chart lines; one slow sheen on the card with the main number.
+ * Where a page fills the window with a colour of its own, the canvas goes right above that colour, below everything else; where no background shows at all it only runs along the panel edges.
+ * 30 pictures a second, sharp up to 2x; sleeps in a hidden tab; draws less by itself on a slow machine (slower()).
+ * Whatever goes wrong here ends this file, never the page. window.OlyAlive = { scene, mode, cards, ms, stop() } for the test (tests/test_p0101_move_b.cjs). */
 (function () {
   'use strict';
   var W = window, D = document, R = D.documentElement, me = D.currentScript, opt = (me && me.dataset) || {};
@@ -266,7 +279,9 @@
   }
   var io = W.IntersectionObserver && new IntersectionObserver(function (L) { L.forEach(function (e) { for (var i = 0, A = cards.concat(words); i < A.length; i++) if (A[i].el === e.target) A[i].on = e.isIntersecting; }); }, { rootMargin: '20px' });
   function free(el, which) { var c = getComputedStyle(el, which).content; return c === 'none' || c === 'normal'; }
-  function wear(el, kind) { if (/\balv-/.test(el.className)) return true; var s = free(el, '::after') ? 'a' : free(el, '::before') ? 'b' : ''; if (!s) return false; el.classList.add('alv-' + kind, 'alv-' + s); return true; }
+  function wear(el, kind) { if (/\balv-/.test(el.className)) return true; var s = free(el, '::after') ? 'a' : free(el, '::before') ? 'b' : ''; if (!s) return false; el.classList.add('alv-' + kind, 'alv-' + s); if (kind === 'sheen') slant(el); return true; }
+  /** the band leans as far as it can without touching the sides of its own box: a wide card more, a tall one hardly */
+  function slant(el) { var w = el.offsetWidth, h = el.offsetHeight || 1, d = Math.min(18 * Math.PI / 180, Math.atan(.17 * w / h)); el.style.setProperty('--alv-d', (90 + d * 180 / Math.PI).toFixed(1) + 'deg'); el.style.setProperty('--alv-w', (.14 * w * Math.cos(d)).toFixed(1) + 'px'); }
   function rail(el) { var n = el.closest('nav'); return !!n && (n.offsetHeight < 200 || /fixed|sticky/.test(getComputedStyle(n).position)); }      // the bar you tap is not a card, a long list of links is
   function look() {                                                 // find them; runs once the page stands, again after the page drew something new (3 s apart at most)
     var all = D.body.getElementsByTagName('*'), got = [], say = [], big = null, size = 0, bars = 0, i, W1 = innerWidth, lim = Math.min(all.length, 2600), H1 = innerHeight;
@@ -291,12 +306,13 @@
     if (io) { words.forEach(function (q) { io.unobserve(q.el); }); say.forEach(function (q) { io.observe(q.el); }); } words = say;
     if (over) got.sort(function (a, b) { return b.el.offsetWidth * b.el.offsetHeight - a.el.offsetWidth * a.el.offsetHeight; }).splice(24);
     cards = got.map(function (c, k) { var old = null; cards.forEach(function (o) { if (o.el === c.el) old = o; }); if (old) { old.q = c.q; return old; } var n = { el: c.el, q: c.q, on: !io, T: 7 + S.rnd() * 5, o: (k * .37 + S.rnd() * .5) % 1 }; if (io) io.observe(c.el); return n; }); W.OlyAlive.cards = cards.length;
-    if (big && size >= 22 && !D.querySelector('.alv-sheen')) { var card = null; for (i = 0; i < got.length; i++) if (got[i].el.contains(big)) card = got[i].el; if (card) { var pos = getComputedStyle(card); if (pos.position !== 'static' && pos.overflow !== 'scroll' && pos.overflowY !== 'auto') wear(card, 'sheen'); } }
+    var worn = D.querySelector('.alv-sheen'); if (worn) slant(worn);
+    if (big && size >= 22 && !worn) { var card = null; for (i = 0; i < got.length; i++) if (got[i].el.contains(big)) card = got[i].el; if (card) { var pos = getComputedStyle(card); if (pos.position !== 'static' && pos.overflow !== 'scroll' && pos.overflowY !== 'auto') wear(card, 'sheen'); } }
     lines();
   }
   function lines() {                                                // a light along a drawn chart line: a copy of the line, only a short piece of it seen
     var L = D.querySelectorAll('svg'), n = D.querySelectorAll('.alv-line').length;
-    for (var i = 0; i < L.length && n < 5; i++) {
+    for (var i = 0; i < L.length && n < 3; i++) {
       var s = L[i], b = s.getBoundingClientRect(); if (b.width < 90 || b.height < 18 || s.querySelector('.alv-line')) continue;
       var best = null, far = 80, P = s.querySelectorAll('path,polyline'); if (P.length > 400) continue;
       for (var k = 0; k < P.length; k++) { var p = P[k], cs = getComputedStyle(p), r = p.getBoundingClientRect(); if (cs.fill !== 'none' || cs.stroke === 'none' || r.width < 80 || r.height < 3 || cs.strokeDasharray !== 'none' || !p.getTotalLength) continue; if (r.width > far) { far = r.width; best = p; } }
@@ -305,7 +321,7 @@
       if (st.vectorEffect === 'non-scaling-stroke') { var m = best.getScreenCTM(), a = null, sum = 0; for (k = 0; k <= 40; k++) { var q = best.getPointAtLength(len * k / 40), X = m.a * q.x + m.c * q.y, Y = m.b * q.x + m.d * q.y; if (a) sum += Math.hypot(X - a[0], Y - a[1]); a = [X, Y]; } len = sum; }
       c.removeAttribute('id'); c.removeAttribute('style'); c.setAttribute('class', 'alv-line'); c.setAttribute('aria-hidden', 'true'); var sw = parseFloat(st.strokeWidth) || 1.5, piece = Math.max(len * .09, 8);
       c.style.cssText = 'fill:none;stroke:rgb(' + part(1) + ');stroke-width:' + (sw * 1.25) + ';stroke-dasharray:' + piece + ' ' + (len + piece) + ';stroke-linecap:round;vector-effect:' + st.vectorEffect + ';pointer-events:none;opacity:.9'; best.after(c); n++;
-      if (c.animate) c.animate([{ strokeDashoffset: piece }, { strokeDashoffset: -len, offset: .8 }, { strokeDashoffset: -len }], { duration: 8200 + 1300 * (n % 3), iterations: Infinity, easing: 'linear', delay: n * 700, fill: 'backwards' });
+      if (c.animate) c.animate([{ strokeDashoffset: piece }, { strokeDashoffset: -len, offset: .8 }, { strokeDashoffset: -len }], { duration: 8200 + 1300 * (n % 3), iterations: Infinity, easing: 'steps(' + Math.round((8.2 + 1.3 * (n % 3)) * 30) + ')', delay: n * 700, fill: 'backwards' });
     }
   }
   /** the colour for what the page draws itself: on a page shown as its negative the whole page is turned, so give the page's own side */
@@ -314,9 +330,10 @@
   function dress() {
     var s = D.createElement('style'); s.id = 'oly-alive-css';
     s.textContent = ':is(.alv-a)::after,:is(.alv-b)::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-repeat:no-repeat}'
-      + '.alv-sheen.alv-a::after,.alv-sheen.alv-b::before{background-image:linear-gradient(108deg,rgba(var(--alv),0) 40%,rgba(var(--alv),.045) 46%,rgba(var(--alv-hi),.085) 50%,rgba(var(--alv),.045) 54%,rgba(var(--alv),0) 60%);background-size:320% 100%;animation:alv-sheen 11s cubic-bezier(.4,.1,.6,.9) 1s infinite both}'
-      + '.alv-bar.alv-a::after,.alv-bar.alv-b::before{background-image:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));background-size:54px 100%;animation:alv-bar 5.4s cubic-bezier(.45,.1,.55,.9) infinite both}'
-      + '@keyframes alv-sheen{0%{background-position:100% 0}62%,100%{background-position:0% 0}}@keyframes alv-bar{0%{background-position:-60px 0}70%,100%{background-position:calc(100% + 60px) 0}}'
+      // both move by transform and opacity alone (the phone's graphics chip does it, nothing is painted again), and never leave their card, so nothing has to be cut off
+      + '.alv-sheen.alv-a::after,.alv-sheen.alv-b::before{right:auto;width:45%;opacity:0;background-image:linear-gradient(var(--alv-d,90deg),rgba(var(--alv),0) calc(50% - var(--alv-w,40px)),rgba(var(--alv),.045) calc(50% - var(--alv-w,40px)*.42),rgba(var(--alv-hi),.085) 50%,rgba(var(--alv),.045) calc(50% + var(--alv-w,40px)*.42),rgba(var(--alv),0) calc(50% + var(--alv-w,40px)));animation:alv-sheen 11s linear 1s infinite both}'
+      + '.alv-bar.alv-a::after,.alv-bar.alv-b::before{right:auto;width:30%;opacity:0;background-image:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));animation:alv-bar 5.4s linear infinite both}'
+      + '@keyframes alv-sheen{0%{transform:translate3d(0,0,0);opacity:0}14%{opacity:1}54%{opacity:1}68%,100%{transform:translate3d(122%,0,0);opacity:0}}@keyframes alv-bar{0%{transform:translate3d(0,0,0);opacity:0}18%{opacity:1}52%{opacity:1}70%,100%{transform:translate3d(233%,0,0);opacity:0}}'
       + '@media print{#oly-alive,.alv-line{display:none!important}}';
     D.head.appendChild(s);
   }

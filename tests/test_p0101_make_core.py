@@ -5,7 +5,7 @@ from core import store, tools, tools_make as M
 
 ROOT = kit.ROOT; A = "Add a login to the planner page"; B = "Make the Kalshi page show yesterday too"
 DOC = {"v": 1, "things": [{"id": "mpush1", "kind": "counter", "title": "Push-ups", "n": 40}, {"id": "mnote1", "kind": "note", "title": "Remember", "text": "zzwater the plants"}], "cmds": [{"id": "cnight1", "when": "good night", "steps": ["what is on tomorrow"]}], "look": {"colour": "red", "name": ""}}
-def order(t=A, **k): return tools.call("make_order", {"title": t, **k})
+def order(t=A, **k): return tools.call("make_wish", {"title": t, **k})
 
 
 class Orders(kit.Case):
@@ -16,7 +16,7 @@ class Orders(kit.Case):
     def test_what_is_never_written_down(self):
         for t in ("Make the bot buy 2 contracts at the open", "Add a button that arms atlas", "Build a page that places trades", "Turn on the bots from the home page", "go long nq"): r = order(t); self.assertEqual("denied", r["kind"], t)
         for t in ("Add a note: my password is hunter22",): self.assertEqual("denied", order(t)["kind"])
-        self.assertFalse(tools.call("make_order", {"title": A}, mission="mission_x")["ok"]); self.assertEqual("which", order("  ")["kind"] if not order("  ")["ok"] else ""); self.assertEqual([], store.find("feature"))
+        self.assertFalse(tools.call("make_wish", {"title": A}, mission="mission_x")["ok"]); self.assertEqual("which", order("  ")["kind"] if not order("  ")["ok"] else ""); self.assertEqual([], store.find("feature"))
         for t in ("Close the accounts tab by itself", "Add a counter to the trades page", "Show the sell price on the Kalshi page", "Sort the orders list by day"): self.ok(order(t))
     def test_the_list_by_voice(self):
         for s in ("show my feature orders", "what did I order for jarvis", "What features did I order?", "what did I ask Claude to build"): self.assertIn("no open feature orders", self.ok(kit.say(s))["say"], s)
@@ -27,7 +27,7 @@ class Orders(kit.Case):
         order(); order(B); self.assertIn("Done: Add a login", self.ok(kit.say("the login order is done"))["say"]); self.assertIn("marked done", self.ok(kit.say("is the login done"))["say"]); self.ok(kit.say("undo that")); self.assertIn("2 features", kit.say("show my feature orders")["say"])
         self.assertIn("Off the list: Make the Kalshi", self.ok(kit.say("drop the kalshi order"))["say"]); self.assertIn("1 feature on order", kit.say("show my feature orders")["say"]); self.ok(kit.say("undo that")); self.assertIn("2 features", kit.say("show my feature orders")["say"])
         r = tools.call("make_order_drop", {}); self.assertEqual("which", r["kind"]); self.assertEqual(2, len(r["choices"])); self.assertIn("no open feature order like that", tools.call("make_order_done", {"order": "the piano"})["say"])
-    def test_by_voice_alone(self): self.assertIn("On your feature list: Add a dark map", self.ok(kit.say("order a feature: add a dark map to the home page"))["say"]); self.assertEqual(("make_order", {"title": "add sleep to the planner"}), tools.match("new feature request: add sleep to the planner"))
+    def test_by_voice_alone(self): self.assertIn("On your feature list: Add a dark map", self.ok(kit.say("order a feature: add a dark map to the home page"))["say"]); self.assertEqual(("make_wish", {"title": "add sleep to the planner"}), tools.match("new feature request: add sleep to the planner"))
 
 
 class Hears(kit.Case):
