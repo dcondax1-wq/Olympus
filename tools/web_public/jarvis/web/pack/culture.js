@@ -1,4 +1,7 @@
 export default [
+  ['who plays batman in the new movie | who is the new batman | who is the current batman | the batman 2022 actor', 'Robert Pattinson, since The Batman in 2022.', 'The second one is planned for October 2027.'],
+  ['how long is the movie titanic | how long is titanic the movie | titanic running time', '3 hours and 14 minutes.', 'It came out on two tapes back when people rented it.'],
+  ['what car does james bond drive | james bond car | what is the james bond car | aston martin in james bond', 'An Aston Martin DB5, first seen in Goldfinger in 1964.', 'That one had an ejector seat and machine guns behind the lights.'],
 ['what is the plot of titanic the movie | what is the movie titanic about | titanic film story | titanic jack and rose', 'A rich girl named Rose and a poor artist named Jack fall in love on the doomed ship in 1912.', "James Cameron's 1997 film won 11 Oscars, tied for the most ever."],
 ['how does titanic the movie end | does jack die in titanic | titanic movie ending | how does jack die in titanic', 'Jack freezes to death in the water while Rose floats on a piece of wood and survives.', 'Cameron tested it with stunt people years later and found that both might have lived if they had moved around the right way.'],
 ['what is the godfather about | plot of the godfather | the godfather story | godfather movie summary', 'A New York mafia family is run by Vito Corleone, and his youngest son Michael is pulled into taking over.', 'Marlon Brando and Al Pacino star in the 1972 film, based on a novel by Mario Puzo.'],

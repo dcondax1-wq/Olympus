@@ -1,4 +1,5 @@
 export default [
+  ['is platinum worth more than gold | is gold or platinum more expensive | why is gold worth more than platinum', 'No, gold has cost more since about 2015, and lately a lot more.', 'Platinum is rarer, but far more people want to own gold.'],
 ['why is the sky blue | what makes the sky blue | how come the sky looks blue | reason the sky is blue', 'Because air scatters blue light far more than red, so blue reaches your eyes from every part of the sky.', 'Violet scatters even more, but sunlight has less of it and our eyes barely notice it.'],
 ['why are sunsets red | why is the sunset orange | what makes sunsets red and orange | why does the sky turn red at sunset', 'Because low sunlight crosses much more air, which scatters the blue away and leaves the reds and oranges.', 'Smoke, dust and volcanic ash in the air can make the colors even stronger.'],
 ['what causes a rainbow | how do rainbows form | what makes a rainbow | why do we see rainbows', 'Sunlight bends, splits into colors and bounces back inside raindrops.', 'You only see one with the sun behind you and the rain in front of you.'],
