@@ -1,0 +1,21 @@
+diff --git a/tools/web_public/jarvis/key-setup.js b/tools/web_public/jarvis/key-setup.js
+index 4b4eb6476..a63dbe2cb 100644
+--- a/tools/web_public/jarvis/key-setup.js
++++ b/tools/web_public/jarvis/key-setup.js
+@@ -28,6 +28,8 @@ export const ASKS = new RegExp(PRE + '(?:' + [
+   `give ${WHO} (?:${BRAIN}|${KEYS})`, `(?:get|buy|find) ${WHO} a (?:real |new |better )?brain`, `make ${WHO} ${KNOWS}`, `(?:get|be|become) ${KNOWS.replace('(?:er)?', 'er')}`,
+   `(?:i|i'?ve|i have)(?: have| got)?(?: just)?(?: got| made| copied)? (?:a|an|the|your|another|(?:my |a |the )?new|my (?:new |free )?(?:google|gemini|groq|api|ai)) ?(?:new |free |google |gemini |groq |api |ai )*key`, `here(?:'?s| is) ${KEYS}`,
+ ].join('|') + ')' + POST, 'i');
++/** "the brain on this phone" is the free one on his device (extra/local.js), not a key */
++const OWN = /\bbrain\b.{0,12}\b(?:on|of|in) (?:this|my|the) (?:phone|iphone|ipad|tablet|device|computer|mac(?:book)?|pc|laptop)\b/i;
+ const DROPS = /^\W*(?:(?:jarvis|hey|ok|okay|please|no|sir)[, ]+)*(?:(?:do not|don'?t|never|stop) (?:use|using|touch|take|taking) (?:that|this|the|my)(?: google| gemini)?(?: videos?(?: page)?(?:'s)?)? key(?: from the videos?(?: page)?)?|(?:forget|leave|drop|give back) (?:that|the videos?(?: page)?(?:'s)?) key(?: alone| from the videos?(?: page)?)?|leave my videos?(?: page)?(?:'s)? key alone)(?:[, ]+(?:please|again|anymore|any more|now|jarvis|sir))*\W*$/i;
+ const plain = (t) => String(t == null ? '' : t).slice(0, 300).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+ 
+@@ -170,6 +172,6 @@ export function createKeySetup({ J, doc = document, store = localStorage } = {})
+     const say = (x) => ({ text: x, say: x.replace(/"/g, ''), intent: 'key_borrow', src: 'rules', links: [], private: true }); if (own && !mine) return say('I do not use the key from the videos page. The one I have is the one you gave me here. To remove it, open Settings and tap Remove next to it.'); if (!own) return say('Understood. I leave the key of the videos page alone.');
+     B.forgetKey('gemini'); tell({ borrowed: false, provider: 'gemini' }); return say('Done. I no longer use that key, and the videos page still has it. Say "set up smart mode" when you want to give me my own.');
+   }
+-  return { open, close, borrow, drop, wants: (t) => ASKS.test(plain(t)), drops: (t) => DROPS.test(plain(t)), get isOpen() { return !!(box && box.open); } };
++  return { open, close, borrow, drop, wants: (t) => ASKS.test(plain(t)) && !OWN.test(plain(t)), drops: (t) => DROPS.test(plain(t)), get isOpen() { return !!(box && box.open); } };
+ }
+ export default createKeySetup;
