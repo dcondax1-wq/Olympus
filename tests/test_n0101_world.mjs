@@ -54,4 +54,7 @@ function world(o = {}) {
   is(knowhow('what does ubiquitous mean'), null); is(knowhow('what does quite mean'), null); ok(/resignation|leaving my position/.test((knowhow('how do i write a resignation letter') || {}).text || '')); const { w } = world(); ok(!/Nothing about/.test((await w.hear('any big news today', {})).text)); }
 // 14. records
 { for (const [q, rx] of [['who has the most nba points ever', /^LeBron/], ['how many rings does tom brady have', /^Seven/], ['who has the most home runs of all time', /Bonds/], ['what team has won the most super bowls', /Steelers/]]) ok(rx.test((knowhow(q) || {}).text || ''), q); is(knowhow('who made the most money this month'), null); }
+// 15. sure: what the page may bring here before anybody rewrites it
+{ const { w } = world(); for (const q of ['who wrote 1984', 'latest news about ukraine', 'any news on spacex', 'who was the lead singer of nirvana', 'things to do in san diego', 'how hot is the sun', 'how long to bake chicken thighs at 400', 'is martin luther king day a bank holiday', 'who plays batman in the dark knight']) ok(w.sure(q), q);
+  for (const q of ['who wrote this', 'who wrote the note about the roof', 'any news on the cpi', 'any news today', 'any news on my invoice', 'news about my client', 'things to do in the morning', 'things to do today', 'how tall is dave', 'who sings that', 'add who wrote 1984 to my list', 'how many jobs are there', 'any news from my landlord']) ok(!w.sure(q), q); }
 console.log(`WORLD: ${n} checks green`);
