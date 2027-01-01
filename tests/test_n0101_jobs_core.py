@@ -30,9 +30,9 @@ class Reading(Base):
         for t, do, where, when in [("research the ten best standing desks while i sleep", "look", "here", None), ("every monday make me a list of what i have to do this week", "own", "here", "mon"), ("when the mac is on, tidy my downloads", "tool", "mac", None), ("when my pc wakes up tidy my downloads", "tool", "pc", None),
                                    ("do this while im gone: compare notion and obsidian", "look", "here", None), ("when im back i want a page on how to price a website", "look", "here", None), ("overnight find me 10 plumbers in salem with a bad website", "leads", "here", None), ("each friday at 4 compare prices for standing desks", "look", "here", "fri")]:
             d = J.parse(t); self.assertEqual((do, where, when), (d["do"], d["where"], (d["when"] or {}).get("every")), t)
-        self.assertEqual("16:00", J.parse("each friday at 4 compare prices for standing desks")["when"]["at"])
+        self.assertEqual(5, J.parse("every month on the 5th compare prices for standing desks")["when"]["on"]); self.assertEqual("16:00", J.parse("each friday at 4 compare prices for standing desks")["when"]["at"])
     def test_not_a_job(self):
-        for t in ["what is open tonight", "whats on tv tonight", "how do i make money while i sleep", "remind me tonight to call mom", "play music while i sleep", "research our niche", "what should i do while i'm asleep", "what does every shop need", "thanks", "best mattress", "build me a website for a roofer tonight", "have claude fix the colors tonight", "every morning tell me the weather", "what jobs are hiring near me", "how did we do this month", "how did lit do this week", "will the overnight high get taken", "compare the overnight high and low", "what happened overnight", "what did you do while i was gone", "never text while driving", "write a caller script for the agency by tomorrow morning", "is overnight shipping worth it", "find me a job"]:
+        for t in ["what is open tonight", "whats on tv tonight", "how do i make money while i sleep", "remind me tonight to call mom", "play music while i sleep", "research our niche", "what should i do while i'm asleep", "what does every shop need", "thanks", "best mattress", "build me a website for a roofer tonight", "have claude fix the colors tonight", "every morning tell me the weather", "every month on the 5th show my tasks", "every friday show me my money", "what jobs are hiring near me", "how did we do this month", "how did lit do this week", "will the overnight high get taken", "compare the overnight high and low", "what happened overnight", "what did you do while i was gone", "never text while driving", "write a caller script for the agency by tomorrow morning", "is overnight shipping worth it", "find me a job"]:
             self.assertIsNone(J.parse(t), t); self.assertIsNone(TJ.follow(t, False), t)
     def test_never(self):
         for t, k in [("while i sleep buy 2 nq", "trade"), ("email maya the preview while im gone", "send"), ("while i sleep delete all my old notes", "wipe"), ("research stocks and buy the best one while i sleep", "pay"), ("when the mac is on empty the trash", "wipe"), ("when the mac is on, tidy my downloads and then delete them", "wipe"), ("every day at 6 buy 1 nq", "trade"), ("overnight pay the electric bill", "pay"), ("while im out post this on instagram", "send")]:
@@ -80,6 +80,13 @@ class Computer(Base):
     def test_the_phone_sends_one_twice(self):
         for _ in range(2): r = tools.call("job_take", {"uid": "p1", "words": "research the ten best desks"})
         drain(); self.assertEqual(3, len(ASKED)); f = tools.call("job_far", {"uids": ["p1"]})["jobs"]; self.assertEqual("done", f[0]["state"]); self.assertTrue(f[0]["result"]["parts"]); self.assertEqual("failed", tools.call("job_take", {"uid": "p2", "words": "delete my downloads", "do": "look"})["state"]); self.assertEqual(1, len(J.all_()))
+
+
+    def test_through_the_real_door(self):
+        """the phone's sealed command ends in core/remote.serve: taken, done, and its page goes back"""
+        from core import remote as R
+        run = lambda tool, **a: R.serve({"method": "POST", "path": "run", "body": {"agent": "jarvis", "tool": tool, "args": a}}); r = run("job_take", uid="far1", words="make me a list of what i have to do this week"); self.assertEqual("running", r["state"]); drain(); f = run("job_far", uids=["far1"])["jobs"][0]; self.assertEqual("done", f["state"]); self.assertTrue(f["result"]["own"]); r = run("job_take", uid="far2", words="research the ten best desks"); run("job_open", id="far2", what="cancel"); drain(); self.assertEqual([], ASKED)
+    def test_said_to_the_computer(self): self.assertEqual("job_hear", TJ.early_jobs("research the ten best desks while i sleep")[0]); self.assertIsNone(TJ.early_jobs("what is open tonight"))
 
 
 class Phone(Base):

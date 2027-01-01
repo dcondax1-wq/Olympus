@@ -18,7 +18,7 @@ ON = re.compile(r"\b(?:when(?:ever)?|once|as soon as|next time|if) (?:my |the )?
 AT = re.compile(r"\bon (?:my |the )?(?P<d>mac ?book|mac|computer|windows pc|pc|laptop)\b", re.I)
 DAYS = r"mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun"
 CLOCK = r"(?:at|around|by) (?P<at>noon|midnight|\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?)"
-EVERY = re.compile(rf"(?:\b(?:every|each) (?P<e>day|morning|evening|night|weekday|week|month|(?:{DAYS})(?:day)?)\b|\bon (?P<p>(?:{DAYS})days)\b|\b(?P<l>daily|weekly|monthly)\b(?! (?:report|summary|brief|page|list|plan)))(?: (?:morning|evening|night))?(?:,? {CLOCK})?", re.I)
+EVERY = re.compile(rf"(?:\b(?:every|each) (?P<e>day|morning|evening|night|weekday|week|month|(?:{DAYS})(?:day)?)\b|\bon (?P<p>(?:{DAYS})days)\b|\b(?P<l>daily|weekly|monthly)\b(?! (?:report|summary|brief|page|list|plan)))(?: (?:morning|evening|night))?(?: on the (?P<n>\d{{1,2}})(?:st|nd|rd|th)?)?(?:,? {CLOCK})?", re.I)
 LATER = re.compile(rf"^(?:(?P<d>tomorrow|today)(?: (?P<part>morning|evening|night|afternoon))?(?:,? {CLOCK})?|in the (?P<m>morning|evening)|{CLOCK.replace('?P<at>', '?P<at2>')}(?: (?P<d2>tomorrow|today|tonight))?),? ", re.I)
 LEAD = re.compile(r"^(?:(?:hey|hi|ok(?:ay)?|yo|so|and|then|also|please|pls|jarvis|sir|um+|uh+|alright|right|now|just|go ahead and|(?:can|could|would|will) (?:you|u)(?: please)?|i (?:want|need|would like) you to|i['’]?d like you to|(?:here(?:['’]?s| is) )?(?:a |another |one more |new )?(?:job|task|mission)(?: for (?:you|u|tonight|later))?\s*[:,-]?|(?:do|handle|take care of|get|finish|run) (?:this|that|it|these|this one)(?: (?:for me|done))?\s*[:,-]?|while you['’]?re at it)[ ,.:-]+)+", re.I)
 WANT = re.compile(r"^(?:(?:i|we) (?:want|need|would like|wanna have|want to have)|i['’]?d like|have|get me|give me|make me|write me|make|write|prepare|put together|do|build me) (?:me )?(?=(?:an? |the |one |some )?(?:\w+ ){0,2}(?:page|report|summary|write-?up|overview|comparison|briefing|one-?pager|breakdown|research|rundown)\b)", re.I)
@@ -81,7 +81,7 @@ def times(t):
     m = EVERY.search(t)
     if not m or m.start() and len(t) - m.end() > 1: return None          # only at the start or the end: "a page on what every shop needs" is no schedule
     e = (m["e"] or m["p"] or {"daily": "day", "weekly": "week", "monthly": "month"}.get((m["l"] or "").lower(), "")).lower(); at = hour(m["at"], m[0]) or ("19:00" if re.search("evening|night", m[0], re.I) else "08:00")
-    d = next((x for x in missions.DAYS if e.startswith(x)), ""); w = {"every": "month", "on": 1, "at": at} if e == "month" else {"every": d or {"week": "mon", "weekday": "weekday"}.get(e, "day"), "at": at}
+    d = next((x for x in missions.DAYS if e.startswith(x)), ""); w = {"every": "month", "on": max(1, min(31, int(m["n"] or 1))), "at": at} if e == "month" else {"every": d or {"week": "mon", "weekday": "weekday"}.get(e, "day"), "at": at}
     return w, flat(t[:m.start()] + " " + t[m.end():], 4000).strip(" ,")
 def once(t, now=None):
     """"tomorrow at 7 ...", "in the morning ..." -> (the second it starts, the rest) or None"""
@@ -123,6 +123,7 @@ def parse(text, now=None):
     if ASK.match(t) and not (said_job or back): return None          # "what should I do while I am asleep" is a question for now
     d = what(t, back)
     if d and d["do"] == "tool" and where == "here" and (when or not away and not said_job): return None          # "every morning give me the morning report": the schedule does that already (routine_every)
+    if d and d["do"] == "own" and when and re.match(r"(?:show|open|read|tell|what|see|check)\b", t, re.I): return None          # "every month on the 5th show my tasks" too: a thing shown, not a page made
     if d and d["do"] == "look" and where != "here" and FILES.search(t): d = None          # his files: a tool of that machine or nothing, never a question to the world
     if d and d["do"] == "look" and not (LOOK.match(t) or WANT.match(t) or PAPER.match(t) or said_job or back): return None
     if not d: return None if when or back or where == "here" and not said_job else {"words": t, "do": "", "where": where, "when": when}
