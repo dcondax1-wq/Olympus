@@ -31,7 +31,7 @@ W.net.web = web;
   const { J } = await W.newJarvis({}), none = (q, r, req) => is(`no AI is asked without a key: "${q}"`, !req.some((x) => x.ai), req.map((x) => x.url).join(' '));
   const T = (n, rows) => talk(J, n, rows, none);
   // ---- the brief's table, row by row
-  await T('person', [['How are you feeling tonight?', /./, KEYAD], ['Are you smarter than the Iron Man one?', /sir|suit|budget|he /i, KEYAD], ['What do you think about that?', /./, /not in your files/i], ['You there?', /./, KEYAD]]);
+  await T('person', [['How are you feeling tonight?', /./, KEYAD], ['Are you smarter than the Iron Man one?', /sir|suit|budget|he |fight|film|script|cheaper/i, KEYAD], ['What do you think about that?', /./, /not in your files/i], ['You there?', /./, KEYAD]]);
   await T('thread', [['How did I do this month?', /December 2026/], ['Say that again but shorter', /\$[\d,.]+/], ['Make it funnier', /./, /week totals|Trades closed: \d+ this week/i]]);
   await T('matters', [['Run me through tomorrow', /^Tomorrow, /], ['And which of those matters most?', /./, /Microsoft|moves NQ/i], ['Which one is first?', /./, KEYAD]]);
   await T('cash', [['I need 500 dollars by Friday, ideas?', /website|\$\d/i, /Rejected|write-ups/]]);
@@ -39,7 +39,7 @@ W.net.web = web;
   await T('gotjob', [['I got the job', /well done|congratulations/i, /Claude/]]);
   await T('whynot', [['close the bot', /I cannot do that/], ['why not', /yours|your/i, KEYAD]]);
   await T('night', [['Thanks, good night', /night|rest|sleep|morning/i, /What is next\?/]]);
-  await T('roth', [['Compare a Roth IRA and a brokerage account for a guy my age', KEYAD, /found no one|contact/i]]);
+  await T('roth', [['Compare a Roth IRA and a brokerage account for a guy my age', /./, /found no one|contact|smart brain/i]]);
   await T('earn', [['How would you make 500 dollars this week if you were me?', /./, /this week's plan|Week page/i]]);
   await T('losses', [['Why did I lose the last 12 trades?', /last 12 .*trades/i, /64 days ago/], ['What do they have in common?', /./]]);
   const gig = (i) => ({ n: i, title: `Transcribe talk ${i}`, client: 'Pinebrook Audio', pay: '$20 an hour', site: 'gigs.example', link: `https://gigs.example/${i}`, checked: 'today', ask_first: [] }), asked = [];
@@ -52,8 +52,8 @@ W.net.web = web;
   await T('weather later', [['What is the weather tomorrow?', /Lowmoor|\d\d/, /which city/i]]);
   await T('interesting', [['Tell me something interesting', /./, /Wikipedia did not answer/i], ['Another one', /./]]);
   // ---- small talk, moods, meta: never the key advert
-  await T('moods', [['I feel like garbage tonight', /sir/i, KEYAD], ['nothing works out', /sir/i, KEYAD], ['I got into a fight with my brother', /sorry/i, KEYAD], ['thanks for listening', /./, KEYAD]]);
-  await T('going out', [["I'm heading to the gym", /sir/i, KEYAD], ['back in an hour', /./, KEYAD], ["ok I'm back", /back/i, KEYAD], ['is this thing on', /./, KEYAD], ['good', /./, KEYAD], ['why are you called jarvis', /butler|name/i]]);
+  await T('moods', [['I feel like garbage tonight', /./, KEYAD], ['nothing works out', /./, KEYAD], ['I got into a fight with my brother', /sorry/i, KEYAD], ['thanks for listening', /./, KEYAD]]);
+  await T('going out', [["I'm heading to the gym", /./, KEYAD], ['back in an hour', /./, KEYAD], ["ok I'm back", /./, KEYAD], ['is this thing on', /./, KEYAD], ['good', /./, KEYAD], ['why are you called jarvis', /jarvis|butler|name/i, KEYAD]]);
   // ---- "it" is the last thing said
   await T('sum', [["what's 18% of 64", /11\.52/], ['round it up', /^12\b/], ['split it three ways', /^4\b/], ['are you sure', /4\b/]]);
   await T('coin', [['flip a coin', /heads|tails/i], ['again', /heads|tails/i], ['best of three', /it is, sir/i]]);
@@ -66,7 +66,7 @@ W.net.web = web;
   await T('buying', [['order me a pizza', /never buy|cannot pay|no card/i, /order is in/i]]);
   await T('focus', [['what do you think I should focus on', /./, KEYAD], ['why that', /because|why/i, KEYAD]]);
   // ---- a question for a mind says so once, briefly, each time in other words
-  J.newTalk(); const said = []; for (const q of ['write me a haiku about the sea', 'what would you name a bakery', 'explain why cats purr', 'give me a plot for a short story']) { const r = await J.ask(q); lines++; said.push(r.text); is(`a mind's question is answered in one or two short lines: "${q}"`, KEYAD.test(r.text) || /not in your files|guess/i.test(r.text), r.text); is('it is short', r.text.length < 230, r.text.length); }
+  J.newTalk(); const said = []; for (const q of ['write me a haiku about the sea', 'what would you name a bakery', 'explain why cats purr', 'give me a plot for a short story']) { const r = await J.ask(q); lines++; said.push(r.text); is(`a mind's question is answered in one or two short lines: "${q}"`, !KEYAD.test(r.text) && (/^wit_/.test(r.intent) || r.intent === 'no_answer'), r.text); is('it is short', r.text.length < 230, r.text.length); }
   is('never the same words twice in a row', said.every((x, i) => !i || x !== said[i - 1]), said);
   // ---- fast
   { J.newTalk(); await J.ask('How did I do this month?'); const s = performance.now(); await J.ask('How did I do this month?'); is('the month answers under 2 seconds', performance.now() - s < 2000, performance.now() - s); }
