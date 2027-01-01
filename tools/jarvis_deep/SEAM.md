@@ -13,7 +13,7 @@ replaced by a small stand-in, so every branch builds and runs by itself.
 ```js
 env = {
   use(name),                        // claude.use(name) or null, never throws; asked once per name
-  cfg,                              // { trigger, built, site }
+  cfg,                              // { trigger, built, site, computer, webLink }: computer = the installable build (hands, no web search)
   getJSON(path), // a file beside the page or null
   hands(),       // what createHands gave, or null. The mind hears with it first (hands.hear), once; null while he tapped a next question Claude wrote
   ui: {
@@ -56,7 +56,7 @@ Memory orders ("remember that ..."), the send-to-Claude-Code order and mail draf
 ## The hands: `createHands(env) -> hands | null`
 ```js
 hands.state      // 'installed' | 'can-install' | 'none'
-hands.install()  // called straight from his click; the face draws the button only when state is 'can-install'
+hands.install()  // called straight from his click; the face draws the button only when `hands.button` has words, and only in the computer build (`cfg.computer`)
 hands.onSummon(fn)   // Option+Space / Alt+J: the face comes up, stops talking, puts the cursor in the field
 hands.note       // one line when something is missing, or ''
 ```

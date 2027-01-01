@@ -173,5 +173,6 @@ def write(folder, cfg):
 
 if __name__ == "__main__":
     dst = sys.argv[1] if len(sys.argv) > 1 else "."
-    print("parts:", ", ".join(write(dst, {"trigger": "", "built": 0, "site": "https://dcondax1-wq.github.io"})))
+    # by hand = the computer build (its hands are in it, tests use that); the two real pages come from tools/jarvis_deep.py
+    print("parts:", ", ".join(write(dst, {"trigger": "", "built": 0, "site": "https://dcondax1-wq.github.io", "computer": "--web" not in sys.argv})))
     print({f: os.path.getsize(os.path.join(dst, f)) // 1024 for f in ("index.html", "face3d.js")}, "KB")
