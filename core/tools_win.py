@@ -171,7 +171,7 @@ def launch(p):
 
 # ------------------------------------------------------------------ make, turn, pack: always a new file with a free name
 def clean_name(w, end=""):
-    w = re.sub(r"[\x00-\x1f/\\:*?\"<>|]+", " ", w); w = " ".join(w.split()).strip(" .'")[:100]
+    w = re.sub(r"[\x00-\x1f\u200b-\u200f\u202a-\u202e\u2066-\u2069/\\:*?\"<>|]+", " ", w); w = " ".join(w.split()).strip(" .'")[:100]
     if re.fullmatch(r"(?:con|prn|aux|nul|com\d|lpt\d)(?:\..*)?", w, re.I) or not w: raise Refused("Windows does not take that name. Say another one.", "bad_input")
     if off.NAME.search(w) or M.NEVER.match(w): raise Refused("That name belongs to something I never touch. Say another one.", "denied")
     w = w[0].upper() + w[1:]; return w if not end or w.lower().endswith(end) else w + end
@@ -259,7 +259,7 @@ def pc_zip(ctx, what, undo=False):
             for i in I:
                 parts = [x for x in re.split(r"[\\/]+", i.filename) if x]
                 if i.is_dir() or not parts: continue
-                if any(x == ".." or re.search(r'[:*?"<>|\x00-\x1f]', x) or x != x.rstrip(" .") for x in parts) or re.match(r"[\\/]", i.filename) or (i.external_attr >> 16) & 0o170000 == 0o120000 or any(M.NEVER.match(x) or off.NAME.search(x) for x in parts): left += 1; continue          # a name that wants out of its folder
+                if any(x == ".." or re.search(r'[:*?"<>|\x00-\x1f\u200e\u200f\u202a-\u202e\u2066-\u2069]', x) or x != x.rstrip(" .") for x in parts) or re.match(r"[\\/]", i.filename) or (i.external_attr >> 16) & 0o170000 == 0o120000 or any(M.NEVER.match(x) or off.NAME.search(x) for x in parts): left += 1; continue          # a name that wants out of its folder
                 f = d.joinpath(*parts); M.inside(str(f), new=True); f.parent.mkdir(parents=True, exist_ok=True)
                 try:
                     with z.open(i) as a, open(f, "xb") as b:

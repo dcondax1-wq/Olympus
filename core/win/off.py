@@ -1,6 +1,6 @@
 """The wall: what JARVIS never touches on the PC, whatever he is asked. The trading bot, NinjaTrader, their files, their start files, their settings.
 
-Known by NAME (a file, folder or program called like them) and by WHAT IT IS (a folder that holds server.py and engine/ninjatrader.py is the bot, whatever its name).
+Known by NAME (a file, folder or program called like them) and by WHAT IT IS (a folder that holds server.py and, in engine, its NinjaTrader part is the bot, whatever its name).
 wall() puts this in front of every file tool of the engine, not only the ones of the PC: all of them go through tools_mac.inside()."""
 import functools, os, pathlib, re
 
@@ -12,7 +12,7 @@ SAY = "That belongs to the trading bot or NinjaTrader. I never touch those."
 @functools.lru_cache(maxsize=4096)
 def _home(d):
     d = pathlib.Path(d)
-    try: return (d / "server.py").is_file() and (d / "engine" / "ninjatrader.py").is_file()
+    try: return (d / "server.py").is_file() and any(x.is_file() for x in (d / "engine").glob("[nN]inja[tT]rader*.py"))
     except OSError: return False
 
 

@@ -157,6 +157,7 @@ class PC(unittest.TestCase):
     def test_go_on_after_a_move(self):
         for s in ("undo that", "actually put it back", "no wait put them back", "put everything back"): self.assertEqual(W.back(s), ("pc_tidy_back", {}), s)
         self.assertIsNone(W.back("put the kettle on"))
+        self.assertEqual(W.clean_name("invoice\u202efdp"), "Invoice fdp")
         self.let(); was = self.tree(); self.yes(self.say("tidy my downloads")); self.assertNotEqual(self.tree(), was)
         r = W.pc_say({"agent": "jarvis", "mission": "", "step": ""}, "undo that"); self.assertIn("back", r["say"]); self.assertEqual(self.tree(), was)
 

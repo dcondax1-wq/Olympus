@@ -4,7 +4,7 @@ const YES = /^(?:yes|yeah|yep|yup|sure|ok(?:ay)?|do it|go(?: ahead| for it)?|mov
 const THAT = "(?:it|that|this|(?:that|this|the) (?:file|one|document|doc|picture|photo|pdf|folder)|the (?:first|second|third|fourth|fifth|last|newest|latest)(?: one| file| result)?|number \\d)";
 const ON = new RegExp(`^(?:(?:(?:can|could) you|please|ok|and|now|actually|wait|no|nah)\\b[ ,]*)*(?:(?:open|read|zip|pack|unzip|turn|convert|rename|move|put|show)(?: up| me)? ${THAT}\\b.*|(?:put|bring|move) (?:it|that|them|everything|my files)(?: all)? back|undo(?: (?:that|it))?)$`, 'i');
 const SAVE = /^(?:(?:can|could) you |please )*(?:save|put|keep|write) (?:that|this|it|your answer|the answer)(?: down)? (?:on|to|onto|in) (?:my|the) (?:windows )?pc(?: as (?:an? )?(word|pdf|text)(?: doc(?:ument)?| file)?)?(?: (?:called|named) (.{1,80}))?$/i;
-const NAMES = /\b(?:my|the|this) (?:windows )?pc\b|\bwindows (?:pc|computer)\b/i, KEEP = 10 * 60e3;
+const NAMES = /\b(?:my|the|this) (?:windows )?pc\b|\bwindows (?:pc|computer)\b/i, KEEP = 10 * 60e3, ASKED = 2 * 60e3;
 export function create({ OS, remote, now = () => Date.now() } = {}) {
   let open = null, mine = 0, last = '';
   const far = remote || (() => import('../../renaissance/os/remote.js?v=1')), bare = (t) => String(t || '').trim().replace(/[\s.!?]+$/, '');
@@ -28,7 +28,7 @@ export function create({ OS, remote, now = () => Date.now() } = {}) {
   }
   async function hear(text) {
     const t = bare(text); if (!OS || !t || t.length > 2000) return null; const fresh = mine && now() - mine < KEEP;
-    if (open && now() - open.at < KEEP) {
+    if (open && now() - open.at < ASKED) {
       const o = open;
       if (YES.test(t)) { open = null; const r = await OS.post('approve', { id: o.id, yes: true }).catch(() => null); return r && !r.off ? told({ ...r, say: String(r.say || '').replace(/^(\d+) of \1 done\. .*$/s, 'Changed: the file has its new place or name. Say: undo that, and it goes back.') }) : line('Your PC did not answer. Look there before you say it again.'); }
       if (NO.test(t)) { open = null; await OS.post('approve', { id: o.id, yes: false }).catch(() => null); return line('OK, nothing moves.', 'pc_no'); }
