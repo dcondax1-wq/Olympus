@@ -92,7 +92,7 @@ function thisOrThat(t) {
   const pick = pair[first], other = pair[1 - first];
   const map = { a: pick, b: other, A: cap(pick), B: cap(other) };
   const pool = fill(p.fight ? ANY_FIGHT : ANY_PAIR, map);
-  return { id: 'op.any.' + pair.join('-').replace(/ /g, '_'), pool, more: 'Because I have to live with my choices, and ' + pick + ' is the one I would not get tired of. Your turn: what does ' + other + ' do better?' };
+  return { id: 'op.any.' + pair.join('-').replace(/ /g, '_'), pool, pick, more: 'Because I have to live with my choices, and ' + pick + ' is the one I would not get tired of. Your turn: what does ' + other + ' do better?' };
 }
 
 // ---- 2. favourites -------------------------------------------------------------------------
