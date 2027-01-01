@@ -66,7 +66,7 @@ export function createCore(o) {
       }
       S.tier = r.modelTierApplied || S.tier; for (const s of arr(r.sources)) addWeb(s); let text = r.text.slice(st.mark).trim() || r.text.trim();
       if (r.truncated && !split(text).look) {                                            // a long answer that hit the limit goes on by itself, once
-        try { const more = await o.sample([...(Array.isArray(input) ? input : [{ role: 'user', content: input }]), { role: 'assistant', content: text }, { role: 'user', content: 'Go on exactly where you stopped, in the middle of the sentence if need be. Repeat nothing. Finish it.' }], { cache: false, signal: opt.signal, onText: ({ text: t }) => tell(opt.onWords, guard(hold(stream(text + (/\s$/.test(text) ? '' : ' ') + t)), lane)), ...(op.modelTier ? { modelTier: op.modelTier } : {}) }); text = `${text} ${more.text.trim()}`; } catch (e) { if (e && e.code === 'cancelled') throw e; }
+        try { const more = await o.sample([...(Array.isArray(input) ? input : [{ role: 'user', content: input }]), { role: 'assistant', content: text }, { role: 'user', content: 'Go on exactly where you stopped, in the middle of the sentence if need be. Repeat nothing. Finish it.' }], { cache: false, signal: opt.signal, onText: ({ text: t }) => tell(opt.onWords, guard(hold(stream(text + (/\s$/.test(text) ? '' : ' ') + t)), lane)), ...(op.modelTier ? { modelTier: op.modelTier } : {}) }); text = `${text} ${more.text.trim()}`; if (more.truncated) text += '\n\nThere is more to this. Say "go on" and I finish it.'; } catch (e) { if (e && e.code === 'cancelled') throw e; }
       }
       return { text };
     }
@@ -74,7 +74,9 @@ export function createCore(o) {
 
     /** a small web call with one clean question and nothing of his */
     async function lookUp(question, signal) {
-      const priv = [...all.near, ...all.more, ...S.private].filter((m) => !(R.place && /\b(?:live|lives|town|city|home|based|from) (?:in|is)\b/i.test(m))), s = webSafe(question, priv, q + (R.place ? ' ' + all.near.concat(all.more).join(' ') : '')); if (!s) throw new Error('That question carries something private. Ask a general one.');
+      const priv = [...all.near, ...all.more, ...S.private].filter((m) => !(R.place && /\b(?:live|lives|town|city|home|based|from) (?:in|is)\b/i.test(m))), typed = q + (R.place ? ' ' + all.near.concat(all.more).join(' ') : ''), open = new Set(TH.turns('world').map((t) => t.content)), shut = TH.turns('own').map((t) => t.content).filter((t) => !open.has(t));
+      const pairs = new Set(S.evidence.filter((e) => !e.startsWith('WEB (')).concat(shut).flatMap((e) => e.match(/\b[A-Z][a-z]+ [A-Z][a-z]+\b/g) || []).map((x) => x.toLowerCase())), low = String(question || '').toLowerCase();      // "Hooper Dental" stands on his pages: it stays in the house
+      const s = [...pairs].some((x) => low.includes(x) && !typed.toLowerCase().includes(x)) ? null : webSafe(question, [...priv, ...shut.filter((t) => t.length < 6000)], typed); if (!s) throw new Error('That question carries something private. Ask a general one.');
       step(s, 'web'); const r = await o.sample(LOOK(now(), o.tz) + s, { webSearch: true, cache: false, signal }); for (const x of arr(r.sources)) addWeb(x); S.facts.add(r.text); S.evidence.push(`WEB (${s}): ${cut(r.text, 4000)}`); return r.text;
     }
     const inside = async (question, signal) => {                                         // the web inside a tool: if the app makes the small call wait for the big one, say so after a while and do it afterwards

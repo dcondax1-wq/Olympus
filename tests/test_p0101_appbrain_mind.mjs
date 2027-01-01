@@ -196,4 +196,5 @@ yes = true; s1 = await or.offer(mk.x); ok('11. his yes: one fixed task, once, wi
 
 /* the sheet */
 const sh = sheet({ lane: 'world', web: true, now: NOW, tz: 'America/New_York' }); ok('12. the sheet knows the day and holds the rules', /Friday, January 1, 2027/.test(sh) && /WHAT NEVER MOVES/.test(sh) && /@@next/.test(sh) && !/RECORDS/.test(sh) && sh.length < 9000, sh.length);
+if (!createHands) console.log('SKIP 7. his hands: jarvis/hands.js is not in this tree and was not fetched');
 console.log(`${n - bad} of ${n} ok`); process.exit(bad ? 1 : 0);
