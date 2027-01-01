@@ -353,6 +353,17 @@ const K = [
   [/stop (?:\w+ )?snoring/, 'Sleep on your side, no alcohol before bed, clear the nose, lose some weight if you can. Gasping or tired all day: ask for a sleep test.' + H, /how|stop/],
   // ------------------------------------------------ small kitchen and everyday measures
   [/how many (?:tablespoons|tbsp) .*(?:quarter|1\/4) cup/, 'Four.'], [/how many (?:tablespoons|tbsp) .*(?:half|1\/2) (?:a )?cup/, 'Eight.'], [/how many (?:tablespoons|tbsp) .*(?:third|1\/3) (?:of a )?cup/, 'Five and a third: five tablespoons and one teaspoon.'], [/how many (?:tablespoons|tbsp) .*stick/, 'Eight tablespoons in a stick of butter, half a cup.'],
+  // records that stand: who, how many, since when
+  [/most (?:nba |basketball )?points (?:ever|all time|in (?:the )?nba|in history)|most nba points|nba(?: all time)? (?:scoring|points) (?:leader|record)|all time leading scorer in the nba/, 'LeBron James. He passed Kareem Abdul-Jabbar on February 7, 2023, and was the first past 40,000 points.'],
+  [/most (?:career )?home ?runs|home ?run (?:record|king)/, 'Barry Bonds, with 762. Hank Aaron is next with 755. Most in one season: Bonds again, 73 in 2001.'],
+  [/most (?:nhl |hockey |career )?goals (?:ever |all time )?(?:in (?:the )?(?:nhl|hockey))|most nhl goals/, 'Alex Ovechkin. He passed Wayne Gretzky\'s 894 on April 6, 2025.'],
+  [/most (?:career )?(?:touchdown passes|passing touchdowns|passing yards)/, 'Tom Brady: 649 touchdown passes and 89,214 yards in the regular season.'],
+  [/(?:which|what|who) .*most super ?bowls?(?! rings)|most super ?bowl (?:wins|titles)/, 'The Patriots and the Steelers, six each. The player with the most is Tom Brady, seven.'],
+  [/most nba (?:championships?|titles?|rings)|most (?:championships?|titles?|rings) in the nba/, 'The Celtics, 18. The player with the most is Bill Russell, 11.'],
+  [/most world series/, 'The Yankees, 27.'], [/most world cups?(?! goals)/, 'Brazil, five: 1958, 1962, 1970, 1994 and 2002.'], [/most grammys?/, 'Beyoncé, 35.'],
+  [/(?:how many|number of) (?:super ?bowl |championship )?(?:rings|super ?bowls|titles|championships).* (?:tom )?brady/, 'Seven: six with the Patriots, one with the Buccaneers.'],
+  [/(?:how many|number of) (?:nba |championship )?(?:rings|titles|championships).* (?:michael )?jordan/, 'Six, all with the Bulls: 1991 to 1993 and 1996 to 1998.'],
+  [/(?:how many|number of) (?:nba |championship )?(?:rings|titles|championships).* kobe/, 'Five, all with the Lakers: 2000, 2001, 2002, 2009 and 2010.'],
   [/how (?:long|many miles) .*marathon\b(?! take)/, '26.2 miles, 42.195 kilometers. A half is 13.1.'], [/how (?:long|many miles) .*(?:is |in )(?:a )?5 ?k\b/, '3.1 miles.'], [/how (?:long|many miles) .*(?:is |in )(?:a )?10 ?k\b/, '6.2 miles.'],
   [/how many (?:feet|ft) .*\bmile\b/, '5,280.'], [/how many (?:ounces|oz) .*\bpound\b/, '16.'], [/how many (?:yards) .*\bmile\b/, '1,760.'], [/how many (?:square feet|sq ft) .*acre/, '43,560. A football field without the end zones is 1.1 acres.'],
   [/what time zone .*(?:new york|florida)|(?:how many|what are the) (?:us )?time ?zones/, 'Six in the 50 states: Eastern, Central, Mountain, Pacific, Alaska, Hawaii, each an hour earlier. Four of them on the mainland.'],

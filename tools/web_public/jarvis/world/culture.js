@@ -23,7 +23,7 @@ export function createCulture({ net, facts, now = () => new Date() }) {
     let t = short(S[T], 300); t = t.replace(/^(?:It|The (?:film|book|novel|series|show|story|plot))\b/, (m) => `${bareTitle(p.title)}${/story|plot/.test(m) ? '\'s story' : ''}`); return { text: t, ...src(p) };
   }
   async function plays(who, s) {
-    const p = await work(s, 'film'); if (!p) return null; const w = await facts.whole(p.title), key = who.replace(/^the /, ''), L = w.split('\n').filter((l) => / as /.test(l) && l.length < 900), hit = L.find((l) => (l.split(/ as /)[1] || '').slice(0, 60).toLowerCase().includes(key)); if (hit) { const a = hit.split(/ as /)[0].trim().replace(/^[*• ]+/, ''), b = hit.split(/ as /)[1].split(/[:,.;]/)[0].trim(); if (a.length < 50) return { text: `${a}, as ${b}. That is ${p.title}.`, ...src(p) }; }
+    const p = await work(s, 'film'); if (!p) return null; const w = await facts.whole(p.title), key = who.replace(/^the /, ''), L = w.split('\n').map((l) => /^[*• ]*([^:,.;()]{3,48}?) as ([^:,.;]{2,90})/.exec(l)).filter(Boolean), hit = L.find((m) => m[2].toLowerCase().includes(key)); if (hit) return { text: `${hit[1].trim()}, as ${hit[2].trim().split(/ – | - /)[0]}. That is ${p.title}.`, ...src(p) };
     const d = await show(s, ['cast']).catch(() => null), c = d && ((d._embedded || {}).cast || []).find((x) => x.character && x.character.name.toLowerCase().includes(key)); if (c) return { text: `${c.person.name}, as ${c.character.name}. That is ${d.name}.`, ...tv(d) };
     const z = facts.best(`who plays ${who} in ${bareTitle(p.title)}`, [{ ...p, text: w }]); return z.p && new RegExp(key.split(' ')[0], 'i').test(z.s) && /\bas\b|plays|played|portray|stars/.test(z.s) ? { text: short(z.s, 260), ...src(p) } : null;
   }

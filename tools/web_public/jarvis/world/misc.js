@@ -43,7 +43,7 @@ export function createMisc({ net, facts, now = () => new Date(), word }) {
     const r = Math.round(road / (road > 200 ? 10 : 5)) * (road > 200 ? 10 : 5); return { text: `About ${n0(r)} miles by road, ${span(drive)} without traffic. ${T[0]} to ${T[1]}, by rule of thumb.`, ...src };
   }
   async function words(kind, w) {
-    const d = await word(w); if (kind === 'spell') return d === null ? null : { text: `${w.toUpperCase().split('').join('-')}.`, say: `${w}: ${w.split('').join(', ')}.`, links: [], from: 'This phone' }; if (!d) return null; const S = new Set(), add1 = (L) => (L || []).forEach((x) => S.add(x)); for (const e of d) for (const m of e.meanings || []) { add1(m[kind]); (m.definitions || []).forEach((z) => add1(z[kind])); } const L = [...S].filter((x) => x !== w).slice(0, 5); return L.length ? { text: `${cap(L.join(', '))}.`, links: [], from: 'Free Dictionary' } : null;
+    const d = await word(w); if (kind === 'spell') return d === null ? null : { text: `${w.toUpperCase().split('').join('-')}.`, say: `${w}: ${w.split('').join(', ')}.`, links: [], from: 'This phone' }; if (!d) return null; const S = new Set(), add1 = (L) => (L || []).forEach((x) => S.add(x)); for (const e of d) for (const m of e.meanings || []) { add1(m[kind]); (m.definitions || []).forEach((z) => add1(z[kind])); } const L = [...S].filter((x) => x !== w && (kind !== 'synonyms' || x.slice(0, 4) !== w.slice(0, 4))).slice(0, 5); return L.length ? { text: `${cap(L.join(', '))}.`, links: [], from: 'Free Dictionary' } : null;
   }
   return { match(q) {
     const t = days(q, now()); if (t) return { id: 'day', local: true, run: async () => ({ text: t, links: [], from: 'The calendar' }) }; const m = moneyIn(q); if (m) return { id: 'money', run: () => money(m) };
