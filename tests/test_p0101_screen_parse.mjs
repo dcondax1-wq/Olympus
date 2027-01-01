@@ -1,5 +1,5 @@
 // The words of an answer become shapes (tools/web_public/jarvis/rich/): markdown, maths, code, charts, flows; while it is still coming too. Run: node tests/test_p0101_screen_parse.mjs
-import { parse, inline, shaped, plainOf, copyOf, okLink, okPic } from '../tools/web_public/jarvis/rich/parse.js';
+import { parse, inline, shaped, plainOf, copyOf, nextOf, okLink, okPic } from '../tools/web_public/jarvis/rich/parse.js';
 import { tree } from '../tools/web_public/jarvis/rich/tex.js';
 import { lines } from '../tools/web_public/jarvis/rich/code.js';
 import { chartOf, flowOf, fmt } from '../tools/web_public/jarvis/rich/draw.js';
@@ -20,6 +20,7 @@ ok('a table waits for its second line', !/\|/.test(J(parse('| a | b', { open: tr
 ok('half a link waits', !/http|\[/.test(flat(inline('see [Nasa](https://na', true))), flat(inline('see [Nasa](https://na', true)));
 /* the plain copy */
 const P = copyOf(FULL + '\n\n```js\nif (a) {\n    b();\n}\n```'); ok('the copy has no marks; dashes, tabs and the code stay', !/\*\*|##|```|\$\$/.test(P) && /\n    b\(\);\n/.test(P) && /1\. one\n   - sub\n2\. two/.test(P) && /a\tb\n1\t2/.test(P), P); ok('the spoken words have no marks', !/\*\*|##|```/.test(plainOf(FULL)), plainOf(FULL));
+const Q = 'Yes, sir.\n\n```next\n- Why?? now\n2. And how much?\n```'; ok('the next questions are cut out, half a fence never shows', J(nextOf(Q)) === J({ md: 'Yes, sir.', next: ['Why?? now', 'And how much?'] }) && [...Q].every((_, i) => !/nex|Why/.test(nextOf(Q.slice(0, i + 1), true).md)) && nextOf('a\n```js\nx\n```').md === 'a\n```js\nx\n```', nextOf(Q));
 ok('what has a shape', shaped('## a\nb') && shaped('- a\n- b') && !shaped('Canberra, sir.') && !shaped('It is **Canberra**.'), [shaped('It is **Canberra**.')]);
 /* maths, code, drawings */
 ok('fractions, roots, sums, matrices', ['\\frac{1}{2}', '\\sqrt[3]{x}', '\\sum_{i=1}^n i^2', '\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}', '\\int_0^1 x\\,dx'].every((x) => { try { return !!tree(x); } catch (e) { return false; } }), 0);
