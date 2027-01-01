@@ -40,7 +40,9 @@ export function createFirst(o = {}) {
       const c = S.filter((x) => !/\b(?:limited|offer|guarantee|act now|don't miss|best price|i look forward)\b/i.test(x)).join('').replace(/^(?:Hi|Hello|Good (?:morning|afternoon|evening)|Dear)\b/, 'Hey').replace(/\bI am\b/g, "I'm").replace(/\bI will\b/g, "I'll").replace(/\bdo not\b/g, "don't").replace(/\bcannot\b/g, "can't").replace(/\bSorry about that\./g, 'Sorry!').replace(/\bThank you(?: very much| for your patience)?\b/g, 'Thanks').replace(/\bWould you be (?:able|available) to\b/gi, 'Can you').replace(/\bQuick question: /g, '').replace(/\b(?:Kind|Best) regards,?/gi, 'Thanks,').replace(/([.!?]\s+|^)([a-z])/g, (_, a, z) => a + z.toUpperCase()).trim();
       return mine(c === b ? b.replace(/^Hey/, 'Yo') : c, 'Looser.');
     }
-    if (D.own && /^(?:make it )?(?:shorter|short|even shorter)$/.test(t)) return mine((S.length > 2 ? S.slice(0, 2) : S.slice(0, 1)).join('').trim(), 'Shorter.');
+    if (D.own && /^(?:make it )?(?:shorter|short|even shorter)$/.test(t)) {          // the greeting, the first thing, the price and the question stay: a mail without its question gets no answer
+      const C = S.map((x, i) => [x, i]).filter(([x]) => !/^\s*(?:hi|hey|hello|dear|thanks|kind regards|yo)\b[^.?!]{0,30}$/i.test(x.trim())), Q = C.filter(([x]) => /\?/.test(x)).pop(), P = C.find(([x]) => /\$\d/.test(x)), K = new Set([C.length ? C[0][1] : 0, Q ? Q[1] : -1, P ? P[1] : -1, /^\s*(?:hi|hey|hello|dear|yo)\b/i.test(S[0]) ? 0 : -1]), L = S.filter((_, i) => K.has(i));
+      return mine((L.length < S.length && C.length > 2 ? L : S.length > 2 ? S.slice(0, 2) : S.slice(0, 1)).join('').trim(), 'Shorter.'); }
     return null;
   }
 

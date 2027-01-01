@@ -6,6 +6,7 @@
 //   S.taught(), S.unteach(i)          "no, I meant ...": the wordings he taught, kept on this device only, each one removable (renaissance/memory.html may list them)
 // A wish is never a yes: what changes something goes the way it always went, with the same questions and the same refusals. Trading and paying are refused before this is asked.
 // Made by tests/brain/train.py; the two must cut a sentence the same way (tests/brain/test_wish.mjs). Word numbers come from all-MiniLM-L6-v2 (Apache-2.0).
+import { createGist } from './gist.js?v=1';
 export const TAUGHT = 'jarvis.taught.v1';
 export const norm = (s) => String(s == null ? '' : s).toLowerCase().replace(/[’'`]/g, '').replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/\d+(?:[:.]\d+)*/g, '0').replace(/[^a-z0$% ]+/g, ' ').split(' ').filter(Boolean);
 const fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h; };
@@ -145,6 +146,7 @@ const GLUE = /\s*(?:[,;.]\s*(?:and then|and also|then|also|and|plus|oh and)?|\b(
 
 export function createWish(o = {}) {
   const now = o.now || Date.now, st = () => { if (o.store !== undefined) return o.store; try { return globalThis.localStorage || null; } catch (e) { return null; } };
+  const gist = o.gist || createGist({ now, smart: o.smart, run: o.run });
   let R = null, loading = null, busy = false, last = null, need = null, sureOf = null;
   const load = () => loading || (loading = (o.data ? Promise.resolve(o.data) : (o.load || (() => fetch(new URL('./meaning-wish.json', import.meta.url)).then((r) => r.json())))()).then((d) => (R = createReader(d))).catch(() => null));
   /* ---- what he taught: "no, I meant ..." */
@@ -178,6 +180,7 @@ export function createWish(o = {}) {
   }
   /** several jobs in one sentence, in his order: only where every piece is a wish of its own. "bananas, milk and bread" stays one */
   async function split(text) {
+    if (/\b(?:difference|compare|choose|decide|distance|between)\b.* (?:and|or|vs) /i.test(text) && !/[.;]\s/.test(text)) return null;          // one question about two things
     const t = plain(text), cuts = []; let m; GLUE.lastIndex = 0; while ((m = GLUE.exec(t))) if (m.index > 3) cuts.push([m.index, m.index + m[0].length]); const verb = /\s(?=(?:text|call|remind|add|set|start|email|note|open|play|whats|what's|tell|put)\s)/gi, glued = []; while ((m = verb.exec(t))) if (!cuts.some(([a, b]) => m.index >= a - 1 && m.index <= b) && !/\b(?:to|a|an|the|my|and|then|me|can|you|could|please|just|i|gotta|or|that|this|for|need|wanna|want|did|do|in|on|by|with|new|quick|jarvis|hey|yo|ok|okay|now|by the way)$/i.test(t.slice(0, m.index))) glued.push([m.index, m.index + 1]); if (glued.length < 3) cuts.push(...glued); cuts.sort((a, b) => a[0] - b[0]); if (DICT.test(t)) for (let i = cuts.length; i--;) if (!NEXTJOB.test(t.slice(cuts[i][1]))) cuts.splice(i, 1); if (!cuts.length || cuts.length > 9) return null;
     const n = cuts.length + 1, beg = (i) => (i ? cuts[i - 1][1] : 0), end = (i) => (i < cuts.length ? cuts[i][0] : t.length), memo = new Map();
     const all = []; if (n < 7) for (let i = 0; i < n; i++) for (let j = i; j < n; j++) all.push(trim(t.slice(beg(i), end(j)))); await listen([t, ...all]);
@@ -188,6 +191,7 @@ export function createWish(o = {}) {
     const g = best(0); if (!g || g.n < 2 || g.n > 6) return null; const work = g.L.filter((x) => !TALK.test(x.wish)); if (work.length < 2 || o.smart && o.smart() && work.some((x) => MIND.test(x.wish))) return null; g.L = work; const whole = read(t); if (whole && whole.p > 0.9 && whole.to && g.L.every((x) => x.wish === whole.wish) && /^(?:list_add|list_off|note_add|text|email|remember|claude_job|idea_add)$/.test(whole.wish)) return null; return g.L;
   }
   async function hear(text0, x = {}) {
+    if (!x.free) { const g = await gist.hear(text0).catch(() => null); if (g && g.again) { const h = await hear(g.to, { free: true }).catch(() => null); sureOf = null; return h && h.to && !h.lead ? h : g; } if (g) { sureOf = null; return g; } }          // the thread of the talk first: what "it", "the second" and "same time" are (gist.js)
     if (!(await load())) return null; const text = plain(text0); if (!text || text.length > 400) return null; let m;
     if (/^(?:what (?:have you|did you|did i) (?:learn(?:ed|t)?|t(?:each|aught)) (?:from me|you|about how i (?:talk|say things))|(?:show|list|what are) (?:me )?(?:my|the) (?:taught )?wordings?(?: i taught you)?|how do i say things)\??$/i.test(text)) { const L = taught(); return say(L.length ? `${L.length === 1 ? 'One wording' : `${L.length} wordings`} you taught me: ${L.slice(-6).map((e) => `"${e.said}" means "${e.to}"`).join('; ')}. Say "forget the wording" and the words to drop one.` : 'None yet. When I get you wrong, say "no, I meant" and the right thing, and I keep it.', 'w_taught'); }
     if ((m = /^(?:forget|drop|delete|remove|unlearn) (?:the |that |this |my )?(?:last )?wordings?\W*(.*)$/i.exec(text))) { const L = taught(), q = flat(m[1]), i = q ? L.findIndex((e) => e.said === q || e.said.includes(q) || flat(e.to).includes(q)) : L.length - 1; if (i < 0) return say('I have no such wording.', 'w_taught'); const e = L.splice(i, 1)[0]; keep(); return say(`Forgotten: "${e.said}" no longer means "${e.to}".`, 'w_taught'); }
@@ -211,8 +215,8 @@ export function createWish(o = {}) {
     if (b && b.to && b.label && g.label && b.to !== g.to && (WRITES.test(g.wish) || WRITES.test(g.next))) { need = { either: [{ to: g.to, label: g.label, wish: g.wish }, { to: b.to, label: b.label, wish: g.next }], at: now(), said: text }; return say(`Do you mean ${g.label}, or ${b.label}?`, 'w_ask', { asks: true }); }
     if (WRITES.test(g.wish) && g.p < (EASY.test(g.wish) ? 0.45 : 0.6) && g.label) { need = { yes: g.to, wish: g.wish, at: now(), said: text }; return say(`Did I get this right: ${g.label}?`, 'w_ask', { asks: true }); } return { to: g.to, lead: g.p < 0.7 && g.label ? `I take it you mean ${g.label}. ` : '' };
   }
-  function note(text, r) { const i = String((r && r.intent) || ''); busy = !!(r && (r.pending || /practice|confirm|act_ask|_ask$/.test(i) || /\?\s*$/.test(String(r.text || '').trim()) && !/^w_ask$/.test(i) && !/^(?:no_answer|h_idle|core_none)$/.test(i))); last = { said: text, text: r && String(r.text || ''), changed: !!(sureOf && r && WRITES.test(r.wish || '')) }; }
-  function fresh() { busy = false; last = null; need = null; }
+  function note(text, r) { gist.note(text, r); const i = String((r && r.intent) || ''); busy = !!(r && (r.pending || /practice|confirm|act_ask|_ask$/.test(i) || /\?\s*$/.test(String(r.text || '').trim()) && !/^w_ask$/.test(i) && !/^(?:no_answer|h_idle|core_none)$/.test(i))); last = { said: text, text: r && String(r.text || ''), changed: !!(sureOf && r && WRITES.test(r.wish || '')) }; }
+  function fresh() { gist.fresh(); busy = false; last = null; need = null; }
   return { load, listen, read, split, hear, guess, note, fresh, teach, known, taught: () => taught().slice(), unteach: (i) => { taught().splice(i, 1); keep(); }, get ready() { return !!R; } };
 }
 export default createWish;
