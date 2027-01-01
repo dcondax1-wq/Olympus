@@ -9,11 +9,14 @@ import { plain } from './shape.js';
 import { rules } from './rules.js';
 const FRESH = /\b(?:current|currently|now|today|tonight|tomorrow|yesterday|this (?:year|week|month|season|time)|latest|newest|recent|recently|next|last (?:year|night|week|month|season)|these days|upcoming|new)\b|\b(?:202[6-9])\b/, OFFICE = /\b(?:president|prime minister|ceo|chief executive|king|queen|mayor|governor|pope|chancellor|speaker|secretary|coach|runs|running|champions?|record|richest|leader)\b/;
 export const changes = (q) => FRESH.test(q) || OFFICE.test(q) && !/\b(?:first|second|third|was|were|who did|during|when|killed|shot|19\d\d|18\d\d|17\d\d)\b/.test(q);
+const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 export function createWeb({ net, now = () => new Date(), embed, parts = {} }) {
   const live = createLive({ net, now, embed }), packs = parts.packs || createPacks({ embed }); let bk = null, sr = null;
   const book = () => bk || (bk = (parts.book ? Promise.resolve(parts.book) : import('./book.js').then((m) => m.createBook({ now, load: parts.load }))).catch(() => null)), sources = () => sr || (sr = (parts.sources ? Promise.resolve(parts.sources) : import('./sources/index.js').then((m) => m.createSources({ net, now }))).catch(() => null));
   const door = (q) => ({ href: 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(q), label: 'Look it up' });
-  const packed = (r, q) => r && { text: r.text, say: r.say, from: 'General knowledge on this phone, January 2027', links: [door(r.form)], kind: 'pack', x: r.x, file: r.file };
+  // "how old is": the line on the phone holds the birthday, he wants the number
+  const age = (r, q) => { const m = /^how old is\b/.test(q || '') && !/\b(?:died|killed|shot dead|passed away)\b|^[^.]* was an? /.test(r.text) && new RegExp(`\\bborn (${MONTHS.join('|')}) (\\d{1,2}), (\\d{4})`).exec(r.text); if (!m) return ''; const d = now(), mo = MONTHS.indexOf(m[1]), y = d.getFullYear() - +m[3] - (d.getMonth() < mo || d.getMonth() === mo && d.getDate() < +m[2] ? 1 : 0); return y > 0 && y < 120 ? `${y}. ` : ''; };
+  const packed = (r, q) => r && { text: age(r, q) + r.text, say: age(r, q) + r.say, from: 'General knowledge on this phone, January 2027', links: [door(r.form)], kind: 'pack', x: r.x, file: r.file };
   const safe = async (p) => { try { return await p; } catch (e) { return { error: (e && e.message) || 'broken' }; } };
   /** what is on the phone, at once: sure or null */
   async function local(q, fresh) {
