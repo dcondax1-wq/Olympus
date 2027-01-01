@@ -161,7 +161,7 @@ export function createTalk(U) {
     if (type === 'words' && d.done) setTimeout(keepLast, 0);
     if (type === 'words' && d.who === 'jarvis') { if (d.text) hands.spoke(d.text); if (d.again) lastSaid = ''; if (d.done && !d.cut && L.mode === 'talk' && lastSaid) { const q = lastSaid; lastSaid = ''; if (!hands.private(q) && !hands.private(d.text)) emit('turn', { q, a: d.text }); } }
     if (type === 'state' && d.state === 'listening' && leave && !L.busy) { setTimeout(() => stop('bye'), 200); }
-    if (type === 'end') { endedAt = Date.now(); if (d.why === 'bye') forget(); else if (d.why === 'stop') { const x = readLS(LAST); if (x.at) keepLS(LAST, { ...x, open: false }); } clearTimeout(byeT); leave = 0; soft = false; job = null; prac = null; if (notes) { const n = notes; notes = null; emit('notes', { on: false, lines: n.lines }); if (n.lines.length) emit('ramble', sort(n.lines, noOrder)); } drop(); cam.stop(); hands.clear(); sound.close(); holding = false; if (/^(stop|bye)$/.test(d.why) && L.thread.length > 1) setTimeout(() => getHums().catch(() => {}), T_HUM); if (/^(mic|call)$/.test(d.why)) d = { why: d.why, text: Live.WHY[d.why] }; }
+    if (type === 'end') { endedAt = Date.now(); if (d.why === 'bye') forget(); else if (d.why === 'stop') { const x = readLS(LAST); if (x.at) keepLS(LAST, { ...x, open: false }); } clearTimeout(byeT); leave = 0; soft = false; job = null; prac = null; if (notes) L.settle(); if (notes) { const n = notes; notes = null; emit('notes', { on: false, lines: n.lines }); if (n.lines.length) emit('ramble', sort(n.lines, noOrder)); } drop(); cam.stop(); hands.clear(); sound.close(); holding = false; if (/^(stop|bye)$/.test(d.why) && L.thread.length > 1) setTimeout(() => getHums().catch(() => {}), T_HUM); if (/^(mic|call)$/.test(d.why)) d = { why: d.why, text: Live.WHY[d.why] }; }
     emit(type, d);
   }
   let wgen = 0, waiting = false;          // the phone's question is open and no line yet: End must work there too
@@ -178,7 +178,7 @@ export function createTalk(U) {
   function mute(on) { L.mute(on); sound.hold(on); }
   /** hold to talk, for a loud place: the microphone is open only while his finger is down */
   function press(on) { holding = !!on; if (on) L.cut(); mute(!on); }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); cam.stop(); return; } if (PHONE && L.state !== 'off' && Date.now() - hiddenAt > 20e3) stop('away'); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); if (notes) L.settle(); cam.stop(); return; } if (PHONE && L.state !== 'off' && Date.now() - hiddenAt > 20e3) stop('away'); });
   addEventListener('pagehide', () => { if (L.state !== 'off') stop('left'); });
   setTimeout(() => getHums(true).catch(() => {}), 0);          // what is kept on this device is in the hand before he taps
   return {
