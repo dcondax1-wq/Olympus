@@ -154,7 +154,7 @@ export function createFront(o) {
     const done = (r) => { last = r || null; return r; }; if (on && where === 'mind' && !no && typeof window !== 'undefined' && window.JKNOWS && window.JKNOWS.owns && window.JKNOWS.owns(t)) where = 'device';          // "how do you know that", "what food do I like": only his memory can know
     let m = null, r = null;
     const easy = !no && !(op && op.exact) && !waits() ? sum(t) : null; if (easy && !(on && easy.steps)) return done(easy);          // an equation: the mind shows the steps, this is its net
-    const P = on && !no && !(op && op.exact) && !waits() ? parts(t) : null; if (P) { const x = await both(P, op).catch(() => null); if (x) return done(x); }
+    const P = on && !no && !(op && op.exact) && !waits() && !(J.whole && J.whole(t)) ? parts(t) : null; if (P) { const x = await both(P, op).catch(() => null); if (x) return done(x); }
     if (on && where === 'mind') { m = await J.mind(t, op).catch((e) => ({ why: 'failed', error: '' })); if (m && m.text) return done(m); }
     if (easy) return done(easy);
     // the ears: his commands and his own things; and every question the mind could not take. A command is heard without the AI behind them ("add eggs and flour to my list" is done, not talked about)
