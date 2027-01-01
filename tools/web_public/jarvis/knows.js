@@ -7,7 +7,7 @@
 // Plain ES2020, no DOM, no network. Test: tests/test_n0101_memory_knows.mjs
 import { createRecall, mirror, HIDE } from './recall.js?v=3';
 import { dueIn, dayOf, dayPlus, keywords, hasSecret, noDay, understand, MEM_KEY } from './memstore.js';
-import { keyOf, secretKind, learn, isTell, pieces, WHY, askTail } from './learn.js?v=1';
+import * as LEARN from './learn.js?v=1'; const keyOf = LEARN.keyOf, secretKind = LEARN.secretKind, learn = LEARN.learn, isTell = LEARN.isTell, askTail = LEARN.askTail || (() => null), pieces = LEARN.pieces || ((t) => [t]), WHY = LEARN.WHY || {};          // by name of the module: a saved old learn.js has no pieces and no WHY
 export { askTail };
 import { createSelf } from './mem/self.js?v=1';
 import { setLevel, levelOf, pageAbout, FIRST } from './mem/about.js?v=1';

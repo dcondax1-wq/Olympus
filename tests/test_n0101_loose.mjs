@@ -1,5 +1,6 @@
 // Loose words that have a tool, and the capitals kept on the phone.      node tests/test_n0101_loose.mjs
 import { createLoose, order } from '../tools/web_public/jarvis/loose.js';
+import { when } from '../tools/web_public/jarvis/wit/door.js'; await new Promise(when);          // small talk comes later now (wit/door.js, 2027-01-01): here it is awaited first
 import { capital, capitalOf, count } from '../tools/web_public/jarvis/world/capitals.js';
 let ok = 0, n = 0; const is = (name, got, want) => { n++; const g = JSON.stringify(got), w = want instanceof RegExp ? want.test(g) : g === JSON.stringify(want); if (w) ok++; else console.log(`FAIL ${name}: ${g}`); };
 const H = (q, last = { text: 'Hello.' }, L = createLoose()) => L.hear(q, last);

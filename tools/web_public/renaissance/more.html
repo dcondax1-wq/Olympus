@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="light-homes.css?v=1">
 <script>/* October 7: its rules come last and before the first picture, so nothing of December flashes by */
 (function(){var o=document.documentElement.dataset.oct;if(!o)return;document.write('<link rel="stylesheet" href="jarvis-october.css?v=3">'+(o==="p"?'<link rel="stylesheet" href="jarvis-october-phone.css?v=2">':""))})();</script>
-<link rel="stylesheet" href="../jarvis/rich/rich.css?v=1"><link rel="stylesheet" href="jarvis-rich.css?v=1"><!-- the answer on the glass: nothing of it at rest -->
+<link rel="stylesheet" href="jarvis-rich.css?v=1" id="richCss"><!-- the answer on the glass: nothing of it at rest -->
 </head>
 <body class="t-room">
 <script src="intro.js?v=6" data-intro="intros/film.html?f=jarvis" data-intro-id="jarvis"></script><!-- the tab's film (owner 2026-12-25 "I love those new dashboard intros replace all of those"): full screen once per app open; player: intros/film.html -->
@@ -189,7 +189,7 @@
 <script type="module" src="../jarvis/answers.js?v=26"></script>
 <script src="hs.js?v=2"></script>
 <script src="jarvis-reactor.js?v=16" defer></script><!-- the engine: window.ROOM -->
-<script type="module" src="jarvis-rich.js?v=1"></script><!-- the answer itself: streaming words, tables, code, maths, drawings, sources (01-01) --><script type="module" src="jarvis-few.js?v=4"></script><!-- one line on the screen, he says the rest (12-31) --><script type="module" src="jarvis-ask.js?v=6"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
+<script type="module">import { later } from "../jarvis/later.js"; var up = function () { return window.JRICHUP.p || (window.JRICHUP.p = new Promise(function (ok) { var l = document.createElement("link"), r = document.getElementById("richCss"); l.rel = "stylesheet"; l.href = "../jarvis/rich/rich.css?v=1"; l.onload = l.onerror = ok; r.before(l); }).then(function () { return import("./jarvis-rich.js?v=1"); }).catch(function () { window.JRICHUP.p = null; })); }; window.JRICHUP = up; addEventListener("jarvis:ask", up); addEventListener("jarvis:talk", up, { once: true }); later(up);</script><!-- the answer itself: streaming words, tables, code, maths, drawings, sources (01-01) --><script type="module" src="jarvis-few.js?v=4"></script><!-- one line on the screen, he says the rest (12-31) --><script type="module" src="jarvis-ask.js?v=6"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
 <script type="module">if(document.documentElement.dataset.oct)import("./jarvis-october.js?v=2")</script><script type="module" src="jarvis-home.js?v=27"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
@@ -340,6 +340,7 @@
     box.dataset.heard = spoken === true ? "1" : "0"; box.dataset.busy = "1"; put("Thinking…"); if (window.__jhud) window.__jhud.setState("thinking");
     var X = window.JASK, op = X ? X.begin(q) : {}; op.voice = !!spoken && spoken !== 2; op.onWords = function (d) { if (my === seq && box.dataset.busy === "1" && d && (d.text || d.md)) put(d.text || d.md, d.md, true); };
     var p = J ? (brief ? J.briefing() : J.ask(q, op)) : E.ask(q);
+    if (!window.JRICH && window.JRICHUP) p = Promise.all([p, Promise.race([window.JRICHUP(), new Promise(function (ok) { setTimeout(ok, 900); })])]).then(function (a) { return a[0]; });   /* the first answer waits a moment for the file that draws it */
     p.then(function (r) {
       if (my !== seq) { if (turn) turn({ text: "" }); return; }
       var text = r && r.text ? r.text : "I could not answer that one.";

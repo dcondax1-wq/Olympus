@@ -118,7 +118,7 @@ const K = [
   [/salad dressing|vinaigrette/, 'Three parts olive oil, one part vinegar or lemon, a teaspoon of mustard, salt, pepper. Shake it in a jar.', /recipe|make/],
   // ------------------------------------------------ health
   [/sore throat/, 'Warm salt water to gargle, honey in tea, cold things, rest, and a pain reliever if you can take one. See a doctor for a fever over 101, white spots, trouble swallowing or breathing, or a week of it.' + H],
-  [/(?:water) .*(?:a day|per day|daily|every day|should i drink)|drink .*water/, 'About 9 cups a day for most women and 13 for most men, from all drinks. More in heat or with sport. Pale yellow urine means enough.' + H],
+  [/^(?!.*\b(?:tap|sea|salt|ocean|pool|rain|lake|river|well|toilet|hose|boiled|distilled|plants?|dogs?|cats?|baby|babies|lemon|in [a-z]+$))(?=.*(?:how much|how many|enough|should|need|a day|daily))(?=.*(?:drink|a day|per day|daily|every day)).*water/, 'About 9 cups a day for most women and 13 for most men, from all drinks. More in heat or with sport. Pale yellow urine means enough.' + H],
   [/nose ?bleed|(?:my )?nose (?:is |keeps )?bleeding|bloody nose/, 'Sit up, lean forward, and pinch the soft part of the nose for 10 to 15 minutes without letting go. Do not lean back. Get help if it runs longer than 20 minutes, came from a hard hit, or you take blood thinners.' + H],
   [/(?:\d+ )?.*\bfever\b/, 'A fever starts at 100.4. Under 103 in an adult: rest, fluids, and a fever reducer if you feel bad. Call a doctor at 103, after three days, or at once with a stiff neck, confusion, trouble breathing or a rash. A baby under three months with 100.4: call now.' + H, /high|bad|dangerous|worry|what|when|how|normal|is \d|too/],
   [/(?:ibuprofen|advil|motrin).*(?:tylenol|acetaminophen)|(?:tylenol|acetaminophen).*(?:ibuprofen|advil|motrin)/, 'Yes, most healthy adults can: they work in different ways. Keep to each label, and count the acetaminophen hidden in cold medicine. Ask a pharmacist first with kidney, liver, stomach or heart trouble, blood thinners, or a pregnancy.' + H],
@@ -138,7 +138,7 @@ const K = [
   [/food poisoning/, 'Small sips, rest, and it mostly passes in one to two days. Get help for blood, a fever over 102, three days of it, or no urine and dizziness.' + H],
   [/heartburn|acid reflux/, 'An antacid now, and sit up. Later: smaller meals, nothing for three hours before bed, less alcohol, coffee and fat. Pain that runs to the arm or jaw is a 911 call. Twice a week or more: see a doctor.' + H],
   [/(?:get rid of|cure|treat|shorten|good for|help) .*\b(?:cold|flu|cough|stuffy nose|congestion)\b/, 'Rest, fluids, honey for the cough, salt water spray for the nose. Nothing cures a cold; it takes 7 to 10 days. The flu has a medicine that works best in the first two days: call early.' + H],
-  [/covid/, 'Stay home while you have a fever or feel worse, and test. Call a doctor in the first days if you are over 65 or have a long illness: there is a pill. Trouble breathing or blue lips: 911.' + H, /what|how|do|should|symptom/],
+  [/^(?!.*(?:how long|contagious|start|origin|where|when|kill|many|lab|invent)).*covid/, 'Stay home while you have a fever or feel worse, and test. Call a doctor in the first days if you are over 65 or have a long illness: there is a pill. Trouble breathing or blue lips: 911.' + H, /what|how|do|should|symptom/],
   [/allerg\w*/, 'Keep out of what sets it off, rinse the nose with salt water, and a non-drowsy antihistamine helps most people. Swelling of the lips or throat, or trouble breathing: use an EpiPen and call 911.' + H, /how|what|good|help|stop|treat|get rid/],
   [/(?:bee|wasp) sting|stung by/, 'Scrape the stinger out, wash, cold pack, antihistamine for the itch. Trouble breathing, a swollen face or dizziness: 911.' + H],
   [/\btick\b.*(?:remove|get|bit|out)|(?:remove|pull|get) .*\btick\b/, 'Fine tweezers, close to the skin, pull straight up, slowly. Wash, note the date. A ring-shaped rash or fever in the next month: see a doctor.' + H],
@@ -155,7 +155,8 @@ const K = [
   [/panic attack|calm down|anxiety attack|stop .*anxiety/, 'Breathe out longer than you breathe in: four in, six out, for two minutes. Name five things you see, four you hear, three you touch. It peaks in about ten minutes and passes. First time, with chest pain: get it checked.' + H, /how|what|stop|help/],
   // ------------------------------------------------ law, work and money in general
   [/record (?:a |my |the |phone )*(?:phone )?(?:calls?|conversations?)/, 'In most states yes, if you are part of the call. About a dozen, such as California, Florida, Pennsylvania and Washington, want everyone on the call to agree. Easiest: say it at the start.' + L],
-  [/(?:need|have to have|get|form|start) (?:an |a )?llc|llc .*(?:need|worth|cost)|what is an llc/, 'No, you can work under your own name as a sole proprietor from day one. An LLC puts a wall between the business and your own things; it costs a state fee, and some states a yearly one. You may still need a local license.' + L],
+  [/\bllc\b.*\b(?:cost|fees?|price)\b|\b(?:cost|fees?|price|how much)\b.*\bllc\b/, 'The state filing fee, and it is set by your state: from about 35 to 500 dollars once, and some states want a yearly fee or tax on top. California asks 800 a year. Filing it yourself on the state website saves what a service charges.' + L],
+  [/(?:need|have to have) (?:an |a )?llc|^(?:should|do) i (?:get|form|start) (?:an |a )?llc|llc .*(?:need|worth)|what is an llc/, 'No, you can work under your own name as a sole proprietor from day one. An LLC puts a wall between the business and your own things; it costs a state fee, and some states a yearly one. You may still need a local license.' + L],
   [/(?:landlord) .*(?:deposit)|(?:security )?deposit .*(?:back|keep|landlord)/, 'Only for unpaid rent and damage beyond normal wear, and most states want a written list within 14 to 60 days. Take photos when you move in and out, ask for it in writing, and small claims court is the next step.' + L],
   [/landlord .*(?:raise|increase) .*rent|rent .*(?:raised?|increase)/, 'Not during a fixed lease. On a monthly one yes, with written notice, often 30 to 60 days. Some states and cities cap it.' + L],
   [/landlord .*(?:enter|come in|walk in|without notice)/, 'Not without notice, usually 24 hours, except in an emergency. Some states set no number; the lease does.' + L],
@@ -178,7 +179,7 @@ const K = [
   [/(?:improve|raise|build|fix|good) (?:my |a |your )?credit(?: score)?|what .*(?:good )?credit score/, 'Good starts at about 670, very good at 740. Pay everything on time, keep cards under 30 percent of the limit, do not close old ones, ask for few new ones. Read your reports free at annualcreditreport.com.'],
   [/compound interest/, 'Interest on the interest. Rule of 72: divide 72 by the yearly percent, that is how many years it takes to double. At 8 percent, nine years.'],
   [/(?:what is|what does|explain) (?:an? )?(?:apr|apy)\b/, 'APR is what a loan costs you in a year, fees included. APY is what savings earn in a year, with interest on interest.'],
-  [/(?:how much|what) .*\btip\b(?!s? for)|tip .*(?:restaurant|barber|driver|waiter|waitress|delivery)/, '18 to 20 percent at a restaurant, 15 to 20 for a barber or a driver, $3 to $5 or 15 percent for delivery. Nothing is owed at a counter.'],
+  [/^(?!.*\d)(?:how much|what) .*\btip\b(?!s? for)|tip .*(?:restaurant|barber|driver|waiter|waitress|delivery)/, '18 to 20 percent at a restaurant, 15 to 20 for a barber or a driver, $3 to $5 or 15 percent for delivery. Nothing is owed at a counter.'],
   [/(?:write|make) (?:a )?(?:cover letter)/, 'Three short parts: the job and why you, one thing you did with a number in it, and when you can talk. Half a page.'],
   [/(?:job )?interview .*(?:tips|prepare|ace|do well)|(?:prepare for|ace|tips for) .*interview/, 'Know what they sell, have three short stories with a number in them, and ask two questions at the end. Be ten minutes early, and send a thank-you the same day.'],
   [/(?:ask for|get|negotiate) (?:a )?raise/, 'Bring numbers: what you did, what it earned or saved, what the job pays elsewhere. Say one amount, then stop talking. Ask after a win, not before a deadline.'],
@@ -405,9 +406,69 @@ const TONGUE = ['spanish', 'french', 'german', 'italian', 'portuguese', 'japanes
   'cheers': 'Salud|Santé|Prost|Salute, or cin cin|Saúde|Kanpai|Gānbēi|Geonbae|Za zdorov\'ye|Fi sihatik',
   'happy birthday': 'Feliz cumpleaños|Joyeux anniversaire|Alles Gute zum Geburtstag|Buon compleanno|Feliz aniversário|Otanjōbi omedetō|Shēngrì kuàilè|Saengil chukhahae|S dnyom rozhdeniya|Eid milad sa\'id'
 };
-const SAME = { thanks: 'thank you', hi: 'hello', bye: 'goodbye', mandarin: 'chinese', portugese: 'portuguese', 'i am sorry': 'sorry', 'im sorry': 'sorry', 'excuse me': 'sorry', 'how much does it cost': 'how much is it', 'how much does this cost': 'how much is it', 'where is the toilet': 'where is the bathroom' };
+// the next ones in six languages only, the ones a traveller needs
+Object.assign(PHRASE, {
+  'i am hungry': "Tengo hambre|J'ai faim|Ich habe Hunger|Ho fame|Estou com fome|Onaka ga sukimashita",
+  'i am thirsty': "Tengo sed|J'ai soif|Ich habe Durst|Ho sete|Estou com sede|Nodo ga kawakimashita",
+  'i am tired': "Estoy cansado|Je suis fatigué|Ich bin müde|Sono stanco|Estou cansado|Tsukaremashita",
+  'i am lost': "Estoy perdido|Je suis perdu|Ich habe mich verlaufen|Mi sono perso|Estou perdido|Michi ni mayoimashita",
+  'i am sick': "Estoy enfermo|Je suis malade|Ich bin krank|Sono malato|Estou doente|Guai ga warui desu",
+  'i need help': "Necesito ayuda|J'ai besoin d'aide|Ich brauche Hilfe|Ho bisogno di aiuto|Preciso de ajuda|Tasukete kudasai",
+  'i need a doctor': "Necesito un médico|J'ai besoin d'un médecin|Ich brauche einen Arzt|Ho bisogno di un medico|Preciso de um médico|Isha ga hitsuyō desu",
+  'call the police': "Llame a la policía|Appelez la police|Rufen Sie die Polizei|Chiami la polizia|Chame a polícia|Keisatsu o yonde kudasai",
+  'call an ambulance': "Llame a una ambulancia|Appelez une ambulance|Rufen Sie einen Krankenwagen|Chiami un'ambulanza|Chame uma ambulância|Kyūkyūsha o yonde kudasai",
+  'where is the train station': "¿Dónde está la estación de tren?|Où est la gare?|Wo ist der Bahnhof?|Dov'è la stazione?|Onde fica a estação de trem?|Eki wa doko desu ka?",
+  'where is the airport': "¿Dónde está el aeropuerto?|Où est l'aéroport?|Wo ist der Flughafen?|Dov'è l'aeroporto?|Onde fica o aeroporto?|Kūkō wa doko desu ka?",
+  'where is the beach': "¿Dónde está la playa?|Où est la plage?|Wo ist der Strand?|Dov'è la spiaggia?|Onde fica a praia?|Bīchi wa doko desu ka?",
+  'where is the hotel': "¿Dónde está el hotel?|Où est l'hôtel?|Wo ist das Hotel?|Dov'è l'hotel?|Onde fica o hotel?|Hoteru wa doko desu ka?",
+  'the check please': "La cuenta, por favor|L'addition, s'il vous plaît|Die Rechnung, bitte|Il conto, per favore|A conta, por favor|Okaikei onegaishimasu",
+  'a table for two': "Una mesa para dos|Une table pour deux|Ein Tisch für zwei|Un tavolo per due|Uma mesa para dois|Futari desu",
+  'i would like a coffee': "Quisiera un café|Je voudrais un café|Ich hätte gern einen Kaffee|Vorrei un caffè|Eu queria um café|Kōhī o kudasai",
+  'a beer please': "Una cerveza, por favor|Une bière, s'il vous plaît|Ein Bier, bitte|Una birra, per favore|Uma cerveja, por favor|Bīru o kudasai",
+  'water please': "Agua, por favor|De l'eau, s'il vous plaît|Wasser, bitte|Acqua, per favore|Água, por favor|Mizu o kudasai",
+  'i do not understand': "No entiendo|Je ne comprends pas|Ich verstehe nicht|Non capisco|Não entendo|Wakarimasen",
+  'i do not speak spanish': "No hablo español",
+  'do you speak english': "¿Habla inglés?|Vous parlez anglais?|Sprechen Sie Englisch?|Parla inglese?|Você fala inglês?|Eigo o hanasemasu ka?",
+  'what is your name': "¿Cómo te llamas?|Comment vous appelez-vous?|Wie heißen Sie?|Come si chiama?|Qual é o seu nome?|Onamae wa nan desu ka?",
+  'my name is': "Me llamo|Je m'appelle|Ich heiße|Mi chiamo|Meu nome é|Watashi no namae wa",
+  'nice to meet you': "Mucho gusto|Enchanté|Freut mich|Piacere|Prazer em conhecê-lo|Hajimemashite",
+  'i miss you': "Te extraño|Tu me manques|Ich vermisse dich|Mi manchi|Sinto sua falta|Aitai desu",
+  'you are beautiful': "Eres hermosa|Tu es belle|Du bist schön|Sei bellissima|Você é linda|Kirei desu",
+  'congratulations': "Felicidades|Félicitations|Herzlichen Glückwunsch|Congratulazioni|Parabéns|Omedetō gozaimasu",
+  'good luck': "Buena suerte|Bonne chance|Viel Glück|Buona fortuna, or in bocca al lupo|Boa sorte|Ganbatte",
+  'merry christmas': "Feliz Navidad|Joyeux Noël|Frohe Weihnachten|Buon Natale|Feliz Natal|Merī Kurisumasu",
+  'happy new year': "Feliz año nuevo|Bonne année|Frohes neues Jahr|Buon anno|Feliz ano novo|Akemashite omedetō",
+  'welcome': "Bienvenido|Bienvenue|Willkommen|Benvenuto|Bem-vindo|Yōkoso",
+  'see you tomorrow': "Hasta mañana|À demain|Bis morgen|A domani|Até amanhã|Mata ashita",
+  'see you later': "Hasta luego|À plus tard|Bis später|A dopo|Até logo|Mata ne",
+  'what time is it': "¿Qué hora es?|Quelle heure est-il?|Wie spät ist es?|Che ore sono?|Que horas são?|Nanji desu ka?",
+  'i do not know': "No sé|Je ne sais pas|Ich weiß nicht|Non lo so|Não sei|Wakarimasen",
+  'be careful': "Ten cuidado|Fais attention|Sei vorsichtig|Stai attento|Cuidado|Ki o tsukete",
+  'hurry up': "Date prisa|Dépêche-toi|Beeil dich|Sbrigati|Depressa|Isoide",
+  'too expensive': "Demasiado caro|Trop cher|Zu teuer|Troppo caro|Caro demais|Takasugimasu",
+  'family': "Familia|Famille|Familie|Famiglia|Família|Kazoku",
+  'friend': "Amigo|Ami|Freund|Amico|Amigo|Tomodachi",
+  'money': "Dinero|Argent|Geld|Soldi|Dinheiro|Okane",
+  'house': "Casa|Maison|Haus|Casa|Casa|Ie",
+  'dog': "Perro|Chien|Hund|Cane|Cachorro|Inu",
+  'cat': "Gato|Chat|Katze|Gatto|Gato|Neko",
+  'beautiful': "Hermoso|Beau, or belle|Schön|Bello|Lindo|Kirei",
+  'love': "Amor|Amour|Liebe|Amore|Amor|Ai",
+  'work': "Trabajo|Travail|Arbeit|Lavoro|Trabalho|Shigoto",
+  'food': "Comida|Nourriture|Essen|Cibo|Comida|Tabemono",
+  'car': "Coche, or carro in Latin America|Voiture|Auto|Macchina|Carro|Kuruma",
+  'brother': "Hermano|Frère|Bruder|Fratello|Irmão|Kyōdai",
+  'sister': "Hermana|Sœur|Schwester|Sorella|Irmã|Shimai",
+  'mother': "Madre|Mère|Mutter|Madre|Mãe|Haha",
+  'father': "Padre|Père|Vater|Padre|Pai|Chichi",
+  'left': "Izquierda|Gauche|Links|Sinistra|Esquerda|Hidari",
+  'right': "Derecha|Droite|Rechts|Destra|Direita|Migi",
+  'today': "Hoy|Aujourd'hui|Heute|Oggi|Hoje|Kyō",
+  'tomorrow': "Mañana|Demain|Morgen|Domani|Amanhã|Ashita"
+});
+const SAME = { thanks: 'thank you', hi: 'hello', bye: 'goodbye', mandarin: 'chinese', portugese: 'portuguese', 'i am sorry': 'sorry', 'im sorry': 'sorry', 'excuse me': 'sorry', 'how much does it cost': 'how much is it', 'how much does this cost': 'how much is it', 'where is the toilet': 'where is the bathroom', 'im hungry': 'i am hungry', 'im thirsty': 'i am thirsty', 'im tired': 'i am tired', 'im lost': 'i am lost', 'im sick': 'i am sick', 'help me': 'i need help', 'the bill please': 'the check please', 'can i have the check': 'the check please', 'can i get the check': 'the check please', 'check please': 'the check please', 'i dont understand': 'i do not understand', 'i dont speak spanish': 'i do not speak spanish', 'i dont know': 'i do not know', 'whats your name': 'what is your name', 'youre beautiful': 'you are beautiful', 'where is the station': 'where is the train station', 'wheres the train station': 'where is the train station', 'wheres the airport': 'where is the airport', 'wheres the beach': 'where is the beach', 'can i have water': 'water please', 'can i have a beer': 'a beer please', mom: 'mother', dad: 'father' };
 /** "how do you say thank you in japanese" */
-function phrase(q) { const m = /^(?:how (?:do|would|can) (?:you|i) say|what is|whats|say|translate) (.+?) (?:in|to|into) (spanish|french|german|italian|portug[u]?ese|japanese|chinese|mandarin|korean|russian|arabic)$/.exec(q); if (!m) return null; const P = PHRASE[SAME[m[1]] || m[1]], i = TONGUE.indexOf(SAME[m[2]] || m[2]); return P && i >= 0 ? `${P.split('|')[i].replace(/[.?]$/, (c) => c)}${/[?]$/.test(P.split('|')[i]) ? '' : '.'}` : null; }
+function phrase(q) { const m = /^(?:how (?:do|would|can) (?:you|i) say|what is|whats|say|translate) (.+?) (?:in|to|into) (spanish|french|german|italian|portug[u]?ese|japanese|chinese|mandarin|korean|russian|arabic)$/.exec(q); if (!m) return null; const P = PHRASE[SAME[m[1]] || m[1]], i = TONGUE.indexOf(SAME[m[2]] || m[2]); return P && i >= 0 && P.split('|')[i] ? `${P.split('|')[i].replace(/[.?]$/, (c) => c)}${/[?]$/.test(P.split('|')[i]) ? '' : '.'}` : null; }
 /** the answer out of the pack, or null. d = today */
 /** a hit starts where a word starts: "quit" is not in "ubiquitous" */
 const at = (rx, q) => { const g = new RegExp(rx.source, 'g'); let m; while ((m = g.exec(q))) { if (!m.index || !/[a-z0-9à-ÿ]/.test(q[m.index - 1]) || !/^[a-z0-9]/.test(q.slice(m.index))) return true; g.lastIndex = m.index + 1; } return false; };
@@ -417,4 +478,4 @@ export function knowhow(text, d = new Date()) {
   for (let i = 0; i < K.length; i++) { const [rx, a, also] = K[i]; if (word && !/mean|stand/.test(rx.source)) continue; if (at(rx, q) && (!also || at(also, q))) { const said = typeof a === 'function' ? a(d, q) : a; if (!said) continue; return { text: said, n: i, kind: String(a).includes(H) ? 'health' : String(a).includes(L) ? 'law' : 'plain' }; }; }
   return null;
 }
-export const COUNT = K.length;
+export const COUNT = K.length, ruleOf = (n) => (K[n] ? K[n][0].source : '');

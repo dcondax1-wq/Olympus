@@ -4,7 +4,7 @@
 //   hand(order, { jobs, OS }) -> { text, say, links, intent: 'make_order' }            orders(text, { jobs, storage }) -> his "what did I order", "is the login done" as a reply of jobs.js, or null
 // The fixed words below hold no word that jobs.js reads as a trade or as sending ("post", "pay", "call", "order", "bots", "accounts"): it reads the whole order, and only HIS words may make it refuse.
 // Tests: node tests/test_p0101_make_mind.mjs
-import { BOTS } from '../safety.js';
+import { BOTS } from '../safety1.js';
 /** what nobody does for him, in any form of the word; a page named after it ("open the bots page", "close the accounts tab") is fine. mind.js uses it for made steps, jobs.js has its own on top */
 const SPOT = String.raw`(?!\s+(?:page|tab|hub|screen|list|center|details|journal|desk|view|panel|card|chart|room|news|videos?|plan|counter|report)\b)`;
 export const HANDS = new RegExp([String.raw`\b(?:buy|sell|arm|re-?arm|disarm|flatten|place|enter|size up|double)(?:s|ing)?\b.*\b(?:trades?|orders?|positions?|contracts?|micros?|minis?|m?nq|m?es|bots?|${BOTS}|accounts?|evals?|strateg\w+)\b${SPOT}`, String.raw`\bclos(?:e|es|ing)\b.*\b(?:trades?|orders?|positions?|contracts?)\b${SPOT}`, String.raw`\b(?:go(?:es|ing)? (?:long|short)|short(?:s|ing)? (?:the |\d+ |some )?(?:m?nq|m?es|nasdaq|futures)|ninja ?trader|tradovate|rithmic)\b`,

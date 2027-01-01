@@ -1,7 +1,7 @@
 // WEB SOURCES (2027-01-01): questions one free public service answers better than an encyclopedia. Each file holds one source, its terms in its first lines.
 //   createSources({ net, now }) -> { match(q) -> { id, subject, run() -> reply | null } | null, hosts }      reply = { text, say, from, links }      null = not sure, somebody else may try
 //   net.json(url) is world/net.js: JSON, null on 404, throws Error('offline' | 'slow' | 'busy' | 'refused' | 'broken'). Nothing is asked before run(), and only the thing asked about leaves the phone.
-import { bots } from '../../safety.js';
+import { bots } from '../../safety1.js';
 import { createSpace } from './space.js';
 import { createQuakes } from './quakes.js';
 import { createEconomy } from './economy.js';

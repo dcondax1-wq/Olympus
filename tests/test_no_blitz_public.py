@@ -63,7 +63,7 @@ CODE_BASELINE = {
     "jarvis/apps.js": 1, "jarvis/assistant.js": 1, "jarvis/biz.js": 10, "jarvis/bots.js": 2, "jarvis/brain.js": 78,
     "jarvis/copilot-card.js": 1, "jarvis/copilot.js": 12, "jarvis/data.js": 45, "jarvis/index.html": 31, "jarvis/jdata.js": 1,
     "jarvis/jpeople.js": 2, "jarvis/kalshi-brain.js": 1, "jarvis/modes.js": 1, "jarvis/obsidian.js": 1, "jarvis/router.js": 1,
-    "jarvis/safety.js": 1, "jarvis/skills3.js": 4, "jarvis/speech-text.js": 2, "jarvis/tools.js": 4, "jarvis/tours.js": 1,
+    "jarvis/safety1.js": 1, "jarvis/skills3.js": 4, "jarvis/speech-text.js": 2, "jarvis/tools.js": 4, "jarvis/tours.js": 1,
     "jarvis/zenith-mode.js": 23, "jarvis/zeus.js": 12, "journal/edgecore.js": 2, "live.js": 2, "liveview.css": 1,
     "liveview.js": 12, "liveviewchart.js": 5, "main.js": 20, "mindcore.js": 10,
     "mission.js": 3, "missioncore.js": 21, "moirai/moirai.js": 3, "moirai/moiraicore.js": 8, "moneynowcore.js": 8,
