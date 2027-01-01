@@ -155,11 +155,14 @@ const HINTS = [
 // A first name alone is someone he knows, not someone in the book.
 const GIVEN = new Set(('aaron abby abigail adam adrian alan albert alex alexa alexander alexandra alexis alice alicia allison alyssa amanda amber amy andrea andrew andy angel angela angie ann anna anne annie anthony antonio april ari ariana arthur ashley audrey austin ava barbara ben benjamin beth betty bill billy bob bobby brad bradley brandon brenda brian brianna brittany brooke bruce bryan caleb cameron carl carla carlos carol caroline carolyn carrie catherine cathy chad charles charlie charlotte chelsea cheryl chloe chris christian christina christine christopher cindy claire claudia cody cole colin connor courtney craig crystal cynthia daisy dale dan dana daniel danielle danny dave david dawn dean debbie deborah debra demetri demetrius denise dennis derek diana diane diego dominic don donald donna doug douglas drew dustin dylan earl ed eddie edward elaine eleanor elena eli elijah elizabeth ella ellen emily emma eric erica erik erin ethan eva evan evelyn faith felix fiona frances francis frank fred gabriel gabriella gary gavin george gina gloria grace grant greg gregory hailey hannah harold harry heather heidi helen henry holly hunter ian isaac isabel isabella ivan jack jackie jackson jacob jade jake james jamie jan jane janet janice jared jasmine jason jay jean jeff jeffrey jen jenna jennifer jenny jeremy jerry jesse jessica jill jim jimmy jo joan joanna jodi joe joel joey john johnny jon jonathan jordan jose joseph josh joshua joy joyce juan judith judy julia julian julie justin kaitlyn karen karl kate katherine kathleen kathryn kathy katie kayla keith kelly ken kenneth kenny kevin kim kimberly kyle laura lauren laurie leah lee leo leon leslie liam lily linda lisa logan lori louis louise lucas lucy luis luke lynn madison maggie marc marcus margaret maria marie marilyn mario mark martha martin marvin mary mason matt matthew max megan melanie melissa mia michael michele michelle miguel mike mila miles molly monica morgan nancy naomi natalie nate nathan nicholas nick nicole nina noah nora norma oliver olivia oscar owen pam pamela pat patricia patrick paul paula pedro peggy penny peter phil philip phillip phyllis rachel ralph ray raymond rebecca renee rhonda ricardo richard rick ricky rita rob robert roberta robin rodney roger ron ronald rosa rose roy ruben ruby russell ruth ryan sabrina sally sam samantha samuel sandra sara sarah scott sean sebastian seth shane shannon sharon shaun shawn sheila shelby sherry shirley sierra simon sofia sonia sophia sophie spencer stacy stan stella stephanie stephen steve steven stuart sue susan suzanne sydney sylvia tammy tanya tara taylor ted teresa terry theo theresa thomas tiffany tim timothy tina todd tom tommy toni tony tracy travis trevor troy tyler valerie vanessa veronica vic vicki victor victoria vincent virginia walter wanda warren wayne wendy wesley whitney will william willie xavier yvonne zach zachary zoe').split(' '));
 
+// Words that are somebody's own, or no name at all, when they stand alone.
+const NOT_MEANT = /^(?:atlas|lit|blitz|jarvis|olympus|claude|greatest|goat|best|boss|champ|legend|king|queen|one|two|three|man|woman|guy|girl|boy|kid|baby|house|home|dog house|market|stock|plan|game|show|movie|song|book|news|weather)$/;
+
 // An office is no surname: "the pope" is never Alexander Pope.
 const OFFICE = /^(?:(?:us|current|first|last|former|new|next|vice|deputy) )*(?:pope|president|vice president|king|queen|mayor|governor|speaker|prime minister|chancellor|emperor|empress|prince|princess|monarch|pharaoh|first lady|senator|secretary|general|judge|chief|boss|ceo|coach|captain|sultan|emir|bishop|leader|minister|director|chairman)s?(?: of .+| in .+)?$/;
 
 // Countries and others that carry "the".
-const THE = /^(united (states|kingdom|arab)|netherlands|philippines|bahamas|gambia|maldives|czech republic|dominican republic|democratic republic|republic of|central african|solomon islands|marshall islands|seychelles|comoros|great (wall|pyramid|barrier|sphinx)|soviet|white house|pentagon$|colosseum|louvre|acropolis|parthenon|alamo|kremlin|shard|space needle|taj|alhambra|alps|himalaya|andes)/i;
+const THE = /^(kingdom of |united (states|kingdom|arab)|netherlands|philippines|bahamas|gambia|maldives|czech republic|dominican republic|democratic republic|republic of|central african|solomon islands|marshall islands|seychelles|comoros|great (wall|pyramid|barrier|sphinx)|soviet|white house|pentagon$|colosseum|louvre|acropolis|parthenon|alamo|kremlin|shard|space needle|taj mahal|alhambra|alps|himalaya|andes)/i;
 const THE_END = /\b(tower|bridge|building|museum|monument|memorial|pyramid|pyramids|canal|dam|arch|wall|desert|sea|ocean|gate|war|wars|revolution|islands|center|library|gallery|accords|plague|pandemic|disaster|crisis|massacre)$/i;
 const NO_THE = /^(tower bridge|london|saint |st\.? |westminster|buckingham|notre|big ben|trump|wembley|madison|rockefeller|one world|lincoln center|world war|old trafford|camp nou|burj|niagara|victoria falls|angel falls|taipei|d-day|operation|hurricane|apollo|watergate|brexit|covid|stonehenge|machu|hagia|willis|jeddah|cologne|lotte|canary|windsor)/i;
 const ROLES = '(president|prime minister|king|queen|monarch|emperor|chancellor|leader|head of state|head of government|ruler|premier|governor|mayor|pm)';
@@ -238,7 +241,7 @@ export function createBook({ load, now } = {}) {
         if (!(got.get(row) >= row.s * w)) got.set(row, row.s * w);
       }
     }
-    return [...got].map(([row, score]) => ({ row, score })).sort((p, q) => q.score - p.score);
+    return [...got].map(([row, score]) => ({ row, score })).sort((p, q) => q.score - p.score || (q.row.kind === 'country') - (p.row.kind === 'country'));
   }
 
   // The one thing a name means among these kinds; unsure when two are about equally well known; null when there is none.
@@ -246,6 +249,7 @@ export function createBook({ load, now } = {}) {
     await opened(kinds);
     const text = canon(raw);
     if (!text) return null;
+    if (NOT_MEANT.test(text)) return null;
     const office = text === 'prince' && plain(raw) === 'prince' ? false : OFFICE.test(text);
     if (kinds.indexOf('person') >= 0 && office) { const o = await officer(text); if (o) return { e: o, x: 0.9 }; }
     const tries = [[text, kinds]];
@@ -270,7 +274,7 @@ export function createBook({ load, now } = {}) {
         if (h.length && !pair && !hinted && (first.length > 2 || h[0].row.s < 70 || t.length < 3)) return null;      // "jordan" may be a friend
       }
       if (!h.length) continue;
-      const top = h[0], next = h[1];
+      const top = h[0], next = h.find((z, i) => i && !(z.row.r[0] && z.row.t.f[0] === 'q' && top.row.t.f[0] === 'q' && z.row.r[0] === top.row.r[0]));   // Japan the country and Japan the islands are one
       if (top.score < min) return null;
       const e = entry(top.row), other = next ? entry(next.row) : null;
       if (next && top.score < next.score * (tail ? 1.5 : margin)) return { e, other, unsure: true };
@@ -351,6 +355,7 @@ export function createBook({ load, now } = {}) {
   }
   const popLine = (e) => e.pop ? `About ${big(e.pop)} people live there${e.popy ? ` (${e.popy})` : ''}.` : '';
   function whereLine(e) {
+    if (e.n === 'Greenland') return 'the Kingdom of Denmark, in North America';
     const c = arr(e.c).map(the1), st = arr(e.st);
     if (e.kind === 'city') return st[0] ? `${st[0]}` : c[0] || '';
     if (e.city && e.city !== e.n) return `${e.city}${st[0] && st[0] !== e.city ? `, ${st[0]}` : c[0] && e.city !== 'Washington, D.C.' && arr(e.c)[0] !== e.city ? `, ${c[0]}` : ''}`;
@@ -468,7 +473,7 @@ export function createBook({ load, now } = {}) {
   one('realname', ['person'], ['what (?:is|was) X (?:real|birth|full|actual|given) name', 'what (?:is|was) the (?:real|birth|full) name of X'], (p) => p.e.rn && reply(p, `${which(p)} was born ${p.e.rn}.`, bornLine(p.e)));
   one('job', ['person'], ['what (?:does|did) X do(?: for a living| for work)?', 'what (?:is|was) X (?:job|occupation|profession)'], (p) => {
     const e = p.e;
-    return e.occ && reply(p, `${which(p)} ${e.e ? 'was' : 'is'} ${aAn(list(e.occ.slice(0, 3)))}.`, e.w ? `Known for ${list(e.w.slice(0, 3))}.` : bornLine(e));
+    return (e.d || e.occ) && reply(p, `${which(p)} ${e.e ? 'was' : 'is'} ${e.d ? descr(e) : aAn(list(e.occ.slice(0, 3)))}.`, e.w ? `Known for ${list(e.w.slice(0, 3))}.` : bornLine(e));
   }, soft);
   one('known', ['person'], [`what ${IS} X (?:best |most )?(?:known|famous|renowned) for`, `why ${IS} X (?:so )?(?:famous|known|important)`, 'what did X become famous for', 'what made X famous'], (p) => {
     const e = p.e;
@@ -500,7 +505,7 @@ export function createBook({ load, now } = {}) {
       if (/monarch/i.test(hit[0]) && !(person && person.x === (role === 'queen' ? 1 : 2))) return null;
     }
     const other = h.find((x) => x[1] !== hit[1]);
-    return reply(p, `${hit[1]} is the ${/monarch/i.test(hit[0]) ? role : short(hit[0])} of ${nm(p)}, as of ${on}.`, other ? title(other) : '');
+    return reply(p, `${hit[1].replace(/ of [A-Z][a-z]+$/, '')} is the ${/monarch/i.test(hit[0]) ? role : short(hit[0])} of ${nm(p)}, as of ${on}.`, other ? title(other) : '');
   }
   for (const re of [new RegExp(`^(?:who is|what is the name of) (?:the )?(?:current )?${ROLES} (?:of|in) (.+?)(?: now| right now| today| currently)?$`), new RegExp(`^who is ()(.+) (?:current )?${ROLES}(?: now| right now| today)?$`)]) {
     rule('leader', re, async (m) => {
@@ -640,13 +645,14 @@ export function createBook({ load, now } = {}) {
   }, soft);
   one('neighbors', LANDS, ['(?:what|which|how many) (?:countries|country|states|nations) (?:border|borders|touch|surround|are next to|share a border with|are around) X', '(?:what|which|how many) (?:countries|states) (?:does|do) X (?:border|touch)', 'what are X neighbors', 'what (?:countries|states) are the neighbors of X', 'who (?:borders|are the neighbors of) X', 'what does X border', 'what (?:countries|states) is X next to'], (p) => {
     const e = p.e, nb = e.nb;
-    if (!nb) return null;
+    if (!nb) return e.kind === 'country' && !e.part && e.n !== 'Cyprus' ? reply(p, `No country shares a land border with ${nm(p)}.`, arr(e.cont)[0] ? `It is in ${arr(e.cont)[0]}, with sea all around.` : '') : null;
     return reply(p, nb.length === 1 ? `${the1(nb[0])} is the only ${e.kind} that borders ${nm(p)}.` : `${list(nb.map(the1))} border ${nm(p)}.`, nb.length > 1 ? `That makes ${nb.length} neighbors.` : '');
   });
   rule('borders', /^(?:does|do|is) (.+) (?:border|touch|share a border with|next to) (.+)$/, async (m) => {
     for (const ks of [['country'], ['state']]) {
       const A = await sure(m[1], ks), B = A && await sure(m[2], ks);
       if (!A || !B || !A.e.nb || !B.e.nb) continue;
+      if ([A, B].some((z) => z.e.n === 'France') && [A, B].some((z) => /^(?:Brazil|Suriname|Netherlands)$/.test(z.e.n))) return null;   // only far overseas
       const yes = A.e.nb.indexOf(B.e.n) >= 0 || B.e.nb.indexOf(A.e.n) >= 0;
       return reply([A, B], yes ? `Yes, ${nm(A)} and ${nm(B)} share a border.` : `No, ${nm(A)} and ${nm(B)} do not share a land border.`, '');
     }
@@ -782,7 +788,7 @@ export function createBook({ load, now } = {}) {
   });
   one('network', ['series'], ['what (?:network|channel) (?:is|was) X on', 'what channel does X come on'], (p) => p.e.net && reply(p, `${p.e.n} ${p.e.z ? 'was' : 'is'} on ${list(arr(p.e.net).slice(0, 2))}.`, p.e.b ? `It started in ${year(p.e.b)}.` : ''));
   one('ended', ['series', 'event'], ['(?:when|what year) did X (?:end|finish|stop|go off the air|stop airing)', 'when was X (?:over|canceled|cancelled)', 'when was the (?:last episode|end) of X'], (p) => { const z = p.e.kind === 'event' ? p.e.e : p.e.z; return z !== undefined && reply(p, `${Nm(p)} ended ${onDay(z)}.`, p.e.b !== undefined ? `It began ${onDay(p.e.b)}.` : ''); });
-  rule('bestpicture', /^what (?:movie|film )?\s*won (?:the )?(?:oscar for best picture|best picture|best picture oscar|academy award for best picture) (?:in|for) (\d{4})$/, async (m) => {
+  rule('bestpicture', /^(?:what|who|which) (?:movie|film )?\s*won (?:the )?(?:oscar for best picture|best picture|best picture oscar|academy award for best picture) (?:in|for) (\d{4})$/, async (m) => {
     await opened(['film']);
     const y = Number(m[1]), rows = (lists('works').bestpicture || []).filter((r) => r[0] === y);
     if (rows.length !== 1) return null;
@@ -914,11 +920,12 @@ export function createBook({ load, now } = {}) {
     const e = p.e;
     if (e.b === undefined) return null;
     if (/start|begin|break out/.test(m[0])) return reply(p, `${Nm(p)} began ${onDay(e.b)}${e.e !== undefined && e.e !== e.b ? ` and ended ${onDay(e.e)}` : ''}.`, '');
-    return reply(p, `${Nm(p)} ${/(attacks|landings|trials|games|wars)$/i.test(e.n) ? 'were' : 'was'} ${span(e)}.`, e.at ? `It took place in ${list(arr(e.at).slice(0, 3).map(the1))}.` : '');
+    return reply(p, `${Nm(p)} ${/(attacks|landings|trials|games|wars)$/i.test(e.n) ? 'were' : 'was'} ${span(e)}.`, e.at ? `It took place in ${list(arr(e.at).slice(0, 3).map(the1))}.`.replace(/^It/, /(attacks|landings|trials|games|wars)$/i.test(e.n) ? 'They' : 'It') : '');
   }, soft);
-  one('deaths', ['event'], ['how many people (?:died|were killed|got killed) (?:in|during|on|at) X', 'how many (?:deaths|casualties) (?:were there |were )?in X', 'how many (?:people )?(?:did X kill|died in X)', 'what was the death toll of X'], (p) => p.e.dead && reply(p, `About ${big(p.e.dead)} people died in ${nm(p)}.`, p.e.b !== undefined ? `It was ${span(p.e)}.` : ''));
-  one('teamhome', ['team'], ['where (?:do|does) X play(?: their home games)?', 'what (?:stadium|arena|ballpark) (?:do|does) X play (?:in|at)', 'what is (?:the name of )?X (?:home )?(?:stadium|arena|ballpark)'], (p) => p.e.ven && reply(p, `${Nm(p)} play at ${p.e.ven}.`, p.e.lg ? `Their league is the ${p.e.lg}.` : ''));
-  one('teamsport', ['team'], ['what (?:sport|league) (?:do|does|is|are) X(?: play)?(?: in)?', 'what kind of team (?:is|are) X'], (p) => (p.e.lg || p.e.sp) && reply(p, `${Nm(p)} play ${p.e.sp || ''}${p.e.lg ? ` in the ${p.e.lg}` : ''}.`, p.e.ven ? `Their home is ${p.e.ven}.` : ''));
+  one('deaths', ['event'], ['how many people (?:died|were killed|got killed) (?:in|during|on|at) X', 'how many (?:deaths|casualties) (?:were there |were )?in X', 'how many (?:people )?(?:did X kill|died in X)', 'what was the death toll of X'], (p) => p.e.dead && reply(p, `${p.e.dead < 10000 && p.e.dead % 10 ? `About ${comma(p.e.dead)}` : `About ${big(p.e.dead)}`} people died in ${nm(p)}.`, p.e.b !== undefined ? `It was ${span(p.e)}.` : ''));
+  const league = (l) => (/^(Major League|La Liga|Serie |Bundesliga|Ligue |Liga |Eredivisie|Super League|Euro)/.test(l) ? '' : 'the ') + l;
+  one('teamhome', ['team'], ['where (?:do|does) X play(?: their home games)?', 'what (?:stadium|arena|ballpark) (?:do|does) X play (?:in|at)', 'what is (?:the name of )?X (?:home )?(?:stadium|arena|ballpark)'], (p) => p.e.ven && reply(p, `${Nm(p)} play at ${p.e.ven}.`, p.e.lg ? `Their league is ${league(p.e.lg)}.` : ''));
+  one('teamsport', ['team'], ['what (?:sport|league) (?:do|does|is|are) X(?: play)?(?: in)?', 'what kind of team (?:is|are) X'], (p) => (p.e.lg || p.e.sp) && reply(p, `${Nm(p)} play ${p.e.sp || ''}${p.e.lg ? ` in ${league(p.e.lg)}` : ''}.`, p.e.ven ? `Their home is ${p.e.ven}.` : ''));
   one('teamcoach', ['team'], ['who (?:coaches|manages) X', 'who is (?:the )?(?:head )?(?:coach|manager) (?:of|for) X', 'who is X (?:head )?(?:coach|manager)'], (p) => p.e.co && reply(p, `${p.e.co} coaches ${nm(p)}, as of ${asOf('things')}.`, ''));
 
   const beast = (e) => e.n.toLowerCase().replace(/\b(african|asian|american|european|eurasian|north|south|australian|indian|arctic|antarctic|atlantic|pacific|greenland|nile|komodo|tasmanian|galapagos|siberian|bengal|sumatran|iberian|arabian|canada|cuban|chinese|japanese|malayan|javan|philippine|andean|amazon|himalayan|burmese|mediterranean|egyptian|persian|california|californian)\b/g, (w) => cap(w));
@@ -974,7 +981,7 @@ export function createBook({ load, now } = {}) {
       if (!A || !B || A.unsure || B.unsure || A.e === B.e) continue;
       const va = c.val(A.e), vb = c.val(B.e);
       if (va === undefined || vb === undefined) return null;
-      return { A, B, va, vb, c, tie: Math.abs(va - vb) <= (c.gap ? c.gap(A.e) : 0) };
+      return { A, B, va, vb, c, tie: Math.abs(va - vb) <= (c.gap ? c.gap(A.e) : 0) || !!(c.say(A.e) && c.say(A.e) === c.say(B.e)) };
     }
     return undefined;
   }
