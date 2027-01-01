@@ -4,7 +4,7 @@
 // Two frames, one in the other, both sandbox="allow-scripts" and nothing else: no origin of ours (no storage, cookie, DOM), no new window, no form, no dialog, no download, no leaving for the whole page.
 //   outer   ours, a few lines. Its policy says frame-src 'none': the browser itself refuses when the inner page sends itself to another address, so location.href = 'https://x/?d=...' never leaves.
 //           It also counts: a page that loads twice left its place, so it is taken away (one that left before it stood never tells its height: the same).
-//   inner   the page. Its policy lets nothing in or out (only what stands in it: inline script and style, data: and blob: pictures). Two doors no policy covers are shut by prelude(): a name looked up or a line opened
+//   inner   the page. Its policy lets nothing in or out (only what stands in it: inline script and style, data: and blob: pictures; sound is made with AudioContext, because a film list in a data: address makes Safari's own player fetch the pieces past the policy). Two doors no policy covers are shut by prelude(): a name looked up or a line opened
 //           ahead by <link rel=dns-prefetch / preconnect>, and a WebRTC call (the word webrtc 'block' is known to no browser yet: Chrome only complains about it). So no way to make a <link> or a fresh frame is left, and the call is gone.
 // What may come back: { k: 'height', v } (120 to 900) and { k: 'keep', v } (text, 4000 signs, kept in 'olympus.made.keep.<id>' and there next time as window.KEPT). Only from exactly that frame, only so often. In the page: KEEP('text').
 // The page gets --c (the colour of the panel), black, our type and 44 px buttons. host style --fh: 100% makes it fill its host (full screen).
@@ -13,7 +13,7 @@
 // Tests: NODE_PATH=$(npm root -g) node tests/test_p0101_make_frame.cjs
 import { COLOURS } from './spec.js';
 const KEEP = 'olympus.made.keep.', BUSY = 'olympus.made.busy.', LO = 120, HI = 900, FIRST = 320, TEXT = 4000, QUIET = 8000;
-const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'";
+const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src 'none'; font-src data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'";
 const OFF = 'meta|base|link|iframe|frameset|frame|object|embed|applet|portal|fencedframe';
 
 /* runs first in the inner page, as text: nothing outside of it is there. Whatever it holds on to is taken before the page can change it (ap, lower, cut, find), so the page cannot bend the locks. It may put its own thing over ours (`let open`, `let parent` are words pages use): what was there before is gone for good */
