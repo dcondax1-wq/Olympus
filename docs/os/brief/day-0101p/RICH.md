@@ -22,6 +22,10 @@ Everything is optional. Without it the page looks as it does today.
 - ` ```flow ` lines: `A -> B: label` (steps of how a thing works).
 - ` ```html ` gets a Run button: a closed frame (`sandbox="allow-scripts"`, no network, no storage).
 
+**Two next questions at no extra cost:** a last fence ` ```next ` with one question per line. The screen takes it out of the words and makes two buttons of it, also while it is still coming. Whoever reads the raw words himself (voice, log) cuts it with `nextOf(raw, open) -> { md, next }` from `jarvis/rich/parse.js`. BRAIN's lines: `screen-next.patch`. Without it the buttons come from the answer's own headings.
+
+**Short or whole:** answers of his own pages stay one line with "More". Whole stand: everything with `md`, every AI answer, and without a key the intents `world_*`, `local*`, `look*`, `wit_how*` (or `src` `world` / `local`). A button in `apps`, `openRequest`, `copy`, `file` always stands there; a page link in `links` stands there when the words say tap or he asked to open it. A question with `pending` stands there whole.
+
 **Pictures only from** our own site, `data:image/`, `blob:` and `upload.wikimedia.org`. Any other picture address becomes nothing (a picture address can carry his words away).
 
 **For BRAIN (agent.js), so that it arrives:** `tidy()` takes the marks out and squeezes the spaces; keep that for `text`, and pass the raw words (after `safe`, `honest` and the number check) as `md`. In SYSTEM the sentence "No markdown, tables, links" goes; instead: "Short answers are plain sentences. When it helps, shape the answer in markdown: a one-sentence answer first, then short ## headings, lists, a table to compare things, fenced code with its language, a chart or flow fence for numbers or steps. Never a heading on a short answer." `chain.js` `norm()`: hand `md`, `sources`, `pictures`, `brain` through (`str()` there squeezes spaces: not on `md`).
