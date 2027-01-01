@@ -16,7 +16,7 @@
 import { createMemStore, MEM_KEY, understand, dayOf, dayPlus, okDay, dueIn, noDay, keywords, isName, hasSecret } from './memstore.js';
 import { norm, tokens } from './router.js';
 import { createDay } from './notice-day.js?v=2';
-import { learn, keyOf, isTell, homeOf, WHY as LEARN_WHY } from './learn.js?v=1';
+import { learn, keyOf, isTell, askTail, homeOf, WHY as LEARN_WHY } from './learn.js?v=1';
 import { createThread } from './thread-day.js?v=2';
 
 const ASST = 'jarvis.assistant.v1', PLAN = 'ren.planner.v2', TASKS = 'ren.planner.tasks', WAIT = 180e3;
@@ -87,6 +87,7 @@ export function recallMatch(t0) {
   if (/^(?:my )?[\w' -]{2,30}$/i.test(t) && t.split(' ').length < 4) return { k: 'name', q: end(t) };
   if (/\?\s*$/.test(plain(t0)) || /^(?:what|when|where|who|why|how|is|are|do|does|did|can|could|should|would|will)\b/i.test(t)) return null;
   if (/^(?:remember|don'?t forget|keep in mind|note|journal|remind|add|draft|text|email|write|forget)\b/i.test(t)) return null;               // act.js keeps those, with its own yes
+  if (askTail(t)) return null;          // "I owe him $50 how do I tell him": he asks
   const u = understand(t, 0); if (u.kind === 'promise' || u.kind === 'decision') return { k: 'tell', u: u.kind, text: cap(t) };
   if (u.kind === 'person' && /^(?:new )?(?:contact|person|client)\s*[:,-]|^i (?:just )?met\b|^met\b/i.test(t)) return { k: 'tell', u: 'person', text: cap(t.replace(/^(?:new )?(?:contact|person|client)\s*[:,-]\s*/i, '')) };
   return null;
