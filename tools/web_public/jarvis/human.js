@@ -21,7 +21,7 @@
 import { sentences, dayName, etDay } from './now.js?v=11';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
-let Wit = null; import('./wit/index.js?v=1').then((m) => { Wit = m.wit(); }).catch(() => { /* the lines here do */ });          // never the same line twice, and what a person would say (jarvis/wit)
+let Wit = null; import('./wit/door.js').then((m) => m.when((w) => { Wit = w; })).catch(() => { /* the lines here do */ });          // never the same line twice, and what a person would say (jarvis/wit)
 const KEY = 'jarvis.human.v1', HIDDEN = /^bli[t]z/i, DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const usd = (v, sign) => (v < 0 ? '-' : sign && v > 0 ? '+' : '') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: Math.round(v * 100) % 100 ? 2 : 0, maximumFractionDigits: 2 }), pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const and = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`), step = (ymd, n) => new Date(Date.parse(ymd + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10), dow = (ymd) => new Date(ymd + 'T12:00:00Z').getUTCDay();

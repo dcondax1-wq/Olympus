@@ -46,9 +46,20 @@ def public(L):
     return raw, sorted(gone)
 
 
+def lean(b):
+    """a python file without its comments: nobody reads them on the phone, and they were a sixth of the pack (2027-01-01). Every line keeps its number; a file that would not mean exactly the same goes in as it is"""
+    import ast, tokenize
+    s = b.decode("utf-8"); L = s.split("\n")
+    try:
+        for t in tokenize.generate_tokens(io.StringIO(s).readline):
+            if t.type == tokenize.COMMENT: L[t.start[0] - 1] = L[t.start[0] - 1][:t.start[1]].rstrip()
+        out = "\n".join(L); return out.encode("utf-8") if ast.dump(ast.parse(out)) == ast.dump(ast.parse(s)) else b
+    except (SyntaxError, tokenize.TokenError, IndexError): return b
+
+
 def pack():
     """-> {name: bytes} of everything the engine needs, [the repo's own names]"""
-    D, _ = public(wanted()); L = sorted(D); D = {n: D[n] for n in L}; tz = next(iter(sorted((ROOT / "tools/pocket").glob("tzdata-*.whl"))), None)
+    D, _ = public(wanted()); L = sorted(D); D = {n: lean(D[n]) if n.endswith(".py") else D[n] for n in L}; tz = next(iter(sorted((ROOT / "tools/pocket").glob("tzdata-*.whl"))), None)
     if not tz: sys.exit("[STOP] tools/pocket/tzdata-*.whl is not in this checkout: without it the phone knows no time zones (git sparse-checkout add tools/pocket)")
     with zipfile.ZipFile(tz) as w: D.update((n, w.read(n)) for n in sorted(w.namelist()) if n.startswith("tzdata/"))
     std = set((ROOT / "tools/pocket/std.txt").read_text("utf-8").split()); top = {m for n, b in D.items() if n.endswith(".py") for x in re.finditer(r"^(?:from ([\w.]+) import|import ([^\n#;]+))", b.decode("utf-8"), re.M) for m in ([x[1]] if x[1] else [y.strip().split(" as ")[0] for y in x[2].split(",")])}
@@ -72,7 +83,7 @@ def library():
     """Python's library in two parts. The list of the first one, tools/pocket/std.txt, is what a real start loads (sys.modules after boot.load). A start or a usual question that needs a module outside it asks for the rest: tests/test_pocket_speed.cjs turns red"""
     f = ROOT / "tools/pocket/python_stdlib.zip"; want = set((ROOT / "tools/pocket/std.txt").read_text("utf-8").split())
     with zipfile.ZipFile(f) as z: D = {n: z.read(n) for n in z.namelist() if not n.endswith("/")}
-    first = {n: b for n, b in D.items() if n in want}; return first, {n: b for n, b in D.items() if n not in first}
+    first = {n: lean(b) if n.endswith(".py") else b for n, b in D.items() if n in want}; return first, {n: b for n, b in D.items() if n not in first}
 
 
 def same_zip(f, D, read=zipfile.ZipFile):

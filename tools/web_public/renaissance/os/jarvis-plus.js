@@ -190,8 +190,10 @@ export function mount(room, OS) {
     old: async (t, op) => { if (!(op && op.noai)) return ears(t, op); noAi++; try { return await ears(t, op); } finally { noAi--; } } })).catch(() => null);
   const keyUp = import('../../jarvis/key-setup.js').then((m) => m.createKeySetup({ J })).catch(() => null); J.setupKey = (o) => keyUp.then((K) => !!(K && K.open(o)));          // "set up smart mode": open the page, paste, it tests itself and says hello
   keyUp.then((K) => K && K.borrow()).then((b) => { if (b && window.JPAGE && window.JPAGE.card) window.JPAGE.card('Your AI key', b.text, 'Your videos page', [], true); }).catch(() => {});
+  /** the page opens with little; what this sentence could need is here before anybody reads it (jarvis/extra/index.js, jarvis/wit/door.js). An AI gets everybody's tools, 1.5 s at most */
+  const gather = async (t) => { const M = await teams, q = String(t || ''); await Promise.race([Promise.all([M && M.wake ? M.wake(q) : 0, window.JWITUP ? window.JWITUP(q) : 0]).catch(() => 0), new Promise((ok) => setTimeout(ok, 6000))]); if (M && M.wake && aiOn()) await Promise.race([M.wake(q, true), new Promise((ok) => setTimeout(ok, 1500))]); };
   J.ask = async (t, op) => {
-    await teams; const Z = op && (op.exact || (op.images && op.images.length)) ? null : window.JLOCAL; if (Z && Z.mine && Z.mine(t)) return ears(t, op);          // "between us: ..." and his words about the brain on this device: before the key window, before any AI outside
+    await loosely; await gather(t); const Z = op && (op.exact || (op.images && op.images.length)) ? null : window.JLOCAL; if (Z && Z.mine && Z.mine(t)) return ears(t, op);          // "between us: ..." and his words about the brain on this device: before the key window, before any AI outside
     const K = op && op.exact ? null : await keyUp; if (K) { const d = await K.drop(t); if (d) return d; if (K.wants(t)) { K.open({ text: t }); const s = 'Three steps, sir: open the page, copy the key, paste it. I do the rest.'; return { text: s, say: s, intent: 'key_setup', src: 'rules', links: [], private: true }; } }
     const F = op && (op.exact || (op.images && op.images.length)) ? null : await front; if (!F || !/\S/.test(String(t || ''))) return ears(t, op);
     const H = window.JHANDS, p = H && H.pending; if (p && /^\W*(?:yes|yep|yeah|yup|sure|ok|okay|do it|go ahead|no|nope|nah|cancel|never ?mind|stop)\b[\w ,.]{0,20}$/i.test(t)) { const r = await (/^\W*(?:no|nope|nah|cancel|never ?mind|stop)\b/i.test(t) ? H.no() : H.yes()); if (J.agent && J.agent.drop) J.agent.drop(); if (r) return { links: [], from: '', intent: 'hands_done', src: 'hands', private: false, ...r, say: r.say || r.text, pending: r.pending ? { summary: r.text } : undefined }; }
@@ -288,5 +290,5 @@ export function mount(room, OS) {
   else { if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) row.append(see); row.append(clap); } D.head.append(css); const hint = $('vhint'); if (hint) hint.before(row);
   same().then((c) => { try { if (!c && localStorage.getItem(KEY) === '1') claps2(true); } catch (e) { /* off */ } }); addEventListener('jarvis:reply', () => same());
   let top = null; try { top = parent !== window && parent.DESK; } catch (e) { /* another site's frame */ } if (!top) import('./news.js?v=1').then((m) => m.start(OS)).catch(() => {});          // what he says by himself; inside the desk, the desk does it
-  return (J.plus = { ask, look, claps: claps2, wake });
+  return (J.plus = { ask, look, claps: claps2, wake, all: () => teams.then((M) => M && M.wake && M.wake('', true)) });          // all: every team is here (the tests of a team's page ask for it)
 }

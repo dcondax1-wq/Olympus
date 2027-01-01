@@ -587,6 +587,7 @@ export function createJarvis(opts) {
   }
   async function ask(text0, opt) {
     const D = dark(text0) || urgent(text0); if (D) return { text: D.say, say: D.say, links: D.sources.map((s) => ({ href: s.url, label: s.title })), intent: 'danger', src: 'human', human: 'danger', from: D.from, private: true };          // somebody is in danger: said at once, on every page, with no engine and no AI (12-31)
+    try { const w = globalThis.window && window.JWITUP && window.JWITUP(String(text0 || '')); if (w) await w; } catch (_) { /* fewer words */ }          // small talk comes with the first sentence that needs it (wit/door.js)
     if (/\S/.test(String(text0 || '')) && String(text0).length < 60 && !(isObj(opt) && Array.isArray(opt.images) && opt.images.length)) { const V = await import('./voice-mode.js').catch(() => null), line = V && V.tuneBy ? V.tuneBy(String(text0)) : ''; if (line) return { text: line, say: line, links: [], intent: 'voice', src: 'human' }; }          // "louder", "slower": done, not talked about
     const op = isObj(opt) ? opt : {}, w = { opt: op, tried: null }, t0 = str(text0, 600); run = w;
     let r = await answerOne(text0, op); if (!agentOn() && r.src === 'human' && r.intent === 'no_answer' && !(Array.isArray(op.images) && op.images.length)) r = (await oldWay(text0, op)) || r; const t = r.sentAs || t0; delete r.sentAs; const pics = Array.isArray(op.images) && op.images.length > 0, own = t && !pics ? await vaultHint(t.replace(/’/g, "'"), r) : null; if (own) { r = own; held = ''; }
