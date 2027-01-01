@@ -118,7 +118,7 @@ export function createTalk(U) {
   function take(on) { if (on && !notes) { drop(); notes = { lines: [], at: Date.now() }; setTimeout(() => { if (notes) L.still(true); }, 1600); emit('notes', { on: true, lines: [] }); return { on: true, say: 'Say only "Go ahead" and then stay silent, whatever you hear, until the page tells you he is finished.' }; } if (!on && notes) { closeNotes(); return { on: false, say: 'The notes are on his screen.' }; } return { on: !!notes }; }
   /** he is finished: the live voice, which heard all of it already, sorts it (nothing new is sent). It gets twelve seconds; then, or when it adds things he never said, the plain rules on this phone do it */
   function closeNotes() {
-    const n = notes; if (!n) return; notes = null; L.still(false); if (!n.lines.length) { K.clear(); emit('notes', { on: false, lines: [] }); L.note('He finished, but no words arrived. Say so in one short sentence.', true); return; }
+    L.settle(); const n = notes; if (!n) return; notes = null; L.still(false); if (!n.lines.length) { K.clear(); emit('notes', { on: false, lines: [] }); L.note('He finished, but no words arrived. Say so in one short sentence.', true); return; }
     emit('notes', { on: false, lines: n.lines, sorting: true }); sorting = { lines: n.lines, t: setTimeout(() => settle(null, true), 12000) };
     L.note('He finished talking. Now call the tool "sorted" once with what he said since you went silent: one clean note, the tasks, the message drafts. Only what he said. Say nothing before the tool answers.', true);
   }

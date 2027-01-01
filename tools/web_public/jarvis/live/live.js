@@ -154,14 +154,14 @@ export async function lines(D, key, { voice, lang, list, signal }) {
 /* A LOUD ROOM (2027-01-01, "I talk and it won't send or it keeps going"): the room was learned only while nobody talked, so a fan, a car or a television counted as him for ever. Now the room = the quietest moment of the last
  * second and a half, also while he talks, and a voice must be near HIS loudness (a third of it) while he talks and for five seconds after. lull = ms since his last piece of voice */
 export function ear() {
-  let floor = 0.003, on = 0, off = 0, talking = false, leak = 0, outMs = 0, top = 0, his = 0, since = 1e9, lull = 1e9; const low = [];
+  let floor = 0.003, on = 0, off = 0, talking = false, leak = 0, outMs = 0, top = 0, his = 0, since = 1e9, lull = 1e9, skip = 0, skipMs = 0; const low = [];
   return { feed(v, ms, out) {
-    outMs = out ? outMs + ms : 0; since += ms; if (!out) { low.push(v); if (low.length * ms > 1600) low.shift(); if (low.length * ms > 600) floor = Math.min(...low); }
-    const up = v > Math.max(out ? 0.012 : 0.006, floor * (floor > 0.01 ? 1.7 : 3), talking || out || since < 5000 ? his * 0.32 : 0, out ? leak * 1.8 : 0, out && outMs < 250 ? 0.05 : 0);
+    outMs = out ? outMs + ms : 0; since += ms; if (skipMs > 0) skipMs -= ms; else skip = 0; if (!out) { low.push(v); if (low.length * ms > 1600) low.shift(); if (low.length * ms > 600) floor = Math.min(...low); }
+    const up = v > Math.max(out ? 0.012 : 0.006, floor * (floor > 0.01 ? 1.7 : 3), talking || out || since < 5000 ? his * 0.32 : 0, out ? leak * 1.8 : 0, out && outMs < 250 ? 0.05 : 0, skip);
     if (out && !talking && !up) leak = Math.max(v, leak * 0.995); if (talking) top = Math.max(top, v); else top = 0; if (talking && up) his += (v - his) * (v > his ? 0.3 : 0.006);
     if (up) { on += ms; off = 0; } else { off += ms; if (off > 160) on = 0; } lull = talking && up ? 0 : lull + ms;
     if (!talking && on >= 160) { talking = true; lull = 0; if (since > 5000) his = v; return 'start'; } if (talking && off >= 500) { talking = false; on = 0; since = 0; return 'end'; } return '';
-  }, get on() { return talking; }, get off() { return off; }, get lull() { return lull; }, /** something is starting this very moment: maybe he goes on */ get rising() { return !talking && on > 0; }, get room() { return floor; }, /** it was not him: that loud is JARVIS himself or the room */ wrong() { leak = Math.min(0.2, Math.max(leak, top * 0.8)); talking = false; on = off = 0; } };
+  }, get on() { return talking; }, get off() { return off; }, get lull() { return lull; }, /** something is starting this very moment: maybe he goes on */ get rising() { return !talking && on > 0; }, get room() { return floor; }, /** six seconds of sound and not one word: a beep, a keyboard, a song. That loud is the room for a while */ machine() { skip = Math.max(top, his) * 1.05; skipMs = 20000; his = 0; talking = false; on = off = 0; }, words() { skip = skipMs = 0; }, get skipping() { return skip > 0; }, /** his finger said "quiet": what sounded before it was not a turn of his */ over() { talking = false; on = off = 0; }, /** it was not him: that loud is JARVIS himself or the room */ wrong() { leak = Math.min(0.2, Math.max(leak, top * 0.8)); talking = false; on = off = 0; } };
 }
 
 /* ------------------------------------------------------------------ the talk */
@@ -181,14 +181,14 @@ export function createLive(D) {
   function closeYou() { if (!you || you.done) return; you.done = true; you.shut = D.now(); emit('words', { who: 'you', text: you.text.trim(), done: true }); you.kept = remember('you', you.text); }
   function closeMe(cut) { if (!me) return; const x = me; me = null; lastMe = x.text.trim(); if (lastMe) { emit('words', { who: 'jarvis', text: lastMe, done: true, cut: !!cut }); remember('jarvis', lastMe); if (x.pcm.length && !hush) { tape.push({ at: x.at, text: lastMe, pcm: x.pcm, you: x.you }); while (tape.length > 3) tape.shift(); } } }
   function hear(text, sure) {
-    if (!text) return; heardAt = D.now();            // Google's words for him may arrive after JARVIS already started to answer: then they still belong to the question
+    if (!text) return; heardAt = D.now(); E.words();            // Google's words for him may arrive after JARVIS already started to answer: then they still belong to the question
     if (!you || D.now() - you.last > 4000 || (you.done && (voiceAt > you.shut || D.now() - you.last > (me ? 3000 : 1500)))) { you = { text: '', maybe: '', at: D.now(), last: 0, done: false, over: playing() || D.now() - soundAt < 500 }; if (again_ && !(' ' + bare(lastMe) + ' ').includes(' ' + bare(text) + ' ')) stopSound(); }
     you.last = D.now(); if (sure) { if (you.told) you.addAt = you.last; you.text += text; you.maybe = ''; } else you.maybe = text; const all = (you.text + (you.maybe ? ' ' + you.maybe : '')).replace(/\s+/g, ' ').trim();
     if (state === 'listening') set('hearing'); if (you.kept) you.kept.text = you.text.trim().slice(0, 600); emit('words', { who: 'you', text: all, done: you.done, sure: you.text.trim() }); if (sure) { D.cancel(settleT); const y = you; settleT = D.later(() => settled(y), T.settle); }
   }
   /** he finished a sentence. echo = it may be JARVIS's own voice that came back through the microphone: such words never count as his yes */
-  function settled(y) {
-    if (E.on && D.now() - y.last < 4000) { settleT = D.later(() => settled(y), 250); return; } const t = y.text.replace(/\s+/g, ' ').trim(); if (!t || y.told === t) return; const more = y.told && t.startsWith(y.told) ? y.told : ''; y.told = t;
+  function settled(y, force) {
+    if (!force && E.on && D.now() - y.last < 1500) { settleT = D.later(() => settled(y), 250); return; } const t = y.text.replace(/\s+/g, ' ').trim(); if (!t || y.told === t) return; const more = y.told && t.startsWith(y.told) ? y.told : ''; y.told = t;
     const echo = echoOf(y, t);
     saidOf = y; emit('said', { text: t, echo, before: more }); saidOf = null;
   }
@@ -245,7 +245,7 @@ export function createLive(D) {
   function audio(pcm, v) {
     if (muted || state === 'off') return; const ms = pcm.length / 16, now = D.now(), turn = E.feed(v || 0, ms, playing() && !firm);
     if (turn === 'start') { voiceAt = now; fills = 0; if (now > hailAt + 60) hailed(); D.cancel(fillT); if (state === 'speaking' && !quiet) { ducked = now; D.player.gain(0.22); } else if (state === 'listening') set('hearing'); }
-    if (state === 'hearing' && !firm && hollow()) set('listening');          // a beep, a machine, a song: six seconds of sound and not one word. The page does not pretend to hear him
+    if (!firm && hollow()) { E.machine(); if (state === 'hearing') set('listening'); }          // a beep, a machine, a song: six seconds of sound and not one word. The page does not pretend to hear him
     if (E.on && ducked && !firm && now - ducked >= T.firm && playing() && !quiet && D.player.hold) { firm = true; D.player.hold(true); if (state === 'speaking') set('hearing'); }
     if (turn === 'end' && firm) { D.cancel(firmT); const v = voiceAt; firmT = D.later(() => loosen(v), 1100); }
     if (D.hum && E.on && !playing() && mode === 'talk' && !quiet && !busy && !calls.size && now - voiceAt > T.hum.after && E.off >= T.hum.dip && E.off < T.hum.dip + 120 && now - Math.max(humAt, cutAt) > T.hum.gap) { humAt = now; D.hum(); }          // a breath in a long thought: "mm-hm"
@@ -253,7 +253,7 @@ export function createLive(D) {
     clip.push(pcm); clipMs += ms; while (clipMs > (E.on || you && !you.done && you.text ? 30000 : 700) && clip.length > 1) clipMs -= clip.shift().length / 16; early(now); if (!L || opening) { if (turn === 'start') hold.slice(-12).forEach((x) => { x.own = false; }); hold.push({ pcm, own: !E.on && now < echoTill }); held += ms; while (held > (parked && !opening ? 900 : T.hold) && hold.length > 1) held -= hold.shift().pcm.length / 16; if (parked && !opening && turn === 'start') unpark(); return; }          // the first words, or a reconnect: kept a few seconds, then sent
     if (now < echoTill) { if (!E.on) { lag.push(pcm); if (lag.length > 5) voice(new Int16Array(lag.shift().length)); return; } echoTill = 0; lag.splice(0).forEach(voice); }
     if (gate) { if (now < gate && state === 'thinking') return; gate = 0; }
-    if ((E.room > 0.008 || noises > 0) && mode === 'talk' && !quiet) { if (E.on) { lag.splice(0).forEach(voice); voice(pcm); return; } lag.push(pcm); if (lag.length > 9) voice(new Int16Array(lag.shift().length)); return; }          // a third of a second is kept back: his first word is whole
+    if ((E.room > 0.008 || noises > 0) && !E.skipping && mode === 'talk' && !quiet) { if (E.on) { lag.splice(0).forEach(voice); voice(pcm); return; } lag.push(pcm); if (lag.length > 9) voice(new Int16Array(lag.shift().length)); return; }          // a third of a second is kept back: his first word is whole
     voice(pcm);
   }
   /** a short line of his own (the first word, a filler) sounds and his speaker stands next to the microphone: Google gets silence, not the echo. The moment he talks over it, the last fifth of a second goes out too */
@@ -353,8 +353,9 @@ export function createLive(D) {
     /** the last answer once more, the very same sound: word for word, and nothing goes to Google for it. He can talk over it */
     again() { const x = lastAnswer(); if (!x) return ''; this.aside(true); closeYou(); lastMe = x.text; again_ = true; soundAt = D.now(); for (const p of x.pcm) D.player.play(p.slice()); set('speaking'); emit('words', { who: 'jarvis', text: x.text, done: true, again: true }); return x.text; },
     /** he only wants his words written down: JARVIS's sound stays off */
+    settle() { if (you && you.text) { D.cancel(settleT); settled(you, true); } },
     still(on) { quiet = !!on; if (quiet) stopSound(); }, get quiet() { return quiet; },
-    drained() { soundAt = -1e9; if (busy && !genOver) D.later(() => { if (busy && !playing() && !calls.size && D.now() - gotAt > 2500) { busy = false; genOver = true; closeMe(); rest(); } }, 3000); if (state === 'speaking' && (!busy || genOver) && !calls.size) rest(); if (goT && !busy && !E.on) move(); }, cut() { if (state === 'speaking' || playing()) { D.cancel(noiseT); stopSound(); hush = busy; closeMe(true); rest(); } },
+    drained() { soundAt = -1e9; if (busy && !genOver) D.later(() => { if (busy && !playing() && !calls.size && D.now() - gotAt > 2500) { busy = false; genOver = true; closeMe(); rest(); } }, 3000); if (state === 'speaking' && (!busy || genOver) && !calls.size) rest(); if (goT && !busy && !E.on) move(); }, cut() { if (state === 'speaking' || playing()) { D.cancel(noiseT); stopSound(); E.over(); hush = busy; closeMe(true); rest(); } },
     get state() { return state; }, get resting() { return parked && !muted; }, renew, get mode() { return mode; }, get muted() { return muted; }, get model() { return model; }, get thread() { return thread.slice(); }, get asking() { return calls.size > 0; }, get busy() { return busy || playing(); }, get handle() { return handle; }, get voiceOver() { return voiceOver; }, get cutAt() { return cutAt; }, /** ms from his last word to the first sound, the last twenty */ get quick() { return quick.slice(); },
   };
   return api;
