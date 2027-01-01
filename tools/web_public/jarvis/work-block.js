@@ -32,7 +32,8 @@ export function createWork(o = {}) {
   const emit = o.emit || ((d) => W.dispatchEvent(new CustomEvent('jarvis:notice', { detail: d }))), line = o.line || ((t) => { try { if (W.OlyJournal && W.OlyJournal.line) W.OlyJournal.line('JARVIS', t); } catch (e) { /* the journal waits */ } });
   const mind = o.mind || ((t, x) => { try { const A = W.JARVIS_SMART.agent; return A ? A.ask(t, x) : null; } catch (e) { return null; } }), hides = o.hides || (async (t) => { try { const m = await import('./brain.js'); return !!m.looksPrivate(t); } catch (e) { return true; } });
   const mayI = async (r) => { if (!D || !D.run) return ''; const a = await Promise.race([D.run('shop_may', { name: r.name, site: '', phone: r.facts.phone || '', email: '' }), new Promise((ok) => setTimeout(() => ok(null), 1500))]); return a && a.may === false ? a.why : ''; };          // who said never again gets no page either
-  let sites = o.sites === undefined ? (typeof document === 'undefined' ? null : SITES(mayI)) : o.sites; let handed = '', by = '', ticks = [], talk = [], thought = false, wait = null, calc = null;
+  let made0 = null; const sites = () => (o.sites !== undefined ? o.sites : typeof document === 'undefined' ? null : made0 || (made0 = SITES(mayI))); if (typeof document !== 'undefined') setTimeout(sites, 6000);          // seven files: with his first sentence, or once the page is quiet
+  let handed = '', by = '', ticks = [], talk = [], thought = false, wait = null, calc = null;
   const heard = (part, q, a) => { const open = MIND.test(part) || OPEN.test(part); if (!open) return; talk = talk.concat([{ role: 'user', text: q }, { role: 'assistant', text: flat(a).slice(0, 1200) }]).slice(-10); };
   const read = () => { try { return JSON.parse(LS.getItem(KEY)) || null; } catch (e) { return null; } }, save = (b) => { try { if (b) LS.setItem(KEY, JSON.stringify(b)); else LS.removeItem(KEY); } catch (e) { /* no room: the block still runs */ } };
 
@@ -70,9 +71,9 @@ export function createWork(o = {}) {
   }
 
   async function hear(text0) {
-    let text = text0; const Z = await sites, full = Z && Z.named ? Z.named(text) : ''; if (full) text = full;          // "write the proposal" while a shop's page is up: it is for that shop
+    let text = text0; const Z = await sites(), full = Z && Z.named ? Z.named(text) : ''; if (full) text = full;          // "write the proposal" while a shop's page is up: it is for that shop
     const t = flat(text), was = handed; handed = ''; if (!t || t.length > 4000) return null;
-    const S = await sites, made = S ? await S.hear(t).catch(() => null) : null; if (made) { thought = false; await hangUp(); return made; }
+    const S = await sites(), made = S ? await S.hear(t).catch(() => null) : null; if (made) { thought = false; await hangUp(); return made; }
     if (roleOn && /^(?:(?:hey|ok(?:ay)?|so|wait)[, ]+)*jarvis\b[, ]*(?!stop\b|end\b|cut\b|enough|(?:how|what) (?:did|was)|that'?s enough)\S/i.test(t)) await hangUp();
     if (planned) { const at = planned; planned = 0; if (Date.now() - at < 300e3 && /^(?:yes|yep|yeah|ok(?:ay)?|sure|do it|go ahead|write them|no|nope|not now|the (?:starter|3-?d|call engine).{0,12})(?:[,. ]+(?:please|sir|jarvis|do it|write them|go ahead))*\W*$/i.test(t)) { const r = await local(t); if (r) { if (/\?\s*$/.test((r.text || '').split('\n')[0])) planned = Date.now(); return r; } } }
     if (jobs) {

@@ -153,7 +153,7 @@ const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'frida
 
 // ------------------------------------------------------------------------------------------------ what he says (no key)
 const WEATHER_RX = /\b(weather|forecast|temperature|temp outside|rain(ing|y)?|snow(ing|y)?|umbrella|jacket|humid(ity)?|windy|sunny|how (hot|cold|warm) is it|degrees outside|storm(s|y)?)\b/;
-const NOT_WEATHER_RX = /\b(kalshi|market|markets|contracts?|positions?|bots?)\b/;
+const NOT_WEATHER_RX = /\b(kalshi|market|markets|contracts?|positions?|bots?)\b|\b(story|stories|tale|poems?|songs?|lyrics|lines|rhymes?|haiku|smell|jokes?|riddle|movies?|films?|books?|novel|essay|rap|painting|quotes?)\b|^(?:please )?(?:write|draw|compose|sing|imagine|pretend)\b/;          // "tell me a story about a storm" asks for no forecast
 const WEATHER_PLACE_RX = /\b(?:in|for|at|around)\s+([a-z][a-z .'-]{1,40}?)(?:\s+(?:today|tomorrow|tonight|this week|next week|this weekend|on \w+day|right now|now))?$/;
 const DAY_RX = /\b(today|tonight|tomorrow|this week|the week|next week|this weekend|the weekend|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/;
 const TIME_IN_RX = /^(?:what(?:'s| is)? )?(?:the )?(?:time|clock|local time)(?: is it| now| right now)? in (.{2,40})$|^what time is it in (.{2,40})$|^time in (.{2,40})$/;

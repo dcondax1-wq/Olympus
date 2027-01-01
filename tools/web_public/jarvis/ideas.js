@@ -34,14 +34,15 @@ export function createIdeas(o = {}) {
   const reply = (r) => ({ text: r.detail || r.say, say: r.say, intent: 'core', src: 'core', did: r.did || r.tool || '', from: D && D.phone ? 'This phone' : 'This computer', private: true, links: (r.sources || []).filter((s) => s && /^https:/.test(s.url || '')).map((s) => ({ href: s.url, label: String(s.title || s.url).slice(0, 60) })), follow: r.follow || [] });
   let sheet = null, back = null, by = '';
 
-  const sites = o.sites !== undefined ? o.sites : typeof document === 'undefined' ? null : import('./site60/index.js?v=2').then((m) => m.createSite60({})).catch(() => null);
+  let made = null; const sites = () => (o.sites !== undefined ? o.sites : typeof document === 'undefined' ? null : made || (made = import('./site60/index.js?v=2').then((m) => m.createSite60({})).catch(() => null)));          // seven files: with his first sentence or once the page is quiet, never in the way of the start
+  if (typeof document !== 'undefined') setTimeout(sites, 6000);
 
   const line = () => { try { return LS.getItem('jarvis.practice') === '1'; } catch (e) { return false; } }, onLine = (on) => { try { W.dispatchEvent(new CustomEvent('jarvis-practice', { detail: !!on })); } catch (e) { /* no window */ } };          // the practice customer: jarvis/work-block.js keeps who is on the line
   /** what may not be taken by a quick answer of the page: a deal ("they said yes", "I sent it"), and every line while the practice customer is on the phone */
   const first = (text) => hear(text, true);
 
   async function hear(text, only) {
-    const Z = await sites; let t = flat(text); if (Z && Z.named) t = flat(Z.named(t) || t);          // a shop's page is up: "write the proposal" is for that shop (jarvis/work-block.js does the same)
+    const Z = await sites(); let t = flat(text); if (Z && Z.named) t = flat(Z.named(t) || t);          // a shop's page is up: "write the proposal" is for that shop (jarvis/work-block.js does the same)
     if (!t || t.length > 4000 || !D || !D.get) return null;
     if (CHOOSE.test(t) && doc) { choose(); return reply({ say: 'Choose the file. It stays on this device.' }); }
     const c = await D.get('can?q=' + encodeURIComponent(t) + (by === 'page' ? '&last=page' : '')).catch(() => null); const path = c && !c.weak && PATH.test(c.tool || ''), role = c && (c.tool === 'deal_practice' || (only && c.tool === 'work_say' && line() && !/^(?:hey |ok )?jarvis\b/i.test(t))); if (!c || !(path || role || (!only && MINE.test(c.tool || '')))) return null;

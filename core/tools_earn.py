@@ -558,7 +558,7 @@ P = [(k, re.compile(p, re.I)) for k, p in (
     ("proud", r"i(?:'m| am) (?:really |so |pretty )?(?:proud of|happy with) (?:today|myself|what i did|this week)|today was (?:a )?(?:good|great)(?: day)?"),
     ("slow", r"what(?:'s| is| has been|s)? (?:slowing|holding|keeping|dragging) me (?:down|back|up)|(?:i keep|why (?:do|am) i(?: keep)?|i'?m) (?:procrastinat\w+|putting (?:things|everything|it) off)|why am i (?:so slow|not getting (?:anything|things|stuff) done|not making (?:any )?(?:money|progress)|stuck)|where am i wasting (?:my )?time"),
     ("lazy", r"(?:be honest(?: with me)?,? |honestly,? |tell me straight,? )?am i (?:just )?(?:being )?(?:so )?(?:lazy|a slacker|wasting my (?:time|life)|useless)(?: .{0,16})?"),
-    ("well", r"(?:am i|how am i) doing (?:well|good|okay|ok|enough)(?: .{0,24})?|am i (?:on track|getting anywhere|making progress|good enough|productive)|how (?:can|do) i (?:do|get) better(?: .{0,16})?|be honest(?: with me)?,? (?:am i|how am i) doing.*"),
+    ("well", r"(?:am i|how am i) doing (?:well|good|okay|ok|enough)(?: .{0,24})?|am i (?:on track|getting anywhere|making progress|good enough|productive)|how (?:can|do) i (?:do|get) better(?: (?:at (?:this|it|all this|life|work|business|everything)|this week|next week|this month|today|tomorrow|from here))?|be honest(?: with me)?,? (?:am i|how am i) doing.*"),
     )]
 YES, NO = context.YES, context.NO
 YES2 = re.compile(r"^(?:yes|yeah|yep|sure|ok|okay|do it|let'?s (?:do it|go|start|do that)|go)(?:[, ]+(?:please|start|now|do it|start (?:now|it)|let'?s (?:go|do it)|go ahead|put it on(?: the list)?))*$|^(?:start|do it now|start now)$", re.I)

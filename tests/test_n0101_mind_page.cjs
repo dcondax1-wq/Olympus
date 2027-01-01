@@ -40,7 +40,7 @@ let pass = 0; const bad = [], ok = (n, x, d) => { if (x) pass++; else { bad.push
     const rest = async () => {
       let r = await y.ask('does my google key work'); ok('6. a key Google switched off: the reason, the one thing to do, the page', /seen in public.*Make a new one/.test(r.text) && r.links.some((l) => /aistudio\.google\.com\/apikey/.test(l.href)), r);
       const m = await y.p.evaluate(async () => { const b = document.getElementById('btest'); if (!b) return 'no button'; b.click(); for (let i = 0; i < 60; i++) { await new Promise((f) => setTimeout(f, 200)); const t = document.getElementById('bmsg').textContent; if (t && !/Testing/.test(t)) return t; } return 'still testing'; }); ok('6. the Test button in Settings says the same', /seen in public.*Make a new one/.test(m), m);
-      r = await y.ask('how do I make a boring evening better'); ok('6. with a dead key he still answers, and honestly', r.text.length > 20 && !/undefined|\[object/.test(r.text), r); r = await y.ask('explain why the sea is salty'); ok('6. and says why the mind is silent, with the one thing to do', /refused this key.*test my key/.test(r.text), r);
+      r = await y.ask('how do I make a boring evening better'); ok('6. with a dead key he still answers, and honestly', r.text.length > 20 && !/undefined|\[object/.test(r.text), r); r = await y.ask('write me two lines about the smell of rain'); ok('6. and says why the mind is silent, with the one thing to do', /refused this key.*test my key/.test(r.text), r);
       r = await z.ask('is my key working'); ok('7. no key yet: says so, and how', /^There is no Google key on this device yet/.test(r.text) && !z.G.asked, r);
     };
     await Promise.all([first(), rest(), gates()]);

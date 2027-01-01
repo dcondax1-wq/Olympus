@@ -14,9 +14,9 @@ const IT = /^(?:(?:ok|okay|yes|so|and|then|please|jarvis|can you|could you|just)
 export function create({ OS, ask, W = globalThis, look, remote, leads, claude, start = 4000, every = 20000 } = {}) {
   const ls = W.localStorage, D = W.document, read = (k, or) => { try { const v = JSON.parse(ls.getItem(k)); return v == null ? or : v; } catch (e) { return or; } }, put = (k, v) => { try { ls.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const phone = () => !!OS.phone, me = Math.random().toString(36).slice(2) + Date.now().toString(36), who = (() => { if (!(W.navigator && W.navigator.locks)) return me; const k = read(COPY + '.who', '') || me; put(COPY + '.who', k); return k; })(), uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-  const brain = look ? Promise.resolve(look) : import('./jobs-brain.js').then((m) => m.createLook()).catch(() => null), far = () => (remote ? Promise.resolve(remote) : import('../../renaissance/os/remote.js?v=2').catch(() => null));
+  let lk = null; const brain = () => lk || (lk = look ? Promise.resolve(look) : import('./jobs-brain.js').then((m) => m.createLook()).catch(() => null)), far = () => (remote ? Promise.resolve(remote) : import('../../renaissance/os/remote.js?v=2').catch(() => null));
   let near = false, last = '', busy = false, polled = 0;
-  async function can() { const B = await brain, R = phone() ? await far() : null, s = R ? R.state() : {}; return phone() ? { key: !!(B && B.ready()), mac: s.paired ? s.mac || 'Mac' : '', vault: !!s.vault } : { key: true }; }
+  async function can() { const B = await brain(), R = phone() ? await far() : null, s = R ? R.state() : {}; return phone() ? { key: !!(B && B.ready()), mac: s.paired ? s.mac || 'Mac' : '', vault: !!s.vault } : { key: true }; }
 
   // ---- the copy of the list: the page reads it, and what is new since the last one is told
   const copy = () => read(COPY, { at: 0, jobs: [] });
@@ -47,7 +47,7 @@ export function create({ OS, ask, W = globalThis, look, remote, leads, claude, s
 
   // ---- doing them: one page at a time, one piece at a time
   async function one() {
-    const B = await brain, K = B && B.ready(), x = await OS.run('job_next', { who, can: [...(K ? ['look'] : []), 'leads'] }).catch(() => null); if (!x || !x.job) return false;
+    const B = await brain(), K = B && B.ready(), x = await OS.run('job_next', { who, can: [...(K ? ['look'] : []), 'leads'] }).catch(() => null); if (!x || !x.job) return false;
     let g; if (x.do === 'leads') { const m = leads || (await import('./leads.js').catch(() => null)), T = m && m.create({ OS, ask }), r = T && await Promise.race([Promise.resolve().then(() => T.hear(x.q, {})).catch(() => null), new Promise((ok) => setTimeout(ok, 90000, null))]); g = r && r.text ? { text: r.text, sources: r.sources || [], by: r.from || '' } : { why: 'The search for businesses did not answer.' }; }
     else g = await B.look(x.q).catch(() => ({ why: 'The answer broke off.' }));
     await OS.run('job_got', { job: x.job, who, piece: x.piece, text: g.text || '', sources: g.sources || [], by: g.by || '', why: g.why || '', wait: g.wait || 0 }).catch(() => null); await refresh(); return true;
