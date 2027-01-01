@@ -146,8 +146,10 @@ export function life(K) {
     catch (e) { return Array.from({ length: n }, () => { const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); return k; }); }
   }
   async function dress(z) { for (const [L, n] of [[z.ray, 1], [z.veil, 2], [z.haze, 2], [z.cloud, 1]]) for (const q of L) q.img = await still(q.c, n); if (z === Z) hang(W); for (const q of [...z.ray, ...z.veil, ...z.haze, ...z.cloud]) q.c = q.img = null; }
-  /* a device that measured slow frames (OlyPerf 'fps') gets half of the air */
-  let few = false; try { window.OlyPerf.on((tier, why) => { few = tier !== 'full' && why === 'fps'; }, true); } catch (e) { /* all of it */ }
+  /* a device that measures slow frames (OlyPerf 'fps') gets half of the air, and all of it back when it runs smoothly again */
+  let few = false; const thin = () => { if (Z && Z.more) for (const e of Z.more) e.style.display = few ? 'none' : ''; };
+  try { window.OlyPerf.on((tier, why) => { few = tier !== 'full' && why === 'fps'; thin(); }, true); } catch (e) { /* all of it */ }
+  setTimeout(() => { try { if (window.OlyPerf.stats().median > 40) { few = true; thin(); } } catch (e) { /* all of it */ } }, 12000);   // a small computer is 'lite' from the start and never says 'fps': asked once
   function hang(w) {
     if (box) box.remove(); moves = []; tint = []; was = -1; Z.day = null; const { R, cx, veil, haze, ray, cloud, slide: far } = Z, turn = far / R / RAD;
     const size = (c, x, y, a, b) => { c.style.cssText = `position:absolute;max-width:none;left:${x}px;top:${y}px;width:${a}px;height:${b}px;`; return c; };
@@ -158,7 +160,8 @@ export function life(K) {
     const hole = []; for (let i = 24; i >= 0; i--) { const X = w * i / 24, q = X - cx; hole.push(`${X.toFixed(1)}px ${(1000 + R - Math.sqrt(R * R - q * q)).toFixed(2)}px`); }
     Z.window = el('div', `left:0;top:-1000px;width:${w}px;height:1060px;clip-path:polygon(0 0,${w}px 0,${hole.join(',')});`, el('div', 'left:0;top:1000px;width:0;height:0;', Z.sun));
     Z.land = el('div', 'left:0;top:0;opacity:0;transition:opacity 1.3s linear;'); const sky = (L, T, off) => { const c = size(L.img[0], -(L.ww - w) / 2, 0, L.ww, L.tall), k = Math.atan(far * 1.4 / Z.foot) / RAD; c.style.transformOrigin = '0 0'; slide(c, 'skewX', -k, k, T, off, (day) => mix(.13, .34, day)); return c; };
-    box = el('div', `left:0;top:100%;width:${w}px;height:0;margin-top:${-Z.foot}px;`, ...pair(veil, 0, 37, .1, (d) => mix(.5, .25, d), 1), ...(few ? [] : pair(veil, 1, 53, .35, (d) => mix(.42, .17, d), -1)), Z.window, ...pair(haze, 0, 26, .2, (d) => mix(.55, .9, d), 1), ...(few ? [] : pair(haze, 1, 41, .6, (d) => mix(.4, .7, d), 1)), Z.land, sky(cloud[0], 24, 0), sky(cloud[1], 24, .5), Z.shade = el('div', 'left:0;top:0;'));
+    Z.more = [...pair(veil, 1, 53, .35, (d) => mix(.42, .17, d), -1), ...pair(haze, 1, 41, .6, (d) => mix(.4, .7, d), 1)]; thin();
+    box = el('div', `left:0;top:100%;width:${w}px;height:0;margin-top:${-Z.foot}px;`, ...pair(veil, 0, 37, .1, (d) => mix(.5, .25, d), 1), ...Z.more.slice(0, 2), Z.window, ...pair(haze, 0, 26, .2, (d) => mix(.55, .9, d), 1), ...Z.more.slice(2), Z.land, sky(cloud[0], 24, 0), sky(cloud[1], 24, .5), Z.shade = el('div', 'left:0;top:0;'));
     const all = el('div', 'inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.6s linear;', box); all.setAttribute('aria-hidden', 'true'); all.className = 'pl-life'; box = all; K.view.insertBefore(all, pad); stale = true; all.offsetWidth; all.style.opacity = '1'; going = true; hold();
   }
   /** off screen, in the background, under a film: everything waits */
