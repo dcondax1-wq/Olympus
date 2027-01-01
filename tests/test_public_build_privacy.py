@@ -312,6 +312,10 @@ SAMPLE_STREETS = ("4 Mill Road", "5 Orchard Street", "77 Depot Street", "9 Marke
                   "18 Quarry Road", "8 Orchard Lane", "4 Weir Street", "40 Orchard Road", "14 Mill Street", "9 Market Street.")
 
 
+BOOK_STREETS = ("21 Jump Street", "22 Jump Street", "10 Cloverfield Lane", "350 5th Avenue", "350 Fifth Avenue", "405 Lexington Avenue", "285 Fulton Street", "233 S Wacker Drive", "233 S. Wacker Drive",
+                "233 South Wacker Drive", "388 Greenwich Street")
+
+
 def allow_reviewed(f):
     if f["kind"] == "street address" and SAMPLE_FILES.fullmatch(f["file"]) and f["value"] in {SP.masked(x) for x in SAMPLE_STREETS}:
         return True
@@ -333,6 +337,20 @@ def allow_reviewed(f):
     # street address (OpenStreetMap listing) so its click-to-call works; never the owner (test_site_factory checks the facts come from the lead)
     if re.fullmatch(r"agency/f/[a-z2-9]{8}/index\.html", f["file"]) and f["kind"] in ("street address", "state + ZIP", "phone", "email"):
         return True                           # email: the business's own listed contact (its "Send an email" button), from the same lead
+    # 2027-01-01 the world book and the question packs: famous films, towers, lives and a public helpline out of Wikidata and the teams' own lines. Only these kinds, only these
+    # files, the towers and films by value; his own words (canaries, names, accounts, keys) are still looked for in every one of them
+    if re.fullmatch(r"jarvis/web/book/(people|places|things|works)\.json", f["file"]) and f["kind"] == "street address":
+        return f["value"] in {SP.masked(x) for x in BOOK_STREETS}
+    if f["file"] == "jarvis/web/book/places.json" and f["kind"] == "account number":
+        return f["value"] == SP.masked("132100000")          # the people of Ethiopia, next to "Addis Ababa"
+    if re.fullmatch(r"jarvis/(web/pack/[a-z]+|wit/bank/[a-z]+)\.js", f["file"]) and f["kind"] in ("age / birthday", "street address"):
+        return True
+    if f["file"].startswith("jarvis/wit/") and f["kind"] == "phone":
+        return f["value"] == SP.masked("1-800-662-4357")          # the public helpline of SAMHSA
+    if re.fullmatch(r"jarvis/(mem|wit|web)/[a-z]+\.js", f["file"]) and f["kind"] == "age / birthday":
+        return f["value"] in {SP.masked("date of birth"), SP.masked("my birthday is")}          # the words he may say, in the code that listens for them
+    if f["file"].startswith("jarvis/pocket/py/") and f["kind"] == "email":
+        return True                           # Python itself (pyodide): its authors, and bytes of the program that look like an address
     if f["kind"] == "email":
         if re.search(r"(^|/)(OFL|LICENSE|NOTICE|COPYING)[^/]*$|^agency/(demos|factory)/[a-z/]+/[a-z0-9-]+-OFL\.txt$", f["file"]) or f["file"].startswith(("olympus/three-addons/", "assets/")):
             return True

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stands in front of the real command while tests run (tests/__init__.py, tests/run_jarvis.sh): a test never asks a real AI and never uses up his plan (GUARD, 2027-01-01).
+[ -n "$GUARD_TRIED" ] && echo "$(date +%T) $0 $(printf '%s ' "$@" | tr '\n' ' ' | cut -c1-160)" >> "$GUARD_TRIED"
+echo "no AI in tests" >&2; exit 1

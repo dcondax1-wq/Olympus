@@ -68,6 +68,10 @@ class Box:
             except OSError: continue
         return list(dict.fromkeys(out))
     def open(self, path): os.startfile(str(path))
+    def link(self, url):
+        """a link one program owns: a chat in Discord, words to search in Spotify. Nothing else goes through here"""
+        if not re.fullmatch(r"discord://-/channels/@me(?:/\d{5,22})?|spotify:|spotify:search:(?:[\w.~-]|%[0-9A-F]{2}){1,300}", str(url)): raise M.Refused("That is not a link I open.", "denied")
+        os.startfile(str(url))
     def show(self, folder): subprocess.Popen(["explorer.exe", str(folder)])
     def busy(self, path):
         """does a program have this file open now? Asked by opening it for nobody else, for an instant; not sure = yes"""

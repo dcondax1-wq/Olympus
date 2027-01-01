@@ -72,11 +72,15 @@ function reply(r0, q) {
   const again = (t) => page().show(t, null, false);
   if (r.pending) acts.append(btn('pri', String(r.pending.label || 'Yes').slice(0, 28), () => again('yes')), btn('jno', 'No', () => again('no')));
   if (r.openRequest && goes(r.openRequest.href)) { const a = el('a', 'jgo', `Open ${String(r.openRequest.label || 'it').replace(/^open /i, '')}`); a.href = goes(r.openRequest.href); acts.append(a); }
-  (r.apps || []).filter((x) => x && goes(x.href)).forEach((x) => { const a = el('a', 'jgo', x.label || 'Open'); a.href = goes(x.href); acts.append(a); });
+  (r.apps || []).filter((x) => x && goes(x.href)).forEach((x, i) => { const a = el('a', i ? 'jgo' : 'jgo keep', x.label || 'Open'); a.href = goes(x.href); acts.append(a); });
   if (r.copy) { const b = btn('', 'Copy', () => navigator.clipboard.writeText(r.copy).then(() => flash(b, 'Copied'), () => flash(b, 'Hold the text to copy'))); acts.append(b); }
   if (r.file && r.file.text) acts.append(btn('', 'Add to my calendar', () => { const f = new File([r.file.text], r.file.name || 'reminder.ics', { type: r.file.mime || 'text/calendar' }), u = URL.createObjectURL(f), a = el('a'); a.href = u; a.download = f.name; D.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); }));
   if (r.intent === 'no_answer' && !(status() || {}).ready) acts.append(btn('', 'Turn on the smart brain', () => { const b = $('bpill'); if ($('bcard').hidden) b.click(); $('setBox').open = true; $('bcard').scrollIntoView({ block: 'start' }); $('bkey').focus({ preventScroll: true }); }));
   if (r.visual && !r.pending) acts.append(btn('jbig', 'See it big', () => { const v = r.visual; import('../jarvis/viz/stage.js?v=2').then((m) => m.show(v, { text: vis ? vis.describe(v) : '' })).catch(() => { /* the small picture stays */ }); }));     /* the same numbers as a hologram he can turn */
+  if (r.offer0 && r.offer0.yes && !r.pending && window.JABOUT) {      /* once: may the AI read what he likes and is after (jarvis/mem/about.js); names, money and health never go */
+    const p = el('p', 'joffer', 'May my AI use what you like and want? Names, money and health stay here.'), seen = () => { try { window.JABOUT.asked(); } catch (e) { /* asked again another day */ } };
+    p.style.cssText = 'flex:1 0 100%;margin:6px 0 2px;font-size:14px;line-height:1.35;opacity:.86'; acts.append(p, btn('', 'Yes, use it', () => { seen(); again(r.offer0.yes); }), btn('jno', 'No', () => { seen(); again(r.offer0.no); }));
+  }
   acts.dataset.yn = r.pending && acts.children.length === 2 ? '1' : '0'; acts.hidden = !acts.children.length;
   (r.follow || []).slice(0, 3).forEach((t) => more.append(btn('', t, () => again(t)))); more.hidden = !more.children.length || !!r.pending;
   const sts = Array.isArray(r.steps) ? r.steps.filter(Boolean).slice(0, 12) : []; how.textContent = ''; how.open = false; how.hidden = sts.length < 3 || !!r.pending;

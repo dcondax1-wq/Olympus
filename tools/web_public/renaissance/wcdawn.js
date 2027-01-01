@@ -1,7 +1,8 @@
 /* THE DAWN HORIZON, the hero of Today (h-planner 2026-12-25; docs/HOME_WAVE_1225.md): the Planner film's last picture, still alive.
  *   the picture   a whole day over that planet, rendered by tools/films/intros/dawnday.py: 193 frames, midnight to midnight, in
  *                 assets/hs-planner-day.mp4 (never played, only wound to a time) over a sharp still of the nearest hour (hs-planner-00..24.webp)
- *   live over it  the 24 hour marks, his blocks lit on them, the time now, the beam of the hour he picks (canvas, HS.view)
+ *   live over it  the 24 hour marks, his blocks lit on them, the time now, the beam of the hour he picks (canvas, stage(): drawn when something changed)
+ *   its own life  stars, air, rays, turning ground (planner-life.js, under the marks; not with his word "still")
  *   drag          along the horizon: the sun goes with the thumb, the words say what is there; let go on a free hour = plan it (slotCard)
  *   slotCard      the one next thing: the next free block and the task that fits it best, one tap fills it
  * Storage only through planui commit(): the same task fields the ribbon writes, every change can be undone. */
@@ -37,7 +38,7 @@ export function minuteAt(x, w) {
 }
 
 /* ------------------------------------------------------------------ what is free, what is there */
-const S = { day: '', T: null, rows: [], marks: [], pick: null, scrub: null, sun: 720, goal: 720, view: null, still: null, vid: null, ready: false, say: '', came: false };
+const S = { day: '', T: null, rows: [], marks: [], pick: null, scrub: null, sun: 720, goal: 720, view: null, still: null, vid: null, ready: false, say: '', came: false, life: null };
 const rowsOf = (list) => list.filter((x) => x.kind !== 'market' && x.kind !== 'econ' && x.kind !== 'k7').map((x) => ({ x, s: C.toMin(x.start), e: Math.min(1440, endOf(x)) }));
 const isPast = (day, m, T) => day < T.day || (day === T.day && m < T.min);
 /** the free gap around minute m: [from, to] | null */
@@ -142,7 +143,7 @@ function film() {
   const go = () => { S.ready = true; v.pause(); wind(); };
   v.addEventListener('loadeddata', go); v.addEventListener('seeked', wind);
   v.addEventListener('error', () => { v.remove(); S.vid = null; S.ready = false; });
-  $('dwView').insertBefore(v, S.view.canvas);
+  S.still.after(v);
   /* the whole file first (1.7 MB): a phone can wind it to any minute without asking the network, also from the app's own cache */
   fetch(`${pic()}day.mp4?v=${V}`).then((r) => { if (!r.ok) throw new Error('film'); return r.blob(); }).then((b) => {
     v.src = URL.createObjectURL(b.type === 'video/mp4' ? b : new Blob([b], { type: 'video/mp4' })); v.load();
@@ -160,7 +161,33 @@ function catHex(x) {
   if (!colours[k]) { colours[k] = ({ business: '#8FB4FF', work: '#6FB6FF', personal: '#6FE3A1', fitness: '#5FD0F2', focus: '#B9CCFF', research: '#A9D6FF', meetings: '#86C2FF', fixed: '#A7B2C4', sleep: '#7F8BA0', breaks: '#A7B2C4', travel: '#A7B2C4', trading: '#E8EEF8', sage: '#6FE3A1', rose: '#FF9AA2' })[k] || '#8CC4FF'; }
   return colours[k];
 }
-function draw(c, w, hh, t, dt) {
+/** the life of the picture: its own file, loaded after the page stands; without it everything here works as before */
+function lively() {
+  if (calm()) return;
+  const box = (el) => { const r = document.createRange(); r.selectNodeContents(el); const a = r.getBoundingClientRect(), b = $('wcDawn').getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height, low: !!el.closest('#dwDays') }; };
+  const words = () => [...document.querySelectorAll('#dwSay :is(.hs-k, .hs-line, .hs-sub), .wc-head :is(h1, .wc-sub, button), #wcNav a, #dwDays button, #wcAdd')].map(box);
+  import('./planner-life.js?v=1').then((L) => { S.life = L.life({ view: $('dwView'), over: S.view.canvas, edge, footOf, minuteAt, mark, bead, hours: (w) => edge(0, w, 0)[1] - edge(690, w, 0)[1] + 29 * zOf(w), wide: () => BIG.matches, state: () => S, words }); }).catch(() => { /* the picture stays as it is */ });
+}
+/** the canvas of the hours, at the phone's sharpness (3x at most). It is drawn when something in it changed, and frame by frame only while the sun travels */
+function stage(el) {
+  const c = h('canvas', { 'aria-hidden': 'true' }), x = c.getContext('2d'); let w = 0, hh = 0, raf = 0, last = 0, seen = true; el.appendChild(c);
+  const size = () => { const r = el.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1); w = r.width; hh = r.height; c.width = Math.round(w * d); c.height = Math.round(hh * d); x.setTransform(d, 0, 0, d, 0, 0); };
+  const paint = (dt) => { if (!w) return; x.clearRect(0, 0, w, hh); try { draw(x, w, hh, dt); } catch (e) { /* the picture stays */ } };
+  const step = (n) => { raf = 0; const dt = Math.min(.05, (n - last) / 1000 || 0); last = n; paint(dt); go(); };
+  const go = () => { if (!raf && seen && Math.abs(S.goal - S.sun) > .5 && !calm() && !(window.HS && window.HS.held())) raf = requestAnimationFrame(step); };
+  const redraw = () => { paint(0); go(); };
+  size();
+  try { new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; go(); }).observe(el); new ResizeObserver(() => { size(); redraw(); }).observe(el); new MutationObserver(go).observe(root, { attributes: true, attributeFilter: ['class'] }); } catch (e) { /* drawn on every change all the same */ }
+  document.addEventListener('visibilitychange', go); window.addEventListener('pageshow', redraw); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', redraw);
+  return { redraw, canvas: c };
+}
+/** the mark of hour i: where it stands on the edge, how long and how wide it is */
+function mark(i, w, hh) {
+  const m = i * 60, z = zOf(w), on = S.rows.some((y) => !y.x.bg && m >= y.s - 1 && m < y.e), big = i % 6 === 0, [x, y] = edge(m, w, hh, .04); return { m, x, y, len: ((big ? 32 : 17) + (on ? 5 : 0)) * z, lw: (on || big ? 2.2 : 1.7) * z };
+}
+/** the white bead: the time under his thumb, else the time now; null on another day */
+const bead = (w, hh) => { const m = S.scrub ? S.scrub.m : S.T && S.day === S.T.day ? S.T.min : -1; if (m < 0) return null; const [x, y] = edge(m, w, hh), z = zOf(w); return { x, y: y + 9 * z, r: 10 * z, z }; };
+function draw(c, w, hh, dt) {
   const T = S.T; if (!T) return;
   /* the sun follows its goal: with the thumb at once, home again in about a second */
   const d = S.goal - S.sun, k = S.scrub != null ? 1 - Math.exp(-dt * 26) : 1 - Math.exp(-dt * 4.2);
@@ -182,12 +209,12 @@ function draw(c, w, hh, t, dt) {
   }
   /* the hours */
   for (let i = 0; i < 24; i++) {
-    const m = i * 60, on = S.rows.some((y) => !y.x.bg && m >= y.s - 1 && m < y.e), big = i % 6 === 0, [x, y] = edge(m, w, hh, .04), past = isPast(S.day, m, T);
-    const near = P ? Math.max(0, 1 - Math.abs(m - (P.s + P.e) / 2) / 110) : 0, len = ((big ? 32 : 17) + near * 12 + (on ? 5 : 0)) * z;
+    const k = mark(i, w, hh), { m, x, y } = k, past = isPast(S.day, m, T);
+    const near = P ? Math.max(0, 1 - Math.abs(m - (P.s + P.e) / 2) / 110) : 0, len = k.len + near * 12 * z;
     const g = c.createLinearGradient(0, y - len, 0, y), al = past && !near ? .55 : 1;
     g.addColorStop(0, `rgba(255,255,255,${al})`); g.addColorStop(1, `rgba(255,255,255,${al * .85})`);
     for (const [lw, a] of [[9, .07], [6, .09], [4, .12]]) { c.strokeStyle = `rgba(24,48,128,${a})`; c.lineWidth = lw * z; c.beginPath(); c.moveTo(x, y - len); c.lineTo(x, y - 4 * z); c.stroke(); }
-    c.strokeStyle = g; c.lineWidth = (on || big ? 2.2 : 1.7) * z; c.beginPath(); c.moveTo(x, y - len); c.lineTo(x, y - 1); c.stroke();
+    c.strokeStyle = g; c.lineWidth = k.lw; c.beginPath(); c.moveTo(x, y - len); c.lineTo(x, y - 1); c.stroke();
   }
   /* the bots' news and the account deadlines: a small ring over their hour (not his blocks; the reading names them) */
   for (const k of S.marks) { const [x, y] = edge(k.m, w, hh); c.globalAlpha = isPast(S.day, k.m, T) ? .45 : 1; c.strokeStyle = '#fff'; c.lineWidth = 1.8 * z; c.beginPath(); c.arc(x, y - 42 * z, 3.6 * z, 0, 7); c.stroke(); c.globalAlpha = 1; }
@@ -196,8 +223,7 @@ function draw(c, w, hh, t, dt) {
   c.textAlign = 'center'; c.textBaseline = 'alphabetic'; const fs = Math.max(13, 13 * Math.min(1.25, z)); let half = 0, cx = lx;
   if (say) {
     c.font = `600 ${fs}px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif`; half = c.measureText(say).width / 2; cx = Math.max(half + 20, Math.min(w - half - 20, lx));
-    const pulse = S.scrub || calm() ? 1 : .82 + .18 * Math.sin(t * 1.6);
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(lx, ly + 9 * z, 4.4 * z, 0, 7); c.fill(); c.globalAlpha = .28 * pulse; c.beginPath(); c.arc(lx, ly + 9 * z, 10 * z, 0, 7); c.fill(); c.globalAlpha = 1;
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(lx, ly + 9 * z, 4.4 * z, 0, 7); c.fill(); c.globalAlpha = .28; c.beginPath(); c.arc(lx, ly + 9 * z, 10 * z, 0, 7); c.fill(); c.globalAlpha = 1;
     c.fillText(say, cx, base);
   }
   c.font = `500 ${fs}px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif`; c.fillStyle = '#C3CEE2';
@@ -257,10 +283,10 @@ export function dawn(day, T, list, say, bar) {
     S.sun = S.goal; let sweep = false; if (window.HS && !calm() && root.classList.contains('oly-intro-on')) window.HS.once('dawn', () => { sweep = true; });
     if (sweep) S.sun = 720;
     const v = $('dwView'); S.still = v.querySelector('img') || v.appendChild(h('img', { alt: '', decoding: 'async' })); still(S.sun);
-    S.view = window.HS ? window.HS.view(v, { draw }) : { redraw() {} }; wire(); film();
+    S.view = stage(v); wire(); film(); lively();
     /* the window crossed 700 px (an iPad turned, a window pulled wider): the other picture, the other layout */
     if (BIG.addEventListener) BIG.addEventListener('change', () => { if (S.vid) S.vid.remove(); S.vid = null; S.ready = false; S.still.dataset.n = ''; still(S.sun); film(); A.render(); });
   } else if (!S.ready) still(S.goal);
-  slider(); S.view.redraw();
+  slider(); if (S.life) S.life.words(); S.view.redraw();
 }
 export const dawnState = S;

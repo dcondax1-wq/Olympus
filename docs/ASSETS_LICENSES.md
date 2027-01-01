@@ -148,3 +148,10 @@ and that the whole folder stays inside the size budget (<= 25 MB for the site, <
 | 60-second website fonts (28) | see the file | Google Fonts | OFL 1.1 | jarvis/site60/f/OFL.txt |
 | the reader of plain sentences: word vectors derived from sentence-transformers/all-MiniLM-L6-v2, practice sentences written for this project | sentence-transformers | https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2 | Apache-2.0 | jarvis/meaning-wish.json |
 | the reader of words in pictures: tesseract.js-core 7.0.0 (core.js, core.wasm), English data `@tesseract.js-data/eng` 1.0.0, 4.0.0_best_int (eng.gz) | Tesseract / naptha | https://www.npmjs.com/package/tesseract.js-core , https://www.npmjs.com/package/@tesseract.js-data/eng | Apache-2.0 (data package: MIT) | jarvis/ocr/ (LICENSE.txt) |
+
+## The brain on this device (2027-01-01)
+
+| Asset | Author | Source | Licence | Files |
+|---|---|---|---|---|
+| WebLLM 0.2.89 (`@mlc-ai/web-llm`, with web-runtime 0.28.0-dev2, web-tokenizers 0.1.6; loglevel MIT), packed into one file with esbuild, nothing changed | MLC AI | https://www.npmjs.com/package/@mlc-ai/web-llm | Apache-2.0 | jarvis/local/lib/webllm.js, LICENSE.txt |
+| Qwen3 0.6B, 1.7B, 4B (4-bit, made ready for WebGPU by mlc-ai), fetched by his own browser after his tap, never kept in this repo | Qwen team, Alibaba Cloud | https://huggingface.co/Qwen/Qwen3-1.7B , https://huggingface.co/mlc-ai/Qwen3-1.7B-q4f16_1-MLC | Apache-2.0 | none here |
