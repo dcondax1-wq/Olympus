@@ -8,7 +8,7 @@
  *   the head           KALSHI box = the paper bot's own file (kalshi/cloud_paper.json), said as paper. Never a balance of his
  *   CHAT .. RESEARCH   what his question is read as: the words he typed go through read() first, he sees them as they were asked
  *   the command bar    the page's own ask box moved down here; CORE, FULL SCREEN, WAKE WORD, LOOK, VOICE, SEND, KILL, LOOK AT MY SCREEN, AI KEY, THEME, HOLD-TO-TALK, ALERTS
- * Only with html[data-oct] (the first lines of more.html): a wide screen and his choice (localStorage 'jarvis.pc' = 'october', or ?pc=october for one visit).
+ * Only with html[data-oct] (the first lines of more.html): every wide screen since the owner's "I want this exact look for Jarvis" (2027-01-01), unless he picked the new one (localStorage 'jarvis.pc' = 'new', or ?pc=new for one visit).
  * The core, the globe and the floor are jarvis-reactor.js as ever; it reads data-oct for the old places. Words go in with textContent only. Nothing here trades.
  * window.JOCT = { read, mode, refresh }        Test: tests/test_jarvis_october.cjs */
 const D = document, W = window, R = D.documentElement, $ = (id) => D.getElementById(id), HERE = new URL('.', import.meta.url).href;
@@ -140,6 +140,8 @@ function screen() {
   const btn = {}, mk = (id, text, cls, fn) => { const b = el('button', 'pl ' + (cls || ''), text); b.type = 'button'; b.dataset.do = id; b.addEventListener('click', fn); bar.append(b); return (btn[id] = b); }, paint = () => { const w = keep.get('jarvis.wake') === 'word', v = loud(), h = keep.get('jarvis.hold') !== 'off'; btn.wake.textContent = `Wake word: ${w ? 'on' : 'off'}`; btn.wake.className = 'pl' + (w ? ' g' : ''); btn.voice.textContent = `Voice: ${v ? 'on' : 'off'}`; btn.voice.className = 'pl ' + (v ? 'g' : 'r'); btn.hold.textContent = `Hold-to-talk: ${h ? 'auto' : 'off'}`; btn.full.textContent = D.fullscreenElement ? 'Exit full' : 'Full screen'; };
   mk('core', 'Core', '', () => { const on = R.toggleAttribute('data-ocore'); btn.core.className = 'pl' + (on ? ' g' : ''); dispatchEvent(new Event('resize')); });
   mk('full', 'Full screen', '', () => { const p = D.fullscreenElement ? D.exitFullscreen() : R.requestFullscreen ? R.requestFullscreen() : null; if (p && p.catch) p.catch(() => say('This browser keeps its own frame. Press F11.')); });
+  const ear = el('button', 'ct'); ear.type = 'button'; ear.title = 'Click to talk. Or hold the space bar.'; ear.setAttribute('aria-label', 'Talk to JARVIS'); box.append(ear);      // the core itself: a click and he listens (the same as the microphone in the field)
+  ear.addEventListener('click', () => { const m = $('mic'); if (!m) return; for (const t of ['pointerdown', 'pointerup']) m.dispatchEvent(new PointerEvent(t, { bubbles: true, button: 0 })); m.click(); });
   mk('wake', 'Wake word: off', '', () => { const on = keep.get('jarvis.wake') === 'word'; if (V()) V().command(on ? 'hey jarvis off' : 'listen for hey jarvis'); setTimeout(paint, 300); setTimeout(paint, 2500); });
   const look = el('div', 'lk'); look.hidden = true; for (const [t, x] of [['October 7', 'october'], ['The new one', '']]) { const b = el('button', 'pl' + (x ? ' g' : ''), t); b.type = 'button'; b.addEventListener('click', () => { keep.set('jarvis.pc', x || 'new'); if (x) { look.hidden = true; return; } const u = new URL(location.href); u.searchParams.delete('pc'); location.replace(u); }); look.append(b); }
   mk('look', '\u2699 Look', '', () => { look.hidden = !look.hidden; look.style.left = btn.look.offsetLeft + 19 + 'px'; }); box.append(look);

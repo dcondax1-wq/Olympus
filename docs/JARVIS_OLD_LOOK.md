@@ -7,8 +7,9 @@ core (core-visual.js, ported from the old reactor scene), the HUD panels, the co
 
 **2027-01-01 (owner: "give me what it looks like on PC and try to bring back the exact old copy we had"):** the whole PC screen of October 7, 2026 is back as a
 working page, measured on the picture of that evening (1440 x 900): `tools/web_public/renaissance/jarvis-october.js` + `.css`, the old sky `reactor-scene.js`, small
-`data-oct` branches in `jarvis-reactor.js` and `jarvis/core-visual.js`. Opens with `more.html?pc=october` (one visit) or LOOK -> October 7 (kept: `localStorage 'jarvis.pc' = 'october'`);
-only on a window of 1021 px and wider, a phone never loads it. NOT the default until he says so. Every old button works (`tests/test_jarvis_october.cjs`).
+`data-oct` branches in `jarvis-reactor.js` and `jarvis/core-visual.js`. Owner the same morning, on the then-and-now picture: **"I want this exact look for Jarvis"** = it is the
+DEFAULT on every window of 1021 px and wider. The screen of December: LOOK -> The new one, the switch in Settings (`localStorage 'jarvis.pc' = 'new'`) or `more.html?pc=new` for one visit.
+Every old button works (`tests/test_jarvis_october.cjs`); a click on the core = he listens; the command bar stays on the Settings too.
 
 **Night A 2026-11-16 ("bring back our Jarvis we had"):** the violet HUD is back as an opt-in look, **Classic Jarvis**: ⋯ → Look →
 Jarvis look → Classic Jarvis, or say "classic Jarvis" / "bring back the old Jarvis" ("agora look" switches back). Black + Eclipse violet

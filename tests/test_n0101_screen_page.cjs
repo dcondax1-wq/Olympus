@@ -1,5 +1,6 @@
 // THE JARVIS SCREEN, 01-01: few words, a core that lives without a beat, a first picture at once, a command room on a wide screen, and a night view that stays asleep.
 //   NODE_PATH=$(npm root -g) node tests/test_n0101_screen_page.cjs        (MEASURE=1 also prints opening time and frames a second; WEB=<folder> measures another copy)
+// pc=new: the computer's screen of December (the computer opens October 7 since 01-01, tests/test_jarvis_october.cjs)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = process.env.WEB || path.join(__dirname, '..', 'tools', 'web_public'), MEASURE = process.env.MEASURE === '1';
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' };
@@ -11,7 +12,7 @@ const SEEN = () => { const out = []; const w = document.createTreeWalker(documen
   const srv = http.createServer((q, r) => { const f = path.join(WEB, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(WEB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const open = async (w, h, init, ready = 2600) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 900, serviceWorkers: 'block', timezoneId: 'America/New_York' }); await c.route((u) => u.hostname !== '127.0.0.1' && /^https?:$/.test(u.protocol), (r) => r.abort());
-    const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e).slice(0, 200))); if (init) await p.addInitScript(init); await p.goto(`http://127.0.0.1:${srv.address().port}/renaissance/more.html?nointro=1`); await p.waitForFunction(() => window.JHOME && window.JHOME.room && window.JPAGE && window.JHOME.room.core, null, { timeout: 30000 }); await wait(ready); return p; };
+    const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e).slice(0, 200))); if (init) await p.addInitScript(init); await p.goto(`http://127.0.0.1:${srv.address().port}/renaissance/more.html?nointro=1&pc=new`); await p.waitForFunction(() => window.JHOME && window.JHOME.room && window.JPAGE && window.JHOME.room.core, null, { timeout: 30000 }); await wait(ready); return p; };
   const shut = (p) => p.context().close();
   if (MEASURE) {
     for (const [w, h] of [[402, 874], [1440, 900]]) { const p = await open(w, h, () => { window.M0 = {}; const see = () => { const r = window.JHOME && window.JHOME.room; if (!window.M0.core && r && r.core && r.core.stats && r.core.stats().three === 'on') window.M0.core = Math.round(performance.now()); if (!window.M0.core) setTimeout(see, 20); }; see(); });

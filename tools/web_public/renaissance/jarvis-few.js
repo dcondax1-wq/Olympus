@@ -44,6 +44,8 @@ try { const k = 'jarvis.a2hs.seen', n = +(localStorage.getItem(k) || 0); if (n >
 /** the switch in Settings */
 const lb = D.createElement('label'), tick = D.createElement('input'), txt = D.createElement('span'); lb.className = 'jsw'; tick.type = 'checkbox'; tick.id = 'fewOn'; tick.checked = on(); txt.textContent = 'Few words on the screen. JARVIS says the rest.'; lb.append(tick, txt);
 { const s = $('setBox'), h = s && s.querySelector('summary'); if (h) h.after(lb); }
+/** a computer: October 7 is his screen (01-01); who picked the new one finds the way back here */
+if (innerWidth >= 1021 && innerWidth > innerHeight) { const l2 = lb.cloneNode(true), t2 = l2.querySelector('input'); t2.id = 'octT'; t2.checked = !!R.dataset.oct; l2.querySelector('span').textContent = 'The screen of October 7 on this computer'; lb.after(l2); t2.addEventListener('change', () => { try { localStorage.setItem('jarvis.pc', t2.checked ? 'october' : 'new'); } catch (e) { /* this visit only */ } const u = new URL(location.href); u.searchParams.delete('pc'); u.searchParams.delete('ask'); location.replace(u); }); }
 function apply() { R.dataset.few = on() ? '1' : '0'; dispatchEvent(new Event('jarvis:few')); set(); same(); relay(); }
 tick.addEventListener('change', () => { try { localStorage.setItem('jarvis.few', tick.checked ? '1' : '0'); } catch (e) { /* this visit only */ } apply(); });
 window.JFEW = { open, get line() { return line.textContent; }, get on() { return on(); } };
