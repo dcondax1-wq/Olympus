@@ -4,7 +4,7 @@
 // The page is measured by nobody here; onGrow says that it grew. Only text and our own elements, nothing is fetched except a picture from an allowed place (parse.js okPic).
 import { parse } from './parse.js?v=1';
 import { createPaint } from './paint.js?v=1';
-export { parse, shaped, plainOf, okLink, okPic } from './parse.js?v=1';
+export { parse, shaped, plainOf, copyOf, nextOf, okLink, okPic } from './parse.js?v=1';
 export function createRich(host, o = {}) {
   const P = createPaint(host, o), moves = () => !(o.motion && !o.motion()); let goal = '', far = [], shown = 0, raf = 0, last = 0, drawn = 0, src = [], end = null, x = 0;
   const show = (open, fast) => { const t = open ? goal.slice(0, shown) : goal; P.draw(parse(t, { open }), { sources: src, far, fast }); if (o.onGrow) o.onGrow(); };

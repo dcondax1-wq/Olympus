@@ -28,10 +28,10 @@ export function createPaint(host, o = {}) {
     } for (let i = now.length; i < was.length; i++) was[i].el.remove();
   }
   /* ---------------- what each part looks like */
-  const inl = (c) => c.map((x) => {
-    if (typeof x === 'string') return { x }; if (x.t === 'br') return h('br'); if (x.t === 'b') return h('strong', '', null, inl(x.c)); if (x.t === 'i') return h('em', '', null, inl(x.c)); if (x.t === 's') return h('s', '', null, inl(x.c)); if (x.t === 'code') return T(x.x, 'code', 'ic');
+  const STOP = /^[.,;:!?)%]+/, inl = (c) => c.map((x, i) => {
+    if (typeof x === 'string') return { x: i && c[i - 1].t === 'math' ? x.replace(STOP, '') : x }; if (x.t === 'br') return h('br'); if (x.t === 'b') return h('strong', '', null, inl(x.c)); if (x.t === 'i') return h('em', '', null, inl(x.c)); if (x.t === 's') return h('s', '', null, inl(x.c)); if (x.t === 'code') return T(x.x, 'code', 'ic');
     if (x.t === 'a') return h('a', 'ln-a', { href: x.href, target: /^https/.test(x.href) ? '_blank' : null, rel: 'noopener noreferrer' }, inl(x.c)); if (x.t === 'cite') { const s = S[x.n - 1]; return s && s.url ? T(String(x.n), 'a', 'ct', { href: s.url, target: '_blank', rel: 'noopener noreferrer', title: s.title || '', 'aria-label': `Source ${x.n}: ${s.title || s.url}` }) : null; }
-    if (x.t === 'math') return own('m:' + x.x, () => { const s = D.createElement('span'); s.className = 'mx'; const m = mathml(x.x, false); if (m) s.append(m); else { s.className = 'ic'; s.textContent = x.x; } return s; }); if (x.t === 'img') return pic(x); return null;
+    if (x.t === 'math') return h('span', 'nb', null, own('m:' + x.x, () => { const s = D.createElement('span'); s.className = 'mx'; const m = mathml(x.x, false); if (m) s.append(m); else { s.className = 'ic'; s.textContent = x.x; } return s; }), T(((STOP.exec(typeof c[i + 1] === 'string' ? c[i + 1] : '') || [''])[0]))); if (x.t === 'img') return pic(x); return null;
   }).filter(Boolean);
   const pic = (x) => own('i:' + x.src, () => { const f = D.createElement('span'), i = D.createElement('img'); f.className = 'pc'; i.alt = x.alt || ''; i.decoding = 'async'; i.referrerPolicy = 'no-referrer'; i.onload = () => { f.classList.add('on'); if (o.onGrow) setTimeout(o.onGrow, 380); }; i.onerror = () => f.remove(); i.src = x.src; const w = D.createElement('span'); w.append(i); f.append(w); return f; });
   const copy = (text) => { const b = h('button', 'cb', { type: 'button' }, T('Copy')); b.on = (e) => e.addEventListener('click', () => { const t = e.__t, s = e.firstChild; const done = (ok) => { s.textContent = ok ? 'Copied' : 'Hold the words to copy'; e.dataset.ok = ok ? '1' : '0'; setTimeout(() => { s.textContent = 'Copy'; delete e.dataset.ok; }, 1700); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch (_) { done(false); } }); b.fix = (e) => { e.__t = text; }; const on = b.on; b.on = (e) => { b.fix(e); on(e); }; return b; };
@@ -55,7 +55,7 @@ export function createPaint(host, o = {}) {
       case 'h': return b.c.length ? h(b.l === 2 ? 'h3' : 'h4', '', null, inl(b.c)) : null; case 'hr': return h('hr');
       case 'ul': case 'ol': return h(b.t, b.items.some((x) => x.tick != null) ? 'tk' : '', b.t === 'ol' && b.start > 1 ? { start: b.start, style: `counter-reset:li ${b.start - 1}` } : null, b.items.map((x, i) => h('li', '', x.tick != null ? { 'data-t': String(x.tick) } : null, x.c.map((y, k) => block(y, `${key}.${i}.${k}`)).filter(Boolean))));
       case 'quote': return h('blockquote', '', b.k ? { 'data-k': b.k } : null, b.c.map((x, i) => block(x, `${key}.${i}`)).filter(Boolean)); case 'math': return b.tex ? own('M:' + b.tex, () => { const d = D.createElement('div'); d.className = 'mb'; d.tabIndex = 0; const m = mathml(b.tex, true); if (m) d.append(m); else { const c = D.createElement('code'); c.className = 'ic'; c.textContent = b.tex; d.append(c); } return d; }) : null;
-      case 'table': return table(b, key); case 'code': return b.lang === 'chart' ? chart(b) : b.lang === 'flow' || b.lang === 'mermaid' && (b.open || flowOf(b.text)) ? flow(b) : box(b); default: return null;
+      case 'table': return table(b, key); case 'code': return b.lang === 'next' ? null : b.lang === 'chart' ? chart(b) : b.lang === 'flow' || b.lang === 'mermaid' && (b.open || flowOf(b.text)) ? flow(b) : box(b); default: return null;
     }
   }
   function draw(B, x = {}) {
