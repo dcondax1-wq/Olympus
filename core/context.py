@@ -160,6 +160,7 @@ def reply(text):
     if not a or time.time() - a["at"] > KEEP / 3: return None                                   # no answer in ten minutes counts as no
     if a.get("approval") and (store.get(a["approval"]) or {}).get("status") != "waiting": return None      # answered already, with a button or on another screen
     if re.match(r"(?:and|what about|how about) \w", t, re.I): return None                          # "and tomorrow?" is the next question, no town and no name
+    if re.fullmatch(r"hang ?up(?: .{0,30})?|end (?:the|this) call", t, re.I): return None          # the phone, not the open question
     if NO.match(t): return {"approve": a["approval"], "yes": False} if a.get("approval") else {"drop": True}
     if a.get("approval"): return {"approve": a["approval"], "yes": True} if YES.match(t) else None
     pick = choose(a["choices"], t)

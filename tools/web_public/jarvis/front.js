@@ -131,7 +131,8 @@ export function createFront(o) {
     const on = smart(), H = hands(), no = !!(o.refuses && o.refuses(t)); let where = 'device';
     if (BETWEEN.test(t)) { const r = await o.old(t, { ...(op || {}), noai: true }).catch(() => null); if (r && r.text && !dead(r) && r.intent !== 'kept_private') return (last = { ...r, private: true }); const l = await near(t.replace(BETWEEN, '').trim() || t, op); return (last = l ? { ...l, private: true } : { text: 'That stays between us: I sent it to nobody. A brain on this device could answer it. Say "turn on the brain on this device".', say: 'That stays between us. I sent it to nobody.', intent: 'kept_here', src: 'front', links: [], private: true }); }
     if (on) where = place(t, { refuses: no, waiting: waits(), onhand: !!(o.onhand && o.onhand(t)), leans: !!(last && !last.smart && last.src !== 'front') });
-    const done = (r) => { last = r || null; return r; }; let m = null, r = null;
+    const done = (r) => { last = r || null; return r; }; if (on && where === 'mind' && !no && typeof window !== 'undefined' && window.JKNOWS && window.JKNOWS.owns && window.JKNOWS.owns(t)) where = 'device';          // "how do you know that", "what food do I like": only his memory can know
+    let m = null, r = null;
     const P = on && !no && !(op && op.exact) && !waits() ? parts(t) : null; if (P) { const x = await both(P, op).catch(() => null); if (x) return done(x); }
     if (on && where === 'mind') { m = await J.mind(t, op).catch((e) => ({ why: 'failed', error: '' })); if (m && m.text) return done(m); }
     // the ears: his commands and his own things; and every question the mind could not take. A command is heard without the AI behind them ("add eggs and flour to my list" is done, not talked about)
@@ -142,6 +143,7 @@ export function createFront(o) {
     if (m && m.why === 'private' && !kept && J.keepHere) { r = J.keepHere(t); kept = true; }          // he gave an order or asked for his own thing and no ear knew it: the mind, with all its tools
     const to = r && r.intent === 'kept_private' ? /^(?:text|message|msg|dm|ping|call|ring|phone|facetime) ((?:(?!(?:that|saying|and|on|about|i|i'm|im)\b)[\w'.-]+ ?){1,3})/i.exec(bare(t)) : null, at = to ? t.toLowerCase().indexOf(to[1].trim().toLowerCase()) : -1, who = to ? (at < 0 ? to[1].trim() : t.slice(at, at + to[1].trim().length)) : ''; if (who) return done({ text: `I have nobody called ${who} saved yet. Say "call ${who} on Discord", or whatever app you use, and I ask for the one thing I need.`, say: `I have nobody called ${who} saved yet. Say, call ${who} on Discord, and I ask for the one thing I need.`, intent: 'who', src: 'front', links: [], private: true });
     if (kept) { const l = await near(t, op); return done(l ? { ...l, private: true } : r); }
+    if (r && r.intent === 'tool_error' && r.text) return done(r);          // his own tool knew what he meant and its service is down: that line is the truth, not "I do not know"
     return done((await byHand(t, op)) || (await near(t, op)) || honest(t, r, on ? (m && m.error) || 'My AI needs a moment' : ''));
   }
   return { ask, place: (t) => place(t, { refuses: !!(o.refuses && o.refuses(t)), waiting: waits(), onhand: !!(o.onhand && o.onhand(t)), leans: !!(last && !last.smart) }), fresh() { last = null; } };

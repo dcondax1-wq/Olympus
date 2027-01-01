@@ -33,7 +33,7 @@ addEventListener('jarvis:ask', () => { open(false); box.dataset.heard = '0'; });
 { const v = D.querySelector('.vload'), f = () => { v.dataset.bad = /\bno voice|not\b/i.test(v.textContent) ? '1' : '0'; }; if (v) { new MutationObserver(f).observe(v, { childList: true, characterData: true, subtree: true }); f(); } }
 
 /** a small remark over the field is read once, then it goes; one that asks for his finger stays */
-{ const v = $('vhint'); let k = 0; if (v) new MutationObserver(() => { clearTimeout(k); v.style.opacity = ''; if (!v.hidden && on() && !/press|tap|allow|settings|permission|send/i.test(v.textContent)) k = setTimeout(() => { if (on() && R.dataset.jm === 'home') { v.hidden = true; relay(); } }, 5000); }).observe(v, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
+{ const v = $('vhint'); let k = 0; if (v) new MutationObserver(() => { clearTimeout(k); v.style.opacity = ''; if (!v.hidden && on() && !/press|tap|allow|settings|permission|send/i.test(v.textContent)) k = setTimeout(() => { if (on() && (R.dataset.jm === 'home' || box.dataset.rich === 'sheet')) { v.hidden = true; relay(); } }, 5000); }).observe(v, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
 
 /** at rest: the notice at the edge is not a second copy of the line in the middle */
 const bare = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9$]+/g, ' ').trim();

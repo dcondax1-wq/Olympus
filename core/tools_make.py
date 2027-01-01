@@ -25,8 +25,8 @@ def one(words):
     return R[0]
 
 
-@tool("make_order", "Write down a feature he wants from Claude: what, why, and how he sees that it is done", G, "write", {"title": T, "what": T, "why": T, "done": L_}, need=["title"])
-def make_order(ctx, title, what="", why="", done=None):
+@tool("make_wish", "Write down a feature he wants from Claude: what, why, and how he sees that it is done", G, "write", {"title": T, "what": T, "why": T, "done": L_}, need=["title"])
+def make_wish(ctx, title, what="", why="", done=None):
     if ctx["mission"]: raise Refused("Only you order a feature.", "denied")          # never a page, a mail or a plan
     title = flat(title, 160).rstrip(" ."); title = title[:1].upper() + title[1:]; said = f"{title} {what}"
     if len(title) < 4: raise Refused("What should it do?", "which", slot="title", want="text")
@@ -62,7 +62,7 @@ DONE = re.compile(r"(?:mark |set )?(?:the |my )?(?P<a>.+?) (?:feature )?(?:order
 DROP = re.compile(r"(?:cancel|drop|forget|delete|remove|take back|scrap) (?:the |my )?(?:(?P<a>.+?) )?(?:feature )?(?:order|request)(?: for (?:the |a |an )?(?P<b>.+))?", re.I)
 def early_make(text):
     t = flat(text, 500).strip(" .!?")
-    if m := NEW.fullmatch(t): return "make_order", {"title": m["a"] or m["b"]}
+    if m := NEW.fullmatch(t): return "make_wish", {"title": m["a"] or m["b"]}
     if ASK.fullmatch(t): return "make_orders", {}
     if not re.match(r"(?:what|mark|set|the|my|is|are|did|has|have|cancel|drop|forget|delete|remove|take|scrap)\b", t, re.I) or not (L := all_()): return None
     if BARE.fullmatch(t): return "make_orders", {}
