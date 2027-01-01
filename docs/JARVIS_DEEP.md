@@ -6,7 +6,7 @@ It is not live: every answer says how old its data is. It never trades, arms, si
 | Part | Where |
 |---|---|
 | The page | private artifact https://claude.ai/artifact/9njgMMnBdsWzm8eZLwXTVk (slug `472be166-67e4-4478-8e0d-b0e1d9daa09b`) |
-| Screen | `tools/jarvis_deep/page.html`, `deep.js` |
+| Screen | `tools/jarvis_deep/page.html`, `deep.js`; with `face/build.py` there, that builds the page instead (`SEAM.md` in the same folder) |
 | Look | the violet reactor (12-30): the small one (`jarvis-mini.js`) on black. States: idle, listen, think, hard, check, answer, speak, alert. No WebGL here |
 | Data tools | `desk.js`: list_dashboards, read_dashboard, search, read_doc, compare, calc, show_visual |
 | Answering | `brain.js`: tools, web step, think hard, number check |
@@ -16,7 +16,8 @@ It is not live: every answer says how old its data is. It never trades, arms, si
 | Builder | `python tools/jarvis_deep.py OUT_DIR` (`--offline`: repo copies only; `--trigger ID`: another check-round task) |
 
 ## Publish it (the lead)
-1. `python tools/jarvis_deep.py /tmp/jdeep` (about 25 s). It stops, with nothing to publish, if it finds private text.
+1. `python tools/jarvis_deep.py /tmp/jdeep` (about 25 s). It stops, with nothing to publish, if it finds private text (each find
+   is named by file and kind, never by its value).
 2. Read the live artifact (`get_artifact`, `read_artifact`): take its version, and look for changes made since.
 3. Declare the capabilities below (`declare_capabilities`) BEFORE the new files. Same object as `capabilities` in `/tmp/jdeep/publish.json`.
 4. `publish_files` with that slug, the version from step 2 or 3 as `base_version`, `mode: "replace"`, and the `files` list of publish.json.
@@ -33,6 +34,7 @@ The exact capabilities object:
  "user": {},
  "tts": {},
  "dictation": {},
+ "speech": {},
  "ui": {
   "claims": "all"
  },
@@ -65,6 +67,8 @@ The exact capabilities object:
 }
 ```
 
+- `speech` is the browser's own listening (claude.ai in a browser tab): the only one that can hear him while JARVIS talks. `dictation` is
+  the tap-to-talk one. Neither exists in the iPhone app.
 - Google Calendar is not connected on his account, so it is left out. If he connects it, add
   `{"server": "Google Calendar", "tools": ["list_events", "search_events"]}`; the page then shows it by itself.
 - A page is never given Claude Code Remote `send_message`, so "Send to Claude Code" uses `fire_trigger` on the check-round task only,
@@ -73,10 +77,13 @@ The exact capabilities object:
 - Refreshing the data = steps 1, 2 and 4 again. The page offers a refresh request when its copy is over 12 hours old.
 
 ## What the builder writes
-`page/index.html`, `snapshot.json` (the home numbers), `know.json` (docs by section), `data/index.json` (dashboards, files, the age of
+`page/index.html` (and the face's extra files), `snapshot.json` (the home numbers), `know.json` (docs by section), `data/index.json` (dashboards, files, the age of
 each), `data/find.json` (search rows), `data/<file>.json` (one per data file, at most 90 KB, long lists cut and marked).
-Left out: Personal, planner tasks, push and status feeds, raw price bars, sample or demo files, the hidden bot. Everything goes
-through `tools/site_privacy` and a last scan of the output folder.
+Left out: Personal, planner tasks, push and status feeds, raw price bars, sample or demo files (also a list of made-up clients), the
+hidden bot. Street addresses are masked. Everything goes through `tools/site_privacy` and a last scan of the output folder: his name,
+mail, handle, account ids and secrets stop the build, in the data and in the page's code. One thing is looked past: the site's own public
+address, whole, because it is in the page on purpose (a part of it alone still stops the build).
+The files are fetched from the site eight at a time; when one does not answer, the repo's copy is used and the last lines say which.
 
 ## How it answers
 1. Narrow questions: from the records, instantly, without Claude.
