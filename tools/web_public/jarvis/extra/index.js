@@ -4,6 +4,7 @@
 //     reply  { text, say, links, visual, intent, from, private }     private: true = made of his own things: never to an AI, never to a cloud voice
 //     null   = not mine. Be strict: a sentence that is only close to yours is not yours.
 // A fault or a slow team never stops him: after LATE ms the next one is asked.
+import * as talk from './talk.js';
 import * as memory from './memory.js'; import * as eyes from './eyes.js'; import * as paper from './paper.js'; import * as leads from './leads.js'; import * as jobs from './jobs.js'; import * as mac from './mac.js'; import * as pc from './pc.js'; import * as world from './world.js';
 const LATE = 20000, TEAMS = { talk, memory, eyes, paper, leads, jobs, mac, pc, world };
 export function createExtra(o = {}) {
