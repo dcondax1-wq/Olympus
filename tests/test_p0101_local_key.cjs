@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), RIG = path.join(__dirname, 'p0
 let n = 0, bad = 0; const ok = (name, c, x) => { n++; if (!c) bad++; console.log(`[${c ? 'PASS' : 'FAIL'}] ${name}${c ? '' : '  -> ' + JSON.stringify(x === undefined ? '' : x).slice(0, 500)}`); };
 (async () => {
   const R = await require(RIG).rig({}), sent = (re) => R.log.filter((a) => re.test(JSON.stringify(a.body))).length;
-  const up = async (f, w) => { await R.c.addInitScript(f); await R.p.reload(); await R.p.waitForFunction((w) => window.JARVIS_SMART && window.JARVIS_SMART.plus && window.JLOCAL && (!w || window.JLOCAL.state === w), w, { timeout: 60000, polling: 200 }); };
+  const up = async (f, w) => { await R.c.addInitScript(f); await R.p.reload(); await R.p.waitForFunction(() => window.JARVIS_SMART && window.JARVIS_SMART.plus, null, { timeout: 60000 }); await R.p.evaluate(() => window.JARVIS_SMART.plus.all()); /* the teams come after the page is quiet now */ await R.p.waitForFunction((w) => window.JARVIS_SMART && window.JARVIS_SMART.plus && window.JLOCAL && (!w || window.JLOCAL.state === w), w, { timeout: 60000, polling: 200 }); };
   await up(() => Object.defineProperty(Navigator.prototype, 'gpu', { configurable: true, get: () => ({ requestAdapter: async () => ({ features: new Set(['shader-f16']), limits: {}, info: {} }) }) }), 'off');
   let r = await R.say('tell me something about octopuses'); ok('a question of the world goes to the AI with the key', r.asked.length > 0, r);
   r = await R.say('between us: I am scared of zebrafinches'); ok('"between us", no brain on: nobody reads it, and it says so', !sent(/zebrafinch/i) && /nobody has read it/.test(r.text), [sent(/zebrafinch/i), r.text]);

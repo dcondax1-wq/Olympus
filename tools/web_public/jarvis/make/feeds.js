@@ -6,6 +6,7 @@
 // What leaves this device: the town (or its place on the map to 1 km), the coin, the two currencies. Nothing else, and no cookie.
 // Tests: node tests/test_p0101_make_feeds.mjs
 import { COINS, href, isObj, line } from './spec.js';
+import { placeish } from './towns.js';
 export const HOSTS = Object.freeze(['https://api.open-meteo.com', 'https://geocoding-api.open-meteo.com', 'https://api.coingecko.com', 'https://api.frankfurter.dev', 'https://hn.algolia.com']);
 export const KEY = 'olympus.made.feeds', OWN = ['nq/hubs/events.json', 'nq/news_week.json'];
 const MIN = 60000, LATE = 8000, CAP = 60000, ENTRIES = 30, CITY = 'Tell me the city once: "make the weather panel Boston".';
@@ -87,6 +88,7 @@ export function createFeeds(o = {}) {
   }
   /** a town by name; "Boston Massachusetts" is tried as it stands, then as Boston with the rest as its state or country */
   async function places(town) {
+    if (!placeish(town)) throw say('That does not sound like a town to me. Say "make it Boston".', { stay: 60 * MIN });          // the last gate: a sentence never leaves as a "city", whoever wrote it
     const k = town.toLowerCase(), was = book().p[k]; if (isObj(was) && fin(was.lat) !== null && fin(was.lon) !== null) return was;
     const look = async (n, c) => arr((await ask(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(n)}&count=${c}&language=en&format=json`, 'Open-Meteo')).results).filter((g) => isObj(g) && fin(g.latitude) !== null && fin(g.longitude) !== null);
     let g = (await look(town, 1))[0]; const w = town.split(/[\s,]+/); for (let i = w.length - 1; !g && i > 0 && i > w.length - 3; i--) { const rest = w.slice(i).join(' ').toLowerCase(); g = (await look(w.slice(0, i).join(' '), 10)).find((x) => [x.admin1, x.country, x.country_code].some((y) => String(y || '').toLowerCase() === rest)); }

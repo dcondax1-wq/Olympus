@@ -29,7 +29,10 @@ def person_add(ctx, who, phone="", email="", company=""):
 
 
 # ------------------------------------------------------------------ lists: shopping, packing, ideas ... one record each
-def the(list_): n = re.sub(r"^(?:my|the|our|a)\s+|\s+list$", "", (list_ or "shopping").strip().lower()); return n or "shopping", next(({**r, "items": lines(r)} for r in store.find("list", limit=300) if r["title"].lower() == (n or "shopping")), None)
+def the(list_):
+    n = re.sub(r"^(?:my|the|our|a)\s+|\s+list$", "", (list_ or "shopping").strip().lower()) or "shopping"; find = lambda n: next(({**r, "items": lines(r)} for r in store.find("list", limit=300) if r["title"].lower() == n), None); r = find(n)
+    if not r and re.fullmatch(r"(?:the )?(?:grocer(?:y|ies)|food|supermarket|grocery shopping|food shopping)", n): n = "shopping"; r = find(n)          # one list, two names: "add milk to my grocery list" went on it, "what is on my grocery list" said it was empty (GUARD, 2027-01-01)
+    return n, r
 def lines(r):
     """what stands on a list: his own lines, and what the meal plan put there (core/tools_life.py keeps that as rows)"""
     from .tools_life import show_
@@ -48,7 +51,8 @@ def list_read(ctx, list=""):
     n, r = the(list); L = [i["text"] for i in (r or {"items": []})["items"] if not i["done"]]; return {"say": f"Your {n} list: {', '.join(L)}." if L else f"Your {n} list is empty.", "list": r, "items": [r] if r else []}
 @tool("list_cross", "Take something off a list, or clear it", ME, "write", {"item": T, "list": T}, need=["item"], hear=[rf"^(?:cross|take|remove|check|tick|delete) (?:off )?(?P<item>.+?) (?:off|from) (?:my |the |our )(?P<list>{NOT}[\w ]+?) list$", rf"^(?P<item>clear|empty) (?:my |the |our )(?P<list>{NOT}[\w ]+?) list$", r"^i (?:got|bought) the (?P<item>[\w ,]+)$"])
 def list_cross(ctx, item, list=""):
-    n, r = the(list); every = item.lower() in ("clear", "empty"); W = [x.strip().lower() for x in re.split(r",\s*(?:and )?| and ", re.sub(r"^the ", "", item, flags=re.I))]; hit = [i for i in (r or {"items": []})["items"] if not i["done"] and (every or any(w and (w in i["text"].lower() or i["text"].lower() in w) for w in W))]
+    flat = lambda x: re.sub(r"[\s-]+", " ", x.lower())          # heard, "gluten-free bread" has no dash
+    n, r = the(list); every = item.lower() in ("clear", "empty"); W = [x.strip().lower() for x in re.split(r",\s*(?:and )?| and ", re.sub(r"^the ", "", item, flags=re.I))]; hit = [i for i in (r or {"items": []})["items"] if not i["done"] and (every or any(w and (flat(w) in flat(i["text"]) or flat(i["text"]) in flat(w)) for w in W))]
     if not hit: raise Refused(f"I see no {item} on your {n} list." if not every else f"Your {n} list is empty already.", "bad_input")
     r = store.put("list", {"items": [{**i, "done": i["done"] or i in hit} for i in r["items"]]}, id=r["id"], by="owner"); L = [i["text"] for i in r["items"] if not i["done"]]; return {"say": f"Off your {n} list: {', '.join(i['text'] for i in hit)}." + (f" Still on it: {', '.join(L)}." if L else " Nothing left on it."), "list": r}
 
