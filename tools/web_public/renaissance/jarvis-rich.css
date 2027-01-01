@@ -21,7 +21,7 @@ html[data-hs="jarvis"] .hs #ans[data-rich] .jnext:not([hidden]) { display: flex;
 /* the part he is saying */
 .rc :is(p, li, h3, h4, tr, .ch-b) { transition: color .25s linear; } .rc[data-say] .sp { color: #fff; text-shadow: 0 0 18px rgba(192, 132, 252, .75); }
 /* go on reading */
-.rdown:not([hidden]) { -webkit-appearance: none; appearance: none; position: fixed; z-index: 8; left: 50%; bottom: calc(var(--bar, 76px) + var(--kb, 0px) + 12px); display: grid; place-items: center; width: 46px; height: 46px; margin: 0 0 0 -23px; padding: 0; border: 1px solid rgba(168, 85, 247, .85); border-radius: 50%; background: #130b22; box-shadow: 0 0 20px rgba(168, 85, 247, .45), 0 0 0 6px rgba(7, 5, 13, .6); color: #dcc4ff; cursor: pointer; animation: jans .26s cubic-bezier(.2, .8, .2, 1) both; } html.kb .rdown, html.picking .rdown { display: none; }
+.rdown:not([hidden]) { -webkit-appearance: none; appearance: none; position: fixed; z-index: 8; left: 50%; bottom: calc(var(--dock, 84px) + 6px); display: grid; place-items: center; width: 46px; height: 46px; margin: 0 0 0 -23px; padding: 0; border: 1px solid rgba(168, 85, 247, .85); border-radius: 50%; background: #130b22; box-shadow: 0 0 20px rgba(168, 85, 247, .45), 0 0 0 6px rgba(7, 5, 13, .6); color: #dcc4ff; cursor: pointer; animation: jans .26s cubic-bezier(.2, .8, .2, 1) both; } html.kb .rdown, html.picking .rdown { display: none; }
 
 /* ------------------------------------------------ on a phone */
 @media (orientation: portrait) {
