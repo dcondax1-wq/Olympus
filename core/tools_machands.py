@@ -58,7 +58,7 @@ DO = ["call", "video", "open", "message", "hangup", "mute", "deafen", "answer", 
 @held
 def mac_discord(ctx, do, who="", id="", handle="", text="", press="", sure="", anyway=False):
     """who = as he says it; id = the number at the end of the chat's link, when it is known; press = his choice, asked once: me = JARVIS presses call, you = he does; sure = the name over the chat he said yes to"""
-    mine(ctx); S = steps()
+    mine(ctx); S = steps(); text = marked(text.strip())
     if press: store.meta("discord.press", press)
     if do == "hangup": return hangup()
     if do in ("mute", "deafen", "answer", "decline"):
@@ -116,6 +116,9 @@ tokens = lambda s: set(re.findall(r"[^\W_]+", str(s or "").lower()))
 def known(k, kinds=("contact",)):
     """his own records whose NAME holds every word he said: "friend of mom" in a note makes nobody mom"""
     al = (context.alias(k) or {}).get("id"); return [c for c in context.named(k, kinds) or [] if c["id"] == al or any(tokens(k) and tokens(k) <= tokens(x) for x in (c.get("title"), c.get("name"), c.get("alias"), *(c.get("aliases") or ())))]
+def exact(k, kinds=("contact",)):
+    """... and the ones that are called just that: "dad" is Dad, not the client Dad Joke Apparel"""
+    al = (context.alias(k) or {}).get("id"); return [c for c in known(k, kinds) if c["id"] == al or any(glue(k) == glue(x) for x in (c.get("title"), c.get("name"), c.get("alias"), *(c.get("aliases") or ())) if x)]
 def people(k, wait=40):
     """the Mac's Contacts, remembered for half a minute: one sentence asks several times"""
     H = hands.H; B = H.__dict__.setdefault("_book", {}); x = B.get(k.lower())
@@ -123,14 +126,22 @@ def people(k, wait=40):
     return x[1]
 def named_there(k, mail=True): return [p for p in people(k) if (p["phones"] or mail and p["mails"]) and tokens(k) and tokens(k) <= tokens(p["name"]) | tokens(p["nick"])]
 def person(who, way, args):
-    """a name -> (the name, number or mail): his own contacts here first, then the Mac's Contacts. Several, or only a part of a name = he is asked; none = ("", "")"""
+    """a name -> (the name, number or mail). Who is called just that comes first, here or in the Mac's Contacts; then a first name, when only one person has it. Several, or a name that is only part of a word or of a firm = he is asked; none = ("", "")"""
     k = re.sub(r"^(?:my|the) ", "", one_line(who), flags=re.I); part = False
     if r := reachable(k): return k, r
-    mail = way.startswith("facetime") or way == "message"; L = [(c["name"], [["", c.get("phone") or ""]], [c.get("email") or ""]) for c in known(k) if c.get("phone") or mail and c.get("email")]
+    mail = way.startswith("facetime") or way == "message"; mine_ = lambda C: [(c["name"], [["", c.get("phone") or ""]], [c.get("email") or ""]) for c in C if c.get("phone") or mail and c.get("email")]; L = mine_(exact(k))
     if not L:
-        P = named_there(k, mail); same = [p for p in P if glue(k) in (glue(p["name"]), glue(p["nick"]))] or P
-        if not same: same = [p for p in people(k) if p["phones"] or mail and p["mails"]]; part = bool(same)          # "ann" is in "Joanna": never taken without his yes
-        L = [(p["name"], p["phones"], p["mails"]) for p in same]
+        near = mine_(known(k))
+        try: P = named_there(k, mail)
+        except Refused:
+            if not near: raise
+            P = []          # macOS does not let me look there: his own records are enough
+        if not (same := [p for p in P if glue(k) in (glue(p["name"]), glue(p["nick"]))]):
+            had = {reachable(x[1][0][1]) for x in near}; same = [p for p in P if not had & {reachable(t[1]) for t in p["phones"]} - {""}]          # the same person in both books is one person
+            part = len(near) + len(same) == 1 and bool(near) and (len(near[0][0].split()) > 2 or not near[0][0].lower().startswith(k.lower()))
+            if not near and not same: same = [p for p in people(k) if p["phones"] or mail and p["mails"]]; part = bool(same)          # "ann" is in "Joanna": never taken without his yes
+            L = near
+        L = L + [(p["name"], p["phones"], p["mails"]) for p in same]
     O = []
     for n, phones, mails in L:
         cell = [p for p in phones if re.search(r"mobile|iphone|cell", p[0], re.I)] or phones
@@ -139,6 +150,15 @@ def person(who, way, args):
     if len(O) == 1 and part: NAMES[O[0][1]] = O[0][0]; raise Refused(f"Do you mean {O[0][0]}?", "which", slot="to", args=args, yes={"to": O[0][1]}, choices=[{"id": O[0][1], "kind": "choice", "title": O[0][0]}])
     if len(O) > 1: NAMES.update({x[1]: x[0] for x in O}); raise Refused(f"Which one: {'; '.join(dict.fromkeys(f'{n}, {w}' if w else n for n, _, w in O[:4]))}?", "which", slot="to", args=args, choices=[{"id": t, "kind": "choice", "title": f"{n}, {w}" if w else n} for n, t, w in O[:6]])
     return (O[0][0], O[0][1]) if O else ("", "")
+def marked(s): return s + "?" if ASKS.match(s) and s[-1:] not in "?!." else s          # tools.match and context.reply take the mark off before I see his words, and a spoken question has none
+def whole(who, text):
+    """"text christopher hale I'm here": a name in small letters goes on as long as one of his people is called that"""
+    W = text.split(); N = [tokens(x) for c in known(who) for x in (c.get("title"), c.get("name")) if x]
+    try: N += [tokens(p["name"]) for p in named_there(who)]
+    except Refused: pass
+    while len(W) > 1 and not VERB.fullmatch(W[0]) and (w := tokens(W[0])) and not w & tokens(who) and re.fullmatch(r"[\w'-]+", W[0]) and any(tokens(who) | w <= n for n in N): who = f"{who} {W.pop(0)}"
+    return who, " ".join(W) if who and len(W) < len(text.split()) else text
+VERB = re.compile(r"will|may|can|home|work|cell|mobile|office|mark|grace|hope|joy|art|bill|rich|chase|grant|pat|sue|drew", re.I)          # a name that is a word of every day: "text sam will you come"
 @tool("mac_reach", "FaceTime, a call through his iPhone, a text or WhatsApp from the Mac: ready to go, he presses the last button", M, "write", {"way": {"type": "string", "enum": list(WAYS)}, "who": {"type": "string", "maxLength": 80}, "to": {"type": "string", "maxLength": 100}, "text": LONG}, ready=hands.ready, need=["way"])
 @held
 def mac_reach(ctx, way, who="", to="", text=""):
@@ -146,13 +166,14 @@ def mac_reach(ctx, way, who="", to="", text=""):
     if HIM.fullmatch(who.strip()): l = last(); who, to = (l["who"], l["to"]) if l.get("to") else ("", "")
     if who.startswith("-"): raise Refused("That is no name.", "bad_input")
     if writes and not to and not reachable(who) and len(W := who.split()) > 1 and not known(who) and not named_there(who) and (n := next((n for n in range(len(W) - 1, 0, -1) if known(" ".join(W[:n])) or named_there(" ".join(W[:n]))), 0)): who, text = " ".join(W[:n]), " ".join([*W[n:], text]); args.update(who=who, text=text)          # "text Mom Running late": the name ends where his contacts end it
+    if writes and who and not to and not reachable(who): who, text = whole(who, text); args.update(who=who, **({"text": text} if text else {}))
     if not who and not to: args.pop("who", None); raise Refused("Who? Say the name or the number.", "which", slot="who", want="name", args=args, choices=[])
     if writes and not one_line(text): raise Refused(f"What should it say{' to ' + who if who else ''}?", "which", slot="text", want="words", args={**args, **({"to": to} if to else {})}, choices=[])
     if to and not reachable(to): raise Refused("That is no number and no mail address.", "bad_input")
     name, t = (NAMES.get(to) or who or to, reachable(to)) if to else person(who, way, args)
     if way == "whatsapp": t = t.lstrip("+") if "@" not in t else ""
     if not t and not writes: raise Refused(f"I found no number for {who} in Contacts on this Mac. Add it there, or say the number.", "bad_input")
-    app, link = WAYS[way]; words = text.strip()
+    app, link = WAYS[way]; words = marked(text.strip())
     if way == "whatsapp" and "WhatsApp" not in hands.H.apps(): raise Refused("WhatsApp is not installed on this Mac.", "not_ready")
     if not hands.H.reach(link.format(t, quote(words)) if writes else link.format(t)): raise Refused(f"{app} did not open. Open it once on the Mac and sign in, then say it again.", "failed")
     name = name or who; last(way=way, who=name, to=t) if t else None
@@ -176,7 +197,12 @@ def once(*L):
 @tool("mac_remind", "Put a reminder into the Reminders app of the Mac; his iPhone rings too", M, "write", {"what": LONG, "at": T}, ready=hands.ready, need=["what"])
 @held
 def mac_remind(ctx, what, at=""):
-    mine(ctx); once(what, at); t, w = split_when(what); w = when.at(at) if at else w; day = bool(w and w.day)
+    mine(ctx)
+    if EVERY.search(f"{what} {at}"):          # Apple's Reminders get single dates from me: what comes again and again rings here, by the usual way
+        r = planner.route(ctx["agent"], f"remind me to {what} {at}".strip())[0]
+        if not r.get("ok") or not re.search(r"(?i)\b(?:every|each|daily|weekly|monthly|yearly|weekdays?|weekends?)\b", r["say"]): once(what, at)
+        return {"say": f"{r['say']} I ring it, not Apple Reminders: there I can only set single dates.", "private": True}
+    t, w = split_when(what); w = when.at(at) if at else w; day = bool(w and w.day)
     if w and w.start.timestamp() < time.time() - 60 and not day: raise Refused(f"{when.say(w.start)} is over. When should it ring?", "which", slot="at", want="text", args={"what": t}, choices=[])
     hands.H.remind(t, w and w.start.timestamp(), day); return {"say": f"In Reminders: {t}" + (f", {when.say(w.start) if not day else store.nice(w.start.date(), '%A, %B %d')}." if w else ", without a time.") + (" Your iPhone rings too." if w and not day else ""), "private": True}
 @tool("mac_event", "Put an entry into the Calendar app of the Mac; it is on his iPhone too", M, "write", {"what": LONG, "at": T}, ready=hands.ready, need=["what"])
@@ -288,13 +314,14 @@ def points(p): return bool(re.search(r"\b(?:it|that|them|this|these|those)\b", p
 def fits(p, hit, strong=False): return bool(hit) and hit[0] not in ("mac_do", "mac_then", "remember", "recall") and (hit[0] in SELF or tools.TOOLS[hit[0]]["group"] == M or hit[0] not in planner.NEVER | planner.WHOLE) and not (strong and hit[0] in tools.WEAK) and not tools.half(p, hit[0]) and not brain.trade(p)
 CUT = re.compile(r",? and then |,? then |; ?|, (?:and )?| and ", re.I)
 def several(t, strong=False):
-    """the parts of a sentence that is two to four jobs, one of them a Mac job that no mission may do, or all of them Mac jobs; else None. "find the lease and open it" needs what the first one found: that stays a plan"""
+    """strong = a message to somebody stands first: what follows an "and" belongs to it, only "then" ends it. -> the parts of a sentence that is two to four jobs, one of them a Mac job that no mission may do, or all of them Mac jobs; else None. "find the lease and open it" needs what the first one found: that stays a plan"""
     def cut(p):
         for m in CUT.finditer(p):
             a, b = p[:m.start()].strip(" ,."), p[m.end():].strip(" ,.")
-            if a and b and fits(a, tools.match(a, True)) and (L := cut(b)): return [a, *L]
-        return [p] if fits(p, tools.match(p, True), strong) else None
-    if getattr(_in, "cut", False) or len(t) > 300 or not CUT.search(t): return None
+            if a and b and (not strong or re.search("then|;", m[0], re.I)) and ok(a) and (L := cut(b)) and not (strong and not ours(L)): return [a, *L]
+        return [p] if ok(p, strong) else None
+    S = {}; hit = lambda p: S.setdefault(p, tools.match(p, True)) if p not in S else S[p]; ok = lambda p, strong=False: fits(p, hit(p), strong); ours = lambda L: all(tools.TOOLS[hit(p)[0]]["group"] == M or hit(p)[0] in ("app_open", "timer_set", "task_add") for p in L)          # after a message only what this Mac does: "and then call me back" is for Sam
+    if getattr(_in, "cut", False) or len(t) > 300 or not 0 < len(CUT.findall(t)) < 9: return None
     _in.cut = True
     try:
         L = cut(t); N = [tools.match(p, True)[0] for p in L or []]
@@ -351,14 +378,20 @@ def there(k):
     """do the Mac's Contacts know that name? When macOS does not let me look, or it is slow, the job itself says so"""
     try: return bool(people(k, 8))
     except Refused: return True
+def theirs(k):
+    """is that somebody out of the Mac's Contacts, and no client or lead of his?"""
+    if not known(k, ("contact", "lead")): return there(k)
+    if exact(k, ("contact", "lead")): return False
+    try: return any(glue(k) in (glue(p["name"]), glue(p["nick"])) for p in people(k, 8))
+    except Refused: return False
 def client_call():
     from . import tools_call
     return bool(tools_call.live())
-ASKS = re.compile(r"(?:are|is|do|does|did|can|could|will|would|have|has) (?:you|we|he|she|they|it|i|the|my|your|mom|dad)\b|(?:what|where|when|who|why|how)(?:'s| is| are| do| does| did| will| can| was| were| time| much| many| long| about) ", re.I)
-FREE, BE = re.compile(r"(?:text|sms|i?message|tell|send|write|dm|whats ?app|make|create|add|take|note|copy|save|remind)\b", re.I), re.compile(r"(?:\b(?:is|are|was|were|be|been|left|saved|stored|lives?|lies?)|'s|'re)$", re.I)
+ASKS = re.compile(r"(?:(?:are|is|does|did|can|could|will|would|was|were) (?:you|we|he|she|they|it|i|the|my|your|mom|dad|there|this|that)|(?:do|have) (?:you|we|they|i)) |(?:what|where|when|who|why|how)(?:'s| is| are| do| does| did| will| can| was| were| about) |(?:what time|how (?:much|many|long|far|old|soon))(?: \w+)? (?:is|are|do|does|did|will|can|was|were) ", re.I)
+FREE, BE = re.compile(r"(?:text|sms|i?message|tell|send|write|dm|whats ?app|make|create|add|take|note|copy|save|remind)\b", re.I), re.compile(r"(?:\b(?:is|are|was|were|be|been|being|am|left|lost|saved|stored|lives?|lies?|work(?:s|ed|ing)?|play(?:s|ed|ing)?|watch(?:ed|ing)?|writ(?:e|ing)|wrote|typ(?:e|ing)|sitting|stuck|running|runs|doing|did|made|have|has|had|got|found|see|saw|it|them|that|this|stuff|everything|something|files?|photos?|pictures?)|'s|'re|'m|\b(?:there (?:is|are|was|were)|there's) .+)$", re.I)
 PC, HIS = re.compile(r"\bon (?:my|the) (?:windows )?pc\W*$", re.I), {"mac_note", "mac_remind", "mac_event", "mac_copy"}          # "call Nova_7 on my pc" is for the other computer; the same words inside a note or a message are his text
 def early_hands(text):
-    if getattr(_in, "busy", False) or (q := context.talk().get("ask")) and q.get("want") in ("text", "words") and time.time() - q["at"] < context.KEEP / 3: return None          # he is answering a question with words of his own
+    if getattr(_in, "busy", False) or (q := context.talk().get("ask")) and q.get("want") in ("text", "words") and time.time() - q["at"] < context.KEEP / 3 and not re.match(r"\W*(?:hang ?up|end (?:the|this) call)\b", str(text), re.I): return None          # he is answering a question with words of his own
     raw = one_line(str(text).replace("’", "'")); here = hands.H.on is True; L = list(ON.finditer(raw))
     if L and not raw[L[-1].end():].strip(" .!?") and FREE.match(J.LEAD.sub("", raw)) and BE.search(raw[:L[-1].start()]): L.pop()          # "text mom the photos are on my Mac": that is what he wants to tell her
     named = bool(L)
@@ -383,9 +416,8 @@ def early_hands(text):
         if PC.search(raw) and name not in HIS and "text" not in a: continue
         if "who" in a and (NOT_A_NAME.fullmatch(a["who"]) or re.search(r"\b(?:lead|client|task|next (?:lead|one))\b", a["who"], re.I)): continue
         if name == "mac_hangup" and not t.lower().startswith("hang up") and client_call(): continue                                 # "end the call" with a client: his recap (core/tools_call.py)
-        if name == "mac_remind" and EVERY.search(a["what"]) and (b := base(t, True)): return b                                       # again and again: Olympus's own reminder
-        if name in ("mac_reach", "mac_discord") and "text" in a and ASKS.match(a["text"]) and a["text"][-1:] not in "?!.": a["text"] += "?"          # tools.match takes the mark off before I see it, and a spoken question has none
-        if name in ("mac_reach", "mac_discord") and "text" in a and here and (L := several(t, True)): return "mac_then", {"parts": L}          # "text mom I'm late and open the calendar"
+        if name == "mac_reach" and " and " in a.get("who", "") and here and (L := several(t)): return "mac_then", {"parts": L}          # "facetime mom and open notes"
+        if name in ("mac_reach", "mac_discord") and "text" in a and here and (L := several(t, True)): return "mac_then", {"parts": L}          # "text mom I'm late, then open Spotify"
         if here and (name == "mac_hangup" and not any(x in hands.H.running() for x in TALKS) or name == "mac_discord" and "who" not in a and "discord" not in t.lower() and not any(x.startswith("Discord") for x in hands.H.running())): continue
         if name == "mac_reach" and a["way"] in ("message", "whatsapp") and re.match(r"the ", a["who"], re.I) and not named: continue          # "text the roofer ...": a lead of his (text_tap)
         if name == "mac_discord" and "who" in a: a["who"] = a["who"].lstrip("@")
@@ -393,9 +425,10 @@ def early_hands(text):
     if PC.search(raw): return None
     if here:
         if (m := re.match(r"(?:call|ring|hit up)(?: up)? (?P<who>.+?)(?: back| again)?$", t, re.I)):                              # a name he reached on Discord before, or "call him back"
-            if HIM.fullmatch(t.split(" ", 1)[1]): l = last(); return None if not l.get("way") else ("mac_discord", {"do": "call", "who": l["who"]}) if l["way"] == "discord" else ("mac_reach", {"way": l["way"] if l["way"] in ("facetime", "facetime audio") else "phone", "who": l["who"], "to": l["to"]})
+            if HIM.fullmatch(t.split(" ", 1)[1]): l = last(); return (("mac_reach", {"way": "phone", "who": "her"}) if (base(t, True) or ["person"])[0] == "person" and not context.talk().get("things") else None) if not l.get("way") else ("mac_discord", {"do": "call", "who": l["who"]}) if l["way"] == "discord" else ("mac_reach", {"way": l["way"] if l["way"] in ("facetime", "facetime audio") else "phone", "who": l["who"], "to": l["to"]})
             if glue(m["who"]) in friends(): return "mac_discord", {"do": "call", "who": m["who"]}
-        if (m := re.fullmatch(rf"(?:call|ring|dial|phone)(?: up)? {ONE}", t, re.I)) and not NOT_A_NAME.fullmatch(m["who"]) and not re.match(r"the ", m["who"], re.I) and not known(k := re.sub(r"^my ", "", m["who"], flags=re.I), ("contact", "lead")) and there(k): return "mac_reach", {"way": "phone", "who": m["who"]}          # only when his Mac's Contacts know that name
+        if (m := re.fullmatch(rf"(?:call|ring|dial|phone)(?: up)? {ONE}", t, re.I)) and not NOT_A_NAME.fullmatch(m["who"]) and not re.match(r"the ", m["who"], re.I) and theirs(re.sub(r"^my ", "", m["who"], flags=re.I)): return "mac_reach", {"way": "phone", "who": m["who"]}          # only when his Mac's Contacts know that name
+        if (m := re.fullmatch(rf"(?:text|message|i?message|sms)(?: to)? {ONE}", t, re.I)) and not NOT_A_NAME.fullmatch(m["who"]) and not re.match(r"the ", m["who"], re.I) and theirs(re.sub(r"^my ", "", m["who"], flags=re.I)): return "mac_reach", {"way": "message", "who": m["who"]}          # "text mom": what it should say is asked
         if m := re.match(r"(?P<how>focus(?: on)?|go to|switch to|jump to|bring up|pull up|show me) (?:the |my )?(?P<app>[\w .&'-]{2,40}?)(?P<w> app)?$", t, re.I):
             go = m["how"].lower() in ("focus", "switch to"); a = installed(m["app"]) if m["w"] or go or has(m["app"]) else None
             if a and (m["w"] or named or go or not ALSO.fullmatch(m["app"]) and not re.match(r"(?:show me|go to) the ", t, re.I) and (m["how"].lower() == "focus on" or base(t) in ("", "app_open"))): return "mac_app", {"app": a}
