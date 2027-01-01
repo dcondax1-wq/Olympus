@@ -10,7 +10,8 @@ Put it on your reply: `{ text, say, visual: { kind, title, unit, data, from, id?
 - Anything private: `private: true` on your **reply**, as always. The picture is drawn on the phone and goes nowhere.
 - A list of things = `data.items` with the same fields as one. One row or many: the kind is the same. He can open a row; your own inside: `data.into = [visual or null, one per row]`.
 - While no reply is asked for (a job finished): `dispatchEvent(new CustomEvent('jarvis:show', { detail: visual }))`.
-- Python tools: return `"visual": {"kind": ..., ...}` in the result and say so under Wire if your page part does not pass it on yet.
+- JavaScript parts: `jarvis/chain.js:228` lets only the old kinds through until the join wires line 1 of `holo.md`. `jarvis:show` and Python tools work without it.
+- Python tools: return `"visual": {"kind": ..., ...}` in the result; it is picked up as it is.
 
 ## New tonight
 | Kind | For | `data` (`?` = may be missing) |
