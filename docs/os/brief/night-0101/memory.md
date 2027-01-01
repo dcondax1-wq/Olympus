@@ -35,9 +35,10 @@ He brings up ONE thing when you open him, new tonight: a promise without a day; 
 New: `jarvis/knows.js`, `jarvis/memkeep.js`, 3 tests. Changed: the files in Wire 3, `core/tools_memory.py` (notice_facts), `core/tools_daily.py` (client_add).
 
 ## Tests
-Mine: `test_n0101_memory_knows.mjs` 174/174, `test_n0101_memory_page.cjs` 7/7 (run with Wire 1; the pack part was skipped), `test_n0101_memory_tabs.cjs` 4/4.
-Older, green: learn 130, thread 36, day 48, notice 49, j-memory 173, j-memory_page 23, core bills + planner + earn 68.
-Red, and the same on the base: `test_jarvis_brief` 23/24, `test_jarvis_human` 328/334. The whole `run_jarvis.sh` with Wire 1 and 2: still running when this was pushed.
+Mine: `test_n0101_memory_knows.mjs` 174/174, `_page.cjs` 8/8 (with Wire 1 and 2), `_tabs.cjs` 4/4.
+The whole `run_jarvis.sh` with Wire 1 and 2: no red of mine is left. Two it found were mine and are fixed: BLITZ named in `knows.js`, and told bills read too late at opening. After those last fixes I reran the suites they touch, not the whole list.
+Red, and the same on the base: bank 370, brief 23/24, human 328/334, book 145/146, j-brain 1, talk 348/351 (base 347), live_page (line open time).
+On the known list: visuals, connect, know, j-agent, j-coach, pocket_speed 13/14. `test_pocket_offline` failed once under load, 4/4 alone. `test_sw_pages.py` did not run (no Playwright for Python here).
 
 ## Only a real phone can show
 That iOS keeps the second copy when it kills the page (tested by killing Chromium), and how the notice sounds aloud.
