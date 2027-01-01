@@ -25,7 +25,7 @@ function Start-Core([int]$Seconds = 40) {       # the keeper, without a window; 
 function Restore-Core {     # an update that failed after Olympus was stopped never leaves him without it: the copy he has starts again, and if that one does not answer, the one before it
     if (-not $Now.stopped -or (Test-Core)) { return }
     Stop-Core; if (Start-Core) { Say 'The Olympus you had is on again.'; return }
-    $b = Join-Path $Base 'app.old\core\mac\fetch.py'; if (-not (Test-Path -LiteralPath $b)) { return }
+    if (-not (Test-Path -LiteralPath (Join-Path $Base 'app.old'))) { return }; $b = @('app', 'app.old') | ForEach-Object { Join-Path $Base ($_ + '\core\mac\fetch.py') } | Where-Object { (Test-Path -LiteralPath $_) -and (Select-String -LiteralPath $_ -Pattern '--back' -SimpleMatch -Quiet) } | Select-Object -First 1; if (-not $b) { return }
     Stop-Core; $t = Join-Path $env:TEMP 'olympus-back.py'; Copy-Item -LiteralPath $b -Destination $t -Force; $got = (& $Py $t --back $Base 2>&1 | Out-String).Trim(); $bad = $LASTEXITCODE; Remove-Item -LiteralPath $t -Force
     if (-not $bad -and (Start-Core)) { Say ('The Olympus from before is on again. ' + $got) }
 }

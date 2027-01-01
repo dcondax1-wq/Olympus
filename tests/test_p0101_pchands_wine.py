@@ -15,7 +15,7 @@ def program(name, title, log):
     def note(x): open(log, "a", encoding="utf-8").write(json.dumps(x) + "\n")
     def mic(on):
         import winreg
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged\C:#Users#sam#AppData#Local#Discord#app-1.0#Discord.exe") as h: winreg.SetValueEx(h, "LastUsedTimeStart", 0, winreg.REG_QWORD, 133_000_000_000_000_000); winreg.SetValueEx(h, "LastUsedTimeStop", 0, winreg.REG_QWORD, 0 if on else 133_000_000_000_000_001)
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged\C:#Users#sam#AppData#Local#Discord#app-1.0#Discord.exe") as h: winreg.SetValueEx(h, "LastUsedTimeStart", 0, winreg.REG_QWORD, int((time.time() + 11644473600) * 1e7)); winreg.SetValueEx(h, "LastUsedTimeStop", 0, winreg.REG_QWORD, 0 if on else int((time.time() + 11644473601) * 1e7))
     def proc(h, m, w, l):
         w = w or 0; ctrl = u.GetKeyState(0x11) < 0
         if m == 0x0100:                                                                                               # a key goes down
@@ -83,7 +83,10 @@ def driver(folder):
 
     def off(): k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged\C:#Users#sam#AppData#Local#Discord#app-1.0#Discord.exe", 0, winreg.KEY_SET_VALUE); winreg.SetValueEx(k, "LastUsedTimeStop", 0, winreg.REG_QWORD, 7); k.Close()
     rings = lambda: [x[1] for x in log("Discord") if x[0] == "RING"]
-    ok("a door for discord: links", H.knows("discord") and not H.knows("nosuchthing")); ok("no call on", H.mic("discord") is False, H.mic("discord")); t0 = time.time()
+    ok("a door for discord: links", H.knows("discord") and not H.knows("nosuchthing")); ok("no call on", H.mic("discord") is False, H.mic("discord"))
+    def note(version, start, stop):
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged\C:#Users#sam#AppData#Local#Discord#{version}#Discord.exe") as k: winreg.SetValueEx(k, "LastUsedTimeStart", 0, winreg.REG_QWORD, start); winreg.SetValueEx(k, "LastUsedTimeStop", 0, winreg.REG_QWORD, stop)
+    note("app-0.8", 133_000_000_000_000_000, 0); ok("a call a power cut left open long ago is no call", H.mic("discord") is False, H.mic("discord")); t0 = time.time()
     r = say("call Nova 7 on discord"); ok("the first call ever: the chat opens, one question, nothing rings", r.get("approval") and "Nova_7" in r["say"] and "Discord warns" in r["say"] and not [x for x in log("Discord") if x[0] == "RING"], (r, log("Discord")[-25:])); from core import server; server.approve(r["approval"], True); wait(lambda: rings()); off(); (d / "Discord.log").write_text(""); H.focus(W("Discord")); dial.chat("Kay"); t0 = time.time()
     r = say("call Nova 7 on discord"); ok("CALL by name: the finder, the chat, the key, and it rings the right one", r.get("rings") and [x for x in log("Discord") if x[0] == "RING"] == [["RING", "Discord | @Nova_7"]], (r, log("Discord")[-25:])); print(f"       that took {time.time() - t0:.1f} s", flush=True)
     r = say("call Kay on discord"); ok("while in a call nothing else rings", not r["ok"] and "already" in r["say"], r)
