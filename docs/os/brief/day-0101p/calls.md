@@ -13,24 +13,22 @@
 
 What each app allows on each device, with the pages: `docs/CALLS.md`. **His choice, asked once before the first key:** Discord warns about automated accounts and clears nothing. "No" = JARVIS only opens the chat.
 
-## Wire (2, 3 and 4 tried in Chromium on a changed copy; the rest not)
-1. `core/NEEDS.txt`, add: `tools/web_public/jarvis/calls/steps.json` (without it the helper has no steps).
-2. `renaissance/jarvis-ask.js`, `goes()`: `obsidian|facetime|webcal` -> `obsidian|facetime|facetime-audio|discord|webcal` (else the Discord button is dropped on a computer).
-3. Same file, the `r.apps` line: `.forEach((x) => { const a = el('a', 'jgo', ...` -> `.forEach((x, i) => { const a = el('a', i ? 'jgo' : 'jgo keep', ...` (else the one button he needs hides behind "More").
-4. `renaissance/os/phone.js`, `KEEP`: `(?:save|note|jot|` -> `(?:call|ring|dial|redial|hang up|face ?time|text|message|dm|save|note|jot|` (else "call mom" in the first seconds after opening gets the old page's "I have no number").
-5. `docs/INDEX.md`: `| [CALLS](CALLS.md) | **ref** | what each app allows for calls and messages, per device |` Lead: `?v=` tags and `sw.js` for `jarvis/extra/calls.js` and `jarvis/calls/*`, pocket rebuild, STATE.md.
-6. BRAIN: `call_person` and `message_person` register in `JHANDS` with `ask: 'first'` (an AI's wish waits for his yes; his own sentence comes through my ear and needs none). GUARD's `hands.patch` changes nothing for them.
-7. The brief itself (`docs/os/brief/JARVIS_0101P.md`) and GUARD's `tests/test_breakers_calls.mjs` still hold the real example name; so do my commits before this one. A squash when landing keeps mine out.
+**The first time with somebody (new):** "call Nora on discord" shows a card: "First time with Nora: give me your chat once.", a field with a Paste button (the clipboard is read only on that tap), "Open Discord", "Just open Discord next time" and the three things to tap. The right link: "Got it. Open Nora's chat, then tap the phone at the top right." and one button; on a computer with the helper it goes on to ring. "call Nora" and nobody knows Nora: Phone, FaceTime, Discord, WhatsApp, Instagram as buttons, then the same card. What he pastes is no question: it is in no log and goes to no server.
 
-**New files:** `tools/web_public/jarvis/calls/{index,book,ways,discord.mac}.js`, `calls/discord.win.ps1`, `calls/steps.json`, `jarvis/extra/calls.js`, `core/tools_dial.py`, `docs/CALLS.md`, this file, `tests/test_p0101_calls_{talk.mjs,hands.py,steps.py}`.
+## Wire
+1. Done by the lead: `NEEDS.txt`, `goes()`, `jgo keep`, `KEEP`, `INDEX.md`. New file to list wherever `jarvis/calls/*` is listed: `jarvis/calls/card.js`. `?v=` tags, `sw.js`, pocket rebuild: the lead.
+2. The card needs nothing wired: it stands in the page's own place for cards (`.jobj`) and looks like the others (`.v`). Where there is no answer card (other pages) the old sentence with the steps comes instead.
+
+**New files:** `tools/web_public/jarvis/calls/{index,book,ways,card,discord.mac}.js`, `calls/discord.win.ps1`, `calls/steps.json`, `jarvis/extra/calls.js`, `core/tools_dial.py`, `docs/CALLS.md`, this file, `tests/test_p0101_calls_{talk.mjs,page.cjs,hands.py,steps.py}`.
 
 ## Tests
 - `PWSH=<pwsh 7> python3 tests/test_p0101_calls_steps.py`: Mac 33 of 33, Windows 33 of 33, against a pretend Discord (pwsh 7 on Linux, not 5.1). Without pwsh the Windows half is skipped and says so.
-- `node tests/test_p0101_calls_talk.mjs`: 30 of 30, and 31 of 31 with BRAIN's list (`JHANDS_FILE=<hands.js>`); 25 sentences that only talk about a call (most of them GUARD's) ring nobody.
+- `node tests/test_p0101_calls_talk.mjs`: 35 of 35, and 36 of 36 with BRAIN's list (`JHANDS_FILE=<hands.js>`); 25 sentences that only talk about a call (most of them GUARD's) ring nobody.
 - GUARD's `calls.patch` is in; `tests/test_breakers_calls.mjs` of day-0101p-guard: 11 of 11.
 - My ear against about 5,000 sentences out of the other tests and files: it stays out of his leads, his planner and "who can I call" (it did not before: calling a lead by name asked for Discord instead of opening its card).
 - `python3 -m unittest tests.test_p0101_calls_hands`: 10 of 10. `tests/test_no_gold.py`, `tests/test_no_greek_theme.py`: green.
-- Real page in Chromium, iPhone and Mac size: the whole first conversation, with Wire 2 to 4 in place the button is seen (48 px).
+- `node tests/test_p0101_calls_page.cjs` (new): the real page at 402 x 874 and 1440 x 900, 12 of 12: everything on the card can be reached, is 44 px or more and 17 px or more, and the pasted link is in no request and in no sentence.
+- **A fault found there:** the page cuts long sentences, so "call mom wed 3pm" reached me as "call mom" and would have started the call now. A piece of a plan, a task or a "don't" rings nobody any more.
 - A second reader went through both scripts: 12 findings, 11 fixed, the Windows front one solved another way (below). Among them: ringing twice after an error, a search that could type into the open chat, an old chat with the same name.
 
 ## Only his devices can show
