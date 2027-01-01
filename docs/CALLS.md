@@ -33,7 +33,8 @@ Skype closed on May 5 2025, so it is not in the list.
    Somebody new is looked up in Discord's own search, and he says once whether the open chat is the right one. Two friends with the very same shown name can only be told apart by the chat's link: paste it once and it is exact.
    Discord's search gets the name only when its field has the focus, so a name never lands in a chat.
 3. 911, 112, 999, 988, police and ambulance are never a person of the list: one button to the phone's own keypad, and he presses Call. 900 numbers are refused.
-4. One sentence = one call. A second sentence while one is running is refused.
+4. A piece of a longer sentence that was a plan, a task or a "don't" rings nobody ("call mom wed 3pm" is for the planner).
+5. One sentence = one call. A second sentence while one is running is refused.
 
 ## The keys
 - Start a call: `Ctrl + '` in Discord's own posts of Nov 2024 [22]; an older help page says `Ctrl + [` [23]. On the Mac it is not settled. If the key does nothing, the button "Start Voice Call" is pressed instead. "Use the other call key" changes it.

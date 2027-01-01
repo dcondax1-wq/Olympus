@@ -3,17 +3,17 @@
 //     hear   his sentence -> { text, say, apps, follow, private } | null        takes   would it be mine? (fast, no side effect)        press(text)   the same as hear, inside his tap
 //   Kept on this phone only ('jarvis.phone.v1'): which app he likes for music, maps, rides, food and video; which apps opened; the addresses of home and work; the shortcuts he made.
 // Never: a message sent, a post pressed, a ride ordered, money moved, a trade. An address only fills words in; the last tap is his.
-import { createReader, plain } from './parse.js'; import { APPS } from './list.js'; import { door as doorOf, askPlace, SAFE } from './links.js'; import { createLauncher } from './launch.js';
+import { createReader, plain } from './parse.js'; import { APPS } from './list.js'; import { door as doorOf, askPlace, SAFE } from './links.js'; import { createLauncher } from './launch.js'; import { near as nearest, THEIRS } from './near.js'; import { createHouse, parse as houseSaid } from '../anywhere-house.js?v=1';
 export const KEY = 'jarvis.phone.v1', KINDS = { music: ['music', 'songs'], maps: ['maps', 'directions', 'navigation'], ride: ['rides', 'a ride'], food: ['food', 'food orders', 'delivery'], video: ['videos', 'video'] };
 const FIRST = { music: ['spotify', 'applemusic'], maps: ['applemaps', 'googlemaps', 'waze'], ride: ['uber', 'lyft'], food: ['doordash', 'ubereats', 'grubhub'], video: ['youtube', 'netflix'] }, TEN = 600000;
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s), one = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n || 200);
 export function createPhone(o = {}) {
-  const win = o.win || null, store = o.storage || { getItem: () => null, setItem() {} }, clock = o.now || (() => Date.now()), R = createReader(APPS), B = R.byId;
+  const desk = o.device === 'computer', win = o.win || null, store = o.storage || { getItem: () => null, setItem() {} }, clock = o.now || (() => Date.now()), R = createReader(APPS), B = R.byId;
   const read = () => { let x = {}; try { x = JSON.parse(store.getItem(KEY) || '{}') || {}; } catch (e) { /* a broken note is an empty one */ } for (const k of ['use', 'have', 'places', 'told', 'made']) if (!x[k] || typeof x[k] !== 'object') x[k] = {}; return x; }, keep = (f) => { const x = read(); f(x); try { store.setItem(KEY, JSON.stringify(x)); return true; } catch (e) { return false; } };
   const mem = { have(id, yes) { if (yes == null) return read().have[id] == null ? null : !!read().have[id]; keep((x) => { x.have[id] = yes ? 1 : 0; }); return yes; } };
   const go = o.launcher || (win ? createLauncher({ win, mem }) : { tapped: () => false, open: () => '', show() {}, hide() {} });
   let last = null, asked = null, fresh = null;
-  const A = (text, x) => ({ text, say: text, intent: 'phone_app', from: 'Your iPhone', src: 'phone', links: [], ...(x || {}) });
+  const A = (text, x) => ({ text, say: text, intent: 'phone_app', from: desk ? 'This computer' : 'Your iPhone', src: 'phone', links: [], ...(x || {}) });
   const ctx = () => { const s = read(); return { use: s.use, places: s.places, last }; };
   /** the button in the answer, for a page that draws r.apps itself: only an address the page may use anyway; the launcher puts the real one there */
   const shown = (d) => (d.web ? [{ href: d.web, label: d.label }] : []);
@@ -33,10 +33,13 @@ export function createPhone(o = {}) {
 
   /* ---- what only Shortcuts can do: one made once, then the words are enough */
   const link = (name, input) => 'shortcuts://run-shortcut?name=' + encodeURIComponent(name) + (input ? '&input=text&text=' + encodeURIComponent(input) : '');
-  function viaShortcut(name, make, input, op) {
+  function viaShortcut(name, make, input, op, row) {
     const s = read(), href = link(name, input), d = { id: 'sc:' + name, name, app: href, web: '', first: 'app', label: `Run ${name}`, line: '', say: '' }; last = { sc: { name, make, input }, at: clock() };
-    if (s.made[name]) { const how = op && op.dry ? '' : go.open(d, op); if (!(op && op.dry)) go.show(d); return A(`Asking your phone: ${name}${input ? ', ' + input : ''}. It does not tell me whether it ran.`, { say: how ? `${name}.` : `Tap, and your phone runs ${name}.`, apps: [{ href, label: d.label }], opened: how, door: d }); }
-    return A(`That needs one shortcut, made once. In Shortcuts tap +, add ${make}, and name it exactly "${name}". If it asks you to describe the shortcut, tap Copy here first and paste it there. Then say "it is made".`, { copy: `Make a shortcut named "${name}" with ${make.replace(/Shortcut Input/g, 'the text it is given')}.`, say: `Once, make a shortcut called ${name}. How is on the screen.`, apps: [{ href: 'shortcuts://create-shortcut', label: 'Open Shortcuts' }], follow: ['It is made'], first: true });
+    if (s.made[name] || (row && row.made)) { const how = op && op.dry ? '' : go.open(d, op); if (!(op && op.dry)) go.show(d); return A(`Asking your phone: ${name}${input ? ', ' + input : ''}. It does not tell me whether it ran.`, { say: how ? `${name}.` : `Tap, and your phone runs ${name}.`, apps: [{ href, label: d.label }], opened: how, door: d }); }
+    const how2 = { copy: `Make a shortcut named "${name}" with ${make.replace(/Shortcut Input/g, 'the text it is given')}.`, follow: ['It is made'], first: true }, page = { id: 'make', here: true, web: win ? new URL('../shortcuts.html', import.meta.url).href + (row && row.id ? `#r-${row.id}` : '') : '', app: '', first: 'web', fold: true, label: 'Do it by word next time' };
+    const n = row && nearest(row.id, { name, input }, s.use.music || 'spotify'), a = n && n.app && B.get(n.app), d1 = a && doorOf(a, n.place ? { act: 'place', place: n.place } : { act: 'open' }, { places: s.places });
+    if (n) { const at = d1 && !d1.shortcut ? d1 : { ...page, fold: false }, w = at === d1 ? [page] : [], o2 = at === d1 && !(op && op.dry) ? go.open(d1, op) : ''; if (!(op && op.dry) && (at === d1 || page.web)) go.show(at, w); return A(n.text, { say: at === d1 && !o2 ? `${n.say} Tap the button.` : n.say, apps: shown(at), opened: o2, door: at, more: w, ...how2, copy: '' }); }
+    return A(`That needs one shortcut, made once. In Shortcuts tap +, add ${make}, and name it exactly "${name}". If it asks you to describe the shortcut, tap Copy here first and paste it there. Then say "it is made".`, { ...how2, say: `Once, make a shortcut called ${name}. How is on the screen.`, apps: [{ href: 'shortcuts://create-shortcut', label: 'Open Shortcuts' }] });
   }
 
   /* ---- the sentences about the last thing, his likes and his places */
@@ -70,16 +73,29 @@ export function createPhone(o = {}) {
   function other(t) { const m = /^(?:open|launch|start|pull up)(?: up)? (?:the |my )?([a-z0-9][a-z0-9&+. -]{1,28}?) app(?: on my (?:phone|iphone))?$/.exec(t); if (!m || R.find(m[1]) || BAD.test(m[1]) || /\b(?:jarvis|olympus|ninja ?trader|a|an|new|this|that|which|client|web|phone)\b/.test(m[1]) || m[1].split(' ').length > 3) return null; const n = m[1].replace(/\b[a-z]/g, (c) => c.toUpperCase()); return { name: `Open ${n}`, make: `the action "Open App" and pick ${n}` }; }
   function recipes(text) { try { const r = o.recipe && o.recipe(text); return r && r.name && !(r.own && !/\bon (?:my|the|this) (?:phone|iphone)\b/i.test(text)) ? r : null; } catch (e) { return null; } }
 
+  /** the house's words (lights, alarm, focus, pause): heard here, so the answer stands where every answer stands. What he taught it himself stays there */
+  const house = createHouse({ storage: store });
+  function home(raw, op) {
+    try { const c = house.own(raw) ? null : houseSaid(raw, {}); if (!c || !c.row || /^(?:own|maps|way)$/.test(c.row)) return null; if (c.row === 'music') return serve({ star: 'music', act: 'play', q: c.input || 'music' }, op); const h = house.hear(raw); return h && h.name ? viaShortcut(h.name, c.make, c.input || '', op, { id: c.row, made: !h.first }) : null; } catch (e) { return null; }
+  }
+  /** on a computer: the app he names, with something in it, on the web: "open YouTube and search lofi", "play jazz on Spotify". Opening alone and everything else stays with the teams there */
+  function table(raw, op) {
+    if (!/^(?:(?:hey|ok|okay|jarvis|please|can you|could you|just|go)[, ]+)*(?:open|launch|start|search|look up|find|play|watch|go to|pull up|bring up|put on|load)\b/i.test(raw) || /^(?:.*\b)?(?:leads?|prospects?|clients?|roofers?|plumbers?)\b/i.test(raw)) return null;          // "google ..." and looking for clients are other teams' work
+    const s = read(), w = R.read(raw, { use: {}, places: s.places, last: null }); if (!w || !w.app || w.star || !/^(?:search|play|near|route|profile|place)$/.test(w.act)) return null; const a = B.get(w.app), d0 = a && doorOf(a, w, { places: s.places }); if (!d0 || d0.ask || d0.fell || !d0.web) return null;
+    const d = { ...d0, app: '', first: 'web' }, how = op && op.dry ? '' : go.open(d, op); if (!(op && op.dry)) go.show(d); return A(d.line, { say: how ? d.say : `${d.say.replace(/\.$/, '')}. Press the button.`, apps: shown(d), opened: how, door: d, private: d.private });
+  }
+
   function answer(text, op) {
-    const raw = one(text, 400), t = plain(raw).replace(/^(?:(?:hey|ok|okay|jarvis|please) )+/, '').replace(/(?: (?:please|jarvis|thanks))+$/, ''); if (!t || /[\n@]{2}|https?:/.test(raw)) return null; if (/ninja ?trader/.test(t)) return null;
+    const raw = one(text, 400), t = plain(raw).replace(/^(?:(?:hey|ok|okay|jarvis|please) )+/, '').replace(/(?: (?:please|jarvis|thanks))+$/, ''); if (!t || /[\n@]{2}|https?:/.test(raw)) return null; if (/ninja ?trader/.test(t)) return null; if (desk) return table(raw, op);
     const s = small(t, raw, op || {}); if (s) return s; const w = R.read(raw, ctx()); if (w) { asked = null; return serve(w, op); }
-    const x = other(t); if (x) return viaShortcut(x.name, x.make, '', op); const rec = recipes(raw); if (rec) return viaShortcut(rec.name, rec.add || rec.steps || 'the actions on the Siri page', rec.input || '', op); return null;
+    const x = other(t); if (x) return viaShortcut(x.name, x.make, '', op); const rec = recipes(raw), had = rec && !!read().made[rec.name]; if (rec && (had || !THEIRS.test(rec.id))) return viaShortcut(rec.name, rec.add || rec.steps || 'the actions on the Siri page', rec.input || '', op, { id: rec.id }); if (rec) return null; if (/^(?:what|which)(?: song| track)?(?: s| is|s)? (?:song |track )?(?:is |s )?(?:this|that|playing|on)(?: song| track)?(?: right)?(?: now)?$/.test(t)) { const r = serve({ app: 'shazam', act: 'open' }, op); return r && { ...r, text: 'A page cannot hear what plays. Shazam names it in one tap, and the lock screen shows what your own phone plays.', say: 'Shazam names it. Tap the button.' }; } return home(raw, op);
   }
   return {
     /** the page already did it inside his tap (press): the same sentence a moment later is that answer, not a second app */
     hear(text, op) { if (fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000) { const r = fresh.r; fresh = null; if (r.door) go.show(r.door, r.more || []); return r; } return answer(text, op); },
     press(text) { const r = answer(text, { tap: true }); if (r) fresh = { t: one(text, 400), at: clock(), r }; return r; },
-    takes(text) { const raw = one(text, 400); if (!raw || /ninja ?trader/i.test(raw)) return false; if (R.read(raw, ctx())) return true; const L = last, K = asked, was = store.getItem(KEY); const r = small(plain(raw), raw, { dry: true }); last = L; asked = K; try { if (store.getItem(KEY) !== was) store.setItem(KEY, was || '{}'); } catch (e) { /* nothing was kept */ } return !!r || !!other(plain(raw)); },
+    pressed: (text) => !!fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000,
+    takes(text) { const raw = one(text, 400); if (!raw || /ninja ?trader/i.test(raw)) return false; if (desk) return !!table(raw, { dry: true }); if (R.read(raw, ctx())) return true; { const L1 = last, K1 = asked, x = recipes(raw); let y = null; if (!x || !THEIRS.test(x.id)) y = x || home(raw, { dry: true }); last = L1; asked = K1; if (y) return true; } const L = last, K = asked, was = store.getItem(KEY); const r = small(plain(raw), raw, { dry: true }); last = L; asked = K; try { if (store.getItem(KEY) !== was) store.setItem(KEY, was || '{}'); } catch (e) { /* nothing was kept */ } return !!r || !!other(plain(raw)); },
     note(text, r) { if (r && r.src !== 'phone' && r.team !== 'phone') { if (last) last.at = Math.min(last.at, clock() - TEN + 60000); asked = asked && clock() - asked.at < 60000 ? asked : null; } },
     /** for the list every mind uses (../hands.js): his own words are checked there */
     tools: (ready) => {

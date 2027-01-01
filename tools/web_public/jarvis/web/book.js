@@ -701,11 +701,11 @@ export function createBook({ load, now } = {}) {
     return reply(p, `${Nm(p)} is in ${land || (e.kind === 'city' && arr(e.st)[0] && e.c ? `${w}, in ${the1(e.c)}` : w)}.`, more);
   }, soft);
   one('deep', ['lake', 'sea'], [`how deep ${IS} X`, 'what is the depth of X', 'how deep does X go', 'what is the deepest (?:point|part) (?:of|in) X'], (p) => p.e.dep && reply(p, `${Nm(p)} is ${feet(p.e.dep)} feet deep at its deepest (${comma(p.e.dep)} meters).`, p.e.area ? `It covers about ${mi2(p.e.area)} square miles.` : ''), soft);
-  one('length', ['river', 'building', 'film', 'event'], [`how long ${IS} X`, 'what is the (?:length|runtime|running time) of X', 'what is X length', 'how many miles long is X', 'how long (?:does|did) X (?:last|go on)'], (p) => {
+  one('length', ['river', 'building', 'film', 'event'], [`how long ${IS} X`, 'what is the (?:length|runtime|running time) of X', 'what is X length', 'how many miles long is X', 'how long (?:does|did) X (?:last|go on)'], (p, m) => {
     const e = p.e;
     if (e.kind === 'river') return e.len && reply(p, `${Nm(p)} is about ${miles(round(e.len))} miles long (${comma(round(e.len))} kilometers).`, riverMore(e));
     if (e.kind === 'building') return e.len && reply(p, `${Nm(p)} is ${e.len > 2000 ? miles(e.len / 1000) + ' miles' : feet(e.len) + ' feet'} long (${e.len > 20000 ? comma(round(e.len / 1000)) + ' kilometers' : comma(e.len) + ' meters'}).`, buildingMore(e));
-    if (e.kind === 'film') {
+    if (e.kind === 'film') { if (/^how long (?:is|was) the (?!(?:movie|film)\b)/.test(m[0]) && !/^the /i.test(e.n)) return null;
       const h = Math.floor((e.min || 0) / 60), mn = (e.min || 0) % 60;
       return e.min && reply(p, `${work(p)} runs ${[h ? `${h} hour${h > 1 ? 's' : ''}` : '', mn ? `${mn} minute${mn > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ')}.`, e.dir ? `${list(e.dir)} directed it.` : '');
     }
