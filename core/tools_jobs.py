@@ -127,7 +127,7 @@ def line(j):
 def listing(words="", near=False):
     J.settle(); A = J.all_(); R, W, E = ([j for j in A if j["state"] in s] for s in (("running",), ("waiting",), ("every", "set"))); D = [j for j in A if j["state"] == "done" and j.get("result")]; F = [j for j in A if j["state"] == "failed"]; count = ", ".join(f"{len(x)} {w}" for x, w in ((R, "running"), (W, "waiting"), (E, "set for later"), (D, "done"), (F[:5], "not done")) if x)
     if not A or not count: return reply("No jobs yet.", more=TRY, jobs=[])
-    P = [f"{h}: " + " ".join(line(j) for j in x[:6]) for h, x in (("Running", R), ("Waiting", W), ("Set", E), ("Done", D[:5]), ("Not done", F[:3])) if x]; return reply(f"{count[:1].upper()}{count[1:]}.", more="\n" + "\n".join(P), jobs=[J.slim(j) for j in A[:30]], page="")
+    P = [f"{h}: " + " ".join(line(j) for j in x[:6]) for h, x in (("Running", R), ("Waiting", W), ("Set", E), ("Done", D[:5]), ("Not done", F[:3])) if x]; return reply(f"{count[:1].upper()}{count[1:]}" + (f": {A[0]['title']}." if len(A) == 1 else "."), more="\n" + "\n".join(P), jobs=[J.slim(j) for j in A[:30]], page="")
 def news(words="", near=False):
     J.settle(); A = J.all_("done", "failed"); N = [j for j in A if not j.get("seen") and (j.get("result") or j["state"] == "failed")]; D = [j for j in N if j["state"] == "done"]; F = [j for j in N if j["state"] == "failed"]; O_ = J.all_(*J.OPEN)
     if D: store.meta("job_last", D[0]["id"])
