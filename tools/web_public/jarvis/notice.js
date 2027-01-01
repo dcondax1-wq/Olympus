@@ -186,7 +186,7 @@ export function notice(D, S0, opt) {
   const S = obj(S0), all = !!(opt && opt.all), max = Math.min(3, (opt && opt.max) || 3), out = []; if (!isObj(D) || !okDay(D.today) || num(D.now) == null) return [];
   const night = D.min < 390 || D.min >= 1350, busy = !!D.atWork;
   for (const k of Object.keys(EYES)) {
-    if (!all && obj(S.mute)[k]) continue; let l = []; try { l = EYES[k](D, KINDS[k].lead + Math.min(5, num(obj(S.lead)[k]) || 0)) || []; } catch (_) { l = []; }
+    if (!all && (obj(S.mute)[k] || (k === 'nodate' && obj(S.mute).promise))) continue; let l = []; try { l = EYES[k](D, KINDS[k].lead + Math.min(5, num(obj(S.lead)[k]) || 0)) || []; } catch (_) { l = []; }
     for (const x0 of l) {
       const x = { usd: 0, ...x0, kind: k, text: safe(x0.text), why: safe(x0.why), do: safe(x0.do) }; if (!x.text || HIDE.test(`${x.text} ${x.why} ${x.do}`)) continue;
       if (!all) {
