@@ -28,7 +28,6 @@ type: "hub"
 
 ## Next on the calendar
 
-- 2026-12-30 14:00 ET · [[News FOMC minutes|FOMC minutes (Dec meeting)]]
 - 2027-01-08 08:30 ET · [[News Jobs report (NFP)|Non-Farm Payrolls (jobs report)]]
 - 2027-01-13 08:30 ET · [[News CPI (consumer inflation)|CPI (consumer inflation)]]
 - 2027-01-27 14:00 ET · [[News FOMC rate decision|FOMC rate decision]]
@@ -48,5 +47,6 @@ type: "hub"
 - 2027-05-07 08:30 ET · [[News Jobs report (NFP)|Non-Farm Payrolls (jobs report)]]
 - 2027-05-12 08:30 ET · [[News CPI (consumer inflation)|CPI (consumer inflation)]]
 - 2027-05-19 14:00 ET · [[News FOMC minutes|FOMC minutes (Apr meeting)]]
+- 2027-06-04 08:30 ET · [[News Jobs report (NFP)|Non-Farm Payrolls (jobs report)]]
 
 Back to [[ZEUS Home]]

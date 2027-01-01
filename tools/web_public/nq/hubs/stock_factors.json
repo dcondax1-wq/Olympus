@@ -1,7 +1,7 @@
 {
  "v": 1,
  "id": "stock_factors",
- "asof": "2026-12-31T01:55:51+00:00",
+ "asof": "2027-01-01T01:53:13+00:00",
  "status": "pending_prices",
  "universe": 453,
  "factors": [
@@ -285,19 +285,19 @@
     },
     {
      "source": "SEC Form 4 (open-market buys, 90 days)",
-     "ref": "0001666120-26-000065",
-     "date": "2026-12-30",
-     "value": "1 insider(s) bought $60.52M, last at $130.10 on 2026-12-29"
+     "ref": "0001666120-26-000066",
+     "date": "2026-12-31",
+     "value": "1 insider(s) bought $63.95M, last at $127.46 on 2026-12-30"
     }
    ],
-   "last": 130.1,
-   "last_source": "insider trade price 2026-12-29 (SEC Form 4)",
+   "last": 127.46,
+   "last_source": "insider trade price 2026-12-30 (SEC Form 4)",
    "buy_zone_px": [
-    126.2,
-    131.4
+    123.64,
+    128.73
    ],
-   "stop_px": 114.49,
-   "target_px": 156.12,
+   "stop_px": 112.16,
+   "target_px": 152.95,
    "nq_at_pick": {
     "close": 28247.25,
     "date": "2026-12-24"
@@ -732,8 +732,8 @@
  "steps": {
   "universe": "453 members",
   "prices": "Tiingo not answering with data yet (HTTP 403 {\"detail\":\"Invalid token.\"})",
-  "sec": "ok (17882 insider buy rows; 4 new Form 4 buys since 2026-10-01)",
+  "sec": "ok (17886 insider buy rows; 7 new Form 4 buys since 2026-10-01)",
   "proof": "ok: 0 works, 10 SEC-only picks"
  },
- "seconds": 333
+ "seconds": 176
 }

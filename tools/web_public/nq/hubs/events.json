@@ -1,14 +1,14 @@
 {
  "id": "events",
  "title": "Event clock",
- "asof": "2026-12-30T21:15 ET",
- "from": "2026-12-30",
- "to": "2027-02-02",
- "headline": "Next big US release: Non-Farm Payrolls (jobs report), Fri Jan 8 at 8:30 AM ET; the busiest day of the next 7 is Wed Dec 30 (1 big, 0 medium, 2 small).",
+ "asof": "2026-12-31T21:01 ET",
+ "from": "2026-12-31",
+ "to": "2027-02-03",
+ "headline": "Next big US release: Non-Farm Payrolls (jobs report), Fri Jan 8 at 8:30 AM ET; the busiest day of the next 7 is Mon Jan 4 (0 big, 2 medium, 0 small).",
  "feed": {
   "ok": true,
   "rows": 11,
-  "asof": "2026-12-30 21:15 ET"
+  "asof": "2026-12-31 21:01 ET"
  },
  "sources": {
   "events_csv": true,
@@ -18,54 +18,6 @@
   "claims_derived": true
  },
  "events": [
-  {
-   "date": "2026-12-30",
-   "time": "09:45",
-   "title": "Chicago PMI",
-   "impact": "low",
-   "kind": "other",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "Chicago PMI",
-     "f": "56.2",
-     "p": "57.4",
-     "a": ""
-    }
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "time": "10:30",
-   "title": "Crude Oil Inventories",
-   "impact": "low",
-   "kind": "other",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "Crude Oil Inventories",
-     "f": "0.5M",
-     "p": "0.8M",
-     "a": ""
-    }
-   ]
-  },
-  {
-   "date": "2026-12-30",
-   "time": "14:00",
-   "title": "FOMC minutes",
-   "impact": "high",
-   "kind": "fomc_minutes",
-   "src": "official",
-   "lines": [
-    {
-     "t": "FOMC Meeting Minutes",
-     "f": "",
-     "p": "",
-     "a": ""
-    }
-   ]
-  },
   {
    "date": "2026-12-31",
    "time": "08:30",
@@ -100,6 +52,38 @@
    ]
   },
   {
+   "date": "2027-01-04",
+   "time": "08:00",
+   "title": "Panel Discussion: Governor Michael S. Barr",
+   "impact": "medium",
+   "kind": "speech",
+   "src": "official"
+  },
+  {
+   "date": "2027-01-04",
+   "time": "14:30",
+   "title": "Panel Discussion: Governor Lisa D. Cook",
+   "impact": "medium",
+   "kind": "speech",
+   "src": "official"
+  },
+  {
+   "date": "2027-01-06",
+   "time": "09:25",
+   "title": "Speech: Vice Chair Philip N. Jefferson",
+   "impact": "medium",
+   "kind": "speech",
+   "src": "official"
+  },
+  {
+   "date": "2027-01-06",
+   "time": "17:00",
+   "title": "Discussion: Vice Chair for Supervision Michelle W. Bowman",
+   "impact": "medium",
+   "kind": "speech",
+   "src": "official"
+  },
+  {
    "date": "2027-01-07",
    "time": "08:30",
    "title": "Jobless claims (weekly)",
@@ -107,6 +91,14 @@
    "kind": "claims",
    "src": "official",
    "react": "claims"
+  },
+  {
+   "date": "2027-01-07",
+   "time": "12:00",
+   "title": "Speech: Vice Chair Philip N. Jefferson",
+   "impact": "medium",
+   "kind": "speech",
+   "src": "official"
   },
   {
    "date": "2027-01-08",
@@ -191,15 +183,6 @@
  ],
  "week": [
   {
-   "date": "2026-12-30",
-   "wd": "Wed",
-   "high": 1,
-   "medium": 0,
-   "low": 2,
-   "load": 0.56,
-   "top": "FOMC minutes"
-  },
-  {
    "date": "2026-12-31",
    "wd": "Thu",
    "high": 0,
@@ -240,10 +223,10 @@
    "date": "2027-01-04",
    "wd": "Mon",
    "high": 0,
-   "medium": 0,
+   "medium": 2,
    "low": 0,
-   "load": 0.0,
-   "top": ""
+   "load": 0.44,
+   "top": "Panel Discussion: Governor Michael S. Barr"
   },
   {
    "date": "2027-01-05",
@@ -253,6 +236,15 @@
    "low": 0,
    "load": 0.0,
    "top": ""
+  },
+  {
+   "date": "2027-01-06",
+   "wd": "Wed",
+   "high": 0,
+   "medium": 2,
+   "low": 0,
+   "load": 0.44,
+   "top": "Speech: Vice Chair Philip N. Jefferson"
   }
  ],
  "reactions": {

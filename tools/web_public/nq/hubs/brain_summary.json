@@ -1,25 +1,25 @@
 {
  "v": 1,
- "asof": "2026-12-30T21:23:22-05:00",
- "total": 1586,
+ "asof": "2026-12-31T21:11:27-05:00",
+ "total": 1587,
  "areas": [
   {
    "id": "markets",
    "label": "Markets",
    "n": 36,
-   "new7": 11
+   "new7": 10
   },
   {
    "id": "trading",
    "label": "Trading",
-   "n": 1027,
+   "n": 1028,
    "new7": 7
   },
   {
    "id": "research",
    "label": "Research",
    "n": 448,
-   "new7": 57
+   "new7": 56
   },
   {
    "id": "business",
@@ -37,20 +37,20 @@
  "newest": [
   {
    "area": "markets",
+   "text": "Gamma is positive (+0.8 bn), 10 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 496 to 882 points.",
+   "from": "Data hub: Gamma field",
+   "day": "2026-12-31"
+  },
+  {
+   "area": "markets",
    "text": "Yield curve normal: 10-year minus 2-year is +0.23 points.",
    "from": "Scout: Yields",
-   "day": "2026-12-30"
+   "day": "2026-12-31"
   },
   {
    "area": "research",
    "text": "The finder loop logged 2 entries: 1 fixed, 2 new ideas.",
    "from": "Finder loop ledger",
-   "day": "2026-12-29"
-  },
-  {
-   "area": "markets",
-   "text": "Gamma is positive (+4.0 bn), 8 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 391 to 628 points.",
-   "from": "Data hub: Gamma field",
    "day": "2026-12-29"
   },
   {
@@ -111,16 +111,16 @@
  "lessons": [
   {
    "text": "It never worked: less than +0.5R in our favour before the stop. 196 of the 2026 losing trades had this reason.",
-   "day": "2026-12-30"
+   "day": "2026-12-31"
   },
   {
    "text": "It worked (+0.5R or more), then turned and lost. 85 of the 2026 losing trades had this reason.",
-   "day": "2026-12-30"
+   "day": "2026-12-31"
   },
   {
    "text": "Late: the day had already moved 1 daily ATR or more before the entry. 81 of the 2026 losing trades had this reason.",
-   "day": "2026-12-30"
+   "day": "2026-12-31"
   }
  ],
- "headline": "Olympus' brain: 1,586 linked notes, 75 new this week. Latest: Yield curve normal: 10-year minus 2-year is +0.23 points."
+ "headline": "Olympus' brain: 1,587 linked notes, 73 new this week. Latest: Gamma is positive (+0.8 bn), 10 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 496 to 882 points."
 }
