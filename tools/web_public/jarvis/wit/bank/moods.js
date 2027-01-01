@@ -160,6 +160,14 @@ export const MOODS = {
     mix(["Butterflies are just staff who arrived early.", "Perfectly normal.", "It peaks right before, then drops."],
       ["Slow the first minute down on purpose.", "Say out loud what you want them to remember.", "Plan something nice for straight afterwards."]),
   ],
+  scarednow: [
+    'Of something that is here, or of something that might come? The first needs a plan, the second needs a light on.',
+    'You do not have to argue with it. What is the thing, in plain words?',
+    'Feet on the floor, one long breath out, and another. Then tell me what it is about.',
+    'I am here. Say the worst version out loud, it is usually smaller outside your head.',
+    'You are allowed to be. Who would you want next to you right now? Ring that person.',
+    'Being scared means it matters to you. What part of it could somebody help with today?',
+  ],
   scared: [
     "Ask what failing would actually look like on a Tuesday: what you would lose, and how you'd get it back. It is almost always survivable, and that takes its teeth out.",
     m("James Dyson built 5,126 vacuum cleaners that did not work. Number 5,127 did. Most of success is a stack of things that went wrong in the right direction.", "The point isn't suffering. It is that he changed one thing each time. A failure you learn one thing from is a step; the same failure twice is just a hobby."),
@@ -1099,6 +1107,14 @@ export const SHOULD = {
     "Ask what you'd want back. If it's 'I miss you too', that isn't a message, it's a trap with your name on it. Leave it.",
     "Not today. Give it thirty days of quiet. If it still seems wise then, it might even be wise.",
   ],
+  answerthem: [
+    'Only if you want the conversation, and not just the message.',
+    'Yes, once and politely. You owe an answer, not an evening.',
+    'If you would be fine with any reply you get back, yes. If you need one particular reply, wait until tomorrow.',
+    'Not in the first five minutes. Read it again after a glass of water, then write two sentences, no more.',
+    'What do you want to have happened a week from now? Answer if it leads there, leave it if it does not.',
+    'Silence is an answer too, and sometimes the most honest one. But only if you can put the phone down afterwards.',
+  ],
   text: [
     w(WAKE, "Yes. Something short, and about something real. 'Saw this and thought of you' has started more good things than any clever line."),
     w(WAKE, "Yes, send it. The worst outcome is a quiet phone, and you've already got one of those."),
@@ -1152,6 +1168,14 @@ export const SHOULD = {
     "If you're fine and only dreading it, go in, and book a proper day off this week. Same rest, no acting required.",
     "Would you tell a friend in your state to go? There's your answer. And if it's your head that needs the day, that counts.",
     "No, if it's one dreaded meeting. That'll still be there tomorrow, and it'll have had time to grow. Go, get it over with, leave on time.",
+  ],
+  buycar: [
+    'Not in the week you want it. Drive it, sleep on it twice, then look at the monthly cost with insurance, fuel and parking in it. If you still smile, yes.',
+    'Only if the old one costs more to keep than the new one costs to own. Do that sum before the test drive, the smell of a new car is a salesman.',
+    'Used, about three years old. Somebody else already paid for the steep part.',
+    'Get the insurance quote before the test drive. It is the cheapest cold shower there is.',
+    'If everything about it stays near a tenth of what you earn, go ahead. Much above that and the car drives you.',
+    'A car is the nicest way ever invented to lose money slowly. Buy the one you need, and rent the one you want for a weekend.',
   ],
   buyit: [
     "Not today. Write it down with the date, wait twenty-four hours. If you still want it tomorrow, you can have the conversation again with a clear head.",
