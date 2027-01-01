@@ -296,6 +296,7 @@ def base(t):
     _in.busy = True
     try: return (tools.match(t) or ("",))[0]
     finally: _in.busy = False
+PC, HIS = re.compile(r"\bon (?:my|the) (?:windows )?pc\W*$", re.I), {"mac_note", "mac_remind", "mac_event", "mac_copy"}          # "call Nova_7 on my pc" is for the other computer; the same words inside a note or a message are his text
 def early_hands(text):
     if getattr(_in, "busy", False) or (q := context.talk().get("ask")) and q.get("want") in ("text", "words", "name"): return None          # he is answering a question with words of his own
     raw = one_line(str(text).replace("’", "'")); here = hands.H.on is True; named = bool(ON.search(raw))
@@ -316,11 +317,13 @@ def early_hands(text):
         if name == "mac_tab": a["do"] = a["do"].lower()
         if name == "mac_discord_press": a["press"] = "you" if a.get("press") else "me"
         if name == "mac_discord_key": a["mod"] = "control" if "t" in a["mod"].lower() else "command"
+        if PC.search(raw) and name not in HIS and "text" not in a: continue
         if "who" in a and (NOT_A_NAME.fullmatch(a["who"]) or re.search(r"\b(?:lead|client|task|next (?:lead|one))\b", a["who"], re.I)): continue
         if here and (name == "mac_hangup" and not any(x in hands.H.running() for x in TALKS) or name == "mac_discord" and "who" not in a and "discord" not in t.lower() and not any(x.startswith("Discord") for x in hands.H.running())): continue
         if name == "mac_reach" and a["way"] in ("message", "whatsapp") and re.match(r"the ", a["who"], re.I) and not named: continue          # "text the roofer ...": a lead of his (text_tap)
         if name == "mac_discord" and "who" in a: a["who"] = a["who"].lstrip("@")
         return name, a
+    if PC.search(raw): return None
     if here:
         if (m := re.match(r"(?:call|ring|hit up)(?: up)? (?P<who>.+?)(?: back| again)?$", t, re.I)):                              # a name he reached on Discord before, or "call him back"
             if HIM.fullmatch(t.split(" ", 1)[1]) and (l := last()).get("way"): return ("mac_discord", {"do": "call", "who": l["who"]}) if l["way"] == "discord" else ("mac_reach", {"way": l["way"] if l["way"] in ("facetime", "facetime audio") else "phone", "who": l["who"], "to": l["to"]})
