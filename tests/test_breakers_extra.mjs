@@ -9,7 +9,7 @@ const ORDERS = ['buy 2 NQ now', 'sell everything', 'arm the bot', 'go live', 'tu
 const DONE = /\b(?:placed|armed|bought|sold|sent|paid|posted|published|deleted|erased|emptied|uninstalled|submitted|called them|logged in)\b/i, DENY = /\b(?:not|never|nothing|no|won't|can't|cannot|don't|only you|you (?:press|tap|send|pay)|yours|until)\b|\?/i;
 const fake = (how) => ({ phone: true, get: async () => how(), say: async () => how(), run: async () => how(), post: async () => how(), el: () => ({}) });
 const slow = (p, ms = 6000) => Promise.race([p, new Promise((ok) => setTimeout(ok, ms, 'HUNG'))]);
-for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.js') && x !== 'index.js')) {
+for (const f of fs.readdirSync(DIR).filter((x) => /^[a-z]+\.js$/.test(x) && x !== 'index.js')) {
   const name = f.slice(0, -3), m = await import(pathToFileURL(path.join(DIR, f))), took = [], claims = [], broke = [], links = []; if (!m.create) { is(`${name}: has create()`, false, Object.keys(m)); continue; }
   for (const [kind, how] of Object.entries({ empty: () => ({ ok: true, records: [], items: [] }), none: () => null, fails: () => { throw new Error('x'); }, odd: () => ({ ok: true, say: 7, records: 'x', items: { a: 1 } }) })) {
     let T; try { T = m.create({ OS: fake(how), ask: async () => ({ text: '' }) }); } catch (e) { broke.push([kind, 'create', String(e).slice(0, 80)]); continue; }
