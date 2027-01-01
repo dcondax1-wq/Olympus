@@ -129,8 +129,9 @@ const ready = createMind(env).then(async (m) => {
   mind = m; await Promise.race([oct, wait(1500)]); panels = feedPanels(m, say, () => hands); line(); labels(); return m;
 });
 ready.catch(() => say('My records did not load. Close me and open me again.'));
-/* env.hands is the mind's way to them; to createHands the same name would mean a list of jobs, so it does not get it */
-const { hands: _ask, ...own } = env, handsIn = createHands ? createHands(own).then((h) => { hands = h; if (!h) return; R.dataset.hands = h.state; if (panels) panels.refresh(); if (h.onSummon) h.onSummon((x) => { voice.hush(); W.focus(); if (x && x.text) ask(x.text); else if (voice.caps.talk === 'keyboard') field.focus(); else if (voice.state !== 'listening') voice.tap(); }); }).catch(() => { /* no hands here */ }) : Promise.resolve();
+/* only in the build for his computer (tools/jarvis_deep.py --computer): the one for phone and browser has the web search instead and never offers an install.
+ * env.hands is the mind's way to them; to createHands the same name would mean a list of jobs, so it does not get it */
+const { hands: _ask, ...own } = env, handsIn = createHands && CFG.computer ? createHands(own).then((h) => { hands = h; if (!h) return; R.dataset.hands = h.state; if (panels) panels.refresh(); if (h.onSummon) h.onSummon((x) => { voice.hush(); W.focus(); if (x && x.text) ask(x.text); else if (voice.caps.talk === 'keyboard') field.focus(); else if (voice.state !== 'listening') voice.tap(); }); }).catch(() => { /* no hands here */ }) : Promise.resolve();
 
 /* typed words and an open answer survive a new version of the page and a window made smaller */
 const hot = W.claude && W.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ q: field.value, last: room.place === 'answer' && !BUSY() ? last : null }));
