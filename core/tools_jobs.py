@@ -23,12 +23,13 @@ RUNS = re.compile(r"what(?:['’]?s| is) (?:still )?running(?: (?:right )?now)?|
 NEWS = re.compile(rf"(?:so,? )?(?:what(?:['’]?d| did| have|['’]?ve)? (?:you|u) (?:do|did|done|get done|got done|finish(?:ed)?|find(?: out)?|found|make|made|work on|worked on)|what (?:got|was|is|did you get) (?:done|finished|ready)|what happened|what(?:['’]?s| is) (?:done|finished|ready|new)|any(?:thing)? (?:news|done|new|ready|finished)) {GONE}|(?:is|are) (?:any|all|my|the) (?:of )?(?:my |the )?jobs? (?:done|ready|finished)(?: yet)?", re.I)
 DONE = re.compile(r"(?:is|are) (?:it|that|you|the (?:page|result|report|research|job)|my (?:page|result|report|research|job)|(?:the|my|that) (?P<x>.+?) (?:page|report|research|job|comparison|list|one))(?: all)? (?:done|ready|finished|through)(?: (?:yet|now|already))?|(?:did|have) you (?:finish(?:ed)?|done|get)(?: (?:it|that|the (?:page|report|research|job)|(?:the|my) (?P<x2>.+?) (?:page|report|research|job|one)))?(?: (?:yet|already|done))?|how (?:far|long)(?: are you| is it)?(?: (?:along|now|yet|still))?|how(?:['’]?s| is) (?:it|that|the (?P<x3>.+?)(?: job| research| page)?) (?:going|coming(?: along)?)", re.I)
 SHOW = re.compile(r"(?:show|open|read|give|bring up|pull up|let me see|see)(?: me)?(?: back)? (?:the |that |my |your )?(?:(?P<x>.+?) )?(?:results?|page|report|research|write-?up|comparison|findings|job)(?: (?:on|about|for|from) (?P<y>.+))?|what (?:did|have) you (?:find|found|learn|learned|figure|figured)(?: out)?(?: (?:on|about|for) (?P<z>.+))?", re.I)
-NEAR = re.compile(r"(?:show|open|read|see)(?: me| it| that| this| them)*(?: to me| out loud| again)?|(?:the )?(?:result|page|answer)|let(?:['’]?s| me) (?:see|hear)(?: it)?|what did it say|what(?:['’]?s| is) (?:the answer|in it)", re.I)
+NEAR = re.compile(r"(?:show|open|read|see)(?: me| it| that| this| them)*(?: to me| out loud| again| once more)*|(?:the )?(?:result|page|answer)|let(?:['’]?s| me) (?:see|hear)(?: it)?|what did it say|what(?:['’]?s| is) (?:the answer|in it)", re.I)
 STOP = re.compile(r"(?:please |no,? |ok |actually,? )*(?:cancel|stop|drop|kill|forget|take back|scrap|end|turn off|call off|never ?mind)(?: about)?(?: (?P<all>all|every(?:thing)?))?(?: of)?(?: (?:the|my|that|this|those|your)(?! one$))?(?: (?P<x>.+?))??(?: (?P<w>jobs?|research|page|report|one|mission))?", re.I)
 MORE = re.compile(r"(?:please )?(?:(?:do|run|try|make|start) (?:it|that|this|(?:the |that |my )?(?P<x>.+?)(?: job| research| page| report| one)?) (?:again|once more|over)|redo (?:it|that|(?:the |my )?(?P<x2>.+?)(?: job| research| page| report)?)|try again)", re.I)
 IT = re.compile(r"(?:it|that|this|that one|this one|the last one|them|one)?", re.I)
 
 
+ORDER = re.compile(r"first|second|third|fourth|last", re.I)
 def pick(words, L, near):
     """the job he means -> [jobs]"""
     w = (words or "").strip()
@@ -43,11 +44,12 @@ def follow(text, near):
     t = tools.POLITE.sub("", J.flat(text, 400)).strip(" .?!"); t = re.sub(r"(?:,? (?:please|pls|sir|jarvis|bro|man))+$", "", t, flags=re.I)
     if not t: return None
     if LIST.fullmatch(t): return "list", ""
-    if NEWS.fullmatch(t): return "news", ""
     A = J.all_()
+    if NEWS.fullmatch(t) and A and (near or re.search(r"\b(?:you|u|jobs?)\b", t, re.I) or any(j["state"] in ("done", "failed") and not j.get("seen") for j in A)): return "news", ""          # "what happened overnight" is about the market, unless a page waits for him
     if not A: return None
     if RUNS.fullmatch(t): return ("list", "") if any(j["state"] in J.OPEN for j in A) else None
-    if (m := DONE.fullmatch(t)) and (near or re.search(r"\b(?:page|report|research|job|result)\b", t, re.I) or (m["x"] or m["x2"] or m["x3"]) and J.find(m["x"] or m["x2"] or m["x3"], A)): return "state", m["x"] or m["x2"] or m["x3"] or ""
+    if (m := DONE.fullmatch(t)) and (near or re.search(r"\b(?:page|report|research|job|result)\b", t, re.I) or m["x"] or m["x2"] or m["x3"]) and (not (x := m["x"] or m["x2"] or m["x3"]) or IT.fullmatch(x) or J.find(x, A)): return "state", m["x"] or m["x2"] or m["x3"] or ""
+    if near and re.fullmatch(r"(?:is )?any(?:thing|thin| of (?:it|them)) (?:is )?(?:ready|done|finished|new)(?: yet)?", t, re.I): return "news", ""
     if near and NEAR.fullmatch(t): return "show", ""
     if m := SHOW.fullmatch(t):
         x = m["x"] or m["y"] or m["z"] or ""; ok = J.find(x, A) if x else near or re.search(r"\b(?:results?|research|findings)\b|what (?:did|have) you find", t, re.I) and any(j["state"] == "done" for j in A)
@@ -58,6 +60,8 @@ def follow(text, near):
     if (m := STOP.fullmatch(t)) and not (m["x"] and brain.trade(m["x"])):
         x = m["x"] or ""; O_ = [j for j in A if j["state"] in (*J.OPEN, "every", "set")]
         if m["all"] and (m["w"] or "").startswith("job"): return "cancel", "*"
+        if not m["w"] and not x and re.search(r"\b(?:stop|end|drop|kill)$", t, re.I): return None          # a bare "stop" stops his voice, never the work
+        if x and not IT.fullmatch(x) and not (ORDER.fullmatch(x) or J.find(x, O_)): return None          # a job he gave Claude has its own list
         if m["all"]: return None                                         # "stop everything" is the big stop, not mine
         if O_ and (near and (not x or IT.fullmatch(x)) or m["w"] and m["w"].lower().startswith("job") or x and not IT.fullmatch(x) and J.find(x, O_) and (near or m["w"])): return "cancel", x
     return None
@@ -98,6 +102,7 @@ def job_hear(ctx, text, uid="", can=None, near=False):
     if not d["do"]:
         if d["where"] == "here": return reply("I have no way to do that one alone.", more="I can research, compare, and make a page of your week, your money or your clients. For building something, say \"have Claude\" and what it is.", bad="unknown")
         d["do"] = "tool"; d["what"] = ""; return reply(f"I have no tool on {J.DEVICE[d['where']]} for that one.", more="There I can tidy Downloads (you see the plan first), look for files and say how the machine is.", bad="unknown")
+    if d["do"] in ("look", "leads") and J.phone() and d["where"] == "here" and not d["when"] and can.get("vault") and not can.get("key") and not can.get("mac"): return {"say": "", "mine": False}          # nobody here can look it up, but Claude reads his box tonight (jarvis/jobs.js)
     if d["do"] == "look":
         x = outside(d["what"])
         if not x: return reply("That one has something of yours in it, so I ask nobody outside.", more="Say it again without the name or the private part, and I look it up.", bad="private")
@@ -108,7 +113,9 @@ def job_hear(ctx, text, uid="", can=None, near=False):
     if j["state"] in ("every", "set"):
         s = J.slim(j); n = store.nice(dt.datetime.fromtimestamp(s["next"]), "%A, %B %d, %I:%M %p") if s["next"] else ""; w = f"{J.cap(s['every'])}: {j['title']}." if j["state"] == "every" else f"{j['title']}: {n}."
         return reply(w, j, (f"The next one is {n}. " if j["state"] == "every" else "") + ("On this phone it runs when you open me after that time, once." if J.phone() else "If this computer sleeps then, it runs once when it wakes."))
-    a, b = wait_words(j, can); return reply(a, j, b)
+    a, b = wait_words(j, can)
+    if j["state"] == "waiting" and "It needs your free" in a: j = J.save(j, why="It needs your free Google key, or your Mac.")
+    return reply(a, j, b)
 
 
 # ------------------------------------------------------------------ what is there
@@ -125,16 +132,17 @@ def news(words="", near=False):
     J.settle(); A = J.all_("done", "failed"); N = [j for j in A if not j.get("seen") and (j.get("result") or j["state"] == "failed")]; D = [j for j in N if j["state"] == "done"]; F = [j for j in N if j["state"] == "failed"]; O_ = J.all_(*J.OPEN)
     if D: store.meta("job_last", D[0]["id"])
     for j in N: J.save(j, seen=True)
-    if not N: return reply("Nothing new since you last looked." if A or O_ else "You left me nothing to do.", more=" ".join(line(j) for j in O_[:3]) or TRY)
+    if not N and O_: return reply(f"Nothing finished yet: {n_(len([j for j in O_ if j['state'] == 'running']) or len(O_), 'job')} {'running' if any(j['state'] == 'running' for j in O_) else 'waiting'}.", more=" ".join(line(j) for j in O_[:3]))
+    if not N: return reply("Nothing new since you last looked." if A else "You left me nothing to do.", more="" if A else TRY)
     say = f"{D[0]['title']} is ready." if len(D) == 1 and not F else f"{n_(len(D), 'page')} ready." if D else f"{F[0]['title']}: that did not work."
-    return reply(say, more="\n".join([f"{j['title']}: {j['result']['say']}" for j in D[:6]] + [f"Not done: {j['title']}. {j['why']}" for j in F[:4]]), page=D[0]["id"] if D else "", jobs=[J.slim(j) for j in N[:12]])
+    return reply(say, more="\n".join([j["result"]["say"] if len(D) == 1 else f"{j['title']}: {j['result']['say']}" for j in D[:6]] + [f"Not done: {j['title']}. {j['why']}" for j in F[:4]]), page=D[0]["id"] if D else "", jobs=[J.slim(j) for j in N[:12]])
 def state(words="", near=False):
     J.settle(); L = pick(words, J.all_(), near)
     if not L: return reply("I have no job like that.", more=TRY)
     j = L[0]; s = J.slim(j); store.meta("job_last", j["id"])
     if j["state"] == "done" and j.get("result"): return reply(f"Yes, {j['title']} is ready.", j, more=j["result"]["say"], page=j["id"])
     if j["state"] in ("every", "set"): return reply(line(j), j)
-    return reply(f"Not yet: {s['done']} of {s['all']} parts." if j["state"] == "running" and s["all"] else "Not yet, it is running." if j["state"] == "running" else f"No. {j['why']}" if j["state"] in ("failed", "cancelled") else f"Not yet. {j['why'] or 'It starts in a moment.'}", j)
+    return reply(f"Not yet: {s['done']} of {s['all']} parts." if j["state"] == "running" and s["all"] else "Not yet, it is running." if j["state"] == "running" else f"It did not work. {j['why']}" if j["state"] == "failed" else "It is stopped: you took it back." if j["state"] == "cancelled" else f"Not yet. {j['why'] or 'It starts in a moment.'}", j)
 def show(words="", near=False):
     J.settle(); A = [j for j in J.all_("done") if j.get("result")]; L = pick(words, A, near)
     if not L: O_ = pick(words, J.all_(*J.OPEN), near); return state(words, near) if O_ else reply("No page is ready yet.", more=TRY)

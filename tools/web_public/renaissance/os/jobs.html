@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="robots" content="noindex"><meta name="referrer" content="same-origin">
+<script src="../theme.js?v=29"></script>
+<title>Jobs</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="os.css?v=1">
+<style>
+body { font-size: 17px; } .back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -14px 0 6px -6px; padding-right: 14px; color: var(--ink2); font-weight: 500; text-decoration: none; } .back svg, .go { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#job { max-width: 720px; } #job h2 { font-size: 17px; font-weight: 600; color: var(--ink2); margin: 36px 0 6px; } .lead { font-size: 21px; line-height: 1.4; font-weight: 500; margin: 14px 0 0; text-wrap: pretty; } .meta { color: var(--ink3); margin: 8px 0 0; }
+#job p { margin: 0 0 12px; overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty; } #job ol, #job ul { margin: 0; } #job ol li { display: grid; grid-template-columns: 34px 1fr; padding: 11px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } #job ol li:first-child { border-top: 0; } #job ol li b { color: var(--jarvis); font-weight: 600; }
+.item { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 14px; min-height: 60px; padding: 11px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; overflow-wrap: anywhere; } h2 + .item { border-top: 0; } .item b { font-weight: 500; } .item small { grid-column: 1; font-size: 17px; color: var(--ink3); } .item .go { grid-column: 2; grid-row: 1 / span 2; color: var(--ink3); } .item .bar { grid-column: 1 / -1; } .bar i { background: var(--jarvis); } .new { color: var(--jarvis); }
+.src a { display: flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration-color: var(--jarvis); text-underline-offset: 4px; overflow-wrap: anywhere; }
+</style>
+</head>
+<!-- What he handed over: waiting, running, done; ?j=<id> is one job as one page. It only reads the copy JARVIS keeps on this device (jarvis/extra/jobs.js): nothing starts, stops or changes here -->
+<body class="room j">
+<main class="one"><a class="back" id="back" href="../home.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg><span>Home</span></a><h1 id="name">Jobs</h1><div id="job"></div></main>
+<script type="module" src="jobs-page.js?v=1"></script>
+</body>
+</html>

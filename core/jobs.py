@@ -9,9 +9,9 @@ import datetime as dt, re, secrets, time
 from . import brain, missions, store, tools
 from .tools import Refused
 
-OPEN, LEASE, TRIES, KEEP = ("waiting", "running"), 100, 3, 7 * 86400
+OPEN, LEASE, TRIES, CUTS = ("waiting", "running"), 100, 3, 8
 I = r"i(?:['’ ]?m| am)?"
-AWAY = re.compile(rf"\b(?:(?:while|when|as|during the time) (?:{I} )?(?:gone|away|asleep|sleep(?:ing)?|out(?: of (?:the house|town))?|at (?:work|the gym|school|dinner|church)|offline|busy|driving|in bed|not here|on the road)|over ?night|during the night|(?:before|by the time|until|till?) (?:i (?:wake(?: up)?|get (?:up|back|home)|come (?:back|home))|{I} back)|when (?:i (?:get|come) (?:back|home|up)|{I} back)|(?:by|for) (?:the |tomorrow )?morning|in the background)\b", re.I)
+AWAY = re.compile(rf"\b(?:(?:while|when|as|during the time) (?:{I} )?(?:gone|away|asleep|sleep(?:ing)?|out(?: of (?:the house|town))?|at (?:work|the gym|school|dinner|church)|offline|busy|driving|in bed|not here|on the road)|(?<!\bthe )(?<!\ban )over ?night(?! (?:high|low|move|gap|range|session|futures|shift|trip|bag|stay|flight|bus|train|guest|rate|shipping|delivery|oats|nq|es|mnq|hours|market|news|success|sensation))|during the night|(?:before|by the time|until|till?) (?:i (?:wake(?: up)?|get (?:up|back|home)|come (?:back|home))|{I} back)|when (?:i (?:get|come) (?:back|home|up)|{I} back)|(?:by|for) (?:the |tomorrow )?morning|in the background)\b", re.I)
 BACK = re.compile(rf"^(?:when|once|by the time) (?:{I}|i get|i come) (?:back|up|home|awake),? ", re.I)
 NIGHT = re.compile(r"\b(?:tonight|by tomorrow|for tomorrow)\b", re.I)
 ON = re.compile(r"\b(?:when(?:ever)?|once|as soon as|next time|if) (?:my |the )?(?P<d>mac ?book|mac|computer|windows(?: pc)?|pc|laptop|desktop)(?:['’]?s| is| comes| wakes| gets| goes)?(?: back)?(?: on(?:line)?| up| awake| there| running)(?: again)?\b", re.I)
@@ -110,7 +110,7 @@ def parse(text, now=None):
     if (away or where != "here") and (m := AT.search(t)): where = "pc" if re.search("pc|windows", m["d"], re.I) else "mac"; t = join(t, m)
     if x := times(t): when, t = x
     elif x := once(t, now): when, t = {"once": x[0]}, x[1]
-    said_job = bool(re.match(r"(?:hey |ok |jarvis,? |please )*(?:here(?:['’]?s| is) )?(?:a |another |one more |new )?(?:job|mission)(?: for (?:you|u|tonight|later))?\s*[:,-]|.{0,12}\b(?:do|handle) this\b", raw, re.I))
+    said_job = bool(re.match(r"(?:hey |ok |jarvis,? |please )*(?:here(?:['’]?s| is) )?(?:a |another |one more |new )?(?:job|mission)(?: for (?:you|u|tonight|later))?\s*[:,-]|(?:(?:can|could|would|will) (?:you|u) |just |go )*(?:do|handle) this(?: (?:one|job|for me))?(?=\s*(?:[:,-]|while|when|as|over ?night|tonight|before|by|until|in the background|$))", raw, re.I))
     if not (away or back or when or where != "here" or said_job):
         if not (m := NIGHT.search(t)) or not re.match(r"(?:research|look into|find out|compare|work on|put together|figure out|dig into|investigate)\b", t, re.I): return None
         t = join(t, m); away = True
@@ -125,7 +125,7 @@ def parse(text, now=None):
     if d and d["do"] == "tool" and where == "here" and (when or not away and not said_job): return None          # "every morning give me the morning report": the schedule does that already (routine_every)
     if d and d["do"] == "look" and where != "here" and FILES.search(t): d = None          # his files: a tool of that machine or nothing, never a question to the world
     if d and d["do"] == "look" and not (LOOK.match(t) or WANT.match(t) or PAPER.match(t) or said_job or back): return None
-    if not d: return None if when or back or where == "here" and not said_job and not away else {"words": t, "do": "", "where": where, "when": when}
+    if not d: return None if when or back or where == "here" and not said_job else {"words": t, "do": "", "where": where, "when": when}
     if d["do"] == "look" and when and "once" in when and not LOOK.match(t): return None
     return {"words": t, "where": where, "when": when, **d}
 def LEAD_(t):
@@ -151,7 +151,7 @@ def what(t, paper=False):
 def title(d):
     if d["do"] == "own": return NAMES[d["what"]]
     if d["do"] == "tool": return cap(d["words"])[:80]
-    x = re.sub(r"^(?:the |a |an |some )", "", d.get("what") or d["words"], flags=re.I); return cap(x if len(x) < 80 else x[:79].rsplit(" ", 1)[0] + "…")
+    x = re.sub(r"^(?:find (?:me )?)?(?:the |a |an |some )?", "", d.get("what") or d["words"], flags=re.I); return cap(x if len(x) < 80 else x[:79].rsplit(" ", 1)[0] + "…")
 def questions(x):
     """a topic -> the two or three questions whose answers make the page"""
     x = x.strip(" .?"); y = dt.date.today().year; L = LIKE.match(x)
@@ -238,13 +238,13 @@ def claim(who, can=(), now=None):
     with store.db():
         for j in sorted((j for j in all_(*OPEN) if j["where"] == "here" and j["do"] in ("look", "leads") and not j.get("mission")), key=lambda j: j["made"]):
             if j["do"] not in can or (j.get("next") or 0) > now: continue
-            if j.get("lease") and j["lease"]["until"] > now: continue
+            if j.get("lease") and j["lease"]["until"] > now and j["lease"]["who"] != who: continue          # the same page asks again: it was closed in the middle, so it goes on at once
             if j["do"] == "leads":
-                if (j.get("tries") or 0) >= TRIES: fail(j, "I started it three times and it never finished."); continue
+                if (j.get("tries") or 0) >= CUTS: fail(j, "I started it again and again and it never finished."); continue
                 return save(j, state="running", why="", tries=(j.get("tries") or 0) + 1, lease={"who": who, "until": now + LEASE, "piece": "leads"}), {"id": "leads", "h": j["title"], "q": j["what"]}
             P = j["pieces"]
             for p in P:
-                if p["state"] == "running": p["state"] = "todo" if p["tries"] < TRIES else "failed"; p["why"] = "It was cut off three times." if p["state"] == "failed" else ""
+                if p["state"] == "running": n = p.get("cuts", 0) + 1; p.update(cuts=n, tries=p["tries"] - 1, state="todo" if n < CUTS else "failed", why="" if n < CUTS else "It was cut off too often.")          # closing the page is no failed try
             p = next((p for p in P if p["state"] == "todo"), None)
             if not p: compile_(save(j, pieces=P)); continue
             p.update(state="running", tries=p["tries"] + 1); return save(j, pieces=P, state="running", why="", lease={"who": who, "until": now + LEASE, "piece": p["id"]}), p

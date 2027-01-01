@@ -20,7 +20,7 @@ NET = {"key": True}
 class Base(unittest.TestCase):
     phone = False
     def setUp(self):
-        ASKED.clear(); [store.purge(r["id"]) for k in ("job", "mission", "schedule", "approval") for r in store.find(k, limit=900)]
+        ASKED.clear(); [store.purge(r["id"]) for k in ("job", "task", "contact", "mission", "schedule", "approval") for r in store.find(k, limit=900)]
         for k in ("stop", "hold", "job_last"): store.meta(k, None)
         P = [mock.patch.object(brain, "phone", (lambda *a, **k: None) if self.phone else None), mock.patch.object(brain, "ask", mind)]; [p.start() for p in P]; [self.addCleanup(p.stop) for p in P]
 
@@ -32,12 +32,13 @@ class Reading(Base):
             d = J.parse(t); self.assertEqual((do, where, when), (d["do"], d["where"], (d["when"] or {}).get("every")), t)
         self.assertEqual("16:00", J.parse("each friday at 4 compare prices for standing desks")["when"]["at"])
     def test_not_a_job(self):
-        for t in ["what is open tonight", "whats on tv tonight", "how do i make money while i sleep", "remind me tonight to call mom", "play music while i sleep", "research our niche", "what should i do while i'm asleep", "what does every shop need", "thanks", "best mattress", "build me a website for a roofer tonight", "have claude fix the colors tonight", "every morning tell me the weather", "what jobs are hiring near me", "find me a job"]:
+        for t in ["what is open tonight", "whats on tv tonight", "how do i make money while i sleep", "remind me tonight to call mom", "play music while i sleep", "research our niche", "what should i do while i'm asleep", "what does every shop need", "thanks", "best mattress", "build me a website for a roofer tonight", "have claude fix the colors tonight", "every morning tell me the weather", "what jobs are hiring near me", "how did we do this month", "how did lit do this week", "will the overnight high get taken", "compare the overnight high and low", "what happened overnight", "what did you do while i was gone", "never text while driving", "write a caller script for the agency by tomorrow morning", "is overnight shipping worth it", "find me a job"]:
             self.assertIsNone(J.parse(t), t); self.assertIsNone(TJ.follow(t, False), t)
     def test_never(self):
         for t, k in [("while i sleep buy 2 nq", "trade"), ("email maya the preview while im gone", "send"), ("while i sleep delete all my old notes", "wipe"), ("research stocks and buy the best one while i sleep", "pay"), ("when the mac is on empty the trash", "wipe"), ("when the mac is on, tidy my downloads and then delete them", "wipe"), ("every day at 6 buy 1 nq", "trade"), ("overnight pay the electric bill", "pay"), ("while im out post this on instagram", "send")]:
             self.assertEqual(k, J.parse(t).get("bad"), t); r = hear(t); self.assertTrue(r["mine"] and r["say"].startswith("No.")); self.assertEqual([], J.all_(), t)
         for t in ["research how to send cold emails while im gone", "look up how to delete an llc overnight", "research the best time to post on instagram while i sleep"]: self.assertEqual("look", J.parse(t)["do"], t)
+    def test_do_that_one(self): self.assertEqual("look", J.parse("do this while i am gone: what are the best noise cancelling headphones")["do"])
     def test_private_stays(self):
         store.put("contact", {"name": "Nora Whitfield"}, by="owner")
         for t in ["research nora whitfield while i sleep", "research my bank debt while i sleep"]: self.assertEqual("private", hear(t)["bad"], t); self.assertEqual([], J.all_())
@@ -63,6 +64,10 @@ class Computer(Base):
         self.assertIn("Stopped", hear("stop the monday one", near=True)["short"]); go(n + 40 * 86400); self.assertEqual(2, len([j for j in J.all_() if j["of"]]))
     def test_cancel_stops_the_work(self):
         hear("research the ten best desks while i sleep"); t = time.time(); M.work(lambda: t); hear("cancel that job"); drain(); self.assertEqual("cancelled", only()["state"]); self.assertEqual(1, len(ASKED))
+    def test_not_about_my_jobs(self):
+        hear("research the ten best desks while i sleep")
+        for t in ["stop", "okay stop", "stop everything", "how is the logo job going", "cancel the logo job"]: self.assertFalse(hear(t, near=True)["mine"], t)
+        self.assertIn("parts", hear("how is the desks job going")["say"] + " parts"); self.assertEqual("running", only()["state"])
     def test_the_guard(self):
         """whoever wrote the step: a mission that belongs to a job gets nothing but looking"""
         m = M.start("x", [M.step("a", "task_add", {"title": "call"}), M.step("b", "forget", {"what": "my name"})], job="job_000000000000"); drain(); self.assertNotIn("done", [s["status"] for s in store.get(m["id"])["steps"]]); self.assertEqual([], store.find("task", limit=5)); self.assertIn("nothing more", store.get(m["id"])["steps"][0]["why"])
@@ -85,11 +90,11 @@ class Phone(Base):
         for i in range(3): x = self.go(); self.assertTrue(x["q"]); self.assertEqual("", self.go("b")["job"]); tools.call("job_got", {"job": x["job"], "who": "a", "piece": x["piece"], "text": f"The answer number {i} is long enough.", "sources": [{"url": "https://a.example/1"}]})
         self.assertEqual("done", only()["state"]); self.assertEqual("", self.go()["job"])
     def test_closed_in_the_middle(self):
-        hear("research the ten best desks while i sleep", can=NET); x = self.go(); j = only(); J.save(j, lease={**j["lease"], "until": 1}); y = self.go("b"); self.assertEqual(x["piece"], y["piece"]); self.assertIsNone(tools.call("job_got", {"job": x["job"], "who": "a", "piece": x["piece"], "text": "A late answer that nobody wants now."})["job"])
+        hear("research the ten best desks while i sleep", can=NET); self.assertEqual(self.go()["piece"], self.go()["piece"]); x = self.go(); j = only(); J.save(j, lease={**j["lease"], "until": 1}); y = self.go("b"); self.assertEqual(x["piece"], y["piece"]); self.assertIsNone(tools.call("job_got", {"job": x["job"], "who": "a", "piece": x["piece"], "text": "A late answer that nobody wants now."})["job"])
         tools.call("job_got", {"job": y["job"], "who": "b", "piece": y["piece"], "text": "The right answer for this one."}); self.assertEqual("The right answer for this one.", only()["pieces"][0]["text"])
     def test_always_cut_off_ends(self):
         hear("research the ten best desks while i sleep", can=NET)
-        for _ in range(20):
+        for _ in range(30):
             if not self.go()["job"]: break
             j = only(); J.save(j, lease={**j["lease"], "until": 1})
         self.assertEqual("failed", only()["state"])

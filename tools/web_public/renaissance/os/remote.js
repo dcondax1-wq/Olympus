@@ -6,6 +6,7 @@
 //                                               or it did not answer in 20 seconds (it sleeps, or there is no internet)
 //   sync(phoneOS)       -> Promise<{ took, gave } | null>      tasks, notes, contacts ... the same on both (core/sync.py)
 //   send(text, { keep })-> item      a sentence for the Mac: waits in line without a signal, dropped after 10 minutes. "... when the Mac is on" (or keep: true) waits up to 7 days
+//   hand(tool, args, text) -> item      one tool call for the Mac, waits up to 7 days (the jobs use it)
 //   pair(code)          -> Promise<{ ok, say }>       unpair()       state() -> { paired, mac, vault, items }       on(fn) -> stop        fn hears every change
 //   item = { n, text, state: 'waiting' | 'sent' | 'working' | 'done' | 'expired' | 'failed', at, end, out, live }      live = the mission as docs/os/CONTRACT.md "Live view" says
 const API = 'https://api.github.com', BRANCH = 'olympus-remote', LIFE = 600, KEEP = 7 * 86400, ROUNDS = 300000, CFG = 'jarvis.vault', ME = 'olympus.remote', LINE = 'olympus.remote.q', OPEN = ['waiting', 'sent', 'working'];
@@ -112,9 +113,10 @@ export function make({ api = API, get: fetch_ = (...a) => fetch(...a), ls = loca
   function unpair() { put(ME, null); for (const x of items) { x.state = 'expired'; x.out = { ok: false, off: true, say: 'This phone is not paired any more.' }; done(x); } items = []; tag = sha = null; told = 0; save(); }
   const WHEN = /[,.]?\s*(?:as soon as|when|once|if) (?:my |the )?(?:mac|computer|pc) (?:is|comes|wakes|goes) ?(?:back )?(?:on(?:line)?|up|awake|back)?[.!]?$/i;
   const send = (text, o = {}) => { const keep = o.keep || WHEN.test(text); return add('POST', 'say', { agent: 'jarvis', text: String(text).replace(WHEN, '').trim() }, { keep, text: String(text) }); };
+  const hand = (tool, args, text) => add('POST', 'run', { agent: 'jarvis', tool, args: args || {} }, { keep: true, text: String(text || '') });          // one tool call that waits up to 7 days for the Mac (jobs)
   const answer = (id, yes) => add('POST', 'approve', { id, yes: !!yes }, { text: yes ? 'Yes' : 'No' });          // his yes or no is a command like any other: signed, once
   if (typeof document !== 'undefined') { addEventListener('online', () => flush()); document.addEventListener('visibilitychange', () => { if (!document.hidden && live()) { flush(); look(); } }); if (live()) setTimeout(flush, 1500); }
-  return { remote, sync, send, answer, pair, flush, poll, drop, unpair, state: () => ({ paired: !!(me() || {}).key, mac: (me() || {}).mac || '', vault: !!vault(), heard: (me() || {}).heard || 0, synced: (me() || {}).synced || 0, fault, items: items.filter((x) => !x.quiet).slice().reverse() }), on: (f) => { ears.add(f); return () => ears.delete(f); } };
+  return { remote, sync, send, hand, answer, pair, flush, poll, drop, unpair, state: () => ({ paired: !!(me() || {}).key, mac: (me() || {}).mac || '', vault: !!vault(), heard: (me() || {}).heard || 0, synced: (me() || {}).synced || 0, fault, items: items.filter((x) => !x.quiet).slice().reverse() }), on: (f) => { ears.add(f); return () => ears.delete(f); } };
 }
 let one = null; const it = () => (one = one || make());
-export const remote = (ms) => it().remote(ms), sync = (here) => it().sync(here), send = (text, o) => it().send(text, o), answer = (id, yes) => it().answer(id, yes), pair = (code) => it().pair(code), unpair = () => it().unpair(), state = () => it().state(), on = (f) => it().on(f);
+export const remote = (ms) => it().remote(ms), sync = (here) => it().sync(here), send = (text, o) => it().send(text, o), hand = (tool, args, text) => it().hand(tool, args, text), answer = (id, yes) => it().answer(id, yes), pair = (code) => it().pair(code), unpair = () => it().unpair(), state = () => it().state(), on = (f) => it().on(f);
