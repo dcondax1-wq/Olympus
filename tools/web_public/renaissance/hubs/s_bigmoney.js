@@ -2,7 +2,7 @@
  * the water is every contract that group holds long, the ice under the water every contract it holds short, to one scale. Time runs away
  * from you; the cut face in front is the chosen week. So a berg that rides high is a group leaning long, one that hangs deep leans short.
  * Data: nq/hubs/bigmoney.json (CFTC; tools/hubs/bigmoney_build.py). Nothing here is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=12';
+import { boot, json, put, H, THREE } from './hubs.js?v=13';
 import { Grade } from './film.js?v=1';
 
 const DOC = document, HS = innerWidth < 900 ? 6.9 : 5.4, DEP = 26, PITCH = 3.3, K = 26;

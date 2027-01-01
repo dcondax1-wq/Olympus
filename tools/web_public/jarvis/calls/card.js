@@ -1,0 +1,33 @@
+// THE FIRST TIME WITH SOMEBODY: the page's own card under the line (class jobj, the look of renaissance/jarvis-views.css), so that he always has something to paste into and something to tap.
+//   const show = createCard({ page })      show(spec) is called before the reply goes out; the card is drawn when that reply stands on the screen, and goes with his next sentence
+//   spec = { text, apps: [{ label, icon, go }] }                                                            "Where do you call Nora?"
+//        | { text, hint, mode, steps: [...], home: { href, label }, just: { label, go }, give(words) }       "First time with Nora: give me your chat once."      give() -> '' or the one line that says why not
+// What he pastes is read here and by give(), on this device: it is no question, so it is in no log, no address and no AI. The clipboard is read only inside his tap on Paste.
+const LOOK = `.ccard{width:min(100%,520px);margin:10px auto 0;text-align:left}.ccard .bbtns{display:flex;flex-wrap:wrap;gap:9px;margin:0}.ccard .cc-in.bbtns{display:grid;grid-template-columns:minmax(0,1fr) auto}.ccard .cc-in input{min-height:50px;font-size:18px}#ans:has(>.ccard)>.few .few-m{display:none!important}.ccard .bbtns>*{flex:1 1 auto;gap:9px;text-align:center;text-decoration:none}.ccard ol{display:grid;gap:4px;margin:0;padding:0;list-style:none;counter-reset:cc}.ccard li{display:grid;grid-template-columns:22px minmax(0,1fr);counter-increment:cc;font:500 18px/1.35 var(--rx-fb,inherit);color:#F1EDFB}.ccard li::before{content:counter(cc)}.ccard .cc-no{margin:0;font:600 18px/1.35 var(--rx-fb,inherit);color:#FFF}.ccard .cc-no:empty{display:none}`;
+const ICON = { phone: 'M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z', video: 'M3.500 6.500h11v11h-11zM14.500 10.500l6-3v9l-6-3', chat: 'M4 5h16v11H11l-4.500 4v-4H4z', photo: 'M4 4h16v16H4zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM17 7h.01' };
+export function createCard({ doc = document, page = () => window.JPAGE, clip = () => navigator.clipboard.readText() } = {}) {
+  let next = null, node = null; const el = (t, c, x) => { const e = doc.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, btn = (c, x, f) => { const b = el('button', c, x); b.type = 'button'; b.addEventListener('click', f); return b; };
+  const clear = () => { if (node) node.remove(); node = null; }, icon = (k) => { const s = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = doc.createElementNS('http://www.w3.org/2000/svg', 'path'); for (const [a, v] of Object.entries({ width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(a, v); p.setAttribute('d', ICON[k] || ICON.chat); s.append(p); return s; };
+  /** his tap, said as his sentence: the answer comes the way every answer comes */
+  const say = (t) => { if (t && page() && page().show) page().show(t, null, false); };
+  function paste(s, v) {
+    const row = el('div', 'cc-in bbtns'), i = el('input'), no = el('p', 'cc-no'); i.type = 'text'; i.placeholder = s.hint; i.setAttribute('aria-label', s.hint); i.inputMode = s.mode || 'text'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'off'); i.setAttribute('autocorrect', 'off'); i.enterKeyHint = 'go'; no.setAttribute('role', 'status');
+    const use = () => { const w = i.value.trim(); if (!w) return; const r = s.give(w); if (r.line) { no.textContent = r.line; i.select(); } else { no.textContent = ''; say(r.say); } };
+    const b = btn('pri', 'Paste', async () => { if (i.value.trim()) return use(); let w = ''; try { w = String((await clip()) || '').trim(); } catch (e) { no.textContent = 'This device did not let me read it. Hold the field and tap Paste.'; i.focus(); return; } if (!w) { no.textContent = 'Nothing is copied yet.'; return; } i.value = w.slice(0, 400); name(); use(); }), name = () => { b.textContent = i.value.trim() ? 'Use it' : 'Paste'; };
+    i.addEventListener('input', () => { no.textContent = ''; name(); }); i.addEventListener('paste', () => setTimeout(() => { name(); use(); }, 0)); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); use(); } }); row.append(i, b); v.append(row, no);
+    const more = el('div', 'bbtns'); if (s.home) { const a = el('a', 'jgo', s.home.label); a.href = s.home.href; more.append(a); } if (s.just) more.append(btn('', s.just.label, () => say(s.just.go()))); (s.also || []).forEach((t) => more.append(btn('', t, () => say(t)))); if (more.children.length) v.append(more);
+    if (s.steps && s.steps.length) { const o = el('ol'); s.steps.forEach((t) => o.append(el('li', '', t))); v.append(o); }
+  }
+  function draw(s) {
+    const at = doc.getElementById('ansa'), box = doc.getElementById('ans'); if (!at || !box || box.dataset.empty === '1') return; if (!doc.getElementById('ccardLook')) { const c = el('style', '', LOOK); c.id = 'ccardLook'; doc.head.append(c); }
+    clear(); const v = el('section', 'v jobj ccard'); v.setAttribute('aria-label', s.text); if (s.apps) { const r = el('div', 'bbtns'); s.apps.forEach((a) => { const b = btn('', '', () => say(a.go())); b.append(icon(a.icon), el('span', '', a.label)); r.append(b); }); v.append(r); } else paste(s, v); at.after(v); node = v; rise(v);
+  }
+  /** on a phone the words start under the reactor: the page goes up by itself until the whole card stands above the field, as it does for a long answer; his own finger ends that */
+  function rise(v) {
+    if (innerWidth > 1020) return; let his = false; const stop = () => { his = true; }; addEventListener('touchmove', stop, { passive: true, once: true }); addEventListener('wheel', stop, { passive: true, once: true });
+    for (const ms of [60, 520, 1200]) setTimeout(() => { const d = doc.getElementById('ask'); if (his || !v.isConnected || !d || v.contains(doc.activeElement)) return; const need = v.getBoundingClientRect().bottom + 12 - d.getBoundingClientRect().top; if (need > 4) scrollTo({ top: scrollY + need, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, ms);
+  }
+  const same = (a, b) => String(a || '').slice(0, 40) === String(b || '').slice(0, 40);
+  addEventListener('jarvis:ask', clear); addEventListener('jarvis:reply', (e) => { const s = next; next = null; if (s && same(e.detail && e.detail.text, s.text)) setTimeout(draw, 0, s); else clear(); });          // after the page has put its own cards away
+  return (s) => { next = s; };
+}

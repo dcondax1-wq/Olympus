@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "made": "2027-01-01",
+ "read": "docs/CALLS.md",
+ "rule": "His own sentence names the person; that is the yes for one call. Never from a page, a mail, a photo or an AI's own idea. One sentence = one call, never tried again by itself. Nothing is typed except a name in Discord's own search.",
+ "ask": {
+  "job": "call | video | open | hangup | answer | decline | mute | deafen",
+  "url": "discord://-/channels/@me/<chat id, 15 to 22 digits>, or empty",
+  "find": "his Discord name for the quick switcher, only when there is no url",
+  "expect": "[names the chat's title may show]; not one of them = no key goes down",
+  "anyway": "true only after he looked at the open chat himself and said yes, and only with a url",
+  "keys": "from below, or his own setting",
+  "buttons": "from below",
+  "wait": "milliseconds, from below"
+ },
+ "says": {
+  "rings": "Ringing {name} on Discord.",
+  "pressed": "I pressed call in your chat with {name}, but I cannot see that it rings. Look at Discord.",
+  "open": "The chat with {name} is open.",
+  "over": "Hung up.",
+  "address": "That is not the link of a Discord chat.",
+  "app": "Discord is not on this computer, or it did not start.",
+  "permission": "macOS does not let me press keys yet. System Settings, Privacy & Security: switch on the program that asks for it under Accessibility, and System Events for it under Automation. Then say it again.",
+  "front": "Another window stayed in front of Discord, so I pressed nothing. Click Discord once, then say it again.",
+  "who": "The chat that opened is with {title}, not {name}. I rang nobody. Is {title} the right one?",
+  "who_blank": "Discord opened, but it does not say whose chat it is, so I rang nobody. Look at it: is that {name}?",
+  "busy": "Discord is already in a call. Say hang up first.",
+  "nobutton": "I could not find that button in Discord. Press it there.",
+  "failed": "Discord did not do that. Nobody was rung.",
+  "search": "I could not see that Discord's search opened, so I typed nothing. Paste the link of your chat with {name} once.",
+  "draft": "A half written message stands in Discord, so I pressed nothing. Press it there."
+ },
+ "discord": {
+  "risk": "Discord warns that automating an account can cost the account. One key for one call he asked for is not named there, but it is not cleared either: he chooses once (press it for me / only open the chat). Until he chose, job is open.",
+  "keys_from": "Discord's blog 2024-11-19 and 2024-11-26: CTRL + ' calls the chat you look at; an older support table says Ctrl+[. On the Mac it is not settled: then the phone button itself is pressed.",
+  "steps": [
+   {
+    "do": "open",
+    "what": "the chat's own link in the Discord app; without a link the quick switcher (Ctrl+K, Cmd+K): only when its field has the focus, @name, still there, Enter",
+    "up_to_ms": 25000
+   },
+   {
+    "do": "front",
+    "what": "Discord is the window in front, else stop",
+    "up_to_ms": 9000
+   },
+   {
+    "do": "title",
+    "what": "the window's title names one of expect and stands still for 500 ms, else stop and ask",
+    "up_to_ms": 4500
+   },
+   {
+    "do": "free",
+    "what": "no call is running yet, else stop"
+   },
+   {
+    "do": "look again",
+    "what": "still the same title, then still in front, right before the key"
+   },
+   {
+    "do": "key",
+    "what": "the call key, once"
+   },
+   {
+    "do": "rings",
+    "what": "Mac: Discord uses the sound now (pmset). Windows: the Disconnect button is there",
+    "up_to_ms": 6000
+   },
+   {
+    "do": "button",
+    "what": "only if nothing rang, Disconnect is not there and the button still says Start Voice Call: press that button, once",
+    "up_to_ms": 6000
+   },
+   {
+    "do": "say",
+    "what": "rings or pressed, as it is"
+   }
+  ],
+  "mac": {
+   "run": [
+    "/usr/bin/osascript",
+    "-l",
+    "JavaScript",
+    "-e",
+    "<script>",
+    "<ask as JSON>"
+   ],
+   "limit_ms": 90000,
+   "needs": "Accessibility (System Settings, Privacy & Security) for the program that runs it",
+   "keys": {
+    "call": "ctrl+'",
+    "answer": "cmd+enter",
+    "decline": "esc",
+    "mute": "cmd+shift+m",
+    "deafen": "cmd+shift+d"
+   },
+   "buttons": {
+    "call": [
+     "Start Voice Call"
+    ],
+    "video": [
+     "Start Video Call"
+    ],
+    "hangup": [
+     "Disconnect"
+    ]
+   },
+   "wait": {
+    "start": 25000,
+    "chat": 9000,
+    "still": 500,
+    "rings": 6000,
+    "look": 7000
+   },
+   "script": "// JARVIS and Discord on a Mac. Fixed text: osascript -l JavaScript -e <this file> '<json>'. It opens one chat in his own Discord app, makes sure whose chat it is, and presses what he would press himself.\n// in   { job: \"call\" | \"video\" | \"open\" | \"hangup\" | \"answer\" | \"decline\" | \"mute\" | \"deafen\", url, find, expect: [names], anyway, keys: { call, ... }, buttons: { call: [...], hangup: [...] }, wait: { ... } }\n// out  { ok, state, why, title }    state: open | rings | pressed | over       why: address | app | permission | front | who | busy | nobutton | search | draft | failed\n// No login, no password, no typed message: a key goes down only while Discord is in front and its title names the right person.\nfunction run(a) {\n  ObjC.import('AppKit');\n  const g = JSON.parse(a[0]), S = Application('System Events'), C = Application.currentApplication(), W = Object.assign({ start: 25000, chat: 9000, still: 500, rings: 6000, look: 7000 }, g.wait || {}); C.includeStandardAdditions = true;\n  const say = (o) => JSON.stringify(o), no = (why, more) => say(Object.assign({ ok: false, why: why }, more || {})), nap = (ms) => delay(ms / 1000), denied = (e) => /-1719|-25211|-1743|assistive|not authori[sz]ed|not allowed to send keystrokes/i.test(String(e)) || [-25211, -1743, 1002].indexOf(e && e.errorNumber) >= 0;\n  const IDS = ['com.hnc.Discord', 'com.hnc.DiscordPTB', 'com.hnc.DiscordCanary'], plain = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '');\n  const url = String(g.url || ''), find = String(g.find || ''); if (url && !/^discord:\\/\\/-\\/channels\\/@me\\/\\d{15,22}$/.test(url)) return no('address'); if (find && !/^[\\w.# -]{2,40}$/.test(find)) return no('address');\n  const want = (g.expect || []).map(plain).filter(Boolean), job = String(g.job || 'open'), chat = /^(?:call|video|open)$/.test(job); if (chat && !url && !find) return no('address');\n  const proc = () => { for (const id of IDS) { const L = S.applicationProcesses.whose({ bundleIdentifier: id })(); if (L.length) return L[0]; } return null; };\n  // \"(3) @Nova_7 - Discord\", \"Discord | @Nova_7\", \"• Discord | Friends\" -> Nova_7, Nova_7, Friends\n  const bare = (t) => String(t || '').replace(/^[\\s•*]*(?:\\(\\d+\\+?\\)\\s*)?/, '').replace(/\\s*[-|–]\\s*Discord(?: PTB| Canary)?\\s*$/i, '').replace(/^Discord(?: PTB| Canary)?\\s*[|–-]\\s*/i, '').replace(/^[\\s•]*(?:\\(\\d+\\+?\\)\\s*)?@?/, '').replace(/^Discord(?: PTB| Canary)?(?: Updater)?$/i, '').trim();\n  const title = (p) => { const L = p.windows(); for (const w of L) { const t = w.name(); if (t && !/updater/i.test(t)) return String(t); } return ''; }, front = (p) => { try { return !!p.frontmost(); } catch (e) { if (denied(e)) throw e; return false; } };\n  // does Discord use the sound or the microphone now? macOS lists it under \"stay awake\"; nothing is read from Discord itself\n  const sound = () => { try { const pids = C.doShellScript(\"/usr/bin/pgrep -f '/Discord[^/]*\\\\.app/Contents/' || true\").split(/\\s+/).filter(Boolean), t = C.doShellScript('/usr/bin/pmset -g assertions'); return pids.reduce((n, p) => n + (t.match(new RegExp('(?:Created for PID: ' + p + '\\\\b|\\\\bpid ' + p + '\\\\(.*(?:audio|WebRTC|Electron))', 'gi')) || []).length, 0); } catch (e) { return -1; } };\n  const press = (k) => { const m = String(k).toLowerCase().split('+'), key = m.pop(), using = m.map((x) => ({ cmd: 'command down', ctrl: 'control down', shift: 'shift down', alt: 'option down' })[x]).filter(Boolean); if (key === 'enter') S.keyCode(36, { using: using }); else if (key === 'esc') S.keyCode(53, { using: using }); else S.keystroke(key, { using: using }); };\n  // Electron shows its fields and buttons only after somebody asks for AXManualAccessibility: once the way macOS has for it, once the short way\n  const wake = (p) => { try { ObjC.bindFunction('AXUIElementCreateApplication', ['id', ['unsigned int']]); ObjC.bindFunction('AXUIElementSetAttributeValue', ['int', ['id', 'id', 'id']]); $.AXUIElementSetAttributeValue($.AXUIElementCreateApplication(p.unixId()), $('AXManualAccessibility'), $.NSNumber.numberWithBool(true)); } catch (e) { /* the short way */ } try { p.attributes.byName('AXManualAccessibility').value = true; } catch (e) { /* refused there */ } };\n  const focus = (p) => { try { return p.attributes.byName('AXFocusedUIElement').value(); } catch (e) { if (denied(e)) throw e; return null; } };\n  // Discord's search is a one-line field; the place for a message is an AXTextArea. Without this a name and Enter could land in the open chat\n  const search = (p, ms) => { const z = Date.now() + ms; do { let r = ''; try { r = String(focus(p).role()); } catch (e) { if (denied(e)) throw e; } if (/^AX(?:TextField|ComboBox)$/.test(r)) return true; nap(150); } while (Date.now() < z); return false; };\n  const draft = (p) => { try { const f = focus(p); return String(f.role()) === 'AXTextArea' && !!String(f.value() || '').replace(/[\\s\\uFEFF\\u200B]/g, ''); } catch (e) { if (denied(e)) throw e; return false; } };\n  // a button by its name: the button, null = Discord shows its buttons and this one is not there, undefined = ran out of time, so nobody knows\n  const button = (p, names) => {\n    const N = (names || []).map(plain), z = Date.now() + W.look; if (!N.length) return null; wake(p);\n    while (Date.now() < z) {\n      let seen = 0; const Q = []; for (const w of p.windows()) Q.push(w);\n      while (Q.length) {\n        if (Date.now() > z) return undefined; let U, R, D, H; try { U = Q.shift().uiElements; R = U.role(); D = U.description(); H = U.title(); } catch (x) { if (denied(x)) throw x; continue; }\n        for (let k = 0; k < R.length; k++) if (R[k] === 'AXButton') { seen++; if (N.indexOf(plain(D[k])) >= 0 || N.indexOf(plain(H[k])) >= 0) return U[k]; } else if (!/^AX(?:StaticText|Image)$/.test(R[k])) Q.push(U[k]);\n      }\n      if (seen > 5) return null; nap(400);\n    }\n    return undefined;\n  };\n  let sent = false, t = '';\n  try {\n    let p = proc(); const had = !!p, was = had && chat ? bare(title(p)) : '';\n    if (!p || url) {\n      if (!chat) return no('app'); const ws = $.NSWorkspace.sharedWorkspace; if (!IDS.some((id) => !ws.URLForApplicationWithBundleIdentifier(id).isNil())) return no('app');\n      ws.openURL($.NSURL.URLWithString(url || 'discord://-/channels/@me'));\n    }\n    const end = Date.now() + (had ? W.chat : W.start); let same = 0;\n    if (!chat) { p.frontmost = true; nap(300); if (!front(p)) return no('front'); }\n    else {\n      while (Date.now() < end) { p = proc(); if (p) { if (!front(p)) p.frontmost = true; else if (title(p)) break; } nap(150); }\n      if (!p || !front(p)) return no(p ? 'front' : 'app'); if (!had) nap(1500);\n      if (!url) { wake(p); press('cmd+k'); const open = search(p, 2000); if (!front(p)) return no('front'); if (!open) return no('search'); S.keystroke('@' + find); nap(900); const still = search(p, 1); if (!front(p)) return no('front'); if (!still) return no('search'); press('enter'); }\n      if (had && want.indexOf(plain(was)) >= 0) nap(W.still * 6);          // somebody with the same name was open before: give the right chat time to come\n      // the title has to name him and stand still\n      const until = Date.now() + (had ? W.chat : W.start) / 2; while (Date.now() < until) { const n = bare(title(p)); if (n && n === t) { same += 150; if (same >= W.still && (!want.length || want.indexOf(plain(n)) >= 0)) break; } else { t = n; same = 0; } nap(150); }\n      if (job === 'open') return say({ ok: true, state: 'open', title: t }); if (want.indexOf(plain(t)) < 0 && !(g.anyway && url && !t)) return no('who', { title: t });\n    }\n    const before = sound(); if (/^(?:call|video)$/.test(job) && before > 0) { nap(900); if (sound() > 0) return no('busy', { title: t }); }\n    const now = () => bare(title(p)); if (/^(?:answer|decline)$/.test(job) && draft(p)) return no('draft'); if (chat && now() !== t) return no('who', { title: now() }); if (!front(p)) return no('front');          // the last look, right before the key\n    const key = (g.keys || {})[job], B = (g.buttons || {})[job];\n    if (!/^(?:call|video)$/.test(job)) { if (key) { press(key); return say({ ok: true, state: 'pressed' }); } const b = button(p, B); if (!b) return no('nobutton'); b.actions.byName('AXPress').perform(); nap(900); return say({ ok: true, state: 'over' }); }\n    const rings = (ms) => { const z = Date.now() + ms; while (Date.now() < z) { if (sound() > Math.max(0, before)) return true; nap(400); } return false; };\n    if (key) { sent = true; press(key); if (rings(W.rings)) return say({ ok: true, state: 'rings', title: t }); }\n    // nothing to hear: press the phone button itself, but only if it still says \"start\", so nobody is rung twice\n    if (now() === t && front(p)) { const over = button(p, (g.buttons || {}).hangup); if (over) return say({ ok: true, state: 'rings', title: t }); const b = button(p, B); if (b && (over === null || !key) && sound() <= Math.max(0, before) && now() === t && front(p)) { sent = true; b.actions.byName('AXPress').perform(); return say({ ok: true, state: rings(W.rings) ? 'rings' : 'pressed', title: t }); } }\n    return key ? say({ ok: true, state: 'pressed', title: t }) : no('nobutton', { title: t });\n  } catch (e) { if (sent) return say({ ok: true, state: 'pressed', title: t }); return no(denied(e) ? 'permission' : 'failed', { note: String(e).slice(0, 120) }); }\n}\n"
+  },
+  "win": {
+   "run": [
+    "powershell.exe",
+    "-NoProfile",
+    "-NonInteractive",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-Command",
+    "<script>"
+   ],
+   "env": {
+    "OLY_G": "<ask as JSON>"
+   },
+   "limit_ms": 90000,
+   "needs": "nothing; it runs in his own session, not as a service",
+   "keys": {
+    "call": "ctrl+'",
+    "answer": "ctrl+enter",
+    "decline": "esc",
+    "mute": "ctrl+shift+m",
+    "deafen": "ctrl+shift+d"
+   },
+   "buttons": {
+    "call": [
+     "Start Voice Call"
+    ],
+    "video": [
+     "Start Video Call"
+    ],
+    "hangup": [
+     "Disconnect"
+    ]
+   },
+   "wait": {
+    "start": 25000,
+    "chat": 9000,
+    "still": 500,
+    "rings": 6000,
+    "look": 5000
+   },
+   "script": "# JARVIS and Discord on a Windows PC (PowerShell 5.1, no admin). Fixed text; what changes comes as JSON in the environment value OLY_G, never into this text.\n# in   { job: \"call\" | \"video\" | \"open\" | \"hangup\" | \"answer\" | \"decline\" | \"mute\" | \"deafen\", url, find, expect: [names], anyway, keys: { call, ... }, buttons: { call: [...], hangup: [...] }, wait: { ... } }\n# out  one line of JSON { ok, state, why, title }    state: open | rings | pressed | over       why: address | app | front | who | busy | nobutton | search | draft | failed\n# No login, no password, no typed message: a key goes down only while Discord is in front and its title names the right person.\n$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'; [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\nfunction Out-Say([hashtable]$O) { Write-Output (ConvertTo-Json $O -Compress) }\nfunction Get-Plain([string]$S) { return ([regex]::Replace($S.Normalize([Text.NormalizationForm]::FormKC).ToLowerInvariant(), '[^\\p{L}\\p{N}]+', '')) }\n# \"(3) @Nova_7 - Discord\", \"Discord | @Nova_7\" -> Nova_7\nfunction Get-Bare([string]$T) {\n    $T = $T -replace '^[\\s\\u2022*]*(?:\\(\\d+\\+?\\)\\s*)?', ''; $T = $T -replace '\\s*[-|\\u2013]\\s*Discord(?: PTB| Canary)?\\s*$', ''; $T = $T -replace '^Discord(?: PTB| Canary)?\\s*[|\\u2013-]\\s*', ''\n    $T = $T -replace '^[\\s\\u2022]*(?:\\(\\d+\\+?\\)\\s*)?@?', ''; $T = $T -replace '^Discord(?: PTB| Canary)?(?: Updater)?$', ''; return $T.Trim()\n}\n# \"ctrl+shift+m\" -> what SendKeys understands\nfunction Get-Keys([string]$K) {\n    $p = $K.ToLowerInvariant().Split('+'); $key = $p[$p.Length - 1]; $m = ''\n    foreach ($x in $p[0..([Math]::Max(0, $p.Length - 2))]) { if ($p.Length -gt 1) { switch ($x) { 'ctrl' { $m += '^' } 'shift' { $m += '+' } 'alt' { $m += '%' } } } }\n    switch ($key) { 'enter' { return $m + '{ENTER}' } 'esc' { return $m + '{ESC}' } default { if ($key -match '^[a-z0-9'']$') { return $m + $key } return $m + '{' + $key + '}' } }\n}\nfunction Initialize-Hands {\n    Add-Type -AssemblyName System.Windows.Forms, UIAutomationClient, UIAutomationTypes\n    Add-Type -Namespace Oly -Name Win -MemberDefinition '[DllImport(\"user32.dll\")] public static extern IntPtr GetForegroundWindow(); [DllImport(\"user32.dll\")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport(\"user32.dll\")] public static extern bool ShowWindow(IntPtr h, int n); [DllImport(\"user32.dll\")] public static extern bool IsIconic(IntPtr h);'\n}\nfunction Get-App { return (Get-Process -Name 'Discord', 'DiscordPTB', 'DiscordCanary' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero -and $_.MainWindowTitle -notmatch 'Updater' } | Select-Object -First 1) }\nfunction Test-Door { foreach ($r in 'HKCU:\\Software\\Classes\\discord\\shell\\open\\command', 'HKLM:\\Software\\Classes\\discord\\shell\\open\\command') { if (Test-Path -LiteralPath $r) { return $true } } return $false }\nfunction Open-Door([string]$U) { Start-Process -FilePath $U }\nfunction Test-Front($P) { return ([Oly.Win]::GetForegroundWindow() -eq $P.MainWindowHandle) }\nfunction Set-Front($P) { if ([Oly.Win]::IsIconic($P.MainWindowHandle)) { [void][Oly.Win]::ShowWindow($P.MainWindowHandle, 9) }; [void][Oly.Win]::SetForegroundWindow($P.MainWindowHandle); if (-not (Test-Front $P)) { try { [void](New-Object -ComObject WScript.Shell).AppActivate($P.Id) } catch { } } }\nfunction Send-Keys([string]$K) { [System.Windows.Forms.SendKeys]::SendWait($K) }\n# Discord's search is a one-line field (combo box); the place for a message has @ or # in its name. Without this a name and Enter could land in the open chat\nfunction Get-Focus { try { return [System.Windows.Automation.AutomationElement]::FocusedElement } catch { return $null } }\nfunction Test-Search([int]$Ms) {\n    $c = [Diagnostics.Stopwatch]::StartNew()\n    do { try { $f = (Get-Focus).Current; $id = $f.ControlType.Id; if (($id -eq 50003 -or $id -eq 50004) -and $f.Name -notmatch '[@#]' -and $f.ClassName -notmatch 'slate|markup|editor') { return $true } } catch { }; Start-Sleep -Milliseconds 150 } while ($c.ElapsedMilliseconds -lt $Ms)\n    return $false\n}\nfunction Test-Draft { try { $f = Get-Focus; $x = $f.GetCurrentPattern([System.Windows.Automation.TextPattern]::Pattern).DocumentRange.GetText(20); return [bool]($x -replace '[\\s\\uFEFF\\u200B]', '') } catch { return $false } }\nfunction Get-Button($P, $Names) {\n    if (-not $Names) { return $null }\n    try {\n        $A = [System.Windows.Automation.AutomationElement]; $root = $A::FromHandle($P.MainWindowHandle)\n        foreach ($n in $Names) {\n            $c = New-Object System.Windows.Automation.AndCondition((New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)), (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, [string]$n, [System.Windows.Automation.PropertyConditionFlags]::IgnoreCase)))\n            $b = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $c); if ($b) { return $b }\n        }\n    } catch { }\n    return $null\n}\nfunction Push-Button($B) { $B.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }\n\nfunction Invoke-Discord($G) {\n    $W = @{ start = 25000; chat = 9000; still = 500; rings = 6000; look = 5000 }; if ($G.wait) { foreach ($x in $G.wait.PSObject.Properties) { $W[$x.Name] = [int]$x.Value } }\n    $job = [string]$G.job; $url = [string]$G.url; $find = [string]$G.find; $chat = $job -match '^(?:call|video|open)$'; $rings = $job -match '^(?:call|video)$'\n    if ($job -notmatch '^(?:call|video|open|hangup|answer|decline|mute|deafen)$') { return @{ ok = $false; why = 'address' } }\n    if ($url -and $url -cnotmatch '^discord://-/channels/@me/[0-9]{15,22}\\z') { return @{ ok = $false; why = 'address' } }\n    if ($find -and $find -cnotmatch '^[\\w.# -]{2,40}\\z') { return @{ ok = $false; why = 'address' } }\n    if ($chat -and -not $url -and -not $find) { return @{ ok = $false; why = 'address' } }\n    $want = @($G.expect | Where-Object { $_ } | ForEach-Object { Get-Plain ([string]$_) } | Where-Object { $_ }); $key = ''; $names = @(); $hang = @()\n    if ($G.keys) { $key = [string]$G.keys.$job }; if ($G.buttons) { $names = @($G.buttons.$job | Where-Object { $_ }); $hang = @($G.buttons.hangup | Where-Object { $_ }) }\n    Initialize-Hands; $p = Get-App; $had = [bool]$p; $was = ''; if ($had) { $was = Get-Plain (Get-Bare $p.MainWindowTitle) }; $limit = $W.start; if ($had) { $limit = $W.chat }\n    if (-not $chat -and -not $p) { return @{ ok = $false; why = 'app' } }\n    if ($chat -and (-not $p -or $url)) { if (-not (Test-Door)) { return @{ ok = $false; why = 'app' } }; $to = $url; if (-not $to) { $to = 'discord://-/channels/@me' }; Open-Door $to }\n    $clock = [Diagnostics.Stopwatch]::StartNew(); $t = ''\n    $late = $false; while ($clock.ElapsedMilliseconds -lt $limit) { $p = Get-App; if ($p) { if (Test-Front $p) { break }; $late = $true; Set-Front $p }; Start-Sleep -Milliseconds 200 }\n    if (-not $p) { return @{ ok = $false; why = 'app' } }; if (-not (Test-Front $p)) { return @{ ok = $false; why = 'front' } }; if (-not $had) { Start-Sleep -Milliseconds 1500 } elseif ($late) { Start-Sleep -Milliseconds ($W.still * 2) }          # the link that brought it to the front may still change the page\n    if ($chat) {\n        if (-not $url) {\n            Send-Keys '^k'; $open = Test-Search 2000; if (-not (Test-Front (Get-App))) { return @{ ok = $false; why = 'front' } }; if (-not $open) { return @{ ok = $false; why = 'search' } }\n            Send-Keys ('@' + $find); Start-Sleep -Milliseconds 900; $open = Test-Search 1; if (-not (Test-Front (Get-App))) { return @{ ok = $false; why = 'front' } }; if (-not $open) { return @{ ok = $false; why = 'search' } }; Send-Keys '{ENTER}'\n        }\n        if ($had -and $want -ccontains $was) { Start-Sleep -Milliseconds ($W.still * 6) }          # somebody with the same name was open before: give the right chat time to come\n        $clock.Restart(); $same = 0          # the title has to name him and stand still\n        while ($clock.ElapsedMilliseconds -lt ($limit / 2)) {\n            $p = Get-App; $n = ''; if ($p) { $n = Get-Bare $p.MainWindowTitle }\n            if ($n -and $n -ceq $t) { $same += 150; if ($same -ge $W.still -and (-not $want.Count -or $want -ccontains (Get-Plain $n))) { break } } else { $t = $n; $same = 0 }\n            Start-Sleep -Milliseconds 150\n        }\n        if ($job -eq 'open') { return @{ ok = $true; state = 'open'; title = $t } }\n        if (-not ($want -ccontains (Get-Plain $t)) -and -not ($G.anyway -eq $true -and $url -and -not $t)) { return @{ ok = $false; why = 'who'; title = $t } }\n    }\n    if ($rings) {          # Discord builds the list of its buttons after the first question, so look until the phone button is there\n        $clock.Restart(); do { $up = Get-Button $p $names; if (Get-Button $p $hang) { return @{ ok = $false; why = 'busy'; title = $t } }; if ($up) { break }; Start-Sleep -Milliseconds 300 } while ($clock.ElapsedMilliseconds -lt $W.look)\n    }\n    if ($job -match '^(?:answer|decline)$' -and (Test-Draft)) { return @{ ok = $false; why = 'draft' } }\n    $p = Get-App; if (-not $p) { return @{ ok = $false; why = 'app' } }; if ($chat) { $n = Get-Bare $p.MainWindowTitle; if ($n -cne $t) { return @{ ok = $false; why = 'who'; title = $n } } }\n    if (-not (Test-Front $p)) { return @{ ok = $false; why = 'front' } }          # the last look, right before the key\n    if (-not $rings) {\n        if ($key) { Send-Keys (Get-Keys $key); return @{ ok = $true; state = 'pressed' } }\n        $b = Get-Button $p $names; if (-not $b) { return @{ ok = $false; why = 'nobutton' } }; Push-Button $b; return @{ ok = $true; state = 'over' }\n    }\n    $sent = $false; try { for ($try = 0; $try -lt 2; $try++) {          # once with the key; once with the phone button itself, only if it still says \"start\", so nobody is rung twice\n        if ($try -eq 0) { if (-not $key) { continue }; $sent = $true; Send-Keys (Get-Keys $key) }\n        else { $p = Get-App; if (-not $p) { break }; $b = Get-Button $p $names; if (-not $b -or (Get-Button $p $hang)) { break }; $p = Get-App; if (-not $p -or (Get-Bare $p.MainWindowTitle) -cne $t -or -not (Test-Front $p)) { break }; $sent = $true; Push-Button $b }\n        $clock.Restart(); while ($clock.ElapsedMilliseconds -lt $W.rings) { Start-Sleep -Milliseconds 400; $p = Get-App; if ($p -and (Get-Button $p $hang)) { return @{ ok = $true; state = 'rings'; title = $t } } }\n    } } catch { if ($sent) { return @{ ok = $true; state = 'pressed'; title = $t } }; throw }          # after the key nobody may hear \"nobody was rung\"\n    if (-not $key -and $try -lt 2) { return @{ ok = $false; why = 'nobutton'; title = $t } }\n    return @{ ok = $true; state = 'pressed'; title = $t }\n}\nif (-not $env:OLY_TEST_CALLS) { try { Out-Say (Invoke-Discord (ConvertFrom-Json $env:OLY_G)) } catch { Out-Say @{ ok = $false; why = 'failed'; note = ([string]$_).Substring(0, [Math]::Min(120, ([string]$_).Length)) } } }\n"
+  }
+ },
+ "run_by": "core/tools_dial.py, the tool discord_hands, already runs this on both computers. Another program runs it the same way: the line in run (and env), <script> = script, <ask as JSON> = the ask with keys, buttons and wait from here; one line of JSON comes back; says = the words for state or why."
+}

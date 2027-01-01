@@ -4,8 +4,8 @@
  *   width    the day's volume     white water   a quarter hour that moved more than is usual for its time of day
  *   colour   which side pushed in that quarter hour
  * Where days were not recorded the river is cut. Days whose inside was not recorded run straight from their first to their last total. */
-import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=12';
-import { GLSL, lines, filmed, noiseTile, NOISE } from './filmkit.js?v=6';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=13';
+import { GLSL, lines, filmed, noiseTile, NOISE } from './filmkit.js?v=7';
 
 const FOV = 24, DAYZ = 4.4, NIGHT = 0.7, KX = 1 / 1500, KY = 1 / 170, Q = 26;
 const day = (s) => H.md(s), sgn = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + H.int(Math.abs(x));

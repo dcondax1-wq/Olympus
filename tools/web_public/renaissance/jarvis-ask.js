@@ -66,22 +66,27 @@ function paint() { if (!last || !last.visual || !vis) return; if (onWall) { pic.
 let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(paint, 150); });
 const flash = (b, t) => { const was = b.textContent; b.textContent = t; setTimeout(() => { b.textContent = was; }, 1600); };
 /** a link out of an answer: his own pages, and the kinds a phone opens without running anything */
-const goes = (h) => { try { const u = new URL(String(h), location.href); return u.origin === location.origin && /^https?:$/.test(u.protocol) || /^(?:https|mailto|sms|tel|maps|shortcuts|obsidian|facetime|webcal):$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; } };
+const goes = (h) => { try { const u = new URL(String(h), location.href); return u.origin === location.origin && /^https?:$/.test(u.protocol) || /^(?:https|mailto|sms|tel|maps|shortcuts|obsidian|facetime|facetime-audio|discord|webcal):$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; } };
 function reply(r0, q) {
   const r = r0 || {}; last = r; told.textContent = ''; onWall = !!(window.JHOME && window.JHOME.front && window.JHOME.front(r, q)); step.hidden = true; acts.textContent = ''; more.textContent = '';
   const again = (t) => page().show(t, null, false);
   if (r.pending) acts.append(btn('pri', String(r.pending.label || 'Yes').slice(0, 28), () => again('yes')), btn('jno', 'No', () => again('no')));
   if (r.openRequest && goes(r.openRequest.href)) { const a = el('a', 'jgo', `Open ${String(r.openRequest.label || 'it').replace(/^open /i, '')}`); a.href = goes(r.openRequest.href); acts.append(a); }
-  (r.apps || []).filter((x) => x && goes(x.href)).forEach((x) => { const a = el('a', 'jgo', x.label || 'Open'); a.href = goes(x.href); acts.append(a); });
+  (r.apps || []).filter((x) => x && goes(x.href)).forEach((x, i) => { const a = el('a', i ? 'jgo' : 'jgo keep', x.label || 'Open'); a.href = goes(x.href); acts.append(a); });
   if (r.copy) { const b = btn('', 'Copy', () => navigator.clipboard.writeText(r.copy).then(() => flash(b, 'Copied'), () => flash(b, 'Hold the text to copy'))); acts.append(b); }
   if (r.file && r.file.text) acts.append(btn('', 'Add to my calendar', () => { const f = new File([r.file.text], r.file.name || 'reminder.ics', { type: r.file.mime || 'text/calendar' }), u = URL.createObjectURL(f), a = el('a'); a.href = u; a.download = f.name; D.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); }));
   if (r.intent === 'no_answer' && !(status() || {}).ready) acts.append(btn('', 'Turn on the smart brain', () => { const b = $('bpill'); if ($('bcard').hidden) b.click(); $('setBox').open = true; $('bcard').scrollIntoView({ block: 'start' }); $('bkey').focus({ preventScroll: true }); }));
-  if (r.visual && !r.pending) acts.append(btn('', 'See it big', () => { const v = r.visual; import('../jarvis/viz/stage.js?v=2').then((m) => m.show(v, { text: vis ? vis.describe(v) : '' })).catch(() => { /* the small picture stays */ }); }));     /* the same numbers as a hologram he can turn */
+  if (r.visual && !r.pending) acts.append(btn('jbig', 'See it big', () => { const v = r.visual; import('../jarvis/viz/stage.js?v=2').then((m) => m.show(v, { text: vis ? vis.describe(v) : '' })).catch(() => { /* the small picture stays */ }); }));     /* the same numbers as a hologram he can turn */
+  if (r.offer0 && r.offer0.yes && !r.pending && window.JABOUT) {      /* once: may the AI read what he likes and is after (jarvis/mem/about.js); names, money and health never go */
+    const p = el('p', 'joffer', 'May my AI use what you like and want? Names, money and health stay here.'), seen = () => { try { window.JABOUT.asked(); } catch (e) { /* asked again another day */ } };
+    p.style.cssText = 'flex:1 0 100%;margin:6px 0 2px;font-size:14px;line-height:1.35;opacity:.86'; acts.append(p, btn('', 'Yes, use it', () => { seen(); again(r.offer0.yes); }), btn('jno', 'No', () => { seen(); again(r.offer0.no); }));
+  }
   acts.dataset.yn = r.pending && acts.children.length === 2 ? '1' : '0'; acts.hidden = !acts.children.length;
   (r.follow || []).slice(0, 3).forEach((t) => more.append(btn('', t, () => again(t)))); more.hidden = !more.children.length || !!r.pending;
   const sts = Array.isArray(r.steps) ? r.steps.filter(Boolean).slice(0, 12) : []; how.textContent = ''; how.open = false; how.hidden = sts.length < 3 || !!r.pending;
   if (!how.hidden) { const ol = el('ol'); sts.forEach((t) => ol.append(el('li', '', String(t)))); how.append(el('summary', '', `How I worked it out, ${sts.length} steps`), ol); }
   if (r.private && !/phone/i.test($('ansFrom').textContent)) { const f = $('ansFrom'); f.textContent = [f.textContent, 'Stayed on this phone'].filter(Boolean).join(' · '); f.hidden = false; }
+  if (window.JRICH) window.JRICH.dress(r);      // its sources, which brain, the picture that came along
   pic.hidden = true; if (r.visual) looks().then(() => { if (last === r) paint(); });
 }
 function clear() { last = null; told.textContent = ''; step.hidden = pic.hidden = acts.hidden = more.hidden = how.hidden = true; acts.textContent = more.textContent = ''; }

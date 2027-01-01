@@ -8,9 +8,10 @@
  * nq/hubs/{vol,gamma,liquidity,events}.json, nq/brief.json, renaissance/agency_bot.json, agency/{leads,demos}/summary.json.
  * PRIVATE: the Planner is read from this phone's own storage and only drawn; it is never sent. Personal is a closed lock: nothing of it is read here.
  * Trading is his call: no monitor invites a trade. Ink: red = pale ice, green = grid behind the glass, blue = violet. Test: tests/test_jarvis_room.cjs */
-import { createNow, etDay, dayName, safe } from '../jarvis/now.js?v=11';
+import { createNow, etDay, dayName, safe } from '../jarvis/now.js?v=12';
 import { paintHolo, shapeOf } from '../jarvis/viz/holo.js?v=2';
 
+const HERE = typeof matchMedia === 'function' && !matchMedia('(max-width: 899px), (pointer: coarse)').matches ? 'computer' : 'phone';      // what he holds or sits at
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const SITE = new URL('../', import.meta.url).href, lerp = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), seq = (t, i, n, s = .55) => { const x = cl((t - (n > 1 ? i / (n - 1) : 0) * (1 - s)) / s); return x * x * (3 - 2 * x); };
 export const fmt = (v, unit = '', sign = false) => { const n = num(v); if (n == null) return '-'; const a = Math.abs(Math.round(n * 100) / 100), s = a.toLocaleString('en-US', Number.isInteger(a) ? {} : { minimumFractionDigits: unit === '$' ? 2 : 0, maximumFractionDigits: 2 }); return (n < 0 && a ? '-' : sign && a ? '+' : '') + (unit === '$' ? '$' : '') + s + (unit === '%' ? '%' : ''); };
@@ -165,7 +166,7 @@ function reader(o = {}) {
         for (const e of ev) { const m = /^(\d\d):(\d\d)$/.exec(e.start || ''); if (!i && m && +m[1] * 60 + +m[2] < m0) continue; next.push({ title: e.title, when: `${wd}${m ? ` ${hm12(e.start)}` : ''}` }); } for (const x of todo) next.push({ title: x.title, when: !i && x.due && x.due < t0 ? 'Late' : `${wd}${x.at ? ` ${hm12(x.at)}` : ''}` }); }
       for (const x of T) if (!x.done && !x.due && !seen.has(say(x.title || x.text || ''))) next.push({ title: x.title || x.text, when: 'No day' });      // open, without a day: after everything that has one
       const c = days.reduce((a, x) => a + x.n, 0), j = window.JUST && Date.now() - window.JUST.at < 12e4 ? window.JUST : null; if (j) { const k = next.findIndex((x) => say(x.title) === say(j.title)), x = k >= 0 ? next.splice(k, 1)[0] : { title: j.title, when: j.when || '' }; next.unshift({ ...x, just: j.word }); }      // what he just did stands first
-      return { data: { today: dayName(t0), days, next: next.slice(0, 6) }, say: c ? `${c} ${c === 1 ? 'thing' : 'things'} in the next 7 days, ${days[0].n} today.` : 'Nothing in your Planner for the next 7 days.', from: 'Your Planner, on this phone' };
+      return { data: { today: dayName(t0), days, next: next.slice(0, 6) }, say: c ? `${c} ${c === 1 ? 'thing' : 'things'} in the next 7 days, ${days[0].n} today.` : 'Nothing in your Planner for the next 7 days.', from: `Your Planner, on this ${HERE}` };
     },
     async data() {
       const [v, g, l] = await Promise.all([get('nq/hubs/vol.json'), get('nq/hubs/gamma.json'), get('nq/hubs/liquidity.json')]), d = {}, r = obj(obj(v).rings), ser = (k) => arr(r[k]).filter((x) => Array.isArray(x) && num(x[1]) != null), by = ['vix9d', 'vix', 'vix3m'].map((k) => new Map(ser(k))), D = [...by[1].keys()].filter((x) => by.every((m) => m.has(x))).slice(-28); if (D.length > 4) d.vol = by.map((m) => D.map((x) => m.get(x))); const vx = ser('vix'); if (vx.length > 1) { d.vix = vx[vx.length - 1][1]; d.vixL = vx.map((x) => x[1]); const lo = Math.min(...d.vixL), hi = Math.max(...d.vixL); d.vixWord = `last 30 days ${fmt(lo)} to ${fmt(hi)}`; }

@@ -1,0 +1,75 @@
+diff --git a/core/tools_everyday.py b/core/tools_everyday.py
+index d89029619..2a5bb0d24 100644
+--- a/core/tools_everyday.py
++++ b/core/tools_everyday.py
+@@ -29,7 +29,10 @@ def person_add(ctx, who, phone="", email="", company=""):
+ 
+ 
+ # ------------------------------------------------------------------ lists: shopping, packing, ideas ... one record each
+-def the(list_): n = re.sub(r"^(?:my|the|our|a)\s+|\s+list$", "", (list_ or "shopping").strip().lower()); return n or "shopping", next(({**r, "items": lines(r)} for r in store.find("list", limit=300) if r["title"].lower() == (n or "shopping")), None)
++def the(list_):
++    n = re.sub(r"^(?:my|the|our|a)\s+|\s+list$", "", (list_ or "shopping").strip().lower()) or "shopping"; find = lambda n: next(({**r, "items": lines(r)} for r in store.find("list", limit=300) if r["title"].lower() == n), None); r = find(n)
++    if not r and re.fullmatch(r"(?:the )?(?:grocer(?:y|ies)|food|supermarket|grocery shopping|food shopping)", n): n = "shopping"; r = find(n)          # one list, two names: "add milk to my grocery list" went on it, "what is on my grocery list" said it was empty (GUARD, 2027-01-01)
++    return n, r
+ def lines(r):
+     """what stands on a list: his own lines, and what the meal plan put there (core/tools_life.py keeps that as rows)"""
+     from .tools_life import show_
+@@ -48,7 +51,8 @@ def list_read(ctx, list=""):
+     n, r = the(list); L = [i["text"] for i in (r or {"items": []})["items"] if not i["done"]]; return {"say": f"Your {n} list: {', '.join(L)}." if L else f"Your {n} list is empty.", "list": r, "items": [r] if r else []}
+ @tool("list_cross", "Take something off a list, or clear it", ME, "write", {"item": T, "list": T}, need=["item"], hear=[rf"^(?:cross|take|remove|check|tick|delete) (?:off )?(?P<item>.+?) (?:off|from) (?:my |the |our )(?P<list>{NOT}[\w ]+?) list$", rf"^(?P<item>clear|empty) (?:my |the |our )(?P<list>{NOT}[\w ]+?) list$", r"^i (?:got|bought) the (?P<item>[\w ,]+)$"])
+ def list_cross(ctx, item, list=""):
+-    n, r = the(list); every = item.lower() in ("clear", "empty"); W = [x.strip().lower() for x in re.split(r",\s*(?:and )?| and ", re.sub(r"^the ", "", item, flags=re.I))]; hit = [i for i in (r or {"items": []})["items"] if not i["done"] and (every or any(w and (w in i["text"].lower() or i["text"].lower() in w) for w in W))]
++    flat = lambda x: re.sub(r"[\s-]+", " ", x.lower())          # heard, "gluten-free bread" has no dash
++    n, r = the(list); every = item.lower() in ("clear", "empty"); W = [x.strip().lower() for x in re.split(r",\s*(?:and )?| and ", re.sub(r"^the ", "", item, flags=re.I))]; hit = [i for i in (r or {"items": []})["items"] if not i["done"] and (every or any(w and (flat(w) in flat(i["text"]) or flat(i["text"]) in flat(w)) for w in W))]
+     if not hit: raise Refused(f"I see no {item} on your {n} list." if not every else f"Your {n} list is empty already.", "bad_input")
+     r = store.put("list", {"items": [{**i, "done": i["done"] or i in hit} for i in r["items"]]}, id=r["id"], by="owner"); L = [i["text"] for i in r["items"] if not i["done"]]; return {"say": f"Off your {n} list: {', '.join(i['text'] for i in hit)}." + (f" Still on it: {', '.join(L)}." if L else " Nothing left on it."), "list": r}
+ 
+diff --git a/core/tools_lists.py b/core/tools_lists.py
+index 60bdd1513..c9af941c5 100644
+--- a/core/tools_lists.py
++++ b/core/tools_lists.py
+@@ -24,7 +24,7 @@ def list_drop(ctx, name):
+ @tool("list_off", "Take something off the list you used last", ME, "write", {"item": T}, need=["item"])
+ def list_off(ctx, item):
+     m = re.fullmatch(r"(?P<w>.+?) (?:off|from|out of|on)(?: of)? (?:my|the|that|your|our) (?:(?P<l>[\w' ]+?) )?list", item.strip(" ."), re.I); item, own = (m["w"], m["l"]) if m else (item, None)          # "eggs off the shopping list"
+-    w = re.sub(r"^(?:the|my|those|that) ", "", item, flags=re.I).lower(); L = [r for r in lists() if own and own.lower() in r["title"].lower()] or lists(); r = next((r for r in L if any(w in i["text"].lower() and not i["done"] for i in r["items"])), None); item = w if m else item
++    w = re.sub(r"^(?:the|my|those|that) ", "", item, flags=re.I).lower(); own = "shopping" if own and re.fullmatch(r"grocer(?:y|ies)|food", own, re.I) and not named(own) else own; flat = lambda x: re.sub(r"[\s-]+", " ", x.lower()); L = [r for r in lists() if own and own.lower() in r["title"].lower()] or lists(); r = next((r for r in L if any(flat(w) in flat(i["text"]) and not i["done"] for i in r["items"])), None); item = w if m else item
+     if not r: raise Refused(f"I see no {w} on any list.", "bad_input")
+     return go(ctx, "list_cross", item=item, list=bare(r["title"]))
+ 
+diff --git a/tools/web_public/jarvis/mem/about.js b/tools/web_public/jarvis/mem/about.js
+index 7e616e2d4..03bd41d66 100644
+--- a/tools/web_public/jarvis/mem/about.js
++++ b/tools/web_public/jarvis/mem/about.js
+@@ -99,6 +99,9 @@ const near = (w, text) => low(text).split(/[^a-z0-9\u00c0-\u024f']+/).some((x) =
+ const WEAK = new Set('good best better great nice thing things make made give need want know think people time today tomorrow tonight week day year right really much many more most some help tell show find work going come back take look long first last next every always never best idea ideas way'.split(' '));
+ const since = (t, now) => { const m = Math.round((now - t) / 60e3); return m < 2 ? 'a minute ago' : m < 55 ? `${m} minutes ago` : m < 90 ? 'an hour ago' : m < 60 * 20 ? `${Math.round(m / 60)} hours ago` : m < 60 * 36 ? 'yesterday' : `${Math.round(m / 1440)} days ago`; };
+ 
++// a code, a PIN, a number of his is said when he asks for it, never added to another answer: "explain how a rainbow forms" ended with his locker code, out loud (GUARD, 2027-01-01)
++const CODE = /\b(?:codes?|pins?|pass ?(?:words?|codes?)|combination|keys?|ssn|social security|licen[cs]e|passport|member(?:ship)?|account|card|routing|serial|policy)\b.*\d{3,}|\b\d{4,}\b.*\b(?:code|pin|password|passcode|combination)\b/i;
++
+ /** his words back to him */
+ const you = (s) => { const x = s.replace(/\bI am\b|\bI'm\b/gi, 'you are').replace(/\bI was\b/gi, 'you were').replace(/\bI've\b/gi, 'you have').replace(/\bI'd\b/gi, 'you would').replace(/\bI'll\b/gi, 'you will').replace(/\bI\b/g, 'you').replace(/\bmyself\b/gi, 'yourself').replace(/\bmine\b/gi, 'yours').replace(/\bmy\b/gi, 'your').replace(/\bme\b/gi, 'you').replace(/\bour\b/gi, 'your'); return x; };
+ export function createAbout(o0) {
+@@ -115,17 +118,17 @@ export function createAbout(o0) {
+     // his goals belong in a question about his day or a choice; not in one about food, a film or somebody else
+     const open = OPEN.test(text) && /\b(?:i|im|i'm|me|my|we|our)\b/i.test(text) && !who.size && !gift && (!tq.some((x) => /^(?:food|music|watch|sport|travel|ride|tech|wear|home)$/.test(x[0])) || /\b(?:my (?:day|week|life|month|year)|bored|focus|plan)\b/i.test(text));
+     const opened = (x) => (x.src === 'planner' || x.src === 'assistant') && !!get(o.planner, false), S = []; for (const x of items) {
+-      if (x.done) continue; const t = `${x.text} ${x.why || ''}`, w = low(x.who), c = classOf(x, P, opened(x)); let s = 0;
++      if (x.done) continue; const t = `${x.text} ${x.why || ''}`, w = low(x.who), c = classOf(x, P, opened(x)); let s = 0, topic = false;
+       if (w && (who.has(w) || [...who].some((y) => y.split(' ')[0] === w.split(' ')[0]))) s = 3 + (/ is (?:my|the|a|an) /i.test(x.text) ? 1 : 0) + (gift && (LIKES.test(t) || /birthday/i.test(t)) ? 1.5 : 0) + (x.kind === 'promise' ? 0.6 : 0) + (/\ballerg/i.test(t) && (gift || tq.some((y) => y[0] === 'food')) ? 2.4 : 0) + (ks.some((k) => near(k, t) && !w.includes(k)) ? 0.8 : 0);
+       else {
+         const hit = strong.filter((k) => near(k, `${t} ${x.who || ''}`)).length, tp = tq.some((y) => y[2].test(t)) && (LIKES.test(t) || AIM.test(t) || /^I\b|^my\b/i.test(x.text));
+-        if (c === 'style') s = 9; else { if (hit) s += (hit / strong.length) * 2 + (hit > 1 ? 0.6 : 0); if (tp && mine && !w) s += /\ballerg/i.test(t) ? 2.5 : 1.1; if (!w && AIM.test(t) && his.some((k) => near(k, x.text))) s += 1.3; if (open && !w && AIM.test(t)) s += 1.2; if (open && x.kind === 'promise' && x.due && x.due <= today) s += 1.4; if (!mine && !hit) s = 0; if (!mine && hit && s < 1.2) s = 0; }
++        if (c === 'style') s = 9; else { topic = !hit; if (hit) s += (hit / strong.length) * 2 + (hit > 1 ? 0.6 : 0); if (tp && mine && !w) s += /\ballerg/i.test(t) ? 2.5 : 1.1; if (!w && AIM.test(t) && his.some((k) => near(k, x.text))) s += 1.3; if (open && !w && AIM.test(t)) s += 1.2; if (open && x.kind === 'promise' && x.due && x.due <= today) s += 1.4; if (!mine && !hit) s = 0; if (!mine && hit && s < 1.2) s = 0; }
+       }
+-      if (s >= 1) S.push({ x, c, k: s, aim: !w && AIM.test(t) && s < 2, s: s + Math.min(0.3, 30 / (30 + Math.max(0, (D - (x.u || x.t || 0)) / 864e5)) * 0.3) });
++      if (s >= 1) S.push({ x, c, k: s, quiet: !/\b(?:allerg|intoleran)/i.test(t) && (CODE.test(x.text) || hasSecret(t) || (topic && c === 'never' && !LIKES.test(t) && !AIM.test(t))), aim: !w && AIM.test(t) && s < 2, s: s + Math.min(0.3, 30 / (30 + Math.max(0, (D - (x.u || x.t || 0)) / 864e5)) * 0.3) });
+     }
+     S.sort((a, b) => b.s - a.s || (b.x.u || b.x.t || 0) - (a.x.u || a.x.t || 0));
+     const rank = LEVELS.indexOf(L), planOk = !!get(o.planner, false), line = (x) => { const b = str(noDay(x), 200).replace(/[.!\s]+$/, ''); return x.kind === 'promise' && x.due ? `${b} (${x.dir === 'in' ? 'promised to him' : 'his promise'}, ${x.due < today ? 'late, it was for' : 'for'} ${x.due})` : x.kind === 'decision' && x.why && !b.includes(x.why) ? `${b} (because ${str(x.why, 120)})` : x.on ? `${b} (${x.on})` : b; };
+-    let held = 0; const seen = new Set(), here = []; for (const { x, c, k: how, aim } of S) { const l = line(x), k = low(l); if (seen.has(k)) continue; seen.add(k); const need = c === 'never' || ((x.src === 'planner' || x.src === 'assistant') && !planOk) ? 9 : LEVELS.indexOf(c); const sayIt = () => { if (!aim && c !== 'style' && how >= 1.1 && here.length < 2 && !/^\S+(?: \S+)? is (?:my|the|a|an) /.test(l) && !(x.kind === 'promise' && !who.size)) here.push(l.replace(/ \((?:his promise|promised to him), /, ' (')); }; if (need <= rank) { if (out.mayGo.length < max) out.mayGo.push(l); if (op && op.local) sayIt(); } else { if (need <= 2) held++; sayIt(); if (out.stays.length < max) out.stays.push(l); } }
++    let held = 0; const seen = new Set(), here = []; for (const { x, c, k: how, aim, quiet } of S) { const l = line(x), k = low(l); if (seen.has(k)) continue; seen.add(k); const need = c === 'never' || ((x.src === 'planner' || x.src === 'assistant') && !planOk) ? 9 : LEVELS.indexOf(c); const sayIt = () => { if (!quiet && !aim && c !== 'style' && how >= 1.1 && here.length < 2 && !/^\S+(?: \S+)? is (?:my|the|a|an) /.test(l) && !(x.kind === 'promise' && !who.size)) here.push(l.replace(/ \((?:his promise|promised to him), /, ' (')); }; if (need <= rank) { if (out.mayGo.length < max) out.mayGo.push(l); if (op && op.local) sayIt(); } else { if (need <= 2) held++; sayIt(); if (out.stays.length < max) out.stays.push(l); } }
+     // what he asked a while ago about the same thing: only his own question, only when nothing of his is in it
+     if (rank >= 2 && strong.length) { for (const e of arr(get(o.log, [])).slice(0, 150)) { const a = D - (+e.t || 0); if (a < 120e3 || a > 14 * 864e5 || !e.q || low(e.q) === q || !/\bAI brain\b/.test(e.f || '')) continue; const n = strong.filter((k) => near(k, e.q)).length; if (!n || n / strong.length < 0.5) continue; const qc = classOf({ text: e.q }, P, true); if (LEVELS.indexOf(qc) > rank || qc === 'never') continue; if (out.mayGo.length < max + 2) out.mayGo.push(`He asked you ${since(+e.t, D)}: "${str(e.q, 140)}"`); break; } }
+     if (here.length) out.after = `You told me: ${here.map((l, i) => { const s = mirror(l); return i && /^you\b/i.test(s) ? s[0].toUpperCase() + s.slice(1) : s; }).join('. ')}.`; out.private = out.stays.length > 0; if (held && get(o.chosen, true) === false && !get(o.offered, false)) out.offer = { text: 'I know something that would make this better: what you told me you like and are after. May my AI brain read that kind of thing? Names, money, health, numbers and addresses stay here either way.', yes: 'use what you know about me', no: 'keep what you know here' };

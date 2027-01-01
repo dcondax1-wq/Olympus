@@ -6,7 +6,7 @@
 // Outside hosts: api.groq.com and generativelanguage.googleapis.com only, each with its own key in a header, and only for what he says into the microphone.
 // What JARVIS says is made on the device (say.js) and goes nowhere.
 import * as Say from './say.js';
-import { safe as safeHands } from './now.js?v=11';
+import { safe as safeHands } from './now.js?v=12';
 
 const safe = (f, d) => { try { return f(); } catch (_) { return d; } };
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
@@ -156,9 +156,9 @@ export function createLevels(opts) {
     switched it off. rest() = what was left unsaid when he cut in, for "go on" */
 export function createTalker(opts) {
   const o = opts || {}, S = o.say || Say, filter = o.filter || safeHands; let h = null, over = null;           // every whole sentence passes the hard lines first
-  async function* clean(words) { for await (const x of Say.whole(words)) { const text = filter(x.text); if (text) yield { text, private: x.private }; } }
+  async function* clean(words) { for await (const x of Say.whole(words)) { const text = filter(x.text); if (text) yield { text: text + '\n', private: x.private }; } }          // the line end says it is whole: "in 1932." does not wait for a next digit
   return {
-    unlock: () => S.unlock(), context: () => S.context(), level: () => S.level(), rms: () => S.rms(), est: () => false, speaking: () => S.speaking(), busy: () => !!h, voice: () => S.settings().voice, rest: () => over,
+    unlock: () => S.unlock(), context: () => S.context(), level: () => S.level(), rms: () => S.rms(), est: () => false, speaking: () => S.speaking(), busy: () => !!h, voice: () => S.settings().voice, rest: () => over, can: (t) => (S.can ? S.can(t) : 1), warm: (l) => (S.warm ? S.warm(l).catch(() => null) : null),
     async speakStream(words, on) {
       const me = h = S.say(clean(words), { onstart: (on || {}).onstart, onsentence: (on || {}).onsentence, lights: false }); over = null; const r = await me.done; if (h === me) h = null;
       if (r.why === 'stop' && r.left) over = { text: r.left, private: r.private }; return { said: r.said, cut: r.why === 'stop', why: /^(end|stop)$/.test(r.why) ? '' : r.why };

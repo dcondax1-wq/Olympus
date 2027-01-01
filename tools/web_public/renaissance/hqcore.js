@@ -204,12 +204,14 @@
     return m;
   }
   /** MFFU's 7-day clocks as the week file last saw them (../nq/week_review.json weeks[].clock), for the hours the PC's post carries none */
-  function weekClocks(review, now) {
+  function weekClocks(review, now, hand) {
+    hand = hand || (isObj(review) ? review.hand : null);
     const today = etDate(num(now) || Date.now() / 1000), m = {}, w = arr(isObj(review) ? review.weeks : null).find((x) => isObj(x) && arr(x.clock).length);
     for (const c of w ? w.clock : []) {
       if (!isObj(c) || !isDay(c.hard) || (isDay(c.last_fill) && c.last_fill > today)) continue;
       const nm = String(c.name || '').trim().toLowerCase().replace(/ funded$/, ''), s = ORDER.find((k) => ACCOUNTS[k].name.toLowerCase() === nm) || slugOf(nm);
-      if (s && ACCOUNTS[s] && !m[s]) m[s] = { lf: c.last_fill, dl: c.due, hard: c.hard, act: null, on: c.on === true, lvl: '', left: null };
+      const h = isObj(hand) && isDay(hand.day) && isDay(hand.next) && hand.day <= today && !(isDay(c.last_fill) && c.last_fill >= hand.day);   // the day he traded every account by hand starts a new 7 days
+      if (s && ACCOUNTS[s] && !m[s]) m[s] = { lf: h ? hand.day : c.last_fill, dl: h ? hand.next : c.due, hard: h ? hand.next : c.hard, act: null, on: c.on === true, lvl: '', left: null };
     }
     return m;
   }
@@ -615,7 +617,7 @@
     const R = isObj(raw) ? raw : {}, now = num(nowS) || Date.now() / 1000;
     for (const k of ['lite', 'trades', 'review', 'news', 'money', 'replay']) seenHidden(R[k]);
     const lite = isObj(R.lite) && (R.lite.kind === 'le-live' || R.lite.lite) ? R.lite : null;
-    const last = lastReport(R.board, now), F = feed(lite, now), A = lite || Object.keys(last).length ? accounts(lite, now, { last, clocks: weekClocks(R.review, now) }) : [];
+    const last = lastReport(R.board, now), F = feed(lite, now), A = lite || Object.keys(last).length ? accounts(lite, now, { last, clocks: weekClocks(R.review, now, isObj(R.decisions) ? R.decisions.hand : null) }) : [];
     const lt = lite ? 0 : Math.max(0, ...Object.keys(last).map((k) => last[k].t || 0));   // no post, but the last real report is on the page: say that, nothing is blank
     if (lt) { F.last = lt; F.text = 'Last PC report ' + dayText(etDate(lt)) + ', ' + clock(lt); }
     return { now, lite, feed: F, accounts: A, trades: trades(lite, R.trades), file: isObj(R.trades) ? R.trades : null, review: isObj(R.review) ? R.review : null,

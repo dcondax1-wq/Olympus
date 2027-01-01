@@ -4,7 +4,7 @@
   const call = async (path, body) => {
     try {
       const r = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Olympus': window.OLYMPUS_KEY }, body: JSON.stringify(body) } : {});
-      const a = await r.json(); if ((a.did || body?.tool) === 'room_open' && a.room) (window.DESK || desk)?.open(a.room);          // "open the planner" really opens it
+      const a = await r.json(); if (r.status === 403 && /Reload it/.test(a.say || '') && !sessionStorage.getItem('os.again')) { sessionStorage.setItem('os.again', '1'); location.reload(); } else if (r.ok) sessionStorage.removeItem('os.again'); if ((a.did || body?.tool) === 'room_open' && a.room) (window.DESK || desk)?.open(a.room);          // "open the planner" really opens it
       return a;
     } catch (e) { return { ok: false, off: true, say: 'Olympus is not answering on this computer. It starts again by itself; if not, open it once more.' }; }
   };
@@ -26,5 +26,5 @@
   add('hand.js?v=2'); add('journal.js?v=4');          // what he does here goes into his Obsidian notes
   const room = document.getElementById('jhud');
   if (!desk && !window.DESK && !document.getElementById('stage')) import('./news.js?v=1').then((m) => m.start(OS)).catch(() => {});          // a page on its own: what JARVIS says by himself is shown there (the desk and JARVIS start it themselves)
-  if (room) import('./jarvis-plus.js?v=20').then((m) => m.mount(window.JHOME, OS)).catch(() => { /* the JARVIS page works without it */ });
+  if (room) import('./jarvis-plus.js?v=21').then((m) => m.mount(window.JHOME, OS)).catch(() => { /* the JARVIS page works without it */ });
 })();

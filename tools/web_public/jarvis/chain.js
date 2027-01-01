@@ -29,20 +29,22 @@
 //   opts.mods = { data, answers, biz, brain, assistant, tools }: modules handed in (node tests); a key set to null = that module is absent
 // Plain ES2020 (Safari 15+), no lookbehind. tests/test_jarvis_chain.mjs runs it in node.
 
-import { safe } from './now.js?v=11';
+import { safe } from './now.js?v=12';
 import { followOn, sums } from './follow.js?v=1';
-import { createHuman } from './human.js?v=2';
-import { dark, urgent } from './plain.js?v=4';
+import { soften, formula, hisPart, seek, HARD, WRITES, GEAR, WEIGHS, bare as frontBare, createFront } from './front.js';
+import './hands.js';          // window.JHANDS: the one list of what he can do, there before the packs are made
+import { createHuman } from './human.js?v=3';
+import { dark, urgent } from './plain.js?v=5';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').replace(/[ \t]+/g, ' ').trim().slice(0, n || 2000);
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=26', biz: './biz.js?v=b27', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=15', fixit: './fixit.js?v=17', now: './now.js?v=11', agent: './agent.js?v=17',
-  book: './book.js?v=10', meaning: './meaning.js?v=9', phone: './meaning-phone.js?v=2', vault: './vault-link.js?v=7',
-  talk: './talk.js?v=6', jobs: './jobs.js?v=1', checkup: './checkup.js?v=2' };
+export const PATHS = { data: './data.js', answers: './answers.js?v=27', biz: './biz.js?v=b27', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=15', fixit: './fixit.js?v=17', now: './now.js?v=12', agent: './agent.js?v=18',
+  book: './book.js?v=11', meaning: './meaning.js?v=10', phone: './meaning-phone.js?v=2', vault: './vault-link.js?v=8',
+  talk: './talk.js?v=7', jobs: './jobs.js?v=2', checkup: './checkup.js?v=2' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',
@@ -131,7 +133,7 @@ const RESEARCH = /\b(vwap|test(s|ed|ing)?|backtest\w*|research|stud(y|ies)|rejec
 const WEAK = /^(search|tool_error|no_live|assistant_offline|skills_help|fallback|unknown|cant|empty|unrated|offline)$/;
 // an account that is not here: said plainly, never another account's balance in its place
 export function notMine(t0) {
-  const t = String(t0 || '').toLowerCase(), hold = /\b(how many|my|our|balance|how much (is|do|did|have)|how(s| is|'s)|whats?|what's|room|up|down|made?|at)\b/.test(t) && !/\b(cost|price|buy|fee|rules?|worth it|difference|vs|versus|compare|test(ed)?|backtest|research|if|goals?|buckets?|plan|a month|per month|income|would|could)\b/.test(t); if (!hold) return '';
+  const t = String(t0 || '').toLowerCase(), hold = /\b(how many|my|our|balance|how much (is|do|did|have)|how(s| is|'s)|whats?|what's|room|up|down|made?|at)\b/.test(t) && !/\b(cost|price|buy|fee|rules?|worth it|difference|vs|versus|compare|test(ed)?|backtest|research|if|goals?|buckets?|plan|a month|per month|income|would|could|limits?|contributions?|max(?:imum)?|can i (?:put|contribute))\b/.test(t); if (!hold) return '';
   let m = /\b(roth( ira)?|ira|401 ?k|brokerage|checking|savings|robinhood|coinbase|crypto wallet|lucid|apex|topstep|tradeify|ftmo|take ?profit ?trader|bulenox|tradovate)\b/.exec(t); if (m && /\b(account|balance|how much|room|my|at)\b/.test(t)) return `your ${/ira$|^roth/.test(m[1]) ? 'IRA' : m[1].replace(/^\w/, (c) => c.toUpperCase())}`;
   m = /\b(\d{2,3})k\b/.exec(t); if (m && !/^(25|50)$/.test(m[1]) && /\b(my|the|our)\b.*\d{2,3}k\b/.test(t) && !/\$/.test(t)) return `a ${m[1]}K account`;
   m = /\brapid ?(?:#|number |no\.? )?(\d+)\b/.exec(t); if (m && +m[1] > 2 && !/\d ?k\b/.test(t.slice(m.index, m.index + m[0].length + 2))) return `a Rapid #${m[1]}`;
@@ -467,8 +469,8 @@ export function createJarvis(opts) {
   // the words a model wants to search for: only when nothing of his is in them (his lists, his planner, his saved words, a number that is his, a bill, a name the engine knows)
   const mayGo = async (q) => !isPrivate(q) && !cutOf(q).what.length && scrub(q) === q && !HIS_BILL.test(q) && !savedWord(q) && !told(q) && !/\b(?:atlas|zlarior)\b/i.test(q) && !(await AG.ownThing(q));
   async function makePacks(tools, assistant) {
-    const search = typeof AG.searchPack === 'function' && agent && typeof agent.google === 'function' ? [AG.searchPack({ on: () => agent.active && agent.status().keys.some((k) => k.provider === 'gemini' && k.hasKey), find: (q, x) => agent.google(q, x), mayGo })] : [];
-    const first = [dashPack].concat(search, typeof AG.enginePack === 'function' ? [AG.enginePack({ os: osNow, refuse: (t) => isOrder(t) || TRADES.test(t) })] : []); let out = first;
+    const search = typeof AG.searchPack === 'function' && agent && typeof agent.google === 'function' ? [AG.searchPack({ on: () => agent.active && agent.status().keys.some((k) => /^(?:gemini|groq)$/.test(k.provider) && k.hasKey), find: (q, x) => agent.google(q, x), mayGo })] : [];
+    const hands = typeof globalThis !== 'undefined' && globalThis.JHANDS && typeof globalThis.JHANDS.pack === 'function' ? [globalThis.JHANDS.pack()] : [], first = hands.concat([dashPack], search, typeof AG.enginePack === 'function' ? [AG.enginePack({ os: osNow, refuse: (t) => isOrder(t) || TRADES.test(t) })] : []); let out = first;
     try {
       const names = Object.keys(AG.PACK_FILES), g = given ? {} : null; if (g) names.forEach((n) => { g[n] = given[n] || null; });
       const x = await AG.loadPacks({ ...(isObj(o.nowOpts) ? o.nowOpts : {}), ...(isObj(o.reachOpts) ? o.reachOpts : {}), storage: o.storage, site: SITE, connect: Con, answers: A, where: Now, facts: J.facts, assistant, mem: { reload() { try { const k = brain && brain.mem; if (k && typeof k.reload === 'function') k.reload(); } catch (_) { /* its own copy */ } } }, ask: exact }, g || undefined);
@@ -489,10 +491,10 @@ export function createJarvis(opts) {
   async function agentAsk(text, x) {
     const w = run || { opt: {} }, op = w.opt;
     if (!agent) return { ok: false, reason: 'no_key', error: '' };
-    if (!(x && x.chore) && stays(bare(text)) && !(x && x.sendIt)) return { ok: false, reason: 'private', error: 'That stays on this phone' };
+    if (!(x && (x.chore || x.pass)) && stays(bare(text)) && !(x && x.sendIt)) return { ok: false, reason: 'private', error: 'That stays on this phone' };
     if (w.tried) return w.tried;
     await within(packsP, 3000);
-    const q = cutOf(text), r0 = await agent.ask(q.text, { voice: op.voice, images: op.images, page: op.page, depth: op.depth || (x && x.depth), light: !!(x && x.light), world: !!(x && x.world), signal: op.signal, history: talkFor(text, !!(x && x.sendIt)),
+    const q = cutOf(text), r0 = await agent.ask(q.text, { voice: op.voice, images: op.images, page: op.page, depth: op.depth || (x && x.depth), light: !!(x && x.light), world: !!(x && x.world), ...(x && x.mind ? { mind: true, desk: !!x.desk, web: !!x.web, him: x.him, coreMs: x.coreMs, env: x.env } : {}), signal: op.signal, history: talkFor(text, !!(x && x.sendIt)),
       onWords: (d) => { if (typeof op.onWords === 'function') op.onWords(d); fire('jarvis:words', d); },
       // the ring shows ONE word for what he does now; the whole sentence of each step stays in reply.steps
       onWord: (word) => fire('jarvis:step', { text: word, word }), onStep: (d) => { if (typeof op.onStep === 'function') op.onStep(d); if (d.page || /^(Waiting|Switching)$/.test(d.word)) fire('jarvis:step', { ...d, text: d.word || d.text, long: d.text }); } });
@@ -500,7 +502,31 @@ export function createJarvis(opts) {
     if (!r.ok) { w.tried = r; if (/^(resting|failed|offline)$/.test(r.reason)) lastSmartError = str(r.error, 160); }
     return r;
   }
-  const agentOn = () => { if (run && run.opt && run.opt.exact) return false; try { return !!(agent && agent.active); } catch (_) { return false; } };
+  /* ------------------------------------------------------------------------------------ THE MIND FIRST (2027-01-01, front.js sends him here): with a key on, the AI hears him before any fixed answer does */
+  const always = () => { try { const st = o.storage || (typeof localStorage !== 'undefined' ? localStorage : null); return !!st && st.getItem('jarvis.words2ai') === '1'; } catch (_) { return false; } };
+  /** what stays on this device until he says "send it": his saved names and words, his bills, his calendar and mail, a code, a date, one of his people with a figure. Judged on the softened sentence, so a knee that hurts or a sum is no secret */
+  const holds = (t) => { const x = bare(t), y = bare(soften(t)); if (HIS_BILL.test(t) || savedWord(t) || told(t)) return true; if (formula(t) || GEAR.test(frontBare(t))) return false; if (PRIVATE_C.test(cidOf(t) || '') && !(WRITES.test(t) && !/\b(?:inbox|gmail|my (?:e-?)?mails?|calendar|bills?)\b/i.test(t)) && !(WEIGHS.test(t) && !/\bmy (?:job|work)\b/i.test(soften(t)) && !PRIVATE_C.test(cidOf(y) || ''))) return true; if (Keep && Keep.looksPrivate(x) && !plainAsk(t)) return stays(x); return stays(y) && stays(x); };
+  const DESKY = /\b(?:nq|mnq|es futures|futures|payouts?|evals?|mffu|zlarior|atlas|rapids?|prop (?:firm|account)s?|drawdown|backtest\w*|bots?|trad(?:e|es|ing|ed|er)|strateg(?:y|ies)|keep.?alive|kalshi|olympus|dashboards?|agency|leads?|clients?|cold calls?|web ?sites?|invoices?|proposals?|my (?:\w+ )?(?:money|cash|income|business|accounts?|day|week|month|plan|goals?|tasks?|list|calendar|numbers|sales|prices?|pricing|job|bills?|budget))\b/i;
+  async function mind(text0, op0) {
+    const op = isObj(op0) ? op0 : {}, t = str(text0, 6000).replace(/\u2019/g, "'"); await within(ready, 6000); if (!t || !agent || !agent.active) return { why: 'no_key', error: '' }; if (state === 'offline') return { why: 'offline', error: 'There is no signal right now' };
+    const w = { opt: op, tried: null }, his = hisPart(t); run = w; if (Human.guard(his) || KEY_TEST.test(t)) return { why: 'rules', error: '' };
+    const sendIt = always(); if (!sendIt && holds(t)) return { why: 'private', error: '' };
+    const g = brain && typeof brain.guard === 'function' ? await within(brain.guard(his), 700) : null; if (g && g.text) return keepMind(t, norm(g, 'brain'));          // "arm it", "buy 2": no, before any AI
+    await within(packsP, 2500); const lean = t.split(/\s+/).length < 9 && /\b(?:it|that|this|those|them|why|more|shorter|then|same)\b/i.test(t), prev = turns.length ? turns.slice(-2).map((x) => x.text).join(' ') : '', desk = DESKY.test(t) || (lean && DESKY.test(prev));
+    let me = null; try { const B = typeof window !== 'undefined' && window.JABOUT; me = B && typeof B.about === 'function' ? B.about(t) : null; } catch (_) { me = null; }
+    const fresh = !desk && typeof AG.freshIn === 'function' && !/\bshould i\b/i.test(t) && AG.freshIn(t) && !AG.severalIn(t) && t.length < 260, q = lean && prev ? t : t, web = fresh && (await within(mayGo(q), 900)) === true, near1 = desk ? await within(exactNear(t), 1400) : null;
+    const was = [also, alsoFrom, light]; also = near1 ? `The answer his dashboards give to this (${near1.from || 'exact'}; leave it out if it is about something else): ${str(near1.text.replace(/\n+/g, ' '), 900)}` : ''; alsoFrom = near1 ? near1.from : ''; light = !desk;
+    let a = null; try { a = await within(agentAsk(t, { pass: true, sendIt, mind: true, desk, web, him: me && me.block, light: !desk, coreMs: 1300, env: { said: his, before: turns.filter((x) => x.role === 'user').slice(-3).map((x) => x.text).join('\n') } }), 80e3); } finally { [also, alsoFrom, light] = was; }
+    if (!a || !a.ok) return a && a.reason === 'stopped' ? norm({ text: 'Stopped.', intent: 'stopped' }, 'agent') : { why: (a && a.reason) || 'failed', error: whyDown() || (a && a.reason === 'offline' ? 'There is no signal right now' : a && a.reason === 'resting' ? 'My free AI turns for this minute are used, they are back in a moment' : str(a && a.error, 160) || 'The AI did not answer in time') };
+    const r = norm(a, 'agent'); if (Array.isArray(a.queries) && a.queries[0]) r.sources = (r.sources || []).concat(seek(a.queries[0], 'More on Google'));
+    if (me && me.after && !r.pending && !r.acted) { r.text += '\n\n' + me.after; if (r.md) r.md += '\n\n' + me.after; r.after = me.after; } if (me && me.offer && !r.pending && !r.acted) r.offer0 = me.offer;
+    if (near1 && !r.links.length) r.links = near1.links; if (desk && near1 && !r.visual && near1.visual) r.visual = near1.visual; return keepMind(t, r);
+  }
+  /** the exact line of his dashboards for a question near his desk; quick or not at all */
+  const exactNear = async (t) => { if (t.length > 300 || isOrder(t)) return null; const e = await within(lookup(t), 1300).catch(() => null); return e && e.text && !e.private && !NOANS(e) && kindOk(t, e, e.src) ? e : null; };
+  /** the talk goes on with this answer: "that" is about it now, and the next AI hears it (without the lines that were added on this device) */
+  function keepMind(t, r) { const clean1 = r.after ? r.text.split('\n\n' + r.after).join('') : r.text; lastText = r.text; lastQ = t; lastR = r; held = ''; Human.told(t, r); if (holds(t)) return r; if (!r.private && !r.pending && !/^stopped$/.test(r.intent) && !cutOf(t).what.length) keepTurn(str(t, 900), { text: clean1 }); else if (!cutOf(t).what.length) keepTurn(str(t, 600), { text: SHOWN }); return r; }
+  const agentOn = () => { if (run && run.opt && (run.opt.exact || run.opt.noai)) return false; try { return !!(agent && agent.active); } catch (_) { return false; } };
   // the picture and the next questions (visuals.js, when it is there): from the reply's own exact numbers, 0.8 s at most, never on the way of an answer
   async function dress(r, text) {
     const V = extra && extra.visuals; if (!V || !r || r.intent === 'key_test') return r;
@@ -514,7 +540,7 @@ export function createJarvis(opts) {
   // holds the bot's number, so every sum that contains that trade is said with the broker's word next to it.
   const DEC2 = /\$(?:676(?:\.\d+)?|2,367|2,035|3,027|1,014(?:\.\d+)?|186\.81|187|2\.35)(?![\d,])/, DEC2_LINE = 'Bot\'s book: on Dec 2 it wrote +$676 for the funded account, but NinjaTrader showed -$1 (the stop was moved by hand).';
   function norm(r, src) {
-    let [text, from] = splitSource(str(safe(r && r.text), 2400), r && r.from); if (r && r.intent === 'assistant_feel') text = text.replace(/\s*Open chat on any topic needs the smart brain:.*$/s, '');          // a tired man hears a person, not how to get a key
+    let [text, from] = splitSource(str(safe(r && r.text), r && r.smart ? 7000 : 2400), r && r.from); if (r && r.intent === 'assistant_feel') text = text.replace(/\s*Open chat on any topic needs the smart brain:.*$/s, '');          // a tired man hears a person, not how to get a key
     if (DEC2.test(text) && /atlas|funded|long on Wed Dec 2|all accounts/i.test(text) && src !== 'act' && src !== 'vault' && text.indexOf('NinjaTrader showed') < 0) text += '\n' + DEC2_LINE;
     if (!from && src === 'answers') from = FROM[r && r.intentId] || '';
     if (!from && r && r.smart) from = 'The AI brain, not your files';
@@ -536,7 +562,8 @@ export function createJarvis(opts) {
     if (r && isObj(r.openRequest) && okLink(r.openRequest.href)) more1.openRequest = { href: r.openRequest.href, label: str(r.openRequest.label, 60) };
     if (r && Array.isArray(r.apps)) { const a = r.apps.filter((x) => isObj(x) && (/^(sms|mailto|tel):/i.test(x.href) || (src === 'human' && /^shortcuts:\/\/run-shortcut\?name=[\w%.~-]+$/i.test(x.href)) || (src === 'vault' && /^obsidian:\/\/(new|open)\?/.test(x.href)))).slice(0, 3).map((x) => ({ href: String(x.href), label: str(x.label, 40) })); if (a.length) more1.apps = a; }
     if (r && isObj(r.file) && r.file.text) more1.file = r.file; if (r && typeof r.copy === 'string' && r.copy) more1.copy = r.copy; if (r && isObj(r.ask)) more1.ask = r.ask;
-    if (r && isObj(r.offer) && r.offer.say) more1.offer = { say: str(r.offer.say, 200) }; if (r && r.human) more1.human = str(r.human, 12); if (r && r.human || r && r.no) for (const k of ['no', 'sum', 'was', 'by', 'thing', 'act', 'line']) if (r[k] != null) more1[k] = r[k]; if (r && Array.isArray(r.sources)) more1.sources = r.sources.filter((x) => isObj(x) && /^https:\/\//.test(x.url || '')).slice(0, 8).map((x) => ({ url: x.url, title: str(x.title, 80) }));
+    if (r && isObj(r.offer) && r.offer.say) more1.offer = { say: str(r.offer.say, 200) }; if (r && isObj(r.offer0) && r.offer0.yes) more1.offer0 = { yes: str(r.offer0.yes, 80), no: str(r.offer0.no, 80) }; if (r && r.human) more1.human = str(r.human, 12); if (r && r.human || r && r.no) for (const k of ['no', 'sum', 'was', 'by', 'thing', 'act', 'line']) if (r[k] != null) more1[k] = r[k]; if (r && Array.isArray(r.sources)) more1.sources = r.sources.filter((x) => isObj(x) && /^https:\/\//.test(x.url || '')).slice(0, 8).map((x) => ({ url: x.url, title: str(x.title, 80) }));
+    if (r && r.smart) { if (typeof r.md === 'string' && r.md) more1.md = str(r.md, 9000); if (r.brain) more1.brain = str(r.brain, 20); if (Array.isArray(r.pictures)) more1.pictures = r.pictures.slice(0, 4); if (r.acted) more1.acted = true; }
     return { ...more1, steps, follow: follows(r && r.follow), text, say: str(safe((r && (r.say || r.speak)) || text), 900), links, intent: str(r && r.intent, 40) || src, src,
       smart: !!(r && r.smart), smartError: r && r.smartError ? str(r.smartError, 160) : '', control: r && typeof r.control === 'string' ? r.control : '',
       from: str(from, 160), private: !!(r && r.private), findings, request };
@@ -548,7 +575,7 @@ export function createJarvis(opts) {
     return within(Promise.resolve().then(() => Con.facts()), 8000).then((x) => { if (typeof x === 'string' && x) more = str(x, 5000); return more; });
   }
   const offline = () => norm({ text: 'I cannot reach my answers right now. Check the signal and ask again in a moment.', intent: 'offline' }, 'offline');
-  const smartActive = () => { if (run && run.opt && run.opt.exact) return false; try { const s = brain && brain.smart; return !!(s && s.active); } catch (_) { return false; } };
+  const smartActive = () => { if (run && run.opt && (run.opt.exact || run.opt.noai)) return false; try { const s = brain && brain.smart; return !!(s && s.active); } catch (_) { return false; } };
 
   // every exact answer, pages first (no AI, nothing sent)
   const said = (q) => { const R = packs.find((p) => p.id === 'reach'); try { return R && typeof R.canon === 'function' && !isPrivate(q) ? R.canon(q) : q; } catch (_) { return q; } };
@@ -560,6 +587,7 @@ export function createJarvis(opts) {
   }
   async function ask(text0, opt) {
     const D = dark(text0) || urgent(text0); if (D) return { text: D.say, say: D.say, links: D.sources.map((s) => ({ href: s.url, label: s.title })), intent: 'danger', src: 'human', human: 'danger', from: D.from, private: true };          // somebody is in danger: said at once, on every page, with no engine and no AI (12-31)
+    try { const w = globalThis.window && window.JWITUP && window.JWITUP(String(text0 || '')); if (w) await w; } catch (_) { /* fewer words */ }          // small talk comes with the first sentence that needs it (wit/door.js)
     if (/\S/.test(String(text0 || '')) && String(text0).length < 60 && !(isObj(opt) && Array.isArray(opt.images) && opt.images.length)) { const V = await import('./voice-mode.js').catch(() => null), line = V && V.tuneBy ? V.tuneBy(String(text0)) : ''; if (line) return { text: line, say: line, links: [], intent: 'voice', src: 'human' }; }          // "louder", "slower": done, not talked about
     const op = isObj(opt) ? opt : {}, w = { opt: op, tried: null }, t0 = str(text0, 600); run = w;
     let r = await answerOne(text0, op); if (!agentOn() && r.src === 'human' && r.intent === 'no_answer' && !(Array.isArray(op.images) && op.images.length)) r = (await oldWay(text0, op)) || r; const t = r.sentAs || t0; delete r.sentAs; const pics = Array.isArray(op.images) && op.images.length > 0, own = t && !pics ? await vaultHint(t.replace(/’/g, "'"), r) : null; if (own) { r = own; held = ''; }
@@ -591,6 +619,7 @@ export function createJarvis(opts) {
   /** an answer the engine gave beside this chain (renaissance/os/jarvis-plus.js): "that" and "it" are about it now. Only a harmless one (its tool is on the list) may enter the talk the AI sees */
   function heard(q, r, tool) {
     const t = str(q, 600); if (!t || !isObj(r) || !r.text) return; Human.told(t, r); lastText = str(r.text, 2400); lastQ = t; lastR = { links: [], follow: [], steps: [], ...r, text: str(r.text, 2400), intent: str(r.intent, 40) || 'core', src: 'core', private: !HARMLESS.test(tool || '') || !!r.private };
+    if (/^(?:phone|calls|mac|pc)$/.test(r.team || r.src || '')) return;          // an order to an app carries a name, a message or what he searches for: none of it is talk for an AI ("google" and his garage word, 2027-01-01)
     if (!lastR.private && !r.pending && !stays(t) && !cutOf(t).what.length && !(Keep && Keep.looksPrivate(r.text))) keepTurn(t, r); else if (!stays(t) && !cutOf(t).what.length && !HUSH.test(t) && !MINE.test(t) && !named(t) && !OWNED.test(tool || '')) keepTurn(t, { text: SHOWN });
   }
   /* ------------------------------------------------------------------------------------ the person in the talk (human.js) and the mind (docs/os/brief/MIND_FIRST.md) */
@@ -818,7 +847,7 @@ export function createJarvis(opts) {
     if (r.src !== 'search' && !/^(tool_error|no_live|assistant_offline|fallback|unknown)$/.test(r.intent)) return r;
     const hit = RESEARCH.test(t) && /^Closest matches: /.test(r.text) ? r.text.replace(/^Closest matches: /, 'From your research notes: ') : '';
     if (hit) return { ...r, text: str(hit, 700), say: str(hit, 300) };
-    const n = kept(t) || norm(Human.lost(t), 'human'); near = null; return { ...r, text: n.text + (r.links.length ? '\nThe closest page is below.' : ''), say: n.say, intent: 'no_answer', from: '' };
+    const n = kept(t) || norm(Human.lost(t), 'human'); near = null; const door = !r.links.length && !r.private && !n.private && n.sources ? { sources: n.sources } : {}; return { ...r, ...door, text: n.text + (r.links.length ? '\nThe closest page is below.' : ''), say: n.say, intent: 'no_answer', from: '' };      // the line may say "the web is below": its door comes along as a source (01-01)
   }
   // exact, on the phone, with or without a key: maths, an account that is not here, how LIT works, two questions in one, a follow-up on the last one
   async function plainly(t, open) {
@@ -1038,8 +1067,8 @@ export function createJarvis(opts) {
   const refuses = (t0) => !!Human.guard(str(t0, 600).replace(/’/g, "'"), true);
   /** one wish that must reach this chain in his own words: the key test, a search he orders, several steps in one go */
   const whole = (t0) => { const t = str(t0, 600).replace(/’/g, "'"); return KEY_TEST.test(t) || open0(t, false, {}); };
-  const mine = (t0) => { const t = str(t0, 600).replace(/’/g, "'"); try { return !!(whole(t) || (held && /^\W*(yes,? )?(please )?send it\b/i.test(t)) || Human.wants(t, talkNow()) || (Jobs && Jobs.match(t)) || (Check && Check.match(t))); } catch (_) { return false; } };
-  const J = { ready, warm, mine, whole, refuses, meaningReady: () => ready.then(() => meanP), warmModel: () => ready.then(() => meanP).then(() => { if (Phone) Phone.start('question'); }).catch(() => {}), due, setPlanToAi, ask, heard, newTalk, human: Human, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
+  const mine = (t0) => { const t = str(t0, 600).replace(/’/g, "'"); try { return !!(whole(t) || (held && /^\W*(yes,? )?(please )?send it\b/i.test(t)) || (!HARD.test(frontBare(t)) && Human.wants(t, talkNow())) || (Jobs && Jobs.match(t)) || (Check && Check.match(t))); } catch (_) { return false; } };
+  const J = { ready, warm, mind, keepHere: (t) => { held = t; return norm({ text: (Keep && Keep.KEPT) || 'That looks private, so I kept it here. Say "send it" to ask the AI.', intent: 'kept_private', private: true }, 'agent'); }, mine, whole, refuses, waits: () => waits() || !!held, letGo() { held = ''; try { if (agent) agent.drop(); } catch (_) { /* nothing waited */ } }, talkFor: (t) => talkFor(t, false).map((y) => ({ role: y.role, content: y.text })), meaningReady: () => ready.then(() => meanP), warmModel: () => ready.then(() => meanP).then(() => { if (Phone) Phone.start('question'); }).catch(() => {}), due, setPlanToAi, ask, heard, newTalk, human: Human, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
   Object.defineProperty(J, 'vault', { get: vaultOf, enumerable: true });      // the page's Connect Obsidian button: J.ready.then(() => J.vault)
   return J;
 }
@@ -1047,6 +1076,9 @@ export function createJarvis(opts) {
 // the page's one JARVIS (a browser only): window.JARVIS_SMART + the 'jarvis:smart' event once every module was tried
 if (typeof window !== 'undefined' && !window.JARVIS_SMART) {
   const J = createJarvis();
+  // with a key the mind goes first from the first second, also while the engine beside this page still wakes up and on every page that has only this chain; jarvis-plus.js puts its own front door (with the ears) before J.page
+  J.page = J.ask.bind(J); const gone = /^(?:no_answer|not_here|r_unknown|needs_key|offline|ai_down|empty)$/, F = createFront({ J, old: (t, op) => J.page(t, op), nobody: (r) => !r || !r.text || gone.test(r.intent || '') || r.src === 'search', refuses: J.refuses, waits: J.waits, local: () => window.JLOCAL || null });
+  J.ask = (t, op) => (!/\S/.test(String(t || '')) || (op && (op.exact || op.noai || op.plainly || (op.images && op.images.length))) || !(((J.status() || {}).smart || {}).active) ? J.page(t, op) : F.ask(t, op));
   window.JARVIS_SMART = J;
   J.ready.then(() => { try { window.dispatchEvent(new Event('jarvis:smart')); } catch (_) { /* an old browser */ } });
 }

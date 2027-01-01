@@ -1,7 +1,7 @@
 /* DATA HUB localmap (wave 12-26, d-local; picture rebuilt night-1228, looks-a). A fibre-optic lamp: Maryland cut from black granite, one glass fibre for every
  * business with a phone and no working website listed, as tall as the number of doors in its square (about 0.8 mile). A chip leaves one trade lit.
  * Data: nq/hubs/localmap.json (counts per square, no names). A fibre stands at a random spot INSIDE its own square, not on its address. */
-import { boot, json, put, H, THREE } from './hubs.js?v=12';
+import { boot, json, put, H, THREE } from './hubs.js?v=13';
 import { studio, Grade, backdrop } from './film.js?v=1';
 import { sun, hook, poster, NOISE3 } from './look_kit.js?v=2';
 import { inCell, total, best, say, int, latOf, lonOf, NT } from './localcore.js?v=1';

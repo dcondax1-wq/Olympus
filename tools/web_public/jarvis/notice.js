@@ -1,6 +1,6 @@
 // WHAT JARVIS NOTICES (12-30): reads what is already here (the published files, his Planner, his bills, what he told JARVIS, the clock) and finds at most three
 // things worth saying now. Most days and most hours it finds nothing, and then it says nothing.
-//   import { notice, createNotice } from './notice.js?v=2';
+//   import { notice, createNotice } from './notice.js?v=3';
 //   notice(D, S)  -> [{ id, kind, text, why, do, ask, level, usd, hours, sig, private }]      pure: the same data and the same clock give the same answer. 3 at most, best first
 //        text one plain sentence   why the number behind it, and where it is from   do the one thing to do ('' = nothing)   ask his question to hear more
 //        level 'must' (it costs money today or tomorrow) | 'soon' | 'tip' | 'good'            hours time left (null = no clock on it)
@@ -11,8 +11,8 @@
 // Rank: dollars first (log scale), then the time left. Never the same thing twice in a day unless it changed. During his shift and at night only 'must' and what is due.
 // Rules it never breaks: no trade, no size, no start script, no phrase (now.js safe() reads every line); numbers only from the data; everything out of his Planner, his
 // bills and his memory is marked private and never leaves the phone. Plain ES2020, no DOM. Test: tests/test_n1230_notice.mjs (a year of invented days).
-import { safe, sentences, createNow, dayName } from './now.js?v=11';
-import { workOf, goalsOf } from './learn.js?v=1';
+import { safe, sentences, createNow, dayName } from './now.js?v=12';
+import { workOf, goalsOf } from './learn.js?v=2';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), arr = (x) => (Array.isArray(x) ? x : []), obj = (x) => (isObj(x) ? x : {}), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const pad = (n) => String(n).padStart(2, '0');
@@ -178,6 +178,8 @@ export const localDay = (ms) => { const d = new Date(ms); return `${d.getFullYea
 let F = null; export const etOf = (ms) => { const p = {}; (F = F || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })).formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; }); return { day: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute }; };
 /** his words back to him: "I promised Dana" -> "you promised Dana" (recall.js has the same; kept here so this file stands alone) */
 export const mirror = (s) => String(s || '').replace(/\bI am\b|\bI'm\b/gi, 'you are').replace(/\bI was\b/gi, 'you were').replace(/\bI've\b/gi, 'you have').replace(/\bI'd\b/gi, 'you would').replace(/\bI'll\b/gi, 'you will').replace(/\bI\b/g, 'you').replace(/\bmyself\b/gi, 'yourself').replace(/\bmy\b/gi, 'your').replace(/\bme\b/gi, 'you').replace(/^we\b/i, 'you').replace(/\bour\b/gi, 'your');
+/** "I'm flying to Lisbon on Friday", with its day */
+const trip = (x) => { const m = okDay(x.due) && /^I(?:'m| am) (?:going|flying|travell?ing|heading|driving|taking a trip)(?: on \w+)? to ([A-Z\u00c0-\u024f][\w\u00c0-\u024f'-]+(?: [A-Z\u00c0-\u024f][\w\u00c0-\u024f'-]+){0,2})/.exec(x.text); return m ? { to: m[1], date: x.due } : null; };
 const nextOf = (x, today) => { if (!okDay(x.date)) return ''; if (!x.yearly) return x.date; for (const y of [+today.slice(0, 4), +today.slice(0, 4) + 1]) { let d = `${y}${x.date.slice(4)}`; if (d.endsWith('-02-29') && new Date(Date.UTC(y, 1, 29)).getUTCMonth() !== 1) d = `${y}-02-28`; if (d >= today) return d; } return ''; };
 
 /* ------------------------------------------------------------------------------------------------ the three */
@@ -237,7 +239,7 @@ export function createNotice(o0) {
     const per = rd('ren.personal.v1'); D.locked = !!(store() && (() => { try { return store().getItem('ren.personal.lock'); } catch (_) { return null; } })()); D.bills = arr(obj(per).bills).filter((x) => isObj(x) && okDay(x.due)).map((x) => ({ name: String(x.name || 'A bill').slice(0, 40), amount: num(x.amount) || 0, due: P ? nextBill(P, x, addDays(today, 0)) : x.due, autopay: x.autopay === true, every: x.every }));
     D.dates = arr(obj(per).dates).filter((x) => isObj(x) && okDay(x.date)).map((x) => ({ name: String(x.name).slice(0, 60), date: x.date, kind: x.kind, yearly: x.yearly === true || /birthday/i.test(`${x.kind} ${x.name}`) }));
     const M = arr(obj(rd('jarvis.memory.v1')).items).filter((x) => isObj(x) && x.text); D.memory = M; D.promises = M.filter((x) => x.kind === 'promise' && !x.done).map((x) => ({ id: x.id, text: shortDay(x), due: x.due, who: x.who || '', dir: x.dir || 'out', t: x.t }));
-    for (const x of M) { if (x.kind === 'decision' && x.t) (D.past = arr(D.past)).push({ day: localDay(x.t), text: x.text, kind: 'decision' }); const bd = birthday(x.text); if (bd && !D.dates.some((y) => low(y.name).includes(low(bd.name)))) D.dates.push({ ...bd, kind: 'Birthday', yearly: true, told: true }); }
+    for (const x of M) { if (x.kind === 'decision' && x.t) (D.past = arr(D.past)).push({ day: localDay(x.t), text: x.text, kind: 'decision' }); const bd = birthday(x.text); if (bd && !D.dates.some((y) => low(y.name).includes(low(bd.name)))) D.dates.push({ ...bd, kind: 'Birthday', yearly: true, told: true }); const tr = trip(x); if (tr && !D.dates.some((y) => y.date === tr.date && low(y.name).includes(low(tr.to)))) D.dates.push({ name: `Your trip to ${tr.to}`, date: tr.date, kind: 'Trip', yearly: false, told: true }); }
     // what he told in passing counts where the Planner says nothing: his work hours and his goals
     const job = workOf(M); if (job && P && !Object.values(D.workDays).some((l) => l.length)) { for (const d of Object.keys(D.workDays)) if (job.days.includes(dow(d))) D.workDays[d] = [[job.a, job.b]]; D.shift = D.workDays[today]; D.shiftTomorrow = D.workDays[tm] || []; D.atWork = D.shift.some(([a, b]) => min >= a && min < b); const off = (l, w) => l.flatMap(([a, b]) => (w.length ? [[a, Math.min(b, w[0][0])], [Math.max(a, w[0][1]), b]] : [[a, b]])).filter(([a, b]) => b - a >= 5); D.freeToday = off(D.freeToday, D.shift); D.freeTomorrow = off(D.freeTomorrow, D.shiftTomorrow); }
     // his own calendar too: an hour with a dentist in it is not free

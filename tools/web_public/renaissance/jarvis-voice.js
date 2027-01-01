@@ -9,15 +9,15 @@
  *   his words    "slower", "pause", "skip this", "say that again", "use my headset", "stop reading and answer my question" are done here at once, typed or spoken
  * window.JVOICE = what this file exports. Tests: tests/catalog/test_voice.cjs (a pretend microphone and a pretend voice), tests/test_say.cjs */
 import * as V from '../jarvis/say.js';
-import { voiceCommand, isIOS } from '../jarvis/voice-mode.js';
+import { voiceCommand, isIOS, isHail, PATIENCE } from '../jarvis/voice-mode1.js';
 import { createMic, pickDevice } from '../jarvis/voice-engines.js';
-import { createHouse } from '../jarvis/anywhere-house.js?v=1';
-import * as DO from '../jarvis/anywhere-do.js?v=1';
+import { createHouse } from '../jarvis/anywhere-house.js?v=2';
+import * as DO from '../jarvis/anywhere-do.js?v=2';
 import { wants as rambles, ends, sort, told, keeper, keepIt, card as heapCard } from '../jarvis/ramble.js?v=1';
 const D = document, $ = (id) => D.getElementById(id), mic = $('mic'), hint = $('vhint'), field = $('q'), answer = $('ansa'), H = () => window.__jhud;
 const el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
 const tell = (name, detail) => dispatchEvent(new CustomEvent('jarvis:' + name, { detail })), SR = window.SpeechRecognition || window.webkitSpeechRecognition, IOS = isIOS(navigator.userAgent, navigator.maxTouchPoints);
-let ask = () => {}, rec = null, last = null;
+let ask = () => {}, rec = null, last = null, ENDS = null; import('../jarvis/live/endings.js?v=1').then((m) => { ENDS = m; }, () => { /* then a question ends where the phone says so */ });
 export const note = (t) => { hint.textContent = t || ''; hint.hidden = !t; };
 D.head.append(el('style', '', `
 .jvo{display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap;pointer-events:auto}.jvo[hidden]{display:none}[data-hs="jarvis"] .hs .jvo button,.jvo button{min-width:44px;min-height:44px;padding:0;text-align:left;background:none;border:0;color:var(--hs-ink2);font:600 17px/1.2 var(--hs-font);cursor:pointer}[data-hs="jarvis"] .hs .jvo button:active{color:var(--hs-acc)}
@@ -84,18 +84,20 @@ export function words(sure, maybe) {
   if (!H() || !(sure || maybe)) return; H().heard((sure + ' ' + maybe).trim()); const s = el('span', '', sure ? sure + ' ' : ''); s.append(el('span', 'mid', maybe)); $('jline').replaceChildren(s);
 }
 /** the microphone off, now. What was half heard is thrown away and a late transcript finds nobody */
-export function deaf() { const r = rec; rec = null; dark(); if (!r) return false; face(false); try { r.sr.abort(); } catch (e) { /* ended */ } return true; }
+export function deaf() { const r = rec; rec = null; if (r) clearTimeout(r.endT); dark(); if (!r) return false; face(false); try { r.sr.abort(); } catch (e) { /* ended */ } return true; }
 /** o.held = until he lets go; o.long(sure, maybe) = dictation: it goes on through every pause until deaf() */
 export function listen(o) {
   const x = o || {}; deaf(); hush(); if (!SR) { note('Voice needs the phone\'s own dictation (Safari on the iPhone, Chrome or Edge on a computer). Type your question instead.'); return null; }
-  if (V.isOn()) V.unlock(); const me = { long: !!x.long, sr: null, sure: '', heard: '', done: false, quiet: 0, finish: () => {} }; rec = me; note('');
-  const take = () => { if (rec !== me) return; rec = null; dark(); face(false); const t = DO.fix(me.heard, learned()); if (x.long) x.long(me.heard, '', 'end'); else if (t) { field.value = ''; if (!command(t)) ask(t); } };
+  if (V.isOn()) V.unlock(); const me = { long: !!x.long, sr: null, sure: '', heard: '', done: false, quiet: 0, endT: 0, finish: () => {} }, one = !x.held && !x.long; rec = me; note('');
+  /** one question: it is over when the words stop changing, sooner after a whole sentence, later after one that hangs in the air (../jarvis/live/endings.js), whatever the phone calls final */
+  const calm = () => { clearTimeout(me.endT); me.endT = setTimeout(() => { me.endT = 0; if (rec === me) { const r = me.sr; take(); stopIt(r); } }, IOS && isHail(me.heard) ? 650 : ENDS.patience(me.heard, PATIENCE)); };
+  const take = () => { if (rec !== me) return; clearTimeout(me.endT); rec = null; dark(); face(false); const t = DO.fix(me.heard, learned()); if (x.long) x.long(me.heard, '', 'end'); else if (t) { field.value = ''; if (!command(t)) ask(t); } };
   const start = () => {
     const r = me.sr = new SR(); r.lang = navigator.language && /^[a-z]{2}-/i.test(navigator.language) ? navigator.language : 'en-US'; r.interimResults = true; r.continuous = !!(x.held || x.long); r.maxAlternatives = 1; const before = me.sure;
     r.onresult = (e) => {
       if (rec !== me || me.sr !== r) return; let sure = '', maybe = ''; for (let i = 0; i < e.results.length; i++) { const t = e.results[i][0].transcript.trim(); if (e.results[i].isFinal) sure += t + ' '; else maybe += t + ' '; }
-      me.sure = (before + ' ' + sure).replace(/\s+/g, ' ').trim(); maybe = maybe.replace(/\s+/g, ' ').trim(); me.heard = (me.sure + ' ' + maybe).trim().slice(0, x.long ? 60000 : 400); me.quiet = 0; if (H() && meter.hidden) H().hear();
-      if (x.long) { x.long(me.sure, maybe); return; } field.value = me.heard; words(me.sure, maybe); if (sure && !maybe && !x.held) take(), stopIt(r);
+      me.sure = (before + ' ' + sure).replace(/\s+/g, ' ').trim(); maybe = maybe.replace(/\s+/g, ' ').trim(); const had = me.heard; me.heard = (me.sure + ' ' + maybe).trim().slice(0, x.long ? 60000 : 400); me.quiet = 0; if (H() && meter.hidden) H().hear();
+      if (x.long) { x.long(me.sure, maybe); return; } field.value = me.heard; words(me.sure, maybe); if (x.held) return; if (ENDS && me.heard && (me.heard !== had || !me.endT)) calm(); if (sure && !maybe && (!ENDS || ENDS.ending(me.heard) === 'done' || voiceCommand(me.heard))) take(), stopIt(r);
     };
     r.onspeechstart = () => { if (H() && meter.hidden) H().hear(); };
     r.onerror = (e) => {
@@ -103,7 +105,7 @@ export function listen(o) {
       note(k === 'service-not-allowed' ? 'This phone does not let me write down your voice here. Tap the field and use the microphone on the keyboard.' : k === 'not-allowed' ? (x.held && IOS ? 'On this phone, tap the microphone instead of holding it.' : 'The microphone is blocked. Allow it for this site in the settings of the phone or the browser.') : k === 'no-speech' ? 'I did not hear anything. Tap the mic and speak.' : k === 'audio-capture' ? 'I don\'t find a microphone here. Type your question instead.' : 'Voice stopped. Tap the mic to try again.');
       if (x.long) { x.long(me.sure, '', k); return; } if (!me.heard) deaf();
     };
-    r.onend = () => { if (rec !== me || me.sr !== r) return; if ((x.long || x.held) && !me.done && me.quiet++ < 40) { if (x.long) { me.sure = me.heard; x.long(me.sure, ''); } else me.sure = me.heard; setTimeout(() => { if (rec === me && !me.done) try { start(); } catch (e) { take(); } }, 120); return; } take(); };
+    r.onend = () => { if (rec !== me || me.sr !== r) return; if (one && me.endT && !me.done) { me.sure = me.heard; try { start(); } catch (e) { /* the clock goes on, and what he said is asked */ } return; } if ((x.long || x.held) && !me.done && me.quiet++ < 40) { if (x.long) { me.sure = me.heard; x.long(me.sure, ''); } else me.sure = me.heard; setTimeout(() => { if (rec === me && !me.done) try { start(); } catch (e) { take(); } }, 120); return; } take(); };
     r.start();
   };
   const stopIt = (r) => { try { r.stop(); } catch (e) { /* ended */ } };
@@ -169,12 +171,15 @@ function homeward(r) {
 }
 const wake = async () => waker || (waker = (await import('../jarvis/anywhere-wake.js?v=1')).createWake({ claps: () => import('./os/jarvis-plus.js').then((x) => x.claps),
   onWake(rest) { waker.held = true; if (rest) { if (!command(rest)) ask(rest); } else listen(); }, onState(s) { sign.hidden = !(s.on || (s.how && s.line)); sign.textContent = s.on ? 'I hear "Hey JARVIS". Stop' : 'Tap to listen again'; sign.dataset.off = s.on ? '' : '1'; if (!s.on && s.line) note(s.line); dispatchEvent(new Event('resize')); } }));
-const sign = btn('', () => { if (sign.dataset.off) waker.again(); else { waker.off(); note('I stopped listening for my name.'); } }, 'rm-chip'); sign.style.cssText = 'margin:0 var(--hs-gut);align-self:flex-start;width:auto;pointer-events:auto'; sign.hidden = true; hint.before(sign);
+const sign = btn('', () => { if (near) { near(); note('I stopped listening for my name.'); } else if (sign.dataset.off) waker.again(); else { waker.off(); note('I stopped listening for my name.'); } }, 'rm-chip'); sign.style.cssText = 'margin:0 var(--hs-gut);align-self:flex-start;width:auto;pointer-events:auto'; sign.hidden = true; hint.before(sign);
+/* the same ear for ten minutes after a talk that ended by itself (../jarvis/live/turns.js): the same sign while it is open, one tap shuts it */
+let near = null; addEventListener('jarvis:standby', (e) => { const d = e.detail || {}; if (waker && waker.on) return; near = d.on ? d.off : null; sign.hidden = !d.on; sign.dataset.off = ''; sign.textContent = d.on ? 'I hear "Hey JARVIS". Stop' : ''; if (d.ask && d.line) plate(d.line, [btn('Listen', () => { d.allow(true); plate(''); note('From the next talk on.'); }), btn('No', () => { d.allow(false); plate(''); })]); dispatchEvent(new Event('resize')); });
 async function turn(yes) { const w = await wake(); w.pause(); const s = await w.turn('word', yes); w.resume(); plate(s.line, s.ask ? [btn('Listen anyway', () => turn(true)), btn('No', () => plate(''))] : []); }
 /* anything else that has the microphone comes first: the wake word waits for it */
 setInterval(() => { if (!waker || !waker.on) return; const taken = !!rec || V.busy() || (window.JASK && window.JASK.open && window.JASK.open()) || !!(window.JLIVE_TALK && window.JLIVE_TALK.on); if (taken && !waker.held) { waker.pause(); waker.held = true; } else if (!taken && waker.held) { waker.held = false; waker.resume(); } }, 400);
 try { if (localStorage.getItem('jarvis.wake') === 'word') wake().then((w) => w.back()); } catch (e) { /* off */ }
 function around(t) {
+  if (window.JPHONE && window.JPHONE.takes && window.JPHONE.takes(t)) return false;          // "play some Drake", "directions to the gym": his phone, not the house
   const b = DO.bare(t), w = wants; wants = null;
   if (w && w.first && /^(?:it is made(?: run it)?|its made|made it|i made it|its there)$/.test(b)) { house.made(w.name); homeward({ text: `Asking your phone: ${w.name}.`, say: `${w.name}.`, run: w.then, name: w.name }); return true; }
   if (/^(?:(?:start |keep )?listen(?:ing)? for (?:hey jarvis|your name)|(?:turn on |switch on )?hey jarvis(?: on)?)$/.test(b) && b !== 'hey jarvis') { turn(false); return true; }

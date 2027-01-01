@@ -2,8 +2,8 @@
  * price level. Every steel ball is one time NQ reached it: an hour in, two hours out, its distance from the pane = the distance from the
  * level in quarter days (nq/hubs/roundnum.json, thinned evenly over the years, older left, newer right). Blue = it turned back and left a
  * crater, red = it went through and left a hole. The second pane is random prices: the eye finds no difference, and neither does the test. */
-import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=12';
-import { GLSL, filmed } from './filmkit.js?v=6';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=13';
+import { GLSL, filmed } from './filmkit.js?v=7';
 import { studio, Grade, backdrop } from './film.js?v=1';
 import { sun, hook, poster, RoundedBox } from './look_kit.js?v=2';
 

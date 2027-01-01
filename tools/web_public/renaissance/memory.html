@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../renaissance/motion.js?v=2"></script>
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=32"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=33"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
-<script src="fullscreen.js?v=10" defer></script>
+<script src="fullscreen.js?v=11" defer></script>
 <meta name="theme-color" content="#000000">
 <meta name="referrer" content="same-origin">
 <meta name="robots" content="noindex">
@@ -20,9 +20,10 @@
 <title>My memory · JARVIS</title>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="hs.css?v=7">
-<link rel="stylesheet" href="memory.css?v=3">
+<link rel="stylesheet" href="memory.css?v=4">
 <link rel="stylesheet" href="chrome.css?v=5">
-<script src="chrome.js?v=34" defer></script><!-- the bottom tab bar; the page keeps its own top row -->
+<script src="chrome.js?v=35" defer></script><!-- the bottom tab bar; the page keeps its own top row -->
+<script src="../renaissance/alive.js?v=1" data-scene="lattice" data-tone="neon" defer></script>
 </head>
 <!-- MY MEMORY (12-26): everything he told JARVIS, to see, edit and forget. PRIVACY: public site, so nothing of his is in this file; the words are read from this device
      (../jarvis/recall.js) and no request ever carries one. The picture = his own people: one light per thing he told, a ring = a promise still open. memory.js draws it all. -->
@@ -64,6 +65,15 @@
         <div class="mm-acts"><button type="button" class="hs-btn" id="mmCopy">Copy</button><button type="button" class="hs-btn" id="mmObs">Save to Obsidian</button></div>
       </details>
       <details class="hs-fold" id="mmHush" hidden><summary>What I stay quiet about<small id="mmHushN"></small></summary><div id="mmHushL"></div></details>
+      <details class="hs-fold" id="mmAi"><summary>What an AI may read<small id="mmAiN"></small></summary>
+        <div class="mm-lv" id="mmLv" role="radiogroup" aria-label="What an AI may read"></div>
+        <p class="mm-p">Money, health, numbers, addresses, passwords and your accounts never go, whatever you choose.</p>
+        <div id="mmGo"></div>
+      </details>
+      <details class="hs-fold" id="mmLearn"><summary>Learning from what I say<small id="mmLearnN"></small></summary>
+        <p class="mm-p" id="mmLearnT"></p>
+        <div class="mm-acts"><button type="button" class="hs-btn" id="mmLearnB"></button></div>
+      </details>
       <details class="hs-fold"><summary>Backup<small>A file you keep</small></summary>
         <p class="mm-p">Clearing Safari's website data erases your memory. Keep a copy, or move it to your computer.</p>
         <div class="mm-acts"><button type="button" class="hs-btn" id="mmOut">Download a copy</button><label class="hs-btn mm-file">Bring a copy back<input type="file" id="mmIn" accept="application/json,.json"></label></div>
@@ -72,7 +82,7 @@
         <p class="mm-p">Deletes every line JARVIS kept on this device. Your Planner and your Obsidian stay as they are.</p>
         <div class="mm-acts"><button type="button" class="hs-btn mm-bad" id="mmWipe">Forget everything</button></div>
       </details>
-      <p class="mm-foot">Only on this device. Nothing here is sent to an AI.</p>
+      <p class="mm-foot" id="mmFoot">Kept on this device.</p>
     </section>
   </div>
 </main>
@@ -83,12 +93,13 @@
     <div class="mm-f" role="group" aria-label="What it is"><span>What it is</span><div class="mm-kinds" id="mmK"></div></div>
     <div class="mm-two"><label class="mm-f" id="mmWhoF"><span>Person</span><input id="mmW" type="text" maxlength="60"></label><label class="mm-f" id="mmDueF"><span>By when</span><input id="mmD" type="date"></label></div>
     <label class="mm-f" id="mmWhyF"><span>Why</span><input id="mmY" type="text" maxlength="200"></label>
+    <label class="mm-between"><input id="mmH" type="checkbox"><span>Between us. No AI ever reads this line</span></label>
     <div class="mm-prev" id="mmPrev"></div>
     <p class="mm-err" id="mmErr" role="alert"></p>
     <div class="mm-acts"><button type="submit" class="hs-btn" data-main id="mmSave">Save</button><button type="button" class="hs-btn mm-bad" id="mmDel">Forget this</button></div>
   </form>
 </dialog>
 <div class="mm-toast" id="mmToast" role="status" hidden><span id="mmToastT"></span><button type="button" id="mmUndo">Undo</button></div>
-<script type="module" src="memory.js?v=6"></script>
+<script type="module" src="memory.js?v=7"></script>
 </body>
 </html>

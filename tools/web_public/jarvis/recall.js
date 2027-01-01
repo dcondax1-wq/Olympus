@@ -1,6 +1,6 @@
 // JARVIS remembers (12-26): what he told JARVIS, asked back in his own words. People, promises, decisions, facts, "what did I say about X", the daily note.
 // One ES module, no DOM, no network, no new storage of its own words: it reads what is already on this phone.
-//   import { createRecall } from './recall.js?v=3';
+//   import { createRecall } from './recall.js?v=4';
 //   const R = createRecall({ storage?, now?, save? });      save({ title, text }) -> Promise<{ ok, path, uri, error }>  (vault-link.js: the daily note into his Obsidian)
 //   R.match(text) -> bool            is this one for the memory? Call it for EVERY message: another question lets a waiting "yes or no" go
 //   await R.answer(text) -> { text, say, intent: 'm_*', private: true, from, links, pending? } | null        null = not here, the other parts answer
@@ -15,9 +15,9 @@
 
 import { createMemStore, MEM_KEY, understand, dayOf, dayPlus, okDay, dueIn, noDay, keywords, isName, hasSecret } from './memstore.js';
 import { norm, tokens } from './router.js';
-import { createDay } from './notice-day.js?v=2';
-import { learn, keyOf, isTell, homeOf } from './learn.js?v=1';
-import { createThread } from './thread-day.js?v=2';
+import { createDay } from './notice-day.js?v=3';
+import * as LEARN from './learn.js?v=2'; const learn = LEARN.learn, keyOf = LEARN.keyOf, isTell = LEARN.isTell, askTail = LEARN.askTail || (() => null), homeOf = LEARN.homeOf, LEARN_WHY = LEARN.WHY || {};          // by name of the module: a saved old learn.js has no pieces and no WHY
+import { createThread } from './thread-day.js?v=3';
 
 const ASST = 'jarvis.assistant.v1', PLAN = 'ren.planner.v2', TASKS = 'ren.planner.tasks', WAIT = 180e3;
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), arr = (x) => (Array.isArray(x) ? x : []), str = (v, n) => String(v == null ? '' : v).slice(0, n || 400);
@@ -87,6 +87,7 @@ export function recallMatch(t0) {
   if (/^(?:my )?[\w' -]{2,30}$/i.test(t) && t.split(' ').length < 4) return { k: 'name', q: end(t) };
   if (/\?\s*$/.test(plain(t0)) || /^(?:what|when|where|who|why|how|is|are|do|does|did|can|could|should|would|will)\b/i.test(t)) return null;
   if (/^(?:remember|don'?t forget|keep in mind|note|journal|remind|add|draft|text|email|write|forget)\b/i.test(t)) return null;               // act.js keeps those, with its own yes
+  if (askTail(t)) return null;          // "I owe him $50 how do I tell him": he asks
   const u = understand(t, 0); if (u.kind === 'promise' || u.kind === 'decision') return { k: 'tell', u: u.kind, text: cap(t) };
   if (u.kind === 'person' && /^(?:new )?(?:contact|person|client)\s*[:,-]|^i (?:just )?met\b|^met\b/i.test(t)) return { k: 'tell', u: 'person', text: cap(t.replace(/^(?:new )?(?:contact|person|client)\s*[:,-]\s*/i, '')) };
   return null;
@@ -206,18 +207,17 @@ export function createRecall(o0) {
 
   const waiting = () => !!wait && nowMs() - wait.at < WAIT;
   /* ---------------------------------------------------------------------------------------------- 12-30: heard in passing, and what he says about the last thing said */
-  const LEARN_WHY = { health: 'your health', money: 'your money', private: 'your private life', address: 'your address', legal: 'a legal matter' };
   const offerDay = (say, go, x) => { const r = offer('day', say, async () => { const y = await go(); if (y && y.back) { did = { at: nowMs(), back: y.back, say: y.backSay || 'Taken back.' }; delete y.back; delete y.backSay; } return y; }, x); wait.no = 'Fine, they stay where they are. Good night.'; return r; };
   /** one learned line into the memory -> { item, old?, known? } | null */
   function put(x, said, via) {
     const l = mem.list(), same = l.find((y) => norm(y.text) === norm(x.text)), old = same || l.find((y) => (y.kind === x.kind || y.via) && keyOf(y.text) === x.key), extra = { via, said: said.slice(0, 200), ...(x.who ? { who: x.who } : {}), ...(x.due ? { due: x.due } : {}) };
-    if (same) return { item: same, known: true }; if (old) { const r = mem.update(old.id, { text: x.text, ...extra, due: x.due || null }); return r.ok ? { item: r.item, old: old.text, oldT: old.u || old.t, before: old } : null; }
+    if (same) { const just = nowMs() - (+same.u || +same.t || 0) < 9e4, was = just && Array.isArray(same.prev) && same.prev[0]; return { item: same, known: !just, ...(was && was.text ? { old: was.text, oldT: was.t, before: { ...same, text: was.text, prev: same.prev.slice(1) } } : {}) }; } /* kept in passing a moment ago, by another ear: for him it is still the first time */ if (old) { const r = mem.update(old.id, { text: x.text, ...extra, due: x.due || null }); return r.ok ? { item: r.item, old: old.text, oldT: old.u || old.t, before: old } : null; }
     const r = mem.remember(x.text, { kind: x.kind, ...extra }); return r.ok ? { item: r.item, ...(r.replaced ? { old: r.previous } : {}) } : null;
   }
   // the whole message only tells something worth keeping: he gets one short word back. A promise or a decision keeps its own yes (tell)
   const told2 = (t) => { if (!isTell(t)) return null; const m = recallMatch(t); if (m && /^(?:tell|move|drop|kept|save|didit|theydid)$/.test(m.k)) return null; const l = learn(t, nowMs()); return l.length ? l : null; };
   function heard(t) {
-    const l = told2(t), hush = l.find((x) => x.ask); if (hush) { const r = offer('keep', `That is about ${LEARN_WHY[hush.ask] || 'something private'}. Shall I keep it, on this phone only? "${hush.text}"`, () => { const p = put(hush, t, 'yes'); if (!p) return reply('m_none', 'That was not saved.', { links: [] }); did = { at: nowMs(), back: () => (p.before ? mem.restore([p.before]) : mem.forget(p.item.id)), say: 'Forgotten again.' }; return reply('m_kept', 'Kept, on this phone only.\nSay "undo" now to take it back.', { say: 'Kept, on this phone only.' }); }, { say: `That is private. Shall I keep it, on this phone only? Yes or no?` }); wait.no = 'Good. It is not kept anywhere.'; return r; }
+    const l = told2(t); if (still() && !l.every((x) => /^(?:style|name)$/.test(x.key))) return reply('m_off', 'Heard, and not kept: you asked me to stop remembering.\nSay "start remembering" when you want me to keep things again.', { say: 'Heard, and not kept.', links: [] }); const hush = l.find((x) => x.ask); if (hush) { const r = offer('keep', `That is about ${LEARN_WHY[hush.ask] || 'something private'}. Shall I keep it, on this phone only? "${hush.text}"`, () => { const p = put(hush, t, 'yes'); if (!p) return reply('m_none', 'That was not saved.', { links: [] }); did = { at: nowMs(), back: () => (p.before ? mem.restore([p.before]) : mem.forget(p.item.id)), say: 'Forgotten again.' }; return reply('m_kept', 'Kept, on this phone only.\nSay "undo" now to take it back.', { say: 'Kept, on this phone only.' }); }, { say: `That is private. Shall I keep it, on this phone only? Yes or no?` }); wait.no = 'Good. It is not kept anywhere.'; return r; }
     const done = l.map((x) => ({ x, p: put(x, t, 'talk') })).filter((y) => y.p); if (!done.length) return reply('m_none', 'This phone has no room left, so it was not saved.', { links: [] }); const news = done.filter((y) => !y.p.known); lastItem = { at: nowMs(), id: done[0].p.item.id };
     if (!news.length) return reply('m_learned', 'I know. You told me before.', { links: [] });
     did = { at: nowMs(), back: () => news.forEach((y) => (y.p.before ? mem.restore([y.p.before]) : mem.forget(y.p.item.id))), say: 'Taken back.' }; const c = news.find((y) => y.p.old), f = news[0].x, one = c ? `Noted: ${dot(toYou(c.x.text))} ${cap(on(c.p.oldT || 0))} you told me "${c.p.old}". The new one counts now.` : f.key === 'style' ? (/short/.test(f.text) ? 'Short from now on.' : 'More detail from now on.') : f.key === 'name' ? `${dot(cap(f.text.replace(/^Call me /, '')))} Noted.` : `Noted: ${and(news.map((y) => toYou(y.x.text).replace(/[.]$/, '')))}.${USE[f.key.split(':')[0]] || USE[f.key] ? ' ' + (USE[f.key] || USE[f.key.split(':')[0]]) : ''}`;
@@ -225,7 +225,9 @@ export function createRecall(o0) {
   }
   const USE = { payday: 'I hold your bills against it from now on.', date: 'I tell you a few days before.', 'work.hours': 'I keep your day clear of it.', goal: 'I will hold you to it, one small step at a time.' };
   /** something he said on the way to something else: kept when it is plain, never when it is private */
-  function observe(t0) { if (!DAY) return []; const t = plain(t0); if (!t || HIDE.test(t) || dayFor(t) || mem.list().some((x) => x.said && norm(x.said) === norm(t0) && nowMs() - x.u < 300e3) || (waiting() && (YES.test(t) || NO.test(t)))) return []; return learn(t, nowMs()).filter((x) => !x.ask).map((x) => put(x, t, 'talk')).filter((p) => p && !p.known).map((p) => p.item); }
+  /** "stop remembering" and "off the record" (knows.js writes the mark) hold for this ear too */
+  const still = () => { try { const v = store().getItem('jarvis.learn.off'); return v === '1' || +v > nowMs(); } catch (_) { return false; } };
+  function observe(t0) { if (!DAY || still()) return []; const t = plain(t0); if (!t || HIDE.test(t) || dayFor(t) || mem.list().some((x) => x.said && norm(x.said) === norm(t0) && nowMs() - x.u < 300e3) || (waiting() && (YES.test(t) || NO.test(t)))) return []; return learn(t, nowMs()).filter((x) => !x.ask).map((x) => put(x, t, 'talk')).filter((p) => p && !p.known).map((p) => p.item); }
   // "how do you know that", "that's wrong, it is Marko", "forget that": about the one line he was just told
   const HOWKNOW = /^(?:how (?:do|did|would) you know(?: (?:that|this|it))?|where (?:did|do) you (?:get|have|know) (?:that|this|it)(?: from)?|who told you(?: that| this)?|when did i (?:say|tell you) (?:that|this))$/i, WRONG = /^(?:no,? |nope,? |wrong,? )?(?:that'?s|that is|it'?s|this is)? ?(?:wrong|not right|not true|incorrect|old|outdated)?[,.;: ]*(?:it'?s|it is|it should be|make it|change it to|the right (?:one|name|answer) is) (?!not\b|fine|ok|good|wrong|true|right\b)(.{2,80})$/i, FORGET = /^(?:please )?(?:forget|delete|erase|drop) (?:that|this|it)(?: again)?$/i;
   function aboutLast(t0) {
@@ -240,10 +242,12 @@ export function createRecall(o0) {
   function match(t0) {
     const t = plain(t0); if (TH) TH.hear(t); if (waiting() && (YES.test(t) || NO.test(t))) return true;
     if (did && nowMs() - did.at < WAIT && /^\W*(?:undo|undo that|take (?:it|that) back)\W*$/i.test(t)) return true; if (dayFor(t)) return true; wait = null; did = null; noday = null; if (DAY && (aboutLast(t) || TH.match(t) || DAY.match(t) || told2(t))) return true; const m = recallMatch(t);
-    if (!m) return false; if (m.k === 'who') return !!person(m.q) || (/^who\b/i.test(t.replace(LEAD, '')) && !DASH.test(m.q) && !!(factOf(t) || {}).who); if (m.k === 'about' && DASH.test(m.q) && !/\bi (?:ever )?(?:said|say|told|tell|mention)/i.test(t)) return find(m.q, 1).length > 0; if (m.k === 'whodoes') return !!whoDoes(t); if (m.k === 'promto') return !!person(m.q) || /^did i promise/i.test(t.replace(LEAD, ''));
+    if (!m) return false; if (m.k === 'who') return !other(m.q) && (!!person(m.q) || /^who\b/i.test(t.replace(LEAD, '')) && !DASH.test(m.q) && !!(factOf(t) || {}).who); if (m.k === 'about' && DASH.test(m.q) && !/\bi (?:ever )?(?:said|say|told|tell|mention)/i.test(t)) return find(m.q, 1).length > 0; if (m.k === 'whodoes') return !!whoDoes(t); if (m.k === 'promto') return !!person(m.q) || /^did i promise/i.test(t.replace(LEAD, ''));
     if (m.k === 'decided' || m.k === 'why') return decisions(m.q).length > 0; if (m.k === 'move') return !!dueIn(' by ' + m.to.replace(/^(?:by|on) /i, ''), nowMs()) && promises({ dir: 'out' }).length > 0; if (m.k === 'drop') return aboutAll(m.q).length > 0; if (/^(?:whoprom|name)$/.test(m.k)) return !!person(m.q); if (m.k === 'fact') return !!factOf(t); if (m.k === 'paid') return owed(m.q).length > 0; if (m.k === 'promwho') return find(m.q, 8).some((h) => h.item.kind === 'promise'); if (m.k === 'whyso') return whySo(m.q).length > 0; if (m.k === 'didit' || m.k === 'theydid') return doneBy(m).length > 0; if (m.k === 'when') return find(m.q, 1).length > 0; return true;
   }
   // one line that holds every word of the question, and the kind of answer it asks for (a number, a day, a place)
+  /** "marco polo" while he only knows a Marco: somebody else */
+  const other = (q) => { const w = norm(q).split(' '); return w.length === 2 && w[1].length > 2 && !!person(w[0]) && !all().some((x) => { const s = norm(`${x.text} ${x.who || ''}`).split(' '); return s.includes(w[0]) && s.includes(w[1]); }); };
   function factOf(t) {
     const w = plain(t).replace(LEAD, '').toLowerCase(), ks = keywords(w.replace(/^(where|when|what|who|how|that)'?s\b/, '$1')).filter((k) => !FILL.has(k)); if (!ks.length) return null;
     const own = (x) => { const ws = tokens(x.text + ' ' + (x.who || '')), eq = (a, b) => a === b || a + 's' === b || a === b + 's' || a.replace(/(?:ing|ed|es|s|ic)$/, '') === b.replace(/(?:ing|ed|es|s|ic|y)$/, ''); return ks.every((k) => ws.some((y) => eq(k, y))); };

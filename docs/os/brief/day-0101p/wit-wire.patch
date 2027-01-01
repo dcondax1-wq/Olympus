@@ -1,0 +1,47 @@
+diff --git a/tools/web_public/jarvis/agent.js b/tools/web_public/jarvis/agent.js
+index aef248b06..7db90e04f 100644
+--- a/tools/web_public/jarvis/agent.js
++++ b/tools/web_public/jarvis/agent.js
+@@ -690,7 +690,7 @@ export function createAgent(opts) {
+       const scrub = (t) => { try { return typeof o.scrub === 'function' ? String(o.scrub(t)) : t; } catch (_) { return ''; } };     // his Planner's own words (chain.js, brain.js planScrub): cut from all that leaves but his question
+       const coreText = scrub(cutTo(typeof core === 'string' ? core : isObj(core) ? str(core.text, 9000) : '', CORE_TOKENS)), coreFrom = isObj(core) ? str(core.from, 160) : '';
+       const page = isObj(x.page) ? one(x.page.title || x.page.label || x.page.id, 80) : one(x.page, 80), when = et(now());
+-      const desk = !M || !!x.desk; let sys = `${M && !desk ? MIND : SYSTEM}\n\nNOW: ${when}, ${new Date(now()).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' })}.${page ? ` He is looking at the page "${page}".` : ''}${x.voice ? ' This is spoken aloud: at most 2 short sentences, no symbols.' : ''}${desk || coreText ? `\n\nFACTS${coreFrom ? ` (${coreFrom})` : ''}:\n${coreText || 'none loaded; say so if he asks about his numbers.'}` : ''}${M && x.him ? `\n\n${scrub(str(x.him, 2400))}` : ''}${M ? openings(x.history) : ''}`; if (x.bare) sys = `${SYSTEM}\n\nNOW: ${when}.`; const many = !x.bare && severalIn(text); if (many) sys += '\n\n' + SYSTEM_STEPS;
++      const desk = !M || !!x.desk; let sys = `${M && !desk ? MIND : SYSTEM}\n\nNOW: ${when}, ${new Date(now()).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' })}.${page ? ` He is looking at the page "${page}".` : ''}${x.voice ? ' This is spoken aloud: at most 2 short sentences, no symbols.' : ''}${desk || coreText ? `\n\nFACTS${coreFrom ? ` (${coreFrom})` : ''}:\n${coreText || 'none loaded; say so if he asks about his numbers.'}` : ''}${M && x.him ? `\n\n${scrub(str(x.him, 2400))}` : ''}${M ? openings(x.history) : ''}${M && globalThis.window && window.JWIT ? '\n\n' + scrub(window.JWIT.style(text, { short: true })) : ''}`; if (x.bare) sys = `${SYSTEM}\n\nNOW: ${when}.`; const many = !x.bare && severalIn(text); if (many) sys += '\n\n' + SYSTEM_STEPS;
+       const book = numberBook(); [coreText, text, SYSTEM.slice(SYSTEM.indexOf('Accounts:'))].forEach((s) => book.add(s));
+       // the old turns, squeezed: the last few, his words and the answers' first lines
+       // the last answers nearly whole ("make that shorter", "which of those"), the older ones by their first words; a free Groq minute holds 8,000 tokens, Gemini's far more
+diff --git a/tools/web_public/jarvis/front.js b/tools/web_public/jarvis/front.js
+index 79a4b8c4f..007e83bba 100644
+--- a/tools/web_public/jarvis/front.js
++++ b/tools/web_public/jarvis/front.js
+@@ -98,7 +98,7 @@ export function dayOf(t0, now = Date.now()) {
+ }
+ export function sum(t0) {
+   const t = bare(t0).replace(/[?!]+$/, '').trim(); if (t.length > 160 || DO.test(t) || /^(?:i|we|he|she|they|log|note)\b(?! want\b)/.test(t)) return null; let m; const pc = '(\\d+(?:\\.\\d+)?) ?(?:%|percent)', say = (text) => ({ text, say: text, intent: 'sum', src: 'rules', from: 'Worked out here', links: [], private: false });
+-  if ((m = new RegExp(`^(?:how (?:do|would|should) (?:i|we) )?(?:split|divide|share) (?:up )?(?:a |an |the |this |our )?(?:(?:bill|check|tab|dinner|lunch|cost)(?: of| for)? )?${money}(?: (?:bill|check|tab|dinner|lunch))?\\b.*?\\b(?:between|among|by|with|across|for|over|into) (?:the )?(\\d+|${Object.keys(NUM).join('|')})\\b(.*)$`).exec(t))) { const a = val(m[1]), n = NUM[m[2]] || +m[2], tip = (new RegExp(pc + ' tip').exec(t) || [])[1]; if (!a || !n || n > 500) return null; const all = a * (1 + (tip ? +tip / 100 : 0)); return say(`${usd(all / n)} each${tip ? `. With the ${tip}% tip it is ${usd(all)} in all, for ${n} people.` : `, for ${n} people.`}`); }
++  if ((m = new RegExp(`^(?:how (?:do|would|should) (?:i|we) )?(?:split|divide|share) (?:up )?(?:a |an |the |this |our )?(?:(?:bill|check|tab|dinner|lunch|cost)(?: of| for)? )?${money}(?: (?:bill|check|tab|dinner|lunch))?\\b.*?\\b(?:(?:between|among|by|with|across|for|over|into) (?:the )?(\\d+|${Object.keys(NUM).join('|')})\\b(?! ?(?:%|percent))|(\\d+|${Object.keys(NUM).join('|')}) ways\\b)(.*)$`).exec(t))) { const a = val(m[1]), w = m[2] || m[3], n = NUM[w] || +w, tip = (new RegExp(pc + ' tip').exec(t) || [])[1]; if (!a || !n || n > 500) return null; const all = a * (1 + (tip ? +tip / 100 : 0)); return say(`${usd(all / n)} each${tip ? `. With the ${tip}% tip it is ${usd(all)} in all, for ${n} people.` : `, for ${n} people.`}`); }
+   if ((m = new RegExp(`\\b${pc} tip (?:on|for|of) (?:a |an |the )?(?:bill of |check of )?${money}`).exec(t)) || (m = new RegExp(`${money} .{0,24}?${pc} tip\\b`).exec(t)) && (m = [0, m[2], m[1]])) return say(`${usd(val(m[2]) * +m[1] / 100)} tip, ${usd(val(m[2]) * (1 + +m[1] / 100))} in all.`);
+   if ((m = new RegExp(`${money}\\b.{0,40}?\\b${pc} (?:off|discount|cheaper|less)\\b`).exec(t)) || (m = new RegExp(`\\b${pc} (?:off|discount on) (?:of )?(?:a |an |the )?(?:[a-z]+ (?:that |for |at |of )?(?:costs? )?)?${money}`).exec(t)) && (m = [0, m[2], m[1]])) { const a = val(m[1]), p = +m[2]; return p > 100 ? null : say(`${usd(a * (1 - p / 100))}. You save ${usd(a * p / 100)}.`); }
+   if ((m = /^(?:solve|what is x (?:if|in|when)|find x(?: if| in| when)?)[: ]+(?:for x[: ,]*)?([-+\d.x* ]+)=([-+\d.x* ]+)$/.exec(t))) { const side = (q) => { let x = 0, c = 0, left = q.replace(/[ *]/g, '').replace(/([+-]?)(\d*\.?\d*)(x?)/g, (z, g, d, v) => { if (!d && !v) return g; const n = (g === '-' ? -1 : 1) * (d ? +d : 1); if (v) x += n; else c += n; return ''; }); return left ? null : [x, c]; }, A = side(m[1]), B = side(m[2]); if (!A || !B || A[0] === B[0]) return null; const x = (B[1] - A[1]) / (A[0] - B[0]); return Number.isFinite(x) ? { ...say(`x = ${Math.round(x * 1e4) / 1e4}.`), steps: true } : null; }
+@@ -135,6 +135,7 @@ export function createFront(o) {
+     if (his) return { ...base, intent: 'no_answer', text: 'I have nothing written down about that, sir. Tell me once and I keep it.', say: 'I have nothing written down about that. Tell me once and I keep it.' };
+     if (THANKS.test(bare(t))) return { ...base, intent: 'thanks', text: 'Any time, sir.', say: 'Any time, sir.' }; if (!ASKED.test(bare(t)) && !DO.test(bare(t))) { const x = HEARD[heard++ % HEARD.length]; return { ...base, intent: 'chat', text: x, say: x, private: true }; }          // talk never ends in a search link
+     const first = get(OFFER) !== today(Date.now()); if (first) put(OFFER, today(Date.now()));
++    const W = globalThis.window && window.JWIT; if (W && W.honest) { const h = W.honest(t).text, s = first ? `${h} ${W.offer()}` : h; return { ...base, intent: first ? 'ai_setup_offer' : 'no_answer', sources: [seek(t)], follow: first ? ['Set up smart mode'] : [], text: s, say: s }; }          // other words every time (jarvis/wit)
+     return { ...base, intent: first ? 'ai_setup_offer' : 'no_answer', sources: [seek(t)], follow: first ? ['Set up smart mode'] : [], text: first ? 'I do not know that one from what is on this device, sir. A free Google key changes that: one minute, no card, and I answer anything. Say "set up smart mode" and I take you through it.' : 'I do not know that one, sir. One tap looks it up.', say: first ? 'I do not know that one yet. A free Google key changes that in a minute. Say, set up smart mode.' : 'I do not know that one. One tap looks it up.' };
+   }
+   /** the parts side by side: the thing to do on the device, the question with the mind. His words wait a moment for "done", so that it stands first */
+diff --git a/tools/web_public/renaissance/os/jarvis-plus.js b/tools/web_public/renaissance/os/jarvis-plus.js
+index afb4c5a23..2365440cb 100644
+--- a/tools/web_public/renaissance/os/jarvis-plus.js
++++ b/tools/web_public/renaissance/os/jarvis-plus.js
+@@ -201,7 +201,7 @@ export function mount(room, OS) {
+     const r = await F.ask(t, op); if (r && r.smart && !r.pending) { rest = null; held = null; await Promise.race([heardMind(t, r), new Promise((ok) => setTimeout(ok, 60))]); } return r;
+   };
+   { const ask0 = J.ask, clock = import('../../jarvis/later.js').catch(() => null); J.ask = async (t, op) => { const C = await clock; if (C) C.running(1); try { return await ask0(t, op); } finally { if (C) C.running(-1); } }; }          // what waits for a quiet page waits while he is answered
+-  const heardMind = async (t, r) => { const [T, E, F, K, S, P, M] = await Promise.all([thread, hearing, firstEar, work, reader, plainly, teams]); for (const X of [T, E, F, K, S, P, M]) try { if (X && X.note) X.note(t, r); } catch (e) { /* one ear's fault is its own */ } by = 'page'; lastR = r; };
++  const heardMind = async (t, r) => { const [T, E, F, K, S, P, M] = await Promise.all([thread, hearing, firstEar, work, reader, plainly, teams]); for (const X of [T, E, F, K, S, P, M]) try { if (X && X.note) X.note(t, r); } catch (e) { /* one ear's fault is its own */ } if (window.JWIT) window.JWIT.note(t, r); by = 'page'; lastR = r; };
+   const WORDS = 'jarvis.words2ai', mayRead = () => { try { return localStorage.getItem(WORDS) === '1'; } catch (e) { return false; } };
+   const answer = async (t, op) => {
+     const P0 = op && op.images && op.images.length ? null : await plainly, p0 = P0 && P0.first(t);

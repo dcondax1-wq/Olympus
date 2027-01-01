@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../renaissance/motion.js?v=2"></script>
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=32"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=33"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -60,6 +60,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offs
 [hidden]{display:none!important}
 code{background:var(--code);border-radius:6px;padding:1px 6px;font-size:14px;word-break:break-all}
 </style>
+<script src="../renaissance/alive.js?v=1" data-scene="sky" data-tone="neon" defer></script>
 </head>
 <body>
 <main>
@@ -155,7 +156,7 @@ code{background:var(--code);border-radius:6px;padding:1px 6px;font-size:14px;wor
 </main>
 <script src="botlight.js?v=13" defer></script>
 <script type="module">/* tonight, from the same files JARVIS answers from; text only (textContent) */
-import { createNow } from '../jarvis/now.js?v=11';
+import { createNow } from '../jarvis/now.js?v=12';
 const $ = (id) => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
 async function draw() {
   const n = await createNow().night(), any = n.rows.length || n.dates.length;

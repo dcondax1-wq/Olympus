@@ -66,7 +66,8 @@ const firstWords = (t, n = 420) => { const s = String(t || ''); if (s.length <= 
 
 export function mount(room, OS) {
   const J = window.JARVIS_SMART; if (!J) { return new Promise((ok) => addEventListener('jarvis:smart', () => ok(mount(room, OS)), { once: true })); } if (J.plus) return J.plus;
-  const here = OS.phone ? 'phone' : 'computer', page = J.ask.bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
+  const here = OS.phone ? 'phone' : 'computer', page = (J.page || J.ask).bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
+  let noAi = 0; const aiOn = () => !noAi && !!((J.status() || {}).smart || {}).active;          // noAi: the mind could not take this sentence, so the ears do it as if there were no key
   let by = 'core', held = null, extra = null, stopNow = null, ear = null, soon = 0;
   /** his Planner and the engine keep ONE list: joined when JARVIS starts and after every answer of the engine (today.js: sync) */
   let due = false; const join = () => { clearTimeout(soon); due = false; return import('./today.js?v=4').then((m) => m.sync(OS)).then((r) => { if (r && r.ok && (r.change.length || r.remove.length)) dispatchEvent(new Event('olympus:list')); return r; }).catch(() => { /* the next answer joins them */ }); };
@@ -86,7 +87,7 @@ export function mount(room, OS) {
 
   /** one sentence to the core: a tool, a mission or the brain (/api/say). After his yes to a private one, the brain is asked again with it */
   async function core(q, send, open) {
-    const has = !!((J.status() || {}).smart || {}).active, r = send || open ? await run('ask_anything', { question: q, page_key: has, ...(send ? { send: true } : {}) }) : await run(null, q); r.tool = r.tool || r.did;
+    const has = aiOn(), r = send || open ? await run('ask_anything', { question: q, page_key: has, ...(send ? { send: true } : {}) }) : await run(null, q); r.tool = r.tool || r.did;
     if (r.can_send) return hold(r.say, () => core(q, true));
     if (/^I found no task like\b/.test(r.say || '')) return { miss: r.say };          // not a task of the engine: his Planner holds the events ("move the haircut to 4")
     if (r.ok) lists(400);
@@ -111,10 +112,10 @@ export function mount(room, OS) {
     if (was && Date.now() - was.at < 120000) { if (/^(yes|yep|yeah|ok|okay|sure|send it|ready|go|do it)([,. ]+(yes|please|then|now|do it|go|go ahead|send it|sir|jarvis|confirm|that|cancel it|sure))*\W*$/i.test(q)) return was.yes(); if (/^(no|nope|cancel|stop|never ?mind)\b/i.test(q)) return plain('OK. Nothing was sent.'); }
     const pics = !!(op.images && op.images.length); if (!pics && J.refuses && J.refuses(q)) return page(text, op);          // an order, a payment, a private thing for a stranger: no, in the page's words, before any engine or AI
     const up = !pics && /^\W*(?:please |jarvis,? |hey |ok |can you |could you )*(?:look up|wiki(?:pedia)?)(?: on wikipedia| for)? (?!my\b|our\b|online\b|the web\b)(.{2,120}?)[\s?.!]*$/i.exec(q);          // "look up ..." is his own order: Wikipedia, now (it was never sent before 12-31)
-    if (up && !((J.status() || {}).smart || {}).active) { const r = await OS.run('world_fact', { question: up[1] }).catch(() => null); if (r && r.say) return shape(r); }
+    if (up && !aiOn()) { const r = await OS.run('world_fact', { question: up[1] }).catch(() => null); if (r && r.say) return shape(r); }
     const offer = !pics && H ? H.offered(q) : ''; if (offer) text = q = offer;          // "do it" = the thing he just offered, on the page or in the engine
     if (due && /\b(lists?|tasks?|to-?dos?|planner|do|due|today|tonight|tomorrow|week|weekend|first|next|have|when|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(q)) await Promise.race([join(), new Promise((ok) => setTimeout(ok, 1500))]);          // what he said a moment ago is on the list he asks about
-    const smart = !!((J.status() || {}).smart || {}).active, phone = !!OS.phone;
+    const smart = aiOn(), phone = !!OS.phone;
     if (pics && !smart) { const f = op.images[0]; return hold('This picture goes to Claude on your own plan to be read. Send it?', async () => shape(await run('look_at_picture', { picture: f.data, question: q || 'What is this?' }, 'Claude is looking at the picture'))); }
     if (pics) return page(text, op);
     // what this phone knows to the dollar and the minute is answered here, key or no key: faster, free, and his balances go to nobody
@@ -123,6 +124,7 @@ export function mount(room, OS) {
     if (E && E.text) return plain(E.text, 'core_edit'); if (E && E.run) { let r = null; for (const s of E.run) { r = await core(s); if (r.miss || held) { held = null; r = { miss: 'not the engine' }; break; } } if (r && !r.miss) return { ...tidy(r), asked: E.run[E.run.length - 1] }; }
     if (/^(stop|cancel|abort)( (it|that|this|now|please))*\W*$/i.test(q)) { halt(); const p = await page(text, op); if (p && p.intent === 'act_cancel') return p; const r = await OS.say(q).catch(() => null); return r && r.ok && /^(Stopped|Taken back|OK, I leave)/.test(r.say || '') ? { ...p, text: r.say, say: r.say } : p; }          // the voice at once, then the job that runs
     if (SCREEN.test(q)) return look(/^(please |jarvis,? |hey )*(look at|see|read|check) (my|this|the) (screen|monitor|display)\W*$/i.test(q) ? undefined : q);
+    if (/^\W*(?:please |can you |ok |and |jarvis,? )*(?:text|message|whatsapp|e-?mail)\b/i.test(q) && !/^\W*(?:please )?send it\b/i.test(q)) { const c = await OS.get('can?q=' + encodeURIComponent(q)).catch(() => null); if (c && c.tool && !c.weak && !c.ask && !c.plan) { const r = await core(q); if (!r.miss) return { ...r, private: true }; } }          // "text Nora that I am late" right after a question nobody knew: an errand, not talk about being late
     if (J.mine && J.mine(q)) { const p = await page(text, op); if (p && p.sources && p.sources.length) extra = { sources: p.sources }; if (p && p.via && GAVE_UP(q, p) && p.intent !== 'tool_error') { const r = await core(p.via); if (!r.miss) return { ...r, asked: p.via }; } if (p && (/^(human|jobs)$/.test(p.src) || p.intent === 'tool_error' || !GAVE_UP(q, p))) { if (phone || smart || p.intent !== 'no_answer') return p; const r = await core(q); return r.miss ? p : r; } }
     if (phone && BRIEFS.test(q)) { const p = await page(text, op); if (!LOST(p)) return p; }
     const own = H && H.recall ? H.recall(q) || (H.about ? H.about(q) : '') : ''; if (own) { const r = await core(`what do you know about ${own}`); if (!r.miss && !/^(Nothing saved|I (have|know) nothing)/.test(r.text)) return { ...r, private: true }; }          // what he told JARVIS himself, before any page is searched
@@ -147,21 +149,21 @@ export function mount(room, OS) {
     if ((p && p.private) || !GAVE_UP(q, p)) return p;
     const r = await core(q); if (r.taps) extra = r.taps; return r.miss ? p : r;                              // nobody here knows: the page says so, and the search waits behind a tap
   }
-  const thread = import('../../jarvis/act-thread.js?v=3').then((m) => m.createThread({ ask, page, OS })).catch(() => null);          // "make it 15", "cancel it": the thing he set last
-  const work = import('../../jarvis/work-block.js?v=3').then((m) => m.createWork({ ask, page, OS, sync: () => lists(400) })).catch(() => null);          // a work block with a clock, money answers, words for people (core/tools_earn.py decides)
+  const thread = import('../../jarvis/act-thread.js?v=4').then((m) => m.createThread({ ask, page, OS })).catch(() => null);          // "make it 15", "cancel it": the thing he set last
+  const work = import('../../jarvis/work-block.js?v=4').then((m) => m.createWork({ ask, page, OS, sync: () => lists(400) })).catch(() => null);          // a work block with a clock, money answers, words for people (core/tools_earn.py decides)
   const ideas = import('../../jarvis/ideas.js?v=2').then((m) => m.createIdeas({ OS })).catch(() => null);          // ideas, bills, goals and the one money move of the day (core/tools_ideas.py decides)
   // THE EAR (jarvis/ear.js): one register of the last thing, whoever did it. It hears every line and every answer; "that takes the smart brain" is only said when nobody else had an answer
-  const teams = import('../../jarvis/extra/index.js?v=1').then((m) => m.createExtra({ OS, ask: (t, op) => ask(t, op || {}) })).catch(() => null);          // what the teams add, one file each (jarvis/extra)
+  const teams = import('../../jarvis/extra/index.js?v=2').then((m) => m.createExtra({ OS, ask: (t, op) => ask(t, op || {}) })).catch(() => null);          // what the teams add, one file each (jarvis/extra)
   const usual = async (t, op) => { const T = await thread, K = await work, X = await ideas, M = await teams, no = !!(J.refuses && J.refuses(t)), h = (M && !no ? await M.hear(t, op).catch(() => null) : null) || (X && !no ? await X.hear(t).catch(() => null) : null) || (T ? await T.hear(t).catch(() => null) : null) || (K && !no ? await K.hear(t).catch(() => null) : null), r = h || (await ask(t, op)); if (T) T.note(t, r); if (X) X.note(t, r); if (M) M.note(t, r); return r; };
-  const hearing = import('../../jarvis/ear.js?v=3').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
-  const firstEar = import('../../jarvis/first.js?v=3').then((m) => m.createFirst({ smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);          // loose talk put into the plain sentence he already knows; slang orders and secret numbers stop here
+  const hearing = import('../../jarvis/ear.js?v=4').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => aiOn() })).catch(() => null);
+  const firstEar = import('../../jarvis/first.js?v=4').then((m) => m.createFirst({ smart: () => aiOn() })).catch(() => null);          // loose talk put into the plain sentence he already knows; slang orders and secret numbers stop here
   // THE READER (jarvis/meaning-wish.js): loose wording -> the plain sentence he already knows; several jobs in one line, done in his order; "no, I meant ..." is kept on this device
-  const reader = import('../../jarvis/meaning-wish.js?v=4').then(async (m) => { const S = m.createWish({ smart: () => !!((J.status() || {}).smart || {}).active, embed: () => window.JARVIS_EMBED || null, can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
+  const reader = import('../../jarvis/meaning-wish.js?v=5').then(async (m) => { const S = m.createWish({ smart: () => aiOn(), embed: () => window.JARVIS_EMBED || null, can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
   // what may not wait (danger, orders out of a page) and what needs no guessing (sums, "half of that", "the other one"): jarvis/plain.js
-  const plainly = import('../../jarvis/plain.js?v=4').then((m) => m.createPlain({ smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
+  const plainly = import('../../jarvis/plain.js?v=5').then((m) => m.createPlain({ smart: () => aiOn() })).catch(() => null);
   // everyday wording that has a tool but never reached it ("i did 30 pushups", "make it 5" after a goal, "pause the timer", "yeah" to his own offer, "mute"): jarvis/loose.js
-  const loosely = import('../../jarvis/loose.js?v=1').then((m) => m.createLoose()).catch(() => null); let lastR = null;
-  let rest = null; const nobody = (r) => LOST(r) || !!(emptyEar && emptyEar(r)); let emptyEar = null; import('../../jarvis/ear.js?v=3').then((m) => { emptyEar = m.EMPTY; }).catch(() => {});
+  const loosely = import('../../jarvis/loose.js?v=2').then((m) => m.createLoose()).catch(() => null); let lastR = null;
+  let rest = null; const nobody = (r) => LOST(r) || !!(emptyEar && emptyEar(r)); let emptyEar = null; import('../../jarvis/ear.js?v=4').then((m) => { emptyEar = m.EMPTY; }).catch(() => {});
   const heardBy = async (t, r) => { const T = await thread, E = await hearing, F = await firstEar, K = await work; if (T) T.note(t, r); if (E) E.note(t, r); if (K) K.note(t, r); if (F) F.note(t, r); if (J.heard) J.heard(t, r, ''); return r; };
   /** jobs one after another; a "yes or no?" holds the rest until he answered it */
   async function jobs(L, op, done = []) {
@@ -175,14 +177,33 @@ export function mount(room, OS) {
       r = await one(g.to, op); if (nobody(r) && g.to !== t) { const b = await one(t, op); if (!nobody(b)) r = b; } else if (r) r = { ...r, asked: r.asked || g.to, wish: g.wish, ...(g.lead ? { text: g.lead + r.text, say: g.lead + (r.say || r.text) } : {}) }; return r; }
     r = await one(t, op); return r;
   }
-  J.ask = async (t0, op) => {
-    let t = t0; const L0 = op && ((op.images && op.images.length) || op.exact) ? null : await loosely, l0 = L0 && !(J.refuses && J.refuses(t)) ? L0.hear(t, lastR) : null, kept = (r) => { lastR = r; if (L0) L0.note(t, r); return r; };
+  const MONEYED = /(?=.*\d)\b(?:deposit\w*|bonus(?:es)?|dollars?|bucks|paid|earned|made|spent|owes?|owed|lent|borrowed|sold|charged|opened an? (?:\w+ )?account)\b|(?=.*\b(?:deposit\w*|bonus)\b)\d|\$ ?\d/i;          // money he tells is written down; small talk is not in its way ("I deposited 400 for the bonus" got a joke and no entry, 2027-01-01)
+  const ears = async (t0, op) => {
+    let t = t0; const L0 = (op && ((op.images && op.images.length) || op.exact)) || (window.JMAKE && window.JMAKE.sure && window.JMAKE.sure(t)) ? null : await loosely, l1 = L0 && !(J.refuses && J.refuses(t)) ? L0.hear(t, lastR) : null, coin = l1 && /^wit_said_/.test(l1.intent || '') && MONEYED.test(t) ? l1 : null, l0 = coin ? null : l1, kept = (r) => { lastR = r; if (L0 && !(r && r.did && MONEYED.test(t))) L0.note(t, r); return r; };
     if (l0 && l0.to) t = l0.to;
     else if (l0) { const r = l0.run ? await OS.run(l0.run[0], l0.run[1]).then(shape).catch(() => null) : { src: 'ear', from: 'This phone', links: [], private: true, ...l0 }; if (r && !nobody(r)) { if (typeof l0.words === 'boolean') { try { localStorage.setItem(WORDS, l0.words ? '1' : '0'); } catch (e) { r.text = r.say = 'This phone does not let me keep that choice, sir. Say "send it" each time.'; } } rest = null; const P = await plainly, S = await reader; await heardBy(t, r); if (P) P.note(t, r); if (S) S.note(t, r); by = r.src === 'core' ? 'core' : 'page'; return kept(r); } }
-    let r1 = await answer(t, op);
+    let r1 = await answer(t, op); if (coin && nobody(r1)) return kept({ src: 'ear', from: 'This phone', links: [], private: true, ...coin });
     if (r1 && r1.intent === 'kept_private' && mayRead() && !(op && op.exact)) { const s = once(await page('send it', op)); if (s && !nobody(s) && !/^(?:ai_down|kept_private)$/.test(s.intent || '')) { await heardBy(t, s); r1 = s; } }          // he said "always send it" once: the same way as his "send it", with codes, passwords and numbers cut out
     return kept(r1);
   };
+  // WITH A KEY THE MIND GOES FIRST (jarvis/front.js, 2027-01-01): his commands and his own things stay with the ears, everything else is the AI's; without a key, or when no AI answers, the ears are asked and then the model on this device
+  const tidyUrl = (t) => String(t || '').toLowerCase().replace(/[\u2019']/g, '').replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const front = import('../../jarvis/front.js').then((m) => m.createFront({ J, nobody: (r) => nobody(r), refuses: (t) => !!(J.refuses && J.refuses(t)), onhand: (t) => ONHAND.test(tidyUrl(t)) || !!(window.JPHONE && window.JPHONE.owns && window.JPHONE.owns(t)) || !!(window.JMAKE && window.JMAKE.sure && window.JMAKE.sure(t)), waits: () => !!held || !!rest || !!(J.waits && J.waits()), local: () => window.JLOCAL || null,
+    old: async (t, op) => { if (!(op && op.noai)) return ears(t, op); noAi++; try { return await ears(t, op); } finally { noAi--; } } })).catch(() => null);
+  const keyUp = import('../../jarvis/key-setup.js').then((m) => m.createKeySetup({ J })).catch(() => null); J.setupKey = (o) => keyUp.then((K) => !!(K && K.open(o)));          // "set up smart mode": open the page, paste, it tests itself and says hello
+  keyUp.then((K) => K && K.borrow()).then((b) => { if (b && window.JPAGE && window.JPAGE.card) window.JPAGE.card('Your AI key', b.text, 'Your videos page', [], true); }).catch(() => {});
+  /** the page opens with little; what this sentence could need is here before anybody reads it (jarvis/extra/index.js, jarvis/wit/door.js). An AI gets everybody's tools, 1.5 s at most */
+  const gather = async (t) => { const M = await teams, q = String(t || ''); await Promise.race([Promise.all([M && M.wake ? M.wake(q) : 0, window.JWITUP ? window.JWITUP(q) : 0]).catch(() => 0), new Promise((ok) => setTimeout(ok, 6000))]); if (M && M.wake && aiOn()) await Promise.race([M.wake(q, true), new Promise((ok) => setTimeout(ok, 1500))]); };
+  J.ask = async (t, op) => {
+    await loosely; await gather(t); const Z = op && (op.exact || (op.images && op.images.length)) ? null : window.JLOCAL; if (Z && Z.mine && Z.mine(t)) return ears(t, op);          // "between us: ..." and his words about the brain on this device: before the key window, before any AI outside
+    const K = op && op.exact ? null : await keyUp; if (K) { const d = await K.drop(t); if (d) return d; if (K.wants(t)) { K.open({ text: t }); const s = 'Three steps, sir: open the page, copy the key, paste it. I do the rest.'; return { text: s, say: s, intent: 'key_setup', src: 'rules', links: [], private: true }; } }
+    const F = op && (op.exact || (op.images && op.images.length)) ? null : await front; if (!F || !/\S/.test(String(t || ''))) return ears(t, op);
+    const H = window.JHANDS, p = H && H.pending; if (p && /^\W*(?:yes|yep|yeah|yup|sure|ok|okay|do it|go ahead|no|nope|nah|cancel|never ?mind|stop)\b[\w ,.]{0,20}$/i.test(t)) { const r = await (/^\W*(?:no|nope|nah|cancel|never ?mind|stop)\b/i.test(t) ? H.no() : H.yes()); if (J.agent && J.agent.drop) J.agent.drop(); if (r) return { links: [], from: '', intent: 'hands_done', src: 'hands', private: false, ...r, say: r.say || r.text, pending: r.pending ? { summary: r.text } : undefined }; } else if (p && H.drop) { H.drop(); if (J.agent && J.agent.drop) J.agent.drop(); }
+    await Promise.race([teams, new Promise((ok) => setTimeout(ok, 400))]);          // the first sentence after the page opened: the teams' tools are there for the mind
+    const r = await F.ask(t, op); if (r && r.smart && !r.pending) { rest = null; held = null; await Promise.race([heardMind(t, r), new Promise((ok) => setTimeout(ok, 60))]); } return r;
+  };
+  { const ask0 = J.ask, clock = import('../../jarvis/later.js').catch(() => null); J.ask = async (t, op) => { const C = await clock; if (C) C.running(1); try { return await ask0(t, op); } finally { if (C) C.running(-1); } }; }          // what waits for a quiet page waits while he is answered
+  const heardMind = async (t, r) => { const [T, E, F, K, S, P, M] = await Promise.all([thread, hearing, firstEar, work, reader, plainly, teams]); for (const X of [T, E, F, K, S, P, M]) try { if (X && X.note) X.note(t, r); } catch (e) { /* one ear's fault is its own */ } if (window.JWIT) window.JWIT.note(t, r); by = 'page'; lastR = r; };
   const WORDS = 'jarvis.words2ai', mayRead = () => { try { return localStorage.getItem(WORDS) === '1'; } catch (e) { return false; } };
   const answer = async (t, op) => {
     const P0 = op && op.images && op.images.length ? null : await plainly, p0 = P0 && P0.first(t);
@@ -190,11 +211,13 @@ export function mount(room, OS) {
     const free = !(op && op.exact) && !(J.refuses && J.refuses(t)), M0 = op && op.exact ? null : await teams;
     if (M0 && M0.first) { const r = await M0.first(t, op).catch(() => null); if (r) { M0.note(t, r); return heardBy(t, r); } }          // a picture he shows, and what he says about the last one (jarvis/extra/eyes.js)
     if (P0 && free) { const X = await ideas, h = X && X.first ? await X.first(t).catch(() => null) : null; if (h) { const r = await heardBy(t, h); X.note(t, r); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return r; } }          // a deal or a practice call that is open right now: "they said yes" is about it
-    if (P0 && free && M0 && M0.sure && M0.sure(t)) { const r = await M0.hear(t, op).catch(() => null); if (r) { M0.note(t, r); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return heardBy(t, r); } }          // a question about the world, not about him
+    if (P0 && free && M0 && M0.sure && !(aiOn() && J.whole && J.whole(t)) && M0.sure(t)) { const r = await M0.hear(t, op).catch(() => null); if (r) { M0.note(t, r); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return heardBy(t, r); } }          // a question about the world, not about him
     if (p0 && p0.text && !(op && op.exact)) { const r = await heardBy(t, { say: p0.text, src: 'ear', from: 'This phone', links: [], private: true, ...p0 }); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return r; }
     // "test my key", "google ...", "find three, compare them and put the best in my notes": one wish for the mind, never cut into jobs or reworded on the way
     if (P0 && !(op && op.exact) && J.whole && J.whole(t) && !(J.refuses && J.refuses(t))) { rest = null; held = null; const r = once(await page(t, op)); if (r && !nobody(r) && r.intent !== 'ai_down') { const [T, E, F, K, S] = await Promise.all([thread, hearing, firstEar, work, reader]); for (const X of [T, E, F, K, S, P0]) if (X && X.note) X.note(t, r); by = 'page'; return r; } }
     let r0 = await asked(p0 && p0.to && !(op && op.exact) ? p0.to : t, op); const site = r0 && r0.intent === 'open' && /^(.{2,40}?) is not one of your dashboards here/.exec(String(r0.text || '')); if (site) { const l = await OS.run('site_link', { site: site[1].toLowerCase() }).catch(() => null); r0 = l && l.ok ? shape(l) : { ...r0, text: `I have no door to ${site[1]} from here, sir. Say "open" and its address, like open example.com, and I give you the link.`, say: `I have no door to ${site[1]} from here.` }; } if (P0 && nobody(r0) && !(J.refuses && J.refuses(t))) { const x = P0.after(t); if (x && x.text) { const r = await heardBy(t, { say: x.text, src: 'ear', from: 'This phone', links: [], private: true, ...x }); P0.note(t, r); return r; } if (x && x.to) { const r = await asked(x.to, op); P0.note(t, r); return r; } }
+    if (free && window.JWEB && nobody(r0)) { const w = await window.JWEB.ask(t).catch(() => null); if (w && w.found !== false) { if (P0) P0.note(t, w); return heardBy(t, w); } }          // nobody knew: the open sources (jarvis/extra/web.js)
+    if (free && window.JLOCAL && window.JLOCAL.rescue && (nobody(r0) || /^(?:kept_private|ai_down|world_down)$/.test(r0.intent || ''))) { const r = await window.JLOCAL.rescue(t, op, r0).catch(() => null); if (r) { if (P0) P0.note(t, r); return heardBy(t, r); } }          // nobody knew: the brain on his own device has the last word (jarvis/extra/local.js)
     if (r0 && /task|list|remind|event|appoint/.test(String(r0.did || ''))) lists(400);          // what an ear wrote down is on his Planner before the next question about it
     if (P0) P0.note(t, r0); return r0;
   };
@@ -227,10 +250,11 @@ export function mount(room, OS) {
     }
     r = once(r);
     if (plainWords) { const K = await work; if (K) K.note(t, r); if (F) F.note(said, r); if (r && f && f.to) r = { ...r, asked: r.asked || f.to }; }
-    by = r && r.src !== 'core' ? 'page' : 'core'; if (r && /^(?:core|ear)$/.test(r.src || '') && J.heard) J.heard(r.asked || t, r, r.did); return r;
+    by = r && r.src !== 'core' ? 'page' : 'core'; if (r && /^(?:core|ear)$/.test(r.src || '') && J.heard) J.heard(r.asked || t, r, r.did); else if (r && r.intent === 'world_rule' && J.human && J.human.told) J.human.told(t, r);          // a sum is "it" for the next line ("no thats wrong", "times 2"), whoever worked it out
+    return r;
   };
   J.stop = () => { if (stopNow) stopNow(); halt(); };
-  const newTalk = J.newTalk; J.newTalk = () => { held = null; extra = null; if (newTalk) newTalk(); thread.then((T) => T && T.fresh && T.fresh()); hearing.then((E) => E && E.fresh()); firstEar.then((F) => F && F.fresh()); rest = null; reader.then((S) => S && S.fresh()); plainly.then((P) => P && P.fresh()); if (OS.post) OS.post('fresh', {}).catch(() => {}); };          // a new talk: nothing is "it" any more, in none of the three memories
+  const newTalk = J.newTalk; J.newTalk = () => { held = null; extra = null; if (newTalk) newTalk(); thread.then((T) => T && T.fresh && T.fresh()); hearing.then((E) => E && E.fresh()); firstEar.then((F) => F && F.fresh()); rest = null; front.then((F) => F && F.fresh()); reader.then((S) => S && S.fresh()); plainly.then((P) => P && P.fresh()); if (OS.post) OS.post('fresh', {}).catch(() => {}); };          // a new talk: nothing is "it" any more, in none of the three memories
 
   /* what one answer can still do: the pages it used, the other picture, the quiz card */
   const btn = (text, fn) => { const b = OS.el('button', '', text); b.type = 'button'; b.addEventListener('click', fn); return b; };
@@ -271,5 +295,5 @@ export function mount(room, OS) {
   else { if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) row.append(see); row.append(clap); } D.head.append(css); const hint = $('vhint'); if (hint) hint.before(row);
   same().then((c) => { try { if (!c && localStorage.getItem(KEY) === '1') claps2(true); } catch (e) { /* off */ } }); addEventListener('jarvis:reply', () => same());
   let top = null; try { top = parent !== window && parent.DESK; } catch (e) { /* another site's frame */ } if (!top) import('./news.js?v=1').then((m) => m.start(OS)).catch(() => {});          // what he says by himself; inside the desk, the desk does it
-  return (J.plus = { ask, look, claps: claps2, wake });
+  return (J.plus = { ask, look, claps: claps2, wake, all: () => teams.then((M) => M && M.wake && M.wake('', true)) });          // all: every team is here (the tests of a team's page ask for it)
 }

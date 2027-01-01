@@ -3,7 +3,7 @@
  *   said      aloud once a day, and only when his voice is on, he looks at the page and nobody talks. A browser lets a page speak only after a touch: then his first tap on
  *             an empty place says it; a tap that starts something (a question, the microphone, a room) does not, the words stand there anyway
  * window.JHELLO = { line, say, sub, items } | null, event 'jarvis:hello' (jarvis-home.js draws it).       Test: tests/catalog/test_hello.cjs */
-import { safe } from '../jarvis/now.js?v=11';
+import { safe } from '../jarvis/now.js?v=12';
 const D = document, W = window, KEY = 'jarvis.hello', day = () => new Date().toLocaleDateString('en-CA'), done = (v) => { try { if (v) localStorage.setItem(KEY, day()); return localStorage.getItem(KEY) === day(); } catch (e) { return !!v; } };
 const quiet = () => { const a = D.getElementById('ans'), h = W.__jhud; return !D.hidden && (!h || h.state === 'idle') && (!a || a.dataset.empty !== '0') && !(W.JVOICE && W.JVOICE.hearing); }, asked = /[?&](q|ask)=/.test(location.search);
 let last = null, waits = false, busy = false;

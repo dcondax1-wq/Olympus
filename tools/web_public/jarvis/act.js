@@ -25,9 +25,10 @@
 // nothing is read or written), and 'jarvis.undo.secret.v1' (the undo list; the word "secret" keeps it out of every data export).
 // Days and times are the phone's, as in the Planner; MFFU's and the news calendar's are New York's. Plain ES2020, no regex lookbehind.
 
-import { etDay, dayName, needs, safe, askTodos, CLICK, botStart } from './now.js?v=11';
+import { etDay, dayName, needs, safe, askTodos, CLICK, botStart } from './now.js?v=12';
 import { createMemStore, hasSecret, MEM_KEY } from './memstore.js';
 import { tokens, fuzzyEq } from './router.js';
+import { createDoors } from './act-doors.js';
 import { createMore, readMore, durWords, readDur, MORE_VERB, TIMER_KEY, MONEY_KEY } from './act-more.js?v=2';
 import { compose, tweak, kindOf } from './drafts.js?v=1';
 
@@ -1035,7 +1036,8 @@ export function createActPack(opts) {
   /** his own words are in it: it stays on the phone, and the model only learns that he saw it. Only a what's-due list of public items is not private. */
   const hush = (r) => { if (!r || (r.intent === 'act_know' && !arr(r.items).some((x) => x.private || OWN.has(x.id)))) return r; return { ...r, private: true, result: { shown: '[shown to him]' } }; };
   const OWN = new Set(['bill', 'event', 'reminder', 'tasks']);
-  const ask = async (text, env) => hush(await ask1(text, env));
+  const door = createDoors();                                         // "open YouTube and search lofi" before the engine is awake (act-doors.js)
+  const ask = async (text, env) => (await door(text)) || hush(await ask1(text, env));
   const asks0 = (x) => isQuestion(x);
   async function ask1(text0, env) {
     let text = saidAs(str(text0, 900)); const t = plain(text); if (!text || (GOTO.test(text) && !question)) return null; live();

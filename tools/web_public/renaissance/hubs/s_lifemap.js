@@ -5,9 +5,9 @@
  *   Goals   one mountain a goal, ten contour rings, each 10%, lit up to how far it is. A road from Time = finished work tied to that goal in four weeks, more = brighter
  * The ring round the lighthouse is today: what is done of what was planned. Land, sea and moonlight rebuilt night-1228 (looks-a): dark lanterns,
  * stones and mountains already stand where his first ones will be. Data: lifecore.js, this phone only. */
-import { boot, THREE, H, tag, scrub } from './hubs.js?v=12';
+import { boot, THREE, H, tag, scrub } from './hubs.js?v=13';
 import * as L from './lifecore.js?v=1';
-import { GLSL, polish, noiseTile, NOISE as NT } from './filmkit.js?v=6';
+import { GLSL, polish, noiseTile, NOISE as NT } from './filmkit.js?v=7';
 import { poster } from './look_kit.js?v=2';
 import { $, h, esc, short, EX, data, exampleOn, exampleBar, mineLink, seen } from './lifeui.js?v=1';
 

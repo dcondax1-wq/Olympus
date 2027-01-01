@@ -2,10 +2,10 @@
  * tools/hubs/metals_build.py): oil, silver, gold, copper, natural gas. Real ferrofluid stands up in a honeycomb of spikes where a magnet pulls.
  * Here the magnet is the big funds: net long = spikes, taller = a stronger pull; net short = the liquid is pressed into a pit.
  * The rim light says how unusual that is for the market: white normal, blue crowded, red almost empty. The slider walks three years of weeks. */
-import { boot, maybe, put, H, THREE } from './hubs.js?v=12';
+import { boot, maybe, put, H, THREE } from './hubs.js?v=13';
 import { studio, Grade, backdrop } from './film.js?v=1';
-import { filmed } from './filmkit.js?v=6';
-import { phone, sentence, rows, patch, day, sg } from './nh_kit.js?v=2';
+import { filmed } from './filmkit.js?v=7';
+import { phone, sentence, rows, patch, day, sg } from './nh_kit.js?v=3';
 
 const TAU = Math.PI * 2, TONE = { crowded: '#8FB8FF', normal: '#DFE7EE', empty: '#FF8A80' }, st = (r) => (r >= 90 ? 'crowded' : r <= 10 ? 'empty' : 'normal');
 const WORD = { crowded: 'crowded', normal: 'normal', empty: 'almost empty' }, usd = (v) => '$' + (v >= 100 ? H.int(v) : v.toFixed(2));

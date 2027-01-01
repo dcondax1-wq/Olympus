@@ -94,6 +94,7 @@ html[data-oct="1"][data-look][data-hs="jarvis"] #oct .ask input { height: 40px; 
 html[data-oct] #oct .ask .mic { display: none !important; } html[data-oct] #oct .cm.ty .ask .mic { display: grid !important; width: 34px !important; height: 30px !important; border-radius: 9px !important; } html[data-oct] #oct .cm.ty .pl:not(.kp) { display: none; }
 html[data-oct] #oct .lk { position: absolute; right: auto; bottom: 74px; display: grid; gap: 7px; padding: 12px; border: 1px solid rgba(118, 72, 190, .8); background: rgba(12, 10, 20, .96); box-shadow: 0 0 34px rgba(var(--cr), .35); pointer-events: auto; } #oct .lk[hidden] { display: none; }
 
+@media (min-width: 1300px) and (max-width: 1500px) { html[data-oct="1"] #oct .cm { gap: 6px; } html[data-oct="1"] #oct .cm .pl { padding: 0 6px; letter-spacing: .09em; } html[data-oct="1"][data-look][data-hs="jarvis"] #oct .ask { min-width: 92px; } }      /* 1440 wide: "Ask Jarvis" stands whole */
 /* an answer stands in the middle; with a picture beside it the right side makes room. CORE: only the core */
 html[data-oct="1"][data-look] .jvh :is(.answer, .mon) { width: calc(500px * var(--ok, 1)); min-width: 0; min-height: 0 !important; max-height: calc(100svh - var(--top) - 76px * var(--ok, 1)); overflow: hidden auto; scrollbar-width: none; padding-bottom: 18px !important; } html[data-oct="1"][data-jm="show"] #oct :is(.co, .md), html[data-oct="1"][data-oh] #oct .co.r { opacity: 0; pointer-events: none; visibility: hidden; }
 html[data-oct="1"][data-ocore] #oct :is(.hd, .md, .ms, .co, .sb), html[data-oct="1"][data-ocore] #jsay { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -114,3 +115,9 @@ html[data-oin] #oct :is(.hd, .md, .pn, .cm) { animation: oct-on .75s cubic-bezie
 @keyframes oct-on { 0% { opacity: 0; translate: 0 16px; } 35% { opacity: .9; } 45% { opacity: .35; } 100% { opacity: 1; translate: 0 0; } }
 html[data-orest] #oct :is(.sw, .nm, h2::before, .dia::before), html[data-ol] #oct .sw { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { #oct *, #oct *::before, #oct *::after { animation: none !important; transition: none !important; } #oct .ecg path { stroke-dashoffset: 0; } }
+
+/* WHAT HE HAD MADE (#octmade, 01-01): panels like the others, on a computer at the top of the right column, on a phone over Awaiting approval. Empty = no room at all */
+#oct .omk[hidden] { display: none !important; } #oct .omk { display: grid; align-content: start; gap: 15px; } #oct .mkp h2 { padding-right: 38px; } #oct .mkp .mkb { min-width: 0; padding-top: 10px; font: 500 16px/1.35 var(--ob); color: #ece6f8; overflow-wrap: anywhere; }
+#oct .mkp .mkx { -webkit-appearance: none; appearance: none; position: absolute; z-index: 2; top: 0; right: 4px; width: 40px; height: 38px; margin: 0; padding: 0; border: 0; background: none; font: 400 23px/1 var(--ob); color: #8f83a8; cursor: pointer; } #oct .mkp .mkx:is(:hover, :focus-visible) { color: #fff; }
+html[data-oct="1"][data-omk] #oct .co.r { overflow: hidden; } html[data-oct="1"][data-omk] #oct .omk { order: -1; flex: 0 1 auto; min-height: 0; max-height: 62%; overflow: hidden auto; scrollbar-width: none; } html[data-oct="1"][data-omk] #oct .fx { flex: 0 1 auto; min-height: 160px; overflow: hidden; } html[data-oct="1"][data-omk] #oct .ad { min-height: 0; }
+html[data-oct="p"] #oct .omk { gap: 0; } html[data-oct="p"] #oct .mkp .mkb { font-size: 17px; } html[data-oct="p"] #oct .mkp .mkx { width: 46px; height: 44px; top: -2px; }

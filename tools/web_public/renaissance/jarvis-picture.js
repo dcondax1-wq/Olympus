@@ -4,7 +4,7 @@
  * The engine's whole result (window.OS) carries more than the words that reach the page: the last ones are kept for the answer they belong to. Event 'jarvis:tasks' = his list changed.
  * While JARVIS speaks (jarvis:said from more.html, jarvis:words of the live talk) the part he names lights up.       Test: tests/test_jarvis_picture.mjs, tests/test_jarvis_holo.cjs */
 import { apart } from '../jarvis/visuals-apart.js?v=2';
-import { pictureFor, ofScreen, tasksOf, firstOf, nextOf } from '../jarvis/visuals-answer.js?v=2';
+import { pictureFor, ofScreen, tasksOf, firstOf, nextOf } from '../jarvis/visuals-answer.js?v=3';
 const W = window, HAVE = { items: [], trades: [], leads: [], rows: [] }; let kept = [], run0 = null;
 const same = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 function wrap() {
@@ -22,7 +22,7 @@ const idle = (f) => (W.requestIdleCallback ? requestIdleCallback(f, { timeout: 4
 addEventListener('olympus:os', () => { wrap(); idle(() => { files(); rows(); }); }); addEventListener('jarvis:smart', () => idle(rows)); addEventListener('ren:data', () => idle(rows)); for (const k of ['olympus:list', 'jarvis:reply']) addEventListener(k, () => tasks()); addEventListener('jarvis:ask', () => { kept = []; tasks(); if (!HAVE.rows.length) rows(); }); wrap(); if (W.OS) idle(() => { files(); rows(); });
 
 export function choose(r, q, monitors) {
-  const x = r || {}, text = String(x.text || x.say || ''), t = same(text), raw = kept.slice().reverse().find((k) => { return [k.say, k.detail].some((y) => { const s = same(y); return s.length > 2 && (t.includes(s.slice(0, 60)) || (t.length > 5 && s.includes(t.slice(0, 60)))); }); }) || null; let v = null; HAVE.last = { q, text, raw };
+  const x = r || {}, text = String(x.text || x.say || ''), t = same(text), raw = kept.slice().reverse().find((k) => { return [k.say, k.detail].some((y) => { const s = same(y); return s.length > 2 && (t.includes(s.slice(0, 60)) || (t.length > 5 && s.includes(t.slice(0, 60)))); }); }) || null; let v = null; HAVE.last = { q, text, raw }; if (W.JRICH && W.JRICH.kind && !x.visual && !raw) return null;   /* an AI's own words are on the glass as they are: no second picture guessed out of them */
   try { v = pictureFor({ q, text, intent: x.intent, visual: x.visual, raw, tasks: list(), rows: HAVE.rows, screens: monitors, trades: HAVE.trades, leads: HAVE.leads, now: new Date() }); } catch (e) { v = null; } if (v && v.kind === 'deal' && v.id && v.data.value === undefined) { const h = holo(), c = h && [...h.cards, ...(h.shelf || [])].find((y) => y.v && y.v.id === v.id); if (c && typeof c.v.data.value === 'number') v.data = { ...v.data, value: c.v.data.value }; } if (r) { try { r.visual = v; } catch (e) { /* a frozen reply keeps its own */ } } return v;
 }
 export const part = (s) => { try { return ofScreen(s); } catch (e) { return null; } }, first = () => { try { return firstOf(list(), new Date()); } catch (e) { return null; } };

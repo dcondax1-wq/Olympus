@@ -121,7 +121,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         n = self.headers.get("Content-Length") or "0"; n = int(n) if n.isdecimal() and len(n) < 9 and not self.headers.get("Transfer-Encoding") else 1e9; raw = self.rfile.read(n) if n <= 200000 else b""
         if n > 200000: self.close_connection = True; return self.out(413, {"ok": False, "say": "That is too long."})             # what is left of it is never read as a new question
         if not self.mine(): return
-        if not hmac.compare_digest(self.headers.get("X-Olympus", ""), TOKEN): return self.out(403, {"ok": False, "say": "This page is from before the last start. Reload it."})
+        if not hmac.compare_digest(self.headers.get("X-Olympus", "").encode(), TOKEN.encode()): return self.out(403, {"ok": False, "say": "This page is from before the last start. Reload it."})
         try: b = json.loads(raw or b"{}"); d = post(urllib.parse.urlparse(self.path).path.removeprefix("/api/"), b if isinstance(b, dict) else {})
         except tools.Refused as e: return self.out(400, {"ok": False, "say": str(e), "kind": e.kind})
         except ValueError: return self.out(400, {"ok": False, "say": "I could not read that."})

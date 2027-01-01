@@ -132,6 +132,7 @@ export function look(doc, map) {
 const nearest = (L) => { const y = innerHeight / 2; return L.map((e, i) => { const r = e.getBoundingClientRect(); return { i, d: Math.abs(r.top + Math.min(r.height, innerHeight) / 2 - y) }; }).sort((a, b) => a.d - b.d)[0]; };
 let at = null, size = 1;                                                 // the card he is on, the size of the words
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, glide = () => (calm() ? 'instant' : 'smooth');
+export const here = () => at;
 const mark = (e) => { const was = e.style.outline, off = e.style.outlineOffset; e.style.outline = '2px solid #a95cff'; e.style.outlineOffset = '4px'; setTimeout(() => { e.style.outline = was; e.style.outlineOffset = off; }, 1800); };
 /** the chart in the middle of the screen: { title, words } from what is written on and round it */
 export function chart(S) {
@@ -143,7 +144,7 @@ export function chart(S) {
 export function aloud(doc, max) {
   const main = doc.querySelector('main') || doc.body, out = []; let n = 0, last = '';
   for (const e of main.querySelectorAll('h1,h2,h3,p,li,dt,dd,td,figcaption')) {
-    if (n > (max || 1400)) break; if (!vis(e) || e.closest('nav,button,form,[hidden],[aria-hidden=true],[data-private],#jarvis-any') || e.querySelector('p,li,h2,h3')) continue;
+    if (n > (max || 1400)) break; if (!vis(e) || e.closest('nav,button,form,[hidden],[aria-hidden=true],[data-private],.hub-fallback,.hub-hint,#jarvis-any') || e.querySelector('p,li,h2,h3')) continue;
     const t = one(e.innerText, 400); if (t.length < 3 || t === last || !/[a-z0-9]/i.test(t)) continue; last = t; out.push(/[.!?:]$/.test(t) ? t : t + '.'); n += t.length;
   }
   return out.join(' ');

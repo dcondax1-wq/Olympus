@@ -3,6 +3,7 @@
 //   last = { text, intent, pending } = the last answer on the screen      L.note(text, answer) after every answer
 // Whole sentences only, and nothing here trades, sends or deletes. Test: tests/test_n0101_loose.mjs
 import { capital, capitalOf } from './world/capitals.js?v=1';
+import { wit } from './wit/door.js';          // small talk, games, jokes, opinions, feelings: never the same line twice (01-01)
 
 const low = (s) => String(s == null ? '' : s).toLowerCase().replace(/[’']/g, '').replace(/[?!,;]+/g, ' ').replace(/\.(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
 const core = (t) => t.replace(/^(?:(?:hey|ok|okay|so|and|well|please|jarvis|can you|could you|would you|oh|alright) )+/, '').replace(/(?: (?:please|for me|jarvis|sir|now|thanks))+$/, '');
@@ -27,10 +28,11 @@ export function order(said) {
 const US = (x) => '$' + x.toLocaleString('en-US', { minimumFractionDigits: x % 1 ? 2 : 0, maximumFractionDigits: 2 }), nn = (x) => x.toLocaleString('en-US', { maximumFractionDigits: 2 }), PER = { day: 365, week: 52, month: 12, year: 1 };
 const says = (text, intent, x = {}) => ({ text, say: text, intent, private: false, ...x });
 export function createLoose(o = {}) {
-  const now = o.now || Date.now; let paused = '', want = false, goal = null, kin = null, tongue = null, at = 0; const fresh = (x) => x && now() - x.at < 1200000;
+  const now = o.now || Date.now, W = () => o.wit || wit(); let paused = '', want = false, goal = null, kin = null, tongue = null, at = 0; const fresh = (x) => x && now() - x.at < 1200000;
   return {
     hear(text, last) {
       const raw = String(text == null ? '' : text).trim(), t = digits(core(low(raw))), L = last || {}; let m; if (!t || t.length > 140) return null;
+      { const busy = !!(L.pending || L.offer || /^(?:act_ask|w_ask|core_ask|k_ask|kept_private)/.test(L.intent || '')), w = W() && W().hear(raw, { last: L, busy }); if (w) return w; }
       if (YES.test(low(raw)) && !L.pending && !L.offer && !/^(?:act_|w_ask|core_ask|k_ask)/.test(L.intent || '')) { const x = order(L.text); if (x) return { to: x }; }
       // a capital is a fact that fits on the phone: no website, no waiting, no "which one did you mean"
       if ((m = /^(?:(?:do you know |tell me )?(?:what|whats|what is|whats is|name) )?(?:the )?capital(?: city)? (?:of|for|in) (.{3,40})$|^(?:what is |whats )?(.{3,30}?)s capital(?: city)?$/.exec(t)) && !/\b(?:market|gains?|one|crime|world)\b/.test(t)) { const c = capital(m[1] || m[2]); if (c) { const x = c.note || `${c.city}, sir. The capital of ${/^(?:United|Philippines|Bahamas|Maldives|Gambia|Comoros|Seychelles|Marshall|Solomon|Czech Rep|Dominican Rep|Central|Democratic|Republic)/.test(c.place) ? 'the ' : ''}${c.place}.`; return { text: x, say: x, intent: 'world_fact', private: false }; } }
@@ -96,7 +98,8 @@ export function createLoose(o = {}) {
     note(text, r) {
       const s = String((r && r.text) || ''), m = /^Stopped the .{0,40}timer\. It had (.+?) left/.exec(s); if (want && m) { paused = m[1]; r.text = r.say = `Paused, sir. ${m[1]} left. Say "resume" and it runs on.`; } else if (/^\S+ (?:minutes?|hours?|seconds?).{0,30}, started\b/.test(s)) paused = ''; want = false;
       if (/^Your goal(?: is now)?: /.test(s)) goal = { at: now() };
+      if (W()) W().note(text, r);
     },
-    fresh() { paused = ''; want = false; goal = null; kin = null; tongue = null; },
+    fresh() { if (W()) W().fresh(); paused = ''; want = false; goal = null; kin = null; tongue = null; },
   };
 }

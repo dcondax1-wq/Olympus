@@ -1,8 +1,8 @@
 // JARVIS's engine on this phone: the same window.OS as on the Mac (os/os.js), answered by a worker in this page (worker.js). Records stay in this phone's own storage.
 //   pocket() -> Promise<OS | null>     OS = { phone: true, agent, get(path), post(path, body), run(tool, args), say(text), el, ago, on(fn) }     null = this device cannot (old browser), or it is switched off
 // fn hears { ev: 'load', part, text } while it starts, { ev: 'up', tools, ms } and { ev: 'moved' } when a mission took a step.
-import { PROVIDERS, MODELS, ORDER } from '../agent.js?v=17';
-const V = '?v=39ffb9c5', can = () => typeof Worker === 'function' && typeof WebAssembly === 'object' && typeof indexedDB === 'object' && !(navigator.deviceMemory && navigator.deviceMemory < 3);
+import { PROVIDERS, MODELS, ORDER } from '../agent.js?v=18';
+const V = '?v=289eb9bc', can = () => typeof Worker === 'function' && typeof WebAssembly === 'object' && typeof indexedDB === 'object' && !(navigator.deviceMemory && navigator.deviceMemory < 3);
 let made = null; const ears = new Set();
 function keys() {
   try { const s = JSON.parse(localStorage.getItem('jarvis.smart') || '{}'); if (s.on === false) return { keys: {}, models: {}, urls: {} }; const models = {}; for (const id of ORDER.think) { const m = MODELS[id]; (models[m.p] = models[m.p] || []).push(m.id); } if (s.models) for (const p in s.models) models[p] = [s.models[p], ...(models[p] || [])]; return { keys: s.keys || {}, models, urls: Object.fromEntries(Object.entries(PROVIDERS).map(([k, v]) => [k, v.url])), order: [s.provider, 'groq', 'gemini', 'openrouter', 'anthropic'].filter((x, i, a) => x && a.indexOf(x) === i) }; } catch (e) { return { keys: {}, models: {}, urls: {} }; }

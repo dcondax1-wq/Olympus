@@ -1,6 +1,6 @@
 // JARVIS's engine when no computer serves this page: it starts inside the page (jarvis/pocket/), and JARVIS uses it exactly as on the Mac (jarvis-plus.js).
 // 'olympus:os' (window event, detail = OS) says it is there. window.OS_LOAD = { part, text, up } while it wakes up.
-import { pocket, hear } from '../../jarvis/pocket/pocket.js?v=12';
+import { pocket, hear } from '../../jarvis/pocket/pocket.js?v=13';
 const W = window, tell = (d) => dispatchEvent(new CustomEvent('olympus:load', { detail: (W.OS_LOAD = { ...(W.OS_LOAD || {}), ...d }) }));
 // What this phone cannot do itself (open an app, his folders, a check in a project) goes to his Mac when the two are paired (remote.js), and so does "... on my Mac". Its answer, its question and its
 // mission stay with the Mac: a later yes or a look at that mission goes there too.
@@ -24,10 +24,10 @@ function reach(OS) {
 }
 /** asked in the first seconds, while the engine still wakes up: what the page cannot answer by itself waits for the engine instead of ending in "that is not in your files" */
 // what has to be KEPT (a note, an idea, a reminder, money spent) or stands in his own records never gets a guess from the page: it waits for the engine (12-31: an idea said four seconds after opening was answered from the research notes and lost)
-export const KEEP = /^\W*(?:(?:hey|ok|okay|yo|please|jarvis|can you|could you|and|so)[, ]+)*(?:save|note|jot|write (?:this|that|it )?down|write down|remember|remind|don'?t let me forget|add|put|log|track|idea|i (?:have|had|got|just had) an? \w*\s?idea|new (?:idea|task|note|habit|goal)|my (?:goal|rent|bill)|i (?:spent|paid|owe|made|earned|blew|got paid)|\w+ (?:owes|owe) me|practi[cs]e|i want to practi[cs]e|should i (?:start|sell|make|open|do|try|build|launch))\b|\b(?:my|the) (?:\w+ )?(?:ideas?|notes?|lists?|tasks?|to-?dos?|reminders?|bills?|goals?|habits?)\b/i;
+export const KEEP = /^\W*(?:(?:hey|ok|okay|yo|please|jarvis|can you|could you|and|so)[, ]+)*(?:call|ring|dial|redial|hang up|face ?time|text|message|dm|save|note|jot|write (?:this|that|it )?down|write down|remember|remind|don'?t let me forget|add|put|log|track|idea|i (?:have|had|got|just had) an? \w*\s?idea|new (?:idea|task|note|habit|goal)|my (?:goal|rent|bill)|i (?:spent|paid|owe|made|earned|blew|got paid)|\w+ (?:owes|owe) me|practi[cs]e|i want to practi[cs]e|should i (?:start|sell|make|open|do|try|build|launch))\b|\b(?:my|the) (?:\w+ )?(?:ideas?|notes?|lists?|tasks?|to-?dos?|reminders?|bills?|goals?|habits?)\b/i;
 let up; const awake = new Promise((ok) => { up = ok; });
 async function early() {
-  const plusFile = import('./jarvis-plus.js?v=20'), J = W.JARVIS_SMART || await new Promise((ok) => addEventListener('jarvis:smart', () => ok(W.JARVIS_SMART), { once: true })); if (J.plus || W.OS) return; const was = J.ask;
+  const plusFile = import('./jarvis-plus.js?v=21'), J = W.JARVIS_SMART || await new Promise((ok) => addEventListener('jarvis:smart', () => ok(W.JARVIS_SMART), { once: true })); if (J.plus || W.OS) return; const was = J.ask;
   J.ask = async (t, op = {}) => { const hold = KEEP.test(String(t || '')), p = hold ? null : await was.call(J, t, op); if (!hold && !(await plusFile).GAVE_UP(String(t || ''), p)) return p; const s = 'Waking up, a few seconds'; dispatchEvent(new CustomEvent('jarvis:step', { detail: { text: s } })); go(); const plus = await Promise.race([awake, new Promise((ok) => setTimeout(ok, 30000))]); return plus ? J.ask(t, op) : p || was.call(J, t, op); };          // awake: the whole JARVIS hears it, reader and ideas too, not only the engine
   J.asleep = () => { J.ask = was; delete J.asleep; };
 }
@@ -35,7 +35,7 @@ let began = null; const go = () => began || (began = start());
 async function start() {
   if (W.OLYMPUS_KEY || W.OS) return; hear((m) => { if (m.ev === 'load') tell({ part: m.part, text: m.text }); if (m.ev === 'up') tell({ part: 1, up: true, ms: m.ms, from: m.from, laps: m.laps }); if (m.ev === 'kept') kept(true); });
   const OS = await pocket(); if (!OS) { tell({ part: 1, off: true }); up(null); return; }
-  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=20'), J = W.JARVIS_SMART; if (J && J.asleep) J.asleep(); up(await m.mount(W.JHOME, OS));
+  reach(OS); W.OS = OS; dispatchEvent(new CustomEvent('olympus:os', { detail: OS })); const m = await import('./jarvis-plus.js?v=21'), J = W.JARVIS_SMART; if (J && J.asleep) J.asleep(); up(await m.mount(W.JHOME, OS));
 }
 /* When: the engine works in its own thread, so it does not hold up the picture. Kept on this phone already (pocket/worker.js: the picture of itself) = at once, it is there in about a second and asks the
  * network for nothing. The very first time it is 6 MB: the page comes first */

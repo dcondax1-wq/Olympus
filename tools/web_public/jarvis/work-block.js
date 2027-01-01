@@ -6,7 +6,7 @@
 // With a key the mind writes, plays a part and explains (MIND below): it gets his sentence, this talk and the engine's own first version, so the facts and prices stay true; it fails = that first version is
 // the answer. What looks private (brain.js looksPrivate), the block, his week, his list and "while I sleep" never go to an AI, and his name is taken out before and put back after.
 // Nothing here sends, signs up, applies, pays, posts or trades. Test: node tests/test_jarvis_work.mjs
-import { createJobs } from './jobs.js?v=1';
+import { createJobs } from './jobs.js?v=2';
 
 const SITES = (may) => import('./site60/index.js?v=2').then((m) => m.createSite60({ may })).catch(() => null);          // "build a site for Mike's Barber Shop": made on this device, never online
 const ROLE = 'jarvis.practice', OVER = 'practice over';          // a customer is on the line: kept, so that opening JARVIS again (a new talk) lets him go
