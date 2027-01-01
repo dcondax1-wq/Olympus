@@ -5,7 +5,7 @@ import base64, ctypes, datetime as dt, json, os, pathlib, plistlib, re, subproce
 from .. import store, tools_mac as m
 from ..tools import Refused
 
-ASK = "macOS does not let me touch other windows yet. System Settings, Privacy & Security, Accessibility: switch on the program that asks for it (Python or Terminal), then say it again."
+ASK = "macOS does not let me press keys or move windows yet. Say: allow yourself to control my Mac, and I open the right page of Settings. It is Privacy & Security, Accessibility, and the switch is yours."
 AUTO = "macOS does not let me speak to that app yet. System Settings, Privacy & Security, Automation: allow it for Python or Terminal, then say it again."
 SE = "const S=Application('System Events');"
 WINDOWS = SE + """function run(){const out=[];for(const p of S.applicationProcesses.whose({backgroundOnly:false})()){let W=[];try{W=p.windows()}catch(e){if(String(e).match(/1719|25211|assistive/))throw e}
@@ -40,6 +40,21 @@ LOGINS = SE + "function run(){return JSON.stringify(S.loginItems().map(i=>({name
 RUNNING = "ObjC.import('AppKit');function run(){const L=$.NSWorkspace.sharedWorkspace.runningApplications,out=[];for(let i=0;i<L.count;i++){const a=L.objectAtIndex(i);if(a.activationPolicy===0||Number(a.activationPolicy)===0)out.push(ObjC.unwrap(a.localizedName))}return JSON.stringify(out)}"
 # asked the normal way (what Command Q does): an app with unsaved work shows its question and stays
 QUIT = "ObjC.import('AppKit');function run(a){const L=$.NSWorkspace.sharedWorkspace.runningApplications;let n=0;for(let i=0;i<L.count;i++){const x=L.objectAtIndex(i);if(Number(x.activationPolicy)===0&&ObjC.unwrap(x.localizedName)===a[0]){x.terminate;n++}}return JSON.stringify(n)}"
+# the app in front and the name of its window: what he would read at the top of it
+TOP = SE + "function run(){const p=S.applicationProcesses.whose({frontmost:true})[0];let t='';try{t=String(p.windows[0].name()||'')}catch(e){if(String(e).match(/1719|25211|assistive/))throw e}return JSON.stringify({app:p.name(),title:t})}"
+# a few fixed keys in one app: it has to be in front before every single one, else nothing more is pressed. Which keys: Mac.KEYS, never a sentence
+PRESS = SE + """function run(a){const g=JSON.parse(a[0]),p=S.applicationProcesses.byName(g.app),F=()=>S.applicationProcesses.whose({frontmost:true})[0].name();if(g.front){p.frontmost=true;delay(0.4)}
+for(const s of g.steps){if(s.wait){delay(s.wait);continue}if(F()!==g.app)return '"moved"';const o=s.mod&&{using:s.mod.map(m=>m+' down')};if(s.text!==undefined)S.keystroke(s.text);else if(s.code!==undefined)o?S.keyCode(s.code,o):S.keyCode(s.code);else S.keystroke(s.key,o)}return '"ok"'}"""
+PEOPLE = """function run(a){const q=a[0],L=Application('Contacts').people.whose({_or:[{name:{_contains:q}},{nickname:{_contains:q}}]})();
+return JSON.stringify(L.slice(0,12).map(p=>({name:String(p.name()||''),nick:String(p.nickname()||''),phones:p.phones().map(x=>[String(x.label()||''),String(x.value()||'')]),mails:p.emails().map(x=>String(x.value()||''))})))}"""
+NOTE = "function run(a){const N=Application('Notes'),n=N.Note({body:a[0]});N.defaultAccount.defaultFolder.notes.push(n);return JSON.stringify(String(n.name()||'x'))}"
+REMIND = "function run(a){const g=JSON.parse(a[0]),R=Application('Reminders'),o={name:g.title};if(g.day)o.alldayDueDate=new Date(g.at*1000);else if(g.at){o.dueDate=new Date(g.at*1000);o.remindMeDate=o.dueDate}const l=R.defaultList;l.reminders.push(R.Reminder(o));return JSON.stringify(String(l.name()))}"
+EVENT = """function run(a){const g=JSON.parse(a[0]),C=Application('Calendar'),L=C.calendars.whose({writable:true})(),c=L.find(x=>/^(home|personal|calendar|work)$/i.test(x.name()))||L[0];if(!c)return '""';
+c.events.push(C.Event({summary:g.title,startDate:new Date(g.at*1000),endDate:new Date(g.end*1000),alldayEvent:!!g.day}));return JSON.stringify(String(c.name()))}"""
+# the only links that may leave through reach(): one person, one app, nothing else. The words in them are his own, and he presses send
+_to = r"(?:\+?[0-9]{5,16}|[\w.+-]{1,64}@[\w-]+(?:\.[\w-]+){1,4})"; _b = r"[\w.~%*'()-]{0,6000}"
+LINKS = {"Discord": r"discord://-/channels/@me(?:/\d{15,22})?", "FaceTime": rf"facetime(?:-audio)?://{_to}", "the phone": r"tel://\+?[0-9]{5,16}", "Messages": rf"sms:{_to}?(?:&body={_b})?", "WhatsApp": rf"whatsapp://send\?(?:phone=\d{{5,16}})?&?(?:text={_b})?", "Telegram": r"tg://resolve\?(?:domain=\w{4,32}|phone=\d{5,16})",
+         "Signal": r"sgnl://signal\.me/#p/\+\d{5,16}", "Zoom": r"zoommtg://(?:[\w-]+\.)?zoom\.us/join\?confno=\d{9,12}(?:&pwd=[\w.-]{1,64})?", "Mail": rf"mailto:{_to}?\?(?:subject={_b}&)?body={_b}", "Spotify": rf"spotify:search:{_b}"}
 JOIN = "ObjC.import('Quartz');function run(a){const u=p=>$.NSURL.fileURLWithPath(p),out=$.PDFDocument.alloc.init;for(const p of a.slice(1)){const d=$.PDFDocument.alloc.initWithURL(u(p));if(d.isNil()||d.isLocked)return 'false';for(let i=0;i<d.pageCount;i++)out.insertPageAtIndex(d.pageAtIndex(i),out.pageCount)}return JSON.stringify(!!out.writeToURL(u(a[0])))}"
 
 
@@ -48,7 +63,7 @@ class Mac:
     @property
     def on(self): return m.MAC
     def _js(self, script, *args, wait=20):
-        try: r = subprocess.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", script, *map(str, args)], capture_output=True, text=True, timeout=wait, stdin=subprocess.DEVNULL)
+        try: r = subprocess.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", script, *(" " + a if a.startswith("-") else a for a in map(str, args))], capture_output=True, text=True, timeout=wait, stdin=subprocess.DEVNULL)
         except (OSError, subprocess.TimeoutExpired): raise Refused("The Mac did not answer in time. Try once more.", "failed") from None
         if r.returncode:
             if re.search(r"-1719|-25211|assistive", r.stderr): raise Refused(ASK, "not_ready")
@@ -110,8 +125,20 @@ class Mac:
     def volume(self, to=None, mute=None): return self._js(VOLUME, *(["mute", "1" if mute else "0"] if mute is not None else [to] if to is not None else [""]))
     def outputs(self, to=None): return coreaudio(to)
     def play(self, what):
-        """a playlist, else an artist, song, album or kind of music from his own library -> what plays, or "" """
-        return self._js(FIND, what, wait=40) or ""
+        """a playlist, else an artist, song, album or kind of music: from his own library, or in Spotify when he says so or uses it -> what plays, or "" """
+        q, n = re.subn(r"\s+(?:on|in|with|from) (?:my |the )?spotify$", "", what.strip(), flags=re.I); A = self.apps(); q = re.sub(r"\s+(?:on|in|with|from) (?:my |the )?(?:apple music|music app|itunes)$", "", q, flags=re.I)
+        if "Spotify" in A and (n or q == what.strip() and "Spotify" in self.running() and "Music" not in self.running()): return self.spotify(q, A["Spotify"])
+        r = "" if n else self._js(FIND, q, wait=40) or ""; return r or (self.spotify(q, A["Spotify"]) if "Spotify" in A and q == what.strip() else "")
+    def spotify(self, q, path):
+        """Spotify's own quick search: Command K, the words, Shift Return plays the first hit. What plays is read from Spotify afterwards, never guessed"""
+        if not re.fullmatch(r"[\w &'.,!?()/+-]{1,100}", q): raise Refused("Say the song or the artist in plain words.", "bad_input")
+        now = lambda: next((p for p in self.players("", "Spotify") if p["app"] == "Spotify"), {}); self.launch(path); t = time.time() + 12
+        while time.time() < t and self.top()["app"] != "Spotify": time.sleep(.4)
+        was = now().get("track"); r = self.press("Spotify", "switch", .7, "all", ("type", q), 1.8, "play", front=True); t = time.time() + 6
+        while r == "ok" and time.time() < t:
+            time.sleep(.5); p = now()
+            if p.get("state") == "playing" and p.get("track") and p["track"] != was: return f"{p['track']['title']} by {p['track']['artist']} in Spotify"
+        self.press("Spotify", "escape"); import urllib.parse; self.reach("spotify:search:" + urllib.parse.quote(q, safe="")); raise Refused(f"Spotify shows {q}. Press play on the one you want; I could not start it from here.", "failed")
     def wifi(self, on):
         """-> on or off as the Mac says it afterwards; None = no Wi-Fi here"""
         run = lambda *a: subprocess.run(["/usr/sbin/networksetup", *a], capture_output=True, text=True, timeout=20, stdin=subprocess.DEVNULL).stdout
@@ -178,6 +205,33 @@ class Mac:
     def type(self, app, text):
         """-> ok | secure (a password field) | nofield | moved (another program came to the front)"""
         return self._js(TYPE, json.dumps({"app": app, "text": text}), wait=40)
+    # ---- keys, links and the small apps of the Mac (core/tools_machands.py says when)
+    KEYS = {"switch": [{"key": "k", "mod": ["command"]}], "enter": [{"code": 36}], "play": [{"code": 36, "mod": ["shift"]}], "escape": [{"code": 53}], "all": [{"key": "a", "mod": ["command"]}],
+            "new tab": [{"key": "t", "mod": ["command"]}], "close tab": [{"key": "w", "mod": ["command"]}], "last tab": [{"key": "t", "mod": ["command", "shift"]}],
+            "reload": [{"key": "r", "mod": ["command"]}], "back": [{"key": "[", "mod": ["command"]}], "forward": [{"key": "]", "mod": ["command"]}], "next tab": [{"code": 48, "mod": ["control"]}], "down": [{"code": 121}], "up": [{"code": 116}], "top": [{"code": 126, "mod": ["command"]}], "bottom": [{"code": 125, "mod": ["command"]}]}
+    def top(self): return self._js(TOP)
+    def press(self, app, *L, front=False):
+        """L = names out of KEYS, a number = wait so many seconds, ("type", words) = words. -> ok | moved (another app came to the front: nothing more was pressed)"""
+        S = [x for s in L for x in (self.KEYS[s] if isinstance(s, str) else [{"text": str(s[1])[:1000]}] if isinstance(s, tuple) else [{"wait": min(5, max(.05, float(s)))}])]; return self._js(PRESS, json.dumps({"app": app, "steps": S, "front": front}), wait=60)
+    def reach(self, url):
+        """one of the links above, opened in its app -> True | False (no app here takes it)"""
+        if not any(re.fullmatch(r, url) for r in LINKS.values()): raise Refused("That is no link I know how to open.", "denied")
+        return subprocess.run(["/usr/bin/open", url], capture_output=True, timeout=30, stdin=subprocess.DEVNULL).returncode == 0
+    def discord(self, script, ask): return self._js(script, json.dumps(ask), wait=75)
+    def sounding(self, app):
+        """does this app play or hear sound right now? macOS keeps the Mac awake for it and writes down for whom. None = it does not say"""
+        t = m.run(["/usr/bin/pmset", "-g", "assertions"]); P = {str(p["pid"]) for p in self.programs() if f"/{app}.app/" in p["path"]}
+        return None if not t or not P else bool(P & set(re.findall(r"com\.apple\.audio\.[^\n]*(?:\n(?![ \t]*pid )[^\n]*?)*?Created for PID: (\d+)", t)))
+    def people(self, name, wait=40): return self._js(PEOPLE, name, wait=wait) or []
+    def note(self, html): return self._js(NOTE, html, wait=40)
+    def remind(self, title, at=None, day=False): return self._js(REMIND, json.dumps({"title": title, "at": at, "day": day}), wait=40)
+    def event(self, title, at, end, day=False): return self._js(EVENT, json.dumps({"title": title, "at": at, "end": end, "day": day}), wait=40)
+    def dark(self, on): self._js(SE + "function run(a){S.appearancePreferences.darkMode=a[0]==='1';return 'true'}", "1" if on else "0")
+    def copy(self, text): subprocess.run(["/usr/bin/pbcopy"], input=text, text=True, encoding="utf-8", env={**os.environ, "LC_CTYPE": "UTF-8"}, timeout=10)
+    def shot(self, to, box=None):
+        """a picture of the screen, or of one place on it, at the new place `to`"""
+        r = subprocess.run(["/usr/sbin/screencapture", "-t", "png", *(["-R", ",".join(str(int(v)) for v in box)] if box else ["-m"]), str(to)], capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL)
+        if r.returncode or not pathlib.Path(to).is_file(): raise Refused("macOS did not let me take the picture. System Settings, Privacy & Security, Screen & System Audio Recording: turn it on for Python, then say it again.", "not_ready")
     def placeholder(self, path):
         """only in the cloud, not on this disk (the dataless mark of macOS)"""
         try: return bool(os.lstat(path).st_flags & 0x40000000)

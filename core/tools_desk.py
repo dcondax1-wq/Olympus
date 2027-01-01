@@ -11,7 +11,7 @@ n_ = lambda n, w, p=None: f"{n} {w if n == 1 else p or w + 's'}"
 names = lambda L: ", ".join(L[:-1]) + " and " + L[-1] if len(L) > 1 else "".join(L)
 OWN, EDITED = re.compile(r"\b(?:olympus|jarvis)\b", re.I), re.compile(r"\s*(?:[-—–]\s*edited|\*)\s*$", re.I)
 bare = lambda t: EDITED.sub("", t)
-def shown(): return [w for w in hands.H.windows() if w["title"] or w["doc"]]
+def shown(): return [w for w in hands.H.windows() if (w["title"] or w["doc"]) and not CLOSED.search(w["app"])]
 def call_it(w): return bare(w["title"]) or w["app"]
 
 
@@ -31,9 +31,11 @@ def role(app, have):
     raise Refused(f"Which one do you use for {'writing' if r == 'writing' else r}: {', '.join(C[:-1])} or {C[-1]}? I will remember it.", "which", slot="app", choices=[{"id": a, "kind": "app", "title": a} for a in C], args={"role": r})
 
 
+CLOSED = re.compile(r"ninja ?trader|tradovate|rithmic|metatrader", re.I)          # programs that place orders
 def launch(app, r=""):
     """open an app or bring it forward (the tool app_open, core/tools_mac.py)"""
     L = hands.H.apps(); app, m = role(app, L); name = tools_mac.pick(app, L, "app"); r = r or m
+    if CLOSED.search(f"{app} {name}"): raise Refused(f"{name} stays closed for me. You open that one yourself.", "denied")
     if r: store.meta("apps.mine", {**(store.meta("apps.mine") or {}), r: name})
     was = any(p["path"].startswith(L[name].rstrip("/") + "/") for p in hands.H.programs()); hands.H.launch(L[name]); return {"say": f"{name} was open already; it is in front." if was else f"Opening {name}.", "app": name, "open": was}
 

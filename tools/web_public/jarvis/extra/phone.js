@@ -18,7 +18,7 @@ export function create(o = {}) {
     // his finger on "send": the app opens in that very tap. Everything else goes its usual way
     win.addEventListener('submit', (e) => {
       const f = e.target, q = f && f.id === 'ask' && f.querySelector('#q'), J = win.JPAGE, t = q ? q.value.trim() : ''; if (!t || !J || !J.show || (win.JASK && win.JASK.pics && win.JASK.pics.length)) return;
-      const S = win.JARVIS_SMART; if (S && S.refuses && S.refuses(t)) return; const r = P.press(t); if (!r) return;
+      const S = win.JARVIS_SMART; if ((S && S.refuses && S.refuses(t)) || minds(t)) return; const r = P.press(t); if (!r) return;
       e.preventDefault(); e.stopImmediatePropagation(); q.value = ''; q.blur(); if (J.unhand) J.unhand(); J.show(t, null, false);
     }, true);
     win.addEventListener('jarvis:ask', () => { if (P.go.hide) P.go.hide(); });
@@ -26,6 +26,8 @@ export function create(o = {}) {
   if (on && win && !o.still) { const soon = () => (win.requestIdleCallback ? win.requestIdleCallback(() => load(), { timeout: 1500 }) : win.setTimeout(load, 700)); if (win.document.readyState === 'complete') soon(); else win.addEventListener('load', soon, { once: true });
     if (here && /^#(?:k=[\w-]{6,40}&)?say=/.test(win.location.hash)) import('../apps60/siri.js').then((m) => m.open({ win, storage: box(win) })).catch(() => {}); }
   const hear = async (text, op) => { if (!on || (op && op.images && op.images.length)) return null; const S = win && win.JARVIS_SMART; if (S && S.refuses && S.refuses(text)) return null; const X = P || (await load()); if (!X || (desk && handy() && !X.pressed(text))) return null; hands(); return X.hear(text, op && op.exact ? { dry: true } : undefined); };
+  /** "google ...", "look up ...": with a key the AI looks it up and answers; without one, or when it is silent, the page opens here */
+  const minds = (t) => { try { const S = win && win.JARVIS_SMART; return !!(S && S.whole && (S.status().smart || {}).active && S.whole(t)); } catch (e) { return false; } };
   // first: before anybody cuts "open Spotify and play Drake" into two jobs or rewords a title. The reader is strict, so everything else goes on as always
-  const me = { hear, first: (t, op) => (op && op.exact ? null : hear(t, op)), sure: (t) => !!(on && P && !(desk && handy()) && P.takes(t)), note(text, r) { if (P) P.note(text, r); }, load, os(x) { if (x) OS = x; } }; if (win && o.win === undefined && o.phone === undefined) shared = me; return me;
+  const me = { hear, first: (t, op) => (op && op.exact ? null : minds(t) ? null : hear(t, op)), sure: (t) => !!(on && P && !(desk && handy()) && P.takes(t)), note(text, r) { if (P) P.note(text, r); }, load, os(x) { if (x) OS = x; } }; if (win && o.win === undefined && o.phone === undefined) shared = me; return me;
 }

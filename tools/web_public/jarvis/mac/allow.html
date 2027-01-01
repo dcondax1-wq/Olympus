@@ -1,0 +1,175 @@
+<!doctype html>
+<html data-oc-own="jarvis" lang="en" data-theme="dark" data-scheme="dark">
+<head>
+<meta charset="utf-8">
+<script src="../../renaissance/motion.js?v=2"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Let JARVIS control this Mac</title>
+<meta name="description" content="The one switch in System Settings that lets JARVIS press keys and move windows on the Mac, with a picture of where it is.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../icon-192.png">
+<!-- Opened on the Mac by core/tools_macallow.py. It only looks (mac_allow_state) and opens Settings (mac_allow): the switch itself is his. -->
+<style>
+  :root { color-scheme: dark; --v: #A95CFF; --v2: #CDA8FF; --ink: #F6F3FB; --ink2: #BDB4CF; --line: rgba(190, 160, 255, .17); --win: #15111D; --side: #1D1827; --row: #1F1A2A; --bar: #372F48; --ease: cubic-bezier(.22, .8, .24, 1); }
+  * { box-sizing: border-box; margin: 0; min-width: 0; }
+  [hidden] { display: none !important; }
+  html { background: #000; -webkit-text-size-adjust: 100%; }
+  body { min-height: 100svh; color: var(--ink); background: #000; font: 400 17px/1.5 -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+  main { max-width: 1240px; margin: 0 auto; padding: 8px 20px 48px; display: grid; gap: 32px; }
+  .top { max-width: 1240px; margin: 0 auto; padding: 8px 8px 0; }
+  .top a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 6px; border-radius: 12px; color: var(--ink2); text-decoration: none; }
+  .top a:hover { color: var(--ink); } .top svg { width: 24px; height: 24px; }
+  svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  :focus-visible { outline: 3px solid var(--v2); outline-offset: 3px; }
+  h1 { font: 650 34px/1.12 -apple-system, "SF Pro Display", "Inter Display", Inter, system-ui, sans-serif; letter-spacing: -.022em; text-wrap: balance; }
+  .lead { margin-top: 16px; color: var(--ink2); font-size: 19px; text-wrap: pretty; }
+  button { width: 100%; min-height: 54px; margin-top: 24px; padding: 0 26px; border: 0; border-radius: 16px; background: var(--v); color: #10031F; font: inherit; font-size: 18px; font-weight: 650; cursor: pointer; transition: background-color .2s, transform .2s var(--ease); }
+  button:hover { background: #BB7CFF; } button:active { transform: scale(.985); } button[aria-disabled="true"] { background: #4B3570; color: #E6DAFA; }
+  .status { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; min-height: 26px; color: var(--ink2); }
+  .status i { flex: none; width: 12px; height: 12px; margin-top: 7px; border-radius: 50%; border: 2px solid var(--v2); }
+  ol { list-style: none; padding: 0; display: grid; gap: 20px; margin-top: 4px; }
+  ol li { display: grid; grid-template-columns: 32px 1fr; gap: 0 14px; }
+  .n { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--v); color: #10031F; font: 700 17px/1 -apple-system, Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  ol b { font-weight: 620; font-size: 19px; line-height: 32px; } ol p { grid-column: 2; color: var(--ink2); text-wrap: pretty; }
+  .foot { color: var(--ink2); padding-top: 22px; border-top: 1px solid var(--line); max-width: 68ch; text-wrap: pretty; }
+  .foot + .foot { border: 0; padding-top: 12px; }
+
+  /* the picture: what he needs is written and lit, the rest of Settings is only bars */
+  figure { position: relative; }
+  .win { position: relative; display: grid; grid-template-rows: 44px 1fr; border-radius: 18px; background: var(--win); box-shadow: 0 0 0 1px var(--line), 0 30px 90px -20px rgba(125, 60, 235, .42); overflow: hidden; }
+  .dots { display: flex; gap: 8px; align-items: center; padding-left: 18px; } .dots i { width: 12px; height: 12px; border-radius: 50%; background: #463D58; }
+  .side { display: none; }
+  .list { padding: 4px 16px 18px; }
+  .crumb { display: flex; align-items: center; gap: 4px; margin: 0 0 8px -6px; color: var(--ink2); } .crumb svg { width: 20px; height: 20px; }
+  .list h2 { font: 650 22px/1.25 -apple-system, "SF Pro Display", Inter, system-ui, sans-serif; letter-spacing: -.012em; display: flex; align-items: center; gap: 12px; }
+  .bar { display: block; height: 9px; border-radius: 5px; background: var(--bar); }
+  .rows { margin-top: 16px; border-radius: 14px; background: var(--row); box-shadow: inset 0 0 0 1px rgba(190, 160, 255, .09); }
+  .r { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 0 14px; } .r + .r { border-top: 1px solid rgba(190, 160, 255, .09); }
+  .app { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--bar); } .app svg { width: 18px; height: 18px; }
+  .sw { flex: none; position: relative; width: 46px; height: 27px; margin-left: auto; border-radius: 14px; background: #40374F; } .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #8A809C; }
+  .me { position: relative; z-index: 1; min-height: 68px; border-radius: 14px; background: #2B1C47; box-shadow: 0 0 0 2px var(--v), 0 0 46px rgba(169, 92, 255, .38); } .me + .r, .r + .me { border-top-color: transparent; }
+  .me .app { background: #0B0710; color: var(--v2); } .me strong { font-weight: 620; font-size: 19px; }
+  .me .sw { width: 54px; height: 32px; border-radius: 16px; background: var(--v); box-shadow: 0 0 26px rgba(169, 92, 255, .75); margin-left: 0; } .me .sw::after { width: 26px; height: 26px; background: #FFF; transform: translateX(22px); animation: on .5s var(--ease) .7s backwards; }
+  @keyframes on { from { transform: none; background: #8A809C; } }
+  .me .n { width: 30px; height: 30px; } .me .n:last-of-type { margin-left: auto; }
+  .pm { display: flex; align-items: center; gap: 12px; margin-top: 14px; } .pm > i { width: 30px; height: 30px; border-radius: 8px; background: var(--bar); display: grid; place-items: center; color: var(--ink2); } .pm svg { width: 16px; height: 16px; }
+  .dim { opacity: .55; } .wide { display: none; }
+  .new .me { box-shadow: 0 0 0 2px var(--v), 0 0 30px rgba(169, 92, 255, .3); }
+  .new .pm > i:first-of-type { width: 44px; height: 44px; border-radius: 12px; background: var(--v); color: #10031F; box-shadow: 0 0 26px rgba(169, 92, 255, .75); } .new .pm > i:first-of-type svg { width: 22px; height: 22px; stroke-width: 2.6; }
+  .ask { padding: 14px; margin-top: 16px; border-radius: 14px; background: var(--row); box-shadow: inset 0 0 0 1px rgba(190, 160, 255, .09); } .ask > p { color: var(--ink2); margin-bottom: 10px; }
+  .pick { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 14px; margin-top: 12px; } .pick > i:first-child { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bar); } .pick.hit > i:first-child { border: 7px solid var(--v); background: #FFF; } .pick .n { margin-left: auto; width: 30px; height: 30px; } .pick + .pick { margin-top: 0; }
+
+  .ok .status i { background: var(--v); border-color: var(--v); box-shadow: 0 0 14px rgba(169, 92, 255, .8); }
+  .ok figure .n, .ok .steps, .ok #go { display: none; } .ok .me .sw { margin-left: auto; }
+  .say { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 10px; } .say li { padding: 14px 18px; border-radius: 14px; background: #150E21; box-shadow: inset 0 0 0 1px var(--line); font-size: 18px; }
+  .try h2 { font-size: 19px; font-weight: 620; }
+
+  .cap { margin-top: 18px; color: var(--ink2); }
+
+  @media (max-width: 374px) { .me .app { display: none; } .me { gap: 10px; padding: 0 10px; } .me strong { font-size: 17px; } button { padding: 10px 16px; } }
+  @media (min-width: 700px) {
+    main { padding: 16px 32px 56px; } h1 { font-size: 42px; } button { width: auto; } .top { padding: 12px 20px 0; }
+    .win { grid-template: 48px 1fr / 232px 1fr; min-height: 480px; } .dots { grid-area: 1 / 1; background: var(--side); } .side { grid-area: 2 / 1; display: block; background: var(--side); padding: 6px 12px 20px; }
+    .side .find { height: 34px; border-radius: 9px; background: #2A2338; margin-bottom: 14px; } .side div.l { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px; } .side .l i:first-child { width: 22px; height: 22px; border-radius: 6px; background: var(--bar); flex: none; }
+    .side .l.here { background: #4A2A80; border-radius: 10px; font-weight: 560; white-space: nowrap; } .side .l.here svg { width: 22px; height: 22px; flex: none; color: var(--v2); }
+    .wide { display: flex; } .list { grid-area: 1 / 2 / 3 / 3; padding: 20px 24px 24px; } .crumb { display: none; }
+  }
+  @media (min-width: 1080px) {
+    main { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 34px 72px; align-items: start; padding-top: 36px; } figure { grid-column: 2; grid-row: 1 / span 2; } .foots { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 0 72px; border-top: 1px solid var(--line); padding-top: 24px; } .foot, .foot + .foot { border: 0; padding: 0; } h1 { font-size: 46px; } .ok figure { grid-row: 1 / span 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top"><a href="../../renaissance/more.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>JARVIS</a></header>
+<main id="m">
+  <section aria-labelledby="h">
+    <h1 id="h">Let me control this Mac</h1>
+    <p class="lead" id="lead">Only you can allow this, in System Settings. After that I can press keys, type what you say and move windows.</p>
+    <button type="button" id="go">Open that page in Settings</button>
+    <p class="status" id="st"><i aria-hidden="true"></i><span id="s" role="status">Looking.</span></p>
+  </section>
+
+  <figure>
+    <div class="win" id="f" role="img" aria-label="">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="side"><div class="find"></div><div class="l"><i></i><i class="bar" style="width:44%"></i></div><div class="l"><i></i><i class="bar" style="width:62%"></i></div><div class="l"><i></i><i class="bar" style="width:38%"></i></div><div class="l"><i></i><i class="bar" style="width:54%"></i></div><div class="l here"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 3 8 7 10 4-2 7-5.400 7-10V6z"/></svg>Privacy &amp; Security</div><div class="l"><i></i><i class="bar" style="width:48%"></i></div><div class="l"><i></i><i class="bar" style="width:34%"></i></div><div class="l"><i></i><i class="bar" style="width:57%"></i></div></div>
+      <div class="list">
+        <div class="crumb"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>Privacy &amp; Security</div>
+        <h2><span class="n">1</span><span data-l>Accessibility</span></h2>
+        <div class="rows" data-k="switch">
+          <div class="r dim"><i class="app"></i><i class="bar" style="width:34%"></i><i class="sw"></i></div>
+          <div class="r me"><span class="n">2</span><i class="app"><svg viewBox="0 0 24 24"><path d="m6 7 5 5-5 5M13 17h5"/></svg></i><strong data-p>python3.13</strong><span class="n">3</span><i class="sw"></i></div>
+          <div class="r dim"><i class="app"></i><i class="bar" style="width:46%"></i><i class="sw"></i></div>
+          <div class="r dim"><i class="app"></i><i class="bar" style="width:27%"></i><i class="sw"></i></div>
+          <div class="r dim wide"><i class="app"></i><i class="bar" style="width:39%"></i><i class="sw"></i></div>
+        </div>
+        <div class="pm" data-k="switch"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></i></div>
+        <div data-k="plus" class="new" hidden>
+          <div class="rows"><div class="r dim"><i class="app"></i><i class="bar" style="width:34%"></i></div></div>
+          <div class="pm"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span class="n">2</span></div>
+          <div class="ask"><p>Recently Requested</p><div class="r me"><i class="app"><svg viewBox="0 0 24 24"><path d="m6 7 5 5-5 5M13 17h5"/></svg></i><strong data-p>python3.13</strong></div>
+          <div class="pick hit"><i></i><span>Choose Apps</span><span class="n">3</span></div><div class="pick dim"><i></i><i class="bar" style="width:52%"></i></div></div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="cap" data-k="plus" hidden>Drawn after Apple's description of macOS 27.3. Yours may look a little different.</figcaption>
+  </figure>
+
+  <section class="steps" aria-label="Three steps">
+    <ol>
+      <li><span class="n" aria-hidden="true">1</span><b>Open the page in Settings</b><p id="one">Press the button above. If macOS asks first, choose Open System Settings.</p></li>
+      <li data-k="switch"><span class="n" aria-hidden="true">2</span><b>Find <span data-p>python3.13</span></b><p>That is me: the program Olympus runs on.</p></li>
+      <li data-k="switch"><span class="n" aria-hidden="true">3</span><b>Switch it on</b><p>Confirm with Touch ID or your password.<span class="by"> This page notices by itself.</span></p></li>
+      <li data-k="plus" hidden><span class="n" aria-hidden="true">2</span><b>Press plus, pick <span data-p>python3.13</span></b><p>That is me: the program Olympus runs on. If Settings does not offer it, stop there and tell Claude.</p></li>
+      <li data-k="plus" hidden><span class="n" aria-hidden="true">3</span><b>Select Choose Apps</b><p>Pick the apps I may move and set them to At Any Time. Then confirm with your password.<span class="by"> This page notices by itself.</span></p></li>
+    </ol>
+  </section>
+
+  <section class="try" id="try" aria-labelledby="t" hidden>
+    <h2 id="t">Say one of these</h2>
+    <ul class="say"><li>Put Notes and Safari side by side</li><li>Put this window on the left</li><li>Put my windows back</li></ul>
+  </section>
+
+  <div class="foots">
+    <p class="foot">The first time I move a window, macOS also asks about System Events. Notes, Reminders, Calendar, Contacts and the music player ask once too. Choose Allow each time.</p>
+    <p class="foot">You can take it back any time, in the same place in Settings.</p>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id), all = (q, f) => document.querySelectorAll(q).forEach(f), KEY = window.OLYMPUS_KEY, text = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+  let done = false, busy = false, timer = 0, n = 0;
+  const run = async (tool, args) => {
+    try { const r = await fetch('/api/run', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Olympus': KEY }, body: JSON.stringify({ tool, args, agent: 'jarvis' }) }), a = await r.json(); return r.status === 403 ? { ...a, old: true } : a; }
+    catch (e) { return { ok: false, say: 'Olympus is not answering on this Mac. It starts again by itself.' }; }
+  };
+  const draw = (a) => {
+    const p = a.program || 'python3.13', l = a.list || 'Accessibility', plus = l.startsWith('System &');
+    all('[data-p]', (e) => text(e, p)); all('[data-l]', (e) => text(e, l)); all('[data-k]', (e) => { e.hidden = (e.dataset.k === 'plus') !== plus; });
+    $('f').setAttribute('aria-label', plus ? `A picture of System Settings, Privacy & Security, ${l}: the plus under the list, then ${p}, then Choose Apps.` : `A picture of System Settings, Privacy & Security, ${l}: the row ${p} with its switch on.`);
+    if (a.keys === true && !done) {
+      done = true; clearTimeout(timer); $('m').classList.add('ok'); $('try').hidden = false; $('h').textContent = 'Done. I can press keys and move windows now.'; document.title = 'Done. JARVIS can control this Mac';
+      $('lead').textContent = plus ? 'In the apps you picked for me. You can close this page.' : 'You can close this page and just talk to me.'; text($('s'), 'Switched on.');
+    }
+  };
+  const look = async () => {
+    clearTimeout(timer); if (done || busy || document.hidden) return;
+    busy = true; const a = await run('mac_allow_state', {}); busy = false; n++;
+    if (a.ok) { draw(a); if (!done) text($('s'), a.keys === false ? 'Not switched on yet. I keep looking.' : 'macOS does not tell me yet whether it is on.'); }
+    else { text($('s'), a.say || 'That did not load.'); if (a.old) { again(); return; } }
+    if (!done) timer = setTimeout(look, n < 20 ? 2000 : 8000);          // quick while he is at the switch, then calmly
+  };
+  const again = () => { $('go').textContent = 'Load this page again'; $('go').onclick = () => location.reload(); };
+  draw({});
+  if (!KEY) { $('h').textContent = 'This page belongs to the Mac'; $('lead').textContent = 'Here it can only show you the way. On the MacBook where Olympus runs, say: allow yourself to control my Mac.'; $('go').hidden = $('st').hidden = true; all('.by', (e) => e.remove()); $('one').textContent = 'On the Mac, say the sentence above. If macOS asks first, choose Open System Settings.'; return; }
+  $('go').onclick = async () => {
+    if ($('go').getAttribute('aria-disabled')) return;
+    $('go').setAttribute('aria-disabled', 'true'); const a = await run('mac_allow', { page: false }); $('go').removeAttribute('aria-disabled');
+    if (a.ok) draw(a); if (!done) text($('s'), a.say || 'That did not work.'); if (a.old) return again(); clearTimeout(timer); if (!done) timer = setTimeout(look, 6000);          // time to read it
+  };
+  document.addEventListener('visibilitychange', look); look();
+})();
+</script>
+</body>
+</html>

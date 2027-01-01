@@ -1,0 +1,2 @@
+# the exact steps for a Discord call (team CALLS). Read from this checked copy only, never from the web
+tools/web_public/jarvis/calls/steps.json

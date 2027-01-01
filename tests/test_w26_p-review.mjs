@@ -2,7 +2,7 @@
  *   node tests/test_w26_p-review.mjs        about 15 s, no network (every request off the local port is refused) */
 process.env.TZ = 'America/New_York';
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
-const { chromium } = createRequire('/opt/')('playwright'); const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../tools/web_public');
+const { chromium } = createRequire(import.meta.url)('./_still.cjs'); const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../tools/web_public');
 const C = await import(path.join(WEB, 'renaissance/plancore.js')), K = await import(path.join(WEB, 'renaissance/plx/reviewcore.js'));
 let bad = 0, n = 0; const T = (name, ok, x) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : '  ' + JSON.stringify(x)}`); };
 const at = (d, hm) => { const [y, m, q] = d.split('-').map(Number), [h, i] = hm.split(':').map(Number); return new Date(y, m - 1, q, h, i).getTime(); };

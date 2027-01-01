@@ -1,5 +1,5 @@
 // What the browser tests of the JARVIS screen share: the real core in a fresh home (screen_core.py), the real page, one line per catalog case: "PASS J606 normal".
-const { chromium } = require('playwright'), { spawn } = require('child_process'), path = require('path'), fs = require('fs'), rl = require('readline');
+const { chromium } = require('../_still.cjs'), { spawn } = require('child_process'), path = require('path'), fs = require('fs'), rl = require('readline');
 const ROOT = path.join(__dirname, '../..'), PORT = 6900 + (process.pid % 900), U = `http://127.0.0.1:${PORT}`, SHOTS = process.env.SHOTS || '';
 const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0, n = 0; const only = (process.argv[2] || '').split(',').filter(Boolean);

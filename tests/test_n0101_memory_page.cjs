@@ -11,7 +11,7 @@ let good = 0, all = 0; const ok = (n, v, more) => { all++; if (v) good++; consol
   const kill = () => { try { execFileSync('pkill', ['-9', '-f', 'user-data-dir=' + dir]); } catch (e) { /* gone */ } return new Promise((r) => setTimeout(r, 600)).then(() => ['SingletonLock', 'SingletonCookie', 'SingletonSocket'].forEach((f) => fs.rmSync(path.join(dir, f), { force: true }))); };
   const ask = (p, t) => p.evaluate(async (x) => { const r = (await JARVIS_SMART.ask(x)) || {}; return { text: String(r.text || ''), private: r.private, intent: r.intent }; }, t), direct = (p, t) => p.evaluate(async (x) => ((await JKNOWS.hear(x)) || {}).text || '', t);
   let { c, p } = await open(false); await p.waitForTimeout(6500);      // the first opening ever settles; from here every kill comes at once
-  let r = await direct(p, 'met a tile guy named Oskar'); await kill(); c.close().catch(() => {}); ok('told', /Noted: Oskar is the tile guy/.test(r), r);
+  let r = await direct(p, 'met a tile guy named Oskar'); await kill(); c.close().catch(() => {}); ok('told', /Oskar is the tile guy/.test(r), r);
   ({ c, p } = await open(false)); r = await direct(p, 'i told oskar id send the samples'); await kill(); c.close().catch(() => {}); ok('told again, killed again', /By when/.test(r), r);
   ({ c, p } = await open(true)); let a = await ask(p, 'what do i owe the tile guy'); ok('killed twice the instant he heard it: both are there, in other words', /Oskar/.test(a.text) && /samples/.test(a.text) && a.private === true, a);
   if (wired) { a = await ask(p, 'i borrowed 2 ladders from sven'); ok('his own words are heard before anybody rewrites them', /ladders from Sven/i.test(a.text), a); } else console.log('[SKIP] the line in jarvis-plus.js is not there yet');

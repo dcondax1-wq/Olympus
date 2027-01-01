@@ -83,16 +83,21 @@ def install() -> None:
     Browser._ntfy_stubbed = True
     orig_ctx, orig_page, orig_pers = Browser.new_context, Browser.new_page, BrowserType.launch_persistent_context
 
+    def still(ctx, kw):          # 2027-01-01: his pages follow HIS word, not the system's (renaissance/motion.js): reduced motion in a suite also says "still" for him
+        if kw.get("reduced_motion") == "reduce":
+            ctx.add_init_script("try { localStorage.setItem('oly.motion', 'still'); } catch (e) { /* no storage here */ }")
+        return ctx
+
     def new_context(self, *a, **kw):
-        return stub(orig_ctx(self, *a, **kw))
+        return stub(still(orig_ctx(self, *a, **kw), kw))
 
     def new_page(self, *a, **kw):
         pg = orig_page(self, *a, **kw)
-        stub(pg.context)
+        stub(still(pg.context, kw))
         return pg
 
     def launch_persistent_context(self, *a, **kw):
-        return stub(orig_pers(self, *a, **kw))
+        return stub(still(orig_pers(self, *a, **kw), kw))
     Browser.new_context, Browser.new_page, BrowserType.launch_persistent_context = new_context, new_page, launch_persistent_context
 
 

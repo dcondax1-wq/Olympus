@@ -39,11 +39,16 @@ export function dropNumbers(text, bad) {
 
 /* ------------------------------------------------------------------ what may leave for a web search */
 const runs = (s, n) => { const w = String(s || '').toLowerCase().match(/[a-z0-9']+/g) || [], R = []; for (let i = 0; i + n <= w.length; i++) R.push(w.slice(i, i + n).join(' ')); return R; };
+const COMMON = /^(?:The|This|That|What|When|Where|Who|Why|How|Which|Is|Are|Was|Will|Can|Does|And|But|For|From|With|Not|New|Next|Last|First|Every|All|Today|Tomorrow|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December|Fed|News|Market|Money|Website|Account|Rules?|Price|Date|Name)$/;
 /** the question as it may leave, or null. priv = texts it must share no 3 words with (memories, private results, unless he typed them now) */
 export function webSafe(q, priv, typed) {
   let s = String(q || '').replace(/\s+/g, ' ').trim();
   s = s.replace(/\S+@\S+/g, '').replace(/https?:\/\/\S+/g, '').replace(/\+?\d[\d ()-]{8,}\d/g, '').replace(/\b[A-Z]{3,}[A-Z0-9-]*\d{4,}\b/g, '').replace(/\b\d{6,}\b/g, '').replace(/[-+]?\$\s?\d[\d,.]*\s?(k|m|bn|million|billion)?\b/gi, '').replace(/\s+/g, ' ').trim().slice(0, 300);
   if (s.replace(/[^a-z]/gi, '').length < 4) return null;
+  const mine = ' ' + String(typed || '').toLowerCase().replace(/[^a-z0-9.,]+/g, ' ') + ' ', has = (w) => mine.includes(w.toLowerCase());
+  const bare = s.replace(/\b(?:s&p|nasdaq|russell|dow|section|form|rule|article|title|chapter|iphone|windows|route|area code|level|version)[ -]?\d[\d.]*\b|\b40[13]\(?k\)?/gi, ' ');      // "S&P 500", "section 1256" are names, not his numbers
+  if ((bare.match(/\d[\d.,]*\d|\b\w+ (?:hundred|thousand)\b/gi) || []).some((x) => !has(x) && !/^(?:19|20)\d\d$/.test(x) && (/[a-z]/i.test(x) || x.replace(/\D/g, '').length > 2))) return null;      // a number he did not type
+  const names = new Set(arr(priv).flatMap((p) => String(p).match(/\b[A-Z][a-z]{2,}\b/g) || []).filter((w) => !COMMON.test(w)).map((w) => w.toLowerCase())); if ((s.toLowerCase().match(/[a-z]{3,}/g) || []).some((w) => names.has(w) && !has(w))) return null;   // a name out of his things
   const own = new Set(runs(typed, 3)), P = new Set(arr(priv).flatMap((p) => runs(p, 3)));
   return runs(s, 3).some((r) => P.has(r) && !own.has(r)) ? null : s;
 }
@@ -74,7 +79,7 @@ export function createBrain(o) {
     const extra = arr(opt.extra), apps = extra.some((t) => t.private), S = { visual: null, web: [], isPrivate: false, unverified: 0, tier: '' };
     const step = (text, kind) => { steps.push({ text, kind: kind || 'read' }); say(opt.onStep, { text, kind: kind || 'read' }); };
     const turns = arr(opt.turns).filter((t) => apps || !t.private);                     // an answer about his mail never sits in a question that may search the web
-    const webOn = !!lim.webSearch && opt.web !== false && !apps && !images.length && !turns.some((t) => t.private);
+    const webOn = !!lim.webSearch && opt.web !== false && !apps && !images.length && !turns.some((t) => t.private || t.photo);
     const context = await o.context(); facts.add(context); facts.add(q); for (const t of turns) facts.add(t.content); for (const m of memory) facts.add(m);
     const ctx = { known: (n) => facts.known(n) };
 
@@ -84,7 +89,7 @@ export function createBrain(o) {
         if (!r.unfit) facts.add(r.result);
         if (r.step) step(r.step, r.kind);
         for (const s of arr(r.sources)) if (!sources.some((x) => x.page === s.page && x.file === s.file)) { sources.push(s); if (s.url && !links.some((l) => l.href === s.url)) links.push({ href: s.url, label: s.page }); }
-        if (r.visual) S.visual = r.visual;
+        if (r.visual) S.visual = JSON.parse(JSON.stringify(r.visual), (k, v) => (typeof v === 'string' ? hold(safe(v)) : v));
         if (d.private || r.private) { S.isPrivate = true; S.web.length = 0; priv.push(asText(r.result)); }
         evidence.push(`${name}(${cut(asText(input), 160)}) -> ${cut(asText(r.result), 6000)}`);
         return r.result;
@@ -94,7 +99,7 @@ export function createBrain(o) {
       schema: { type: 'object', properties: { question: { type: 'string' } }, required: ['question'] },
       async run(i) {
         if (S.isPrivate) throw new Error('The web is off: private text was read in this question.');
-        const s = webSafe(i.question, memory, q); if (!s) throw new Error('That question carries private details. Ask a general one.');
+        const s = webSafe(i.question, [...memory, context, ...evidence], q); if (!s) throw new Error('That question carries private details. Ask a general one.');
         if (S.web.length < 2 && !S.web.includes(s)) S.web.push(s); return { result: 'Noted. Reply only: WAITING', soft: true };
       } };
     const D = desk.defs, base = (web) => {
@@ -134,7 +139,7 @@ export function createBrain(o) {
         step(`Searched the web: "${w}"`, 'web');
         try {
           const x = await sample(`${WEB_RULES}\nToday is ${new Date(now()).toDateString()}.\n\nQuestion: ${w}`, { webSearch: true, cache: false, signal: opt.signal });
-          found.push(`Q: ${w}\n${cut(x.text, 5000)}`); facts.add(x.text);
+          found.push(`Q: ${w}\n${cut(x.text, 5000).replace(/[<>]{3,}/g, '')}`); facts.add(x.text);
           for (const s of arr(x.sources)) if (s && /^https?:\/\//.test(s.url) && !webSources.some((y) => y.url === s.url)) webSources.push({ url: s.url, title: cut(s.title || s.url, 90) });
         } catch (e) { if (e && ['cancelled', 'rate_limited', 'not_granted', 'session_expired'].includes(e.code)) throw e; found.push(`Q: ${w}\nThe web search did not work this time.`); step('The web search did not work', 'miss'); }
       }
@@ -168,7 +173,7 @@ export function createBrain(o) {
       } catch (e) { if (e && e.code === 'cancelled') throw e; }
       bad = unsourced(text, facts); S.unverified = bad.length; if (bad.length) text = dropNumbers(text, bad);
     }
-    return { text: safe(text) || 'I have no safe answer to that one.', truncated: !!truncated, sources, links: links.slice(0, 4), web: webSources.slice(0, 8), visual: S.visual, steps, follow: S.isPrivate ? [] : follow(q, text), private: S.isPrivate, dropped: S.unverified, hard: !!hard, tier: S.tier };
+    return { text: safe(text) || 'I have no safe answer to that one.', truncated: !!truncated, sources, links: links.slice(0, 4), web: webSources.slice(0, 8), visual: S.visual, steps, follow: S.isPrivate ? [] : follow(q, text), private: S.isPrivate, photo: images.length > 0, dropped: S.unverified, hard: !!hard, tier: S.tier };
   }
   return { ask };
 }

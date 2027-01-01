@@ -1,0 +1,64 @@
+diff --git a/tools/web_public/jarvis/calls/index.js b/tools/web_public/jarvis/calls/index.js
+index 07c9b8a0d..5c59d66b3 100644
+--- a/tools/web_public/jarvis/calls/index.js
++++ b/tools/web_public/jarvis/calls/index.js
+@@ -92,13 +92,13 @@ export function createCalls({ OS = null, storage, now = Date.now, device = devic
+     });
+   }
+   async function discord(p, c, there, more = {}) {
+-    const w = p.ways.discord || {}; if (/call|video/.test(c.job) && B.opt('press') === undefined) return ask(`Shall I press Discord's call button for you, although its rules warn about automated accounts? It is your own app and one call at a time. Discord does not say whether that is allowed, so it is your choice. No means I only open the chat.`, 'press', { p, c, there });
++    const w = { ...p.ways.discord }; if (!/^\d{15,22}$/.test(w.dm || '')) delete w.dm; if (/call|video/.test(c.job) && B.opt('press') === undefined) return ask(`Shall I press Discord's call button for you, although its rules warn about automated accounts? It is your own app and one call at a time. Discord does not say whether that is allowed, so it is your choice. No means I only open the chat.`, 'press', { p, c, there });
+     const job = B.opt('press') === false && /call|video/.test(c.job) || c.job === 'text' ? 'open' : c.job, key = (B.opt('keys') || {})[there ? 'far' : device];
+     const args = { job, url: w.dm ? `discord://-/channels/@me/${w.dm}` : '', find: w.dm ? '' : seek(w.user, w.title, p.name), expect: (w.dm ? [w.title, w.user, p.name] : [w.title]).filter(Boolean), name: p.name, ...(key ? { key } : {}), ...more };
+     return work(args, there, p.name, (r) => result(r, p, c, there, job));
+   }
+   function result(r, p, c, there, job) {
+-    const x = { intent: 'call_discord', from: there ? 'Your computer' : 'This computer' }, d = p.ways.discord || {}, web = d.dm ? [{ href: `https://discord.com/channels/@me/${d.dm}`, label: `Open ${p.name} in Discord` }] : [];
++    const x = { intent: 'call_discord', from: there ? 'Your computer' : 'This computer' }, d = p.ways.discord || {}, web = /^\d{15,22}$/.test(d.dm || '') ? [{ href: `https://discord.com/channels/@me/${d.dm}`, label: `Open ${p.name} in Discord` }] : [];
+     if (!r || r.off) return R(there ? 'Your computer is not answering. Is it on, with Olympus open?' : 'The helper on this computer does not answer.', { ...x, apps: web }); if (/There is no tool called/.test(r.say || '')) return R('The Olympus on that computer is older than this page. Paste its one line there again, then I can. Until then, open the chat and press the phone.', { ...x, apps: web });
+     if (r.state) { if (c.job !== 'text') B.called(p, 'discord', c.job); if (r.title && p.id && !d.title) B.title(p, r.title); if (c.job === 'text') return R(`The chat with ${p.name} is open, paste your words and press send.`, { ...x, ...(c.body ? { copy: c.body } : {}) }); return R(job === 'open' && c.job !== 'open' ? `The chat with ${p.name} is open. Press the phone at the top.` : r.say, x); }
+     if (r.why === 'search' && !d.dm) return need(p, 'discord', c); if (r.why === 'who') { if (d.dm || r.title) return ask(r.title ? `Is ${r.title} the same person as ${p.name}? That chat opened, so I rang nobody.` : `Is the chat that is open in Discord the one with ${p.name}? Discord does not say, so I rang nobody.`, 'right', { p, c, there, title: r.title || '' }); }
+@@ -155,7 +155,7 @@ export function createCalls({ OS = null, storage, now = Date.now, device = devic
+     if (OTHERKEY.test(t)) { const O = ORDER[device === 'win' ? 'win' : 'mac'], K = B.opt('keys') || {}, n = O[(O.indexOf(K[device] || O[0]) + 1) % O.length]; B.opt('keys', { ...K, [device]: n, far: n }); return R(`I press ${n.replace('ctrl', 'Control').replace('cmd', 'Command').replace('+', ' and ')} from now on. Discord lists its own key under Control and slash.`); }
+     if ((m = NEW.exec(t))) { const w = WAYS[appOf(m.groups.app)]; return R(`${w.name} opens a new room. Tap, ${w.fresh.tap}.`, { apps: [w.fresh] }); }
+     for (const [r, job] of CALLS) if ((m = r.exec(t))) {
+-      const g = m.groups, app = appOf(g.app || g.app1 || ''), who = g.who.trim().replace(/[,.]+$/, ''); if (!who) continue; const hit = B.find(who.replace(/^my /i, '')).exact; if (!hit && !number(who) && (NOBODY.test(who) || LATER.test(who) || who.split(' ').length > 5)) return null; if (job === 'face' && app === 'discord' && !hit) continue;
++      const g = m.groups, app = appOf(g.app || g.app1 || ''), who = g.who.trim().replace(/[,.]+$/, ''); if (!who) continue; if (/^(?:the )?(?:911|nine one one|112|999|988|police|ambulance|fire department|emergency)\b/i.test(who)) return null; const hit = B.find(who.replace(/^my /i, '')).exact; if (!hit && !number(who) && (NOBODY.test(who) || LATER.test(who) || who.split(' ').length > 5)) return null; if (job === 'face' && app === 'discord' && !hit) continue;
+       return go({ who, app, job: job === 'face' ? (app === 'facetime' ? 'video' : 'call') : job === 'start' ? (g.vid ? 'video' : 'call') : job === 'ring' ? 'call' : job, from: g.from || '', first: !!op.first, soft: job === 'start', rare: job !== 'call' });
+     }
+     return write(t, raw, op);
+diff --git a/tools/web_public/jarvis/calls/ways.js b/tools/web_public/jarvis/calls/ways.js
+index a88bea7f5..7c25aa7c4 100644
+--- a/tools/web_public/jarvis/calls/ways.js
++++ b/tools/web_public/jarvis/calls/ways.js
+@@ -5,9 +5,10 @@
+ //   address(id, words)           -> { num } | { user } | { dm } | { link } | { mail } | null      read from what he typed or pasted; anything else is refused
+ const digits = (s) => String(s || '').replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
+ /** a phone number he gave: no * or # (they change settings of a line), US numbers get their 1 */
+-export function number(s) { const t = String(s || '').trim(); if (/[*#]/.test(t) || !/^\+?[\d\s().-]+$/.test(t)) return ''; const d = digits(t); if (/^[2-8]11$/.test(d)) return d; const n = d.replace('+', ''); if (n.length < 7 || n.length > 15 || /^1?900/.test(n) && !d.startsWith('+')) return ''; return d.startsWith('+') ? d : n.length === 10 ? '+1' + n : n.length === 11 && n[0] === '1' ? '+' + n : n; }
++export function number(s) { const t = String(s || '').trim(); if (/[*#]/.test(t) || !/^\+?[\d\s().-]+$/.test(t)) return ''; const d = digits(t); if (/^[2-8]11$/.test(d)) return d; const n = d.replace('+', ''); if (n.length < 7 || n.length > 15 || /^(?:1900|1976)/.test(n) || !d.startsWith('+') && /^9(?:00|76)\d{7}$/.test(n)) return '';      // lines that cost money per minute, with or without the +
++   return d.startsWith('+') ? d : n.length === 10 ? '+1' + n : n.length === 11 && n[0] === '1' ? '+' + n : n; }
+ const shown = (n) => { const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(n || ''); return m ? `${m[1]} ${m[2]} ${m[3]}` : n || ''; };
+-const phoneOf = (d) => number((d.own || {}).num || (d.phone || {}).num), user = (d) => String((d.own || {}).user || ''), q = encodeURIComponent, wa = (n) => n.replace(/^\+/, '');
++const phoneOf = (d) => number((d.own || {}).num || (d.phone || {}).num), user = (d) => { const u = String((d.own || {}).user || ''); return /^[\w.-]{2,50}$/.test(u) && !/^\.+$/.test(u) ? u : ''; }, mailOf = (d) => { const m = String((d.own || {}).mail || ''); return /^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$/.test(m) ? m : ''; }, q = encodeURIComponent, wa = (n) => n.replace(/^\+/, '');
+ const mobile = (v) => /^(?:iphone|ipad|android)$/.test(v), asks = (v) => mobile(v) || v === 'mac', first = (d) => String(d.name || 'them').split(' ').length > 2 ? String(d.name).split(' ')[0] : String(d.name || 'them');
+ const ROOMS = { zoom: /^(?:[\w-]+\.)?zoom\.us$/, meet: /^meet\.google\.com$/, teams: /^teams\.(?:microsoft|live)\.com$/, whatsapp: /^call\.whatsapp\.com$/, signal: /^signal\.link$/, facetime: /^facetime\.apple\.com$/ };
+ export function room(id, s) { try { const u = new URL(String(s).trim()); return u.protocol === 'https:' && !u.username && !u.port && ROOMS[id] && ROOMS[id].test(u.hostname) ? u.href : ''; } catch (e) { return ''; } }
+@@ -21,7 +22,7 @@ export const WAYS = {
+   messages: { name: 'Messages', say: 'in Messages', needs: 'num', ask: (n) => `What is ${n}'s number?`, text: true, only: (v) => v !== 'win',
+     door: (d, o) => { const n = phoneOf(d); return n ? { href: `sms:${n}${o.text ? `&body=${q(o.text)}` : ''}`, label: `Text ${first(d)}`, auto: mobile(o.device), tap: 'press send yourself', copy: o.text } : null; } },
+   facetime: { name: 'FaceTime', say: 'on FaceTime', needs: 'num', ask: (n) => `What is ${n}'s number or Apple mail for FaceTime?`, only: (v) => v !== 'android',
+-    door: (d, o) => { const r = joins('facetime', d, 'FaceTime'), a = (d.own || {}).mail || phoneOf(d); if (o.device === 'win' || o.device === 'web') return r; if (!a) return r; const voice = o.job === 'call' && o.device !== 'mac'; return { href: `${voice ? 'facetime-audio' : 'facetime'}:${a}`, label: `FaceTime ${first(d)}`, auto: asks(o.device), tap: 'press Call when it asks' }; } },
++    door: (d, o) => { const r = joins('facetime', d, 'FaceTime'), a = mailOf(d) || phoneOf(d); if (o.device === 'win' || o.device === 'web') return r; if (!a) return r; const voice = o.job === 'call' && o.device !== 'mac'; return { href: `${voice ? 'facetime-audio' : 'facetime'}:${a}`, label: `FaceTime ${first(d)}`, auto: asks(o.device), tap: 'press Call when it asks' }; } },
+   whatsapp: { name: 'WhatsApp', say: 'on WhatsApp', needs: 'num', ask: (n) => `What is ${n}'s number on WhatsApp?`, text: true,
+     door: (d, o) => { const n = phoneOf(d); return n ? { href: `https://wa.me/${wa(n)}${o.text ? `?text=${q(o.text)}` : ''}`, label: `${o.job === 'text' ? 'Write' : 'Open'} ${first(d)} on WhatsApp`, tap: o.job === 'text' ? 'press send yourself' : `press the ${o.job === 'video' ? 'camera' : 'phone'} at the top` } : joins('whatsapp', d, 'WhatsApp call'); } },
+   telegram: { name: 'Telegram', say: 'on Telegram', needs: 'user', ask: (n) => `What is ${n}'s Telegram name, or the number?`, text: true,
+@@ -36,7 +37,7 @@ export const WAYS = {
+     door: (d, o) => { const u = user(d); return u ? { href: `https://m.me/${u}`, label: `Open ${first(d)} on Messenger`, tap: o.job === 'text' ? 'paste the words and press send' : `press the ${o.job === 'video' ? 'camera' : 'phone'} at the top`, copy: o.text } : null; } },
+   zoom: { name: 'Zoom', say: 'on Zoom', needs: 'link', ask: (n) => `Paste ${n}'s Zoom link once. Or say: start a Zoom.`, door: (d) => joins('zoom', d, 'Zoom'), fresh: { href: 'https://zoom.new', label: 'Start a Zoom', tap: 'then send them the link from there' } },
+   meet: { name: 'Google Meet', say: 'on Google Meet', needs: 'link', ask: (n) => `Paste ${n}'s Meet link once. Or say: start a Google Meet.`, door: (d) => joins('meet', d, 'Meet'), fresh: { href: 'https://meet.google.com/new', label: 'Start a Google Meet', tap: 'then send them the link from there' } },
+-  teams: { name: 'Teams', say: 'on Teams', needs: 'mail', ask: (n) => `What is ${n}'s work mail on Teams?`, door: (d, o) => { const m = (d.own || {}).mail; return m ? { href: `https://teams.microsoft.com/l/${o.job === 'text' ? 'chat' : 'call'}/0/0?users=${q(m)}${o.job === 'video' ? '&withVideo=true' : ''}${o.job === 'text' && o.text ? `&message=${q(o.text)}` : ''}`, label: `${o.job === 'text' ? 'Write' : 'Call'} ${first(d)} on Teams`, tap: o.job === 'text' ? 'press send yourself' : 'press Call when Teams asks' } : joins('teams', d, 'Teams meeting'); } },
++  teams: { name: 'Teams', say: 'on Teams', needs: 'mail', ask: (n) => `What is ${n}'s work mail on Teams?`, door: (d, o) => { const m = mailOf(d); return m ? { href: `https://teams.microsoft.com/l/${o.job === 'text' ? 'chat' : 'call'}/0/0?users=${q(m)}${o.job === 'video' ? '&withVideo=true' : ''}${o.job === 'text' && o.text ? `&message=${q(o.text)}` : ''}`, label: `${o.job === 'text' ? 'Write' : 'Call'} ${first(d)} on Teams`, tap: o.job === 'text' ? 'press send yourself' : 'press Call when Teams asks' } : joins('teams', d, 'Teams meeting'); } },
+   discord: { name: 'Discord', say: 'on Discord', needs: 'dm', ask: (n) => `Paste the link of your chat with ${n} once. In Discord, hold one of the messages there and tap Copy Message Link.`,
+     door: (d, o) => { const id = /^\d{15,22}$/.test((d.own || {}).dm || '') ? d.own.dm : ''; return { href: id ? `${/^(?:mac|win)$/.test(o.device) ? 'discord://-' : 'https://discord.com'}/channels/@me/${id}` : 'https://discord.com/channels/@me', label: id ? `Open ${first(d)} in Discord` : 'Open Discord', tap: o.job === 'text' ? 'paste the words and press send' : mobile(o.device) ? `press the ${o.job === 'video' ? 'camera' : 'phone'} at the top` : o.job === 'video' ? 'press the camera at the top' : "press the phone at the top. Ctrl and ' together do the same", copy: o.text }; } },
+ };
