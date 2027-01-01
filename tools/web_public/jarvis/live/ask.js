@@ -9,6 +9,7 @@
  *   doing(text)           three words for the screen while a tool works
  *   hands()               window.JHANDS (jarvis/hands.js): every team's tools, each with its own rule; here they become functions Google's voice can call (2027-01-01)
  *   about(topic)          window.JABOUT: what he told earlier, split into what may go out and what stays        act({ text, state, href, label })  the line on the call screen: what happens right now
+ *   aside(text)           a question of one of his own tools: his own device reads it to him, Google does not learn it
  *   aloud()               true = a private answer is read to him right away by the phone's own voice (Google hears nothing of it), so JARVIS does not have to say "it is on your screen"
  *   handoff()             a call began on this device: JARVIS says his word and lets go of the microphone
  *   pages()               [{ name, href }]                                               now() */
@@ -162,15 +163,38 @@ export function createHands(H) {
   const short = (a) => str(Object.values(a).find((v) => typeof v === 'string' && v.trim() && v.length < 40) || '', 40), act_ = (d) => { if (H.act) H.act(d); };
   /** what came of it: the line on the call screen, the card when there is something to read, and only then what Google may know of it */
   function came(name, t, r, q) {
-    const link = arr(r.links).find((l) => l && l.href && (/^(?!https?:)[a-z][\w+.-]*:/i.test(l.href) || l.tap)) || null, big = r.visual || r.private || String(r.text || '').length > 160 || (t.reads && r.ok !== false), calls = CALLS.test(name);
+    const link = arr(r.links).concat(arr(r.apps)).find((l) => l && l.href && (/^(?!https?:)[a-z][\w+.-]*:/i.test(l.href) || l.tap)) || null, big = r.visual || r.private || String(r.text || '').length > 160 || (t.reads && r.ok !== false), calls = CALLS.test(name);
     act_({ text: str(r.ok === false ? r.text : big && !calls ? r.say || r.text : r.text, 120), state: r.ok === false ? 'failed' : link ? 'tap' : 'done', ...(link ? { href: link.href, label: str(link.label || link.text || 'Open', 40) } : {}) }); if (big && r.ok !== false) H.show({ ...r, from: r.from || 'His own tools' }, q);
     if (r.ok === false) { const why = str(clean(r.text), 400); return { done: false, say: secret(why) || r.private ? 'It did not work. The reason is on his screen.' : `It did not work: ${why} Say so plainly in one sentence.` }; } if (calls && !link && H.handoff) H.handoff();
     const text = str(clean(r.say || r.text), 900); if (r.private || t.private || secret(text)) { if (!big) H.show({ ...r, private: true }, q); return kept({ done: true, on_screen: true }); }
     return { done: true, result: text, ...(link ? { say: 'A button for it stands on his screen: tell him to tap it, in a few words.' } : { say: t.reads ? 'Tell him the answer in your own words, short.' : 'If you already said that you do it, say nothing more; else two or three words.' }) };
   }
+  /* "call Nova on Discord": the sentence is HIS, so it goes the way a typed one goes (window.JARVIS_SMART: the calls' own ear decides who, where and how, and asks when it is not sure). The model's wish
+     alone never rings anybody: without such a sentence of his the tool below shows a card and waits. Once per sentence, whoever brings it first: Google's tool or his finished words */
+  const CMD = /\b(?:call|ring|dial|phone|buzz|face ?time|text|message|msg|dm|ping)\b/i, BACK = /\b(?:him|her|them|back|again|last)\b/i, toldOf = (w, t) => { const S = bare(t).split(' '), g = S.join(''), W = bare(w).split(' ').filter(Boolean); return W.length > 0 && (g.includes(W.join('')) || W.filter((x) => S.includes(x)).length >= Math.ceil(W.length * 0.6)); };
+  const SLOW = 12000; let own = null, open_ = 0; const asking = () => open_ && H.now() - open_ < 60000, isCall = (r) => !!r && !!r.text && /^call/.test(r.intent || '');
+  function ear(t) { const k = bare(t); if (own && own.k === k && H.now() - own.at < 20000) return own; const J = H.J(), o = own = { k, at: H.now(), shown: false, p: J && J.ask ? Promise.resolve().then(() => J.ask(t, { voice: true })).catch(() => null) : Promise.resolve(null) }; return o; }
+  /** the ear's answer: a question stands on the screen (and is read by his own device), or it happens. Google learns only which of the two */
+  function onCall(r, q) {
+    open_ = 0; const text = str(r.text, 600), L = arr(r.links).concat(arr(r.apps)).filter((l) => l && l.href), rings = /^(?:calling|ringing|discord is opening|i pressed call)\b/i.test(text);
+    if (r.pending || r.intent === 'call_ask') {
+      if (r.pending) { wait({ text, run: () => answered('yes'), no: () => answered('no') }); P.asked = true; if (H.aside) H.aside(text); } else { open_ = H.now(); H.show({ ...r, private: true }, q); }
+      return { asks_him: true, say: 'His own device asks him one short question about this call. You do not know it, and his answer goes to the device, not to you. Stay silent until you are told more.' };
+    }
+    act_({ text: str(text, 120), state: L.length ? 'tap' : rings ? 'done' : 'failed', ...(L.length ? { href: L[0].href, label: str(L[0].label || 'Open', 40) } : {}) }); if (!rings && !L.length || text.length > 120) H.show({ ...r, private: true }, q); if (rings && H.handoff) H.handoff();
+    return rings ? { done: true, say: 'It rings now. If you have not said so, two words at most, like "Calling now." Then silence: the call takes the microphone.' } : L.length ? { done: true, say: 'A button for it stands on his screen: tell him to tap it, in a few words.' } : { done: false, say: 'The answer is on his screen; you do not know it. Say at most "have a look at the screen".' };
+  }
+  async function answered(t) { own = null; const o = ear(t), r = await o.p; o.shown = true; if (!isCall(r)) return { ok: false, quiet: true }; const x = onCall(r, t); if (t !== 'no') H.note(x.say, !x.asks_him); return { ok: true, quiet: true }; }
+  /** -> what Google is told, or null = this was no such sentence of his, the usual way then */
+  async function byEar(name, a, words) {
+    let t = words(); const fits = () => (asking() ? !!t : CMD.test(t) && (BACK.test(t) || !a.who || toldOf(a.who, t))); for (let i = 0; i < 10 && !fits(); i++) { await nap(90); t = words(); } if (!fits() || order(t)) return null;
+    const o = ear(t), r = await Promise.race([o.p, nap(SLOW).then(() => 'late')]);
+    if (r === 'late') { o.p.then((x) => { if (o.shown || !isCall(x)) return; o.shown = true; const y = onCall(x, t); H.note(y.say, !y.asks_him); }).catch(() => {}); return { done: false, say: 'It takes a moment; you will be told. Say so in three words.' }; }
+    if (!isCall(r)) return null; if (o.shown) return { done: true, say: 'That is taken care of already, from this same sentence. Say nothing more about it.' }; o.shown = true; return onCall(r, t);
+  }
   async function hand(name, a, ctx, go) {
     const J = K(), t = J && arr(J.list()).find((x) => x.name === name); if (!t) return { error: 'There is no such tool.' }; if (P && P.kind !== 'look') clear(); const words = () => str(ctx && ctx.said, 600), ask = (said) => J.run(name, a, { said, before: last.map((x) => x.text).filter((x) => x !== said).slice(-4).join('. '), by: 'ai', signal: ctx && ctx.signal, step: (w) => act_({ text: str(`${w} ${short(a)}`, 80), state: 'doing' }) });
-    const L = last[last.length - 1]; let said = words() || (L && H.now() - L.at < 9000 ? str(L.text, 600) : ''), r; const once = () => `${name} ${JSON.stringify(a)} ${bare(said)}`; if (!t.reads && said && spent.has(once()) && H.now() - spent.get(once()) < 90000) return { done: true, say: 'That is done already, from this same sentence. Say nothing more about it.' }; r = await ask(said);
+    if (t.ask === 'first' && /(?:^|_)(?:call|dial|ring|facetime|phone|message|text)(?:_|$)/.test(name)) { const x = await byEar(name, a, words); if (x) return x; } const L = last[last.length - 1]; let said = words() || (L && H.now() - L.at < 9000 ? str(L.text, 600) : ''), r; const once = () => `${name} ${JSON.stringify(a)} ${bare(said)}`; if (!t.reads && said && spent.has(once()) && H.now() - spent.get(once()) < 90000) return { done: true, say: 'That is done already, from this same sentence. Say nothing more about it.' }; r = await ask(said);
     for (let i = 0; i < 9 && r && r.pending && t.ask !== 'first'; i++) { await nap(90); const w = words(); if (!w || w === said) continue; said = w; try { await r.pending.cancel(); } catch (e) { /* nothing had begun */ } r = await ask(said); }          // Google calls the tool before the last of his words are written down: they get most of a second
     if (!r) return { done: false, say: 'It did not work. Say so plainly.' }; if (!r.pending) { if (!t.reads && r.ok !== false && said) { spent.set(once(), H.now()); while (spent.size > 20) spent.delete(spent.keys().next().value); } return came(name, t, r, said || name); } const p = r.pending, q = str(p.text, 400); act_(null);
     return wait({ text: q, key: q.replace(/\s*Shall I\?\s*$/i, ''), no: () => p.cancel(), run: async () => { const x = (await p.commit()) || {}; if (x.pending) { H.note('It asks him one more thing on the screen. Tell him to look there.', true); wait({ text: str(x.pending.text, 400), key: str(x.pending.text, 400), no: () => x.pending.cancel(), run: async () => { const y = await x.pending.commit(); const z = came(name, t, y || {}, q); H.note(`He said yes. ${z.result || ''} ${z.say || ''}`, true); return { quiet: true }; } }); return { quiet: true }; } const z = came(name, t, x, q); H.note(`He said yes${z.done ? ', and it is done' : ''}. ${z.result ? `Result: ${z.result} ` : ''}${z.say || ''}`, true); return { quiet: true, ok: z.done }; } });
@@ -187,6 +211,7 @@ export function createHands(H) {
     /** something he said, whole. true = it was his yes or no to what waits */
     heard(x) {
       if (!x || !x.text) return false; const t = x.before && x.text.startsWith(x.before) ? x.text.slice(x.before.length) : x.text; if (!x.echo) { last.push({ text: t, at: H.now() }); while (last.length > 6) last.shift(); }
+      if (!x.echo && !P && asking() && bare(t).split(' ').length < 12 && !order(t)) { const o = ear(t); o.p.then((r) => { if (o.shown || !isCall(r)) return; o.shown = true; const y = onCall(r, t); H.note(y.say, !y.asks_him); }).catch(() => {}); return true; }
       if (!P || x.echo || !(P.asked || x.typed)) return false; if (H.now() - P.at > WAIT) { clear(); return false; } if (isYes(t)) { settle(true, 'voice'); return true; } if (isNo(t)) { settle(false, 'voice'); return true; } return false;
     },
     /** JARVIS said something since the card stands. A spoken yes counts only when he heard what it is for: JARVIS's question has to name it (his tap always counts, the card says it) */
