@@ -26,7 +26,7 @@ On this device on purpose: bills, tips, discounts, the date, the clock, plain we
 `jarvis/{chain,agent}.js`, new `jarvis/{hands,front,key-setup}.js`, `renaissance/os/jarvis-plus.js`, `core/{brain,planner,context}.py`, tests `p0101_brain_*`.
 
 ## Tests
-- Mine, green: front 178, hands 38, page 58 (talk 29, hands 8, mix 11, down 10), key setup 77 (alone; runs out of time beside two other browsers), core 18.
+- Mine, green: front 187, hands 38, page 58 (talk 29, hands 8, mix 11, down 10), key setup 77 (alone; runs out of time beside two other browsers), core 18.
 - Old ones, green: chain 56, agent 269, mind key 72, private ask 39, breakers tricks 28, deep brain 52, follow 33, ready 17, GUARD danger 10, greedy 12, lists 4. Whole talks: ideas 23, money 51, work 53, day 55, hard 64, all of them.
 - Red, talks `do` 48/52 (52/52 this morning, red since the join of 2:04 PM; **PHONE**): "wake me up at 7" and "lights off" now open the iPhone's app, so "actually 6 30", "never mind", "movie night instead" find nothing to change. "turn it on then" is refused as a trade. Decide: JARVIS's own alarm first, or PHONE learns the follow-ups.
 - Red, others: `jarvis_human` 328/334 (the same 6 before me). `n0101_mind_page` 17/21: two were a bug of mine, fixed, the whole file not run again; two lines are old ("latest iphone" answers from the web, "google ..." opens Google). Talks `small` 52/53 ("Thanks, good night" gets an odd line, WIT).
