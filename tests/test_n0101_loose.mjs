@@ -1,0 +1,23 @@
+// Loose words that have a tool, and the capitals kept on the phone.      node tests/test_n0101_loose.mjs
+import { createLoose, order } from '../tools/web_public/jarvis/loose.js';
+import { capital, capitalOf, count } from '../tools/web_public/jarvis/world/capitals.js';
+let ok = 0, n = 0; const is = (name, got, want) => { n++; const g = JSON.stringify(got), w = want instanceof RegExp ? want.test(g) : g === JSON.stringify(want); if (w) ok++; else console.log(`FAIL ${name}: ${g}`); };
+const H = (q, last = { text: 'Hello.' }, L = createLoose()) => L.hear(q, last);
+// what it takes
+is('pushups', H('i did 30 pushups'), { run: ['done_log', { n: 30, unit: 'push-ups', verb: 'did' }] }); is('sets', H('Did 3 sets of 10 squats'), /"n":30,"unit":"squats"/); is('words', H('i did twenty five push ups'), /"n":25/); is('ten', H('i did ten squats'), /"n":10/);
+is('count', H('how many pushups have i done this week'), { run: ['done_count', { what: 'push-ups', span: 'this week' }] }); is('water', H('how much water did I drink today?'), /"drink","span":"today"/);
+is('mowing', H('I made $60 Saturday mowing'), { run: ['earned', { amount: '60', what: 'mowing', when: 'saturday' }] }); is('side job', H('i got 120 from a side job'), /"earned"/); is('shift', H('i made 40 in tips'), /"what":"tips"/);
+is('mute', H('mute'), /"control":"mute"/); is('unmute', H('you can talk again'), /"control":"unmute"/); is('voice page', H('change your voice'), /voice\.html/);
+is('packing', H('add socks and a charger to packing'), { to: 'add socks and a charger to my packing list' }); is('repeat', H('tell me the news every day at 7'), { to: 'remind me every day at 7 to check the news' }); is('remember', H("remember tony's number is 410-555-0142"), { to: "tony's number is 410-555-0142" });
+is('yes to his offer', H('yeah', { text: 'Then rest. Want me to remind you to be in bed by 11?' }), { to: 'remind me to be in bed by 11 pm' }); is('order', order('Shall I add it to your list?'), 'add it to my list');
+{ const L = createLoose(); L.note('x', { text: 'Your goal: 3 clients by march. By Monday' }); is('goal number', L.hear('make it 5', { text: 'Your goal: 3 clients by march.' }), { run: ['goal_change', { to: '5' }] }); is('not after something else', L.hear('make it 5', { text: '15 minutes, started.' }), null); }
+{ const L = createLoose(); is('pause', L.hear('pause the timer', {}), { to: 'stop the timer' }); const r = { text: 'Stopped the 10-minute timer. It had 9 minutes and 5 seconds left.' }; L.note('x', r); is('says paused', r.text, /^"Paused, sir\. 9 minutes and 5 seconds left/); is('resume', L.hear('resume it', {}), { to: 'set a timer for 9 minutes and 5 seconds' }); is('only once', L.hear('resume it', {}), null); }
+is('always send it, after he kept it', H('always send it', { text: 'That looks private', intent: 'kept_private' }), /"words":true/); is('only there', H('always send it', { text: 'Draft email' }), null); is('said in full', H('always send my words to the AI'), /"words":true/); is('taken back', H('keep my words here'), /"words":false/);
+// what it must leave alone
+for (const q of ['i made 60 today', 'i got paid 850', 'i earned 200 trading', 'i made 300 on atlas this week', 'how much water should i drink', 'how much did i make this month', 'i got 20 for my birthday', 'yeah', 'yes', 'resume it', 'resume trading', 'start the bot', 'pause the bot', 'mute the tv', 'capital gains tax', 'what is the capital of mars', 'i did it', 'i did 3 trades', 'every morning i run', 'stop', 'set my goal', 'make it 5', 'i get paid 20 an hour for driving']) is(`leaves "${q}"`, H(q), null);
+is('a yes that is waited for stays a yes', H('yes', { text: 'Shall I add it to your list?', pending: true }), null); is('a yes to an order of the phone', H('yes', { text: 'Want me to add it to your list?', intent: 'act_confirm' }), null);
+is('an offer that sends or spends is no order here', order('Want me to send it to Sam?'), ''); is('nor one that buys', order('Shall I buy it?'), ''); is('nor one that trades', order('Shall I place the order?'), '');
+// capitals
+is('how many', count(), [194, 50]); for (const [a, b] of [['peru', 'Lima'], ['Australia', 'Canberra'], ['brazil', 'Brasília'], ['the united states', 'Washington, D.C.'], ['texas', 'Austin'], ['new york', 'Albany'], ['st lucia', 'Castries'], ['mexico', 'Mexico City'], ['new mexico', 'Santa Fe']]) is(a, (capital(a) || {}).city, b);
+is('two Georgias', capital('georgia').note, /Tbilisi/); is('back', capitalOf('nairobi').place, 'Kenya'); is('said', H("what's the capital of peru?").text, 'Lima, sir. The capital of Peru.'); is('the', H('capital of the philippines').text, 'Manila, sir. The capital of the Philippines.');
+console.log(`${ok}/${n}`); process.exit(ok === n ? 0 : 1);

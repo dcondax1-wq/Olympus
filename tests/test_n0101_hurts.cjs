@@ -18,6 +18,16 @@ const TALKS = [
   [['i need to call my mom tomorrow', /call my mom/i], ['cancel everything for tomorrow', /call my mom/i, /already clear/], ['drop the task call my mom', /^Off your list: call my mom/, /Which task/]],
   [['whats 3/4 of 200', /^150/], ['split $86.40 four ways with 20% tip', /\$25\.92 each/], ['whats 2 and a half times 80', /^200/], ['how many hours between 9:15 and 5:45', /^8 hours and 30 minutes/], ['if i make 3 sales a month at 1500 how much is that a year', /\$54,000/], ['how much is left of 200 if i spend 45', /^\$155/], ['what is a drawdown', /highest point/], ['explain the 4% rule', /savings/], ['split 90 four ways', /\$22\.50/]],
   [['add milk, eggs and 2 lbs of flour', /2 lbs of flour/], ['get bread and a dozen eggs', /dozen eggs/], ['when does the market open', /^NQ is/]],
+  // loose words that have a tool (jarvis/loose.js)
+  [['whats the capital of peru', /^Lima/], ['lima is the capital of what', /^Peru/], ['read it to me', /^Peru/], ['mute', /^Muted/], ['unmute', /^Voice on/]],
+  [['i did 30 pushups', /^Kept: 30 push-ups\./], ['did 3 sets of 10 pushups', /60 push-ups/], ['how many pushups today', /^60 push-ups today/], ['i drank 2 glasses of water', /2 glasses/], ['how much water today', /^2 glasses today/]],
+  [['i made 60 saturday mowing', /\$60 in, for mowing/], ['i made 40 in tips', /\$40 in, for tips/], ['spent 5 on coffee and remind me to call dad tomorrow', /\$5 for coffee[\s\S]*call dad/i, /Step 2/], ['what did i spend today', /\$5 today/]],
+  [['my goal is 3 clients by march', /Your goal/], ['make it 5', /now: 5 clients by march/i], ['what are my goals', /5 clients/], ['drop that goal', /^Let go/]],
+  [['set a timer for 10 minutes', /10 minutes, started/], ['pause the timer', /^Paused, sir/], ['resume it', /started\./]],
+  [['start a packing list', /packing/i], ['add socks and a charger to packing', /packing list: socks, a charger/], ['whats on my packing list', /socks, a charger/]],
+  [["tony's number is 410-555-0142", /0142/], ['call him', /^Tony: 410-555-0142/, /who, sir/]],
+  [['write an email to a roofer about his slow site', /Subject/], ['shorter', /^Shorter\./, /from now on/]],
+  [['every morning tell me the weather', /every day/i, /Which city/]],
 ];
 (async () => {
   const s = http.createServer((q, r) => { const f = path.join(WEB, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', T[path.extname(f)] || 'application/octet-stream'); r.end(fs.readFileSync(f)); }); await new Promise((k) => s.listen(0, '127.0.0.1', k));

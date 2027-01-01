@@ -1,0 +1,31 @@
+"""The small things he says in passing (core/tools_loose.py): counted, paid, changed. Invented data, no AI, no net.
+    python3 -m unittest tests.test_core_loose"""
+import datetime as dt, unittest
+
+from tests.catalog import kit
+from core import store, tools
+
+
+def run(name, **a): return tools.call(name, a, "owner")
+
+
+class Loose(kit.Case):
+    def test_counts_add_up_and_days_stay_apart(self):
+        run("done_log", n=30, unit="push-ups", verb="did"); run("done_log", n=12, unit="push-ups", verb="did"); run("done_log", n=2, unit="glasses", verb="drank")
+        self.assertIn("42 push-ups today", run("done_count", what="push-ups")["say"]); self.assertIn("2 glasses today", run("done_count", what="drink")["say"])
+        r = run("done_count", what="push-ups", span="yesterday"); self.assertEqual(0, r["total"]); self.assertIn("Nothing written down for yesterday", r["say"])
+        self.assertIn("I ran 3 miles", run("done_count", what="run", span="this week")["say"])
+
+    def test_side_money_is_income_on_a_day_that_was(self):
+        r = run("earned", amount="60", what="mowing", when="saturday"); p = store.get(r["id"]); self.assertEqual(6000, p["cents"]); d = dt.date.fromisoformat(p["date"])
+        self.assertLessEqual(d, dt.date.today()); self.assertEqual(5, d.weekday()); self.assertLess((dt.date.today() - d).days, 7); self.assertIn("$60 in, for mowing", r["say"])
+        a = run("earned", amount="40", what="washing cars"); b = run("earned", amount="25", what="tips"); self.assertRegex(b["say"], r"Side jobs this month: \$(65|125)"); self.assertIn("today", a["say"])
+
+    def test_goal_changes_its_number_and_keeps_the_day(self):
+        run("goal_set", goal="3 clients by march"); r = run("goal_change", to="5"); self.assertIn("Your goal is now: 5 clients by", r["say"]); self.assertIn("arch", r["say"])
+        self.assertEqual(1, len([g for g in store.find("goal", limit=20, status="active")])); r = run("goal_change", to="8 clients by june"); self.assertEqual(8, r["goal"]["number"])
+        self.assertIn("Let go", run("goal_drop")["say"]); self.assertEqual([], store.find("goal", limit=20, status="active"))
+        r = run("goal_change", to="5"); self.assertFalse(r.get("ok")); self.assertEqual([], store.find("goal", limit=20, status="active"))
+
+
+if __name__ == "__main__": unittest.main()

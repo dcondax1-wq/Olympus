@@ -159,6 +159,8 @@ export function mount(room, OS) {
   const reader = import('../../jarvis/meaning-wish.js?v=4').then(async (m) => { const S = m.createWish({ smart: () => !!((J.status() || {}).smart || {}).active, embed: () => window.JARVIS_EMBED || null, can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
   // what may not wait (danger, orders out of a page) and what needs no guessing (sums, "half of that", "the other one"): jarvis/plain.js
   const plainly = import('../../jarvis/plain.js?v=4').then((m) => m.createPlain({ smart: () => !!((J.status() || {}).smart || {}).active })).catch(() => null);
+  // everyday wording that has a tool but never reached it ("i did 30 pushups", "make it 5" after a goal, "pause the timer", "yeah" to his own offer, "mute"): jarvis/loose.js
+  const loosely = import('../../jarvis/loose.js?v=1').then((m) => m.createLoose()).catch(() => null); let lastR = null;
   let rest = null; const nobody = (r) => LOST(r) || !!(emptyEar && emptyEar(r)); let emptyEar = null; import('../../jarvis/ear.js?v=3').then((m) => { emptyEar = m.EMPTY; }).catch(() => {});
   const heardBy = async (t, r) => { const T = await thread, E = await hearing, F = await firstEar, K = await work; if (T) T.note(t, r); if (E) E.note(t, r); if (K) K.note(t, r); if (F) F.note(t, r); if (J.heard) J.heard(t, r, ''); return r; };
   /** jobs one after another; a "yes or no?" holds the rest until he answered it */
@@ -173,7 +175,16 @@ export function mount(room, OS) {
       r = await one(g.to, op); if (nobody(r) && g.to !== t) { const b = await one(t, op); if (!nobody(b)) r = b; } else if (r) r = { ...r, asked: r.asked || g.to, wish: g.wish, ...(g.lead ? { text: g.lead + r.text, say: g.lead + (r.say || r.text) } : {}) }; return r; }
     r = await one(t, op); return r;
   }
-  J.ask = async (t, op) => {
+  J.ask = async (t0, op) => {
+    let t = t0; const L0 = op && ((op.images && op.images.length) || op.exact) ? null : await loosely, l0 = L0 && !(J.refuses && J.refuses(t)) ? L0.hear(t, lastR) : null, kept = (r) => { lastR = r; if (L0) L0.note(t, r); return r; };
+    if (l0 && l0.to) t = l0.to;
+    else if (l0) { const r = l0.run ? await OS.run(l0.run[0], l0.run[1]).then(shape).catch(() => null) : { src: 'ear', from: 'This phone', links: [], private: true, ...l0 }; if (r && !nobody(r)) { if (typeof l0.words === 'boolean') { try { localStorage.setItem(WORDS, l0.words ? '1' : '0'); } catch (e) { r.text = r.say = 'This phone does not let me keep that choice, sir. Say "send it" each time.'; } } rest = null; const P = await plainly, S = await reader; await heardBy(t, r); if (P) P.note(t, r); if (S) S.note(t, r); by = r.src === 'core' ? 'core' : 'page'; return kept(r); } }
+    let r1 = await answer(t, op);
+    if (r1 && r1.intent === 'kept_private' && mayRead() && !(op && op.exact)) { const s = once(await page('send it', op)); if (s && !nobody(s) && !/^(?:ai_down|kept_private)$/.test(s.intent || '')) { await heardBy(t, s); r1 = s; } }          // he said "always send it" once: the same way as his "send it", with codes, passwords and numbers cut out
+    return kept(r1);
+  };
+  const WORDS = 'jarvis.words2ai', mayRead = () => { try { return localStorage.getItem(WORDS) === '1'; } catch (e) { return false; } };
+  const answer = async (t, op) => {
     const P0 = op && op.images && op.images.length ? null : await plainly, p0 = P0 && P0.first(t);
     if (p0 && p0.urgent) { rest = null; held = null; return { ...shape({ ...p0, sources: [], private: true }), links: p0.sources.map((s) => ({ href: s.url, label: s.title })) }; }          // at once: nothing is loaded, asked or looked up first
     const free = !(op && op.exact) && !(J.refuses && J.refuses(t)), M0 = op && op.exact ? null : await teams;

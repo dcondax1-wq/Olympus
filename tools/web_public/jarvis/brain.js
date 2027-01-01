@@ -532,7 +532,7 @@ const JOKES = [
    planToAi(storage)       his switch, localStorage 'jarvis.plan2ai' === '1' (off unless he turns it on): only then may Planner entries go along
    planScrub(storage, day) (text) => the text without his Planner's own words while the switch is off (the last guard, over facts, tool results and history) */
 export const PLAN_AI_KEY = 'jarvis.plan2ai', PLAN_AI_LINE = "Let JARVIS's AI read my Planner. Off: it stays on this phone.";
-export const KEPT = 'That looks private, so I kept it here. Say "send it" to ask the AI.';
+export const KEPT = 'That looks private, so I kept it here. Say "send it" to ask the AI, or "always send it".';
 const PRIV_RX = [
   /\bnotes? to (?:self|myself)\b|\b(?:my|personal|private) (?:\w+ )?(?:notes?|journal|diary)\b|^\W*(?:please |jarvis,? |hey )*(?:note|journal|remember|remind me|don'?t forget|jot|write (?:this |that )?down|make a note|take a note|add a note)\b/i,
   /\bmy (?:\w+ ){0,2}(?:bills?|rent|mortgage|subscriptions?|insurance|loan|debt|salary|wages?|paycheck|roth|ira|bank|savings|credit card)\b|\b(?:bills? (?:is|are|due|for|of|from)|(?:add|new|paid|pay|a|the|phone|electric(?:ity)?|water|gas|internet|credit card) (?:\w+ )?bills?|rent (?:is|of|was)|i owe)\b/i,

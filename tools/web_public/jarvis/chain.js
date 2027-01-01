@@ -482,6 +482,9 @@ export function createJarvis(opts) {
     if (Array.isArray(o.packs)) out = o.packs.concat(out);
     packs = out; J.act = out.find((p) => p.id === 'act') || null; J.watch = out.find((p) => p.id === 'watch') || null; return out;
   }
+  // the talk that goes along: his account figures from an older answer stay here unless this question is about his desk, or follows right behind them
+  const FIGURES = /\$[\d,]+(?:\.\d+)? (?:to (?:pass|the first payout)|room|profit)|\b\d funded\b|\b(?:ATLAS|Zlarior|Rapid)\b[^.\n]{0,40}[+-]?\$\d/i;
+  const talkFor = (text, sendIt) => (DESKISH.test(text) ? turns.slice() : turns.map((y, i) => (y.role === 'assistant' && FIGURES.test(y.text) && (sendIt || i < turns.length - 4) ? { ...y, text: SHOWN } : y)));
   // one AI question. A private one is never sent; a question that failed is not sent twice in the same turn.
   async function agentAsk(text, x) {
     const w = run || { opt: {} }, op = w.opt;
@@ -489,7 +492,7 @@ export function createJarvis(opts) {
     if (!(x && x.chore) && stays(bare(text)) && !(x && x.sendIt)) return { ok: false, reason: 'private', error: 'That stays on this phone' };
     if (w.tried) return w.tried;
     await within(packsP, 3000);
-    const q = cutOf(text), r0 = await agent.ask(q.text, { voice: op.voice, images: op.images, page: op.page, depth: op.depth || (x && x.depth), light: !!(x && x.light), world: !!(x && x.world), signal: op.signal, history: turns.slice(),
+    const q = cutOf(text), r0 = await agent.ask(q.text, { voice: op.voice, images: op.images, page: op.page, depth: op.depth || (x && x.depth), light: !!(x && x.light), world: !!(x && x.world), signal: op.signal, history: talkFor(text, !!(x && x.sendIt)),
       onWords: (d) => { if (typeof op.onWords === 'function') op.onWords(d); fire('jarvis:words', d); },
       // the ring shows ONE word for what he does now; the whole sentence of each step stays in reply.steps
       onWord: (word) => fire('jarvis:step', { text: word, word }), onStep: (d) => { if (typeof op.onStep === 'function') op.onStep(d); if (d.page || /^(Waiting|Switching)$/.test(d.word)) fire('jarvis:step', { ...d, text: d.word || d.text, long: d.text }); } });
@@ -698,7 +701,7 @@ export function createJarvis(opts) {
     if (t && !pics && !(held && /send it/i.test(t))) { const e = await plainly(t, open); if (e) { held = ''; const s1 = open && state !== 'offline' ? await sureOne(t, e) : null; return s1 || e; } }
     if (open) { await within(ready, 6000); if (state !== 'offline' && agentOn() && EXPLAIN.test(t) && !(Fix && Fix.match(t))) { const a = await askAi(t); if (a) return a; } }
     if (held && !pics && /^\W*(yes,? )?(please )?send it( please| anyway| to the ai)?\W*$/i.test(t)) {        // his own word: that one message goes, once, and is never history
-      const x = held; held = ''; await within(ready, 6000); const a = await within(agentAsk(x, { sendIt: true }), 80e3);
+      const x = held; held = ''; await within(ready, 6000); const was = light; light = !DESKISH.test(x); let a = null; try { a = await within(agentAsk(x, { sendIt: true, light }), 80e3); } finally { light = was; }          // the landlord needs no account numbers
       return norm({ ...(a && a.ok ? a : { text: `${str((a && a.error) || 'The AI could not be reached', 160).replace(/[.]?$/, '.')} Your message is still only on this phone.`, intent: 'ai_down' }), private: true }, 'agent');
     }
     held = '';
