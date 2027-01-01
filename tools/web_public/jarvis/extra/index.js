@@ -6,7 +6,8 @@
 // A fault or a slow team never stops him: after LATE ms the next one is asked.
 import * as talk from './talk.js';
 import * as memory from './memory.js'; import * as eyes from './eyes.js'; import * as paper from './paper.js'; import * as leads from './leads.js'; import * as jobs from './jobs.js'; import * as mac from './mac.js'; import * as pc from './pc.js'; import * as world from './world.js';
-const LATE = 20000, TEAMS = { talk, memory, eyes, paper, leads, jobs, mac, pc, world };
+import * as calls from './calls.js'; import * as phone from './phone.js'; import * as make from './make.js'; import * as dash from './dash.js'; import * as local from './local.js'; import * as web from './web.js';
+const LATE = 20000, TEAMS = { calls, talk, memory, eyes, make, phone, paper, leads, jobs, mac, pc, dash, world, web, local };
 export function createExtra(o = {}) {
   const T = Object.entries(o.teams || TEAMS).map(([name, m]) => { try { return { name, m: m.create(o) }; } catch (e) { return null; } }).filter((x) => x && x.m), late = o.late || LATE;
   async function hear(text, op) {
