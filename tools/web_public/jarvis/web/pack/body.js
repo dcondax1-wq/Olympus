@@ -1,4 +1,5 @@
 export default [
+  ['why am i always tired | why am i so tired all the time | why do i have no energy | what makes you tired all the time', 'Most often too little sleep or poor sleep, then stress, sitting all day, alcohol, or low iron.', 'If two weeks of good nights do not help, ask a doctor for a blood test for iron, thyroid and blood sugar.'],
 ['why do we yawn | why do people yawn | what causes yawning | what makes you yawn', 'Nobody knows for certain, but yawning shows up when the brain is tired or bored, and it may help cool it down.', 'Babies yawn in the womb months before they are born.'],
 ['why is yawning contagious | why do you yawn when someone else yawns | why does seeing a yawn make me yawn', 'Probably because our brains automatically copy the people around us.', 'You are more likely to catch one from family than from a stranger, and even dogs catch them from people.'],
 ['why do we sneeze | what makes you sneeze | why do people sneeze | what causes sneezing', 'To blast dust, germs or pollen out of your nose.', 'The drops can travel 20 feet or more, which is why the elbow is a good idea.'],

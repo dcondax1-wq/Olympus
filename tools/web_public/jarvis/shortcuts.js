@@ -187,7 +187,9 @@
   }
   async function start() {
     if (/Windows|Android|Linux|CrOS/.test(navigator.userAgent)) { const w = $('where'); w.textContent = 'These buttons work on an iPhone, iPad or Mac. Open this page there.'; w.hidden = false; }
-    if (!old) try { const { code } = await import('./apps60/siri.js?v=1'), c = code(localStorage); if (/^[\w-]{6,40}$/.test(c)) state.ask = page(DOOR.replace('#say=', `#k=${c}&say=`)); } catch (_) { /* without the code JARVIS lays the words in his field and waits for a tap */ }
+    if (!old) try {          /* his first touch writes the code down; a page that is only read (jarvis/dash) leaves nothing in his storage */
+      const { draft } = await import('./apps60/siri.js?v=2'), d = draft(localStorage); if (/^[\w-]{6,40}$/.test(d.code)) state.ask = page(DOOR.replace('#say=', `#k=${d.code}&say=`));
+      for (const e of ['pointerdown', 'keydown', 'copy', 'contextmenu']) window.addEventListener(e, () => d.keep(), { capture: true, once: true }); } catch (_) { /* without the code JARVIS lays the words in his field and waits for a tap */ }
     drawMain(); drawTwelve(); drawTruth(); await Promise.all([drawRecipes(), drawHouse()]);
     try { const r = await fetch(page('status_feed.json'), { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (j && typeof j.topic === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(j.topic)) { state.topic = j.topic; if (typeof j.ntfy === 'string' && /^https:\/\/[A-Za-z0-9.-]+$/.test(j.ntfy)) state.ntfy = j.ntfy; } } } catch (_) { /* offline: the ready sentences are still here */ }
     drawQuiet(); jump(); window.addEventListener('hashchange', jump); state.ready = true;

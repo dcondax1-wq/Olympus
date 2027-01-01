@@ -1,4 +1,5 @@
 export default [
+  ['who has scored the most goals in soccer history | most goals ever in soccer | who has the most goals in soccer history | top scorer in soccer history', 'Cristiano Ronaldo, with more than 950 official goals and still counting in 2026.', 'Lionel Messi is next.'],
   ['when does the nba season start | when does the nba season end | when do the nba playoffs start | nba season dates', 'The NBA season starts in the third or fourth week of October and runs to the middle of April.', 'The playoffs follow right away, and the Finals are in June.'],
   ['when does the nfl season start | when does football season start | nfl season dates | when does the nfl regular season end', 'The NFL season starts on the Thursday after Labor Day and ends in the first or second week of January.', 'The playoffs follow, and the Super Bowl is in February.'],
   ['when does the baseball season start | when is opening day | mlb season dates | when does the mlb season end', 'Opening day is in the last week of March, and the regular season ends around October 1.', 'The World Series runs from late October, sometimes into November.'],
