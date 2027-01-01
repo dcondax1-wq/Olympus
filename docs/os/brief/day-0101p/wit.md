@@ -29,7 +29,7 @@
 New `jarvis/wit/**` (10 files, 9 banks), `tests/wit/**`, `tests/test_p0101_wit_{talk.mjs,page.cjs}`. Changed: `jarvis/{loose,human,ear,plain}.js`; expectations in `tests/test_jarvis_{human,chain}.mjs`, `test_jarvis_talk.cjs`, `test_n0101_{hurts,private_ask}.cjs`, `tests/talk/{small,hard}.json` (they asked for the old "needs a key" and "sir" wording).
 ## Tests
 Before the last merge (`fcf4ec376`): wit_page 87/87, jarvis_talk 350/351 (a refusal wording that tripped its own guard, fixed since), hurts 109/109, private_ask 39/39, jarvis_30 378/378, reader_gist 324/324, loose 92/92, thread 104, follow 33/33, smoke 11/11, no_gold and no_greek green.
-On the merged code: wit_talk 273/273, chain 57/57, ear 70/70, front 174/174, hands 38/38; private_ask 39/39; with the patch wit_page 87/87, brain page 58/58. jarvis_talk 348/351 in parts: the three are the BRAIN reds above (two others came from one 12 s timeout under load, alone 55/55; one wording widened). hurts 108/109: the split, which the patch fixes (not rerun with it).
+On the merged code: wit_talk 273/273, chain 57/57, ear 70/70, front 174/174, hands 38/38; private_ask 39/39; with the patch wit_page 87/87, brain page 58/58. jarvis_talk 348/351 in parts: the three are the BRAIN reds above (two others came from one 12 s timeout under load, alone 55/55; one wording widened). hurts 108/109 (the split), with the patch 109/109.
 Red before me and still red: test_jarvis_human 328/334 (the same six), test_jarvis_reach 431/432 ("LIVE").
 ## Only a real phone or key can show
 How it sounds aloud, whether the humour lands with him, and how the voice sheet changes a real AI's answers (no key here).
