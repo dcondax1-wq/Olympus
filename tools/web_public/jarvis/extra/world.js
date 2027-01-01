@@ -4,7 +4,7 @@
 import * as KH from '../world/knowhow.js'; const { bare, knowhow } = KH, ruleOf = KH.ruleOf || (() => '');
 import { createWeb } from '../web/index.js';
 import { plain } from '../web/shape.js';
-import { rules } from '../web/rules.js';
+import { rules, solve } from '../web/rules.js';
 import { later } from '../later.js';
 /** the one WORLD that is running: extra/web.js hands it to the minds as a tool, and as window.JWEB */
 export const shared = { world: null };
@@ -64,7 +64,8 @@ export function create({ OS, fetch: f, now, late: slowest, embed, parts } = {}) 
   const back = (r, id, q) => { const text = String(r.text).replace(/—/g, ', ').replace(/!(?=\s|$)/g, '.').trim(); return { text, say: String(r.say || text.split('\n')[0]).replace(/—/g, ', '), links: r.links || [], intent: 'world_' + id, from: r.from || 'This phone', src: 'world', private: false, ...(r.visual ? { visual: r.visual } : {}), ...(r.found === false ? { found: false } : {}) }; };
   const SORRY = { offline: 'No signal, so I cannot look that up. Ask me again when you are online.', slow: 'That source is too slow right now. Ask me again in a minute.', busy: 'That source asks me to wait. Ask me again in a minute.', refused: 'That source did not answer. Ask me again in a minute.', broken: 'That source sent something I cannot read. Ask me again in a minute.' };
   async function hear(text, op) {
-    if (op && ((op.images && op.images.length) || op.exact) || /[\n@]|https?:/.test(String(text))) return null; let q = bare(text); if (q.length < 5 || q.length > 170) return null;
+    if (op && ((op.images && op.images.length) || op.exact) || /[\n@]|https?:/.test(String(text))) return null; if (/=|\bequals?\b/i.test(text) && String(text).length < 90) { const x = solve(String(text).toLowerCase().replace(/[’']/g, '').replace(/²/g, '^2').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/^(?:hey |ok )?(?:jarvis[, ]+)?/, '').replace(/[?!. ]+$/, '').trim()); if (x) return back({ text: x, say: x, from: 'Worked out on this phone' }, 'rule', text); }          // an equation keeps its signs
+    let q = bare(text); if (q.length < 5 || q.length > 170) return null;
     // he has a mind: what asks for more than a line ("like I am five", "in detail", "pros and cons") is for the mind, and a source that is slow or busy never stands between him and it
     const smart = !!(((typeof window !== 'undefined' && window.JARVIS_SMART && window.JARVIS_SMART.status && window.JARVIS_SMART.status()) || {}).smart || {}).active;
     let k = DO.test(q) ? null : knowhow(text, clock());
