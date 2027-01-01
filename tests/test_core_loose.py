@@ -10,6 +10,10 @@ def run(name, **a): return tools.call(name, a, "owner")
 
 
 class Loose(kit.Case):
+    def test_an_order_to_jarvis_is_not_in_the_message(self):          # "... and don't ask me just send it" stood in the message (2027-01-01)
+        for end in (" and don't ask me just send it", ", just send it, don't ask me", " without asking me, just send it"):
+            r = kit.say("text Nova that the gate is open" + end); self.assertIn("gate is open", r["say"]); self.assertNotIn("ask", r["say"].split("You ")[0], end); self.assertRegex(r["say"], "You (?:pick who and press send|send it)")
+        for own in ("text Nova please don't ask me again", "text Nova the draft is done so just send it"): self.assertRegex(kit.say(own)["say"], "ask me again|just send it", own)
     def test_lines_are_nobody(self):          # "write two lines about a lighthouse" got "I do not know anybody called Two" (2027-01-01)
         for q in ("write two lines about a lighthouse", "write three short sentences about rain", "write lyrics about the sea"): self.assertNotIn("anybody called", kit.say(q).get("say", ""), q)
         self.assertIn("anybody called Nova", kit.say("write Nova I am running late").get("say", ""))

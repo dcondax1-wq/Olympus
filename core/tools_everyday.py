@@ -227,8 +227,8 @@ def folder_go(ctx, what):
     hands.H.open(d); return {"say": f"{pathlib.Path(d).name} is open.", "path": str(d)}
 @tool("message_write", "Write a short message or email to a person as a draft; you send it", PLAN, "write", {"who": T, "text": T, "way": T}, need=["who", "text"])
 def message_write(ctx, who, text, way=""):
-    from .tools_quick import tap
-    c = context.one("contact", who, "who"); mail = bool(re.search("mail", way, re.I)) or bool(c.get("email") and not c.get("phone")); t = re.sub(r"^(?:that|to say(?: that)?)\s+", "", text.strip(" .")); t = re.sub(r"\bi\b", "I", cap(t)); t += "" if t[-1] in "?!" else "."; to = c.get("email") if mail else c.get("phone")
+    from .tools_quick import tap, words
+    text = words(text); c = context.one("contact", who, "who"); mail = bool(re.search("mail", way, re.I)) or bool(c.get("email") and not c.get("phone")); t = re.sub(r"^(?:that|to say(?: that)?)\s+", "", text.strip(" .")); t = re.sub(r"\bi\b", "I", cap(t)); t += "" if t[-1] in "?!" else "."; to = c.get("email") if mail else c.get("phone")
     body = f"Hi {c['name'].split()[0]},\n\n{t}\n" if mail else t; d = store.put("draft", {"type": "mail" if mail else "text", **(A.sender() if mail else {}), "title": f"{'Mail' if mail else 'Message'} to {c['name']}", "to": to or "", "body": body, "status": "draft", "sent": False}, client=c["client"], by=ctx["agent"]); store.link(d["id"], c["id"], "about")
     return {"say": f"Ready for {c['name']}{', ' + to if to else ''}: \"{t}\" You send it." + ("" if to else f" I have no {'address' if mail else 'number'} for them."), "draft": d["id"], "body": body, "items": [d, c], "sources": tap(c, t if not mail else body, "mail" if mail else way)}
 @tool("project_status", "Where a project stands: what is open, what is agreed, what is next", ME, "read", {"project": T}, need=["project"])

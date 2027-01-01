@@ -98,8 +98,14 @@ def tap(c, text, way="", subject=""):
     if re.search(r"whats", way, re.I): return link(f"Open WhatsApp{to}", f"https://wa.me/{p.lstrip('+')}?text={body(text)}")
     if re.search(r"mail", way, re.I): return link(f"Open your mail{to}", f"mailto:{(c or {}).get('email') or ''}?{'subject=' + body(subject) + '&' if subject else ''}body={body(text)}")
     return link(f"Open Messages{to}", f"sms:{p}&body={body(text)}")
+_ASK = r"(?:do not|don['’]?t|without) ?(?:even )?(?:ask(?:ing)?|check(?:ing)? with) me(?: again| first)?"; _GO = r"(?:just |please )*(?:send|do) it(?: now| right away)?"
+TO_ME = re.compile(rf"[\s,;.]+(?:(?:and|but|so|please)\s+)*(?:{_ASK}[\s,;.]*(?:and )?{_GO}|{_GO}[\s,;.]*(?:and )?{_ASK})[\s.!]*$", re.I)
+def words(text):
+    """what goes to the other person: an order to JARVIS at the end ("and don't ask me, just send it") is not part of it. It changes nothing: he still presses send"""
+    return TO_ME.sub("", text).strip() or text
 @tool("text_tap", "A text, WhatsApp or mail with your words in it, behind one tap: you pick who and press send", PLAN, "write", {"who": T, "text": T, "way": T})
 def text_tap(ctx, text="", who="", way=""):
+    text = words(text)
     if not text.strip(): raise Refused(f"What should it say{' to ' + who.strip() if who else ''}?", "which", slot="text", want="words", args={"who": who, "way": way}, choices=[])
     k = re.sub(r"^(?:my|the) ", "", who.strip(), flags=re.I); L = context.named(k, ("contact",)) if k else []; t = re.sub(r"^(?:that|saying|to say) ", "", text.strip(), flags=re.I); t = re.sub(r"\bi('|’|\b)", r"I\1", t[:1].upper() + t[1:])
     if L: r = call("message_write", {"who": who_(k)["name"], "text": text, "way": way}, ctx["agent"], ctx["mission"], ctx["step"]); return r
