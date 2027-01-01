@@ -32,6 +32,8 @@ async function look() {
 /** bills told by voice, his payday and the last step toward a client live in the engine: asked only when it is already awake (never woken for this), for two seconds at most; else what it said last time counts */
 let heard = 0, after = 0;
 async function facts() { if (!W.OS || !W.OS.run || Date.now() - heard < 60e3) return; const p = W.OS.run('notice_facts', {}).then((r) => { if (r && r.ok && N.learn(r)) heard = Date.now(); }).catch(() => {}); await Promise.race([p, new Promise((r) => setTimeout(r, 2000))]); }
+/** the engine wakes after the page: its facts are read then, and when nothing was worth saying before, he looks once more */
+(async () => { await ready; for (let i = 0; i < 120 && !heard; i++) { if (N && W.OS) await facts(); if (!heard) await new Promise((r) => setTimeout(r, 1000)); } if (heard && !best) { at = 0; look(); } })();
 function talk(x) { if (spoke || !quiet() || helloFirst() || !W.JPAGE || !W.JPAGE.speakOn() || !N.mayTalk()) return; spoke = true; W.JPAGE.say(sayOf(x)); }
 /** once on a visit; an iPhone lets a page speak only after a touch, so then his first tap on an empty place says it */
 function aloud(x) {
