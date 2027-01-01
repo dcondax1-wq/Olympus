@@ -38,7 +38,7 @@ if (require.main === module) {
       }
       await c.close();
     };
-    const run = async () => { const b = await chromium.launch(); while (todo.length) await one(b, todo.shift()); await b.close(); };
+    const run = async () => { const b = await chromium.launch({ args: ['--disable-gpu', '--disable-3d-apis'] }); while (todo.length) await one(b, todo.shift()); await b.close(); };
     await Promise.all([run(), run(), run(), run()]); srv.close(); const at = new Map(all.map((x, i) => [x.say, i])); rows.sort((a, b) => at.get(a.say) - at.get(b.say) || a.day - b.day); fs.writeFileSync(OUT, JSON.stringify(rows)); const m = read(rows); console.log({ ...m, wide: m.wide.length, worst: undefined });
   })();
 }
