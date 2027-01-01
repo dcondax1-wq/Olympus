@@ -23,7 +23,7 @@ What each app allows on each device, with the pages: `docs/CALLS.md`. **His choi
 
 ## Tests
 - `PWSH=<pwsh 7> python3 tests/test_p0101_calls_steps.py`: Mac 33 of 33, Windows 33 of 33, against a pretend Discord (pwsh 7 on Linux, not 5.1). Without pwsh the Windows half is skipped and says so.
-- `node tests/test_p0101_calls_talk.mjs`: 35 of 35, and 36 of 36 with BRAIN's list (`JHANDS_FILE=<hands.js>`); 25 sentences that only talk about a call (most of them GUARD's) ring nobody.
+- `node tests/test_p0101_calls_talk.mjs`: 36 of 36; 25 sentences that only talk about a call (most of them GUARD's) ring nobody.
 - GUARD's `calls.patch` is in; `tests/test_breakers_calls.mjs` of day-0101p-guard: 11 of 11.
 - My ear against about 5,000 sentences out of the other tests and files: it stays out of his leads, his planner and "who can I call" (it did not before: calling a lead by name asked for Discord instead of opening its card).
 - `python3 -m unittest tests.test_p0101_calls_hands`: 10 of 10. `tests/test_no_gold.py`, `tests/test_no_greek_theme.py`: green.

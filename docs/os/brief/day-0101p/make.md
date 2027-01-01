@@ -20,7 +20,7 @@ Safe: panels are data, never code. Richer pages run in a closed frame (`sandbox=
 ## Wire
 1. **Open, BRAIN: with an AI key his own sentences go to the AI first** (7 of 15 tried, with a pretend key; 1 with this line, "what did I order" on an empty list).
    `renaissance/os/jarvis-plus.js`, in `createFront({ ... })`: `onhand: (t) => ONHAND.test(tidyUrl(t)) || !!(window.JMAKE && window.JMAKE.sure && window.JMAKE.sure(t)),`
-2. **Open, lead: the phone's engine does not start on day-0101p-all.** d499a2b5d took out `pocket/py/std-38071518.zip` and `rest-38071518.zip`; the new pair (`3e1bcec0`) is not committed. `python3 tools/pocket_build.py`, then `git add tools/web_public/jarvis/pocket`.
+2. Settled at 2:17 PM: the join missed the engine's two library files for a while (`pocket/py/std-*.zip`, `rest-*.zip`). After each rebuild: `git add tools/web_public/jarvis/pocket`.
 3. `sw.js` and `tools/build_web_dashboard.py`: `jarvis/make/**` with `make.css`. Register the 8 suites below.
 4. In already: panels at page load, his counter before the old ear. APPBRAIN can use `createMake({ mind: ask })`; not tried there.
 

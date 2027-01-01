@@ -186,7 +186,7 @@ export function mount(room, OS) {
   };
   // WITH A KEY THE MIND GOES FIRST (jarvis/front.js, 2027-01-01): his commands and his own things stay with the ears, everything else is the AI's; without a key, or when no AI answers, the ears are asked and then the model on this device
   const tidyUrl = (t) => String(t || '').toLowerCase().replace(/[\u2019']/g, '').replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const front = import('../../jarvis/front.js').then((m) => m.createFront({ J, nobody: (r) => nobody(r), refuses: (t) => !!(J.refuses && J.refuses(t)), onhand: (t) => ONHAND.test(tidyUrl(t)), waits: () => !!held || !!rest || !!(J.waits && J.waits()), local: () => window.JLOCAL || null,
+  const front = import('../../jarvis/front.js').then((m) => m.createFront({ J, nobody: (r) => nobody(r), refuses: (t) => !!(J.refuses && J.refuses(t)), onhand: (t) => ONHAND.test(tidyUrl(t)) || !!(window.JMAKE && window.JMAKE.sure && window.JMAKE.sure(t)), waits: () => !!held || !!rest || !!(J.waits && J.waits()), local: () => window.JLOCAL || null,
     old: async (t, op) => { if (!(op && op.noai)) return ears(t, op); noAi++; try { return await ears(t, op); } finally { noAi--; } } })).catch(() => null);
   const keyUp = import('../../jarvis/key-setup.js').then((m) => m.createKeySetup({ J })).catch(() => null); J.setupKey = (o) => keyUp.then((K) => !!(K && K.open(o)));          // "set up smart mode": open the page, paste, it tests itself and says hello
   keyUp.then((K) => K && K.borrow()).then((b) => { if (b && window.JPAGE && window.JPAGE.card) window.JPAGE.card('Your AI key', b.text, 'Your videos page', [], true); }).catch(() => {});
@@ -206,7 +206,7 @@ export function mount(room, OS) {
     const free = !(op && op.exact) && !(J.refuses && J.refuses(t)), M0 = op && op.exact ? null : await teams;
     if (M0 && M0.first) { const r = await M0.first(t, op).catch(() => null); if (r) { M0.note(t, r); return heardBy(t, r); } }          // a picture he shows, and what he says about the last one (jarvis/extra/eyes.js)
     if (P0 && free) { const X = await ideas, h = X && X.first ? await X.first(t).catch(() => null) : null; if (h) { const r = await heardBy(t, h); X.note(t, r); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return r; } }          // a deal or a practice call that is open right now: "they said yes" is about it
-    if (P0 && free && M0 && M0.sure && M0.sure(t)) { const r = await M0.hear(t, op).catch(() => null); if (r) { M0.note(t, r); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return heardBy(t, r); } }          // a question about the world, not about him
+    if (P0 && free && M0 && M0.sure && !(aiOn() && J.whole && J.whole(t)) && M0.sure(t)) { const r = await M0.hear(t, op).catch(() => null); if (r) { M0.note(t, r); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return heardBy(t, r); } }          // a question about the world, not about him
     if (p0 && p0.text && !(op && op.exact)) { const r = await heardBy(t, { say: p0.text, src: 'ear', from: 'This phone', links: [], private: true, ...p0 }); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return r; }
     // "test my key", "google ...", "find three, compare them and put the best in my notes": one wish for the mind, never cut into jobs or reworded on the way
     if (P0 && !(op && op.exact) && J.whole && J.whole(t) && !(J.refuses && J.refuses(t))) { rest = null; held = null; const r = once(await page(t, op)); if (r && !nobody(r) && r.intent !== 'ai_down') { const [T, E, F, K, S] = await Promise.all([thread, hearing, firstEar, work, reader]); for (const X of [T, E, F, K, S, P0]) if (X && X.note) X.note(t, r); by = 'page'; return r; } }
@@ -244,7 +244,8 @@ export function mount(room, OS) {
     }
     r = once(r);
     if (plainWords) { const K = await work; if (K) K.note(t, r); if (F) F.note(said, r); if (r && f && f.to) r = { ...r, asked: r.asked || f.to }; }
-    by = r && r.src !== 'core' ? 'page' : 'core'; if (r && /^(?:core|ear)$/.test(r.src || '') && J.heard) J.heard(r.asked || t, r, r.did); return r;
+    by = r && r.src !== 'core' ? 'page' : 'core'; if (r && /^(?:core|ear)$/.test(r.src || '') && J.heard) J.heard(r.asked || t, r, r.did); else if (r && r.intent === 'world_rule' && J.human && J.human.told) J.human.told(t, r);          // a sum is "it" for the next line ("no thats wrong", "times 2"), whoever worked it out
+    return r;
   };
   J.stop = () => { if (stopNow) stopNow(); halt(); };
   const newTalk = J.newTalk; J.newTalk = () => { held = null; extra = null; if (newTalk) newTalk(); thread.then((T) => T && T.fresh && T.fresh()); hearing.then((E) => E && E.fresh()); firstEar.then((F) => F && F.fresh()); rest = null; front.then((F) => F && F.fresh()); reader.then((S) => S && S.fresh()); plainly.then((P) => P && P.fresh()); if (OS.post) OS.post('fresh', {}).catch(() => {}); };          // a new talk: nothing is "it" any more, in none of the three memories
