@@ -1,13 +1,13 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1798682481,
+ "t": 1798768411,
  "src": "cloud",
  "pc": {
-  "t": 1798672683,
-  "age_s": 9798,
+  "t": 1798767819,
+  "age_s": 592,
   "via": "ntfy",
-  "stale": true
+  "stale": false
  },
  "accounts": [
   {
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 234304
+   "age_s": 320234
   },
   {
    "key": "atlas",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 234304
+   "age_s": 320234
   },
   {
    "key": "rapid1",
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 234304
+   "age_s": 320234
   },
   {
    "key": "rapid2",
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 234304
+   "age_s": 320234
   },
   {
    "key": "fresh25",
@@ -129,10 +129,30 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 234304
+   "age_s": 320234
   }
  ],
  "events": [
+  {
+   "id": "424e58d27d7b",
+   "t": 1798768211,
+   "kind": "claude_note",
+   "text": "Data stale (more than 3 sessions): ES_1d, NQ_1d end 2026-12-24 (4 sessions). Why: ES research bars come from the PC's ES / MES feed: run python tools/data_pull.py --latest; daily bars: python tools/data_pull.py --latest rebuilds them from the 1h bars",
+   "src": "claude",
+   "data": {
+    "keys": [
+     "data_stale:ES_1d.csv:2026-12-24",
+     "data_stale:NQ_1d.csv:2026-12-24"
+    ]
+   }
+  },
+  {
+   "id": "411bb9d6a6e6",
+   "t": 1798749440,
+   "kind": "self_heal",
+   "text": "PC posts were silent 18:18-15:37 ET (1279 min, ok): ran the report again",
+   "src": "bot"
+  },
   {
    "id": "0eb86b267adc",
    "t": 1798660990,
@@ -451,33 +471,11 @@
    "kind": "bot_started",
    "text": "Bot running (PC server started)",
    "src": "bot"
-  },
-  {
-   "id": "afee29f4b055",
-   "t": 1794951528,
-   "kind": "claude_note",
-   "acct": "atlas",
-   "text": "Board is live (Nov 17). ATLAS passed its 25K eval; MFFU locked it until the funded account is issued. Send the funded account's last 4 digits here when it comes.",
-   "src": "claude"
-  },
-  {
-   "id": "059908161756",
-   "t": 1794951527,
-   "kind": "owner_note",
-   "acct": "atlas",
-   "text": "ATLAS balance $26,946.10: passed (target $26,500). Account locked: an order was rejected with max order quantity, Limit 0, Scope MNQ",
-   "src": "owner",
-   "data": {
-    "via": "chat",
-    "balance": 26946.1,
-    "stage": "passed",
-    "locked": true
-   }
   }
  ],
  "open_notes": [],
  "waiting": [
-  "Turn the PC and the bot back on (by Thu Dec 31, 2:45 PM ET): PC on, NinjaTrader logged in, then double-click START_BOT.bat (keep-alive only, trading stays paused)",
+  "Turn the PC and the bot back on (by Mon Jan 4, 2:45 PM ET): PC on, NinjaTrader logged in, then double-click START_BOT.bat (keep-alive only, trading stays paused)",
   "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
   "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
  ],

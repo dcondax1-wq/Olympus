@@ -18,7 +18,7 @@ date: "2026-12-20"
 
 | Document | Dated | What | From |
 |---|---|---|---|
-| BLS | [[Day 2026-12-30\|2026-12-30]] | Employment Situation and Consumer Price Index · data to Nov 2026 · public data API · as of Dec 29, 2026 | api.bls.gov |
+| BLS | [[Day 2026-12-31\|2026-12-31]] | Employment Situation and Consumer Price Index · data to Nov 2026 · public data API · as of Dec 31, 2026 | api.bls.gov |
 
 ## Facts, newest first
 
@@ -28,11 +28,5 @@ date: "2026-12-20"
 - **BLS**: Consumer prices (CPI) rose 3.7% over the year to Nov 2026, against 3.7% a month earlier. _(3.7)_
 - **BLS**: Payrolls fell by 6 thousand jobs in Nov 2026, against +144 thousand the month before. _(-6)_
 - **BLS**: The unemployment rate was 4.0% in Nov 2026, against 4.1% the month before. _(4.0)_
-
-## Catches (what changed)
-
-> [!tip] Payrolls -6k in Nov 2026, 150k below the month before (+144k).
-> A 100 thousand swing in jobs changes what traders expect from the Fed.
-> Seen 2026-12-20
 
 Back to [[ZEUS Markets]] · [[ZEUS Home]]
