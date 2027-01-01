@@ -5,7 +5,7 @@
 //     pair   the id of the other half (on / off)         own    JARVIS has an answer of his own for some of these words (his timer, his voice, his health page): ask that first, or when he says "on my phone" this one
 //   recipe(text) -> { id, name, input, href, steps, add, make, what, limit, own } | null      add = steps for the middle of a sentence ("tap +, add ...");       strict: a sentence that is only close, a question or a "don't" is null
 // Nothing here sends by itself, pays, opens a door or touches a trade. "On my way" stops at the message he reads and sends. A page is not told whether a shortcut worked: say "Asking your phone", never "done".
-import { link } from '../anywhere-house.js';
+import { link } from '../anywhere-house.js?v=1';
 
 const one = (v) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim();
 /** small letters, no marks, without "hey Jarvis, can you ..." and "... please, on my phone" */
