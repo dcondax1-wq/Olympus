@@ -3,7 +3,7 @@
  *   U = { on(type, detail), turn(text) -> Promise<reply> (the page's own road: the answer stands on the screen), first(text) -> reply | null, keys() -> { groq, gemini } }
  *   U.on('state', { state, you, sure, line })     state: off | opening | listening | hearing | thinking | speaking | paused | type          U.on('why', { why, text }) = it cannot go on, and the true reason
  * The ears are voice-mode.js (the phone's own dictation, or his own key where the phone has none), the voice is say.js: nothing JARVIS says leaves the device. Test: tests/test_n0101_talk_turns.cjs */
-import { createConversation, answerStream, isIOS } from '../voice-mode.js';
+import { createConversation, answerStream, isIOS } from '../voice-mode1.js';
 import { createTalker, createHearing, createLevels, createMic, wavOf, pickDevice } from '../voice-engines.js';
 import { progress, isOn, busy } from '../say.js';
 import * as E from './endings.js?v=1';

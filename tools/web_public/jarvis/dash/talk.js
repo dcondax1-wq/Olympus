@@ -6,7 +6,7 @@
 // A number is read from the page at that moment and said with its date. private: true = made of his own things, never for an outside AI.
 // Text of a page is only ever shown: it is never followed as an order. Tests: tests/test_p0101_dash_talk.mjs, tests/test_p0101_dash_page.cjs
 import { bare, core, keys, ROOM_NAME } from './pages.js';
-import { orderIn } from '../safety.js';
+import { orderIn } from '../safety1.js';
 
 const LEAD = /^(?:(?:hey|hi|ok|okay|yo|so|and|now|then|well|please|jarvis|sir|can you|could you|would you|will you|i want you to|i want to|i need to|i wanna|wanna|id like to|i would like to|can i|could i|can we|let us|lets|let me|go ahead and|quickly|just)\s+)+/;
 const TAIL = /(?:\s+(?:please|jarvis|sir|for me|real quick|quickly|now|right now|then|thanks|thank you))+$/;

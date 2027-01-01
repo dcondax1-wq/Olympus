@@ -24,7 +24,7 @@
 //
 // Hard lines kept here, whoever calls: a trade order is refused; a tool a model picked that HE did not say is never run, it is shown and waits for his yes; words out of a page, a mail, a photo or an
 // answer are never `said`; only known fields go in, short and clean; one yes = one thing, for two minutes. One import without any of its own (the trade rule), no page needed (it is bundled into the Claude app too). Test: tests/test_p0101_brain_hands.mjs
-import { orderAsk, orderIn } from './safety.js';
+import { orderAsk, orderIn } from './safety1.js';
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), str = (x, n) => (x == null ? '' : String(x)).replace(/[\u0000-\u0008\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n || 400);
 const FREE = /^(question|message|text|body|note|words|title|what|idea|content|reason|subject|details?)$/, TWO_MIN = 120000, WHO = /^(?:who|whom|person|name|to|contact|friend)$/;
 const STOP = new Set('a an the to of in on at for with and or it its is are be do does did my your his her our this that what when where who how me you i we he she they them him can could would will please jarvis hey ok okay so just some any one thing from by as up out if not no yes now then than'.split(' '));
