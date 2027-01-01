@@ -74,6 +74,8 @@ export function extract(doc) {
     broken: B.some((x) => BROKEN.test(x.t) && !/3D/.test(x.t)) };
 }
 
+/** personal.html#bills: the words of that part, not of the top of the page. The frame is thrown away after the reading */
+export function only(doc, id) { const e = /^[a-z]{2,20}$/i.test(id || '') ? doc.getElementById(id) : null; if (!e || !e.matches('section,article,details') || !(e.innerText || '').trim()) return false; for (const s of doc.querySelectorAll('section,article,details,header,nav')) if (!s.contains(e) && !e.contains(s)) s.style.display = 'none'; return true; }
 /* ------------------------------------------------------------------ the hidden frame */
 /** in the frame, before the page's own code: no 3D, no sound, its notes to itself stay in the frame, and its data files are written down with their time */
 function quiet(w, log) {
@@ -118,7 +120,7 @@ async function frame(path, { ms = 7000, signal, root = ROOT, keep } = {}) {
       }
       await sleep(w ? 30 : 4);
     }
-    const w = win(); if (w && w.document.body) { out = extract(w.document); out.nofile = !!(w.HUB && w.HUB.error); }
+    const w = win(); if (w && w.document.body) { only(w.document, url.hash.slice(1)); out = extract(w.document); out.nofile = !!(w.HUB && w.HUB.error); }
   } catch (e) { out = null; } finally { if (watch) try { watch.disconnect(); } catch (e) { /* gone */ } if (!keep) f.remove(); }
   if (!out) return { path, ok: false, title: '', lead: '', lines: [], numbers: [], inline: [], heads: [], files: [], at: null, ms: Date.now() - t0 };
   const base = (x) => x.path.split('/').pop().replace(/\.json$/, ''), name = path.split('/').pop().replace(/\.html$/, ''), now = Date.now(), F = log.files.filter((x) => Number.isFinite(x.at) && x.at <= now + 864e5), own = F.filter((x) => base(x) === name), pc = PC.test(path) ? F.filter((x) => base(x) === 'board') : [];
