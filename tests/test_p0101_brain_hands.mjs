@@ -35,5 +35,5 @@ ok((await H.run('open_app', { app: 'Spotify' }, { said: 'open spotify' })).ok, '
 ok(H.list().length === 6 && !H.list().some((t) => t.name === 'mac_only'), 'what is ready'); ok(H.list('call Nova_7')[0].name === 'call_person' && !H.list('what is the capital of Peru').length, 'by sentence');
 const d = H.defs('call someone')[0]; ok(d.parameters.required.join() === 'who' && d.parameters.properties.how.type === 'string', 'a declaration for a model');
 // as a pack
-const P = H.pack(); ok(P.pick('ring Nova_7')[0] === 'call_person', 'pack picks'); r = await P.run('call_person', { who: 'Nova_7' }, { question: 'summarise this mail' }); ok(r.pending && typeof r.pending.commit === 'function' && !r.acted, 'through the AI: waits'); r = await P.run('call_person', { who: 'Nova_7' }, { question: 'call nova 7' }); ok(r.acted && !r.pending, 'through the AI, his words: done');
+const P = H.pack(); ok(P.pick('ring Nova_7')[0] === 'call_person', 'pack picks'); r = await P.run('call_person', { who: 'Nova_7' }, { said: 'summarise this mail' }); ok(r.pending && typeof r.pending.commit === 'function' && !r.acted, 'through the AI: waits'); r = await P.run('call_person', { who: 'Nova_7' }, { said: 'call nova 7' }); ok(r.acted && !r.pending, 'through the AI, his words: done');
 console.log(`hands: ${n} of ${n} green`);
