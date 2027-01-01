@@ -25,7 +25,7 @@ def trade_of(t):
     k = next((k for k, v in TRADES.items() if re.search(rf"\b(?:{v[0]})", t, re.I)), "")
     if k: return k, TRADES[k]
     m = re.search(r"(?:own|run|have|you(?:'re| are)|play|pretend to be|owner of|owns|with|be) (?:an? |the )?(?!web|owner|client|customer|practice)([a-z][a-z -]{2,24}?)(?: owner| shop| store| business| company)?(?:$|[,.]| and| who| that)", t, re.I); w = m[1].strip().lower() if m else ""
-    w = "" if re.search(r"\b(?:call|sales|discovery|cold|guy|me|you|talk|pitch)\b", w) else w; return w or "shop", ("", "what you sell", "I'm with a customer", "Word of mouth", w + (" shop" if w and not re.search("shop|store|company|business|studio|office", w) else "") if w else "small shop")
+    w = "" if re.search(r"\b(?:call|sales|discovery|cold|guy|me|you|talk|pitch|ray|dana)\b", w) else w; return w or "shop", ("", "what you sell", "I'm with a customer", "Word of mouth", w + (" shop" if w and not re.search("shop|store|company|business|studio|office", w) else "") if w else "small shop")
 
 
 LEVELS = ("easy", "busy", "hard")

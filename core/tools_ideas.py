@@ -369,8 +369,9 @@ def mine(text):
 
 def first(text, page=False):
     """asked by the planner before the work block, "why?" and the splitter get the sentence (they would take "should I start a YouTube channel", "why" and "it costs 8, I sell 10 a week"). page = the answer before came from the page, so a bare "why" or "drop it" is about that one"""
+    from . import tools_bills, tools_goals, tools_path
+    if x := tools_path.first(text): return None if store.meta("stop") else x                                                                                # a deal: first email, price, proposal, yes, thank-you (core/tools_path.py); also while another question is open
     if context.talk().get("ask"): return None
-    from . import tools_bills, tools_goals
     x = tools_goals.early_goals(text) or tools_bills.early_bills(text) or early_ideas(text)
     return None if x and page and (x[0] == "idea_facts" or x[0] in ("idea_why", "idea_set") and "idea" not in x[1] or x[0] == "move_mark" and not tools_goals.OWN.fullmatch(bare(text))) else x
 def early_ideas(text):

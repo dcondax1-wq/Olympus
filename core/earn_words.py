@@ -121,6 +121,7 @@ def new(kind, who, lines, me="", greet=None):
 def show(d):
     L = [x["t"] for x in d["lines"]]
     if d["kind"] == "post": return "\n\n".join(L)
+    if d.get("par"): return "\n\n".join(x for x in (d["greet"] and d["greet"] + ",", *L, "\n".join(x for x in (d["end"] and d["end"] + ",", d.get("me")) if x)) if x)          # a letter of a deal (core/tools_path.py): a paragraph for every thought, his address at the end
     if d["kind"] == "email": return "\n\n".join(x for x in (d["greet"] and d["greet"] + ",", " ".join(L), "\n".join(x for x in (d["end"] and d["end"] + ",", d.get("me")) if x)) if x).rstrip(",") if d["end"] or d.get("me") else "\n\n".join(x for x in (d["greet"] and d["greet"] + ",", " ".join(L)) if x)
     t = " ".join(L); low = re.match(r"(?:your?|you're|could|can|do|does|did|the|would|will|is|are|we|a|an|this|that|just|quick|thank|thanks|my|it|there|no|when|what|how|where|if|here|good|understood|great|please|sorry|congratulations|to|fair|following|gladly|websites)\b", t, re.I)
     return (f"{d['greet']}, {t[:1].lower() + t[1:] if low else t}" if d["greet"] else t) + (f" {d['end']}." if d["end"] else "")
@@ -163,6 +164,8 @@ def change(d, s):
     if how in ("read", "send", "subject", "drop"): return how, d
     if how == "back": return ("back", {**d["old"][-1], "old": d["old"][:-1]}) if d["old"] else ("none", d)
     if how == "short":
+        if d.get("par") and any("less" in x for x in e["lines"]):                                                        # a letter of a deal knows its own short form
+            e["lines"] = [{**x, "t": x.get("less", x["t"])} for x in e["lines"] if x.get("less", x["t"])]; [x.pop("less", None) for x in e["lines"]]; return done("short")
         for x in e["lines"]:
             for a, b in TRIM: x["t"] = cap(re.sub(a, b, x["t"], flags=re.I).strip())
         if len(e["lines"]) > 1: e["lines"] = [x for x in e["lines"] if x["is"] not in ("sorry", "warm")] or e["lines"]
@@ -172,7 +175,7 @@ def change(d, s):
     if how == "warm" and re.match(r"Good question|Fair question|Great\b", e["lines"][0]["t"]): e["greet"] = e["greet"] or "Hi"
     if how == "warm":
         e["greet"] = re.sub(r"^(?:Hi\b ?)?", "Hi ", e["greet"].replace("Hey", "").strip(), count=1).strip() if e["greet"] else e["greet"]; t = show(e)
-        line = "Thanks for your patience." if any(x["is"] == "sorry" for x in e["lines"]) or re.search(r"\blate\b|delay", t) else "Thank you, I appreciate it." if re.search(r"\?", t) else "I hope your day is going well."
+        line = "I hope your day is going well." if d.get("par") else "Thanks for your patience." if any(x["is"] == "sorry" for x in e["lines"]) or re.search(r"\blate\b|delay", t) else "Thank you, I appreciate it." if re.search(r"\?", t) else "I hope your day is going well."
         if not any(x["is"] == "warm" for x in e["lines"]): (e["lines"].insert(0, {"t": line, "is": "warm"}) if line.startswith("I hope") else e["lines"].append({"t": line, "is": "warm"}))
         return done("warm")
     if how == "firm":

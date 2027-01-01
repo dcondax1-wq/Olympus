@@ -75,7 +75,8 @@ def sheet(r):
     if k == "invoice": s["facts"] = [["Number", r["number"]], ["Date", day], ["Please pay by", nice(r["due"]) if r.get("due") else "launch day"]]; s["notes"] = [*([f"Now: {usd(r['parts'][0])}, by {nice(r['first_due'])}. On launch day: {usd(r['parts'][1])}."] if r.get("parts") else []), *([r["later"]] if r.get("later") else []), f"How to pay: {b.get('pay') or BLANK['pay']}", f"Please write {r['number']} with the payment. Thank you."]
     if k == "invoice" and r.get("status") == "void": s["title"] = "Invoice (cancelled)"
     if k == "receipt": s["facts"] = [["Date", day]]; s["notes"] = [f"Received from {to[0]}: {usd(r['total'])}. Thank you."]
-    if k == "quote": s["facts"] = [["Date", day], ["Good until", "[DAY]"]]; s["notes"] = r["notes"]
+    if k == "quote": s["facts"] = [["Date", day], *([] if r.get("proposal") else [["Good until", "[DAY]"]])]; s["notes"] = r["notes"]
+    if r.get("proposal"): s["title"] = "Proposal"; s["parts"] = [(h, L) for h, L in r["parts"]]
     if k == "agreement": s["facts"] = [["Date", day], ["Package", r["what"]]]; s["parts"] = clauses(r, b); s["top"] = "" if store.meta("agreement.read") else "A lawyer should read this once before its first use."; s["notes"] = ["Accepted: answer \"I agree\" to the message this came with, or sign here.", f"{to[0]}: {'.' * 44}  Date: {'.' * 18}", f"{own[0]}: {'.' * 44}  Date: {'.' * 18}"]
     return {**s, "blanks": blanks(s), "file": re.sub(r"[^\w -]+", "", f"{s['title']} {r.get('number') or ''} {to[0]}".replace("&", "and")).strip().replace("  ", " ") + ".pdf"}
 def blanks(s): t = json.dumps(s); return [k for k, v in BLANK.items() if v in t]
@@ -105,9 +106,16 @@ def clauses(r, b):
 
 
 def give(r, say, **more):
+    from . import tools_path as P
+    if r.get("client_name") and r.get("status") == "draft" and r.get("type") != "receipt": P.now(r["client_name"], kind="invoice" if r["kind"] == "invoice" else "proposal" if r.get("type") == "quote" else r.get("type"), id=r["id"])          # "I sent it" means this one
     s = sheet(r); gaps = s["blanks"]; own = [k for k in gaps if k in BLANK]
     tail = f" Still blank: {join([SAYS[k] for k in own])}. Tell me once: {TELL[own[0]]}, and then yours." if own else " You look it over and share it yourself; I send nothing."
-    return {"say": say + tail, "detail": f"{say}{tail}\n\n{words(s)}", "aloud": True, "paper": {**s, "text": words(s)}, "draft": r["id"], "body": words(s), "items": [r]}
+    return {"say": say + tail, "detail": f"{say}{tail}\n\n{words(s)}", "aloud": True, "paper": {**s, "text": words(s)}, "draft": r["id"], "body": words(s), "items": [r], "visual": light(s, r)}
+MISS = {"name": "your business name", "address": "your address", "pay": "how you get paid"}
+def light(s, r):
+    """the paper as it stands in front of him (docs/os/brief/night-0101/SHAPES.md, kind "paper")"""
+    f = dict(s["facts"]); due = f.get("Please pay by") or f.get("Good until") or ""; n = lambda c: int(c) if float(c).is_integer() else round(c, 2); lines = [[a[:48], n(b)] for a, b in r["lines"]] if s["rows"] else [h for h, _ in s["parts"]]
+    return {"kind": "paper", "title": f"{s['title']} for {s['to'][0]}"[:40], "unit": "$", "private": True, "data": {"type": s["title"], "to": s["to"][0], **({"no": r["number"]} if r.get("number") else {}), "lines": lines, **({"total": n(r["total"])} if s["rows"] else {}), **({"due": due} if due and "[" not in due else {}), "missing": [MISS.get(k, k) for k in s["blanks"]]}}
 
 
 # ------------------------------------------------------------------ making them
@@ -145,7 +153,8 @@ def receipt_make(ctx, who="", amount="", what=""):
     if seen: store.link(r["id"], seen["id"], "about")
     return give(r, f"A receipt for {name}: {MO.usd(c, cur)}" + ("." if seen else f". That payment is not on file yet: say {name} paid me {MO.usd(c, cur)}."))
 def offer(who, what, kind):
-    name, slug, person = firm(who) if who else ("", "", None); k = pack(what) or pack(who) or (deal(name, slug) if name else "")
+    from . import tools_path as P
+    who = P.known(who) or who if who else P.current(); name, slug, person = firm(who) if who else ("", "", None); k = pack(what) or pack(who) or (deal(name, slug) if name else "")
     return name, slug, person, k
 @tool("quote_make", "Write a quote from the price book", AG, "write", {"who": T, "what": T, "amount": T})
 def quote_make(ctx, who="", what="", amount=""):
@@ -193,12 +202,14 @@ def business_set(ctx, field, value, ask=False):
     if re.search(r"\[(?:card|number|hidden|secret|key|password|iban|account)[^\]]*\]", v, re.I) or field == "pay" and re.search(r"(?:\d[ -]?){12,}|password|\bpin\b", v, re.I): raise Refused("That looks like a card or account number. I do not keep those; say it without the number, like by check or by Zelle.", "refused")
     if field == "pay": v = v[:1].upper() + v[1:]
     elif field in ("name", "address", "mailing", "person") and v == v.lower(): v = re.sub(r",? ([A-Za-z]{2})(?= \d{5})", lambda m: ", " + m[1].upper(), re.sub(r"\b[a-z]", lambda m: m[0].upper(), v)) if field in ("address", "mailing") else " ".join(x if x in ("and", "of", "the", "for") and i else x[:1].upper() + x[1:] for i, x in enumerate(v.split()))              # heard, not typed: a name starts with a capital
+    if field in ("address", "mailing"): v = re.sub(r"\bp\.? ?o\.? box\b", "PO Box", v, flags=re.I)
     if field == "email" and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]{2,}", v): raise Refused("That is not an email address. Say it like: I send my emails from name@example.com.", "bad_input")
     to_mail = for_mail(ctx, field, v)
     if field == "mailing":
         if not mine().get("address"): store.put("business", {"title": "My business", "address": v}, key="me", by="owner", source="you")
     else: store.put("business", {"title": "My business", field: v}, key="me", by="owner", source="you")
-    b = mine(); miss = [k for k in BLANK if not b.get(k)]
+    b = mine(); miss = [k for k in BLANK if not b.get(k)]; from . import tools_path as P
+    if field in ("name", "person", "address", "mailing") and (w := P.waits()) and (d := P.draft_of(w)): return P.show(d, f"Kept: {v}.")                       # the letter that waits has it at once
     if to_mail: return {"say": f"Kept for your emails and your papers: {v}." + to_mail, "items": [b]}
     return {"say": f"Kept for your papers: {v}." + (f" Still blank: {join([SAYS[k] for k in miss])}. Say {TELL[miss[0]]}, and then yours." if miss else " Your papers are complete now."), "items": [b]}
 @tool("business_show", "What stands on your papers about you", G, "read", {})
@@ -249,10 +260,10 @@ def paper_show(ctx, what="", id="", send=False):
     r = store.get(id) if id else paper(what)
     if not r or r["gone"] or r["kind"] not in ("invoice", "draft") or r.get("client_name") is None: raise Refused(f"I have no {kind_of(what)} like that yet.", "bad_input")
     return give(r, f"Here is the {kind_of(r['title'])}{' for ' + r['client_name'] if r['client_name'] else ''}. I do not send it myself: Save or share is right under it." if send else f"{r['title']}.")
-def kind_of(what): return next((k for k in ("agreement", "quote", "receipt") if re.search({"agreement": "agreement|contract"}.get(k, k), what, re.I)), "invoice")
+def kind_of(what): return next((k for k in ("agreement", "quote", "receipt") if re.search({"agreement": "agreement|contract", "quote": "quote|proposal"}.get(k, k), what, re.I)), "invoice")
 def paper(what):
     """the paper his words mean: the newest of that kind, for that client; None when there is none"""
-    k = kind_of(what); w = re.sub(r"\b(?:the|my|that|this|last|invoice|agreement|contract|quote|receipt|number|no|for|of|to|with|from)\b\.?", " ", what, flags=re.I).strip()
+    k = kind_of(what); w = re.sub(r"\b(?:the|my|that|this|last|invoice|agreement|contract|quote|proposal|receipt|number|no|for|of|to|with|from)\b\.?", " ", what, flags=re.I).strip()
     return find(w) if k == "invoice" else next((r for r in papers() if r.get("type") == k and (not w or low(w) in low(r["client_name"]))), None)
 @tool("paper_file", "The paper as a PDF file for the page", G, "read", {"id": T}, need=["id"])
 def paper_file(ctx, id):
@@ -266,13 +277,16 @@ def paper_out(ctx, id):
     store.put(r["kind"], {"out": r.get("out") or time.time(), **({"from": {k: v for k, v in mine().items() if k in ("name", "address", "person", "phone", "email", "pay")}} if not r.get("from") and not sheet(r)["blanks"] else {})}, id=id, by="owner"); return {"say": "Say I sent it, when it is on its way." if r["kind"] == "invoice" and r["status"] == "draft" else "Saved."}
 @tool("part_paid", "A client paid the deposit, the rest or the whole invoice: the amount comes from the invoice", G, "write", {"who": T, "part": T, "amount": T}, need=["who"])
 def part_paid(ctx, who, part="", amount=""):
-    name, slug, _ = firm(who)
-    if not name: from . import tools_paid; name = who = tools_paid.the_one()["client_name"]; slug = firm(who)[1]
+    from . import tools_path as P
+    name, slug, _ = firm(P.known(who) or who)
+    if not name: from . import tools_paid; cur = P.current(2 * 86400); name = who = cur if P.papers_of(cur) and not {low(r["client_name"]) for r, _ in tools_paid.open_()} - {low(cur)} else tools_paid.the_one()["client_name"]          # money: with two open invoices he is asked; slug = firm(who)[1]
     if amount:
         if (d := next((r for r in papers() if r["kind"] == "invoice" and low(r["client_name"]) == low(name)), None)) and d["status"] == "draft": store.put("invoice", {"status": "sent", "sent": dt.date.today().isoformat()}, id=d["id"], by="owner")      # money came for it, so it went out
         return MO.money_in(ctx, amount, name or who)
     mine_ = [r for r in papers() if r["kind"] == "invoice" and r["status"] != "void" and (low(r["client_name"]) == low(name) or slug and r["client"] == slug)]; all_ = [(r, MO.settle(r)) for r in [*mine_, *(r for r in MO.S("invoice") if not r.get("number") and r.get("status") not in ("draft", "void", "replaced", "stopped") and (low(r.get("client_name")) == low(name) or slug and r["client"] == slug))]]
     want = "rest" if REST.search(part) else "first" if FIRST.search(part) else ""; L = [(r, b) for r, b in all_ if b["got"] < b["total"]]; L = [x for x in L if x[0].get("part") == want] or L
+    if want == "rest" and not L and all_ and not amount and (left := P.rest(name)) > 0 and (k := deal(name, slug)):                          # the second half came in before its invoice was written: both are noted
+        r = invoice_make(ctx, name, "", f"second half of the {SITE[k]}")["items"][0]; L = [(r, MO.settle(r))]; want = "rest"
     if not L:
         if all_: return {"say": f"Every invoice of {name} is paid already, so I wrote nothing down twice.", "items": [r for r, _ in all_]}
         raise Refused(f"No invoice for {name or who} is on file. How much came in?", "which", slot="amount", want="money", args={"who": name or who})
@@ -348,7 +362,7 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:cancel|void|kill) (?:that|this|the|my last|the last) (?:invoice|bill)(?: (?:for|to) (?P<what>.+))?|(?:cancel|void) invoice (?P<what2>\S+)", "invoice_void", {}), (r"(?:delete|remove|throw away|scrap) (?:that|this|the|my last|the last) (?:invoice|bill)(?: (?:for|to) (?P<what>.+))?|(?:delete|remove) invoice (?P<what2>\S+)", "invoice_void", {"away": True}),
     (rf"(?:change|set|make|correct) (?:the |that |this |my )?(?:last )?(?:invoice|bill)(?: (?:for|to) (?P<what>[a-z][\w&' .-]*?))? (?:to |for )?(?P<amount>{A_})|make (?:it|that) (?P<amount2>{A_})", "invoice_change", {}), (r"(?:the |that )?(?:invoice|bill)(?: for (?P<what>.+?))? should be due (?:on |by )?(?P<due>.+)|(?:make|set) (?:the |that )?(?:invoice|bill) due (?:on |by )?(?P<due2>.+)", "invoice_change", {}),
     (r"how much is (?:the|a|our|my) (?:deposit|down payment|first half)|what(?:'s| is) (?:the|our|my) deposit", "deposit_show", {}), (r"how do (?:i|we) (?:send|share|save|print|get) (?:an?|the|my|our) (?:invoice|agreement|contract|quote|receipt|paper)s?(?: .+)?", "paper_how", {}),
-    (r"what (?:does|is in|stands in) (?:the |our |my )(?P<what>(?:contract|agreement|invoice|quote)(?: (?:for|with|to) .+?)?)(?: say)?|(?:print|copy|share|save|send|email|text) (?P<what2>(?:the |my |that |this )(?:last )?(?:invoice|agreement|contract|quote|receipt)(?: (?:for|to|with|from|of) .+)?)|(?P<what3>invoice (?:number |no\.? )?[\w-]*\d)", "paper_show", {}), (r"(?:show|open|see)(?: me)? (?P<what>(?:the |my )?(?:last )?(?:invoice|agreement|contract|quote|receipt)(?: (?:for|to|with|from|of) .+| \d{4}-\S+)?)", "paper_show", {}),
+    (r"what (?:does|is in|stands in) (?:the |our |my )(?P<what>(?:contract|agreement|invoice|quote)(?: (?:for|with|to) .+?)?)(?: say)?|(?:print|copy|share|save|send|email|text) (?P<what2>(?:the |my |that |this )(?:last )?(?:invoice|agreement|contract|quote|receipt)(?: (?:for|to|with|from|of) .+)?)|(?P<what3>invoice (?:number |no\.? )?[\w-]*\d)", "paper_show", {}), (r"(?:show|open|see)(?: me)? (?P<what>(?:the |my )?(?:last )?(?:invoice|agreement|contract|quote|proposal|receipt)(?: (?:for|to|with|from|of) .+| \d{4}-\S+)?)", "paper_show", {}),
     (rf"{w_()} (?:has |have |just )*paid (?:me |us )?(?P<part>(?:the |his |her |their )?(?:deposit|first half|down payment|rest|second half|other half|balance|remainder|whole (?:invoice|thing)|full (?:invoice|amount)|invoice|bill)|half|in full|everything|it all|up front)(?: today| yesterday| now)?", "part_paid", {}), (rf"(?:the |we got the |i got the )(?P<part>deposit|first half|rest|second half|balance) (?:from {w_()} )(?:came in|is in|arrived|is here|landed)?", "part_paid", {}),
     (rf"remind (?!(?:me|us|myself|everyone|everybody|the team)\b){w_()}(?: (?:about|of) (?:the |his |her |their |our |my )?(?:open |late |unpaid )?(?:invoice|bill|payment|money|deposit)| to pay(?: me| us| the .+)?| that (?:he|she|they) owes? me.*)?", "pay_reminder", {}), (rf"(?:write|send|draft) (?:an? |the )?(?:friendly )?(?:payment|invoice) reminder (?:to|for) {w_()}|(?:write|send|draft) {w_(2)} an? (?:friendly )?(?:payment|invoice) reminder", "pay_reminder", {}), (rf"(?:ask|chase|nudge) {w_()} (?:for|about) (?:the |his |her |their |my |our )?(?:money|payment|invoice|deposit)", "pay_reminder", {}),
     (rf"(?!(?:i|you|jarvis|edith|friday|he|she|nobody|who|what|if|when)\b){w_()} (?:just |has |have )*said yes(?: to (?:us|me|(?P<what>.+)))?", "yes_plan", {}), (rf"(?!(?:i|you|jarvis|edith|friday|nobody|who|what|if|when|he|she|they|we)\b){w_()} (?:just |has |have )*(?:signed|agreed|accepted|signed up)|(?:we|i) (?:just )?(?:got|have|won|landed) a new client(?:,? (?:called |named |it's |it is )?(?P<who2>.+))?|new client:? (?P<who3>.+)", "yes_plan", {}), (rf"(?!(?:i|you|jarvis|edith|friday|nobody|who|what|if|when)\b){w_()} (?:just |has |have )*(?:accepted|signed|took|takes|wants) (?P<what>(?:the |our )?(?:starter|3 ?-?d|call ?engine)\b.*|the (?:offer|quote|proposal|agreement|contract))", "yes_plan", {}), (r"(?:they|he|she) said yes|(?:i|we) got a yes", "yes_plan", {"who": "they"}),
