@@ -18,12 +18,13 @@ export function fair(label, value) {
   const l = String(label || '').replace(/\s+/g, ' ').trim(), v = String(value || '').trim(), t = l.split(': ').pop().trim(), low = t.toLowerCase(), lv = v.toLowerCase();
   if (!l || !v || v === 'undefined' || l.length > 62 || v.length > 26 || /…|\s,|,,|^['’]|['’]$/.test(l) || / · |…/.test(v)) return false;
   if (/^(?:of|in|to|from|after|until|hit|up|under|past|bottom|normal|days?|day|last|bn|dollars|trillion|sessions|touches|minutes?|million|what it means)\b/i.test(t) && t.split(' ').length < 4) return false;
+  if (l !== t && /^[$+−]\S* /.test(t) || /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun|top|mid|big|small)[a-z]*$/i.test(t) && /^\d{1,2}$/.test(v) || /\bby luck$/i.test(t)) return false;
   if (/^hit \d|(?:^|, )(?:spells|luck|any)$|\s-[a-z]$/i.test(t) || /^\d+ of \d+:/.test(l) || /^[a-z]{3}/i.test(v) && lv.split(' ')[0] === low.split(' ')[0] || (t.split(/, |: /).pop().length > 3 && lv.includes(t.split(/, |: /).pop().toLowerCase())) || low.length > 1 && lv.includes(low) || /\b(?:of|usual|these|grew|up|hit)\b/i.test(v) && /[a-z]{2}/i.test(v.replace(/\b(?:of|pts|points|min|from|to)\b/gi, ''))) return false;
   if (LOOSE.test(t) && !/%|\$|[a-z]/i.test(v) && Math.abs(parseFloat(v.replace(/[^\d.]/g, ''))) <= 60) return false;
   if (/, (?:up|down)$/.test(t) || (t.match(/\d+(?:[.,]\d+)?/g) || []).length > 2 || !/[a-z]{3}/i.test(t) && !/^[A-Z]{1,5}\b/.test(t)) return false;
   return true;
 }
-const bald = (s) => String(s).replace(/[$−+-]?\d[\d,.]*%?/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+const bald = (s) => String(s).replace(/[$−+-]?\d[\d,.]*%?/g, ' ').replace(/[^a-zA-Z%]+/g, ' ').trim().toLowerCase();
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 /** words on the page that are meant to be read as a sentence, in the page's own order */
@@ -93,7 +94,7 @@ async function frame(path, { ms = 7000, signal, root = ROOT, keep } = {}) {
   const f = D.createElement('iframe'); f.title = ''; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.setAttribute('inert', ''); f.dataset.dash = '1';
   f.style.cssText = `position:fixed;left:-3000px;top:0;width:${hub ? 1180 : 402}px;height:${hub ? 900 : 874}px;border:0;opacity:.01;pointer-events:none;z-index:-1;contain:strict`;
   f.src = url.href; (D.body || D.documentElement).appendChild(f);
-  let moved = t0, watch = null, loaded = false, out = null; f.addEventListener('load', () => { loaded = true; });
+  let moved = t0, watch = null, loaded = false, ready = 0, out = null; f.addEventListener('load', () => { loaded = true; });
   const win = () => { try { const w = f.contentWindow; return w && w.location && w.location.href !== 'about:blank' && w.document && w.document.documentElement ? w : null; } catch (e) { return null; } };
   try {
     while (Date.now() - t0 < ms) {
@@ -102,7 +103,9 @@ async function frame(path, { ms = 7000, signal, root = ROOT, keep } = {}) {
       if (w) {
         quiet(w, log);
         if (!watch && w.document.body) { watch = new w.MutationObserver(() => { moved = Date.now(); }); watch.observe(w.document.body, { childList: true, characterData: true, subtree: true }); }
-        if (hub && w.HUB && (w.HUB.ready || w.HUB.error)) { await sleep(60); break; }
+        if (hub && w.HUB && (w.HUB.ready || w.HUB.error)) {                                                    // ready = the scene stands; its words may still be on their way on a slow phone
+          if (!ready) ready = Date.now(); const o = w.document.querySelector('.hub-one'), said = o ? one(o.textContent) : ''; if (w.HUB.error || Date.now() - ready > 2500 || log.busy <= 0 && Date.now() - Math.max(moved, log.last) > 130 && Date.now() - ready > 50 && (!o || o.hidden || said.length > 20)) break; await sleep(30); continue;
+        }
         const now = Date.now(); if (loaded && log.busy <= 0 && now - log.last > 220 && (now - moved > 260 || now - Math.max(log.last, t0) > 1500)) break;
       }
       await sleep(w ? 30 : 4);
