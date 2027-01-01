@@ -40,6 +40,7 @@ export function createWork(o = {}) {
   const flag = (on) => { try { if (on) LS.setItem(ROLE, '1'); else LS.removeItem(ROLE); } catch (e) { /* only for this page then */ } roleOn = !!on; return roleOn; };
   let planned = 0, roleOn = false; const role = () => roleOn, hangUp = async () => { if (!roleOn) return; flag(false); talk = []; if (D && D.run) await D.run('work_say', { text: OVER }).catch(() => null); };
   try { roleOn = LS.getItem(ROLE) === '1'; } catch (e) { /* no storage */ } hangUp();
+  try { addEventListener('jarvis-practice', (e) => flag(e.detail)); } catch (e) { /* no window */ }          // jarvis/ideas.js heard him start or stop it
   const others = () => { try { dispatchEvent(new Event('jarvis-practice-over')); } catch (e) { /* no window */ } };          // the older practice calls (bizpack/index.js) hang up with the same word
   if (D && D.post) { const post = D.post; D.post = async (path, ...x) => { if (path === 'fresh') { others(); await hangUp(); } return post.call(D, path, ...x); }; }
 

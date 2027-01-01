@@ -6,6 +6,7 @@
 // These answers never go to an AI, also with a key on. A statement is read in this page and handed to the engine on the same device; the file is not kept and nothing is sent, paid, opened or canceled.
 // Test: node tests/test_jarvis_ideas.mjs
 const MINE = /^(?:idea_(?!test|desk)|bills_all$|bill_(?:day|due)$|cut_|statement_|bonus_|pay_(?:note|when|left|plan)$|goal_line$|move_(?:today|mark)$)/;
+import { PATH, shape as deal, after } from './extra/paper.js';          // a deal, from the first email to the invoice: the same question to the engine, its own way onto the screen
 const KEY = 'jarvis.ideas', MAC_MAX = 180000, MAX = 12e6, CHOOSE = /^\W*(?:please )?choose (?:the|a) (?:file|statement)\W*$/i;
 const flat = (s) => String(s == null ? '' : s).replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 const CSS = `.idst { position: fixed; inset: 0; z-index: 2147483000; display: grid; align-items: end; justify-items: center; background: rgba(0, 0, 0, .62); font: 400 17px/1.45 system-ui, -apple-system, sans-serif; }
@@ -33,11 +34,18 @@ export function createIdeas(o = {}) {
   const reply = (r) => ({ text: r.detail || r.say, say: r.say, intent: 'core', src: 'core', did: r.did || r.tool || '', from: D && D.phone ? 'This phone' : 'This computer', private: true, links: (r.sources || []).filter((s) => s && /^https:/.test(s.url || '')).map((s) => ({ href: s.url, label: String(s.title || s.url).slice(0, 60) })), follow: r.follow || [] });
   let sheet = null, back = null, by = '';
 
-  async function hear(text) {
-    const t = flat(text); if (!t || t.length > 4000 || !D || !D.get) return null;
+  const sites = o.sites !== undefined ? o.sites : typeof document === 'undefined' ? null : import('./site60/index.js?v=1').then((m) => m.createSite60({})).catch(() => null);
+
+  const line = () => { try { return LS.getItem('jarvis.practice') === '1'; } catch (e) { return false; } }, onLine = (on) => { try { W.dispatchEvent(new CustomEvent('jarvis-practice', { detail: !!on })); } catch (e) { /* no window */ } };          // the practice customer: jarvis/work-block.js keeps who is on the line
+  /** what may not be taken by a quick answer of the page: a deal ("they said yes", "I sent it"), and every line while the practice customer is on the phone */
+  const first = (text) => hear(text, true);
+
+  async function hear(text, only) {
+    const Z = await sites; let t = flat(text); if (Z && Z.named) t = flat(Z.named(t) || t);          // a shop's page is up: "write the proposal" is for that shop (jarvis/work-block.js does the same)
+    if (!t || t.length > 4000 || !D || !D.get) return null;
     if (CHOOSE.test(t) && doc) { choose(); return reply({ say: 'Choose the file. It stays on this device.' }); }
-    const c = await D.get('can?q=' + encodeURIComponent(t) + (by === 'page' ? '&last=page' : '')).catch(() => null); if (!c || !MINE.test(c.tool || '')) return null;
-    const r = await D.say(t).catch(() => null); if (!r || !r.say) return null; if (r.pick === 'statement' && doc) choose(); return reply(r);
+    const c = await D.get('can?q=' + encodeURIComponent(t) + (by === 'page' ? '&last=page' : '')).catch(() => null); const path = c && !c.weak && PATH.test(c.tool || ''), role = c && (c.tool === 'deal_practice' || (only && c.tool === 'work_say' && line() && !/^(?:hey |ok )?jarvis\b/i.test(t))); if (!c || !(path || role || (!only && MINE.test(c.tool || '')))) return null;
+    const r = await D.say(t).catch(() => null); if (!r || !r.say) return null; if (role) { onLine(r.scene); return { ...reply(r), intent: 'work' }; } if (path) { after(r, D, doc); return deal(r, D); } if (r.pick === 'statement' && doc) choose(); return reply(r);
   }
 
   /** what somebody else answered: a bare "why" is about that, not about his idea */
@@ -83,5 +91,5 @@ export function createIdeas(o = {}) {
   }
   const come = () => { if (!doc.hidden) look(); };
   if (o.watch !== false && doc) { setTimeout(look, 9000); timer = setInterval(look, 15 * 6e4); doc.addEventListener('visibilitychange', come); }
-  return { hear, note, choose, take, look, close: () => { clearInterval(timer); if (doc) doc.removeEventListener('visibilitychange', come); if (doc) shut(); } };
+  return { hear, first, note, choose, take, look, close: () => { clearInterval(timer); if (doc) doc.removeEventListener('visibilitychange', come); if (doc) shut(); } };
 }
