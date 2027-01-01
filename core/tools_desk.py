@@ -11,7 +11,7 @@ n_ = lambda n, w, p=None: f"{n} {w if n == 1 else p or w + 's'}"
 names = lambda L: ", ".join(L[:-1]) + " and " + L[-1] if len(L) > 1 else "".join(L)
 OWN, EDITED = re.compile(r"\b(?:olympus|jarvis)\b", re.I), re.compile(r"\s*(?:[-—–]\s*edited|\*)\s*$", re.I)
 bare = lambda t: EDITED.sub("", t)
-def shown(): return [w for w in hands.H.windows() if w["title"] or w["doc"]]
+def shown(): return [w for w in hands.H.windows() if (w["title"] or w["doc"]) and not CLOSED.search(w["app"])]
 def call_it(w): return bare(w["title"]) or w["app"]
 
 

@@ -66,7 +66,7 @@ const firstWords = (t, n = 420) => { const s = String(t || ''); if (s.length <= 
 
 export function mount(room, OS) {
   const J = window.JARVIS_SMART; if (!J) { return new Promise((ok) => addEventListener('jarvis:smart', () => ok(mount(room, OS)), { once: true })); } if (J.plus) return J.plus;
-  const here = OS.phone ? 'phone' : 'computer', page = J.ask.bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
+  const here = OS.phone ? 'phone' : 'computer', page = (J.page || J.ask).bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
   let noAi = 0; const aiOn = () => !noAi && !!((J.status() || {}).smart || {}).active;          // noAi: the mind could not take this sentence, so the ears do it as if there were no key
   let by = 'core', held = null, extra = null, stopNow = null, ear = null, soon = 0;
   /** his Planner and the engine keep ONE list: joined when JARVIS starts and after every answer of the engine (today.js: sync) */
@@ -177,7 +177,7 @@ export function mount(room, OS) {
     r = await one(t, op); return r;
   }
   const ears = async (t0, op) => {
-    let t = t0; const L0 = op && ((op.images && op.images.length) || op.exact) ? null : await loosely, l0 = L0 && !(J.refuses && J.refuses(t)) ? L0.hear(t, lastR) : null, kept = (r) => { lastR = r; if (L0) L0.note(t, r); return r; };
+    let t = t0; const L0 = (op && ((op.images && op.images.length) || op.exact)) || (window.JMAKE && window.JMAKE.sure && window.JMAKE.sure(t)) ? null : await loosely, l0 = L0 && !(J.refuses && J.refuses(t)) ? L0.hear(t, lastR) : null, kept = (r) => { lastR = r; if (L0) L0.note(t, r); return r; };
     if (l0 && l0.to) t = l0.to;
     else if (l0) { const r = l0.run ? await OS.run(l0.run[0], l0.run[1]).then(shape).catch(() => null) : { src: 'ear', from: 'This phone', links: [], private: true, ...l0 }; if (r && !nobody(r)) { if (typeof l0.words === 'boolean') { try { localStorage.setItem(WORDS, l0.words ? '1' : '0'); } catch (e) { r.text = r.say = 'This phone does not let me keep that choice, sir. Say "send it" each time.'; } } rest = null; const P = await plainly, S = await reader; await heardBy(t, r); if (P) P.note(t, r); if (S) S.note(t, r); by = r.src === 'core' ? 'core' : 'page'; return kept(r); } }
     let r1 = await answer(t, op);

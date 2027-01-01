@@ -127,7 +127,7 @@ class Desk(kit.PC):
             r = kit.W.early_win(s); self.assertFalse(r and r[0] != "pc_no" and r[0].startswith("pc_"), (s, r))
     def test_only_his_own_sentence(self):
         m = {"mission": "m1", "step": 1}
-        for n, a in (("pc_call", {"who": "Nova_7"}), ("pc_call_yes", {"who": "x", "title": "Nova_7"}), ("pc_call_press", {"on": True}), ("pc_hangup", {}), ("pc_message", {"who": "Nova_7", "text": "x"}), ("pc_type", {"text": "x"}), ("pc_type_go", {"text": "x", "window": 1, "exe": "x"}), ("pc_copy", {"text": "x"}), ("pc_close", {"what": "discord"}), ("pc_close_all", {"what": "discord", "count": 1}), ("pc_shot", {}), ("pc_lock", {}), ("pc_search", {"q": "x"}), ("pc_update", {"do": "now"})):
+        for n, a in (("pc_call", {"who": "Nova_7"}), ("pc_call_yes", {"who": "x", "title": "Nova_7", "at": desk.stamp()}), ("pc_call_press", {"on": True}), ("pc_hangup", {}), ("pc_message", {"who": "Nova_7", "text": "x"}), ("pc_type", {"text": "x"}), ("pc_type_go", {"text": "x", "window": 1, "exe": "x", "at": desk.stamp()}), ("pc_copy", {"text": "x"}), ("pc_close", {"what": "discord"}), ("pc_close_all", {"what": "discord", "count": 1, "at": desk.stamp()}), ("pc_shot", {}), ("pc_lock", {}), ("pc_search", {"q": "x"}), ("pc_update", {"do": "now"})):
             with self.assertRaises(tools.Refused, msg=n): tools.TOOLS[n]["run" if "run" in tools.TOOLS[n] else "fn"]({**ME, **m}, **a)
         self.assertEqual((self.f.rang, self.f.text, self.f.locked, self.f.clip), ([], {}, 0, "")); store.meta("pc_call_press", True)
         r = tools.call("pc_say", {"text": "call Nova_7 on discord"}, "jarvis", "m1", 1) if tools.call.__code__.co_argcount > 3 else {"ok": False}; self.assertEqual(self.f.rang, [], r)
@@ -141,6 +141,56 @@ class Desk(kit.PC):
     def test_every_job_is_listed_and_says_what_it_does(self):
         mine = [n for n in tools.TOOLS if re.match("pc_(call|hang|mess|vol|mus|side|win|clos|type|copy|shot|lock|desk|search|slow|upd)", n)]; self.assertEqual(len(mine), 21, mine)
         for n in mine: self.assertLess(len(tools.TOOLS[n]["say"]), 170, n)
+
+
+    # ---- what a second reader broke on 2027-01-01, each once
+    def on(self, name="Nova_7"): store.meta("pc_call_press", True); self.f.w("discord")["title"] = f"Discord | @{name}"
+    def test_broke_no_button_while_another_window_is_in_front(self):
+        self.on(); real = self.f.press
+        def press(w, keys): keys == "ctrl+'" and self.f.up(self.f.w("NinjaTrader")); return real(w, keys)
+        for s in ("call Nova_7 on discord", "video call Nova_7 on discord"):
+            with mock.patch.object(self.f, "press", press), mock.patch.object(self.f, "mic", lambda p: (self.f.up(self.f.w("NinjaTrader")), False)[1]): r = self.t(s)
+            self.assertFalse(r["ok"], s); self.assertEqual((self.f.rang, [x for x in self.f.did if x[0] == "button"]), ([], []), r)
+    def test_broke_he_clicks_another_chat_before_the_button(self):
+        self.on(); self.f.key_works = False; self.f.swap = "Discord | @xX_dark_Xx"; r = self.t("call Nova_7 on discord"); self.assertFalse(r["ok"]); self.assertEqual(self.f.rang, [])
+    def test_broke_two_steps_are_not_about_the_pc(self):
+        store.meta("pc_call_press", True)
+        for s in ("find sam's number and call sam", "google sam's pizza and call sam", "open spotify and call sam", "open spotify and call mom", "find leads in tampa and call them", "start a focus session and play lofi", "show me my tasks and read them to me", "start my day and open my planner", "read my emails and call the client", "find my next call and open the brief"): self.assertIsNone(tools_win.parts(s), s)
+        for s in ("open spotify and turn it up", "open chrome and put it on the left", "open spotify and call Nova_7 on discord", "open my downloads and take a screenshot", "on my pc find the invoice and open spotify"): self.assertTrue(tools_win.parts(s), s)
+        self.assertEqual(self.f.rang, [])
+    def test_broke_no_address_out_of_a_plan(self):
+        c = {**ME, "mission": "m1", "step": 1}
+        with mock.patch.object(M, "browse", lambda u: self.fail(u)):
+            for n, a in (("pc_window", {"how": "front", "what": "his-notes.example.com"}), ("pc_side", {"a": "his-notes.example.com", "b": "spotify"})):
+                with self.assertRaises(tools.Refused): tools.TOOLS[n]["run" if "run" in tools.TOOLS[n] else "fn"](c, **a)
+    def test_broke_no_letters_into_money_and_passwords(self):
+        for e, t in (("TradingView.exe", "NQ1! 21,545.25 \u25b2 +0.33%"), ("chrome.exe", "NQ1! 21,545.25 +0.33% - Google Chrome"), ("KeePassXC.exe", "mine"), ("Bitwarden.exe", "Vault"), ("chrome.exe", "Robinhood - Google Chrome"), ("chrome.exe", "Chase Online - Google Chrome"), ("chrome.exe", "Log On - Wells Fargo"), ("node.exe", "npm")): self.assertTrue(hands.shut({"exe": e, "title": t, "kind": "ConsoleWindowClass" if e == "node.exe" else "W"}), (e, t))
+        for e, t in (("notepad.exe", "letter.txt - Notepad"), ("Obsidian.exe", "Ideas - My Vault - Obsidian"), ("chrome.exe", "Hey! 5 tips for more sales - Google Chrome"), ("Discord.exe", "Discord | @Nova_7"), ("chrome.exe", "Inbox (3) - Gmail - Google Chrome")): self.assertFalse(hands.shut({"exe": e, "title": t, "kind": "W"}), (e, t))
+        self.assertIn("IsPassword", hands.FIELD)
+    def test_broke_a_console_by_its_kind(self):
+        self.f.add("node.exe", "npm run dev", "ConsoleWindowClass", front=True); self.f.add("git.exe", "log", "CASCADIA_HOSTING_WINDOW_CLASS"); self.t("minimize everything"); self.assertFalse(self.f.w("node")["min"]); self.assertFalse(self.t("type rm x")["ok"]); self.assertEqual(self.f.text, {})
+    def test_broke_him_is_no_name(self):
+        self.on(); self.f.PEOPLE = {**self.f.PEOPLE, "Himmel": "444444444444444444"}
+        for s in ("call him on discord", "call her on discord", "call them on discord", "call somebody on discord", "tell him on discord that I am late"): r = self.t(s); self.assertFalse(r["ok"], s); self.assertFalse(r.get("approval"), s)
+        self.assertEqual((self.f.rang, self.f.text, store.meta("pc_call_names")), ([], {}, None))
+    def test_broke_two_people_are_two_people(self):
+        self.assertNotEqual(dial.plain("\u0410\u043b\u0435\u043a\u04417"), dial.plain("\u0411\u043e\u0440\u0438\u04417")); self.on("nova.7"); r = self.t("call Nova_7 on discord"); self.assertEqual(self.f.rang, [], r); self.assertIn("nova.7", r["say"])
+        self.on("Nova_7"); self.assertTrue(self.t("call nova 7 on discord")["rings"]); self.f.in_call = False; self.f.w("discord")["title"] = "Discord | Nova_7"; self.assertEqual(self.f.rang, ["Nova_7"])
+        with mock.patch.object(self.f, "PEOPLE", {}): r = self.t("call Nova_7 on discord"); self.assertEqual(self.f.rang, ["Nova_7"], r); self.assertEqual(dial.hand({"job": "call", "find": "Nova_7", "expect": ["Nova_7"]})["why"], "search"); self.assertEqual(self.f.rang, ["Nova_7"])
+    def test_broke_an_old_yes_does_nothing(self):
+        r = self.asked("type hello in notepad"); late = desk.stamp() + 700e3
+        with mock.patch.object(desk, "stamp", lambda: late): self.assertIn("too old", self.yes(r)["say"])
+        r = self.asked("type hello in notepad"); store.meta("stop", True); self.assertFalse(self.yes(r)["ok"]); store.meta("stop", False); self.asked("type hello in notepad"); self.assertEqual(self.f.text, {})
+    def test_broke_after_a_no_he_can_ask_again(self):
+        r = self.asked("type hello in notepad"); server.approve(r["approval"], False); r = self.asked("type hello in notepad"); self.assertTrue(self.yes(r)["ok"]); self.assertEqual(self.f.text, {"notepad.exe": "hello"})
+        r = self.asked("call Nova_7 on discord"); server.approve(r["approval"], False); r = self.t("call K1 TRX9 on discord"); self.assertFalse(r.get("approval")); self.assertIn("Press the phone", r["say"]); self.assertEqual(self.f.rang, [])
+    def test_broke_close_calculator_closes_only_that(self):
+        for t in ("Calculator", "Settings", "Photos"): self.f.add("ApplicationFrameHost.exe", t)
+        self.assertIn("Calculator is closed", self.t("close calculator")["say"]); self.assertEqual([w["title"] for w in self.f.L if w["exe"] == "ApplicationFrameHost.exe"], ["Settings", "Photos"])
+    def test_broke_everyday_sentences_are_left_alone(self):
+        for s in ("put on my list milk", "put on my to do list call Sam", "play therapist", "play the angry customer", "play twenty questions", "play my briefing", "play my voicemail", "put on hold the cedar job", "play around with the numbers", "show me june and july side by side", "compare claude and gpt side by side", "put lunch next to dinner", "go to my calendar", "go to settings", "focus on mail", "i can't hear you", "i need to get ready for work", "i need to call nova on discord", "type faster", "type this up", "type an email to sam", "dm me the details", "write a post on discord about the launch"):
+            x = tools_win.hear(s); self.assertFalse(x and x[0].startswith("pc_") and x[0] != "pc_no", (s, x))
+        for s, n in (("play lofi beats", "pc_music"), ("put notepad and spotify side by side", "pc_side"), ("go to spotify", "pc_window"), ("i can't hear the music", "pc_volume"), ("type see you at noon", "pc_type"), ("i need you to lock my pc", "pc_lock"), ("dm Nova_7 see you", "pc_message"), ("call the_rock on discord", "pc_call")): self.assertEqual((tools_win.hear(s) or [0])[0], n, s)
 
 
 for n in [n for n in dir(kit.PC) if n.startswith("test_")]: setattr(Desk, n, None)          # those run in their own file

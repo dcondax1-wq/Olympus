@@ -344,6 +344,19 @@ def fetch_kind(kind, ids, tag=''):
 
 # what people ask for although Wikidata files it under another class or few languages have a page: looked up by its name
 WISH = {
+    'team': ('wdt:P118 ?w', '''Arizona Cardinals;Atlanta Falcons;Baltimore Ravens;Buffalo Bills;Carolina Panthers;Chicago Bears;Cincinnati Bengals;Cleveland Browns;Dallas Cowboys;Denver Broncos;Detroit Lions;Green Bay Packers;Houston Texans;Indianapolis Colts;Jacksonville Jaguars;Kansas City Chiefs;Las Vegas Raiders;Los Angeles Chargers
+Los Angeles Rams;Miami Dolphins;Minnesota Vikings;New England Patriots;New Orleans Saints;New York Giants;New York Jets;Philadelphia Eagles;Pittsburgh Steelers;San Francisco 49ers;Seattle Seahawks;Tampa Bay Buccaneers;Tennessee Titans;Washington Commanders;Atlanta Hawks;Boston Celtics;Brooklyn Nets;Charlotte Hornets;Chicago Bulls
+Cleveland Cavaliers;Dallas Mavericks;Denver Nuggets;Detroit Pistons;Golden State Warriors;Houston Rockets;Indiana Pacers;Los Angeles Clippers;Los Angeles Lakers;Memphis Grizzlies;Miami Heat;Milwaukee Bucks;Minnesota Timberwolves;New Orleans Pelicans;New York Knicks;Oklahoma City Thunder;Orlando Magic;Philadelphia 76ers;Phoenix Suns
+Portland Trail Blazers;Sacramento Kings;San Antonio Spurs;Toronto Raptors;Utah Jazz;Washington Wizards;Arizona Diamondbacks;Atlanta Braves;Baltimore Orioles;Boston Red Sox;Chicago Cubs;Chicago White Sox;Cincinnati Reds;Cleveland Guardians;Colorado Rockies;Detroit Tigers;Houston Astros;Kansas City Royals;Los Angeles Angels
+Los Angeles Dodgers;Miami Marlins;Milwaukee Brewers;Minnesota Twins;New York Mets;New York Yankees;Philadelphia Phillies;Pittsburgh Pirates;San Diego Padres;San Francisco Giants;Seattle Mariners;St. Louis Cardinals;Tampa Bay Rays;Texas Rangers;Toronto Blue Jays;Washington Nationals;Boston Bruins;Buffalo Sabres;Chicago Blackhawks
+Colorado Avalanche;Detroit Red Wings;New Jersey Devils;New York Islanders;New York Rangers;Philadelphia Flyers;Pittsburgh Penguins;Tampa Bay Lightning;Toronto Maple Leafs;Vegas Golden Knights;Washington Capitals;Montreal Canadiens;Inter Miami CF;AEK Athens F.C.;Olympiacos F.C.'''),
+    'building': ('wdt:P625 ?w', '''Sagrada Família;Great Wall of China;Central Park Tower;Merdeka 118;Michigan Stadium;Danyang–Kunshan Grand Bridge;Madison Square Garden;Yankee Stadium;MetLife Stadium;Fenway Park;Wrigley Field;Rose Bowl;SoFi Stadium
+One World Trade Center;Chrysler Building;Flatiron Building;Space Needle;Gateway Arch;Hoover Dam;Hollywood Sign;Mount Rushmore;Mount Rushmore National Memorial;Times Square;Rockefeller Center;Central Park;Brooklyn Bridge;George Washington Bridge;Verrazzano-Narrows Bridge;Buckingham Palace;Big Ben;Tower Bridge;London Eye;Stonehenge
+Taj Mahal;Machu Picchu;Petra;Chichen Itza;Angkor Wat;Colosseum;Pantheon;Parthenon;Acropolis of Athens;Hagia Sophia;Blue Mosque;Neuschwanstein Castle;Brandenburg Gate;Burj Al Arab;CN Tower;Petronas Towers;Taipei 101;Sydney Opera House;Christ the Redeemer;Lincoln Memorial;Washington Monument
+United States Capitol;White House;The Pentagon;Grand Central Terminal;Golden Gate Bridge;Leaning Tower of Pisa;Tower of Pisa;Louvre;Metropolitan Museum of Art;Vatican Museums;St. Peter's Basilica;Notre-Dame de Paris;Arc de Triomphe;Moai;Great Sphinx of Giza;Trump Tower;Alcatraz Island;Three Gorges Dam;Panama Canal;Suez Canal;Erie Canal;Channel Tunnel'''),
+    'event': ('(wdt:P585|wdt:P580) ?w', '''September 11 attacks;attack on Pearl Harbor;Chernobyl disaster;Woodstock;Boston Tea Party;Great Depression;Apollo 11;Normandy landings;Black Death;French Revolution;American Revolution;Industrial Revolution;Renaissance;Cold War;Gulf War;Iraq War;War in Afghanistan;Korean War
+Vietnam War;Cuban Missile Crisis;Bay of Pigs Invasion;Watergate scandal;Battle of Gettysburg;Battle of the Bulge;Battle of Thermopylae;Battle of Marathon;Battle of Waterloo;Battle of Stalingrad;Trojan War;Peloponnesian War;Hurricane Katrina;Hurricane Sandy;Spanish flu;COVID-19 pandemic;Wall Street Crash of 1929;Black Monday;2008 financial crisis;fall of the Berlin Wall
+Signing of the United States Declaration of Independence;assassination of John F. Kennedy;assassination of Abraham Lincoln;Oklahoma City bombing;Boston Marathon bombing;Space Shuttle Challenger disaster;Space Shuttle Columbia disaster;Hindenburg disaster;Fukushima nuclear accident;Louisiana Purchase;California Gold Rush;Prohibition in the United States;Salem witch trials;War of 1812;Mexican–American War;Spanish–American War'''),
     'city': ('wdt:P17 wd:Q30 ; wdt:P1082 ?w ; wdt:P625 ?g', '''Los Angeles;Philadelphia;Salt Lake City;San Jose;Miami;Jersey City;Hoboken;Wilmington;Burlington;Stamford'''),
     'company': ('wdt:P571 ?w ; wdt:P17 ?g', '''Instagram;WhatsApp;Twitter;LinkedIn;TikTok;Snapchat;Oracle Corporation;Home Depot;Burger King;Starbucks;Adidas;Reddit;Samsung;Zara;Louis Vuitton;Dell;Dell Technologies;Adobe;Adobe Inc.;Chick-fil-A
 In-N-Out Burger;Pizza Hut;Krispy Kreme;Tesla;Chipotle Mexican Grill;Trader Joe's;Whole Foods Market;Wells Fargo;Morgan Stanley;Citigroup;Charles Schwab Corporation;Robinhood Markets;Palantir Technologies;Nasdaq, Inc.;CME Group;Lululemon Athletica;Under Armour;New Balance;Puma;Red Bull GmbH;Monster Beverage;Warner Bros.;Hulu;Roblox Corporation;Twitch;Pinterest;Discord;Tinder;Lyft;DoorDash;Coinbase;Binance;Hooters;Taco Bell;Popeyes;Five Guys;Shake Shack;Wawa;CVS Pharmacy;Best Buy'''),
@@ -360,7 +373,8 @@ def fetch_wish(data):
     """Look the wishes up and add them to the tables, a little ahead of their fame."""
     for kind, (must, text) in WISH.items():
         found = {}
-        for i, part in enumerate(chunk_list([x for x in re.split(r'[;\n]', text.replace('Frankenstein; or,', 'Frankenstein or,')) if x], 130)):
+        for i, part in enumerate(chunk_list([x for x in re.split(r'[;\n]', text.replace('Frankenstein; or,', 'Frankenstein~ or,')) if x], 130)):
+            part = [x.replace('~', ';') for x in part]
             both = ' '.join(f'{json.dumps(x, ensure_ascii=False)}@en {json.dumps(x, ensure_ascii=False)}@mul' for x in part)
             for r in ask(f'w-{kind}{i}', f'SELECT DISTINCT ?x ?l ?s WHERE {{ VALUES ?l {{ {both} }} ?x rdfs:label ?l ; {must} ; wikibase:sitelinks ?s . FILTER(?s>=4) }}'):
                 found.setdefault(r['l'], []).append((int(r['s']), r['x']))
@@ -414,6 +428,8 @@ def fetch_extra():
                            'OPTIONAL { ?x wdt:P577 ?d } ?x wdt:P31 wd:Q11424 ; rdfs:label ?l FILTER(LANG(?l)="en") }'),
         'oscars': ask('x-oscars', 'SELECT ?x ?c ?w ?f ?fl WHERE { VALUES ?c { wd:Q103916 wd:Q103618 wd:Q106301 wd:Q106291 wd:Q103360 } '
                       '?x p:P166 ?st . ?st ps:P166 ?c . OPTIONAL { ?st pq:P585 ?w } OPTIONAL { ?st pq:P1686 ?f . ?f rdfs:label ?fl FILTER(LANG(?fl)="en") } ?x wdt:P31 wd:Q5 }'),
+        'nobel': ask('x-nobel', 'SELECT DISTINCT ?x ?c ?w ?l ?s WHERE { VALUES ?c { wd:Q35637 wd:Q37922 wd:Q38104 wd:Q44585 wd:Q80061 wd:Q47170 } ?x p:P166 ?st . ?st ps:P166 ?c ; pq:P585 ?w . '
+                     '?x wikibase:sitelinks ?s ; rdfs:label ?l FILTER(LANG(?l) IN ("en", "mul")) }'),
         'roles': ask('x-roles', 'SELECT ?f ?v ?r WHERE { ?f wikibase:sitelinks ?s . hint:Prior hint:rangeSafe true . FILTER(?s>=70) ?f wdt:P31 wd:Q11424 ; p:P161 ?st . '
                      '?st ps:P161 ?v ; pq:P453 ?c . ?c rdfs:label ?r FILTER(LANG(?r)="en") }'),
         'grossing': ask('x-grossing', 'SELECT ?x ?s WHERE { ?x p:P2142/psv:P2142 ?n . ?n wikibase:quantityAmount ?a ; wikibase:quantityUnit wd:Q4917 . '
@@ -501,6 +517,8 @@ POP24 = dict(l.rsplit(' ', 1) for l in '''India 1451;Nigeria 232.7;Ethiopia 132.
 Mozambique 34.6;Niger 27;Vietnam 101;Yemen 40.6;Angola 37.9;Uganda 50;Nicaragua 6.9;Jamaica 2.84;Honduras 10.8;Laos 7.8;Togo 9.5;South Sudan 11.9;Haiti 11.8;Lebanon 5.8;Malawi 21.7
 Paraguay 6.9;Oman 5.3;Qatar 3.05;Papua New Guinea 10.6;Guatemala 18.4;Sri Lanka 23.1;Tunisia 12.3;Sierra Leone 8.6;United Kingdom 69.1;Canada 41.3;Afghanistan 42.6;Indonesia 283.5
 Ukraine 37.9;United Arab Emirates 11;Kuwait 4.9;Singapore 6.04;Saudi Arabia 34;Iran 91.6;Pakistan 251.3;Brazil 212;Bangladesh 173.6;Ghana 34.4;Peru 34.2'''.replace('\n', ';').split(';'))
+# in billions of dollars, International Monetary Fund, for those the table of Wikidata counts in another currency
+GDP24 = {'United States': 29180, 'China': 18750, 'Germany': 4660, 'Japan': 4030, 'India': 3910, 'United Kingdom': 3640, 'France': 3160, 'Italy': 2370, 'Canada': 2240, 'Brazil': 2170, 'Russia': 2160, 'Spain': 1720, 'South Korea': 1870, 'Mexico': 1850, 'Australia': 1800, 'Turkey': 1320, 'Indonesia': 1400, 'Netherlands': 1230, 'Switzerland': 940, 'Greece': 257}
 # what Wikidata mixes up about a country, set right by hand
 LAND = {
     'United States': dict(lang=['English']), 'France': dict(cur=['euro']), 'Netherlands': dict(cur=['euro'], lang=['Dutch'], hp='Vaalserberg', gdp=0), 'Argentina': dict(cur=['Argentine peso']), 'Mexico': dict(cur=['Mexican peso'], lang=['Spanish']),
@@ -789,6 +807,15 @@ MONO = {'Elvis': 'Elvis Presley', 'LeBron': 'LeBron James', 'Kobe': 'Kobe Bryant
         'Teddy Roosevelt': 'Theodore Roosevelt', 'Abe Lincoln': 'Abraham Lincoln', 'Lincoln': 'Abraham Lincoln', 'Bill Gates': 'Bill Gates', 'Elon': 'Elon Musk', 'Queen Elizabeth': 'Elizabeth II', 'Princess Diana': 'Diana, Princess of Wales', 'Lady Diana': 'Diana, Princess of Wales', 'King Charles': 'Charles III', 'Prince William': 'William, Prince of Wales', 'Prince Harry': 'Prince Harry, Duke of Sussex',
         'Mike Tyson': 'Mike Tyson', 'Magic Johnson': 'Magic Johnson', 'Jesus Christ': 'Jesus', 'Napoleon': 'Napoleon', 'Napoleon Bonaparte': 'Napoleon', 'Julius Caesar': 'Julius Caesar', 'Caesar': 'Julius Caesar', 'Kim Kardashian West': 'Kim Kardashian', 'The Weeknd': 'The Weeknd', 'Jay Z': 'Jay-Z', 'Steph Curry': 'Stephen Curry', 'Babe Ruth': 'Babe Ruth', 'Cristiano': 'Cristiano Ronaldo', 'CR7': 'Cristiano Ronaldo', 'Kanye': 'Kanye West', 'Kanye West': 'Kanye West', 'Ye': 'Kanye West', 'Snoop': 'Snoop Dogg', 'Marilyn Monroe': 'Marilyn Monroe', 'Mother Teresa': 'Mother Teresa', 'Saddam': 'Saddam Hussein', 'Gandhi': 'Mahatma Gandhi', 'Hitler': 'Adolf Hitler'}
 MORE = {  # other names for things: (kind, label): names
+    ('event', 'Attack on Pearl Harbor'): ['Pearl Harbor', 'bombing of Pearl Harbor', 'Pearl Harbor attack'], ('event', 'Chernobyl disaster'): ['Chernobyl'], ('event', 'fall of the Berlin Wall'): ['Berlin Wall fall'], ('event', 'September 11 attacks'): ['9 11', '911', 'September 11', '9 11 attacks', 'nine eleven'],
+    ('company', 'Ford Motor Company'): ['Ford'], ('company', 'General Motors'): ['GM'], ('company', 'The Home Depot'): ['Home Depot'], ('company', 'Mercedes-Benz'): ['Mercedes'], ('company', 'Goldman Sachs'): ['Goldman'], ('company', 'Oracle Corporation'): ['Oracle'], ('company', 'Adobe'): ['Adobe Inc'],
+    ('team', 'Real Madrid Club de Fútbol'): ['Real Madrid'], ('team', 'Futbol Club Barcelona'): ['Barcelona', 'FC Barcelona', 'Barca'], ('team', 'FC Barcelona'): ['Barcelona', 'Barca'], ('team', 'Manchester United F.C.'): ['Manchester United', 'Man United'], ('team', 'Manchester City F.C.'): ['Manchester City', 'Man City'],
+    ('film', 'Star Wars: Episode IV – A New Hope'): ['Star Wars', 'A New Hope'], ('film', "Harry Potter and the Philosopher's Stone"): ["Harry Potter and the Sorcerer's Stone"], ('film', 'E.T. the Extra-Terrestrial'): ['ET'], ('film', 'Star Wars: Episode V – The Empire Strikes Back'): ['The Empire Strikes Back'],
+    ('film', 'Star Wars: Episode VI – Return of the Jedi'): ['Return of the Jedi'], ('film', 'Anchorman: The Legend of Ron Burgundy'): ['Anchorman'], ('film', 'Talladega Nights: The Ballad of Ricky Bobby'): ['Talladega Nights'], ('film', 'Dodgeball: A True Underdog Story'): ['Dodgeball'],
+    ('film', "National Lampoon's Christmas Vacation"): ['Christmas Vacation'], ('film', 'Borat: Cultural Learnings of America for Make Benefit Glorious Nation of Kazakhstan'): ['Borat'], ('film', 'Terminator 2: Judgment Day'): ['Terminator 2', 'Terminator Two'], ('film', 'The Godfather Part II'): ['The Godfather 2', 'Godfather Two'],
+    ('book', 'Nineteen Eighty-Four'): ['1984'], ('book', 'Frankenstein; or, The Modern Prometheus'): ['Frankenstein'], ('book', "Harry Potter and the Philosopher's Stone"): ["Harry Potter and the Sorcerer's Stone"], ('book', 'Sapiens: A Brief History of Humankind'): ['Sapiens'],
+    ('song', "Theme from New York, New York"): ['New York New York'], ('song', '(I Can\'t Get No) Satisfaction'): ['Satisfaction', 'I Cant Get No Satisfaction'], ('song', "Don't You (Forget About Me)"): ['Dont You Forget About Me', 'Dont You'], ('song', 'Single Ladies (Put a Ring on It)'): ['Single Ladies', 'Put a Ring on It'], ('song', 'Take Me Home, Country Roads'): ['Country Roads'],
+    ('series', 'Law & Order: Special Victims Unit'): ['SVU', 'Law and Order SVU'], ('series', 'Star Trek: The Original Series'): ['Star Trek'],
     ('country', 'United States'): ['USA', 'US', 'America', 'United States of America', 'the States', 'U.S.'], ('country', 'United Kingdom'): ['UK', 'Britain', 'Great Britain', 'England'][:3],
     ('country', "People's Republic of China"): ['China'], ('country', 'Netherlands'): ['Holland'], ('country', 'Czech Republic'): ['Czechia'], ('country', 'United Arab Emirates'): ['UAE'], ('country', 'Turkey'): ['Türkiye'],
     ('country', 'Ivory Coast'): ["Cote d'Ivoire"], ('country', 'Republic of Ireland'): ['Ireland'], ('country', 'Myanmar'): ['Burma'], ('country', 'Vatican City'): ['Vatican', 'the Vatican'],
@@ -798,7 +825,7 @@ MORE = {  # other names for things: (kind, label): names
     ('event', 'World War II'): ['World War 2', 'Second World War', 'WW2', 'WWII'], ('event', 'World War I'): ['World War 1', 'First World War', 'WW1', 'Great War'], ('event', 'American Civil War'): ['Civil War', 'US Civil War'], ('event', 'September 11 attacks'): ['9/11', 'nine eleven', 'September 11', '9 11'],
     ('event', 'American Revolutionary War'): ['Revolutionary War', 'War of Independence', 'American Revolution'], ('event', 'attack on Pearl Harbor'): ['Pearl Harbor', 'Pearl Harbor attack', 'bombing of Pearl Harbor'], ('event', 'Normandy landings'): ['D-Day', 'D Day'], ('event', 'Chernobyl disaster'): ['Chernobyl'], ('event', 'Woodstock'): ['Woodstock festival'],
     ('building', 'Statue of Liberty'): ['Lady Liberty'], ('building', 'Golden Gate Bridge'): ['Golden Gate'], ('building', 'Great Pyramid of Giza'): ['Great Pyramid', 'Pyramid of Giza'], ('building', 'Leaning Tower of Pisa'): ['Tower of Pisa', 'Leaning Tower'], ('building', 'Willis Tower'): ['Sears Tower'], ('building', 'Elizabeth Tower'): ['Big Ben'],
-    ('company', 'Apple'): ['Apple Inc', 'Apple Computer'], ('company', 'Amazon'): ['Amazon.com'], ('company', 'Meta Platforms'): ['Meta', 'Facebook company'], ('company', "McDonald's"): ['Mcdonalds', 'Mickey Ds'], ('company', 'The Coca-Cola Company'): ['Coca Cola', 'Coke', 'Coca-Cola'], ('company', 'Nvidia'): ['Nvidia'], ('company', 'Tesla, Inc.'): ['Tesla', 'Tesla Motors'], ('company', 'The Walt Disney Company'): ['Disney', 'Walt Disney Company'], ('company', 'JPMorgan Chase'): ['JP Morgan', 'JPMorgan'],
+    ('company', 'Apple Inc.'): ['Apple', 'Apple Computer'], ('company', 'Amazon'): ['Amazon.com'], ('company', 'Meta Platforms'): ['Meta', 'Facebook company'], ('company', "McDonald's"): ['Mcdonalds', 'Mickey Ds'], ('company', 'The Coca-Cola Company'): ['Coca Cola', 'Coke', 'Coca-Cola'], ('company', 'Nvidia'): ['Nvidia'], ('company', 'Tesla'): ['Tesla Motors', 'Tesla Inc'], ('company', 'The Walt Disney Company'): ['Disney', 'Walt Disney Company'], ('company', 'JPMorgan Chase'): ['JP Morgan', 'JPMorgan'],
 }
 
 
@@ -1044,6 +1071,10 @@ def mend(data):
     print(f'  {len(name)} names came from the label for all languages', flush=True)
 
 
+HOMES = {'John F. Kennedy': 'Brookline, Massachusetts', 'George Washington': 'Westmoreland County, Virginia', 'Franklin Delano Roosevelt': 'Hyde Park, New York', 'Dwight D. Eisenhower': 'Denison, Texas', 'Herbert Hoover': 'West Branch, Iowa',
+         'Harry S. Truman': 'Lamar, Missouri', 'Nikola Tesla': 'Smiljan, Croatia', 'George Harrison': 'Liverpool, United Kingdom', 'Margaret Thatcher': 'Grantham, United Kingdom'}
+
+
 def build_people(d, films, land, state, town, extra, cut):
     k, t = Kind(d), Table()
     everyone = []
@@ -1083,6 +1114,10 @@ def build_people(d, films, land, state, town, extra, cut):
             if re.search(r'hospital|medical|clinic|maternity|infirmary|nursing|\bfarm\b|plantation|\bhouse\b|building|apartment', pl, re.I):
                 pl = town.get(pq, '')
             more = state.get(pq) or ('' if len(land.get(pq, [])) != 1 else land[pq][0])
+            more = {"People's Republic of China": 'China', 'Republic of Ireland': 'Ireland'}.get(more, more)
+            pl = re.sub(r'^(former )?\d+(st|nd|rd|th) arrondissement of ', '', pl)
+            if re.search(r'^\d|National (Historic|Monument)|Historic Site|Birthplace|Memorial|Farmhouse|Cottage$|Estate$', pl):
+                pl, more = HOMES.get(name, more), ''
             it['bp'] = '' if not pl else pl if not more or more in pl or pl == 'Washington, D.C.' else f'{pl}, {more}'
         nat = k.ls(q, 'P27')
         it['c'] = nat[0] if len(nat) == 1 else US if US in nat and re.search(r'\bAmerican\b', desc) else 0
@@ -1106,6 +1141,7 @@ def build_people(d, films, land, state, town, extra, cut):
         occ = sorted(k.ls(q, 'P106', 30), key=lambda o: (squash(o) not in squash(desc), -freq[o]))
         it['occ'] = occ[:3]
         w = [x_ for x_ in k.ls(q, 'P800', 30) if len(x_) < 45]
+        w = sorted(dict.fromkeys(w + films['by'].get(name, [])[:3]), key=lambda x_: -films['fame'].get(x_, 0))
         acts = films['cast'].get(name, [])
         dirs = films['dir'].get(name, [])
         if re.search(r'\b(actor|actress)\b', desc) and len(acts) >= 2:
@@ -1115,6 +1151,12 @@ def build_people(d, films, land, state, town, extra, cut):
         elif not w and len(acts) >= 2:
             w = acts
         it['w'] = w[:3 if fame >= 80 else 2]
+        if re.search(r'politician|president|prime minister|chancellor|dictator|monarch|emperor|empress|\bking\b|\bqueen\b|supreme leader|\bpope\b|statesman|revolutionary', desc, re.I) and not re.search(r'philosoph|writer|author|novelist|poet|playwright|actor|scientist|polymath', desc, re.I) and name not in ('Winston Churchill', 'Karl Marx', 'Che Guevara', 'Marcus Aurelius', 'Adolf Hitler'):
+            it['w'] = 0                            # a book signed by a president is not what he is known for
+        elif re.search(r'singer|rapper|musician|guitarist|songwriter|pianist|record producer', desc) and it['w'] and not k.ls(q, 'P800', 30):
+            it['w'] = 0                            # small film parts of singers
+        if name in KNOWN_FOR:
+            it['w'] = KNOWN_FOR[name]
         rn = [v[0] for v in k.lk(q, 'P1477') if good(v[0]) and re.match(r"^[\w .,'’\"“”()-]+$", v[0])]
         if rn and squash(rn[0]).split(' ')[-1] != squash(name).split(' ')[-1] and len(rn) == 1:
             it['rn'] = rn[0]
@@ -1130,21 +1172,31 @@ def build_people(d, films, land, state, town, extra, cut):
     return t, items
 
 
+# sights whose page leaves out what everyone asks
+SIGHTS = {'Notre-Dame de Paris': dict(y=1345, city='Paris'), 'Flatiron Building': dict(y=1902, city='New York City'), 'London Eye': dict(y=2000, arch=0, city='London'), 'United States Capitol': dict(y=1800, arch=['William Thornton']), 'Petronas Towers': dict(y=1998), 'Buckingham Palace': dict(y=1703, arch=0),
+          'Forbidden City': dict(y=1420), 'Brandenburg Gate': dict(arch=['Carl Gotthard Langhans'], city='Berlin'), 'British Museum': dict(y=1753), 'CN Tower': dict(h=553, y=1976, city='Toronto'), 'Burj Khalifa': dict(arch=['Adrian Smith'], h=828, y=2010, city='Dubai'), 'Pantheon': dict(y=126, arch=0, city='Rome'),
+          "St. Peter's Basilica": dict(y=1626, arch=0), 'Space Needle': dict(h=184, y=1962, city='Seattle', arch=0), 'Colosseum': dict(city='Rome', y=80), 'Chrysler Building': dict(h=319, y=1930, city='New York City', fl=77), 'Elizabeth Tower': dict(city='London', y=1859), 'Big Ben': dict(city='London', y=1859), 'Taj Mahal': dict(city='Agra', y=1653), 'Washington Monument': dict(city='Washington, D.C.', y=1884), 'Empire State Building': dict(arch=['William F. Lamb'], fl=102, h=443, city='New York City'), 'Mount Rushmore': dict(city='Keystone', st='South Dakota', y=1941), 'Statue of Liberty': dict(h=46, y=1886, arch=['Frédéric Auguste Bartholdi']), 'Sagrada Família': dict(y=1882, arch=['Antoni Gaudí'], city='Barcelona'),
+          'Golden Gate Bridge': dict(city='San Francisco', st='California', y=1937), 'Hoover Dam': dict(st=['Nevada', 'Arizona'], y=1936), 'White House': dict(city='Washington, D.C.', y=1800, arch=['James Hoban'])}
+
+
 def build_places(D, statemap):
     t = Table()
     alias = lambda kind, n: MORE.get((kind, n), [])
     # ---- cities first: countries look their biggest up here
     k = Kind(D['city'])
+    today = {D['country']['names'][q][0] for q in Kind(D['country']).qs()} - {'Russian Empire', 'Kingdom of Great Britain', 'Kingdom of Romania', 'Polish–Lithuanian Commonwealth'}
     cities = []
     for q in k.qs():
         n = D['city']['names'][q][0]
         pop, popy = newest(k.nu(q, 'P1082'))
-        c = k.ls(q, 'P17')
+        c = [x for x in k.ls(q, 'P17') if x in today] or k.ls(q, 'P17')
         if not pop or not c:
             continue
         it = k.base(q, aliases_=2, extra=alias('city', n))
         it['al'] = [x for x in it['al'] if x in alias('city', n) or len(x) > 3]
         it.update(pop=int(pop), popy=popy, c=c[0] if len(c) == 1 else 0)
+        if n == 'Canberra' and popy < 2020:
+            it.update(pop=473000, popy=2024, kp=1)
         el = middle(k.si(q, 'P2044'), -60, 5300, 0.2)
         it['el'] = num(el) if el > 0 else 0
         it['la'], it['lo'] = D['city']['at'].get(q, (0, 0))
@@ -1170,8 +1222,9 @@ def build_places(D, statemap):
         if q in ('Q29999', 'Q756617', 'Q172107', 'Q161885', 'Q34266', 'Q203493'):
             continue                              # kingdoms of old, and two that stand twice
         pop, popy = newest(k.nu(q, 'P1082'))
+        byhand = 0
         if n in POP24 and popy < 2024:
-            pop, popy = float(POP24[n]) * 1e6, 2024
+            pop, popy, byhand = float(POP24[n]) * 1e6, 2024, 1
         area = middle(k.si(q, 'P2046'), 1e5, 2e13, 0.35) or LAND.get(n, {}).get('area', 0) * 1e6
         if not pop or not area:
             print('  country without numbers:', n, pop, area)
@@ -1179,7 +1232,7 @@ def build_places(D, statemap):
         it = k.base(q, aliases_=3, extra=alias('country', n) + alias('country', D['country']['names'][q][0]))
         it['n'] = n
         cap_ = k.ls(q, 'P36')
-        it.update(pop=int(pop), popy=popy, area=sig(area / 1e6, 5), cap=cap_[0] if len(cap_) == 1 else cap_)
+        it.update(pop=int(pop), popy=popy, kp=byhand, area=sig(area / 1e6, 5), cap=cap_[0] if len(cap_) == 1 else cap_)
         it['cur'] = [x[:1].lower() + x[1:] if x in ('Euro',) else x for x in k.ls(q, 'P38', 3)]
         it['lang'] = [x for x in k.ls(q, 'P37', 14) if 'Sign Language' not in x]
         cont = CONTINENTS.get(n) or [{'Insular Oceania': 'Oceania', 'Australian continent': 'Oceania', 'Australia': 'Oceania', 'Americas': 'North America', 'Eurasia': 'Asia', 'Central America': 'North America'}.get(x, x) for x in k.ls(q, 'P30')]
@@ -1199,15 +1252,23 @@ def build_places(D, statemap):
         it['nb'] = [tidy_(x) for x in k.ls(q, 'P47', 30)]
         gdp, gdpy = newest([v for v in k.nu(q, 'P2131') if v[1] == 'Q4917'])
         it['gdp'], it['gdpy'] = sig(gdp / 1e9, 4), gdpy
+        if n in GDP24 and not (gdp and gdpy >= 2023):
+            it['gdp'], it['gdpy'], it['kg'] = GDP24[n], 2024, 1
         dr = {v[0] for v in k.lk(q, 'P1622')}
-        it['dr'] = 1 if dr == {'Q13196750'} else 2 if dr == {'Q14565199'} else 0
+        it['dr'] = 1 if dr and dr <= {'Q13196750', 'Q11920728'} else 2 if dr == {'Q14565199'} else 0
         it['la'], it['lo'] = D['country']['at'].get(q, (0, 0))
         it.update(LAND.get(n, {}))
         lands.append(it)
     have = {c['n'] for c in lands}
     full = {D['country']['names'][q][0]: tidy_(D['country']['names'][q][0]) for q in k.qs()}
+    land_ = {frozenset((a.strip(), b.strip())) for part in re.split(r'[;\n]', BORDERS) for a, bs in [part.split(':')] for b in bs.split(',')}
+    print('  borders with an unknown name:', sorted({x for p_ in land_ for x in p_} - have))
     for c in lands:
-        c['nb'] = [x for x in c['nb'] if x in have and x != c['n']]
+        mine = sorted(x for p_ in land_ if c['n'] in p_ for x in p_ if x != c['n'] and x in have)
+        more = [x for x in mine if x not in c['nb']]
+        if more:
+            print('  border not on the page:', c['n'], more)
+        c['nb'] = [x for x in c['nb'] if x in mine] + more
     for c in cities:
         c['c'] = full.get(c['c'], c['c'])
     for c in lands:                              # the biggest city: by hand, or plainly the biggest of the table
@@ -1240,7 +1301,8 @@ def build_places(D, statemap):
         it['hp'] = next(iter(k.ls(q, 'P610')), 0)
         it['nb'] = [x for x in k.ls(q, 'P47', 30) if x in by and x != n]
         it['la'], it['lo'] = D['state']['at'].get(q, (0, 0))
-        it['gov'] = GOVERNORS.get(n, 0)           # by hand, as of 2026; the other states chose anew in November 2026
+        gov = {g['l'] for g in k.now(q, 'P6')}    # only the states that did not vote in November 2026, and only where the page and our own list agree
+        it['gov'] = GOVERNORS[n] if GOVERNORS.get(n) in gov else 0
         it['nb'] = [x for x in it['nb'] if (n, x) not in APART and (x, n) not in APART]
         states.append(it)
     parts = [  # the four parts of the United Kingdom count as countries in every pub, not in a ranking
@@ -1249,12 +1311,12 @@ def build_places(D, statemap):
         dict(q=25, n='Wales', s=140, pop=3160000, popy=2023, area=20780, cap='Cardiff', cur=['pound sterling'], lang=['Welsh', 'English'], cont=['Europe'], nb=['England'], part=1),
         dict(q=26, n='Northern Ireland', s=130, pop=1920000, popy=2023, area=14130, cap='Belfast', cur=['pound sterling'], cont=['Europe'], nb=['Ireland'], part=1),
     ]
-    t.add('country', ['q', 'n', 's', 'al', 'cap', 'pop', 'popy', 'area', 'cont@', 'c@', 'cur@', 'lang@', 'ho', 'hor', 'hg', 'hgr', 'life', 'lifey', 'call', 'hp', 'nb@', 'big', 'gdp', 'gdpy', 'dr', 'la', 'lo', 'part'], lands + parts)
+    t.add('country', ['q', 'n', 's', 'al', 'cap', 'pop', 'popy', 'kp', 'area', 'cont@', 'c@', 'cur@', 'lang@', 'ho', 'hor', 'hg', 'hgr', 'life', 'lifey', 'call', 'hp', 'nb@', 'big', 'gdp', 'gdpy', 'kg', 'dr', 'la', 'lo', 'part'], lands + parts)
     t.add('state', ['q', 'n', 's', 'al', 'cap', 'pop', 'popy', 'area', 'ord', 'join', 'nick', 'big', 'hp', 'nb@', 'gov', 'la', 'lo'], states)
-    t.add('city', ['q', 'n', 's', 'al', 'c@', 'st@', 'pop', 'popy', 'el', 'la', 'lo', 'may'], cities)
+    t.add('city', ['q', 'n', 's', 'al', 'c@', 'st@', 'pop', 'popy', 'kp', 'el', 'la', 'lo', 'may'], cities)
 
     def where(k_, q, it, state_=True):
-        c = [full.get(x, x) for x in k_.ls(q, 'P17', 12)]
+        c = [short.get(full.get(x, x), full.get(x, x)) for x in k_.ls(q, 'P17', 12)]
         it['c'] = c[0] if len(c) == 1 else c
         st = sorted(set(statemap.get(q, []))) if state_ else []
         it['st'] = st[0] if len(st) == 1 and c == [US] else 0
@@ -1301,7 +1363,7 @@ def build_places(D, statemap):
 
     def sea(k_, q, it):
         it['area'] = sig(middle(k_.si(q, 'P2046'), 1e8, 2e14, 0.15) / 1e6, 4)
-        it['dep'] = num(middle(k_.si(q, 'P4511'), 1, 11100, 0.08))
+        it['dep'] = num(max([v[0] for v in k_.si(q, 'P4511')] or [0]) if it['n'].endswith(' Ocean') else middle(k_.si(q, 'P4511'), 1, 11100, 0.08))
         return it if it['area'] or it['dep'] else None
 
     def fall(k_, q, it):
@@ -1331,10 +1393,16 @@ def build_places(D, statemap):
         fl = [v[0] for v in k_.nu(q, 'P1101')]
         it['fl'] = int(fl[0]) if len(fl) == 1 and 3 < fl[0] < 200 else 0
         where(k_, q, it)
-        loc = k_.ls(q, 'P131')
+        loc = [re.sub(r'^\d+(st|nd|rd|th) arrondissement of ', '', x) for x in k_.ls(q, 'P131')]
+        loc = [{'Roma Capitale': 'Rome', 'City of Westminster': 'London', 'City of London': 'London'}.get(x, x) for x in loc]
+        loc = ['New York City' if x in ('Manhattan', 'Brooklyn', 'Queens', 'The Bronx', 'Staten Island') else x for x in loc]
         if len(loc) == 1 and loc[0] not in (it['c'], it.get('st')) and not re.search(r'County|arrondissement|Province|Region|district|District|Governorate|Municipality', loc[0]):
             it['city'] = loc[0]
         it['d'] = D['building']['names'][q][1][:80]
+        if it['n'] in ('barn', 'Aktobe', 'Bastille', 'David', 'Golan Heights', 'Lake Baikal', 'Mount Damavand', 'Tibetan Plateau', 'Deccan Plateau', 'Wrangel Island', 'Venus de Milo', 'Kremlin', 'Al-Masjid Al-Haram', 'Samarra'):
+            return None
+        if it['n'] in SIGHTS:
+            it.update(SIGHTS[it['n']], k=1)
         return it
 
     base = ['q', 'n', 's', 'al']
@@ -1346,7 +1414,7 @@ def build_places(D, statemap):
     simple('sea', [], sea, base + ['area', 'dep'])
     simple('continent', [], continent, base + ['area', 'pop', 'popy'])
     simple('waterfall', ['h'], fall, base + ['h', 'c@', 'st@'])
-    simple('building', [], building, base + ['d', 'h', 'y', 'city@', 'c@', 'st@', 'arch@', 'len', 'fl', 'seats'], 780)
+    simple('building', [], building, base + ['d', 'h', 'y', 'city@', 'c@', 'st@', 'arch@', 'len', 'fl', 'seats', 'k'], 780)
     t.lists['countries'] = COUNTRY_COUNT
     return t
 
@@ -1366,8 +1434,8 @@ def fetch_cast(data):
     return part, pride
 
 
-def leads(q_, vals, people, cast, most=5, strict=False, by=()):
-    """The best known players; people who only passed by are left out."""
+def leads(q_, title, vals, people, cast, died, year_, most=5, strict=False, by=()):
+    """The best known players, the best known first; people who only passed by are left out."""
     part, pride = cast[0].get(q_, set()), cast[1].get(q_, set())
     named = sum(1 for v in vals if v[0] in part) >= 3
     got = []
@@ -1375,32 +1443,85 @@ def leads(q_, vals, people, cast, most=5, strict=False, by=()):
         d = people.get(q)
         if not good(l) or (d and not PLAYS.search(d[1])) or (l in by and not (d and re.search(r'actor|actress|comedian|comic', d[1]))):
             continue
-        if strict and q not in pride and not (named and q in part):
-            continue
-        got.append((n * (1.3 if q in part else 1) * (2 if q in pride else 1), l))
+        if died.get(q, 9999) < year_ - 2 or (strict and q not in pride):
+            continue                               # old footage is no part; in a series only those who count it among their best work
+        got.append((min(n, 110) * (1.3 if q in part else 0.6 if named else 1) * (2 if q in pride else 1), n, l))
+    got = sorted(got, reverse=True)[:most]
+    out = list(dict.fromkeys(l for _, n, l in sorted(got, key=lambda g: (-(g[0] >= 0.6 * got[0][0]), -g[1]))))
+    want, known = LEADS.get(title, ''), {l for _, l, _ in vals}
+    want = [l for l in want.split('/') if l in known]
+    if len(want) >= 2:                             # the order is ours, the names are from the page
+        return (want + ([] if strict else [l for l in out if l not in want]))[:most]
+    return [] if strict and len(out) < 3 else out
+
+
+def hand_songs():
     out = []
-    for _, l in sorted(got, reverse=True):
-        if l not in out:
-            out.append(l)
-    return out[:most]
+    for l in '''Africa|Toto|1982;Piano Man|Billy Joel|1973;Sunflower|Post Malone/Swae Lee|2018;Flowers|Miley Cyrus|2023;Juicy|The Notorious B.I.G.|1994;Highway to Hell|AC/DC|1979;Bad Moon Rising|Creedence Clearwater Revival|1969;Like a Virgin|Madonna|1984
+Maggie May|Rod Stewart|1971;Ace of Spades|Motörhead|1980;Jump|Van Halen|1983;Paranoid|Black Sabbath|1970;Starboy|The Weeknd|2016;Yeah!|Usher|2004;Heroes|David Bowie|1977;Circles|Post Malone|2019;Congratulations|Post Malone|2016;The Final Countdown|Europe|1986'''.replace('\n', ';').split(';'):
+        n, by, y = l.split('|')
+        out.append(dict(n=n, by=by.split('/') if by != 'AC/DC' else [by], y=int(y), s=190, k=1))
+    return out
+
+
+HAND = {'song': hand_songs(), 'painting': [dict(n='Sistine Chapel ceiling', al=['Sistine Chapel', 'ceiling of the Sistine Chapel'], by=['Michelangelo'], y=1512, s=90, k=1)]}
+# songs best known from someone else than the first to record them
+FAMOUS = {'Hound Dog': 'Elvis Presley', 'Respect': 'Aretha Franklin', 'Twist and Shout': 'The Beatles', 'Tainted Love': 'Soft Cell', 'Fly Me to the Moon': 'Frank Sinatra', 'Suspicious Minds': 'Elvis Presley', 'I Will Always Love You': 'Whitney Houston',
+          'Girls Just Want to Have Fun': 'Cyndi Lauper', 'Unchained Melody': 'The Righteous Brothers', 'Theme from New York, New York': 'Frank Sinatra', 'La Bamba': 'Ritchie Valens', 'Rudolph the Red-Nosed Reindeer': 'Gene Autry'}
+DROP = {('film', 'The Lord of the Rings'), ('song', 'Kiss')}          # never what is meant
+# who leads the best known films: names taken from the page, in this order
+LEADS = dict(l.split('=') for l in '''Interstellar=Matthew McConaughey/Anne Hathaway/Jessica Chastain;Oppenheimer=Cillian Murphy/Emily Blunt/Robert Downey Jr.;Barbie=Margot Robbie/Ryan Gosling;The Avengers=Robert Downey Jr./Chris Evans/Scarlett Johansson;Avengers: Endgame=Robert Downey Jr./Chris Evans/Scarlett Johansson
+Avengers: Infinity War=Robert Downey Jr./Chris Hemsworth/Josh Brolin;Wedding Crashers=Owen Wilson/Vince Vaughn/Rachel McAdams;Goodfellas=Robert De Niro/Ray Liotta/Joe Pesci;Black Panther=Chadwick Boseman/Michael B. Jordan/Lupita Nyong'o;Thor=Chris Hemsworth/Natalie Portman/Tom Hiddleston;Dune=Timothée Chalamet/Zendaya/Rebecca Ferguson
+12 Years a Slave=Chiwetel Ejiofor/Michael Fassbender/Lupita Nyong'o;The Prestige=Hugh Jackman/Christian Bale/Scarlett Johansson;Batman Begins=Christian Bale/Michael Caine/Liam Neeson;The Dark Knight=Christian Bale/Heath Ledger/Aaron Eckhart;The Dark Knight Rises=Christian Bale/Tom Hardy/Anne Hathaway
+Talladega Nights: The Ballad of Ricky Bobby=Will Ferrell/John C. Reilly;National Lampoon's Christmas Vacation=Chevy Chase/Beverly D'Angelo;Memento=Guy Pearce/Carrie-Anne Moss;The Big Short=Christian Bale/Steve Carell/Ryan Gosling/Brad Pitt;Prisoners=Hugh Jackman/Jake Gyllenhaal;Gone Baby Gone=Casey Affleck/Michelle Monaghan/Morgan Freeman
+Apocalypse Now=Martin Sheen/Marlon Brando/Robert Duvall;Creed=Michael B. Jordan/Sylvester Stallone/Tessa Thompson;Inglourious Basterds=Brad Pitt/Christoph Waltz/Mélanie Laurent;Django Unchained=Jamie Foxx/Christoph Waltz/Leonardo DiCaprio;Reservoir Dogs=Harvey Keitel/Tim Roth/Steve Buscemi;Star Wars: Episode VII – The Force Awakens=Daisy Ridley/John Boyega/Harrison Ford
+The Lord of the Rings: The Fellowship of the Ring=Elijah Wood/Ian McKellen/Viggo Mortensen;The Lord of the Rings: The Two Towers=Elijah Wood/Ian McKellen/Viggo Mortensen;The Lord of the Rings: The Return of the King=Elijah Wood/Ian McKellen/Viggo Mortensen;The Hobbit: An Unexpected Journey=Martin Freeman/Ian McKellen/Richard Armitage
+Man of Steel=Henry Cavill/Amy Adams/Michael Shannon;Spider-Man: Homecoming=Tom Holland/Michael Keaton/Robert Downey Jr.;Wall Street=Michael Douglas/Charlie Sheen/Daryl Hannah;Tombstone=Kurt Russell/Val Kilmer/Sam Elliott;Anchorman: The Legend of Ron Burgundy=Will Ferrell/Christina Applegate/Paul Rudd;Iron Man=Robert Downey Jr./Gwyneth Paltrow/Jeff Bridges
+Iron Man 2=Robert Downey Jr./Gwyneth Paltrow/Don Cheadle;Iron Man 3=Robert Downey Jr./Gwyneth Paltrow/Don Cheadle;Star Wars: Episode IV – A New Hope=Mark Hamill/Harrison Ford/Carrie Fisher;Star Wars: Episode V – The Empire Strikes Back=Mark Hamill/Harrison Ford/Carrie Fisher;Star Wars: Episode VI – Return of the Jedi=Mark Hamill/Harrison Ford/Carrie Fisher
+Star Wars: Episode I – The Phantom Menace=Liam Neeson/Ewan McGregor/Natalie Portman;Star Wars: Episode II – Attack of the Clones=Hayden Christensen/Ewan McGregor/Natalie Portman;Star Wars: Episode III – Revenge of the Sith=Hayden Christensen/Ewan McGregor/Natalie Portman;Doctor Strange=Benedict Cumberbatch/Chiwetel Ejiofor/Rachel McAdams
+Guardians of the Galaxy=Chris Pratt/Zoe Saldaña/Dave Bautista;300=Gerard Butler/Lena Headey;Home Alone=Macaulay Culkin/Joe Pesci/Daniel Stern;Catch Me If You Can=Leonardo DiCaprio/Tom Hanks/Christopher Walken;Pulp Fiction=John Travolta/Samuel L. Jackson/Uma Thurman/Bruce Willis;Avatar=Sam Worthington/Zoe Saldaña/Sigourney Weaver
+Avatar: The Way of Water=Sam Worthington/Zoe Saldaña/Sigourney Weaver;The Odyssey=Matt Damon/Tom Holland/Anne Hathaway;The Godfather Part II=Al Pacino/Robert De Niro/Robert Duvall;Forrest Gump=Tom Hanks/Robin Wright/Gary Sinise;Seven=Brad Pitt/Morgan Freeman/Gwyneth Paltrow;Inception=Leonardo DiCaprio/Joseph Gordon-Levitt/Elliot Page/Tom Hardy
+The Matrix=Keanu Reeves/Laurence Fishburne/Carrie-Anne Moss;Gladiator=Russell Crowe/Joaquin Phoenix/Connie Nielsen;Fight Club=Brad Pitt/Edward Norton/Helena Bonham Carter;The Departed=Leonardo DiCaprio/Matt Damon/Jack Nicholson;The Shawshank Redemption=Tim Robbins/Morgan Freeman;Margin Call=Kevin Spacey/Jeremy Irons/Zachary Quinto;The Sopranos=James Gandolfini/Lorraine Bracco/Edie Falco/Michael Imperioli
+Friends=Jennifer Aniston/Courteney Cox/Lisa Kudrow/Matt LeBlanc/Matthew Perry/David Schwimmer;The Office=Steve Carell/Rainn Wilson/John Krasinski/Jenna Fischer;Seinfeld=Jerry Seinfeld/Julia Louis-Dreyfus/Jason Alexander/Michael Richards;Breaking Bad=Bryan Cranston/Aaron Paul/Anna Gunn/Dean Norris;Better Call Saul=Bob Odenkirk/Jonathan Banks/Rhea Seehorn
+Suits=Gabriel Macht/Patrick J. Adams/Meghan Markle;Mad Men=Jon Hamm/Elisabeth Moss/January Jones/Christina Hendricks;How I Met Your Mother=Josh Radnor/Jason Segel/Cobie Smulders/Neil Patrick Harris/Alyson Hannigan;Succession=Brian Cox/Jeremy Strong/Sarah Snook/Kieran Culkin;Yellowstone=Kevin Costner/Luke Grimes/Kelly Reilly/Cole Hauser
+Game of Thrones=Peter Dinklage/Emilia Clarke/Kit Harington/Lena Headey;Stranger Things=Winona Ryder/David Harbour/Millie Bobby Brown/Finn Wolfhard;Peaky Blinders=Cillian Murphy/Paul Anderson/Helen McCrory;The Wire=Dominic West/Idris Elba/Michael K. Williams;Billions=Paul Giamatti/Damian Lewis/Maggie Siff;Two and a Half Men=Charlie Sheen/Jon Cryer/Angus T. Jones
+The Big Bang Theory=Johnny Galecki/Jim Parsons/Kaley Cuoco/Simon Helberg;Modern Family=Ed O'Neill/Sofía Vergara/Julie Bowen/Ty Burrell;Grey's Anatomy=Ellen Pompeo/Sandra Oh/Patrick Dempsey;The Crown=Claire Foy/Olivia Colman/Imelda Staunton;Squid Game=Lee Jung-jae/Park Hae-soo/Wi Ha-joon;House M.D.=Hugh Laurie/Lisa Edelstein/Omar Epps;Lost=Matthew Fox/Evangeline Lilly/Josh Holloway
+Entourage=Adrian Grenier/Kevin Connolly/Kevin Dillon/Jerry Ferrara/Jeremy Piven;Cheers=Ted Danson/Shelley Long/Kirstie Alley;Full House=John Stamos/Bob Saget/Dave Coulier;Dexter=Michael C. Hall/Jennifer Carpenter;Homeland=Claire Danes/Damian Lewis/Mandy Patinkin;Curb Your Enthusiasm=Larry David/Jeff Garlin/Cheryl Hines;The Fresh Prince of Bel-Air=Will Smith/James Avery/Alfonso Ribeiro'''.replace('\n', ';').split(';'))
+
+# best picture by the year of the ceremony (the dates at Wikidata mix the year of the film and of the evening)
+BEST = ('1929 Wings;1932 Grand Hotel;1934 Cavalcade;1935 It Happened One Night;1936 Mutiny on the Bounty;1937 The Great Ziegfeld;1938 The Life of Emile Zola;1939 You Can\'t Take It with You;1940 Gone with the Wind;1941 Rebecca;'
+        '1942 How Green Was My Valley;1943 Mrs. Miniver;1944 Casablanca;1945 Going My Way;1946 The Lost Weekend;1947 The Best Years of Our Lives;1948 Gentleman\'s Agreement;1949 Hamlet;1950 All the King\'s Men;1951 All About Eve;'
+        '1952 An American in Paris;1953 The Greatest Show on Earth;1954 From Here to Eternity;1955 On the Waterfront;1956 Marty;1957 Around the World in 80 Days;1958 The Bridge on the River Kwai;1959 Gigi;1960 Ben-Hur;1961 The Apartment;'
+        '1962 West Side Story;1963 Lawrence of Arabia;1964 Tom Jones;1965 My Fair Lady;1966 The Sound of Music;1967 A Man for All Seasons;1968 In the Heat of the Night;1969 Oliver!;1970 Midnight Cowboy;1971 Patton;1972 The French Connection;'
+        '1973 The Godfather;1974 The Sting;1975 The Godfather Part II;1976 One Flew Over the Cuckoo\'s Nest;1977 Rocky;1978 Annie Hall;1979 The Deer Hunter;1980 Kramer vs. Kramer;1981 Ordinary People;1982 Chariots of Fire;1983 Gandhi;'
+        '1984 Terms of Endearment;1985 Amadeus;1986 Out of Africa;1987 Platoon;1988 The Last Emperor;1989 Rain Man;1990 Driving Miss Daisy;1991 Dances with Wolves;1992 The Silence of the Lambs;1993 Unforgiven;1994 Schindler\'s List;'
+        '1995 Forrest Gump;1996 Braveheart;1997 The English Patient;1998 Titanic;1999 Shakespeare in Love;2000 American Beauty;2001 Gladiator;2002 A Beautiful Mind;2003 Chicago;2004 The Lord of the Rings: The Return of the King;'
+        '2005 Million Dollar Baby;2006 Crash;2007 The Departed;2008 No Country for Old Men;2009 Slumdog Millionaire;2010 The Hurt Locker;2011 The King\'s Speech;2012 The Artist;2013 Argo;2014 12 Years a Slave;2015 Birdman;2016 Spotlight;'
+        '2017 Moonlight;2018 The Shape of Water;2019 Green Book;2020 Parasite;2021 Nomadland;2022 CODA;2023 Everything Everywhere All at Once;2024 Oppenheimer;2025 Anora;2026 One Battle After Another')
 
 
 def build_works(D, extra, cast):
     t = Table()
     people = D['people']['names']
+    gone_ = Kind(D['people'])
+    died = {q: max(x[0] for x in gone_.dt(q, 'P570')) for q in D['people']['ids'] if gone_.dt(q, 'P570')}
     roles = defaultdict(dict)
     for r in extra['roles']:
         if good(r['r']) and len(r['r']) < 32:
             roles[r['f']].setdefault(r['v'], r['r'])
     cast_of, dir_of = defaultdict(list), defaultdict(list)
+    t.by = []
     k = Kind(D['film'])
     films = []
     for q in k.qs():
-        it = k.base(q, aliases_=2)
+        if ('film', D['film']['names'][q][0]) in DROP:
+            continue
+        it = k.base(q, aliases_=2, extra=MORE.get(('film', D['film']['names'][q][0]), []))
+        it['n'] = it['n'].replace(' – ', ', ')
         y = first_day(k.dt(q, 'P577'))
         it['y'] = y[0] if y else 0
         it['dir'] = k.ls(q, 'P57', 3)
-        it['cast'] = leads(q, k.lk(q, 'P161'), people, cast, by=it['dir'])
+        it['cast'] = leads(q, D['film']['names'][q][0], k.lk(q, 'P161'), people, cast, died, it['y'] or 0, by=it['dir'])
         box = [v[0] for v in k.nu(q, 'P2142') if v[1] == 'Q4917' and 1e5 < v[0] < 4e9]
         it['box'] = num(max(box) / 1e6, 1) if box else 0
         mins = [v for v in k.nu(q, 'P2047') if v[1] == 'Q7727']
@@ -1420,8 +1541,23 @@ def build_works(D, extra, cast):
 
     def simple(kind, make, fields, cut, aliases_=2):
         k_ = Kind(D[kind])
-        items = [x for x in (make(k_, q, k_.base(q, aliases_=aliases_)) for q in k_.qs()) if x]
+        items = [x for x in (make(k_, q, k_.base(q, aliases_=aliases_, extra=MORE.get((kind, D[kind]['names'][q][0]), []))) for q in k_.qs()) if x]
         items.sort(key=lambda i: -i['s'])
+        first = {}
+        for it in items:                           # a book and the series named after it, by the same hand, are one answer
+            key = (squash(it['n']), str(it.get('by')) if kind != 'game' else '')
+            if key in first and it.get('by' if kind != 'game' else 'n'):
+                if kind == 'game':                 # the game and the series of games: the first one is meant
+                    a, b = first[key], it
+                    if a.get('y') and b.get('y') and b['y'] < a['y']:
+                        a['y'] = b['y']
+                it['gone'] = 1
+                continue
+            first[key] = it
+        items = [x for x in items if not x.get('gone')] + HAND.get(kind, [])
+        items.sort(key=lambda i: -i['s'])
+        if kind in ('book', 'painting'):
+            t.by += [(kind, w_, x['n']) for x in items[:cut] for w_ in x['by'] or []]
         t.add(kind, fields, items[:cut])
 
     def series(k_, q, it):
@@ -1432,7 +1568,7 @@ def build_works(D, extra, cast):
         ep = [v[0] for v in k_.nu(q, 'P1113')]
         it['sea'], it['ep'] = int(max(sea)) if sea else 0, int(max(ep)) if ep else 0
         it['by'], it['net'] = k_.ls(q, 'P170', 4), k_.ls(q, 'P449', 2)
-        it['cast'] = leads(q, k_.lk(q, 'P161'), people, cast, strict=True)
+        it['cast'] = leads(q, D['series']['names'][q][0], k_.lk(q, 'P161'), people, cast, died, b[0] if b else 0, strict=True)
         if z and b and it['sea'] > 2 and z[0] - b[0] < it['sea'] * 0.45:
             it['z'] = 0                            # an end that does not fit the seasons
         return it if b else None
@@ -1448,7 +1584,8 @@ def build_works(D, extra, cast):
         it['wr'] = list(dict.fromkeys(k_.ls(q, 'P676', 4) + k_.ls(q, 'P86', 4)))[:5]
         y = first_day(k_.dt(q, 'P577')) or first_day(k_.dt(q, 'P571'))
         it['y'] = y[0] if y else 0
-        return it if it['by'] or it['wr'] else None
+        it['fam'] = FAMOUS.get(D['song']['names'][q][0], 0)
+        return it if (it['by'] or it['wr']) and ('song', it['n']) not in DROP else None
 
     def album(k_, q, it):
         it['by'] = k_.ls(q, 'P175', 3)
@@ -1463,7 +1600,9 @@ def build_works(D, extra, cast):
         it['y'] = min(ys) if ys and max(ys) - min(ys) < 12 else 0
         at = k_.ls(q, 'P276') + k_.ls(q, 'P195')
         house = [x for x in at if re.search(r'mus[eé]|galler|louvre|uffizi|prado|hermitage|institut|collection|church|chapel|basilica|cathedral|palace|vatican|library|plaza|square|park|piazza|mauritshuis|kunst|orangerie|tate|smithsonian|barberini|galerie|pinakothek|belvedere|convent|accademia', x, re.I)]
-        it['at'] = (house or at or [0])[0]
+        it['at'] = 'Louvre' if any('Louvre' in x for x in at) else (house or at or [0])[0]
+        if it['n'] == 'David':
+            it['at'] = 0                           # the page names the copy on the square
         if re.search(r'sculpt|statue', d, re.I):
             it['d'] = 'sculpture'
         return it if it['by'] and not re.match(r'Q?\d', it['by'][0]) else None
@@ -1476,17 +1615,139 @@ def build_works(D, extra, cast):
 
     simple('series', series, ['q', 'n', 's', 'b', 'z', 'sea', 'ep', 'by@', 'net@', 'cast@', 'al'], 700)
     simple('book', book, ['q', 'n', 's', 'by@', 'y', 'al'], 1400)
-    simple('song', song, ['q', 'n', 's', 'by@', 'y', 'wr@', 'al'], 800)
+    simple('song', song, ['q', 'n', 's', 'by@', 'y', 'wr@', 'al', 'fam', 'k'], 800)
     simple('album', album, ['q', 'n', 's', 'by@', 'y', 'al'], 400)
-    simple('painting', painting, ['q', 'n', 's', 'by@', 'y', 'at@', 'al', 'd'], 450)
+    simple('painting', painting, ['q', 'n', 's', 'by@', 'y', 'at@', 'al', 'd', 'k'], 450)
     simple('game', game, ['q', 'n', 's', 'dev@', 'pub@', 'y', 'al'], 350)
-    best = defaultdict(set)
-    for r in extra['bestpicture']:
-        if r.get('w'):
-            best[int(r['w'][:4])].add(r['l'])
-    t.lists['bestpicture'] = [[y, next(iter(n))] for y, n in sorted(best.items()) if len(n) == 1]
-    return t, {'cast': cast_of, 'dir': dir_of}
+    t.lists['bestpicture'] = [[int(x[:4]), x[5:]] for x in BEST.split(';')]
+    by_of, fame = defaultdict(list), {}
+    for kind in ('film', 'series', 'book', 'song', 'album', 'painting', 'game'):
+        tab = t.kinds[kind]
+        n_, s_ = tab['f'].index('n'), tab['f'].index('s')
+        for row in tab['r']:
+            fame[row[n_]] = max(fame.get(row[n_], 0), row[s_])
+    for kind, who, title in t.by:
+        by_of[who].append(title)
+    return t, {'cast': cast_of, 'dir': dir_of, 'by': by_of, 'fame': fame}
 
+
+# companies whose page is kept up to date; elsewhere the chief executive is often years old
+BOSSES = {'Apple Inc.', 'Microsoft', 'Google', 'Alphabet Inc.', 'Amazon', 'Meta Platforms', 'Tesla', 'Nvidia', 'SpaceX', 'OpenAI', 'Anthropic', 'The Walt Disney Company', "McDonald's", 'Starbucks', 'Nike', 'Walmart', 'Ford Motor Company', 'General Motors', 'Boeing', 'IBM', 'AMD',
+          'JPMorgan Chase', 'Goldman Sachs', 'Morgan Stanley', 'Wells Fargo', 'Citigroup', 'Bank of America', 'BlackRock', 'Berkshire Hathaway', 'Costco', 'PepsiCo', 'Uber', 'Airbnb', 'Spotify', 'Palantir Technologies', 'Coinbase', 'Reddit', 'Toyota', 'United Airlines', 'eBay', 'Nintendo'}
+# what the most asked about people are known for, where the page lists oddities
+KNOWN_FOR = {n: w.split('/') for n, w in (x.split('=', 1) for x in '''Albert Einstein=the theory of relativity/E = mc²/the photoelectric effect
+Isaac Newton=the laws of motion/the law of gravity/calculus
+Galileo Galilei=improving the telescope/finding four moons of Jupiter/defending that the Earth goes around the Sun
+Marie Curie=her work on radioactivity/finding polonium and radium/two Nobel Prizes
+Charles Darwin=the theory of evolution by natural selection/On the Origin of Species
+Nikola Tesla=alternating current/the induction motor/the Tesla coil
+Thomas Edison=the light bulb/the phonograph
+Alexander Graham Bell=the telephone
+Steve Jobs=Apple/the Macintosh/the iPhone
+Bill Gates=Microsoft/Windows/his foundation
+Elon Musk=Tesla/SpaceX
+Jeff Bezos=Amazon/Blue Origin
+Mark Zuckerberg=Facebook
+Christopher Columbus=his four voyages to the Americas, the first in 1492
+Nicolaus Copernicus=showing that the Earth goes around the Sun
+Pythagoras=the Pythagorean theorem
+Johannes Kepler=the laws of planetary motion
+Louis Pasteur=pasteurization/the rabies vaccine
+Niels Bohr=the Bohr model of the atom
+Blaise Pascal=Pascal's law/an early calculator
+Enrico Fermi=the first nuclear reactor
+Stephen Hawking=his work on black holes/A Brief History of Time
+Leonhard Euler=Euler's identity/graph theory
+Democritus=the idea of atoms
+Martin Luther King Jr.=the civil rights movement/his I Have a Dream speech
+Abraham Lincoln=leading the Union in the Civil War/ending slavery/the Gettysburg Address
+George Washington=leading the army in the Revolutionary War/being the first president
+Nelson Mandela=ending apartheid in South Africa
+Mahatma Gandhi=leading India to independence without violence
+Neil Armstrong=being the first person on the Moon
+Yuri Gagarin=being the first person in space
+Amelia Earhart=being the first woman to fly alone across the Atlantic
+Rosa Parks=refusing to give up her bus seat in Montgomery in 1955
+Anne Frank=her diary
+Helen Keller=The Story of My Life
+Muhammad Ali=three heavyweight titles/his fights with Joe Frazier and George Foreman
+Michael Jordan=six NBA titles with the Chicago Bulls
+Babe Ruth=714 home runs/seven World Series titles
+Tom Brady=seven Super Bowl titles
+Michael Phelps=23 Olympic gold medals
+Usain Bolt=the world records in the 100 and 200 meters/eight Olympic gold medals
+Michael Jackson=Thriller/Billie Jean/Beat It
+Taylor Swift=1989/Fearless/The Eras Tour
+Beyoncé=Crazy in Love/Single Ladies/Lemonade
+Rihanna=Umbrella/Diamonds/We Found Love
+Lady Gaga=Poker Face/Bad Romance/A Star Is Born
+Madonna=Like a Virgin/Like a Prayer/Vogue
+Elvis Presley=Hound Dog/Jailhouse Rock/Heartbreak Hotel
+Frank Sinatra=My Way/New York, New York/Fly Me to the Moon
+Louis Armstrong=What a Wonderful World/Hello, Dolly!
+Freddie Mercury=singing for Queen/Bohemian Rhapsody/We Are the Champions
+John Lennon=the Beatles/Imagine
+Paul McCartney=the Beatles/Wings
+Bob Dylan=Blowin' in the Wind/Like a Rolling Stone/The Times They Are a-Changin'
+Eminem=Lose Yourself/The Real Slim Shady/Without Me
+Snoop Dogg=Drop It Like It's Hot/Gin and Juice/Doggystyle
+Jay-Z=Empire State of Mind/99 Problems/The Blueprint
+Kanye West=Stronger/Gold Digger/Heartless
+Drake=Hotline Bling/God's Plan/One Dance
+Adele=Hello/Rolling in the Deep/Someone Like You
+Ed Sheeran=Shape of You/Perfect/Thinking Out Loud
+Shakira=Hips Don't Lie/Whenever, Wherever/Waka Waka
+Britney Spears=...Baby One More Time/Toxic/Oops!... I Did It Again
+Whitney Houston=I Will Always Love You/The Bodyguard
+Mariah Carey=All I Want for Christmas Is You/Hero/We Belong Together
+Justin Bieber=Baby/Sorry/Love Yourself
+Ariana Grande=Thank U, Next/7 Rings/Wicked
+Bruno Mars=Uptown Funk/Just the Way You Are/24K Magic
+Bob Marley=No Woman, No Cry/One Love/Three Little Birds
+Prince=Purple Rain/When Doves Cry/Kiss
+Dolly Parton=Jolene/I Will Always Love You/9 to 5
+Johnny Cash=Ring of Fire/I Walk the Line/Folsom Prison Blues
+Elton John=Your Song/Rocket Man/Tiny Dancer
+Billy Joel=Piano Man/Uptown Girl/We Didn't Start the Fire
+Bruce Springsteen=Born to Run/Born in the U.S.A./Dancing in the Dark
+Jon Bon Jovi=Livin' on a Prayer/You Give Love a Bad Name
+David Bowie=Space Oddity/Heroes/Let's Dance
+Jimi Hendrix=Purple Haze/All Along the Watchtower/Voodoo Child
+Kurt Cobain=Nirvana/Smells Like Teen Spirit
+Tupac Shakur=California Love/Dear Mama/Changes
+The Notorious B.I.G.=Juicy/Big Poppa/Hypnotize
+Selena Gomez=Lose You to Love Me/Only Murders in the Building
+Jennifer Lopez=On the Floor/Jenny from the Block/Hustlers
+Cher=Believe/If I Could Turn Back Time/Moonstruck
+Celine Dion=My Heart Will Go On/The Power of Love
+Stevie Wonder=Superstition/Isn't She Lovely/Signed, Sealed, Delivered
+Lana Del Rey=Summertime Sadness/Video Games/Born to Die'''.split('\n'))}
+# land borders; the page also lists neighbors across the sea
+BORDERS = '''Afghanistan:Pakistan,Iran,Turkmenistan,Uzbekistan,Tajikistan,China;Albania:Montenegro,Kosovo,North Macedonia,Greece;Algeria:Morocco,Tunisia,Libya,Niger,Mali,Mauritania;Andorra:France,Spain;Angola:Democratic Republic of the Congo,Republic of the Congo,Zambia,Namibia
+Argentina:Chile,Bolivia,Paraguay,Brazil,Uruguay;Armenia:Georgia,Azerbaijan,Iran,Turkey;Austria:Germany,Czech Republic,Slovakia,Hungary,Slovenia,Italy,Switzerland,Liechtenstein;Azerbaijan:Russia,Georgia,Iran,Turkey;Bangladesh:India,Myanmar
+Belarus:Russia,Ukraine,Poland,Lithuania,Latvia;Belgium:France,Luxembourg,Germany,Netherlands;Belize:Mexico,Guatemala;Benin:Togo,Burkina Faso,Niger,Nigeria;Bhutan:China,India;Bolivia:Brazil,Paraguay,Chile,Peru;Bosnia and Herzegovina:Croatia,Serbia,Montenegro
+Botswana:South Africa,Namibia,Zimbabwe,Zambia;Brazil:Uruguay,Paraguay,Peru,Colombia,Venezuela,Guyana,Suriname;Brunei:Malaysia;Bulgaria:Romania,Serbia,North Macedonia,Greece,Turkey;Burkina Faso:Mali,Niger,Togo,Ghana,Ivory Coast;Burundi:Rwanda,Tanzania,Democratic Republic of the Congo
+Cambodia:Thailand,Laos,Vietnam;Cameroon:Nigeria,Chad,Central African Republic,Republic of the Congo,Gabon,Equatorial Guinea;Canada:United States;Central African Republic:Chad,Sudan,South Sudan,Democratic Republic of the Congo,Republic of the Congo;Chad:Libya,Sudan,Nigeria,Niger;Chile:Peru
+China:Russia,Mongolia,North Korea,Vietnam,Laos,Myanmar,India,Nepal,Pakistan,Tajikistan,Kyrgyzstan,Kazakhstan;Colombia:Venezuela,Peru,Ecuador,Panama;Costa Rica:Nicaragua,Panama;Croatia:Slovenia,Hungary,Serbia,Montenegro;Czech Republic:Germany,Poland,Slovakia
+Democratic Republic of the Congo:Republic of the Congo,South Sudan,Uganda,Rwanda,Tanzania,Zambia;Denmark:Germany;Djibouti:Eritrea,Ethiopia,Somalia;Dominican Republic:Haiti;Ecuador:Peru;Egypt:Libya,Sudan,Israel;El Salvador:Guatemala,Honduras;Equatorial Guinea:Gabon;Eritrea:Ethiopia,Sudan
+Estonia:Russia,Latvia;Eswatini:South Africa,Mozambique;Ethiopia:Somalia,Kenya,South Sudan,Sudan;Finland:Sweden,Norway,Russia;France:Germany,Luxembourg,Switzerland,Italy,Monaco,Spain;Gabon:Republic of the Congo;Gambia:Senegal;Georgia:Russia,Turkey;Germany:Poland,Switzerland,Luxembourg,Netherlands
+Ghana:Ivory Coast,Togo;Greece:North Macedonia,Turkey;Guatemala:Mexico,Honduras;Guinea:Guinea-Bissau,Senegal,Mali,Ivory Coast,Liberia,Sierra Leone;Guinea-Bissau:Senegal;Guyana:Venezuela,Suriname;Honduras:Nicaragua;Hungary:Slovakia,Ukraine,Romania,Serbia,Slovenia
+India:Pakistan,Nepal,Myanmar;Indonesia:Malaysia,Papua New Guinea,Timor-Leste;Iran:Turkmenistan,Pakistan,Iraq,Turkey;Iraq:Turkey,Syria,Jordan,Saudi Arabia,Kuwait;Ireland:United Kingdom;Israel:Lebanon,Syria,Jordan;Italy:Switzerland,Slovenia,San Marino,Vatican City;Ivory Coast:Liberia,Mali
+Jordan:Syria,Saudi Arabia;Kazakhstan:Russia,Kyrgyzstan,Uzbekistan,Turkmenistan;Kenya:Uganda,Tanzania,Somalia,South Sudan;Kosovo:Serbia,Montenegro,North Macedonia;Kuwait:Saudi Arabia;Kyrgyzstan:Tajikistan,Uzbekistan;Laos:Vietnam,Thailand,Myanmar;Latvia:Lithuania,Russia;Lebanon:Syria;Lesotho:South Africa
+Liberia:Sierra Leone;Libya:Tunisia,Niger,Sudan;Liechtenstein:Switzerland;Lithuania:Poland,Russia;Malawi:Tanzania,Mozambique,Zambia;Malaysia:Thailand;Mali:Niger,Senegal,Mauritania;Mauritania:Senegal;Mexico:United States;Moldova:Romania,Ukraine;Mongolia:Russia;Montenegro:Serbia
+Morocco:Spain;Mozambique:Tanzania,Zambia,Zimbabwe,South Africa;Myanmar:Thailand;Namibia:South Africa,Zambia;Niger:Nigeria;North Korea:South Korea,Russia;North Macedonia:Serbia;Norway:Sweden,Russia;Oman:Yemen,Saudi Arabia,United Arab Emirates;Poland:Slovakia,Ukraine,Russia,Lithuania;Portugal:Spain
+Qatar:Saudi Arabia;Romania:Serbia,Ukraine;Russia:Ukraine;Rwanda:Uganda,Tanzania;Saudi Arabia:United Arab Emirates,Yemen;Slovakia:Ukraine;South Africa:Zimbabwe;South Sudan:Sudan,Uganda;Syria:Turkey;Tajikistan:Uzbekistan;Tanzania:Uganda,Zambia;Turkmenistan:Uzbekistan;Zambia:Zimbabwe'''
+# founding years and founders the page has wrong, or gives for another company of the same name
+FIRMS = {'Netflix': dict(y=1997, f=['Reed Hastings', 'Marc Randolph']), 'OpenAI': dict(f=['Sam Altman', 'Elon Musk', 'Greg Brockman', 'Ilya Sutskever']), 'Billboard': dict(f=['William Donaldson', 'James Hennegan']), 'AT&T': dict(y=1885, f=0), 'Citigroup': dict(f=0),
+         'Bank of America': dict(y=1904, f=['Amadeo Giannini']), 'Rolls-Royce Motor Cars': dict(y=1904, f=['Charles Rolls', 'Henry Royce']), 'Bugatti Automobiles S.A.S.': dict(y=1909, f=['Ettore Bugatti']), 'PepsiCo': dict(y=1965, f=0), 'Chanel': dict(y=1910), 'Lyft': dict(y=2012),
+         'GitHub': dict(y=2008), 'Duolingo': dict(y=2011, f=['Luis von Ahn', 'Severin Hacker']), 'Hulu': dict(f=0), 'WWE': dict(y=1953), 'Lamborghini': dict(y=1963), 'Morgan Stanley': dict(y=1935, f=['Henry Morgan', 'Harold Stanley']), 'AB Volvo': dict(f=0), 'Shell': dict(y=1907, f=0), 'IBM': dict(f=['Charles Flint'])}
+NO_FIRM = {'Star Wars', 'ChatGPT', 'Barbie', "Rubik's Cube", 'St. Augustine', 'White Rose', 'Juventus FC', 'Google Translate'}
+OWNER = {'YouTube': 'Google', 'WhatsApp': 'Meta Platforms', 'Instagram': 'Meta Platforms', 'Twitter': 'X Corp.', 'LinkedIn': 'Microsoft', 'TikTok': 'ByteDance', 'Twitch': 'Amazon', 'Hulu': 'The Walt Disney Company', 'Pixar': 'The Walt Disney Company', 'Whole Foods Market': 'Amazon'}
+
+# where the page names a strange inventor, or the thing was never invented by one person
+NOT_MADE = set('''Newton's law of universal gravitation;gravity;gunpowder;Tasmania;apartheid;Isaac Asimov;Ronald Fisher;radar;internal combustion engine;thermometer;trumpet;pencil;hydrochloric acid;Machu Picchu;Hammurabi;Caucasian;Silk Road;genocide;Neolithic;cuneiform;cesarean section;magnifying glass;Impressionism
+animation;conservatism;microscope;ukulele;acceleration;velocity;infrared radiation;Delaware River;moon of Pluto;sonnet;blood pressure;distillation;Ayurveda;cartridge;mate;phoneme;grapheme;fingerprint;headphone;Panama Papers;ballpoint pen;shower;deep learning;BIOS;light-emitting diode;telescope;typewriter;computer;G/g
+deductive reasoning;food chain;hydroponics;Hello world;semicolon;trumpet;Persepolis;Harappa;Mohenjo-daro;Mycenaean Greece;Theobroma cacao;Wi-Fi;airship;electric chair;still camera;photography;helicopter;geocentric model;aspirin;gunpowder;sextant;speed of light in vacuum;capacitor;diode;transformer;perspective;zero;paper;glass;bread;soap;beer;wine;cheese;pizza;chess;football'''.replace('\n', ';').split(';'))
 
 # who made it, for sure: the ones people ask about
 MADE = """telephone,phone|Alexander Graham Bell|1876|first practical telephone; Antonio Meucci had built an earlier voice device
@@ -1539,12 +1800,26 @@ lightning rod|Benjamin Franklin|1752|he also made bifocals
 bifocals|Benjamin Franklin|1784|around that year
 kevlar|Stephanie Kwolek|1965|a chemist at DuPont
 monopoly|Lizzie Magie|1904|her Landlord's Game; Charles Darrow sold it as Monopoly in 1935
+ballpoint pen,pen|László Bíró|1938|first one that worked well
+telescope|Hans Lipperhey|1608|Galileo built a better one the next year
+radar|Robert Watson-Watt|1935|shown in England that year
+thermometer,mercury thermometer|Daniel Gabriel Fahrenheit|1714|the mercury one
+law of gravity,newtons law of universal gravitation,gravity,law of gravitation|Isaac Newton|1687|published in his Principia
+typewriter|Christopher Latham Sholes|1868|his machine also gave us the QWERTY keyboard
+atomic bomb,atom bomb,nuclear bomb|J. Robert Oppenheimer|1945|he led the laboratory of the Manhattan Project at Los Alamos
+air conditioning,air conditioner,ac|Willis Carrier|1902|made for a printing plant in Brooklyn
+helicopter|Igor Sikorsky|1939|the first practical one in America
+camera,photography|Nicéphore Niépce|1826|the oldest photograph that still exists is his
+iphone,i phone|Apple|2007|Steve Jobs showed it that January
+american football|Walter Camp|1880|he wrote the rules that set it apart from rugby
+stock ticker,ticker tape|Edward Calahan|1867|made for the New York Stock Exchange
+computer|Charles Babbage|1837|he designed a general computer that was never finished; the electronic ENIAC followed in 1945
 volleyball|William G. Morgan|1895|in Holyoke, Massachusetts"""
 
 NATURE = re.compile(r'element|planet|asteroid|moon|galaxy|comet|\bstar\b|chemical|compound|\blaw\b|theorem|equation|effect|disease|virus|bacteri|particle|vitamin|hormone|antibiotic|nebula|island|fossil|species|syndrome|mineral|radiation|constant|cell|molecule|satellite of|gas|acid|number|isotope|cluster|phenomen', re.I)
-EVENTS = {'World War II': ([1939, 9, 1], [1945, 9, 2]), 'World War I': ([1914, 7, 28], [1918, 11, 11]), 'American Civil War': ([1861, 4, 12], [1865, 4, 9]), 'Korean War': ([1950, 6, 25], [1953, 7, 27]),
+EVENTS = {'assassination of Abraham Lincoln': ([1865, 4, 14], None), 'Treaty of Versailles': ([1919, 6, 28], None), 'Eastern Front': ([1941, 6, 22], [1945, 5, 9]), 'World War II': ([1939, 9, 1], [1945, 9, 2]), 'World War I': ([1914, 7, 28], [1918, 11, 11]), 'American Civil War': ([1861, 4, 12], [1865, 4, 9]), 'Korean War': ([1950, 6, 25], [1953, 7, 27]),
           'American Revolutionary War': ([1775, 4, 19], [1783, 9, 3]), 'Vietnam War': ([1955, 11, 1], [1975, 4, 30])}
-DEAD = {'September 11 attacks': 2977, 'attack on Pearl Harbor': 2403, 'American Civil War': 0, 'World War II': 0, 'World War I': 0, 'Chernobyl disaster': 0}
+DEAD = {'Attack on Pearl Harbor': 2403, 'September 11 attacks': 2977, 'attack on Pearl Harbor': 2403, 'American Civil War': 0, 'World War II': 0, 'World War I': 0, 'Chernobyl disaster': 0}
 
 
 def build_things(D, extra, statemap):
@@ -1588,7 +1863,9 @@ def build_things(D, extra, statemap):
         if squash(n) in els:
             continue
         who = k.ls(q, 'P61', 4)
-        y = first_day(k.dt(q, 'P575')) or first_day(k.dt(q, 'P571'))
+        y = first_day(k.dt(q, 'P575'))             # the day of the find; the other date is often the thing's own age
+        if n in NOT_MADE or re.search(r'constellation|asteroid|galaxy|nebula|star cluster|minor planet|language|ideology|syndrome|human settlement|archaeolog|scientist|statistician|writer|king of', d or '', re.I):
+            continue
         key = next((h for h in hand.values() if squash(n).replace("'", '').replace('-', ' ') in [squash(x) for x in [h['n'], *h['al']]]), None)
         if key:
             key.update(q=int(q[1:]), s=max(s, 120), found=1 if NATURE.search(d or '') else 0)
@@ -1602,8 +1879,8 @@ def build_things(D, extra, statemap):
         inv.append(it)
     inv.sort(key=lambda i: -i['s'])
     for h in hand.values():
-        h['n'] = {'x ray': 'X-ray', 'dna structure': 'structure of DNA', 'post it note': 'Post-it note', 'rubiks cube': "Rubik's Cube", 'python programming language': 'Python programming language', 'linux': 'Linux', 'javascript': 'JavaScript', 'bitcoin': 'Bitcoin', 'world wide web': 'World Wide Web', 'monopoly': 'Monopoly', 'kevlar': 'Kevlar', 'velcro': 'Velcro', 'braille': 'Braille', 'ferris wheel': 'Ferris wheel', 'morse code': 'Morse code', 'tesla coil': 'Tesla coil'}.get(h['n'], h['n'])
-    t.add('invention', ['q', 'n', 's', 'who@', 'y', 'd', 'al', 'found', 'k'], list(hand.values()) + inv[:780])
+        h['n'] = {'law of gravity': 'the law of gravity', 'iphone': 'iPhone', 'x ray': 'X-ray', 'dna structure': 'structure of DNA', 'post it note': 'Post-it note', 'rubiks cube': "Rubik's Cube", 'python programming language': 'Python programming language', 'linux': 'Linux', 'javascript': 'JavaScript', 'bitcoin': 'Bitcoin', 'world wide web': 'World Wide Web', 'monopoly': 'Monopoly', 'kevlar': 'Kevlar', 'velcro': 'Velcro', 'braille': 'Braille', 'ferris wheel': 'Ferris wheel', 'morse code': 'Morse code', 'tesla coil': 'Tesla coil'}.get(h['n'], h['n'])
+    t.add('invention', ['q', 'n', 's', 'who@', 'y', 'd', 'al', 'found', 'k'], list(hand.values()) + inv[:420])
     # ---- companies
     tick = {}
     for r in extra['tickers']:
@@ -1611,21 +1888,26 @@ def build_things(D, extra, statemap):
             tick.setdefault(r['x'], set()).add(r['t'])
     k = Kind(D['company'])
     firms = []
+    towns = {v[0] for v in D['city']['names'].values()} | {'Mountain View', 'Menlo Park', 'Los Gatos', 'Cupertino', 'Palo Alto', 'Redmond'}
     fund = re.compile(r'vanguard|blackrock|state street|fidelity|capital group|berkshire|shareholder|public|investor|trust|pension|temasek|institution', re.I)
     for q in k.qs():
         n = D['company']['names'][q][0]
         it = k.base(q, desc=True, aliases_=3, extra=alias('company', n))
         y = first_day(k.dt(q, 'P571'))
         hqs = k.ls(q, 'P159')
+        if len(hqs) > 1:                           # the building and the town are both given: the town
+            hqs = [x for x in hqs if x in towns]
         ceo = k.now(q, 'P169')
         own = k.ls(q, 'P749') or ([] if q in tick else [x for x in k.ls(q, 'P127') if not fund.search(x)])
         emp, empy = newest(k.nu(q, 'P1128'))
         tk = tick.get(q, set())
         if n in ('Alphabet Inc.', 'Google'):
             tk = {'GOOGL'} if n == 'Alphabet Inc.' else set()
-        it.update(y=y[0] if y else 0, hq=hqs[0] if len(hqs) == 1 else 0, f=k.ls(q, 'P112', 5), ceo=ceo[0]['l'] if ceo and len({c['l'] for c in ceo}) == 1 else 0,
+        own = [OWNER[n]] if OWNER.get(n) in k.ls(q, 'P749') + k.ls(q, 'P127') else own
+        it.update(y=y[0] if y else 0, hq=hqs[0] if len(hqs) == 1 else 0, f=[x for x in k.ls(q, 'P112', 5) if (n, x) != ("McDonald's", 'Ray Kroc')], ceo=ceo[0]['l'] if ceo and n in BOSSES and len({c['l'] for c in ceo}) == 1 else 0,
                   own=own[0] if len(own) == 1 and own[0] != n else 0, emp=int(emp), empy=empy, tk=next(iter(tk)) if len(tk) == 1 else 0)
-        if it['y'] or it['hq'] or it['f']:
+        it.update(FIRMS.get(n, {}))
+        if (it['y'] or it['hq'] or it['f']) and n not in NO_FIRM:
             firms.append(it)
     firms.sort(key=lambda i: -i['s'] - (25 if i['tk'] else 0))
     t.add('company', ['q', 'n', 's', 'd', 'y', 'hq@', 'f@', 'ceo@', 'own@', 'tk', 'emp', 'empy', 'al'], firms[:640])
@@ -1634,6 +1916,8 @@ def build_things(D, extra, statemap):
     ev = []
     for q in k.qs():
         n = D['event']['names'][q][0]
+        if re.match(r'^(AD )?\d+s?( BC)?$', n) or n in ('HIV/AIDS', 'Middle Ages', 'Trojan War', 'Nativity of Jesus', 'Billboard', 'Vikings', 'Three Kingdoms of Korea', 'Mannerism', 'Age of Discovery', 'Migration Period') or 'century' in n:
+            continue                               # a bare year is no event
         it = k.base(q, desc=True, aliases_=3, extra=alias('event', n))
         b = first_day(k.dt(q, 'P580')) or first_day(k.dt(q, 'P585'))
         e = last_day(k.dt(q, 'P582')) if k.dt(q, 'P580') else None
@@ -1642,7 +1926,7 @@ def build_things(D, extra, statemap):
         if not b or (len(k.dt(q, 'P585')) > 1 and not k.dt(q, 'P580')):
             continue
         dead = [v[0] for v in k.nu(q, 'P1120')]
-        it.update(b=code(b), e=code(e), at=k.ls(q, 'P276', 3), c=k.ls(q, 'P17', 3), dead=DEAD[n] if n in DEAD else int(dead[0]) if len(dead) == 1 and dead[0] > 2 else 0)
+        it.update(b=code(b), e=code(e), at={'Battle of Gettysburg': ['Gettysburg, Pennsylvania'], 'Treaty of Versailles': ['Versailles, France']}.get(n) or [x for x in k.ls(q, 'P276', 3) if x not in n], c=k.ls(q, 'P17', 3), dead=DEAD[n] if n in DEAD else int(dead[0]) if len(dead) == 1 and 2 < dead[0] < 3e6 else 0)
         it['n'] = n
         if n == 'attack on Pearl Harbor':
             it['n'] = 'attack on Pearl Harbor'
@@ -1675,12 +1959,13 @@ def build_things(D, extra, statemap):
         n = D['team']['names'][q][0]
         if re.search(r'national|women|under-', n, re.I):
             continue
-        it = k.base(q, desc=True, aliases_=3)
+        it = k.base(q, desc=True, aliases_=3, extra=MORE.get(('team', n), []) + [x for x in [re.sub(r' (F\.C\.|A\.F\.C\.|C\.F\.|FC|CF|Football Club|Club de Fútbol)$', '', n)] if x != n])
         y = first_day(k.dt(q, 'P571'))
         lg, ven, sp = k.ls(q, 'P118'), k.ls(q, 'P115'), k.ls(q, 'P641')
         co = k.now(q, 'P286')
         it.update(y=y[0] if y else 0, lg=lg[0] if len(lg) == 1 else 0, ven=ven[0] if len(ven) == 1 else 0, sp=sp[0] if len(sp) == 1 else 0,
                   co=co[0]['l'] if co and len({c['l'] for c in co}) == 1 else 0)
+        it['n'] = re.sub(r' (F\.C\.|A\.F\.C\.|C\.F\.|Football Club|Club de Fútbol)$', '', it['n'])
         if it['sp'] == 'association football':
             it['sp'] = 'soccer'
         if it['lg'] in ('National Basketball Association', 'National Football League', 'Major League Baseball', 'National Hockey League', 'American League', 'National League'):
@@ -1697,7 +1982,7 @@ def build_things(D, extra, statemap):
         n, d, s = D['animal']['names'][q]
         sci = [v[0] for v in k.lk(q, 'P225')]
         it = k.base(q, aliases_=4)
-        it.update(sci=sci[0] if len(sci) == 1 else 0, st=next(iter(k.ls(q, 'P141')), 0), d=d or '')
+        it.update(sci={'dog': 'Canis familiaris', 'cat': 'Felis catus'}.get(n, sci[0] if len(sci) == 1 and 'domesticus' not in sci[0] else 0), st=next(iter(k.ls(q, 'P141')), 0), d=d or '')
         if re.search(r'plant|tree|shrub|flower|herb|grass|fung|algae|cactus|palm|orchid|fern|conifer', d or '', re.I) or (sci and squash(n) == squash(sci[0])):
             continue
         wild[q] = it
@@ -1741,10 +2026,11 @@ def fill_tops(tables):
             for r in tab['r']:
                 look.setdefault((kind, squash(r[tab['f'].index('n')])), r[tab['f'].index('q')] if 'q' in tab['f'] else 0)
     out, lost = {}, []
+    also = {'Amazon': 'Amazon River', 'Congo': 'Congo River', 'Yangtze': 'Yangtze River', 'Kangchenjunga': 'Kanchenjunga', 'Lakhta Center': 'Lakhta Centre', 'Danyang-Kunshan Grand Bridge': 'Danyang–Kunshan Grand Bridge'}
     for key, rows_ in TOPS.items():
         out[key] = []
         for line, name, kind in rows_:
-            q = look.get((kind, squash(name)), 0)
+            q = look.get((kind, squash(name)), 0) or look.get((kind, squash(also.get(name, name))), 0)
             if not q:
                 lost.append(name)
             out[key].append([line, name, q, kind])

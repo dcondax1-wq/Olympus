@@ -143,7 +143,7 @@ def call(name, args=None, agent="jarvis", mission=None, step=None):
         with store.touching() as changed: out = t["fn"]({"agent": agent, "mission": mission, "step": step}, **args) or {}
         out = {"ok": True, "say": "Done.", **out}; used and store.put("approval", {"over": time.time()}, id=used, by=agent)
         store.log(agent, out["say"], ref=mission, tool=name, step=step, ms=round((time.time() - t0) * 1000), **({"undo": changed[:200]} if changed and top and t["level"] != "read" and not out.get("undid") else {})); return out
-    except Refused as e: kind, say, more = e.kind, str(e), e.more
+    except Refused as e: kind, say, more = e.kind, store.clean(str(e)), e.more
     except Exception as e:
         kind, say = "failed", f"{name} failed: {type(e).__name__}: {store.clean(str(e))[:200]}"
         if isinstance(e, (AttributeError, TypeError, KeyError, IndexError)) and (w := sys.modules.get(f"{__package__}.web")) and (u := getattr(w.seen, "last", None)) and u[1] >= t0: store.log(agent, say, ref=mission, level="warn", tool=name, step=step, kind="failed"); kind, say = "no_connection", f"{w.called(u[0])} sent something I cannot read. Try again in a minute."          # a list where a page should be: his sentence gets words, the log keeps the reason

@@ -6,6 +6,7 @@
  *   under it        sources as small chips, which brain answered, Listen and Copy as two signs, the next two questions as chips
  * Answers of his own pages without markdown stay as they were (one line, More). window.JRICH = { put(text, md, live) -> true when it drew them (live only), end(reply, text) -> true, card(text) -> true (one of this sitting comes back), dress(reply), kind, clear() }
  * Called by more.html (put, land) and jarvis-ask.js (dress). What a reply may carry: docs/os/brief/day-0101p/RICH.md. Test: tests/test_p0101_screen_page.cjs */
+import { firstSentence } from '../jarvis/short.js?v=1';
 import { createRich, shaped, copyOf, nextOf, okLink, okPic } from '../jarvis/rich/index.js?v=1';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), box = $('ans'), words = $('ansa'), LINE = 190;
 const el = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, moves = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
@@ -51,7 +52,11 @@ function put(text, md, live) {
   words.dataset.wait = '0'; be(sort(s)); rich.words(s); return true;
 }
 /** the answer is whole: the final words with their sources */
-function end(r, text0) { const x = r || {}, cut = nextOf(typeof x.md === 'string' ? x.md : ''), md = cut.md.trim() ? cut.md : '', text = nextOf(text0).md; if (!md && !host && !(x.smart && (x.provider || x.brain) && !x.pending)) return false; if (!put(text, md || text, true)) return false; const S = sources(x); be(sort(md || text)); rich.done(md || text, { sources: S }); ahead(x, cut.next, md); if (md) keep(text, { ...x, md }); return true; }
+/** an answer about the world or from a mind on his device (no key) stands there whole too, never as half a sentence with "…" */
+const known = (x) => !x.pending && (/^(?:(?:world|local|look)(?:_|$)|wit_how)/.test(x.intent || '') || /^(?:world|local)$/.test(x.src || x.team || ''));
+/** plain words without a shape: the first sentence leads, the rest stands under it */
+const prose = (t) => { if (t.length <= LINE || /\n/.test(t)) return t; const a = firstSentence(t); return a.length > 24 && a.length < 200 && a.length < t.length - 20 ? `${a}\n\n${t.slice(a.length).trim()}` : t; };
+function end(r, text0) { const x = r || {}, cut = nextOf(typeof x.md === 'string' ? x.md : ''), md = cut.md.trim() ? cut.md : '', text = nextOf(text0).md; if (!md && !host && !known(x) && !(x.smart && (x.provider || x.brain) && !x.pending)) return false; const all = md || (host ? text : prose(text)); if (!put(text, all, true)) return false; const S = sources(x); be(sort(all)); rich.done(all, { sources: S }); ahead(x, cut.next, md); if (md) keep(text, { ...x, md }); return true; }
 function keep(text, x) { const k = String(text || '').slice(0, 300); if (!k) return; kept.delete(k); kept.set(k, x); if (kept.size > 30) kept.delete(kept.keys().next().value); }
 /** what he may ask now: what came with the answer; else the part it only touched, by its own heading. Short answers without one stay short */
 function ahead(x, next, md) { if ((Array.isArray(x.follow) && x.follow.length) || x.pending) return; let l = next; if (!l.length && md) { const H = (md.replace(/```[\s\S]*?(?:```|$)/g, '').match(/^#{2,3}\s+.+$/gm) || []).map((h) => h.replace(/^#+\s+|[*_`:?.]|\s+#+$/g, '').trim()).filter((h) => h.length > 3 && h.length < 34 && !/^(?:summary|conclusion|answer|sources?|tips?|notes?|example)/i.test(h)); if (H.length > 1) l = H.slice(-2).map((h) => `Tell me more about ${/^(?:[A-Z][a-z]+|[A-Z])(?:\s|$)/.test(h) && !/\s[A-Z]/.test(h) ? h[0].toLowerCase() + h.slice(1) : h}`); } if (l.length) try { x.follow = l; } catch (e) { /* a frozen reply has none */ } }

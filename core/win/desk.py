@@ -44,21 +44,29 @@ def number(id):
     n = (re.search(r"(?:channels/@me/|^)(\d{5,22})/?$", id.strip()) or [None, ""])[1]
     if id.strip() and not n: raise Refused("That is not the link of a Discord chat. In Discord: right-click the chat, Copy Link.", "bad_input")
     return n
+ASKED = {"type": "integer"}          # when the question was put: every question is a new one (a no does not close it for good), and a yes counts for ten minutes
+def stamp(): return int(time.time() * 1000)
+def still(at):
+    if not -60e3 < stamp() - at < 600e3: raise Refused("That question is too old. Say it again.", "failed")
+def whom(who, id=""):
+    """a name, not "him": that would be somebody else tomorrow"""
+    if not id and re.fullmatch(r"him|her|them|he|she|they|me|us|you|it|(?:some|any|every)(?:body|one)|(?:the|a|an) [\w ]+|friend|buddy|client|customer|boss|", who, re.I): raise Refused("Who is that on Discord? Say the name.", "which", slot="who", choices=[])
 def other(names): return [str(x)[:60] for x in names[:12] if isinstance(x, str)]
 @tool("pc_call", "Call somebody on Discord from the Windows PC", G, "write", {"who": WHO, "id": {"type": "string", "maxLength": 120}, "names": NAMES, "video": {"type": "boolean"}}, ready=here, need=["who"])
 def pc_call(ctx, who, id="", names=(), video=False):
     """he chooses once whether a key is pressed for him (pc_call_press); until then, and after a no, only the chat opens"""
-    mine(ctx); who = bare(who); n = number(id); press = store.meta("pc_call_press")
+    mine(ctx); who = re.sub(r"^@", "", bare(who)); n = number(id); whom(who, n); press = store.meta("pc_call_press")
+    if press is None and (q := store.find("approval", limit=1, tool="pc_call_yes")) and q[0]["status"] == "no" and q[0]["args"].get("sure"): press = False; store.meta("pc_call_press", False)          # his no to the first question: from then on only the chat opens
     if hands.now.mic("discord") is True: raise Refused("You are in a call or a voice channel on Discord already. Say hang up first.", "bad_input")
-    w, title = dial.chat(who, n, other(names)); sure = dial.plain(title) in dial.known(who, n, other(names))
+    w, title = dial.chat(who, n, other(names)); sure = dial.sure(w, title, who, n, other(names))
     if press is False: return {"say": f"The chat with {title} is open. Press the phone at the top." if sure else f"Discord shows {title}. If that is {who}, press the phone at the top.", "rings": False}
     if sure and press: return dial.ring(w, title, video)
-    r = call("pc_call_yes", {"who": who, "id": n, "title": title, "video": video}, ctx["agent"]); q = f"The chat with {title} is open." if sure else f"Discord shows {title}. Is that {who}?"
+    r = call("pc_call_yes", {"who": who, "id": n, "title": title, "video": video, "sure": sure, "at": stamp()}, ctx["agent"]); q = f"The chat with {title} is open." if sure else f"Discord shows {title}. Is that {who}?"
     return {**r, "say": f"{q} Yes rings." if press else f"{q} Shall I press call for you, now and from then on, although Discord warns about automated accounts? No means I only open the chat."}
-@tool("pc_call_yes", "Press call in the chat Discord shows now, and remember the name", G, "ask", {"who": WHO, "id": ID, "title": WHO, "video": {"type": "boolean"}}, ready=here, need=["who", "title"])
-def pc_call_yes(ctx, who, title, id="", video=False):
-    mine(ctx); store.meta("pc_call_press", True); w = dial.window()
-    if not w or dial.plain(dial.who_(w["title"])) != dial.plain(title): raise Refused(f"Discord no longer shows {title}, so I did not ring. Say it again.", "failed")
+@tool("pc_call_yes", "Press call in the chat Discord shows now, and remember the name", G, "ask", {"who": WHO, "id": ID, "title": {"type": "string", "maxLength": 200}, "video": {"type": "boolean"}, "sure": {"type": "boolean"}, "at": ASKED}, ready=here, need=["who", "title", "at"])
+def pc_call_yes(ctx, who, title, at, id="", video=False, sure=False):
+    mine(ctx); still(at); store.meta("pc_call_press", True); w = dial.window()
+    if not w or dial.who_(w["title"]) != title: raise Refused(f"Discord no longer shows {title}, so I did not ring. Say it again.", "failed")
     dial.learn(who, id, title); return dial.ring(w, title, video)
 @tool("pc_call_press", "Discord on the Windows PC: press the call button for him, or only open the chat", G, "write", {"on": {"type": "boolean"}}, ready=here, need=["on"])
 def pc_call_press(ctx, on): mine(ctx); store.meta("pc_call_press", on); return {"say": "I press call in Discord when you name somebody." if on else "I only open the chat. You press the phone."}
@@ -66,7 +74,7 @@ def pc_call_press(ctx, on): mine(ctx); store.meta("pc_call_press", on); return {
 def pc_hangup(ctx): mine(ctx); return dial.over()
 @tool("pc_message", "Open somebody's Discord chat on the Windows PC and put his words in the box; Enter stays his", G, "write", {"who": WHO, "text": {"type": "string", "maxLength": 1500}, "id": {"type": "string", "maxLength": 120}, "names": NAMES}, ready=here, need=["who", "text"])
 def pc_message(ctx, who, text, id="", names=()):
-    mine(ctx); who = bare(who); n = number(id); w, title = dial.chat(who, n, other(names)); sure = dial.plain(title) in dial.known(who, n, other(names))
+    mine(ctx); who = re.sub(r"^@", "", bare(who)); n = number(id); whom(who, n); w, title = dial.chat(who, n, other(names)); sure = dial.sure(w, title, who, n, other(names))
     if not sure: raise Refused(f"Discord shows {title}, and I am not sure that is {who}. I typed nothing.", "bad_input")
     if hands.now.type(w, text) != "ok": raise Refused("Another window came to the front, so I stopped typing.", "failed")
     return {"say": f"It stands in the chat with {title}. Press Enter to send it."}
@@ -114,17 +122,17 @@ def screen(w):
     S = hands.now.screens(); cx, cy = w["x"] + w["w"] // 2, w["y"] + w["h"] // 2
     if not S: raise Refused("Windows showed me no screen. Is the PC locked?", "failed")
     return next((s for s in S if s["x"] <= cx < s["x"] + s["w"] and s["y"] <= cy < s["y"] + s["h"]), None) or next((s for s in S if s["main"]), S[0])
-def opened(words):
+def opened(words, ctx):
     """its window, or the app is started and waited for a moment"""
     if x := find(words): return x
     from ..tools_win import pc_open
-    pc_open({"agent": "jarvis", "mission": None, "step": None}, bare(words)); x = dial.until(lambda: find(words), 8, .4)
+    pc_open(ctx, bare(words)); x = dial.until(lambda: find(words), 8, .4)
     if not x: raise Refused(f"{bare(words)} is starting. Say it again when it is open.", "not_ready")
     return x
 @tool("pc_side", "Put two or three programs side by side on the Windows PC, the first one left", G, "write", {"a": T, "b": T, "c": T}, ready=here)
 def pc_side(ctx, a="", b="", c=""):
     W = shown(); [bot(x) for x in (a, b, c)]; remember(W)
-    if a and b: L = [opened(x) for x in (a, b, c) if x]
+    if a and b: L = [opened(x, ctx) for x in (a, b, c) if x]
     else: L = [w for w in W if not w["min"] and not hands.jarvis(w)][:2]
     if len({w["id"] for w in L}) < 2: raise Refused("I need two open windows for that.", "bad_input")
     H = hands.now; s = screen(L[0]); ok = [H.place(w, *r) for w, r in zip(L, halves(len(L), s))]
@@ -134,7 +142,7 @@ def pc_side(ctx, a="", b="", c=""):
 HOW = {"left": "left", "right": "right", "full": "full", "down": "down", "front": "front", "other": "other"}
 @tool("pc_window", "One window on the Windows PC: to the front, left or right half, full, down, or on the other screen", G, "write", {"what": T, "how": {"type": "string", "enum": list(HOW)}}, ready=here, need=["how"])
 def pc_window(ctx, how, what=""):
-    H = hands.now; W = shown(); it = not what or re.fullmatch(r"it|this|that|that one|window", bare(what), re.I); w = last(W) if it else need(what, W) if how != "front" else find(what, W) or opened(what); remember(W)
+    H = hands.now; W = shown(); it = not what or re.fullmatch(r"it|this|that|that one|window", bare(what), re.I); w = last(W) if it else need(what, W) if how != "front" else find(what, W) or opened(what, ctx); remember(W)
     if not w: raise Refused("I see no open window on the PC.", "bad_input")
     n = name(w); bad = lambda ok: ok or (_ for _ in ()).throw(Refused(f"Windows would not do that with {n}.", "failed"))
     if how == "down": bad(H.show(w, "min")); return {"say": f"{n} is down."}
@@ -159,22 +167,23 @@ def pc_windows(ctx, do):
         if not w or w["exe"] != o["exe"]: continue
         if o["min"]: n += H.show(w, "min"); continue
         if o["max"]: n += H.show(w, "max"); continue
-        n += H.place(w, o["x"], o["y"], o["w"], o["h"])
+        n += H.place(w, o["x"], o["y"], o["w"], o["h"], back=True)
     store.meta("pc_windows_were", None); return {"say": "The windows are back where they were." if n else "Those windows are closed by now.", "undid": True}
+def kin(w): return [x for x in shown() if stem(x) == stem(w) and (stem(w) != "applicationframehost" or name(x) == name(w))]          # the apps of the Windows store all run under one program
 IT = re.compile(r"(?:it|this|that|this one|that one)(?: window| app| program)?", re.I)
 @tool("pc_close", "Close a program on the Windows PC the normal way: it still asks about unsaved work", G, "write", {"what": T}, ready=here, need=["what"])
 def pc_close(ctx, what):
     mine(ctx); it = bool(IT.fullmatch(what.strip())); w = last() if it else find(what, titles=False)
     if not w: raise Refused("I see no open window on the PC." if it else f"{bare(what)[:1].upper() + bare(what)[1:]} has no open window on the PC.", "bad_input")
-    L = [x for x in shown() if stem(x) == stem(w)]; n = name(w)
+    L = kin(w); n = name(w)
     if stem(w) in WEB and any(hands.jarvis(x) for x in L): raise Refused(f"I live in {n} right now, so I leave it open.", "denied")
-    if len(L) > 1 or it: r = call("pc_close_all", {"what": n, "count": len(L)}, ctx["agent"]); return {**r, "say": f"{n} has {len(L)} windows open. Close them all?" if len(L) > 1 else f"Close {n}?"}          # "close it": he hears first what I take for "it"
+    if len(L) > 1 or it: r = call("pc_close_all", {"what": n, "count": len(L), "at": stamp()}, ctx["agent"]); return {**r, "say": f"{n} has {len(L)} windows open. Close them all?" if len(L) > 1 else f"Close {n}?"}          # "close it": he hears first what I take for "it"
     return shut(L, n)
-@tool("pc_close_all", "Close every window of this program the normal way", G, "ask", {"what": T, "count": {"type": "integer", "minimum": 1, "maximum": 200}}, ready=here, need=["what", "count"])
-def pc_close_all(ctx, what, count):
-    mine(ctx); w = find(what, titles=False)
+@tool("pc_close_all", "Close every window of this program the normal way", G, "ask", {"what": T, "count": {"type": "integer", "minimum": 1, "maximum": 200}, "at": ASKED}, ready=here, need=["what", "count", "at"])
+def pc_close_all(ctx, what, count, at):
+    mine(ctx); still(at); w = find(what, titles=False)
     if not w: return {"say": f"{what} is closed already."}
-    return shut([x for x in shown() if stem(x) == stem(w)][:count], name(w))
+    return shut(kin(w)[:count], name(w))
 def shut(L, n):
     H = hands.now; [H.close(w) for w in L]; gone = dial.until(lambda: not [x for x in H.windows() if any(x["id"] == w["id"] for w in L)], 3)
     return {"say": f"{n} is closed." if gone else f"{n} is still open. It probably asks about unsaved work: that answer is yours."}
@@ -189,11 +198,11 @@ def pc_type(ctx, text, into=""):
     if hands.shut(w): raise Refused(f"I do not type into {name(w)} there. That one stays with your hands.", "denied")
     words = " ".join(store.clean(text).split())
     if not words: raise Refused("Type what?", "which", slot="text", choices=[])
-    r = call("pc_type_go", {"text": words, "window": w["id"], "exe": w["exe"], "title": w["title"][:200]}, ctx["agent"]); t = w["title"][:50]
+    r = call("pc_type_go", {"text": words, "window": w["id"], "exe": w["exe"], "title": w["title"][:200], "at": stamp()}, ctx["agent"]); t = w["title"][:50]
     return {**r, "say": f"Type \"{words[:120]}{'...' if len(words) > 120 else ''}\" into {name(w)}{f' ({t})' if flat(t) != flat(name(w)) else ''}?", "detail": words}
-@tool("pc_type_go", "Type these words into this window, without Enter", G, "ask", {"text": {"type": "string", "maxLength": 1500}, "window": {"type": "integer"}, "exe": T, "title": T}, ready=here, need=["text", "window", "exe"])
-def pc_type_go(ctx, text, window, exe, title=""):
-    mine(ctx); H = hands.now; w = next((x for x in shown() if x["id"] == window and x["exe"] == exe), None)
+@tool("pc_type_go", "Type these words into this window, without Enter", G, "ask", {"text": {"type": "string", "maxLength": 1500}, "window": {"type": "integer"}, "exe": T, "title": T, "at": ASKED}, ready=here, need=["text", "window", "exe", "at"])
+def pc_type_go(ctx, text, window, exe, at, title=""):
+    mine(ctx); still(at); H = hands.now; w = next((x for x in shown() if x["id"] == window and x["exe"] == exe), None)
     if not w or hands.shut(w): raise Refused("That window is gone or shows something else now. I typed nothing.", "failed")
     if title and stem(w) in (*WEB, "discord", "discordptb", "discordcanary") and re.sub(r"^\W*\(\d+\+?\)\s*", "", w["title"])[:150] != re.sub(r"^\W*\(\d+\+?\)\s*", "", title)[:150]: raise Refused("Another page is open in that window now. I typed nothing.", "failed")          # a chat with somebody else
     if not H.focus(w): raise Refused(f"Windows did not let me bring {name(w)} to the front. Click into it once, then say it again.", "failed")
@@ -258,7 +267,7 @@ SAID = [(re.compile(rf"^(?:{p})$", re.I), t, k, home) for p, t, k, home in (    
     (r"(?:message|text|write|dm|tell) (?P<who>[\w@][\w .#-]{1,40}?) on discord(?: that| saying|:|,)? (?P<text>.+)|(?:dm) (?P<who2>[\w@][\w.#-]{1,40}) (?P<text2>.+)", "pc_message", {}, 1),
     # sound
     (rf"(?:set |turn |put |make )?{SND}(?: (?:up|down))?(?: (?:to|at|on))? (?P<to>\d{{1,3}})(?: ?%| percent)?|(?:turn|put|set) it (?:(?:up |down )?to|at) (?P<to2>\d{{1,3}})(?: ?%| percent)", "pc_volume", {}, 1),
-    (rf"(?:turn |put |crank |pump )?(?:{SND}|{MUS}|it|this|that) (?:up|louder|higher)(?: a (?:bit|little))?|(?:turn|crank|pump) up {SND.replace('|audio', '|audio|music')}|(?:turn|crank|pump) up (?:the )?music|(?:(?:a (?:bit|little)|make it|go) )?louder|(?:raise|increase) {SND}|i can'?t hear (?:it|anything|you)|(?:it's |that's )?too quiet", "pc_volume", {"way": "up"}, 1),
+    (rf"(?:turn |put |crank |pump )?(?:{SND}|{MUS}|it|this|that) (?:up|louder|higher)(?: a (?:bit|little))?|(?:turn|crank|pump) up {SND.replace('|audio', '|audio|music')}|(?:turn|crank|pump) up (?:the )?music|(?:(?:a (?:bit|little)|make it|go) )?louder|(?:raise|increase) {SND}|i can'?t hear (?:it|anything|the (?:music|song|video))|(?:it's |that's )?too quiet", "pc_volume", {"way": "up"}, 1),
     (rf"(?:turn |put )?(?:{SND}|{MUS}|it|this|that) (?:down|lower|quieter|softer)(?: a (?:bit|little))?|turn down (?:{SND}|the music)|(?:(?:a (?:bit|little)|make it|go) )?quieter|(?:lower|decrease|reduce) {SND}|(?:it's |that's )?too loud", "pc_volume", {"way": "down"}, 1),
     (rf"mute(?: (?:it|this|that|everything|{SND}))?|{SND} off|turn (?:off {SND}|{SND} off)|silence(?: it)?", "pc_volume", {"way": "mute"}, 1), (rf"un ?mute(?: (?:it|this|that|everything|{SND}))?|{SND} (?:back )?on|turn (?:on {SND}|{SND} (?:back )?on)", "pc_volume", {"way": "unmute"}, 1),
     (rf"(?:what(?:'s| is)|how (?:loud|high) is) (?:{SND}|it)(?: (?:at|now|on))?", "pc_volume", {"way": "now"}, 0),
@@ -268,7 +277,7 @@ SAID = [(re.compile(rf"^(?:{p})$", re.I), t, k, home) for p, t, k, home in (    
     (rf"(?:skip|next|play the next|go to the next) {MUS}(?: please)?|next (?:one )?(?:song|track)|skip (?:this|that)(?: one| song)?", "pc_music", {"do": "next"}, 1), (r"next(?: one)?|skip(?: it)?", "pc_music", {"do": "next"}, 0),
     (r"(?:previous|last|go back to the last|play the (?:previous|last)) (?:song|track|one)|(?:go )?back a (?:song|track)", "pc_music", {"do": "back"}, 1),
     (r"what(?:'s| is| are we| am i)? (?:playing|listening to)(?: (?:right )?now)?|(?:what|which) (?:song|track|music) is (?:this|that|playing|on)(?: now)?|what(?:'s| is) this song|name (?:this|that) song", "pc_music", {"do": "now"}, 1),
-    (r"(?:play|put on|throw on)(?: me)?(?: some| a little| a bit of)? (?P<what>(?!(?:a |the |some |me |with )?(?:games?|chess|trivia|quiz|video|videos|sound|recording|file|briefing|brief|message|voicemail|it|that|this|back|dead|along|again|next|previous|last|first|second|third|devil'?s advocate|[\w ]+ with me)\b)[\w$][\w '&$.,!-]{1,80}?)(?: (?:on|in|from|with) spotify)?(?: for me)?", "pc_music", {"do": "find"}, 1),
+    (r"(?:play|put on|throw on)(?: me)?(?: some| a little| a bit of)? (?P<what>(?!(?:a |the |some |me |with )?(?:games?|chess|trivia|quiz|video|videos|sound|recording|file|(?:\w+ )?(?:briefing|brief|messages?|voicemails?|news|notes|calendar|emails?)|(?:my |the )?(?:to ?do(?: list)?|list|shopping list)|hold|reminders?|timers?|planner|around|out|(?:twenty|20) questions|therapist|(?:angry |difficult |annoyed )?(?:clients?|customers?|interviewer)|pretend|it|that|this|back|dead|along|again|next|previous|last|first|second|third|devil'?s advocate|[\w ]+ with me)\b)[\w$][\w '&$.,!-]{1,80}?)(?: (?:on|in|from|with) spotify)?(?: for me)?", "pc_music", {"do": "find"}, 1),
     # windows
     (rf"{PUT} {a_} (?:on |to |at )?(?:the )?left(?: side| half)? (?:and|with|,)+ (?:put )?{b_} (?:on |to |at )?(?:the )?right(?: side| half)?|{X.format('a2')} (?:on the )?left,? (?:and )?{X.format('b2')} (?:on the )?right", "pc_side", {}, 1),
     (rf"{PUT} {b_} (?:on |to |at )?(?:the )?right(?: side| half)? (?:and|with|,)+ (?:put )?{a_} (?:on |to |at )?(?:the )?left(?: side| half)?", "pc_side", {}, 1),
@@ -279,10 +288,10 @@ SAID = [(re.compile(rf"^(?:{p})$", re.I), t, k, home) for p, t, k, home in (    
     (r"(?:what|which)(?:'s| is| are|s)? (?:apps?|programs?|windows?|things?)?(?: are| is| do i have)? ?(?:open|running)(?: (?:right )?now)?|(?:show|list)(?: me)? (?:my |the |all )*(?:open )?(?:windows|apps|programs)", "pc_windows", {"do": "list"}, 0), (r"(?:what|which) (?:windows|apps|programs)(?: are| do i have)? (?:open|running)(?: (?:right )?now)?|(?:show|list)(?: me)? (?:my |the |all )*open (?:windows|apps|programs)", "pc_windows", {"do": "list"}, 1),
     (r"(?:maximi[sz]e|full ?screen|blow up)(?: (?P<what>.+?))?|make (?P<what2>.+?) (?:full ?screen|bigger|fill the screen|full)", "pc_window", {"how": "full"}, 2), (r"(?:minimi[sz]e|hide|put down)(?: (?P<what>.+?))?", "pc_window", {"how": "down"}, 2),
     (r"(?:put|move|snap|drag) (?P<what>.+?) (?:on|to) the other (?:screen|monitor|display)", "pc_window", {"how": "other"}, 2), (r"(?:put|move|snap|drag) (?P<what>.+?) (?:on |to |at )?(?:the )?(?P<how>left|right)(?: side| half)?(?: of the screen)?", "pc_window", {}, 2),
-    (r"(?:bring|pull) (?:up )?(?P<what>.+?) (?:to the front|up front|forward|up)|(?:switch|jump|flip|tab)(?: over| back)? to (?P<what2>.+)|focus(?: on)? (?P<what3>.+)|go (?:back )?to (?P<what4>.+)", "pc_window", {"how": "front"}, 2),
+    (r"(?:bring|pull) (?:up )?(?P<what>.+?) (?:to the front|up front|forward|up)|(?:switch|jump|flip|tab)(?: over| back)? to (?P<what2>.+)|focus(?: on)? (?P<what3>(?!(?:my |the )?(?:mail|email|calendar|settings|weather|clock)\b).+)|go (?:back )?to (?P<what4>(?!(?:my |the )?(?:mail|email|calendar|settings|weather|clock)\b).+)", "pc_window", {"how": "front"}, 2),
     (r"(?:close|quit|exit|shut) (?:down |out of )?(?P<what>(?!(?:it|this|that|everything|all|tab|the tab|my eyes)$)[\w .+'-]{2,40})|get rid of (?P<what2>\w[\w .+-]{1,30}) window", "pc_close", {}, 2),
     # letters, copy, picture, lock
-    (r"type (?P<text>(?!of\b|up\b|what i say|everything).+?) (?:in|into|on|to) (?P<into>(?:my |the )?[\w .&'-]{2,30})", "pc_type", {}, 2), (r"type (?!of\b|up\b|what i say|everything i say)(?:this:? |out:? |the words? |in )?(?P<text>.+)", "pc_type", {}, 1),
+    (r"type (?P<text>(?!of\b|up\b|what i say|everything).+?) (?:in|into|on|to) (?P<into>(?:my |the )?[\w .&'-]{2,30})", "pc_type", {}, 2), (r"type (?!of\b|up\b|what i say|everything i say|(?:this |it |that )?up\b|faster|slower|(?:me |us )?(?:an?|the|my) (?:email|mail|letter|message|text|note|reply|answer|post)\b)(?:this:? |out:? |the words? |in )?(?P<text>.+)", "pc_type", {}, 1),
     (r"(?:take|grab|get|make|snap)(?: me)? (?:a |another )?(?:screen ?shot|picture of (?:my |the )?screen|screen grab)(?: of (?:it|this|that|my screen|the screen))?|screen ?shot(?: (?:it|this|that|please))?", "pc_shot", {}, 1),
     (r"lock(?: (?:it|up|(?:my |the |this )?(?:computer|screen|windows|machine)))?(?: up| down)?", "pc_lock", {}, 0), (r"lock (?:my |the |this )?(?:computer|screen|windows|machine)", "pc_lock", {}, 1),
     # desk, search, slow, update
@@ -304,6 +313,8 @@ def hear(t, sure=False):
         if not (m := r.match(t)) or not (sure or home): continue
         g = {k.rstrip("0123456789"): v.strip(" \"',") for k, v in m.groupdict().items() if v and v.strip()}; a = {**more, **g}
         if home == 2 and not sure and (w := a.get("into") or a.get("what")) and not (M.WIN and app_there(w)): continue
+        if tool_ == "pc_side" and not sure and a.get("a") and not (M.WIN and app_there(a["a"]) and app_there(a["b"])): continue          # "june and july side by side" are no programs
+        if tool_ in ("pc_call", "pc_message") and not sure and re.match(r"(?:me|us|it|an?|the|this|that|some|every\w+|people)\b(?!_)", a["who"], re.I): return None
         if tool_ in ("pc_close", "pc_window") and STAYS_OFF.search(a.get("what", "")): return None
         if tool_ == "pc_volume":
             if "to" in a:

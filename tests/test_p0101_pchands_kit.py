@@ -28,7 +28,7 @@ class Fake(hands.Hands):
     def real(self, w): return next(x for x in self.L if x["id"] == w["id"])
     def screens(self): return [{"x": 0, "y": 0, "w": 1920, "h": 1040, "main": True}, *([{"x": 1920, "y": 0, "w": 1280, "h": 984, "main": False}] if getattr(self, "two", False) else [])]
     def up(self, w): r = self.real(w); self.L.remove(r); self.L.insert(0, r); r["min"] = False
-    def place(self, w, x, y, wide, high):
+    def place(self, w, x, y, wide, high, back=False):
         if hands.leave(w) or not self.there(w) or w["exe"] in self.stuck: return False
         self.real(w).update(x=x, y=y, w=wide, h=high, min=False, max=False); self.did.append(("place", w["exe"])); return True
     def show(self, w, how):
@@ -62,9 +62,11 @@ class Fake(hands.Hands):
         else: self.text[w["exe"]] = self.text.get(w["exe"], "") + text
         return "ok"
     def media(self, what): self.did.append(("media", what)); s = self.w("spotify"); s and what in ("next", "back") and s.update(title={"next": "Song B - K1", "back": "Song A - K1"}[what]); return True
-    def button(self, w, names, words="", seconds=5, look=False):
+    def button(self, w, names, words="", seconds=5, look=False, title=""):
         if hands.leave(w) or not self.there(w): return False
         if look: return "Disconnect" in names and self.in_call
+        if getattr(self, "swap", None): self.real(w)["title"] = self.swap; self.swap = None          # he clicks another chat while Windows still looks for the button
+        if title and self.real(w)["title"] != title: return False
         self.did.append(("button", w["exe"], names[0], words))
         if "Disconnect" in names and self.in_call: self.in_call = False; return True
         if "Start Voice Call" in names and not self.in_call and "@" in self.real(w)["title"] and getattr(self, "offers", True): self.ring(self.real(w)); return True
