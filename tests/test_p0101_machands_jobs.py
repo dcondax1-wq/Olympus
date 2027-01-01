@@ -1,5 +1,5 @@
 """python3 -m unittest tests.test_p0101_machands_jobs   (core/tools_machands.py by his plain sentences on a PRETEND Mac: no real one ran this, nobody is rung)"""
-import json, pathlib, re, subprocess, time, unittest
+import json, pathlib, re, subprocess, time, unittest, urllib.parse
 from unittest import mock
 from core import brain, context, server, store, tools, tools_machands as H
 from core.mac import hands
@@ -27,7 +27,7 @@ class Mac(N.Mac):
         if j == "open": return {"ok": True, "state": "open", "title": t}
         if plain(t) not in map(plain, g["expect"]) and not g["anyway"]: return {"ok": False, "why": "who", "title": t}
         self.sound.add("Discord"); return {"ok": True, "state": "rings", "title": t}
-    def people(self, n): return [p for p in self.book if n.lower() in (p["name"] + p["nick"]).lower()]
+    def people(self, n, wait=40): self.looked = getattr(self, 'looked', 0) + 1; return [p for p in self.book if n.lower() in (p["name"] + p["nick"]).lower()]
     def note(self, h): self.kept.append(("note", h)); return "x"
     def remind(self, t, at=None, day=False): self.kept.append(("remind", t, at, day)); return "Reminders"
     def event(self, t, a, b, day=False): self.kept.append(("event", t, a, b, day)); return "Home"
@@ -105,7 +105,7 @@ class Small(Base):
         self.mac.P += [dict(pid=77, cpu=180.0, mb=5000, since=9, name="Google Chrome Helper", path="/Applications/Google Chrome.app/Contents/Frameworks/x"), dict(pid=78, cpu=40.0, mb=900, since=9, name="Google Chrome", path="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")]
         for s in ("what is slowing my mac", "what's slowing down my mac", "why is my mac so slow", "my macbook is so slow"): r = self.ok(self.say(s), "Google Chrome works hard", "close Google Chrome"); self.assertEqual(220, r["items"][0]["cpu"])
     def test_clipboard(self):
-        self.ok(self.say("copy: 12 Oak Street"), "Copied"); self.assertEqual("12 Oak Street", self.mac.clip); self.mac.paste = {"text": "12 Oak Street"}; self.ok(self.say("what's on my clipboard"), "12 Oak Street")
+        self.ok(self.say("copy: 12 Oak Street"), "Copied"); self.assertEqual("12 Oak Street", self.mac.clip); self.mac.paste = {"text": "12 Oak Street"}; r = self.ok(self.say("what's on my clipboard"), "on the screen"); self.assertNotIn("Oak", r["say"]); self.assertEqual("12 Oak Street", r["visual"]["data"]["items"][0]["t"])
         for s in ("hunter2Passw0rd99", "api_key = 1", "ghp_Ab3dEf6hIj9kLm"): self.mac.paste = {"text": s}; r = self.say("what's on my clipboard"); self.assertNotIn(s, json.dumps(r))
     def test_web(self):
         self.ok(self.say("search youtube for lofi beats"), "YouTube"); self.assertEqual("https://www.youtube.com/results?search_query=lofi%20beats", self.mac.opened[-1][0]); self.ok(self.say("search youtube for lofi & beats on my mac")); self.assertTrue(self.mac.opened[-1][0].endswith("lofi%20%26%20beats")); self.ok(self.say("google roof prices on my mac"), "Google")
@@ -142,6 +142,50 @@ class Small(Base):
             if n == "mac_shot": a = {}
             r = tools.call(n, a, "jarvis", mission="m1", step="s1"); self.assertFalse(r["ok"], (n, r)) if n != "mac_apps" else self.assertEqual([], self.mac.went)
         self.assertEqual(([], [], [], []), (self.mac.asks, self.mac.went, self.mac.keys, self.mac.kept))
+
+
+class Review(Base):
+    """what a second pair of eyes found on January 1"""
+    def setUp(self): super().setUp(); self.mac.book = [dict(name="Christopher Hale", nick="", phones=[["mobile", "(555) 010-1111"]], mails=[]), dict(name="Joanna Lee", nick="", phones=[["mobile", "(555) 010-2222"]], mails=[]), dict(name="Mom", nick="", phones=[["mobile", "(555) 010-2345"]], mails=[])]
+    def sent(self): return urllib.parse.unquote(self.mac.went[-1])
+    def test_the_clipboard_is_never_said_or_passed_on(self):
+        for s in ("Tr0ub4dor&3", "correct-horse-battery-staple", "4111 1111 1111 1111", "ab1" * 200):
+            self.mac.paste = {"text": s}; r = self.say("what's on my clipboard"); self.assertNotIn(s, r["say"]); seen = []
+            with mock.patch.object(brain, "ask", side_effect=lambda *a, **k: seen.append(repr((a, k))) or (_ for _ in ()).throw(tools.Refused("no"))): self.say("and what does that remind you of in general")
+            self.assertFalse([x for x in [*seen, json.dumps(store.logs(200), default=str), json.dumps([c for c in store.find("chat", limit=50)], default=str), json.dumps(context.talk(), default=str)] if s in x], s)
+    def test_no_name_is_an_option(self):
+        r = tools.call("mac_reach", {"way": "phone", "who": "-erun=()=>{}"}, "jarvis"); self.assertFalse(r["ok"]); self.assertEqual([], self.mac.went)
+        with mock.patch.object(hands.subprocess, "run") as run: run.return_value = mock.Mock(returncode=0, stdout="[]", stderr=""); hands.Mac().people("-erun=1"); self.assertEqual(" -erun=1", run.call_args[0][0][-1])
+    def test_missions(self):
+        for n in ("mac_front", "mac_slow", "mac_reach", "mac_discord", "mac_shot"): self.assertEqual("denied", tools.call(n, {"mac_reach": {"way": "phone", "who": "Mom"}, "mac_discord": {"do": "call", "who": "Sam"}}.get(n, {}), "jarvis", mission="m1").get("kind"), n)
+        self.assertTrue(tools.call("mac_app", {"app": "Spotify"}, "jarvis", mission="m1")["ok"])          # "every morning at 8 open spotify"
+    def test_who(self):
+        self.no(self.say("call her"), ""); self.assertEqual([], self.mac.went); self.no(self.say("text him I'm late"), "Who"); self.say("never mind"); self.assertEqual([], self.mac.went)
+        self.no(self.say("call ann"), "Do you mean Joanna Lee"); self.assertEqual([], self.mac.went); self.ok(self.say("yes"), "Joanna Lee"); self.assertIn("5550102222", self.mac.went[-1]); n = len(self.mac.went)
+        self.no(self.say("call chris"), "Christopher Hale"); self.say("no"); self.assertEqual(n, len(self.mac.went))
+        store.put("contact", {"title": "Bob Ross", "name": "Bob Ross", "phone": "(555) 010-9999", "note": "friend of mom and dad"}); self.ok(self.say("text mom I'm late"), "Mom"); self.assertIn("5550102345", self.mac.went[-1])
+    def test_his_own_words(self):
+        for s, w in (("text mom the photos are on my mac", "the photos are on my mac"), ("text mom I'm leaving now", "I'm leaving now"), ("text mom are you home?", "are you home?"), ("text mom what time is dinner", "what time is dinner?"), ("text mom what a day", "what a day"), ("text mom 10 minutes away", "10 minutes away"), ("text Mom OK see you soon", "OK see you soon"), ("text Mom Running late", "Running late"), ("text mom I'm late on my mac", "I'm late")): self.ok(self.say(s), "Mom"); self.assertTrue(self.sent().endswith("body=" + w), (s, self.sent())); self.assertIn("5550102345", self.sent())
+        self.ok(self.say("text 555 010 7777 that the page is ready")); self.assertIn("5550107777", self.sent()); self.assertNotEqual("mac_note", self.did("make a note that the invoice is on my laptop")); self.mac.clip = "old"; self.say("copy that to my clipboard"); self.assertEqual("old", self.mac.clip)
+    def test_mixed(self):
+        self.assertEqual({"parts": ["text mom I'm late", "open the calendar"]}, tools.match("text mom I'm late and open the calendar")[1]) if self.did("open the calendar") not in tools.WEAK else None
+        r = self.ok(self.say("take a screenshot and open spotify"), "picture"); self.assertIn("Spotify", r["say"]); self.ok(self.say("text mom I'm late and bring milk")); self.assertTrue(self.sent().endswith("I'm late and bring milk")); r = self.say("open spotify and start a timer for 10 minutes"); self.assertTrue(r["ok"], r)
+    def test_when(self):
+        self.no(self.say("add dentist to apple calendar"), "When is Dentist"); self.ok(self.say("tomorrow at 3pm"), "Dentist is in your calendar"); self.assertEqual("Dentist", self.mac.kept[-1][1]); n = len(self.mac.kept)
+        for s in ("remind me on my mac to take my pills every day at 9am", "add gym to apple calendar every monday at 7am"): self.say(s); self.say("never mind"); self.assertEqual(n, len(self.mac.kept), s)
+    def test_a_question_does_not_swallow_an_order(self):
+        for want, age in (("name", 5), ("words", 7200)): context.keep(ask={"tool": "weather", "args": {}, "slot": "town", "choices": [], "want": want, "say": "For which town?", "at": time.time() - age}); self.assertEqual("mac_discord", self.did("call nova on discord"), want); context.keep(ask=None)
+    def test_contacts_are_asked_once(self): self.mac.looked = 0; self.ok(self.say("call mom"), "Press Call"); self.assertLessEqual(self.mac.looked, 1)
+    def test_contacts_closed(self):
+        with mock.patch.object(self.mac, "people", side_effect=tools.Refused("macOS has not let me look at Contacts yet.", "not_ready")): self.no(self.say("call mom"), "Contacts")
+    def test_half_a_word(self):
+        self.mac.A.update({"Visual Studio Code": "/Applications/Visual Studio Code.app", "Numbers": "/Applications/Numbers.app", "Preview": "/System/Applications/Preview.app", "Time Machine": "/System/Applications/Time Machine.app"})
+        for s in ("show me the preview", "focus on code", "show me the numbers", "show me the time"): self.assertNotEqual("mac_app", self.did(s), s)
+        for s in ("switch to spotify", "show me spotify", "focus on spotify", "bring up the numbers app"): self.assertEqual("mac_app", self.did(s), s)
+    def test_call_words(self):
+        with mock.patch.object(H, "client_call", lambda: True): self.assertEqual("call_end", self.did("end the call"))
+        self.ok(self.say("call mom")); self.mac.P.append(dict(pid=77, cpu=1.0, mb=90, since=9, name="FaceTime", path="/System/Applications/FaceTime.app/Contents/MacOS/FaceTime")); self.ok(self.say("hang up"), "Hung up")
+        self.assertEqual(("mac_discord_press", {"press": "me"}), tools.match("press call for me")); self.assertEqual({"where": "wikipedia", "words": "hamilton"}, tools.match("look up hamilton on wikipedia")[1])
 
 
 class Scripts(unittest.TestCase):

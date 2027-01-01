@@ -6,6 +6,7 @@ let bad = 0, n = 0; const is = (name, ok, more) => { n++; if (!ok) bad++; consol
 const MAC = `
 import os, runpy, sys, tempfile
 os.environ.setdefault("OLYMPUS_HOME", tempfile.mkdtemp()); sys.path.insert(0, os.getcwd())
+os.environ["HOME"] = h = tempfile.mkdtemp(); os.makedirs(h + "/Desktop")
 from core import tools_machands as H
 from core.mac import hands
 from tests.test_p0101_machands_jobs import Mac, STEPS
@@ -21,6 +22,6 @@ hands.H = Mac(); H.steps = lambda: STEPS; runpy.run_path("tests/remote_site.py",
   const ask = (s) => P.evaluate(async (q) => { const r = await Promise.race([window.JARVIS_SMART.ask(q), new Promise((ok) => setTimeout(ok, 25000, { text: 'NO ANSWER' }))]); return { text: String((r && (r.text || r.say)) || ''), from: r && r.from, private: r && r.private }; }, s);
   const turn = async (s, want) => { const t0 = Date.now(), r = await ask(s), good = want.test(r.text); is(`${s} -> ${r.text.slice(0, 110)} (${((Date.now() - t0) / 1000).toFixed(1)} s)`, good, r); return r; };
   const r = await turn('volume 40 on my mac', /40/); is('it says which machine answered, and it stays private', /Mac/.test(r.from || '') && r.private === true, r);
-  await turn('pause the music on my macbook', /paus/i); await turn('call Nova_7 on discord on my mac', /only open the chat/i); await turn('press it for me', /Ringing Nova_7/); await turn('hang up on my mac', /Hung up/); await turn('take a screenshot on my mac', /desktop|May I|open to me/i);
+  await turn('pause the music on my macbook', /paus/i); await turn('call Nova_7 on discord on my mac', /only open the chat/i); await turn('press it for me', /Ringing Nova_7/); await turn('hang up on my mac', /Hung up/); await turn('take a screenshot on my mac', /picture of your screen is on your desktop|May I/i); await turn('yes', /picture of your screen is on your desktop/i);
   is('no page errors', !errs.length, errs); console.log(`${n - bad}/${n}`); await b.close(); srv.close(); mac.stdin.end(); process.exit(bad ? 1 : 0);
 })().catch((e) => { console.log('FAIL', String(e).slice(0, 600)); process.exit(1); });

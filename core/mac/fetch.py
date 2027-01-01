@@ -2,7 +2,7 @@
 The whole repo is 2 GB, so its ready-made tarball is no use here: GitHub lists the folders and only those files are loaded (unchanged ones are taken from the copy
 already here). The new copy replaces the old one only when it is complete, compiles and has opened a copy of his records; HOME/app.old is the one before.
 python3 fetch.py --back HOME   puts that one back. Standard library only: it runs before the core exists."""
-import concurrent.futures, contextlib, hashlib, json, os, pathlib, py_compile, shutil, sqlite3, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures, contextlib, hashlib, json, os, pathlib, py_compile, shutil, socket, sqlite3, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 
 REPO, FOLDERS = "dcondax1-wq/Olympus", ("core", "connector", "friday", "agency/os", "docs/os")          # plus what each one's NEEDS.txt names: one file, or one folder/ , per line
 API, RAW = os.environ.get("OLY_API", "https://api.github.com"), os.environ.get("OLY_RAW", "https://raw.githubusercontent.com"); KEY = os.environ.get("OLY_TOKEN")           # tests only
@@ -20,14 +20,34 @@ def get(url, tries=4):
     sys.exit("The download did not come through. Is this computer online? The old copy, if there is one, is untouched.")
 
 
-def trial(app, home):
-    """does this build start, and does it read his records? On a copy, so a bad build never touches them -> "" or its last words"""
+def trial(app, home, new=False):
+    """does this build start, and does it read his records? On a copy, so a bad build never touches them -> "" or its last words. A new one has to do more: every part for the Mac is whole, and the started
+    program answers. The one before already ran here: nothing of that may stand in the way back to it"""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
         if (home / "core.db").is_file():
             with contextlib.closing(sqlite3.connect(home / "core.db")) as a, contextlib.closing(sqlite3.connect(pathlib.Path(t) / "core.db")) as b: a.backup(b)
-        try: r = subprocess.run([sys.executable, "-c", "from core import server, store, tools; tools.load(); store.find(limit=5); print('fine', len(tools.TOOLS))"], cwd=app, env={**os.environ, "OLYMPUS_HOME": t, "OLYMPUS_TEST": "1", "PYTHONDONTWRITEBYTECODE": "1"}, capture_output=True, text=True, timeout=180)
+        try: r = subprocess.run([sys.executable, "-c", "import sys; from core import server, store, tools; tools.load(); store.find(limit=5); bad = [f'{k}: {v}' for k, v in tools.BROKEN.items() if k.startswith('tools_mac')] if os.environ.get('OLY_WHOLE') else []; print('fine' if not bad else bad[0], len(tools.TOOLS))".replace("import sys;", "import os, sys;")], cwd=app, env={**os.environ, "OLYMPUS_HOME": t, "OLYMPUS_TEST": "1", "PYTHONDONTWRITEBYTECODE": "1", **({"OLY_WHOLE": "1"} if new and (sys.platform == "darwin" or os.environ.get("OLY_MAC")) else {})}, capture_output=True, text=True, timeout=180)
         except (OSError, subprocess.TimeoutExpired) as e: return type(e).__name__
-        return "" if r.returncode == 0 and "fine" in r.stdout else ((r.stderr or r.stdout).strip().split("\n") or ["no words"])[-1][:200]
+        if r.returncode or not r.stdout.strip().split("\n")[-1].startswith("fine"): return ((r.stderr or r.stdout).strip().split("\n") or ["no words"])[-1][:200]
+        return answers(app, t) if new else ""
+
+
+def answers(app, t, wait=60):
+    """the whole program, started for a moment with an empty home and on a free place: does it answer? No records of his are in there, so nothing of his runs twice -> "" or why not"""
+    with contextlib.closing(socket.socket()) as s: s.bind(("127.0.0.1", 0)); n = s.getsockname()[1]
+    h = pathlib.Path(t) / "empty"; h.mkdir(); web = urllib.request.build_opener(urllib.request.ProxyHandler({})); end = time.time() + wait
+    with open(h / "out", "w+b") as out:
+        p = subprocess.Popen([sys.executable, "-m", "core"], cwd=app, env={**os.environ, "OLYMPUS_HOME": str(h), "OLYMPUS_PORT": str(n), "OLYMPUS_TEST": "1", "PYTHONDONTWRITEBYTECODE": "1"}, stdin=subprocess.DEVNULL, stdout=out, stderr=out)
+        try:
+            while time.time() < end and p.poll() is None:
+                with contextlib.suppress(OSError, ValueError):
+                    if "at" in json.loads(web.open(f"http://127.0.0.1:{n}/api/stamp", timeout=5).read()): return ""
+                time.sleep(.2)
+            out.seek(0); return (out.read().decode("utf-8", "replace").strip().split("\n")[-1] or "it does not answer")[:200] if p.poll() is not None else "it does not answer"
+        finally:
+            p.terminate()
+            try: p.wait(10)
+            except subprocess.TimeoutExpired: p.kill(); p.wait(10)
 
 
 def back(home):
@@ -71,7 +91,7 @@ def main(home, ref="pc"):
         with concurrent.futures.ThreadPoolExecutor(8) as e: n = sum(e.map(one, files))
     except (ValueError, py_compile.PyCompileError) as x: shutil.rmtree(new, True); sys.exit(f"A file came in damaged ({type(x).__name__}). Nothing was changed. Run the same line again.")
     shutil.rmtree(new / ".check", True); (new / "VERSION").write_text(f"{ref} {sha}\n")
-    if (why := trial(new, home)): shutil.rmtree(new, True); sys.exit(f"The new version did not start ({why}). The one you have stays as it is.")
+    if (why := trial(new, home, new=True)): shutil.rmtree(new, True); sys.exit(f"The new version did not start ({why}). The one you have stays as it is.")
     shutil.rmtree(old, True)
     if app.exists(): app.rename(old)
     new.rename(app); print(f"{n} files, version {sha[:8]}")

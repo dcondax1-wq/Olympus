@@ -1,5 +1,5 @@
 """python3 -m unittest tests.test_p0101_machands_renew   the Mac helper renews itself (core/mac/renew.py, core/tools_macrenew.py): the real fetch.py, a pretend GitHub on this computer, a tiny Olympus, no launchd"""
-import hashlib, http.server, json, os, pathlib, re, shutil, subprocess, sys, tempfile, threading, time, types, unittest, urllib.parse
+import hashlib, http.server, json, os, pathlib, re, shutil, sqlite3, subprocess, sys, tempfile, threading, time, types, unittest, urllib.parse
 from unittest import mock
 os.environ.setdefault("OLYMPUS_HOME", tempfile.mkdtemp())
 from core import context, server, store, tools, tools_macrenew as R
@@ -7,7 +7,12 @@ from core.mac import fetch, renew
 from tests import pretend_mac
 tools.load()
 ROOT = pathlib.Path(__file__).resolve().parent.parent; A, B, C, D = ("a1" * 20, "b2" * 20, "c3" * 20, "d4" * 20)
-TINY = {"core/__init__.py": b"", "core/__main__.py": b"print('on')\n", "core/server.py": b"", "core/store.py": b"def find(**k): return []\n", "core/tools.py": b"TOOLS = {}\ndef load(): pass\n", "core/mac/__init__.py": b"", "core/mac/fetch.py": (ROOT / "core/mac/fetch.py").read_bytes(),
+TINY = {"core/__init__.py": b"", "core/__main__.py": b"""import http.server, os
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self): self.send_response(200); self.end_headers(); self.wfile.write(b'{"at": 1}')
+    def log_message(self, *a): pass
+http.server.HTTPServer(("127.0.0.1", int(os.environ["OLYMPUS_PORT"])), H).serve_forever()
+""", "core/server.py": b"", "core/store.py": b"def find(**k): return []\n", "core/tools.py": b"TOOLS, BROKEN = {}, {}\ndef load(): pass\n", "core/mac/__init__.py": b"", "core/mac/fetch.py": (ROOT / "core/mac/fetch.py").read_bytes(),
         "connector/a.txt": b"a", "friday/a.txt": b"a", "agency/os/a.txt": b"a", "docs/os/a.txt": b"a", "data/board.json": b"1", "core/mac/NEEDS.txt": b"# one file\nsite/calls/steps.json   # why\n", "site/calls/steps.json": b"1"}
 
 
@@ -123,6 +128,22 @@ class Update(Base):
         seen = []
         with mock.patch.object(renew.subprocess, "run", lambda c, **k: seen.append((c, k)) or types.SimpleNamespace(returncode=1, stdout="", stderr="The download did not come through.")): renew.renew()
         c, k = seen[0]; self.assertEqual([sys.executable, "-I", str(self.h / "app/core/mac/fetch.py"), str(self.h), "pc"], c); self.assertNotIn("shell", k); self.assertNotRegex((ROOT / "core/mac/renew.py").read_text("utf-8") + (ROOT / "core/tools_macrenew.py").read_text("utf-8"), r"shell=True|os\.system|eval\(|exec\(")
+
+
+class Trial(unittest.TestCase):
+    """a build is tried as a whole before it takes the place of the one he has"""
+    def setUp(self):
+        self.h = pathlib.Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.h, True); self.a = self.h / "app"
+        for k, v in TINY.items(): p = self.a / k; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(v)
+    def test_fine(self): self.assertEqual("", fetch.trial(self.a, self.h, new=True))
+    def test_a_fault_in_the_program_itself(self): (self.a / "core/__main__.py").write_text("raise RuntimeError('no start')\n"); self.assertIn("no start", fetch.trial(self.a, self.h, new=True))
+    def test_the_way_back_stays_open(self): (self.a / "core/__main__.py").write_text("raise RuntimeError('x')\n"); self.assertEqual("", fetch.trial(self.a, self.h))
+    def test_it_starts_and_says_nothing(self): (self.a / "core/__main__.py").write_text("import time\ntime.sleep(60)\n"); self.assertEqual("it does not answer", fetch.answers(self.a, self.h, wait=1))
+    def test_a_mac_part_that_is_broken(self):
+        (self.a / "core/tools.py").write_text("TOOLS, BROKEN = {}, {'tools_macrenew': 'ImportError: x'}\ndef load(): pass\n")
+        with mock.patch.dict(os.environ, {"OLY_MAC": "1"}): self.assertIn("tools_macrenew", fetch.trial(self.a, self.h, new=True))
+    def test_his_records_are_not_in_the_one_that_starts(self):
+        sqlite3.connect(self.h / "core.db").close(); (self.a / "core/__main__.py").write_text("import os, pathlib, sys\nsys.exit('home: ' + ','.join(sorted(os.listdir(os.environ['OLYMPUS_HOME']))))\n"); self.assertEqual("home: out", fetch.trial(self.a, self.h, new=True))
 
 
 class Again(Base):

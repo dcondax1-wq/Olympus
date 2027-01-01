@@ -63,7 +63,7 @@ class Mac:
     @property
     def on(self): return m.MAC
     def _js(self, script, *args, wait=20):
-        try: r = subprocess.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", script, *map(str, args)], capture_output=True, text=True, timeout=wait, stdin=subprocess.DEVNULL)
+        try: r = subprocess.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", script, *(" " + a if a.startswith("-") else a for a in map(str, args))], capture_output=True, text=True, timeout=wait, stdin=subprocess.DEVNULL)
         except (OSError, subprocess.TimeoutExpired): raise Refused("The Mac did not answer in time. Try once more.", "failed") from None
         if r.returncode:
             if re.search(r"-1719|-25211|assistive", r.stderr): raise Refused(ASK, "not_ready")
@@ -222,7 +222,7 @@ class Mac:
         """does this app play or hear sound right now? macOS keeps the Mac awake for it and writes down for whom. None = it does not say"""
         t = m.run(["/usr/bin/pmset", "-g", "assertions"]); P = {str(p["pid"]) for p in self.programs() if f"/{app}.app/" in p["path"]}
         return None if not t or not P else bool(P & set(re.findall(r"com\.apple\.audio\.[^\n]*(?:\n(?![ \t]*pid )[^\n]*?)*?Created for PID: (\d+)", t)))
-    def people(self, name): return self._js(PEOPLE, name, wait=40) or []
+    def people(self, name, wait=40): return self._js(PEOPLE, name, wait=wait) or []
     def note(self, html): return self._js(NOTE, html, wait=40)
     def remind(self, title, at=None, day=False): return self._js(REMIND, json.dumps({"title": title, "at": at, "day": day}), wait=40)
     def event(self, title, at, end, day=False): return self._js(EVENT, json.dumps({"title": title, "at": at, "end": end, "day": day}), wait=40)
