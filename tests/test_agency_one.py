@@ -46,6 +46,7 @@ def static():
     ours = "".join(AK.read(os.path.join(REN, n)) for n in ("agency.html", "agency_one.json", "agency-one.js", "agency-onecore.js", "agency-roof.js", "agency-life.js"))
     check("a. where he is stays rough: a town for the maps and one decimal for the forecast (whole degrees put it 36 miles off), no key called home or place, no exact spot in any file of the page", set(CFG["area"]) == {"town", "lat", "lon"} and all(round(CFG["area"][k], 1) == CFG["area"][k] for k in ("lat", "lon"))
           and not {"home", "place"} & set(CFG) and "{home}" not in says and not re.search(r"\b39\.[2-6]\d|\b77\.[2-6]\d|\b(?:his|my|your) (?:home|house|address|street)\b", ours, re.I), CFG["area"])
+    check("a. the picture never moves with the page's scrolling or the phone's tilt (owner 2027-01-01)", not re.search(r"""addEventListener\(\s*['"](?:scroll|deviceorientation|devicemotion)['"]|onscroll|scrollY|pageYOffset""", js + roof), re.findall(r".{0,40}scrollY.{0,40}", js + roof))
     check("a. nothing a roofer may not promise is in the words", not re.search(r"free roof|deductible|insurance claim|guarantee|#1|number one|our clients|other clients", says, re.I))
     check("a. the trade file holds no phone, email or street", not re.search(r"\d{3}[-. ]\d{4}|@|\b\d+ [A-Z]\w+ (St|Street|Ave|Rd|Road)\b", says))
     check("a. the sample, its pictures and its films are there", all(os.path.isfile(os.path.join(AK.WEB, "agency/demos", p)) for p in

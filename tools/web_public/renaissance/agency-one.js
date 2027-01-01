@@ -206,8 +206,8 @@ function hand() {
 function go() { if (mailing()) return; if (S.nocheck) return location.reload(); const s = cur(); if (s) sheet(s); else listSheet(); }
 
 // ---------------------------------------------------------------------------------------------- the light on the roof: the real hour, the real sky
-/** the camera leans a little when he scrolls, or moves the mouse; never with reduced motion */
-function lean() { let x = 0, on = 0; const f = () => { on = 0; if (roof) roof.lean(Math.max(0, Math.min(1, scrollY / Math.max(1, $('a1-hero').offsetHeight))), x); }, go = () => { if (!on) on = requestAnimationFrame(f); }; addEventListener('scroll', go, { passive: true }); if (matchMedia('(hover: hover)').matches) $('a1-hero').addEventListener('pointermove', (e) => { x = e.clientX / innerWidth * 2 - 1; go(); }); }
+/** the camera leans a little with the mouse on a computer; never when he says "hold still". Nothing moves on scroll (his rule, 2027-01-01) */
+function lean() { if (!matchMedia('(hover: hover)').matches) return; let x = 0, on = 0; const f = () => { on = 0; if (roof) roof.lean(0, x); }; $('a1-hero').addEventListener('pointermove', (e) => { x = e.clientX / innerWidth * 2 - 1; if (!on) on = requestAnimationFrame(f); }); }
 const hour = () => Math.max(0, Math.min(1, (C.local(now()).min - 420) / 660));
 function light() { if (roof) roof.set({ day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour(), snow: S.wx.snow, rain: S.wx.rain }); }
 async function sky() {
