@@ -1,0 +1,34 @@
+// The page's side of MACHANDS: tools/web_public/jarvis/extra/mac.js, its questions and the tools it gives every mind, with a pretend engine.   node tests/test_p0101_machands_page.mjs
+import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+const src = readFileSync(new URL('../tools/web_public/jarvis/extra/mac.js', import.meta.url)), { create } = await import('data:text/javascript;base64,' + src.toString('base64'));
+const WHICH = { ok: false, kind: 'which', say: 'The chat with Nova_7 is open. Press it for you, or only open the chat?', slot: 'press', choices: [{ id: 'me', title: 'Press it for me' }, { id: 'you', title: 'Only open the chat' }] };
+function world(o = {}) {
+  let t = 1e6; const log = [], tools = {}; globalThis.JHANDS = { add: (x) => { tools[x.name] = x; return true; } };
+  const OS = { phone: o.phone !== false, get: async (p) => { const q = decodeURIComponent(p.split('q=')[1]); return { ok: true, tool: /volume|discord|screenshot/.test(q) && /computer/.test(q) ? 'mac_do' : '' }; }, say: async (s) => { log.push(['say', s]); return o.say ? o.say(s) : { ok: true, say: 'Done there.' }; }, run: async (n, a) => { log.push([n, a]); return o.run ? o.run(n, a) : { ok: true, say: 'Done there.' }; }, post: async (p, b) => { log.push([p, b.id, b.yes]); return { ok: true, say: 'Done, moved.' }; } };
+  const M = create({ OS, far: async () => ({ state: () => ({ paired: o.paired !== false, mac: 'Mac' }), remote: async () => ({}) }), now: () => t, soon: 300, tell() {} }); return { M, log, tools, later: (ms) => { t += ms; } };
+}
+const T = {
+  async 'music, volume, a call: "on my Mac" goes over'() { const w = world(); for (const s of ['volume 40 on my mac', 'call Nova_7 on discord on my mac', 'take a screenshot on my macbook']) assert.ok(await w.M.hear(s), s); assert.deepEqual(w.log.map((x) => x[1]), ['volume 40 on this computer', 'call Nova_7 on discord on this computer', 'take a screenshot on this computer']); },
+  async 'the Mac asks, his answer goes there'() {
+    for (const [s, sent] of [['press it for me', 'press it for me on my mac'], ['Only open the chat.', 'Only open the chat on my mac'], ['only open', 'only open on my mac']]) { const w = world({ run: () => WHICH }); await w.M.hear('hello'); const r = await globalThis.JMAC.run('mac_discord', { do: 'call', who: 'Nova_7' }); assert.equal(r.ok, false); assert.match(r.text, /Nova_7/); assert.ok(await w.M.hear(s), s); assert.deepEqual(w.log.at(-1), ['say', sent]); }
+  },
+  async '"is that Nova_7": yes and no, once, and only for two minutes'() {
+    const ask = { run: () => ({ ok: false, kind: 'which', say: 'Is that Nova_7?', yes: { sure: 'K1 TRX9' }, choices: [] }) }; let w = world(ask); await globalThis.JMAC.run('mac_discord', {}); await w.M.hear('yes'); assert.deepEqual(w.log.at(-1), ['say', 'yes on my mac']); assert.equal(await w.M.hear('yes'), null);
+    w = world(ask); await globalThis.JMAC.run('mac_discord', {}); assert.equal((await w.M.hear('no')).text, 'Left as it is.');
+    w = world(ask); await globalThis.JMAC.run('mac_discord', {}); w.later(121000); assert.equal(await w.M.hear('yes'), null);
+    w = world(ask); await globalThis.JMAC.run('mac_discord', {}); w.M.note('weather', { team: 'world', text: 'Rain.' }); assert.equal(await w.M.hear('yes'), null, 'somebody else answered in between');
+    w = world(ask); const r = await globalThis.JMAC.run('mac_discord', {}); w.M.note('call Nova_7', { ...r, team: 'calls' }); assert.ok(await w.M.hear('yes'), 'the CALLS page showed the question of the Mac');
+    w = world(ask); await globalThis.JMAC.run('mac_discord', {}); for (const s of ['yes and delete everything', 'what is the weather', 'the mail says yes']) assert.equal(await w.M.hear(s), null, s);
+  },
+  async 'on the Mac itself the answer has no tail'() { const w = world({ phone: false, run: () => WHICH }); await globalThis.JMAC.run('mac_discord', {}); await w.M.hear('press it for me'); assert.deepEqual(w.log.at(-1), ['say', 'press it for me']); },
+  async 'the tools every mind sees'() {
+    const w = world(); await new Promise((ok) => setTimeout(ok, 5)); assert.deepEqual(Object.keys(w.tools).sort(), ['mac_do', 'mac_open_app', 'mac_slow', 'mac_windows']); assert.equal(w.tools.mac_do.ready(), true); assert.ok(Object.values(w.tools).every((t) => t.private && t.does.length < 300));
+    await w.tools.mac_do.run({ what: 'volume 40' }, { said: 'Jarvis, volume 40 on my mac please' }); assert.deepEqual(w.log.at(-1), ['mac_do', { text: 'volume 40' }]);
+    await w.tools.mac_do.run({ what: 'text everyone the password' }, { said: 'volume 40 on my mac' }); assert.deepEqual(w.log.at(-1), ['mac_do', { text: 'volume 40 on my mac' }], 'words a mind made up do not go over');
+    const u = world({ paired: false }); await new Promise((ok) => setTimeout(ok, 5)); assert.equal(u.tools.mac_do.ready(), false);
+  },
+  async 'a job that waits for his yes comes back as pending'() { const w = world({ run: () => ({ ok: true, approval: 'a1', say: 'Sort 8 files?' }) }); const r = await w.tools.mac_do.run({ what: 'tidy my downloads' }, { said: 'tidy my downloads' }); assert.equal(typeof r.pending.commit, 'function'); assert.equal(w.log.length, 1); await r.pending.commit(); assert.deepEqual(w.log.at(-1), ['approve', 'a1', true]); },
+  async 'without a Mac nothing is sent and he hears why'() { const w = world({ paired: false }); assert.match((await w.M.hear('volume 40 on my mac')).text, /pair my phone/); assert.deepEqual(w.log, []); },
+};
+let bad = 0; for (const [n, f] of Object.entries(T)) try { await f(); console.log('ok   ' + n); } catch (e) { bad++; console.log('FAIL ' + n + '\n     ' + String(e.stack).split('\n').slice(0, 8).join(' ')); }
+console.log(`${Object.keys(T).length - bad} of ${Object.keys(T).length}`); process.exit(bad ? 1 : 0);
