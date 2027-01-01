@@ -35,11 +35,15 @@ def level(t):
     if re.search(r"\b(?:easy|easier|easiest|friendly|friendlier|nice|nicer|kind|warm[- ]?up|gentle|level (?:1|one)|first level)\b", t, re.I): return "easy"
     return "busy" if re.search(r"\b(?:busy|normal|usual|medium|middle|level (?:2|two)|second level)\b", t, re.I) else ""
 ORDER = re.compile(r"^(?:remind me (?:to|at|in|on|tomorrow|tonight)|(?:set|start|cancel|stop) (?:a |an |the |my )?(?:[\w-]+ )?(?:[\w-]+ )?(?:timer|alarm)|what time is it|what(?:'?s| is) (?:the (?:weather|time|date|news)|my |on my |\d)|what day is (?:it|today)|how (?:are|is) my |how(?:'s| is) the (?:market|weather|agency|bot)|(?:add|put) .* (?:to|on) my |(?:open|show|read|check)(?: me)? (?:my|the (?:planner|agency|dashboard|calendar))\b|(?:build|make|create) (?:me )?(?:a |the )?(?:web ?site|site|page) for |(?:play|pause|skip) (?:some |the |this |my )?(?:music|song)|turn (?:on|off|up|down) |good ?night$|lock in$|write (?:me )?(?:a|an|the|my) |call it a (?:night|day)$|what is the capital|who won |note that i |take a note|tell me a joke|translate |search (?:for|the web)|google )", re.I)
+#   said to the customer and never told to JARVIS: "they said yes" and "I sold you a site" on a practice call are no deal and no fact about a real client
+TOLD = re.compile(r"^(?:(?:yes|yeah|ok|okay|well|so|great|deal)[, ]+)*(?:(?:they|he|she|we|you) (?:said|say|agreed|signed|paid|bought|took|owe)\b|i(?:'ll|'ve| will| can| have| would|'d)?\b(?! (?:want|need|would like|'d like) you to\b).*\byou(?:rs?|'ll|'re)?\b)", re.I)
 def aside(raw, tool=""):
     """plainly for JARVIS, not for the customer on the line. tool = the part of him that would take exactly this sentence, if any"""
     t = " ".join(str(raw).split()).strip(" .!?"); m = re.match(r"(?:(?:hey|ok(?:ay)?|so|wait|hold on)[, ]+)*jarvis\b[, ]*(.*)$", t, re.I)
     if m: return bool(m[1]) and not STOP.search(m[1])
-    t = re.sub(r"^(?:(?:ok(?:ay)?|so|hey|and|now|wait|please|hold on)[, ]+)+", "", t, flags=re.I); return bool(ORDER.match(t)) or bool(tool and tool != "sort_as" and not re.search(r"\b(?:you|your|you're)\b", t, re.I))
+    t = re.sub(r"^(?:(?:ok(?:ay)?|so|hey|and|now|wait|please|hold on)[, ]+)+", "", t, flags=re.I)
+    if TOLD.match(t) and not ORDER.match(t): return False
+    return bool(ORDER.match(t)) or bool(tool and tool != "sort_as" and not re.search(r"\b(?:you|your|you're)\b", t, re.I))
 
 
 ANYONE = re.compile(r"^(?:(?:ok(?:ay)?|so|now|please|jarvis)[, ]+)*(?:(?:can|could|will|would) you |(?:can|could|may) i |let me |let'?s |i (?:want|need|would like) to |i'd like to )?(?:(?:be|play|act like|pretend (?:to be|you(?:'re| are))) (?:a |an |my |the )?(?:\w+ ){0,2}(?:customer|buyer|client)|(?:practi[cs]e|rehearse|train)(?: \w+){0,3} (?:on|with|against) (?:a |an |my |the |you as a )?(?:\w+ ){0,2}(?:customer|buyer|client))(?: (?:for me|now|please|again|who \w+(?: \w+){0,4}))?[.!?]*$", re.I)

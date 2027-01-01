@@ -19,7 +19,8 @@ const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eigh
 const SMALL = new Set('a an the to for in on at of my me i it is and that this please jarvis can you could would set make add put new up with be so just um uh hey let lets minutes minute hour hours pm am oclock'.split(' '));
 const toks = (t) => bare(t).split(' ').map((w) => (NUM[w] != null ? String(NUM[w]) : w)).filter((w) => w && !SMALL.has(w));
 /** does the request say only what he himself just said? Every number and every word that carries meaning has to be in his own words */
-export function hisWords(request, said) { const s = new Set(toks(said)), near = (w) => s.has(w) || (w.length > 4 && [...s].some((x) => x.length > 3 && (x.startsWith(w.slice(0, -1)) || w.startsWith(x.slice(0, -1) || x)))), r = toks(request); return r.length > 0 && r.every((w) => (/\d/.test(w) ? s.has(w) : near(w))); }
+const NOT = /\b(?:dont|do not|not|never|without|cant|wont|shouldnt|didnt)\b/;          // "don't delete it" without its "don't" is not his sentence any more: then his yes is needed (GUARD, 2027-01-01)
+export function hisWords(request, said) { if (NOT.test(bare(said)) && !NOT.test(bare(request))) return false; const s = new Set(toks(said)), near = (w) => s.has(w) || (w.length > 4 && [...s].some((x) => x.length > 3 && (x.startsWith(w.slice(0, -1)) || w.startsWith(x.slice(0, -1) || x)))), r = toks(request); return r.length > 0 && r.every((w) => (/\d/.test(w) ? s.has(w) : near(w))); }
 const LOOK = /\b(look|see|looking at|read (this|that|it|the)|watch|camera|show(ing)? you|what(s| is| are) (this|that|these|those)|what does (this|that|it) say|in my hand|in front of|holding|how does (this|that|it) look)\b/;
 export const asksToLook = (t) => LOOK.test(bare(t));
 

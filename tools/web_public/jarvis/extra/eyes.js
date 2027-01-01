@@ -7,7 +7,7 @@ export function create(o) {
   /** before anybody else: the picture itself, and short words about the one he just showed ("when is it due", "add it", "ask Google"). null = not about a picture */
   async function first(text, op) {
     const t = String(text || ''), pics = (op && op.images) || []; if (pics.length) { at = Date.now(); return (await talk()).see(t, pics, op); }
-    return T && Date.now() - at < 600000 && t.length < 120 ? (await talk()).after(t, op) : null;
+    if (T && t.length >= 120) (await talk()).note(t, {}); return T && Date.now() - at < 600000 && t.length < 120 ? (await talk()).after(t, op) : null;
   }
   return {
     first,

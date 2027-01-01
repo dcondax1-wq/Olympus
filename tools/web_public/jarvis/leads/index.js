@@ -95,7 +95,7 @@ export function createLeads(o = {}) {
   const open = async (text) => (live() && !wish(text) ? hear(text) : null);
   async function hear(text) {
     const raw = flat(text), t = raw.replace(LEAD, '').replace(/[.!?]+$/, ''); if (!t || t.length > 260) return null; let w = wish(raw), m;
-    if (asking && now() - asking.at < 18e4 && !w) { const a = asking; asking = null; if (/^(?:never ?mind|stop|cancel|forget it|no)\b/i.test(t)) return out('Left it.'); const q = tidyTown(t.replace(/^(?:in|near|around|try|let'?s (?:say|do)|say|make it|it(?:'s| is))\s+/i, '')); if (!/\?$/.test(raw) && /^[a-z][a-z .'-]+(?:, ?[a-z .]+)?$/i.test(q) && q.split(' ').length < 5 && !/^(?:what|who|how|why|when|where|open|show|play|add|remind|call|text|set|tell|find|give|yes|ok|thanks?|hey|hi|hello|good|build|make|write|read|close|the)\b/i.test(q) && !tradeIn(q)) return find({ ...a, place: q }); }
+    if (asking && now() - asking.at < 18e4 && !w) { const a = asking; asking = null; if (/^(?:never ?mind|stop|cancel|forget it|no)\b/i.test(t)) return out('Left it.'); const q = tidyTown(t.replace(/^(?:in|near|around|try|let'?s (?:say|do)|say|make it|it(?:'s| is))\s+/i, '')); if (!/\?$/.test(raw) && /^[a-z][a-z .'-]+(?:, ?[a-z .]+)?$/i.test(q) && q.split(' ').length < 5 && !/^(?:what|who|how|why|when|where|open|show|play|add|remind|call|text|set|tell|find|give|yes|ok|thanks?|hey|hi|hello|good|build|make|write|read|close|the|i|i'?m|im|my|me|we|he|she|they|it|help|is|are|was|can|do|does|did|chest|call)\b/i.test(q) && !tradeIn(q)) return find({ ...a, place: q }); }
     const s = live(), last = mem || load();
     if (w) { if (!w.place && last && last.w && last.w.place && now() - last.at < ON && !w.here) w.place = last.w.place; if (!w.place) { asking = { ...w, at: now() }; return out(w.here ? 'Which town? I do not send where you are to anybody.' : 'In which town?', {}); } return find(w); }
     if (last && last.w && now() - last.at < ON) {
@@ -120,5 +120,5 @@ export function createLeads(o = {}) {
     if (named && ok && o.ask && /^(?:never|don'?t ever) (?:contact|call|email|write(?: to)?) /i.test(t) && !t.toLowerCase().includes(s.list[i].name.toLowerCase())) { const x = s.list[i], r = await o.ask(`never contact ${x.name}`); s.list.splice(i, 1); s.i = 0; save(s); return r; }
     return null;
   }
-  return { hear, open, note() {}, state: live, find, wish };
+  return { hear, open, drop() { asking = null; offer = 0; }, note() {}, state: live, find, wish };
 }

@@ -156,6 +156,7 @@ def pc_open(ctx, what):
     if re.fullmatch(THAT, what.strip(" ."), re.I): return launch(those(what))
     if re.fullmatch(PL, low, re.I): open_to(); d = where(low); box.now.show(d); return {"say": f"{d.name} is open on the PC."}
     site = SITES.get(low) or (low if re.fullmatch(r"(?:[a-z0-9-]{1,40}\.){1,3}(?:com|org|net|io|gov|edu|co|us|ai|app|dev)", low) else "")          # only the address of a site, never one with words behind it: those could carry his things out
+    if site and ctx["mission"]: raise Refused("I open pages only when you ask me yourself.", "denied")          # a made-up name before the dot could carry his things out too (the Mac says the same)
     if site: M.browse("https://" + site); return {"say": f"{w} is open on the PC."}
     if "." not in low:
         A = M.keep("apps", 300, M.apps); hit = [n for n in A if n.lower() == low] or [n for n in A if re.search(rf"(?:^|\s){re.escape(low)}(?:\s|$)", n.lower())]
