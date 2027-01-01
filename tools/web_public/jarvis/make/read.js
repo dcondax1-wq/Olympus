@@ -207,7 +207,7 @@ function change(t, st) {
 }
 function inside(x, w0, st) {
   const w = w0.trim(); let z; const set = (s, say) => ({ op: 'set', id: x.id, set: s, say });
-  if (x.kind === 'feed' && x.src === 'weather' && !/\b(?:chart|red|blue|big)\b/i.test(w)) { const of = title(w.replace(/^(?:in|for) /i, '').replace(/ weather$/i, '')); return set({ of, title: /weather/i.test(x.title) ? `${of} weather` : x.title }, 'of'); }
+  if (x.kind === 'feed' && x.src === 'weather' && !/\b(?:chart|red|blue|big)\b/i.test(w)) { if (/\b(?:i|i'?m|i'?ve|my|me|we|he|she|they|his|her|you|is|are|was|were|had|has|have|need|want|see|owes?|hurt\w*|feel\w*|pain|with|for|again|stop|tomorrow|today|tonight|(?:minute|hour|day|week|month|year)s?)\b/i.test(w.replace(/^(?:in|for) /i, ''))) return null; const of = title(w.replace(/^(?:in|for) /i, '').replace(/ weather$/i, '')); return set({ of, title: /weather/i.test(x.title) ? `${of} weather` : x.title }, 'of'); }
   if (x.kind === 'feed' && x.src === 'coin') { if (/^(?:an? )?(?:chart|graph|line)$/i.test(w)) return set({ show: 'chart', wide: true }, 'size'); if (/^(?:an? )?(?:number|tile|price)$/i.test(w)) return set({ show: 'tile', wide: false }, 'size'); const c = coin(w); if (c) return set({ of: COINS[c], title: NAMES[COINS[c]] || title(COINS[c]) }, 'of'); }
   if (x.kind === 'feed' && x.src === 'rate') { const m = rx(`(${CR})s?\\W+(?:to |in |and )?(${CR})s?`).exec(w); if (m) { const a = CUR[m[1].toLowerCase()], b = CUR[m[2].toLowerCase()]; return set({ of: `${a}/${b}`, title: `${a} to ${b}` }, 'of'); } }
   if (x.kind === 'clock' && (z = zoneOf(w))) return set({ ...z, title: z.place }, 'of');

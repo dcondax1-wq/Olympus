@@ -499,7 +499,7 @@ export default [
 ['who directed the dark knight | dark knight director | who made the batman movie with heath ledger', 'Christopher Nolan, in 2008.', 'The big truck flip was done for real on a street in Chicago.'],
 ['who directed interstellar | interstellar director | who made the movie interstellar', 'Christopher Nolan, in 2014.', 'He planted 500 acres of corn for it and sold the crop afterward.'],
 ['who directed whiplash | whiplash director | who made the drummer movie whiplash', 'Damien Chazelle, who made La La Land right after.', 'He shot it in 19 days.'],
-['who played superman | superman actor | who was superman in the movies', 'Christopher Reeve is the classic one, and Henry Cavill took over in 2013.', 'Reeve put on 30 pounds of muscle instead of wearing a padded suit.'],
+['who played superman | superman actor | who was superman in the movies', 'David Corenswet, since the 2025 film. Before him Henry Cavill from 2013, and Christopher Reeve is the classic one.', 'Reeve put on 30 pounds of muscle instead of wearing a padded suit.'],
 ['who played spider man | spider man actors | who played peter parker | who played spiderman', 'Tobey Maguire, Andrew Garfield and Tom Holland.', 'All three are in the same movie, No Way Home.'],
 ['who played captain america | captain america actor | who played steve rogers', 'Chris Evans.', 'He turned it down more than once because he was scared of getting too famous.'],
 ['who played thor | thor actor | who plays the god of thunder in marvel', 'Chris Hemsworth, the Australian actor.', 'His brother Liam tried out for the same part.'],
