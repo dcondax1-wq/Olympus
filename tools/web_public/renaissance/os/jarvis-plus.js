@@ -168,6 +168,8 @@ export function mount(room, OS) {
     const P0 = op && op.images && op.images.length ? null : await plainly, p0 = P0 && P0.first(t);
     if (p0 && p0.urgent) { rest = null; held = null; return { ...shape({ ...p0, sources: [], private: true }), links: p0.sources.map((s) => ({ href: s.url, label: s.title })) }; }          // at once: nothing is loaded, asked or looked up first
     if (p0 && p0.text && !(op && op.exact)) { const r = await heardBy(t, { say: p0.text, src: 'ear', from: 'This phone', links: [], private: true, ...p0 }); P0.note(t, r); reader.then((S) => S && S.note(t, r)); return r; }
+    // "test my key", "google ...", "find three, compare them and put the best in my notes": one wish for the mind, never cut into jobs or reworded on the way
+    if (P0 && !(op && op.exact) && J.whole && J.whole(t) && !(J.refuses && J.refuses(t))) { rest = null; held = null; const r = once(await page(t, op)); if (r && !nobody(r) && r.intent !== 'ai_down') { const [T, E, F, K, S] = await Promise.all([thread, hearing, firstEar, work, reader]); for (const X of [T, E, F, K, S, P0]) if (X && X.note) X.note(t, r); by = 'page'; return r; } }
     const r0 = await asked(p0 && p0.to && !(op && op.exact) ? p0.to : t, op); if (P0 && nobody(r0) && !(J.refuses && J.refuses(t))) { const x = P0.after(t); if (x && x.text) { const r = await heardBy(t, { say: x.text, src: 'ear', from: 'This phone', links: [], private: true, ...x }); P0.note(t, r); return r; } if (x && x.to) { const r = await asked(x.to, op); P0.note(t, r); return r; } }
     if (P0) P0.note(t, r0); return r0;
   };

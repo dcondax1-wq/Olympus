@@ -289,7 +289,7 @@ export function mountKeySetup(o) {
     try { r = await b.testKey({ provider: prov, key }); } catch (_) { r = null; }
     busy = false; $('#keyTest').disabled = false;
     if (r && r.ok) { okFor = key || 'saved'; $('#keyRes').textContent = `It works: ${KEY_STEPS[prov].name} answered in ${((r.ms || 0) / 1000).toFixed(1)} s.`; return true; }
-    $('#keyRes').textContent = `Not working: ${(r && r.error) || 'no answer'}.`;
+    $('#keyRes').textContent = `${String((r && r.error) || 'No answer in time. Test again in a minute').replace(/[.\s]+$/, '')}.`;          // the provider's reason and the one thing to do, in plain words (agent.js)
     return false;
   }
   $('#keyTest').addEventListener('click', () => { test(); });

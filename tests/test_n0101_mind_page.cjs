@@ -40,10 +40,11 @@ let pass = 0; const bad = [], ok = (n, x, d) => { if (x) pass++; else { bad.push
     const rest = async () => {
       let r = await y.ask('does my google key work'); ok('6. a key Google switched off: the reason, the one thing to do, the page', /seen in public.*Make a new one/.test(r.text) && r.links.some((l) => /aistudio\.google\.com\/apikey/.test(l.href)), r);
       const m = await y.p.evaluate(async () => { const b = document.getElementById('btest'); if (!b) return 'no button'; b.click(); for (let i = 0; i < 60; i++) { await new Promise((f) => setTimeout(f, 200)); const t = document.getElementById('bmsg').textContent; if (t && !/Testing/.test(t)) return t; } return 'still testing'; }); ok('6. the Test button in Settings says the same', /seen in public.*Make a new one/.test(m), m);
-      r = await y.ask('how do I make a boring evening better'); ok('6. with a dead key he still answers, and honestly', r.text.length > 20 && !/undefined|\[object/.test(r.text), r);
+      r = await y.ask('how do I make a boring evening better'); ok('6. with a dead key he still answers, and honestly', r.text.length > 20 && !/undefined|\[object/.test(r.text), r); r = await y.ask('explain why the sea is salty'); ok('6. and says why the mind is silent, with the one thing to do', /refused this key.*test my key/.test(r.text), r);
       r = await z.ask('is my key working'); ok('7. no key yet: says so, and how', /^There is no Google key on this device yet/.test(r.text) && !z.G.asked, r);
     };
     await Promise.all([first(), rest(), gates()]);
+    { const p = y.p, n = await p.evaluate(() => { const i = document.querySelector('#jq, .jask input, .jask textarea, input[type=text], textarea'); if (i) { i.focus(); return i.id || i.className; } return ''; }); await p.keyboard.type('test my key'); await p.keyboard.press('Enter'); const seen = await p.waitForFunction(() => /You need a new key from Google AI Studio/.test(document.body.innerText), null, { timeout: 12000, polling: 300 }).then(() => true, () => false); ok('9. typed on the page: the one thing to do stands on the screen', seen, n); if (process.env.SHOT) { await p.waitForTimeout(1500); await p.screenshot({ path: process.env.SHOT }); } }
     console.log(`${pass}/${pass + bad.length} passed`);
   } finally { await b.close(); srv.close(); }
   process.exit(bad.length ? 1 : 0);
