@@ -1,0 +1,10 @@
+/* The first picture of JARVIS (renaissance/jarvis-reactor-still.webp): the real 3D reactor, photographed at rest in its first second, light as transparency.
+   Again after any change of its look (jarvis/core-visual.js, design "nexus"):   NODE_PATH=$(npm root -g) node tools/films/jarvis_first/make.cjs && python3 tools/films/jarvis_first/alpha.py */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), WEB = path.join(__dirname, '..', '..', 'web_public'), OUT = path.join(require('os').tmpdir(), 'jarvis-still.png');
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json' };
+(async () => {
+  const s = http.createServer((q, r) => { const u = q.url.split('?')[0]; if (u === '/x') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(`<body style="margin:0;background:#000"><div id="c" style="width:720px;height:720px"></div><script type="module">import { mountCore } from '/jarvis/core-visual.js'; window.C = mountCore(document.getElementById('c'), { hud: true, design: 'nexus', theme: { c: '#a95cff', c2: '#6d28d9', c3: '#C58BFF', tint: '#f5d0fe' }, effects: 'ultra', least: 'high', adapt: false });</script>`); } const f = path.join(WEB, u); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 720, height: 720 } });
+  await p.goto(`http://127.0.0.1:${s.address().port}/x`); await p.waitForFunction(() => window.C && window.C.stats().three === 'on' && window.C.stats().frames3 > 3, null, { timeout: 40000 }); await p.evaluate(() => { window.C.hold(true); for (const k of document.querySelectorAll('.jcore > canvas')) if (k.style.zIndex === '1') k.style.visibility = 'hidden'; });
+  await p.screenshot({ path: OUT }); console.log(OUT); await b.close(); process.exit(0);
+})().catch((e) => { console.log(String(e)); process.exit(1); });

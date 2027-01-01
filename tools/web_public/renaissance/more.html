@@ -23,6 +23,9 @@
 <link rel="stylesheet" href="hs.css?v=7">
 <link rel="stylesheet" href="jarvis-home.css?v=7"><!-- this page's own rules: the places, the dock, the answer, the desk -->
 <link rel="stylesheet" href="jarvis-reactor.css?v=11"><!-- the reactor: the core, the parts round it, his fonts -->
+<script>document.documentElement.dataset.few=(function(){try{return localStorage.getItem("jarvis.few")==="0"?"0":"1"}catch(e){return"1"}})()</script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../jarvis/orbitron.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="../jarvis/rajdhani-500.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="../jarvis/rajdhani-600.woff2">
+<link rel="preload" as="image" href="jarvis-reactor-still.webp" fetchpriority="high"><!-- the first picture: the reactor itself, before its 3D is there (01-01) -->
 <link rel="modulepreload" href="../jarvis/chain.js?v=40"><!-- the brain starts loading with the page, not after it -->
 <script src="../jarvis/ready.js?v=1"></script><!-- his data in memory before he asks, one fetch per file, time limits that fail fast (12-30 night; was the "same file within 15 seconds" lines here) -->
 <link rel="stylesheet" href="light-homes.css?v=1">
@@ -33,10 +36,10 @@
 <div class="rm" id="jview" aria-hidden="true"><canvas id="room"></canvas></div>
 <div class="rm-shade" aria-hidden="true"></div>
 <main class="hs">
-  <section class="jv jvh jhud jcore" id="jhud" data-state="idle" data-mode="home" aria-labelledby="jh">
+  <section class="jv jvh jhud jcore" id="jhud" data-net="1" data-state="idle" data-mode="home" aria-labelledby="jh">
     <header class="rm-top">
       <a class="rm-ic" href="home.html" aria-label="Back to Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
-      <h1 id="jh">JARVIS</h1>
+      <h1 id="jh" aria-label="JARVIS"><small>OLYMPUS</small><span>J.A.R.V.I.S.</span></h1>
       <button class="rm-ic" type="button" id="toLog" aria-label="Your talks" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.200 9.500A8.250 8.250 0 1 1 3.750 13M4 5v4.700h4.700M12 8v4.400l3 1.800"/></svg></button>
       <button class="rm-ic" type="button" id="toDesk" aria-label="Monitors, tools and settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h10"/></svg></button>
     </header>
@@ -80,7 +83,7 @@
     <div class="rm-dock" id="dock">
       <div class="rm-say" id="jsay">
         <p class="rm-k jcore-s jhud-mid" role="status">Standing by</p>
-        <p class="rm-line" id="jline">Ask me anything.</p>
+        <p class="rm-line" id="jline">Ask me anything.</p><script>(function(){var h=new Date().getHours();document.getElementById("jline").textContent=h>=4&&h<12?"Good morning.":h>=12&&h<18?"Good afternoon.":"Good evening."})()</script>
         <p class="rm-sub jcore-b jhud-bt"></p>
       </div>
       <div class="rm-say jcap" id="jcap" hidden>
@@ -180,7 +183,7 @@
 <script type="module" src="../jarvis/answers.js?v=26"></script>
 <script src="hs.js?v=2"></script>
 <script src="jarvis-reactor.js?v=13" defer></script><!-- the engine: window.ROOM -->
-<script>document.documentElement.dataset.few=(function(){try{return localStorage.getItem("jarvis.few")==="0"?"0":"1"}catch(e){return"1"}})()</script><script type="module" src="jarvis-few.js?v=1"></script><!-- one line on the screen, he says the rest (12-31) --><script type="module" src="jarvis-ask.js?v=5"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
+<script type="module" src="jarvis-few.js?v=1"></script><!-- one line on the screen, he says the rest (12-31) --><script type="module" src="jarvis-ask.js?v=5"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
 <script type="module" src="jarvis-home.js?v=24"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {

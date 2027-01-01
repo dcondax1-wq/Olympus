@@ -96,6 +96,7 @@ export function mountCore(el, opts) {
     S = w; dpr = px / w;
     if (r3) r3.size(w, Math.min(d, tier > 1 ? 2 : tier ? 1.5 : 1));
   }
+  let now3 = null, w3 = 0;                  // the 3D canvas on the screen and the width it was last drawn at
   let scrolling = false, scrollT = 0;       // revamp 2026-11-20: no core frame while a finger scrolls the page (the owner's "lag"); back 250 ms after
   let held = false;
   const live = () => !dead && !still && !held && !document.hidden && onScreen && !scrolling;
@@ -120,7 +121,7 @@ export function mountCore(el, opts) {
   if (mq) { if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq); }
   const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; kick(); }) : null;
   if (io) io.observe(box);
-  const resized = () => { const w = box.clientWidth; if (!w || Math.abs(w - S) < 0.5) return; if (still) snap(); else fit(); };
+  const resized = () => { const w = box.clientWidth; if (!w || Math.abs(w - S) < 0.5) return; if (still) snap(); else { fit(); if (live() && raf) render(); } };      // a new size empties the canvas too
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resized) : null;
   if (ro) ro.observe(box);
 
@@ -152,7 +153,7 @@ export function mountCore(el, opts) {
       c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0' + (hud ? ';-webkit-mask-image:' + fade + ';mask-image:' + fade : '') + (still ? '' : ';transition:opacity .8s ease');
       try { r3 = makeReactor(T, RC, c, c.gl, A, design, tier, theme, hud); } catch (e) { console.warn('reactor: ' + e.message); r3 = null; drop3D(); return; }
       c.addEventListener('webglcontextlost', onLost);
-      box.insertBefore(c, cv); three = 'on'; labKey = ''; fit(); rewarm();
+      box.insertBefore(c, cv); now3 = c; w3 = 0; three = 'on'; labKey = ''; fit(); rewarm();
       if (still) snap(); else kick();
       void c.offsetWidth; c.style.opacity = '1';
     }, () => { if (cv3 === c) drop3D(); });
@@ -176,7 +177,7 @@ export function mountCore(el, opts) {
     const stb = W[4] * Math.pow(0.5 + 0.5 * Math.sin(t * TAU * 1.25), 6), fe = (t - flareAt) / 1.6;
     F.t = t; F.L = L; F.pulse = pulse; F.stb = stb; F.fl = W[4] * (fe >= 0 && fe < 1 ? (1 - fe) * (1 - fe) : 0); F.tier = tier;
     draw(!r3);
-    if (r3) { r3.render(F); frames3++; }
+    if (r3) { r3.render(F); frames3++; if (now3 && now3.width !== w3) { if (w3) r3.render(F); w3 = now3.width; } }      // the page lowers the resolution after a draw, and that empties the canvas: drawn again at once, or the core blinks (01-01)
   }
   // quality: every 30 frames look at the mean frame time; under ~45 fps step down, a steady 58+ fps for ~3 s climbs back
   function rewarm() { warm = acc = nAcc = good = 0; }   // shader compiles and uploads are not a slow device
@@ -260,11 +261,11 @@ export function mountCore(el, opts) {
     return w / r / 2 + 0.05;
   }
   // the October ring's words. `pc` = what the computer said last (renaissance/reactor-stats.js); a number it did not send is "--", never a guess
-  let pc = null, wideHud = false, bare = false;
+  let pc = null, wideHud = false, bare = false, jobAt = 0;
   const pv = (v) => (v === null || v === undefined ? '--' : Math.round(v) + '%');
   function words(k) {
     const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), clock = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), on = !!(pc && pc.on);
-    if (!on && document.documentElement.dataset.few === '1') return ['', k ? WORD[k] : '', '', ''];          // few words (jarvis-few.js): the ring says what he does, nothing at rest
+    if (!on && document.documentElement.dataset.few === '1') return ['', k === 1 || k === 4 ? WORD[k] : '', '', ''];          // few words (jarvis-few.js): the ring says LISTENING (the microphone is open) and a warning; thinking and speaking are seen and heard
     return [on && !wideHud && pc.battery !== null ? 'POWER ' + pv(pc.battery) : on || !pc || wideHud ? 'JARVIS // CORE' : '', clock + ' · ' + WORD[k], on ? 'DISK ' + pv(pc.disk) : '',
       on ? 'CPU ' + pv(pc.cpu) + ' · RAM ' + pv(pc.ram) : !pc ? 'J.A.R.V.I.S · ' + SUB[k] : pc.asked ? pc.word || 'COMPUTER NOT CONNECTED' : 'READING THE COMPUTER'];
   }
@@ -511,6 +512,8 @@ export function mountCore(el, opts) {
     },
     /** the computer's numbers for the ring; full = a computer's wide page (its own panel shows the power), quiet = no words on the ring (a short screen) */
     setStats(x, full, quiet) { if (dead) return; pc = x || null; wideHud = !!full; bare = !!quiet; labKey = ''; if (still) snap(); },
+    /** how far a job is, 0..1: the plates of the ring stay lit that far (0 = no job) */
+    setWork(v) { jobAt = clamp(+v || 0, 0, 1); if (r3 && r3.work) r3.work(jobAt); },
     setLevel(v) {
       if (dead) return;
       v = +v; lvIn = v > 0 ? (v > 1 ? 1 : v) : 0; lvAt = performance.now();
@@ -584,12 +587,12 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
   const ADD = { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor };
   const K = { main: new T.Color(), acc: new T.Color(), hot: new T.Color(), core: new T.Color(), deep: new T.Color(), bad: new T.Color(1, 0.08, 0.15) };
   const KEYS = ['main', 'acc', 'hot', 'core', 'deep'];
-  const U = { uT: { value: 0 }, uPix: { value: 500 }, uSw: { value: 0 }, uB: { value: 1 }, uW: { value: 1 } };
+  const U = { uT: { value: 0 }, uPix: { value: 500 }, uSw: { value: 0 }, uB: { value: 1 }, uW: { value: 1 }, uE: { value: 0.3 }, uRun: { value: 0 }, uAmt: { value: 0 }, uFill: { value: 0 }, uFillA: { value: 0 } };      // uE = how bright the ball shines on the rings; uRun / uAmt = light that runs through their plates; uFill = the plates that stay lit while a job runs
   const OCT = tier0 > 2 ? 5 : tier0 > 1 ? 4 : 3;
   const tiny = tier0 < 2;
   let seed = 11, root = null, env = null, tier = tier0, bAcc = 0, shAcc = 0;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, R = (a, b) => a + rnd() * (b - a);
-  let glows, rings, bolts, shocks, sats, spin, parts, X;        // per design
+  let job = 0, glows, rings, bolts, shocks, sats, spin, parts, X;        // per design
   const dummy = new T.Object3D(), V = (x, y, z) => new T.Vector3(x, y, z);
   const gm = (key, k, boost, add) => { const m = new T.MeshBasicMaterial(add ? Object.assign({}, ADD, add) : {}); glows.push([m, key, k, boost || 0]); return m; };
   const sh = (fs, uniforms, x) => new T.ShaderMaterial(Object.assign({}, ADD, { uniforms, vertexShader: VN, fragmentShader: fs + TAIL }, x));
@@ -754,7 +757,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
       const g = new T.Group(); g.scale.setScalar(1.0); r.add(g); X.nexus = true; X.own = [];
       const toWorld = (x, y, z) => V(x, y, z).applyQuaternion(cam.quaternion), own = (m) => { X.own.push(m); return m; }, L0 = toWorld(0, 0.86, 0.5).normalize();
       // ---- metal: one shader for the three rings and the cubes. seg = plates, w1 / w2 = the bright and the grey plates, rib = fine grooves, dark = 0 satin lavender .. 1 black violet glass
-      const METAL = `uniform vec3 uc, uh, up_, L; uniform float seg, rib, dark, glow; uniform vec4 w1, w2; varying vec3 vN, vV, vP, vW; varying vec2 vA;
+      const METAL = `uniform vec3 uc, uh, up_, L; uniform float seg, rib, dark, glow, way, uE, uRun, uAmt, uFill, uFillA; uniform vec4 w1, w2; varying vec3 vN, vV, vP, vW; varying vec2 vA;
         float is(vec4 w, float i){ vec4 d = abs(w - i); return step(min(min(d.x, d.y), min(d.z, d.w)), .5); }
         void main(){ vec3 c = pow(uc, vec3(.4545)), h = pow(uh, vec3(.4545)), pk = pow(up_, vec3(.4545)); vec3 N = normalize(vN), V = normalize(vV), W = normalize(vW), R = reflect(-V, N); float k = dot(W, L), up = smoothstep(.12, .62, k), f = pow(1. - max(dot(N, V), 0.), 3.);
           float a = vA.x * seg, i = floor(a), e = min(fract(a), 1. - fract(a)) / max(fwidth(a), 1e-5), seam = seg > 0. ? smoothstep(.1, 1.1, e) : 1., b1 = seg > 0. ? is(w1, i) : 0., b2 = seg > 0. ? is(w2, i) : 0.;
@@ -764,8 +767,12 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
           vec3 glass = vec3(.17, .115, .245) * (.35 + .85 * pow(max(dot(N, V), 0.), 1.4)) + mix(c, vec3(.93, .88, 1.), .7) * (s1 * (rib > 0. ? .12 : mix(.30, .95, smoothstep(.6, -1.2, vP.y))) + s2 * .16 + s3 * .22) + mix(c, h, .3) * f * .38;
           if (rib > 0.) glass = glass * (.8 + .4 * smoothstep(-.3, .6, sin(vA.x * 6.2832 * rib))) + vec3(.40, .36, .50) * max(k - .30, 0.) * (.55 + .45 * smoothstep(-.4, .6, sin(vA.x * 6.2832 * rib))); vec3 plate = vec3(.47, .42, .58) * (.42 + .62 * max(k, 0.)) + s3 * .25;
           vec3 o = mix(satin, glass, dark); o = mix(o, mix(vec3(.93, .86, .98) * (.50 + .48 * up), plate, dark), b1); o = mix(o, mix(vec3(.30, .24, .42) * (.4 + .7 * up), plate * .62, dark), b2);
-          o += pk * near * (.05 + .30 * up * smoothstep(-.6, 1.6, vP.z)) * mix(1., .35, dark) * glow; o *= mix(mix(.74, .84, dark), 1., seam); gl_FragColor = vec4(pow(clamp(o, 0., 1.4), vec3(2.2)), 1.);` + TAIL;
-      const metal = (o) => own(new T.ShaderMaterial({ extensions: { derivatives: true }, uniforms: Object.assign({ uc: { value: K.main }, uh: { value: K.hot }, up_: { value: K.core }, L: { value: L0 } }, Object.fromEntries(Object.entries(Object.assign({ seg: 0, rib: 0, dark: 0, glow: 1, w1: [-9, -9, -9, -9], w2: [-9, -9, -9, -9] }, o)).map(([k, v]) => [k, { value: Array.isArray(v) ? new T.Vector4(...v) : v }]))),
+          o += pk * near * (.05 + .30 * up * smoothstep(-.6, 1.6, vP.z)) * mix(1., .35, dark) * glow;
+          float dist = length(vP), inner = max(dot(W, -vP / max(dist, .001)), 0.); o += mix(pk, h, .25) * inner * inner * uE * 1.5 / (1. + dist * dist * .10) * mix(1., .8, dark);          // the ball is a lamp: the side of a ring that looks at it is lit by it
+          if (seg > 0.) { float at = (i + .5) / seg, d1 = fract((uRun - at) * way), d2 = fract(d1 + .5), run = pow(1. - d1, 13.) + pow(1. - d2, 13.), fill = smoothstep(-.02, .02, uFill - at) * uFillA; o += mix(pk, vec3(1.), .30) * (run * uAmt + fill) * mix(.62, 1., dark) * smoothstep(.0, .35, e); }          // plate by plate
+          o *= mix(.50, 1., smoothstep(-3.6, 1.4, vP.z));          // what is far away stands in the dark: depth
+          o *= mix(mix(.74, .84, dark), 1., seam); gl_FragColor = vec4(pow(clamp(o, 0., 1.4), vec3(2.2)), 1.);` + TAIL;
+      const metal = (o) => own(new T.ShaderMaterial({ extensions: { derivatives: true }, uniforms: Object.assign({ uc: { value: K.main }, uh: { value: K.hot }, up_: { value: K.core }, L: { value: L0 }, uE: U.uE, uRun: U.uRun, uAmt: U.uAmt, uFill: U.uFill, uFillA: U.uFillA }, Object.fromEntries(Object.entries(Object.assign({ seg: 0, rib: 0, dark: 0, glow: 1, way: 1, w1: [-9, -9, -9, -9], w2: [-9, -9, -9, -9] }, o)).map(([k, v]) => [k, { value: Array.isArray(v) ? new T.Vector4(...v) : v }]))),
         vertexShader: 'attribute vec2 aA; varying vec3 vN, vV, vP, vW; varying vec2 vA; void main(){ vA = aA; vN = normalize(normalMatrix * normal); vW = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vec4 m = viewMatrix * w; vV = -m.xyz; gl_Position = projectionMatrix * m; }', fragmentShader: METAL }));
       /** a ring with a flat or a round section: w = half its width across, t = half its height, p = 1 round .. .35 nearly a flat band */
       const band = (R0, w, t, p) => { const A = tiny ? 128 : 256, B = tiny ? 14 : 28, P = [], N = [], Q = [], I = [], pw = (v, k) => Math.sign(v) * Math.pow(Math.abs(v), k);
@@ -773,7 +780,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
         const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); q.setAttribute('aA', new T.Float32BufferAttribute(Q, 2)); q.setIndex(I); return q; };
       const ring = (geo, mat, n, turn) => { const piv = new T.Group(), tg = new T.Group(), sp = new T.Group(); piv.add(tg); tg.add(sp); tg.quaternion.setFromUnitVectors(V(0, 0, 1), toWorld(...n).normalize()); sp.rotation.z = turn || 0; sp.add(new T.Mesh(geo, mat)); g.add(piv); return { piv, tg, sp, tilt: [tg.rotation.x, tg.rotation.y, tg.rotation.z] }; };
       rings = [ring(band(3.04, 0.15, 0.15, 1), metal({ seg: 40, dark: 1, w1: [2, 5, 23, 36], w2: [3, 22, 35, 24] }), [-0.839, 0.213, 0.5], 0.4),
-        ring(band(2.42, 0.10, 0.08, 0.8), metal({ seg: 64, rib: 210, dark: 1, glow: 0, w1: [16, 18, 20, 24], w2: [22, 26, 32, 34] }), [0.12, -0.2, 0.97], 0.2),
+        ring(band(2.42, 0.10, 0.08, 0.8), metal({ seg: 64, rib: 210, dark: 1, glow: 0, way: -1, w1: [16, 18, 20, 24], w2: [22, 26, 32, 34] }), [0.12, -0.2, 0.97], 0.2),
         ring(band(3.40, 0.24, 0.16, 0.62), metal({ seg: 36, w1: [18, 32, 34, -9], w2: [33, -9, -9, -9] }), [0.16, 0.876, 0.455], 0)];
       // ---- the ball: a glowing heart with fine currents, a rose shell, a shell of large facets, a skin of very fine wire
       const cu = { uA: { value: K.core }, cB: { value: K.hot }, uT: U.uT, uB: U.uB };
@@ -936,26 +943,30 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
   let sz = [0, 0];
   return {
     render(F) {
-      const W = F.W, L = F.L, dt = F.dt, t = F.t, wL = W[1], wT = W[2], wS = W[3], wA = W[4], C = F.C;
+      const W = F.W, L = F.L, dt = F.dt, t = F.t, wL = W[1], wT = W[2], wS = W[3], wA = W[4], C = F.C, beat = X.nexus ? 0.5 + 0.12 * Math.sin(t * 0.21) + 0.08 * Math.sin(t * 0.13 + 2) : F.pulse;      // the nexus has no beat (owner: no pulse): its light drifts, half a minute a wave
       KEYS.forEach((k, i) => K[k].setRGB(C[i][0] / 255, C[i][1] / 255, C[i][2] / 255, T.SRGBColorSpace));
-      const B = [1, 1 + 1.6 * L * wL + 0.7 * wT + 2.2 * F.stb + 0.9 * L * wS, 1 + 0.6 * F.pulse + 0.8 * L * (wS + wL) + F.fl, 1 + wT + F.stb];
+      const B = [1, 1 + 1.6 * L * wL + 0.7 * wT + 2.2 * F.stb + 0.9 * L * wS, 1 + 0.6 * beat + 0.8 * L * (wS + wL) + F.fl, 1 + wT + F.stb];
       K.dial = tc.copy(K.main).lerp(K.bad, wL * 0.85);
       for (let i = 0; i < glows.length; i++) { const q = glows[i]; (q[4] ? q[0].value : q[0].color).copy(K[q[1]]).multiplyScalar(q[2] * B[q[3]]); }
       metal.copy(K.hot).lerp(K.main, 0.15).lerp(K.bad, wA * 0.55);
       X.chrome.color.copy(metal); X.chrome2.color.copy(metal);
       if (X.nexus) { X.shell.forEach((m, i) => { const q = dt * (i % 2 ? -0.06 : 0.05) * (1 + 5 * wT); m.rotation.y += q; m.rotation.x += q * 0.45; m.scale.setScalar(1 + 0.05 * L * (wL + wS)); }); X.motes.rotation.y += dt * 0.03; X.shards.children.forEach((m, i) => { m.scale.setScalar(0.75 + 0.35 * Math.sin(t * (0.5 + 0.13 * i) + i * 2 + 1.3)); }); }
       rimA.color.copy(K.main); rimB.color.copy(K.acc);
-      U.uT.value = t; U.uB.value = 0.75 + 0.3 * F.pulse + 0.7 * L * (wS + 0.6 * wL) + 0.35 * wT + 1.1 * F.fl + 0.6 * F.stb;
+      U.uT.value = t; U.uB.value = 0.75 + 0.3 * beat + 0.7 * L * (wS + 0.6 * wL) + (X.nexus ? 0.1 : 0.35) * wT + 1.1 * F.fl + 0.6 * F.stb;
       U.uSw.value += dt * 0.35 * F.P[4];
+      if (X.nexus) {                      // listening: the light runs in toward him and follows his voice; thinking: fast and thin; speaking: it swells with the words; a job: the plates fill up, step by step
+        U.uE.value = 0.30 + 0.05 * beat + wL * (0.10 + 0.55 * L) + wT * 0.28 + wS * (0.10 + 0.95 * L) + wA * 0.35 + 0.5 * F.fl; U.uRun.value = (U.uRun.value + dt * (0.022 * W[0] - 0.10 * wL + 0.42 * wT + (0.07 + 0.16 * L) * wS + 0.12 * wA)) % 1;
+        U.uAmt.value = (0.16 * W[0] + wL * (0.22 + 0.75 * L) + wT * 0.72 + wS * (0.16 + 0.85 * L) + wA * 0.5) * (1 - 0.6 * U.uFillA.value); U.uFill.value += (job - U.uFill.value) * (1 - Math.exp(-dt * 2.6)); U.uFillA.value += ((job > 0 ? 0.55 : 0) - U.uFillA.value) * (1 - Math.exp(-dt * 3)); if (job <= 0 && U.uFillA.value < 0.01) U.uFill.value = 0;
+      }
       U.uPix.value = 900 * ren.getDrawingBufferSize(tv).y / 1024; U.uW.value = Math.max(1, tv.y / Math.max(1, sz[0]));
       // motion: gimbal spin (old orb: 24 s / 16 s reversed / 40 s; thinking ~8x), the core breathes with the pulse and the voice
       const s = F.P[0];
       rings.forEach((q, i) => {
         if (X.nexus) q.piv.rotation.y = (i < 2 ? 0.16 : 0.07) * Math.sin(t * (0.11 + 0.03 * i)) + (i < 2 ? 0.2 * wT * Math.sin(t * 1.7 + i) : 0); else q.piv.rotation.y += dt * PREC[i] * s; q.sp.rotation.z += dt * SPD[i] * s * (X.nexus ? 0.35 : 1);
         q.tg.rotation.x = q.tilt[0] + wT * 0.22 * Math.sin(t * 2.1 + i * 2);
-        q.piv.scale.setScalar(1 + 0.07 * L * wL * (1 + 0.4 * Math.sin(t * 9 + i * 2)) + 0.05 * F.fl);
+        q.piv.scale.setScalar(X.nexus ? 1 - 0.02 * wL + 0.02 * L * wS : 1 + 0.07 * L * wL * (1 + 0.4 * Math.sin(t * 9 + i * 2)) + 0.05 * F.fl);
       });
-      if (X.core && !X.bill) { X.core.scale.setScalar(1 + 0.07 * F.pulse * (1 - wS) + 0.17 * L * (wS + 0.5 * wL) + 0.1 * F.fl); X.core.rotation.y += dt * 0.1 * (1 + 2 * wT); }
+      if (X.core && !X.bill) { X.core.scale.setScalar(1 + (X.nexus ? 0 : 0.07 * F.pulse * (1 - wS)) + (X.nexus ? 0.10 : 0.17) * L * (wS + 0.5 * wL) + 0.1 * F.fl); X.core.rotation.y += dt * 0.1 * (1 + 2 * wT); }
       if (X.tori) X.tori.forEach((m, i) => { m.rotation.x += dt * (0.2 + 0.05 * i) * (1 + 3 * wT); m.rotation.y += dt * 0.13 * (1 + 3 * wT); });
       if (X.hex) X.hex.rotation.y -= dt * 0.05 * (1 + 4 * wT);
       if (X.globe) X.globe.rotation.y += dt * 0.03 * (1 + 2 * wT);
@@ -974,10 +985,10 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
         m.instanceMatrix.needsUpdate = true;
       }
       // lightning: a few strikes a second at rest, a storm while thinking or on alert
-      bAcc += dt * F.P[7] * (tier > 1 ? 1 : 0.5);
+      bAcc += dt * F.P[7] * (tier > 1 ? 1 : 0.5) * (X.nexus ? 0.45 : 1);
       for (const b of bolts) {
         if (bAcc >= 1 && b.life <= 0) { bAcc -= 1; strike(b, X.bolt[0], X.bolt[1]); }
-        b.life -= dt; b.visible = b.life > 0 && rnd() > 0.2;
+        b.life -= dt; b.visible = b.life > 0 && (X.nexus || rnd() > 0.2);
       }
       if (bAcc > 1) bAcc = 1;
       // shock rings: outward while speaking (with the voice) and on alert, inward while listening
@@ -1000,6 +1011,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
     quality,
     /** the render core's stats (passes, bloom, MSAA / FXAA), or null when it is missing */
     post: () => (rc ? rc.stats() : null),
+    work(v) { job = v; },
     sleep: () => { if (rc) rc.suspend(); },
     wake: () => { if (rc) rc.resume(); },
     asleep: () => !!(rc && rc.asleep()),

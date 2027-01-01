@@ -123,13 +123,18 @@ function again() {
   if (!x || !window.JPAGE || card.dataset.empty !== '1' || Date.now() - x.t > 12 * 36e5) { holdSoon(); return; } window.JPAGE.card(x.q, x.a, [x.f, `asked ${timeOf(x.t)}`].filter(Boolean).join(' \u00b7 '), x.l, true); show({ links: x.l }, x.q);
 }
 const holoUp = () => !!(room && room.holo && room.holo.cards.length);
+/** one short line and nothing else (jarvis-few.js): the reactor keeps the screen and the words stand at the bottom, above the field -> how high they are, or 0 */
+function low() {
+  if (R.dataset.few !== '1' || !alive() || innerHeight < 560 || R.dataset.big || !(place === 'think' || (place === 'answer' && card.dataset.few === '1' && card.dataset.open !== '1' && !(front && lastV) && !holoUp()))) return 0;
+  const t = card.getBoundingClientRect().top; let b = 0; for (const e of card.children) if (e.id !== 'ansX' && e.offsetHeight) b = Math.max(b, e.getBoundingClientRect().bottom - t); return b && b < innerHeight * .34 ? b : 0;
+}
 /** the words start where the front monitor ends */
 function lay() {
   const head = $('toDesk').getBoundingClientRect().bottom + 6, h = vh(), band = clamp(h * 0.37, 200, 350), dockTop = R.hasAttribute('data-talk') ? Math.min($('jtalk').getBoundingClientRect().top, h * .68) : $('dock').getBoundingClientRect().top + kb();
-  let top = place === 'think' ? h * 0.6 : head + band;
+  const few = low(); R.toggleAttribute('data-plain', !!few); let top = place === 'think' ? h * 0.6 : head + band; if (few) top = Math.max(h * .5, dockTop - Math.max(few, 96) - 26);
   R.style.setProperty('--shade', Math.round(clamp(h - dockTop, 200, h * 0.6)) + 'px');
-  if (room) { try { room.space({ top: Math.round(head), bottom: Math.round(place === 'home' || place === 'think' || place === 'show' ? Math.max(120, h - dockTop) : place === 'mission' && innerWidth > 1020 && innerWidth > h ? h - Math.min(dockTop, document.querySelector('.mi-h').getBoundingClientRect().top || dockTop) : h - head - band) }); if ((front || holoUp()) && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * (h < 500 ? 0.3 : 0.58)); if (h <= 500 && innerWidth > innerHeight && innerWidth < 1021 && holoUp()) top = head - 8; } } catch (e) { /* the band */ } }
-  if (place !== 'think' && !((front || holoUp()) && alive())) top = h * (place === 'mission' ? 0.36 : alive() ? 0.47 : 0.4);
+  if (room) { try { room.space({ top: Math.round(head), full: !!few, bottom: Math.round(few ? h - top : place === 'home' || place === 'think' || place === 'show' ? Math.max(120, h - dockTop) : place === 'mission' && innerWidth > 1020 && innerWidth > h ? h - Math.min(dockTop, document.querySelector('.mi-h').getBoundingClientRect().top || dockTop) : h - head - band) }); if (!few && (front || holoUp()) && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * (h < 500 ? 0.3 : 0.58)); if (h <= 500 && innerWidth > innerHeight && innerWidth < 1021 && holoUp()) top = head - 8; } } catch (e) { /* the band */ } }
+  if (!few && place !== 'think' && !((front || holoUp()) && alive())) top = h * (place === 'mission' ? 0.36 : alive() ? 0.47 : 0.4);
   R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => !e.hidden && !/^(jsay|first|miTab)$/.test(e.id) && !/mi-foh/.test(e.className) && e.offsetHeight > 0) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
 }
 const later1 = () => { lay(); setTimeout(lay, 420); setTimeout(lay, 1100); };

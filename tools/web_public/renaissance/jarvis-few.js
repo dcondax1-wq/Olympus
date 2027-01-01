@@ -8,18 +8,6 @@
 import { shortOf } from '../jarvis/short.js?v=1';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), box = $('ans'), words = $('ansa');
 const on = () => { try { return localStorage.getItem('jarvis.few') !== '0'; } catch (e) { return true; } };
-const css = D.createElement('style'); css.textContent = `
-html[data-few="1"] #ans[data-few="1"]:not([data-open="1"])>:is(#ansa,.afrom,.atools,.jhow,.jnext,.jthread,.jwork,.fix,.jpap,.jobj:not([data-show])),html[data-few="1"] #ans[data-few="1"]:not([data-open="1"]):not([data-danger="1"])>.jlinks{display:none!important}
-html[data-few="1"] #ans[data-few="1"]:not([data-heard="1"]):not([data-open="1"])>.q{visibility:hidden;height:0;padding:0;margin:0}
-html[data-few="1"] #ans[data-few="1"]:not([data-open="1"])>.jacts>:not(.pri):not(.keep){display:none!important}html[data-few="1"] #ans[data-few="1"]:not([data-open="1"])>.jacts:not(:has(>.pri,>.keep)){display:none!important}
-.few{display:none}html[data-few="1"] #ans[data-few="1"]>.few{display:grid;justify-items:center;gap:4px;padding:6px 0 0;text-align:center}html[data-few="1"] #ans[data-open="1"]>.few .few-l{display:none}
-[data-hs="jarvis"] .hs .few-l{padding:4px 6px;text-align:center;font:600 28px/1.18 var(--hs-disp);letter-spacing:-.018em;color:#FFF;text-wrap:balance;overflow-wrap:anywhere;max-width:22ch}[data-hs="jarvis"] .hs .few-l[data-long="1"]{font-size:23px;line-height:1.24;max-width:28ch}
-[data-hs="jarvis"] .hs .few-m{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;color:#C58BFF;font:600 16px/1 var(--hs-font)}.few-m svg{transition:transform .2s}[data-open="1"] .few-m svg{transform:rotate(180deg)}.few-m[hidden]{display:none!important}
-html[data-few="1"] #jhud .rm-sub{display:none!important}html[data-few="1"] #jhud[data-why="1"] .rm-sub{display:block!important}
-html[data-few="1"] #jh small{display:none}@media(max-width:899px){html[data-few="1"] .rx-hi{display:none}}
-html[data-few="1"] .jedge[data-same="1"]{display:none}
-html[data-few="1"] #a2hs[data-late="1"]{display:none}`;
-D.head.append(css);
 
 const few = D.createElement('div'); few.className = 'few';
 const line = D.createElement('button'), more = D.createElement('button'), lab = D.createElement('span'); line.type = more.type = 'button'; line.className = 'few-l'; more.className = 'few-m'; lab.textContent = 'More';
@@ -38,6 +26,12 @@ let t = 0, was = ''; const soon = () => { clearTimeout(t); t = setTimeout(() => 
 new MutationObserver(soon).observe(words, { childList: true, characterData: true, subtree: true });
 new MutationObserver(soon).observe(box, { attributes: true, attributeFilter: ['data-busy', 'data-empty', 'data-danger'], childList: true });
 addEventListener('jarvis:ask', () => { open(false); box.dataset.heard = '0'; }); addEventListener('jarvis:reply', soon);
+
+/** how far his voice is loaded is nobody's business; that it did not come is, once he waits for an answer */
+{ const v = D.querySelector('.vload'), f = () => { v.dataset.bad = /\bno voice|not\b/i.test(v.textContent) ? '1' : '0'; }; if (v) { new MutationObserver(f).observe(v, { childList: true, characterData: true, subtree: true }); f(); } }
+
+/** a small remark over the field is read once, then it goes; one that asks for his finger stays */
+{ const v = $('vhint'); let k = 0; if (v) new MutationObserver(() => { clearTimeout(k); v.style.opacity = ''; if (!v.hidden && on() && !/press|tap|allow|settings|permission|send/i.test(v.textContent)) k = setTimeout(() => { if (on() && R.dataset.jm === 'home') { v.hidden = true; relay(); } }, 5000); }).observe(v, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
 
 /** at rest: the notice at the edge is not a second copy of the line in the middle */
 const bare = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9$]+/g, ' ').trim();

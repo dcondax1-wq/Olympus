@@ -1,0 +1,87 @@
+/* jarvis-reactor-sky.js (01-01): reactor-scene.js with depth: no flat discs, slow clouds of light far behind, dust near and far that moves at its own speed.
+ * THE OCTOBER BACKGROUND of the reactor look (owner 2026-12-29: "our old reactor and OLD OLD background"). Rebuilt from the real pictures of his home of
+ * October 2026 and what was left of its scene code: the wire globe as wide as the phone, three tilted orbits with their runners, arcs between cities of light,
+ * the violet and rose dust in two clouds, far clouds of light, small stars, the wavy grid floor under it all. Own WebGL2, no library, no picture files.
+ * Light only: it draws on nothing, so black stays black. The camera stands still: no sway, no gyro; only the globe turns and the floor runs.
+ *   mountScene(host, before) -> null (no WebGL2) | { canvas, lost, draw(o), quality(0..2), destroy() }
+ *   draw({ w, h, x, y, r, hy, t, dt, lvl, fade, floor, hot, state })      all in CSS px: r = the globe's radius, hy = the floor's horizon */
+const TAU = Math.PI * 2, mixc = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const INK = { violet: [.55, .30, .92], wire: [.76, .30, .92], pink: [.62, .20, .76], blue: [.32, .24, .84], rose: [.56, .20, .40], pale: [.90, .82, 1] }, RED = [1, .3, .43], THINK = [.42, .58, 1];
+const HEAD = `#version 300 es
+precision highp float; uniform vec2 uV; uniform vec3 uC; uniform float uT, uD;      // screen in CSS px, globe centre + radius, seconds, pixel ratio
+const float TILT = .30, DIST = 5.6;
+vec3 turn(vec3 p, float a){ float c = cos(a), s = sin(a); p = vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x); c = cos(TILT); s = sin(TILT); return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
+vec3 see(vec3 p){ float k = sqrt(DIST * DIST - 1.) / (DIST - p.z); return vec3(uC.x + p.x * uC.z * k, uC.y - p.y * uC.z * k, p.z); }      // px, px, depth
+vec4 clip(vec2 p){ return vec4(p.x / uV.x * 2. - 1., 1. - p.y / uV.y * 2., 0., 1.); }
+`;
+const FRAG = `#version 300 es
+precision highp float; in vec4 vC; in float vE, vW; out vec4 o; void main(){ float d = abs(vE), l = 1. - smoothstep(vW - .5, vW + .5, d), g = exp(-d * d * .16) * .10; o = vec4(vC.rgb * vC.a * (l + g), 0.); }`;
+const RIBBON = `void ribbon(vec2 a, vec2 b, vec4 ca, vec4 cb, float w){ vec2 d = b - a; float L = max(length(d), 1e-4); d /= L; vec2 n = vec2(-d.y, d.x); float r = 6.; vec2 q = (aQ.x < .5 ? a : b) + n * aQ.y * r; vE = aQ.y * r * uD; vW = w * uD; vC = aQ.x < .5 ? ca : cb; gl_Position = clip(q); }`;
+/** lines on and round the globe: k.x = 0 the globe, 1..3 an orbit, 4 an arc; k.y = brightness, k.z = place along the line 0..1, k.w = its own number */
+const LINE = HEAD + `in vec2 aQ; in vec3 aA, aB; in vec4 aK; uniform vec3 uMain, uAcc; uniform float uSpin, uL; out vec4 vC; out float vE, vW; ${RIBBON}
+vec4 ink(vec3 p, float z){ float rim = 1. - abs(z) * .75, back = z < 0. ? .42 : 1.; float k = aK.x;
+  if (k < .5) return vec4(mix(uAcc, vec3(1.), .18 * pow(rim, 4.)), aK.y * back * (.40 + .50 * pow(rim, 3.)));
+  float run = fract(aK.z - uT * (k > 3.5 ? .16 : k < 1.5 ? .11 : k < 2.5 ? -.08 : .06) + aK.w); if (k > 1.5 && k < 2.5) run = 1. - run;
+  return vec4(mix(uMain, vec3(1.), k > 3.5 ? .1 : .35 * pow(run, 10.)), aK.y * back * (.10 + 1.1 * pow(run, 9.))); }
+void main(){ float a = aK.x > .5 && aK.x < 3.5 ? 0. : uSpin; vec3 p = turn(aA, a), q = turn(aB, a); vec3 s = see(p), e = see(q); ribbon(s.xy, e.xy, ink(p, p.z), ink(q, q.z), .5); }`;
+const FLOOR = HEAD + `in vec2 aQ; in vec3 aA, aB; in vec4 aK; uniform vec3 uAcc, uF; uniform float uRun, uL; out vec4 vC; out float vE, vW; ${RIBBON}
+float hill(vec2 p){ return .03 * sin(p.x * 1.15 + p.y * .55) + .022 * sin(p.x * 2.1 - p.y * .8 + 1.7) + .02 * sin(p.y * 1.7 + p.x * .4) + .06 * uL * sin(p.y * 3. - uT * 5.); }
+vec3 at(vec3 g){ float z = g.z - fract(uRun) * STEP * g.y, x = g.x, w = z + uRun * STEP; float amp = smoothstep(.0, 2.4, abs(x)) * .75 + .25; vec2 s = vec2(uF.x + x * uF.z / z, uF.y + (.5 - hill(vec2(x, w)) * amp) * uF.z / z); return vec3(s, z); }
+void main(){ vec3 s = at(aA), e = at(aB); float a = smoothstep(12.5, 4., s.z) * smoothstep(.75, 1.7, s.z), b = smoothstep(12.5, 4., e.z) * smoothstep(.75, 1.7, e.z); ribbon(s.xy, e.xy, vec4(uAcc, a * aK.y), vec4(uAcc, b * aK.y), .45); }`.replace(/STEP/g, '.42');
+/** aP = place, aS = size px, softness 0..1, phase; aK = kind (0 star, 1 dust round the globe, 2 a disc of light, 3 a light on the globe), ink */
+const DOTS = HEAD + `in vec3 aP, aS; in vec2 aK; uniform vec3 uInk[5]; uniform float uSpin, uL, uMax; out vec4 vC; out vec2 vS;
+void main(){ vec2 p; float a = 1., s = aS.x, k = aK.x; vec3 c = uInk[int(aK.y + .5)]; vec2 sway = vec2(sin(uT * .06 + aS.z * 6.28), cos(uT * .05 + aS.z * 9.)) ;
+  if (k < .5) { p = aP.xy * uV + sway * 3.; a = .35 + .65 * aP.z; a *= .75 + .25 * sin(uT * (.5 + aS.z) + aS.z * 40.); }
+  else if (k < 1.5) { float near = smoothstep(.2, 1.2, aP.z); p = uC.xy + aP.xy * uC.z * (1. + .22 * near) + sway * (3. + 22. * near); s *= .62 + .85 * near; a = mix(.66, 1.15, near) * (1. - .5 * aS.y); }
+  else if (k < 2.5) { p = aP.xy * uV + sway * 14.; a = aP.z; s *= clamp(uV.x / 402., 1., 1.8); }
+  else { vec3 q = turn(aP, uSpin); vec3 e = see(q); p = e.xy; a = q.z < 0. ? .25 : .95; }
+  vC = vec4(c * a, k); vS = aS.yz; gl_Position = clip(p); gl_PointSize = min(uMax, s * uD); }`;
+const DOTF = `#version 300 es
+precision highp float; in vec4 vC; in vec2 vS; out vec4 o; void main(){ float d = length(gl_PointCoord - .5) * 2., a; if (d > 1.) discard;
+  if (vC.a > 1.5 && vC.a < 2.5) { a = pow(1. - d, 2.2) * .20; } else { float soft = pow(1. - d, 2.), hard = smoothstep(.55, .2, d) + soft * .5; a = mix(hard, soft * .62, clamp(vS.x * 1.6, 0., 1.)); }
+  o = vec4(vC.rgb * a, 0.); }`;
+
+export function mountScene(host, before) {
+  const cv = document.createElement('canvas'); cv.className = 'rx-sky'; cv.setAttribute('aria-hidden', 'true'); let g = null, lost = false, P = null, q = 2, spin = .6, run = 0, dead = false; const tone = { a: INK.wire, m: INK.violet };
+  try { g = cv.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' }); } catch (_) { g = null; } if (!g) return null;
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, bell = () => (rnd() + rnd() + rnd() + rnd() - 2) / 1.15;
+  const prog = (v, f) => { const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(g.getShaderInfoLog(h)); g.attachShader(p, h); g.deleteShader(h); } g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS) && !g.isContextLost()) throw new Error(g.getProgramInfoLog(p)); const u = {}; return { p, u: (n) => (n in u ? u[n] : (u[n] = g.getUniformLocation(p, n))) }; };
+  const put = (vao, p, data, list, stride, inst) => { g.bindVertexArray(vao); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array(data), g.STATIC_DRAW); let o = 0; for (const [n, k] of list) { const l = g.getAttribLocation(p, n); if (l >= 0) { g.enableVertexAttribArray(l); g.vertexAttribPointer(l, k, g.FLOAT, false, stride * 4, o * 4); if (inst) g.vertexAttribDivisor(l, 1); } o += k; } };
+  const seg = [['aA', 3], ['aB', 3], ['aK', 4]], quad = [0, -1, 1, -1, 0, 1, 1, 1];
+  const ribbons = (p, d) => { const vao = g.createVertexArray(); put(vao, p.p, quad, [['aQ', 2]], 2); put(vao, p.p, d, seg, 10, true); return { p, vao, n: d.length / 10 }; };
+  function globe() {
+    const d = [], line = (f, n, k, al, w) => { for (let i = 0; i < n; i++) d.push(...f(i / n), ...f((i + 1) / n), k, al, i / n, w || 0); }, on = (a, b) => [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)];
+    for (let i = 0; i < 8; i++) line((u) => on(u * TAU, i / 8 * Math.PI), 84, 0, .62); for (let i = 1; i < 9; i++) line((u) => on(i / 9 * Math.PI, u * TAU), 84, 0, i % 2 ? .62 : .5);
+    [[1.3, 1.2, .1], [1.46, .55, .8], [1.64, -.9, -.4]].forEach(([r, x, z], i) => line((u) => { const a = u * TAU, X = Math.cos(a) * r, Z = Math.sin(a) * r, y1 = -Z * Math.sin(x), z1 = Z * Math.cos(x); return [X * Math.cos(z) - y1 * Math.sin(z), X * Math.sin(z) + y1 * Math.cos(z), z1]; }, 110, i + 1, .8, i * .37));
+    const city = Array.from({ length: 90 }, () => { const z = rnd() * 1.8 - .9, a = rnd() * TAU, s = Math.sqrt(1 - z * z); return [s * Math.cos(a), z, s * Math.sin(a)]; });
+    for (let i = 0; i < 12; i++) { const a = city[i * 3], b = city[i * 3 + 7], w = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))); if (w < .4 || w > 2.4) continue; line((u) => { const s = Math.sin(w), p = Math.sin((1 - u) * w) / s, r = Math.sin(u * w) / s, up = 1 + .22 * Math.sin(u * Math.PI); return a.map((v, j) => (v * p + b[j] * r) * up); }, 26, 4, .75, rnd()); }
+    return { d, city };
+  }
+  function floor() { const d = []; for (let i = 0; i < 28; i++) for (let j = -30; j < 30; j++) d.push(j * .4, 1, 1 + i * .42, (j + 1) * .4, 1, 1 + i * .42, 0, .8, 0, 0); for (let i = -13; i <= 13; i++) for (let j = 0; j < 46; j++) d.push(i * .62, 0, .8 + j * .255, i * .62, 0, .8 + (j + 1) * .255, 0, i ? .6 : .9, 0, 0); return d; }
+  function dots(city) {
+    const d = [], ink = () => [0, 0, 0, 0, 1, 2, 2, 3, 3][Math.floor(rnd() * 9)]; let one = 0;
+    for (let i = 0; i < 8; i++) d.push((i + rnd()) / 8, .04 + .60 * rnd(), .55 + .45 * rnd(), 140 + 170 * rnd(), 0, rnd(), 2, [0, 3, 0, 2, 3][i % 5]); for (const c of city) d.push(...c, 3 + 3 * rnd(), .3, rnd(), 3, rnd() < .75 ? 0 : 4); one = d.length / 8;
+    const few = [], n = 2600; for (let i = 0; i < n; i++) { if (i % 11 === 0) { few.push(rnd(), rnd(), rnd() * .7, 1.5 + 1.9 * rnd() * rnd(), .15, rnd(), 0, rnd() < .6 ? 4 : ink()); continue; } const side = rnd() < .5 ? -1 : 1, far = rnd(), x = side * (.86 + .34 * bell() + .25 * far * far), y = .28 * side + .52 * bell() - .3 * far * far, soft = .25 + .75 * Math.pow(rnd(), .9); few.push(x, y, bell(), 5 + 19 * soft * soft, soft, rnd(), 1, ink()); }
+    return { d: d.concat(few), one, n };
+  }
+  function build() {
+    const L = prog(LINE, FRAG), F = prog(FLOOR, FRAG), D = prog(DOTS, DOTF), G = globe(), a = dots(G.city), vao = g.createVertexArray(); put(vao, D.p, a.d, [['aP', 3], ['aS', 3], ['aK', 2]], 8);
+    P = { line: ribbons(L, G.d), floor: ribbons(F, floor()), dots: { p: D, vao, one: a.one, n: a.n }, max: g.getParameter(g.ALIASED_POINT_SIZE_RANGE)[1] }; g.disable(g.DEPTH_TEST); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.clearColor(0, 0, 0, 0);
+  }
+  try { build(); } catch (e) { console.warn('reactor background: ' + e.message); const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return null; }
+  const gone = (e) => { e.preventDefault(); lost = true; }, back = () => { if (dead) return; try { build(); lost = false; } catch (_) { lost = true; } }; cv.addEventListener('webglcontextlost', gone); cv.addEventListener('webglcontextrestored', back); host.insertBefore(cv, before || null);
+  return {
+    canvas: cv, get lost() { return lost; }, quality(v) { q = Math.max(0, Math.min(2, v)); }, get level() { return q; },
+    draw(o) {
+      if (lost || dead) return false; const dpr = Math.min([1, 1.5, 2][q], window.devicePixelRatio || 1), W = Math.round(o.w * dpr), H = Math.round(o.h * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      const think = o.state === 'think', k = 1 - Math.exp(-(o.dt || .03) * 6), red = o.state === 'listen' || o.state === 'alert'; spin += (o.dt || 0) * (.06 + (think ? .8 : 0) + .25 * o.lvl); run += (o.dt || 0) * (.35 + (think ? 5 : 0) + 1.2 * o.lvl);
+      tone.a = mixc(tone.a, red ? RED : think ? THINK : INK.wire, o.dt ? k : 1); tone.m = mixc(tone.m, red ? RED : think ? THINK : INK.violet, o.dt ? k : 1);
+      g.viewport(0, 0, W, H); g.clear(g.COLOR_BUFFER_BIT); const f = o.fade * (.9 + .25 * o.lvl), up = (c, m) => c.map((v) => v * m), use = (p) => { g.useProgram(p.p); g.uniform2f(p.u('uV'), o.w, o.h); g.uniform3f(p.u('uC'), o.x, o.y, o.r); g.uniform1f(p.u('uT'), o.t % 7200); g.uniform1f(p.u('uD'), dpr); g.uniform1f(p.u('uL'), o.lvl); };
+      const D = P.dots; use(D.p); g.uniform3fv(D.p.u('uInk[0]'), [INK.violet, INK.rose, INK.pink, INK.blue, INK.pale].flatMap((c) => up(red ? mixc(c, RED, .5) : think ? mixc(c, THINK, .45) : c, .3 + .7 * o.fade))); g.uniform1f(D.p.u('uSpin'), spin); g.uniform1f(D.p.u('uMax'), P.max); g.bindVertexArray(D.vao); g.drawArrays(g.POINTS, 0, D.one + Math.round(D.n * [.5, .7, .7][q] * (o.w < 700 ? .5 : 1)));
+      if (o.floor > .02) { const F = P.floor; use(F.p); g.uniform3fv(F.p.u('uAcc'), up(mixc(tone.a, tone.m, .35), (o.w > 1000 ? .5 : .95) * o.floor)); g.uniform3f(F.p.u('uF'), o.w / 2, o.hy, Math.max(520, o.h * .84)); g.uniform1f(F.p.u('uRun'), run); g.bindVertexArray(F.vao); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, F.n); }
+      if (f > .02) { const L = P.line; use(L.p); g.uniform3fv(L.p.u('uMain'), up(tone.m, .9 * f)); g.uniform3fv(L.p.u('uAcc'), up(tone.a, (o.w > 1000 ? 1.25 : 1) * f)); g.uniform1f(L.p.u('uSpin'), spin); g.bindVertexArray(L.vao); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, L.n); }
+      return true;
+    },
+    destroy() { if (dead) return; dead = true; cv.removeEventListener('webglcontextlost', gone); cv.removeEventListener('webglcontextrestored', back); const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); cv.remove(); },
+  };
+}

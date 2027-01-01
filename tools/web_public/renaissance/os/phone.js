@@ -40,8 +40,11 @@ async function start() {
 /* When: the engine works in its own thread, so it does not hold up the picture. Kept on this phone already (pocket/worker.js: the picture of itself) = at once, it is there in about a second and asks the
  * network for nothing. The very first time it is 6 MB: the page comes first */
 function kept(yes) { try { if (yes) localStorage.setItem('jarvis.engine', '1'); return localStorage.getItem('jarvis.engine') === '1'; } catch (e) { return false; } }
-const idle = () => (W.requestIdleCallback ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 600));
-const soon = () => { const R = W.JREADY; Promise.race([R ? R.ready : null, new Promise((ok) => setTimeout(ok, 5000))]).then(idle, idle); };      // his own files (0.3 MB) before the engine's 6 MB: they answer most questions
+const idle = () => (W.requestIdleCallback ? requestIdleCallback(go, { timeout: 400 }) : setTimeout(go, 600));
+const soon = () => { const R = W.JREADY; Promise.race([R ? R.ready : null, new Promise((ok) => setTimeout(ok, 2500))]).then(idle, idle); };      // his own files (0.3 MB) before the engine's 6 MB: they answer most questions
 let begun = false; const first = () => { if (!begun) { begun = true; soon(); } };
 if (!W.OLYMPUS_KEY && !W.OS) early().catch(() => {});          // from the first moment, not only once the engine starts
+/** the picture of the engine is here but its mark is not (the page was closed in the second it was written): it wakes at once all the same */
+const there = async () => { try { if (W.caches && await caches.has('olympus-engine-v1')) { const k = await (await caches.open('olympus-engine-v1')).keys(); return k.some((r) => /\/kept\/image/.test(decodeURIComponent(r.url))); } } catch (e) { /* the first time */ } return false; };
+if (!kept()) there().then((y) => { if (y) go(); });
 if (kept()) go(); else if (W.JREADY || document.readyState === 'complete') first(); else { addEventListener('load', first, { once: true }); setTimeout(first, 3000); }      // "load" waits for the letters from Google: on a bad signal that is 20 seconds
