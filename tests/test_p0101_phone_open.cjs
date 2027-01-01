@@ -39,7 +39,7 @@ if (!ONLY) (async () => {
     },
     async home() {
       const p = await open(PHONE); let s;
-      for (const [say, rx, door] of [['lights off', /Home app/, /com\.apple\.home/i], ['set an alarm for 7', /plus, then 7:00/, /clock-alarm/], ['do not disturb', /Focus/, /app-prefs/i], ['pause the music', /one tap away/, /spotify/]]) { s = await type(p, say); ok(`"${say}": the right app in one tap, no homework`, rx.test(s.text) && !/Shortcuts|name it exactly/.test(s.text) && s.doors.length === 1 && door.test(s.doors[0]) && !s.plates, s); }
+      for (const [say, rx, door] of [['lights off', /Home app/, /com\.apple\.home/i], ['set an alarm for 7', /Alarm, 7:00 [AP]M: not set yet.*plus/, /clock-alarm/], ['do not disturb', /Focus/, /app-prefs/i], ['pause the music', /one tap away/, /spotify/]]) { s = await type(p, say); ok(`"${say}": the right app in one tap, no homework`, rx.test(s.text) && !/Shortcuts|name it exactly/.test(s.text) && s.doors.length === 1 && door.test(s.doors[0]) && !s.plates, s); }
       await shot(p, 'home-alarm'); s = await type(p, 'it is made'); ok('"it is made": from now on the words run his shortcut', s.doors.length === 1 && /run-shortcut\?name=Pause%20Music/.test(s.doors[0]), s);
       s = await talk(p, 'lights off'); ok('spoken: the answer stands where every answer stands, one button to see', /Home app/.test(s.text) && !s.plates && s.seen.length === 1 && /Open Home/.test(s.seen[0]), s); await shot(p, 'home-spoken');
       await p.click('.few-m'); await p.waitForTimeout(300); s = await state(p); ok('behind "More": how the words alone do it next time, once', s.seen.filter((x) => /shortcuts\.html#r-lights$/.test(x)).length === 1, s);

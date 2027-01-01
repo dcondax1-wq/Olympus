@@ -6,6 +6,8 @@ export const KEY = 'jarvis.siri.v1';
 const get = (s) => { try { return JSON.parse(s.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }, put = (s, x) => { try { s.setItem(KEY, JSON.stringify(x)); return true; } catch (e) { return false; } };
 /** the code of this phone's shortcut, made once: the Siri page writes it into the address he copies */
 export function code(storage, make) { const x = get(storage); if (!x.mine) { const a = new Uint8Array(12); (make || ((b) => crypto.getRandomValues(b)))(a); x.mine = [...a].map((n) => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join(''); put(storage, x); } return x.mine; }
+/** the same code, but written down only by keep(): a page that is only looked at leaves nothing in his storage */
+export function draft(storage) { const had = get(storage).mine, m = {}, c = had || code({ getItem: () => null, setItem: (k, v) => { m[k] = v; } }); return { code: c, keep() { const x = get(storage); if (x.mine === c) return; if (!x.mine) x.mine = c; else if (!x.ok) x.ok = c; put(storage, x); } }; }
 export function take(hash) {
   const m = /^#(?:k=([\w-]{6,40})&)?say=(.*)$/.exec(String(hash || '')); if (!m) return null; let w = m[2]; try { w = decodeURIComponent(w.replace(/\+/g, ' ')); } catch (e) { /* as it came */ }
   w = w.replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400); return { code: m[1] || '', words: w };
