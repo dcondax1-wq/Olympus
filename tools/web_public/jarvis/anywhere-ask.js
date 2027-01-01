@@ -320,16 +320,20 @@ export async function start(any, ui, cfg) {
     const r = await Promise.race([D.hear(s).catch(() => null), new Promise((ok) => setTimeout(() => ok({ text: 'That page did not load in time. Ask me once more, or open it.', links: [], from: '', private: true, intent: 'dash_late' }), /\bcompare\b|\bchanged?\b|\bpages\b/i.test(s) ? 11500 : 7600))]); if (!r || !r.text) return null;
     return { ...r, links: (r.links || []).map((l) => ({ ...l, href: new URL(l.href, cfg.root + 'renaissance/').href })) };
   }
+  /* danger never waits for the rest of him to load, and is never lost when it does not load (2027-01-01): the number stands there as soon as this one small file is in; the full answer, the same words, comes over it */
+  let plainP = null, red = null; const plain = () => plainP || (plainP = import('./plain.js?v=7').catch(() => (plainP = null)));
+  const wait = (q) => show(red && red.q === q ? red : { q, a: 'Thinking…' }), rings = (r) => !!r && (r.links || []).concat(Array.isArray(r.apps) ? r.apps : []).some((l) => /^(?:tel|sms):(?:911|988)/.test(l.href || l.url || ''));
+  function sos(q) { red = null; plain().then((P) => { const D = P && (P.dark(q) || P.urgent(q)); if (!D) return; red = { q, a: D.say, from: D.from, private: true, links: D.sources.map((s) => ({ href: s.url, label: s.title })) }; if (ui.q.textContent === q && /^(?:Thinking…|This one takes longer)/.test(ui.a.textContent)) wait(q); }).catch(() => {}); }
   async function ask(q0, spoken, asked, foreign) {
-    let q = one(q0, 300); if (!q) return; let yon = null; if (!onPhone) brain();      // on its way while the page is looked at
+    let q = one(q0, 300); if (!q) return; sos(q); let yon = null; if (!onPhone) brain();      // on its way while the page is looked at
    
-    if (!asked && !foreign) { if (!PG && / (?:page|dashboard|hub)s?\b|^search /i.test(q)) { show({ q, a: 'Thinking…' }); await pg(); } if (wide(q)) { const mine = ++seq; clearTimeout(timer); hush(); show({ q, a: 'Thinking…' }); ui.input.blur(); face('think'); yon = await there(q); if (mine !== seq) return; } }
+    if (!asked && !foreign) { if (!PG && / (?:page|dashboard|hub)s?\b|^search /i.test(q)) { wait(q); await pg(); } if (wide(q)) { const mine = ++seq; clearTimeout(timer); hush(); wait(q); ui.input.blur(); face('think'); yon = await there(q); if (mine !== seq) return; } }
     if (!asked && !yon) {
-      const early = !PG; if (early) { show({ q, a: 'Thinking…' }); await pg(); }      // the page's own file is still on its way
+      const early = !PG; if (early) { wait(q); await pg(); }      // the page's own file is still on its way
       q = await orders(q, !!spoken, !!foreign); if (!q) { if (early && ui.a.textContent === 'Thinking…') { const H = get(HKEY); if (Array.isArray(H) && H[0]) show(H[0]); else ui.box.hidden = true; } return; }
     }
     const my = ++seq; hush(); if (rec) stop(); clearTimeout(timer);
-    ui.note.textContent = onPhone ? PHONE : ''; show({ q, a: 'Thinking…' }); ui.input.blur(); if (stage()) stage().show(null); face('think');
+    ui.note.textContent = onPhone ? PHONE : ''; wait(q); ui.input.blur(); if (stage()) stage().show(null); face('think');
     let r = null; const slow = setTimeout(() => { if (my === seq && ui.a.textContent === 'Thinking…') ui.a.textContent = 'This one takes longer than it should. I keep looking; you can ask something else meanwhile.'; }, 8000);
     try {
       if (yon) r = yon; else {
@@ -346,7 +350,7 @@ export async function start(any, ui, cfg) {
       if (PG && !yon && !said && !it && !hits.length && (!r || !r.text || r.intent === 'no_answer' || /\bsmart brain\b/.test(r.text) || /^Top \d+ for "/.test(r.text) && (wantOf(q) || {}).k === 'show')) { const w = PG.weak(q); if (w) r = w; }      // nobody knew: the line of this page that comes closest
       }
     } catch (_) { r = null; }
-    clearTimeout(slow); if (my !== seq) return;
+    clearTimeout(slow); if (my !== seq) return; if (red && red.q === q && !rings(r)) { yon = null; r = { text: red.a, links: red.links, from: red.from, private: true }; }
     if (yon && yon.openRequest && yon.openRequest.href) {                // one way to leave a page: mine. Its own timer is told to stop
       const D = await dash(), href = new URL(yon.openRequest.href, cfg.root + 'renaissance/').href, line = one(yon.text, 90); if (D) D.hear('stop'); away = null;
       if (href.indexOf(location.origin + '/') === 0) { await carry(() => ({ text: yon.intent === 'dash_open' ? line : `${yon.openRequest.label || 'There'}.`, href, leave: () => location.assign(href) }), yon.intent === 'dash_open' ? '' : 'what does this page say', spoken); return; }
@@ -500,7 +504,7 @@ export async function start(any, ui, cfg) {
       show({ q: `${e.title || 'This number'}: ${x.value}`, a: e.j ? e.j.t : e.what, private: true });
       chips(['What does it mean?', e.moves ? 'What moves it?' : 'Is it good or bad?', 'Where does it come from?']); if (stage()) stage().show(null); face('answer'); timer = setTimeout(() => face('idle'), 2600);
     },
-    opened() {
+    opened() { plain();
       if (ear) ear.pause(); if (!viaHold && !viaWake && !any.down && !rec && get('jarvis.any.voice', localStorage) === 1 && listenOn() && (window.SpeechRecognition || window.webkitSpeechRecognition)) mic({ auto: true });
       pg(); if (!onPhone) setTimeout(() => brain().then((J) => J && J.warm && J.warm()), 350); setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => dash(), { timeout: 5000 }) : dash()), 2600);      // after the sheet has slid up: his first answer is ready when he is
       const w = picked(); if (w) chips([`What does “${w}” mean?`].concat(own()));
