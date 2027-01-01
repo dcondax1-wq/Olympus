@@ -71,7 +71,7 @@ const OWN = {
     return fields.length && out.length ? { fields, out } : 'A calculator needs at least one box and one sum.';
   },
   pick(t) { const o = list(t.options, 40).map((x) => line(x, 60)).filter(Boolean); return o.length > 1 ? { options: o, last: line(t.last, 60) } : 'I need at least two things to choose from.'; },
-  steps(t) { const s = steps(t.steps); return trades(s) ? HIS : s.length ? { steps: s } : 'What should the button do?'; },
+  steps(t) { const s = steps(t.steps); return trades([...s, line(t.title, 40)]) ? HIS : s.length ? { steps: s } : 'What should the button do?'; },
   page(t) { const h = typeof t.html === 'string' ? t.html.trim() : ''; return h.length < 20 ? 'That page is empty.' : h.length > MAX.html ? 'That page is too big for a panel.' : { html: h, about: line(t.about, 160) }; },
 };
 /** sentences he could have said himself */
