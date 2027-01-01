@@ -258,6 +258,8 @@ def crawl_one(br, base, app, vp, args, shots):
     ctx = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=args.dpr, has_touch=True, is_mobile=bool(args.iphone),
                          **({"reduced_motion": "reduce"} if args.reduced else {}))
     ctx.add_init_script(INIT)
+    if args.reduced:
+        ctx.add_init_script("try { localStorage.setItem('oly.motion', 'still'); } catch (e) { /* no storage */ }")          # the pages follow his word about motion, not the browser's (renaissance/motion.js)
     if getattr(args, "theme", None):                                          # the one light/dark choice (renaissance/theme.js)
         ctx.add_init_script("try{localStorage.setItem('ren.theme',%r)}catch(e){}" % args.theme)
     p = ctx.new_page()

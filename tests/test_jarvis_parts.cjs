@@ -1,6 +1,6 @@
 /* What the screens around the reactor show (renaissance/jarvis-screens.js on jarvis-reactor.js): his real numbers, private things stay private, any order any time.
  *   node tests/test_jarvis_parts.cjs   (a real browser, ~20 s) */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..', 'tools', 'web_public'), J = (f) => JSON.parse(fs.readFileSync(path.join(R, f), 'utf8'));
 let bad = 0, n = 0; const ok = (c, m, x) => { n++; if (!c) { bad++; console.log('FAIL', m, x === undefined ? '' : JSON.stringify(x).slice(0, 300)); } };
 const PAGE = `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#v,#c{position:fixed;inset:0;width:100%;height:100%}</style><div id=v><canvas id=c></canvas></div><script src="/renaissance/jarvis-reactor.js"></script><script type=module>

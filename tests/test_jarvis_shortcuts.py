@@ -1,8 +1,9 @@
 """Siri + Shortcuts pack (tools/web_public/jarvis/shortcuts.html + shortcuts.js, team JARVIS 2026-11-20, owner: "Olympus should work like a real
 app from the home screen") and Jarvis's one-time "Add to Home Screen" hint. Chromium at 390 x 844 on a local copy of the site:
   a. the files: a classic script, text through textContent only, no account ids anywhere on the page
-  b. the page (2026-12-30): "Hey Siri, JARVIS" in six steps, twelve ready sentences whose links ask renaissance/more.html, the house table
-     from anywhere-house.js, what does not work from Siri; no sideways scroll at 402 and 320; the status link from status_feed.json
+  b. the page (2027-01-01): "Hey Siri, JARVIS" in three steps, twelve ready sentences whose links ask renaissance/more.html, the house table
+     from anywhere-house.js, what an iPhone page cannot do; no sideways scroll at 402 and 320; the status link from status_feed.json.
+     The recipes and their sentences: tests/test_p0101_phone_siri.cjs
   c. Jarvis on an iPhone in Safari: the "Make it an app" hint once (Siri shortcuts button); not again after it was seen; never on a
      computer and never when opened from the Home Screen
     python -X utf8 -m tests.test_jarvis_shortcuts      (temp server; ~60 s)
@@ -59,16 +60,17 @@ def main():
             p.on("pageerror", lambda e: errs.append(str(e)))
             p.goto(base + "jarvis/shortcuts.html", wait_until="load")
             p.wait_for_function("window.SHORTCUTS && window.SHORTCUTS.ready", timeout=15000)
-            heads = p.locator(".sc-card summary").all_inner_texts()
+            heads = p.locator(".sc-card summary").evaluate_all("(l) => l.map((e) => e.textContent)")
             check("b. one main shortcut and twelve ready sentences", p.locator("#h-main").inner_text() == "Hey Siri, JARVIS" and len(heads) == 12 and heads[0] == "How are my accounts" and "Open NQ" in heads, heads)
             links = p.locator(".sc-card").evaluate_all("(l) => l.map((e) => e.dataset.link)")
-            ask = base + "renaissance/more.html?ask="
+            ask = p.evaluate("SHORTCUTS.ask")              # ...more.html#k=<his code>&say=  (what stands behind # never reaches a server)
+            check("b. one address: this site, his words behind the #", ask.startswith(base + "renaissance/more.html#") and re.search(r"#(k=[\w-]{6,40}&)?say=$", ask), ask)
             check("b. every sentence asks JARVIS on this site, or opens a page of it", sum(u.startswith(ask) and len(u) > len(ask) for u in links) == 11 and base + "nq/" in links and len(set(links)) == 12, links)
-            check("b. the main link is the ask address, and it asks in words he already answers", p.locator("#main .url").inner_text() == ask and ask + "How%20did%20we%20do%20today%3F" in links, None)
-            check("b. the main one: four steps with a picture each, New shortcut and Try it use Apple's own addresses", p.locator("#main ol li").count() == 4 and p.locator("#main ol li > svg.pic").count() == 4 and p.locator("#main a").evaluate_all("(l) => l.map((a) => a.getAttribute('href')).join()") == "shortcuts://create-shortcut,shortcuts://run-shortcut?name=JARVIS", None)
-            house = p.locator("#house .rows li").all_inner_texts()
+            check("b. the main link is the ask address, and it asks in words he already answers", p.locator("#main .url").text_content() == ask and ask + "How%20did%20we%20do%20today%3F" in links, None)
+            check("b. the main one: three steps with a picture each, New shortcut and Try it use Apple's own addresses", p.locator("#main ol li").count() == 3 and p.locator("#main ol li > svg.pic").count() == 3 and p.locator("#main a").evaluate_all("(l) => l.map((a) => a.getAttribute('href')).join()") == "shortcuts://create-shortcut,shortcuts://run-shortcut?name=JARVIS", None)
+            house = p.locator("#house .rows li").evaluate_all("(l) => l.map((e) => e.textContent)")
             check("b. the house table comes from the code that runs it", len(house) >= 9 and any("Lights Off" in x and "Control Home" in x for x in house), house[:3])
-            check("b. it says what does not work from Siri", all(w in p.locator("#truth").inner_text() for w in ("Safari", "tap once", "locked", "closed")), None)
+            check("b. it says what an iPhone page cannot do", all(w in p.locator("#truth").inner_text() for w in ("Safari", "tap once", "locked", "closed")), None)
             p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")
             feed = f"https://ntfy.sh/{topic}/json?poll=1&since=latest"
             check("b. the status link comes from status_feed.json (the PC's latest public post)", p.locator("#sc-quiet .url").inner_text() == feed, None)

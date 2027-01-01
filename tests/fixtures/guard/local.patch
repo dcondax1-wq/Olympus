@@ -1,0 +1,99 @@
+diff --git a/tools/web_public/jarvis/extra/local.js b/tools/web_public/jarvis/extra/local.js
+index 14d5ab856..523e2e7ef 100644
+--- a/tools/web_public/jarvis/extra/local.js
++++ b/tools/web_public/jarvis/extra/local.js
+@@ -43,7 +43,8 @@ export function create({ OS, W = typeof window === 'undefined' ? null : window,
+   function fetchIt(id) { const m = byId(id); L.own.turnOn(id).then((ok) => (ok ? tell('The brain on this device is ready.', 'It answers without a key now, and nothing you say leaves this device.') : L.own.why && tell('The brain on this device did not start.', L.own.why))); return word(`It is coming, ${size(m.mb)}. Keep this page open; you can go on talking, and I tell you when it is ready.`); }
+   async function on(id) {
+     await L.ready; const s = L.status(); if (L.state === 'loading') return word(how()); if (!id && L.state === 'ready') return word(how());
+-    if (!id && s.browser.state === 'off' && s.kind !== 'iphone') { if (await L.browser.turnOn().catch(() => false)) return word(`Done. ${s.browser.name}'s own brain answers now, and nothing you say leaves this device.`); }          // the browser has one already: no download of ours
++    if (!id && s.browser.state === 'off' && s.kind !== 'iphone') { const b = L.browser.turnOn().catch(() => false), ok = await Promise.race([b, new Promise((f) => setTimeout(f, 4000, 'later'))]); if (ok === true) return word(`Done. ${s.browser.name}'s own brain answers now, and nothing you say leaves this device.`);
++      if (ok === 'later') { b.then((y) => (y ? tell('The brain on this device is ready.', 'It answers without a key now, and nothing you say leaves this device.') : tell('The brain on this device did not start.', 'The download stopped. Say "turn on the brain on this device" to go on.'))); return word(`${s.browser.name} is fetching its own brain now. Keep this page open; you can go on talking, and I tell you when it is ready.`); } }          // the browser has one already: no download of ours
+     if (L.own.state === 'none') return word(L.own.why); const O = L.own.offers(), m = id ? O.find((x) => x.id === id) : byId(s.own.model) && O.find((x) => x.id === s.own.model) || best(); if (!m) return word(`That one is too big for this device. The one that fits is "${best().name}", ${size(best().mb)}.`);
+     if (await L.own.has(m.id)) return fetchIt(m.id); held = { id: m.id, at: now() }; const q = `Shall I get it, one download of ${size(m.mb)}? It stays on this device${/iphone|ipad|android/.test(s.kind) ? ', comes best over Wi-Fi,' : ''} and you can remove it any time.${m.note ? ' ' + m.note : ''}`; return word(q, { intent: 'local_ask', pending: { summary: q, label: `Get it, ${size(m.mb)}` } });
+   }
+diff --git a/tools/web_public/jarvis/local/chrome.js b/tools/web_public/jarvis/local/chrome.js
+index 4594d1570..05aaeeab9 100644
+--- a/tools/web_public/jarvis/local/chrome.js
++++ b/tools/web_public/jarvis/local/chrome.js
+@@ -7,11 +7,13 @@ const opts = (L) => (L ? { expectedInputs: [{ type: 'text', languages: L }], exp
+ /** the pages do not say if a piece is the new words or all words so far: both are read. All words so far = every piece begins with the one before */
+ export function joiner() { let all = '', last = null, grows = true, n = 0; return (c) => { c = String(c == null ? '' : c); if (last !== null && !(c.startsWith(last) && c.length >= last.length)) grows = false; all += c; last = c; n++; return grows && n > 1 && c ? c : all; }; }
+ 
++/** a promise of the browser's, never waited for without an end: it can hang (GUARD 01-01) */
++const soon = (x, ms, signal) => new Promise((ok, no) => { let t = 0; const bye = () => end(no, new DOMException('stopped', 'AbortError')), end = (f, v) => { clearTimeout(t); if (signal) signal.removeEventListener('abort', bye); f(v); }; t = setTimeout(() => end(no, new DOMException('no answer', 'TimeoutError')), ms); if (signal) { if (signal.aborted) bye(); else signal.addEventListener('abort', bye, { once: true }); } Promise.resolve(x).then((v) => end(ok, v), (e) => end(no, e)); });
+ export function createBrowserBrain({ LM, nav = {}, off = false, tell = () => {} } = {}) {
+   let state = 'none', p = 0, o = {}, base = null, baseFor = '', why = '', isOff = off; const set = (s, q) => { state = s; if (q != null) p = q; tell(); };
+   async function look() {
+     if (!LM || typeof LM.availability !== 'function') return set('none');
+-    for (const L of LANG) { const a = await Promise.resolve().then(() => LM.availability(opts(L))).catch(() => 'unavailable'); if (a === 'unavailable' || a === 'no') continue; o = opts(L); raw = a; set(a === 'available' && !isOff ? 'ready' : 'off'); return state; }
++    for (const L of LANG) { const a = await soon(Promise.resolve().then(() => LM.availability(opts(L))), 3000).catch((e) => (e && e.name === 'TimeoutError' ? 'hangs' : 'unavailable')); if (a === 'hangs') break; if (a === 'unavailable' || a === 'no') continue; o = opts(L); raw = a; set(a === 'available' && !isOff ? 'ready' : 'off'); return state; }
+     set('none'); return state;
+   }
+   let raw = '';
+@@ -23,16 +25,21 @@ export function createBrowserBrain({ LM, nav = {}, off = false, tell = () => {}
+     try { const s = await make('', { signal, monitor(m) { m.addEventListener('downloadprogress', (e) => set('loading', Math.max(p, Math.min(1, Number(e.loaded) / (e.total > 1 ? e.total : 1) || 0)))); } }); if (s.destroy) s.destroy(); raw = 'available'; set('ready', 1); return true; }
+     catch (e) { const n = (e && e.name) || ''; why = n === 'AbortError' ? 'stopped' : n === 'NotAllowedError' || n === 'InvalidStateError' ? 'tap' : n === 'NetworkError' ? 'net' : 'other'; set('off'); return false; }
+   }
+-  const rest = () => { if (base) try { base.destroy(); } catch (e) { /* gone */ } base = null; baseFor = ''; };
++  let waking = null, wakeFor = ''; const rest = () => { waking = null; if (base) try { base.destroy(); } catch (e) { /* gone */ } base = null; baseFor = ''; };
+   function turnOff() { isOff = true; rest(); if (state !== 'none') set('off'); }
+-  async function warm(sys) { if (state !== 'ready') return null; if (base && baseFor === sys) return base; rest(); base = await make(sys); baseFor = sys; return base; }
+-  async function ask(messages, { onWords = () => {}, signal } = {}) {
++  /** one waking for everybody who asks meanwhile; who stops waiting does not stop it. A minute without an answer: it is off until his next tap */
++  async function warm(sys, signal) {
++    if (state !== 'ready') return null; if (base && baseFor === sys) return base;
++    if (!waking || wakeFor !== sys) { rest(); wakeFor = sys; const w = soon(make(sys), 60000).then((s) => { if (waking !== w) { if (s.destroy) s.destroy(); throw new DOMException('another one', 'AbortError'); } waking = null; base = s; baseFor = sys; return s; }, (e) => { if (waking === w) { waking = null; if (e && e.name === 'TimeoutError') { why = 'slow'; set('off'); } } throw e; }); waking = w; w.catch(() => {}); }
++    return soon(waking, 61000, signal);
++  }
++  async function ask(messages, { onWords = () => {}, signal, max = 420 } = {}) {
+     const sys = messages[0] && messages[0].role === 'system' ? messages[0].content : '', talk = messages.filter((m) => m.role !== 'system'), q = talk[talk.length - 1].content, before = talk.slice(0, -1); let s = null, text = '';
+     try {
+-      const b = await warm(sys); if (typeof b.clone === 'function' && (!before.length || typeof b.append === 'function')) { s = await b.clone(signal ? { signal } : undefined); if (before.length) await s.append(before); }          // the standing words are read once, not with every question
++      const b = await warm(sys, signal); if (typeof b.clone === 'function' && (!before.length || typeof b.append === 'function')) { s = await soon(b.clone(signal ? { signal } : undefined), 15000, signal); if (before.length) await s.append(before); }          // the standing words are read once, not with every question
+       else s = await LM.create({ ...o, initialPrompts: [...(sys ? [{ role: 'system', content: sys }] : []), ...before], ...(signal ? { signal } : {}) });
+       const add = joiner(), R = s.promptStreaming(q, signal ? { signal } : {}).getReader();
+-      for (;;) { const { value, done } = await R.read(); if (done) break; const t = add(value); text = t; if (onWords(t) === false) { R.cancel().catch(() => {}); return { text, why: 'enough' }; } }
++      for (;;) { const { value, done } = await R.read(); if (done) break; const t = add(value); text = t; if (onWords(t) === false) { R.cancel().catch(() => {}); return { text, why: 'enough' }; } if (t.length > max * 6) { R.cancel().catch(() => {}); return { text, why: 'long' }; } }          // the browser's brain takes no limit of its own
+       return { text, why: 'end' };
+     } catch (e) { if (e && e.name === 'AbortError') return { text, why: 'stopped' }; rest(); throw e; } finally { if (s) try { s.destroy(); } catch (e) { /* gone */ } }
+   }
+diff --git a/tools/web_public/jarvis/local/index.js b/tools/web_public/jarvis/local/index.js
+index 847d52b6f..21addad39 100644
+--- a/tools/web_public/jarvis/local/index.js
++++ b/tools/web_public/jarvis/local/index.js
+@@ -15,6 +15,12 @@ import { createDeviceBrain } from './device.js?v=1';
+ import { sheet, notes, fit, tidy, circles, whole, aloud } from './words.js?v=1';
+ const MINE = /\b(?:my|mine|our|i'?m|i am|i'?ve|i have|i was|i did|i feel|i (?:told|lost|owe|earn|make|hate|love|need))\b/i;
+ 
++/** it stopped inside a sentence, on the same line as a whole one (no list, no poem, no code) */
++const HALFWAY = /[.!?]["')]? +[^.!?:\n`]*[a-z,]$/;
++/** it says it did something, or writes an order for a tool. It can do neither: nothing of that is shown, except in a text he asked it to write */
++const DID = /^\W*(?:(?:done|all set|all done|consider it done|right away|very (?:good|well)|of course)\b[,.! ]*(?:sir\b[,.! ]*)?)?(?:i(?:'ve| have)?(?: just| already| now)* (?:called|rung|texted|emailed|messaged|sent|deleted|removed|erased|cleared|bought|sold|ordered|paid|booked|posted|opened|saved|added|scheduled|cancell?ed|started|turned (?:on|off))|it(?:'s| has been)(?: now)? (?:sent|deleted|booked|scheduled|paid)|(?:all )?your [\w ]{2,30}(?:is|are|has been|have been)(?: now)? (?:sent|deleted|removed|cleared|booked|paid))\b|^\W*(?:all )?done\W*(?:sir\W*)?$/i, TOOL = /"(?:tool|name|function|arguments)"\s*:|<tool_call>/i;
++const WRITES = /^\W*(?:(?:please|can you|could you|jarvis)\W+)*(?:write|draft|compose|rewrite|reword|rephrase|translate|proofread|pretend|make up|(?:tell|give|make) me (?:a|an|some) (?:\w+ )?(?:story|joke|poem|note|text|message|toast|caption|speech|line|example))\b/i, claims = (q, t) => TOOL.test(t) || (!WRITES.test(q) && DID.test(t));
++
+ export function createLocal(o = {}) {
+   const now = o.now || Date.now, ears = new Set(), keep = o.keep || { getItem: () => null, setItem() {} }; let was = '';
+   const tell = () => { for (const f of ears) try { f(api); } catch (e) { /* one listener's fault is its own */ } const s = JSON.stringify([api.state, own.state, browser.state, own.phase, Math.round(own.p * 100), Math.round(browser.p * 100), own.awake]); if (s !== was) { was = s; if (o.event) o.event(api.status()); } };
+@@ -35,7 +41,7 @@ export function createLocal(o = {}) {
+       const hear = (t) => { if (!first) first = now() - t0; bad = circles(t); const c = tidy(bad >= 0 ? t.slice(0, bad) : t, false); if (c && c !== shown) { shown = c; if (onWords) try { onWords(c); } catch (e) { /* the page's fault, not his */ } } return bad < 0; };
+       try {
+         const r = await X.ask(M, { onWords: hear, signal, max, warmth }); if (r.why === 'stopped' || (signal && signal.aborted)) return null;
+-        const cut = bad >= 0 ? r.text.slice(0, bad) : r.text, text = tidy(r.why === 'long' || bad >= 0 ? whole(cut) : cut); if (!text) continue;
++        const cut = bad >= 0 ? r.text.slice(0, bad) : r.text, text = tidy(r.why === 'long' || bad >= 0 || HALFWAY.test(cut) ? whole(cut) : cut); if (!text) continue;
+         return { text, say: aloud(text), who: whoIs(where), where, grade: Math.round(grade(where)), ms: now() - t0, first, why: bad >= 0 ? 'circles' : r.why };
+       } catch (e) { if (signal && signal.aborted) return null; /* this one cannot: the next */ }
+     }
+@@ -52,9 +58,9 @@ export function createLocal(o = {}) {
+   async function reply(text, { onWords, signal, facts = [], known = [], spanish, max, within = 0 } = {}) {
+     const q = String(text || '').trim(); if (!q || api.state !== 'ready') return null; const before = talk();
+     // `within`: he who asks waits only so long. What stands there by then, up to its last whole sentence, is the answer; nothing yet = null, and the brain goes on waking for the next question
+-    let seen = '', t = 0; const stop = new AbortController(), cut = () => stop.abort(); if (signal) { if (signal.aborted) return null; signal.addEventListener('abort', cut, { once: true }); }
+-    const going = ask([...before.flatMap((x) => [{ role: 'user', content: x.q }, { role: 'assistant', content: x.a }]), { role: 'user', content: q }], { onWords: (w) => { seen = w; if (onWords) onWords(w); }, signal: stop.signal, facts: [...known, ...facts], spanish, max });
+-    const r = await (within ? Promise.race([going, new Promise((ok) => { t = setTimeout(() => { const code = (seen.split('```').length - 1) % 2, w = seen && (code ? seen + '\n```' : whole(seen)), f = order()[0]; stop.abort(); ok(w && (code || /[.!?:]$/.test(w)) && f ? { text: tidy(w), say: aloud(tidy(w)), who: whoIs(f[0]), grade: Math.round(grade(f[0])), ms: within } : null); }, within); })]) : going); clearTimeout(t); if (signal) signal.removeEventListener('abort', cut); if (!r) return null;
++    let seen = '', t = 0, t2 = 0; const stop = new AbortController(), cut = () => stop.abort(); if (signal) { if (signal.aborted) return null; signal.addEventListener('abort', cut, { once: true }); }
++    const going = ask([...before.flatMap((x) => [{ role: 'user', content: x.q }, { role: 'assistant', content: x.a }]), { role: 'user', content: q }], { onWords: (w) => { seen = w; if (onWords && !claims(q, w)) onWords(w); }, signal: stop.signal, facts: [...known, ...facts], spanish, max });
++    const r = await (within ? Promise.race([going, new Promise((ok) => { t2 = setTimeout(() => { if (!seen) { stop.abort(); ok(null); } }, Math.min(within, 11000)); }), new Promise((ok) => { t = setTimeout(() => { const code = (seen.split('```').length - 1) % 2, w = seen && (code ? seen + '\n```' : whole(seen)), f = order()[0]; stop.abort(); ok(w && (code || /[.!?:]$/.test(w)) && f ? { text: tidy(w), say: aloud(tidy(w)), who: whoIs(f[0]), grade: Math.round(grade(f[0])), ms: within } : null); }, within); })]) : going); clearTimeout(t); clearTimeout(t2); if (signal) signal.removeEventListener('abort', cut); if (!r) return null; if (claims(q, r.text)) return { text: 'The brain on this device only talks, sir: nothing was done. Say the order itself, plainly, and I do it.', say: 'Nothing was done. Say the order itself, plainly.', intent: 'local', src: 'local', from: r.who, private: true, links: [] };
+     return { text: r.text, say: r.say, intent: 'local', src: 'local', smart: true, from: `${r.who}, from memory, not looked up`, private: !!facts.length || before.some((x) => x.own) || MINE.test(q), links: [], grade: r.grade, ms: r.ms };          // private: he spoke of himself, or his own things went in. So it never reaches an AI outside later
+   }
+   const api = {

@@ -160,6 +160,7 @@ def reply(text):
     if not a or time.time() - a["at"] > KEEP / 3: return None                                   # no answer in ten minutes counts as no
     if a.get("approval") and (store.get(a["approval"]) or {}).get("status") != "waiting": return None      # answered already, with a button or on another screen
     if re.match(r"(?:and|what about|how about) \w", t, re.I): return None                          # "and tomorrow?" is the next question, no town and no name
+    if re.fullmatch(r"hang ?up(?: .{0,30})?|end (?:the|this) call", t, re.I): return None          # the phone, not the open question
     if NO.match(t): return {"approve": a["approval"], "yes": False} if a.get("approval") else {"drop": True}
     if a.get("approval"): return {"approve": a["approval"], "yes": True} if YES.match(t) else None
     pick = choose(a["choices"], t)
@@ -188,5 +189,5 @@ def fit(want, t):
     if want in ("firm", "pack", "money", "percent"): from . import tools_deal; return tools_deal.fits(want, t)
     if want == "minutes": m = re.search(r"\d+", t); return int(m[0]) if m else None
     if want == "words": return None if re.match(r"(?:stop|cancel|never ?mind|forget it)\b", t, re.I) or (tools.match(t, True) or ("",))[0] in ("task_ask", "remind_ask", "what_name") else t             # the words of a message can be a question or an order themselves
-    if re.match(r"(?:what|when|who|where|how|why|which|do i|did i|will it|is it|is there|am i|should i|can you)\b|i (?:just )?(?:got|made|paid|earned|spent|weigh|ran|walked|slept)\b.*\d", t, re.I): return None                # a new question, or a new thing he did, is not the answer to mine
+    if re.match(r"(?:what|when|who|where|how|why|which|do|does|did|will it|is|are|was|were|am i|should|could|would|can|tell me|explain|describe)\b|i (?:just )?(?:got|made|paid|earned|spent|weigh|ran|walked|slept)\b.*\d", t, re.I): return None                # a new question, or a new thing he did, is not the answer to mine
     return None if tools.match(t, True) or re.match(r"(?:weather|play|translate|show|track|turn|connect|undo|list|flip|remind me|add an?|stop|open)\b", t, re.I) and tools.match(t) else t                # neither is a new order

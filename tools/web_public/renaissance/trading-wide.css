@@ -7,7 +7,7 @@
     display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
   .tr > .hs-hero { grid-column: 1 / -1; height: clamp(500px, 64svh, 900px); }
   .tr .hs-view[data-film] { inset: 0; height: 100%; min-height: 0; transform: none; }
-  .tr .hs-view > :is(.tr-win, .tr-edge, .tr-dot) { left: 0; top: 0; width: 100%; height: 100%; }
+  .tr .hs-view > :is(.tr-win, .tr-edge, .tr-dot, .tr-life) { left: 0; top: 0; width: 100%; height: 100%; }
   .tr .hs-view > :is(img, video) { display: none; }
   .tr .hs-hero::after { height: 22%; }
   .tr .hs-top { top: 18px; }
@@ -70,3 +70,9 @@
   .tw-floor::after, .tw-days::after, .tr .hs-tile::after { transition: opacity .25s linear; }
   .tr .hs-tile > img { transition: transform .5s var(--hs-ease); } .tr .hs-tile:hover > img { transform: scale(1.045); }
 }
+/* 2027-01-01: a thin light goes along the upper edge of each panel, one after the other (transform and opacity only) */
+@media (min-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .tw-floor::before, .tw-days::before { content: ""; position: absolute; top: 0; left: 26px; width: 26%; height: 1px; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hs-acc) 88%, #fff), transparent); animation: twEdge 11s 2s ease-in-out infinite; }
+  .tw-days::before { animation-delay: 6.4s; }
+}
+@keyframes twEdge { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: .9; } 34% { opacity: .9; } 42%, 100% { transform: translateX(260%); opacity: 0; } }

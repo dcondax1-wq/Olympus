@@ -185,7 +185,7 @@ def wifi(ctx, on):
     return {"say": f"Wi-Fi is {'on' if now else 'off'}." + ("" if now else " Your phone cannot reach me until it is on again."), "on": now}
 @tool("brightness", "Make the screen brighter or darker", M, "write", {"to": T}, need=["to"], ready=hands.ready)
 def brightness(ctx, to):
-    t = to.lower(); n = {"half": 8, "max": 16, "full": 16, "maximum": 16, "min": 1, "minimum": 1, "low": 4, "high": 13}.get(t) or (max(1, round(int(re.sub(r"\D", "", t)) / 100 * 16)) if re.search(r"\d", t) else None); by = {"up": 3, "brighter": 3, "down": -3, "darker": -3, "dimmer": -3}.get(t)
+    t = to.lower(); n = {"half": 8, "max": 16, "full": 16, "maximum": 16, "min": 1, "minimum": 1, "low": 4, "high": 13}.get(t) or (max(1, min(16, round(int(re.sub(r"\D", "", t)[:4]) / 100 * 16))) if re.search(r"\d", t) else None); by = {"up": 3, "brighter": 3, "down": -3, "darker": -3, "dimmer": -3}.get(t)
     if n is None and by is None: raise Refused("How bright? Say half, 80 percent, brighter or darker.", "bad_input")
     hands.H.brightness(n, by); return {"say": f"Screen at about {round(n / 16 * 100)} percent." if n else "Brighter." if by > 0 else "Darker."}
 @tool("music_find", "Play a playlist, an artist, a song or a kind of music from your own library", M, "write", {"what": T}, need=["what"], ready=hands.ready)

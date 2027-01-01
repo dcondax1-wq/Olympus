@@ -172,7 +172,8 @@
    "block_kb": 272
   },
   "trading": {
-   "block_kb": 290
+   "block_kb": 290,
+   "eager_js_kb": 612
   },
   "tyche": {
    "block_kb": 320,
@@ -184,5 +185,5 @@
    "eager_js_kb": 615
   }
  },
- "_note_static": "static: no browser, from the files (tools/perf_sweep.py --static --check). default = the target; an app's own line = today +10% (three: true = allowed for now, an ASK says to make it lazy). 2026-12-15 day-skin-shell: nq eager JS 640 -> 648, business block 310 -> 316 KB (the shared Renaissance shell on every page: themes.js area accents, gate-nav plain names). day-skin-money: planner block 250 -> 262 KB (the Weekly Command skin wc.css on top of the shared shell); day-skin-trading: journal block 250 -> 262 KB (nq/summit.css, the NQ Summit skin). 2026-12-17 the light / dark switch: jarvis eager JS 600 -> 615 KB (renaissance/theme.js, 7.6 KB, must load before the first paint so the choice never flashes). 2026-12-18 day-1218-oldlook, the old chrome gone (the new frame + the owner's light / dark button on the pages Home still opens): journal block 262 -> 272, ledger 340 -> 354, settings 330 -> 349 KB (renaissance/theme.js 7.6 KB before the first paint + renaissance/chrome.css 9.6 KB in <head>, so the top row and the tab bar never jump in); nq 310 -> 312 KB (olympus.js: no seal / Ask ring on a current page)."
+ "_note_static": "static: no browser, from the files (tools/perf_sweep.py --static --check). default = the target; an app's own line = today +10% (three: true = allowed for now, an ASK says to make it lazy). 2026-12-15 day-skin-shell: nq eager JS 640 -> 648, business block 310 -> 316 KB (the shared Renaissance shell on every page: themes.js area accents, gate-nav plain names). day-skin-money: planner block 250 -> 262 KB (the Weekly Command skin wc.css on top of the shared shell); day-skin-trading: journal block 250 -> 262 KB (nq/summit.css, the NQ Summit skin). 2026-12-17 the light / dark switch: jarvis eager JS 600 -> 615 KB (renaissance/theme.js, 7.6 KB, must load before the first paint so the choice never flashes). 2026-12-18 day-1218-oldlook, the old chrome gone (the new frame + the owner's light / dark button on the pages Home still opens): journal block 262 -> 272, ledger 340 -> 354, settings 330 -> 349 KB (renaissance/theme.js 7.6 KB before the first paint + renaissance/chrome.css 9.6 KB in <head>, so the top row and the tab bar never jump in); nq 310 -> 312 KB (olympus.js: no seal / Ask ring on a current page). 2027-01-01 'Move every page': trading eager JS 600 -> 612 KB (renaissance/motion.js, 5 KB, the first script of every page: his word about motion instead of the computer's)."
 }

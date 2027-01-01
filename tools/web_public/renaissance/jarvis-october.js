@@ -190,6 +190,14 @@ function screen() {
   setTimeout(() => { let n = 0, t0 = 0; const f = (t) => { if (D.hidden) return; if (!n++) t0 = t; if (n < 61) { requestAnimationFrame(f); return; } if ((t - t0) / 60 > 30) R.setAttribute('data-ol', ''); }; requestAnimationFrame(f); }, 5000);
   /* a window made small is a phone's screen again */
   addEventListener('resize', () => { const wide = innerWidth >= 1021 && innerWidth > innerHeight; if (PH ? wide && R.dataset.jm === 'home' && !R.hasAttribute('data-talk') : !wide) location.reload(); }); dispatchEvent(new Event('resize'));
-  return { read, get mode() { return MODES[mode][0]; }, setMode, refresh() { get(); list(); yes(); } };
+  /* what he had made stands here as panels of this screen (MAKE fills them: docs/os/brief/day-0101p/RICH.md). Empty = it takes no room and the picture is the picture */
+  /* the place is built with its first panel: one that stood here empty was taken by ../jarvis/make/draw.js for its own, and his panels came in the wrong column (01-01) */
+  const spot = () => q('#octmade'), place = () => { let h = spot(); if (!h) { h = el('div', 'omk'); h.id = 'octmade'; h.setAttribute('role', 'region'); h.setAttribute('aria-label', 'Made by JARVIS'); q(PH ? '.ap' : '.ad').before(h); } return h; };
+  const full = () => { const h = spot(); if (h) h.hidden = !h.children.length; R.toggleAttribute('data-omk', !!h && !h.hidden && h.classList.contains('omk')); }, find = (id) => { const h = spot(); return h && [...h.children].find((x) => x.dataset.id === String(id)); };
+  const made = (id, title) => { let p = find(id); if (!p) { p = el('section', 'pn mkp'); p.dataset.id = String(id); const h = el('h2'), x = el('button', 'mkx'), b = el('div', 'mkb'); h.append(el('span')); x.type = 'button'; x.textContent = '\u00d7'; x.addEventListener('click', () => { if (dispatchEvent(new CustomEvent('jarvis:unmade', { detail: { id: p.dataset.id }, cancelable: true }))) unmade(id); }); p.append(h, x, b, el('i', 'k1'), el('i', 'k2'), el('i', 'k3')); place().prepend(p); } const t = String(title || 'Made by JARVIS').slice(0, 60); p.setAttribute('aria-label', t); p.querySelector('h2 span').textContent = t; p.querySelector('.mkx').setAttribute('aria-label', `Take ${t} away`); full(); return p.querySelector('.mkb'); };
+  const unmade = (id) => { const p = find(id); if (p) p.remove(); full(); return !!p; };
+  return { read, made, unmade, get mode() { return MODES[mode][0]; }, setMode, refresh() { get(); list(); yes(); } };
 }
 if (typeof document !== 'undefined' && R.dataset.oct) W.JOCT = screen();
+/* the panels he had JARVIS make: drawn again at every opening, loaded only when there are any (jarvis/make) */
+try { if (typeof document !== 'undefined' && R.dataset.oct && localStorage.getItem('olympus.made')) import('../jarvis/make/boot.js?v=1').then((m) => m.boot()).catch(() => {}); } catch (e) { /* storage shut */ }
