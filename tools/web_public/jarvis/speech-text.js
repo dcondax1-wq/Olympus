@@ -289,7 +289,7 @@ function everyday(input) {
   s = s.replace(/([$£€])\s?([\d,]*\d(?:\.\d+)?)\s(thousand|million|billion|trillion)\b(?!\s(?:dollars|pounds|euros))/gi, (m0, c, n, w, at, all) => { const [a, f] = n.split('.'); return (f ? pointWords(num(a), f) : numberWords(num(a), { a: true })) + ' ' + w + ' ' + CUR[c] + (/^\s(?:deal|company|house|business|idea|market|question|app|industry|fund|plan|project|bill|budget|year)\b/.test(all.slice(at + m0.length)) ? '' : 's'); });
   // school: "10 / 2 = 5", "2^3", "x²", ".5"; and the small words with a slash or a dot
   s = s.replace(/(\d)\s*[/÷]\s*(\d[\d.,]*)(?=\s*=)/g, '$1 divided by $2').replace(/(\d)\s?÷\s?(?=\d)/g, '$1 divided by ').replace(/(\w)(?:\^2\b|²)/g, '$1 squared').replace(/(\w)(?:\^3\b|³)/g, '$1 cubed').replace(/(\w)\^(\d+)/g, '$1 to the power of $2').replace(/\b(squared|cubed)\s?\+\s?(?=\w)/g, '$1 plus ').replace(/√\s?(?=\d)/g, 'the square root of ').replace(/(^|[\s($])\.(?=\d)/g, '$10.');
-  s = s.replace(/\band\/or\b/gi, 'and or').replace(/\b(he|she|they)\/(him|her|them)\b/gi, '$1 $2').replace(/\bN\/A\b/g, 'not available').replace(/\bC\+\+/g, 'C plus plus').replace(/\bC#/g, 'C sharp').replace(/\bU\.S\.(?:A\.)?(?=\s*$|\s+(?!(?:Army|Navy|Air|Marines?|Coast|Senate|Senator|House|Congress|President|Treasury|Dollar|Open|Supreme|Department|Government|Postal|Post|Bank|Census|Constitution|Capitol|Embassy|Virgin|Soccer|Steel|Bureau|Route|Highway|State|States|Federal|Attorney|Mint)\b)[A-Z][a-z]+\b)/g, 'U S.').replace(/\bU\.S\.(?:A\.)?/g, 'U S').replace(/\bU\.K\./g, 'U K');
+  s = s.replace(/([\w%)])\s\+\s(?=[$£€]?\d)/g, '$1 plus ').replace(/\band\/or\b/gi, 'and or').replace(/\b(he|she|they)\/(him|her|them)\b/gi, '$1 $2').replace(/\bN\/A\b/g, 'not available').replace(/\bC\+\+/g, 'C plus plus').replace(/\bC#/g, 'C sharp').replace(/\bU\.S\.(?:A\.)?(?=\s*$|\s+(?!(?:Army|Navy|Air|Marines?|Coast|Senate|Senator|House|Congress|President|Treasury|Dollar|Open|Supreme|Department|Government|Postal|Post|Bank|Census|Constitution|Capitol|Embassy|Virgin|Soccer|Steel|Bureau|Route|Highway|State|States|Federal|Attorney|Mint)\b)[A-Z][a-z]+\b)/g, 'U S.').replace(/\bU\.S\.(?:A\.)?/g, 'U S').replace(/\bU\.K\./g, 'U K');
   return s.replace(/(\d\s?(?:[AaPp]\.?[Mm]\.?\s?)?)\b(P|C|M)(?:[SD])?T\b/g, (m0, a, z) => a + { P: 'Pacific', C: 'Central', M: 'Mountain' }[z]);
 }
 // before anything else touches the brackets and the ">" of the raw text
@@ -345,7 +345,7 @@ function numberText(input) {
   s = s.replace(/(^|[^\w$£€])([+−-]?)(\s?)([$£€])\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:\s?(bn|mn|[kKmMbB])\b)?(\s*\/\s*(?:mo|month|wk|week|day|d|hr|h|yr|year|trade)\b)?/g, (m0, pre, sg, gap, cur, n, sc, per, at, all) => {
     let v = num(n) * (sc ? SCALE_WORD[sc] : 1);
     const before = all.slice(Math.max(0, at - 16), at + pre.length);
-    const verb = /\b(made|make|earned|won|gained|lost|lose|of|is|was|at|be|been|to|by)\s*$/i.test(before);
+    const verb = /\b(made|make|earned|won|gained|lost|lose|of|is|was|at|be|been|to|by|shows?|showing|stands)\s*$/i.test(before);
     let lead = '';
     if (sg === '-' || sg === '−') lead = verb && /\b(lost|lose)\s*$/i.test(before) ? '' : 'minus ';
     else if (sg === '+') lead = verb ? '' : 'up ';
