@@ -113,6 +113,7 @@ async function frame(path, { ms = 7000, signal, root = ROOT, keep } = {}) {
     const w = win(); if (w && w.document.body) { out = extract(w.document); out.nofile = !!(w.HUB && w.HUB.error); }
   } catch (e) { out = null; } finally { if (watch) try { watch.disconnect(); } catch (e) { /* gone */ } if (!keep) f.remove(); }
   if (!out) return { path, ok: false, title: '', lead: '', lines: [], numbers: [], inline: [], heads: [], files: [], at: null, ms: Date.now() - t0 };
-  const times = log.files.map((x) => x.at).filter((x) => Number.isFinite(x) && x <= Date.now() + 864e5), ok = !out.nofile && !!(out.lead || out.numbers.length || out.lines.length);
+  const name = path.split('/').pop().replace(/\.html$/, ''), own = log.files.filter((x) => x.path.split('/').pop().replace(/\.json$/, '') === name && Number.isFinite(x.at)), some = log.files.filter((x) => !/(?:crawler|index|rooms|strip|status|manifest)\.json$/.test(x.path));          // the page's own file says how old it is; a side file (the crawler's line) does not
+  const times = (own.length ? own : some.length ? some : log.files).map((x) => x.at).filter((x) => Number.isFinite(x) && x <= Date.now() + 864e5), ok = !out.nofile && !!(out.lead || out.numbers.length || out.lines.length);
   return { path, ok, ...out, files: log.files, at: times.length ? Math.max(...times) : null, ms: Date.now() - t0 };
 }
