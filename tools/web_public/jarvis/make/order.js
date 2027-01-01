@@ -17,7 +17,7 @@ const QUESTION = /^(?:what|who|when|where|why|how|which|is|are|was|were|does|do|
 
 /** every page and every area of the one map -> [{ name, href from the site root }] */
 function pages(rooms) {
-  const A = (Array.isArray(rooms) ? rooms : Array.isArray(globalThis.OLY_ROOMS) ? globalThis.OLY_ROOMS : []).filter((a) => a && Array.isArray(a.items)), at = (h) => (/^\.\.\//.test(h) ? h.replace(/^(?:\.\.\/)+/, '') : `renaissance/${h}`);
+  const list = (x) => (Array.isArray(x) ? x : x && Array.isArray(x.rooms) ? x.rooms : null), A = (list(rooms) || list(globalThis.OLY_ROOMS) || []).filter((a) => a && Array.isArray(a.items)), at = (h) => (/^\.\.\//.test(h) ? h.replace(/^(?:\.\.\/)+/, '') : `renaissance/${h}`);
   const L = A.flatMap((a) => a.items.map((i) => ({ name: flat(i.t), href: at(flat(i.href)) }))).filter((i) => i.name); for (const a of A) if (a.items[0] && !L.some((i) => i.name.toLowerCase() === flat(a.name).toLowerCase())) L.push({ name: flat(a.name), href: at(flat(a.items[0].href)).split('#')[0] }); return L;
 }
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -34,9 +34,11 @@ export function pageOf(text, rooms, here) {
   return /\b(?:jarvis|you|your|yourself)\b/i.test(flat(text).replace(/^(?:hey |ok |okay )?jarvis\b[\s,.!]*/i, '').replace(HEY, '').replace(ASKS, '')) ? { name: 'JARVIS', href: 'renaissance/more.html', or: '' } : null;
 }
 
+/** "change the planner so it shows two weeks": what follows "so it" is the wish, not the reason */
+const SOIT = /^(?:change|make|fix|update|improve|redo|redesign|let|have) ((?:the|my|your) [\w &'-]+?) so(?: that)? (?:it|that) (?:can |will |should |would )?([a-z]+) (.+)$/i, base = (v) => ({ has: 'have', is: 'be', does: 'do', goes: 'go' }[v.toLowerCase()] || v.toLowerCase().replace(/([^s])s$/, '$1'));
 /** his sentence as a short headline that starts with what is to be done */
 function headline(said) {
-  let t = end(said.replace(HEY, '').replace(ASKS, '').replace(HEY, '')).replace(WHY, ''); let m;
+  const t0 = end(said.replace(HEY, '').replace(ASKS, '').replace(HEY, '')); let m = SOIT.exec(t0); if (m) return `Make ${m[1]} ${base(m[2])} ${m[3]}`; const t = t0.replace(WHY, '');
   if ((m = /^(?:it (?:would|'d) be (?:nice|cool|great|good|better) if|i wish(?: that)?) (.+)$/i.exec(t))) return `Make it so: ${m[1]}`;
   if ((m = /^(?:i|we)(?:'d| would)? (?:really )?(?:want|need|like|love|wish) (?:that |for )?(jarvis|him|the [\w' -]+?|my [\w' -]+?) (?:to|could|can|would) (.+)$/i.exec(t))) return `Make ${/^(?:him|jarvis)$/i.test(m[1]) ? 'JARVIS' : m[1]} ${m[2]}`;
   if ((m = /^(?:i|we)(?:'d| would)? (?:really )?(?:want|need|like|love)(?: to have| to see)? (?!to\b)(.+)$/i.exec(t))) return `Add ${m[1]}`;
@@ -54,7 +56,7 @@ function proof(title, where) {
   if (gone) L.push(`${at}: ${thing(title.replace(/^\w+\s+(?:away |out |off )?/, '')) || 'it'} is gone.`);
   else if (/^(?:fix|repair)\b/.test(t)) L.push(`${at} and do again what went wrong: it works now, three times in a row.`);
   else if ((m = /^(?:make jarvis|teach jarvis(?: to| how to)?|teach yourself(?: to| how to)?) (.+)$/i.exec(title))) L.push(`Say "Jarvis, ${end(m[1])}": he does it. Then say it in two other ways: he does it again.`);
-  else if (/^(?:add|put|build (?!this:)|create|include|design|give)\b|^make (?:me )?an?\b/.test(t)) L.push(`${at}: ${thing(title.replace(/^(?:make me|make|give (?:the |my )?[\w' -]+?(?= an? )|\w+)\s+/i, '')) || 'the new part'} is there and works when you tap it.`);
+  else if (/^(?:add|put|build (?!this:)|create|include|design|give)\b|^make (?:me )?an?\b/.test(t)) L.push(`${at}: ${thing(title.replace(/^(?:(?:make|build|create|design|add|put) me|make|give (?:the |my )?[\w' -]+?(?= an? )|\w+)\s+/i, '')) || 'the new part'} is there and works when you tap it.`);
   else if ((m = /^make (?:the |my |this )?[\w&' -]+? (show|say|have|open|load|play|use|look|read|sort|count|keep|start|stop|be)\b (.+)$/i.exec(title))) { const v = m[1].toLowerCase(); L.push(`${at}: it ${{ have: 'has', be: 'is' }[v] || `${v}s`} ${end(m[2])}.`); }
   else L.push(`${at} and look for this: "${cut(title.replace(/^(?:build this|make it so): /i, ''), 90)}". It is so now.`);
   if (/\b(?:log ?in|password|passcode|lock|face id|pin)\b/.test(t)) L.push('A wrong code keeps you out, the right one lets you in, and a new visit asks again.');
@@ -69,7 +71,7 @@ const today_ = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_Y
 
 export function orderOf(text, { page, today, rooms } = {}) {
   const said = cut(flat(text), 500), core = end(said.replace(HEY, '').replace(ASKS, '').replace(HEY, '')); if (core.split(' ').length < 2 || core.length < 6 || (QUESTION.test(core) && (/\?$/.test(said) || !/^(?:when|where)\b.*\b(?:should|must|make|show|needs?)\b/i.test(core)))) return null;
-  const w = WHY.exec(end(said)), why = w ? cap(end(flat(w[1]))) : '', title = cap(cut(headline(said), 110)), where = pageOf(said, rooms, page), done = proof(title, where), day = /^\d{4}-\d\d-\d\d$/.test(today || '') ? today : today_();
+  const w = SOIT.test(core) ? null : WHY.exec(end(said)), why = w ? cap(end(flat(w[1]))) : '', title = cap(cut(headline(said), 110)), where = pageOf(said, rooms, page), done = proof(title, where), day = /^\d{4}-\d\d-\d\d$/.test(today || '') ? today : today_();
   const place = where ? `${where.name}${where.href ? ` (${where.href})` : ''}${where.or ? `; he may also mean ${where.or}` : ''}` : 'not named; pick the page where he would look for it and say which', what = `${title}. He said: "${said.replace(/"/g, "'")}" Where: ${place}.`;
   return { title, what, why, done, where: where ? where.name : '', said, day, text: `${title}.\nHe said: "${said.replace(/"/g, "'")}"\nWhere: ${place}.\n${why ? `Why: ${why}.\n` : ''}Done when: ${done.map((d, i) => `${i + 1}. ${d}`).join(' ')}\nMust stay: ${STAY}.` };
 }
@@ -93,6 +95,6 @@ const MINE = /^(?:what|which(?: \w+)?)(?: all)? (?:did|have|had) i (?:order|orde
 /** jobs.js answers "what is Claude working on" and "how is the login job going"; these are the ways he says it about an order. null = there is no such order */
 export async function orders(text, { jobs, storage } = {}) {
   const t = flat(text).replace(HEY, ''), ls = storage || globalThis.localStorage; let L = []; try { L = (JSON.parse(ls.getItem('jarvis.jobs')) || []).filter((j) => j && !j.off); } catch (e) { L = []; } if (!L.length || !jobs) return null;
-  if (MINE.test(t)) return jobs.ask('what is Claude working on?'); const m = READY.exec(t); if (!m || !/\b(?:done|finished?|ready|built|build|made|live|yet|already)\b/i.test(t)) return null;
+  if (MINE.test(t)) { const r = await jobs.ask('what is Claude working on?'), T = L.map((j) => end(String(j.words || '').split(/\.?\s*(?:He said:|Where:)/)[0]).replace(/^build this: /i, '')).filter(Boolean), s = `${T.length === 1 ? 'One order waits for Claude' : `${T.length} orders wait for Claude`}: ${T.slice(-5).map((x) => cut(x, 70)).join('; ')}.${T.length > 5 ? ` And ${T.length - 5} older.` : ''}`; return T.length && r && r.text ? { ...r, text: s, say: s } : r; } const m = READY.exec(t); if (!m || !/\b(?:done|finished?|ready|built|build|made|live|yet|already)\b/i.test(t)) return null;
   const W = m[1].toLowerCase().split(/\W+/).filter((w) => w.length > 3 && !/^(?:page|this|that|done|ready|order|claude|with|your|been|finished)$/.test(w)), hit = W.filter((w) => L.some((j) => String(j.words || '').split(/He said:/)[0].toLowerCase().includes(w))); return hit.length ? jobs.ask(`how is the ${hit.join(' ')} job going?`) : null;
 }
