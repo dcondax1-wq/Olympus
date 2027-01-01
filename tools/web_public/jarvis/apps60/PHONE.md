@@ -124,8 +124,8 @@ maker's link file = the app's own list of addresses that open it. maker's docs =
 | Google Translate | opens, search | [known, not the maker's](https://gist.github.com/roachhd/c5d9c9dee45c73568daff94b343f5170), [known, not the maker's](https://directory.getdrafts.com/a/2HV) |
 | Google | opens, search; Song search | [maker's link file](https://app-site-association.cdn-apple.com/a/v1/www.google.com), [known, not the maker's](https://gist.github.com/roachhd/c5d9c9dee45c73568daff94b343f5170) |
 | Chrome | opens, search | [maker's docs](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/ios/opening_links.md) |
-| Google Meet | opens | [maker's link file](https://app-site-association.cdn-apple.com/a/v1/meet.google.com) |
-| Zoom | opens; Join a meeting | [maker's docs](https://developers.zoom.us/docs/meeting-sdk/ios/resource/launch-zoom-client-from-your-app.md), [known, not the maker's](https://zoom.us/join) |
+| Google Meet | opens, a new one | [maker's link file](https://app-site-association.cdn-apple.com/a/v1/meet.google.com) |
+| Zoom | opens, a new one; Join a meeting | [maker's docs](https://developers.zoom.us/docs/meeting-sdk/ios/resource/launch-zoom-client-from-your-app.md), [known, not the maker's](https://zoom.us/join), [known, not the maker's](https://zoom.new) |
 | Slack | opens | [maker's docs](https://docs.slack.dev/interactivity/deep-linking/), [maker's link file](https://app-site-association.cdn-apple.com/a/v1/slack.com) |
 | Microsoft Teams | one shortcut, words filled in | [maker's docs](https://learn.microsoft.com/en-us/microsoftteams/platform/concepts/build-and-test/deep-link-workflow), [maker's link file](https://app-site-association.cdn-apple.com/a/v1/teams.microsoft.com), [maker's docs](https://support.apple.com/guide/shortcuts/run-a-shortcut-from-a-url-apd624386f42/ios) |
 | Outlook | opens, words filled in | [known, not the maker's](https://gist.github.com/roachhd/c5d9c9dee45c73568daff94b343f5170), [known, not the maker's](https://raw.githubusercontent.com/vtourraine/ThirdPartyMailer/main/Sources/ThirdPartyMailer/ThirdPartyMailClient.swift) |
