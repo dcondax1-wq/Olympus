@@ -1,5 +1,8 @@
 // A cry for help never opens another app over the 911 and 988 buttons: the phone door (apps60/phone.js) asks plain.js first. node tests/test_p0101_phone_danger.mjs
-import { shut, hold, ended } from '../tools/web_public/jarvis/plain.js?v=6';
+import { readFileSync } from 'node:fs';
+// the very copy the phone door holds: same address, same tag, or the two would not share what is open
+const W = new URL('../tools/web_public/jarvis/', import.meta.url), tag = /plain\.js(\?v=\w+)/.exec(readFileSync(new URL('apps60/phone.js', W), 'utf8'))[1];
+const { shut, hold, ended } = await import(new URL('plain.js' + tag, W).href);
 import { create } from '../tools/web_public/jarvis/extra/phone.js';
 let ok = 0, n = 0; const is = (what, x) => { n++; if (x) ok++; else console.log('FAIL', what); };
 const mem = {}, storage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
