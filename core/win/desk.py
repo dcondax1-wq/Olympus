@@ -161,13 +161,14 @@ def pc_windows(ctx, do):
         if o["max"]: n += H.show(w, "max"); continue
         n += H.place(w, o["x"], o["y"], o["w"], o["h"])
     store.meta("pc_windows_were", None); return {"say": "The windows are back where they were." if n else "Those windows are closed by now.", "undid": True}
+IT = re.compile(r"(?:it|this|that|this one|that one)(?: window| app| program)?", re.I)
 @tool("pc_close", "Close a program on the Windows PC the normal way: it still asks about unsaved work", G, "write", {"what": T}, ready=here, need=["what"])
 def pc_close(ctx, what):
-    mine(ctx); w = find(what, titles=False)
-    if not w: raise Refused(f"{bare(what)[:1].upper() + bare(what)[1:]} has no open window on the PC.", "bad_input")
+    mine(ctx); it = bool(IT.fullmatch(what.strip())); w = last() if it else find(what, titles=False)
+    if not w: raise Refused("I see no open window on the PC." if it else f"{bare(what)[:1].upper() + bare(what)[1:]} has no open window on the PC.", "bad_input")
     L = [x for x in shown() if stem(x) == stem(w)]; n = name(w)
     if stem(w) in WEB and any(hands.jarvis(x) for x in L): raise Refused(f"I live in {n} right now, so I leave it open.", "denied")
-    if len(L) > 1: r = call("pc_close_all", {"what": n, "count": len(L)}, ctx["agent"]); return {**r, "say": f"{n} has {len(L)} windows open. Close them all?"}
+    if len(L) > 1 or it: r = call("pc_close_all", {"what": n, "count": len(L)}, ctx["agent"]); return {**r, "say": f"{n} has {len(L)} windows open. Close them all?" if len(L) > 1 else f"Close {n}?"}          # "close it": he hears first what I take for "it"
     return shut(L, n)
 @tool("pc_close_all", "Close every window of this program the normal way", G, "ask", {"what": T, "count": {"type": "integer", "minimum": 1, "maximum": 200}}, ready=here, need=["what", "count"])
 def pc_close_all(ctx, what, count):
@@ -196,7 +197,9 @@ def pc_type_go(ctx, text, window, exe, title=""):
     if not w or hands.shut(w): raise Refused("That window is gone or shows something else now. I typed nothing.", "failed")
     if title and stem(w) in (*WEB, "discord", "discordptb", "discordcanary") and re.sub(r"^\W*\(\d+\+?\)\s*", "", w["title"])[:150] != re.sub(r"^\W*\(\d+\+?\)\s*", "", title)[:150]: raise Refused("Another page is open in that window now. I typed nothing.", "failed")          # a chat with somebody else
     if not H.focus(w): raise Refused(f"Windows did not let me bring {name(w)} to the front. Click into it once, then say it again.", "failed")
-    time.sleep(.25); r = H.type(w, text)
+    time.sleep(.25); f = H.field("", 2)
+    if f == "none" or f == "?" and stem(w) in WEB: raise Refused(f"I see no cursor in a text field of {name(w)}. Click where it should go, then say it again.", "bad_input")          # letters beside a field are commands to many pages
+    r = H.type(w, text)
     if r != "ok": raise Refused("Another window came to the front, so I stopped typing." if r == "moved" else "Windows did not take the letters.", "failed")
     return {"say": f"Typed in {name(w)}. Enter is yours to press."}
 @tool("pc_copy", "Put words on the clipboard of the Windows PC, ready to paste", G, "write", {"text": {"type": "string", "maxLength": 100_000}}, ready=here, need=["text"])
@@ -296,6 +299,7 @@ def app_there(words):
     except Refused: return True
 def hear(t, sure=False):
     """(tool, inputs) for a sentence without "on my PC" in it, or None. sure = he named the PC, or he goes on from there"""
+    if sure and (m := re.fullmatch(r"(?:close|quit|exit) (.+)", t, re.I)) and IT.fullmatch(m[1]): return "pc_close", {"what": "it"}
     for r, tool_, more, home in SAID:
         if not (m := r.match(t)) or not (sure or home): continue
         g = {k.rstrip("0123456789"): v.strip(" \"',") for k, v in m.groupdict().items() if v and v.strip()}; a = {**more, **g}

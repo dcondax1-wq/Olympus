@@ -62,6 +62,11 @@ def driver(folder):
     tools.load(); ok("every part of the engine starts on Windows", not tools.BROKEN, tools.BROKEN)
     from core.win import desk, dial, hands
     H = hands.now; say = lambda s: tools.call("pc_say", {"text": s}); W = lambda n: next((w for w in H.windows() if w["exe"] == n + ".exe"), None); M.apps = lambda: {}
+    def field(want="", seconds=2):          # Wine has no PowerShell: what the pretend Discord knows itself
+        x = False
+        for k in log("Discord"): x = k[1] == "ctrl+0x4b" if k[0] == "key" and k[1] in ("ctrl+0x4b", "0xd", "0x1b") else x
+        return "search" if x else "text"
+    H.field = field
     for n, t in (("Notes", "letter.txt - Notes"), ("NinjaTrader", "Control Center"), ("Spotify", "Spotify Free"), ("Discord", "Discord | @Kay")): run(n, t); ok(f"{n} is seen, with its program and title", wait(lambda: W(n) and W(n)["title"] == t), H.windows())
     S = H.screens()[0]; ok("the screen", S["w"] == 1600 and S["main"], S)
 
@@ -79,7 +84,7 @@ def driver(folder):
     def off(): k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged\C:#Users#sam#AppData#Local#Discord#app-1.0#Discord.exe", 0, winreg.KEY_SET_VALUE); winreg.SetValueEx(k, "LastUsedTimeStop", 0, winreg.REG_QWORD, 7); k.Close()
     rings = lambda: [x[1] for x in log("Discord") if x[0] == "RING"]
     ok("a door for discord: links", H.knows("discord") and not H.knows("nosuchthing")); ok("no call on", H.mic("discord") is False, H.mic("discord")); t0 = time.time()
-    r = say("call Nova 7 on discord"); ok("the first call ever: the chat opens, one question, nothing rings", r.get("approval") and "Nova_7" in r["say"] and "your choice" in r["say"] and not [x for x in log("Discord") if x[0] == "RING"], (r, log("Discord")[-25:])); from core import server; server.approve(r["approval"], True); wait(lambda: rings()); off(); (d / "Discord.log").write_text(""); H.focus(W("Discord")); dial.chat("Kay"); t0 = time.time()
+    r = say("call Nova 7 on discord"); ok("the first call ever: the chat opens, one question, nothing rings", r.get("approval") and "Nova_7" in r["say"] and "Discord warns" in r["say"] and not [x for x in log("Discord") if x[0] == "RING"], (r, log("Discord")[-25:])); from core import server; server.approve(r["approval"], True); wait(lambda: rings()); off(); (d / "Discord.log").write_text(""); H.focus(W("Discord")); dial.chat("Kay"); t0 = time.time()
     r = say("call Nova 7 on discord"); ok("CALL by name: the finder, the chat, the key, and it rings the right one", r.get("rings") and [x for x in log("Discord") if x[0] == "RING"] == [["RING", "Discord | @Nova_7"]], (r, log("Discord")[-25:])); print(f"       that took {time.time() - t0:.1f} s", flush=True)
     r = say("call Kay on discord"); ok("while in a call nothing else rings", not r["ok"] and "already" in r["say"], r)
     off(); r = tools.call("pc_call", {"who": "D1", "id": "https://discord.com/channels/@me/222222222222222222"}); ok("a link whose chat has another name: one question, nothing rings", r.get("approval") and "xX_dark_Xx" in r["say"] and len(rings()) == 1, (r, rings()))
@@ -87,7 +92,7 @@ def driver(folder):
     r = tools.call("pc_call", {"who": "D1", "id": "222222222222222222"}); ok("and the next time it just rings", r.get("rings") and len(rings()) == 3, (r, rings())); off()
     r = tools.call("pc_call", {"who": "Zed Nobody"}); ok("nobody by that name: nothing rings", not r.get("rings") and not r["ok"] and len(rings()) == 3, (r, rings()))
     g = lambda job, **k: dial.hand({"job": job, **k}); u1, u2 = (f"discord://-/channels/@me/{x * 18}" for x in "12"); r = g("call", url=u1, expect=["Somebody"]); ok("the question of the CALLS team: a wrong title rings nobody", r == {"ok": False, "why": "who", "title": "Nova_7"} and len(rings()) == 3, (r, rings()))
-    r = g("call", url=u1, expect=["Nova 7"]); ok("the right one rings", r == {"ok": True, "state": "rings", "title": "Nova_7"} and len(rings()) == 4, (r, rings())); r = g("call", url=u2, expect=["D1"], anyway=True); ok("in a call: busy", r["why"] == "busy" and len(rings()) == 4, r); off(); r = g("open", find="Kay"); ok("only open", r == {"ok": True, "state": "open", "title": "Kay"} and len(rings()) == 4, r)
+    r = g("call", url=u1, expect=["Nova 7"]); ok("the right one rings", r == {"ok": True, "state": "rings", "title": "Nova_7"} and len(rings()) == 4, (r, rings())); r = g("call", url=u2, expect=["xX_dark_Xx"]); ok("in a call: busy", r["why"] == "busy" and len(rings()) == 4, r); off(); r = g("open", find="Kay"); ok("only open", r == {"ok": True, "state": "open", "title": "Kay"} and len(rings()) == 4, r)
     r = [g("call", url="discord://-/channels/@me/1;calc"), g("call", find="a&b"), g("call"), g("format")]; ok("anything that is no address is turned away", all(x["why"] == "address" for x in r), r); r = g("mute"); ok("mute in Discord", r["ok"], r)
     r = tools.call("pc_message", {"who": "Kay", "text": "running late"}); ok("a message stands in the box, Enter stays his", r["ok"] and wait(lambda: typed("Discord").endswith("running late"), 3) and [x for x in log("Discord") if x[0] in ("key", "char") and x[1] != "0xe7"][-1] == ["char", "e"], (r, log("Discord")[-5:]))
 

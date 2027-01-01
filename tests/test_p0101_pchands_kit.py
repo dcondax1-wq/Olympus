@@ -17,7 +17,7 @@ class Fake(hands.Hands):
     PEOPLE = {"Nova_7": "111111111111111111", "xX_dark_Xx": "222222222222222222", "K1 TRX9": "333333333333333333"}
     def __init__(self, *W):
         self.L, self.n, self.did, self.rang, self.clip, self.loud, self.in_call, self.text, self.locked, self.find, self.apps, self.top, self.playing = [], 100, [], [], "", [50, False], False, {}, 0, None, {"discord", "spotify"}, [("chrome.exe", 38), ("NinjaTrader.exe", 9)], "Spotify Free"
-        self.key_works, self.unsaved, self.steal, self.stuck, self.start = True, set(), None, set(), {}
+        self.key_works, self.unsaved, self.steal, self.stuck, self.cursor, self.note = True, set(), None, set(), "", True
         for w in W: self.add(*w)
     def add(self, exe, title, kind="W", front=False, **k): self.n += 1; w = {"id": self.n, "exe": exe, "title": title, "kind": kind, "x": 60, "y": 60, "w": 900, "h": 600, "min": False, "max": False, **k}; self.L.insert(0 if front else len(self.L), w); return w
     def w(self, exe): return next((w for w in self.L if w["exe"].lower() == (exe + ".exe").lower()), None)
@@ -62,19 +62,21 @@ class Fake(hands.Hands):
         else: self.text[w["exe"]] = self.text.get(w["exe"], "") + text
         return "ok"
     def media(self, what): self.did.append(("media", what)); s = self.w("spotify"); s and what in ("next", "back") and s.update(title={"next": "Song B - K1", "back": "Song A - K1"}[what]); return True
-    def button(self, w, names, words="", seconds=5):
+    def button(self, w, names, words="", seconds=5, look=False):
         if hands.leave(w) or not self.there(w): return False
+        if look: return "Disconnect" in names and self.in_call
         self.did.append(("button", w["exe"], names[0], words))
         if "Disconnect" in names and self.in_call: self.in_call = False; return True
         if "Start Voice Call" in names and not self.in_call and "@" in self.real(w)["title"] and getattr(self, "offers", True): self.ring(self.real(w)); return True
         if names == ["Play *"] and words in getattr(self, "songs", ()): self.real(w)["title"] = f"{words.title()} - Some One"; return True
         return False
+    def field(self, want="", seconds=2): return self.cursor or ("search" if self.find is not None else "text")
     def volume(self, to=None, mute=None):
         if self.loud is None: return None
         if to is not None: self.loud[0] = to
         if mute is not None: self.loud[1] = mute
         return tuple(self.loud)
-    def mic(self, program): return self.in_call
+    def mic(self, program): return self.in_call if self.note else None
     def copy(self, text): self.clip = text; return True
     def lock(self): self.locked += 1; return True
     def knows(self, kind): return kind in self.apps
