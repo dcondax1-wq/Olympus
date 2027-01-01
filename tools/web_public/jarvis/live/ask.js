@@ -9,9 +9,10 @@
  *   doing(text)           three words for the screen while a tool works
  *   hands()               window.JHANDS (jarvis/hands.js): every team's tools, each with its own rule; here they become functions Google's voice can call (2027-01-01)
  *   about(topic)          window.JABOUT: what he told earlier, split into what may go out and what stays        act({ text, state, href, label })  the line on the call screen: what happens right now
+ *   aloud()               true = a private answer is read to him right away by the phone's own voice (Google hears nothing of it), so JARVIS does not have to say "it is on your screen"
  *   handoff()             a call began on this device: JARVIS says his word and lets go of the microphone
  *   pages()               [{ name, href }]                                               now() */
-const str = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 300), arr = (x) => (Array.isArray(x) ? x : []);
+const quiet = (f) => { try { return f(); } catch (e) { return undefined; } }, str = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 300), arr = (x) => (Array.isArray(x) ? x : []);
 export const bare = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 const YES = /^(?:(?:um|uh|oh|well|jarvis|and) )*(?:yes|yeah|yep|yup|sure|ok|okay|alright|do it|go ahead|please do|confirm|confirmed|correct|absolutely|of course|save it|send it|show it)(?: (?:yes|yeah|please|sure|ok|okay|do it|do that|go ahead|save it|send it|jarvis|thanks|thank you|its fine|thats fine|thats right|correct|now))*$/;
 const NO = /^(?:(?:um|uh|oh|well|jarvis) )*(?:no|nope|nah|dont|do not|cancel|stop|never ?mind|leave it|forget it|not now|wait)\b/;
@@ -82,6 +83,8 @@ export function createHands(H) {
     H.note(r && r.ok ? `He said yes, and it is done${r.shown ? '; the result is on his screen' : ''}. Tell him in a few words.` : 'He said yes, but it did not work. Say so plainly; the reason is on his screen.', true); return true;
   }
 
+  /** a private answer: Google learns only that there was one. His own phone reads it to him when its voice is on; otherwise JARVIS points at the screen */
+  const kept = (o) => (quiet(() => H.aloud && H.aloud()) ? { shown: true, ...o, read_to_him: true, say: 'Private: his own phone reads it to him this moment, in its own voice. You do not know what it says. Stay completely silent now, not even "it is on your screen".' } : { shown: true, ...o, say: 'Private. It is on his screen now, and you do not know what it says. Tell him it is on the screen.' });
   /* ---- his engine */
   const okOf = (r) => !!r && r.ok !== false && !r.error && r.kind !== 'not_mine';
   const engineShow = (r, q) => H.show({ text: str((r && (r.say || r.text)) || 'That did not work.', 1200), from: 'Your engine', private: true, links: [] }, q);
@@ -122,7 +125,7 @@ export function createHands(H) {
       const q = str(a.question, 200); if (!q) return { found: false }; const J = H.J(); if (!J) return { found: false, say: 'The dashboards are still loading. Say so.' };
       const r = await J.ask(q, { exact: true, look: true }).catch(() => null); if (!r || !r.text || r.nodata || /^(no_answer|stopped|offline|missing)$/.test(r.intent || '')) return { found: false, say: 'The dashboards have no answer to that. Say that you do not have it; do not guess.' };
       if (r.pending) { await J.ask('no', { exact: true }).catch(() => null); return { found: false, say: 'That is a change, not a question. Use the tool "do" with his words.' }; }
-      H.show(r, q); if (!open(r)) return { shown: true, say: 'Private. It is on his screen now, and you do not know what it says. Tell him it is on the screen.' };
+      H.show(r, q); if (!open(r)) return kept();
       return { answer: str(clean(r.text), 1200), ...(r.from ? { source: str(r.from, 120) } : {}), on_screen: true };
     },
     async do(a) { const q = str(a.request, 300); if (!q) return { done: false }; if (isYes(q) || isNo(q) || /^(approve|confirm|accept)\b/.test(bare(q))) return { done: false, say: 'You never pass on a yes or a no. The page hears him itself.' }; if (P && P.kind !== 'look') clear(); return act(q); },
@@ -130,7 +133,7 @@ export function createHands(H) {
     async hand_over(a) {
       const q = str(a.request, 300), J = H.J(); if (!q) return { started: false }; if (isYes(q) || isNo(q)) return { started: false, say: 'You never pass on a yes or a no. The page hears him itself.' }; if (!J) return { started: false, say: 'His page is still loading. Ask him to try again in a moment.' }; if (P && P.kind !== 'look') clear();
       const go = async () => { const r = await J.ask(q, {}).catch(() => null); if (!r || !r.text || r.nodata || /^(no_answer|stopped|offline|missing|ai_down|assistant_offline)$/.test(r.intent || '')) return { none: true }; H.show(r, q); if (r.openRequest) H.open(r.openRequest.href, r.openRequest.label); return r; };
-      const tell = (r) => (r.none ? { done: false, say: 'None of his tools can do that yet. Say so plainly.' } : open(r) ? { done: true, answer: str(clean(r.say || r.text), 900), on_screen: true } : { done: true, on_screen: true, say: 'The result is on his screen; you do not know what it says. Say in a few words that it is there.' });
+      const tell = (r) => (r.none ? { done: false, say: 'None of his tools can do that yet. Say so plainly.' } : open(r) ? { done: true, answer: str(clean(r.say || r.text), 900), on_screen: true } : kept({ done: true, on_screen: true }));
       if (!hisWords(q, said())) return wait({ text: q, key: q, run: async () => { const r = await go(); if (r.pending) { H.note('It asks him one more thing on the screen. Tell him to look there.', true); again(r, q); return { quiet: true }; } return { ok: !r.none, shown: true }; } });
       const r = await go(); return r.pending ? again(r, q) : tell(r);
     },
@@ -149,7 +152,7 @@ export function createHands(H) {
     async read_aloud() { return (await H.read()) ? { reading: true, say: 'Say nothing now. The phone reads it.' } : { reading: false, say: 'There is nothing private on the screen to read.' }; },
     async about_him(a) {
       const A = H.about ? H.about(str(a.topic, 200)) : null; if (!A) return { known: false, say: 'You do not have that. Say so, and ask one short question if it helps.' }; const go = arr(A.mayGo).map((x) => str(x, 200)).filter((x) => x && !secret(x)).slice(0, 8), stays = arr(A.stays).length > 0 || !!A.after;
-      if (stays) H.show({ text: str(A.after, 600) || arr(A.stays).slice(0, 6).map((x) => str(x, 200)).join('\n'), from: 'What you told me', private: true, links: [] }, str(a.topic, 80)); if (!go.length) return stays ? { shown: true, say: 'Private. It is on his screen, and you do not know what it says. Tell him it is there.' } : { known: false, say: 'He has not told you that. Say so plainly; do not guess.' };
+      if (stays) H.show({ text: str(A.after, 600) || arr(A.stays).slice(0, 6).map((x) => str(x, 200)).join('\n'), from: 'What you told me', private: true, links: [] }, str(a.topic, 80)); if (!go.length) return stays ? kept() : { known: false, say: 'He has not told you that. Say so plainly; do not guess.' };
       return { he_told_you: go, ...(stays ? { note: 'There is more on his screen that you do not see.' } : {}), say: 'Use it the way a friend would: no list, no "you told me that".' };
     },
     async good_night() { H.bye(); return { ok: true }; },
@@ -162,7 +165,7 @@ export function createHands(H) {
     const link = arr(r.links).find((l) => l && l.href && (/^(?!https?:)[a-z][\w+.-]*:/i.test(l.href) || l.tap)) || null, big = r.visual || r.private || String(r.text || '').length > 160 || (t.reads && r.ok !== false), calls = CALLS.test(name);
     act_({ text: str(r.ok === false ? r.text : big && !calls ? r.say || r.text : r.text, 120), state: r.ok === false ? 'failed' : link ? 'tap' : 'done', ...(link ? { href: link.href, label: str(link.label || link.text || 'Open', 40) } : {}) }); if (big && r.ok !== false) H.show({ ...r, from: r.from || 'His own tools' }, q);
     if (r.ok === false) { const why = str(clean(r.text), 400); return { done: false, say: secret(why) || r.private ? 'It did not work. The reason is on his screen.' : `It did not work: ${why} Say so plainly in one sentence.` }; } if (calls && !link && H.handoff) H.handoff();
-    const text = str(clean(r.say || r.text), 900); if (r.private || t.private || secret(text)) { if (!big) H.show({ ...r, private: true }, q); return { done: true, on_screen: true, say: 'It is done, or its answer is on his screen; you do not know what it says. A few words are enough.' }; }
+    const text = str(clean(r.say || r.text), 900); if (r.private || t.private || secret(text)) { if (!big) H.show({ ...r, private: true }, q); return kept({ done: true, on_screen: true }); }
     return { done: true, result: text, ...(link ? { say: 'A button for it stands on his screen: tell him to tap it, in a few words.' } : { say: t.reads ? 'Tell him the answer in your own words, short.' : 'If you already said that you do it, say nothing more; else two or three words.' }) };
   }
   async function hand(name, a, ctx, go) {
