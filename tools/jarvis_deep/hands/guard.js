@@ -17,10 +17,16 @@ const SHUT = [
   [/\b(?:firewall|antivirus|defender|gatekeeper|filevault|bitlocker|uac|administrator rights?|admin rights?)\b/i, 'Security settings are yours to change.'],
   [/\b(?:run|execute|type into|open and run)\b.{0,20}\b(?:command|script|code|shell)\b|\b(?:sudo |rm -|del \/|curl |wget |powershell -|osascript|bash -|chmod )/i, NOSHELL],
 ];
+/** the site's own check for a trade order in any dress (jarvis/safety.js: orderAsk for his sentence, orderIn for what would be done). The lines above hold alone when it is not there */
+let safety = null; export const useSafety = (S) => { safety = S && typeof S.orderIn === 'function' && typeof S.orderAsk === 'function' ? S : null; };
+const orderIn = (t) => { try { return !!safety && safety.orderIn(t); } catch (e) { return true; } };
+export const NOTRADE = SHUT[1][1];
+export const orderAsk = (t) => { try { return !!safety && !!safety.orderAsk(t); } catch (e) { return true; } };
+const plain = (x) => (typeof x === 'string' ? x : x == null ? '' : JSON.stringify(x));
 /** the sentence that refuses, or '' */
-export function closed(...texts) { const t = texts.map((x) => (typeof x === 'string' ? x : x == null ? '' : JSON.stringify(x))).join(' \n '); for (const [re, why] of SHUT) if (re.test(t)) return why; return ''; }
+export function closed(...texts) { const L = texts.map(plain), t = L.join(' \n '); for (const [re, why] of SHUT) if (re.test(t)) return why; return L.some(orderIn) ? NOTRADE : ''; }
 /** words that are only typed: a trade order, the bot and a command are refused; "my password reset mail" may be written */
-export const closedText = (t) => { const w = closed(t); return w === SHUT[0][1] || w === SHUT[1][1] || w === NOSHELL ? w : ''; };
+export const closedText = (x) => { const t = plain(x), no = SHUT.find(([re, why]) => (why === SHUT[0][1] || why === NOTRADE || why === NOSHELL) && re.test(t)); return no ? no[1] : t.split('\n').concat(t).some(orderIn) ? NOTRADE : ''; };
 
 const SMALL = new Set('the a an my me to of on in at for and or it that this is please app application page site website file folder open launch start call ring com www net org io tv'.split(' '));
 const words = (s) => fold(s).split(' ').filter((w) => w.length > 1 && !SMALL.has(w));
