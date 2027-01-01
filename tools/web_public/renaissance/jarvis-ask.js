@@ -66,13 +66,13 @@ function paint() { if (!last || !last.visual || !vis) return; if (onWall) { pic.
 let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(paint, 150); });
 const flash = (b, t) => { const was = b.textContent; b.textContent = t; setTimeout(() => { b.textContent = was; }, 1600); };
 /** a link out of an answer: his own pages, and the kinds a phone opens without running anything */
-const goes = (h) => { try { const u = new URL(String(h), location.href); return u.origin === location.origin && /^https?:$/.test(u.protocol) || /^(?:https|mailto|sms|tel|maps|shortcuts|obsidian|facetime|webcal):$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; } };
+const goes = (h) => { try { const u = new URL(String(h), location.href); return u.origin === location.origin && /^https?:$/.test(u.protocol) || /^(?:https|mailto|sms|tel|maps|shortcuts|obsidian|facetime|facetime-audio|discord|webcal):$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; } };
 function reply(r0, q) {
   const r = r0 || {}; last = r; told.textContent = ''; onWall = !!(window.JHOME && window.JHOME.front && window.JHOME.front(r, q)); step.hidden = true; acts.textContent = ''; more.textContent = '';
   const again = (t) => page().show(t, null, false);
   if (r.pending) acts.append(btn('pri', String(r.pending.label || 'Yes').slice(0, 28), () => again('yes')), btn('jno', 'No', () => again('no')));
   if (r.openRequest && goes(r.openRequest.href)) { const a = el('a', 'jgo', `Open ${String(r.openRequest.label || 'it').replace(/^open /i, '')}`); a.href = goes(r.openRequest.href); acts.append(a); }
-  (r.apps || []).filter((x) => x && goes(x.href)).forEach((x) => { const a = el('a', 'jgo', x.label || 'Open'); a.href = goes(x.href); acts.append(a); });
+  (r.apps || []).filter((x) => x && goes(x.href)).forEach((x, i) => { const a = el('a', i ? 'jgo' : 'jgo keep', x.label || 'Open'); a.href = goes(x.href); acts.append(a); });
   if (r.copy) { const b = btn('', 'Copy', () => navigator.clipboard.writeText(r.copy).then(() => flash(b, 'Copied'), () => flash(b, 'Hold the text to copy'))); acts.append(b); }
   if (r.file && r.file.text) acts.append(btn('', 'Add to my calendar', () => { const f = new File([r.file.text], r.file.name || 'reminder.ics', { type: r.file.mime || 'text/calendar' }), u = URL.createObjectURL(f), a = el('a'); a.href = u; a.download = f.name; D.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); }));
   if (r.intent === 'no_answer' && !(status() || {}).ready) acts.append(btn('', 'Turn on the smart brain', () => { const b = $('bpill'); if ($('bcard').hidden) b.click(); $('setBox').open = true; $('bcard').scrollIntoView({ block: 'start' }); $('bkey').focus({ preventScroll: true }); }));
