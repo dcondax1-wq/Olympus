@@ -28,8 +28,9 @@ export function createShell({ desktop, kind, doc, store, site, onSummon, say, ru
   function handle(on) {
     const was = doc.getElementById && doc.getElementById('jhold'); if (!on) { if (was) was.remove(); return; } if (was || !doc.body || !doc.body.append) return;
     const b = doc.createElement('div'), x = doc.createElement('button'), g = doc.createElement('i'); b.id = 'jhold'; x.type = 'button'; x.textContent = '\u00D7'; x.setAttribute('aria-label', 'Back to a normal window'); x.addEventListener('click', () => float(false)); b.append(g, x);
-    b.style.cssText = 'position:fixed;inset:0 0 auto 0;height:30px;z-index:2147483000;display:flex;align-items:center;justify-content:center;app-region:drag;-webkit-app-region:drag'; g.style.cssText = 'width:46px;height:4px;border-radius:2px;background:rgba(196,181,253,.5)';
-    x.style.cssText = 'position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:#ddd6fe;font:400 22px/1 system-ui;cursor:pointer;app-region:no-drag;-webkit-app-region:no-drag'; doc.body.append(b);
+    /* between the page's own round buttons (left 8 to 56, right 326 to 422 of a 430 px window), so none of them is covered */
+    b.style.cssText = 'position:fixed;top:0;left:60px;right:110px;height:34px;z-index:2147483000;display:flex;align-items:flex-start;justify-content:center;padding-top:5px;box-sizing:border-box;app-region:drag;-webkit-app-region:drag'; g.style.cssText = 'width:46px;height:4px;border-radius:2px;background:rgba(196,181,253,.5)';
+    x.style.cssText = 'position:absolute;left:0;top:0;width:44px;height:44px;border:0;background:none;color:#ddd6fe;font:400 22px/1 system-ui;cursor:pointer;app-region:no-drag;-webkit-app-region:no-drag'; doc.body.append(b);
   }
   const show = () => quiet(desktop.window.show()), hide = () => quiet(desktop.window.hide());
   /** the keys or the menu: he comes up and listens; once more = he goes away */

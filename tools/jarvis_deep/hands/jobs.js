@@ -157,6 +157,7 @@ export function read(text) {
   if (/^(?:take (?:a )?|grab (?:a )?)?screen ?shot(?: (?:this|that|it))?$/.test(s)) return j('computer_look', {});
   if ((m = /^(?:take a screenshot and|(?:take a )?look at (?:my|the|this) screen(?: and|,)?)\s*(.*)$/i.exec(t))) return j('computer_look', { question: m[1] });
   if (/^(?:what(?:'?s| is) (?:this |that )?on my screen|what am i looking at|can you see my screen)\??$/.test(s)) return j('computer_look', { question: 'What is on my screen?' });
+  if (t.length < 200 && /\b(?:on|at|read|see|check|explain|summari[sz]e|translate) (?:my|the|this) screen\b/i.test(t) && !/^(?:how (?:do|can|to)|put|show|open|set|draw|display|record|keep|turn|lock|clean|fix my)\b/i.test(t)) return j('computer_look', { question: cap(t) });
   if ((m = /^(?:turn |set )?(?:the |my )?volume (?:to |at )?(\d{1,3})(?: ?%| percent)?$/.exec(s))) return j('computer_volume', { level: m[1] });
   if ((m = /^(?:turn |crank )?(?:it|that|the (?:volume|sound|music)|volume) (up|down)(?: a (?:bit|little))?$/.exec(s)) || (m = /^turn (up|down) (?:the )?(?:volume|sound|music)$/.exec(s)) || (m = /^(louder|quieter|softer|mute|unmute)$/.exec(s)) || (m = /^(mute|unmute) (?:the )?(?:sound|volume|computer|mac|pc|it)$/.exec(s))) return j('computer_volume', { level: m[1] });
   if (/^(?:pause|stop)(?: (?:the )?(?:music|song|spotify|it|playing))?$/.test(s) && s !== 'stop' && s !== 'stop it') return j('computer_music', { do: 'pause' });
@@ -164,7 +165,7 @@ export function read(text) {
   if (/^(?:next|skip)(?: (?:the |this )?(?:song|track|one))?$/.test(s) && s !== 'next') return j('computer_music', { do: 'next' });
   if (/^(?:(?:go )?back a song|previous (?:song|track)|last song|play the (?:last|previous) (?:song|one))$/.test(s)) return j('computer_music', { do: 'previous' });
   if (/^(?:what(?:'?s| is) (?:this song|playing)|what song is this|who sings this)\??$/.test(s)) return j('computer_music', { do: 'now' });
-  if ((m = /^(?:play|put on|throw on)(?: me)?(?: some)? (.{2,80})$/i.exec(t)) && !/\b(?:game|video|movie|film|chess|trivia|youtube|netflix|a song for|it again)\b/i.test(m[1])) { const a = / (?:on|in|with) (spotify|apple music)$/i.exec(m[1]); return j('computer_music', { do: 'play', what: a ? m[1].slice(0, a.index) : m[1], ...(a ? { app: a[1] } : {}) }); }
+  if ((m = /^(?:play|put on|throw on)(?: me)?(?: some)? (.{2,80})$/i.exec(t)) && !/\b(?:game|video|movie|film|chess|trivia|youtube|netflix|a song for|it again|news|brief(?:ing)?|replay|my (?:voice|talks?))\b/i.test(m[1])) { const a = / (?:on|in|with) (spotify|apple music)$/i.exec(m[1]); return j('computer_music', { do: 'play', what: a ? m[1].slice(0, a.index) : m[1], ...(a ? { app: a[1] } : {}) }); }
   if (new RegExp(`^lock (?:(?:my|the|this) )?(?:${W}|screen)$`).test(s)) return j('computer_lock');
   if (/^what(?:'?s| is| apps are| programs are) (?:open|running)(?: (?:right )?now)?\??$/.test(s)) return j('computer_apps');
   if (new RegExp(`^(?:how(?:'?s| is) my (?:battery|${W})(?: doing| looking)?|how much (?:battery|disk space|storage)(?: do i have| is)?(?: left)?|what(?:'?s| is) my battery(?: at| level)?|(?:battery|computer) (?:level|status|check))\\??$`).test(s)) return j('computer_stats');
@@ -180,9 +181,15 @@ export function read(text) {
     if (x && x[2] && !/^(?:me|it|this|that|us|you|back|from|messages?|the|a|an|him|her|them)$/i.test(x[0].split(' ')[0])) return { ...j('message_person', { who: x[0], text: cap(x[2].trim()), ...(x[1] ? { app: 'discord' } : {}) }), write: true };
   }
   if ((m = /^(?:search|look up) (?:(youtube|google|amazon|reddit|maps|wikipedia) for (.{2,100})|(.{2,100}) on (youtube|google|amazon|reddit|maps|wikipedia))$/i.exec(t))) return j('computer_search', { where: m[1] || m[4], query: m[2] || m[3] });
+  if ((m = /^google (?!(?:calendar|docs|drive|maps|meet|mail|photos|sheets|slides|translate|home|play|earth|is|was|has|does|earnings|stock|shares?)\b)(.{2,100})$/i.exec(t)) || (m = /^(?:search|browse)(?: the)? (?:web|internet|online|google) for (.{2,100})$/i.exec(t))) return j('computer_search', { where: 'google', query: m[1] });
   if (/^open (?:that|the) settings?(?: page)?$/.test(s)) return j('computer_allow', { which: 'accessibility' });
   if ((m = /^(?:type|paste)(?: (?:this|that|out))?[:, ]+(.{2,})$/i.exec(t))) return j('computer_type', { text: m[1] });
   if ((m = /^(?:open|launch|start|fire up|pull up|bring up)(?: up)? (.{1,120})$/i.exec(t))) return { ...j('computer_open', { what: m[1].replace(/^(?:the|my|up) (?=\S+ (?:app|folder|website)$)/i, '') }), soft: true };
   return null;
+}
+/** "open Spotify and play Drake" = two orders, in his order. Only when both halves are plainly orders; a half that carries his own words (a note, a message, a reminder) is never cut */
+export function split(text) {
+  const t = strip(strip(text)), L = t.split(/,? and then |,? then |,? and /i); if (L.length < 2 || L.length > 3 || t.length > 160) return null; const WORDS = /^(?:computer_(?:note|type|remind|event|copy|look|find)|message_person)$/; const out = [];
+  for (let i = 0; i < L.length; i++) { const last = i === L.length - 1; let x = L[i].trim(), r = read(x); if (!r && i && /^open /i.test(out[i - 1]) && /^[\w .'-]{2,30}$/.test(x) && x.split(' ').length < 4) { x = 'open ' + x; r = read(x); } if (!r && !/^(?:call|ring|face ?time|hang up)\b/i.test(x)) return null; if (r && WORDS.test(r.name) && !last) return null; out.push(x); } return out;
 }
 const iso = (ms) => { const d = new Date(ms), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };

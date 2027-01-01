@@ -6,8 +6,8 @@
 import { createRunner } from './run.js';
 import { createMac } from './mac.js';
 import { createWin } from './win.js';
-import { createJobs, read } from './jobs.js';
-import { createLine, ORDER } from './calls.js';
+import { createJobs, read, split } from './jobs.js';
+import { createLine } from './calls.js';
 import { createLater } from './later.js';
 import { createShell } from './shell.js';
 import { createStats } from './stats.js';
@@ -47,7 +47,7 @@ export async function createHands(env) {
     if (s === 'prompt') g = ((await desktop.permissions.request(['full-access']).catch((e) => { throw new Say(/^ENOTSUP/.test(e && e.message) ? 'Open my window first, then say it again.' : 'This computer did not ask you. Try again.'); })) || {})['full-access'];
     if (g !== 'granted') throw new Say(g === 'denied' ? 'You told me not to use this computer. Tap "On this computer" to change that.' : 'This window may not use the computer yet. Close me, open me again and say it once more.', { need: 'full-access' });
     if (!machine) { home = await desktop.os.homedir(); machine = (kind === 'win' ? createWin : createMac)(R, desktop, home); ctx.home = home; }
-    if (s === 'prompt') shell.after();
+    if (s === 'prompt') { shell.after(); note().then(() => { if (ui.panels) ui.panels(); }); }
   }
   const ctx = { machine: M, desktop, later, home, now, ready, pause: o.pause, show: shell.show, hide: shell.hide };
   jobs = createJobs(ctx);
@@ -65,10 +65,12 @@ export async function createHands(env) {
   async function hear(text, op = {}) {
     if (text === 'toggle' && op.quiet) return tidy(await byName.get('computer_music').run({ do: 'toggle' }, { said: 'play or pause the music' })); const s = String(text || '').trim();
     if (/^(?:hey |ok )?(?:jarvis,? )?(?:what can you do (?:on|with) (?:my|this) (?:mac|pc|computer|laptop)|what can your hands do)\??$/i.test(s)) return tidy({ text: 'On this computer you can say:\n' + HELP.map(([a, b]) => `- "${a}"${b ? ': ' + b : ''}`).join('\n'), say: 'Here is what I can do on this computer.' });
+    const two = op.part ? null : split(s); if (two) { const out = []; for (const x of two) { if (op.signal && op.signal.aborted) break; const r = await hear(x, { ...op, part: true }); if (!r) { if (!out.length) break; out.push({ ok: false, text: `"${x}" I did not get.` }); break; } out.push(r); if (!r.ok || r.images) break; } if (out.length) { const t = out.map((r) => r.text).join(' '); return { ...out.at(-1), links: out.flatMap((r) => r.links || []), private: out.some((r) => r.private), text: t, say: out.map((r) => r.say || r.text).join(' ') }; } }
     let j = null; const f = /^(?:jarvis,? )?(?:(float|stay on top|float over (?:my|the) windows)|(?:stop floating|normal window|don'?t stay on top))$/i.exec(s); if (f) j = { name: 'computer_float', args: { on: !!f[1] } }; if (!j) j = read(s);
     /* whom to call or write to, and every open question about it ("Discord", a pasted link, "yes"), is CALLS'. What is plainly a job ("pause") goes first */
-    if (line && (!j || j.soft || j.write)) { if (ORDER.test(s) && (await state()) === 'prompt') await ready().catch(() => {}); if (op.onStep && ORDER.test(s)) op.onStep({ text: 'Calling', kind: 'do' }); const w = j && j.write, r = (w && j.args.app ? await line.write(j.args) : await line.hear(s)) || (w ? await line.write(j.args) : null); if (r) return tidy(await settle(r)); }
+    if (line && (!j || j.soft || j.write)) { const w = j && j.write, r = (w && j.args.app ? await line.write(j.args) : await line.hear(s)) || (w ? await line.write(j.args) : null); if (r) return tidy(await settle(r)); }
     if (!j || j.write) return null;
+    if (j.soft && !/^[^:?;,]{1,50}$/.test(j.args.what) && !/[a-z0-9]\.[a-z]{2,}/i.test(j.args.what)) return null;          // "open question for you: ..."
     if (j.soft) { try { await ready(); } catch (e) { return tidy({ ok: false, text: e.say || 'That did not work on this computer.' }); } if (!await jobs.knows(j.args.what)) return null; }
     const e = { said: s, before: op.before || '', by: 'him', signal: op.signal, step: op.onStep ? (w) => op.onStep({ text: w, kind: 'do' }) : undefined }, job = byName.get(j.name);
     let r; if (list) r = await list.run(j.name, j.args, e); else if (job.ask === 'first') { const t = job.will(j.args) + '. Shall I?'; r = { text: t, pending: { text: t, commit: () => job.run(j.args, e) } }; } else r = await job.run(j.args, e);
@@ -85,6 +87,6 @@ export async function createHands(env) {
     async allow() { const before = await desktop.permissions.state().catch(() => ({})); let p = before; if (Object.values(before).includes('prompt')) p = await desktop.permissions.request().catch(() => before); else if (Object.values(before).includes('denied')) { await desktop.permissions.manage().catch(() => {}); p = await desktop.permissions.state().catch(() => before); } await shell.after(); await note(); if (ui.panels) ui.panels(); return p['full-access'] === 'granted'; } };
   async function note() { const p = await desktop.permissions.state().catch(() => ({})); H.allowed = p['full-access'] === 'granted'; H.note = H.allowed ? '' : p['full-access'] === 'denied' ? 'You told me not to use this computer. Tap "On this computer" to change that.' : 'Tap "On this computer" once and I can open, call, play and write things here.'; return H.note; }
   const put = (s) => { H.stats = s; globalThis.JSTATS_LAST = s; if (typeof globalThis.JSTATS === 'function') globalThis.JSTATS(s); };
-  const stats = o.stats === false ? null : createStats({ read: async () => { await ready(); return machine.stats(); }, allowed: async () => (await state()) === 'granted', doc, every: kind === 'win' ? 30000 : 12000, put });
+  const stats = o.stats === false ? null : createStats({ read: async () => { await ready(); return machine.stats(); }, allowed: async () => (await state()) === 'granted', doc, every: kind === 'win' ? 30000 : 15000, put });
   await note(); H.started = shell.start().then(() => later.look()).catch(() => {}); if (stats) { stats.go(); doc.addEventListener?.('visibilitychange', () => { if (doc.visibilityState === 'visible') stats.go(); }); } return H;
 }
