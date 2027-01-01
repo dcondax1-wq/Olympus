@@ -457,8 +457,11 @@ export async function start(any, ui, cfg) {
     });
     return true;
   }
+  let EARS = null; import('./ear-state.js?v=1').then((m) => { EARS = m.EAR; }, () => { /* then every ear is trusted */ });
+  let ends = null; import('./live/endings.js?v=1').then((m) => { ends = m; }, () => { /* then every sentence waits the same time */ });
+  import('./kb-send.js?v=1').then((m) => m.createKeySend({ field: ui.input, send: () => ui.form.requestSubmit(), onclock: (ms) => { if (ms) ui.note.textContent = 'Sending. Touch the words to stop.'; else if (/^Sending\./.test(ui.note.textContent)) ui.note.textContent = ''; } }), () => { /* he taps send himself */ });
   function mark(on) { ui.mic.setAttribute('aria-pressed', String(on)); ui.mic.setAttribute('aria-label', on ? 'Stop listening' : 'Talk to JARVIS'); face(on ? 'listen' : 'idle'); }
-  function stop() { const r = rec; rec = null; mark(false); if (r) { try { r.stop(); } catch (_) { /* ended */ } } }
+  function stop(no) { const r = rec; rec = null; mark(false); if (r) { if (no) r.no = true; try { r.stop(); } catch (_) { /* ended */ } if (r.fin) setTimeout(r.fin, 700); } }          // some phones never say that they stopped: his words go anyway. no = thrown away
   /** o.held = while his finger is on the button; o.auto = opened by itself, not by a tap on the mic */
   function mic(o) {
     const x = o || {}; if (rec) { stop(); return; }
@@ -467,13 +470,16 @@ export async function start(any, ui, cfg) {
     const note = (t) => { ui.note.textContent = t; };
     if (!SR) { note('Voice needs the phone\'s speech recognition. Type your question instead.'); return; }
     if (talk && speakOn()) talk.unlock();                             // an iPhone talks only after a tap
-    let r, heard = '', sure = 1;
+    if (EARS && EARS.deaf() && !x.held) { ui.input.focus(); note('Tap the microphone on your keyboard and talk. It sends by itself.'); return; }
+    let r, heard = '', endT = 0, done = false;
     try { r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 1; if (x.held) r.continuous = true; } catch (_) { note('Voice is not available here. Type your question instead.'); return; }
     rec = r; mark(true); note(x.held ? 'Listening while you hold it.' : 'Listening…');
     r.onspeechstart = () => { if (stage()) stage().level(.8); };          // his real voice, as the phone reports it: no second microphone is opened
-    r.onresult = (e) => { let t = '', fin = false; for (let i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript + ' '; if (e.results[i].isFinal) { fin = true; sure = e.results[i][0].confidence || 1; } } if (one(t) !== heard && stage()) stage().level(1); heard = one(t); ui.input.value = heard; if (fin && rec === r && !x.held) stop(); };
+    r.onresult = (e) => { let t = '', fin = false; for (let i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript + ' '; if (e.results[i].isFinal) fin = true; } if (done || r.no) return; if (EARS) EARS.words(); const was = heard; heard = one(t); if (heard !== was) { if (stage()) stage().level(1); clearTimeout(endT); if (!x.held && heard) endT = setTimeout(() => { if (rec === r) stop(); }, ends ? ends.patience(heard, { done: 450, unsure: 1100, open: 2500 }) : 1300); } ui.input.value = heard; if (fin && rec === r && !x.held && (!ends || ends.ending(heard) !== 'open')) stop(); };          // the words stopped: it is sent, whatever the phone still hears in the room
     r.onerror = (e) => { const k = e && e.error; note(/not-allowed/.test(k) && (x.auto || x.held) ? 'Tap the microphone and talk.' : k === 'service-not-allowed' ? 'This window has no speech recognition. Open Olympus in Safari, or type.' : /not-allowed/.test(k) ? 'The microphone is blocked: iPhone Settings, Privacy, Microphone, allow Safari / Olympus.' : k === 'no-speech' ? 'I did not hear anything. Tap the mic and speak.' : k === 'aborted' ? '' : 'Voice stopped. Tap the mic to try again.'); if (rec === r) stop(); };
-    r.onend = () => { if (rec === r) stop(); if (heard && ui.input.value === heard) { const q = heard; heard = ''; put('jarvis.any.voice', 1, localStorage); if (sure < .4 && !DO.noise(q)) { note('Did I hear that right? Correct it and send, or tap the mic again.'); return; } ui.input.value = ''; note(''); ask(q, true); } };
+    if (EARS) { EARS.opened(); setTimeout(() => { if (rec === r && !heard && EARS.silent()) { EARS.mark(); stop(true); ui.input.focus(); note('Your iPhone stopped passing me your words. Use the microphone on your keyboard: it sends by itself.'); } }, 7000); try { if (EARS.ios && navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (_) { /* as it is */ } }
+    r.fin = () => { if (done || r.no) return; done = true; clearTimeout(endT); if (heard && ui.input.value === heard) { const q = heard; heard = ''; put('jarvis.any.voice', 1, localStorage); ui.input.value = ''; note(''); ask(q, true); } };
+    r.onend = () => { if (rec === r) stop(); r.fin(); };
     if (x.held) { const up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (rec === r) stop(); }; addEventListener('pointerup', up); addEventListener('pointercancel', up); }
     try { r.start(); } catch (_) { rec = null; mark(false); note('Voice could not start. Tap the mic to try again.'); }
   }
@@ -501,6 +507,6 @@ export async function start(any, ui, cfg) {
       ui.page.textContent = page().name; const n = get('jarvis.any.tip.v1', localStorage) || 0;
       if (n < 3 && !ui.note.textContent) { ui.note.textContent = 'New: hold a finger on any number, on any page, and I explain it right there.'; put('jarvis.any.tip.v1', n + 1, localStorage); }
       const H = get(HKEY); if (seq === 0 && Array.isArray(H) && H[0] && ui.box.hidden) show(H[0]); if (!last) { last = 1; remember(); } },
-    closed() { focus = null; if (!speaking) hush(); if (rec) { rec.onend = null; stop(); } if (ear) setTimeout(() => ear.resume(), 400); },
+    closed() { focus = null; if (!speaking) hush(); if (rec) { rec.onend = null; stop(true); } if (ear) setTimeout(() => ear.resume(), 400); },
   };
 }
