@@ -16,7 +16,7 @@
 import { createMemStore, MEM_KEY, understand, dayOf, dayPlus, okDay, dueIn, noDay, keywords, isName, hasSecret } from './memstore.js';
 import { norm, tokens } from './router.js';
 import { createDay } from './notice-day.js?v=2';
-import { learn, keyOf, isTell, homeOf } from './learn.js?v=1';
+import { learn, keyOf, isTell, homeOf, WHY as LEARN_WHY } from './learn.js?v=1';
 import { createThread } from './thread-day.js?v=2';
 
 const ASST = 'jarvis.assistant.v1', PLAN = 'ren.planner.v2', TASKS = 'ren.planner.tasks', WAIT = 180e3;
@@ -206,7 +206,6 @@ export function createRecall(o0) {
 
   const waiting = () => !!wait && nowMs() - wait.at < WAIT;
   /* ---------------------------------------------------------------------------------------------- 12-30: heard in passing, and what he says about the last thing said */
-  const LEARN_WHY = { health: 'your health', money: 'your money', private: 'your private life', address: 'your address', legal: 'a legal matter' };
   const offerDay = (say, go, x) => { const r = offer('day', say, async () => { const y = await go(); if (y && y.back) { did = { at: nowMs(), back: y.back, say: y.backSay || 'Taken back.' }; delete y.back; delete y.backSay; } return y; }, x); wait.no = 'Fine, they stay where they are. Good night.'; return r; };
   /** one learned line into the memory -> { item, old?, known? } | null */
   function put(x, said, via) {
@@ -242,10 +241,12 @@ export function createRecall(o0) {
   function match(t0) {
     const t = plain(t0); if (TH) TH.hear(t); if (waiting() && (YES.test(t) || NO.test(t))) return true;
     if (did && nowMs() - did.at < WAIT && /^\W*(?:undo|undo that|take (?:it|that) back)\W*$/i.test(t)) return true; if (dayFor(t)) return true; wait = null; did = null; noday = null; if (DAY && (aboutLast(t) || TH.match(t) || DAY.match(t) || told2(t))) return true; const m = recallMatch(t);
-    if (!m) return false; if (m.k === 'who') return !!person(m.q) || (/^who\b/i.test(t.replace(LEAD, '')) && !DASH.test(m.q) && !!(factOf(t) || {}).who); if (m.k === 'about' && DASH.test(m.q) && !/\bi (?:ever )?(?:said|say|told|tell|mention)/i.test(t)) return find(m.q, 1).length > 0; if (m.k === 'whodoes') return !!whoDoes(t); if (m.k === 'promto') return !!person(m.q) || /^did i promise/i.test(t.replace(LEAD, ''));
+    if (!m) return false; if (m.k === 'who') return !other(m.q) && (!!person(m.q) || /^who\b/i.test(t.replace(LEAD, '')) && !DASH.test(m.q) && !!(factOf(t) || {}).who); if (m.k === 'about' && DASH.test(m.q) && !/\bi (?:ever )?(?:said|say|told|tell|mention)/i.test(t)) return find(m.q, 1).length > 0; if (m.k === 'whodoes') return !!whoDoes(t); if (m.k === 'promto') return !!person(m.q) || /^did i promise/i.test(t.replace(LEAD, ''));
     if (m.k === 'decided' || m.k === 'why') return decisions(m.q).length > 0; if (m.k === 'move') return !!dueIn(' by ' + m.to.replace(/^(?:by|on) /i, ''), nowMs()) && promises({ dir: 'out' }).length > 0; if (m.k === 'drop') return aboutAll(m.q).length > 0; if (/^(?:whoprom|name)$/.test(m.k)) return !!person(m.q); if (m.k === 'fact') return !!factOf(t); if (m.k === 'paid') return owed(m.q).length > 0; if (m.k === 'promwho') return find(m.q, 8).some((h) => h.item.kind === 'promise'); if (m.k === 'whyso') return whySo(m.q).length > 0; if (m.k === 'didit' || m.k === 'theydid') return doneBy(m).length > 0; if (m.k === 'when') return find(m.q, 1).length > 0; return true;
   }
   // one line that holds every word of the question, and the kind of answer it asks for (a number, a day, a place)
+  /** "marco polo" while he only knows a Marco: somebody else */
+  const other = (q) => { const w = norm(q).split(' '); return w.length === 2 && w[1].length > 2 && !!person(w[0]) && !all().some((x) => { const s = norm(`${x.text} ${x.who || ''}`).split(' '); return s.includes(w[0]) && s.includes(w[1]); }); };
   function factOf(t) {
     const w = plain(t).replace(LEAD, '').toLowerCase(), ks = keywords(w.replace(/^(where|when|what|who|how|that)'?s\b/, '$1')).filter((k) => !FILL.has(k)); if (!ks.length) return null;
     const own = (x) => { const ws = tokens(x.text + ' ' + (x.who || '')), eq = (a, b) => a === b || a + 's' === b || a === b + 's' || a.replace(/(?:ing|ed|es|s|ic)$/, '') === b.replace(/(?:ing|ed|es|s|ic|y)$/, ''); return ks.every((k) => ws.some((y) => eq(k, y))); };
