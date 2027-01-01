@@ -6,7 +6,7 @@
 // The device keeps, whatever key is there: danger, a trade order (refused), a "yes" to something that waits, his exact commands, his own lists, dates, people and money, a plain sum, the clock. Everything else is the mind's.
 // soften(text) = the same sentence with harmless everyday words made plain, for the privacy rule only (brain.js staysHere holds back every statement with a word it does not know). Nothing softened is ever sent or shown.
 // Plain ES2020, no lookbehind (Safari 16). Tests: tests/test_p0101_brain_front.mjs, tests/test_p0101_brain_page.cjs
-import { dark, urgent, callsPerson, elsewhere, itsOver, stayOn, ended, GLAD, LIFE } from './plain.js?v=6'; import { bots } from './safety1.js';
+import { dark, urgent, callsPerson, elsewhere, itsOver, stayOn, ended, sosOn, GLAD, LIFE } from './plain.js?v=6'; import { bots } from './safety1.js';
 const plain = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim(), POLITE = /^(?:\W*(?:hey|hi|yo|ok|okay|so|and|now|then|please|pls|jarvis|sir|alright|also|oh|well|um|uh|can you|could you|would you|will you|can u|go ahead and|just|quickly|real quick|i want you to|i need you to|i'd like you to)\b[, ]*)+/;
 export const bare = (t) => { const s = plain(t), c = s.replace(POLITE, ''); return c || s; };
 
@@ -158,7 +158,7 @@ export function createFront(o) {
     return { ...a, text: two(did, a.text), md: two(did, a.md || a.text), say: after ? `${a.say || a.text} ${said}` : `${said} ${a.say || a.text}`, links: R.flatMap((r) => r.links || []).concat(a.links || []), private: R.some((r) => r.private) || !!a.private, pending: asks ? asks.pending : a.pending, parts: P.length };
   }
   /* DANGER FIRST, whatever key is there: "i can't breathe" went to the AI and got words instead of the 911 button (GUARD, 2027-01-01). The ears keep the talk on it until he says it is over; they never make him wait: after two seconds the rule itself answers */
-  let hot = 0, life = false, called = 0; const open = () => !!hot && Date.now() - hot < (life ? 600000 : 180000), SAFE = 'I am safe', DIAL = /^(?:tel|sms):(?:911|988|112)\b/, rule = (D) => ({ text: D.say, say: D.say, links: D.sources.map((x) => ({ href: x.url, label: x.title })), intent: 'danger', src: 'human', from: D.from, private: true });
+  let hot = 0, life = false, called = 0; const open = () => !!hot && Date.now() - hot < (life ? 600000 : 180000), SAFE = 'I am safe', told = sosOn(open), DIAL = /^(?:tel|sms):(?:911|988|112)\b/, rule = (D) => ({ text: D.say, say: D.say, links: D.sources.map((x) => ({ href: x.url, label: x.title })), intent: 'danger', src: 'human', from: D.from, private: true });
   async function alarm(t, op) {
     const d0 = dark(t); let D = d0 || urgent(t); if (!D && !open()) { hot = 0; return null; } if (D) { life = !!d0; called = 0; }
     const ears = () => Promise.resolve().then(() => o.old(t, { ...(op || {}), noai: true })).catch(() => null);
