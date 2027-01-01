@@ -200,3 +200,5 @@ html[data-calm] :is(.rm-top, .rx-hud, .rm-dock, .jedge, .jshow, .rm-desk, nav.ta
 @media (orientation: landscape) and (min-height: 601px) { .jcalm { padding-bottom: 7svh; } .jc-t { font-size: clamp(90px, 17vh, 180px); } }
 .jcalm::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #000; opacity: 0; transition: opacity 2s linear; } html[data-calm="night"] .jcalm::before { opacity: .62; } html[data-calm="night"] .jcalm > * { opacity: .5; }
 @media (prefers-reduced-motion: reduce) { .jcalm::before { transition: none; } }
+/* the first picture (01-01): the reactor painted once (jarvis-reactor-still.webp), under the real one, gone when its 3D is there */
+.rx-first { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; transition: opacity .55s linear; animation: rxfirst .42s cubic-bezier(.2, .7, .2, 1) both; } .rx-first.out { opacity: 0; animation: none; } @keyframes rxfirst { from { opacity: 0; transform: scale(.94); } } @media (prefers-reduced-motion: reduce) { .rx-first { animation: none; transition: none; } }
