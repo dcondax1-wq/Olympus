@@ -387,6 +387,8 @@ def _worker(job):
         ctx = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, is_mobile=True, has_touch=True, reduced_motion=mo,
                              color_scheme="light" if theme == "light" else "dark", service_workers="block")
         ctx.add_init_script(INIT_JS % ("ivory" if theme == "light" else "agora"))
+        if mo == "reduce":
+            ctx.add_init_script("try { localStorage.setItem('oly.motion', 'still'); } catch (e) { /* no storage */ }")          # the pages follow his word about motion, not the browser's (renaissance/motion.js)
         ctx.route(re.compile(r"^(?!https?://127\.0\.0\.1)"), lambda r: r.abort())
         page = ctx.new_page()
         try:

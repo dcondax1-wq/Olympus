@@ -16,6 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <!-- ARCHIVE (OLYMPUS, AGORA look, 2026-11-10): the library of everything we ever tested. archivecore.js = the pure logic (node-tested); archive.js = the page (ES module); archivestage.js = the marble library in 3D (its own module tag: if it fails the page draws the flat twin).
      Reads ./index.json (+ runs-<k>.json shards; built offline by tools/archive_build.py from research/runs, research/writeups, docs/CLAUDE_REFERENCE.md and data/) and fixture.json (DEMO, never blank); sends nothing. Text only through textContent / createElementNS. HISTORY ONLY: no forecast. -->
+<script src="../renaissance/motion.js?v=2"></script>
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
 <link rel="stylesheet" href="../olympus/olympus.css?v=o9">
 <link rel="stylesheet" href="../olympus/agora.css?v=a14">

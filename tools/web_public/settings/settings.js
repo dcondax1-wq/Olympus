@@ -129,15 +129,17 @@ function renderLook() {
   const cur = C.fxGet(LS), level = fxNow();
   radios($('fxSeg'), [['auto', 'Auto']].concat(C.FX_LEVELS.map((l) => [l[0], l[1], l[2]])), cur || 'auto', setFx);
   const d = C.FX_LEVELS.find((l) => l[0] === level);
-  $('fxNote').textContent = (cur ? '' : 'Auto picks High and sharpens to your screen\'s full resolution while it stays smooth (Battery if your phone asks for less motion). ') + (d ? d[2] + '.' : '');
+  $('fxNote').textContent = (cur ? '' : 'Auto picks High and sharpens to your screen\'s full resolution while it stays smooth (Battery if you hold the pages still). ') + (d ? d[2] + '.' : '');
   paintLite(); preview.sync(); renderWhy(level, cur); renderRead();
   // light or dark (day-1218-themes, owner: one choice for every page): renaissance/theme.js's 'ren.theme', the same as the top-corner button
   const OT = window.OlyTheme || null, scheme = OT && OT.get ? OT.get() : 'dark';
   radios($('schemeSeg'), SCHEMES, scheme, setScheme);
   $('schemeNote').textContent = OT ? '' : 'The light / dark switch did not load on this copy of the page.';
   // motion and battery
-  $('rmNote').textContent = mq('(prefers-reduced-motion: reduce)') ? 'Your phone asks for less motion: Olympus follows it' : 'Your phone allows motion';
-  $('still').textContent = level === 'off' ? 'Back to normal' : 'Make everything still';
+  const held = !!(window.OlyMotion && window.OlyMotion.still);          // his word about motion for every page (renaissance/motion.js), not the device's
+  $('moves').checked = !held;
+  $('rmNote').textContent = held ? 'You asked every page to hold still' : 'Every page moves, whatever this device asks for';
+  $('still').textContent = level === 'off' ? 'Move them again' : 'Hold 3D still';
   $('saver').checked = C.saverOn(LS);
   $('intro').checked = !C.flagOff(LS, C.KEYS.intro);
   $('introPrev').classList.toggle('off', C.flagOff(LS, C.KEYS.intro));
@@ -187,6 +189,7 @@ function radioKeys(e) {
 }
 $('schemeSeg').addEventListener('keydown', radioKeys);
 $('still').addEventListener('click', () => setFx(fxNow() === 'off' ? 'high' : 'off'));
+$('moves').addEventListener('change', (e) => { if (window.OlyMotion) window.OlyMotion.set(!e.target.checked); });          // the page opens again with his choice
 $('saver').addEventListener('change', (e) => {
   C.saverSet(LS, e.target.checked);
   const s = SFX(); try { if (s && s.mute) s.mute(sget(C.KEYS.sfx).m === true); } catch (_) { /* nothing */ }

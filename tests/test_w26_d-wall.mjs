@@ -46,7 +46,7 @@ const T = await import(pathToFileURL(path.join(REN, 'intel/today3.js')).href), J
   check('b. text only, no outside host, 13 px or larger', !/innerHTML|insertAdjacentHTML|eval\(/.test(js) && !/https?:\/\/(?!www\.w3\.org)[\w.-]+\.\w/.test(js) && ![...css.matchAll(/(?:font-size:\s*|font:[^;}]*?\s)([\d.]+)px/g)].some((m) => +m[1] < 13));
 }
 if (!process.argv.includes('--static')) { // c
-  let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch { try { pw = createRequire(path.join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright'); } catch { console.log('SKIP browser part: no playwright'); process.exit(bad ? 1 : 0); } }
+  let pw; try { pw = createRequire(import.meta.url)('./_still.cjs'); } catch { try { pw = createRequire(path.join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright'); } catch { console.log('SKIP browser part: no playwright'); process.exit(bad ? 1 : 0); } }
   const type = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
   const srv = http.createServer((q, s) => { const f = path.join(WEB, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { s.writeHead(e ? 404 : 200, { 'content-type': type[f.split('.').pop()] || 'application/octet-stream' }); s.end(e ? '' : b); }); }).listen(0); await new Promise((r) => srv.once('listening', r));
   const base = `http://127.0.0.1:${srv.address().port}/renaissance/data.html?intro=0&tab=hubs`, br = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

@@ -391,6 +391,8 @@ class Tab:
         self.ctx = br.new_context(viewport=VIEW, device_scale_factor=1, is_mobile=True, has_touch=True, reduced_motion="no-preference" if opt.get("motion") else "reduce", service_workers="block", accept_downloads=False)
         self.ctx.set_default_timeout(20000)
         self.ctx.add_init_script(INIT)
+        if not opt.get("motion"):
+            self.ctx.add_init_script("try { localStorage.setItem('oly.motion', 'still'); } catch (e) { /* no storage */ }")          # the pages follow his word about motion, not the browser's (renaissance/motion.js)
         if opt.get("theme"):
             self.ctx.add_init_script("try{if(!localStorage.getItem('ren.theme'))localStorage.setItem('ren.theme',%s)}catch(e){}" % json.dumps(opt["theme"]))
         # only page moves and outside requests come through here: every other file goes straight to the local site (3x faster loads)
