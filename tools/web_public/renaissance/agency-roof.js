@@ -1,7 +1,7 @@
 // THE ROOF ON THE AGENCY TAB (night 12-28, second round): a real house in three dimensions, no library, no picture files. Every call he logs
 // lays one shingle: 15 make a course (a day), 14 courses reach the ridge (the plan's calls for a first client). mount(cv, box) draws it into the
 // canvas; the box says where the house stands. The house itself is drawn only when something on it changes. That finished drawing is kept, and
-// agency-life.js adds what moves by itself (clouds, smoke, lights, birds, leaves, rain, snow) 30 times a second without drawing the house again.
+// agency-life.js adds what moves by itself (clouds, smoke, lights, birds, leaves, rain, snow) about 20 times a second without drawing the house again.
 // Nothing moves with his "hold still", off the screen, in another tab or behind a sheet. A phone that cannot keep up gets fewer pixels, then fewer
 // pictures a second. Without WebGL2 it returns null and the still picture in agency-one.css stays.
 import { life, viewOf, WHAT } from './agency-life.js?v=1';
@@ -170,9 +170,8 @@ const stand = (f) => { const aim = [0, RY * .46, RZ * .5], eye = [aim[0] + f.dis
 /** cv: the canvas; box: the element the house stands in. -> {set, to, lay, finish, nudge, lean, size, get, alive} or null */
 export function mount(cv, box, o = {}) {
   const calm = !!o.calm, held = o.held || (() => document.hidden), quiet = o.quiet || (() => false);          // quiet: something lies over the picture, so nothing moves by itself
-  let gl = null; try { gl = cv.getContext('webgl2', { antialias: calm, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep }); } catch (_) { /* no WebGL2 */ }
+  let gl = null; try { gl = cv.getContext('webgl2', { antialias: calm, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !calm || !!o.keep }); } catch (_) { /* no WebGL2 */ }
   if (!gl) return null;
-  const who = gl.getExtension('WEBGL_debug_renderer_info'), weak = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(String(gl.getParameter(who ? who.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));      // no graphics card at work, the processor paints: fewer pixels, eight pictures a second
   const make = (vs, fs) => { const pr = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const q = gl.createShader(k); gl.shaderSource(q, s); gl.compileShader(q); gl.attachShader(pr, q); if (o.log && !gl.getShaderParameter(q, gl.COMPILE_STATUS)) o.log(gl.getShaderInfoLog(q)); } gl.linkProgram(pr); return pr; };
   const G = { main: make(VS, FS), deep: make(VD, FD), line: make(VL, FL), sky: make(VQ, FQ), dust: make(VP_, FP) }; let wx = null;
   const U = new Map(); for (const p of Object.values(G)) { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null; }
@@ -189,12 +188,12 @@ export function mount(cv, box, o = {}) {
   const SZ = 2048, sm = gl.createTexture(), fb = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, sm); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SZ, SZ);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, sm, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  const living = calm ? null : life(gl, { make, names, use, full: VA.full, up: weak ? 3 : 2, lamp: [2.38, BASE + 1.72, -.48], flue: [2.895, RY + 2.04, RZ - .80], panes: [[-4.10, -2.12, -.525, 1.10, 1.46], [-1.60, -2.12, -.525, 1.10, 1.46], [3.20, -2.12, -.525, 1.10, 1.46], [.86, BASE + 2.22, -.485, 1.08, .30]] }), Z = { win: 1 };      // Z: what the last drawing of the house looked like
+  const living = calm ? null : life(gl, { make, names, use, full: VA.full, lamp: [2.38, BASE + 1.72, -.48], flue: [2.895, RY + 2.04, RZ - .80], panes: [[-4.10, -2.12, -.525, 1.10, 1.46], [-1.60, -2.12, -.525, 1.10, 1.46], [3.20, -2.12, -.525, 1.10, 1.46], [.86, BASE + 2.22, -.485, 1.08, .30]] }), Z = { win: 1 };      // Z: what the last drawing of the house looked like
 
   // value now, value wanted, speed (how much of the gap closes in a second; 99 = at once)
-  const V = { n: [0, 0, 99], n0: [0, 0, 99], goal: [COURSE, COURSE, 99], chalk: [1, 1, 3], day: [0, 0, 99], hour: [.3, .3, 2], snow: [0, 0, 1.5], rain: [0, 0, 1.5], zoom: [0, 0, 7], yaw: [0, 0, 5], tip: [0, 0, 5], ready: [1, 1, 6], lit: [0, 0, 1.1], win: [0, 0, 3], town: [0, 0, 1.4], felt: [EX * 2, EX * 2, 4], glow: [1, 1, 5], sx: [0, 0, 8], sy: [0, 0, 8] };
+  const V = { n: [0, 0, 99], n0: [0, 0, 99], goal: [COURSE, COURSE, 99], chalk: [1, 1, 3], day: [0, 0, 99], hour: [.3, .3, 2], snow: [0, 0, 1.5], rain: [0, 0, 1.5], zoom: [0, 0, 7], yaw: [0, 0, 5], tip: [0, 0, 5], ready: [1, 1, 6], lit: [0, 0, 1.1], win: [0, 0, 99], town: [0, 0, 1.4], felt: [EX * 2, EX * 2, 4], glow: [1, 1, 5], sx: [0, 0, 8], sy: [0, 0, 8] };
   const F = { fly: 0, hit: 9, wide: 0, swr: -9, swx: 0, swi: 0, all: -9, bird: 0, set: 1e6, shake: 0, at: [0, 0, 0, 1], nail: 0 };       // what only the moment moves
-  let dpr = clamp(window.devicePixelRatio || 1, 1.5, o.dpr || (innerWidth < 700 ? 2.5 : 2)), pace = weak ? 130 : 30, late = 0, cw = 0, ch = 0, bx = null, raf = 0, last = 0, t = o.t || 40, seen = true, slow = 0, dead = false, shown = false, job = null, pan = 0, sc = 0, cam = FILM.phone;
+  let beat = 0, dpr = clamp(window.devicePixelRatio || 1, 1.5, o.dpr || (innerWidth < 700 ? 2.5 : 2)), level = 1, warmed = false, tap = false, tapAt = -1e9, cw = 0, ch = 0, bx = null, raf = 0, last = 0, t = o.t || 40, seen = true, slow = 0, dead = false, shown = false, job = null, pan = 0, sc = 0, cam = FILM.phone;
   // the pictures: town, boards, felt, shingles, shingles with the lights on. Only the set for this screen and this light is fetched
   const from = o.from || new URL('./roof/', import.meta.url).href, sets = {}, aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   const paint = (img) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); return x; };
@@ -210,7 +209,7 @@ export function mount(cv, box, o = {}) {
   function size() {
     const a = cv.getBoundingClientRect(), b = box.getBoundingClientRect(); if (!a.width) return; cw = a.width; ch = a.height; bx = { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height };
     cam = bx.w > cw * .8 ? FILM.phone : FILM.wide;
-    const k = Math.min(dpr, 2560 / cw, weak && living ? Math.sqrt(7.5e5 / (cw * ch)) : 9), w = Math.round(cw * k), h = Math.round(ch * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } draw();
+    const k = Math.min(level > 1 ? Math.max(.9, dpr * .66) : dpr, 2560 / cw), w = Math.round(cw * k), h = Math.round(ch * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } draw();
   }
   /** the camera: it stands to the right, a little above the ridge; the house is fitted into the box, whatever its shape */
   function camera() {
@@ -225,7 +224,7 @@ export function mount(cv, box, o = {}) {
   }
   const flying = (n) => { const s = slot(n), c = on(s.u, s.v, 0), l = 1 - F.fly, up = F.fly < 0 ? 0 : 0; return { s, c, l, up }; };
   function draw() {
-    if (dead || !cw) return; const pics = film(); if (!pics) { if (shown) { shown = false; cv.classList.remove('on'); } return; } V.win[1] = living && pics.lit && V.day[1] < .5 ? 1 : 0; const out = living && living.size(cv.width, cv.height) ? living.into : null, v = (k) => V[k][0], c = camera(), q = cv.width / cw, n = Math.min(FULL, Math.floor(v('n') + 1e-3)), day = v('day'), hr = v('hour'), st = Math.max(v('rain'), v('snow') * .8), done = n >= FULL && F.set > FULL;
+    if (dead || !cw) return; const pics = film(); if (!pics) { if (shown) { shown = false; cv.classList.remove('on'); } return; } V.win[1] = living && pics.lit && V.day[1] < .5 ? 1 : 0; const out = living && living.size(cv.width, cv.height, Math.max(2, cv.width / cw * 1.6)) ? living.into : null, v = (k) => V[k][0], c = camera(), q = cv.width / cw, n = Math.min(FULL, Math.floor(v('n') + 1e-3)), day = v('day'), hr = v('hour'), st = Math.max(v('rain'), v('snow') * .8), done = n >= FULL && F.set > FULL;
     // the light: by day the sun crosses, in the evening it stands low on the left and rakes the slope
     const az = mix(-1.05, .95, hr), high = .55 + .55 * Math.sin(Math.PI * clamp(hr, .08, .92)), KD = unit(mix3([-1, .50, .62], [Math.sin(az), high, Math.cos(az) * .75], day)), late = clamp((hr - .62) / .38);
     const KC = mix3([1.5, .62, .44], [1.42, 1.33, 1.26], day), SK = mix3([.075, .080, .150], [.40, .48, .62], day);
@@ -248,26 +247,38 @@ export function mount(cv, box, o = {}) {
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false);
     if (n < FULL && set > FULL) { use(G.line, { VP: c.VP, N: n, NG: Math.min(FULL, Math.max(v('n0') + v('goal'), n + 1)), DAY: day, CH: v('chalk'), RDY: v('ready'), FEL }); gl.bindVertexArray(VA.line); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, FULL); }
     if (F.hit < 1.1) { use(G.dust, { VP: c.VP, AT: F.at, AGE: F.hit, PX: c.unit * q, FOR: F.wide ? 1 : 0, WIDE: F.wide, C: mix3([1, .80, .77], F.wide ? [1, .97, .96] : [.62, .52, .48], day) }); gl.bindVertexArray(VA.dust); gl.drawArrays(gl.POINTS, 0, F.wide ? 200 : 54); }
-    if (out) { const st_ = sets[(tall ? 'phone' : 'wide') + (V.day[1] > .5 ? '-day' : '-eve')]; living.keep(); if (!st_.sky) st_.sky = living.clean(pics.back, cam, !tall, day > .5 ? 1 : 0);
-      Object.assign(Z, { w: cw, h: ch, q, cam, wide: !tall, c, day, hour: hr, rain: v('rain'), snow: v('snow'), sky: st_.sky, SC: tall ? [SC[0], cv.height - SC[1], cv.height - SC[2], 0] : SC, FD, LD, hx, home: n >= FULL && !!F.home, top: tall ? bx.y : 0 }); show(true); }
-    else { weather(v('rain'), v('snow'), day, q); gl.bindVertexArray(null); gl.depthMask(true); } if (!shown) { shown = true; cv.classList.add('on'); if (living) setTimeout(() => { F.eve = true; if (!dead && cw && V.day[1] < .5) { film(); go(); } }, 1600); if (o.drawn) o.drawn(); }
+    if (out) { const st_ = sets[(tall ? 'phone' : 'wide') + (V.day[1] > .5 ? '-day' : '-eve')]; living.keep();
+      Object.assign(Z, { w: cw, h: ch, q, cam, wide: !tall, c, day, hour: hr, rain: v('rain'), snow: v('snow'), set: st_, back: pics.back, SC: tall ? [SC[0], cv.height - SC[1], cv.height - SC[2], 0] : SC, FD, LD, hx, home: n >= FULL && !!F.home, top: tall ? bx.y : 0 }); show(true); }
+    else { weather(v('rain'), v('snow'), day, q); gl.bindVertexArray(null); gl.depthMask(true); } if (!shown) { shown = true; cv.classList.add('on'); if (living) setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => { F.eve = true; if (dead || !cw) return; if (V.day[1] < .5) film(); go(); }, { timeout: 4000 }), 1400); if (o.drawn) o.drawn(); }
   }
   /** rain or snow in front of it all */
   const weather = (r, s, day, q) => { if (r + s <= .01) return; if (!wx) { wx = make(VQ, FW); names(wx); } gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); use(wx, { R: [cv.width, cv.height], T: t % 600, DAY: day, RAIN: r, SNOW: s, U: q, BOT: cv.height }); gl.bindVertexArray(VA.full); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   /** the kept drawing on the screen, with what moves by itself in it */
-  const show = (quick) => { Z.t = t; living.frame(Z, Z.rain + Z.snow > .01 ? () => weather(Z.rain, Z.snow, Z.day, Z.q) : null, quick); };
+  const show = (quick) => { Z.t = t; if (warmed && !Z.set.sky) Z.set.sky = living.clean(Z.set, Z.back, Z.cam, Z.wide, Z.day > .5 ? 1 : 0); if (!warmed || !Z.set.sky) { if (quick) living.show(); return; } Z.sky = Z.set.sky; living.frame(Z, Z.rain + Z.snow > .01 ? () => weather(Z.rain, Z.snow, Z.day, Z.q) : null, quick, level > 2); };
+  /** can this device keep up? Measured, not guessed: the gaps between the beats of its own screen, and how long a picture holds the page up (the message comes when the page is free again).
+      When a third of the time is late, or more than a fifth goes into the pictures, there is less of it: 1 fewer pictures, 2 fewer pixels too, 3 only the smoke and the lights. It starts at 1 and
+      goes up when there is room; each time that was too much it waits longer before it tries again */
+  const PACE = [41, 82, 82, 120], W8 = { sum: 0, late: 0, busy: 0, fast: 99, good: 0, wait: 0, t0: 0 }, wire = living ? new MessageChannel() : null; if (wire) wire.port1.onmessage = () => { W8.busy += performance.now() - W8.t0; };
+  const afresh = () => { W8.sum = W8.late = W8.busy = 0; };
+  function pulse(one) {
+    if (one <= 0 || one > 1500) return; W8.fast = Math.min(W8.fast + .05, one); W8.sum += one; if (one > 50 || (one > 26 && one > W8.fast * 1.7)) W8.late += one; if (W8.sum < 1500) return;
+    const part = W8.late / W8.sum, busy = W8.busy / W8.sum, was = level; afresh(); if (part > .34 || busy > .18) { W8.good = 0; level = Math.min(3, level + (part > .6 || busy > .4 ? 2 : 1)); } else if (part < .08 && busy < .07) { if (level && ++W8.good > W8.wait) { level--; W8.good = 0; W8.wait = Math.max(12, W8.wait * 3); } } else W8.good = 0;
+    if (was !== level) { W8.fast = 99; if ((was > 1) !== (level > 1)) size(); }
+  }
   const falling = () => !calm && V.snow[0] + V.rain[0] + V.snow[1] + V.rain[1] > .02;
   function step(now) {
-    raf = 0; if (held() || !seen) { last = 0; return; }
+    raf = 0; if (held() || !seen) { last = beat = 0; return; }
     const gap = last ? now - last : 16, dt = Math.min(.05, gap / 1000); let moving = false;
     if (job) { if (job.at == null) job.at = now; if (job.run(now - job.at)) moving = true; else { const d = job.done; job = null; d(); moving = true; } }
-    for (const x of Object.values(V)) { const d = x[1] - x[0]; if (!d) continue; if (calm || x[2] >= 99 || Math.abs(d) < .0006) x[0] = x[1]; else { x[0] += d * (1 - Math.exp(-dt * x[2])); moving = true; } }
-    const alive = living && shown && !quiet(); if (!moving && last && gap < pace - 1) { raf = requestAnimationFrame(step); return; }          // only the clouds, the smoke, the weather move: 30 a second is plenty
-    last = now; t += Math.min(.2, gap / 1000); if (moving || !alive) draw(); else show();
-    // too much for this phone: fewer pixels, same picture. What moves by itself never makes the picture coarse: it then comes less often
-    if (moving) { if (gap > 45 && gap < 500) { if (++slow > 14 && dpr > .9) { dpr *= .78; slow = 0; size(); } } else slow = Math.max(0, slow - 1); }
-    else if (gap > pace * 1.7 && gap < 900) { late += Math.min(4, gap / pace); if (late > 20) { late = 0; if (dpr > 1.5) { dpr = Math.max(1.5, dpr * .8); size(); } else if (dpr > 1.1 && gap > 90) { dpr = 1.1; size(); } else pace = Math.min(weak ? 240 : 95, pace * 1.5); } } else late = Math.max(0, late - 1);
-    if (moving || alive || (!living && falling())) raf = requestAnimationFrame(step); else last = 0;
+    for (const x of Object.values(V)) { const d = x[1] - x[0]; if (!d) continue; if (calm || x[2] >= 99 || Math.abs(d) < .0006) { x[0] = x[1]; if (living) moving = true; } else { x[0] += d * (1 - Math.exp(-dt * x[2])); moving = true; } }
+    if (living && !F.eve && !moving) { last = beat = 0; raf = requestAnimationFrame(step); return; }      // the pictures are on their way, or the page is not at rest yet: it only keeps the beat, nothing is drawn
+    const alive = living && shown && F.eve && warmed !== null && !quiet(), one = beat ? now - beat : 0; beat = now; if (alive && !warmed) { const was = warmed; warmed = living.warm(); if (!moving && was === warmed) { last = 0; raf = requestAnimationFrame(step); return; } }
+    if (tap) { tap = false; tapAt = now; } if (alive && !moving && now - tapAt < 700) { afresh(); last = now; raf = requestAnimationFrame(step); return; }      // he tapped: for a moment nothing else may cost anything, his tap comes first
+    if (alive && warmed && !moving) pulse(one); else afresh();
+    if (alive && !moving && last && gap < PACE[level] - 1) { raf = requestAnimationFrame(step); return; }          // only the clouds, the smoke, the weather move: 20 pictures a second are plenty
+    last = now; t += Math.min(.2, gap / 1000); if (moving || !alive) draw(); else { W8.t0 = performance.now(); show(); wire.port2.postMessage(0); }
+    if (moving) { if (gap > 45 && gap < 500) { if (++slow > 14 && dpr > .9) { dpr *= .78; slow = 0; size(); } } else slow = Math.max(0, slow - 1); }      // the house itself moves and this phone is too slow for it: fewer pixels, same picture
+    if (moving || alive || (!living && falling())) raf = requestAnimationFrame(step); else last = beat = 0;
   }
   const go = () => { if (!raf && !dead) raf = requestAnimationFrame(step); };
   const rest = () => { Object.assign(F, { fly: 0, hit: 9, wide: 0, swr: -9, swi: 0, all: -9, bird: 0, set: 1e6, shake: 0, pose: null }); V.zoom[1] = 0; V.ready[0] = V.ready[1] = 1; };
@@ -277,9 +288,9 @@ export function mount(cv, box, o = {}) {
   cv.addEventListener('webglcontextrestored', () => { if (o.back) { const f = o.back; o.back = null; f(); } });
   try { const ob = new ResizeObserver(size); ob.observe(cv); ob.observe(box); } catch (_) { addEventListener('resize', size); }
   try { new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen) go(); }).observe(cv); } catch (_) { /* it simply keeps drawing */ }
-  document.addEventListener('visibilitychange', go);
+  document.addEventListener('visibilitychange', go); if (living) for (const k of ['pointerdown', 'click', 'keydown']) addEventListener(k, () => { tap = true; }, { capture: true, passive: true });
   const pour = (x, how) => { for (const k in x) if (V[k] && Number.isFinite(x[k])) { V[k][1] = x[k]; if (how) V[k][0] = x[k]; } if (x.kinds) { for (let i = 0; i < FULL; i++) I[i * 6 + 5] = x.kinds[i] ? 1 : 0; gl.bindBuffer(gl.ARRAY_BUFFER, B.inst); gl.bufferSubData(gl.ARRAY_BUFFER, 0, I); } if ('home' in x) F.home = !!x.home; if ('n' in x) { job = null; rest(); put(x.n); if (how) now_('felt', 'sx', 'sy', 'lit', 'town', 'zoom'); } };
-  return { size, draw, go, F, V,
+  return { size, draw, go, F, V, get level() { return level; }, get life() { return living && living.S; },
     /** set({rain: 1}) glides there; to({...}) is there at once */
     set(x) { pour(x); go(); },
     to(x) { pour(x, true); if (cw) draw(); go(); },

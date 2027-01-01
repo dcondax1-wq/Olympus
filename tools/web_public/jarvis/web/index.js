@@ -17,7 +17,7 @@ export function createWeb({ net, now = () => new Date(), embed, parts = {} }) {
   const safe = async (p) => { try { return await p; } catch (e) { return { error: (e && e.message) || 'broken' }; } };
   /** what is on the phone, at once: sure or null */
   async function local(q, fresh) {
-    const t = plain(q), f = fresh || changes(q), c = rules(q, now()); if (c) return c; const a = (packs.exact && await packs.exact(q)) || (await packs.ask(t, false, true)); const y = (q.match(/\b20\d\d\b/) || [])[0]; if (a && (a.x >= 0.84 || a.c) && (!f || y && a.text.includes(y))) return packed(a, t); const B = await book(), b = B ? await safe(B.ask(t)) : null; if (b && b.text) return b; return a && !f ? packed(a, t) : null;
+    const t = plain(q), f = fresh || changes(q), c = rules(q, now()); if (c) return c; const a = (packs.exact && await packs.exact(q)) || (await packs.ask(t, false, true)); const y = (q.match(/\b20\d\d\b/) || [])[0]; if (a && (a.x >= 0.84 || a.c) && (!f || y && a.text.includes(y))) return packed(a, t); const B = await book(), b = B ? await safe(B.ask(t)) : null; if (b && b.text) return b; if (a && !f) return packed(a, t); const t2 = B && packs.mend ? await packs.mend(t) : null, b2 = t2 ? await safe(B.ask(t2)) : null; return b2 && b2.text ? b2 : null;          // a typing slip: the capital of france with two p
   }
   /** what the phone holds even if it can have changed since: for when no source answers. It carries its date */
   async function dated(q) { const t = plain(q), B = await book(), b = B ? await safe(B.ask(t)) : null; if (b && b.text) return b; const p = await packs.ask(t); return p && p.x >= 1 ? packed(p, t) : null; }

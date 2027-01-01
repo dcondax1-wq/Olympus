@@ -85,7 +85,7 @@ export function createGames(o = {}) {
       if (/^(?:riddle|teaser|guess)$/.test(g.kind) && /^(?:another one|one more|next(?: one)?|a different one|new one|another riddle)$/.test(t)) { const a = g.q.a, k = g.kind, r = k === 'guess' ? things() : riddle(k); return r && { ...r, text: `${say('g.was', ['That one was', 'For the record, it was', 'The answer was', 'It would have been'])} ${/^[A-Z]/.test(a) ? a : a.charAt(0).toLowerCase() + a.slice(1)}${/[.]$/.test(a) ? '' : '.'}\n${r.text}` }; }
     }
     if (/^(?:trivia|capitals|rps)$/.test(g.kind) && /^(?:(?:so )?whats (?:the|my|our) score|score|how am i doing|whos (?:winning|ahead)|who(?: is)? winning)$/.test(t)) return out(g.kind === 'rps' ? `${g.you || 0} for you, ${g.me || 0} for me. First to three.` : g.n ? `${score()}. ${g.q ? g.q.q : ''}`.trim() : `Nothing on the board yet. ${g.q ? g.q.q : ''}`.trim());
-    if (OTHER.test(t) && !GIVE.test(t) && !HINT.test(t) && !(/^(?:trivia|capitals|riddle|teaser|guess)$/.test(g.kind) && g.q && right(raw, g.q)) && g.kind !== 'debate') { return null; }
+    if (OTHER.test(t) && !GIVE.test(t) && !HINT.test(t) && !(/^(?:trivia|capitals|riddle|teaser|guess)$/.test(g.kind) && g.q && right(raw, g.q)) && !(g.kind === 'debate' && /^(?:why|hows?|whats?|whos?|when|where|is|are|do|does|did|can|could|would|should)\b/.test(t) && !/\b(?:my|weather|forecast|news|president|what time|time is it|price of)\b/.test(t))) { return null; }
     switch (g.kind) {
       case 'trivia': case 'capitals': return words > 8 ? null : quiz(t, raw);
       case 'riddle': case 'teaser': return g.q && (words <= 8 || right(raw, g.q)) ? puzzle(t, raw) : null;
