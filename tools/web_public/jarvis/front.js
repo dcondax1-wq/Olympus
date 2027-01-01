@@ -6,7 +6,7 @@
 // The device keeps, whatever key is there: danger, a trade order (refused), a "yes" to something that waits, his exact commands, his own lists, dates, people and money, a plain sum, the clock. Everything else is the mind's.
 // soften(text) = the same sentence with harmless everyday words made plain, for the privacy rule only (brain.js staysHere holds back every statement with a word it does not know). Nothing softened is ever sent or shown.
 // Plain ES2020, no lookbehind (Safari 16). Tests: tests/test_p0101_brain_front.mjs, tests/test_p0101_brain_page.cjs
-import { dark, urgent } from './plain.js?v=5'; import { bots } from './safety1.js';
+import { dark, urgent, callsPerson, elsewhere, itsOver, stayOn, ended, hold, GLAD, LIFE } from './plain.js?v=6'; import { bots } from './safety1.js';
 const plain = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim(), POLITE = /^(?:\W*(?:hey|hi|yo|ok|okay|so|and|now|then|please|pls|jarvis|sir|alright|also|oh|well|um|uh|can you|could you|would you|will you|can u|go ahead and|just|quickly|real quick|i want you to|i need you to|i'd like you to)\b[, ]*)+/;
 export const bare = (t) => { const s = plain(t), c = s.replace(POLITE, ''); return c || s; };
 
@@ -158,13 +158,21 @@ export function createFront(o) {
     return { ...a, text: two(did, a.text), md: two(did, a.md || a.text), say: after ? `${a.say || a.text} ${said}` : `${said} ${a.say || a.text}`, links: R.flatMap((r) => r.links || []).concat(a.links || []), private: R.some((r) => r.private) || !!a.private, pending: asks ? asks.pending : a.pending, parts: P.length };
   }
   /* DANGER FIRST, whatever key is there: "i can't breathe" went to the AI and got words instead of the 911 button (GUARD, 2027-01-01). The ears keep the talk on it until he says it is over; they never make him wait: after two seconds the rule itself answers */
-  let hot = 0; const DIAL = /^(?:tel|sms):(?:911|988|112)\b/, rule = (D) => ({ text: D.say, say: D.say, links: D.sources.map((x) => ({ href: x.url, label: x.title })), intent: 'danger', src: 'human', from: D.from, private: true });
+  let hot = 0, life = false, called = 0; const open = () => !!hot && Date.now() - hot < (life ? 600000 : 180000), SAFE = 'I am safe', DIAL = /^(?:tel|sms):(?:911|988|112)\b/, rule = (D) => ({ text: D.say, say: D.say, links: D.sources.map((x) => ({ href: x.url, label: x.title })), intent: 'danger', src: 'human', from: D.from, private: true });
   async function alarm(t, op) {
-    const D = dark(t) || urgent(t); if (!D && !(hot && Date.now() - hot < 600000)) return null; if (D) hot = Date.now();
-    const ears = Promise.resolve().then(() => o.old(t, { ...(op || {}), noai: true })).catch(() => null), r = await (D ? Promise.race([ears, new Promise((ok) => setTimeout(ok, 2000, null))]) : ears), still = !!(r && (r.links || []).some((l) => DIAL.test((l && l.href) || '')));
-    if (D) return still ? r : rule(D); hot = still ? Date.now() : 0; return r && r.text && !dead(r) ? r : null;
+    const d0 = dark(t); let D = d0 || urgent(t); if (!D && !open()) { hot = 0; return null; } if (D) { life = !!d0; called = 0; }
+    const ears = () => Promise.resolve().then(() => o.old(t, { ...(op || {}), noai: true })).catch(() => null);
+    if (!D && itsOver(t)) { hot = 0; const r = await ears(); ended(); return r && r.intent === 'w_over' ? r : { text: GLAD(life), say: GLAD(life), links: [], intent: 'w_over', src: 'human', private: true }; }
+    if (!D && elsewhere(t, life, Date.now() - called < 120000)) { if (callsPerson(t)) called = Date.now(); return null; }          // his usual way, with the button beside the answer
+    D = D || { say: stayOn(t, life), sources: life ? LIFE : [{ title: 'Call 911', url: 'tel:911' }], from: 'The rule on this phone' }; hot = Date.now(); hold(life);
+    const r = await Promise.race([ears(), new Promise((ok) => setTimeout(ok, 2000, null))]); return r && (r.links || []).some((l) => DIAL.test((l && l.href) || '')) ? r : rule(D);
   }
+  /* a false alarm never traps him: the emergency carries "I am safe", and what is plainly something else is answered with one line in front. A call to somebody goes through as it is (the lead, 2027-01-01) */
   async function ask(t, op) {
+    const r = await ask0(t, op); if (!open() || !r || !r.text) return r; if ((r.links || []).some((l) => DIAL.test((l && l.href) || ''))) return { ...r, follow: [SAFE] }; if (r.pending || callsPerson(t)) return r;
+    const line = life ? '988 is still there, day and night.' : 'If it is still happening: 911.'; return { ...r, text: `${line}\n\n${r.text}`, ...(r.md ? { md: `${line}\n\n${r.md}` } : {}), say: `${line} ${r.say || r.text}`, links: (r.links || []).concat(life ? { href: 'tel:988', label: 'Call 988' } : { href: 'tel:911', label: 'Call 911' }), follow: [SAFE, ...(r.follow || [])].slice(0, 3) };
+  }
+  async function ask0(t, op) {
     const A = await alarm(t, op); if (A) return (last = A);
     const on = smart(), H = hands(), no = !!(o.refuses && o.refuses(t)); let where = 'device';
     if (BETWEEN.test(t)) { const r = await o.old(t, { ...(op || {}), noai: true }).catch(() => null); if (r && r.text && !dead(r) && r.intent !== 'kept_private') return (last = { ...r, private: true }); const l = await near(t.replace(BETWEEN, '').trim() || t, op); return (last = l ? { ...l, private: true } : { text: 'That stays between us: I sent it to nobody. A brain on this device could answer it. Say "turn on the brain on this device".', say: 'That stays between us. I sent it to nobody.', intent: 'kept_here', src: 'front', links: [], private: true }); }

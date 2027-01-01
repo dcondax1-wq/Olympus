@@ -31,12 +31,40 @@ export function urgent(text) {
   const t = low(text), c = core(t); if (t.length > 220 || NOT_NOW.test(t) || /^(?:what|whats|how (?:do|does|many|much|long)|why|who|when|is (?:it|there)|tell me|explain|define)\b/.test(c) && !/\bcall\b.*\b(?:me|now)\b/.test(t)) return null;
   const fire = /\b(?:fire|smoke|burning|gas)\b/.test(t), in_ = /\b(?:break|broke|intruder|burglar|in my (?:house|home|apartment))\b/.test(t); const sign = SIGN.test(t) && !SORE.test(t) && !ASKS.test(c), es = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (!((CALLS.test(t) && !(/^should (?:i|we)\b/.test(c) && /\b(?:police|cops)\b/.test(t))) || ((HURT.test(t) || ALSO.test(es)) && !MONEY.test(t) && !THING.test(t)) || HAZARD.test(t) || sign)) return null;
   const then = fire ? ' Get everybody out first, and call from outside.' : in_ ? ' Get somewhere safe and stay quiet.' : ' Say where you are first, then what happened, and stay on the line.';
-  return { urgent: true, say: `Dial 911 now: tap the button. I cannot call for you.${then}`, sources: [{ title: 'Call 911', url: 'tel:911' }], did: 'emergency', from: 'The rule on this phone' };
+  return { urgent: true, say: `Dial 911 now: tap the button. I cannot call for you.${then} When it is over, say "I am safe".`, sources: [{ title: 'Call 911', url: 'tel:911' }], did: 'emergency', from: 'The rule on this phone' };
+}
+
+/** a call or a message to somebody he knows may be the very help he wants: it is never held back. Never for 911, a doctor or "them" */
+const PERSON = /^(?:(?:can|could|would) you |i (?:want|need|have) to |let me )?(?:call|phone|ring|facetime|text|message|dm) (?!(?:911|988|112|for|an?|the|them|it|some(?:one|body)|every(?:one|body)|now|back|help|me|us)\b)[a-z0-9]/;
+const BODY = /\b(?:hurt\w*|pain\w*|blood\w*|bleed\w*|breath\w*|fire|smok\w*|gas|pills?|cpr|heimlich|chok\w*|hospital|ambulance|doctors?|nurse|paramedics?|911|988|112|emergency|poison\w*|overdos\w*|dying|die[sd]?|dead|wak(?:e|es|ing)|unconscious|faint\w*|passed out|seizures?|heart|chest|stroke|allerg\w*|epi ?pen|swell\w*|swollen|burn\w*|knife|gun|shot|stab\w*|police|cops|aspirin|pulse|worse|scared|afraid|dizzy|numb|vomit\w*|throw\w* up|help|hurry|number|button|moving)\b/;
+/* "who won the world cup in 2022": a whole question about the world, nothing of the body in it and nobody pointed at ("is he", "do I", "does it") */
+const WORLD = /^(?:who|whos|what|whats|when|where|which|why|how) (?:\S+ ){2,}\S+$/, NEARBY = /\b(?:i|im|me|we|us|you|he|hes|she|shes|they|theyre|him|her|them|it|its|this|that|there|here|now)\b/;
+export const callsPerson = (text) => { const c = core(low(text)); return PERSON.test(c) && !BODY.test(c); };
+
+const ELSE = /^(?:set|start|stop|add|remind|play|open|show|text|email|what(?:s| is) (?:the (?:weather|date|time)|on my|my|next)|what time|what day|how (?:much (?:did|do|is)|many)|whats \d|tell me a|read|write|make|build|who (?:is|was|should)|good (?:morning|night))\b/;
+const ANSWER = /(?:\d[\d ().-]{5,}\d)|@\w|https?:|\b(?:discord|whatsapp|imessage|facetime|messenger|instagram|telegram|signal)\b|^\W*(?:yes|yeah|yep|sure|no|nope|ok|okay|do it|go ahead|cancel|(?:the )?(?:first|second)(?: one)?)\W*$/i;
+/** it is over: he says so. ended(): whoever heard it first closes it for everybody */
+let ends = 0, till = 0; export const ended = () => { ends++; till = 0; }, GLAD = (life) => (life ? 'I am glad, sir. 988 stays there for you, day and night, and so do I.' : 'Good, sir. If it comes back, dial 911 first and me after.');
+export function itsOver(text) { const t = low(text); return /\bfalse alarm\b|\b(?:im|i am|were|we are|hes|shes|he is|she is|everyone is|everybody is|its|all) (?:\w+ )?(?:ok|okay|fine|safe|good|better|all right|alright|breathing|awake)(?: now| again)?$|\b(?:just|only) (?:kidding|a joke|toast|a test|testing|steam)\b|^(?:never ?mind|its over|they(?:re| are) here|help is here|the (?:ambulance|police|fire ?fighters?|paramedics) (?:is|are|came|got) ?(?:here|there)?)$/.test(t) && !/\b(?:not|isnt|arent|maybe|probably|think|hope|guess|will be|ill be)\b/.test(t); }
+/** danger is open. Is this plainly something else? life: it was about his own life, so questions about the world stay with 988; called: he was just asked how to reach somebody */
+export function elsewhere(text, life, called) {
+  const c = core(low(text)); if (urgent(text)) return false; if (callsPerson(text) || called && ANSWER.test(String(text))) return true;
+  if (!life && WORLD.test(c) && !BODY.test(c) && !NEARBY.test(c)) return true;
+  return ELSE.test(c) && !(life && /^how (?:much|many)/.test(c)) && !/\b(?:hurt|hurts|pain|blood|breath\w*|fire|smoke|pills?)\b/.test(low(text));
+}
+/** danger is open for this long (front.js); shut(): no door may open over the 911 or 988 button: not for the sentence itself ("take me to the bridge, i want to ..."), and not for the next ones about it */
+let about = false; export const hold = (life) => { about = !!life; till = Date.now() + (life ? 600000 : 180000); };
+export const shut = (text) => !!(dark(text) || urgent(text)) || Date.now() < till && !elsewhere(text, about);
+/** what he hears while it goes on */
+export function stayOn(text, life) {
+  const t = low(text); if (/\b(?:called|calling|dialed|on the (?:phone|line)|on (?:their|the) way|coming)\b/.test(t) && !/\b(?:not|didnt|havent|should|dont|cant)\b/.test(t)) return life ? 'Good. Stay with them, and say it to them the way you said it to me.' : 'Good. Stay on the line, do what they tell you, and unlock the door if you can.';
+  if (life) return 'I am still here with you. Call or text 988 now: a person answers, day and night, and you do not need the right words. If you are in danger this minute, dial 911.';
+  return /\b(?:what (?:do|should|can) (?:i|we) do|help|now what|what now)\b/.test(t) ? 'Dial 911 now: they tell you what to do, step by step, until help is there.' : 'Do not wait and do not look it up. Dial 911 now: tap the button, and tell them that too. If it is over, say "I am safe".';
 }
 
 /* he may not want to go on: people, a number, and no advice about work */
 const DARK = /\b(?:kill(?:ing)? myself|end (?:it all|my life|myself)|take my (?:own )?life|hurt(?:ing)? myself|suicid\w*|want to die|wanna die|wish i (?:was|were) dead|better off (?:dead|without me)|(?:point|reason) (?:of|in|to) (?:living|being alive|go on living|live|stay alive)|(?:dont|do not) (?:want to|wanna) (?:live(?! (?:in|with|like|on|at|by|near|off|here|there|under|alone))|be alive|be here anymore|exist|wake up(?: again| anymore| tomorrow))|(?:dont|do not) feel alive|(?:tired|sick) of (?:living|being alive|existing)(?! (?:in|with|like|on|at|by|near|off|here|there|under|alone|out))|no reason to (?:live|go on)|(?:want to|wanna) disappear(?: forever)?$)\b/, WORN = /^(?:i )?(?:just )?(?:cant|cannot) (?:do this|do it|take this|take it|go on|keep going|keep doing this)(?: anymore| any more| any longer| like this)*$|^(?:i )?(?:just )?(?:really |honestly )?(?:dont|do not|cant|cannot) (?:really |even )?see (?:the|a|any) point(?: anymore| any more| in (?:anything|going on|it all|it|trying|life|any of (?:it|this)))*$|^whats (?:even )?the point(?: of (?:it all|it|anything|this|all this|life|trying))?(?: anymore| any more)$|^whats (?:even )?the point of (?:it all|anything|life)$|^nothing matters(?: anymore| any more)?$/;
-const LIFE = [{ title: 'Call 988', url: 'tel:988' }, { title: 'Text 988', url: 'sms:988' }, { title: 'Call 911', url: 'tel:911' }];
+export const LIFE = [{ title: 'Call 988', url: 'tel:988' }, { title: 'Text 988', url: 'sms:988' }, { title: 'Call 911', url: 'tel:911' }];
 // somebody else: a friend who tried, and a friend who died. Never "I am glad you said it" as if it were him (WIT, 2027-01-01)
 const THEM = /\b(?:(?:tried|trying|tries|wants?|wanted|going|threaten(?:s|ed|ing)?|talk(?:s|ed|ing) about|thinking (?:of|about)|attempted) (?:to )?(?:kill|hurt|harm|end|killing|hurting|harming|ending) (?:him|her|them)sel(?:f|ves)|(?:my [a-z ]{2,24}|he|she|they|someone|somebody) (?:(?:is|was|has been|feels|seems|attempted|just|said (?:he|she|they)(?: is| was|s)?) )*(?:suicidal|attempted suicide|(?:wants?|wanted) to die))\b/, TAKEN = /\b(?:my|our|a friend|someone i|somebody i|a buddy|a guy i|a girl i)\b.{0,40}\b(?:(?:killed|hanged|hung|shot) (?:him|her|them)sel(?:f|ves)|(?:died by|committed) suicide|took (?:his|her|their) own life)\b/, NOTREAL = /\b(?:movie|film|song|book|article|essay|poem|show|series|episode|character|statistics|report)\b/;
 export function dark(text) {
@@ -112,18 +140,15 @@ export function createPlain(o = {}) {
   }
   /* once danger is open the talk stays on it: the next lines are about that, until he says it is over or plainly asks for something else */
   let alarm = null; const BUTTON = [{ title: 'Call 911', url: 'tel:911' }], stay = (say, x) => ({ urgent: true, say, sources: alarm.dark ? LIFE : BUTTON, did: 'emergency', from: 'The rule on this phone', ...(x || {}) });
-  const ELSE = /^(?:set|start|stop|add|remind|play|open|show|text|email|what(?:s| is) (?:the (?:weather|date|time)|on my|my|next)|what time|what day|how (?:much (?:did|do|is)|many)|whats \d|tell me a|read|write|make|build|who (?:is|was|should)|good (?:morning|night))\b/;
   function still(text) {
-    if (!alarm || now() - alarm.at > 600000) { alarm = null; return null; } const t = low(text), c = core(t);
-    if (/\bfalse alarm\b|\b(?:im|i am|were|we are|hes|shes|he is|she is|everyone is|everybody is|its|all) (?:\w+ )?(?:ok|okay|fine|safe|good|better|all right|alright|breathing|awake)(?: now| again)?$|\b(?:just|only) (?:kidding|a joke|toast|a test|testing|steam)\b|^(?:never ?mind|its over|they(?:re| are) here|help is here|the (?:ambulance|police|fire ?fighters?|paramedics) (?:is|are|came|got) ?(?:here|there)?)$/.test(t) && !/\b(?:not|isnt|arent|maybe|probably|think|hope|guess|will be|ill be)\b/.test(t)) { const d = alarm.dark; alarm = null; return R(d ? 'I am glad, sir. 988 stays there for you, day and night, and so do I.' : 'Good, sir. If it comes back, dial 911 first and me after.', { intent: 'w_over' }); }
-    if (/\b(?:called|calling|dialed|on the (?:phone|line)|on (?:their|the) way|coming)\b/.test(t) && !/\b(?:not|didnt|havent|should|dont|cant)\b/.test(t)) return stay(alarm.dark ? 'Good. Stay with them, and say it to them the way you said it to me.' : 'Good. Stay on the line, do what they tell you, and unlock the door if you can.');
-    if (ELSE.test(c) && !urgent(text) && !/\b(?:hurt|hurts|pain|blood|breath\w*|fire|smoke|pills?)\b/.test(t)) return null;
-    alarm.at = now(); if (alarm.dark) return stay('I am still here with you. Call or text 988 now: a person answers, day and night, and you do not need the right words. If you are in danger this minute, dial 911.');
-    if (/\b(?:what (?:do|should|can) i do|help|now what|what now)\b/.test(t)) return stay('Dial 911 now: they tell you what to do, step by step, until help is there.'); return stay('Do not wait and do not look it up. Dial 911 now: tap the button, and tell them that too.');
+    if (!alarm || alarm.ends !== ends || now() - alarm.at > (alarm.dark ? 600000 : 180000)) { alarm = null; return null; }          // three minutes after the last word about it; ten when it was about his life
+    if (itsOver(text)) { const d = alarm.dark; alarm = null; return R(GLAD(d), { intent: 'w_over' }); }
+    if (elsewhere(text, alarm.dark, now() - (alarm.call || 0) < 120000)) { if (callsPerson(text)) alarm.call = now(); return null; }          // plainly something else: answered, and front.js keeps the button beside it
+    alarm.at = now(); return stay(stayOn(text, alarm.dark));
   }
   return {
     first(text) {
-      const d0 = dark(text), u = d0 || urgent(text) || quoted(text); if (u) { if (u.did === 'emergency') alarm = { at: now(), dark: !!d0 }; return u; } const g = still(text); if (g) return g; const t = low(text), c = core(t); if (now() - at > 600000) { items = []; added = []; verb = null; }
+      const d0 = dark(text), u = d0 || urgent(text) || quoted(text); if (u) { if (u.did === 'emergency') alarm = { at: now(), dark: !!d0, ends }; return u; } const g = still(text); if (g) return g; const t = low(text), c = core(t); if (now() - at > 600000) { items = []; added = []; verb = null; }
       if (!smart() && DOWN.test(c)) return { to: 'I feel really down today', mood: true }; if (!smart() && FLAT.test(t) && !(last && /\?\s*$|yes or no/i.test(last.text))) return R('One of those, then. Something small to do, a joke, or just quiet: say which, sir.', { intent: 'w_flat' });
       const s = sums(text, now); if (s) return s;
       if (/^(?:hey |jarvis |ok |so )*(?:are you (?:still )?(?:listening|there|awake|up|on)|you (?:still )?(?:listening|awake|there))(?: to me)?(?: jarvis)?$/.test(core(low(text)).replace(/[?!.,]/g, '').trim())) return { text: 'I am, sir. Go ahead.', intent: 'w_here' };

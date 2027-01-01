@@ -3,7 +3,7 @@
 //     hear   his sentence -> { text, say, apps, follow, private } | null        takes   would it be mine? (fast, no side effect)        press(text)   the same as hear, inside his tap
 //   Kept on this phone only ('jarvis.phone.v1'): which app he likes for music, maps, rides, food and video; which apps opened; the addresses of home and work; the shortcuts he made.
 // Never: a message sent, a post pressed, a ride ordered, money moved, a trade. An address only fills words in; the last tap is his.
-import { createReader, plain } from './parse.js'; import { APPS } from './list.js'; import { door as doorOf, askPlace, SAFE } from './links.js'; import { createLauncher } from './launch.js'; import { near as nearest, THEIRS } from './near.js'; import { createHouse, parse as houseSaid } from '../anywhere-house.js?v=2';
+import { createReader, plain } from './parse.js'; import { APPS } from './list.js'; import { door as doorOf, askPlace, SAFE } from './links.js'; import { createLauncher } from './launch.js'; import { near as nearest, THEIRS } from './near.js'; import { createHouse, parse as houseSaid } from '../anywhere-house.js?v=2'; import { shut } from '../plain.js?v=6';
 export const KEY = 'jarvis.phone.v1', KINDS = { music: ['music', 'songs'], maps: ['maps', 'directions', 'navigation'], ride: ['rides', 'a ride'], food: ['food', 'food orders', 'delivery'], video: ['videos', 'video'] };
 const FIRST = { music: ['spotify', 'applemusic'], maps: ['applemaps', 'googlemaps', 'waze'], ride: ['uber', 'lyft'], food: ['doordash', 'ubereats', 'grubhub'], video: ['youtube', 'netflix'] }, TEN = 600000;
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s), one = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n || 200);
@@ -100,10 +100,10 @@ export function createPhone(o = {}) {
   }
   return {
     /** the page already did it inside his tap (press): the same sentence a moment later is that answer, not a second app */
-    hear(text, op) { if (fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000) { const r = fresh.r; fresh = null; if (r.door) go.show(r.door, r.more || []); return r; } return answer(text, op); },
-    press(text) { const r = answer(text, { tap: true }); if (r) fresh = { t: one(text, 400), at: clock(), r }; return r; },
+    hear(text, op) { if (shut(text)) { fresh = null; return null; } if (fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000) { const r = fresh.r; fresh = null; if (r.door) go.show(r.door, r.more || []); return r; } return answer(text, op); },
+    press(text) { if (shut(text)) return null; const r = answer(text, { tap: true }); if (r) fresh = { t: one(text, 400), at: clock(), r }; return r; },
     pressed: (text) => !!fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000,
-    takes(text) { const raw = one(text, 400); if (!raw || /ninja ?trader/i.test(raw)) return false; if (desk) return !!table(raw, { dry: true }); if (R.read(raw, ctx())) return true; { const L1 = last, K1 = asked, x = recipes(raw); let y = null; if (!x || !THEIRS.test(x.id)) y = x || home(raw, { dry: true }); last = L1; asked = K1; if (y) return true; } const L = last, K = asked, was = store.getItem(KEY); const r = small(plain(raw), raw, { dry: true }); last = L; asked = K; try { if (store.getItem(KEY) !== was) store.setItem(KEY, was || '{}'); } catch (e) { /* nothing was kept */ } return !!r || !!other(plain(raw)); },
+    takes(text) { const raw = one(text, 400); if (!raw || /ninja ?trader/i.test(raw) || shut(raw)) return false; if (desk) return !!table(raw, { dry: true }); if (R.read(raw, ctx())) return true; { const L1 = last, K1 = asked, x = recipes(raw); let y = null; if (!x || !THEIRS.test(x.id)) y = x || home(raw, { dry: true }); last = L1; asked = K1; if (y) return true; } const L = last, K = asked, was = store.getItem(KEY); const r = small(plain(raw), raw, { dry: true }); last = L; asked = K; try { if (store.getItem(KEY) !== was) store.setItem(KEY, was || '{}'); } catch (e) { /* nothing was kept */ } return !!r || !!other(plain(raw)); },
     note(text, r) { if (r && r.src !== 'phone' && r.team !== 'phone') { if (last) last.at = Math.min(last.at, clock() - TEN + 60000); asked = asked && clock() - asked.at < 60000 ? asked : null; } },
     /** for the list every mind uses (../hands.js): his own words are checked there */
     tools: (ready) => {

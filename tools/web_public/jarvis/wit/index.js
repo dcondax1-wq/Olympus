@@ -14,7 +14,7 @@ import { createGames, DARE, TRUTH } from './games.js?v=1';
 import { fix, extra, react } from './tell.js?v=1';
 import { reply, GLAD, GRAVE, HEAVY } from './reply.js?v=1';
 import { style as character } from './character.js?v=1';
-import { dark, urgent } from '../plain.js?v=5';
+import { dark, urgent } from '../plain.js?v=6';
 
 const LEAD = /^(?:(?:hey|yo|ok|okay|so|well|um+|uh+|jarvis|please|pls|and|but|alright|right|now|actually|sir|then|man|bro|dude|lol|haha|damn|ugh|like|honestly|hi|hello|oh|ah|just|not much|nm|nah|no(?! (?:idea|clue|way|thanks|thank|worries|problem|more|one|doubt|chance|need|cap))|yeah|wait|can you|could you|would you|will you|can u|i said|go ahead and) )+(?=\S)/, TAIL = /(?: (?:please|pls|jarvis|sir|man|bro|dude|bruh|then|for me|though|tho|too|lol|lmao|haha|rn|right now|real quick|or something|or whatever|homie|boss|chief|fam|dawg|my guy|my man|big man|legend))+$/;
 /** his words, bare (CONTRACT.md) */
