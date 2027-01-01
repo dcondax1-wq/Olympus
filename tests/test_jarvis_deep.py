@@ -95,10 +95,21 @@ def node_brain():
           all(k in o["rules"] for k in ("Never invent numbers", "cannot place trades", "not real money")), o["rules"][:200])
 
 
+# since 2027-01-01 face/build.py makes the page (its own screen tests: test_p0101_appface_*). The one-bundle page before it is then tested on a small template
+NEWFACE = os.path.isfile(os.path.join(DEEP, "face", "build.py"))
+OLDPAGE = "<title>JARVIS Deep</title>\n<style>p{margin:0}</style>\n<p>page</p>\n<script>window.JARVIS_DEEP_CFG = /*CFG*/{}/*END CFG*/;</script>\n<!--BUNDLE-->\n"
+
+
+def old_page():
+    return OLDPAGE if NEWFACE else open(os.path.join(DEEP, "page.html"), encoding="utf-8").read()
+
+
 def builder():
     from tools import jarvis_deep as J, site_privacy as sp
-    tpl = open(os.path.join(DEEP, "page.html"), encoding="utf-8").read()
-    html = J.page("const a = '</script>'; export {};", {"trigger": "t<x>", "built": 1})
+    tpl, tdir = old_page(), tempfile.mkdtemp(prefix="jdeep-tpl-")
+    with patched(J, SRC=put(tdir, {"page.html": tpl})):
+        html = J.page("const a = '</script>'; export {};", {"trigger": "t<x>", "built": 1})
+    shutil.rmtree(tdir, ignore_errors=True)
     check("b. the template has its two markers; the config goes in as JSON with no raw '<'; the bundle never closes the script early",
           "/*CFG*/" in tpl and "<!--BUNDLE-->" in tpl and '"trigger":"t\\u003cx>"' in html and "'<\\/script>'" in html
           and html.count("</script>") == html.count("<script"), html[-200:])
@@ -202,7 +213,7 @@ def guard_planted(tmp):
         check("g. guard: a finding names file and kind, never the value", not any(v in said for v in (mail, name.lower(), "quilltester77", own, "123456789", "a1b2a1b2")), said[:300])
 
         # main(): the same through the whole builder, with a small pretend data set
-        src = put(os.path.join(tmp, "src"), {"page.html": open(os.path.join(DEEP, "page.html"), encoding="utf-8").read()})
+        src = put(os.path.join(tmp, "src"), {"page.html": old_page()})
         small = lambda x: ({"t": 1, "site": J.SITE, "dashboards": [], "files": {"nq/a.json": {"src": "data/nq__a.json"}}}, {"nq/a.json": {"x": x}}, [{"d": "nq/a.json", "h": ".", "x": "row"}])   # noqa: E731
         base = dict(SRC=src, snapshot=lambda *a: {"t": 1766000000, "raw": {"home": {}}}, knowledge=lambda: ([{"d": "a.md", "h": "A", "x": "text"}], []),
                     bundle=lambda t: ("export const OLD = 1;", ["CONNECT"], []))
@@ -279,7 +290,8 @@ def samples_and_modules(tmp):
     today = J._copy_tree(os.path.join(tmp, "tree2"), "deep/mods.js", "")
     with patched(J, SRC=put(os.path.join(tmp, "src4"), {f: open(os.path.join(DEEP, f), encoding="utf-8").read() for f in os.listdir(DEEP) if f.endswith(".js")})):
         J._copy_tree(os.path.join(tmp, "tree2"), J.ENTRY, None, today)
-    check("g. module copy: today's modules are all there", {"deep/" + f for f in ("deep.js", "brain.js", "desk.js", "extras.js", "apps.js")} <= today, sorted(today))
+    if not NEWFACE:                                           # the new deep.js reads them through the face's own parts
+        check("g. module copy: today's modules are all there", {"deep/" + f for f in ("deep.js", "brain.js", "desk.js", "extras.js", "apps.js")} <= today, sorted(today))
 
 
 def fetching():
@@ -311,7 +323,19 @@ def fetching():
     check("g. data/index.json says only page, file and age", set(a[0]) == {"t", "site", "dashboards", "files"} and keys <= {"src", "t", "asof", "cut"}, sorted(keys))
 
 
+def new_page_static():
+    """what must hold whoever makes the page: every script of ours that goes into it"""
+    js = {os.path.relpath(os.path.join(b, f), DEEP): open(os.path.join(b, f), encoding="utf-8").read() for b, d, F in os.walk(DEEP) for f in F if f.endswith(".js") and "vendor" not in b}
+    calls = lambda rx: sorted({f for f, t in js.items() if re.search(rx, t)})   # noqa: E731
+    check("c. no script of the page can message a chat or send a mail: one task starter is the only door out", not calls(r"['\"](send_message|send_email|send_mail|reply_all|create_trigger|update_trigger)['\"]")
+          and calls(r"'fire_trigger'"), calls(r"['\"](send_message|send_email|send_mail|reply_all|create_trigger|update_trigger)['\"]"))
+    check("c. no script of the page has an action that trades, arms or sizes", not calls(r"(?i)\b(place_?order|arm_?bot|set_?size)\b"), calls(r"(?i)\b(place_?order|arm_?bot|set_?size)\b"))
+    print("  (the page before face/build.py: its own screen checks are skipped; the new screen has test_p0101_appface_* and test_p0101_apphands_page)")
+
+
 def page_static():
+    if NEWFACE:
+        return new_page_static()
     tpl = open(os.path.join(DEEP, "page.html"), encoding="utf-8").read()
     js = open(os.path.join(DEEP, "deep.js"), encoding="utf-8").read()
     br = open(os.path.join(DEEP, "brain.js"), encoding="utf-8").read()
@@ -365,9 +389,10 @@ def build_offline():
     open(os.path.join(src, "deep.js"), "a", encoding="utf-8").write("\nimport './mind/index.js';\n")
     os.makedirs(os.path.join(tmp, "b"))
     try:
-        with patched(J, SRC=src):
-            js, _have, mods = J.bundle(os.path.join(tmp, "b"))
-        check("e. --build: today's bundle takes mind/** in when deep.js imports it", "mind-is-in" in js and "deep/mind/index.js" in mods, mods)
+        if not NEWFACE:
+            with patched(J, SRC=src):
+                js, _have, mods = J.bundle(os.path.join(tmp, "b"))
+            check("e. --build: today's bundle takes mind/** in when deep.js imports it", "mind-is-in" in js and "deep/mind/index.js" in mods, mods)
     except Exception as e:  # noqa: BLE001
         check("e. --build: today's bundle takes mind/** in when deep.js imports it", False, e)
     shutil.rmtree(tmp, ignore_errors=True)
@@ -375,12 +400,13 @@ def build_offline():
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "jarvis_deep.py"), out, "--offline"], capture_output=True, text=True, timeout=600, cwd=ROOT)
     pg = os.path.join(out, "page")
     ok = r.returncode == 0 and all(os.path.isfile(os.path.join(pg, f)) for f in ("index.html", "snapshot.json", "know.json", "data/index.json", "data/find.json"))
+    said = r.stdout
     check("e. --build: an offline build writes the page, the snapshot, the docs and the dashboards' data", ok, (r.stdout + r.stderr)[-400:])
     if not ok:
         return
     h = open(os.path.join(pg, "index.html"), encoding="utf-8").read()
-    check("e. --build: the page carries the bundle and the config, no ?v= imports left",
-          '<script type="module">' in h and "window.JARVIS_DEEP_CFG = {" in h and not re.search(r"from\"\.[^\"]*\?v=", h))
+    check("e. --build: the page carries its code and the config, no ?v= imports left",
+          (J.TRIGGER in h and "<script" in h if NEWFACE else '<script type="module">' in h and "window.JARVIS_DEEP_CFG = {" in h) and not re.search(r"from\"\.[^\"]*\?v=", h))
     ix = json.load(open(os.path.join(pg, "data", "index.json"), encoding="utf-8"))
     pub = json.load(open(os.path.join(out, "publish.json"), encoding="utf-8"))
     miss = [f["src"] for f in ix["files"].values() if not os.path.isfile(os.path.join(pg, f["src"]))]
@@ -390,6 +416,9 @@ def build_offline():
           and len({f["as"] for f in pub["files"]}) == len(pub["files"]) == sum(len(F) for _b, _d, F in os.walk(pg)) and all(os.path.isfile(f["path"]) for f in pub["files"]), len(pub["files"]))
     text = "".join(open(os.path.join(b, f), encoding="utf-8").read() for b, _d, F in os.walk(pg) for f in F if f.endswith(".json"))
     check("e. --build: no hidden bot and no email address in the data", not re.search(r"blitz", text, re.I) and not re.search(r"[\w.]+@(gmail|icloud|yahoo|outlook|hotmail)\.com", text, re.I))
+    if NEWFACE:
+        check("e. --build: the mind is in the page, not the small stand-in", "modules" in said and "mind" in said, said[-400:])
+        return
     r = subprocess.run(["node", os.path.join("tests", "test_jarvis_deep_page.cjs"), pg], capture_output=True, text=True, timeout=240, cwd=ROOT)
     if "Cannot find module 'playwright'" in r.stderr:
         print("  (screen test skipped: node has no playwright here)")
