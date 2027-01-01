@@ -66,7 +66,7 @@ const firstWords = (t, n = 420) => { const s = String(t || ''); if (s.length <= 
 
 export function mount(room, OS) {
   const J = window.JARVIS_SMART; if (!J) { return new Promise((ok) => addEventListener('jarvis:smart', () => ok(mount(room, OS)), { once: true })); } if (J.plus) return J.plus;
-  const here = OS.phone ? 'phone' : 'computer', page = J.ask.bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
+  const here = OS.phone ? 'phone' : 'computer', page = (J.page || J.ask).bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
   let noAi = 0; const aiOn = () => !noAi && !!((J.status() || {}).smart || {}).active;          // noAi: the mind could not take this sentence, so the ears do it as if there were no key
   let by = 'core', held = null, extra = null, stopNow = null, ear = null, soon = 0;
   /** his Planner and the engine keep ONE list: joined when JARVIS starts and after every answer of the engine (today.js: sync) */

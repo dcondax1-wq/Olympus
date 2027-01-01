@@ -32,17 +32,31 @@ const SKY = /^(?:what(?:'?s| is) the |how(?:'?s| is) the |the )?(?:weather|forec
 const SHORT_YES = /^(?:yes|yep|yeah|yup|sure|ok|okay|no|nope|nah|do it|go ahead|go|confirm|cancel|stop|never ?mind|the (?:first|second|third|last|other) one|\d{1,2}|send it|always send (?:it|them))(?:[,. ]+(?:please|sir|jarvis|then|do it|it|that|go ahead))*\W*$/i;
 const LEANS = /^(?:and\b|what about|how about|same|again|make it|change it|cancel|no,? |not |the (?:first|second|third|last|other)|it\b|that one|them|when is (?:it|that)|where is (?:it|that)|who is (?:it|that)|until|at \d|tomorrow|today|tonight|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|next week|\d)/i;
 
-/** who may read his words: loose.js keeps that choice. Never the mind's: with a key, 'keep my words here' went to the AI and was not obeyed */
-const CHOICE = /^(?:keep (?:all )?my (?:own |private )?words (?:here|private|on (?:this|my) phone)|(?:stop|don'?t|never) send(?:ing)? my (?:own |private )?words(?: to the ai)?|(?:always )?(?:let|allow) (?:the |your )?(?:ai|ai brain|smart brain) (?:to )?(?:read|see|have|use) (?:everything|all|what|my)\b.{0,24}|don'?t ask(?: me)? (?:again|every time))(?:[, ]+(?:please|sir|jarvis))*\W*$/i;
-
+/** who may read what, and the brain on this device: his settings, heard by the ears (loose.js, mem/, extra/local.js) */
+const SETTING = /^(?:keep (?:all )?(?:my|what you|everything|it|that|this)\b.*\b(?:here|private)|(?:always )?(?:let|allow) (?:the |your |my )?(?:ai|brain|smart brain|ai brain)\b|always send\b|(?:stop|dont|don't|do not|never) send(?:ing)?\b.*|use what you know\b|what (?:may|can|does) (?:the |your |my )?(?:ai|brain|ai brain) (?:read|see|know|hear)\b|(?:ask|use|turn (?:on|off)|switch (?:on|off)|remove|delete|download|install|is|stop) (?:the |your )?(?:offline|local|on-?device|built-?in) (?:brain|ai|model)\b|(?:ask|use|turn (?:on|off)|switch (?:on|off)|remove|delete|download|install|is) (?:the |your )?(?:brain|ai|model) (?:on|from|for) (?:this|the|my) )/i;
+/** "between us: ..." = answered on this device or not at all, key or no key */
+export const BETWEEN = /^\W*(?:(?:hey|ok|okay|jarvis|so|and)\b[, ]*)*(?:(?:just |strictly )?between (?:us|you and me|me and you)|(?:this is )?(?:private|confidential|off the record)|(?:answer (?:this |me )?)(?:privately|offline|on this (?:device|phone|computer|mac)))\s*(?:[,:.-]|\bonly\b)/i;
 export function place(t0, c0) {
   const c = c0 || {}, raw = plain(t0), t = bare(t0); if (!t || c.refuses || CHOICE.test(t)) return 'device';
   if (c.waiting && (SHORT_YES.test(raw) || SHORT_YES.test(t))) return 'device'; if (/^(?:send it|always send (?:it|them|that))\b/i.test(t) && c.waiting !== false) return 'device'; if (c.onhand || CLOCK.test(t) || SUM.test(t) || SKY.test(t)) return 'device';
   if (/^(?:stop|be quiet|shut up|enough|thats enough|that's enough|quiet|hush)(?: (?:it|talking|that|now|please))*\W*$/i.test(t)) return 'device';
+  if (SETTING.test(t) || BETWEEN.test(raw)) return 'device';
   if (c.hands) return 'mind' === c.hands ? 'mind' : 'device';          // a team's own tool heard its own words
   const long = t.split(' ').length > 30, advice = ADVICE.test(t); if (!long && DO.test(t) && !TALK.test(t)) return 'device';
   if (c.leans && t.split(' ').length < 8 && LEANS.test(t) && !advice) return 'device';
   return OWN.test(t) && !advice && !long ? 'device' : 'mind';
+}
+
+/* ---- "add milk to my list and tell me how long it keeps": one sentence, a thing to do and a thing to know. Each part goes where it belongs */
+const ASKS2 = /^(?:tell me|explain|give me|show me how|write me|draft|what|what's|whats|who|who's|why|how|when|where|which|is|are|does|do you|can you (?:tell|explain|give|write)|should i|help me|compare|translate|recommend|suggest|roast me|teach me)\b/i;
+export const HARD = /^(?:set (?:an? |the |my )?(?:[\w-]+ ){0,4}(?:timer|alarm)\b|(?:start|stop) (?:an? |the |my )?(?:[\w-]+ ){0,3}timer\b|remind me\b|(?:add|put|write) .+ (?:to|on|in) (?:my|the) (?:[\w-]+ ){0,2}(?:list|calendar|planner|tasks?|notes?)\b|open (?:my|the)\b|play (?!along)|(?:pause|resume) (?:the )?music\b)/i;
+const WORDY = /^(?:text|message|msg|dm|e-?mail|mail|(?:write|tell)(?! me\b)|whats ?app|telegram|note|remember|log|say|send|call|ring)\b/i, BACK = /\b(?:it|its|that|them|those|these|this|one|ones|there|he|she|him|her|they)\b/i;
+export function parts(t0) {
+  const t = String(t0 == null ? '' : t0).replace(/[\u2018\u2019]/g, "'").replace(/[ \t]+/g, ' ').trim(); if (/["\u201c\u201d\n]/.test(String(t0)) || t.split(' ').length > 40) return null; const cut = [], rx = /\s*[;.!?]\s+(?:(?:and|then|also|please)\s+)*|,?\s+(?:and then|then|and also|and|plus|also)\s+(?:(?:then|also|please)\s+)*/gi; let m, from = 0;
+  while ((m = rx.exec(t))) { const left = bare(t.slice(from, m.index)), right = t.slice(rx.lastIndex), ends = /then|[;.!?]/i.test(m[0]); if (!left || !(ASKS2.test(right) || HARD.test(right))) continue; if (WORDY.test(left) && !ends) return null; if (/^remind me\b/i.test(left) && !ends && !/^(?:tell|give|explain|write|show|teach|translate|compare)\b/i.test(right)) return null; cut.push(t.slice(from, m.index)); from = rx.lastIndex; }
+  cut.push(t.slice(from)); if (cut.length < 2 || cut.length > 4) return null;
+  const L = cut.map((x) => ({ t: x.trim(), at: HARD.test(bare(x)) || place(x) === 'device' ? 'device' : 'mind' })), ask = L.filter((x) => x.at === 'mind'); if (!ask.length || ask.length === L.length) return null;
+  return L.some((x, i) => x.at === 'mind' && (i && BACK.test(x.t.replace(/\b(?:is|was) (?:it|that|there)\b(?= (?:true|worth|better|safe|ok|okay|normal|possible|a|an|the|any))/gi, '')) || !ASKS2.test(x.t) && x.t.split(' ').length < 3)) ? null : L;          // "what can I cook with it" needs the part before: the whole sentence goes to the mind, with the tools
 }
 
 /* ---- the privacy rule's false alarms. What it guards stays guarded: names, his people, figures, codes, bills, dates, addresses are all still in the softened sentence */
@@ -83,17 +97,29 @@ export function createFront(o) {
     const first = get(OFFER) !== today(Date.now()); if (first) put(OFFER, today(Date.now()));
     return { ...base, intent: first ? 'ai_setup_offer' : 'no_answer', sources: [seek(t)], follow: first ? ['Set up smart mode'] : [], text: first ? 'I do not know that one from what is on this device, sir. A free Google key changes that: one minute, no card, and I answer anything. Say "set up smart mode" and I take you through it.' : 'I do not know that one, sir. One tap looks it up.', say: first ? 'I do not know that one yet. A free Google key changes that in a minute. Say, set up smart mode.' : 'I do not know that one. One tap looks it up.' };
   }
+  /** the parts side by side: the thing to do on the device, the question with the mind. His words wait a moment for "done", so that it stands first */
+  async function both(P, op) {
+    const q = P.filter((x) => x.at === 'mind').map((x) => x.t).join('. '), jobs = P.filter((x) => x.at === 'device'), say = op && op.onWords, off = { ...(op || {}), onWords: undefined, noai: true }; let head = null, late = false, last1 = null;
+    const words = say ? (w) => { last1 = w; if (head || late) say(put1(w)); } : undefined, put1 = (w) => (head ? { ...w, text: `${head}\n\n${w.text || ''}`, ...(w.md ? { md: `${head}\n\n${w.md}` } : {}) } : w);
+    const doing = (async () => { const R = []; for (const j of jobs) { const r = await o.old(j.t, off).catch(() => null); R.push(dead(r) ? { text: `I could not do this part: ${j.t}.`, say: `One part I could not do: ${j.t}.`, failed: true } : r); } return R; })();
+    doing.then((R) => { if (late || R.some((r) => r.pending)) return; head = R.map((r) => r.text).join('\n'); if (last1 && say) say(put1(last1)); }); const t1 = setTimeout(() => { if (!head) { late = true; if (last1 && say) say(last1); } }, 1500);
+    const [R, m] = await Promise.all([doing, J.mind(q, { ...(op || {}), onWords: words }).catch(() => null)]); clearTimeout(t1);
+    let a = m && m.text ? m : await o.old(q, { ...off, noai: !(m && m.why === 'private') }).catch(() => null); if (!a || (dead(a) && a.intent !== 'kept_private')) a = honest(q, a, (m && m.error) || 'My AI needs a moment');
+    const asks = R.find((r) => r.pending), did = R.map((r) => r.text).join('\n'), after = asks || (late && !head), two = (x, y) => (after ? `${y}\n\n${x}` : `${x}\n\n${y}`), said = R.map((r) => r.say || r.text).join(' ');
+    return { ...a, text: two(did, a.text), md: two(did, a.md || a.text), say: after ? `${a.say || a.text} ${said}` : `${said} ${a.say || a.text}`, links: R.flatMap((r) => r.links || []).concat(a.links || []), private: R.some((r) => r.private) || !!a.private, pending: asks ? asks.pending : a.pending, parts: P.length };
+  }
   async function ask(t, op) {
     const on = smart(), H = hands(), no = !!(o.refuses && o.refuses(t)); let where = 'device';
+    if (BETWEEN.test(t)) { const r = await o.old(t, { ...(op || {}), noai: true }).catch(() => null); if (r && r.text && !dead(r) && r.intent !== 'kept_private') return (last = { ...r, private: true }); const l = await near(t.replace(BETWEEN, '').trim() || t, op); return (last = l ? { ...l, private: true } : { text: 'That stays between us: I sent it to nobody. A brain on this device could answer it. Say "turn on the brain on this device".', say: 'That stays between us. I sent it to nobody.', intent: 'kept_here', src: 'front', links: [], private: true }); }
     if (on) where = place(t, { refuses: no, waiting: waits(), onhand: !!(o.onhand && o.onhand(t)), leans: !!(last && !last.smart && last.src !== 'front') });
     const done = (r) => { last = r || null; return r; }; let m = null, r = null;
+    const P = on && !no && !(op && op.exact) && !waits() ? parts(t) : null; if (P) { const x = await both(P, op).catch(() => null); if (x) return done(x); }
     if (on && where === 'mind') { m = await J.mind(t, op).catch((e) => ({ why: 'failed', error: '' })); if (m && m.text) return done(m); }
-    // the ears: his commands and his own things; and every question the mind could not take (then without asking it a second time)
-    r = await o.old(t, on && m && m.why !== 'private' ? { ...(op || {}), noai: true } : op); let kept = !!r && r.intent === 'kept_private';
-    if (kept && on && where === 'device' && DO.test(bare(t))) { const x = await o.old(t, { ...(op || {}), noai: true }).catch(() => null); if (x && x.text && !dead(x) && x.intent !== 'kept_private') { if (J.letGo) J.letGo(); r = x; kept = false; } }          // "text Nova that I am late": a command, not a question to keep from an AI
+    // the ears: his commands and his own things; and every question the mind could not take. A command is heard without the AI behind them ("add eggs and flour to my list" is done, not talked about)
+    const b = bare(t), cmd = on && where === 'device' && DO.test(b) && !(SHORT_YES.test(b) && waits()); r = await o.old(t, cmd || (on && m && m.why !== 'private') ? { ...(op || {}), noai: true } : op); let kept = !!r && r.intent === 'kept_private';
     if (!kept && (!dead(r) || (r && r.pending))) return done(r && m && m.error && !r.smart ? { ...r, note: m.error } : r);
     if (no || (r && /^(?:refuse|secret|danger|stopped)/.test(r.intent || ''))) return done(r);
-    if (on && !m && !kept) { m = await J.mind(t, { ...(op || {}), missed: true }).catch(() => ({ why: 'failed', error: '' })); if (m && m.text) return done(m); }          // he gave an order or asked for his own thing and no ear knew it: the mind, with all its tools
+    if (on && !m && !kept) { m = await J.mind(t, { ...(op || {}), missed: true }).catch(() => ({ why: 'failed', error: '' })); if (m && m.text) return done(m); if (m && m.why === 'private' && cmd) { const k = await o.old(t, op).catch(() => null); if (k && k.intent === 'kept_private') { r = k; kept = true; } } }          // he gave an order or asked for his own thing and no ear knew it: the mind, with all its tools
     const to = r && r.intent === 'kept_private' ? /^(?:text|message|msg|dm|ping|call|ring|phone|facetime) ((?:(?!(?:that|saying|and|on|about|i|i'm|im)\b)[\w'.-]+ ?){1,3})/i.exec(bare(t)) : null, at = to ? t.toLowerCase().indexOf(to[1].trim().toLowerCase()) : -1, who = to ? (at < 0 ? to[1].trim() : t.slice(at, at + to[1].trim().length)) : ''; if (who) return done({ text: `I have nobody called ${who} saved yet. Say "call ${who} on Discord", or whatever app you use, and I ask for the one thing I need.`, say: `I have nobody called ${who} saved yet. Say, call ${who} on Discord, and I ask for the one thing I need.`, intent: 'who', src: 'front', links: [], private: true });
     if (kept) { const l = await near(t, op); return done(l ? { ...l, private: true } : r); }
     return done((await byHand(t, op)) || (await near(t, op)) || honest(t, r, on ? (m && m.error) || 'My AI needs a moment' : ''));

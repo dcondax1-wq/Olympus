@@ -31,7 +31,7 @@
 
 import { safe } from './now.js?v=11';
 import { followOn, sums } from './follow.js?v=1';
-import { soften, formula, hisPart, seek } from './front.js';
+import { soften, formula, hisPart, seek, HARD, bare as frontBare, createFront } from './front.js';
 import './hands.js';          // window.JHANDS: the one list of what he can do, there before the packs are made
 import { createHuman } from './human.js?v=2';
 import { dark, urgent } from './plain.js?v=4';
@@ -1065,7 +1065,7 @@ export function createJarvis(opts) {
   const refuses = (t0) => !!Human.guard(str(t0, 600).replace(/’/g, "'"), true);
   /** one wish that must reach this chain in his own words: the key test, a search he orders, several steps in one go */
   const whole = (t0) => { const t = str(t0, 600).replace(/’/g, "'"); return KEY_TEST.test(t) || open0(t, false, {}); };
-  const mine = (t0) => { const t = str(t0, 600).replace(/’/g, "'"); try { return !!(whole(t) || (held && /^\W*(yes,? )?(please )?send it\b/i.test(t)) || Human.wants(t, talkNow()) || (Jobs && Jobs.match(t)) || (Check && Check.match(t))); } catch (_) { return false; } };
+  const mine = (t0) => { const t = str(t0, 600).replace(/’/g, "'"); try { return !!(whole(t) || (held && /^\W*(yes,? )?(please )?send it\b/i.test(t)) || (!HARD.test(frontBare(t)) && Human.wants(t, talkNow())) || (Jobs && Jobs.match(t)) || (Check && Check.match(t))); } catch (_) { return false; } };
   const J = { ready, warm, mind, mine, whole, refuses, waits: () => waits() || !!held, letGo() { held = ''; try { if (agent) agent.drop(); } catch (_) { /* nothing waited */ } }, talkFor: (t) => talkFor(t, false).map((y) => ({ role: y.role, content: y.text })), meaningReady: () => ready.then(() => meanP), warmModel: () => ready.then(() => meanP).then(() => { if (Phone) Phone.start('question'); }).catch(() => {}), due, setPlanToAi, ask, heard, newTalk, human: Human, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
   Object.defineProperty(J, 'vault', { get: vaultOf, enumerable: true });      // the page's Connect Obsidian button: J.ready.then(() => J.vault)
   return J;
@@ -1074,6 +1074,9 @@ export function createJarvis(opts) {
 // the page's one JARVIS (a browser only): window.JARVIS_SMART + the 'jarvis:smart' event once every module was tried
 if (typeof window !== 'undefined' && !window.JARVIS_SMART) {
   const J = createJarvis();
+  // with a key the mind goes first from the first second, also while the engine beside this page still wakes up and on every page that has only this chain; jarvis-plus.js puts its own front door (with the ears) before J.page
+  J.page = J.ask.bind(J); const gone = /^(?:no_answer|not_here|r_unknown|needs_key|offline|ai_down|empty)$/, F = createFront({ J, old: (t, op) => J.page(t, op), nobody: (r) => !r || !r.text || gone.test(r.intent || '') || r.src === 'search', refuses: J.refuses, waits: J.waits, local: () => window.JLOCAL || null });
+  J.ask = (t, op) => (!/\S/.test(String(t || '')) || (op && (op.exact || op.noai || op.plainly || (op.images && op.images.length))) || !(((J.status() || {}).smart || {}).active) ? J.page(t, op) : F.ask(t, op));
   window.JARVIS_SMART = J;
   J.ready.then(() => { try { window.dispatchEvent(new Event('jarvis:smart')); } catch (_) { /* an old browser */ } });
 }
