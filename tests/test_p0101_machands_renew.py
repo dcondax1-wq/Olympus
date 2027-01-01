@@ -135,14 +135,15 @@ class Trial(unittest.TestCase):
     def setUp(self):
         self.h = pathlib.Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.h, True); self.a = self.h / "app"
         for k, v in TINY.items(): p = self.a / k; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(v)
-    def test_fine(self): self.assertEqual("", fetch.trial(self.a, self.h))
-    def test_a_fault_in_the_program_itself(self): (self.a / "core/__main__.py").write_text("raise RuntimeError('no start')\n"); self.assertIn("no start", fetch.trial(self.a, self.h))
+    def test_fine(self): self.assertEqual("", fetch.trial(self.a, self.h, new=True))
+    def test_a_fault_in_the_program_itself(self): (self.a / "core/__main__.py").write_text("raise RuntimeError('no start')\n"); self.assertIn("no start", fetch.trial(self.a, self.h, new=True))
+    def test_the_way_back_stays_open(self): (self.a / "core/__main__.py").write_text("raise RuntimeError('x')\n"); self.assertEqual("", fetch.trial(self.a, self.h))
     def test_it_starts_and_says_nothing(self): (self.a / "core/__main__.py").write_text("import time\ntime.sleep(60)\n"); self.assertEqual("it does not answer", fetch.answers(self.a, self.h, wait=1))
     def test_a_mac_part_that_is_broken(self):
         (self.a / "core/tools.py").write_text("TOOLS, BROKEN = {}, {'tools_macrenew': 'ImportError: x'}\ndef load(): pass\n")
-        with mock.patch.dict(os.environ, {"OLY_MAC": "1"}): self.assertIn("tools_macrenew", fetch.trial(self.a, self.h))
+        with mock.patch.dict(os.environ, {"OLY_MAC": "1"}): self.assertIn("tools_macrenew", fetch.trial(self.a, self.h, new=True))
     def test_his_records_are_not_in_the_one_that_starts(self):
-        sqlite3.connect(self.h / "core.db").close(); (self.a / "core/__main__.py").write_text("import os, pathlib, sys\nsys.exit('home: ' + ','.join(sorted(os.listdir(os.environ['OLYMPUS_HOME']))))\n"); self.assertEqual("home: out", fetch.trial(self.a, self.h))
+        sqlite3.connect(self.h / "core.db").close(); (self.a / "core/__main__.py").write_text("import os, pathlib, sys\nsys.exit('home: ' + ','.join(sorted(os.listdir(os.environ['OLYMPUS_HOME']))))\n"); self.assertEqual("home: out", fetch.trial(self.a, self.h, new=True))
 
 
 class Again(Base):

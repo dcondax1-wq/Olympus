@@ -20,15 +20,16 @@ def get(url, tries=4):
     sys.exit("The download did not come through. Is this computer online? The old copy, if there is one, is untouched.")
 
 
-def trial(app, home):
-    """does this build start, and does it read his records? On a copy, so a bad build never touches them -> "" or its last words"""
+def trial(app, home, new=False):
+    """does this build start, and does it read his records? On a copy, so a bad build never touches them -> "" or its last words. A new one has to do more: every part for the Mac is whole, and the started
+    program answers. The one before already ran here: nothing of that may stand in the way back to it"""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
         if (home / "core.db").is_file():
             with contextlib.closing(sqlite3.connect(home / "core.db")) as a, contextlib.closing(sqlite3.connect(pathlib.Path(t) / "core.db")) as b: a.backup(b)
-        try: r = subprocess.run([sys.executable, "-c", "import sys; from core import server, store, tools; tools.load(); store.find(limit=5); bad = [f'{k}: {v}' for k, v in tools.BROKEN.items() if k.startswith('tools_mac')] if sys.platform == 'darwin' or os.environ.get('OLY_MAC') else []; print('fine' if not bad else bad[0], len(tools.TOOLS))".replace("import sys;", "import os, sys;")], cwd=app, env={**os.environ, "OLYMPUS_HOME": t, "OLYMPUS_TEST": "1", "PYTHONDONTWRITEBYTECODE": "1"}, capture_output=True, text=True, timeout=180)
+        try: r = subprocess.run([sys.executable, "-c", "import sys; from core import server, store, tools; tools.load(); store.find(limit=5); bad = [f'{k}: {v}' for k, v in tools.BROKEN.items() if k.startswith('tools_mac')] if os.environ.get('OLY_WHOLE') else []; print('fine' if not bad else bad[0], len(tools.TOOLS))".replace("import sys;", "import os, sys;")], cwd=app, env={**os.environ, "OLYMPUS_HOME": t, "OLYMPUS_TEST": "1", "PYTHONDONTWRITEBYTECODE": "1", **({"OLY_WHOLE": "1"} if new and (sys.platform == "darwin" or os.environ.get("OLY_MAC")) else {})}, capture_output=True, text=True, timeout=180)
         except (OSError, subprocess.TimeoutExpired) as e: return type(e).__name__
         if r.returncode or not r.stdout.strip().split("\n")[-1].startswith("fine"): return ((r.stderr or r.stdout).strip().split("\n") or ["no words"])[-1][:200]
-        return answers(app, t)
+        return answers(app, t) if new else ""
 
 
 def answers(app, t, wait=60):
@@ -90,7 +91,7 @@ def main(home, ref="pc"):
         with concurrent.futures.ThreadPoolExecutor(8) as e: n = sum(e.map(one, files))
     except (ValueError, py_compile.PyCompileError) as x: shutil.rmtree(new, True); sys.exit(f"A file came in damaged ({type(x).__name__}). Nothing was changed. Run the same line again.")
     shutil.rmtree(new / ".check", True); (new / "VERSION").write_text(f"{ref} {sha}\n")
-    if (why := trial(new, home)): shutil.rmtree(new, True); sys.exit(f"The new version did not start ({why}). The one you have stays as it is.")
+    if (why := trial(new, home, new=True)): shutil.rmtree(new, True); sys.exit(f"The new version did not start ({why}). The one you have stays as it is.")
     shutil.rmtree(old, True)
     if app.exists(): app.rename(old)
     new.rename(app); print(f"{n} files, version {sha[:8]}")
