@@ -259,6 +259,7 @@ export function mount(cv, box, o = {}) {
       When a third of the time is late, or more than a fifth goes into the pictures, there is less of it: 1 fewer pictures, 2 fewer pixels too, 3 only the smoke and the lights. It starts at 1 and
       goes up when there is room; each time that was too much it waits longer before it tries again */
   const PACE = [41, 82, 82, 120], W8 = { sum: 0, late: 0, busy: 0, fast: 99, good: 0, wait: 0, t0: 0 }, wire = living ? new MessageChannel() : null; if (wire) wire.port1.onmessage = () => { W8.busy += performance.now() - W8.t0; };
+  let sent = null; const arrived = () => { if (!sent) return true; const q = gl.getSyncParameter(sent, gl.SYNC_STATUS); if (q === gl.UNSIGNALED) return false; gl.deleteSync(sent); sent = null; return true; };      // never a second living picture while the last one is still being drawn: nothing queues up in front of his tap
   const afresh = () => { W8.sum = W8.late = W8.busy = 0; };
   function pulse(one) {
     if (one <= 0 || one > 1500) return; W8.fast = Math.min(W8.fast + .05, one); W8.sum += one; if (one > 50 || (one > 26 && one > W8.fast * 1.7)) W8.late += one; if (W8.sum < 1500) return;
@@ -276,7 +277,8 @@ export function mount(cv, box, o = {}) {
     if (tap) { tap = false; tapAt = now; } if (alive && !moving && now - tapAt < 700) { afresh(); last = now; raf = requestAnimationFrame(step); return; }      // he tapped: for a moment nothing else may cost anything, his tap comes first
     if (alive && warmed && !moving) pulse(one); else afresh();
     if (alive && !moving && last && gap < PACE[level] - 1) { raf = requestAnimationFrame(step); return; }          // only the clouds, the smoke, the weather move: 20 pictures a second are plenty
-    last = now; t += Math.min(.2, gap / 1000); if (moving || !alive) draw(); else { W8.t0 = performance.now(); show(); wire.port2.postMessage(0); }
+    if (alive && !moving && !arrived()) { raf = requestAnimationFrame(step); return; }
+    last = now; t += Math.min(.2, gap / 1000); if (moving || !alive) draw(); else { W8.t0 = performance.now(); show(); sent = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); wire.port2.postMessage(0); }
     if (moving) { if (gap > 45 && gap < 500) { if (++slow > 14 && dpr > .9) { dpr *= .78; slow = 0; size(); } } else slow = Math.max(0, slow - 1); }      // the house itself moves and this phone is too slow for it: fewer pixels, same picture
     if (moving || alive || (!living && falling())) raf = requestAnimationFrame(step); else last = beat = 0;
   }
