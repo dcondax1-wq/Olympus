@@ -11,9 +11,8 @@ hands.button     // the words of the button, '' = no button.   hands.install() s
 hands.note       // one line when something is missing, or ''.   hands.allowed: may I use the computer?   hands.allow() from his click on "On this computer"
 hands.keys       // 'Option + Shift + Space': show it once
 hands.onSummon(({ text }) => ...)    // the keys or the menu bar: he comes up, stop talking, listen. text set = ask that at once
-r = await hands.around(text, opt, mind)   // INSTEAD of mind.ask(text, opt): his exact words for this computer first, else the mind. "look at my screen" goes to the mind with the picture
-      // the face works without it, but then every "open Spotify" costs a question to Claude first, and "look at my screen" has no eyes
-await hands.hear(text, { before, signal, onStep })    // only the computer's half of it; null = not mine. { ok, text, say, links, follow, private, images, then }
+// FIRST, before Claude: his exact words for this computer ("open Spotify", "play Drake", "call ..."). null = not mine
+const r = await hands.hear(text, { before, signal, onStep })    // { ok, text, say, links, follow, private, images, then }. images + then: ask the mind `then` with those pictures ("look at my screen")
 await hands.settle(r)                // after JHANDS.run from the model: a question of a job goes through env.ui.confirm; gives the final reply
 hands.missing(text)                  // in a browser: one line when he asks for something only the computer can do, else ''
 hands.help()                         // [[what he says, what happens]]
@@ -21,7 +20,7 @@ hands.help()                         // [[what he says, what happens]]
 The jobs are in `window.JHANDS` too (`computer_open`, `computer_music`, ..., and CALLS' `call_person`, `message_person`), so the model can use them; `said` must be HIS sentence.
 Yes / no: `env.ui.confirm({ title, text, yes, no })`. Without it a job that has a question returns `pending` and does nothing.
 Page marks: `<html data-app="mac|win" data-float="0|1">` in the installed app (floating = 430 x 660 without a frame; `shell.js` puts its own small handle and way back there).
-The October SYSTEM CORE panel gets the computer's real numbers through `window.JSTATS` (`stats.js`), every 15 s, only while the page is seen.
+The October SYSTEM CORE panel gets the computer's real numbers (`stats.js`) every 15 s, only while the page is seen: `hands.core` = `[{ k: 'cpu', v: 14 }, ...]` or null, and `window.JSTATS`.
 
 ## What the page needs to hold
 - it is the computer's own page: `python tools/jarvis_deep.py OUT2 --computer` (APPBRAIN) declares `desktop`, writes the permission list and leaves web search out, because the platform allows only one of the two

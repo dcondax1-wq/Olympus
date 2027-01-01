@@ -1,7 +1,6 @@
 /* The hands of the Claude-app JARVIS on his own computer (APPHANDS, 2027-01-01). Seam: ../SEAM.md and ./README.md.
  *   createHands(env) -> hands | null        env = { use(name), cfg, ui: { confirm, say, status, panels } }
  * Installed from the Claude desktop app this page may run programs: every program goes through run.js, every job through jobs.js, every "yes" is his own.
- * around() is the one line the page needs: his computer first, then the mind.
  * In a browser or on the phone there is only the install button (where the Claude app offers it) and nothing else. */
 import { createRunner } from './run.js';
 import { createMac } from './mac.js';
@@ -24,7 +23,6 @@ export const HELP = [['open Spotify', 'any app, folder or page'], ['call Nova on
 export async function createHands(env) {
   const o = env || {}, ui = o.ui || {}, desktop = o.desktop || (o.use ? await o.use('desktop') : null), doc = o.doc || globalThis.document, summoned = []; if (!desktop || !desktop.install) return null;
   const inst = async () => { try { return await desktop.install.state(); } catch (e) { return 'unavailable'; } }, base = { note: '', keys: '', hear: async () => null, settle: async (r) => r, onSummon: (f) => { summoned.push(f); }, help: () => HELP, allow: async () => false, read };
-  const whole = (r) => ({ links: [], sources: [], pictures: [], follow: [], visual: null, ...r, text: r.text || '', say: r.say || r.text || '' });
   if (!desktop.fs) {
     const s = await inst(), open = s === 'installed' && !!desktop.install.open;
     const H = { ...base, state: s === 'available' ? 'can-install' : open ? 'can-open' : 'none', button: s === 'available' ? 'Put me on this computer' : open ? 'Open me on this computer' : '',
@@ -32,7 +30,6 @@ export async function createHands(env) {
       async install() { let r; try { r = await (open ? desktop.install.open() : desktop.install.request()); } catch (e) { r = 'failed'; } H.note = { installed: 'I am on my way to your apps. Open me there.', opened: '', cancelled: '', unavailable: 'This works in the Claude app on your computer.', failed: 'That did not work. In the Claude app: the menu of this page, Install as app.' }[r] ?? ''; if (r === 'installed') { H.state = 'none'; H.button = ''; } if (ui.panels) ui.panels(); return r; },
       /** he asked for something only the computer can do */
       missing: (t) => (read(t) && H.state !== 'none' ? (open ? 'That one I do in my own window on this computer: tap Open.' : 'That one needs me on your computer: tap "Put me on this computer".') : '') };
-    H.around = async (text, opt, mind) => { const t = opt && opt.images && opt.images.length ? '' : H.missing(text); return t ? whole({ text: t, from: 'This page', private: true }) : mind.ask(text, opt); };
     return H;
   }
   const kind = (await desktop.os.platform().catch(() => 'darwin')) === 'win32' ? 'win' : 'mac', storage = o.storage || box();
@@ -62,31 +59,29 @@ export async function createHands(env) {
   }
   const tidy = (r) => (r ? { ok: r.ok !== false, links: [], from: 'This ' + (kind === 'win' ? 'PC' : 'Mac'), ...r, say: r.say || r.text } : r);
   /** his own sentence, before any AI. null = not for this computer */
+  let song = -1e12;      // when he last spoke about music: then a bare "next" is the next song, else it is a word of his talk
   async function hear(text, op = {}) {
     if (text === 'toggle' && op.quiet) return tidy(await byName.get('computer_music').run({ do: 'toggle' }, { said: 'play or pause the music' })); const s = String(text || '').trim();
     if (/^(?:hey |ok )?(?:jarvis,? )?(?:what can you do (?:on|with) (?:my|this) (?:mac|pc|computer|laptop)|what can your hands do)\??$/i.test(s)) return tidy({ text: 'On this computer you can say:\n' + HELP.map(([a, b]) => `- "${a}"${b ? ': ' + b : ''}`).join('\n'), say: 'Here is what I can do on this computer.' });
     const two = op.part ? null : split(s); if (two) { const out = []; for (const x of two) { if (op.signal && op.signal.aborted) break; const r = await hear(x, { ...op, part: true }); if (!r) { if (!out.length) break; out.push({ ok: false, text: `"${x}" I did not get.` }); break; } out.push(r); if (!r.ok || r.images) break; } if (out.length) { const t = out.map((r) => r.text).join(' '); return { ...out.at(-1), links: out.flatMap((r) => r.links || []), private: out.some((r) => r.private), text: t, say: out.map((r) => r.say || r.text).join(' ') }; } }
-    let j = null; const f = /^(?:jarvis,? )?(?:(float|stay on top|float over (?:my|the) windows)|(?:stop floating|normal window|don'?t stay on top))$/i.exec(s); if (f) j = { name: 'computer_float', args: { on: !!f[1] } }; if (!j) j = read(s);
+    let j = null; const f = /^(?:jarvis,? )?(?:(float|stay on top|float over (?:my|the) windows)|(?:stop floating|normal window|don'?t stay on top))$/i.exec(s); if (f) j = { name: 'computer_float', args: { on: !!f[1] } }; if (!j) j = read(/^(?:jarvis,? )?next\W*$/i.test(s) && now() - song < 1800000 ? 'next song' : s);
     /* whom to call or write to, and every open question about it ("Discord", a pasted link, "yes"), is CALLS'. What is plainly a job ("pause") goes first */
     if (line && (!j || j.soft || j.write)) { const w = j && j.write, r = (w && j.args.app ? await line.write(j.args) : await line.hear(s)) || (w ? await line.write(j.args) : null); if (r) return tidy(await settle(r)); }
     if (!j || j.write) return null;
     if (j.soft && !/^[^:?;,]{1,50}$/.test(j.args.what) && !/[a-z0-9]\.[a-z]{2,}/i.test(j.args.what)) return null;          // "open question for you: ..."
     if (j.soft) { try { await ready(); } catch (e) { return tidy({ ok: false, text: e.say || 'That did not work on this computer.' }); } if (!await jobs.knows(j.args.what)) return null; }
     const e = { said: s, before: op.before || '', by: 'him', signal: op.signal, step: op.onStep ? (w) => op.onStep({ text: w, kind: 'do' }) : undefined }, job = byName.get(j.name);
+    song = j.name === 'computer_music' ? now() : /^computer_volume$/.test(j.name) ? song : -1e12;
     let r; if (list) r = await list.run(j.name, j.args, e); else if (job.ask === 'first') { const t = job.will(j.args) + '. Shall I?'; r = { text: t, pending: { text: t, commit: () => job.run(j.args, e) } }; } else r = await job.run(j.args, e);
     return tidy(await settle(r));
   }
-  /** his words: the computer when they are for it, else the mind. Instead of mind.ask(text, opt) */
-  async function around(text, opt = {}, mind) {
-    if ((opt.images && opt.images.length) || opt.hard) return mind.ask(text, opt); let r = null; try { r = await hear(text, opt); } catch (e) { r = { ok: false, text: 'That did not work on this computer.' }; } if (!r) return mind.ask(text, opt);
-    if (r.images && r.images.length && !(opt.signal && opt.signal.aborted)) return { ...await mind.ask(r.then, { ...opt, images: r.images }), private: true }; return whole(r);
-  }
-  const H = { ...base, state: 'installed', around, button: '', kind, hear, settle, list, install: async () => 'installed', missing: () => '', jobs: jobs.list, line, later, shell,
+  const H = { ...base, state: 'installed', button: '', kind, hear, settle, list, install: async () => 'installed', missing: () => '', jobs: jobs.list, line, later, shell,
     onSummon: (fn) => { summoned.push(fn); }, get keys() { return shell.keys; },
     /** his click on "On this computer": ask for what is open, or show the switches when he said no before */
     async allow() { const before = await desktop.permissions.state().catch(() => ({})); let p = before; if (Object.values(before).includes('prompt')) p = await desktop.permissions.request().catch(() => before); else if (Object.values(before).includes('denied')) { await desktop.permissions.manage().catch(() => {}); p = await desktop.permissions.state().catch(() => before); } await shell.after(); await note(); if (ui.panels) ui.panels(); return p['full-access'] === 'granted'; } };
   async function note() { const p = await desktop.permissions.state().catch(() => ({})); H.allowed = p['full-access'] === 'granted'; H.note = H.allowed ? '' : p['full-access'] === 'denied' ? 'You told me not to use this computer. Tap "On this computer" to change that.' : 'Tap "On this computer" once and I can open, call, play and write things here.'; return H.note; }
-  const put = (s) => { H.stats = s; globalThis.JSTATS_LAST = s; if (typeof globalThis.JSTATS === 'function') globalThis.JSTATS(s); };
+  /* the numbers of his computer: H.core in the shape of mind.panels().core, and straight to the panel (face/stats.js) */
+  const put = (s) => { const had = !!H.core; H.stats = s; H.core = s.on ? ['cpu', 'ram', 'disk', 'battery'].filter((k) => s[k] !== null).map((k) => ({ k, v: s[k] })) : null; globalThis.JSTATS_LAST = s; if (typeof globalThis.JSTATS === 'function') globalThis.JSTATS(s); if (had !== !!H.core && ui.panels) ui.panels(); };
   const stats = o.stats === false ? null : createStats({ read: async () => { await ready(); return machine.stats(); }, allowed: async () => (await state()) === 'granted', doc, every: kind === 'win' ? 30000 : 15000, put });
   await note(); H.started = shell.start().then(() => later.look()).catch(() => {}); if (stats) { stats.go(); doc.addEventListener?.('visibilitychange', () => { if (doc.visibilityState === 'visible') stats.go(); }); } return H;
 }

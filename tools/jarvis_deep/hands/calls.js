@@ -1,11 +1,16 @@
 /* Calling and writing to people from his own computer (APPHANDS). The people book, every sentence and every rule (who is meant, when nobody is rung) are CALLS': jarvis/calls/index.js.
  * Here is only what that page cannot do by itself: this Mac or PC as its helper. Discord through CALLS' own fixed script, his Contacts, and the door he asked for opened at once
  * (the phone line, FaceTime, a written message): the last press stays his. */
-import { Say, one, fold, phone, mail } from './guard.js';
+import { Say, one, fold, phone, mail, costly } from './guard.js';
 const KEYS = ["ctrl+'", "cmd+'", 'ctrl+['], JOBS = ['call', 'video', 'open', 'hangup', 'answer', 'decline', 'mute', 'deafen'];
 const ASIDE = { answer: 'Answered.', decline: 'Declined.', mute: 'Done. Discord shows whether your mic is on.', deafen: 'Done. Discord shows whether you hear them.' };
 const LATE = 'Discord did not answer in time, so I cannot tell whether it rang. Look there before you say it again.';
 const DOOR = /^(?:tel:\+?\d{3,15}$|sms:\+?\d{3,15}(?:&body=[^\s<>"]*)?$|facetime(?:-audio)?:[\w.+@-]{5,120}$|discord:\/\/-\/channels\/@me(?:\/\d{15,22})?$|https:\/\/(?:wa\.me|t\.me|signal\.(?:me|link)|ig\.me|www\.instagram\.com|www\.snapchat\.com|web\.snapchat\.com|m\.me|zoom\.new|meet\.google\.com|teams\.(?:microsoft|live)\.com|facetime\.apple\.com|call\.whatsapp\.com|discord\.com|(?:[\w-]+\.)?zoom\.us)(?:[/?#][^\s<>"]*)?$)/;
+/** the address on this list, without a way up and out of it, no line that costs money by the minute, and in Teams one person, not two */
+function fine(href) {
+  if (!DOOR.test(href) || /\.\.|%2e|%2f|%5c|\\/i.test(href.split(/[?#]|&body=/)[0]) || costly(/^(?:tel|sms|facetime(?:-audio)?):([^&]*)/.exec(href)?.[1])) return false;
+  try { return !/[?&]users=/.test(href) || new URL(href).searchParams.getAll('users').every((x, i) => !i && !!mail(x)); } catch (e) { return false; }
+}
 export function createLine({ mod, steps, machine, kind, ready, allowed, storage, now, tell }) {
   const says = steps.says || {}, D = steps.discord; let trouble = '', two = [], wanted = false;
   const fill = (k, o) => String(says[k] || says.failed || 'Discord did not do that. Nobody was rung.').replace('{name}', () => o.name || o.title || 'them').replace(/\{title\}/g, () => o.title || '');
@@ -32,7 +37,7 @@ export function createLine({ mod, steps, machine, kind, ready, allowed, storage,
   async function carry(r) {
     const d = (r.apps || [])[0]; if (!d || !/^call_(?:call|video|text|open)$/.test(r.intent || '')) return r; const href = String(d.href);
     try {
-      if (!DOOR.test(href)) throw new Say('I do not open that kind of link.'); await ready(); if (r.copy) await machine().copy(r.copy);
+      if (!fine(href)) throw new Say('I do not open that kind of link.'); await ready(); if (r.copy) await machine().copy(r.copy);
       await machine().link(href); return { ...r, apps: [], copy: '' };
     } catch (e) { return { ...r, text: `${r.text}${e instanceof Say ? ' ' + e.say : ''}` }; }
   }
