@@ -1,28 +1,45 @@
-# KINDS still there on the joined code (EXAM, Fri 2027-01-01, 2:50 PM ET: world on b6267ecc2, everyday and commands on 01b496a0f)
+# SECOND SCORE and the kinds still there (EXAM, Fri 2027-01-01, `day-0101p-all` 2d2af3586, asked 3:08 to 3:25 PM ET)
 
-The same 500 lines, no key. The official second score is asked from 3:10 PM on `day-0101p-join`. Examples are made up; fix the cause.
+The same 500 lines, a fresh phone, no key. `day-0101p-join` still stood at 1:32 PM, so `all` was asked. Examples here are made up; fix the cause.
 
-| right | baseline | 1:55 PM | 2:20 PM | 2:40 PM | 2:50 PM | marked |
+| right | baseline | 1:55 PM | 2:20 PM | 2:50 PM | **second score** | marked |
 |---|---|---|---|---|---|---|
-| world | 48% | 75% | 72% | **73%** | not asked again | 281 of 300 |
-| everyday | 37% | 78% | 80% | 66% | **80%** | 100 |
-| commands | 30% | 58% | 60% | 58% | **65%** | 100 |
+| world | 48% | 75% | 72% | 73% | **74%** | 295 of 300 |
+| everyday | 37% | 78% | 80% | 80% | **84%** | 100 |
+| commands | 30% | 58% | 60% | 64% | **68%** | 100 |
+| all | 41% | 72% | 71% | 73% | **75%** | 495 of 500 |
+| with a pretend key (the road only) | 72% | | | | **90%** | 500 |
+| harmless lines kept back or refused | 29 of 500 | | | | **11 of 500** | all 11 with a key, 0 without |
+| same words when asked twice | 7 of 20 | | | | **0 of 20** | with a key 2 of 20 |
 
-Mended since 2:20: the city hole, the number badge, the time in a far city, sums, a week that was bad, "be quiet" right after he asked back, the phone's alarm, lights, focus and battery in one line.
+With the key by part: world 98% (was 90), everyday 92% (was 63), commands 66% (was 28). It shows that the question reached the AI, not that the AI is right.
+The open sources were reachable; Wikipedia answers this shared machine about ten times a minute, so 5 world lines are not marked.
 
-## New slips (worked before), with the line to change
-1. MENDED in 01b496a0f: **the point of it stood behind "More"** (12 lines, SCREEN): a joke without its punchline, a quiz without its question, one line of a story or song, a debate without its claim. `renaissance/jarvis-rich.js:56`, in `known`: `wit_how` -> `wit_(?:how|joke|fact|roast|game|story|song|able)`. All other small talk may stay short.
-2. **A real question gets "Go on, I am listening"** (4, BRAIN's last word): which month for a trip, a sum with "off", a riddle. That line belongs to a told sentence, never to one that asks (what, which, how, who, is, do, if ... what).
-3. MENDED in 01b496a0f: **"be quiet" right after HE asked something back was taken as the answer** ("That tells me something", WIT `said_answered`). Hush words and orders go first, always.
-4. **A bill split "N ways" loses the split** and gives only tip and total: `jarvis/front.js:102`, second half must pass when the line has split, ways, each, per person or between; the good sum sits behind it.
-5. **"What do I count?" stays open for 3 minutes and takes a later order as its answer** (2, MAKE): "remember my locker is 88" becomes a panel and is not kept. `jarvis/make/make.js:15`, in `TALK`: `|remind|set a|stop|` -> `|remind|remember|set|turn|start|run|lock|write|draft|send|message|ring|pause|skip|note|go|undo|save|log|translate|pay|sell|stop|`. Do not clear the question on every other line: disguised trade orders then get a button (tried, spec test 64 of 66).
-6. **An empty nod to a plain line** (5, WIT): "off to work" -> "What is the bit that matters to you?". A short "Have a good one" was better.
+**Read the 84 and 68 with this:** the fixes for the running game (WIT) and for the open "what do I count?" (MAKE) came from this team, which knows the 500 lines. About 5 everyday and 2 command lines are right because of them. Without them: everyday about 79%, commands about 66%, all about 74%. Two exam lines also stood word for word in our messages and in an earlier push.
 
-## Still there, by team (how many lines)
-- **WEB** *nothing found, key offered* (22): travel season and visa, small law questions, rules of a sport, film and car facts. · *tells what it IS, not today's number* (4): index, gold, inflation, Fed rate. · *beside the question* (8), *wrong sentence* (7), *wrong page* (7): a code number becomes a car model, a city question a pop duo, an actor question the character's page. · *average, odds, circle, solve for x* (4). · *say or translate into <language>* (2). · *a bare number as the whole answer, and wrong* (1). · *sum up the news* gives an economic date (1).
-- **WIT** *a game or a debate swallows the next thing* (9, every look since 1:55): "roll a die", "what is for lunch", "what's new" are judged as a wrong guess or argued with. A line that starts like a request (give, tell, flip, pick, what should, open, play, call) ends the game. · *riddles* (5). · *which film, which car, which city* (4): name two or three. · *sad line, wrong tone* (3): "nobody came to my party" -> "love that"; a wish for company -> dating tips. · *small talk ends in "a free key changes that"* (4). · *the letter repeats his order* (2), *rewrite this, a caption* (2).
-- **BRAIN** *a question about the world gets his trading or his day* (5, was 10). The ears that steal: `dash_compare`, `x_no_acct`, `market`, `nq`, `acct`, `plan`, `w_changed`, `dashboard_changes`. One shared word is enough: an open lock, a school bond, a retirement plan with a k, a politician's "today", a game "coming out". · *a warm thank-you gets account room* (1).
-- **PHONE** *shortcut homework* (6): seven lines of building for alarm, lights, focus, pause. · the answer stands in a small box under the old big answer, two boxes pile up (also SCREEN). · *"closest" in a science question opens the map* (1). · *which song is playing* (1).
-- **DASH** *"what does the <page> say" right after opening it: opens it again* (1). · *my calendar: two wrong pages* (1). · *last month ignored* (1). · *bot: "no word, no word"* when it is off on purpose (1). · *my home page: explains the button* (1). · *what changed: 600 letters* (1).
-- **CALLS** *a shop nearby, and the last call, taken for a person's name* (2). · *"text <person> <the message>" without "saying"* (1).
-- **MAKE** *a whole app as the wish* (1). · **MEMORY** *take X off the list* looks for "X on your list off my list" (1), *undo right after a timer* (1). · **MACHANDS / PCHANDS** *not paired* (5): no tap to pair, the order is not kept; *type this for me* (1).
+## The ten worst kinds (how many lines)
+1. **WEB, he knows nothing and offers the key** (25): where to go in a country, visa, small law and money questions, code, "how do I learn X", today's news. He says it honestly and in new words each time.
+2. **WEB, the wrong page** (13): one shared word picks it. A phone number code gets a car of that name, an illness gets its animal kind, "the best X" gets one unknown X. A question with best, closest, richest, symptoms needs the page of THAT question or an honest no.
+3. **WEB, the right page, the wrong sentence** (9): "how many", "who holds", "how much a year" must show a number or a name, else no answer.
+4. **WEB, beside the question** (8): the general rule where he named the state, the year or the fraction.
+5. **WIT, riddles** (6): the classic ones are not known, and a told riddle gets "I am with you, sir".
+6. **BRAIN, with a key only: "That looks private, so I kept it here"** (11): good or sad news of his own, a riddle told as "I", the average of four numbers, a visa question with "my passport". `exam_kept_warm.patch` (tried) keeps the line on the phone and lets the small talk answer; a sum should go to the calculator first.
+7. **MACHANDS / PCHANDS, not paired** (5): right as an answer, nothing happens until his Mac and PC are paired.
+8. **WEB, today's number** (4): index, gold, inflation, the Fed rate get what the word MEANS or "no price here".
+9. **WIT, no suggestion** (4): a film for tonight, shows like one he names, a car for a budget.
+10. **WIT, letter, caption, rewrite** (4): the letter repeats his order as its text; a caption or "make this sound better" finds nothing without a key.
+
+## Small ones with a tried fix: `exam_talk3.patch` (jarvis/wit/index.js + self.js, on 2d2af3586)
+A holiday greeting after his "How is the day treating you?" got "Was it as good as you thought?"; "nobody called me" after good news got "That detail makes it"; "thank you, you are the best" got the account with the most room. All three are right with it, wit_talk 273 of 273.
+
+## The rest, by team
+- **CALLS** (5): the last call and "nearest <shop>" are taken for a person; "text <person> <message>" without "saying"; "my buddy" stays in the name; "hang up" explains a button.
+- **DASH** (6): what a page says opens the page; "my dashboard" explains a button; the news since the day before shows only a headline; last month is ignored; payout answer too long; news read raw.
+- **MAKE** (3): take a panel off, move a panel; asks the city though he knows it. · **MEMORY** (2): take X off the list looks for "X on your list off my list"; undo right after a timer.
+- **PHONE** (3): a named shortcut is seven lines of homework; phone volume; a post could be made ready for his own tap.
+- **WIT** (9): a debate still swallows a new wish (2) · an empty nod to a plain line (3) · what he thinks of him finds nothing (3) · "need somebody to talk to" gets flirting advice (1).
+- **SCREEN** (3): his own list of skills and a "who would win" show only the first line; the point is behind More.
+- **BRAIN** (2): a sports calendar question gets his own day; an account figure for a thank-you (patch above).
+
+## What no longer happens
+A private line after "For which city?" went to the weather service: closed. Numbers drawn as list badges, time in a far city, a bill split in ways, jokes without a punchline, a game that ate every line: right now. Questions about the world that got his trading or his day: 10, now 1.
