@@ -35,7 +35,7 @@ export function createLauncher({ win, mem, later = (f, ms) => setTimeout(f, ms),
   /** the button stands under the answer; where no answer is drawn (a live talk, another page) it stands by itself over the bottom */
   function show(door, more) {
     hide(); style(); const mine = ++turn, seen = () => [...D(win).querySelectorAll('a[data-door]')].some((a) => a.dataset.door === door.id && a.getClientRects().length), box = D(win).querySelector('#ans .jacts');
-    const draw = () => { if (mine !== turn || !box || seen()) return; for (const a of [...box.querySelectorAll('a.jgo')]) if (a.href === door.web || a.href === door.app) a.remove(); box.prepend(button(door)); (more || []).forEach((x) => box.append(button(x))); box.hidden = false; };
+    const draw = () => { if (mine !== turn || !box || seen()) return; for (const a of [...box.querySelectorAll('a.jgo')]) if ([door, ...(more || [])].some((x) => a.href === x.web || a.href === x.app)) a.remove(); box.prepend(button(door)); (more || []).forEach((x) => box.append(button(x))); box.hidden = false; };
     const drawn = () => { win.removeEventListener('jarvis:reply', drawn); draw(); }; win.addEventListener('jarvis:reply', drawn); later(() => win.removeEventListener('jarvis:reply', drawn), 20000);          // the page clears its buttons when the answer comes: ours go in right after
     timer = later(() => { if (mine === turn && D(win).getElementById('ans') && D(win).getElementById('ans').dataset.busy !== '1') draw(); if (mine !== turn || seen() || !D(win).body) return; plate = D(win).createElement('div'); plate.id = 'jdoor'; plate.append(button(door)); D(win).body.append(plate); timer = later(hide, 30000); }, 1100);
   }
