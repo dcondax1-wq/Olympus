@@ -621,7 +621,7 @@ export function createEar(o) {
   /** an older rule answered: what the talk is about is remembered all the same */
   async function topicOf(q) { if (topicAt === turn) return; const f = await Sense.find(core(q), { topics: topicsNow() }).catch(() => null); if (f && f.s.topic && f.score >= (f.by === 'meaning' ? 0.6 : 0.8) && !(topic && near(topicAt, 1) && f.score < 0.7)) hint = { topic: f.s.topic, at: turn }; }
   async function after(q, r) {
-    if (!smart() && r && r.intent === 'core_ask' && /Send it to the AI/i.test(r.text || '')) r = { ...r, pending: false, text: 'That one takes the smart brain, sir, and it is off.', say: 'That one takes the smart brain, sir.', intent: 'no_answer', links: [], from: '', private: true };
+    if (!smart() && r && r.intent === 'core_ask' && /Send it to the AI/i.test(r.text || '')) { const W = globalThis.window && (window.JWIT || (window.JWITUP && (await up()))), w = W ? W.hear(q, {}) || W.chat(q) || W.honest(q) : null, s = w ? w.text : 'That one takes the smart brain, sir, and it is off.'; r = { ...r, pending: false, text: s, say: s, intent: 'no_answer', links: (w && w.links) || [], from: '', private: true }; }
     if (!smart() && r && !EMPTY(r) && !r.pending && r.src !== 'ear' && !/^(?:refuse|secret|h_)/.test(r.intent || '') && low(r.asked || q) === low(q) && misfit(q, r) && !(/^(?:agency|bz_who)$/.test(r.intent) && on('sale')) && !(/^market$/.test(r.intent) && on('market'))) r = { links: [], ...((await up()) || { honest: () => ({ text: 'I do not have that one.', say: 'I do not have that one.' }) }).honest(q), src: 'ear', human: 'ear', intent: 'no_answer', private: true, from: '' };
     if (!smart() && r && !EMPTY(r)) await topicOf(q);
     const t = core(q); if (!t) return r;

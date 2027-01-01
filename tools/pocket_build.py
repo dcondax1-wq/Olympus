@@ -11,6 +11,8 @@ OURS = ("core", "agency", "friday", "connector")                       # never t
 def wanted():
     """core, and every python file of the repo it really imports"""
     import modulefinder
+    gone = [d for d in (*OURS, "agency/os") if not any((ROOT / d).glob("*.*"))]          # 2027-01-01: a checkout without friday/ packed 234 files instead of 257, said so proudly, and the engine on the phone never started again
+    if gone: raise SystemExit(f"Not packed: {', '.join(gone)} is not in this folder, and without it the engine on the phone does not start. (git sparse-checkout add {' '.join(gone)})")
     F = {p for p in (ROOT / "core").rglob("*") if p.is_file()} | {p for p in (ROOT / "agency/os").rglob("*") if p.is_file()} | {p for p in (ROOT / "friday").glob("*.py*")} | {p for p in (ROOT / "connector").glob("*.json")}; seen, todo = set(), [p for p in F if p.suffix == ".py"]
     while todo:
         p = todo.pop()

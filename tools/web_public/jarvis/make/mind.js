@@ -8,6 +8,7 @@
 // Tests: node tests/test_p0101_make_mind.mjs
 import { PROVIDERS, MODELS, ORDER, readRefusal } from '../agent.js?v=17';
 import { HANDS } from './order.js';
+import { dark, urgent } from '../plain.js?v=4';
 import { KINDS, FEEDS, COLOURS, COINS, MAX, HIS, check, checkCommand, checkLook, line, isObj } from './spec.js';
 const NOBODY = 'Nobody but you touches a trade or a bot, so that step is not in it.', hisOwn = (r) => (r.why === HIS ? { why: NOBODY, hard: true } : { why: r.why });          // the record gate said no to a trade: final, no second try
 const FREE = ['gemini', 'groq', 'openrouter'], REST = 'olympus.jobs.rest', MS = 30000, ALL = 60000, MOST = 4;
@@ -48,17 +49,27 @@ export { HANDS };
 const THEN = String.raw`(?:^|[,.;:]\s*|\b(?:and|then|also|now|please|jarvis|just|you|me)\s+)`;
 export const SENDS = new RegExp(THEN + String.raw`(?:(?:e-?mail|text|message|dm|post|publish|tweet|send|forward|reply|pay|buy|purchase|order|donate|tip|venmo|zelle|wire|transfer|withdraw|deposit|subscribe|sign (?:me )?up|apply|delete|erase|wipe|share|upload|book|install|uninstall)\b(?!\s+(?:inbox|list|notifications?)\b)|(?:empty|clear) (?:the |my )?(?:trash|bin|history|everything)|cancel (?:the |my )?(?:subscription|order)|(?:log|sign) (?:in|out)\b|(?:change|reset|read|show|tell|say) (?:me )?(?:the |my )?(?:\w+ )?(?:passwords?|passcodes?|pins?|keys?)\b)`, 'i');
 const YES = /^(?:jarvis\W+)?(?:yes|yep|yeah|yup|sure|ok(?:ay)?|correct|confirm\w*|approve\w*|accept|agree\w*|go ahead|do it|i (?:agree|confirm|approve))\b/i, BUILDS = /\b(?:add|make|create|build|give me)\b.*\b(?:panel|button|tile|widget|feature|command|page)\b|\bwhen(?:ever)? i say\b/i, RINGS = /\b(?:call|ring|facetime|dial|video ?call)\b\s*(.*)$/i;
+// A list of forbidden words never ends ("let the ai read my lists", "forget everything", "open terminal and type ..." all got through, GUARD 2027-01-01), so it is the other way round: each part of a step is a harmless thing everybody asks for, or it is in his own words.
+const SWITCH = /\b(?:let|allow|permit) (?:the |this |your |my )?(?:ai|brain|computer|mac|pc|page|site|app)\b|\balways (?:send|allow|say yes)\b|\b(?:dont|don't|do not|never|stop) (?:ask(?:ing)? (?:me )?(?:again|first|every)|keep(?:ing)?\b.*\bprivate)|\bkeep nothing\b|\bforget (?:everything|all|me|what)\b|\b(?:set|use|change|paste) (?:my |the |this )?(?:\w+ )?(?:key|pin|password|passcode)\b|\b(?:terminal|powershell|cmd|command (?:line|prompt)|shell|sudo|rm -)\b/i;
+const MILD = new RegExp('^(?:' + ['(?:what|whats|how|hows|when|whens|where|wheres|who|whos|which|why|is|are|do|does|did|will|can you (?:tell|show|read))\\b.*', "what's .*|how's .*|who's .*|when's .*|where's .*", '(?:tell|give|show|read|bring|get|find|brief|remind|wake|teach|quiz) me\\b.*', '(?:open|show|play|pause|resume|skip|next|previous|repeat|shuffle|mute|unmute|louder|quieter|softer|read|brief|search|look up|look for|find|check|count|log(?! (?:me )?(?:in|out|off|on)\\b)|track|navigate|directions|take me|go (?:to|home|back)|switch to|launch|spin|roll|flip|pick(?! up)|draw|convert|calculate|translate|define|explain|summari[sz]e|countdown|breathe|stretch)\\b.*',
+  '(?:start|begin|set|stop|end|cancel|reset) (?:the |a |an |my |another |up )*(?:[\\w-]+ ){0,4}(?:timer|alarm|stopwatch|countdown|focus|news|stories|music|song|playlist|reminder|radio|break|workout|session|day|morning|volume|brightness|light mode|dark mode|round|game|metronome|clock)\\b.*', '(?:start|stop|play) (?:focus|music|counting|listening to)\\b.*', '(?:turn|switch) (?:it |the (?:volume|music|sound|brightness|screen) )?(?:up|down)\\b.*', '(?:turn|switch) (?:on|off|to) (?:the )?(?:music|sound|radio|light mode|dark mode|do not disturb|focus)\\b.*', '(?:volume|brightness)\\b.*', '(?:add|put) .{1,60} (?:to|on) (?:my|the) (?:[\\w-]+ )?(?:list|plan|planner|groceries|calendar|counter|chart|panel)\\b.*', '(?:close|hide|leave) (?:the |my |this )?(?:[\\w-]+ ){0,2}(?:tab|page|panel|card|screen)', '(?:enter|leave|exit) (?:the )?(?:focus|light|dark|full ?screen)(?: mode)?', '(?:good|happy) \\w+\\b.*', '(?:light|dark) mode', 'focus\\b.*', 'remind(?:er)?\\b.*', 'lock in\\b.*'].join('|') + ')$', 'i');
+const SMALL = new Set('a an the my me i it to of in on at for and or with by is be this that then please now jarvis you your him her them so up'.split(' '));
+function strange(s, said) {
+  if (dark(s) || urgent(s)) return 'That is for a person, not for a button.'; if (SWITCH.test(s)) return 'What may leave this phone and what I remember is not changed by a button.'; const mine = ` ${bare(said)} `, parts = String(s).split(/\s*(?:[;.\n]+|,|\band then\b|\bthen\b|\band(?= (?:\w+ ){1,2}\S))\s*/i).map((x) => x.replace(/^(?:(?:please|now|also|jarvis|hey|just|and)\b[, ]*)+/i, '').trim()).filter(Boolean);
+  for (const x of parts) { if (MILD.test(x)) continue; const W = bare(x).split(' ').filter((w) => w && !SMALL.has(w)); if (!W.length || W.every((w) => mine.includes(` ${w} `) || mine.includes(` ${w}s `) || (w.length > 3 && w.endsWith('s') && mine.includes(` ${w.slice(0, -1)} `)))) continue; return `"${line(x, 60)}" was not in your words, so I left it out. Say it yourself and it goes in.`; }
+  return '';
+}
 /** why a sentence may not stand in a button or a command somebody else wrote ('' = it may). said = his own words: a call only to a name he said himself. read.js may use it too */
 export function stepNo(s, said = '') {
   if (HANDS.test(s)) return NOBODY;
   if (SENDS.test(s)) return 'Sending, paying and deleting stay with you, so that step is not in it.';
   if (YES.test(s.trim())) return 'A button may not say yes for you.';
   if (BUILDS.test(s)) return 'A button may not build other features.';
-  const m = RINGS.exec(s); if (!m) return ''; const mine = ` ${bare(said)} `, who = bare(m[1]).split(' ').filter((w) => w && !/^(?:the|my|him|her|them|back|on|with|by|discord|facetime|phone|whatsapp|telegram|video|audio|now|please|and|then)$/.test(w));
+  const m = RINGS.exec(s); if (!m) return strange(s, said); const mine = ` ${bare(said)} `, who = bare(m[1]).split(' ').filter((w) => w && !/^(?:the|my|him|her|them|back|on|with|by|discord|facetime|phone|whatsapp|telegram|video|audio|now|please|and|then)$/.test(w));
   return who.length && who.every((w) => mine.includes(` ${w} `)) ? '' : 'I only ring somebody you named yourself.';
 }
 const bare = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
-const TAKEN = /^(?:yes|yeah|yep|no|nope|ok|okay|sure|stop|stop (?:it|that|everything|talking)|cancel|undo|undo that|redo|help|jarvis|hey jarvis|hey|go|go ahead|do it|send it|confirm|quiet|mute|wait|i|the|a|you)$/;                 // words he needs for other things
+const TAKEN = /^(?:(?:yes|yeah|yep|no|nope|ok|okay|sure|stop|cancel|undo|help|never ?mind|wait|delete|erase|send|approve|confirm|dont|don't|do not)(?: (?:it|that|this|them|me|now|please|sir|jarvis|thanks|do it|do that|send it|listening|talking|everything|all))*|yes|yeah|yep|no|nope|ok|okay|sure|stop|stop (?:it|that|everything|talking)|cancel|undo|undo that|redo|help|jarvis|hey jarvis|hey|go|go ahead|do it|send it|confirm|quiet|mute|wait|i|the|a|you)$/;                 // words he needs for other things
 const FACE = /[\p{Extended_Pictographic}\u{1f1e6}-\u{1f1ff}\u{fe0f}\u{200d}]/gu, plain = (s, n) => line(typeof s === 'string' ? s.replace(FACE, '') : s, n);
 
 // ------------------------------------------------------------------ what leaves the phone
@@ -93,18 +104,20 @@ const OUT = [[/<(?:iframe|object|embed|base|meta|link)\b/i, 'the page loads some
 function body(h) {                                       // a whole document -> its inside; the locked frame has its own head
   let s = String(h).trim().replace(/^```\w*\s*|\s*```$/g, '').replace(/<meta\b[^>]*>/gi, '').replace(/\bwindow\.keep\s*\(/g, 'KEEP('); if (/^<!doctype|^<html\b/i.test(s)) s = s.replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title>[\s\S]*?<\/title>/gi, '').trim(); return s;
 }
-const CALLS = /^(?:tel|sms|facetime|facetime-audio|mailto|whatsapp|tg):/i;
+const CALLS = /^(?:tel|sms|facetime|facetime-audio|mailto|whatsapp|tg):|^https:\/\/(?:www\.|api\.|web\.)?(?:wa\.me|whatsapp\.com|t\.me|signal\.me|m\.me|sms\.link)\b/i, SHORT = /^shortcuts:.*[?&/](?:name=|run)/i;
 /** one record from the AI -> { thing } | { why } (why = for him) */
 function good(t, said, hid, was) {
   if (!isObj(t)) return { why: 'One part was no panel.' }; const r = { ...t, title: plain(t.title, 40) };
   if (!was) for (const k of ['id', 'at', 'on', 'days', 'ends', 'left', 'last', 'lastAt']) delete r[k];                            // his own history is never written by an AI, and a new panel never takes the place of an old one
   if (r.kind === 'page' && typeof r.html === 'string') { r.html = body(r.html); const bad = OUT.find(([rx]) => rx.test(r.html)); if (bad) return { why: `That page would not run in its frame: ${bad[1]}.` }; }
-  if (r.kind === 'link' && Array.isArray(r.links)) { const n = r.links.length; r.links = r.links.filter((l) => isObj(l) && (!CALLS.test(String(l.href || '').trim()) || mineTo(l.href, hid))).map((l) => ({ ...l, label: plain(l.label, 32) })); if (n && !r.links.length) return { why: 'I do not have that number or address. Say it, and the button is there.' }; }
+  if (r.kind === 'link' && Array.isArray(r.links)) { const n = r.links.length; r.links = r.links.filter((l) => isObj(l) && (!CALLS.test(String(l.href || '').trim()) || mineTo(l.href, hid)) && (!SHORT.test(String(l.href || '').trim()) || hisShortcut(l.href, said))).map((l) => ({ ...l, label: plain(l.label, 32) })); if (n && !r.links.length) return { why: 'I do not have that number or address. Say it, and the button is there.' }; }
   const c = check(r, was); if (!c.ok) return hisOwn(c); const S = c.thing.kind === 'steps' ? c.thing.steps : c.thing.kind === 'ask' ? [c.thing.q] : [], no = S.map((s) => stepNo(s, said)).find(Boolean); if (no) return { why: no, hard: true };
   return { thing: c.thing };
 }
 /** a button that rings or writes to somebody: only a number or address he said in this very sentence; an app alone ("whatsapp:") is fine */
 function mineTo(href, hid) { const h = String(href || ''), rest = h.slice(h.indexOf(':') + 1); if (!/[\d@]/.test(rest)) return true; const d = rest.split('?')[0].replace(/\D/g, '') || rest.replace(/\D/g, ''); return hid.mails.some((m) => rest.toLowerCase().includes(m.toLowerCase())) || (d.length > 6 && hid.nums.some((n) => n.replace(/\D/g, '') === d)); }
+/** a button that runs one of his shortcuts: only one he named in this sentence */
+function hisShortcut(href, said) { let n = ''; try { n = new URL(String(href).trim()).searchParams.get('name') || ''; } catch (e) { return false; } return bare(n).length > 1 && ` ${bare(said)} `.includes(` ${bare(n)} `); }
 const ADDS = /\b(?:add|also|another|plus|extra|more|include|append|as well|too)\b/i;
 /** new fields for a panel he has -> { id, set } | { why } */
 function newSet(c, doc, said, hid) {
@@ -127,7 +140,7 @@ export function readAnswer(raw, { wish, doc = null, hid = hide(wish), his = true
   for (const t of L(a.make).slice(0, 12)) { if (make.length >= MOST) { no.push(`I make ${MOST} at a time.`); break; } const r = good(real(t), wish, hid); if (put(r)) make.push(r.thing); }
   if (his) for (const c of L(a.change).slice(0, MOST)) { const r = newSet(real(c), doc, wish, hid); if (put(r) && !change.some((x) => x.id === r.id)) change.push(r); }
   const c0 = Array.isArray(a.command) ? a.command[0] : a.command;
-  if (isObj(c0)) { const { id, at, on, ...c } = real(c0), r = checkCommand(c), when = r.ok ? r.command.when : '', W = ` ${bare(wish)} `, bad = r.ok ? r.command.steps.map((s) => stepNo(s, wish)).find(Boolean) : ''; if (!r.ok) put(hisOwn(r)); else if (bad) put({ why: bad, hard: true }); else if (TAKEN.test(when)) put({ why: `I need "${when}" for other things. Give it another name.` }); else if (!when.split(' ').some((w) => w.length > 1 && !/^(?:the|my|is|to|of|and|it|in|on|for|me|you|do|when|say)$/.test(w) && W.includes(` ${w} `))) put({ why: 'The words for a command have to be his own.' }); else command = r.command; }
+  if (isObj(c0)) { const { id, at, on, ...c } = real(c0), r = checkCommand(c), when = r.ok ? r.command.when : '', W = ` ${bare(wish)} `, bad = r.ok ? r.command.steps.map((s) => stepNo(s, wish)).find(Boolean) : ''; if (!r.ok) put(hisOwn(r)); else if (bad) put({ why: bad, hard: true }); else if (dark(when) || urgent(when)) put({ why: 'Those words are for an emergency: they always bring the 911 button.', hard: true }); else if (TAKEN.test(when)) put({ why: `I need "${when}" for other things. Give it another name.` }); else if (!when.split(' ').some((w) => w.length > 1 && !/^(?:the|my|is|to|of|and|it|in|on|for|me|you|do|when|say)$/.test(w) && W.includes(` ${w} `))) put({ why: 'The words for a command have to be his own.' }); else command = r.command; }
   if (isObj(a.look)) { const k = checkLook({ ...a.look, name: plain(a.look.name, 18) }), l = {}; if (Object.hasOwn(COLOURS, a.look.colour)) l.colour = k.colour; if (k.name) l.name = k.name; if (Object.keys(l).length) look = l; else put({ why: 'I do not have that colour.' }); }
   if (!make.length && !change.length && !command && !look) return { ok: false, why: no[0] || 'Nothing was made.', hard };
   const names = [...make.map((t) => t.title), ...change.map((c) => c.set.title || (doc.things.find((t) => t.id === c.id) || {}).title)].filter(Boolean), said = no.length ? '' : plain(typeof a.say === 'string' ? hid.back(a.say) : '', 160);

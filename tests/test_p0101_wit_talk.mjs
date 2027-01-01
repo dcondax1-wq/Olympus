@@ -97,6 +97,6 @@ const st = W.style('hi'); is('the sheet for an AI: short enough, knows the hour 
     is(`${first} > ${q}: left to the others`, run([first, q])[1] === '-', run([first, q]));
   is('with a yes or no open, or an AI on, no filler', run(['my grandma died', 'she was 91'], { busy: true })[1] === '-' && run(['my grandma died', 'she was 91'], { smart: true }).join() === '-,-');
   { W.fresh(); const r = { text: 'Last week: -$468.50 over 5 live trades.', say: 'x', intent: 'n_week', links: [{ href: 'x' }] }; W.note('my friend moved away last week', r); is('a life story is not answered with the trades', !/trades/.test(r.text) && !r.links.length, r); }
-  for (const q of ['how did i do last week', 'my trades last week', 'i made money with the bot last week']) { const r = { text: 'Last week: -$468.50 over 5 live trades.', say: 'x', intent: 'n_week', links: [] }; W.note(q, r); is(`his numbers stay his numbers: ${q}`, /trades/.test(r.text), r.text); }
+  for (const q of ['I opened an account at Cedar Bank today, 300 dollar bonus, deposit 1000 within 90 days', 'I deposited 400 for the bonus', 'how did i do last week', 'my trades last week', 'i made money with the bot last week']) { const r = { text: 'Last week: -$468.50 over 5 live trades.', say: 'x', intent: 'n_week', links: [] }; W.note(q, r); is(`his numbers stay his numbers: ${q}`, /trades/.test(r.text), r.text); }
 }
 console.log(`${ok}/${ok + bad} passed`); process.exit(bad ? 1 : 0);
