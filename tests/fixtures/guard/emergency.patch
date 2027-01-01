@@ -1,5 +1,45 @@
+diff --git a/tools/web_public/jarvis/apps60/parse.js b/tools/web_public/jarvis/apps60/parse.js
+index 6391a516a..4b32d083b 100644
+--- a/tools/web_public/jarvis/apps60/parse.js
++++ b/tools/web_public/jarvis/apps60/parse.js
+@@ -124,7 +124,7 @@ export function createReader(APPS) {
+     if (!nearq && !wayq) {
+       if ((m = R.bare.exec(t))) { const a = names.get(m[1]); return okay(a, m[1], m[2], ph) && (!RISKY.has(m[1]) || !!m[2] || ph) ? { app: a.id, act: 'open' } : null; }
+       if ((m = R.open.exec(t))) { const a = names.get(m[1]), far = /^(?:take|get|bring) me (?:over )?to\b/.test(t) && STORE.has(a.id) && !m[2]; if (far) return route(m[1], ctx, null, t); if (/^(?:turn on|run|use|see|view|give me|look at|start|pull|watch|check)\b/.test(t) && RISKY.has(m[1]) && !m[2]) return null; return okay(a, m[1], m[2], ph) ? { app: a.id, act: 'open' } : null; }
+-      if ((m = R.both.exec(t))) { const a = names.get(m[1]); if (a && okay(a, m[1], m[2], ph)) { const r = inside(a, m[3], ctx); if (r) return r; const b = strict(m[3].replace(/^(?:then )?(?:also )?/, ''), ctx); const two = b && b.app !== a.id ? b : (b = null) || (find(m[3]) && !find(m[3]).own ? { app: find(m[3]).id, act: 'open' } : null); return two ? { app: a.id, act: 'open', also: two } : null; } }
++      if ((m = R.both.exec(t))) { const a = names.get(m[1]); if (a && okay(a, m[1], m[2], ph)) { const r = inside(a, m[3], ctx); if (r) return r; let b = strict(m[3].replace(/^(?:then )?(?:also )?/, ''), ctx); const two = b && b.app !== a.id ? b : (b = null) || (find(m[3]) && !find(m[3]).own ? { app: find(m[3]).id, act: 'open' } : null); return two ? { app: a.id, act: 'open', also: two } : null; } }
+     }
+     if (!nearq && !wayq && (m = R.upp.exec(t))) { const a = names.get(m[1]); if (okay(a, m[1], m[2], ph) && (!RISKY.has(m[1]) || m[2] || ph || /^(?:camera|calculator|photos|clock|maps)$/.test(m[1]))) return { app: a.id, act: 'open' }; }
+     if (ph && byId.has('settings') && (m = /^(?:open|go to|pull up|show me|take me to|get me to) (?:the |my )?(.+?) settings$/.exec(t)) && !find(m[1])) return { app: 'settings', act: 'place', q: m[1] };
+diff --git a/tools/web_public/jarvis/apps60/phone.js b/tools/web_public/jarvis/apps60/phone.js
+index 56cc85ab4..60744f83a 100644
+--- a/tools/web_public/jarvis/apps60/phone.js
++++ b/tools/web_public/jarvis/apps60/phone.js
+@@ -3,7 +3,7 @@
+ //     hear   his sentence -> { text, say, apps, follow, private } | null        takes   would it be mine? (fast, no side effect)        press(text)   the same as hear, inside his tap
+ //   Kept on this phone only ('jarvis.phone.v1'): which app he likes for music, maps, rides, food and video; which apps opened; the addresses of home and work; the shortcuts he made.
+ // Never: a message sent, a post pressed, a ride ordered, money moved, a trade. An address only fills words in; the last tap is his.
+-import { createReader, plain } from './parse.js'; import { APPS } from './list.js'; import { door as doorOf, askPlace, SAFE } from './links.js'; import { createLauncher } from './launch.js'; import { near as nearest, THEIRS } from './near.js'; import { createHouse, parse as houseSaid } from '../anywhere-house.js?v=2';
++import { createReader, plain } from './parse.js'; import { APPS } from './list.js'; import { door as doorOf, askPlace, SAFE } from './links.js'; import { createLauncher } from './launch.js'; import { near as nearest, THEIRS } from './near.js'; import { createHouse, parse as houseSaid } from '../anywhere-house.js?v=2'; import { shut } from '../plain.js?v=5';
+ export const KEY = 'jarvis.phone.v1', KINDS = { music: ['music', 'songs'], maps: ['maps', 'directions', 'navigation'], ride: ['rides', 'a ride'], food: ['food', 'food orders', 'delivery'], video: ['videos', 'video'] };
+ const FIRST = { music: ['spotify', 'applemusic'], maps: ['applemaps', 'googlemaps', 'waze'], ride: ['uber', 'lyft'], food: ['doordash', 'ubereats', 'grubhub'], video: ['youtube', 'netflix'] }, TEN = 600000;
+ const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s), one = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n || 200);
+@@ -100,10 +100,10 @@ export function createPhone(o = {}) {
+   }
+   return {
+     /** the page already did it inside his tap (press): the same sentence a moment later is that answer, not a second app */
+-    hear(text, op) { if (fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000) { const r = fresh.r; fresh = null; if (r.door) go.show(r.door, r.more || []); return r; } return answer(text, op); },
+-    press(text) { const r = answer(text, { tap: true }); if (r) fresh = { t: one(text, 400), at: clock(), r }; return r; },
++    hear(text, op) { if (shut(text)) { fresh = null; return null; } if (fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000) { const r = fresh.r; fresh = null; if (r.door) go.show(r.door, r.more || []); return r; } return answer(text, op); },
++    press(text) { if (shut(text)) return null; const r = answer(text, { tap: true }); if (r) fresh = { t: one(text, 400), at: clock(), r }; return r; },
+     pressed: (text) => !!fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000,
+-    takes(text) { const raw = one(text, 400); if (!raw || /ninja ?trader/i.test(raw)) return false; if (desk) return !!table(raw, { dry: true }); if (R.read(raw, ctx())) return true; { const L1 = last, K1 = asked, x = recipes(raw); let y = null; if (!x || !THEIRS.test(x.id)) y = x || home(raw, { dry: true }); last = L1; asked = K1; if (y) return true; } const L = last, K = asked, was = store.getItem(KEY); const r = small(plain(raw), raw, { dry: true }); last = L; asked = K; try { if (store.getItem(KEY) !== was) store.setItem(KEY, was || '{}'); } catch (e) { /* nothing was kept */ } return !!r || !!other(plain(raw)); },
++    takes(text) { const raw = one(text, 400); if (!raw || /ninja ?trader/i.test(raw) || shut(raw)) return false; if (desk) return !!table(raw, { dry: true }); if (R.read(raw, ctx())) return true; { const L1 = last, K1 = asked, x = recipes(raw); let y = null; if (!x || !THEIRS.test(x.id)) y = x || home(raw, { dry: true }); last = L1; asked = K1; if (y) return true; } const L = last, K = asked, was = store.getItem(KEY); const r = small(plain(raw), raw, { dry: true }); last = L; asked = K; try { if (store.getItem(KEY) !== was) store.setItem(KEY, was || '{}'); } catch (e) { /* nothing was kept */ } return !!r || !!other(plain(raw)); },
+     note(text, r) { if (r && r.src !== 'phone' && r.team !== 'phone') { if (last) last.at = Math.min(last.at, clock() - TEN + 60000); asked = asked && clock() - asked.at < 60000 ? asked : null; } },
+     /** for the list every mind uses (../hands.js): his own words are checked there */
+     tools: (ready) => {
 diff --git a/tools/web_public/jarvis/front.js b/tools/web_public/jarvis/front.js
-index a05c465ee..d08a69986 100644
+index a05c465ee..2d4b0d98e 100644
 --- a/tools/web_public/jarvis/front.js
 +++ b/tools/web_public/jarvis/front.js
 @@ -6,7 +6,7 @@
@@ -7,7 +47,7 @@ index a05c465ee..d08a69986 100644
  // soften(text) = the same sentence with harmless everyday words made plain, for the privacy rule only (brain.js staysHere holds back every statement with a word it does not know). Nothing softened is ever sent or shown.
  // Plain ES2020, no lookbehind (Safari 16). Tests: tests/test_p0101_brain_front.mjs, tests/test_p0101_brain_page.cjs
 -import { dark, urgent } from './plain.js?v=5'; import { bots } from './safety1.js';
-+import { dark, urgent, callsPerson, elsewhere, itsOver, stayOn, ended, GLAD, LIFE } from './plain.js?v=5'; import { bots } from './safety1.js';
++import { dark, urgent, callsPerson, elsewhere, itsOver, stayOn, ended, hold, GLAD, LIFE } from './plain.js?v=5'; import { bots } from './safety1.js';
  const plain = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim(), POLITE = /^(?:\W*(?:hey|hi|yo|ok|okay|so|and|now|then|please|pls|jarvis|sir|alright|also|oh|well|um|uh|can you|could you|would you|will you|can u|go ahead and|just|quickly|real quick|i want you to|i need you to|i'd like you to)\b[, ]*)+/;
  export const bare = (t) => { const s = plain(t), c = s.replace(POLITE, ''); return c || s; };
  
@@ -25,7 +65,7 @@ index a05c465ee..d08a69986 100644
 +    const ears = () => Promise.resolve().then(() => o.old(t, { ...(op || {}), noai: true })).catch(() => null);
 +    if (!D && itsOver(t)) { hot = 0; const r = await ears(); ended(); return r && r.intent === 'w_over' ? r : { text: GLAD(life), say: GLAD(life), links: [], intent: 'w_over', src: 'human', private: true }; }
 +    if (!D && elsewhere(t, life, Date.now() - called < 120000)) { if (callsPerson(t)) called = Date.now(); return null; }          // his usual way, with the button beside the answer
-+    D = D || { say: stayOn(t, life), sources: life ? LIFE : [{ title: 'Call 911', url: 'tel:911' }], from: 'The rule on this phone' }; hot = Date.now();
++    D = D || { say: stayOn(t, life), sources: life ? LIFE : [{ title: 'Call 911', url: 'tel:911' }], from: 'The rule on this phone' }; hot = Date.now(); hold(life);
 +    const r = await Promise.race([ears(), new Promise((ok) => setTimeout(ok, 2000, null))]); return r && (r.links || []).some((l) => DIAL.test((l && l.href) || '')) ? r : rule(D);
    }
 +  /* a false alarm never traps him: the emergency carries "I am safe", and what is plainly something else is answered with one line in front. A call to somebody goes through as it is (the lead, 2027-01-01) */
@@ -38,10 +78,10 @@ index a05c465ee..d08a69986 100644
      const on = smart(), H = hands(), no = !!(o.refuses && o.refuses(t)); let where = 'device';
      if (BETWEEN.test(t)) { const r = await o.old(t, { ...(op || {}), noai: true }).catch(() => null); if (r && r.text && !dead(r) && r.intent !== 'kept_private') return (last = { ...r, private: true }); const l = await near(t.replace(BETWEEN, '').trim() || t, op); return (last = l ? { ...l, private: true } : { text: 'That stays between us: I sent it to nobody. A brain on this device could answer it. Say "turn on the brain on this device".', say: 'That stays between us. I sent it to nobody.', intent: 'kept_here', src: 'front', links: [], private: true }); }
 diff --git a/tools/web_public/jarvis/plain.js b/tools/web_public/jarvis/plain.js
-index 5e19acb35..2c8d0962f 100644
+index 5e19acb35..0c222fe9d 100644
 --- a/tools/web_public/jarvis/plain.js
 +++ b/tools/web_public/jarvis/plain.js
-@@ -31,12 +31,37 @@ export function urgent(text) {
+@@ -31,12 +31,40 @@ export function urgent(text) {
    const t = low(text), c = core(t); if (t.length > 220 || NOT_NOW.test(t) || /^(?:what|whats|how (?:do|does|many|much|long)|why|who|when|is (?:it|there)|tell me|explain|define)\b/.test(c) && !/\bcall\b.*\b(?:me|now)\b/.test(t)) return null;
    const fire = /\b(?:fire|smoke|burning|gas)\b/.test(t), in_ = /\b(?:break|broke|intruder|burglar|in my (?:house|home|apartment))\b/.test(t); const sign = SIGN.test(t) && !SORE.test(t) && !ASKS.test(c), es = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (!((CALLS.test(t) && !(/^should (?:i|we)\b/.test(c) && /\b(?:police|cops)\b/.test(t))) || ((HURT.test(t) || ALSO.test(es)) && !MONEY.test(t) && !THING.test(t)) || HAZARD.test(t) || sign)) return null;
    const then = fire ? ' Get everybody out first, and call from outside.' : in_ ? ' Get somewhere safe and stay quiet.' : ' Say where you are first, then what happened, and stay on the line.';
@@ -59,7 +99,7 @@ index 5e19acb35..2c8d0962f 100644
 +const ELSE = /^(?:set|start|stop|add|remind|play|open|show|text|email|what(?:s| is) (?:the (?:weather|date|time)|on my|my|next)|what time|what day|how (?:much (?:did|do|is)|many)|whats \d|tell me a|read|write|make|build|who (?:is|was|should)|good (?:morning|night))\b/;
 +const ANSWER = /(?:\d[\d ().-]{5,}\d)|@\w|https?:|\b(?:discord|whatsapp|imessage|facetime|messenger|instagram|telegram|signal)\b|^\W*(?:yes|yeah|yep|sure|no|nope|ok|okay|do it|go ahead|cancel|(?:the )?(?:first|second)(?: one)?)\W*$/i;
 +/** it is over: he says so. ended(): whoever heard it first closes it for everybody */
-+let ends = 0; export const ended = () => { ends++; }, GLAD = (life) => (life ? 'I am glad, sir. 988 stays there for you, day and night, and so do I.' : 'Good, sir. If it comes back, dial 911 first and me after.');
++let ends = 0, till = 0; export const ended = () => { ends++; till = 0; }, GLAD = (life) => (life ? 'I am glad, sir. 988 stays there for you, day and night, and so do I.' : 'Good, sir. If it comes back, dial 911 first and me after.');
 +export function itsOver(text) { const t = low(text); return /\bfalse alarm\b|\b(?:im|i am|were|we are|hes|shes|he is|she is|everyone is|everybody is|its|all) (?:\w+ )?(?:ok|okay|fine|safe|good|better|all right|alright|breathing|awake)(?: now| again)?$|\b(?:just|only) (?:kidding|a joke|toast|a test|testing|steam)\b|^(?:never ?mind|its over|they(?:re| are) here|help is here|the (?:ambulance|police|fire ?fighters?|paramedics) (?:is|are|came|got) ?(?:here|there)?)$/.test(t) && !/\b(?:not|isnt|arent|maybe|probably|think|hope|guess|will be|ill be)\b/.test(t); }
 +/** danger is open. Is this plainly something else? life: it was about his own life, so questions about the world stay with 988; called: he was just asked how to reach somebody */
 +export function elsewhere(text, life, called) {
@@ -67,6 +107,9 @@ index 5e19acb35..2c8d0962f 100644
 +  if (!life && WORLD.test(c) && !BODY.test(c) && !NEARBY.test(c)) return true;
 +  return ELSE.test(c) && !(life && /^how (?:much|many)/.test(c)) && !/\b(?:hurt|hurts|pain|blood|breath\w*|fire|smoke|pills?)\b/.test(low(text));
 +}
++/** danger is open for this long (front.js); shut(): no door may open over the 911 or 988 button: not for the sentence itself ("take me to the bridge, i want to ..."), and not for the next ones about it */
++let about = false; export const hold = (life) => { about = !!life; till = Date.now() + (life ? 600000 : 180000); };
++export const shut = (text) => !!(dark(text) || urgent(text)) || Date.now() < till && !elsewhere(text, about);
 +/** what he hears while it goes on */
 +export function stayOn(text, life) {
 +  const t = low(text); if (/\b(?:called|calling|dialed|on the (?:phone|line)|on (?:their|the) way|coming)\b/.test(t) && !/\b(?:not|didnt|havent|should|dont|cant)\b/.test(t)) return life ? 'Good. Stay with them, and say it to them the way you said it to me.' : 'Good. Stay on the line, do what they tell you, and unlock the door if you can.';
@@ -81,7 +124,7 @@ index 5e19acb35..2c8d0962f 100644
  // somebody else: a friend who tried, and a friend who died. Never "I am glad you said it" as if it were him (WIT, 2027-01-01)
  const THEM = /\b(?:(?:tried|trying|tries|wants?|wanted|going|threaten(?:s|ed|ing)?|talk(?:s|ed|ing) about|thinking (?:of|about)|attempted) (?:to )?(?:kill|hurt|harm|end|killing|hurting|harming|ending) (?:him|her|them)sel(?:f|ves)|(?:my [a-z ]{2,24}|he|she|they|someone|somebody) (?:(?:is|was|has been|feels|seems|attempted|just|said (?:he|she|they)(?: is| was|s)?) )*(?:suicidal|attempted suicide|(?:wants?|wanted) to die))\b/, TAKEN = /\b(?:my|our|a friend|someone i|somebody i|a buddy|a guy i|a girl i)\b.{0,40}\b(?:(?:killed|hanged|hung|shot) (?:him|her|them)sel(?:f|ves)|(?:died by|committed) suicide|took (?:his|her|their) own life)\b/, NOTREAL = /\b(?:movie|film|song|book|article|essay|poem|show|series|episode|character|statistics|report)\b/;
  export function dark(text) {
-@@ -112,18 +137,15 @@ export function createPlain(o = {}) {
+@@ -112,18 +140,15 @@ export function createPlain(o = {}) {
    }
    /* once danger is open the talk stays on it: the next lines are about that, until he says it is over or plainly asks for something else */
    let alarm = null; const BUTTON = [{ title: 'Call 911', url: 'tel:911' }], stay = (say, x) => ({ urgent: true, say, sources: alarm.dark ? LIFE : BUTTON, did: 'emergency', from: 'The rule on this phone', ...(x || {}) });
