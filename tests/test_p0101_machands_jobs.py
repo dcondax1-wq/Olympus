@@ -32,6 +32,7 @@ class Mac(N.Mac):
     def remind(self, t, at=None, day=False): self.kept.append(("remind", t, at, day)); return "Reminders"
     def event(self, t, a, b, day=False): self.kept.append(("event", t, a, b, day)); return "Home"
     def copy(self, t): self.clip = t
+    def dark(self, on): self.kept.append(("dark", on))
     def shot(self, to, box=None): self.kept.append(("shot", str(to), box)); pathlib.Path(to).write_bytes(b"png")
 
 
@@ -56,6 +57,8 @@ class Discord(Base):
         store.meta("discord.press", "me")
         for why, w in (("busy", "hang up first"), ("front", "pressed nothing"), ("permission", "allow yourself to control my Mac")): self.mac.broken = why; self.no(self.say("call Nova_7 on discord"), w)
         self.assertNotIn("Discord", self.mac.sound)
+    def test_one_call_at_a_time(self):
+        store.meta("discord.press", "me"); self.no(self.say("call Nova_7 and K1 TRX9 on discord"), "One call at a time"); self.assertEqual([], self.mac.asks); self.ok(self.say("nova_7"), "Ringing Nova_7"); self.ok(self.say("give K1 TRX9 a call on discord") if not self.mac.sound.clear() else {}, "Ringing K1 TRX9")
     def test_link_number(self):
         store.meta("discord.press", "me"); r = server.post("run", {"tool": "mac_discord", "args": {"do": "call", "who": "Nova_7", "id": "100200300400500600"}}); self.ok(r, "Ringing"); self.assertEqual("discord://-/channels/@me/100200300400500600", self.mac.asks[-1]["url"]); self.assertEqual("", self.mac.asks[-1]["find"])
         self.ok(self.say("call Nova_7 on discord")); self.assertTrue(self.mac.asks[-1]["url"].endswith("600"))          # kept with the name
@@ -81,6 +84,7 @@ class People(Base):
     def setUp(self): super().setUp(); self.mac.book = [dict(name="Mom", nick="", phones=[["mobile", "(555) 010-2345"]], mails=["m@example.com"]), dict(name="Sam Poe", nick="", phones=[["_$!<Mobile>!$_", "555-010-1111"], ["_$!<Work>!$_", "555-010-2222"]], mails=[]), dict(name="Sam Roe", nick="", phones=[["iPhone", "+44 7700 900123"]], mails=[])]
     def test_facetime(self):
         self.ok(self.say("facetime mom"), "Press Call"); self.assertEqual("facetime://+15550102345", self.mac.went[-1]); self.ok(self.say("facetime audio mom")); self.assertEqual("facetime-audio://+15550102345", self.mac.went[-1]); self.ok(self.say("call mom on facetime")); self.ok(self.say("call mom from my mac"), "iPhone"); self.assertEqual("tel://+15550102345", self.mac.went[-1])
+    def test_call_mom(self): self.ok(self.say("call mom"), "Press Call"); self.assertEqual("tel://+15550102345", self.mac.went[-1]); self.ok(self.say("send mom a text saying I'm late")); self.assertTrue(self.mac.went[-1].endswith("I%27m%20late")); n = len(self.mac.went); self.say("call the roofer"); self.say("call Zed"); self.assertEqual(n, len(self.mac.went))
     def test_two_sams(self): r = self.no(self.say("facetime sam"), "Sam Poe", "Sam Roe"); self.assertFalse(r["ok"]); self.ok(self.say("sam roe"), "Sam Roe"); self.assertEqual("facetime://+447700900123", self.mac.went[-1])
     def test_nobody(self): self.assertFalse(self.no(self.say("facetime Zed"), "no number for Zed")["ok"]); self.assertEqual([], self.mac.went)
     def test_message_ready(self): self.ok(self.say("text mom I'm running late & sorry"), "Press Return to send"); self.assertEqual("sms:+15550102345&body=I%27m%20running%20late%20%26%20sorry", self.mac.went[-1]); self.ok(self.say("text Zed I'm late"), "pick who"); self.assertEqual("sms:&body=I%27m%20late", self.mac.went[-1])
@@ -109,6 +113,10 @@ class Small(Base):
         self.mac.launch(self.mac.A["Safari"]); self.ok(self.say("new tab")); self.assertEqual(["new tab"], self.mac.keys); self.ok(self.say("close this tab")); self.ok(self.say("scroll down on my mac")); next(w for w in self.mac.L if w["app"] == "Safari")["title"] = "Olympus"; self.assertFalse(self.no(self.say("close this tab"), "is me")["ok"])
     def test_apps(self):
         self.ok(self.say("open spotify on my mac")); self.assertEqual("Spotify", self.mac.opened[-1][1]); self.ok(self.say("focus spotify")); self.ok(self.say("open spotify and notes"), "Spotify", "Notes"); self.ok(self.say("switch to notes")); self.ok(self.say("which app is in front"), "Notes")
+    def test_at_once(self):
+        for s, w in (("open spotify", "Spotify"), ("launch chrome", "Google Chrome"), ("open discord", "Discord"), ("switch to notes", "Notes"), ("open the notes app", "Notes")): self.assertEqual("mac_app", self.did(s), s); self.ok(self.say(s)); self.assertEqual(w, self.mac.opened[-1][1])
+        for s in ("open my tasks", "show me my notes", "show me my calendar"): self.assertNotEqual("mac_app", self.did(s), s)          # his own pages of that name come first
+        self.ok(self.say("open youtube")); self.assertIn("youtube.com", self.mac.opened[-1][0]); self.ok(self.say("turn on dark mode on my mac"), "dark"); self.assertEqual(("dark", True), self.mac.kept[-1])
     def test_tail(self):
         self.ok(self.say("volume 40 on my mac")); self.assertEqual(40, self.mac.vol["level"]); self.ok(self.say("pause the music on this computer"))
     def test_trading_stays_closed(self):
