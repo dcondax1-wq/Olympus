@@ -11,6 +11,7 @@ const DESK = /^(?:(?:can|could) you |please )*(?:(?:set up|open|prepare|get) my 
 const COPY = /^(?:(?:can|could) you |please )*(?:copy|put|send) (?:that|this|it|your answer|the answer) (?:on|to|onto|in) (?:(?:my|the) (?:windows )?pc(?:'s)?(?: clipboard)?|(?:my|the) clipboard (?:on|of) (?:my|the) pc)$/i;
 const LINE = 'irm https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/scripts/desk/core.ps1 | iex';          // the same line as in core/win/fresh.py
 const SAVE = /^(?:(?:can|could) you |please )*(?:save|put|keep|write) (?:that|this|it|your answer|the answer)(?: down)? (?:on|to|onto|in) (?:my|the) (?:windows )?pc(?: as (?:an? )?(word|pdf|text)(?: doc(?:ument)?| file)?)?(?: (?:called|named) (.{1,80}))?$/i;
+const PAIR = new URL('../../renaissance/os/page.html?p=remote', import.meta.url).href;
 const NAMES = /\b(?:my|the|this) (?:windows )?pc\b|\bwindows (?:pc|computer)\b/i, KEEP = 10 * 60e3, ASKED = 2 * 60e3;
 const WIN = () => { try { return /Win/.test(navigator.platform || navigator.userAgent || ''); } catch (e) { return false; } };
 export function create({ OS, remote, now = () => Date.now(), hands = null, win = WIN } = {}) {
@@ -26,7 +27,7 @@ export function create({ OS, remote, now = () => Date.now(), hands = null, win =
   async function run(tool, args) {
     if (OS.phone) {          // a phone: only when it is paired, and only with the PC itself
       const R = await far().catch(() => null), s = R && R.state ? R.state() : {};
-      if (!s.paired) return win() ? line('I do that from the Olympus that runs on this PC. Open it here and say it there.', 'pc_off', `Is it not on this PC yet? Open PowerShell, paste this once:\n${LINE}`, [{ href: 'http://127.0.0.1:4870/', label: 'Open Olympus on this PC' }]) : line('Your PC does that. Pair this phone once: on the PC open Olympus and say, pair my phone.');
+      if (!s.paired) return win() ? line('I do that from the Olympus that runs on this PC. Open it here and say it there.', 'pc_off', `Is it not on this PC yet? Open PowerShell, paste this once:\n${LINE}`, [{ href: 'http://127.0.0.1:4870/', label: 'Open Olympus on this PC' }]) : line('Your PC does that. Pair this phone once: on the PC open Olympus and say, pair my phone.', 'pc_off', 'The PC shows a code. Type it here, then say this again.', [{ href: PAIR, label: 'Type the code' }]);
     }
     const r = await OS.run(tool, args).catch(() => null);
     if (!r || r.off) return line('Your PC is not answering. Is it on, with Olympus open?');

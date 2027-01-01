@@ -164,10 +164,10 @@ class PC(unittest.TestCase):
 
     def test_strict(self):
         for s in ("open the money page", "tidy the kitchen", "find me five roofers", "find a good pc for 800 dollars", "wake my pc", "my pc address is 00:11:22:33:44:55", "is the bot running", "what is the nasdaq doing", "read my notes", "delete the last task", "make a folder", "open spotify", "stop", "how are you", "what's the biggest risk today", "remind me to clean up the downloads tomorrow", "turn off the lights", "clean up my list", "what's in my bank account", "how much does a pc cost", "move the meeting to friday", "rename the task to call bob", "is pc gaming dead"): self.assertIsNone(W.hear(s), s)
-        for s, t in (("is my pc on", "pc_health"), ("pc is slow af", "pc_health"), ("how full is my disk", "pc_space"), ("move holiday.jpg to my pictures", "pc_move"), ("rename a.txt to b", "pc_move"), ("did i get any new downloads today", "pc_new")): self.assertEqual((W.hear(s) or [0])[0], t, s)
+        for s, t in (("is my pc on", "pc_health"), ("pc is slow af", "pc_slow"), ("how full is my disk", "pc_space"), ("move holiday.jpg to my pictures", "pc_move"), ("rename a.txt to b", "pc_move"), ("did i get any new downloads today", "pc_new")): self.assertEqual((W.hear(s) or [0])[0], t, s)
         M.WIN = False
         for s in ("is my pc on", "tidy my downloads", "what did i download today", "empty the trash", "open downloads", "put my files back", "is ninjatrader open"): self.assertIsNone(W.hear(s), s)
-        for s, t in (("yo can you find the tax pdf on my pc real quick", "pc_find"), ("on my pc, open chrome", "pc_open"), ("my pc is super slow", "pc_health"), ("clean up my downloads on the windows pc please", "pc_tidy"), ("whats taking up space on my pc", "pc_space"), ("put the files on my pc back", "pc_tidy_back"), ("how's my pc", "pc_health")): self.assertEqual((W.hear(s) or [0])[0], t, s)
+        for s, t in (("yo can you find the tax pdf on my pc real quick", "pc_find"), ("on my pc, open chrome", "pc_open"), ("my pc is super slow", "pc_slow"), ("clean up my downloads on the windows pc please", "pc_tidy"), ("whats taking up space on my pc", "pc_space"), ("put the files on my pc back", "pc_tidy_back"), ("how's my pc", "pc_health")): self.assertEqual((W.hear(s) or [0])[0], t, s)
     def test_elsewhere_it_says_where(self):
         M.WIN = False; M.OS = ""; r = tools.call("pc_find", {"q": "x"}); self.assertEqual(r["kind"], "not_ready"); self.assertIn("Windows PC", r["say"])
     def test_every_spoken_line_is_short(self):

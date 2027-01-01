@@ -2,7 +2,7 @@
    python3 -X utf8 -m tests.test_p0101_pchands_jobs"""
 import json, pathlib, re, unittest
 from unittest import mock
-from core import planner, server, store, tools, tools_mac as M
+from core import planner, server, store, tools, tools_mac as M, tools_win
 from tests import test_n0101_pc_jobs as kit, test_p0101_pchands_kit as P
 from core.win import desk, dial, fresh, hands          # noqa: E402
 
@@ -111,6 +111,9 @@ class Desk(kit.PC):
     def test_what_slows_it(self):
         self.assertIn("Nothing slows it", self.t("what is slowing my pc")["say"]); self.f.cpu, self.f.top = 93, [("chrome.exe", 70)]; r = self.t("what is slowing my pc"); self.assertIn("93 percent busy, most of it Chrome", r["say"]); self.f.top = [("NinjaTrader.exe", 80)]; self.assertNotRegex(self.t("what is slowing my pc")["say"], "close NinjaTrader")
     # ---- two things in one sentence, and sentences that are not mine
+    def test_my_computer_is_this_pc(self):
+        for t, n in (("how is my computer doing", "pc_health"), ("is my pc ok", "pc_health"), ("is my laptop healthy", "pc_health"), ("when did I last restart my computer", "pc_health"), ("why is my computer slow", "pc_slow"), ("my computer is lagging", "pc_slow"), ("how much storage do I have left on my computer", "pc_space"), ("is my disk full", "pc_space"), ("restart my computer", "pc_no"), ("turn off my computer", "pc_no"), ("turn my pc off", "pc_no"), ("shut my pc down", "pc_no"), ("lock my computer", "pc_lock"), ("open spotify on my laptop", "pc_open")): self.assertEqual((tools_win.hear(t) or [0])[0], n, t)
+        for t in ("find my laptop charger", "where is my laptop", "find a case for my laptop", "I left my computer at school", "sell my laptop", "is my laptop worth fixing", "my computer science homework is due", "buy this computer"): self.assertIsNone(tools_win.hear(t), t)
     def test_two_things(self):
         self.assertEqual(planner.can("open spotify and turn it up")["tool"], "pc_say"); r = self.say("open spotify and turn it up"); self.assertIn("Spotify", " ".join(self.b.opened), r); self.assertEqual(self.f.loud, [62, False], r); self.say("mute and minimize everything"); self.assertEqual(self.f.loud[1], True); self.assertTrue(self.f.w("discord")["min"])
     def test_from_there_on(self):
