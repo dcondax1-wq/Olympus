@@ -2,9 +2,9 @@
  * nq/hubs/dollar.json (tools/hubs/dollar_build.py) gives each day's pull: the market's move over 20 days times how NQ answered it in the 120 days before.
  * Pull up = the drop reaches for that magnet and grows spikes; pull down = it caves in there. The filings on the floor lie along the field the three pulls make.
  * The drop floats higher when NQ itself rose over those 20 days. Reads only that one market file. */
-import { boot, json, put, H, THREE } from './hubs.js?v=12';
-import { GLSL, WVERT, polish, lines, filmed } from './filmkit.js?v=6';
-import { file, el, $, pct, sg, co, day, weekly, say, firstOpen, years, rows } from './cross_kit.js?v=3';
+import { boot, json, put, H, THREE } from './hubs.js?v=13';
+import { GLSL, WVERT, polish, lines, filmed } from './filmkit.js?v=7';
+import { file, el, $, pct, sg, co, day, weekly, say, firstOpen, years, rows } from './cross_kit.js?v=4';
 
 const PHONE = innerWidth < 900, TAU = Math.PI * 2, K = ['usd', 'yen', 'oil'], NAME = ['Dollar', 'Yen', 'Oil'], HEX = ['#7FE8D2', '#FF9AA8', '#AAB2FF'];
 const COL = [[0.10, 0.80, 0.62], [1.0, 0.24, 0.34], [0.32, 0.38, 1.0]], RM = 7.5, FLOOR = -4.4;

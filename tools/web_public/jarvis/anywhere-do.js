@@ -132,6 +132,7 @@ export function look(doc, map) {
 const nearest = (L) => { const y = innerHeight / 2; return L.map((e, i) => { const r = e.getBoundingClientRect(); return { i, d: Math.abs(r.top + Math.min(r.height, innerHeight) / 2 - y) }; }).sort((a, b) => a.d - b.d)[0]; };
 let at = null, size = 1;                                                 // the card he is on, the size of the words
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, glide = () => (calm() ? 'instant' : 'smooth');
+export const here = () => at;
 const mark = (e) => { const was = e.style.outline, off = e.style.outlineOffset; e.style.outline = '2px solid #a95cff'; e.style.outlineOffset = '4px'; setTimeout(() => { e.style.outline = was; e.style.outlineOffset = off; }, 1800); };
 /** the chart in the middle of the screen: { title, words } from what is written on and round it */
 export function chart(S) {

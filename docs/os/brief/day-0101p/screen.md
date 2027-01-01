@@ -11,22 +11,27 @@
 
 On a computer a wide button opens the answer over the whole middle. At rest the October picture is unchanged.
 
+**The lead's five notes (read at 2:29 PM), done:**
+- Ask box: 928 to 1288 px on a computer (1280 to 1728 wide), 238 px on the phone, the moment he clicks or types. Sent, emptied or left = the buttons are back. A mode click moves nothing. Kill never slips away under a slow press.
+- What he can tap is a real button of 48 px, the first one filled: apps, Messages, calls, mail, yes and no.
+- "..." then Settings lands right under the head (84 px), also while the page is still loading.
+- 44 px for every finger on the phone, the picture unchanged (to-do fields 2 px taller; at Display Zoom 55 px).
+- "Your planner, on this computer". One answer at a time: four phone orders after a long answer, each took its place.
+
 ## Wire
-1. **BRAIN, two next questions at no extra cost:** `git apply docs/os/brief/day-0101p/screen-next.patch` (5 lines in `jarvis/agent.js`; fits day-0101p-all 84a3348b3). Without it the two buttons come from the answer's headings.
-2. **`?v=` up:** in `renaissance/more.html` jarvis-few.js, jarvis-ask.js, jarvis-home.js, jarvis-october.js, jarvis-october.css, jarvis-reactor.css; in `renaissance/jarvis-home.js` jarvis-picture.js. New files start at `?v=1`. `sw.js` and `build_web_dashboard.py` name none of them, nothing to add.
-3. **`tests/test_no_greek_theme.py`:** the line for `rich.css` and `jarvis-rich.css` is already on day-0101p-all. On my branch alone this test is red for that reason only.
-4. **MAKE:** `JOCT.made(id, title)`, `JOCT.unmade(id)`, event `jarvis:unmade`. What an answer may carry: `RICH.md`.
-5. **PHONE's page test** stops on the joined code at "open my planner": the page now really opens (DASH). The test is old there, not the page.
+1. **`?v=` up:** in `renaissance/more.html` jarvis-few.js, jarvis-ask.js, jarvis-home.js, jarvis-october.js, jarvis-october.css, jarvis-october-phone.css, jarvis-reactor.css; in `jarvis-home.js` jarvis-picture.js and jarvis-screens.js; in `jarvis-picture.js` visuals-answer.js. New files start at `?v=1`.
+2. **`jarvis/thread-day.js:41,52` and `renaissance/intel/mind.js:120`** still say "on this phone" on a computer. Not my files. The word: `typeof matchMedia === 'function' && !matchMedia('(max-width: 899px), (pointer: coarse)').matches ? 'computer' : 'phone'`.
+3. **`tests/test_small_phone.cjs`**, last red ("Non-Farm Payrolls lies on ..."): a false alarm, the news list scrolls and is cut there (seen in a picture). After `const fs = ..., say = ...` leave out what its scrolling list hides: `for (let q = e.parentElement; q && q !== document.body; q = q.parentElement) if (/auto|scroll/.test(getComputedStyle(q).overflowY)) { const r = q.getBoundingClientRect(); for (let i = Q.length; i--;) if (Q[i].bottom <= r.top || Q[i].top >= r.bottom) Q.splice(i, 1); }` Run with that line: all good, 18 of 18.
+4. **fd0b60533** showed "what can you do" in full and broke `test_few_words.cjs`. Short again; jokes, stories and songs stay whole.
 
 ## Files
 New: `jarvis/rich/{parse,tex,code,draw,paint,index}.js`, `rich.css`, `renaissance/jarvis-rich.{js,css}`, `tests/test_p0101_screen_{parse.mjs,page.cjs}`, `RICH.md`, `screen-next.patch`. Changed: `more.html`, `jarvis-{few,ask,home,picture,october}.js`, `jarvis-{october,reactor}.css`.
 
 ## Tests
-- Final code: October computer 56/56, October phone 54/54, few words 32/32, my page 45/45, my reader 22/22, holo 46/46, no gold 9/9.
-- On day-0101p-all 84a3348b3 + my branch + the patch: my page 45/45, few words 32/32, BRAIN page 58/58, front 120/120, hands 38/38, no gold and no Greek theme green.
-- One step before the last two small fixes: look 61/61, reactor 43/43, page 77/77, agent live 10/10, breakers 115/115.
-- Talk 348/351 while other suites ran (three timer lines, "no answer in 4 s"); that part alone 52/52. The old code had another single red there (350/351).
-- Red with and without my work: `test_live_page.cjs` (line open, a time limit), `test_n0101_hurts.cjs` (never finishes here), LIVE's own page test (microphone, same on LIVE's branch).
+On day-0101p-all (merged 2:57 PM) + this branch: October computer 56/56, October phone 54/54, my page 55/55, few words 32/32, look 61/61, no gold 9/9, no Greek theme green. One step before: reactor 43/43, my reader 22/22.
+- Red, not solved: `test_jarvis_page.cjs` stops in its room part, waiting for the "Keep talking, no taps" button under the line (it was 77/77 before the other teams' work came in). I did not touch that line.
+- `test_jarvis_holo.cjs` 45/46 beside other suites ("a notice: one line at the edge"), 46/46 alone this afternoon, not rerun alone on the merged code.
+- Red with and without my work at 2:27 PM: `test_live_page.cjs` (a time limit), `test_n0101_hurts.cjs` (never finishes here).
 
 ## Only his devices can show
 60 frames a second (this machine has no graphics card: phone size 16.7 ms in the middle, 50 ms at the slow end; computer size 83 ms), his finger against the self-scrolling on the iPhone, a real AI's markdown, the light that follows a real voice.

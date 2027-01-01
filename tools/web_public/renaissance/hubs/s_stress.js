@@ -5,7 +5,7 @@
  * strained, coral when strained.
  * The page opens on the worst day on file and heals to today; the slider breaks it again.
  * Data: nq/hubs/stress.json (OFR, Federal Reserve, New York Fed, NQ futures; tools/hubs/stress_build.py). Nothing here is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=12';
+import { boot, json, put, H, THREE } from './hubs.js?v=13';
 import { studio, Grade, backdrop, mirror } from './film.js?v=1';
 import { table, line, bars, years, sign, box, el, RING, word, crack } from './tidekit.js?v=1';
 

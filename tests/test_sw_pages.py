@@ -100,7 +100,7 @@ def browser():
             p.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=15000)
             p.goto(base + "/renaissance/page.html")
             first = p.text_content("#v")
-            p.evaluate("() => new Promise((ok) => { const s = document.createElement('script'); s.src = 'kit.js?v=1'; s.onload = ok; document.head.appendChild(s); })")
+            p.evaluate("() => new Promise((ok) => { const s = document.createElement('script'); s.src = 'kit.js?v=2'; s.onload = ok; document.head.appendChild(s); })")
             p.wait_for_timeout(400)                                   # the worker's put() lands
             check("b. the worker controls the page; the first open is the site's page", first == "V1" and p.evaluate("!!navigator.serviceWorker.controller"), first)
 
@@ -109,7 +109,7 @@ def browser():
             p.goto(base + "/renaissance/page.html")
             second = p.text_content("#v")
             check("b. the page changed on the site: the next open shows the NEW page (not the saved one)", second == "V2", second)
-            kit = p.evaluate("() => new Promise((ok) => { const s = document.createElement('script'); s.src = 'kit.js?v=1'; s.onload = () => ok(window.__kit); document.head.appendChild(s); })")
+            kit = p.evaluate("() => new Promise((ok) => { const s = document.createElement('script'); s.src = 'kit.js?v=2'; s.onload = () => ok(window.__kit); document.head.appendChild(s); })")
             check("b. a ?v= file stays cache first (same tag = the saved copy; a new tag fetches it)", kit == "K1", kit)
             p.wait_for_timeout(400)
 

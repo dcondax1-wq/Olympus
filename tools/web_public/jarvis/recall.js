@@ -1,6 +1,6 @@
 // JARVIS remembers (12-26): what he told JARVIS, asked back in his own words. People, promises, decisions, facts, "what did I say about X", the daily note.
 // One ES module, no DOM, no network, no new storage of its own words: it reads what is already on this phone.
-//   import { createRecall } from './recall.js?v=3';
+//   import { createRecall } from './recall.js?v=4';
 //   const R = createRecall({ storage?, now?, save? });      save({ title, text }) -> Promise<{ ok, path, uri, error }>  (vault-link.js: the daily note into his Obsidian)
 //   R.match(text) -> bool            is this one for the memory? Call it for EVERY message: another question lets a waiting "yes or no" go
 //   await R.answer(text) -> { text, say, intent: 'm_*', private: true, from, links, pending? } | null        null = not here, the other parts answer
@@ -15,9 +15,9 @@
 
 import { createMemStore, MEM_KEY, understand, dayOf, dayPlus, okDay, dueIn, noDay, keywords, isName, hasSecret } from './memstore.js';
 import { norm, tokens } from './router.js';
-import { createDay } from './notice-day.js?v=2';
-import * as LEARN from './learn.js?v=1'; const learn = LEARN.learn, keyOf = LEARN.keyOf, isTell = LEARN.isTell, homeOf = LEARN.homeOf, LEARN_WHY = LEARN.WHY || {};          // by name of the module: a saved old learn.js has no pieces and no WHY
-import { createThread } from './thread-day.js?v=2';
+import { createDay } from './notice-day.js?v=3';
+import * as LEARN from './learn.js?v=2'; const learn = LEARN.learn, keyOf = LEARN.keyOf, isTell = LEARN.isTell, askTail = LEARN.askTail || (() => null), homeOf = LEARN.homeOf, LEARN_WHY = LEARN.WHY || {};          // by name of the module: a saved old learn.js has no pieces and no WHY
+import { createThread } from './thread-day.js?v=3';
 
 const ASST = 'jarvis.assistant.v1', PLAN = 'ren.planner.v2', TASKS = 'ren.planner.tasks', WAIT = 180e3;
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), arr = (x) => (Array.isArray(x) ? x : []), str = (v, n) => String(v == null ? '' : v).slice(0, n || 400);
@@ -87,6 +87,7 @@ export function recallMatch(t0) {
   if (/^(?:my )?[\w' -]{2,30}$/i.test(t) && t.split(' ').length < 4) return { k: 'name', q: end(t) };
   if (/\?\s*$/.test(plain(t0)) || /^(?:what|when|where|who|why|how|is|are|do|does|did|can|could|should|would|will)\b/i.test(t)) return null;
   if (/^(?:remember|don'?t forget|keep in mind|note|journal|remind|add|draft|text|email|write|forget)\b/i.test(t)) return null;               // act.js keeps those, with its own yes
+  if (askTail(t)) return null;          // "I owe him $50 how do I tell him": he asks
   const u = understand(t, 0); if (u.kind === 'promise' || u.kind === 'decision') return { k: 'tell', u: u.kind, text: cap(t) };
   if (u.kind === 'person' && /^(?:new )?(?:contact|person|client)\s*[:,-]|^i (?:just )?met\b|^met\b/i.test(t)) return { k: 'tell', u: 'person', text: cap(t.replace(/^(?:new )?(?:contact|person|client)\s*[:,-]\s*/i, '')) };
   return null;

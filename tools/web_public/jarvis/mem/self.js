@@ -5,7 +5,7 @@
 //   S.turn(text) / S.turns() / S.dropTurns(has)                          the last things he said, on this device only ('jarvis.turns.v1'), off together with "Keep my talks"
 // Every line is private: it stays on the device. Pure but for the one list. Plain ES2020, no DOM, no network. Test: tests/test_p0101_memory_self.mjs
 import { FOOD } from './about.js?v=1';
-import { keyOf } from '../learn.js?v=1';
+import { keyOf } from '../learn.js?v=2';
 import { hasSecret, keywords, dayOf, dayPlus } from '../memstore.js';
 
 const low = (s) => String(s || '').toLowerCase(), cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s), dot = (s) => (/[.!?]$/.test(s) ? s : s + '.'), and = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]);

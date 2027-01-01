@@ -1,5 +1,5 @@
 // WHAT HE SAYS IN PASSING (12-30): people, dates, his work, his payday, how he likes answers, goals. Heard in an ordinary sentence, kept on this phone, never asked for twice.
-//   import { learn, keyOf, workOf, goalsOf, homeOf } from './learn.js?v=1';
+//   import { learn, keyOf, workOf, goalsOf, homeOf } from './learn.js?v=2';
 //   learn(text, now) -> [{ text, kind, key, who?, due?, ask?: 'health' | 'money' | 'private' | 'address' | 'legal' }]      [] = nothing worth keeping. Pure, his words only
 //        key = the thing it is about ('payday', 'home', 'rel:sister', 'pref:sushi'): a second sentence with the same key is news about the same thing, not a second thing
 //        ask = too private to keep without his yes
@@ -100,6 +100,9 @@ export function learn(text, now) {
 }
 /** the message only tells: no question and no order anywhere in it */
 /** the pieces of one message */
+/** "my girlfriend is mad at me what do I do": a fact with a question behind it, often with no comma. The question is what he wants -> { head, ask } | null. "he asked me what I do", "I know what he is like" have no question in them */
+const QT = /^(.{6,}?)[,;.:]? (?:so |and |but |then |now )?((?:(?:what|how|when|where|who|why|which)(?:'s| else| much| many| long| far| early| often| \w+)? (?:do|does|did|should|would|can|could|is|are|am|was|will)(?:n't)?|(?:should|can|could|would|do|will)(?:n't)?(?= (?:i|you|we)\b)) (?:i|you|we|he|she|it|they|this|that|there|my|the|his|her)\b.*|(?:any (?:ideas?|advice|tips|thoughts|suggestions)|what now|now what|what about it|thoughts)\b.{0,30})$/i;
+export function askTail(s) { const m = QT.exec(String(s || '').replace(/[?.!\s]+$/, '')); if (!m) return null; const h = m[1].trim(), w = h.split(/\s+/); return w.length > 2 && !/^(?:what|how|when|where|who|why|which|should|can|could|would|do|does|did|is|are|am|will|remember|note|remind|forget|tell|ask|text|send|write|call|add|set|keep)\b/i.test(h) && !/\b(?:ask(?:s|ed|ing)?|sa(?:y|ys|id)|t(?:ell|ells|old|elling)|know(?:s|n)?|knew|wonder\w*|forg[eo]t\w*|remembers?|sees?|saw|show(?:s|ed)?|is|are|was|that|and|or|to|of|about|than|like|exactly|if|because|with|for|what|how|me)$/i.test(h.replace(/\b(?:at|with|for|to|on|about|of) (?:me|it|him|her|them|us|you)$/i, 'x')) ? { head: h.replace(/[,;.:]+$/, ''), ask: m[2] } : null; }
 export const pieces = (t) => split(t);
 export const isTell = (t) => { const l = split(t); return l.length > 0 && !KEEPS.test(clean(t)) && !/\?\s*$/.test(String(t)) && l.every((s) => { const x = s.replace(LEAD, ''); return !NOT.test(s) && (!ORDER.test(x) || /^(?:please )?(?:call me|make (?:it|your)|give me (?:more|long))/i.test(x)); }); };
 /** the key of a line that is already kept (so a new line can take its place) */

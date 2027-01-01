@@ -14,7 +14,7 @@
  * data may carry { label, also: { label, parts } }: both markets are always there, never only the good one.
  * PRIVATE: the Planner's pictures have private: true, stay on this phone, and the AI only gets "[shown to him]". Bills, mail, shifts: never drawn.
  * NQ is daily closes or older, never a live price. Read only. No outside host. ES2020, no lookbehind. Test: tests/test_jarvis_visuals.mjs. */
-import { createNow, match as nowMatch, accountsIn, dayIn, dayName, etDay, oddsOf, safe, botStart } from './now.js?v=11';
+import { createNow, match as nowMatch, accountsIn, dayIn, dayName, etDay, oddsOf, safe, botStart } from './now.js?v=12';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null), r2 = (v) => Math.round(v * 100) / 100;
@@ -256,7 +256,7 @@ export function createVisuals(sources) {
     const list = read('ren.planner.tasks'), raw = read('ren.planner.v2'); if (!Array.isArray(list) && !isObj(raw)) return null;
     try { const P = o.plancore || await import('../renaissance/plancore.js?v=7'), noon = Date.parse(`${ymd}T17:00:00Z`), s = P.todaySummary(P.normTasks(arr(list)), P.normState(raw), ymd === today() ? now() : noon); return isObj(s) && s.day === ymd ? s : null; } catch (_) { return null; }
   }
-  const PRIV = { private: true }, PF = 'Your Planner, on this phone · now';
+  const PRIV = { private: true }, PF = `Your Planner, on this ${typeof matchMedia === 'function' && !matchMedia('(max-width: 899px), (pointer: coarse)').matches ? 'computer' : 'phone'} · now`;
   G.planner = async (T, want, _, q) => {
     const d = dayIn(q, today()) || today(), s = await planner(d); if (!s) return null;
     const M = arr(s.events).filter((e) => isObj(e) && minOf(e.start) != null).map((e) => ({ t: e.start, label: cut(e.title, 40) })), it = arr(s.tasks).filter((x) => isObj(x) && x.title).map((x) => ({ t: cut(x.title, 80), done: !!x.done }));

@@ -18,7 +18,7 @@
 // Outside hosts: api.groq.com, generativelanguage.googleapis.com, openrouter.ai, api.anthropic.com (each only with his own key for it).
 // Plain ES2020, no DOM, no lookbehind (Safari 16). Test: tests/test_jarvis_agent.mjs.
 
-import { safe as safeText } from './now.js?v=11';
+import { safe as safeText } from './now.js?v=12';
 import { nextOf } from './rich/parse.js?v=1';      // the two questions he may ask now
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -690,7 +690,7 @@ export function createAgent(opts) {
       const scrub = (t) => { try { return typeof o.scrub === 'function' ? String(o.scrub(t)) : t; } catch (_) { return ''; } };     // his Planner's own words (chain.js, brain.js planScrub): cut from all that leaves but his question
       const coreText = scrub(cutTo(typeof core === 'string' ? core : isObj(core) ? str(core.text, 9000) : '', CORE_TOKENS)), coreFrom = isObj(core) ? str(core.from, 160) : '';
       const page = isObj(x.page) ? one(x.page.title || x.page.label || x.page.id, 80) : one(x.page, 80), when = et(now());
-      const desk = !M || !!x.desk; let sys = `${M && !desk ? MIND : SYSTEM}\n\nNOW: ${when}, ${new Date(now()).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' })}.${page ? ` He is looking at the page "${page}".` : ''}${x.voice ? ' This is spoken aloud: at most 2 short sentences, no symbols.' : ''}${desk || coreText ? `\n\nFACTS${coreFrom ? ` (${coreFrom})` : ''}:\n${coreText || 'none loaded; say so if he asks about his numbers.'}` : ''}${M && x.him ? `\n\n${scrub(str(x.him, 2400))}` : ''}${M ? openings(x.history) : ''}`; if (x.bare) sys = `${SYSTEM}\n\nNOW: ${when}.`; const many = !x.bare && severalIn(text); if (many) sys += '\n\n' + SYSTEM_STEPS;
+      const desk = !M || !!x.desk; let sys = `${M && !desk ? MIND : SYSTEM}\n\nNOW: ${when}, ${new Date(now()).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' })}.${page ? ` He is looking at the page "${page}".` : ''}${x.voice ? ' This is spoken aloud: at most 2 short sentences, no symbols.' : ''}${desk || coreText ? `\n\nFACTS${coreFrom ? ` (${coreFrom})` : ''}:\n${coreText || 'none loaded; say so if he asks about his numbers.'}` : ''}${M && x.him ? `\n\n${scrub(str(x.him, 2400))}` : ''}${M ? openings(x.history) : ''}${M && globalThis.window && window.JWIT ? '\n\n' + scrub(window.JWIT.style(text, { short: true })) : ''}`; if (x.bare) sys = `${SYSTEM}\n\nNOW: ${when}.`; const many = !x.bare && severalIn(text); if (many) sys += '\n\n' + SYSTEM_STEPS;
       const book = numberBook(); [coreText, text, SYSTEM.slice(SYSTEM.indexOf('Accounts:'))].forEach((s) => book.add(s));
       // the old turns, squeezed: the last few, his words and the answers' first lines
       // the last answers nearly whole ("make that shorter", "which of those"), the older ones by their first words; a free Groq minute holds 8,000 tokens, Gemini's far more
@@ -837,7 +837,7 @@ export function createAgent(opts) {
   /** one written question over the live line; its voice is not played, its words are read. Never the line with 20 talks a day: those are for his talks */
   async function liveFind(q, key, signal, left) {
     try { if (typeof window !== 'undefined' && window.JLIVE_TALK && window.JLIVE_TALK.on) return { ok: false, why: 'busy' }; } catch (_) { /* no talk is open */ }
-    let Live = null; try { Live = o.live || (await import('./live/live.js?v=3')); } catch (_) { return { ok: false, why: 'down' }; } const open = o.socket || (typeof WebSocket === 'function' ? (u) => new WebSocket(u) : null); if (!open) return { ok: false, why: 'down' };
+    let Live = null; try { Live = o.live || (await import('./live/live.js?v=4')); } catch (_) { return { ok: false, why: 'down' }; } const open = o.socket || (typeof WebSocket === 'function' ? (u) => new WebSocket(u) : null); if (!open) return { ok: false, why: 'down' };
     const D = { open, online: () => !offline(), now: () => Date.now(), later: (f, ms) => setTimeout(f, ms), cancel: (t) => clearTimeout(t), rests: () => Object.fromEntries(Live.MODELS.slice(1).map((m) => [m, Infinity])) };
     let text = '', web = null, end; const over = new Promise((r) => { end = r; }); if (signal.aborted) return { ok: false, why: 'stopped' }; signal.addEventListener('abort', () => end('stopped'), { once: true });
     const r = await Promise.race([Live.dial(D, () => ({ text: FIND_SYS, search: true }), () => ({ onmessage(m) { const c = isObj(m.serverContent) ? m.serverContent : {}; if (isObj(c.outputTranscription)) text += c.outputTranscription.text || ''; if (isObj(c.groundingMetadata)) web = readWeb(c.groundingMetadata, web); if (c.turnComplete) end('done'); }, onclose: () => end('closed') }), key, () => signal.aborted), new Promise((ok) => setTimeout(() => ok({ ok: false, why: 'slow' }), left()))]);

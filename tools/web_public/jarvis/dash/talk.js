@@ -99,8 +99,8 @@ export function createDash(o) {
 
   /** one page, read now (kept for two minutes); null when it could not be read */
   async function look(p, op = {}) {
-    const k = fresh.get(p.p); if (k && clock() - k.t < 120000) return k.r; step(`Reading ${p.t}`); let r = null; try { r = await read(p.p, { ms: op.ms || 7000, signal: op.signal }); } catch (e) { r = null; }
-    if (!r || !r.ok || r.broken && !r.lead) return null; remember(p, r);
+    const k = fresh.get(p.p); if (k && clock() - k.t < 120000) return k.r; step(`Reading ${p.t}`); let r = null; try { r = await read(p.p, { ms: op.ms || 7000, signal: op.signal, few: !his(p) && !(p.m || []).length }); } catch (e) { r = null; }
+    if (!r || !r.ok || r.broken && !r.lead || r.late && !r.numbers.length) return null; remember(p, r);          // half a page is no page: its last known line, with its day, is the better answer
     /* "2 accounts need a trade by Mon Dec 28" read on Jan 1: never said as if it still stood, wherever he uses this page */
     if (his(p) && gone(r.lead)) { const T = P.get('renaissance/trading.html'), t = /\ba trade by\b/.test(r.lead) && T && T !== p ? await look(T, op) : null, now = t && /\ba trade by\b/.test(t.lead || '') && !gone(t.lead) ? dot(t.lead) : ''; r = { ...r, lead: now ? `${now} ${p.t} is behind: it still says ${low1(r.lead)}` : `This page is behind, but still says: ${low1(r.lead)}` }; }
     fresh.set(p.p, { t: clock(), r }); return r;
@@ -129,7 +129,7 @@ export function createDash(o) {
   async function readPage(p, w, op) {
     if (/^(?:what |which |the )?(?:main |big |key )?(?:numbers?|figures?|things?|top)(?: (?:is|are))?$/.test(w.about || '')) w = { ...w, about: '', all: /s\b/.test(w.about) };
     /* his own rooms have answers that were tuned to his numbers: those first, the page itself when they have nothing */
-    if (his(p) && !w.about && !w.all && ask) { const t = await usual(`what does the ${bare(p.t)} page say`); if (t) return keep('read', [p], R('read', t.text, { say: t.say, from: t.from || p.t, links: [link(p)], visual: t.visual || null, private: true })); }
+    if (his(p) && !w.about && !w.all && ask) { const t = await Promise.race([usual(`what does the ${bare(p.t)} page say`), new Promise((ok) => setTimeout(ok, 3000, null))]); if (t) return keep('read', [p], R('read', t.text, { say: t.say, from: t.from || p.t, links: [link(p)], visual: t.visual || null, private: true })); }
     const r = await look(p, op);
     if (!r) { if (!his(p) && p.l) return keep('read', [p], R('read', `${dot(p.l)}\nThat is how it stood on ${dayOf(P.day)}: the page did not load just now.`, { from: p.t, links: [link(p)] })); return keep('read', [p], R('door', `${p.t}: ${dot(low1(p.d))} It has to be seen, I cannot read it out. Say "open it" and you are there.`, { from: 'The page map', links: [link(p)], private: his(p) })); }
     const d = dated(r), from = `${p.t}${d ? ', ' + d : ''}`;
@@ -154,7 +154,7 @@ export function createDash(o) {
 
   async function compare(w, op) {
     const A = P.find(w.a, { loose: true }), B = P.find(w.b, { loose: true }), a = A && A.page, b = B && B.page; if (!a || !b) return null; if (a === b) return readPage(a, {}, op); const ra = await look(a, op), rb = await look(b, op); if (!ra && !rb) return null;
-    const pv = his(a) || his(b), L = (p, r) => `${p.t}: ${r ? dot(low1(r.lead || p.d)) : 'it did not load just now.'}`, na = ra ? tell(a, ra, 30) : [], nb = rb ? tell(b, rb, 30) : [], both = na.map(([l, v]) => { const m = nb.find(([x]) => bare(x) === bare(l)); return m && [l, v, m[1]]; }).filter(Boolean).slice(0, 5);
+    const pv = his(a) || his(b), L = (p, r) => `${p.t}: ${r ? dot(low1(r.lead || p.d)) : !his(p) && p.l ? `${dot(low1(p.l))} (That is from ${dayOf(P.day)}.)` : 'it did not load just now.'}`, na = ra ? tell(a, ra, 30) : [], nb = rb ? tell(b, rb, 30) : [], both = na.map(([l, v]) => { const m = nb.find(([x]) => bare(x) === bare(l)); return m && [l, v, m[1]]; }).filter(Boolean).slice(0, 5);
     /* the same number on both pages stands in a table; different numbers are not put side by side as if they were one thing */
     const own = (p, N) => (!both.length && N.length ? `\n${p.t}: ${N.slice(0, 2).map(lineOf).join(', ')}` : ''), rows = both;
     const text = `${L(a, ra)}\n${L(b, rb)}${both.length ? '\n' + both.map(([l, x, y]) => `${l}: ${x} against ${y}`).join('\n') : ''}${own(a, na)}${own(b, nb)}`;
@@ -223,10 +223,10 @@ export function createDash(o) {
   }
   function newPages(since) { return P.pages.filter((p) => p.added && p.added > since); }
   function overall(room, x) {
-    const D = x ? x.D : diffs(room), day = x ? x.day : P.was ? P.was.day : '', N = newPages(day || ymd(clock() - 864e5)).filter((p) => !room || p.r === room), first = D.slice(0, 5), txt = ({ p, M }) => `${p.t}: ${M ? shortMove(p.l, M) : dot(p.l)}`;
+    const D = x ? x.D : diffs(room), day = x ? x.day : P.was ? P.was.day : '', N = newPages(day || ymd(clock() - 864e5)).filter((p) => !room || p.r === room), first = D.slice(0, D.length === 4 ? 4 : 3), txt = ({ p, M }) => `${p.t}: ${M ? shortMove(p.l, M) : dot(p.l)}`;
     if (!D.length && !N.length) return keep('changed', [], R('changed', `${x ? `None of the ${x.n} main pages moved` : 'No page moved'}${day ? ' since ' + dayOf(day) : ' that I know of'}.`, { from: x ? `${x.n} main pages, read just now` : 'All open pages' }));
     const head = `${D.length} ${x ? `of the ${x.n} main pages` : D.length === 1 ? 'page' : 'pages'} moved since ${dayOf(day)}${N.length ? `, and ${N.length === 1 ? N[0].t + ' is new' : N.length + ' are new'}` : ''}.`, lead = first[0] ? ` ${txt(first[0])}` : '';
-    return keep('changed', first.map((x) => x.p), R('changed', `${head}\n${first.map(txt).join('\n')}${D.length > 5 ? `\nAnd ${D.length - 5} smaller ones.` : ''}`, { say: head + lead, from: x ? `${x.n} main pages, read just now` : `All open pages, read ${dayOf(P.day)}`, links: first.slice(0, 3).map((x) => link(x.p)) }));
+    return keep('changed', first.map((x) => x.p), R('changed', `${head}\n${first.map(txt).join('\n')}${D.length > 4 ? `\nAnd ${D.length - 3} smaller ones.` : ''}`, { say: head + lead, from: x ? `${x.n} main pages, read just now` : `All open pages, read ${dayOf(P.day)}`, links: first.slice(0, 3).map((x) => link(x.p)) }));
   }
   /** the part of the sentence that holds the number, with what it was */
   const shortMove = (s, M) => { let t = s, k = 0; for (const [a, b, i] of M.slice(0, 2)) { const add = ` (was ${b})`, j = i + k + a.length; t = t.slice(0, j) + add + t.slice(j); k += add.length; } const S = parts(t).filter((x) => /\(was /.test(x)); return dot(S.slice(0, 2).join(' ') || t); };
@@ -288,6 +288,8 @@ export function createDash(o) {
   /** is this sentence about a page here? instant, never loads anything by itself */
   function plan(text) {
     if (!P) return null; const w = parse(text); if (!w || THIS.test(w.a || '') || /^(?:the )?(?:first|second|third|fourth|last|other|next|previous)(?: one| two| page)?$/.test(w.a || '')) return null; const pageWord = new RegExp(`\\b${PG}\\b`).test(w.q), f = w.a && w.a !== 'it' ? P.find(w.a) : null;
+    if (/\bmy calendar\b/.test(w.q) && /^(?:read|open|changed|fresh)$/.test(w.kind)) { const p = P.get('renaissance/planner.html#weekly'); return w.kind === 'open' && p ? { ...w, f: { page: p, how: 'name' } } : null; }          // his days, not the market's releases
+    if (!pageWord && /^(?:read|open|changed|fresh)$/.test(w.kind) && /^(?:today s |day s )?plan(?: (?:for )?(?:today|tomorrow|tonight|this week|the day))?$/.test(w.a || '')) return null;          // "what is on my plan" is his day, not the money page
     if (/^(?:list|newpages|stale|accounts)$/.test(w.kind)) return w.kind === 'list' && w.a && !P.room(w.a) && !groupOf(w.a) ? null : w;
     if (w.kind === 'round') return groupOf(w.a) || HIS[P.room(w.a)] || P.room(w.a) === 'data' ? w : null;
     if (w.kind === 'all') return w; if (w.kind === 'several') { const L = w.L.map((n) => P.find(n)).filter((x) => x && !x.two && x.how !== 'sound').map((x) => x.page); return L.length > 2 && L.length === w.L.length ? { ...w, L } : null; }
@@ -305,11 +307,19 @@ export function createDash(o) {
   }
   const ACCT = { atlas: 'atlas', zlarior: 'zlarior', lit: 'zlarior' }, acct = (s) => { const c = core(s).replace(/ (?:account|eval|funded)$/, ''), n = /^(rapid|zlarior)(?: eod)?(?: 25k)? (?:number )?(1|2|one|two)$/.exec(c); if (n) return n[1] === 'rapid' ? 'rapid eod 25k' + (/2|two/.test(n[2]) ? ' 2' : '') : /2|two/.test(n[2]) ? 'zlarior 25k 2' : 'zlarior'; return ACCT[c] || (/^rapid(?: eod)?$/.test(c) ? 'rapid' : '') || (o.names ? o.names(c) : ''); };
 
+  /* "is the bot running": trading is off because he said so, and that is the answer; a fresh word from the PC is better than this one */
+  const BOT = /^(?:(?:is|are) (?:the |my )?(?:trading )?bots? (?:running|on|off|up|working|alive|live|active|trading|ok|okay)(?: today)?|(?:what is |whats |how is |hows |how are |give me |check |show me )?(?:the |my )?(?:trading )?bots? (?:status|state|doing)|(?:what is |whats )?(?:the )?status of (?:the |my )?(?:trading )?bots?|why (?:is|are) (?:the |my )?(?:trading )?bots? (?:off|not (?:running|trading|on|working)))$/;
+  async function botState() {
+    const S = o.state ? await o.state().catch(() => null) : null, u = S && S.pause && S.pause.until; if (!u || u < ymd(clock())) return null; const B = o.accounts ? await o.accounts().catch(() => null) : null, T = Math.max(0, ...((B && B.accounts) || []).map((x) => (x && x.src_t || 0) * 1000)); if (T && clock() - T < 36e5) return null;
+    return keep('read', [P.get('renaissance/trading.html')].filter(Boolean), R('bot', `Trading is paused on purpose until ${dayOf(u)}: that was your call.\n${S.pause.keepalive ? 'Only the 7-day keep-alive trade may run, and for that the PC and the bot have to be on. ' : ''}${T ? `The PC last reported on ${when(T)}, so I cannot see whether the bot is on right now.` : ''}`, { from: 'Your pause, and the PC\'s last report', private: true, links: [{ href: href('renaissance/trading.html'), label: 'Open Trading' }] }));
+  }
+
   async function hear(text, op = {}) {
     if (op && ((op.images && op.images.length) || op.exact) || !text || String(text).length > 200 || /\n|https?:/.test(String(text))) return null; if (leaving) leaving = 0;
     text = heard(text); const t = bare(text).replace(LEAD, '').replace(TAIL, '').trim(); if (!t || /^(?:stop|no|wait|cancel|never mind|nevermind)$/.test(t)) return null;
-    if (orderIn(text) || SECRETS.test(t)) return null;          // an order to trade or a wish for a password is no page here: nothing is loaded for it
-    if (!P && !parse(text) && !topic(text)) return null; if (!await load()) return null;
+    if (orderIn(text) || SECRETS.test(t)) return null;
+    if (!P && !parse(text) && !topic(text) && !BOT.test(t)) return null; if (!await load()) return null;
+    if (BOT.test(t)) { const b = await botState(); if (b) return b; }
     const f = await follow(t, op); if (f) return f; pick = null; const w = plan(text);
     if (!w) { const x = topic(text), p = x && P.get(x.page); if (!p) return null; const r = await look(p, op); if (!r) return null; const a = x.about ? about(r, x.about) : null, lead = dot(r.lead), on = !!a && a.c > 0.6 && !lead.includes(a.text.slice(0, 24)), no = x.no ? x.no + ' ' : '';
       return keep('read', [p], R('read', `${no}${on ? `${a.text}\n` : ''}${lead}`, { say: no + (on ? a.text : lead), from: `${p.t}${dated(r) ? ', ' + dated(r) : ''}`, links: [link(p)] })); }
@@ -333,6 +343,6 @@ export function createDash(o) {
     { name: 'dashboard_changes', does: 'What moved on the open dashboards since the day before, or on one page.', args: { page: 'optional: one page' }, hear: /\b(?:changed|what(?:'?s| is) (?:new|different)|anything (?:new|different)|(?:the|any|these|todays?|latest|dashboards?|page) changes?|moved?|since yesterday)\b/i, reads: true, step: 'Comparing with the day before', run: async (a, env) => { await load(); if (!a.page) return moves('', env || {}); const p = await need(a.page); return p && !his(p) ? changed({ a: p.t, q: 'page' }, env || {}) : no(a.page); } },
   ];
   return { hear, load, tools, parse, plan, search: (q, n) => (P ? P.search(q, n) : []),
-    sure(text) { text = heard(text); const t = bare(text).replace(LEAD, '').replace(TAIL, '').trim(); if (pick && clock() - pick.at < 120000) return true; if (mine && road.length && clock() - roadAt < 240000 && BACK.test(t)) return road.length > 1 || !!last && last.kind === 'open'; if (P) return !!(plan(text) || topic(text) || last && last.pages.length && clock() - last.at < 240000 && (/^(?:(?:open|read|show me|go to|take me|and|about|what does (?:it|that page|the page)|what about|how about|same for|compare (?:it|that)|the|next|previous|more|tell me more|go on|go deeper|what else|from when|how old (?:is|are) (?:it|that|th)|when (?:is|are|was) (?:it|that|th)|is (?:it|that)|what changed|did it|all|give me)\b)/.test(t) && t.split(' ').length < 8 || last.kind === 'accounts' && /^(?:and )?(?:which|what) (?:one|account|of them)\b/.test(t) || /^(?:and )?what (?:does|did) (?:it|that|that page|the page|they) (?:say|show)\b|^which (?:one |of (?:them|these|those|the two) )?is (?:the )?(?:newe|fresh|more recent|old)|^(?:is there |does it (?:say|have|show) )?(?:anything|something)\b.*\b(?:there|on it|that page|the page)$|^(?:read on|keep (?:going|reading)|continue reading)$/.test(t) && t.split(' ').length < 13)); if (topic(text)) return true; const w = parse(text); return !!w && new RegExp(`\\b(?:pages?|dashboards?|hubs?)\\b`).test(w.q); },
+    sure(text) { text = heard(text); const t = bare(text).replace(LEAD, '').replace(TAIL, '').trim(); if (o.state && BOT.test(t)) return true; if (pick && clock() - pick.at < 120000) return true; if (mine && road.length && clock() - roadAt < 240000 && BACK.test(t)) return road.length > 1 || !!last && last.kind === 'open'; if (P) return !!(plan(text) || topic(text) || last && last.pages.length && clock() - last.at < 240000 && (/^(?:(?:open|read|show me|go to|take me|and|about|what does (?:it|that page|the page)|what about|how about|same for|compare (?:it|that)|the|next|previous|more|tell me more|go on|go deeper|what else|from when|how old (?:is|are) (?:it|that|th)|when (?:is|are|was) (?:it|that|th)|is (?:it|that)|what changed|did it|all|give me)\b)/.test(t) && t.split(' ').length < 8 || last.kind === 'accounts' && /^(?:and )?(?:which|what) (?:one|account|of them)\b/.test(t) || /^(?:and )?what (?:does|did) (?:it|that|that page|the page|they) (?:say|show)\b|^which (?:one |of (?:them|these|those|the two) )?is (?:the )?(?:newe|fresh|more recent|old)|^(?:is there |does it (?:say|have|show) )?(?:anything|something)\b.*\b(?:there|on it|that page|the page)$|^(?:read on|keep (?:going|reading)|continue reading)$/.test(t) && t.split(' ').length < 13)); if (topic(text)) return true; const w = parse(text); return !!w && new RegExp(`\\b(?:pages?|dashboards?|hubs?)\\b`).test(w.q); },
     note(text, reply) { if (reply && reply.text && !/^dash_/.test(reply.intent || '')) { last = null; pick = null; const m = mine && P && /^(?:Opening|Here is) ([^.:,]{3,40})[.:,]/.exec(reply.text), l = mine && P && (reply.openRequest || /^(?:nav|open|r_open)$/.test(reply.intent || '') && (reply.links || [])[0]), f = l && l.href ? P.pages.find((x) => x.p && String(l.href).split(/[?]/)[0].endsWith('/' + x.p)) : m && (P.find(m[1]) || {}).page; if (f) walk(f); } } };
 }

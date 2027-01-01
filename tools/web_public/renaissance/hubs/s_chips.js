@@ -2,9 +2,9 @@
  * ten slices = ten chip companies, 24 rings = 24 quarters (newest outside), the height of a die = that quarter's sales, its colour = days of
  * unsold stock against that company's own six-year average (blue = lean, red = piled up). The glut of 2022-23 shows as a red ring.
  * The slider grows the wafer ring by ring. Company figures only, never an account. */
-import { boot, maybe, put, H, THREE } from './hubs.js?v=12';
+import { boot, maybe, put, H, THREE } from './hubs.js?v=13';
 import { studio, Grade, backdrop } from './film.js?v=1';
-import { filmed } from './filmkit.js?v=6';
+import { filmed } from './filmkit.js?v=7';
 
 const R0 = 1.5, DR = 0.205, TALL = 5.4, DOC = document;
 const LEAN = new THREE.Color(0.02, 0.36, 1.0), EVEN = new THREE.Color(0.40, 0.43, 0.46), FULL = new THREE.Color(1.0, 0.07, 0.04);

@@ -34,7 +34,7 @@ export function create({ OS, ask, W = globalThis, look, remote, leads, claude, s
     return { text: r.say, say: r.short || r.say, links: L, visual: r.visual || undefined, intent: 'jobs', from: r.sources && r.sources.length ? 'Web pages, linked on the page' : phone() ? 'On this phone' : 'On this computer', private: r.private !== false, sources: r.sources || undefined };
   };
   const withClaude = async (r, t) => {                                                                                       // what he gave Claude stands in the same list
-    if (!r.jobs || !/\bjobs?\b|working on|waiting/i.test(t)) return r; const C = await Promise.race([Promise.resolve().then(async () => { const c = claude || (await import('../jobs.js?v=1')).createJobs(); return (await c.jobs()).list.filter((j) => j.state !== 'done').slice(-4); }).catch(() => []), new Promise((ok) => setTimeout(ok, 2500, []))]);
+    if (!r.jobs || !/\bjobs?\b|working on|waiting/i.test(t)) return r; const C = await Promise.race([Promise.resolve().then(async () => { const c = claude || (await import('../jobs.js?v=2')).createJobs(); return (await c.jobs()).list.filter((j) => j.state !== 'done').slice(-4); }).catch(() => []), new Promise((ok) => setTimeout(ok, 2500, []))]);
     if (!C.length) return r; if (!r.jobs.length) return null; return { ...r, say: `${r.say}\nWith Claude: ${C.map((j) => String(j.words).slice(0, 90)).join('; ')}.` };
   };
   async function hear(text) {

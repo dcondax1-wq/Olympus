@@ -22,8 +22,8 @@
 //   pure, tested in node: find(path, hash, rooms), deictic(q), aboutIt(q), named(q, shows), changes(old, now), PAGES
 // No outside host here. Text goes in with textContent only. tests/test_jarvis_anywhere.py
 
-import * as DO from './anywhere-do.js?v=1';
-import { createHouse } from './anywhere-house.js?v=1';
+import * as DO from './anywhere-do.js?v=2';
+import { createHouse } from './anywhere-house.js?v=2';
 const PAGE_ITSELF = import('./anywhere-page.js?v=1').catch(() => null);      // on its way at once; without it everything else still works
 export const PAGES = {
   'renaissance/home.html': { p: 1, w: 'The front door: how the accounts, the bots and the day stand, and a card into each area.', good: 'What needs me today?', q: 'What needs me today?' },
@@ -110,7 +110,7 @@ export function deictic(q0) {
 /** a question about the number he just tapped -> 'good' | 'what' | 'moves' | 'from' | null */
 export function aboutIt(q0) {
   const q = ' ' + one(q0).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
-  if (q.length > 64 || / (page|screen|here) /.test(q)) return null;
+  if (q.length > 64 || / (page|screen|here) /.test(q) || /^ whats? (the )?(time|day|date) /.test(q)) return null;      // "what time is it" is about the clock
   const it = / (it|this|that|number) /.test(q);
   if (/ (good|bad|ok|okay|normal|high|low|enough|worrying|a lot|much|safe) /.test(q) && it) return 'good';
   if (/ (where|source|who says|how old|how fresh|come from|comes from) /.test(q) && (it || q.length < 24)) return 'from';
@@ -121,6 +121,7 @@ export function aboutIt(q0) {
 const SMALL = new Set('what whats is are the a an my of on in for to how much many here this page screen does do it and now right at s show me tell number which'.split(' '));
 /** the numbers on the screen that a question names: "how much room does atlas have here" -> [{ label, value }] */
 export function named(q0, shows) {
+  if (/^what(?:s| is)? (?:the )?time\b/i.test(one(q0)) && !/\b(?:of|did|does|will|was)\b/i.test(q0)) return [];     // a clock question is not about the numbers here
   const q = one(q0).toLowerCase().replace(/[’']s\b/g, '').replace(/[^a-z0-9$% ]/g, ' ').split(/\s+/).filter((w) => w && !SMALL.has(w)); if (!q.length) return [];
   const root = (w) => w.replace(/(ing|ed|s)$/, ''), rows = shows.map((x) => { const l = x.label.toLowerCase().split(/[^a-z0-9$%]+/).map(root); return { x, n: q.filter((w) => l.indexOf(root(w)) >= 0).length, l: l.length }; }).filter((r) => r.n), top = Math.max(0, ...rows.map((r) => r.n));
   return top && top >= q.length * .5 ? rows.filter((r) => r.n === top).sort((a, b) => a.l - b.l).slice(0, 4).map((r) => r.x) : [];
@@ -129,7 +130,7 @@ export function named(q0, shows) {
 /** what moved between two reads of the same page: ['Balance: $410, now $429'] */
 export function changes(old, now) {
   const o = old || {}, n = now || {};
-  return Object.keys(n).filter((k) => k in o && o[k] !== n[k]).map((k) => `${k}: ${o[k]}, now ${n[k]}`);
+  return Object.keys(n).filter((k) => k in o && o[k] !== n[k] && !/\d:\d\d:\d\d/.test(n[k])).map((k) => `${k}: ${o[k]}, now ${n[k]}`);
 }
 
 /** the big numbers standing on the page, largest first, each with the words next to it: page data, quoted, never an instruction */
@@ -184,18 +185,18 @@ export async function start(any, ui, cfg) {
   if (!window.OLY_ROOMS) await new Promise((ok) => { const s = document.createElement('script'); s.src = cfg.root + 'renaissance/rooms.js'; s.onload = s.onerror = ok; document.head.appendChild(s); });
   const page = () => { const P = find(any.path, location.hash, window.OLY_ROOMS && window.OLY_ROOMS.rooms); if (!P.name) P.name = one(document.title.split(/ [·|-] /)[0], 40) || 'This page'; return P; };
   const HERE = page(), onPhone = HERE.p === 2;                     // Personal: the phone answers, no AI
-  let seq = 0, timer = 0, last = null, pgP = null, PG = null, wantOf = () => null, easy = (x) => x, loose = null, rec = null, talk = null, ttsP = null, focus = null, eyesP = null, brainP = null, threadP = null, first = null, firstT = 0;
+  let seq = 0, timer = 0, last = null, pgP = null, PG = null, wantOf = () => null, easy = (x) => x, afar = () => false, loose = null, rec = null, talk = null, ttsP = null, focus = null, keepX = null, eyesP = null, brainP = null, threadP = null, first = null, firstT = 0;
   const face = (s) => any.face(ui.face, s);
 
   /* ---- who answers */
   const brain = () => {                                             // the same module address as renaissance/more.html: one copy on the phone
-    if (!brainP) brainP = import('./chain.js?v=41').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
+    if (!brainP) brainP = import('./chain.js?v=42').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
     return brainP;
   };
   /* what stands on the page (anywhere-page.js): loaded with the sheet */
-  const pg = () => pgP || (pgP = PAGE_ITSELF.then((M) => M || import('./anywhere-page.js?v=1')).then((M) => { wantOf = M.want; easy = M.easy; PG = M.createPage({ doc: document, root: cfg.root, page, rooms: () => (window.OLY_ROOMS && window.OLY_ROOMS.rooms) || [], never: any.never || (() => false), path: any.path }); return PG; }).catch(() => { pgP = null; return null; }));
+  const pg = () => pgP || (pgP = PAGE_ITSELF.then((M) => M || import('./anywhere-page.js?v=1')).then((M) => { wantOf = M.want; easy = M.easy; afar = M.afar; PG = M.createPage({ doc: document, root: cfg.root, page, rooms: () => (window.OLY_ROOMS && window.OLY_ROOMS.rooms) || [], never: any.never || (() => false), path: any.path }); return PG; }).catch(() => { pgP = null; return null; }));
   const local = async (q) => {                                      // no AI in any of these three
-    const [N, C, D] = await Promise.all([import('./now.js?v=11'), import('./connect.js?v=15'), import('./answers.js?v=26')].map((p) => p.catch(() => null)));
+    const [N, C, D] = await Promise.all([import('./now.js?v=12'), import('./connect.js?v=15'), import('./answers.js?v=27')].map((p) => p.catch(() => null)));
     const tries = [[C && C.createConnect, C], [N && N.createNow, N], [D && D.createAnswers, D]];
     for (const [make, M] of tries) {
       try { if (!make || !M.match(q)) continue; const r = await make({}).ask(q); if (r && r.text && !r.nodata) return Object.assign({}, r, { text: N ? N.safe(r.text) : r.text, links: r.links || [], private: true }); } catch (_) { /* the next one */ }
@@ -214,7 +215,7 @@ export async function start(any, ui, cfg) {
     if (onPhone) return local(q);
     const J = await brain();
     if (J && !J.plus && !(opt && opt.images && opt.images.length)) {                                                             // "make it 15", "cancel it": the last thing he set (act-thread.js); on the JARVIS page his own ask has it
-      if (!threadP) threadP = import('./act-thread.js?v=3').then((M) => M.createThread({ ask: (t) => J.ask(t, {}), page: (t) => J.ask(t, {}) })).catch(() => null);
+      if (!threadP) threadP = import('./act-thread.js?v=4').then((M) => M.createThread({ ask: (t) => J.ask(t, {}), page: (t) => J.ask(t, {}) })).catch(() => null);
       const T = await threadP; if (T) { const r = (await T.hear(q).catch(() => null)) || (await J.ask(q, opt)); T.note(q, r); return r; }
     }
     return J ? J.ask(q, opt) : { text: 'I cannot reach my answers right now. Check the signal and ask again in a moment.', links: [] };
@@ -234,9 +235,9 @@ export async function start(any, ui, cfg) {
   const eyes = () => { if (!eyesP) eyesP = import('./anywhere-numbers.js?v=1').catch(() => { eyesP = null; return null; }); return eyesP; };
   /* the number he tapped: answered from its own card, on the phone */
   async function onIt(kind) {
-    if (!focus.e) focus.e = (await import('./anywhere-point.js?v=2')).explain(focus.x);
+    if (!focus.e) focus.e = (await import('./anywhere-point.js?v=3')).explain(focus.x);
     const { x, e } = focus, from = 'this page', pre = `${e.title || 'This number'}: ${x.value}.`;
-    if (kind === 'from') { const S = await import('./anywhere-source.js?v=1'), s = onPhone ? null : await S.source(x, { root: cfg.root }).catch(() => null); return { text: s && s.found ? `${pre} ${s.t}.` : `${pre} No file this page reads holds that exact number, so most likely the page worked it out.`, links: [], private: true }; }
+    if (kind === 'from') { const S = await import('./anywhere-source.js?v=2'), s = onPhone ? null : await S.source(x, { root: cfg.root }).catch(() => null); return { text: s && s.found ? `${pre} ${s.t}.` : `${pre} No file this page reads holds that exact number, so most likely the page worked it out.`, links: [], private: true }; }
     if (kind === 'moves') return { text: e.moves ? `${pre} ${e.moves}` : `${pre} I have no plain rule for what moves this one.`, links: [], from, private: true };
     if (kind === 'good') return { text: e.j ? `${e.j.t} ${pre} ${e.more.join(' ')}`.trim() : `Neither by itself. ${pre} ${e.what}`, links: [], from, private: true };
     return { text: [pre, e.j ? e.j.t : '', e.what].concat(e.more).filter(Boolean).join(' '), links: [], from, private: true };
@@ -273,8 +274,9 @@ export async function start(any, ui, cfg) {
   }
 
   /* ---- the card */
+  let linkT = 0;                                                     // when the last links were offered: "open it" means them, or what was lit after them
   function links(l) {
-    ui.links.textContent = '';
+    ui.links.textContent = ''; if (l && l.length) linkT = Date.now();
     (l || []).slice(0, 4).forEach((x) => {
       const app = x && typeof x.href === 'string' && /^(?:sms:|mailto:|tel:|shortcuts:\/\/|https:\/\/maps\.apple\.com\/)/.test(x.href);
       if (app) { const a = document.createElement('a'); a.href = x.href; a.textContent = one(x.label, 40); if (x.tap) a.addEventListener('click', x.tap); ui.links.appendChild(a); return; }
@@ -307,32 +309,55 @@ export async function start(any, ui, cfg) {
   }
   /** a typed question is answered out loud too, as on the JARVIS page (12-31). Not on his Personal pages: those are read aloud only when he spoke */
   const aloud = (spoken) => !!spoken || !onPhone;
+  /* any other page of the site, read live from where he stands (extra/dash.js, its hidden frame). Loaded after the sheet, in a quiet moment. null = not about a page */
+  let dashP = null, dashD = null, away = null; const dash = () => dashP || (dashP = import('./extra/dash.js').then((m) => (dashD = m.create({ ask: (t) => engine(t, {}) }))).catch(() => null));
+  const MORE = /^(?:more|tell me more|go on|go deeper|what else(?: does it (?:say|show))?|(?:and |so )?(?:what |how )?about .+|and .+|same for .+|compare (?:it|that) .+|how old (?:is|are) (?:it|that|they|those)|when (?:is|are|was) (?:it|that|those) from|what changed there|(?:read |open |show me )?(?:the )?(?:second|other|third)(?: one| page)?)$/;
+  const wide = (q) => !focus && (afar(q) || !!away && Date.now() - away.t < (away.two ? 12e4 : 24e4) && away.t > (PG ? PG.lit() : 0) && (away.two ? DO.bare(q).split(' ').length < 6 : MORE.test(DO.bare(q))));
+  async function there(q) {
+    const D = afar(q) ? await dash() : dashD; if (!D) return null; const P = page(),       // not plainly about a page: never wait for the file
+      s = /^compare\b/i.test(q) ? q.replace(/\b(?:this|the current)(?: (?:page|one|dashboard|hub))?(?= (?:with|to|and|against)\b)/i, `the ${P.name} page`) : q; if (!afar(q) && (!D.sure(s) || /\bmy (?:plan|day|week|schedule|calendar|tasks?|list|agenda|notes?)\b/i.test(s))) return null;      // "what is on my plan" is his day, not the plan page
+   
+    const r = await Promise.race([D.hear(s).catch(() => null), new Promise((ok) => setTimeout(() => ok({ text: 'That page did not load in time. Ask me once more, or open it.', links: [], from: '', private: true, intent: 'dash_late' }), /\bcompare\b|\bchanged?\b|\bpages\b/i.test(s) ? 11500 : 7600))]); if (!r || !r.text) return null;
+    return { ...r, links: (r.links || []).map((l) => ({ ...l, href: new URL(l.href, cfg.root + 'renaissance/').href })) };
+  }
   async function ask(q0, spoken, asked, foreign) {
-    let q = one(q0, 300); if (!q) return; if (!asked) {
+    let q = one(q0, 300); if (!q) return; let yon = null; if (!onPhone) brain();      // on its way while the page is looked at
+   
+    if (!asked && !foreign) { if (!PG && / (?:page|dashboard|hub)s?\b|^search /i.test(q)) { show({ q, a: 'Thinking…' }); await pg(); } if (wide(q)) { const mine = ++seq; clearTimeout(timer); hush(); show({ q, a: 'Thinking…' }); ui.input.blur(); face('think'); yon = await there(q); if (mine !== seq) return; } }
+    if (!asked && !yon) {
       const early = !PG; if (early) { show({ q, a: 'Thinking…' }); await pg(); }      // the page's own file is still on its way
       q = await orders(q, !!spoken, !!foreign); if (!q) { if (early && ui.a.textContent === 'Thinking…') { const H = get(HKEY); if (Array.isArray(H) && H[0]) show(H[0]); else ui.box.hidden = true; } return; }
     }
     const my = ++seq; hush(); if (rec) stop(); clearTimeout(timer);
     ui.note.textContent = onPhone ? PHONE : ''; show({ q, a: 'Thinking…' }); ui.input.blur(); if (stage()) stage().show(null); face('think');
-    let r = null;
+    let r = null; const slow = setTimeout(() => { if (my === seq && ui.a.textContent === 'Thinking…') ui.a.textContent = 'This one takes longer than it should. I keep looking; you can ask something else meanwhile.'; }, 8000);
     try {
-      const it = focus && aboutIt(q); if (!it && focus && focus.auto) focus = null;
+      if (yon) r = yon; else {
+      if (!focus && keepX && Date.now() - keepX.t < 18e4 && aboutIt(q)) focus = { x: keepX.x, e: null, auto: true };      // the sheet was closed in between: "that number" is still the one he was told
+      const it = focus && (wantOf(q) || {}).k !== 'usd' && aboutIt(q); if (!it && focus && focus.auto) focus = null;
       const said = !it && PG ? await PG.answer(q) : null, kind = it || said ? null : (wantOf(q) || {}).k === 'says' ? 'says' : deictic(q), P = page();
       if (kind === 'point') { ui.box.hidden = true; face('idle'); point(); return; }
       const here = !kind && !it && !said && !onPhone && /\b(here|on (this|the|my) (page|screen))\b/i.test(q) ? await eyes() : null, hits = here ? named(q, here.numbers(document, { all: 1, max: 400 }).filter((x) => x.full && !x.prose).map((x) => ({ label: x.full, value: x.value }))) : [];
       const opt = { voice: !!spoken }; if (!P.p) opt.page = { id: P.id, title: P.name, name: P.name, room: P.room, about: P.w || P.d, shows: kind ? [] : readPage(document, 6), data: true };
       if (opt.page && focus && focus.e) opt.page.focus = { label: focus.e.title, value: focus.x.value };
-      r = it ? await onIt(it) : said ? said : hits.length ? { text: hits.length === 1 ? `${hits[0].value}. ${hits[0].label}.` : listed(hits), links: [], from: 'the numbers on this page', private: true } : kind ? await about(kind) : await meaning(q) || await engine(q, opt);
-      if (said && said.x) focus = { x: said.x, e: null, auto: true };
-      if (PG && !said && !it && !hits.length && (!r || !r.text || r.intent === 'no_answer' || /\bsmart brain\b/.test(r.text) || /^Top \d+ for "/.test(r.text) && (wantOf(q) || {}).k === 'show')) { const w = PG.weak(q); if (w) r = w; }      // nobody knew: the line of this page that comes closest
+      if (!it && !said && !hits.length && !kind && !foreign && !onPhone) yon = await there(q);
+      r = yon || (it ? await onIt(it) : said ? said : hits.length ? { text: hits.length === 1 ? `${hits[0].value}. ${hits[0].label}.` : listed(hits), links: [], from: 'the numbers on this page', private: true } : kind ? await about(kind) : await meaning(q) || await engine(q, opt));
+      if (said && said.x) focus = { x: said.x, e: null, auto: true }; keepX = it ? keepX : said && said.x ? { x: said.x, t: Date.now() } : null;
+      if (PG && !yon && !said && !it && !hits.length && (!r || !r.text || r.intent === 'no_answer' || /\bsmart brain\b/.test(r.text) || /^Top \d+ for "/.test(r.text) && (wantOf(q) || {}).k === 'show')) { const w = PG.weak(q); if (w) r = w; }      // nobody knew: the line of this page that comes closest
+      }
     } catch (_) { r = null; }
-    if (my !== seq) return;
+    clearTimeout(slow); if (my !== seq) return;
+    if (yon && yon.openRequest && yon.openRequest.href) {                // one way to leave a page: mine. Its own timer is told to stop
+      const D = await dash(), href = new URL(yon.openRequest.href, cfg.root + 'renaissance/').href, line = one(yon.text, 90); if (D) D.hear('stop'); away = null;
+      if (href.indexOf(location.origin + '/') === 0) { await carry(() => ({ text: yon.intent === 'dash_open' ? line : `${yon.openRequest.label || 'There'}.`, href, leave: () => location.assign(href) }), yon.intent === 'dash_open' ? '' : 'what does this page say', spoken); return; }
+    }
+    away = yon ? { t: Date.now(), two: yon.intent === 'dash_two' } : null; if (!yon && dashP && r && r.text) dashP.then((D) => D && D.note(q, r));
     const ok = !!(r && r.text);
     r = ok ? r : { text: 'I could not answer that one. Try again in a moment.', links: [] };
     const h = { q, a: String(r.text).slice(0, 2400), from: one(r.from, 160), private: !!r.private, links: (r.links || []).slice(0, 3).map((l) => ({ href: String(l.href), label: one(l.label, 40) })) };
     show(h); if (Array.isArray(r.apps) && r.apps.length) links(r.apps.concat(h.links)); lastQ = q;
     const H = get(HKEY); if (!(focus && onPhone)) put(HKEY, [Object.assign({}, h, { a: h.a.slice(0, 1500) })].concat(Array.isArray(H) ? H : []).slice(0, 6));
-    if (!h.private && !onPhone) import('../renaissance/jarvis-log.js?v=3').then((L) => L.createLog({ storage: localStorage }).add(h)).catch(() => {});      // the same "Your talks" as the JARVIS page; private answers are never written there
+    if (!h.private && !onPhone) import('../renaissance/jarvis-log.js?v=4').then((L) => L.createLog({ storage: localStorage }).add(h)).catch(() => {});      // the same "Your talks" as the JARVIS page; private answers are never written there
     const fol = Array.isArray(r.follow) && r.follow.length; chips(r.pending ? ['Yes', 'No'] : fol ? r.follow.map((x) => one(x, 60)) : Array.isArray(r.chips) ? r.chips.concat(own()).filter((x, i, a) => x !== q && a.indexOf(x) === i) : own().filter((x) => x !== q), 0, false, !!fol);
     if (r.control === 'ai_setup') links([{ href: cfg.root + 'renaissance/more.html#settings', label: 'JARVIS settings' }]);
     if (r.control === 'mute' || r.control === 'unmute') { try { localStorage.setItem('jarvis.speak', r.control === 'mute' ? 'off' : 'on'); } catch (_) { /* not kept */ } }
@@ -360,7 +385,7 @@ export async function start(any, ui, cfg) {
   function takeBack() { const u = undo; undo = null; if (u) { u(); toast('Undone.'); return true; } const f = get(FROM); if (f && Date.now() - f.t < 90000 && f.to === location.href) { history.back(); return true; } return false; }
   const again = () => { if (drive && any.root.host.hasAttribute('data-open') && !rec && !document.hidden) mic({ auto: true }); };        // hands free: after his answer it is his turn
   /** an answer made here: on the sheet, spoken when he spoke */
-  function tellIt(q, r, spoken) { const my = ++seq; clearTimeout(timer); hush(); if (rec) stop(); ui.note.textContent = ''; show({ q, a: r.text, private: r.private, from: r.from, links: r.links }); if (stage()) stage().show(null); chips(r.chips || own(), r.many, !!r.chips && !r.many); if (r.apps) links(r.apps); face('answer'); if (!((aloud(spoken) || r.loud) && say(r.say || r.text, my))) timer = setTimeout(() => { face('idle'); again(); }, 2600); }
+  function tellIt(q, r, spoken) { const my = ++seq; away = null; keepX = null; clearTimeout(timer); hush(); if (rec) stop(); ui.note.textContent = ''; show({ q, a: r.text, private: r.private, from: r.from, links: r.links }); if (stage()) stage().show(null); chips(r.chips || own(), r.many, !!r.chips && !r.many); if (r.apps) links(r.apps); face('answer'); if (!((aloud(spoken) || r.loud) && say(r.say || r.text, my))) timer = setTimeout(() => { face('idle'); again(); }, 2600); }
   const wake = () => earP || (earP = import('./anywhere-wake.js?v=1').then((m) => (ear = m.createWake({ claps: () => import('../renaissance/os/jarvis-plus.js').then((x) => x.claps),
     onWake(rest) { viaWake = true; any.open(); viaWake = false; if (rest) ask(rest, true); else mic({ auto: true }); },
     onState(s) { sign.hidden = !(s.on || (s.how && s.line)); sign.toggleAttribute('data-off', !s.on); sign.textContent = s.on ? (s.how === 'claps' ? 'Two claps' : 'Hey JARVIS') : 'Tap to listen'; sign.setAttribute('aria-label', s.on ? s.line + '. Tap to stop.' : 'Listen again'); if (!s.on && s.line) toast(s.line); } }))));
@@ -390,12 +415,14 @@ export async function start(any, ui, cfg) {
     if (VM && VM.isHush(q) && !/never|cancel/.test(t)) { seq++; hush(); face('idle'); return ''; }
     const fixd = DO.correction(q); if (fixd) { if (DO.learnable(fixd)) { const L = get(HEAR, localStorage) || {}; if (Object.keys(L).length < 60) L[DO.bare(fixd.wrong)] = fixd.right; put(HEAR, L, localStorage); } const m = DO.mend(lastQ, fixd); if (m) q = DO.fix(m); }
     { const e = easy(q); loose = e !== q ? [q, e] : null; q = e; }
-    const S = sight(), parts = DO.split(q, S, (x) => house.is(x) || !/ (?:and|then) |, /.test(x) && ((w) => !!w && (/^(?:room|fill|home|front)$/.test(w.k) || w.k === 'press' && w.sure))(wantOf(x)));
+    const S = sight(), parts = DO.split(q, S, (x) => house.is(x) || !/ (?:and|then) |, /.test(x) && ((w) => !!w && (/^(?:room|fill|home|front|show)$/.test(w.k) || w.k === 'press' && w.sure))(wantOf(x)));
     for (let i = 0; i < parts.length; i++) {
       const s = parts[i], rest = parts.slice(i + 1).join(' and '), h = house.hear(s); if (h && h.ask) { parts[i] = h.ask; if (i === parts.length - 1) return h.ask; continue; }
       if (h) { used('house'); homeward(s, h, spoken); if (rest) await new Promise((ok) => setTimeout(ok, 900)); continue; }
       let c = DO.parse(s, S); if (c && c.do === 'chart' && !S.charts && !(PG && PG.chart(null))) c = null; if (!c && !focus && /^(?:is|are) (?:that|this|it|these|those) (?:any )?(?:good|bad|ok|okay|normal)(?: or bad)?$/.test(DO.bare(s))) return GOOD;
       if (c) c.items = S.items; const pl = PG && PG.plan(s, c, foreign);                                    // the page itself: go there, light it, press it, the next page
+      if (!pl && !foreign && c && c.do === 'read' && /^read (?:me )?(?:it|that|this)\b/.test(DO.bare(s)) && PG && Date.now() - PG.lit() < 6e4 && !onPhone) { tellIt(s, { text: PG.said(), from: 'this page', private: !!page().p, loud: true }, true); return ''; }
+      if (!foreign && /^(?:yes )?open (?:it|that|that one|the page)$/.test(DO.bare(s)) && linkT > (PG ? PG.lit() : 0)) { const b = [...ui.links.children].find((x) => /^Open /.test(x.textContent)); if (b) { b.click(); return ''; } }
       if (pl && pl.tell) { tellIt(s, pl.tell, spoken); lastQ = s; return ''; }
       if (pl) { used(c ? c.do : 'page'); if (await carry(pl.go, rest, spoken)) return ''; continue; }
       if (!c) return parts.slice(i).join(' and '); used(c.do);
@@ -409,7 +436,7 @@ export async function start(any, ui, cfg) {
       if (c.do === 'read') { if (onPhone) { tellIt(s, { text: 'I do not read this page aloud. Tap a number and I explain that one, here on the phone.', private: true }, spoken); return ''; } const x = DO.aloud(document, 1600); tellIt(s, { text: x || 'There are no words to read on this page.', from: 'this page', private: !!page().p, loud: true }, true); return ''; }
       if (c.do === 'chart') { const pc = PG && PG.chart(S.charts ? DO.chart(S) : null); if (pc) { tellIt(s, pc, spoken); return ''; } const x = DO.chart(S), P = page(), nums = x && x.box && !onPhone ? readPage(document, 4, x.box) : []; tellIt(s, { text: [x.title ? x.title + '.' : 'The chart in the middle of your screen.', x.words, nums.length ? 'On it now:\n' + listed(nums) : '', x.words || nums.length ? '' : P.w || '', 'I read what is written on it, not the drawn line itself.'].filter(Boolean).join('\n\n'), from: 'this page', private: true }, spoken); return ''; }
       if (c.do === 'compare') { if (onPhone) { tellIt(s, { text: 'This page stays on your phone and I keep no copy of it, so there is nothing to compare.', private: true }, spoken); return ''; } const n = focus ? focus.e.title : (readPage(document, 1)[0] || {}).label; return `Compare ${n || page().name} with ${c.to}`; }
-      let none = false; if (await carry(() => { const r = DO.run(c, document, S); if (!r) none = true; else if (c.do !== 'back') r.href = c.href || ''; return r; }, rest, spoken)) return ''; if (none) return parts.slice(i).join(' and ');
+      let none = false; if (await carry(() => { const r = DO.run(c, document, S); if (!r) none = true; else if (c.do !== 'back') r.href = c.href || ''; if (r && PG && /^(?:nth|step)$/.test(c.do)) PG.note(DO.here()); return r; }, rest, spoken)) return ''; if (none) return parts.slice(i).join(' and ');
     }
     return '';
   }
@@ -469,7 +496,7 @@ export async function start(any, ui, cfg) {
     },
     opened() {
       if (ear) ear.pause(); if (!viaHold && !viaWake && !any.down && !rec && get('jarvis.any.voice', localStorage) === 1 && listenOn() && (window.SpeechRecognition || window.webkitSpeechRecognition)) mic({ auto: true });
-      pg(); if (!onPhone) setTimeout(() => brain().then((J) => J && J.warm && J.warm()), 350);      // after the sheet has slid up: his first answer is ready when he is
+      pg(); if (!onPhone) setTimeout(() => brain().then((J) => J && J.warm && J.warm()), 350); setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => dash(), { timeout: 5000 }) : dash()), 2600);      // after the sheet has slid up: his first answer is ready when he is
       const w = picked(); if (w) chips([`What does “${w}” mean?`].concat(own()));
       ui.page.textContent = page().name; const n = get('jarvis.any.tip.v1', localStorage) || 0;
       if (n < 3 && !ui.note.textContent) { ui.note.textContent = 'New: hold a finger on any number, on any page, and I explain it right there.'; put('jarvis.any.tip.v1', n + 1, localStorage); }

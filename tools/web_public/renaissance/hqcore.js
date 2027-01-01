@@ -205,6 +205,7 @@
   }
   /** MFFU's 7-day clocks as the week file last saw them (../nq/week_review.json weeks[].clock), for the hours the PC's post carries none */
   function weekClocks(review, now, hand) {
+    hand = hand || (isObj(review) ? review.hand : null);
     const today = etDate(num(now) || Date.now() / 1000), m = {}, w = arr(isObj(review) ? review.weeks : null).find((x) => isObj(x) && arr(x.clock).length);
     for (const c of w ? w.clock : []) {
       if (!isObj(c) || !isDay(c.hard) || (isDay(c.last_fill) && c.last_fill > today)) continue;

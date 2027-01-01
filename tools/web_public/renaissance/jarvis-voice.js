@@ -11,8 +11,8 @@
 import * as V from '../jarvis/say.js';
 import { voiceCommand, isIOS, isHail, PATIENCE } from '../jarvis/voice-mode1.js';
 import { createMic, pickDevice } from '../jarvis/voice-engines.js';
-import { createHouse } from '../jarvis/anywhere-house.js?v=1';
-import * as DO from '../jarvis/anywhere-do.js?v=1';
+import { createHouse } from '../jarvis/anywhere-house.js?v=2';
+import * as DO from '../jarvis/anywhere-do.js?v=2';
 import { wants as rambles, ends, sort, told, keeper, keepIt, card as heapCard } from '../jarvis/ramble.js?v=1';
 const D = document, $ = (id) => D.getElementById(id), mic = $('mic'), hint = $('vhint'), field = $('q'), answer = $('ansa'), H = () => window.__jhud;
 const el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };

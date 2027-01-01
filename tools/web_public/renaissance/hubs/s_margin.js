@@ -1,9 +1,9 @@
 /* Data hub "Borrowed money" (wave 12-26, lane d-leverage). One iceberg: height of the tip = spare cash at the brokers, depth under the water =
  * what investors borrowed (FINRA margin statistics, nq/hubs/margin.json), one linear scale. The slider walks from 1997 to now and the ice grows
  * and melts; rings mark how deep borrowing went at the three records before a bust and at the latest one. Red inside = grew 30% or more in a year. */
-import { boot, json, put, scrub, H, THREE } from './hubs.js?v=12';
-import { GLSL, lines, segs, filmed, px } from './filmkit.js?v=6';
-import { $, mon, sg, addM, noFile, bars } from './levkit.js?v=3';
+import { boot, json, put, scrub, H, THREE } from './hubs.js?v=13';
+import { GLSL, lines, segs, filmed, px } from './filmkit.js?v=7';
+import { $, mon, sg, addM, noFile, bars } from './levkit.js?v=4';
 
 const U = 19, HOT = 30;                                       // 1 trillion dollars = 19 units of ice
 const T = (b) => (b >= 1000 ? (b / 1000).toFixed(2) + ' trillion' : Math.round(b) + ' billion');

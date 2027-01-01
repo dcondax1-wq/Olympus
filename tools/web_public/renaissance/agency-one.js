@@ -227,7 +227,7 @@ async function start() {
   $('a1-practice').onclick = () => sheet({ ...(cur() || { id: 'practice', name: '', town: '', site: 'none', phone: '' }), st: { do: 'call', stage: 'new' } }, true);
   $('a1-me').addEventListener('submit', (e) => { e.preventDefault(); put('agency.one.me', C.str($('a1-me-t').value, 30) || null); $('a1-me').hidden = true; paintRest(); });
   $('a1-list-btn').onclick = listSheet; $('a1-calls').onclick = () => turn('calls'); $('a1-mails').onclick = () => turn('mail'); addEventListener('hashchange', () => { if (location.hash === '#calls' && mailing()) turn('calls'); }); $('ac-never').onclick = () => S.open && never(S.open);
-  for (const d of D.querySelectorAll('dialog.a1-sheet')) { d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }); d.addEventListener('close', () => { if (roof) roof.go(); }); }
+  for (const d of D.querySelectorAll('dialog.a1-sheet')) { d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }); }
   const use = (text, none) => { const shops = C.parseList(text); if (!shops.length) { $('al-err').textContent = none; return; } if (!put(C.LIST_KEY, JSON.stringify({ v: 1, t: now(), shops }))) { $('al-err').textContent = 'This phone did not save it. Private browsing is on.'; return; } $('al-text').value = ''; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); again(); S.undo = null;
     const t = cur() ? `${C.plural(S.due.length, S.cfg.shop)} to call, only on this phone` : 'You already called everyone on that one'; say(t, cur() ? 'in' : 'bad'); setTimeout(() => { if (!S.undo && $('a1-note').textContent === t) say(''); }, 7000); };
   $('al-form').addEventListener('submit', (e) => { e.preventDefault(); use($('al-text').value, 'No name found in that text. Start each line with the name.'); });
@@ -246,7 +246,7 @@ async function start() {
 /** the drawing goes up; a phone that cannot draw it (or took it away) gets a still of the same house, and the words count the calls */
 function raise() {
   const still = (on) => { $('a1-hero').toggleAttribute('data-still', on); };
-  roof = mount($('a1-cv'), $('a1-roof'), { calm, held: () => D.hidden, quiet: () => H.classList.contains('oly-intro-on') || (innerWidth < 700 && !!D.querySelector('dialog[open]')), lost: () => { roof = null; still(true); }, back: raise, drawn: () => still(false) }); if (!roof) still(true);
+  roof = mount($('a1-cv'), $('a1-roof'), { calm, held: () => D.hidden, lost: () => { roof = null; still(true); }, back: raise, drawn: () => still(false) }); if (!roof) still(true);
   if (roof) { const r = laid(); roof.to({ n0: r.n0, goal: r.goal, kinds: r.kinds, home: r.home, n: r.n, day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour() }); roof.size(); light(); }
 }
 function again() { useShops(); S.i = 0; think('none-of-them'); S.i = 0; paintShop(); paintRest(); $('a1-list').close(); scrollTo({ top: 0 }); }

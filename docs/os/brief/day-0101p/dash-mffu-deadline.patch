@@ -1,12 +1,31 @@
+diff --git a/tools/web_public/nq/accounts.js b/tools/web_public/nq/accounts.js
+index 2421611e..e3627d64 100644
+--- a/tools/web_public/nq/accounts.js
++++ b/tools/web_public/nq/accounts.js
+@@ -353,9 +353,9 @@ function feedOn() {
+ }
+ 
+ async function load(first) {
+-  const [home, biz, payday, fc, plan, board, review] = await Promise.all([getJSON('../home.json'), first || !S.biz ? getJSON('../business/accounts.json') : S.biz,
+-    first || !S.payday ? getJSON('../business/payday.json') : S.payday, getJSON('../business/forecast.json'), first || !S.plan ? getJSON('./plan12.json') : S.plan, getJSON('../board/board.json'), first || !S.review ? getJSON('./week_review.json') : S.review]);
+-  S.board = board || S.board; S.review = review || S.review;
++  const [home, biz, payday, fc, plan, board, review, dec] = await Promise.all([getJSON('../home.json'), first || !S.biz ? getJSON('../business/accounts.json') : S.biz,
++    first || !S.payday ? getJSON('../business/payday.json') : S.payday, getJSON('../business/forecast.json'), first || !S.plan ? getJSON('./plan12.json') : S.plan, getJSON('../board/board.json'), first || !S.review ? getJSON('./week_review.json') : S.review, getJSON('../business/decisions.json')]);
++  S.board = board || S.board; S.review = review || S.review; if (S.review && dec && dec.hand) S.review = { ...S.review, hand: dec.hand };   // the day he traded every account by hand
+   S.home = home; S.biz = biz; S.payday = payday; S.forecast = fc || S.forecast; S.plan = plan || S.plan;
+   if (S.trades === undefined) getJSON('../trading/trades.json').then((f) => { S.trades = f || false; dispatchEvent(new Event('nq-trades')); });   // the P&L calendar's history (nq/pnlcal.js)
+   if (!S.tstate) S.tstate = await getJSON('../renaissance/trading_state.json');
 diff --git a/tools/web_public/renaissance/hqcore.js b/tools/web_public/renaissance/hqcore.js
-index d46912a9..4e299468 100644
+index d46912a9..2cd188ce 100644
 --- a/tools/web_public/renaissance/hqcore.js
 +++ b/tools/web_public/renaissance/hqcore.js
-@@ -205,10 +205,11 @@
+@@ -204,12 +204,14 @@
+     return m;
    }
    /** MFFU's 7-day clocks as the week file last saw them (../nq/week_review.json weeks[].clock), for the hours the PC's post carries none */
 -  function weekClocks(review, now) {
 +  function weekClocks(review, now, hand) {
++    hand = hand || (isObj(review) ? review.hand : null);
      const today = etDate(num(now) || Date.now() / 1000), m = {}, w = arr(isObj(review) ? review.weeks : null).find((x) => isObj(x) && arr(x.clock).length);
      for (const c of w ? w.clock : []) {
        if (!isObj(c) || !isDay(c.hard) || (isDay(c.last_fill) && c.last_fill > today)) continue;
@@ -16,32 +35,39 @@ index d46912a9..4e299468 100644
 +      if (s && ACCOUNTS[s] && !m[s]) m[s] = { lf: h ? hand.day : c.last_fill, dl: h ? hand.next : c.due, hard: h ? hand.next : c.hard, act: null, on: c.on === true, lvl: '', left: null };
      }
      return m;
-@@ -616,5 +617,5 @@
+   }
+@@ -615,7 +617,7 @@
+     const R = isObj(raw) ? raw : {}, now = num(nowS) || Date.now() / 1000;
      for (const k of ['lite', 'trades', 'review', 'news', 'money', 'replay']) seenHidden(R[k]);
      const lite = isObj(R.lite) && (R.lite.kind === 'le-live' || R.lite.lite) ? R.lite : null;
 -    const last = lastReport(R.board, now), F = feed(lite, now), A = lite || Object.keys(last).length ? accounts(lite, now, { last, clocks: weekClocks(R.review, now) }) : [];
 +    const last = lastReport(R.board, now), F = feed(lite, now), A = lite || Object.keys(last).length ? accounts(lite, now, { last, clocks: weekClocks(R.review, now, isObj(R.decisions) ? R.decisions.hand : null) }) : [];
      const lt = lite ? 0 : Math.max(0, ...Object.keys(last).map((k) => last[k].t || 0));   // no post, but the last real report is on the page: say that, nothing is blank
      if (lt) { F.last = lt; F.text = 'Last PC report ' + dayText(etDate(lt)) + ', ' + clock(lt); }
+     return { now, lite, feed: F, accounts: A, trades: trades(lite, R.trades), file: isObj(R.trades) ? R.trades : null, review: isObj(R.review) ? R.review : null,
 diff --git a/tools/web_public/renaissance/hqui.js b/tools/web_public/renaissance/hqui.js
 index d3c01554..369c6a4e 100644
 --- a/tools/web_public/renaissance/hqui.js
 +++ b/tools/web_public/renaissance/hqui.js
-@@ -26,5 +26,5 @@
+@@ -25,7 +25,7 @@
+   }
    /** needs: list of 'trades' | 'review' | 'news' | 'money' | 'replay' | 'board' */
    async function load(needs) {
 -    const P = { trades: '../trading/trades.json', review: '../nq/week_review.json', news: '../nq/news_week.json', money: '../money/truth.json', replay: '../nq/replay/index.json', board: '../board/board.json' };
 +    const P = { trades: '../trading/trades.json', review: '../nq/week_review.json', news: '../nq/news_week.json', money: '../money/truth.json', replay: '../nq/replay/index.json', board: '../board/board.json', decisions: '../business/decisions.json' };
      const keys = needs.filter((k) => P[k]);
      const got = await Promise.all([liteFeed()].concat(keys.map((k) => getJSON(P[k]))));
+     const raw = { lite: got[0] };
 diff --git a/tools/web_public/renaissance/mffu.js b/tools/web_public/renaissance/mffu.js
 index 3b600429..d0461430 100644
 --- a/tools/web_public/renaissance/mffu.js
 +++ b/tools/web_public/renaissance/mffu.js
-@@ -327,5 +327,5 @@
+@@ -326,7 +326,7 @@
+   }
    async function run() {
      try {
 -      const raw = await U.load(['trades', 'money', 'news', 'review', 'board']);
 +      const raw = await U.load(['trades', 'money', 'news', 'review', 'board', 'decisions']);
        S.ctx = H.context(raw, Date.now() / 1000);
        U.fresh(S.ctx.feed);
+       show(S.key);

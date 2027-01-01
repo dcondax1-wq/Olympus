@@ -120,6 +120,7 @@ export function createGames(o = {}) {
   /** a move of this game for sure: the answer, giving up, a hint, stop, yes */
   const move = (t, raw) => !!g && (STOP.test(t) || GIVE.test(t) || HINT.test(t) || YES.test(t) || !!(g.q && right(raw, g.q)));
   /** his line opens another game: that is never a move of this one */
-  const opens = (t) => START.some(([rx]) => rx.test(t));
+  const QUICK = /^(?:(?:flip|toss|roll|throw) (?:a|the|me|it|one|two|\d)\b.*|heads or tails|coin (?:flip|toss)|(?:pick|choose|give me|say) (?:a |any )?(?:random )?number\b.*|whats (?:up|good|new)|(?:recommend|suggest|convince|motivate|cheer) .+|(?:what|where) (?:should|can|could|do) (?:i|we) (?:eat|cook|make|watch|read|wear|do|order|go|listen|play)\b.*|i(?:m| am| feel| had) (?:so |really |very |a |an )*(?:tired|sad|bored|hungry|lonely|sick|stressed|awful|bad|rough|terrible|hard|long|horrible)\b.*)$/;
+  const opens = (t) => START.some(([rx]) => rx.test(t)) || QUICK.test(t);
   return { start, turn, choose, move, opens, get on() { return g ? g.kind : ''; }, capital(x) { open('capitals'); g.q = x; g.tries = 0; }, stop() { g = null; used = {}; }, drop() { g = null; } };
 }
