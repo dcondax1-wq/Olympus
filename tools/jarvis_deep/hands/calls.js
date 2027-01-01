@@ -6,16 +6,13 @@ const KEYS = ["ctrl+'", "cmd+'", 'ctrl+['], JOBS = ['call', 'video', 'open', 'ha
 const ASIDE = { answer: 'Answered.', decline: 'Declined.', mute: 'Done. Discord shows whether your mic is on.', deafen: 'Done. Discord shows whether you hear them.' };
 const LATE = 'Discord did not answer in time, so I cannot tell whether it rang. Look there before you say it again.';
 const DOOR = /^(?:tel:\+?\d{3,15}$|sms:\+?\d{3,15}(?:&body=[^\s<>"]*)?$|facetime(?:-audio)?:[\w.+@-]{5,120}$|discord:\/\/-\/channels\/@me(?:\/\d{15,22})?$|https:\/\/(?:wa\.me|t\.me|signal\.(?:me|link)|ig\.me|www\.instagram\.com|www\.snapchat\.com|web\.snapchat\.com|m\.me|zoom\.new|meet\.google\.com|teams\.(?:microsoft|live)\.com|facetime\.apple\.com|call\.whatsapp\.com|discord\.com|(?:[\w-]+\.)?zoom\.us)(?:[/?#][^\s<>"]*)?$)/;
-/** a sentence that is an order to reach somebody: the computer may be asked for before the book looks him up in Contacts */
-export const ORDER = /^(?:\W*(?:hey|hi|ok|okay|yo|please|jarvis|can you|could you|will you|just|go ahead and)\b[ ,]*)*(?:(?:video |voice )?call|ring|dial|face ?time|video|discord|text|message|imessage|dm|whats ?app|hang up)\b(?! (?:me|it|you|a|an)\b)/i;
-
 export function createLine({ mod, steps, machine, kind, ready, allowed, storage, now, tell }) {
-  const says = steps.says || {}, D = steps.discord; let trouble = '', two = [];
+  const says = steps.says || {}, D = steps.discord; let trouble = '', two = [], wanted = false;
   const fill = (k, o) => String(says[k] || says.failed || 'Discord did not do that. Nobody was rung.').replace('{name}', () => o.name || o.title || 'them').replace(/\{title\}/g, () => o.title || '');
   const does = {
     /** one person out of the Mac's Contacts; two with that name are named, never picked */
     async person({ who }) {
-      const t = one(who, 60); if (!t || !await allowed()) return { ok: false }; await ready();
+      const t = one(who, 60); if (!t) return { ok: false }; if (!await allowed()) { wanted = true; return { ok: false }; } await ready();
       const L = (await machine().contacts(t)).map((p) => ({ name: one(p.name, 60), phone: (p.phones || []).map(phone).find(Boolean) || '', email: (p.mails || []).map(mail).find(Boolean) || '' })).filter((p) => p.name && p.phone), same = L.filter((p) => fold(p.name) === fold(t)), c = same.length === 1 ? same[0] : L.length === 1 ? L[0] : null;
       if (!c) { two = [...new Set(L.map((p) => p.name))].slice(0, 2); return { ok: false }; } return { ok: true, contact: c };
     },
@@ -46,8 +43,12 @@ export function createLine({ mod, steps, machine, kind, ready, allowed, storage,
     const out = { ok: r.ok !== false, text, say: text === r.text && r.say ? r.say : text, private: true, links: (r.apps || []).map((a) => ({ href: a.href, label: a.label })), ...(follow ? { follow } : {}) };
     if (r.pending) { const p = r.pending, own = typeof p.commit === 'function'; out.pending = { text, commit: own ? async () => shape(await p.commit()) : () => hear('yes'), cancel: own && p.cancel ? async () => shape(await p.cancel()) : () => hear('no') }; } return out;
   }
-  async function hear(text) { trouble = ''; two = []; let t = text; const L = C.book.last(); if (L && L.way === 'discord' && now() - L.at < 14400000 && /^\W*(?:un)?mute (?:me|myself|my mic(?:rophone)?)\W*$/i.test(t)) t = 'mute me on discord'; return shape(await C.hear(t, {})); }
+  /** somebody he may have in Contacts, and the computer was never asked for: ask now (it may take him a while), then look once more */
+  async function look(f) { trouble = ''; two = []; wanted = false; const r = await f(); if (!wanted || !r || r.intent !== 'call_ask') return shape(r); wanted = false; try { await ready(); } catch (e) { return shape(r); } return shape(await f()); }
+  async function hear(text) { let t = text; const L = C.book.last(); if (L && L.way === 'discord' && now() - L.at < 14400000 && /^\W*(?:un)?mute (?:me|myself|my mic(?:rophone)?)\W*$/i.test(t)) t = 'mute me on discord'; return look(() => C.hear(t, {})); }
   /** what a model may ask for. It waits for his yes every time (CALLS: ask 'first') */
-  const tools = C.tools().map((t) => ({ ...t, team: 'apphands', ms: 120000, run: async (a) => { trouble = ''; two = []; return shape(await t.run(a)); } }));
-  return { hear, tools, book: C.book, waits: () => C.waits(), write: (a) => tools.find((t) => t.name === 'message_person').run(a) };
+  const tools = C.tools().map((t) => ({ ...t, team: 'apphands', ms: 120000, run: (a) => look(() => t.run(a)) }));
+  return { hear, tools, book: C.book, waits: () => C.waits(),
+    /** "text Alex I'm late" for somebody who is not in the book: a name, a family word or a contact. "text analysis in python" is a question, not a message */
+    async write(a) { const who = one(a.who, 60); if (!a.app && !/^(?:mom|mum|mama|dad|papa|grandma|grandpa|bro|sis)$|^[A-Z0-9]/.test(who) && !(await allowed() && (await does.person({ who }).catch(() => ({}))).ok)) return null; return tools.find((t) => t.name === 'message_person').run(a); } };
 }
