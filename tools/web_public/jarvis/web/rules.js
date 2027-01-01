@@ -76,7 +76,7 @@ function others(q0, now) {
   return null;
 }
 // ------------------------------------------------------------------ "solve 2x + 5 = 15" (one unknown, first or second power) and the chances of coins and dice
-function solve(q0) {
+export function solve(q0) {
   const m = /^(?:can you |please )?(?:solve|find x|what is x|whats x)(?: for ([a-z]))?(?: if| when| in| where)?[:,]? *(.+?(?:=|\bequals?\b).+)$/.exec(q0) || /^()((?=.*\d)[-+*/^(). \da-z]*=[-+*/^(). \da-z]+)$/.exec(q0); if (!m) return null;
   let t = digits(m[2].replace(/(\d)([a-z])\b/g, '$1 $2')).replace(/\bequals?(?: to)?\b/g, '=').replace(/\bplus\b/g, '+').replace(/\bminus\b/g, '-').replace(/\btimes\b/g, '*').replace(/\b(?:divided by|over)\b/g, '/').replace(/\bsquared\b/g, '^2').replace(/\b(?:what is|whats|find|solve for) [a-z]\b.*$/, '').replace(/[?.,]+$/, '').replace(/\s+/g, '');
   const v = m[1] || (t.match(/[a-z]/) || [])[0]; if (!v || (t.match(/=/g) || []).length !== 1 || /[a-z]{2}/.test(t) || (t.match(/[a-z]/g) || []).some((c) => c !== v)) return null;
