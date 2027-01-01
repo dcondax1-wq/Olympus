@@ -66,7 +66,7 @@ function paint() { if (!last || !last.visual || !vis) return; if (onWall) { pic.
 let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(paint, 150); });
 const flash = (b, t) => { const was = b.textContent; b.textContent = t; setTimeout(() => { b.textContent = was; }, 1600); };
 /** a link out of an answer: his own pages, and the kinds a phone opens without running anything */
-const goes = (h) => { try { const u = new URL(String(h), location.href); return u.origin === location.origin && /^https?:$/.test(u.protocol) || /^(?:https|mailto|sms|tel|maps|shortcuts|obsidian|facetime|facetime-audio|discord|webcal):$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; } };
+const goes = (h) => { try { const u = new URL(String(h), location.href); return u.origin === location.origin && /^https?:$/.test(u.protocol) || /^(?:https|mailto|sms|tel|maps|shortcuts|obsidian|facetime|facetime-audio|webcal|discord|spotify|music|podcasts|youtube|instagram|snapchat|whatsapp|tg|sgnl|fb-messenger|slack|zoomus|msteams|twitter|waze|comgooglemaps|uber|lyft|calshow|photos-redirect|googlegmail):$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; } };
 function reply(r0, q) {
   const r = r0 || {}; last = r; told.textContent = ''; onWall = !!(window.JHOME && window.JHOME.front && window.JHOME.front(r, q)); step.hidden = true; acts.textContent = ''; more.textContent = '';
   const again = (t) => page().show(t, null, false);
@@ -76,7 +76,7 @@ function reply(r0, q) {
   if (r.copy) { const b = btn('', 'Copy', () => navigator.clipboard.writeText(r.copy).then(() => flash(b, 'Copied'), () => flash(b, 'Hold the text to copy'))); acts.append(b); }
   if (r.file && r.file.text) acts.append(btn('', 'Add to my calendar', () => { const f = new File([r.file.text], r.file.name || 'reminder.ics', { type: r.file.mime || 'text/calendar' }), u = URL.createObjectURL(f), a = el('a'); a.href = u; a.download = f.name; D.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); }));
   if (r.intent === 'no_answer' && !(status() || {}).ready) acts.append(btn('', 'Turn on the smart brain', () => { const b = $('bpill'); if ($('bcard').hidden) b.click(); $('setBox').open = true; $('bcard').scrollIntoView({ block: 'start' }); $('bkey').focus({ preventScroll: true }); }));
-  if (r.visual && !r.pending) acts.append(btn('', 'See it big', () => { const v = r.visual; import('../jarvis/viz/stage.js?v=2').then((m) => m.show(v, { text: vis ? vis.describe(v) : '' })).catch(() => { /* the small picture stays */ }); }));     /* the same numbers as a hologram he can turn */
+  if (r.visual && !r.pending) acts.append(btn('jbig', 'See it big', () => { const v = r.visual; import('../jarvis/viz/stage.js?v=2').then((m) => m.show(v, { text: vis ? vis.describe(v) : '' })).catch(() => { /* the small picture stays */ }); }));     /* the same numbers as a hologram he can turn */
   acts.dataset.yn = r.pending && acts.children.length === 2 ? '1' : '0'; acts.hidden = !acts.children.length;
   (r.follow || []).slice(0, 3).forEach((t) => more.append(btn('', t, () => again(t)))); more.hidden = !more.children.length || !!r.pending;
   const sts = Array.isArray(r.steps) ? r.steps.filter(Boolean).slice(0, 12) : []; how.textContent = ''; how.open = false; how.hidden = sts.length < 3 || !!r.pending;

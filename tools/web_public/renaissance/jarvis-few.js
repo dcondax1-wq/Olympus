@@ -1,6 +1,6 @@
 /* FEW WORDS (owner 12-31: "And to much words on screen for it"): JARVIS is somebody you listen to, not a page you read.
  *   at rest     one line under the reactor. Tap it: why (he says it too). No clock, no date, no second copy of the same line
- *   an answer   one short line, big; its picture; the buttons that need his finger (Yes / No, Call 911, Open the message). He says the rest out loud
+ *   an answer   one short line, big; its picture; the buttons that need his finger (Yes / No, Call 911, Open Spotify, Copy, the page he asked for). He says the rest out loud
  *               a thing he made to look at (a website, a map, a picture, a form) stays; a list in words waits behind More
  *   More        a tap on the line or on More: everything as before (the whole text, where it came from, Listen, Copy, next questions)
  * Off: Settings, "Few words on the screen" (localStorage 'jarvis.few' = '0'). The full text is always in the page (#ansa), this file only decides what is seen.
@@ -20,7 +20,9 @@ line.addEventListener('click', () => { if (!more.hidden) open(true); }); more.ad
 function set() {
   if (!on() || box.dataset.busy === '1' || box.dataset.empty === '1' || box.dataset.rich) { box.dataset.few = '0'; return; }
   for (const o of box.querySelectorAll(':scope>.jobj')) o.toggleAttribute('data-show', !!o.querySelector('iframe,img,canvas,video,svg,input,textarea,select'));
-  const s = shortOf(words.textContent); box.dataset.few = s.line ? '1' : '0'; line.textContent = s.line; line.dataset.long = s.line.length > 46 ? '1' : '0'; more.hidden = !s.more && !box.querySelector(':scope>.jnext:not([hidden]),:scope>.jhow:not([hidden]),:scope>.jpap,:scope>.jobj:not([data-show]),:scope>#fix:not([hidden])') && !($('ansLinks').children.length && box.dataset.danger !== '1');
+  const s = shortOf(words.textContent), yn = box.querySelector(':scope>.jacts>.jno'); if (yn && words.textContent.trim().length < 900) { s.line = words.textContent.trim(); s.more = false; }          // a question that waits for his Yes stands there whole: he never says yes to half of it
+  box.dataset.tap = $('ansLinks').children.length && (/\b(?:tap|press|button|below)\b/i.test(words.textContent) || /^(?:(?:hey |ok )?jarvis,? |please |can you |could you )*(?:open|show|go to|take me|bring up|pull up)\b/i.test($('ansq').textContent.trim())) ? '1' : '0';          // "tap it" and nothing to tap: never again (EXAM, 01-01)
+  box.dataset.few = s.line ? '1' : '0'; line.textContent = s.line; line.dataset.long = s.line.length > 150 ? '2' : s.line.length > 46 ? '1' : '0'; more.hidden = !s.more && !box.querySelector(':scope>.jnext:not([hidden]),:scope>.jhow:not([hidden]),:scope>.jpap,:scope>.jobj:not([data-show]),:scope>#fix:not([hidden])') && !($('ansLinks').children.length && box.dataset.danger !== '1');
 }
 let t = 0, was = ''; const soon = () => { clearTimeout(t); t = setTimeout(() => { set(); const k = [box.dataset.few, line.textContent, more.hidden].join('|'); if (k !== was) { was = k; if (box.dataset.empty !== '1') relay(); } }, 0); };          // the page measures again only when something really changed: a room that rests stays asleep
 new MutationObserver(soon).observe(words, { childList: true, characterData: true, subtree: true });
