@@ -807,7 +807,9 @@ MONO = {'Elvis': 'Elvis Presley', 'LeBron': 'LeBron James', 'Kobe': 'Kobe Bryant
         'Teddy Roosevelt': 'Theodore Roosevelt', 'Abe Lincoln': 'Abraham Lincoln', 'Lincoln': 'Abraham Lincoln', 'Bill Gates': 'Bill Gates', 'Elon': 'Elon Musk', 'Queen Elizabeth': 'Elizabeth II', 'Princess Diana': 'Diana, Princess of Wales', 'Lady Diana': 'Diana, Princess of Wales', 'King Charles': 'Charles III', 'Prince William': 'William, Prince of Wales', 'Prince Harry': 'Prince Harry, Duke of Sussex',
         'Mike Tyson': 'Mike Tyson', 'Magic Johnson': 'Magic Johnson', 'Jesus Christ': 'Jesus', 'Napoleon': 'Napoleon', 'Napoleon Bonaparte': 'Napoleon', 'Julius Caesar': 'Julius Caesar', 'Caesar': 'Julius Caesar', 'Kim Kardashian West': 'Kim Kardashian', 'The Weeknd': 'The Weeknd', 'Jay Z': 'Jay-Z', 'Steph Curry': 'Stephen Curry', 'Babe Ruth': 'Babe Ruth', 'Cristiano': 'Cristiano Ronaldo', 'CR7': 'Cristiano Ronaldo', 'Kanye': 'Kanye West', 'Kanye West': 'Kanye West', 'Ye': 'Kanye West', 'Snoop': 'Snoop Dogg', 'Marilyn Monroe': 'Marilyn Monroe', 'Mother Teresa': 'Mother Teresa', 'Saddam': 'Saddam Hussein', 'Gandhi': 'Mahatma Gandhi', 'Hitler': 'Adolf Hitler'}
 MORE = {  # other names for things: (kind, label): names
-    ('event', 'Attack on Pearl Harbor'): ['Pearl Harbor', 'bombing of Pearl Harbor', 'Pearl Harbor attack'], ('event', 'Chernobyl disaster'): ['Chernobyl'], ('event', 'fall of the Berlin Wall'): ['Berlin Wall fall'], ('event', 'September 11 attacks'): ['9 11', '911', 'September 11', '9 11 attacks', 'nine eleven'],
+    ('university', 'Massachusetts Institute of Technology'): ['MIT'], ('university', 'New York University'): ['NYU'], ('university', 'University of California, Los Angeles'): ['UCLA'], ('university', 'University of Southern California'): ['USC'],
+    ('university', 'University of Pennsylvania'): ['Penn', 'UPenn'], ('university', 'California Institute of Technology'): ['Caltech'], ('game', 'Grand Theft Auto V'): ['GTA V', 'GTA 5', 'Grand Theft Auto 5'], ('game', 'Grand Theft Auto VI'): ['GTA VI', 'GTA 6', 'Grand Theft Auto 6'], ('game', 'Grand Theft Auto: San Andreas'): ['San Andreas', 'GTA San Andreas'],
+    ('event', 'COVID-19 pandemic'): ['covid', 'covid 19', 'the pandemic', 'pandemic', 'coronavirus', 'covid pandemic', 'coronavirus pandemic'], ('event', 'Attack on Pearl Harbor'): ['Pearl Harbor', 'bombing of Pearl Harbor', 'Pearl Harbor attack'], ('event', 'Chernobyl disaster'): ['Chernobyl'], ('event', 'fall of the Berlin Wall'): ['Berlin Wall fall'], ('event', 'September 11 attacks'): ['9 11', '911', 'September 11', '9 11 attacks', 'nine eleven'],
     ('company', 'Ford Motor Company'): ['Ford'], ('company', 'General Motors'): ['GM'], ('company', 'The Home Depot'): ['Home Depot'], ('company', 'Mercedes-Benz'): ['Mercedes'], ('company', 'Goldman Sachs'): ['Goldman'], ('company', 'Oracle Corporation'): ['Oracle'], ('company', 'Adobe'): ['Adobe Inc'],
     ('team', 'Real Madrid Club de Fútbol'): ['Real Madrid'], ('team', 'Futbol Club Barcelona'): ['Barcelona', 'FC Barcelona', 'Barca'], ('team', 'FC Barcelona'): ['Barcelona', 'Barca'], ('team', 'Manchester United F.C.'): ['Manchester United', 'Man United'], ('team', 'Manchester City F.C.'): ['Manchester City', 'Man City'],
     ('film', 'Star Wars: Episode IV – A New Hope'): ['Star Wars', 'A New Hope'], ('film', "Harry Potter and the Philosopher's Stone"): ["Harry Potter and the Sorcerer's Stone"], ('film', 'E.T. the Extra-Terrestrial'): ['ET'], ('film', 'Star Wars: Episode V – The Empire Strikes Back'): ['The Empire Strikes Back'],
@@ -1087,6 +1089,7 @@ def build_people(d, films, land, state, town, extra, cut):
     chosen = [q for i, (_, q) in enumerate(everyone) if i < cut or q in must]
     freq = Counter(l for q in chosen for l in k.ls(q, 'P106'))
     nick = defaultdict(list)
+    nick['MrBeast'] += ['Mr Beast', 'Mister Beast']
     for a_, n in MONO.items():
         if n and a_ != n:
             nick[n].append(a_)
@@ -1157,6 +1160,12 @@ def build_people(d, films, land, state, town, extra, cut):
             it['w'] = 0                            # small film parts of singers
         if name in KNOWN_FOR:
             it['w'] = KNOWN_FOR[name]
+        if name in ('Donald Trump Jr.', 'Michael Bloomberg'):
+            it['sp'] = 0                           # a wedding without any source
+        if name == 'Pavel Durov':
+            it['ch'] = 0
+        if name in ('Victoria', 'Queen Victoria'):
+            it['h'] = 0
         rn = [v[0] for v in k.lk(q, 'P1477') if good(v[0]) and re.match(r"^[\w .,'’\"“”()-]+$", v[0])]
         if rn and squash(rn[0]).split(' ')[-1] != squash(name).split(' ')[-1] and len(rn) == 1:
             it['rn'] = rn[0]
@@ -1468,9 +1477,119 @@ HAND = {'song': hand_songs(), 'painting': [dict(n='Sistine Chapel ceiling', al=[
 # songs best known from someone else than the first to record them
 FAMOUS = {'Hound Dog': 'Elvis Presley', 'Respect': 'Aretha Franklin', 'Twist and Shout': 'The Beatles', 'Tainted Love': 'Soft Cell', 'Fly Me to the Moon': 'Frank Sinatra', 'Suspicious Minds': 'Elvis Presley', 'I Will Always Love You': 'Whitney Houston',
           'Girls Just Want to Have Fun': 'Cyndi Lauper', 'Unchained Melody': 'The Righteous Brothers', 'Theme from New York, New York': 'Frank Sinatra', 'La Bamba': 'Ritchie Valens', 'Rudolph the Red-Nosed Reindeer': 'Gene Autry'}
-DROP = {('film', 'The Lord of the Rings'), ('song', 'Kiss')}          # never what is meant
+DROP = {('film', 'The Lord of the Rings'), ('song', 'Kiss'), ('song', 'Hypnotize'), ('song', 'Without You'), ('song', 'God Save the Queen')}          # never what is meant
+# bands and singers of cover versions the pages name beside, or instead of, the one who made the song known
+COVERS = set('''Black Ingvars;Thorleifs;Drifters;Anne Sofie von Otter;Åsa Jinder;Leif Bloms;Jill Johnson;Sanna Nielsen;Magnus Carlsson;Susan Boyle;A-Teens;Simons;Louise Plowright;Pierce Brosnan;Amanda Seyfried;Kevin MacLeod;Christer Sjögren;Arvingarna;Jan Malmsjö;Charlotte Perrelli;Smith & Thell;The Playtones;Shirley Clamp;Familjen Sigfridsson;Trombo Combo;Werner och Werner;Lena Maria Vendelius;Carola Häggkvist;Fast Food Rockers;Darren Criss;group of humans;Eumir Deodato;Geneviève Racette;Mohammed Ramadan;Sukriti Kakar;Ingmar Nordström;Mia Marianne och Per Filip;Malena Ernman;Tito Beltrán;Elisa's;Zara Larsson;Dave Matthews Band'''.split(';'))
+# read and put right by hand: song = who made it known = year
+SONGS = {t_: (['AC/DC'] if w == 'AC/DC' else w.split('/'), int(y)) for t_, w, y in (x.split('=') for x in '''Levitating=Dua Lipa=2020
+Everybody Wants to Rule the World=Tears for Fears=1985
+Oops!... I Did It Again=Britney Spears=2000
+Ring of Fire=Johnny Cash=1963
+I Walk the Line=Johnny Cash=1956
+Folsom Prison Blues=Johnny Cash=1955
+Mandy=Barry Manilow=1974
+Forever and Ever, Amen=Randy Travis=1987
+Thunder Road=Bruce Springsteen=1975
+The House of the Rising Sun=The Animals=1964
+Party in the U.S.A.=Miley Cyrus=2009
+You Shook Me All Night Long=AC/DC=1980
+Under Pressure=Queen/David Bowie=1981
+My Heart Will Go On=Celine Dion=1997
+Dancing Queen=ABBA=1976
+Gimme! Gimme! Gimme! (A Man After Midnight)=ABBA=1979
+If I Were a Boy=Beyoncé=2008
+Hit the Road Jack=Ray Charles=1961
+Moon River=Audrey Hepburn=1961
+Fairytale=Alexander Rybak=2009
+Believe=Cher=1998
+Bad Guy=Billie Eilish=2019
+Happy Xmas (War Is Over)=John Lennon/Yoko Ono=1971
+Don't Stop 'Til You Get Enough=Michael Jackson=1979
+Tennessee Whiskey=Chris Stapleton=2015
+Free as a Bird=The Beatles=1995
+Somebody That I Used to Know=Gotye/Kimbra=2011
+Strange Fruit=Billie Holiday=1939
+Over the Rainbow=Judy Garland=1939
+La Bamba=Ritchie Valens=1958
+Girls Just Want to Have Fun=Cyndi Lauper=1983
+Rudolph the Red-Nosed Reindeer=Gene Autry=1949
+Shallow=Lady Gaga/Bradley Cooper=2018
+Crazy in Love=Beyoncé/Jay-Z=2003
+Despacito=Luis Fonsi/Daddy Yankee=2017
+Gold Digger=Kanye West/Jamie Foxx=2005
+Candy Shop=50 Cent/Olivia=2005
+Sicko Mode=Travis Scott/Drake=2018
+No Diggity=Blackstreet/Dr. Dre=1996
+California Gurls=Katy Perry/Snoop Dogg=2010
+Girlfriend=Avril Lavigne=2007
+Bring Me to Life=Evanescence=2003
+Just Dance=Lady Gaga=2008
+Uptown Funk=Mark Ronson/Bruno Mars=2014
+I Wanna Dance with Somebody=Whitney Houston=1987
+Do They Know It's Christmas?=Band Aid=1984
+Bad Blood=Taylor Swift=2015
+E.T.=Katy Perry/Kanye West=2011
+Still D.R.E.=Dr. Dre/Snoop Dogg=1999
+Smells Like Teen Spirit=Nirvana=1991
+Killer Queen=Queen=1974
+Proud Mary=Creedence Clearwater Revival=1969
+Santa Claus Is Coming to Town=Bruce Springsteen=1975'''.split('\n'))}
+BOOKS = {'Mein Kampf': (['Adolf Hitler'], 1925), 'Verity': (['Colleen Hoover'], 2018), 'Atomic Habits': (['James Clear'], 2018), 'Encyclopédie': (['Denis Diderot', "Jean le Rond d'Alembert"], 1751), 'The Master and Margarita': (['Mikhail Bulgakov'], 1967), "King Solomon's Mines": (['H. Rider Haggard'], 1885),
+         'The Last of the Mohicans': (['James Fenimore Cooper'], 1826), 'A Portrait of the Artist as a Young Man': (['James Joyce'], 1916), 'The 4-Hour Workweek': (['Tim Ferriss'], 2007), 'A Scandal in Bohemia': (['Arthur Conan Doyle'], 1891), 'The Mousetrap': (['Agatha Christie'], 1952), 'Matilda': (['Roald Dahl'], 1988),
+         "The Hitchhiker's Guide to the Galaxy": (['Douglas Adams'], 1979), 'The Island of Dr Moreau': (['H. G. Wells'], 1896), 'Principia Mathematica': (['Bertrand Russell', 'Alfred North Whitehead'], 1910), 'The Comedy of Errors': (['William Shakespeare'], 0), 'Anabasis': (['Xenophon'], 0), 'Bhagavata Purana': (['Vyasa'], 0),
+         'The Gold-Bug': (['Edgar Allan Poe'], 1843), 'Federalist Papers': (['Alexander Hamilton', 'James Madison', 'John Jay'], 1788), "Grimms' fairy tales": (['Jacob Grimm', 'Wilhelm Grimm'], 1812), 'The Heart of a Dog': (['Mikhail Bulgakov'], 0), 'Mother Courage and Her Children': (['Bertolt Brecht'], 0)}
+
+
+TOWN = {'Harvard University': 'Cambridge', 'Massachusetts Institute of Technology': 'Cambridge', 'Stanford University': 'Stanford', 'University of Cambridge': 'Cambridge', 'Columbia University': 'New York City', 'New York University': 'New York City', 'Johns Hopkins University': 'Baltimore', 'Boston University': 'Boston',
+        'University of Toronto': 'Toronto', 'University of Virginia': 'Charlottesville', 'University of Notre Dame': 'Notre Dame', 'University of Wisconsin–Madison': 'Madison', 'University of Edinburgh': 'Edinburgh', 'University of London': 'London', 'University of Glasgow': 'Glasgow', 'Imperial College London': 'London',
+        "King's College London": 'London', 'London School of Economics and Political Science': 'London', 'University of Sydney': 'Sydney', 'University of California': 0, 'Uppsala University': 'Uppsala', 'Lund University': 'Lund', 'University of Copenhagen': 'Copenhagen', 'Istanbul University': 'Istanbul', 'University of Manchester': 'Manchester'}
+RIJKS = 'Rijksmuseum'
+ART = {'Manneken Pis': dict(at=0), "Christina's World": dict(at='Museum of Modern Art'), 'Water Lilies': dict(at=0), 'Balloon Dog': dict(at=0), 'The Night Watch': dict(at=RIJKS), 'The Milkmaid': dict(at=RIJKS), 'The Birth of Venus': dict(at='Uffizi Gallery'), 'Salvator Mundi': dict(at=0, by=['Leonardo da Vinci']),
+       'Statue of Liberty': dict(by=['Frédéric Auguste Bartholdi']), 'Christ the Redeemer': dict(by=['Paul Landowski'], y=1931), 'Bal du moulin de la Galette': dict(at="Musée d'Orsay"), 'Bust of Queen Nefertiti': dict(at='Neues Museum'), 'The Great Wave off Kanagawa': dict(at=0, y=1831), 'Sunflowers': dict(at=0),
+       'The Scream': dict(at='National Museum of Norway'), 'The Motherland Calls': dict(y=1967), 'The Two Fridas': dict(at='Museo de Arte Moderno'), 'The Thinker': dict(by=['Auguste Rodin'], y=1904)}
+
+
+READ_YEAR = 2026
+
+
+def put_right(kind, it):
+    """The hand corrections for songs, books and games; None = better without it."""
+    n = it['n']
+    if kind == 'song' and not it.get('k'):
+        if n in SONGS:
+            it['by'], it['y'] = SONGS[n]
+            it.update(k=1, fam=0)
+        else:
+            it['by'] = [x for x in it['by'] or [] if x not in COVERS]
+            if len(it['by']) > 3 or not it['y'] or it['y'] < 1940:
+                it['by'] = []                      # old songs belong to nobody who sang them later
+            if not it['by'] and not it['wr']:
+                return None
+    if kind == 'book':
+        if n == 'Frankenstein' and 'Mary Shelley' not in it['by']:
+            return None
+        if n in BOOKS:
+            it['by'], it['y'] = BOOKS[n]
+            it['k'] = 1
+    if kind == 'painting':
+        if n == 'caryatid':
+            return None
+        it.update(ART.get(n, {}))
+    if kind == 'album' and n in ('Led Zeppelin IV', 'Yellow Submarine'):
+        it['by'] = ['Led Zeppelin' if n[0] == 'L' else 'The Beatles']
+    if it.get('y') and it['y'] > READ_YEAR or n == 'Grand Theft Auto VI':
+        return None                                # announced, or a date that was moved more than once
+    if kind == 'game' and n == 'Monopoly':
+        it['y'] = 1935
+    if kind == 'series':
+        it['net'] = [x for x in it['net'] or [] if x not in ('ARB Günəş', 'Adrian150 TV', 'Paramount Comedy', 'Nicktoons')]
+        if n == 'Teletubbies':
+            it['net'] = ['BBC Two']
+    return it
+
+
 # who leads the best known films: names taken from the page, in this order
-LEADS = dict(l.split('=') for l in '''Interstellar=Matthew McConaughey/Anne Hathaway/Jessica Chastain;Oppenheimer=Cillian Murphy/Emily Blunt/Robert Downey Jr.;Barbie=Margot Robbie/Ryan Gosling;The Avengers=Robert Downey Jr./Chris Evans/Scarlett Johansson;Avengers: Endgame=Robert Downey Jr./Chris Evans/Scarlett Johansson
+LEADS = dict(l.split('=') for l in '''Parasite=Song Kang-ho/Lee Sun-kyun/Cho Yeo-jeong;Interstellar=Matthew McConaughey/Anne Hathaway/Jessica Chastain;Oppenheimer=Cillian Murphy/Emily Blunt/Robert Downey Jr.;Barbie=Margot Robbie/Ryan Gosling;The Avengers=Robert Downey Jr./Chris Evans/Scarlett Johansson;Avengers: Endgame=Robert Downey Jr./Chris Evans/Scarlett Johansson
 Avengers: Infinity War=Robert Downey Jr./Chris Hemsworth/Josh Brolin;Wedding Crashers=Owen Wilson/Vince Vaughn/Rachel McAdams;Goodfellas=Robert De Niro/Ray Liotta/Joe Pesci;Black Panther=Chadwick Boseman/Michael B. Jordan/Lupita Nyong'o;Thor=Chris Hemsworth/Natalie Portman/Tom Hiddleston;Dune=Timothée Chalamet/Zendaya/Rebecca Ferguson
 12 Years a Slave=Chiwetel Ejiofor/Michael Fassbender/Lupita Nyong'o;The Prestige=Hugh Jackman/Christian Bale/Scarlett Johansson;Batman Begins=Christian Bale/Michael Caine/Liam Neeson;The Dark Knight=Christian Bale/Heath Ledger/Aaron Eckhart;The Dark Knight Rises=Christian Bale/Tom Hardy/Anne Hathaway
 Talladega Nights: The Ballad of Ricky Bobby=Will Ferrell/John C. Reilly;National Lampoon's Christmas Vacation=Chevy Chase/Beverly D'Angelo;Memento=Guy Pearce/Carrie-Anne Moss;The Big Short=Christian Bale/Steve Carell/Ryan Gosling/Brad Pitt;Prisoners=Hugh Jackman/Jake Gyllenhaal;Gone Baby Gone=Casey Affleck/Michelle Monaghan/Morgan Freeman
@@ -1542,6 +1661,7 @@ def build_works(D, extra, cast):
     def simple(kind, make, fields, cut, aliases_=2):
         k_ = Kind(D[kind])
         items = [x for x in (make(k_, q, k_.base(q, aliases_=aliases_, extra=MORE.get((kind, D[kind]['names'][q][0]), []))) for q in k_.qs()) if x]
+        items = [x for x in (put_right(kind, x) for x in items) if x]
         items.sort(key=lambda i: -i['s'])
         first = {}
         for it in items:                           # a book and the series named after it, by the same hand, are one answer
@@ -1614,7 +1734,7 @@ def build_works(D, extra, cast):
         return it if it['dev'] or it['pub'] or it['y'] else None
 
     simple('series', series, ['q', 'n', 's', 'b', 'z', 'sea', 'ep', 'by@', 'net@', 'cast@', 'al'], 700)
-    simple('book', book, ['q', 'n', 's', 'by@', 'y', 'al'], 1400)
+    simple('book', book, ['q', 'n', 's', 'by@', 'y', 'al', 'k'], 1400)
     simple('song', song, ['q', 'n', 's', 'by@', 'y', 'wr@', 'al', 'fam', 'k'], 800)
     simple('album', album, ['q', 'n', 's', 'by@', 'y', 'al'], 400)
     simple('painting', painting, ['q', 'n', 's', 'by@', 'y', 'at@', 'al', 'd', 'k'], 450)
@@ -1742,6 +1862,12 @@ FIRMS = {'Netflix': dict(y=1997, f=['Reed Hastings', 'Marc Randolph']), 'OpenAI'
          'Bank of America': dict(y=1904, f=['Amadeo Giannini']), 'Rolls-Royce Motor Cars': dict(y=1904, f=['Charles Rolls', 'Henry Royce']), 'Bugatti Automobiles S.A.S.': dict(y=1909, f=['Ettore Bugatti']), 'PepsiCo': dict(y=1965, f=0), 'Chanel': dict(y=1910), 'Lyft': dict(y=2012),
          'GitHub': dict(y=2008), 'Duolingo': dict(y=2011, f=['Luis von Ahn', 'Severin Hacker']), 'Hulu': dict(f=0), 'WWE': dict(y=1953), 'Lamborghini': dict(y=1963), 'Morgan Stanley': dict(y=1935, f=['Henry Morgan', 'Harold Stanley']), 'AB Volvo': dict(f=0), 'Shell': dict(y=1907, f=0), 'IBM': dict(f=['Charles Flint'])}
 NO_FIRM = {'Star Wars', 'ChatGPT', 'Barbie', "Rubik's Cube", 'St. Augustine', 'White Rose', 'Juventus FC', 'Google Translate'}
+# homes the page has from years ago (0 = not sure, left out), and the teams it did not give
+ARENAS = {'Buffalo Bills': 'Highmark Stadium', 'Jacksonville Jaguars': 'EverBank Stadium', 'Houston Texans': 0, 'Texas Rangers': 'Globe Life Field', 'Kansas City Chiefs': 'Arrowhead Stadium', 'Los Angeles Clippers': 'Intuit Dome', 'Dallas Mavericks': 'American Airlines Center', 'Inter Miami CF': 0,
+          'Los Angeles Angels': 'Angel Stadium', 'Real Madrid Club de Fútbol': 'the Santiago Bernabéu Stadium', 'Real Madrid': 'the Santiago Bernabéu Stadium', 'AC Milan': 'San Siro', 'Inter Milan': 'San Siro', 'Juventus FC': 'the Allianz Stadium in Turin'}
+NHL, MLB = 'National Hockey League', 'Major League Baseball'
+TEAMS = [('Washington Nationals', MLB, 'baseball', 'Nationals Park', 1969), ('St. Louis Blues', NHL, 'ice hockey', 'Enterprise Center', 1967), ('Nashville Predators', NHL, 'ice hockey', 'Bridgestone Arena', 1998), ('Dallas Stars', NHL, 'ice hockey', 'American Airlines Center', 1967),
+         ('Winnipeg Jets', NHL, 'ice hockey', 'Canada Life Centre', 1999), ('Seattle Kraken', NHL, 'ice hockey', 'Climate Pledge Arena', 2018), ('Utah Mammoth', NHL, 'ice hockey', 'Delta Center', 2024)]
 OWNER = {'YouTube': 'Google', 'WhatsApp': 'Meta Platforms', 'Instagram': 'Meta Platforms', 'Twitter': 'X Corp.', 'LinkedIn': 'Microsoft', 'TikTok': 'ByteDance', 'Twitch': 'Amazon', 'Hulu': 'The Walt Disney Company', 'Pixar': 'The Walt Disney Company', 'Whole Foods Market': 'Amazon'}
 
 # where the page names a strange inventor, or the thing was never invented by one person
@@ -1817,7 +1943,7 @@ computer|Charles Babbage|1837|he designed a general computer that was never fini
 volleyball|William G. Morgan|1895|in Holyoke, Massachusetts"""
 
 NATURE = re.compile(r'element|planet|asteroid|moon|galaxy|comet|\bstar\b|chemical|compound|\blaw\b|theorem|equation|effect|disease|virus|bacteri|particle|vitamin|hormone|antibiotic|nebula|island|fossil|species|syndrome|mineral|radiation|constant|cell|molecule|satellite of|gas|acid|number|isotope|cluster|phenomen', re.I)
-EVENTS = {'assassination of Abraham Lincoln': ([1865, 4, 14], None), 'Treaty of Versailles': ([1919, 6, 28], None), 'Eastern Front': ([1941, 6, 22], [1945, 5, 9]), 'World War II': ([1939, 9, 1], [1945, 9, 2]), 'World War I': ([1914, 7, 28], [1918, 11, 11]), 'American Civil War': ([1861, 4, 12], [1865, 4, 9]), 'Korean War': ([1950, 6, 25], [1953, 7, 27]),
+EVENTS = {'COVID-19 pandemic': ([2019, 12], None), 'assassination of Abraham Lincoln': ([1865, 4, 14], None), 'Treaty of Versailles': ([1919, 6, 28], None), 'Eastern Front': ([1941, 6, 22], [1945, 5, 9]), 'World War II': ([1939, 9, 1], [1945, 9, 2]), 'World War I': ([1914, 7, 28], [1918, 11, 11]), 'American Civil War': ([1861, 4, 12], [1865, 4, 9]), 'Korean War': ([1950, 6, 25], [1953, 7, 27]),
           'American Revolutionary War': ([1775, 4, 19], [1783, 9, 3]), 'Vietnam War': ([1955, 11, 1], [1975, 4, 30])}
 DEAD = {'Attack on Pearl Harbor': 2403, 'September 11 attacks': 2977, 'attack on Pearl Harbor': 2403, 'American Civil War': 0, 'World War II': 0, 'World War I': 0, 'Chernobyl disaster': 0}
 
@@ -1938,12 +2064,14 @@ def build_things(D, extra, statemap):
     un = []
     for q in k.qs():
         n = D['university']['names'][q][0]
-        it = k.base(q, aliases_=3)
+        it = k.base(q, aliases_=3, extra=MORE.get(('university', n), []))
         y = first_day(k.dt(q, 'P571'))
         c, st = k.ls(q, 'P17'), sorted(set(statemap.get(q, [])))
         it.update(y=y[0] if y else 0, c=c[0] if len(c) == 1 else 0, st=st[0] if len(st) == 1 and c == [US] else 0)
+        if n in ('Al-Azhar University', 'University of Paris', 'University of Cologne'):
+            it['y'] = 0                            # the year of a new start, not of the founding
         loc = [x for x in k.ls(q, 'P131') if not re.search(r'County|arrondissement|Province|Region|district|District', x)]
-        it['city'] = loc[0] if len(loc) == 1 and loc[0] != it['st'] else 0
+        it['city'] = TOWN.get(n, loc[0] if len(loc) == 1 and loc[0] != it['st'] else 0)
         m = re.match(r'^(.*) (University|College)$', n)
         if m and len(m.group(1)) > 3 and m.group(1) not in by_state():
             it['al'] = [*it['al'], m.group(1)]
@@ -1957,14 +2085,12 @@ def build_things(D, extra, statemap):
     two = ('Red Sox', 'White Sox', 'Blue Jays', 'Maple Leafs', 'Trail Blazers', 'Golden Knights', 'Blue Jackets', 'Red Wings')
     for q in k.qs():
         n = D['team']['names'][q][0]
-        if re.search(r'national|women|under-', n, re.I):
+        if re.search(r'\bnational\b|women|under-', n, re.I) or n in ('Arizona Coyotes', 'Washington Nationals', 'Oakland Athletics', 'Athletics'):
             continue
         it = k.base(q, desc=True, aliases_=3, extra=MORE.get(('team', n), []) + [x for x in [re.sub(r' (F\.C\.|A\.F\.C\.|C\.F\.|FC|CF|Football Club|Club de Fútbol)$', '', n)] if x != n])
         y = first_day(k.dt(q, 'P571'))
         lg, ven, sp = k.ls(q, 'P118'), k.ls(q, 'P115'), k.ls(q, 'P641')
-        co = k.now(q, 'P286')
-        it.update(y=y[0] if y else 0, lg=lg[0] if len(lg) == 1 else 0, ven=ven[0] if len(ven) == 1 else 0, sp=sp[0] if len(sp) == 1 else 0,
-                  co=co[0]['l'] if co and len({c['l'] for c in co}) == 1 else 0)
+        it.update(y=y[0] if y else 0, lg=lg[0] if len(lg) == 1 else 0, ven=ven[0] if len(ven) == 1 else 0, sp=sp[0] if len(sp) == 1 else 0)   # the coaches are often years old on the page: left out
         it['n'] = re.sub(r' (F\.C\.|A\.F\.C\.|C\.F\.|Football Club|Club de Fútbol)$', '', it['n'])
         if it['sp'] == 'association football':
             it['sp'] = 'soccer'
@@ -1972,9 +2098,14 @@ def build_things(D, extra, statemap):
             tail = next((w for w in two if n.endswith(w)), n.split(' ')[-1])
             it['al'] = [*[x for x in it['al'] if x != tail], tail]
             it['s'] += 40
+        if 'Major League Baseball' in (it['d'] or '') or it['lg'] in ('American League', 'National League'):
+            it['lg'] = 'Major League Baseball'
+        it['ven'] = ARENAS.get(n, it['ven'])
         tm.append(it)
-    tm.sort(key=lambda i: -i['s'])
-    t.add('team', ['q', 'n', 's', 'd', 'sp@', 'lg@', 'ven', 'y', 'co', 'al'], tm[:420])
+    for name, lg, sp, ven, y in TEAMS:
+        tm.append(dict(q=0, n=name, s=90, d=0, sp=sp, lg=lg, ven=ven, y=y, k=1, al=[name.split(' ')[-1]]))
+    tm.sort(key=lambda i: (not i.get('k'), -i['s']))
+    t.add('team', ['q', 'n', 's', 'd', 'sp@', 'lg@', 'ven', 'y', 'k', 'al'], tm[:420])
     # ---- animals
     k = Kind(D['animal'])
     wild = {}
