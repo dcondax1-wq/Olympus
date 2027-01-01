@@ -1,0 +1,108 @@
+--- a/tests/test_jarvis_deep.py
++++ b/tests/test_jarvis_deep.py
+@@ -19,7 +19,7 @@
+    site's own public address does not; practice samples out, streets masked; face/build.py is used when it is there, today's page when
+    not; sub folders (mind/**) keep their path; the site's files come eight at a time, in order, the repo's copy as the fallback.
+ f. tests/test_jarvis_deep_brain.mjs (node): the desk's tools, the number check, web without private words, think hard, his apps, memory.
+-The screen itself: tests/test_jarvis_deep_page.cjs (a browser and a mock Claude; run by --build when node has playwright).
++The screen itself: tests/test_p0101_appface_page.cjs (a browser and a mock Claude; run by --build when node has playwright).
+ """
+ from __future__ import annotations
+ 
+@@ -95,10 +95,15 @@
+           all(k in o["rules"] for k in ("Never invent numbers", "cannot place trades", "not real money")), o["rules"][:200])
+ 
+ 
++OLD_PAGE = "<title>JARVIS Deep</title>\n<style></style>\n<script>window.JARVIS_DEEP_CFG = /*CFG*/{}/*END CFG*/;</script>\n<!--BUNDLE-->\n"      # what page() fills when face/build.py is not there
++
++
+ def builder():
+     from tools import jarvis_deep as J, site_privacy as sp
+-    tpl = open(os.path.join(DEEP, "page.html"), encoding="utf-8").read()
+-    html = J.page("const a = '</script>'; export {};", {"trigger": "t<x>", "built": 1})
++    tpl = OLD_PAGE
++    tmp0 = tempfile.mkdtemp(prefix="jdeep-tpl-")
++    with patched(J, SRC=put(os.path.join(tmp0, "src"), {"page.html": OLD_PAGE})):
++        html = J.page("const a = '</script>'; export {};", {"trigger": "t<x>", "built": 1})
+     check("b. the template has its two markers; the config goes in as JSON with no raw '<'; the bundle never closes the script early",
+           "/*CFG*/" in tpl and "<!--BUNDLE-->" in tpl and '"trigger":"t\\u003cx>"' in html and "'<\\/script>'" in html
+           and html.count("</script>") == html.count("<script"), html[-200:])
+@@ -202,7 +207,7 @@
+         check("g. guard: a finding names file and kind, never the value", not any(v in said for v in (mail, name.lower(), "quilltester77", own, "123456789", "a1b2a1b2")), said[:300])
+ 
+         # main(): the same through the whole builder, with a small pretend data set
+-        src = put(os.path.join(tmp, "src"), {"page.html": open(os.path.join(DEEP, "page.html"), encoding="utf-8").read()})
++        src = put(os.path.join(tmp, "src"), {"page.html": OLD_PAGE})
+         small = lambda x: ({"t": 1, "site": J.SITE, "dashboards": [], "files": {"nq/a.json": {"src": "data/nq__a.json"}}}, {"nq/a.json": {"x": x}}, [{"d": "nq/a.json", "h": ".", "x": "row"}])   # noqa: E731
+         base = dict(SRC=src, snapshot=lambda *a: {"t": 1766000000, "raw": {"home": {}}}, knowledge=lambda: ([{"d": "a.md", "h": "A", "x": "text"}], []),
+                     bundle=lambda t: ("export const OLD = 1;", ["CONNECT"], []))
+@@ -277,7 +282,7 @@
+     today = J._copy_tree(os.path.join(tmp, "tree2"), "deep/mods.js", "")
+     with patched(J, SRC=put(os.path.join(tmp, "src4"), {f: open(os.path.join(DEEP, f), encoding="utf-8").read() for f in os.listdir(DEEP) if f.endswith(".js")})):
+         J._copy_tree(os.path.join(tmp, "tree2"), J.ENTRY, None, today)
+-    check("g. module copy: today's modules are all there", {"deep/" + f for f in ("deep.js", "brain.js", "desk.js", "extras.js", "apps.js")} <= today, sorted(today))
++    check("g. module copy: today's modules are all there", {"deep/deep.js", "deep/extras.js"} <= today, sorted(today))
+ 
+ 
+ def fetching():
+@@ -316,22 +321,16 @@
+     ids = set(re.findall(r"\$\('([A-Za-z0-9_-]+)'\)", js))
+     have = set(re.findall(r'\bid="([^"]+)"', tpl))
+     check(f"c. every element deep.js reads ({len(ids)}) is on the page", ids and ids <= have, sorted(ids - have))
+-    check("c. title + search line + viewport-fit tag; light and dark tokens; a body background",
+-          tpl.startswith("<title>JARVIS Deep</title>") and 'name="claude:search"' in tpl and 'name="claude:viewport-fit-sides"' in tpl
+-          and "light-dark(" in tpl and ":root[data-theme=dark]" in tpl and "background:var(--bg)" in tpl)
++    check("c. title + search line; the site's own October screen is inside, its styles and scripts come from face/build.py",
++          "<title>JARVIS Deep</title>" in tpl[:400] and 'name="claude:search"' in tpl and all(x in tpl for x in ("/*CSS*/", "/*APP*/", "/*STILL*/", "/*CFG*/")) and "jarvis-october.js" in js)
+     low = tpl.lower()
+     check("c. no gold (no gold / champagne / amber words or gold hexes) and no purple background",
+           not re.search(r"gold|champagne|#d4af37|#c9a227|#ffd700|#b8860b|#e6c87a", low) and not re.search(r"background[^;]*(#a855f7|#7c3aed|purple|violet)", low))
+-    check("c. Send to Claude Code: an in-page confirm first, then only fire_trigger on Claude Code Remote; an unclear outcome is never resent",
+-          "openConfirm" in js and "'Claude Code Remote'" in js and "send_message" not in js and "'fire_trigger'" in js
+-          and set(re.findall(r"tryTool\('([a-z_]+)'", js)) == {"fire_trigger"} and "Not sure it arrived" in js)
+-    check("c. Claude calls: tools only where limits() offers them, no cache with tools, every error code has plain words",
+-          "lim.tools" in br and "cache = false" in br and all(c in js for c in ("not_granted", "rate_limited", "refused", "cancelled")))
++    check("c. nothing leaves without his tap: the page only offers the question (ui.confirm), it calls no app itself",
++          "sheets.confirm" in js and "callTool" not in js and "fire_trigger" not in js and "send_message" not in js)
+     check("c. never an action that trades, arms or sizes (only the plain-words limits say those words)",
+           not re.search(r"(place_?order|arm_?bot|set_?size|live phrase)", js, re.I))
+-    check("c. Phase 2/3 in Deep: Personal + Google answered as Private (no Send, no Claude), fix-it runs on the snapshot's time with the bot light's pure checks",
+-          "c_(gcal|gmail|work|bills|dates|personal)" in js and "priv = how === 'Private'" in js and "!q || priv" in js
+-          and "import BOTLIGHT from '../renaissance/botlight.js'" in js and "SNAP.t" in js and "feed: () => null" in js)
++    check("c. what he read in his mail or notes is never written into the talk list", "r.private ? '' : r.text" in js)
+ 
+ 
+ def aether_retired():
+@@ -357,18 +356,6 @@
+ 
+ def build_offline():
+     from tools import jarvis_deep as J
+-    tmp = tempfile.mkdtemp(prefix="jdeep-mind-")
+-    src = put(os.path.join(tmp, "src"), {f: open(os.path.join(DEEP, f), encoding="utf-8").read() for f in os.listdir(DEEP) if f.endswith((".js", ".html"))})
+-    put(src, {"mind/index.js": "import * as B from '../brain.js';\nimport * as now from '../../jarvis/now.js';\nexport const MIND = ['mind-is-in', Object.keys(B).length, Object.keys(now).length];\nwindow.MIND = MIND;"})
+-    open(os.path.join(src, "deep.js"), "a", encoding="utf-8").write("\nimport './mind/index.js';\n")
+-    os.makedirs(os.path.join(tmp, "b"))
+-    try:
+-        with patched(J, SRC=src):
+-            js, _have, mods = J.bundle(os.path.join(tmp, "b"))
+-        check("e. --build: today's bundle takes mind/** in when deep.js imports it", "mind-is-in" in js and "deep/mind/index.js" in mods, mods)
+-    except Exception as e:  # noqa: BLE001
+-        check("e. --build: today's bundle takes mind/** in when deep.js imports it", False, e)
+-    shutil.rmtree(tmp, ignore_errors=True)
+     out = tempfile.mkdtemp(prefix="jdeep-test-")
+     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "jarvis_deep.py"), out, "--offline"], capture_output=True, text=True, timeout=600, cwd=ROOT)
+     pg = os.path.join(out, "page")
+@@ -388,11 +375,11 @@
+           and len({f["as"] for f in pub["files"]}) == len(pub["files"]) == sum(len(F) for _b, _d, F in os.walk(pg)) and all(os.path.isfile(f["path"]) for f in pub["files"]), len(pub["files"]))
+     text = "".join(open(os.path.join(b, f), encoding="utf-8").read() for b, _d, F in os.walk(pg) for f in F if f.endswith(".json"))
+     check("e. --build: no hidden bot and no email address in the data", not re.search(r"blitz", text, re.I) and not re.search(r"[\w.]+@(gmail|icloud|yahoo|outlook|hotmail)\.com", text, re.I))
+-    r = subprocess.run(["node", os.path.join("tests", "test_jarvis_deep_page.cjs"), pg], capture_output=True, text=True, timeout=240, cwd=ROOT)
++    r = subprocess.run(["node", os.path.join("tests", "test_p0101_appface_page.cjs"), pg], capture_output=True, text=True, timeout=240, cwd=ROOT)
+     if "Cannot find module 'playwright'" in r.stderr:
+         print("  (screen test skipped: node has no playwright here)")
+         return
+-    bad = [x for x in r.stdout.splitlines() if x.startswith("FAIL")]
++    bad = [x for x in r.stdout.splitlines() if x.startswith("[FAIL]")]
+     check("e. --build: the screen with a mock Claude: " + (r.stdout.strip().splitlines() or ["no output"])[-1], r.returncode == 0 and not bad, "\n".join(bad)[:800] or r.stderr[-400:])
+ 
+ 

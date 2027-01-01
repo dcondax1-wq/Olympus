@@ -66,12 +66,13 @@ async function ask(text, o = {}) {
   if (me !== run) return; ctl = null; streaming = false; if (c.signal.aborted) return; room.go('answer'); r = r || { error: { code: 'empty', text: 'I got no answer. Ask me again.' } };
   if (r.error && r.error.code === 'cancelled') { closeAnswer(true); return; }
   if (r.error) { answer.error(r.error.text || r.text, { retry: () => ask(asked, { ...o, images: pics }) }); voice.end({ say: r.error.text }); room.state1('alert'); setTimeout(mood, 2400); }
-  else { answer.done(r); voice.end(r); mood(); room.fit(!!(r.visual || (r.pictures && r.pictures.length))); last = { q: asked, a: r.text, r }; if (!o.chip && hands && hands.button && hands.missing && hands.missing(asked)) putHands(hands.button); else if (r.text) { if (!o.hard && /^(?:Claude|Web|Your data)$/.test(r.from || '') && !pics.length) harder(asked, o); talks.add({ q: asked, a: r.private ? '' : r.text, from: r.from, private: !!r.private }); } }
+  else { answer.done(r); voice.end(r); mood(); room.fit(!!(r.visual || (r.pictures && r.pictures.length))); last = { q: asked, a: r.text, r }; if (!o.chip && hands && hands.button && hands.missing && hands.missing(asked)) putHands(hands.button); else if (r.text) { if (!o.hard && /^(?:Claude|Web|Your data)$/.test(r.from || '') && !pics.length) harder(asked, o); if (!m0()) talks.add({ q: asked, a: r.private ? '' : r.text, from: r.from, private: !!r.private }); } }
   setTimeout(() => room.fit(), 60); fire('jarvis:reply', { q: asked, a: r.text || '' }); if (panels) panels.refresh();
 }
 /** a long one is seen early, so it takes its wide place while it is still short: a table, code, a list with more than two points, or many words */
 const big = (w) => w.length > (PC ? 420 : 260) || /^\s*\|.+\|/m.test(w) || /```/.test(w) || (w.match(/^\s*(?:[-*]|\d+[.)])\s+\S/gm) || []).length > 2 || (/^#{1,3}\s/m.test(w) && w.length > 160);
 let last = null;
+const m0 = () => !!(mind && mind.history);      // a mind that keeps the talks itself
 const bare = () => { for (const b of answer.tools.querySelectorAll('[data-extra]')) b.remove(); };
 /** the install button under "that one needs me on your computer": straight from his click */
 function putHands(words) { const b = D.createElement('button'); b.type = 'button'; b.className = 'fb on'; b.dataset.extra = '1'; b.textContent = words; b.addEventListener('click', () => hands.install().then(() => note(hands.note || 'Done.')).catch(() => {})); answer.tools.append(b); }
