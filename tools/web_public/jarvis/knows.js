@@ -6,10 +6,11 @@
 // Never kept here: questions, orders, moods, guesses, passwords, his accounts and trades, numbers of money he spends (those have their own books), his own health and debts (learn.js asks first).
 // Plain ES2020, no DOM, no network. Test: tests/test_n0101_memory_knows.mjs
 import { createRecall, mirror, HIDE } from './recall.js?v=3';
-import { dueIn, dayOf, dayPlus, keywords, hasSecret, noDay, MEM_KEY } from './memstore.js';
+import { dueIn, dayOf, dayPlus, keywords, hasSecret, noDay, understand, MEM_KEY } from './memstore.js';
 import { keyOf, secretKind, learn, isTell, pieces } from './learn.js?v=1';
 import { createSelf } from './mem/self.js?v=1';
 import { setLevel, levelOf, pageAbout, FIRST } from './mem/about.js?v=1';
+import { oneMemory } from './told.js?v=1';
 import { norm } from './router.js';
 
 const str = (v, n) => String(v == null ? '' : v).slice(0, n || 400), cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s), low = (s) => String(s || '').toLowerCase(), dot = (s) => (/[.!?]$/.test(s) ? s : s + '.');
@@ -352,8 +353,15 @@ export function createKnows(o0) {
     if (f.value && sh.length === 1 && sh[0].src === 'memory' && !niceDate(f.value) && /\b(?:is|are|on|at|in|to|for)\b/i.test(sh[0].text) && f.value.split(' ').length < 7 && /^(?:no|nope|wrong|that|actually|correction|incorrect|not|i meant)/i.test(t)) { const x = sh[0], v = x.text.replace(/^(.*\b(?:is|are|on|at|in|to|for)\b) .+$/i, `$1 ${f.value.replace(/^(?:on|at|in|to|for|is|are) /i, '')}`); if (norm(v) === norm(x.text)) return null; const r = mem.update(x.id, { text: v, said: str(t0, 200) }); if (!r.ok) return null; did = { at: nowMs(), back: [r.before], made: [], text: r.before.text }; at(x.who || '', [x]); return say('k_kept', `Corrected: ${bare(r.item)}`, [`Before that it was: ${bare(r.before)}`]); }
     return null;
   }
+  /** one line he wants kept, in words a tool took out of his own sentence: read like everything he tells, else kept as it stands */
+  async function keepLine(text, said) {
+    const s = str(text, 300).replace(/^(?:please )?(?:remember|note|keep in mind|don't forget)(?: that)?[:, ]+/i, ''), raw = tidy(s); await mem.ready; if (raw.length < 4 || HIDE.test(raw)) return null; if (hasSecret(raw)) return say('k_secret', 'I do not keep passwords, keys or card numbers.', [], { links: [] }); if (quiet()) return say('k_off', 'Heard, and not kept: you asked me to stop remembering.', ['Say "start remembering" when you want me to keep things again.'], { links: [] });
+    const T = mineTell(raw) || tells(raw, { now: nowMs(), known: known(), who: '' }) || { items: [{ text: str(raw, 240).replace(/^./, (c) => c.toUpperCase()), ...(({ kind, who, due, dir, why }) => ({ kind, ...(who ? { who } : {}), ...(due ? { due } : {}), ...(dir ? { dir } : {}), ...(why ? { why } : {}) }))(understand(raw, nowMs())) }], who: '' }, r = keep(T, said || s); await mem.settled(); mine = true; return r;
+  }
+  /** "remember that ..." is kept by the engine: the same line is in this memory before his next question is read */
+  let same = null;
   /** an answer that says it is kept, changed or forgotten is given when it is on the disk */
-  async function hear(t0, op) { await mem.ready; const r = await hear1(t0, op); if (typeof t0 === 'string' && !quiet() && !(op && (op.images || []).length)) { S.turn(t0); if (!r && t0.length < 500) try { passing(t0); } catch (_) { /* nothing learned */ } } if (r && /^k_(?:kept|done|undo|forgot)$/.test(r.intent)) await mem.settled(); if (r) mine = true; return r; }
+  async function hear(t0, op) { await mem.ready; if (same) { const w = same; same = null; await Promise.race([w, new Promise((k) => setTimeout(k, 1500))]); } const r = await hear1(t0, op); if (typeof t0 === 'string' && !quiet() && !(op && (op.images || []).length)) { S.turn(t0); if (!r && t0.length < 500) try { passing(t0); } catch (_) { /* nothing learned */ } } if (r && /^k_(?:kept|done|undo|forgot)$/.test(r.intent)) await mem.settled(); if (r) mine = true; return r; }
   async function hear1(t0, op) {
     if ((op && (op.images || []).length) || typeof t0 !== 'string' || t0.length > 400) return null; const raw = tidy(t0), t = strip(raw), fresh = (x) => x && nowMs() - x.at < TEN; if (!t || hasSecret(raw) || HIDE.test(t)) return null; let m;
     if (fresh(did) && did.live !== false && /^(?:undo|undo (?:that|it|the last thing)|take (?:it|that) back|scratch that|no,? (?:don't keep|don't save|forget) (?:that|it)|bring (?:it|that|them) back)$/i.test(t)) return takeBack();
@@ -373,11 +381,11 @@ export function createKnows(o0) {
     return r;
   }
   /** somebody else answered: "his" is the person he named last, and an "undo" now is about their thing, not about mine */
-  function note(t0, r) { if (r && /^k_/.test(r.intent || '')) return; if (r) mine = false; if (r && (r.pending || /^act_done$/.test(r.intent || '') || /^(?:Task added|Added|Noted|Written|Changed|Set|Done|Removed|Cancelled|Taken back|Moved|I will remember|On your|Off your|\d+ (?:minute|hour|second))/.test(r.text || ''))) did = null; noday = null; if (/^(?:so |and |ok |hey )?(?:who(?:'s| is| was)|what(?:'s| is) the name of|tell me about|what do you know about|look up) (?!I\b|me\b|you\b|my\b|he\b|she\b|they\b|that\b|this\b|it\b|him\b|her\b)/i.test(str(t0))) last = { who: '', at: 0 };          // he asked about somebody else: "how old is he" is that one now, not the man of ten minutes ago
+  function note(t0, r) { if (r && /^k_/.test(r.intent || '')) return; if (r && o.run && /\b(?:remember|keep in mind|note|don'?t forget|forget|memorize)\b/i.test(str(t0))) same = oneMemory({ mem, run: o.run, storage: store() }).catch(() => {}); if (r) mine = false; if (r && (r.pending || /^act_done$/.test(r.intent || '') || /^(?:Task added|Added|Noted|Written|Changed|Set|Done|Removed|Cancelled|Taken back|Moved|I will remember|On your|Off your|\d+ (?:minute|hour|second))/.test(r.text || ''))) did = null; noday = null; if (/^(?:so |and |ok |hey )?(?:who(?:'s| is| was)|what(?:'s| is) the name of|tell me about|what do you know about|look up) (?!I\b|me\b|you\b|my\b|he\b|she\b|they\b|that\b|this\b|it\b|him\b|her\b)/i.test(str(t0))) last = { who: '', at: 0 };          // he asked about somebody else: "how old is he" is that one now, not the man of ten minutes ago
     const K = known(), n = K.all().filter((x) => new RegExp(`\\b${x.split(' ')[0]}\\b`, 'i').test(str(t0))); if (n.length === 1) last = { who: n[0], at: nowMs() }; }
   /** the same, for a caller that stands before everybody else: "undo" and "forget that" belong to whoever spoke last, so they are taken here only when that was this file */
   const first = async (t, op) => (!mine && !(did && did.live !== false && nowMs() - did.at < TEN && /^\W*(?:undo|take (?:it|that) back|bring (?:it|that|them) back)\W*$/i.test(String(t))) && /^\W*(?:\w+ )?(?:undo|take|scratch|forget|delete|erase|bring|don'?t)\b.{0,24}\b(?:it|that|this|them|back|undo)\W*$|^\W*undo\W*$|^.{0,14}$/i.test(String(t)) && !/\b(?:who|what|when|where|how|i|i'?m|my)\b/i.test(String(t)) ? null : hear(t, op));
-  return { hear, first, note, find, recall: R, self: S, about: ABT, get quiet() { return quiet(); }, get last() { return last.who; } };
+  return { hear, first, note, keepLine, find, recall: R, self: S, about: ABT, get quiet() { return quiet(); }, get last() { return last.who; } };
 }
 export { MEM_KEY };
 export default createKnows;
