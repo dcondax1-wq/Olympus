@@ -71,7 +71,7 @@ export function createSports({ net, now = () => new Date() }) {
       const d = near(n.date, t), want = /\btoday\b|\btonight\b/.test(q) ? 'today' : /\btomorrow\b/.test(q) ? 'tomorrow' : ''; return { text: `${want && d !== want ? `Not ${want === 'today' && /tonight/.test(q) ? 'tonight' : want}. ` : want ? 'Yes. ' : ''}${short1} play ${opp(n.opp)} ${n.home ? 'at home' : 'away'} ${/^(?:today|tomorrow)$/.test(d) ? d : 'on ' + d}.`, visual: pic(n), ...from(S.p.title) };
     }
     if (!S || !last) return null; const old = (t - last.date) / 864e5;
-    if (/\brecord\b|how (?:good )?(?:are|have) .*(?:doing|playing|been)|\bstandings?\b|\bhow many (?:games|wins)/.test(q)) return last.rec ? { text: `${short1} are ${last.rec.replace(/–/g, ' and ').replace(/ and (\d+)$/, (m, x) => (last.rec.split('–').length > 2 ? `, with ${x} ${T.lg === 'nhl' ? 'overtime losses' : 'ties'}` : m))}. They ${line(last)}.`, ...from(S.p.title) } : null;
+    if (/\brecord\b|how (?:good )?(?:are|have) .*(?:doing|playing|been)|how did .* this (?:season|year)|^are .* (?:any )?(?:good|bad|winning)\b|\bstandings?\b|\bhow many (?:games|wins)/.test(q)) return last.rec ? { text: `${short1} are ${last.rec.replace(/–/g, ' and ').replace(/ and (\d+)$/, (m, x) => (last.rec.split('–').length > 2 ? `, with ${x} ${T.lg === 'nhl' ? 'overtime losses' : 'ties'}` : m))}. They ${line(last)}.`, ...from(S.p.title) } : null;
     const night = /last night|yesterday/.test(q), tonight = /\btonight\b|\btoday\b/.test(q), d = near(last.date, t), yes = night ? d === 'yesterday' : tonight ? d === 'today' : true;
     if (!yes) return { text: `No score for ${tonight ? 'today' : 'last night'} on the page. The last one: ${short1.replace(/^The/, 'the')} ${line(last)}.`, visual: pic(last), ...from(S.p.title) };
     const won = /^(?:did|have|has) .*\b(?:win|won|lose|lost|beat)\b/.test(q), lose = /\b(?:lose|lost)\b/.test(q), yn = won ? (last.a === last.b ? 'A draw. ' : (last.a > last.b) !== lose ? 'Yes. ' : 'No. ') : '';
@@ -94,7 +94,7 @@ export function createSports({ net, now = () => new Date() }) {
     if (R.length < 3) return null; const T = R.find((r) => q.includes(r.team.toLowerCase().split(' ')[0]) && r.team.length > 3); if (T) return { text: `${T.team} are ${ord(T.pos)} with ${T.pts} points from ${T.pld} games.`, ...from(p.title) };
     return { text: `${R[0].team}, with ${R[0].pts} points from ${R[0].pld} games. Then ${R[1].team} with ${R[1].pts} and ${R[2].team} with ${R[2].pts}.`, visual: { kind: 'bars', title: p.title, unit: 'points', data: { items: R.slice(0, 6).map((r) => [r.team, r.pts]) }, from: 'Wikipedia' }, ...from(p.title) };
   }
-  const SPORT = /\b(?:win|won|lose|lost|beat|score|scores|play|plays|playing|played|game|games|match|record|standings?|schedule|doing|season)\b/;
+  const SPORT = /\b(?:any good|good this (?:year|season)|win|won|lose|lost|beat|score|scores|play|plays|playing|played|game|games|match|record|standings?|schedule|doing|season)\b/;
   return {
     /** what this question is, without asking anybody: { run } or null */
     match(q) {
