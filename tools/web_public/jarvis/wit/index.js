@@ -177,7 +177,8 @@ export function createWit(o = {}) {
     const ai = c0.smart === undefined ? smart() : !!c0.smart; const give = (r) => (r ? back(r.id, r.text) : null);
     // orders before everything: a hush is never the answer to my question, a good night ends the game, and a life is no to-do list
     if (G.on && /^(?:good ?night|gn|im (?:going|off) to (?:bed|sleep))$/.test(t)) { G.drop(); last = null; return null; }
-    if (!c0.busy && HUSH.test(all)) { G.drop(); if (ai) { last = null; return null; } const q = say('hush', QUIETER, c); trouble = null; last = null; return q; }
+    if (!c0.busy && HUSH.test(all) && !G.solves(raw)) {          // "silence" can be the answer of the riddle
+      G.drop(); if (ai) { last = null; return null; } const q = say('hush', QUIETER, c); trouble = null; last = null; return q; }
     if (!ai && !c0.busy && !G.on) { const m = LEAVE.exec(t); if (m) { const w = m[1]; trouble = null; joy = 0; return say('leave', [...(/work|office|job|shift/.test(w) ? OFF.work : /gym|practice|training|run|workout/.test(w) ? OFF.gym : /school|class|college/.test(w) ? OFF.school : []), ...OFF.any], c); }
       for (const [rx, id, pool, more] of BIGQ) if (rx.test(t)) return say(id, pool, c, { more }); }
     // a yes or no is open (c0.busy): only whole sentences of talk are heard, never a move, a "more" or an "ok"
