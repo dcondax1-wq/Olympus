@@ -45,7 +45,7 @@ export function createSite60(o = {}) {
   /** the other looks, fetched quietly after the first site, so a shop without signal is no problem */
   let warmed = false; function warm() { if (warmed || !globalThis.caches || (navigator.connection || {}).saveData) return; warmed = true; const u = [...new Set(LOOKS.flatMap((L) => [...Object.values(L.img || {}).map((v) => `img/${v}.webp`), ...Object.values(L.fonts).map((f) => `f/${f}.woff2`)]))]; setTimeout(async () => { const C = await caches.open('site60-1').catch(() => null); if (C) for (const x of u) if (!(await C.match(HERE + x))) await C.add(HERE + x).catch(() => {}); }, 6000); }
   async function html(d) { const F = await files(lookOf(d.trade)); return { html: page(d, F), missing: F.missing }; }
-  const open = o.open || (async (d, opt) => { const m = await import('./stage.js?v=1'); warm(); const it = () => load().list.find((x) => x.id === d.id) || d; return m.show(d, { html: () => html(it()), set, hear, tone: () => { const x = it(); x.tone = ((x.tone || 0) + 1) % (lookOf(x.trade).tones || [0]).length; x.paint = ''; keep(x); return x; }, ...opt }); });
+  const open = o.open || (async (d, opt) => { const m = await import('./stage.js?v=1'); warm(); const it = () => load().list.find((x) => x.id === d.id) || d; return m.show(d, { html: () => html(it()), set, hear, tone: () => { const x = it(); x.tone = ((x.tone || 0) + 1) % (lookOf(x.trade).tones || [0]).length; x.paint = ''; keep(x); return x; }, was: () => was(it()), ...opt }); });
 
   async function build(r) {
     const d = { id: id(), at: now(), tone: 0, ...r }; if (!d.svc) delete d.svc; const kept = keep(d); ask = null; await open(d, { fresh: true }); const L = lookOf(d.trade), miss = ['phone', 'address', 'hours', 'town'].filter((k) => !d.facts[k]).map((k) => ({ phone: 'phone', address: 'address', hours: 'hours', town: 'town' }[k]));
@@ -53,6 +53,12 @@ export function createSite60(o = {}) {
     return out(`${d.name} has a page.${L.id === 'shop' ? ' Tell me the trade, like "it is a bakery", and I dress it for that.' : ''}${list ? ` ${list[0].toUpperCase()}${list.slice(1)} ${miss.length > 1 ? 'are' : 'is'} blank until somebody fills ${miss.length > 1 ? 'them' : 'it'} in.` : ''} It is a draft and only this device has it.${kept ? '' : ' This device is out of room, so I could not keep it.'}`, ['Show it full screen', 'Another color']);
   }
   const edited = async (d, say) => { keep(d); await open(d, { again: true }); return out(say, ['Show it full screen', 'Another color']); };
+
+  /** a draft made by somebody else here (jarvis/leads): kept without opening it; the same shop twice is one page, and what he filled in stays */
+  function add(r) { const s = load(), old = s.list.find((x) => x.name.toLowerCase() === String(r.name).toLowerCase()), { what, ...x } = r, d = { id: id(), tone: 0, ...x, ...(old || {}), at: now(), facts: { ...(r.facts || {}), ...(what && lookOf(r.trade).id === 'shop' ? { what } : {}), ...((old || {}).facts || {}) } }; if (!d.svc) delete d.svc; if (!d.was) delete d.was; save({ ...s, list: [d, ...s.list.filter((y) => y.id !== d.id)] }); return d; }
+  async function show(sid, opt = {}) { const d = load().list.find((x) => x.id === sid); if (!d) return null; keep(d); await open(d, opt); return d; }
+  /** their page as it was read for the list (jarvis/leads keeps the copy on this device), for "before and after" */
+  async function was(d) { try { if (!d.was || !globalThis.caches) return null; const r = await (await caches.open('leads-1')).match(`https://leads.invalid/${d.was.host}`); return r ? await r.json() : null; } catch (e) { return null; } }
 
   async function hear(text) {
     const raw = flat(text), t = raw.replace(LEAD, '').replace(/[.!?]+$/, ''); if (!t || t.length > 400) return null; let m;
@@ -70,7 +76,7 @@ export function createSite60(o = {}) {
     const d = cur(); if (!d) return null; const L = lookOf(d.trade), F = (k, v, w) => { d.facts[k] = v; return edited(d, `${w}: ${v}.`); };
     if (/^(?:show|open|put|see|make)?(?: me| it)?(?: (?:the|that|this) (?:site|page|website))?(?: (?:on|in|go))?(?: the)? ?(?:full ?screen|big|bigger)(?: please)?$/i.test(t) && t) { await open(d, { full: true }); return out(`${d.name}, full screen. Hand it over. The small cross brings you back.`); }
     if (/^(?:show|open|bring back)(?: me)? (?:it|the site|the page|that site|the website|the draft)(?: again| back)?$/i.test(t)) { await open(d, {}); return out(`Here is ${d.name}.`, ['Show it full screen', 'Another color']); }
-    if (/\bbefore (?:and|&) after\b/i.test(t) && t.split(' ').length < 12) { await open(d, {}); return out(`Tap "Before and after" and pick a picture of the page ${d.name} has now. A screenshot is fine. Then slide between the two.`); }
+    if (/\bbefore (?:and|&) after\b/i.test(t) && t.split(' ').length < 12) { await open(d, {}); if (await was(d)) return out(`Tap "Before and after": their page as it is now, and the draft. Slide between the two.`); return out(`Tap "Before and after" and pick a picture of the page ${d.name} has now. A screenshot is fine. Then slide between the two.`); }
     if (/\b(?:another|different|other|new|change (?:the|its)|next) (?:colou?rs?|look|style|version)\b/i.test(t) && t.split(' ').length < 9) { const n = (L.tones || [0]).length; d.tone = ((d.tone || 0) + 1) % n; d.paint = ''; return edited(d, d.tone ? `Another color. There are ${n} for a ${L.say}.` : 'Back to the first color.'); }
     if ((m = /^(?:make|paint|turn|color)(?: it| the (?:site|page|buttons?))? (?:in )?(?:a )?(?:dark |light |deep |bright )?([a-z]+)$/i.exec(t)) && (PAINT[m[1].toLowerCase()] || /^(?:yellow|gold|white|gr[ae]y|silver)$/i.test(m[1]))) { const w = m[1].toLowerCase(); if (!PAINT[w]) return out(`Not ${w}: it does not read well on a button. I have ${Object.keys(PAINT).slice(0, -1).join(', ')} and ${Object.keys(PAINT).pop()}.`); d.paint = w; return edited(d, `The buttons are ${w} now.`); }
     if (/\b(?:publish|put it (?:up|online|live)|make it (?:live|public)|go live|host it|give it (?:a|an) (?:link|address|domain))\b/i.test(t)) return out(`Not from here. ${d.name} gets no public address until they said yes to you, and you say yes for that shop. Until then show it on your screen, or share it as a file.`, ['Show it full screen']);
@@ -93,5 +99,5 @@ export function createSite60(o = {}) {
     if (/^(?:they|he|she) (?:wants?|asked) /i.test(t)) return `I talked to ${d.name}, ${t}`;
     if (OUT.test(t)) return t.replace(/^(?:they|he|she)/i, d.name).replace(/ are /, ' is ').replace(/ want to /, ' wants to '); return '';
   }
-  return { hear, named, list: () => load().list, current: cur, html, forget: () => { ask = null; gone = null; const s = load(); save({ ...s, at: 0 }); } };
+  return { hear, named, add, show, was, list: () => load().list, current: cur, html, forget: () => { ask = null; gone = null; const s = load(); save({ ...s, at: 0 }); } };
 }
