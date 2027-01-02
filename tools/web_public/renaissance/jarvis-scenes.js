@@ -19,12 +19,26 @@ addEventListener('rx:holo', () => { const h = room() && room().holo, n = h ? h.c
 
 /* ------------------------------------------------------------------ suit up */
 let run = null, eat = 0, off = false; const skip = () => { const s = room() && room().suit; if (s) s.hurry(); else if (run) off = true; };
-async function suit(asked) {
+async function suit(asked, up) {                             // up = "wake up": a longer rise, and the panels come on one by one when his light is on
   const r = room(); if (!r || !r.suitUp || run || still() || D.hidden || R.classList.contains('kb')) return false; if (R.dataset.calm) calm(false); if (!asked && !home()) return false;
   if (asked && !home()) { if ($('ans').dataset.empty === '0') $('ansX').click(); else if (!$('mon').hidden) $('monX').click(); else if (r.dark) r.dark(); } scrollTo(0, 0); run = asked ? 'asked' : 'self'; off = false; let ok = false;
-  try { const p = r.suitUp({ wait: asked ? 8000 : 2500, off: () => off, onStart() { R.dataset.suit = 'on'; sound('suit'); }, onLock(i, n) { const t = performance.now(); if (t - lockAt > 70 && i < n) { lockAt = t; sound('lock'); } }, onLight() { R.dataset.suit = 'out'; sound('light'); } }); ok = await p; } catch (e) { ok = false; }
-  if (R.dataset.suit) { R.dataset.suit = 'out'; setTimeout(() => { if (!run) delete R.dataset.suit; }, ok ? 450 : 0); } run = null; return ok;
+  try { const p = r.suitUp({ wait: asked ? 8000 : 2500, off: () => off, onStart() { R.dataset.suit = 'on'; sound(up ? 'wake' : 'suit'); }, onLock(i, n) { const t = performance.now(); if (t - lockAt > 70 && i < n) { lockAt = t; sound('lock'); } }, onLight() { if (!up) R.dataset.suit = 'out'; sound('light'); } }); ok = await p; } catch (e) { ok = false; }
+  if (R.dataset.suit) { R.dataset.suit = 'out'; if (up && ok) { delete R.dataset.suit; online(); const j = $('jline'), was = j && j.textContent; if (j && typeof up === 'string') { j.textContent = up; setTimeout(() => { if (j.textContent === up) j.textContent = was; }, 5200); } } else setTimeout(() => { if (!run) delete R.dataset.suit; }, ok ? 450 : 0); } run = null; return ok;
 }
+/* ONLINE (after "wake up"): the head, the tabs, every panel and the bar come on one after the other, each with one small tone from its own side. Only opacity and place move, nothing stays behind;
+   a tap, Escape or a question puts all of it there at once */
+let onA = [], onT = [];
+function online() {
+  ready1(); const wd = innerWidth > innerHeight, seen = (e) => { const b = e.getBoundingClientRect(); return b.width > 20 && b.height > 8 && b.top < innerHeight && b.bottom > 0 ? b : null; }, S1 = ['#oct .hd', '#oct .md', '#oct .co.l > .pn', '#oct .st', '#oct .sb', '#oct .co.r > .pn', '#oct > .pn', '#oct .cm', '.rm-dock'], seenE = new Set(), L = [];
+  for (const q of S1) for (const e of D.querySelectorAll(q)) { const b = !seenE.has(e) && seen(e); if (b && e.animate) { seenE.add(e); L.push([e, b]); } }
+  L.forEach(([e, b], i) => { const side = (b.left + b.width / 2) / innerWidth * 2 - 1, at = i * (L.length > 9 ? 80 : 105), dx = wd && Math.abs(side) > .3 ? Math.sign(side) * 46 : 0, dy = dx ? 0 : b.top < innerHeight * .4 ? -22 : 22, was = getComputedStyle(e).translate, rest = was && was !== 'none' ? was : '0px 0px', [x, y = '0px'] = rest.split(' ');
+    onA.push(e.animate([{ opacity: 0, translate: `calc(${x} + ${dx}px) calc(${y} + ${dy}px)` }, { opacity: 1, offset: .55 }, { opacity: 1, translate: `${x} ${y}` }], { duration: 430, delay: at, easing: 'cubic-bezier(.16, .84, .3, 1)', fill: 'backwards' })); onT.push(setTimeout(() => sound('online', side * .8), at + 40)); });
+  onT.push(setTimeout(() => { onA = []; onT = []; }, L.length * 105 + 600)); return L.length;
+}
+function ready1() { onT.forEach(clearTimeout); onA.forEach((a) => a.cancel()); onA = []; onT = []; }
+for (const k of ['jarvis:ask', 'jarvis:show']) addEventListener(k, ready1); addEventListener('pointerdown', () => { if (onA.length) ready1(); }, true); addEventListener('keydown', () => { if (onA.length) ready1(); }, true);
+/** his one line when he is woken: the hour, and only what is true */
+export function wakeLine(h, net) { return `Good ${h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 18 ? 'afternoon' : 'evening'}, sir. ${net ? 'Online and ready.' : 'I am up. No internet here, so only what is on this device.'}`; }
 /* a tap anywhere but on the talk's own buttons only hurries it: nothing under his finger is pressed by it */
 const mine = (e) => !!(e.target && e.target.closest && e.target.closest('.jlt, .jtalk'));
 addEventListener('pointerdown', (e) => { if (!run || !room().suit || mine(e)) return; eat = performance.now(); e.stopPropagation(); skip(); }, true); addEventListener('click', (e) => { if (!eat || performance.now() - eat > 700 || mine(e)) { eat = 0; return; } eat = 0; e.preventDefault(); e.stopPropagation(); }, true);
@@ -94,21 +108,21 @@ const jbTop = () => { const e = D.querySelector('#jh, .rm-top'); return e ? Math
 function jbStage() {
   const w = innerWidth, h = innerHeight, wd = w > h, bar = (D.querySelector('#oct .cm') || $('dock')), b = bar && bar.getBoundingClientRect(), low = b && b.height && b.top > h * .5 && b.top < h ? b.top : h - 70, low2 = W.visualViewport ? Math.min(low, W.visualViewport.height - 8) : low;
   if (wd) { const top = Math.max(28, h * .09), H = Math.max(160, low2 - top - 176), W1 = Math.min(w * .40, 560); return { x: w * .505 + (w * .47 - W1) / 2, y: top, w: W1, h: H }; }
-  const cd = Math.max(104, Math.min(210, h * .205)), top = jbTop() + cd * 1.12 + 34, W1 = Math.min(w * .78, 420); return { x: (w - W1) / 2, y: top, w: W1, h: Math.max(150, low2 - top - 128) };
+  const cd = Math.max(104, Math.min(210, h * .205)), top = jbTop() + cd * 1.12 + 34, W1 = Math.min(w * .78, 420); return { x: (w - W1) / 2, y: top, w: W1, h: Math.max(150, low2 - top - 142) };
 }
 function jbOpen(on) {
-  if (jbw.up === on) return; jbw.up = on; const r = room(); if (on) { if (R.dataset.calm) calm(false); if (R.dataset.war) war(false); if (r && r.dark) r.dark(); R.dataset.jb = '1'; } else delete R.dataset.jb; if (r && r.build) r.build(on ? { top: jbTop() } : null); if (jbw.x) jbw.x.hidden = !on; dispatchEvent(new CustomEvent('jarvis:build', { detail: { on } }));
+  if (on && R.dataset.jb === 'land') { R.dataset.jb = '1'; jbw.x.hidden = false; } if (jbw.up === on) return; jbw.up = on; const r = room(); if (on) { if (R.dataset.calm) calm(false); if (R.dataset.war) war(false); if (r && r.dark) r.dark(); R.dataset.jb = '1'; } else delete R.dataset.jb; if (r && r.build) r.build(on ? { top: jbTop() } : null); if (jbw.x) jbw.x.hidden = !on; dispatchEvent(new CustomEvent('jarvis:build', { detail: { on } })); clearInterval(jbw.hum); if (on) { const hum = () => S.hum(!open() && !D.hidden); hum(); jbw.hum = setInterval(hum, 400); } else S.hum(false);
 }
 function jbMount() {
   return jbw.load || (jbw.load = Promise.all([import('./jarvis-build.js?v=1'), new Promise((ok) => { const l = el('link'); l.rel = 'stylesheet'; l.href = new URL('./jarvis-build.css?v=1', import.meta.url).href; l.onload = l.onerror = ok; D.head.append(l); setTimeout(ok, 1500); })]).then(([m]) => {
     jbw.box = el('div'); jbw.box.id = 'jbuild'; D.body.append(jbw.box); jbw.x = el('button', 'jb-x', 'Hide'); jbw.x.type = 'button'; jbw.x.hidden = true; jbw.x.setAttribute('aria-label', 'Hide the building scene. The work goes on'); jbw.x.addEventListener('click', jbHide); D.body.append(jbw.x);
-    jbw.B = m.mountBuild(jbw.box, { still: still(), gl: R.hasAttribute('data-ol') ? false : undefined, sound: (n, p) => sound(n, p), stage: jbStage, from: () => { const r = room(); return r && r.at ? r.at() : null; }, onEnd: () => jbOpen(false) }); return jbw.B;
+    jbw.B = m.mountBuild(jbw.box, { still: still(), gl: R.hasAttribute('data-ol') ? false : undefined, sound: (n, p) => sound(n, p), stage: jbStage, from: () => { const r = room(); return r && r.at ? r.at() : null; }, onLand: () => { if (jbw.up) { R.dataset.jb = 'land'; jbw.x.hidden = true; } }, onEnd: () => { if (!jbw.next) jbOpen(false); } }); return jbw.B;
   }).catch(() => { jbw.load = null; return null; }));
 }
 function jbHide() { jbw.mine = -1; if (jbw.B && jbw.B.on) jbw.B.stop(); jbOpen(false); return true; }
 const jbDo = (k) => (...a) => { const n = jbw.mine; if (jbw.B) return jbw.B[k](...a); return jbMount().then((b) => (b && n === jbw.mine ? b[k](...a) : false)); };
 W.JBUILD = {
-  start(d) { const n = ++jbw.mine <= 0 ? (jbw.mine = 1) : jbw.mine, go = (b) => { if (!b || n !== jbw.mine || D.hidden) return false; jbOpen(true); const ok = b.start(d); if (!ok) jbOpen(false); return ok; }; return jbw.B ? go(jbw.B) : jbMount().then(go); },
+  start(d) { const n = ++jbw.mine <= 0 ? (jbw.mine = 1) : jbw.mine, go = (b) => { if (!b || n !== jbw.mine || D.hidden) return false; jbOpen(true); jbw.next = true; let ok = false; try { ok = b.start(d); } finally { jbw.next = false; } if (!ok) jbOpen(false); return ok; }; return jbw.B ? go(jbw.B) : jbMount().then(go); },
   part: jbDo('part'), step: jbDo('step'), done: jbDo('done'), stop: jbDo('stop'), hide: jbHide, get on() { return !!(jbw.B && jbw.B.on); }, get state() { return jbw.B ? jbw.B.state : null; }, get stats() { return jbw.B ? jbw.B.stats : null; },
 };
 addEventListener('jarvis:step', (e) => { const t = (e.detail || {}).text; if (t && jbw.B && jbw.B.on) jbw.B.step(t); });
@@ -122,6 +136,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && jbw.up && !e.defa
 /* ------------------------------------------------------------------ his words */
 const HE = String.raw`^(?:hey |ok |okay )?(?:jarvis[, ]+)?(?:please |can you |could you |now )?`, END = String.raw`(?:[, ]+(?:please|jarvis|sir|now))?[.!?]?$`, rx = (s) => new RegExp(HE + '(?:' + s + ')' + END, 'i');
 const SAY = [
+  [rx("(?:(?:it'?s )?time to )?wake up(?: now)?|(?:rise and shine|wakey wakey)|(?:boot|start) (?:yourself |everything |all systems )?(?:back )?up|come (?:back )?online|(?:bring )?(?:all )?systems online"), () => { const line = wakeLine(new Date().getHours(), navigator.onLine !== false); if (!still()) suit(true, line); return line; }],
   [rx("suit (?:me )?up|put (?:the|my|your) suit on|suit on|power (?:me |yourself |the reactor )?up|(?:wake up,? )?(?:daddy'?s|i'?m) home"), () => { if (still()) return 'Reduce Motion is on, so I stay as I am.'; suit(true); return 'Suiting up.'; }],
   [rx("(?:no more|stop|don'?t|do not|never)(?: do(?:ing)?)?(?: the)? suit(?:ing)?(?: |-)?up(?: anymore| any more| again)?"), () => { keep('jarvis.suit', 'off'); skip(); return 'No suit up when we talk. Say suit up when you want it.'; }],
   [rx('(?:always )?suit up (?:when we talk|every (?:time|call)|again when we talk)|start with the suit up'), () => { keep('jarvis.suit', null); return 'I suit up when a call begins.'; }],
