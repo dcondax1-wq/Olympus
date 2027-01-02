@@ -217,14 +217,15 @@ export function createVisuals(sources) {
   };
   /* the real marks of one day, New York time: big releases, the exchange's hours, the plan's own times */
   async function marksOf(ymd, W) {
-    const [E, R] = await Promise.all([get('nq/hubs/events.json'), get('nq/week_review.json')]), M = [], add = (t, label) => { if (minOf(t) != null && !M.some((x) => x.t === t && (x.label === label || x.label.slice(0, 4) === label.slice(0, 4)))) M.push({ t, label }); };
+    const [E, R] = await Promise.all([get('nq/hubs/events.json'), get('nq/week_review.json')]), M = [], add = (t, label, top) => { if (minOf(t) != null && !M.some((x) => x.t === t && (x.label === label || x.label.slice(0, 4) === label.slice(0, 4)))) M.push(top ? { t, label, top } : { t, label }); };
     arr(W.news).concat(arr(obj(E).events)).filter((e) => isObj(e) && e.date === ymd).forEach((e) => add(String(e.time), cut(e.title, 40)));
     const w0 = arr(obj(R).weeks), cal = w0.flatMap((w) => arr(obj(w).days)).concat(w0.flatMap((w) => arr(obj(obj(w).next).days))).find((d) => isObj(d) && d.d === ymd), closed = !!cal && cal.state === 'closed', early = cal && /(\d\d:\d\d) ET/.exec(String(cal.note || ''));
     if (cal && !closed) { add('09:30', 'US stocks open'); if (early) add(early[1], 'Futures stop early'); else add('16:00', 'US stocks close'); }
     const t24 = (s) => { const m = /(\d{1,2})(?::(\d\d))? ([AP])M ET/.exec(s); return m ? `${String((+m[1] % 12) + (m[3] === 'P' ? 12 : 0)).padStart(2, '0')}:${m[2] || '00'}` : ''; };
     for (const x of W.week) {
-      const keep = /keep-alive|7 days/i.test(`${x.what} ${x.why}`), a = /\bbefore \d{1,2}(:\d\d)? [AP]M ET/.exec(String(x.what)), b = /\b([A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}) at (\d{1,2}:\d\d [AP]M ET)/.exec(String(x.why));
-      if (x.date === ymd && a && keep) { add(t24(botStart(a[0]).at), 'Keep-alive: start the bot by now'); add(t24(a[0]), 'Keep-alive: the last moment to start the bot'); }
+      const keep = /keep-alive|7 days/i.test(`${x.what} ${x.why}`), a = /\bbefore \d{1,2}(:\d\d)? [AP]M ET/.exec(String(x.what)), b = /\b([A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}) at (\d{1,2}:\d\d [AP]M ET)/.exec(String(x.why)), c = !a && /\bby (?:[A-Z][a-z]+ )?(\d{1,2}(?::\d\d)? [AP]M ET)/.exec(String(x.what));
+      if (x.date === ymd && a && keep) { add(t24(botStart(a[0]).at), 'Keep-alive: start the bot by now', true); add(t24(a[0]), 'Keep-alive: the last moment to start the bot'); }
+      if (x.date === ymd && c && keep) add(t24(c[1]), 'Keep-alive: PC and bot on by now', true);      // the plan words it both ways
       if (keep && b && b[1] === dayName(ymd)) add(t24(b[2]), 'Keep-alive trade, by the bot itself');
     }
     return { closed, marks: M.sort((a, b) => a.t.localeCompare(b.t)) };
