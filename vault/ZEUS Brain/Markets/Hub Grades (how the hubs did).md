@@ -5,18 +5,19 @@ tags:
   - hub/grades
 type: "hub"
 hub: "grades"
-date: "2026-12-25"
+date: "2027-01-01"
 ---
 
 # Data hub: Grades (how the hubs did)
 
 > [!success] 61 of 88 proven calls right
-> 61 of 88 proven calls right over 9 day(s)
+> 61 of 88 proven calls right over 10 day(s)
 
 ## Day by day
 
 | Day | Right | Calls | By hub |
 |---|---|---|---|
+| [[Day 2027-01-01\|2027-01-01]] | 0 | 0 | dayplan 0/0, intermarket 0/0, liquidity 0/0, news 0/0 |
 | [[Day 2026-12-25\|2026-12-25]] | 0 | 0 | dayplan 0/0, intermarket 0/0, liquidity 0/0, news 0/0 |
 | [[Day 2026-12-22\|2026-12-22]] | 9 | 12 | dayplan 8/10, intermarket 0/1, liquidity 1/1, news 0/0 |
 | [[Day 2026-12-21\|2026-12-21]] | 8 | 11 | dayplan 6/9, intermarket 1/1, liquidity 1/1, news 0/0 |
@@ -27,7 +28,7 @@ date: "2026-12-25"
 | [[Day 2026-12-11\|2026-12-11]] | 0 | 0 | dayplan 0/0, intermarket 0/0, liquidity 0/0, news 0/0 |
 | [[Day 2026-12-02\|2026-12-02]] | 4 | 13 | dayplan 4/11, intermarket 0/1, liquidity 0/1, news 0/0 |
 
-## The last graded day: [[Day 2026-12-25|2026-12-25]]
+## The last graded day: [[Day 2027-01-01|2027-01-01]]
 
 no scored calls
 

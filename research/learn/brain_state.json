@@ -1,12 +1,12 @@
 {
  "v": 1,
  "kind": "brain-state",
- "built": "2027-01-01 01:51 UTC",
+ "built": "2027-01-02 01:59 UTC",
  "paper_only": true,
  "market": {
   "regime": "trend",
   "regime_er5": 0.551,
-  "vix": 16.82,
+  "vix": 15.43,
   "vix_band": "VIX 15-20",
   "prior_day": "quiet",
   "as_of": "2026-12-24",

@@ -16,7 +16,7 @@ New: `renaissance/{trading-life,planner-life,agency-life}.js`, `renaissance/live
 Changed (bump `?v=`): `trading-hero.js trading.css trading-wide.css wcdawn.js wcdawn.css planner-wide.css`, `livechart/desk.js livechart/kit.js`, and the files that import them (`twowords.js`, `wcday.js`, `planner.js`, `livechart.html`).
 Agency branch, also bump: `agency-one.js agency-one.css agency-roof.js` (imported by `agency-one.js`, `agency.html`) and `theme.js` (every page).
 
-Lead: `livechart/desk.js` and `livechart/kit.js` are packed files. Carry both small changes into their private sources, or the next pack drops them (desk.js: the read-only hook `view.life`; kit.js: the replay clock sleeps in a hidden tab).
+`livechart/desk.js` and `livechart/kit.js` are their own source since 2027-01-01 (no pack step any more), so both small changes stay (desk.js: the read-only hook `view.life`; kit.js: the replay clock sleeps in a hidden tab).
 
 Agency, two causes, both on the base too, the moving picture only made them more frequent:
 1. "Page already revealed": the browser drops a slide when the new page is not on the screen 4 s after its start; its promise fails before `pagereveal`. `theme.js` now takes it at once and lets only that one message pass.

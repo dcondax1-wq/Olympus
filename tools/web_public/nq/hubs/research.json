@@ -1,7 +1,7 @@
 {
 "id":"research",
 "title":"Research galaxy",
-"asof":"2026-12-31T21:01 ET",
+"asof":"2027-01-01T21:15 ET",
 "headline":"347 research write-ups: 49 kept, 95 rejected, 18 still being tested. 59% of tested ideas failed the proof. this week: why our strategy tests keep losing, and what to build instead.",
 "counts":{
 "kept":49,
@@ -2366,7 +2366,8 @@
 "d":"2026-12-25",
 "t":"The second strategy levels",
 "s":"Does the second strategy get better if its S/R member ignores one level on one side? 24 level + side cells, one pick rule fixed first, whole live the second strategy re-run.",
-"v":"rejected"
+"v":"rejected",
+"older":true
 }
 ],
 "week_newest":false,

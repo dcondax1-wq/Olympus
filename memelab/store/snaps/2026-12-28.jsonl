@@ -355,3 +355,5 @@
 {"id":"solana:khs6X8fsrcgKnkyG6DbyY9nvpZWkqbWeEt5hM8jxxA5","t":1798437474,"found":true,"price":7.04023e-09,"liq":7.84936,"fdv":7.04023,"vol_h1":null,"vol_h24":null,"buys_h1":null,"sells_h1":null,"source":"solana-chain"}
 {"id":"solana:EaETkWvHUDVLnHccdWnv2NysnmBpA9c4uBoYRPpCiN3k","t":1798451464,"found":true,"price":4.87636e-06,"liq":2436.96,"fdv":4876.36,"vol_h1":null,"vol_h24":null,"buys_h1":null,"sells_h1":null,"source":"solana-chain"}
 {"id":"solana:AAJYBYJCyVTP2xLzumDPHWTDfPPsUAwE3MLCJFLTzWYT","t":1798450197,"found":true,"price":2.56578e-06,"liq":1239.89,"fdv":2565.78,"vol_h1":null,"vol_h24":null,"buys_h1":null,"sells_h1":null,"source":"solana-chain"}
+{"id":"solana:FhMiLGE5S95qR3dTfEHeVCCFcPuomf37ZULAF9Wqt16Y","t":1798473714,"found":true,"price":3.71272e-05,"liq":10451.6,"fdv":37127.2,"vol_h1":null,"vol_h24":null,"buys_h1":null,"sells_h1":null,"source":"solana-chain"}
+{"id":"solana:EaETkWvHUDVLnHccdWnv2NysnmBpA9c4uBoYRPpCiN3k","t":1798430104,"found":true,"price":1.96879e-05,"liq":7110.93,"fdv":19687.9,"vol_h1":null,"vol_h24":null,"buys_h1":null,"sells_h1":null,"source":"solana-chain"}

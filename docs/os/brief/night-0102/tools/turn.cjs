@@ -1,0 +1,3 @@
+const rig = require('./lib.cjs'); (async () => { const R = await rig({ key: true }), { p } = R; await p.goto(`${R.AT}/renaissance/second-brain.html?still&dpr=1`); await p.waitForFunction(() => window.SB && SB.S.ready, null, { timeout: 50000 });
+  for (const f of process.argv.slice(2)) { await p.evaluate((f) => { SB.setForm(f); SB.run(3); }, f); let t = 3; for (const s of [3, 9, 15, 21, 30]) { const y = await p.evaluate((d) => { if (d > 0) SB.run(d); return SB.S.yaw.toFixed(2); }, s - t); t = s; await p.waitForTimeout(120); await p.screenshot({ path: `pics/turn-${f}-${s}.png` }); console.log(f, s, 'yaw', y); } }
+  await R.end(); })().catch((e) => { console.error(String(e).slice(0, 400)); process.exit(1); });
