@@ -10,7 +10,7 @@ import { dark, urgent, callsPerson, elsewhere, itsOver, stayOn, ended, hold, GLA
 const plain = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim(), POLITE = /^(?:\W*(?:hey|hi|yo|ok|okay|so|and|now|then|please|pls|jarvis|sir|alright|also|oh|well|um|uh|can you|could you|would you|will you|can u|go ahead and|just|quickly|real quick|i want you to|i need you to|i'd like you to)\b[, ]*)+/;
 export const bare = (t) => { const s = plain(t), c = s.replace(POLITE, ''); return c || s; };
 
-import { aside, wroteOne } from './extra/words.js';
+import { aside, wroteOne, ELSE } from './extra/words.js';
 
 /* ---- his exact commands: a verb he gives JARVIS, at the front. What only looks like one ("call it what you want", "play devil's advocate") is talk */
 const DO = new RegExp('^(?:' + [
@@ -66,7 +66,6 @@ export function making(t0) { const t = bare(t0); if (!t || t.length > 1200 || NO
 /** "show me what you made", "open my bakery website": the shelf of the workshop */
 export const SHELF = /^(?:(?:show|open|list|see|view|bring up|pull up|go back to|continue|finish|edit|change|delete|save|download) (?:me )?(?:all )?(?:my |the |that |our )?(?:(?:[\w'-]+ ){0,4}(?:web ?site|site|landing page|deck|slides|presentation|business plan|logo|flyer|poster|menu|invoice|resume|quiz|itinerary|made things?|creations?|shelf|workshop)s?\b|things? (?:i|you|we) made)|what (?:have|did) (?:you|we|i) (?:made|make|built|build)\b|(?:the|my) (?:shelf|workshop)\W*$)/i;
 /** a plain order to the device while a thing stands open: never a change to that thing */
-const ELSE = /^(?:(?:set|start|stop|pause|cancel) (?:an? |the |my )?(?:[\w-]+ ){0,3}(?:timer|alarm|stopwatch)\b|remind me\b|wake me\b|(?:call|dial|ring|facetime|text|message) (?!it\b|that\b|this\b|the\b|section|button|us\b|now\b)|(?:add|put|write) .+ (?:to|on|in) my (?:[\w-]+ ){0,2}(?:list|calendar|planner|tasks?|notes?)\b|navigate\b|directions\b|what(?:'?s| is| are| do i have)? (?:on |the )?(?:my|time|weather)\b|play (?:some |my |the )?(?:music|song|\w+ on spotify)\b)/i;
 
 /* ---- "add milk to my list and tell me how long it keeps": one sentence, a thing to do and a thing to know. Each part goes where it belongs */
 const ASKS2 = /^(?:tell me|explain|give me|show me how|write me|draft|what|what's|whats|who|who's|why|how|when|where|which|is|are|does|do you|can you (?:tell|explain|give|write)|should i|help me|compare|translate|recommend|suggest|roast me|teach me)\b/i;
