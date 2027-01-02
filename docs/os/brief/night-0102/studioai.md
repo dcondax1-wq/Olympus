@@ -10,20 +10,20 @@
 - "Make flash cards about the human heart", "a quiz about the Roman empire", "write a letter to my landlord about the broken heater", "a toast", "a checklist for a garage sale", "a study plan for the GED", "a plan to earn 500 dollars a month": here the AI writes only the words into PAPERS' own tested page (one short call). Every fact on a card is read a second time and doubtful ones go; what he did not say is a gap; "Warmer", "Add sunscreen" still need no AI, "make it work for a rainy day" does.
 - "Stop" while it writes, and later "write it fresh" or "use the AI" on any page that already stands (also one he made before he had a key).
 - Never sent to the AI: debt, savings, budget, resume, agreement, spreadsheet, chart, habits, week, invoice, business card. Those stay PAPERS' pages on his device.
+- The finished page is measured out of sight: text that cannot be read, anything wider than the phone and a button in the colour of its ground are put right, and again after "make it darker" or a new look.
 - On an AI page, without AI and without a key: "make it darker", "another font", "bigger headlines", "show me three looks", "another photo at the top", "the address is 14 Elm Street", and his own photos. With the key: "add a part about our team", "make the prices funnier", "translate it into Spanish".
 - His phone, mail, street and passwords never go to the AI: our code puts them in afterwards. What he did not say is a marked blank or the word "example".
 
 ## Wire
-1. `git apply docs/os/brief/night-0102/studioai-studio.patch` (`studio/index.js` on STUDIO's 41c530a0 and one line in `studio/kinds/learn.js` on PAPERS' 895ade69; the lines are: new `pour()` puts the AI's words into a letter, cards, a list; an AI's quiz question keeps its three wrong answers; `full()` waits for `mind()` before an AI page is opened; new `kept(e, t)`; `looks`, `choose`, `photo`, `change` ask `writer.looks / photo / quick` first when `h.big`; `write` gets his own sentence as `text: raw` (before, only what the reader understood went to the AI, so "like an old newspaper" was lost); `old()` hears "make www... better"; `plainer()` lets "a portfolio website" be heard (today it gets no answer at all); `rewrite` keeps an added or removed part inside STUDIO's own page, so "darker" still works on it; with a key "add a part about the garden" is written by the AI instead of an empty place; a game, logo or print stays PAPERS' tested one and the AI's is offered as "show the fresh version").
-   Without it: his own photo, a look or a spoken change on an AI page silently brings back the key-free version, and "the address is ..." falls through.
-2. After the patch: `NODE_PATH=$(npm root -g) node tests/studioai/wired.cjs` must say 8 of 8 (8 s, real phone-sized browser; it fails without the patch).
-3. Nothing else. `frame.js` with STUDIO's `big` is enough; `index.js` of JARVIS needs no line of mine.
+1. STUDIO took the first half in with 82d3af5e. What came after it is a small patch: `git apply docs/os/brief/night-0102/studioai-studio.patch` (`studio/index.js` on STUDIO's 82d3af5e, one line in `studio/kinds/learn.js` on PAPERS' c5ee1fdb). It brings: `pour()`, the AI's words go into a letter, cards, a list, a quiz; "stop", "write it fresh", "use the AI"; "a portfolio website", "a page about the history of chess", "an app that counts how much water I drink" are heard (today: no answer at all); "make www... better" also right after the page opened; the name that fits better is offered with a button ("Call it Glassful").
+   Without it: letters, cards, checklists and quizzes get no AI words, and those sentences stay without an answer.
+2. After the patch: `NODE_PATH=$(npm root -g) node tests/studioai/wired.cjs` must say 8 of 8 (8 s, real phone-sized browser; it fails without the patch). Nothing else is needed.
 
 ## Files
 New: `tools/web_public/jarvis/studio/ai/` `index, wire, words, plan, marks, mend, look, kit, photos, ours, head, nature, fill, probe .js`; `tests/test_studio_ai.mjs`, `tests/test_studio_ai_page.cjs`, `tests/studioai/` (`pretend, byhand .mjs`, `look, seen, instudio, wired .cjs`). No existing file was changed.
 
 ## Tests
-`node tests/test_studio_ai.mjs` 85 of 85 (1 s). `NODE_PATH=$(npm root -g) node tests/test_studio_ai_page.cjs` 11 of 11 in a real browser (12 s). By hand: a tree service (Groq's short way, 7 answers, 1,274 words), a barber shop (Gemini, 2 answers, 1,718 words), a bike deck, a cat game, each looked at on both sizes; barber, deck and game also inside STUDIO's stage with changes, photo, three looks, undo, reload and the saved file.
+`node tests/test_studio_ai.mjs` 87 of 87 (1 s). `NODE_PATH=$(npm root -g) node tests/test_studio_ai_page.cjs` 13 of 13 in a real browser (15 s). By hand: a tree service (Groq's short way, 7 answers, 1,274 words), a barber shop (Gemini, 2 answers, 1,718 words), a bike deck, a cat game, an app page with a working water counter, each looked at on both sizes; barber, deck and game also inside STUDIO's stage with changes, photo, three looks, undo, reload and the saved file.
 
 ## Decided alone
 - Our own shelf photos come first, then Wikimedia Commons with the credit in the foot, then the trade's shelf again, a drawn ground last. An AI that invents another shop name is overruled: the name he sees stays.
@@ -34,6 +34,5 @@ How good the real Google and Groq models write with these instructions, and how 
 
 ## Did not work, or seen elsewhere
 - The barber rehearsal still said "Denver" because its answers were recorded for Denver; a real answer is told the town.
-- STUDIO: "build me a website like an old newspaper for a roofing company in Portland with a gift card part" finds no trade and picks one; with a key the AI's page is right, without one it is a made-up shop. "Make a page about the history of chess" gets no answer.
-- PAPERS: with a checklist open, "add milk to my tasks" lands on that checklist; it should go to his tasks. "Call me at 555-201-3344" in a business plan is read as $555 a sale. "A cat catches fish" became the swinging game about yarn.
-- The coach asked for an update of `STATE.md`; tonight's orders forbid it, so the state is here.
+- STUDIO: "build me a website like an old newspaper for a roofing company in Portland with a gift card part" finds no trade and picks one; with a key the AI's page is right, without one it is a made-up shop.
+- PAPERS: with a checklist open, "add milk to my tasks" lands on that checklist; it should go to his tasks. "Call me at 555-201-3344" in a business plan is read as $555 a sale. "A cat catches fish" became the swinging game about yarn. The coach asked for an update of `STATE.md`; tonight's orders forbid it, so the state is here.
