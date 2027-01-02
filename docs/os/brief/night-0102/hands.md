@@ -25,12 +25,12 @@ Install page: `docs/JARVIS_DESK_INSTALL.md` (6 steps).
 `tools/jarvis_deep/hands/` {more.js new, index, jobs, mac, win, README}; `jarvis/apps60/` {routine, sites, many new, phone}; `jarvis/extra/phone.js`; `docs/JARVIS_DESK_INSTALL.md`; tests `test_n0102_hands_{app,site}.mjs` new, `test_p0101_apphands_kit.mjs` (pretend windows).
 
 ## Tests
-New: app 97/97, site 79/79. Old: apphands mac 109, win 28, guard 153, page 22; phone after 21, danger 18, links 47, read 460 sentences 100%, siri 54, page and open parts all green one by one (run all at once they ran past my time limit); calls 36; no gold, no Greek. Seen in pictures at 402x874 and 1440x900.
+New: app 98/98, site 79/79. Old: apphands mac 109, win 28, guard 153, page 22; phone after 21, danger 18, links 47, read 460 sentences 100%, siri 54, page and open parts all green one by one (run all at once they ran past my time limit); calls 36; no gold, no Greek. Seen in pictures at 402x874 and 1440x900.
 
 ## Not proven here
 - No Mac and no PC: every window, close, settings and dark mode script ran only against a pretend computer. The PowerShell texts were not even parsed (none here). Try first on the Mac: "put Notes and Safari side by side", then "put the windows back".
 - Under which name macOS lists the app in Privacy & Security: not on the official page, so step 5 names both.
-- On a computer, a routine said in the first second after the page opens can go to the old Home scene instead and shows nothing. Say it again.
+- Offline after a reload was not tried (by its code `sw.js:175` keeps the files after their first use). On a computer, a routine said in the first second after the page opens can go to the old Home scene instead and shows nothing. Say it again.
 
 ## Decided myself
 - An iPhone page opens one app per tap. With a timer in the sentence nothing opens by itself: an app in front would stop the timer.
