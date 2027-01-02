@@ -1,5 +1,5 @@
 // The human body for the hologram: names, one-line facts, and which parts belong together.
-// The shapes are in body.bin (PARTS) and heart.bin (HEART), made by tools/make_holo_body.py.
+// The shapes are in body.bin (PARTS), heart.bin (HEART) and brain.bin (BRAIN), made by tools/make_holo_body.py.
 // out = how far the part moves [x right, y up, z to the viewer] when the body is pulled apart (the body is 2 high).
 
 export const CREDIT = 'BodyParts3D, Database Center for Life Science, CC BY 4.0';
@@ -169,6 +169,70 @@ export const HEART = {
     also: ['papillary muscle'], out: [0.09, -0.05, 0.1] },
 };
 
+/* the brain, cut into its areas (brain.bin). as: the same area on the other side, it answers to the same name */
+export const BRAIN = {
+  b_front_l: { n: 'Frontal lobe', big: 'plans and decides',
+    say: 'Planning, choosing, holding back. It is the last part to grow up, at about 25, and the first to get tired when you sleep badly.',
+    also: ['frontal lobes', 'frontal', 'prefrontal cortex', 'forehead', 'front of the brain'], out: [0.040, 0.030, 0.085] },
+  b_front_r: { as: 'b_front_l', out: [-0.040, 0.030, 0.085] },
+  b_motor_l: { n: 'Movement strip', big: 'moves the body',
+    say: 'It sends the orders to your muscles. The left strip moves the right half of the body.',
+    also: ['motor cortex', 'motor strip', 'movement', 'precentral gyrus'], out: [0.062, 0.085, 0.020] },
+  b_motor_r: { as: 'b_motor_l', out: [-0.062, 0.085, 0.020] },
+  b_touch_l: { n: 'Touch strip', big: 'feels the body',
+    say: 'Touch from the whole body arrives here. Lips and fingertips get the most room.',
+    also: ['sensory cortex', 'sensory strip', 'touch', 'postcentral gyrus'], out: [0.078, 0.078, -0.040] },
+  b_touch_r: { as: 'b_touch_l', out: [-0.078, 0.078, -0.040] },
+  b_side_l: { n: 'Parietal lobe', big: 'space and numbers',
+    say: 'Where things are, and where you are among them. Numbers and reading need it too.',
+    also: ['parietal lobes', 'parietal'], out: [0.062, 0.045, -0.095] },
+  b_side_r: { as: 'b_side_l', out: [-0.062, 0.045, -0.095] },
+  b_hear_l: { n: 'Temporal lobe', big: 'sound, words, faces',
+    say: 'Hearing, words and faces. For most people the words sit on the left side.',
+    also: ['temporal lobes', 'temporal', 'hearing', 'language'], out: [0.098, -0.030, 0.030] },
+  b_hear_r: { as: 'b_hear_l', out: [-0.098, -0.030, 0.030] },
+  b_see_l: { n: 'Occipital lobe', big: 'seeing',
+    say: 'Seeing. What both eyes send is put together here, at the very back of the head.',
+    also: ['occipital lobes', 'occipital', 'visual cortex', 'back of the brain'], out: [0.050, -0.015, -0.135] },
+  b_see_r: { as: 'b_see_l', out: [-0.050, -0.015, -0.135] },
+  b_little: { n: 'Little brain', big: 'balance and timing',
+    say: 'Balance, timing and smooth movement. It is a tenth of the brain and holds most of its nerve cells.',
+    also: ['cerebellum', 'small brain'], out: [0, -0.085, -0.075] },
+  b_stem: { n: 'Brain stem', big: 'runs by itself',
+    say: 'Breathing, heartbeat and waking up are run from here, without a thought from you.',
+    also: ['brainstem', 'pons', 'midbrain', 'medulla', 'stem'], out: [0, -0.115, 0.010] },
+  b_ring: { n: 'Cingulate', big: 'attention and mistakes',
+    say: 'It keeps your attention on the thing and notices when you got something wrong.',
+    also: ['cingulate gyrus', 'cingulate cortex', 'attention'], out: [0, 0.120, 0.045] },
+  b_insula: { n: 'Insula', big: 'the feeling inside',
+    say: 'What you feel from the inside: hunger, your heartbeat, disgust, a craving.',
+    also: ['insular cortex', 'gut feeling'], out: [0, -0.010, 0.100] },
+  b_bridge: { n: 'Bridge', big: '200 million cables',
+    say: 'About 200 million nerve fibres that join the left half and the right half.',
+    also: ['corpus callosum', 'callosum'], out: [0, 0.060, 0] },
+  b_relay: { n: 'Thalamus', big: 'the switchboard',
+    say: 'Nearly everything you see, hear and touch passes through it on its way up.',
+    also: ['switchboard', 'relay'], out: [0, 0.016, -0.015] },
+  b_memory: { n: 'Hippocampus', big: 'new memories',
+    say: 'New memories are made here. Sleep is when they are made to last.',
+    also: ['memory', 'memory center', 'hippocampi', 'seahorse'], out: [0, -0.040, -0.020] },
+  b_alarm: { n: 'Amygdala', big: 'the alarm',
+    say: 'It notices danger before you have thought about it. Fear and sudden anger start here.',
+    also: ['amygdalae', 'fear', 'alarm', 'fear center'], out: [0, -0.045, 0.040] },
+  b_habit: { n: 'Habit center', big: 'basal ganglia',
+    say: 'What you do often runs here by itself. That is why a habit costs no effort once it sits.',
+    also: ['basal ganglia', 'habits', 'habit', 'striatum', 'putamen', 'caudate', 'reward center'], out: [0, 0.008, 0.045] },
+  b_rooms: { n: 'Ventricles', big: 'half a liter a day',
+    say: 'Hollow rooms filled with clear fluid that cushions the brain. About half a liter is made new every day.',
+    also: ['ventricle', 'brain fluid', 'brain ventricles'], out: [0, 0.085, -0.030] },
+  b_pea: { n: 'Pituitary', big: 'as small as a pea',
+    say: 'As small as a pea. It steers growth, stress and most of the other hormones.',
+    also: ['pituitary gland', 'hormone gland'], out: [0, -0.075, 0.075] },
+  b_cables: { n: 'White matter', big: 'the cables',
+    say: 'The cables between all the areas. End to end they would reach around 100,000 miles.',
+    also: ['cables', 'wiring', 'nerve fibers', 'nerve fibres'], out: [0, 0, 0] },
+};
+
 const SKELETON = ['skull', 'spine', 'ribs', 'pelvis', 'arm_l', 'arm_r', 'leg_l', 'leg_r'];
 const LUNGS = ['lung_ru', 'lung_rm', 'lung_rl', 'lung_lu', 'lung_ll'];
 const FOOD = ['gullet', 'stomach', 'liver', 'gallbladder', 'pancreas', 'small_intestine', 'large_intestine'];
@@ -198,4 +262,5 @@ export const SETS = {
   heart_open: Object.keys(HEART),
   heart_outside: ['h_ventricles', 'h_left_atrium', 'h_right_atrium', 'h_aorta', 'h_pulmonary', 'h_cava', 'h_lungveins', 'h_coronary', 'h_veins'],
   heart_chambers: ['h_lv', 'h_rv', 'h_la', 'h_ra'],
+  brain_open: Object.keys(BRAIN),
 };

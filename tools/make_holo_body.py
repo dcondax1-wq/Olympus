@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the human body for the hologram: renaissance/holo3d/body.bin, heart.bin and body-data.js.
+"""Make the human body for the hologram: renaissance/holo3d/body.bin, heart.bin, brain.bin and body-data.js.
 
 Source   BodyParts3D 4.0, (c) The Database Center for Life Science, licensed under CC Attribution 4.0 International
          https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html  (downloaded 2027-01-02)
@@ -480,6 +480,27 @@ HPARTS = {
     'h_papillary': (1800, lambda t: union(pick('.*papillary muscle.*'), .35, 1, 0, True, minvol=4)),
 }
 
+SIDE = {'l': 'Left', 'r': 'Right'}
+def area(names, h=.5, sig=.8, cl=.5, **k): return lambda t: union(pick(names), h, sig, cl, True, **k)
+BPARTS = {**{'b_%s_%s' % (n, a): (t, area(p.replace('@', SIDE[a]), minvol=60, keep=1)) for n, t, p in (
+    ('front', 8000, '@ (superior|middle|inferior) frontal gyrus|@ orbital gyrus'), ('motor', 2600, '@ precentral gyrus'), ('touch', 2200, '@ postcentral gyrus'),
+    ('side', 4200, '@ (superior parietal lobule|supramarginal gyrus|angular gyrus)'), ('hear', 5600, '@ (superior|middle|inferior) temporal gyrus|(Anterior|Posterior) part of %s superior temporal gyrus|@ (fusiform|parahippocampal) gyrus'),
+    ('see', 3200, '@ occipital lobe')) for a in 'lr' for p in [p.replace('%s', SIDE[a].lower())]},
+    'b_little': (9000, area('Cerebellum', .5, .7, .3, keep=1)),
+    'b_stem': (4000, area('Pons|Midbrain|Medulla oblongata|(Left|Right) (superior|inferior) colliculus', keep=1)),
+    'b_ring': (2600, area('(Left|Right) cingulate gyrus')), 'b_insula': (1600, area('(Left|Right) insula')),
+    'b_bridge': (1600, area('Corpus callosum', keep=1)), 'b_relay': (1200, area('(Left|Right) thalamus')),
+    'b_memory': (1600, area('(Left|Right) hippocampus', .4, .7)), 'b_alarm': (500, area('(Left|Right) amygdala', .4, .7)),
+    'b_habit': (2600, area('(Left|Right) (caudate nucleus|putamen|globus pallidus)', .4, .7)),
+    'b_rooms': (3000, area('(Left|Right) lateral ventricle|Third ventricle|Fourth ventricle|Cerebral aqueduct', .4, .7)),
+    'b_pea': (300, area('Pituitary gland', .3, .8)),
+    'b_cables': (8000, area('White matter of (left|right) cerebral hemisphere', .6, .9)),
+}
+def other(k):                      # the source files the left upper fold of the temporal lobe under "right" as well: the right lobe is the left one, mirrored
+    def f(t): V, F = BPARTS[k][1](t); return V * (-1, 1, 1) - (1., 0, 0), F[:, ::-1]
+    return f
+BPARTS['b_hear_r'] = (5600, other('b_hear_l'))
+
 # ------------------------------------------------------------------ packing
 
 def strip_order(F):
@@ -570,7 +591,7 @@ def job(k):
             r = {}
             for a, ref in lungs().items(): V, F = simplify(*ref, PARTS[a][0]); r[a] = even(V, F, ref), F
         else:
-            t, fn = {**PARTS, **HPARTS}[k]; V, F = fn(t); ref = V, F; V, F = simplify(V, F, t, WEIGHT.get(k)); V, F = drop(V, F, .5)
+            t, fn = {**PARTS, **HPARTS, **BPARTS}[k]; V, F = fn(t); ref = V, F; V, F = simplify(V, F, t, WEIGHT.get(k)); V, F = drop(V, F, .5)
             if k in SMOOTH: V = even(V, F, ref)
             r = {k: (V, F)}
     except Exception as e:
@@ -582,21 +603,21 @@ def main():
     global ASIS
     a = [x for x in sys.argv[1:] if not x.startswith('--')]; ASIS = '--as-is' in sys.argv
     only = next((x.split('=')[1].split(',') for x in sys.argv if x.startswith('--only=')), None)
-    files = [(os.path.join(OUT, 'body.bin'), PARTS, 950000), (os.path.join(OUT, 'heart.bin'), HPARTS, 350000)]
+    files = [(os.path.join(OUT, 'body.bin'), PARTS, 950000), (os.path.join(OUT, 'heart.bin'), HPARTS, 350000), (os.path.join(OUT, 'brain.bin'), BPARTS, 420000)]
     if '--check' in sys.argv: sys.exit(0 if all([check(p, lim) for p, _, lim in files if os.path.exists(p)]) else 1)
     folder = a[0]; cache = os.path.join(a[1] if len(a) > 1 else folder, 'holo_parts.npz')
     os.makedirs(OUT, exist_ok=True); load(folder); print(len(M), 'pieces read', flush=True)
     done = {}
     if only and os.path.exists(cache):
         z = np.load(cache); done = {k[:-2]: (z[k], z[k[:-2] + '.F']) for k in z.files if k.endswith('.V')}
-    todo = [k for k in ['skin', 'lungs'] + [k for k in PARTS if k != 'skin' and not k.startswith('lung_')] + list(HPARTS) if not only or k in only]
+    todo = [k for k in ['skin', 'lungs'] + [k for k in PARTS if k != 'skin' and not k.startswith('lung_')] + list(HPARTS) + list(BPARTS) if not only or k in only]
     with ProcessPoolExecutor(4, mp_context=mp.get_context('fork')) as ex:
         for k, r, s in ex.map(job, todo):
             done.update(r); print('%-16s %6.1f s  %s' % (k, s, ' '.join('%s:%d' % (i, len(f)) for i, (v, f) in r.items())), flush=True)
     np.savez(cache, **{k + e: v[i] for k, v in done.items() for i, e in enumerate(('.V', '.F'))})
     for path, P, lim in files:
         got = {k: done[k] for k in P if k in done}
-        if got: pack(got, path); check(path, lim)
+        if got and (not only or set(only) & set(P)): pack(got, path); check(path, lim)
 
 
 if __name__ == '__main__': main()
