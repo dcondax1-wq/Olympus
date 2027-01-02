@@ -1,20 +1,20 @@
 /* JARVIS in the Claude app: from what Claude writes to what he reads (2027-01-01). Pure.
- *   split(text)   -> { body, next, note, look, desk, show }   the lines after the answer that only the page reads (character.js tail())
+ *   split(text)   -> { body, next, note, look, desk, show, keep, fixed }   the lines after the answer that only the page reads (character.js tail())
  *   clean(text)   -> house style: no filler at the front, no em dash, no shouting, no emoji; code and quotes stay as they are
  *   stream(whole) -> the part that may be shown while words are still coming ('' = not yet)
  *   spoken(text)  -> what the voice says */
 const arr = (x) => (Array.isArray(x) ? x : []);
 const cut = (s, n) => { s = String(s == null ? '' : s).trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
-const TAIL = /(?:^|\n)[ \t>*`-]*@@ ?(next|note|look|desk|show)\b:?/i;
+const TAIL = /(?:^|\n)[ \t>*`-]*@@ ?(next|note|look|desk|show|keep|fixed)\b:?/i;
 
 export function split(text) {
-  const s = String(text || ''), m = TAIL.exec(s), out = { body: m ? s.slice(0, m.index) : s, next: [], note: '', look: '', desk: false, show: null }; if (!m) return out;
+  const s = String(text || ''), m = TAIL.exec(s), out = { body: m ? s.slice(0, m.index) : s, next: [], note: '', look: '', desk: false, show: null, keep: false, fixed: '' }; if (!m) return out;
   for (const l of s.slice(m.index).split('\n')) {
-    const x = /^[ \t>*`-]*@@ ?(next|note|look|desk|show)\b:?[ \t]*(.*?)[ \t`*]*$/i.exec(l); if (!x) continue; const k = x[1].toLowerCase(), v = x[2].trim();
+    const x = /^[ \t>*`-]*@@ ?(next|note|look|desk|show|keep|fixed)\b:?[ \t]*(.*?)[ \t`*]*$/i.exec(l); if (!x) continue; const k = x[1].toLowerCase(), v = x[2].trim();
     if (k === 'next') out.next = v.split(/\s*\|\s*/).map((t) => t.replace(/^["'\d.)\s-]+|["'\s]+$/g, '')).filter((t) => t.length > 3 && t.length < 110).slice(0, 2);
     else if (k === 'note') { if (v.length > 5 && !/^(?:none|nothing|no|n\/a|-)\W*$/i.test(v)) out.note = cut(v.replace(/^["']|["']$/g, ''), 240); }
     else if (k === 'look') out.look = cut(v.replace(/^["']|["']$/g, ''), 300);
-    else if (k === 'desk') out.desk = true;
+    else if (k === 'desk') out.desk = true; else if (k === 'keep') out.keep = true; else if (k === 'fixed') out.fixed = cut(v, 130);
     else { try { out.show = picture(JSON.parse(v)); } catch (e) { /* no picture then */ } }
   }
   return out;
