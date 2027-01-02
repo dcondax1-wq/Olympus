@@ -1,4 +1,5 @@
 // What a made website wears: for every trade its own letters, colours, first screen and the way its sections are laid out.
+import { elsewhere } from './food.js';
 //   DRESS[id] = { hero, say, f: [display, text], P: palette, h: heading style, cut: { svc, steps, why, gal, about, strip }, r: corner }      hero 'old:roofer' = one of the 22 drawn first screens of ../../site60/looks-*.js, the others are in parts.js
 //   WEAR[pack] = [own look, two others to offer]; PAL = other palettes for the looks that several trades share
 const P = (paper, ink, tint, deep, dink, ac, on = '#ffffff') => ({ paper, ink, tint, deep, dink, ac, on });
@@ -60,8 +61,9 @@ export const WEAR = {
   nails: ['elegant', 'press', 'open'], pressure: ['field', 'plain', 'block'], pest: ['plain', 'field', 'open'], locksmith: ['block', 'plain', 'field'], dance: ['press', 'block', 'night'],
 };
 /** the look a website wears: his own choice, or the trade's. Its palette is the trade's own where the look is shared */
-export function dressOf(spec) { const id = DRESS[spec.look] ? spec.look : (WEAR[spec.pack] || WEAR.general)[0], D = DRESS[id], own = D.hero.startsWith('old:'), b = spec.pal && spec.pal.look === id && DRESS[spec.pal.face] ? spec.pal : null, F = b && DRESS[b.face]; return { id, ...D, ...(F ? { f: F.f, h: F.h, r: F.r } : {}), P: b ? b.P : own ? D.P : PAL[spec.pack] || (WEAR[spec.pack] && DRESS[WEAR[spec.pack][0]].P) || D.P }; }
-export const looksFor = (spec) => { const W = WEAR[spec.pack] || WEAR.general, now = dressOf(spec).id; return [now, ...W.filter((x) => x !== now), 'plain', 'open', 'press'].filter((x, i, a) => a.indexOf(x) === i).slice(0, 3); };
+const wear = (spec) => { const W = WEAR[spec.pack] || WEAR.general; return spec.pack === 'restaurant' && elsewhere(spec.noun) ? W.filter((x) => x !== 'restaurant') : W; };
+export function dressOf(spec) { const id = DRESS[spec.look] ? spec.look : wear(spec)[0], D = DRESS[id], own = D.hero.startsWith('old:'), b = spec.pal && spec.pal.look === id && DRESS[spec.pal.face] ? spec.pal : null, F = b && DRESS[b.face]; return { id, ...D, ...(F ? { f: F.f, h: F.h, r: F.r } : {}), P: b ? b.P : own ? D.P : PAL[spec.pack] || (WEAR[spec.pack] && DRESS[WEAR[spec.pack][0]].P) || D.P }; }
+export const looksFor = (spec) => { const W = wear(spec), now = dressOf(spec).id; return [now, ...W.filter((x) => x !== now), 'plain', 'open', 'press'].filter((x, i, a) => a.indexOf(x) === i).slice(0, 3); };
 /** other letters for "change the font": what they feel like, display and text */
 export const FONTS = { modern: ['outfit', 'outfit'], elegant: ['gloock', 'jost'], classic: ['young-serif', 'libre-franklin'], strong: ['anton', 'archivo'], friendly: ['gabarito', 'figtree'], playful: ['bagel-fat-one', 'gabarito'], magazine: ['instrument-serif', 'instrument-sans'], technical: ['krona-one', 'instrument-sans'], clean: ['hanken-grotesk', 'hanken-grotesk'], warm: ['fraunces', 'albert-sans'], loud: ['rubik', 'rubik'], vintage: ['caprasimo', 'atkinson'] };
 export const HEAD = { anton: H.tall, 'stint-condensed': H.tall, 'big-shoulders-display': { ...H.heavy, s: 1.3, l: 0.92, t: '-.015em' }, 'krona-one': H.wide, 'stint-expanded': H.wide, 'special-gothic-expanded': H.wide, unbounded: { ...H.calm, w: 700, s: 0.78 }, 'bagel-fat-one': H.round, shrikhand: H.round, caprasimo: H.round, 'instrument-serif': { ...H.serif, s: 1.24, l: 0.98 }, gloock: { ...H.serif, s: 1.04 }, 'young-serif': H.serif, fraunces: { ...H.serif, w: 560, t: '-.025em' }, 'tenor-sans': H.serif };
