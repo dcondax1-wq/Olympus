@@ -242,7 +242,7 @@ export function createKnows(o0) {
     const main = kept.filter((x, i) => !(x.on && /^I met \S+$/.test(x.text) && kept.length > 1)), P = kept.find((x) => x.kind === 'promise' && x.dir !== 'in' && !x.due); noday = P ? { id: P.id, at: nowMs() } : null; const old = back[0] && kept.find((k) => k.id === back[0].id);
     const L = (main.length ? main : kept).map((x) => (x.kind === 'promise' ? `${bare(x).slice(0, -1)}${x.due ? `, by ${on(x.due)}` : ''}.` : bare(x)));
     // he tells a trouble ("my landlord wont fix the heat"): it is kept, and he gets the way out instead of "Got it" (./extra/sage.js, no network)
-    let help = null; try { const G = !fixed && !P && typeof window !== 'undefined' && window.JSAGE; if (G && G.sum && G.sum(said)) help = G.hear(said); } catch (_) { help = null; } if (help && help.text) return say('k_kept', help.text, ['I will remember that, too.'], { say: help.text, src: 'sage' });
+    let help = null; try { const G = !fixed && !P && typeof window !== 'undefined' && window.JSAGE; if (G && G.hear && said.length < 200) { help = G.hear(said); if (!/^(?:scene|told)$/.test((help && help.intent) || '')) help = null; } } catch (_) { help = null; } if (help && help.text) return say('k_kept', help.text, ['I will remember that, too.'], { say: help.text, src: 'sage' });
     const A = fixed ? ['Corrected: ', 'Corrected. '] : ack(); return say('k_kept', `${A[0]}${L[0]}${P ? ' By when?' : ''}`, [...L.slice(1, 5), old && old.text !== back[0].text ? `Before that it was: ${bare(back[0])}` : ''], { say: `${A[1]}${L.slice(0, 2).join(' ')}${P ? ' By when?' : ''}` });
   }
   const undo = (back, made) => { for (const x of made) mem.forget(x.id); if (back.length) mem.restore(back); };
