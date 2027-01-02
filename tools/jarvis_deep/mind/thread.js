@@ -15,7 +15,7 @@ export function createThread(o) {
     if (old) { before = cut(g.open || arr(d.turns).filter((x) => x && x.open).slice(-3).map((x) => x.q).join('; '), 500); return; }
     gist = { open: cut(g.open, 3000), own: cut(g.own, 3000) }; T = arr(d.turns).filter((x) => x && typeof x.q === 'string' && typeof x.a === 'string').slice(-KEEP);
   };
-  const dump = () => ({ t: now(), n, gist, opened: O.slice(-40), turns: T.filter((x) => !x.priv).slice(-KEEP).map((x, i, L) => ({ q: cut(x.q, 2000), a: cut(x.a, i === L.length - 1 ? LAST : 4000), lane: x.lane, t: x.t, open: !!x.open, ...(x.thing ? { thing: x.thing } : {}) })) });
+  const dump = () => ({ t: now(), n, gist, opened: O.slice(-40), turns: T.filter((x) => !x.priv).slice(-KEEP).map((x, i, L) => ({ q: cut(x.q, 2000), a: cut(x.a, i === L.length - 1 ? LAST : 4000), lane: x.lane, t: x.t, open: !!x.open, ...(x.thing ? { thing: x.thing } : {}), ...(x.kind ? { kind: x.kind } : {}), ...(x.title ? { title: x.title } : {}), ...(x.src && i > L.length - 4 ? { src: x.src } : {}) })) });
   /* one write at a time, the newest state last */
   function save() { if (!o.save) return; dirty = true; if (writing) return; writing = (async () => { while (dirty) { dirty = false; try { await o.save(dump()); } catch (e) { /* this visit only */ } } writing = null; })(); }
   const size = () => T.reduce((s, x) => s + x.q.length + x.a.length, 0);
@@ -29,7 +29,7 @@ export function createThread(o) {
     } catch (e) { /* next time */ } finally { busy = null; } })(); return busy;
   }
   return {
-    load, add, squeeze, patch(key, x) { const t = T.find((y) => y.key === key); if (t) { Object.assign(t, x); save(); } return !!t; }, save, dump, get last() { return T[T.length - 1] || null; }, get size() { return T.length; }, get count() { return n; }, get before() { return before; },
+    load, add, squeeze, patch(key, x) { const t = T.find((y) => y.key === key); if (t) { Object.assign(t, x); save(); } return !!t; }, save, dump, all: () => T.slice(), get last() { return T[T.length - 1] || null; }, get size() { return T.length; }, get count() { return n; }, get before() { return before; },
     /** what one call may see: a call that can search the web gets only the open turns */
     turns(lane) { const L = lane === 'mail' ? T : lane === 'own' ? T.filter((x) => !x.priv) : T.filter((x) => x.open && !x.priv), out = []; let left = ROOM; for (const x of L.slice().reverse()) { const a = cut(x.a, out.length ? 4000 : LAST); left -= x.q.length + a.length; if (left < 0) break; out.unshift({ role: 'user', content: x.q }, { role: 'assistant', content: a }); } return out; },
     gist(lane) { return lane === 'own' || lane === 'mail' ? [gist.open, gist.own].filter(Boolean).join('\n') : gist.open; },
