@@ -64,13 +64,31 @@ The numbers of his computer go to `window.JSTATS(s)` (and `window.JSTATS_LAST`);
 Jobs register themselves in `window.JHANDS`; the mind calls them. `ask: 'first'` goes through `env.ui.confirm`.
 
 ## The maker and the workshop (2027-01-02: APPMAKE makes, APPMIND calls, APPFACE shows)
-The maker's calls, events and the shape of a made thing: `make/SEAM.md` (APPMAKE). The mind creates it and keeps it as `mind.maker`; the face listens with `maker.on(...)` and shows the workshop
-by itself, nobody has to open anything. A build whose mind has no `maker` gets one from the face (`deep.js`), which then hears with it before the mind. No `make/index.js` = all as before.
-- `env.openThing() -> id | ''` the thing on the screen right now (for `hear(text, { open })`).
-- The reply of a making: `{ text: job.said, job: job.id }`: its line stands in the workshop and is spoken, no answer pane opens over it.
-- In the page: `window.JWORK.open(thing | id)`, `.close()`, `.shelf()`, `.current` (the open id or ''). The screen's own words ("full screen", "phone view", "computer view", "close it",
-  "show me everything I made") are heard by the face first (`face/workshop.js own()`), without a call.
-- `make/view.js`: `createView(host, {...})` the page on the screen, `measure(thing, [390, 1280])`. `face/scene.js`: the build scene, FXSTAGE's `renaissance/jarvis-build.js` when it is in the tree.
+Who does what: the mind creates the maker and keeps it as `mind.maker`, hears with it before its order rule and answers with one line (`{ text: job.text, job }`: it stands in the workshop, no answer opens over
+it); the face listens with `maker.on(...)` and shows the workshop **by itself**. A mind without a maker gets one from `deep.js`. What is more than this: `make/SEAM.md` (APPMAKE).
+`env.openThing() -> id | ''` = the thing on the screen, for `hear(text, { open })`. `env.measure(thing, widths)` = the face's closed frame, to be handed to `createMaker({ measure })`.
+```js
+// make/index.js
+export function createMaker({ sample, db, uid, downloads, order, now, measure }) -> maker      // each may be null. order(thing) = the mind's "put it online" (his yes sheet)
+   measure(thing, [390, 1280]) -> Promise<[{ width, height, over, small, dead, empty, pale, errors, faults: ['plain sentence'] }]>      // the face's closed frame, nothing shown. [] = it could not
+maker.on(fn) -> off                 // EVERY event of every job goes here. fn must be allowed to throw
+maker.hear(text, { open }) -> null | job            open = the id on the screen or null. May be a promise. null = not for the maker
+maker.change(id, text) -> job       maker.stop(job?)        maker.undo(id) -> thing | null        maker.save(id, kind?) -> true | { copy: text } | false
+maker.list() -> [{ id, kind, title, v, at }] (promise, newest first)        maker.open(id, v?) -> thing (promise)        maker.versions?(id) -> [{ v, at, note }]
+maker.remove?(id)                   maker.online?(id) -> { text }           maker.set?(id, { title } | { blank, value }) -> thing | job
+job = { id, thing: id of the thing, kind, title, text /* his line: what was assumed and the ONE open question */, done: Promise<thing | null>, stop() }
+// events, always { type, job: job id, id: thing id }
+start { kind, title, text, change? /* true = the open thing is being changed */ }
+plan  { plan: { look, parts: [{ id, label, why? }], extras: [{ what, why }], blanks: [] }, css, title? }
+part  { part: { id, label, html }, live? }          // live: true = these are the words so far (every 150 ms is enough); without it the part is finished
+step  { text, kind? }                              // only what really happens now: "Looking at what good roofing sites show"
+check { text?, faults?: [] }                       // the finished thing is being looked at
+done  { thing, text?, credits? }                   // thing = { id, kind, title, v, spec, plan, css, sections: [{ id, label, html }], credits: [], at }
+fail  { error: { code, text }, thing? }            // code 'cancelled' = he stopped it. thing = what stands, if anything stands
+```
+Order of sections = `plan.parts`. A section comes in with its `id` again = it replaces the old one. Scripts belong in a section's `html`; they run only in the closed frame, once the section is finished.
+In the page: `window.JWORK.open(thing | id)`, `.close()`, `.shelf()`, `.current` (the open id or '').
+The screen's own words ("full screen", "phone view", "close it", "show me everything I made") are heard by the face first (`face/workshop.js own()`), without a call.
 
 ## Build (APPBRAIN owns `tools/jarvis_deep.py`; the page itself is built by `face/build.py`)
 `face/build.py` has one function: `write(folder, cfg) -> [module names]`. It writes `index.html` (styles, fonts, first picture and script inside) and

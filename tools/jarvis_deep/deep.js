@@ -14,6 +14,7 @@ import { createSheets } from './face/sheet.js';
 import { door, siteIndex } from './face/site.js';
 import { createMind, createHands } from './parts.js';
 import { createMaker, mountBuild } from './making.js';
+import { measure } from './make/view.js';
 import { createWorkshop } from './face/workshop.js';
 import { createChimes } from './face/chimes.js';
 import { shrinkPhoto } from './extras.js';
@@ -65,7 +66,7 @@ async function ask(text, o = {}) {
   let r; try {
     const st = (s) => { if (!on()) return; answer.step(s); room.step(s.text || s.word, s.page); }; await Promise.race([handsIn, wait(2500)]); if (!on()) return;
     const m = await ready; if (!on()) return; chip = !!o.chip;                       // the mind gives his exact words to his own computer first (env.hands). A next question Claude wrote is not his own sentence: it never goes there
-    const j = !m.maker && maker && !pics.length ? await maker.hear(told, { open: work.current }) : null; if (!on()) return; r = j ? { text: j.said, from: 'Workshop', job: j.id } : await m.ask(told, { voice: !!o.voice, images: pics.map((p) => p.blob), hard: !!o.hard, signal: c.signal, onWords: words, onStep: st });
+    const j = !m.maker && maker && !pics.length ? await maker.hear(told, { open: work.current }) : null; if (!on()) return; r = j ? { text: j.said || j.text, from: 'Workshop', job: j } : await m.ask(told, { voice: !!o.voice, images: pics.map((p) => p.blob), hard: !!o.hard, signal: c.signal, onWords: words, onStep: st });
   } catch (e) { r = { error: { code: e && e.name === 'AbortError' ? 'stopped' : 'failed', text: 'That did not work. Ask me again.' } }; }
   if (me !== run) return; ctl = null; streaming = false; if (c.signal.aborted) return; if (made === me || (r && r.job)) { inWork(asked, r || {}); return; } room.go('answer'); r = r || { error: { code: 'empty', text: 'I got no answer. Ask me again.' } };
   if (r.error && r.error.code === 'cancelled') { closeAnswer(true); return; }
@@ -91,10 +92,10 @@ function inWork(q, r) { const t = r.text || (r.error && r.error.text) || ''; ans
 function screen(q, o) { const w = work && !photos.length && !(o.images && o.images.length) ? work.own(q) : ''; if (!w) return false; stopAsk(); if (room.place !== 'home') closeAnswer(true); voice.begin({ q, voice: !!o.voice }); voice.end({ say: w.trim() }); mood(); fire('jarvis:reply', { q, a: w.trim() }); return true; }
 /** the maker is the mind's own (mind.maker); a mind without one gets it from here. Every job passes by, so the screen follows whoever started it */
 async function joinMaker(m) {
-  maker = m.maker || (createMaker ? createMaker(Object.defineProperties({ order: m.orders || null, now: () => Date.now(), web: !CFG.computer, measure: (...a) => import('./make/view.js').then((v) => v.measure(...a)) }, Object.fromEntries([['sample', 'sample'], ['db', 'db'], ['uid', 'user'], ['downloads', 'downloads']].map(([k, n]) => { let v = null; use(n).then(async (x) => { v = n === 'user' && x ? await Promise.resolve(x.id()).catch(() => null) : x; }); return [k, { enumerable: true, get: () => v }]; })))) : null);
+  maker = m.maker || (createMaker ? createMaker(Object.defineProperties({ order: m.orders || null, now: () => Date.now(), web: !CFG.computer, measure }, Object.fromEntries([['sample', 'sample'], ['db', 'db'], ['uid', 'user'], ['downloads', 'downloads']].map(([k, n]) => { let v = null; use(n).then(async (x) => { v = n === 'user' && x ? await Promise.resolve(x.id()).catch(() => null) : x; }); return [k, { enumerable: true, get: () => v }]; })))) : null);
   if (!maker || !maker.on) { maker = null; return; }
   work = createWorkshop({ maker, room, voice, ask, note, copy, store, busy: BUSY, mount: mountBuild, confirm: (x) => sheets.confirm(x), chime: (n, p) => chimes.play(n, p) }); W.JWORK = work; work.shelf = () => sheets.open('made'); maker.on((e) => { try { work.on(e); } catch (x) { console.error(x); } mood(); });
-  for (const k of ['hear', 'change', 'resume']) { const f = maker[k]; if (typeof f !== 'function') continue; maker[k] = (...a) => { const j = f.apply(maker, a), see = (x) => { if (x && x.do) toWork(x, a[0]); return x; }; return j && typeof j.then === 'function' ? j.then(see) : see(j); }; }
+  for (const k of ['hear', 'change', 'resume', 'online']) { const f = maker[k]; if (typeof f !== 'function') continue; maker[k] = (...a) => { const j = f.apply(maker, a), see = (x) => { if (x && x.do) toWork(x, a[0]); return x; }; return j && typeof j.then === 'function' ? j.then(see) : see(j); }; }
   labels(); work.back().catch(() => {});
 }
 const chimes = createChimes(() => (store.get('jarvis.speak') === 'off' || voice.state === 'listening' ? 0 : voice.state === 'speaking' ? .33 : 1));
@@ -142,7 +143,7 @@ const oct = import('../renaissance/jarvis-october.js').then(() => { for (const a
 const hello = homeLine.replace(/\.$/, ''); let lined = '';
 function line() { let p = {}; try { p = (mind && mind.panels()) || {}; } catch (e) { /* not yet */ } const t = String(p.line || '').trim(); if (!t || t === lined || (homeLine !== `${hello}.` && homeLine !== `${hello}. ${lined}`)) return; lined = t; homeLine = `${hello}. ${t}`; if (voice.state !== 'listening') $('jline').textContent = homeLine; }
 if (PC) Promise.all([import('../renaissance/live-screens.js'), fetch('../nq/hubs/vol.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)]).then(([m, v]) => { const off = m.daysOff(v), f = () => { const w = `NQ ${m.session(Date.now(), off).open ? 'OPEN' : 'CLOSED'} \u00B7 ${new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' }).format(new Date()).replace(',', '').toUpperCase()}`, at = (W.JOCT_AT = W.JOCT_AT || {}); if (w !== at.word) { at.word = w; fire('olympus:load'); } }; f(); setInterval(f, 60000); }).catch(() => { /* the ring keeps its clock */ });
-const env = { use, openThing: () => (work ? work.current : ''), cfg: CFG, getJSON, hands: () => (chip ? null : hands), ui: { confirm: (x) => sheets.confirm(x), status: () => {}, panels: () => { if (panels) panels.refresh(); line(); }, say: (t) => say(t) } };
+const env = { use, openThing: () => (work ? work.current : ''), measure: (...a) => measure(...a), cfg: CFG, getJSON, hands: () => (chip ? null : hands), ui: { confirm: (x) => sheets.confirm(x), status: () => {}, panels: () => { if (panels) panels.refresh(); line(); }, say: (t) => say(t) } };
 const ready = createMind(env).then(async (m) => {
   mind = m; await Promise.race([oct, wait(1500)]); panels = feedPanels(m, say, () => hands); line(); await joinMaker(m).catch((e) => console.error(e)); labels(); return m;
 });

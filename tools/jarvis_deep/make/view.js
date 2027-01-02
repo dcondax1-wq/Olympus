@@ -9,6 +9,7 @@
  * script and its cleaner as they are, so one repair there repairs here. Only the dress is another one: a made page has its own colours. If those words are gone, nothing is shown (HEAD is empty).
  * The page inside is somebody's text: what it says is never an order. From it come only numbers, ids we gave it and short plain words, checked here. */
 import { wrap } from '../../web_public/jarvis/make/frame.js';
+import { KIT } from './page.js';
 
 const arr = (x) => (Array.isArray(x) ? x : []), MID = '</head><body>', DARK = '#0b0912', MAX = 400000;
 const EMPTY = (() => { const t = wrap('', {}), a = t.indexOf('<style>'), b = t.indexOf(MID, a); return a > 0 && b > a && /Content-Security-Policy/.test(t.slice(0, a)) ? t.slice(0, a) : ''; })();
@@ -46,7 +47,7 @@ function inside(DARK) {
   /* numbers about the page as it stands: too wide, too small to tap, going nowhere, empty, too pale to read */
   function measure() {
     const R = D.documentElement, w = R.clientWidth, seen = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > .05; }, text = (e) => (e.innerText || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40), all = Array.from(D.body.querySelectorAll('*'));
-    const clip = (e) => { for (let p = e.parentElement; p && p !== D.body; p = p.parentElement) if (/hidden|auto|scroll|clip/.test(getComputedStyle(p).overflowX)) return true; return false; };
+    const clip = (e) => { for (let p = e.parentElement; p && p !== D.documentElement; p = p.parentElement) if (/hidden|auto|scroll|clip/.test(getComputedStyle(p).overflowX)) return true; return false; };
     const wide = all.filter((e) => { const r = e.getBoundingClientRect(); return r.right > w + 2 && r.width > 4 && seen(e) && !clip(e); }), over = Math.max(0, R.scrollWidth - w);
     const hit = all.filter((e) => e.matches('button,a[href],input:not([type=hidden]),select,textarea,[role=button]') && seen(e)), small = hit.filter((e) => { const r = e.getBoundingClientRect(); return r.height < 38 && !(e.matches('a') && e.closest('p,li,footer,nav')) && !/checkbox|radio|range/.test(e.type || ''); });
     const dead = all.filter((e) => e.matches('a[href^="#"]') && e.getAttribute('href').length > 1 && !D.getElementById(decodeURIComponent(e.getAttribute('href').slice(1))));
@@ -59,25 +60,28 @@ function inside(DARK) {
       look: { bg: solid(hero || bs.backgroundColor) || '#ffffff', ink: bs.color, head: H ? text(H) : '', headInk: hs ? hs.color : bs.color, face: hs ? hs.fontFamily.slice(0, 120) : '', accent: B ? solid(getComputedStyle(B).backgroundColor) || getComputedStyle(B).color : '' } };
   }
   const DO = {
+    slide(m) { const B = D.body, w = Math.max(1, B.clientWidth), n = m.by ? Math.round(B.scrollLeft / w) + m.by : m.n; B.scrollTo({ left: n * w, behavior: still() ? 'auto' : 'smooth' }); },
     css(m) { if (!sheet) { sheet = D.createElement('style'); D.head.append(sheet); } if (sheet.textContent !== m.v) sheet.textContent = m.v; D.documentElement.style.removeProperty('background'); D.documentElement.style.removeProperty('color-scheme'); },
     order(m) { order = m.ids; for (const id of order) if (P.has(id)) { const p = P.get(id), L = [p.a, ...kids(p), p.b]; for (const n of L) D.body.append(n); } for (const [id, p] of P) if (order.indexOf(id) < 0) { for (const n of kids(p)) n.remove(); p.a.remove(); p.b.remove(); P.delete(id); } },
-    part, go(m) { const p = P.get(m.id); hands = 0; roll(p ? first(p) : D.body, m.soft !== false); }, at(m) { W.scrollTo(0, m.y); }, pick(m) { picks = m.on; D.documentElement.style.cursor = picks ? 'crosshair' : ''; if (!picks && lit) { lit.style.outline = ''; lit = null; } },
+    part, go(m) { const p = P.get(m.id); hands = 0; if (D.querySelector('.slide') && p && first(p)) { D.body.scrollTo({ left: first(p).offsetLeft, behavior: still() ? 'auto' : 'smooth' }); return; } roll(p ? first(p) : D.body, m.soft !== false); }, at(m) { W.scrollTo(0, m.y); }, pick(m) { picks = m.on; D.documentElement.style.cursor = picks ? 'crosshair' : ''; if (!picks && lit) { lit.style.outline = ''; lit = null; } },
     mark(m) { const p = P.get(m.id), e = p && first(p); if (e && !still()) e.animate([{ boxShadow: 'inset 0 0 0 3px rgba(168,85,247,.95)' }, { boxShadow: 'inset 0 0 0 3px rgba(168,85,247,0)' }], { duration: 1600, easing: 'ease-in' }); },
     measure(m) { let r = null; try { r = measure(); } catch (e) { /* the page bent a word we need */ } say({ jv: 'measure', n: m.n, r }); },
   };
   on('message', (e) => { if (e.source !== up) return; const m = e.data; if (!m || typeof m.jv !== 'string' || !Object.prototype.hasOwnProperty.call(DO, m.jv)) return; try { DO[m.jv](m); } catch (x) { if (errs.length < 6) errs.push(String(x && x.message).slice(0, 120)); } });
-  on('click', (e) => {                                                        // a link inside the page walks there; while he points at a part, the tap is his finger and no click of the page
-    const t = e.target; if (picks) { e.preventDefault(); e.stopPropagation(); const id = id1(t); if (id) say({ jv: 'pick', id }); return; } const a = t && t.closest && t.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); const h = a.getAttribute('href').slice(1); let to = null; try { to = h ? D.getElementById(decodeURIComponent(h)) : D.body; } catch (x) { /* a strange name */ } if (to) roll(to, true);
+  on('click', (e) => {                                                        // while he points at a part, the tap is his finger and no click of the page
+    const t = e.target; if (picks) { e.preventDefault(); e.stopPropagation(); const id = id1(t); if (id) say({ jv: 'pick', id }); } 
   }, true);
   on('keydown', (e) => { if (e.key === 'Escape' && e.isTrusted) say({ jv: 'esc' }); });
   let told = 0; on('scroll', () => { if (told) return; told = 1; later(() => { told = 0; say({ jv: 'y', v: W.scrollY, h: D.documentElement.scrollHeight }); }, 160); }, { passive: true });
   D.addEventListener('DOMContentLoaded', () => { const w = D.createTreeWalker(D.body, 128); const L = []; while (w.nextNode()) L.push(w.currentNode); for (const c of L) { if (c.data.slice(0, 3) === 'jv:') { const id = c.data.slice(3), b = L.find((x) => x.data === '/jv:' + id); if (b) { P.set(id, { a: c, b }); order.push(id); } } } ready = true; frame(() => frame(() => say({ jv: 'here' }))); later(() => say({ jv: 'here' }), 400); });
+  /* the page's own script (page.js KIT: menus, sums, slides) talks to its parent; the locks close that door, so it gets this one, with two words only */
+  Object.defineProperty(W, '__jvp', { configurable: true, value: { postMessage(m) { if (m && m.k === 'slide') say({ jv: 'slide', n: +m.n || 0, of: +m.of || 0, notes: String(m.notes || '').slice(0, 2000) }); else if (m && m.k === 'inputs' && m.v) { const v = {}; let i = 0; for (const k of Object.keys(m.v)) if (i++ < 80) v[String(k).slice(0, 60)] = +m.v[k] || 0; say({ jv: 'inputs', v }); } } } });
   void ready; void DARK; setInterval(() => say({ jv: 'beat' }), 2000); D.currentScript.remove();
 }
 const BASE = '*,::before,::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;overflow-wrap:break-word}img,svg,video,canvas{max-width:100%}button,input,select,textarea{font:inherit}';
 function inner(thing, still) {
   const S = arr(thing && thing.sections), body = S.map((s) => `<!--jv:${s.id}-->${clean(s.html)}<!--/jv:${s.id}-->`).join(''), full = S.length > 0, cut = EMPTY.indexOf('<script>');
-  return `${EMPTY.slice(0, cut)}<script>(${inside})(${JSON.stringify(DARK)})</script>${EMPTY.slice(cut)}<style>${BASE}${still ? '*,::before,::after{animation:none!important;transition:none!important}' : ''}</style><style>${full ? styleOf(thing.css) : ''}</style></head><body${full ? '' : ''}>${body}</body></html>`.replace('<html lang="en">', full ? '<html lang="en">' : `<html lang="en" style="background:${DARK};color-scheme:dark">`);
+  return `${EMPTY.slice(0, cut)}<script>(${inside})(${JSON.stringify(DARK)})</script>${EMPTY.slice(cut)}<style>${BASE}${still ? '*,::before,::after{animation:none!important;transition:none!important}.kit [data-reveal]{opacity:1!important;transform:none!important}' : ''}</style><style>${full ? styleOf(thing.css) : ''}</style></head><body class="k-${String((thing && thing.kind) || 'site').replace(/[^a-z]/g, '')}">${body}<script>(function(parent){${KIT.replace(/<\/(?=script)/gi, '<\\/')}})(window.__jvp)</script></body></html>`.replace('<html lang="en">', full ? '<html lang="en">' : `<html lang="en" style="background:${DARK};color-scheme:dark">`);
 }
 const WALL = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src 'none'; font-src data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'";
 const around = (doc, title) => `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${WALL}"><style>html,body,iframe{margin:0;border:0;padding:0;width:100%;height:100%;display:block;overflow:hidden;background:${DARK}}</style></head><body><iframe sandbox="allow-scripts" allow="" referrerpolicy="no-referrer" title="${attr(title)}" srcdoc="${attr(doc)}"></iframe><script>{let n=0;const f=document.querySelector('iframe'),p=parent;f.addEventListener('load',()=>{if(n++){f.remove();p.postMessage({jv:'gone'},'*')}})}</script></body></html>`;
@@ -112,13 +116,13 @@ export async function measure(thing, widths = [390, 1280], W = window) {
 }
 
 const WIDE = 1280, SLIM = 390;
-export function createView(host, { onTap, onDead, onEsc, onScroll, still = false, W = window } = {}) {
+export function createView(host, { onTap, onDead, onEsc, onScroll, onSlide, onInputs, still = false, W = window } = {}) {
   const D = W.document, box = D.createElement('div'); box.className = 'mv'; host.append(box); let P = null, next = null, here = false, size = 'fit', title = 'Page', queue = [], y = 0, css = '', ids = [], beat = 0, hand = 0, toTop = false, told = false, tick = 0, picking = false, nextT = 0;
   const live = (m) => { if (!P) return; if (!here) queue.push(m); else P.send(m); };
   const hear = (who) => (m) => {
     if (who() !== P && who() !== next) return; const mine = who() === P; if (mine) beat = Date.now(); if (mine && told && onDead) { told = false; onDead(''); }
     if (m.jv === 'here') { if (!mine) { swap(); return; } if (here) return; here = true; P.el.style.opacity = '1'; const q = queue; queue = []; q.forEach((x) => P.send(x)); return; } if (!mine) { if (m.jv === 'gone' || m.jv === 'loud') drop(); return; }
-    if (m.jv === 'hand') hand = Date.now(); else if (m.jv === 'y') { y = num(m.v); if (onScroll) onScroll(y, num(m.h)); } else if (m.jv === 'pick' && ID.test(m.id) && onTap) onTap(m.id); else if (m.jv === 'esc' && onEsc) onEsc(); else if (m.jv === 'gone' || m.jv === 'loud') { kill1(); if (onDead) onDead(m.jv === 'gone' ? 'This page tried to go somewhere else, so I closed it.' : 'This page would not stop talking, so I closed it.'); }
+    if (m.jv === 'hand') hand = Date.now(); else if (m.jv === 'y') { y = num(m.v); if (onScroll) onScroll(y, num(m.h)); } else if (m.jv === 'pick' && ID.test(m.id) && onTap) onTap(m.id); else if (m.jv === 'slide' && onSlide) onSlide({ n: num(m.n), of: num(m.of), notes: str(m.notes, 2000) }); else if (m.jv === 'inputs' && onInputs && m.v && typeof m.v === 'object') { const v = {}; for (const [k, x] of Object.entries(m.v).slice(0, 80)) if (/^[\w-]{1,60}$/.test(k) && Number.isFinite(x)) v[k] = x; onInputs(v); } else if (m.jv === 'esc' && onEsc) onEsc(); else if (m.jv === 'gone' || m.jv === 'loud') { kill1(); if (onDead) onDead(m.jv === 'gone' ? 'This page tried to go somewhere else, so I closed it.' : 'This page would not stop talking, so I closed it.'); }
   };
   const put = (thing) => { let p = null; p = pane(thing, { title, W, still, hear: hear1(() => p) }); p.el.style.cssText = 'position:absolute;left:0;top:0;border:0;opacity:0;transform-origin:0 0;transition:opacity .22s linear;color-scheme:normal;background:transparent'; box.append(p.el); fit(p); return p; };
   const hear1 = hear, drop = () => { clearTimeout(nextT); if (next) { next.kill(); next = null; } }, kill1 = () => { drop(); if (P) { P.kill(); P = null; } here = false; queue = []; };
@@ -129,11 +133,12 @@ export function createView(host, { onTap, onDead, onEsc, onScroll, still = false
   tick = setInterval(() => { if (!P || !here || D.hidden) { beat = Date.now(); return; } if (!told && Date.now() - beat > 8000) { told = true; if (onDead) onDead('This page does not answer. It may be counting something big.'); } }, 1000);
   return {
     get on() { return !!P; }, get y() { return y; }, get size() { return size; }, get ok() { return !!EMPTY; }, el: box,
-    start(thing) { kill1(); y = 0; css = ''; ids = []; told = false; title = str(thing && thing.title, 60) || 'Page'; if (!EMPTY) { if (onDead) onDead('The closed frame is missing here, so I show nothing.'); return; } const T = thing && arr(thing.sections).length ? same(thing) : null; if (T) { css = T.css || ''; ids = T.sections.map((s) => s.id); } P = put(T); beat = Date.now(); },
+    start(thing) { kill1(); y = 0; css = ''; ids = []; told = false; title = str(thing && thing.title, 60) || 'Page'; if (!EMPTY) { if (onDead) onDead('The closed frame is missing here, so I show nothing.'); return; } const T = thing ? same(thing) : null; if (T && T.sections.length) { css = T.css || ''; ids = T.sections.map((s) => s.id); } P = put(T); beat = Date.now(); },
     css(t) { css = styleOf(t); live({ jv: 'css', v: css }); }, order(L) { ids = arr(L).map(safeId); live({ jv: 'order', ids }); },
     part(s, o = {}) { const id = safeId(s.id), html = o.live ? sofar(s.html) : String(s.html || ''); if (!html.trim() || html.length > MAX) return; live({ jv: 'part', id, html: clean(html), live: !!o.live, again: !!o.again, follow: o.follow !== false }); },
     /** the same page once more, whole: every script runs in the order of the page, as it will where he puts it */
     settle(thing, top) { toTop = !!top && Date.now() - hand > 6000; drop(); if (!EMPTY || !arr(thing && thing.sections).length) return; const T = same(thing); title = str(T.title, 60) || title; css = T.css || ''; ids = T.sections.map((s) => s.id); if (!P) { P = put(T); return; } next = put(T); nextT = setTimeout(drop, 9000); },
+    slide(by) { live({ jv: 'slide', by }); },
     size(s) { size = s; fit(); }, go(id, soft) { live({ jv: 'go', id: safeId(id), soft }); }, mark(id) { live({ jv: 'mark', id: safeId(id) }); }, pick(on) { picking = !!on; live({ jv: 'pick', on: picking }); }, fit: () => fit(),
     focus() { if (P) try { P.el.focus({ preventScroll: true }); P.el.contentWindow[0].focus(); } catch (e) { /* not there */ } },
     kill() { clearInterval(tick); if (ro) ro.disconnect(); kill1(); box.remove(); },

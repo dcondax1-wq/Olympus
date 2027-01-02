@@ -53,3 +53,4 @@ html[data-wfull] .wk-x { position: absolute; z-index: 9; right: calc(12px + env(
 /* the card of a phone: what was assumed, the one open question */
 .wk-card { position: absolute; z-index: 3; left: 8px; right: 8px; bottom: calc(var(--wb, 80px) + 60px); box-sizing: border-box; max-height: 46%; overflow: auto; padding: 14px 16px 6px; border: 1px solid #7648be; border-radius: 16px; background: #0f0a1b; box-shadow: 0 -10px 40px rgba(0, 0, 0, .5); } .wk-card .wk-line { font-size: 17px; }
 .wk[data-phase="scene"] .wk-card { border: 0; background: none; box-shadow: none; text-align: center; text-wrap: balance; } html[data-oct="p"] .wk[data-phase="scene"] .wk-a { bottom: 96px; }
+.wk-no { flex: none; min-width: 64px; text-align: center; } .wk-r i.wk-sw { width: 30px; height: 30px; box-sizing: border-box; border: 7px solid #555; border-radius: 50%; }
