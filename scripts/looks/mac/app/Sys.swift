@@ -52,16 +52,19 @@ enum Sys {
         for n in 1...3 { run("/usr/bin/killall", [n < 3 ? "-TERM" : "-KILL", "Dock"]); for _ in 0..<12 { let p = out("/usr/bin/pgrep", ["-x", "Dock"]); if !p.isEmpty, p != old { note += "Dock \(old) -> \(p), try \(n), \(String(format: "%.1f", Date().timeIntervalSince(t0))) s; "; return }; usleep(100_000) } }
         note += "Dock \(old) stayed; "
     }
-    private static func state(_ k: [(String, String)]) -> [String] { k.map { "\(get($0.0, $0.1) ?? "-")" } }
-    private static let iconKeys = ["AppleIconAppearanceTheme", "AppleIconAppearanceTintColor", "AppleIconAppearanceCustomTintColor"].map { (g, $0) }, dockKeys = ["tilesize", "largesize", "magnification", "show-recents"].map { (dock, $0) }
+    private static func same(_ a: Any?, _ b: Any?) -> Bool { a == nil || b == nil ? a == nil && b == nil : (a! as AnyObject).isEqual(b! as AnyObject) }
+    /// writes settings and goes on only when they can be read back: macOS 26 takes them a moment later, and the Dock must not start with the old ones
+    private static func write(_ want: [(String, String, Any?)]) {
+        let t0 = Date(); for (d, k, v) in want { put(d, k, v) }; flush()
+        for n in 1...60 { if want.allSatisfy({ same(get($0.0, $0.1), $0.2) }) { if n > 1 { note += String(format: "settings after %.2f s; ", Date().timeIntervalSince(t0)) }; return }; usleep(50_000); if n % 20 == 0 { for (d, k, v) in want { put(d, k, v) }; flush() } }
+        note += "settings did not arrive; "
+    }
     static func apply(_ l: Look) {
-        let was = state(iconKeys), wasDock = state(dockKeys)
-        if get(g, "AppleInterfaceStyle") as? String != "Dark" || get(g, "AppleInterfaceStyleSwitchesAutomatically") as? Bool == true { sls("SLSSetAppearanceThemeSwitchesAutomatically", false); sls("SLSSetAppearanceThemeLegacy", true); put(g, "AppleInterfaceStyle", "Dark"); put(g, "AppleInterfaceStyleSwitchesAutomatically", nil) }
-        put(g, "AppleAccentColor", l.accentNumber); put(g, "AppleHighlightColor", l.highlight); put(g, "AppleAquaColorVariant", 1)
-        if major >= 26 { put(g, "AppleIconAppearanceTheme", l.iconStyle); put(g, "AppleIconAppearanceTintColor", l.iconTint == nil ? nil : "Other"); put(g, "AppleIconAppearanceCustomTintColor", l.iconTint) }
-        put(dock, "tilesize", 66); put(dock, "largesize", 104); put(dock, "magnification", true); put(dock, "show-recents", false); flush(); tell()
-        if major < 26 { Logos.wear(l) }
-        if major < 26 || wasDock != state(dockKeys) { freshDock(); if major >= 26 { Thread.sleep(forTimeInterval: 0.5); _ = icons() } } else if was != state(iconKeys), !icons() { freshDock() }
+        var want: [(String, String, Any?)] = [(g, "AppleAccentColor", l.accentNumber), (g, "AppleHighlightColor", l.highlight), (g, "AppleAquaColorVariant", 1), (dock, "tilesize", 66), (dock, "largesize", 104), (dock, "magnification", true), (dock, "show-recents", false)]
+        if major >= 26 { want.append((g, "AppleIconAppearanceTheme", l.iconStyle)); want.append((g, "AppleIconAppearanceTintColor", l.iconTint.map { _ in "Other" })); want.append((g, "AppleIconAppearanceCustomTintColor", l.iconTint)) }
+        if get(g, "AppleInterfaceStyle") as? String != "Dark" || get(g, "AppleInterfaceStyleSwitchesAutomatically") as? Bool == true { sls("SLSSetAppearanceThemeSwitchesAutomatically", false); sls("SLSSetAppearanceThemeLegacy", true); want.append((g, "AppleInterfaceStyle", "Dark")); want.append((g, "AppleInterfaceStyleSwitchesAutomatically", nil)) }
+        let new = want.filter { !same(get($0.0, $0.1), $0.2) }; write(new); tell(); if major < 26 { Logos.wear(l) }
+        if major < 26 || new.contains(where: { $0.0 == dock }) { freshDock(); if major >= 26 { Thread.sleep(forTimeInterval: 0.5); _ = icons() } } else if new.contains(where: { $0.1.hasPrefix("AppleIcon") }), !icons() { freshDock() }
     }
 
     /// the old desktop, completely
@@ -70,7 +73,7 @@ enum Sys {
         for a in s["icons"] as? [String] ?? [] { NSWorkspace.shared.setIcon(nil, forFile: a, options: []) }
         func old(_ k: String) -> Any? { p.first { $0["d"] as? String == g && $0["k"] as? String == k }?["v"] }
         let auto = old("AppleInterfaceStyleSwitchesAutomatically") as? Bool == true; sls("SLSSetAppearanceThemeLegacy", old("AppleInterfaceStyle") as? String == "Dark"); if auto { sls("SLSSetAppearanceThemeSwitchesAutomatically", true) }
-        func all() { for e in p { if let d = e["d"] as? String, let k = e["k"] as? String { put(d, k, e["v"]) } }; flush() }
+        let was = p.compactMap { e -> (String, String, Any?)? in guard let d = e["d"] as? String, let k = e["k"] as? String else { return nil }; return (d, k, e["v"]) }; func all() { write(was) }
         all(); tell(); freshDock(); if major >= 26 { Thread.sleep(forTimeInterval: 0.5); if icons() { all(); tell() } }; if ProcessInfo.processInfo.environment["OLY_SUM"] != nil { print("   " + note) }
         if let d = s["store"] as? Data { try? d.write(to: store, options: .atomic); run("/usr/bin/killall", ["-9", "WallpaperAgent"]); Thread.sleep(forTimeInterval: 1.5) }
         for c in NSScreen.screens { if let w = (s["walls"] as? [String: String])?["\(Desk.number(c))"], NSWorkspace.shared.desktopImageURL(for: c)?.path != w, FileManager.default.fileExists(atPath: w) { try? NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: w), for: c, options: [:]) } }
@@ -80,7 +83,7 @@ enum Sys {
         let fm = FileManager.default, lib = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library"), app = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications/\(appName).app")
         Start.remove(); UserDefaults.standard.removePersistentDomain(forName: appID); UserDefaults.standard.synchronize()
         for u in [Files.home, lib.appendingPathComponent("Preferences/\(appID).plist"), lib.appendingPathComponent("Caches/\(appID)"), lib.appendingPathComponent("HTTPStorages/\(appID)"), app] { try? fm.removeItem(at: u) }
-        let t = Process(); t.executableURL = URL(fileURLWithPath: "/bin/sh"); t.arguments = ["-c", "sleep 3; rm -f \"$1\"", "looks", lib.appendingPathComponent("Preferences/\(appID).plist").path]; try? t.run()      // macOS writes this one again, empty, when the program ends
+        let t = Process(); t.executableURL = URL(fileURLWithPath: "/bin/sh"); t.arguments = ["-c", "sleep 3; rm -f \"$1\"; sleep 12; rm -f \"$1\"", "looks", lib.appendingPathComponent("Preferences/\(appID).plist").path]; try? t.run()      // macOS writes this one again, empty, when the program ends
     }
 }
 
@@ -100,7 +103,7 @@ enum Logos {
                 let n = a.deletingPathExtension().lastPathComponent, b = Bundle(url: a), i = b?.bundleIdentifier ?? ""; if i.isEmpty || i.hasPrefix("com.apple.") || i == appID || n.lowercased().contains("ninja") { continue }
                 if !ours.contains(a.path) && fm.fileExists(atPath: a.appendingPathComponent("Icon\r").path) { continue }       // the owner gave it his own icon: that stays
                 guard let p = known[n].flatMap({ sheet(l, $0) }) ?? own(a, b).flatMap({ redraw($0, l) }) else { continue }
-                if NSWorkspace.shared.setIcon(NSImage(cgImage: p, size: NSSize(width: 512, height: 512)), forFile: a.path, options: []) { ours.insert(a.path); worn += 1 } else { no += 1 }
+                if NSWorkspace.shared.setIcon(NSImage(cgImage: p, size: NSSize(width: 512, height: 512)), forFile: a.path, options: []) { ours.insert(a.path); worn += 1; LSRegisterURL(a as CFURL, true); NSWorkspace.shared.noteFileSystemChanged(a.path) } else { no += 1 }
             }
         }
         Sys.note += "logos: \(worn) on, \(no) refused by the Mac, \(locked) belong to the system; "; s["icons"] = ours.sorted(); try? PropertyListSerialization.data(fromPropertyList: s, format: .xml, options: 0).write(to: Sys.before, options: .atomic)

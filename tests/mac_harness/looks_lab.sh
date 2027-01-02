@@ -29,7 +29,7 @@ mem() { PID="$(cat "$KEEP/lock")"; footprint -p "$PID" 2>/dev/null | grep -vE '^
 D0="$(pgrep -x Dock)"
 for l in horizon reactor summit neon blackout; do t "look $l"; a=$(perl -MTime::HiRes=time -e 'print time'); "$RUN" --do "look:$l"; n=0; until defaults read $ID applied 2>/dev/null | grep -q "^$l"; do sleep 0.1; n=$((n + 1)); [ $n -gt 150 ] && break; done; perl -MTime::HiRes=time -e "printf \"took %.1f s\n\", time-$a"; sleep 7; shot "c_$l"; state; done; keep
 echo "Dock restarted by the looks: $D0 -> $(pgrep -x Dock)"
-t "memory and processor, one screen, film running"; mem 22
+t "memory and processor, one screen, film running"; mem 22; heap -sortBySize "$PID" 2>/dev/null | grep -E "^ +[0-9]+ +[0-9]+ " | head -14
 t "two files on the desktop"; touch ~/Desktop/"Lab notes.txt" ~/Desktop/"Lab list.txt"; sleep 5; shot c_blackout_with_files; rm -f ~/Desktop/"Lab notes.txt" ~/Desktop/"Lab list.txt"
 t "two screens"; kill -USR1 "$(pgrep -f 'tool virtual')"; sleep 8; cat /tmp/virtual.txt; shot c_two; state; mem 3; "$RUN" --do look:summit; sleep 7; shot c_two_summit; state; "$RUN" --do look:blackout; sleep 5; keep
 t "menu"; "$RUN" --do menu & sleep 3; shot d_menu; sleep 6
@@ -42,7 +42,7 @@ t "no internet at start, screen gone and back"; kill "$(pgrep -f 'tool virtual')
 t "back"; bash -c "$(cat scripts/looks/mac/go.sh)" olympus back; echo "back said $?"; sleep 6; prefs > /tmp/after.txt; diff /tmp/before.txt /tmp/after.txt && echo "ALL SETTINGS AS BEFORE"; /tmp/tool now; cat /tmp/before_wall.txt; shot i_back; killall Dock; sleep 5; shot i_back_dock_restarted
 PL=~/Library/Preferences/$ID.plist; [ -f "$PL" ] && { stat -f '%Sm %z' "$PL"; plutil -p "$PL"; }
 ls -d "$KEEP" "$APP" ~/Library/LaunchAgents/$ID.plist ~/Library/Preferences/$ID.plist 2>&1; pgrep -fl "Olympus Looks"; launchctl print "gui/$(id -u)/$ID" 2>&1 | head -2
-t "installed again, then back with the click in the menu"; bash -c "$(cat scripts/looks/mac/go.sh)" | tail -n 4; sleep 4; "$RUN" --do back; sleep 9; prefs > /tmp/after.txt; diff /tmp/before.txt /tmp/after.txt && echo "ALL SETTINGS AS BEFORE"; /tmp/tool now; shot i_back_click; ls -d "$KEEP" "$APP" ~/Library/LaunchAgents/$ID.plist ~/Library/Preferences/$ID.plist 2>&1; pgrep -fl "Olympus Looks"
+t "installed again, then back with the click in the menu"; bash -c "$(cat scripts/looks/mac/go.sh)" | tail -n 4; sleep 4; "$RUN" --do back; sleep 9; prefs > /tmp/after.txt; diff /tmp/before.txt /tmp/after.txt && echo "ALL SETTINGS AS BEFORE"; /tmp/tool now; shot i_back_click; sleep 10; ls -d "$KEEP" "$APP" ~/Library/LaunchAgents/$ID.plist ~/Library/Preferences/$ID.plist 2>&1; pgrep -fl "Olympus Looks"
 t "with the mark a browser sets (to see that the check is on here)"; cp -R "/tmp/b/Olympus Looks.app" /tmp/"Marked Looks.app"; xattr -w com.apple.quarantine "0081;00000000;Safari;" /tmp/"Marked Looks.app"; (open /tmp/"Marked Looks.app" &) ; sleep 9; shot j_marked; pgrep -fl "Marked Looks"
 ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i looks; t "end"
 true
