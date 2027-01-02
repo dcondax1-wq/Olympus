@@ -1,8 +1,8 @@
 {
  "v": 1,
  "kind": "agency-bot",
- "made": "2027-01-01T03:16:07Z",
- "day": "2027-01-01",
+ "made": "2027-01-02T03:16:29Z",
+ "day": "2027-01-02",
  "version": "1.1",
  "area": {
   "id": "wide",
@@ -18,7 +18,7 @@
   "none": 69,
   "down": 16,
   "weak": 13,
-  "not_checked": 18,
+  "not_checked": 17,
   "proven": 0,
   "to_look_at": 98
  },
@@ -52,12 +52,12 @@
   },
   "eligible": 115474,
   "site": {
-   "none": 82182,
-   "down": 358,
-   "weak": 52,
-   "dated": 73,
-   "ok": 639,
-   "unknown": 32170
+   "none": 82177,
+   "down": 373,
+   "weak": 55,
+   "dated": 77,
+   "ok": 649,
+   "unknown": 32143
   },
   "trades": {
    "remodeling / trades": 20837,
@@ -75,12 +75,12 @@
   },
   "checked_tonight": {
    "tried": 60,
-   "up": 4,
-   "down": 49,
-   "unclear": 7,
+   "up": 11,
+   "down": 28,
+   "unclear": 21,
    "guessed": {
     "tried": 40,
-    "found": 2
+    "found": 5
    }
   }
  },
