@@ -1,0 +1,68 @@
+// Dentist: what the page says. Format: README.md
+export default {
+  id: 'dentist', say: 'dental office', thing: 'teeth', town: 'Sacramento',
+  names: ['Poppy Street Dental', 'Quiet Chair Dentistry', 'Juniper Dental Office'],
+  hero: { h: ['You can say stop at any time.', 'The dentist you do not postpone.', 'Six years since the last visit? Welcome.'],
+    sub: 'Checkups, fillings, crowns and care for nervous patients in {town}. We explain what we see on a screen next to you, tell you the cost before treatment, and nobody gives a lecture about flossing.' },
+  go: 'Book a visit', call: 'Call the office',
+  strip: ['Cost in writing first', 'Raise a hand, we stop', 'Same week for pain', 'Your x-rays, explained'],
+  about: { h: 'Nobody likes the sound. Most people fear the not knowing.',
+    p: ['If you have been away for a few years, you are in good company. People stay away because of one bad visit as a child, because of money, or because they are embarrassed. You do not have to explain it here. We start with a look and a talk, sitting up, with your shoes on and nothing in your mouth.',
+      'Then you see what we see. A small camera puts your own tooth on the screen, with the crack or the old filling that is letting go. Some things need care soon, others can be watched for a year. We sort them into those two piles with you, and you leave with a list you can read at home.'] },
+  svc: { h: 'Care for the teeth you have', p: 'Most of what a mouth needs, in one office and with the same faces.', list: [
+    { n: 'Checkup and cleaning', t: 'Gums, bite, old fillings, tongue and cheeks, then an hour for the tartar a brush cannot reach. Most adults come twice a year, some need it more often, and we say why if that is you.', from: '165', i: 'tooth' },
+    { n: 'Fillings', t: 'For a cavity that has gone through the enamel. We numb it, wait until it is really numb, and rebuild the tooth in its own color. One tooth takes about forty minutes, and your lip wakes up two to three hours later.', from: '190', i: 'brush' },
+    { n: 'Crowns', t: 'When a tooth is cracked or more filling than tooth, a cap holds it together. Two visits, with a temporary one in between. You chew on it carefully for a day, and then you mostly forget which one it was.', from: '1,150', i: 'shield' },
+    { n: 'Root canal', t: 'The name is worse than the thing: the inflamed nerve is what hurts, and the treatment takes it out while you are numb. One or two visits, usually a crown afterward, and for difficult roots a specialist we know.', from: '850', i: 'heart' },
+    { n: 'Missing teeth', t: 'A bridge, a partial or an implant, each with its own time and price. We show you all three on a model, including the choice of leaving the gap if nothing speaks against it.', from: '900', i: 'search' },
+    { n: 'Children', t: 'First visit around the first birthday or the first tooth. We count teeth, ride the chair up and down, and let them hold the mirror. If a child says no that day, we do the rest another time.', from: '95', i: 'star' }] },
+  steps: { h: 'Your first visit with us', list: [
+    ['Ten minutes of paperwork, at home', 'You get the forms by text. Write down your medicines and what scared you last time.'],
+    ['A talk before the chair', 'What hurts, what you want, what you do not want. You can bring somebody.'],
+    ['Pictures and a careful look', 'X-rays only where they are needed. You see them at the same time as we do.'],
+    ['A plan with prices', 'What is urgent, what can wait, what your insurance should pay. Take it home and sleep on it.']] },
+  why: { h: 'What makes a visit easier', list: [
+    ['Time to get numb', 'Most painful memories come from starting too early, so we wait and test first. If you still feel something sharp, you get more.'],
+    ['One step at a time, said out loud', 'You hear what is next and how many seconds it takes. Or we say nothing and you listen to your own music, whichever you prefer.'],
+    ['Small before big', 'A filling today can save a crown later, and sealing a groove can save the filling. We look for the smallest thing that will hold.'],
+    ['Costs without fog', 'We ask your insurance plan first and show you your share before we start. The rules are strange and change every year, and that is our homework.']] },
+  more: [
+    { id: 'hurts', type: 'first', label: 'Pain right now', what: 'What to do with a toothache or broken tooth', why: { any: 'Toothache gets bad at night and on weekends, when people search with one hand on their cheek.' },
+      h: 'It hurts right now?', p: 'If your face is swelling, you have a fever, or it is hard to swallow or breathe, go to an emergency room. Otherwise start here.', list: [
+        ['A tooth was knocked out', 'Hold it by the crown, not the root, and if it is a grown-up tooth, rinse it briefly and set it gently back in place, or keep it in milk. Come within the hour.'],
+        ['A piece broke off', 'Rinse with warm water and keep the piece. Cold on the cheek, no chewing on that side, and call us.'],
+        ['Throbbing ache', 'Floss gently, sometimes it is only a seed. A pain reliever you normally tolerate can help until the visit, but never lay a pill on the gum.'],
+        ['A crown fell off', 'Keep it clean and bring it along. Often it can be cemented again within a day or two.']] },
+    { id: 'hour', type: 'plan', label: 'The first hour', what: 'The first visit, minute by minute', why: { any: 'Nervous patients book when they know exactly what will happen, and in which order.' },
+      h: 'What happens, minute by minute', p: 'Nothing is drilled on a first visit unless you come in pain and ask for it.', rows: [
+        ['Arriving', [['0 min', 'You sit in a normal chair, water is on the table'], ['5 min', 'We read your form and ask about the worries']]],
+        ['In the chair', [['15 min', 'X-rays, four small ones in most cases'], ['20 min', 'A look at teeth, gums and bite, pictures on the screen'], ['30 min', 'Cleaning, with breaks whenever you lift a hand']]],
+        ['Afterward', [['50 min', 'Sitting up again, we go through what we saw'], ['60 min', 'A written plan, and a next date only if you want one']]]] },
+    { id: 'repair', type: 'compare', label: 'Ways to fix it', what: 'Filling, crown, bridge and implant compared', why: { any: 'Patients say yes more easily when they can compare the options in peace at home.' },
+      h: 'Filling, crown, bridge, implant', p: 'General numbers, every mouth is different. Ask us which ones make sense in yours.', cols: ['Used when', 'Visits', 'Often lasts'], rows: [
+        ['Filling', 'a small to medium cavity', '1', '7 to 10 years or longer'],
+        ['Crown', 'a cracked or weak tooth', '2', '10 to 15 years or longer'],
+        ['Bridge', 'one or two teeth are missing', '2 to 3', '10 years or longer'],
+        ['Implant', 'a tooth is missing and the bone is firm', '3 to 5 over months', 'Decades for many people']] },
+    { id: 'nervous', type: 'band', label: 'If you are nervous', what: 'One sentence for people who are afraid', why: { any: 'Fear keeps more people away than money does, and it deserves the largest letters on the page.' },
+      h: 'Tell us you are scared. It is the most useful thing you can say.', p: 'Then we go slower, explain more or less, and agree on a hand sign before anything else.' }],
+  calc: { h: 'What will it cost without surprises?', p: 'For the regular things. Choose the visit and what your plan usually pays.', base: 0, per: 'visit', note: 'Example prices. Plans have yearly limits and waiting times, we check yours before you come.', fields: [
+    { k: 'per', q: 'For how many people?', min: 1, max: 6, step: 1, start: 1, unit: 'people', rate: 165 },
+    { k: 'rate', q: 'What is it for?', opts: [['Checkup and cleaning', 165], ['First visit with x-rays', 285], ['One filling', 190], ['A child\'s checkup', 95]] },
+    { k: 'x', q: 'What does your insurance pay?', opts: [['I have none', 1], ['About half', 0.5], ['About eighty percent', 0.2]] },
+    { k: 'plus', q: 'Also ask about', opts: [['Night guard for grinding', 380], ['Whitening trays for home', 290], ['Fluoride varnish', 40]] }] },
+  gal: { h: 'The office, before you come', caps: ['A waiting room with daylight', 'The chair, upright first', 'Your tooth on the screen', 'Shelf with the good headphones', 'Small toothbrush, big job', 'Garden behind the window'] },
+  area: { h: 'Our office in {town}', p: 'If you come with a wheelchair, a walker or a stroller, tell us when you book and the wide room is yours. And if you are early, the waiting room is quiet and nobody can hear a drill from there.' },
+  faq: [
+    ['I have not been in years. Will you judge me?', 'No, it is one of the most common sentences we hear. We look at where things are today and what comes first, and nobody does blame.'],
+    ['Does a root canal hurt?', 'With good numbing most people feel pressure and not pain. The tooth can be sore for a few days when you bite. What really hurts is usually the week before the treatment.'],
+    ['How often do I need x-rays?', 'For most adults one set every one to two years, depending on your risk. The dose is small, and if your last office has recent pictures we ask for those.'],
+    ['Do you take my insurance?', 'Send us a photo of the card. We call your plan, ask what it covers, and tell you your share before the visit. If we are outside your network, you hear that too.'],
+    ['What if I cannot pay it all at once?', 'We can do things in stages and start with the urgent ones. Monthly payments are possible for larger plans. Ask at the desk, it is a normal question.'],
+    ['Is whitening safe?', 'For healthy teeth and gums it usually is, and some people get sensitive for a few days. It does not change crowns or fillings. We check first, since a dark tooth can have a different reason.'],
+    ['When should my child come for the first time?', 'Around the first birthday, or within half a year of the first tooth. It is mostly getting to know the room, and questions about thumbs, bottles and toothpaste.']],
+  form: { h: 'Ask for a time', p: 'In pain, please call. For everything else write here, and tell us if you are nervous so we plan a longer slot.', what: ['Checkup and cleaning', 'Something hurts or broke', 'First visit in a long time', 'For my child', 'Second opinion', 'Question about cost'], ask: 'Is there anything that makes visits hard for you?' },
+  hours: [['Mon to Thu', '8 AM to 5 PM'], ['Friday', '8 AM to 1 PM'], ['Sat and Sun', 'Closed, pain line by phone']],
+  offer: ['Just a talk', 'Fifteen minutes in a normal chair, no instruments, to ask anything. It costs nothing and you owe us nothing.'],
+  team: ['The dentist', 'The one who cleans gently', 'The one who calls your insurance'],
+};

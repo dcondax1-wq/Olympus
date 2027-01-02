@@ -58,6 +58,8 @@ export function createSite60(o = {}) {
 
   /** a draft made by somebody else here (jarvis/leads): kept without opening it; the same shop twice is one page, and what he filled in stays */
   function add(r) { const s = load(), old = s.list.find((x) => x.name.toLowerCase() === String(r.name).toLowerCase()), { what, ...x } = r, d = { id: id(), tone: 0, ...x, ...(old || {}), at: now(), facts: { ...(r.facts || {}), ...(what && lookOf(r.trade).id === 'shop' ? { what } : {}), ...((old || {}).facts || {}) } }; if (!d.svc) delete d.svc; if (!d.was) delete d.was; save({ ...s, list: [d, ...s.list.filter((y) => y.id !== d.id)] }); return d; }
+  /** the studio (../studio) made or renamed the page that is on the table: the same shop is the current one here, so "write the proposal" and "they said yes" know who is meant */
+  function mark(r) { const d = add({ name: r.name, trade: (tradeOf(r.trade) || lookOf('shop')).id, facts: r.facts || {} }); d.facts = { ...d.facts, ...(r.facts || {}) }; keep(d); return d; }
   async function show(sid, opt = {}) { const d = load().list.find((x) => x.id === sid); if (!d) return null; keep(d); await open(d, opt); return d; }
   /** their page as it was read for the list (jarvis/leads keeps the copy on this device), for "before and after" */
   async function was(d) { try { if (!d.was || !globalThis.caches) return null; const r = await (await caches.open('leads-1')).match(`https://leads.invalid/${d.was.host}`); return r ? await r.json() : null; } catch (e) { return null; } }
@@ -66,7 +68,7 @@ export function createSite60(o = {}) {
     const raw = flat(text), t = raw.replace(LEAD, '').replace(/[.!?]+$/, ''); if (!t || t.length > 400) return null; let m;
     if (/^(?:how|should|why|what does|what would|who|when)\b/i.test(t) || /\bhow (?:do|would|can|much)\b/i.test(t)) { ask = null; return null; }
     if (gone && now() - gone.at < 12e4) { const g = gone; gone = null; if (/^(?:yes|yep|yeah|sure|do it|delete it|ok(?:ay)?)\b/i.test(t)) { const s = load(); save({ ...s, cur: '', list: s.list.filter((x) => x.id !== g.id) }); return out(`The page for ${g.name} is gone from this device.`); } if (/^(?:no|nope|keep it|cancel|stop)\b/i.test(t)) return out('Kept.'); }
-    if (ask && now() - ask.at < 18e4) { const a = ask; ask = null; if (/^(?:never ?mind|stop|cancel|forget it|no)\b/i.test(t)) return out('Left it.'); if (!/\?$/.test(raw) && t.split(' ').length <= 9 && !FOR.test(t) && !/^(?:remind|add|what|open|show|play|set|call|text)\b/i.test(t)) { const r = read(t.replace(/^(?:it(?:'s| is) (?:called|named)|the name is|call(?:ed)?|named|for)\s+/i, '')); if (r.name) return build({ ...r, trade: a.trade !== 'shop' && r.trade === 'shop' ? a.trade : r.trade, facts: { ...a.facts, ...r.facts } }); } }
+    if (ask && now() - ask.at < 18e4) { const a = ask; ask = null; if (/^(?:never ?mind|stop|cancel|forget it|no)\b/i.test(t)) return out('Left it.'); if (!/\?$/.test(raw) && t.split(' ').length <= 9 && !FOR.test(t) && !/^(?:remind|add|what|open|show|play|set|call|text|make|build|create|write|design|draw|draft|plan|generate|give|send|turn|start|put|go|close|tell|find|search|look|i (?:want|need))\b/i.test(t)) { const r = read(t.replace(/^(?:it(?:'s| is) (?:called|named)|the name is|call(?:ed)?|named|for)\s+/i, '')); if (r.name) return build({ ...r, trade: a.trade !== 'shop' && r.trade === 'shop' ? a.trade : r.trade, facts: { ...a.facts, ...r.facts } }); } }
     let rest = (m = FOR.exec(t)) ? m[1] : (m = HIM.exec(t)) ? m[1] + (m[2] ? ` ${m[2]}` : '') : (m = NEW.exec(t) || NEEDS.exec(t)) && !/^(?:a|an|some) /i.test(m[1]) ? m[1] : ''; rest = rest.replace(OWNED, '');
     if (rest && !NOTHIM.test(rest)) { const r = read(rest); if (!r.name) { ask = { at: now(), trade: r.trade, facts: r.facts }; return out(`What is the ${lookOf(r.trade).say} called?`); } const no = o.may ? await o.may(r).catch(() => '') : ''; if (no) return out(`No page for ${r.name}. ${no}`); return build(r); }
     if (BARE.test(t) && /^(?:build|make|create|design|draft|whip|put|knock|mock|generate|throw|spin)/i.test(t) && /site|page/i.test(t)) { ask = { at: now(), trade: 'shop', facts: {} }; return out('For which shop? Say the name, and what they do.'); }
@@ -111,5 +113,5 @@ export function createSite60(o = {}) {
     if (/^(?:they|he|she) (?:wants?|asked) /i.test(t)) return `I talked to ${d.name}, ${t}`;
     if (OUT.test(t)) return t.replace(/^(?:they|he|she)/i, d.name).replace(/ are /, ' is ').replace(/ want to /, ' wants to '); return '';
   }
-  return { hear, named, add, show, was, list: () => load().list, current: cur, html, forget: () => { ask = null; gone = null; const s = load(); save({ ...s, at: 0 }); } };
+  return { hear, named, add, mark, show, was, list: () => load().list, current: cur, html, forget: () => { ask = null; gone = null; const s = load(); save({ ...s, at: 0 }); } };
 }

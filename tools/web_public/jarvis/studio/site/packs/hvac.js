@@ -1,0 +1,67 @@
+// Heating and air conditioning: what the page says. Format: README.md
+export default {
+  id: 'hvac', say: 'heating and cooling company', thing: 'air', town: 'Phoenix',
+  names: ['Cool Side Heating & Air', 'Saguaro Comfort Air', 'Return Air Co.'],
+  hero: { h: ['Seventy four degrees and nobody argues.', 'Sleep through the hottest night.', 'The AC died. Dinner does not have to.'],
+    sub: 'Repair, tune-ups and new cooling and heating systems in {town}. When it is hot inside you get a time today or an honest no, and some tips that help until the van arrives.' },
+  go: 'Get it cool again', call: 'Call now',
+  strip: ['Common parts on the van', 'Numbers shown, not guessed', 'Old and sick homes first', 'Repair price before repair'],
+  about: { h: 'Most broken air conditioners are not broken. They are choking.',
+    p: ['A clogged filter, a coil packed with dust, a thirty dollar capacitor that gave up in the heat. That is a large part of every summer. So the first half hour goes to measuring: air going in, air coming out, pressure, current. You see the readings on the gauge, and we tell you what they should be.',
+      'If the machine really is finished, you deserve more than a salesman at the kitchen table. You get two or three options in writing with the size worked out from your windows, walls and attic. Too big is as bad as too small. An oversized unit blows cold for six minutes, stops, and leaves the air sticky.'] },
+  svc: { h: 'Keeping your air where you want it', p: 'Cooling, heating and everything in the ducts between.', list: [
+    { n: 'AC repair', t: 'Warm air, ice on the pipe, a unit that hums and does not start. We carry capacitors, contactors and fan motors, which covers most calls. If it is the compressor, you get a clear talk about age and money.', from: '129', i: 'snow' },
+    { n: 'Heating repair', t: 'Furnace clicks and quits, burner goes out, heat pump blows cool. We clean the flame sensor, check the igniter and test the heat exchanger for cracks, because that one is about safety and not comfort.', from: '139', i: 'flame' },
+    { n: 'New system', t: 'Central air, heat pump or furnace, sized by calculation and not by what stood there before. One to two days of work, old unit hauled off, and we come back after two weeks to check the settings with you.', from: '6,000', i: 'home' },
+    { n: 'Ductless units', t: 'For the room over the garage, the addition, or an old house without ducts. One box outside, quiet ones on the wall inside, and every room has its own temperature. Installed in about a day.', from: '3,600', i: 'window' },
+    { n: 'Ducts and air quality', t: 'A fifth of your cold air can leak into the attic through loose joints. We pressure test the ducts, seal them, and add returns in rooms that never get cool. Filters that fit without starving the fan.', from: '380', i: 'search' },
+    { n: 'Spring and fall tune-up', t: 'Coils washed, drain flushed, electrical parts measured, amps written down. It catches the weak capacitor in April instead of on the first weekend of July. Takes about an hour.', from: '99', per: 'visit', i: 'calendar' }] },
+  steps: { h: 'From too hot to all good', list: [
+    ['Tell us what it does', 'Warm air, no air, noise, water on the floor. We ask you to check one or two things, it may already help.'],
+    ['We come and measure', 'About thirty to sixty minutes. You can watch, questions are free.'],
+    ['You get the price, then you decide', 'For the repair, and next to it what we think the unit has left in it.'],
+    ['We wait until it is cool', 'Nobody drives off after pressing start. We check the temperature at the vents once it has run for a while.']] },
+  why: { h: 'What makes the difference in summer', list: [
+    ['Airflow before gas', 'Refrigerant does not get used up, so if it is low, there is a leak. Topping it up every year is money in the air.'],
+    ['Measured, then sized', 'West windows, attic insulation and ceiling height can change the right size by a third. Square feet alone do not tell it.'],
+    ['Steady beats fast', 'Setting the thermostat to sixty does not cool any faster, it only runs longer. It can also freeze the coil.'],
+    ['Somebody vulnerable goes first', 'Babies, older people and anyone who is ill cannot wait in a hot house. Say so on the phone and we move the list around.']] },
+  more: [
+    { id: 'out', type: 'first', label: 'AC just died', what: 'What to check before you call', why: { any: 'Half of all calls could start with these four checks, and a page that says so is believed.', hot: '{town} has {hot} hot days in a normal year, and on those nobody wants to read a brochure.' },
+      h: 'No cold air right now?', p: 'Try these in order. If anyone feels dizzy or confused from the heat, get them somewhere cool and call 911.', list: [
+        ['Look at the filter', 'If you cannot see light through it, take it out and try again. Put in a new one as soon as you can.'],
+        ['Ice on the pipe?', 'Turn cooling off and the fan to on. It has to thaw for a few hours before anybody can measure anything.'],
+        ['Check breaker and thermostat', 'Reset the breaker once, not twice. New batteries in the thermostat fix more than you think.'],
+        ['Keep the cool you have', 'Close blinds on the sunny side, cook later, run a fan where people sit. Then call us.']] },
+    { id: 'choose', type: 'compare', label: 'Which system?', what: 'Cooling and heating systems side by side', why: { any: 'It is a purchase people make once in fifteen years, usually under pressure.' },
+      h: 'What should replace the old one?', p: 'For a house of average size, with the work included.', cols: ['Price range', 'Running cost', 'Fits if'], rows: [
+        ['AC plus gas furnace', '$8,000 to $13,000', 'Medium', 'you have gas and cold winters'],
+        ['Heat pump', '$8,500 to $15,000', 'Low', 'winters are mild, one machine for both'],
+        ['Ductless, three rooms', '$9,000 to $14,000', 'Low', 'there are no ducts, or you want zones'],
+        ['AC only', '$6,000 to $9,500', 'Medium', 'the furnace is still young']] },
+    { id: 'year', type: 'season', label: 'Through the year', what: 'What your system needs each season', why: { any: 'Tune-ups get booked when somebody reminds people before the rush.', hot: 'In {town} the cooling season is long, so the quiet months decide how it goes.' },
+      h: 'Four small jobs a year', p: 'Write them in your phone. Each one takes minutes, except the one we do.', list: [
+        ['Spring', 'Book the cooling tune-up before the first heat wave. Cut plants back two feet from the outdoor unit.'],
+        ['Summer', 'New filter every month while it runs all day. Pour a cup of vinegar in the drain line so it does not clog and drip.'],
+        ['Fall', 'Run the heat once on a warm day. A little dusty smell in the first hour is normal, a lasting one is not.'],
+        ['Winter', 'Test the carbon monoxide alarm. If it ever goes off for real, go outside first and call from there.']] }],
+  calc: { h: 'What would a new system cost?', p: 'A first number by size and type. The real size comes from a calculation in your house.', base: 1900, note: 'Example prices with installation and removal. Permits, electrical work and a hard to reach roof can add to it.', fields: [
+    { k: 'per', q: 'How big is the space to cool?', min: 600, max: 3600, step: 100, start: 1600, unit: 'square feet', rate: 3.6 },
+    { k: 'rate', q: 'What kind of system?', opts: [['Central AC', 3.6], ['Heat pump', 4.9], ['AC and gas furnace', 5.1], ['Ductless', 5.6]] },
+    { k: 'x', q: 'How are the ducts?', opts: [['Good, or none needed', 1], ['Leaky, need sealing', 1.1], ['Have to be replaced', 1.4]] },
+    { k: 'plus', q: 'Good to add now', opts: [['Smart thermostat, set up', 260], ['Cabinet for thicker filters', 620], ['Surge protection for the unit', 290]] }] },
+  gal: { h: 'Roofs, attics and closets', caps: ['New unit, level pad', 'Coil before and after', 'Ducts, sealed and wrapped', 'Quiet box on the wall', 'Gauge at the right number', 'Filter after three months'] },
+  area: { h: 'Cooling homes across {town}', p: 'On very hot days we keep two vans free for homes without any cooling. If you are on the edge of our map, call in the morning, that is when the routes are made.' },
+  faq: [
+    ['Why is my AC running but not cooling?', 'Usually the filter or the outdoor coil is blocked, or the capacitor for the fan is dead. Check the filter, then see if the fan outside is turning. If it hums and stands still, switch it off and call.'],
+    ['Repair it or replace it?', 'Multiply the age by the price of the repair. Above about 5,000, a new one is often the better use of the money. Ten years old with a 300 dollar repair: fix it.'],
+    ['How long does an air conditioner last?', 'Ten to fifteen years in hot places, fifteen to twenty where summers are short. Clean coils and filters are worth several years.'],
+    ['What temperature should I set?', 'Most people sleep well at 74 to 76 with a fan. Each degree higher saves roughly three percent on the cooling bill. When you leave, let it rise by five to seven degrees, but do not switch it off.'],
+    ['How often do I change the filter?', 'One inch filters every month in summer and every two to three months otherwise, sooner with dogs. Thick four inch ones last half a year. Write the date on the edge.'],
+    ['Do heat pumps work in cold weather?', 'Modern ones do, well below freezing. In very cold areas they are paired with a furnace or electric backup. In a mild winter they heat for a good deal less than plain electric heat.'],
+    ['Can you come tonight?', 'In a heat wave we work until about nine. Homes with babies, older or ill people come first. If we cannot make it, we tell you right away, so you can plan.']],
+  form: { h: 'Tell us what it is doing', p: 'No cooling at all? Please call. For tune-ups and new systems, write here and choose a day.', what: ['Not cooling', 'Not heating', 'Yearly tune-up', 'Price for a new system', 'One room is always hot', 'Strange noise or smell'], ask: 'How old is the unit, if you know?' },
+  hours: [['Mon to Fri', '7 AM to 7 PM'], ['Saturday', '8 AM to 4 PM'], ['Sunday', 'No cooling or heat: call']],
+  offer: ['Two visits, one price', 'Spring and fall tune-up together for 169 dollars, and you go to the front of the line in a heat wave.'],
+  team: ['The one on your roof in July', 'The one who does the calculation', 'The one who plans the vans'],
+};

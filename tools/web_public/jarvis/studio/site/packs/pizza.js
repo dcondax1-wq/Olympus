@@ -1,0 +1,68 @@
+// Pizzeria: what the page says. Format: README.md
+export default {
+  id: 'pizza', say: 'pizzeria', thing: 'pizza', town: 'New York',
+  names: ['Corner Slice & Pie', 'Two Day Dough', 'Basil Street Pizza'],
+  hero: { h: ['Nobody is cooking tonight.', 'Hear the crust before you taste it.', 'The last slice starts arguments.'],
+    sub: 'Whole pies, slices and hot sandwiches in {town}, from dough that rested two days and an oven that never cools down. Pick up in twenty minutes, or stay and eat it while it still burns your tongue.' },
+  go: 'Order a pie', call: 'Call in your order',
+  strip: ['Dough rests two days', 'Sauce from whole tomatoes', 'Half and half, no charge', 'Boxes that let steam out'],
+  about: { h: 'Dough, sauce, cheese, heat. Nothing to hide behind.',
+    p: ['Dough, sauce, cheese and heat, and a bad pizza usually fails at the first one. Ours is mixed in the morning and baked two days later, so it has time to get light and a little sour, and it does not lie in your stomach like a wet towel afterward.',
+      'The oven runs at about six hundred degrees and a pie is in there for five to seven minutes, turned twice by somebody who looks at the bottom and not at a clock. If yours comes out too pale for you, say well done the next time, we like it that way too.'] },
+  svc: { h: 'How you can have it', p: 'By the slice, by the pie, or by the meter for a party.', list: [
+    { n: 'Whole pies', t: 'Twelve, sixteen or eighteen inches, round, stretched by hand and cut the way you like it. Two halves with different toppings cost nothing extra, because every family has one person who hates mushrooms.', from: '16', i: 'pizza' },
+    { n: 'Slices', t: 'Big ones from the counter, reheated on the stone until the edge cracks. Plain, pepperoni and one that changes each day, until about three in the afternoon and again late at night.', from: '3.75', i: 'flame' },
+    { n: 'Square and thick', t: 'Baked in an oiled steel pan with cheese all the way to the edge, where it turns brown and crisp. Six pieces fill three people, and the corner pieces are worth being early for.', from: '24', i: 'box' },
+    { n: 'Hot sandwiches and salads', t: 'Chicken cutlet, meatballs in sauce, eggplant, on bread that comes out of our own oven at eleven. The salads are real ones, with a dressing you could drink, for the person who said no carbs.', from: '11', i: 'fork' },
+    { n: 'Delivery', t: 'Our own people on bikes, within about a mile and a half, in bags that keep the heat and boxes with holes that keep the crust. Farther away it would arrive soft, so there we say no.', from: '3.50', i: 'truck' },
+    { n: 'Parties and teams', t: 'Ten pies for the soccer team at one, or dough and toppings for a birthday where the children build their own. Tell us the day before, and we time the boxes so the last is as hot as the first.', from: '120', i: 'people' }] },
+  steps: { h: 'Order, smell, eat', list: [
+    ['Choose the size first', 'Three slices of a sixteen inch pie fill a hungry grown person. The list below helps.'],
+    ['Say how you like it', 'Light cheese, extra sauce, well done, cut in squares. We write all of it on the ticket.'],
+    ['Twenty minutes', 'Thirty five on a Friday at seven. You get a text when it goes into the box.'],
+    ['Open the lid in the car', 'Just a crack, so the steam gets out. And somebody will eat one on the way, that is normal.']] },
+  why: { h: 'How to tell a good pizza', list: [
+    ['Look underneath', 'The bottom should have brown spots like a leopard and stay straight when you lift it. White and floppy means a cold oven or young dough.'],
+    ['Time in the dough', 'After forty eight hours in the cold the dough has made its own flavor. A two hour dough needs sugar and a lot of cheese to hide.'],
+    ['Less on top', 'Two or three good toppings, spread to the edge, keep the crust crisp. Five make a wet pizza.'],
+    ['Grated here', 'Cheese that comes already shredded is dusted so it does not clump, and it melts like plastic. We grate blocks of whole milk mozzarella every morning.']] },
+  more: [
+    { id: 'pies', type: 'board', label: 'Menu', what: 'Pies, slices and sides with prices', why: { any: 'Hungry people decide in a minute, and they want the list and nothing in front of it.' },
+      h: 'The board over the counter', p: 'Prices for a sixteen inch pie, eight slices. Every pie can be made without cheese.', groups: [
+        ['Red pies', [['Plain', 'mozzarella, sauce, oregano', '21'], ['Pepperoni', 'the small ones that curl', '25'], ['Margherita', 'fresh mozzarella, basil', '24'], ['Sausage and onion', 'fennel sausage, sweet onion', '26'], ['Vodka', 'pink sauce, a bit of heat', '25']]],
+        ['White and green', [['White', 'ricotta, garlic, lemon', '25'], ['Mushroom', 'three kinds, thyme', '26'], ['Greens', 'broccoli rabe, chili, no cheese', '23']]],
+        ['Next to it', [['Garlic knots', 'six, dripping', '6'], ['Caesar salad', 'anchovy, real croutons', '12'], ['Meatballs', 'three, with bread', '11'], ['Cannoli', 'filled when you order', '4.50']]]] },
+    { id: 'howmany', type: 'compare', label: 'How many pies?', what: 'How many pizzas for how many people', why: { any: 'It is the question at every party, and the answer decides if somebody goes home hungry.' },
+      h: 'How many do we need?', p: 'For grown people who have not eaten. With wings or salad, take one less.', cols: ['Sixteen inch pies', 'Or squares', 'Our tip'], rows: [
+        ['2 to 3 people', '1', '1 pan', 'Half and half'],
+        ['5 to 6 people', '2', '2 pans', 'One plain, one not'],
+        ['10 people', '4', '3 pans', 'Two plain, always'],
+        ['20 people', '8', '6 pans', 'Call the day before'],
+        ['10 kids', '2 to 3', '2 pans', 'Plain, cut small']] },
+    { id: 'reheat', type: 'care', label: 'The next day', what: 'How to reheat a cold slice right', why: { any: 'Everybody has a cold slice in the fridge and ruins it in the microwave.' },
+      h: 'How to save a cold slice', p: 'Cold is also a way to eat it. But if you want it hot, do this.', list: [
+        ['In a pan', 'Medium heat, two minutes, then a few drops of water beside the slice and a lid on for one more.'],
+        ['In the oven', 'On the bare rack at 400 degrees for six minutes, with foil one level below for the drips.'],
+        ['Squares', 'In the pan on the cheese side for the last minute, if you dare, because it turns into a crust.'],
+        ['In the microwave', 'Only if you must, with a glass of water next to it, and eat it fast.'],
+        ['For the freezer', 'Slice by slice in foil, and then straight from frozen into the oven for ten minutes.']] }],
+  calc: { h: 'What does pizza for everybody cost?', p: 'Count heads, then think about who skipped lunch.', base: 6, per: 'visit', note: 'Example prices, tax and tip not counted. The six dollars are for delivery within our streets.', fields: [
+    { k: 'per', q: 'How many mouths?', min: 2, max: 60, step: 1, start: 8, unit: 'people', rate: 8 },
+    { k: 'rate', q: 'How hungry are they?', opts: [['Normal', 8], ['They played a game first', 11], ['Mostly small kids', 5.5]] },
+    { k: 'x', q: 'What goes on top?', opts: [['Plain and pepperoni', 1], ['A bit of everything', 1.15]] },
+    { k: 'plus', q: 'With it', opts: [['Two big salads', 24], ['Garlic knots, two dozen', 22], ['Soda and water', 16], ['A box of cannoli', 26]] }] },
+  gal: { h: 'From the peel', caps: ['Leopard spots underneath', 'Dough, day two', 'The corner piece', 'Half his, half hers', 'Friday at seven', 'Basil goes on last'] },
+  area: { h: 'How far the bikes go in {town}', p: 'About a mile and a half in each direction, or ten minutes of pedaling. If you are farther away, pick it up and drive fast, or eat it on the hood.' },
+  faq: [
+    ['How long until I can eat?', 'Twenty minutes for pickup, thirty to forty five for delivery. On Friday and Saturday between six and eight add a quarter of an hour, or order in the afternoon for a set time.'],
+    ['Do you have gluten free crust?', 'A ten inch one that we buy from somebody who does it well, baked on its own tray. There is flour in the air here all day, so with celiac disease we cannot promise that it is safe.'],
+    ['Can I get vegan pizza?', 'The green pie is vegan as it is, and every red pie works without cheese. We also have a cashew ricotta that surprises people.'],
+    ['How big is a slice?', 'An eighth of an eighteen inch pie, which is about as long as your hand and forearm up to the watch. Two make lunch.'],
+    ['Can I buy only the dough?', 'Yes, balls of ten ounces for four dollars, enough for a twelve inch pizza. Take it out of the fridge two hours before, and do not use a rolling pin.'],
+    ['Can we sit down?', 'There are seven small tables and a counter by the window. No reservations, they turn quickly, and for a team of fifteen please come before five.'],
+    ['Do you do birthday parties for kids?', 'On weekday afternoons up to twelve children can stretch and top their own. They get paper hats, you get coffee, and we get flour everywhere.']],
+  form: { h: 'For more than a pie', p: 'Parties, teams, offices. For tonight\'s dinner please call, it is faster.', what: ['Pies for a party', 'Lunch for the office', 'Kids make their own', 'Every Friday, same order', 'A question'], ask: 'How many people, which day, what time?' },
+  hours: [['Mon to Thu', '11 AM to 10 PM'], ['Fri and Sat', '11 AM to 1 AM'], ['Sunday', '12 PM to 10 PM']],
+  offer: ['Monday is for plain pies', 'Any plain sixteen inch pie costs 15 dollars on Mondays, if you pick it up yourself.'],
+  team: ['The one at the oven', 'The one who stretches', 'The one on the bike'],
+};

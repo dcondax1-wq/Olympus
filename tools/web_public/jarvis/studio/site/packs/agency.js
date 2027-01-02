@@ -1,0 +1,71 @@
+// Agency or consultant: what the page says. Format: README.md
+export default {
+  id: 'agency', say: 'marketing and consulting office', thing: 'plan', town: 'Chicago',
+  names: ['Plain Sight Studio', 'Tuesday Morning Partners', 'North Window Consulting'],
+  hero: { h: ['More of the right calls.', 'Say one thing. Say it well.', 'You run the business. We fill the calendar.'],
+    sub: 'Marketing, websites and clear advice for small companies in {town} that are good at their work and tired of explaining it. You get a plan on two pages, one person to talk to and a number every month.' },
+  go: 'Book a first talk', call: 'Call or write',
+  strip: ['One contact, by name', 'Your accounts stay yours', 'Reports on one page', 'Leave any month'],
+  about: { h: 'Most marketing fails before anybody designs anything.',
+    p: ['It fails at a question nobody asked, which is who should call you, and why they should pick you from a list of ten. So we begin there, with a notebook, three of your customers on the phone and a look at what people really type when they need what you do.',
+      'What comes out is usually shorter than you feared, because it is two or three things to do properly and a list of things to stop doing. You may find that the newsletter nobody reads can go, and that the page with your prices brings in half of the calls.'] },
+  svc: { h: 'What we can take off you', p: 'Each of these works alone, and none of them starts without a reason.', list: [
+    { n: 'The two page plan', t: 'Who you want, what you say, where you say it, and what it may cost. Three weeks of work with your numbers and your customers, and you can carry it out with us, with others or on your own.', from: '1,900', i: 'map' },
+    { n: 'Websites', t: 'One clear page or twenty, written first and designed second. It loads quickly on an old phone, says what you do in five seconds, and you can change your opening hours without calling anybody.', from: '2,400', i: 'screen' },
+    { n: 'Being found', t: 'Your entry on the map, the words on your pages, and answers to the questions people ask before they buy. It takes three to six months to show, and you should know that before you start.', from: '650', per: 'month', i: 'search' },
+    { n: 'Ads that can be checked', t: 'Small budgets first, two versions of everything, and a look each week at what a call really costs you. If an ad does not pay, we stop it on Tuesday and do not wait for the quarterly report.', from: '750', per: 'month', i: 'coin' },
+    { n: 'Words and pictures', t: 'Texts, photos of your real people, short films from a normal workday, a mail your customers open. We come by for half a day, and that gives you enough for about three months.', from: '900', i: 'camera' },
+    { n: 'An hour of honest advice', t: 'You have an offer from another agency, a logo that divides the office, or a feeling that something is off. We look at it before the call and tell you what we would do, in sixty minutes.', from: '160', per: 'hour', i: 'chat' }] },
+  steps: { h: 'How we work together', list: [
+    ['A talk, no slides', 'Thirty minutes about what you do, who pays you and what you already tried. If we are not the right ones, you get a name.'],
+    ['We look at the facts', 'Your page, your numbers, three customers. You only need to open the doors for us.'],
+    ['You get the plan and the price', 'Two pages, in order of what helps first. You may cross things out.'],
+    ['One page every month', 'What we did, what it brought, what comes next. And a call, if you like to hear it better.']] },
+  why: { h: 'How you recognize decent consultants', list: [
+    ['They ask about money early', 'Not yours, but what a new customer is worth to you. Without that number nobody can say if an ad is cheap or expensive.'],
+    ['They leave you the keys', 'Domain, ad account, photos and texts are in your name from the first day. If we part, you change one password and go on.'],
+    ['They say what they do not know', 'Nobody can promise you a place on a search page or a number of sales. We can promise the work, the date, and a straight look at the result.'],
+    ['They make fewer things', 'One good page beats five channels with nobody home. We add the second thing when the first one runs without us pushing.']] },
+  more: [
+    { id: 'selftest', type: 'checks', label: 'Test your page', what: 'A quick test of his own website', why: { any: 'An owner who tests his own page for three minutes sees the problem himself, and that is better than any pitch.' },
+      h: 'Test your own website in three minutes', p: 'Take your phone, switch off the Wi-Fi and go to your page. Tick what goes wrong.', list: [
+        ['You counted past three before it opened', 'Many people are gone by then, above all the ones in a hurry.'],
+        ['A stranger could not say what you do', 'Show the first screen to a neighbor for five seconds, and then ask.'],
+        ['You had to search for the phone number', 'It should be one tap away on each page.'],
+        ['There is no price, not even a range', 'People do not ask, they assume it is too much and leave.'],
+        ['The pictures show nobody from your company', 'The smiling people with headsets are on ten thousand other pages.'],
+        
+        ['You sent yourself a message and nothing came', 'Broken forms are more common than anybody admits.']], end: 'One or two: an afternoon of work. Four or more: that is where your calls are getting lost.' },
+    { id: 'whom', type: 'compare', label: 'Who should do it?', what: 'Agency, freelancer, employee or do it yourself', why: { any: 'Everybody weighs this question in private, so put it on the table.' },
+      h: 'Agency, freelancer, or your own person?', p: 'We are one of these, so read it with a grain of salt.', cols: ['Costs', 'Good at', 'Gets hard when'], rows: [
+        ['Do it yourself', 'Your evenings', 'Knowing the customers', 'you get busy'],
+        ['Freelancer', '$60 to $120 an hour', 'One thing, very well', 'you need four things at once'],
+        ['Small agency', '$1,000 to $5,000 a month', 'Several things that fit together', 'you need somebody in the room daily'],
+        ['Employee', '$4,500 a month and up', 'Being there, learning the firm', 'the work does not fill a week']] },
+    { id: 'problem', type: 'pick', label: 'What is stuck?', what: 'From the complaint to the first step', why: { any: 'Owners come with a pain and no name for it, so let them start there.' },
+      h: 'Where does it pinch?', p: 'This is what we would look at first. It may be enough to fix it yourself.', list: [
+        ['We get calls, but the wrong ones', 'Words on the page', 'Write who it is not for, and give a price range. You will get fewer calls and better ones.'],
+        ['People visit and do nothing', 'The first screen', 'One sentence, one picture, one button. Most pages have five of each.'],
+        ['We live from referrals, and they dry up', 'Being found', 'Ask the last ten happy customers what they would have typed. Build a page for that.'],
+        ['We spend money on ads and do not know why', 'Two weeks of measuring', 'Count calls and not clicks. Then switch off the lower half.'],
+        ['Everybody here wants something else', 'The two page plan', 'It is rarely about the color. Somebody has to decide whom you work for.']] }],
+  calc: { h: 'What should you plan for?', p: 'Choose how much you want done and for how long. Ad money for the platforms is separate.', base: 900, note: 'Example prices. The 900 dollars are the start: looking at your numbers, talking to customers, writing the plan.', fields: [
+    { k: 'per', q: 'How many months?', min: 1, max: 12, step: 1, start: 3, unit: 'months', rate: 950 },
+    { k: 'rate', q: 'How much should we do?', opts: [['One thing, properly', 950], ['Two that fit together', 1700], ['All of your marketing', 3400]] },
+    { k: 'x', q: 'How large are you?', opts: [['One place, one team', 1], ['Two to four locations', 1.3], ['Five or more', 1.7]] },
+    { k: 'plus', q: 'Once, at the start', opts: [['New website, up to eight pages', 3200], ['Half a day of photos', 900], ['Logo, cleaned up', 750]] }] },
+  gal: { h: 'Work in progress', caps: ['The notebook comes first', 'Page one of two', 'Before, with eleven buttons', 'After, with one', 'Photo day at the workshop', 'Crossed out, on purpose'] },
+  area: { h: 'From {town}, for the region', p: 'We like to see where you work, so the first visit is at your place. After that video is fine, unless something has to be argued out at a table.' },
+  faq: [
+    ['How much should a small business spend on marketing?', 'Many plan five to ten percent of sales, more when they are new. The better question is what one customer brings you in a year and how many you can handle.'],
+    ['How long until we see something?', 'Ads show within two to four weeks if they work. Search takes three to six months, and a better page helps from the day it goes live.'],
+    ['Do we have to sign for a year?', 'No, it runs from month to month with thirty days of notice. We suggest three months as a minimum, because before that nobody can judge it fairly.'],
+    ['Can you promise first place on the search page?', 'No, and nobody can. We can make your page clear, quick and useful, and get your map entry in order, and that is what moves it.'],
+    ['Who will really do the work?', 'The person you meet in the first talk, with one or two specialists you can name and call. Nothing is passed on to people you have never heard of.'],
+    ['We have a website. Do we need a new one?', 'Often not. New words on the first screen, real photos and a working form fix a lot, and we say so before anybody mentions a new design.'],
+    ['Have you worked in our field?', 'Maybe, and we will tell you. It matters less than you would think, since your customers know the field, and we ask them.']],
+  form: { h: 'Tell us what is stuck', p: 'Three sentences and the address of your website. One of us reads it and writes back with a first thought.', what: ['A plan', 'A website', 'More calls', 'Ads', 'Texts and photos', 'Only an hour of advice'], ask: 'What should be different in six months?' },
+  hours: [['Mon to Thu', '9 AM to 5 PM'], ['Friday', '9 AM to 1 PM'], ['Sat and Sun', 'Closed']],
+  offer: ['Three things, for free', 'Send us your website, and we send back three things we would change first, in writing. Use them as you like.'],
+  team: ['The one who asks the questions', 'The one who writes', 'The one who looks at the numbers'],
+};

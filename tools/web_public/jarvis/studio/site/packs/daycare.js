@@ -1,0 +1,70 @@
+// Daycare: what the page says. Format: README.md
+export default {
+  id: 'daycare', say: 'daycare', thing: 'child', town: 'Jacksonville',
+  names: ['Puddle Boots Daycare', 'The Little Gate', 'Nap & Acorn Early Learning'],
+  hero: { h: ['Go to work with a quiet heart.', 'Small chairs. Big days.', 'They cry for four minutes. Then paint.'],
+    sub: 'Daycare and preschool in {town} for children from six months to five years, in small groups with the same teachers every day. You get a photo before lunch, and a real answer at pickup when you ask how it went.' },
+  go: 'Visit us', call: 'Call the office',
+  strip: ['Same teachers every day', 'Outside twice a day', 'Only listed people pick up', 'A photo before lunch'],
+  about: { h: 'The hardest minute of the day is the one at the door.',
+    p: ['You hand over the person you love most, he holds on to your neck, and you walk to the car feeling like a criminal. We know that minute, and we know what comes after it, because usually before you have left the parking lot he is showing somebody his truck.',
+      'We get there slowly, with a first week in which you stay, then leave for ten minutes, then for an hour. And we call you if it does not get better, because a child who cries for an hour is telling us something, and it is not about being brave.'] },
+  svc: { h: 'Groups and what they do', p: 'Each group has its own room, its own rhythm and its own two or three grown-ups.', list: [
+    { n: 'Babies', t: 'From six months, on the schedule you bring from home, with your milk and your way of falling asleep. They sleep on their backs in their own crib, and every bottle, nap and diaper is written down for you.', from: '320', per: 'week', i: 'moon' },
+    { n: 'Toddlers', t: 'One to two and a half, the age of no and of mine. Lots of floor, water, sand and songs with hands, and two teachers who have said gentle hands four thousand times and still mean it.', from: '285', per: 'week', i: 'ball' },
+    { n: 'Preschool', t: 'Three to five, with letters that hide in games, numbers in the snack, scissors, paint and a garden bed. They learn to wait, to ask and to zip a jacket, which their kindergarten teacher will thank us for.', from: '250', per: 'week', i: 'pen' },
+    { n: 'A few days a week', t: 'Two or three fixed days, always the same ones, so your child meets the same friends. Good if a grandparent has the other days, and easier on the budget while you work part time.', from: '150', per: 'week', i: 'calendar' },
+    { n: 'After school', t: 'We pick up from two schools nearby, have a snack ready, and let them run first. Homework has a quiet corner for those who want it, and everybody is fed and in a fairly good mood by six.', from: '95', per: 'week', i: 'book' },
+    { n: 'Summer weeks', t: 'Ten themed weeks when school is out, with water days, a bug hunt, a bakery visit and naps for the small ones. Book single weeks, so your vacation costs you nothing here.', from: '240', per: 'week', i: 'sun' }] },
+  steps: { h: 'How to get a place', list: [
+    ['Come on a normal morning', 'Not on an open day with balloons. You see the noise, the tears and how we deal with both.'],
+    ['We look at the list', 'You hear honestly if there is a place, when one could open, and where you are in line.'],
+    ['The soft start', 'Three to five short days with you nearby. Bring the blanket that may never be washed.'],
+    ['The first full day', 'Photo at ten, call at noon if you like. Bring tissues, for you.']] },
+  why: { h: 'What a good daycare looks like', list: [
+    ['Few children per grown-up', 'Look at the number in the room and not at the one on paper. Ours hang on each door, and somebody steps in before it gets tight.'],
+    ['Teachers who stay', 'Small children need the same arms every day, so ask any daycare how long its people have been there. Ask us too.'],
+    ['Outside in nearly any weather', 'Mud washes off, and children who were outside eat and sleep better. Send boots, old pants and a second set of everything.'],
+    ['Bumps are written down', 'You hear about each scratch and each bite, what happened and what we did, on the same day. Who bit whom stays with us.']] },
+  more: [
+    { id: 'day', type: 'plan', label: 'One day', what: 'A day with us, hour by hour', why: { any: 'Parents want to picture their child at every hour, and a day plan lets them.', hot: '{town} gets {hot} hot days a year, and on those the outside time moves to the early morning.', rain: 'It rains on {rain} days in {town}, so there is a plan for the yard and a plan for the gym mats.' },
+      h: 'What your child does all day', p: 'The preschool group on an ordinary Wednesday. Babies live by their own clock.', rows: [
+        ['Morning', [['7 AM', 'Arrive, hug, free play, no rush'], ['8:30 AM', 'Breakfast together at the low table'], ['9:15 AM', 'Circle, one song, one story, one argument about the chair'], ['9:45 AM', 'Outside, in boots if needed']]],
+        ['Midday', [['11 AM', 'Paint, build, glue, in small groups'], ['11:45 AM', 'Lunch, they serve themselves'], ['12:30 PM', 'Nap or quiet time with books']]],
+        ['Afternoon', [['2:30 PM', 'Snack, often made by the children'], ['3 PM', 'Outside again, water or bikes'], ['4:30 PM', 'Calm games, and pickup until six']]]] },
+    { id: 'questions', type: 'checks', label: 'What to ask', what: 'Questions to ask at any daycare visit', why: { any: 'Parents on a tour forget everything, and the daycare that hands them the questions stays in mind.' },
+      h: 'Ask these at every daycare', p: 'Here too. Tick the ones where the answer felt good.', list: [
+        ['How many children for each teacher, right now?', 'Count them yourself, and ask how long the teachers have been here.'],
+        
+        ['What do you do when a child cries or hits?', 'Listen for words like hold, talk and name it, and not for corner.'],
+        ['May I come by without calling?', 'The answer should be yes for parents, at any hour.'],
+        ['Who is allowed to pick up, and how do you check?', 'A list, an ID, no exceptions for a friendly face.'],
+        ['What happens when a child is sick?', 'Ask for the rule on fever and who calls you.'],
+        ['When were you inspected, and can I read it?', 'The state keeps a report, and a good place shows it without being asked twice.']], end: 'Four good feelings or more? Ask about the waiting list on the spot.' },
+    { id: 'firstweek', type: 'care', label: 'The first week', what: 'How to make the first week easier', why: { any: 'The week before the start is when parents lie awake, so give them something to do.' },
+      h: 'How to make the start easier', p: 'For both of you. Mostly for you.', list: [
+        ['Two weeks before', 'Move nap and lunch toward our times, a quarter of an hour every other day.'],
+        ['The evening before', 'Pack together: two sets of clothes, the blanket, a photo of you to keep in his cubby.'],
+        ['At the door', 'One hug, one sentence, and go, because sneaking away makes the next morning harder.'],
+        ['At pickup', 'Bring a snack and no questions, because they are tired and tell you everything in the bathtub.'],
+        ['After a weekend', 'Expect tears on Monday again, which is normal and not a step back.']] }],
+  calc: { h: 'What does a month cost?', p: 'Choose days and age. Food and wipes are included, diapers you can add.', base: 0, per: 'month', note: 'Example prices for an average month. Ask us about state help with the cost, many families get some.', fields: [
+    { k: 'per', q: 'On how many days each week?', min: 2, max: 5, step: 1, start: 5, unit: 'days', rate: 217 },
+    { k: 'rate', q: 'How old is your child?', opts: [['Three to five', 217], ['One to two and a half', 247], ['Under one', 277]] },
+    { k: 'x', q: 'Brothers or sisters here?', opts: [['One child', 1], ['Two children', 1.9]] },
+    { k: 'plus', q: 'If you need it', opts: [['Early start at 6:30', 60], ['Diapers from us', 48], ['Music hour once a week', 35]] }] },
+  gal: { h: 'Small things, every day', caps: ['Twelve pairs of boots', 'Blue hands, proud face', 'Nap time, almost', 'The garden bed in May', 'Story, third time today', 'Coats on hooks with a sun'] },
+  area: { h: 'Where we are in {town}', p: 'A low house with a fenced yard, on a street where you can really stop the car at eight in the morning. Two primary schools are close, and our van does the afternoon pickup.' },
+  faq: [
+    ['Do you have a place right now?', 'It depends on age and month. Most places open in late summer when the big ones go to school, and babies often wait for some months. Put your name down early, it costs nothing.'],
+    ['What about food and allergies?', 'Breakfast, lunch and snack are cooked here, without nuts. Each allergy hangs in the kitchen and in the room with a photo, and you can read the menu on Friday for the next week.'],
+    ['When is my child too sick to come?', 'With a fever, vomiting or diarrhea, until it has been over for 24 hours. A runny nose is fine, otherwise we would be empty from November to March.'],
+    ['Does my child have to be potty trained?', 'No, not even for preschool. When you start at home we do the same here, and nobody is made to sit there.'],
+    ['How do I know how the day was?', 'A photo and a few lines come before lunch, and the teacher tells you one true thing at pickup. For babies you also see naps and bottles with the time.'],
+    ['What if I get stuck in traffic?', 'Call us, and somebody stays and reads to them. After ten minutes past six it costs fifteen dollars, and that goes to the teacher who stayed.'],
+    ['Are you open on holidays?', 'We close on the large ones and for one week in winter, and you get the list in August. Two days a year are for training, and we announce them months ahead.']],
+  form: { h: 'Come and see us', p: 'Your child\'s age and the month you need. We offer you two mornings for a visit.', what: ['Baby', 'Toddler', 'Preschool', 'After school', 'Summer weeks', 'Waiting list'], ask: 'What is your child like, in one sentence?' },
+  hours: [['Mon to Fri', '7 AM to 6 PM'], ['Sat and Sun', 'Closed']],
+  offer: ['A morning to try', 'Your child can spend one free morning in the group with you there, before you decide anything.'],
+  team: ['The one in the baby room', 'The one with the guitar', 'The one who cooks lunch'],
+};

@@ -1,0 +1,68 @@
+// Physical therapy, chiropractic and counseling: what the page says. Format: README.md
+export default {
+  id: 'clinic', say: 'therapy and care practice', thing: 'care', town: 'Boise',
+  names: ['Second Step Therapy', 'Quiet Hour Practice', 'Common Ground Care'],
+  hero: { h: ['Somebody listens first.', 'The stairs are a good place to start.', 'Nobody has to just live with it.'],
+    sub: 'Physical therapy, chiropractic care and counseling in {town}, in calm rooms and with enough time to tell it in your own order. We ask what you want to be able to do again, and the plan begins there.' },
+  go: 'Ask for a first visit', call: 'Call the practice',
+  strip: ['An hour for first visits', 'Explained in everyday words', 'You can always say stop', 'Honest about our limits'],
+  about: { h: 'People wait a long time before they call us.',
+    p: ['They wait until the knee decides where they go on vacation, until they sleep in the armchair, until they cry in the car for no reason they could name. Then they sit down here and begin with sorry, it is probably nothing. You do not have to apologize, and it does not have to be terrible for you to come.',
+      'We cannot promise you how it will go, and you should be careful with anybody who does. What you get is time, a clear explanation of what we see, a plan you agree with, and a straight word if a doctor or somebody else is the right person for you.'] },
+  svc: { h: 'What we can do with you', p: 'Body and mind under one roof, because they arrive together anyway.', list: [
+    { n: 'Physical therapy', t: 'After an operation, a fall, a sports injury, or for a back that has been complaining for months. We look at how you move, work with our hands where it helps, and build up strength with exercises that fit into your day.', from: '110', per: 'visit', i: 'dumbbell' },
+    { n: 'Chiropractic care', t: 'For stiff necks and backs that do not want to turn. We ask and test first, explain each movement before we do it, and there are gentle ways without any cracking if that sound is not for you.', from: '75', per: 'visit', i: 'hand' },
+    { n: 'Counseling for one', t: 'Fifty minutes that belong to you, in a chair or with a slow walk outside. Grief, worry, a job that eats you, an old story that came back. You set the speed, and silence is allowed.', from: '130', per: 'visit', i: 'chat' },
+    { n: 'Couples and families', t: 'When each talk ends in the same fight about the dishwasher. We slow the conversation down until both can hear what is meant, and nobody gets to be the one who is right.', from: '160', per: 'visit', i: 'people' },
+    { n: 'Visits by video', t: 'For counseling, for checking your exercises, or when snow, a small child or a long drive is in the way. You need a door that closes and a phone that stands by itself, and a parked car works too.', from: '90', per: 'visit', i: 'screen' },
+    { n: 'Small groups', t: 'Balance for people who are afraid of falling, movement after a long illness, an evening for those who look after somebody. Six to eight people, tea after, and the relief of not having to explain it.', from: '25', per: 'evening', i: 'cup' }] },
+  steps: { h: 'How care begins here', list: [
+    ['You call or write two lines', 'Say what bothers you, as much or as little as you like. We tell you who of us fits.'],
+    ['The long first visit', 'We ask, listen and look. You leave knowing what we think and what we do not know.'],
+    ['A plan on one page', 'How often, for how long, what you do at home, what it costs. You can change any line.'],
+    ['We check, out loud', 'After a few visits we compare with the first day. If it does not help, we say it and change something.']] },
+  why: { h: 'How good care feels', list: [
+    ['You are asked before you are touched', 'We say what comes next and wait for your yes, each time. You can keep your clothes on, bring somebody along, or stop in the middle.'],
+    ['You understand it afterward', 'If you cannot explain it to your sister at dinner, we did not explain it well. So we draw it, or use the plastic knee on the shelf.'],
+    ['You need us less with time', 'A good plan gives you things you can do alone. If visits go on forever without a reason, ask why, here as well.'],
+    ['It stays in the room', 'What you tell us is private, with the few exceptions the law makes when somebody is in danger. We explain those on the first day.']] },
+  more: [
+    { id: 'now', type: 'first', label: 'If it is urgent', what: 'When to call for help right away', why: { any: 'Some people who find a practice online need an emergency line and not an appointment, so this has to be easy to see.' },
+      h: 'If it cannot wait', p: 'We are not an emergency service and do not read messages at night. Please use these, without hesitation.', list: [
+        ['Call 911 if life is in danger', 'Chest pain, trouble breathing, a sudden droop in the face or a weak arm, a hard blow to the head. Do not drive yourself.'],
+        ['Call or text 988 in a crisis', 'If you think about ending your life or cannot bear the night. It is open day and night, and you can also call for somebody else.'],
+        ['See a doctor the same day', 'Back pain with numbness between the legs, or trouble with bladder or bowels, belongs in an emergency room. So does a hot, swollen calf.'],
+        ['Then write to us', 'When you are safe, we are glad to help with what comes after.']] },
+    { id: 'who', type: 'pick', label: 'Who should I see?', what: 'Which person here fits your problem', why: { any: 'Most people do not know if they need a therapist, a chiropractor or a doctor, and so they call nobody.' },
+      h: 'Who is the right one for you?', p: 'A first direction and not a diagnosis. If you choose wrong, we move you over, and you do not tell it all twice.', list: [
+        ['My shoulder hurts when I reach up', 'Physical therapy', 'We test how it moves and what it can lift. Strength usually matters more than stretching.'],
+        ['I woke up and cannot turn my head', 'Chiropractic or physical therapy', 'Often it eases within days by itself. After an accident, with fever or a strong headache, see a doctor first.'],
+        ['I am tired, and nothing is fun', 'Counseling, and a checkup', 'Ask your doctor for a blood test as well, because the body can cause that feeling too.'],
+        ['We only talk about the schedule', 'Couples counseling', 'Come before it is the last attempt. One of you may start alone.'],
+        ['I am afraid of falling', 'The balance group', 'And show your doctor the list of your pills, since some of them make people dizzy.']] },
+    { id: 'hour', type: 'plan', label: 'The first visit', what: 'What happens in your first hour here', why: { any: 'Not knowing what will happen is what keeps people from booking, far more than the price.' },
+      h: 'Your first hour, without surprises', p: 'For body visits wear something you can move in. For talking, wear whatever you like.', rows: [
+        ['Arriving', [['0:00', 'A short form, water, a chair in a quiet corner']]],
+        ['Talking', [['0:05', 'You tell it, and we ask only what we need'], ['0:20', 'What did you stop doing because of it?']]],
+        ['Looking', [['0:25', 'We test movement, or sort what weighs the most'], ['0:45', 'What we think, in plain words']]],
+        ['Deciding', [['0:50', 'The plan, the price, and two things for home'], ['0:60', 'You go and think it over']]]] }],
+  calc: { h: 'What would a course of visits cost?', p: 'Most plans are between four and ten visits. You can stop after any of them.', base: 40, note: 'Example prices. The 40 dollars are for the longer first visit. Ask your health plan what it pays before you start, we help with the words.', fields: [
+    { k: 'per', q: 'How many visits?', min: 1, max: 16, step: 1, start: 6, unit: 'visits', rate: 110 },
+    { k: 'rate', q: 'What kind?', opts: [['Physical therapy', 110], ['Chiropractic', 75], ['Counseling', 130], ['Couples or family', 160]] },
+    { k: 'x', q: 'Who pays?', opts: [['I pay all of it', 1], ['My plan pays about half', 0.5], ['Lower income price', 0.65]] },
+    { k: 'plus', q: 'If it helps', opts: [['Resistance bands and a ball', 28], ['A written report', 60], ['Four group evenings', 100]] }] },
+  gal: { h: 'Calm rooms, small steps', caps: ['Two chairs and a window', 'First stairs after surgery', 'The plastic knee', 'Bands in three colors', 'Balance, one hand on the rail', 'Tissues, always within reach'] },
+  area: { h: 'The practice in {town}', p: 'We chose rooms with daylight and a door that really closes. Tell us when you book if stairs are hard for you or if you would like to wait somewhere alone.' },
+  faq: [
+    ['Do I need a referral?', 'For counseling no, for physical therapy and chiropractic it depends on your state and your health plan. Call us with your card in hand, and we find it out together.'],
+    ['How many visits will I need?', 'We can say after the first one, and even then it is an estimate. Many people come four to ten times, and after the third or fourth you should be able to tell if it does something for you.'],
+    ['Does the treatment hurt?', 'Some exercises are uncomfortable, and sore muscles the next day are normal. Sharp pain is not, so tell us at once, and we stop.'],
+    ['What if the person does not fit me?', 'Say so, or ask the front desk, and nobody is offended. Especially in counseling, feeling at ease with the person matters a great deal.'],
+    ['What if I cannot make it that day?', 'Cancel until 24 hours before, and there is no fee. If something happens that morning, call anyway, we are human.'],
+    ['Do you see children and teenagers?', 'Yes, from about six for movement and from ten for counseling. A parent comes along at first, and then we agree together what stays private.'],
+    ['Do you prescribe medicine?', 'No, that is for a doctor. If we think it is worth asking about, we say so, and with your permission we write to your doctor what we saw.']],
+  form: { h: 'Write us two lines', p: 'You do not have to explain it all here. Please no emergencies in this form, for those call 911, or 988 in a mental health crisis.', what: ['Pain or movement', 'After an operation', 'Somebody to talk to', 'For two, or a family', 'For my child', 'I do not know yet'], ask: 'What would you like to be able to do again?' },
+  hours: [['Mon to Thu', '8 AM to 7 PM'], ['Friday', '8 AM to 3 PM'], ['Sat and Sun', 'Closed, 911 or 988 if urgent']],
+  offer: ['Ten minutes on the phone', 'Talk to one of us for ten minutes, free, and find out if this is the right place before you book anything.'],
+  team: ['The one for knees and backs', 'The one who listens', 'The one at the front desk'],
+};
