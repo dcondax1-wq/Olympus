@@ -71,7 +71,7 @@ enum Sys {
         func old(_ k: String) -> Any? { p.first { $0["d"] as? String == g && $0["k"] as? String == k }?["v"] }
         let auto = old("AppleInterfaceStyleSwitchesAutomatically") as? Bool == true; sls("SLSSetAppearanceThemeLegacy", old("AppleInterfaceStyle") as? String == "Dark"); if auto { sls("SLSSetAppearanceThemeSwitchesAutomatically", true) }
         func all() { for e in p { if let d = e["d"] as? String, let k = e["k"] as? String { put(d, k, e["v"]) } }; flush() }
-        all(); tell(); freshDock(); if major >= 26 { Thread.sleep(forTimeInterval: 0.5); if icons() { all(); tell() } }; print("   " + note)
+        all(); tell(); freshDock(); if major >= 26 { Thread.sleep(forTimeInterval: 0.5); if icons() { all(); tell() } }; if ProcessInfo.processInfo.environment["OLY_SUM"] != nil { print("   " + note) }
         if let d = s["store"] as? Data { try? d.write(to: store, options: .atomic); run("/usr/bin/killall", ["-9", "WallpaperAgent"]); Thread.sleep(forTimeInterval: 1.5) }
         for c in NSScreen.screens { if let w = (s["walls"] as? [String: String])?["\(Desk.number(c))"], NSWorkspace.shared.desktopImageURL(for: c)?.path != w, FileManager.default.fileExists(atPath: w) { try? NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: w), for: c, options: [:]) } }
     }
@@ -80,7 +80,7 @@ enum Sys {
         let fm = FileManager.default, lib = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library"), app = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications/\(appName).app")
         Start.remove(); UserDefaults.standard.removePersistentDomain(forName: appID); UserDefaults.standard.synchronize()
         for u in [Files.home, lib.appendingPathComponent("Preferences/\(appID).plist"), lib.appendingPathComponent("Caches/\(appID)"), lib.appendingPathComponent("HTTPStorages/\(appID)"), app] { try? fm.removeItem(at: u) }
-        for _ in 0..<10 { Thread.sleep(forTimeInterval: 0.3); try? fm.removeItem(at: lib.appendingPathComponent("Preferences/\(appID).plist")) }      // macOS writes this one again a moment later
+        let t = Process(); t.executableURL = URL(fileURLWithPath: "/bin/sh"); t.arguments = ["-c", "sleep 3; rm -f \"$1\"", "looks", lib.appendingPathComponent("Preferences/\(appID).plist").path]; try? t.run()      // macOS writes this one again, empty, when the program ends
     }
 }
 
@@ -93,16 +93,17 @@ enum Logos {
         "reactor": ((rgb(24, 35, 53), rgb(8, 12, 20)), (6, 34, 94), (221, 241, 255)), "summit": ((rgb(150, 180, 225, 0.45), rgb(70, 100, 150, 0.45)), (60, 92, 140), (255, 255, 255)), "neon": ((rgb(41, 41, 46), rgb(12, 12, 14)), (0, 0, 0), (255, 255, 255))]
 
     static func wear(_ l: Look) {
-        let fm = FileManager.default; var s = Sys.saved(), ours = Set(s["icons"] as? [String] ?? []); guard !s.isEmpty else { return }
+        let fm = FileManager.default; var s = Sys.saved(), ours = Set(s["icons"] as? [String] ?? []), worn = 0, no = 0, locked = 0; guard !s.isEmpty else { return }
         for f in [URL(fileURLWithPath: "/Applications"), fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications")] {
-            for a in (try? fm.contentsOfDirectory(at: f, includingPropertiesForKeys: nil)) ?? [] where a.pathExtension == "app" && fm.isWritableFile(atPath: a.path) {
+            for a in (try? fm.contentsOfDirectory(at: f, includingPropertiesForKeys: nil)) ?? [] where a.pathExtension == "app" {
+                guard fm.isWritableFile(atPath: a.path) else { locked += 1; continue }
                 let n = a.deletingPathExtension().lastPathComponent, b = Bundle(url: a), i = b?.bundleIdentifier ?? ""; if i.isEmpty || i.hasPrefix("com.apple.") || i == appID || n.lowercased().contains("ninja") { continue }
                 if !ours.contains(a.path) && fm.fileExists(atPath: a.appendingPathComponent("Icon\r").path) { continue }       // the owner gave it his own icon: that stays
                 guard let p = known[n].flatMap({ sheet(l, $0) }) ?? own(a, b).flatMap({ redraw($0, l) }) else { continue }
-                if NSWorkspace.shared.setIcon(NSImage(cgImage: p, size: NSSize(width: 512, height: 512)), forFile: a.path, options: []) { ours.insert(a.path) }
+                if NSWorkspace.shared.setIcon(NSImage(cgImage: p, size: NSSize(width: 512, height: 512)), forFile: a.path, options: []) { ours.insert(a.path); worn += 1 } else { no += 1 }
             }
         }
-        s["icons"] = ours.sorted(); try? PropertyListSerialization.data(fromPropertyList: s, format: .xml, options: 0).write(to: Sys.before, options: .atomic)
+        Sys.note += "logos: \(worn) on, \(no) refused by the Mac, \(locked) belong to the system; "; s["icons"] = ours.sorted(); try? PropertyListSerialization.data(fromPropertyList: s, format: .xml, options: 0).write(to: Sys.before, options: .atomic)
     }
     static func sheet(_ l: Look, _ k: String) -> CGImage? {
         guard let n = order.firstIndex(of: k), let u = Bundle.main.url(forResource: "mac-" + l.id, withExtension: "webp", subdirectory: "logos"), let s = CGImageSourceCreateWithURL(u as CFURL, nil), let i = CGImageSourceCreateImageAtIndex(s, 0, nil) else { return nil }

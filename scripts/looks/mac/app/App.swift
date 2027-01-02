@@ -105,7 +105,7 @@ enum Start {
     static let file = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/\(appID).plist")
     static var on: Bool { FileManager.default.fileExists(atPath: file.path) }
     static func write() {
-        let d: [String: Any] = ["Label": appID, "ProgramArguments": [Bundle.main.executablePath!], "RunAtLoad": true, "KeepAlive": ["SuccessfulExit": false], "ThrottleInterval": 10, "ProcessType": "Interactive", "LimitLoadToSessionType": "Aqua", "AssociatedBundleIdentifiers": [appID]]
+        let d: [String: Any] = ["Label": appID, "ProgramArguments": [Bundle.main.executablePath!], "RunAtLoad": true, "KeepAlive": ["SuccessfulExit": false], "ThrottleInterval": 10, "ProcessType": "Interactive", "AbandonProcessGroup": true, "LimitLoadToSessionType": "Aqua", "AssociatedBundleIdentifiers": [appID]]
         try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true); try? PropertyListSerialization.data(fromPropertyList: d, format: .xml, options: 0).write(to: file, options: .atomic)
     }
     static func remove() { try? FileManager.default.removeItem(at: file) }

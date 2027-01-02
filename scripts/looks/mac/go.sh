@@ -30,7 +30,7 @@ trap 'rm -rf "$TMP"' EXIT
 if [ "${1:-}" = "back" ]; then
   if [ ! -x "$RUN" ] && [ ! -d "$KEEP" ]; then say "Olympus Looks is not on this Mac. Nothing to put back."; exit 0; fi
   [ -x "$RUN" ] || fresh
-  "$RUN" --back; rm -f "$HOME/Library/Preferences/$ID.plist"; [ ! -e "$KEEP" ] && [ ! -e "$APP" ] || stop "not everything went back."
+  "$RUN" --back; [ ! -e "$KEEP" ] && [ ! -e "$APP" ] || stop "not everything went back."
   say "Your old desktop is back: wallpaper, logos, Dock and colors. Olympus Looks is gone from this Mac."; exit 0
 fi
 
