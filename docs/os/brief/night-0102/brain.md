@@ -17,10 +17,10 @@
 With a key a hard question gets a second look by another model (12 a day, 25 with two keys, then one call; spoken answers never wait for it). No dead end: what he cannot do ends in an honest line with a search and a Claude link.
 
 ## Wire (lead)
-1. New files for the offline list: `jarvis/extra/thread.js`, `jarvis/extra/second.js`, `jarvis/extra/words.js`, `jarvis/extra/harm.js`.
+1. New files for the offline list: `jarvis/extra/thread.js`, `jarvis/think-twice.js`, `jarvis/extra/words.js`.
 2. Build the phone pocket from the new `core/jobs.py` (`python tools/pocket_build.py`); until then the phone has the old job rules.
 3. FACE may show `reply.work` and the event `jarvis:step` (`detail.long`) while he works.
-4. **Please wire, it is about safety:** the live voice does not know the new rule. `jarvis/live/talk.js`: in `mods` add `['harm', '../extra/harm.js']`; in `danger()` after the last `M.plain.urgent(d.text)` add `|| M.harm.harmRule(t)`.
+4. **Please wire, it is about safety:** `jarvis/extra/harm.js` is new since join 2 and belongs on the offline list too, and the live voice does not know its rule. `jarvis/live/talk.js`: in `mods` add `['harm', '../extra/harm.js']`; in `danger()` after the last `M.plain.urgent(d.text)` add `|| M.harm.harmRule(t)`.
 5. **A line of the gate is switched off, `jarvis/which.js` line 80:** the code `if (UNDO.test(low(text).replace(LEAD, ''))) return back(g, () => say0(text));` stands behind a `//` comment on the same line. Put it on its own line. Without it "cancel that" after a joke can reach the engine as "undo the last thing" and take his dentist back. My side is closed in `jarvis-plus.js` (an undo he did not say himself goes through the gate); the line should still go back.
 
 ## For the other teams
