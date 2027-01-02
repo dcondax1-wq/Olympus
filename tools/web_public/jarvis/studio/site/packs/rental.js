@@ -6,7 +6,7 @@ export default {
     sub: 'Bounce houses, tents, tables, chairs and the good cotton candy machine in {town}, brought to your yard, put up, and gone again before you have found all the cups.' },
   go: 'Check my date', call: 'Call or text',
   strip: ['We set it up', 'Cleaned after every party', 'Wind over the limit? No charge', 'Delivery price up front'],
-  about: { h: 'Fourteen children need about forty square feet and a plan.',
+  about: { h: 'Fourteen children need a castle and a plan.',
     p: ['You could rent a room, a clown and a parking lot. Or you could open the gate, let us in at nine, and at noon there is a castle on the grass and shade over the table where the adults are.',
       'We measure before we bring. A slide that is two feet too long is no fun for the fence, and a tent without weights is a kite. So we ask a few boring questions first, and the rest of the day is not boring at all.'] },
   svc: { h: 'What is on the truck', p: 'Rent one thing or the whole party.', list: [

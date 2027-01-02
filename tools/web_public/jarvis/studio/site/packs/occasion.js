@@ -4,6 +4,7 @@ export default {
   names: ['The Long Saturday', 'Lanterns on Main', 'One Good Weekend'],
   hero: { h: ['Bring somebody you like.', 'One day. Everybody you know.', 'You will wish you had come.'],
     sub: '{Noun} in {town}, from the first coffee to the last song. Here is what happens when, how you get in, where you leave the car and what to do if it rains, all on one page.' },
+  labels: { svc: 'What is on', why: 'What to expect', steps: 'How to be there', area: 'Where it is', calc: 'Ticket prices', contact: 'Save a place' },
   go: 'Save my place', call: 'Ask us something',
   strip: ['Doors an hour early', 'Kids under ten come free', 'Rain plan is ready', 'Water for everybody'],
   about: { h: 'The good days are the ones somebody planned.',
