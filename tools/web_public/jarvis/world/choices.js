@@ -65,4 +65,6 @@ export function choose(t, f) {
   for (const r of C) if (r[10] && r[10].test(t) && (r[0].test(t) || r[1].test(t))) return make(r.slice(5, 10), r[2], r[3], r[4] ? r[3] : r[2]);
   return plain2(t);
 }
+/** a full choice, both sides named: it stands on its own, whatever was talked about before */
+export const both = (t) => !HIS.test(t) && AB.test(t) && ASKS.test(t) && C.some((r) => r[0].test(t) && r[1].test(t) && (!r[11] || r[11].test(t)));
 export const COUNT = C.length + ONE.length;
