@@ -1,5 +1,7 @@
 // Lab only (tests/mac_harness/looks_lab.sh): a pretend MacBook screen, a wallpaper, a window that covers everything, and what the screens show.
 #import <AppKit/AppKit.h>
+#import <objc/runtime.h>
+#import <dlfcn.h>
 @interface CGVirtualDisplayMode : NSObject
 - (instancetype)initWithWidth:(NSUInteger)w height:(NSUInteger)h refreshRate:(double)r;
 @end
@@ -14,6 +16,9 @@
 @property(readonly, nonatomic) unsigned int displayID;
 - (instancetype)initWithDescriptor:(CGVirtualDisplayDescriptor *)d; - (BOOL)applySettings:(CGVirtualDisplaySettings *)s;
 @end
+@interface NSObject (Sls) + (id)fetchCurrentIconAppearanceConfiguration; - (void)save; @end
+static void show_(id k) { for (NSString *s in @[@"iconAppearanceTheme", @"iconTintColorName", @"otherIconTintColor", @"appearanceTheme"]) { NSMethodSignature *m = [k methodSignatureForSelector:NSSelectorFromString(s)]; if (!m) { printf("%s=? ", s.UTF8String); continue; } const char *t = m.methodReturnType; void *r = 0; NSInvocation *i = [NSInvocation invocationWithMethodSignature:m]; i.selector = NSSelectorFromString(s); [i invokeWithTarget:k]; [i getReturnValue:&r]; if (*t == '@' || *t == '^') printf("%s(%s)=%s ", s.UTF8String, t, r ? [(__bridge id)r description].UTF8String : "nil"); else printf("%s(%s)=%ld ", s.UTF8String, t, (long)r); } printf("\n"); }
+static void pref_(NSString *k, id v) { CFPreferencesSetValue((__bridge CFStringRef)k, (__bridge CFPropertyListRef)v, kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost); CFPreferencesSynchronize(kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost); }
 static void wait_(double s) { [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:s]]; }
 int main(int c, char **v) { @autoreleasepool {
   setvbuf(stdout, 0, _IOLBF, 0); NSString *w = c > 1 ? @(v[1]) : @""; [NSApplication sharedApplication];
@@ -30,5 +35,10 @@ int main(int c, char **v) { @autoreleasepool {
   if ([w isEqual:@"now"]) { for (NSScreen *s in NSScreen.screens) printf("screen %.0fx%.0f at %.0f,%.0f scale %.0f free space %s wall %s\n", s.frame.size.width, s.frame.size.height, s.frame.origin.x, s.frame.origin.y, s.backingScaleFactor, NSStringFromRect(s.visibleFrame).UTF8String, [NSWorkspace.sharedWorkspace desktopImageURLForScreen:s].path.UTF8String); }
   if ([w isEqual:@"cover"]) { [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular]; NSMutableArray *all = [NSMutableArray new]; for (NSScreen *s in NSScreen.screens) { NSWindow *n = [[NSWindow alloc] initWithContentRect:s.visibleFrame styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskResizable backing:NSBackingStoreBuffered defer:NO]; n.title = @"A maximized window"; [n setFrame:s.visibleFrame display:YES]; [n orderFrontRegardless]; [all addObject:n]; } [NSApp activateIgnoringOtherApps:YES]; NSEvent *e; NSDate *end = [NSDate dateWithTimeIntervalSinceNow:atof(v[2])]; while ((e = [NSApp nextEventMatchingMask:NSEventMaskAny untilDate:end inMode:NSDefaultRunLoopMode dequeue:YES])) [NSApp sendEvent:e]; }
   if ([w isEqual:@"listen"]) { [NSDistributedNotificationCenter.defaultCenter addObserverForName:nil object:nil queue:nil usingBlock:^(NSNotification *n) { NSString *d = [NSString stringWithFormat:@"%@ | %@ | %@", n.name, n.object, n.userInfo]; printf("heard %s\n", [[d stringByReplacingOccurrencesOfString:@"\n" withString:@" "] substringToIndex:MIN(d.length, 260)].UTF8String); }]; wait_(atof(v[2])); }
+  if ([w isEqual:@"icon"]) { Class k = NSClassFromString(@"SLSIconAppearanceConfiguration"); NSString *a = @(v[2]); if (!k) { printf("no such class\n"); return 1; }
+    if ([a isEqual:@"dump"]) { for (int z = 0; z < 2; z++) { unsigned n = 0; Method *m = class_copyMethodList(z ? object_getClass(k) : k, &n); for (unsigned i = 0; i < n; i++) printf("%s%s %s\n", z ? "+" : "-", sel_getName(method_getName(m[i])), method_getTypeEncoding(m[i])); } show_([k fetchCurrentIconAppearanceConfiguration]); }
+    if ([a isEqual:@"map"]) for (NSString *t in @[@"RegularAutomatic", @"RegularLight", @"RegularDark", @"ClearAutomatic", @"ClearLight", @"ClearDark", @"TintedAutomatic", @"TintedLight", @"TintedDark"]) { pref_(@"AppleIconAppearanceTheme", t); printf("%s: ", t.UTF8String); show_([k fetchCurrentIconAppearanceConfiguration]); }
+    if ([a isEqual:@"save"]) { pref_(@"AppleIconAppearanceTheme", @(v[3])); pref_(@"AppleIconAppearanceTintColor", c > 4 ? @"Other" : nil); pref_(@"AppleIconAppearanceCustomTintColor", c > 4 ? @(v[4]) : nil); id x = [k fetchCurrentIconAppearanceConfiguration]; show_(x); [x save]; wait_(0.5); } }
+  if ([w isEqual:@"dark"]) { void (*f)(BOOL) = (void (*)(BOOL))dlsym(RTLD_DEFAULT, "SLSSetAppearanceThemeLegacy"); if (!f) f = (void (*)(BOOL))dlsym(dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW), "SLSSetAppearanceThemeLegacy"); printf("dark switch %s\n", f ? "found" : "missing"); if (f) f(atoi(v[2])); wait_(0.5); }
   if ([w isEqual:@"post"]) { for (int i = 2; i < c; i++) [NSDistributedNotificationCenter.defaultCenter postNotificationName:@(v[i]) object:nil userInfo:nil deliverImmediately:YES]; wait_(0.3); }
 } return 0; }

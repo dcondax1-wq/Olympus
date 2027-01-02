@@ -64,7 +64,7 @@ enum Sys {
     /// this program and its own files, nothing else
     static func clean() {
         let fm = FileManager.default, lib = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library"), app = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications/\(appName).app")
-        Start.remove(); UserDefaults.standard.removePersistentDomain(forName: appID); UserDefaults.standard.synchronize()
+        Start.remove(); UserDefaults.standard.removePersistentDomain(forName: appID); UserDefaults.standard.synchronize(); Thread.sleep(forTimeInterval: 0.6)
         for u in [Files.home, lib.appendingPathComponent("Preferences/\(appID).plist"), lib.appendingPathComponent("Caches/\(appID)"), lib.appendingPathComponent("HTTPStorages/\(appID)"), app] { try? fm.removeItem(at: u) }
     }
 }
