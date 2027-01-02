@@ -19,7 +19,6 @@ import { createMaker } from '../make/index.js';
 import { split as jobsOf, list as listOf, look as lookOf, write as writeOf, week as weekOf } from './jobs.js';
 import { createTodo } from './todo.js';
 import { createWrites, words } from './write.js';
-import { withSources } from './think.js';
 import { when, local, plus, nice, isTime, mins, span, h12 } from './when.js';
 import * as WK from './week.js';
 import { clock } from './character.js';
@@ -71,7 +70,7 @@ export async function createMind(env) {
   const hands = globalThis.JHANDS ? Promise.resolve() : import('../../jarvis/hands.js').catch(() => null);          // the one list of jobs (BRAIN); the jobs themselves come from ../hands/
   const claude = use('sample').then(async (s) => {
     if (!s) return; await Promise.all([LATE(data, 12000), LATE(hands, 3000)]); sample = s; state = 'claude';
-    core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, keep: (x) => (maker && maker.keep ? maker.keep({ kind: 'doc', title: x.title, text: withSources(x.text, x.sources), sources: x.sources }) : null), records, ready, age, can, extra, hands: () => (calm('') ? null : globalThis.JHANDS || null), confirm, now, nestMs: 70000, web: !cfg.computer, webLink: /^https:\/\/claude\.ai\/[\w\/-]+$/.test(String(cfg.webLink || '')) ? cfg.webLink : '' });
+    core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, keep: (x) => (maker && maker.keep ? maker.keep({ kind: 'doc', title: x.title, text: x.text, sources: x.sources }) : null), records, ready, age, can, extra, hands: () => (calm('') ? null : globalThis.JHANDS || null), confirm, now, nestMs: 70000, web: !cfg.computer, webLink: /^https:\/\/claude\.ai\/[\w\/-]+$/.test(String(cfg.webLink || '')) ? cfg.webLink : '' });
     core.limits(); panels();
   });
   const people = Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
@@ -230,7 +229,7 @@ export async function createMind(env) {
       if (r0.lane === 'mail' && bare) { const k = lookOf(Q, now()), a = k ? await doLook(Q, k, step) : null; if (a) return a; }
       draft = null; o.onNote = (t) => { step({ text: `Kept in mind: ${cut(t, 80)}`, kind: 'do' }); panels(); };
       if (r0.back || /\b(?:page|site|website|deck|slides?|flyer|document|doc|letter|headline|section)\b/i.test(Q)) { const t = bare ? await thingText(o, Q) : null; if (t) o.thing = `${t.about}\n${cut(t.text, 5000)}`; }
-      talking(true); const r = await core.ask(Q, o); if (draft) { const d = draft, body = `To: ${d.to || '(you fill it in)'}\nSubject: ${d.subject}\n\n${d.body}`; draft = null; const y = await confirm({ title: 'Save this as a Gmail draft?', text: body, yes: 'Save draft', no: 'No', edit: true }); if (y !== false) { const e = /^To: (.*)\nSubject: (.*)\n\n([\s\S]*)$/.exec(typeof y === 'string' ? y : body), s = await apps.saveDraft(e ? { to: e[1], subject: e[2], body: e[3], reply: d.reply } : d); r.text += `\n\n${s.msg}`; r.say = s.msg; } }
+      talking(true); const r = await core.ask(Q, o); if (!draft && /^(?:(?:please|can you|could you|jarvis|help me)[, ]+)*(?:write|draft|compose|reword|answer|reply)\b.*\b(?:e-?mail|mail|reply)\b/i.test(Q) && r.text.length > 60 && apps && apps.list().some((x) => x.id === 'gmail')) r.follow = ['save it as a gmail draft', ...arr(r.follow)].slice(0, 2); if (draft) { const d = draft, body = `To: ${d.to || '(you fill it in)'}\nSubject: ${d.subject}\n\n${d.body}`; draft = null; const y = await confirm({ title: 'Save this as a Gmail draft?', text: body, yes: 'Save draft', no: 'No', edit: true }); if (y !== false) { const e = /^To: (.*)\nSubject: (.*)\n\n([\s\S]*)$/.exec(typeof y === 'string' ? y : body), s = await apps.saveDraft(e ? { to: e[1], subject: e[2], body: e[3], reply: d.reply } : d); r.text += `\n\n${s.msg}`; r.say = s.msg; } }
       return r;
     } catch (e) {
       const code = ctl.signal.aborted ? 'cancelled' : (e && e.code) || 'upstream_error'; if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_removed', 'capability_disabled'].includes(code)) { state = 'records'; panels(); }
