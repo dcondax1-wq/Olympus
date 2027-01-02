@@ -1,0 +1,67 @@
+// Restaurant: what the page says. Format: README.md
+export default {
+  id: 'restaurant', say: 'restaurant', thing: 'table', town: 'Philadelphia',
+  names: ['Salt Cellar Kitchen', 'The Long Spoon', 'Marrow & Thyme'],
+  hero: { h: ['Stay for one more glass.', 'Dinner without looking at the clock.', 'Somebody else cooks tonight.'],
+    sub: 'A small kitchen in {town} with a short menu that changes when the market does. Book a table, or sit at the bar without one and eat the same food.' },
+  go: 'Book a table', call: 'Call the restaurant',
+  strip: ['Table yours all evening', 'Short menu, cooked fresh', 'Bar seats without booking', 'Allergies taken seriously'],
+  about: { h: 'Twelve dishes, because twelve is what we can cook well.',
+    p: ['A long menu means a big freezer. Ours fits on one page, and when the good tomatoes are finished, so is the tomato dish. Stocks simmer from the morning, bread is baked in the afternoon, and the fish is whatever looked right at six. Regulars ask what came in today before they open the menu.',
+      'The room is part of it. Lamps instead of spotlights, enough space between tables that you do not learn about a stranger\'s divorce, music you can talk over. Nobody brings the check until you ask for it. If you want to be at the theater by eight, say so at the start and we time the plates.'] },
+  svc: { h: 'Six ways to eat with us', p: 'Some nights are a date, some are soup at the bar with a book.', list: [
+    { n: 'Dinner at the table', t: 'Starters to share, a main each, one dessert with two spoons. Count on about two hours if nobody hurries you, and nobody will. The server knows what every dish is made of and which one is rich.', from: '28', per: 'main', i: 'fork' },
+    { n: 'The bar', t: 'Nine stools, kept free for people who walk in. Full menu, a half portion of any pasta, and somebody to talk to if you feel like it. The easiest way to eat here on a Friday at seven.', from: '14', i: 'glass' },
+    { n: 'Chef\'s menu', t: 'Five plates the kitchen picks, for the whole table. You tell us what you do not eat and we do the rest. It often has things on it that never make it to the printed page, because there are only eight portions.', from: '68', per: 'person', i: 'star' },
+    { n: 'Sunday lunch', t: 'One roast, three sides, bowls in the middle of the table. Children run around a bit and that is part of it. Kitchen closes at three, the coffee goes on longer.', from: '32', per: 'person', i: 'sun' },
+    { n: 'The back room', t: 'A door you can close, one long table, up to twenty four people. For a birthday, a team or a wedding party the night before. We agree on a set menu, so nobody waits for fourteen different mains.', from: '58', per: 'person', i: 'people' },
+    { n: 'Takeout', t: 'The dishes that survive a box and a ride home, and only those. Sauces come on the side, and there is a note on how to warm it. Order until nine, ready in about thirty minutes.', from: '16', i: 'bag' }] },
+  steps: { h: 'How an evening goes', list: [
+    ['Book in a minute', 'Day, time, number of people. You get a text, and one tap cancels it if the babysitter does.'],
+    ['Tell us what matters', 'A nut allergy, a birthday, a wheelchair, a quiet corner. We set it up before you arrive.'],
+    ['Sit, and get something in front of you', 'Bread, butter and water come first. Then there is time to read.'],
+    ['Leave when you like', 'We do not turn tables on weeknights. On Saturdays early tables are told the end time when they book.']] },
+  why: { h: 'What you can taste in a good kitchen', list: [
+    ['Things are cooked when you order', 'Risotto takes twenty minutes here, because nobody started it before you asked. If a dish arrives in four, it was made yesterday.'],
+    ['Seasoned in layers', 'Salt goes in at the start and is tasted at the end, by a person with a spoon. You should not have to fix a plate at the table.'],
+    ['A real answer about allergies', 'The server asks the kitchen and comes back, even if it takes a minute. If we cannot keep something out safely, you hear that as well.'],
+    ['Wine without the exam', 'Say what you like and what you want to spend, and you get a small taste before the glass. Nobody will quiz you on grapes.']] },
+  more: [
+    { id: 'tonight', type: 'board', label: 'The menu', what: 'Tonight\'s menu with every price', why: { any: 'Nearly everybody reads the menu before booking, and a PDF is a pain on a phone.' },
+      h: 'What we are cooking', p: 'This is a typical week. The fish and the greens change most often, so ask.', groups: [
+        ['To start', [['Warm bread', 'cultured butter, flaky salt', '7'], ['Roasted beets', 'goat cheese, walnuts, dill', '14'], ['Beef tartare', 'egg yolk, capers, toast', '18'], ['Onion soup', 'twelve hours, one good crust', '13'], ['Mussels', 'white wine, fennel, a spoon', '19']]],
+        ['Mains', [['Half chicken', 'brined, lemon, pan juices', '29'], ['Fish of the day', 'whole or filleted, beans', '34'], ['Pork shoulder', 'cider, cabbage, mustard', '31'], ['Mushroom risotto', 'brown butter, thyme', '26'], ['Hand cut pasta', 'changes with the week', '24'], ['Hanger steak', 'bone marrow, fries', '38']]],
+        ['Sweet', [['Apple tart', 'for two, baked to order', '16'], ['Chocolate pot', 'sour cream, salt', '11'], ['Cheese', 'three kinds, honey', '17']]]] },
+    { id: 'when', type: 'plan', label: 'Getting a table', what: 'Which evening has free tables', why: { any: 'It moves guests from the full Saturday to the empty Tuesday, which helps both sides.' },
+      h: 'When you will get a table', p: 'If Saturday at eight is gone, these are the hours worth knowing.', rows: [
+        ['Tue and Wed', [['5:30 PM', 'Quiet, good with children'], ['7 PM', 'Usually free the same day'], ['9 PM', 'Kitchen has time, ask for something off the menu']]],
+        ['Thursday', [['6 PM', 'Before the theater, out by 7:30'], ['8 PM', 'Book two or three days ahead']]],
+        ['Fri and Sat', [['5:30 PM', 'Last minute tables are here'], ['7 to 8:30 PM', 'Full, book a week or two ahead'], ['9 PM', 'Second wave, lively, often a free table']]],
+        ['Sunday', [['12 PM', 'Roast, families, long tables'], ['2 PM', 'Calm, last orders at 3']]]] },
+    { id: 'eat', type: 'pick', label: 'What can I eat?', what: 'Dishes for vegans, allergies and small eaters', why: { any: 'One guest with an allergy decides where the whole group goes.' },
+      h: 'Tell us how you eat', p: 'Nobody has to sit in front of a side salad.', list: [
+        ['I am vegan', 'Three starters, one main', 'The risotto works with olive oil instead of butter. Tell us a day ahead and the chef\'s menu works too.'],
+        ['I cannot have gluten', 'Chicken, fish, beets, risotto', 'None of these has flour in it. We fry in one pan, so with celiac disease please say so.'],
+        ['I have a nut allergy', 'Nearly everything', 'Walnuts are in one dish, and we leave them out of the kitchen that evening if we know.'],
+        ['I am not very hungry', 'Two starters, no apology', 'Lots of guests eat that way. Half a pasta is possible at tables as well.'],
+        ['We have a picky six year old', 'Buttered pasta, fries, chicken', 'Not on the menu, always possible. Comes first, so you can eat in peace.']] }],
+  calc: { h: 'Dinner for your group', p: 'For eight to twenty four people, in the back room or at one long table. A number for your planning, before you ask the others.', base: 120, note: 'Example prices before tax and tip. The 120 dollars are for the room and the setup.', fields: [
+    { k: 'per', q: 'How many are you?', min: 8, max: 24, step: 1, start: 12, unit: 'guests', rate: 58 },
+    { k: 'rate', q: 'Which menu?', opts: [['Three courses', 58], ['Sharing plates, long table', 49], ['Five courses from the chef', 78]] },
+    { k: 'x', q: 'And to drink?', opts: [['Everybody pays their own', 1], ['Wine and beer with dinner', 1.45], ['Wine, beer and a cocktail', 1.7]] },
+    { k: 'plus', q: 'For the occasion', opts: [['Cake from our kitchen', 75], ['Flowers on the table', 90], ['Printed menu with a name', 35]] }] },
+  gal: { h: 'Around the table', caps: ['Bread at four in the afternoon', 'The bar before service', 'Tart for two', 'Fish, lemon, nothing else', 'The long table, set', 'Last guests, low light'] },
+  area: { h: 'Finding us in {town}', p: 'On a side street with a green awning, two minutes from the main road. If you are running late or cannot find us, call, and somebody steps outside and waves.' },
+  faq: [
+    ['Do I need a reservation?', 'For Friday and Saturday, yes, a week ahead is safe. From Tuesday to Thursday you often get a table on the day. The bar is always for people who just walk in.'],
+    ['How late can I order food?', 'The kitchen takes the last orders forty five minutes before we close. After that there is still dessert, cheese and wine.'],
+    ['Is there a dress code?', 'No. Some people come from the office, some from the garden. Jackets and sneakers sit next to each other most nights.'],
+    ['Can I bring my own wine?', 'Yes, one or two bottles, for a corkage of 25 dollars each. It should be something we do not have on the list. We open it, decant it if it needs it, and like a sip.'],
+    ['Are children welcome?', 'Very. There are two high chairs and paper to draw on. Early tables are easiest, from half past five.'],
+    ['Do you have vegetarian dishes?', 'About a third of the menu, and not as an afterthought. Vegan works too if you tell us when you book.'],
+    ['What if we are running late?', 'Send a text. We hold your table for fifteen minutes, longer if we know. On Saturdays another party may be waiting for the next slot.']],
+  form: { h: 'Ask for a table or the back room', p: 'For two to seven people the booking button is fastest. For more, write here and we answer before service.', what: ['Table for eight or more', 'The back room', 'A birthday', 'Question about allergies', 'Gift card'], ask: 'Which evening, how many people, what is the occasion?' },
+  hours: [['Mon', 'Closed'], ['Tue to Thu', '5 PM to 10 PM'], ['Fri and Sat', '5 PM to 11 PM'], ['Sunday', '12 PM to 4 PM']],
+  offer: ['Early table, small price', 'Three courses for 39 dollars when you sit down before six, from Tuesday to Thursday.'],
+  team: ['The one at the stove', 'The one who finds you a table', 'The one who pours the wine'],
+};

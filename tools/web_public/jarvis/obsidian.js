@@ -22,6 +22,10 @@
 //   vault.resolve(kind, title)    -> Promise<{ path, exists, title }> where that write would land (said in the confirmation)
 //   vault.read(title)             -> Promise<{ title, path, text } | null> one note as plain words
 //   vault.all()                   -> Promise<[parsed note]> what this phone holds (vault-link.js builds its own index from it)
+//   vault.full(path)              -> Promise<parsed note | null> the whole note, read from GitHub when this phone only knows its first lines
+//   vault.deep(word)              -> Set of paths that hold this word (one of tokens()) further down than the lines this phone has
+//   All notes at once (2027-01-02): .olympus/words.json in his vault (tools/vault_map.py, every night) holds the first lines and the words of every note. One request
+//   instead of thousands; such a note says short: true until it is opened. Notes newer than that file are read one by one, as before. Without the file: everything as before.
 //   vault.importNote(title, text) a pasted note, kept and indexed on this phone only
 // Every method is total: junk in, an answer out; network errors become a state, never an exception to the caller (except
 // connect(), which rejects with a plain message the shell shows).
@@ -30,12 +34,12 @@ export const API = 'https://api.github.com';
 export const CFG_KEY = 'jarvis.vault';                 // { repo, token, branch } (this phone only)
 const OUTBOX_KEY = 'jarvis.vault.outbox';               // confirmed writes waiting for a connection
 const LOCAL_KEY = 'jarvis.vault.local';                 // pasted / shared notes (no GitHub)
-const IDX_KEY = 'vault.index.v1';                       // the index in kv
+const IDX_KEY = 'vault.index.v1', WORDS_KEY = 'vault.words.v1', WORDS = '.olympus/words.json';      // the index in kv; the words of all notes
 export const LEARNED_KEY = 'jarvis.vault.learned';      // what Jarvis saved or learned: [{ t (unix s), text, note (path) | null }]
 export const PATHS = { inbox: 'OLYMPUS/Inbox', memory: 'OLYMPUS/Jarvis/Memory.md', me: 'OLYMPUS/Jarvis/Me.md', logs: 'OLYMPUS/Logs', notes: 'OLYMPUS/Notes' };
 export const KINDS = ['note', 'task', 'remember', 'me', 'log', 'daily', 'append', 'create'];
 const BLOCK_KINDS = ['append', 'create'];
-const MAX_NOTES = 2000, MAX_FETCH = 400, MAX_BYTES = 300000, TEXT_CUT = 12000, CONC = 6;
+const MAX_NOTES = 8000, MAX_FETCH = 400, MAX_BYTES = 300000, TEXT_CUT = 12000, CONC = 6;
 const REPO_RX = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;
 
 // the starter profile (generic, nothing private): seeded once into OLYMPUS/Jarvis/Me.md, then the owner's own file
@@ -174,6 +178,16 @@ function snippetOf(note, qt) {
   return (a > 0 ? '…' : '') + body.slice(a, z).trim() + (z < body.length ? '…' : '');
 }
 
+/** one row of words.json as a note: what it is called, its first lines, its tags, open tasks and links. null = not a row */
+export function shortNote(row, all) {
+  if (!Array.isArray(row) || typeof row[0] !== 'string' || !/\.md$/i.test(row[0])) return null; const [path, h1, text, date, sha, tags, tasks, links] = row, n = parseNote(path, str(text, 2000));
+  return { ...n, headings: h1 ? [str(h1, 160)] : [], tags: arr(tags).map((t) => str(t, 40)), tasks: arr(tasks).map((t) => ({ text: str(t, 300), done: false, line: 0 })), links: arr(links).map((i) => (all[i] ? str(all[i][0], 400).replace(/\.md$/i, '') : '')).filter(Boolean), date: /^\d{4}-\d\d-\d\d$/.test(date) ? date : '', sha: str(sha, 40), short: true };
+}
+/** what a note is called for him: its name, or its # heading when the name is only a number or a code ("158", "t-2026-11-03-1") */
+export const nameOf = (n) => { const h = str((n && n.headings || [])[0], 120).trim(), t = str(n && n.title, 200); return h && !/\s/.test(t.trim()) && /\d|-|_/.test(t) && !/^\d{4}-\d\d-\d\d$/.test(t) ? h : t; };
+/** the day a note is about: words.json says it; else the name or the top of the note */
+export const dateOf = (n) => { const f = (n && n.fm) || {}, d = (n && n.date) || [f.date, f.added].map((x) => str(x, 10)).find((x) => /^\d{4}-\d\d-\d\d$/.test(x)) || (n && n.daily) || (/\d{4}-\d\d-\d\d/.exec(str(n && n.title)) || [''])[0]; return d || ''; };
+
 // ------------------------------------------------------------------------------------------------ storage
 // one store per page (the Mind page reads the same IndexedDB through graphSnapshot)
 let sharedKV = null;
@@ -208,11 +222,33 @@ export function createVault(opts) {
   let cfg = (() => { const c = lget(CFG_KEY, null); return isObj(c) && REPO_RX.test(str(c.repo)) && str(c.token) ? { repo: c.repo, token: c.token, branch: str(c.branch, 100) || '' } : null; })();
   let IX = { sha: null, at: 0, notes: [] };
   let st = { state: cfg ? 'idle' : 'off', error: '' };
-  let loaded = null, busy = null, rateUntil = 0, stats = null;
-  const load = () => loaded || (loaded = kv.get(IDX_KEY).then((v) => { if (isObj(v) && Array.isArray(v.notes) && cfg && v.repo === cfg.repo) IX = { sha: v.sha || null, at: +v.at || 0, notes: v.notes }; stats = null; }).catch(() => null));
+  let loaded = null, busy = null, rateUntil = 0, stats = null, total = 0, WO = null, later = 0;          // WO = { sha, rows, w } the words of all notes
+  const openWords = (sha, text) => { const d = JSON.parse(text); if (!isObj(d) || !Array.isArray(d.n) || !isObj(d.w)) throw new Error('not the words'); WO = { sha, rows: d.n, w: d.w, sets: new Map() }; return true; };
+  const load = () => loaded || (loaded = kv.get(IDX_KEY).then((v) => { if (isObj(v) && Array.isArray(v.notes) && cfg && v.repo === cfg.repo) { IX = { sha: v.v === 2 && v.sha || null, at: +v.at || 0, notes: v.notes }; total = +v.total || v.notes.length; } stats = null; })
+    .then(() => (IX.notes.some((n) => n && n.short) ? kv.get(WORDS_KEY) : null)).then((w) => { if (isObj(w) && cfg && w.repo === cfg.repo && !WO) openWords(w.sha, w.text); }).catch(() => null));      // v 2: an index from before 2027-01-02 stopped at 2,000 notes and is looked at again
+  const putIX = () => kv.set(IDX_KEY, { v: 2, repo: cfg.repo, sha: IX.sha, at: IX.at, total, notes: IX.notes });
+  /** the words of all notes: kept on this phone until the vault has newer ones. A fault here = the notes are read one by one */
+  async function words(tree) {
+    const b = arr(tree.tree).find((x) => isObj(x) && x.path === WORDS); if (!b) return false; if (WO && WO.sha === b.sha) return true;
+    try {
+      const had = await kv.get(WORDS_KEY); if (isObj(had) && had.repo === cfg.repo && had.sha === b.sha) return openWords(b.sha, had.text);
+      const r = await gh(`/repos/${cfg.repo}/git/blobs/${b.sha}`, { headers: { Accept: 'application/vnd.github.raw+json' } }, 60000); if (!r || !r.ok) return !!WO; const text = await r.text(); openWords(b.sha, text); await kv.set(WORDS_KEY, { repo: cfg.repo, sha: b.sha, text }); return true;
+    } catch (_) { return !!WO; }
+  }
+  function deep(word) {
+    if (!WO) return new Set(); let s = WO.sets.get(word); if (s) return s; s = new Set(); const line = Object.hasOwn(WO.w, word) ? WO.w[word] : '';
+    if (typeof line === 'string' && line) { let at = 0; for (const x of line.split(' ')) { at += parseInt(x, 36); const row = WO.rows[at]; if (row) s.add(row[0]); } } if (WO.sets.size > 400) WO.sets.clear(); WO.sets.set(word, s); return s;
+  }
+  async function full(path) {
+    await load(); const i = IX.notes.findIndex((n) => n.path === path), n = IX.notes[i]; if (!n || !n.short || !cfg) return n || null; if (!n.blob) return n;
+    try {
+      const r = await gh(`/repos/${cfg.repo}/git/blobs/${n.blob}`, { headers: { Accept: 'application/vnd.github.raw+json' } }); if (!r || !r.ok) return n; const t = { ...parseNote(path, await r.text()), sha: n.blob, date: n.date, seen: Math.floor(nowMs() / 1000) }, k = IX.notes.indexOf(n); if (k >= 0) IX.notes[k] = t; stats = null;
+      clearTimeout(later); later = setTimeout(() => { if (cfg) putIX(); }, 4000); if (later && later.unref) later.unref(); return t;
+    } catch (_) { return n; }
+  }
 
   // the only network call: GitHub's API with the token; any other address is refused
-  async function gh(path, init) {
+  async function gh(path, init, ms) {
     if (!cfg) throw new Error('Obsidian is not connected');
     if (Date.now() < rateUntil) { const e = new Error('GitHub rate limit: try again later'); e.status = 429; throw e; }
     const url = API + path;
@@ -220,7 +256,7 @@ export function createVault(opts) {
     try { origin = new URL(url).origin; } catch (_) { origin = ''; }
     if (origin !== API || !path.startsWith('/')) throw new Error('refused');     // the token goes to api.github.com only
     const ac = typeof AbortController === 'function' ? new AbortController() : null;
-    const t = ac ? setTimeout(() => ac.abort(), 15000) : 0;
+    const t = ac ? setTimeout(() => ac.abort(), ms || 15000) : 0;
     try {
       const r = await doFetch(url, { ...(init || {}), signal: ac ? ac.signal : undefined, cache: 'no-cache',
         headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...((init && init.headers) || {}) } });
@@ -250,7 +286,7 @@ export function createVault(opts) {
       if (!cfg.branch) cfg.branch = str(j && j.default_branch, 100) || 'main';
     } catch (e) { cfg = prev; throw new Error(String((e && e.message) || e).replace(token, '***')); }
     lset(CFG_KEY, cfg);
-    IX = { sha: null, at: 0, notes: [] }; loaded = Promise.resolve(); stats = null;
+    IX = { sha: null, at: 0, notes: [] }; loaded = Promise.resolve(); stats = null; WO = null; total = 0;
     st = { state: 'idle', error: '' };
     await sync({ force: true });
     if (!IX.notes.some((n) => n.path === PATHS.me)) await appendTo(PATHS.me, ME_TEMPLATE, true).catch(() => null);
@@ -259,14 +295,14 @@ export function createVault(opts) {
   }
   async function disconnect() {
     cfg = null; lset(CFG_KEY, null); lset(OUTBOX_KEY, null); lset(LOCAL_KEY, null); lset(LEARNED_KEY, null);
-    IX = { sha: null, at: 0, notes: [] }; stats = null; loaded = Promise.resolve();
-    await kv.del(IDX_KEY);
+    IX = { sha: null, at: 0, notes: [] }; stats = null; loaded = Promise.resolve(); WO = null; total = 0; clearTimeout(later);
+    await kv.del(IDX_KEY); await kv.del(WORDS_KEY);
     st = { state: 'off', error: '' };
     notify();
     return status();
   }
   function status() {
-    return { connected: !!cfg, repo: cfg ? cfg.repo : '', branch: cfg ? cfg.branch : '', notes: IX.notes.length, local: arr(lget(LOCAL_KEY, [])).length,
+    return { connected: !!cfg, repo: cfg ? cfg.repo : '', branch: cfg ? cfg.branch : '', notes: IX.notes.length, total: Math.max(total, IX.notes.length), local: arr(lget(LOCAL_KEY, [])).length,
       outbox: arr(lget(OUTBOX_KEY, [])).length, at: IX.at, state: st.state, error: st.error };
   }
 
@@ -282,10 +318,11 @@ export function createVault(opts) {
         if (!r || !r.ok) throw new Error(errText(r || { status: 0 }));
         const tree = await r.json();
         if (!(x && x.force) && tree.sha && tree.sha === IX.sha) { st = { state: 'ok', error: '' }; IX.at = nowMs(); return status(); }
-        const blobs = arr(tree.tree).filter((b) => isObj(b) && b.type === 'blob' && /\.md$/i.test(str(b.path)) && !/(^|\/)\.(obsidian|trash|git)\//.test(str(b.path)) && !(+b.size > MAX_BYTES)).slice(0, MAX_NOTES);
+        const blobs = arr(tree.tree).filter((b) => isObj(b) && b.type === 'blob' && /\.md$/i.test(str(b.path)) && !/(^|\/)\./.test(str(b.path)) && !(+b.size > MAX_BYTES)).slice(0, MAX_NOTES);
         const old = new Map(IX.notes.map((n) => [n.path, n]));
-        const keep = [], need = [];
-        for (const b of blobs) { const n = old.get(b.path); if (n && n.sha === b.sha) keep.push(n); else need.push(b); }
+        const keep = [], need = []; total = blobs.length;
+        const row = new Map(); if (blobs.some((b) => { const n = old.get(b.path); return !n || n.sha !== b.sha; }) && await words(tree)) for (const w of WO.rows) if (w) row.set(w[0], w);
+        for (const b of blobs) { const n = old.get(b.path), w = row.get(b.path); if (n && (n.short ? n.blob : n.sha) === b.sha) { keep.push(n); continue; } const s = w && w[4] && str(b.sha).startsWith(w[4]) ? shortNote(w, WO.rows) : null; if (s) keep.push({ ...s, blob: b.sha }); else need.push(b); }
         const got = [];
         let i = 0, partial = need.length > MAX_FETCH;
         const work = need.slice(0, MAX_FETCH);
@@ -301,7 +338,7 @@ export function createVault(opts) {
         }));
         IX = { sha: partial ? null : tree.sha, at: nowMs(), notes: keep.concat(got) };
         stats = null;
-        await kv.set(IDX_KEY, { repo: cfg.repo, sha: IX.sha, at: IX.at, notes: IX.notes });
+        await putIX();
         notify();
         st = { state: partial ? 'partial' : 'ok', error: partial ? 'some notes are still loading (GitHub limits): they arrive on the next sync' : '' };
       } catch (e) { st = { state: 'error', error: String((e && e.message) || e) }; }
@@ -339,10 +376,10 @@ export function createVault(opts) {
     for (const d of stats.docs) {
       let s = 0, hit = 0, inTitle = 0, inTag = 0;
       for (const t of qt) {
-        const f = d.tf.get(t);
+        const f = d.tf.get(t) || (d.n.short && deep(t).has(d.n.path) ? 1 : 0);
         if (!f) continue;
         hit++; if (d.tt.has(t)) inTitle++; if (d.tg.has(t)) inTag++;
-        const idf = Math.log(1 + (stats.N - stats.df.get(t) + 0.5) / (stats.df.get(t) + 0.5));
+        const df = (stats.df.get(t) || 0) + deep(t).size, idf = Math.log(1 + Math.max(0, stats.N - df + 0.5) / (df + 0.5));
         s += idf * (f * (k1 + 1)) / (f + k1 * (1 - b + (b * d.len) / stats.avg));
       }
       if (s <= 0) continue;
@@ -355,7 +392,8 @@ export function createVault(opts) {
     }
     return out.sort((x, y) => y.score - x.score).slice(0, n || 5);
   }
-  async function daily(ymd) { const day = str(ymd, 10) || ymdOf(nowMs()); return (await all()).find((x) => x.daily === day) || null; }
+  const whole = (n) => (n && n.short ? full(n.path).then((x) => x || n) : n);
+  async function daily(ymd) { const day = str(ymd, 10) || ymdOf(nowMs()); return whole((await all()).find((x) => x.daily === day) || null); }
   async function tasks() {
     const notes = await all(), out = [];
     for (const x of notes.slice().sort((a, b) => String(b.daily || '').localeCompare(String(a.daily || '')))) for (const t of x.tasks) if (!t.done) out.push({ text: t.text, note: x.title, path: x.path });
@@ -376,8 +414,8 @@ export function createVault(opts) {
   }
   async function goals() {
     const notes = await all();
-    return notes.filter((x) => /\bgoals?\b/i.test(x.title) || x.tags.some((t) => /^goals?$/.test(t)) || x.headings.some((h) => /\bgoals?\b/i.test(h)))
-      .sort((a, b) => (/\bgoals?\b/i.test(b.title) ? 1 : 0) - (/\bgoals?\b/i.test(a.title) ? 1 : 0)).slice(0, 5);
+    return Promise.all(notes.filter((x) => /\bgoals?\b/i.test(x.title) || x.tags.some((t) => /^goals?$/.test(t)) || x.headings.some((h) => /\bgoals?\b/i.test(h)))
+      .sort((a, b) => (/\bgoals?\b/i.test(b.title) ? 1 : 0) - (/\bgoals?\b/i.test(a.title) ? 1 : 0)).slice(0, 5).map(whole));
   }
   async function links(name) {
     const notes = await all(), want = str(name, 200).toLowerCase().trim();
@@ -387,7 +425,7 @@ export function createVault(opts) {
     return { title: n.title, path: n.path, out: n.links.slice(0, 20), back: back.slice(0, 20) };
   }
   async function me() {
-    const n = (await all()).find((x) => x.path === PATHS.me);
+    const n = await whole((await all()).find((x) => x.path === PATHS.me));
     const extra = arr(lget(OUTBOX_KEY, [])).filter((w) => w && w.kind === 'me').map((w) => '- ' + w.text);
     return (n ? n.text : ME_TEMPLATE) + (extra.length ? '\n' + extra.join('\n') : '');
   }
@@ -409,7 +447,7 @@ export function createVault(opts) {
         const n = IX.notes.findIndex((x) => x.path === path), parsed = { ...parseNote(path, text), sha: null, seen: Math.floor(nowMs() / 1000) };
         if (n >= 0) IX.notes[n] = parsed; else IX.notes.push(parsed);
         IX.sha = null; stats = null;
-        await kv.set(IDX_KEY, { repo: cfg.repo, sha: IX.sha, at: IX.at, notes: IX.notes });
+        await putIX();
         notify();
         return { ok: true };
       }
@@ -441,7 +479,7 @@ export function createVault(opts) {
     const t = cleanTitle(title).toLowerCase();
     if (!t) return null;
     const notes = await all();
-    const n = notes.find((x) => x.title.toLowerCase() === t) || notes.filter((x) => x.title.toLowerCase().includes(t)).sort((p, q) => p.title.length - q.title.length)[0];
+    const n = await whole(notes.find((x) => x.title.toLowerCase() === t) || notes.filter((x) => x.title.toLowerCase().includes(t)).sort((p, q) => p.title.length - q.title.length)[0]);
     return n ? { title: n.title, path: n.path, text: plainText(n.text).replace(/\n{3,}/g, '\n\n').trim().slice(0, 6000) } : null;
   }
   async function blocksFor(kind, text, ymd, title) {
@@ -524,7 +562,7 @@ export function createVault(opts) {
     return { ok: true, title: t };
   }
   return {
-    connect, disconnect, status, sync, search, daily, tasks, recent, goals, links, me, write, flush, importNote, resolve, read, all,
+    connect, disconnect, status, sync, search, daily, tasks, recent, goals, links, me, write, flush, importNote, resolve, read, all, full, deep,
     get connected() { return !!cfg; },
     hasNotes: async () => (await all()).length > 0,
   };

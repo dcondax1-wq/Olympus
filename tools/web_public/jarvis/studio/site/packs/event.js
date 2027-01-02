@@ -1,0 +1,68 @@
+// DJ and event service: what the page says. Format: README.md
+export default {
+  id: 'event', say: 'DJ and event service', thing: 'party', town: 'Nashville',
+  names: ['Second Chorus Events', 'Low End & Lights', 'The Good Crowd DJs'],
+  hero: { h: ['Your aunt will dance.', 'Nobody leaves before midnight.', 'The song you wanted, right on time.'],
+    sub: 'Music, sound, lights and a calm hand on the microphone for weddings, birthdays and company nights in {town}. We plan the evening with you, read the room, and keep the volume where people can still talk.' },
+  go: 'Check your date', call: 'Call or text',
+  strip: ['You meet your DJ first', 'Never play list respected', 'Backup gear in the van', 'Tested before guests arrive'],
+  about: { h: 'A dance floor is not full by accident.',
+    p: ['It takes one song that everybody over fifty knows, then one that the cousins have been waiting for, and somebody who sees that the left corner is about to sit down. You cannot do that with a playlist, because a playlist does not look up.',
+      'The rest of the work is invisible, such as a speaker turned away from grandma\'s table, a microphone that works for the nervous brother, and the cable taped down where the waiter walks. If you do not think about the sound all evening, we did it right.'] },
+  svc: { h: 'What we bring to your night', p: 'Take the music alone, or let us look after the entire evening.', list: [
+    { n: 'Weddings', t: 'Ceremony, cocktail hour, dinner and dance floor, each with its own sound in its own place. We write the run of the evening with you and say the names right, because we asked how to say them.', from: '1,100', i: 'ring' },
+    { n: 'Birthdays and private parties', t: 'From a fortieth in the garden to a sweet sixteen with a strict aunt at the door. Two speakers, a small light, a mix of requests and things they did not know they wanted.', from: '550', i: 'star' },
+    { n: 'Company events', t: 'Clear speech for the boss, music at a level for talking, and a second part with the tie off. We deal with the venue, the technician and the schedule, so your office does not have to.', from: '850', i: 'mic' },
+    { n: 'Sound and microphones', t: 'For a talk, a memorial, a school play or a band. We bring the right number of speakers, set them up, stay during the event, and replace the battery before it dies.', from: '320', i: 'music' },
+    { n: 'Light', t: 'Warm color up the walls, a soft spot on the cake, moving light only once people dance. It changes a plain hall more than flowers do, and it takes us about an hour.', from: '220', i: 'spark' },
+    { n: 'Photo booth and games', t: 'A camera with a good lamp, props that are not embarrassing, prints in ten seconds and all the pictures by email the next day. It keeps the people busy who do not dance.', from: '420', i: 'camera' }] },
+  steps: { h: 'From first call to last song', list: [
+    ['Is the date free?', 'We look and tell you at once. Saturdays from May to October go about nine months ahead.'],
+    ['Coffee or a video call', 'With the person who will really stand there on the night. Bring three songs you love and three you never want to hear.'],
+    ['The plan, two weeks before', 'Times, names, entrances, who speaks when. The venue and the photographer get the same page.'],
+    ['We arrive two hours early', 'Set up, sound check, black cloth over the cables. When the first guest comes, music is already on.']] },
+  why: { h: 'What you hear in a good DJ', list: [
+    ['Eyes up', 'Somebody who looks at the crowd changes the song thirty seconds before the floor empties. Somebody who looks at a screen notices when it is empty.'],
+    ['Loud in the right place', 'Two speakers close to the dance floor beat four in the corners. That way people can dance in front and talk in the back.'],
+    ['Few words on the microphone', 'Your toast should be the speech they remember, so we say the name and the moment and step back. Nobody came to hear the DJ talk.'],
+    ['Two of everything', 'A second laptop, a second mixer, spare cables and a battery speaker. Things do fail, and a guest should never find out.']] },
+  more: [
+    { id: 'evening', type: 'plan', label: 'The evening', what: 'How a party evening is built', why: { any: 'Hosts worry about the order of the evening more than about the music, and nobody tells them.' },
+      h: 'An evening that does not drag', p: 'For a wedding or a big birthday with dinner at seven. The dance floor opens before people get heavy.', rows: [
+        ['Arriving', [['5 PM', 'Light music, drinks, coats away'], ['6:15 PM', 'Cocktail hour, a little louder']]],
+        ['Dinner', [['7 PM', 'Entrance, sit down, first plate'], ['7:40 PM', 'One speech, five minutes at most'], ['8:15 PM', 'Second speech, between the courses']]],
+        ['The floor opens', [['9 PM', 'First dance, then pull in everybody within a minute'], ['9:30 PM', 'Three songs all ages know'], ['10:30 PM', 'Cake, but the music goes on']]],
+        ['Late', [['11 PM', 'Your own hour, louder'], ['11:50 PM', 'One slow song, one last song, lights up']]]] },
+    { id: 'room', type: 'compare', label: 'What you need', what: 'Sound and light by size of crowd', why: { any: 'People either rent far too much or bring a kitchen speaker for a hundred guests.' },
+      h: 'How much sound do you need?', p: 'Outside, take one row further down, because there are no walls to help.', cols: ['Speakers', 'Light', 'Also think of'], rows: [
+        ['Up to 40 people', 'Two small ones', 'Two warm lamps', 'The neighbors after ten'],
+        ['40 to 100', 'Two on stands', 'Color on the walls', 'A wireless microphone'],
+        ['100 to 200', 'Two plus a subwoofer', 'Walls and dance floor', 'A second power circuit'],
+        ['More than 200', 'Four, delayed for the back', 'A small rig', 'Somebody only for sound']] },
+    { id: 'songs', type: 'pick', label: 'What kind of night?', what: 'What music fits which kind of crowd', why: { any: 'Hosts know their people but not the names of music styles.' },
+      h: 'Who will be on the floor?', p: 'Choose the line that fits your crowd, and we start from there.', list: [
+        ['Grandparents and toddlers together', 'Early floor, songs by decade', 'Start at eight with what the old ones know. The little ones dance to anything.'],
+        ['Mostly people from work', 'Background until nine, then hits', 'Nobody wants to be first. We ask two colleagues beforehand to start.'],
+        ['Two families, two languages', 'Mixed in blocks of three', 'Three songs from one side, three from the other. Send us five each that always work.'],
+        ['All our age, all night', 'One long build', 'Fewer breaks, lights down early, and a playlist of what you danced to at twenty.'],
+        ['They do not dance', 'Good sound, photo booth, late surprise', 'That is fine. Music they can talk over, and one song at eleven just in case.']] }],
+  calc: { h: 'What does your evening cost?', p: 'Count from the first guest to the last song. Setup is never charged by the hour.', base: 250, note: 'Example prices within an hour of driving. The 250 dollars cover transport, setup and taking it all down.', fields: [
+    { k: 'per', q: 'How many hours of music?', min: 2, max: 10, step: 1, start: 5, unit: 'hours', rate: 120 },
+    { k: 'rate', q: 'How full will the room be?', opts: [['Up to 100', 120], ['100 to 200', 155], ['More than 200', 210]] },
+    { k: 'x', q: 'Which day?', opts: [['Friday or Sunday', 1], ['Saturday', 1.15], ['Monday to Thursday', 0.85]] },
+    { k: 'plus', q: 'To make it special', opts: [['Light up the walls', 220], ['Photo booth with prints', 420], ['Sound for the ceremony', 180]] }] },
+  gal: { h: 'After nine in the evening', caps: ['Aunts, first on the floor', 'Warm light on old brick', 'The speech went fine', 'Cables nobody sees', 'Booth, four hats, one dog', 'Lights up, nobody moves'] },
+  area: { h: 'Parties in and around {town}', p: 'We know the loading doors, the strict landlords and the barns with one single outlet. An hour of driving is included, and for anything beyond that we add fuel and not a fantasy number.' },
+  faq: [
+    ['How much does a DJ cost?', 'For a private party of five hours about 850 dollars with sound, for a full wedding day usually between 1,100 and 1,900. Ask every DJ what is included, because speakers and travel often are not.'],
+    ['Can we choose the songs?', 'Yes, give us about twenty you want, and a list of those you do not. Leave the rest open, because a complete playlist takes away what you are paying for.'],
+    ['Do you take requests from guests?', 'If they fit, yes. If your uncle asks for a march at midnight, he gets a smile, and your never play list beats everybody.'],
+    ['What do you need at the venue?', 'A flat spot of about six by ten feet near the dance floor, and two outlets on separate circuits. Outdoors a roof too, since rain and amplifiers do not get along.'],
+    ['What if the DJ gets sick?', 'Your evening is written down, and a second DJ has read the plan. You get a call at once and meet that person by video if there is time.'],
+    ['How late can you play?', 'As late as the place allows. Many halls stop amplified music at eleven, so ask before you plan the last hour, or we can switch to wireless headphones.'],
+    ['How far ahead do DJs get booked?', 'For a Saturday in the warm months nine to twelve months, for a birthday six weeks are usually enough. A deposit of a quarter holds the date.']],
+  form: { h: 'Is your date free?', p: 'Date, place and how many people. You get a yes or no today and a price tomorrow.', what: ['Wedding', 'Birthday', 'Company event', 'Only sound or light', 'School or club', 'Photo booth'], ask: 'What is the song that has to be played?' },
+  hours: [['Mon to Thu', '10 AM to 6 PM'], ['Friday', '10 AM to 3 PM, then out playing'], ['Sat and Sun', 'At events, please text']],
+  offer: ['Sunday is a good day to dance', 'Any Sunday party before a working Monday comes with the wall lights for free.'],
+  team: ['The one behind the decks', 'The one who plans the evening', 'The one who hides the cables'],
+};

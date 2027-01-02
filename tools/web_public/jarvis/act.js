@@ -25,12 +25,12 @@
 // nothing is read or written), and 'jarvis.undo.secret.v1' (the undo list; the word "secret" keeps it out of every data export).
 // Days and times are the phone's, as in the Planner; MFFU's and the news calendar's are New York's. Plain ES2020, no regex lookbehind.
 
-import { etDay, dayName, needs, safe, askTodos, CLICK, botStart } from './now.js?v=12';
+import { etDay, dayName, needs, safe, askTodos, CLICK, botStart } from './now.js?v=13';
 import { createMemStore, hasSecret, MEM_KEY } from './memstore.js';
 import { tokens, fuzzyEq } from './router.js';
 import { createDoors } from './act-doors.js';
 import { createMore, readMore, durWords, readDur, MORE_VERB, TIMER_KEY, MONEY_KEY } from './act-more.js?v=2';
-import { compose, tweak, kindOf } from './drafts.js?v=1';
+import { compose, tweak, kindOf } from './drafts.js?v=2';
 
 export const PENDING_MS = 180000;
 export const UNDO_MS = 864e5;
@@ -379,7 +379,7 @@ export function createActPack(opts) {
   let PM = o.planner || null, QM = o.quick || null;
   const planner = async () => PM || (PM = await import('../renaissance/plancore.js?v=7'));
   const quick = async () => QM || (QM = await import('../renaissance/personal_quick.js?v=3'));
-  let pending = null, question = null, lapsed = null, last = null, lastText = '';
+  let pending = null, question = null, lapsed = null, last = null, lastText = '', gate = null;          // gate: which.js, may this sentence of his change that entry?
   const LINK = { planner: { href: SITE + 'renaissance/planner.html', label: 'Planner' }, personal: { href: SITE + 'renaissance/personal.html', label: 'Personal' } };
   const reply = (intent, text, x) => { const e = obj(x), t = str1(text); return { ok: true, text: t, say: e.say || t.replace(/\n+/g, ' '), intent: 'act_' + intent, ...e, result: e.result || (e.private ? { shown: '[shown to him]' } : { text: t.slice(0, 1500) }) }; };
   const str1 = (t) => String(t).replace(/[ \t]+/g, ' ').trim();
@@ -445,6 +445,10 @@ export function createActPack(opts) {
     for (const [k, v] of was) wr(k, v); return null;
   }
   /** ops on a fresh copy -> saved, read back, checked. { S (read back), changes } or throws Stop (nothing changed) */
+  /* before something that exists is moved, changed or taken away: did he mean this one? (which.js; the Yes button and a page without it never ask) */
+  const thing = (S, k, x) => { const o1 = obj(x), e = k === 'event' ? S.P.expand([x], S.today, S.P.addDays(S.today, 366))[0] : null; return { id: o1.id, kind: k, every: k === 'event' && !!o1.repeat && o1.repeat !== 'none', title: str(o1.title || o1.text || o1.name || '', 120), due: k === 'event' ? `${(e && e.occ) || o1.day}T${o1.start}` : o1.due ? `${o1.due}T${o1.time || ''}` : '' }; };
+  const titles = (S) => S.st.events.map((x) => x.title).concat(S.tasks.filter((x) => !x.done).map((x) => x.text));
+  async function meant(ops) { if (!gate) return true; const S = await load(), b = flat(S); let H = []; try { for (const op of ops) apply(S, op); H = diff(b, flat(S)).filter((x) => x.a); } catch (_) { return true; } const S1 = await load(); return !H.length || gate(H.map((x) => thing(S1, x.p.split(':')[0], JSON.parse(x.a))).filter((x) => x.title), titles(S1)); }
   async function commit(ops) {
     const S = await load(), before = flat(S);
     for (const op of ops) apply(S, op);
@@ -553,7 +557,7 @@ export function createActPack(opts) {
   /* ---------------------------------------------------------------------------------------------- the thing he means */
   function find(S, src, kinds, verb, least) {
     let q = String(src.rest || '').replace(/^(?:(?:my|the|that|this|a|an) )+/i, '').replace(/(\S) (?:one|thing)$/i, '$1').trim(); const P = S.P, out = [];
-    if (/^(?:it|that|this|that one|one)?$/i.test(q) && !src.day && !src.t && last) { const L = LISTS.find((x) => x[0] === last.k), x = L && kinds.includes(last.k) && L[1](S).find((y) => y.id === last.id); if (x) return { k: last.k, x, occ: last.k === 'event' ? last.occ || x.day : '' }; }
+    if (/^(?:it|that|this|that one|one)?$/i.test(q) && !src.day && !src.t && last) { const L = LISTS.find((x) => x[0] === last.k), x = L && kinds.includes(last.k) && L[1](S).find((y) => y.id === last.id); if (x && gate && !gate([thing(S, last.k, x)], titles(S))) throw new Stop('', { soft: true }); if (x) return { k: last.k, x, occ: last.k === 'event' ? last.occ || x.day : '' }; }
     if (kinds.includes('rem') && /\b(?:reminder|alarm)\b/i.test(q)) { kinds = ['rem']; q = q.replace(/\b(?:the |my )?(?:reminder|alarm)(?: (?:to|for|about))?\b/ig, ' ').trim(); }
     const qt = tokens(synon(q)).filter((t) => !['task', 'event', 'the', 'my'].includes(t));
     const qt0 = tokens(q).filter((t) => !['task', 'event', 'the', 'my'].includes(t));
@@ -786,7 +790,7 @@ export function createActPack(opts) {
     const p = live();
     if (!p) return lapsed && (!token || token === lapsed.token) ? late() : token ? err('gone', 'That one is no longer waiting, so nothing was changed.') : null;
     if (token && token !== p.token) return err('gone', 'That one is no longer waiting, so nothing was changed.');
-    pending = null;
+    pending = null; if (!await meant(p.ops)) return err('stop', 'Which one do you mean, sir? Say its name.');
     try {
       const { S, changes } = await commit(p.ops), u = p.ops[0].k === 'undo' ? p.ops[0] : null, lines = u ? [u.done] : p.ops.map((x) => report(S, x));
       let undoOk = true, l = undoList();
@@ -812,9 +816,9 @@ export function createActPack(opts) {
   /* His own "undo that" within 10 minutes of the change, with nothing changed since: done at once, because taking it back IS what he asked, he read that
      change when he said yes to it, and "redo" puts it back. Older, or partly changed since, or asked by the model: the summary and a "yes", as ever. */
   const UNDO_QUICK = 600e3;
-  async function undo(redo, careful) {
+  async function undo(redo, careful, only) {
     const S = await load(), F = flat(S); let l = undoList(), e = null; const stale = (x) => (redo ? [] : x.c).length && x.c.every((y) => /^(?:timer|watch):/.test(y.p) && (F.get(y.p) || null) !== y.b);
-    for (;;) { e = l.slice().reverse().find((x) => !!x.undone === !!redo); if (e && stale(e)) { l = l.filter((x) => x !== e); saveUndo(l); } else break; }          // a timer that already rang is not a change to take back
+    for (;;) { e = l.slice().reverse().find((x) => !!x.undone === !!redo && (!only || x.c.some((y) => y.p === only))); if (e && stale(e)) { l = l.filter((x) => x !== e); saveUndo(l); } else break; }          // a timer that already rang is not a change to take back
     if (!e) return err('undo', redo ? 'Nothing to redo.' : 'Nothing to undo: I made no change in the last day.');
     const c = e.c.map((x) => (redo ? { p: x.p, a: x.b, b: x.a } : x)), ok = c.filter((x) => (F.get(x.p) || null) === x.b), off = c.length - ok.length;
     if (!ok.length) { saveUndo(l.filter((x) => x !== e)); return err('undo', `You changed that yourself since then, so I left it alone:\n${e.say.join('\n')}`); }
@@ -1035,6 +1039,13 @@ export function createActPack(opts) {
   }
   /** his own words are in it: it stays on the phone, and the model only learns that he saw it. Only a what's-due list of public items is not private. */
   const hush = (r) => { if (!r || (r.intent === 'act_know' && !arr(r.items).some((x) => x.private || OWN.has(x.id)))) return r; return { ...r, private: true, result: { shown: '[shown to him]' } }; };
+  /** what stands in his calendar from today on, for "cancel that" (which.js) */
+  const entries = async () => { const S = await load(); return S.P.expand(S.st.events, S.today, S.P.addDays(S.today, 366)).filter((e, i, l) => l.findIndex((y) => y.id === e.id) === i).map((e) => thing(S, 'event', S.st.events.find((y) => y.id === e.id))).filter((x) => x.id && x.title); };
+  /** he said which one: that entry by its id, done at once. text: "delete it", "move it to friday", or "undo" = the last change of it */
+  async function onIt(id, text) {
+    if (text === 'redo') return hush(await undo(true)); const S = await load(); if (!S.st.events.some((e) => e.id === id)) return hush(err('stop', 'That one is no longer in your Planner. Nothing was changed.')); cancel(); seen = null; last = { k: 'event', id };
+    let r = text === 'undo' ? await undo(false, false, `event:${id}`) : await ask1(text); if (r && r.pending && pending) r = await confirm(pending.token); return hush(r);
+  }
   const OWN = new Set(['bill', 'event', 'reminder', 'tasks']);
   const door = createDoors();                                         // "open YouTube and search lofi" before the engine is awake (act-doors.js)
   const ask = async (text, env) => (await door(text)) || hush(await ask1(text, env));
@@ -1122,6 +1133,6 @@ export function createActPack(opts) {
   const ready = planner().then(() => true, () => false);
   try { undoList(); } catch (_) { /* pruned next time */ }
   seeRing();                                                         // a timer still running from before the page was closed
-  return { id: 'act', defs: DEFS.map((d) => ({ ...d })), ready, pick, match, looksPrivate, run, ask, confirm: async (t) => hush(await confirm(t)), cancel: () => hush(cancel()), due, knowNow, planDay: (d) => run('plan_day', { day: d }), get pending() { const p = live(); return p ? { token: p.token, id: p.token, summary: p.summary, steps: p.steps.slice() } : null; }, timers: () => readTimers().l.map((x) => ({ ...x })), undoable: () => undoList().filter((x) => !x.undone).map((x) => ({ t: x.t, say: x.say })) };
+  return { id: 'act', defs: DEFS.map((d) => ({ ...d })), ready, pick, match, looksPrivate, run, ask, onIt, entries, hook: (f) => { gate = f; }, confirm: async (t) => hush(await confirm(t)), cancel: () => hush(cancel()), due, knowNow, planDay: (d) => run('plan_day', { day: d }), get pending() { const p = live(); return p ? { token: p.token, id: p.token, summary: p.summary, steps: p.steps.slice() } : null; }, timers: () => readTimers().l.map((x) => ({ ...x })), undoable: () => undoList().filter((x) => !x.undone).map((x) => ({ t: x.t, say: x.say })) };
 }
 export default createActPack;

@@ -34,7 +34,7 @@ export function createLeads(o = {}) {
   const load = () => { try { return JSON.parse(LS.getItem(KEY)) || null; } catch (e) { return null; } }, save = (s) => { try { LS.setItem(KEY, JSON.stringify(s)); } catch (e) { /* full: this talk still has it */ } mem = s; return s; }; let mem = load(), asking = null, offer = 0;
   const live = () => { const s = mem || load(); return s && s.list && s.list.length && now() - s.at < ON ? s : null; }, step = (text) => { try { globalThis.dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } })); } catch (e) { /* no page */ } };
   const out = (text, x = {}) => ({ text, say: x.say || text.split('\n')[0], intent: 'leads', src: 'core', from: 'OpenStreetMap contributors', private: true, links: [], follow: [], ...x }), day = (s) => { const d = new Date(`${s}T12:00:00`); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); };
-  const site = async () => o.site60 || (o.site60 = (await import('../site60/index.js?v=2')).createSite60({ storage: LS, may: (r) => no1(r) }));
+  const site = async () => o.site60 || (o.site60 = (await import('../site60/index.js?v=3')).createSite60({ storage: LS, may: (r) => no1(r) }));
   const run = async (tool, args, ms) => { let t; try { const r = await Promise.race([OS.run(tool, args), new Promise((_, n) => { t = setTimeout(n, ms, new Error('late')); })]); return r && (r.result || r); } finally { clearTimeout(t); } };
 
   /** the never-contact list, for all of them at once. -> the allowed ones, or null when it cannot be read: then nobody is shown */

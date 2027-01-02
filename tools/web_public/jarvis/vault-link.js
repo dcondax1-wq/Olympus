@@ -5,13 +5,15 @@
 // PRIVATE: no request is made here. Only obsidian.js talks to a network, to https://api.github.com, for the GitHub path. Nothing of a note is logged, kept in
 // localStorage, or handed to an AI: every reply says private: true, and the folder's notes live in this page's memory only.
 // Writing is append only: JARVIS/<day>.md in the folder; no note of his is ever overwritten, renamed or deleted.
-//   createVaultLink(o) -> { ready, status(), connectFolder(), resume(), disconnect(), connectGitHub({ repo, token }), refresh(), search(q, n), read(titleOrPath), recent(n),
+//   createVaultLink(o) -> { ready, status(), connectFolder(), resume(), disconnect(), connectGitHub({ repo, token }), refresh(), search(q, n), read(titleOrPath), recent(n), recentDays(n),
 //                           graph(max), save({ title, text }), onChange(cb), answer(text, x), wants(text), hint(text) }
 //   connectFolder(), resume() (both from a click) and connectGitHub() resolve to status(); what went wrong is status().error in plain words, never an exception.
 //   recall (12-26, recall.js) = what he told JARVIS himself (people, promises, decisions, facts, the daily note): asked first, his notes add to it; works with no Obsidian at all.
+//   search(q, n, { quick: true }) = from what is here already, no note fetched (while he types). Hits: { path, title, name, date, snippet, lines, cover, ... }
+//   Every note is known after one request when .olympus/words.json is in the vault (obsidian.js); a note's own words come when it is opened or answers. recentDays(n) = his notes of the last n days
 //   status().busy = the notes are being read (done / total). o (tests): { store, storage, kv, fetch, picker, now }
-import { createVault, parseNote, tokens, plainText, ymdOf, safePath, CFG_KEY } from './obsidian.js';
-import { createRecall, recallMatch } from './recall.js?v=4';
+import { createVault, parseNote, tokens, plainText, ymdOf, safePath, nameOf, dateOf, CFG_KEY } from './obsidian.js?v=10';
+import { createRecall, recallMatch } from './recall.js?v=5';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), str = (v, n) => String(v == null ? '' : v).slice(0, n || 4000);
 const SKIP_DIR = /^(\.|node_modules$)/, MAX_NOTES = 8000, MAX_BYTES = 300000, MAX_DEPTH = 12, SLICE = 12, STALE = 120e3, GH_STALE = 600e3;
@@ -32,7 +34,7 @@ function idbStore() {
 /* ------------------------------------------------------------------------------------------------ his own words of a note */
 const SEP = /^[\s|:*_=~-]*$|^%%|^<!--|^\^[\w-]+$/;
 const ONLY_LINKS = /^\s*(?:[-*+]\s+)?(?:!?\[\[[^\]\n]+\]\][ \t,|]*)+$/gm;
-const linesOf = (note) => plainText(note.text.replace(ONLY_LINKS, '')).split(/\r?\n/).map((l) => l.replace(/^\s*>\s?/, '').replace(/\s+/g, ' ').trim()).filter((l) => l && !SEP.test(l) && !HIDE.test(l) && l.toLowerCase() !== note.title.toLowerCase());      // its title is said already
+const linesOf = (note) => { const own = [note.title, nameOf(note), 'in one line'].map((x) => x.toLowerCase()); return plainText(note.text.replace(ONLY_LINKS, '')).split(/\r?\n/).map((l) => l.replace(/^\s*(?:>\s?)+/, '').replace(/^\[![\w-]+\][+-]?\s*/, '').replace(/^\s*[-*+]\s+/, '').replace(/\s+/g, ' ').trim()).filter((l) => l && !SEP.test(l) && !HIDE.test(l) && !own.includes(l.toLowerCase())); };      // its title is said already
 /** the 2 to 4 lines of a note nearest to the question -> { lines, near: share of the question's weight those lines hold, one: the same for the title and the best single line, terms } */
 function passage(note, qt, idf) {
   const ls = linesOf(note), all = qt.reduce((a, t) => a + idf(t), 0) || 1; if (!ls.length) return { lines: [], near: 0, one: 0, terms: 0 };
@@ -46,6 +48,10 @@ function passage(note, qt, idf) {
 
 /* ------------------------------------------------------------------------------------------------ what he asked */
 const V = '(?:obsidian|vault)', NB = '(?:obsidian(?: vault| notes?)?|vault(?: notes?)?|notes?)', ABOUT = '(?:about|on|regarding|for)', MY = '(?:my |the |our )?';
+// the pages of this site he can go on to (only on a page: a file in a test has none)
+const SITE = (() => { try { const u = new URL('../renaissance/', import.meta.url).href; return /^https?:/.test(u) ? u : ''; } catch (_) { return ''; } })();
+const brainAt = (k, v) => (SITE ? `${SITE}second-brain.html#${k}=${encodeURIComponent(v)}` : ''), linkTo = (...L) => L.filter((x) => x[0]).map(([href, label]) => ({ href, label }));
+const WHEN = (d, o) => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', ...o }); } catch (_) { return d; } };
 const clean = (t) => str(t, 4000).replace(/[\u2019\u2018]/g, "'").replace(/[\u201c\u201d]/g, '"').trim().replace(/^(?:(?:please|jarvis|hey|ok|okay|so|and|can you|could you|will you|go ahead and|just|now)[, ]+)+/i, '').trim();
 const topic = (s) => str(s, 200).replace(/[?!.\s]+$/, '').replace(/^["']|["']$/g, '').replace(/\s+(?:please|for me|again|in (?:my |the )?(?:obsidian|vault|notes?))$/i, '').trim();
 const RX = [
@@ -53,6 +59,7 @@ const RX = [
   ['status', new RegExp(`^(?:are you|is jarvis|is olympus|are we) (?:connected|linked|hooked up) (?:to|with) ${MY}(?:${V}|notes)(?: vault)?\\W*$`, 'i')],
   ['connect', new RegExp(`^(?:how (?:do|can|to) (?:i |you )?)?(?:connect|link|set ?up|hook up) (?:to |you to |up )?${MY}${V}(?: vault| notes)?(?: to (?:you|jarvis|olympus))?\\W*$`, 'i')],
   ['recent', new RegExp(`^(?:what(?:'s| is|s| do i have) in |show(?: me)? |open |read(?: me)? |list )my ${NB}\\W*$|^(?:what (?:are|were) |show(?: me)? |read(?: me)? |list )?my (?:last|latest|newest|recent|most recent) (?:\\d+ )?${NB}\\W*$|^what (?:did|have) i (?:write|wrote|written|note|noted)(?: down)? (?:lately|recently|today|this week|last)(?: in ${MY}${NB})?\\W*$`, 'i')],
+  ['recent', /^(?:what(?:'s| is)|show(?: me)?|which notes are) new in (?:my |the )?(?:obsidian|vault|notes)\W*$/i],
   ['ask', new RegExp(`^what (?:do|does|did) (?:my |our )(?:own )?${NB} (?:say|have|tell me|tell|mention|know|got)(?: ${ABOUT}| of)? (.+)$`, 'i')],
   ['ask', new RegExp(`^(?:what(?:'s| is|s| do i have)|is there anything|anything|do i have anything) in (?:my )${NB} ${ABOUT} (.+)$`, 'i')],
   ['ask', new RegExp(`^(?:search|look (?:through|in|up in|into)|check|scan|go through|ask|dig through) (?:my |the |our )?${NB} (?:${ABOUT} |to see (?:if|what) (?:i |it )?)?(.+)$`, 'i')],
@@ -104,7 +111,8 @@ export function createVaultLink(o0) {
     add(tt, 3); add(hd, 2); add(tg, 2); add(tokens(n.text), 1); let len = 0; for (const v of tf.values()) len += v; for (const t of tf.keys()) df.set(t, (df.get(t) || 0) + 1); sum += len;
     E.set(n.path, { ...x, n, d: { tf, len, tt: new Set(tt), tg: new Set(tg.concat(hd)), low: (n.title + ' ' + n.text).toLowerCase() } });
   }
-  const idf = (t) => { const d = df.get(t) || 0; return Math.log(1 + (E.size - d + 0.5) / (d + 0.5)); };
+  const deep = (t) => { try { return kind === 'github' && gh && gh.deep ? gh.deep(t) : NONE; } catch (_) { return NONE; } }, NONE = new Set();          // the notes that hold it further down than the lines this phone has
+  const dfOf = (t) => (df.get(t) || 0) + deep(t).size, idf = (t) => { const d = dfOf(t); return Math.log(1 + Math.max(0, E.size - d + 0.5) / (d + 0.5)); };
 
   /* the folder: every .md file, then only the changed ones */
   async function walk(root, my) {
@@ -129,10 +137,10 @@ export function createVaultLink(o0) {
     at = nowMs();
   }
   /* the GitHub copy: what this phone has cached first, then what changed there (obsidian.js reads 400 new notes a round) */
-  async function takeGh(my) { const l = (await gh.all()).filter((n) => isObj(n) && n.path), have = new Set(l.map((n) => n.path)); if (my !== gen) return; let t0 = Date.now(); for (const p of [...E.keys()]) if (!have.has(p)) dropDoc(p); for (const n of l) { const e = E.get(n.path); if (e && e.n === n) continue; addDoc(n, { mt: n.daily ? Date.parse(n.daily + 'T12:00:00Z') : (+n.seen || 0) * 1000, sz: n.len }); if (Date.now() - t0 > SLICE) { await rest(); if (my !== gen) return; t0 = Date.now(); } } at = gh.status().at || at; if (E.size) whole = true; }
+  async function takeGh(my) { const l = (await gh.all()).filter((n) => isObj(n) && n.path), have = new Set(l.map((n) => n.path)); if (my !== gen) return; let t0 = Date.now(); for (const p of [...E.keys()]) if (!have.has(p)) dropDoc(p); for (const n of l) { const e = E.get(n.path); if (e && e.n === n) continue; addDoc(n, { mt: dateOf(n) ? Date.parse(dateOf(n) + 'T12:00:00Z') : n.sha ? 0 : (+n.seen || 0) * 1000, sz: n.len }); if (Date.now() - t0 > SLICE) { await rest(); if (my !== gen) return; t0 = Date.now(); } } at = gh.status().at || at; if (E.size) whole = true; }
   async function readGh(force) {
     const my = gen; await takeGh(my); if (my !== gen) return; if (whole) emit(); if (!force && at && nowMs() - at < GH_STALE) return;
-    for (let i = 0, was = -1; i < 8 && my === gen; i++) { const s = await gh.sync(); error = s.state === 'error' ? s.error : ''; await takeGh(my); if (s.state !== 'partial' || E.size === was) break; was = E.size; emit(); }
+    for (let i = 0, was = -1; i < 24 && my === gen; i++) { const s = await gh.sync(); error = s.state === 'error' ? s.error : ''; await takeGh(my); if (s.state !== 'partial' || E.size === was) break; was = E.size; emit(); }
   }
   function refresh(force) {
     if (busy) return busy; if (!isOn()) return Promise.resolve(status()); const my = gen;
@@ -182,28 +190,35 @@ export function createVaultLink(o0) {
 
   /* ---------------------------------------------------------------------------------------------- reading */
   async function settled() { await ready; if (kind === 'none' && useGitHub()) refresh().catch(() => {}); if (!busy || whole) freshen(); while (busy && !whole) await Promise.race([busy, new Promise((ok) => setTimeout(ok, 120))]); return isOn(); }
-  async function search(q, n) {
+  async function search(q, n, x) {
     if (!(await settled())) return []; const qt = [...new Set(tokens(q))]; if (!qt.length) return [];
-    const k1 = 1.4, b = 0.75, avg = sum / Math.max(1, E.size), w = qt.map(idf), all = w.reduce((a, x) => a + x, 0) || 1, out = [], phrase = str(q, 200).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(), today = nowMs(); let t0 = Date.now();
+    const k1 = 1.4, b = 0.75, avg = sum / Math.max(1, E.size), w = qt.map(idf), D = qt.map(deep), all = w.reduce((a, x) => a + x, 0) || 1, out = [], phrase = str(q, 200).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(), today = nowMs(); let t0 = Date.now();
     for (const e of [...E.values()]) {
       const d = e.d; let s = 0, hit = 0, held = 0, inTitle = 0, inTag = 0;
-      for (let i = 0; i < qt.length; i++) { const f = d.tf.get(qt[i]); if (!f) continue; hit++; held += w[i]; if (d.tt.has(qt[i])) inTitle++; if (d.tg.has(qt[i])) inTag++; s += w[i] * (f * (k1 + 1)) / (f + k1 * (1 - b + (b * d.len) / avg)); }
+      for (let i = 0; i < qt.length; i++) { const f = d.tf.get(qt[i]) || (e.n.short && D[i].has(e.n.path) ? 1 : 0); if (!f) continue; hit++; held += w[i]; if (d.tt.has(qt[i])) inTitle++; if (d.tg.has(qt[i])) inTag++; s += w[i] * (f * (k1 + 1)) / (f + k1 * (1 - b + (b * d.len) / avg)); }
       if (s <= 0 || HIDE.test(e.n.path)) continue;
       s *= 1 + 0.5 * (inTitle / qt.length) + 0.2 * (inTag / qt.length); s *= 0.4 + 0.6 * (held / all); if (qt.length > 1 && phrase.length > 4 && d.low.includes(phrase)) s *= 1.25;
       if (e.n.daily) { const age = (today - Date.parse(e.n.daily + 'T12:00:00Z')) / 864e5; if (age >= -1 && age < 30) s *= 1 + 0.12 * (1 - Math.max(0, age) / 30); } if (/^(?:JARVIS|OLYMPUS\/(?:Inbox|Logs))\//.test(e.n.path)) s *= 0.8;      // what JARVIS wrote itself ranks below his own notes
       out.push([s, e, held / all, inTitle, hit]); if (Date.now() - t0 > SLICE) { await rest(); t0 = Date.now(); }
     }
-    return out.sort((x, y) => y[0] - x[0]).slice(0, Math.max(1, n || 5)).map(([s, e, cover, inTitle, hit]) => { const p = passage(e.n, qt, idf); return { path: e.n.path, title: e.n.title, snippet: p.lines.join(' ').slice(0, 300), score: Math.round(s * 1000) / 1000, lines: p.lines, skip: p.skip || 0, cover: Math.round(cover * 100) / 100, near: Math.round(p.near * 100) / 100, one: Math.round(p.one * 100) / 100, terms: hit, inTitle }; });
+    const top = out.sort((x, y) => y[0] - x[0]).slice(0, Math.max(1, n || 5)), my = gen;
+    if (!(x && x.quick)) await Promise.all(top.slice(0, 3).map(async (t) => { if (!t[1].n.short || t[2] < 0.5) return; const v = await entire(t[1].n); if (v && my === gen) t[1] = { n: v }; }));          // the best ones answer with their own words, not with their first lines
+    return top.map(([s, e, cover, inTitle, hit]) => { const p = passage(e.n, qt, idf); return { path: e.n.path, title: e.n.title, name: nameOf(e.n), date: dateOf(e.n), snippet: p.lines.join(' ').slice(0, 300), score: Math.round(s * 1000) / 1000, lines: p.lines, skip: p.skip || 0, cover: Math.round(cover * 100) / 100, near: Math.round(p.near * 100) / 100, one: Math.round(p.one * 100) / 100, terms: hit, inTitle }; });
   }
+  /** the whole note, when this phone only has its first lines (the GitHub way); the index learns it too */
+  async function entire(n) { if (!n || !n.short || !gh || !gh.full) return n; const my = gen, v = await Promise.race([gh.full(n.path), new Promise((ok) => { const t = setTimeout(ok, 6000, null); if (t && t.unref) t.unref(); })]); if (!v || v.short || my !== gen) return n; const e = E.get(n.path); if (e && e.n === n) addDoc(v, { mt: e.mt, sz: v.len }); return v; }
   async function find(x) {
-    const t = str(x, 300).trim().toLowerCase().replace(/\.md$/, ''); if (!t || !(await settled())) return null; const l = [...E.values()].filter((e) => !HIDE.test(e.n.path)), T = (e) => e.n.title.toLowerCase(), short = (a, b) => a.n.title.length - b.n.title.length;
-    return l.find((e) => e.n.path.toLowerCase().replace(/\.md$/, '') === t) || l.find((e) => T(e) === t) || l.filter((e) => T(e).startsWith(t)).sort(short)[0] || l.filter((e) => T(e).includes(t)).sort(short)[0] || (() => { const q = tokens(t); return q.length ? l.filter((e) => q.every((w) => e.d.tt.has(w))).sort(short)[0] : null; })() || null;
+    const t = str(x, 300).trim().toLowerCase().replace(/\.md$/, ''); if (!t || !(await settled())) return null; const l = [...E.values()].filter((e) => !HIDE.test(e.n.path)), T = (e) => e.n.title.toLowerCase(), H = (e) => nameOf(e.n).toLowerCase(), short = (a, b) => a.n.title.length - b.n.title.length;
+    return l.find((e) => e.n.path.toLowerCase().replace(/\.md$/, '') === t) || l.find((e) => T(e) === t) || l.find((e) => H(e) === t) || l.filter((e) => T(e).startsWith(t) || H(e).startsWith(t)).sort(short)[0] || l.filter((e) => T(e).includes(t) || H(e).includes(t)).sort(short)[0] || (() => { const q = tokens(t); return q.length ? l.filter((e) => { const h = new Set(tokens(H(e))); return q.every((w) => e.d.tt.has(w) || h.has(w)); }).sort(short)[0] : null; })() || null;
   }
   async function read(x) {
-    const e = await find(x); if (!e) return null; let n = e.n; if (e.h) { try { const f = await e.h.getFile(); n = parseNote(n.path, await f.text()); } catch (_) { /* as it was read */ } }
-    return { title: n.title, path: n.path, text: plainText(n.text).split('\n').filter((l) => !HIDE.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim() };
+    const e = await find(x); if (!e) return null; let n = await entire(e.n); if (e.h) { try { const f = await e.h.getFile(); n = parseNote(n.path, await f.text()); } catch (_) { /* as it was read */ } }
+    return { title: nameOf(n), file: n.title, path: n.path, text: plainText(n.text.replace(/^(\s*>\s*)\[![\w-]+\][+-]?[ \t]*/gm, '$1')).split('\n').filter((l) => !HIDE.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim() };
   }
-  async function recent(n) { if (!(await settled())) return []; return [...E.values()].filter((e) => !HIDE.test(e.n.path)).sort((a, b) => b.mt - a.mt || a.n.path.localeCompare(b.n.path)).slice(0, Math.max(1, n || 5)).map((e) => ({ path: e.n.path, title: e.n.title, at: e.mt || 0 })); }
+  async function recent(n) { if (!(await settled())) return []; return [...E.values()].filter((e) => !HIDE.test(e.n.path)).sort((a, b) => b.mt - a.mt || a.n.path.localeCompare(b.n.path)).slice(0, Math.max(1, n || 5)).map((e) => ({ path: e.n.path, title: kind === 'github' ? nameOf(e.n) : e.n.title, date: dateOf(e.n), at: e.mt || 0 })); }
+  // what HE wrote or said in the last n days: not the trading notes the PC draws, not Claude's log, not when a video came out
+  const DRAWN = /^(?:ZEUS Brain|Video library|Claude\/Log)\//;
+  async function recentDays(n) { if (!(await settled())) return []; const to = ymdOf(nowMs()), from = ymdOf(nowMs() - (Math.max(1, n || 7) - 1) * 864e5), dayOf = (e) => dateOf(e.n) || (e.mt ? ymdOf(e.mt) : ''); return [...E.values()].filter((e) => !HIDE.test(e.n.path) && !DRAWN.test(e.n.path)).map((e) => ({ path: e.n.path, title: nameOf(e.n), date: dayOf(e) })).filter((x) => x.date >= from && x.date <= to).sort((a, b) => b.date.localeCompare(a.date) || a.path.localeCompare(b.path)); }
   /** the picture: the most linked notes and the links between them */
   async function graph(max) {
     if (!(await settled())) return { nodes: [], links: [] }; const l = [...E.values()].map((e) => e.n).filter((n) => !HIDE.test(n.path)), by = new Map(), deg = new Array(l.length).fill(0), pairs = new Set();
@@ -234,17 +249,31 @@ export function createVaultLink(o0) {
 
   /* ---------------------------------------------------------------------------------------------- what JARVIS says */
   const reply = (intent, text, x) => ({ intent, text, private: true, from: 'Your Obsidian', links: [], ...(x || {}) });
-  const openApp = (p) => (kind === 'folder' && name ? { apps: [{ href: link('open', { file: p }), label: 'Open in Obsidian' }] } : {});
+  const openApp = (p, q) => (kind === 'folder' && name ? { apps: [{ href: link('open', { file: p }), label: 'Open in Obsidian' }] } : { links: linkTo([brainAt('n', p), 'the note'], [q && brainAt('q', q), 'it in the brain']) });
   const howTo = () => (needsClick ? `Your browser wants one click to open your Obsidian folder "${name}" again: open JARVIS and press Open my Obsidian again.` : `Obsidian is not connected here yet. ${HOW}`);
-  const off = () => reply('v_off', howTo(), { from: '' });
-  const show = (h, l, more) => { lastPath = h.path; return reply('v_notes', `${h.cover < 0.85 ? 'The closest note' : 'Your note'} "${h.title}":\n${h.lines.join('\n') || 'There are no words in it yet.'}${more.length ? `\nAlso in: ${more.map((x) => x.title).join(', ')}.` : ''}`, { from: `Your Obsidian: ${h.title}`, say: `From your note ${h.title}. ${h.lines.join(' ')}`, weak: h.cover < 0.85, ...openApp(h.path) }); };
+  // not connected: one button to the page with the key, and what there is without it
+  const off = (q) => reply('v_off', howTo(), { from: '', ...(needsClick ? {} : { links: linkTo([SITE && SITE + 'os/page.html?p=obsidian', 'the key page'], [q && brainAt('q', q), 'the trading notes on it']) }) });
+  const show = (h, q, more) => {
+    lastPath = h.path; const weak = h.cover < 0.85, L = h.lines.length > h.skip ? h.lines.slice(h.skip).concat(h.lines.slice(0, h.skip)) : h.lines, called = h.name || h.title, when = h.date && !called.includes(h.date) ? `, ${WHEN(h.date, { month: 'short', day: 'numeric', year: 'numeric' })}` : '';          // the answer itself comes first, where it is from after it
+    return reply('v_notes', `${weak ? 'The closest I found: ' : ''}${L.join('\n') || 'There are no words in it yet.'}\n${weak ? 'In the note' : 'Your note'} "${called}"${when}.${more.length ? `\nAlso in: ${more.map((x) => x.name || x.title).join(', ')}.` : ''}`, { from: `Your Obsidian: ${called}`, say: `From your note ${called}. ${L.join(' ')}`, weak, ...openApp(h.path, q) });
+  };
+  /** how much of the vault this phone has read: null = all of it */
+  const partly = () => { if (kind !== 'github' || !gh) return null; const s = gh.status(); return s.total > E.size && (busy || s.state !== 'ok') ? [E.size, s.total] : null; };
   async function ask(q) {
-    const l = await search(q.replace(FILL, ' ').trim() || q, 6), top = l[0]; if (!isOn()) return off(); if (!E.size) return reply('v_none', error || 'I am still reading your notes. Ask again in a moment.');
-    if (!top || top.cover < 0.5) return reply('v_none', `Nothing in your notes about "${q}".`, { miss: true });
-    return show(top, l, l.slice(1).filter((x) => x.cover >= 0.85 && x.score > top.score * 0.45).slice(0, 2));
+    const words = q.replace(FILL, ' ').trim() || q, end = Date.now() + 9000; let l = await search(words, 6); if (!isOn()) return off(q);
+    while ((!l[0] || l[0].cover < 0.5) && partly() && Date.now() < end) { const n = E.size; if (!busy) refresh(true).catch(() => {}); await Promise.race([busy, new Promise((ok) => setTimeout(ok, 700))]); if (E.size !== n || !partly()) l = await search(words, 6); if (!busy && E.size === n) break; }      // never "nothing" while notes are still coming in
+    const top = l[0], p = partly(); if (!E.size) return reply('v_none', error || 'I am still reading your notes. Ask again in a moment.');
+    if (!top || top.cover < 0.5) return reply('v_none', p ? `I have read ${num(p[0])} of ${num(p[1])} notes so far, nothing about "${q}" yet. I keep reading: ask again in a minute.` : `Nothing in your notes about "${q}".`, { miss: true });
+    return show(top, q, l.slice(1).filter((x) => x.cover >= 0.85 && x.score > top.score * 0.45).slice(0, 2));
+  }
+  async function lately(t) {
+    const today = /\btoday\b/i.test(t); if (/\btoday\b|\bweek\b|\blately\b|\brecently\b|\bdid i\b|\bhave i\b/i.test(t)) {
+      const L = await recentDays(today ? 1 : 7); if (L.length) { const by = new Map(); for (const x of L) by.set(x.date, (by.get(x.date) || []).concat(x)); const rows = [...by].map(([d, K]) => `${d === ymdOf(nowMs()) ? 'Today' : WHEN(d, { weekday: 'long' })}: ${K.slice(0, 3).map((x) => x.title).join(', ')}${K.length > 3 ? ` and ${num(K.length - 3)} more` : ''}.`); lastPath = L[0].path; return reply('v_recent', `${num(L.length)} ${L.length === 1 ? 'note' : 'notes'} ${today ? 'today' : 'in the last seven days'}.\n${rows.join('\n')}`, kind === 'folder' ? {} : { links: linkTo([SITE && SITE + 'second-brain.html#week', 'the week in the brain']) }); }
+      if (today) return reply('v_recent', 'Nothing from today yet.'); }
+    const l = await recent(6); return l.length ? reply('v_recent', `Your newest notes: ${l.map((n) => n.title).join(', ')}.\nSay "read my note" and a name.`) : reply('v_none', error || 'I am still reading your notes. Ask again in a moment.');
   }
   async function readOut(q, exact) {
-    const n = await read(q); if (!isOn()) return off(); if (!n) return exact ? null : ask(q.replace(/^(?:on|about|for) /i, ''));
+    const n = await read(q); if (!isOn()) return off(); if (!n && partly() && !exact) return ask(q.replace(/^(?:on|about|for) /i, '')); if (!n) return exact ? null : ask(q.replace(/^(?:on|about|for) /i, ''));
     const l = n.text.split('\n').map((x) => x.trim()).filter((x) => x && !SEP.test(x) && x.toLowerCase() !== n.title.toLowerCase()); lastPath = n.path; let out = [], len = 0; for (const x of l) { if (out.length >= 14 || len + x.length > 1300) break; out.push(x); len += x.length; } if (!out.length && l[0]) out = [l[0].slice(0, 1300)];
     return reply('v_note', `"${n.title}":\n${out.join('\n') || 'There are no words in it yet.'}${out.length < l.length ? `\n(${num(l.length - out.length)} more ${l.length - out.length === 1 ? 'line' : 'lines'} in the note.)` : ''}`, { from: `Your Obsidian: ${n.title}`, say: `${n.title}. ${out.slice(0, 5).join(' ')}`, ...openApp(n.path) });
   }
@@ -267,22 +296,22 @@ export function createVaultLink(o0) {
     let r = null; try { r = await recall.answer(t); } catch (_) { r = null; } if (!r) return null; const v = vaultMatch(t), q = v && v.k === 'ask' ? v.q : ''; if (!q) return r;
     if (!isOn()) return r.miss ? { ...r, intent: 'v_none' } : r; const h = await ask(q); if (r.miss) return h && !h.miss ? h : { ...r, intent: 'v_none', text: `Nothing about ${q}: you have not told me, and your notes do not say.` };
     return h && h.intent === 'v_notes' && !h.weak ? { ...r, text: `${r.text}
-${h.text.replace(/^Your note/, 'Also in your note')}`, from: `${r.from} | ${h.from}`, ...(h.apps ? { apps: h.apps } : {}) } : r;
+${'Also in your notes: ' + h.text}`, from: `${r.from} | ${h.from}`, ...(h.apps ? { apps: h.apps } : {}) } : r;
   }
-  const wants = (t, x) => { if (mine(t)) return { k: 'memory', q: str((recallMatch(t) || {}).q, 160), named: false }; const m = vaultMatch(t); if (!m) return after(t, x); if (m.named) return m; const other = !!(x && x.other); if (isOn()) return m.k === 'recent' && other ? null : m; return !other && /\b(?:my|i)\b/i.test(t) ? m : null; };
+  const wants = (t, x) => { if (mine(t)) return { k: 'memory', q: str((recallMatch(t) || {}).q, 160), named: false }; const m = vaultMatch(t); if (!m) return after(t, x); if (m.named) return m; const other = !!(x && x.other); if (isOn()) return m.k === 'recent' && other ? null : m; return !other && (/\b(?:my|i)\b/i.test(t) || m.k === 'read') ? m : null; };
   /** his question or order -> { text, say, from, private: true, intent, apps?, miss?, weak? } | null. x: { last, lastQ, after, other } */
   async function answer(t, x) {
-    await ready; const m = wants(t, x); if (!m) return null; if (m.k === 'memory') return fromMemory(t); if (m.k === 'status') return told(); if (m.k === 'connect') return isOn() ? told() : off(); if (m.k === 'save') return keep(m, x); if (!isOn() && !(kind === 'none' && ghCfg())) return off();
+    await ready; const m = wants(t, x); if (!m) return null; if (m.k === 'memory') return fromMemory(t); if (m.k === 'status') return told(); if (m.k === 'connect') return isOn() ? told() : off(); if (m.k === 'save') return keep(m, x); if (!isOn() && !(kind === 'none' && ghCfg())) return off(m.q);
     if (m.k === 'more') return readOut(lastPath); if (m.k === 'read') return readOut(m.q);
-    if (m.k === 'recent') { const l = await recent(6); return l.length ? reply('v_recent', `Your newest notes: ${l.map((n) => n.title).join(', ')}.\nSay "read my note" and a name.`) : reply('v_none', error || 'I am still reading your notes. Ask again in a moment.'); }
+    if (m.k === 'recent') return lately(t);
     const r = await ask(m.q); return m.next && (r.miss || r.weak) ? null : r;
   }
   /** nobody else knew: only a clearly good note, else null. All of the question's weight in the title, or nearly all of it (two words or more) in one line of the note */
   async function hint(t) {
     await ready; if (!isOn()) return null; const q = clean(t).replace(FILL, ' '), qt = [...new Set(tokens(q))]; if (!qt.length || qt.length > 14) return null;
-    const l = await search(q, 4), h = l.find((x) => x.lines.length && ((x.inTitle === qt.length && (qt.length > 1 || (df.get(qt[0]) || 0) <= Math.max(3, E.size * 0.01))) || (qt.length > 1 && x.terms > 1 && x.one >= 0.8) || (qt.length === 1 && qt[0].length > 4 && x.one === 1 && (df.get(qt[0]) || 0) <= 3)));
-    if (!h) return null; lastPath = h.path; return reply('v_notes', `From your notes: ${h.lines.slice(h.lines.length > h.skip ? h.skip : 0).join('\n')}`, { from: `Your Obsidian: ${h.title}`, ...openApp(h.path) });
+    const l = await search(q, 4), h = l.find((x) => x.lines.length && ((x.inTitle === qt.length && (qt.length > 1 || dfOf(qt[0]) <= Math.max(3, E.size * 0.01))) || (qt.length > 1 && x.terms > 1 && x.one >= 0.8) || (qt.length === 1 && qt[0].length > 4 && x.one === 1 && dfOf(qt[0]) <= 3)));
+    if (!h) return null; lastPath = h.path; return reply('v_notes', `From your notes: ${h.lines.slice(h.lines.length > h.skip ? h.skip : 0).join('\n')}`, { from: `Your Obsidian: ${h.name || h.title}`, ...openApp(h.path, q.trim()) });
   }
-  return { ready, status, connectFolder, resume, disconnect, connectGitHub, refresh: () => refresh(true), search, read, recent, graph, save, answer, wants, hint, recall, onChange(cb) { if (typeof cb !== 'function') return () => {}; subs.add(cb); return () => subs.delete(cb); } };
+  return { ready, status, connectFolder, resume, disconnect, connectGitHub, refresh: () => refresh(true), search, read, recent, recentDays, graph, save, answer, wants, hint, recall, onChange(cb) { if (typeof cb !== 'function') return () => {}; subs.add(cb); return () => subs.delete(cb); } };
 }
 export default createVaultLink;

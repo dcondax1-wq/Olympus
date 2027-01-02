@@ -29,22 +29,23 @@
 //   opts.mods = { data, answers, biz, brain, assistant, tools }: modules handed in (node tests); a key set to null = that module is absent
 // Plain ES2020 (Safari 15+), no lookbehind. tests/test_jarvis_chain.mjs runs it in node.
 
-import { safe } from './now.js?v=12';
+import { safe } from './now.js?v=13';
 import { followOn, sums } from './follow.js?v=1';
-import { soften, formula, hisPart, seek, HARD, WRITES, GEAR, WEIGHS, bare as frontBare, createFront } from './front.js';
+import { budgetOf } from './extra/words.js'; import { soften, formula, hisPart, seek, HARD, WRITES, GEAR, WEIGHS, bare as frontBare, createFront } from './front.js';
+import { kindOf as topicWord } from './extra/thread.js';          // one fixed word for what a private turn was about (never his words)
 import './hands.js';          // window.JHANDS: the one list of what he can do, there before the packs are made
-import { createHuman } from './human.js?v=3';
-import { dark, urgent, hold, going, ended, elsewhere, itsOver, stayOn, callsPerson, GLAD, LIFE } from './plain.js?v=7';
+import { createHuman } from './human.js?v=4';
+import { dark, urgent, hold, going, ended, elsewhere, itsOver, stayOn, callsPerson, GLAD, LIFE } from './plain.js?v=8';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').replace(/[ \t]+/g, ' ').trim().slice(0, n || 2000);
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=27', biz: './biz.js?v=b27', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=15', fixit: './fixit.js?v=17', now: './now.js?v=12', agent: './agent.js?v=19',
-  book: './book.js?v=11', meaning: './meaning.js?v=10', phone: './meaning-phone.js?v=2', vault: './vault-link.js?v=8',
-  talk: './talk.js?v=7', jobs: './jobs.js?v=2', checkup: './checkup.js?v=2' };
+export const PATHS = { data: './data.js', answers: './answers.js?v=28', biz: './biz.js?v=b27', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=15', fixit: './fixit.js?v=17', now: './now.js?v=13', agent: './agent.js?v=20',
+  book: './book.js?v=12', meaning: './meaning.js?v=11', phone: './meaning-phone.js?v=2', vault: './vault-link.js?v=9',
+  talk: './talk.js?v=8', jobs: './jobs.js?v=3', checkup: './checkup.js?v=2' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',
@@ -486,7 +487,8 @@ export function createJarvis(opts) {
   }
   // the talk that goes along: his account figures from an older answer stay here unless this question is about his desk, or follows right behind them
   const FIGURES = /\$[\d,]+(?:\.\d+)? (?:to (?:pass|the first payout)|room|profit)|\b\d funded\b|\b(?:ATLAS|Zlarior|Rapid)\b[^.\n]{0,40}[+-]?\$\d/i;
-  const talkFor = (text, sendIt) => (DESKISH.test(text) ? turns.slice() : turns.map((y, i) => (y.role === 'assistant' && FIGURES.test(y.text) && (sendIt || i < turns.length - 4) ? { ...y, text: SHOWN } : y)));
+  const GAP = /^\[(?:a private question|an order for)/, folded = () => turns.filter((y, i) => { const k = y.role === 'user' ? i : i - 1; return !(turns[k] && GAP.test(turns[k].text)) || k >= turns.length - 2; });          // only the last thing he said can be a place kept in the talk: older ones tell an AI nothing and cost words
+  const talkFor = (text, sendIt) => (DESKISH.test(text) ? folded() : folded().map((y, i) => (y.role === 'assistant' && FIGURES.test(y.text) && (sendIt || i < folded().length - 4) ? { ...y, text: SHOWN } : y)));
   // one AI question. A private one is never sent; a question that failed is not sent twice in the same turn.
   async function agentAsk(text, x) {
     const w = run || { opt: {} }, op = w.opt;
@@ -494,10 +496,10 @@ export function createJarvis(opts) {
     if (!(x && (x.chore || x.pass)) && stays(bare(text)) && !(x && x.sendIt)) return { ok: false, reason: 'private', error: 'That stays on this phone' };
     if (w.tried) return w.tried;
     await within(packsP, 3000);
-    const q = cutOf(text), r0 = await agent.ask(q.text, { voice: op.voice, images: op.images, page: op.page, depth: op.depth || (x && x.depth), light: !!(x && x.light), world: !!(x && x.world), ...(x && x.mind ? { mind: true, desk: !!x.desk, web: !!x.web, him: x.him, coreMs: x.coreMs, env: x.env } : {}), signal: op.signal, history: talkFor(text, !!(x && x.sendIt)),
+    const q = cutOf(text), r0 = await agent.ask(q.text, { voice: op.voice, images: op.images, page: op.page, depth: op.depth || (x && x.depth), light: !!(x && x.light), world: !!(x && x.world), ...(x && x.mind ? { mind: true, desk: !!x.desk, web: !!x.web, him: x.him, coreMs: x.coreMs, env: x.env, check: x.check, second: x.second } : {}), signal: op.signal, history: talkFor(text, !!(x && x.sendIt)),
       onWords: (d) => { if (typeof op.onWords === 'function') op.onWords(d); fire('jarvis:words', d); },
       // the ring shows ONE word for what he does now; the whole sentence of each step stays in reply.steps
-      onWord: (word) => fire('jarvis:step', { text: word, word }), onStep: (d) => { if (typeof op.onStep === 'function') op.onStep(d); if (d.page || /^(Waiting|Switching)$/.test(d.word)) fire('jarvis:step', { ...d, text: d.word || d.text, long: d.text }); } });
+      onWord: (word) => fire('jarvis:step', { text: word, word }), onStep: (d) => { if (typeof op.onStep === 'function') op.onStep(d); if (d.page || /^(Waiting|Switching|Planning|Checking)$/.test(d.word)) fire('jarvis:step', { ...d, text: d.word || d.text, long: d.text }); } });
     const l = r0.ok && r0.text && q.what.length ? Keep.cutLine(q.what) : '', r = l ? { ...r0, text: `${r0.text}\n${l}`, say: `${r0.say || r0.text} ${l}` } : r0;
     if (!r.ok) { w.tried = r; if (/^(resting|failed|offline)$/.test(r.reason)) lastSmartError = str(r.error, 160); }
     return r;
@@ -505,7 +507,7 @@ export function createJarvis(opts) {
   /* ------------------------------------------------------------------------------------ THE MIND FIRST (2027-01-01, front.js sends him here): with a key on, the AI hears him before any fixed answer does */
   const always = () => { try { const st = o.storage || (typeof localStorage !== 'undefined' ? localStorage : null); return !!st && st.getItem('jarvis.words2ai') === '1'; } catch (_) { return false; } };
   /** what stays on this device until he says "send it": his saved names and words, his bills, his calendar and mail, a code, a date, one of his people with a figure. Judged on the softened sentence, so a knee that hurts or a sum is no secret */
-  const holds = (t) => { const x = bare(t), y = bare(soften(t)); if (HIS_BILL.test(t) || savedWord(t) || told(t)) return true; if (formula(t) || GEAR.test(frontBare(t))) return false; if (PRIVATE_C.test(cidOf(t) || '') && !(WRITES.test(t) && !/\b(?:inbox|gmail|my (?:e-?)?mails?|calendar|bills?)\b/i.test(t)) && !(WEIGHS.test(t) && !/\bmy (?:job|work)\b/i.test(soften(t)) && !PRIVATE_C.test(cidOf(y) || ''))) return true; if (Keep && Keep.looksPrivate(x) && !plainAsk(t)) return stays(x); return stays(y) && stays(x); };
+  const holds = (t) => { const x = bare(t), y = bare(soften(t)); if (HIS_BILL.test(t) || savedWord(t) || told(t)) return true; if (formula(t) || GEAR.test(frontBare(t)) || budgetOf(t) > 0 && !/\b(?:my|i|i'm|we|our)\b/i.test(t)) return false; if (PRIVATE_C.test(cidOf(t) || '') && !(WRITES.test(t) && !/\b(?:inbox|gmail|my (?:e-?)?mails?|calendar|bills?)\b/i.test(t)) && !(WEIGHS.test(t) && !/\bmy (?:job|work)\b/i.test(soften(t)) && !PRIVATE_C.test(cidOf(y) || ''))) return true; if (Keep && Keep.looksPrivate(x) && !plainAsk(t)) return stays(x); return stays(y) && stays(x); };
   const DESKY = /\b(?:nq|mnq|es futures|futures|payouts?|evals?|mffu|zlarior|atlas|rapids?|prop (?:firm|account)s?|drawdown|backtest\w*|bots?|trad(?:e|es|ing|ed|er)|strateg(?:y|ies)|keep.?alive|kalshi|olympus|dashboards?|agency|leads?|clients?|cold calls?|web ?sites?|invoices?|proposals?|my (?:\w+ )?(?:money|cash|income|business|accounts?|day|week|month|plan|goals?|tasks?|list|calendar|numbers|sales|prices?|pricing|job|bills?|budget))\b/i;
   async function mind(text0, op0) {
     const op = isObj(op0) ? op0 : {}, t = str(text0, 6000).replace(/\u2019/g, "'"); await within(ready, 6000); if (!t || !agent || !agent.active) return { why: 'no_key', error: '' }; if (state === 'offline') return { why: 'offline', error: 'There is no signal right now' };
@@ -515,8 +517,9 @@ export function createJarvis(opts) {
     await within(packsP, 2500); const lean = t.split(/\s+/).length < 9 && /\b(?:it|that|this|those|them|why|more|shorter|then|same)\b/i.test(t), prev = turns.length ? turns.slice(-2).map((x) => x.text).join(' ') : '', desk = DESKY.test(t) || (lean && DESKY.test(prev));
     let me = null; try { const B = typeof window !== 'undefined' && window.JABOUT; me = B && typeof B.about === 'function' ? B.about(t) : null; } catch (_) { me = null; }
     const fresh = !desk && typeof AG.freshIn === 'function' && !/\bshould i\b/i.test(t) && AG.freshIn(t) && !AG.severalIn(t) && t.length < 260, q = lean && prev ? t : t, web = fresh && (await within(mayGo(q), 900)) === true, near1 = desk ? await within(exactNear(t), 1400) : null;
+    const mayC = async (k) => { if (!isObj(k) || !k.q || holds(k.q) || (Keep && Keep.looksPrivate(k.a || ''))) return null; return k; }, check = await mayC(op.check), second = await mayC(op.second), checkWeb = !!check && !desk && (await within(mayGo(check.q), 900)) === true; if ((op.check || op.second) && !check && !second) return { why: 'private', error: '' };          // "are you sure" about a thing that stayed here goes to nobody
     const was = [also, alsoFrom, light]; also = near1 ? `The answer his dashboards give to this (${near1.from || 'exact'}; leave it out if it is about something else): ${str(near1.text.replace(/\n+/g, ' '), 900)}` : ''; alsoFrom = near1 ? near1.from : ''; light = !desk;
-    let a = null; try { a = await within(agentAsk(t, { pass: true, sendIt, mind: true, desk, web, him: me && me.block, light: !desk, coreMs: 1300, env: { said: his, before: turns.filter((x) => x.role === 'user').slice(-3).map((x) => x.text).join('\n') } }), 80e3); } finally { [also, alsoFrom, light] = was; }
+    let a = null; try { a = await within(agentAsk(t, { pass: true, sendIt, mind: true, desk, web: check ? checkWeb : second ? false : web, check, second, him: me && me.block, light: !desk, coreMs: 1300, env: { said: his, before: turns.filter((x) => x.role === 'user').slice(-3).map((x) => x.text).join('\n') } }), 80e3); } finally { [also, alsoFrom, light] = was; }
     if (!a || !a.ok) return a && a.reason === 'stopped' ? norm({ text: 'Stopped.', intent: 'stopped' }, 'agent') : { why: (a && a.reason) || 'failed', error: whyDown() || (a && a.reason === 'offline' ? 'There is no signal right now' : a && a.reason === 'resting' ? 'My free AI turns for this minute are used, they are back in a moment' : str(a && a.error, 160) || 'The AI did not answer in time') };
     const r = norm(a, 'agent'); if (Array.isArray(a.queries) && a.queries[0]) r.sources = (r.sources || []).concat(seek(a.queries[0], 'More on Google'));
     if (me && me.after && !r.pending && !r.acted) { r.text += '\n\n' + me.after; if (r.md) r.md += '\n\n' + me.after; r.after = me.after; } if (me && me.offer && !r.pending && !r.acted) r.offer0 = me.offer;
@@ -525,7 +528,7 @@ export function createJarvis(opts) {
   /** the exact line of his dashboards for a question near his desk; quick or not at all */
   const exactNear = async (t) => { if (t.length > 300 || isOrder(t)) return null; const e = await within(lookup(t), 1300).catch(() => null); return e && e.text && !e.private && !NOANS(e) && kindOk(t, e, e.src) ? e : null; };
   /** the talk goes on with this answer: "that" is about it now, and the next AI hears it (without the lines that were added on this device) */
-  function keepMind(t, r) { const clean1 = r.after ? r.text.split('\n\n' + r.after).join('') : r.text; lastText = r.text; lastQ = t; lastR = r; held = ''; Human.told(t, r); if (holds(t)) return r; if (!r.private && !r.pending && !/^stopped$/.test(r.intent) && !cutOf(t).what.length) keepTurn(str(t, 900), { text: clean1 }); else if (!cutOf(t).what.length) keepTurn(str(t, 600), { text: SHOWN }); return r; }
+  function keepMind(t, r) { const clean1 = r.after ? r.text.split('\n\n' + r.after).join('') : r.text; lastText = r.text; lastQ = t; lastR = r; held = ''; Human.told(t, r); if (holds(t)) { gap(t); return r; } if (!r.private && !r.pending && !/^stopped$/.test(r.intent) && !cutOf(t).what.length) keepTurn(str(t, 900), { text: clean1 }); else if (!cutOf(t).what.length) keepTurn(str(t, 600), { text: SHOWN }); else gap(t); return r; }
   const agentOn = () => { if (run && run.opt && (run.opt.exact || run.opt.noai)) return false; try { return !!(agent && agent.active); } catch (_) { return false; } };
   // the picture and the next questions (visuals.js, when it is there): from the reply's own exact numbers, 0.8 s at most, never on the way of an answer
   async function dress(r, text) {
@@ -563,7 +566,7 @@ export function createJarvis(opts) {
     if (r && Array.isArray(r.apps)) { const a = r.apps.filter((x) => isObj(x) && (/^(sms|mailto|tel):/i.test(x.href) || (src === 'human' && /^shortcuts:\/\/run-shortcut\?name=[\w%.~-]+$/i.test(x.href)) || (src === 'vault' && /^obsidian:\/\/(new|open)\?/.test(x.href)))).slice(0, 3).map((x) => ({ href: String(x.href), label: str(x.label, 40) })); if (a.length) more1.apps = a; }
     if (r && isObj(r.file) && r.file.text) more1.file = r.file; if (r && typeof r.copy === 'string' && r.copy) more1.copy = r.copy; if (r && isObj(r.ask)) more1.ask = r.ask;
     if (r && isObj(r.offer) && r.offer.say) more1.offer = { say: str(r.offer.say, 200) }; if (r && isObj(r.offer0) && r.offer0.yes) more1.offer0 = { yes: str(r.offer0.yes, 80), no: str(r.offer0.no, 80) }; if (r && r.human) more1.human = str(r.human, 12); if (r && r.human || r && r.no) for (const k of ['no', 'sum', 'was', 'by', 'thing', 'act', 'line']) if (r[k] != null) more1[k] = r[k]; if (r && Array.isArray(r.sources)) more1.sources = r.sources.filter((x) => isObj(x) && /^https:\/\//.test(x.url || '')).slice(0, 8).map((x) => ({ url: x.url, title: str(x.title, 80) }));
-    if (r && r.smart) { if (typeof r.md === 'string' && r.md) more1.md = str(r.md, 9000); if (r.brain) more1.brain = str(r.brain, 20); if (Array.isArray(r.pictures)) more1.pictures = r.pictures.slice(0, 4); if (r.acted) more1.acted = true; }
+    if (r && r.smart) { if (typeof r.md === 'string' && r.md) more1.md = str(r.md, 9000); if (r.brain) more1.brain = str(r.brain, 20); if (r.model) more1.model = str(r.model, 60); if (r.checked) { more1.checked = true; more1.work = steps.slice(); } if (Array.isArray(r.pictures)) more1.pictures = r.pictures.slice(0, 4); if (r.acted) more1.acted = true; }
     return { ...more1, steps, follow: follows(r && r.follow), text, say: str(safe((r && (r.say || r.speak)) || text), 900), links, intent: str(r && r.intent, 40) || src, src,
       smart: !!(r && r.smart), smartError: r && r.smartError ? str(r.smartError, 160) : '', control: r && typeof r.control === 'string' ? r.control : '',
       from: str(from, 160), private: !!(r && r.private), findings, request };
@@ -624,17 +627,21 @@ export function createJarvis(opts) {
   /** the name of somebody he knows in the middle of a sentence ("text Rosa that I am late") */
   const KNOWN = /^(?:Roth|Ira|Iron|Man|Atlas|Zlarior|Lit|Rapid|Builder|Kalshi|Olympus|Claude|Jarvis|Google|Apple|Gemini|Groq|Edith|Friday|(?:Mon|Tues|Wednes|Thurs|Satur|Sun)day|January|February|March|April|May|June|July|August|September|October|November|December|Christmas|Easter|Halloween|Thanksgiving|New|York|The|Fed|Nasdaq|English|Greek|Spanish|French|German|Italian|Wikipedia|Bitcoin|Instagram|Facebook|Reddit|Craigslist|Wix|Shopify|America|Europe|Python|Excel|Word)$/;
   const named = (t) => (String(t || '').match(/[a-z,']\s+[A-Z][a-z]{2,14}\b/g) || []).some((x) => !KNOWN.test(x.replace(/^\S\s+/, '')));
-  const SHOWN = '[shown to him on this phone]', keepTurn = (t, r) => { turns.push({ role: 'user', text: t }, { role: 'assistant', text: str(r.text, 900) }); while (turns.length > 32) turns.shift(); };      // the last 16 questions and answers; agent.js cuts them to its budget
+  let laid = 0;          // how many turns were laid in the talk so far: front.js sees by it whether the last one has its place
+  const gap = (t) => keepTurn(`[a private question about ${topicWord(t)}]`, { text: SHOWN });          // a turn that stayed here keeps its place in the talk, so the next question is no orphan: one word out of a fixed list goes, nothing of his (2027-01-02)
+  const SHOWN = '[shown to him on this phone]', keepTurn = (t, r) => { laid++; turns.push({ role: 'user', text: t }, { role: 'assistant', text: str(r.text, 2400) }); while (turns.length > 80) turns.shift(); };      // the last 40 questions and answers; agent.js cuts them to its budget
   /** an answer the engine gave beside this chain (renaissance/os/jarvis-plus.js): "that" and "it" are about it now. Only a harmless one (its tool is on the list) may enter the talk the AI sees */
   function heard(q, r, tool) {
     const t = str(q, 600); if (!t || !isObj(r) || !r.text) return; Human.told(t, r); lastText = str(r.text, 2400); lastQ = t; lastR = { links: [], follow: [], steps: [], ...r, text: str(r.text, 2400), intent: str(r.intent, 40) || 'core', src: 'core', private: !HARMLESS.test(tool || '') || !!r.private };
-    if (/^(?:phone|calls|mac|pc)$/.test(r.team || r.src || '')) return;          // an order to an app carries a name, a message or what he searches for: none of it is talk for an AI ("google" and his garage word, 2027-01-01)
-    if (!lastR.private && !r.pending && !stays(t) && !cutOf(t).what.length && !(Keep && Keep.looksPrivate(r.text))) keepTurn(t, r); else if (!stays(t) && !cutOf(t).what.length && !HUSH.test(t) && !MINE.test(t) && !named(t) && !OWNED.test(tool || '')) keepTurn(t, { text: SHOWN });
+    if (/^(?:phone|calls|mac|pc)$/.test(r.team || r.src || '')) return keepTurn('[an order for an app on his phone]', { text: SHOWN });          // an order to an app carries a name, a message or what he searches for: none of it is talk for an AI ("google" and his garage word, 2027-01-01)
+    if (!lastR.private && !r.pending && !stays(t) && !cutOf(t).what.length && !(Keep && Keep.looksPrivate(r.text))) keepTurn(t, r); else if (!stays(t) && !cutOf(t).what.length && !HUSH.test(t) && !MINE.test(t) && !named(t) && !OWNED.test(tool || '')) keepTurn(t, { text: SHOWN }); else gap(t);
   }
+  /** what front.js answered by itself (the workshop, the talk's own follow-ups, a line kept here): its place in the talk, when no one else gave it one. His words go along only for a harmless answer about the world */
+  function beside(t0, r, was) { const t = str(t0, 600); if (!t || !isObj(r) || !r.text || laid !== was || r.intent === 'stopped') return; if (!r.private && !r.pending && /^(?:world|studio)$/.test(r.src || '') && !holds(t) && !named(t) && !cutOf(t).what.length && !HUSH.test(t) && !(Keep && Keep.looksPrivate(r.text))) keepTurn(t, r); else gap(t); }
   /* ------------------------------------------------------------------------------------ the person in the talk (human.js) and the mind (docs/os/brief/MIND_FIRST.md) */
   const Human = createHuman({ storage: o.storage, now: isObj(o.nowOpts) && o.nowOpts.now }), osNow = () => { try { return o.os || (typeof window !== 'undefined' && window.OS) || null; } catch (_) { return null; } };
   const waits = () => !!(agent && agent.pending) || packs.some((p) => p.holding || (p.id === 'act' && p.pending));
-  const inTalk = () => !!lastR && turns.length > 0 && turns[turns.length - 1].text === str(lastR.text, 900);
+  const inTalk = () => !!lastR && turns.length > 0 && turns[turns.length - 1].text === str(lastR.text, 2400);
   const talkNow = () => ({ phone: !osNow() || !!osNow().phone, asked: !!(lastR && (lastR.ask || lastR.pending)), last: lastR && { q: lastQ, text: lastR.text, intent: lastR.intent, from: lastR.from, private: lastR.private, links: lastR.links, src: lastR.src, sources: lastR.sources }, ai: agentOn(), busy: waits() });
   /** a fresh thread: the last answer, the talk the AI sees and what waited for a "yes" are gone; nothing else is forgotten */
   function newTalk() { turns.length = 0; lastText = lastQ = held = ''; lastR = null; Human.fresh(); try { if (agent) agent.drop(); const a = packs.find((p) => p.id === 'act'); if (a && a.cancel) a.cancel(); } catch (_) { /* nothing waited */ } }
@@ -1077,7 +1084,7 @@ export function createJarvis(opts) {
   /** one wish that must reach this chain in his own words: the key test, a search he orders, several steps in one go */
   const whole = (t0) => { const t = str(t0, 600).replace(/’/g, "'"); return KEY_TEST.test(t) || open0(t, false, {}); };
   const mine = (t0) => { const t = str(t0, 600).replace(/’/g, "'"); try { return !!(whole(t) || (held && /^\W*(yes,? )?(please )?send it\b/i.test(t)) || (!HARD.test(frontBare(t)) && Human.wants(t, talkNow())) || (Jobs && Jobs.match(t)) || (Check && Check.match(t))); } catch (_) { return false; } };
-  const J = { ready, warm, mind, keepHere: (t) => { held = t; return norm({ text: (Keep && Keep.KEPT) || 'That looks private, so I kept it here. Say "send it" to ask the AI.', intent: 'kept_private', private: true }, 'agent'); }, mine, whole, refuses, waits: () => waits() || !!held, letGo() { held = ''; try { if (agent) agent.drop(); } catch (_) { /* nothing waited */ } }, talkFor: (t) => talkFor(t, false).map((y) => ({ role: y.role, content: y.text })), meaningReady: () => ready.then(() => meanP), warmModel: () => ready.then(() => meanP).then(() => { if (Phone) Phone.start('question'); }).catch(() => {}), due, setPlanToAi, ask, heard, newTalk, human: Human, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
+  const J = { ready, warm, mind, keepHere: (t) => { held = t; return norm({ text: (Keep && Keep.KEPT) || 'That looks private, so I kept it here. Say "send it" to ask the AI.', intent: 'kept_private', private: true }, 'agent'); }, mine, whole, refuses, beside, laid: () => laid, holds: (t) => holds(t), waits: () => waits() || !!held, letGo() { held = ''; try { if (agent) agent.drop(); } catch (_) { /* nothing waited */ } }, talkFor: (t) => talkFor(t, false).map((y) => ({ role: y.role, content: y.text })), meaningReady: () => ready.then(() => meanP), warmModel: () => ready.then(() => meanP).then(() => { if (Phone) Phone.start('question'); }).catch(() => {}), due, setPlanToAi, ask, heard, newTalk, human: Human, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
   Object.defineProperty(J, 'vault', { get: vaultOf, enumerable: true });      // the page's Connect Obsidian button: J.ready.then(() => J.vault)
   return J;
 }

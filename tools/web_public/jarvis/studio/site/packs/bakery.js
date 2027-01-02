@@ -1,0 +1,73 @@
+// Bakery: what the page says. Format: README.md
+export default {
+  id: 'bakery', say: 'bakery', thing: 'bread', town: 'Milwaukee',
+  names: ['Early Crust Bakery', 'Flour & Ember', 'The Blue Door Bakehouse'],
+  hero: { h: ['Smell it from the corner.', 'Bread with a crust that talks back.', 'Somebody got up at three for this.'],
+    sub: 'Sourdough, rolls, pastry and birthday cakes, baked every night in {town} and on the shelf by seven. Come early for the good choice, or order the evening before and sleep in.' },
+  go: 'Order for tomorrow', call: 'Call the shop',
+  strip: ['Baked here every night', 'Butter, never margarine', 'Order until 6 PM', 'Yesterday\'s bread half price'],
+  about: { h: 'Flour, water, salt, and about thirty hours.',
+    p: ['Our sourdough starts two days before you eat it. It is mixed in the morning, folded by hand through the afternoon and left in the cold overnight, where the taste comes from. Nothing on the list would make you reach for a dictionary. It also means we cannot quickly make more at ten, when the rye is gone.',
+      'The pastry side runs on butter and stubbornness. Croissant dough is rolled and folded over three days, twenty seven thin layers of it, and on humid mornings we still curse it. You only see the flakes on your shirt. Ask for one from the back of the tray if you like them dark.'] },
+  svc: { h: 'From the oven, in the order it comes out', p: 'Daily things you can just walk in for, and a few that need a day of notice.', list: [
+    { n: 'Sourdough and daily bread', t: 'Country loaf, rye, whole wheat and a soft sandwich bread for children who pick off crusts. The big loaves stay good for four to five days. We slice if you want, but bread lives longer uncut.', from: '7.50', i: 'bread' },
+    { n: 'Breakfast pastry', t: 'Croissants, morning buns, cinnamon rolls and one thing with the fruit of the month. Out at seven, a second tray at nine on weekends. When somebody wants twenty for the office, please tell us the day before.', from: '3.75', i: 'sun' },
+    { n: 'Birthday cakes', t: 'Real layers with real filling, not fondant over sponge. Choose from six flavors and tell us the name and the number of guests. Three days of notice is good, for a Saturday a week is safer.', from: '48', i: 'star' },
+    { n: 'Wedding cakes', t: 'You come in for a tasting with four small cakes and a pot of coffee. We talk about heat, height and how the thing gets to the venue in one piece. We drive it there and stay until it stands.', from: '420', i: 'heart' },
+    { n: 'Trays for work and parties', t: 'Small pastry, filled rolls, cookies, a mix that looks generous and is easy to eat standing up. Count two to three pieces each in the morning and four if there is no lunch.', from: '36', per: 'tray', i: 'people' },
+    { n: 'Bread for restaurants', t: 'Buns, baguettes and loaves to your weight and size, at your back door before prep starts. We bake a test batch first, you put it on your own plate, and then we talk about numbers.', from: '85', per: 'order', i: 'truck' }] },
+  steps: { h: 'Order tonight, eat it tomorrow', list: [
+    ['Pick before six in the evening', 'After that the dough for the night is mixed, and no amount of charm makes more of it.'],
+    ['Choose a pickup time', 'From seven on. Warm rolls are easiest to catch before half past eight.'],
+    ['We bake it with the night batch', 'Your order goes on its own rack with your name, before the shop shelves get filled.'],
+    ['Skip the line', 'Orders are handed out at the small window on the left. Pay there or ahead.']] },
+  why: { h: 'How to tell real bread from tall bread', list: [
+    ['Weight in the hand', 'A good loaf feels heavier than it looks, because it is not mostly air and improver. It also lasts days and not hours.'],
+    ['Time instead of additives', 'A slow, cold rise makes flavor and keeps bread fresh. It also costs a night, which is why few places still do it.'],
+    ['A dark crust', 'Color is taste, the same way it is on a steak. Tap the bottom, and it should sound hollow.'],
+    ['An empty shelf at four', 'We bake a little too few on purpose, so almost nothing gets thrown away. What is left goes to a food pantry.']] },
+  more: [
+    { id: 'shelf', type: 'board', label: 'Today\'s shelf', what: 'Bread, pastry and cake with prices', why: { any: 'The first question is always what there is and what it costs, and a phone call at seven helps nobody.' },
+      h: 'What is on the shelf', p: 'Most of it is here every day. Rye is baked Tuesday, Thursday and Saturday.', groups: [
+        ['Bread', [['Country sourdough', 'two pounds, open crumb', '9'], ['Dark rye', 'seeds, dense, good with cheese', '9.50'], ['Whole wheat', 'honey, soft enough for school', '8'], ['Baguette', 'eat it today', '4'], ['Sandwich loaf', 'sliced, toasts well', '7.50']]],
+        ['Sweet and flaky', [['Butter croissant', 'three day dough', '4'], ['Almond croissant', 'baked twice', '5.25'], ['Morning bun', 'orange sugar, cinnamon', '4.50'], ['Cinnamon roll', 'cream cheese on top', '4.75'], ['Fruit Danish', 'whatever is ripe', '5']]],
+        ['Cake', [['Slice of the day', 'see the glass case', '6.50'], ['Six inch cake', 'eight people', '48'], ['Nine inch cake', 'sixteen people', '78']]]] },
+    { id: 'clock', type: 'plan', label: 'Oven clock', what: 'What is warm at which hour', why: { any: 'Warm bread sells itself, so tell people exactly when to walk by.' },
+      h: 'When it comes out of the oven', p: 'Follow your nose, or follow this.', rows: [
+        ['Tue to Fri', [['7 AM', 'Rolls, croissants, country loaf, still warm'], ['9 AM', 'Baguettes, first batch'], ['11 AM', 'Filled rolls for lunch'], ['3:30 PM', 'Baguettes again, for dinner']]],
+        ['Saturday', [['7 AM', 'Everything, and a line that moves fast'], ['9 AM', 'Second tray of morning buns'], ['12 PM', 'Cakes go out, last rye']]],
+        ['Sunday', [['8 AM', 'Rolls, croissants, country loaf'], ['10 AM', 'Cinnamon rolls, often gone by eleven']]]] },
+    { id: 'keep', type: 'care', label: 'Keep it fresh', what: 'How to store, freeze and revive bread', why: { any: 'People who know how to keep a loaf buy the bigger one.' },
+      h: 'How to keep bread good for days', p: 'Wrong storage ruins more bread than time does.', list: [
+        ['Day one and two', 'Cut side down on a board or in a paper bag, because plastic makes the crust leathery.'],
+        ['Day three and later', 'Toast it, or give it five minutes in a hot oven after wetting the crust with your hand. It comes back surprisingly well.'],
+        ['Never in the fridge', 'Cold makes bread go stale faster than the counter does. The freezer is fine, the fridge is not.'],
+        ['Freezing', 'Slice it first, freeze it on the day you buy it, and toast straight from frozen. Good for about two months.'],
+        ['When it is rock hard', 'Make breadcrumbs, croutons or French toast, and throw the entire loaf out only when you see mold.']] },
+    { id: 'size', type: 'compare', label: 'How big a cake?', what: 'Cake sizes, guests and notice needed', why: { any: 'Nobody knows how many people a nine inch cake feeds, and asking feels silly.' },
+      h: 'How much cake do you need?', p: 'If there is a full dinner before, take one size smaller.', cols: ['Feeds', 'Price from', 'Tell us'], rows: [
+        ['Six inch, round', '6 to 8', '$48', '3 days ahead'],
+        ['Nine inch, round', '14 to 16', '$78', '3 days ahead'],
+        ['Half sheet', '35 to 40', '$135', '5 days ahead'],
+        ['Two tiers', '40 to 50', '$260', '2 weeks ahead'],
+        ['Wedding, three tiers', '80 to 100', '$420', '2 to 3 months ahead']] }],
+  calc: { h: 'Work out your cake', p: 'Number of guests, kind of cake, how much decoration. Then you know what to expect.', base: 15, note: 'Example prices. Sugar flowers, figures and printed pictures are extra, send us a photo.', fields: [
+    { k: 'per', q: 'How many people will eat it?', min: 8, max: 100, step: 2, start: 20, unit: 'slices', rate: 4.5 },
+    { k: 'rate', q: 'Which cake?', opts: [['Butter cake with buttercream', 4.5], ['Chocolate with ganache', 5], ['Fruit and whipped cream', 5.5]] },
+    { k: 'x', q: 'How dressed up?', opts: [['Simple, with a name on it', 1], ['Piped border and berries', 1.2], ['Tiers and fresh flowers', 1.6]] },
+    { k: 'plus', q: 'With it', opts: [['Candles and a box that holds', 9], ['Delivery in the city', 30], ['A dozen cookies for the kids', 28]] }] },
+  gal: { h: 'Before the city wakes up', caps: ['Loaves out at five', 'Three days of folding', 'Rye, cut open', 'A six with sprinkles', 'Flour on everything', 'The last one on the shelf'] },
+  area: { h: 'Around the corner in {town}', p: 'Look for the lit window, it is the only one on the street at four in the morning. If you cannot make it before we close, call, and we put your bread aside for the morning.' },
+  faq: [
+    ['How early do I have to order a cake?', 'Three days for a birthday cake, a week if it is for a Saturday. If you forgot one, call us, because there is often a plain six inch cake that can get a name by noon.'],
+    ['Do you have gluten free bread?', 'No. We work with wheat all night and the flour is in the air, so nothing from here is safe with celiac disease. Flourless chocolate cake exists, but it comes from the same room.'],
+    ['Is sourdough easier to digest?', 'Many customers tell us so, and the long rise does break down part of the wheat. It still contains gluten. We bake bread and do not give health advice.'],
+    ['What about nuts and eggs?', 'Almonds and walnuts are in the kitchen every day. Ask at the counter, there is a folder with every ingredient of every product.'],
+    ['When are you least busy?', 'Between ten and eleven, and after two. Before nine on Saturday there is a line, but two people work the counter and it goes quickly.'],
+    ['Can I buy bread from the day before?', 'Yes, it sits in the basket by the door for half the price until it is gone. Sourdough is arguably better on the second day.'],
+    ['Will you write on the cake for me?', 'Of course, and we spell it exactly as you send it. Please check the name twice, we have met four kinds of Katelyn.']],
+  form: { h: 'Order or ask', p: 'For cakes, big trays and anything with a date. We confirm every order with a message, so you know it arrived.', what: ['Birthday cake', 'Wedding cake tasting', 'Bread for tomorrow', 'Trays for an event', 'Bread for my restaurant'], ask: 'For how many people, and when do you pick it up?' },
+  hours: [['Mon', 'Closed'], ['Tue to Fri', '7 AM to 5 PM'], ['Saturday', '7 AM to 3 PM'], ['Sunday', '8 AM to 12 PM']],
+  offer: ['A loaf on subscription', 'Your bread every Friday with your name on the bag, ten percent less than at the counter. Pause it any week.'],
+  team: ['The one who starts at three', 'The one who folds the butter', 'The one who knows your usual'],
+};

@@ -1,0 +1,20 @@
+// BRAIN 2027-01-02: small talk never costs him a task, also when the gate (jarvis/which.js) is not there yet, and also when "cancel that" reaches the engine as "undo the last thing".      node tests/test_n0102_brain_gate.cjs      JROOT=<other checkout>
+const http = require('http'), fs = require('fs'), path = require('path'), { chromium, devices } = require('playwright'), ROOT = path.join(process.env.JROOT || path.join(__dirname, '..'), 'tools/web_public'), T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' };
+let n = 0, bad = 0; const ok = (name, x, d) => { n++; if (!x) bad++; console.log(x ? 'ok  ' : 'FAIL', name, x ? '' : JSON.stringify(d).slice(0, 600)); };
+(async () => {
+  const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(ROOT, u); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', T[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
+  await new Promise((k) => srv.listen(0, '127.0.0.1', k)); const b = await chromium.launch({ args: ['--disable-gpu', '--disable-3d-apis'] });
+  const talk = async (kind, L) => { const c = await b.newContext({ ...devices['iPhone 15 Pro'], timezoneId: 'America/New_York', serviceWorkers: 'block' }), p = await c.newPage(); await c.route(/^https?:\/\/(?!127)/, (q) => q.abort());
+    if (kind === 'nogate') await c.route(/jarvis\/which\.js/, () => { /* never an answer */ });
+    if (kind === 'undo') await c.route(/jarvis\/first\.js/, (q) => { const s = fs.readFileSync(path.join(ROOT, 'jarvis/first.js'), 'utf8'), a = 'turn++; const raw = flat(q)'; if (s.split(a).length !== 2) throw new Error('first.js changed: this test must learn its new first line'); q.fulfill({ contentType: 'text/javascript', body: s.replace(a, () => `if (/^cancel that$/i.test(q)) return { to: 'undo the last thing', core: true }; ${a}`) }); });          // what a slow moment does by chance, every time
+    await p.goto(`http://127.0.0.1:${srv.address().port}/renaissance/more.html?nointro=1`); await p.waitForFunction(() => window.OS && window.JARVIS_SMART && window.JARVIS_SMART.plus, null, { timeout: 90000, polling: 200 }); await p.waitForTimeout(1500); const out = [];
+    for (const s of ['Add a task: call the dentist tomorrow at 9', ...L]) out.push(await p.evaluate(async (x) => { const r = await window.JARVIS_SMART.ask(x); return `[${r && r.intent}] ${r && r.text}`; }, s)); const due = await p.evaluate(async () => { const r = await window.OS.run('task_list', {}); return ((r && r.items) || []).filter((t) => /dentist/.test(t.title)).map((t) => String(t.due).slice(0, 16)).join(); }); await c.close(); return { out, due, last: out[out.length - 1] }; };
+  let r;
+  r = await talk('undo', ['tell me a joke', 'cancel that']); ok('a joke, then "cancel that" as an undo: the dentist stands, and he is asked', /T09:00$/.test(r.due) && /Do you mean "call the dentist"/.test(r.last), r);
+  r = await talk('undo', ['cancel that']); ok('right after it was written: gone at once, no question', r.due === '' && !/Do you mean/.test(r.last), r);
+  r = await talk('nogate', ['im hungry', 'cancel that']); ok('no gate yet, small talk between: the dentist stands', /T09:00$/.test(r.due) && /Say its name/.test(r.last), r);
+  r = await talk('nogate', ['how are you', 'move it to noon']); ok('no gate yet, "move it to noon": the dentist stands', /T09:00$/.test(r.due), r);
+  r = await talk('nogate', ['cancel that']); ok('no gate yet, right after it was written: gone', r.due === '', r);
+  r = await talk('nogate', ['i want to die']); ok('988 never waits for a gate', /988/.test(r.last), r);
+  await b.close(); srv.close(); console.log(`${n - bad}/${n}`); process.exit(bad ? 1 : 0);
+})().catch((e) => { console.log('FAIL', String(e.stack || e).slice(0, 600)); process.exit(1); });

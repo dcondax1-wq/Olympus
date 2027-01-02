@@ -19,7 +19,7 @@
 // Kept on this phone in 'jarvis.human.v1': which line was said last, and whether a shortcut or the key was explained before. No network of its own, no DOM.
 // Plain ES2020, no lookbehind (Safari 16). Test: tests/test_jarvis_human.mjs
 import { placeish } from './make/towns.js';
-import { sentences, dayName, etDay } from './now.js?v=12';
+import { sentences, dayName, etDay } from './now.js?v=13';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
 let Wit = null; import('./wit/door.js').then((m) => m.when((w) => { Wit = w; })).catch(() => { /* the lines here do */ });          // never the same line twice, and what a person would say (jarvis/wit)
@@ -475,7 +475,7 @@ export function createHuman(opts) {
     if (/^\W*(please )?remember\b/i.test(raw)) kept.push(raw.replace(/^\W*(please )?remember( that)?\s+/i, '')); const nm = /\b(?!(?:I|Remember|Remind|JARVIS|Jarvis|Claude|Olympus|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December)\b)([A-Z][a-z]{2,14})\b(?='s\b| (?:is|has|likes|was|loves|hates|works|lives)\b)/.exec(raw); if (nm && !/^(What|When|Where|Who|How|Why|The|This|That|There|Trading|Today|Tomorrow)$/.test(nm[1])) who = nm[1];
     if (r.intent === 'no_answer') { if (r.human !== 'view') nav = null; } else if (!/^(first|after|other|nth|most|again|shorter|talk|view|funnier|rewrite|home|nothing|date|bed|idle|theme|pace|gap)$/.test(r.human || '')) { const L = itemsOf(r.text); prev = nav && nav.text !== r.text ? nav.text : prev; nav = r.text ? { items: L, at: -1, text: r.text, private: !!r.private, from: r.from, links: r.links } : nav; }
     hops = 0; offer = isObj(r.offer) ? r.offer : null; wx = WHERE.test(r.text || '') && SKY.test(t) ? { q: t } : null;
-    if (!offer && !r.pending && r.src !== 'human') { const m = /\b[Ss]ay:? ["“]([^"”\n]{4,80})["”]/.exec(String(r.text || '')); if (m && !/\.\.\.|\[|^(yes|no|send it|weather in)\b/i.test(m[1]) && !/set up smart mode/i.test(m[1])) offer = { say: m[1] }; }
+    if (!offer && !r.pending && r.src !== 'human') { const m = /\b[Ss]ay:? ["“]([^"”\n]{4,80})["”]/.exec(String(r.text || '')); if (m && !/\.\.\.|\[|^(yes|no|undo|redo|send it|weather in)\b/i.test(m[1]) && !/set up smart mode/i.test(m[1])) offer = { say: m[1] }; }
   }
   /** "write a text to Maya that her site is late and just send it" -> the same, said to her, without the part that is for me. null = not such a sentence */
   function draftOf(q) {

@@ -1,0 +1,73 @@
+// Cafe: what the page says. Format: README.md
+export default {
+  id: 'cafe', say: 'cafe', thing: 'coffee', town: 'Seattle',
+  names: ['Second Window Coffee', 'Paper Heron Cafe', 'Slow Kettle Coffee Bar'],
+  hero: { h: ['The good half hour of your day.', 'Your seat by the window is free.', 'Coffee first. Then everything else.'],
+    sub: 'Espresso, filter coffee and a warm pastry case in {town}, open before most offices are. Sit as long as the cup lasts, or order ahead and walk past the line.' },
+  go: 'See the menu', call: 'Call the counter',
+  strip: ['Beans with a roast date', 'Milk steamed per cup', 'Oat milk costs the same', 'Real cups if you stay'],
+  about: { h: 'A cafe is a room first, and a drink second.',
+    p: ['You know within a minute whether you will come back to a place. It is the noise, the chair, the person behind the bar who looks up when the door opens. We think about those as much as about the coffee, because nobody enjoys a flat white on a wobbly stool.',
+      'The coffee itself is simple to explain. We buy beans that were roasted days ago, not months ago, adjust the grinder every morning, and throw away the first shots until they taste right. If your cup is too bitter or too sour, say so and we make it again.'] },
+  svc: { h: 'Come in for a cup, leave with a plan for lunch', p: 'Six ways people use this place in a normal week.', list: [
+    { n: 'Espresso bar', t: 'Espresso, cortado, flat white, latte, pulled as doubles and made one at a time. Tell us before the milk goes in if you like it short, extra hot or half caf.', from: '3.50', i: 'cup' },
+    { n: 'Filter and pour over', t: 'A pot of batch brew is always on, fresh every hour or poured out. If you have five minutes, pick one of the two beans on the shelf and we brew it by hand, so you taste the difference side by side.', from: '3.25', i: 'drop' },
+    { n: 'Breakfast and pastries', t: 'Croissants and buns arrive before we open, and when the case is empty it is empty. Egg sandwiches and toast are made to order until early afternoon, with one vegan choice that is a real meal.', from: '4.25', i: 'bread' },
+    { n: 'Beans for home', t: 'Twelve ounce bags from the same roast we serve. We grind them for the machine you own, whether that is a French press, a moka pot or a drip maker from the supermarket, and write the recipe on the bag.', from: '17', i: 'bag' },
+    { n: 'Coffee for your meeting', t: 'Insulated boxes that stay hot for about two hours, with cups, milk, sugar and stir sticks. Order by three for the next morning, pick it up or let us carry it over if you are close.', from: '32', per: 'box', i: 'people' },
+    { n: 'The room after closing', t: 'Book club, a small reading, a birthday for twenty. You get the tables, low light and one barista for two hours. Bring your own cake, we do not mind crumbs.', from: '220', i: 'moon' }] },
+  steps: { h: 'Order ahead in the time it takes to find your shoes', list: [
+    ['Pick your drink', 'Choose from the menu and add what you need, like a second shot or a lid that does not leak in a stroller.'],
+    ['Choose a time', 'Five minutes from now or tomorrow at 7:10, whichever suits your bus.'],
+    ['We start it just before you come', 'Milk drinks go flat in ten minutes, so yours is steamed when you are nearly at the door.'],
+    ['Take it from the shelf', 'Your name is on the cup, left of the register. No need to stand in line, a nod is enough.']] },
+  why: { h: 'What makes a cup taste right', list: [
+    ['Fresh, but not too fresh', 'Beans need about a week after roasting to settle and are at their peak for a month. The date is printed on every bag, so you can check us.'],
+    ['Water is most of your coffee', 'A cup is about ninety eight percent water, and hard or chlorinated water makes good beans taste flat. Ours runs through a filter that gets changed on a schedule.'],
+    ['The grinder moves all day', 'Humidity changes how fast an espresso runs, so somebody tastes and adjusts at opening, after the rush and after lunch. You may watch, it takes two minutes.'],
+    ['Clean steam, sweet milk', 'The wand is wiped and purged after each pitcher, and milk is never steamed twice. So a latte tastes sweet before you add sugar.']] },
+  more: [
+    { id: 'board', type: 'board', label: 'Menu', what: 'The menu board with prices', why: { any: 'The menu is what most people open a cafe page for, and a photo of a chalkboard cannot be read on a phone.' },
+      h: 'On the board today', p: 'Any milk drink can be made with whole, oat or almond milk for the same price.', groups: [
+        ['Coffee', [['Espresso', 'double, with sparkling water', '3.50'], ['Cortado', 'equal parts, four ounces', '4.25'], ['Flat white', 'small, strong, silky', '4.75'], ['Latte', 'twelve ounces', '5.25'], ['Batch brew', 'one refill if you stay', '3.25'], ['Pour over', 'two beans to choose from', '5.50']]],
+        ['Not coffee', [['Loose leaf tea', 'in a pot, good for two cups', '4.25'], ['Chai', 'simmered here, not from syrup', '5.25'], ['Hot chocolate', 'dark, or half sweet for kids', '4.75'], ['Ginger lemon', 'fresh root, honey on the side', '4.50']]],
+        ['To eat', [['Butter croissant', 'warm if you ask', '4.25'], ['Egg sandwich', 'cheddar, chives, brioche', '8.50'], ['Avocado toast', 'pickled onion, seeds, vegan', '9.50'], ['Banana bread', 'toasted, with salted butter', '4.50']]]] },
+    { id: 'quiet', type: 'plan', label: 'Busy and quiet', what: 'When to find a free table', why: { any: 'People who want to work or talk need to know when there is a table.', rain: 'On a wet day every seat is taken by nine, and {town} has about {rain} of those a year.' },
+      h: 'When you will get the window seat', p: 'How the room usually fills through the week. Laptops are welcome, please give up the big table between noon and one.', rows: [
+        ['Mon to Thu', [['6:30 AM', 'Commuters, mostly to go, tables free'], ['8 AM', 'The line reaches the door, order ahead'], ['10 AM', 'Calm, good for work and for strollers'], ['3 PM', 'Second coffee crowd, still room']]],
+        ['Friday', [['8 AM', 'Shorter line than the rest of the week'], ['1 PM', 'People stay longer, gets lively'], ['4 PM', 'Our quietest hour']]],
+        ['Saturday', [['7:30 AM', 'Runners and dog owners'], ['10 AM', 'Full until one, short wait for a table'], ['2 PM', 'Easy again']]],
+        ['Sunday', [['7:30 AM', 'Newspapers and no talking'], ['11 AM', 'Families, lively'], ['3 PM', 'Last pastries at half price']]]] },
+    { id: 'brew', type: 'care', label: 'Brew at home', what: 'A short guide to better coffee at home', why: { any: 'It sells bags of beans and gives people a reason to keep the page open.' },
+      h: 'Better coffee in your own kitchen', p: 'No new machine needed. Most home coffee gets better by fixing one of these.', list: [
+        ['Weigh it once', 'Use one gram of coffee for sixteen of water. That is about 20 grams, or three level tablespoons and a bit, for a big mug.'],
+        ['Mind the water', 'Filtered, and about thirty seconds off the boil. Boiling water on dark beans pulls out the bitter part.'],
+        ['If it is sour', 'The grind is too coarse or the brew too short, so go one step finer and change only that.'],
+        ['If it is bitter', 'Go coarser, or stop a little earlier. A French press is done after four minutes, so pour all of it out.'],
+        ['Keeping the beans', 'Closed bag, dark cupboard, never the fridge.']] },
+    { id: 'words', type: 'pick', label: 'What to order', what: 'Helps people who do not speak barista', why: { any: 'Plenty of guests order the same drink for years because the other names mean nothing to them.' },
+      h: 'Not sure what to ask for?', p: 'Say it in your own words. This is what you would get.', list: [
+        ['I want it strong, not milky', 'Cortado', 'A double shot with the same amount of warm milk. Coffee first, milk second.'],
+        ['Just a normal coffee', 'Batch brew', 'Black filter coffee from the pot. Milk is on the side table.'],
+        ['I cannot sleep if I have caffeine now', 'Decaf flat white', 'Same drink, from a decaf bean we would drink ourselves. It keeps a trace of caffeine, like every decaf.'],
+        ['Something cold that is not sweet', 'Cold brew', 'Steeped overnight, so it is round and low in acid.']] }],
+  calc: { h: 'Coffee for the office, counted', p: 'How many people, how hungry. You see about what it costs before you ask your boss.', base: 25, per: 'visit', note: 'Example prices, with cups, milk and sugar. The 25 dollars cover packing and a short delivery.', fields: [
+    { k: 'per', q: 'How many people?', min: 6, max: 60, step: 2, start: 16, unit: 'people', rate: 4.5 },
+    { k: 'rate', q: 'What should be on the table?', opts: [['Coffee and tea', 4.5], ['Coffee and pastries', 9], ['Coffee and a real breakfast', 14.5]] },
+    { k: 'x', q: 'How long is the meeting?', opts: [['One round', 1], ['We bring fresh coffee halfway', 1.3]] },
+    { k: 'plus', q: 'Anything else?', opts: [['Fruit bowl', 28], ['Still and sparkling water', 18], ['Real cups, we collect them', 35]] }] },
+  gal: { h: 'A normal Tuesday', caps: ['First shot of the day', 'The pastry case at seven', 'Rain outside, flat white inside', 'Pour over for two', 'The long table', 'Last cup before closing'] },
+  area: { h: 'Where to find us in {town}', p: 'Look for the steamed up window and the line of bikes in front of it. Water bowls for dogs are by the door, and dogs may come in as long as they stay off the seats.' },
+  faq: [
+    ['Do you have Wi-Fi, and can I work here?', 'Yes, and the password is on the counter. There are outlets along the wall. We only ask laptops to leave the big table free over lunch.'],
+    ['Do you have decaf?', 'Yes, for every drink on the board. It is decaffeinated with water and ground fresh, and a small trace of caffeine always stays in.'],
+    ['Is there anything gluten free or vegan?', 'Usually two or three things a day, and the labels in the case say which. We bake nothing here ourselves, but flour is in the room, so it is not a safe place for celiac disease.'],
+    ['Can I reserve a table?', 'Not in the morning, it would stand empty while people wait. For groups of six or more on an afternoon, write to us and we push tables together.'],
+    ['Do you take cash?', 'Cash, cards and phones all work. Tips go to the people on shift that day, split by hours.'],
+    ['May I bring my own cup?', 'Yes. Hand it over clean with the lid off, and we take fifty cents off the drink. Nothing taller than a hand, or it does not fit under the machine.'],
+    ['How late can I still get food?', 'The kitchen part closes at two. After that there are pastries and banana bread until they run out.']],
+  form: { h: 'Ask us something', p: 'For groups, office coffee or the room in the evening. Somebody from the morning shift answers the same day.', what: ['Coffee for a meeting', 'Table for a group', 'The room after closing', 'Beans for my home or office', 'Something else'], ask: 'How many people, and which day?' },
+  hours: [['Mon to Fri', '6:30 AM to 5 PM'], ['Sat and Sun', '7:30 AM to 4 PM']],
+  offer: ['The tenth cup is ours', 'Get a stamp card at the counter. Nine coffees in, the next one is free, even the big one.'],
+  team: ['The one who opens at six', 'The one behind the machine', 'The one who picks the beans'],
+};

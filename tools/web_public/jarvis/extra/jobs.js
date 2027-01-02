@@ -4,8 +4,9 @@
 // On this device:  olympus.jobs = { at, jobs } the copy      olympus.jobs.said = [{ uid, text, at }] a sentence the engine has not taken yet: said once, done once, also after the page was killed
 // Tests: node tests/test_n0101_jobs_page.mjs
 // olympus.jobs.who = this device's own name towards the engine: with the lock only one page works at a time, so a piece under that name whose page is gone goes on at once
+import { beside, asksJob } from './thread.js';          // a job without a doubt
 const COPY = 'olympus.jobs', SAID = 'olympus.jobs.said', PAGE = 'os/jobs.html', OPEN = ['waiting', 'running'];
-const AWAY = /\b(?:while|when|as|once|before|until|till?|by the time|as soon as|next time|if|during) (?:the )?(?:i\b|i['’]?m\b|im\b|my\b|the\b|night\b|mac\b|pc\b|windows\b|computer\b|laptop\b|gone\b|away\b|asleep\b|sleep)|\bover ?night\b|\bin the background\b|\b(?:by|for|in) (?:the |tomorrow )?(?:morning|evening)\b|\b(?:tonight|tomorrow)\b/i;
+const AWAY = /\b(?:while|when|as|once|before|until|till?|by the time|as soon as|next time|if|during) (?:the )?(?:i\b|i['’]?m\b|im\b|my\b|the\b|night\b|mac\b|pc\b|windows\b|computer\b|laptop\b|gone\b|away\b|asleep\b|sleep)|\bover ?night\b|\bin the background\b|\b(?:by|for|in) (?:the |tomorrow )?(?:morning|evening)\b|\b(?:tonight|tomorrow)\b|\b(?:get|come|report) back to me\b|\b(?:tell|show|ping) me (?:later|when (?:you|it))\b|\blet me know (?:later|when (?:you|it['’]?s (?:done|ready)))|\bno (?:rush|hurry)\b|\btake your time\b/i;
 const TURN = /\b(?:every|each|daily|weekly|monthly|(?:mon|tues|wednes|thurs|fri|satur|sun)days)\b/i, WORK = /\b(?:research|look|find|compare|make|write|prepare|put together|figure|dig|investigate|study|page|report|list|summary|overview|rundown|give|get|tidy|clean|sort|check|see|buy|sell|send|e-?mail|text|post|pay|order|delete|empty|book|work on|collect|handle|do|run|free|check|scan|move|rename|copy|back up)\b/i, JOB = /\b(?:jobs?|mission)\b/i;
 const AFTER = /\b(?:while i (?:was|slept)|last night|overnight|results?|page|report|research|comparison|findings|ready|done|finished|did you|have you|working on|waiting|running|again|redo)\b|^(?:please |ok |no,? )*(?:cancel|stop|drop|kill|forget|scrap|end|never ?mind|show|open|read|see|let|what)\b/i;
 const BACK = /^(?:(?:please|ok|okay|no|so|and|jarvis)[ ,]+)*(?:cancel|stop|drop|kill|forget|scrap|end|never|show|open|read|what|did|have you|is|are|any|how)\b/i;          // about a job that is there: never said again by itself
@@ -34,11 +35,12 @@ export function create({ OS, ask, W = globalThis, look, remote, leads, claude, s
     return { text: r.say, say: r.short || r.say, links: L, visual: r.visual || undefined, intent: 'jobs', from: r.sources && r.sources.length ? 'Web pages, linked on the page' : phone() ? 'On this phone' : 'On this computer', private: r.private !== false, sources: r.sources || undefined };
   };
   const withClaude = async (r, t) => {                                                                                       // what he gave Claude stands in the same list
-    if (!r.jobs || !/\bjobs?\b|working on|waiting/i.test(t)) return r; const C = await Promise.race([Promise.resolve().then(async () => { const c = claude || (await import('../jobs.js?v=2')).createJobs(); return (await c.jobs()).list.filter((j) => j.state !== 'done').slice(-4); }).catch(() => []), new Promise((ok) => setTimeout(ok, 2500, []))]);
+    if (!r.jobs || !/\bjobs?\b|working on|waiting/i.test(t)) return r; const C = await Promise.race([Promise.resolve().then(async () => { const c = claude || (await import('../jobs.js?v=3')).createJobs(); return (await c.jobs()).list.filter((j) => j.state !== 'done').slice(-4); }).catch(() => []), new Promise((ok) => setTimeout(ok, 2500, []))]);
     if (!C.length) return r; if (!r.jobs.length) return null; return { ...r, say: `${r.say}\nWith Claude: ${C.map((j) => String(j.words).slice(0, 90)).join('; ')}.` };
   };
   async function hear(text) {
     let t = String(text || '').replace(/\s+/g, ' ').trim(); if (t.length < 2 || t.length > 6000) return null; const it = IT.exec(t); if (it && last) t = `do this while i am gone: ${last.replace(/[?.!]+$/, '')}`;
+    if (asksJob(t, ls)) { near = true; if (!/^\W*(?:show|open|read|give)\b/i.test(t)) t = 'show me the result'; }          // "did you finish", "what did you find": the page when it is there, and how far it is when not
     const k = his(t); if (!k) return null; const id = uid(), keep = k === 'new' && !BACK.test(t); if (keep) put(SAID, [...read(SAID, []), { uid: id, text: t, at: Date.now() }].slice(-20));
     let r = await OS.run('job_hear', { text: t, uid: id, can: await can(), near }).catch(() => null); if (r && r.off) r = null; if (!r) return null;                                     // no engine right now: the sentence stays and is taken next time
     if (keep) put(SAID, read(SAID, []).filter((x) => x.uid !== id)); if (!r.mine || !r.say) return null; r = await withClaude(r, t); if (!r) return null;
@@ -70,5 +72,5 @@ export function create({ OS, ask, W = globalThis, look, remote, leads, claude, s
     try { const K = W.navigator && W.navigator.locks; if (K) await K.request('olympus.jobs', { ifAvailable: true }, (l) => (l ? go() : null)); else await go(); } catch (e) { /* the next round */ } finally { if (wake) wake.release().catch(() => {}); busy = false; }
   }
   if (D && start >= 0) { setTimeout(round, start); setInterval(round, every); D.addEventListener('visibilitychange', () => { if (!D.hidden) setTimeout(round, 600); }); W.addEventListener('online', () => setTimeout(round, 600)); }
-  return { hear, note(text, reply) { near = !!(reply && reply.team === 'jobs'); if (!near && text && String(text).length > 7) last = String(text); }, round, refresh };
+  return { hear, sure: (t) => beside(t) || asksJob(t, ls), note(text, reply) { near = !!(reply && reply.team === 'jobs'); if (!near && text && String(text).length > 7) last = String(text); }, round, refresh };
 }

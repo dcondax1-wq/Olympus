@@ -120,8 +120,8 @@ def builder():
     check("b. docs/JARVIS_DEEP.md holds the exact capabilities objects of both pages, in this order: phone and browser, computer", m == [J.capabilities(), J.capabilities(True)])
     check("b. capabilities: the browser's own listening (speech) beside dictation and tts", all(J.CAPABILITIES.get(k) == {} for k in ("speech", "dictation", "tts", "db", "user")))
     tools = {t for x in J.CAPABILITIES["mcp"]["servers"] for t in x["tools"]}
-    check("b. no declared tool sends mail, deletes, or writes to Notion", tools == {"search_threads", "get_thread", "create_draft", "notion-search", "notion-fetch",
-          "notion-calendar-list-events", "fire_trigger"}, sorted(tools))
+    check("b. no declared tool sends mail, changes or deletes; Notion only gains a new page or event, after his yes", tools == {"search_threads", "get_thread", "create_draft", "notion-search", "notion-fetch",
+          "notion-calendar-list-events", "fire_trigger", "notion-create-pages", "notion-calendar-create-events"}, sorted(tools))
     lj = J.lines_json([{"d": "a", "x": "<b>"}, {"d": "b", "x": "y"}])
     check("b. know.json: one JSON array, one record per line, no raw '<'", json.loads(lj) == [{"d": "a", "x": "<b>"}, {"d": "b", "x": "y"}]
           and lj.count("\n") == 4 and "<" not in lj, lj)
@@ -276,7 +276,7 @@ def samples_and_modules(tmp):
     check("g. agency/factory/samples.json (invented clients with streets) is out twice: by its name and by its marks", J.practice(fac) and bool(J.NOT_DATA.search("agency/factory/samples.json")))
 
     src = put(os.path.join(tmp, "src3"), {
-        "deep.js": "import './brain.js?v=3';\nimport { mind } from './mind/index.js?v=2';\nexport { mind };", "brain.js": "export const top = 1;",
+        "deep.js": "import './brain.js?v=3';\nimport { mind } from './mind/index.js?v=3';\nexport { mind };", "brain.js": "export const top = 1;",
         "mind/index.js": "import { top } from '../brain.js?v=3';\nimport * as now from '../../jarvis/now.js';\nexport * from './brain.js';\nexport const mind = [top, now];\nexport const late = () => import('./sub/far.js');",
         "mind/brain.js": "export const inner = 2;", "mind/sub/far.js": "import '../../brain.js';"})
     t = os.path.join(tmp, "tree")

@@ -6,9 +6,9 @@
 // With a key the mind writes, plays a part and explains (MIND below): it gets his sentence, this talk and the engine's own first version, so the facts and prices stay true; it fails = that first version is
 // the answer. What looks private (brain.js looksPrivate), the block, his week, his list and "while I sleep" never go to an AI, and his name is taken out before and put back after.
 // Nothing here sends, signs up, applies, pays, posts or trades. Test: node tests/test_jarvis_work.mjs
-import { createJobs } from './jobs.js?v=2';
+import { createJobs } from './jobs.js?v=3';
 
-const SITES = (may) => import('./site60/index.js?v=2').then((m) => m.createSite60({ may })).catch(() => null);          // "build a site for Mike's Barber Shop": made on this device, never online
+const SITES = (may) => import('./site60/index.js?v=3').then((m) => m.createSite60({ may })).catch(() => null);          // "build a site for Mike's Barber Shop": made on this device, never online
 const ROLE = 'jarvis.practice', OVER = 'practice over';          // a customer is on the line: kept, so that opening JARVIS again (a new talk) lets him go
 const KEY = 'jarvis.work', MIND = /^(?:write|draft|reply|play|ideas|list|topic|explain|two|weekend|prop|proposal|cash|drop)$/, TEXT = /^(?:write|draft|reply|prop|proposal)$/, OPEN = /^(?:remote|money0?|fast|out|charge)$/;
 const HOW = { text: 'Answer with the finished text only, ready to copy: no title, no comment, no quotes. His plain voice: short, everyday words, no flattery.', play: 'Stay in the role of the owner of that business and answer with their next line only, one or two short sentences, not easy to win over. If he says stop, leave the role and give two honest tips about what he said.', say: 'Answer out loud in at most four short sentences, or a short list when he asked for several things.' };

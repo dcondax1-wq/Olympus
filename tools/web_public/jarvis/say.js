@@ -239,6 +239,20 @@ if (typeof win.addEventListener === 'function') {
 }
 /** 0..1, measured from the sound that is playing right now */
 export const level = () => { if (!job || !job.playing()) return 0; if (job.phone) return job.phone(); ears.getFloatTimeDomainData(buf); return loud(buf); };
+/** 24 bands of a sound, low to high, 0..1 (about 90 Hz to 7 kHz), from an analyser into `to`. Only a real sound has them; made up = never */
+export const BANDS = 24; let bins = null;
+export function bandsOf(a, to = new Float32Array(BANDS)) {
+  const n = a.frequencyBinCount; if (!bins || bins.length !== n) bins = new Uint8Array(n); a.getByteFrequencyData(bins); const hz = a.context.sampleRate / 2 / n;
+  for (let i = 0, lo = 90; i < BANDS; i++) { const hi = lo * 1.2, x = Math.max(1, Math.floor(lo / hz)), y = Math.min(n, Math.max(x + 1, Math.ceil(hi / hz))); let m = 0; for (let k = x; k < y; k++) if (bins[k] > m) m = bins[k]; to[i] = Math.max(0, Math.min(1, (m / 255 - 0.34 + i * 0.004) * 1.75)); lo = hi; }
+  return to;
+}
+/** the same 24 bands from bare samples (the microphone that is open anyway, for his words; never opened for looks) */
+export function bandsIn(x, rate, to = new Float32Array(BANDS)) {
+  const n = Math.min(x.length, 512), at = x.length - n; for (let i = 0, f = 98; i < BANDS; i++, f *= 1.2) { const w = 2 * Math.cos(2 * Math.PI * Math.min(f, rate * 0.48) / rate); let a = 0, b = 0; for (let k = 0; k < n; k++) { const c = x[at + k] + w * a - b; b = a; a = c; } const p = Math.sqrt(Math.max(0, a * a + b * b - w * a * b)) * 2 / n; to[i] = Math.max(0, Math.min(1, (20 * Math.log10(p + 1e-9) + 62 + i * 0.5) / 42)); }
+  return to;
+}
+if (typeof window !== 'undefined') window.JBANDS = bandsIn;      // for whoever holds an open microphone already (voice-mode1.js): one line there, no import
+const heard = new Float32Array(BANDS), bands = () => (!job || !job.playing() || job.phone || !ears || !ears.getByteFrequencyData ? undefined : safe(() => bandsOf(ears, heard), undefined));
 export const rms = () => { if (!job || !job.playing() || job.phone) return 0; ears.getFloatTimeDomainData(buf); let s = 0; for (const x of buf) s += x * x; return Math.sqrt(s / buf.length); };
 export const speaking = () => !!job && job.playing(), busy = () => !!job, current = () => (job ? job.handle : null);
 
@@ -311,7 +325,7 @@ function reply(input, o) {
   function tick(back) {
     if (back === true) alive = performance.now();          // he was away: the clock gets its time to start again
     if (over) return; clearTimeout(frame); frame = setTimeout(tick, 250); if (win.requestAnimationFrame && !raf) raf = win.requestAnimationFrame(() => { raf = 0; tick(); }); poke();
-    const t = now(), v = level(); lv += (v - lv) * (v > lv ? 0.5 : 0.12); if (lv < 0.004) lv = 0; if (o.lights !== false) tell('jarvis:level', { in: 0, out: +lv.toFixed(3), est: !!me.phone }); call('onlevel', lv);
+    const t = now(), v = level(); lv += (v - lv) * (v > lv ? 0.5 : 0.12); if (lv < 0.004) lv = 0; const bd = bands(); if (o.lights !== false) tell('jarvis:level', { in: 0, out: +lv.toFixed(3), est: !!me.phone, bands: bd }); else if (bd) tell('jarvis:bands', { bands: bd });      /* in a talk the talk itself sends the loudness; the pitch comes from here */ call('onlevel', lv);
     if (!on || me.phone) return;
     if (ctx.currentTime !== clock) { clock = ctx.currentTime; alive = performance.now(); } else if (!document.hidden && performance.now() - alive > 900) { if (performance.now() - alive > 3500) { me.finish('blocked'); return; } safe(() => ctx.resume().catch(() => null)); }      // a call or another app took the sound
     for (let k = Math.max(0, cur); k < L.length && L[k].sh && L[k].at <= t + 0.001; k++) if (k > told) { cur = k; told = k; L[k].w = -1; if (!L[k].lead) { call('onsentence', L[k].show, k, L[k].line); show('on'); } if (k > 8) { L[k - 8].raw = []; L[k - 8].n = 0; } } else cur = k;

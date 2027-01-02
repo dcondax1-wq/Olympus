@@ -1,0 +1,76 @@
+// Plumber: what the page says. Format: README.md
+export default {
+  id: 'plumber', say: 'plumbing company', thing: 'water', town: 'Cleveland',
+  names: ['Copper Bend Plumbing', 'Lakeline Pipe & Drain', 'Third Valve Plumbing'],
+  hero: { h: ['Water where it belongs. Nowhere else.', 'The drip stops today.', 'Hot showers. Dry floors. Quiet pipes.'],
+    sub: 'Leaks, clogs, water heaters and new bathrooms in {town}. Tell us what is dripping, and you hear when we can be there and what the first hour costs before anybody starts the van.' },
+  go: 'Get a plumber', call: 'Call now',
+  strip: ['Price before the wrench', 'Shoe covers at the door', 'Old parts shown to you', 'A call when we leave'],
+  about: { h: 'Nobody calls a plumber on a good day.',
+    p: ['There is water on the floor, or there is no water at all, or something in the basement smells. What you want in that moment is somebody who picks up, asks three useful questions and tells you which valve to turn until we arrive. That part is free.',
+      'In the house we look for the cause before we sell you a part. A toilet that keeps running needs a flapper for a few dollars, and most of the time that is all. You see the old piece and hear what caused it, and the price is agreed before a pipe comes apart.'] },
+  svc: { h: 'What we fix, and what we put in', p: 'From a dripping faucet to the pipe under the street.', list: [
+    { n: 'Leaks and burst pipes', t: 'A wet cabinet, a stain below the bathroom, a water bill that jumped. We find the spot with a moisture meter and open the wall as little as possible. The bad piece is cut out, not wrapped.', from: '220', i: 'drop' },
+    { n: 'Clogged drains', t: 'One slow sink is hair or grease close by. If several drains gurgle at once, it is the main line. We clear it with a cable or a water jet and can put a camera down to see why it happened.', from: '165', i: 'wrench' },
+    { n: 'Water heaters', t: 'No hot water, rusty water, a puddle under the tank. We repair when the tank is sound and replace when it is not, usually on the same day. Gas, electric, tankless and heat pump models.', from: '180', i: 'flame' },
+    { n: 'Toilets and faucets', t: 'Running, rocking, dripping or simply ugly. The usual parts ride in the van, so most of these are done in a single visit, caulk line included. Fixtures you bought yourself are fine.', from: '140', i: 'bath' },
+    { n: 'Sewer and main line', t: 'Tree roots, old clay pipe or a sunken joint, and you watch the camera picture with us. Sometimes a yearly cleaning is enough, sometimes a section has to be dug up or lined.', from: '290', i: 'search' },
+    { n: 'Bathroom and kitchen plumbing', t: 'Moving a shower, adding a sink, running pipes for a new kitchen before the walls close. We pressure test everything while you can still see it, and take photos, so you know where not to drill.', from: '1,400', i: 'home' }] },
+  steps: { h: 'What happens when you call', list: [
+    ['Three questions on the phone', 'Where is the water, can you turn it off, how old is the house. Then you get a time window of two hours.'],
+    ['A text when we are on the way', 'So you do not have to sit at the window.'],
+    ['We look, then we name a price', 'For the repair, in writing, on the spot. If you say no, you pay the visit and nothing else.'],
+    ['Fixed, tested, wiped up', 'We run the water for ten minutes, check every joint with dry paper and take the old parts with us.']] },
+  why: { h: 'How we treat your pipes and your house', list: [
+    ['The cause, not the puddle', 'High pressure, old galvanized steel or a missing hanger breaks the next pipe too, unless somebody deals with it. So we look there before we pack up.'],
+    ['Small holes in walls', 'We listen, measure and use a camera before we cut. If drywall has to open, it is a neat square that can be closed again.'],
+    ['Repair or replace, in numbers', 'If your tank heater is eleven years old, you see the cost of the repair next to a new one, and you choose. Most live ten to twelve years.'],
+    ['You learn your own valves', 'Before we leave, we show you the main shutoff and hang a tag on it. Next time you can stop the water in ten seconds.']] },
+  more: [
+    { id: 'now', type: 'first', label: 'Water everywhere', what: 'What to do in the first five minutes', why: { any: 'Somebody standing in water decides in seconds whom to call, and the page that helps first gets it.', cold: '{town} sees frost around {cold} times a year, and frozen pipes burst when they thaw.' },
+      h: 'Water on the floor right now?', p: 'Do these in order. You can call us while you do them.', list: [
+        ['Close the main valve', 'Usually where the pipe enters the house, in the basement or near the water meter. Turn it clockwise until it stops, or a quarter turn if it is a lever.'],
+        ['Open the lowest faucet', 'The water that is still in the pipes runs out there and not through your ceiling.'],
+        ['Stay out if power is wet', 'If water has reached outlets or the panel, do not step into it. Leave that room and have the power company or an electrician switch it off.'],
+        ['If you smell gas, leave', 'Touch no switch and light nothing. Go outside and call the gas company from there.']] },
+    { id: 'self', type: 'pick', label: 'Fix it yourself?', what: 'Says honestly when nobody has to come', why: { any: 'Telling people what they can do alone makes them believe you about the rest.' },
+      h: 'Do you need us at all?', p: 'Some of these are ten minutes and a five dollar part. Some are not.', list: [
+        ['The toilet keeps running', 'You can do it', 'Lift the lid and press on the rubber flapper. If the noise stops, buy a new flapper at any hardware store.'],
+        ['The sink drains slowly', 'Try first, then call', 'Clean the trap below it and use a plunger. Skip the chemical cleaner, it can damage old pipes and it burns skin.'],
+        
+        ['Several drains gurgle at once', 'Call us', 'The main line is blocking up. Stop running water, or it comes out at the lowest drain.'],
+        ['The ceiling has a brown stain', 'Call us', 'It has been leaking for a while. Shut off the bathroom above until somebody has looked.'],
+        ['The disposal hums and stands still', 'You can do it', 'Switch it off, turn the slot underneath with an Allen key, press the red button. Never put a hand in.']] },
+    { id: 'heater', type: 'compare', label: 'Water heaters', what: 'Water heater types side by side', why: { any: 'A new heater is the largest thing most people buy from a plumber, often in a hurry.' },
+      h: 'Which water heater for which house?', p: 'Prices are for a normal swap, tank out and tank in.', cols: ['Price with work', 'Lasts about', 'Right if'], rows: [
+        ['Gas tank', '$1,700 to $2,600', '10 to 12 years', 'you have gas and want it simple'],
+        ['Electric tank', '$1,400 to $2,200', '10 to 15 years', 'there is no gas in the house'],
+        ['Tankless gas', '$3,200 to $5,000', 'up to 20 years', 'long showers, little space'],
+        ['Heat pump', '$3,000 to $4,800', '12 to 15 years', 'you have a basement and watch the bill']] },
+    { id: 'winter', type: 'checks', label: 'Ready for frost', what: 'A checklist against frozen pipes', why: { any: 'It brings calls in the calm weeks of fall, before the rush.', cold: 'One hard night is enough, and {town} has {cold} cold days to choose from.' },
+      h: 'Is your house ready for a hard freeze?', p: 'Walk through once before winter. Tick what is true today.', list: [
+        ['The garden hose is still on', 'Water in the pipe behind it freezes inside the wall.'],
+        ['Pipes run along an outside wall', 'Open the cabinet doors on cold nights so warm air reaches them.'],
+        ['You see bare pipe in the crawl space', 'Foam sleeves cost a few dollars and take an afternoon.'],
+        ['There is a sink in the garage', 'It is the coldest room with water in it.'],
+        ['You travel in January', 'Leave the heat at 55 or higher and close the main valve.'],
+        ['Nobody knows where the main valve is', 'Find it on a calm day.']], end: 'Two or more? An hour of our time before the first frost is cheaper than one burst pipe.' }],
+  calc: { h: 'What will the visit cost?', p: 'An honest range for a repair, by how long it usually takes.', base: 95, per: 'visit', note: 'Example prices with small parts. Heaters, fixtures and digging are priced on site before we start.', fields: [
+    { k: 'per', q: 'How long will it take?', min: 1, max: 8, step: 1, start: 1, unit: 'hours', rate: 120 },
+    { k: 'x', q: 'When do you need us?', opts: [['Weekday', 1], ['Evening or Saturday', 1.35], ['Night or Sunday', 1.75]] },
+    { k: 'plus', q: 'While we are there', opts: [['Camera in the main line', 195], ['New shutoff valve under a sink', 85], ['Flush the water heater', 120]] }] },
+  gal: { h: 'Behind the wall', caps: ['Copper, freshly soldered', 'A new valve with a tag', 'Camera at forty feet', 'Dry basement in spring', 'Shower before the tile', 'Everything in its place'] },
+  area: { h: 'On the road in {town}', p: 'Two vans, so one is usually within half an hour of you. Older houses with cast iron and galvanized pipe are our daily work, and the parts for them ride along.' },
+  faq: [
+    ['Can you come today?', 'For running water, a blocked main line or no hot water, nearly always. Call instead of writing, it is faster. A dripping faucet can wait.'],
+    ['How much does a plumber cost per hour?', 'Count on 95 dollars for the visit and 120 for each hour on a weekday. Most repairs are done in one to two hours. You get the full price before we begin.'],
+    ['Why is my water bill suddenly so high?', 'Usually a running toilet, which can lose two hundred gallons a day without much noise. Put food color in the tank, and if the bowl is colored after fifteen minutes, that is your leak.'],
+    ['Is drain cleaner from the store a bad idea?', 'For a full clog, yes. It sits on top, heats up and can hurt old pipes, and it splashes at whoever opens the drain afterward. If you already used it, tell us.'],
+    ['How long does a water heater last?', 'Ten to twelve years for a tank, longer if the anode rod is changed and the sediment flushed out. The age is on the label, often hidden in the serial number.'],
+    ['Do I need a permit?', 'For a faucet or toilet no. For a new water heater, a moved drain or a sewer line most cities ask for one. If so, it is in the price.'],
+    ['What do I do about low water pressure?', 'Check whether it is one faucet or the whole house. One faucet is a clogged sieve at the tip, soak it in vinegar. The whole house can be a half closed valve, a worn pressure regulator or old steel pipe growing shut from the inside.']],
+  form: { h: 'Not urgent? Write to us', p: 'If water is running, please call. For everything else, a few words and a photo are perfect.', what: ['Something leaks', 'A drain is clogged', 'No hot water', 'New fixture or heater', 'Bathroom or kitchen project', 'Not sure what it is'], ask: 'What do you see, hear or smell?' },
+  hours: [['Mon to Fri', '7 AM to 6 PM'], ['Saturday', '8 AM to 2 PM'], ['Sunday', 'Emergencies only, by phone']],
+  offer: ['Know your valves', 'Book any repair this month and we label the shutoffs in your house and test each one.'],
+  team: ['The one who picks up at six', 'The one with the camera', 'The one who solders'],
+};

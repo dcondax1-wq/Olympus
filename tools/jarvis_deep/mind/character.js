@@ -82,6 +82,8 @@ export function sheet(o) {
   P.push('RIGHT NOW\n' + N.join('\n'));
   if (arr(o.about).length) P.push('WHAT HE TOLD YOU ABOUT HIMSELF (use it when it changes the answer, like a friend who remembers; never recite it, never say that you remember it):\n' + o.about.map((x) => '- ' + x).join('\n'));
   if (o.gist) P.push('EARLIER IN THIS TALK, in short:\n' + o.gist);
+  if (o.past) P.push(`YOUR LAST TALK, before this one, was about: ${o.past}. Only if he comes back to it.`);
+  if (o.it) P.push('WHAT HE MEANS\n' + o.it);
   if (o.records) P.push(`RECORDS (a copy, ${o.age || 'age unknown'}):\n${o.records}`);
   if (o.ready) P.push(`READY LINE (worked out by the page from the records for this very question: exact; say it in your own words, or better):\n${o.ready}`);
   if (arr(o.dashboards).length) P.push(`HIS PAGES (id: name):\n${o.dashboards.join('\n')}`);

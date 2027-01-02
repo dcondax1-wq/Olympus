@@ -1,8 +1,8 @@
 // MY MEMORY (memory.html, 12-26): what JARVIS keeps, to see, search, edit and forget. All words come from ../jarvis/recall.js (this device); no request carries one, nothing is logged.
-import { createRecall, HIDE } from '../jarvis/recall.js?v=4';
+import { createRecall, HIDE } from '../jarvis/recall.js?v=5';
 import { understand, dayOf, dayPlus, noDay } from '../jarvis/memstore.js';
 import { keyOf } from '../jarvis/learn.js?v=2';
-import { createNotice } from '../jarvis/notice.js?v=3';
+import { createNotice } from '../jarvis/notice.js?v=4';
 import { pageAbout, levelOf } from '../jarvis/mem/about.js?v=1';
 import { createSelf } from '../jarvis/mem/self.js?v=1';
 
@@ -154,7 +154,7 @@ document.querySelectorAll('[data-day]').forEach((b) => b.addEventListener('click
 const md = () => { const d = dayPlus(today(), noteDay); return { d, text: R.note(d).replace(/^(?!- )(\S.*)$/gm, '### $1') }; };
 $('mmCopy').addEventListener('click', async () => { const x = md(); try { await navigator.clipboard.writeText(`# ${x.d}\n\n${x.text}`); toast('Copied'); } catch (_) { toast('This browser did not allow the copy.'); } });
 $('mmObs').addEventListener('click', async () => {
-  const x = md(), b = $('mmObs'); b.disabled = true; let r = null; try { const V = await import('../jarvis/vault-link.js?v=8'), v = V.createVaultLink({}); await v.ready; r = await v.save({ title: 'Daily note', text: x.text }); } catch (_) { r = null; } b.disabled = false;
+  const x = md(), b = $('mmObs'); b.disabled = true; let r = null; try { const V = await import('../jarvis/vault-link.js?v=9'), v = V.createVaultLink({}); await v.ready; r = await v.save({ title: 'Daily note', text: x.text }); } catch (_) { r = null; } b.disabled = false;
   if (r && r.ok) { toast(`Saved: ${r.path}`); return; } if (r && r.uri) { toast('Opening your Obsidian app'); location.href = r.uri; return; } toast('That did not save. Copy it instead.');
 });
 $('mmOut').addEventListener('click', () => { const a = el('a'), u = URL.createObjectURL(new Blob([R.mem.exportJson()], { type: 'application/json' })); a.href = u; a.download = `jarvis-memory-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Your copy is in Downloads'); });

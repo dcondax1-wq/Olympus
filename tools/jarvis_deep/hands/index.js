@@ -10,7 +10,8 @@ import { createLine } from './calls.js';
 import { createLater } from './later.js';
 import { createShell } from './shell.js';
 import { createStats } from './stats.js';
-import { Say, useSafety, orderAsk, NOTRADE } from './guard.js';
+import { createRoutines } from '../../web_public/jarvis/apps60/routine.js';
+import { Say, closed, useSafety, orderAsk, NOTRADE } from './guard.js';
 export { PERMISSIONS } from './shell.js';
 const PRE = 'jarvis.hands.';
 const memory = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
@@ -19,7 +20,9 @@ const box = () => { try { const s = globalThis.localStorage; s.getItem('x'); ret
 const callsParts = async () => { const mod = await import('../../jarvis/calls/index.js').catch(() => null), x = await import('../../jarvis/calls/steps.json').catch(() => null); return mod && x ? { mod, steps: x.default || x } : null; };
 const safetyPart = () => import('../../jarvis/safety.js').catch(() => null);
 const handsList = () => (globalThis.JHANDS ? Promise.resolve(globalThis.JHANDS) : import('../../jarvis/hands.js').catch(() => null).then(() => globalThis.JHANDS || null));
-export const HELP = [['open Spotify', 'any app, folder or page'], ['call Nova on Discord', 'rings in Discord; FaceTime and phone on the Mac'], ['play Drake', 'pause, next, volume 30, what is playing'], ['look at my screen', 'I see it and answer'], ['find the file budget', 'then "open 1"'], ['note: milk and eggs', 'in Notes'], ['remind me tomorrow at 9 to call the bank', 'in Reminders'], ['put dentist on my calendar friday at 3', 'in Calendar'], ['text mom I am late', 'written and ready, you press send'], ['type: see you at five', 'into the window behind me'], ['set a timer for 10 minutes', ''], ['lock my computer', '']];
+export const HELP = [['open Spotify, Notes and my downloads', 'any app, folder, file or page, several at once'], ['work mode', 'also movie night, focus mode, gym time: "my routines" shows them, "my work mode is ..." makes it yours'], ['put Notes and Safari side by side', 'left, right, full screen, "hide everything", "put the windows back"'], ['close Spotify', 'the normal way, it still asks about unsaved work'], ['open my latest download', 'or my last screenshot, or "open the budget file"'], ['search YouTube for lofi beats', 'forty places: Amazon, eBay, Maps, Reddit ...'], ['call Nova on Discord', 'rings in Discord; FaceTime and phone on the Mac'], ['play Drake', 'next song, turn it down a bit, what is playing'], ['find the file about the roof quote', 'also what is written in it; "what did I download today"'], ['start a 25 minute focus block', 'music and a timer'], ['open everything I need for the website job', 'tell me once what belongs to it'], ['look at my screen', 'I see it and answer'], ['open bluetooth settings', 'any page of the settings; "dark mode"'], ['note: milk and eggs', 'in Notes'], ['remind me tomorrow at 9 to call the bank', 'in Reminders'], ['put dentist on my calendar friday at 3', 'in Calendar'], ['text mom I am late', 'written and ready, you press send'], ['type: see you at five', 'into the window behind me'], ['set a timer for 10 minutes', ''], ['lock my computer', '']];
+/** "what can you do here", in the words people use */
+const WHAT = /^(?:so )?(?:what (?:all )?(?:can|could) (?:you|i|your hands) (?:do|open|say|ask(?: you)?|control)(?: for me)?(?: (?:here|(?:on|with|in) (?:my|this|the) (?:mac|macbook|pc|computer|laptop|device|machine|window)))|what can your hands do|what can you (?:open|control)|(?:show me|tell me) what you can (?:do|open|control)(?: (?:here|on (?:my|this) (?:mac|macbook|pc|computer|laptop)))?|how do i use you(?: here| on (?:my|this) (?:mac|pc|computer|laptop))?|(?:list|show)(?: me)? your (?:hands|commands))$/i;
 
 export async function createHands(env) {
   const o = env || {}, ui = o.ui || {}, desktop = o.desktop || (o.use ? await o.use('desktop') : null), doc = o.doc || globalThis.document, summoned = []; if (!desktop || !desktop.install) return null;
@@ -52,6 +55,7 @@ export async function createHands(env) {
   jobs.list.push({ name: 'computer_float', does: 'Keeps the JARVIS window small and on top of the other windows, or puts it back.', args: { on: 'yes or no: float' }, ask: 'never', team: 'apphands', check: [], step: 'Window', ms: 90000, hear: /\b(?:float|floating|stay on top|on top of)\b/i, run: (a) => shell.float(!!a.on) });
   useSafety(o.safety || await safetyPart()); const parts = o.calls || await callsParts(), state = () => desktop.permissions.state('full-access').catch(() => '');
   if (parts && parts.mod && parts.steps) line = createLine({ ...parts, machine: () => machine, kind, ready, storage, now, allowed: async () => (await state()) === 'granted', tell: (d) => shell.notice(d.text) });
+  const routines = createRoutines({ storage, now });
   const byName = new Map(jobs.list.map((j) => [j.name, j]));
   list = o.hands || await handsList(); if (list) for (const j of [...jobs.list, ...(line ? line.tools : [])]) list.add(j);
   /** a question of a job goes to him, word for word; only his own yes goes on */
@@ -61,22 +65,51 @@ export async function createHands(env) {
   const tidy = (r) => (r ? { ok: r.ok !== false, links: [], from: 'This ' + (kind === 'win' ? 'PC' : 'Mac'), ...r, say: r.say || r.text } : r);
   /** his own sentence, before any AI. null = not for this computer */
   let song = -1e12;      // when he last spoke about music: then a bare "next" is the next song, else it is a word of his talk
+  /* what he asked last, when it was for this computer: "try again" does it once more (only what failed), "no, the other one" takes the next hit. Somebody else answered in between: forgotten */
+  let was = null; const AGAIN = /^(?:(?:no|ok|okay|hm+|please|well|jarvis|that (?:did not|didn'?t|didnt) work|nothing happened|it (?:did not|didn'?t|didnt) (?:work|open))[,. ]+)*(?:try (?:it |that )?(?:once )?(?:again|more)|(?:do (?:it|that) )?(?:once more|one more time|again)|retry|(?:that|it) (?:did not|didn'?t|didnt) (?:work|open)|nothing happened)[.! ]*$/i;
+  const OTHER = /^(?:(?:no|nope|nah|not that(?: one)?|wrong(?: one)?|i meant|i mean|open|show me|try|sorry)[,. ]+)*(?:the )?(?:other|second|next) (?:one|file|app|document)[.! ]*$|^(?:no[,. ]+)?(?:not that one|not this one|(?:that(?:'s| is) the )?wrong (?:one|file|app|document))[.! ]*$/i, KEEPS = /^computer_(?:note|remind|event|timer|type|copy)$/;
   async function hear(text, op = {}) {
+    const s = String(text || '').trim(); if (op.part || op.quiet) return hear1(text, op); const fresh = was && now() - was.at < 600000 ? was : null;
+    if (fresh && AGAIN.test(s)) { if (!fresh.redo) return tidy({ text: `That worked the first time: ${fresh.text}`, say: 'That worked the first time.', private: true }); const w = fresh.redo, r = w.length === 1 ? await hear1(w[0], op) : await several(w, op); if (r) keep(w.length === 1 ? w[0] : w.join(', then '), r, w); return r; }
+    if (fresh && fresh.pick && OTHER.test(s)) { try { await ready(); } catch (e) { return tidy({ ok: false, text: e.say || 'That did not work on this computer.' }); } const r = await jobs.other(); was = { ...fresh, at: now() }; return tidy(r || { ok: false, text: 'I had only that one. Say its name and I take it.' }); }
+    const r = await hear1(text, op); keep(s, r); return r;
+  }
+  /** redo: what "try again" says once more; null = it worked and must not happen twice (a note, a reminder, a timer, a text) */
+  function keep(s, r, w) {
+    if (!r || r.intent === 'routine' && !r.failed && r.ok === false || (line && !r.hand && !r.failed)) { was = null; return; } const k = r.hand || '', twice = k && KEEPS.test(k) || (!k && !r.failed?.length);
+    was = { at: now(), text: r.say || r.text, redo: r.failed && r.failed.length ? r.failed : r.ok === false ? w || [s] : twice ? null : [s], pick: /^computer_(?:open|file|find|newest|downloads)$/.test(k) };
+  }
+  async function hear1(text, op = {}) {
     if (text === 'toggle' && op.quiet) return tidy(await byName.get('computer_music').run({ do: 'toggle' }, { said: 'play or pause the music' })); const s = String(text || '').trim();
-    if (/^(?:hey |ok )?(?:jarvis,? )?(?:what can you do (?:on|with) (?:my|this) (?:mac|pc|computer|laptop)|what can your hands do)\??$/i.test(s)) return tidy({ text: 'On this computer you can say:\n' + HELP.map(([a, b]) => `- "${a}"${b ? ': ' + b : ''}`).join('\n'), say: 'Here is what I can do on this computer.' });
+    if (WHAT.test(s.replace(/^(?:hey |ok )?(?:jarvis,? )?/i, '').replace(/[?!. ]+$/, ''))) return tidy({ text: `On this ${M.word} you can say:\n` + HELP.map(([a, b]) => `- "${a}"${b ? ': ' + b : ''}`).join('\n'), say: `Here is what I can do on this ${M.word}.`, follow: ['Work mode', 'Put Notes and Safari side by side', 'Look at my screen'].map((x) => (kind === 'win' ? x.replace('Safari', 'Edge').replace('Notes', 'Spotify') : x)) });
+    /* his own routines ("work mode"): plain sentences of his, each one through this same door again */
+    const w = op.part ? null : routines.read(s), here = w && (!w.where || w.where === 'computer' || w.where === (kind === 'win' ? 'pc' : 'mac'));
+    if (w && w.do !== 'run') { const a = routines.act(w, { job: can, refuse: (x) => (orderAsk(x) ? NOTRADE : closed(x) || '') }); if (!a.go) return tidy(a); const r = await several(a.go, op, true); return tidy(r ? { ...r, text: `${a.text} ${r.text}`, say: `Kept. ${r.say}`, private: true } : a); }
+    if (w && here) { if (w.steps.some(orderAsk)) return tidy({ ok: false, text: NOTRADE }); const r = await several(w.steps, op, true), N = w.name[0].toUpperCase() + w.name.slice(1); return r && tidy({ ...r, text: `${N}. ${r.text}`, say: r.bad ? `${N} is on. ${r.bad}` : `${N} is on.`, follow: w.own ? undefined : [`What is in ${w.name}`], intent: 'routine' }); }
     /* a trade order in any dress: nothing of the sentence is done, also not its harmless half. Words to type are checked by the job itself (closedText), a link in them is no order */
     const two = op.part ? null : split(s), one = two ? null : read(s); if (two ? [s, ...two, ...two.map((x) => x.replace(/^open /i, ''))].some(orderAsk) : orderAsk(s) && (one || {}).name !== 'computer_type') return two || one ? tidy({ ok: false, text: NOTRADE }) : null;
-    if (two) { const out = []; for (const x of two) { if (op.signal && op.signal.aborted) break; const r = await hear(x, { ...op, part: true }); if (!r) { if (!out.length) break; out.push({ ok: false, text: `"${x}" I did not get.` }); break; } out.push(r); if (!r.ok || r.images) break; } if (out.length) { const t = out.map((r) => r.text).join(' '); return { ...out.at(-1), links: out.flatMap((r) => r.links || []), private: out.some((r) => r.private), text: t, say: out.map((r) => r.say || r.text).join(' ') }; } }
+    if (two) { const r = await several(two, op); if (r) return r; }
     let j = null; const f = /^(?:jarvis,? )?(?:(float|stay on top|float over (?:my|the) windows)|(?:stop floating|normal window|don'?t stay on top))$/i.exec(s); if (f) j = { name: 'computer_float', args: { on: !!f[1] } }; if (!j) j = read(/^(?:jarvis,? )?next\W*$/i.test(s) && now() - song < 1800000 ? 'next song' : s);
     /* whom to call or write to, and every open question about it ("Discord", a pasted link, "yes"), is CALLS'. What is plainly a job ("pause") goes first */
     if (line && (!j || j.soft || j.write)) { const w = j && j.write, r = (w && j.args.app ? await line.write(j.args) : await line.hear(s)) || (w ? await line.write(j.args) : null); if (r) return tidy(await settle(r)); }
     if (!j || j.write) return null;
     if (j.soft && !/^[^:?;,]{1,50}$/.test(j.args.what) && !/[a-z0-9]\.[a-z]{2,}/i.test(j.args.what)) return null;          // "open question for you: ..."
-    if (j.soft) { try { await ready(); } catch (e) { return tidy({ ok: false, text: e.say || 'That did not work on this computer.' }); } if (!await jobs.knows(j.args.what)) return null; }
+    if (j.soft === 'close') { try { await ready(); } catch (e) { return tidy({ ok: false, text: e.say || 'That did not work on this computer.' }); } if (!await jobs.isApp(j.args.what)) return null; }
+    else if (j.soft) { try { await ready(); } catch (e) { return tidy({ ok: false, text: e.say || 'That did not work on this computer.' }); } if (!await jobs.knows(j.args.what)) return null; }
     const e = { said: s, before: op.before || '', by: 'him', signal: op.signal, step: op.onStep ? (w) => op.onStep({ text: w, kind: 'do' }) : undefined }, job = byName.get(j.name);
     song = j.name === 'computer_music' ? now() : /^computer_volume$/.test(j.name) ? song : -1e12;
     let r; if (list) r = await list.run(j.name, j.args, e); else if (job.ask === 'first') { const t = job.will(j.args) + '. Shall I?'; r = { text: t, pending: { text: t, commit: () => job.run(j.args, e) } }; } else r = await job.run(j.args, e);
-    return tidy(await settle(r));
+    const z = tidy(await settle(r)); return z && { ...z, hand: j.name };
+  }
+  const can = (x) => !!read(x) || /^(?:call|ring|face ?time|hang up)\b/i.test(x);
+  /** several orders, in his order. One that fails is named and the others still happen; only what would land in the wrong window (typing) waits, and a no to the whole computer ends it */
+  async function several(L, op, mine) {
+    const out = [], failed = []; let bad = false; for (const x of L) {
+      if (op.signal && op.signal.aborted) break; const k = (read(x) || {}).name; if (bad && /^computer_(?:type|copy)$/.test(k)) { out.push({ ok: false, text: 'I typed nothing, because the step before did not work.' }); failed.push(x); continue; }
+      const r = (await hear(x, { ...op, part: true })) || { ok: false, text: `"${x}" I did not get.`, lost: true }; if (mine && r.ok === false && /^pause/i.test(x)) continue; out.push(r); if (r.ok === false) { bad = true; failed.push(x); } if (r.images || r.need === 'full-access') break; if (r.follow && r.pending) break;
+    }
+    if (!out.length || out.every((r) => r.lost)) return null; const t = [...new Set(out.map((r) => r.text))].join(' '), no = out.filter((r) => r.ok === false).map((r) => r.say || r.text).join(' ');
+    return { ...out.at(-1), hand: '', failed, ok: out.some((r) => r.ok !== false), links: out.flatMap((r) => r.links || []), private: out.some((r) => r.private), images: out.flatMap((r) => r.images || []).length ? out.flatMap((r) => r.images || []) : undefined, text: t, say: out.length > 3 ? `${out.length - out.filter((r) => r.ok === false).length} of ${out.length} done. ${no}`.trim() : [...new Set(out.map((r) => r.say || r.text))].join(' '), bad: no };
   }
   const H = { ...base, state: 'installed', button: '', kind, hear, settle, list, install: async () => 'installed', missing: () => '', jobs: jobs.list, line, later, shell,
     onSummon: (fn) => { summoned.push(fn); }, get keys() { return shell.keys; },

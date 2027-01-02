@@ -12,5 +12,5 @@ export function mount() {
   for (const f of ['jarvis/now.js', 'jarvis/plain.js', 'jarvis/deep-brain.js', 'renaissance/ren-live.js', 'jarvis/hands.js']) take(f);
   /* like the real build: the copy of the data layer never asks the network by itself */
   const rl = path.join(T, 'renaissance/ren-live.js'), src = readFileSync(rl, 'utf8'); writeFileSync(rl, src.replace(/^ {2}run\(\); setInterval.*\n.*visibilitychange.*\n/m, ''));
-  return (f) => import(pathToFileURL(path.join(T, 'deep', f)).href);
+  const load = (f) => import(pathToFileURL(path.join(T, 'deep', f)).href); load.dir = path.join(T, 'deep'); return load;      // dir: a test may put a pretend part there before it loads
 }

@@ -1,0 +1,14 @@
+/* THE TAKEOVER (jarvis-scenes.js, window.JBUILD): while something is built the panels slide out of the room and the core stands aside; the bar stays his.
+ * Only transform and opacity move. Everything is back the moment data-jb is gone. */
+#jbuild { position: fixed; z-index: 2147483001; inset: 0; pointer-events: none; }
+.jb-x { position: fixed; z-index: 2147483002; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 12px; min-width: 64px; min-height: 44px; padding: 0 16px; border: 1px solid rgba(118, 72, 190, .8); border-radius: 22px; background: rgba(12, 10, 20, .7); color: #e9e1fa; font: 600 17px/1 "Rajdhani", -apple-system, system-ui, sans-serif; cursor: pointer; } .jb-x[hidden] { display: none; } .jb-x:focus-visible { outline: 2px solid #c58bff; outline-offset: 2px; }
+#oct :is(.co, .md, .hd, .ms, .sb, .st) { transition: transform .36s cubic-bezier(.3, .7, .2, 1), opacity .3s linear; }
+html[data-oct="1"][data-jb] #oct .co.l { transform: translateX(-112%); opacity: 0; pointer-events: none; } html[data-oct="1"][data-jb] #oct .co.r { transform: translateX(112%); opacity: 0; pointer-events: none; }
+html[data-oct="1"][data-jb] #oct :is(.hd, .ms) { transform: translateY(-120%); opacity: 0; pointer-events: none; } html[data-oct="1"][data-jb] #oct .md { transform: translate(-50%, -300%); opacity: 0; pointer-events: none; } html[data-oct="1"][data-jb] #oct :is(.sb, .st) { opacity: 0; }
+html[data-oct="p"][data-jb] #oct > :not(.cm, .lk) { opacity: 0 !important; pointer-events: none; }
+html[data-jb] :is(.jvh .answer, .jvh .mon, #jline, #jsay, .jcore-s, .jcore-b, #toDesk, .rx-hud, .rx-walls, .rx-orbit, .rm-top, .jo-steps, #a2hs, #mis) { opacity: 0 !important; pointer-events: none !important; }
+/* the layer of the thing that is being made (the studio) waits unseen until the model lies down on its page: until then the room and the core are his */
+html[data-jb="1"] .jst { opacity: 0 !important; pointer-events: none !important; } html[data-jb="land"] .jst { transition: opacity .55s linear; }
+/* its words and buttons come when the page lies there, not under the plates that are still on their way */
+.jst > :is(.hd, .ft) { transition: opacity .35s linear; } @media (min-width: 1000px) { .jst > .pl { transition: opacity .35s linear; } } html[data-jb] .jst > :not(.ar) { opacity: 0; } html[data-jb="land"] .jb-cap { opacity: 0; transition: opacity .18s linear; }
+@media (prefers-reduced-motion: reduce) { #oct :is(.co, .md, .hd, .ms, .sb, .st) { transition: none; } }

@@ -5,7 +5,7 @@
 // Kept in the same place as everything he told (memstore.js, this phone only), shown and changed on the page My memory. Every reply is private: true. Kept at once, "undo" takes it back.
 // Never kept here: questions, orders, moods, guesses, passwords, his accounts and trades, numbers of money he spends (those have their own books), his own health and debts (learn.js asks first).
 // Plain ES2020, no DOM, no network. Test: tests/test_n0101_memory_knows.mjs
-import { createRecall, mirror, HIDE } from './recall.js?v=4';
+import { createRecall, mirror, HIDE } from './recall.js?v=5';
 import { dueIn, dayOf, dayPlus, keywords, hasSecret, noDay, understand, MEM_KEY } from './memstore.js';
 import * as LEARN from './learn.js?v=2'; const keyOf = LEARN.keyOf, secretKind = LEARN.secretKind, learn = LEARN.learn, isTell = LEARN.isTell, askTail = LEARN.askTail || (() => null), pieces = LEARN.pieces || ((t) => [t]), WHY = LEARN.WHY || {};          // by name of the module: a saved old learn.js has no pieces and no WHY
 export { askTail };
@@ -241,6 +241,8 @@ export function createKnows(o0) {
     did = { at: nowMs(), back, made: kept.filter((k) => !back.some((b) => b.id === k.id)), text: kept[0].text }; at('', kept.map((x) => ({ key: 'mem:' + x.id }))); seen.batch = true;
     const main = kept.filter((x, i) => !(x.on && /^I met \S+$/.test(x.text) && kept.length > 1)), P = kept.find((x) => x.kind === 'promise' && x.dir !== 'in' && !x.due); noday = P ? { id: P.id, at: nowMs() } : null; const old = back[0] && kept.find((k) => k.id === back[0].id);
     const L = (main.length ? main : kept).map((x) => (x.kind === 'promise' ? `${bare(x).slice(0, -1)}${x.due ? `, by ${on(x.due)}` : ''}.` : bare(x)));
+    // he tells a trouble ("my landlord wont fix the heat"): it is kept, and he gets the way out instead of "Got it" (./extra/sage.js, no network)
+    let help = null; try { const G = !fixed && !P && typeof window !== 'undefined' && window.JSAGE; if (G && G.hear && said.length < 200) { help = G.hear(said); if (!/^(?:scene|told)$/.test((help && help.intent) || '')) help = null; } } catch (_) { help = null; } if (help && help.text) return say('k_kept', help.text, ['I will remember that, too.'], { say: help.text, src: 'sage' });
     const A = fixed ? ['Corrected: ', 'Corrected. '] : ack(); return say('k_kept', `${A[0]}${L[0]}${P ? ' By when?' : ''}`, [...L.slice(1, 5), old && old.text !== back[0].text ? `Before that it was: ${bare(back[0])}` : ''], { say: `${A[1]}${L.slice(0, 2).join(' ')}${P ? ' By when?' : ''}` });
   }
   const undo = (back, made) => { for (const x of made) mem.forget(x.id); if (back.length) mem.restore(back); };

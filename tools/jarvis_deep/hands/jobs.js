@@ -6,8 +6,11 @@ import { check, spotifySteps, pasteSteps } from './steps.js';
 import { when, span, sayTime } from './when.js';
 import { best } from './near.js';
 import { words } from './stats.js';
-const SITES = { youtube: 'www.youtube.com', google: 'www.google.com', gmail: 'mail.google.com', maps: 'maps.google.com', twitter: 'x.com', x: 'x.com', reddit: 'www.reddit.com', instagram: 'www.instagram.com', tiktok: 'www.tiktok.com', netflix: 'www.netflix.com', twitch: 'www.twitch.tv', amazon: 'www.amazon.com', github: 'github.com', tradingview: 'www.tradingview.com', notion: 'www.notion.so', claude: 'claude.ai', chatgpt: 'chatgpt.com', kalshi: 'kalshi.com', espn: 'www.espn.com', wikipedia: 'en.wikipedia.org', linkedin: 'www.linkedin.com', facebook: 'www.facebook.com', whatsapp: 'web.whatsapp.com', discord: 'discord.com/app', spotify: 'open.spotify.com', hulu: 'www.hulu.com', 'google drive': 'drive.google.com', 'google docs': 'docs.google.com', 'google calendar': 'calendar.google.com', outlook: 'outlook.live.com', weather: 'weather.com' };
-const FIND = { youtube: 'https://www.youtube.com/results?search_query=', google: 'https://www.google.com/search?q=', amazon: 'https://www.amazon.com/s?k=', reddit: 'https://www.reddit.com/search/?q=', maps: 'https://www.google.com/maps/search/', wikipedia: 'https://en.wikipedia.org/w/index.php?search=' };
+import { createMore, readMore } from './more.js';
+import { siteOf, searchOf, ALL } from '../../web_public/jarvis/apps60/sites.js';
+import { cut } from '../../web_public/jarvis/apps60/routine.js';
+/** well-known pages and searches: one list for the site and for here (jarvis/apps60/sites.js) */
+const hostOf = (w) => { const x = siteOf(w); return x ? x.host : ''; }, BROWSER = /^(?:safari|(?:google )?chrome|firefox|edge|arc|brave)$/i;
 const FOLDERS = { downloads: 'Downloads', download: 'Downloads', desktop: 'Desktop', documents: 'Documents', pictures: 'Pictures', photos: 'Pictures', music: 'Music', movies: 'Movies', videos: 'Movies' };
 const ALIAS = { chrome: 'Google Chrome', 'vs code': 'Visual Studio Code', vscode: 'Visual Studio Code', code: 'Visual Studio Code', word: 'Microsoft Word', excel: 'Microsoft Excel', powerpoint: 'Microsoft PowerPoint', outlook: 'Microsoft Outlook', teams: 'Microsoft Teams', edge: 'Microsoft Edge', settings: 'System Settings', 'system preferences': 'System Settings', explorer: 'File Explorer', zoom: 'zoom.us' };
 const WIN = { 'system settings': 'Settings', 'zoom.us': 'Zoom', calendar: 'Calendar' };
@@ -16,7 +19,7 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const turn = {}; const say = (k, ...L) => { turn[k] = ((turn[k] ?? Math.floor(Math.random() * L.length)) + 1) % L.length; return L[turn[k]]; };
 
 export function createJobs(c) {
-  const { machine: m, later } = c; let found = [];
+  const { machine: m, later } = c; let at2 = -1, found = [];
   const act = async (L) => { const r = await m.steps(check(L, m.kind)); if (r.ok) return r; throw new Say({ accessibility: 'I need Accessibility for that: System Settings, Privacy & Security, Accessibility, turn on JARVIS (or Claude). Say "open that setting" and I take you there.', app: `${r.app} is not on this computer.`, front: 'Another window jumped in front, so I pressed nothing. Say it once more.' }[r.at] || 'That did not work on this computer.', { need: r.at }); };
   const app = async (said) => {
     let w = fold(said).replace(/^(?:the|my) | (?:app|application|program)$/g, '').trim(); w = fold(ALIAS[w] || w); if (m.kind === 'win' && WIN[w]) w = fold(WIN[w]); if (w.length < 2) return null;
@@ -26,26 +29,28 @@ export function createJobs(c) {
 
   /* ------------------------------------------------------------ open */
   async function open({ what }, env) {
-    const t = one(what, 300), f = fold(t), no = closed(t); if (no) throw new Say(no);
+    let t = one(what, 300); const into = / (?:in|on|with) (?:the |my )?(safari|(?:google )?chrome|firefox|edge|arc|brave)(?: browser)?$/i.exec(t); if (into) t = t.slice(0, into.index).trim(); const f = fold(t), no = closed(t); if (no) throw new Say(no);
     const n = /^(?:number |file |the )?(?:(\d{1,2})|(first|second|third|fourth|fifth)(?: one)?|it|that(?: one| file)?)$/.exec(f);
     if (n && found.length) { const i = n[1] ? +n[1] : { first: 1, second: 2, third: 3, fourth: 4, fifth: 5 }[n[2]] || 1, p = found[i - 1]; if (!p) throw new Say(`I only have ${found.length} of them.`); return file(p); }
     const folder = FOLDERS[f.replace(/^(?:the|my) | folder$/g, '').replace(/^(?:the|my) | folder$/g, '')]; if (folder && (/folder/.test(f) || !/^(?:music|photos)$/.test(f))) { const d = m.kind === 'win' && folder === 'Movies' ? 'Videos' : folder; await m.openFolder(c.home + (m.kind === 'win' ? '\\' : '/') + d); return { text: `${d} is open.` }; }
     const site = f.replace(/^(?:the|my) /, '').replace(/ (?:web ?site|web ?page|page|dot com|com)$/, ''), web = /\b(?:website|web site|web page|webpage|dot com|in (?:the|my) browser)\b|[a-z0-9-]\.[a-z]{2,}(?:\/|$)|^https?:/i.test(t);
-    if (!web) { const a = await app(t); if (a) { appOk(a.name); await m.openApp(a); return { text: say('open', `${a.name} is coming up.`, `Opening ${a.name}.`, `${a.name}, here it is.`) }; } }
-    const u = SITES[site] ? url(SITES[site]) : web ? url(t.replace(/\s+dot\s+/gi, '.').replace(/\s+/g, '').replace(/^(?:the|my)/i, '')) : null;
+    if (!web && !into) { const a = await app(t); if (a) { appOk(a.name); await m.openApp(a); picked = a.name; found = []; at2 = -1; return { text: say('open', `${a.name} is coming up.`, `Opening ${a.name}.`, `${a.name}, here it is.`) }; } }
+    const u = hostOf(site) ? url(hostOf(site)) : web && !/[a-z0-9-]\.[a-z]{2,}(?:\/|$)|dot com|^https?:/i.test(t) ? null : web ? url(t.replace(/\s+dot\s+/gi, '.').replace(/\s+/g, '').replace(/^(?:the|my)/i, '')) : null;
     if (u) {
-      const host = u.hostname.replace(/^www\./, ''), brand = host.split('.').slice(-2)[0], plainly = Object.values(SITES).some((s) => s.split('/')[0] === u.hostname), go = async () => { await m.link(u.href); return { text: `${host} is open in your browser.`, links: [{ href: u.href, label: host }] }; };
+      const host = u.hostname.replace(/^www\./, ''), brand = host.split('.').slice(-2)[0], plainly = ALL().some((s) => s.host.split('/')[0] === u.hostname), go = async () => { const b = into && m.linkIn ? await app(into[1]) : null; if (b) await m.linkIn(u.href, b); else await m.link(u.href); return { text: `${host} is open in ${b ? b.name : 'your browser'}.`, links: [{ href: u.href, label: host }] }; };
       /* an address he did not say himself, or one that carries a long tail (that is how things leak out): he sees the whole of it first */
       if ((grounded(env.said, brand) || grounded(env.said, host) || (plainly && grounded(env.said, site))) && (u.search + u.hash).length < 120) return go();
       const text = `Open ${host}${u.pathname.length > 1 || u.search ? ' (' + (u.pathname + u.search).slice(0, 300) + ')' : ''}?`; return { text, pending: { text, commit: go } };
     }
-    throw new Say(`I do not see ${t} on this ${m.word}.`);
+    /* nothing here is called that: the nearest way is the web, in the same breath */
+    const q = t.replace(/^(?:the|my) /i, '').replace(/ (?:app|web ?site|web ?page|page)$/i, ''), g = searchOf('google', web ? q + ' official site' : q); if (web && grounded(env.said, q)) { await m.link(g.href); return { text: `I do not know the address of ${q}, so I looked it up: take the first hit.`, links: [{ href: g.href, label: 'Google' }] }; }
+    return { ok: false, text: `${cap(q)} is not on this ${m.word}. I can look it up on the web.`, links: [{ href: g.href, label: `Search for ${q}` }], follow: [`Search the web for ${q}`] };
   }
-  async function file(p) { if (!pathOk(p, c.home)) throw new Say('That file stays closed here.'); try { await c.desktop.shell.openPath(p); } catch (e) { throw new Say(/^EPERM/.test(e.message) ? 'That one is a program, not a document. Open it yourself if you trust it.' : /^ENOENT/.test(e.message) ? 'That file has moved.' : 'That file did not open.'); } return { text: `${p.split(/[\\/]/).pop()} is open.`, private: true }; }
+  async function file(p) { if (!pathOk(p, c.home)) throw new Say('That file stays closed here.'); at2 = found.indexOf(p); if (at2 < 0) { found = [p]; at2 = 0; } picked = null; try { await c.desktop.shell.openPath(p); } catch (e) { throw new Say(/^EPERM/.test(e.message) ? 'That one is a program, not a document. Open it yourself if you trust it.' : /^ENOENT/.test(e.message) ? 'That file has moved.' : 'That file did not open.'); } return { text: `${p.split(/[\\/]/).pop()} is open.`, private: true }; }
   async function search({ where, query: q }, env) {
-    const s = fold(where), base = FIND[s]; if (!base) throw new Say('I can search YouTube, Google, Amazon, Reddit, Maps and Wikipedia here.'); const t = one(q, 100); if (!t) throw new Say('For what?');
-    const go = async () => { await m.link(base + encodeURIComponent(t)); return { text: `${cap(s)}, ${t}.`, links: [{ href: base + encodeURIComponent(t), label: cap(s) }] }; };
-    if (grounded(env.said, t)) return go(); const text = `Search ${cap(s)} for "${t}"?`; return { text, pending: { text, commit: go } };
+    const t = one(q, 100), S = searchOf(where, t); if (!S) throw new Say('I search YouTube, Google, Amazon, eBay, Reddit, Maps, Wikipedia and thirty more here. Which one?'); if (!t) throw new Say('For what?');
+    const go = async () => { await m.link(S.href); return { text: `${S.name}, ${t}.`, links: [{ href: S.href, label: S.name }] }; };
+    if (grounded(env.said, t)) return go(); const text = `Search ${S.name} for "${t}"?`; return { text, pending: { text, commit: go } };
   }
 
   /* ------------------------------------------------------------ music and sound */
@@ -66,8 +71,8 @@ export function createJobs(c) {
     return { text: song(r) ? `${song(r)}.` : d === 'next' ? 'Next one.' : d === 'previous' ? 'One back.' : 'Playing.' };
   }
   async function volume({ level }) {
-    const t = fold(level); let v; if (/^(?:mute|silence|off)$/.test(t)) v = 'mute'; else if (/^(?:unmute|on)$/.test(t)) v = 'unmute'; else if (/^(?:up|louder|down|quieter|softer|lower)$/.test(t)) v = /up|louder/.test(t) ? 'up' : 'down'; else v = int(/max|full/.test(t) ? 100 : /half/.test(t) ? 50 : String(level).replace(/[^\d.]/g, ''), 0, 100, 'How loud, 0 to 100?');
-    if ((v === 'up' || v === 'down') && m.kind === 'mac') v = Math.max(0, Math.min(100, (await m.volume('now')) + (v === 'up' ? 12 : -12))); const n = await m.volume(v);
+    const t = fold(level); let v; if (/^(?:mute|silence|off)$/.test(t)) v = 'mute'; else if (/^(?:unmute|on)$/.test(t)) v = 'unmute'; else if (/^(?:up|louder|down|quieter|softer|lower)(?: a bit)?$/.test(t)) v = /up|louder/.test(t) ? 'up' : 'down'; else v = int(/max|full/.test(t) ? 100 : /half/.test(t) ? 50 : String(level).replace(/[^\d.]/g, ''), 0, 100, 'How loud, 0 to 100?');
+    if ((v === 'up' || v === 'down') && m.kind === 'mac') v = Math.max(0, Math.min(100, (await m.volume('now')) + (v === 'up' ? 1 : -1) * (/bit/.test(t) ? 6 : 12))); const n = await m.volume(v);
     return { text: v === 'mute' ? 'Muted.' : v === 'unmute' ? 'Sound is back.' : Number.isFinite(n) ? `Volume ${n}.` : v === 'up' ? 'Louder.' : 'Softer.' };
   }
 
@@ -79,8 +84,22 @@ export function createJobs(c) {
       return { text: 'I have your screen.', images: [new Blob([b], { type: 'image/jpeg' })], then: one(question, 400) || 'What is on my screen? Tell me what matters.', private: true };
     } finally { await c.desktop.fs.rm(f, { force: true }).catch(() => {}); await c.show(); }
   }
-  async function find({ name }) {
-    const q = query(name), L = (await m.find(q)).filter((p) => pathOk(p, c.home)); found = [...new Set(L)].slice(0, 8); if (!found.length) return { text: `No file called ${q} on this ${m.word}.`, private: true };
+  /** by its name; inside = also what is written in it ("the file about the roof quote"). A program's own files and code folders are no answer */
+  async function find({ name, inside }) {
+    const q = query(name); if (!/^(?:yes|true|1)$/i.test(String(inside ?? ''))) return hits((await m.find(q)).filter((p) => pathOk(p, c.home)), q);
+    const w = query(q.replace(/\b(?:the|a|an|my|of|for|and|with|from|to|in|on)\b/gi, ' ').trim() || q), N = await m.find(w).catch(() => []), T = await m.about(w), W = fold(w).split(' '), last = (p) => fold(p.split(/[\\/]/).pop());
+    const L = [...new Set([...N, ...T])].filter((p) => pathOk(p, c.home) && /\.(?:pdf|docx?|pages|txt|md|rtf|xlsx?|csv|numbers|pptx?|key|html?|eml|emlx|jpe?g|png|heic)$/i.test(p) && !/[\\/](?:node_modules|Library|AppData|\.[^\\/]+)[\\/]/.test(p)), pts = (p) => W.filter((x) => last(p).includes(x)).length;
+    const r = hits(L.map((p, i) => [p, pts(p), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map((x) => x[0]), q); return found.length ? r : { text: `No file about ${q} on this ${m.word}. Say one word that must be in it.`, private: true };
+  }
+  /** his next wish after a wrong pick: the second file of the same search, another app of nearly the same name; null = there was only one */
+  let picked = null;
+  async function other() {
+    if (found.length > 1) { at2 = (at2 + 1) % found.length; return file(found[at2]); }
+    if (picked) { const k = fold(picked).split(' ')[0], a = (await m.apps()).filter((x) => fold(x.name) !== fold(picked) && fold(x.name).split(' ').includes(k) && !closed(x.name)); if (a.length === 1) { picked = a[0].name; await m.openApp(a[0]); return { text: `${a[0].name} is coming up.` }; } if (a.length) return { text: `Which one: ${a.slice(0, 5).map((x) => x.name).join(', ')}?`, follow: a.slice(0, 3).map((x) => 'Open ' + x.name) }; }
+    return null;
+  }
+  function hits(L, q) {
+    found = [...new Set(L)].slice(0, 8); at2 = -1; picked = null; if (!found.length) return { text: `No file called ${q} on this ${m.word}.`, private: true };
     const I = found.map((p) => { const x = p.split(/[\\/]/); return [x.pop(), x.pop() || '']; }); return { text: (found.length === 1 ? `One: ${I[0][0]}, in ${I[0][1]}. Say "open it".` : I.map(([n, d], i) => `${i + 1}. ${n} (${d})`).join('\n') + '\nSay "open 1".'), say: found.length === 1 ? `One: ${I[0][0]}. Shall I open it?` : `${found.length} of them. Which number?`, private: true };
   }
   const running = async () => { const L = (await m.running()).apps.filter((a) => a && !/^(?:Claude|JARVIS.*)$/i.test(a)); return { text: L.length ? `Open now: ${L.slice(0, 14).join(', ')}.` : 'Nothing else is open.' }; };
@@ -119,14 +138,14 @@ export function createJobs(c) {
   const J = (name, does, args, run, more) => ({ name, does, args, run, ask: 'never', team: 'apphands', ms: 90000, step: 'On your ' + m.word, ...more }), C = m.word;
   /** does this word open something here? For his bare "open X": what this computer does not know belongs to somebody else */
   const OWN = /^(?:the |my )?(?:home|news|today|personal|data|trading|money|accounts?|planner|agency|jarvis|brief|research|videos?)(?: page| room| hub| dashboard)?$/;
-  async function knows(what) { const t = one(what, 200), f = fold(t); if (OWN.test(f) && !/\bapp\b/.test(f)) return false; if (closed(t)) return true; if (found.length && /^(?:number |file |the )?(?:\d{1,2}|first|second|third|fourth|fifth|it|that)\b/.test(f)) return true; if (FOLDERS[f.replace(/^(?:the|my) | folder$/g, '')] || SITES[f.replace(/^(?:the|my) | (?:website|page)$/g, '')] || /^(?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|ai|co|tv|gov|edu|app|dev|gg|me|news)(?:\/\S*)?$/i.test(t)) return true; try { return !!(await app(t)); } catch (e) { return false; } }
+  async function knows(what) { const t = one(what, 200), f = fold(t); if (OWN.test(f) && !/\bapp\b/.test(f)) return false; if (closed(t)) return true; if (found.length && /^(?:number |file |the )?(?:\d{1,2}|first|second|third|fourth|fifth|it|that)\b/.test(f)) return true; if (FOLDERS[f.replace(/^(?:the|my) | folder$/g, '')] || hostOf(f) || / (?:in|on|with) (?:safari|(?:google )?chrome|firefox|edge|arc|brave)$/i.test(t) || / web ?(?:site|page)$/.test(f) || /^(?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|ai|co|tv|gov|edu|app|dev|gg|me|news)(?:\/\S*)?$/i.test(t)) return true; try { return !!(await app(t)); } catch (e) { return false; } }
   const list = [
     J('computer_open', `Opens an app, a folder, a web page or a file from the last search on his ${C}.`, { what: 'the app, folder, page or file number, as he said it' }, open, { hear: /\b(?:open|launch|start|pull up|bring up|go to|show me)\b/i, check: ['what'], step: 'Opening', will: (a) => `Open ${a.what} on your ${C}` }),
-    J('computer_search', `Opens a search page in his browser on his ${C}: youtube, google, amazon, reddit, maps, wikipedia. Only when he wants the page itself.`, { where: 'youtube, google, amazon, reddit, maps or wikipedia', query: 'what to look for' }, search, { hear: /\b(?:search|look up|find)\b.{0,60}\b(?:on|in) (?:youtube|google|amazon|reddit|maps|wikipedia)\b|\b(?:youtube|google|amazon|reddit)\b.{0,10}\b(?:search|for)\b/i, check: ['where'], step: 'Opening' }),
+    J('computer_search', `Opens a search page in his browser on his ${C}: youtube, google, amazon, ebay, reddit, maps, wikipedia and thirty more. Only when he wants the page itself.`, { where: 'youtube, google, amazon, ebay, etsy, reddit, maps, wikipedia, github, pinterest, tiktok, x, netflix, yelp, zillow ...', query: 'what to look for' }, search, { hear: /\b(?:search|look up|find|google)\b/i, check: ['where'], step: 'Opening' }),
     J('computer_music', `Music on his ${C}: play a song or an artist, pause, next, previous, what is playing.`, { do: 'play, pause, next, previous or now', what: 'optional: the song, artist or playlist', app: 'optional: spotify or apple music' }, music, { hear: /\b(?:play|pause|resume|skip|next (?:song|track|one)|previous|music|song|track|spotify|what(?:'?s| is) playing)\b/i, check: ['what'], step: 'Music', will: (a) => (a.what ? `Play ${a.what}` : `Music: ${a.do}`) }),
     J('computer_volume', `Sets the sound of his ${C}.`, { level: '0 to 100, up, down, mute or unmute' }, volume, { hear: /\b(?:volume|louder|quieter|softer|mute|unmute|turn (?:it|that|the (?:sound|music)) (?:up|down|off))\b/i, check: [], step: 'Sound' }),
     J('computer_look', `Takes a picture of his screen and looks at it, when he asks about what is on it.`, { question: 'optional: what he wants to know about it' }, shot, { hear: /\b(?:screen ?shot|(?:on|at|see|look at) (?:my|the|this) screen|what am i looking at)\b/i, check: [], step: 'Looking', private: true, will: () => 'Look at your screen' }),
-    J('computer_find', `Finds files by name on his ${C}.`, { name: 'words of the file name' }, find, { hear: /\b(?:find|where(?:'?s| is)|look for|search for)\b.{0,40}\b(?:file|folder|document|pdf|picture|photo|video|spreadsheet|screenshot|download)s?\b/i, reads: true, private: true, step: 'Searching' }),
+    J('computer_find', `Finds files on his ${C}, by name or by what is written in them.`, { name: 'words of the file name, or what it is about', inside: 'optional: yes = also look at what is written in the files' }, find, { hear: /\b(?:find|where(?:'?s| is)|look for|search for)\b.{0,40}\b(?:file|folder|document|pdf|picture|photo|video|spreadsheet|screenshot|download)s?\b/i, reads: true, private: true, step: 'Searching' }),
     J('computer_apps', `Says which apps are open on his ${C}.`, {}, running, { hear: /\bwhat(?:'?s| is| apps are| programs are) (?:open|running)\b/i, reads: true, step: 'Looking' }),
     J('computer_stats', `Battery, processor, memory and disk of his ${C}.`, {}, async () => ({ text: words(await m.stats(), m.word) }), { hear: /\b(?:battery|processor|cpu|ram|disk space|storage)\b|\bhow(?:'?s| is) my (?:mac|macbook|pc|computer|laptop)\b/i, reads: true, step: 'Looking' }),
     J('computer_note', `Writes a note on his ${C}.`, { text: 'the note' }, note, { hear: /\b(?:note|write (?:this |that |it )?down|jot)\b/i, step: 'Writing' }),
@@ -139,6 +158,7 @@ export function createJobs(c) {
     J('computer_type', `Puts a text into the window behind JARVIS, as if he pasted it. Never sends it.`, { text: 'the exact text' }, type, { ask: 'first', hear: /\b(?:type|paste|dictate|put (?:this|that|it) in(?:to)?)\b/i, will: (a) => `Paste this into the window behind me: "${a.text}"`, step: 'Typing' }),
     J('computer_lock', `Locks his ${C}.`, {}, lock, { hear: /\block\b.{0,20}\b(?:mac|macbook|pc|computer|laptop|screen|it)\b/i }),
     J('computer_allow', `Opens the page of the system settings where he switches on what JARVIS needs.`, { which: 'optional: accessibility, screen or automation' }, pane, { hear: /\b(?:open (?:that|the) setting|accessibility|screen recording)\b/i, check: [], ready: () => true }),
+    ...createMore(c, { app, file, found: (L) => hits(L, ''), keep: (L) => { found = [...new Set(L)].slice(0, 8); at2 = -1; picked = null; } }, J),
   ].map((j) => ({ ...j, run: async (a, env) => {
     const e = { said: '', ...env };
     try { await c.ready(e); if (e.signal && e.signal.aborted) return { ok: false, text: 'Stopped.' }; const r = await j.run(a, e); return deep(r); } catch (x) { return fail(x); }
@@ -146,14 +166,16 @@ export function createJobs(c) {
   const deep = (r) => (r && r.pending ? { ...r, pending: { ...r.pending, commit: wrap(r.pending.commit) } } : r);
   function fail(x) { return { ok: false, text: named(x) ? x.say : 'That did not work on this computer.', need: x && x.need, ...(named(x) ? {} : { note: String((x && x.message) || x).slice(0, 160) }) }; }
   function wrap(f) { return async () => { try { return deep(await f()); } catch (x) { return fail(x); } }; }
-  return { list, knows };
+  /** is this word an app here? ("close the deal" is not for this computer) */
+  const isApp = async (w) => { for (const x of one(w, 120).split(/\s*(?:,|\band\b|&)\s*/i).filter(Boolean)) { if (closed(x) || /^(?:claude|jarvis)$/i.test(x)) return true; try { if (await app(x)) return true; } catch (e) { /* not here */ } } return /^(?:everything|all|all (?:the |my )?(?:apps|windows|programs))$/i.test(one(w)); };
+  return { list, knows, isApp, other: async () => { try { return await other(); } catch (x) { return fail(x); } } };
 }
 
 /* ------------------------------------------------------------ his own exact words -> the job, without any AI */
 const W = '(?:mac|macbook|pc|computer|laptop)';
 export const strip = (t) => one(t, 600).replace(/^(?:(?:hey|ok|okay|yo|alright|so|well|please|jarvis|sir|buddy)\b[,.! ]*)+/i, '').replace(/^(?:can|could|would|will) you (?:please |just )?|^(?:i want you to|i need you to|i(?:'d| would) like you to|go ahead and|just|please) /i, '').replace(/[ ,]*(?:for me|please|right now|real quick|jarvis|sir|thanks|thank you|on (?:my|the) (?:mac|macbook|pc|computer|laptop))[.! ]*$/i, '').replace(/[.! ]+$/, '').trim();
 export function read(text) {
-  const t = strip(strip(text)), s = t.toLowerCase(); let m; const j = (name, args) => ({ name, args: args || {} }); if (!t || t.length > 400) return null;
+  const t = strip(strip(text)), s = t.toLowerCase(); let m; const j = (name, args) => ({ name, args: args || {} }); if (!t || t.length > 400) return null; { const x = readMore(t); if (x) return x; }
   if (/^(?:take (?:a )?|grab (?:a )?)?screen ?shot(?: (?:this|that|it))?$/.test(s)) return j('computer_look', {});
   if ((m = /^(?:take a screenshot and|(?:take a )?look at (?:my|the|this) screen(?: and|,)?)\s*(.*)$/i.exec(t))) return j('computer_look', { question: m[1] });
   if (/^(?:what(?:'?s| is) (?:this |that )?on my screen|what am i looking at|can you see my screen)\??$/.test(s)) return j('computer_look', { question: 'What is on my screen?' });
@@ -180,16 +202,16 @@ export function read(text) {
     const a = /^([\w.'-]+)(?: (?!I\b|I['’])([A-Z0-9][\w.'-]*))?(?: (?:on|in) ([Dd]iscord))?(?:,| that| saying|:)?(?: +([\s\S]{1,1500}))?$/.exec(m[1]), b = /^([\w.'-]+)(?: (?:on|in) (discord))?(?:,| that| saying|:)?(?: +([\s\S]{1,1500}))?$/i.exec(m[1]), two = a && a[2] && /[A-Z0-9]/.test(a[1]) && !/^(?:mom|dad|mum|ma|pa|bro|sis)$/i.test(a[1]), x = two ? [a[1] + ' ' + a[2], a[3], a[4]] : b ? [b[1], b[2], b[3]] : null;
     if (x && x[2] && !/^(?:me|it|this|that|us|you|back|from|messages?|the|a|an|him|her|them)$/i.test(x[0].split(' ')[0])) return { ...j('message_person', { who: x[0], text: cap(x[2].trim()), ...(x[1] ? { app: 'discord' } : {}) }), write: true };
   }
-  if ((m = /^(?:search|look up) (?:(youtube|google|amazon|reddit|maps|wikipedia) for (.{2,100})|(.{2,100}) on (youtube|google|amazon|reddit|maps|wikipedia))$/i.exec(t))) return j('computer_search', { where: m[1] || m[4], query: m[2] || m[3] });
+  if (((m = /^(?:search|check|look on|go on|go to) ([a-z][\w &+]{0,20}?) (?:for|and (?:find|search(?: for)?|look for|look up)) (.{2,100})$/i.exec(t)) && searchOf(m[1], 'x')) || ((m = ((x) => x && [x[0], x[2], x[1]])(/^(?:search(?: for)?|look up|look for|find(?: me)?) (.{2,100}) (?:on|in) (?:the )?([a-z][\w &+]{0,20})$/i.exec(t))) && searchOf(m[1], 'x')) || ((m = /^open(?: up)? ([a-z][\w &+]{0,20}?) and (?:search(?: for)?|look up|look for|find(?: me)?) (.{2,100})$/i.exec(t)) && searchOf(m[1], 'x'))) return j('computer_search', { where: m[1], query: m[2] });
   if ((m = /^google (?!(?:calendar|docs|drive|maps|meet|mail|photos|sheets|slides|translate|home|play|earth|is|was|has|does|earnings|stock|shares?)\b)(.{2,100})$/i.exec(t)) || (m = /^(?:search|browse)(?: the)? (?:web|internet|online|google) for (.{2,100})$/i.exec(t))) return j('computer_search', { where: 'google', query: m[1] });
   if (/^open (?:that|the) settings?(?: page)?$/.test(s)) return j('computer_allow', { which: 'accessibility' });
   if ((m = /^(?:type|paste)(?: (?:this|that|out))?[:, ]+(.{2,})$/i.exec(t))) return j('computer_type', { text: m[1] });
-  if ((m = /^(?:open|launch|start|fire up|pull up|bring up)(?: up)? (.{1,120})$/i.exec(t))) return { ...j('computer_open', { what: m[1].replace(/^(?:the|my|up) (?=\S+ (?:app|folder|website)$)/i, '') }), soft: true };
+  if ((m = /^(?:open|launch|start|fire up|pull up|bring up|switch to|switch over to|go to|load|get me to|take me to|show me)(?: up)? (.{1,120})$/i.exec(t)) && !(/^(?:go to|get me to|take me to|show me|load|switch)/i.test(t) && !/web ?(?:site|page)$|\.[a-z]{2,}$/i.test(m[1]) && !siteOf(m[1]) && !/^(?:switch)/i.test(t) && !FOLDERS[fold(m[1]).replace(/^(?:the|my) | folder$/g, '')])) return { ...j('computer_open', { what: m[1].replace(/^(?:the|my|up) (?=\S+ (?:app|folder|website)$)/i, '') }), soft: true };
   return null;
 }
-/** "open Spotify and play Drake" = two orders, in his order. Only when both halves are plainly orders; a half that carries his own words (a note, a message, a reminder) is never cut */
-export function split(text) {
-  const t = strip(strip(text)), L = t.split(/,? and then |,? then |,? and /i); if (L.length < 2 || L.length > 3 || t.length > 160) return null; const WORDS = /^(?:computer_(?:note|type|remind|event|copy|look|find)|message_person)$/; const out = [];
-  for (let i = 0; i < L.length; i++) { const last = i === L.length - 1; let x = L[i].trim(), r = read(x); if (!r && i && /^open /i.test(out[i - 1]) && /^[\w .'-]{2,30}$/.test(x) && x.split(' ').length < 4) { x = 'open ' + x; r = read(x); } if (!r && !/^(?:call|ring|face ?time|hang up)\b/i.test(x)) return null; if (r && WORDS.test(r.name) && !last) return null; out.push(x); } return out;
-}
+/** "open Spotify, play Drake and set a timer" = several orders, in his order (jarvis/apps60/routine.js). Only when every piece is plainly an order; what carries his own words (a note, a message, a reminder) is never cut at "and" */
+const WORDS = /^(?:computer_(?:note|type|remind|event|copy|look|find)|message_person)$/;
+/* one order that has an "and" of its own: two windows side by side, a page and the search in it */
+const WHOLE = /\b(?:side[- ]by[- ]side|next to each other|split ?screen)$|^open(?: up)? \S+(?: \S+)? and (?:search|look up|look for|find)\b(?!.*\band (?:open|play|set)\b)/i;
+export const split = (text) => WHOLE.test(strip(text)) && !/[,;] *then\b|\band then\b/i.test(text) && read(text) ? null : cut(strip(strip(text)), { job: (x) => !!read(x) || /^(?:call|ring|face ?time|hang up)\b/i.test(x), free: (x) => WORDS.test((read(x) || {}).name), after: (x) => (read(x) || {}).name === 'message_person' });
 const iso = (ms) => { const d = new Date(ms), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };

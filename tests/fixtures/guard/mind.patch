@@ -1,0 +1,50 @@
+diff --git a/tools/jarvis_deep/mind/index.js b/tools/jarvis_deep/mind/index.js
+index a6577da4b..c81c35603 100644
+--- a/tools/jarvis_deep/mind/index.js
++++ b/tools/jarvis_deep/mind/index.js
+@@ -79,7 +79,8 @@ export async function createMind(env) {
+     const [, t, o, l, w] = await Promise.all([known.load().catch(() => {}), read('_thread'), read('_orders'), read('_todo'), read('_week')]); if (!WEEK && w && arr(w.days).length && typeof w.line === 'string') WEEK = w; thread.load(t); kept = arr(o && o.items).concat(kept).slice(-20); todo = arr(l && l.items).concat(todo).slice(-200); panels();
+   }).catch(() => { known = known || createKnown({ db: null, uid: null }); });
+   const connectors = use('mcp').then((m) => { mcp = m; if (!m) return null; let st = null; try { st = globalThis.localStorage; } catch (e) { /* none */ } apps = createApps({ mcp: m, storage: st || { getItem: () => null, setItem() {} }, onChange: panels, onDraft: (d) => { draft = d; } }); return apps.look(); }).catch(() => null);
+-  let waits = 0, saver = null; use('downloads').then((d) => { saver = d; }); const confirm = (x) => { if (!ui.confirm) return Promise.resolve(false); waits++; return Promise.resolve(ui.confirm(x)).catch(() => false).finally(() => { waits--; }); };
++  let waits = 0, saver = null; use('downloads').then((d) => { saver = d; }); /* only a real yes is one, and a yes to something he has stopped meanwhile (or asked past) is none: it would be written without a word */
++  const confirm = async (x) => { if (!ui.confirm) return false; const c = busy, old = c && c.signal.aborted; waits++; try { const y = await ui.confirm(x); return (c && c.signal.aborted && !old) || !(y === true || (typeof y === 'string' && y.trim())) ? false : y; } catch (e) { return false; } finally { waits--; } };
+ 
+   /* ------------------------------------------------------------------ what he can do here, truly, for "what can you do" */
+   function can() {
+@@ -203,7 +204,7 @@ export async function createMind(env) {
+       const bare = !arr(opt.images).length && !calm(Q); let L = null, W = null;
+       if (bare) {
+         if (pend && now() - pend.t < 6e5) { const a = when(Q, now()); if ((a.date || a.time) && Q.split(/\s+/).length < 9 && !/\?$/.test(Q)) Q = `${pend.q} ${Q}`; } pend = null;      // "friday at 3" after "Which day?"
+-        const open = openThing(o), mine = !open || /\b(?:my (?:to.?do|list|tasks?)|calendar|notion|gmail|drafts?)\b|^(?:remind|tick|mark)\b/i.test(Q); L = mine ? listOf(Q, now()) : null; W = mine && !L ? writeOf(Q, now()) : null;
++        const open = openThing(o), mine = !open || /\b(?:(?:my|the) (?:(?:grocery|groceries|shopping|task|check) )?(?:to.?do|list|tasks?)\b(?! (?:section|part|page|of))|calendar|notion|gmail|drafts?)\b|^(?:remind|tick|mark)\b/i.test(Q); L = mine ? listOf(Q, now()) : null; W = mine && !L ? writeOf(Q, now()) : null;
+         if (L && !L.remind) { asked = null; return await doList(Q, L); }
+         if (lists.can && thread.last && thread.last.kind === 'do' && /^(?:undo(?: (?:that|it))?|take (?:that|it) back|put (?:it|that|them) back|no,? undo(?: that)?)[.!]?$/i.test(Q)) return done(Q, { ...lists.undo(), from: 'Your list' });
+         if (W && W.do !== 'event') { asked = null; return await doWrite(Q, W, o, step); }
+diff --git a/tools/jarvis_deep/mind/jobs.js b/tools/jarvis_deep/mind/jobs.js
+index 019d50c84..046d9decd 100644
+--- a/tools/jarvis_deep/mind/jobs.js
++++ b/tools/jarvis_deep/mind/jobs.js
+@@ -7,7 +7,7 @@
+ import { norm } from './route.js';
+ import { when } from './when.js';
+ const strip = (q) => String(q || '').trim().replace(/^(?:(?:hey|ok|okay|so|and|also|then|please|jarvis|now|can you|could you|will you|would you|i want you to|i need you to|go ahead and)[, ]+)+/i, '').replace(/[,.!?\s]*(?:\b(?:please|jarvis|thanks|thank you)\b[,.!?\s]*)*$/i, '');
+-const LIST = '(?:(?:my|the|our) )?(?:to.?do(?:s| list)?|task list|tasks|list|check ?list)', THIS = '(?:it|that|this|these|those|them|all of (?:it|that|them)|(?:the|this|that|your|my) (?:last )?(?:answer|report|plan|week|text|list|research|summary|recipe|idea|ideas|email|mail|letter|table|notes?|page|whole thing))';
++const LIST = '(?:(?:my|the|our) )?(?:to.?do(?:s| list)?|task list|tasks|(?:grocery |groceries |shopping )?list|check ?list)', THIS = '(?:it|that|this|these|those|them|all of (?:it|that|them)|(?:the|this|that|your|my) (?:last )?(?:answer|report|plan|week|text|list|research|summary|recipe|idea|ideas|email|mail|letter|table|notes?|page|whole thing))';
+ 
+ export function list(q, now, tz) {
+   const s = strip(q); let m; const T = (x) => { const w = when(x, now, tz), t = w.rest.replace(/^(?:to |that i (?:need|have) to )/i, '').replace(/,? and remind me$/i, '').replace(/^["']|["']$/g, '').trim(); return { text: t ? t[0].toUpperCase() + t.slice(1) : '', date: w.date, time: w.time }; };
+diff --git a/tools/jarvis_deep/mind/todo.js b/tools/jarvis_deep/mind/todo.js
+index 4526e28ea..aae83209d 100644
+--- a/tools/jarvis_deep/mind/todo.js
++++ b/tools/jarvis_deep/mind/todo.js
+@@ -22,7 +22,8 @@ export function createTodo(o) {
+       const T = N.map((p) => o.add(p.text, p)); back = { do: 'add', T }; return { text: `On your list, ${T.length === 1 ? 'one line' : T.length + ' lines'}:\n${T.map((t) => `- ${t.text}${when(t)}`).join('\n')}`, say: T.length === 1 ? `On your list: ${T[0].text}.` : `${T.length} lines are on your list.`, follow: ['undo that'] };
+     }
+     if (x.do === 'add') {
+-      if (!x.text) return { text: 'What shall I put on it?' }; const lq = o.last(); if (lq && lq.q && !/\(/.test(x.text) && x.text.length < 40 && /\b(?:it|that|this|them|him|her)\b$|^(?:do|finish|check|cancel|send) (?:it|that|this|them)\b/i.test(x.text)) x = { ...x, text: `${x.text} (${String(lq.q).replace(/[?.!]+$/, '').slice(0, 70)})` };      // "cancel it" means nothing tomorrow const same = open().find((t) => t.text.toLowerCase() === x.text.toLowerCase() && (t.due || '') === (x.date || '')); if (same) return { text: `That is on your list already: ${same.text}${when(same)}.` };
++      if (!x.text) return { text: 'What shall I put on it?' }; const lq = o.last(); if (lq && lq.q && !/\(/.test(x.text) && x.text.length < 40 && /\b(?:it|that|this|them|him|her)\b$|^(?:do|finish|check|cancel|send) (?:it|that|this|them)\b/i.test(x.text)) x = { ...x, text: `${x.text} (${String(lq.q).replace(/[?.!]+$/, '').slice(0, 70)})` };      // "cancel it" means nothing tomorrow
++      const same = open().find((t) => t.text.toLowerCase() === x.text.toLowerCase() && (t.due || '') === (x.date || '')); if (same) return { text: `That is on your list already: ${same.text}${when(same)}.` };
+       const t = o.add(x.text, { due: x.date, time: x.time }); back = { do: 'add', T: [t] }; const s = `On your list: ${t.text}${when(t)}.`; return { text: x.remind ? `${s} This page cannot ring you${x.time ? ' at that hour' : ''}: for a sound, tell Siri or your phone's reminders the same sentence.` : s, say: x.remind ? `${s} I cannot ring you from here.` : s, follow: [] };
+     }
+     if (x.do === 'done' || x.do === 'drop') {

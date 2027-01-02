@@ -2,7 +2,7 @@
 // It says plainly when no calendar is connected: a list of tasks is not an answer to that question, and "nothing" is only true of what can be read here.
 //   const C = createCal({ storage?, now?, run? });   await C.hear(text) -> { intent: 'k_cal', text, say, links } | null = not that question
 // Reads only. Tests: tests/test_p0101_memory_cal.mjs
-import { addDays, dow, WDL, clockOf, dayWord, localDay, and, n1 } from '../notice.js?v=3';
+import { addDays, dow, WDL, clockOf, dayWord, localDay, and, n1 } from '../notice.js?v=4';
 const arr = (x) => (Array.isArray(x) ? x : []), obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), cap = (s) => s.charAt(0).toUpperCase() + s.slice(1), low = (s) => String(s || '').toLowerCase().trim();
 const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], MAX = 6;
 // another kind of calendar, or something to do with his own: not a question about his day

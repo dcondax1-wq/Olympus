@@ -18,6 +18,7 @@ import { wants as rambles, ends, sort, told, keeper, keepIt, card as heapCard } 
 const D = document, $ = (id) => D.getElementById(id), mic = $('mic'), hint = $('vhint'), field = $('q'), answer = $('ansa'), H = () => window.__jhud;
 const el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
 const tell = (name, detail) => dispatchEvent(new CustomEvent('jarvis:' + name, { detail })), SR = window.SpeechRecognition || window.webkitSpeechRecognition, IOS = isIOS(navigator.userAgent, navigator.maxTouchPoints);
+let asked = 0; addEventListener('jarvis:ask', () => { asked += 1; });
 let ask = () => {}, rec = null, last = null, ENDS = null; import('../jarvis/live/endings.js?v=1').then((m) => { ENDS = m; }, () => { /* then a question ends where the phone says so */ });
 export const note = (t) => { hint.textContent = t || ''; hint.hidden = !t; };
 D.head.append(el('style', '', `
@@ -48,9 +49,9 @@ addEventListener('jarvis:saying', (e) => {
 });
 /** say(words, { onsentence, onword, onstart, onend }) and the reactor, the captions, the buttons follow by themselves */
 export function say(words, o) {
-  const x = o || {}, plain = typeof words === 'string'; if (plain) last = { text: words };
-  const h = V.say(words, { ...x, onstart() { if (H() && !rec) H().setState('speaking'); tell('voice', { on: true }); if (x.onstart) x.onstart(); },
-    onend(r) { tell('voice', { on: false }); if (H() && !rec && !V.busy()) H().setState('idle'); if (r.why === 'end') offer(); if (r.why === 'blocked') note(V.waiting() ? 'Tap an empty place and I say it.' : 'Tap once, then ask me again.'); else if (r.why === 'silent') note(x.lang && !/^en/i.test(x.lang) ? 'I speak English out loud. This answer is on the screen.' : V.progress().line ? 'My voice is still loading.' : 'No voice here yet.'); if (x.onend) x.onend(r); } });
+  const x = o || {}, plain = typeof words === 'string', of = asked, old = () => of !== asked && $('ans').dataset.busy === '1'; if (plain) last = { text: words };      // old = these words belong to the question before, and he is already working on the next one: the core goes on thinking (01-02)
+  const h = V.say(words, { ...x, onstart() { if (H() && !rec && !old()) H().setState('speaking'); tell('voice', { on: true }); if (x.onstart) x.onstart(); },
+    onend(r) { tell('voice', { on: false }); if (H() && !rec && !V.busy()) H().setState(old() ? 'thinking' : 'idle'); if (r.why === 'end') offer(); if (r.why === 'blocked') note(V.waiting() ? 'Tap an empty place and I say it.' : 'Tap once, then ask me again.'); else if (r.why === 'silent') note(x.lang && !/^en/i.test(x.lang) ? 'I speak English out loud. This answer is on the screen.' : V.progress().line ? 'My voice is still loading.' : 'No voice here yet.'); if (x.onend) x.onend(r); } });
   return h;
 }
 /* his full voice is 70 MB: asked once, after the first answer he heard in the quick one. "Get your full voice" and the Voice page do the same any time */
@@ -69,13 +70,13 @@ V.keepOpen();          // the first tap opens the speaker, and every later tap o
 addEventListener('jarvis:speaker', (e) => note(e.detail.line)); addEventListener('jarvis:mic', (e) => { if (e.detail.line) note(e.detail.line); });
 
 /* ------------------------------------------------------------------ the meter: a real microphone or nothing */
-const meter = el('i', 'vmeter'); meter.hidden = true; meter.setAttribute('aria-hidden', 'true'); $('ask').style.position = 'relative'; $('ask').append(meter); let ear = null, live = false;
+const meter = el('i', 'vmeter'); meter.hidden = true; meter.setAttribute('aria-hidden', 'true'); $('ask').style.position = 'relative'; $('ask').append(meter); let ear = null, live = false; const pitch = new Float32Array(24);
 const level = (v) => { meter.style.transform = `scaleX(${v.toFixed(3)})`; };
 addEventListener('jarvis:level', (e) => { const d = e.detail, on = !d.est && (live || (!!window.JASK && window.JASK.open())); if (meter.hidden === on) meter.hidden = !on; level(on ? d.in : 0); });
 const dark = () => { live = false; if (ear) ear.close(); ear = null; level(0); meter.hidden = true; };
 async function lightUp() {                                              // an iPhone gives the microphone to one listener at a time: there the dictation has it, so no meter
   if (IOS || ear || !navigator.mediaDevices) return; const me = ear = createMic(); live = true; let v = 0;
-  try { await me.open(V.context(), { lost: dark, sound(x) { if (ear !== me) return; let s = 0; for (const y of x) s += y * y; const to = Math.max(0, Math.min(1, (20 * Math.log10(Math.sqrt(s / x.length) + 1e-9) + 52) / 40)); v += (to - v) * (to > v ? 0.6 : 0.2); tell('level', { in: +v.toFixed(3), out: 0, est: false }); } }); if (ear !== me) me.close(); } catch (e) { if (ear === me) dark(); }
+  try { await me.open(V.context(), { lost: dark, sound(x, rate) { if (ear !== me) return; let s = 0; for (const y of x) s += y * y; const to = Math.max(0, Math.min(1, (20 * Math.log10(Math.sqrt(s / x.length) + 1e-9) + 52) / 40)); v += (to - v) * (to > v ? 0.6 : 0.2); tell('level', { in: +v.toFixed(3), out: 0, est: false, bands: V.bandsIn(x, rate || 48000, pitch) }); } }); if (ear !== me) me.close(); } catch (e) { if (ear === me) dark(); }
 }
 
 /* ------------------------------------------------------------------ his words */
@@ -181,7 +182,8 @@ setInterval(() => { if (!waker || !waker.on) return; const taken = !!rec || V.bu
 try { if (localStorage.getItem('jarvis.wake') === 'word') wake().then((w) => w.back()); } catch (e) { /* off */ }
 function around(t) {
   if (window.JPHONE && window.JPHONE.takes && window.JPHONE.takes(t)) return false;          // "play some Drake", "directions to the gym": his phone, not the house
-  const b = DO.bare(t), w = wants; wants = null;
+  if (!window.JPHONE && /^(?:(?:ok(?:ay)?|hey|jarvis|start|run|begin|its|it is)[ ,]+)*(?:my )?[a-z]+ (?:mode|night|time|routine)[.!]?$/i.test(t.trim())) return false;
+      const b = DO.bare(t), w = wants; wants = null;
   if (w && w.first && /^(?:it is made(?: run it)?|its made|made it|i made it|its there)$/.test(b)) { house.made(w.name); homeward({ text: `Asking your phone: ${w.name}.`, say: `${w.name}.`, run: w.then, name: w.name }); return true; }
   if (/^(?:(?:start |keep )?listen(?:ing)? for (?:hey jarvis|your name)|(?:turn on |switch on )?hey jarvis(?: on)?)$/.test(b) && b !== 'hey jarvis') { turn(false); return true; }
   if (/^(?:stop listening for (?:hey jarvis|your name)|(?:turn|switch) off hey jarvis|hey jarvis off)$/.test(b)) { if (waker) waker.off(); try { localStorage.removeItem('jarvis.wake'); } catch (e) { /* off */ } note('I stopped listening for my name.'); return true; }

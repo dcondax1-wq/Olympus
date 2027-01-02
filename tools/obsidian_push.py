@@ -170,7 +170,14 @@ def draw_map(d: str, say=print) -> list:
         data = VM.build(d)
         VM.write(d, data)
         say(f"vault map: {len(data['n'])} notes, {len(data['e']) // 2} links")
-        return [VM.REL]
+        try:                                                     # the words of all notes in one file: JARVIS and the brain then know every note after one request
+            w = VM.words(d, data)
+            VM.write_words(d, w)
+            say(f"vault words: {sum(1 for n in w['n'] if n)} notes")
+            return [VM.REL, VM.WORDS]
+        except Exception as e:  # noqa: BLE001
+            say(f"vault words: not written ({e.__class__.__name__})")
+            return [VM.REL]
     except Exception as e:  # noqa: BLE001  (a file in use, a note that is not text)
         say(f"vault map: not drawn ({e.__class__.__name__})")
         return []

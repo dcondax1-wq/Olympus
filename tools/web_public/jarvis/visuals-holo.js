@@ -7,7 +7,7 @@ const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), arr = (x) 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : ''), usd = (s) => { const m = /\$([\d,]+(?:\.\d+)?)/.exec(String(s || '')); return m ? +m[1].replace(/,/g, '') : null; }, full = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)));
 const V = (kind, title, unit, data, from = '', id = '') => ({ kind, title: str(title, 60), unit, data: full(data), from, ...(id ? { id } : {}) });
 const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], noon = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
-export const NEW = ['bill', 'deal', 'person', 'place', 'game', 'howto', 'recipe', 'versus', 'job', 'file', 'paper', 'mail', 'site', 'fact', 'media', 'word', 'weather'];
+export const NEW = ['bill', 'deal', 'person', 'place', 'game', 'howto', 'recipe', 'versus', 'job', 'file', 'paper', 'mail', 'site', 'fact', 'media', 'word', 'weather', 'earth', 'route', 'molecule', 'anatomy', 'thing', 'planet', 'solar', 'portrait', 'road', 'setup'];
 export const given = (v) => (obj(v) && NEW.includes(v.kind) && obj(v.data) ? { kind: v.kind, title: str(v.title, 80), unit: str(v.unit, 24), data: v.data, from: str(v.from, 160), ...(v.id ? { id: str(v.id, 80) } : {}) } : null);
 
 /** "today", "Sat, Jan 9", "Thu Mar 4" -> { due, days } */

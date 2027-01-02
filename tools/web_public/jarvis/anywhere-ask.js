@@ -190,13 +190,13 @@ export async function start(any, ui, cfg) {
 
   /* ---- who answers */
   const brain = () => {                                             // the same module address as renaissance/more.html: one copy on the phone
-    if (!brainP) brainP = import('./chain.js?v=45').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
+    if (!brainP) brainP = import('./chain.js?v=46').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
     return brainP;
   };
   /* what stands on the page (anywhere-page.js): loaded with the sheet */
   const pg = () => pgP || (pgP = PAGE_ITSELF.then((M) => M || import('./anywhere-page.js?v=1')).then((M) => { wantOf = M.want; easy = M.easy; afar = M.afar; PG = M.createPage({ doc: document, root: cfg.root, page, rooms: () => (window.OLY_ROOMS && window.OLY_ROOMS.rooms) || [], never: any.never || (() => false), path: any.path }); return PG; }).catch(() => { pgP = null; return null; }));
   const local = async (q) => {                                      // no AI in any of these three
-    const [N, C, D] = await Promise.all([import('./now.js?v=12'), import('./connect.js?v=15'), import('./answers.js?v=27')].map((p) => p.catch(() => null)));
+    const [N, C, D] = await Promise.all([import('./now.js?v=13'), import('./connect.js?v=15'), import('./answers.js?v=28')].map((p) => p.catch(() => null)));
     const tries = [[C && C.createConnect, C], [N && N.createNow, N], [D && D.createAnswers, D]];
     for (const [make, M] of tries) {
       try { if (!make || !M.match(q)) continue; const r = await make({}).ask(q); if (r && r.text && !r.nodata) return Object.assign({}, r, { text: N ? N.safe(r.text) : r.text, links: r.links || [], private: true }); } catch (_) { /* the next one */ }
@@ -321,7 +321,7 @@ export async function start(any, ui, cfg) {
     return { ...r, links: (r.links || []).map((l) => ({ ...l, href: new URL(l.href, cfg.root + 'renaissance/').href })) };
   }
   /* danger never waits for the rest of him to load, and is never lost when it does not load (2027-01-01): the number stands there as soon as this one small file is in; the full answer, the same words, comes over it */
-  let plainP = null, red = null; const plain = () => plainP || (plainP = import('./plain.js?v=7').catch(() => (plainP = null)));
+  let plainP = null, red = null; const plain = () => plainP || (plainP = import('./plain.js?v=8').catch(() => (plainP = null)));
   const wait = (q) => show(red && red.q === q ? red : { q, a: 'Thinking…' }), rings = (r) => !!r && (r.links || []).concat(Array.isArray(r.apps) ? r.apps : []).some((l) => /^(?:tel|sms):(?:911|988)/.test(l.href || l.url || ''));
   function sos(q) { red = null; plain().then((P) => { const D = P && (P.dark(q) || P.urgent(q)); if (!D) return; red = { q, a: D.say, from: D.from, private: true, links: D.sources.map((s) => ({ href: s.url, label: s.title })) }; if (ui.q.textContent === q && /^(?:Thinking…|This one takes longer)/.test(ui.a.textContent)) wait(q); }).catch(() => {}); }
   async function ask(q0, spoken, asked, foreign) {

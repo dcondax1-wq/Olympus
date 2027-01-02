@@ -1,0 +1,68 @@
+// Pet groomer: what the page says. Format: README.md
+export default {
+  id: 'groomer', say: 'dog grooming salon', thing: 'coat', town: 'Tucson',
+  names: ['Shake Dry Grooming', 'The Patient Brush', 'Burr & Bubbles Pet Salon'],
+  hero: { h: ['Your dog has eyes. We found them.', 'Hug the dog again.', 'Clean dog, clean couch, clean car.'],
+    sub: 'Baths, haircuts, nails and a lot of patience for dogs and calm cats in {town}. One pet, one table, one groomer from start to finish, and no dog sits in a cage under a hot dryer.' },
+  go: 'Book a groom', call: 'Call or text',
+  strip: ['No cage dryers', 'Breaks when they need one', 'Ears and paws included', 'You get a coat report'],
+  about: { h: 'They do not know it is a haircut.',
+    p: ['To your dog it is a stranger with a buzzing thing near his ear. So we let him sniff the clippers while they are off, then on, then from far away. First visits take longer because of that, and puppies get a bath and a cookie and go home. The second time most of them walk in on their own.',
+      'We also work with what you can keep up. A long fluffy doodle is lovely if somebody brushes him three evenings a week, down to the skin. If that is not your life, we cut him shorter and nobody judges you. Comfort first, then cute. Usually you get both.'] },
+  svc: { h: 'On the table and in the tub', p: 'Every visit has ears cleaned, pads trimmed and a look at the skin.', list: [
+    { n: 'Bath and brush', t: 'Warm water, a shampoo that suits the skin, rinsed until it squeaks, and dried by hand with towels and a soft blower. Takes the smell out and about a bag of hair. Right for short and medium coats.', from: '48', i: 'bath' },
+    { n: 'Full groom', t: 'Bath, brush out, haircut, face, feet and tail. We agree on a length in inches before the clippers start and write it on your card. Count on two and a half hours for a medium dog.', from: '75', i: 'scissors' },
+    { n: 'De-shedding', t: 'For huskies, shepherds and labs in the weeks when the sofa grows fur. The loose undercoat is blown and combed out, never shaved. It will not stop the shedding, but it puts a good part of it in our bin.', from: '65', i: 'leaf' },
+    { n: 'First puppy visit', t: 'From about sixteen weeks, when the vaccines are done. Thirty minutes of tub, towel, brush, the sound of clippers, and treats at every station. Nothing is cut except maybe the tips over the eyes.', from: '35', i: 'heart' },
+    { n: 'Nails and teeth', t: 'No appointment on weekday mornings. We clip or grind, a little at a time if the nails are long, so the quick can move back. You can hold a paw or wait outside, whichever keeps the dog calmer.', from: '18', i: 'paw' },
+    { n: 'Mats and rescue coats', t: 'Felted hair pulls on the skin with every step. If combing would hurt, we shave under the mat and start over. It grows back in about three months, and he will run like a puppy that evening.', from: '90', i: 'razor' }] },
+  steps: { h: 'How a visit goes', list: [
+    ['Tell us about him', 'Breed or a good guess, weight, last haircut, what he hates. Be honest about biting, we do not mind.'],
+    ['Drop off without a drama', 'Five minutes at the counter, hands through the coat, length agreed. Short goodbyes are kinder.'],
+    ['Tub, towel, table', 'With breaks. If he has had enough, we stop and tell you, and finish another day.'],
+    ['Pick up and report', 'You get a text twenty minutes before. And a note on ears, skin, lumps and where the knots start.']] },
+  why: { h: 'What a calm salon does differently', list: [
+    ['Brushed to the skin', 'A coat can look fine on top and be felt underneath. We check with a metal comb, and if it slides through everywhere, it is done.'],
+    ['No shaving double coats', 'Shaved down, a double coat can grow back patchy, and the skin can burn in the sun. Those two layers keep cold and heat out.'],
+    ['Warm, never hot', 'We test water and dryer on our own arm. Flat faced and old dogs are dried with towels and cool air, with somebody next to them.'],
+    ['One at a time', 'The same hands work on your dog from hello to goodbye. That way somebody notices that the left ear is redder than last month.']] },
+  more: [
+    { id: 'board', type: 'board', label: 'Price board', what: 'Prices by size, for every service', why: { any: 'Owners want to know the price for their size of dog before they call.' },
+      h: 'What it costs by size', p: 'Curly and very thick coats take longer. We say the exact price at the counter, before the bath.', groups: [
+        ['Bath and brush', [['Small', 'up to 20 pounds', '48'], ['Medium', '21 to 50 pounds', '60'], ['Large', '51 to 80 pounds', '75'], ['Giant', 'over 80 pounds', '95']]],
+        ['Full groom', [['Small', 'terriers, shih tzus', '75'], ['Medium', 'spaniels, small doodles', '92'], ['Large', 'standard poodles, big doodles', '125'], ['Cats', 'calm ones, by talk first', '95']]],
+        ['Quick things', [['Nail trim', 'clip only', '18'], ['Nail grind', 'smooth edges', '24'], ['Face, feet and tail', 'between two haircuts', '35'], ['Skunk rescue', 'we have a recipe', '45']]]] },
+    { id: 'often', type: 'compare', label: 'How often?', what: 'How often each coat needs care', why: { any: 'It answers the most common question and turns a single visit into a rhythm.' },
+      h: 'How often does your dog need us?', p: 'Find the coat, not the breed. Many dogs never read the breed book.', cols: ['Salon', 'Brush at home', 'Watch for'], rows: [
+        ['Smooth (beagle, boxer)', 'Every 8 to 12 weeks', 'Once a week, rubber glove', 'Nails'],
+        ['Double (husky, lab)', 'Every 6 to 10 weeks', 'Twice a week, daily in spring', 'Undercoat behind the legs'],
+        ['Silky (spaniel, setter)', 'Every 6 to 8 weeks', 'Every other day', 'Ears and feathers'],
+        ['Curly (poodle, doodle)', 'Every 4 to 6 weeks', 'Every other day, to the skin', 'Mats under the collar'],
+        ['Wiry (terrier)', 'Every 6 to 8 weeks', 'Once a week', 'Beard after dinner']] },
+    { id: 'brushing', type: 'care', label: 'Brush at home', what: 'How to brush so no knots form', why: { any: 'Most owners brush the top only, and five sentences can save their dog from being shaved.', hot: '{town} has {hot} hot days a year, and a clean, airy coat helps a dog cope.' },
+      h: 'Five minutes on the sofa', p: 'You need a slicker brush and a metal comb. Everything else in the store is optional.', list: [
+        ['Where to begin', 'Behind the ears, under the collar and in the armpits, because knots start there long before the back looks bad.'],
+        ['How to do it', 'Part the hair with one hand and brush in rows, from the skin out. Finish with the comb as a test.'],
+        ['When you hit a knot', 'Hold the hair at the base and pick it apart from the tip, never with scissors, because skin sits right inside the knot.'],
+        ['After rain or a swim', 'Brush first, then dry, because wet curls that dry on their own turn into felt.'],
+        ['If he walks away', 'Stop, try two strokes tomorrow with a treat. Short and friendly works better than holding on.']] }],
+  calc: { h: 'What will your dog cost?', p: 'Weight and coat decide most of it. Slide to what the vet wrote down last time.', base: 38, per: 'visit', note: 'Example prices. Strong matting and very nervous dogs take more time, and we call before we go on.', fields: [
+    { k: 'per', q: 'How heavy is your dog?', min: 5, max: 130, step: 5, start: 30, unit: 'pounds', rate: 0.55 },
+    { k: 'rate', q: 'What does he need?', opts: [['Bath and brush', 0.55], ['Full groom', 1.15], ['De-shedding', 0.8]] },
+    { k: 'x', q: 'What kind of coat?', opts: [['Short', 1], ['Thick double coat', 1.1], ['Curly or long', 1.25]] },
+    { k: 'plus', q: 'Small extras', opts: [['Nails ground smooth', 10], ['Teeth brushed', 12], ['Oatmeal shampoo for dry skin', 9]] }] },
+  gal: { h: 'Before, after and very proud', caps: ['First bath, big eyes', 'Under all that, a terrier', 'Nails, done in his sleep', 'One husky, one bag of fur', 'Bandana optional', 'Waiting for the car'] },
+  area: { h: 'The salon in {town}', p: 'There is a patch of grass at the side door for a last stop before the tub. If your dog gets nervous around others, wait in the car and text us, and we bring him in when the front is empty.' },
+  faq: [
+    ['How long does grooming take?', 'A bath and brush one to one and a half hours, a full groom two to three, big curly dogs up to four. We text you when he is nearly done, so he does not wait.'],
+    ['Can I stay with my dog?', 'You can for the first ten minutes, and always for nails. Most dogs settle faster when their person leaves, because they stop trying to get to you. There is a window to peek through.'],
+    ['Will you have to shave him?', 'Only if the mats are so tight that brushing would hurt. We show you the spot first and call if we find more. Afterward we make a plan so it stays the last time.'],
+    ['My dog snaps at the groomer. What now?', 'Tell us when you book. We plan the last slot of the day, go slowly, use a soft muzzle if needed and stop before it gets bad. For some dogs the vet is the better place, and we say so.'],
+    ['Which vaccines do you need?', 'Rabies and the usual combination, and kennel cough if he goes to daycare. A photo of the paper is enough. Puppies may come about a week after their last shot.'],
+    ['Do you groom cats?', 'Yes, calm ones, on Wednesday mornings when there is not a single dog in the house. We brush, trim nails and remove mats. Baths only if there is a reason.'],
+    ['Should I bathe my dog between visits?', 'If he rolled in something, of course. Otherwise once a month is plenty for most dogs. Use dog shampoo and rinse twice as long as you think, since leftover soap itches.']],
+  form: { h: 'Tell us who is coming', p: 'Name, weight and a photo from today, not from the good days. You get a price and a time back.', what: ['Bath and brush', 'Full groom', 'First visit for a puppy', 'Nails only', 'He is matted', 'A cat'], ask: 'What does he not like?' },
+  hours: [['Mon', 'Closed'], ['Tue to Fri', '8 AM to 5 PM'], ['Saturday', '8 AM to 3 PM'], ['Sunday', 'Closed']],
+  offer: ['Keep the rhythm', 'Book the next groom within six weeks and the nails are ground for free, every time.'],
+  team: ['The one for the nervous ones', 'The one for curls and doodles', 'The one at the counter with the treats'],
+};

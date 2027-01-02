@@ -1,8 +1,8 @@
 // MEMORY: what he told, in any wording, found in any other (../knows.js). Rules: ./index.js      window.JKNOWS.first(text) = the same for the page, before its ear guesses
 //   window.JABOUT.about(text) -> { mayGo, stays, block, after, offer }      the few lines that matter for this question, split by what an outside AI may read (../mem/about.js)
-import { createKnows } from '../knows.js?v=2';
+import { createKnows } from '../knows.js?v=3';
 import { later } from '../later.js';
-import { createCal } from '../mem/cal.js?v=1';
+import { createCal } from '../mem/cal.js?v=2';
 export function create({ OS, ask } = {}) {
   // a note, a task or a file in the engine names it: then the engine answers, and "you have not told me" would be wrong
   const elsewhere = async (q) => { try { const r = OS && OS.get ? await OS.get('find?q=' + encodeURIComponent(q)) : null; return !!(r && (r.items || []).length); } catch (_) { return true; } };

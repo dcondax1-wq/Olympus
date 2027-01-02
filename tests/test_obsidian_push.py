@@ -107,7 +107,7 @@ def main() -> int:
               and rd(os.path.join(phone, ".obsidian", "app.json")) == '{"mine": true}\n'
               and "Updated." in rd(os.path.join(phone, "ZEUS Brain", "ZEUS State.md")))
         last = git(bare, "show", "--name-only", "--format=", "main").splitlines()
-        check("c. the brain commit only touched ZEUS Brain/ and the map of the notes", last and all(p.startswith("ZEUS Brain/") or p == ".olympus/map.json" for p in last), last)
+        check("c. the brain commit only touched ZEUS Brain/, the map of the notes and their words", last and all(p.startswith("ZEUS Brain/") or p in (".olympus/map.json", ".olympus/words.json") for p in last), last)
 
         # d. the owner's notes reach Claude once
         bl = OP.board_lines()
@@ -128,7 +128,7 @@ def main() -> int:
         check("d. an edited note shows again as changed (only that one)", bl2[0].endswith(": 1") and "Inbox/Gym plan.md (changed)" in bl2[1], bl2)
         r5 = OP.push(root=src, say=say.append)
         only = git(bare, "show", "--name-only", "--format=", "main").split() if r5.get("committed") else []
-        check("d. a push after the phone's edit changes no note (at most the map is drawn again)", r5.get("ok") and not r5.get("wrote") and only in ([], [".olympus/map.json"]), (r5, only))
+        check("d. a push after the phone's edit changes no note (at most the map and the words are drawn again)", r5.get("ok") and not r5.get("wrote") and set(only) <= {".olympus/map.json", ".olympus/words.json"}, (r5, only))
         r6 = OP.push(root=src, say=say.append)
         check("d. and the next one is a no-op", r6.get("ok") and not r6.get("committed"), r6)
 

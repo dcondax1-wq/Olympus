@@ -5,19 +5,26 @@ written into this repo or the site (write() refuses a folder in here). Without a
 
     python tools/vault_map.py /path/to/vault         under a second; nothing is written when nothing changed
 tools/obsidian_push.py does it every night after the brain. File: a = areas [name], g = folders [name, area], n = notes [title, folder, links, date, one line, path], e = links, flat.
+
+Beside it .olympus/words.json (2027-01-02), as private as the map: the words of ALL notes in one file, so JARVIS and the brain know every note after one request (jarvis/obsidian.js).
+  n = [path, # heading, its first ~700 characters, date, first 10 of its git sha, tags, open tasks, linked notes (places in n)] or null (a note that is gone; the others keep their place, so the file changes little)
+  w = { word: places of the notes that hold it further down than those first lines: steps in base 36 }   so "nothing in your notes" is only ever said when it is true
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import sys
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from tools import kgraph_build as KB  # noqa: E402
 
-REL = ".olympus/map.json"
+REL, WORDS = ".olympus/map.json", ".olympus/words.json"
+FIRST = 700                                                      # characters of a note that are kept as they are
 AREAS = ["Trading", "Videos", "Research", "Money", "Claude", "Talks", "Core"]      # the order = the place in the brain (brain/shape.js): front, cerebellum, back, temple, crown, stem, top
 ZEUS = {"Trades": ("Trades", 0), "Days": ("Days", 0), "Weeks": ("Weeks and months", 0), "Months": ("Weeks and months", 0), "Strategies": ("Strategies", 0), "Accounts": ("Accounts", 0),
         "Lessons": ("Lessons and rules", 0), "Rules": ("Lessons and rules", 0), "News": ("News and markets", 0), "Markets": ("News and markets", 0), "Research": ("Research", 2),
@@ -80,12 +87,126 @@ def build(vault: str) -> dict:
             "n": [[n["title"], ix[n["area"], n["folder"]], deg[i], n["date"], n["line"], n["path"]] for i, n in enumerate(notes)], "e": [x for ab in links for x in ab]}
 
 
+# the words of a note, exactly as jarvis/obsidian.js tokens() makes them (tests/test_vault_words.mjs holds the two side by side)
+STOP = set("a an and are as at be but by for from has have i in is it its me my of on or our so that the this to was we what when where which who why will with you your about did do does not no yes up out "
+           "how all any can just than then them they there these those were been into over very more most also if".split())
+
+
+def tokens(s: str) -> list:
+    out = []
+    for w in re.split(r"[^a-z0-9]+", re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFKD", s.lower()))):
+        if len(w) < 2 or w in STOP:
+            continue
+        if len(w) > 4 and w.endswith("ies"):
+            w = w[:-3] + "y"
+        elif len(w) > 4 and w.endswith("ing"):
+            w = w[:-3]
+        elif len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+            w = w[:-1]
+        out.append(w)
+    return out
+
+
+def _b36(n: int) -> str:
+    s = ""
+    while True:
+        n, r = divmod(n, 36)
+        s = "0123456789abcdefghijklmnopqrstuvwxyz"[r] + s
+        if not n:
+            return s
+
+
+def first_lines(body: str) -> str:
+    """the top of a note as plain lines: no marks, no lines that are only links, no code"""
+    out, size = [], 0
+    for ln in re.sub(r"%%.*?%%|```.*?```", "", body, flags=re.S).split("\n"):
+        if re.match(r"^\s*(?:[-*+]\s+)?(?:!?\[\[[^\]]+\]\][ \t,|]*)+$", ln) or re.match(r"^[\s|:*_=~-]*$", ln):
+            continue
+        t = KB.plain(re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+(?:\[[ xX/-]\]\s+)?)", "", ln)).strip(" |")
+        if not t:
+            continue
+        if size + len(t) > FIRST:
+            t = KB.clip(t, FIRST - size) if FIRST - size > 40 else ""
+        if t:
+            out.append(t)
+        size += len(t) + 1
+        if size >= FIRST - 40 or not t:
+            break
+    return "\n".join(out)
+
+
+def words(vault: str, data: dict | None = None) -> dict:
+    """all notes' words as one file (see the top). data = build(vault), when it is there already"""
+    data = data or build(vault)
+    paths, old = [n[5] for n in data["n"]], []
+    try:
+        with open(os.path.join(vault, WORDS), encoding="utf-8") as fh:
+            old = [(n[0] if n else None) for n in json.load(fh)["n"]]
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        pass
+    here = set(paths)
+    kept = [p if p in here else None for p in old]
+    if kept.count(None) > max(50, len(kept) // 5):               # too many empty places: once all anew
+        kept = []
+    have = set(kept)
+    order = kept + [p for p in paths if p not in have]
+    place = {p: i for i, p in enumerate(order) if p}
+    links: dict = {}
+    for a, b in zip(data["e"][::2], data["e"][1::2]):
+        links.setdefault(paths[a], []).append(place[paths[b]])
+        links.setdefault(paths[b], []).append(place[paths[a]])
+    date = {n[5]: n[3] for n in data["n"]}
+    rows, deep = [], {}
+    for i, p in enumerate(order):
+        if not p:
+            rows.append(None)
+            continue
+        with open(os.path.join(vault, p), "rb") as fh:
+            raw = fh.read()
+        text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n")
+        fm = KB.FRONT.match(text)
+        front, body = (fm.group(1), text[fm.end():]) if fm else ("", text)
+        body = body[:300000]
+        h1 = next((KB.clip(KB.plain(x[2:]), 120) for x in body.split("\n") if x.startswith("# ")), "")
+        tags = list(dict.fromkeys(t.lower() for t in re.findall(r"(?:^|\s)#([A-Za-z][\w/-]{1,40})", body)))
+        m = re.search(r"^tags:[ \t]*(.*(?:\n[ \t]*-[ \t].*)*)", front, re.M)
+        tags = (re.findall(r"[A-Za-z][\w/-]{1,40}", m.group(1).lower()) if m else []) + tags
+        tasks = [KB.clip(t.strip(), 300) for t in re.findall(r"^\s*[-*+]\s+\[ \]\s+(.+)$", body, re.M)][:40]
+        top = first_lines(body)
+        rows.append([p, h1, top, date[p], hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest()[:10], list(dict.fromkeys(tags))[:20], tasks, sorted(links.get(p, []))[:80]])
+        known = set(tokens(" ".join([top, h1, p.rsplit("/", 1)[-1][:-3], *tags])))
+        for t in set(tokens(body)) - known:
+            if len(t) <= 24:
+                deep.setdefault(t, []).append(i)
+    w = {}
+    for t in sorted(deep):
+        L = deep[t]
+        w[t] = " ".join(_b36(b - a) for a, b in zip([0] + L, L))
+    return {"v": 1, "kind": "olympus-vault-words", "note": "private: the words of every note of this vault (tools/vault_map.py)", "n": rows, "w": w}
+
+
+def words_text(data: dict) -> str:
+    """one note and one word a line: small changes stay small in the vault's history"""
+    j = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
+    head = j({k: v for k, v in data.items() if k not in ("n", "w")})[:-1]
+    return head + ',\n"n":[\n' + ",\n".join(map(j, data["n"])) + '\n],\n"w":{\n' + ",\n".join(f"{j(k)}:{j(v)}" for k, v in data["w"].items()) + "\n}}\n"
+
+
 def write(vault: str, data: dict) -> bool:
     """True when the file changed. Never into this repo: it is public."""
+    return _put(vault, REL, KB.dumps(data))
+
+
+def write_words(vault: str, data: dict) -> bool:
+    """the same for the words, with the same guard"""
+    return _put(vault, WORDS, words_text(data))
+
+
+def _put(vault: str, rel: str, text: str) -> bool:
     vault = os.path.realpath(vault)
     if os.path.commonpath([vault, os.path.realpath(ROOT)]) == os.path.realpath(ROOT):
         raise ValueError("the vault map is private: not into the Olympus repo")
-    out, text = os.path.join(vault, REL), KB.dumps(data)
+    out = os.path.join(vault, rel)
     try:
         with open(out, encoding="utf-8") as fh:
             if fh.read() == text:
@@ -106,6 +227,9 @@ def main(argv=None) -> int:
         return 2
     data = build(where[0])
     new = write(where[0], data)
+    w = words(where[0], data)
+    write_words(where[0], w)
+    print(f"vault words: {sum(1 for n in w['n'] if n)} notes, {len(w['w'])} words further down, {len(words_text(w).encode()) // 1024} KB")
     print(f"vault map: {len(data['n'])} notes, {len(data['e']) // 2} links, {len(KB.dumps(data).encode()) // 1024} KB, {'written' if new else 'nothing new'}")
     return 0
 

@@ -82,7 +82,7 @@ const forBox = (t) => (/^(?:what|how|why|who|when|where|if|whether|about|is|are|
 export async function hand(order, { jobs, OS } = {}) {
   const no = (text) => ({ text, say: text, links: [], intent: 'make_order', private: true }); if (!order || !order.text) return no('Tell me in one sentence what it should do, and I write it down for Claude.');
   if (HANDS.test(order.said || order.title)) return { ...no('Not that one. Nobody but you touches a trade, a size or a bot, so I do not hand it on.'), intent: 'hands' };
-  const box = jobs || (await import('../jobs.js?v=2')).createJobs(); let r = await wait(() => box.ask(`have Claude ${forBox(flat(order.text))}`), 12000);
+  const box = jobs || (await import('../jobs.js?v=3')).createJobs(); let r = await wait(() => box.ask(`have Claude ${forBox(flat(order.text))}`), 12000);
   if (r && r.intent === 'hands') { const own = await wait(() => box.ask(`have Claude ${forBox(order.title)}`), 12000); if (!own || own.intent === 'hands') return { ...no(r.text), say: r.say || r.text, intent: 'hands' }; r = own; }          // it was a word of a page's name, not his
   if (!r || !r.text) return { ...no(`I could not write it down just now. Tap the button and Claude starts on it: ${order.title}.`), links: [{ href: 'https://claude.ai/new?q=' + encodeURIComponent(order.text.slice(0, 1500)), label: 'Open Claude with this' }] };
   if (OS && typeof OS.run === 'function') await wait(() => OS.run('make_wish', { title: order.title, what: order.what, why: order.why, done: order.done }), 5000);          // his own list in the engine; without it the box alone is enough

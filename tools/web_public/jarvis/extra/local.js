@@ -3,7 +3,7 @@
 //   2. "ask the brain on this device ...", "between us: ..." = answered here and nowhere else, key or no key
 //   3. without a key: the open questions nobody before it knew (ideas, words to write, advice, explain, why) and what follows them ("shorter", "why", "make it funnier")
 // Not his: his own numbers, pages and orders, and whatever changes by the day (news, prices, weather, scores): a brain without the internet cannot know those, so it does not guess.
-import { start } from '../local/index.js?v=1';
+import { start } from '../local/index.js?v=2';
 import { byId, size } from '../local/models.js?v=1';
 const LEAD = /^(?:(?:hey|hi|ok|okay|please|jarvis|so|and|now|can you|could you|would you|will you)\b[ ,]*)+/i, clean = (t) => String(t || '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().replace(LEAD, '').replace(/[ .!?]+$/, '');
 const HERE = "(?:this|the|my) (?:device|phone|iphone|mac|macbook|computer|laptop|pc|browser)", BRAIN = `(?:(?:the |your |my |a |that )?(?:(?:offline|local|on-?device|built-?in|private|second) (?:brain|ai|mind|model)|(?:brain|ai|mind|model) (?:on|for|in|from|off) ${HERE})|${HERE}'s (?:own )?(?:brain|ai))`;

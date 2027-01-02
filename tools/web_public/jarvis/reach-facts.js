@@ -5,7 +5,7 @@
  * outside host. A file that did not load is said to be missing; nothing is guessed. Safari 16: no lookbehind. */
 
 /* MFFU's Rapid EOD 25K rules are not in a file of the site: copied from research/lit/mffu_rules.json rapid_eod_25k (tests/test_jarvis_reach.mjs compares) */
-import { botStart } from './now.js?v=12';
+import { botStart } from './now.js?v=13';
 export const RAPID25 = { split: 0.9, payout_min: 500, buffer: 1100, next_since: 250, eval_best_day: 0.3, inactivity_days: 7, checked: '2026-12-02' };
 
 export function createFacts(C) {
@@ -179,7 +179,7 @@ export function createFacts(C) {
     ['z_morning', (n) => /^ (hey |yo |ok )?(good )?(morning|afternoon|evening)( (jarvis|man|bro|dude|there|buddy|sir|my man))* $/.test(n), async (n) => { const W = await world(), x = W.week.find((w) => w.date >= day() && w.status !== 'done' && w.date > day()) || W.week[0]; return out(`Good ${/ (morning|afternoon|evening) /.exec(n)[1]}. ${pauseLine(W)}${x ? ` The next thing that needs you: ${dn(x.date)}${(/, (before [\d:]+ [AP]M ET)/.exec(x.what) || ['', ''])[1] ? ', ' + /, (before [\d:]+ [AP]M ET)/.exec(x.what)[1] : ''}.` : ''}`, acctSrc(W), 'mffu'); }],
     ['z_thanks', (n) => /^ ((lol|haha|ok|okay|cool|bet|nice|great|perfect|alright|awesome|got it|k|good|yo) )*(thx|thanks|thank you|thank u|ty|tysm|appreciate (it|you|that))( (jarvis|man|bro|dude|a lot|so much|buddy|boss))* $/.test(n), async () => out('Anytime.', { from: '', ms: null }, 'jarvis')],
     /* ---- what he does not have: said, never answered with another account */
-    ['no_acct', (n) => / (balance|balence|how much|how many|whats|what is|how is|hows|at|worth) /.test(n) && (/ (roth|ira|fidelity|schwab|vanguard|webull|etrade|venmo|paypal|cash ?app|ftmo|401 ?k|lucid|topstep|apex|tradeify|robinhood|coinbase|crypto|bank account|savings account|checking|brokerage|twitter|instagram|tiktok|youtube|followers) /.test(n) || / (150|100|75|10|200|300) ?k /.test(n) && / (my|the) (150|100|75|10|200|300) ?k /.test(n) || / rapid #?([3-9]) /.test(n)),
+    ['no_acct', (n) => !/ (or|difference|better|versus|vs|should i|work|works|mean|first|explain) /.test(n) && / (balance|balence|how much|how many|whats|what is|how is|hows|at|worth) /.test(n) && (/ (roth|ira|fidelity|schwab|vanguard|webull|etrade|venmo|paypal|cash ?app|ftmo|401 ?k|lucid|topstep|apex|tradeify|robinhood|coinbase|crypto|bank account|savings account|checking|brokerage|twitter|instagram|tiktok|youtube|followers) /.test(n) || / (150|100|75|10|200|300) ?k /.test(n) && / (my|the) (150|100|75|10|200|300) ?k /.test(n) || / rapid #?([3-9]) /.test(n)),
       async () => { const W = await world(); return out(`I do not have that one. ${W.rows.length ? `The accounts I can see are ${W.rows.map((r) => r.name).join(', ')}.` : 'I only see your MFFU accounts.'} I will not guess a number for anything else.`, acctSrc(W), 'mffu'); }],
     ['old_year', (n) => / (19\d\d|20(0\d|1\d|2[0-5])) /.test(n) && !/ (backtest|test|tested|research|market|2021 to|2021-25|to 2025) /.test(n) && / (make|made|earn|earned|profit|lose|lost|paid|balance) /.test(n) && / (atlas|lit|zlarior|we|i|bot|bots) /.test(n),
       async () => { const j = await get('trading/trades.json'), l = arr(obj(j).trades).filter((t) => t.src === 'live').map((t) => t.day).sort(); return out(`I have no real trades from then. ${l.length ? `The first real one on file is from ${dn(l[0])}.` : 'The trade file did not load.'} Anything older is a backtest, not money.`, from('The trade file (real fills)', l[l.length - 1]), 'journal'); }],

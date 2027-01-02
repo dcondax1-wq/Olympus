@@ -1,0 +1,13 @@
+diff --git a/tools/web_public/jarvis/studio/kinds/kit.js b/tools/web_public/jarvis/studio/kinds/kit.js
+index 9d5a48a..2aae1d5 100644
+--- a/tools/web_public/jarvis/studio/kinds/kit.js
++++ b/tools/web_public/jarvis/studio/kinds/kit.js
+@@ -122,7 +122,7 @@ export function memory(name) {
+ /** the last section carries the scripts, so nothing but the page itself is in the list of parts */
+ export const withScript = (sections, ...scripts) => { const L = sections.slice(), z = L[L.length - 1]; L[L.length - 1] = { ...z, html: z.html + scripts.join('') }; return L; };
+ /** the whole thing as one file that opens anywhere and prints */
+-export const asFile = (name, built, lang = 'en') => ({ name, type: 'text/html', text: `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(name.replace(/\.html$/, ''))}</title><style>${built.css}</style></head><body>${built.sections.map((s) => s.html).join('\n')}</body></html>` });
++export const asFile = (name, built, lang = 'en') => ({ name, type: 'text/html', text: `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'self' mailto:; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(name.replace(/\.html$/, ''))}</title><style>${built.css}</style></head><body>${built.sections.map((s) => s.html).join('\n')}</body></html>` });
+ export const slug = (s) => String(s || 'page').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'page';
+ export const csv = (rows) => '\ufeff' + rows.map((r) => r.map((c) => { let s = String(c == null ? '' : c); if (/^[=+@\t]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(',')).join('\r\n');
+ 

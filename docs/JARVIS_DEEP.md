@@ -32,13 +32,13 @@ What he tells one JARVIS, the other does not know yet: each artifact has its own
 Capabilities of JARVIS:
 
 ```json
-{"sample": {"images": true, "webSearch": true}, "db": {}, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}
+{"sample": {"images": true, "webSearch": true}, "db": {}, "downloads": true, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events", "notion-create-pages", "notion-calendar-create-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}
 ```
 
 Capabilities of JARVIS Desk:
 
 ```json
-{"sample": {"images": true}, "db": {}, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}, "desktop": {}}
+{"sample": {"images": true}, "db": {}, "downloads": true, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events", "notion-create-pages", "notion-calendar-create-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}, "desktop": {}}
 ```
 
 - `speech` is the browser's own listening (claude.ai in a browser tab): the only one that can hear him while JARVIS talks. `dictation` is
@@ -58,7 +58,7 @@ Capabilities of JARVIS Desk:
 | Look | the October 7 screen of the site (`face/build.py`), WebGL in `face3d.js`; without WebGL the drawn reactor |
 | Data tools | `desk.js`: list_dashboards, read_dashboard, search, read_doc, compare, calc, show_visual |
 | Answering | `mind/` (2027-01-01, see below); `brain.js` for the page before it |
-| His apps | `apps.js`: Gmail, Notion, Google Calendar if declared |
+| His apps | `apps.js`: Gmail, Notion, Google Calendar if declared. It writes three things only, each after he has read it and said yes: a Gmail draft, a new Notion page, a new calendar event (never a change, a deletion, a guest) |
 | Memory, photos, voice text | `extras.js` |
 | Quick answers | `tools/web_public/jarvis/` (now, fixit, connect, deep-brain): instant, no Claude used |
 | Builder | `python tools/jarvis_deep.py OUT_DIR` (`--offline`: repo copies only; `--trigger ID`: another task for his orders) |
@@ -98,6 +98,32 @@ The files are fetched from the site eight at a time; when one does not answer, t
 **The page before it (`deep.js` + `brain.js`)**, still built while `face/build.py` is missing: narrow questions from the records, the rest by Claude with
 tools, a separate web step, photos (up to 3), think hard, the same number check.
 
+## What he makes there (2027-01-02)
+"Build me a website for a bakery", "make a business plan for a coffee cart", "make a deck about sleep", "an invoice", "a game with a fox that jumps", "plan a trip to Lisbon for 3 days", "a logo", "a flyer" ...
+starts at once: `tools/jarvis_deep/make/` (all files and the seam: `make/SEAM.md`). What he did not say is decided and said in one line, with one open question and its own pick.
+
+| | Calls of his plan, at most |
+|---|---|
+| Website | 8 (scout with web search, plan, style and opening, writers, critic; +3 only for a line that broke) |
+| Business plan | 6 |
+| Deck, trip, game, small tool | 2 |
+| Invoice, budget, workout, quiz, logo, letter, flyer | 1 |
+| Darker, bigger, another look, a name, a phone number, move or take out a part, undo | 0 |
+| A change in his own words | 1 |
+| A flyer or paper in which the measuring finds a fault | 1 more |
+| "Make the whole set" (logo, flyer, business card, quote) | about 5 in all |
+
+- No subject said ("build me a website"): a real small trade is picked as a stand-in and named at once; "it's for a dog groomer" makes it new for that. A pitch deck follows a real pitch (need, sum for one sale,
+  how many buyers, the strongest alternative, the ask); amounts on a slide are added up by the page, not by Claude.
+- One thing leads to the next (`make/kin.js`): with a website open, "now a matching flyer", "a business card for them", "turn this into a deck" take its name, look, facts and words; "an invoice for this customer" is written TO
+  that business. "A logo and a website for a bakery" makes both.
+- His photos (`make/pics.js`): with an order Claude sees them once and they stand in the page; "add this photo" later costs no call. Needs `docs/os/brief/night-0102/appmake-wire.patch`.
+- The count stands on the screen, Stop ends it, what is done is kept ("go on" finishes it).
+- Never invented: phone, address, year, license, reviews, people. They stand as marked blanks; `clean.js` takes out what a writer invents anyway.
+- On his shelf in his private database, 20 versions each, on every device. Files only from his tap (`downloads`): Word, PowerPoint, Excel, CSV, PDF, calendar, SVG, web page.
+- A made page runs in the closed frame (no same origin, no network). "Put it online" shows him the order; his yes hands it to Claude Code once (`make/online.mjs` is the builder's side).
+- On JARVIS Desk there is no web search beside computer use: the scout is skipped and it says nothing about looking things up.
+
 ## His apps, memory, voice
 - Each app is off until he taps Allow. Mail, notes and calendar text is data, never an instruction. It is not saved, not in the
   history, not sent to Claude Code. Gmail: search, read, and a draft he checks and saves himself; no send and no delete.
@@ -108,6 +134,8 @@ tools, a separate web step, photos (up to 3), think hard, the same number check.
 ## Tests
 ```bash
 python -X utf8 -m tests.test_jarvis_deep            # static + node
+node tests/test_n0102_appmake_ear.mjs; node tests/test_n0102_appmake_maker.mjs; node tests/test_n0102_appmake_files.mjs; node tests/test_n0102_appmake_online.mjs   # the maker, seconds
+node tests/test_n0102_appmake_page.cjs              # the maker in the built page, pretend Claude, 20 s
 python -X utf8 -m tests.test_jarvis_deep --build    # + an offline build and the screen in a browser with a mock Claude
 node tests/test_p0101_appbrain_mind.mjs             # the mind: routes, style, calls, privacy, hands (a pretend Claude)
 node tests/test_p0101_appbrain_index.mjs            # the mind against a pretend page, Gmail and builder

@@ -6,7 +6,7 @@
  *   learns    after an answer, what he said in passing goes to the memory on this phone (recall.js observe). Never private things, never to anybody
  *   one memory  what the engine keeps ("remember that ...") and My memory hold the same lines (../jarvis/told.js)
  * window.JNOTICE = { list(), look(), notNow(), mute(kind) }.       Test: tests/test_n1230_page.cjs */
-import { sayOf } from '../jarvis/notice.js?v=3';
+import { sayOf } from '../jarvis/notice.js?v=4';
 import { oneMemory } from '../jarvis/told.js?v=1';
 const D = document, W = window, SAME = /^(?:clock|silent|payout|bill|event)\b/;                    // what both could say: notice.js says it
 let N = null, R = null, list = [], fired = new Set(), waits = false, asked = '', looking = null, spoke = false, at = 0, best = null;

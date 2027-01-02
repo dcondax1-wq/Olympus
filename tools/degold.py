@@ -20,7 +20,8 @@ import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web_public")
-SKIP = ("agency/f/", "agency/launch/", "agency/demos/", "agency/audit/")
+SKIP = ("agency/f/", "agency/launch/", "agency/demos/", "agency/audit/",
+        "jarvis/studio/ai/look.js", "jarvis/studio/site/dress.js", "jarvis/studio/site/color.js")     # the colours of the websites he has made for other people (2027-01-02): client sites too, never a page of Olympus
 # neon purple only where the owner allows it (tests/test_no_greek_theme.py NEON list: the Home / money obsidian files); ice blue elsewhere
 PURPLE = ("renaissance/obsidian", "renaissance/ob2", "renaissance/home8", "renaissance/pulse", "renaissance/data.css",
           "renaissance/money-hud", "renaissance/night.html")
@@ -136,6 +137,8 @@ def files():
             if not f.endswith((".css", ".html", ".js", ".svg", ".mjs")) or ".min." in f or f in ("sw.js",):
                 continue
             p = rel + f
+            if p.startswith(SKIP):
+                continue
             if os.path.getsize(os.path.join(ROOT, p)) > 900_000:
                 continue
             yield p
