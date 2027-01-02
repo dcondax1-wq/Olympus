@@ -12,12 +12,15 @@ import { KINDS as DECK } from './deck.js';
 import { KINDS as MONEY } from './money.js';
 import { KINDS as BODY } from './body.js';
 import { KINDS as PRINT } from './print.js';
+import { KINDS as WORDS } from './words.js';
+import { KINDS as LEARN } from './learn.js';
 const SCRIPT = /<script>([\s\S]*?)<\/script>/g;
-const told = (k, s) => { if (!s) return s; const a = k.ask ? k.ask(s) : null; s.assumed = k.say(s); if (a) s.ask = { ...a, pick: a.picks && a.picks[0] }; else delete s.ask; return s; };
-const wrap = (k) => ({ ...k, hears: (t, c) => told(k, k.hears(t, c)),
+/* ask.picks = sentences that work as buttons (kind.follow carries the same for the stage); ask.pick = the line said after the question */
+const told = (k, s) => { if (!s) return s; const a = k.ask ? k.ask(s) : null; s.assumed = k.say(s); k.w.follow = (a && a.picks) || []; if (a) s.ask = { ...a, pick: a.picks && a.picks[0] ? `Say "${a.picks[0]}", for example.` : '' }; else delete s.ask; return s; };
+const wrap = (k0) => { const k = { ...k0 }; return (k.w = { ...k0, word: k0.word || k0.label.toLowerCase(), follow: [], hears: (t, c) => (/^\s*(?:make|turn|change) (?:it|this|that|them)\b/i.test(t) ? null : told(k, k.hears(t, c))),
   plan: (s) => { const p = k.plan(s); return { ...p, blanks: (p.blanks || []).map((b, i) => (typeof b === 'string' ? { id: 'b' + i, label: b } : b)) }; },
-  build: (s) => { const b = k.build(s), js = []; return { title: s.title, css: b.css, full: !!(b.full || k.full), sections: b.sections.map((z) => { let h = z.html.replace(SCRIPT, (m, x) => { js.push(x); return ''; }); if (!/^\s*<section\b/.test(h)) h = `<section id="sec-${z.id}">${h}</section>`; return { id: z.id, label: z.label, html: h.replace(/^\s*<section\b/, `<section data-sec="${z.id}"`) }; }), js: js.join(';\n') }; },
-  change: (s, t) => { const n = k.change(s, t); if (!n) return null; n.said = n.did; return told(k, n); } });
-export const KINDS = [...PLAN, ...LOGO, ...GAMES, ...TRIP, ...DECK, ...MONEY, ...BODY, ...PRINT].map(wrap);
+  build: (s) => { const b = k.build(s), js = []; return { title: s.title, css: b.css, full: !!(b.full || k.full), sections: b.sections.map((z) => { let h = z.html.replace(SCRIPT, (m, x) => { js.push(x); return ''; }); if (!/^\s*<section\b/.test(h)) h = `<section id="${h.includes(`id="${z.id}"`) ? 'sec-' : ''}${z.id}">${h}</section>`; return { id: z.id, label: z.label, html: h.replace(/^\s*<section\b/, `<section data-sec="${z.id}"`) }; }), js: js.join(';\n') }; },
+  change: (s, t) => { let n = null; const q = String(t || '').trim().slice(0, 600).replace(/^(?:To|For|With|In|On|At|My|The|It|It's|Use|Add|Make|Call|Write|Say|Start|No|Only|Price|Half)\b/, (x) => x.toLowerCase()); if (q) try { n = k.change(s, q); } catch (e) { n = null; } if (!n) return null; n.did = n.said = String(n.did || 'Done').replace(/[.]?$/, '.'); return told(k, n); } }); };
+export const KINDS = [...PLAN, ...LOGO, ...GAMES, ...TRIP, ...DECK, ...MONEY, ...BODY, ...PRINT, ...WORDS, ...LEARN].map(wrap);
 export const kindOf = (id) => KINDS.find((k) => k.id === id) || null;
 export function hear(text, c = {}) { for (const kind of KINDS) { let spec = null; try { spec = kind.hears(text, c); } catch (e) { spec = null; } if (spec) return { kind, spec }; } return null; }
