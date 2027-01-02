@@ -150,8 +150,8 @@ export const seek = (q, title) => ({ title: title || 'Look it up', url: 'https:/
 const OFFER = 'jarvis.offered.key', today = (now) => new Date(now).toISOString().slice(0, 10);
 
 export function createFront(o) {
-  const J = o.J, nobody = o.nobody || ((r) => !r || !r.text), get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* this time only */ } };
-  const smart = () => { try { return !!((J.status() || {}).smart || {}).active; } catch (_) { return false; } }, hands = () => (typeof window === 'undefined' ? null : window.JHANDS), dead = (r) => nobody(r) || !!(r && r.beside) || /^world_(?:down|none)$/.test(r.intent || '') || DEAD.test(r.text) && !/key_test|ai_setup/.test(r.intent || ''); let last = null, went = '', heard = Math.floor(Math.random() * 5); const T = o.thread || createThread({ run: o.run, live: o.live }); const ownJob = (t) => beside(t) || asksJob(t); if (J) J.ownJob = ownJob;
+  const J = o.J || {}, nobody = o.nobody || ((r) => !r || !r.text), get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* this time only */ } };
+  const smart = () => { try { return !!((J.status() || {}).smart || {}).active; } catch (_) { return false; } }, hands = () => (typeof window === 'undefined' ? null : window.JHANDS), dead = (r) => nobody(r) || !!(r && r.beside) || /^world_(?:down|none)$/.test(r.intent || '') || DEAD.test(r.text) && !/key_test|ai_setup/.test(r.intent || ''); let last = null, went = '', heard = Math.floor(Math.random() * 5); const T = o.thread || createThread({ run: o.run, live: o.live }); const ownJob = (t) => beside(t) || asksJob(t); J.ownJob = ownJob;
   const waits = () => { try { return !!(o.waits && o.waits()) || !!(hands() && hands().pending) || !!(last && (last.pending || /\?\s*$/.test(last.text || '') && !last.smart)); } catch (_) { return false; } };
   /** a model on this device: nothing leaves, so what is private may be asked too */
   async function near(t, op) {
