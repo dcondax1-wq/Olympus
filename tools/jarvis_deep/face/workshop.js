@@ -36,7 +36,7 @@ export function createWorkshop({ maker, room, voice, ask, note, confirm, copy, b
   const quiet = () => R.dataset.motion === 'still';
   const go = (p) => { phase = p; box.dataset.phase = p; room.work(open ? (full ? 'full' : p) : ''); if (V) V.fit(); };
   function build() { if (V) return; V = createView(hold, { still: quiet(), onTap: pointed, onEsc: () => (full ? big(false) : null), onSlide: (x) => { const of = slide && slide.of; slide = x; if (!full) { if (of !== x.of || !PC()) paint(); else { sides(); tools(running(), entry()); } } }, onInputs: (v) => { if (T && maker.tune) Promise.resolve(maker.tune(T.id, v)).catch(() => {}); }, onDead: (t) => { hold.dataset.dead = t ? '1' : ''; if (t) note(t, 9000); } }); look(size || (paged() || !T ? dev() : 'fit')); }
-  function look(s) { size = s; const real = s === 'fit' || (s === dev() && !PC()) || (s === 'computer' && PC() && DOC.includes(kindOf())) ? 'fit' : s; stage.dataset.size = s; bPhone.setAttribute('aria-pressed', s === 'phone' ? 'true' : 'false'); bWide.setAttribute('aria-pressed', s === 'computer' ? 'true' : 'false'); if (V) { V.size(real); requestAnimationFrame(() => V && V.fit()); } }
+  function look(s) { size = s; const real = s === 'fit' || (s === dev() && !PC()) || (s === 'computer' && PC() && DOC.includes(kindOf())) ? 'fit' : s; stage.dataset.size = s; bPhone.setAttribute('aria-pressed', s === 'phone' ? 'true' : 'false'); bWide.setAttribute('aria-pressed', s === 'computer' || (s === 'fit' && PC()) ? 'true' : 'false'); if (V) { V.size(real); requestAnimationFrame(() => V && V.fit()); } }
   function big(on) { if (!T || full === !!on) return; full = !!on; R.toggleAttribute('data-wfull', full); if (full) { panel = ''; point(false); } go(phase); paint(); if (V) { V.fit(); if (full) V.focus(); } }
 
   /* ------------------------------------------------------------------ what stands beside or under the thing */
@@ -66,13 +66,19 @@ export function createWorkshop({ maker, room, voice, ask, note, confirm, copy, b
     if (p === 'looks') looks(); else if (p === 'blanks') blanksForm(); else if (p === 'vs') versions(); else if (p === 'save') saves(); else {
       if (line) side.append(el('p', 'wk-line', line)); asks(); if (slide && slide.notes) side.append(sec('What to say here'), el('p', 'wk-e', slide.notes)); if (parts.length) { const g = el('div', 'wk-rows'); parts.forEach((x, i) => g.append(row(x, i))); side.append(sec(running() ? 'The parts' : 'What is in it'), g); }
       const ex = arr(T && T.plan && T.plan.extras); if (ex.length) { side.append(sec('Added without you asking')); for (const x of ex) { const q = el('p', 'wk-e'); q.append(el('b', '', one(x.what || x, 90)), x.why ? el('span', '', one(x.why, 200)) : ''); side.append(q); } }
+      const bad = running() ? [] : arr(T && T.found).map((x) => one(x, 220)).filter(Boolean).slice(0, 6); if (bad.length) { side.append(sec('Still not right')); for (const x of bad) side.append(el('p', 'wk-e', x)); const q = el('div', 'wk-q'); q.append(btn(bad.length === 1 ? 'Fix it' : 'Fix them', 'wk-b on', () => { panel = ''; pick(`Fix this: ${bad.join('; ')}`); })); side.append(q); }
       const cr = arr(T && T.credits).map((c) => one(typeof c === 'string' ? c : c && (c.text || c.title || c.url), 160)).filter(Boolean); if (cr.length) { side.append(sec('Sources')); for (const c of cr.slice(0, 12)) side.append(el('p', 'wk-e', c)); }
     }
     if (was === p) side.scrollTop = y;
   }
   /** the one open question with its own pick, and what he could say next: a tap says it */
   function asks() { if (running() || !T) return; const a = old && old.id === T.id ? old.ask : null, q = el('div', 'wk-q'); askRow(a, q, side, 3); if (q.childNodes.length) side.append(q); }
-  function askRow(a, q, host, n) { if (a && a.q) { host.append(el('p', 'wk-line', one(a.q, 160))); for (const x of [a.pick, ...arr(a.options)].map((z) => one(z && z.label || z, 50)).filter((z, i, L) => z && L.indexOf(z) === i).slice(0, 4)) q.append(btn(x, 'wk-b' + (x === one(a.pick, 50) ? ' on' : ''), () => pick(x))); } for (const x of follow.slice(0, n)) q.append(btn(one(x, 60), 'wk-b', () => tell(x))); }
+  function askRow(a, q, host, n) {
+    const had = new Set(), low = (x) => x.toLowerCase(); if (a && a.q) { host.append(el('p', 'wk-line', one(a.q, 160))); const mine = one(a.pick, 50); for (const x of [a.pick, ...arr(a.options)].map((z) => one(z && z.label || z, 50)).filter((z, k, L) => z && L.indexOf(z) === k).slice(0, 4)) { had.add(low(x)); q.append(btn(x, 'wk-b' + (x === mine ? ' on' : ''), () => (x === mine ? settled() : pick(x)))); } }
+    for (const x of follow.map((z) => one(z, 60)).filter((z) => z && !had.has(low(z))).slice(0, n)) q.append(btn(x, 'wk-b', () => tell(x)));
+  }
+  /** he taps what stands there already: the question is answered, and that costs nothing */
+  const settled = () => { old = null; told = true; paint(); };
   const pick = (x) => { const id = T && T.id; old = null; told = true; paint(); if (id && maker.change) Promise.resolve(maker.change(id, x)).catch(() => note('That did not work. Say it in your own words.')); };
   const tell = (x) => { panel = ''; if (old) old.ask = null; follow = []; paint(); ask(x); };
   function blanksForm() {
@@ -139,7 +145,7 @@ export function createWorkshop({ maker, room, voice, ask, note, confirm, copy, b
     if (!e || !e.type) return; const J = e.job && typeof e.job === 'object' ? e.job : jobs.get(e.job) || { id: e.job }, type = e.type;
     if (type === 'shelf') { refresh().then(paint); if (!e.quiet) shelf1(e); return; } if (type === 'show') { if (e.thing) openIt(e.thing); return; } if (type === 'save') { saving(); return; } if (type === 'looks') { if (T && T.id === e.id) { show(); big(false); panel = 'looks'; paint(); } return; } if (type === 'wait') { if (e.text) note(one(e.text, 200)); return; }
     if (type === 'start' && !running() && T && (e.id || J.thing) === T.id && arr(T.sections).length && !(e.change || J.do === 'change')) { job = known(J, e); on1(); paint(); return; }      // the rest of a thing that stands here already
-    if (type === 'start') { const change = !!e.change || J.do === 'change'; if (!change && !running() && !(job && job.id === J.id)) start(known(J, e)); else if (mine(e)) { job.wait = false; job.run = true; if (e.text && !line) line = one(e.text, 400); } else if (change && T && !running()) { job = known(J, { ...e, change: true }); on1(); } paint(); return; }
+    if (type === 'start') { const change = !!e.change || J.do === 'change'; if (!change && !running() && !(job && job.id === J.id)) start(known(J, e)); else if (mine(e)) { job.wait = false; job.run = true; if (e.text && !line) line = one(e.text, 400); } else if (change && T && (!running() || (job.do !== 'make' && e.id === T.id))) { job = known(J, { ...e, change: true }); on1(); } paint(); return; }
     if (!mine(e)) return; if (e.calls) job.calls = e.calls; if (e.max) job.max = e.max; const S = e.thing && arr(e.thing.sections).length ? e.thing : null, t = S || (type === 'plan' && e.plan ? { id: e.id, kind: job.kind, title: e.title || job.title, v: 1, credits: [], ...(job.do === 'change' ? T : {}), plan: e.plan, css: e.css || (T && T.css) || '', sections: arr(e.plan.parts).map((p) => ({ id: p.id, label: p.label, html: (arr(T && T.id === e.id && T.sections).find((x) => x.id === p.id) || {}).html || '' })) } : null);
     if (type === 'step') { stepT = one(e.text, 160); if (scene && scene.on) scene.step(stepT); room.step(stepT); paint(); return; }
     if (type === 'check') { const F = arr(e.faults || e.found); stepT = one(e.text, 160) || (arr(e.fixed).length ? one(`Repaired: ${e.fixed[0]}`, 160) : F.length ? one(`Found: ${F[0]}`, 160) : 'Looking at it on a phone and a computer'); paint(); return; }
@@ -170,7 +176,9 @@ export function createWorkshop({ maker, room, voice, ask, note, confirm, copy, b
 
   async function take(j, text) {                                             // every job of the maker, whoever started it. His line comes back at once, the events tell the rest
     if (!j || typeof j !== 'object') return; const d = !j.do || j.do === 'resume' ? 'make' : j.do; if (j.id != null) jobs.set(j.id, j); void text;
+    Promise.resolve(j.done).catch(() => {}).then(() => setTimeout(() => { if (job && job.id === j.id && job.run) { after(); paint(); } }, 60));      // over without a word of its own: never "changing it" for ever
     if (d === 'make') { if (job && job.id === j.id) { job.raw = j; if (!line) line = one(j.said || j.text, 400); paint(); } else if (!running() && !(T && T.id === j.thing && arr(T.sections).length)) start(known(j)); return; }
+    if (d === 'change' && j.over) return;                                   // it was done at once, the events told it
     if (d === 'change') { const id = j.thing && typeof j.thing === 'object' ? j.thing.id : j.thing || (T && T.id); if (running() && job.id !== j.id) return; if (!T || (id && T.id !== id)) { const t = j.thing && j.thing.sections ? j.thing : id ? await Promise.resolve(maker.open(id)).catch(() => null) : null; if (t) { await openIt(t); } } if (!T) return; if (job && job.id === j.id) { job.raw = j; job.said = job.said || one(j.said || j.text, 500); } else { job = known(j); on1(); } if (spot) point(false); show(); paint(); return; }
     if (d === 'shelf') { shelf1(); return; } if (d === 'save') { saving(j); return; }
     if (d === 'undo' || d === 'redo' || d === 'show' || d === 'open') { const r = await Promise.resolve(j.done).catch(() => null), t = r && (r.sections ? r : r.thing); if (!t || !t.sections) return; if (T && T.id === t.id && V) { swapTo(t); show(); } else openIt(t); }
