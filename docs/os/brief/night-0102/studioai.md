@@ -23,7 +23,7 @@
 New: `tools/web_public/jarvis/studio/ai/` `index, wire, words, plan, marks, mend, look, kit, photos, ours, head, nature, fill, probe .js`; `tests/test_studio_ai.mjs`, `tests/test_studio_ai_page.cjs`, `tests/studioai/` (`pretend, byhand .mjs`, `look, seen, instudio, wired .cjs`). No existing file was changed.
 
 ## Tests
-`node tests/test_studio_ai.mjs` 89 of 89 (1 s). `NODE_PATH=$(npm root -g) node tests/test_studio_ai_page.cjs` 13 of 13 in a real browser (15 s). By hand: a tree service (Groq's short way, 7 answers, 1,274 words), a barber shop (Gemini, 2 answers, 1,718 words), a bike deck, a cat game, an app page with a working water counter, each looked at on both sizes; barber, deck and game also inside STUDIO's stage with changes, photo, three looks, undo, reload and the saved file.
+`node tests/test_studio_ai.mjs` 91 of 91 (1 s). `NODE_PATH=$(npm root -g) node tests/test_studio_ai_page.cjs` 13 of 13 in a real browser (15 s). By hand: a tree service (Groq's short way, 7 answers, 1,274 words), a barber shop (Gemini, 2 answers, 1,718 words), a bike deck, a cat game, an app page with a working water counter, each looked at on both sizes; barber, deck and game also inside STUDIO's stage with changes, photo, three looks, undo, reload and the saved file.
 
 ## Decided alone
 - Our own shelf photos come first, then Wikimedia Commons with the credit in the foot, then the trade's shelf again, a drawn ground last. An AI that invents another shop name is overruled: the name he sees stays.
