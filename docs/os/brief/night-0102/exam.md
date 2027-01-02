@@ -1,55 +1,35 @@
 # EXAM report (team EXAM, Sat 2027-01-02)
 
-250 new lines the way he talks (85 making, 83 talk with follow-ups, 82 commands, questions and several jobs at once), typed into the real page on a pretend iPhone without a key; every made thing opened on its own, measured and looked at. The lines are not in the repo.
+250 new lines the way he talks (making, talk with follow-ups, commands and questions), typed into the real page on a pretend iPhone; made things opened, measured and looked at. One reader marks, hard. The lines are not in the repo; every example here is made up.
 
-## Base `c6bf5670`, a sample of 66
-| | asked | right | half | wrong |
-|---|---|---|---|---|
-| making | 23 | **1** (4%) | 3 | 19 |
-| talk | 22 | **10** (45%) | 3 | 9 |
-| commands | 21 | **12** (57%) | 2 | 7 |
-| all | 66 | **23** (34%) | 8 | 35 |
+## Score, no key (right of asked)
+| | start `c6bf5670` | join 1 `23f13a69` | join 2 `1dace828` | final `9d40aee4` | live site `8f4b6eea`, the final's lines |
+|---|---|---|---|---|---|
+| making | 1 of 23 | 11 of 32 | 18 of 29 | **5 of 10** | 1 of 10 |
+| talk | 10 of 22 | 17 of 30 | 19 of 25 | **3 of 10** | 1 of 10 |
+| commands | 12 of 21 | 19 of 27 | 23 of 28 | **9 of 10** | 9 of 10 |
+| all | 23 of 66 (35%) | 47 of 89 (53%) | 60 of 82 (73%) | **17 of 30** (57%) + 7 half | 11 of 30 (37%) |
 
-Follow-ups: 3 of 21 right. Made websites: 2 to 3 sections, 160 to 230 words.
+- Every column holds other lines (the start overlaps in part with joins 1 and 2). Only the last two columns are the same lines: **17 against 11, and nothing was worse than on the live site.**
+- The final is 30 lines only, and 9 of its 10 talk lines are three long talks: 57% is no proof of a step back from 73%, and 73% alone is too kind.
+- No page error in joins 1 and 2 and the final. 42 misses of join 1 asked again on join 2: 6 fixed; fixes pushed after that were never asked again one by one.
+- With a pretend key whose AI talks nonsense (join 1 only, 21 lines): websites, plan and game all stood.
 
-## Trial join 1, `23f13a69` (1:57 AM), a sample of 89, no key
-| | asked | right | half | wrong |
-|---|---|---|---|---|
-| making | 32 | **11** (34%) | 8 | 13 |
-| talk | 30 | **17** (57%) | 4 | 9 |
-| commands | 27 | **19** (70%) | 3 | 5 |
-| all | 89 | **47** (53%) | 15 | 27 |
+## What he can now do (seen right)
+"Make me a website", then "it is for a pool cleaner" · "make it darker" · "show me three looks" · "write an invoice for 3 websites at 500 each", then "add 7 percent tax" · a resume with marked gaps · a menu, a speech, a 30 second ad, a trip.
+Made websites: 11 or 12 sections, 860 to 1,310 words, 5 to 10 pictures, no dead link, no sideways scroll at 390 px, at most 7% of sentences shared between two trades.
 
-The two samples overlap only in part, so read the jump as large, not as exact. Follow-ups 11 of 29. No page error in any talk.
-**Made websites (6 opened, phone and computer):** 11 or 12 sections, 860 to 1,220 words, 5 to 9 pictures, 0 dead links, 0 sideways scroll at 390 px, 0 dead buttons in the first ten, nothing invented found. Shared sentences between two trades: 7% at most; 6 looks of 6 different. These pages are good. What fails is fitting them to HIS words and changing them.
-
-### Worst kinds (every example here is made up)
-- **STUDIO** 1. says it is done and nothing changed (asking for a part that is there already: file is the same to the byte) · 2. a colour for one thing recolours the page, and the big button stays white · 3. "another one for <other trade>" is a dead end while a page is open · 4. a trade without its own pack silently becomes another trade (an artist gets a product designer's page) · 5. the special thing he named is nowhere on the page · 6. the town is a name only: a desert town gets lawn and mulch · 7. a question about the open thing goes to his own sales records, and that card is dumped as raw text with its button names · 8. undo names the old step · 9. no picture of the work itself
-- **PAPERS** 1. kinds not known: resume, shop policy · 2. half his sentence becomes the customer's or event's name (proposal, mail) · 3. the topic is lost: a deck about his idea becomes a deck about "a small software product" · 4. his limit is broken: a trip over twice his budget, said only far down · 5. "for two" gives a one player game · 6. where he works from is contradicted by the plan · 7. what the child loves is not on the invitation · 8. change by talk does nothing on a mail · 9. checklist comes empty · 10. "plan my week" with wishes lists old tasks; a long title breaks inside a word
-- **BRAIN** 1. short follow-up on his own last answer ("why is that", "what would you write", "under <sum>") is a dead end · 2. "there" stands on the wrong place or on his own town · 3. two jobs: one dropped without a word, or the second swallowed into the first one's text · 4. a making sentence plus an app: an unrelated line about today · 5. what he told him a minute ago is not known · 6. a line about food goes to the shopping list
-- **KNOW** 1. asked for the difference, he gets advice, and the price question gets the same words again · 2. holds a side, then argues the other · 3. says "ask me what to do" instead of saying it · 4. no pick when a pick is asked · 5. a sum in weeks rounded up by half a month
-- **HANDS** 1. "open <page>" reads it out instead of opening · 2. a question about what he can do is taken as a person's name · 3. his news page is taken for a web question
-- **FXHOLO** 1. "show me <city>" is a dead end
-- **FXSTAGE** 1. the finished page is seen only after 8 seconds on this slow machine, although it is ready in under one: let a tap skip the scene
-
-**With a pretend key whose AI only says one useless sentence (21 lines):** every website, plan and game still stands, with an honest line that the AI stopped (websites; for a plan and a game nothing shows that the AI was asked). New misses, BRAIN: a trouble told to him is filed as a memory instead of answered; a resume without any private word is held back as "private". STUDIO: under the open page the AI's answer shows its button names as text.
-
-## Trial join 2, `1dace828` (2:25 AM), 82 OTHER lines, no key
-| | asked | right | half | wrong |
-|---|---|---|---|---|
-| making | 29 | **18** (62%) | 7 | 4 |
-| talk | 25 | **19** (76%) | 3 | 3 |
-| commands | 28 | **23** (82%) | 3 | 2 |
-| all | 82 | **60** (73%) | 13 | 9 |
-
-Follow-ups 18 of 24. No page error. None of these lines or its kind list was sent to a team before. Each third holds other lines, so part of the step from 53% can be the lines themselves. The talks that failed in join 1 were asked again: 6 of their misses are right now (resume, checklist, a bad night, a debt, the difference question, weeks of saving); most of the rest stand as before, and much of the second round's answer to the kinds above was not in this join yet.
-
-### Worst kinds left (examples made up)
-- **STUDIO** all of join 1's list still seen (add a part, one colour, another trade, no pack, his special thing, question about the open thing) · new: "something I can show a <trade> to sell them a site" is a dead end · a site in two languages goes to the OLD maker, which takes the wish as the shop's name · "mobile" means a workshop with three bays
-- **PAPERS** still: proposal lost both prices, mail, shop policy, deck topic, budget, two players, dinosaur, week plan · new: a number in his order (how many machines) only in the title · a logo sign that has nothing to do with the name · "get big" gives floor exercises for strength · exam plan without one topic of that exam, and the example line is from another subject · hooks for a clip not known · a message that only echoes his words
-- **BRAIN** still: follow-ups, "there" · new: a complaint about somebody is filed in his memory and said back to him, twice in a row · "ok do that" after advice is a dead end
-- **KNOW** still: price question repeats the difference, no pick for a gift, changes sides · new: road distance given as the straight line · second half of a question not answered · "what does <thing> cost" gets its encyclopedia history · broken grammar when he defends a pick
-- **HANDS** still: "open <page>" reads it out, "call people" · new: "pause" alone reads the trading switch
+## Worst kinds left, by team
+Seen on the final join unless marked (2) = last seen on join 2, maybe fixed since.
+- **BRAIN** the third line of a talk ("what if I hardly use it", "how long until it pays", "what is the risk") is a dead end, a repeat or an encyclopedia page · "I hate <part of a job>" is filed in his memory and gets an empty line · (2) "there" after a city · (2) a second job swallowed into a message's text · (2) the note from a minute ago
+- **STUDIO** an online store page is a dead end · the one field he names is a small entry among others · (2) a colour for one thing recolours the page · (2) adding a part that is there says done, nothing changed · (2) a question about the open page · (2) a site in two languages goes to the old maker
+- **PAPERS** a weekly food limit is not mentioned · "cheaper" changes the sum, not the plan · a quiz on a sport has no question about it, and says so · (2) prices in a proposal lost · (2) his topic lost in a pitch deck · (2) a game for two is for one
+- **KNOW** "what is a good <thing> to start" names none · advice without steps · (2) price question repeats the last answer · (2) straight line instead of road miles
+- **HANDS / FXHOLO** (2) "open <page>" reads it out · (2) "show me <city>" is a dead end
+- **FXSTAGE** (join 1, one measurement on this slow machine) a page seen only after 8 seconds
 
 ## Tools
-`tests/night0102/`: `run.cjs` (talks), `measure.cjs` (one made page), `show.py` (answers to mark), `sheet.py` (pictures), `score.py` (count, same page for two trades).
+`tests/night0102/`: `run.cjs` (talks, `--key` pretend key), `measure.cjs` (one made page), `show.py` (answers to mark), `sheet.py` (pictures), `score.py` (count, same page for two trades).
+
+## Not tested
+A real key and the truth of its answers, voice, his own iPhone, Mac and PC, the Claude-app page, effects at 60 frames.
