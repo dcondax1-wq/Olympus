@@ -7,7 +7,7 @@
 - **"Jarvis, take over the screen"** while a job runs: its own steps as a tower of glass floors, lit when truly done. Gone at once when the job needs his yes, stops or breaks. A running job also lights the ring.
 - **When somebody speaks**: low tones move the bottom of the globe, high ones the top, all the way round, from the real sound. Never opens the microphone for it.
 - **Sounds**: begin, each part from its side (climbing notes), done, fold, a low hum while he builds. Silent while the microphone is open, a third as loud while he speaks.
-- Faults fixed: white flash on a website, "resting" while still working, hard edge across computer answers, job plan hidden under the side panels on the computer.
+- Faults fixed: letters stretched up to 5 times and plates over the command bar while the page lands (both in the drawn version for machines without a strong graphics chip; the bar in both), white flash on a website, "resting" while still working, hard edge across computer answers, job plan hidden under the side panels on the computer.
 
 ## Wire (lead)
 1. Small gap, not mine: "make me a website for X" typed in the first seconds, before the page's engine is loaded (`JARVIS_SMART.plus`), writes a sales TEXT (act.js draft). Once it is loaded all six wordings I tried go to the maker, and with STUDIO joined to the studio. Best: the page holds such a sentence until `plus` is there. (My push 9ab5c644 called this a general fault. That was wrong: my test server had not loaded the engine.)
@@ -21,7 +21,7 @@
 New: `renaissance/jarvis-build.{js,css}`, `tests/test_jarvis_build.cjs`. Changed: the files under 3. No `jarvis-orbit` file: the ring lives in `reactor-scene.js`, so no extra GL context. In all: sky, core, and the build scene only while it runs (20 builds in a row give every context back). FXHOLO's 3D layer is dropped when a build starts.
 
 ## Tests
-`test_jarvis_build.cjs` 76 of 76 (scene 25, computer 23, phone 22, sound 6). october 56/56, october_phone 54/54 (two to-do checks fail now and then on a busy machine, on the old code too), reactor 43/43, look 61/61, holo 46/46, site60 464, say 28/28, say_heard 5/5, w26_j_voice 98, catalog/test_screen 18/18, no_gold / no_greek / theme_switch 3/3. Catalog test_voice J162 and J163 fail; J162 fails the same on the old code, J163 stopped at the time limit there and is not compared.
+`test_jarvis_build.cjs` 72 of 72 (scene 21, computer 23, phone 22, sound 6). october 56/56, october_phone 54/54 (two to-do checks fail now and then on a busy machine, on the old code too), reactor 43/43, look 61/61, holo 46/46, site60 464, say 28/28, say_heard 5/5, w26_j_voice 98, catalog/test_screen 18/18, no_gold / no_greek / theme_switch 3/3. Catalog test_voice J162 and J163 fail; J162 fails the same on the old code, J163 stopped at the time limit there and is not compared.
 The October 7 screen at rest was compared by eye with pictures from before the night, both sizes: the same.
 
 ## Only his devices can show
