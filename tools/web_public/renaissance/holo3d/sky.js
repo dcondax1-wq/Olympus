@@ -3,6 +3,7 @@
 import { M4, clamp, ease, mix, rng } from './gl.js?v=1';
 import { ball } from './geo.js?v=1';
 import { SPACE, where } from '../../jarvis/space.js?v=1';
+import { hole } from './hole.js?v=1';
 const KIND = { mercury: 0, moon: 1, mars: 2, venus: 3, jupiter: 4, saturn: 5, uranus: 6, neptune: 7, sun: 8, pluto: 9 }, D = Math.PI / 180;
 const ORB = `uniform vec4 ball;uniform mat3 rot;uniform int kind;uniform float a,tm,form;
 float f5(vec3 p){float s=0.,k=.5;for(int i=0;i<5;i++){s+=k*n3(p);p=p*2.03+vec3(7.1,3.7,1.9);k*=.5;}return s;}
@@ -46,4 +47,4 @@ function all(v, A) {
       const sun = M4.at(G.V, [0, 0, 0]); P.forEach((x, i) => { const p = at(i, s.t, s), on = i === s.sel && !s.soft, r = size[i] * (W / .62 * .35 + .65) * (on ? 1.35 : 1) * (s.still ? 1 : clamp((s.P - .5) * 3)); if (r <= 0) return; const M = M4.chain(M4.move(...p), M4.rz(-(x.tilt || 0) * D), M4.size(G.K ? Math.max(r, .03) : r)); if (G.K) { G.solid(g.b, { m: M, id: i }); return; } G.ownDraw('lit', LIT, g.b, (q) => q.f('c', ...TINT[x.id]).f('sun', ...sun.slice(0, 3)).f('a', a * f).f('own', .10 + (on ? .25 : 0)), M, 'over'); if (x.id === 'saturn') g.sat.draw({ m: M, gain: a * f * dim(i) }); }); const S = M4.size(.030 * (W / .62 * .5 + .5)); if (G.K) G.solid(g.b, { m: S, id: 8 }); else G.ownDraw('lit', LIT, g.b, (q) => q.f('c', 1, .46, .80).f('sun', 0, 0, 0).f('a', a * f).f('own', 1), S, 'over'); },
     names(s) { if (!s.still && s.P < .95) return []; const L = P.map((x, i) => ({ i, s: x.name, p: at(i, s.t, s), z: i === s.sel && !s.soft ? 19 : 16, rank: i === s.sel ? 20 : 10 - Math.abs(i - 4) * .1, al: (s.sel >= 0 && i !== s.sel && !s.soft ? .45 : 1) * (s.still ? 1 : clamp(s.t - 1)), dy: -size[i] * (s.H || 300) - 7 })); return L; }, free() { if (!g) return; for (const k in g) g[k].free(); g = null; }, lost() { g = null; } }; return V;
 }
-export function make(v, env) { const m = env.model || { w: 360, sh: 400 }, A = m.w / Math.max(1, m.sh) / 2, d = v.data || {}; if (v.kind === 'solar') return all(v, A); const x = SPACE.find((q) => q.id === d.id); return x && KIND[x.id] !== undefined ? one(v, x, A) : null; }
+export function make(v, env) { const m = env.model || { w: 360, sh: 400 }, A = m.w / Math.max(1, m.sh) / 2, d = v.data || {}; if (v.kind === 'solar') return all(v, A); const x = SPACE.find((q) => q.id === d.id); if (x && x.id === 'hole') return hole(x, A); return x && KIND[x.id] !== undefined ? one(v, x, A) : null; }
