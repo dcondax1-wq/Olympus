@@ -16,7 +16,7 @@
 - With a pretend key whose AI talks nonsense (join 1 only, 21 lines): websites, plan and game all stood.
 
 ## What he can now do (seen right)
-"Make me a website", then "it is for a pool cleaner" · "make it darker" · "show me three looks" · "write an invoice for 3 websites at 500 each", then "add 7 percent tax" · a resume with marked gaps · a menu, a speech, a 30 second ad, a trip.
+A website from four words, and the trade named afterwards · the page darker by word · three looks to pick from · an invoice with the tax added by word · a resume with marked gaps · a menu, a speech, a short ad, a trip by day.
 Made websites: 11 or 12 sections, 860 to 1,310 words, 5 to 10 pictures, no dead link, no sideways scroll at 390 px, at most 7% of sentences shared between two trades.
 
 ## Worst kinds left, by team
