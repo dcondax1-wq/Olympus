@@ -1,4 +1,4 @@
-// KINDS, the shared kit (PAPERS, 2027-01-02): hearing a wish, colours and type, blanks he can fill, and the small script every made paper carries. No DOM, no network, no clock except `today`.
+// KINDS, the shared kit (PAPERS, 2027-01-02): hearing a wish, colors and type, blanks he can fill, and the small script every made paper carries. No DOM, no network, no clock except `today`.
 // A kind = { id, hears(text, { now }) -> spec | null, plan(spec), build(spec) -> { css, sections }, change(spec, text) -> spec | null, say(spec), brief, files(spec) }. A spec is plain JSON and the same spec always draws the same thing.
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
@@ -66,12 +66,12 @@ export function dateIn(text, now) {
 export const monthIn = (t) => MON.findIndex((x) => new RegExp(`\\b${x === 'may' ? '(?:in|this|next) may' : x}\\b`, 'i').test(t || ''));
 export const MONTHS = MON.map(cap), DAYS = WD.map(cap);
 
-/* ------------------------------------------------------------------ colour */
+/* ------------------------------------------------------------------ color */
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), hex = (a) => '#' + a.map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
 export const mix = (a, b, k) => { const A = rgb(a), B = rgb(b); return hex(A.map((x, i) => x + (B[i] - x) * k)); };
 const lum = (h) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 export const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-/** the same colour, moved toward white or black until it can be read on bg */
+/** the same color, moved toward white or black until it can be read on bg */
 export const legible = (c, bg, want = 4.6) => { const to = lum(bg) > 0.22 ? '#000000' : '#ffffff'; let k = 0, x = c; while (contrast(x, bg) < want && k < 1) { k += 0.04; x = mix(c, to, k); } return x; };
 export const inkOn = (c) => (contrast('#ffffff', c) >= 4.5 ? '#ffffff' : contrast('#0b0d10', c) >= contrast('#ffffff', c) ? '#0b0d10' : '#ffffff');
 export const PAINT = { red: '#d1322b', blue: '#2468e5', navy: '#1f3a78', green: '#1d8a55', teal: '#0f8a8c', orange: '#e2601c', pink: '#d93a7d', purple: '#7a4be0', violet: '#7a4be0', black: '#23272e', grey: '#6a7482', gray: '#6a7482', brown: '#8a5536', mint: '#3fb68b', coral: '#f0655a', turquoise: '#14a3a8', sky: '#3d9be9', lime: '#6fa51e', maroon: '#8a2136', white: '#dfe5ec' };
@@ -85,7 +85,7 @@ export const LOOKS = {
   round: { dark: ['#101226', '#1a1d3a', '#eef0ff', '#a9aed6', '#2d3160'], light: ['#f3f5ff', '#ffffff', '#171a3a', '#565c8a', '#d6daf2'], acc: '#4d7cff', d: 'ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif', dw: 800, t: 'ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif', r: 18 },
 };
 export const LOOK_IDS = Object.keys(LOOKS);
-/** the colours of a spec, always readable: { bg, card, ink, soft, line, acc, on (text on acc), dark } */
+/** the colors of a spec, always readable: { bg, card, ink, soft, line, acc, on (text on acc), dark } */
 export function skin(spec) {
   const L = LOOKS[spec.look] || LOOKS.ledger, dark = spec.mode !== 'light', [bg, card, ink, soft, line] = dark ? L.dark : L.light, raw = spec.accent || L.acc, acc = legible(legible(raw, bg), card);
   return { bg, card, ink, soft: legible(soft, card), line, acc, fill: raw, on: inkOn(acc), dark, d: L.d, dw: L.dw, t: L.t, r: L.r, k: spec.scale || 1 };
@@ -122,7 +122,7 @@ export function memory(name) {
 /** the last section carries the scripts, so nothing but the page itself is in the list of parts */
 export const withScript = (sections, ...scripts) => { const L = sections.slice(), z = L[L.length - 1]; L[L.length - 1] = { ...z, html: z.html + scripts.join('') }; return L; };
 /** the whole thing as one file that opens anywhere and prints */
-export const asFile = (name, built, lang = 'en') => ({ page: 1, name, type: 'text/html', text: `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(name.replace(/\.html$/, ''))}</title><style>${built.css}</style></head><body>${built.sections.map((s) => s.html).join('\n')}</body></html>` });
+export const asFile = (name, built, lang = 'en') => ({ page: 1, name, type: 'text/html', text: `<!doctype html><html lang="${lang}"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'self' mailto:; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(name.replace(/\.html$/, ''))}</title><style>${built.css}</style></head><body>${built.sections.map((s) => s.html).join('\n')}</body></html>` });
 export const slug = (s) => String(s || 'page').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'page';
 export const csv = (rows) => '\ufeff' + rows.map((r) => r.map((c) => { let s = String(c == null ? '' : c); if (/^[=+@\t]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(',')).join('\r\n');
 

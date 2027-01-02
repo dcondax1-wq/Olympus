@@ -59,11 +59,11 @@ three|What happens when you tap a link|Ask: Your phone looks up the address|Cut:
 say|It is not in the cloud. It is in cables on the sea floor.|About 95 percent and more of the traffic between continents goes that way~Show your hand: most are about as thick as a garden hose.
 versus|What it gave, what it took|Gave: Every library; Work from anywhere; Friends far away|Took: Boredom; Some privacy; The last word~Ask for a third one on each side.
 say|Nobody owns it. That is the best thing about it.|~End.`],
-  ['(?:electric (?:cars?|vehicles?)|evs?|tesla)', 'car', 'Electric cars', 'Without the shouting', `three|Three things people ask|How far: Most new ones go 400 km and more|How long: Overnight at home, or about half an hour on the road|How much: More to buy, less to drive~These are the three. Answer them first.
+  ['(?:electric (?:cars?|vehicles?)|evs?|tesla)', 'car', 'Electric cars', 'Without the shouting', `three|Three things people ask|How far: Most new ones go 250 miles and more|How long: Overnight at home, or about half an hour on the road|How much: More to buy, less to drive~These are the three. Answer them first.
 bars|How much of the energy reaches the wheels|%|Gasoline car=20|Hybrid=30|Electric car=80~Rounded. The rest of the gasoline leaves as heat.
 versus|What changes|Gone: Oil; Spark plugs; Exhaust; Most brake pads|New: Tires wear faster; Winter costs range; You plan long trips~Be fair here. It makes the rest believable.
 time|Older than you think|1830s: The first small electric carriages|1900: A third of the cars in US cities are electric|1912: The electric starter helps gasoline win|1997: Hybrids arrive|2020s: The big return~Most rooms do not know the second line.
-steps|Is it for you?|Can you charge where you sleep or work?|How many days a year do you drive more than 300 km?|Count five years, not the sticker price|Drive one~Let them answer for themselves.
+steps|Is it for you?|Can you charge where you sleep or work?|How many days a year do you drive more than 190 miles?|Count five years, not the sticker price|Drive one~Let them answer for themselves.
 say|The best car for the climate is still the one you leave parked.|~A wink, then questions.`],
   ['(?:bees?|honey(?:bees?)?|pollinators?|insects?)', 'flower', 'Bees', 'Small, busy, and behind your breakfast', `big|1 in 3|bites of food depends on pollinators|Fruit, nuts, many vegetables~Name what was on the table this morning.
 big|1/12|teaspoon of honey is the life's work of one bee|A jar is the work of thousands~Hold up a jar.
@@ -113,7 +113,7 @@ versus|Two lists|Everything: 31 points; You do the easy ones; You feel bad|Three
 steps|Tomorrow|Write the three down tonight|The big one first, before email|45 minutes, phone in another room|Then a real break~Everyone writes one now.
 three|When you cannot start|Smaller: Open the file, that is all|Uglier: Write the bad version|Shorter: Ten minutes, then you may stop~You will not stop. That is the trick.
 say|You do not find time. You take it from something.|~End.`],
-  ['(?:solar system|planets|universe|astronomy|black holes?|stars|galax(?:y|ies))', 'star', 'The solar system', 'Eight planets and a lot of nothing', `say|If the Sun were a basketball, the Earth would be a peppercorn, 26 meters away.|~Walk the 26 meters if the room allows it.
+  ['(?:solar system|planets|universe|astronomy|black holes?|stars|galax(?:y|ies))', 'star', 'The solar system', 'Eight planets and a lot of nothing', `say|If the Sun were a basketball, the Earth would be a peppercorn, 28 yards away.|~Walk the 28 yards if the room allows it.
 bars|How wide the planets are|Earths|Mercury=0.4|Earth=1|Neptune=3.9|Saturn=9.4|Jupiter=11.2~All the others would fit into Jupiter.
 time|A year, out there|Mercury: 88 days|Earth: 365 days|Mars: 687 days|Jupiter: 12 years|Neptune: 165 years~Tell them how old they would be on Mars: half.
 three|The strange ones|Venus: Hotter than an oven, and a day longer than its year|Saturn: So light that it would float|Uranus: Rolls around the Sun on its side~Ask for favorites.
@@ -162,7 +162,7 @@ say|The sentence was bigger than the men who wrote it.|~Good place for questions
   ['(?:volcano(?:es)?|earthquakes?|plate tectonics|geology)', 'mountain', 'Volcanoes', 'Where the Earth opens a window', `big|1,350|volcanoes could erupt today|Not counting the long chains on the sea floor~Ask how many they know by name.
 three|What drives them|Plates: The ground under you moves as fast as fingernails grow|Melt: Rock turns liquid and rises|Gas: Like a shaken bottle~Shake a closed bottle of water, with a smile.
 versus|Two kinds|Gentle: Runny lava; Wide and flat; Hawaii|Violent: Thick lava; Steep; Vesuvius, Mount St. Helens~The gas cannot get out of thick lava. That is the difference.
-time|Ones that changed things|79: Vesuvius buries Pompeii|1815: Tambora, and a year without a summer|1883: Krakatoa is heard 4,800 km away|1980: Mount St. Helens loses its top|2010: An Icelandic one stops the planes~The sound of 1883 is the best story.
+time|Ones that changed things|79: Vesuvius buries Pompeii|1815: Tambora, and a year without a summer|1883: Krakatoa is heard 3,000 miles away|1980: Mount St. Helens loses its top|2010: An Icelandic one stops the planes~The sound of 1883 is the best story.
 say|The same fire that destroys makes the best soil and new land.|~End.`],
   ['(?:music|history of music|hip ?hop|jazz|rock)', 'note', 'Why music gets us', 'It starts before the words', `say|Every people we know of has music. Not all of them have writing.|~Play ten seconds of something first, if you can.
 three|What it does|Memory: A song brings back a whole summer|Body: The foot moves before you decide|Together: People who sing together trust each other more~Ask for the first song they bought.

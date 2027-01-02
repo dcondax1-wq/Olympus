@@ -1,6 +1,25 @@
 // the way he really says it, and what must never be taken: node tests/papers/test_ears.mjs
 import * as K from '../../tools/web_public/jarvis/studio/kinds/index.js'; import { gate } from '../../tools/web_public/jarvis/studio/kinds/gate.js';
-const W = `plan|yo can you make me a business plan for like a pressure washing thing
+const W = `mail|write a sales email to a dentist who has no website
+mail|write a cold email to restaurants for my cleaning business
+script|write an ad script for a gym
+script|write a cold call script
+hooks|give me 10 hooks for a video about coffee
+policy|write a refund policy for a coffee shop
+policy|write a cancellation policy for a barber
+policy|write employee rules for a cafe
+prices|make a price list for a nail salon
+deal|write a proposal for the corner barbershop, website for 900 plus 60 a month
+deck|make a pitch deck for an app that helps people split chores with roommates
+trip|plan a weekend in Boston for 2 people with 600 total
+game|make a game where me and my friend can battle on the same phone
+game|make me a head to head game
+print|make an invitation for a 6 year old who loves dinosaurs
+checklist|make a closing checklist for my store
+week|plan my week: gym 3 times, 2 hours a day on my business
+plan|make a business plan for a phone repair stand in a mall
+resume|write my resume for a warehouse job
+plan|yo can you make me a business plan for like a pressure washing thing
 plan|write up a business plan for my friend's food truck idea
 plan|I need a business plan for a mobile car wash
 plan|help me start a lawn care business
@@ -70,5 +89,8 @@ let bad = 0; for (const l of W) { const [id, q] = l.split('|'), h = K.hear(q, {}
 let c = 0; for (const [q, L] of Object.entries(C)) { let { kind, spec } = K.hear(q, {}); for (const x of L) { c++; const s = kind.change(spec, x); if (!s || JSON.stringify({ ...s, v: 0, did: 0, said: 0, ask: 0, assumed: 0 }) === JSON.stringify({ ...spec, v: 0, did: 0, said: 0, ask: 0, assumed: 0 })) { bad++; console.log('NO CHANGE', q, '/', x); } else spec = s; } kind.build(spec); }
 const MINE = ['add milk to my list', 'add milk to my grocery list', 'add milk to the grocery list', 'remind me to call Sam', 'add a task to call the bank', 'put gym on my calendar', 'add a meeting with Dana at 3', 'call mom', 'text Sam I am late', 'play some music', 'set a timer for 10 minutes', 'delete the task buy milk', 'what time is it', 'how is my budget', 'laundry is done', 'move my stop to 50', 'buy 2 nq', 'sell everything', 'close my position', 'pay the rent', 'send it to Dana', 'remove the meeting tomorrow', 'finish the task gym', 'log 20 pushups', 'open my calendar', 'take milk off my list', 'move my dentist appointment to friday', 'mark the gym as done', 'create a reminder for 5'], OPEN = K.KINDS.map((k) => W.find((l) => l.startsWith(k.id + '|'))).filter(Boolean);
 for (const l of OPEN) { const h = K.hear(l.split('|')[1], {}); for (const q of MINE) { c++; if (h.kind.change(h.spec, q)) { bad++; console.log('HIS WORDS TAKEN', h.kind.id, '/', q); } } }
+const say = (q) => { const h = K.hear(q, {}); return h ? `${h.spec.title} ${h.spec.assumed} ${h.kind.files(h.spec).map((f) => f.text || '').join(' ').replace(/<[^>]+>/g, '')}` : ''; };
+for (const [q, yes, no] of [['write a proposal for the corner barbershop, website for 900 plus 60 a month', /corner barbershop[^]*\$900[^]*\$60 a month/, /corner barbershop, website/], ['make a pitch deck for an app that helps people split chores with roommates', /Split chores with roommates/, /First Commit|Small Engine|Plainware/], ['plan a weekend in Boston for 2 people with 600 total', /^Boston 2 days[^]*it fits/, /too much/], ['make a game where me and my friend can battle on the same phone', /Two people/, /fires by itself/], ['make a business plan for a phone repair stand in a mall', /repair/, /[Yy]ou come to|driveway/], ['make a business plan for a dog grooming salon', /dogs a week/, /walks|Daycare/], ['make a business plan for auto detailing in my own garage', /its own place|Rent/, /You come to them/], ['make a checklist for building a shed', /1[5-9] things/, /^$/], ['plan my week: gym 3 times, 2 hours a day on my business', /Gym[^]*Business/, /^$/], ['write a sales email to a dentist who has no website', /To a dentist|to a dentist/, /Hi a dentist who/]]) { c++; const t = say(q); if (!yes.test(t) || no.test(t)) { bad++; console.log('NOT WHAT HE SAID', q, yes.test(t), no.test(t) && no.exec(t)[0]); } }
+{ c++; const h = K.hear('make an invitation for a 6 year old who loves dinosaurs', {}); if (h.spec.icon !== 'dino' || !/6/.test(h.spec.title)) { bad++; console.log('the child', h.spec.icon, h.spec.title); } }
 console.log(W.length + N.length + c - bad, 'of', W.length + N.length + c);
 process.exit(bad ? 1 : 0);
