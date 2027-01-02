@@ -31,7 +31,7 @@ function kit(calc, show, book) {
   const D = document, R = D.documentElement, $ = (s, e) => [...(e || D).querySelectorAll(s)], num = (e) => (e.type === 'checkbox' || e.type === 'radio' ? (e.checked ? (e.value === 'on' ? 1 : parseFloat(e.value) || 0) : 0) : parseFloat(String(e.value).replace(/[^\d.-]/g, '')) || 0), post = (m) => { try { parent.postMessage(m, '*'); } catch (e) { /* a page on its own */ } };
   R.classList.add('kit'); let late = 0, wait = 0;
   /* sums */
-  const values = () => { const V = {}; for (const e of $('input[name],select[name]')) if (e.type !== 'radio' || e.checked) V[e.name] = num(e); return V; };
+  const values = () => { const V = {}; for (const e of $('input[name],select[name]')) if (e.type !== 'radio' || e.checked) { V[e.name] = num(e); const o = e.selectedOptions && e.selectedOptions[0]; for (const k of ['low', 'high']) if (o && o.hasAttribute('data-' + k)) V[e.name + '_' + k] = parseFloat(o.getAttribute('data-' + k)) || 0; } return V; };
   function count() {
     const O = $('[data-out],[data-bars],[data-width]'); if (!O.length) return; const defs = {}; for (const e of $('[data-let]')) try { Object.assign(defs, JSON.parse(e.getAttribute('data-let'))); } catch (x) { /* a sum that cannot be read counts nothing */ }
     const get = book(values(), defs, calc); for (const e of O) { const cur = e.getAttribute('data-cur') || '$';
