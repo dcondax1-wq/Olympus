@@ -119,6 +119,17 @@ export async function measure(thing, widths = [390, 1280], W = window) {
   })); return out.filter(Boolean);
 }
 
+/** a small still picture of a page, for the shelf, the versions and the looks: an svg picture with the page inside. A picture runs no script and loads nothing, in every browser. '' = it cannot be drawn
+ *  (a game draws itself with a script: it gets its colours instead). o = { w, h } the size the page is laid out for, { from } the first section, { most } how many sections */
+export function picture(thing, o = {}) {
+  try {
+    const t = same(thing), L = t.sections.slice(o.from || 0, (o.from || 0) + (o.most || 4)), w = o.w || 560, h = o.h || 420, html = L.map((s) => clean(s.html)).join('\n'); if (!html.trim() || /<canvas\b/i.test(html)) return '';
+    const D = new DOMParser().parseFromString(`<!doctype html><html><head></head><body class="k-${String(t.kind || 'site').replace(/[^a-z]/g, '')}">${html}</body></html>`, 'text/html'); for (const x of D.querySelectorAll('script,style,link,meta,base,iframe,object,embed,video,audio')) if (!(x.tagName === 'STYLE' && x.closest('body'))) x.remove(); for (const x of D.querySelectorAll('*')) for (const a of [...x.attributes]) if (/^on/i.test(a.name) || !/^[A-Za-z_][\w.:-]*$/.test(a.name)) x.removeAttribute(a.name);
+    for (const x of D.querySelectorAll('input')) if (x.value) x.setAttribute('value', x.value); const css = `${styleOf(t.css)}\n*,::before,::after{animation:none!important;transition:none!important}[data-reveal]{opacity:1!important;transform:none!important}body{margin:0;width:${w}px;height:${h}px;overflow:hidden!important}`, st = D.createElement('style'); st.textContent = css.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''); D.head.append(st);
+    const x = new XMLSerializer().serializeToString(D.documentElement), svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}">${x}</foreignObject></svg>`; return svg.length > 900000 ? '' : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  } catch (e) { return ''; }
+}
+
 const WIDE = 1280, SLIM = 390;
 export function createView(host, { onTap, onDead, onEsc, onScroll, onSlide, onInputs, still = false, W = window } = {}) {
   const D = W.document, box = D.createElement('div'); box.className = 'mv'; host.append(box); let P = null, next = null, here = false, size = 'fit', title = 'Page', queue = [], y = 0, css = '', ids = [], beat = 0, hand = 0, toTop = false, told = false, tick = 0, picking = false, nextT = 0, sl = 0;
