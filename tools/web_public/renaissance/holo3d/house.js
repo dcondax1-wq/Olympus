@@ -1,4 +1,4 @@
-/* A HOUSE, CUT OPEN (owner 2027-01-02): the roof stepped back layer by layer the way a roofer shows it, and behind the open wall the studs, the furnace and the ducts. Built here from plain shapes, no downloads.
+/* A HOUSE, CUT OPEN: the roof stepped back layer by layer, and behind the open wall the studs, the furnace and the ducts. Built here from plain shapes, no downloads.
  * data { id: 'house' | 'roof', pick?: 'flashing' }      'roof' = the roof alone, larger. The words: ../../jarvis/house.js. Used by things.js */
 import { M4, mix } from './gl.js?v=1';
 import { box, rod, pipe, plate, put, at, merge } from './geo.js?v=1';

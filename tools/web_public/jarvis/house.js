@@ -1,4 +1,4 @@
-/* A HOUSE AND ITS ROOF, IN PLAIN WORDS (owner 2027-01-02): what each part is for, so a contractor's job can be shown to a client. General knowledge, no prices, no promises about anyone's own house.
+/* A HOUSE AND ITS ROOF, IN PLAIN WORDS: what each part is for. General knowledge, no prices, no promises about anyone's own house.
  * Drawn by ../renaissance/holo3d/house.js, asked for in visuals-light.js. roof: true = also in the picture of the roof alone */
 export const PARTS = [
   { id: 'shingles', n: 'Shingles', roof: true, say: 'They shed the water. Each row covers the nails of the row below, so they go on from the bottom up. Asphalt ones last about 20 to 30 years.', also: ['shingle', 'roof shingles', 'tiles', 'roofing'] },
