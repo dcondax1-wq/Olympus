@@ -1,5 +1,5 @@
 // THE WRITER (STUDIOAI, 2027-01-02). With his own free Google or Groq key one sentence becomes a planned, fully written, checked and repaired thing: a website first, then every kind PAPERS defines.
-//   import { createWriter, lean, full, inline } from './ai/index.js';
+//   import { createWriter, lean, full, inline, settle } from './ai/index.js';
 //   const w = createWriter({ key });          key = nothing (his keys in 'jarvis.smart' on this device) | 'AIza..' | { gemini, groq, openrouter } | () => one of these. The paid kind is never used.
 //   w.ready()                                 true = a key is there, he is online and not every model is resting
 //   w.write({ kind, spec, plan, brief, text, id, onPlan, onSection, onStep, signal }) -> Promise<thing>          text = his sentence (else spec.text / spec.wish). Fails with an Error whose .plain is one plain sentence for him: the key-free build stands
@@ -12,7 +12,7 @@
 //   onSection(section, info)     { id, label, html }, info = { at, of, again, css, pics, thing }: one finished, checked section; info.thing = everything so far as a whole thing, in the right order, ready to be shown.
 //                                THE SAME id CAN COME AGAIN (again: true; a photo arrived, a repair landed): replace it, do not add.
 // Pictures and letters are <img src="pic:KEY"> and url(pic:KEY) in the css, KEY in thing.pics { KEY: 'data:..' } (the seam of studio/index.js). inline(thing) -> the same with everything inside. lean(thing) = without pics (a few KB, for storage), await full(lean) = pics back from this device.
-// A section is complete in itself (its own small <script> when it needs one) and runs only in the closed frame of make/frame.js. What an AI says is never an order: it can only write parts of this page.
+// A section from onSection is complete in itself; in a whole thing every working piece stands once (in the menu, else in the first part): after taking out or moving a part yourself call settle(thing). It all runs only in the closed frame of make/frame.js. What an AI says is never an order: it can only write parts of this page.
 // The files: words.js (what the AI is told), plan.js, wire.js (who is asked), marks.js (reading the stream), mend.js (check and repair), kit.js (working parts), look.js (colours, letters), photos.js, probe.js (measured once out of sight).
 // Tests: node tests/test_studio_ai.mjs, NODE_PATH=$(npm root -g) node tests/test_studio_ai_page.cjs
 import { createWire } from './wire.js';
@@ -21,7 +21,7 @@ import { KINDS, kindOf, planner, planAsk, writer, writeAsk, changer, changeAsk }
 import { checkPlan, blanksIn } from './plan.js';
 import { checkLook, sheet, dress, tune, others, cssGet, cssSet } from './look.js';
 import { mendSection, mendCss, classes, count, nearestId, esc, blankId, blankText, BLANKS, textOf } from './mend.js';
-import { withKit, noKit } from './kit.js';
+import { withKit, kitOnce, noKit } from './kit.js';
 import { createPhotos, drawn, creditLine } from './photos.js';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), FONTS_AT = new URL('../../site60/f/', import.meta.url).href, OUT = { gemini: 65536, openrouter: 32000, groq: 4700 };
@@ -52,6 +52,8 @@ const barOf = (html, plan, kind) => { const L = [...String(html).matchAll(/<a\b(
 /* ------------------------------------------------------------------ storage and sharing */
 export const lean = (t) => { const { pics, ...rest } = t; return { ...rest, picKeys: Object.fromEntries((t.credits || []).map((c) => [c.pic, c.title])) }; };
 const fill = (s, pics) => String(s).replace(/pic:([\w-]+)/g, (m, k) => (pics[k] ? pics[k] : m));
+/** after YOU took a part out or moved one: the working pieces stand in the page once, this puts them where they belong */
+export const settle = (t) => ({ ...t, sections: kitOnce(t.sections, (KINDS[kindOf(t.kind)] || {}).deck ? ['deck'] : []) });
 export const inline = (t) => ({ ...t, css: fill(t.css, t.pics || {}), sections: t.sections.map((s) => ({ ...s, html: fill(s.html, t.pics || {}) })) });
 let shared = null; const own = () => shared || (shared = { photos: createPhotos(), fonts: loadFont });
 async function loadFont(id, go) {
@@ -72,7 +74,7 @@ export function createWriter(o = {}) {
     if (was) for (const s of was.sections) parts.set(s.id, s); const ids = () => plan.parts.map((p) => p.id), pageCss = () => mendCss(css.filter(Boolean).join('\n'));
     const wholeCss = () => (base ? cssSet(cssSet(base, 'page', pageCss()), 'mend', mend) : sheet(plan.look, { fonts: named(pics, plan.look), page: pageCss(), mend }));
     const order = () => plan.parts.filter((p) => parts.has(p.id)).map((p) => parts.get(p.id));
-    const thing = (x = {}) => ({ id: '', kind, title: plan.title, v: 1, plan, css: wholeCss(), sections: order().map(({ id, label, html }) => ({ id, label, html })), pics: { ...pics }, credits: credits.slice(), at: now(), ...x });
+    const thing = (x = {}) => ({ id: '', kind, title: plan.title, v: 1, plan, css: wholeCss(), sections: kitOnce(order().map(({ id, label, html }) => ({ id, label, html })), K.deck ? ['deck'] : []), pics: { ...pics }, credits: credits.slice(), at: now(), ...x });
     const give = (s, again) => { if (off || !onSection) return; const t = thing(); try { onSection({ id: s.id, label: s.label, html: s.html }, { at: t.sections.findIndex((x) => x.id === s.id) + 1, of: plan.parts.length, again: !!again, css: t.css, pics: t.pics, thing: t }); } catch (e) { /* the screen's own trouble never stops the writing */ } };
     const place = (raw) => { if (plan.parts.some((p) => p.id === raw.id)) return raw.id; const free = plan.parts.filter((p) => !parts.has(p.id)).map((p) => p.id), k = raw.after || was ? '' : nearestId(raw.id, free, plan.parts) || (plan.parts.find((p) => !parts.has(p.id) && p.label.toLowerCase() === raw.label.toLowerCase()) || {}).id; if (k) return k; const at = raw.after ? plan.parts.findIndex((p) => p.id === raw.after) + 1 : Math.max(0, plan.parts.findIndex((p) => /^(?:contact|foot|bar)$/.test(p.id))) || plan.parts.length; plan.parts.splice(at || plan.parts.length, 0, { id: raw.id, label: raw.label, why: '', holds: '', words: 0, need: 0 }); return raw.id; };
     function photo(s, p, big) {          // the page is never held up by a picture: a drawn ground first, the photo when it is there
