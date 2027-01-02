@@ -10,8 +10,8 @@ import { later, everyday } from '../later.js';
 // The others come with the first sentence that is not plainly everyday (../later.js), or when the page is quiet. `mine` = this device holds something of that team (a panel he made, a job that runs): then every sentence waits for it.
 const kept = (k, x) => () => { try { return x.test(localStorage.getItem(k) || ''); } catch (e) { return false; } }, soon = (load, mine, out) => ({ load, mine, out });          // out = about the world outside: an everyday sentence never goes there, also when it is here
 const calls = soon(() => import('./calls.js'), kept('jarvis.calls', /"wait":\{/)), eyes = soon(() => import('./eyes.js')), make = soon(() => import('./make.js'), kept('olympus.made', /./)), leads = soon(() => import('./leads.js'), kept('jarvis.leads', /./));
-const jobs = soon(() => import('./jobs.js'), () => kept('olympus.jobs', /"state"/)() || kept('olympus.jobs.said', /"uid"/)()), mac = soon(() => import('./mac.js')), pc = soon(() => import('./pc.js')), dash = soon(() => import('./dash.js')), world = soon(() => import('./world.js'), null, true), web = soon(() => import('./web.js')), local = soon(() => import('./local.js'));
-const LATE = 20000, TEAMS = { calls, talk, memory, eyes, make, phone, paper, leads, jobs, mac, pc, dash, world, web, local };
+const second = soon(() => import('./secondbrain.js')), jobs = soon(() => import('./jobs.js'), () => kept('olympus.jobs', /"state"/)() || kept('olympus.jobs.said', /"uid"/)()), mac = soon(() => import('./mac.js')), pc = soon(() => import('./pc.js')), dash = soon(() => import('./dash.js')), world = soon(() => import('./world.js'), null, true), web = soon(() => import('./web.js')), local = soon(() => import('./local.js'));
+const LATE = 20000, TEAMS = { second, calls, talk, memory, eyes, make, phone, paper, leads, jobs, mac, pc, dash, world, web, local };
 export function createExtra(o = {}) {
   const late = o.late || LATE, told = [];          // told: the last answers, for a team that comes after them
   const T = Object.entries(o.teams || TEAMS).map(([name, x]) => {
