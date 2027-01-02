@@ -6,7 +6,7 @@
 html[data-oct="1"][data-jb] #oct .co.l { transform: translateX(-112%); opacity: 0; pointer-events: none; } html[data-oct="1"][data-jb] #oct .co.r { transform: translateX(112%); opacity: 0; pointer-events: none; }
 html[data-oct="1"][data-jb] #oct :is(.hd, .ms) { transform: translateY(-120%); opacity: 0; pointer-events: none; } html[data-oct="1"][data-jb] #oct .md { transform: translate(-50%, -300%); opacity: 0; pointer-events: none; } html[data-oct="1"][data-jb] #oct :is(.sb, .st) { opacity: 0; }
 html[data-oct="p"][data-jb] #oct > :not(.cm, .lk) { opacity: 0 !important; pointer-events: none; }
-html[data-jb] :is(.jvh .answer, .jvh .mon, #jline, #jsay, .jcore-s, .jcore-b, #toDesk, .rx-hud, .rx-walls, .rx-orbit, .rm-top, .jo-steps, #a2hs) { opacity: 0 !important; pointer-events: none !important; }
+html[data-jb] :is(.jvh .answer, .jvh .mon, #jline, #jsay, .jcore-s, .jcore-b, #toDesk, .rx-hud, .rx-walls, .rx-orbit, .rm-top, .jo-steps, #a2hs, #mis) { opacity: 0 !important; pointer-events: none !important; }
 /* the layer of the thing that is being made (the studio) waits unseen until the model lies down on its page: until then the room and the core are his */
 html[data-jb="1"] .jst { opacity: 0 !important; pointer-events: none !important; } html[data-jb="land"] .jst { transition: opacity .55s linear; }
 /* its words and buttons come when the page lies there, not under the plates that are still on their way */

@@ -87,6 +87,7 @@ done  { thing, text?, credits? }                   // thing = { id, kind, title,
 fail  { error: { code, text }, thing? }            // code 'cancelled' = he stopped it. thing = what stands, if anything stands
 ```
 Order of sections = `plan.parts`. A section comes in with its `id` again = it replaces the old one. Scripts belong in a section's `html`; they run only in the closed frame, once the section is finished.
+After a `fail` the workshop keeps what stands, with the words and one button: `maker.resume(id)`, or his own sentence again when a change broke. What stands open is kept as `{ open: { phone|wide: { id, t } } }` in `data/users/<uid>/_made` and comes back within an hour.
 In the page: `window.JWORK.open(thing | id)`, `.close()`, `.shelf()`, `.current` (the open id or '').
 The screen's own words ("full screen", "phone view", "close it", "show me everything I made") are heard by the face first (`face/workshop.js own()`), without a call.
 
