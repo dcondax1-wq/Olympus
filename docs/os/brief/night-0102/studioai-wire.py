@@ -3,7 +3,7 @@
    python docs/os/brief/night-0102/studioai-wire.py [ROOT]     run it once after the branches are merged; a second run changes nothing. Then: NODE_PATH=$(npm root -g) node tests/studioai/wired.cjs  (13 of 13)
 """
 import json, os, sys
-ROOT = os.path.join(sys.argv[1] if len(sys.argv) > 1 else '.', 'tools/web_public/jarvis'); MARK = '// the writer is wired in: 90bc7f2b\n'
+ROOT = os.path.join(sys.argv[1] if len(sys.argv) > 1 else '.', 'tools/web_public/jarvis'); MARK = '// the writer is wired in: 40b45c25\n'
 STEPS = json.loads(r'''[
 [
 "studio/index.js",
@@ -113,7 +113,7 @@ STEPS = json.loads(r'''[
 [
 "studio/index.js",
 "return pour(e, K, h.spec, '', t); const s = K.change ? await K.change(JSON.parse(JSON.stringify(h.spec)), t) : null;",
-"return pour(e, K, h.spec, '', t); const s = K.change ? await K.change(JSON.parse(JSON.stringify(h.spec)), t, { open: open() }) : null;"
+"return pour(e, K, h.spec, '', t); const s = K.change && !/\\b(?:to|in|into|on|from|off) my (?:tasks?|to ?dos?|calendar|planner|notes?|reminders?|(?:shopping |grocery |task )?list)\\b/i.test(t) ? await K.change(JSON.parse(JSON.stringify(h.spec)), t, { open: open() }) : null;"
 ],
 [
 "studio/kinds/posts.js",
@@ -179,7 +179,7 @@ STEPS = json.loads(r'''[
 [
 "front.js",
 "|mind ?maps?|timelines?)\";",
-"|mind ?maps?|timelines?|cross ?words?|word ?search(?:es)?|puzzles?|bingo|(?:work|cheat|sign[- ]?up|fact) ?sheets?|handouts?|trees?|comparisons?|pros and cons|outlines?|(?:hand|welcome) ?books?|manuals?|instructions|tutorials?|questionnaires?|polls?|bios?|descriptions?|listings?|slogans?|tag ?lines?|ideas|names|questions|riddles|ice ?breakers?|(?:scavenger|treasure) hunts?|info ?graphics?|press releases?|bulletins?|hooks?|first lines|toasts?|(?:price|packing) lists?|lists? of)\";"
+"|mind ?maps?|timelines?|cross ?words?|word ?search(?:es)?|puzzles?|bingo|(?:work|cheat|sign[- ]?up|fact) ?sheets?|handouts?|trees?|comparisons?|pros and cons|outlines?|(?:hand|welcome) ?books?|manuals?|instructions|tutorials?|questionnaires?|polls?|bios?|descriptions?|listings?|slogans?|tag ?lines?|ideas|names|questions|riddles|ice ?breakers?|(?:scavenger|treasure) hunts?|info ?graphics?|press releases?|bulletins?|hooks?|first lines|toasts?|(?:price|packing) lists?|lists? of|agendas?|minutes|(?:permission|consent) slips?|waivers?|emergency (?:numbers|contacts?)|(?:bucket|contact|emergency) lists?|(?:vision|goal) boards?|(?:reading|mileage|sleep|maintenance|visitor|expense|medication|baby|time|call|food) logs?|glossar(?:y|ies)|programs?|truth or dare|tongue twisters?|(?:spelling|sight) words|performance reviews?|swot(?: analys[ie]s)?|[a-z]+ sheets?|(?:monthly|printable|blank|wall|one page) calendars?|calendars? for)\";"
 ],
 [
 "front.js",
