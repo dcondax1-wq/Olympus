@@ -3,7 +3,7 @@
 // agency_one.json, the roof in agency-roof.js. Everything he logs stays on this phone. The page never calls, texts, emails or sends:
 // a phone link only opens his own dialler, a search only opens in his own browser. Text goes in with textContent, never as markup.
 import * as C from './agency-onecore.js?v=3';
-import { mount, FULL } from './agency-roof.js?v=2';
+import { mount, FULL } from './agency-roof.js?v=3';
 const D = document, H = D.documentElement, $ = (id) => D.getElementById(id);
 const calm = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
 const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
@@ -149,9 +149,9 @@ function when(s) {
   const box = $('a1-call'), t = today(), next = C.plusWork(t, 1), cap = (x) => x.charAt(0).toUpperCase() + x.slice(1); let mar = C.plusWork(`${+t.slice(0, 4) + (+t.slice(5, 7) > 2 ? 1 : 0)}-02-28`, 1); if (mar.slice(5, 7) === '02') mar = C.plusWork(mar, 1);
   const days = [1, 2, 3, 5].map((n) => [cap(C.dayWord(C.plusWork(t, n), t)), C.plusWork(t, n)]); if (Date.parse(mar) - Date.parse(t) > 21 * 864e5) days.push(['In March', mar]);
   S.open = s; $('ac-name').textContent = s.name; $('ac-sub').textContent = 'Call back'; for (const id of ['ac-when', 'ac-check', 'ac-back', 'ac-res', 'ac-never', 'ac-late']) $(id).hidden = true;
-  const chips = $('ac-chips'); chips.hidden = false; chips.replaceChildren(el('span', '', 'When do they want the call?'), ...days.map(([w, d]) => { const b = el('button', 'hs-btn', w); b.type = 'button'; b.onclick = () => { S.state = C.setDay(S.state, s.id, 'later', d); const ok = put(C.KEY, JSON.stringify(S.state)); box.close(); think(); paintShop(); paintRest(); say(ok ? `Saved: call back ${w === 'In March' ? 'in March' : C.dayWord(d, t)}` : 'This phone did not save it. Private browsing is on.', ok ? '' : 'bad'); }; return b; }));
+  const chips = $('ac-chips'); chips.hidden = false; chips.replaceChildren(el('span', '', 'When do they want the call?'), ...days.map(([w, d]) => { const b = el('button', 'hs-btn', w); b.type = 'button'; b.onclick = () => { S.state = C.setDay(S.state, s.id, 'later', d); const ok = put(C.KEY, JSON.stringify(S.state)); box.close(); think(); paintShop(); paintRest(); fall(); say(ok ? `Saved: call back ${w === 'In March' ? 'in March' : C.dayWord(d, t)}` : 'This phone did not save it. Private browsing is on.', ok ? '' : 'bad'); }; return b; }));
   $('ac-read').replaceChildren(el('p', 'a1-cue', `Thank them and hang up. Until that day they stay off your screen.`));
-  const b = el('button', 'hs-btn', `${cap(C.dayWord(next, t))} is fine`); b.type = 'button'; b.dataset.main = ''; b.onclick = () => box.close(); $('ac-do').toggleAttribute('data-tel', false); $('ac-do').replaceChildren(b); box.showModal();
+  const b = el('button', 'hs-btn', `${cap(C.dayWord(next, t))} is fine`); b.type = 'button'; b.dataset.main = ''; b.onclick = () => { box.close(); fall(); }; $('ac-do').toggleAttribute('data-tel', false); $('ac-do').replaceChildren(b); box.showModal();
 }
 const MARK = { none: 'called', later: 'called', show: 'interested', visit: 'interested', sent: 'interested', no: 'no', yes: 'won' };
 function log(s, k, word, day) {
@@ -166,12 +166,14 @@ function never(s) {
   for (const [k, v] of Object.entries(W)) ok = put(k, v) && ok;
   after(s, before, ok ? `${s.name} is never shown again.` : 'This phone did not save it. Private browsing is on.');
 }
+/** the roof shows the answer once the call window is shut. Every tap that shuts it calls this itself; the window's own close event (Escape) comes only with the next drawn frame, late on a busy phone */
+function fall() { if (S.owed == null || $('a1-call').open) return; const how = S.owed; S.owed = null; paintRoof(how); }
 function after(s, before, words, k, was) {
   $('a1-call').close(); const i = S.i, bad = /did not save/.test(words);
   S.i = i; think('none-of-them'); S.i = Math.min(i, Math.max(0, S.due.length - 1)); if (k !== 'show') scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
   const how = k === 'yes' ? 'finish' : k && C.numbers(S.state, now()).calls > was ? 'lay' : ''; paintShop(1); paintRest();
-  if (k !== 'show' && k !== 'later') paintRoof(how); else { const box = $('a1-call'), h = () => { if (box.open) return; box.removeEventListener('close', h); paintRoof(how); }; box.addEventListener('close', h); }      // one more question comes first: the shingle falls when he sees the roof again
-  S.undo = () => { for (const [key, v] of Object.entries(before)) put(key, v); S.state = C.parseLog(get(C.KEY)); S.undo = null; say(''); think(s.id); paintShop(); paintRest(); paintRoof(); };
+  S.owed = how || S.owed || ''; if (k !== 'show' && k !== 'later') fall();      // else one more question comes first: the shingle falls when he sees the roof again
+  S.undo = () => { for (const [key, v] of Object.entries(before)) put(key, v); S.state = C.parseLog(get(C.KEY)); S.undo = S.owed = null; say(''); think(s.id); paintShop(); paintRest(); paintRoof(); };
   say(words, bad ? 'bad' : k === 'yes' ? 'won' : '');
   if (k === 'show') { const at = S.due.findIndex((d) => d.id === s.id); if (at >= 0) { S.i = at; paintShop(); sheet(S.due[at]); return; } }      // they said yes to a look: pick the day while they are on the phone
   if (k === 'later') return when(s);
@@ -206,8 +208,8 @@ function hand() {
 function go() { if (mailing()) return; if (S.nocheck) return location.reload(); const s = cur(); if (s) sheet(s); else listSheet(); }
 
 // ---------------------------------------------------------------------------------------------- the light on the roof: the real hour, the real sky
-/** the camera leans a little when he scrolls, or moves the mouse; never with reduced motion */
-function lean() { let x = 0, on = 0; const f = () => { on = 0; if (roof) roof.lean(Math.max(0, Math.min(1, scrollY / Math.max(1, $('a1-hero').offsetHeight))), x); }, go = () => { if (!on) on = requestAnimationFrame(f); }; addEventListener('scroll', go, { passive: true }); if (matchMedia('(hover: hover)').matches) $('a1-hero').addEventListener('pointermove', (e) => { x = e.clientX / innerWidth * 2 - 1; go(); }); }
+/** the camera leans a little with the mouse on a computer; never when he says "hold still". Nothing moves on scroll (his rule, 2027-01-01) */
+function lean() { if (!matchMedia('(hover: hover)').matches) return; let x = 0, on = 0; const f = () => { on = 0; if (roof) roof.lean(0, x); }; $('a1-hero').addEventListener('pointermove', (e) => { x = e.clientX / innerWidth * 2 - 1; if (!on) on = requestAnimationFrame(f); }); }
 const hour = () => Math.max(0, Math.min(1, (C.local(now()).min - 420) / 660));
 function light() { if (roof) roof.set({ day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour(), snow: S.wx.snow, rain: S.wx.rain }); }
 async function sky() {
@@ -227,7 +229,7 @@ async function start() {
   $('a1-practice').onclick = () => sheet({ ...(cur() || { id: 'practice', name: '', town: '', site: 'none', phone: '' }), st: { do: 'call', stage: 'new' } }, true);
   $('a1-me').addEventListener('submit', (e) => { e.preventDefault(); put('agency.one.me', C.str($('a1-me-t').value, 30) || null); $('a1-me').hidden = true; paintRest(); });
   $('a1-list-btn').onclick = listSheet; $('a1-calls').onclick = () => turn('calls'); $('a1-mails').onclick = () => turn('mail'); addEventListener('hashchange', () => { if (location.hash === '#calls' && mailing()) turn('calls'); }); $('ac-never').onclick = () => S.open && never(S.open);
-  for (const d of D.querySelectorAll('dialog.a1-sheet')) { d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }); }
+  for (const d of D.querySelectorAll('dialog.a1-sheet')) { d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) { d.close(); fall(); } }); d.addEventListener('close', () => { fall(); if (roof) roof.go(); }); }
   const use = (text, none) => { const shops = C.parseList(text); if (!shops.length) { $('al-err').textContent = none; return; } if (!put(C.LIST_KEY, JSON.stringify({ v: 1, t: now(), shops }))) { $('al-err').textContent = 'This phone did not save it. Private browsing is on.'; return; } $('al-text').value = ''; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); again(); S.undo = null;
     const t = cur() ? `${C.plural(S.due.length, S.cfg.shop)} to call, only on this phone` : 'You already called everyone on that one'; say(t, cur() ? 'in' : 'bad'); setTimeout(() => { if (!S.undo && $('a1-note').textContent === t) say(''); }, 7000); };
   $('al-form').addEventListener('submit', (e) => { e.preventDefault(); use($('al-text').value, 'No name found in that text. Start each line with the name.'); });
@@ -246,7 +248,7 @@ async function start() {
 /** the drawing goes up; a phone that cannot draw it (or took it away) gets a still of the same house, and the words count the calls */
 function raise() {
   const still = (on) => { $('a1-hero').toggleAttribute('data-still', on); };
-  roof = mount($('a1-cv'), $('a1-roof'), { calm, held: () => D.hidden, lost: () => { roof = null; still(true); }, back: raise, drawn: () => still(false) }); if (!roof) still(true);
+  roof = mount($('a1-cv'), $('a1-roof'), { calm, held: () => D.hidden, quiet: () => H.classList.contains('oly-intro-on') || (innerWidth < 700 && !!D.querySelector('dialog[open]')), lost: () => { roof = null; still(true); }, back: raise, drawn: () => still(false) }); if (!roof) still(true);
   if (roof) { const r = laid(); roof.to({ n0: r.n0, goal: r.goal, kinds: r.kinds, home: r.home, n: r.n, day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour() }); roof.size(); light(); }
 }
 function again() { useShops(); S.i = 0; think('none-of-them'); S.i = 0; paintShop(); paintRest(); $('a1-list').close(); scrollTo({ top: 0 }); }

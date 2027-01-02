@@ -120,6 +120,27 @@ def backup_handle() -> str | None:
         return None
 
 
+# Read by hand on 2027-01-01 and harmless: a placeholder made of words (the real key never reaches the code), field names, quiz facts about other people and a joke about JARVIS.
+# Only these words, with what stands around them, in exactly these files pass: another year, another sentence or another file is red.
+KEY_FINE = {"research/lit/taught/watch.py": {'set-by-the-network-secret'}}
+AGE_FINE = {
+    'tools/web_public/jarvis/mem/about.js': {'house|last name|date of birth)\\b|\\bcall m'},
+    'tools/web_public/jarvis/mem/self.js': {"our birthday', 'my birthday is, and the da"},
+    'tools/web_public/jarvis/web/book.js': {", 'what is x (?:date of birth|birth ?date"},
+    'tools/web_public/jarvis/web/pack/culture.js': {'25 | was jesus born on december 25 | w'},
+    'tools/web_public/jarvis/web/pack/life.js': {'s 67 for anyone born in 1960 or later'},
+    'tools/web_public/jarvis/web/pack/numbers.js': {'e odds of being born on february 29 | c'},
+    'tools/web_public/jarvis/web/pack/people.js': {"e moment he was born in 1886.', 'his"},
+    'tools/web_public/jarvis/wit/bank/facts.js': {'"her father was born in 1846 and she', '846 and she was born in 1930. he was', 'rican president born in 1790, had a g'},
+    'tools/web_public/jarvis/wit/bank/quiz.js': {', and next year i will turn 28. on what da', '31st. this year i turn 27 and next ye'},
+    'tools/web_public/jarvis/wit/self.js': {"t so often that my birthday is a rumor.',"},
+}
+
+
+def around(t, m):
+    return " ".join(t[max(0, m.start() - 16):m.end() + 12].lower().split())
+
+
 def scan_tree(files, can_names, can_ids):
     keys, names, folders, ids_where, web_ids, ages, real_ids, nets = [], [], [], {}, [], [], [], []
     low_names = [(lb, v.lower()) for lb, v in can_names]
@@ -131,7 +152,7 @@ def scan_tree(files, can_names, can_ids):
                 if lit in t:
                     keys += [f"{rel}: {name}" for _m in rx.finditer(t)]
             if any(w in low for w in SP.KEY_WORDS):
-                keys += [f"{rel}: a key / password assignment" for _m in SP.KEY_ASSIGN_RX.finditer(t)]
+                keys += [f"{rel}: a key / password assignment" for m in SP.KEY_ASSIGN_RX.finditer(t) if m.group(1) not in KEY_FINE.get(rel, ())]
             if "100." in t:
                 nets += [f"{rel}: {SP.masked(m.group(0))}" for m in SP.TAILSCALE_IP_RX.finditer(t) if m.group(0) not in SP.SAFE_TAILSCALE_IPS | SAFE_NET]
             if ".ts.net" in t:
@@ -148,7 +169,7 @@ def scan_tree(files, can_names, can_ids):
         if rel.startswith(("tools/web_public/", "research/writeups/")):
             web_ids += [f"{rel}: {SP.masked(t[a:b])}" for a, b, _p, _d, _k in SP.acct_matches(t)]
         if rel.startswith("tools/web_public/") and (" turn " in low or "birth" in low):
-            ages += [f"{rel}: {SP.masked(m.group(0))}" for m in SP.AGE_RX.finditer(t)]
+            ages += [f"{rel}: {SP.masked(m.group(0))}" for m in SP.AGE_RX.finditer(t) if around(t, m) not in AGE_FINE.get(rel, ())]
     return keys, names, folders, ids_where, web_ids, ages, real_ids, nets
 
 

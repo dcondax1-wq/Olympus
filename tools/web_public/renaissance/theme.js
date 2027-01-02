@@ -147,6 +147,10 @@
   try { var st = D.createElement('style'); st.id = 'oly-travel'; st.textContent = css; (D.head || H).appendChild(st); } catch (e) { /* */ }
 
   var live = null, shown = false;
+  /* A page not on the screen 4 s after its start (slow phone, slow line) is shown without the slide: the browser drops it, and its promise fails BEFORE pagereveal, which then comes without one. So it is
+     taken here, as soon as this file runs. Exactly this one message is expected; any other failure still shows (tests/test_late_slide.cjs) */
+  var slide = D.activeViewTransition;
+  if (slide && slide.ready) slide.ready.catch(function (e) { if (!shown && !/Page already revealed/.test(e && e.message)) throw e; });
   W.addEventListener('pagereveal', function (e) {
     if (shown) api.kind = reached(true);   // the same page again: back from the back/forward cache
     shown = true;
@@ -175,10 +179,10 @@
     } catch (e) { /* */ }
   }
   var base = (D.currentScript && D.currentScript.src) || L.href;
-  if (H.hasAttribute('data-oc') && !D.body) load('chrome.js?v=38', true);
-  load('feel.js?v=34', api.kind === 'pop' || api.kind === 'tab');
+  if (H.hasAttribute('data-oc') && !D.body) load('chrome.js?v=39', true);
+  load('feel.js?v=35', api.kind === 'pop' || api.kind === 'tab');
   /* JARVIS on every page (anywhere.js keeps the list without him), in an idle moment */
-  function ask() { setTimeout(function () { (W.requestIdleCallback || setTimeout)(function () { load('../jarvis/anywhere.js?v=34'); }, { timeout: 3000 }); }, 700); }
+  function ask() { setTimeout(function () { (W.requestIdleCallback || setTimeout)(function () { load('../jarvis/anywhere.js?v=35'); }, { timeout: 3000 }); }, 700); }
   /* his work into his own Obsidian */
   if (!W.OLYMPUS_KEY && L.protocol !== 'file:') load('os/journal.js?v=4');
   if (D.readyState === 'complete') ask(); else W.addEventListener('load', ask);

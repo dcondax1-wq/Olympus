@@ -1009,6 +1009,7 @@ AREAS["money"].append("money_live"); AREAS["board"].append("money_live")   # day
 
 AREAS["olympus"].append("depth")   # (was below the main call, so it never ran; moved up day-1219-newhubs) day 2026-12-18: renaissance/depth.js, 3D settle + press on six dashboards, no colour (browser, ~30 s)
 AREAS["olympus"].append("motion_everywhere")   # 2027-01-01 "Move every page": renaissance/motion.js first on every page (the browser half: node tests/test_motion_everywhere.cjs)
+AREAS["olympus"].append("late_slide")   # 2027-01-01: a page that takes longer than 4 s is shown without its slide and that is no page error (renaissance/theme.js)
 AREAS["olympus"].append("feel")   # t-feel 2026-12-25: page-to-page + back motion, scroll place, press, sheets that follow the finger, the bottom bar
 AREAS["nq"] += ["earnings_build", "rates_build"]   # day-1219-newhubs: data hubs 09 Earnings radar + 10 Rates & Fed builders (offline fixtures)
 AREAS["trading"].append("data_flow"); AREAS["board"].append("data_flow")   # day-1220-dataflow: every page data file has a builder row in docs/DATA_FLOW.md + the PC-days refresh (tools/data_flow.py, live_trades.fetch_days)

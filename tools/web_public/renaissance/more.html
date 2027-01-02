@@ -9,7 +9,7 @@
 <script>/* the screen of October 7 (owner 2027-01-01: "I want this exact look for Jarvis", "Switch my phone too"): "1" = a computer, "p" = a phone; the screen of December: LOOK -> The new one (localStorage "jarvis.pc" = "new"), or ?pc=new for this visit */
 (function(){try{var k=new URL(location.href).searchParams.get("pc")||localStorage.getItem("jarvis.pc");if(k!=="new")document.documentElement.dataset.oct=innerWidth>=1021&&innerWidth>innerHeight?"1":"p"}catch(e){}})();</script>
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=36"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=37"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -325,22 +325,31 @@
   /* spoken = asked by voice (the mic) or by a Siri shortcut (?ask=): the answer is also read aloud, unless the speaker is off.
      brief = the "Brief me" chip (the brain's morning briefing) */
   function touched() { var u = navigator.userActivation; return !!(u && u.isActive); }
+  /* danger never waits for the brain and is never lost with it (2027-01-01; the same on the other pages, jarvis/anywhere-ask.js): 911 / 988 stand there as soon as this one small file is in. The full answer, the same words, comes over it;
+     an answer without the number, or none at all (no signal), does not. Test: tests/test_p0101_sos_first.cjs */
+  var red = null, P0 = null, plain = function () { return P0 || (P0 = import("../jarvis/plain.js?v=7").catch(function () { P0 = null; return null; })); }; plain();
+  function rings(r) { return !!r && (r.links || []).concat(r.apps || []).some(function (l) { return l && /^(?:tel|sms):(?:911|988)/.test(l.href || l.url || ""); }); }
+  function wait(q) { if (red && red.q === q) { put(red.text); links(red.links); } else put("Thinking\u2026"); }
+  function sos(q) { if (red && red.q === q) return; red = null; plain().then(function (P) { var D = P && (P.dark(q) || P.urgent(q)); if (!D) return;
+    red = { q: q, text: D.say, say: D.say, from: D.from, private: true, links: D.sources.map(function (s) { return { href: s.url, label: s.title }; }) };
+    if ($("ansq").textContent === q && box.dataset.danger !== "1") wait(q); }).catch(function () { /* the usual road answers */ }); }
   function show(q, kind, spoken, brief, turn) {   if (!spoken && !turn && touched() && speakOn()) { prime(); spoken = 2; }   /* owner 12-31 "isn't talking": typed or tapped by his own hand = answered out loud too (2), what the page asks by itself stays silent */   /* turn = the open line (jarvis-ask.js): it gets the reply and says it itself */
     if (window.JHOME) { if (/^(brief me|give me (my|the) brief(ing)?|morning brief(ing)?)[.!]?$/i.test(String(q).trim())) { window.JHOME.brief(); return; } window.JHOME.stop(); }
     var hand = window.JHOLO && window.JHOLO.hear(q);   /* "show me that again", "put that aside", "side by side", "turn it": what stands in light, no question */
     if (hand) { if (window.__jhud && window.__jhud.state !== "idle") window.__jhud.setState("idle"); if (spoken) say(hand); if (turn) turn({ text: hand }); return; }
-    var my = ++seq, J = J1(), E = window.JARVIS_ANSWERS; lastR = null;
+    var my = ++seq, J = J1(), E = window.JARVIS_ANSWERS; lastR = null; sos(q);
     if (!J && !brainIn) {   /* asked while the brain is still arriving: it waits for it (6 seconds at most), so the first answer is the smart one */
-      tell("ask", q); box.dataset.empty = "0"; $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null); box.dataset.busy = "1"; put("Thinking\u2026"); if (window.__jhud) window.__jhud.setState("thinking");
+      tell("ask", q); box.dataset.empty = "0"; $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null); box.dataset.busy = "1"; wait(q); if (window.__jhud) window.__jhud.setState("thinking");
       var go = function () { if (brainIn < 2) brainIn = Math.max(brainIn, 1); if (my === seq) show(q, kind, spoken, brief, turn); else if (turn) turn({ text: "" }); };
       Promise.race([brainGo(), new Promise(function (ok) { setTimeout(ok, 6000); })]).then(go); return;
     }
     tell("ask", q); box.dataset.empty = "0"; $("ansq").textContent = q; links([]); $("ansDeep").hidden = true; from(null); fixit(null);
-    if (!J && !E) { var a0 = old(q, kind || route(q)); if (a0) remember(q, a0); if (spoken && a0) say(a0); done(); return; }
-    box.dataset.heard = spoken === true ? "1" : "0"; box.dataset.busy = "1"; put("Thinking…"); if (window.__jhud) window.__jhud.setState("thinking");
+    if (!J && !E) { if (red && red.q === q) { wait(q); from(red); if (spoken) say(red.say); done(); return; } var a0 = old(q, kind || route(q)); if (a0) remember(q, a0); if (spoken && a0) say(a0); done(); return; }
+    box.dataset.heard = spoken === true ? "1" : "0"; box.dataset.busy = "1"; wait(q); if (window.__jhud) window.__jhud.setState("thinking");
     var X = window.JASK, op = X ? X.begin(q) : {}; op.voice = !!spoken && spoken !== 2; op.onWords = function (d) { if (my === seq && box.dataset.busy === "1" && d && (d.text || d.md)) put(d.text || d.md, d.md, true); };
     var p = J ? (brief ? J.briefing() : J.ask(q, op)) : E.ask(q);
     if (!window.JRICH && window.JRICHUP) p = Promise.all([p, Promise.race([window.JRICHUP(), new Promise(function (ok) { setTimeout(ok, 900); })])]).then(function (a) { return a[0]; });   /* the first answer waits a moment for the file that draws it */
+    p = p.then(function (r) { return red && red.q === q && !rings(r) ? red : r; }, function (e) { if (red && red.q === q) return red; throw e; });
     p.then(function (r) {
       if (my !== seq) { if (turn) turn({ text: "" }); return; }
       var text = r && r.text ? r.text : "I could not answer that one.";
