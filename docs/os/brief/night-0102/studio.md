@@ -1,7 +1,7 @@
 # STUDIO: a whole website from four words (branch `night-0102-studio`)
 
 **What he can now do, in his words**
-- "Build me a website": a finished 9 to 13 section page at once (name, menu, prices, calculator, questions, hours, form, phone bar), one line of what was assumed, one open question with a pick. Same for 78 trades (newest: water damage, home care, funeral home, trucking, music, blog): "make a website for a plumber / my mexican restaurant / mom's 60th birthday / my online course".
+- "Build me a website": a finished 9 to 13 section page at once (name, menu, prices, calculator, questions, hours, form, phone bar), one line of what was assumed, one open question with a pick. Same for 76 trades (newest: water damage, home care, funeral home, trucking, music, blog): "make a website for a plumber / my mexican restaurant / mom's 60th birthday / my online course".
 - Then just talk: "its called Sip", "make it darker", "tacos are 4 dollars", "add a photo booth for 200 a day", "he has been doing it for 30 years", "we close at 11", "take out the calculator", "put the menu first", "I don't like the blue", "the buy link is ...", "undo", "show me my websites", "save it" (one file that works offline).
 - His own day stays his: "i have a dentist appointment tomorrow at 3", "add milk", "make it 5pm" never land on an open page (65 such sentences are in the test).
 - On the page he can tap a part and say what it should be. Blanks (phone, address) are marked and never invented.

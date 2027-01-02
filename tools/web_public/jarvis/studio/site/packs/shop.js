@@ -1,6 +1,7 @@
 // Local store: what the page says. Format: README.md
 export default {
   id: 'shop', say: 'store', thing: 'things', town: 'Buffalo',
+  labels: { svc: 'What we sell' },
   names: ['Hazel & Hinge General Store', 'The Useful Shelf', 'Corner Lantern Goods'],
   hero: { h: ['Come in for a card. Leave happy.', 'Gifts for people who have everything.', 'Good things, close to home.'],
     sub: 'A small store in {town} for the home, the table and the friend who is hard to shop for. Look around as long as you like, or tell us who it is for and what you want to spend.' },
