@@ -135,7 +135,22 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && jbw.up && !e.defa
 
 /* ------------------------------------------------------------------ his words */
 const HE = String.raw`^(?:hey |ok |okay )?(?:jarvis[, ]+)?(?:please |can you |could you |now )?`, END = String.raw`(?:[, ]+(?:please|jarvis|sir|now))?[.!?]?$`, rx = (s) => new RegExp(HE + '(?:' + s + ')' + END, 'i');
+/* A JOB THAT RUNS ON ITS OWN (jarvis-live.js): every step it has truly finished lights a part of the ring. "Take over the screen" shows the whole plan as a tower of glass floors, each one lit when
+   that step is done. It never comes by itself (his Stop and his Yes live on that screen) and goes at once when the job waits for him, stops, breaks or is done */
+const mz = { t: 0, film: '', was: false }, mzJob = () => { const L = W.JLIVE, d = L && L.on && !L.at && L.data; return d && Array.isArray(d.steps) ? d : null; };
+function mzTick() {
+  const d = mzJob(), r = room(), runs = d && d.status === 'running'; if (r && r.mission) r.mission(runs ? d.steps.filter((s) => s.status === 'done').length : 0);
+  if (mz.film) { const J = W.JBUILD; if (!J.on) { if (mz.was) mz.film = ''; } else { mz.was = true; if (!d || d.id !== mz.film || !/^(running|queued|done)$/.test(d.status)) { mz.film = ''; J.stop(); } else { for (const s of d.steps) if (s.status === 'done') J.part(s.id); const now = d.steps.find((s) => s.status === 'running'); if (now) J.step(now.words); if (d.status === 'done') { mz.film = ''; J.done(); } } } }
+  if (!mz.film && R.dataset.jm !== 'mission') { clearInterval(mz.t); mz.t = 0; }
+}
+function mzOn() { if (!mz.t) { mz.t = setInterval(mzTick, 300); mzTick(); } }
+new MutationObserver(() => { if (R.dataset.jm === 'mission') mzOn(); }).observe(R, { attributes: true, attributeFilter: ['data-jm'] });
+function mzTake() {
+  const d = mzJob(); if (!d || !/^(running|queued)$/.test(d.status)) return 'Nothing is running right now.'; if (d.steps.length < 2) return 'It is a single step. You see it right here.';
+  mz.film = d.id; mz.was = false; W.JBUILD.start({ title: d.title, kind: 'mission', parts: d.steps.map((s) => ({ id: s.id, label: s.words })) }); mzOn(); return 'On screen.';
+}
 const SAY = [
+  [rx("take over(?: the| my)?(?: whole)?(?: screen)?|(?:show me |put )the (?:whole )?(?:job|plan|mission) (?:on the (?:big|whole|full) screen|in glass|as a tower)|(?:let me )?watch (?:it|the job|the mission) work"), mzTake],
   [rx("(?:(?:it'?s )?time to )?wake up(?: now)?|(?:rise and shine|wakey wakey)|(?:boot|start) (?:yourself |everything |all systems )?(?:back )?up|come (?:back )?online|(?:bring )?(?:all )?systems online"), () => { const line = wakeLine(new Date().getHours(), navigator.onLine !== false); if (!still()) suit(true, line); return line; }],
   [rx("suit (?:me )?up|put (?:the|my|your) suit on|suit on|power (?:me |yourself |the reactor )?up|(?:wake up,? )?(?:daddy'?s|i'?m) home"), () => { if (still()) return 'Reduce Motion is on, so I stay as I am.'; suit(true); return 'Suiting up.'; }],
   [rx("(?:no more|stop|don'?t|do not|never)(?: do(?:ing)?)?(?: the)? suit(?:ing)?(?: |-)?up(?: anymore| any more| again)?"), () => { keep('jarvis.suit', 'off'); skip(); return 'No suit up when we talk. Say suit up when you want it.'; }],
