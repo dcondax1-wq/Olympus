@@ -106,11 +106,11 @@ export function createPhone(o = {}) {
   }
   return {
     /** the page already did it inside his tap (press): the same sentence a moment later is that answer, not a second app */
-    hear(text, op) { if (shut(text)) { fresh = null; return null; } if (fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000) { const r = fresh.r; fresh = null; if (r.door) go.show(r.door, r.more || []); return r; } if (many.takes(text)) return many.hear(text, op); return answer(text, op); },
-    press(text) { if (shut(text)) return null; const mine = more(text, 'takes'), r = mine ? more(text, 'press') : answer(text, { tap: true }); if (r) fresh = { t: one(text, 400), at: clock(), r }; return r; },
+    hear(text, op) { if (shut(text)) { fresh = null; return null; } if (fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000) { const r = fresh.r; fresh = null; if (r.door) go.show(r.door, r.more || []); return r; } if (many.takes(text)) return many.hear(text, op); const r = answer(text, op); if (r && r.door && !(op && op.dry)) many.seen(r.door); return r; },
+    press(text) { if (shut(text)) return null; const mine = more(text, 'takes'), r = mine ? more(text, 'press') : answer(text, { tap: true }); if (r && !mine && r.door) many.seen(r.door); if (r) fresh = { t: one(text, 400), at: clock(), r }; return r; },
     pressed: (text) => !!fresh && fresh.t === one(text, 400) && clock() - fresh.at < 8000,
     takes(text) { const raw = one(text, 400); if (!raw || /ninja ?trader/i.test(raw) || shut(raw)) return false; if (more(raw, 'takes')) return true; if (desk) return !!table(raw, { dry: true }); if (R.read(raw, ctx())) return true; { const L1 = last, K1 = asked, x = recipes(raw); let y = null; if (!x || !THEIRS.test(x.id)) y = x || home(raw, { dry: true }); last = L1; asked = K1; if (y) return true; } const L = last, K = asked, was = store.getItem(KEY); const r = small(plain(raw), raw, { dry: true }); last = L; asked = K; try { if (store.getItem(KEY) !== was) store.setItem(KEY, was || '{}'); } catch (e) { /* nothing was kept */ } return !!r || !!other(plain(raw)); },
-    note(text, r) { if (r && r.src !== 'phone' && r.team !== 'phone') { if (last) last.at = Math.min(last.at, clock() - TEN + 60000); asked = asked && clock() - asked.at < 60000 ? asked : null; } },
+    note(text, r) { if (r && r.src !== 'phone' && r.team !== 'phone') { many.forget(); if (last) last.at = Math.min(last.at, clock() - TEN + 60000); asked = asked && clock() - asked.at < 60000 ? asked : null; } },
     /** for the list every mind uses (../hands.js): his own words are checked there */
     tools: (ready) => {
       const ask = (w, env) => { const r = serve(w, { tap: false, by: env && env.by }); return r || { ok: false, text: 'I have no door for that on the phone.' }; }, app = (n) => R.find(n);
