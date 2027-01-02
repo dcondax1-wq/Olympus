@@ -10,7 +10,7 @@
 - Faults fixed: white flash on a website, "resting" while still working, hard edge across computer answers, job plan hidden under the side panels on the computer.
 
 ## Wire (lead)
-1. **Most important: today "make me a website for a roofer called X" writes a sales TEXT** (act.js draft; 5 of 6 wordings, the 6th gives lead numbers). STUDIO's `first(t, op)` in `jarvis/extra/make.js` must be asked before act.js. Check after joining: "make me a website for a cafe called Blue Fern" and "... for a roofer called Lopez Roofing" open the studio.
+1. Small gap, not mine: "make me a website for X" typed in the first seconds, before the page's engine is loaded (`JARVIS_SMART.plus`), writes a sales TEXT (act.js draft). Once it is loaded all six wordings I tried go to the maker, and with STUDIO joined to the studio. Best: the page holds such a sentence until `plus` is there. (My push 9ab5c644 called this a general fault. That was wrong: my test server had not loaded the engine.)
 2. Offline list / sw.js: `renaissance/jarvis-build.js?v=1`, `renaissance/jarvis-build.css?v=1` (loaded the first time something is built).
 3. New `?v=`: `renaissance/jarvis-{reactor.css,reactor.js,october.css,october-phone.css,voice.js,scenes.js}`, `renaissance/reactor-scene.js`, `jarvis/say.js`, `jarvis/voice-sounds.js`.
 4. `jarvis/voice-mode1.js`, in `sound(pcm, r)` after the line ending `rms = Math.sqrt(s / pcm.length);` (tried: an 800 Hz tone lands in band 11 of 24):
