@@ -1,0 +1,68 @@
+// A private party: birthday, graduation, reunion, baby shower. No tickets, no prices. Format: README.md
+export default {
+  id: 'party', say: 'birthday party', thing: 'party', town: '',
+  names: ['Cake at Four', 'All of Us, for Once', 'The Good Chairs Are Out'],
+  hero: { h: ['There will be cake.', 'Come hungry. Leave late.', 'Everybody in one yard, finally.'],
+    sub: 'You are invited. Here is when, where, what to bring and what we would love to hear from you, so nobody has to scroll through the family chat.' },
+  go: 'Tell us you are coming', call: 'Ask us', kind: 'page',
+  strip: ['Come as you are', 'Children are welcome', 'There is enough food', 'Stay as long as you like'],
+  labels: { about: 'Why we meet', svc: 'What there will be', area: 'Getting there', contact: 'RSVP', gal: 'Pictures', faq: 'Good to know', why: 'Gifts', steps: 'Before you come' },
+  order: ['about', 'day', 'svc', 'story', 'gal', 'dish', 'why', 'steps', 'area', 'faq', 'contact'],
+  about: { h: 'We should do this more often.',
+    p: ['That is what everybody says at the end, with a coat on and a plate wrapped in foil. Then a year goes by. So this time there is a date, a place and a cake with far too many layers.',
+      'Write here who it is for, and one small true thing about them. The song they always turn up. The dish nobody else may cook. This example stays until you tell us yours.'] },
+  svc: { h: 'What there will be', p: 'Besides all of you.', list: [
+    { n: 'A long table', t: 'We sit mixed. You get to know the person you have only seen in photos.', i: 'people' },
+    { n: 'Real food', t: 'Hot, plenty of it, and something without meat that is more than a salad.', i: 'fork' },
+    { n: 'The cake', t: 'There is a second one in the kitchen. Please act surprised.', i: 'star' },
+    { n: 'Music', t: 'From all the decades in the room. You can send a song below.', i: 'mic' },
+    { n: 'Old pictures', t: 'On the wall, with room to write next to them who that is and what happened after.', i: 'camera' },
+    { n: 'Something for the children', t: 'A corner with paint and games, and somebody who keeps an eye on it.', i: 'ball' }] },
+  steps: { h: 'Three small things before you come', list: [
+    ['Say yes or no', 'Both are fine. We only want to buy the right amount of bread.'],
+    ['Find one photo', 'With the person we celebrate in it. The older and blurrier, the better.'],
+    ['Keep quiet if we ask you to', 'In case some of it is a surprise. You know who you are.']] },
+  why: { h: 'About gifts', list: [
+    ['You do not have to', 'Most of you have a long way to come. That is the gift.'],
+    ['If you want to anyway', 'A letter by hand beats everything. Two sentences are enough, and it will be read more than once.'],
+    ['Or all together', 'Ask us, maybe there is one bigger thing that everybody can put a little into.']] },
+  more: [
+    { id: 'day', type: 'plan', real: 1, label: 'The plan', what: 'The party hour by hour', why: { any: 'It answers half of the messages you would get in the last week.' },
+      h: 'How the day goes', p: 'An example. Say the real times, and they go in here.', rows: [
+        ['Afternoon', [['3 PM', 'Doors open, something cold'], ['4 PM', 'Cake and coffee'], ['5 PM', 'The big photo, everybody in it']]],
+        ['Evening', [['6 PM', 'Dinner'], ['7:30 PM', 'Three short speeches, we promised'], ['8 PM', 'Music']]],
+        ['Late', [['10 PM', 'Whoever is left does the dishes and laughs the most']]]] },
+    { id: 'story', type: 'first', label: 'Your story', what: 'Four questions that bring out the best stories', why: { any: 'Ask people for a story, and they freeze. Ask them a small question, and they cannot stop.' },
+      h: 'Bring a story', p: 'We will read some of them out loud. Pick one question, and write the answer in the form.', list: [
+        ['How did you two meet?', 'The place, the weather, what you thought. Even if it was not nice.'],
+        ['What did you learn from them?', 'How to drive, how to fish, how to return something without a receipt.'],
+        ['What is their sentence?', 'The one they have said a thousand times. Everybody will join in.'],
+        ['What do they not know?', 'That you still have the letter. That it was you with the window.']] },
+    { id: 'dish', type: 'pick', label: 'What can I bring?', what: 'An answer for everybody who wants to bring something', why: { any: 'Without it you end up with nine potato salads.' },
+      h: 'What can I bring?', p: 'Nothing is a fine answer. If you cannot sit still, tap one.', list: [
+        ['I can cook', 'The dish you are known for', 'In a bowl with your name on it, so it finds its way home.'],
+        ['I can bake', 'Something without cake in it', 'Cake is covered. Bread, cookies or a pie would be lovely.'],
+        ['I can buy something', 'Ice, more ice, and cups', 'Nobody ever brings enough ice.'],
+        ['I have a big car', 'Chairs, or an aunt', 'Ask us who still needs a ride.'],
+        ['I can do nothing at all', 'Your laugh', 'It is on the list, in first place.']] },
+    { id: 'look', type: 'checks', label: 'Do not forget', what: 'A short list for the door on the way out', why: { any: 'Somebody always forgets the glasses, and then cannot read the card.' },
+      h: 'On the way out', p: 'Tick it at the door.', list: [
+        ['The old photo', 'In an envelope, with your name on the back.'],
+        ['Reading glasses', 'For the cards, and for the speeches.'],
+        ['A jacket', 'It gets cool when everybody sits outside until late.'],
+        ['The address', 'Save it now. The last ten minutes are always the hard ones.']], end: 'That is all. Drive carefully.' }],
+  gal: { h: 'So you know what it will be like', caps: [] },
+  area: { h: 'Where we meet', p: 'The exact address comes here as soon as you say it. Plan ten minutes more than the map says, and do not ring, the door is open.' },
+  faq: [
+    ['Can I bring somebody?', 'Yes, tell us below, so there is a chair.'],
+    ['Are children welcome?', 'Of course. The small ones eat first, and there is a quiet room if somebody needs a nap. Grown ups may use it too.'],
+    ['What should I wear?', 'Something you can sit, eat and dance in. Nobody has to buy anything new.'],
+    ['I do not eat everything', 'Write it in the form. We cook for you and do not make a thing out of it.'],
+    ['Can I come later?', 'Any time. Dinner is the best moment to walk in, because everybody is there and has a full mouth.'],
+    ['Where can I sleep?', 'Ask us. There are two couches, one good neighbor and a small hotel close by.'],
+    ['Is it a surprise?', 'If it is, we told you so. Then please park around the corner, and do not answer the phone in a funny voice.']],
+  form: { h: 'Are you coming?', p: 'Two taps, and maybe a story.', q: 'Will you be there?', what: ['Yes, gladly', 'Yes, with somebody', 'Only for cake', 'Sadly not'], ask: 'Food, a song, or your story', go: 'Send our answer' },
+  hours: [['The party', 'Doors open at 3 PM']],
+  offer: ['A song for the list', 'Send us one song that gets you off your chair, and we play it before ten.'],
+  team: ['The one we celebrate', 'The one who planned it', 'The one at the grill'],
+};
