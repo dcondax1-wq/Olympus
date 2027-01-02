@@ -9,7 +9,7 @@
 - His phone, mail, street and passwords never go to the AI: our code puts them in afterwards. What he did not say is a marked blank or the word "example".
 
 ## Wire
-1. `git apply docs/os/brief/night-0102/studioai-studio.patch` (only `studio/index.js`, made on STUDIO's c4b9e976; if it moved on, the lines are: `full()` waits for `mind()` before an AI page is opened; new `kept(e, t)`; `looks`, `choose`, `photo`, `change` ask `writer.looks / photo / quick` first when `h.big`; `rewrite` keeps an added or removed part; a game, logo or print stays PAPERS' tested one and the AI's is offered as "show the fresh version").
+1. `git apply docs/os/brief/night-0102/studioai-studio.patch` (only `studio/index.js`, made on STUDIO's c4b9e976; if it moved on, the lines are: `full()` waits for `mind()` before an AI page is opened; new `kept(e, t)`; `looks`, `choose`, `photo`, `change` ask `writer.looks / photo / quick` first when `h.big`; `rewrite` keeps an added or removed part inside STUDIO's own page, so "darker" still works on it; with a key "add a part about the garden" is written by the AI instead of an empty place; a game, logo or print stays PAPERS' tested one and the AI's is offered as "show the fresh version").
    Without it: his own photo, a look or a spoken change on an AI page silently brings back the key-free version, and "the address is ..." falls through.
 2. Nothing else. `frame.js` with STUDIO's `big` is enough; `index.js` of JARVIS needs no line of mine.
 
@@ -17,7 +17,7 @@
 New: `tools/web_public/jarvis/studio/ai/` `index, wire, words, plan, marks, mend, look, kit, photos, ours, probe .js`; `tests/test_studio_ai.mjs`, `tests/test_studio_ai_page.cjs`, `tests/studioai/` (`pretend, byhand .mjs`, `look, seen, instudio .cjs`). No existing file was changed.
 
 ## Tests
-`node tests/test_studio_ai.mjs` 72 of 72 (1 s). `NODE_PATH=$(npm root -g) node tests/test_studio_ai_page.cjs` 11 of 11 in a real browser (12 s). By hand: a tree service (Groq's short way, 7 answers, 1,274 words), a barber shop (Gemini, 2 answers, 1,718 words), a bike deck, a cat game, each looked at on both sizes; barber, deck and game also inside STUDIO's stage with changes, photo, three looks, undo, reload and the saved file.
+`node tests/test_studio_ai.mjs` 73 of 73 (1 s). `NODE_PATH=$(npm root -g) node tests/test_studio_ai_page.cjs` 11 of 11 in a real browser (12 s). By hand: a tree service (Groq's short way, 7 answers, 1,274 words), a barber shop (Gemini, 2 answers, 1,718 words), a bike deck, a cat game, each looked at on both sizes; barber, deck and game also inside STUDIO's stage with changes, photo, three looks, undo, reload and the saved file.
 
 ## Decided alone
 - Our own shelf photos come first, then Wikimedia Commons with the credit in the foot, then the trade's shelf again, a drawn ground last. An AI that invents another shop name is overruled: the name he sees stays.

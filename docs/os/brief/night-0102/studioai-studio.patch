@@ -1,5 +1,5 @@
 diff --git a/tools/web_public/jarvis/studio/index.js b/tools/web_public/jarvis/studio/index.js
-index 1f8c3bf..c1ffee2 100644
+index 1f8c3bf..ca54daa 100644
 --- a/tools/web_public/jarvis/studio/index.js
 +++ b/tools/web_public/jarvis/studio/index.js
 @@ -26,7 +26,7 @@ export function createStudio(o = {}) {
@@ -20,7 +20,7 @@ index 1f8c3bf..c1ffee2 100644
  
    /* ---- a new thing */
    async function make(K, asked) {
-@@ -63,27 +63,29 @@ export function createStudio(o = {}) {
+@@ -63,29 +63,31 @@ export function createStudio(o = {}) {
    function write(e, K, spec, plan) {
      const ctl = new AbortController(), v = e.v, me = (busy = { ctl, id: e.id }); if (view) view.work('Writing it fresh for you');
      writer.write({ kind: K === SITE ? 'site' : K.id, spec, plan, brief: K.brief || '', signal: ctl.signal, onPlan() {}, onSection: (s) => { if (busy === me && view) view.work(`Written: ${s.label}`); }, onStep: (t) => { if (busy === me) { step(t); if (view) view.work(t); } } }).then(async (t) => {
@@ -28,15 +28,17 @@ index 1f8c3bf..c1ffee2 100644
 +      if (busy !== me) return; busy = null; if (view) view.work(''); const k = `${e.id}.${now().toString(36)}`; await store.big.set(k, writer.lean ? await writer.lean(t) : t); const clean = e.v === v && !/^(?:game|logo|print)$/.test(K.id || ''); if (clean) { store.step(e, spec, 'Written fresh by the AI', t.title, { big: k }); if (open() && store.cur() === e) { await show(e, {}); out('The freshly written version is in. Say "go back" if you like the first one better.', ['Go back'], { thing: e.id }); } } else { e.extra = k; store.save(); if (open()) out(e.v === v ? 'I also wrote a second one from scratch. Say "show the fresh version" to see it.' : 'I also wrote a fresh version meanwhile. Your changes stay, say "show the fresh version" to see it.', ['Show the fresh version'], { thing: e.id }); }
      }, (err) => { if (busy !== me) return; busy = null; if (view) view.work(''); if (err && err.name !== 'AbortError' && view && open()) view.said(`${err.plain || 'The writer did not answer.'} The page that stands here is complete without it.`, []); });
    }
+-  async function rewrite(e, text) {
 +  /** a finished version of the writer (colours, a fact, his photo, a look: no AI needed) becomes the next step */
 +  async function kept(e, t, sec) { if (t.later) await t.later; const k = `${e.id}.${now().toString(36)}`; await store.big.set(k, await writer.lean(t)); picking = null; store.step(e, now_(e).spec, t.said, t.title, { big: k }); await show(e, { sec: sec || (t.changed || [])[0] }); return out(t.said, ['Undo'], { thing: e.id }); }
-   async function rewrite(e, text) {
++  async function rewrite(e, text, fall) {
      const t = seen && seen.id === e.id ? seen : await full(e), me = (busy = { ctl: new AbortController(), id: e.id }); if (view) view.work('Changing it');
      try { const r = await writer.change({ thing: t, text, signal: me.ctl.signal, onSection() {} }); if (busy !== me) return null; busy = null; if (view) view.work(''); const sec = ((r.sections || []).find((s) => { const b = t.sections.find((x) => x.id === s.id); return !b || b.html !== s.html; }) || {}).id;
 -      if (now_(e).big || e.kind !== 'site') { const k = `${e.id}.${now().toString(36)}`; await store.big.set(k, writer.lean ? await writer.lean(r) : r); store.step(e, now_(e).spec, r.said || text, r.title, { big: k }); } else { const s = JSON.parse(JSON.stringify(now_(e).spec)); s.over = s.over || {}; for (const x of r.sections || []) { const b = t.sections.find((y) => y.id === x.id); if (b && b.html !== x.html && x.html.length < 3e4) s.over[x.id] = x.html; } if (r.css && r.css !== t.css && r.css.startsWith(t.css)) s.css = (s.css || '') + r.css.slice(t.css.length, t.css.length + 8000); store.step(e, s, r.said || text, e.title); }
-+      if (now_(e).big || e.kind !== 'site' || (r.sections || []).length !== t.sections.length) { const k = `${e.id}.${now().toString(36)}`; await store.big.set(k, writer.lean ? await writer.lean(r) : r); store.step(e, now_(e).spec, r.said || text, r.title, { big: k }); } else { const s = JSON.parse(JSON.stringify(now_(e).spec)); s.over = s.over || {}; for (const x of r.sections || []) { const b = t.sections.find((y) => y.id === x.id); if (b && b.html !== x.html && x.html.length < 3e4) s.over[x.id] = x.html; } if (r.css && r.css !== t.css && r.css.startsWith(t.css)) s.css = (s.css || '') + r.css.slice(t.css.length, t.css.length + 8000); store.step(e, s, r.said || text, e.title); }
++      if (now_(e).big || e.kind !== 'site') { const k = `${e.id}.${now().toString(36)}`; await store.big.set(k, writer.lean ? await writer.lean(r) : r); store.step(e, now_(e).spec, r.said || text, r.title, { big: k }); } else { const s = JSON.parse(JSON.stringify(now_(e).spec)); s.over = s.over || {}; for (const x of r.sections || []) { const b = t.sections.find((y) => y.id === x.id); if (b && b.html !== x.html && x.html.length < 3e4) s.over[x.id] = x.html; } const had = t.sections.map((x) => x.id), got = (r.sections || []).map((x) => x.id); for (const x of r.sections || []) if (!had.includes(x.id) && x.html.length < 3e4) { s.notes = [...(s.notes || []).filter((n) => n.id !== x.id), { id: x.id, type: 'note', label: x.label, h: x.label, p: x.label, text: 1 }]; s.over[x.id] = x.html; } if (got.join() !== had.join()) { s.parts = got.filter((i) => !/^(?:hero|foot)$/.test(i)); s.off = [...(s.off || []).filter((i) => !got.includes(i)), ...had.filter((i) => !got.includes(i) && i !== 'foot')]; } if (r.css && r.css !== t.css && r.css.startsWith(t.css)) s.css = (s.css || '') + r.css.slice(t.css.length, t.css.length + 8000); store.step(e, s, r.said || text, e.title); }
        await show(e, { sec }); return out(r.said || 'Done.', ['Undo'], { thing: e.id });
-     } catch (err) { if (busy === me) { busy = null; if (view) view.work(''); } return out(`${(err && err.plain) || 'The writer did not answer.'} Nothing changed.`, ['Undo'], { thing: e.id }); }
+-    } catch (err) { if (busy === me) { busy = null; if (view) view.work(''); } return out(`${(err && err.plain) || 'The writer did not answer.'} Nothing changed.`, ['Undo'], { thing: e.id }); }
++    } catch (err) { if (busy === me) { busy = null; if (view) view.work(''); } if (fall && fall.s) { store.step(e, fall.s, fall.said, fall.s.name); await show(e, { sec: fall.sec }); return out(fall.said, ['Undo'], { thing: e.id }); } return out(`${(err && err.plain) || 'The writer did not answer.'} Nothing changed.`, ['Undo'], { thing: e.id }); }
    }
  
    /* ---- a change */
@@ -55,5 +57,8 @@ index 1f8c3bf..c1ffee2 100644
 +    await SITE.ready(h.spec); const like = h.big ? SITE.change(h.spec, t, { picking: !!picking }) : null, q = h.big && seen && writer && writer.quick && !(like && /^(?:undo|redo|version|looks|pick|photo)$/.test(like.do || '')) ? writer.quick({ thing: seen, text: t }) : null; if (q) return kept(e, q); if (like && like.do === 'pick') return choose(like.n); const r = h.big && !(like && like.do === 'photo') && !/^(?:undo|redo|go back|version|show me (?:three|other) looks)/i.test(u) ? null : SITE.change(h.spec, t, { picking: !!picking });
 +    if (!r) { if (!SITE.sounds(t) && !like) return null; if (smart()) return rewrite(e, t); return out('I cannot do that one yet, and I changed nothing. What works: colors, letters, looks, any section in, out or moved, every word, names, prices, hours and pictures.', ['Show me three looks', 'What else would you add?', 'Another font'], { thing: e.id }); }
      if (r.do === 'undo') return api.undo(); if (r.do === 'redo') return move(e, e.pos + 1); if (r.do === 'version') return move(e, r.n - 1); if (r.do === 'looks') return looks(e); if (r.do === 'pick') return choose(r.n); if (r.do === 'photo') { const v = await stage(); if (v) { if (!v.up()) await show(e, {}); v.pick(); } return out('Pick it from your photos. It stays on this device.', [], { thing: e.id }); }
-     const x = r.do === 'surprise' ? SITE.more(h.spec) : r.do === 'trade' ? await SITE.trade(h.spec, r.pack, r.noun) : r; if (x.need === 'ai' && smart()) return rewrite(e, t); if (x.say) return out(x.say, x.follow || [], { thing: e.id });
+-    const x = r.do === 'surprise' ? SITE.more(h.spec) : r.do === 'trade' ? await SITE.trade(h.spec, r.pack, r.noun) : r; if (x.need === 'ai' && smart()) return rewrite(e, t); if (x.say) return out(x.say, x.follow || [], { thing: e.id });
++    const x = r.do === 'surprise' ? SITE.more(h.spec) : r.do === 'trade' ? await SITE.trade(h.spec, r.pack, r.noun) : r; if ((x.need === 'ai' || /one true thing about it/.test(x.said || '')) && smart()) return rewrite(e, t, x.s ? x : null); if (x.say) return out(x.say, x.follow || [], { thing: e.id });
      if (x.same) { await show(e, { sec: x.sec }); return out(x.said, [], { thing: e.id }); } picking = null; store.step(e, x.s, x.said, x.s.name); await show(e, { sec: x.sec }); mark(e, x.s); const nx = NEXT[(e.v || 0) % NEXT.length]; return out(`${x.said}${store.full() ? ' This device is out of room, so it is gone when you close the page.' : ''}`, ['Undo', ...nx], { thing: e.id });
+   }
+   const NEXT = [['Show me three looks', 'What else would you add?'], ['Another font', 'Bigger headline'], ['Another color', 'Make it shorter'], ['Other pictures', 'What else would you add?']];

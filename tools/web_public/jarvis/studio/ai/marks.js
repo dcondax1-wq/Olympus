@@ -23,7 +23,7 @@ export function createReader(on = {}) {
     const m = { kind, text: rest }; marks.push(m); if (on.onMark) on.onMark(m);
   }
   function eat(last) {
-    for (let m; !ended && (m = MARK.exec(buf));) { const before = buf.slice(0, m.index); buf = buf.slice(m.index + m[0].length); finish(before, true); mark(m[1], m[2]); }
+    for (let m; !ended && (m = MARK.exec(buf));) { const before = buf.slice(0, m.index); buf = buf.slice(m.index + m[0].length); const k = m[1].toLowerCase(); if (cur && !before.trim() && k !== 'section' && k !== 'end') { if (k === 'after') cur.after = idOf(m[2].trim()); else mark(k, m[2]); continue; } finish(before, true); mark(k, m[2]); }          // a small mark between the part's own mark and its html belongs to that part
     // the stylesheet is given on as soon as it is closed, so the first part is never shown naked
     if (!cur && !last) { const k = buf.toLowerCase().indexOf('</style>'); if (k >= 0) { takeCss(buf.slice(0, k + 8)); buf = buf.slice(k + 8); } }
   }
