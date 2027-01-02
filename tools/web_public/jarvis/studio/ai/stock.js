@@ -1,7 +1,7 @@
 // READY WITHOUT ANY AI (STUDIOAI, 2027-01-02): finished pages for ./any.js that need nobody: surveys, sign-up sheets, a welcome book, a job ad, bingo, crosswords from our own words, worksheets that are calculated, recipes that scale.
 // With a key they stand there until the AI's own version comes in; without one they are the answer. What only he can know is a gap {key:label}. Nothing here changes from month to month and nothing is made up about him.
 //   stock(spec) -> { title?, lead, blocks, first?, mixed? } | null      first = the gap worth asking for, mixed = no words of our own about his subject, frame = only the bones: the words need an AI or him. The same spec gives the same page. Plain ES2020, no DOM. Test: node tests/test_studio_ai.mjs
-import { rng, shuffle } from './puzzles.js';
+import { rng, shuffle } from './puzzles.js?v=2';
 import { page as trade, mails } from './trade.js';
 import { sign, tryit, phrases } from './extras.js';
 import { sheet, questions as toAsk, swot, sudokuPage, mazePage, slips, short } from './sheets.js';

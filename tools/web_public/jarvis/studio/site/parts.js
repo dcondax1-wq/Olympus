@@ -1,7 +1,7 @@
 // The sections of a made website. part(id, ctx) -> { id, label, html, g } or null (nothing to show: no pictures, switched off).
 //   ctx = { C: the words (pack + his changes), s: spec, D: dress, pics: [{ n, alt, at }], take(n) -> the next pictures, g: ground }      Everything that comes from him or a pack goes through esc().
 // Never on a page: an invented review, licence, year, person, phone number or address. Those are blanks (B) he fills by saying them; prices and hours say that they are examples.
-import { rows } from './daily.js'; import { socialUrl } from './spoken.js';
+import { rows } from './daily.js?v=2'; import { socialUrl } from './spoken.js';
 import { icon } from './icons.js';
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /** a text in its sentences */

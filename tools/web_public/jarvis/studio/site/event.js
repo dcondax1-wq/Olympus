@@ -1,6 +1,6 @@
 // What people say about a day ("at 4 pm", "rsvp by may 1", "no kids", "dinner is at 7") and about goods ("sold out of beanies", "shipping is free over 100").
 //   day(t, s, K, ok, claim) and goods(t, s, K, ok, claim) change the copy s and return ok(..) | { text } | { say } | { none } | null. times(D, plan) puts his own times into the plan of the day.
-import { title } from './read.js'; import { packIn } from './packs.js'; import { NAMED } from './color.js'; import { cuisine } from './food.js'; import { late } from './daily.js';
+import { title } from './read.js'; import { packIn } from './packs.js'; import { NAMED } from './color.js'; import { cuisine } from './food.js?v=2'; import { late } from './daily.js?v=2';
 export const DAY = /^(?:wedding|party|occasion)$/, STORE = /^(?:shop|fashion|florist|bakery|foodtruck|catering|sale|farm)$/;
 const cap = (t) => t && t[0].toUpperCase() + t.slice(1), MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)', DATE = `(?:${MONTH}\\.? \\d{1,2}(?:st|nd|rd|th)?|(?:the )?\\d{1,2}(?:st|nd|rd|th)?(?: of)? ${MONTH}|the \\d{1,2}(?:st|nd|rd|th)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)`, HOUR = '(?:\\d{1,2}(?::\\d\\d)? ?(?:[ap]\\.?m\\.?|o\'?clock)?|noon|midnight)';
 /** "4", "4 pm", "noon" -> "4 PM"; a day out has its hours after noon, unless he says so */

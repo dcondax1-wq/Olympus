@@ -4,7 +4,7 @@
  * A body: holo3d/model.js. Who makes which: BODIES below. A slow machine gets fewer pixels; a lost context = the drawn version stands. */
 import { Light } from './holo3d/gl.js?v=1';
 const BODIES = { place: 'earth', earth: 'earth', route: 'earth', molecule: 'molecule', anatomy: 'anatomy', thing: 'things', planet: 'sky', solar: 'sky', portrait: 'portrait', road: 'road', setup: 'setup', bars: 'charts', week: 'charts', compare: 'charts', hours: 'charts', weekdays: 'charts', run: 'charts', weather: 'charts', funnel: 'charts', line: 'charts', split: 'charts', candles: 'charts', path: 'charts', gauge: 'charts', day: 'charts', month: 'charts', trade: 'charts', levels: 'charts', until: 'charts', timer: 'charts', clock: 'charts', timeline: 'road' };
-const MAKE = { earth: () => import('./holo3d/earth.js?v=1'), molecule: () => import('./holo3d/molecule.js?v=1'), anatomy: () => import('./holo3d/anatomy.js?v=1'), things: () => import('./holo3d/things.js?v=1'), sky: () => import('./holo3d/sky.js?v=1'), portrait: () => import('./holo3d/portrait.js?v=1'), road: () => import('./holo3d/road.js?v=1'), setup: () => import('./holo3d/setup.js?v=1'), charts: () => import('./holo3d/charts.js?v=1') };
+const MAKE = { earth: () => import('./holo3d/earth.js?v=1'), molecule: () => import('./holo3d/molecule.js?v=1'), anatomy: () => import('./holo3d/anatomy.js?v=1'), things: () => import('./holo3d/things.js?v=2'), sky: () => import('./holo3d/sky.js?v=1'), portrait: () => import('./holo3d/portrait.js?v=1'), road: () => import('./holo3d/road.js?v=1'), setup: () => import('./holo3d/setup.js?v=1'), charts: () => import('./holo3d/charts.js?v=1') };
 export const kinds3 = Object.keys(BODIES);
 const R = document.documentElement;
 export function light(o = {}) {

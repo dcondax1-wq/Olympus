@@ -62,7 +62,7 @@ let warN = 0;
 async function war(on) {
   let tries = 0; if (!on) warN += 1;
   if (!on) { if (!R.dataset.war) return false; delete R.dataset.war; if (wall) { wall.destroy(); wall = null; } return true; }
-  if (!wide() || !room()) return false; if (!H1) H1 = await import('./jarvis-holo.js?v=5').catch(() => null); if (!H1) return false; if (R.dataset.calm) calm(false);
+  if (!wide() || !room()) return false; if (!H1) H1 = await import('./jarvis-holo.js?v=6').catch(() => null); if (!H1) return false; if (R.dataset.calm) calm(false);
   if (!wall) { const view = $('jview'); wall = H1.mountHolo(view, { still: still(), onTap(c) { sound('show'); W.JHOME.onScreen(c.v); return true; } }); wall.el.classList.add('rx-war'); }
   if (!exit) { exit = el('button', '', 'Leave the war room'); exit.type = 'button'; exit.id = 'jwarX'; exit.addEventListener('click', () => war(false)); $('jhud').append(exit); }
   let n = 0; const my = ++warN; while (!(n = hang()) && my === warN && wall && !D.hidden && ++tries < 16) await new Promise((k) => setTimeout(k, 500)); if (my !== warN) return false; if (!n) { if (wall) wall.destroy(); wall = null; return false; } R.dataset.war = '1'; sound('show'); return true;

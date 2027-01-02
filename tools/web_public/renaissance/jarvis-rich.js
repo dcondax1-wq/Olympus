@@ -11,7 +11,7 @@ import { createRich, shaped, copyOf, nextOf, okLink, okPic } from '../jarvis/ric
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), box = $('ans'), words = $('ansa'), LINE = 190;
 const el = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, moves = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
 const PC = () => R.dataset.oct === '1' && innerWidth > 1020, relay = () => dispatchEvent(new Event('resize'));
-let L3 = null; const light3 = () => L3 || (L3 = import('./jarvis-rich-light.js?v=1').catch(() => { L3 = null; return null; }));      // its charts and its picture in light
+let L3 = null; const light3 = () => L3 || (L3 = import('./jarvis-rich-light.js?v=2').catch(() => { L3 = null; return null; }));      // its charts and its picture in light
 let host = null, rich = null, kind = '', mine = true, glide = 0, gt = 0, y = null, lit = null, litK = 0, pace = 0, whole = false, spoke = false, hadMd = false;
 
 /* ------------------------------------------------------------------ the pieces under the words */

@@ -5,7 +5,7 @@
 // His own numbers and papers are never sent: PRIVATE lists the kinds that stay on the device. Test: node tests/test_studio_ai.mjs
 import { json as readJson } from './marks.js';
 import { SORTS, SHAPES } from './sorts.js';
-import { crossword } from './puzzles.js';
+import { crossword } from './puzzles.js?v=2';
 import { replay } from './hands.js';
 export const PRIVATE = /^(?:invoice|receipt|quote|card|resume|deal|debt|save|budget|sheet|chart|habits|week)$/;
 const arr = (x) => (Array.isArray(x) ? x : []), count = (t) => String(t).split(/\s+/).filter(Boolean).length, cap = (t) => t.replace(/^[a-z](?![A-Z])/, (c) => c.toUpperCase());

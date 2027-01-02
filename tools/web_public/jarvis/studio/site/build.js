@@ -3,8 +3,8 @@
 import { LOOKS } from '../../site60/looks.js?v=2';
 import { SHELF, KINDS_OF } from '../shelf.js';
 import { BASE } from './css.js'; import { CODE } from './code.js';
-import { cuisine, cook } from './food.js';
-import { part, nav, foot, hero, strip, esc, lines, GROUND, quote, other } from './parts.js';
+import { cuisine, cook } from './food.js?v=2';
+import { part, nav, foot, hero, strip, esc, lines, GROUND, quote, other } from './parts.js?v=2';
 import { dressOf, FONTS, HEAD } from './dress.js';
 import { shade, paint, warm, mix, lum, on, readable } from './color.js';
 import { place } from './place.js'; import { times, agree } from './event.js'; import { tintCss } from './exact.js';

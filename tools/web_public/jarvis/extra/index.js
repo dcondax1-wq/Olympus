@@ -6,7 +6,7 @@
 // A fault or a slow team never stops him: after LATE ms the next one is asked.
 import '../hands.js';          // window.JHANDS: the one list of tools, there before any team's create()
 import * as talk from './talk.js'; import * as paper from './paper.js'; import * as memory from './memory.js'; import * as phone from './phone.js';
-import { later, everyday } from '../later.js'; import { aside, hisDay } from './words.js';
+import { later, everyday } from '../later.js'; import { aside, hisDay } from './words.js?v=2';
 // The others come with the first sentence that is not plainly everyday (../later.js), or when the page is quiet. `mine` = this device holds something of that team (a panel he made, a job that runs): then every sentence waits for it.
 const kept = (k, x) => () => { try { return x.test(localStorage.getItem(k) || ''); } catch (e) { return false; } }, soon = (load, mine, out) => ({ load, mine, out });          // out = about the world outside: an everyday sentence never goes there, also when it is here
 const calls = soon(() => import('./calls.js'), kept('jarvis.calls', /"wait":\{/)), eyes = soon(() => import('./eyes.js')), make = soon(() => import('./make.js'), kept('olympus.made', /./)), leads = soon(() => import('./leads.js'), kept('jarvis.leads', /./));

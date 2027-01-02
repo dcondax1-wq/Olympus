@@ -5,7 +5,7 @@
 // Ticks, answers and typed words are remembered by the page itself (kit.js memory). Nothing is sent anywhere. Plain ES2020, no DOM. Test: tests/studioai/wired.cjs
 import { esc, cap, title as big, hash, clone, wish, digits, plain, skin, base, sec, memory, common, blank, named, list } from '../kinds/kit.js';
 import { SORTS } from './sorts.js';
-import { crossword, search, bingo, letters, sudoku, maze } from './puzzles.js';
+import { crossword, search, bingo, letters, sudoku, maze } from './puzzles.js?v=2';
 import { stock, hisWords } from './stock.js';
 import { edit, replay } from './hands.js';
 import { namesIn } from './sheets.js';

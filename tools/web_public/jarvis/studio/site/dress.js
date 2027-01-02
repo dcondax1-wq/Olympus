@@ -1,5 +1,5 @@
 // What a made website wears: for every trade its own letters, colours, first screen and the way its sections are laid out.
-import { elsewhere } from './food.js';
+import { elsewhere } from './food.js?v=2';
 //   DRESS[id] = { hero, say, f: [display, text], P: palette, h: heading style, cut: { svc, steps, why, gal, about, strip }, r: corner }      hero 'old:roofer' = one of the 22 drawn first screens of ../../site60/looks-*.js, the others are in parts.js
 //   WEAR[pack] = [own look, two others to offer]; PAL = other palettes for the looks that several trades share
 const P = (paper, ink, tint, deep, dink, ac, on = '#ffffff') => ({ paper, ink, tint, deep, dink, ac, on });
