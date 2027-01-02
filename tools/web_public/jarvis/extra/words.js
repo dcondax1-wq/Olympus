@@ -83,7 +83,7 @@ export function sideOf(q0, before) {
 /** his sentence as a message he can send: "the sink leaks again" to my landlord */
 export function letterOf(head, line) {
   const m = /\b(message|text|e-?mail|letter|note|reply) to (my \w+|[\w'-]+)$/i.exec(head) || [], role = /^my (.+)$/i.exec(m[2] || ''), fam = role && /^(?:mom|mum|dad|grandma|grandpa)$/i.test(role[1]), up = (x) => x.charAt(0).toUpperCase() + x.slice(1), name = role ? (fam ? ' ' + up(role[1].toLowerCase()) : '') : m[2] ? ' ' + up(m[2]) : '', long = /mail|letter/i.test(m[1] || '');
-  const s = up(String(line || '').trim().replace(/\bi\b/g, 'I').replace(/\bim\b/gi, (x, i) => (i ? 'I am' : 'I am')).replace(/\bive\b/gi, 'I have').replace(/\b(can|don|won|didn|doesn|isn|wasn)t\b/gi, "$1't").replace(/\bi'm\b/g, "I'm")), t = /[.!?]$/.test(s) ? s : s + '.'; return { text: long ? `Hi${name},\n\n${t}\n\nThank you` : `Hi${name}, ${s.startsWith('I ') || s.startsWith("I'") ? t : name || !role ? t.charAt(0).toLowerCase() + t.slice(1) : t.charAt(0).toLowerCase() + t.slice(1)}`, short: t };
+  const s = up(String(line || '').trim().replace(/\bi\b/g, 'I').replace(/\bim\b/gi, (x, i) => (i ? 'I am' : 'I am')).replace(/\bive\b/gi, 'I have').replace(/\b(can|don|won|didn|doesn|isn|wasn)t\b/gi, "$1't").replace(/\bi'm\b/g, "I'm")), t = /[.!?]$/.test(s) ? s : s + '.'; return { text: `Hi${name}, ${/^I(?: |')/.test(s) ? t : t.charAt(0).toLowerCase() + t.slice(1)}${long ? '\n\nThank you' : ''}`, short: t };
 }
 
 /* ---- "under 500 dollars": a limit for what was just asked, never money he spent */
