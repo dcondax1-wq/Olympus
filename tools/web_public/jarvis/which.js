@@ -68,7 +68,7 @@ export function createWhich(o) {
   const stands = (r) => !!(r && r.text && !/^(?:Nothing was taken back|I cannot find|Which one do you mean|There is nothing)/.test(r.text) && (r.did || r.pending || r.asks || /^(?:thread$|act_|call_|core_|refuse|which$|emergency)/.test(r.intent || '')));          // somebody had a real answer: "Dropped. Nothing was sent."
 
   async function begin(text) {
-    const danger = !!(o.danger && o.danger(text)), p = points(text); if ((p || danger) && open.length) await Promise.race([Promise.all(open.map((g) => g.over)), new Promise((ok) => setTimeout(ok, 4000))]);          // two quick sentences: "it" is known when the one before has its answer
+    const danger = !!(o.danger && o.danger(text)), p = points(text); if (p && !danger && open.length) await Promise.race([Promise.all(open.map((g) => g.over)), new Promise((ok) => setTimeout(ok, 4000))]);          // two quick sentences: "it" is known when the one before has its answer. Danger never waits: nothing is touched then anyway
     const g = { text, p: p || (danger ? { plain: '' } : null), danger, prev, hits: [] }; g.over = new Promise((ok) => { g.close = ok; }); open.push(g); return g;
   }
   async function end(g, r) {

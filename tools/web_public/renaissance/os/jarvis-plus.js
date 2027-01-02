@@ -206,7 +206,7 @@ export function mount(room, OS) {
   };
   { const ask0 = J.ask, clock = import('../../jarvis/later.js').catch(() => null); J.ask = async (t, op) => { const C = await clock; if (C) C.running(1); try { return await ask0(t, op); } finally { if (C) C.running(-1); } }; }          // what waits for a quiet page waits while he is answered
   { const ask0 = J.ask; J.ask = async (t, op) => {          // the outermost: his "yes" to "Do you mean ...?", and which answer stood right before this sentence
-    const X = op && op.images && op.images.length ? null : await which; if (!X) return ask0(t, op);
+    const X = op && op.images && op.images.length ? null : await Promise.race([which, new Promise((ok) => setTimeout(ok, 6000, null))]); if (!X) return ask0(t, op);          // a slow line never keeps him waiting for the gate
     const y = await X.yes(t); if (y && y.text) { if (y.did) lists(400); await heardMind(t, y); return y; }
     const q = y ? y.to : t, g = await X.begin(q); let r = null; try { r = await ask0(q, op); } finally { r = await X.end(g, r).catch(() => r); } if (r && r.intent === 'which') extra = null; return r; }; }
   const heardMind = async (t, r) => { const [T, E, F, K, S, P, M] = await Promise.all([thread, hearing, firstEar, work, reader, plainly, teams]); for (const X of [T, E, F, K, S, P, M]) try { if (X && X.note) X.note(t, r); } catch (e) { /* one ear's fault is its own */ } if (window.JWIT) window.JWIT.note(t, r); by = 'page'; lastR = r; };
