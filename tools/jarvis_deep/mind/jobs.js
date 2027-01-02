@@ -10,9 +10,10 @@ const strip = (q) => String(q || '').trim().replace(/^(?:(?:hey|ok|okay|so|and|a
 const LIST = '(?:(?:my|the|our) )?(?:to.?do(?:s| list)?|task list|tasks|list|check ?list)', THIS = '(?:it|that|this|these|those|them|all of (?:it|that|them)|(?:the|this|that|your|my) (?:last )?(?:answer|report|plan|week|text|list|research|summary|recipe|idea|ideas|email|mail|letter|table|notes?|page|whole thing))';
 
 export function list(q, now, tz) {
-  const s = strip(q); let m; const T = (x) => { const w = when(x, now, tz), t = w.rest.replace(/^(?:to |that i (?:need|have) to )/i, '').replace(/^["']|["']$/g, '').trim(); return { text: t ? t[0].toUpperCase() + t.slice(1) : '', date: w.date, time: w.time }; };
+  const s = strip(q); let m; const T = (x) => { const w = when(x, now, tz), t = w.rest.replace(/^(?:to |that i (?:need|have) to )/i, '').replace(/,? and remind me$/i, '').replace(/^["']|["']$/g, '').trim(); return { text: t ? t[0].toUpperCase() + t.slice(1) : '', date: w.date, time: w.time }; };
   if (new RegExp(`^(?:what(?:'s| is| are)? (?:still |left )?on|show(?: me)?|read(?: me)?|open|check) ${LIST}(?: again| for today| today)?$|^my (?:list|to.?dos?)$`, 'i').test(norm(s))) return { do: 'show' };
   if ((m = new RegExp(`^(?:add|put|write|note|stick|throw|get)\\s+(.{2,200}?)\\s+(?:to|on|onto|in|into|down on)\\s+${LIST}\\b(.*)$`, 'is').exec(s))) { if (/\b(?:reading|watch|guest|play|email|mailing|price|wish|contact)\s+list\b|\b(?:to.?do|list|tasks?)\s+(?:page|app|panel|screen|website|feature)\b/i.test(s)) return null; if (new RegExp(`^${THIS}$`, 'i').test(m[1].trim())) return { do: 'add', it: true, ...T(m[2] || ''), text: '' }; return { do: 'add', ...T(`${m[1]} ${m[2] || ''}`.trim()) }; }
+  if ((m = new RegExp(`^(?:add|create|make|new|put down)\\s+(?:me )?(?:a |an )?(?:new )?(?:task|to.?do|reminder)\\s*(?::|,|to|called|that says|about|for)?\\s+(.{2,200})$`, 'is').exec(s)) && !/^(?:list|app|page|tracker|website|dashboard|panel|widget|feature|template)\b/i.test(m[1])) { const x = T(m[1]); return x.text ? { do: 'add', ...x } : null; }
   if ((m = /^remind me (?:to|about|that)\s+(.{2,200})$/is.exec(s)) || (m = /^remind me\s+((?:today|tonight|tomorrow|on|at|next|in the)\b.{2,200})$/is.exec(s))) { const x = T(m[1]); return x.text && !/^(?:how|what|who|why|when|where)\b/i.test(x.text) ? { do: 'add', remind: true, ...x } : null; }
   if ((m = new RegExp(`^(?:tick|check|cross)(?: off)?\\s+(.{2,120}?)(?:\\s+off)?(?:\\s+(?:from|on|off)?\\s*${LIST})?$|^mark\\s+(.{2,120}?)\\s+(?:as )?(?:done|finished|complete)$`, 'i').exec(s)) && (m[2] || /\boff\b|\blist\b/i.test(s))) return { do: 'done', text: (m[1] || m[2]).replace(/^off\s+|\s+(?:off|from|on)$/gi, '') };
   if ((m = new RegExp(`^(?:take|remove|delete|drop|scratch)\\s+(.{2,120}?)\\s+(?:off|from)\\s+${LIST}$`, 'i').exec(s))) return { do: 'drop', text: m[1] };
@@ -39,8 +40,8 @@ export function week(q) {
   const t = norm(strip(q)); const W = '(?:week(?:end)?|days?|tomorrow|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday)';
   if (/^(?:show|open|read|what(?:'s| is| does)|how does)\b.*\b(?:my |the )(?:week plan|plan for (?:the |this |my )?week|week look\w*|week(?: again)?)$/.test(t) || /^(?:show me )?my week(?: plan)?$/.test(t)) return { do: 'show' };
   if (/\b(?:trip|vacation|travel|workout|gym|meals?|diet|study|training|content|marketing|wedding|party|lesson|program)\b.*\b(?:plan|schedule)\b|\b(?:plan|schedule)\b.{0,12}\b(?:trip|vacation|workouts?|meals?|lessons?|wedding|party|website|business)\b/.test(t) && !/\bmy (?:whole |entire )?(?:week|day)\b/.test(t)) return null;
-  const go = new RegExp(`\\b(?:plan|organi[sz]e|map out|sort out|structure|lay out|schedule|arrange)(?: me)?(?: out)? (?:my|the|this|next|our|for) (?:whole |entire |rest of (?:the|my|this) |next |coming |upcoming )*${W}\\b|^(?:plan|organi[sz]e) (?:tomorrow|today)\\b|^(?:make|give|build|write|create|draft)(?: me)? (?:a|an|my|the) (?:\\w+ ){0,2}(?:plan|schedule) for (?:my |the |this |next )?(?:whole |entire |coming )?${W}\\b|^(?:make|give|build|write|create)(?: me)? (?:a|my) (?:week(?:ly)?|daily|day) (?:plan|schedule)\\b`).test(t);
-  if (!go || /^(?:how|what|why|when|where|should|is|are|tips)\b/.test(t)) return null; const one = /\b(?:day|today|tomorrow)\b/.test(t) && !/\bweek/.test(t), end = /\bweekend\b/.test(t); return { do: 'plan', days: one ? 1 : end ? 2 : 7, next: /\bnext week\b/.test(t), tomorrow: one && /\btomorrow\b/.test(t), weekend: end };
+  const go = new RegExp(`\\b(?:plan|organi[sz]e|map out|sort out|structure|lay out|arrange|(?:^|and |to |, )schedule)(?: me)?(?: out)? (?:my|the|this|next|our|for) (?:whole |entire |rest of (?:the|my|this) |next |coming |upcoming )*${W}\\b|^(?:plan|organi[sz]e) (?:tomorrow|today)\\b|^(?:make|give|build|write|create|draft)(?: me)? (?:a|an|my|the) (?:\\w+ ){0,2}(?:plan|schedule) for (?:my |the |this |next )?(?:whole |entire |coming )?${W}\\b|^(?:make|give|build|write|create)(?: me)? (?:a|my) (?:week(?:ly)?|daily|day) (?:plan|schedule)\\b`).test(t);
+  if (!go || /^(?:how|what|why|when|where|who)'?s?\b|^(?:should|is|are|tips)\b/.test(t)) return null; const one = /\b(?:day|today|tomorrow)\b/.test(t) && !/\bweek/.test(t), end = /\bweekend\b/.test(t); return { do: 'plan', days: one ? 1 : end ? 2 : 7, next: /\bnext week\b/.test(t), tomorrow: one && /\btomorrow\b/.test(t), weekend: end };
 }
 
 /* ------------------------------------------------------------------ several jobs */
@@ -52,13 +53,17 @@ export const kindOf = (p, now, tz) => (list(p, now, tz) ? 'list' : MEM.test(stri
 export function split(q, now, tz) {
   let s = String(q || '').trim(); if (s.length > 900 || s.length < 16 || /```|\n.*\n/.test(s) || /:\s*["“]/.test(s)) return null; const P = []; for (let g = 0; g < 14; g++) { const m = CUT.exec(s); if (!m) break; if (m.index < 3) { P.push(s.slice(0, m.index + m[0].length)); s = s.slice(m.index + m[0].length); continue; } P.push(s.slice(0, m.index)); s = s.slice(m.index + m[0].length); } P.push(s);
   if (P.length < 2) return null; const out = []; const LONG = /^(?:write|tell|make up|draft)\b.*\b(?:stor(?:y|ies)|poem|song|e-?mail|letter|message|text|script|speech|joke|essay)\b/i;
-  for (const p0 of P.map((x) => x.trim()).filter(Boolean)) {
-    const p = strip(p0), k = kindOf(p, now, tz), L = out[out.length - 1]; if (!L) { out.push({ kind: k, q: p }); continue; }
+  for (const p0 of P.map((x) => x.trim()).filter((x) => x && !/^(?:(?:ok(?:ay)?|so|then|and|also|well|now|hey|jarvis|please|yes|yeah|no|alright|cool)[,.! ]*)+$/i.test(x))) {
+    const p = strip(p0), RM = /^remind me (?:at|on|by|in|tomorrow|tonight|today)\b/i.test(p) && !list(p, now, tz) ? p.replace(/^remind me /i, '') : '', L0 = out[out.length - 1];
+    /* "add a task water the plants and remind me at 7", "i need to hit the bank, remind me at 5": the hour belongs to the thing before */
+    if (RM && L0) { const nd = /^i (?:(?:have|need|got) to|gotta|must|should) (.{3,})$/i.exec(L0.q); if (L0.kind === 'list') { L0.q += ' ' + RM; continue; } if (nd) { L0.kind = 'list'; L0.q = `remind me ${RM} to ${nd[1]}`; continue; } }
+    const k = kindOf(p, now, tz), L = out[out.length - 1]; if (!L) { out.push({ kind: k, q: p }); continue; }
     /* what belongs to the thing before: "a website ... and add a gallery", "remember that he likes tea and plays chess" */
     const glue = (k === 'ask' && (L.kind === 'ask' || !OWNWORDS.test(p) || L.kind === 'memory' || L.kind === 'mail')) || (LONG.test(strip(L.q)) && k === 'make') || (k === 'make' && L.kind === 'make' && !/\b(?:me )?(?:a|an)\b/i.test(p)) || (k === 'week' && L.kind === 'week');
     /* "my sister comes on friday, plan my week around it": what he tells first belongs to the job that follows */
     if (L.kind === 'ask' && ['week', 'write', 'make'].includes(k) && !OWNWORDS.test(L.q) && !ACTS.test(L.q)) { L.kind = k; L.q += ', ' + p; continue; }
     if (glue) L.q += (L.kind === 'ask' && OWNWORDS.test(p) ? ', and ' : ' and ') + p; else out.push({ kind: k, q: p });
   }
+  if (out.length === 1 && out[0].kind === 'list' && /^remind me|\b(?:at|by) \d/.test(out[0].q)) return out;
   return out.length > 1 && out.length < 7 && out.some((x) => x.kind !== 'ask') ? out : null;
 }

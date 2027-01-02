@@ -35,7 +35,8 @@ export function check(j, x) {
 }
 export function draw(P) {
   const day = (d) => { const L = [...d.blocks.map((b) => [b.from, `- ${span(b.from, b.to)}: ${b.what}${b.why ? ` (${b.why})` : ''}`]), ...d.fixed.map((e) => [e.time || '00:00', `- ${e.time ? (e.end ? span(e.time, e.end) : h12(e.time)) : 'All day'}: ${e.title} (fixed)`])].sort((a, b) => (a[0] < b[0] ? -1 : 1)); return `### ${nice(d.date)}${d.focus ? `: ${d.focus}` : ''}\n${L.length ? L.map((x) => x[1]).join('\n') : 'Free.'}`; };
-  return [P.line, ...P.days.map(day), P.first ? `**Start here:** ${P.first}` : '', P.left ? `Left out on purpose: ${P.left}` : ''].filter(Boolean).join('\n\n');
+  let k = 0; while (k < P.days.length - 1 && !P.days[k].focus && !P.days[k].blocks.length && !P.days[k].fixed.length) k++;      // an empty rest of today is no news
+  return [P.line, ...P.days.slice(k).map(day), P.first ? `**Start here:** ${P.first}` : '', P.left ? `Left out on purpose: ${P.left}` : ''].filter(Boolean).join('\n\n');
 }
 export const say = (P) => [P.line, P.first ? `Start with this: ${P.first}` : '', 'The days are on the screen.'].filter(Boolean).join(' ').replace(/([^.!?]) (?=The days)/, '$1. ');
 /** a small change of the plan that stands: "make tuesday lighter", "move the gym to friday", "no work on sunday" */

@@ -64,7 +64,7 @@ export function sayable(t) {
 }
 /** short answers whole; a long one by its heart: the first sentences up to about 320 letters, and where the rest is */
 export function spoken(text, REST) {
-  const s = sayable(text); if (s.length < 460) return s; const L = s.match(/[^.!?]+(?:[.!?](?!\s|$)[^.!?]*)*[.!?]+["')]*\s*/g) || [s]; let t = '';
+  text = String(text || '').replace(/ ?\[\d{1,2}\](?=[\s.,;:)]|$)/gm, ''); const s = sayable(text); if (s.length < 460) return s; const L = s.match(/[^.!?]+(?:[.!?](?!\s|$)[^.!?]*)*[.!?]+["')]*\s*/g) || [s]; let t = '';
   for (const x of L) { if (t && t.length + x.length > 340) break; t += x; } t = t.trim() || cut(s, 320); return /```|^\s*\|/m.test(String(text)) || s.length > t.length + 200 ? `${t} ${REST || 'The rest is on your screen.'}` : t;
 }
 /** the first sentence, for "do not open like this again" */
