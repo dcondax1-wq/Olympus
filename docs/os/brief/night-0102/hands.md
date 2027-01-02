@@ -1,5 +1,4 @@
 # HANDS, night of 2027-01-02 (branch night-0102-hands)
-
 ## What he can do now, and the exact sentence
 | Say | iPhone page | Computer page | JARVIS Desk (app) |
 |---|---|---|---|
@@ -11,29 +10,30 @@
 | "close Spotify", "open my latest download", "open the budget file", "open bluetooth settings", "dark mode" | honest line and the nearest way | honest line; settings open | yes |
 | "look at my screen" | asks for a screenshot with the plus | he picks a window | yes |
 | "text mom I am late and remind me tomorrow at 9 to buy milk" | both | both | both |
+| "start a 25 minute focus block", "gym time for 45 minutes" | timer, music button | same | music, sound, timer |
+| "open everything I need for the website job" | asks once what belongs to it, then always opens it; "forget the website job" | same | same |
+| "try again", "no, the other one" | the last door, the next one | same | only what failed; the next file or app |
+| "find the file about the roof quote", "what did I download today", "open 2" | Files app | Google Drive button; browser keys | yes, also what is written in files |
+| "what's playing", "next song", "turn it down a bit", "that's too loud" | nearest way | keyboard keys, JARVIS Desk named | yes |
 | "what can you do here" | list for this device | list | list |
-
 Install page: `docs/JARVIS_DESK_INSTALL.md` (6 steps).
-
 ## Wire (lead)
 1. `renaissance/os/jarvis-plus.js`, in `ears`: after `(window.JMAKE && window.JMAKE.sure && window.JMAKE.sure(t))` add ` || (window.JPHONE && window.JPHONE.many && window.JPHONE.many.takes(t))`. Without it "movie night" opens Netflix but the text on screen is a film joke. Tried here: works with it, not committed.
-2. Publish JARVIS Desk again (`tools/jarvis_deep.py OUT --computer`): the app column is only live after that, and Claude asks him for the permissions once more.
-3. `docs/INDEX.md`, under JARVIS_DEEP: `| [JARVIS_DESK_INSTALL](JARVIS_DESK_INSTALL.md) | **live** | Put JARVIS on the MacBook, six steps |`
-4. Rebuild the pocket if you usually do; I changed no core file.
+2. `renaissance/jarvis-voice.js`, in `around(t)`, a new line before `const b = DO.bare(t), w = wants; wants = null;` (fixes a routine said in the first second on a computer, tried: 4 of 4):
+   `if (!window.JPHONE && /^(?:(?:ok(?:ay)?|hey|jarvis|start|run|begin|its|it is)[ ,]+)*(?:my )?[a-z]+ (?:mode|night|time|routine)[.!]?$/i.test(t.trim())) return false;`
+3. Publish JARVIS Desk again (`tools/jarvis_deep.py OUT --computer`): the app column is only live after that, and Claude asks him for the permissions once more.
+4. `docs/INDEX.md`, under JARVIS_DEEP: `| [JARVIS_DESK_INSTALL](JARVIS_DESK_INSTALL.md) | **live** | Put JARVIS on the MacBook, six steps |`
 
-## Changed
-`tools/jarvis_deep/hands/` {more.js new, index, jobs, mac, win, README}; `jarvis/apps60/` {routine, sites, many new, phone}; `jarvis/extra/phone.js`; `docs/JARVIS_DESK_INSTALL.md`; tests `test_n0102_hands_{app,site}.mjs` new, `test_p0101_apphands_kit.mjs` (pretend windows).
-
+Changed: `tools/jarvis_deep/hands/` {more new, index, jobs, mac, win, README}; `jarvis/apps60/` {many, routine, sites new, phone}; `jarvis/extra/phone.js`; install page; `tests/test_n0102_hands_{app,site,proof}.mjs`, `_page.cjs` new, `test_p0101_apphands_kit.mjs`. No core file.
 ## Tests
-New: app 98/98, site 79/79. Old: apphands mac 109, win 28, guard 153, page 22; phone after 21, danger 18, links 47, read 460 sentences 100%, siri 54, page and open parts all green one by one (run all at once they ran past my time limit); calls 36; no gold, no Greek. Seen in pictures at 402x874 and 1440x900.
-
-## Not proven here
-- No Mac and no PC: every window, close, settings and dark mode script ran only against a pretend computer. The PowerShell texts were not even parsed (none here). Try first on the Mac: "put Notes and Safari side by side", then "put the windows back".
-- Under which name macOS lists the app in Privacy & Security: not on the official page, so step 5 names both.
-- Offline after a reload was not tried (by its code `sw.js:175` keeps the files after their first use). On a computer, a routine said in the first second after the page opens can go to the old Home scene instead and shows nothing. Say it again.
-
+New: app 137, site 122, proof 96, page offline 4 and early 4 (early "movie night" on a computer fails until Wire 2 is in). Old, all green: apphands mac 109, win 30, guard 153, page 22; phone after 21, danger 18, links 47, read 100%, siri 54, open 48, page 31; calls 36; no gold, no Greek. Pictures looked at, 402x874 and 1440x900.
+## Proof, and what it is not
+- PowerShell 7.7.1 from Microsoft's own package source: every text parses with 0 errors and nothing newer than 5.1, the C# in them compiles, window, close, hide and dark texts ran against pretend windows. Every JXA text parses; its Apple names and the volume words were looked up on Apple's own pages tonight. Not found there: two names of the older Discord call script. `launchApplication` in it is marked outdated since macOS 11. The words of System Events and Notes are only in the Mac itself.
+- Still no real Mac or PC: whether a window really moves, and Windows Search itself. First try: "put Notes and Safari side by side", "put the windows back".
+- Offline after a reload works on phone and computer (real browser, server off).
+- "Read me my next event": the site answers from his planner. In JARVIS Desk the connected calendar answers; I did not read the Mac's Calendar app, because its script shows a weekly event only at its first date and would name a wrong one.
 ## Decided myself
-- An iPhone page opens one app per tap. With a timer in the sentence nothing opens by itself: an app in front would stop the timer.
-- A routine holds only openings, music, sound, windows and timers. Nothing that sends, buys, deletes or changes a task. A trade word in any piece stops the whole sentence.
-- "Close everything" is refused (unsaved work); "hide everything" is offered. NinjaTrader, terminals and Claude are never moved or closed. A switch like Wi-Fi he presses himself: I open the page.
-- Volume in a routine on the web is left to him and said.
+- An iPhone page opens one app per tap; a timer in the sentence runs first, then all are buttons.
+- A routine holds only openings, music, sound, windows, timers. A trade word in any piece stops the whole sentence.
+- "Close everything" refused, "hide everything" offered. NinjaTrader, terminals, Claude never moved or closed. Wi-Fi and the like: I open the page, he presses.
+- "Try again" never repeats what worked and should not happen twice (note, reminder, timer). "Too low", "make it softer" are not the sound: they can be a price or a text.
