@@ -16,6 +16,7 @@ for (const id of ids) {
   is(!/\b(?:licen[sc]ed (?:and|&) insured|fully insured|family[- ]owned since|since (?:19|20)\d\d|award[- ]winning|\d+\+? years of experience|five[- ]star|5[- ]star|certified by|encrypted)\b/i.test(T), `${id}: claims nobody checked: ${(/.{20}(?:insured|since (?:19|20)\d\d|award|years of experience|star|certified|encrypted).{20}/i.exec(T) || [])[0]}`); is(!/\(?\d{3}\)?[ -.]\d{3}[ -.]\d{4}|[\w.]+@[\w.]+\.\w/.test(T), `${id}: no made-up phone or mail`);
   const to = [...t.sections.map((x) => x.html).join('').matchAll(/data-to="([^"]+)"/g)].map((m) => m[1].replace('#', '')); is(to.every((x) => x === 'top' || t.sections.some((y) => y.id === x)), `${id}: every button goes somewhere: ${to.filter((x) => x !== 'top' && !t.sections.some((y) => y.id === x))}`);
   for (const x of real) { const h = (/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(x.html) || [])[1] || '', m = /^(Two|Three|Four|Five|Six|Seven) (?:signs|things|questions|ways to (?:tell|know)|reasons|steps)/i.exec(h); if (m) { const k = (x.html.match(/<li|<details/g) || []).length; is(k === WORD[m[1].toLowerCase()], `${id}/${x.id}: "${h}" shows ${k}`); } }
+  is(![...t.js.matchAll(/\$\('#(\w+)'\)\.innerHTML/g)].some((m) => real.some((x) => x.id === m[1])), `${id}: no old script writes over a part`);
   is(JSON.stringify(s).length < 6000, `${id}: the recipe is small, ${JSON.stringify(s).length}`);
 }
 /* 2. words are readable in every look, dark and painted */
