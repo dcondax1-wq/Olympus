@@ -81,7 +81,7 @@ const clean = (raw) => str(raw, 600).replace(/[’‘]/g, "'").replace(PREFIX, '
 const NOT_FACT_SUBJECT = /^(day|week|weekend|night|morning|life|mood|head|brain|back|stomach|phone battery|balance|p&l|pnl|room|account|accounts|eval|evals|bot|bots|target|stop|plan|schedule|tasks?|to ?do( list)?|list|reminders?|notes?|calendar|question|point|bad|fault|turn|pleasure|guess|answer|name for you)$/i;
 export function parseFact(raw) {
   const t = clean(raw);
-  if (!t || /\?$/.test(str(raw)) || t.split(' ').length > 30) return null;
+  if (!t || /\?$/.test(str(raw)) || t.split(' ').length > 30 || /\b(?:what (?:do|should|can|would) i|how (?:do|should|can) i|should i|is (?:he|she|that) right)\b/i.test(t) && !/^(?:remember|don't forget|dont forget)\b/i.test(t)) return null;
   let m = /^(?:remember|don't forget|dont forget|keep in mind|note to self)(?: that)?[:,]?\s+(.{3,300})$/i.exec(t);
   if (m) return { kind: 'remember', text: cap(m[1]), subject: '' };
   m = /^(?:call me|my name is|my name's|i'm called|people call me) ([a-z][a-z .'-]{0,30})$/i.exec(t);
