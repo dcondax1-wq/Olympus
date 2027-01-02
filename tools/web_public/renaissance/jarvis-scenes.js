@@ -13,7 +13,7 @@ const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)'
 
 /* ------------------------------------------------------------------ his sounds */
 let phase = 'off', live = false; const S = createSounds(), open = () => (live && (!W.JLIVE_TALK || W.JLIVE_TALK.state !== 'opening')) || phase === 'listening' || phase === 'hearing' || (W.__jhud && W.__jhud.state === 'listening');
-const sound = (n) => !open() && S.play(n); let lockAt = 0, upN = 0;
+const sound = (n, pan) => !open() && S.play(n, false, pan); let lockAt = 0, upN = 0;
 addEventListener('rx:pull', (e) => sound(e.detail === 'in' ? 'apart' : 'back')); addEventListener('jarvis:notice', () => { if (home() && !R.dataset.calm) sound('notice'); });
 addEventListener('rx:holo', () => { const h = room() && room().holo, n = h ? h.cards.length : 0; if (n > upN) sound('show'); else if (n < upN && h.shelf.length) sound('aside'); upN = n; });
 
@@ -84,6 +84,40 @@ function mood() { const r = room(); if (!r || !r.mood) return null; const t = da
 addEventListener('jarvis:money', (e) => { const v = e.detail && e.detail.usd; usd = Number.isFinite(v) ? v : null; mood(); });
 addEventListener('jarvis:notice', (e) => { const d = e.detail || {}, id = String(d.key || d.id || d.text || ''); if (!/^(bad|alert|high|urgent|must)$/i.test(d.level) || !d.text) return; W1.set(id, String(d.text).slice(0, 160)); warn = W1.get(id); mood(); if (R.dataset.calm) minute(); });
 for (const k of ['jarvis:notice:gone', 'jarvis:notice:heard']) addEventListener(k, (e) => { W1.delete(String((e.detail || {}).id)); warn = [...W1.values()].pop() || ''; mood(); if (R.dataset.calm) minute(); }); setInterval(mood, 6e5); { let n = 0; const w = setInterval(() => { n += 1; if (room()) mood(); if (n > 5) clearInterval(w); }, 2500); }
+
+/* ------------------------------------------------------------------ something is being built: the takeover (jarvis-build.js + .css, loaded the first time) */
+/* window.JBUILD = { start({ title, kind, parts, page }), part(id, { label, box }), step(text), done(rect | el, { on }) -> Promise, stop() -> Promise, hide(), on, state }. Called only with real progress; before the file is in, the calls wait in their order.
+ * The panels slide out, the core stands aside, the model grows in the free place; the bar stays his. Hide, Escape or a new question brings the room back and the work goes on by itself; a tap on the model hurries it */
+const jbw = { B: null, load: null, box: null, x: null, up: false, mine: 0 };
+const jbTop = () => { const e = D.querySelector('#jh, .rm-top'); return e ? Math.max(8, Math.min(70, e.getBoundingClientRect().top)) : 16; };
+/** where the model stands: on a computer right of the core, on a phone between the core and the bar */
+function jbStage() {
+  const w = innerWidth, h = innerHeight, wd = w > h, bar = (D.querySelector('#oct .cm') || $('dock')), b = bar && bar.getBoundingClientRect(), low = b && b.height && b.top > h * .5 && b.top < h ? b.top : h - 70, low2 = W.visualViewport ? Math.min(low, W.visualViewport.height - 8) : low;
+  if (wd) { const top = Math.max(28, h * .09), H = Math.max(160, low2 - top - 176), W1 = Math.min(w * .40, 560); return { x: w * .505 + (w * .47 - W1) / 2, y: top, w: W1, h: H }; }
+  const cd = Math.max(104, Math.min(210, h * .205)), top = jbTop() + cd * 1.12 + 34, W1 = Math.min(w * .78, 420); return { x: (w - W1) / 2, y: top, w: W1, h: Math.max(150, low2 - top - 128) };
+}
+function jbOpen(on) {
+  if (jbw.up === on) return; jbw.up = on; const r = room(); if (on) { if (R.dataset.calm) calm(false); if (R.dataset.war) war(false); if (r && r.dark) r.dark(); R.dataset.jb = '1'; } else delete R.dataset.jb; if (r && r.build) r.build(on ? { top: jbTop() } : null); if (jbw.x) jbw.x.hidden = !on; dispatchEvent(new CustomEvent('jarvis:build', { detail: { on } }));
+}
+function jbMount() {
+  return jbw.load || (jbw.load = Promise.all([import('./jarvis-build.js?v=1'), new Promise((ok) => { const l = el('link'); l.rel = 'stylesheet'; l.href = new URL('./jarvis-build.css?v=1', import.meta.url).href; l.onload = l.onerror = ok; D.head.append(l); setTimeout(ok, 1500); })]).then(([m]) => {
+    jbw.box = el('div'); jbw.box.id = 'jbuild'; D.body.append(jbw.box); jbw.x = el('button', 'jb-x', 'Hide'); jbw.x.type = 'button'; jbw.x.hidden = true; jbw.x.setAttribute('aria-label', 'Hide the building scene. The work goes on'); jbw.x.addEventListener('click', jbHide); D.body.append(jbw.x);
+    jbw.B = m.mountBuild(jbw.box, { still: still(), gl: R.hasAttribute('data-ol') ? false : undefined, sound: (n, p) => sound(n, p), stage: jbStage, from: () => { const r = room(); return r && r.at ? r.at() : null; }, onEnd: () => jbOpen(false) }); return jbw.B;
+  }).catch(() => { jbw.load = null; return null; }));
+}
+function jbHide() { jbw.mine = -1; if (jbw.B && jbw.B.on) jbw.B.stop(); jbOpen(false); return true; }
+const jbDo = (k) => (...a) => { const n = jbw.mine; if (jbw.B) return jbw.B[k](...a); return jbMount().then((b) => (b && n === jbw.mine ? b[k](...a) : false)); };
+W.JBUILD = {
+  start(d) { const n = ++jbw.mine <= 0 ? (jbw.mine = 1) : jbw.mine, go = (b) => { if (!b || n !== jbw.mine || D.hidden) return false; jbOpen(true); const ok = b.start(d); if (!ok) jbOpen(false); return ok; }; return jbw.B ? go(jbw.B) : jbMount().then(go); },
+  part: jbDo('part'), step: jbDo('step'), done: jbDo('done'), stop: jbDo('stop'), hide: jbHide, get on() { return !!(jbw.B && jbw.B.on); }, get state() { return jbw.B ? jbw.B.state : null; }, get stats() { return jbw.B ? jbw.B.stats : null; },
+};
+addEventListener('jarvis:step', (e) => { const t = (e.detail || {}).text; if (t && jbw.B && jbw.B.on) jbw.B.step(t); });
+/* THE STEPS UNDER THE RING (a computer; a phone has its own list, jarvis-edge.js): only what was really said with jarvis:step, the newest three */
+const joL = D.createElement('ol'); joL.className = 'jo-steps'; joL.setAttribute('aria-hidden', 'true'); (D.body || R).append(joL); let joT = ''; const joClear = () => { joT = ''; joL.textContent = ''; };
+addEventListener('jarvis:step', (e) => { const t = String((e.detail || {}).text || '').replace(/\s+/g, ' ').trim().slice(0, 90), a = $('ans'); if (!t || t === joT || !a || a.dataset.busy !== '1') return; joT = t; const li = D.createElement('li'); li.textContent = t; joL.prepend(li); while (joL.children.length > 3) joL.lastChild.remove(); });
+for (const k of ['jarvis:ask', 'jarvis:reply']) addEventListener(k, joClear);
+addEventListener('pointerdown', (e) => { if (!jbw.up || !jbw.B || !jbw.B.on || (e.target.closest && e.target.closest('button, a, input, textarea, form, [role="dialog"]'))) return; const s = jbw.B.rect(); if (e.clientX > s.x && e.clientX < s.x + s.w && e.clientY > s.y && e.clientY < s.y + s.h) jbw.B.hurry(); }, { passive: true });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && jbw.up && !e.defaultPrevented) jbHide(); }); addEventListener('jarvis:ask', () => { if (jbw.up) jbHide(); });
 
 /* ------------------------------------------------------------------ his words */
 const HE = String.raw`^(?:hey |ok |okay )?(?:jarvis[, ]+)?(?:please |can you |could you |now )?`, END = String.raw`(?:[, ]+(?:please|jarvis|sir|now))?[.!?]?$`, rx = (s) => new RegExp(HE + '(?:' + s + ')' + END, 'i');

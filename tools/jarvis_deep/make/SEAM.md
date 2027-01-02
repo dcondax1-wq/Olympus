@@ -1,63 +1,34 @@
-# The maker in the Claude app: who calls what (APPMAKE, 2027-01-02)
+# The maker in the Claude app (APPMAKE, 2027-01-02)
 
-One sentence starts a small team of Claudes that makes a finished thing. `make/index.js` has no DOM and draws nothing; `make/frame.js` is the closed
-frame a made thing runs in; `make/view.js` (APPFACE) is the workshop on the screen; the mind (APPMIND) creates the maker and hears with it.
+**The law is `../SEAM.md`, "The maker and the workshop" (APPFACE).** `index.js` keeps to it word for word. This file only says what is more, for whoever draws it or calls it.
 
-## The mind: create it, hear first
+## For the workshop (APPFACE)
 ```js
-import { createMaker } from '../make/index.js';
-const maker = createMaker({ get sample() {}, get db() {}, get uid() {}, get downloads() {}, order: orders, now, web: !cfg.computer });   // getters: each may be null until it is there
-mind.maker = maker                                   // the face finds it here
-const job = maker.hear(text, { open, about });       // BEFORE the order rule. open = id of the thing on the screen or ''. about = lines he told you about himself (never sent to the web)
-if (job) { reply with job.said at once; the making goes on beside the talk; ui.say((await job.done).say) when it ends }
+import { KIT } from './page.js';
 ```
-`hear` is synchronous and free: `null` = not for the maker. It never hears "plan my week / my day", "what is a website", "make a call", jokes, poems and mails.
-Never pass the signal of a question into a job and never stop a job because a new question came: only `job.stop()`, a tap on Stop or the words "stop making it" end it.
-`maker.talking(true / false)`: while he asks something else the maker keeps one of the two lines to Claude free for it.
+- `thing.css` is all the style a page needs (the ground of every page is already in it). **`KIT` is one script, as text: put it in the closed frame once** (before the sections is fine, it notices
+  new ones). It does the phone menu, the jump links, the sums (`data-out`), before / after, tabs, quizzes, slides, soft appearing. Without it the page reads, but nothing counts or swipes.
+- It talks to its `parent` with `{ k: 'inputs', v: { name: number } }` (he changed a number of a plan or a sheet: please call `maker.tune(id, v)`, no call to Claude, no new version) and
+  `{ k: 'slide', n, of, notes }` (the slide on show: a place for the notes, `tts` may read them). It listens to `{ k: 'go', n }`, `{ k: 'next' }`, `{ k: 'back' }`.
+- kind `deck` and `game`: the frame must be as high as the place it has (slides and games fill `100dvh`), never as high as its content. Slides swipe by themselves, arrow keys work.
+- `thing.sections[i].html` is clean: no outside address, no `<link>`, no `<iframe>`. A `<script>` stands only in kind `game` and `tool`.
+- Every event also has `calls` and `max`: how many calls of his plan are spent of how many planned. Please show it small ("4 of 8").
+- More event types, safe to ignore: `show { thing }` (he asked for it: open it), `shelf {}` (he asked for the shelf, or the list changed: `{ quiet: true }`), `save { formats: [{ id, label, ext }] }` (he said "save
+  it": show the buttons; the file itself needs HIS tap), `wait { text }` (a second order stands in the line).
+- `thing.plan.ask = { q, pick, options: [..] }`: the one open question; a tap on an option = `maker.change(id, option)`. `thing.plan.extras = [{ what, why }]`: what he did not ask for. `thing.plan.blanks = [{ id, label }]`:
+  `maker.set(id, { blank, value })` fills it everywhere, free. `thing.found` = what the last check still sees. `thing.state === 'part'` = not finished: `maker.resume(id)`.
+- `maker.formats(thing)` -> `[{ id, label, ext }]`; `maker.save(id, formatId)` straight from his tap -> `true | { copy: text } | false`.
+- `maker.looks(id)` -> two other looks `[{ name, css }]`, free; `maker.wear(id, n)` takes one.
 
-## A job
+## For the mind (APPMIND)
 ```js
-job = { id, do: 'make' | 'change' | 'undo' | 'redo' | 'open' | 'shelf' | 'save' | 'online' | 'stop' | 'ask', kind, title, said, state: 'wait' | 'run' | 'done' | 'fail' | 'stopped', calls, max, thing, stop(), done }
-await job.done = { text, say, thing, ask: { q, pick, options } | null, follow: ['a sentence he can say', ...], error?: code }      // never rejects
+const job = maker.hear(text, { open, about, last });     // synchronous and free. null = not for the maker. open = id on the screen or null. about = lines he told you of himself (they never go to the web). last = the turn before
 ```
-`calls` of `max`: how many calls of his plan are spent, for the visible count. `do: 'shelf'` = show the shelf; `'save'` = show the save buttons (a file needs HIS tap); `'open'` = `thing` is the one he asked for.
+- Ask it BEFORE the order rule. It never takes "plan my week / day", "research x", "what is a website", "how do I ...", "make a call", jokes, poems, mails, trading.
+- `job.text` = the line to answer with at once. `job.done` -> `thing | null`, never rejects. `job.reply` -> `{ text, say, follow: ['...', '...'] }` when it is over: say it. `job.do` = make, change, undo, redo, show, shelf, save, online, stop, ask.
+- A question that runs beside it: `maker.talking(true)` ... `maker.talking(false)` keeps one line to Claude free for it. Only `job.stop()` or `maker.stop()` ends a making.
+- A finished long text (deep research) goes on the shelf without a call: `await maker.keep({ title, text, sources })` -> thing (kind doc: Word, PDF, web page).
+- `order`: give `{ page(x) }` of `mind/order.js` (`createOrders(...)`), it shows him everything before anything leaves.
 
-## A made thing
-```js
-{ id, kind, title, v, at, spec, css, credits: [],
-  plan: { look: { name, why, tokens }, parts: [{ id, label, why }], extras: [{ what, why }], blanks: [{ id, label }], assumed: '', ask: { q, pick, options } },
-  sections: [{ id, label, html, notes? }], model?: numbers of a plan (the tables count by themselves), state: 'whole' | 'part', found: [what the check still sees] }
-```
-kind: site | deck | plan | doc | trip | game | tool | logo | flyer | sheet. Sections come in the order of the page; a section without `html` is still being made.
-
-## Events: `const off = maker.on((e) => ...)`; every one is something that really happened
-| e.type | with | when |
-|---|---|---|
-| start | job | the work begins (a waiting one starts later) |
-| step | job, text, kind (read, web, think, do, check, miss) | one line of what is being done right now |
-| plan | job, thing | look, parts, extras are decided; `thing.css` stands; sections are empty |
-| part | job, thing, id, label, html, css, n, of | one section is finished or was made better (same id again = replace it) |
-| grow | job, id, label, text | the letters of the section being written, at most 5 times a second (raw text: only `textContent`) |
-| check | job, thing, found: [text], fixed: [text] | it was measured and read by the critic |
-| done | job, thing, result | finished and on the shelf |
-| fail | job, code, text, thing | ended early; what exists is kept (`state: 'part'`), "go on" finishes it |
-| shelf | | the list changed |
-
-## The view: the closed frame
-```js
-import { mountThing } from './frame.js';
-const f = mountThing(host, thing, { W: window, onEvent });     // fills its host; the host decides the size (phone 390 wide, computer 1280 and scaled down)
-f.set(thing)  f.css(css)  f.part(id, html)                     // live: the frame never goes white between two versions
-await f.measure() -> { over, small, empty, dead, faint, errors, ... }      f.go(n), f.slide (decks)      f.kill()
-onEvent: { k: 'inputs', v } he changed a number in a plan -> maker.tune(id, v)      { k: 'slide', n, of, notes }      { k: 'gone', why }
-```
-The maker measures by itself in a frame off the screen; the view need not.
-
-## Shelf, versions, files
-```js
-maker.list() -> [{ id, kind, title, v, vs: [{ v, what, at }], at, state }]   newest first, from memory; await maker.ready once
-await maker.open(id, v?) -> thing      maker.change(id, 'make the headline bigger') -> job      await maker.undo(id) / redo(id) -> thing
-maker.files(thing) -> [{ id: 'html', label: 'Web page', ext }]       maker.save(id, fileId) -> Promise<{ ok, text }>     ONLY straight from his tap
-maker.online(id) -> Promise<{ sent, text }>    asks him first, then hands the whole page to his builder      await maker.remove(id) / restore(id)      await maker.resume(id) -> job
-maker.keep({ kind: 'doc', title, text, sources }) -> thing           a finished text of the mind (deep research) goes on the shelf without a call
-```
+## Kinds
+site, deck, plan (business plan that counts), doc (letter, resume, report, guide, proposal ...), trip, game, tool, logo, flyer (also menu, card, invitation), sheet (invoice, budget, price list), days (workout, meals, study), quiz.
