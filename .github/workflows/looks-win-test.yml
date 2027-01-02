@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [first]
+        part: [main, undo, ways]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 1 }

@@ -12,7 +12,7 @@ using System.Windows.Media.Imaging;
 
 class Scene {
     const string C = "OlympusLooksDesk"; readonly Action<string> log; static N.WndProc keep; static bool reg;
-    public IntPtr FilmWin, LayerWin; IntPtr host, icons; public bool Raised; public int W, H, X, Y; Thread th; uint tid;
+    public IntPtr FilmWin, LayerWin; IntPtr host, icons; public bool Raised; static readonly string How = Environment.GetEnvironmentVariable("LOOKS_LAYER") ?? "comp"; public int W, H, X, Y; Thread th; uint tid;
     [DllImport("user32.dll")] static extern bool PostThreadMessage(uint t, uint m, IntPtr w, IntPtr l);
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
     public Scene(Action<string> log) { this.log = log; }
@@ -41,18 +41,19 @@ class Scene {
         N.RECT s = N.Screen(); W = s.W; H = s.H; N.POINT o = new N.POINT(); N.MapWindowPoints(IntPtr.Zero, host, ref o, 1); X = o.X; Y = o.Y;
         const uint style = 0x40000000 | 0x08000000 | 0x04000000;                                                    // child, off for the mouse
         FilmWin = N.CreateWindowEx(Raised ? 0x08080000u : 0x08000000u, C, "Olympus Looks film", style, X, Y, W, H, host, IntPtr.Zero, me, IntPtr.Zero); int e1 = Marshal.GetLastWin32Error();
-        LayerWin = N.CreateWindowEx(0x08080000, C, "Olympus Looks layer", style, X, Y, W, H, host, IntPtr.Zero, me, IntPtr.Zero); int e2 = Marshal.GetLastWin32Error();
+        LayerWin = N.CreateWindowEx(How == "comp" ? 0x08200000u : How == "compl" ? 0x08280000u : 0x08080000u, C, "Olympus Looks layer", style, X, Y, W, H, host, IntPtr.Zero, me, IntPtr.Zero); int e2 = Marshal.GetLastWin32Error();
         if (FilmWin == IntPtr.Zero || LayerWin == IntPtr.Zero) { log("scene: no window, " + e1 + " " + e2); return false; }
         if (Raised) N.SetLayeredWindowAttributes(FilmWin, 0, 255, 2); Order(); log("scene: " + (Raised ? "inside the desktop window" : "behind the icon window") + " " + W + "x" + H); return true;
     }
     public void Order() { N.SetWindowPos(LayerWin, Raised ? icons : IntPtr.Zero, 0, 0, 0, 0, 0x13); N.SetWindowPos(FilmWin, LayerWin, 0, 0, 0, 0, 0x13); }
+    public void KeepOrder() { if (!Raised || LayerWin == IntPtr.Zero) return; IntPtr up = N.GetWindow(LayerWin, 3), dn = N.GetWindow(LayerWin, 2); if (up != icons || dn != FilmWin) Order(); }        // Windows puts its own picture window back on top now and then
     public void ShowFilm(bool on) { N.ShowWindow(FilmWin, on ? 8 : 0); if (on) Order(); }
     public bool Alive { get { return N.IsWindow(FilmWin) && N.IsWindow(LayerWin) && N.IsWindow(host); } }
     public void Close() { if (th != null) { PostThreadMessage(tid, 0x12, IntPtr.Zero, IntPtr.Zero); th.Join(3000); th = null; } FilmWin = LayerWin = IntPtr.Zero; Drop(); }
 
     // ---- the still picture
     IntPtr dc, dib, bits; RenderTargetBitmap rt; BitmapSource glass, shadow, peak; double reach; Look look; string key = "", gkey = ""; double S; double VW;
-    void Drop() { if (dc != IntPtr.Zero) { N.DeleteDC(dc); N.DeleteObject(dib); dc = IntPtr.Zero; } rt = null; key = ""; gkey = ""; glass = shadow = peak = null; }
+    void Drop() { DropComp(); if (dc != IntPtr.Zero) { N.DeleteDC(dc); N.DeleteObject(dib); dc = IntPtr.Zero; } rt = null; key = ""; gkey = ""; glass = shadow = peak = null; }
     const double CW = 392;
     static Rect CardBox(Look l, double vw, double h) { double x = vw - l.CardRight - CW; return new Rect(x, double.IsNaN(l.CardTop) ? 1080 - l.CardBottom - h : l.CardTop, CW, h); }
     static double CardHeight(Look l, Facts f) { double row = l.Round ? 93.69 : 78.97, h = 52 + row; if (f.Pay) h += 22 + row; int n = f.Next.Count; if (n > 0) h += 22 + n * 22.09 + (n - 1) * 6; return h; }
@@ -109,7 +110,27 @@ class Scene {
     }
     static Pen Round(Color c, double w) { Pen p = new Pen(Ink.Br(c), w); p.StartLineCap = p.EndLineCap = PenLineCap.Round; return p; }
 
+    // ---- Windows 11 24H2 draws its desktop without a picture of its own, and there the old way (UpdateLayeredWindow) stays unseen: the still picture is handed to
+    // Windows' compositor instead (DirectComposition): one surface on the graphics card, blended by Windows for free while the film runs under it.
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int OutP(IntPtr t, out IntPtr p); [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int ForWin(IntPtr t, IntPtr h, int top, out IntPtr p); [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int One(IntPtr t, IntPtr p); [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int Zero(IntPtr t);
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int Surf(IntPtr t, uint w, uint h, int fmt, int alpha, out IntPtr p); [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int Begin(IntPtr t, IntPtr rc, ref Guid g, out IntPtr tex, out N.POINT at);
+    [StructLayout(LayoutKind.Sequential)] struct BOX { public uint l, t, f, r, b, k; } [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void Upd(IntPtr t, IntPtr dst, uint sub, ref BOX b, IntPtr src, uint row, uint depth);
+    [DllImport("d3d11.dll")] static extern int D3D11CreateDevice(IntPtr ad, int type, IntPtr sw, uint flags, IntPtr lv, uint n, uint sdk, out IntPtr dev, out int level, out IntPtr ctx); [DllImport("dcomp.dll")] static extern int DCompositionCreateDevice(IntPtr dxgi, ref Guid g, out IntPtr d);
+    IntPtr gdev, gctx, comp, target, visual, surf;
+    void DropComp() { N.Free(ref surf); N.Free(ref visual); N.Free(ref target); N.Free(ref comp); N.Free(ref gctx); N.Free(ref gdev); }
+    bool PushComp(IntPtr px) {
+        try {
+            if (comp == IntPtr.Zero) {
+                int lv; if (D3D11CreateDevice(IntPtr.Zero, 1, IntPtr.Zero, 0x21, IntPtr.Zero, 0, 7, out gdev, out lv, out gctx) < 0) N.Ok(D3D11CreateDevice(IntPtr.Zero, 5, IntPtr.Zero, 0x21, IntPtr.Zero, 0, 7, out gdev, out lv, out gctx), "device");
+                IntPtr x = N.Ask(gdev, "54ec77fa-1377-44e6-8c32-88fd5f44c84c"); try { Guid g = new Guid("C37EA93A-E7AA-450D-B16F-9746CB0407F3"); N.Ok(DCompositionCreateDevice(x, ref g, out comp), "compositor"); } finally { N.Free(ref x); }
+                N.Ok(N.Call<ForWin>(comp, 6)(comp, LayerWin, 1, out target), "target"); N.Ok(N.Call<OutP>(comp, 7)(comp, out visual), "visual"); N.Ok(N.Call<Surf>(comp, 8)(comp, (uint)W, (uint)H, 87, 1, out surf), "surface"); N.Ok(N.Call<One>(visual, 15)(visual, surf), "content"); N.Ok(N.Call<One>(target, 3)(target, visual), "root");
+            }
+            Guid t2 = new Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c"); IntPtr tex; N.POINT at; N.Ok(N.Call<Begin>(surf, 3)(surf, IntPtr.Zero, ref t2, out tex, out at), "begin"); BOX b = new BOX(); b.l = (uint)at.X; b.t = (uint)at.Y; b.r = b.l + (uint)W; b.b = b.t + (uint)H; b.k = 1; N.Call<Upd>(gctx, 48)(gctx, tex, 0, ref b, px, (uint)W * 4, 0); N.Free(ref tex);
+            N.Ok(N.Call<Zero>(surf, 4)(surf), "end"); N.Ok(N.Call<Zero>(comp, 3)(comp), "commit"); return true;
+        } catch (Exception e) { log("scene: " + e.Message + " 0x" + e.HResult.ToString("x8")); DropComp(); return false; }
+    }
     bool Push() {
+        if (How.StartsWith("comp")) { IntPtr m = Marshal.AllocHGlobal(W * H * 4); try { rt.CopyPixels(new Int32Rect(0, 0, W, H), m, W * H * 4, W * 4); if (!PushComp(m)) return false; } finally { Marshal.FreeHGlobal(m); } N.ShowWindow(LayerWin, 8); Order(); return true; }
         if (dc == IntPtr.Zero) { N.BMI b = new N.BMI(); b.size = 40; b.w = W; b.h = -H; b.planes = 1; b.bits = 32; dc = N.CreateCompatibleDC(IntPtr.Zero); dib = N.CreateDIBSection(dc, ref b, 0, out bits, IntPtr.Zero, 0); if (dib == IntPtr.Zero) { log("scene: no memory for the picture"); return false; } N.SelectObject(dc, dib); }
         rt.CopyPixels(new Int32Rect(0, 0, W, H), bits, W * H * 4, W * 4); N.SIZE s = new N.SIZE(); s.W = W; s.H = H; N.POINT p = new N.POINT(); N.BLEND bl = new N.BLEND(); bl.alpha = 255; bl.format = 1;
         if (!N.UpdateLayeredWindow(LayerWin, IntPtr.Zero, IntPtr.Zero, ref s, dc, ref p, 0, ref bl, 2)) { log("scene: layer " + Marshal.GetLastWin32Error()); return false; } N.ShowWindow(LayerWin, 8); Order(); return true;
