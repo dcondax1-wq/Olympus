@@ -9,7 +9,7 @@ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), FREE = [
 // one more free one that writes good pages (openrouter.ai/api/v1/models, read 2027-01-02: 1M context, 943K out)
 const ROWS = { ...MODELS, glm: { p: 'openrouter', id: 'z-ai/glm-5.3:free', rpm: 20 } };
 // plan and small repairs go to the one with 500 free calls a day first, the long writing to the best; Groq holds 8,000 tokens a minute, so there the page is written in pieces (small)
-export const JOB = { read: ['lite', 'flash'], plan: ['lite', 'flash', 'hydrogen', 'helium', 'glm', 'nemotron', 'g120', 'qwen', 'g20', 'gemma'], write: ['helium', 'hydrogen', 'flash', 'glm', 'nemotron', 'lite', 'gemma', 'g120', 'qwen', 'g20'], fix: ['flash', 'hydrogen', 'helium', 'lite', 'glm', 'nemotron', 'g120', 'qwen', 'g20', 'gemma'] };
+export const JOB = { read: ['lite', 'flash'], words: ['flash', 'hydrogen', 'helium', 'lite', 'glm', 'nemotron', 'g120', 'qwen', 'g20', 'gemma'], plan: ['lite', 'flash', 'hydrogen', 'helium', 'glm', 'nemotron', 'g120', 'qwen', 'g20', 'gemma'], write: ['helium', 'hydrogen', 'flash', 'glm', 'nemotron', 'lite', 'gemma', 'g120', 'qwen', 'g20'], fix: ['flash', 'hydrogen', 'helium', 'lite', 'glm', 'nemotron', 'g120', 'qwen', 'g20', 'gemma'] };
 const TIMES = { first: 60000, idle: 30000, total: 270000 };
 
 export function createWire(o = {}) {
