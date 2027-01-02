@@ -27,7 +27,7 @@ export function nextSound(was, phase, why) {
 }
 export function createSounds(opts) {
   const o = opts || {}, win = o.win || (typeof window !== 'undefined' ? window : {}), on = () => isOn() && settings().sounds; let was = '';
-  function play(name, force) {
+  function play(name, force, pan) {
     const n = NOTES[name] || LOOK[name]; if (!n || (!force && !on())) return false;
     try {
       const ctx = context(); if (!ctx || ctx.state !== 'running') return false;
