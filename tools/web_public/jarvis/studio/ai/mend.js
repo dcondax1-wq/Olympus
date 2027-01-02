@@ -11,7 +11,7 @@ const OUT = /^(?:iframe|frame|frameset|object|embed|applet|link|meta|base|portal
 /** what a blank is called on the page */
 export const BLANKS = { name: 'the real name', phone: 'your phone number', email: 'your email', address: 'your address', hours: 'your opening hours', licence: 'your licence number', insurance: 'confirm your insurance', since: 'the year you started', years: 'how many', price: 'your price', number: 'the real number', review: 'a real review goes here', person: 'the name', website: 'your website', social: 'your profile', date: 'the date', amount: 'the amount', company: 'the company', client: 'the client', proof: 'confirm this', town: 'your town' };
 export const blankId = (k) => { const x = idOf(k).replace(/-/g, '_'), m = { tel: 'phone', telephone: 'phone', mobile: 'phone', mail: 'email', e_mail: 'email', license: 'licence', license_number: 'licence', licence_number: 'licence', street: 'address', location: 'address', opening_hours: 'hours', year: 'since', founded: 'since', business_name: 'name', owner: 'person', city: 'town', rate: 'price', fee: 'price' }; return m[x] || x; };
-export const blankText = (k) => BLANKS[k] || k.replace(/_/g, ' ').replace(/^(?!your|the)/, 'your ');
+export const blankText = (k) => BLANKS[k] || (/^(?:what|when|where|who|how|which|why|a|an|any|one|if|his|her|their|our|my|yes|no)_/.test(k) ? k.replace(/_/g, ' ') : k.replace(/_/g, ' ').replace(/^(?!your|the)/, 'your '));
 export const blank = (k, words) => `<span class="blank" data-blank="${esc(k)}">${esc(words || blankText(k))}</span>`;
 
 /* ------------------------------------------------------------------ attributes */
@@ -92,7 +92,7 @@ export function mendSection(s, ctx = {}) {
   }
   out += words(src.slice(at)); while (stack.length) out += `</${stack.pop()}>`;
   out = reviews(out, c).replace(/(<(p|li|h[1-6]|span|strong|em|b)\b[^>]*>)\s*<\/\2>/gi, (m, a) => (/class|data-|id=|aria/.test(a) ? m : '')).trim();
-  out = rooted(out, s.id, ctx); if (/\$\s?\d/.test(textOf(out)) && !ctx.numbers && !c.mine((/\$\s?\d[\d,]*/.exec(textOf(out)) || [''])[0].replace(/^\$\s?/, '$').replace(/,$/, '')) && !/\bexample\b|\bestimate\b|\bsample\b|\bassum/i.test(textOf(out))) out = out.replace(/(<\/(?:section|footer|header)>)\s*$/i, () => '<div class="wrap"><p class="note example">Example prices, to be replaced with yours.</p></div></section>').replace(/<\/section><\/section>$/, '</section>');
+  out = tables(tidy(rooted(out, s.id, ctx))); if (/\$\s?\d/.test(textOf(out)) && !ctx.numbers && !c.mine((/\$\s?\d[\d,]*/.exec(textOf(out)) || [''])[0].replace(/^\$\s?/, '$').replace(/,$/, '')) && !/\bexample\b|\bestimate\b|\bsample\b|\bassum/i.test(textOf(out))) out = out.replace(/(<\/(?:section|footer|header)>)\s*$/i, () => '<div class="wrap"><p class="note example">Example prices, to be replaced with yours.</p></div></section>').replace(/<\/section><\/section>$/, '</section>');
   const t = textOf(out), w = count(out), want = ctx.need || 0; if (DRAFTY.test(t)) todo.push('it still has filler text'); if (want && w < want) todo.push(`too thin: ${w} of ${want} words`);
   return { id: s.id, label: s.label, html: out, words: w, todo, pics };
 }
@@ -116,9 +116,23 @@ export function nearestId(x, ids, parts = []) { const k = idOf(x); return ids.fi
 export function mendCss(css0) {
   let s = String(css0 || '').replace(/<\/?style[^>]*>/gi, '').replace(/<!--|-->/g, '').replace(/```[a-z]*/g, '').replace(/@import[^;]+;?/gi, '').replace(/@charset[^;]+;?/gi, '').replace(/@font-face\s*\{[^}]*\}/gi, '').replace(/url\(\s*["']?\s*(?:https?:)?\/\/[^)]*\)/gi, 'none').replace(/expression\s*\(|-moz-binding|behavior\s*:/gi, '').replace(/<\/?[a-z][^>]*>/gi, '').replace(/\/\*[\s\S]*?\*\//g, '');
   let d = 0, last = 0, out = ''; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '"' || c === "'") { const k = s.indexOf(c, i + 1); if (k < 0) { s = s.slice(0, i); break; } i = k; continue; } if (c === '{') d++; else if (c === '}') { if (d === 0) { s = s.slice(0, i) + s.slice(i + 1); i--; continue; } d--; if (!d) last = i + 1; } } if (d) s = s.slice(0, last); out = s;
-  const OURS = /--(?:bg|panel|ink|soft|line|brand|on-brand|brand-ink|pop|on-pop|deep|on-deep|head|text|head-w|head-lh|head-ls|head-k|r|h|t)\s*:[^;}]*;?/g; out = out.replace(/(:root|html|body)\s*\{([^{}]*)\}/g, (m, a, b) => `${a}{${b.replace(OURS, '')}}`).replace(/:root\{\s*\}/g, '');
-  return out.replace(/\b100vw\b/g, '100%').replace(/\s*\n\s*/g, '\n').trim();
+  const OURS = /--(?:bg|panel|ink|soft|line|brand|on-brand|brand-ink|pop|on-pop|deep|on-deep|head|text|head-w|head-lh|head-ls|head-k|r|h|t|h1|h2|h3)\s*:[^;}]*;?/g; out = out.replace(/(:root|html|body)\s*\{([^{}]*)\}/g, (m, a, b) => `${a}{${b.replace(OURS, '')}}`).replace(/:root\{\s*\}/g, '');
+  return rules(out.replace(/((?:^|[;{\s])(?:min-|max-)?width\s*:\s*)100vw\b/g, '$1100%')).replace(/\s*\n\s*/g, '\n').trim();
 }
+/** what every AI gets wrong in its css, rule by rule: a headline size without a unit, a picture that grows past its row, a second arrow on a question */
+function rules(css) {
+  let own = false; const out = css.replace(/([^{}]+)\{([^{}]*)\}/g, (m, sel, body) => { if (/^[^,]*#bar\b[^,]*$/.test(sel)) return ''; let b = body;
+    b = b.replace(/font-size\s*:\s*calc\(([^;]*var\(--h\)[^;]*)\)/g, (x, inner) => { const c = /clamp\(\s*([\d.]+)\s*,[^,]+,\s*([\d.]+)\s*\)/.exec(inner); if (!c && /\d(?:r?em|px|vw|vh|ch)\b/.test(inner)) return x; const k = c ? (+c[1] + +c[2]) / 2 : +(/\*\s*([\d.]+)\s*$/.exec(inner) || [0, 1])[1]; return `font-size:calc(var(--${/\bh1\b/.test(sel) ? 'h1' : /\bh2\b/.test(sel) ? 'h2' : 'h3'})*${Math.max(0.6, Math.min(2.4, k)).toFixed(2)})`; });
+    if (/(?:^|[\s>])img\b[^,]*$|\bimg\s*,/.test(sel) && /aspect-ratio\s*:/.test(b) && !/(?:^|[;\s])height\s*:/.test(b)) b += ';height:auto';
+    if (/\bsummary\b[^,]*::?(?:after|before|marker)/.test(sel)) { if (/summary\b[^,]*::?after/.test(sel)) { own = true; if (/content\s*:/.test(b)) b = `width:auto;height:auto;border:0;transform:none;${b}`; } else if (/content\s*:\s*["'][^"']/.test(b)) own = own || 'before'; }
+    return b === body ? m : `${sel}{${b}}`; });
+  return own === 'before' ? `${out}\nsummary::after{display:none}` : out;
+}
+/** a wide table becomes a list on a phone: every cell gets the name of its column */
+const tables = (html) => html.replace(/<table\b([^>]*)>([\s\S]*?)<\/table>/gi, (m, a, inner) => { const head = /<thead\b[^>]*>([\s\S]*?)<\/thead>/i.exec(inner) || /^\s*(?:<tbody\b[^>]*>\s*)?(<tr\b[^>]*>(?:\s*<th\b[^>]*>[\s\S]*?<\/th>){3,}\s*<\/tr>)/i.exec(inner); if (!head || /data-stack|data-k=|<input|<table/i.test(a + inner)) return m; const names = [...head[1].matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)].map((x) => textOf(x[1])); if (names.length < 3) return m; const cells = [...inner.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((x) => textOf(x[1])); if (names.length < 5 && !cells.some((c) => c.length > 34)) return m;
+  return `<table${a} data-stack>${(/<thead/i.test(inner) ? inner : inner.replace(head[1], () => `<thead>${head[1]}</thead>`)).replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, (r) => { let i = -1; return r.replace(/<(td|th)\b([^>]*)>([\s\S]*?)<\/\1>/gi, (c, t, at, body) => { i++; return t.toLowerCase() === 'td' && i && names[i] && textOf(body).length < 40 ? `<td${at} data-th="${esc(names[i])}">${body}</td>` : c; }); })}</table>`; });
+/** blanks side by side, "example" beside a blank, the word after it once more */
+const tidy = (html) => html.replace(/<figure\b[^>]*>[\s\S]*?<\/figure>/gi, (f) => { const a = (/<img\b[^>]*\balt="([^"]+)"/i.exec(f) || [])[1]; return a ? f.replace(/<span class="blank" data-blank="(?:photo_)?caption">[^<]*<\/span>/g, a.replace(/^(?:a )?(?:photo|picture|image) of /i, '').replace(/^./, (c) => c.toUpperCase())) : f; }).replace(/(<span class="blank" data-blank="([^"]+)">([^<]*)<\/span>)((?:[\s,.;·]*<span class="blank" data-blank="\2">[^<]*<\/span>)+)/g, '$1').replace(/(<span class="blank"[^>]*>[^<]*<\/span>)(\s*[,(]?\s*)(?:<(em|i|small|span)\b[^>]*>\s*\(?(?:example|typical)\)?\s*<\/\3>|\(?\bexample\b\)?(?=\s*[<.,]))/gi, '$1').replace(/(<span class="blank"[^>]*>[^<]*?(\b[a-z]{4,})<\/span>)\s+\2\b/gi, '$1');
 /** the class names a stylesheet has, for a second call that must fit in */
 export const classes = (css) => [...new Set((String(css).replace(/\{[^{}]*\}/g, ' ').match(/\.[a-zA-Z_][\w-]*/g) || []).map((c) => c.slice(1)))];
 export const hasEmoji = (s) => EMOJI1.test(s);
