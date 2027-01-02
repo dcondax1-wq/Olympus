@@ -45,9 +45,11 @@ export const count = (html) => { const t = textOf(html); return t ? t.split(' ')
 export { textOf };
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{FE0F}\u{200D}]/gu, EMOJI1 = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
 
+const LEAVES = /\blocation\s*(?:=(?!=)|\.\s*(?:href\s*=(?!=)|assign|replace))|\b(?:window|self|top|parent)\s*\.\s*open\s*\(|(?:^|[^.\w])open\s*\(\s*['"`]/;
 /** is this script whole? '' = yes, else a word why not. Compiled, never run */
 export function scriptBad(code) {
   if (/\b(?:fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|import\s*\(|document\.cookie|eval\s*\(|new Function)/.test(code)) return 'it reaches for something the closed frame does not have'; if (/\bwhile\s*\(\s*(?:true|1)\s*\)|\bfor\s*\(\s*;\s*;\s*\)/.test(code)) return 'it could run for ever';
+  if (LEAVES.test(code)) return 'it sends the visitor to another address';          // the one door a policy in the saved file cannot close (GUARD)
   try { Function(code); return ''; } catch (e) { return e instanceof SyntaxError ? 'it does not compile' : ''; }          // a page that forbids compiling: nothing is known, so nothing is claimed
 }
 const HANDLER = /\son[a-z]+\s*=/i;
@@ -77,6 +79,7 @@ export function mendSection(s, ctx = {}) {
     A = A.map(([k, v]) => [k, v === undefined ? v : String(v).replace(/\{\{\s*([\w .-]+?)\s*(?:\|[^{}]*)?\}\}/g, (_, k0) => { const key = blankId(k0), x = known(key); if (x) return k === 'href' && key === 'phone' ? x.replace(/[^\d+]/g, '') : x; return `\u0003${key}\u0004`; })]);
     let hole = ''; A = A.map(([k, v]) => { if (v === undefined || !v.includes('\u0003')) return [k, v]; const h = /\u0003([^\u0004]*)\u0004/.exec(v)[1]; if (k === 'href') { hole = h; return [k, '#']; } return [k, v.replace(/\u0003([^\u0004]*)\u0004/g, (_, x) => blankText(x))]; }); if (hole) A = set(A, 'data-blank', hole);
     for (const k of ['src', 'srcset', 'poster', 'background', 'data', 'action', 'formaction', 'ping', 'xlink:href']) { const v = get(A, k); if (v !== null && (far(v) || k === 'srcset' || k === 'action' || k === 'formaction' || k === 'ping' || /^\s*javascript:/i.test(v))) A = del(A, k); } A = del(del(A, 'target'), 'download');
+    A = A.filter(([k, v]) => !(/^on[a-z]+$/.test(k) && LEAVES.test(v || '')));
     const st = get(A, 'style'); if (st && /url\(\s*["']?\s*(?:https?:)?\/\//i.test(st)) A = set(A, 'style', st.replace(/url\([^)]*\)/gi, 'none')); if (!hasHandler) A = A.filter(([k]) => !/^on[a-z]+$/.test(k));
     const id = get(A, 'id'); if (id !== null) { const was = idOf(id) ? id.replace(/\s+/g, '-') : ''; if (!was || used.has(was)) A = del(A, 'id'); else { used.add(was); A = set(A, 'id', was); } }
     if (name === 'a') { let h = (get(A, 'href') || '').trim(); const num = /^tel:/i.test(h) ? digits(h) : '', mail = /^mailto:([^?]*)/i.exec(h);

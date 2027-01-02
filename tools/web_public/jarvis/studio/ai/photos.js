@@ -8,7 +8,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** the licence of a file, when we may use it */
 export function licence(meta) {
-  const v = (k) => clean((meta && meta[k] && meta[k].value) || '', 200), short = v('LicenseShortName'), code = v('License').toLowerCase(), t = `${short} ${code} ${v('UsageTerms')}`.toLowerCase(), url = v('LicenseUrl').replace(/^\/\//, 'https://').replace(/^http:/, 'https:');
+  const v = (k) => clean((meta && meta[k] && meta[k].value) || '', 200), short = v('LicenseShortName'), code = v('License').toLowerCase(), t = `${short} ${code} ${v('UsageTerms')}`.toLowerCase(), url = (/^https:\/\/[^\s"<>]+$/.exec(v('LicenseUrl').replace(/^\/\//, 'https://').replace(/^http:/, 'https:')) || [''])[0];
   if (/\bnc\b|\bnd\b|non-?commercial|no derivatives|fair use|copyrighted(?! free)|all rights/.test(t.replace(/cc-by-sa/g, ''))) return null; const restricted = v('Restrictions').toLowerCase(); if (/trademark|personality|insignia/.test(restricted)) return null;
   if (/\bcc0\b|cc-zero/.test(t)) return { name: 'CC0', url: url || 'https://creativecommons.org/publicdomain/zero/1.0/', free: true }; if (/public domain|\bpd\b|pd-|no restrictions/.test(t)) return { name: 'Public domain', url: url || '', free: true };
   const m = /cc[- ]by(-sa|[- ]sa)?[- ]?(\d\.\d)?/.exec(t); if (m) { const sa = !!m[1], n = m[2] || '4.0'; return { name: `CC BY${sa ? '-SA' : ''} ${n}`, url: /^https:\/\/creativecommons\.org\//.test(url) ? url : `https://creativecommons.org/licenses/by${sa ? '-sa' : ''}/${n}/`, free: false }; } return null;
@@ -23,7 +23,7 @@ export function rank(j, q, { used = new Set(), wide = true } = {}) {
     const r = w / h, S = new Set(text.split(/[^\p{L}\p{N}]+/u).map(stem)), N = new Set(name.split(/[^\p{L}\p{N}]+/u).map(stem)), hits = W.filter((x) => S.has(x)).length, inName = W.filter((x) => N.has(x)).length; if (W.length && !hits) continue;
     const date = +(/\b(19|20)\d\d\b/.exec(clean((M.DateTimeOriginal || {}).value, 60)) || [0])[0]; let s = hits / (W.length || 1) * 5 + inName / (W.length || 1) * 4 - (p.index || 10) * 0.16; s += wide ? (r > 1.25 && r < 2 ? 1.2 : r < 0.9 ? -2 : 0) : (r < 1 ? 1 : 0); if (date && date < 1995) s -= 3; else if (date >= 2008) s += 0.6; if (/quality images|featured pictures|valued images/i.test(text)) s += 1.6; if (L.free) s += 0.3; if (w * h > 6e6) s += 0.3; if (NOT.test(text)) s -= 1;
     const by = clean((M.Artist || {}).value, 80).replace(/^(?:photo(?:graph)? by|user:)\s*/i, '') || clean((M.Credit || {}).value, 60) || 'Unknown author';
-    out.push({ title: p.title, s, by, licence: L.name, licenceUrl: L.url, source: i.descriptionurl || `https://commons.wikimedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`, thumb: i.thumburl, w, h });
+    out.push({ title: p.title, s, by, licence: L.name, licenceUrl: L.url, source: (/^https:\/\/[^\s"<>]+$/.test(i.descriptionurl || '') && i.descriptionurl) || `https://commons.wikimedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`, thumb: i.thumburl, w, h });
   }
   return out.sort((a, b) => b.s - a.s);
 }

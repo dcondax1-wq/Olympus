@@ -3,7 +3,7 @@
 //   ask -> { text, cut, broken, id, provider, small } | { text: '', why, need }          cut = the model ran out of room; broken = the line fell in the middle: what came so far is given back, never thrown away
 // Limits: what agent.js learned ('jarvis.limits') and what the panel maker learned ('olympus.jobs.rest') is read, a refusal is written to the first, so all three keep off a resting model. The provider's own words are never shown.
 // Plain ES2020, no DOM. Test: node tests/test_studio_ai.mjs
-import { PROVIDERS, MODELS, readRefusal, sseReader, collector, keyOwner, cleanKey, tokens } from '../../agent.js?v=19';
+import { PROVIDERS, MODELS, readRefusal, sseReader, collector, keyOwner, cleanKey, tokens } from '../../agent.js?v=20';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), FREE = ['gemini', 'openrouter', 'groq'], LIMITS = 'jarvis.limits', JOBS = 'olympus.jobs.rest';
 // one more free one that writes good pages (openrouter.ai/api/v1/models, read 2027-01-02: 1M context, 943K out)
