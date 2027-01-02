@@ -1,0 +1,17 @@
+18:58:45.999 scene: inside the desktop window 1920x1080
+18:58:46.331 film: graphics = Microsoft Basic Render Driver
+18:58:47.225 film: memory horizon.mp4 1920x1200 for 1920x1080, 20.0 s
+18:59:07.242 film: loop 1, 47 ms between the last and the first picture
+18:59:27.240 film: loop 2, 44 ms between the last and the first picture
+18:59:30.946 scene: inside the desktop window 1920x1080
+18:59:31.117 film: warp horizon.mp4 1920x1200 for 1920x1080, 20.0 s
+18:59:51.131 film: loop 1, 45 ms between the last and the first picture
+19:00:11.130 film: loop 2, 44 ms between the last and the first picture
+19:00:16.150 scene: inside the desktop window 1920x1080
+19:00:16.263 film: memory horizon.mp4 1920x1200 for 1920x1080, 20.0 s
+19:00:36.280 film: loop 1, 47 ms between the last and the first picture
+19:00:56.278 film: loop 2, 44 ms between the last and the first picture
+19:01:01.416 scene: inside the desktop window 1920x1080
+19:01:09.505 scene: inside the desktop window 1920x1080
+19:01:17.636 scene: inside the desktop window 1920x1080
+19:01:25.716 scene: inside the desktop window 1920x1080

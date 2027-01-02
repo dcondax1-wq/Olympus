@@ -1,0 +1,158 @@
+Microsoft Windows Server 2025 Datacenter 10.0.26100.0, Microsoft Hyper-V Video, 4 processors, screen {X=0,Y=0,Width=1920,Height=1080}
+media: Available, mfplat True, h264 True
+ ex 0
+  ForegroundStaging '' vis False ex 8200088 0,0 0x0
+  ForegroundStaging '' vis False ex 8200088 0,0 0x0
+  tooltips_class32 '' vis False ex 800a8 0,0 0x0
+  tooltips_class32 '' vis False ex 800a8 0,0 0x0
+  Shell_TrayWnd '' vis True ex 88 0,1032 1920x48
+  .NET-BroadcastEventWindow.4.0.0.0.ca341b.0 '.NET-BroadcastEventWindow.4.0.0.0.ca341b.0' vis False ex 0 0,0 0x0
+  WindowsForms10.Window.0.app.0.141b42a_r6_ad1 '' vis False ex 100 0,0 136x39
+  GDI+ Hook Window Class 'GDI+ Window (ServiceFabricLocalClusterManager.exe)' vis False ex 0 0,0 1x1
+  .NET-BroadcastEventWindow.4.0.0.0.141b42a.0 '.NET-BroadcastEventWindow.4.0.0.0.141b42a.0' vis False ex 0 0,0 0x0
+  OleDdeWndClass 'DDE Server Window' vis False ex 0 0,0 0x0
+  CASCADIA_HOSTING_WINDOW_CLASS 'C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent' vis True ex 200100 89,73 1044x635
+  GDI+ Hook Window Class 'GDI+ Window (powershell.exe)' vis False ex 0 0,0 1x1
+  PseudoConsoleWindow '' vis True ex 8000080 0,0 0x0
+  ATL:00007FF7E02190D0 'Azure Arc system tray' vis False ex 100 0,0 136x39
+  BluetoothNotificationAreaIconWindowClass 'BluetoothNotificationAreaIconWindowClass' vis False ex 100 0,0 136x39
+  MS_WebcheckMonitor 'MS_WebcheckMonitor' vis False ex 100 130,130 768x519
+  WorkerW '' vis False ex 100 0,0 136x39
+  ATL:00007FF8B7CEC050 '' vis False ex 80 0,0 0x0
+  SystemTray_Main 'Battery Meter' vis False ex 180 0,0 14x14
+  WorkerW '' vis False ex 100 0,0 136x39
+  WorkerW '' vis False ex 8000080 0,0 0x0
+  WorkerW '' vis False ex 100 0,0 136x39
+  WorkerW '' vis False ex 100 0,0 136x39
+  Windows.UI.Core.CoreWindow 'DesktopWindowXamlSource' vis False ex 200080 0,0 1x1
+  #32770 'System Properties' vis True ex 10101 589,449 420x192
+  #32770 'Performance Options' vis False ex 50101 52,52 433x526
+  ApplicationManager_DesktopShellWindow '' vis False ex 8200000 0,0 0x0
+  WorkerW '' vis False ex 100 0,0 136x39
+  WorkerW '' vis False ex 100 0,0 136x39
+  StubWindow32 '' vis False ex 40100 52,52 136x39
+  COMTASKSWINDOWCLASS 'Task Host Window' vis False ex 100 0,0 136x39
+  DDEMLEvent '' vis False ex 0 0,0 0x0
+  DDEMLMom '' vis False ex 0 0,0 0x0
+  PushNotificationsPowerManagement 'Windows Push Notifications Platform' vis False ex 0 0,0 0x0
+  COMTASKSWINDOWCLASS 'Task Host Window' vis False ex 100 0,0 136x39
+  Dwm 'DWM Notification Window' vis False ex 0 0,740 160x28
+  Windows Terminal Admin ca55a320e54bfff7 'Windows Terminal' vis False ex 100 0,0 136x39
+  MiracastConnectionWindow 'MiracastConnectionWindow' vis False ex 100 0,0 136x39
+  WorkerW '' vis False ex 100 0,0 136x39
+  Postures Broadcast Listener Class '' vis False ex 8000100 0,0 136x39
+  TabletModeCoverWindow '' vis False ex 8200080 0,0 1024x720
+  WorkerW '' vis False ex 100 0,0 136x39
+  WorkerW '' vis False ex 100 0,0 136x39
+  DummyDWMListenerWindow '' vis True ex 8200080 0,0 0x0
+  EdgeUiInputTopWndClass '' vis True ex 8200080 15,0 1905x4
+  DummyDWMListenerWindow '' vis True ex 8200080 0,0 0x0
+  DummyDWMListenerWindow '' vis True ex 8200080 0,0 0x0
+  DummyDWMListenerWindow '' vis True ex 8200080 0,0 0x0
+  DummyDWMListenerWindow '' vis True ex 8200080 0,0 0x0
+  GamingFallbackWindow '' vis False ex 8200080 0,0 0x0
+  CicLoaderWndClass '' vis False ex 100 0,0 136x39
+  Progman 'Program Manager' vis True ex 200080 0,0 1920x1080
+  IME 'Default IME' vis False ex 8 0,0 0x0
+  MSCTFIME UI 'MSCTFIME UI' vis False ex 8 0,0 0x0
+  IME 'Default IME' vis False ex 8 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  MSCTFIME UI 'MSCTFIME UI' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  MSCTFIME UI 'MSCTFIME UI' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  MSCTFIME UI 'MSCTFIME UI' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+ ex 0
+  ForegroundStaging '' vis False ex 8200088 0,0 0x0
+  ForegroundStaging '' vis False ex 8200088 0,0 0x0
+  tooltips_class32 '' vis False ex 800a8 0,0 0x0
+  tooltips_class32 '' vis False ex 800a8 0,0 0x0
+  Shell_TrayWnd '' vis True ex 88 0,1032 1920x48
+  HwndWrapper[OlympusLooks.exe;;aafbff1e-a8ad-4c04-ae6b-e2bba1e50615] 'MediaContextNotificationWindow' vis False ex 0 0,0 0x0
+  .NET-BroadcastEventWindow.4.0.0.0.ca341b.0 '.NET-BroadcastEventWindow.4.0.0.0.ca341b.0' vis False ex 0 0,0 0x0
+  WindowsForms10.Window.0.app.0.141b42a_r6_ad1 '' vis False ex 100 0,0 136x39
+  GDI+ Hook Window Class 'GDI+ Window (ServiceFabricLocalClusterManager.exe)' vis False ex 0 0,0 1x1
+  .NET-BroadcastEventWindow.4.0.0.0.141b42a.0 '.NET-BroadcastEventWindow.4.0.0.0.141b42a.0' vis False ex 0 0,0 0x0
+  OleDdeWndClass 'DDE Server Window' vis False ex 0 0,0 0x0
+  GDI+ Hook Window Class 'GDI+ Window (powershell.exe)' vis False ex 0 0,0 1x1
+  ATL:00007FF7E02190D0 'Azure Arc system tray' vis False ex 100 0,0 136x39
+  BluetoothNotificationAreaIconWindowClass 'BluetoothNotificationAreaIconWindowClass' vis False ex 100 0,0 136x39
+  MS_WebcheckMonitor 'MS_WebcheckMonitor' vis False ex 100 130,130 768x519
+  WorkerW '' vis False ex 100 0,0 136x39
+  ATL:00007FF8B7CEC050 '' vis False ex 80 0,0 0x0
+  SystemTray_Main 'Battery Meter' vis False ex 180 0,0 14x14
+  WorkerW '' vis False ex 100 0,0 136x39
+  WorkerW '' vis False ex 8000080 0,0 0x0
+  WorkerW '' vis False ex 100 0,0 136x39
+  WorkerW '' vis False ex 100 0,0 136x39
+  Windows.UI.Core.CoreWindow 'DesktopWindowXamlSource' vis False ex 200080 0,0 1x1
+  #32770 'System Properties' vis True ex 10101 589,449 420x192
+  #32770 'Performance Options' vis False ex 50101 52,52 433x526
+  ApplicationManager_DesktopShellWindow '' vis False ex 8200000 0,0 0x0
+  WorkerW '' vis False ex 100 0,0 136x39
+  WorkerW '' vis False ex 100 0,0 136x39
+  StubWindow32 '' vis False ex 40100 52,52 136x39
+  COMTASKSWINDOWCLASS 'Task Host Window' vis False ex 100 0,0 136x39
+  DDEMLEvent '' vis False ex 0 0,0 0x0
+  DDEMLMom '' vis False ex 0 0,0 0x0
+  PushNotificationsPowerManagement 'Windows Push Notifications Platform' vis False ex 0 0,0 0x0
+  COMTASKSWINDOWCLASS 'Task Host Window' vis False ex 100 0,0 136x39
+  Dwm 'DWM Notification Window' vis False ex 0 0,740 160x28
+  Windows Terminal Admin ca55a320e54bfff7 'Windows Terminal' vis False ex 100 0,0 136x39
+  MiracastConnectionWindow 'MiracastConnectionWindow' vis False ex 100 0,0 136x39
+  WorkerW '' vis False ex 100 0,0 136x39
+  Postures Broadcast Listener Class '' vis False ex 8000100 0,0 136x39
+  TabletModeCoverWindow '' vis False ex 8200080 0,0 1024x720
+  WorkerW '' vis False ex 100 0,0 136x39
+  WorkerW '' vis False ex 100 0,0 136x39
+  DummyDWMListenerWindow '' vis True ex 8200080 0,0 0x0
+  EdgeUiInputTopWndClass '' vis True ex 8200080 15,0 1905x4
+  DummyDWMListenerWindow '' vis True ex 8200080 0,0 0x0
+  DummyDWMListenerWindow '' vis True ex 8200080 0,0 0x0
+  DummyDWMListenerWindow '' vis True ex 8200080 0,0 0x0
+  DummyDWMListenerWindow '' vis True ex 8200080 0,0 0x0
+  GamingFallbackWindow '' vis False ex 8200080 0,0 0x0
+  CicLoaderWndClass '' vis False ex 100 0,0 136x39
+  PseudoConsoleWindow '' vis True ex 8000080 0,0 0x0
+  CASCADIA_HOSTING_WINDOW_CLASS 'C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent' vis True ex 200100 -32000,-32000 160x28
+  Mozilla_firefox_C:\Users\runneradmin\AppData\Roaming\Mozilla\Firefox\Background Tasks Profiles\jsm '' vis False ex 100 0,0 136x39
+  Progman 'Program Manager' vis True ex 200080 0,0 1920x1080
+  IME 'Default IME' vis False ex 8 0,0 0x0
+  MSCTFIME UI 'MSCTFIME UI' vis False ex 8 0,0 0x0
+  IME 'Default IME' vis False ex 8 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  MSCTFIME UI 'MSCTFIME UI' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  MSCTFIME UI 'MSCTFIME UI' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  MSCTFIME UI 'MSCTFIME UI' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+  IME 'Default IME' vis False ex 0 0,0 0x0
+way '': 10.8 % of the processor, private 210 MB, in memory 246 MB, alive True
+way 'warp': 12.2 % of the processor, private 254 MB, in memory 299 MB, alive True
+way 'memory': 11.4 % of the processor, private 209 MB, in memory 246 MB, alive True
+0 failed
