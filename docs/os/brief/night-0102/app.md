@@ -1,10 +1,10 @@
 # The Claude-app JARVIS, joined (branch `night-0102-app`)
-**State: join 3, with the real maker and GUARD's patches. It works end to end with a pretend Claude. One check is red (below). The final join comes after the teams' last push at 5:00.**
+**State: join 4, with the real maker and GUARD's patches. It works end to end with a pretend Claude. One check is red (below). The final join comes after the teams' last push at 5:00.**
 | Part | Joined at |
 |---|---|
 | APPMIND | 31e7dae1c, and the fixes below, made on this branch |
-| APPFACE | 3825b1a1a |
-| APPMAKE | b6fd7b9a1, and its `appmake-wire.patch` (his photos in a page, words that something covers) |
+| APPFACE | 5c63b8421 |
+| APPMAKE | fa96b7bf6, and its `appmake-wire.patch` (his photos in a page, words that something covers) |
 | HANDS | 284cf268e (the whole branch, so its site files too) |
 | GUARD | `mind.patch` and `maker.patch`, its app tests `test_breakers_{app,frames,file,mind,maker}` and their fixture |
 ## What the joined page showed that no team's own test did
@@ -17,13 +17,13 @@
 ## Used as the owner would (phone 402 x 874 and 1440 x 900, pretend Claude and database)
 Works: a website, more serious, a gallery, a bigger headline, undo, a question in the middle, a reload, "show me the website you made", a change after it, saving the file, a deck, a business plan and a new price in it, Stop and "go on", two wishes at once, a slow Claude with a free question beside it, a cut-off answer, a dropped line, three jobs in one sentence, a reload in the middle and "go on", a page to Notion up to his yes. No sideways scroll anywhere.
 ## Tests
-Node: mind 29 + 64 + 132 + 66 + 133 + 39, maker 212, ear 324, files 46, online 14, hands 137 + 64 + 178 + 1, GUARD's mind 22 and maker 41, brain 52, face mind 65, voice, `test_jarvis_deep.py` 44. Browser: workshop 99, workshop with the real maker 45, made pages 58, face page 70, answers 55, closed frame 11, saved file 2. All green.
+Node: mind 29 + 64 + 132 + 66 + 133 + 39, maker 224, ear 324, files 46, online 14, hands 137 + 64 + 178 + 1, GUARD's mind 22 and maker 41, brain 52, face mind 65, voice, `test_jarvis_deep.py` 44. Browser: workshop 99, workshop with the real maker 119, made pages 63, face page 70, answers 55, closed frame 11, saved file 2. All green.
 Red:
 - `test_breakers_app.mjs` 64 of 65: `make/team.js` uses `new Function` to check a script's grammar. It is never run, but GUARD's rule forbids the word. GUARD or APPMAKE decides.
 - `test_n0102_hands_page.cjs` 6 of 8 in join 2, not run again: "movie night" in the first second, on the **website**, not in this app. For HANDS.
 - `test_jarvis_deep_page.cjs` runs out of time on tonight's base too: it is for the old face and the builder skips it.
 ## For the publish
-- Both pages: 158 files, 8,637 KB, `index.html` 1,589 KB. Privacy check clean. In the folder: `index.html`, `face3d.js`, `know.json`, `snapshot.json` and `data/`, all listed in `publish.json`.
+- Both pages: 158 files, 8,656 KB, `index.html` 1,604 KB. Privacy check clean. In the folder: `index.html`, `face3d.js`, `know.json`, `snapshot.json` and `data/`, all listed in `publish.json`.
 - **Capabilities changed in both, so declare again:** new `downloads`, and in Notion `notion-create-pages` and `notion-calendar-create-events`. He will be asked for them once.
 - Changed code: `tools/jarvis_deep.py`, `tools/jarvis_deep/{deep,apps}.js` and its folders `face`, `hands`, `make`, `mind`; from the site `renaissance/jarvis-*` (reactor, voice, build scene).
 ## Only his phone can show
