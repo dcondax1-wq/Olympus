@@ -202,5 +202,5 @@ export function read(text) {
 const WORDS = /^(?:computer_(?:note|type|remind|event|copy|look|find)|message_person)$/;
 /* one order that has an "and" of its own: two windows side by side, a page and the search in it */
 const WHOLE = /\b(?:side[- ]by[- ]side|next to each other|split ?screen)$|^open(?: up)? \S+(?: \S+)? and (?:search|look up|look for|find)\b(?!.*\band (?:open|play|set)\b)/i;
-export const split = (text) => WHOLE.test(strip(text)) && !/[,;] *then\b|\band then\b/i.test(text) && read(text) ? null : cut(strip(strip(text)), { job: (x) => !!read(x) || /^(?:call|ring|face ?time|hang up)\b/i.test(x), free: (x) => WORDS.test((read(x) || {}).name) });
+export const split = (text) => WHOLE.test(strip(text)) && !/[,;] *then\b|\band then\b/i.test(text) && read(text) ? null : cut(strip(strip(text)), { job: (x) => !!read(x) || /^(?:call|ring|face ?time|hang up)\b/i.test(x), free: (x) => WORDS.test((read(x) || {}).name), after: (x) => (read(x) || {}).name === 'message_person' });
 const iso = (ms) => { const d = new Date(ms), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };

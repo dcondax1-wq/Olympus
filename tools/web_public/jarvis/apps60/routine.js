@@ -16,14 +16,16 @@ export const strip = (t) => one(t, 600).replace(HEAD, '').replace(TAIL, '').repl
 const HARD = /\s*(?:;|\.\s(?=[a-z])|,?\s+(?:and )?(?:then|after that|afterwards)\b,?)\s*/i, SOFT = /\s*,\s*(?:and\s+|also\s+|plus\s+)?|\s+(?:and also|and|plus|as well as)\s+/i, OPENS = /^(open|launch|start|pull up|bring up|fire up|load|show me|close|quit)\s+(?:up\s+)?/i;
 export function cut(text, o) {
   const t = strip(text), job = (s) => { try { return !!o.job(s); } catch (e) { return false; } }, free = o.free || (() => false); if (t.length < 6 || t.length > 320 || !(HARD.test(t) || SOFT.test(t))) return null;
-  const out = []; for (const big of t.split(HARD).map((x) => one(x)).filter(Boolean)) { const L = pieces(big, job, free, out[out.length - 1]); if (!L) return null; out.push(...L); }
+  const out = []; for (const big of t.split(HARD).map((x) => one(x)).filter(Boolean)) { const L = pieces(big, job, free, out[out.length - 1], o.after); if (!L) return null; out.push(...L); }
   return out.length > 1 && out.length <= MAX ? out : null;
 }
-function pieces(t, job, free, before) {
+/** after his own words to somebody, these are plainly the next order and not part of the message */
+const NEXT = /^(?:(?:put|add) .{2,80} (?:on|to|in) (?:my |the )?(?:calendar|planner|list|(?:\w+ )list|tasks)\b|remind me\b|set (?:a |an |the )?(?:\S+ ){0,3}?timer\b)/i;
+function pieces(t, job, free, before, after) {
   const seps = []; let m, rest = t, at = 0; while ((m = SOFT.exec(rest))) { if (!m[0]) break; seps.push([at + m.index, at + m.index + m[0].length]); at += m.index + m[0].length; rest = t.slice(at); } const cuts = [0, ...seps.map((s) => s[1])], ends = [...seps.map((s) => s[0]), t.length], n = cuts.length; if (n > 9) return null;
-  const verb = (s, prev) => { const v = OPENS.exec(prev || ''); return v && !OPENS.test(s) && !/^(?:tell|ask|give|make|let|help|explain|what|why|how|who|when|where|is|are|do|does|can|should|i|it|that|this|him|her|them|me|you|then|not|read|write|say|find|look|check|see|get|send|call|text|remind|add|go|try|be|stop|wait)\b/i.test(s) && /^(?:the |my )?[\w.&+' -]{1,34}$/.test(s) && s.split(' ').length <= 5 ? `${v[1].toLowerCase()} ${s}` : ''; };
+  const verb = (s, prev) => { const v = OPENS.exec(prev || ''); return v && !OPENS.test(s) && !/^(?:tell|ask|give|make|let|help|explain|what|why|how|who|when|where|is|are|do|does|can|should|i|it|that|this|him|her|them|me|you|then|not|read|write|say|find|look|check|see|get|send|call|text|remind|add|go|try|be|stop|wait|play|pause|set|put|turn|start|mute|volume|search|note|type|lock|hide|switch|resume|next|cancel|create|build|write|schedule|book|message|email|facetime|minimi[sz]e|maximi[sz]e)\b/i.test(s) && /^(?:the |my )?[\w.&+' -]{1,34}$/.test(s) && s.split(' ').length <= 5 ? `${v[1].toLowerCase()} ${s}` : ''; };
   // from the left, the shortest piece that is an order and lets the rest be orders too: "play Simon and Garfunkel" stays one
-  const go = (i, prev) => { if (i === n) return []; for (let j = i; j < n; j++) { const s = one(t.slice(cuts[i], ends[j])).replace(/^(?:and|also|then|plus)\s+/i, ''); if (!s) continue; const v = verb(s, prev), x = job(s) ? s : v && job(v) ? v : ''; if (!x || (free(x) && j < n - 1)) continue; const r = go(j + 1, x); if (r) return [x, ...r]; } return null; };
+  const go = (i, prev) => { if (i === n) return []; for (let j = i; j < n; j++) { const s = one(t.slice(cuts[i], ends[j])).replace(/^(?:and|also|then|plus)\s+/i, ''); if (!s) continue; const v = verb(s, prev), x = v && job(v) ? v : job(s) ? s : ''; if (!x || (free(x) && j < n - 1 && !(after && after(x) && NEXT.test(one(t.slice(cuts[j + 1])).replace(/^(?:and|also|then|plus)\s+/i, ''))))) continue; const r = go(j + 1, x); if (r) return [x, ...r]; } return null; };
   return go(0, before);
 }
 
@@ -79,7 +81,7 @@ export function createRoutines(o = {}) {
   /** make, add, drop, forget, show, list. x.job(s) = can this device do that piece? x.refuse(s) = the sentence that refuses, or '' */
   function act(w, x = {}) {
     const N = cap(w.name || ''), ok = (s) => may(s) && (!x.job || x.job(s)), no = (w.words && refuse(w.words, x)) || (w.step && refuse(w.step, x)); if (no) return A(no, { ok: false });
-    if (w.do === 'list') { const L = [...new Set([...Object.keys(load()), ...Object.keys(READY)])]; return A(`You can say:\n${L.slice(0, 14).map((n) => `- ${cap(n)}: ${tell(steps(n))}`).join('\n')}\nYours: "my work mode is open Notes, play jazz and set a timer for 40 minutes".`, { say: `${L.length} of them. They are on the screen.`, follow: L.slice(0, 3).map(cap) }); }
+    if (w.do === 'list') { const L = [...new Set([...Object.keys(load()), ...Object.keys(READY)])]; return A(`${L.length} routines. Say the name and it happens:\n${L.slice(0, 14).map((n) => `- ${cap(n)}: ${tell(steps(n))}`).join('\n')}\nYours: "my work mode is open Notes, play jazz and set a timer for 40 minutes".`, { say: `${L.length} of them. They are on the screen.`, follow: L.slice(0, 3).map(cap) }); }
     if (w.do === 'show') return A(`${N}: ${tell(steps(w.name))}. Change it with "add Discord to ${w.name}" or "take ${tell(steps(w.name).slice(0, 1))} out of ${w.name}".`, { follow: [N] });
     if (w.do === 'forget') { const had = !!load()[w.name]; save((k) => { delete k[w.name]; }); return A(had ? (READY[w.name] ? `${N} is back to how I made it: ${tell(READY[w.name].steps)}.` : `Forgotten: ${w.name}.`) : `${N} is mine, not yours. Say "my ${w.name} is ..." and I use your version.`); }
     if (w.do === 'make') {
