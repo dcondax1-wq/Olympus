@@ -12,14 +12,16 @@
 | "make me a flyer for a yard sale and open instagram", "add eggs to my list, set a timer for 10 minutes and tell me the capital of peru" | every job is done, and one that failed is named |
 | "find out what a food truck costs while I work and tell me later", then "did you finish" | a job beside his day |
 | "can I afford a 400 dollar car", then "what about a 200 dollar one" | his own figures, on the phone, never to the AI |
-| "my girlfriend left me and I feel awful" | an answer, not "Kept." and not a joke |
+| "my girlfriend left me and I feel awful" · "my boss never listens to me", then "what should I do about it" | an answer with the sentence to say and three steps. It was filed in his memory before |
+| "my boyfriend hits me", "my dad hits me", "someone raped me" (it said **"Go on, I am listening."**) | help first, before everything but 911/988: the free line that fits (numbers read on the lines' own pages tonight), a first step, never to an AI, nothing written down |
 
 With a key a hard question gets a second look by another model (12 a day, 25 with two keys, then one call; spoken answers never wait for it). No dead end: what he cannot do ends in an honest line with a search and a Claude link.
 
 ## Wire (lead)
-1. New files for the offline list: `jarvis/extra/thread.js`, `jarvis/extra/second.js`, `jarvis/extra/words.js`.
+1. New files for the offline list: `jarvis/extra/thread.js`, `jarvis/extra/second.js`, `jarvis/extra/words.js`, `jarvis/extra/harm.js`.
 2. Build the phone pocket from the new `core/jobs.py` (`python tools/pocket_build.py`); until then the phone has the old job rules.
 3. FACE may show `reply.work` and the event `jarvis:step` (`detail.long`) while he works.
+4. **Please wire, it is about safety:** the live voice does not know the new rule. `jarvis/live/talk.js`: in `mods` add `['harm', '../extra/harm.js']`; in `danger()` after the last `M.plain.urgent(d.text)` add `|| M.harm.harmRule(t)`.
 
 ## For the other teams
 - **STUDIO** `hear` is one queue: while the writer works, a line that is not its own should return null at once (I go round it with `JSTUDIO.atWork`). "Make the headline shorter" is refused without a key.
@@ -29,7 +31,7 @@ With a key a hard question gets a second look by another model (12 a day, 25 wit
 
 ## Changed and tested
 `jarvis/{front,chain,agent,brain}.js`, `jarvis/extra/{thread,second,words,index,jobs}.js`, `renaissance/os/jarvis-plus.js`, `core/jobs.py`, `tests/p0101_brain_rig.cjs`, `tests/test_n0102_brain_*`.
-Own: thread 128, words 165, private 283, several 81, make 103, second 47, jobs.py 38, make page 18, talk page 28 (34 with a freshly built pocket): 0 bad. Neighbours: front 191/191, agent 269/269, chain 57/57, act 654/0, meaning 161/161, mind key 72/72, mind page 21/21, key page 77/77, private ask 39/39, web private ok, live core 95/95, live endings 128/128, exam kinds 33 of 37 (0 red, 4 known). Four browsers at once make three page suites time out; alone they are green.
+Own: thread 128, words 201, harm 92, private 283, several 81, make 103, second 47, jobs.py 38, make page 18, talk page 28 (34 with a freshly built pocket): 0 bad. Neighbours: front 191/191, agent 269/269, chain 57/57, act 654/0, meaning 161/161, mind key 72/72, mind page 21/21, key page 77/77, private ask 39/39, web private ok, live core 95/95, live endings 128/128, exam kinds 33 of 37 (0 red, 4 known). Four browsers at once make three page suites time out; alone they are green.
 
 ## Only his phone, key or Mac can show, and what did not work
 No real key was ever used: every AI here is a pretend one. Background jobs need a free key or his Mac. His Obsidian vault is not reachable from here.
