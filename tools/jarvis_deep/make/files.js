@@ -5,6 +5,7 @@
  * Models come from a language model: any field may be missing or of the wrong type, so everything goes through txt() and num(). Exam: tests/test_n0102_appmake_files.mjs. */
 import { zip, bytes } from './zip.js';
 import { whole, POLICY } from './page.js';
+import { sumUp } from './draw.js';
 
 /* ---------- small helpers ---------- */
 const isO = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isO(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
@@ -460,7 +461,7 @@ const pair = (x) => (isO(x) ? { t: line(x.t ?? x.title ?? x.label ?? x.what ?? x
 const LAYOUT = new Set(['title', 'point', 'split', 'number', 'chart', 'quote', 'steps', 'compare', 'close']);
 function slidesOf(T) {
   const M = obj(T.model), sec = arr(T.sections).filter(isO); let L = arr(M.slides).filter(isO);
-  const made = L.map((s, i) => { const ch = obj(s.chart), rows = arr(ch.rows).filter(isO).map((r) => ({ t: line(r.t ?? r.label), v: near(r.v ?? r.value) })).filter((r) => r.v !== null), q = { layout: LAYOUT.has(s.layout) ? s.layout : '', kick: line(s.kick), head: txt(s.head) || line(s.title), text: txt(s.text), items: arr(s.items).map(pair).map((p) => (p.t ? p : { t: p.d, d: '' })).filter((p) => p.t), number: line(s.number), label: txt(s.label), rows, type: ['bar', 'line', 'donut'].includes(ch.type) ? ch.type : 'bar', unit: line(ch.unit), source: line(ch.source), quote: txt(s.quote).replace(/^["\u201c\u201d]+|["\u201c\u201d]+$/g, ''), by: txt(s.by), left: side(s.left), right: side(s.right), notes: txt(s.notes) || (sec.length === L.length ? txt(obj(sec[i]).notes) : '') };
+  const made = L.map((s, i) => { const ch = obj(s.chart), rows = arr(ch.rows).filter(isO).map((r) => ({ t: line(r.t ?? r.label), v: near(r.v ?? r.value) })).filter((r) => r.v !== null), q = { layout: LAYOUT.has(s.layout) ? s.layout : '', kick: line(s.kick), head: txt(s.head) || line(s.title), text: txt(s.text), items: [...arr(s.items), ...(obj(s.sum).rows ? ((x) => [...x.rows.map((r) => ({ t: r.t, d: r.v })), { t: x.total, d: x.v }])(sumUp(s.sum)) : [])].map(pair).map((p) => (p.t ? p : { t: p.d, d: '' })).filter((p) => p.t), number: line(s.number), label: txt(s.label), rows, type: ['bar', 'line', 'donut'].includes(ch.type) ? ch.type : 'bar', unit: line(ch.unit), source: line(ch.source), quote: txt(s.quote).replace(/^["\u201c\u201d]+|["\u201c\u201d]+$/g, ''), by: txt(s.by), left: side(s.left), right: side(s.right), notes: txt(s.notes) || (sec.length === L.length ? txt(obj(sec[i]).notes) : '') };
     if (q.layout === 'title' && !q.head) q.head = line(M.title) || line(T.title); if (q.layout === 'title' && !q.text) q.text = txt(M.sub) === q.head ? '' : txt(M.sub);
     const has = { chart: rows.length > 0, number: !!q.number, quote: !!q.quote, compare: !!(q.left.t || q.left.items.length || q.right.t || q.right.items.length), split: !!(q.items.length || q.text), steps: q.items.length > 1 }; if (!q.layout || q.layout in has && !has[q.layout]) q.layout = ['chart', 'number', 'quote', 'compare'].find((k) => has[k]) || 'point'; if (q.layout === 'split' && has.compare) q.layout = 'compare'; return q; });
   if (made.length) return made.filter((q) => q.head || q.text || q.items.length || q.rows.length || q.quote || q.number || q.layout === 'compare' || q.kick || q.notes);
