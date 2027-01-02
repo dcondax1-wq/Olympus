@@ -78,7 +78,10 @@ export function createSage(o = {}) {
 
   const PASS = /^(?:(?:ok|okay|cool|nice|great|good|wow|haha|lol|alright|got it|yes|yeah|no) ?)*(?:thanks?(?: you)?(?: \w+){0,3}|got it|makes sense|i see|good point)?$/;
   /** a whole new sentence that is not for these ears closes the open matter, so a later "simpler" means the later answer */
-  function hear(text, op = {}) { const r = read(text, op || {}); said = [{ q: String(text || '').slice(0, 300), at: now() }, ...said].slice(0, 4); if (!r) { const t = bare(text); if (t.split(' ').length > 2 && !PASS.test(t)) { if (L) shelf = L; L = null; G.drop(); heard = { q: String(text), text: '', private: false, at: now() }; } } return r; }
+  /* a reload in the middle of a talk: the last four sentences wait in this tab (sessionStorage, never sent, gone with the tab) and are gone through once more */
+  const KEEP = 'jarvis.sage.said', keep = () => { if (o.keep && !redo) try { o.keep.setItem(KEEP, JSON.stringify(said)); } catch (_) { /* no room: then it is only this page */ } }; let redo = false;
+  function again() { if (!o.keep) return; let a = []; try { a = JSON.parse(o.keep.getItem(KEEP) || '[]'); } catch (_) { return; } if (!Array.isArray(a) || !a[0] || !(now() - a[0].at < LIVES)) return; redo = true; try { for (const x of a.slice(0, 4).reverse()) if (x && typeof x.q === 'string' && now() - x.at < LIVES && !hear(x.q)) note(x.q, { text: '...', intent: 'before' }); } finally { redo = false; } }
+  function hear(text, op = {}) { const r = read(text, op || {}); said = [{ q: String(text || '').slice(0, 300), at: now() }, ...said].slice(0, 4); keep(); if (!r) { const t = bare(text); if (t.split(' ').length > 2 && !PASS.test(t)) { if (L) shelf = L; L = null; G.drop(); heard = { q: String(text), text: '', private: false, at: now() }; } } return r; }
   /** the scene he is in (../world/scenes.js): an interview, a date, a debt. It lives beside the open matter and ends after two sentences about something else */
   let sc = null; const inScene = () => (sc && now() - sc.at < LIVES && sc.miss < 2 ? sc : null);
   function enter(raw) { const s = SCENE.open(raw); if (!s) return null; const same = inScene() && sc.s === s; sc = { s, m: SCENE.mem(s, raw, same ? sc.m : null), at: now(), miss: 0 }; return sc; }
@@ -125,8 +128,9 @@ export function createSage(o = {}) {
   function near(text) { const t = bare(text); if (!t || t.split(' ').length > 24 || ORDER.test(t) || desk(t) || /\b(?:what is|whats) (?:my|our)\b/.test(t)) return null; const la = ADVICE.late(text); if (la) { set('advice', { row: la, topic: la.id }); return give(la.text, 'advice', { follow: ['What is the first step', 'Something else'] }); } if (/\b(?:my|mine|i|im|me|we|our)\b/.test(t)) return null; const r = EASY.topic(text, true); if (!r) return null; const x = topic(r, 'short'); return { ...give(`I have nothing on exactly that. The closest I know is ${r[0]}. ${x.text}`, 'nearest', { follow: [`How does ${r[0].replace(/^(?:how|why) /, '')} work`, 'Give me an example', 'Tell me more'].slice(/^(?:how|why) /.test(r[0]) ? 1 : 0) }) }; }
   /** a sum in words, or a sentence only these ears understand (../world/scenes.js, `sure`): yes or no. Looks, and changes nothing */
   const sum = (text) => { try { if (SCENE.sure(text) && !desk(bare(text))) return true; const r = createSums({ now }).hear(String(text || '')); return !!(r && r.text); } catch (_) { return false; } };
-  return { hear, near, note, last, sum, fresh() { L = null; sc = null; heard = null; said = []; S.fresh(); G.fresh(); } };
+  return { hear, near, note, last, sum, again, fresh() { L = null; sc = null; try { if (o.keep) o.keep.removeItem(KEEP); } catch (_) { /* nothing there */ } heard = null; said = []; S.fresh(); G.fresh(); } };
 }
 const told = () => { try { const M = W && W.JKNOWS, a = M && M.about && M.about(); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
-export const sage = createSage({ about: told });
+const tab = () => { try { return W && W.sessionStorage || null; } catch (_) { return null; } };
+export const sage = createSage({ about: told, keep: tab() }); try { sage.again(); } catch (_) { /* a fresh start is fine */ }
 if (W) W.JSAGE = sage;
