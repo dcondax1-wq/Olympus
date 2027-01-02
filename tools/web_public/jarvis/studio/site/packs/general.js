@@ -1,0 +1,66 @@
+// Any business without words of its own: {noun} is what he called it. Format: README.md
+export default {
+  id: 'general', say: 'local service', thing: 'job', town: 'Denver',
+  names: ['North Lane', 'Fieldstone', 'Blue Door'],
+  hero: { h: ['Good work, explained in plain words.', 'One call, and it is taken care of.', 'Somebody who picks up and shows up.'],
+    sub: '{Noun} in {town}, from the first question to the finished job. Tell us what you need, and you get a clear answer, a day and a price before anything starts.' },
+  go: 'Ask for a price', call: 'Call',
+  strip: ['Price before we start', 'A person answers', 'On the day we said', 'Everything in writing'],
+  about: { h: 'You should know what you are paying for.',
+    p: ['Most people look for {noun} once every few years, so nobody expects you to know the right words. Tell us what is going on in your own, and add a photo if that is easier. We ask two or three questions back, and then you hear what we would do and why.',
+      'If it turns out you need less than you thought, we say so. A small job done well is how people find out whether they want to call again.'] },
+  svc: { h: 'What you can ask us for', p: 'Six ways people start, from a quick question to the whole thing.', list: [
+    { n: 'First visit', t: 'We come by or meet you, look at what is there and talk it through. You get a plain summary the same day, with what is urgent and what can wait.', from: '60', i: 'search' },
+    { n: 'Small jobs', t: 'The things that take an hour or two and have been on your list for months. Put three of them together and one visit covers all of it.', from: '95', i: 'wrench' },
+    { n: 'The full job', t: 'Planned from the first day to the last, with one person who knows where things stand. You get a short update whenever a step is finished.', from: '480', i: 'box' },
+    { n: 'Regular visits', t: 'The same work on a fixed rhythm, monthly or by season. You do not have to remember it, and small problems never grow into large ones.', from: '75', i: 'calendar' },
+    { n: 'Urgent help', t: 'When it cannot wait until next week, call instead of writing. You hear right away whether we can come today and what that costs.', from: '140', i: 'clock' },
+    { n: 'Advice only', t: 'Half an hour on the phone about what you have and what you plan. Good before a bigger decision, or when somebody else gave you an offer you want to understand.', from: '35', i: 'chat' }] },
+  steps: { h: 'Four steps, no surprises', list: [
+    ['Tell us what you need', 'A call, a message or the form below. Two sentences are enough to begin.'],
+    ['We ask back', 'A few questions, maybe a photo, so the first price is a real one.'],
+    ['You get it in writing', 'What is included, what is not, the day and the price.'],
+    ['We do it and check it with you', 'You look at the result before we leave, and say what you would like changed.']] },
+  why: { h: 'What good {noun} looks like', list: [
+    ['You always know the next step', 'After every call it is clear who does what and by when. Waiting without news is what people remember badly.'],
+    ['The price has a reason', 'You see what the work, the material and the travel cost. If something changes on the way, we talk first.'],
+    ['The same person', 'Whoever looked at it also does it. Nothing gets lost between an office and the one who shows up.'],
+    ['Left tidy', 'We take our things with us, and you get the two or three tips that keep it good for longer.']] },
+  more: [
+    { id: 'which', type: 'pick', label: 'Where to start', what: 'A small guide from the problem to the right service', why: { any: 'Most visitors do not know what to ask for, so the page asks them.' },
+      h: 'Which one is you?', p: 'Tap the sentence that sounds most like today.', list: [
+        ['I am not sure what I need', 'First visit', 'We look at it together and sort it into now, later and never. That is cheaper than guessing.'],
+        ['It has to happen this week', 'Urgent help', 'Call, do not write. The sooner we know, the more we can still move around.'],
+        ['I have a list of small things', 'Small jobs', 'Write them all down, even the silly ones. One visit for five things costs far less than five visits.'],
+        ['It comes back every year', 'Regular visits', 'Then put it on a rhythm and forget about it. We write to you a week before we come.'],
+        ['I have an offer from somebody else', 'Advice only', 'Send it over. We tell you what it covers, what is missing and what we would ask them.']] },
+    { id: 'ready', type: 'checks', label: 'Before we come', what: 'A checklist that saves the customer money', why: { any: 'People who prepare pay for less time, and the list keeps them on the page.' },
+      h: 'Five things that make it cheaper', p: 'Tick what you have. Each one saves time on the day, and time is what costs.', list: [
+        ['Two or three photos', 'One from far away, one close, one of anything with a label or a number on it.'],
+        ['Rough sizes', 'Steps are fine, or a tape measure if one is near.'],
+        ['What was done before', 'Who worked on it, and roughly when.'],
+        ['The day you need it by', 'A real date helps us plan better than "soon".'],
+        ['Somebody who can decide', 'If two people decide, it is good when both are there for ten minutes.']], end: 'Three ticks are plenty to start.' },
+    { id: 'after', type: 'care', label: 'Afterward', what: 'How to look after it once the work is done', why: { any: 'Useful after the job too, so customers keep the page and come back.' },
+      h: 'So it stays good', p: 'What we tell everybody at the door.', list: [
+        ['The first week', 'Use it normally and watch for anything that feels different from the day we left.'], ['After a month', 'A short look is enough. If something has moved, send a photo.'],
+        ['Once a year', 'Put a reminder in your calendar, or let us write to you.'], ['When in doubt', 'Ask before you fix it yourself. Most questions take us a minute.']] },
+    { id: 'calm', type: 'band', label: 'A thought', what: 'One sentence people remember', why: { any: 'A page needs one line that says what the business stands for.' }, h: 'If you have to call us twice about the same thing, we did it wrong the first time.', p: '' }],
+  calc: { h: 'What would it cost?', p: 'Three taps give you a first number, before you talk to anybody.', base: 45, note: 'Example prices. Material, distance and surprises change the number, and you hear about all three first.', fields: [
+    { k: 'per', q: 'How long could it take?', min: 1, max: 16, step: 1, start: 3, unit: 'hours', rate: 70 },
+    { k: 'x', q: 'When do you need it?', opts: [['In the next weeks', 1], ['This week', 1.15], ['Today', 1.4]] },
+    { k: 'plus', q: 'Anything else?', opts: [['Bring the material', 60], ['Take old things away', 45], ['Check it again in a month', 40]] }] },
+  gal: { h: 'A look at the work', caps: [] },
+  area: { h: 'We come to you in {town}', p: 'In the city and about half an hour around it. If you are a little farther out, ask anyway, we often combine two visits.' },
+  faq: [
+    ['How fast do you answer?', 'The same day in most cases. If you write in the evening, you hear from us the next morning. Urgent things go faster by phone.'],
+    ['Do I get a price before you start?', 'Yes, always, and in writing. It says what is included and what is not. If something unexpected turns up, we stop and ask you first.'],
+    ['Do I have to be there?', 'At the start and at the end it helps. In between you can go about your day, and we call if there is a question.'],
+    ['What if I need to change the day?', 'Tell us as early as you can and we find another one. A day before is fine for most jobs.'],
+    ['How do I pay?', 'After the work is done and you have seen it. For larger jobs we agree on two or three parts, tied to finished steps.'],
+    ['Is my job too small?', 'Probably not. Small jobs fill the gaps between the large ones, and they are often the nicest.'],
+    ['What if something is not right afterward?', 'Call us and we come back to look at it. It is easier for everybody when you say it early.']],
+  form: { h: 'Tell us in two sentences', p: 'You hear back with a question, a day or a price.', what: ['I need a price', 'I want a visit', 'It is urgent', 'I have a question', 'Something else'], ask: 'What is it about?' },
+  hours: [['Mon to Fri', '8 AM to 6 PM'], ['Saturday', '9 AM to 1 PM'], ['Sunday', 'Closed']],
+  offer: ['First visit, first talk', 'Put one small, real offer here, with the day it ends.'], team: ['The one who answers', 'The one who comes out', 'The one who plans'],
+};

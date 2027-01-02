@@ -11,9 +11,12 @@ bricolage-grotesque.woff2: Copyright 2022 The Bricolage Grotesque Project Author
 caprasimo.woff2: Copyright 2023 The Caprasimo Project Authors (https://github.com/docrepair-fonts/caprasimo-fonts).
 familjen-grotesk.woff2: Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk)
 figtree.woff2: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+fraunces.woff2: Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 gabarito.woff2: Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
+gloock.woff2: Copyright 2022 The Gloock Project Authors (https://github.com/duartp/gloock)
 hanken-grotesk.woff2: Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
 instrument-sans.woff2: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
+instrument-serif.woff2: Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 jost.woff2: Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)
 krona-one.woff2: Copyright (c) 2011, Sorkin Type Co (www.sorkintype.com) with Reserved Font Name "Krona".
 libre-franklin.woff2: Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin)
@@ -25,6 +28,7 @@ special-gothic-expanded.woff2: Copyright 2022 The Special-Gothic Project Authors
 special-gothic.woff2: Copyright 2023 The Special Gothic Project Authors (https://github.com/AlistairMcCready/Special-Gothic/)
 stint-condensed.woff2: Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Name "Stint Ultra Condensed"
 stint-expanded.woff2: Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Name "Stint Ultra Expanded"
+syne.woff2: Copyright 2017 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)
 tenor-sans.woff2: Copyright (c) 2010, 2011, Denis Masharov <denis.masharov@gmail.com>
 unbounded.woff2: Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
 young-serif.woff2: Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif)
