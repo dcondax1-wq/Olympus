@@ -1,5 +1,5 @@
 diff --git a/tools/web_public/jarvis/studio/index.js b/tools/web_public/jarvis/studio/index.js
-index e7c8e77..c905c52 100644
+index e7c8e77..c9bfc48 100644
 --- a/tools/web_public/jarvis/studio/index.js
 +++ b/tools/web_public/jarvis/studio/index.js
 @@ -16,8 +16,8 @@ const MINE = /^(?:show|open|list|see|view|bring up|pull up)(?: me)?(?: all)?(?:
@@ -60,7 +60,7 @@ index e7c8e77..c905c52 100644
 -  const wishOf = (t) => { const r = old(t) || SITE.hears(t); if (r) return { K: SITE, r }; for (const k of kinds || []) { let s = null; try { s = k.hears(t); } catch (e) { s = null; } if (s) return { K: k, r: s }; } return null; };
 +  /** three ways of saying it the reader stumbles over: "a portfolio website", "an app that counts how much I drink" (it takes that for a question), "a page about wolves". The writer still gets his own sentence. */
 +  const plainer = (t) => t.replace(/\b(?:portfolio|personal) (?:web ?)?(?:site|page)\b/i, 'portfolio').replace(/\b(about|on) how to (?=[a-z])/i, '$1 ').replace(/\b((?:that|which|who|where) (?:[\w']+ ){1,5}?)how (?:much|long|to|do|can)\b/i, '$1what').replace(/^((?:hey |ok(?:ay)? |jarvis |please |can you |could you )*(?:make|build|create|write|design|i (?:want|need))(?: me)? (?:a|another|one) )(?:one |single |little |nice |small )?page (about|on) /i, '$1website $2 ');
-+  const wishOf = (t) => { const r = old(t) || SITE.hears(plainer(t)); if (r) return { K: SITE, r }; for (const k of kinds || []) { if (k.key && !smart()) continue; let s = null; try { s = k.hears(t); } catch (e) { s = null; } if (s) return { K: k, r: s }; } return null; };
++  const wishOf = (t) => { const r = old(t) || SITE.hears(plainer(t)); if (r) return { K: SITE, r }; for (const k of kinds || []) { let s = null; try { s = k.key ? k.hears(t, smart()) : k.hears(t); } catch (e) { s = null; } if (s) return { K: k, r: s }; } return null; };
    const QUEST = /^(?:how|what|why|when|who|which|is|are|does|do you|did|can i|should|am|has)\b/i;
    async function hearNow(text) {
 -    const raw = flat(text); if (!raw || raw.length > 4000) return null; const t = bare(raw), e = cur(); let m;

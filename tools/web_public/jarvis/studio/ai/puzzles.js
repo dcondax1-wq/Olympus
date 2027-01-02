@@ -1,7 +1,7 @@
 // PUZZLES, WORKED OUT BY US (STUDIOAI, 2027-01-02): the AI gives words and clues, the grid is never its work, so it always comes out right. The same words and seed give the same grid.
 // Used by ./any.js (draws them) and ./fill.js (counts what found a place). Plain ES2020, no DOM. Test: node tests/test_studio_ai.mjs
-const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-const shuffle = (r, L) => { const a = L.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+export const shuffle = (r, L) => { const a = L.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const letters = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
 let kept = [];
 /** a crossword out of [[word, clue]]: every word crosses another one, nothing touches that should not. { w, h, cells: { 'x,y': letter }, across: [{ n, x, y, word, clue }], down } */
