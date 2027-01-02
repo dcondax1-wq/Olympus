@@ -210,7 +210,7 @@ const INTENTS = [
   ['nav', (q) => NAV_VERB.test(q) && !has(q, '\\b(high|low|level|price|balance|room|floor|news|when)\\b') && !!navOf(q)],
   ['kalshi', (q) => has(q, '\\b(kalshi|k8)\\b')],
   ['agency', (q) => has(q, AGENCY_W) && !has(q, '\\b(nq|zlarior|atlas|bots?|trade|trades|payout split|evals?|mffu|builder|rapid)\\b') || has(q, '\\b(who should i (call|write to|e-?mail)|what do i say|too expensive|calls? a day)\\b')],
-  ['tax', (q) => has(q, '\\b(tax|taxes|irs|set aside|estimated tax)\\b')],
+  ['tax', (q) => has(q, '\\b(tax|taxes|irs|set aside|estimated tax)\\b') && !has(q, '^ (what (is|are)|whats|how do|how does|why|explain|who) (?!my\\b|i\\b|we\\b).*') || has(q, '\\b(tax|taxes)\\b') && has(q, '\\b(my|payouts?|i owe|mffu)\\b')],
   ['money', (q) => (has(q, '\\b(spent|spend|expenses?|costs?|net|paid out|been paid|ledger|sim profit|drafts?|approve|money summary|make a month|per month|monthly income)\\b') || has(q, '\\bhow much money\\b'))
     && !has(q, '\\b(today|this week|yesterday|eval cost|50 ?k cost|did the 50k|is a|25 ?k eval|rapid)\\b') && !ACC_LIT.test(q) && !ACC_ATL.test(q)],
   ['rules', (q) => has(q, '\\b(rules?|split|buffer|consistency|contracts?|minis?|micros?|hedg\\w*|copy trad\\w*|inactiv\\w*|7 ?day|seven day|be flat|max loss|kind of drawdown|drawdown type|trailing|how many (sim |funded )?payouts|payouts do i get|after 5 payouts|keep from|minimum payout|max payout|maximum payout|first payout|eval cost|evals? prices?|prices? of (an? |the )?evals?|cost|how much is a|how much did the|funded accounts|trade the news|trade news|profit target on (a|the))\\b')
@@ -357,7 +357,7 @@ async function atlasNow() {
 A.rules = async (q) => {
   const n = N(q), b50 = has(n, '\\b(50 ?k|fifty|zlarior)\\b'), rapid = has(n, '\\brapid\\b'), r = b50 ? RULES.b50 : RULES.b25, size = b50 ? '50K' : '25K', L = link('mffu');
   if (has(n, '\\b(7 ?day|seven day|inactiv\\w*)\\b')) return done(`MFFU's inactivity rule: ${RULES.inactivity} calendar days with no trade and an account can be closed (sim profits lost). The bots place a keep-alive micro trade before that.`, L);
-  if (has(n, '\\bsplit\\b')) return done(`The split is 80% to you: a $1,000 payout lands as $800.`, L);
+  if (has(n, '\\bsplit\\b') && (!/\d/.test(n) || has(n, '\\b(payout|payouts|profit|mffu|my|funded)\\b'))) return done(`The split is 80% to you: a $1,000 payout lands as $800.`, L);
   if (has(n, '\\bkeep from\\b')) { const m = /\$?(\d[\d,]*)/.exec(q.replace(/,/g, '')); const a = m ? +m[1] : 1000; return done(`From a ${usd(a)} payout you keep ${usd(a * RULES.split)} (80% split); set 30% of that aside for taxes (${usd(a * RULES.split * RULES.taxRate)}).`, L); }
   if (has(n, '\\b(after 5 payouts|after five payouts)\\b')) return done('After 5 sim payouts MFFU moves you to a live account; your other sim accounts go dormant.', L);
   if (has(n, '\\bhow many (sim |funded )?payouts|payouts do i get\\b')) return done(`${RULES.simPayouts} sim payouts per funded account, then MFFU moves you to live.`, L);
