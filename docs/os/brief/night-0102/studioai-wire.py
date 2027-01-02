@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""WIRE THE WRITER IN (STUDIOAI, 2027-01-02): exact replacements in STUDIO's studio/index.js, PAPERS' kinds/{copy,posts,learn}.js and BRAIN's front.js. Takes the place of a patch file: it also fits when those files moved on.
+"""WIRE THE WRITER IN (STUDIOAI, 2027-01-02): exact replacements in STUDIO's studio/index.js, PAPERS' kinds/{copy,posts,learn,plan}.js and BRAIN's front.js. Takes the place of a patch file: it also fits when those files moved on.
    python docs/os/brief/night-0102/studioai-wire.py [ROOT]     run it once after the branches are merged; a second run changes nothing. Then: NODE_PATH=$(npm root -g) node tests/studioai/wired.cjs  (13 of 13)
 """
 import json, os, sys
-ROOT = os.path.join(sys.argv[1] if len(sys.argv) > 1 else '.', 'tools/web_public/jarvis'); MARK = '// the writer is wired in: e374de76\n'
+ROOT = os.path.join(sys.argv[1] if len(sys.argv) > 1 else '.', 'tools/web_public/jarvis'); MARK = '// the writer is wired in: 6eef2cd1\n'
 STEPS = json.loads(r'''[
 [
 "studio/index.js",
@@ -156,6 +156,17 @@ STEPS = json.loads(r'''[
 "(.{2,40}?) (?:is|are|costs?|to|at|for) \\$?(\\d{1,6})"
 ],
 [
+"studio/kinds/plan.js",
+"byId(s.trade)",
+"textsOf(s)",
+0
+],
+[
+"studio/kinds/plan.js",
+"GEN = { id: 'any', ...ANY };",
+"GEN = { id: 'any', ...ANY };\n/* words an AI wrote for this very plan (../ai/fill.js) stand in front of the ones for the trade */\nconst textsOf = (s) => { const x = T.find((y) => y.id === s.trade) || GEN; return s.own && s.own.trade === s.trade ? { ...x, ...s.own } : x; };"
+],
+[
 "studio/kinds/learn.js",
 "own = (s.own || []).map((x) => [x[0], x[1], [], ''])",
 "own = (s.own || []).map((x) => [x[0], x[1], x[2] || [], x[3] || ''])"
@@ -172,11 +183,11 @@ STEPS = json.loads(r'''[
 ]
 ]''')
 files, done, missed = {}, 0, []
-for f, a, b in STEPS:
+for f, a, b, *every in STEPS:
     p = os.path.join(ROOT, f); s = files.get(f) or open(p, encoding='utf-8').read(); files[f] = s
     if f == 'studio/index.js' and MARK in s: print('already in, nothing to do'); sys.exit(0)
     if b in s: done += 1
-    elif a in s: files[f] = s.replace(a, b, 1); done += 1
+    elif a in s: files[f] = s.replace(a, b) if every else s.replace(a, b, 1); done += 1
     else: missed.append((f, a[:150]))
 files['studio/index.js'] = files['studio/index.js'].rstrip('\n') + '\n' + MARK
 for f, s in files.items(): open(os.path.join(ROOT, f), 'w', encoding='utf-8', newline='\n').write(s)
