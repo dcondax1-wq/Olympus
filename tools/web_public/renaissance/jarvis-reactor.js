@@ -239,7 +239,7 @@ function mount(cv, opts = {}) {
     calm(v) { quiet = !!v; tell(); aim(); if (STILL || !on) later(); },
     get holo() { return holo; }, get words() { return H1 ? H1.words : null; }, get open() { return open; }, unfold,
     /** something is being built: v = { top } -> the core makes room; null = it comes back. at() = where the core is this moment, px of the window */
-    build(v) { jb = v || null; aim(); if (STILL || !on) later(); }, at() { const b = cv.getBoundingClientRect(); return { x: b.left + S.x, y: b.top + S.y, d: S.d }; },
+    build(v) { jb = v || null; aim(); if (STILL || !on) later(); }, at() { const b = cv.getBoundingClientRect(); return { x: b.left + S.x, y: b.top + S.y, d: S.d }; }, get steps() { return { n: sr.on ? sr.n : 0, on: sr.on, a: sr.a }; }, get heard() { return bh.slice(); },
     /** a hologram with no part behind it (jarvis:show): the page calls this, then gives the place 'show' or 'answer' */
     light(v, beside) { if (!holo || !holo.can(v)) return false; free = true; aim(); holo.el.style.visibility = ''; holo.place(stand(), { x: S.x, y: S.y }); drawT = STILL ? 1 : 0; return beside && lit() ? holo.beside(v) : holo.show(v); }, dark() { free = false; if (holo) holo.drop(); aim(); if (STILL || !on) later(); },
     screens(l) {
