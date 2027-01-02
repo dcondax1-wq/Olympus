@@ -7,6 +7,7 @@ import * as EASY from '../world/easy.js'; import * as ARGUE from '../world/argue
 
 const LIVES = 10 * 60000, W = typeof window === 'undefined' ? null : window, bare = ADVICE.clean;
 const ORDER = /^(?:(?:hey|ok|okay|jarvis|please|can you|could you) )*(?:open|play|call|text|message|email|remind|set (?:a|an|the|my)|start (?:the|my|a) (?:timer|music)|stop|pause|cancel|add|note|write|draft|send|schedule|order|log|delete|remove|show me my|go to|turn (?:on|off|up|down)|translate|remember|search|google|look up|design|build|create|make (?:me|a|an|it))\b/;
+const JOB2 = /\b(?:and|then|also|plus) (?:then |also |please )*(?:set (?:a|an|the|my)|add|remind|open|play|text|call (?:my|mom|dad)|email|send|turn (?:on|off)|put (?:it|that|them|on|in)|make (?:me|a|an) (?:list|note|task|plan|page|reminder))\b/;          // two jobs in one sentence: ../front.js takes them apart first
 const DESK = /\b(?:nq|mnq|es1|futures|contracts?|ticks?|trad(?:e|es|ed|ing|er)|payouts?|evals?|mffu|drawdown|stop loss|atlas|zlarior|kalshi|bots?|leverage|options?|vix|prop firm|crypto|gambl\w*|casino|lottery|sports bet\w*)\b/;
 const SIMPLER = /^(?:(?:no|ok|okay|hm+|sorry|wait|so|and|but|jarvis|please|can you|could you|now) )*(?:(?:explain|say|put|make|break|give|tell)(?: me)?(?: (?:it|that|this))?(?: to me| down| again| for me)* )?(?:(?:a (?:bit|little)|even|much|way|more) )?(?:simpler|easier|simple|more simply|in (?:simple|plain|easy|normal) (?:words|terms|english)|in english|like (?:im|i am|to) (?:a )?(?:\d+|five|ten|kid|child|dummy|stupid|baby)(?: years? old)?|dumb (?:it|that) down|eli5)(?: please| for me| to me)*$|^(?:(?:sorry|wait|hm+|but|ok) )*(?:i (?:still )?(?:dont|didnt|do not) (?:get|understand)(?: (?:it|that|any of (?:it|that)|a word))?|what does (?:that|it) (?:even )?mean|huh|(?:you )?lost me|im lost|im confused|too complicated)$/;
 const EXAMPLE = /^(?:(?:ok|so|and|please|can you|could you) )*(?:(?:give|show|tell)(?: me)? )?(?:an? |another |some |with |for |use )*(?:real |simple |concrete )?(?:examples?|for instance|for example|numbers)(?: please| of (?:that|it))?$/, MORE = /^(?:(?:ok|so|and|please|can you) )*(?:tell me more|more|go on|go deeper|more (?:details?|about (?:it|that))|what else(?: should i know)?|keep going|anything else)$/, CARE = /^(?:(?:ok|so|and) )*(?:(?:but )?why (?:should i|do i|does (?:it|that)) (?:care|matter)|so what|what does (?:it|that) mean for me|why is (?:that|it) important|who cares)$/;
@@ -20,7 +21,7 @@ const TODAY = ['Set ten minutes on the clock and do only that.', 'Do it before y
 
 export function createSage(o = {}) {
   const now = o.now || (() => Date.now()), S = createSums({ now }), G = createWeigh({ now, about: o.about });
-  let L = null, heard = null, said = [];          // L = the open matter of these ears; heard = the last answer, whoever gave it
+  let L = null, shelf = null, heard = null, said = [];          // L = the open matter of these ears; heard = the last answer, whoever gave it
   const on = () => (L && now() - L.at < LIVES ? L : null), set = (kind, x) => { L = { kind, at: now(), ...x }; };
   const give = (text, intent, x) => ({ text, say: text, links: [], src: 'sage', from: 'This phone', private: false, ...(x || {}), intent });
   const cap = (s) => s && s[0].toUpperCase() + s.slice(1);
@@ -68,13 +69,13 @@ export function createSage(o = {}) {
 
   const PASS = /^(?:(?:ok|okay|cool|nice|great|good|wow|haha|lol|alright|got it|yes|yeah|no) ?)*(?:thanks?(?: you)?(?: \w+){0,3}|got it|makes sense|i see|good point)?$/;
   /** a whole new sentence that is not for these ears closes the open matter, so a later "simpler" means the later answer */
-  function hear(text, op = {}) { const r = read(text, op || {}); said = [{ q: String(text || '').slice(0, 300), at: now() }, ...said].slice(0, 4); if (!r) { const t = bare(text); if (t.split(' ').length > 2 && !PASS.test(t)) { L = null; G.drop(); heard = { q: String(text), text: '', private: false, at: now() }; } } return r; }
+  function hear(text, op = {}) { const r = read(text, op || {}); said = [{ q: String(text || '').slice(0, 300), at: now() }, ...said].slice(0, 4); if (!r) { const t = bare(text); if (t.split(' ').length > 2 && !PASS.test(t)) { if (L) shelf = L; L = null; G.drop(); heard = { q: String(text), text: '', private: false, at: now() }; } } return r; }
   function read(text, op) {
     const raw = String(text == null ? '' : text).trim(); if (!raw || raw.length > 400 || /\n/.test(raw) || (op.images && op.images.length) || op.exact) return null;
     try { const J = W && W.JARVIS_SMART; if (J && J.refuses && J.refuses(raw)) return null; } catch (_) { return null; }
     const t = bare(raw); if (!t) return null;
     const s = S.hear(raw); if (s) { S.note(raw, s); set('sum', { topic: 'sum', value: s.value }); return give(s.text, s.intent, { ...s, src: 'rules', from: 'Worked out here', links: [] }); }
-    if (op.smart || ORDER.test(t) || DESK.test(t)) return null;
+    if (op.smart || ORDER.test(t) || JOB2.test(t) || DESK.test(t)) return null; try { if (W && W.JMAKE && W.JMAKE.sure && W.JMAKE.sure(raw)) return null; } catch (_) { /* no workshop on this page */ }
     const k = on() && L.kind;
     if (k === 'weigh') { if (other(t) && !/^(?:(?:so|ok|and|no) )*(?:what else|anything else)$/.test(t)) { const r = G.follow('what about the other side'); if (r) return give(`Fine, then the other road. ${r.text}`, r.intent, { private: r.private }); const n = G.follow('what now'); return give(`Then do not force it. ${n ? `Try it at a size that costs nothing: ${n.text[0].toLowerCase() + n.text.slice(1)}` : 'Pick the smaller version of it, one you can undo by Sunday.'} If that bores you too, you have your answer.`, 'weigh_else', { private: !!(n && n.private) }); } const r = G.follow(raw); if (r) { L.at = now(); return give(r.text, r.intent, r); }
       if (L.q && !/\?/.test(raw) && Object.keys(facts(raw)).length) { G.tell(raw); const q = L.q, w = G.hear(q); if (w) { set('weigh', { topic: w.intent, q }); return give(w.text, w.intent, w); } } }          // the figures he gives afterwards: the same question again, with them
@@ -93,6 +94,7 @@ export function createSage(o = {}) {
     return null;
   }
   function note(text, reply) {
+    if (reply && reply.intent === 'no_answer') { if (shelf && now() - shelf.at < LIVES) L = shelf; return; }          // nobody knew it: the matter from before is still the one on the table
     if (!reply || !reply.text || reply.src === 'sage' || /^sum_/.test(reply.intent || '')) return; try { S.note(text, reply); } catch (_) { /* nothing to build on */ } try { G.tell(text); } catch (_) { /* nothing told */ }
     const t = bare(text); if (L && t.split(' ').length > 2) { L = null; G.drop && G.drop(); } heard = { q: String(text || ''), text: String(reply.text).slice(0, 1500), private: !!reply.private, at: now() };
   }
