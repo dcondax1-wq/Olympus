@@ -4,13 +4,14 @@
 const PIECE = 84000, KEEP = 20, copy = (x) => JSON.parse(JSON.stringify(x));
 const LATE = (p, ms) => { let t; return Promise.race([p, new Promise((a, b) => { t = setTimeout(() => b(new Error('late')), ms); })]).finally(() => clearTimeout(t)); };
 export function createShelf({ db, uid, now } = {}) {
-  const T = now || Date.now, heads = new Map(), full = new Map(), base = db && uid ? `data/users/${uid}/_made/t` : ''; let line = Promise.resolve(), ok = !!base, ready = null;
+  const T = now || Date.now, heads = new Map(), full = new Map(), later = (x) => !!x && typeof x.then === 'function', home = () => (db && uid ? `data/users/${uid}/_made/t` : ''), soon = later(db) || later(uid); let base = soon ? '' : home(), line = Promise.resolve(), ok = !!base, ready = null;
   const queue = (f) => { const p = line.then(f, f); line = p.catch(() => {}); return p; }, strip = (h) => { const { loose, ...x } = h; return x; };
   const write = (path, d) => LATE(Promise.resolve(db.doc(path).set(d)), 20000);
-  const load = () => ready || (ready = (async () => { if (!base) return; try { const s = await LATE(Promise.resolve(db.collection(base).get()), 12000); for (const d of s.docs || []) { const h = d.data && d.data(); if (h && h.id && h.kind && !heads.has(h.id)) heads.set(h.id, copy(h)); } } catch (e) { ok = false; ready = null; } })());
+  const load = () => ready || (ready = (async () => { if (soon && !base) { /* on a real page both come after the maker: a promise may be handed in */ try { [db, uid] = await LATE(Promise.all([db, uid]), 15000); base = home(); ok = !!base; } catch (e) { ready = null; return; } } if (!base) return; try { const s = await LATE(Promise.resolve(db.collection(base).get()), 12000); for (const d of s.docs || []) { const h = d.data && d.data(); if (h && h.id && h.kind && !heads.has(h.id)) heads.set(h.id, copy(h)); } } catch (e) { ok = false; ready = null; } })());
   const key = (id, v) => `${id}@${v}`, entry = (h, v) => (h.vs || []).find((x) => x.v === v);
   /** keeps it as a new version (over = the version on the table is written over: drafts, numbers he moved) -> the thing with its v */
   async function save(t, note, over) {
+    if (soon && !base) await load();
     const was = heads.get(t.id), at = T(), v = over && was ? was.v : was ? Math.max(...was.vs.map((x) => x.v)) + 1 : 1, thing = { ...copy(t), v, at }, text = JSON.stringify(thing), L = []; for (let i = 0; i < text.length; i += PIECE) L.push(text.slice(i, i + PIECE));
     const vs = (was ? was.vs : []).filter((x) => x.v !== v).concat({ v, n: L.length, note: String(note || (over && was && entry(was, v) || {}).note || '').slice(0, 120), at, from: over && was && entry(was, v) ? entry(was, v).from : was ? was.v : 0 }).sort((a, b) => a.v - b.v), old = vs.slice(0, Math.max(0, vs.length - KEEP)), before = was && entry(was, v);
     const h = { id: t.id, kind: t.kind, sub: (t.spec && t.spec.sub) || '', title: t.title, topic: (t.spec && t.spec.topic) || '', v, at, made: was ? was.made : at, state: t.state || '', vs: vs.slice(-KEEP), fwd: over && was ? was.fwd || [] : [], gone: false }; heads.set(t.id, h); full.set(key(t.id, v), thing);

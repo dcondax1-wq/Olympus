@@ -73,7 +73,7 @@ export function createWorkshop({ maker, room, voice, ask, note, confirm, copy, b
   }
   /** the one open question with its own pick, and what he could say next: a tap says it */
   function asks() { if (running() || !T) return; const a = old && old.id === T.id ? old.ask : null, q = el('div', 'wk-q'); askRow(a, q, side, 3); if (q.childNodes.length) side.append(q); }
-  function askRow(a, q, host, n) { if (a && a.q) { host.append(el('p', 'wk-line', one(a.q, 160))); for (const x of [a.pick, ...arr(a.options)].map((z) => one(z && z.label || z, 50)).filter((z, i, L) => z && L.indexOf(z) === i).slice(0, 4)) q.append(btn(x, 'wk-b' + (x === one(a.pick, 50) ? ' on' : ''), () => pick(x))); } for (const x of follow.slice(0, n)) q.append(btn(one(x, 60), 'wk-b', () => tell(x))); }
+  function askRow(a, q, host, n) { if (a && a.q) { host.append(el('p', 'wk-line', one(a.q, 160))); for (const x of [a.pick, ...arr(a.options)].map((z) => one(z && z.label || z, 50)).filter((z, i, L) => z && L.indexOf(z) === i).slice(0, 4)) q.append(btn(x, 'wk-b' + (x === one(a.pick, 50) ? ' on' : ''), () => pick(x))); } for (const x of follow.filter((z) => ![...q.children].some((b) => b.textContent === one(z, 60))).slice(0, n)) q.append(btn(one(x, 60), 'wk-b', () => tell(x))); }
   const pick = (x) => { const id = T && T.id; old = null; told = true; paint(); if (id && maker.change) Promise.resolve(maker.change(id, x)).catch(() => note('That did not work. Say it in your own words.')); };
   const tell = (x) => { panel = ''; if (old) old.ask = null; follow = []; paint(); ask(x); };
   function blanksForm() {
