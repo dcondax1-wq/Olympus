@@ -15,6 +15,7 @@ a local bare repo stands in for the private obsidian-vault repo.
 from __future__ import annotations
 
 import os
+os.environ["TWO_CLAUDES"] = "0"                          # the entries here name no Claude, whoever runs the test
 import re
 import shutil
 import subprocess

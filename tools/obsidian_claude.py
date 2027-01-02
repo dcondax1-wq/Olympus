@@ -121,7 +121,7 @@ def add_entry(d: str, e: dict, wrote: list) -> str:
         dn = f" · {OB.link('Day ' + day, 'the day in Olympus')}" if f"Day {day}" in names else ""
         old = "\n".join([front("log", day), f"# What Claude did, {day_words(day)}", "", f"Back to {OB.link(HOME)}{dn}", ""])
     title = re.sub(r"[\[\]]", "", OB.oneline(OB.scrub(e.get("title") or ""), 90)) or OB.oneline(re.sub(r"[\[\]]", "", OB.scrub(e["what"])), 70)
-    block = [f"## {e['time']} ET · {title}", "", clean(e["what"])]
+    block = [f"## {e['time']} ET · {title}" + (f" ({e['who']} Claude)" if e.get("who") in ("first", "second") else ""), "", clean(e["what"])]
     for k, w in (("decided", "Owner decided"), ("answered", "Answered"), ("ask", "Open question"), ("next", "Next")):
         if e.get(k):
             block += ["", f"**{w}:** {OB.oneline(clean(e[k], k != 'decided'), 900)}"]
@@ -325,6 +325,15 @@ def write(entry=None, state: bool = False, repo_dir=None, no_push: bool = False,
     return {"ok": False, "why": why}
 
 
+def _who() -> str:
+    """Which of the owner's two Claudes writes (tools/two_claudes.py); '' while there is only one."""
+    try:
+        from tools import two_claudes
+        return two_claudes.name_here()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def log(what: str, title: str = "", next_: str = "", ask_: str = "", decided: str = "", day: str = "", time: str = "", answered: str = "", **kw) -> dict:
     t = now_et()
     day = day if re.match(r"^20\d\d-\d\d-\d\d$", day or "") else t.strftime("%Y-%m-%d")
@@ -332,7 +341,8 @@ def log(what: str, title: str = "", next_: str = "", ask_: str = "", decided: st
     if not str(what or "").strip():
         kw.get("say", print)("obsidian claude: nothing to log")
         return {"ok": False, "why": "empty"}
-    return write({"day": day, "time": time, "what": what, "title": title, "next": next_, "ask": ask_, "decided": decided, "answered": answered}, **kw)
+    return write({"day": day, "time": time, "what": what, "title": title, "next": next_, "ask": ask_, "decided": decided, "answered": answered,
+                  "who": _who()}, **kw)
 
 
 # ------------------------------------------------------------------------------------------------ read + ask
