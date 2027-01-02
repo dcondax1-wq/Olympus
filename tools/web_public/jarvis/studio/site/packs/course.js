@@ -1,0 +1,66 @@
+// Something sold online: an ebook, a course, a guide, a template. No shop, no town, no hours. Format: README.md
+export default {
+  id: 'course', say: 'online course', thing: 'course', town: '',
+  names: ['Done by Sunday', 'The Short Version', 'Page One to Done'],
+  hero: { h: ['Start tonight. Use it on Monday.', 'The part nobody explained to you.', 'Less theory. More Tuesday.'],
+    sub: '{Noun}, in short pieces and plain words, with something to do at the end of each. You get it right away, and you keep it.' },
+  go: 'Get it now', call: 'Try a piece first', callTo: 'try', kind: 'page',
+  labels: { about: 'Why this', svc: 'What is inside', steps: 'How it works', why: 'What to expect', faq: 'Questions', contact: 'Ask something' },
+  order: ['about', 'svc', 'try', 'who', 'buy', 'why', 'steps', 'faq', 'contact'],
+  strip: ['Yours for good', 'Ready in two minutes', 'Short pieces, 10 to 15 minutes', 'Works on a phone'],
+  about: { h: 'You do not need more information. You need an order.',
+    p: ['Everything about this is somewhere on the internet, for free, in four hundred pieces, and half of them disagree. Finding it is not the hard part. Knowing what comes first, what can wait and what you may ignore is.',
+      'So this is the short path through it. Every piece answers one question, and then you do one small thing with your own hands. Write here who made it and why you, in two or three true sentences, because that is what people want to read before they pay.'] },
+  svc: { h: 'What is inside', p: 'Six parts. Put in your own titles, and keep them as plain as these.', list: [
+    { n: 'Where you stand', t: 'Ten questions, honest answers. After this you know which parts you need and which you can skip.', i: 'map' },
+    { n: 'The one thing first', t: 'The step that makes all the others easier, and that most people do last. Count on one evening.', i: 'star' },
+    { n: 'The daily version', t: 'Fifteen minutes that fit between work and dinner. With a page to print out and stick on the fridge.', i: 'clock' },
+    { n: 'When it gets hard', t: 'Around day nine it always does. What to do then, and what to stop doing.', i: 'flame' },
+    { n: 'Mistakes that cost the most', t: 'Seven of them, with how you notice each one early.', i: 'shield' },
+    { n: 'Keep it', t: 'A short check for once a month, so that you do not have to start over in spring.', i: 'recycle' }] },
+  steps: { h: 'How you get it', list: [
+    ['Pay once', 'No subscription and no account with a password you forget.'],
+    ['Open the mail', 'The link is there after about a minute. Look in the spam folder if it is shy.'],
+    ['Do the first part today', 'It takes fifteen minutes. People who start on the same day are the ones who finish.'],
+    ['Ask if you are stuck', 'Answer to the mail, and a person reads it.']] },
+  why: { h: 'What to expect, honestly', list: [
+    ['It is short on purpose', 'Every page that only sounded smart was cut. You can finish it, and that is the whole idea.'],
+    ['It does not do the work', 'You have to. But you always know what the next step is, and how long it takes.'],
+    ['It is not for everybody', 'If you have done this for years, you will know most of it. Read the free piece first, then decide.'],
+    ['You will see the changes', 'When something in it gets better, you get the new version for free.']] },
+  more: [
+    { id: 'try', type: 'first', label: 'Try it', what: 'A free piece that works right on the page', why: { any: 'People buy after they have had one small success with you, and not before.' },
+      h: 'Try it now, it takes four minutes', p: 'This is how every part ends. Take a pen.', list: [
+        ['Write down what annoys you most about it', 'One sentence, no more. The first one that comes is the right one.'],
+        ['Cross out what you cannot change', 'Weather, other people, last year. What is left is shorter than you think.'],
+        ['Pick the smallest thing on the list', 'So small that you nearly laugh. That is the one you will really do.'],
+        ['Give it a time today', 'Not later, but ten past six. Then put the paper where you will stand at ten past six.']] },
+    { id: 'who', type: 'pick', label: 'Is it for me?', what: 'An honest answer to who should buy it', why: { any: 'A clear no to some people makes the yes believable for all the others.' },
+      h: 'Is this for me?', p: 'Tap the one that sounds like you.', list: [
+        ['I am starting from zero', 'Yes, this was made for you', 'Nothing is taken for granted. Strange words get explained the first time.'],
+        ['I tried before and stopped', 'Yes, start with part four', 'You do not lack knowledge. You lack a plan for the day when it gets hard.'],
+        ['I have no time', 'Fifteen minutes a day', 'If you cannot find them, wait a month and come back. It will still be here.'],
+        ['I already know a lot', 'Maybe not', 'Read the free piece. If nothing in it was new, save your money.'],
+        ['It is a gift', 'Good idea', 'Write the name in the message, and it goes to them on the right day.']] },
+    { id: 'buy', type: 'board', label: 'Price', what: 'Three ways to buy, with the prices', why: { any: 'Three choices turn the question from whether into which.' },
+      h: 'What it costs', p: 'Once, and then it is yours.', groups: [
+        ['Pick one', [['The whole thing', 'all six parts, to read and to print', '29'], ['With the workbook', 'plus forty pages to fill in', '45'], ['With a call', 'plus thirty minutes, just you and your questions', '120']]]] },
+    { id: 'after', type: 'plan', real: 1, label: 'Your first two weeks', what: 'What happens day by day', why: { any: 'It shows the buyer a picture of themselves having already started.' },
+      h: 'Your first two weeks', p: 'So you know what you are getting into.', rows: [
+        ['Week one', [['Day 1', 'The ten questions'], ['Day 2', 'The one thing first'], ['Day 5', 'You notice it for the first time']]],
+        ['Week two', [['Day 9', 'No desire at all, read part four'], ['Day 12', 'It is getting easier'], ['Day 14', 'Somebody asks what you did']]]] }],
+  gal: { h: 'A look inside', caps: [] },
+  area: { h: 'Everywhere', p: 'You only need a phone or a computer.' },
+  faq: [
+    ['What exactly do I get?', 'All parts as files you can read on any device and print. You keep them, also when this page is gone one day.'],
+    ['How long does it take?', 'Each part needs ten to fifteen minutes. Most people need two weeks, because they do the small tasks in between.'],
+    ['Can I get my money back?', 'Put your own rule here in one sentence, for example how many days and how to ask. People look for it, and a clear one sells.'],
+    ['Do I need to know anything before?', 'No. Words you may not know are explained the first time they appear.'],
+    ['Does it work on my phone?', 'Yes, all of it. Only the pages to fill in are nicer on paper.'],
+    ['Can I share it with a friend?', 'With the people you live with, sure. If more of you want it, write, and there is a price for groups.'],
+    ['What if I get stuck?', 'Write. It may take a day, but the answer comes from a person.']],
+  form: { h: 'A question before you buy?', p: 'Ask it. If it is not right for you, you will hear that too.', what: ['Is it right for me?', 'For a group', 'As a gift', 'Something did not arrive', 'Something else'], ask: 'Where are you right now, and where do you want to be?' },
+  hours: [],
+  offer: ['First week price', 'For the first week it costs less, for everybody, and then never again. Put your dates here.'],
+  team: ['The one who wrote it', 'The one who answers your mail', 'The one who tested it on herself'],
+};
