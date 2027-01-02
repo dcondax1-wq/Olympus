@@ -1,0 +1,53 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+
+--- 19:29:44  words
+real	0m50.496s
+     612
+
+--- 19:30:36  Settings
+       1
+
+--- 19:30:53  press Dark 0
+not found
+<         WBSPasswordWarningTopFraudTargetsLastUpdate = "2026-12-15 05:46:52 +0000";
+>         WBSPasswordWarningTopFraudTargetsLastUpdate = "2027-01-02 19:30:58 +0000";
+<         lastPasswordWarningManagerUpdate = "2026-12-15 05:46:52 +0000";
+>         lastPasswordWarningManagerUpdate = "2027-01-02 19:30:58 +0000";
+<             "com.apple.AuthenticationServicesCore.AuthenticationServicesAgent.PeriodicMaintenanceActivity" = "2026-12-15 05:41:36 +0000";
+>             "com.apple.AuthenticationServicesCore.AuthenticationServicesAgent.PeriodicMaintenanceActivity" = "2027-01-02 19:25:29 +0000";
+<             "com.apple.ak.listupdate" = "2026-12-15 05:41:36 +0000";
+>             "com.apple.ak.listupdate" = "2027-01-02 19:25:26 +0000";
+<             "com.apple.suggestd.analytics-heartbeat" = "2026-12-15 08:41:36 +0000";
+>             "com.apple.suggestd.analytics-heartbeat" = "2027-01-02 19:25:26 +0000";
+
+--- 19:31:08  press Dark 1
+not found
+<         HMDHomeManagerGenerationCounter = 32;
+>         HMDHomeManagerGenerationCounter = 33;
+<             "com.apple.duetexpertd.modelscoreharvesting" = "2026-12-15 05:41:36 +0000";
+>             "com.apple.duetexpertd.modelscoreharvesting" = "2027-01-02 19:25:29 +0000";
+<             "com.apple.proactive.PersonalizationPortrait.MapsImport" = "2026-12-14 04:15:30 +0000";
+>             "com.apple.proactive.PersonalizationPortrait.MapsImport" = "2027-01-02 19:25:44 +0000";
+
+--- 19:31:24  press Clear 0
+not found
+<             "com.apple.ak.hb" = "2026-12-15 05:41:36 +0000";
+>             "com.apple.ak.hb" = "2027-01-02 19:25:26 +0000";
+
+--- 19:31:39  press Tinted 0
+not found
+<         serviceStartCount = 3;
+>         serviceStartCount = 0;
+>         CurrentExtensionURL = "/System/Library/ExtensionKit/Extensions/Appearance.appex";
+<             "com.apple.intelligenceplatform.IntelligencePlatformCore.ViewLive" = "2026-12-15 05:47:55 +0000";
+>             "com.apple.intelligenceplatform.IntelligencePlatformCore.ViewLive" = "2027-01-02 19:31:48 +0000";
+
+--- 19:31:55  icon keys after the window
+screen 1920x1080 at 0,0 scale 1 free space {{0, 90}, {1920, 959}} wall /System/Library/Desktop Pictures/Solid Colors/Black.png
+
+--- 19:31:55  only written: TintedDark violet
+posting: 
+
+--- 19:32:41  end
