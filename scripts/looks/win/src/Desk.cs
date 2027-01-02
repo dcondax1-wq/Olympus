@@ -77,6 +77,9 @@ class Desk {
     // a web shortcut: only through Windows' own object does Explorer see the new picture at once (writing the file by hand is not enough)
     [ComImport, Guid("FBF23B40-E3F0-101B-8488-00AA003E56F8")] class CUrl { }
     static void PutUrl(string f, string ico) { object o = new CUrl(); try { ((IFile)o).Load(f, 2); ((ILink)o).SetIconLocation(ico, 0); ((IFile)o).Save(f, true); ((IFile)o).SaveCompleted(f); } finally { Marshal.ReleaseComObject(o); } }
+    public void Again() {          // after a full refresh Explorer sometimes draws a web shortcut small, in a frame: the same logo under a second name makes it look once more
+        foreach (object l in L("links")) { string f = Json.S(l, "file"); try { if (!f.EndsWith(".url", StringComparison.OrdinalIgnoreCase) || !File.Exists(f)) continue; string a = Line(f, "IconFile="); if (!a.StartsWith(Path.Combine(dir, "ico"), StringComparison.OrdinalIgnoreCase) || !File.Exists(a)) continue; string b = a.EndsWith("~.ico") ? a.Replace("~.ico", ".ico") : a.Replace(".ico", "~.ico"); File.Copy(a, b, true); PutUrl(f, b); } catch (Exception e) { log("web shortcut " + Path.GetFileName(f) + ": " + e.Message); } }
+    }
     static string Line(string f, string what) { foreach (string t in File.ReadAllLines(f, Encoding.Default)) if (t.StartsWith(what, StringComparison.OrdinalIgnoreCase)) return t.Substring(what.Length).Trim(); return ""; }
     object Saved(string f) { foreach (object l in L("links")) if (string.Equals(Json.S(l, "file"), f, StringComparison.OrdinalIgnoreCase)) return l; return null; }
     static bool IsLink(string f) { string e = Path.GetExtension(f).ToLowerInvariant(); return e == ".lnk" || e == ".url"; }
@@ -94,7 +97,7 @@ class Desk {
             object s = Saved(f); if (s == null) { Directory.CreateDirectory(bak); string b = Path.Combine(bak, Guid.NewGuid().ToString("N") + Path.GetExtension(f)); File.Copy(f, b, true); s = new Dict { { "file", f }, { "bak", b } }; L("links").Add(s); Save(); }
             string orig = Json.S(s, "bak"), key = KeyOf(f), ico = key != "" ? Icons.LogoIco(look, key) : null; if (ico == null) ico = Icons.OwnIco(look, Icons.Id(f), File.Exists(orig) ? orig : f); if (ico == null) return 0;
             if (f.EndsWith(".url", StringComparison.OrdinalIgnoreCase)) {
-                string goal = Line(f, "URL="); if (string.Equals(Line(f, "IconFile="), ico, StringComparison.OrdinalIgnoreCase)) return 1;
+                string goal = Line(f, "URL="); if (string.Equals(Line(f, "IconFile=").Replace("~.ico", ".ico"), ico, StringComparison.OrdinalIgnoreCase)) return 1;
                 try { PutUrl(f, ico); } catch (Exception e) { log("web shortcut " + Path.GetFileName(f) + ": " + e.Message); } if (Line(f, "URL=") != goal || Line(f, "IconFile=") == "") { File.Copy(orig, f, true); log("left alone, its goal would change: " + Path.GetFileName(f)); return 0; }
             } else { string was = Read(f).All; PutIcon(f, ico); if (Read(f).All != was) { File.Copy(orig, f, true); log("left alone, its goal would change: " + Path.GetFileName(f)); return 0; } }
             N.SHChangeNotify(0x2000, 5, f, IntPtr.Zero); return 1;

@@ -72,12 +72,12 @@ class Film {
         timer = N.CreateWaitableTimerEx(IntPtr.Zero, null, 2, 0x1F0003); if (timer == IntPtr.Zero) timer = N.CreateWaitableTimerEx(IntPtr.Zero, null, 0, 0x1F0003);
         while (!stop) {
             go.WaitOne(); if (stop) break; string err = "";
-            foreach (string way in mode != "" ? new[] { mode } : new[] { "card", "memory" }) {
+            foreach (string way in mode != "" ? new[] { mode } : bad >= 2 ? new[] { "memory" } : new[] { "card", "memory" }) {          // the card failed twice: the plain way, which always works
                 try { Open(way); Way = way; log("film: " + way + " " + Path.GetFileName(file) + " " + cw + "x" + ch + " for " + W + "x" + H + ", " + (length / 10000000.0).ToString("0.0") + " s"); err = ""; break; } catch (Exception e) { err += way + ": " + e.Message + " 0x" + e.HResult.ToString("x8") + "; "; Close(); }
             }
             if (err != "") { log("film: cannot play here (" + err + ")"); break; }
-            try { Loop(); } catch (Exception e) { log("film: " + e.Message + " 0x" + e.HResult.ToString("x8")); bad++; }
-            Close(); Playing = false; if (stop) break; if (bad > 5) { log("film: gave up, the still picture stays"); break; } for (int i = 0; i < 20 * bad && !stop; i++) Thread.Sleep(100);
+            int had = Shown; try { Loop(); } catch (Exception e) { if (Shown - had > 3000) bad = 0; log("film: " + e.Message + " 0x" + e.HResult.ToString("x8")); bad++; }
+            Close(); Playing = false; if (stop) break; if (bad > 5) log("film: it stands still, the next try in ten minutes"); for (int i = 0; i < (bad > 5 ? 6000 : 20 * bad) && !stop; i++) Thread.Sleep(100);
         }
         Close(); MFShutdown(); if (timer != IntPtr.Zero) N.CloseHandle(timer);
     }
