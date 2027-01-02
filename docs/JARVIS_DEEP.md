@@ -32,13 +32,13 @@ What he tells one JARVIS, the other does not know yet: each artifact has its own
 Capabilities of JARVIS:
 
 ```json
-{"sample": {"images": true, "webSearch": true}, "db": {}, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}
+{"sample": {"images": true, "webSearch": true}, "db": {}, "downloads": true, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}
 ```
 
 Capabilities of JARVIS Desk:
 
 ```json
-{"sample": {"images": true}, "db": {}, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}, "desktop": {}}
+{"sample": {"images": true}, "db": {}, "downloads": true, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}, "desktop": {}}
 ```
 
 - `speech` is the browser's own listening (claude.ai in a browser tab): the only one that can hear him while JARVIS talks. `dictation` is

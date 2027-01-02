@@ -61,6 +61,7 @@ REN_LOOP = "  run(); setInterval(() => { if (!document.hidden) run(); }, REFRESH
 CAPABILITIES = {
     "sample": {"images": True, "webSearch": True},
     "db": {},
+    "downloads": True,                     # he saves a made thing as a file (tools/jarvis_deep/make/files.js), only from his tap
     "user": {},
     "tts": {},
     "dictation": {},
