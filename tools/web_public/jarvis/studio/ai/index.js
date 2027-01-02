@@ -225,6 +225,6 @@ export function createWriter(o = {}) {
     line = String(line || '').replace(/<[^>]*>|-->/g, '').replace(/\u2014/g, ',').replace(/\s+/g, ' ').trim().slice(0, 180); return { ...t, ...th, id: t.id, kind: t.kind, v: (t.v || 1) + 1, spec: t.spec, facts: known, by: t.by, said: line || (touched.size ? `New: ${[...touched].map((id) => (D.parts.get(id) || {}).label).filter(Boolean).slice(0, 3).join(', ')}.` : 'Done.'), changed: [...touched], ...(gone.length ? { gone } : {}) };
   }
   const filler = createFiller({ wire, quiet: (t) => quiet(t) });
-  return { ready: wire.ready, write, change, quick, looks, photo, wire, fills: filler.can, wants: filler.wants, fill: filler.fill };
+  return { ready: wire.ready, write, change, quick, looks, photo, wire, mine: (k) => PRIVATE.test(String(k || '')), fills: filler.can, wants: filler.wants, fill: filler.fill };
 }
 export { kindOf, BLANKS, blankId };
