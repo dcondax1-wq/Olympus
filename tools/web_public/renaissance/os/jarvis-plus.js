@@ -158,7 +158,7 @@ export function mount(room, OS) {
   const hearing = import('../../jarvis/ear.js?v=4').then((m) => m.createEar({ ask: (t) => usual(t), embed: () => window.JARVIS_EMBED || null, warm: () => { if (J.warmModel) J.warmModel(); }, run: async (tool, args) => shape(await OS.run(tool, args)), smart: () => aiOn() })).catch(() => null);
   const firstEar = import('../../jarvis/first.js?v=4').then((m) => m.createFirst({ smart: () => aiOn() })).catch(() => null);          // loose talk put into the plain sentence he already knows; slang orders and secret numbers stop here
   // THE READER (jarvis/meaning-wish.js): loose wording -> the plain sentence he already knows; several jobs in one line, done in his order; "no, I meant ..." is kept on this device
-  const reader = import('../../jarvis/meaning-wish.js?v=5').then(async (m) => { const S = m.createWish({ smart: () => aiOn(), embed: () => window.JARVIS_EMBED || null, can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
+  const reader = import('../../jarvis/meaning-wish.js?v=6').then(async (m) => { const S = m.createWish({ smart: () => aiOn(), embed: () => window.JARVIS_EMBED || null, can: (q) => OS.get('can?q=' + encodeURIComponent(q)) }); return (await S.load()) ? S : null; }).catch(() => null);
   // what may not wait (danger, orders out of a page) and what needs no guessing (sums, "half of that", "the other one"): jarvis/plain.js
   const plainly = import('../../jarvis/plain.js?v=7').then((m) => m.createPlain({ smart: () => aiOn() })).catch(() => null);
   // everyday wording that has a tool but never reached it ("i did 30 pushups", "make it 5" after a goal, "pause the timer", "yeah" to his own offer, "mute"): jarvis/loose.js
