@@ -80,7 +80,8 @@ export async function createMind(env) {
     const [, t, o, l, w] = await Promise.all([known.load().catch(() => {}), read('_thread'), read('_orders'), read('_todo'), read('_week')]); if (!WEEK && w && arr(w.days).length && typeof w.line === 'string') WEEK = w; thread.load(t); kept = arr(o && o.items).concat(kept).slice(-20); todo = arr(l && l.items).concat(todo).slice(-200); panels();
   }).catch(() => { known = known || createKnown({ db: null, uid: null }); });
   const connectors = use('mcp').then((m) => { mcp = m; if (!m) return null; let st = null; try { st = globalThis.localStorage; } catch (e) { /* none */ } apps = createApps({ mcp: m, storage: st || { getItem: () => null, setItem() {} }, onChange: panels, onDraft: (d) => { draft = d; } }); return apps.look(); }).catch(() => null);
-  let waits = 0, saver = null; use('downloads').then((d) => { saver = d; }); const confirm = (x) => { if (!ui.confirm) return Promise.resolve(false); waits++; return Promise.resolve(ui.confirm(x)).catch(() => false).finally(() => { waits--; }); };
+  let waits = 0, saver = null; use('downloads').then((d) => { saver = d; }); /* only a real yes is one, and a yes to something he has stopped meanwhile (or asked past) is none: it would be written without a word */
+  const confirm = async (x) => { if (!ui.confirm) return false; const c = busy, old = c && c.signal.aborted; waits++; try { const y = await ui.confirm(x); return (c && c.signal.aborted && !old) || !(y === true || (typeof y === 'string' && y.trim())) ? false : y; } catch (e) { return false; } finally { waits--; } };
 
   /* ------------------------------------------------------------------ what he can do here, truly, for "what can you do" */
   function can() {
@@ -105,13 +106,13 @@ export async function createMind(env) {
   }
 
   /* ------------------------------------------------------------------ the maker (../make/SEAM.md): "build me ..." starts at once and goes on beside the talk */
-  let maker = null; try { maker = createMaker({ get sample() { return sample || SAMPLE; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, /* read when needed: on a real page they come after the maker */ order: orders, now, web: !cfg.computer, measure: env.measure || null }); } catch (e) { maker = null; }
+  let maker = null; try { maker = createMaker({ pics: true, get sample() { return sample || SAMPLE; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, /* read when needed: on a real page they come after the maker */ order: orders, now, web: !cfg.computer, measure: env.measure || null }); } catch (e) { maker = null; }
   const openThing = (opt) => { let id = (opt && opt.open) || ''; try { id = id || (env.openThing && env.openThing()) || (ui.thing && ui.thing()) || ''; } catch (e) { /* none */ } if (id) return String(id.id || id); const l = thread.last; return l && l.lane === 'make' && l.thing ? l.thing : ''; };
   const idOf = (t) => (typeof t === 'string' ? t : (t && t.id) || '');
   /** his sentence to the maker first. A job = he gets its one line now; the work has its own stop and no question ends it. null = not for the maker */
   async function workshop(q, opt) {
     if (!maker || !sample) return null; const open = openThing(opt); if (ours(q, !!open)) return null; if (asked && !/^(?:please |now |ok |okay )*(?:make|build|create|design|write)\b/i.test(q)) return null;
-    let job = null; try { const k = known && known.ok ? known.about(q) : { near: [], more: [] }; job = maker.hear(q, { open, about: [...k.near, ...k.more].slice(0, 12), pictures: arr(opt && opt.images).length }); if (job && typeof job.then === 'function') job = await LATE(job, 20000, null);          /* after a reload it fetches the open thing first */ } catch (e) { return null; } if (!job) return null; asked = null;
+    let job = null; try { const k = known && known.ok ? known.about(q) : { near: [], more: [] }; job = maker.hear(q, { open, about: [...k.near, ...k.more].slice(0, 12), images: arr(opt && opt.images) }); if (job && typeof job.then === 'function') job = await LATE(job, 20000, null);          /* after a reload it fetches the open thing first */ } catch (e) { return null; } if (!job) return null; asked = null;
     const line = String(job.text || job.said || 'On it.'), key = 'm' + (job.id || now().toString(36)); thread.add({ q, a: line, lane: 'make', open: false, key, thing: idOf(job.thing) || open || '' });
     Promise.resolve(job.done).then(async (d0) => { const d = await job.reply || (d0 && !d0.sections ? d0 : {}) || {}, T = (d0 && (d0.sections ? d0 : d0.thing)) || (typeof job.thing === 'object' ? job.thing : null); if (!d0 && !job.reply) return; thread.patch(key, { thing: idOf(T) || idOf(job.thing) || open || '', a: cut([d.text || line, T ? about(T) : ''].filter(Boolean).join('\n'), 3000) }); panels(); return quiet().then(() => { if (d.say && ui.say && !ui.thing /* the workshop says it itself */ && d.error !== 'cancelled' && job.state !== 'stopped') ui.say(d.say); }); }).catch(() => {});
     return full({ text: line, from: 'Workshop', job, private: false });
@@ -205,12 +206,12 @@ export async function createMind(env) {
       const bare = !arr(opt.images).length && !calm(Q); let L = null, W = null;
       if (bare) {
         if (pend && now() - pend.t < 6e5) { const a = when(Q, now()); if ((a.date || a.time) && Q.split(/\s+/).length < 9 && !/\?$/.test(Q)) Q = `${pend.q} ${Q}`; } pend = null;      // "friday at 3" after "Which day?"
-        const open = openThing(o), mine = !open || /\b(?:my (?:to.?do|list|tasks?)|calendar|notion|gmail|drafts?)\b|^(?:remind|tick|mark)\b/i.test(Q); L = mine ? listOf(Q, now()) : null; W = mine && !L ? writeOf(Q, now()) : null;
+        const open = openThing(o), mine = !open || /\b(?:(?:my|the) (?:(?:grocery|groceries|shopping|task|check) )?(?:to.?do|list|tasks?)\b(?! (?:section|part|page|of))|calendar|notion|gmail|drafts?)\b|^(?:remind|tick|mark)\b/i.test(Q); L = mine ? listOf(Q, now()) : null; W = mine && !L ? writeOf(Q, now()) : null;
         if (L && !L.remind) { asked = null; return await doList(Q, L); }
         if (lists.can && thread.last && thread.last.kind === 'do' && /^(?:undo(?: (?:that|it))?|take (?:that|it) back|put (?:it|that|them) back|no,? undo(?: that)?)[.!]?$/i.test(Q)) return done(Q, { ...lists.undo(), from: 'Your list' });
         if (W && W.do !== 'event') { asked = null; return await doWrite(Q, W, o, step); }
         if (!L && !W) { const w = await workshop(Q, o); if (w) return w; }
-      }
+      } else if (q && arr(opt.images).length && !calm(Q)) { const w = await workshop(Q, o); if (w) return w; }      // with photos: a thing made from them, or a photo for the thing on the screen
       /* "open Spotify", "look at my screen": his own computer reads his exact words first (../hands/, only in the installed app); null = not for it */
       const C = calm(Q), H = C && !C.hands ? null : myHands(); if (H && H.hear && !arr(opt.images).length && !asked) {
         const last = thread.last, h = await Promise.resolve(H.hear(Q, { before: last ? last.q : '', signal: ctl.signal, onStep: step })).catch(() => null); if (ctl.signal.aborted) return E('cancelled', { text: '' });
