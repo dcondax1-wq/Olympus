@@ -60,6 +60,7 @@ function caps() {
 /* ------------------------------------------------------------------ one question */
 let streaming = false, chip = false;
 async function ask(text, o = {}) {
+  if (adding && !o.images) { note('One moment, your photo.'); await Promise.race([adding, new Promise((k) => setTimeout(k, 8000))]); }
   const q = String(text || '').trim(); if (!q && !photos.length) return; if (sheets.on) sheets.close(); if (screen(q, o)) return; stopAsk(); const me = ++run, c = (ctl = new AbortController()), pics = o.images || photos; streaming = false; setPhotos([]); note('');
   if (!o.voice) voice.hush(); const asked = q || 'What is in this picture?'; bare(); made = 0; const told = work && !pics.length ? work.wrap(asked) : asked; answer.start(asked, { photos: pics.map((p) => p.src) }); room.go('think'); voice.begin({ q: asked, voice: !!o.voice }); mood(); fire('jarvis:ask', { q: asked });
   const on = () => me === run && !c.signal.aborted, words = (w) => { if (!on() || !w || made === me) return; if (!streaming) { streaming = true; room.go('answer'); } answer.words(w); voice.words(w); room.fit(big(w)); mood(); };
@@ -133,7 +134,9 @@ addEventListener('keydown', (e) => { if (e.code === 'Escape' && !sheets.on) { if
 addEventListener('keyup', (e) => { if (e.code !== 'Space' || !spaceAt) return; e.stopImmediatePropagation(); const held = Date.now() - spaceAt; spaceAt = 0; if (held > 420 && voice.state === 'listening') voice.tap(); }, true);
 
 /* photos: chosen, pasted or dropped; small copies go to Claude with the question and are not kept */
-async function addPhotos(files) { let bad = 0; const L = [...photos]; for (const f of files) { if (L.length >= 3) break; try { const blob = await shrinkPhoto(f), src = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); }); L.push({ blob, src }); } catch (e) { bad++; } } setPhotos(L); note(bad ? 'A photo did not open. Try a screenshot.' : 'The photo goes with your next question.'); }
+/** one after the other, and a question sent meanwhile waits for them: a photo is never left behind without a word */
+let adding = null; function addPhotos(files) { const j = (adding || Promise.resolve()).then(() => takePhotos(files)).catch(() => {}).then(() => { if (adding === j) adding = null; }); adding = j; return j; }
+async function takePhotos(files) { let bad = 0; const L = [...photos]; for (const f of files) { if (L.length >= 3) break; try { const blob = await shrinkPhoto(f), src = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); }); L.push({ blob, src }); } catch (e) { bad++; } } setPhotos(L); note(bad ? 'A photo did not open. Try a screenshot.' : 'The photo goes with your next question.'); }
 function setPhotos(L) { photos = L; const t = $('tray'); t.textContent = ''; t.hidden = !L.length; L.forEach((p, i) => { const b = D.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Remove photo ${i + 1}`); b.style.backgroundImage = `url("${p.src}")`; b.addEventListener('click', () => setPhotos(photos.filter((x) => x !== p))); t.append(b); }); room.put(); }
 const pics = (dt) => [...((dt && dt.files) || [])].filter((f) => /^image\//.test(f.type));
 $('file').addEventListener('change', (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) addPhotos(f); }); addEventListener('paste', (e) => { const f = pics(e.clipboardData); if (f.length) { e.preventDefault(); addPhotos(f); } }); addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', (e) => { e.preventDefault(); const f = pics(e.dataTransfer); if (f.length) addPhotos(f); });

@@ -7,7 +7,7 @@
 import { norm } from './route.js';
 import { when } from './when.js';
 const strip = (q) => String(q || '').trim().replace(/^(?:(?:hey|ok|okay|so|and|also|then|please|jarvis|now|can you|could you|will you|would you|i want you to|i need you to|go ahead and)[, ]+)+/i, '').replace(/[,.!?\s]*(?:\b(?:please|jarvis|thanks|thank you)\b[,.!?\s]*)*$/i, '');
-const LIST = '(?:(?:my|the|our) )?(?:to.?do(?:s| list)?|task list|tasks|list|check ?list)', THIS = '(?:it|that|this|these|those|them|all of (?:it|that|them)|(?:the|this|that|your|my) (?:last )?(?:answer|report|plan|week|text|list|research|summary|recipe|idea|ideas|email|mail|letter|table|notes?|page|whole thing))';
+const LIST = '(?:(?:my|the|our) )?(?:to.?do(?:s| list)?|task list|tasks|(?:grocery |groceries |shopping )?list|check ?list)', THIS = '(?:it|that|this|these|those|them|all of (?:it|that|them)|(?:the|this|that|your|my) (?:last )?(?:answer|report|plan|week|text|list|research|summary|recipe|idea|ideas|email|mail|letter|table|notes?|page|whole thing))';
 
 export function list(q, now, tz) {
   const s = strip(q); let m; const T = (x) => { const w = when(x, now, tz), t = w.rest.replace(/^(?:to |that i (?:need|have) to )/i, '').replace(/,? and remind me$/i, '').replace(/^["']|["']$/g, '').trim(); return { text: t ? t[0].toUpperCase() + t.slice(1) : '', date: w.date, time: w.time }; };

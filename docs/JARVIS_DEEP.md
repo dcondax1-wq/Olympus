@@ -113,6 +113,8 @@ starts at once: `tools/jarvis_deep/make/` (all files and the seam: `make/SEAM.md
 | A flyer or paper in which the measuring finds a fault | 1 more |
 | "Make the whole set" (logo, flyer, business card, quote) | about 5 in all |
 
+- No subject said ("build me a website"): a real small trade is picked as a stand-in and named at once; "it's for a dog groomer" makes it new for that. A pitch deck follows a real pitch (need, sum for one sale,
+  how many buyers, the strongest alternative, the ask); amounts on a slide are added up by the page, not by Claude.
 - One thing leads to the next (`make/kin.js`): with a website open, "now a matching flyer", "a business card for them", "turn this into a deck" take its name, look, facts and words; "an invoice for this customer" is written TO
   that business. "A logo and a website for a bakery" makes both.
 - His photos (`make/pics.js`): with an order Claude sees them once and they stand in the page; "add this photo" later costs no call. Needs `docs/os/brief/night-0102/appmake-wire.patch`.
