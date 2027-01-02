@@ -5,7 +5,7 @@ let prefs = UserDefaults.standard
 let doName = Notification.Name(appID + ".do")
 
 final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    var item: NSStatusItem!, desks: [Desk] = [], news = News(Files.home), locked = false, asleep = false, minute: Timer?, beat: Timer?, settle: DispatchWorkItem?, repaired = Date.distantPast, paused: [CGDirectDisplayID: Bool] = [:]
+    var item: NSStatusItem!, desks: [Desk] = [], news = News(Files.home), locked = false, asleep = false, minute: Timer?, beat: Timer?, settle: DispatchWorkItem?, repaired = Date.distantPast, fetching = false, sizes: [Int] = [], paused: [CGDirectDisplayID: Bool] = [:]
     var now: Look { look(prefs.string(forKey: "look") ?? firstLook) }
 
     func applicationDidFinishLaunching(_ n: Notification) {
@@ -30,13 +30,17 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         bring(); let f = Timer(timeInterval: 43200, repeats: true) { _ in self.bring() }; f.tolerance = 3600; RunLoop.main.add(f, forMode: .common)
     }
     func bring() {                                                       // films that are missing or newer, quietly
-        Task { let new = await Files.bring(); guard !new.isEmpty else { return }
-            await MainActor.run { let l = self.now; if new.contains(where: { $0.hasPrefix(l.id + ".") || (l.id == "summit" && $0 == "peak.webp") }) { self.desks.forEach { $0.show(l, fresh: true) }; self.words(); self.pulse(); Sys.wallpaper(l) } } }
+        guard !fetching else { return }; fetching = true; sizes = Files.wanted
+        Task {
+            await Files.bring { n in DispatchQueue.main.async { let l = self.now
+                if n.hasPrefix(l.id + "-") || n.hasPrefix(l.id + ".") || (l.id == "summit" && n == "peak.webp") { self.desks.forEach { $0.show(l, fresh: true) }; self.words(); self.paused = [:]; self.pulse(); if !n.hasSuffix(".mp4") { Sys.wallpaper(l) } } } }
+            await MainActor.run { self.fetching = false; if looks.contains(where: { Files.film($0.id, 1920) == nil }) { DispatchQueue.main.asyncAfter(deadline: .now() + 1800) { self.bring() } } }      // no internet, or a film is not there yet: again in half an hour
+        }
     }
     func screens() {                                                     // a second screen, another size, the Dock moved
         let all = NSScreen.screens; desks.removeAll { d in if all.contains(where: { Desk.number($0) == d.id }) { return false }; d.close(); return true }
         for s in all { if let d = desks.first(where: { $0.id == Desk.number(s) }) { d.move(s) } else { desks.append(Desk(s)) } }
-        desks.forEach { $0.show(now) }; words(); pulse(); if prefs.string(forKey: "applied") != nil { Sys.wallpaper(now) }
+        desks.forEach { $0.show(now) }; words(); pulse(); if prefs.string(forKey: "applied") != nil { Sys.wallpaper(now) }; if !sizes.isEmpty, sizes != Files.wanted { bring() }
     }
     func words() {
         let t = Date(), f = news.facts(t), on = prefs.bool(forKey: "widgets"); desks.forEach { $0.scene?.words(on, t, f) }
@@ -45,7 +49,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func pulse() {                                                       // may the film run, on each screen?
         let may = prefs.bool(forKey: "moving") && !locked && !asleep && !Power.low, boxes = may ? Desk.windows() : []
         for d in desks { let go = may && !d.hidden(boxes); if paused[d.id] != !go { paused[d.id] = !go; d.scene?.play(go) } else if go, d.scene?.player == nil { d.scene?.play(true) } else if go, d.scene?.player?.rate == 0 { d.scene?.play(true) }
-            if d.scene?.broken == true, Date().timeIntervalSince(repaired) > 30 { repaired = Date(); d.scene?.stop(); d.scene?.play(go) } }
+        }
+        if desks.contains(where: { $0.scene?.broken == true }), Date().timeIntervalSince(repaired) > 30 { repaired = Date(); paused = [:]; desks.forEach { $0.scene?.stop() } }       // it starts again on the next beat
     }
     func wear(_ l: Look) {
         let t0 = Date(); prefs.set(l.id, forKey: "look"); desks.forEach { $0.show(l) }; words(); paused = [:]; pulse()
@@ -86,8 +91,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case "look": if p.count == 2, looks.contains(where: { $0.id == p[1] }) { wear(look(p[1])) }
         case "widgets": flipWidgets()
         case "moving": flipMoving()
+        case "back": back()
         case "menu": let t = Timer(timeInterval: 7, repeats: false) { _ in self.item.menu?.cancelTracking() }; RunLoop.main.add(t, forMode: .common); item.button?.performClick(nil)
-        case "state": let s = desks.map { d in "screen \(Int(d.screen.frame.width))x\(Int(d.screen.frame.height)) look \(d.scene?.look.id ?? "-") film \(d.scene?.player == nil ? "none" : d.scene!.player!.rate > 0 ? "runs" : "paused") at \(String(format: "%.1f", d.scene?.player?.currentTime().seconds ?? 0)) shown \(d.scene?.film.opacity == 1)" }.joined(separator: "\n"); try? s.write(to: Files.home.appendingPathComponent("state.txt"), atomically: true, encoding: .utf8)
+        case "state": let s = desks.map { d in "screen \(Int(d.screen.frame.width))x\(Int(d.screen.frame.height)) look \(d.scene?.look.id ?? "-") film \(d.scene?.reel.map { $0.file + ($0.player.rate > 0 ? " runs" : " paused") } ?? "none") at \(String(format: "%.1f", d.scene?.player?.currentTime().seconds ?? 0)) shown \(d.scene?.film.opacity == 1)" }.joined(separator: "\n"); try? s.write(to: Files.home.appendingPathComponent("state.txt"), atomically: true, encoding: .utf8)
         default: break
         }
     }

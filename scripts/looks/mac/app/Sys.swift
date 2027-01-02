@@ -38,17 +38,23 @@ enum Sys {
     private static let sky = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW)
     private static func sls(_ n: String, _ on: Bool) { if let f = dlsym(sky, n) { unsafeBitCast(f, to: (@convention(c) (Bool) -> Void).self)(on) } }
     static func tell() {                                                 // running apps take the new colors at once
-        for n in ["AppleInterfaceThemeChangedNotification", "AppleColorPreferencesChangedNotification", "AppleAquaColorVariantChanged", "AppleIconAppearanceThemeChangedNotification"] { DistributedNotificationCenter.default().postNotificationName(.init(n), object: nil, userInfo: nil, deliverImmediately: true) }
+        for n in ["AppleInterfaceThemeChangedNotification", "AppleColorPreferencesChangedNotification", "AppleAquaColorVariantChanged"] { DistributedNotificationCenter.default().postNotificationName(.init(n), object: nil, userInfo: nil, deliverImmediately: true) }
     }
+    /// Apple's icon style: written to the settings first, then told the way System Settings tells it, so the Dock changes at once, without a restart
+    static func icons() -> Bool {
+        let now = Selector(("fetchCurrentIconAppearanceConfiguration")), save = Selector(("save")); guard sky != nil, let k = NSClassFromString("SLSIconAppearanceConfiguration") as? NSObject.Type, k.responds(to: now), let c = k.perform(now)?.takeUnretainedValue() as? NSObject, c.responds(to: save) else { return false }
+        _ = c.perform(save); return true
+    }
+    private static func state(_ k: [(String, String)]) -> [String] { k.map { "\(get($0.0, $0.1) ?? "-")" } }
+    private static let iconKeys = ["AppleIconAppearanceTheme", "AppleIconAppearanceTintColor", "AppleIconAppearanceCustomTintColor"].map { (g, $0) }, dockKeys = ["tilesize", "largesize", "magnification", "show-recents"].map { (dock, $0) }
     static func apply(_ l: Look) {
-        let was = (["AppleIconAppearanceTheme", "AppleIconAppearanceTintColor", "AppleIconAppearanceCustomTintColor"].map { (g, $0) } + ["tilesize", "largesize", "magnification", "show-recents"].map { (dock, $0) }).map { "\(get($0.0, $0.1) ?? "-")" }
+        let was = state(iconKeys), wasDock = state(dockKeys)
         if get(g, "AppleInterfaceStyle") as? String != "Dark" || get(g, "AppleInterfaceStyleSwitchesAutomatically") as? Bool == true { sls("SLSSetAppearanceThemeSwitchesAutomatically", false); sls("SLSSetAppearanceThemeLegacy", true); put(g, "AppleInterfaceStyle", "Dark"); put(g, "AppleInterfaceStyleSwitchesAutomatically", nil) }
         put(g, "AppleAccentColor", l.accentNumber); put(g, "AppleHighlightColor", l.highlight); put(g, "AppleAquaColorVariant", 1)
         if major >= 26 { put(g, "AppleIconAppearanceTheme", l.iconStyle); put(g, "AppleIconAppearanceTintColor", l.iconTint == nil ? nil : "Other"); put(g, "AppleIconAppearanceCustomTintColor", l.iconTint) }
         put(dock, "tilesize", 66); put(dock, "largesize", 104); put(dock, "magnification", true); put(dock, "show-recents", false); flush(); tell()
         if major < 26 { Logos.wear(l) }
-        let now = (["AppleIconAppearanceTheme", "AppleIconAppearanceTintColor", "AppleIconAppearanceCustomTintColor"].map { (g, $0) } + ["tilesize", "largesize", "magnification", "show-recents"].map { (dock, $0) }).map { "\(get($0.0, $0.1) ?? "-")" }
-        if was != now || major < 26 { run("/usr/bin/killall", ["Dock"]) }
+        let live = major >= 26 && icons(); if major < 26 || wasDock != state(dockKeys) || (!live && was != state(iconKeys)) { run("/usr/bin/killall", ["Dock"]) }
     }
 
     /// the old desktop, completely
@@ -57,15 +63,17 @@ enum Sys {
         for a in s["icons"] as? [String] ?? [] { NSWorkspace.shared.setIcon(nil, forFile: a, options: []) }
         func old(_ k: String) -> Any? { p.first { $0["d"] as? String == g && $0["k"] as? String == k }?["v"] }
         let auto = old("AppleInterfaceStyleSwitchesAutomatically") as? Bool == true; sls("SLSSetAppearanceThemeLegacy", old("AppleInterfaceStyle") as? String == "Dark"); if auto { sls("SLSSetAppearanceThemeSwitchesAutomatically", true) }
-        for e in p { if let d = e["d"] as? String, let k = e["k"] as? String { put(d, k, e["v"]) } }; flush(); tell(); run("/usr/bin/killall", ["Dock"])
+        func all() { for e in p { if let d = e["d"] as? String, let k = e["k"] as? String { put(d, k, e["v"]) } }; flush() }
+        all(); if major >= 26, icons() { all() }; tell(); run("/usr/bin/killall", ["Dock"])
         if let d = s["store"] as? Data { try? d.write(to: store, options: .atomic); run("/usr/bin/killall", ["-9", "WallpaperAgent"]); Thread.sleep(forTimeInterval: 1.5) }
         for c in NSScreen.screens { if let w = (s["walls"] as? [String: String])?["\(Desk.number(c))"], NSWorkspace.shared.desktopImageURL(for: c)?.path != w, FileManager.default.fileExists(atPath: w) { try? NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: w), for: c, options: [:]) } }
     }
     /// this program and its own files, nothing else
     static func clean() {
         let fm = FileManager.default, lib = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library"), app = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications/\(appName).app")
-        Start.remove(); UserDefaults.standard.removePersistentDomain(forName: appID); UserDefaults.standard.synchronize(); Thread.sleep(forTimeInterval: 0.6)
+        Start.remove(); UserDefaults.standard.removePersistentDomain(forName: appID); UserDefaults.standard.synchronize()
         for u in [Files.home, lib.appendingPathComponent("Preferences/\(appID).plist"), lib.appendingPathComponent("Caches/\(appID)"), lib.appendingPathComponent("HTTPStorages/\(appID)"), app] { try? fm.removeItem(at: u) }
+        for _ in 0..<10 { Thread.sleep(forTimeInterval: 0.3); try? fm.removeItem(at: lib.appendingPathComponent("Preferences/\(appID).plist")) }      // macOS writes this one again a moment later
     }
 }
 

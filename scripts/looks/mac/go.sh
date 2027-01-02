@@ -30,7 +30,7 @@ trap 'rm -rf "$TMP"' EXIT
 if [ "${1:-}" = "back" ]; then
   if [ ! -x "$RUN" ] && [ ! -d "$KEEP" ]; then say "Olympus Looks is not on this Mac. Nothing to put back."; exit 0; fi
   [ -x "$RUN" ] || fresh
-  "$RUN" --back; [ ! -e "$KEEP" ] && [ ! -e "$APP" ] || stop "not everything went back."
+  "$RUN" --back; rm -f "$HOME/Library/Preferences/$ID.plist"; [ ! -e "$KEEP" ] && [ ! -e "$APP" ] || stop "not everything went back."
   say "Your old desktop is back: wallpaper, logos, Dock and colors. Olympus Looks is gone from this Mac."; exit 0
 fi
 
@@ -39,6 +39,7 @@ say "1 of 3  The program"
 fresh; ok "$APP"
 say "2 of 3  The five looks"
 "$RUN" --bring || stop "the pictures did not download. Is the Mac online?"
+echo "   The films of the other looks arrive by themselves in the next minutes."
 say "3 of 3  Switching it on"
 if [ "$M" -lt 26 ]; then
   echo "   This Mac has macOS $V. Apple's own logo style came with macOS 26, so here your other apps get new logos and Apple's own apps keep theirs."
@@ -49,4 +50,5 @@ n=0; until [ -n "$(defaults read "$ID" applied 2>/dev/null)" ]; do n=$((n + 1));
 ok "on now, and at every sign-in"
 say "IT IS ON. The small peak in the menu bar at the top right changes the look.
 Your Mac may say that Olympus Looks can run in the background: that is this. Nothing to do.
-Your old desktop comes back with one click there (Put my old desktop back), or with the same line and the word   back   after the last quote:   olympus back"
+Your old desktop comes back with one click there: Put my old desktop back. This line does the same:
+bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/scripts/looks/mac/go.sh)\" olympus back"

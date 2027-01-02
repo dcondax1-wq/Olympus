@@ -1,5 +1,5 @@
 // Olympus Looks: five moving desktops for the Mac. No window of its own: a small peak in the menu bar.
-//   (nothing)       runs in the menu bar         --bring       fetches films and pictures      --install   saves the old desktop, starts now and at every sign-in
+//   (nothing)       runs in the menu bar         --bring       the pictures and the first film    --install   saves the old desktop, starts now and at every sign-in
 //   --back          the old desktop, completely  --do <what>   tells the running one           --check     tests its own rules
 import AppKit
 
@@ -15,7 +15,7 @@ func stopOther() {                                                       // ends
 
 switch args.first {
 case "--bring":
-    Task { let n = await Files.bring { print($0) }; print("   \(n.count) new files"); exit(Files.picture(prefs.string(forKey: "look") ?? firstLook) == nil ? 1 : 0) }; dispatchMain()
+    Task { await Files.bring(one: true); let l = look(prefs.string(forKey: "look") ?? firstLook); print("   \(l.name): " + (Files.picture(l.id) == nil ? "did not arrive" : Files.film(l.id, Files.screens()[0]) == nil ? "the picture is here, the film comes later" : "ready")); exit(Files.picture(prefs.string(forKey: "look") ?? firstLook) == nil ? 1 : 0) }; dispatchMain()
 case "--install":
     stopOther(); Sys.save(); Start.write(); var r: Int32 = 1; for _ in 0..<6 { r = Start.ctl(["bootstrap", me, Start.file.path]); if r == 0 { break }; sleep(1) }; exit(r)
 case "--back":
@@ -30,6 +30,7 @@ case "--check":
     want("battery 19% stops, 19% on the charger runs, 20% runs", Power.tooLow(onBattery: true, part: 0.19) && !Power.tooLow(onBattery: false, part: 0.19) && !Power.tooLow(onBattery: true, part: 0.20))
     let s = CGRect(x: 0, y: 37, width: 1512, height: 860); want("a maximized window covers, two halves cover, a small one does not", Desk.covers([s], s) && Desk.covers([CGRect(x: 0, y: 37, width: 756, height: 860), CGRect(x: 756, y: 37, width: 756, height: 860)], s) && !Desk.covers([CGRect(x: 0, y: 37, width: 1300, height: 860)], s))
     let c = Canvas(points: CGSize(width: 1512, height: 982), px: 2); want("design size is scale 1", c.scale == 1 && abs(c.film().minX + 29.6) < 0.1); want("fonts are ours", ["Inter", "Michroma-Regular", "Rajdhani-Regular", "Rajdhani-Medium", "Rajdhani-SemiBold", "SpaceGrotesk"].allSatisfy { (CTFontCopyPostScriptName(font(Face(file: $0), 20)) as String).contains($0.prefix(5)) })
+    want("a MacBook screen takes the sharp film, a normal screen the small one", Files.sizes(3024)[0] == 2880 && Files.sizes(2560)[0] == 2880 && Files.sizes(1920)[0] == 1920); want("Blackout goes on first", firstLook == "blackout" && look(firstLook).iconStyle == "TintedDark" && look(firstLook).accentNumber == 0)
     exit(bad == 0 ? 0 : 1)
 default:
     let held = lock(); if held < 0 { exit(0) }; ftruncate(held, 0); _ = String(getpid()).withCString { write(held, $0, strlen($0)) }

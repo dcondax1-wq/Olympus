@@ -4,10 +4,26 @@ import AVFoundation
 import ImageIO
 import IOKit.ps
 
+/// One film, one decoder: screens that show the same file share it. It runs while at least one of them can be seen.
+final class Reel {
+    private static var all: [String: Reel] = [:]
+    let key: String, file: String, player = AVQueuePlayer(), looper: AVPlayerLooper; private var users = Set<ObjectIdentifier>(), seen = Set<ObjectIdentifier>()
+    private init(_ k: String, _ u: URL) {
+        key = k; file = u.lastPathComponent; player.isMuted = true; player.preventsDisplaySleepDuringVideoPlayback = false; player.allowsExternalPlayback = false
+        let i = AVPlayerItem(url: u); i.preferredForwardBufferDuration = 1; looper = AVPlayerLooper(player: player, templateItem: i)
+    }
+    static func take(_ u: URL, _ s: Scene) -> Reel {
+        let a = try? FileManager.default.attributesOfItem(atPath: u.path), k = "\(u.path) \(a?[.systemFileNumber] ?? 0) \(a?[.modificationDate] ?? 0)", r = all[k] ?? Reel(k, u); all[k] = r; r.users.insert(ObjectIdentifier(s)); return r
+    }
+    func run(_ on: Bool, _ s: Scene) { if on { seen.insert(ObjectIdentifier(s)) } else { seen.remove(ObjectIdentifier(s)) }; if seen.isEmpty { player.pause() } else { player.play() } }
+    func leave(_ s: Scene) { run(false, s); users.remove(ObjectIdentifier(s)); if users.isEmpty { looper.disableLooping(); player.removeAllItems(); Reel.all[key] = nil } }
+    var broken: Bool { looper.status == .failed || player.status == .failed || player.currentItem?.status == .failed }
+}
+
 /// One look on one screen: film (or its picture), soft edge, clock, Summit's front peak, widget card.
 final class Scene {
     let look: Look, root = CALayer(), still = CALayer(), film = AVPlayerLayer(), clock = CALayer(), card = CALayer(), front = CALayer()
-    var player: AVQueuePlayer?, looper: AVPlayerLooper?, ready: NSKeyValueObservation?, cv: Canvas, poster: CGImage?, lastClock = "", lastCard = "", started = Date()
+    var reel: Reel?, ready: NSKeyValueObservation?, cv: Canvas, poster: CGImage?, lastClock = "", lastCard = ""; var player: AVQueuePlayer? { reel?.player }
 
     init(_ l: Look, _ cv: Canvas) {
         look = l; self.cv = cv; root.frame = CGRect(origin: .zero, size: cv.points); root.masksToBounds = true
@@ -24,16 +40,15 @@ final class Scene {
         return CGImageSourceCreateThumbnailAtIndex(s, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: min(most, 2560), kCGImageSourceShouldCacheImmediately: true, kCGImageSourceCreateThumbnailWithTransform: true] as CFDictionary)
     }
     func play(_ on: Bool) {
-        if on, player == nil, let u = Files.film(look.id) {
-            let p = AVQueuePlayer(); p.isMuted = true; p.preventsDisplaySleepDuringVideoPlayback = false; p.allowsExternalPlayback = false
-            looper = AVPlayerLooper(player: p, templateItem: AVPlayerItem(url: u)); film.player = p; player = p; started = Date()
+        if on, reel == nil, let u = Files.film(look.id, max(cv.points.width, cv.points.height) * cv.px) {
+            let r = Reel.take(u, self); reel = r; film.player = r.player
             ready = film.observe(\.isReadyForDisplay, options: [.initial, .new]) { [weak self] f, _ in guard f.isReadyForDisplay else { return }
-                DispatchQueue.main.async { guard let s = self, s.player != nil else { return }; s.film.opacity = 1; DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { if s.film.opacity == 1 { s.still.contents = nil } } } }
+                DispatchQueue.main.async { guard let s = self, s.reel != nil else { return }; s.film.opacity = 1; DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { if s.film.opacity == 1 { s.still.contents = nil } } } }
         }
-        if on { player?.play() } else { player?.pause() }
+        reel?.run(on, self)
     }
-    func stop() { ready = nil; looper?.disableLooping(); player?.pause(); player?.removeAllItems(); film.player = nil; looper = nil; player = nil; film.opacity = 0; still.contents = poster }
-    var broken: Bool { player != nil && (looper?.status == .failed || player?.status == .failed || player?.currentItem?.status == .failed) }
+    func stop() { ready = nil; film.player = nil; reel?.leave(self); reel = nil; film.opacity = 0; still.contents = poster }
+    var broken: Bool { reel?.broken == true }
     func words(_ show: Bool, _ now: Date, _ f: Facts) {
         clock.isHidden = !show; card.isHidden = !show; guard show else { return }
         let (t, d) = clockWords(now), c = t + d, k = "\(f) \(cv.left) \(cv.right) \(cv.bottom)"

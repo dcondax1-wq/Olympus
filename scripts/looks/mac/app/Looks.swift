@@ -6,7 +6,7 @@ let filesBase = "https://raw.githubusercontent.com/dcondax1-wq/Olympus/looks-fil
 /// What the widgets read, every 15 minutes, read only.
 let wordsBase = "https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/"
 /// The look a fresh install starts with.
-let firstLook = "horizon"
+let firstLook = "blackout"
 /// The design shows the payout on the PC only. true = on the Mac too.
 let showPay = false
 

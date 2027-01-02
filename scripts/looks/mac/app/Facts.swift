@@ -46,7 +46,15 @@ func clockWords(_ t: Date) -> (String, String) { (part("h:mm").string(from: t), 
 enum Files {
     static let home = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Olympus Looks"), folder = home.appendingPathComponent("files")
     static var base: String { ProcessInfo.processInfo.environment["OLY_LOOKS"] ?? UserDefaults.standard.string(forKey: "base") ?? filesBase }
-    static func film(_ l: String) -> URL? { let u = folder.appendingPathComponent(l + ".mp4"); return FileManager.default.fileExists(atPath: u.path) ? u : nil }
+    /// the film for a screen this many pixels wide: the sharp one for a MacBook screen, the normal one for the rest, and either one before none
+    static func sizes(_ px: CGFloat) -> [Int] { px > 2200 ? [2880, 1920] : [1920, 2880] }
+    static func film(_ l: String, _ px: CGFloat) -> URL? { sizes(px).map { folder.appendingPathComponent("\(l)-\($0).mp4") }.first { FileManager.default.fileExists(atPath: $0.path) } }
+    /// how wide the screens of this Mac are, in pixels
+    static func screens() -> [CGFloat] {
+        var ids = [CGDirectDisplayID](repeating: 0, count: 16), n: UInt32 = 0; CGGetActiveDisplayList(16, &ids, &n)
+        let w = ids.prefix(Int(n)).compactMap { CGDisplayCopyDisplayMode($0) }.map { CGFloat(max($0.pixelWidth, $0.pixelHeight)) }; return w.isEmpty ? [1920] : w
+    }
+    static var wanted: [Int] { Set(screens().map { sizes($0)[0] }).sorted(by: >) }
     static func picture(_ n: String) -> URL? { ["webp", "jpg", "png"].map { folder.appendingPathComponent(n + "." + $0) }.first { FileManager.default.fileExists(atPath: $0.path) } }
     static func good(_ u: URL, _ n: String) -> Bool {
         if n.hasSuffix(".mp4") { guard let h = try? FileHandle(forReadingFrom: u), let d = try? h.read(upToCount: 12) else { return false }; return d.count == 12 && d[4..<8] == Data("ftyp".utf8) }
@@ -67,16 +75,16 @@ enum Files {
         if h.statusCode == 304 { return false }; guard h.statusCode == 200, take(tmp) else { return nil }
         try? (h.value(forHTTPHeaderField: "ETag") ?? "").write(to: mark, atomically: true, encoding: .utf8); return true
     }
-    /// everything; tells which files are new
-    static func bring(_ say: (String) -> Void = { _ in }) async -> [String] {
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true); var new: [String] = []
-        let first = UserDefaults.standard.string(forKey: "look") ?? firstLook
-        for l in looks.sorted(by: { a, b in a.id == first && b.id != first }) {
-            for n in ["webp", "jpg"] { if let r = await get("\(l.id).\(n)") { if r { new.append("\(l.id).\(n)") }; break } }
-            if l.id == "summit", await get("peak.webp") == true { new.append("peak.webp") }
-            let f = await get(l.id + ".mp4"); if f == true { new.append(l.id + ".mp4") }
-            say("   \(l.name): " + (picture(l.id) == nil ? "did not arrive" : film(l.id) == nil ? "picture is here, the film comes later" : "ready"))
+    /// all pictures, then the films (only the look that goes on first when `one`); tells about every new file as it arrives
+    static func bring(one: Bool = false, _ got: @escaping (String) -> Void = { _ in }) async {
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true); let fm = FileManager.default
+        let first = UserDefaults.standard.string(forKey: "look") ?? firstLook, all = looks.filter { $0.id == first } + looks.filter { $0.id != first }
+        for l in all {
+            for n in ["webp", "jpg"] { if let r = await get("\(l.id).\(n)") { if r { got("\(l.id).\(n)") }; break } }
+            if l.id == "summit", await get("peak.webp") == true { got("peak.webp") }
         }
-        return new
+        for l in one ? Array(all.prefix(1)) : all { for w in wanted { for s in w == 2880 ? [2880, 1920] : [1920] {
+            let n = "\(l.id)-\(s).mp4"; if let r = await get(n) { if r { got(n) }; break }; if fm.fileExists(atPath: folder.appendingPathComponent(n).path) { break }
+        } } }
     }
 }
