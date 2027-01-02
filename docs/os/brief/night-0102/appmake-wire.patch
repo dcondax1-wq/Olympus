@@ -1,5 +1,5 @@
 diff --git a/tools/jarvis_deep/make/view.js b/tools/jarvis_deep/make/view.js
-index 6a5e5099e..d0c1add20 100644
+index 104ad479f..58173975a 100644
 --- a/tools/jarvis_deep/make/view.js
 +++ b/tools/jarvis_deep/make/view.js
 @@ -11,11 +11,11 @@
@@ -49,30 +49,31 @@ index 6a5e5099e..d0c1add20 100644
  /** the thing at these widths in a frame nobody sees. Never throws, never waits longer than 8 seconds a width; what it could not look at is left out */
  export async function measure(thing, widths = [390, 1280], W = window) {
 diff --git a/tools/jarvis_deep/mind/index.js b/tools/jarvis_deep/mind/index.js
-index a6577da4b..be5cafca4 100644
+index dc492bec8..4d0a0807e 100644
 --- a/tools/jarvis_deep/mind/index.js
 +++ b/tools/jarvis_deep/mind/index.js
-@@ -104,12 +104,12 @@ export async function createMind(env) {
+@@ -105,13 +105,13 @@ export async function createMind(env) {
    }
  
    /* ------------------------------------------------------------------ the maker (../make/SEAM.md): "build me ..." starts at once and goes on beside the talk */
--  let maker = null; try { maker = createMaker({ get sample() { return sample; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, order: orders, now, web: !cfg.computer, measure: env.measure || null }); } catch (e) { maker = null; }
-+  let maker = null; try { maker = createMaker({ pics: true, get sample() { return sample; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, order: orders, now, web: !cfg.computer, measure: env.measure || null }); } catch (e) { maker = null; }
+-  let maker = null; try { maker = createMaker({ get sample() { return sample || SAMPLE; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, /* read when needed: on a real page they come after the maker */ order: orders, now, web: !cfg.computer, measure: env.measure || null }); } catch (e) { maker = null; }
++  let maker = null; try { maker = createMaker({ pics: true, get sample() { return sample || SAMPLE; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, /* read when needed: on a real page they come after the maker */ order: orders, now, web: !cfg.computer, measure: env.measure || null }); } catch (e) { maker = null; }
    const openThing = (opt) => { let id = (opt && opt.open) || ''; try { id = id || (env.openThing && env.openThing()) || (ui.thing && ui.thing()) || ''; } catch (e) { /* none */ } if (id) return String(id.id || id); const l = thread.last; return l && l.lane === 'make' && l.thing ? l.thing : ''; };
+   const idOf = (t) => (typeof t === 'string' ? t : (t && t.id) || '');
    /** his sentence to the maker first. A job = he gets its one line now; the work has its own stop and no question ends it. null = not for the maker */
-   function workshop(q, opt) {
+   async function workshop(q, opt) {
      if (!maker || !sample) return null; const open = openThing(opt); if (ours(q, !!open)) return null; if (asked && !/^(?:please |now |ok |okay )*(?:make|build|create|design|write)\b/i.test(q)) return null;
--    let job = null; try { const k = known && known.ok ? known.about(q) : { near: [], more: [] }; job = maker.hear(q, { open, about: [...k.near, ...k.more].slice(0, 12), pictures: arr(opt && opt.images).length }); } catch (e) { return null; } if (!job) return null; asked = null;
-+    let job = null; try { const k = known && known.ok ? known.about(q) : { near: [], more: [] }; job = maker.hear(q, { open, about: [...k.near, ...k.more].slice(0, 12), images: arr(opt && opt.images) }); } catch (e) { return null; } if (!job) return null; asked = null;
-     const line = String(job.text || job.said || 'On it.'), key = 'm' + (job.id || now().toString(36)); thread.add({ q, a: line, lane: 'make', open: false, key, thing: (job.thing && job.thing.id) || open || '' });
-     Promise.resolve(job.done).then((d0) => { const d = job.reply || (d0 && !d0.sections ? d0 : {}) || {}, T = (d0 && (d0.sections ? d0 : d0.thing)) || job.thing; if (!d0 && !job.reply) return; thread.patch(key, { thing: (T && T.id) || open || '', a: cut([d.text || line, T ? about(T) : ''].filter(Boolean).join('\n'), 3000) }); panels(); return quiet().then(() => { if (d.say && ui.say && d.error !== 'cancelled' && job.state !== 'stopped') ui.say(d.say); }); }).catch(() => {});
+-    let job = null; try { const k = known && known.ok ? known.about(q) : { near: [], more: [] }; job = maker.hear(q, { open, about: [...k.near, ...k.more].slice(0, 12), pictures: arr(opt && opt.images).length }); if (job && typeof job.then === 'function') job = await LATE(job, 20000, null);          /* after a reload it fetches the open thing first */ } catch (e) { return null; } if (!job) return null; asked = null;
++    let job = null; try { const k = known && known.ok ? known.about(q) : { near: [], more: [] }; job = maker.hear(q, { open, about: [...k.near, ...k.more].slice(0, 12), images: arr(opt && opt.images) }); if (job && typeof job.then === 'function') job = await LATE(job, 20000, null);          /* after a reload it fetches the open thing first */ } catch (e) { return null; } if (!job) return null; asked = null;
+     const line = String(job.text || job.said || 'On it.'), key = 'm' + (job.id || now().toString(36)); thread.add({ q, a: line, lane: 'make', open: false, key, thing: idOf(job.thing) || open || '' });
+     Promise.resolve(job.done).then(async (d0) => { const d = await job.reply || (d0 && !d0.sections ? d0 : {}) || {}, T = (d0 && (d0.sections ? d0 : d0.thing)) || (typeof job.thing === 'object' ? job.thing : null); if (!d0 && !job.reply) return; thread.patch(key, { thing: idOf(T) || idOf(job.thing) || open || '', a: cut([d.text || line, T ? about(T) : ''].filter(Boolean).join('\n'), 3000) }); panels(); return quiet().then(() => { if (d.say && ui.say && !ui.thing /* the workshop says it itself */ && d.error !== 'cancelled' && job.state !== 'stopped') ui.say(d.say); }); }).catch(() => {});
      return full({ text: line, from: 'Workshop', job, private: false });
-@@ -208,7 +208,7 @@ export async function createMind(env) {
+@@ -210,7 +210,7 @@ export async function createMind(env) {
          if (lists.can && thread.last && thread.last.kind === 'do' && /^(?:undo(?: (?:that|it))?|take (?:that|it) back|put (?:it|that|them) back|no,? undo(?: that)?)[.!]?$/i.test(Q)) return done(Q, { ...lists.undo(), from: 'Your list' });
          if (W && W.do !== 'event') { asked = null; return await doWrite(Q, W, o, step); }
-         if (!L && !W) { const w = workshop(Q, o); if (w) return w; }
+         if (!L && !W) { const w = await workshop(Q, o); if (w) return w; }
 -      }
-+      } else if (q && !calm(Q)) { const w = workshop(Q, o); if (w) return w; }      // with photos: a thing made from them, or a photo for the thing on the screen
++      } else if (q && !calm(Q)) { const w = await workshop(Q, o); if (w) return w; }      // with photos: a thing made from them, or a photo for the thing on the screen
        /* "open Spotify", "look at my screen": his own computer reads his exact words first (../hands/, only in the installed app); null = not for it */
        const C = calm(Q), H = C && !C.hands ? null : myHands(); if (H && H.hear && !arr(opt.images).length && !asked) {
          const last = thread.last, h = await Promise.resolve(H.hear(Q, { before: last ? last.q : '', signal: ctl.signal, onStep: step })).catch(() => null); if (ctl.signal.aborted) return E('cancelled', { text: '' });

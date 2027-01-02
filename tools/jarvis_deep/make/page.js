@@ -75,7 +75,13 @@ export const POLICY = `<meta http-equiv="Content-Security-Policy" content="defau
 
 /** the page he saves: one file, nothing to fetch */
 /* his photos stand in the page as pic:p1 (pics.js) */
+/* a game or a tool brings a script of its own: in the file too it runs in a closed frame, so it can neither leave the page nor open another */
+const SHUT = { game: 1, tool: 1 }, q = (x) => String(x).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 export function whole(t) {
+  if (!SHUT[t.kind]) return file(t); const bg = (/--bg:(#[0-9a-f]{6})/.exec(String(t.css || '')) || [])[1] || '#ffffff', dark = /color-scheme:dark/.test(String(t.css || ''));
+  return `<!doctype html>\n<html lang="en">\n<head>\n${POLICY}\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(t.title)}</title>\n<style>html,body{margin:0;height:100%;overflow:hidden;background:${bg};color-scheme:${dark ? 'dark' : 'light'}}iframe{display:block;border:0;width:100%;height:100vh;height:100dvh}</style>\n</head>\n<body>\n<iframe sandbox="allow-scripts" title="${esc(t.title)}" srcdoc="${q(file(t))}" autofocus></iframe>\n<script>{const f=document.querySelector('iframe'),go=()=>f.focus();f.addEventListener('load',go);addEventListener('focus',go);go()}</script>\n</body>\n</html>\n`;
+}
+function file(t) {
   const d = (t.plan && (t.plan.promise || t.plan.assumed)) || t.title, inner = (t.sections || []).filter((s) => s && s.html).map((s) => paint(s.html, t.pics)).join('\n');
   return `<!doctype html>\n<html lang="${/^[a-z]{2}(?:-[A-Z]{2})?$/.test((t.spec && t.spec.lang) || '') ? t.spec.lang : 'en'}">\n<head>\n${POLICY}\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>${esc(t.title)}</title>\n<meta name="description" content="${esc(String(d || '').slice(0, 180))}">\n<style>\n${paint(t.css, t.pics).replace(/<\/style/gi, '<\\/style')}\n</style>\n</head>\n<body class="k-${esc(t.kind)}">\n${inner}\n<script>${KIT.replace(/<\/script/gi, '<\\/script')}</script>\n</body>\n</html>\n`;
 }
