@@ -63,6 +63,31 @@ hands.note       // one line when something is missing, or ''
 The numbers of his computer go to `window.JSTATS(s)` (and `window.JSTATS_LAST`); the SYSTEM CORE panel shows them instead of the page's own four bars.
 Jobs register themselves in `window.JHANDS`; the mind calls them. `ask: 'first'` goes through `env.ui.confirm`.
 
+## The maker and the workshop (2027-01-02: APPMAKE makes, APPMIND calls, APPFACE shows)
+Who does what: `deep.js` creates the maker once and keeps it (`env.maker() -> maker | null`); the mind calls `env.maker().hear(text, { open })` before its order rule and answers
+with one line; the face shows the workshop **by itself from the events**, so nobody has to open anything. No `make/index.js` in the build = `env.maker()` is null and all stays as it was.
+```js
+// make/index.js
+export function createMaker({ sample, db, uid, downloads, order, now, measure }) -> maker      // each may be null. order(thing) = the mind's "put it online" (his yes sheet)
+   measure(thing, [390, 1280]) -> Promise<[{ width, height, over, small, dead, empty, pale, errors, faults: ['plain sentence'] }]>      // the face's closed frame, nothing shown. [] = it could not
+maker.on(fn) -> off                 // EVERY event of every job goes here. fn must be allowed to throw
+maker.hear(text, { open }) -> null | job            open = the id on the screen or null. May be a promise. null = not for the maker
+maker.change(id, text) -> job       maker.stop(job?)        maker.undo(id) -> thing | null        maker.save(id, kind?) -> true | { copy: text } | false
+maker.list() -> [{ id, kind, title, v, at }] (promise, newest first)        maker.open(id, v?) -> thing (promise)        maker.versions?(id) -> [{ v, at, note }]
+maker.remove?(id)                   maker.online?(id) -> { text }           maker.set?(id, { title } | { blank, value }) -> thing | job
+job = { id, thing: id of the thing, kind, title, text /* his line: what was assumed and the ONE open question */, done: Promise<thing | null>, stop() }
+// events, always { type, job: job id, id: thing id }
+start { kind, title, text, change? /* true = the open thing is being changed */ }
+plan  { plan: { look, parts: [{ id, label, why? }], extras: [{ what, why }], blanks: [] }, css, title? }
+part  { part: { id, label, html }, live? }          // live: true = these are the words so far (every 150 ms is enough); without it the part is finished
+step  { text, kind? }                              // only what really happens now: "Looking at what good roofing sites show"
+check { text?, faults?: [] }                       // the finished thing is being looked at
+done  { thing, text?, credits? }                   // thing = { id, kind, title, v, spec, plan, css, sections: [{ id, label, html }], credits: [], at }
+fail  { error: { code, text }, thing? }            // code 'cancelled' = he stopped it. thing = what stands, if anything stands
+```
+Order of sections = `plan.parts`. A section comes in with its `id` again = it replaces the old one. Scripts belong in a section's `html`; they run only in the closed frame, once the section is finished.
+In the page: `window.JWORK.open(thing | id)`, `.close()`, `.shelf()`, `.current` (the open id or null).
+
 ## Build (APPBRAIN owns `tools/jarvis_deep.py`; the page itself is built by `face/build.py`)
 `face/build.py` has one function: `write(folder, cfg) -> [module names]`. It writes `index.html` (styles, fonts, first picture and script inside) and
 `face3d.js` (three.js and the reactor, loaded after the first picture) into `folder`, and finds `mind/index.js` and `hands/index.js` by itself.
