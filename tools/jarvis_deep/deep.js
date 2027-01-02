@@ -18,6 +18,7 @@ import { measure } from './make/view.js';
 import { createWorkshop } from './face/workshop.js';
 import { createChimes } from './face/chimes.js';
 import { shrinkPhoto } from './extras.js';
+import { urgent, dark, going } from '../jarvis/plain.js';
 
 const CFG = window.JARVIS_DEEP_CFG || {}, W = window, D = document, R = D.documentElement, $ = (id) => D.getElementById(id), PC = R.dataset.oct === '1', field = $('q'), form = $('ask');
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* this visit only */ } } };
@@ -59,8 +60,11 @@ function caps() {
 
 /* ------------------------------------------------------------------ one question */
 let streaming = false, chip = false;
+/** an emergency, or words while one is going on: it waits for nothing, not for a photo either (GUARD) */
+const alarm = (t) => { try { const q = String(t || ''); return !!(going() || dark(q) || urgent(q)); } catch (e) { return true; } };
+const HALT = /^(?:jarvis,? )?(?:please )?(?:stop|cancel|quit|enough|never ?mind|forget it)(?: (?:it|that|now|please|talking))*[.!]*$/i;
 async function ask(text, o = {}) {
-  if (adding && !o.images) { note('One moment, your photo.'); await Promise.race([adding, new Promise((k) => setTimeout(k, 8000))]); }
+  if (adding && !o.images && !alarm(text) && !HALT.test(String(text || '').trim())) { stopAsk(); const mine = run; note('One moment, your photo.'); await Promise.race([adding, new Promise((k) => setTimeout(k, 8000))]); if (run !== mine) return; }      // he stopped, asked anew or needs help now: the one that waited never comes back over it
   const q = String(text || '').trim(); if (!q && !photos.length) return; if (sheets.on) sheets.close(); if (screen(q, o)) return; stopAsk(); const me = ++run, c = (ctl = new AbortController()), pics = o.images || photos; streaming = false; setPhotos([]); note('');
   if (!o.voice) voice.hush(); const asked = q || 'What is in this picture?'; bare(); made = 0; const told = work && !pics.length ? work.wrap(asked) : asked; answer.start(asked, { photos: pics.map((p) => p.src) }); room.go('think'); voice.begin({ q: asked, voice: !!o.voice }); mood(); fire('jarvis:ask', { q: asked });
   const on = () => me === run && !c.signal.aborted, words = (w) => { if (!on() || !w || made === me) return; if (!streaming) { streaming = true; room.go('answer'); } answer.words(w); voice.words(w); room.fit(big(w)); mood(); };

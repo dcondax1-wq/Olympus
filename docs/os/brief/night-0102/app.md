@@ -1,5 +1,5 @@
 # The Claude-app JARVIS, joined (branch `night-0102-app`)
-**State: join 5, with the real maker and GUARD's patches. It works end to end with a pretend Claude. Every app check is green. The final join comes after the teams' last push at 5:00.**
+**State: join 6, with the real maker and GUARD's patches. It works end to end with a pretend Claude. Every app check is green. The final join comes after the teams' last push at 5:00.**
 | Part | Joined at |
 |---|---|
 | APPMIND | 31e7dae1c, and the fixes below, made on this branch |
@@ -14,7 +14,7 @@
 4. The words of a made thing did not reach the talk, so "it" knew less. Fixed. A page saved to Notion carried the words of its menu. Fixed.
 5. The spare page of `make/files.js` and every saved html file now start with GUARD's policy line.
 6. GUARD's holes, closed: a calendar entry he stopped could still be written by a late yes; "my grocery list" did not reach his list beside an open page; the same line could stand twice; a game could send him to another address (a disguised way, `window['loc' + 'ation']`, is still open in a saved game); "add this picture to my notes" put it into the page.
-7. A photo sent before it had finished loading was left behind without a word. The question now waits for it (`deep.js`).
+7. A photo sent before it had finished loading was left behind without a word. The question now waits for it (`deep.js`). In join 5 that wait also held back an emergency by 8 seconds (found by GUARD): do not publish d800ccbab. Now an emergency and "stop" wait for nothing, and a question that waited never comes back over them (`test_breakers_wait.cjs` 5, `test_n0102_app_wait.cjs` 3).
 ## Used as the owner would (phone 402 x 874 and 1440 x 900, pretend Claude and database)
 Works: a website, more serious, a gallery, a bigger headline, undo, a question in the middle, a reload, "show me the website you made", a change after it, saving the file, a deck, a business plan and a new price in it, Stop and "go on", two wishes at once, a slow Claude with a free question beside it, a cut-off answer, a dropped line, three jobs in one sentence, a reload in the middle and "go on", a page to Notion up to his yes, his photo into the page, after a reload and in the saved file. No sideways scroll anywhere.
 ## Tests
