@@ -1,0 +1,73 @@
+// A farm, orchard, farm stand or farmers market: what the page says. Format: README.md
+export default {
+  id: 'farm', say: 'farm', thing: 'harvest', town: 'Lancaster',
+  names: ['Long Row Farm', 'Muddy Boots Farm', 'The Two Mile Farm Stand'],
+  hero: { h: ['Picked this morning. Gone by Sunday.', 'It tastes like it used to.', 'Come and see where it grows.'],
+    sub: 'Vegetables, fruit, eggs and flowers from our fields near {town}. Buy at the stand, take a box home every week, or bring the children and pick it yourselves.' },
+  go: 'Ask for a box', call: 'Call the farm',
+  strip: ['Picked the same day', 'What is in season', 'Come and look around', 'Muddy boots welcome'],
+  about: { h: 'A tomato should run down your chin.',
+    p: ['Most of them are picked green and ride in a truck for a week. They are red, round and taste of water, and after a few winters you forget that it was ever different.',
+      'Here it is simple. We pick in the morning, and at ten it lies on the table. Sometimes a cucumber is crooked and sometimes the beans are late, because this is a field and not a factory. Ask whatever you like, the people who grow it are standing right there.'] },
+  svc: { h: 'What you can take home', p: 'It changes every week with the weather.', list: [
+    { n: 'The stand', t: 'Whatever was ripe this morning, with the price on a board. Bring a bag, and ask what to do with the odd looking ones.', from: '3', i: 'bag' },
+    { n: 'The weekly box', t: 'Enough for two or for five, with a note on what it is and how to cook it. Pause it when you go on vacation.', from: '28', per: 'week', i: 'box' },
+    { n: 'Pick your own', t: 'Strawberries in June, apples in the fall. You pay by weight, and what you eat on the way is between you and the plant.', from: '4', per: 'pound', i: 'hand' },
+    { n: 'Eggs and honey', t: 'The hens run around outside and lay less in winter, so come early then. The honey tastes different in every season.', from: '6', i: 'sun' },
+    { n: 'Flowers', t: 'Cut by the bucket, tied while you wait. They last, because they were still growing at breakfast.', from: '12', i: 'flower' },
+    { n: 'Birthdays and classes', t: 'Two hours among the rows and the animals, with something to eat at the end. Children go home dirty and sleep well.', from: '180', i: 'people' }] },
+  steps: { h: 'From the field to your kitchen', list: [
+    ['Look what is ripe', 'The list is on this page, and it is honest.'],
+    ['Stop by or order a box', 'The stand for today, the box for every week.'],
+    ['Pick it up', 'At the farm or at a place in town. It waits in the shade.'],
+    ['Cook something simple', 'Good vegetables need salt, butter and ten minutes.']] },
+  why: { h: 'How to buy from a farm', list: [
+    ['Ask when it was picked', 'Today or yesterday is the right answer. If nobody knows, it came on a truck.'],
+    ['Nobody has everything', 'Strawberries in January do not grow here. A stand that sells them buys them too.'],
+    ['Crooked is fine', 'Shape is for supermarkets. Taste comes from sun and time.'],
+    ['You may look around', 'Ask to see the field or the hens. A farm with nothing to hide likes to show you.']] },
+  more: [
+    { id: 'season', type: 'season', label: 'What is ripe', what: 'The year on the farm', why: { any: 'It is the first question, and a calendar brings people back four times a year.' },
+      h: 'The year on the farm', p: 'Roughly. The weather has the last word.', list: [
+        ['Spring', 'Salad, radishes, peas, asparagus. The first strawberries at the end, and they never last until noon.'],
+        ['Summer', 'Tomatoes, sweet corn, beans, zucchini, berries, flowers. Everything at once, so bring a big bag.'],
+        ['Fall', 'Apples, pumpkins, squash, potatoes, cabbage. Good weather for picking with children.'],
+        ['Winter', 'Roots, onions, kale, eggs, honey. The stand is small then, and the coffee is hot.']] },
+    { id: 'board', type: 'board', label: 'This week', what: 'A price board like at the stand', why: { any: 'Prices on a page save the phone call and bring the car.' },
+      h: 'On the table this week', p: 'An example week. Yours goes here.', groups: [
+        ['Vegetables', [['Tomatoes', 'a pound', '4'], ['Salad', 'one big head', '3'], ['Potatoes', 'five pounds', '6'], ['Carrots', 'a bunch, with the green', '3']]],
+        ['And the rest', [['Eggs', 'a dozen', '6'], ['Honey', 'a jar', '11'], ['Flowers', 'a bunch', '12'], ['Apples', 'a bag', '8']]]] },
+    { id: 'keep', type: 'care', label: 'Keep it fresh', what: 'Where everything goes at home', why: { any: 'People who throw less away buy again.' },
+      h: 'How to keep it fresh', p: 'Half of what gets thrown away was in the wrong place.', list: [
+        ['Tomatoes', 'Never in the fridge. On the counter, stem down.'],
+        ['Carrots and radishes', 'Cut off the green, then into the fridge. The leaves drink them dry.'],
+        ['Salad', 'Wash it, dry it, put it in a box with a paper towel. It lasts a week.'],
+        ['Potatoes and onions', 'Dark and cool, and apart from each other.'],
+        ['Berries', 'Eat them in the car. Nothing else works.']] },
+    { id: 'visit', type: 'checks', label: 'Plan a visit', what: 'What to bring to the farm', why: { any: 'Families decide on the evening before, and this is the page they read.' },
+      h: 'Coming with children?', p: 'Six things, and it will be a good day.', list: [
+        ['Boots or old shoes', 'It is a field. Even when it is dry it is a field.'],
+        ['A hat and water', 'There is not much shade between the rows.'],
+        ['Bags or a box', 'You will pick more than you planned.'],
+        ['Cash', 'Cards work when the signal does.'],
+        ['The dog stays home', 'The hens have asked us to say this.'],
+        ['Second clothes', 'For the smallest ones, and you know why.']], end: 'See you between the rows.' }],
+  calc: { h: 'Which box fits you?', p: 'Two or three taps, and you can change it every week.', base: 0, per: 'month', note: 'Example prices. You can pause a week until the day before.', fields: [
+    { k: 'per', q: 'How many people eat?', min: 1, max: 8, step: 1, start: 3, unit: 'people', rate: 36 },
+    { k: 'x', q: 'How often do you cook?', opts: [['Twice a week', 0.7], ['Most days', 1], ['Every day', 1.25]] },
+    { k: 'plus', q: 'With it', opts: [['A dozen eggs a week', 24], ['Flowers', 40], ['A jar of honey', 11]] }] },
+  gal: { h: 'Around the farm', caps: ['Still warm from the sun', 'This morning', 'Early, before the heat', 'For the kitchen table', 'The quiet end', 'Out of the oven'] },
+  area: { h: 'Just outside {town}', p: 'Follow the handwritten sign and turn at the red mailbox. We also bring boxes to a pick up place in town once a week.' },
+  faq: [
+    ['Is it organic?', 'Ask us how we grow each thing and we tell you exactly. The word has strict rules, and we only use it where it applies.'],
+    ['What is ripe right now?', 'Look at the list on this page or call in the morning. It changes faster than we can write.'],
+    ['Can we pick ourselves?', 'In season, yes. Call before you drive out, because after a busy Saturday the rows are empty.'],
+    ['Can I choose what is in the box?', 'You tell us two things you never want to see, and we leave them out. The rest is a surprise with a recipe.'],
+    ['Can I bring my class?', 'Gladly. Up to twenty five children, two hours, with boots.'],
+    ['Do you deliver?', 'To one pick up place in town every week. For larger orders we talk about it.'],
+    ['What happens when it rains?', 'The stand has a roof and the field does not. Picking is off in a thunderstorm.']],
+  form: { h: 'Write to the farm', p: 'We read it in the evening, when the boots are off.', what: ['The weekly box', 'What is ripe?', 'Pick your own', 'Flowers', 'A class or a birthday', 'For my restaurant'], ask: 'How many are you, and what do you never eat?' },
+  hours: [['Tue to Fri', '10 AM to 6 PM'], ['Saturday', '8 AM to 4 PM'], ['Sun and Mon', 'Closed']],
+  offer: ['First box, smaller price', 'Try one week for twenty dollars. If you do not cook it, you were honest with yourself.'],
+  team: ['The one in the field', 'The one at the stand', 'The one the hens follow'],
+};

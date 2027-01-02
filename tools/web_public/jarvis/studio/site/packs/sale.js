@@ -1,0 +1,63 @@
+// A yard, garage or moving sale: what the page says. Format: README.md
+export default {
+  id: 'sale', say: 'yard sale', thing: 'sale', town: 'Columbus',
+  names: ['The Saturday Driveway Sale', 'Everything Must Walk', 'The Maple Street Yard Sale'],
+  hero: { h: ['Our garage is full. Your turn.', 'Come early. The good lamp goes first.', 'One driveway, twenty years of stuff.'],
+    sub: 'A yard sale in {town}: furniture, tools, books, toys and things we cannot explain. Prices are on the stickers, the coffee is on us, and toward the end everything gets cheaper.' },
+  go: 'Ask about something', call: 'Call us',
+  strip: ['Prices on every sticker', 'Half price at the end', 'We help you carry', 'Coffee while you look'],
+  about: { h: 'It was all important once.',
+    p: ['A house collects things. The bread machine from that one winter, skis in three sizes, a box of cables that belongs to nothing. It is good stuff, it just does not live with us anymore.',
+      'So it stands in the driveway on Saturday, washed, tested and with a fair price on it. Pick it up, turn it around, plug it in. And if you want to tell us about your garage, we have a chair for you as well.'] },
+  svc: { h: 'What is on the tables', p: 'The big things first. There are many more small ones.', list: [
+    { n: 'Furniture', t: 'A sofa that two people can carry, a desk, four chairs that match and two that do not. Measure your door before you come.', from: '15', i: 'home' },
+    { n: 'Tools and garden', t: 'Hand tools, a ladder, pots, a mower that starts on the second pull. Everything with a plug can be tested on the spot.', from: '2', i: 'hammer' },
+    { n: 'Kitchen', t: 'Cast iron pans, glasses by the box, the good casserole. Wrapped in newspaper if you drive home over a bumpy road.', from: '1', i: 'cup' },
+    { n: 'Books, records, games', t: 'One dollar each or six for five. The puzzles are complete, we counted them on two long evenings.', from: '1', i: 'book' },
+    { n: 'Clothes and shoes', t: 'Washed, sorted by size, on a real rack. Coats are cheap in summer and children grow fast.', from: '2', i: 'shirt' },
+    { n: 'The free box', t: 'For things that are too good for the trash and too odd for a sticker. Take one, or take the box.', i: 'heart' }] },
+  steps: { h: 'How Saturday goes', list: [
+    ['The doors open', 'Or rather the garage door. Not before, please, because we are still in our slippers.'],
+    ['Look and ask', 'Everything has a sticker. Make an offer if you take more than one thing.'],
+    ['The last two hours, half price', 'The furniture too. Waiting is a gamble, and some people enjoy that.'],
+    ['The end', 'What is left goes to charity. Big things can be picked up later that day.']] },
+  why: { h: 'What makes a good yard sale', list: [
+    ['Prices you can see', 'Nobody likes to ask forty times. There is a sticker on everything.'],
+    ['A plug to test things', 'We have a long extension cord. Try the toaster before it is yours.'],
+    ['Somebody helps you load', 'Two strong people and a blanket for the roof of your car.'],
+    ['What is broken says so', '"Works if you hold the button" is written on it, so you know what you are buying.']] },
+  more: [
+    { id: 'best', type: 'board', label: 'Best finds', what: 'The pieces worth driving for', why: { any: 'People come for one thing and leave with five, so the page shows them the one thing.' },
+      h: 'Worth the drive', p: 'Example pieces. Yours go here with a picture each.', groups: [
+        ['Big', [['Oak desk', 'two drawers, one scratch', '60'], ['Sofa, grey', 'no pets, no smoke', '90'], ['Bike, 26 inch', 'new tires', '45']]],
+        ['Small', [['Record player', 'works, with a new needle', '35'], ['Cast iron pan', 'ready to use', '12'], ['Box of toy trains', 'about forty pieces', '20']]]] },
+    { id: 'sign', type: 'compare', label: 'When to come', what: 'Choice, price or peace and quiet', why: { any: 'It answers the one question everybody has, and it spreads the crowd.' },
+      h: 'When should you come?', p: 'It depends on what kind of shopper you are.', cols: ['Choice', 'Prices', 'The mood'], rows: [
+        ['The first hour', 'Everything is there', 'On the sticker', 'Busy, and a little competitive'],
+        ['The middle', 'Still a lot', 'Make an offer', 'Coffee and neighbors'],
+        ['The last two hours', 'What is left', 'Half', 'Relaxed, good for treasure hunters']] },
+    { id: 'bring', type: 'checks', label: 'What to bring', what: 'A short list for the car', why: { any: 'Somebody without cash or a tape measure leaves without the desk.' },
+      h: 'Before you leave the house', p: 'Tick it off.', list: [
+        ['Cash, small bills', 'Ones and fives make everybody happy.'],
+        ['A tape measure', 'And the width of your door, written on your hand.'],
+        ['Room in the trunk', 'Take the stroller out first.'],
+        ['A blanket and a strap', 'We have one of each. Two are better.'],
+        ['Bags or a box', 'For the books you did not plan to buy.'],
+        ['A friend', 'Somebody has to say "we do not need that".']], end: 'You are ready. See you on Saturday.' },
+    { id: 'rain', type: 'band', label: 'If it rains', what: 'What happens in bad weather', why: { any: 'It is the question you would otherwise answer by text all morning.', rain: 'It rains on {rain} days a year in {town}, so people will ask.' },
+      h: 'Rain or shine. The garage has a roof.', p: 'If it really pours, we move to Sunday, and it says so at the top of this page.' }],
+  gal: { h: 'A look at the tables', caps: ['The good lamp', 'Shoes, hardly worn', 'Six for five', 'Two watches', 'For small builders', 'A corner we will miss'] },
+  area: { h: 'Find us in {town}', p: 'Look for the signs at the corner and the balloons at the mailbox. Park on the right side of the street, please, and the neighbors will stay our friends.' },
+  faq: [
+    ['Can I come before it opens?', 'Please do not. We know the early ones mean well, and we are still carrying tables.'],
+    ['Can you hold something for me?', 'For the first hour, if you write. After that it belongs to whoever is standing in front of it.'],
+    ['Do you take cards?', 'Cash is easiest. Ask about paying by phone, that usually works too.'],
+    ['Can I make an offer?', 'Of course, and kindly. Early we are proud, late we are tired.'],
+    ['Can you deliver the sofa?', 'We help you load it. For a few blocks we find a way, just ask.'],
+    ['Can I return something?', 'No, sorry. That is why there is a plug to test everything.'],
+    ['Is there something for children?', 'Toys, books and the free box. And lemonade, if our own children are awake.']],
+  form: { h: 'Looking for something?', p: 'Tell us what, and we look in the garage before Saturday.', what: ['A certain thing', 'Hold it for me', 'Help with carrying', 'I want to sell too', 'A question'], ask: 'What are you hoping to find?' },
+  hours: [['Saturday', '8 AM to 2 PM'], ['Sunday', 'Only if it rained'], ['Mon to Fri', 'Closed']],
+  offer: ['Fill a bag for five', 'Clothes and books in the last hour: one bag, five dollars, whatever fits.'],
+  team: ['The one with the stickers', 'The one who carries', 'The one who makes the coffee'],
+};
