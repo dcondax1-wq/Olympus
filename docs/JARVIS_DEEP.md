@@ -117,7 +117,7 @@ starts at once: `tools/jarvis_deep/make/` (all files and the seam: `make/SEAM.md
   how many buyers, the strongest alternative, the ask); amounts on a slide are added up by the page, not by Claude.
 - One thing leads to the next (`make/kin.js`): with a website open, "now a matching flyer", "a business card for them", "turn this into a deck" take its name, look, facts and words; "an invoice for this customer" is written TO
   that business. "A logo and a website for a bakery" makes both.
-- His photos (`make/pics.js`): with an order Claude sees them once and they stand in the page; "add this photo" later costs no call. Needs `docs/os/brief/night-0102/appmake-wire.patch`.
+- His photos (`make/pics.js`): with an order Claude sees them once and they stand in the page; "add this photo" later costs no call.
 - The count stands on the screen, Stop ends it, what is done is kept ("go on" finishes it).
 - Never invented: phone, address, year, license, reviews, people. They stand as marked blanks; `clean.js` takes out what a writer invents anyway.
 - On his shelf in his private database, 20 versions each, on every device. Files only from his tap (`downloads`): Word, PowerPoint, Excel, CSV, PDF, calendar, SVG, web page.
