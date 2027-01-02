@@ -1,7 +1,7 @@
 # STUDIO: a whole website from four words (branch `night-0102-studio`)
 
 **What he can now do, in his words**
-- "Build me a website": a finished 9 to 13 section page at once (name, menu, prices, calculator, questions, hours, form, phone bar), one line of what was assumed, one open question with a pick. Same for 88 trades (newest: coach, driving school, lessons, yard sale, farm, tailor / print / repair, storage, escape room / bowling, notary, security): "make a website for a plumber / my mexican restaurant / mom's 60th birthday / my online course".
+- "Build me a website": a finished 9 to 13 section page at once (name, menu, prices, calculator, questions, hours, form, phone bar), one line of what was assumed, one open question with a pick. Same for 88 kinds of pages (newest: coach, driving school, lessons, yard sale, farm, tailor / print / repair, storage, escape room / bowling, notary, security): "make a website for a plumber / my mexican restaurant / mom's 60th birthday / my online course".
 - Then just talk: "its called Sip", "make it darker", "tacos are 4 dollars", "add a photo booth for 200 a day", "he has been doing it for 30 years", "we close at 11", "take out the calculator", "put the menu first", "I don't like the blue", "the buy link is ...", "undo", "show me my websites", "save it" (one file that works offline).
 - What an owner says in passing goes on the page: "its 30 a person" (the calculator follows), "kids under 6 are free", "she speaks Spanish", "we close at midnight on weekends", "the couch is sold", "we are hiring".
 - His own day stays his: "i have a dentist appointment tomorrow at 3", "add milk", "make it 5pm" never land on an open page (65 such sentences are in the test).
