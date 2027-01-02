@@ -60,6 +60,7 @@ function inside(DARK) {
       look: { bg: solid(hero || bs.backgroundColor) || '#ffffff', ink: bs.color, head: H ? text(H) : '', headInk: hs ? hs.color : bs.color, face: hs ? hs.fontFamily.slice(0, 120) : '', accent: B ? solid(getComputedStyle(B).backgroundColor) || getComputedStyle(B).color : '' } };
   }
   const DO = {
+    deck() { toldOf = ''; tell(); },
     slide(m) { const B = D.body, w = Math.max(1, B.clientWidth), n = m.by ? Math.round(B.scrollLeft / w) + m.by : m.n; B.scrollTo({ left: n * w, behavior: m.now || still() ? 'auto' : 'smooth' }); },
     css(m) { if (!sheet) { sheet = D.createElement('style'); D.head.append(sheet); } if (sheet.textContent !== m.v) sheet.textContent = m.v; D.documentElement.style.removeProperty('background'); D.documentElement.style.removeProperty('color-scheme'); },
     order(m) { order = m.ids; for (const id of order) if (P.has(id)) { const p = P.get(id), L = [p.a, ...kids(p), p.b]; for (const n of L) D.body.append(n); } for (const [id, p] of P) if (order.indexOf(id) < 0) { for (const n of kids(p)) n.remove(); p.a.remove(); p.b.remove(); P.delete(id); } },
@@ -128,7 +129,7 @@ export function createView(host, { onTap, onDead, onEsc, onScroll, onSlide, onIn
   };
   const put = (thing) => { let p = null; p = pane(thing, { title, W, still, hear: hear1(() => p) }); p.el.style.cssText = 'position:absolute;left:0;top:0;border:0;opacity:0;transform-origin:0 0;transition:opacity .22s linear;color-scheme:normal;background:transparent'; box.append(p.el); fit(p); return p; };
   const hear1 = hear, drop = () => { clearTimeout(nextT); if (next) { next.kill(); next = null; } }, kill1 = () => { drop(); if (P) { P.kill(); P = null; } here = false; queue = []; };
-  function swap() { const old = P; clearTimeout(nextT); P = next; next = null; here = true; queue = []; beat = Date.now(); if (toTop) y = 0; else if (y) P.send({ jv: 'at', y }); toTop = false; if (sl) P.send({ jv: 'slide', n: sl, now: 1 }); if (picking) P.send({ jv: 'pick', on: true }); P.el.style.zIndex = '2'; P.el.style.opacity = '1'; setTimeout(() => { if (old) old.kill(); if (P) P.el.style.zIndex = ''; }, 260); }
+  function swap() { const old = P; clearTimeout(nextT); P = next; next = null; here = true; queue = []; beat = Date.now(); if (toTop) y = 0; else if (y) P.send({ jv: 'at', y }); toTop = false; if (sl) P.send({ jv: 'slide', n: sl, now: 1 }); P.send({ jv: 'deck' }); if (picking) P.send({ jv: 'pick', on: true }); P.el.style.zIndex = '2'; P.el.style.opacity = '1'; setTimeout(() => { if (old) old.kill(); if (P) P.el.style.zIndex = ''; }, 260); }
   /* a page as wide as the device it is shown for, made small to fit where it stands */
   function fit(p) { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; for (const x of p ? [p] : [P, next]) if (x) { const real = size === 'computer' ? Math.max(WIDE, w) : size === 'phone' ? Math.min(SLIM, w) : w, k = w / real; x.el.style.width = real + 'px'; x.el.style.height = Math.ceil(h / k) + 'px'; x.el.style.transform = k === 1 ? '' : `scale(${k})`; } }
   const ro = W.ResizeObserver ? new W.ResizeObserver(() => fit()) : null; if (ro) ro.observe(box); else W.addEventListener('resize', () => fit());
