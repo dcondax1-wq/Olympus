@@ -11,6 +11,7 @@ import { createRich, shaped, copyOf, nextOf, okLink, okPic } from '../jarvis/ric
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), box = $('ans'), words = $('ansa'), LINE = 190;
 const el = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, moves = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
 const PC = () => R.dataset.oct === '1' && innerWidth > 1020, relay = () => dispatchEvent(new Event('resize'));
+let L3 = null; const light3 = () => L3 || (L3 = import('./jarvis-rich-light.js?v=1').catch(() => { L3 = null; return null; }));      // its charts and its picture in light
 let host = null, rich = null, kind = '', mine = true, glide = 0, gt = 0, y = null, lit = null, litK = 0, pace = 0, whole = false, spoke = false, hadMd = false;
 
 /* ------------------------------------------------------------------ the pieces under the words */
@@ -48,7 +49,7 @@ const sort = (s) => (kind === 'sheet' || shaped(s) || s.length > LINE || /\n\s*\
 /** the words so far -> true = they are on the screen. live = more is coming */
 function put(text, md, live) {
   const s = nextOf(md || text || '', true).md; if (!live || !s) { clear(); return false; } if (host && !md && rich.md && hadMd) return true; hadMd = !!md;      // one beat without its shape (a check is still running on it): the words on the glass stay
-  if (!host) { words.textContent = ''; host = el('div', 'rc'); words.append(host); rich = createRich(host, { motion: moves, onGrow: grown, onEnd: () => { whole = true; box.dataset.done = '1'; grown(); } }); box.dataset.done = '0'; }
+  if (!host) { words.textContent = ''; host = el('div', 'rc'); words.append(host); rich = createRich(host, { motion: moves, onGrow: grown, onEnd: () => { whole = true; box.dataset.done = '1'; grown(); const my = host, md = rich && rich.md; if (/```chart/.test(md || '')) light3().then((m) => { if (m && host === my) m.dressUp(my, md); }); } }); box.dataset.done = '0'; }
   words.dataset.wait = '0'; be(sort(s)); rich.words(s); return true;
 }
 /** the answer is whole: the final words with their sources */
@@ -77,11 +78,11 @@ function dress(r) {
 /** a source on Wikipedia brings its own picture: the page's public title goes there, nothing of his */
 function face(title) { const my = host, c = typeof AbortController === 'function' ? new AbortController() : null; setTimeout(() => c && c.abort(), 5000); fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${title}`, { signal: c && c.signal, referrerPolicy: 'no-referrer', credentials: 'omit' }).then((r) => (r.ok ? r.json() : null)).then((j) => { const t = j && j.type === 'standard' && j.thumbnail; if (t && t.source && host === my) pics([{ src: j.originalimage && j.originalimage.width > 520 ? t.source.replace(/\/\d+px-/, '/500px-') : t.source, was: t.source, alt: j.title, credit: 'Wikipedia', href: `https://en.wikipedia.org/wiki/${title}`}]); }).catch(() => { /* the words are enough */ }); }
 function pics(list) {
-  const P = list.map((p) => ({ src: okPic(p && p.src), was: okPic(p && p.was), alt: String((p && p.alt) || '').slice(0, 120), credit: String((p && p.credit) || '').slice(0, 60), href: okLink(p && p.href) })).filter((p) => p.src).slice(0, 3), my = host; if (!P.length || !host) return; const f = el('figure', 'rpic'); let left = P.length;
+  const P = list.map((p) => ({ src: okPic(p && p.src), was: okPic(p && p.was), alt: String((p && p.alt) || '').slice(0, 120), credit: String((p && p.credit) || '').slice(0, 60), href: okLink(p && p.href) })).filter((p) => p.src).slice(0, 3), my = host; if (!P.length || !host) return; const f = el('figure', 'rpic'), pics1 = []; let left = P.length;
   const stand = () => { if (host !== my) return; if (rich.busy || !whole) { setTimeout(stand, 120); return; }      // it never pushes what he reads: it opens under the words, or before the first part that is still below the glass
-    const w = el('div', 'rpics'), n = el('div'), c = P.map((p) => p.credit).filter(Boolean)[0]; f.dataset.n = f.children.length; n.append(f); if (c) n.append(el('small', '', c)); w.append(n); be('sheet'); const end = scroller().room()[1] + 10, at = [...host.children].slice(1).find((x) => x.getBoundingClientRect().top > end); host.insertBefore(w, at || null); void w.offsetWidth; w.dataset.on = '1'; setTimeout(grown, 420); };
+    const w = el('div', 'rpics'), n = el('div'), c = P.map((p) => p.credit).filter(Boolean)[0]; f.dataset.n = f.children.length; n.append(f); if (c) n.append(el('small', '', c)); w.append(n); be('sheet'); const end = scroller().room()[1] + 10, at = [...host.children].slice(1).find((x) => x.getBoundingClientRect().top > end); host.insertBefore(w, at || null); void w.offsetWidth; w.dataset.on = '1'; setTimeout(grown, 420); light3().then((m) => { pics1.forEach(([i, p], n) => { if (!m || host !== my || !m.form(i)) i.style.opacity = ''; if (m && host === my && !n && pics1.length === 1) m.face(i, f, p); }); }); };
   const ready = () => { if (!--left && f.children.length) stand(); };
-  P.forEach((p) => { const i = el('img'), a = p.href ? Object.assign(el('a'), { href: p.href, target: '_blank', rel: 'noopener noreferrer' }) : el('span'); i.alt = p.alt; i.decoding = 'async'; i.referrerPolicy = 'no-referrer'; i.onload = () => { if (i.naturalHeight > i.naturalWidth) a.dataset.tall = '1'; a.append(i); f.append(a); ready(); }; i.onerror = () => { if (p.was && i.src !== p.was) i.src = p.was; else ready(); }; i.src = p.src; });
+  P.forEach((p) => { const i = el('img'), a = p.href ? Object.assign(el('a'), { href: p.href, target: '_blank', rel: 'noopener noreferrer' }) : el('span'); i.alt = p.alt; i.decoding = 'async'; i.referrerPolicy = 'no-referrer'; i.crossOrigin = 'anonymous'; i.onload = () => { if (i.naturalHeight > i.naturalWidth) a.dataset.tall = '1'; a.append(i); f.append(a); i.style.opacity = '0'; pics1.push([i, p]); ready(); }; i.onerror = () => { if (p.was && i.src !== p.was) i.src = p.was; else ready(); }; i.src = p.src; });
 }
 
 /** Copy takes the answer as he sees it: lists with their dashes, a table in columns, the code as it is, no marks */

@@ -1,6 +1,6 @@
 // The holograms of real light in the real page: every kind stands, says what it is, is turned, taken apart and let go; no WebGL, a lost context, still screens, interrupted halfway, twice at once, no net, after a reload.
 // node tests/test_n0102_holo_light.cjs [kinds|ways|hard ...]      made-up names only; nothing leaves the machine
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./_still.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const WEB = path.join(__dirname, '..', 'tools', 'web_public'), T = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2' };
 let good = 0, all = 0; const ok = (n, v, x) => { all += 1; if (v) good += 1; console.log(`[${v ? 'PASS' : 'FAIL'}] ${n}${v || x === undefined ? '' : '  -> ' + JSON.stringify(x).slice(0, 400)}`); };
 const ROAD = { kind: 'road', id: 'road', title: 'Flight', data: { big: '4 steps', label: '1783 to 1969', items: [['1783', 'The first balloon', 'It carried a sheep.'], ['1903', 'The first plane'], ['1927', 'Over the ocean alone'], ['1969', 'The Moon']] } };

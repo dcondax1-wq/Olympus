@@ -3,7 +3,7 @@
 import { M4, clamp, ease, mix } from './gl.js?v=1';
 import { lathe, box } from './geo.js?v=1';
 const str = (v, n) => String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
-export const stations = (d) => (Array.isArray(d && d.items) ? d.items : []).map((x) => (Array.isArray(x) ? { when: str(x[0], 20), n: str(x[1], 70), say: str(x[2], 200) } : x && typeof x === 'object' ? { when: str(x.when || x.t || x.year || x.day, 20), n: str(x.n || x.name || x.title, 70), say: str(x.say || x.text, 200) } : null)).filter((x) => x && (x.when || x.n)).slice(0, 40);
+export const stations = (d) => (Array.isArray(d && d.items) ? d.items : []).map((x) => (Array.isArray(x) ? { when: str(x[0], 20), n: str(x[1], 70), say: str(x[2], 200) } : x && typeof x === 'object' ? x.day !== undefined && x.t !== undefined ? { when: str(x.day, 24), n: str(x.t, 70), say: '' } : { when: str(x.when || x.t || x.year || x.day, 20), n: str(x.n || x.name || x.title, 70), say: str(x.say || x.text, 200) } : null)).filter((x) => x && (x.when || x.n)).slice(0, 40);
 export function make(v, env) {
   const L = stations(v.data), n = L.length; if (n < 2) return null; const m = env.model || { w: 360, sh: 400 }, A = m.w / Math.max(1, m.sh) / 2, GAP = .62, side = Math.min(.34, A * .5), y0 = -.36, seat = (k) => { const z = .30 - k * GAP; return [Math.sin(k * 1.9 + .4) * side * clamp(Math.abs(k) * .9 + .25, .25, 1), y0, z]; };
   let at = clamp(Math.round(Number((v.data || {}).at)) || 0, 0, n - 1), now = at - Math.min(3, n * .5), g = null, was = 0, half = m.sh || 300; const N = 900, cloud = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const k = i / N * 6, p = seat(k); cloud.set([p[0] * .4 + (i % 2 ? .10 : -.10), y0, p[2]], i * 3); }

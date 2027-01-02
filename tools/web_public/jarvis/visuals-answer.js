@@ -160,6 +160,12 @@ function fresh(o) {
   const m = /^(?:Task added|Reminder set|Added to (?:your |the )?(?:Planner|to-do list)): (.+?)\.?$/m.exec(o.text); if (!m) return null; const b = m[1], cut = b.search(/(?:,| \() ?(?:today|tomorrow|(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d|\d{1,2}(?::\d\d)? ?[ap]m)/i), title = (cut > 0 ? b.slice(0, cut) : b).trim(), rest = cut > 0 ? b.slice(cut) : '';
   const d = /\btoday\b/i.test(rest) ? o.now : /\btomorrow\b/i.test(rest) ? plus(o.now, 1) : dateIn(rest, o.now), t = hhmm(rest) || '', due = d ? iso(d) : t ? iso(o.now) : ''; let x = o.tasks.find((k) => !k.done && k.title.toLowerCase() === title.toLowerCase() && (!due || k.due === due)); if (!x) { x = { title, due, time: t, done: false }; o.tasks = [...o.tasks, x]; } return x;
 }
+/** "what is on my list today": what is due by today; nothing dated for today = what is open, the dated first */
+function mine(o) {
+  const open = o.tasks.filter((x) => !x.done && str(x.title)).sort(order), due = A0(o.q) ? open.filter((x) => x.due && day(x.due) <= plus(o.now, 0) || x.due === iso(o.now)) : [], L = due.length ? due : open; if (!L.length) return undefined;
+  return V('list', due.length ? 'On your list today' : 'On your list', '', { items: L.slice(0, 9).map((k) => ({ t: cap(str(k.title)), sub: soon(o.now, k) })), value: String(L.length), word: L.length === 1 ? 'thing' : 'things' }, `Your planner, on this ${HERE}`);
+}
+const A0 = (q) => /today|now|tonight/i.test(q);
 function added(o) {
   const x = fresh(o); if (!x) return undefined; if (x.due) { const d = day(x.due), n = between(o.now, d), v = dayOf({ ...o, text: '' }, d, `${n === 0 ? 'Today, ' : n === 1 ? 'Tomorrow, ' : ''}${nice(d)}`); if (v) v.data.marks = v.data.marks.map((k) => (k.label === cap(x.title) ? { ...k, fresh: true } : k)); return v || undefined; }
   const L = [x, ...o.tasks.filter((k) => k !== x && !k.done).sort(order)]; return V('list', 'On your list', '', { items: L.map((k) => ({ t: cap(k.title), sub: soon(o.now, k) })), word: L.length === 1 ? 'thing' : 'things' }, 'On this phone');
@@ -178,6 +184,7 @@ export function pictureFor(input) {
     () => (A(/^good night|end (my|the) day|wrap up/i) ? dayOf({ ...o, text: '' }, plus(now, 1), `Tomorrow, ${nice(plus(now, 1))}`) : undefined),
     () => (A(/(calendar|planner|due|coming up|on) .{0,16}(this|the) month|this month.{0,20}(calendar|planner|due)/i) ? monthOf(o) || null : undefined),
     () => (A(/(this|the|next|my) (week|7 days|seven days)|what'?s? (is )?coming up/i) && !A(/how did|made|make|lost|lose|won|trades?|bots?|earn|did i do|news|release|market/i) ? weekOf(o) || undefined : undefined),
+    () => (A(/\b(?:what(?:'s| is| do i have)?|show me|read me|tell me)\b.{0,20}\b(?:on )?(?:my |the )(?:to-?do )?(?:list|to-?dos?|tasks?)\b(?! (?:of|for (?!today)))/i) && !A(/shop|grocer|pack|wish|watch|lead|client|done|finish|week|month|tomorrow/i) && !arr(o.raw.later).length ? mine(o) : undefined),
     () => (A(/\b(today|my day|run me through|planner|calendar|agenda|when am i free)\b/i) && !A(/what should|to-?do|weather|news|trade|did i|market|nq\b|\bcall\b|\bwho\b|email|lead/i) ? dayOf(o, now, `Today, ${nice(now)}`, A(/\bfree\b/i) ? 'free' : '') || (arr(o.raw.later).length ? undefined : null) : undefined),
     () => fromRaw(o) || undefined,
     () => (A(/accounts?\b|zlarior|atlas|rapid|\b(25|50)k\b|which one|(need|left|far).{0,16}\bpass/i) && !A(/payout|trade|odds|strategy|paid/i) ? accounts(o) : undefined),
