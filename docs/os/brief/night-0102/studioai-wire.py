@@ -16,14 +16,21 @@ for name, a, z, new in STEPS:
     if s.count(a) == 1 and mid is not None and (mid in ('', new) or mid.startswith(new[:7])): s = s[:i + len(a)] + new + s[j:]; done += 1
     else: bad.append(name)
 open(P, 'w', encoding='utf-8', newline='\n').write(s); # finds in STUDIO's spoken.js: "change the phone number to 555 0142" became a price ($0142), "change the full groom to 85" wrote "is $85" over the name. A line STUDIO has changed meanwhile is left alone.
-Q = os.path.join(ROOT, 'studio/site/spoken.js'); q = open(Q, encoding='utf-8').read(); n = 0
+n = 0
 FINDS = [
     [r'!/\b(?:headline|title|text|font|letters?|space|section|part|page|site|picture|photo|button|it|this|that|version|look)\b/i.test(m[1])', r'!/\b(?:phone|number|call|address|zip|year|\d{3,}|headline|title|text|font|letters?|space|section|part|page|site|picture|photo|button|it|this|that|version|look)\b/i.test(m[1])'],
     [r'''(.{3,30}?)(?: is| are|'s| costs?)? \$?(\d{1,5})(?: ?(?:bucks|dollars))?$/i.exec(t))) { const w =''', r'''(.{3,30}?)(?: is| are|'s| costs?)? \$?(\d{1,5})(?: ?(?:bucks|dollars))?$/i.exec(t)) && !/^(?:change|make|set|put|raise|lower|replace|swap|move|add|remove) /i.test(m[1])) { const w ='''],
     [r'''(.{3,40}?) (?:to |at |for |cost )?\$? ?(\d[\d,]{1,6})(?: ?(?:bucks|dollars))?$/i.exec(t)) && !/''', r'''(.{3,40}?) (?:to |at |for |cost )?\$? ?(\d[\d,]{0,6}(?:\.\d\d)?)(?: ?(?:bucks|dollars))?$/i.exec(t)) && (m[2].length > 1 || JSON.stringify([K.C.more, K.C.svc]).toLowerCase().includes(`"${m[1].toLowerCase()}"`)) && !/'''],      # "change the latte to 5"
     [r'''if (a === s0.pack && !NAMED[m[2].toLowerCase()]) return { do: 'trade',''', r'''if (a === s0.pack && (c && c !== s0.pack || /\b(?:company|business|service|shop|studio|store|bar|truck|place)$/i.test(m[2])) && !NAMED[m[2].toLowerCase()]) return { do: 'trade','''],      # "change espresso to ristretto" rebuilt the whole site for another trade
+    [r'''|note|show)(?: in| on there| somewhere| on (?:the (?:site|page)|it))?(?: that)? ((?:we|they|i|he|she)''', r'''|note|show)(?: in| on there| somewhere| on (?:the (?:site|page)|it))?(?: that)? (?!(?:we|they|i|he|she) (?:instead|not|or)\b)((?:we|they|i|he|she)'''],      # "say I instead of we" wrote that very line on the page
 ]
-for a, b in FINDS:
-    if q.count(a) == 1: q = q.replace(a, b); n += 1
-if n: open(Q, 'w', encoding='utf-8', newline='\n').write(q); print(f'{n} small fixes in studio/site/spoken.js')
+MORE = [
+    [r'''K.label = (id) => label(id, K); const p = spoken(text, s, K); if (!p) return edit(s, text, K);''', r'''K.label = (id) => label(id, K); text = String(text).replace(/^((?:we|i|they) )(?:also )?do not (?!only\b)/i, "$1don't ").replace(/^(?:change|set) (?:the |our |my )?service areas? to (?=\S)/i, 'we serve '); const two = /^(my name is [\p{L}'.-]+(?: [\p{L}'.-]+)?) and (i .{4,})$/iu.exec(text), p = two ? { chain: [two[1], two[2]] } : spoken(text, s, K); if (!p) return edit(s, text, K);'''],      # "i do not do electrical" wrote "Not do electrical" on his page as a service
+]
+for f, L in (('spoken.js', FINDS), ('index.js', MORE)):
+    Q = os.path.join(ROOT, 'studio/site', f); q = q0 = open(Q, encoding='utf-8').read()
+    for a, b in L:
+        if q.count(a) == 1 and b not in q: q = q.replace(a, b); n += 1
+    if q != q0: open(Q, 'w', encoding='utf-8', newline='\n').write(q)
+if n: print(f'{n} small fixes in studio/site (spoken.js, index.js)')
 print(f'{done} of {len(STEPS)} places wired'); [print('  not found:', b) for b in bad]; sys.exit(1 if bad else 0)
