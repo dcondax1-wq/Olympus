@@ -26,7 +26,7 @@ export const KINDS = {
   meals: { say: 'meal plan', need: [5, 9], words: [600, 1300], must: ['every day with each meal and how to make it in a few lines', 'one shopping list by shelf, with ticks', 'what to cook ahead'] },
   study: { say: 'study plan', need: [5, 9], words: [500, 1100], must: ['what there is to learn, in order', 'day by day with a task that can be finished', 'questions to test himself', 'how to repeat'] },
 };
-const ALIAS = [[/web|site|landing|shop|store|portfolio|page/, 'site'], [/business/, 'plan'], [/deck|slide|present|pitch/, 'deck'], [/trip|travel|itinerar|vacation|holiday/, 'trip'], [/game/, 'game'], [/quiz|trivia/, 'quiz'], [/flyer|poster|card|invitation|sign|post\b|social/, 'flyer'], [/logo/, 'logo'], [/menu/, 'menu'], [/budget|money/, 'budget'], [/workout|training|gym|fitness/, 'workout'], [/meal|food|diet|recipe/, 'meals'], [/study|learn|lesson|exam/, 'study']];
+const ALIAS = [[/^(?:print|invite|invitation|coupon|certificate|sign|poster|voucher|gift ?card|announcement)/, 'flyer'], [/web|site|landing|shop|store|portfolio|page/, 'site'], [/business/, 'plan'], [/deck|slide|present|pitch/, 'deck'], [/trip|travel|itinerar|vacation|holiday/, 'trip'], [/game/, 'game'], [/quiz|trivia/, 'quiz'], [/flyer|poster|card|invitation|sign|post\b|social/, 'flyer'], [/logo/, 'logo'], [/menu/, 'menu'], [/budget|money/, 'budget'], [/workout|training|gym|fitness/, 'workout'], [/meal|food|diet|recipe/, 'meals'], [/study|learn|lesson|exam/, 'study']];
 export const kindOf = (kind) => { const k = String(kind || 'site').toLowerCase(); return KINDS[k] ? k : (ALIAS.find(([rx]) => rx.test(k)) || [0, 'doc'])[1]; };
 /** a photo belongs on these */
 export const hasPhotos = (k) => /^(?:site|trip|flyer|deck|menu)$/.test(k);
@@ -54,7 +54,7 @@ function wish({ said, spec, known, brief, kind }) {
 }
 export function planAsk(x) {
   const near = nearest(`${x.said} ${J(x.spec || {})}`, 3, x.seed || 0);
-  return list([wish(x), x.hint ? `A FIRST ROUGH PLAN FROM OUR SIDE (better it, do not just repeat it): ${J(x.hint).slice(0, 2500)}` : '', `THREE DIRECTIONS OTHERS TOOK FOR THIS TRADE (take one further, mix, or go somewhere better; never all the same): ${near.map((p) => `${p.name}: bg ${p.bg}, brand ${p.brand}, ${p.head}`).join(' | ')}`, `Today is ${x.day || ''}.`, 'Plan it now. One JSON object.']);
+  return list([wish(x), x.pre && x.pre.name ? `He already sees a first draft called ${J(x.pre.name)}. That is our placeholder, not his real name: keep it as the title, so nothing jumps under his eyes.` : '', x.pre && x.pre.town ? `He named no town. The first draft assumed ${x.pre.town}: stay with it and say so in "assumed".` : '', x.hint ? `A FIRST ROUGH PLAN FROM OUR SIDE (better it, do not just repeat it): ${J(x.hint).slice(0, 2500)}` : '', `THREE DIRECTIONS OTHERS TOOK FOR THIS TRADE (take one further, mix, or go somewhere better; never all the same): ${near.map((p) => `${p.name}: bg ${p.bg}, brand ${p.brand}, ${p.head}`).join(' | ')}`, `Today is ${x.day || ''}.`, 'Plan it now. One JSON object.']);
 }
 
 /* ------------------------------------------------------------------ the writer */
@@ -107,11 +107,12 @@ export function writer({ kind = 'site', tight = false, some = false } = {}) {
 }
 const partLine = (K) => (p, i) => `${i + 1}. ${p.id} | ${p.label}${p.words && !/^(?:menu|hero|foot|bar)$/.test(p.id) ? (K.short ? ` (about ${K.deck ? Math.min(35, p.words) : p.words} words)` : ` (${p.words} words or more, each of them worth reading)`) : ''}: ${[p.holds, p.why].filter(Boolean).join(' Why: ')}`;
 /** the work order. parts = what to write now (all of them, or what is missing); css = the stylesheet that exists already */
-export function writeAsk({ said, spec, known, brief, kind, plan, parts, css = '', classes = [], again = [], day = '', tight = false }) {
+export function writeAsk({ said, spec, known, brief, kind, plan, parts, css = '', classes = [], offer = [], again = [], day = '', tight = false }) {
   const all = plan.parts, some = parts && parts.length < all.length, now = parts || all;
   return list([wish({ said, spec: tight ? null : spec, known, brief: tight ? String(brief || '').slice(0, 900) : brief, kind }), `THE PLAN. Title: ${J(plan.title)}${plan.town ? `, town: ${J(plan.town)}` : ''}. Audience: ${plan.audience || 'people who need this now'}. Idea: ${plan.idea || ''}`, `Look: "${plan.look.name}", ${plan.look.why || ''} Colours: ${Object.entries(plan.look.colours).map(([k, v]) => `--${k} ${v}`).join(', ')}. Headlines in ${plan.look.fonts.head}, text in ${plan.look.fonts.text}, corners ${plan.look.round}px. The mark: ${plan.look.mark || 'choose one thing from this trade that people will remember'}`,
     plan.local && plan.local.length ? `True things about place and trade you may use: ${plan.local.join(' | ')}` : '', plan.extras && plan.extras.length ? `Extras he did not ask for (they must be there): ${plan.extras.map((e) => `${e.what} (${e.why})`).join('; ')}` : '',
     some ? `ALL PARTS OF THE PAGE, for links and to avoid repeating: ${all.map((p) => `${p.id} (${p.label})`).join(', ')}` : '', css ? `THE STYLESHEET THAT EXISTS (fit in with it; for new things add one <style> with only the new rules, class names beginning with the part's id):\n${tight ? `classes: ${classes.slice(0, 90).join(' ')}` : css.slice(0, 16000)}` : tight ? 'Begin with the <style> for the whole page: layout classes the other parts will share, at most 90 lines.' : '',
+    offer.length && plan.parts.length ? `PHOTOS WE ALREADY HAVE, looked at by a person, they load at once. Use these first, by name: <img data-pic="@${offer[0].name}" alt="...">. Each once; write the text beside it for what it really shows; only for something else ask in words. ${offer.slice(0, tight ? 7 : 14).map((p) => `@${p.name}: ${String(p.alt).slice(0, 90)}${p.use ? ` (${p.use})` : ''}`).join(' | ')}` : '',
     again.length ? `WHAT WAS WRONG WITH THE FIRST VERSION OF THESE PARTS (do it better, whole, and longer where it was thin): ${again.map((x) => `${x.id}: ${x.todo.join(', ')}`).join('; ')}` : '', day ? `Today is ${day}.` : '',
     `${some ? 'WRITE NOW ONLY THESE PARTS' : 'WRITE THE WHOLE THING NOW, these parts in this order'}:\n${now.map(partLine(KINDS[kind] || KINDS.doc)).join('\n')}`, 'Then <!--@end-->.']);
 }
