@@ -1,0 +1,27 @@
+# "Olympus Looks" for the Mac (scripts/looks/mac) on real Macs: builds the app, installs it the owner's way, takes screenshots of every look.
+# Only for the branch night-0102-looks-mac; the log and pictures land on the branches lab-looks-mac-<machine>.
+name: looks-mac
+on:
+  push:
+    branches: ['night-0102-looks-mac']
+permissions:
+  contents: write
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [macos-26, macos-15, macos-27]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: test
+        env: { PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git", LAB: "lab-looks-mac-${{ matrix.machine }}" }
+        run: bash tests/mac_harness/looks_lab.sh
+      - name: keep the result
+        if: always()
+        run: |
+          mkdir -p /tmp/o && cp -r lab_out/. /tmp/o/ 2>/dev/null || true
+          cd /tmp/o && git init -q && git checkout -q -b lab && git add -A && git -c user.name=lab -c user.email=noreply@github.com commit -q --allow-empty -m "lab result" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lab:lab-looks-mac-${{ matrix.machine }}
