@@ -14,8 +14,8 @@ export function calc(expr, get) {
 }
 /** a number as he reads it */
 export function show(v, fmt, cur) {
-  cur = cur || '$'; const a = Math.abs(v), g = (x, d) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }), s = v < 0 && a >= 0.005 ? '-' : '';
-  if (fmt === 'money') return s + cur + g(a, a < 100 && Math.abs(a - Math.round(a)) > 0.004 ? 2 : 0); if (fmt === 'cents') return s + cur + g(a, 2); if (fmt === 'pct') return s + g(a * 100, a < 0.1 && a > 0 ? 1 : 0) + '%'; if (fmt === 'int') return s + g(Math.round(a), 0); return s + g(a, Math.abs(a - Math.round(a)) < 0.004 ? 0 : a < 10 ? 1 : 0);
+  cur = cur || '$'; v = +(+v).toPrecision(14); const a = Math.abs(v), g = (x, d) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }), s = v < 0 && a >= 0.005 ? '-' : '';
+  if (fmt === 'money') return s + cur + g(a, a < 100 && Math.abs(a - Math.round(a)) > 0.004 ? 2 : 0); if (fmt === 'cents') return s + cur + g(a, 2); if (fmt === 'pct') return s + g(a * 100, a < 0.1 && a > 0 ? 1 : 0) + '%'; if (fmt === 'months') return v <= 0 || v > 600 ? 'not at these numbers' : a < 1.5 ? 'about a month' : a > 30 ? g(a / 12, 1) + ' years' : g(a, a < 10 && Math.abs(a - Math.round(a)) > 0.05 ? 1 : 0) + ' months'; if (fmt === 'units') return v <= 0 ? 'no number of sales is enough' : g(Math.ceil(a - 1e-9), 0); if (fmt === 'int') return s + g(Math.round(a), 0); return s + (a < 1e4 && Math.abs(a * 100 - Math.round(a * 100)) < 1e-6 ? a.toLocaleString('en-US', { maximumFractionDigits: 2 }) : g(a, Math.abs(a - Math.round(a)) < 0.004 ? 0 : a < 10 ? 1 : 0));
 }
 /** names -> values, with named sums on top (each may use the others). calc is handed in: the minifier gives it another name, and as text in the frame this must still find it */
 export function book(values, defs, calc) {

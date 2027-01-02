@@ -68,18 +68,20 @@ export async function createMind(env) {
 
   /* ------------------------------------------------------------------ Claude, his apps, his corner of the database: each may be missing */
   const hands = globalThis.JHANDS ? Promise.resolve() : import('../../jarvis/hands.js').catch(() => null);          // the one list of jobs (BRAIN); the jobs themselves come from ../hands/
-  const claude = use('sample').then(async (s) => {
+  const SAMPLE = use('sample'), DB = use('db'), UID = Promise.all([DB, use('user')]).then(([d, u]) => (d && u ? LATE(Promise.resolve(u.id()).catch(() => null), 12000, null) : null)).catch(() => null)
+  const claude = SAMPLE.then(async (s) => {
     if (!s) return; await Promise.all([LATE(data, 12000), LATE(hands, 3000)]); sample = s; state = 'claude';
     core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, keep: (x) => (maker && maker.keep ? maker.keep({ kind: 'doc', title: x.title, text: x.text, sources: x.sources }) : null), records, ready, age, can, extra, hands: () => (calm('') ? null : globalThis.JHANDS || null), confirm, now, nestMs: 70000, web: !cfg.computer, webLink: /^https:\/\/claude\.ai\/[\w\/-]+$/.test(String(cfg.webLink || '')) ? cfg.webLink : '' });
     core.limits(); panels();
   });
-  const people = Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
-    db = d; uid = d && u ? await LATE(Promise.resolve(u.id()).catch(() => null), 12000, null) : null; known = createKnown({ db: uid ? d : null, uid, now }); if (!uid) return;
+  const people = Promise.all([DB, UID]).then(async ([d, id]) => {
+    db = d; uid = id; known = createKnown({ db: uid ? d : null, uid, now }); if (!uid) return;
     const read = async (id) => { const s = await LATE(Promise.resolve(doc(id).get()).catch(() => null), 10000, null); return s && s.exists ? s.data() : null; };
     const [, t, o, l, w] = await Promise.all([known.load().catch(() => {}), read('_thread'), read('_orders'), read('_todo'), read('_week')]); if (!WEEK && w && arr(w.days).length && typeof w.line === 'string') WEEK = w; thread.load(t); kept = arr(o && o.items).concat(kept).slice(-20); todo = arr(l && l.items).concat(todo).slice(-200); panels();
   }).catch(() => { known = known || createKnown({ db: null, uid: null }); });
   const connectors = use('mcp').then((m) => { mcp = m; if (!m) return null; let st = null; try { st = globalThis.localStorage; } catch (e) { /* none */ } apps = createApps({ mcp: m, storage: st || { getItem: () => null, setItem() {} }, onChange: panels, onDraft: (d) => { draft = d; } }); return apps.look(); }).catch(() => null);
-  let waits = 0, saver = null; use('downloads').then((d) => { saver = d; }); const confirm = (x) => { if (!ui.confirm) return Promise.resolve(false); waits++; return Promise.resolve(ui.confirm(x)).catch(() => false).finally(() => { waits--; }); };
+  let waits = 0, saver = null; use('downloads').then((d) => { saver = d; }); /* only a real yes is one, and a yes to something he has stopped meanwhile (or asked past) is none: it would be written without a word */
+  const confirm = async (x) => { if (!ui.confirm) return false; const c = busy, old = c && c.signal.aborted; waits++; try { const y = await ui.confirm(x); return (c && c.signal.aborted && !old) || !(y === true || (typeof y === 'string' && y.trim())) ? false : y; } catch (e) { return false; } finally { waits--; } };
 
   /* ------------------------------------------------------------------ what he can do here, truly, for "what can you do" */
   function can() {
@@ -104,14 +106,15 @@ export async function createMind(env) {
   }
 
   /* ------------------------------------------------------------------ the maker (../make/SEAM.md): "build me ..." starts at once and goes on beside the talk */
-  let maker = null; try { maker = createMaker({ get sample() { return sample; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, order: orders, now, web: !cfg.computer, measure: env.measure || null }); } catch (e) { maker = null; }
+  let maker = null; try { maker = createMaker({ pics: true, get sample() { return sample || SAMPLE; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, /* read when needed: on a real page they come after the maker */ order: orders, now, web: !cfg.computer, measure: env.measure || null }); } catch (e) { maker = null; }
   const openThing = (opt) => { let id = (opt && opt.open) || ''; try { id = id || (env.openThing && env.openThing()) || (ui.thing && ui.thing()) || ''; } catch (e) { /* none */ } if (id) return String(id.id || id); const l = thread.last; return l && l.lane === 'make' && l.thing ? l.thing : ''; };
+  const idOf = (t) => (typeof t === 'string' ? t : (t && t.id) || '');
   /** his sentence to the maker first. A job = he gets its one line now; the work has its own stop and no question ends it. null = not for the maker */
-  function workshop(q, opt) {
+  async function workshop(q, opt) {
     if (!maker || !sample) return null; const open = openThing(opt); if (ours(q, !!open)) return null; if (asked && !/^(?:please |now |ok |okay )*(?:make|build|create|design|write)\b/i.test(q)) return null;
-    let job = null; try { const k = known && known.ok ? known.about(q) : { near: [], more: [] }; job = maker.hear(q, { open, about: [...k.near, ...k.more].slice(0, 12), pictures: arr(opt && opt.images).length }); } catch (e) { return null; } if (!job) return null; asked = null;
-    const line = String(job.text || job.said || 'On it.'), key = 'm' + (job.id || now().toString(36)); thread.add({ q, a: line, lane: 'make', open: false, key, thing: (job.thing && job.thing.id) || open || '' });
-    Promise.resolve(job.done).then((d0) => { const d = job.reply || (d0 && !d0.sections ? d0 : {}) || {}, T = (d0 && (d0.sections ? d0 : d0.thing)) || job.thing; if (!d0 && !job.reply) return; thread.patch(key, { thing: (T && T.id) || open || '', a: cut([d.text || line, T ? about(T) : ''].filter(Boolean).join('\n'), 3000) }); panels(); return quiet().then(() => { if (d.say && ui.say && d.error !== 'cancelled' && job.state !== 'stopped') ui.say(d.say); }); }).catch(() => {});
+    let job = null; try { const k = known && known.ok ? known.about(q) : { near: [], more: [] }; job = maker.hear(q, { open, about: [...k.near, ...k.more].slice(0, 12), images: arr(opt && opt.images) }); if (job && typeof job.then === 'function') job = await LATE(job, 20000, null);          /* after a reload it fetches the open thing first */ } catch (e) { return null; } if (!job) return null; asked = null;
+    const line = String(job.text || job.said || 'On it.'), key = 'm' + (job.id || now().toString(36)); thread.add({ q, a: line, lane: 'make', open: false, key, thing: idOf(job.thing) || open || '' });
+    Promise.resolve(job.done).then(async (d0) => { const d = await job.reply || (d0 && !d0.sections ? d0 : {}) || {}, T = (d0 && (d0.sections ? d0 : d0.thing)) || (typeof job.thing === 'object' ? job.thing : null); if (!d0 && !job.reply) return; thread.patch(key, { thing: idOf(T) || idOf(job.thing) || open || '', a: cut([d.text || line, T ? about(T) : ''].filter(Boolean).join('\n'), 3000) }); panels(); return quiet().then(() => { if (d.say && ui.say && !ui.thing /* the workshop says it itself */ && d.error !== 'cancelled' && job.state !== 'stopped') ui.say(d.say); }); }).catch(() => {});
     return full({ text: line, from: 'Workshop', job, private: false });
   }
   /** a made thing in a few lines, so that "why did you add that" and "what is missing in it" have something to stand on */
@@ -133,7 +136,7 @@ export async function createMind(env) {
   const weekMeant = (q) => { const l = said(); return WEEK && upcoming().length && ((l && l.kind === 'week') || /\b(?:week|days?|plan)\b/i.test(q)) ? upcoming() : null; };
   let curQ = ''; const lists = createTodo({ items: () => todo, add: (t, x) => addTodo(t, x), save: () => { saveTodo(); panels(); }, site: () => arr(DEC && DEC.todo).filter((x) => x && !(x.until && String(x.until) < new Date().toISOString().slice(0, 10))), last: said, week: () => weekMeant(curQ), now });
   /** the made thing on the screen, as words; the last answer wins when it came after it */
-  async function thingText(opt, q) { const id = openThing(opt), l = said(); if (!id || !maker || !maker.open || (l && thread.last && thread.last.lane !== 'make' && !/\b(?:page|web ?site|site|deck|slides|flyer|document|doc|letter|resume|invoice|trip|itinerary|business plan)\b/i.test(q))) return null; const t = await Promise.resolve().then(() => maker.open(id)).catch(() => null), T = t && (t.sections ? t : t.thing); return T && arr(T.sections).length ? { id, title: T.title, text: cut(arr(T.sections).map((x) => words(x.html)).filter(Boolean).join('\n\n'), 60000), about: about(T) } : null; }
+  async function thingText(opt, q) { const id = openThing(opt), l = said(); if (!id || !maker || !maker.open || (l && thread.last && thread.last.lane !== 'make' && !/\b(?:page|web ?site|site|deck|slides|flyer|document|doc|letter|resume|invoice|trip|itinerary|business plan)\b/i.test(q))) return null; const t = await Promise.resolve().then(() => maker.open(id)).catch(() => null), T = t && (t.sections ? t : t.thing); return T && arr(T.sections).length ? { id, title: T.title, text: cut(arr(T.sections).map((x) => words(String(x.html || '').replace(/<(nav|button|select)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<\/(?:a|label|td|th|span)>/gi, '$& '))).filter(Boolean).join('\n\n'), 60000), about: about(T) } : null; }
   const done = (q, r, x) => { thread.add({ q, a: r.text, lane: 'own', open: false, kind: 'do', ...(r.private ? { priv: true } : {}), ...x }); return full({ from: 'Done here', ...r }); };
   async function doList(q, x) { await LATE(people, 9000); curQ = q; const r = lists.do(x); if (x.do === 'add' && r && /^On your list/.test(r.text) && !(known && known.ok)) r.text += ' Only while this page is open: open me in the Claude app, signed in, and it stays.'; return done(q, { ...r, from: 'Your list' }); }
   async function doWrite(q, W, o, step) {
@@ -203,12 +206,12 @@ export async function createMind(env) {
       const bare = !arr(opt.images).length && !calm(Q); let L = null, W = null;
       if (bare) {
         if (pend && now() - pend.t < 6e5) { const a = when(Q, now()); if ((a.date || a.time) && Q.split(/\s+/).length < 9 && !/\?$/.test(Q)) Q = `${pend.q} ${Q}`; } pend = null;      // "friday at 3" after "Which day?"
-        const open = openThing(o), mine = !open || /\b(?:my (?:to.?do|list|tasks?)|calendar|notion|gmail|drafts?)\b|^(?:remind|tick|mark)\b/i.test(Q); L = mine ? listOf(Q, now()) : null; W = mine && !L ? writeOf(Q, now()) : null;
+        const open = openThing(o), mine = !open || /\b(?:(?:my|the) (?:(?:grocery|groceries|shopping|task|check) )?(?:to.?do|list|tasks?)\b(?! (?:section|part|page|of))|calendar|notion|gmail|drafts?)\b|^(?:remind|tick|mark)\b/i.test(Q); L = mine ? listOf(Q, now()) : null; W = mine && !L ? writeOf(Q, now()) : null;
         if (L && !L.remind) { asked = null; return await doList(Q, L); }
         if (lists.can && thread.last && thread.last.kind === 'do' && /^(?:undo(?: (?:that|it))?|take (?:that|it) back|put (?:it|that|them) back|no,? undo(?: that)?)[.!]?$/i.test(Q)) return done(Q, { ...lists.undo(), from: 'Your list' });
         if (W && W.do !== 'event') { asked = null; return await doWrite(Q, W, o, step); }
-        if (!L && !W) { const w = workshop(Q, o); if (w) return w; }
-      }
+        if (!L && !W) { const w = await workshop(Q, o); if (w) return w; }
+      } else if (q && arr(opt.images).length && !calm(Q)) { const w = await workshop(Q, o); if (w) return w; }      // with photos: a thing made from them, or a photo for the thing on the screen
       /* "open Spotify", "look at my screen": his own computer reads his exact words first (../hands/, only in the installed app); null = not for it */
       const C = calm(Q), H = C && !C.hands ? null : myHands(); if (H && H.hear && !arr(opt.images).length && !asked) {
         const last = thread.last, h = await Promise.resolve(H.hear(Q, { before: last ? last.q : '', signal: ctl.signal, onStep: step })).catch(() => null); if (ctl.signal.aborted) return E('cancelled', { text: '' });
@@ -221,7 +224,7 @@ export async function createMind(env) {
       const mo = memoryOrder(Q); if (mo) { await LATE(people, 9000); const t = await remember(mo); panels(); return full({ text: t, from: 'Memory', private: true }); }
       if (/^(?:jarvis,? )?(?:send (?:it|the order)|yes,? send it)\W*$/i.test(Q) && kept.length) { const s = await orders.offer(kept[kept.length - 1]); return full({ text: s.text, from: 'Order' }); }
       await LATE(claude, sample ? 0 : 12000); if (!sample || !core) { const t = await ready(Q); return t ? full({ text: t, from: 'Records' }) : E('sampling_disabled', { text: 'For this one I need Claude, and Claude is not open in this view. Open me in the Claude app, signed in.' }); }
-      if (bare) { const w = workshop(Q, o); if (w) return w; }                              // Claude came only now
+      if (bare) { const w = await workshop(Q, o); if (w) return w; }                              // Claude came only now
       const r0 = route(Q, { last: thread.last, pictures: arr(opt.images).length }); if (asked && r0.lane !== 'order' && (/\?\s*$/.test(Q) || /^(?:what|who|how|why|when|where|which|is|are|do|does|did|can|tell me|show me)\b/i.test(Q))) asked = null;      // he went on to something else
       if ((r0.lane === 'order' || asked) && !arr(opt.images).length) { if (asked && /^(?:never ?mind|forget it|stop|cancel|no)\b/i.test(Q)) asked = null; else if (r0.lane === 'order' || asked) { const r = await order(Q, o, step); thread.add({ q: Q, a: r.text, lane: 'own', open: false }); return full(r); } }
       if (r0.lane === 'mail') o.mail = await mail(Q, step); else await LATE(people, thread.size ? 0 : 1500);
