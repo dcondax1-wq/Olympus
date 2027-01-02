@@ -11,6 +11,8 @@
 | "I want to start a car detailing business", then "how much do I need", "what do I buy first", "when do I break even", "how much will I make" | the open plan answers with its own sums, and says they are guesses |
 | "make me a flyer for a yard sale and open instagram", "add eggs to my list, set a timer for 10 minutes and tell me the capital of peru" | every job is done, and one that failed is named. "Find out what a food truck costs while I work and tell me later" is a job beside his day |
 | "can I afford a 400 dollar car", then "what about a 200 dollar one" | his own figures, on the phone, never to the AI |
+| "write a message to my landlord and remind me to send it at 6" | the reminder is set, then "What should the message say?", and his next sentence is the message. The reminder stood in the letter before |
+| "my car makes a weird noise", "can I still drive it" · "I want to learn guitar", "how long does it take", "what do I need" | without an AI a rule of thumb, and it says so |
 | "my girlfriend left me and I feel awful" · "my boss never listens to me", then "what should I do about it" | an answer with the sentence to say and three steps. It was filed in his memory before |
 | "my boyfriend hits me", "my dad hits me", "someone raped me", "I was mugged", "someone put something in my drink" (it said **"Go on, I am listening."**) | help first, before everything but 911/988: the free line that fits (numbers read on the lines' own pages tonight), a first step, never to an AI, nothing written down |
 
@@ -31,7 +33,7 @@ With a key a hard question gets a second look by another model (12 a day, 25 wit
 
 ## Changed and tested
 `jarvis/{front,chain,agent,brain}.js`, `jarvis/extra/{thread,second,words,index,jobs}.js`, `renaissance/os/jarvis-plus.js`, `core/jobs.py`, `tests/p0101_brain_rig.cjs`, `tests/test_n0102_brain_*`.
-Own: thread 128, words 201, harm 254, private 283, several 81, make 103, second 47, jobs.py 38, make page 18, talk page 28 (34 with a freshly built pocket): 0 bad. Neighbours: front 191/191, agent 269/269, chain 57/57, act 654/0, meaning 161/161, mind key 72/72, mind page 21/21, key page 77/77, private ask 39/39, web private ok, live core 95/95, live endings 128/128, exam kinds 33 of 37 (0 red, 4 known). Four browsers at once make three page suites time out; alone they are green.
+Own: thread 128, words 229, harm 254, private 283, several 90, make 103, second 47, jobs.py 38, make page 18, talk page 28 (34 with a freshly built pocket): 0 bad. Neighbours: front 191/191, agent 269/269, chain 57/57, act 654/0, meaning 161/161, mind key 72/72, mind page 21/21, key page 77/77, private ask 39/39, web private ok, live core 95/95, live endings 128/128, exam kinds 33 of 37 (0 red, 4 known). Four browsers at once make three page suites time out; alone they are green.
 
 ## Only his phone, key or Mac can show, and what did not work
 No real key was ever used: every AI here is a pretend one. Background jobs need a free key or his Mac. His Obsidian vault is not reachable from here.
