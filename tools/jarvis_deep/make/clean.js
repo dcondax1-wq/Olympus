@@ -56,7 +56,8 @@ export function unclaim(html, said) {
 }
 
 /** a script of a game or a tool never sends him to another address: no policy in the saved file can stop that one (GUARD). A game with its own word `location` ("let location = 'cave'") keeps it */
-const stay = (c) => (/\b(?:let|const)\s+location\b/.test(c) ? c : c.replace(/\b(?:(?:window|self|top|parent|document|globalThis)\s*\.\s*)*location\s*(?:\.\s*href\s*)?=(?!=)/g, 'self.__gone=').replace(/\b(?:(?:window|self|top|parent|document|globalThis)\s*\.\s*)*location\s*\.\s*(?:assign|replace)\s*\(/g, '(()=>null)(')).replace(/\b(?:window|self|top|parent|globalThis)\s*\.\s*open\s*\(|(?<![.\w])open(?=\s*\(\s*['"`])\s*\(/g, '(()=>null)(');
+const WIN = '\\b(?:(?:window|self|top|parent|document|globalThis)\\s*\\.\\s*)', OWN = /\b(?:let|const|var)\b[^;\n]*?(?<![.\w])location\s*(?:=(?!=)|[,;])/;
+const stay = (c) => { const n = OWN.test(c) ? '+' : '*', lead = n === '*' ? '(?<![\\w$])' : ''; return c.replace(new RegExp(`${lead}(?:${WIN})${n}\\blocation\\s*(?:\\.\\s*href\\s*)?=(?!=)`, 'g'), 'self.__gone=').replace(new RegExp(`${lead}(?:${WIN})${n}\\blocation\\s*\\.\\s*(?:assign|replace)\\s*\\(`, 'g'), '(()=>null)(').replace(/\b(?:window|self|top|parent|globalThis)\s*\.\s*open\s*\(|(?<![.\w])open(?=\s*\(\s*['"`])\s*\(/g, '(()=>null)('); };          // a script with a place of its own called "location" keeps it; the window's own way out is shut in every script
 /** one part, made safe and whole. o: { id, said, script (games and tools keep their own script), site, urls: [addresses that may stay] } -> { html, css } */
 export function tidy(html, o) {
   o = o || {}; let css = '', h = S(html).replace(/\0/g, '').replace(/^\s*```[a-z]*\s*|\s*```\s*$/gi, '').replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title>/gi, '');
