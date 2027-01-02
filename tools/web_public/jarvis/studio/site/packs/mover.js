@@ -22,15 +22,15 @@ export default {
     ['We sort out the street', 'Elevator times, loading zone, parking permit. You only forward the building rules.'],
     ['Load, drive, set down', 'Every box goes to the room on its label. Beds are put together before we leave, so you can sleep in yours.']] },
   why: { h: 'What you can expect from careful movers', list: [
-    ['Wrapped inside, not on the sidewalk', 'Furniture gets its blanket in the room where it stands. Most dents happen in doorways, before the truck is even in sight.'],
+    ['Wrapped before it meets a doorway', 'Furniture gets its blanket in the room where it stands. Most dents happen in doorways, before the truck is even in sight.'],
     ['A load is built like a wall', 'Heavy and square at the bottom, mattresses on the side, nothing that can walk. If you hear it rattle, it was packed wrong.'],
     ['You know the coverage', 'Basic protection on many moves pays by weight, often only sixty cents a pound. We explain that before you sign and tell you what fuller coverage would cost.'],
-    ['Nothing is held hostage', 'The price is agreed before the first box moves. If something changes, we talk at your front door, not at the new one.']] },
+    ['Nothing is held hostage', 'The price is agreed before the first box moves. If something changes, we talk about it at your old front door, while you can still say no.']] },
   more: [
     { id: 'weeks', type: 'care', label: 'Packing calendar', what: 'The last four weeks, step by step', why: { any: 'A moving page with a real calendar gets saved, opened every few days and remembered.' },
       h: 'The last four weeks, in the right order', p: 'Save this page. You will look at it more than once.', list: [
         ['Four weeks before', 'Book the truck and the elevator, then go through the closets, because everything you give away is one thing less to carry twice.'],
-        ['Three weeks before', 'Pack what you do not touch, with books in small boxes, and write the room on two sides and not on the lid.'],
+        ['Three weeks before', 'Pack what you do not touch, with books in small boxes, and write the room on two sides, since the lid disappears under the next box.'],
         ['Two weeks before', 'Change your address, power, internet and insurance, and ask the city for a parking permit if your street needs one.'],
         ['One week before', 'Eat the freezer empty, pack the kitchen down to one pan, and take photos of how the cables go into the television.'],
         ['The day before', 'Defrost the fridge and pack one bag for the first night: chargers, medicine, bedding, toilet paper, coffee.'],

@@ -6,7 +6,7 @@ export default {
     sub: 'Whole pies, slices and hot sandwiches in {town}, from dough that rested two days and an oven that never cools down. Pick up in twenty minutes, or stay and eat it while it still burns your tongue.' },
   go: 'Order a pie', call: 'Call in your order',
   strip: ['Dough rests two days', 'Sauce from whole tomatoes', 'Half and half, no charge', 'Boxes that let steam out'],
-  about: { h: 'Four things. That is all there is to get wrong.',
+  about: { h: 'Dough, sauce, cheese, heat. Nothing to hide behind.',
     p: ['Dough, sauce, cheese and heat, and a bad pizza usually fails at the first one. Ours is mixed in the morning and baked two days later, so it has time to get light and a little sour, and it does not lie in your stomach like a wet towel afterward.',
       'The oven runs at about six hundred degrees and a pie is in there for five to seven minutes, turned twice by somebody who looks at the bottom and not at a clock. If yours comes out too pale for you, say well done the next time, we like it that way too.'] },
   svc: { h: 'How you can have it', p: 'By the slice, by the pie, or by the meter for a party.', list: [

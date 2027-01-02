@@ -3,7 +3,7 @@ export default {
   id: 'nails', say: 'nail, lash and brow studio', thing: 'nails', town: 'Brooklyn',
   names: ['Half Moon Nail Studio', 'Gloss & Quiet', 'Cuticle Club'],
   hero: { h: ['You look at your hands all day.', 'Nails that survive a real week.', 'Wake up with your lashes done.'],
-    sub: 'Nails, lashes and brows in {town}, done at a clean table by somebody who takes her time. Bring a photo or bring no idea at all, and tell us what your hands do on a Monday, because that decides the rest.' },
+    sub: 'Nails, lashes and brows in {town}, done at a clean table without any rush. Bring a photo or bring no idea at all, and tell us what your hands do on a Monday, because that decides the rest.' },
   go: 'Book a chair', call: 'Text the studio',
   strip: ['Fresh tools for each client', 'Price before the first coat', 'Your natural nail comes first', 'One chip fixed for free'],
   about: { h: 'Pretty for a day is easy. Two weeks is the work.',
@@ -21,7 +21,7 @@ export default {
     ['We look at what is there', 'Old product comes off slowly. If a nail is thin or sore, you hear it before we cover anything.'],
     ['Prep, then color', 'The long part first and the fun part last. You see the shade on one nail before we do ten.'],
     ['Oil, photo, next date', 'You go home with a tiny bottle of oil and a day for the refill, if you want one.']] },
-  why: { h: 'How to tell a careful studio', list: [
+  why: { h: 'What a clean nail table looks like', list: [
     ['Tools come out of a sealed pouch', 'Metal is cleaned, sterilized and opened in front of you, and files are used for one person. Ask to see it anywhere you go.'],
     ['Nobody rips anything off', 'Gel that is peeled takes a layer of your nail with it. We soak it or file it down, and that takes fifteen quiet minutes.'],
     ['Skin stays free of product', 'Gel that touches the skin again and again can start an allergy that never leaves. So we work with a small brush, a gap at the cuticle and a lamp that really cures it.'],
@@ -38,7 +38,7 @@ export default {
         ['Gel color', '2 weeks', 'Thin and smooth', 'Short nails, busy hands'],
         ['Builder gel', '3 weeks', 'Flexible', 'Nails that always split'],
         ['Acrylic', '3 weeks', 'Hard', 'Real length'],
-        ['Dip powder', '2 to 3 weeks', 'Firm', 'No lamp, no length']] },
+        ['Dip powder', 'Up to 3 weeks', 'Firm', 'No lamp, no length']] },
     { id: 'keep', type: 'care', label: 'Make it last', what: 'How a set survives the next two weeks', why: { any: 'Good care at home means fewer angry calls about chips and more refills on time.' },
       h: 'How to get to day fourteen', p: 'Most breaks happen at the sink and at the car door.', list: [
         ['The first evening', 'Keep lashes dry for a day, and keep gel hands out of a hot bath for a few hours.'],
@@ -54,7 +54,7 @@ export default {
         ['You wear contact lenses', 'Take them out before lashes and bring your glasses.'],
         ['You take blood thinners or have diabetes', 'We work without cutting, so please say it before a pedicure.'],
         ['You are pregnant', 'Mostly fine, and we sit you near the open window and take more breaks.']], end: 'Any of these? Write one line when you book, and we are prepared.' }],
-  calc: { h: 'What will your set cost?', p: 'Start with gel color, then add length, art and the rest.', base: 45, per: 'visit', note: 'Example prices without tip. You hear the final one when we have seen your photo.', fields: [
+  calc: { h: 'What will your set cost?', p: 'Start with gel color, then add length, art and the rest.', base: 45, per: 'visit', note: 'Example prices, and the tip is up to you. You hear the final one when we have seen your photo.', fields: [
     { k: 'per', q: 'How many nails with art?', min: 0, max: 10, step: 1, start: 2, unit: 'nails', rate: 6 },
     { k: 'rate', q: 'What kind of art?', opts: [['Lines and dots', 6], ['Chrome or stones', 8], ['Painted by hand', 14]] },
     { k: 'x', q: 'How long?', opts: [['My own length', 1], ['A little longer', 1.5], ['Long', 1.8]] },
@@ -66,11 +66,11 @@ export default {
     ['Does gel ruin my nails?', 'Gel itself does not, picking it off does. If you take a break, it is because the nail is thin from peeling, and some weeks of oil and short nails bring it back.'],
     ['How often do I need a refill?', 'Nails every two to three weeks, lash extensions every two to three as well. If you wait five, most of the work has to be done again and costs like a new set.'],
     ['What if something chips?', 'Text a photo within the first week, and we repair one nail for free. Later it costs a few dollars, and it takes ten minutes.'],
-    ['Can I bring my own design?', 'Yes, please, and send it the day before. We tell you honestly if it works on your length and what it adds to the price.'],
+    ['Can I send you a picture?', 'Yes, please, and send it the day before. We tell you honestly if it works on your length and what it adds to the price.'],
     ['Do lash extensions hurt my own lashes?', 'They should not, if each one is glued to a single lash and is not too heavy. If they itch, burn or your eye turns red, call us, and see a doctor if it does not calm down.'],
     ['Can I come with a friend or my daughter?', 'Two tables stand side by side, so yes. Children get polish and no gel, and we ask that somebody stays with them.']],
-  form: { h: 'Ask for a time', p: 'Day, what you would like, and a photo if you have one. We text back with a time and a price.', what: ['Gel color', 'New set or refill', 'Pedicure', 'Lashes', 'Brows', 'Several of us'], ask: 'What do your hands do all week?' },
+  form: { h: 'Which day suits your hands?', p: 'Day, what you would like, and a photo if you have one. We text back with a time and a price.', what: ['Gel color', 'New set or refill', 'Pedicure', 'Lashes', 'Brows', 'Several of us'], ask: 'What do your hands do all week?' },
   hours: [['Tue to Fri', '10 AM to 8 PM'], ['Saturday', '9 AM to 6 PM'], ['Sunday', '11 AM to 5 PM'], ['Monday', 'Closed']],
   offer: ['Two chairs, one friend', 'Book side by side with a friend on a weekday before three, and both of you get two painted nails on top.'],
-  team: ['The one with the steady hand', 'The one for lashes', 'The one who maps brows'],
+  team: ['The one who paints tiny lemons', 'The one for lashes', 'The one who maps brows'],
 };

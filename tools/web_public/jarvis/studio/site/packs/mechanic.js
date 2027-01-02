@@ -56,7 +56,7 @@ export default {
     { k: 'x', q: 'What do you drive?', opts: [['Most cars', 1], ['Big truck or van', 1.15], ['European or luxury', 1.3]] },
     { k: 'plus', q: 'Parts for it', opts: [['Pads and rotors, one axle', 165], ['Battery', 190], ['Alternator', 360], ['Four all season tires', 520]] }] },
   gal: { h: 'Under the hood and under the car', caps: ['Old pad, new pad', 'The bushing from the video', 'Alignment, before and after', 'Two hundred thousand and running', 'Torque wrench, every wheel', 'Bay three on a Monday'] },
-  area: { h: 'Three bays in {town}', p: 'Drop the key in the box by the side door if you come before seven. There is a bus stop outside, and if you live within about five miles we drive you home.' },
+  area: { h: 'Three bays in {town}', p: 'Drop the key in the box by the side door if you come before seven. If you live within about five miles, we drive you home and pick you up again.' },
   faq: [
     ['How much is a brake job?', 'For most cars 240 to 420 dollars per axle with pads and rotors. Large trucks cost more. If only the pads are worn and the rotors still measure fine, we leave the rotors on.'],
     ['Can I keep driving with the engine light on?', 'If it is steady and the car runs normally, for a few days yes. If it flashes, shakes or smells, no. That is the difference between a small bill and a large one.'],

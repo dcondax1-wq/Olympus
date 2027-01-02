@@ -61,7 +61,7 @@ export default {
     ['I am out of shape. Will I stand out?', 'Look around on a Tuesday: teachers, nurses, a grandfather, two bodybuilders. Everybody is busy with their own set. Most remember their first day well and will show you where the clips are.'],
     ['How many times a week should I come?', 'Two is enough to get stronger, three is great. Leave a day between heavy sessions. Some walking on the other days helps more than a fourth workout.'],
     ['How long until I see a difference?', 'You feel it in two to three weeks, because sleep and stairs get easier. Others usually notice after about eight to twelve weeks, if you keep coming and eat enough protein.'],
-    ['Do you have showers and lockers?', 'Yes, four showers and lockers you can use with your own padlock. Towels are at the desk. Leave your valuables at home anyway.'],
+    ['Do you have showers and lockers?', 'Yes, showers, and lockers you can use with your own padlock. Towels are at the desk. Leave your valuables at home anyway.'],
     ['Can I bring a friend?', 'Any Saturday for free, and on other days with a day pass for 15 dollars. Bring somebody who makes you show up.'],
     ['Will lifting make me bulky?', 'Not by accident. That takes years, a lot of food and a plan for exactly that. What you get first is posture, denser bones and jars that open.']],
   form: { h: 'Come and try it', p: 'Tell us when you could come. A coach answers and will be at the door when you arrive.', what: ['A free first session', 'First eight weeks', 'Personal training', 'Over sixty group', 'Just looking around'], ask: 'Anything that hurts or worries you?' },

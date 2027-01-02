@@ -9,7 +9,7 @@ export default {
   about: { h: 'Stiff is where everybody starts.',
     p: ['People tell us they are not flexible enough for yoga, which is like saying you are too dirty for a shower. The room is full of tight hamstrings, old knees and one man who came because his wife paid. Nobody looks at you, because everybody is busy not falling over.',
       'We teach in plain words, with the name of the pose second and the thing your foot should do first. You will hear three versions of everything, a small one, a middle one and a big one, and the small one is never a lesser class.'] },
-  svc: { h: 'Classes for different days', p: 'Pick by how you feel and not by how you would like to look.', list: [
+  svc: { h: 'Classes for different days', p: 'Pick by how you feel today.', list: [
     { n: 'Slow flow', t: 'Simple movements linked to the breath, at a speed that lets you think. It is the class most people come back to, warm enough to loosen up and calm enough to talk at dinner afterward.', from: '20', per: 'class', i: 'leaf' },
     { n: 'Strong flow', t: 'Longer holds, standing balance, arms that shake a little. You will sweat and you will laugh at least once, and there is a place to rest whenever you want it. Good after a few weeks of slow flow.', from: '20', per: 'class', i: 'flame' },
     { n: 'Yin', t: 'Five or six poses in an hour, all on the floor, held for minutes with pillows. It looks like nothing and feels like somebody opened a window in your hips. Evening class, bring socks.', from: '20', per: 'class', i: 'moon' },
@@ -17,7 +17,7 @@ export default {
     { n: 'Before and after a baby', t: 'Two separate classes, one for bellies and one for tired people with a baby on the mat. Ask your doctor or midwife before you start, and then come late, leave early, feed in the middle.', from: '18', per: 'class', i: 'heart' },
     { n: 'One to one', t: 'An hour for you alone, here or at your home, built around one thing, such as your back, your sleep or a race. You go home with a ten minute routine drawn on paper.', from: '85', per: 'hour', i: 'hand' }] },
   steps: { h: 'Your first time here', list: [
-    ['Book a spot', 'We take sixteen people and not thirty, so reserving makes sense. Canceling is free until two hours before.'],
+    ['Book a spot', 'We stop at sixteen people, so reserving makes sense. Canceling is free until two hours before.'],
     ['Be here ten minutes before', 'Shoes at the door, phone in the cubby. Tell the teacher about knees, back or a pregnancy.'],
     ['Take a mat in the middle', 'Then you can see somebody in front of you whichever way we turn.'],
     ['Stay for the lying down', 'The last five minutes are what many people come for. Afterward there is tea on the bench.']] },
@@ -39,7 +39,7 @@ export default {
     { id: 'which', type: 'pick', label: 'Which class?', what: 'Which class fits how you feel', why: { any: 'The names of yoga classes say nothing to somebody who has never been.' },
       h: 'How is your body today?', p: 'Choose the line that sounds like you.', list: [
         ['My back hurts from the desk', 'Slow flow, twice a week', 'It loosens hips and chest, which is where it often comes from. If pain shoots down a leg, see a doctor first.'],
-        ['I run and never stretch', 'Yin on your rest day', 'Long holds for hips and calves. Do it after the run and not before.'],
+        ['I run and never stretch', 'Yin on your rest day', 'Long holds for hips and calves. Do it after the run, when you are warm.'],
         ['I want to get stronger', 'Strong flow', 'You hold your own weight in many directions. Shaking is a good sign, pain is not.'],
         ['I cannot sleep', 'Yin at half past seven', 'Go home in your socks, if you like. No screen afterward, the class does the rest.'],
         ['I am over sixty and careful', 'Slow flow with chairs', 'Getting up from the floor is part of the class, and we practice it slowly.']] },
@@ -50,7 +50,7 @@ export default {
         ['Three minutes', 'Let both knees drop to one side with the arms wide, and change after half the time.'],
         ['Two minutes', 'Sit against the wall with the legs long and fold forward only as far as it is pleasant.'],
         ['One minute', 'Lie flat, close your eyes and do nothing at all, which is the hard one.']] }],
-  calc: { h: 'A month of classes, in dollars', p: 'Think of a normal month and not of a good one.', base: 0, per: 'month', note: 'Example prices. Passes stay valid for six months and can be shared with one person.', fields: [
+  calc: { h: 'A month of classes, in dollars', p: 'Think of a normal month, with a cold and a late meeting in it.', base: 0, per: 'month', note: 'Example prices. Passes stay valid for six months and can be shared with one person.', fields: [
     { k: 'per', q: 'How often will you come in a month?', min: 1, max: 20, step: 1, start: 6, unit: 'classes', rate: 17 },
     { k: 'rate', q: 'How do you pay?', opts: [['Pass of ten', 17], ['Single classes', 20], ['Student or senior pass', 13.5]] },
     { k: 'plus', q: 'With it', opts: [['Rent a mat each time', 12], ['One private hour', 85], ['Sunday workshop', 38]] }] },

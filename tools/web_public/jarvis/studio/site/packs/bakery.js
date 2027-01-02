@@ -57,7 +57,7 @@ export default {
     { k: 'x', q: 'How dressed up?', opts: [['Simple, with a name on it', 1], ['Piped border and berries', 1.2], ['Tiers and fresh flowers', 1.6]] },
     { k: 'plus', q: 'With it', opts: [['Candles and a box that holds', 9], ['Delivery in the city', 30], ['A dozen cookies for the kids', 28]] }] },
   gal: { h: 'Before the city wakes up', caps: ['Loaves out at five', 'Three days of folding', 'Rye, cut open', 'A six with sprinkles', 'Flour on everything', 'The last one on the shelf'] },
-  area: { h: 'Around the corner in {town}', p: 'Look for the lit window, it is the only one on the street at four in the morning. You can also find our bread at two corner stores, ask us which one is closer to you.' },
+  area: { h: 'Around the corner in {town}', p: 'Look for the lit window, it is the only one on the street at four in the morning. If you cannot make it before we close, call, and we put your bread aside for the morning.' },
   faq: [
     ['How early do I have to order a cake?', 'Three days for a birthday cake, a week if it is for a Saturday. If you forgot one, call us, because there is often a plain six inch cake that can get a name by noon.'],
     ['Do you have gluten free bread?', 'No. We work with wheat all night and the flour is in the air, so nothing from here is safe with celiac disease. Flourless chocolate cake exists, but it comes from the same room.'],

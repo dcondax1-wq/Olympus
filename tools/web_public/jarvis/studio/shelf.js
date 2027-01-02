@@ -98,7 +98,7 @@ export const SHELF = {
   'spa-1': { f: 'img/spa-1.webp', w: 900, h: 600, alt: 'Burning candle in a wooden holder on grey', use: 'wide', tone: 'dark', at: '50% 50%', tags: 'candle flame calm grey relax quiet church' },
   'spa-2': { f: 'img/spa-2.webp', w: 1467, h: 978, alt: 'Lit candle in a glass jar by white light', use: 'hero', tone: 'light', at: '50% 50%', tags: 'candle jar light calm relax white' },
   'spa-3': { f: 'img/spa-3.webp', w: 1100, h: 733, alt: 'Coarse bath salt on a wooden board', use: 'detail', tone: 'light', at: '50% 50%', tags: 'salt crystals bath scrub wood' },
-  'spa-4': { f: 'img/spa-4.webp', w: 1100, h: 733, alt: 'Bare feet walking beside a garden pool', use: 'wide', tone: 'light', at: '50% 50%', tags: 'feet pool water garden relax barefoot' },
+  'spa-4': { f: 'img/spa-4.webp', w: 1100, h: 733, alt: 'Bare feet walking beside a garden pool', use: 'wide', tone: 'light', at: '50% 50%', tags: 'feet pool swim swimming water garden relax barefoot' },
   'tattoo-1': { f: 'img/tattoo-1.webp', w: 1600, h: 1036, alt: 'Red ink spreading in turquoise water', use: 'hero', tone: 'light', at: '50% 50%', tags: 'ink water red turquoise art' },
   'tattoo-2': { f: 'img/tattoo-2.webp', w: 1100, h: 730, alt: 'Teal ink clouds sinking in water', use: 'wide', tone: 'light', at: '50% 50%', tags: 'ink water teal art cloud' },
   'tattoo-3': { f: 'img/tattoo-3.webp', w: 1100, h: 733, alt: 'Dark red ink swirling over yellow', use: 'detail', tone: 'light', at: '50% 50%', tags: 'ink red black yellow art swirl' },

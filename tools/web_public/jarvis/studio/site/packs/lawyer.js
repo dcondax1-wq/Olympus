@@ -54,13 +54,13 @@ export default {
         ['I was offered a settlement to sign', 'Yes, before you sign', 'A signature often closes the matter for good, including costs that show up later.'],
         ['We agree on everything in the divorce', 'One of you, briefly', 'Somebody should check that the agreement says what you both think it says.'],
         ['I was arrested', 'Yes, at once', 'You may say that you want a lawyer and nothing else. This is not our field, we give you two numbers.']] }],
-  calc: { h: 'A first idea of the fee', p: 'For matters billed by the hour. It is an orientation and not an offer, and we tell you if yours is a flat fee.', base: 0, note: 'Example figures. Court fees, experts and long hearings are not in it.', fields: [
+  calc: { h: 'A first idea of the fee', p: 'For matters billed by the hour. This is an orientation, and we tell you if yours is a flat fee.', base: 0, note: 'Example figures. Court fees, experts and long hearings are not in it.', fields: [
     { k: 'per', q: 'How many hours could it take?', min: 1, max: 40, step: 1, start: 5, unit: 'hours', rate: 260 },
     { k: 'rate', q: 'What is it about?', opts: [['Contract, lease or letter', 260], ['Family', 290], ['Business dispute', 340]] },
     { k: 'x', q: 'How is the other side?', opts: [['We agree on most things', 1], ['We talk, but it is hard', 1.4], ['Only through lawyers', 2]] },
     { k: 'plus', q: 'Possible costs on top', opts: [['Court filing', 185], ['Papers delivered by a server', 85], ['Three hours of mediation', 750]] }] },
   gal: { h: 'The office, without mahogany', caps: ['A table, not a desk', 'Your page of notes', 'The quiet room', 'Files with readable labels', 'Coffee before paragraphs', 'The way out to the street'] },
-  area: { h: 'Close to the court in {town}', p: 'Ten minutes on foot from the courthouse, second floor with an elevator. Meetings by video work for most matters, and if you cannot travel we come to you.' },
+  area: { h: 'Close to the court in {town}', p: 'We meet at the office, by video or by phone, whichever is easiest for you. If stairs or the trip are a problem, say so when you call, and we find another way.' },
   faq: [
     ['What does the first talk cost?', 'The first thirty minutes are free and come without obligation. If a longer look at documents makes sense, we name a fixed price for it first.'],
     ['Is what I tell you confidential?', 'Yes, as a rule also when you do not hire us. Please do not send details through a form until we have checked that we do not represent the other side.'],

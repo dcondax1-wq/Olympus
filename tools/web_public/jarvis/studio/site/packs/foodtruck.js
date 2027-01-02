@@ -55,7 +55,7 @@ export default {
   gal: { h: 'Seen from the line', caps: ['Four in the morning, smoker on', 'Pressed a second ago', 'The brewery on a Wednesday', 'Lime, always more lime', 'Wedding, ten at night', 'Sold out, see you tomorrow'] },
   area: { h: 'How far we drive from {town}', p: 'The city and about an hour around it, farther if you are more than a hundred people. Driving time past thirty minutes costs a little, and you see it in the offer.' },
   faq: [
-    ['Where are you today?', 'The plan on this page is updated every morning by nine. If we sell out early or the weather turns, it says so at the top.'],
+    ['Where are you today?', 'The plan on this page is updated every morning by nine. If it is late or the sky looks bad, call before you drive.'],
     ['Is there a minimum for parties?', 'Yes, 640 dollars, which is about thirty people, because the truck, two cooks and a day of smoking cost the same for ten. For smaller groups take the trays.'],
     ['Do you need power or water from us?', 'No, we bring both. If you have an outdoor outlet close by we gladly use it, since the generator can stay off and you can hear each other.'],
     ['Do you have something for vegans or people without gluten?', 'The mushroom taco is vegan, and corn tortillas contain no wheat. Flour tortillas are heated on the same griddle, so tell us if you have celiac disease and we use a separate pan.'],

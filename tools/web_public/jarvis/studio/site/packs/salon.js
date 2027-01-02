@@ -8,7 +8,7 @@ export default {
   strip: ['Talk first, scissors second', 'Price said before color', 'Curls cut as curls', 'A glass of something cold'],
   about: { h: 'You are going to live with this hair, not with the photo.',
     p: ['A picture from your phone is a good start, and only that. It does not show whether she has twice as much hair, a stylist behind the camera, or a wash every other day. So we ask how you wear it on a normal morning, what the last color was, box dye included, and how often you honestly want to sit here.',
-      'Then you get the truth in kind words. Going from black to silver is three visits and not one. A fringe needs a trim every three weeks. Or simply: yes, that will look lovely, let us begin. You hear the time and the price first, so there is no odd moment at the register.'] },
+      'Then you get the truth in kind words. Going from black to silver takes three visits. A fringe needs a trim every three weeks. Or simply: yes, that will look lovely, let us begin. You hear the time and the price first, so there is no odd moment at the register.'] },
   svc: { h: 'What we do all day', p: 'Every appointment begins with five minutes at the mirror, with dry hair.', list: [
     { n: 'Cut and style', t: 'Wash, cut, blow-dry, and a look at how it falls without any styling. We cut so that it still has a shape after eight weeks. Bring the days when it drives you crazy, those help more than compliments.', from: '68', i: 'scissors' },
     { n: 'All over color and roots', t: 'One shade from root to tip, or only the inch that grew out. We write your formula down to the gram, so it matches next time. Gray at the temples gets a few extra minutes, it is stubborn.', from: '85', i: 'brush' },
@@ -37,7 +37,7 @@ export default {
         ['Root color', '4 to 6 weeks', '2 hours', 'you cover gray'],
         ['Foil highlights', '8 to 10 weeks', '3 hours', 'you like it bright to the root'],
         ['Balayage', '3 to 5 months', '4 hours', 'you forget to book'],
-        ['Gloss', '6 weeks', '45 minutes', 'you want shine, not change'],
+        ['Gloss', '6 weeks', '45 minutes', 'you only want shine'],
         ['Full blond from dark', '4 to 6 weeks', 'Several visits', 'you have patience and a budget']] },
     { id: 'after', type: 'care', label: 'After color', what: 'How to keep color from fading', why: { any: 'Color that lasts makes happy clients, and most fading happens at home.', hot: 'Sun and pool water bleach color fast, and {town} has {hot} days a year made for both.' },
       h: 'How to keep the color you paid for', p: 'Nothing here is expensive. Most of it is cooler water.', list: [
@@ -57,8 +57,8 @@ export default {
     { k: 'rate', q: 'What would you like?', opts: [['Cut and style', 2], ['One color all over', 5.5], ['Highlights', 10], ['Balayage', 15.5]] },
     { k: 'x', q: 'How much hair do you have?', opts: [['Fine or normal', 1], ['Thick', 1.15], ['Very thick or tight curls', 1.3]] },
     { k: 'plus', q: 'Treat yourself', opts: [['Bond repair', 35], ['Gloss', 55], ['Ten minutes of head massage', 15]] }] },
-  gal: { h: 'In daylight, not in filters', caps: ['Honey pieces, soft root', 'Curls, cut dry', 'Bob on a humid day', 'Foils and a good novel', 'Up, with two loose strands', 'Gray, and proud of it'] },
-  area: { h: 'Visit us in {town}', p: 'Five chairs, big north window, a door that stays open when the weather allows it. If you come for color, plan your parking for three hours and not for one.' },
+  gal: { h: 'Daylight, no filter', caps: ['Honey pieces, soft root', 'Curls, cut dry', 'Bob on a humid day', 'Foils and a good novel', 'Up, with two loose strands', 'Gray, and proud of it'] },
+  area: { h: 'Visit us in {town}', p: 'Five chairs, big north window, a door that stays open when the weather allows it. If you come for color, give yourself a free afternoon and a parking spot to match.' },
   faq: [
     ['How long does balayage take?', 'Plan four hours with wash, toner and blow-dry, sometimes five for very thick hair. We have outlets, coffee and a quiet corner if you need to work.'],
     ['Do I need a patch test?', 'If you have never colored your hair here, or ever reacted to dye, yes. It takes two minutes, 48 hours before. Allergies can also start after years, so tell us about any itching.'],

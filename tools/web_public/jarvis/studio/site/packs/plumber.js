@@ -14,7 +14,7 @@ export default {
     { n: 'Clogged drains', t: 'One slow sink is hair or grease close by. If several drains gurgle at once, it is the main line. We clear it with a cable or a water jet and can put a camera down to see why it happened.', from: '165', i: 'wrench' },
     { n: 'Water heaters', t: 'No hot water, rusty water, a puddle under the tank. We repair when the tank is sound and replace when it is not, usually on the same day. Gas, electric, tankless and heat pump models.', from: '180', i: 'flame' },
     { n: 'Toilets and faucets', t: 'Running, rocking, dripping or simply ugly. The usual parts ride in the van, so most of these are done in a single visit, caulk line included. Fixtures you bought yourself are fine.', from: '140', i: 'bath' },
-    { n: 'Sewer and main line', t: 'Tree roots, old clay pipe, a sunken joint. You watch the camera picture with us. Sometimes a yearly cleaning is enough, sometimes a section has to be dug up or lined.', from: '290', i: 'search' },
+    { n: 'Sewer and main line', t: 'Tree roots, old clay pipe or a sunken joint, and you watch the camera picture with us. Sometimes a yearly cleaning is enough, sometimes a section has to be dug up or lined.', from: '290', i: 'search' },
     { n: 'Bathroom and kitchen plumbing', t: 'Moving a shower, adding a sink, running pipes for a new kitchen before the walls close. We pressure test everything while you can still see it, and take photos, so you know where not to drill.', from: '1,400', i: 'home' }] },
   steps: { h: 'What happens when you call', list: [
     ['Three questions on the phone', 'Where is the water, can you turn it off, how old is the house. Then you get a time window of two hours.'],

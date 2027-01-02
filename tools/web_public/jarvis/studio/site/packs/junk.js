@@ -56,7 +56,7 @@ export default {
   gal: { h: 'Rooms with a floor', caps: ['Garage, nine in the morning', 'Garage, half past ten', 'The treadmill, finally leaving', 'A crib with a new address', 'Truck, marked in eighths', 'One table of things to keep'] },
   area: { h: 'Hauling in and around {town}', p: 'Our trucks start at seven from opposite ends of the city, so one of them is usually near you by lunch. Out in the county we come on two fixed days a week.' },
   faq: [
-    ['Can you come today?', 'Often the same day if you write before ten, otherwise within two days. For an entire house please give us a week, so we can plan enough people.'],
+    ['Could you do it today?', 'Often the same day if you write before ten, otherwise within two days. For an entire house please give us a week, so we can plan enough people.'],
     ['Do I have to be there?', 'For the price, yes, or by video from wherever you are. After that you can leave, and we send photos when the room is empty.'],
     ['Do I need to sort it first?', 'No, only take out papers, medicine, jewelry and anything you would miss. If you are not sure, put a blue sticker on it and we leave it alone.'],
     ['Where does my stuff go?', 'Good things to a donation center or shelter, metal and electronics to recycling, yard waste to compost. The rest goes to the city dump, and you can have the receipts.'],

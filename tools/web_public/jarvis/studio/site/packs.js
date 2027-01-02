@@ -44,3 +44,5 @@ export async function packOf(id) {
   let p = null; try { p = (await import(`./packs/${k}.js`)).default; } catch (e) { p = null; } if (!p && k !== 'general') p = await packOf('general'); if (p) got.set(k, p); return p;
 }
 export const packNow = (id) => got.get(LIKE[id] || id) || got.get('general') || null;
+/** after the first site stands: the words of all trades come onto the device one by one, so a new site also works without internet */
+let warmed = false; export async function warm(W) { if (warmed || !W || !W.navigator || W.navigator.onLine === false || (W.navigator.connection || {}).saveData) return; warmed = true; for (const id of ['general', ...new Set(PACKS.map((p) => p[0]))]) { await new Promise((ok) => (W.requestIdleCallback ? W.requestIdleCallback(ok, { timeout: 1500 }) : W.setTimeout(ok, 120))); try { await packOf(id); } catch (e) { return; } } }

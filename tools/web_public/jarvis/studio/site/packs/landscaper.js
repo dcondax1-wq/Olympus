@@ -63,10 +63,10 @@ export default {
   faq: [
     ['How much does lawn mowing cost?', 'For a city lot, think 45 to 65 dollars a visit with edging. Corner lots, hills and grass that was left for a month cost more the first time. You get one fixed price per visit after we have seen it.'],
     ['When is the right time to plant?', 'Fall is kindest to trees, shrubs and grass seed, spring comes second. In high summer we can plant, but then you have to be serious about watering.'],
-    ['Do I have to be home?', 'No. We need the gate open and the dog inside. You get a message when we leave, with a photo if something looked odd.'],
+    ['Do I have to be home?', 'No, we only need the gate open and the dog inside. You get a message when we leave, with a photo if something looked odd.'],
     ['What can I plant that deer will not eat?', 'Nothing is safe from a hungry deer, but they avoid things that smell strong or feel fuzzy. Lavender, boxwood, hellebore, salvia and most ferns do well. Hostas and tulips are dinner.'],
     ['Do you use weed killer?', 'Only if you ask for it. Mulch, dense planting and pulling on time do most of the job. If we ever spray, you hear about it before, and how long kids and pets should stay off.'],
-    ['Can you work from my own plan?', 'Yes. Bring the drawing or the napkin. We tell you which plants will struggle here and what we would swap in.'],
+    ['Can you work from my own plan?', 'Yes, bring the drawing or the napkin. We tell you which plants will struggle here and what we would swap in.'],
     ['Do my plants get replaced if they die?', 'If a shrub or tree we planted fails in its first season although it was watered, we replace it. Annuals and pots are not covered, and neither is a week of vacation in July.']],
   form: { h: 'Show us your yard', p: 'Two photos and your street are enough to start. We answer with a day for the walk.', what: ['Weekly lawn care', 'New plants or beds', 'Patio or path', 'Water problems', 'One big cleanup', 'A whole new yard'], ask: 'What bothers you most out there?' },
   hours: [['Mon to Fri', '7 AM to 5 PM'], ['Saturday', '8 AM to noon'], ['Sunday', 'The yard is yours']],

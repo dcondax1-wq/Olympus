@@ -24,7 +24,7 @@ export default {
   why: { h: 'What tells you they can do it', list: [
     ['They ask what the wall is made of', 'Brick, stucco, cedar and vinyl each want something else. Somebody who names a price without asking brings one nozzle for all of them.'],
     ['They water your plants first', 'A leaf that is full of clean water does not drink soap. We soak the beds before, during and after, and cover what is delicate.'],
-    ['They leave the roof alone', 'With a pressure washer, that is. Shingles are cleaned with a spray and patience, and anybody who walks around up there with a lance costs you years.'],
+    ['They leave the roof alone', 'Shingles are cleaned with a spray and patience, never with a pressure washer. Anybody who walks around up there with a lance costs you years.'],
     ['They know where the water goes', 'Around doors, outlets, lamps and vents we work with less water and from the side. Covers and tape go on first, and they come off before we leave.']] },
   more: [
     { id: 'stain', type: 'pick', label: 'What is that stain?', what: 'Names the stain on wall or concrete', why: { any: 'Owners search for the color of the stain, and a page that names it has already half convinced them.', rain: 'With {rain} wet days a year, walls in {town} grow green on the side that never sees sun.' },
@@ -62,7 +62,7 @@ export default {
     ['How often does a house need it?', 'Every one to two years in damp or shady places, every three where it is dry and sunny. Driveways and windows look good for about half a year to a year.'],
     ['Will it hurt my plants?', 'Not if they are soaked with clean water before, during and after. Very delicate ones we cover for an hour, and we take the cover off again so they do not cook.'],
     ['Can I do it myself with a rented machine?', 'The driveway, sure, with patience and a surface cleaner. Leave upper walls and the roof, because a pressure washer on a ladder kicks back, and people get badly hurt that way.'],
-    ['Do I have to be at home?', 'Only if the windows get cleaned inside. Otherwise shut everything, leave the tap on and the gate open, and you get photos at the end.'],
+    ['Can you do it while I am at work?', 'Yes, unless the windows get cleaned inside too. Shut everything, leave the tap on and the gate open, and you find photos on your phone at lunch.'],
     ['Can you get oil out of concrete?', 'Fresh oil mostly, old oil partly. It soaks in like coffee into a tablecloth, so we show you a test spot and you decide if the rest is worth it.'],
     ['Should I wash before I paint?', 'Yes, paint does not stick to chalk and algae. Wash, then wait two to four dry days, and let the painter check a shady corner first.']],
   form: { h: 'Send the worst side', p: 'Two photos and the number of floors. You get a real number back and two days to choose from.', what: ['House wash', 'Windows', 'Driveway or patio', 'Roof streaks', 'Gutters', 'All of it once'], ask: 'Is there a stain that drives you mad?' },

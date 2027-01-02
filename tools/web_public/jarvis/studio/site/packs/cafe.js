@@ -57,7 +57,7 @@ export default {
     { k: 'x', q: 'How long is the meeting?', opts: [['One round', 1], ['We bring fresh coffee halfway', 1.3]] },
     { k: 'plus', q: 'Anything else?', opts: [['Fruit bowl', 28], ['Still and sparkling water', 18], ['Real cups, we collect them', 35]] }] },
   gal: { h: 'A normal Tuesday', caps: ['First shot of the day', 'The pastry case at seven', 'Rain outside, flat white inside', 'Pour over for two', 'The long table', 'Last cup before closing'] },
-  area: { h: 'Where to find us in {town}', p: 'Two steps up from the sidewalk, with a ramp on the left and a bike rack in front. Water bowls for dogs are by the door, and dogs may come in as long as they stay off the seats.' },
+  area: { h: 'Where to find us in {town}', p: 'Look for the steamed up window and the line of bikes in front of it. Water bowls for dogs are by the door, and dogs may come in as long as they stay off the seats.' },
   faq: [
     ['Do you have Wi-Fi, and can I work here?', 'Yes, and the password is on the counter. There are outlets along the wall. We only ask laptops to leave the big table free over lunch.'],
     ['Do you have decaf?', 'Yes, for every drink on the board. It is decaffeinated with water and ground fresh, and a small trace of caffeine always stays in.'],

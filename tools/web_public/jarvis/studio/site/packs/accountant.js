@@ -60,7 +60,7 @@ export default {
     { k: 'x', q: 'How do you earn your money?', opts: [['From a job', 1], ['Job and side income', 1.35], ['Self employed', 1.75]] },
     { k: 'plus', q: 'Also in it', opts: [['You rent out a place', 140], ['You sold a house or shares', 90], ['A second state', 65], ['Bookkeeping to catch up on', 380]] }] },
   gal: { h: 'The unglamorous part', caps: ['A shoebox, before', 'The same box, in folders', 'One page a month', 'Receipts with coffee on them', 'Empty desk in May', 'Where you sign'] },
-  area: { h: 'In {town}, or from your couch', p: 'You can sit at our table, or we never meet and do it by upload and video. Parking is behind the building, and in March we stay late on Wednesdays.' },
+  area: { h: 'In {town}, or from your couch', p: 'You can sit at our table, or we never meet and do it by upload and video. In March we stay late on Wednesdays.' },
   faq: [
     ['How much does it cost to have my taxes done?', 'A simple return starts at 220 dollars, self employed people usually pay between 350 and 600. You know the number before we begin, and it stays the same if we need longer.'],
     ['How fast do I get my refund?', 'Most electronic returns with direct deposit are paid within about three weeks. We cannot make it faster, and nobody else can either.'],
