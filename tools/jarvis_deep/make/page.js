@@ -69,8 +69,11 @@ function kit(calc, show, book) {
 }
 export const KIT = `(${kit.toString()})(${calc.toString()},${show.toString()},${book.toString()});`;
 
+/** FIRST in the head of every file he saves: the saved page calls no server, whatever was written into it (GUARD, HOLES.md night-0102) */
+export const POLICY = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'self' mailto:; base-uri 'none'">`;
+
 /** the page he saves: one file, nothing to fetch */
 export function whole(t) {
   const d = (t.plan && (t.plan.promise || t.plan.assumed)) || t.title, inner = (t.sections || []).filter((s) => s && s.html).map((s) => s.html).join('\n');
-  return `<!doctype html>\n<html lang="${/^[a-z]{2}(?:-[A-Z]{2})?$/.test((t.spec && t.spec.lang) || '') ? t.spec.lang : 'en'}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>${esc(t.title)}</title>\n<meta name="description" content="${esc(String(d || '').slice(0, 180))}">\n<style>\n${String(t.css || '').replace(/<\/style/gi, '<\\/style')}\n</style>\n</head>\n<body class="k-${esc(t.kind)}">\n${inner}\n<script>${KIT.replace(/<\/script/gi, '<\\/script')}</script>\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="${/^[a-z]{2}(?:-[A-Z]{2})?$/.test((t.spec && t.spec.lang) || '') ? t.spec.lang : 'en'}">\n<head>\n${POLICY}\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>${esc(t.title)}</title>\n<meta name="description" content="${esc(String(d || '').slice(0, 180))}">\n<style>\n${String(t.css || '').replace(/<\/style/gi, '<\\/style')}\n</style>\n</head>\n<body class="k-${esc(t.kind)}">\n${inner}\n<script>${KIT.replace(/<\/script/gi, '<\\/script')}</script>\n</body>\n</html>\n`;
 }

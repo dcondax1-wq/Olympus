@@ -120,8 +120,8 @@ def builder():
     check("b. docs/JARVIS_DEEP.md holds the exact capabilities objects of both pages, in this order: phone and browser, computer", m == [J.capabilities(), J.capabilities(True)])
     check("b. capabilities: the browser's own listening (speech) beside dictation and tts", all(J.CAPABILITIES.get(k) == {} for k in ("speech", "dictation", "tts", "db", "user")))
     tools = {t for x in J.CAPABILITIES["mcp"]["servers"] for t in x["tools"]}
-    check("b. no declared tool sends mail, deletes, or writes to Notion", tools == {"search_threads", "get_thread", "create_draft", "notion-search", "notion-fetch",
-          "notion-calendar-list-events", "fire_trigger"}, sorted(tools))
+    check("b. no declared tool sends mail, changes or deletes; Notion only gains a new page or event, after his yes", tools == {"search_threads", "get_thread", "create_draft", "notion-search", "notion-fetch",
+          "notion-calendar-list-events", "fire_trigger", "notion-create-pages", "notion-calendar-create-events"}, sorted(tools))
     lj = J.lines_json([{"d": "a", "x": "<b>"}, {"d": "b", "x": "y"}])
     check("b. know.json: one JSON array, one record per line, no raw '<'", json.loads(lj) == [{"d": "a", "x": "<b>"}, {"d": "b", "x": "y"}]
           and lj.count("\n") == 4 and "<" not in lj, lj)
