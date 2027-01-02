@@ -222,7 +222,7 @@ export function createFront(o) {
   }
   /* a false alarm never traps him: the emergency carries "I am safe", and what is plainly something else is answered with one line in front. A call to somebody goes through as it is (the lead, 2027-01-01) */
   async function ask(t, op) {
-    went = ''; const r0 = await ask0(t, op); if (!(op && op.exact)) try { if (!(r0 && r0.parts && r0.intent === 'w_jobs')) T.note(t, r0, went); } catch (_) { /* the talk goes on without it */ } const r = r0; if (!open() || !r || !r.text) return r; if ((r.links || []).some((l) => DIAL.test((l && l.href) || ''))) return { ...r, follow: [SAFE] }; if (r.pending || callsPerson(t)) return r;
+    went = ''; const was = J.laid ? J.laid() : 0, r0 = await ask0(t, op); if (!(op && op.exact) && J.beside && smart()) setTimeout(() => { try { J.beside(t, r0, was); } catch (_) { /* no place in the talk */ } }, 0); if (!(op && op.exact)) try { if (!(r0 && r0.parts && r0.intent === 'w_jobs')) T.note(t, r0, went); } catch (_) { /* the talk goes on without it */ } const r = r0; if (!open() || !r || !r.text) return r; if ((r.links || []).some((l) => DIAL.test((l && l.href) || ''))) return { ...r, follow: [SAFE] }; if (r.pending || callsPerson(t)) return r;
     const line = life ? '988 is still there, day and night.' : 'If it is still happening: 911.'; return { ...r, text: `${line}\n\n${r.text}`, ...(r.md ? { md: `${line}\n\n${r.md}` } : {}), say: `${line} ${r.say || r.text}`, links: (r.links || []).concat(life ? { href: 'tel:988', label: 'Call 988' } : { href: 'tel:911', label: 'Call 911' }), follow: [SAFE, ...(r.follow || [])].slice(0, 3) };
   }
   async function ask0(t, op) {

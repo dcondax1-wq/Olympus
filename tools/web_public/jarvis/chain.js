@@ -32,6 +32,7 @@
 import { safe } from './now.js?v=12';
 import { followOn, sums } from './follow.js?v=1';
 import { soften, formula, hisPart, seek, HARD, WRITES, GEAR, WEIGHS, bare as frontBare, createFront } from './front.js';
+import { kindOf as topicWord } from './extra/thread.js';          // one fixed word for what a private turn was about (never his words)
 import './hands.js';          // window.JHANDS: the one list of what he can do, there before the packs are made
 import { createHuman } from './human.js?v=3';
 import { dark, urgent, hold, going, ended, elsewhere, itsOver, stayOn, callsPerson, GLAD, LIFE } from './plain.js?v=7';
@@ -486,7 +487,8 @@ export function createJarvis(opts) {
   }
   // the talk that goes along: his account figures from an older answer stay here unless this question is about his desk, or follows right behind them
   const FIGURES = /\$[\d,]+(?:\.\d+)? (?:to (?:pass|the first payout)|room|profit)|\b\d funded\b|\b(?:ATLAS|Zlarior|Rapid)\b[^.\n]{0,40}[+-]?\$\d/i;
-  const talkFor = (text, sendIt) => (DESKISH.test(text) ? turns.slice() : turns.map((y, i) => (y.role === 'assistant' && FIGURES.test(y.text) && (sendIt || i < turns.length - 4) ? { ...y, text: SHOWN } : y)));
+  const GAP = /^\[(?:a private question|an order for)/, folded = () => turns.filter((y, i) => { const k = y.role === 'user' ? i : i - 1; return !(turns[k] && GAP.test(turns[k].text)) || k >= turns.length - 2; });          // only the last thing he said can be a place kept in the talk: older ones tell an AI nothing and cost words
+  const talkFor = (text, sendIt) => (DESKISH.test(text) ? folded() : folded().map((y, i) => (y.role === 'assistant' && FIGURES.test(y.text) && (sendIt || i < folded().length - 4) ? { ...y, text: SHOWN } : y)));
   // one AI question. A private one is never sent; a question that failed is not sent twice in the same turn.
   async function agentAsk(text, x) {
     const w = run || { opt: {} }, op = w.opt;
@@ -525,7 +527,7 @@ export function createJarvis(opts) {
   /** the exact line of his dashboards for a question near his desk; quick or not at all */
   const exactNear = async (t) => { if (t.length > 300 || isOrder(t)) return null; const e = await within(lookup(t), 1300).catch(() => null); return e && e.text && !e.private && !NOANS(e) && kindOk(t, e, e.src) ? e : null; };
   /** the talk goes on with this answer: "that" is about it now, and the next AI hears it (without the lines that were added on this device) */
-  function keepMind(t, r) { const clean1 = r.after ? r.text.split('\n\n' + r.after).join('') : r.text; lastText = r.text; lastQ = t; lastR = r; held = ''; Human.told(t, r); if (holds(t)) return r; if (!r.private && !r.pending && !/^stopped$/.test(r.intent) && !cutOf(t).what.length) keepTurn(str(t, 900), { text: clean1 }); else if (!cutOf(t).what.length) keepTurn(str(t, 600), { text: SHOWN }); return r; }
+  function keepMind(t, r) { const clean1 = r.after ? r.text.split('\n\n' + r.after).join('') : r.text; lastText = r.text; lastQ = t; lastR = r; held = ''; Human.told(t, r); if (holds(t)) { gap(t); return r; } if (!r.private && !r.pending && !/^stopped$/.test(r.intent) && !cutOf(t).what.length) keepTurn(str(t, 900), { text: clean1 }); else if (!cutOf(t).what.length) keepTurn(str(t, 600), { text: SHOWN }); else gap(t); return r; }
   const agentOn = () => { if (run && run.opt && (run.opt.exact || run.opt.noai)) return false; try { return !!(agent && agent.active); } catch (_) { return false; } };
   // the picture and the next questions (visuals.js, when it is there): from the reply's own exact numbers, 0.8 s at most, never on the way of an answer
   async function dress(r, text) {
@@ -624,13 +626,17 @@ export function createJarvis(opts) {
   /** the name of somebody he knows in the middle of a sentence ("text Rosa that I am late") */
   const KNOWN = /^(?:Roth|Ira|Iron|Man|Atlas|Zlarior|Lit|Rapid|Builder|Kalshi|Olympus|Claude|Jarvis|Google|Apple|Gemini|Groq|Edith|Friday|(?:Mon|Tues|Wednes|Thurs|Satur|Sun)day|January|February|March|April|May|June|July|August|September|October|November|December|Christmas|Easter|Halloween|Thanksgiving|New|York|The|Fed|Nasdaq|English|Greek|Spanish|French|German|Italian|Wikipedia|Bitcoin|Instagram|Facebook|Reddit|Craigslist|Wix|Shopify|America|Europe|Python|Excel|Word)$/;
   const named = (t) => (String(t || '').match(/[a-z,']\s+[A-Z][a-z]{2,14}\b/g) || []).some((x) => !KNOWN.test(x.replace(/^\S\s+/, '')));
-  const SHOWN = '[shown to him on this phone]', keepTurn = (t, r) => { turns.push({ role: 'user', text: t }, { role: 'assistant', text: str(r.text, 900) }); while (turns.length > 32) turns.shift(); };      // the last 16 questions and answers; agent.js cuts them to its budget
+  let laid = 0;          // how many turns were laid in the talk so far: front.js sees by it whether the last one has its place
+  const gap = (t) => keepTurn(`[a private question about ${topicWord(t)}]`, { text: SHOWN });          // a turn that stayed here keeps its place in the talk, so the next question is no orphan: one word out of a fixed list goes, nothing of his (2027-01-02)
+  const SHOWN = '[shown to him on this phone]', keepTurn = (t, r) => { laid++; turns.push({ role: 'user', text: t }, { role: 'assistant', text: str(r.text, 900) }); while (turns.length > 32) turns.shift(); };      // the last 16 questions and answers; agent.js cuts them to its budget
   /** an answer the engine gave beside this chain (renaissance/os/jarvis-plus.js): "that" and "it" are about it now. Only a harmless one (its tool is on the list) may enter the talk the AI sees */
   function heard(q, r, tool) {
     const t = str(q, 600); if (!t || !isObj(r) || !r.text) return; Human.told(t, r); lastText = str(r.text, 2400); lastQ = t; lastR = { links: [], follow: [], steps: [], ...r, text: str(r.text, 2400), intent: str(r.intent, 40) || 'core', src: 'core', private: !HARMLESS.test(tool || '') || !!r.private };
-    if (/^(?:phone|calls|mac|pc)$/.test(r.team || r.src || '')) return;          // an order to an app carries a name, a message or what he searches for: none of it is talk for an AI ("google" and his garage word, 2027-01-01)
-    if (!lastR.private && !r.pending && !stays(t) && !cutOf(t).what.length && !(Keep && Keep.looksPrivate(r.text))) keepTurn(t, r); else if (!stays(t) && !cutOf(t).what.length && !HUSH.test(t) && !MINE.test(t) && !named(t) && !OWNED.test(tool || '')) keepTurn(t, { text: SHOWN });
+    if (/^(?:phone|calls|mac|pc)$/.test(r.team || r.src || '')) return keepTurn('[an order for an app on his phone]', { text: SHOWN });          // an order to an app carries a name, a message or what he searches for: none of it is talk for an AI ("google" and his garage word, 2027-01-01)
+    if (!lastR.private && !r.pending && !stays(t) && !cutOf(t).what.length && !(Keep && Keep.looksPrivate(r.text))) keepTurn(t, r); else if (!stays(t) && !cutOf(t).what.length && !HUSH.test(t) && !MINE.test(t) && !named(t) && !OWNED.test(tool || '')) keepTurn(t, { text: SHOWN }); else gap(t);
   }
+  /** what front.js answered by itself (the workshop, the talk's own follow-ups, a line kept here): its place in the talk, when no one else gave it one. His words go along only for a harmless answer about the world */
+  function beside(t0, r, was) { const t = str(t0, 600); if (!t || !isObj(r) || !r.text || laid !== was || r.intent === 'stopped') return; if (!r.private && !r.pending && /^(?:world|studio)$/.test(r.src || '') && !holds(t) && !named(t) && !cutOf(t).what.length && !HUSH.test(t) && !(Keep && Keep.looksPrivate(r.text))) keepTurn(t, r); else gap(t); }
   /* ------------------------------------------------------------------------------------ the person in the talk (human.js) and the mind (docs/os/brief/MIND_FIRST.md) */
   const Human = createHuman({ storage: o.storage, now: isObj(o.nowOpts) && o.nowOpts.now }), osNow = () => { try { return o.os || (typeof window !== 'undefined' && window.OS) || null; } catch (_) { return null; } };
   const waits = () => !!(agent && agent.pending) || packs.some((p) => p.holding || (p.id === 'act' && p.pending));
@@ -1077,7 +1083,7 @@ export function createJarvis(opts) {
   /** one wish that must reach this chain in his own words: the key test, a search he orders, several steps in one go */
   const whole = (t0) => { const t = str(t0, 600).replace(/’/g, "'"); return KEY_TEST.test(t) || open0(t, false, {}); };
   const mine = (t0) => { const t = str(t0, 600).replace(/’/g, "'"); try { return !!(whole(t) || (held && /^\W*(yes,? )?(please )?send it\b/i.test(t)) || (!HARD.test(frontBare(t)) && Human.wants(t, talkNow())) || (Jobs && Jobs.match(t)) || (Check && Check.match(t))); } catch (_) { return false; } };
-  const J = { ready, warm, mind, keepHere: (t) => { held = t; return norm({ text: (Keep && Keep.KEPT) || 'That looks private, so I kept it here. Say "send it" to ask the AI.', intent: 'kept_private', private: true }, 'agent'); }, mine, whole, refuses, waits: () => waits() || !!held, letGo() { held = ''; try { if (agent) agent.drop(); } catch (_) { /* nothing waited */ } }, talkFor: (t) => talkFor(t, false).map((y) => ({ role: y.role, content: y.text })), meaningReady: () => ready.then(() => meanP), warmModel: () => ready.then(() => meanP).then(() => { if (Phone) Phone.start('question'); }).catch(() => {}), due, setPlanToAi, ask, heard, newTalk, human: Human, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
+  const J = { ready, warm, mind, keepHere: (t) => { held = t; return norm({ text: (Keep && Keep.KEPT) || 'That looks private, so I kept it here. Say "send it" to ask the AI.', intent: 'kept_private', private: true }, 'agent'); }, mine, whole, refuses, beside, laid: () => laid, holds: (t) => holds(t), waits: () => waits() || !!held, letGo() { held = ''; try { if (agent) agent.drop(); } catch (_) { /* nothing waited */ } }, talkFor: (t) => talkFor(t, false).map((y) => ({ role: y.role, content: y.text })), meaningReady: () => ready.then(() => meanP), warmModel: () => ready.then(() => meanP).then(() => { if (Phone) Phone.start('question'); }).catch(() => {}), due, setPlanToAi, ask, heard, newTalk, human: Human, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
   Object.defineProperty(J, 'vault', { get: vaultOf, enumerable: true });      // the page's Connect Obsidian button: J.ready.then(() => J.vault)
   return J;
 }
