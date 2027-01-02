@@ -31,7 +31,7 @@
 
 import { safe } from './now.js?v=13';
 import { followOn, sums } from './follow.js?v=1';
-import { budgetOf } from './extra/words.js'; import { soften, formula, hisPart, seek, HARD, WRITES, GEAR, WEIGHS, bare as frontBare, createFront } from './front.js';
+import { budgetOf } from './extra/words.js?v=2'; import { soften, formula, hisPart, seek, HARD, WRITES, GEAR, WEIGHS, bare as frontBare, createFront } from './front.js';
 import { kindOf as topicWord } from './extra/thread.js';          // one fixed word for what a private turn was about (never his words)
 import './hands.js';          // window.JHANDS: the one list of what he can do, there before the packs are made
 import { createHuman } from './human.js?v=4';

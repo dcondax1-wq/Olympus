@@ -9,7 +9,7 @@
 <script>/* the screen of October 7 (owner 2027-01-01: "I want this exact look for Jarvis", "Switch my phone too"): "1" = a computer, "p" = a phone; the screen of December: LOOK -> The new one (localStorage "jarvis.pc" = "new"), or ?pc=new for this visit */
 (function(){try{var k=new URL(location.href).searchParams.get("pc")||localStorage.getItem("jarvis.pc");if(k!=="new")document.documentElement.dataset.oct=innerWidth>=1021&&innerWidth>innerHeight?"1":"p"}catch(e){}})();</script>
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=37"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=38"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,12 +29,12 @@
 <script>document.documentElement.dataset.few=(function(){try{return localStorage.getItem("jarvis.few")==="0"?"0":"1"}catch(e){return"1"}})()</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../jarvis/orbitron.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="../jarvis/rajdhani-500.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="../jarvis/rajdhani-600.woff2">
 <link rel="preload" as="image" href="jarvis-reactor-still.webp" fetchpriority="high"><!-- the first picture: the reactor itself, before its 3D is there (01-01) -->
-<link rel="modulepreload" href="../jarvis/chain.js?v=46"><!-- the brain starts loading with the page, not after it -->
+<link rel="modulepreload" href="../jarvis/chain.js?v=47"><!-- the brain starts loading with the page, not after it -->
 <script src="../jarvis/ready.js?v=1"></script><!-- his data in memory before he asks, one fetch per file, time limits that fail fast (12-30 night; was the "same file within 15 seconds" lines here) -->
 <link rel="stylesheet" href="light-homes.css?v=1">
 <script>/* October 7: its rules come last and before the first picture, so nothing of December flashes by */
 (function(){var o=document.documentElement.dataset.oct;if(!o)return;document.write('<link rel="stylesheet" href="jarvis-october.css?v=5">'+(o==="p"?'<link rel="stylesheet" href="jarvis-october-phone.css?v=4">':""))})();</script>
-<link rel="stylesheet" href="jarvis-rich.css?v=2" id="richCss"><!-- the answer on the glass: nothing of it at rest -->
+<link rel="stylesheet" href="jarvis-rich.css?v=3" id="richCss"><!-- the answer on the glass: nothing of it at rest -->
 </head>
 <body class="t-room">
 <script src="intro.js?v=6" data-intro="intros/film.html?f=jarvis" data-intro-id="jarvis"></script><!-- the tab's film (owner 2026-12-25 "I love those new dashboard intros replace all of those"): full screen once per app open; player: intros/film.html -->
@@ -188,9 +188,9 @@
 <script type="module" src="ren-live.js?v=d23"></script>
 <script type="module" src="../jarvis/answers.js?v=28"></script>
 <script src="hs.js?v=2"></script>
-<script src="jarvis-reactor.js?v=17" defer></script><!-- the engine: window.ROOM -->
-<script type="module">import { later } from "../jarvis/later.js"; var up = function () { return window.JRICHUP.p || (window.JRICHUP.p = new Promise(function (ok) { var l = document.createElement("link"), r = document.getElementById("richCss"); l.rel = "stylesheet"; l.href = "../jarvis/rich/rich.css?v=1"; l.onload = l.onerror = ok; r.before(l); }).then(function () { return import("./jarvis-rich.js?v=2"); }).catch(function () { window.JRICHUP.p = null; })); }; window.JRICHUP = up; addEventListener("jarvis:ask", up); addEventListener("jarvis:talk", up, { once: true }); later(up);</script><!-- the answer itself: streaming words, tables, code, maths, drawings, sources (01-01) --><script type="module" src="jarvis-few.js?v=5"></script><!-- one line on the screen, he says the rest (12-31) --><script type="module" src="jarvis-ask.js?v=7"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
-<script type="module">if(document.documentElement.dataset.oct)import("./jarvis-october.js?v=4")</script><script type="module" src="jarvis-home.js?v=29"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
+<script src="jarvis-reactor.js?v=18" defer></script><!-- the engine: window.ROOM -->
+<script type="module">import { later } from "../jarvis/later.js"; var up = function () { return window.JRICHUP.p || (window.JRICHUP.p = new Promise(function (ok) { var l = document.createElement("link"), r = document.getElementById("richCss"); l.rel = "stylesheet"; l.href = "../jarvis/rich/rich.css?v=1"; l.onload = l.onerror = ok; r.before(l); }).then(function () { return import("./jarvis-rich.js?v=3"); }).catch(function () { window.JRICHUP.p = null; })); }; window.JRICHUP = up; addEventListener("jarvis:ask", up); addEventListener("jarvis:talk", up, { once: true }); later(up);</script><!-- the answer itself: streaming words, tables, code, maths, drawings, sources (01-01) --><script type="module" src="jarvis-few.js?v=6"></script><!-- one line on the screen, he says the rest (12-31) --><script type="module" src="jarvis-ask.js?v=7"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
+<script type="module">if(document.documentElement.dataset.oct)import("./jarvis-october.js?v=4")</script><script type="module" src="jarvis-home.js?v=30"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -308,7 +308,7 @@
      the dashboards' answers (answers.js), the business feeds (biz.js), then the brain (brain.js: every feed, the assistant, the tools, and
      smart mode with his own free key, localStorage 'jarvis.smart', this phone only). Loaded at once; until it is there the dashboards answer. */
   var bp = null, brainIn = 0;
-  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=46").then(function (m) { brainIn = 2; pill(); return m; }, function () { brainIn = 2; return null; }); return bp; }
+  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=47").then(function (m) { brainIn = 2; pill(); return m; }, function () { brainIn = 2; return null; }); return bp; }
   function J1() { return window.JARVIS_SMART || null; }
   function st() { var J = J1(); try { return J ? J.status() : null; } catch (e) { return null; } }
   /* his talks: jarvis-log.js keeps them (this phone only, 60 days), jarvis-thread.js shows them; it may load a moment after the first answer */
@@ -478,7 +478,7 @@
 <script src="botlight.js?v=13" defer></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 <script src="depth.js?v=1" data-depth=".card.links" defer></script><!-- depth: 3D settle + press, no colour (owner 12-18) -->
-<script type="module" src="jarvis-talk.js?v=12"></script><!-- one tap, then he just talks: the live voice with his free Google key (12-30) -->
-<script type="module" src="os/phone.js?v=23"></script>
+<script type="module" src="jarvis-talk.js?v=13"></script><!-- one tap, then he just talks: the live voice with his free Google key (12-30) -->
+<script type="module" src="os/phone.js?v=24"></script>
 </body>
 </html>

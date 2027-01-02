@@ -59,6 +59,7 @@ export default {
     ['Does it work on my phone?', 'Yes, all of it. Only the pages to fill in are nicer on paper.'],
     ['Can I share it with a friend?', 'With the people you live with, sure. If more of you want it, write, and there is a price for groups.'],
     ['What if I get stuck?', 'Write. It may take a day, but the answer comes from a person.']],
+  news: ['The first part, free', 'Leave your mail and read the first part tonight. Then decide.'],
   form: { h: 'A question before you buy?', p: 'Ask it. If it is not right for you, you will hear that too.', what: ['Is it right for me?', 'For a group', 'As a gift', 'Something did not arrive', 'Something else'], ask: 'Where are you right now, and where do you want to be?' },
   hours: [],
   offer: ['First week price', 'For the first week it costs less, for everybody, and then never again. Put your dates here.'],

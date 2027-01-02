@@ -164,6 +164,7 @@ Pictures a made website may use (`jarvis/studio/shelf.js`). Only CC0, public dom
 
 | Asset | Author | Source | Licence | Files |
 |---|---|---|---|---|
+| Pool water from above, three pictures | OLYMPUS (computed for this project, 2027-01-02: light refracted through a wavy surface) | original work | own | jarvis/studio/img/pool-1.webp, pool-2.webp, pool-3.webp |
 | Top Baked Muffins | Nordwood Themes | https://picography.co/top-baked-muffins/ | CC0 | jarvis/studio/img/bakery-1.webp |
 | Farm Fresh Eggs | Tim Sullivan | https://picography.co/farm-fresh-eggs/ | CC0 | jarvis/studio/img/bakery-2.webp |
 | Large Vanilla Cake | Cupcake | https://picography.co/large-vanilla-cake/ | CC0 | jarvis/studio/img/bakery-3.webp |

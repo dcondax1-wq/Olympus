@@ -39,6 +39,17 @@ let ok = 0, bad = 0; const is = (c, t) => { if (c) ok++; else { bad++; console.l
     await s.say('show me three looks'); is(await s.until('three looks'), 'desk: three looks'); await s.p.waitForTimeout(600); is((await s.p.evaluate(() => document.querySelectorAll('.jst iframe').length)) >= 3, 'desk: three to see'); await s.say('the second'); is(await s.until(' it is'), 'desk: takes one');
     await s.say('make the flux capacitor purr'); await s.p.waitForTimeout(1500); is(!/is up/.test(await s.told()), 'desk: nonsense makes nothing'); is(!s.E.length, `desk: no errors ${s.E.join(' / ')}`);
   };
-  await Promise.all([phone(), desk()].map((x) => x.catch((e) => is(false, String(e).slice(0, 300)))));
+  const store = async () => {
+    const s = await open({ width: 402, height: 874 }, true); await s.go(); await s.say('make me an online store page'); is(await s.until(' is up'), 'store: a store page is a start');
+    await s.say('call it The Useful Shelf'); is(await s.until('useful shelf'), 'store: named'); await s.say('add a product called Rose Candle for 18 dollars'); is(await s.until('rose candle is on the page'), 'store: a product');
+    await s.say('the form should ask if they have pets and their budget'); is(await s.until('do you have pets'), 'store: two questions for the form'); await s.say('make the buttons red'); is(await s.until('buttons are red'), 'store: only the buttons'); await s.p.waitForTimeout(1100);
+    const f = await s.frame(); is(!!f, 'store: the page stands'); if (!f) return;
+    const q = await f.evaluate(async () => { await document.fonts.ready; await new Promise((r) => setTimeout(r, 400)); const e = document.querySelector('#hero h1'), n = document.createTreeWalker(e, 4).nextNode(), cut = []; for (const m of n.textContent.matchAll(/\S+/g)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size > 1) cut.push(m[0]); }
+      const F = document.querySelector('#rq'); F.querySelector('[data-q="Do you have pets?"][value="Yes"]').click(); F.querySelector('[data-q="Your budget"]').value = 'about 50'; F.querySelector('[name=who]').value = 'Kim'; F.querySelector('[name=num]').value = '555 0100'; F.requestSubmit(); await new Promise((r) => setTimeout(r, 300));
+      return { cut, got: document.querySelector('#gotb').textContent, go: getComputedStyle(F.querySelector('.go')).backgroundColor, first: document.querySelector('#svc li h3').textContent, side: document.documentElement.scrollWidth - innerWidth }; });
+    is(!q.cut.length, `store: the big name never breaks inside a word (${q.cut})`); is(/Do you have pets: Yes/.test(q.got) && /Your budget: about 50/.test(q.got) && /Kim/.test(q.got), `store: his questions stand in the request (${q.got.slice(0, 120)})`); is(q.go === 'rgb(196, 40, 31)', `store: the button is red (${q.go})`); is(q.first === 'Rose Candle', `store: his own product stands first (${q.first})`); is(q.side <= 0, 'store: no sideways scroll');
+    await s.say('how many sections does it have'); is(await s.until('sections, about'), 'store: answers a question about the page'); const was = await s.p.evaluate(() => localStorage.getItem('jarvis.studio')); await s.say('make my room blue'); await s.p.waitForTimeout(1500); is((await s.p.evaluate(() => localStorage.getItem('jarvis.studio'))) === was, 'store: his room never paints the page'); is(!s.E.length, `store: no errors ${s.E.join(' / ')}`);
+  };
+  await Promise.all([phone(), desk(), store()].map((x) => x.catch((e) => is(false, String(e).slice(0, 300)))));
   await b.close(); srv.close(); console.log(`${ok} ok, ${bad} failed`); process.exit(bad ? 1 : 0);
 })();

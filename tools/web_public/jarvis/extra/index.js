@@ -6,7 +6,7 @@
 // A fault or a slow team never stops him: after LATE ms the next one is asked.
 import '../hands.js';          // window.JHANDS: the one list of tools, there before any team's create()
 import * as talk from './talk.js'; import * as paper from './paper.js'; import * as memory from './memory.js'; import * as phone from './phone.js';
-import { later, everyday } from '../later.js'; import { hisDay } from './words.js';
+import { later, everyday } from '../later.js'; import { aside, hisDay } from './words.js?v=2';
 // The others come with the first sentence that is not plainly everyday (../later.js), or when the page is quiet. `mine` = this device holds something of that team (a panel he made, a job that runs): then every sentence waits for it.
 const kept = (k, x) => () => { try { return x.test(localStorage.getItem(k) || ''); } catch (e) { return false; } }, soon = (load, mine, out) => ({ load, mine, out });          // out = about the world outside: an everyday sentence never goes there, also when it is here
 const calls = soon(() => import('./calls.js'), kept('jarvis.calls', /"wait":\{/)), eyes = soon(() => import('./eyes.js')), make = soon(() => import('./make.js'), kept('olympus.made', /./)), leads = soon(() => import('./leads.js'), kept('jarvis.leads', /./));
@@ -24,7 +24,7 @@ export function createExtra(o = {}) {
   async function wake(text, all) { plain = everyday(text); if (!plain) for (const { m } of T) if (m && m.all) await m.all(); const L = off(); if (L.length) await Promise.all(L.map((e) => (all && !plain ? e.load() : here(e, text)))); }
   for (const e of off()) { if (e.mine && e.mine()) e.load(); later(e.load); } if (typeof addEventListener === 'function' && typeof document !== 'undefined') addEventListener('jarvis:talk', () => wake('', true), { once: true });          // the live voice gets the whole list of tools
   /** the workshop's writer is at work (front.js says so): it takes one line after the other, and a timer does not stand in that row */
-  const inRow = (e, m, text) => { try { return e.name === 'make' && (hisDay(text) || !!(globalThis.JSTUDIO && globalThis.JSTUDIO.atWork) && !(m.sure && m.sure(text))); } catch (_) { return false; } };
+  const inRow = (e, m, text) => { try { return e.name === 'make' && (hisDay(text) || aside(text, { passed: !!globalThis.JSTUDIO && globalThis.JSTUDIO.passed === true }) || !!(globalThis.JSTUDIO && globalThis.JSTUDIO.atWork) && !(m.sure && m.sure(text))); } catch (_) { return false; } };
   async function hear(text, op) {
     for (const e of T) { const name = e.name, m = await here(e, text); if (!m || inRow(e, m, text)) continue; let t; const r = await Promise.race([Promise.resolve().then(() => m.hear(text, m.late ? { ...(op || {}), late: m.late - 1500 } : op || {})).catch(() => null), new Promise((ok) => { t = setTimeout(ok, o.late || m.late || late, null); })]); clearTimeout(t); if (r && r.text) return { ...r, team: name }; }
     return null;

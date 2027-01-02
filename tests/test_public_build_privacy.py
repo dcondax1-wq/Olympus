@@ -316,7 +316,23 @@ BOOK_STREETS = ("21 Jump Street", "22 Jump Street", "10 Cloverfield Lane", "350 
                 "233 South Wacker Drive", "388 Greenwich Street")
 
 
+# 2027-01-02, read one by one: the national help lines JARVIS gives after harm (domestic violence, assault, child abuse, poison control), the 555
+# number and the address in "say it like this" examples, and the 17 year old of the sleep record. Exact value AND exact file, nothing wider.
+REVIEWED_0102 = {
+    "jarvis/extra/harm.js": {"phone": ("1-800-799-7233", "1-800-656-4673", "1-800-422-4453", "1-800-222-1222")},
+    "jarvis/studio/ai/sheets.js": {"phone": ("1-800-222-1222",)},
+    "jarvis/studio/stage.js": {"phone": ("555 201 3344",), "street address": ("12 Main Street",)},
+    "jarvis/studio/kinds/print.js": {"street address": ("12 Main Street",)},
+    "jarvis/studio/site/code.js": {"street address": ("12 Main Street",)},
+    "jarvis/world/scenes.js": {"age / birthday": ("a 17 year old",)},
+    "jarvis/world/scenes2.js": {"phone": ("1-800-799-7233",)},
+    "jarvis/studio/site/exact.js": {"street address": ("12 Main Street",)},
+}
+
+
 def allow_reviewed(f):
+    if f["value"] in {SP.masked(x) for x in REVIEWED_0102.get(f["file"], {}).get(f["kind"], ())}:
+        return True
     if f["kind"] == "street address" and SAMPLE_FILES.fullmatch(f["file"]) and f["value"] in {SP.masked(x) for x in SAMPLE_STREETS}:
         return True
     # the agency's committed demo files list BUSINESSES (invented ones, and the public OpenStreetMap sample city), never the owner:

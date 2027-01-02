@@ -7,7 +7,7 @@ export const LINE = 64, FULL = 120, MOST = 220;
 /** the first whole sentence; "$240.50", "9:30 a.m." and "J.A.R.V.I.S." do not end one */
 export function firstSentence(text) {
   const t = String(text || '').trim(), rx = /[.!?]["')\]]*(?=\s+["'(]?[A-Z0-9$+])/g; let m;
-  while ((m = rx.exec(t))) { const w = (t.slice(0, m.index).match(/[A-Za-z.]+$/) || [''])[0].toLowerCase(); if (t[m.index] === '.' && (CLOSE.includes(w) || /^(?:[a-z]\.)*[a-z]$/.test(w) && w !== 'i')) continue; return t.slice(0, m.index + m[0].length); }
+  while ((m = rx.exec(t))) { if (/^\d+$/.test(t.slice(0, m.index))) continue; const w = (t.slice(0, m.index).match(/[A-Za-z.]+$/) || [''])[0].toLowerCase(); if (t[m.index] === '.' && (CLOSE.includes(w) || /^(?:[a-z]\.)*[a-z]$/.test(w) && w !== 'i')) continue; return t.slice(0, m.index + m[0].length); }
   return t;
 }
 /** a first sentence that says nothing yet ("Simple version.", "Tomorrow, Sat Jan 2."): the next one stands with it, or the big line is empty words (01-01: "sometimes it answers with very dull") */

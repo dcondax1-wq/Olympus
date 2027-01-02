@@ -666,7 +666,7 @@ def build(asof=None, write=False, out=OUT):
         {"k": "Expected range", "v": f"{F['range']} pts (80%: {F['range_lo']}-{F['range_hi']})",
          "why": f"20-day mean {F['atr20']:.0f} pts; VXN-implied 1-sigma move {F['vxn_move']} pts"},
         {"k": "Direction", "v": lean_txt,
-         "why": f"model P(up) {F['pup']:.0%} vs base {F['base_up']:.0%}; out-of-sample hit {hit_dir:.0%} vs {sc.get('dir_base_hit', 0):.0%} always-up: no real edge"},
+         "why": f"the model says {F['pup']:.0%} up, a normal day is {F['base_up']:.0%}; on days it had not seen it was right {hit_dir:.0%} of the time, always saying up {sc.get('dir_base_hit', 0):.0%}: no real edge"},
         {"k": "VIX", "v": f"{last['vix']:.2f} ({last['vix_band']})" + (f", {math.expm1(last['dvix']) * 100:+.1f}% today" if pd.notna(last['dvix']) else ""),
          "why": (f"VIX/VIX3M {last['term']:.2f}" + (" inverted = stress" if last['term'] > 1 else "") if pd.notna(last['term']) else "no VIX3M")
                 + (f"; VXN-VIX {last['spread']:.1f}" if pd.notna(last['spread']) else "")},

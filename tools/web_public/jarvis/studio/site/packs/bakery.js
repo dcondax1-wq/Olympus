@@ -1,6 +1,7 @@
 // Bakery: what the page says. Format: README.md
 export default {
   id: 'bakery', say: 'bakery', thing: 'bread', town: 'Milwaukee',
+  labels: { svc: 'What we sell' },
   names: ['Early Crust Bakery', 'Flour & Ember', 'The Blue Door Bakehouse'],
   hero: { h: ['Smell it from the corner.', 'Bread with a crust that talks back.', 'Somebody got up at three for this.'],
     sub: 'Sourdough, rolls, pastry and birthday cakes, baked every night in {town} and on the shelf by seven. Come early for the good choice, or order the evening before and sleep in.' },

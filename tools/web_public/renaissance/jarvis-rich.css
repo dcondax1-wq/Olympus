@@ -46,5 +46,5 @@ html[data-oct="1"][data-rwide] .jvh #ans[data-rich="sheet"] { position: fixed; z
 /* charts and pictures of an answer in light (jarvis-rich-light.js, 2027-01-02): the button, the points a picture is made of, and on a phone the words step aside while it stands */
 .h3up { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 10px 0 -8px -8px; padding: 0 14px 0 8px; border: 0; background: none; color: #cbb2ff; font: 600 17px/1 var(--rc-b, inherit); cursor: pointer; } .h3up:active { color: #fff; } .h3up:focus-visible { outline: 2px solid #a78bfa; outline-offset: -2px; }
 .h3form { position: absolute; pointer-events: none; } .rpic .h3up { display: flex; margin: 4px 0 0 -8px; }
-html[data-h3up] #ans { visibility: hidden; pointer-events: none; } html[data-h3up] .rdown { display: none; }
+html[data-h3up] #ans { visibility: hidden; pointer-events: none; } html[data-h3up] .rdown { display: none; } html[data-h3up] .rm-shade { background: linear-gradient(to top, #000 0, rgba(0, 0, 0, .9) 71px, rgba(0, 0, 0, 0) 150px) !important; }
 #h3back { position: fixed; left: 50%; transform: translateX(-50%); z-index: 30; min-height: 44px; padding: 0 20px; border: 1px solid rgba(167, 139, 250, .5); background: rgba(10, 6, 20, .86); color: #e6dcff; font: 600 17px/1 Rajdhani, system-ui, sans-serif; cursor: pointer; } #h3back[hidden] { display: none; }
