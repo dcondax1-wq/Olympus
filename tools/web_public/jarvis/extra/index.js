@@ -24,7 +24,7 @@ export function createExtra(o = {}) {
   async function wake(text, all) { plain = everyday(text); if (!plain) for (const { m } of T) if (m && m.all) await m.all(); const L = off(); if (L.length) await Promise.all(L.map((e) => (all && !plain ? e.load() : here(e, text)))); }
   for (const e of off()) { if (e.mine && e.mine()) e.load(); later(e.load); } if (typeof addEventListener === 'function' && typeof document !== 'undefined') addEventListener('jarvis:talk', () => wake('', true), { once: true });          // the live voice gets the whole list of tools
   /** the workshop's writer is at work (front.js says so): it takes one line after the other, and a timer does not stand in that row */
-  const inRow = (e, m, text) => { try { return e.name === 'make' && (hisDay(text) || aside(text, globalThis.JSTUDIO) || !!(globalThis.JSTUDIO && globalThis.JSTUDIO.atWork) && !(m.sure && m.sure(text))); } catch (_) { return false; } };
+  const inRow = (e, m, text) => { try { return e.name === 'make' && (hisDay(text) || aside(text, { passed: !!globalThis.JSTUDIO && globalThis.JSTUDIO.passed === true }) || !!(globalThis.JSTUDIO && globalThis.JSTUDIO.atWork) && !(m.sure && m.sure(text))); } catch (_) { return false; } };
   async function hear(text, op) {
     for (const e of T) { const name = e.name, m = await here(e, text); if (!m || inRow(e, m, text)) continue; let t; const r = await Promise.race([Promise.resolve().then(() => m.hear(text, m.late ? { ...(op || {}), late: m.late - 1500 } : op || {})).catch(() => null), new Promise((ok) => { t = setTimeout(ok, o.late || m.late || late, null); })]); clearTimeout(t); if (r && r.text) return { ...r, team: name }; }
     return null;
