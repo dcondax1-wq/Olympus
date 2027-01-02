@@ -12,5 +12,7 @@ export const HI = {
   cardown: [/\bcar\b/, 'First safe: right side, hazards on, out on the side away from traffic. Then look in your insurance app, a tow is often included. What does it do when you turn the key: click, crank, or nothing?'],
   delay: [/\bprocrastinat|\bputting\b/, 'Everybody does it with the thing that matters most. Two minutes on the clock, open it, write one bad line. You do not put off the work, only the feeling before it. What is the thing?'],
   friends: [/\b(?:no|dont have any) friends\b/, 'That is lonelier than people admit, and it is fixable. One thing a week with the same people: a class, a league, a volunteer shift. It takes about 50 hours together until it feels like a friend. What would you go to if nobody had to know?'],
+  slim: [/\bi (?:ate|eat) too much\b/, 'Happens to everybody, and one evening changes nothing. A 15 minute walk, a big glass of water, and the next meal normal. What counts is that no three bad days come out of a bad conscience.'],
+  wake: [/\bsnooz/, 'Then the phone goes across the room tonight, so that you have to stand. Shoes and water next to it, light on first, no thinking for two minutes. Snooze sleep gives you nothing back.'],
   book: [/\b(?:what|which|recommend)\b.*\bbook\b(?!.*\b(?:after|comes|next in|by)\b)/, 'The Psychology of Money by Morgan Housel, if you read one this month: short chapters, and you act differently afterwards. Tell me if you would rather have business, habits or a good story.'],
 };
