@@ -45,6 +45,13 @@ enum Sys {
         let now = Selector(("fetchCurrentIconAppearanceConfiguration")), save = Selector(("save")); guard sky != nil, let k = NSClassFromString("SLSIconAppearanceConfiguration") as? NSObject.Type, k.responds(to: now), let c = k.perform(now)?.takeUnretainedValue() as? NSObject, c.responds(to: save) else { return false }
         _ = c.perform(save); return true
     }
+    /// the Dock reads its size only when it starts: restart it, and make sure it really did
+    static var note = ""
+    static func freshDock() {
+        let old = out("/usr/bin/pgrep", ["-x", "Dock"]), t0 = Date()
+        for n in 1...3 { run("/usr/bin/killall", [n < 3 ? "-TERM" : "-KILL", "Dock"]); for _ in 0..<12 { let p = out("/usr/bin/pgrep", ["-x", "Dock"]); if !p.isEmpty, p != old { note += "Dock \(old) -> \(p), try \(n), \(String(format: "%.1f", Date().timeIntervalSince(t0))) s; "; return }; usleep(100_000) } }
+        note += "Dock \(old) stayed; "
+    }
     private static func state(_ k: [(String, String)]) -> [String] { k.map { "\(get($0.0, $0.1) ?? "-")" } }
     private static let iconKeys = ["AppleIconAppearanceTheme", "AppleIconAppearanceTintColor", "AppleIconAppearanceCustomTintColor"].map { (g, $0) }, dockKeys = ["tilesize", "largesize", "magnification", "show-recents"].map { (dock, $0) }
     static func apply(_ l: Look) {
@@ -54,7 +61,7 @@ enum Sys {
         if major >= 26 { put(g, "AppleIconAppearanceTheme", l.iconStyle); put(g, "AppleIconAppearanceTintColor", l.iconTint == nil ? nil : "Other"); put(g, "AppleIconAppearanceCustomTintColor", l.iconTint) }
         put(dock, "tilesize", 66); put(dock, "largesize", 104); put(dock, "magnification", true); put(dock, "show-recents", false); flush(); tell()
         if major < 26 { Logos.wear(l) }
-        let live = major >= 26 && icons(); if major < 26 || wasDock != state(dockKeys) || (!live && was != state(iconKeys)) { run("/usr/bin/killall", ["Dock"]) }
+        if major < 26 || wasDock != state(dockKeys) { freshDock(); if major >= 26 { Thread.sleep(forTimeInterval: 0.5); _ = icons() } } else if was != state(iconKeys), !icons() { freshDock() }
     }
 
     /// the old desktop, completely
@@ -64,7 +71,7 @@ enum Sys {
         func old(_ k: String) -> Any? { p.first { $0["d"] as? String == g && $0["k"] as? String == k }?["v"] }
         let auto = old("AppleInterfaceStyleSwitchesAutomatically") as? Bool == true; sls("SLSSetAppearanceThemeLegacy", old("AppleInterfaceStyle") as? String == "Dark"); if auto { sls("SLSSetAppearanceThemeSwitchesAutomatically", true) }
         func all() { for e in p { if let d = e["d"] as? String, let k = e["k"] as? String { put(d, k, e["v"]) } }; flush() }
-        all(); if major >= 26, icons() { all() }; tell(); run("/usr/bin/killall", ["Dock"])
+        all(); tell(); freshDock(); if major >= 26 { Thread.sleep(forTimeInterval: 0.5); if icons() { all(); tell() } }; print("   " + note)
         if let d = s["store"] as? Data { try? d.write(to: store, options: .atomic); run("/usr/bin/killall", ["-9", "WallpaperAgent"]); Thread.sleep(forTimeInterval: 1.5) }
         for c in NSScreen.screens { if let w = (s["walls"] as? [String: String])?["\(Desk.number(c))"], NSWorkspace.shared.desktopImageURL(for: c)?.path != w, FileManager.default.fileExists(atPath: w) { try? NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: w), for: c, options: [:]) } }
     }

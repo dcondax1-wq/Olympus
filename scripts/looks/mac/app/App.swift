@@ -40,7 +40,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func screens() {                                                     // a second screen, another size, the Dock moved
         let all = NSScreen.screens; desks.removeAll { d in if all.contains(where: { Desk.number($0) == d.id }) { return false }; d.close(); return true }
         for s in all { if let d = desks.first(where: { $0.id == Desk.number(s) }) { d.move(s) } else { desks.append(Desk(s)) } }
-        desks.forEach { $0.show(now) }; words(); pulse(); if prefs.string(forKey: "applied") != nil { Sys.wallpaper(now) }; if !sizes.isEmpty, sizes != Files.wanted { bring() }
+        desks.forEach { $0.show(now) }; words(); pulse(); rest(); if prefs.string(forKey: "applied") != nil { Sys.wallpaper(now) }; if !sizes.isEmpty, sizes != Files.wanted { bring() }
     }
     func words() {
         let t = Date(), f = news.facts(t), on = prefs.bool(forKey: "widgets"); desks.forEach { $0.scene?.words(on, t, f) }
@@ -52,9 +52,10 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if desks.contains(where: { $0.scene?.broken == true }), Date().timeIntervalSince(repaired) > 30 { repaired = Date(); paused = [:]; desks.forEach { $0.scene?.stop() } }       // it starts again on the next beat
     }
+    func rest() { DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { malloc_zone_pressure_relief(nil, 0) } }      // after a change: what is no longer needed goes back to the Mac
     func wear(_ l: Look) {
         let t0 = Date(); prefs.set(l.id, forKey: "look"); desks.forEach { $0.show(l) }; words(); paused = [:]; pulse()
-        Sys.wallpaper(l); DispatchQueue.global(qos: .userInitiated).async { Sys.apply(l); DispatchQueue.main.async { prefs.set(Sys.mark(l), forKey: "applied"); NSLog("looks: %@ in %.2f s", l.id, Date().timeIntervalSince(t0)) } }
+        Sys.wallpaper(l); DispatchQueue.global(qos: .userInitiated).async { Sys.apply(l); DispatchQueue.main.async { prefs.set(Sys.mark(l), forKey: "applied"); NSLog("looks: %@ in %.2f s", l.id, Date().timeIntervalSince(t0)) } }; rest()
     }
 
     // ------------------------------------------------ the menu
@@ -93,7 +94,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case "moving": flipMoving()
         case "back": back()
         case "menu": let t = Timer(timeInterval: 7, repeats: false) { _ in self.item.menu?.cancelTracking() }; RunLoop.main.add(t, forMode: .common); item.button?.performClick(nil)
-        case "state": let s = desks.map { d in "screen \(Int(d.screen.frame.width))x\(Int(d.screen.frame.height)) look \(d.scene?.look.id ?? "-") film \(d.scene?.reel.map { $0.file + ($0.player.rate > 0 ? " runs" : " paused") } ?? "none") at \(String(format: "%.1f", d.scene?.player?.currentTime().seconds ?? 0)) shown \(d.scene?.film.opacity == 1)" }.joined(separator: "\n"); try? s.write(to: Files.home.appendingPathComponent("state.txt"), atomically: true, encoding: .utf8)
+        case "state": let s = desks.map { d in "screen \(Int(d.screen.frame.width))x\(Int(d.screen.frame.height)) look \(d.scene?.look.id ?? "-") film \(d.scene?.reel.map { $0.file + ($0.player.rate > 0 ? " runs" : " paused") } ?? "none") at \(String(format: "%.1f", d.scene?.player?.currentTime().seconds ?? 0)) shown \(d.scene?.film.opacity == 1)" }.joined(separator: "\n") + "\n" + Sys.note; try? s.write(to: Files.home.appendingPathComponent("state.txt"), atomically: true, encoding: .utf8)
         default: break
         }
     }
@@ -110,4 +111,5 @@ enum Start {
     static func remove() { try? FileManager.default.removeItem(at: file) }
     @discardableResult static func ctl(_ a: [String]) -> Int32 { run("/bin/launchctl", a) }
 }
+func out(_ p: String, _ a: [String]) -> String { let t = Process(), q = Pipe(); t.executableURL = URL(fileURLWithPath: p); t.arguments = a; t.standardOutput = q; t.standardError = FileHandle.nullDevice; do { try t.run() } catch { return "" }; let d = q.fileHandleForReading.readDataToEndOfFile(); t.waitUntilExit(); return String(decoding: d, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) }
 @discardableResult func run(_ p: String, _ a: [String]) -> Int32 { let t = Process(); t.executableURL = URL(fileURLWithPath: p); t.arguments = a; t.standardOutput = FileHandle.nullDevice; t.standardError = FileHandle.nullDevice; do { try t.run() } catch { return -1 }; t.waitUntilExit(); return t.terminationStatus }
