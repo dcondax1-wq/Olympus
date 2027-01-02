@@ -1,0 +1,23 @@
+Microsoft Windows Server 2025 Datacenter 10.0.26100.0, Microsoft Hyper-V Video, 4 processors, screen {X=0,Y=0,Width=1920,Height=1080}
+media: Available, mfplat True, h264 True
+the line took 39 s: Your five new desktops. About two minutes. The screen blinks once. 1 of 3 Pictures, films and logos 2 of 3 Building the program on this PC 3 of 3 Dressing your desktop Windows asks one question now: click Yes. It takes the little arrows off your logos. 23 logos on your desktop and your bar The dock has 12 of your apps Your new desktop is on: Blackout Done. Change the look with Ctrl + Alt + L, or right-click the dock.
+a plain window of 13,11,12 is seen as Color [A=0, R=0, G=0, B=0]
+url now: 1 '' 0 image 50
+ok
+url com: 1 '' 0 image 51
+[InternetShortcut]
+IconFile=C:\Users\runneradmin\AppData\Local\Olympus\looks\ico\neon\epic_78.ico
+IconIndex=0
+URL=com.epicgames.launcher://x
+
+ 52 52 -1 52 | 53 53 -1 53 | 54 54 -1 54
+url drop: 1 '' 0 image 51
+url ie4: 1 '' 0 image 51
+url new: 1 '' 0 image 51
+DeskGrotesk300.ttf DeskGrotesk500.ttf DeskInter200.ttf DeskInter400.ttf DeskInter500.ttf DeskInter600.ttf DeskMichroma400.ttf DeskRajdhani400.ttf DeskRajdhani500.ttf DeskRajdhani600.ttf OFL-Inter.txt OFL-Michroma.txt OFL-Rajdhani.txt OFL-SpaceGrotesk.txt
+0 was Segoe UI -12 400 -> True
+film as it is: 14.3 % of the processor, private 275 MB, in memory 268 MB
+level 4.2: 14.0 % of the processor, private 247 MB, in memory 168 MB
+level 4.2 and short way: 13.2 % of the processor, private 174 MB, in memory 109 MB
+short way: 13.7 % of the processor, private 174 MB, in memory 109 MB
+0 failed
