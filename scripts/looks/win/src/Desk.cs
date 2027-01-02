@@ -78,12 +78,19 @@ class Desk {
     static bool IsLink(string f) { string e = Path.GetExtension(f).ToLowerInvariant(); return e == ".lnk" || e == ".url"; }
     // his own picture for it: the key of a ready logo, or "" when its own icon is redrawn
     public static string KeyOf(string f) { string k = Names.ByName(Path.GetFileNameWithoutExtension(f)); if (k == "" && f.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) try { k = Names.ByExe(Read(f).Path); if (k == "files" || k == "terminal" || k == "powershell" || k == "python") k = ""; } catch { } return k; }
+    // Explorer keeps the picture of a folder or a web shortcut; this names the old picture, so it looks again
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SHGetFileInfo(string p, uint a, ref SHFI i, int n, uint f); [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern void SHUpdateImage(string item, int index, uint flags, int image);
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct SHFI { public IntPtr icon; public int index; public uint attr; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string name; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string type; }
+    class Shown { SHFI a = new SHFI(), b = new SHFI(); public Shown(string f) { int n = Marshal.SizeOf(typeof(SHFI)); SHGetFileInfo(f, 0, ref a, n, 0x1000); SHGetFileInfo(f, 0, ref b, n, 0x4000); } public void Gone() { if (!string.IsNullOrEmpty(a.name)) SHUpdateImage(a.name, a.index, 0, b.index); } }
+    [StructLayout(LayoutKind.Sequential)] struct FCS { public int size; public uint mask; public IntPtr vid, web; public uint nweb; public IntPtr ver, tip; public uint ntip; public IntPtr cls; public uint flags; public IntPtr icon; public uint nicon; public int index; public IntPtr logo; public uint nlogo; }
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHGetSetFolderCustomSettings(ref FCS f, string path, uint how);
+    static bool Wear(string d, string ico) { FCS f = new FCS(); f.size = Marshal.SizeOf(typeof(FCS)); f.mask = 0x10; f.icon = Marshal.StringToHGlobalUni(ico); try { return SHGetSetFolderCustomSettings(ref f, d, 2) >= 0; } finally { Marshal.FreeHGlobal(f.icon); } }
     int Logo(string f, string look) {            // 1 = done, 0 = left alone, -1 = Windows wants a Yes
         try {
             object s = Saved(f); if (s == null) { Directory.CreateDirectory(bak); string b = Path.Combine(bak, Guid.NewGuid().ToString("N") + Path.GetExtension(f)); File.Copy(f, b, true); s = new Dict { { "file", f }, { "bak", b } }; L("links").Add(s); Save(); }
             string orig = Json.S(s, "bak"), key = KeyOf(f), ico = key != "" ? Icons.LogoIco(look, key) : null; if (ico == null) ico = Icons.OwnIco(look, Icons.Id(f), File.Exists(orig) ? orig : f); if (ico == null) return 0;
-            if (f.EndsWith(".url", StringComparison.OrdinalIgnoreCase)) {
-                List<string> o = new List<string>(); foreach (string t in File.ReadAllLines(f, Encoding.Default)) { if (t.StartsWith("IconFile=", StringComparison.OrdinalIgnoreCase) || t.StartsWith("IconIndex=", StringComparison.OrdinalIgnoreCase)) continue; o.Add(t); if (t.Trim().Equals("[InternetShortcut]", StringComparison.OrdinalIgnoreCase)) { o.Add("IconFile=" + ico); o.Add("IconIndex=0"); } } File.WriteAllLines(f, o.ToArray(), Encoding.Default);
+            if (f.EndsWith(".url", StringComparison.OrdinalIgnoreCase)) { Shown was0 = new Shown(f);
+                List<string> o = new List<string>(); foreach (string t in File.ReadAllLines(f, Encoding.Default)) { if (t.StartsWith("IconFile=", StringComparison.OrdinalIgnoreCase) || t.StartsWith("IconIndex=", StringComparison.OrdinalIgnoreCase)) continue; o.Add(t); if (t.Trim().Equals("[InternetShortcut]", StringComparison.OrdinalIgnoreCase)) { o.Add("IconFile=" + ico); o.Add("IconIndex=0"); } } File.WriteAllLines(f, o.ToArray(), Encoding.Default); was0.Gone();
             } else { string was = Read(f).All; PutIcon(f, ico); if (Read(f).All != was) { File.Copy(orig, f, true); log("left alone, its goal would change: " + Path.GetFileName(f)); return 0; } }
             N.SHChangeNotify(0x2000, 5, f, IntPtr.Zero); return 1;
         } catch (UnauthorizedAccessException) { return -1; } catch (Exception e) { log("logo " + Path.GetFileName(f) + ": " + e.Message); return 0; }
@@ -91,14 +98,14 @@ class Desk {
     public int Logos(string look, out int locked) {
         int n = 0; locked = 0; foreach (string d in new[] { MyDesk, AllDesk, Pins }) { if (!Directory.Exists(d)) continue; foreach (string f in Directory.GetFiles(d)) if (IsLink(f)) { int r = Logo(f, look); if (r > 0) n++; else if (r < 0) locked++; } }
         foreach (string d in SafeDirs()) Folder(d, look); string bin = Icons.LogoIco(look, "bin"); if (bin != null) { const string k = "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CLSID\\{645FF040-5081-101B-9F08-00AA002F954E}\\DefaultIcon"; foreach (string v in new[] { "", "empty", "full" }) Set(k, v, bin + ",0", RegistryValueKind.ExpandString); N.SHUpdateRecycleBinIcon(); }
-        N.SHChangeNotify(0x08000000, 0x1000, IntPtr.Zero, IntPtr.Zero); return n;
+        N.SHChangeNotify(0x08000000, 0x1000, IntPtr.Zero, IntPtr.Zero); IntPtr pm = N.FindWindow("Progman", null), dv = N.FindWindowEx(pm, IntPtr.Zero, "SHELLDLL_DefView", null); if (dv != IntPtr.Zero) N.PostMessage(dv, 0x111, new IntPtr(0x7103), IntPtr.Zero); return n;
     }
     // ---- folders on the desktop (never one that holds the bot, code or NinjaTrader)
     IEnumerable<string> SafeDirs() { List<string> o = new List<string>(); foreach (string d in Directory.GetDirectories(MyDesk)) try { string n = Path.GetFileName(d); if ((File.GetAttributes(d) & FileAttributes.ReparsePoint) != 0 || n.IndexOf("ninja", StringComparison.OrdinalIgnoreCase) >= 0 || Directory.Exists(Path.Combine(d, ".git")) || File.Exists(Path.Combine(d, ".git")) || File.Exists(Path.Combine(d, "server.py")) || Directory.Exists(Path.Combine(d, "engine"))) continue; o.Add(d); } catch { } return o; }
     void Folder(string d, string look) {
         try {
             string ico = Icons.LogoIco(look, "files"), ini = Path.Combine(d, "desktop.ini"); if (ico == null) return; object s = null; foreach (object x in L("folders")) if (string.Equals(Json.S(x, "path"), d, StringComparison.OrdinalIgnoreCase)) s = x; if (s == null) { if (File.Exists(ini)) return; L("folders").Add(new Dict { { "path", d }, { "made", false }, { "was", ((int)File.GetAttributes(d)).ToString() } }); Save(); }
-            if (File.Exists(ini)) { File.SetAttributes(ini, FileAttributes.Normal); File.Delete(ini); } File.WriteAllText(ini, "[.ShellClassInfo]\r\nIconResource=" + ico + ",0\r\n", Encoding.Unicode); File.SetAttributes(ini, FileAttributes.Hidden | FileAttributes.System); File.SetAttributes(d, File.GetAttributes(d) | FileAttributes.ReadOnly); N.SHChangeNotify(0x0800, 5, d, IntPtr.Zero); N.SHChangeNotify(0x2000, 5, d, IntPtr.Zero);
+            Shown was0 = new Shown(d); if (File.Exists(ini)) { File.SetAttributes(ini, FileAttributes.Normal); File.Delete(ini); } if (!Wear(d, ico)) File.WriteAllText(ini, "[.ShellClassInfo]\r\nIconResource=" + ico + ",0\r\n", Encoding.Unicode); if (File.Exists(ini)) File.SetAttributes(ini, FileAttributes.Hidden | FileAttributes.System); File.SetAttributes(d, File.GetAttributes(d) | FileAttributes.ReadOnly); was0.Gone(); N.SHChangeNotify(0x0800, 5, d, IntPtr.Zero); N.SHChangeNotify(0x2000, 5, d, IntPtr.Zero);
         } catch (Exception e) { log("folder: " + e.Message); }
     }
 
@@ -115,7 +122,10 @@ class Desk {
     }
 
     // ---- wallpaper: the still picture of the look, so the screen is right even when the program is not running
-    public void Wall(string jpg) {
+    string Cut(string jpg) {          // Windows cuts a tall picture higher than the design does, so it gets one that fits exactly
+        try { N.RECT r = N.Screen(); string to = Path.Combine(dir, "wall\\" + Path.GetFileNameWithoutExtension(jpg) + "_" + r.W + "x" + r.H + ".jpg"); if (File.Exists(to) && File.GetLastWriteTimeUtc(to) >= File.GetLastWriteTimeUtc(jpg)) return to; Directory.CreateDirectory(Path.GetDirectoryName(to)); Ink.Cover(jpg, r.W, r.H, to); return to; } catch (Exception e) { log("wallpaper cut: " + e.Message); return jpg; }
+    }
+    public void Wall(string jpg) { jpg = Cut(jpg);
         const string k = "HKCU:\\Control Panel\\Desktop", b = "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Wallpapers";
         if (Json.Get(S, "wall") == null) { string was = Convert.ToString(Registry.GetValue("HKEY_CURRENT_USER\\Control Panel\\Desktop", "WallPaper", "")), copy = ""; try { string tr = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Microsoft\\Windows\\Themes\\TranscodedWallpaper"), src = was != "" && File.Exists(was) ? was : File.Exists(tr) && was != "" ? tr : ""; if (src != "") { Directory.CreateDirectory(bak); copy = Path.Combine(bak, "wallpaper" + (src == tr ? ".jpg" : Path.GetExtension(src))); File.Copy(src, copy, true); } } catch (Exception e) { log("old wallpaper: " + e.Message); } S["wall"] = new Dict { { "was", was }, { "copy", copy } }; Save(); }
         Set(k, "WallpaperStyle", "10", RegistryValueKind.String); Set(k, "TileWallpaper", "0", RegistryValueKind.String); Set(b, "BackgroundType", 0, RegistryValueKind.DWord); if (!N.SystemParametersInfo(20, 0, jpg, 3)) log("wallpaper: " + Marshal.GetLastWin32Error());
@@ -144,20 +154,30 @@ class Desk {
         List<Item> o = new List<Item>(); int n; if (N.Call<Count>(v, 7)(v, 2, out n) < 0) return o; Guid si = new Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe");
         for (int i = 0; i < n; i++) { Item t = new Item(); if (N.Call<IdxP>(v, 6)(v, i, out t.id) < 0) continue; N.Call<PosOf>(v, 11)(v, t.id, out t.at); IntPtr s, q; if (N.Call<IdxG>(v, 29)(v, i, ref si, out s) >= 0) { if (N.Call<NameOf>(s, 5)(s, 0, out q) >= 0) { t.name = Marshal.PtrToStringUni(q); CoTaskMemFree(q); } if (N.Call<NameOf>(s, 5)(s, 0x80028000, out q) >= 0) { t.path = Marshal.PtrToStringUni(q); CoTaskMemFree(q); } N.Free(ref s); } o.Add(t); } return o;
     }
-    public int Columns = 2;
     public void Arrange(bool place) {        // like the picture: 78 pixels, in columns from the top left. His own order comes back with Undo
         IntPtr v = IntPtr.Zero; for (int i = 0; i < 20 && (v = View()) == IntPtr.Zero; i++) Thread.Sleep(500); if (v == IntPtr.Zero) { log("icons: the desktop did not answer"); return; } List<Item> it = null;
         try {
             double k = N.Screen().H / 1080.0; int mode, size, fl; N.Call<OutII>(v, 36)(v, out mode, out size); N.Call<OutI>(v, 25)(v, out fl); it = Items(v);
             if (Json.Get(S, "icons") == null) { List<object> p = new List<object>(); foreach (Item t in it) p.Add(new Dict { { "n", t.path ?? t.name }, { "x", t.at.X }, { "y", t.at.Y } }); S["icons"] = new Dict { { "mode", mode }, { "size", size }, { "flags", fl & 5 }, { "at", p } }; Save(); }
-            N.Call<InII>(v, 24)(v, 5, 0); N.Call<InII>(v, 35)(v, 1, Icons.DeskPx); int real; N.Call<OutII>(v, 36)(v, out mode, out real); N.POINT sp; N.Call<OutPt>(v, 12)(v, out sp); log("icons: " + it.Count + ", size " + size + " -> " + real + ", room " + sp.X + "x" + sp.Y); if (!place) return;
+            int want = (int)Math.Round(Icons.DeskPx * 96.0 / Math.Max(96, GetDpiForSystem())), real; N.Call<InII>(v, 24)(v, 5, 0); if (size != want || mode != 1) { N.Call<InII>(v, 35)(v, 1, want); Thread.Sleep(700); } N.Call<OutII>(v, 36)(v, out mode, out real); N.POINT sp; N.Call<OutPt>(v, 12)(v, out sp); log("icons: " + it.Count + ", size " + size + " -> " + real + ", room " + sp.X + "x" + sp.Y); if (!place) return;
             List<KeyValuePair<int, Item>> o = new List<KeyValuePair<int, Item>>(); int rest = 100; it.Sort(delegate(Item a, Item b) { int c = a.at.X.CompareTo(b.at.X); return c != 0 ? c : a.at.Y.CompareTo(b.at.Y); });
             foreach (Item t in it) { string key = t.path != null && t.path.IndexOf("645FF040", StringComparison.OrdinalIgnoreCase) >= 0 ? "bin" : Names.ByName(t.name); if (key == "" && t.path != null && Directory.Exists(t.path) && t.name.Equals("My files", StringComparison.OrdinalIgnoreCase)) key = "files"; int q = Array.IndexOf(Names.Desk, key); o.Add(new KeyValuePair<int, Item>(q >= 0 ? q : rest++, t)); } o.Sort(delegate(KeyValuePair<int, Item> a, KeyValuePair<int, Item> b) { return a.Key.CompareTo(b.Key); });
-            int rows = o.Count > 14 ? 8 : 7; IntPtr[] id = new IntPtr[o.Count]; N.POINT[] at = new N.POINT[o.Count]; for (int i = 0; i < o.Count; i++) { id[i] = o[i].Value.id; at[i].X = (int)Math.Round((34 + 122 * (i / rows)) * k + OffX); at[i].Y = (int)Math.Round((30 + 122 * (i % rows)) * k + OffY); } Columns = (o.Count + rows - 1) / rows; N.Call<Place>(v, 16)(v, (uint)id.Length, id, at, 0x80);
-            foreach (Item t in Items(v)) { if (log != null && Environment.GetEnvironmentVariable("LOOKS_LOG") == "1") log("  " + t.name + " at " + t.at.X + "," + t.at.Y); CoTaskMemFree(t.id); }
+            int rows = o.Count > 14 ? 8 : 7; IntPtr[] id = new IntPtr[o.Count]; N.POINT[] at = new N.POINT[o.Count]; for (int i = 0; i < o.Count; i++) { id[i] = o[i].Value.id; at[i].X = (int)Math.Round((34 + OffX + 122 * (i / rows)) * k); at[i].Y = (int)Math.Round((30 + OffY + 122 * (i % rows)) * k); } Put(v, id, at);
+            if (Environment.GetEnvironmentVariable("LOOKS_LOG") == "1") foreach (Item t in Items(v)) { log("  " + t.name + " at " + t.at.X + "," + t.at.Y); CoTaskMemFree(t.id); }
         } catch (Exception e) { log("icons: " + e.Message); } finally { if (it != null) foreach (Item t in it) CoTaskMemFree(t.id); N.Free(ref v); }
     }
-    public static int OffX = 17, OffY = 0;
+    [DllImport("user32.dll")] static extern uint GetDpiForSystem();
+    void Put(IntPtr v, IntPtr[] id, N.POINT[] at) {           // Windows moves them a little while it measures; say it again until they stay
+        for (int go = 0; go < 5; go++) { N.Call<Place>(v, 16)(v, (uint)id.Length, id, at, 0x80); Thread.Sleep(go == 0 ? 700 : 400); int off = 0; for (int i = 0; i < id.Length; i++) { N.POINT p; if (N.Call<PosOf>(v, 11)(v, id[i], out p) >= 0) off = Math.Max(off, Math.Max(Math.Abs(p.X - at[i].X), Math.Abs(p.Y - at[i].Y))); } if (off <= 1) return; log("icons: off by " + off + ", again"); }
+    }
+    readonly Dictionary<string, Dictionary<string, N.POINT>> spots = new Dictionary<string, Dictionary<string, N.POINT>>(); public volatile int Edge;       // Edge: where his icons on the left end (pixels), so the clock keeps clear
+    public void Notice() {
+        IntPtr v = View(); if (v == IntPtr.Zero) return; try { N.RECT r = N.Screen(); double k = r.H / 1080.0; Dictionary<string, N.POINT> m = new Dictionary<string, N.POINT>(); List<int> x = new List<int>(); foreach (Item t in Items(v)) { m[t.path ?? t.name] = t.at; if (t.at.Y < r.H * .4) x.Add(t.at.X); CoTaskMemFree(t.id); } spots[r.W + "x" + r.H] = m; x.Sort(); int e = 0; foreach (int a in x) if (a <= Math.Max(e, 60 * k) + 70 * k) e = (int)(a + 78 * k); Edge = e; } catch (Exception e) { log("icons seen: " + e.Message); } finally { N.Free(ref v); }
+    }
+    public void Return() {           // after a change of the screen: the places he had there before, else the design's
+        N.RECT r = N.Screen(); Dictionary<string, N.POINT> m; if (!spots.TryGetValue(r.W + "x" + r.H, out m)) { Arrange(true); return; } Arrange(false); IntPtr v = View(); if (v == IntPtr.Zero) return; try { List<Item> it = Items(v); List<IntPtr> id = new List<IntPtr>(); List<N.POINT> at = new List<N.POINT>(); foreach (Item t in it) { N.POINT p; if (m.TryGetValue(t.path ?? t.name, out p)) { id.Add(t.id); at.Add(p); } } if (id.Count > 0) Put(v, id.ToArray(), at.ToArray()); foreach (Item t in it) CoTaskMemFree(t.id); } finally { N.Free(ref v); }
+    }
+    public static int OffX = 17, OffY = -5;
     [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int OutPt(IntPtr t, out N.POINT p);
     void IconsBack() {
         object s = Json.Get(S, "icons"); if (s == null) return; IntPtr v = IntPtr.Zero; for (int i = 0; i < 20 && (v = View()) == IntPtr.Zero; i++) Thread.Sleep(500); if (v == IntPtr.Zero) return;
@@ -174,14 +194,16 @@ class Desk {
     }
 
     public void Install(string look, bool dock, Action<string> say) {
-        Directory.CreateDirectory(bak); TakeOver(); StopDecember(); bool first = !Installed, arrow = ArrowGone, yes = true; string blank = Path.Combine(dir, "ico\\blank.ico"); if (!File.Exists(blank)) { Directory.CreateDirectory(Path.GetDirectoryName(blank)); Blank(blank); }
+        Directory.CreateDirectory(bak); TakeOver(); StopDecember(); bool first = !Installed, arrow = ArrowGone, yes = true; string blank = Path.Combine(dir, "ico\\blank.ico"); Directory.CreateDirectory(Path.GetDirectoryName(blank)); Blank(blank);
         if (!arrow || Shared().Count > 0) { say("Windows asks one question now: click Yes. It takes the little arrows off your logos."); yes = AskYes(); if (!yes) say("You clicked No, or Windows did not ask. Everything else still works, the little arrows stay."); }
         int locked, n = Logos(look, out locked); say(n + " logos on your desktop and your bar" + (locked > 0 ? ", " + locked + " shared ones stay as they were" : "")); Dark(); if (first) RestartBar();
         Wall(Path.Combine(dir, "files\\" + look + ".jpg")); Arrange(first); Bar(dock);
         string exe = Path.Combine(dir, "OlympusLooks.exe"), own = Icons.LogoIco(look, "windows"); MakeLink(StartUp, exe, "", own); MakeLink(Menu, exe, "--show", own); S["on"] = true; Save();
     }
     public void Change(string look) { int l; Wall(Path.Combine(dir, "files\\" + look + ".jpg")); Logos(look, out l); string exe = Path.Combine(dir, "OlympusLooks.exe"), own = Icons.LogoIco(look, "windows"); MakeLink(StartUp, exe, "", own); MakeLink(Menu, exe, "--show", own); }
-    static void Blank(string f) { int[] z = { 16, 32, 48, 256 }; using (BinaryWriter b = new BinaryWriter(File.Create(f))) { b.Write((short)0); b.Write((short)1); b.Write((short)z.Length); int at = 6 + 16 * z.Length; List<byte[]> d = new List<byte[]>(); foreach (int n in z) { MemoryStream m = new MemoryStream(); BinaryWriter w = new BinaryWriter(m); int mr = ((n + 31) / 32) * 4; w.Write(40); w.Write(n); w.Write(n * 2); w.Write((short)1); w.Write((short)32); w.Write(0); w.Write(0); w.Write(0); w.Write(0); w.Write(0); w.Write(0); w.Write(new byte[n * n * 4]); for (int i = 0; i < mr * n; i++) w.Write((byte)255); d.Add(m.ToArray()); } for (int i = 0; i < z.Length; i++) { byte s = (byte)(z[i] == 256 ? 0 : z[i]); b.Write(s); b.Write(s); b.Write((short)0); b.Write((short)1); b.Write((short)32); b.Write(d[i].Length); b.Write(at); at += d[i].Length; } foreach (byte[] x in d) b.Write(x); } }
+    static void Blank(string f) {        // a picture with nothing in it, as PNG at every size: an all-empty old-style bitmap would cut a hole into big logos
+        int[] z = { 16, 20, 24, 32, 48, 64, 96, 256 }; List<byte[]> d = new List<byte[]>(); foreach (int n in z) d.Add(Icons.Empty(n)); using (BinaryWriter b = new BinaryWriter(File.Create(f))) { b.Write((short)0); b.Write((short)1); b.Write((short)z.Length); int at = 6 + 16 * z.Length; for (int i = 0; i < z.Length; i++) { byte s = (byte)(z[i] == 256 ? 0 : z[i]); b.Write(s); b.Write(s); b.Write((short)0); b.Write((short)1); b.Write((short)32); b.Write(d[i].Length); b.Write(at); at += d[i].Length; } foreach (byte[] x in d) b.Write(x); }
+    }
 
     // ---- the way back
     List<object> hard = new List<object>();          // shared shortcuts Windows did not let us put back without a Yes

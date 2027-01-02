@@ -12,7 +12,7 @@ using System.Windows.Media.Imaging;
 
 class Scene {
     const string C = "OlympusLooksDesk"; readonly Action<string> log; static N.WndProc keep; static bool reg;
-    public IntPtr FilmWin, LayerWin; IntPtr host, icons; public bool Raised; static readonly string How = Environment.GetEnvironmentVariable("LOOKS_LAYER") ?? "comp"; public int W, H, X, Y; Thread th; uint tid;
+    public IntPtr FilmWin, LayerWin; IntPtr host, icons; public bool Raised; public static string How = Environment.GetEnvironmentVariable("LOOKS_LAYER") ?? "comp"; public int W, H, X, Y; public bool Failed; Thread th; uint tid;
     [DllImport("user32.dll")] static extern bool PostThreadMessage(uint t, uint m, IntPtr w, IntPtr l);
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
     public Scene(Action<string> log) { this.log = log; }
@@ -58,17 +58,18 @@ class Scene {
     static Rect CardBox(Look l, double vw, double h) { double x = vw - l.CardRight - CW; return new Rect(x, double.IsNaN(l.CardTop) ? 1080 - l.CardBottom - h : l.CardTop, CW, h); }
     static double CardHeight(Look l, Facts f) { double row = l.Round ? 93.69 : 78.97, h = 52 + row; if (f.Pay) h += 22 + row; int n = f.Next.Count; if (n > 0) h += 22 + n * 22.09 + (n - 1) * 6; return h; }
 
-    public void Draw(Look l, Facts f, BitmapSource poster, string dir, bool widgets, DateTime now) {
-        string k = l.Id + widgets + W + "x" + H + now.ToString("yyyyMMddHHmm") + f.NqB + f.PayB + (f.Next.Count > 0 ? f.Next[0][1] : "") + f.Next.Count; if (k == key || LayerWin == IntPtr.Zero) return;
+    public void Draw(Look l, Facts f, BitmapSource poster, string dir, bool widgets, bool still, int edge, DateTime now) {
+        if (l.Side != 'l') edge = 0; string k = l.Id + widgets + still + edge + W + "x" + H + now.ToString("yyyyMMddHHmm") + f.NqB + f.PayB + (f.Next.Count > 0 ? f.Next[0][1] : "") + f.Next.Count; if (k == key || LayerWin == IntPtr.Zero) return;
         S = H / 1080.0; VW = W / S; look = l; double ch = CardHeight(l, f); Rect box = CardBox(l, VW, ch);
         if (gkey != l.Id + ch) { gkey = l.Id + ch; glass = Ink.Glass(poster, W, H, new Rect(box.X * S, box.Y * S, box.Width * S, box.Height * S), 13 * S); shadow = Ink.Shadow(box.Width * S, box.Height * S, 28 * S, 60 * S, .4, out reach); peak = null; if (l.Id == "summit") { string p = Path.Combine(dir, "peak.png"); if (File.Exists(p)) peak = Front(p); } }
         if (rt == null) rt = new RenderTargetBitmap(W, H, 96, 96, PixelFormats.Pbgra32); else rt.Clear();
         DrawingVisual v = new DrawingVisual(); RenderOptions.SetBitmapScalingMode(v, BitmapScalingMode.HighQuality);
         using (DrawingContext d = v.RenderOpen()) {
+            if (still && poster != null) d.DrawImage(poster, Ink.Fit(poster, W, H));          // no film: the picture itself, cut like in the design
             d.PushTransform(new ScaleTransform(S, S)); Rect all = new Rect(0, 0, VW, 1080);
             d.DrawRectangle(new LinearGradientBrush(Color.FromArgb(77, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), new Point(0, 0), new Point(.22, 0)), null, all); d.DrawRectangle(new LinearGradientBrush(Color.FromArgb(87, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), new Point(0, 1), new Point(0, .8)), null, all);
         }
-        rt.Render(v); if (widgets) { Clock(now); DrawingVisual c = new DrawingVisual(); RenderOptions.SetBitmapScalingMode(c, BitmapScalingMode.HighQuality); using (DrawingContext d = c.RenderOpen()) { if (peak != null) d.DrawImage(peak, peakAt); d.PushTransform(new ScaleTransform(S, S)); Card(d, l, f, box); } rt.Render(c); }
+        rt.Render(v); if (widgets) { Clock(now, edge / S); DrawingVisual c = new DrawingVisual(); RenderOptions.SetBitmapScalingMode(c, BitmapScalingMode.HighQuality); using (DrawingContext d = c.RenderOpen()) { if (peak != null) d.DrawImage(peak, peakAt); d.PushTransform(new ScaleTransform(S, S)); Card(d, l, f, box); } rt.Render(c); }
         if (Push()) key = k;
     }
     Rect peakAt;
@@ -76,9 +77,9 @@ class Scene {
         BitmapSource a = Ink.Pic(p, 0); double z = Math.Max((double)W / a.PixelWidth, (double)H / a.PixelHeight), ox = (W - a.PixelWidth * z) / 2, oy = (H - a.PixelHeight * z) / 2;
         Rect t = new Rect((VW * .56 - 430) * S, 150 * S, 860 * S, 400 * S); int x = (int)Math.Max(0, (t.X - ox) / z), y = (int)Math.Max(0, (t.Y - oy) / z), w = Math.Min(a.PixelWidth - x, (int)(t.Width / z)), h = Math.Min(a.PixelHeight - y, (int)(t.Height / z)); CroppedBitmap c = new CroppedBitmap(a, new Int32Rect(x, y, w, h)); WriteableBitmap o = new WriteableBitmap(c); o.Freeze(); peakAt = new Rect(ox + x * z, oy + y * z, w * z, h * z); return o;
     }
-    void Clock(DateTime now) {
+    void Clock(DateTime now, double edge) {
         Look l = look; System.Globalization.CultureInfo en = System.Globalization.CultureInfo.GetCultureInfo("en-US"); string t = now.ToString("h:mm", en), day = now.ToString("dddd, MMMM d", en); double a = Ink.Width(l.ClockFont, t, l.ClockSize, l.ClockGap), b = l.DateGap != 0 ? Ink.Width(l.DateFont, day, l.DateSize, l.DateGap) : Ink.Wide(l.DateFont, day, l.DateSize), w = Math.Max(a, b), x, xd;
-        if (l.Side == 'r') { x = VW - l.SideAt - w; xd = x; } else if (l.Side == 'l') { x = l.SideAt; xd = x; } else { double c = VW * l.SideAt; x = c - a / 2; xd = c - b / 2; }
+        if (l.Side == 'r') { x = VW - l.SideAt - w; xd = x; } else if (l.Side == 'l') { x = Math.Min(620, Math.Max(l.SideAt, edge + 44)); xd = x; } else { double c = VW * l.SideAt; x = c - a / 2; xd = c - b / 2; }
         DrawingVisual v = new DrawingVisual(); v.Transform = new ScaleTransform(S, S); using (DrawingContext d = v.RenderOpen()) Ink.Spaced(d, l.ClockFont, t, x, l.ClockBase, l.ClockSize, l.ClockGap, Ink.Br(l.ClockColor));
         if (l.Round) { DrawingVisual g = new DrawingVisual(); g.Transform = v.Transform; g.Effect = new BlurEffect { Radius = 60 * S, RenderingBias = RenderingBias.Performance }; using (DrawingContext d = g.RenderOpen()) Ink.Spaced(d, l.ClockFont, t, x, l.ClockBase, l.ClockSize, l.ClockGap, Ink.Br(Color.FromArgb(191, 40, 140, 255))); rt.Render(g); }
         rt.Render(v); DrawingVisual e = new DrawingVisual(); e.Transform = v.Transform; using (DrawingContext d = e.RenderOpen()) { if (l.DateGap != 0) Ink.Spaced(d, l.DateFont, day, xd, l.DateBase, l.DateSize, l.DateGap, Ink.Br(l.DateColor)); else Ink.Text(d, l.DateFont, day, xd, l.DateBase, l.DateSize, Ink.Br(l.DateColor)); } rt.Render(e);
@@ -127,7 +128,7 @@ class Scene {
             }
             Guid t2 = new Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c"); IntPtr tex; N.POINT at; N.Ok(N.Call<Begin>(surf, 3)(surf, IntPtr.Zero, ref t2, out tex, out at), "begin"); BOX b = new BOX(); b.l = (uint)at.X; b.t = (uint)at.Y; b.r = b.l + (uint)W; b.b = b.t + (uint)H; b.k = 1; N.Call<Upd>(gctx, 48)(gctx, tex, 0, ref b, px, (uint)W * 4, 0); N.Free(ref tex);
             N.Ok(N.Call<Zero>(surf, 4)(surf), "end"); N.Ok(N.Call<Zero>(comp, 3)(comp), "commit"); return true;
-        } catch (Exception e) { log("scene: " + e.Message + " 0x" + e.HResult.ToString("x8")); DropComp(); return false; }
+        } catch (Exception e) { log("scene: " + e.Message + " 0x" + e.HResult.ToString("x8")); DropComp(); Failed = true; return false; }
     }
     bool Push() {
         if (How.StartsWith("comp")) { IntPtr m = Marshal.AllocHGlobal(W * H * 4); try { rt.CopyPixels(new Int32Rect(0, 0, W, H), m, W * H * 4, W * 4); if (!PushComp(m)) return false; } finally { Marshal.FreeHGlobal(m); } N.ShowWindow(LayerWin, 8); Order(); return true; }

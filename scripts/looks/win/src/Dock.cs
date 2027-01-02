@@ -35,7 +35,7 @@ static class Found {
             for (int i = 0; i < n; i++) { object x = Do(it, "Item", BindingFlags.InvokeMethod, i); string name = (string)Do(x, "Name", BindingFlags.GetProperty), id = (string)Do(x, "Path", BindingFlags.GetProperty); Marshal.ReleaseComObject(x); if (Regex.IsMatch(name, "uninstall|readme|website|help|documentation", RegexOptions.IgnoreCase)) continue; o.Add(new Tile { Name = name, Id = id, Key = Names.ByName(name), Open = "shell:AppsFolder\\" + id }); }
         } catch { } return o;
     }
-    static Tile FromLink(string f) { Tile t = new Tile { Name = Path.GetFileNameWithoutExtension(f), Open = f, Pinned = true, Group = 1, Key = Desk.KeyOf(f) }; if (f.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) try { Desk.Goal g = Desk.Read(f); t.Id = g.Id; if (g.Args == "" || g.Id == "") t.Exe = g.Path; if (t.Exe.EndsWith("explorer.exe", StringComparison.OrdinalIgnoreCase)) t.Key = "files"; if (Regex.IsMatch(t.Exe, "(wscript|cscript|cmd|powershell|pythonw?)\\.exe$", RegexOptions.IgnoreCase)) t.Exe = ""; } catch { } return t; }
+    static Tile FromLink(string f) { Tile t = new Tile { Name = Path.GetFileNameWithoutExtension(f), Open = f, Pinned = true, Group = 1, Key = Desk.KeyOf(f) }; if (Names.Nice(t.Key) != "") t.Name = Names.Nice(t.Key); if (f.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) try { Desk.Goal g = Desk.Read(f); t.Id = g.Id; if (g.Args == "" || g.Id == "") t.Exe = g.Path; if (t.Exe.EndsWith("explorer.exe", StringComparison.OrdinalIgnoreCase)) t.Key = "files"; if (Regex.IsMatch(t.Exe, "(wscript|cscript|cmd|powershell|pythonw?)\\.exe$", RegexOptions.IgnoreCase)) t.Exe = ""; } catch { } return t; }
     static List<Tile> Bar(List<Tile> store) {       // the order on his bar, as far as Windows writes it down
         List<Tile> o = new List<Tile>(); List<string> seen = new List<string>(); byte[] b = null; try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Taskband")) b = k == null ? null : k.GetValue("Favorites") as byte[]; } catch { }
         if (b != null) {
@@ -62,10 +62,10 @@ class Dock : FrameworkElement {
     }
     public void Close() { if (src == null) return; CloseMenu(); beat.Stop(); Stop(); src.RootVisual = null; src.Dispose(); src = null; }
     public bool On { get { return src != null; } }
-    static IntPtr Hook(IntPtr h, int m, IntPtr w, IntPtr l, ref bool done) { if (m == 0x21) { done = true; return new IntPtr(3); } return IntPtr.Zero; }          // a click never takes the keyboard away from his window
+    static IntPtr Hook(IntPtr h, int m, IntPtr w, IntPtr l, ref bool done) { if (m == 0x21) { done = true; return new IntPtr(3); } if (m == 0x2E0) done = true; return IntPtr.Zero; }          // a click never takes the keyboard away from his window
 
     public void Measure() {         // the window: as wide as the dock can grow, at the bottom of the main screen
-        if (src == null) return; N.RECT r = N.Screen(); SW = r.W; SH = r.H; S = SH / 1080.0; dpi = src.CompositionTarget.TransformToDevice.M11; int n = Math.Max(4, tiles.Count); double w = Math.Min(SW / S, n * 72 + 260); winW = (int)(w * S); winH = (int)(250 * S); top = SH - winH; N.SetWindowPos(src.Handle, new IntPtr(-1), (SW - winW) / 2, top, winW, winH, 0x10); Width = winW / dpi; Height = winH / dpi; InvalidateVisual();
+        if (src == null) return; N.RECT r = N.Screen(); SW = r.W; SH = r.H; S = SH / 1080.0; dpi = src.CompositionTarget.TransformToDevice.M11; int n = Math.Max(4, tiles.Count); double w = Math.Min(SW / S, n * 72 + 260); winW = (int)(w * S); winH = (int)(250 * S); top = SH - winH; N.SetWindowPos(src.Handle, new IntPtr(-1), (SW - winW) / 2, top, winW, winH - 4, 0x10); Width = winW / dpi; Height = (winH - 4) / dpi; InvalidateVisual();
     }
     public void Dress(BitmapSource p) { poster = p; if (src != null) { Dress(); InvalidateVisual(); } }
     void Dress() {
@@ -157,7 +157,7 @@ class Dock : FrameworkElement {
         try {
             if (t.Key == "win" && t.Group == 0) { N.keybd_event(0x5B, 0, 0, IntPtr.Zero); N.keybd_event(0x5B, 0, 2, IntPtr.Zero); return; } Refresh(); List<IntPtr> w = t.Wins;
             if (w.Count == 0) { if (t.Group == 3) Run(t.Key == "files" ? "explorer.exe" : t.Key == "settings" ? "ms-settings:" : "shell:RecycleBinFolder"); else Run(t.Open); return; }
-            IntPtr f = N.GetAncestor(N.GetForegroundWindow(), 3); int i = w.IndexOf(f); if (i < 0) i = w.IndexOf(N.GetForegroundWindow()); if (i >= 0 && w.Count == 1) { N.ShowWindowAsync(w[0], 6); return; } IntPtr h = i >= 0 ? w[w.Count - 1] : w[0]; if (N.IsIconic(h)) N.ShowWindowAsync(h, 9); if (!N.SetForegroundWindow(h)) N.SwitchToThisWindow(h, true);
+            IntPtr f = N.GetAncestor(N.GetForegroundWindow(), 3); int i = w.IndexOf(f); if (i < 0) i = w.IndexOf(N.GetForegroundWindow()); if (i >= 0 && N.IsIconic(w[i])) i = -1; if (i >= 0 && w.Count == 1) { N.ShowWindowAsync(w[0], 6); return; } IntPtr h = i >= 0 ? w[w.Count - 1] : w[0]; if (N.IsIconic(h)) N.ShowWindowAsync(h, 9); if (!N.SetForegroundWindow(h)) N.SwitchToThisWindow(h, true);
         } catch (Exception e) { log("dock click: " + e.Message); }
     }
 
@@ -173,7 +173,7 @@ class Dock : FrameworkElement {
         StackPanel p2 = new StackPanel { Margin = new Thickness(6) }; if (t != null) p2.Children.Add(new TextBlock { Text = t.Name, Foreground = Ink.White(.6), FontFamily = Ink.Family("Inter 500"), FontSize = 13, Margin = new Thickness(14, 7, 14, 5) });
         foreach (KeyValuePair<string, Action> a in o) { Action run = a.Value; Border b = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 8, 14, 9), Background = Brushes.Transparent, Child = new TextBlock { Text = a.Key, Foreground = Brushes.White, FontFamily = Ink.Family("Inter 400"), FontSize = 15 } }; b.MouseEnter += delegate { b.Background = Ink.White(.12); }; b.MouseLeave += delegate { b.Background = Brushes.Transparent; }; b.MouseLeftButtonUp += delegate { Dispatcher.BeginInvoke((Action)delegate { CloseMenu(); run(); Refresh(); InvalidateVisual(); }); }; p2.Children.Add(b); }
         Border box = new Border { CornerRadius = new CornerRadius(14), Background = Ink.Br(Color.FromArgb(248, 22, 22, 28)), BorderBrush = Ink.White(.16), BorderThickness = new Thickness(1), Child = p2, MinWidth = 190 }; double k = S / dpi; box.LayoutTransform = new ScaleTransform(k, k); box.Measure(new Size(2000, 2000)); int w = (int)Math.Ceiling(box.DesiredSize.Width * dpi), h0 = (int)Math.Ceiling(box.DesiredSize.Height * dpi);
-        double wd, x0; double[] pl = Places(out wd, out x0); double cx = at >= 0 ? pl[at] + tiles[at].Size / 2 : winW / S / 2; int x = (int)((SW - winW) / 2 + cx * S - w / 2), y = (int)(SH - lift - (16 + 16 + (at >= 0 ? tiles[at].Size : 66) + 12) * S - h0);
+        double wd, x0; double[] pl = Places(out wd, out x0); double cx = at >= 0 ? pl[at] + tiles[at].Size / 2 : winW / S / 2; int x = (int)((SW - winW) / 2 + cx * S - w / 2), y = (int)(SH - lift - (16 + 16 + (at >= 0 ? tiles[at].Size : 66) + 18) * S - h0);
         HwndSourceParameters q = new HwndSourceParameters("Olympus Looks menu"); q.UsesPerPixelOpacity = true; q.WindowStyle = unchecked((int)0x80000000); q.ExtendedWindowStyle = 0x08000000 | 0x80 | 0x8 | 0x80000; q.SetPosition(Math.Max(4, Math.Min(SW - w - 4, x)), Math.Max(4, y)); q.SetSize(w, h0); Popup m = new Popup { S = new HwndSource(q) }; m.S.RootVisual = box; m.S.AddHook(Hook); menu = m; N.ShowWindow(m.S.Handle, 8); hover = -1; InvalidateVisual();
     }
     void Kept() { if (Changed != null) Changed(); Refresh(); }

@@ -69,15 +69,15 @@ if ($Part -eq 'main') {
     Check 'the program runs' ($null -ne (Proc)); Check 'dock is there' (DockUp); Snap 'horizon.png'; [LW]::Tree((Win '' 'Progman')) | Select-Object -First 14 | ForEach-Object { Note $_ }
     foreach ($l in @('blackout', 'reactor', 'summit', 'neon')) { Ask '--look' $l; Start-Sleep 9; Snap "$l.png" }; Ask '--look' 'horizon'; Start-Sleep 8
     foreach ($l in (Select-String -LiteralPath $log -Pattern 'look .* after (\d+) ms')) { Note $l.Line; Check 'under 3 seconds' ([int]$l.Matches[0].Groups[1].Value -lt 3000) }
-    $v = Cost 'film playing'; $x = At 'Google Chrome'; Mouse $x 1015; Start-Sleep 2; Snap 'dock_hover.png'; Click -Right; Start-Sleep 1; Snap 'dock_menu.png'; Mouse 700 300; Click; Start-Sleep 1
+    $v = Cost 'film playing'; $x = At 'Chrome'; Mouse $x 1015; Start-Sleep 2; Snap 'dock_hover.png'; Click -Right; Start-Sleep 1; Snap 'dock_menu.png'; Mouse 700 300; Click; Start-Sleep 1
     [LW]::keybd_event(0x11, 0, 0, [IntPtr]::Zero); [LW]::keybd_event(0x12, 0, 0, [IntPtr]::Zero); [LW]::keybd_event(0x4C, 0, 0, [IntPtr]::Zero); [LW]::keybd_event(0x4C, 0, 2, [IntPtr]::Zero); [LW]::keybd_event(0x12, 0, 2, [IntPtr]::Zero); [LW]::keybd_event(0x11, 0, 2, [IntPtr]::Zero); Start-Sleep 4; Snap 'switcher.png'; $h = Win 'Olympus Looks'; Check 'Ctrl Alt L opens the switcher' ($h -ne [IntPtr]::Zero); [void][LW]::PostMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero); Start-Sleep 1
     # windows and the dock
     $np = Start-Process notepad.exe -PassThru; Start-Sleep 4; $nh = [LW]::GetForegroundWindow(); [void][LW]::MoveWindow($nh, 500, 150, 800, 500, $true); Start-Sleep 2; Mouse 1000 800; Snap 'window.png'; $x = At 'Notepad'; Check 'a running app joins the dock' ($x -gt 0) "at $x"; Check 'a small window leaves the dock alone' (DockUp)
     Mouse $x 1015; Click; Start-Sleep 1; Check 'click = the front window goes down' ([LW]::IsIconic($nh)); Click; Start-Sleep 1; Check 'click again = it comes back in front' (-not [LW]::IsIconic($nh) -and [LW]::GetForegroundWindow() -eq $nh); Mouse 1000 400
     [void][LW]::ShowWindow($nh, 3); Start-Sleep 3; Check 'maximized: the dock is gone' (-not (DockUp)); Snap 'maximized.png'; $v = Cost 'maximized window, film stopped' 15; Check 'the film stops under it' ($v -lt 1.5) "$v"; Mouse 1000 1079; Start-Sleep -Milliseconds 900; Snap 'maximized_edge.png'; Check 'mouse at the bottom edge: the dock is back' (DockUp); Mouse 1000 400; Start-Sleep 3; [LW]::ShowWindow($nh, 6) | Out-Null; Start-Sleep 2; Check 'window down: the dock is back' (DockUp); $np | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
-    Mouse 300 1079; Start-Sleep 2; Snap 'bar_and_dock.png'; Mouse 1000 400; Start-Sleep 2
+    Clear-Lab; Mouse 960 1079; Start-Sleep 2; Snap 'bar_and_dock.png'; $b = New-Object LW+R; [void][LW]::GetWindowRect((Win '' 'Shell_TrayWnd'), [ref]$b); Check 'the Windows bar slides up under the dock' ($b.T -lt 1060 -and (DockUp)) ('bar top ' + $b.T); Mouse 1000 400; Start-Sleep 3; Snap 'bar_gone.png'; [void][LW]::GetWindowRect((Win '' 'Shell_TrayWnd'), [ref]$b); Check 'and goes away again' ($b.T -gt 1070) ('bar top ' + $b.T)
     Get-Process explorer | Stop-Process -Force; Start-Sleep 4; Settle-Explorer; Start-Sleep 10; Snap 'explorer_restarted.png'; Check 'the film window is back after Explorer restarted' (@([LW]::Tree((Win '' 'Progman')) | Where-Object { $_ -match 'Olympus Looks' -and $_ -match 'vis True' }).Count -ge 2); Check 'the dock too' (DockUp)
-    try { Set-DisplayResolution -Width 1280 -Height 720 -Force } catch { }; Start-Sleep 9; Snap 'small_screen.png'; try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { }; Start-Sleep 9; Snap 'screen_back.png'
+    Clear-Lab; try { Set-DisplayResolution -Width 1280 -Height 720 -Force } catch { }; Start-Sleep 12; Snap 'small_screen.png'; try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { }; Start-Sleep 12; Snap 'screen_back.png'
     Check 'still the same program' (@(Get-Process OlympusLooks -ErrorAction SilentlyContinue).Count -eq 1); $v = Cost 'at the end' 30
 }
 if ($Part -eq 'undo') {
@@ -99,10 +99,10 @@ if ($Part -eq 'undo') {
 }
 if ($Part -eq 'ways') {
     Clear-Lab; Plant; $s = Go 'go.txt'; Clear-Lab; Mouse 1000 400
-    foreach ($w in @('comp', 'compl', 'old')) { Ask '--quit'; $env:LOOKS_LAYER = $w; Start-Process $exe; Start-Sleep 9; Snap "layer_$w.png"; [LW]::Tree((Win '' 'Progman')) | Select-Object -First 9 | ForEach-Object { Note $_ } }; $env:LOOKS_LAYER = 'comp'
+    foreach ($w in @('comp', 'old')) { Ask '--quit'; $env:LOOKS_LAYER = $w; Start-Process $exe; Start-Sleep 9; Snap "layer_$w.png"; [LW]::Tree((Win '' 'Progman')) | Select-Object -First 9 | ForEach-Object { Note $_ } }; $env:LOOKS_LAYER = 'comp'
     foreach ($w in @('warp', 'memory')) { Ask '--quit'; $env:LOOKS_FILM = $w; Start-Process $exe; Start-Sleep 12; $v = Cost "film $w" 30 }; $env:LOOKS_FILM = ''
     Ask '--quit'; $env:LOOKS_PX = '48'; $s = Go 'px.txt'; Clear-Lab; Mouse 1000 400; Start-Sleep 5; Snap 'icons48.png'
-    Ask '--set' 'widgets' 'off'; Start-Sleep 3; Snap 'no_widgets.png'; Ask '--set' 'moving' 'off'; Start-Sleep 3; $v = Cost 'moving off' 20; Ask '--set' 'dock' 'off'; Start-Sleep 4; Snap 'no_dock.png'; Check 'dock off: gone' (-not (DockUp))
+    Ask '--set' 'widgets' 'off'; Start-Sleep 3; Snap 'no_widgets.png'; Ask '--set' 'moving' 'off'; Start-Sleep 3; $v = Cost 'moving off' 20; Ask '--set' 'dock' 'off'; Start-Sleep 4; Snap 'no_dock.png'; Check 'dock off: gone' (-not (DockUp)); foreach ($k in @('widgets', 'moving', 'dock')) { Ask '--set' $k 'on' }; [void][LW]::SystemParametersInfo(0x9F, 1, [NullString]::Value, 1); Start-Sleep 12; Snap 'bigger_text.png'; [void][LW]::SystemParametersInfo(0x9F, 0, [NullString]::Value, 1); Start-Sleep 5
 }
 Copy-Item $log, (Join-Path $D 'state.json'), (Join-Path $D 'settings.json') $out -ErrorAction SilentlyContinue
 Note "$script:bad failed"; if ($script:bad) { exit 1 }; exit 0

@@ -46,6 +46,8 @@ static class Ink {
     public static BitmapSource Pic(string f, int width) {
         BitmapImage i = new BitmapImage(); i.BeginInit(); i.CacheOption = BitmapCacheOption.OnLoad; i.CreateOptions = BitmapCreateOptions.IgnoreColorProfile | BitmapCreateOptions.IgnoreImageCache; if (width > 0) i.DecodePixelWidth = width; i.UriSource = new Uri(f); i.EndInit(); i.Freeze(); return i;
     }
+    public static Rect Fit(BitmapSource p, double w, double h) { double z = Math.Max(w / p.PixelWidth, h / p.PixelHeight); return new Rect((w - p.PixelWidth * z) / 2, (h - p.PixelHeight * z) / 2, p.PixelWidth * z, p.PixelHeight * z); }      // covers the box, the same cut on both sides
+    public static void Cover(string from, int w, int h, string to) { BitmapSource p = Pic(from, 0); DrawingVisual v = new DrawingVisual(); RenderOptions.SetBitmapScalingMode(v, BitmapScalingMode.HighQuality); using (DrawingContext d = v.RenderOpen()) d.DrawImage(p, Fit(p, w, h)); RenderTargetBitmap r = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32); r.Render(v); JpegBitmapEncoder e = new JpegBitmapEncoder { QualityLevel = 96 }; e.Frames.Add(BitmapFrame.Create(r)); using (System.IO.FileStream f = System.IO.File.Create(to)) e.Save(f); }
     // a CSS angle (160deg) as a WPF brush over a box of w x h
     public static Brush Slant(double deg, double w, double h, Color a, Color b) {
         double r = deg * Math.PI / 180, dx = Math.Sin(r), dy = -Math.Cos(r), l = (Math.Abs(w * dx) + Math.Abs(h * dy)) / 2; LinearGradientBrush g = new LinearGradientBrush(a, b, new Point(w / 2 - dx * l, h / 2 - dy * l), new Point(w / 2 + dx * l, h / 2 + dy * l)); g.MappingMode = BrushMappingMode.Absolute; g.Freeze(); return g;

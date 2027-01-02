@@ -134,18 +134,31 @@ class Film {
     }
     long lastTs;
 
-    void Loop() {
-        Stopwatch w = Stopwatch.StartNew(); long shift = 0; loopAt = 0; loops = 0; lastTs = 0; Pic p = Next(); double prev = -1; int prevLoop = 0; shift = -p.due; WorstMs = 0;
+    // ---- reading ahead on its own thread: one picture as a rule, a few more just before the end, because going back to the start takes the decoder a moment
+    readonly Queue<Pic> ready = new Queue<Pic>(); Thread feeder; bool feed; Exception broke;
+    void Feed() {
         try {
+            while (true) {
+                lock (ready) { while (feed && ready.Count >= (length > 0 && lastTs > length - 3000000 || lastTs < 340000 && loops > 0 ? 4 : 1)) Monitor.Wait(ready); if (!feed) return; }
+                Pic p = Next(); lock (ready) { if (!feed) { N.Free(ref p.s); return; } ready.Enqueue(p); Monitor.PulseAll(ready); }
+            }
+        } catch (Exception e) { lock (ready) { broke = e; Monitor.PulseAll(ready); } }
+    }
+    Pic Take() { lock (ready) { while (ready.Count == 0) { if (broke != null) throw broke; if (stop) return null; if (!Monitor.Wait(ready, 5000) && ready.Count == 0) throw new Exception("no picture for 5 seconds"); } Pic p = ready.Dequeue(); Monitor.PulseAll(ready); return p; } }
+
+    void Loop() {
+        Stopwatch w = Stopwatch.StartNew(); long shift = 0; loopAt = 0; loops = 0; lastTs = 0; double prev = -1; int prevLoop = 0; WorstMs = 0; broke = null; feed = true; feeder = new Thread(Feed); feeder.IsBackground = true; feeder.SetApartmentState(ApartmentState.MTA); feeder.Name = "film ahead"; feeder.Start(); Pic p = null;
+        try {
+            p = Take(); if (p == null) return; shift = w.Elapsed.Ticks - p.due;
             while (!stop) {
                 if (!go.WaitOne(0)) { Playing = false; go.WaitOne(); if (stop) return; shift = w.Elapsed.Ticks - p.due; prev = -1; }
                 long wait = p.due + shift - w.Elapsed.Ticks; if (wait > 5000000) { shift -= wait; wait = 0; }
                 if (wait > 2000) { long d = -wait; N.SetWaitableTimer(timer, ref d, 0, IntPtr.Zero, IntPtr.Zero, false); N.WaitForSingleObject(timer, 600); } else if (wait < -1500000) { shift -= wait; Late++; }        // the PC was busy: go on from here, never race
                 Draw(p.s); double now = w.Elapsed.TotalMilliseconds; if (prev >= 0) { double gap = now - prev; if (p.loop != prevLoop) { Loops++; if (gap > WorstLoopMs) WorstLoopMs = gap; log("film: loop " + Loops + ", " + gap.ToString("0") + " ms between the last and the first picture"); } else if (gap > WorstMs) WorstMs = gap; }
                 prev = now; prevLoop = p.loop; Shown++; if (!Playing) { Playing = true; first.Set(); Action a = Started; if (a != null) a(); }
-                N.Free(ref p.s); p = null; p = Next();
+                N.Free(ref p.s); p = null; p = Take(); if (p == null) return;
             }
-        } finally { if (p != null) N.Free(ref p.s); }
+        } finally { if (p != null) N.Free(ref p.s); lock (ready) { feed = false; Monitor.PulseAll(ready); } if (!feeder.Join(4000)) log("film: reading ahead did not end"); while (ready.Count > 0) { Pic q = ready.Dequeue(); N.Free(ref q.s); } }
     }
     void Draw(IntPtr s) {
         IntPtr b = IntPtr.Zero;
