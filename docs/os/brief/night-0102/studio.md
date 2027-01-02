@@ -8,13 +8,14 @@
 - On the page he can tap a part and say what it should be. Blanks (phone, address) are marked and never invented.
 
 **Wire (for the lead)**
-- Nothing to wire: `jarvis/extra/make.js` (ours) opens the studio and sets `window.JSTUDIO`; the old shops editor stands behind it. Workers and publisher need no change (`.js` and `.webp` under `jarvis/` are kept already).
+- **Ship the joined state, never this branch alone:** GUARD's `workshop.patch` (wall in the saved file, "stop" ends the writing, a broken AI answer never replaces the page, danger refused by the workshop too) is in the join and not in this branch. Merged with `2f858aa9`: no conflict, `test_breakers_making` 34/34, `test_breakers_file` 5/5.
+- Nothing else to wire: `jarvis/extra/make.js` (ours) opens the studio and sets `window.JSTUDIO`; the old shops editor stands behind it. Workers and publisher need no change (`.js` and `.webp` under `jarvis/` are kept already).
 - `docs/os/brief/night-0102/studioai-studio.patch` of STUDIOAI is **already in this branch: do not apply it again**.
 - PAPERS, STUDIOAI, FXSTAGE, BRAIN, HANDS merged clean with this branch in a trial join (only new files meet).
 
 **Files:** `jarvis/studio/{index,stage,store,shelf,assets}.js`, `studio/site/**` (talk: `read.js edit.js spoken.js exact.js told.js event.js color.js`; page: `build.js parts.js css.js code.js dress.js food.js`; what an owner says about the shop: `daily.js`; one file a trade in `packs/`, how-to in `packs/README.md`), `studio/img/**` (photos, plus three pool pictures computed here), `jarvis/extra/make.js`, rows in `docs/ASSETS_LICENSES.md`.
 
-**Tests:** `test_n0102_studio.mjs` 4,098 ok, `test_n0102_studio.cjs` (browser) 50 ok, `test_n0101_site_edit.mjs` 125/125, `test_jarvis_site60.mjs` 390 ok. Trial join with `2f858aa9` (the newest join): no conflicts, all 21 unit suites and the studio browser suite green there.
+**Tests:** `test_n0102_studio.mjs` 4,105 ok, `test_n0102_studio.cjs` (browser) 50 ok, `test_n0101_site_edit.mjs` 125/125, `test_jarvis_site60.mjs` 390 ok. Trial join with `2f858aa9` (the newest join): no conflicts, all 21 unit suites and the studio browser suite green there.
 - **Expect red after the join:** `test_n0102_brain_make_page.cjs` (BRAIN) puts a pretend studio in the page; the real one wins, so its "Here it is" wording fails though the right things are made. Its "no page error" line sees `serviceWorker ... sandboxed`: that is the test browser's own `serviceWorkers: 'block'` inside our closed frame, not the page.
 
 **In progress / next** (for STATE.md, the lead writes it): STUDIO is finished and pushed; next = own photos per section, photos for the weak trades below, a private school of its own (it uses the tutor's words).
@@ -29,6 +30,7 @@
 - Real speed: here (software drawing) a first site takes about 5 s, a change 1 to 2 s. Saving the file to Files on an iPhone. Microphone sentences. With his free AI key: Spanish, and words written fresh.
 
 **Did not work / doubts**
+- With a page open, "another one for a barber" is not understood yet; "make me another one for a barber" is.
 - Three sentences within 150 ms: the last lands on the newest site. Weak photos: dentist, daycare, tattoo, salon, bike, junk, tree (no tree photos). Food truck page is a taco truck.
 - Fixed late: "make it darker" made the cleaner, heating and yard pages unreadable (white on light), and a color did not reach the first screen of the painter, heating and yard pages. Looked at 20 older designs in two and 12 newer ones in four colors after that. Two word rules that iPhones before iOS 16.4 cannot read are gone from our files; other JARVIS files use the same kind, so this was no risk of ours alone.
 - Invented names were not checked against real companies. The ten newest trade texts were read by nobody but their writer. Still a general page: estate sale company, art gallery, dog breeder, generator install.
