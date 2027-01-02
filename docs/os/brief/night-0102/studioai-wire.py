@@ -3,7 +3,7 @@
    python docs/os/brief/night-0102/studioai-wire.py [ROOT]     run it once after the branches are merged; a second run changes nothing. Then: NODE_PATH=$(npm root -g) node tests/studioai/wired.cjs  (13 of 13)
 """
 import json, os, sys
-ROOT = os.path.join(sys.argv[1] if len(sys.argv) > 1 else '.', 'tools/web_public/jarvis'); MARK = '// the writer is wired in: 6eef2cd1\n'
+ROOT = os.path.join(sys.argv[1] if len(sys.argv) > 1 else '.', 'tools/web_public/jarvis'); MARK = '// the writer is wired in: 90bc7f2b\n'
 STEPS = json.loads(r'''[
 [
 "studio/index.js",
@@ -109,6 +109,11 @@ STEPS = json.loads(r'''[
 "studio/index.js",
 "&& (last || /site|page|draft|made|built/i.test(t)))",
 "&& (last || /site|page|draft|made|built|\\bagain\\b/i.test(t)))"
+],
+[
+"studio/index.js",
+"return pour(e, K, h.spec, '', t); const s = K.change ? await K.change(JSON.parse(JSON.stringify(h.spec)), t) : null;",
+"return pour(e, K, h.spec, '', t); const s = K.change ? await K.change(JSON.parse(JSON.stringify(h.spec)), t, { open: open() }) : null;"
 ],
 [
 "studio/kinds/posts.js",
