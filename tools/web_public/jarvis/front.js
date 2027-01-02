@@ -258,6 +258,7 @@ export function createFront(o) {
   async function ask0(t, op) {
     const A = await alarm(t, op); if (A) return (last = A); const Hm = harm.hear(t); if (Hm) { behind = null; return (last = Hm); }          // somebody hurts him: help before everybody else (./extra/harm.js)
     const on = smart(), H = hands(), no = !!(o.refuses && o.refuses(t)); let where = 'device';
+    if (T.keyed) T.keyed(on);          // the thread knows whether an AI is there: without one its rules of thumb go before the other ears
     if (!(op && op.whole)) { prevQ = thisQ; thisQ = String(t || ''); }
     if (!no && waits() && !(op && (op.exact || op.whole)) && !BETWEEN.test(t) && !/^\W*(?:yes|yep|yeah|sure|ok|okay|no|nope|do it|go ahead)\b/i.test(t)) { const S1 = several(t, on); if (S1 && S1.every((x) => x.at === 'device')) { const left = last && last.pending ? await o.old('no', op).catch(() => null) : null, r = await chainOf(S1, op, on); return (last = left && r && r.text ? { ...r, text: `The open question is closed, nothing was changed there.\n\n${r.text}`, md: undefined } : r); } }          // two whole orders are no answer to "Yes or no?": "add umbrella to my list and wake me at 7" became the day of another task
     if (!no && !(op && (op.exact || op.whole)) && !BETWEEN.test(t)) {
