@@ -160,7 +160,7 @@ and that the whole folder stays inside the size budget (<= 25 MB for the site, <
 
 | Asset | Author | Source | Licence | Files |
 |---|---|---|---|---|
-| Body, organs, bones and the inside of the heart (made small, smoothed, joined; the credit stands in the hologram's source line) | BodyParts3D, (c) The Database Center for Life Science | https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html | CC BY 4.0 (changed) | renaissance/holo3d/body.bin, heart.bin, body-data.js (made with tools/make_holo_body.py) |
+| Body, organs, bones and the inside of the heart (made small, smoothed, joined; the lungs are rebuilt from the airway and vessel trees, the source has no lung surface; the credit stands in the hologram's source line) | BodyParts3D, (c) The Database Center for Life Science | https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html | CC BY 4.0 (changed) | renaissance/holo3d/body.bin, heart.bin, body-data.js (made with tools/make_holo_body.py) |
 | Coasts, borders, countries, map subunits, states, lakes 1:50m and populated places 1:10m, read 2027-01-02 | Natural Earth | https://github.com/nvkelso/natural-earth-vector | Public domain | jarvis/places.js, renaissance/holo3d/earth-data.js (made with tools/make_holo_places.py) |
 | Time zone of a place (zone.tab) | IANA tz database | https://www.iana.org/time-zones | Public domain | jarvis/places.js |
 | People in each US state, 2020 census | US Census Bureau | https://www.census.gov/data/tables/2020/dec/2020-apportionment-data.html | Public domain | jarvis/places.js |
