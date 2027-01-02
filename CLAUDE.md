@@ -5,7 +5,7 @@ Owner trades MFFU evals (Zlarior = LIT on the Builder 50K, ATLAS on a 25K; BLITZ
 Owner 2026-12-19: "short messages - descriptive and to the point": what was done, fixes, issues, anything important. Nothing else.
 Do the work instead of asking; be honest when something doesn't work. Fix what you find as you go, unasked (owner 2026-11-19); bring him only
 live-money / strategy yes-no and hands-only steps (his to-do = STATE.md 'Waiting on the owner', max 5). **Start every chat with `python tools/obsidian_claude.py read` (his Obsidian: Claude's log, open questions, his notes), then `python tools/board.py read` (live accounts, events, owner notes), then read `STATE.md`** (what's live,
-what's waiting, what's next); at the end update it and run `python tools/obsidian_claude.py log "what was done"` + `state`. Full detail: `docs/CLAUDE_REFERENCE.md` (read the section before touching
+what's waiting, what's next); at the end update it and run `python tools/obsidian_claude.py log "what was done"` + `state`. **Two Claude accounts since 2027-01-02:** read `Claude/second-account/START HERE.md` in the private vault first (who does what; only the first account's Claude sends PC commands). Full detail: `docs/CLAUDE_REFERENCE.md` (read the section before touching
 an area; the old long brief is its last section).
 
 ## Hard rules
