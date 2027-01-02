@@ -337,3 +337,13 @@ Pictures a made website may use (`jarvis/studio/shelf.js`). Only CC0, public dom
 | strawberry_chocolate_cake (rendered or cropped by us) | Poly Haven | https://polyhaven.com/a/strawberry_chocolate_cake | CC0 | jarvis/studio/img/bakery-5.webp |
 | Picnic with a bitten apple, our Blender render with Poly Haven models (agency/demos/smile/credits.json) | own render / Poly Haven | https://polyhaven.com | CC0 | agency/demos/smile/img/low.webp |
 | Roof pictures, our Blender render with Poly Haven skies and materials (agency/demos/storm/credits.json) | own render / Poly Haven | https://polyhaven.com | CC0 | jarvis/studio/img/roofer-2.webp, jarvis/studio/img/roofer-5.webp |
+## JARVIS holograms in real light (2027-01-02, night 0102 FXHOLO)
+
+| Asset | Author | Source | Licence | Files |
+|---|---|---|---|---|
+| Body, organs, bones and the inside of the heart (made small, smoothed, joined; the lungs are rebuilt from the airway and vessel trees, the source has no lung surface; the credit stands in the hologram's source line) | BodyParts3D, (c) The Database Center for Life Science | https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html | CC BY 4.0 (changed) | renaissance/holo3d/body.bin, heart.bin, body-data.js (made with tools/make_holo_body.py) |
+| Coasts, borders, countries, map subunits, states, lakes 1:50m and populated places 1:10m, read 2027-01-02 | Natural Earth | https://github.com/nvkelso/natural-earth-vector | Public domain | jarvis/places.js, renaissance/holo3d/earth-data.js (made with tools/make_holo_places.py) |
+| Time zone of a place (zone.tab) | IANA tz database | https://www.iana.org/time-zones | Public domain | jarvis/places.js |
+| People in each US state, 2020 census | US Census Bureau | https://www.census.gov/data/tables/2020/dec/2020-apportionment-data.html | Public domain | jarvis/places.js |
+| Shapes of the molecules | own work, worked out with RDKit (BSD-3-Clause, used while building, not shipped) | https://www.rdkit.org | own | jarvis/molecules.js (made with tools/make_holo_molecules.py) |
+| Engine, jet engine, planets, road, portrait of light | own work, drawn by code | none | own | renaissance/holo3d/ |
