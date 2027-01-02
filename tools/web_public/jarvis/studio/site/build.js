@@ -24,6 +24,7 @@ export function words(s, pack) {
   for (const [k, v] of Object.entries(W)) { const p = k.split('.'); let o = C; while (p.length > 1 && o && typeof o === 'object') o = o[p.shift()]; if (o && typeof o === 'object') o[p[0]] = v && typeof v === 'object' ? clone(v) : v; }
   const put = (x) => (typeof x === 'string' ? x.replace(/\{town\}/g, town).replace(/\{name\}/g, s.name).replace(/\{noun\}/g, noun).replace(/\{Noun\}/g, C.say1).replace(/\{thing\}/g, s.thing || pack.thing || 'work') : Array.isArray(x) ? x.map(put) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'why' && v && typeof v === 'object' && !Array.isArray(v) && 'any' in v ? v : put(v)])) : x);
   const D = put(C), when = (s.facts || {}).when; if (when && /^(?:wedding|party|occasion)$/.test(pack.id)) { D.sub = `${when}. ${D.sub}`; D.strip = [when, ...(D.strip || [])].slice(0, 4); D.hours = (D.hours || []).slice(1); start(D, when); } if (s.len < 0) shorter(D); else if (!(s.len > 0)) fit(D);
+  if (s.facts && s.facts.sms) D.call = /^(?:tutor|photographer|realestate|creator|portfolio)$/.test(D.id) ? 'Text me' : 'Text us';
   if (s.claims) { const L = s.claims, last = D.about.p.length - 1; D.strip = [...L.map((x) => x[1]).filter(Boolean).reverse(), ...(D.strip || [])].slice(0, 4); D.about.p[last] = `${D.about.p[last]} ${L.map((x) => `${x[0]}.`).join(' ')}`; } return D;
 }
 /** he said "4 PM": the example day moves with it, so the page never argues with itself */
