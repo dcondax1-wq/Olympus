@@ -102,7 +102,8 @@ export function follow(q0, v) {
     m = rx(`${GO}(.+?)`).exec(q); if (m) { const p = findP(m[1]); if (p) return { text: whereIs(p), visual: earthAt(p) }; } return null;
   }
   if (k === 'planet' || k === 'solar') { m = rx(`${GO}(.+?)`).exec(q); if (rx('(?:and )?(?:all of them|all the planets|the whole solar system)').test(q)) return sky('the solar system'); if (!m) return null; if (/^(?:all|all of them|(?:all )?the planets|the solar system|solar system|the whole solar system)$/i.test(m[1])) return sky('the solar system'); return sky(`show me ${m[1]}`); }
-  if (k === 'anatomy') { m = rx(`${GO}(.+?)`).exec(q); return m ? body(`show me ${m[1]}`) : null; }
+  /* a thing or a part of the body: the next of either, or a planet */
+  if (k === 'anatomy' || k === 'thing') { m = rx(`${GO}(.+?)`).exec(q); if (!m || /^(?:a |an |the )?(?:day|list|time|news|plan|page|rest)$/i.test(m[1])) return null; const w = `show me ${m[1]}`; return machines(w) || body(w) || (k === 'thing' ? sky(w) : null); }
   if (k === 'molecule') { m = rx(`${GO}(.+?)`).exec(q); return m ? molecules(`show me a ${m[1].replace(/ molecule$/i, '')} molecule`) : null; } return null;
 }
 /* ------------------------------------------------------------------ the two doors of the page */
