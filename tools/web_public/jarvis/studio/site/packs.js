@@ -1,5 +1,11 @@
 // Which pack of words fits what he said. PACKS = [id, words that mean it]; the first that fits wins, so the narrow ones stand before the wide ones. A pack is fetched only when it is used (./packs/<id>.js); one that is missing falls back to 'general'.
 export const PACKS = [
+  ['fun', /\b(?:escape rooms?|bowling(?: alley)?|arcades?|mini[- ]?golf|putt[- ]putt|trampoline park|paintball|laser tag|axe throwing|go[- ]?karts?|fun center|amusement park|water park|skating rink|roller rink|ice rink|play(?:ground)? (?:center|cafe)|indoor playground|vr arcade|pool hall)\b/],
+  ['notary', /\b(?:notar(?:y|ies)|loan signing|apostille)\b/],
+  ['security', /\b(?:security (?:compan\w*|guards?|service\w*|firm|business|patrol|cameras?|systems?)|private security|bodyguards?|night watch(?:man)?|alarm (?:compan\w*|systems?|install\w*)|camera install\w*)\b|^(?!.*\b(?:cyber|social|network|data|food|it)\b).*\bsecurity *$/],
+  ['community', /\b(?:veterans?|recovery|support|book|hiking|running|prayer|neighborhood|parents?|moms?) groups?\b|\bchoirs?\b|\bhoa\b/],
+  ['realestate', /\b(?:house flipp\w*|flip(?:ping)? houses|we buy houses|(?:real estate|house) (?:wholesal\w*|invest\w*))\b/],
+  ['occasion', /\b(?:comedy (?:show|night)|open mic|(?:school |theater )?play(?= in | on |$)|theater show|stand[- ]?up show|talent show|car (?:show|meet)|block party|cook ?out|watch party)\b/],
   ['course', /\b(?:trading|day trading|investing|forex|futures|options|stock) (?:mentor\w*|coach\w*|teachers?|lessons?|class(?:es)?|academy|school)\b/],
   ['drive', /\b(?:driving (?:schools?|lessons?|instructors?|academy|class(?:es)?|courses?)|drivers?'?s? ed(?:ucation)?|cdl (?:schools?|training|class(?:es)?)|(?:learn|teach)\w* (?:\w+ ){0,2}(?:how )?to drive)\b/],
   ['coach', /\b(?:life|business|career|executive|mindset|confidence|health|dating|relationship|leadership|sales|performance|productivity|accountability|adhd|parenting|money) coach(?:es|ing)?\b|\bcoaching (?:business|practice|program|service)\b|^(?!.*\b(?:trad|fitness|sport|ball|golf|tennis|swim|gym|soccer|track)).*\bmentor(?:s|ing)?\b/],
