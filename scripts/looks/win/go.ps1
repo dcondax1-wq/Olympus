@@ -35,12 +35,12 @@ function Install-Looks {
         $ErrorActionPreference = 'Continue'; $o = & (Join-Path $fw 'csc.exe') $a 2>&1 | Out-String; $ErrorActionPreference = 'Stop'; if ($LASTEXITCODE -or -not (Test-Path -LiteralPath $new)) { throw ('The program could not be built. ' + $o) }
     } catch { Write-Host ('  It did not work: ' + $_.Exception.Message) -ForegroundColor Red; Write-Host '  Nothing was changed. Wait a minute, then paste the line again.' -ForegroundColor Red; Start-Sleep -Seconds 8; return }
     # the running copy steps aside, then the new files take their places
-    if (Test-Path -LiteralPath $exe) { Start-Process -FilePath $exe -ArgumentList '--quit' -Wait; Start-Sleep -Milliseconds 800 }; Get-Process -Name 'OlympusLooks' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 300
+    if (Test-Path -LiteralPath $exe) { $q = Start-Process -FilePath $exe -ArgumentList '--quit' -PassThru; [void]$q.WaitForExit(15000); Start-Sleep -Milliseconds 800 }; Get-Process -Name 'OlympusLooks' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 300
     foreach ($n in $fresh) { Move-Item -LiteralPath (Join-Path $fd ($n + '.part')) -Destination (Join-Path $fd $n) -Force }
     foreach ($f in $want) { if ($f.name -match '\.zip$') { $t = Join-Path $fd ($f.name -replace '\.zip$', '' -replace '^icons-', 'icons\'); if ($fresh -contains $f.name -or -not (Test-Path -LiteralPath $t)) { New-Item -ItemType Directory -Path $t -Force | Out-Null; Expand-Archive -LiteralPath (Join-Path $fd $f.name) -DestinationPath $t -Force } } }
     Move-Item -LiteralPath (Join-Path $fd 'files.new') -Destination (Join-Path $fd 'files.json') -Force; Move-Item -LiteralPath (Join-Path $d 'new.exe') -Destination $exe -Force
-    Write-Host '  3 of 3  Dressing your desktop'
-    Remove-Item -LiteralPath (Join-Path $d 'said.txt') -Force -ErrorAction SilentlyContinue; $p = Start-Process -FilePath $exe -ArgumentList '--install', $First -PassThru -Wait; $said = Join-Path $d 'said.txt'
+    Write-Host '  3 of 3  Dressing your desktop'          # (-Wait would also wait for the program it starts, which never ends)
+    Remove-Item -LiteralPath (Join-Path $d 'said.txt') -Force -ErrorAction SilentlyContinue; $p = Start-Process -FilePath $exe -ArgumentList '--install', $First -PassThru; [void]$p.WaitForExit(300000); $said = Join-Path $d 'said.txt'
     if (-not (Test-Path -LiteralPath $said)) { Write-Host '  The program did not start. Nothing was changed. Send Claude a photo of this.' -ForegroundColor Red; Start-Sleep -Seconds 12; return }
     foreach ($l in @(Get-Content -LiteralPath $said -Encoding UTF8)) { Write-Host ('  ' + $l) }
     Write-Host ''; Write-Host '  Done. Change the look with Ctrl + Alt + L, or right-click the dock.' -ForegroundColor Green; Start-Sleep -Seconds 3
