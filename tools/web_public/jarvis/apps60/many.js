@@ -17,6 +17,9 @@ const DESK = [[/^(?:put|place|move|snap) .{2,60}(?:left|right|side[- ]by[- ]side
 const DL = /^(?:(?:what|which files?) (?:did i|have i) (?:just )?download(?:ed)?|(?:show|list)(?: me)? (?:what i downloaded|my downloads)(?: from)?)(?: (?:today|yesterday|this week|lately|recently))?$/i, TUNE = /^(?:what(?:'s|s| is) (?:playing|this song)|what song is (?:this|playing)|who sings this)(?: (?:right )?now)?$|^(?:next|previous|skip this|skip the) (?:song|track|one)$|^skip this$/i, LOUD = /^(?:turn (?:it|the (?:volume|sound|music)) (?:up|down)|(?:a (?:bit|little) )?(?:louder|quieter)|make it (?:louder|quieter)|volume \d{1,3}|(?:(?:that|it)(?:'s|s| is) )?too loud|mute|unmute)(?: a (?:little )?(?:bit|touch))?$/i;
 /** "try again", "no, the other one": about the doors he was shown last */
 const AGAIN = /^(?:(?:no|ok|okay|please|that (?:did not|didn'?t) work|nothing happened|it (?:did not|didn'?t) open)[,. ]+)*(?:try (?:it |that )?again|(?:once more|one more time|again)|open it again|(?:that|it) (?:did not|didn'?t) (?:work|open)|nothing (?:happened|opened))$/i, OTHER = /^(?:(?:no|nope|not that(?: one)?|wrong one|i meant|open|sorry)[,. ]+)*(?:the )?(?:other|second|next) (?:one|app|page)$|^(?:no[, ]+)?(?:not that one|(?:that(?:'s| is) the )?wrong (?:one|app|page))$/i;
+/** his own pages by their short name ("open news", "go to my accounts"): "the news page" goes there through ../dash/talk.js; the short form was read out instead. "show me my accounts" still means the numbers */
+const GOTO = /^(?:open|go to|take me to|bring me to|bring up|pull up|get me to|jump to|switch to)(?: up)? (?:the |my )?(news|headlines|accounts?|prop accounts|mffu(?: center)?|agency|bots|leads)$/i;
+const ROOMS = { 'news|headlines': ['renaissance/hubs/headlines.html', 'Headlines'], 'account|prop|mffu': ['renaissance/mffu.html', 'your accounts'], agency: ['renaissance/agency.html', 'your agency'], bots: ['renaissance/bots.html', 'Bots HQ'], leads: ['agency/leads/index.html', 'your leads'] };
 const FILE = /^(?:find|look for|where(?:'s| is)|search(?: for)?|open|pull up)(?: me)? (?:the |my |a )?(?:file|document|pdf|spreadsheet|folder) (?:called |named |about |that (?:mentions|says|talks about) |with )?(.{2,60})$|^(?:find|look for|where(?:'s| is)) (?:the |my )?(.{2,40}?) (?:file|document|pdf|spreadsheet)$/i;
 const WHAT = /^(?:so )?(?:what (?:all )?(?:can|could) (?:you|i) (?:do|open|say|control)(?: for me)?(?: (?:here|(?:on|with|in) (?:my|this|the) (?:phone|iphone|mac|macbook|pc|computer|laptop|device|browser|page)))|what (?:can|could) you open|(?:show me|tell me) what you can (?:open|do (?:here|on (?:my|this) (?:phone|iphone|mac|pc|computer|laptop))))(?: for me)?$/i;
 const SCREEN = /^(?:(?:look at|see|read|check|watch|view) (?:what(?:'s|s| is) on )?(?:my|the|this) (?:screen|display)|what(?:'s|s| is) on my screen|(?:can you )?see my screen|what do you see(?: on my screen)?)\b/i;
@@ -27,7 +30,7 @@ export function createMany(o) {
   const made = (t) => { try { const M = o.make && o.make(); return !!(M && M.sure && M.sure(t)); } catch (e) { return false; } };
   const page = (n) => { const k = n.toLowerCase().replace(/ page$/, ''), f = Object.hasOwn(PAGES, k) && PAGES[k]; if (!f || !o.win) return null; return { id: 'page:' + k, name: 'your ' + k, web: new URL(`../../renaissance/${f}.html`, import.meta.url).href, app: '', first: 'web', here: true, label: `Open ${cap(k)}`, line: `${cap(k)}.`, say: `${cap(k)}.` }; };
   const site = (name, label) => ({ id: 'site:' + name.host, name: name.name, web: 'https://' + name.host + (name.host.includes('/') ? '' : '/'), app: '', first: 'web', label: label || `Open ${name.name}`, line: `${name.name}.`, say: `${name.name}.` });
-  let seen = null; const clock = o.now || Date.now, keep = (D, i) => { const L = D.filter((d) => d && !d.here); seen = L.length ? { D: L, i: Math.max(0, i || 0), at: clock() } : null; };
+  let going = null, seen = null; const clock = o.now || Date.now, keep = (D, i) => { going = null; const L = D.filter((d) => d && !d.here); seen = L.length ? { D: L, i: Math.max(0, i || 0), at: clock() } : null; };
   /** one piece -> a door this device can open, or null */
   function door(s) {
     const t = strip(s), st = o.state(); if (!t || t.length > 90 || no(t)) return null; let w = null; try { w = R.read(t, { use: st.use, places: st.places, last: null }); } catch (e) { w = null; }
@@ -79,6 +82,10 @@ export function createMany(o) {
   function single(raw, op) {
     const t = strip(raw).replace(/[?]+$/, ''), dry = op && op.dry, s = t.toLowerCase().replace(/[’‘]/g, "'"); let m;
     if (WHAT.test(s)) return can();
+    if ((m = GOTO.exec(s)) && !no(t)) {
+      if (op && op.tap) return null; const [f, n] = Object.entries(ROOMS).find(([k]) => new RegExp(`^(?:${k})`).test(m[1].toLowerCase()))[1], href = new URL(`../../${f}`, import.meta.url).href, r = A(`Going to ${n}.`, { say: `${n}.`, links: [{ href, label: `Open ${n}` }], openRequest: { href, label: n }, intent: 'own_page' });
+      if (!dry) { const W = o.win, mine = going = {}; if (W) W.setTimeout(() => { if (going !== mine) return; going = null; const T = W.JLIVE_TALK; if (!(T && T.on)) W.location.assign(href); }, 900); } return r;
+    }
     if (seen && clock() - seen.at < 600000 && (AGAIN.test(s) || OTHER.test(s))) {
       const more = OTHER.test(s), n = more ? seen.i + 1 : seen.i, d = seen.D[n % seen.D.length]; if (more && seen.D.length < 2) return A(`${cap(seen.D[0].name)} was the only one. Say the name of the other and I open it.`, { say: 'There was only that one. Which do you mean?', ok: false });
       const L = seen.D, how = dry ? '' : go.open(d, op); if (!dry) { go.show(d); seen = { D: L, i: n % L.length, at: clock() }; } const N = cap(d.name); return A(how ? `${N} opens now.` : `${N}: ${desk ? 'press' : 'tap'} the button.${!more && desk ? ' If nothing opens, your browser holds the window back: allow pop-ups for this page.' : ''}`, { say: how ? `${N}.` : `${N}. ${desk ? 'Press' : 'Tap'} the button.`, apps: shown([d]), opened: how, door: d });
@@ -106,7 +113,7 @@ export function createMany(o) {
 
   return {
     /** somebody else answered: "try again" is about that now. d: a door phone.js opened by itself */
-    forget() { seen = null; }, seen(d) { keep([d], 0); },
+    forget() { seen = null; going = null; }, seen(d) { keep([d], 0); },
     plan, door, routines,
     takes(raw) { try { return !!(plan(raw) || single(raw, { dry: true })); } catch (e) { return false; } },
     /** in his tap: only what opens at once. Everything that has to wait for an answer first goes through hear */
