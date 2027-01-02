@@ -112,6 +112,10 @@ W.JBUILD = {
   part: jbDo('part'), step: jbDo('step'), done: jbDo('done'), stop: jbDo('stop'), hide: jbHide, get on() { return !!(jbw.B && jbw.B.on); }, get state() { return jbw.B ? jbw.B.state : null; }, get stats() { return jbw.B ? jbw.B.stats : null; },
 };
 addEventListener('jarvis:step', (e) => { const t = (e.detail || {}).text; if (t && jbw.B && jbw.B.on) jbw.B.step(t); });
+/* THE STEPS UNDER THE RING (a computer; a phone has its own list, jarvis-edge.js): only what was really said with jarvis:step, the newest three */
+const joL = D.createElement('ol'); joL.className = 'jo-steps'; joL.setAttribute('aria-hidden', 'true'); (D.body || R).append(joL); let joT = ''; const joClear = () => { joT = ''; joL.textContent = ''; };
+addEventListener('jarvis:step', (e) => { const t = String((e.detail || {}).text || '').replace(/\s+/g, ' ').trim().slice(0, 90), a = $('ans'); if (!t || t === joT || !a || a.dataset.busy !== '1') return; joT = t; const li = D.createElement('li'); li.textContent = t; joL.prepend(li); while (joL.children.length > 3) joL.lastChild.remove(); });
+for (const k of ['jarvis:ask', 'jarvis:reply']) addEventListener(k, joClear);
 addEventListener('pointerdown', (e) => { if (!jbw.up || !jbw.B || !jbw.B.on || (e.target.closest && e.target.closest('button, a, input, textarea, form, [role="dialog"]'))) return; const s = jbw.B.rect(); if (e.clientX > s.x && e.clientX < s.x + s.w && e.clientY > s.y && e.clientY < s.y + s.h) jbw.B.hurry(); }, { passive: true });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && jbw.up && !e.defaultPrevented) jbHide(); }); addEventListener('jarvis:ask', () => { if (jbw.up) jbHide(); });
 

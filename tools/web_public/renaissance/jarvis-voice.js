@@ -70,13 +70,13 @@ V.keepOpen();          // the first tap opens the speaker, and every later tap o
 addEventListener('jarvis:speaker', (e) => note(e.detail.line)); addEventListener('jarvis:mic', (e) => { if (e.detail.line) note(e.detail.line); });
 
 /* ------------------------------------------------------------------ the meter: a real microphone or nothing */
-const meter = el('i', 'vmeter'); meter.hidden = true; meter.setAttribute('aria-hidden', 'true'); $('ask').style.position = 'relative'; $('ask').append(meter); let ear = null, live = false;
+const meter = el('i', 'vmeter'); meter.hidden = true; meter.setAttribute('aria-hidden', 'true'); $('ask').style.position = 'relative'; $('ask').append(meter); let ear = null, live = false; const pitch = new Float32Array(24);
 const level = (v) => { meter.style.transform = `scaleX(${v.toFixed(3)})`; };
 addEventListener('jarvis:level', (e) => { const d = e.detail, on = !d.est && (live || (!!window.JASK && window.JASK.open())); if (meter.hidden === on) meter.hidden = !on; level(on ? d.in : 0); });
 const dark = () => { live = false; if (ear) ear.close(); ear = null; level(0); meter.hidden = true; };
 async function lightUp() {                                              // an iPhone gives the microphone to one listener at a time: there the dictation has it, so no meter
   if (IOS || ear || !navigator.mediaDevices) return; const me = ear = createMic(); live = true; let v = 0;
-  try { await me.open(V.context(), { lost: dark, sound(x) { if (ear !== me) return; let s = 0; for (const y of x) s += y * y; const to = Math.max(0, Math.min(1, (20 * Math.log10(Math.sqrt(s / x.length) + 1e-9) + 52) / 40)); v += (to - v) * (to > v ? 0.6 : 0.2); tell('level', { in: +v.toFixed(3), out: 0, est: false }); } }); if (ear !== me) me.close(); } catch (e) { if (ear === me) dark(); }
+  try { await me.open(V.context(), { lost: dark, sound(x, rate) { if (ear !== me) return; let s = 0; for (const y of x) s += y * y; const to = Math.max(0, Math.min(1, (20 * Math.log10(Math.sqrt(s / x.length) + 1e-9) + 52) / 40)); v += (to - v) * (to > v ? 0.6 : 0.2); tell('level', { in: +v.toFixed(3), out: 0, est: false, bands: V.bandsIn(x, rate || 48000, pitch) }); } }); if (ear !== me) me.close(); } catch (e) { if (ear === me) dark(); }
 }
 
 /* ------------------------------------------------------------------ his words */
