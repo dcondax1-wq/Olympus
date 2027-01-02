@@ -54,7 +54,7 @@ function wish({ said, spec, known, brief, kind }) {
 }
 export function planAsk(x) {
   const near = nearest(`${x.said} ${J(x.spec || {})}`, 3, x.seed || 0);
-  return list([wish(x), x.pre && x.pre.name ? `He already sees a first draft called ${J(x.pre.name)}. That is our placeholder, not his real name: keep it as the title, so nothing jumps under his eyes.` : '', x.pre && x.pre.town ? `He named no town. The first draft assumed ${x.pre.town}: stay with it and say so in "assumed".` : '', x.hint ? `A FIRST ROUGH PLAN FROM OUR SIDE (better it, do not just repeat it): ${J(x.hint).slice(0, 2500)}` : '', `THREE DIRECTIONS OTHERS TOOK FOR THIS TRADE (take one further, mix, or go somewhere better; never all the same): ${near.map((p) => `${p.name}: bg ${p.bg}, brand ${p.brand}, ${p.head}`).join(' | ')}`, `Today is ${x.day || ''}.`, 'Plan it now. One JSON object.']);
+  return list([wish(x), x.pre && x.pre.name ? `He already sees a first draft called ${J(x.pre.name)}. That is our placeholder, not his real name: keep it as the title, so nothing jumps under his eyes. In "names" give two that fit THIS thing better than the placeholder, the best first.` : '', x.pre && x.pre.town ? `He named no town. The first draft assumed ${x.pre.town}: stay with it and say so in "assumed".` : '', x.hint ? `A FIRST ROUGH PLAN FROM OUR SIDE (better it, do not just repeat it): ${J(x.hint).slice(0, 2500)}` : '', `THREE DIRECTIONS OTHERS TOOK FOR THIS TRADE (take one further, mix, or go somewhere better; never all the same): ${near.map((p) => `${p.name}: bg ${p.bg}, brand ${p.brand}, ${p.head}`).join(' | ')}`, `Today is ${x.day || ''}.`, 'Plan it now. One JSON object.']);
 }
 
 /* ------------------------------------------------------------------ the writer */
