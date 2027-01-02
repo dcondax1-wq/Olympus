@@ -17,7 +17,7 @@ class Look {
         new Look { Id = "reactor", Name = "Reactor", Say = "The arc reactor. Round blue logos.", A = H("#43aaff"), B = H("#2882ff"), Card0 = H("#750A244A"), Card1 = H("#94030A16"), ClockFont = "Rajdhani 400", DateFont = "Rajdhani 500", ClockSize = 190, ClockGap = -1.9, DateSize = 27, DateGap = .81, ClockBase = 229, DateBase = 299.4, ClockColor = H("#dff2ff"), DateColor = H("#8fceff"), Side = 'r', SideAt = 70, CardTop = 350, CardRight = 60 },
         new Look { Id = "summit", Name = "Summit", Say = "Your mountain above the clouds. Clear glass.", A = H("#8fc1ff"), B = H("#4682dc"), Card0 = H("#33BED7FF"), Card1 = H("#1F7896C8"), ClockFont = "Inter 600", DateFont = "Inter 500", ClockSize = 370, ClockGap = -18.5, DateSize = 27, ClockBase = 489, DateBase = 175, ClockColor = H("#f4f9ff"), DateColor = H("#e9f2ff"), Side = 'c', SideAt = .56, CardBottom = 132 },
         new Look { Id = "neon", Name = "Market", Say = "Candles climbing a peak of light. Each app in its own color.", A = H("#ff4f9a"), B = H("#be3cdc"), Card0 = H("#80281836"), Card1 = H("#990A0812"), ClockFont = "Grotesk 300", DateFont = "Grotesk 500", ClockSize = 190, ClockGap = -8.55, DateSize = 27, ClockBase = 217, DateBase = 278.4, Side = 'l', SideAt = 330, CardTop = 64 } };
-    public static Look Get(string id) { foreach (Look l in All) if (l.Id == id) return l; return All[1]; }
+    public static Look Get(string id) { foreach (Look l in All) if (l.Id == id) return l; return All[0]; }
     public bool Round { get { return Id == "reactor"; } }
 }
 

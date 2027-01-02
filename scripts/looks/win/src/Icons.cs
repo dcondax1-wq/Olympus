@@ -34,7 +34,7 @@ static class Icons {
     }
     static byte[] Png(byte[] bgra, int n) { BitmapSource b = BitmapSource.Create(n, n, 96, 96, PixelFormats.Bgra32, null, bgra, n * 4); PngBitmapEncoder e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(b)); using (MemoryStream m = new MemoryStream()) { e.Save(m); return m.ToArray(); } }
 
-    public static byte[] Empty(int n) { return Png(new byte[n * n * 4], n); }
+    public static byte[] Empty(int n) { byte[] b = new byte[n * n * 4]; for (int i = 0; i < 4; i++) b[((n / 2 + i % 2) * n + n / 2 + i / 2) * 4 + 3] = 1; return Png(b, n); }        // four dots of 1/255: with none at all Windows takes it for a picture without see-through
     static void WriteIco(string to, string png256, string png48) {
         Img big = Load(png256); List<int> sizes = new List<int> { 16, 20, 24, 32, 40, 48, 64, 96 }; if (!sizes.Contains(DeskPx) && DeskPx < 200) sizes.Add(DeskPx); sizes.Sort(); List<byte[]> data = new List<byte[]>();
         foreach (int n in sizes) {

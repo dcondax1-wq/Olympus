@@ -102,7 +102,7 @@ class Dock : FrameworkElement {
                 hit.Wins.Add(h);
             } catch { } return true;
         }, IntPtr.Zero);
-        foreach (IntPtr h in new List<IntPtr>(who.Keys)) if (!live.Contains(h)) who.Remove(h); now.AddRange(run); now.AddRange(end); bool same = now.Count == was.Count; for (int i = 0; same && i < now.Count; i++) same = now[i] == was[i]; tiles = now; foreach (Tile t in tiles) Picture(t); if (!same) { Measure(); if (glass != null && poster != null) glass = Ink.Glass(poster, SW, SH, new Rect((SW - winW) / 2, top, winW, winH), 12 * S); } string d = ""; foreach (Tile t in tiles) d += t.Wins.Count > 0 ? "1" : "0"; if (!same || d != dots) { dots = d; InvalidateVisual(); if (Environment.GetEnvironmentVariable("LOOKS_LOG") == "1") Where(); }
+        foreach (IntPtr h in new List<IntPtr>(who.Keys)) if (!live.Contains(h)) who.Remove(h); List<Tile> first = new List<Tile>(); foreach (Tile t in was) if (run.Remove(t)) first.Add(t); now.AddRange(first); now.AddRange(run); now.AddRange(end); bool same = now.Count == was.Count; for (int i = 0; same && i < now.Count; i++) same = now[i] == was[i]; tiles = now; foreach (Tile t in tiles) Picture(t); if (!same) { Measure(); if (glass != null && poster != null) glass = Ink.Glass(poster, SW, SH, new Rect((SW - winW) / 2, top, winW, winH), 12 * S); } string d = ""; foreach (Tile t in tiles) d += t.Wins.Count > 0 ? "1" : "0"; if (!same || d != dots) { dots = d; InvalidateVisual(); if (Environment.GetEnvironmentVariable("LOOKS_LOG") == "1") Where(); }
     }
     void Where() { double w, x0; double[] p = Places(out w, out x0); string o = "dock:"; for (int i = 0; i < tiles.Count; i++) o += " " + tiles[i].Name + "@" + (int)((SW - winW) / 2 + (p[i] + tiles[i].Size / 2) * S) + (tiles[i].Wins.Count > 0 ? "*" + tiles[i].Wins.Count : ""); log(o + " | over " + over); }
     string dots = "";
@@ -157,7 +157,7 @@ class Dock : FrameworkElement {
         try {
             if (t.Key == "win" && t.Group == 0) { N.keybd_event(0x5B, 0, 0, IntPtr.Zero); N.keybd_event(0x5B, 0, 2, IntPtr.Zero); return; } Refresh(); List<IntPtr> w = t.Wins;
             if (w.Count == 0) { if (t.Group == 3) Run(t.Key == "files" ? "explorer.exe" : t.Key == "settings" ? "ms-settings:" : "shell:RecycleBinFolder"); else Run(t.Open); return; }
-            IntPtr f = N.GetAncestor(N.GetForegroundWindow(), 3); int i = w.IndexOf(f); if (i < 0) i = w.IndexOf(N.GetForegroundWindow()); if (i >= 0 && N.IsIconic(w[i])) i = -1; if (i >= 0 && w.Count == 1) { N.ShowWindowAsync(w[0], 6); return; } IntPtr h = i >= 0 ? w[w.Count - 1] : w[0]; if (N.IsIconic(h)) N.ShowWindowAsync(h, 9); if (!N.SetForegroundWindow(h)) N.SwitchToThisWindow(h, true);
+            IntPtr f = N.GetAncestor(N.GetForegroundWindow(), 3); int i = w.IndexOf(f); if (i < 0) i = w.IndexOf(N.GetForegroundWindow()); if (i >= 0 && N.IsIconic(w[i])) i = -1; if (i >= 0 && w.Count == 1) { N.ShowWindowAsync(w[0], 6); return; } IntPtr h = i >= 0 ? w[w.Count - 1] : w[0]; if (N.IsIconic(h)) N.ShowWindowAsync(h, 9); if (!N.SetForegroundWindow(h)) N.SwitchToThisWindow(h, true); if (Environment.GetEnvironmentVariable("LOOKS_LOG") == "1") log("dock click " + t.Name + " " + w.Count + " windows");
         } catch (Exception e) { log("dock click: " + e.Message); }
     }
 

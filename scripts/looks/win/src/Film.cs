@@ -139,7 +139,7 @@ class Film {
     void Feed() {
         try {
             while (true) {
-                lock (ready) { while (feed && ready.Count >= (length > 0 && lastTs > length - 3000000 || lastTs < 340000 && loops > 0 ? 4 : 1)) Monitor.Wait(ready); if (!feed) return; }
+                lock (ready) { while (feed && ready.Count >= (length > 0 && lastTs > length - 3000000 || lastTs < 340000 && loops > 0 ? 3 : 1)) Monitor.Wait(ready); if (!feed) return; }
                 Pic p = Next(); lock (ready) { if (!feed) { N.Free(ref p.s); return; } ready.Enqueue(p); Monitor.PulseAll(ready); }
             }
         } catch (Exception e) { lock (ready) { broke = e; Monitor.PulseAll(ready); } }

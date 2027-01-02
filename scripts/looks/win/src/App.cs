@@ -22,7 +22,7 @@ using Dict = System.Collections.Generic.Dictionary<string, object>;
 [assembly: TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 class Settings {
-    readonly string file; public string Look = "horizon"; public bool Widgets = true, Moving = true, Dock = true; public List<Tile> Pins; public bool Fresh = true;
+    readonly string file; public string Look = "blackout"; public bool Widgets = true, Moving = true, Dock = true; public List<Tile> Pins; public bool Fresh = true;
     public Settings(string dir) { file = Path.Combine(dir, "settings.json"); try { object j = Json.Read(File.ReadAllText(file, Encoding.UTF8)); Look = global::Look.Get(Json.S(j, "look")).Id; Widgets = !Equals(Json.Get(j, "widgets"), false); Moving = !Equals(Json.Get(j, "moving"), false); Dock = !Equals(Json.Get(j, "dock"), false); if (Json.Get(j, "pins") is List<object>) { Pins = new List<Tile>(); foreach (object o in Json.L(j, "pins")) Pins.Add(Tile.Load(o)); } Fresh = false; } catch { } }
     public void Save() { List<object> p = null; if (Pins != null) { p = new List<object>(); foreach (Tile t in Pins) p.Add(t.Save()); } try { File.WriteAllText(file, Json.Write(new Dict { { "look", Look }, { "widgets", Widgets }, { "moving", Moving }, { "dock", Dock }, { "pins", p } }), Encoding.UTF8); } catch { } }
 }
@@ -42,7 +42,7 @@ static class App {
             if (how == "--undo") { if (Running) { Tell(3); return 0; } new Desk(dir, Log).Undo(); return 0; }
             if (how == "--look" && Running) { for (int i = 0; i < Look.All.Length; i++) if (Look.All[i].Id == a[1]) Tell(10 + i); return 0; }
             if (how == "--set" && Running) { int k = Array.IndexOf(new[] { "widgets", "moving", "dock" }, a[1]); Tell(20 + k * 2 + (a[2] == "on" ? 1 : 0)); return 0; }
-            if (how == "--install") return Install(a.Length > 1 ? a[1] : "horizon");
+            if (how == "--install") return Install(a.Length > 1 ? a[1] : "blackout");
             bool mine; using (Mutex m = new Mutex(true, "Local\\OlympusLooks", out mine)) { if (!mine) { if (how == "--show") Tell(1); return 0; } Desktop d = new Desktop(dir, Log); if (how == "--show") d.Later(d.ShowPicker); d.Run(); GC.KeepAlive(m); }
             if (Relaunch) Process.Start(Exe); return 0;
         } catch (Exception e) { Log("STOPPED: " + e); return 1; }
@@ -71,8 +71,9 @@ class Desktop {
     void Build() {
         if (film != null) { film.Stop(); film = null; } if (scene == null) scene = new Scene(log); if (!scene.Open()) { log("the desktop is not ready yet"); rebuild = DateTime.UtcNow.AddSeconds(3); return; } rebuild = DateTime.MaxValue; Roll();
     }
+    string FilmFile() { foreach (string z in scene.W > 2000 || scene.H > 1250 ? new[] { "-2880", "-1920", "" } : new[] { "-1920", "", "-2880" }) { string f = Path.Combine(files, look.Id + z + ".mp4"); if (File.Exists(f)) return f; } return null; }        // the film that fits the screen
     void Roll() {          // a film for this look, or the still picture when there is none
-        if (film != null) { film.Stop(); film = null; } rolling = false; Draw(); scene.ShowFilm(false); string f = Path.Combine(files, look.Id + ".mp4"); if (!set.Moving || !File.Exists(f) || scene.FilmWin == IntPtr.Zero) return; Film me = film = new Film(scene.FilmWin, scene.W, scene.H, f, log); Scene sc = scene; me.Started += delegate { ui.BeginInvoke((Action)delegate { if (film == me) { sc.ShowFilm(true); rolling = true; Draw(); } }); }; me.Start(); me.Play(May());
+        if (film != null) { film.Stop(); film = null; } rolling = false; Draw(); scene.ShowFilm(false); string f = FilmFile(); if (!set.Moving || f == null || scene.FilmWin == IntPtr.Zero) return; Film me = film = new Film(scene.FilmWin, scene.W, scene.H, f, log); Scene sc = scene; me.Started += delegate { ui.BeginInvoke((Action)delegate { if (film == me) { sc.ShowFilm(true); rolling = true; Draw(); } }); }; me.Start(); me.Play(May());
     }
     void Draw() { if (scene == null || scene.LayerWin == IntPtr.Zero) return; facts.Work(DateTime.UtcNow); scene.Draw(look, facts, poster, files, set.Widgets, !rolling, desk.Edge, DateTime.Now); if (scene.Failed && Scene.How != "old") { log("the other way to draw"); Scene.How = "old"; scene.Failed = false; rebuild = DateTime.UtcNow; } }
     bool May() { N.POWER p; bool low = N.GetSystemPowerStatus(out p) && p.ac == 0 && (p.life <= 20 || p.saver == 1); return !covered && !locked && !screenOff && !low; }

@@ -98,7 +98,7 @@ class Desk {
     public int Logos(string look, out int locked) {
         int n = 0; locked = 0; foreach (string d in new[] { MyDesk, AllDesk, Pins }) { if (!Directory.Exists(d)) continue; foreach (string f in Directory.GetFiles(d)) if (IsLink(f)) { int r = Logo(f, look); if (r > 0) n++; else if (r < 0) locked++; } }
         foreach (string d in SafeDirs()) Folder(d, look); string bin = Icons.LogoIco(look, "bin"); if (bin != null) { const string k = "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CLSID\\{645FF040-5081-101B-9F08-00AA002F954E}\\DefaultIcon"; foreach (string v in new[] { "", "empty", "full" }) Set(k, v, bin + ",0", RegistryValueKind.ExpandString); N.SHUpdateRecycleBinIcon(); }
-        N.SHChangeNotify(0x08000000, 0x1000, IntPtr.Zero, IntPtr.Zero); IntPtr pm = N.FindWindow("Progman", null), dv = N.FindWindowEx(pm, IntPtr.Zero, "SHELLDLL_DefView", null); if (dv != IntPtr.Zero) N.PostMessage(dv, 0x111, new IntPtr(0x7103), IntPtr.Zero); return n;
+        N.SHChangeNotify(0x08000000, 0x1000, IntPtr.Zero, IntPtr.Zero); return n;
     }
     // ---- folders on the desktop (never one that holds the bot, code or NinjaTrader)
     IEnumerable<string> SafeDirs() { List<string> o = new List<string>(); foreach (string d in Directory.GetDirectories(MyDesk)) try { string n = Path.GetFileName(d); if ((File.GetAttributes(d) & FileAttributes.ReparsePoint) != 0 || n.IndexOf("ninja", StringComparison.OrdinalIgnoreCase) >= 0 || Directory.Exists(Path.Combine(d, ".git")) || File.Exists(Path.Combine(d, ".git")) || File.Exists(Path.Combine(d, "server.py")) || Directory.Exists(Path.Combine(d, "engine"))) continue; o.Add(d); } catch { } return o; }

@@ -7,7 +7,7 @@ desktop back. Safe to run again. NinjaTrader open in market hours = nothing is c
 #>
 $Files = 'https://raw.githubusercontent.com/dcondax1-wq/Olympus/looks-files/win/'          # where the pictures, films and logos are
 $Src = 'https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/scripts/looks/win/'
-$First = 'horizon'                                                                          # the look on the first install
+$First = 'blackout'                                                                         # the look on the first install
 function Install-Looks {
     $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
     if ($env:LE_LOOKS_FILES) { $Files = $env:LE_LOOKS_FILES }; if ($env:LE_LOOKS_SRC) { $Src = $env:LE_LOOKS_SRC }; if ($env:LE_LOOKS_FIRST) { $First = $env:LE_LOOKS_FIRST }
@@ -24,6 +24,7 @@ function Install-Looks {
     try {
         Write-Host '  1 of 3  Pictures, films and logos'
         Fetch $Files 'files.json' (Join-Path $fd 'files.new'); $want = @((Get-Content -LiteralPath (Join-Path $fd 'files.new') -Raw -Encoding UTF8 | ConvertFrom-Json).files); $fresh = @()
+        $wide = [int](@(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | ForEach-Object { $_.CurrentHorizontalResolution }) | Measure-Object -Maximum).Maximum; if ($wide -le 2000) { $want = @($want | Where-Object { $_.name -notmatch '-2880\.mp4$' }) }          # the sharper films only for a sharper screen
         foreach ($f in $want) {
             $to = Join-Path $fd $f.name; if ((Test-Path -LiteralPath $to) -and (Get-Item -LiteralPath $to).Length -eq $f.size -and (Get-FileHash -LiteralPath $to -Algorithm SHA256).Hash -eq $f.sha256) { continue }
             Fetch $Files $f.name ($to + '.part'); if ((Get-FileHash -LiteralPath ($to + '.part') -Algorithm SHA256).Hash -ne $f.sha256) { throw ('The file ' + $f.name + ' did not arrive whole.') }; $fresh += $f.name
