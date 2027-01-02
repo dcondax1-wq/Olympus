@@ -1,6 +1,6 @@
 # FXHOLO, night to Jan 2: answers as real 3D light
 
-Branch `night-0102-fxholo`, 21 commits, all pushed, everything works by itself. Every shape turns by finger and by words: "turn it", "take it apart", "zoom in", "the next one", "back", "what does the ... do", "close it".
+Branch `night-0102-fxholo`, all pushed, works by itself. The final join of 3:02 AM holds it only up to `9b00b5f8`; the newer commits (house and roof, whole phone screen when taken apart, shapes saved for offline) merge into `9d40aee4` without a conflict, and words, kinds, ways, daily, hard, rise and answers are all green there. Every shape turns by finger and by words: "turn it", "take it apart", "zoom in", "the next one", "back", "what does the ... do", "close it".
 
 ## What he can now do (say it)
 | Say | Gets |
