@@ -1,6 +1,6 @@
 // THE WEBSITE as a kind of the studio. Never a question instead of a page: what he did not say is decided here, told in one line, and one question stays open with my own pick.
 //   SITE = { id: 'site', hears(text) -> what he asked | null, start(asked, n) -> spec, ready(spec) loads its words, thing(spec) -> { title, css, sections, js, head, plan }, change(spec, text, more) -> see edit.js, looks(spec) -> 3 specs, more(spec) -> one more idea, trade(spec, pack, noun) }
-import { read, title } from './read.js'; import { packOf, packNow, packIn, FIRST } from './packs.js'; import { build, orderOf, words, PLAINW } from './build.js'; import { edit, wish, sounds } from './edit.js'; import { looksFor, dressOf, DRESS, WEAR } from './dress.js'; import { because, place } from './place.js'; import { KINDS_OF, SHELF } from '../shelf.js';
+import { read, title } from './read.js'; import { packOf, packNow, packIn, FIRST } from './packs.js'; import { build, orderOf, words, PLAINW } from './build.js'; import { edit, wish, sounds, secOf, label, SPLIT } from './edit.js'; import { spoken } from './spoken.js'; import { looksFor, dressOf, DRESS, WEAR } from './dress.js'; import { because, place } from './place.js'; import { KINDS_OF, SHELF } from '../shelf.js';
 const list = (L) => (L.length > 1 ? `${L.slice(0, -1).join(', ')} and ${L[L.length - 1]}` : L[0] || ''), cap = (t) => t[0].toUpperCase() + t.slice(1), low = (t) => (/^(?:FAQ|RSVP)/.test(t) ? t : t[0].toLowerCase() + t.slice(1));
 const FRONT = ['Juniper', 'Blue Door', 'North Lane', 'Little Oak', 'Copper', 'Bright Side', 'Second Street', 'Paper Moon', 'Fieldstone', 'Open Hand', 'Harbor', 'Marigold'], an = (t) => (/^(?:[aeiou]|hvac)/i.test(t) && !/^(?:uni|use|one|eu)/i.test(t) ? `an ${t}` : `a ${t}`);
 /** three working names: the trade's own, or made from the word he used */
@@ -16,7 +16,13 @@ function photos(r, pack) {
   if (r.noun && /^(?:general|topic|shop)$/.test(pack.id)) { const q = W.filter((x) => x.length > 3), hit = q.length && Object.entries(KINDS_OF).find(([, L]) => L.length > 1 && L.some((n) => SHELF[n] && q.some((x) => ` ${SHELF[n].tags || ''} `.includes(` ${x}`)))); if (hit) return hit[0]; if (/\b(?:boat|yacht|surf|marina|fishing|sail|kayak|diving|beach)/.test(r.noun)) return 'travel'; if (/\brepairs?\b|\b(?:tailor|weld|machine)/.test(r.noun)) return 'handyman'; }
   return '';
 }
-const kit = (s, pack, parts, picking) => { const all = (pack.more || []); return { pack, C: words(s, pack), parts, more: all.filter((x) => !parts.some((p) => p.id === x.id)).map((x) => ({ id: x.id, label: x.label, what: x.what, h: x.h })), shot: s.names || [], hoods: (place(s.town) || {}).hoods, picking }; };
+const kit = (s, pack, parts, picking) => { const all = (pack.more || []); return { pack, C: words(s, pack), parts, more: all.filter((x) => !parts.some((p) => p.id === x.id)).map((x) => ({ id: x.id, label: x.label, what: x.what, h: x.h })), shot: s.names || [], hoods: (place(s.town) || {}).hoods, picking, order: orderOf(s, pack) }; };
+/** one wish: first the way people really say it (./spoken.js), then the editor's own words */
+function one(s, text, pack, o) {
+  const K = kit(s, pack, shown(s, pack), o.picking); K.sec = (x) => secOf(x, K); K.label = (id) => label(id, K); const p = spoken(text, s, K); if (!p) return edit(s, text, K);
+  if (p.chain) { let t = s, last = null; for (const c of p.chain) { const r = one(t, c, pack, {}); if (r && r.s) { t = r.s; last = r; } } return last ? { ...last, s: t } : null; }
+  if (!p.text) return p; if (p.soft) return edit(s, text, K) || edit(s, p.text, K); return edit(s, p.text, K) || (p.text === text ? null : edit(s, text, K));
+}
 const shown = (s, pack) => build(s, pack).parts;
 
 export const SITE = {
@@ -32,13 +38,16 @@ export const SITE = {
   },
   ready: (s) => packOf(s.pack), can: (s) => !!packNow(s.pack),
   thing(s) {
-    const pack = packNow(s.pack), b = build(s, pack), D = dressOf(s), has = (id) => b.parts.some((p) => p.id === id), F = s.facts || {}, all = pack.more || [], ours = all.filter((x) => has(x.id)), ex = ours.map((x) => ({ id: x.id, what: x.what, why: because(x.why, s.town) })), G = (ok, id, what, why) => { if (ok && ex.length < 7) ex.push({ id, what, why }); };
+    const pack = packNow(s.pack), b = build(s, pack), D = dressOf(s), has = (id) => b.parts.some((p) => p.id === id), F = s.facts || {}, all = pack.more || [], ours = all.filter((x) => has(x.id)), ex = ours.map((x) => ({ id: x.id, what: /^(?:Names|Turns|Says|Identifies|Helps|Finds|Shows|Tells|Sorts|Answers|Explains) /.test(x.what) ? `A part that ${x.what[0].toLowerCase()}${x.what.slice(1)}` : x.what, why: because(x.why, s.town) })), G = (ok, id, what, why) => { if (ok && ex.length < 7) ex.push({ id, what, why }); };
     G(has('calc'), 'calc', 'A price calculator that really counts', 'People want a number before they call, and the ones who call then mean it.'); G(has('contact') && (b.C.hours || []).length && !F.hours, 'contact', 'A small light that says open or closed', 'It knows the clock, so nobody calls a closed shop.'); G(has('area') && s.town && place(s.town), 'area', `The parts of ${s.town} by name`, 'People search by neighborhood, and it shows you are close.');
     G(has('faq'), 'faq', `${Math.min(b.C.faq.length, 7)} questions with real answers`, 'They are also written the way Google reads them, in the saved file.'); G(has('contact') && pack.id !== 'wedding', 'contact', 'A form with taps instead of typing', 'On a phone, two taps get answered and five empty fields do not.'); G(!pack.kind, 'hero', 'Call and ask buttons that stay under the thumb', 'On a phone the page is long, the button must not be.'); G(has('steps'), 'steps', 'What happens after they write', 'Most people do not write because they do not know what comes next.');
     const blanks = [!F.phone && !/^(?:topic|wedding)$/.test(pack.id) && { id: 'phone', label: 'the phone number' }, !F.address && { id: 'address', label: 'the address' }, !s.priced && b.C.svc.list.some((x) => x.from) && { id: 'prices', label: 'the real prices' }, !(s.pics || []).length && has('gal') && { id: 'photos', label: 'real photos' }, has('reviews') && { id: 'reviews', label: 'real reviews' }].filter(Boolean);
     return { kind: 'site', title: s.name, css: b.css, sections: b.sections, js: b.js, head: b.head, credits: b.credits, plan: { look: { name: D.say, colours: [b.P.paper, b.P.ink, b.P.ac, b.P.deep, b.P.tint], fonts: D.f }, parts: b.parts.map((p) => ({ ...p, why: (all.find((x) => x.id === p.id) || {}).why ? because(all.find((x) => x.id === p.id).why, s.town) : undefined })), extras: ex, blanks, title: s.name, names: s.names, assumed: s.assumed, ask: s.ask } };
   },
-  change(s, text, o = {}) { const pack = packNow(s.pack); if (!pack) return null; return edit(s, text, kit(s, pack, shown(s, pack), o.picking)); },
+  /** a question about the page itself ("is this good for google", "what should i charge for it") */
+  asked(s, text) { const pack = packNow(s.pack); if (!pack) return false; const K = kit(s, pack, shown(s, pack)); K.sec = (x) => secOf(x, K); K.label = (id) => label(id, K); const p = spoken(text, s, K); return !!p && !p.soft; },
+  change(s, text, o = {}) { const pack = packNow(s.pack); if (!pack) return null; const P = String(text).split(SPLIT).filter(Boolean); if (P.length < 2 || P.length > 6 || text.length > 500) return one(s, text, pack, o); const W = edit(s, text, kit(s, pack, shown(s, pack), o.picking)); if (W && !/I did not get/.test(W.said || '')) return W;
+    let t = s, sec = '', n = 0; const said = [], miss = []; for (const x of P) { const r = one(t, x, pack, {}); if (r && r.s && !r.same) { t = r.s; sec = sec || r.sec; said.push(r.said); n++; } else if (r && (r.say || r.said)) said.push(r.say || r.said); else miss.push(x); } if (!n) return W || one(s, text, pack, o); if (miss.length) said.push(`I did not get "${miss[0]}".`); return { s: t, said: said.join(' '), sec }; },
   looks(s) { return looksFor(s).map((id) => { const x = JSON.parse(JSON.stringify(s)); x.look = id; if (id !== dressOf(s).id) { delete x.paint; x.tone = 0; } return { spec: x, name: DRESS[id].say }; }); },
   /** one more thing he did not think of, with the reason */
   more(s) {
