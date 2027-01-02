@@ -88,6 +88,19 @@ $g.Dispose()
 $m.Save($d.file,[System.Drawing.Imaging.ImageFormat]::Jpeg)
 $m.Dispose()
 Out-J @{ok=$true}`,
+  about: HEAD + `$q=[string][char]34
+$s=[string][char]39
+$W=@(([string]$d.q) -split '[^\\p{L}\\p{N}]+'|Where-Object{$_.Length -gt 1}|Select-Object -First 6)
+$L=New-Object Collections.ArrayList
+if($W.Count){try{
+$w=(@($W|ForEach-Object{$q+$_+$q}) -join ' AND ')
+$h=([Environment]::GetFolderPath('UserProfile')).Replace($s,$s+$s)
+$c=New-Object -ComObject ADODB.Connection
+$c.Open('Provider=Search.CollatorDSO;Extended Properties='+$q+'Application=Windows'+$q+';')
+$r=$c.Execute('SELECT TOP 80 System.ItemPathDisplay FROM SystemIndex WHERE SCOPE='+$s+'file:'+$h+$s+' AND CONTAINS(*,'+$s+$w+$s+')')
+while(-not $r.EOF){[void]$L.Add([string]$r.Fields.Item(0).Value);$r.MoveNext()}
+$c.Close()}catch{}}
+Out-J @($L)`,
   find: HEAD + `$h=[Environment]::GetFolderPath('UserProfile')
 $R=@('Desktop','Downloads','Documents','Pictures','Videos','Music','OneDrive')|ForEach-Object{Join-Path $h $_}|Where-Object{Test-Path -LiteralPath $_}
 $w=[Diagnostics.Stopwatch]::StartNew()
@@ -140,6 +153,7 @@ export function createWin(R, desktop, home) {
     },
     library: async () => ({ found: 0 }),
     shot: (file) => run('shot', { file }),
+    about: async (q) => { const L = await run('about', { q }, { wait: 30000 }); return (Array.isArray(L) ? L : [L]).filter((x) => typeof x === 'string'); },
     find: async (q) => { const L = await run('find', { q }, { wait: 30000 }); return (Array.isArray(L) ? L : [L]).filter((x) => typeof x === 'string'); },
     async note(t) { const f = home + sep + 'Documents' + sep + 'JARVIS notes.txt', stamp = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }); await desktop.fs.mkdir(home + sep + 'Documents', { recursive: true }).catch(() => {}); await desktop.fs.appendFile(f, `${stamp}\r\n${t.replace(/\n/g, '\r\n')}\r\n\r\n`, 'utf8'); return 'Documents, JARVIS notes'; },
     remind: null, event: null,                                                      // no door without an account: jobs.js keeps reminders itself and opens a calendar file

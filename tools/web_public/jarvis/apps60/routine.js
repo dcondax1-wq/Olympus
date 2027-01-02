@@ -48,6 +48,11 @@ const READY = {
 const LOOSE = new Set(['work', 'focus', 'study', 'gym', 'party', 'relax', 'chill', 'movies', 'my morning', 'lock in', 'get to work', 'start my day', 'work day', 'deep work']);
 const GO = '(?:(?:start|run|do|begin|activate|enable|launch|open|set up|put on|turn on|switch on|go into|go to|switch to|enter|get into|engage|trigger|hit|kick off|time for|it\'?s(?: time for)?|it is(?: time for)?|i(?:\'?m| am) (?:in|going into)|put me in(?:to)?|set me up for|get me ready for|get ready for|give me|let\'?s (?:do|start|go))\\s+)';
 const VERBS = '(?:open|launch|start|play|pause|put|set|turn|volume|mute|close|quit|hide|minimi[sz]e|show|pull up|bring up|go to|load|search|dim|lock|fire up)';
+const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, five: 5, ten: 10, fifteen: 15, twenty: 20, 'twenty five': 25, thirty: 30, forty: 40, 'forty five': 45, fifty: 50, sixty: 60, ninety: 90 }, SPAN = `((?:\\d{1,3}|half an|${Object.keys(NUM).sort((a, b) => b.length - a.length).join('|')}))[ -]?(minute|min|hour|hr)s?`;
+/** "25 minute" -> minutes, or 0 */
+const mins = (n, u) => { const v = /^half/.test(n) ? 0.5 : /^\d/.test(n) ? +n : NUM[n.replace('-', ' ')] || 0, k = Math.round(/^h/.test(u) ? v * 60 : v); return k >= 1 && k <= 480 ? k : 0; };
+/** a job of his ("the website job"): what belongs to it he says once */
+const JOB = /\b(?:job|project|client|work|shoot|gig|class|course|show|podcast|stream|video)$/i;
 const NAME = "[a-z0-9][a-z0-9 '&+-]{1,38}?", NO = /\b(?:tasks?|to-?dos?|lists?|reminders?|events?|habits?|goals?|trades?|trading|positions?|orders?|bots?|pass(?:word|code)|money|accounts?|e-?mails?|messages?)\b/i;
 /** only these may stand in a routine: things that open, sound, arrange or count down. Nothing that keeps, changes, sends or deletes something of his */
 const MAY = /^(?:open|launch|start|pull up|bring up|fire up|go to|load|play|put on|pause|stop the music|resume|next song|volume|turn (?:it|the (?:volume|sound|music)) (?:up|down)|louder|quieter|mute|unmute|close|quit|hide|minimi[sz]e|show (?:the |my )?desktop|put .{2,60} (?:on the )?(?:left|right|side by side|full ?screen)|set (?:a |me a |the )?timer|(?:\d+|an?|half an) .{0,20}timer|search|dim|lights?|turn (?:on|off) (?:the )?(?:lights?|do not disturb|dark mode)|do not disturb|dark mode|light mode|set (?:the )?volume|switch to|take me to)\b/i;
@@ -61,6 +66,8 @@ export function createRoutines(o = {}) {
   const key = (s) => low(s).replace(/^(?:my|the|our|a|an)\s+/, '').replace(/\s+routine$/, (m, i, all) => (/^(?:morning)$/.test(all.slice(0, i)) ? m : '')).trim();
   /** his word -> the name it is kept under, or '' */
   function known(said, own) { const k = key(said), mine = load(); for (const x of [k, k + ' mode', k.replace(/ (?:mode|time|night)$/, '')]) if (x && mine[x] && (x !== k.replace(/ (?:mode|time|night)$/, '') || x === k)) return x; for (const [n, r] of Object.entries(READY)) if (n === k || r.also.includes(k)) return n; return own && k.length < 40 ? k : ''; }
+  /** the same job under a shorter or longer name: "website", "website job" */
+  function job(said) { const k = key(said), b = k.replace(/ (?:job|project|client|work)$/, ''), mine = load(); return [k, b, b + ' job', b + ' project', b + ' client', b + ' work'].find((x) => mine[x]) || ''; }
   const steps = (n) => (load()[n] || READY[n] || { steps: [] }).steps.slice();
   const tell = (L) => L.map((s) => s.replace(/^open /i, '').replace(/^set a timer for /i, 'timer ')).join(', ');
 
@@ -69,18 +76,36 @@ export function createRoutines(o = {}) {
     if (/^(?:what|which|show(?: me)?|list)(?: are)? (?:all )?(?:of )?(?:my |the |your )?(?:routines|modes)(?: do i have| do you (?:have|know)| are there| can i (?:say|use|run))?$/.test(s) || /^my routines$/.test(s)) return { do: 'list' };
     // teaching: "my work mode is open Slack, Notes and play lofi", "when I say movie night, open Netflix and turn it up", "make a routine called deep work: ..."
     if ((m = new RegExp(`^(?:when(?:ever)? i say|if i say|every time i say) (${NAME})[, ]+(?:then |please |you |just )*(${VERBS}\\b.+)$`, 'i').exec(t)) || (m = new RegExp(`^(?:make|create|add|build|save|set up|new)(?: me)?(?: an?| the| my)?(?: new)? (?:routine|mode|setup) (?:called |named |for )?["“']?(${NAME})["”']?(?: that| which| to|:|,| -)+ *(${VERBS}\\b.+)$`, 'i').exec(t)) || (m = new RegExp(`^(?:for |my |the )?(${NAME}) (?:is|means|should be|should|will|does|=|:)\\s*:? ?(${VERBS}\\b.+)$`, 'i').exec(t)) && (/\b(?:mode|night|time|routine|setup)$/i.test(m[1]) || load()[key(m[1])]) || (m = new RegExp(`^(?:change|set|make) (?:my |the )?(${NAME}) to:? (${VERBS}\\b.+)$`, 'i').exec(t)) && known(m[1])) return { do: 'make', name: known(m[1], true), words: m[2] };
+    // "for the website job open Gmail and Notes", "the website job is open ...", "I need Figma and Notes for the website job"; after his "open everything I need for ..." also just "open Gmail and Notes"
+    if (!NO.test((/\bfor (?:the |my )?([a-z0-9 '&+-]+)$/i.exec(t) || [])[1] || '')) {
+      if (((m = new RegExp(`^for (?:the |my )?(${NAME}),? (?:please |you |always |i (?:need|want|use) (?:you to )?)*(${VERBS}\\b.+)$`, 'i').exec(t)) || (m = new RegExp(`^(?:the |my )?(${NAME}) (?:is|means|needs|=|:)\\s*:? ?(${VERBS}\\b.+)$`, 'i').exec(t))) && (JOB.test(m[1]) || job(m[1])) && !NO.test(m[1])) return { do: 'make', name: job(m[1]) || key(m[1]), words: m[2] };
+      const I = new RegExp(`^i (?:need|use|want) (.{2,160}) for (?:the |my )?(${NAME})$`, 'i').exec(t), F = !I && new RegExp(`^for (?:the |my )?(${NAME}),? i (?:need|use|want) (.{2,160})$`, 'i').exec(t), n = I ? I[2] : F ? F[1] : '', list = I ? I[1] : F ? F[2] : '';
+      if (n && (JOB.test(n) || job(n)) && !NO.test(n) && !NO.test(list) && !/^to\b|(?:^|,|\band) *(?:an?|some|more|new|better|help|time|people|\d+|one|two|three|four|five|six|ten)\b/i.test(list)) return { do: 'make', name: job(n) || key(n), words: 'open ' + list };
+    }
+    if (wait && now() - wait.at < 180000 && (m = /^(?:(?:it(?:'s| is)|i need|just|that(?:'s| is)|you) )?(?:open |launch )(.{2,200})$/i.exec(t)) && /,| and /.test(t)) return { do: 'make', name: wait.name, words: 'open ' + m[1] };
     if ((m = new RegExp(`^(?:add|put|include) (.{2,60}?) (?:to|in|into) (?:my |the )?(${NAME})$`, 'i').exec(t)) && known(m[2]) && /\b(?:mode|night|time|routine|setup)$/i.test(m[2])) return { do: 'add', name: known(m[2]), step: m[1] };
     if ((m = new RegExp(`^(?:take|remove|drop|leave|cut|delete) (.{2,60}?) (?:out of|from|off|out from) (?:my |the )?(${NAME})$`, 'i').exec(t)) && known(m[2]) && /\b(?:mode|night|time|routine|setup)$/i.test(m[2])) return { do: 'drop', name: known(m[2]), step: m[1] };
     if ((m = new RegExp(`^(?:what(?:'?s| is) in|what does|what do(?:es)? you do (?:in|for|on)|what happens (?:in|on|at|when i say)|show me) (?:my |the )?(${NAME})(?: do| mean| open| have)?$`, 'i').exec(s)) && known(m[1]) && !LOOSE.has(key(m[1]))) return { do: 'show', name: known(m[1]) };
     if ((m = new RegExp(`^(forget|delete|remove|reset|get rid of) (?:my |the )?(${NAME})$`, 'i').exec(s)) && known(m[2]) && /\b(?:mode|night|time|routine|setup)$/i.test(m[2])) return { do: 'forget', name: known(m[2]) };
+    /* "start a 25 minute focus block", "pomodoro", "gym time for 45 minutes": the same routine with his own length */
+    const B = `(?:focus|deep ?work|deep focus|concentration|pomodoro)(?: (?:block|session|sprint|time|timer|round|mode))?`; let f = null, n0 = '';
+    if ((m = new RegExp(`^(?:${GO}|(?:block|set|i need|i want) )?(?:a |an |my |one )?(?:new )?(?:${SPAN} (?:of )?)?${B}$`).exec(s)) && (m[1] || /\b(?:block|session|sprint|round|pomodoro)\b/.test(s)) || (m = new RegExp(`^(?:${GO}|(?:set|i need|i want) )?(?:a |an |my )?${B} (?:for|of) ${SPAN}$`).exec(s))) { n0 = 'focus mode'; f = m[1] ? mins(m[1], m[2]) : 25; }
+    else if ((m = new RegExp(`^(${GO})?(?:my |the )?(${NAME}) for ${SPAN}$`).exec(s)) && (n0 = known(m[2])) && (m[1] || !LOOSE.has(key(m[2])))) f = mins(m[3], m[4]);
+    if (n0 && f) { const L = steps(n0).filter((x) => !/\btimer\b/i.test(x)); return { do: 'run', name: n0, steps: [...L.slice(0, MAX - 1), `set a timer for ${f} minute${f === 1 ? '' : 's'}`], own: !!load()[n0], ...W }; }
+    /* "open everything I need for the website job": his own set of pages for a job. Unknown: he is asked once */
+    if ((m = new RegExp(`^(?:open|get|pull up|bring up|launch|load|set up)(?: me)?(?: up)? (?:everything|all|whatever|all the (?:things|stuff|pages|apps)|the (?:things|stuff|pages|apps)|my (?:things|stuff|pages|apps))(?: that)?(?: i(?:'ll| will)? (?:need|use))? for (?:the |my |this )?(${NAME})$`).exec(s)) || (m = new RegExp(`^(?:set (?:me|everything|things) up|get (?:me |everything )?ready) (?:for|to work on) (?:the |my )?(${NAME})$`).exec(s)) && (JOB.test(m[1]) || job(m[1]))) {
+      if (NO.test(m[1]) || SHUT.test(m[1])) return null; const k = job(m[1]) || known(m[1]); return k ? { do: 'run', name: k, steps: steps(k), own: !!load()[k], ...W } : { do: 'ask', name: key(m[1]) };
+    }
     const g = new RegExp(`^${GO}(?:my |the |some )?(${NAME})(?: now| again| time)?$`, 'i').exec(s), n = known(g ? g[1] : s) || (g && known(g[1] + ' time')) || known(s); if (!n || s.split(' ').length > 9) return null;
     if (!g && LOOSE.has(key(s)) && !load()[key(s)]) return null; if (g && /^(?:open|give me|do|put on|go to|hit|i'?m in|it'?s)\b/.test(s) && LOOSE.has(key(g[1]))) return null; return { do: 'run', name: n, steps: steps(n), own: !!load()[n], ...W };
   }
 
-  const A = (text, x) => ({ ok: true, text, say: text, links: [], private: true, intent: 'routine', ...x }), refuse = (w, x) => (x && x.refuse && x.refuse(w)) || '';
+  let wait = null; const A = (text, x) => ({ ok: true, text, say: text, links: [], private: true, intent: 'routine', ...x }), refuse = (w, x) => (x && x.refuse && x.refuse(w)) || '';
   /** make, add, drop, forget, show, list. x.job(s) = can this device do that piece? x.refuse(s) = the sentence that refuses, or '' */
   function act(w, x = {}) {
     const N = cap(w.name || ''), ok = (s) => may(s) && (!x.job || x.job(s)), no = (w.words && refuse(w.words, x)) || (w.step && refuse(w.step, x)); if (no) return A(no, { ok: false });
+    wait = w.do === 'ask' ? { name: w.name, at: now() } : w.do === 'make' ? null : wait;
+    if (w.do === 'ask') return A(`I do not know yet what belongs to the ${w.name}. Tell me once: "for the ${w.name} open Gmail, Notes and Google Drive". From then on your sentence opens it all.`, { ok: false, say: `What belongs to the ${w.name}? Say: open this, this and this. I keep it.` });
     if (w.do === 'list') { const L = [...new Set([...Object.keys(load()), ...Object.keys(READY)])]; return A(`${L.length} routines. Say the name and it happens:\n${L.slice(0, 14).map((n) => `- ${cap(n)}: ${tell(steps(n))}`).join('\n')}\nYours: "my work mode is open Notes, play jazz and set a timer for 40 minutes".`, { say: `${L.length} of them. They are on the screen.`, follow: L.slice(0, 3).map(cap) }); }
     if (w.do === 'show') return A(`${N}: ${tell(steps(w.name))}. Change it with "add Discord to ${w.name}" or "take ${tell(steps(w.name).slice(0, 1))} out of ${w.name}".`, { follow: [N] });
     if (w.do === 'forget') { const had = !!load()[w.name]; save((k) => { delete k[w.name]; }); return A(had ? (READY[w.name] ? `${N} is back to how I made it: ${tell(READY[w.name].steps)}.` : `Forgotten: ${w.name}.`) : `${N} is mine, not yours. Say "my ${w.name} is ..." and I use your version.`); }

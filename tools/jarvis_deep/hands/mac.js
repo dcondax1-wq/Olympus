@@ -89,6 +89,8 @@ export function createMac(R, desktop, home) {
     /** his own library first; Spotify has no door for a search, so its own search box is used (jobs.js) */
     library: (q) => R.jxa(JS.library, [q], { app: 'Music', wait: 20000 }),
     async shot(file) { const t = await R.jxa(JS.trusted, []).catch(() => ({ screen: null })); await R.program('screencapture', ['-x', '-m', '-t', 'jpg', file]); if (t.screen === false) throw new Say('Your Mac only shows me the wallpaper: System Settings, Privacy & Security, Screen & System Audio Recording, turn on JARVIS (or Claude).', { need: 'screen' }); },
+    /* inside the files too: Spotlight's own index, his words as one plain argument (guard.js query: letters, numbers, space, dot, line) */
+    async about(q) { return (await R.program('mdfind', ['-onlyin', home, q], { wait: 15000 })).split('\n').filter(Boolean).slice(0, 400); },
     async find(q) { return (await R.program('mdfind', ['-onlyin', home, '-name', q], { wait: 12000 })).split('\n').filter(Boolean).slice(0, 400); },
     note: (t) => R.osa(AS.note, [html(t)], { app: 'Notes' }).then(() => 'Notes'),
     remind: (t, ms) => R.jxa(JS.reminder, [t, ms || 0], { app: 'Reminders' }).then((r) => `Reminders${r.list ? ', ' + one(r.list, 40) : ''}`),
