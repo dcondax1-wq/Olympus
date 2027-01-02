@@ -14,7 +14,7 @@ export function model(a) {
   return { times, fixed, start, left, sales, goods, card, profit, even, months, low, lowAt, back, year: months.reduce((x, m) => x + m.p, 0), need: Math.max(start, -low) };
 }
 const RAMP = [0.4, 0.55, 0.7, 0.8, 0.9, 1];
-const input = (s) => ({ cust: s.cust, per: s.per, spend: s.spend, days: s.days, cogs: s.cogs, fixed: s.fixed.map((x) => x[1]), start: s.start.map((x) => x[1]), season: byId(s.trade).season, m0: s.m0, ramp: RAMP });
+export const input = (s) => ({ cust: s.cust, per: s.per, spend: s.spend, days: s.days, cogs: s.cogs, fixed: s.fixed.map((x) => x[1]), start: s.start.map((x) => x[1]), season: byId(s.trade).season, m0: s.m0, ramp: RAMP });
 
 export const PARTS = [
   { id: 'cover', label: 'Front page', stay: true }, { id: 'idea', label: 'The idea' }, { id: 'sell', label: 'What you sell', words: /price|menu|offer|product/i }, { id: 'day', label: 'The numbers, live', stay: true, words: /number|table|calculator/i }, { id: 'start', label: 'What it costs to open', words: /start|opening cost/i }, { id: 'year', label: 'The first year', words: /year|chart|month/i }, { id: 'cases', label: 'Slow, planned, good', words: /case|scenario/i },

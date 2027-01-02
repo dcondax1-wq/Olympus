@@ -1,6 +1,7 @@
 // SMALL DRAWN SIGNS (PAPERS, 2027-01-02): one weight, 100 x 100, drawn here. Lines only, so the weight can follow the letters next to it. ic('coffee', { w: 7 }) -> svg inside in currentColor
 const c = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 export const ICONS = {
+  flag: ['M22 90V12', 'M22 16q16-10 30 0t30 0v36q-16 10-30 0t-30 0'],
   coffee: ['M20 40h50v20a20 20 0 0 1-20 20H40a20 20 0 0 1-20-20z', 'M70 46h5a9 9 0 0 1 0 18h-7', 'M37 14q-7 7 0 14', 'M54 14q-7 7 0 14'], cup: ['M26 30h48l-6 54H32z', 'M22 30h56', 'M34 16h32l4 14H30z', 'M29 50h42'],
   roof: ['M10 56L50 20l40 36', 'M24 66l26-23 26 23', 'M40 80h20'], house: ['M14 50L50 18l36 32', 'M24 44v38h52V44', 'M42 82V60h16v22'], dog: ['M30 28L14 52l14 6v14a14 14 0 0 0 14 14h16a14 14 0 0 0 14-14V58l14-6-16-24-16 7H46z', 'M41 54v1', 'M59 54v1', 'M46 70q4 4 8 0'],
   cat: ['M20 18v40a30 28 0 0 0 60 0V18L62 32H38z', 'M39 52v2', 'M61 52v2', 'M46 66l4 4 4-4'], leaf: ['M24 76C16 38 40 16 84 16c2 44-22 68-60 60z', 'M14 86L58 42'], tree: ['M50 88V46', 'M50 12a26 26 0 0 1 14 48H36a26 26 0 0 1 14-48z', 'M50 62l12-12'],
