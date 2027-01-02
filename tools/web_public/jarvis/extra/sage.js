@@ -46,7 +46,7 @@ export function createSage(o = {}) {
     const a = /^(?:but|and|what about|so)\b/.test(t) && ARGUE.hears(r, text); return a ? give(a, 'argue_back') : null;
   }
   function followAdvice(t, raw) {
-    if (L.row.id === 'job_hate' && /\b(?:quit|leave|resign)\b/.test(t) && t.split(' ').length < 9) { const w = G.hear('should i quit my job'); if (w) { set('weigh', { topic: w.intent, q: raw }); return give(w.text, w.intent, w); } }
+    if (L.row.id === 'job_hate' && /\b(?:quit|leave|resign)\b/.test(t) && t.split(' ').length < 9) { const w = G.hear('should i quit my job or stay'); if (w) { set('weigh', { topic: w.intent, q: raw }); return give(w.text, w.intent, w); } }
     if (L.told) { const r = L.row; if (FIRST.test(t) || MORE.test(t) || /^(?:yes|yeah|yep|sure|please|ok|help)(?: please| me)?$/.test(t) || ADVICE.trouble(raw, [raw, r.id]) || ADVICE.trouble(raw, said.map((x) => x.q)) === r) { set('advice', { row: r, topic: r.id }); return give(r.text, 'advice', { private: true, follow: ['What is the first step', 'Something else'] }); } return null; }
     const a = L.row, m = STEP.exec(t), p = { private: PRIV.test(a.id) };
     if (m && t.split(' ').length < 12) { const n = ORD[m[1] || m[2]] || +m[1]; if (!n) return null; if (n !== 99 && n > a.steps.length) return give(`There are ${a.steps.length} steps. The last one: ${a.steps[a.steps.length - 1]}`, 'advice_step', p); const s = a.steps[Math.min(n, a.steps.length) - 1]; if (/\b(?:simpler|easier|explain|how|what|mean|smaller)\b/.test(t)) { set('advice', { ...L, step: n - 1 }); return give(small(s), 'advice_small', p); } return steps(a, n); }
@@ -77,7 +77,7 @@ export function createSage(o = {}) {
     try { const J = W && W.JARVIS_SMART; if (J && J.refuses && J.refuses(raw)) return null; } catch (_) { return null; }
     const t = bare(raw); if (!t) return null;
     const s = S.hear(raw); if (s) { S.note(raw, s); set('sum', { topic: 'sum', value: s.value }); return give(s.text, s.intent, { ...s, src: 'rules', from: 'Worked out here', links: [] }); }
-    if (op.smart || ORDER.test(t) || JOB2.test(t) || DESK.test(t)) return null; try { if (W && W.JMAKE && W.JMAKE.sure && W.JMAKE.sure(raw)) return null; } catch (_) { /* no workshop on this page */ }
+    if (op.smart || /^between us\b/.test(t) || ORDER.test(t) || JOB2.test(t) || DESK.test(t)) return null; try { if (W && W.JMAKE && W.JMAKE.sure && W.JMAKE.sure(raw)) return null; } catch (_) { /* no workshop on this page */ }
     const k = on() && L.kind;
     if (k === 'weigh') { if (other(t) && !/^(?:(?:so|ok|and|no) )*(?:what else|anything else)$/.test(t)) { const r = G.follow('what about the other side'); if (r) return give(`Fine, then the other road. ${r.text}`, r.intent, { private: r.private }); const n = G.follow('what now'); return give(`Then do not force it. ${n ? `Try it at a size that costs nothing: ${n.text[0].toLowerCase() + n.text.slice(1)}` : 'Pick the smaller version of it, one you can undo by Sunday.'} If that bores you too, you have your answer.`, 'weigh_else', { private: !!(n && n.private) }); } const r = G.follow(raw); if (r) { L.at = now(); return give(r.text, r.intent, r); }
       if (L.q && !/\?/.test(raw) && Object.keys(facts(raw)).length) { G.tell(raw); const q = L.q, w = G.hear(q); if (w) { set('weigh', { topic: w.intent, q }); return give(w.text, w.intent, w); } } }          // the figures he gives afterwards: the same question again, with them
@@ -87,12 +87,13 @@ export function createSage(o = {}) {
       const r = EASY.topic(heard.q, true); if (r) return topic(r, SIMPLER.test(t) ? 'easy' : EXAMPLE.test(t) ? 'example' : 'care'); const p = SIMPLER.test(t) && EASY.plainer(heard.text); if (p) { heard = { ...heard, text: p }; return give(p, 'plainer', { private: heard.private }); }
     }
     const z = SIZE.sizes(raw, k === 'size' ? L.z : null) || (k === 'size' ? SIZE.about(raw, L.z) : null); if (z) { set('size', { topic: z.a.name, z }); return give(z.text, 'size', z.visual ? { visual: z.visual } : {}); }
+    const names = /(?:\s)(?!I\b|I'|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b|(?:Discord|Google|Facebook|Instagram|YouTube|Spanish|English|French)\b)[A-Z][a-z]{2,}/.test(raw) && !/\?|\b(?:what|how|should|help|which)\b/i.test(raw);          // something he tells about a person or a place by name: his memory keeps that (./memory.js)
     const a = ARGUE.argue(raw); if (a) { set('argue', { row: a, topic: a[0], n: 0, who: who(raw) }); return ARGUE.friend(raw) ? give(named(`${a[2]} ${a[3][0]}`, L.who), 'argue', { follow: ['Another argument'] }) : give(`${ARGUE.verdict(a)} ${a[3][0]}`, 'argue', { follow: ['Another argument'] }); }
     const tr = ADVICE.trouble(raw, said.filter((x) => now() - x.at < LIVES).map((x) => x.q)); if (tr) { set('advice', { row: tr, topic: tr.id }); return give(tr.text, 'advice', { private: true, follow: ['What is the first step', 'Something else'] }); }
-    const tl = ADVICE.tells(raw); if (tl) { set('advice', { row: tl, topic: tl.id, told: true }); return give(tl.told, 'told', { private: true, follow: ['What do I do'] }); }
+    const tl = !names && ADVICE.tells(raw); if (tl) { set('advice', { row: tl, topic: tl.id, told: true }); return give(tl.told, 'told', { private: true, follow: ['What do I do'] }); }
     const w = G.hear(raw); if (w) { set('weigh', { topic: w.intent, q: raw }); return give(w.text, w.intent, w); }
-    const d = ADVICE.advise(raw); if (d) { set('advice', { row: d, topic: d.id }); return give(d.text, 'advice', { private: PRIV.test(d.id), follow: ['What is the first step', 'Something else'] }); }
-    if (EASY.plainly(raw)) { const e = EASY.topic(raw); if (e) { L = null; return topic(e, /\b(?:like im|like i am|simple|simply|kid|dumm)/.test(t) ? 'easy' : /\b(?:3|three|some) things\b/.test(t) ? 'more' : /\bexample\b/.test(t) ? 'example' : 'short'); } }
+    const d = !names && ADVICE.advise(raw); if (d) { set('advice', { row: d, topic: d.id }); return give(ADVICE.say(d, raw), 'advice', { private: PRIV.test(d.id), follow: ['What is the first step', 'Something else'] }); }
+    if (EASY.plainly(raw)) { const e = EASY.topic(raw), nx = e && !EASY.whole(raw, e) ? EASY.next(e, raw) : ''; if (nx) { set('topic', { row: e, topic: e[0], said: ['short'] }); return give(nx, 'topic_next', { follow: ['Simpler', 'Give me an example'] }); } if (e && EASY.whole(raw, e)) { L = null; return topic(e, /\b(?:like im|like i am|simple|simply|kid|dumm)/.test(t) ? 'easy' : /\b(?:3|three|some) things\b/.test(t) ? 'more' : /\bexample\b/.test(t) ? 'example' : 'short'); } }
     if (ARGUE.claims(raw)) return give('I hold no proof on that one, so I will not make one up. Ask two questions instead: "How do you know?" and "What would you have to see to change your mind?" The first shows whether there is anything behind it, the second whether it is worth your evening.', 'argue_open');
     return null;
   }
@@ -102,7 +103,9 @@ export function createSage(o = {}) {
     const t = bare(text); if (L && t.split(' ').length > 2) { L = null; G.drop && G.drop(); } heard = { q: String(text || ''), text: String(reply.text).slice(0, 1500), private: !!reply.private, at: now() };
   }
   const last = () => { const x = on(); if (!x) return null; if (x.kind === 'weigh') { const w = G.last(); return { kind: 'weigh', topic: (w && w.id) || x.topic, options: (w && w.options) || [], pick: (w && w.pick) || '', at: x.at }; } return { kind: x.kind, topic: x.topic || '', options: x.z && x.z.b ? [x.z.a.name, x.z.b.name] : [], value: x.value, at: x.at }; };
-  return { hear, note, last, fresh() { L = null; heard = null; said = []; S.fresh(); G.fresh(); } };
+  /** nobody knew it: the page of mine that comes closest, said as that. null when nothing is near */
+  function near(text) { const t = bare(text); if (!t || t.split(' ').length > 24 || ORDER.test(t) || DESK.test(t) || /\b(?:what is|whats) (?:my|our)\b/.test(t)) return null; const la = ADVICE.late(text); if (la) { set('advice', { row: la, topic: la.id }); return give(la.text, 'advice', { follow: ['What is the first step', 'Something else'] }); } if (/\b(?:my|mine|i|im|me|we|our)\b/.test(t)) return null; const r = EASY.topic(text, true); if (!r) return null; const x = topic(r, 'short'); return { ...give(`I have nothing on exactly that. The closest I know is ${r[0]}. ${x.text}`, 'nearest', { follow: [`How does ${r[0].replace(/^(?:how|why) /, '')} work`, 'Give me an example', 'Tell me more'].slice(/^(?:how|why) /.test(r[0]) ? 1 : 0) }) }; }
+  return { hear, near, note, last, fresh() { L = null; heard = null; said = []; S.fresh(); G.fresh(); } };
 }
 const told = () => { try { const M = W && W.JKNOWS, a = M && M.about && M.about(); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
 export const sage = createSage({ about: told });

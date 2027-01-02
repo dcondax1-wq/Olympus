@@ -6,7 +6,7 @@ const smart = () => { try { return !!((window.JARVIS_SMART.status() || {}).smart
 export function create() {
   const look = (q) => (shared.world ? shared.world.look(q) : Promise.resolve({ text: 'I cannot look that up yet.', say: 'I cannot look that up yet.', links: [], found: false }));
   if (typeof window !== 'undefined') {
-    window.JWEB = { ask: look };
+    window.JWEB = { ask: async (q) => { const r = await look(q); if (r && r.found !== false) return r; let n = null; try { n = sage.near(q); } catch (e) { n = null; } return n || r; } };          // the last one asked: nothing certain out there, then what comes closest, said as that
     try { if (window.JHANDS) window.JHANDS.add({ name: 'look_up', does: 'Looks up a question about the world in open sources: people, places, science, history, health facts, films, books, music, sports results, news of the day, code help, economies, rockets, earthquakes. Gives the answer with its source and date. Nothing about the owner himself.', args: { query: 'the question about the world in plain words, nothing private in it' }, ask: 'never', reads: true, private: false, team: 'web', step: 'Looking it up', ms: 20000, run: async (a) => { const r = await look(String((a && a.query) || '')); return r.found === false ? { ok: false, ...r } : r; } }); } catch (e) { /* no list of hands on this page */ }
   }
   return { hear: async () => null, first: (t, op) => sage.hear(t, { ...(op || {}), smart: smart() }), note: (t, r) => sage.note(t, r) };          // ./sage.js: sums in words, A or B, advice, explained simpler, with no key and no network
