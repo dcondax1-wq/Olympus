@@ -367,12 +367,12 @@ export function createVisuals(sources) {
   /* ---------------------------------------------------------------- maths: his own numbers */
   G.maths = async (T) => {
     const m = T.m, u = m.money ? '$' : '', src = 'Your numbers · now', f = (x) => fmt(x, u); let v;
-    if (m.type === 'share') return V('split', `${f(m.of)} split ${m.n} ways: ${f(r2(m.of / m.n))} each`, u, { parts: Array.from({ length: m.n }, (_, i) => [`Part ${i + 1}`, m.of / m.n]) }, src);
-    if (m.type === 'part') return V('split', `${f(m.a)} is ${fmt(r2(m.a / m.of * 100))}% of ${f(m.of)}`, u, { parts: [[`${fmt(r2(m.a / m.of * 100))}%`, m.a], ['The rest', r2(m.of - m.a)]] }, src);
+    if (m.type === 'share') return V('split', `${f(m.of)} split ${m.n} ways: ${f(r2(m.of / m.n))} each`, u, { parts: Array.from({ length: m.n }, (_, i) => [`Part ${i + 1}`, m.of / m.n]), lead: 0, sub: 'each' }, src);
+    if (m.type === 'part') return V('split', `${f(m.a)} is ${fmt(r2(m.a / m.of * 100))}% of ${f(m.of)}`, u, { parts: [[`${fmt(r2(m.a / m.of * 100))}%`, m.a], ['The rest', r2(m.of - m.a)]], value: `${fmt(r2(m.a / m.of * 100))}%`, sub: `of ${f(m.of)}` }, src);
     v = r2(m.of * m.p / 100);
-    if (m.type === 'tip') return V('split', `${m.p}% tip on ${f(m.of)}: ${f(v)}, ${f(r2(m.of + v))} in all`, u, { parts: [['The bill', m.of], ['The tip', v]] }, src);
-    if (m.type === 'off') return V('split', `${m.p}% off ${f(m.of)}: you pay ${f(r2(m.of - v))}`, u, { parts: [['You pay', r2(m.of - v)], ['Off', v]] }, src);
-    return V('split', `${m.p}% of ${f(m.of)} is ${f(v)}`, u, { parts: [[`${m.p}%`, v], ['The rest', r2(m.of - v)]] }, src);
+    if (m.type === 'tip') return V('split', `${m.p}% tip on ${f(m.of)}: ${f(v)}, ${f(r2(m.of + v))} in all`, u, { parts: [['The bill', m.of], ['The tip', v]], lead: 1, sub: 'the tip' }, src);
+    if (m.type === 'off') return V('split', `${m.p}% off ${f(m.of)}: you pay ${f(r2(m.of - v))}`, u, { parts: [['You pay', r2(m.of - v)], ['Off', v]], lead: 0, sub: 'you pay' }, src);
+    return V('split', `${m.p}% of ${f(m.of)} is ${f(v)}`, u, { parts: [[`${m.p}%`, v], ['The rest', r2(m.of - v)]], lead: 0, sub: `${m.p}% of ${f(m.of)}` }, src);
   };
 
   async function build(q, reply, want) {
