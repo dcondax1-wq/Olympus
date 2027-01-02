@@ -147,6 +147,10 @@
   try { var st = D.createElement('style'); st.id = 'oly-travel'; st.textContent = css; (D.head || H).appendChild(st); } catch (e) { /* */ }
 
   var live = null, shown = false;
+  /* A page not on the screen 4 s after its start (slow phone, slow line) is shown without the slide: the browser drops it, and its promise fails BEFORE pagereveal, which then comes without one. So it is
+     taken here, as soon as this file runs. Exactly this one message is expected; any other failure still shows (tests/test_late_slide.cjs) */
+  var slide = D.activeViewTransition;
+  if (slide && slide.ready) slide.ready.catch(function (e) { if (!shown && !/Page already revealed/.test(e && e.message)) throw e; });
   W.addEventListener('pagereveal', function (e) {
     if (shown) api.kind = reached(true);   // the same page again: back from the back/forward cache
     shown = true;
