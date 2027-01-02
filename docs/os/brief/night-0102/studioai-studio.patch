@@ -1,5 +1,5 @@
 diff --git a/tools/web_public/jarvis/studio/index.js b/tools/web_public/jarvis/studio/index.js
-index 1f8c3bf..ca54daa 100644
+index 1f8c3bf..91f7b2d 100644
 --- a/tools/web_public/jarvis/studio/index.js
 +++ b/tools/web_public/jarvis/studio/index.js
 @@ -26,7 +26,7 @@ export function createStudio(o = {}) {
@@ -11,7 +11,7 @@ index 1f8c3bf..ca54daa 100644
      let t; if (K === SITE) { await SITE.ready(h.spec); t = SITE.thing(h.spec); } else { const b = await K.build(h.spec); t = { ...b, plan: (K.plan && (await K.plan(h.spec))) || {} }; t.plan = { parts: (b.sections || []).map((s) => ({ id: s.id, label: s.label })), extras: [], blanks: [], assumed: h.spec.assumed, ask: h.spec.ask, ...t.plan }; }
      const pics = h.spec.pics && h.spec.pics.length ? Object.fromEntries(await Promise.all(h.spec.pics.map(async (p) => [p.n, await store.big.get(`${e.id}.${p.n}`)]))) : undefined, over = h.spec.over; if (over) t.sections = t.sections.map((s) => (over[s.id] && !s.fixed ? { ...s, html: over[s.id] } : s));
      return { ...base, ...t, title: t.title || e.title, pics, id: e.id };
-@@ -39,7 +39,7 @@ export function createStudio(o = {}) {
+@@ -39,10 +39,10 @@ export function createStudio(o = {}) {
    }
    async function move(e, to) { const h = store.move(e, to); if (!h) return out(to < 0 ? 'This is the first version already.' : 'This is the newest version already.'); await show(e, {}); return out(to < e.hist.length - 1 ? `Version ${to + 1} of ${e.hist.length}.` : 'The newest version again.', [e.pos ? 'Undo' : '', e.pos < e.hist.length - 1 ? 'Redo' : ''], { thing: e.id }); }
    /** his own photo goes in front of all others; it stays on this device */
@@ -19,12 +19,30 @@ index 1f8c3bf..ca54daa 100644
 +  async function photo(e, files) { if (now_(e).big && writer && writer.photo && seen) { const t = writer.photo({ thing: seen, photos: files.map((f) => ({ data: f.data, alt: f.name })) }); if (t) return kept(e, t); } const s = JSON.parse(JSON.stringify(now_(e).spec)); if (e.kind !== 'site') return out('Your own pictures go into websites for now.'); s.pics = s.pics || []; for (const f of files.slice(0, 8)) { const n = `own${now().toString(36)}${s.pics.length}`; await store.big.set(`${e.id}.${n}`, f.data); s.pics.unshift({ n, alt: f.name || 'Our own picture' }); } const D = s.look ? '' : 'own'; if (D && !s.look) s.look = { roofer: 'field', cafe: 'open' }[s.pack] || 'field'; store.step(e, s, 'Your own photo', s.name); await show(e, { sec: 'hero' }); return out(files.length > 1 ? `${files.length} photos are in, yours come first.` : 'Your photo is in, right at the top.', ['Undo', 'Another look'], { thing: e.id }); }
  
    /* ---- a new thing */
-   async function make(K, asked) {
-@@ -63,29 +63,31 @@ export function createStudio(o = {}) {
-   function write(e, K, spec, plan) {
+-  async function make(K, asked) {
++  async function make(K, asked, raw) {
+     stop(); picking = null; const n = store.count(); step(K === SITE ? 'Deciding what you did not say' : 'Laying it out'); const spec = K === SITE ? await SITE.start(asked, n) : asked;
+     if (K === SITE && spec.own && !/^(?:wedding|portfolio|topic|creator)$/.test(spec.pack)) { const no = await may(spec); if (no) return out(`No page for ${spec.name}. ${no}`); }
+     const e = store.add(K === SITE ? 'site' : K.id, spec.name || spec.title || K.word || K.id, spec, 'The first version'), t = await show(e, { fresh: true }); if (t && t.title && t.title !== e.title) { e.title = t.title; store.save(); }
+@@ -51,7 +51,7 @@ export function createStudio(o = {}) {
+     const F = [...(spec.few || [])], like = ex.length ? `${low(ex[0].what[0]) + ex[0].what.slice(1)}` : ''; if (ex.length > 2) F.push(`added ${ex.length} things you did not ask for, like ${like}`); const all = F.length > 1 ? `${F.slice(0, -1).join(', ')} and ${F[F.length - 1]}` : F[0] || '';
+     const text = [view && !view.up() ? `${name} is made and kept. Say "open my website".` : `${name} is up${!spec.few && many > 3 ? `: ${many} parts` : ''}.`, all ? `I ${all}.` : a, spec.cannot || '', ask ? `${ask.q}${ask.pick && K !== SITE ? ` ${ask.pick}` : ''}` : '', room].filter(Boolean).join(' '), say = text;
+     if (K === SITE && W && W.setTimeout) W.setTimeout(() => import('./site/packs.js').then((m) => m.warm(W)).catch(() => {}), 7000);
+-    if (smart()) write(e, K, spec, P); return out(text, K === SITE ? ['Show me three looks', 'Make it darker', 'What else would you add?'] : [...(K.follow || []), 'Undo'].slice(0, 3), { thing: e.id, say });
++    if (smart()) write(e, K, spec, P, raw); return out(text, K === SITE ? ['Show me three looks', 'Make it darker', 'What else would you add?'] : [...(K.follow || []), 'Undo'].slice(0, 3), { thing: e.id, say });
+   }
+   /** his own "never again" list goes first for a real shop's name (core/tools_earn.py shop_may) */
+   async function may(s) { try { if (!o.OS || !o.OS.run) return ''; const r = await Promise.race([o.OS.run('shop_may', { name: s.name, site: '', phone: (s.facts || {}).phone || '', email: '' }), new Promise((ok) => setTimeout(() => ok(null), 2500))]); return r && r.may === false ? r.why || 'They are on your never-contact list.' : ''; } catch (e) { return ''; } }
+@@ -60,45 +60,50 @@ export function createStudio(o = {}) {
+ 
+   /* ---- with his key: the writer works behind the page that already stands; it comes in as the next version, and never over something he changed meanwhile */
+   function stop() { if (busy) { busy.ctl.abort(); busy = null; if (view) view.work(''); } }
+-  function write(e, K, spec, plan) {
++  function write(e, K, spec, plan, raw) {
      const ctl = new AbortController(), v = e.v, me = (busy = { ctl, id: e.id }); if (view) view.work('Writing it fresh for you');
-     writer.write({ kind: K === SITE ? 'site' : K.id, spec, plan, brief: K.brief || '', signal: ctl.signal, onPlan() {}, onSection: (s) => { if (busy === me && view) view.work(`Written: ${s.label}`); }, onStep: (t) => { if (busy === me) { step(t); if (view) view.work(t); } } }).then(async (t) => {
+-    writer.write({ kind: K === SITE ? 'site' : K.id, spec, plan, brief: K.brief || '', signal: ctl.signal, onPlan() {}, onSection: (s) => { if (busy === me && view) view.work(`Written: ${s.label}`); }, onStep: (t) => { if (busy === me) { step(t); if (view) view.work(t); } } }).then(async (t) => {
 -      if (busy !== me) return; busy = null; if (view) view.work(''); const k = `${e.id}.${now().toString(36)}`; await store.big.set(k, writer.lean ? await writer.lean(t) : t); const clean = e.v === v; if (clean) { store.step(e, spec, 'Written fresh by the AI', t.title, { big: k }); if (open() && store.cur() === e) { await show(e, {}); out('The freshly written version is in. Say "go back" if you like the first one better.', ['Go back'], { thing: e.id }); } } else { e.extra = k; store.save(); if (open()) out('I also wrote a fresh version meanwhile. Your changes stay, say "show the fresh version" to see it.', ['Show the fresh version'], { thing: e.id }); }
++    writer.write({ kind: K === SITE ? 'site' : K.id, text: raw || '', spec, plan, brief: K.brief || '', signal: ctl.signal, onPlan() {}, onSection: (s) => { if (busy === me && view) view.work(`Written: ${s.label}`); }, onStep: (t) => { if (busy === me) { step(t); if (view) view.work(t); } } }).then(async (t) => {
 +      if (busy !== me) return; busy = null; if (view) view.work(''); const k = `${e.id}.${now().toString(36)}`; await store.big.set(k, writer.lean ? await writer.lean(t) : t); const clean = e.v === v && !/^(?:game|logo|print)$/.test(K.id || ''); if (clean) { store.step(e, spec, 'Written fresh by the AI', t.title, { big: k }); if (open() && store.cur() === e) { await show(e, {}); out('The freshly written version is in. Say "go back" if you like the first one better.', ['Go back'], { thing: e.id }); } } else { e.extra = k; store.save(); if (open()) out(e.v === v ? 'I also wrote a second one from scratch. Say "show the fresh version" to see it.' : 'I also wrote a fresh version meanwhile. Your changes stay, say "show the fresh version" to see it.', ['Show the fresh version'], { thing: e.id }); }
      }, (err) => { if (busy !== me) return; busy = null; if (view) view.work(''); if (err && err.name !== 'AbortError' && view && open()) view.said(`${err.plain || 'The writer did not answer.'} The page that stands here is complete without it.`, []); });
    }
@@ -62,3 +80,21 @@ index 1f8c3bf..ca54daa 100644
      if (x.same) { await show(e, { sec: x.sec }); return out(x.said, [], { thing: e.id }); } picking = null; store.step(e, x.s, x.said, x.s.name); await show(e, { sec: x.sec }); mark(e, x.s); const nx = NEXT[(e.v || 0) % NEXT.length]; return out(`${x.said}${store.full() ? ' This device is out of room, so it is gone when you close the page.' : ''}`, ['Undo', ...nx], { thing: e.id });
    }
    const NEXT = [['Show me three looks', 'What else would you add?'], ['Another font', 'Bigger headline'], ['Another color', 'Make it shorter'], ['Other pictures', 'What else would you add?']];
+ 
+   /* ---- what he says */
+-  const wishOf = (t) => { const r = SITE.hears(t); if (r) return { K: SITE, r }; for (const k of kinds || []) { let s = null; try { s = k.hears(t); } catch (e) { s = null; } if (s) return { K: k, r: s }; } return null; };
++  /** "make www.example.com better": with his Google key the writer reads that page first (./ai/index.js readOld); the trade for the first draft comes out of the address */
++  const OLD = /^(?:hey |ok(?:ay)? |jarvis |please |can you |could you )*(?:re(?:build|do|design|make|write|work)|improve|modernize|update|fix|make|build|here(?:'s| is)|this is|take|look at)\b/i, WEB = /(?:^|\s)(?:https?:\/\/)?(?:www\.)?((?:[a-z0-9-]+\.)+(?:com|net|org|biz|us|co|io|shop|store|info|site|online|pro|de|uk|ca|au))(?:\/\S*)?(?=[\s,.!?]|$)/i;
++  const old = (t) => { const m = OLD.test(t) && smart() && WEB.exec(t), rest = m ? t.replace(m[0], ' ') : ''; if (!m || /\b(?:calendar|email|mail|task|list|event|reminder|order|account)\b/i.test(rest) || !/\b(?:better|new|newer|nicer|modern|over|again|site|page|web ?site|rebuild|redo|redesign|remake|rework|improve|modernize)\b/i.test(rest)) return null; let w = m[1].split('.').slice(-2)[0].replace(/-/g, ' '); for (const [k, v] of Object.entries({ roof: 'roofer', plumb: 'plumber', barber: 'barber shop', hair: 'hair salon', dent: 'dentist', electric: 'electrician', landscap: 'landscaper', lawn: 'landscaper', baker: 'bakery', cafe: 'cafe', coffee: 'cafe', pizza: 'pizzeria', taco: 'taco truck', clean: 'cleaning company', paint: 'painter', moving: 'moving company', yoga: 'yoga studio', gym: 'gym', tattoo: 'tattoo studio', groom: 'dog groomer', flor: 'florist', tree: 'tree service' })) if (w.includes(k)) { w = v; break; } const R = { bare: false, pack: 'general', noun: '', name: '', own: false, town: '', facts: {}, wishes: [], client: '' }, a = SITE.hears(`build me a website for a ${w}`), b = SITE.hears(`build me a website ${(/\bfor .+$/i.exec(rest) || [''])[0]}`); return b && b.pack ? { ...R, ...b } : a && a.pack ? { ...R, pack: a.pack } : R; };
++  const wishOf = (t) => { const r = old(t) || SITE.hears(t); if (r) return { K: SITE, r }; for (const k of kinds || []) { let s = null; try { s = k.hears(t); } catch (e) { s = null; } if (s) return { K: k, r: s }; } return null; };
+   const QUEST = /^(?:how|what|why|when|who|which|is|are|does|do you|did|can i|should|am|has)\b/i;
+   async function hearNow(text) {
+     const raw = flat(text); if (!raw || raw.length > 4000) return null; const t = bare(raw), e = cur(); let m;
+     if (gone && now() - gone.at < 12e4) { const g = gone; gone = null; if (/^(?:yes|yep|yeah|sure|do it|delete it|go ahead)\b/i.test(raw)) { if (view && open() && store.cur() && store.cur().id === g.id) view.close(); store.drop(g.id); return out(`${g.title} is gone from this device.`); } if (/^(?:no|nope|keep it|cancel|stop)\b/i.test(raw)) return out('Kept.'); }
+     if (!kinds && /^(?:hey |ok(?:ay)? |jarvis |please |can you |could you )*(?:make|build|create|write|design|draft|plan|generate|give|prepare|draw|i need|i want|put together|do|start)\b/i.test(raw)) await load();
+     if (open() && /^(?:close(?: (?:it|this|that|the (?:site|page|studio|window)))?|go away|hide (?:it|this)|that'?s (?:all|it|enough)|i(?:'m| am) done|done|finished|exit|leave (?:it|this)|back to (?:the )?(?:home|jarvis|orb)(?: ?screen)?)$/i.test(t)) { const n = e ? e.title : 'It'; view.close(); return out(`${n} is kept. Say "open it again" any time.`); }
+-    const w = wishOf(raw); if (w) { if (w.K === SITE && !smart()) await mind(); return make(w.K, w.r); }
++    const w = wishOf(raw); if (w) { if (w.K === SITE && !smart()) await mind(); return make(w.K, w.r, raw); }
+     if (store.cur() && /^(?:show|open|bring up|pull up|see|back to|continue)(?: me)? (?:my|the) (?:last |latest |newest )?(?:web ?site|site|web ?page|page)(?: again)?$/i.test(t)) { const c = store.cur(); await show(c, {}); return out(`Here is ${c.title}.${store.list().length > 1 ? ' Say "my websites" for the others.' : ''}`, ['Show me three looks', 'What else would you add?'], { thing: c.id }); }
+     if (MINE.test(t)) { const L = store.list(); if (!L.length) return null; const e0 = L[0]; return out(`${L.length === 1 ? 'One thing' : `${L.length} things`}: ${L.slice(0, 8).map((x) => x.title).join(', ')}. Say "open" and the name.`, L.slice(0, 3).map((x) => `Open ${x.title}`), { thing: e0.id }); }
+     if ((m = /^(?:show|open|bring up|pull up|go back to|back to|continue(?: with)?|work on|edit)(?: me)? (?:the |my |that )?(?:web ?site|site|page|draft|flyer|plan|deck|logo)? ?(?:for |of |called )?(.+?)(?:'s)?(?: (?:web ?site|site|page|draft))?(?: again)?$/i.exec(t))) { const q = low(m[1]).replace(/[^a-z0-9 ]/g, '').trim(), f = q.length > 2 && store.list().find((x) => { const n = low(x.title).replace(/[^a-z0-9 ]/g, ''); return n === q || (q.length > 3 && (n.includes(q) || q.includes(n) && n.length > 4)); }); if (f) { store.pick(f.id); await show(f, {}); return out(`Here is ${f.title}.`, ['Show me three looks', 'What else would you add?'], { thing: f.id }); } }

@@ -9,7 +9,7 @@ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), FREE = [
 // one more free one that writes good pages (openrouter.ai/api/v1/models, read 2027-01-02: 1M context, 943K out)
 const ROWS = { ...MODELS, glm: { p: 'openrouter', id: 'z-ai/glm-5.3:free', rpm: 20 } };
 // plan and small repairs go to the one with 500 free calls a day first, the long writing to the best; Groq holds 8,000 tokens a minute, so there the page is written in pieces (small)
-export const JOB = { plan: ['lite', 'flash', 'hydrogen', 'helium', 'glm', 'nemotron', 'g120', 'qwen', 'g20', 'gemma'], write: ['helium', 'hydrogen', 'flash', 'glm', 'nemotron', 'lite', 'gemma', 'g120', 'qwen', 'g20'], fix: ['flash', 'hydrogen', 'helium', 'lite', 'glm', 'nemotron', 'g120', 'qwen', 'g20', 'gemma'] };
+export const JOB = { read: ['lite', 'flash'], plan: ['lite', 'flash', 'hydrogen', 'helium', 'glm', 'nemotron', 'g120', 'qwen', 'g20', 'gemma'], write: ['helium', 'hydrogen', 'flash', 'glm', 'nemotron', 'lite', 'gemma', 'g120', 'qwen', 'g20'], fix: ['flash', 'hydrogen', 'helium', 'lite', 'glm', 'nemotron', 'g120', 'qwen', 'g20', 'gemma'] };
 const TIMES = { first: 60000, idle: 30000, total: 270000 };
 
 export function createWire(o = {}) {
@@ -29,9 +29,9 @@ export function createWire(o = {}) {
   const used = {}; const fits = (id, need) => { const r = ROWS[id], t = now(), tpm = ((read(LIMITS).m || {})[`${r.p}|${r.id}`] || {}).tpm || r.tpm || 0, U = (used[id] = (used[id] || []).filter((x) => t - x[0] < 61000)); if (r.rpm && U.length >= r.rpm) return U[0][0] + 61000 - t; if (!tpm || !small(id)) return 0; if (need > tpm) return Infinity; let s = U.reduce((a, x) => a + x[1], 0), w = 0; for (const x of U) { if (s + need <= tpm) break; s -= x[1]; w = x[0] + 61000 - t; } return Math.max(0, w); };
   const rows = (job) => { const K = keys(); return (JOB[job] || JOB.write).filter((id) => K[ROWS[id].p]); }, ready = () => !offline() && rows('write').some((id) => !restOf(id) && !((spent[id] || 0) > now()));
 
-  function request(id, { system, user, out, think, json }) {
+  function request(id, { system, tools, user, out, think, json }) {
     const r = ROWS[id], K = keys()[r.p], msg = [{ role: 'system', content: system }, { role: 'user', content: user }];
-    if (r.p === 'gemini') return { url: `${PROVIDERS.gemini.url}${encodeURIComponent(r.id)}:streamGenerateContent?alt=sse`, headers: { 'x-goog-api-key': K }, body: { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { maxOutputTokens: out, temperature: json ? 0.9 : 1, ...(json ? { responseMimeType: 'application/json' } : {}), ...(r.effort ? { thinkingConfig: { thinkingLevel: think || 'medium' } } : {}) } } };
+    if (r.p === 'gemini') return { url: `${PROVIDERS.gemini.url}${encodeURIComponent(r.id)}:streamGenerateContent?alt=sse`, headers: { 'x-goog-api-key': K }, body: { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], ...(tools ? { tools } : {}), generationConfig: { maxOutputTokens: out, temperature: json ? 0.9 : 1, ...(json ? { responseMimeType: 'application/json' } : {}), ...(r.effort ? { thinkingConfig: { thinkingLevel: think || 'medium' } } : {}) } } };
     return { url: PROVIDERS[r.p].url, headers: { authorization: `Bearer ${K}` }, body: { model: r.id, messages: msg, stream: true, ...(r.p === 'groq' ? { max_completion_tokens: out, ...(r.effort ? { reasoning_effort: r.effort.quick } : {}), ...(r.hideThinking ? { reasoning_format: 'hidden' } : {}), ...(json ? { response_format: { type: 'json_object' } } : {}) } : { max_tokens: out, reasoning: { exclude: true } }) } };
   }
   async function call(id, q, { signal, onText, until }) {
