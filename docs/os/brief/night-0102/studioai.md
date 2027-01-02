@@ -5,6 +5,7 @@
 ## What he can now do (with his own free Google or Groq key)
 - "Build me a website for a roofing company in Portland": the key-free page stands at once; behind it the AI plans and writes a whole new one (8 to 12 parts, 950 to 2,200 words, own look, quote calculator, real questions, five or more extras with the reason), checks and repairs it, and it comes in as the next version. "Go back" brings the first one.
 - "Make www.example.com better" (Google key only): Google opens that public page, its name, services, hours and true claims are kept, every sentence is written new and what was weak is fixed. A page for a shop he wants to win is one sentence. If the page cannot be opened, the plan says so.
+- "Build a website for our wedding in Savannah in June", "my portfolio as a designer", "a website for our church", "a landing page for my app", "an online store for candles", "a website about wolves": each gets its own parts, form and phone bar (a wedding has the day hour by hour and an answer form, never prices, hours or a Call button).
 - The same for a plan, deck, trip, menu, budget, quiz, training or meal plan. A game is played once out of sight first; a broken one goes back to the AI with its error, twice broken is never shown.
 - On an AI page, without AI and without a key: "make it darker", "another font", "bigger headlines", "show me three looks", "another photo at the top", "the address is 14 Elm Street", and his own photos. With the key: "add a part about our team", "make the prices funnier", "translate it into Spanish".
 - His phone, mail, street and passwords never go to the AI: our code puts them in afterwards. What he did not say is a marked blank or the word "example".
@@ -15,10 +16,10 @@
 2. Nothing else. `frame.js` with STUDIO's `big` is enough; `index.js` of JARVIS needs no line of mine.
 
 ## Files
-New: `tools/web_public/jarvis/studio/ai/` `index, wire, words, plan, marks, mend, look, kit, photos, ours, head, probe .js`; `tests/test_studio_ai.mjs`, `tests/test_studio_ai_page.cjs`, `tests/studioai/` (`pretend, byhand .mjs`, `look, seen, instudio .cjs`). No existing file was changed.
+New: `tools/web_public/jarvis/studio/ai/` `index, wire, words, plan, marks, mend, look, kit, photos, ours, head, nature, probe .js`; `tests/test_studio_ai.mjs`, `tests/test_studio_ai_page.cjs`, `tests/studioai/` (`pretend, byhand .mjs`, `look, seen, instudio .cjs`). No existing file was changed.
 
 ## Tests
-`node tests/test_studio_ai.mjs` 76 of 76 (1 s). `NODE_PATH=$(npm root -g) node tests/test_studio_ai_page.cjs` 11 of 11 in a real browser (12 s). By hand: a tree service (Groq's short way, 7 answers, 1,274 words), a barber shop (Gemini, 2 answers, 1,718 words), a bike deck, a cat game, each looked at on both sizes; barber, deck and game also inside STUDIO's stage with changes, photo, three looks, undo, reload and the saved file.
+`node tests/test_studio_ai.mjs` 79 of 79 (1 s). `NODE_PATH=$(npm root -g) node tests/test_studio_ai_page.cjs` 11 of 11 in a real browser (12 s). By hand: a tree service (Groq's short way, 7 answers, 1,274 words), a barber shop (Gemini, 2 answers, 1,718 words), a bike deck, a cat game, each looked at on both sizes; barber, deck and game also inside STUDIO's stage with changes, photo, three looks, undo, reload and the saved file.
 
 ## Decided alone
 - Our own shelf photos come first, then Wikimedia Commons with the credit in the foot, then the trade's shelf again, a drawn ground last. An AI that invents another shop name is overruled: the name he sees stays.
