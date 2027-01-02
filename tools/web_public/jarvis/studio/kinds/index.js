@@ -4,6 +4,8 @@
 //   ask(spec) -> { q, picks: [sentences he can tap] }, files(spec) -> [{ name, type, text }], brief, enrich?(spec, { json, signal }) -> spec with real facts from open sources (only when online) }
 // full: true = the page wants the whole screen (a game, a deck). `spec` is JSON and small: keep the spec, draw again when needed.
 import { KINDS as PLAN } from './plan.js';
-export const KINDS = [...PLAN];
+import { KINDS as LOGO } from './logo.js';
+import { KINDS as GAMES } from './games.js';
+export const KINDS = [...PLAN, ...LOGO, ...GAMES];
 export const kindOf = (id) => KINDS.find((k) => k.id === id) || null;
 export function hear(text, c = {}) { for (const kind of KINDS) { let spec = null; try { spec = kind.hears(text, c); } catch (e) { spec = null; } if (spec) return { kind, spec }; } return null; }

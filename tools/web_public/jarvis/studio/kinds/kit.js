@@ -19,7 +19,7 @@ const ONES = { zero: 0, a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5,
 const WORDN = Object.keys(ONES).filter((w) => w.length > 2).join('|');
 /** "three thousand five hundred" -> 3500 inside a sentence, so every rule below reads digits only */
 export function digits(text) {
-  return String(text || '').replace(/(\d),(?=\d{3}\b)/g, '$1').replace(new RegExp(`\\b(?:\\ba )?(?:(?:${WORDN}|hundred|thousand)(?:[ -]and[ -]|[ -])?)+\\b`, 'gi'), (m) => {
+  return String(text || '').replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/\b(\d+(?:\.\d+)?) (thousand|hundred|million)\b/gi, (m, n, w) => String(Math.round(n * { thousand: 1e3, hundred: 100, million: 1e6 }[w.toLowerCase()]))).replace(new RegExp(`\\b(?:\\ba )?(?:(?:${WORDN}|hundred|thousand)(?:[ -]and[ -]|[ -])?)+\\b`, 'gi'), (m) => {
     const tail = /[ -]$/.test(m) ? ' ' : '', W = m.toLowerCase().trim().split(/[ -]+/).filter((w) => w !== 'and' && w !== 'a'); let sum = 0, cur = 0, got = false;
     for (const w of W) { if (w === 'hundred') { cur = (cur || 1) * 100; got = true; } else if (w === 'thousand') { sum += (cur || 1) * 1000; cur = 0; got = true; } else if (w in ONES) { cur += ONES[w]; got = true; } }
     return got ? (/ and $/i.test(m) ? `${sum + cur} and ` : sum + cur + tail) : m;
@@ -34,7 +34,7 @@ export function wish(text, noun, o = {}) {
   const t = plain(text); if (!t || t.length > 600 || NOT.test(t)) return null;
   const N = `(?:${noun})`, m = new RegExp(`^${VERB}\\b(?: (?:me|us|him|her|them|up))?(?: (?:a|an|the|my|our|some|one|another|new|full|quick|simple|little|good|great|nice|fun|cool|really|real|short|long|complete|detailed|professional|free|whole|proper|beautiful|modern|small|big|few|couple of|first|whole|basic|better|best|clean|fancy|funny|easy|hard|tough|crazy|awesome|sick|\\d+[- ]?\\w*))*\\s+((?:(?!\\b(?:for|about|on|to|with|from|of|called|named|that|where)\\b)[\\w'&$%-]+\\s+){0,5}?)${N}\\b[,:]?\\s*(.*)$`, 'i').exec(t);
   if (m) return { pre: m[1].trim(), rest: m[m.length - 1].trim(), all: t };
-  if (o.bare === false) return null;
+  if (o.bare === false) return null; if (new RegExp(`^(?:my |the |new )?${N}$`, 'i').test(t) && o.alone) return { pre: '', rest: '', all: t };
   const b = new RegExp(`^(?:a |an |one |\\d+[- ]\\w+ )?((?:(?!\\b(?:for|about|on|to|with|from|of|my|the|called|that|is|was)\\b)[\\w'&$%-]+\\s+){0,2}?)${N}\\b(?:\\s+((?:for|about|on|to|called|named|with|in)\\b.*)|)$`, 'i').exec(t);
   return b && (b[2] || /^(?:a|an|one|\d)/i.test(t)) ? { pre: b[1].trim(), rest: (b[2] || '').trim(), all: t } : null;
 }
