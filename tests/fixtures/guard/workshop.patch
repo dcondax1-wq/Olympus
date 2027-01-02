@@ -11,7 +11,7 @@ index c9950a935..27c69bcfb 100644
    return dress(one, t, get);
  }
 diff --git a/tools/web_public/jarvis/studio/index.js b/tools/web_public/jarvis/studio/index.js
-index 77004a956..1c4b4ed6b 100644
+index 77004a956..332b8a9b2 100644
 --- a/tools/web_public/jarvis/studio/index.js
 +++ b/tools/web_public/jarvis/studio/index.js
 @@ -62,7 +62,8 @@ export function createStudio(o = {}) {
@@ -24,11 +24,12 @@ index 77004a956..1c4b4ed6b 100644
      }, (err) => { if (busy !== me) return; busy = null; if (view) view.work(''); if (err && err.name !== 'AbortError' && view && open()) view.said(`${err.plain || 'The writer did not answer.'} The page that stands here is complete without it.`, []); });
    }
    async function rewrite(e, text) {
-@@ -96,6 +97,8 @@ export function createStudio(o = {}) {
+@@ -96,6 +97,9 @@ export function createStudio(o = {}) {
      const raw = flat(text); if (!raw || raw.length > 4000) return null; const t = bare(raw), e = cur(); let m;
      if (gone && now() - gone.at < 12e4) { const g = gone; gone = null; if (/^(?:yes|yep|yeah|sure|do it|delete it|go ahead)\b/i.test(raw)) { if (view && open() && store.cur() && store.cur().id === g.id) view.close(); store.drop(g.id); return out(`${g.title} is gone from this device.`); } if (/^(?:no|nope|keep it|cancel|stop)\b/i.test(raw)) return out('Kept.'); }
      if (!kinds && /^(?:hey |ok(?:ay)? |jarvis |please |can you |could you )*(?:make|build|create|write|design|draft|plan|generate|give|prepare|draw|i need|i want|put together|do|start)\b/i.test(raw)) await load();
 +    if (busy && /^(?:(?:please |jarvis |ok |no )?(?:stop|cancel|halt|enough|never ?mind|forget it)(?: (?:it|that|this|writing|now|please|the writing))?)$/i.test(t)) { stop(); return out('Stopped writing. The page that stands here is complete.', ['Show me three looks'], e ? { thing: e.id } : {}); }
++    if (/\b(?:want to die|suicide|kill (?:myself|him|her)|stop breathing|end my life)\b/i.test(t)) return null;          // never answered by the workshop: the alarm is the one who hears it
 +    if (/^(?:good ?(?:night|morning|evening|afternoon)|sleep well|sweet dreams)(?: jarvis| sir| buddy)?$/i.test(t)) return null;
      if (open() && /^(?:close(?: (?:it|this|that|the (?:site|page|studio|window)))?|go away|hide (?:it|this)|that'?s (?:all|it|enough)|i(?:'m| am) done|done|finished|exit|leave (?:it|this)|back to (?:the )?(?:home|jarvis|orb)(?: ?screen)?)$/i.test(t)) { const n = e ? e.title : 'It'; view.close(); return out(`${n} is kept. Say "open it again" any time.`); }
      const w = wishOf(raw); if (w) { if (w.K === SITE && !smart()) await mind(); return make(w.K, w.r); }

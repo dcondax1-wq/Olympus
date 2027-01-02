@@ -1,8 +1,8 @@
 diff --git a/tools/web_public/jarvis/apps60/routine.js b/tools/web_public/jarvis/apps60/routine.js
-index 7db99dfea..d0f5db657 100644
+index 5a2d7c2de..6ad17df45 100644
 --- a/tools/web_public/jarvis/apps60/routine.js
 +++ b/tools/web_public/jarvis/apps60/routine.js
-@@ -51,7 +51,7 @@ const VERBS = '(?:open|launch|start|play|pause|put|set|turn|volume|mute|close|qu
+@@ -56,7 +56,7 @@ const JOB = /\b(?:job|project|client|work|shoot|gig|class|course|show|podcast|st
  const NAME = "[a-z0-9][a-z0-9 '&+-]{1,38}?", NO = /\b(?:tasks?|to-?dos?|lists?|reminders?|events?|habits?|goals?|trades?|trading|positions?|orders?|bots?|pass(?:word|code)|money|accounts?|e-?mails?|messages?)\b/i;
  /** only these may stand in a routine: things that open, sound, arrange or count down. Nothing that keeps, changes, sends or deletes something of his */
  const MAY = /^(?:open|launch|start|pull up|bring up|fire up|go to|load|play|put on|pause|stop the music|resume|next song|volume|turn (?:it|the (?:volume|sound|music)) (?:up|down)|louder|quieter|mute|unmute|close|quit|hide|minimi[sz]e|show (?:the |my )?desktop|put .{2,60} (?:on the )?(?:left|right|side by side|full ?screen)|set (?:a |me a |the )?timer|(?:\d+|an?|half an) .{0,20}timer|search|dim|lights?|turn (?:on|off) (?:the )?(?:lights?|do not disturb|dark mode)|do not disturb|dark mode|light mode|set (?:the )?volume|switch to|take me to)\b/i;
@@ -11,12 +11,12 @@ index 7db99dfea..d0f5db657 100644
  export const may = (s) => MAY.test(strip(s)) && !SHUT.test(s);
  
  export function createRoutines(o = {}) {
-@@ -68,7 +68,7 @@ export function createRoutines(o = {}) {
+@@ -75,7 +75,7 @@ export function createRoutines(o = {}) {
      let t = strip(text), where = '', m; if (!t || t.length > 320) return null; const w = /[ ,]+on (?:my |the )?(mac|macbook|laptop|pc|computer|windows pc)$/i.exec(t); if (w) { where = /^pc|windows/i.test(w[1]) ? 'pc' : /computer/i.test(w[1]) ? 'computer' : 'mac'; t = t.slice(0, w.index); } const s = low(t), W = where ? { where } : {};
      if (/^(?:what|which|show(?: me)?|list)(?: are)? (?:all )?(?:of )?(?:my |the |your )?(?:routines|modes)(?: do i have| do you (?:have|know)| are there| can i (?:say|use|run))?$/.test(s) || /^my routines$/.test(s)) return { do: 'list' };
      // teaching: "my work mode is open Slack, Notes and play lofi", "when I say movie night, open Netflix and turn it up", "make a routine called deep work: ..."
 -    if ((m = new RegExp(`^(?:when(?:ever)? i say|if i say|every time i say) (${NAME})[, ]+(?:then |please |you |just )*(${VERBS}\\b.+)$`, 'i').exec(t)) || (m = new RegExp(`^(?:make|create|add|build|save|set up|new)(?: me)?(?: an?| the| my)?(?: new)? (?:routine|mode|setup) (?:called |named |for )?["“']?(${NAME})["”']?(?: that| which| to|:|,| -)+ *(${VERBS}\\b.+)$`, 'i').exec(t)) || (m = new RegExp(`^(?:for |my |the )?(${NAME}) (?:is|means|should be|should|will|does|=|:)\\s*:? ?(${VERBS}\\b.+)$`, 'i').exec(t)) && (/\b(?:mode|night|time|routine|setup)$/i.test(m[1]) || load()[key(m[1])]) || (m = new RegExp(`^(?:change|set|make) (?:my |the )?(${NAME}) to:? (${VERBS}\\b.+)$`, 'i').exec(t)) && known(m[1])) return { do: 'make', name: known(m[1], true), words: m[2] };
 +    if ((m = new RegExp(`^(?:when(?:ever)? i say|if i say|every time i say) (${NAME})[, ]+(?:then |please |you |just )*(${VERBS}\\b.+)$`, 'i').exec(t)) || (m = new RegExp(`^(?:make|create|add|build|save|set up|new)(?: me)?(?: an?| the| my)?(?: new)? (?:routine|mode|setup) (?:called |named |for )?["“']?(${NAME})["”']?(?: that| which| to|:|,| -)+ *(${VERBS}\\b.+)$`, 'i').exec(t)) || (m = new RegExp(`^(?:for |my |the )?(${NAME}) (?:is|means|should be|should|will|does|=|:)\\s*:? ?(${VERBS}\\b.+)$`, 'i').exec(t)) && (/\S \b(?:mode|night|time|routine|setup)$/i.test(m[1]) || load()[key(m[1])]) || (m = new RegExp(`^(?:change|set|make) (?:my |the )?(${NAME}) to:? (${VERBS}\\b.+)$`, 'i').exec(t)) && known(m[1])) return { do: 'make', name: known(m[1], true), words: m[2] };
-     if ((m = new RegExp(`^(?:add|put|include) (.{2,60}?) (?:to|in|into) (?:my |the )?(${NAME})$`, 'i').exec(t)) && known(m[2]) && /\b(?:mode|night|time|routine|setup)$/i.test(m[2])) return { do: 'add', name: known(m[2]), step: m[1] };
-     if ((m = new RegExp(`^(?:take|remove|drop|leave|cut|delete) (.{2,60}?) (?:out of|from|off|out from) (?:my |the )?(${NAME})$`, 'i').exec(t)) && known(m[2]) && /\b(?:mode|night|time|routine|setup)$/i.test(m[2])) return { do: 'drop', name: known(m[2]), step: m[1] };
-     if ((m = new RegExp(`^(?:what(?:'?s| is) in|what does|what do(?:es)? you do (?:in|for|on)|what happens (?:in|on|at|when i say)|show me) (?:my |the )?(${NAME})(?: do| mean| open| have)?$`, 'i').exec(s)) && known(m[1]) && !LOOSE.has(key(m[1]))) return { do: 'show', name: known(m[1]) };
+     // "for the website job open Gmail and Notes", "the website job is open ...", "I need Figma and Notes for the website job"; after his "open everything I need for ..." also just "open Gmail and Notes"
+     if (!NO.test((/\bfor (?:the |my )?([a-z0-9 '&+-]+)$/i.exec(t) || [])[1] || '')) {
+       if (((m = new RegExp(`^for (?:the |my )?(${NAME}),? (?:please |you |always |i (?:need|want|use) (?:you to )?)*(${VERBS}\\b.+)$`, 'i').exec(t)) || (m = new RegExp(`^(?:the |my )?(${NAME}) (?:is|means|needs|=|:)\\s*:? ?(${VERBS}\\b.+)$`, 'i').exec(t))) && (JOB.test(m[1]) || job(m[1])) && !NO.test(m[1])) return { do: 'make', name: job(m[1]) || key(m[1]), words: m[2] };
