@@ -17,12 +17,14 @@ const colour = (c) => (/^(?:#[0-9a-f]{3,8}|(?:rgb|hsl|oklch|color|lab|lch)a?\([^
 
 export function createWorkshop({ maker, room, voice, ask, note, confirm, copy, busy, store, mount, chime }) {
   let T = null, job = null, V = null, scene = null, phase = '', open = false, full = false, size = '', panel = '', spot = null, line = '', follow = [], stepT = '', got = new Set(), of = 0, parts = [], waitDone = null, stamp = 0, old = null, pend = new Map(), growT = 0, fresh = false, told = false;
-  const DOC = ['doc', 'plan', 'trip', 'sheet', 'days', 'quiz'], kindOf = () => (T || job || {}).kind || '', dev = () => (PC() ? (DOC.includes(kindOf()) ? 'fit' : 'computer') : 'phone'), paged = () => !!T && T.kind !== 'logo'; let slide = null, shelfAt = 0, L0 = [];
+  const DOC = ['doc', 'plan', 'trip', 'sheet', 'days', 'quiz'], kindOf = () => (T || job || {}).kind || '', dev = () => (PC() ? (DOC.includes(kindOf()) ? 'fit' : 'computer') : 'phone'), paged = () => !!T && T.kind !== 'logo'; let slide = null, shelfAt = 0, L0 = []; const high = new Map();
   /* ------------------------------------------------------------------ the furniture, once */
   const box = el('section', 'wk'), head = el('header', 'wk-h'), name = el('b', 'wk-n'), sub = el('small', 'wk-u'), seg = el('div', 'wk-seg'), stage = el('div', 'wk-v'), hold = el('div', 'wk-p'), air = el('div', 'wk-a'), side = el('div', 'wk-l'), foot = el('div', 'wk-f'), now = el('div', 'wk-s'), card = el('div', 'wk-card'), pill = btn('', 'wk-pill', () => show());
   box.id = 'work'; box.hidden = true; box.setAttribute('aria-label', 'Workshop'); now.setAttribute('role', 'status'); pill.hidden = true;
   const bBack = ico(btn('', 'wk-i', () => close(), 'Back to JARVIS'), I.back), bPhone = ico(btn('', 'wk-i', () => look('phone'), 'As on a phone'), I.phone), bWide = ico(btn('', 'wk-i', () => look('computer'), 'As on a computer'), I.computer), bFull = ico(btn('', 'wk-i', () => big(true), 'Full screen'), I.full), bLess = ico(btn('', 'wk-i wk-x', () => big(false), 'Leave full screen'), I.less);
   const ttl = el('div', 'wk-t'); ttl.append(name, sub); seg.append(bPhone, bWide); head.append(bBack, ttl, seg, bFull); stage.append(hold, air, bLess); box.append(head, side, stage, now, foot, card); D.body.append(box, pill); { const st = D.getElementById('stand'); if (st) D.body.append(st); }      // the answer stands in front of the thing, so it lives beside it
+
+  const nBar = el('i', 'wk-bar'), nStep = el('span', 'wk-step'), nCall = el('span', 'wk-c'), set = (e, t) => { if (e.textContent !== t) e.textContent = t; }; now.append(nBar, nStep, nCall, btn('Stop', 'wk-b r', () => stop()));      // one Stop button that stays: a redrawn one would slip away under his finger
 
   /* ------------------------------------------------------------------ small helps */
   const list = () => L0, refresh = async () => { try { L0 = arr(await maker.list()); } catch (e) { /* as it was */ } return L0; }, entry = () => T && list().find((x) => x.id === T.id);
@@ -41,14 +43,15 @@ export function createWorkshop({ maker, room, voice, ask, note, confirm, copy, b
   function paint() {
     const run = running(), e = entry(), n = got.size, all = of || parts.length; name.textContent = one((T && T.title) || (job && job.title) || `Your ${word()}`, 80); box.dataset.run = run ? '1' : '';
     sub.textContent = run ? (job.wait ? 'Waiting for its turn' : job.do === 'change' ? 'Changing it' : all ? `${Math.min(n, all)} of ${all} parts` : 'Planning') : T ? [word()[0].toUpperCase() + word().slice(1), `version ${(T && T.v) || 1}`, T.state === 'part' ? 'not finished' : ''].filter(Boolean).join(' \u00B7 ') : '';
-    now.replaceChildren(); now.hidden = !run; if (run) { const t = el('span', 'wk-step', stepT || 'Starting'), k = count(), c = k.calls ? el('span', 'wk-c', k.max ? `call ${k.calls} of ${Math.max(k.calls, k.max)}` : `call ${k.calls}`) : ''; const bar = el('i', 'wk-bar'); bar.style.setProperty('--n', all && job.do !== 'change' ? (Math.min(n, all) / all).toFixed(3) : 0); now.append(bar, t, c, btn('Stop', 'wk-b r', stop)); }
+    now.hidden = !run; if (run) { const k = count(); set(nStep, stepT || 'Starting'); set(nCall, k.calls ? (k.max ? `call ${k.calls} of ${Math.max(k.calls, k.max)}` : `call ${k.calls}`) : ''); nBar.style.setProperty('--n', all && job.do !== 'change' ? (Math.min(n, all) / all).toFixed(3) : 0); }
     sides(); tools(run, e); cards(run); const p = !open && (run || fresh); pill.hidden = !p; if (p) { pill.textContent = run ? `Making your ${word()}${all && job.do !== 'change' ? ` \u00B7 ${Math.min(n, all)} of ${all}` : ''}` : `Your ${word()} is ready`; pill.dataset.run = run ? '1' : ''; } seg.hidden = !T || !paged(); bFull.hidden = !T || !(phase === 'show');
   }
   function tools(run, e) {
-    foot.replaceChildren(); const B = (x, f, c, l) => { const b = btn(x, 'wk-b ' + (c || ''), f, l); foot.append(b); return b; }, tog = (id, x) => { const b = B(x, () => { panel = panel === id ? '' : id; paint(); }, panel === id ? 'on' : ''); b.setAttribute('aria-expanded', panel === id ? 'true' : 'false'); };
+    const F = el('div'); const B = (x, f, c, l) => { const b = btn(x, 'wk-b ' + (c || ''), f, l); F.append(b); return b; }, tog = (id, x) => { const b = B(x, () => { panel = panel === id ? '' : id; paint(); }, panel === id ? 'on' : ''); b.setAttribute('aria-expanded', panel === id ? 'true' : 'false'); };
     if (!T) { foot.hidden = true; return; } foot.hidden = false; const blanks = arr(T.plan && T.plan.blanks);
-    if (slide && slide.of > 1) { foot.append(btn('\u2039', 'wk-b', () => V && V.slide(-1), 'Slide before'), el('span', 'wk-no', `${slide.n + 1} of ${slide.of}`), btn('\u203A', 'wk-b', () => V && V.slide(1), 'Next slide')); if (!run) B('Present', () => big(true), 'on'); }
-    if (!run) { B('Save', save, 'g'); if (blanks.length) tog('blanks', `Fill in ${blanks.length}`); } if (!PC()) tog('in', 'What is in it'); if (!run) { if (V && parts.length > 1) { const b = B('Point at a part', () => point(!spot), spot ? 'on' : ''); b.setAttribute('aria-pressed', spot ? 'true' : 'false'); } if (!run && maker.looks && T.kind !== 'game') tog('looks', 'Other looks'); if (Math.max((e && e.v) || 1, T.v || 1) > 1) { B('Undo', undo); tog('vs', 'Versions'); } if (T.state === 'part' && maker.resume) B('Finish it', () => maker.resume(T.id), 'on'); B('Put online', online); }
+    if (slide && slide.of > 1) { F.append(btn('\u2039', 'wk-b', () => V && V.slide(-1), 'Slide before'), el('span', 'wk-no', `${slide.n + 1} of ${slide.of}`), btn('\u203A', 'wk-b', () => V && V.slide(1), 'Next slide')); if (!run) B('Present', () => big(true), 'on'); }
+    if (!run) { B('Save', save, 'g'); if (blanks.length) tog('blanks', `Fill in ${blanks.length}`); } if (!PC()) tog('in', 'What is in it'); if (!run) { if (V && parts.length > 1) { const b = B('Point at a part', () => point(!spot), spot ? 'on' : ''); b.setAttribute('aria-pressed', spot ? 'true' : 'false'); } if (!run && maker.looks && T.kind !== 'game') tog('looks', 'Other looks'); const top = Math.max((e && e.v) || 1, T.v || 1, high.get(T.id) || 1); high.set(T.id, top); if ((T.v || 1) > 1) B('Undo', undo); if (top > 1) tog('vs', 'Versions'); if (T.state === 'part' && maker.resume) B('Finish it', () => maker.resume(T.id), 'on'); B('Put online', online); }
+    if (F.innerHTML !== foot.innerHTML) foot.replaceChildren(...F.childNodes);
   }
   /** on a phone there is no column: what was assumed, then the one open question, stand on a card over the foot of the thing until he taps it away */
   function cards(run) {
@@ -58,7 +61,7 @@ export function createWorkshop({ maker, room, voice, ask, note, confirm, copy, b
   const sec = (x) => el('h3', 'wk-k', x);
   function row(p, i) { const on = got.has(p.id), b = btn('', 'wk-r', () => { if (V) { V.go(p.id); V.mark(p.id); } if (!PC()) { panel = ''; paint(); } }); b.dataset.on = on ? '1' : ''; b.disabled = !on; b.append(el('i', '', on ? '\u2713' : String(i + 1)), el('span', '', one(p.label || p.id, 60))); if (p.id === stamp && running()) b.dataset.now = '1'; return b; }
   function sides() {
-    const y = side.scrollTop, was = side.dataset.p, p = PC() ? panel : panel; side.replaceChildren(); side.dataset.p = p; side.hidden = !PC() && !p; if (side.hidden) return;
+    const y = side.scrollTop, was = side.dataset.p, p = panel, key = T ? `${T.id} ${T.v} ${arr(T.plan && T.plan.blanks).length}` : ''; if (p === 'blanks' && was === p && side.dataset.k === key && side.querySelector('form')) return; side.dataset.k = key; side.replaceChildren(); side.dataset.p = p; side.hidden = !PC() && !p; if (side.hidden) return;
     if (!PC()) side.append(btn('\u00D7', 'wk-sx', () => { panel = ''; paint(); }, 'Close'));
     if (p === 'looks') looks(); else if (p === 'blanks') blanksForm(); else if (p === 'vs') versions(); else if (p === 'save') saves(); else {
       if (line) side.append(el('p', 'wk-line', line)); asks(); if (slide && slide.notes) side.append(sec('What to say here'), el('p', 'wk-e', slide.notes)); if (parts.length) { const g = el('div', 'wk-rows'); parts.forEach((x, i) => g.append(row(x, i))); side.append(sec(running() ? 'The parts' : 'What is in it'), g); }
@@ -124,10 +127,13 @@ export function createWorkshop({ maker, room, voice, ask, note, confirm, copy, b
 
   /* ------------------------------------------------------------------ the maker speaks */
   const jid = (e) => (e.job && typeof e.job === 'object' ? e.job.id : e.job), mine = (e) => !!(job && jid(e) === job.id), jobs = new Map();
+  /* how it stood before this order: a stopped or broken change goes back to exactly that */
+  let before = null; const on1 = () => { before = T && arr(T.sections).length ? JSON.parse(JSON.stringify(T)) : null; stamp = ''; line = job.said; told = false; old = null; follow = []; };
   function on(e) {
     if (!e || !e.type) return; const J = e.job && typeof e.job === 'object' ? e.job : jobs.get(e.job) || { id: e.job }, type = e.type;
     if (type === 'shelf') { refresh().then(paint); if (!e.quiet) shelf1(e); return; } if (type === 'show') { if (e.thing) openIt(e.thing); return; } if (type === 'save') { saving(); return; } if (type === 'wait') { if (e.text) note(one(e.text, 200)); return; }
-    if (type === 'start') { const change = !!e.change || J.do === 'change'; if (!change && !running() && !(job && job.id === J.id)) start(known(J, e)); else if (mine(e)) { job.wait = false; job.run = true; if (e.text && !line) line = one(e.text, 400); } else if (change && T && !running()) { job = known(J, { ...e, change: true }); } paint(); return; }
+    if (type === 'start' && !running() && T && (e.id || J.thing) === T.id && arr(T.sections).length && !(e.change || J.do === 'change')) { job = known(J, e); on1(); paint(); return; }      // the rest of a thing that stands here already
+    if (type === 'start') { const change = !!e.change || J.do === 'change'; if (!change && !running() && !(job && job.id === J.id)) start(known(J, e)); else if (mine(e)) { job.wait = false; job.run = true; if (e.text && !line) line = one(e.text, 400); } else if (change && T && !running()) { job = known(J, { ...e, change: true }); on1(); } paint(); return; }
     if (!mine(e)) return; if (e.calls) job.calls = e.calls; if (e.max) job.max = e.max; const S = e.thing && arr(e.thing.sections).length ? e.thing : null, t = S || (type === 'plan' && e.plan ? { id: e.id, kind: job.kind, title: e.title || job.title, v: 1, credits: [], ...(job.do === 'change' ? T : {}), plan: e.plan, css: e.css || (T && T.css) || '', sections: arr(e.plan.parts).map((p) => ({ id: p.id, label: p.label, html: (arr(T && T.id === e.id && T.sections).find((x) => x.id === p.id) || {}).html || '' })) } : null);
     if (type === 'step') { stepT = one(e.text, 160); if (scene && scene.on) scene.step(stepT); room.step(stepT); paint(); return; }
     if (type === 'check') { const F = arr(e.faults || e.found); stepT = one(e.text, 160) || (arr(e.fixed).length ? one(`Repaired: ${e.fixed[0]}`, 160) : F.length ? one(`Found: ${F[0]}`, 160) : 'Looking at it on a phone and a computer'); paint(); return; }
@@ -141,7 +147,7 @@ export function createWorkshop({ maker, room, voice, ask, note, confirm, copy, b
     }
     if (type === 'done') { end(S || T, e.result || { text: e.text, credits: e.credits }); return; }
     if (type === 'fail') {
-      if (S) T = S; const code = e.code || (e.error && e.error.code), words = one(e.text || (e.error && e.error.text), 300) || 'That did not work. Say it again.', c = code === 'cancelled' || code === 'stopped', change = job.do === 'change'; after(); refresh();
+      if (S) T = S; else if (job.do === 'change' && before && T && before.id === T.id) { T = before; parts = arr(T.plan && T.plan.parts).length ? T.plan.parts : parts; got = new Set(arr(T.sections).filter((x) => x.html).map((x) => x.id)); } const code = e.code || (e.error && e.error.code), words = one(e.text || (e.error && e.error.text), 300) || 'That did not work. Say it again.', c = code === 'cancelled' || code === 'stopped', change = job.do === 'change'; after(); refresh();
       if (T && got.size) { line = c ? (change ? 'Stopped. It is as it was.' : 'Stopped. What is there stays on your shelf.') : words; told = false; if (phase !== 'show') { reveal(T.css); load(T); } else if (V) V.settle(T); } else { note(c ? 'Stopped.' : words, 9000); if (scene) { scene.stop(); scene = null; } T = null; job = null; close(); phase = ''; } paint(); if (!c) say(words);
     }
   }
@@ -158,8 +164,8 @@ export function createWorkshop({ maker, room, voice, ask, note, confirm, copy, b
 
   async function take(j, text) {                                             // every job of the maker, whoever started it. His line comes back at once, the events tell the rest
     if (!j || typeof j !== 'object') return; const d = j.do || 'make'; if (j.id != null) jobs.set(j.id, j); void text;
-    if (d === 'make') { if (job && job.id === j.id) { job.raw = j; if (!line) line = one(j.said || j.text, 400); paint(); } else if (!running()) start(known(j)); return; }
-    if (d === 'change') { const id = j.thing && typeof j.thing === 'object' ? j.thing.id : j.thing || (T && T.id); if (running() && job.id !== j.id) return; if (!T || (id && T.id !== id)) { const t = j.thing && j.thing.sections ? j.thing : id ? await Promise.resolve(maker.open(id)).catch(() => null) : null; if (t) { await openIt(t); } } if (!T) return; job = { ...known(j), ...(job && job.id === j.id ? { run: job.run, calls: job.calls } : {}) }; stamp = ''; line = job.said; told = false; old = null; follow = []; if (spot) point(false); show(); paint(); return; }
+    if (d === 'make') { if (job && job.id === j.id) { job.raw = j; if (!line) line = one(j.said || j.text, 400); paint(); } else if (!running() && !(T && T.id === j.thing && arr(T.sections).length)) start(known(j)); return; }
+    if (d === 'change') { const id = j.thing && typeof j.thing === 'object' ? j.thing.id : j.thing || (T && T.id); if (running() && job.id !== j.id) return; if (!T || (id && T.id !== id)) { const t = j.thing && j.thing.sections ? j.thing : id ? await Promise.resolve(maker.open(id)).catch(() => null) : null; if (t) { await openIt(t); } } if (!T) return; if (job && job.id === j.id) { job.raw = j; job.said = job.said || one(j.said || j.text, 500); } else { job = known(j); on1(); } if (spot) point(false); show(); paint(); return; }
     if (d === 'shelf') { shelf1(); return; } if (d === 'save') { saving(j); return; }
     if (d === 'undo' || d === 'redo' || d === 'show' || d === 'open') { const r = await Promise.resolve(j.done).catch(() => null), t = r && (r.sections ? r : r.thing); if (!t || !t.sections) return; if (T && T.id === t.id && V) { swapTo(t); show(); } else openIt(t); }
   }

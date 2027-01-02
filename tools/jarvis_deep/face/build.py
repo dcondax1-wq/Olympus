@@ -129,6 +129,8 @@ def tree(tmp, pretend=False):
     # the maker (../make/index.js, team APPMAKE); the pretend one only when somebody asks for it by hand. The build scene: the site's own when it is there and finished, else the drawn one
     real = os.path.isfile(os.path.join(SRC, "make", "index.js"))
     maker = "./face/maker-pretend.js" if pretend else "./make/index.js" if real else ""
+    if pretend and real:                                              # the mind makes its own maker from ../make/index.js: then that one is the pretend one too
+        w("make/index.js", "export { createMaker } from '../face/maker-pretend.js';\n")
     film = "renaissance/jarvis-build.js"
     film = film if os.path.isfile(os.path.join(WEB, film)) and "STUB of the first push" not in read(os.path.join(WEB, film)) else ""
     w("making.js", (f"export {{ createMaker }} from '{maker}';\n" if maker else "export const createMaker = null;\n") + f"export {{ mountBuild }} from '{'../' + film if film else './face/scene.js'}';\n")

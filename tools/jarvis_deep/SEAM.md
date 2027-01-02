@@ -66,7 +66,7 @@ Jobs register themselves in `window.JHANDS`; the mind calls them. `ask: 'first'`
 ## The maker and the workshop (2027-01-02: APPMAKE makes, APPMIND calls, APPFACE shows)
 Who does what: the mind creates the maker and keeps it as `mind.maker`, hears with it before its order rule and answers with one line (`{ text: job.text, job }`: it stands in the workshop, no answer opens over
 it); the face listens with `maker.on(...)` and shows the workshop **by itself**. A mind without a maker gets one from `deep.js`. What is more than this: `make/SEAM.md` (APPMAKE).
-`env.openThing() -> id | ''` = the thing on the screen, for `hear(text, { open })`. `env.measure(thing, widths)` = the face's closed frame, to be handed to `createMaker({ measure })`.
+`env.openThing() -> id | ''` (the same as `env.ui.thing()`) = the thing on the screen, for `hear(text, { open })`. `env.measure(thing, widths)` = the face's closed frame, to be handed to `createMaker({ measure })`.
 ```js
 // make/index.js
 export function createMaker({ sample, db, uid, downloads, order, now, measure }) -> maker      // each may be null. order(thing) = the mind's "put it online" (his yes sheet)
