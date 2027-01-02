@@ -182,7 +182,7 @@ export function createCore(o) {
       step('Reading it again with colder eyes', 'think');
       try {
         const own = lane === 'own' || lane === 'mail', facts = [S.rec || '', ...S.evidence].filter(Boolean).join('\n\n');
-        const r = await call([{ role: 'user', content: sheetOf({ lane, web: false, look: false, desk: false, about: used === 'B' ? [] : about, gist: '', opened: [], before: null, follow: true, it: '' }) }, { role: 'user', content: COLD(q, { talk: talk(used === 'B' ? 'world' : own ? lane : 'own', 2), facts: cut(facts, 50000), draft: cut(out.body, 12000), decide: big }) }], tierOf(true), true), z = split(r.text);
+        const r = await call([{ role: 'user', content: sheetOf({ lane, web: false, look: false, desk: false, about: used === 'B' ? [] : about, gist: '', opened: [], before: null, follow: true, it: '', can: [] }) }, { role: 'user', content: COLD(q, { talk: talk(used === 'B' ? 'world' : own ? lane : 'own', 2), facts: cut(facts, 50000), draft: cut(out.body, 12000), decide: big }) }], tierOf(true), true), z = split(r.text);
         if (z.keep || !z.body.trim()) step('It holds', 'check'); else { out = { ...z, show: z.show || out.show, next: z.next.length ? z.next : out.next, note: out.note }; step(z.fixed ? `Corrected: ${z.fixed}` : 'Made it better', 'check'); }
       } catch (e) { if (e && e.code === 'cancelled') throw e; step('The second look did not finish: this is the first version', 'miss'); }      // the draft is paid for: a limit now never takes it away
     }

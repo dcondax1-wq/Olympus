@@ -35,6 +35,14 @@ export function write(q, now, tz) {
   return null;
 }
 
+/** "what is on my calendar tomorrow", "am i free friday at 3", "when is my next appointment": read, never a call to Claude -> { do: 'day' | 'free' | 'next', date, time, end, n } */
+export function look(q, now, tz) {
+  const s = strip(q), t = norm(s); if (t.split(' ').length > 13 || /\b(?:and|because|so that|why|how|prepare|should|suggest|e-?mail|inbox)\b/.test(t)) return null; const w = when(s, now, tz), n = /\b(?:this|next|the|my) week\b/.test(t) ? 7 : /\bweekend\b/.test(t) ? 2 : 1, x = { date: w.date, time: w.time, end: w.end, n, week: n === 7, weekend: n === 2, next: /\bnext week(?:end)?\b/.test(t) };
+  if (/^(?:when(?:'s| is)|what(?:'s| is)) my next (?:appointment|meeting|event|call)$/.test(t)) return { ...x, do: 'next' }; if (/^(?:am i|do i have time|are we) ?(?:free|busy|available|open)?\b/.test(t) && /\b(?:free|busy|available|time)\b/.test(t) && (w.date || n > 1)) return { ...x, do: 'free' };
+  const NOUN = /\b(?:calendar|agenda|appointments?|meetings?)\b|\bmy schedule\b/;
+  return NOUN.test(t) && /^(?:what(?:'s| is| do i have| have i got)?|whats|show(?: me)?|read(?: me)?|check|open|anything|do i have (?:anything|something|any (?:meetings?|appointments?|events?|calls?))|any (?:meetings?|appointments?|events?|calls?)|what (?:meetings?|appointments?|events?) do i have)\b/.test(t) && !/\b(?:add|put|make|create|delete|with|about)\b/.test(t) ? { ...x, do: 'day' } : null;
+}
+
 /** plan his days; or show the plan that stands */
 export function week(q) {
   const t = norm(strip(q)); const W = '(?:week(?:end)?|days?|tomorrow|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday)';
