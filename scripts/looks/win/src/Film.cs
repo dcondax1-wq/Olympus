@@ -50,7 +50,7 @@ class Film {
     [DllImport("mfreadwrite.dll", CharSet = CharSet.Unicode)] static extern int MFCreateSourceReaderFromURL(string u, IntPtr a, out IntPtr r);
     [DllImport("d3d11.dll")] static extern int D3D11CreateDevice(IntPtr ad, int type, IntPtr sw, uint flags, IntPtr lv, uint n, uint sdk, out IntPtr dev, out int level, out IntPtr ctx);
 
-    static Guid MT_MAJOR = new Guid("48eba18e-f8c9-4687-bf11-0a74c9f96a8f"), MT_SUB = new Guid("f7e34c9a-42e8-4714-b74b-cb29d72c35e5"), MT_SIZE = new Guid("1652c33d-d6b2-4012-b834-72030849a37d"), MT_RATE = new Guid("c459a2e8-3d2c-4e44-b132-fee5156c7bb0"), MT_STRIDE = new Guid("644b4e48-1e02-4516-b0eb-c01ca9d49ac6"),
+    static Guid LOW = new Guid("9c27891a-ed7a-40e1-88e8-b22727a024ee"), MT_MAJOR = new Guid("48eba18e-f8c9-4687-bf11-0a74c9f96a8f"), MT_SUB = new Guid("f7e34c9a-42e8-4714-b74b-cb29d72c35e5"), MT_SIZE = new Guid("1652c33d-d6b2-4012-b834-72030849a37d"), MT_RATE = new Guid("c459a2e8-3d2c-4e44-b132-fee5156c7bb0"), MT_STRIDE = new Guid("644b4e48-1e02-4516-b0eb-c01ca9d49ac6"),
         VIDEO = new Guid("73646976-0000-0010-8000-00AA00389B71"), RGB32 = new Guid("00000016-0000-0010-8000-00AA00389B71"), ARGB32 = new Guid("00000015-0000-0010-8000-00AA00389B71"),
         SR_D3D = new Guid("ec822da2-e1e9-4b29-a0d8-563c719f5269"), SR_VP = new Guid("fb394f3d-ccf1-42ee-bbb3-f9b845d5681d"), SR_AVP = new Guid("0f81da2c-b537-4672-a8b2-a681b17307a3"), RW_HW = new Guid("a634a91c-822b-41b9-a494-4de4643612b0"), PD_DUR = new Guid("6c990d33-bb8e-477a-8598-0d5d96fcd88a");
     const uint VS = 0xFFFFFFFC, MEDIA = 0xFFFFFFFF;
@@ -59,7 +59,7 @@ class Film {
     readonly IntPtr win; readonly int W, H; readonly string file, mode; readonly Action<string> log;
     Thread th; volatile bool stop; readonly ManualResetEvent go = new ManualResetEvent(false); readonly ManualResetEvent first = new ManualResetEvent(false);
     IntPtr dev, ctx, mgr, chain, reader, timer; int cw, ch; bool card; long length; long loopAt; int loops;
-    public volatile bool Playing; public string Way = ""; public int Shown, Loops, Late; public double WorstLoopMs, WorstMs; public event Action Started;
+    public volatile bool Playing; public string Way = ""; public int Shown, Loops, Late, Back; public double WorstLoopMs, WorstMs; public event Action Started;
 
     public Film(IntPtr win, int w, int h, string file, Action<string> log) { this.win = win; W = w; H = h; this.file = file; this.log = log; mode = Environment.GetEnvironmentVariable("LOOKS_FILM") ?? ""; }
     public void Start() { th = new Thread(Run); th.IsBackground = true; th.SetApartmentState(ApartmentState.MTA); th.Name = "film"; th.Priority = ThreadPriority.AboveNormal; th.Start(); }
@@ -86,7 +86,7 @@ class Film {
     void Open(string way) {
         card = way != "memory"; IntPtr at = IntPtr.Zero, mt = IntPtr.Zero, nt = IntPtr.Zero;
         try {
-            N.Ok(MFCreateAttributes(out at, 4), "attributes");
+            N.Ok(MFCreateAttributes(out at, 4), "attributes"); if (Environment.GetEnvironmentVariable("LOOKS_LOW") == "1") N.Call<SetU32>(at, 21)(at, ref LOW, 1);
             if (card) {
                 int lv; N.Ok(D3D11CreateDevice(IntPtr.Zero, way == "warp" ? 5 : 1, IntPtr.Zero, 0x20 | (way == "warp" ? 0u : 0x800u), IntPtr.Zero, 0, 7, out dev, out lv, out ctx), "device");
                 if (way == "card" && IsBasic()) throw new Exception("no graphics card");
@@ -127,7 +127,7 @@ class Film {
         for (int empty = 0; empty < 200; empty++) {
             uint act, fl; long ts; IntPtr s; N.Ok(N.Call<Read>(reader, 9)(reader, VS, 0, out act, out fl, out ts, out s), "read");
             if ((fl & 1) != 0) { N.Free(ref s); throw new Exception("the decoder stopped"); }
-            if (s != IntPtr.Zero) { lastTs = ts; return new Pic { s = s, due = loopAt + ts, loop = loops }; }
+            if (s != IntPtr.Zero) { if (ts < lastTs) Back++; lastTs = ts; return new Pic { s = s, due = loopAt + ts, loop = loops }; }
             if ((fl & 2) != 0) { loopAt += Math.Max(length > 0 && Math.Abs(length - lastTs) < 2000000 ? length : 0, lastTs + 333333); loops++; lastTs = 0; PV v = new PV(); v.vt = 20; v.v = 0; Guid z = Guid.Empty; N.Ok(N.Call<Seek>(reader, 8)(reader, ref z, ref v), "back to the start"); }
         }
         throw new Exception("no pictures");
