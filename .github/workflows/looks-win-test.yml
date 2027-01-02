@@ -1,0 +1,27 @@
+# The five looks (scripts/looks/win) on a real Windows: the owner's line, pictures, measurements, going back. Only for this one branch; results on lab-looks-win-<part>.
+name: looks-win-test
+on:
+  push:
+    branches: ['night-0102-looks-win']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [first]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: test
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\win_harness\looks_lab.ps1 -Part ${{ matrix.part }}
+      - name: keep the result
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p /tmp/o && cp -r lab_out/. /tmp/o/ 2>/dev/null || true
+          cd /tmp/o && git init -q && git checkout -q -b lab && git add -A && git -c user.name=lab -c user.email=noreply@github.com commit -q --allow-empty -m "lab result ${{ github.sha }}" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lab:lab-looks-win-${{ matrix.part }}
