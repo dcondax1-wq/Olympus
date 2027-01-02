@@ -8,7 +8,7 @@
  * nq/hubs/{vol,gamma,liquidity,events}.json, nq/brief.json, renaissance/agency_bot.json, agency/{leads,demos}/summary.json.
  * PRIVATE: the Planner is read from this phone's own storage and only drawn; it is never sent. Personal is a closed lock: nothing of it is read here.
  * Trading is his call: no monitor invites a trade. Ink: red = pale ice, green = grid behind the glass, blue = violet. Test: tests/test_jarvis_room.cjs */
-import { createNow, etDay, dayName, safe } from '../jarvis/now.js?v=12';
+import { createNow, etDay, dayName, safe } from '../jarvis/now.js?v=13';
 import { paintHolo, shapeOf } from '../jarvis/viz/holo.js?v=2';
 
 const HERE = typeof matchMedia === 'function' && !matchMedia('(max-width: 899px), (pointer: coarse)').matches ? 'computer' : 'phone';      // what he holds or sits at

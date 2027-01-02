@@ -4,7 +4,7 @@
  *     tasks   [{ title, due 'YYYY-MM-DD', time 'HH:MM', done }]      rows   the accounts (now.js world().rows)      screens   the monitors (jarvis-screens.js)      trades   trades.json, live ones
  *   ofScreen(monitor) -> the picture of a part he tapped            tasksOf(list, saved) -> tasks            firstOf(tasks, now) -> the one thing that matters first, in his words
  * Rules: a picture whose numbers are not the words' numbers is left out. No data = no picture. Nothing is worked out here that the files or the words do not say. */
-import { given, solid, factOf } from './visuals-holo.js?v=1';
+import { given, solid, factOf } from './visuals-holo.js?v=2';
 const HERE = typeof matchMedia === 'function' && !matchMedia('(max-width: 899px), (pointer: coarse)').matches ? 'computer' : 'phone';      // what he holds or sits at
 const obj = (x) => x && typeof x === 'object' && !Array.isArray(x), arr = (x) => (Array.isArray(x) ? x : []), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null), str = (s, n = 200) => (s == null || typeof s === 'object' ? '' : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

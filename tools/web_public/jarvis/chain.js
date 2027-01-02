@@ -29,23 +29,23 @@
 //   opts.mods = { data, answers, biz, brain, assistant, tools }: modules handed in (node tests); a key set to null = that module is absent
 // Plain ES2020 (Safari 15+), no lookbehind. tests/test_jarvis_chain.mjs runs it in node.
 
-import { safe } from './now.js?v=12';
+import { safe } from './now.js?v=13';
 import { followOn, sums } from './follow.js?v=1';
 import { budgetOf } from './extra/words.js'; import { soften, formula, hisPart, seek, HARD, WRITES, GEAR, WEIGHS, bare as frontBare, createFront } from './front.js';
 import { kindOf as topicWord } from './extra/thread.js';          // one fixed word for what a private turn was about (never his words)
 import './hands.js';          // window.JHANDS: the one list of what he can do, there before the packs are made
-import { createHuman } from './human.js?v=3';
-import { dark, urgent, hold, going, ended, elsewhere, itsOver, stayOn, callsPerson, GLAD, LIFE } from './plain.js?v=7';
+import { createHuman } from './human.js?v=4';
+import { dark, urgent, hold, going, ended, elsewhere, itsOver, stayOn, callsPerson, GLAD, LIFE } from './plain.js?v=8';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').replace(/[ \t]+/g, ' ').trim().slice(0, n || 2000);
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=27', biz: './biz.js?v=b27', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=15', fixit: './fixit.js?v=17', now: './now.js?v=12', agent: './agent.js?v=19',
-  book: './book.js?v=11', meaning: './meaning.js?v=10', phone: './meaning-phone.js?v=2', vault: './vault-link.js?v=8',
-  talk: './talk.js?v=7', jobs: './jobs.js?v=2', checkup: './checkup.js?v=2' };
+export const PATHS = { data: './data.js', answers: './answers.js?v=28', biz: './biz.js?v=b27', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=15', fixit: './fixit.js?v=17', now: './now.js?v=13', agent: './agent.js?v=20',
+  book: './book.js?v=12', meaning: './meaning.js?v=11', phone: './meaning-phone.js?v=2', vault: './vault-link.js?v=9',
+  talk: './talk.js?v=8', jobs: './jobs.js?v=3', checkup: './checkup.js?v=2' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',

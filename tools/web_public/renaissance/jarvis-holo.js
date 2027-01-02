@@ -8,8 +8,8 @@
  * Solid things (k 4 faces, 5 letters on them, 7 edges) come in units: a unit hides what lies behind it. update(v) changes the one with that id in place, next(n) = the next step of a how-to.
  * One canvas, drawn only while something moves (coming together, his finger, the glide after it). Reduce Motion: it stands there finished. Every number is the one in the
  * data, never rounded into another; a point with a fourth number stands flat before him (lists under a turned shape stay easy to read); a value that is missing is a dash and no bar. Letters are never bent and never lie on one another. Nothing follows the phone's tilt. */
-import { more as KINDS } from './jarvis-holo-kinds.js?v=2';
-import { solid as THINGS, SOLID } from './jarvis-holo-solid.js?v=1';
+import { more as KINDS } from './jarvis-holo-kinds.js?v=3';
+import { solid as THINGS, SOLID } from './jarvis-holo-solid.js?v=2';
 const TAU = Math.PI * 2, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => 1 - (1 - cl(t)) ** 3;
 const LAND = {};
 const INK = ['238,232,252', '197,139,255', '140,86,240', '255,92,122'], FB = 'Rajdhani, -apple-system, system-ui, sans-serif', FD = FB;

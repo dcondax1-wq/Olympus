@@ -19,7 +19,7 @@
 // Kept on this phone in 'jarvis.human.v1': which line was said last, and whether a shortcut or the key was explained before. No network of its own, no DOM.
 // Plain ES2020, no lookbehind (Safari 16). Test: tests/test_jarvis_human.mjs
 import { placeish } from './make/towns.js';
-import { sentences, dayName, etDay } from './now.js?v=12';
+import { sentences, dayName, etDay } from './now.js?v=13';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
 let Wit = null; import('./wit/door.js').then((m) => m.when((w) => { Wit = w; })).catch(() => { /* the lines here do */ });          // never the same line twice, and what a person would say (jarvis/wit)

@@ -1,12 +1,12 @@
 // The second brain: what is shown and what a finger does (renaissance/second-brain.html). Light = gl.js, the model = shape.js, the other shapes = forms.js, the notes = data.js, colours = looks.js.
 // brain (k 0) <-> a shape (k 1): every note follows its own goal, so any change is a flight, never a cut. Test hook: window.SB.
-import { load, add as addNotes, noMoney, AREAS } from './data.js?v=5';
+import { load, add as addNotes, noMoney, AREAS } from './data.js?v=6';
 import { ledger, sums, calendar, dollars, side, SAID } from './money.js?v=1';
 import { vessels, inside } from './flesh.js?v=1';
 import { fetchAnatomy, fetchFine, grow } from './anatomy.js?v=3';
 import { light } from './gl.js?v=6';
 import { model, seats, ANCHOR, spineAt } from './shape.js?v=2';
-import { FORMS, shape } from './forms.js?v=3';
+import { FORMS, shape } from './forms.js?v=4';
 import { world, tick, place, nameAt, couriers, carry } from './alive.js?v=1';
 import { createFinder } from './find.js?v=1';
 import { createReader } from './read.js?v=1';
@@ -275,7 +275,7 @@ const READ = createReader({ h, btn, icon, X, D: () => D, hex: (a) => T.areaHex[a
 const HERE_ = 'On this phone';
 async function sparks() {
   const L = [], own = new Map(); D.path.forEach((p, i) => { const k = p.slice(0, p.lastIndexOf('/') + 1); if (k && !own.has(k)) own.set(k, D.folder[i]); }); const folder = (name) => { let f = D.folders.findIndex((x) => x[0] === name); if (f < 0) { f = D.folders.length; D.folders.push([name, 6]); } return f; }, of = (p) => { let k = p.slice(0, p.lastIndexOf('/') + 1); while (k) { if (own.has(k)) return own.get(k); k = k.slice(0, k.slice(0, -1).lastIndexOf('/') + 1); } return folder('Your notes'); };
-  if (D.mine) try { const at = new Map(D.path.map((p, i) => [p, i])); for (const x of await (await import('../os/notes.js?v=5')).fresh(new Set(D.path))) if (!/\bblitz\b/i.test(x.title + x.line)) L.push({ ...x, folder: of(x.path), to: x.links.map((p) => at.get(p)).filter((i) => i != null) }); } catch (e) { /* no connection: the map is enough */ }
+  if (D.mine) try { const at = new Map(D.path.map((p, i) => [p, i])); for (const x of await (await import('../os/notes.js?v=6')).fresh(new Set(D.path))) if (!/\bblitz\b/i.test(x.title + x.line)) L.push({ ...x, folder: of(x.path), to: x.links.map((p) => at.get(p)).filter((i) => i != null) }); } catch (e) { /* no connection: the map is enough */ }
   try { const q = JSON.parse(localStorage.getItem('oly.journal.q') || '[]'), z = new Date().getTimezoneOffset() * 6e4; for (const x of Array.isArray(q) ? q.slice(-20) : []) { let t = x && !x.forget && typeof x.say === 'string' ? x.say.replace(/\s+/g, ' ').trim().slice(0, 300) : ''; if (!D.mine) t = t.replace(/\$\s?[\d.,]+\s?[km]?\b/gi, '…'); if (!t || /\bblitz\b/i.test(t)) continue; L.push({ title: shorter(t, 48), line: t, folder: folder(HERE_), date: x.at ? new Date(x.at - z).toISOString().slice(0, 10) : week7()[6], path: '', to: [] }); } } catch (e) { /* nothing waits */ }
   if (!L.length) return; NEW = arrive(L.reverse()).reverse(); if (!NEW.length) return; const b = btn('', `${n0(NEW.length)} new`, fresh_, { 'aria-label': `${many(NEW.length, 'new note')}, show them` }); $('sum').append(' · ', b);
 }

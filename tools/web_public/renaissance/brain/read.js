@@ -4,7 +4,7 @@ const KEY = 'n';
 export function createReader(A) {
   const { h, btn, icon, X } = A, el = document.getElementById('read'), R = { on: false, i: -1, path: '', el, open, close, shut }; let turn = 0, pushed = false, N = null, down = null, from = null;
   const bar = h('div', 'bar'), grip = h('i', 'grip'), x = btn('x', null, close, { 'aria-label': 'Close the note' }), box = h('div', 'in'); x.append(icon(X)); bar.append(grip, x); el.replaceChildren(bar, box); box.tabIndex = -1;
-  const notes = () => N || (N = import('../os/notes.js?v=5').then((m) => { const s = h('style', '', m.CSS); document.head.append(s); return m; }).catch((e) => { N = null; throw e; }));
+  const notes = () => N || (N = import('../os/notes.js?v=6').then((m) => { const s = h('style', '', m.CSS); document.head.append(s); return m; }).catch((e) => { N = null; throw e; }));
   const at = (p) => `#${KEY}=${encodeURIComponent(p)}`, day = (d) => (d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' }) : '');
   function head(i, path, title) {
     const D = A.D(), k = h('p', 'k'), hd = h('div', 'hd'); if (i >= 0) { el.style.setProperty('--c', A.hex(D.area[i])); k.append(h('i'), [D.folders[D.folder[i]][0], day(D.date[i])].filter(Boolean).join(' · ')); } else k.append(h('i'), path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : 'Your notes'); hd.append(k, h('h2', '', title)); return hd;

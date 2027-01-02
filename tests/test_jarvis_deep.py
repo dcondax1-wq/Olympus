@@ -276,7 +276,7 @@ def samples_and_modules(tmp):
     check("g. agency/factory/samples.json (invented clients with streets) is out twice: by its name and by its marks", J.practice(fac) and bool(J.NOT_DATA.search("agency/factory/samples.json")))
 
     src = put(os.path.join(tmp, "src3"), {
-        "deep.js": "import './brain.js?v=3';\nimport { mind } from './mind/index.js?v=2';\nexport { mind };", "brain.js": "export const top = 1;",
+        "deep.js": "import './brain.js?v=3';\nimport { mind } from './mind/index.js?v=3';\nexport { mind };", "brain.js": "export const top = 1;",
         "mind/index.js": "import { top } from '../brain.js?v=3';\nimport * as now from '../../jarvis/now.js';\nexport * from './brain.js';\nexport const mind = [top, now];\nexport const late = () => import('./sub/far.js');",
         "mind/brain.js": "export const inner = 2;", "mind/sub/far.js": "import '../../brain.js';"})
     t = os.path.join(tmp, "tree")

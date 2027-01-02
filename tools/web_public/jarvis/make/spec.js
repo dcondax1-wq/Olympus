@@ -23,7 +23,7 @@
 //   look    = { colour, name }                    colour of JARVIS himself; name = what stands at the top of the screen
 // Tests: node tests/test_p0101_make_spec.mjs
 import { orderIn } from '../safety1.js';
-import { dark, urgent } from '../plain.js?v=7';
+import { dark, urgent } from '../plain.js?v=8';
 export const KINDS = ['counter', 'list', 'note', 'timer', 'countdown', 'clock', 'chart', 'link', 'feed', 'ask', 'calc', 'pick', 'steps', 'page'];
 export const FEEDS = ['weather', 'coin', 'rate', 'news', 'stories'];
 export const COLOURS = { violet: '#a855f7', blue: '#3b82f6', ice: '#38d4f0', teal: '#2dd4bf', green: '#4ade80', lime: '#a3e635', orange: '#fb8c3c', red: '#ff4d6d', pink: '#f472b6', white: '#e8e6f0' };

@@ -1,6 +1,6 @@
 // THE WRITER (STUDIOAI, 2027-01-02). With his own free Google or Groq key one sentence becomes a planned, fully written, checked and repaired thing: a website first, then every kind PAPERS defines.
 //   import { createWriter, lean, full, inline, settle } from './ai/index.js';
-//   const w = createWriter({ key });          key = nothing (his keys in 'jarvis.smart' on this device) | 'AIza..' | { gemini, groq, openrouter } | () => one of these. The paid kind is never used.
+//   const w = createWriter({ key });          key = nothing (his keys in 'jarvis.smart' on this device) | 'AIza..' or 'AQ...' | { gemini, groq, openrouter } | () => one of these. The paid kind is never used.
 //                                             { shelf: async (words, { used, big }) => ({ src: 'data:..', title, by, licence, licenceUrl, source }) | null } is asked when Commons has nothing: pictures we carry ourselves (no `by` = no credit line, for CC0)
 //   w.ready()                                 true = a key is there, he is online and not every model is resting
 //   w.write({ kind, spec, plan, brief, text, id, onPlan, onSection, onStep, signal }) -> Promise<thing>          text = his sentence (else spec.text / spec.wish). Fails with an Error whose .plain is one plain sentence for him: the key-free build stands

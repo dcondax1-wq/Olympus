@@ -8,7 +8,7 @@
 // Test: node tests/test_n0101_reader_gist.mjs
 import { low, core, DESK } from './ear.js?v=4';
 import { english } from './spanish.js?v=1';
-import { PRICES } from './drafts.js?v=1';
+import { PRICES } from './drafts.js?v=2';
 
 const MO = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, ninety: 90, couple: 2, 'a couple': 2, 'a couple of': 2, 'a few': 3 }, N = '(\\d+|' + Object.keys(NUM).sort((a, b) => b.length - a.length).join('|') + ')', num = (x) => (/^\d/.test(x) ? +x : NUM[x]);

@@ -11,7 +11,7 @@ async function open_() {
 }
 /** -> { mine, why, areas, folders: [name, area], N, title[], folder[], area[], links[], date[], line[], path[], E: Uint32Array [a,b,...], when: Float32Array, days: sorted dates, near(i) } */
 export async function load() {
-  let d = null, why = ''; if (hasKey()) { try { d = await (await import('../os/notes.js?v=5')).vaultMap(); } catch (e) { why = e.said || 'Your notes did not open. Check the connection.'; } } const mine = !!d; if (!d) d = await open_();
+  let d = null, why = ''; if (hasKey()) { try { d = await (await import('../os/notes.js?v=6')).vaultMap(); } catch (e) { why = e.said || 'Your notes did not open. Check the connection.'; } } const mine = !!d; if (!d) d = await open_();
   const N = d.n.length, E = Uint32Array.from(d.e), col = (k) => d.n.map((x) => x[k]), folder = col(1), date = col(3), o = { mine, why, areas: d.a, folders: d.g, N, title: col(0), folder, area: folder.map((f) => d.g[f][1]), links: col(2), date, line: col(4), path: col(5), E }; return weave(o);
 }
 /** notes that are newer than the map ([{ title, folder, date, line, path, to: [the notes it links to] }]), put behind the others */

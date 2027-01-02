@@ -25,7 +25,7 @@ export function path(D, hits) {
 }
 let link = null, asked = 0;
 /** JARVIS's reader of his notes, once: every word of every note. null without his key */
-export function words(D) { if (!D.mine) return Promise.resolve(null); return link || (link = import('../../jarvis/vault-link.js?v=8').then(async (m) => { const V = m.createVaultLink({ store: { get: async () => null, set: async () => {}, del: async () => {} } }); await V.ready; return V; }).catch(() => { link = null; return null; })); }
+export function words(D) { if (!D.mine) return Promise.resolve(null); return link || (link = import('../../jarvis/vault-link.js?v=9').then(async (m) => { const V = m.createVaultLink({ store: { get: async () => null, set: async () => {}, del: async () => {} } }); await V.ready; return V; }).catch(() => { link = null; return null; })); }
 const place = (D) => { let M = low.get(D.path); if (!M || M.size0 !== D.N) { M = new Map(D.path.map((p, i) => [p, i])); M.size0 = D.N; low.set(D.path, M); } return M; };
 /** what his notes say: { hits: [{ i, line, name }], answer, all: every note was looked at } . quick: while he types (nothing is fetched) */
 export async function know(D, q, { quick = false, most = quick ? 40 : 6 } = {}) {

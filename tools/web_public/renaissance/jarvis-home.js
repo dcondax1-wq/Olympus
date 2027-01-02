@@ -15,10 +15,10 @@
  * window.JHOME = { refresh, brief, stop, front(reply, question), room }. Tests: tests/test_jarvis_page.cjs, test_jarvis_brief.mjs, test_jarvis_core_live.cjs. */
 import { dataOf } from '../jarvis/hud.js?v=11';
 import { hourly, hourOf, timeOf } from './jarvis-log.js?v=4';
-import './jarvis-thread.js?v=6';
-import './jarvis-scenes.js?v=3';
-import { choose, part, first, why } from './jarvis-picture.js?v=4';
-import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=11';
+import './jarvis-thread.js?v=7';
+import './jarvis-scenes.js?v=4';
+import { choose, part, first, why } from './jarvis-picture.js?v=5';
+import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=12';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || R.dataset.fx === 'off'; } catch (e) { return false; } };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -45,7 +45,7 @@ addEventListener('online', said); addEventListener('offline', said);
 const P = {}; { const fh = $('jfacts'); for (const k of ['z', 'a', 'b', 'n', 'p']) { const p = el('div', 'jhud-p'), l = el('span', 'jhud-pl'), v = el('b', 'jhud-pv'), s = el('span', 'jhud-ps'); p.dataset.k = k; p.append(l, v, s); if (k === 'p') p.hidden = true; fh.append(p); P[k] = { p, l, v, s }; } }
 /** his own pause is no accident: a silent PC or a stopped bot reads PAUSED, calm. Red stays for a keep-alive trade that comes due while the PC says nothing */
 let rested = null; const calmed = (d) => { const b = rested && rested.paused && d.arcs.find((x) => x.k === 'b'); if (!b || !/^(DOWN|NT CLOSED|PC OFF|—)$/.test(b.big)) return d; const due = b.tone === 'bad' && rested.due !== null && rested.due <= 1; return { ...d, arcs: d.arcs.map((x) => (x !== b ? x : due ? { ...b, big: 'TRADE DUE', sub: `${rested.day}, PC silent`, tone: 'bad' } : { ...b, big: 'PAUSED', sub: `until ${rested.until}`, tone: 'off' })) }; };
-const askPause = () => import('./jarvis-screens.js?v=16').then((m) => m.pause()).then((p) => { rested = p; if (raw0) { setData(raw0); dispatchEvent(new Event('jarvis:numbers')); } }).catch(() => { /* the plain words stay */ }); let raw0 = null;
+const askPause = () => import('./jarvis-screens.js?v=17').then((m) => m.pause()).then((p) => { rested = p; if (raw0) { setData(raw0); dispatchEvent(new Event('jarvis:numbers')); } }).catch(() => { /* the plain words stay */ }); let raw0 = null;
 function setData(d) {
   if (!d || !Array.isArray(d.arcs)) return; raw0 = d; d = calmed(d); H.data = d; let rest = 0;
   for (const a of d.arcs) { const p = P[a.k]; if (p) { p.l.textContent = a.label; p.v.textContent = a.big; p.s.textContent = a.sub; p.p.dataset.tone = a.tone; } if (a.k === 'b') rest = a.tone === 'off' || /PAUSED|OFF|CLOSED/.test(a.big) ? 1 : 0; }
@@ -60,7 +60,7 @@ host.dataset.motion = H.motion;
 let scr = null, scrAt = 0, scrT = 0;
 async function walls() {
   if (Date.now() - scrAt < 4000) { clearTimeout(scrT); scrT = setTimeout(walls, 4200); return; } scrAt = Date.now();
-  if (!scr) scr = await import('./jarvis-screens.js?v=16').catch(() => null); if (!scr) return;
+  if (!scr) scr = await import('./jarvis-screens.js?v=17').catch(() => null); if (!scr) return;
   try { list = (await scr.screens()) || []; } catch (e) { return; } window.JPICTURE.screens = list;
   if (room) { try { room.screens(list); } catch (e) { /* bare glass */ } } const U = $('mons'), open = $('mon'); U.textContent = '';
   list.forEach((s) => { const li = el('li'), b = el('button'); b.type = 'button'; b.append(el('b', '', s.name)); if (s.say) b.append(el('span', '', s.say)); b.addEventListener('click', () => tapped(s.id)); li.append(b); U.append(li); });
@@ -207,7 +207,7 @@ function draw() {
 let told = null, whyOn = ''; { const l = $('jline'), tap = () => { if (H.state === 'listening' || place !== 'home' || !told) return; whyOn = whyOn === told.line ? '' : told.line; const w = told.say || why(told); draw(); if (whyOn && window.JPAGE) { window.JPAGE.prime(); window.JPAGE.say(w); } }; l.addEventListener('click', tap); l.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } }); }
 addEventListener('jarvis:tasks', () => draw());
 const refresh = () => read().then(draw);
-import('./jarvis-edge.js?v=3').catch(() => { /* the page works without them */ }); addEventListener('jarvis:hello', () => draw()); import('./jarvis-hello.js?v=2').catch(() => { /* the plain line stays */ });
+import('./jarvis-edge.js?v=3').catch(() => { /* the page works without them */ }); addEventListener('jarvis:hello', () => draw()); import('./jarvis-hello.js?v=3').catch(() => { /* the plain line stays */ });
 
 /* what the answer card says about itself moves the page */
 new MutationObserver(mode).observe(card, { attributes: true, attributeFilter: ['data-empty', 'data-busy'] }); new MutationObserver(mode).observe($('ansa'), { attributes: true, attributeFilter: ['data-wait'] });

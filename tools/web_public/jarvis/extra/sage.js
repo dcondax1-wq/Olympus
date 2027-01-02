@@ -2,7 +2,7 @@
 //   sage.hear(text, { smart }) -> reply | null     at once, no network. smart = an AI answers: then only exact sums are taken here
 //   sage.note(text, reply)      every finished answer, whoever gave it ("simpler" works on that one too)      sage.last() -> { kind: 'sum'|'weigh'|'topic'|'argue'|'advice', topic, options, value, at } | null      sage.fresh() forgets
 // The same as window.JSAGE. Strict: an order (open, play, call, remind), his desk, what the gate refuses and what he only tells are not for these ears. Tests: tests/night0102/know_*.mjs
-import { dark, urgent } from '../plain.js?v=7';
+import { dark, urgent } from '../plain.js?v=8';
 import { createSums } from './sums.js'; import { createWeigh, facts } from './weigh.js';
 import * as EASY from '../world/easy.js'; import * as ARGUE from '../world/argue.js'; import * as ADVICE from '../world/advice.js'; import * as SIZE from '../world/compare.js'; import * as DF from '../world/differ.js'; import { both } from '../world/choices.js'; import * as VIEW from '../world/views.js'; import * as SCENE from '../world/scenes.js';
 

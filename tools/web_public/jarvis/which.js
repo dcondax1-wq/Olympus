@@ -77,7 +77,8 @@ export function createWhich(o) {
     const a = args || {}, L = await tasks(); if (FINDS.test(tool)) return after(g, L, () => run0(tool, args)); const t = find(L, a.task || a.what || a.id || ''); return may(g, t, L) ? run0(tool, args) : held(g, { t: t || (a.what || a.task ? { title: String(a.what || a.task), lost: true } : null), run: [tool, a] });
   }
   async function say(text) {
-    const g = gate() || (open.some((x) => ` ${low(x.text)} `.includes(` ${low(text)} `)) ? null : loose(text)); if (!g) return say0(text);          // "good. back to that reminder make it 9" reaches the engine as "make it 9": a part of a sentence that names the thing if (UNDO.test(low(text).replace(LEAD, ''))) return back(g, () => say0(text));
+    const g = gate() || (open.some((x) => ` ${low(x.text)} `.includes(` ${low(text)} `)) ? null : loose(text)); if (!g) return say0(text);          // "good. back to that reminder make it 9" reaches the engine as "make it 9": a part of a sentence that names the thing
+    if (UNDO.test(low(text).replace(LEAD, ''))) return back(g, () => say0(text));
     const L = await tasks(), can = (x) => quiet(() => get0('can?q=' + encodeURIComponent(text) + x)); if (!g.danger && L.some((t) => said(g.text, t.title))) return say0(text);          // "move the dentist to friday, i cant make it": he names it
     if (!points(text)) {          // another ear made a whole sentence of it ("cancel it" -> "delete the task call the dentist"): his own words count, not those
       const t = L.find((y) => said(text, y.title)); if (!t || may(g, t, L)) return say0(text); const c = await can(''); return !c || TAKES.test(c.tool || '') ? held(g, { t }, ASK) : say0(text);

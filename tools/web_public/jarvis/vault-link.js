@@ -12,8 +12,8 @@
 //   search(q, n, { quick: true }) = from what is here already, no note fetched (while he types). Hits: { path, title, name, date, snippet, lines, cover, ... }
 //   Every note is known after one request when .olympus/words.json is in the vault (obsidian.js); a note's own words come when it is opened or answers. recentDays(n) = his notes of the last n days
 //   status().busy = the notes are being read (done / total). o (tests): { store, storage, kv, fetch, picker, now }
-import { createVault, parseNote, tokens, plainText, ymdOf, safePath, nameOf, dateOf, CFG_KEY } from './obsidian.js';
-import { createRecall, recallMatch } from './recall.js?v=4';
+import { createVault, parseNote, tokens, plainText, ymdOf, safePath, nameOf, dateOf, CFG_KEY } from './obsidian.js?v=10';
+import { createRecall, recallMatch } from './recall.js?v=5';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), str = (v, n) => String(v == null ? '' : v).slice(0, n || 4000);
 const SKIP_DIR = /^(\.|node_modules$)/, MAX_NOTES = 8000, MAX_BYTES = 300000, MAX_DEPTH = 12, SLICE = 12, STALE = 120e3, GH_STALE = 600e3;

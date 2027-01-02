@@ -12,7 +12,7 @@
 //   on(fn)  hear every change; also the event `jarvis:local`            browser / own: { turnOn(), turnOff(), ... }, for a button of his only, never because an AI or a page said so
 import { createBrowserBrain } from './chrome.js?v=1';
 import { createDeviceBrain } from './device.js?v=1';
-import { sheet, notes, fit, tidy, circles, whole, aloud } from './words.js?v=1';
+import { sheet, notes, fit, tidy, circles, whole, aloud } from './words.js?v=2';
 const MINE = /\b(?:my|mine|our|i'?m|i am|i'?ve|i have|i was|i did|i feel|i (?:told|lost|owe|earn|make|hate|love|need))\b/i;
 
 /** it stopped inside a sentence, on the same line as a whole one (no list, no poem, no code) */

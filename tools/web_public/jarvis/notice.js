@@ -1,6 +1,6 @@
 // WHAT JARVIS NOTICES (12-30): reads what is already here (the published files, his Planner, his bills, what he told JARVIS, the clock) and finds at most three
 // things worth saying now. Most days and most hours it finds nothing, and then it says nothing.
-//   import { notice, createNotice } from './notice.js?v=3';
+//   import { notice, createNotice } from './notice.js?v=4';
 //   notice(D, S)  -> [{ id, kind, text, why, do, ask, level, usd, hours, sig, private }]      pure: the same data and the same clock give the same answer. 3 at most, best first
 //        text one plain sentence   why the number behind it, and where it is from   do the one thing to do ('' = nothing)   ask his question to hear more
 //        level 'must' (it costs money today or tomorrow) | 'soon' | 'tip' | 'good'            hours time left (null = no clock on it)
@@ -11,7 +11,7 @@
 // Rank: dollars first (log scale), then the time left. Never the same thing twice in a day unless it changed. During his shift and at night only 'must' and what is due.
 // Rules it never breaks: no trade, no size, no start script, no phrase (now.js safe() reads every line); numbers only from the data; everything out of his Planner, his
 // bills and his memory is marked private and never leaves the phone. Plain ES2020, no DOM. Test: tests/test_n1230_notice.mjs (a year of invented days).
-import { safe, sentences, createNow, dayName } from './now.js?v=12';
+import { safe, sentences, createNow, dayName } from './now.js?v=13';
 import { workOf, goalsOf } from './learn.js?v=2';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), arr = (x) => (Array.isArray(x) ? x : []), obj = (x) => (isObj(x) ? x : {}), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);

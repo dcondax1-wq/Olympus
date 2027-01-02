@@ -18,7 +18,7 @@
 // Outside hosts: api.groq.com, generativelanguage.googleapis.com, openrouter.ai, api.anthropic.com (each only with his own key for it).
 // Plain ES2020, no DOM, no lookbehind (Safari 16). Test: tests/test_jarvis_agent.mjs.
 
-import { safe as safeText } from './now.js?v=12';
+import { safe as safeText } from './now.js?v=13';
 import * as Twice from './think-twice.js';          // a plan, a draft and a skeptic for a hard question; "are you sure"
 import { nextOf } from './rich/parse.js?v=1';      // the two questions he may ask now
 

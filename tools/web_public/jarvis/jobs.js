@@ -6,7 +6,7 @@
 // Here nothing trades, sends, pays or arms: such a job is refused before it is written. Without the vault key it waits on this phone and he can open Claude with the words himself.
 //   createJobs({ note(path, text, opts), vault() -> { repo, token, branch }, fetch, now, storage }) -> { id, match(text), ask(text, { last }), jobs(), news() }
 // Tests: node tests/test_jarvis_jobs.mjs
-import { safe } from './now.js?v=12';
+import { safe } from './now.js?v=13';
 
 const KEY = 'jarvis.jobs', DIR = 'Jobs for Claude/', BACK = 'Claude/Jobs/', API = 'https://api.github.com';
 const flat = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim(), cap = (s) => s.charAt(0).toUpperCase() + s.slice(1), cut = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…');
