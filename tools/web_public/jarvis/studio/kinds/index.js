@@ -15,6 +15,7 @@ import { KINDS as PRINT } from './print.js';
 import { KINDS as WORDS } from './words.js';
 import { KINDS as LEARN } from './learn.js';
 import { KINDS as GOAL } from './goal.js';
+import { KINDS as POSTS } from './posts.js';
 import { KINDS as TABLE } from './table.js';
 const SCRIPT = /<script>([\s\S]*?)<\/script>/g;
 /* ask.picks = sentences that work as buttons (kind.follow carries the same for the stage); ask.pick = the line said after the question */
@@ -26,6 +27,6 @@ const wrap = (k0) => { const k = { ...k0 }; return (k.w = { ...k0, word: k0.word
   build: (s) => { const b = k.build(s), js = []; return { title: s.title, css: b.css, full: !!(b.full || k.full), sections: b.sections.map((z) => { let h = z.html.replace(SCRIPT, (m, x) => { js.push(x); return ''; }); if (!/^\s*<section\b/.test(h)) h = `<section id="${h.includes(`id="${z.id}"`) ? 'sec-' : ''}${z.id}">${h}</section>`; return { id: z.id, label: z.label, html: h.replace(/^\s*<section\b/, `<section data-sec="${z.id}"`) }; }), js: js.join(';\n') }; },
   files: (s, kept) => { const F = k0.files ? k0.files(typed(s, kept, k0.merge)) : [], seed = kept ? `<script>window.SEED=${JSON.stringify(String(kept)).replace(/</g, '\\u003c')}</script>` : ''; return F.map(({ page, ...f }) => (page && seed ? { ...f, text: f.text.replace('<body>', () => `<body>${seed}`) } : f)); },
   change: (s, t) => { let n = null; const q = String(t || '').trim().slice(0, 600).replace(/^(?:To|For|With|In|On|At|My|The|It|It's|Use|Add|Make|Call|Write|Say|Start|No|Only|Price|Half)\b/, (x) => x.toLowerCase()); if (q) try { n = k.change(s, q); } catch (e) { n = null; } if (!n) return null; n.did = n.said = String(n.did || 'Done').replace(/[.]?$/, '.'); return told(k, n); } }); };
-export const KINDS = [...GOAL, ...PLAN, ...LOGO, ...GAMES, ...TRIP, ...DECK, ...MONEY, ...BODY, ...PRINT, ...WORDS, ...LEARN, ...TABLE].map(wrap);
+export const KINDS = [...GOAL, ...POSTS, ...PLAN, ...LOGO, ...GAMES, ...TRIP, ...DECK, ...MONEY, ...BODY, ...PRINT, ...WORDS, ...LEARN, ...TABLE].map(wrap);
 export const kindOf = (id) => KINDS.find((k) => k.id === id) || null;
 export function hear(text, c = {}) { for (const kind of KINDS) { let spec = null; try { spec = kind.hears(text, c); } catch (e) { spec = null; } if (spec) return { kind, spec }; } return null; }
