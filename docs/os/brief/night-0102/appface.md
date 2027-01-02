@@ -20,7 +20,7 @@
 | Suite | Result |
 |---|---|
 | `tests/test_n0102_appface_work.cjs` (new: phone 402x874 and computer 1440x900, real browser) | 99 of 99 |
-| `tests/test_n0102_appface_real.cjs` (new: the real maker and mind, pretend Claude; website, plan, slides, game, invoice, letter) | 43 of 43 |
+| `tests/test_n0102_appface_real.cjs` (new: the real maker and mind, pretend Claude; website, plan, slides, game, invoice, letter) | 45 of 45 |
 | `tests/test_p0101_appface_page.cjs` | 70 of 70 |
 | `tests/test_p0101_appface_answer.cjs` | 55 of 55 |
 | `tests/test_jarvis_deep.py` | 44 of 44 |
