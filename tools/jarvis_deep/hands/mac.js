@@ -31,6 +31,7 @@ else{if(front()!==app)return say(false,'front');
 if(s.do==='type')se.keystroke(s.text);
 else if(s.do==='key'){const o=s.mods.length?{using:s.mods.map((m)=>M[m])}:{};if(s.code!=null)se.keyCode(s.code,o);else se.keystroke(s.key,o)}}}
 return say(true,'')}`,
+  /* Safari runs from another folder than the one it stands in: the same file name counts too */
   /* windows (more.js): [{ path | id | pid, name, at: [x, y, w, h] as parts of the screen | x, y, w, h with abs, min, front }]. The app is found by its own file, never by a name that looks alike */
   place: `ObjC.import('AppKit');ObjC.import('ApplicationServices');
 function run(a){const L=JSON.parse(a[1]),se=Application('System Events'),S=(x)=>{const v=ObjC.unwrap(x);return v==null?'':String(v)};const was=[],names=[];
@@ -38,9 +39,9 @@ const nap=(s)=>{$.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeInt
 const say=(ok,at,app)=>JSON.stringify({ok:ok,at:at,app:app||'',was:was,names:names});
 if(!$.AXIsProcessTrusted())return say(false,'accessibility');
 const f=$.NSScreen.screens.objectAtIndex(0).frame,v=$.NSScreen.mainScreen.visibleFrame,B={x:v.origin.x,y:f.size.height-v.origin.y-v.size.height,w:v.size.width,h:v.size.height};
-const pid=(g)=>{if(g.pid)return g.pid;if(g.front){const p=$.NSWorkspace.sharedWorkspace.frontmostApplication;return p.isNil()?0:Number(p.processIdentifier)}const R=ObjC.unwrap($.NSWorkspace.sharedWorkspace.runningApplications);for(const p of R){if(g.id?S(p.bundleIdentifier)===g.id:S(p.bundleURL.path)===g.path)return Number(p.processIdentifier)}return 0};
+const pid=(g)=>{if(g.pid)return g.pid;if(g.front){const p=$.NSWorkspace.sharedWorkspace.frontmostApplication;return p.isNil()?0:Number(p.processIdentifier)}const R=ObjC.unwrap($.NSWorkspace.sharedWorkspace.runningApplications);const last=(x)=>String(x||'').split('/').pop();for(const same of [(x)=>x===g.path,(x)=>!!g.path&&last(x)===last(g.path)])for(const p of R){if(g.id?S(p.bundleIdentifier)===g.id:same(S(p.bundleURL.path)))return Number(p.processIdentifier)}return 0};
 for(const g of L){let w=null,p=null,n=0;const end=Date.now()+(g.front||g.abs?800:9000);
-for(;;){n=pid(g);if(n){const P=se.applicationProcesses.whose({unixId:n});if(P.length){p=P[0];const W=p.windows();for(const x of W){let k='';try{k=String(x.subrole())}catch(e){}if(k==='AXStandardWindow'){w=x;break}}if(!w&&W.length)w=W[0]}}if(w||Date.now()>end)break;nap(0.2)}
+for(;;){n=pid(g);if(n){const P=se.applicationProcesses.whose({unixId:n});if(P.length){p=P[0];let W=[];try{W=p.windows()}catch(e){if(Date.now()>end)throw e}for(const x of W){let k='';try{k=String(x.subrole())}catch(e){}if(k==='AXStandardWindow'){w=x;break}}if(!w&&W.length)w=W[0]}}if(w||Date.now()>end)break;nap(0.2)}
 if(!w)return say(false,g.front?'front':'window',g.name);const nm=String(p.name());if(g.front&&/^(Claude|JARVIS.*|Electron|Terminal|iTerm2?)$/i.test(nm))return say(false,'front',nm);
 const q=w.position(),z=w.size();names.push(nm);was.push({pid:n,name:nm,x:q[0],y:q[1],w:z[0],h:z[1]});
 if(g.min){w.attributes.byName('AXMinimized').value=true;continue}try{w.attributes.byName('AXMinimized').value=false}catch(e){}

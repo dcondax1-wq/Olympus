@@ -6,7 +6,7 @@ JARVIS as an app on the Mac: opens apps, files and pages, puts windows side by s
 2. **Open JARVIS Desk in it.** Paste this link into a chat in the Claude app and click it, or find "JARVIS Desk" among your artifacts:
    `https://claude.ai/artifact/RdNgm5FYDzCzyxifjdnZge`
 3. **Install.** Click the name "JARVIS Desk" at the top (or right-click it) > **Install as app** > **Install**. Not in the menu? Look under Details.
-4. **Start it and allow it.** Cmd + Space, type JARVIS Desk, Enter. Press **Allow** on each of the five questions: full access to this computer, float over other windows, keyboard shortcuts, notifications, menu bar. No question came? In JARVIS open the menu, "On this computer", tap it once.
+4. **Start it and allow it.** Cmd + Space, type JARVIS Desk, Enter. Press **Allow** on each of the five questions: full access to this computer, float over other windows, keyboard shortcuts, notifications, menu bar. No question came? In JARVIS press **Settings** at the top, then **Allow** next to "On this computer".
 5. **Two switches of the Mac.** Apple menu > System Settings > Privacy & Security:
    - **Accessibility**: on. Needed for windows side by side, typing and calls.
    - **Screen & System Audio Recording**: on. Needed for "look at my screen".
