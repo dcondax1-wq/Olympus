@@ -14,13 +14,14 @@ export function read(text, done) {
   while ((m = rx.exec(t))) { if (last) L.push([last, t.slice(last.end, m.index), true]); last = { k: m[1], x: m[2].trim(), end: m.index + m[0].length }; } if (last) L.push([last, t.slice(last.end), !!done]);
   for (const [h, b0, whole] of L) {
     const b = b0.replace(/^\s*```[a-z]*[ \t]*\n/i, '').replace(/\n```\s*$/, '').replace(/^\s*```\s*$/gm, '');
-    if (h.k === 'css') out.css += (out.css ? '\n' : '') + b.trim(); else if (h.k === 'json') out.json = b.trim(); else if (h.k === 'say') out.say = (h.x + ' ' + b).trim(); else if (h.k === 'title') out.title = h.x; else if (h.k === 'drop') out.drop.push(...h.x.split(/[ ,|]+/).filter(Boolean).map(slug));
+    if (h.k === 'css') { out.css += (out.css ? '\n' : '') + b.trim(); if (/^(?:all|whole|replace)/i.test(h.x)) out.cssAll = true; out.cssWhole = whole; } else if (h.k === 'json') out.json = (h.x + ' ' + b).trim(); else if (h.k === 'say') out.say = (h.x + ' ' + b).trim(); else if (h.k === 'title') out.title = h.x; else if (h.k === 'drop') out.drop.push(...h.x.split(/[ ,|]+/).filter(Boolean).map(slug));
     else if (h.k === 'part') { const [id, label, aft] = h.x.split('|').map((x) => x.trim()); if (id) out.parts.push({ id: slug(id), label: label || '', after: /^(?:after|before) /i.test(aft || '') ? aft : '', html: b.trim(), whole: whole && b.trim().length > 20 }); }
   }
   return out;
 }
 
 const VOID = /^(?:area|br|col|hr|img|input|source|track|wbr|path|circle|rect|line|ellipse|polygon|polyline|stop|use|image)$/;
+const BLOCK = /^(?:p|ul|ol|dl|div|section|article|aside|header|footer|nav|main|figure|blockquote|table|form|details|fieldset|h[1-6]|hr|pre)$/;
 /** closes what was left open and drops what closes nothing: one broken part must never swallow the next */
 export function balance(html) {
   const st = []; let out = '', i = 0; const rx = /<!--[\s\S]*?(?:-->|$)|<(script|style|textarea)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)|<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^"'>])*)(\/?)>/g; let m;
@@ -28,7 +29,7 @@ export function balance(html) {
   while ((m = rx.exec(h))) {
     out += h.slice(i, m.index); i = m.index + m[0].length; if (m[0].startsWith('<!--')) continue; if (m[1]) { out += new RegExp(`</${m[1]}\\s*>$`, 'i').test(m[0]) ? m[0] : m[0] + `</${m[1]}>`; continue; }
     const n = m[3], low = n.toLowerCase(), self = /\/\s*$/.test(m[4]); if (m[2]) { const k = st.map((x) => x.toLowerCase()).lastIndexOf(low); if (k < 0) continue; while (st.length > k + 1) out += `</${st.pop()}>`; st.pop(); out += `</${n}>`; continue; }
-    if (low === 'p' && st.length && st[st.length - 1].toLowerCase() === 'p') { st.pop(); out += '</p>'; } if (low === 'li' && st.length && st[st.length - 1].toLowerCase() === 'li') { st.pop(); out += '</li>'; } out += m[0]; if (!VOID.test(low) && !self) st.push(n); else if (VOID.test(low) && !self && /^(?:path|circle|rect|line|ellipse|polygon|polyline|stop|use|image)$/.test(low)) { const c = new RegExp(`^\\s*</${low}\\s*>`, 'i').exec(h.slice(i)); if (c) { out += `</${n}>`; i += c[0].length; rx.lastIndex = i; } else out = out.replace(/>$/, '/>'); }
+    if (BLOCK.test(low) && st.length && st[st.length - 1].toLowerCase() === 'p') { st.pop(); out += '</p>'; } if (low === 'li' && st.length && st[st.length - 1].toLowerCase() === 'li') { st.pop(); out += '</li>'; } out += m[0]; if (!VOID.test(low) && !self) st.push(n); else if (VOID.test(low) && !self && /^(?:path|circle|rect|line|ellipse|polygon|polyline|stop|use|image)$/.test(low)) { const c = new RegExp(`^\\s*</${low}\\s*>`, 'i').exec(h.slice(i)); if (c) { out += `</${n}>`; i += c[0].length; rx.lastIndex = i; } else out = out.replace(/>$/, '/>'); }
   }
   out += h.slice(i); while (st.length) out += `</${st.pop()}>`; return out;
 }
@@ -77,4 +78,13 @@ export function style(css) { let c = S(css).replace(/<\/?style[^>]*>/gi, '').rep
 export function audit(sections) {
   const ids = new Set(); for (const s of sections) for (const m of S(s.html).matchAll(/\bid\s*=\s*["']?([\w-]+)/g)) ids.add(m[1]); const order = sections.filter((s) => s.html).map((s) => s.id), goal = ['contact', 'quote', 'booking', 'book', 'order'].find((x) => ids.has(x)) || order.find((x) => /contact|quote|book|order|visit|reserv|join|sign/.test(x)) || order[order.length - 1] || '';
   let n = 0; for (const s of sections) if (s.html) s.html = s.html.replace(/(<a\b[^>]*\bhref\s*=\s*["'])#([\w-]*)(["'])/gi, (z, a, id, b) => { if (id && ids.has(id)) return z; if (id === 'top' || (!id && /class="[^"]*(?:brand|logo)/.test(z))) return `${a}#${order[0]}${b}`; n++; const near = id && order.find((x) => x.includes(id) || id.includes(x)); return `${a}#${near || goal}${b}`; }); return n;
+}
+
+/** JSON out of whatever Claude wrote around it, also while it is still coming in (what is not finished is closed) -> value or null */
+export function parse(text, done) {
+  const s = S(text), a = s.search(/[{[]/); if (a < 0) return null; const t = s.slice(a); let st = [], q = false, e = false, end = -1; const safe = [];
+  for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (e) e = false; else if (c === '\\') e = true; else if (c === '"') q = false; continue; } if (c === '"') q = true; else if (c === '{' || c === '[') st.push(c === '{' ? '}' : ']'); else if (c === '}' || c === ']') { st.pop(); safe.push([i + 1, st.slice()]); if (!st.length) { end = i + 1; break; } } else if (c === ',') safe.push([i, st.slice()]); }
+  const go = (x) => { try { return JSON.parse(x); } catch (z) { try { return JSON.parse(x.replace(/,\s*([}\]])/g, '$1').replace(/[\u0000-\u001f]+/g, ' ')); } catch (y) { return undefined; } } };
+  if (end > 0) { const v = go(t.slice(0, end)); if (v !== undefined) return v; }
+  for (let k = safe.length - 1, n = 0; k >= 0 && n < 40; k--, n++) { const [i, L] = safe[k], v = go(t.slice(0, i) + L.slice().reverse().join('')); if (v !== undefined) return v; } return null;
 }

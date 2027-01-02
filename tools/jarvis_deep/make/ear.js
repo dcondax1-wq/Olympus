@@ -47,8 +47,9 @@ const PLACEOF = /^(.*?)(?:^|\s+)(?:in|near|around|from|at)\s+((?:the )?(?:[a-z][
 const NOPLACE = /^(?:general|particular|mind|advance|time|shape|person|public|private|school|college|bed|style|color|colour|sync|it|me|my|a|an|english|need|love|trouble|charge|business|sales|marketing|tech|finance|bulk|minutes?|hours?|days?|weeks?|months?|summer|winter|spring|fall|autumn|january|february|march|april|may|june|july|august|september|october|november|december|home|the (?:us|world|summer|winter|spring|fall|morning|evening|garden|kitchen|office|house|web|internet|end|future|style|form|same))\b/;
 
 /** text -> { kind, sub, topic, place, name, words } | null */
-export function hearMake(text) {
-  const t = bare(text), raw = String(text || '').replace(/\s+/g, ' ').trim(); if (t.length < 6 || t.length > 6000 || !START.test(t) || ABOUT.test(t) || SEND.test(t)) return null;
+export function hearMake(text, again) {
+  const t = bare(text), raw = String(text || '').replace(/\s+/g, ' ').trim(); if (!again && !START.test(t) && /^(?:an?|another) [a-z]/.test(t) && t.split(' ').length <= 16 && !/\?\s*$/.test(raw) && !/\b(?:is|was|are|were|be|would|will|won't|has|had|have|can|could|costs?|went|did|does|sounds?|looks?)\b/.test(t) && T.some((x) => { const m = x[2].exec(t); return m && /^ (?:for|about|called|named|to|of|on|that|with|where)\b/.test(t.slice(m.index + m[0].length)); })) return hearMake('make ' + raw.replace(LEAD, ''), true);          // "a website for my bakery": the verb is understood
+  if (t.length < 6 || t.length > 6000 || !START.test(t) || ABOUT.test(t) || SEND.test(t)) return null;
   const first = t.slice(0, 260), body = first.replace(new RegExp(`^${ASKS}`), ''), verb = (new RegExp(`^(?:${MAKE}|i (?:want|need)|i(?:'d| would) like|we need|need|want|how about|(?:i'm|im) (?:after|looking for))\\b`).exec(body) || [''])[0], rest = body.slice(verb.length).trim().replace(/^(?:me|us|him|her|my \w+|out|up)\s+(?=a\b|an\b|the\b|some\b|my\b|\d|[a-z])/, (m) => (/^my /.test(m) ? m : ''));
   if (/^(?:do|give|get|i (?:want|need)|need|want)$/.test(verb) && !/^(?:a|an|some|one|another|\d+|two|three|my|the|us|me)\b/.test(rest.replace(/^(?:me|us) /, '')) && !T.some((x) => x[2].test(rest.split(' ').slice(0, 4).join(' ')))) return null;
   if (!verb || /^to\b/.test(rest) || (/^(?:can|could|do) (?:you|u) /.test(t) && /^[a-z]+s$/.test(rest) && !/^(?:slides|snake|minesweeper|asteroids|flash ?cards|checkers|chess)$/.test(rest))) return null;          // "i want to go on a trip", "can you build websites?"
@@ -77,6 +78,7 @@ function pack(raw, rest, hit, before, after) {
   const as = (x) => { if (!x) return ''; const i = low.indexOf(x); return i < 0 ? x : raw.slice(i, i + x.length); }, city = (x) => as(x).split(' ').map((w, i) => (/^(?:of|the|de|la|and)$/.test(w) && i ? w : cap(w))).join(' ').replace(/, ?([a-z]{2})$/i, (z, a) => ', ' + a.toUpperCase());
   if (hit.sub === 'event' && !hit.word) { const q = /\s(?:in|at)\s+([a-z][a-z .'-]{2,30})$/.exec(rest.replace(LATER, '')); if (q && !NOPLACE.test(q[1])) { place = q[1]; } about = rest.replace(LATER, '').replace(/\s(?:in|at)\s+[^ ].*$/, '').replace(/^(?:an?|the|my|our) /, ''); }
   const n = /\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)[ -]?(day|night|week|slide|page|question|round|minute|month)s?\b/.exec(low), N = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  if (!about && hit.kind === 'game') { const g = /^\s*(?:where|with|in which)\s+(.{3,70}?)(?=$|[,.;!]|\s+and (?:make|add|i|it)\b)/.exec(after); if (g) about = g[1].replace(/^(?:you|i) (?:can |have to |must )?/, ''); }
   const topic = as(about.replace(/^(?:a|an|the|my|our|your|his|her|their) (?=\S)/, '')) || as(inName); return { kind: hit.kind, sub: hit.sub, topic: topic.slice(0, 120), place: place ? city(place).slice(0, 60) : '', name: name.trim().slice(0, 48), words: raw.slice(0, 6000), ...(n ? { count: { n: +n[1] || N[n[1]], of: n[2] } } : {}) };
 }
 
