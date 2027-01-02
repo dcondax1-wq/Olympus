@@ -162,5 +162,5 @@ const SAY = [
   [rx('silent|(?:turn |switch )?(?:the |your |all )?(?:small )?sounds? (?:effects )?off|(?:turn|switch) off (?:the |your )?(?:small )?sounds?(?: effects)?|no (?:more )?sounds?(?: effects)?'), () => { set({ sounds: false }); return 'Sounds off. My voice stays.'; }],
   [rx('sounds|(?:turn |switch )?(?:the |your )?(?:small )?sounds? (?:effects )?(?:back )?on|(?:turn|switch) on (?:the |your )?(?:small )?sounds?(?: effects)?'), () => { set({ sounds: true }); sound('show'); return 'Sounds on.'; }],
 ];
-const hear = (t) => { const q = String(t || '').replace(/\u2019/g, "'").replace(/\s+/g, ' ').trim(), m = q.length < 90 && SAY.find((x) => x[0].test(q)); return (m && m[1]()) || null; };
+const hear = (t) => { const q = String(t || '').replace(/\u2019/g, "'").replace(/\s+/g, ' ').trim(), m = q.length < 90 && SAY.find((x) => x[0].test(q)); const a = (m && m[1]()) || null; if (a) setTimeout(() => { if (W.JLINE) W.JLINE.look(); }, 60); return a; };      /* the preview of his words goes with them */
 W.JSCENES = { hear, suit: () => suit(true), war, calm, mood, sound, get on() { return { suit: !!run, war: !!R.dataset.war, calm: R.dataset.calm || '', sounds: settings().sounds }; } };
