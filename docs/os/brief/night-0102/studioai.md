@@ -36,4 +36,4 @@ How good the real Google and Groq models write with these instructions, and how 
 ## Did not work, or seen elsewhere
 - The barber rehearsal still said "Denver" because its answers were recorded for Denver; a real answer is told the town.
 - STUDIO: "build me a website like an old newspaper for a roofing company in Portland with a gift card part" finds no trade and picks one; with a key the AI's page is right, without one it is a made-up shop.
-- PAPERS: with a checklist open, "add milk to my tasks" landed on that checklist; the wiring sends it to his tasks. "Call me at 555-201-3344" in a business plan is read as $555 a sale. "A cat catches fish" became the swinging game about yarn. The coach asked for an update of `STATE.md`; tonight's orders forbid it, so the state is here.
+- PAPERS: with a checklist open, "add milk to my tasks" landed on that checklist; the wiring sends it to his tasks. "A cat catches fish" became the swinging game about yarn. The coach asked for an update of `STATE.md`; tonight's orders forbid it, so the state is here.
