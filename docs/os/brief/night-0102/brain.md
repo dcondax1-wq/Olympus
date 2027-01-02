@@ -17,7 +17,7 @@
 With a key a hard question gets a second look by another model (12 a day, 25 with two keys, then one call; spoken answers never wait for it). No dead end: what he cannot do ends in an honest line with a search and a Claude link.
 
 ## Wire (lead)
-1. New files for the offline list: `jarvis/extra/thread.js`, `jarvis/extra/second.js`, `jarvis/extra/words.js`.
+1. New files for the offline list: `jarvis/extra/thread.js`, `jarvis/think-twice.js`, `jarvis/extra/words.js`.
 2. Build the phone pocket from the new `core/jobs.py` (`python tools/pocket_build.py`); until then the phone has the old job rules.
 3. FACE may show `reply.work` and the event `jarvis:step` (`detail.long`) while he works.
 

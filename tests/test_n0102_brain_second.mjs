@@ -1,5 +1,5 @@
 // BRAIN 2027-01-02: the deep road (plan, draft, a skeptic on the other company's model), "are you sure", "second opinion". A pretend network, no key, no call.      node tests/test_n0102_brain_second.mjs
-import * as A from '../tools/web_public/jarvis/agent.js'; import * as S from '../tools/web_public/jarvis/extra/second.js'; import { createFront } from '../tools/web_public/jarvis/front.js';
+import * as A from '../tools/web_public/jarvis/agent.js'; import * as S from '../tools/web_public/jarvis/think-twice.js'; import { createFront } from '../tools/web_public/jarvis/front.js';
 let ok = 0, bad = 0; const is = (n, v, x) => { if (v) ok++; else { bad++; console.log('FAIL', n, '->', String(JSON.stringify(x)).slice(0, 600)); } };
 /* which question deserves it */
 for (const t of ['should i take the job that pays more or the one close to home', 'how do i start a pressure washing business with 500 dollars', 'plan a 3 day trip to chicago with two kids', 'is it worth paying off my car early', 'compare leasing and buying a car for two years', 'help me decide between two job offers', 'what is the best way to learn spanish fast', 'give me a 5 step plan to get my first client', 'how can i negotiate a lower price on a used car']) is('hard: ' + t, S.isHard(t));
