@@ -21,7 +21,10 @@ const ready = (s) => { const r = stock(s); return r ? { ...s, title: s.named ? s
 /** "make a recipe", "make a timeline": he did not say of what. We take one, say so, and ask */
 const GUESS = { recipe: 'pancakes', timeline: 'the space race', worksheet: 'multiplication', compare: 'renting and buying', outline: 'somebody who finds a key', job: 'a helper', book: 'a fox', words: 'my shop', ideas: 'business ideas' };
 const ASK = /^(?:give me|show me|suggest|tell me)\b/i;
-export function hears(t, can) {
+// "give me a sudoku", "I would like a crossword": a thing to play or to print, never an answer he wants to hear ("give me a sign", "give me a list of countries" stay with the chat)
+const GIVE = /^(?:(?:can|could|would) (?:you|i) (?:please )?)?(?:give me|get me|show me|let me have|have|i(?:['\u2019]d| would) like(?: to have)?) (?=(?:an?|another|some|\d+|bingo|name tags|place cards) ?)/i, GIVEN = /^(?:sudoku|maze|crossword|wordsearch|bingo|worksheet|slips|hunt|survey|signup|sheet|biz)$/;
+export function hears(t, can) { const x = hears1(t, can); if (x) return x; const q = String(t || '').trim(); if (!GIVE.test(q)) return null; const y = hears1(q.replace(GIVE, 'make '), can); return y && GIVEN.test(y.sort) ? y : null; }
+function hears1(t, can) {
   const smart = can === true || can === undefined, give = ASK.test(plain(t)), s = wishIn(give ? plain(t).replace(ASK, 'make me') : t); if (!s || (give && (smart || !/^(?:ideas|words)$/.test(s.sort)))) return null; const r = ready(smart ? s : { ...s, dry: can || 'key' }); return give && (!r.stock || r.frame) ? null : r;
 }
 function wishIn(t00) {
