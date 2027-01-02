@@ -109,8 +109,13 @@ function mount(cv, opts = {}) {
     if (p7() && !quiet && (m === 'home' || m === 'think' || (m === 'answer' && pad.full))) {      // the phone of October 7: the globe touches both edges and never moves for a question
       const a = window.JOCT_AT || {}, d = a.d || Math.min(cw * .875, ch * .5), want = Math.round(d); T.x = cw / 2; T.y = R.hasAttribute('data-ocore') ? ch * .46 : a.y || Math.max(9, pad.top - 56) + 180 + d * .42; T.d = d; T.o = T.f = T.g = 1; T.p = T.c = 0; if (Math.abs(want - base) > base * .03) { base = want; coreBox.style.width = coreBox.style.height = base + 'px'; coreBox.style.margin = `${-base / 2}px 0 0 ${-base / 2}px`; }
     } else if (p7()) T.c = 0;
+    if (jb) {      // something is being built (jarvis-build.js): the core stands aside, the model has the room
+      if (wide) { T.x = cw * .265; T.y = ch * .45; T.d = Math.min(ch * .50, cw * .33); } else if (cw > ch) { T.x = cw * .2; T.y = ch * .46; T.d = Math.min(ch * .6, cw * .3); } else { T.d = cl(ch * .205, 104, 210); T.y = Math.max(20, jb.top || 0) + T.d * .56; T.x = cw / 2; }
+      T.o = T.f = 1; T.g = .9; T.p = T.c = 0;
+    }
     if (!S.d) Object.assign(S, T);
   }
+  let jb = null;
   const HY = (r) => (OCT || PH7 ? S.y + S.d * .27 : S.y + r * (wide ? .94 : .9));      // where the floor begins
   const ring = () => ({ x: Math.min(cw / 2 - 33, S.d * .69), y: Math.min(S.d * .69, room4 / 2 - (innerHeight <= 660 ? 24 : 34), jm() === 'think' && !wide ? ((pad.full ? ch - pad.bottom : ch * .6) - pad.top) / 2 - 40 : 1e4) });       // a chip with its word is 62 px high: it never touches the boxes above or his line below
 
@@ -217,6 +222,8 @@ function mount(cv, opts = {}) {
     /** the calm view (jarvis-scenes.js): the core has the screen, about twenty pictures a second */
     calm(v) { quiet = !!v; tell(); aim(); if (STILL || !on) later(); },
     get holo() { return holo; }, get words() { return H1 ? H1.words : null; }, get open() { return open; }, unfold,
+    /** something is being built: v = { top } -> the core makes room; null = it comes back. at() = where the core is this moment, px of the window */
+    build(v) { jb = v || null; aim(); if (STILL || !on) later(); }, at() { const b = cv.getBoundingClientRect(); return { x: b.left + S.x, y: b.top + S.y, d: S.d }; },
     /** a hologram with no part behind it (jarvis:show): the page calls this, then gives the place 'show' or 'answer' */
     light(v, beside) { if (!holo || !holo.can(v)) return false; free = true; aim(); holo.el.style.visibility = ''; holo.place(stand(), { x: S.x, y: S.y }); drawT = STILL ? 1 : 0; return beside && lit() ? holo.beside(v) : holo.show(v); }, dark() { free = false; if (holo) holo.drop(); aim(); if (STILL || !on) later(); },
     screens(l) {
