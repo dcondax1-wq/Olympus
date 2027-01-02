@@ -23,12 +23,14 @@ export function createExtra(o = {}) {
   /** before a sentence is read: the teams that could know it are here, so sure() and the list of tools are as on a page that was open for long. all = an AI answers: it needs everybody's tools */
   async function wake(text, all) { plain = everyday(text); if (!plain) for (const { m } of T) if (m && m.all) await m.all(); const L = off(); if (L.length) await Promise.all(L.map((e) => (all && !plain ? e.load() : here(e, text)))); }
   for (const e of off()) { if (e.mine && e.mine()) e.load(); later(e.load); } if (typeof addEventListener === 'function' && typeof document !== 'undefined') addEventListener('jarvis:talk', () => wake('', true), { once: true });          // the live voice gets the whole list of tools
+  /** the workshop's writer is at work (front.js says so): it takes one line after the other, and a timer does not stand in that row */
+  const inRow = (e, m, text) => { try { return e.name === 'make' && !!(globalThis.JSTUDIO && globalThis.JSTUDIO.atWork) && !(m.sure && m.sure(text)); } catch (_) { return false; } };
   async function hear(text, op) {
-    for (const e of T) { const name = e.name, m = await here(e, text); if (!m) continue; let t; const r = await Promise.race([Promise.resolve().then(() => m.hear(text, m.late ? { ...(op || {}), late: m.late - 1500 } : op || {})).catch(() => null), new Promise((ok) => { t = setTimeout(ok, o.late || m.late || late, null); })]); clearTimeout(t); if (r && r.text) return { ...r, team: name }; }
+    for (const e of T) { const name = e.name, m = await here(e, text); if (!m || inRow(e, m, text)) continue; let t; const r = await Promise.race([Promise.resolve().then(() => m.hear(text, m.late ? { ...(op || {}), late: m.late - 1500 } : op || {})).catch(() => null), new Promise((ok) => { t = setTimeout(ok, o.late || m.late || late, null); })]); clearTimeout(t); if (r && r.text) return { ...r, team: name }; }
     return null;
   }
   /** the picture he shows, before anybody reads the sentence */
-  async function first(text, op) { for (const e of T) { const name = e.name, m = await (op && op.images && op.images.length && e.load ? e.load() : here(e, text)); if (m && m.first) { const r = await Promise.resolve().then(() => m.first(text, op || {})).catch(() => null); if (r && r.text) return { ...r, team: name }; } } return null; }
+  async function first(text, op) { for (const e of T) { const name = e.name, m = await (op && op.images && op.images.length && e.load ? e.load() : here(e, text)); if (m && m.first && !inRow(e, m, text)) { const r = await Promise.resolve().then(() => m.first(text, op || {})).catch(() => null); if (r && r.text) return { ...r, team: name }; } } return null; }
   const sure = (t) => T.some(({ m }) => { try { return !!(m && m.sure && m.sure(t)); } catch (e) { return false; } });
   return { hear, first, sure, wake, note(text, reply) { if (off().length && reply) { told.push([text, reply]); if (told.length > 3) told.shift(); } for (const { m } of T) try { if (m && m.note) m.note(text, reply); } catch (e) { /* one team's fault is its own */ } } };
 }

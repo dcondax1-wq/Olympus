@@ -6,7 +6,7 @@
 // The device keeps, whatever key is there: danger, a trade order (refused), a "yes" to something that waits, his exact commands, his own lists, dates, people and money, a plain sum, the clock. Everything else is the mind's.
 // soften(text) = the same sentence with harmless everyday words made plain, for the privacy rule only (brain.js staysHere holds back every statement with a word it does not know). Nothing softened is ever sent or shown.
 // Plain ES2020, no lookbehind (Safari 16). Tests: tests/test_p0101_brain_front.mjs, tests/test_p0101_brain_page.cjs
-import { dark, urgent, callsPerson, elsewhere, itsOver, stayOn, ended, hold, GLAD, LIFE } from './plain.js?v=7'; import { bots } from './safety1.js'; import { createThread, mend, beside, reportOf, asksJob } from './extra/thread.js';
+import { dark, urgent, callsPerson, elsewhere, itsOver, stayOn, ended, hold, GLAD, LIFE } from './plain.js?v=7'; import { bots } from './safety1.js'; import { createThread, mend, beside, reportOf, asksJob, ofMade } from './extra/thread.js';
 const plain = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim(), POLITE = /^(?:\W*(?:hey|hi|yo|ok|okay|so|and|now|then|please|pls|jarvis|sir|alright|also|oh|well|um|uh|can you|could you|would you|will you|can u|go ahead and|just|quickly|real quick|i want you to|i need you to|i'd like you to)\b[, ]*)+/;
 export const bare = (t) => { const s = plain(t), c = s.replace(POLITE, ''); return c || s; };
 
@@ -209,11 +209,18 @@ export function createFront(o) {
   }
   const follow2 = async (X, op) => { const r0 = await ask0(X.to, { ...(op || {}), whole: true }), r = X.fix ? X.fix(r0) : r0; if (r && !dead(r)) { went = X.to; return { ...r, asked: X.to }; } const z = X.none ? await X.none() : null; return z && z.text ? z : r0; };
   /** the workshop: a thing to make, or a change to the one that stands open. null = not its own, and the sentence goes its usual way */
+  const SLOW = {}; let at_work = false, made0 = null;
   async function workshop(t, op, no) {
     const S = o.studio ? o.studio() : typeof window === 'undefined' ? null : window.JSTUDIO, b = bare(t); if (!S || typeof S.hear !== 'function' || no || (op && (op.exact || (op.images && op.images.length)))) return null;
     const his = !!last && last.src === 'studio', yes = SHORT_YES.test(b) || SHORT_YES.test(plain(t)); let open = false; try { open = !!(S.current && S.current()); } catch (_) { open = false; }
     if (yes && !his && waits()) return null; if (!(making(t) || SHELF.test(b) || (open || his) && !ELSE.test(b))) return null;          // "yes" goes to the one who asked
-    const r = await Promise.resolve().then(() => S.hear(t, op || {})).catch(() => null); return r && r.text ? { links: [], from: '', private: false, intent: 'studio', ...r, say: r.say || r.text, src: 'studio' } : null;
+    if (at_work && /^(?:(?:is|are) (?:it|you|that|the page) (?:ready|done|finished|still (?:working|on it))|did you finish|how(?:'s| is) it going|how long(?: (?:does it take|will it take|more|left|still))?)(?: (?:yet|now|already))?$/.test(b)) return { text: 'Not yet, sir. I am still writing it. It comes in by itself.', say: 'Not yet, sir. It comes in by itself.', intent: 'studio', src: 'studio', busy: true, from: '', links: [], private: true };
+    if (at_work && !making(t) && /^(?:what|who|where|when|why|which|how|is|are|was|were|does|do|did|can|could|should|tell me|explain)\b/.test(b) && !/\b(?:it|this|that|these|those|they|you|we|here|page|site|website|headline|title|section|part|colou?rs?|button|plan|deck|slides?|logo|game|trip|menu|invoice|ready|done|finished|working)\b/.test(b)) return null;          // the writer is busy and this is about the world
+    if (his || open) { let c = null; try { c = S.current && S.current(); } catch (_) { c = null; } if (c && c.plan) made0 = c.plan; const k = his && !making(t) ? ofMade(t, last.text, made0) : null; if (k && k.intent !== 'made_which') return { ...k, src: 'studio' }; }          // "why", "are you sure": its own record knows what was a reason and what was a guess
+    const run = Promise.resolve().then(() => S.hear(t, op || {})).catch(() => null), wait = at_work ? 5000 : o.patience || 20000; let bell; const r = await Promise.race([run, new Promise((ok) => { bell = setTimeout(ok, wait, SLOW); })]); clearTimeout(bell);
+    if (r === SLOW) { const busy = (x) => { at_work = x; try { S.atWork = x; } catch (_) { /* a closed object */ } }; busy(true); run.then(() => busy(false)); return { text: 'Still on it, sir. The page changes by itself when it is ready, and nothing is lost until then. Go on talking.', say: 'Still on it, sir. It changes by itself when it is ready.', intent: 'studio', src: 'studio', busy: true, from: '', links: [], private: true }; }          // a writer may take a minute: he never waits in silence
+    if (!(r && r.text) && his) { const k = ofMade(t, last.text, made0); if (k) return { ...k, src: 'studio' }; }
+    return r && r.text ? { links: [], from: '', private: false, intent: 'studio', ...r, say: r.say || r.text, src: 'studio' } : null;
   }
   /* DANGER FIRST, whatever key is there: "i can't breathe" went to the AI and got words instead of the 911 button (GUARD, 2027-01-01). The ears keep the talk on it until he says it is over; they never make him wait: after two seconds the rule itself answers */
   let hot = 0, life = false, called = 0; const open = () => !!hot && Date.now() - hot < (life ? 600000 : 180000), SAFE = 'I am safe', DIAL = /^(?:tel|sms):(?:911|988|112)\b/, rule = (D) => ({ text: D.say, say: D.say, links: D.sources.map((x) => ({ href: x.url, label: x.title })), intent: 'danger', src: 'human', from: D.from, private: true });
