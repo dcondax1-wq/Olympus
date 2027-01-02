@@ -4,7 +4,7 @@
 |---|---|
 | APPMIND | 31e7dae1c, and the fixes below, made on this branch |
 | APPFACE | 5c63b8421 |
-| APPMAKE | 4be7c116b, and its `appmake-wire.patch` (his photos in a page, words that something covers, words at the edge) |
+| APPMAKE | 6b85d59a3, and its `appmake-wire.patch` (his photos in a page, words that something covers, words at the edge) |
 | HANDS | d0d073039 (the whole branch, so its site files too) |
 | GUARD | `mind.patch`, `maker.patch`, `photos.patch`, its app tests `test_breakers_{app,frames,file,mind,maker}` and their fixture, `wait.patch` |
 | Lead | `jarvis/plain.js` from 79cc3f473 (GUARD's `alarm.patch` inside) |
@@ -21,12 +21,12 @@
 ## Used as the owner would (phone 402 x 874 and 1440 x 900, pretend Claude and database)
 Works: a website, more serious, a gallery, a bigger headline, undo, a question in the middle, a reload, "show me the website you made", a change after it, saving the file, a deck, a business plan and a new price in it, Stop and "go on", two wishes at once, a slow Claude with a free question beside it, a cut-off answer, a dropped line, three jobs in one sentence, a reload in the middle and "go on", a page to Notion up to his yes, his photo into the page, after a reload and in the saved file. No sideways scroll anywhere.
 ## Tests
-Node: mind 29 + 64 + 132 + 66 + 133 + 39, maker 241, ear 324, files 47, online 14, hands 138 + 64 + 222 + 1, emergency sentences 86, GUARD's mind 22 and maker 49, app 65, brain 52, face mind 65, voice, `test_jarvis_deep.py` 44. Browser: workshop 99, workshop with the real maker 125, made pages 67, face page 70, answers 55, closed frame 11, saved file 2, emergencies on both built pages 34 (`test_n0102_app_alarm.cjs`), photo waits 5 + 3. All green.
+Node: mind 29 + 64 + 132 + 66 + 133 + 39, maker 248, ear 324, files 47, online 14, hands 138 + 64 + 222 + 1, emergency sentences 86, GUARD's mind 22 and maker 49, app 65, brain 52, face mind 65, voice, `test_jarvis_deep.py` 44. Browser: workshop 99, workshop with the real maker 125, made pages 67, face page 70, answers 55, closed frame 11, saved file 2, emergencies on both built pages 34 (`test_n0102_app_alarm.cjs`), photo waits 5 + 3. All green.
 Red, neither of them in this app:
 - `test_n0102_hands_page.cjs` 5 of 8: "movie night" and "work mode" in the first second, on the **website**, not in this app. The Lead's 79cc3f473 says it fixes this; only its `plain.js` is joined here, so not checked.
 - `test_jarvis_deep_page.cjs` runs out of time on tonight's base too: it is for the old face and the builder skips it.
 ## For the publish
-- Both pages: 158 files, 8,688 KB, `index.html` 1,635 KB. Privacy check clean. In the folder: `index.html`, `face3d.js`, `know.json`, `snapshot.json` and `data/`, all listed in `publish.json`.
+- Both pages: 158 files, 8,690 KB, `index.html` 1,637 KB. Privacy check clean. In the folder: `index.html`, `face3d.js`, `know.json`, `snapshot.json` and `data/`, all listed in `publish.json`.
 - **Capabilities changed in both, so declare again:** new `downloads`, and in Notion `notion-create-pages` and `notion-calendar-create-events`. He will be asked for them once.
 - Changed code: `tools/jarvis_deep.py`, `tools/jarvis_deep/{deep,apps}.js` and its folders `face`, `hands`, `make`, `mind`; from the site `renaissance/jarvis-*` (reactor, voice, build scene).
 ## Only his phone can show

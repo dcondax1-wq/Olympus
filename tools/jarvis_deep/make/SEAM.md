@@ -34,6 +34,15 @@ const job = maker.hear(text, { open, about, images });    // at once and free. n
 - `createMaker(env)` reads `env.sample`, `env.db`, `env.uid`, `env.downloads`, `env.order`, `env.measure`, `env.web` only when it needs them: getters that fill up later are fine. What was made before the database came goes on the shelf when it does.
 - `order`: give `{ page(x) }` of `mind/order.js` (`createOrders(...)`), it shows him everything before anything leaves.
 
+## Nothing said about what it is for
+"Build me a website", "make a pitch deck": `index.js` picks a real small trade (`kinds.js` PICKS), says at once that it is a stand-in and asks what it is really for. When his earlier lines name a business of his, the
+planner takes that one instead. "It's for a dog groomer", "my business is ...", or a tap on another option is then a NEW making with a new id (`do: 'instead'` in the ear); the running one stops.
+Any other answer stays a normal change.
+
+## Checks without a call
+`look()` in team.js measures the page on a phone and on a computer (`measure`, view.js). Words at the very edge get their margin back by code (`margins`), words on words and pale words go to the last look as faults.
+`seal` (clean.js) writes "<" and ">" inside attributes as letters, so a sum like `if(a>b,1,2)` is never cut and no handler hides behind one. Slide layout `sum`: Claude writes the lines, `sumUp` does the arithmetic.
+
 ## His photos
 `createMaker({ pics: true })` and `hear(text, { images: [Blob] })`. With an order Claude sees them once, with the plan: photos of the business stand in the page where they belong, a menu or a page of notes is read as the
 source. With a thing open, "add this photo" fills the next photo place without a call, "put this at the top instead of the drawing" is one call. In the thing they are `src="pic:p1"`; what leaves the maker (events, `open`,
