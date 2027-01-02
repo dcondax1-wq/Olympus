@@ -69,7 +69,7 @@ CAPABILITIES = {
     "ui": {"claims": "all"},
     "mcp": {"servers": [
         {"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]},
-        {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events"]},
+        {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events", "notion-create-pages", "notion-calendar-create-events"]},
         {"server": "Claude Code Remote", "tools": ["fire_trigger"]},
     ]},
 }

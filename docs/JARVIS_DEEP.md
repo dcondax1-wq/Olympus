@@ -32,13 +32,13 @@ What he tells one JARVIS, the other does not know yet: each artifact has its own
 Capabilities of JARVIS:
 
 ```json
-{"sample": {"images": true, "webSearch": true}, "db": {}, "downloads": true, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}
+{"sample": {"images": true, "webSearch": true}, "db": {}, "downloads": true, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events", "notion-create-pages", "notion-calendar-create-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}
 ```
 
 Capabilities of JARVIS Desk:
 
 ```json
-{"sample": {"images": true}, "db": {}, "downloads": true, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}, "desktop": {}}
+{"sample": {"images": true}, "db": {}, "downloads": true, "user": {}, "tts": {}, "dictation": {}, "speech": {}, "ui": {"claims": "all"}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}, {"server": "Notion", "tools": ["notion-search", "notion-fetch", "notion-calendar-list-events", "notion-create-pages", "notion-calendar-create-events"]}, {"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}, "desktop": {}}
 ```
 
 - `speech` is the browser's own listening (claude.ai in a browser tab): the only one that can hear him while JARVIS talks. `dictation` is
@@ -58,7 +58,7 @@ Capabilities of JARVIS Desk:
 | Look | the October 7 screen of the site (`face/build.py`), WebGL in `face3d.js`; without WebGL the drawn reactor |
 | Data tools | `desk.js`: list_dashboards, read_dashboard, search, read_doc, compare, calc, show_visual |
 | Answering | `mind/` (2027-01-01, see below); `brain.js` for the page before it |
-| His apps | `apps.js`: Gmail, Notion, Google Calendar if declared |
+| His apps | `apps.js`: Gmail, Notion, Google Calendar if declared. It writes three things only, each after he has read it and said yes: a Gmail draft, a new Notion page, a new calendar event (never a change, a deletion, a guest) |
 | Memory, photos, voice text | `extras.js` |
 | Quick answers | `tools/web_public/jarvis/` (now, fixit, connect, deep-brain): instant, no Claude used |
 | Builder | `python tools/jarvis_deep.py OUT_DIR` (`--offline`: repo copies only; `--trigger ID`: another task for his orders) |

@@ -4,6 +4,7 @@
  *   work.open(thing | id)  work.close()  work.tiles(box)  = the shelf inside a sheet       work.own(text) -> true when the words were meant for this screen ("full screen", "phone view", "close it")
  *   work.wrap(text)        his next words, with the part he pointed at in front             work.current / work.busy
  * Every line here comes from a real event; nothing counts by a clock. Words of Claude and of a made thing go in as text. The thing itself lives in the closed frame of ../make/view.js. */
+import { POLICY } from '../make/page.js';
 import { createView, measure, picture } from '../make/view.js';
 
 const D = document, W = window, R = D.documentElement, arr = (x) => (Array.isArray(x) ? x : []), PC = () => R.dataset.oct === '1';
@@ -228,4 +229,4 @@ export function createWorkshop({ maker, room, voice, ask, note, confirm, copy, b
   };
 }
 /** the whole page as one text, as he would save it */
-export function asPage(t) { const e = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${e(t.title)}</title>\n<style>\n*,::before,::after{box-sizing:border-box}body{margin:0}img,svg,video,canvas{max-width:100%}button,input,select,textarea{font:inherit}\n${t.css || ''}\n</style>\n</head>\n<body>\n${arr(t.sections).map((s) => s.html || '').join('\n')}\n</body>\n</html>\n`; }
+export function asPage(t) { const e = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); return `<!doctype html>\n<html lang="en">\n<head>\n${POLICY}\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${e(t.title)}</title>\n<style>\n*,::before,::after{box-sizing:border-box}body{margin:0}img,svg,video,canvas{max-width:100%}button,input,select,textarea{font:inherit}\n${t.css || ''}\n</style>\n</head>\n<body>\n${arr(t.sections).map((s) => s.html || '').join('\n')}\n</body>\n</html>\n`; }
