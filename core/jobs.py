@@ -13,6 +13,11 @@ OPEN, LEASE, TRIES, CUTS = ("waiting", "running"), 100, 3, 8
 I = r"i(?:['’ ]?m| am)?"
 AWAY = re.compile(rf"\b(?:(?:while|when|as|during the time) (?:{I} )?(?:gone|away|asleep|sleep(?:ing)?|out(?: of (?:the house|town))?|at (?:work|the gym|school|dinner|church)|offline|busy|driving|in bed|not here|on the road)|(?<!\bthe )(?<!\ban )over ?night(?! (?:high|low|move|gap|range|session|futures|shift|trip|bag|stay|flight|bus|train|guest|rate|shipping|delivery|oats|nq|es|mnq|hours|market|news|success|sensation))|during the night|(?:before|by the time|until|till?) (?:i (?:wake(?: up)?|get (?:up|back|home)|come (?:back|home))|{I} back)|when (?:i (?:get|come) (?:back|home|up)|{I} back)|(?:by|for) (?:the |tomorrow )?morning|in the background)\b", re.I)
 BACK = re.compile(rf"^(?:when|once|by the time) (?:{I}|i get|i come) (?:back|up|home|awake),? ", re.I)
+# "while I do something else", "and get back to me", "tell me later": he goes on with his day, the looking up runs beside it. Only at the end of the sentence and only for something to find out
+BESIDE = re.compile(rf"[,;.]? *\b(?:while|when) (?:{I} )?(?:(?:do|doing|work|working|get|getting|keep|go|going) (?:on )?(?:with )?(?:something else|some(?:thing)? other (?:things?|stuff|work)|other (?:things?|stuff|work)|my (?:own )?(?:thing|work|day)|working|on with (?:my day|things))|(?:cook|eat|shower|clean|drive|work|train)(?:ing)?)(?: (?:for a (?:bit|while)|now))?$", re.I)
+REPORT = re.compile(r"(?:[,;.]|,? (?:and|then|and then))? *\b(?:(?:get|come|report) back to me(?: (?:later|with (?:it|that|them|an answer|the answer|what you find)|when (?:you(?:['’]?re| are|r)? (?:done|finished|ready)|it(?:['’]?s| is) (?:done|ready))))?|(?:tell|show|ping) me (?:later(?: on)?|when (?:you(?:['’]?re| are|r)? (?:done|finished|ready)|you (?:have|got) (?:it|something|an answer)|it(?:['’]?s| is) (?:done|ready)))|let me know (?:later(?: on)?|when (?:you(?:['’]?re| are|r)? (?:done|finished|ready)|you (?:have|got) (?:it|something|an answer)|it(?:['’]?s| is) (?:done|ready)))|(?:there(?:['’]?s| is) )?no (?:rush|hurry)|take your time)$", re.I)
+SEEK = re.compile(r"^(?:do (?:some |a bit of |the )?)?(?:research|look(?:ing)? (?:up|into)|look for|find(?: out)?|figure out|dig into|read up on|investigate|check out|compare|search|work out|collect|gather)\b", re.I)
+WITH = re.compile(r"\b(?:what|how|why|calories|burn|music|songs?|podcasts?|playlists?|videos?|audiobooks?|something) (?:\w+ ){0,6}$", re.I)          # "find a podcast while I cook": the cooking belongs to the podcast
 NIGHT = re.compile(r"\b(?:tonight|by tomorrow|for tomorrow)\b", re.I)
 ON = re.compile(r"\b(?:when(?:ever)?|once|as soon as|next time|if) (?:my |the )?(?P<d>mac ?book|mac|computer|windows(?: pc)?|pc|laptop|desktop)(?:['’]?s| is| comes| wakes| gets| goes)?(?: back)?(?: on(?:line)?| up| awake| there| running)(?: again)?\b", re.I)
 AT = re.compile(r"\bon (?:my |the )?(?P<d>mac ?book|mac|computer|windows pc|pc|laptop)\b", re.I)
@@ -81,7 +86,8 @@ def times(t):
     m = EVERY.search(t)
     if not m or m.start() and len(t) - m.end() > 1: return None          # only at the start or the end: "a page on what every shop needs" is no schedule
     e = (m["e"] or m["p"] or {"daily": "day", "weekly": "week", "monthly": "month"}.get((m["l"] or "").lower(), "")).lower(); at = hour(m["at"], m[0]) or ("19:00" if re.search("evening|night", m[0], re.I) else "08:00")
-    d = next((x for x in missions.DAYS if e.startswith(x)), ""); w = {"every": "month", "on": max(1, min(31, int(m["n"] or 1))), "at": at} if e == "month" else {"every": d or {"week": "mon", "weekday": "weekday"}.get(e, "day"), "at": at}
+    d = next((x for x in missions.DAYS if e.startswith(x)), ""); at = "18" + at[2:] if d and at[:2] == "06" and re.fullmatch(r"6(?::\d\d)?", m["at"] or "") and "morning" not in t.lower() else at          # "every Sunday at 6" is the evening, as the clock of every other tool here reads it
+    w = {"every": "month", "on": max(1, min(31, int(m["n"] or 1))), "at": at} if e == "month" else {"every": d or {"week": "mon", "weekday": "weekday"}.get(e, "day"), "at": at}
     return w, flat(t[:m.start()] + " " + t[m.end():], 4000).strip(" ,")
 def once(t, now=None):
     """"tomorrow at 7 ...", "in the morning ..." -> (the second it starts, the rest) or None"""
@@ -107,6 +113,8 @@ def parse(text, now=None):
     if m := BACK.match(t): back = True; t = t[m.end():]
     if m := ON.search(t): where = "pc" if re.search("pc|windows", m["d"], re.I) else "mac"; t = join(t, m)
     while m := AWAY.search(t): away = True; t = join(t, m)
+    for rx in (REPORT, BESIDE, REPORT):
+        if (m := rx.search(t)) and SEEK.match(t) and not (rx is BESIDE and WITH.search(t[:m.start()] + " ") and not re.search("something else|other", m[0], re.I)): away = True; t = t[:m.start()].strip(" ,.;")
     if (away or where != "here") and (m := AT.search(t)): where = "pc" if re.search("pc|windows", m["d"], re.I) else "mac"; t = join(t, m)
     if x := times(t): when, t = x
     elif x := once(t, now): when, t = {"once": x[0]}, x[1]
