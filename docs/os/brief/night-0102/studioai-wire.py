@@ -15,4 +15,15 @@ for name, a, z, new in STEPS:
     i = s.find(a); j = s.find(z, i + len(a)) if i >= 0 else -1; mid = s[i + len(a):j] if j >= 0 else None      # empty: never wired; my own first words: an earlier version of this script ran
     if s.count(a) == 1 and mid is not None and (mid in ('', new) or mid.startswith(new[:7])): s = s[:i + len(a)] + new + s[j:]; done += 1
     else: bad.append(name)
-open(P, 'w', encoding='utf-8', newline='\n').write(s); print(f'{done} of {len(STEPS)} places wired'); [print('  not found:', b) for b in bad]; sys.exit(1 if bad else 0)
+open(P, 'w', encoding='utf-8', newline='\n').write(s); # finds in STUDIO's spoken.js: "change the phone number to 555 0142" became a price ($0142), "change the full groom to 85" wrote "is $85" over the name. A line STUDIO has changed meanwhile is left alone.
+Q = os.path.join(ROOT, 'studio/site/spoken.js'); q = open(Q, encoding='utf-8').read(); n = 0
+FINDS = [
+    [r'!/\b(?:headline|title|text|font|letters?|space|section|part|page|site|picture|photo|button|it|this|that|version|look)\b/i.test(m[1])', r'!/\b(?:phone|number|call|address|zip|year|\d{3,}|headline|title|text|font|letters?|space|section|part|page|site|picture|photo|button|it|this|that|version|look)\b/i.test(m[1])'],
+    [r'''(.{3,30}?)(?: is| are|'s| costs?)? \$?(\d{1,5})(?: ?(?:bucks|dollars))?$/i.exec(t))) { const w =''', r'''(.{3,30}?)(?: is| are|'s| costs?)? \$?(\d{1,5})(?: ?(?:bucks|dollars))?$/i.exec(t)) && !/^(?:change|make|set|put|raise|lower|replace|swap|move|add|remove) /i.test(m[1])) { const w ='''],
+    [r'''(.{3,40}?) (?:to |at |for |cost )?\$? ?(\d[\d,]{1,6})(?: ?(?:bucks|dollars))?$/i.exec(t)) && !/''', r'''(.{3,40}?) (?:to |at |for |cost )?\$? ?(\d[\d,]{0,6}(?:\.\d\d)?)(?: ?(?:bucks|dollars))?$/i.exec(t)) && (m[2].length > 1 || JSON.stringify([K.C.more, K.C.svc]).toLowerCase().includes(`"${m[1].toLowerCase()}"`)) && !/'''],      # "change the latte to 5"
+    [r'''if (a === s0.pack && !NAMED[m[2].toLowerCase()]) return { do: 'trade',''', r'''if (a === s0.pack && (c && c !== s0.pack || /\b(?:company|business|service|shop|studio|store|bar|truck|place)$/i.test(m[2])) && !NAMED[m[2].toLowerCase()]) return { do: 'trade','''],      # "change espresso to ristretto" rebuilt the whole site for another trade
+]
+for a, b in FINDS:
+    if q.count(a) == 1: q = q.replace(a, b); n += 1
+if n: open(Q, 'w', encoding='utf-8', newline='\n').write(q); print(f'{n} small fixes in studio/site/spoken.js')
+print(f'{done} of {len(STEPS)} places wired'); [print('  not found:', b) for b in bad]; sys.exit(1 if bad else 0)
