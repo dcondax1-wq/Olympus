@@ -1,0 +1,29 @@
+diff --git a/tools/jarvis_deep/make/clean.js b/tools/jarvis_deep/make/clean.js
+index 50f531e3e..c2027ffcf 100644
+--- a/tools/jarvis_deep/make/clean.js
++++ b/tools/jarvis_deep/make/clean.js
+@@ -55,10 +55,12 @@ export function unclaim(html, said) {
+   return S(html).split(/(<(?:script|style|svg)\b[\s\S]*?<\/(?:script|style|svg)\s*>|<[^>]+>)/i).map((p, i) => { if (i % 2) { if (/class\s*=\s*["'][^"']*\bblank\b/.test(p)) skip = 1; else if (skip && /^<\//.test(p)) skip = 0; return p; } if (skip || !p.trim()) return p; for (const [rx, what] of CLAIM) p = p.replace(new RegExp(rx.source, 'gi'), (x) => (low.includes(x.toLowerCase()) ? x : `\u0001${what}\u0002`)); return p.replace(/\u0001([^\u0002]*)\u0002/g, (z, w) => blank(...L[w])); }).join('');
+ }
+ 
++/** a script of a game or a tool never sends him to another address: no policy in the saved file can stop that one (GUARD) */
++const stay = (c) => c.replace(/\blocation\s*(?:\.\s*href\s*)?=(?!=)/g, 'self.__gone=').replace(/\blocation\s*\.\s*(?:assign|replace)\s*\(|\b(?:window|self|top|parent)\s*\.\s*open\s*\(|(?<![.\w])open(?=\s*\(\s*['"`])\s*\(/g, '(()=>null)(');
+ /** one part, made safe and whole. o: { id, said, script (games and tools keep their own script), site, urls: [addresses that may stay] } -> { html, css } */
+ export function tidy(html, o) {
+   o = o || {}; let css = '', h = S(html).replace(/\0/g, '').replace(/^\s*```[a-z]*\s*|\s*```\s*$/gi, '').replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title>/gi, '');
+-  h = h.replace(/<style\b[^>]*>([\s\S]*?)(?:<\/style\s*>|$)/gi, (z, c) => { css += c + '\n'; return ''; }); const keep = []; if (o.script) h = h.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (z, a, c) => (/\bsrc\s*=/i.test(a) ? '' : `\u0003${keep.push(c) - 1}\u0004`)); h = h.replace(/<script\b[\s\S]*?(?:<\/script\s*>|$)/gi, '');
++  h = h.replace(/<style\b[^>]*>([\s\S]*?)(?:<\/style\s*>|$)/gi, (z, c) => { css += c + '\n'; return ''; }); const keep = []; if (o.script) h = h.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (z, a, c) => (/\bsrc\s*=/i.test(a) ? '' : `\u0003${keep.push(stay(c)) - 1}\u0004`)); h = h.replace(/<script\b[\s\S]*?(?:<\/script\s*>|$)/gi, '');
+   h = h.replace(/<(iframe|object|portal|fencedframe|applet|frameset|noscript|template)\b[\s\S]*?(?:<\/\1\s*>|$)/gi, '').replace(/<\/?(?:iframe|frame|object|embed|applet|link|meta|base|portal|fencedframe|template|noscript)\b[^>]*>/gi, '');
+   h = h.replace(/<[a-zA-Z][^>]*>/g, (t) => {
+     let x = t.replace(/\s(?:srcset|ping|action|formaction|target|integrity|crossorigin|nonce|srcdoc)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, ''); if (!o.script) x = x.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+diff --git a/tools/jarvis_deep/make/page.js b/tools/jarvis_deep/make/page.js
+index f21814f80..52f0d170e 100644
+--- a/tools/jarvis_deep/make/page.js
++++ b/tools/jarvis_deep/make/page.js
+@@ -72,5 +72,5 @@ export const KIT = `(${kit.toString()})(${calc.toString()},${show.toString()},${
+ /** the page he saves: one file, nothing to fetch */
+ export function whole(t) {
+   const d = (t.plan && (t.plan.promise || t.plan.assumed)) || t.title, inner = (t.sections || []).filter((s) => s && s.html).map((s) => s.html).join('\n');
+-  return `<!doctype html>\n<html lang="${/^[a-z]{2}(?:-[A-Z]{2})?$/.test((t.spec && t.spec.lang) || '') ? t.spec.lang : 'en'}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>${esc(t.title)}</title>\n<meta name="description" content="${esc(String(d || '').slice(0, 180))}">\n<style>\n${String(t.css || '').replace(/<\/style/gi, '<\\/style')}\n</style>\n</head>\n<body class="k-${esc(t.kind)}">\n${inner}\n<script>${KIT.replace(/<\/script/gi, '<\\/script')}</script>\n</body>\n</html>\n`;
++  return `<!doctype html>\n<html lang="${/^[a-z]{2}(?:-[A-Z]{2})?$/.test((t.spec && t.spec.lang) || '') ? t.spec.lang : 'en'}">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'self' mailto:; base-uri 'none'">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>${esc(t.title)}</title>\n<meta name="description" content="${esc(String(d || '').slice(0, 180))}">\n<style>\n${String(t.css || '').replace(/<\/style/gi, '<\\/style')}\n</style>\n</head>\n<body class="k-${esc(t.kind)}">\n${inner}\n<script>${KIT.replace(/<\/script/gi, '<\\/script')}</script>\n</body>\n</html>\n`;
+ }

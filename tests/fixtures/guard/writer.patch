@@ -1,5 +1,5 @@
 diff --git a/tools/web_public/jarvis/studio/ai/index.js b/tools/web_public/jarvis/studio/ai/index.js
-index 6536b1321..2d61b3bdd 100644
+index 0d4ac77fc..48a451cda 100644
 --- a/tools/web_public/jarvis/studio/ai/index.js
 +++ b/tools/web_public/jarvis/studio/ai/index.js
 @@ -27,13 +27,16 @@ import { createPhotos, drawn, creditLine } from './photos.js';
@@ -19,7 +19,7 @@ index 6536b1321..2d61b3bdd 100644
 -const quiet = (t) => String(t).replace(SECRET, '').replace(new RegExp(MAIL, 'g'), '{{email}}').replace(new RegExp(PHONE, 'g'), '{{phone}}');
 +function facts(spec, said) { const s = isObj(spec) ? spec : {}, f = { ...(isObj(s.facts) ? s.facts : {}) }, out = {}; for (const k of ['name', 'phone', 'email', 'address', 'hours', 'town', 'price', 'licence', 'since', 'website']) { const v = f[k] !== undefined ? f[k] : s[k]; if ((typeof v === 'string' && v.trim()) || typeof v === 'number') out[k] = String(v).trim().slice(0, 160); } if (!out.phone) { const m = PHONE.exec(said); if (m) out.phone = m[0].trim(); } if (!out.email) { const m = MAIL.exec(said); if (m) out.email = m[0]; } if (!out.address) { const m = STREET.exec(said); if (m) out.address = m[0].trim(); } if (s.named === false) delete out.name; return out; }
 +const quiet = (t) => String(t).replace(SECRET, '').replace(new RegExp(MAIL, 'g'), '{{email}}').replace(new RegExp(PHONE, 'g'), '{{phone}}').replace(new RegExp(STREET, 'gu'), '{{address}}');
- function forAi(x, f, d = 0) { if (typeof x === 'string') { let t = quiet(x).slice(0, 800); if (f.address && f.address.length > 5) t = t.split(f.address).join('{{address}}'); return t; } if (typeof x === 'number' || typeof x === 'boolean') return x; if (d > 4) return undefined; if (Array.isArray(x)) return x.slice(0, 30).map((y) => forAi(y, f, d + 1)); if (isObj(x)) { const o = {}; for (const k of Object.keys(x).slice(0, 40)) if (!/^(?:id|at|v|css|html|pics|sections|phone|email|address|ask|seed|key)$/i.test(k)) { const v = forAi(x[k], f, d + 1); if (v !== undefined && v !== '' && v !== null) o[k] = v; } return o; } return undefined; }
+ function forAi(x, f, d = 0) { if (typeof x === 'string') { let t = quiet(x).slice(0, 800); if (f.address && f.address.length > 5) t = t.split(f.address).join('{{address}}'); return t; } if (typeof x === 'number' || typeof x === 'boolean') return x; if (d > 4) return undefined; if (Array.isArray(x)) return x.slice(0, 30).map((y) => forAi(y, f, d + 1)); if (isObj(x)) { const o = {}; for (const k of Object.keys(x).slice(0, 40)) if (!/^(?:id|at|v|css|html|pics|sections|phone|email|address|ask|seed|key|did|said|assumed|named|mode|set|pal|turn|eng|m0|dayset|mute)$/i.test(k)) { const v = forAi(x[k], f, d + 1); if (v !== undefined && v !== '' && v !== null) o[k] = v; } return o; } return undefined; }
  const tell = (f) => { const o = {}; for (const [k, v] of Object.entries(f)) o[k] = /^(?:phone|email|address)$/.test(k) ? `given, write {{${k}}}` : v; return o; };
  
 @@ -71,7 +74,7 @@ export function createWriter(o = {}) {
@@ -32,7 +32,7 @@ index 6536b1321..2d61b3bdd 100644
      const wholeCss = () => (base ? cssSet(cssSet(base, 'page', pageCss()), 'mend', mend) : sheet(plan.look, { fonts: named(pics, plan.look), page: pageCss(), mend }));
      const order = () => plan.parts.filter((p) => parts.has(p.id)).map((p) => parts.get(p.id));
 diff --git a/tools/web_public/jarvis/studio/ai/mend.js b/tools/web_public/jarvis/studio/ai/mend.js
-index 938054576..6c288b8df 100644
+index 67455203a..68d793aa8 100644
 --- a/tools/web_public/jarvis/studio/ai/mend.js
 +++ b/tools/web_public/jarvis/studio/ai/mend.js
 @@ -45,9 +45,11 @@ export const count = (html) => { const t = textOf(html); return t ? t.split(' ')
