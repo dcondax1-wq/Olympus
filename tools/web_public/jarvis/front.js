@@ -198,7 +198,7 @@ export function createFront(o) {
   async function follow(t, op, on) {
     const b = bare(t), yes = SHORT_YES.test(b) || SHORT_YES.test(plain(t)); if (T.pending) { const y = await T.yes(t); if (y) return y; } const offered = () => { try { return !!(J.human && J.human.offered && J.human.offered(t)); } catch (_) { return false; } };
     if (yes && (waits() || offered()) || last && last.src === 'studio' && !/\b(?:we|i|you) (?:talk|just|ask|say|said)/.test(b)) return null; const X = await T.hear(t, { smart: on }); if (!X) return null; if (X.text) return X;
-    if (X.check) { if (!on) return null; const m = await J.mind(t, { ...(op || {}), check: X.check }).catch(() => null); return m && m.text ? m : null; }
+    if (X.check || X.second) { if (!on) return null; const m = await J.mind(t, { ...(op || {}), check: X.check, second: X.second }).catch(() => null); return m && m.text ? { ...m, looked: true } : null; }
     let back = null; for (const to of [X.to, ...(X.alts || [])]) { const r0 = await ask0(to, { ...(op || {}), whole: true }), r = X.fix ? X.fix(r0) : r0; if (r && !dead(r)) { went = to; return r === r0 || !r.asked ? { ...r, asked: to } : r; } back = back || r0; }
     went = X.to; const z = X.none ? await X.none() : null; if (z && z.text) return z; return z && z.to ? follow2(z, op) : back ? { ...back, asked: X.to } : null;
   }
