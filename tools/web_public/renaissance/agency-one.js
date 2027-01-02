@@ -3,7 +3,7 @@
 // agency_one.json, the roof in agency-roof.js. Everything he logs stays on this phone. The page never calls, texts, emails or sends:
 // a phone link only opens his own dialler, a search only opens in his own browser. Text goes in with textContent, never as markup.
 import * as C from './agency-onecore.js?v=3';
-import { mount, FULL } from './agency-roof.js?v=2';
+import { mount, FULL } from './agency-roof.js?v=3';
 const D = document, H = D.documentElement, $ = (id) => D.getElementById(id);
 const calm = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
 const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
