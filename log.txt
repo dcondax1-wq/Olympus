@@ -1,0 +1,69 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+arm64
+3
+7516192768
+--- keys now
+    NSLinguisticDataAssetsRequestLastInterval = 86400;
+{
+    "last-analytics-stamp" =     (
+        "820608790.507784"
+    );
+    loc = "en_US:US";
+    "mod-count" = 2;
+    "persistent-apps" =     (
+                {
+            GUID = 1578016684;
+            "tile-data" =             {
+                "bundle-identifier" = "com.apple.apps.launcher";
+                "dock-extra" = 0;
+                "file-data" =                 {
+                };
+                "file-label" = Apps;
+                "file-mod-date" = 3869434315;
+                "file-type" = 169;
+                "is-beta" = 0;
+                "parent-mod-date" = 3869434315;
+            };
+            "tile-type" = "file-tile";
+        },
+                {
+            GUID = 1578016685;
+            "tile-data" =             {
+                "bundle-identifier" = "com.apple.Safari";
+                "dock-extra" = 0;
+                "file-data" =                 {
+                };
+                "file-label" = Safari;
+                "file-mod-date" = 3869423114;
+                "file-type" = 41;
+                "is-beta" = 0;
+                "parent-mod-date" = 3869423114;
+            };
+            "tile-type" = "file-tile";
+        },
+                {
+            GUID = 1578016686;
+            "tile-data" =             {
+                "bundle-identifier" = "com.apple.MobileSMS";
+                "dock-extra" = 0;
+                "file-data" =                 {
+                };
+                "file-label" = Messages;
+                "file-mod-date" = 3869434315;
+                "file-type" = 41;
+                "is-beta" = 0;
+                "parent-mod-date" = 3869434315;
+            };
+            "tile-type" = "file-tile";
+        },
+                {
+            GUID = 1578016687;
+            "tile-data" =             {
+                "bundle-identifier" = "com.apple.mail";
+                "dock-extra" = 0;
+                "file-data" =                 {
+                };
+                "file-label" = Mail;
+--- words in the system
