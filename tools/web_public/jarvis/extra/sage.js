@@ -86,7 +86,7 @@ export function createSage(o = {}) {
   let sc = null; const inScene = () => (sc && now() - sc.at < LIVES && sc.miss < 2 ? sc : null);
   function enter(raw) { const s = SCENE.open(raw); if (!s) return null; const same = inScene() && sc.s === s; sc = { s, m: SCENE.mem(s, raw, same ? sc.m : null), at: now(), miss: 0 }; return sc; }
   function scene(raw, t) {
-    const c = inScene(), o = SCENE.open(raw); if (c && t.split(' ').length < 13 && !(o && o !== c.s && o.text)) { const m = SCENE.mem(c.s, raw, c.m), x = SCENE.on(c.s, raw, m); if (x) { sc = { ...c, m, at: now(), miss: 0 }; heard = { q: raw, text: x, private: true, at: now() }; return give(x, 'scene', { private: true }); } if (t.split(' ').length > 2 && !PASS.test(t)) c.miss++; }
+    const c = inScene(), o = SCENE.open(raw); if (c && t.split(' ').length < 13 && !(o && o !== c.s)) { const m = SCENE.mem(c.s, raw, c.m), x = SCENE.on(c.s, raw, m); if (x) { sc = { ...c, m, at: now(), miss: 0 }; heard = { q: raw, text: x, private: true, at: now() }; return give(x, 'scene', { private: true }); } const told = JSON.stringify({ ...m, fresh: 0 }) !== JSON.stringify({ ...c.m, fresh: 0 }); c.m = m; if (told) c.at = now(); else if (t.split(' ').length > 2 && !PASS.test(t)) c.miss++; }
     const n = enter(raw), f = n && SCENE.first(n.s, raw, n.m); if (f) { L = null; G.drop(); heard = { q: raw, text: f, private: true, at: now() }; return give(f, 'scene', { private: true }); } const a = SCENE.alone(raw); return a ? give(a, 'scene') : null;
   }
   function read(text, op) {
@@ -94,6 +94,7 @@ export function createSage(o = {}) {
     try { const J = W && W.JARVIS_SMART; if (J && J.refuses && J.refuses(raw)) return null; } catch (_) { return null; }
     const t = bare(raw); if (!t) return null;
     const s = S.hear(raw); if (s) { S.note(raw, s); set('sum', { topic: 'sum', value: s.value }); return give(s.text, s.intent, { ...s, src: 'rules', from: 'Worked out here', links: [] }); }
+    const wr = !op.smart && inScene() && /^(?:(?:can|could) you |please )*(?:write|draft|give|make) (?:me )?(?:the|a|an|that|my) (?:short |nice |polite )?(message|letter|e?mail|text|notice)(?: for me)?$/.exec(t), wx = wr && SCENE.on(sc.s, `the ${wr[1]}`, sc.m); if (wx) { heard = { q: raw, text: wx, private: true, at: now() }; return give(wx, 'scene', { private: true }); }          // "write me the message" while that very thing is on the table
     if (op.smart || /^between us\b/.test(t) || ORDER.test(t) || JOB2.test(t) || desk(t)) return null; try { if (W && W.JMAKE && W.JMAKE.sure && W.JMAKE.sure(raw)) return null; } catch (_) { /* no workshop on this page */ }
     const sn = scene(raw, t); if (sn) return sn; const k = on() && L.kind;
     const wish = /^(?:(?:so|ok|and|hey|jarvis|man) )*(?:i (?:really )?(?:want|wanna|would like|am thinking (?:about|of)) (?:to )?(?:buy(?:ing)?|get(?:ting)?)|im thinking (?:about|of) (?:buying|getting)) (?:an? |the |this |that |some )?(?:new |used )?(.{2,40})$/.exec(t); if (wish && /\d{2,}/.test(raw) && !/\b(?:tomorrow|today|tonight|by|at \d|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|remind|list|task)\b/.test(t)) { const q = `can i afford ${/^\d/.test(wish[1]) ? 'a ' : ''}${wish[1]}`, w = G.hear(q); if (w) { set('weigh', { topic: w.intent, q }); return give(w.text, w.intent, w); } }          // a wish with a price on it is a question, not a task
