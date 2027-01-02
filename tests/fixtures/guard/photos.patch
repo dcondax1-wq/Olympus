@@ -1,0 +1,63 @@
+diff --git a/tools/jarvis_deep/make/clean.js b/tools/jarvis_deep/make/clean.js
+index 2e93b23f1..d13567f62 100644
+--- a/tools/jarvis_deep/make/clean.js
++++ b/tools/jarvis_deep/make/clean.js
+@@ -56,7 +56,8 @@ export function unclaim(html, said) {
+ }
+ 
+ /** a script of a game or a tool never sends him to another address: no policy in the saved file can stop that one (GUARD). A game with its own word `location` ("let location = 'cave'") keeps it */
+-const stay = (c) => (/\b(?:let|const)\s+location\b/.test(c) ? c : c.replace(/\b(?:(?:window|self|top|parent|document|globalThis)\s*\.\s*)*location\s*(?:\.\s*href\s*)?=(?!=)/g, 'self.__gone=').replace(/\b(?:(?:window|self|top|parent|document|globalThis)\s*\.\s*)*location\s*\.\s*(?:assign|replace)\s*\(/g, '(()=>null)(')).replace(/\b(?:window|self|top|parent|globalThis)\s*\.\s*open\s*\(|(?<![.\w])open(?=\s*\(\s*['"`])\s*\(/g, '(()=>null)(');
++const WIN = '\\b(?:(?:window|self|top|parent|document|globalThis)\\s*\\.\\s*)', OWN = /\b(?:let|const|var)\b[^;\n]*?(?<![.\w])location\s*(?:=(?!=)|[,;])/;
++const stay = (c) => { const n = OWN.test(c) ? '+' : '*', lead = n === '*' ? '(?<![\\w$])' : ''; return c.replace(new RegExp(`${lead}(?:${WIN})${n}\\blocation\\s*(?:\\.\\s*href\\s*)?=(?!=)`, 'g'), 'self.__gone=').replace(new RegExp(`${lead}(?:${WIN})${n}\\blocation\\s*\\.\\s*(?:assign|replace)\\s*\\(`, 'g'), '(()=>null)(').replace(/\b(?:window|self|top|parent|globalThis)\s*\.\s*open\s*\(|(?<![.\w])open(?=\s*\(\s*['"`])\s*\(/g, '(()=>null)('); };          // a script with a place of its own called "location" keeps it; the window's own way out is shut in every script
+ /** one part, made safe and whole. o: { id, said, script (games and tools keep their own script), site, urls: [addresses that may stay] } -> { html, css } */
+ export function tidy(html, o) {
+   o = o || {}; let css = '', h = S(html).replace(/\0/g, '').replace(/^\s*```[a-z]*\s*|\s*```\s*$/gi, '').replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title>/gi, '');
+diff --git a/tools/jarvis_deep/make/index.js b/tools/jarvis_deep/make/index.js
+index 476062ba9..84be60157 100644
+--- a/tools/jarvis_deep/make/index.js
++++ b/tools/jarvis_deep/make/index.js
+@@ -2,7 +2,7 @@
+  * ./SEAM.md. Who does what: ear.js hears, kinds.js tells Claude, team.js is the team, draw.js draws what needs no writer, clean.js keeps it safe and honest, shelf.js keeps it, files.js makes the file.
+  * Nothing here sends, publishes, pays or deletes anything: a file goes out by his tap, "put it online" goes to his yes sheet (order). */
+ import { hearMake, hearChange, hearShelf, norm } from './ear.js'; import { createTeam, plain, compose, redraw, blanks, said, empty } from './team.js'; import { createShelf } from './shelf.js'; import { first, about, noun, CALLS, WAY, handOver, pack } from './kinds.js';
+-import { tokens, redress, dark, light, colour, fonts, three, lum } from './looks.js'; import { esc, slug, tidy, words, honest } from './clean.js'; import { tune as tuned, DRAWN } from './draw.js'; import { formats, build } from './files.js'; import { whole, BASE } from './page.js'; import { parts as fromText } from './md.js'; import { paint, give, place, hear as hearPics, used } from './pics.js';
++import { tokens, redress, dark, light, colour, fonts, three, lum } from './looks.js'; import { esc, slug, tidy, words, honest } from './clean.js'; import { tune as tuned, DRAWN } from './draw.js'; import { formats, build } from './files.js'; import { whole, BASE } from './page.js'; import { parts as fromText } from './md.js'; import { elsewhere, paint, give, place, hear as hearPics, used } from './pics.js';
+ const S = (x) => String(x == null ? '' : x), arr = (x) => (Array.isArray(x) ? x : []), copy = (x) => JSON.parse(JSON.stringify(x)), and = (L) => (L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} and ${L[L.length - 1]}`), low = (s) => (/^[A-Z](?:[a-z]| [a-z])/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+ const MORE = { site: ['Show me three looks', 'Make it darker', 'Save it as a file'], deck: ['Make it shorter', 'Show me three looks', 'Save it as PowerPoint'], plan: ['What if I charge more', 'Save it as Word', 'Make it darker'], trip: ['Add a rest day', 'Make it cheaper', 'Save it to my calendar'], doc: ['Make it shorter', 'More personal', 'Save it as Word'], game: ['Make it harder', 'Another look', 'Save it as a file'], tool: ['Add something useful', 'Make it darker', 'Save it as a file'], logo: ['Three other ideas', 'Simpler', 'Save them'], flyer: ['Bigger headline', 'Another look', 'Save it as a file'], sheet: ['Add a line', 'Add tax', 'Save it as a file'], days: ['Make it easier', 'Add a day', 'Save it as a file'], quiz: ['Make it harder', 'Five more questions', 'Save it as a file'] };
+ 
+@@ -68,7 +68,7 @@ export function createMaker(env = {}) {
+     if (halted && now() - halted.at < 30 * 60000 && !live.length && /^(?:go on|continue|keep going|carry on|(?:try|do it) again|again|try (?:it )?once more|start again)$/.test(t)) { const h = halted; halted = null; return make(h.spec, { about: h.about }); }
+     if (open && !live.length && !busy.size && /^(?:go on|continue|keep going|carry on|finish (?:it|the (?:website|site|page|deck|plan|rest)))$/.test(t) && !((shelf.card(open) || {}).state === 'part')) { const half = shelf.list().find((x) => x.state === 'part' && now() - x.at < 864e5); if (half) return resume(half.id); }          // the page closed in the middle: the screen came back with an older thing
+     const sh = hearShelf(q, shelf.list()); if (sh && sh.do === 'shelf') { const L = shelf.list(); return at(null, 'shelf', L.length ? `${L.length === 1 ? 'One thing' : `${L.length} things`} on the shelf.` : 'The shelf is empty. Say "make me a website" and it fills.', { type: 'shelf' }); } if (sh && sh.do === 'show') return show(sh.id);
+-    if (arr(o.images).length && i && !hearMake(q)) { const T0 = shelf.card(i), P = hearPics(q, T0 && arr((shelf.now(i) || {}).sections)); if (P) return pictures(i, P, q, o); if (!open) return null; }
++    if (arr(o.images).length && i && !hearMake(q)) { const T0 = shelf.card(i), P = hearPics(q, T0 && arr((shelf.now(i) || {}).sections)); if (P) return pictures(i, P, q, o); if (!open || elsewhere(q)) return null; }
+     const mk = o.only ? null : hearMake(q), have = i && (busy.get(i) ? busy.get(i).w.thing : shelf.now(i)); if (!mk && i && !have && shelf.card(i)) { const c = shelf.card(i), ch = hearChange(q, { kind: c.kind, title: c.title, blanks: [], ask: null, parts: [], fresh: !open, open, part: c.state === 'part' }); if (!ch) return null; const j = job({ id: i, kind: c.kind, title: c.title }, { text: 'On it.', do: ch.do }); shelf.open(i).then((x) => { const r = x ? hear(text, o) : null; if (r) follow(j, r); else j.finish(null, { error: { code: 'gone', text: 'That one could not be opened.' } }); }); return j; } let ch = null; if (i && have && have.plan) ch = hearChange(q, { kind: have.kind, title: have.title, blanks: blanks(have), ask: have.plan.ask, parts: arr(have.sections).map((s) => ({ id: s.id, label: s.label })), fresh: !open && !!i, open, part: have.state === 'part' && !busy.get(i) }); if (mk && !(ch && ch.do !== 'change')) { const j = make({ ...mk, text: q }, { about: o.about, images: o.images }); lastHeard = { q: norm(q), at: now(), j }; return j; }
+     if (waiting && waiting.id === i && now() - waiting.at < 180000 && !(ch && ch.do !== 'change') && q.length < 200 && !/[?]$/.test(q)) { const w = waiting; waiting = null; const nm = q.replace(/^(?:it'?s|it is|the name is|call it|jarvis)[, ]+/i, '').replace(/[.!]+$/, ''); ch = w.name && nm.length < 50 ? { do: 'name', name: nm } : { do: 'change', text: `${w.q} My answer: ${q}` }; }
+     const j = ch && act(i, ch, q, have, o); if (j) lastHeard = { q: norm(q), at: now(), j }; return j || null;
+diff --git a/tools/jarvis_deep/make/pics.js b/tools/jarvis_deep/make/pics.js
+index d6eff695e..05d5a9e86 100644
+--- a/tools/jarvis_deep/make/pics.js
++++ b/tools/jarvis_deep/make/pics.js
+@@ -16,7 +16,7 @@ export async function give(t, blobs, make, taken) {
+   t.pics = t.pics || {}; const ids = [], old = new Set([...arr(taken), ...Object.keys(t.pics)]); for (const b of arr(blobs).slice(0, 5)) { let n = 1; while (old.has('p' + n)) n++; if (n > 99 || Object.keys(t.pics).length >= MAX) break; old.add('p' + n); try { const x = await (make || small)(b); if (/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x.src) && x.src.length < 700000) { t.pics['p' + n] = { w: x.w || 0, h: x.h || 0, shows: '', part: '', src: x.src }; ids.push('p' + n); } } catch (e) { /* not a picture we can read */ } } return ids;
+ }
+ /** what the planner saw on them */
+-export function seen(t, L) { for (const x of arr(L)) { const k = S(x && x.id).trim(), p = t.pics && t.pics[k]; if (!p) continue; p.shows = S(x.shows).replace(/["<>]/g, '').trim().slice(0, 110); p.part = slug(x.part || ''); } }
++export function seen(t, L) { for (const x of arr(L)) { const k = S(x && x.id).trim(), p = t.pics && t.pics[k]; if (!p) continue; p.shows = S(x.shows).replace(/["<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 110); p.part = slug(x.part || ''); } }
+ const tag = (k, p, alt) => `<img src="pic:${k}" alt="${esc(alt || p.shows || '')}"${p.w ? ` width="${p.w}" height="${p.h}"` : ''}>`;
+ const PLACE = /<figure\b(?=[^>]*class="[^"]*\bphoto\b)(?![^>]*data-pic)([^>]*)>([\s\S]*?)<\/figure>/i;
+ /** photos into the free photo places (the part he named first, then where the planner wanted it, then down the page); what is left over gets a part of its own. No call -> how many found a place */
+@@ -35,10 +35,13 @@ export const brief = (n, kind) => `PHOTOS: ${n === 1 ? 'one picture' : `${n} pic
+ /** for the writers, who do not see them */
+ export const there = (t) => { const L = Object.entries(t.pics || {}).filter(([, p]) => p.shows); return L.length ? `REAL PHOTOS (use each exactly once, in its part: <figure class="photo" data-pic="p1"><img src="pic:p1" alt="what it shows"></figure>; the figure gets its size in the stylesheet, the picture fills it. Where one stands, no drawing and no empty photo place):\n${L.map(([k, p]) => `- ${k}: ${p.shows}${p.part ? ` (in ${p.part})` : ''}`).join('\n')}` : ''; };
+ const W = '(?:photos?|pictures?|pics?|images?|shots?|snaps?)', THIS = `(?:this|these|that|those|it|them|the|my|our|both|all(?: of)?(?: these| them)?)(?: (?:new|two|three|other))?`;
++export const elsewhere = (q) => ELSEWHERE.test(S(q).toLowerCase().trim());
++const ELSEWHERE = /\b(?:my|the) (?:\w+ ){0,2}(?:notes?|lists?|calendar|planner|album|camera roll|phone|memory|drive|notion|wallpaper|lock ?screen|profile(?: (?:picture|photo|pic))?)\b|\bas (?:my|the|a) (?:\w+ )?(?:wallpaper|lock ?screen|profile|avatar)\b|^take (?:a |another )?(?:\w+ )?look\b|^(?:show|find|get) (?:me|us)\b|\b(?:photos?|pictures?|images?) (?:like|similar to)\b|\bto (?:find|identify|check|see|tell|figure|look|translate|count|work out)\b|\b(?:instagram|facebook|tiktok|twitter|whatsapp|snapchat)\b/;
+ /** he sent pictures while a thing is open. null = a question about the picture. call = it needs Claude's eye (a place in the page that is not a photo place) */
+ export function hear(text, parts) {
+   const t = S(text).toLowerCase().replace(/[.!]+$/, '').replace(/^(?:jarvis|hey|ok(?:ay)?|please|can you|could you|now|and|,|\s)+/g, '').replace(/ please$/, '').trim(); if (!t) return { part: '', call: false };
+   if (/\?$/.test(S(text).trim()) && !/^(?:add|use|put|place|insert)/.test(t)) return null; if (/^(?:what|who|why|how|where|when|is|are|does|do|did|read|describe|explain|tell)\b/.test(t)) return null;
++  if (ELSEWHERE.test(t)) return null;          // his notes, his list, his phone, a look at it: not the page (GUARD)
+   const verb = new RegExp(`^(?:add|use|put|place|insert|include|drop|show|take|set|here (?:is|are)|here's|with|these are|this is|replace|swap|change)\\b`).test(t), pic = new RegExp(`\\b${W}\\b`).test(t) || new RegExp(`^(?:add|use|put|place|insert|include|drop)(?: in)? ${THIS}(?: too| here| there| in| (?:to|in|into|on|onto) (?:it|(?:the |my )?(?:page|(?:web ?)?site|flyer|gallery|letter|document|menu|card)))?$`).test(t); if (!verb || !pic) return null;
+   const P = arr(parts).find((p) => { const a = S(p.label).toLowerCase(), b = S(p.id).replace(/-/g, ' '); return (b.length > 2 && new RegExp(`\\b${b}\\b`).test(t)) || (a.length > 3 && t.includes(a)); }), up = /\b(?:background|behind|top|hero|opening|header|first|start|replace|instead|swap|logo|menu|next to|beside|between|big|small|round|full|left|right|crop|drawing|cover|every|each)\b/.test(t) || (P && P.id === 'hero');
+   return { part: P ? P.id : '', call: !!up };
