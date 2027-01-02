@@ -29,12 +29,11 @@
 New: `jarvis/extra/sage.js`, `jarvis/world/{scenes,scenes2..8,openers,differ,views,trades}.js`. Changed: `jarvis/extra/{sums,weigh,web,world}.js`, `jarvis/world/{easy,advice,argue,compare,choices}.js`, `jarvis/knows.js` (a trouble he tells is kept and answered), `jarvis/first.js` (a balance on a card is no secret number; card, PIN and account numbers stay shut, 11 wordings tried), `jarvis/wit/index.js` ("why is that" behind a fun fact).
 
 ## Tests
-`tests/night0102/`: know_sage 885, know_sums 29, know_scenes 4,905 (109 open talks x 45 everyday lines of his, none grabbed), know_mix 4,556 (every open talk, then another matter and its follow-up: same answer as alone), know_page 13 on the real page (chain, reload in the middle, two at once, interrupted, nonsense). Older ones unchanged: thread 104, chain 57, follow 33, brain3 354, memory_knows 174, wit_talk 337. Red before me too: human 332/334, reach 431/432, know 88/92.
-
+`tests/night0102/`: know_sage 885, know_sums 68, know_scenes 4,905 (109 open talks x 45 everyday lines of his, none grabbed), know_mix 4,556 (every open talk, then another matter and its follow-up: same answer as alone), know_page 13 on the real page (chain, reload in the middle, two at once, interrupted, nonsense). Older ones unchanged: thread 104, chain 57, follow 33, brain3 354, memory_knows 174, wit_talk 337. Red before me too: human 332/334, reach 431/432, know 88/92.
 ## Only his phone or key can show
 How the first sentence feels on his phone (here 1 to 3 seconds, now and then 7 on this slow machine). With a key the AI answers first and mine only goes on with sums and choices it opened.
-
 ## What did not work, and for others
 - General facts on law, tax and health, checked in part: mile rate 2027 and trademark fee looked up, the other prices are usual ranges.
 - Weight: my words are 190 KB zipped, loaded once after the page stands; 43 ms to read in, under 1 ms a sentence here.
+- Chart: money sums now carry `r.chart` = { type, title, unit, rows: [[name, number]] }, the shape `jarvis/rich/draw.js` reads, and `r.parts` = { total, paid, interest, pct, assumed }. Nobody draws it yet: FXSTAGE's branch has no money chart. Not done, out of time: GUARD's `dark(t) || urgent(t)` guard at the top of `hear` in `extra/sage.js` (the page's alarm runs before it), EXAM's join 2 points.
 - GUARD: after "he says he wants to die" about a friend, every later sentence gets the 988 card until he taps "I am safe", also "how do i get followers".
