@@ -74,6 +74,10 @@ class Desk {
     }
     static void PutIcon(string f, string ico) { object o = new CLink(); try { ((IFile)o).Load(f, 2); ((ILink)o).SetIconLocation(ico, 0); ((IFile)o).Save(f, true); } finally { Marshal.ReleaseComObject(o); } }
     public static void MakeLink(string f, string exe, string args, string ico) { object o = new CLink(); try { ILink l = (ILink)o; l.SetPath(exe); l.SetArguments(args); l.SetWorkingDirectory(Path.GetDirectoryName(exe)); if (ico != null) l.SetIconLocation(ico, 0); ((IFile)o).Save(f, true); } finally { Marshal.ReleaseComObject(o); } }
+    // a web shortcut: only through Windows' own object does Explorer see the new picture at once (writing the file by hand is not enough)
+    [ComImport, Guid("FBF23B40-E3F0-101B-8488-00AA003E56F8")] class CUrl { }
+    static void PutUrl(string f, string ico) { object o = new CUrl(); try { ((IFile)o).Load(f, 2); ((ILink)o).SetIconLocation(ico, 0); ((IFile)o).Save(f, true); ((IFile)o).SaveCompleted(f); } finally { Marshal.ReleaseComObject(o); } }
+    static string Line(string f, string what) { foreach (string t in File.ReadAllLines(f, Encoding.Default)) if (t.StartsWith(what, StringComparison.OrdinalIgnoreCase)) return t.Substring(what.Length).Trim(); return ""; }
     object Saved(string f) { foreach (object l in L("links")) if (string.Equals(Json.S(l, "file"), f, StringComparison.OrdinalIgnoreCase)) return l; return null; }
     static bool IsLink(string f) { string e = Path.GetExtension(f).ToLowerInvariant(); return e == ".lnk" || e == ".url"; }
     // his own picture for it: the key of a ready logo, or "" when its own icon is redrawn
@@ -89,8 +93,9 @@ class Desk {
         try {
             object s = Saved(f); if (s == null) { Directory.CreateDirectory(bak); string b = Path.Combine(bak, Guid.NewGuid().ToString("N") + Path.GetExtension(f)); File.Copy(f, b, true); s = new Dict { { "file", f }, { "bak", b } }; L("links").Add(s); Save(); }
             string orig = Json.S(s, "bak"), key = KeyOf(f), ico = key != "" ? Icons.LogoIco(look, key) : null; if (ico == null) ico = Icons.OwnIco(look, Icons.Id(f), File.Exists(orig) ? orig : f); if (ico == null) return 0;
-            if (f.EndsWith(".url", StringComparison.OrdinalIgnoreCase)) { Shown was0 = new Shown(f);
-                List<string> o = new List<string>(); foreach (string t in File.ReadAllLines(f, Encoding.Default)) { if (t.StartsWith("IconFile=", StringComparison.OrdinalIgnoreCase) || t.StartsWith("IconIndex=", StringComparison.OrdinalIgnoreCase)) continue; o.Add(t); if (t.Trim().Equals("[InternetShortcut]", StringComparison.OrdinalIgnoreCase)) { o.Add("IconFile=" + ico); o.Add("IconIndex=0"); } } File.WriteAllLines(f, o.ToArray(), Encoding.Default); was0.Gone();
+            if (f.EndsWith(".url", StringComparison.OrdinalIgnoreCase)) {
+                string goal = Line(f, "URL="); if (string.Equals(Line(f, "IconFile="), ico, StringComparison.OrdinalIgnoreCase)) return 1;
+                try { PutUrl(f, ico); } catch (Exception e) { log("web shortcut " + Path.GetFileName(f) + ": " + e.Message); } if (Line(f, "URL=") != goal || Line(f, "IconFile=") == "") { File.Copy(orig, f, true); log("left alone, its goal would change: " + Path.GetFileName(f)); return 0; }
             } else { string was = Read(f).All; PutIcon(f, ico); if (Read(f).All != was) { File.Copy(orig, f, true); log("left alone, its goal would change: " + Path.GetFileName(f)); return 0; } }
             N.SHChangeNotify(0x2000, 5, f, IntPtr.Zero); return 1;
         } catch (UnauthorizedAccessException) { return -1; } catch (Exception e) { log("logo " + Path.GetFileName(f) + ": " + e.Message); return 0; }
@@ -211,7 +216,7 @@ class Desk {
     List<object> hard = new List<object>();          // shared shortcuts Windows did not let us put back without a Yes
     public void Undo() {
         foreach (string l in new[] { StartUp, Menu }) try { File.Delete(l); } catch { }
-        foreach (object l in L("links")) { string f = Json.S(l, "file"), b = Json.S(l, "bak"); try { if (File.Exists(f) && File.Exists(b)) { File.Copy(b, f, true); N.SHChangeNotify(0x2000, 5, f, IntPtr.Zero); } } catch (Exception e) { log("back " + Path.GetFileName(f) + ": " + e.Message); hard.Add(l); } }
+        foreach (object l in L("links")) { string f = Json.S(l, "file"), b = Json.S(l, "bak"); try { if (File.Exists(f) && File.Exists(b)) { if (f.EndsWith(".url", StringComparison.OrdinalIgnoreCase)) try { PutUrl(f, Line(b, "IconFile=")); } catch { } File.Copy(b, f, true); N.SHChangeNotify(0x2000, 5, f, IntPtr.Zero); } } catch (Exception e) { log("back " + Path.GetFileName(f) + ": " + e.Message); hard.Add(l); } }
         foreach (object s in L("folders")) { string d = Json.S(s, "path"); try { if (!Directory.Exists(d)) continue; string ini = Path.Combine(d, "desktop.ini"); if (File.Exists(ini)) { File.SetAttributes(ini, FileAttributes.Normal); File.Delete(ini); } int a; if (int.TryParse(Json.S(s, "was"), out a)) File.SetAttributes(d, (FileAttributes)a & (FileAttributes.ReadOnly | FileAttributes.Hidden | FileAttributes.System | FileAttributes.Archive | FileAttributes.NotContentIndexed)); } catch (Exception e) { log("folder back: " + e.Message); } }
         foreach (object m in L("moves")) { string from = Json.S(m, "from"), to = Json.S(m, "to"); try { if (File.Exists(to) && !File.Exists(from)) File.Move(to, from); } catch { } }
         foreach (object s in L("folders")) { string d = Json.S(s, "path"); try { if (Equals(Json.Get(s, "made"), true) && Directory.Exists(d)) { if (Directory.GetFileSystemEntries(d).Length == 0) { File.SetAttributes(d, FileAttributes.Directory); Directory.Delete(d); } } N.SHChangeNotify(0x2000, 5, d, IntPtr.Zero); } catch { } }

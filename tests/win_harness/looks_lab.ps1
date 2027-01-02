@@ -39,7 +39,7 @@ public static class LW {
 }
 '@
 [void][LW]::SetProcessDPIAware(); try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Note ('resolution: ' + $_) }
-function Snap([string]$F) { $i = New-Object System.Drawing.Bitmap 1920, 1080; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $g.Dispose(); $i.Save((Join-Path $out $F), [System.Drawing.Imaging.ImageFormat]::Png); $i.Dispose() }
+function Snap([string]$F) { $i = New-Object System.Drawing.Bitmap 1920, 1080, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb); $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $g.Dispose(); $i.Save((Join-Path $out $F), [System.Drawing.Imaging.ImageFormat]::Png); $i.Dispose() }
 $D = Join-Path $env:LOCALAPPDATA 'Olympus\looks'; $repo = (Get-Location).Path
 Note ((Get-CimInstance Win32_OperatingSystem).Caption + ' ' + [Environment]::OSVersion.Version + ', ' + (Get-CimInstance Win32_VideoController | ForEach-Object Name) + ', ' + $env:NUMBER_OF_PROCESSORS + ' processors, screen ' + [System.Windows.Forms.Screen]::PrimaryScreen.Bounds)
 Note ('media: ' + ((Get-WindowsFeature Server-Media-Foundation -ErrorAction SilentlyContinue).InstallState) + ', mfplat ' + (Test-Path "$env:WINDIR\System32\mfplat.dll") + ', h264 ' + (Test-Path "$env:WINDIR\System32\msmpeg2vdec.dll"))
@@ -101,39 +101,6 @@ if ($Part -eq 'undo') {
     $R1 = Regs; for ($i = 0; $i -lt $R0.Count; $i++) { Check ('undo: ' + $R0[$i].Split('=')[0]) ($R0[$i] -eq $R1[$i]) ($(if ($R0[$i] -ne $R1[$i]) { $R0[$i] + ' -> ' + $R1[$i] })) }; Check 'undo: the folder is as before' ($A0 -eq [int](Get-Item (Join-Path $desk 'School')).Attributes -and -not (Test-Path (Join-Path $desk 'School\desktop.ini')))
     Check 'undo: no sign-in start, no Start menu entry' (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Startup')) 'Olympus Looks.lnk')) -and -not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Olympus Looks.lnk')) -and -not (Test-Path (Join-Path ([Environment]::GetFolderPath('Startup')) 'Olympus widgets.lnk')))
     $s = Go 'again.txt'; Check 'on again after going back' ($s -match 'Your new desktop is on'); Start-Sleep 8; Clear-Lab; Snap 'on_again.png'
-}
-if ($Part -eq 'try') {          # questions about Windows itself
-    Add-Type -TypeDefinition @'
-using System; using System.Runtime.InteropServices; using System.Runtime.InteropServices.ComTypes; using System.Text;
-public static class TR {
-  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct FI { public IntPtr icon; public int index; public uint attr; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string name; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string type; }
-  [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SHGetFileInfo(string p, uint a, ref FI i, int n, uint f);
-  [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern void SHUpdateImage(string item, int index, uint flags, int image);
-  [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int Shell_GetCachedImageIndexW(string p, int i, uint f);
-  public static string Where(string f) { FI a = new FI(), b = new FI(); int n = Marshal.SizeOf(typeof(FI)); IntPtr r = SHGetFileInfo(f, 0, ref a, n, 0x1000); SHGetFileInfo(f, 0, ref b, n, 0x4000); return r + " '" + a.name + "' " + a.index + " image " + b.index; }
-  public static string Drop(string ico) { string o = ""; foreach (uint fl in new uint[] { 0, 2, 8, 16 }) { int i = Shell_GetCachedImageIndexW(ico, 0, fl); o += " " + i; SHUpdateImage(ico, 0, fl, i); } return o; }
-  [ComImport, Guid("FBF23B40-E3F0-101B-8488-00AA003E56F8")] class CUrl { }
-  [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ILink { void a1(IntPtr a, int b, IntPtr c, uint d); void a2(out IntPtr p); void a3(IntPtr p); void a4(IntPtr a, int b); void a5(IntPtr a); void a6(IntPtr a, int b); void a7(IntPtr a); void a8(IntPtr a, int b); void a9(IntPtr a); void b1(out short k); void b2(short k); void b3(out int c); void b4(int c); void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder s, int n, out int i); void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string s, int i); }
-  public static string Put(string f, string ico) { object o = new CUrl(); IPersistFile p = (IPersistFile)o; p.Load(f, 2); ILink l = (ILink)o; l.SetIconLocation(ico, 0); p.Save(f, true); p.SaveCompleted(f); Marshal.ReleaseComObject(o); return "ok"; }
-  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct LF { public int h, w, e, o, wt; public byte it, ul, st, cs, op, cp, q, pf; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string face; }
-  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SystemParametersInfo(uint a, uint n, ref LF l, uint f);
-  [DllImport("gdi32.dll", CharSet = CharSet.Unicode)] static extern int AddFontResource(string f);
-  public static string Font(string file, string face, int h) { int n = file == "" ? 0 : AddFontResource(file); LF l = new LF(); SystemParametersInfo(0x1F, (uint)Marshal.SizeOf(typeof(LF)), ref l, 0); string was = l.face + " " + l.h + " " + l.wt; l.face = face; l.h = h; bool ok = SystemParametersInfo(0x22, (uint)Marshal.SizeOf(typeof(LF)), ref l, 3); return n + " was " + was + " -> " + ok; }
-}
-'@
-    Clear-Lab; Plant; $s = Go 'go.txt'; Clear-Lab; Mouse 1000 400; Start-Sleep 4; Snap 'try_0.png'
-    # one dark color in an ordinary window: does this machine show it?
-    $f = New-Object System.Windows.Forms.Form; $f.FormBorderStyle = 'None'; $f.StartPosition = 'Manual'; $f.Location = '900,300'; $f.Size = '200,200'; $f.TopMost = $true; $f.BackColor = [System.Drawing.Color]::FromArgb(13, 11, 12); $f.Show(); [System.Windows.Forms.Application]::DoEvents(); Start-Sleep 1; [System.Windows.Forms.Application]::DoEvents(); $i = New-Object System.Drawing.Bitmap 20, 20; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(950, 350, 0, 0, $i.Size); Note ('a plain window of 13,11,12 is seen as ' + $i.GetPixel(5, 5)); $f.Close()
-    $u = Join-Path $desk 'Epic Games Launcher.url'; foreach ($l in @('neon', 'summit', 'horizon', 'reactor')) { Ask '--look' $l; Start-Sleep 4 }; Ask '--look' 'blackout'; Start-Sleep 4; Note ('url now: ' + [TR]::Where($u))
-    $ico = { param($l) Join-Path $D "ico\$l\epic_78.ico" }; function Say-Url([string]$N) { Start-Sleep 3; Snap "try_url_$N.png"; Note ("url ${N}: " + [TR]::Where($u)) }
-    try { Note ([TR]::Put($u, (& $ico 'neon'))) } catch { Note "$_" }; Say-Url 'com'; Note (Get-Content $u -Raw)
-    (Get-Content $u) -replace '^IconFile=.*', ('IconFile=' + (& $ico 'summit')) | Set-Content $u; Note ([TR]::Drop((& $ico 'neon')) + ' |' + [TR]::Drop((& $ico 'blackout')) + ' |' + [TR]::Drop($u)); Say-Url 'drop'
-    (Get-Content $u) -replace '^IconFile=.*', ('IconFile=' + (& $ico 'horizon')) | Set-Content $u; Start-Process ie4uinit.exe -ArgumentList '-show' -Wait; Say-Url 'ie4'
-    (Get-Content $u) -replace '^IconFile=.*', ('IconFile=' + (& $ico 'reactor')) | Set-Content $u; $t = Join-Path $env:TEMP 'e.url'; Copy-Item $u $t; Remove-Item $u; Start-Sleep 2; Copy-Item $t $u; Say-Url 'new'
-    # the letters under the icons
-    Expand-Archive (Join-Path $D 'files\fonts.zip') (Join-Path $env:TEMP 'f') -Force; $in = @(Get-ChildItem (Join-Path $env:TEMP 'f') | ForEach-Object Name) -join ' '; Note $in; $ttf = @(Get-ChildItem (Join-Path $env:TEMP 'f') | Where-Object { $_.Name -match 'Inter.*400' })[0].FullName; Note ([TR]::Font($ttf, 'Inter', -15)); Start-Sleep 4; Snap 'try_font.png'; Start-Process explorer.exe 'C:\Windows'; Start-Sleep 5; Snap 'try_font_window.png'; Clear-Lab
-    # memory of the film: as it is, with a smaller level written in the file, and with the decoder's short way
-    $v = Cost 'film as it is' 15; $fm = Join-Path $D 'files\blackout-1920.mp4'; Ask '--quit'; Copy-Item $fm "$fm.keep"; Invoke-WebRequest -UseBasicParsing -Uri ($env:LE_LOOKS_FILES + 'level42.mp4') -OutFile $fm; Start-Process $exe; Start-Sleep 14; $v = Cost 'level 4.2' 15; $env:LOOKS_LOW = '1'; Ask '--quit'; Start-Process $exe; Start-Sleep 26; $v = Cost 'level 4.2 and short way' 15; Ask '--quit'; Copy-Item "$fm.keep" $fm -Force; Start-Process $exe; Start-Sleep 26; $v = Cost 'short way' 15; $env:LOOKS_LOW = ''
 }
 if ($Part -eq 'ways') {
     Clear-Lab; Plant; $s = Go 'go.txt'; Clear-Lab; Mouse 1000 400

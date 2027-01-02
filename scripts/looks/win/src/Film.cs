@@ -86,7 +86,7 @@ class Film {
     void Open(string way) {
         card = way != "memory"; IntPtr at = IntPtr.Zero, mt = IntPtr.Zero, nt = IntPtr.Zero;
         try {
-            N.Ok(MFCreateAttributes(out at, 4), "attributes"); if (Environment.GetEnvironmentVariable("LOOKS_LOW") == "1") N.Call<SetU32>(at, 21)(at, ref LOW, 1);
+            N.Ok(MFCreateAttributes(out at, 4), "attributes"); if (Environment.GetEnvironmentVariable("LOOKS_LOW") != "0") N.Call<SetU32>(at, 21)(at, ref LOW, 1);
             if (card) {
                 int lv; N.Ok(D3D11CreateDevice(IntPtr.Zero, way == "warp" ? 5 : 1, IntPtr.Zero, 0x20 | (way == "warp" ? 0u : 0x800u), IntPtr.Zero, 0, 7, out dev, out lv, out ctx), "device");
                 if (way == "card" && IsBasic()) throw new Exception("no graphics card");
