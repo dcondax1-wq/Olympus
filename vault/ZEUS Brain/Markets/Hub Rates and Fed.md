@@ -5,7 +5,7 @@ tags:
   - hub/rates
 type: "hub"
 hub: "rates"
-date: "2026-12-31"
+date: "2027-01-01"
 ---
 
 # Data hub: Rates and Fed
@@ -20,6 +20,6 @@ date: "2026-12-31"
 > [!info] Headline
 > The yield curve is upward and steady: no big shift in what markets expect; next Fed decision Jan 27.
 
-_As of 2026-12-31T21:01:37-05:00._
+_As of 2027-01-01T21:15:50-05:00._
 
 Back to [[ZEUS Markets]] · [[ZEUS Home]]

@@ -1889,3 +1889,4 @@
 {"id":"base:0x85b82bcc698551ee99e7ed9486969e514eab64c9","t":1798735452,"found":true,"price":2.48597e-07,"liq":0.00365643,"fdv":null,"vol_h1":null,"vol_h24":null,"buys_h1":null,"sells_h1":null,"source":"base-chain"}
 {"id":"base:0xe9ff27f288ca643d910aa372df737c8c69f2a2f5","t":1798722744,"found":true,"price":1.22169e-11,"liq":0.0035149,"fdv":null,"vol_h1":null,"vol_h24":null,"buys_h1":null,"sells_h1":null,"source":"base-chain"}
 {"id":"base:0xcfbe14253c02eaaf00b7ec3f3176f5228f8a888c","t":1798701096,"found":true,"price":1.15894e-11,"liq":0.0107419,"fdv":null,"vol_h1":null,"vol_h24":null,"buys_h1":null,"sells_h1":null,"source":"base-chain"}
+{"id":"solana:51hpohp5zacA5ts8jWFLDWCwuvDcDT7P7pbSX55YxbTX","t":1798679571,"found":true,"price":6.11667e-05,"liq":14263.1,"fdv":61166.7,"vol_h1":null,"vol_h24":null,"buys_h1":null,"sells_h1":null,"source":"solana-chain"}

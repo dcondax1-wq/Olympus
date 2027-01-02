@@ -1,13 +1,13 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1798768411,
+ "t": 1798855272,
  "src": "cloud",
  "pc": {
-  "t": 1798767819,
-  "age_s": 592,
+  "t": 1798835194,
+  "age_s": 20078,
   "via": "ntfy",
-  "stale": false
+  "stale": true
  },
  "accounts": [
   {
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 320234
+   "age_s": 407095
   },
   {
    "key": "atlas",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 320234
+   "age_s": 407095
   },
   {
    "key": "rapid1",
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 320234
+   "age_s": 407095
   },
   {
    "key": "rapid2",
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 320234
+   "age_s": 407095
   },
   {
    "key": "fresh25",
@@ -129,10 +129,30 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 320234
+   "age_s": 407095
   }
  ],
  "events": [
+  {
+   "id": "d6739ca410a8",
+   "t": 1798818966,
+   "kind": "self_heal",
+   "text": "PC posts were silent 23:30-10:56 ET (686 min, ok): ran the report again",
+   "src": "bot"
+  },
+  {
+   "id": "37b629670f24",
+   "t": 1798777670,
+   "kind": "claude_note",
+   "text": "Data stale (more than 3 sessions): ES_1d, NQ_1d end 2026-12-24 (4 sessions). Why: ES research bars come from the PC's ES / MES feed: run python tools/data_pull.py --latest; daily bars: python tools/data_pull.py --latest rebuilds them from the 1h bars",
+   "src": "claude",
+   "data": {
+    "keys": [
+     "data_stale:ES_1d.csv:2026-12-24",
+     "data_stale:NQ_1d.csv:2026-12-24"
+    ]
+   }
+  },
   {
    "id": "424e58d27d7b",
    "t": 1798768211,
@@ -456,21 +476,6 @@
      "data_stale:NQ_1d.csv:2026-10-16"
     ]
    }
-  },
-  {
-   "id": "e0ffc7d4aaeb",
-   "t": 1795137876,
-   "kind": "claude_note",
-   "acct": "rapid1",
-   "text": "Add account box is built: open /add-account/ on the PC (localhost:8766) or over Tailscale, pick Rapid EOD 25K, type the Name, Add. Added disarmed; START BOT + your phrase arms it.",
-   "src": "claude"
-  },
-  {
-   "id": "e21d584fa4dd",
-   "t": 1794952101,
-   "kind": "bot_started",
-   "text": "Bot running (PC server started)",
-   "src": "bot"
   }
  ],
  "open_notes": [],

@@ -1,73 +1,73 @@
 {
- "at": 1798770295,
+ "at": 1798857498,
  "note": "Only coins with 100 USD or more in the pool at the first look are followed. usd100 = what 100 USD became after costs (memelab/costs.py). The lists are different samples: never add them together.",
  "lists": {
   "base_v2_chain": {
-   "pools": 658,
+   "pools": 698,
    "first_look": {
-    "money": 514,
-    "tiny": 144
+    "money": 544,
+    "tiny": 154
    },
    "after": {
     "1h": {
-     "n": 514,
+     "n": 544,
      "states": {
-      "dead": 510,
-      "up": 4
+      "dead": 537,
+      "up": 7
      },
      "median_price_x": 0.0,
-     "n_costed": 514,
+     "n_costed": 544,
      "usd100_median": 0.0,
-     "usd100_mean": 1.06,
-     "usd100_mean_without_best": 0.75,
-     "ended_ahead": 4
+     "usd100_mean": 1.75,
+     "usd100_mean_without_best": 1.47,
+     "ended_ahead": 7
     },
     "6h": {
-     "n": 509,
+     "n": 540,
      "states": {
-      "dead": 507,
+      "dead": 538,
       "up": 2
      },
      "median_price_x": 0.0,
-     "n_costed": 509,
+     "n_costed": 540,
      "usd100_median": 0.0,
-     "usd100_mean": 0.61,
-     "usd100_mean_without_best": 0.3,
+     "usd100_mean": 0.57,
+     "usd100_mean_without_best": 0.28,
      "ended_ahead": 2
     },
     "1d": {
-     "n": 490,
+     "n": 519,
      "states": {
-      "dead": 488,
+      "dead": 517,
       "up": 2
      },
      "median_price_x": 0.0,
-     "n_costed": 490,
+     "n_costed": 519,
      "usd100_median": 0.0,
-     "usd100_mean": 0.62,
-     "usd100_mean_without_best": 0.3,
+     "usd100_mean": 0.59,
+     "usd100_mean_without_best": 0.28,
      "ended_ahead": 2
     },
     "3d": {
-     "n": 406,
+     "n": 445,
      "states": {
-      "dead": 405,
+      "dead": 444,
       "up": 1
      },
      "median_price_x": 0.0,
-     "n_costed": 406,
+     "n_costed": 445,
      "usd100_median": 0.0,
-     "usd100_mean": 0.37,
+     "usd100_mean": 0.34,
      "usd100_mean_without_best": 0.0,
      "ended_ahead": 1
     },
     "7d": {
-     "n": 303,
+     "n": 339,
      "states": {
-      "dead": 303
+      "dead": 339
      },
      "median_price_x": 0.0,
-     "n_costed": 303,
+     "n_costed": 339,
      "usd100_median": 0.0,
      "usd100_mean": 0.0,
      "usd100_mean_without_best": 0.0,
@@ -108,9 +108,9 @@
      "ended_ahead": 0
     },
     "1d": {
-     "n": 18,
+     "n": 19,
      "states": {
-      "unknown": 16,
+      "unknown": 17,
       "up": 2
      },
      "median_price_x": 1.0257,
@@ -121,34 +121,34 @@
      "ended_ahead": 1
     },
     "3d": {
-     "n": 15,
+     "n": 18,
      "states": {
       "up": 5,
-      "down": 10
+      "down": 13
      },
-     "median_price_x": 0.9788,
-     "n_costed": 15,
-     "usd100_median": 94.68,
-     "usd100_mean": 93.15,
-     "usd100_mean_without_best": 92.64,
+     "median_price_x": 0.9733,
+     "n_costed": 18,
+     "usd100_median": 92.03,
+     "usd100_mean": 92.36,
+     "usd100_mean_without_best": 91.89,
      "ended_ahead": 1
     }
    }
   },
   "boosted": {
-   "pools": 102,
+   "pools": 125,
    "first_look": {
-    "money": 91,
+    "money": 112,
     "no_value": 9,
-    "tiny": 2
+    "tiny": 4
    },
    "after": {
     "1h": {
-     "n": 74,
+     "n": 91,
      "states": {
       "down": 14,
       "up": 4,
-      "unknown": 56
+      "unknown": 73
      },
      "median_price_x": 0.9813,
      "n_costed": 18,
@@ -158,9 +158,9 @@
      "ended_ahead": 2
     },
     "6h": {
-     "n": 74,
+     "n": 91,
      "states": {
-      "unknown": 74
+      "unknown": 91
      },
      "median_price_x": null,
      "n_costed": 0,
@@ -170,130 +170,129 @@
      "ended_ahead": 0
     },
     "1d": {
-     "n": 57,
+     "n": 91,
      "states": {
-      "unknown": 36,
-      "down": 14,
+      "unknown": 53,
+      "down": 29,
       "down90": 6,
-      "up": 1
+      "up": 2,
+      "dead": 1
      },
-     "median_price_x": 0.4484,
-     "n_costed": 21,
-     "usd100_median": 41.74,
-     "usd100_mean": 34.54,
-     "usd100_mean_without_best": 32.14,
+     "median_price_x": 0.5522,
+     "n_costed": 38,
+     "usd100_median": 41.01,
+     "usd100_mean": 39.75,
+     "usd100_mean_without_best": 38.27,
      "ended_ahead": 0
     },
     "3d": {
-     "n": 20,
+     "n": 57,
      "states": {
-      "down": 14,
-      "up": 4,
-      "down90": 1,
-      "dead": 1
+      "down": 29,
+      "up": 7,
+      "down90": 14,
+      "dead": 7
      },
-     "median_price_x": 0.7529,
-     "n_costed": 20,
-     "usd100_median": 68.44,
-     "usd100_mean": 71.27,
-     "usd100_mean_without_best": 63.94,
-     "ended_ahead": 3
+     "median_price_x": 0.3994,
+     "n_costed": 57,
+     "usd100_median": 36.76,
+     "usd100_mean": 41.06,
+     "usd100_mean_without_best": 38.03,
+     "ended_ahead": 4
     }
    }
   },
   "graduated": {
-   "pools": 725,
+   "pools": 765,
    "first_look": {
-    "tiny": 239,
-    "money": 373,
-    "not_looked": 113
+    "tiny": 246,
+    "money": 390,
+    "not_looked": 129
    },
    "after": {
     "1h": {
-     "n": 371,
+     "n": 390,
      "states": {
-      "down": 93,
-      "dead": 31,
-      "down90": 174,
-      "up": 73
+      "down": 102,
+      "dead": 32,
+      "down90": 181,
+      "up": 75
      },
-     "median_price_x": 0.0628,
-     "n_costed": 371,
-     "usd100_median": 5.97,
-     "usd100_mean": 53.11,
-     "usd100_mean_without_best": 49.65,
-     "ended_ahead": 60
+     "median_price_x": 0.0648,
+     "n_costed": 390,
+     "usd100_median": 6.02,
+     "usd100_mean": 51.74,
+     "usd100_mean_without_best": 48.44,
+     "ended_ahead": 61
     },
     "6h": {
-     "n": 352,
+     "n": 373,
      "states": {
-      "down90": 197,
-      "dead": 48,
-      "down": 70,
-      "up": 36,
-      "unknown": 1
+      "down90": 208,
+      "dead": 50,
+      "down": 78,
+      "up": 37
      },
      "median_price_x": 0.0449,
-     "n_costed": 351,
-     "usd100_median": 3.97,
-     "usd100_mean": 36.04,
-     "usd100_mean_without_best": 31.96,
+     "n_costed": 373,
+     "usd100_median": 3.99,
+     "usd100_mean": 35.03,
+     "usd100_mean_without_best": 31.19,
      "ended_ahead": 29
     },
     "1d": {
-     "n": 352,
+     "n": 373,
      "states": {
-      "down90": 212,
-      "dead": 60,
-      "down": 46,
-      "up": 34
+      "down90": 225,
+      "dead": 62,
+      "down": 51,
+      "up": 35
      },
      "median_price_x": 0.0427,
-     "n_costed": 352,
+     "n_costed": 373,
      "usd100_median": 3.77,
-     "usd100_mean": 42.78,
-     "usd100_mean_without_best": 28.27,
-     "ended_ahead": 32
+     "usd100_mean": 41.21,
+     "usd100_mean_without_best": 27.52,
+     "ended_ahead": 33
     },
     "3d": {
-     "n": 298,
+     "n": 321,
      "states": {
-      "down90": 192,
-      "dead": 55,
-      "down": 26,
-      "up": 14,
-      "unknown": 11
+      "down90": 214,
+      "dead": 59,
+      "down": 34,
+      "up": 14
      },
-     "median_price_x": 0.0414,
-     "n_costed": 287,
-     "usd100_median": 3.65,
-     "usd100_mean": 36.82,
-     "usd100_mean_without_best": 14.77,
+     "median_price_x": 0.042,
+     "n_costed": 321,
+     "usd100_median": 3.67,
+     "usd100_mean": 34.51,
+     "usd100_mean_without_best": 14.8,
      "ended_ahead": 12
     },
     "7d": {
-     "n": 198,
+     "n": 241,
      "states": {
-      "down90": 142,
-      "down": 16,
-      "dead": 30,
-      "up": 10
+      "down90": 171,
+      "dead": 39,
+      "down": 20,
+      "up": 11
      },
-     "median_price_x": 0.0427,
-     "n_costed": 198,
-     "usd100_median": 3.72,
-     "usd100_mean": 29.74,
-     "usd100_mean_without_best": 20.26,
-     "ended_ahead": 10
+     "median_price_x": 0.0416,
+     "n_costed": 241,
+     "usd100_median": 3.68,
+     "usd100_mean": 25.86,
+     "usd100_mean_without_best": 18.07,
+     "ended_ahead": 11
     }
    }
   },
   "launch": {
-   "pools": 1089,
+   "pools": 1148,
    "first_look": {
-    "no_value": 459,
-    "money": 82,
-    "tiny": 548
+    "no_value": 479,
+    "money": 85,
+    "tiny": 584
    },
    "after": {
     "1h": {
@@ -325,9 +324,9 @@
      "ended_ahead": 0
     },
     "1d": {
-     "n": 75,
+     "n": 82,
      "states": {
-      "unknown": 72,
+      "unknown": 79,
       "up": 1,
       "dead": 2
      },
@@ -339,34 +338,35 @@
      "ended_ahead": 1
     },
     "3d": {
-     "n": 66,
+     "n": 75,
      "states": {
-      "dead": 64,
+      "dead": 71,
       "down90": 1,
-      "down": 1
+      "down": 2,
+      "up": 1
      },
      "median_price_x": 0.0,
-     "n_costed": 66,
+     "n_costed": 75,
      "usd100_median": 0.0,
-     "usd100_mean": 0.14,
-     "usd100_mean_without_best": 0.01,
+     "usd100_mean": 1.95,
+     "usd100_mean_without_best": 0.88,
      "ended_ahead": 0
     }
    }
   },
   "launch_chain": {
-   "pools": 824,
+   "pools": 863,
    "first_look": {
-    "tiny": 636,
-    "not_looked": 92,
-    "money": 96
+    "tiny": 654,
+    "not_looked": 109,
+    "money": 100
    },
    "after": {
     "1h": {
-     "n": 96,
+     "n": 100,
      "states": {
       "dead": 68,
-      "unknown": 13,
+      "unknown": 17,
       "up": 3,
       "down": 11,
       "down90": 1
@@ -379,67 +379,67 @@
      "ended_ahead": 0
     },
     "6h": {
-     "n": 96,
+     "n": 100,
      "states": {
-      "dead": 29,
-      "unknown": 61,
+      "dead": 30,
+      "unknown": 64,
       "down90": 1,
       "down": 5
      },
      "median_price_x": 0.0,
-     "n_costed": 35,
-     "usd100_median": 1.25,
-     "usd100_mean": 6.91,
-     "usd100_mean_without_best": 6.11,
+     "n_costed": 36,
+     "usd100_median": 1.11,
+     "usd100_mean": 6.71,
+     "usd100_mean_without_best": 5.94,
      "ended_ahead": 0
     },
     "1d": {
-     "n": 91,
+     "n": 97,
      "states": {
-      "unknown": 72,
-      "dead": 18,
+      "unknown": 76,
+      "dead": 20,
       "down": 1
      },
      "median_price_x": 0.0,
-     "n_costed": 19,
+     "n_costed": 21,
      "usd100_median": 0.0,
-     "usd100_mean": 2.01,
-     "usd100_mean_without_best": 0.8,
+     "usd100_mean": 2.52,
+     "usd100_mean_without_best": 1.46,
      "ended_ahead": 0
     },
     "3d": {
-     "n": 86,
+     "n": 89,
      "states": {
-      "dead": 52,
+      "dead": 55,
       "unknown": 33,
       "down": 1
      },
      "median_price_x": 0.0,
-     "n_costed": 53,
+     "n_costed": 56,
      "usd100_median": 0.0,
-     "usd100_mean": 1.52,
-     "usd100_mean_without_best": 1.04,
+     "usd100_mean": 1.44,
+     "usd100_mean_without_best": 0.99,
      "ended_ahead": 0
     },
     "7d": {
-     "n": 33,
+     "n": 48,
      "states": {
-      "dead": 32,
+      "dead": 47,
       "up": 1
      },
      "median_price_x": 0.0,
-     "n_costed": 33,
+     "n_costed": 48,
      "usd100_median": 0.0,
-     "usd100_mean": 2.12,
-     "usd100_mean_without_best": 0.92,
+     "usd100_mean": 1.73,
+     "usd100_mean_without_best": 0.91,
      "ended_ahead": 0
     }
    }
   },
   "launch_fluxbeam": {
-   "pools": 34,
+   "pools": 35,
    "first_look": {
-    "money": 34
+    "money": 35
    },
    "after": {
     "1h": {
@@ -495,20 +495,20 @@
    }
   },
   "new_pools": {
-   "pools": 279,
+   "pools": 319,
    "first_look": {
-    "money": 161,
-    "tiny": 56,
-    "no_value": 62
+    "money": 189,
+    "tiny": 61,
+    "no_value": 69
    },
    "after": {
     "1h": {
-     "n": 141,
+     "n": 161,
      "states": {
       "up": 5,
       "down": 18,
       "dead": 21,
-      "unknown": 97
+      "unknown": 117
      },
      "median_price_x": 0.9987,
      "n_costed": 44,
@@ -518,9 +518,9 @@
      "ended_ahead": 3
     },
     "6h": {
-     "n": 141,
+     "n": 161,
      "states": {
-      "unknown": 141
+      "unknown": 161
      },
      "median_price_x": null,
      "n_costed": 0,
@@ -530,49 +530,52 @@
      "ended_ahead": 0
     },
     "1d": {
-     "n": 141,
+     "n": 161,
      "states": {
       "unknown": 116,
-      "dead": 23,
-      "up": 2
+      "dead": 40,
+      "up": 4,
+      "down": 1
      },
      "median_price_x": 0.0,
-     "n_costed": 25,
+     "n_costed": 45,
      "usd100_median": 0.0,
-     "usd100_mean": 7.55,
-     "usd100_mean_without_best": 3.79,
-     "ended_ahead": 0
+     "usd100_mean": 10.2,
+     "usd100_mean_without_best": 7.47,
+     "ended_ahead": 2
     },
     "3d": {
-     "n": 87,
+     "n": 141,
      "states": {
-      "dead": 85,
-      "up": 2
+      "dead": 134,
+      "up": 2,
+      "down": 4,
+      "down90": 1
      },
      "median_price_x": 0.0,
-     "n_costed": 87,
+     "n_costed": 141,
      "usd100_median": 0.0,
-     "usd100_mean": 2.11,
-     "usd100_mean_without_best": 1.05,
+     "usd100_mean": 3.48,
+     "usd100_mean_without_best": 2.82,
      "ended_ahead": 0
     }
    }
   },
   "profile": {
-   "pools": 139,
+   "pools": 166,
    "first_look": {
-    "money": 115,
-    "no_value": 18,
-    "tiny": 6
+    "money": 140,
+    "no_value": 19,
+    "tiny": 7
    },
    "after": {
     "1h": {
-     "n": 92,
+     "n": 115,
      "states": {
       "up": 6,
       "down": 11,
       "down90": 1,
-      "unknown": 74
+      "unknown": 97
      },
      "median_price_x": 0.8854,
      "n_costed": 18,
@@ -582,9 +585,9 @@
      "ended_ahead": 5
     },
     "6h": {
-     "n": 92,
+     "n": 115,
      "states": {
-      "unknown": 92
+      "unknown": 115
      },
      "median_price_x": null,
      "n_costed": 0,
@@ -594,50 +597,50 @@
      "ended_ahead": 0
     },
     "1d": {
-     "n": 67,
+     "n": 115,
      "states": {
-      "unknown": 49,
-      "down": 11,
-      "dead": 3,
-      "down90": 1,
-      "up": 3
+      "unknown": 74,
+      "down": 27,
+      "dead": 7,
+      "down90": 2,
+      "up": 5
      },
-     "median_price_x": 0.5682,
-     "n_costed": 18,
-     "usd100_median": 26.32,
-     "usd100_mean": 34.36,
-     "usd100_mean_without_best": 29.98,
-     "ended_ahead": 1
+     "median_price_x": 0.7784,
+     "n_costed": 41,
+     "usd100_median": 29.46,
+     "usd100_mean": 38.06,
+     "usd100_mean_without_best": 34.93,
+     "ended_ahead": 2
     },
     "3d": {
-     "n": 25,
+     "n": 67,
      "states": {
-      "up": 2,
-      "down": 11,
-      "down90": 8,
-      "dead": 4
+      "up": 6,
+      "down": 30,
+      "down90": 11,
+      "dead": 20
      },
-     "median_price_x": 0.1413,
-     "n_costed": 25,
-     "usd100_median": 13.28,
-     "usd100_mean": 26.0,
-     "usd100_mean_without_best": 22.55,
-     "ended_ahead": 1
+     "median_price_x": 0.1576,
+     "n_costed": 67,
+     "usd100_median": 14.89,
+     "usd100_mean": 176.5,
+     "usd100_mean_without_best": 23.16,
+     "ended_ahead": 3
     }
    }
   },
   "takeover": {
-   "pools": 22,
+   "pools": 25,
    "first_look": {
-    "money": 22
+    "money": 25
    },
    "after": {
     "1h": {
-     "n": 18,
+     "n": 22,
      "states": {
       "down": 1,
       "up": 1,
-      "unknown": 16
+      "unknown": 20
      },
      "median_price_x": 0.9671,
      "n_costed": 2,
@@ -647,9 +650,9 @@
      "ended_ahead": 0
     },
     "6h": {
-     "n": 18,
+     "n": 22,
      "states": {
-      "unknown": 18
+      "unknown": 22
      },
      "median_price_x": null,
      "n_costed": 0,
@@ -659,45 +662,47 @@
      "ended_ahead": 0
     },
     "1d": {
-     "n": 14,
+     "n": 22,
      "states": {
-      "unknown": 6,
-      "down": 6,
-      "up": 2
+      "unknown": 10,
+      "down": 9,
+      "up": 3
      },
      "median_price_x": 0.6884,
-     "n_costed": 8,
+     "n_costed": 12,
      "usd100_median": 65.32,
-     "usd100_mean": 87.2,
-     "usd100_mean_without_best": 70.26,
-     "ended_ahead": 2
+     "usd100_mean": 76.92,
+     "usd100_mean_without_best": 65.21,
+     "ended_ahead": 3
     },
     "3d": {
-     "n": 2,
+     "n": 14,
      "states": {
-      "down": 2
+      "down": 11,
+      "dead": 1,
+      "up": 2
      },
-     "median_price_x": 0.5506,
-     "n_costed": 2,
-     "usd100_median": 52.61,
-     "usd100_mean": 52.61,
-     "usd100_mean_without_best": 40.79,
-     "ended_ahead": 0
+     "median_price_x": 0.6578,
+     "n_costed": 14,
+     "usd100_median": 62.12,
+     "usd100_mean": 65.31,
+     "usd100_mean_without_best": 56.19,
+     "ended_ahead": 2
     }
    }
   }
  },
  "famous": {
   "n": 77,
-  "usd100_median": 5.73,
-  "usd100_mean": 42.96,
-  "usd100_mean_without_best": 25.29,
+  "usd100_median": 6.39,
+  "usd100_mean": 41.89,
+  "usd100_mean_without_best": 25.04,
   "ended_ahead": 4,
   "beat_bitcoin": 8,
-  "bitcoin_median": 73.59,
+  "bitcoin_median": 70.61,
   "best": "DOGE",
-  "median_from_high": -0.9854,
-  "down_95_or_more": 63,
+  "median_from_high": -0.9856,
+  "down_95_or_more": 64,
   "down_80_or_more": 74,
   "note": "tested on recorded prices; coins findable in Dec 2026, so it leans to coins that got famous; first day = first day at the source, not the launch"
  }
