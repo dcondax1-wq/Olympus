@@ -11,7 +11,7 @@
 - `docs/os/brief/night-0102/studioai-studio.patch` of STUDIOAI is **already in this branch: do not apply it again**.
 - PAPERS, STUDIOAI, FXSTAGE, BRAIN, HANDS merged clean with this branch in a trial join (only new files meet).
 
-**Files:** `jarvis/studio/{index,stage,store,shelf,assets}.js`, `studio/site/**` (talk: `read.js edit.js spoken.js color.js`; page: `build.js parts.js css.js code.js dress.js food.js`; what an owner says about the shop: `daily.js`; one file a trade in `packs/`, how-to in `packs/README.md`), `studio/img/**` (138 pictures), `jarvis/extra/make.js`, rows in `docs/ASSETS_LICENSES.md`.
+**Files:** `jarvis/studio/{index,stage,store,shelf,assets}.js`, `studio/site/**` (talk: `read.js edit.js spoken.js color.js`; page: `build.js parts.js css.js code.js dress.js food.js`; what an owner says about the shop: `daily.js`; one file a trade in `packs/`, how-to in `packs/README.md`), `studio/img/**` (photos, plus three pool pictures computed here), `jarvis/extra/make.js`, rows in `docs/ASSETS_LICENSES.md`.
 
 **Tests:** `test_n0102_studio.mjs` 3,011 ok, `test_n0102_studio.cjs` (browser) 36 ok, `test_n0101_site_edit.mjs` 125/125, `test_jarvis_site60.mjs` 390 ok. On the 3:55 AM trial join of all teams: studio both the same, `papers/test_kinds.mjs` 152, studio AI 94, `test_n0102_brain_make.mjs` 103, all green.
 - **Expect red after the join:** `test_n0102_brain_make_page.cjs` (BRAIN) puts a pretend studio in the page; the real one wins, so its "Here it is" wording fails though the right things are made. Its "no page error" line sees `serviceWorker ... sandboxed`: that is the test browser's own `serviceWorkers: 'block'` inside our closed frame, not the page.
@@ -28,6 +28,6 @@
 - Real speed: here (software drawing) a first site takes about 5 s, a change 1 to 2 s. Saving the file to Files on an iPhone. Microphone sentences. With his free AI key: Spanish, and words written fresh.
 
 **Did not work / doubts**
-- Three sentences within 150 ms: the last lands on the newest site. Weak photos: dentist, daycare, tattoo, salon, pool, bike, junk, tree (no tree photos). Food truck page is a taco truck.
+- Three sentences within 150 ms: the last lands on the newest site. Weak photos: dentist, daycare, tattoo, salon, bike, junk, tree (no tree photos). Food truck page is a taco truck.
 - Invented names were not checked against real companies. Newest trade texts were not all reread by a second pair of eyes.
 - Photos: skitterphoto.com and some NASA previews answered 403, not used. "Free to use" of the Picography pictures is that site's word. Maker names were painted out on 5 pictures. 3D car: "Car Concept" by Eric Chadwick, CC BY 4.0, credit in the foot of the page.

@@ -98,6 +98,9 @@ export const SHELF = {
   'spa-1': { f: 'img/spa-1.webp', w: 900, h: 600, alt: 'Burning candle in a wooden holder on grey', use: 'wide', tone: 'dark', at: '50% 50%', tags: 'candle flame calm grey relax quiet church' },
   'spa-2': { f: 'img/spa-2.webp', w: 1467, h: 978, alt: 'Lit candle in a glass jar by white light', use: 'hero', tone: 'light', at: '50% 50%', tags: 'candle jar light calm relax white' },
   'spa-3': { f: 'img/spa-3.webp', w: 1100, h: 733, alt: 'Coarse bath salt on a wooden board', use: 'detail', tone: 'light', at: '50% 50%', tags: 'salt crystals bath scrub wood' },
+  'pool-1': { f: 'img/pool-1.webp', w: 1600, h: 1000, alt: 'Clear pool from above with sunlight on the tiles and a stone edge', use: 'hero', tone: 'dark', at: '62% 50%', tags: 'pool swim swimming water clear blue tiles stone edge' },
+  'pool-2': { f: 'img/pool-2.webp', w: 1000, h: 1250, alt: 'Sunlight moving over the floor of a clean pool', use: 'tall', tone: 'dark', at: '50% 50%', tags: 'pool swim swimming water clear blue sunlight floor' },
+  'pool-3': { f: 'img/pool-3.webp', w: 1100, h: 1375, alt: 'Pool water meeting a light stone deck', use: 'tall', tone: 'light', at: '50% 50%', tags: 'pool swim swimming water deck stone edge blue' },
   'spa-4': { f: 'img/spa-4.webp', w: 1100, h: 733, alt: 'Bare feet walking beside a garden pool', use: 'wide', tone: 'light', at: '50% 50%', tags: 'feet pool swim swimming water garden relax barefoot' },
   'tattoo-1': { f: 'img/tattoo-1.webp', w: 1600, h: 1036, alt: 'Red ink spreading in turquoise water', use: 'hero', tone: 'light', at: '50% 50%', tags: 'ink water red turquoise art' },
   'tattoo-2': { f: 'img/tattoo-2.webp', w: 1100, h: 730, alt: 'Teal ink clouds sinking in water', use: 'wide', tone: 'light', at: '50% 50%', tags: 'ink water teal art cloud' },
@@ -195,6 +198,7 @@ export const SHELF = {
 };
 // For each kind of business: its pictures, best first (the first one carries the top of the page). Some are borrowed from a neighbour kind.
 export const KINDS_OF = {
+  pool: ['pool-1', 'pool-2', 'spa-4', 'pool-3', 'landscaper-3'],
   roofer: ['roofer-1', 'roofer-2', 'roofer-4', 'roofer-3', 'roofer-5', 'roofer-6'],
   landscaper: ['landscaper-1', 'landscaper-3', 'landscaper-2', 'landscaper-5', 'landscaper-7', 'landscaper-4', 'landscaper-8'],
   plumber: ['plumber-1', 'plumber-2', 'plumber-3', 'plumber-5', 'cleaner-2'],

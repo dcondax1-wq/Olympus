@@ -13,7 +13,7 @@ const MY = { insurance: ['electrician-3', 'home-5', 'nature-3', 'roofer-2', 'mec
 export const PLAINW = /^(?:place|spot|joint|shops?|stores?|house|studio|business|company|service|services|repair|online|local|small|brand|white|black|blue|green|open|home|work|team|food)$/;
 const EYE = { 'barber-1': '50% 88%', 'barber-5': '20% 72%', 'cleaner-1': '50% 100%', 'spa-2': '50% 78%', 'dentist-1': '86% 50%', 'dogs-1': '84% 50%', 'spa-1': '76% 60%', 'yoga-1': '50% 100%', 'lessons-4': '50% 92%', 'pizza-1': '50% 45%', 'foodtruck-3': '50% 55%' };
 /** trades that borrow another shelf */
-const PHOTOS = { dogwalk: 'dogs', groomer: 'dogs', tutor: 'lessons', portfolio: 'tech', weddingplan: 'wedding', creator: 'music', community: 'event', app: 'tech', agency: 'consultant', bar: 'restaurant', pool: 'landscaper', junk: 'mover', clinic: 'spa', hotel: 'realestate', travel: 'travel', nails: 'salon', pressure: 'cleaner', pest: 'cleaner', locksmith: 'handyman', dance: 'yoga', general: 'consultant', topic: 'nature' };
+const PHOTOS = { dogwalk: 'dogs', groomer: 'dogs', tutor: 'lessons', portfolio: 'tech', weddingplan: 'wedding', creator: 'music', community: 'event', app: 'tech', agency: 'consultant', bar: 'restaurant', junk: 'mover', clinic: 'spa', hotel: 'realestate', travel: 'travel', nails: 'salon', pressure: 'cleaner', pest: 'cleaner', locksmith: 'handyman', dance: 'yoga', general: 'consultant', topic: 'nature' };
 const clone = (x) => JSON.parse(JSON.stringify(x));
 /** the words of the page: the pack, then everything he changed (spec.words = { 'svc.list.0.n': '..' }), with the name and the town put in */
 export function words(s, pack) {
