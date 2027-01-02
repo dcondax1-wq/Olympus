@@ -1,4 +1,4 @@
-// Is the writer wired into the studio? (STUDIOAI, 2027-01-02)  Run it after docs/os/brief/night-0102/studioai-studio.patch is in, with STUDIO's and PAPERS' files in the tree. A real phone-sized browser, a pretended Google, nothing leaves the machine, about 12 seconds.
+// Is the writer wired into the studio? (STUDIOAI, 2027-01-02)  Run it after docs/os/brief/night-0102/studioai-wire.py, with STUDIO's and PAPERS' files in the tree. A real phone-sized browser, a pretended Google, nothing leaves the machine, about 12 seconds.
 //   NODE_PATH=$(npm root -g) node tests/studioai/wired.cjs [ROOT]
 const fs = require('fs'), path = require('path'), http = require('http'), assert = require('assert'), { chromium } = require('playwright'), ROOT = process.argv[2] || path.resolve(__dirname, '../..'), T = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 (async () => {
