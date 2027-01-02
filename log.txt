@@ -1,0 +1,87 @@
+01-02 20:30:26.170 the December set: 19 shortcuts taken over
+01-02 20:30:26.176 the old widgets are off
+01-02 20:30:26.243 Windows asks one question now: click Yes. It takes the little arrows off your logos.
+01-02 20:30:27.677 23 logos on your desktop and your bar
+01-02 20:30:31.733 icons: 23, size 48 -> 78, room 87x129
+01-02 20:30:32.454   Recycle Bin at 51,757
+01-02 20:30:32.454   Firefox at 173,513
+01-02 20:30:32.454   Google Chrome at 173,635
+01-02 20:30:32.454   Microsoft Edge at 173,757
+01-02 20:30:32.454   R 4.6.2 at 295,25
+01-02 20:30:32.454   bot at 295,147
+01-02 20:30:32.454   My files at 51,635
+01-02 20:30:32.454   School at 295,269
+01-02 20:30:32.454   ChatGPT at 295,391
+01-02 20:30:32.454   Claude at 295,513
+01-02 20:30:32.456   Discord at 295,635
+01-02 20:30:32.456   Epic Games Launcher at 173,269
+01-02 20:30:32.456   Jarvis at 51,391
+01-02 20:30:32.456   LE START at 173,25
+01-02 20:30:32.456   LE STOP BOT at 173,147
+01-02 20:30:32.456   NinjaTrader 8 at 51,25
+01-02 20:30:32.456   OBS Studio at 173,391
+01-02 20:30:32.456   Obsidian at 51,513
+01-02 20:30:32.456   Olympus at 51,269
+01-02 20:30:32.458   Paint thing at 417,147
+01-02 20:30:32.458   Settings at 295,757
+01-02 20:30:32.458   Spotify at 417,25
+01-02 20:30:32.458   TradingView at 51,147
+01-02 20:30:32.623 The dock has 12 of your apps
+01-02 20:30:32.731 Your new desktop is on: Blackout
+01-02 20:30:32.755 scene: inside the desktop window 1920x1080
+01-02 20:30:32.996 film: graphics = Microsoft Basic Render Driver
+01-02 20:30:33.122 dock: Start@331 Firefox@420 Chrome@492 Edge@564 Claude@636 ChatGPT@708 JARVIS@780 Olympus@852 NinjaTrader@924 TradingView@996 Obsidian@1068 Spotify@1140 Discord@1212 Windows PowerShell 5.1@1284*1 Windows Terminal Host@1356*1 File Explorer@1445 Settings@1517 Recycle Bin@1589 | over False
+01-02 20:30:33.596 film: memory blackout-1920.mp4 1920x1200 for 1920x1080, 16.0 s
+01-02 20:30:36.640 dock: Start@367 Firefox@456 Chrome@528 Edge@600 Claude@672 ChatGPT@744 JARVIS@816 Olympus@888 NinjaTrader@960 TradingView@1032 Obsidian@1104 Spotify@1176 Discord@1248 Windows Terminal Host@1320*1 File Explorer@1409 Settings@1481 Recycle Bin@1553 | over False
+01-02 20:30:42.198 film: 251 pictures, longest wait 34 ms, late 0, out of order 0, at the loop 0 ms
+01-02 20:30:44.540 dock: Start@331 Firefox@420 Chrome@492 Edge@564 Claude@636 ChatGPT@708 JARVIS@780 Olympus@852 NinjaTrader@924 TradingView@996 Obsidian@1068 Spotify@1140 Discord@1212 Windows Terminal Host@1284*1 Windows PowerShell 5.1@1356*1 File Explorer@1445 Settings@1517 Recycle Bin@1589 | over False
+01-02 20:30:48.428 23 logos on your desktop and your bar
+01-02 20:30:48.539 icons: 23, size 78 -> 78, room 87x130
+01-02 20:30:48.560 The dock has 12 of your apps
+01-02 20:30:48.671 scene: inside the desktop window 1920x1080
+01-02 20:30:48.673 Your new desktop is on: Blackout
+01-02 20:30:48.883 film: graphics = Microsoft Basic Render Driver
+01-02 20:30:48.917 film: memory blackout-1920.mp4 1920x1200 for 1920x1080, 16.0 s
+01-02 20:30:48.958 dock: Start@331 Firefox@420 Chrome@492 Edge@564 Claude@636 ChatGPT@708 JARVIS@780 Olympus@852 NinjaTrader@924 TradingView@996 Obsidian@1068 Spotify@1140 Discord@1212 Windows PowerShell 5.1@1284*1 Windows Terminal Host@1356*1 File Explorer@1445 Settings@1517 Recycle Bin@1589 | over False
+01-02 20:30:51.986 film: graphics = Microsoft Basic Render Driver
+01-02 20:30:52.014 look neon: desktop and dock after 138 ms
+01-02 20:30:52.027 film: memory neon-1920.mp4 1920x1200 for 1920x1080, 16.0 s
+01-02 20:30:52.573 dock: Start@367 Firefox@456 Chrome@528 Edge@600 Claude@672 ChatGPT@744 JARVIS@816 Olympus@888 NinjaTrader@960 TradingView@1032 Obsidian@1104 Spotify@1176 Discord@1248 Windows Terminal Host@1320*1 File Explorer@1409 Settings@1481 Recycle Bin@1553 | over False
+01-02 20:30:53.151 look neon: logos after 1277 ms
+01-02 20:30:57.939 the old desktop comes back
+01-02 20:30:59.582 Explorer started again
+01-02 20:31:01.608 the old desktop is back
+01-02 20:31:13.141 Windows asks one question now: click Yes. It takes the little arrows off your logos.
+01-02 20:31:13.694 23 logos on your desktop and your bar
+01-02 20:31:17.671 icons: 23, size 48 -> 78, room 87x129
+01-02 20:31:18.387   Recycle Bin at 51,635
+01-02 20:31:18.387   Firefox at 173,391
+01-02 20:31:18.387   Google Chrome at 173,513
+01-02 20:31:18.387   Microsoft Edge at 173,635
+01-02 20:31:18.387   R 4.6.2 at 173,757
+01-02 20:31:18.387   bot at 295,25
+01-02 20:31:18.387   School at 295,147
+01-02 20:31:18.387   ChatGPT at 295,269
+01-02 20:31:18.387   Claude at 295,391
+01-02 20:31:18.389   Discord at 295,513
+01-02 20:31:18.389   Epic Games Launcher at 173,147
+01-02 20:31:18.389   Jarvis at 51,391
+01-02 20:31:18.389   LE START at 51,757
+01-02 20:31:18.389   LE STOP BOT at 173,25
+01-02 20:31:18.389   NinjaTrader 8 at 51,25
+01-02 20:31:18.389   OBS Studio at 173,269
+01-02 20:31:18.389   Obsidian at 51,513
+01-02 20:31:18.389   Olympus at 51,269
+01-02 20:31:18.389   Paint thing at 295,635
+01-02 20:31:18.389   report at 295,757
+01-02 20:31:18.389   Settings at 417,25
+01-02 20:31:18.389   Spotify at 417,147
+01-02 20:31:18.389   TradingView at 51,147
+01-02 20:31:18.421 The dock has 12 of your apps
+01-02 20:31:18.530 Your new desktop is on: Market
+01-02 20:31:18.541 scene: inside the desktop window 1920x1080
+01-02 20:31:18.682 film: graphics = Microsoft Basic Render Driver
+01-02 20:31:18.723 film: memory neon-1920.mp4 1920x1200 for 1920x1080, 16.0 s
+01-02 20:31:18.771 dock: Start@331 Firefox@420 Chrome@492 Edge@564 Claude@636 ChatGPT@708 JARVIS@780 Olympus@852 NinjaTrader@924 TradingView@996 Obsidian@1068 Spotify@1140 Discord@1212 Windows PowerShell 5.1@1284*1 Windows Terminal Host@1356*1 File Explorer@1445 Settings@1517 Recycle Bin@1589 | over False
+01-02 20:31:22.302 dock: Start@367 Firefox@456 Chrome@528 Edge@600 Claude@672 ChatGPT@744 JARVIS@816 Olympus@888 NinjaTrader@960 TradingView@1032 Obsidian@1104 Spotify@1176 Discord@1248 Windows Terminal Host@1320*1 File Explorer@1409 Settings@1481 Recycle Bin@1553 | over False
+01-02 20:31:27.880 film: 273 pictures, longest wait 34 ms, late 0, out of order 0, at the loop 0 ms

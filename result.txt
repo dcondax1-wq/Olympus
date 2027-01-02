@@ -1,0 +1,57 @@
+Microsoft Windows Server 2025 Datacenter 10.0.26100.0, Microsoft Hyper-V Video, 4 processors, screen {X=0,Y=0,Width=1920,Height=1080}
+media: Available, mfplat True, h264 True
+PASS December set is on
+the line took 9 s: Your five new desktops. About two minutes. The screen blinks once. NinjaTrader is open in market hours, so nothing was changed. Do this again after 4:05 PM New York time.
+PASS market hours: nothing changed, says when
+the line took 32 s: Your five new desktops. About two minutes. The screen blinks once. 1 of 3 Pictures, films and logos 2 of 3 Building the program on this PC 3 of 3 Dressing your desktop Windows asks one question now: click Yes. It takes the little arrows off your logos. 23 logos on your desktop and your bar The dock has 12 of your apps Your new desktop is on: Blackout Done. Change the look with Ctrl + Alt + L, or right-click the dock.
+PASS on over the December set
+PASS the December widgets are off
+PASS logo: ChatGPT.lnk   ico\blackout\chatgpt_78.ico,0
+PASS logo: Claude.lnk   ico\blackout\claude_78.ico,0
+PASS logo: Discord.lnk   ico\blackout\discord_78.ico,0
+PASS logo: Epic Games Launcher.url   ico\blackout\epic_78~.ico
+PASS logo: Jarvis.lnk   ico\blackout\jarvis_78.ico,0
+PASS logo: LE START.lnk   ico\blackout\start_78.ico,0
+PASS logo: LE STOP BOT.lnk   ico\blackout\stop_78.ico,0
+PASS logo: NinjaTrader 8.lnk   ico\blackout\ninja_78.ico,0
+PASS logo: OBS Studio.lnk   ico\blackout\obs_78.ico,0
+PASS logo: Obsidian.lnk   ico\blackout\obsidian_78.ico,0
+PASS logo: Olympus.lnk   ico\blackout\olympus_78.ico,0
+PASS logo: Paint thing.lnk   ico\blackout\own_859e6634ccc6_78.ico,0
+PASS logo: Settings.lnk   ico\blackout\settings_78.ico,0
+PASS logo: Spotify.lnk   ico\blackout\spotify_78.ico,0
+PASS logo: TradingView.lnk   ico\blackout\tradingview_78.ico,0
+PASS logo: Firefox.lnk   ico\blackout\firefox_78.ico,0
+PASS logo: Google Chrome.lnk   ico\blackout\chrome_78.ico,0
+PASS logo: Microsoft Edge.lnk   ico\blackout\edge_78.ico,0
+PASS logo: R 4.6.2.lnk   ico\blackout\own_9d67bde884e0_78.ico,0
+PASS logo: File Explorer.lnk   ico\blackout\files_78.ico,0
+PASS logo: Firefox.lnk   ico\blackout\firefox_78.ico,0
+PASS logo: Google Chrome.lnk   ico\blackout\chrome_78.ico,0
+PASS logo: Microsoft Edge.lnk   ico\blackout\edge_78.ico,0
+PASS it still opens the same thing
+PASS the folder with code was left alone
+PASS starts at sign-in
+PASS in the Start menu
+the line took 8 s: Your five new desktops. About two minutes. The screen blinks once. 1 of 3 Pictures, films and logos 2 of 3 Building the program on this PC 3 of 3 Dressing your desktop 23 logos on your desktop and your bar The dock has 12 of your apps Your new desktop is on: Blackout Done. Change the look with Ctrl + Alt + L, or right-click the dock.
+PASS twice: fine
+PASS twice: the saved state is the same   23/23 8/8 2/2
+PASS one copy runs
+PASS undo: the program ended
+PASS undo: every shortcut is byte for byte the old one
+PASS undo: the desktop holds the same files   bot;ChatGPT.lnk;Claude.lnk;Discord.lnk;Epic Games Launcher.url;Jarvis.lnk;LE START.lnk;LE STOP BOT.lnk;NinjaTrader 8.lnk;OBS Studio.lnk;Obsidian.lnk;Olympus.lnk;Paint thing.lnk;report.pdf;School;Settings.lnk;Spotify.lnk;TradingView.lnk
+PASS undo: WallPaper
+PASS undo: WallpaperStyle
+PASS undo: TileWallpaper
+PASS undo: AppsUseLightTheme
+PASS undo: SystemUsesLightTheme
+PASS undo: BackgroundType
+PASS undo: (default)
+PASS undo: empty
+PASS undo: full
+PASS undo: 29
+PASS undo: the folder is as before
+PASS undo: no sign-in start, no Start menu entry
+the line took 12 s: Your five new desktops. About two minutes. The screen blinks once. 1 of 3 Pictures, films and logos 2 of 3 Building the program on this PC 3 of 3 Dressing your desktop Windows asks one question now: click Yes. It takes the little arrows off your logos. 23 logos on your desktop and your bar The dock has 12 of your apps Your new desktop is on: Market Done. Change the look with Ctrl + Alt + L, or right-click the dock.
+PASS on again after going back
+0 failed
