@@ -153,7 +153,7 @@ function mount(cv, opts = {}) {
   let steps = 0; const sr = { n: 0, grow: 1, turn: 0, y: 0, r: 1, a: 0, on: false, done: false, still: STILL };
   function stepRing(dt) {
     const w = cw > ch, k = (v) => 1 - Math.exp(-dt * v); if (STILL) { sr.a = sr.on ? 1 : 0; sr.turn = sr.n - .5; } else { sr.a += ((sr.on ? 1 : 0) - sr.a) * k(sr.on ? 7 : 3.2); sr.turn += (sr.n - .5 - sr.turn) * k(5.5); if (sr.grow < 1) sr.grow = Math.min(1, sr.grow + dt / .5); }
-    sr.y = w ? -.74 : -.43; sr.r = w ? .92 : .96; return sr.a > .01 ? sr : null;
+    const low = w && !(mis && !jb); sr.y = low ? -.74 : -.43; sr.r = low ? .92 : .96;      /* a job's name stands right under the globe on a computer */ return sr.a > .01 ? sr : null;
   }
   /* what is heard, 24 bands from low to high (jarvis:level { bands }): only real sound has bands; without them the quieter line of loudness below stays as it was */
   const bd = new Float32Array(24), bt = new Float32Array(24), bh = [0, 0, 0]; let bAt = -9, bz = 0;
@@ -214,8 +214,8 @@ function mount(cv, opts = {}) {
   const go = () => { if (on || dead || STILL || !want || D.hidden) return; on = true; last = performance.now(); raf = requestAnimationFrame(loop); if (core && core.hold) core.hold(false); if (pcs) pcs.rest(false); }, halt = () => { on = false; if (pcs && !STILL) pcs.rest(true); cancelAnimationFrame(raf); raf = 0; if (core && core.hold) core.hold(true); };
   const vis = () => (D.hidden ? halt() : go()), size = () => { const w = wideNow(), k = [cv.clientWidth, cv.clientHeight, innerWidth, innerHeight, hudB].join(); if (w !== wide) { wide = w; base = 0; } tell(); aim(); hang(); stage(); if (k !== sizeK) { sizeK = k; later(); } }; let sizeK = '';
   const few1 = () => { hang(); later(); }; addEventListener('jarvis:few', few1); D.addEventListener('visibilitychange', vis); addEventListener('resize', size); const ro = window.ResizeObserver ? new ResizeObserver(size) : null; if (ro) ro.observe(cv);
-  let stepT = ''; const job = (n) => { if (n === steps) return; steps = n; if (n) { if (!sr.on) { sr.a = 0; sr.turn = n - 1; } sr.on = true; sr.done = false; sr.n = n; sr.grow = STILL ? 1 : 0; if (STILL || !on) later(); } else { stepT = ''; sr.on = false; sr.done = true; } if (core && core.setWork) core.setWork(n ? 1 - .74 ** n : 0); };
-  const onStep = (e) => { const d = e.detail || {}; if (d.text && state === 'think' && d.text !== stepT) { stepT = d.text; job(steps + 1); } if (d.text || d.page) room.read(`${d.page || ''} ${d.text || ''}`); }; addEventListener('jarvis:step', onStep);
+  let stepT = '', mis = 0; const job = (n) => { if (n === steps) return; steps = n; if (n) { if (!sr.on) { sr.a = 0; sr.turn = n - 1; } sr.on = true; sr.done = false; sr.n = n; sr.grow = STILL ? 1 : 0; if (STILL || !on) later(); } else { stepT = ''; sr.on = false; sr.done = true; } if (core && core.setWork) core.setWork(n ? 1 - .74 ** n : 0); };
+  const onStep = (e) => { const d = e.detail || {}; if (d.text && state === 'think' && d.text !== stepT) { if (!stepT && mis) job(0); stepT = d.text; job(steps + 1); } if (d.text || d.page) room.read(`${d.page || ''} ${d.text || ''}`); }; addEventListener('jarvis:step', onStep);
   const talk = () => { const m = D.getElementById('mic'); if (m && jm() === 'home') m.click(); }; coreBox.addEventListener('click', (e) => { const b = coreBox.getBoundingClientRect(), far = Math.hypot(e.clientX - b.x - b.width / 2, e.clientY - b.y - b.height / 2); if (far > b.width * .40) unfold(!open); else talk(); }); cv.addEventListener('click', () => { if (!wide && jm() === 'home') unfold(!open); });
   try { open = localStorage.getItem('jarvis.open') === '1'; } catch (_) { /* private mode */ }
   function unfold(v) { if (open === !!v || (p7() && v)) return; open = !!v; try { localStorage.setItem('jarvis.open', open ? '1' : '0'); } catch (_) { /* not kept */ } R.toggleAttribute('data-open', open); aim(); dispatchEvent(new CustomEvent('rx:open', { detail: open })); if (STILL || !on) later(); }
@@ -225,7 +225,7 @@ function mount(cv, opts = {}) {
 
   /* ---------------------------------------------------------------- the page's handle */
   const room = {
-    set(s) { if (!CORE[s]) return; if (s === state) { aim(); stage(); return; } const was = state; state = s; if (!STILL && s === 'alert') out1 = { t: now, bad: true }; else if (!STILL && (was === 'think' || was === 'speak') && (s === 'answer' || s === 'idle')) out1 = { t: now }; if (s === 'listen' || s === 'speak') hist.fill(0); stage(); if (s !== 'think') { room.read(null); job(0); } if (core) core.setState(CORE[s]); view.dataset.s = s; aim(); if (STILL || !on) later(); },
+    set(s) { if (!CORE[s]) return; if (s === state) { aim(); stage(); return; } const was = state; state = s; if (!STILL && s === 'alert') out1 = { t: now, bad: true }; else if (!STILL && (was === 'think' || was === 'speak') && (s === 'answer' || s === 'idle')) out1 = { t: now }; if (s === 'listen' || s === 'speak') hist.fill(0); stage(); if (s !== 'think') { room.read(null); stepT = ''; job(mis); } if (core) core.setState(CORE[s]); view.dataset.s = s; aim(); if (STILL || !on) later(); },
     level(v) { v = cl(+v || 0); lvl = Math.max(lvl, v); raw = Math.max(raw, v); },
     /** the suit-up scene (jarvis-suit.js): dark, then the reactor builds itself where it stands. -> a promise of true when it ran; hurry() ends it kindly */
     async suitUp(x = {}) { if (STILL || dead || suit) return false; const m = await import('./jarvis-suit.js?v=1').catch(() => null); if (!m || dead || suit || D.hidden) return false;
@@ -239,6 +239,8 @@ function mount(cv, opts = {}) {
     calm(v) { quiet = !!v; tell(); aim(); if (STILL || !on) later(); },
     get holo() { return holo; }, get words() { return H1 ? H1.words : null; }, get open() { return open; }, unfold,
     /** something is being built: v = { top } -> the core makes room; null = it comes back. at() = where the core is this moment, px of the window */
+    /** a job that runs on its own (a mission): how many of its steps are truly done. Steps of a question he asks meanwhile come first */
+    mission(n) { n = Math.max(0, n | 0); if (n === mis && n === steps) return; mis = n; if (D.documentElement.dataset.jm === 'think') return; stepT = ''; job(n); },
     build(v) { jb = v || null; aim(); if (STILL || !on) later(); }, at() { const b = cv.getBoundingClientRect(); return { x: b.left + S.x, y: b.top + S.y, d: S.d }; }, get steps() { return { n: sr.on ? sr.n : 0, on: sr.on, a: sr.a }; }, get heard() { return bh.slice(); },
     /** a hologram with no part behind it (jarvis:show): the page calls this, then gives the place 'show' or 'answer' */
     light(v, beside) { if (!holo || !holo.can(v)) return false; free = true; aim(); holo.el.style.visibility = ''; holo.place(stand(), { x: S.x, y: S.y }); drawT = STILL ? 1 : 0; return beside && lit() ? holo.beside(v) : holo.show(v); }, dark() { free = false; if (holo) holo.drop(); aim(); if (STILL || !on) later(); },
