@@ -27,10 +27,22 @@ FINDS = [
 MORE = [
     [r'''K.label = (id) => label(id, K); const p = spoken(text, s, K); if (!p) return edit(s, text, K);''', r'''K.label = (id) => label(id, K); text = String(text).replace(/^((?:we|i|they) )(?:also )?do not (?!only\b)/i, "$1don't ").replace(/^(?:change|set) (?:the |our |my )?service areas? to (?=\S)/i, 'we serve '); const two = /^(my name is [\p{L}'.-]+(?: [\p{L}'.-]+)?) and (i .{4,})$/iu.exec(text), p = two ? { chain: [two[1], two[2]] } : spoken(text, s, K); if (!p) return edit(s, text, K);'''],      # "i do not do electrical" wrote "Not do electrical" on his page as a service
 ]
-for f, L in (('spoken.js', FINDS), ('index.js', MORE)):
-    Q = os.path.join(ROOT, 'studio/site', f); q = q0 = open(Q, encoding='utf-8').read()
+# the invoice and the agreement (PAPERS): "they already paid 200" and "he has not paid yet" both made a PAID receipt out of an open invoice; "the client is called Ana Reed" printed "called Ana Reed"
+MONEY = [
+    ["function changeInvoice(spec, text) {\n", r'''function changeInvoice(spec, text) {
+  text = String(text).replace(/\b((?:client|customer|business|company|shop)(?:['\u2019]s name)? is) (?:called|named) /i, '$1 ').replace(/^(?:(?:they|you|he|she) (?:can )?|please )?pay (?:me )?(?:by|with|via|through) (?=\S)/i, 'the payment is ');
+'''],
+    [r'''if (/\b(?:is |was |mark (?:it )?)?paid\b/.test(t) && t.split(' ').length < 6) {''', r'''const part = /\bpaid\b/.test(t) && !/\b(?:not|never|until|unless|when|if|once|will)\b|n['\u2019]t\b/.test(t) && (/\b(half)\b/.exec(t) || /(\d+(?:\.\d+)?)/.exec(t)); if (part && !(total(s) > 0 && +part[1] >= total(s))) { s.fill = { ...s.fill, pay: [(s.fill || {}).pay, `Already paid: ${part[1] === 'half' ? 'half' : usd2(+part[1])}, to be taken off the total.`].filter(Boolean).join(' ') }; return ok(`${part[1] === 'half' ? 'Half' : usd2(+part[1])} already paid is noted below the total. It stays an open ${s.doc}`); }
+  if ((m = /^(?:change|make|set|raise|lower|put) (?:the )?(.{3,40}?) (?:to|at) \$?(\d+(?:\.\d+)?)(?: dollars| bucks)?$/.exec(t))) { const i = s.items.findIndex((x) => x[0].toLowerCase().includes(m[1])); if (i >= 0) { s.items[i][2] = +m[2]; s.some = true; return ok(`${s.items[i][0]}: ${usd2(s.items[i][1] * m[2])}`); } }
+  if (/\b(?:is |was |mark (?:it )?)?paid\b/.test(t) && !/\b(?:not|never|until|unless|when|if|once|will)\b|n['\u2019]t\b/.test(t) && t.split(' ').length < 6) {'''],
+]
+DEAL = [
+    ["function changeDeal(spec, text) { const t = plain(text),", r'''function changeDeal(spec, text) { text = String(text).replace(/^(?:the |my )?(?:client|customer)(?:['\u2019]s name)? is (?:called |named )?(?=[A-Z])/i, 'it is for ').replace(/^((?:my|the|our) (?:business|company|shop)) is (?:called|named) /i, 'my business is ').replace(/^half now\b.*$/i, 'half up front'); const t = plain(text),'''],
+]
+for f, L in (('site/spoken.js', FINDS), ('site/index.js', MORE), ('kinds/money.js', MONEY), ('kinds/words.js', DEAL)):
+    Q = os.path.join(ROOT, 'studio', f); q = q0 = open(Q, encoding='utf-8').read()
     for a, b in L:
         if q.count(a) == 1 and b not in q: q = q.replace(a, b); n += 1
     if q != q0: open(Q, 'w', encoding='utf-8', newline='\n').write(q)
-if n: print(f'{n} small fixes in studio/site (spoken.js, index.js)')
+if n: print(f'{n} small fixes in studio/site and studio/kinds')
 print(f'{done} of {len(STEPS)} places wired'); [print('  not found:', b) for b in bad]; sys.exit(1 if bad else 0)
