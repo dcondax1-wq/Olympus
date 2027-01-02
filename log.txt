@@ -1,0 +1,107 @@
+01-02 20:30:37.633 Windows asks one question now: click Yes. It takes the little arrows off your logos.
+01-02 20:30:39.414 23 logos on your desktop and your bar
+01-02 20:30:44.247 icons: 23, size 48 -> 78, room 87x129
+01-02 20:30:44.976   Recycle Bin at 51,635
+01-02 20:30:44.976   Firefox at 173,391
+01-02 20:30:44.976   Google Chrome at 173,513
+01-02 20:30:44.976   Microsoft Edge at 173,635
+01-02 20:30:44.976   R 4.6.2 at 173,757
+01-02 20:30:44.976   bot at 295,25
+01-02 20:30:44.976   School at 295,147
+01-02 20:30:44.976   ChatGPT at 295,269
+01-02 20:30:44.976   Claude at 295,391
+01-02 20:30:44.976   Discord at 295,513
+01-02 20:30:44.976   Epic Games Launcher at 173,147
+01-02 20:30:44.976   Jarvis at 51,391
+01-02 20:30:44.976   LE START at 51,757
+01-02 20:30:44.978   LE STOP BOT at 173,25
+01-02 20:30:44.978   NinjaTrader 8 at 51,25
+01-02 20:30:44.978   OBS Studio at 173,269
+01-02 20:30:44.978   Obsidian at 51,513
+01-02 20:30:44.978   Olympus at 51,269
+01-02 20:30:44.978   Paint thing at 295,635
+01-02 20:30:44.978   report at 295,757
+01-02 20:30:44.978   Settings at 417,25
+01-02 20:30:44.978   Spotify at 417,147
+01-02 20:30:44.980   TradingView at 51,147
+01-02 20:30:45.150 The dock has 12 of your apps
+01-02 20:30:45.566 Your new desktop is on: Blackout
+01-02 20:30:45.578 scene: inside the desktop window 1920x1080
+01-02 20:30:45.932 film: graphics = Microsoft Basic Render Driver
+01-02 20:30:46.793 dock: Start@331 Firefox@420 Chrome@492 Edge@564 Claude@636 ChatGPT@708 JARVIS@780 Olympus@852 NinjaTrader@924 TradingView@996 Obsidian@1068 Spotify@1140 Discord@1212 Windows PowerShell 5.1@1284*1 Windows Terminal Host@1356*1 File Explorer@1445 Settings@1517 Recycle Bin@1589 | over False
+01-02 20:30:46.996 film: memory blackout-1920.mp4 1920x1200 for 1920x1080, 16.0 s
+01-02 20:30:49.469 dock: Start@367 Firefox@456 Chrome@528 Edge@600 Claude@672 ChatGPT@744 JARVIS@816 Olympus@888 NinjaTrader@960 TradingView@1032 Obsidian@1104 Spotify@1176 Discord@1248 Windows Terminal Host@1320*1 File Explorer@1409 Settings@1481 Recycle Bin@1553 | over False
+01-02 20:30:54.867 film: 220 pictures, longest wait 284 ms, late 1, out of order 0, at the loop 0 ms
+01-02 20:31:01.290 film: graphics = Microsoft Basic Render Driver
+01-02 20:31:01.320 look horizon: desktop and dock after 163 ms
+01-02 20:31:01.355 film: memory horizon-1920.mp4 1920x1200 for 1920x1080, 20.0 s
+01-02 20:31:02.597 look horizon: logos after 1439 ms
+01-02 20:31:10.519 look reactor: desktop and dock after 183 ms
+01-02 20:31:11.577 look reactor: logos after 1242 ms
+01-02 20:31:19.644 film: graphics = Microsoft Basic Render Driver
+01-02 20:31:19.654 film: memory summit-1920.mp4 1920x1200 for 1920x1080, 10.0 s
+01-02 20:31:19.671 look summit: desktop and dock after 152 ms
+01-02 20:31:20.912 look summit: logos after 1394 ms
+01-02 20:31:28.861 film: graphics = Microsoft Basic Render Driver
+01-02 20:31:28.888 look neon: desktop and dock after 157 ms
+01-02 20:31:28.900 film: memory neon-1920.mp4 1920x1200 for 1920x1080, 16.0 s
+01-02 20:31:30.267 look neon: logos after 1536 ms
+01-02 20:31:37.945 film: 270 pictures, longest wait 35 ms, late 0, out of order 0, at the loop 0 ms
+01-02 20:31:38.081 film: graphics = Microsoft Basic Render Driver
+01-02 20:31:38.105 look blackout: desktop and dock after 159 ms
+01-02 20:31:38.232 film: memory blackout-1920.mp4 1920x1200 for 1920x1080, 16.0 s
+01-02 20:31:38.346 look blackout: logos after 399 ms
+01-02 20:31:47.969 film: 291 pictures, longest wait 46 ms, late 0, out of order 0, at the loop 0 ms
+01-02 20:31:54.288 film: loop 1, 33 ms between the last and the first picture
+01-02 20:32:10.287 film: loop 2, 33 ms between the last and the first picture
+01-02 20:32:26.288 film: loop 3, 33 ms between the last and the first picture
+01-02 20:32:36.307 dock: Start@331 Firefox@420 Chrome@492 Edge@564 Claude@636 ChatGPT@708 JARVIS@780 Olympus@852 NinjaTrader@924 TradingView@996 Obsidian@1068 Spotify@1140 Discord@1212 Windows Terminal Host@1284*1 Notepad@1356*1 File Explorer@1445 Settings@1517 Recycle Bin@1589 | over True
+01-02 20:32:42.287 film: loop 4, 34 ms between the last and the first picture
+01-02 20:32:45.249 dock click Notepad 1 windows
+01-02 20:33:11.532 dock: Start@367 Firefox@456 Chrome@528 Edge@600 Claude@672 ChatGPT@744 JARVIS@816 Olympus@888 NinjaTrader@960 TradingView@1032 Obsidian@1104 Spotify@1176 Discord@1248 Windows Terminal Host@1320*1 File Explorer@1409 Settings@1481 Recycle Bin@1553 | over False
+01-02 20:33:20.402 film: loop 5, 34 ms between the last and the first picture
+01-02 20:33:21.541 the desktop started again
+01-02 20:33:22.165 Explorer started again
+01-02 20:33:24.704 scene: inside the desktop window 1920x1080
+01-02 20:33:24.807 film: graphics = Microsoft Basic Render Driver
+01-02 20:33:24.822 film: memory blackout-1920.mp4 1920x1200 for 1920x1080, 16.0 s
+01-02 20:33:27.200 icons: 23, size 78 -> 78, room 87x130
+01-02 20:33:33.853 film: 270 pictures, longest wait 37 ms, late 0, out of order 0, at the loop 0 ms
+01-02 20:33:40.877 film: loop 1, 34 ms between the last and the first picture
+01-02 20:33:41.862 the screen changed to 1280x720
+01-02 20:33:42.986 scene: inside the desktop window 1280x720
+01-02 20:33:43.043 film: graphics = Microsoft Basic Render Driver
+01-02 20:33:43.059 film: memory blackout-1920.mp4 1280x800 for 1280x720, 16.0 s
+01-02 20:33:45.329 icons: 23, size 78 -> 52, room 75x102
+01-02 20:33:46.057   Recycle Bin at 34,423
+01-02 20:33:46.057   Firefox at 115,261
+01-02 20:33:46.059   Google Chrome at 115,342
+01-02 20:33:46.059   Microsoft Edge at 197,423
+01-02 20:33:46.059   R 4.6.2 at 197,505
+01-02 20:33:46.059   bot at 115,423
+01-02 20:33:46.059   School at 115,505
+01-02 20:33:46.059   ChatGPT at 197,17
+01-02 20:33:46.059   Claude at 197,98
+01-02 20:33:46.059   Discord at 197,179
+01-02 20:33:46.059   Epic Games Launcher at 115,98
+01-02 20:33:46.059   Jarvis at 34,261
+01-02 20:33:46.059   LE START at 34,505
+01-02 20:33:46.059   LE STOP BOT at 115,17
+01-02 20:33:46.059   NinjaTrader 8 at 34,17
+01-02 20:33:46.059   OBS Studio at 115,179
+01-02 20:33:46.059   Obsidian at 34,342
+01-02 20:33:46.059   Olympus at 34,179
+01-02 20:33:46.059   Paint thing at 278,17
+01-02 20:33:46.059   report at 278,98
+01-02 20:33:46.061   Settings at 197,261
+01-02 20:33:46.061   Spotify at 197,342
+01-02 20:33:46.061   TradingView at 34,98
+01-02 20:33:52.087 film: 269 pictures, longest wait 35 ms, late 0, out of order 0, at the loop 0 ms
+01-02 20:33:54.077 the screen changed to 1920x1080
+01-02 20:33:55.194 scene: inside the desktop window 1920x1080
+01-02 20:33:55.301 film: graphics = Microsoft Basic Render Driver
+01-02 20:33:55.321 film: memory blackout-1920.mp4 1920x1200 for 1920x1080, 16.0 s
+01-02 20:33:57.490 icons: 23, size 52 -> 78, room 87x130
+01-02 20:34:04.366 film: 270 pictures, longest wait 36 ms, late 0, out of order 0, at the loop 0 ms
+01-02 20:34:11.378 film: loop 1, 33 ms between the last and the first picture
+01-02 20:34:27.377 film: loop 2, 33 ms between the last and the first picture

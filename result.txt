@@ -1,0 +1,54 @@
+Microsoft Windows Server 2025 Datacenter 10.0.26100.0, Microsoft Hyper-V Video, 4 processors, screen {X=0,Y=0,Width=1920,Height=1080}
+media: Available, mfplat True, h264 True
+the line took 38 s: Your five new desktops. About two minutes. The screen blinks once. 1 of 3 Pictures, films and logos 2 of 3 Building the program on this PC 3 of 3 Dressing your desktop Windows asks one question now: click Yes. It takes the little arrows off your logos. 23 logos on your desktop and your bar The dock has 12 of your apps Your new desktop is on: Blackout Done. Change the look with Ctrl + Alt + L, or right-click the dock.
+PASS the line says it is on
+PASS no error text
+PASS the program runs
+PASS dock is there
+Progman ex 200080
+  SHELLDLL_DefView '' vis True ex 80000 0,0 1920x1080
+  SysListView32 'FolderView' vis True ex 0 0,0 1920x1080
+  SysHeader32 '' vis False ex 0 0,0 0x0
+  OlympusLooksDesk 'Olympus Looks layer' vis True ex 8200000 0,0 1920x1080
+  OlympusLooksDesk 'Olympus Looks film' vis True ex 8080000 0,0 1920x1080
+  WorkerW '' vis True ex 0 0,0 1920x1080
+colors: icons True key 000000 alpha 255 flags 2, desktop False key 000000 alpha 0 flags 0, system 000000, saved 0 0 0
+01-02 20:31:01.320 look horizon: desktop and dock after 163 ms
+PASS under 3 seconds
+01-02 20:31:02.597 look horizon: logos after 1439 ms
+PASS under 3 seconds
+01-02 20:31:10.519 look reactor: desktop and dock after 183 ms
+PASS under 3 seconds
+01-02 20:31:11.577 look reactor: logos after 1242 ms
+PASS under 3 seconds
+01-02 20:31:19.671 look summit: desktop and dock after 152 ms
+PASS under 3 seconds
+01-02 20:31:20.912 look summit: logos after 1394 ms
+PASS under 3 seconds
+01-02 20:31:28.888 look neon: desktop and dock after 157 ms
+PASS under 3 seconds
+01-02 20:31:30.267 look neon: logos after 1536 ms
+PASS under 3 seconds
+01-02 20:31:38.105 look blackout: desktop and dock after 159 ms
+PASS under 3 seconds
+01-02 20:31:38.346 look blackout: logos after 399 ms
+PASS under 3 seconds
+film playing: 14.7 % of the processor, private 179 MB, in memory 141 MB
+PASS a click elsewhere closes the menu
+PASS Ctrl Alt L opens the switcher
+PASS a running app joins the dock   at 1356
+PASS a small window leaves the dock alone
+PASS click = the front window goes down
+PASS click again = it comes back in front
+PASS maximized: the dock is gone
+maximized window, film stopped: 0.1 % of the processor, private 188 MB, in memory 204 MB
+PASS the film stops under it   0.078125
+PASS mouse at the bottom edge: the dock is back
+PASS window down: the dock is back
+PASS the Windows bar slides up under the dock   bar top 1032
+PASS and goes away again   bar top 1078
+PASS the film window is back after Explorer restarted
+PASS the dock too
+PASS still the same program
+at the end: 15.3 % of the processor, private 179 MB, in memory 117 MB
+0 failed
