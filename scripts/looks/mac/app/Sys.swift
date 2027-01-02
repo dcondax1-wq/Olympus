@@ -49,7 +49,7 @@ enum Sys {
     static var note = ""
     static func freshDock() {
         let old = out("/usr/bin/pgrep", ["-x", "Dock"]), t0 = Date()
-        for n in 1...3 { run("/usr/bin/killall", [n < 3 ? "-TERM" : "-KILL", "Dock"]); for _ in 0..<12 { let p = out("/usr/bin/pgrep", ["-x", "Dock"]); if !p.isEmpty, p != old { note += "Dock \(old) -> \(p), try \(n), \(String(format: "%.1f", Date().timeIntervalSince(t0))) s; "; return }; usleep(100_000) } }
+        for n in 1...3 { run("/usr/bin/killall", [n < 2 ? "-TERM" : "-KILL", "Dock"]); for _ in 0..<15 { let p = out("/usr/bin/pgrep", ["-x", "Dock"]); if !p.isEmpty, p != old { note += "Dock \(old) -> \(p), try \(n), \(String(format: "%.1f", Date().timeIntervalSince(t0))) s; "; return }; usleep(100_000) } }
         note += "Dock \(old) stayed; "
     }
     private static func same(_ a: Any?, _ b: Any?) -> Bool { a == nil || b == nil ? a == nil && b == nil : (a! as AnyObject).isEqual(b! as AnyObject) }
@@ -60,21 +60,24 @@ enum Sys {
         note += "settings did not arrive; "
     }
     static func apply(_ l: Look) {
-        var want: [(String, String, Any?)] = [(g, "AppleAccentColor", l.accentNumber), (g, "AppleHighlightColor", l.highlight), (g, "AppleAquaColorVariant", 1), (dock, "tilesize", 66), (dock, "largesize", 104), (dock, "magnification", true), (dock, "show-recents", false)]
+        let size: [(String, String, Any?)] = [(dock, "tilesize", 66), (dock, "largesize", 104), (dock, "magnification", true), (dock, "show-recents", false)]
+        if major >= 26, size.contains(where: { !same(get($0.0, $0.1), $0.2) }) { write(size); freshDock(); Thread.sleep(forTimeInterval: 1) }      // the size first: while it paints new icons the Dock does not listen
+        var want: [(String, String, Any?)] = [(g, "AppleAccentColor", l.accentNumber), (g, "AppleHighlightColor", l.highlight), (g, "AppleAquaColorVariant", 1)]
         if major >= 26 { want.append((g, "AppleIconAppearanceTheme", l.iconStyle)); want.append((g, "AppleIconAppearanceTintColor", l.iconTint.map { _ in "Other" })); want.append((g, "AppleIconAppearanceCustomTintColor", l.iconTint)) }
         if get(g, "AppleInterfaceStyle") as? String != "Dark" || get(g, "AppleInterfaceStyleSwitchesAutomatically") as? Bool == true { sls("SLSSetAppearanceThemeSwitchesAutomatically", false); sls("SLSSetAppearanceThemeLegacy", true); want.append((g, "AppleInterfaceStyle", "Dark")); want.append((g, "AppleInterfaceStyleSwitchesAutomatically", nil)) }
-        let new = want.filter { !same(get($0.0, $0.1), $0.2) }; write(new); tell(); if major < 26 { Logos.wear(l) }
-        if major < 26 || new.contains(where: { $0.0 == dock }) { freshDock(); if major >= 26 { Thread.sleep(forTimeInterval: 0.5); _ = icons() } } else if new.contains(where: { $0.1.hasPrefix("AppleIcon") }), !icons() { freshDock() }
+        if major < 26 { write(size + want); tell(); Logos.wear(l); freshDock(); return }
+        let new = want.filter { !same(get($0.0, $0.1), $0.2) }; write(new); tell(); if !new.isEmpty, !icons() { freshDock() }
     }
 
     /// the old desktop, completely
     static func back() {
         let s = saved(); guard let p = s["prefs"] as? [[String: Any]] else { return }
         for a in s["icons"] as? [String] ?? [] { NSWorkspace.shared.setIcon(nil, forFile: a, options: []) }
-        func old(_ k: String) -> Any? { p.first { $0["d"] as? String == g && $0["k"] as? String == k }?["v"] }
+        let was = p.compactMap { e -> (String, String, Any?)? in guard let d = e["d"] as? String, let k = e["k"] as? String else { return nil }; return (d, k, e["v"]) }
+        func old(_ k: String) -> Any? { was.first { $0.0 == g && $0.1 == k }?.2 }
+        write(was.filter { $0.0 == dock }); if major >= 26 { freshDock(); Thread.sleep(forTimeInterval: 1) }
         let auto = old("AppleInterfaceStyleSwitchesAutomatically") as? Bool == true; sls("SLSSetAppearanceThemeLegacy", old("AppleInterfaceStyle") as? String == "Dark"); if auto { sls("SLSSetAppearanceThemeSwitchesAutomatically", true) }
-        let was = p.compactMap { e -> (String, String, Any?)? in guard let d = e["d"] as? String, let k = e["k"] as? String else { return nil }; return (d, k, e["v"]) }; func all() { write(was) }
-        all(); tell(); freshDock(); if major >= 26 { Thread.sleep(forTimeInterval: 0.5); if icons() { all(); tell() } }; if ProcessInfo.processInfo.environment["OLY_SUM"] != nil { print("   " + note) }
+        write(was); tell(); if major < 26 || !icons() { freshDock() } else { write(was); tell() }; if ProcessInfo.processInfo.environment["OLY_SUM"] != nil { print("   " + note) }
         if let d = s["store"] as? Data { try? d.write(to: store, options: .atomic); run("/usr/bin/killall", ["-9", "WallpaperAgent"]); Thread.sleep(forTimeInterval: 1.5) }
         for c in NSScreen.screens { if let w = (s["walls"] as? [String: String])?["\(Desk.number(c))"], NSWorkspace.shared.desktopImageURL(for: c)?.path != w, FileManager.default.fileExists(atPath: w) { try? NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: w), for: c, options: [:]) } }
     }
