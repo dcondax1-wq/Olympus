@@ -31,12 +31,33 @@ else{if(front()!==app)return say(false,'front');
 if(s.do==='type')se.keystroke(s.text);
 else if(s.do==='key'){const o=s.mods.length?{using:s.mods.map((m)=>M[m])}:{};if(s.code!=null)se.keyCode(s.code,o);else se.keystroke(s.key,o)}}}
 return say(true,'')}`,
+  /* windows (more.js): [{ path | id | pid, name, at: [x, y, w, h] as parts of the screen | x, y, w, h with abs, min, front }]. The app is found by its own file, never by a name that looks alike */
+  place: `ObjC.import('AppKit');ObjC.import('ApplicationServices');
+function run(a){const L=JSON.parse(a[1]),se=Application('System Events'),S=(x)=>{const v=ObjC.unwrap(x);return v==null?'':String(v)};const was=[],names=[];
+const nap=(s)=>{$.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(s))};
+const say=(ok,at,app)=>JSON.stringify({ok:ok,at:at,app:app||'',was:was,names:names});
+if(!$.AXIsProcessTrusted())return say(false,'accessibility');
+const f=$.NSScreen.screens.objectAtIndex(0).frame,v=$.NSScreen.mainScreen.visibleFrame,B={x:v.origin.x,y:f.size.height-v.origin.y-v.size.height,w:v.size.width,h:v.size.height};
+const pid=(g)=>{if(g.pid)return g.pid;if(g.front){const p=$.NSWorkspace.sharedWorkspace.frontmostApplication;return p.isNil()?0:Number(p.processIdentifier)}const R=ObjC.unwrap($.NSWorkspace.sharedWorkspace.runningApplications);for(const p of R){if(g.id?S(p.bundleIdentifier)===g.id:S(p.bundleURL.path)===g.path)return Number(p.processIdentifier)}return 0};
+for(const g of L){let w=null,p=null,n=0;const end=Date.now()+(g.front||g.abs?800:9000);
+for(;;){n=pid(g);if(n){const P=se.applicationProcesses.whose({unixId:n});if(P.length){p=P[0];const W=p.windows();for(const x of W){let k='';try{k=String(x.subrole())}catch(e){}if(k==='AXStandardWindow'){w=x;break}}if(!w&&W.length)w=W[0]}}if(w||Date.now()>end)break;nap(0.2)}
+if(!w)return say(false,g.front?'front':'window',g.name);const nm=String(p.name());if(g.front&&/^(Claude|JARVIS.*|Electron|Terminal|iTerm2?)$/i.test(nm))return say(false,'front',nm);
+const q=w.position(),z=w.size();names.push(nm);was.push({pid:n,name:nm,x:q[0],y:q[1],w:z[0],h:z[1]});
+if(g.min){w.attributes.byName('AXMinimized').value=true;continue}try{w.attributes.byName('AXMinimized').value=false}catch(e){}
+const r=g.abs?g:{x:Math.round(B.x+B.w*g.at[0]),y:Math.round(B.y+B.h*g.at[1]),w:Math.round(B.w*g.at[2]),h:Math.round(B.h*g.at[3])};w.position=[r.x,r.y];w.size=[r.w,r.h];w.position=[r.x,r.y];p.frontmost=true}
+return say(true,'')}`,
+  /* the list of running apps changes only while the run loop turns (nap), a plain delay would look at the old one. Asked the normal way, like Command Q: an app with unsaved work shows its question and stays */
+  close: KIT + `function run(a){const nap=(s)=>{$.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(s))};const L=()=>ObjC.unwrap(W().runningApplications).filter((x)=>Number(x.activationPolicy)===0&&S(x.localizedName)===a[1]);for(const x of L())x.terminate;const end=Date.now()+3000;while(L().length&&Date.now()<end)nap(0.15);return JSON.stringify({gone:!L().length})}`,
+  hideAll: KIT + `function run(){for(const x of ObjC.unwrap(W().runningApplications))if(Number(x.activationPolicy)===0&&!/^(Claude|JARVIS.*|Electron)$/i.test(S(x.localizedName)))x.hide;return JSON.stringify({ok:true})}`,
+  dark: `function run(a){Application('System Events').appearancePreferences.darkMode=a[1]==='1';return JSON.stringify({ok:true})}`,
 };
 export const AS = {
   note: 'on run a\ntell application "Notes"\nactivate\nmake new note with properties {body:(item 2 of a)}\nend tell\nreturn "ok"\nend run',
   volume: 'on run a\nset w to item 2 of a\nif w is "mute" then\nset volume with output muted\nelse if w is "unmute" then\nset volume without output muted\nelse if w is not "now" then\nset volume output volume (w as integer)\nset volume without output muted\nend if\nreturn (output volume of (get volume settings)) as text\nend run',
 };
 const html = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+/** the pages of System Settings (macOS 13 and later). A name a later macOS does not know opens Settings on its first page */
+const PAGE = { wifi: 'com.apple.wifi-settings-extension', network: 'com.apple.Network-Settings.extension', bluetooth: 'com.apple.BluetoothSettings', sound: 'com.apple.Sound-Settings.extension', display: 'com.apple.Displays-Settings.extension', battery: 'com.apple.Battery-Settings.extension', notifications: 'com.apple.Notifications-Settings.extension', focus: 'com.apple.Focus-Settings.extension', wallpaper: 'com.apple.Wallpaper-Settings.extension', appearance: 'com.apple.Appearance-Settings.extension', keyboard: 'com.apple.Keyboard-Settings.extension', mouse: 'com.apple.Mouse-Settings.extension', trackpad: 'com.apple.Trackpad-Settings.extension', printers: 'com.apple.Print-Scan-Settings.extension', storage: 'com.apple.settings.Storage', update: 'com.apple.Software-Update-Settings.extension' };
 const PANE = { accessibility: 'Privacy_Accessibility', screen: 'Privacy_ScreenCapture', automation: 'Privacy_Automation' };
 
 export function createMac(R, desktop, home) {
@@ -54,6 +75,13 @@ export function createMac(R, desktop, home) {
     kind: 'mac', word: 'Mac', apps, link,
     openApp: (a) => (a.id ? open('-b', a.id) : open('-a', a.path)),
     openFolder: (p) => open(p),
+    /** a page in the browser he named */
+    linkIn: (u, a) => open(...(a.id ? ['-b', a.id] : ['-a', a.path]), u),
+    place: (L) => R.jxa(JS.place, [JSON.stringify(L.map(({ path, id, pid, name, at, x, y, w, h, abs, min, front }) => ({ path, id, pid, name, at, x, y, w, h, abs, min, front })))], { wait: 45000, app: 'System Events' }),
+    close: (name) => R.jxa(JS.close, [name]),
+    hideAll: () => R.jxa(JS.hideAll, []),
+    dark: (on) => R.jxa(JS.dark, [on ? '1' : '0'], { app: 'System Events' }),
+    settings: (k) => open('x-apple.systempreferences:' + PAGE[k]),
     running: () => R.jxa(JS.running, []),
     volume: vol,
     player: (app, what) => R.jxa(JS.player, [app, what], { app }),
