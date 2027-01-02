@@ -155,3 +155,14 @@ and that the whole folder stays inside the size budget (<= 25 MB for the site, <
 |---|---|---|---|---|
 | WebLLM 0.2.89 (`@mlc-ai/web-llm`, with web-runtime 0.28.0-dev2, web-tokenizers 0.1.6; loglevel MIT), packed into one file with esbuild, nothing changed | MLC AI | https://www.npmjs.com/package/@mlc-ai/web-llm | Apache-2.0 | jarvis/local/lib/webllm.js, LICENSE.txt |
 | Qwen3 0.6B, 1.7B, 4B (4-bit, made ready for WebGPU by mlc-ai), fetched by his own browser after his tap, never kept in this repo | Qwen team, Alibaba Cloud | https://huggingface.co/Qwen/Qwen3-1.7B , https://huggingface.co/mlc-ai/Qwen3-1.7B-q4f16_1-MLC | Apache-2.0 | none here |
+
+## JARVIS holograms in real light (2027-01-02, night 0102 FXHOLO)
+
+| Asset | Author | Source | Licence | Files |
+|---|---|---|---|---|
+| Body, organs, bones and the inside of the heart (made small, smoothed, joined; the credit stands in the hologram's source line) | BodyParts3D, (c) The Database Center for Life Science | https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html | CC BY 4.0 (changed) | renaissance/holo3d/body.bin, heart.bin, body-data.js (made with tools/make_holo_body.py) |
+| Coasts, borders, countries, map subunits, states, lakes 1:50m and populated places 1:10m, read 2027-01-02 | Natural Earth | https://github.com/nvkelso/natural-earth-vector | Public domain | jarvis/places.js, renaissance/holo3d/earth-data.js (made with tools/make_holo_places.py) |
+| Time zone of a place (zone.tab) | IANA tz database | https://www.iana.org/time-zones | Public domain | jarvis/places.js |
+| People in each US state, 2020 census | US Census Bureau | https://www.census.gov/data/tables/2020/dec/2020-apportionment-data.html | Public domain | jarvis/places.js |
+| Shapes of the molecules | own work, worked out with RDKit (BSD-3-Clause, used while building, not shipped) | https://www.rdkit.org | own | jarvis/molecules.js (made with tools/make_holo_molecules.py) |
+| Engine, jet engine, planets, road, portrait of light | own work, drawn by code | none | own | renaissance/holo3d/ |
