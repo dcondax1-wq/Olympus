@@ -5,7 +5,7 @@
  *   More        a tap on the line or on More: everything as before (the whole text, where it came from, Listen, Copy, next questions)
  * Off: Settings, "Few words on the screen" (localStorage 'jarvis.few' = '0'). The full text is always in the page (#ansa), this file only decides what is seen.
  * Test: tests/test_few_words.cjs */
-import { shortOf } from '../jarvis/short.js?v=2';
+import { shortOf } from '../jarvis/short.js?v=3';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), box = $('ans'), words = $('ansa');
 const on = () => { try { return localStorage.getItem('jarvis.few') !== '0'; } catch (e) { return true; } };
 
