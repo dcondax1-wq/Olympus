@@ -1,0 +1,316 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+4
+15032385536
+1920x1080 1920x1080 1920x1080 
+
+--- 20:46:51  build
+build said 0
+total 3920
+drwxr-xr-x  6 runner  wheel      192 Jan  2 20:48 .
+drwxrwxrwt  6 root    wheel      192 Jan  2 20:46 ..
+-rw-r--r--  1 runner  wheel       88 Jan  2 20:48 app.sha256
+drwxr-xr-x  3 runner  wheel       96 Jan  2 20:46 Olympus Looks.app
+-rw-r--r--  1 runner  wheel  2001022 Jan  2 20:48 olympus-looks-mac.zip
+drwxr-xr-x  5 runner  wheel      160 Jan  2 20:48 parts
+reduce transparency is 0
+UAReduceTransparencySetEnabled found
+_UAReduceTransparencySetEnabled -
+UASetReduceTransparencyEnabled -
+UAEnhancedBackgroundContrastSetEnabled -
+reduce transparency is 0
+reduce transparency is 0
+
+--- 20:48:32  a MacBook screen
+virtual display 4128833 settings 1
+alone: 0
+screen 1512x982 at 0,0 scale 1 free space {{0, 85}, {1512, 872}} wall /System/Library/Desktop Pictures/Solid Colors/Black.png
+
+--- 20:48:39  its own rules
+   ok   Saturday closed
+   ok   Sunday 5:59 PM closed
+   ok   Sunday 6 PM open
+   ok   Monday 5:30 PM break
+   ok   Friday 5 PM closed
+   ok   holiday evening before is closed
+   ok   1d 4h 23m, Sunday 6:00 PM ET
+   ok   summer time
+   ok   ATLAS 429.18
+   ok   broken answer is ignored
+   ok   battery 19% stops, 19% on the charger runs, 20% runs
+   ok   a maximized window covers, two halves cover, a small one does not
+   ok   design size is scale 1
+   ok   fonts are ours
+   ok   a MacBook screen takes the sharp film, a normal screen the small one
+   ok   Blackout goes on first
+
+--- 20:48:39  the files on the network, as for the owner
+total 135152
+drwxr-xr-x  16 runner  wheel       512 Jan  2 20:48 .
+drwxrwxrwt  10 root    wheel       320 Jan  2 20:48 ..
+drwxr-xr-x  14 runner  wheel       448 Jan  2 20:48 .git
+-rw-r--r--   1 runner  wheel        88 Jan  2 20:48 app.sha256
+-rw-r--r--   1 runner  wheel  12272121 Jan  2 20:48 blackout-1920.mp4
+-rw-r--r--   1 runner  wheel    101132 Jan  2 20:48 blackout.webp
+-rw-r--r--   1 runner  wheel  15099576 Jan  2 20:48 horizon-1920.mp4
+-rw-r--r--   1 runner  wheel     98920 Jan  2 20:48 horizon.webp
+-rw-r--r--   1 runner  wheel  25331517 Jan  2 20:48 neon-1920.mp4
+-rw-r--r--   1 runner  wheel    155972 Jan  2 20:48 neon.webp
+-rw-r--r--   1 runner  wheel   2001022 Jan  2 20:48 olympus-looks-mac.zip
+-rw-r--r--   1 runner  wheel     36714 Jan  2 20:48 peak.webp
+-rw-r--r--   1 runner  wheel    156248 Jan  2 20:48 reactor.webp
+-rw-r--r--   1 runner  wheel   6905190 Jan  2 20:48 summit-1920.mp4
+-rw-r--r--   1 runner  wheel   6905190 Jan  2 20:48 summit-2880.mp4
+-rw-r--r--   1 runner  wheel    103036 Jan  2 20:48 summit.webp
+wallpaper for the test: /System/Library/Desktop Pictures/.thumbnails/Valley Light.heic
+wall set 1
+in the Dock too: Google Chrome
+in the Dock too: Firefox
+in the Dock too: Microsoft Edge
+
+--- 20:48:56  before
+AppleInterfaceStyle = none
+AppleInterfaceStyleSwitchesAutomatically = none
+AppleAccentColor = 3
+AppleHighlightColor = none
+AppleAquaColorVariant = none
+AppleIconAppearanceTheme = none
+AppleIconAppearanceTintColor = none
+AppleIconAppearanceCustomTintColor = none
+dock tilesize = 41
+dock largesize = none
+dock magnification = none
+dock show-recents = none
+screen 1512x982 at 0,0 scale 1 free space {{0, 58}, {1512, 899}} wall /System/Library/Desktop Pictures/.thumbnails/Valley Light.heic
+
+--- 20:48:58  the owner's line
+
+Olympus Looks on this Mac. About 1 minute.
+
+1 of 3  The program
+   done: /Users/runner/Applications/Olympus Looks.app
+
+2 of 3  The five looks
+   Blackout: ready
+   The films of the other looks arrive by themselves in the next minutes.
+
+3 of 3  Switching it on
+   This Mac has macOS 15.8.3. Apple's own logo style came with macOS 26, so here your other apps get new logos and Apple's own apps keep theirs.
+   If the Mac asks whether Olympus Looks may change apps on this Mac: that is for those logos. Click Allow. If you say no, only the logos stay as they are.
+   done: on now, and at every sign-in
+
+IT IS ON. The small peak in the menu bar at the top right changes the look.
+Your Mac may say that Olympus Looks can run in the background: that is this. Nothing to do.
+Your old desktop comes back with one click there: Put my old desktop back. This line does the same:
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/scripts/looks/mac/go.sh)" olympus back
+
+real	0m7.813s
+user	0m0.418s
+sys	0m0.498s
+the line said 0
+/Users/runner/Applications/Olympus Looks.app: rejected
+screen 1512x982 look blackout film blackout-1920.mp4 runs at 8.8 shown true
+logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6218 -> 6576, try 1, 0.5 s; 
+AppleInterfaceStyle = Dark
+AppleInterfaceStyleSwitchesAutomatically = none
+AppleAccentColor = 0
+AppleHighlightColor = 1.000000 0.733333 0.721569 Red
+AppleAquaColorVariant = 1
+AppleIconAppearanceTheme = none
+AppleIconAppearanceTintColor = none
+AppleIconAppearanceCustomTintColor = none
+dock tilesize = 66
+dock largesize = 104
+dock magnification = 1
+dock show-recents = 0
+ 
+704 .
+256 ..
+12272121 blackout-1920.mp4
+68 blackout-1920.mp4.tag
+101132 blackout.webp
+68 blackout.webp.tag
+15099576 horizon-1920.mp4
+68 horizon-1920.mp4.tag
+98920 horizon.webp
+68 horizon.webp.tag
+25331517 neon-1920.mp4
+68 neon-1920.mp4.tag
+155972 neon.webp
+68 neon.webp.tag
+36714 peak.webp
+68 peak.webp.tag
+156248 reactor.webp
+68 reactor.webp.tag
+6905190 summit-1920.mp4
+68 summit-1920.mp4.tag
+103036 summit.webp
+68 summit.webp.tag
+
+--- 20:49:19  look horizon
+took 3.5 s
+screen 1512x982 look horizon film horizon-1920.mp4 runs at 10.3 shown true
+logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6218 -> 6576, try 1, 0.5 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6576 -> 6998, try 1, 0.4 s; 
+
+--- 20:49:31  look reactor
+took 3.1 s
+screen 1512x982 look reactor film none at 0.0 shown false
+logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6218 -> 6576, try 1, 0.5 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6576 -> 6998, try 1, 0.4 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6998 -> 7377, try 1, 0.4 s; 
+
+--- 20:49:43  look summit
+took 3.2 s
+screen 1512x982 look summit film summit-1920.mp4 runs at 0.1 shown true
+logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6218 -> 6576, try 1, 0.5 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6576 -> 6998, try 1, 0.4 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6998 -> 7377, try 1, 0.4 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 7377 -> 7756, try 1, 0.5 s; 
+
+--- 20:49:55  look neon
+took 3.0 s
+screen 1512x982 look neon film neon-1920.mp4 runs at 10.7 shown true
+logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6218 -> 6576, try 1, 0.5 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6576 -> 6998, try 1, 0.4 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6998 -> 7377, try 1, 0.4 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 7377 -> 7756, try 1, 0.5 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 7756 -> 8089, try 1, 0.5 s; 
+
+--- 20:50:08  look blackout
+took 2.7 s
+screen 1512x982 look blackout film blackout-1920.mp4 runs at 9.3 shown true
+logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6218 -> 6576, try 1, 0.5 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6576 -> 6998, try 1, 0.4 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6998 -> 7377, try 1, 0.4 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 7377 -> 7756, try 1, 0.5 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 7756 -> 8089, try 1, 0.5 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 8089 -> 8413, try 1, 0.5 s; 
+Dock restarted by the looks: 6576 -> 8413
+
+--- 20:50:22  memory and processor, one screen, film running
+======================================================================
+Olympus Looks [6516]: 64-bit    Footprint: 12 MB (4096 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+3708 KB        0 B        48 KB          1    MALLOC_NANO
+2288 KB        0 B      1356 KB          5    MALLOC_SMALL
+1469 KB     4096 B          0 B        500    __DATA
+1344 KB        0 B       344 KB         16    MALLOC_TINY
+1252 KB        0 B          0 B          3    CoreMedia memory pool
+ 620 KB        0 B          0 B          2    CoreServices
+ 491 KB        0 B          0 B        161    __DATA_DIRTY
+ 488 KB        0 B      8008 KB         25    MALLOC_LARGE
+ 288 KB        0 B        16 KB         30    stack
+ 260 KB        0 B          0 B         23    untagged (VM_ALLOCATE)
+ 180 KB        0 B          0 B         37    MALLOC metadata
+  72 KB        0 B          0 B          3    IOKit
+  64 KB        0 B          0 B        897    unused dyld shared cache area
+  44 KB        0 B          0 B          9    ColorSync
+  40 KB        0 B          0 B          1    Activity Tracing
+  28 KB        0 B          0 B          3    IOAccelerator
+6516  0.0  12M 15 
+6516  5.7  12M+ 14 
+6516  4.6  12M- 15 
+6516  5.4  12M+ 24 
+   12228   11632128     951.3   non-object                                                
+    7013     710784     101.4   NSMutableDictionary (Storage)                     C       CoreFoundation
+    7808     396528      50.8   CFString                                          ObjC    CoreFoundation
+    5635     270480      48.0   NSMutableArray                                    ObjC    CoreFoundation
+     628     253696     404.0   Class.methodCache._buckets (bucket_t)             C       libobjc.A.dylib
+      24     251200   10466.7   CFData (Bytes Storage)                            C       CoreFoundation
+    7194     230208      32.0   NSMutableDictionary                               ObjC    CoreFoundation
+    5519     146864      26.6   NSMutableArray (Storage)                          C       CoreFoundation
+     233     145456     624.3   CFDictionary (Value Storage)                      C       CoreFoundation
+     250      83712     334.8   CFData                                            ObjC    CoreFoundation
+     230      82768     359.9   NSDictionary                                      ObjC    CoreFoundation
+     148      77648     524.6   CFDictionary (Key Storage)                        C       CoreFoundation
+    2236      71552      32.0   Class.data (class_rw_t)                           C       libobjc.A.dylib
+      85      67808     797.7   CFDictionary (Weak Key Storage)                   C       CoreFoundation
+grep: stdout: Broken pipe
+
+--- 20:50:48  two files on the desktop
+
+--- 20:50:53  two screens
+virtual display 4128833 settings 1
+alone: 0
+two: 0
+screen 1512x982 look blackout film blackout-1920.mp4 runs at 2.8 shown true
+screen 1920x1080 look blackout film blackout-1920.mp4 runs at 2.8 shown true
+logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6218 -> 6576, try 1, 0.5 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6576 -> 6998, try 1, 0.4 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 6998 -> 7377, try 1, 0.4 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 7377 -> 7756, try 1, 0.5 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 7756 -> 8089, try 1, 0.5 s; logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 8089 -> 8413, try 1, 0.5 s; 
+======================================================================
+Olympus Looks [6516]: 64-bit    Footprint: 32 MB (4096 bytes per page)
+======================================================================
+6516  0.0  32M 25 
+6516  3.1  29M- 15 
+6516  5.5  30M+ 19 
+6516  4.4  29M- 23 
+
+
+--- 20:51:39  menu
+
+--- 20:51:49  a maximized window
+
+6516  0.0  50M
+6516  1.1  50M+
+6516  0.8  50M 
+
+
+--- 20:52:17  locked and unlocked (the system's own message)
+
+
+
+--- 20:52:23  Dock restart
+
+
+--- 20:52:35  killed: starts again
+was 6516, now 12235
+screen 1512x982 look summit film summit-2880.mp4 runs at 7.0 shown true
+screen 1920x1080 look summit film summit-1920.mp4 runs at 7.2 shown true
+logos: 4 on, 0 refused by the Mac, 2 belong to the system; Dock 11950 -> 12307, try 1, 0.4 s; 
+
+--- 20:52:51  the same line again
+4fec5cfe6599d406d239d5c17efca533
+   Summit: ready
+   The films of the other looks arrive by themselves in the next minutes.
+
+3 of 3  Switching it on
+   This Mac has macOS 15.8.3. Apple's own logo style came with macOS 26, so here your other apps get new logos and Apple's own apps keep theirs.
+   If the Mac asks whether Olympus Looks may change apps on this Mac: that is for those logos. Click Allow. If you say no, only the logos stay as they are.
+   done: on now, and at every sign-in
+
+IT IS ON. The small peak in the menu bar at the top right changes the look.
+Your Mac may say that Olympus Looks can run in the background: that is this. Nothing to do.
+Your old desktop comes back with one click there: Put my old desktop back. This line does the same:
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/scripts/looks/mac/go.sh)" olympus back
+4fec5cfe6599d406d239d5c17efca533
+12678 /Users/runner/Applications/Olympus Looks.app/Contents/MacOS/Olympus Looks
+
+--- 20:53:06  no internet at start, screen gone and back
+tests/mac_harness/looks_lab.sh: line 41:  5738 Terminated: 15          /tmp/tool virtual 1512 982 3000 alone > /tmp/virtual.txt 2>&1
+screen 1920x1080 look summit film summit-1920.mp4 runs at 3.1 shown true
+
+
+--- 20:53:13  back
+   Dock 12307 -> 13186, try 1, 1.6 s; 
+
+Your old desktop is back: wallpaper, logos, Dock and colors. Olympus Looks is gone from this Mac.
+back said 0
+ALL SETTINGS AS BEFORE
+screen 1920x1080 at 0,0 scale 1 free space {{0, 58}, {1920, 997}} wall /System/Library/Desktop Pictures/Solid Colors/Black.png
+screen 1512x982 at 0,0 scale 1 free space {{0, 58}, {1512, 899}} wall /System/Library/Desktop Pictures/.thumbnails/Valley Light.heic
+Jan  2 20:53:25 2027 42
+{
+}
+ls: /Users/runner/Applications/Olympus Looks.app: No such file or directory
+ls: /Users/runner/Library/Application Support/Olympus Looks: No such file or directory
+ls: /Users/runner/Library/LaunchAgents/io.github.dcondax1-wq.olympus-looks.plist: No such file or directory
+/Users/runner/Library/Preferences/io.github.dcondax1-wq.olympus-looks.plist
+Bad request.
+Could not find service "io.github.dcondax1-wq.olympus-looks" in domain for user gui: 501
+
+--- 20:53:29  installed again, then back with the click in the menu
+IT IS ON. The small peak in the menu bar at the top right changes the look.
+Your Mac may say that Olympus Looks can run in the background: that is this. Nothing to do.
+Your old desktop comes back with one click there: Put my old desktop back. This line does the same:
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/scripts/looks/mac/go.sh)" olympus back
+ALL SETTINGS AS BEFORE
+screen 1920x1080 at 0,0 scale 1 free space {{0, 58}, {1920, 997}} wall /System/Library/Desktop Pictures/Solid Colors/Black.png
+ls: /Users/runner/Applications/Olympus Looks.app: No such file or directory
+ls: /Users/runner/Library/Application Support/Olympus Looks: No such file or directory
+ls: /Users/runner/Library/LaunchAgents/io.github.dcondax1-wq.olympus-looks.plist: No such file or directory
+ls: /Users/runner/Library/Preferences/io.github.dcondax1-wq.olympus-looks.plist: No such file or directory
+
+--- 20:53:56  with the mark a browser sets (to see that the check is on here)
+14664 open /tmp/Marked Looks.app
+14669 /private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/AppTranslocation/2944D6F0-579B-4376-9CE2-AF727759D399/d/Marked Looks.app/Contents/MacOS/Olympus Looks
+
+--- 20:54:06  end
