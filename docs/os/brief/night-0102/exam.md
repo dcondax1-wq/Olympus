@@ -34,5 +34,22 @@ The two samples overlap only in part, so read the jump as large, not as exact. F
 
 **With a pretend key whose AI only says one useless sentence (21 lines):** every website, plan and game still stands, with an honest line that the AI stopped (websites; for a plan and a game nothing shows that the AI was asked). New misses, BRAIN: a trouble told to him is filed as a memory instead of answered; a resume without any private word is held back as "private". STUDIO: under the open page the AI's answer shows its button names as text.
 
+## Trial join 2, `1dace828` (2:25 AM), 82 OTHER lines, no key
+| | asked | right | half | wrong |
+|---|---|---|---|---|
+| making | 29 | **18** (62%) | 7 | 4 |
+| talk | 25 | **19** (76%) | 3 | 3 |
+| commands | 28 | **23** (82%) | 3 | 2 |
+| all | 82 | **60** (73%) | 13 | 9 |
+
+Follow-ups 18 of 24. No page error. None of these lines or its kind list was sent to a team before. Each third holds other lines, so part of the step from 53% can be the lines themselves. The talks that failed in join 1 were asked again: 6 of their misses are right now (resume, checklist, a bad night, a debt, the difference question, weeks of saving); most of the rest stand as before, and much of the second round's answer to the kinds above was not in this join yet.
+
+### Worst kinds left (examples made up)
+- **STUDIO** all of join 1's list still seen (add a part, one colour, another trade, no pack, his special thing, question about the open thing) · new: "something I can show a <trade> to sell them a site" is a dead end · a site in two languages goes to the OLD maker, which takes the wish as the shop's name · "mobile" means a workshop with three bays
+- **PAPERS** still: proposal lost both prices, mail, shop policy, deck topic, budget, two players, dinosaur, week plan · new: a number in his order (how many machines) only in the title · a logo sign that has nothing to do with the name · "get big" gives floor exercises for strength · exam plan without one topic of that exam, and the example line is from another subject · hooks for a clip not known · a message that only echoes his words
+- **BRAIN** still: follow-ups, "there" · new: a complaint about somebody is filed in his memory and said back to him, twice in a row · "ok do that" after advice is a dead end
+- **KNOW** still: price question repeats the difference, no pick for a gift, changes sides · new: road distance given as the straight line · second half of a question not answered · "what does <thing> cost" gets its encyclopedia history · broken grammar when he defends a pick
+- **HANDS** still: "open <page>" reads it out, "call people" · new: "pause" alone reads the trading switch
+
 ## Tools
 `tests/night0102/`: `run.cjs` (talks), `measure.cjs` (one made page), `show.py` (answers to mark), `sheet.py` (pictures), `score.py` (count, same page for two trades).
