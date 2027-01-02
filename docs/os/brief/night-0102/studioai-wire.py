@@ -3,7 +3,7 @@
    python docs/os/brief/night-0102/studioai-wire.py [ROOT]     run it once after the branches are merged; a second run changes nothing. Then: NODE_PATH=$(npm root -g) node tests/studioai/wired.cjs  (13 of 13)
 """
 import json, os, sys
-ROOT = os.path.join(sys.argv[1] if len(sys.argv) > 1 else '.', 'tools/web_public/jarvis'); MARK = '// the writer is wired in: 4f99c6a4\n'
+ROOT = os.path.join(sys.argv[1] if len(sys.argv) > 1 else '.', 'tools/web_public/jarvis'); MARK = '// the writer is wired in: e374de76\n'
 STEPS = json.loads(r'''[
 [
 "studio/index.js",
@@ -78,7 +78,7 @@ STEPS = json.loads(r'''[
 [
 "studio/index.js",
 "for (const k of kinds || []) { let s = null; try { s = k.hears(t); }",
-"for (const k of kinds || []) { if (k.id === 'chart' && /\\bcomparison\\b/i.test(t)) continue; let s = null; try { s = k.key ? k.hears(t, smart()) : k.hears(t); }"
+"for (const k of kinds || []) { if (k.id === 'chart' && /\\bcomparison\\b/i.test(t)) continue; let s = null; try { s = k.key ? k.hears(t, smart() || (writer && writer.off && writer.off()) || 'key') : k.hears(t); }"
 ],
 [
 "studio/index.js",
@@ -98,7 +98,17 @@ STEPS = json.loads(r'''[
 [
 "studio/index.js",
 "${wish ? 'Nothing changed.' : 'The page that stands here is complete without it.'}`; if (fall)",
-"${wish ? 'Nothing changed.' : K.bare && K.bare(now_(e).spec) ? 'So this is the empty sheet: write in it, or let me try once more.' : 'The page that stands here is complete without it.'}`; if (fall)"
+"${wish ? 'Nothing changed.' : K.bare && K.bare(now_(e).spec) ? 'So fill it in yourself, or let me try once more.' : 'The page that stands here is complete without it.'}`; if (fall)"
+],
+[
+"studio/index.js",
+"(n.includes(q) || q.includes(n) && n.length > 4)); });",
+"(n.includes(q) || q.includes(n) && n.length > 4)); }) || q.length > 3 && !open() && store.list().find((x) => x.kind !== 'site' && ` ${[(now_(x).spec || {}).noun, (kindOf(x) || {}).word, (kindOf(x) || {}).label].filter(Boolean).join(' ').toLowerCase()} `.includes(` ${q} `));"
+],
+[
+"studio/index.js",
+"&& (last || /site|page|draft|made|built/i.test(t)))",
+"&& (last || /site|page|draft|made|built|\\bagain\\b/i.test(t)))"
 ],
 [
 "studio/kinds/posts.js",
@@ -154,6 +164,11 @@ STEPS = json.loads(r'''[
 "front.js",
 "|mind ?maps?|timelines?)\";",
 "|mind ?maps?|timelines?|cross ?words?|word ?search(?:es)?|puzzles?|bingo|(?:work|cheat|sign[- ]?up|fact) ?sheets?|handouts?|trees?|comparisons?|pros and cons|outlines?|(?:hand|welcome) ?books?|manuals?|instructions|tutorials?|questionnaires?|polls?|bios?|descriptions?|listings?|slogans?|tag ?lines?|ideas|names|questions|riddles|ice ?breakers?|(?:scavenger|treasure) hunts?|info ?graphics?|press releases?|bulletins?|hooks?|first lines|toasts?|(?:price|packing) lists?|lists? of)\";"
+],
+[
+"front.js",
+"|resume|quiz|itinerary|made things?|",
+"|resume|quiz|itinerary|crossword|word search|bingo|recipe|cookbook|timeline|survey|sign[- ]?up sheet|family tree|org chart|mind map|newsletter|comparison|guide|manual|article|essay|outline|lesson plan|job ad|bio|slogan|faq|worksheet|scavenger hunt|check ?list|flash ?card|letter|poem|song|script|price list|made things?|"
 ]
 ]''')
 files, done, missed = {}, 0, []

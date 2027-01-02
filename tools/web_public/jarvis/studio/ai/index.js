@@ -2,7 +2,7 @@
 //   import { createWriter, lean, full, inline, settle } from './ai/index.js';
 //   const w = createWriter({ key });          key = nothing (his keys in 'jarvis.smart' on this device) | 'AIza..' | { gemini, groq, openrouter } | () => one of these. The paid kind is never used.
 //                                             { shelf: async (words, { used, big }) => ({ src: 'data:..', title, by, licence, licenceUrl, source }) | null } is asked when Commons has nothing: pictures we carry ourselves (no `by` = no credit line, for CC0)
-//   w.ready()                                 true = a key is there, he is online and not every model is resting
+//   w.ready()                                 true = a key is there, he is online and not every model is resting. w.off() = why not: '' | 'key' (none on this device) | 'net' (no internet) | 'rest' (used up for now)
 //   w.write({ kind, spec, plan, brief, text, id, onPlan, onSection, onStep, signal }) -> Promise<thing>          text = his sentence (else spec.text / spec.wish). Fails with an Error whose .plain is one plain sentence for him: the key-free build stands
 //   w.change({ thing, text, onSection, onStep, signal }) -> Promise<thing>                                      a new thing (v + 1, same id); the old one is untouched, so undo is keeping it. thing.said = one line: what changed.
 //                                             Colour, light / dark, letters, sizes, another photo and facts he gives ("the phone is ...", "it is called ...") need no AI and work without a key (w.quick({ thing, text }) -> thing | null, at once)
@@ -227,6 +227,6 @@ export function createWriter(o = {}) {
     line = String(line || '').replace(/<[^>]*>|-->/g, '').replace(/\u2014/g, ',').replace(/\s+/g, ' ').trim().slice(0, 180); return { ...t, ...th, id: t.id, kind: t.kind, v: (t.v || 1) + 1, spec: t.spec, facts: known, by: t.by, said: line || (touched.size ? `New: ${[...touched].map((id) => (D.parts.get(id) || {}).label).filter(Boolean).slice(0, 3).join(', ')}.` : 'Done.'), changed: [...touched], ...(gone.length ? { gone } : {}) };
   }
   const filler = createFiller({ wire, quiet: (t) => quiet(t) });
-  return { ready: wire.ready, write, change, quick, looks, photo, wire, mine: (k) => PRIVATE.test(String(k || '')), fills: filler.can, wants: filler.wants, redo: filler.redo, fill: filler.fill };
+  return { ready: wire.ready, off: () => (wire.ready() ? '' : !wire.rows('write').length ? 'key' : wire.offline() ? 'net' : 'rest'), write, change, quick, looks, photo, wire, mine: (k) => PRIVATE.test(String(k || '')), fills: filler.can, wants: filler.wants, redo: filler.redo, fill: filler.fill };
 }
 export { kindOf, BLANKS, blankId };
