@@ -27,7 +27,7 @@ WEB = os.path.join(ROOT, "tools", "web_public")
 FAKE = "https://olympus.invalid/"                         # the site's files are asked for under this name; face/site.js answers
 ESBUILD = "esbuild@0.24.0"
 CSS = ["renaissance/base.css", "renaissance/hs.css", "renaissance/jarvis-home.css", "renaissance/jarvis-reactor.css", "renaissance/jarvis-october.css", "renaissance/jarvis-october-phone.css"]
-OWN_CSS = ["face/answer.css", "face/face.css"]
+OWN_CSS = ["face/answer.css", "face/face.css", "face/work.css"]
 OPTIONAL = {"CONNECT": "jarvis/connect.js", "FIXIT": "jarvis/fixit.js"}
 REN_LOOP = "  run(); setInterval(() => { if (!document.hidden) run(); }, REFRESH_MS);\n  document.addEventListener('visibilitychange', () => { if (!document.hidden) run(); });\n"
 
@@ -113,7 +113,7 @@ def put(tmp, rel, left):
         put(tmp, os.path.normpath(os.path.join(os.path.dirname(rel), x)).replace(os.sep, "/"), left)
 
 
-def tree(tmp):
+def tree(tmp, pretend=False):
     """the scripts that are needed, as on the site: <tmp>/renaissance, /jarvis, ..; <tmp>/deep = tools/jarvis_deep"""
     left = []
     os.makedirs(os.path.join(tmp, "renaissance"))
@@ -126,6 +126,12 @@ def tree(tmp):
     parts = {"mind": "./mind/index.js" if os.path.isfile(os.path.join(SRC, "mind", "index.js")) else "./face/mind-now.js", "hands": "./hands/index.js"}
     hand = os.path.isfile(os.path.join(SRC, "hands", "index.js"))
     jh = os.path.isfile(os.path.join(WEB, "jarvis", "hands.js"))      # the one list of what he can do (team BRAIN): window.JHANDS
+    # the maker (../make/index.js, team APPMAKE); the pretend one only when somebody asks for it by hand. The build scene: the site's own when it is there and finished, else the drawn one
+    real = os.path.isfile(os.path.join(SRC, "make", "index.js"))
+    maker = "./face/maker-pretend.js" if pretend else "./make/index.js" if real else ""
+    film = "renaissance/jarvis-build.js"
+    film = film if os.path.isfile(os.path.join(WEB, film)) and "STUB of the first push" not in read(os.path.join(WEB, film)) else ""
+    w("making.js", (f"export {{ createMaker }} from '{maker}';\n" if maker else "export const createMaker = null;\n") + f"export {{ mountBuild }} from '{'../' + film if film else './face/scene.js'}';\n")
     w("parts.js", (("import '../jarvis/hands.js';\n" if jh else "") + f"export {{ createMind }} from '{parts['mind']}';\n") + (f"export {{ createHands }} from '{parts['hands']}';\n" if hand else "export const createHands = null;\n"))
     w("room3d.js", "import '../renaissance/jarvis-reactor.js';\nexport const ROOM = window.ROOM;\n")
     for base, _dirs, files in os.walk(deep):
@@ -135,7 +141,7 @@ def tree(tmp):
                     rel = os.path.normpath(os.path.join(os.path.relpath(base, tmp), x)).replace(os.sep, "/")
                     if not rel.startswith("deep/"):
                         put(tmp, rel, left)
-    return sorted(have) + (["mind"] if "mind/index" in parts["mind"] else ["mind-now"]) + (["hands"] if hand else []) + (["JHANDS"] if jh else []), left
+    return sorted(have) + (["mind"] if "mind/index" in parts["mind"] else ["mind-now"]) + (["hands"] if hand else []) + (["JHANDS"] if jh else []) + (["pretend maker"] if pretend else ["maker"] if real else []) + (["build scene"] if film else []), left
 
 
 def bundle(tmp, entry, out, form="esm"):
@@ -144,11 +150,11 @@ def bundle(tmp, entry, out, form="esm"):
     return read(os.path.join(tmp, out))
 
 
-def write(folder, cfg):
+def write(folder, cfg, pretend=False):
     os.makedirs(folder, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="jarvis-face-")
     try:
-        have, left = tree(tmp)
+        have, left = tree(tmp, pretend)
         a = subprocess.Popen([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import build; build.bundle(sys.argv[2], 'deep/room3d.js', 'out3d.js', 'iife')", HERE, tmp])
         app = bundle(tmp, "deep/deep.js", "outapp.js")
         if a.wait():
@@ -174,5 +180,5 @@ def write(folder, cfg):
 if __name__ == "__main__":
     dst = sys.argv[1] if len(sys.argv) > 1 else "."
     # by hand = the computer build (its hands are in it, tests use that); the two real pages come from tools/jarvis_deep.py
-    print("parts:", ", ".join(write(dst, {"trigger": "", "built": 0, "site": "https://dcondax1-wq.github.io", "computer": "--web" not in sys.argv})))
+    print("parts:", ", ".join(write(dst, {"trigger": "", "built": 0, "site": "https://dcondax1-wq.github.io", "computer": "--web" not in sys.argv}, "--pretend" in sys.argv)))
     print({f: os.path.getsize(os.path.join(dst, f)) // 1024 for f in ("index.html", "face3d.js")}, "KB")
