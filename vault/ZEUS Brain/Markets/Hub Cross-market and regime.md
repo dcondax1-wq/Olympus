@@ -46,7 +46,7 @@ date: "2026-12-23"
 - **Next session**: Thursday 2026-12-24 (holiday week, early close) (calendar from the date alone)
 - **Regime call**: rotation 57% (trend 39% / rotation 57% / shock 4%; today was rotation; type calls do NOT beat always-rotation (52% vs 56%))
 - **Expected range**: 424 pts (80%: 264-669) (20-day mean 694 pts; VXN-implied 1-sigma move 373 pts)
-- **Direction**: coin flip (model P(up) 47% vs base 54%; out-of-sample hit 53% vs 54% always-up: no real edge)
+- **Direction**: coin flip (the model says 47% up, a normal day is 54%; on days it had not seen it was right 53% of the time, always saying up 54%: no real edge)
 - **VIX**: 15.68 (15-20), -9.6% today (VIX/VIX3M 0.82; VXN-VIX 5.4)
 - **NQ vs ES**: NQ led ES by 0.20% (5-day NQ ahead 0.22%; NQ/ES ratio 20-day rising)
 - **SMT today**: none (first sweep of the prior session's high / low; 'only one swept' = SMT)
