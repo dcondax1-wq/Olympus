@@ -28,7 +28,8 @@ def scrub(text: str) -> str:
 # strict(): what people SAY and paste (chats, the journal), where a card number has spaces and a password has no "="
 _STRICT = [
     (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)"), "[key]"),
-    (re.compile(r"\b(?:AIza[\w-]{30,}|AQ\.[\w-]{20,}|AKIA\w{16}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|[sr]k_(?:live|test)_\w{10,}|whsec_\w{10,}|GOCSPX-[\w-]{10,}|vc[pk]_\w{16,}|ntn_\w{20,})"), "[key]"),
+    (re.compile(r"\b(?:AIza[\w-]{30,}|AQ\.[\w-]{20,}|AKIA\w{16}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|[sr]k_(?:live|test)_\w{10,}|whsec_\w{10,}|GOCSPX-[\w-]{10,}|vc[pk]_\w{16,}|ntn_\w{20,}|tskey-[\w-]{12,}|ya29\.[\w-]{20,}|npm_\w{20,}|hf_\w{20,}|sbp_\w{20,}|\d{8,10}:AA[\w-]{30,})"), "[key]"),
+    (re.compile(r"https://(?:hooks\.slack\.com/services|discord(?:app)?\.com/api/webhooks)/\S+"), "[key]"),
     (re.compile(r"(?i)\b(bearer|basic)\s+[\w.+/=-]{16,}"), r"\1 [hidden]"),
     (re.compile(r"(?i)\b(pass(?:word|code|phrase)|pin(?: code)?|token|secret|(?:api|access|secret|private)[ _-]?key)((?: for [\w. ]{1,30}?)?\s*(?:\bis\b|\bwas\b|=|:)\s*[\"'`]?)(?!\[|(?:a|an|the|not|in|on|now|ok|okay|wrong|right|set|saved|gone|only|needed|missing|typed|kept|still|there|here|from|for|to|at|by|never|always|required|correct|invalid|expired|what|why|where|how|it|that|this|and|or|no|yes)\b)[^\s\"'`,;]{4,}"), r"\1\2[hidden]"),
     (re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,3})?\b"), "[account]"),

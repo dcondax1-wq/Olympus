@@ -27,6 +27,7 @@ import json
 import os
 import shutil
 import subprocess
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -259,16 +260,33 @@ def turn(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else list(argv)
     if not set(argv) <= {"--owner-asked"}:
         return main(argv)
-    from tools import two_claudes
+    from tools import ship, two_claudes
     with two_claudes.turn("publish"):
-        why = two_claudes.behind(ROOT)
+        sha = run("git", "rev-parse", "HEAD", cwd=ROOT).stdout.strip()
+        why = two_claudes.behind(ROOT, pc=ship.home_remote() or "", live=live_commit()) if two_claudes.enabled() else ""
         if why:
             print(f"[STOP] {why}")
             return 1
         rc = main(argv)
-        if rc == 0:
-            two_claudes.published(run("git", "rev-parse", "HEAD", cwd=ROOT).stdout.strip())
+        if rc == 0 and two_claudes.enabled():
+            two_claudes.published(sha)
+            if run("git", "rev-parse", "HEAD", cwd=ROOT).stdout.strip() != sha:
+                print("[..] a commit was made here while the site was being published: it is not live yet, publish again")
         return rc
+
+
+def live_commit() -> str:
+    """The pc commit named by the newest 'Olympus phone site (<sha>)' of the site repository; '' when it cannot be read."""
+    try:
+        run("git", "fetch", "-q", "origin", cwd=REPO, check=False)
+        for ref in ("origin/HEAD", "origin/main", "HEAD"):
+            r = run("git", "log", "-1", "--format=%s", "--grep=^Olympus phone site (", ref, cwd=REPO, check=False)
+            m = re.search(r"\(([0-9a-f]{7,40})\)", r.stdout) if r.returncode == 0 else None
+            if m:
+                return m[1]
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return ""
 
 
 if __name__ == "__main__":
