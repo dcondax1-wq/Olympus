@@ -6,7 +6,7 @@ import { later } from '../later.js';
 const SEEN = 'jarvis.dash.seen.v1', here = (p) => new URL(p, import.meta.url).href;
 const json = async (p, o) => { const r = await fetch(here(p), o || {}); if (!r.ok) throw new Error('not there'); return r.json(); };
 /** the page map itself (renaissance/rooms.js): a page that is newer than the index is known by its name at once */
-const rooms = () => new Promise((ok) => { if (typeof document === 'undefined') return ok([]); const done = () => { try { ok(window.OLY_ROOMS ? window.OLY_ROOMS.flat() : []); } catch (e) { ok([]); } }; if (window.OLY_ROOMS) return done(); const s = document.createElement('script'); s.src = here('../../renaissance/rooms.js'); s.onload = done; s.onerror = () => ok([]); document.head.append(s); });
+export const rooms = () => new Promise((ok) => { if (typeof document === 'undefined') return ok([]); const done = () => { try { ok(window.OLY_ROOMS ? window.OLY_ROOMS.flat() : []); } catch (e) { ok([]); } }; if (window.OLY_ROOMS) return done(); const s = document.createElement('script'); s.src = here('../../renaissance/rooms.js'); s.onload = done; s.onerror = () => ok([]); document.head.append(s); });
 export function create({ ask } = {}) {
   let site = null;                       // what was tested and written down: read the first time he searches everything
   const box = { get() { try { return JSON.parse(localStorage.getItem(SEEN) || '{}'); } catch (e) { return {}; } }, set(v) { const s = JSON.stringify(v); if (s.length < 400000) localStorage.setItem(SEEN, s); } };

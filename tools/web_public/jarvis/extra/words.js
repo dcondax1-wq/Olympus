@@ -97,3 +97,7 @@ export function aheadOf(t, x) {
   const H = Math.floor(at / 60), M = at % 60; return `remind me ${/\b(?:rent|bill|payment|deadline)\b/.test(x.what) ? 'of' : 'to get ready for'} my ${x.what} ${d ? d[1].replace('tonight', 'today') : 'today'} at ${H % 12 || 12}${M ? ':' + String(M).padStart(2, '0') : ''} ${H < 12 ? 'am' : 'pm'}`;
 }
 export const clock = (min) => { const x = ((Math.round(min / 15) * 15) % 1440 + 1440) % 1440, h = Math.floor(x / 60), m = x % 60; return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`; };
+
+/** "how do I make 500 dollars this week": his own price book answers that before any general advice */
+const EARN = /^(?:(?:so|ok|hey|jarvis|and|but|well) )*(?:how (?:do|can|could|would|should) i|i (?:need|want|have|gotta|got) to|help me|whats the (?:fastest|quickest|best|easiest) way to|can you help me) (?:make|earn|get|come up with|bring in) (?:me |up |like |about |around |at least |an? (?:extra|quick) |some |extra |more )*\$?[\d,]+k?(?: ?(?:dollars|bucks|usd))?(?: (?:extra|more))? (?:this (?:week|weekend|month)|by (?:the end of (?:the|this) \w+|next \w+|\w+day|tomorrow)|fast|quick(?:ly)?|asap|in (?:a|one|two|\d+) (?:days?|weeks?))$/;
+export const earnsNow = (t) => EARN.test(String(t == null ? '' : t).toLowerCase().replace(/[^a-z0-9 $,]/g, '').trim());
