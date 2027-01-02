@@ -18,6 +18,7 @@ const FIRST = {
   doc: (s) => (s.sub === 'resume' ? ['What I do not know stays a marked blank.', 'Which job is it for?'] : ['What I do not know stays a marked blank.', 'Who will read it?']), game: () => ['It starts easy and gets faster.', 'Alone or for two?'], tool: () => ['It works right here, nothing to install.', 'What should it do first?'], logo: () => ['You get three, drawn for a sign and for a phone.', 'Which feeling: calm or loud? I pick calm.'], flyer: () => ['One page, ready to print.', 'Where will it hang?'], sheet: () => ['The sums count by themselves.', 'Which currency? I use dollars.'],
   days: (s) => (s.sub === 'workout' ? ['Three days a week, 40 minutes, little equipment.', 'What do you have to train with?'] : s.sub === 'meal' ? ['Quick to cook, normal groceries.', 'Anything you do not eat?'] : ['I picked the pace myself.', 'How much time do you have a day?']), quiz: () => ['Ten questions, the reason after each.', 'For which level? I pick the middle.'],
 };
+export { an };
 export function first(s) { const [a, q] = FIRST[s.kind](s); return { text: `Making ${an(about(s))}. ${a}`, ask: q }; }
 
 /* ------------------------------------------------------------------ what every one of them is told */
@@ -42,7 +43,7 @@ const FORM = (x) => `ANSWER exactly in this form, nothing before it, no code fen
 const block = (t, x) => (x ? `\n\n${t}\n${x}` : '');
 const list = (L) => arr(L).filter(Boolean).map((x) => `- ${x}`).join('\n');
 /** his order, for every writer. o: { found: [lines], about: [lines he told of himself] } */
-function order(s, o) { o = o || {}; return `THE ORDER (in the person's own words): "${S(s.text).slice(0, 1200)}"\nIt is ${an(noun(s))}${s.topic ? `, subject: ${s.topic}` : ''}${s.place ? `, place: ${s.place}` : ''}${s.name ? `, name: ${s.name} (use it exactly)` : ''}${s.count ? `, ${many(s.count)}` : ''}.${o.date ? ` Today is ${o.date}.` : ''}${block('FOUND on the web just now (' + SAFE.slice(0, -1) + '):', list(o.found))}${o.pics ? `\n\n${o.pics}` : ''}${block('WHAT THIS PERSON TOLD US EARLIER (use only what fits, leave out the rest):', list(o.about))}`; }
+function order(s, o) { o = o || {}; return `THE ORDER (in the person's own words): "${S(s.text).slice(0, 1200)}"\nIt is ${an(noun(s))}${s.topic ? `, subject: ${s.topic}` : ''}${s.place ? `, place: ${s.place}` : ''}${s.name ? `, name: ${s.name} (use it exactly)` : ''}${s.count ? `, ${many(s.count)}` : ''}.${o.date ? ` Today is ${o.date}.` : ''}${block('FOUND on the web just now (' + SAFE.slice(0, -1) + '):', list(o.found))}${o.pics ? `\n\n${o.pics}` : ''}${s.kin && s.kin.text ? `\n\n${s.kin.text}` : ''}${block('WHAT THIS PERSON TOLD US EARLIER (use only what fits, leave out the rest):', list(o.about))}`; }
 
 /* ------------------------------------------------------------------ the scout */
 const SEEK = {
