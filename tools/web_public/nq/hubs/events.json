@@ -1,14 +1,14 @@
 {
  "id": "events",
  "title": "Event clock",
- "asof": "2026-12-31T21:01 ET",
- "from": "2026-12-31",
- "to": "2027-02-03",
+ "asof": "2027-01-01T21:15 ET",
+ "from": "2027-01-01",
+ "to": "2027-02-04",
  "headline": "Next big US release: Non-Farm Payrolls (jobs report), Fri Jan 8 at 8:30 AM ET; the busiest day of the next 7 is Mon Jan 4 (0 big, 2 medium, 0 small).",
  "feed": {
   "ok": true,
   "rows": 11,
-  "asof": "2026-12-31 21:01 ET"
+  "asof": "2027-01-01 21:15 ET"
  },
  "sources": {
   "events_csv": true,
@@ -18,39 +18,6 @@
   "claims_derived": true
  },
  "events": [
-  {
-   "date": "2026-12-31",
-   "time": "08:30",
-   "title": "Jobless claims (weekly)",
-   "impact": "medium",
-   "kind": "claims",
-   "src": "official",
-   "lines": [
-    {
-     "t": "Unemployment Claims",
-     "f": "188K",
-     "p": "181K",
-     "a": ""
-    }
-   ],
-   "react": "claims"
-  },
-  {
-   "date": "2026-12-31",
-   "time": "10:30",
-   "title": "Natural Gas Storage",
-   "impact": "low",
-   "kind": "other",
-   "src": "feed",
-   "lines": [
-    {
-     "t": "Natural Gas Storage",
-     "f": "-92B",
-     "p": "-101B",
-     "a": ""
-    }
-   ]
-  },
   {
    "date": "2027-01-04",
    "time": "08:00",
@@ -179,18 +146,18 @@
    "kind": "claims",
    "src": "official",
    "react": "claims"
+  },
+  {
+   "date": "2027-02-04",
+   "time": "08:30",
+   "title": "Jobless claims (weekly)",
+   "impact": "medium",
+   "kind": "claims",
+   "src": "official",
+   "react": "claims"
   }
  ],
  "week": [
-  {
-   "date": "2026-12-31",
-   "wd": "Thu",
-   "high": 0,
-   "medium": 1,
-   "low": 1,
-   "load": 0.33,
-   "top": "Jobless claims (weekly)"
-  },
   {
    "date": "2027-01-01",
    "wd": "Fri",
@@ -245,6 +212,15 @@
    "low": 0,
    "load": 0.44,
    "top": "Speech: Vice Chair Philip N. Jefferson"
+  },
+  {
+   "date": "2027-01-07",
+   "wd": "Thu",
+   "high": 0,
+   "medium": 2,
+   "low": 0,
+   "load": 0.44,
+   "top": "Jobless claims (weekly)"
   }
  ],
  "reactions": {

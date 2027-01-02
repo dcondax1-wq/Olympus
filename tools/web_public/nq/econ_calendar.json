@@ -1,9 +1,9 @@
 {
  "v": 1,
  "kind": "econ-calendar",
- "built": "2026-12-31 20:59 ET",
- "from": "2026-12-31",
- "to": "2027-01-13",
+ "built": "2027-01-01 21:13 ET",
+ "from": "2027-01-01",
+ "to": "2027-01-14",
  "tz": "ET",
  "sources": {
   "events_csv": {
@@ -22,10 +22,9 @@
    "url": "https://www.census.gov/economic-indicators/calendar-listview.html"
   },
   "forexfactory": {
-   "ok": false,
-   "rows": 0,
-   "url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
-   "error": "HTTPError: HTTP Error 429: Too Many Requests"
+   "ok": true,
+   "rows": 2,
+   "url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
   },
   "claims_derived": {
    "ok": true,
@@ -33,14 +32,6 @@
   }
  },
  "events": [
-  {
-   "date": "2026-12-31",
-   "time": "08:30",
-   "title": "Jobless claims (weekly)",
-   "kind": "claims",
-   "impact": "medium",
-   "src": "DOL weekly schedule (derived: every Thursday, Wednesday on a holiday)"
-  },
   {
    "date": "2027-01-04",
    "time": "08:00",
@@ -103,6 +94,22 @@
    "title": "CPI (consumer inflation)",
    "kind": "cpi",
    "impact": "high",
+   "src": "bls.gov release schedule (fetched 2026-11-17)"
+  },
+  {
+   "date": "2027-01-14",
+   "time": "08:30",
+   "title": "Jobless claims (weekly)",
+   "kind": "claims",
+   "impact": "medium",
+   "src": "DOL weekly schedule (derived: every Thursday, Wednesday on a holiday)"
+  },
+  {
+   "date": "2027-01-14",
+   "time": "08:30",
+   "title": "PPI (producer inflation)",
+   "kind": "ppi",
+   "impact": "medium",
    "src": "bls.gov release schedule (fetched 2026-11-17)"
   }
  ],

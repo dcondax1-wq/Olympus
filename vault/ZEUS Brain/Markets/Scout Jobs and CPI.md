@@ -18,7 +18,7 @@ date: "2026-12-20"
 
 | Document | Dated | What | From |
 |---|---|---|---|
-| BLS | [[Day 2026-12-31\|2026-12-31]] | Employment Situation and Consumer Price Index · data to Nov 2026 · public data API · as of Dec 31, 2026 | api.bls.gov |
+| BLS | [[Day 2027-01-01\|2027-01-01]] | Employment Situation and Consumer Price Index · data to Nov 2026 · public data API · as of Dec 31, 2026 | api.bls.gov |
 
 ## Facts, newest first
 

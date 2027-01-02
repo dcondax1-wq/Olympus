@@ -1,7 +1,7 @@
 {
  "v": 1,
- "built": "2027-01-01T01:57:12+00:00",
- "today": "2027-01-01",
+ "built": "2027-01-02T02:11:28+00:00",
+ "today": "2027-01-02",
  "what": "Edge health: a WARNING light for LIT, not a trading switch. Paper research; changes no bot.",
  "freshness": {
   "rows": {
@@ -10,13 +10,13 @@
    "data/ES_5m.csv (TradingView)": "2026-12-28 03:55 ET",
    "PC NinjaTrader bars 1m (heartbeat)": null,
    "PC NinjaTrader bars 5m (heartbeat)": null,
-   "VIX (data/VIX_1d.csv)": "2026-12-30",
-   "VIX (with CBOE)": "2026-12-30"
+   "VIX (data/VIX_1d.csv)": "2026-12-28",
+   "VIX (with CBOE)": "2026-12-31"
   },
   "export_end": "2026-12-28",
   "bars_end": "2026-12-28",
-  "today": "2027-01-01",
-  "sessions_missing": 3
+  "today": "2027-01-02",
+  "sessions_missing": 4
  },
  "basis_shift": {
   "5m": 0.0,
@@ -2705,7 +2705,7 @@
   "light": "RED",
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 28",
   "data_to": "2026-12-28",
-  "sessions_missing": 3,
+  "sessions_missing": 4,
   "pf40": 0.02,
   "usd_month40": -979,
   "tpw40": 1.75,
@@ -2890,6 +2890,6 @@
    2.8,
    "2026-12-28"
   ],
-  "t": 1798768632
+  "t": 1798855888
  }
 }
