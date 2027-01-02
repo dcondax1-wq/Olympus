@@ -39,6 +39,14 @@ const job = maker.hear(text, { open, about, images });    // at once and free. n
 source. With a thing open, "add this photo" fills the next photo place without a call, "put this at the top instead of the drawing" is one call. In the thing they are `src="pic:p1"`; what leaves the maker (events, `open`,
 the file) has the real pictures in it, so a part may be some 300,000 letters long. Kept once beside the versions. "Put it online" then asks for the file: a message is too small for photos.
 
+## One thing leads to the next (kin.js)
+"Now a matching flyer", "a business card for them", "turn this into a deck", "a quiz about it": the new thing gets name, place, look, sign, told facts, photos and words of the one on the screen; the look is set by code, not
+asked for. "An invoice for them" goes TO that business, for the work. "Make the whole set" (logo, flyer, business card, quote) and "a logo and a website for a bakery" are several jobs, one after the other: `hear` gives
+the first job, the others arrive as their own `start` events; a stop ends the row.
+
+## Drawings, faults
+A drawing over 1,500 letters is never sent back to Claude: `<svg data-keep="1">` stands for it. What `measure` calls a fault is mended once (one small call) in flyers and papers too.
+
 ## Kinds
 site, deck, plan (business plan that counts), doc (letter, resume, report, guide, proposal ...), trip, game, tool, logo, flyer (also menu, card, invitation), sheet (invoice, budget, price list), days (workout, meals, study), quiz.
 

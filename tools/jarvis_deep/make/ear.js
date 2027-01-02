@@ -6,11 +6,11 @@
 import { COLOR } from './looks.js';
 export const norm = (s) => String(s || '').toLowerCase().replace(/[’‘`´]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 const LEAD = /^(?:(?:hey|hi|yo|ok|okay|so|well|um+|uh+|please|jarvis|and|but|also|now|then|sir|man|bro|dude|alright|cool|great|nice|perfect|actually|listen|quick)[,.!]? +)+/;
-const bare = (s) => norm(s).replace(LEAD, '').replace(/[,.!?]*(?: (?:please|jarvis|sir|man|bro|dude|thanks|thank you|for me please))*[.!?]*$/, '');
+export const bare = (s) => norm(s).replace(LEAD, '').replace(/[,.!?]*(?: (?:please|jarvis|sir|man|bro|dude|thanks|thank you|for me please))*[.!?]*$/, '');
 
 /* ------------------------------------------------------------------ making */
-const ASKS = "(?:(?:can|could|would|will) (?:you|u) (?:please |just |also |maybe )?|i(?:'d| would) (?:like|love) (?:you )?(?:to )?|i (?:want|need) (?:you )?to |let's |lets |go ahead and |help me (?:to )?|i want you to |you (?:should|can) |please |just |now |quickly |try to )*";
-const MAKE = '(?:make|build|create|write|design|draft|plan|generate|prepare|put together|set up|code|program|develop|draw|whip up|cook up|come up with|produce|outline|lay out|do|give|get|spin up|mock up|craft)';
+export const ASKS = "(?:(?:can|could|would|will) (?:you|u) (?:please |just |also |maybe )?|i(?:'d| would) (?:like|love) (?:you )?(?:to )?|i (?:want|need) (?:you )?to |let's |lets |go ahead and |help me (?:to )?|i want you to |you (?:should|can) |please |just |now |quickly |try to )*";
+export const MAKE = '(?:make|build|create|write|design|draft|plan|generate|prepare|put together|set up|code|program|develop|draw|whip up|cook up|come up with|produce|outline|lay out|do|give|get|spin up|mock up|craft)';
 const START = new RegExp(`^${ASKS}(?:${MAKE}\\b|i (?:want|need)\\b|i(?:'d| would) like\\b|we need\\b|need\\b|want\\b|how about\\b|(?:i'm|im) (?:after|looking for)\\b)`);
 /* things, the first that stands in the sentence after the verb wins; longer names before shorter ones */
 const T = [

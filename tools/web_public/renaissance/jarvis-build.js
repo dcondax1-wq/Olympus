@@ -181,7 +181,7 @@ export function mountBuild(el, o = {}) {
   if (!D.getElementById('jb-css')) { const s = D.createElement('style'); s.id = 'jb-css'; s.textContent = CSS; (D.head || D.documentElement).append(s); }
   const still = !!o.still, hit = (n, pan = 0) => { if (o.sound) { try { o.sound(n, pan); } catch (e) { /* silent */ } } };
   let L = [], form = 'page', title = '', kind = '', page = [390, 844], t = 0, raf = 0, last = 0, on = false, phase = 'off', fast = 1, lastGo = -9, gap = .1, front = 0, wantFront = 0, model = 0, frames = 0, spent = 0, em = 16, slow = 0, q = 1, few = false, dead = false, steps = [], W = 0, H = 0, dirty = false, big = [0, 0];
-  let sized = false, end = null, endAt = 0, rect = null, target = null, was = '', seen = null, over = 0, wake = null, yaw0 = -.62;
+  let sized = false, end = null, endAt = 0, rect = null, target = null, was = '', wasO = '', seen = null, over = 0, wake = null, yaw0 = -.62;
   const stage = () => { const s = o.stage && o.stage(); if (s && s.w > 0) { if (form !== 'cards') return s; const h = Math.min(s.h, s.w * .96 * 9 / 16 * 1.34); return { x: s.x, y: s.y + (s.h - h) * .46, w: s.w, h }; } const w = W > H ? Math.min(W * .34, 460) : Math.min(W * .76, 420), h = H * .6; return { x: (W - w) / 2, y: (H - h) / 2 - H * .03, w, h }; };
   const ringR = (M) => Math.min(M.w * .72, 270), core = () => { const c = o.from && o.from(); return c && Number.isFinite(c.x) ? { z: -40, d: 120, ...c } : { x: W / 2, y: H * .96, d: 90, z: -40 }; };
   const sizeOf = (S) => (form === 'page' ? { w: Math.min(S.w, S.h * .74), h: S.h } : { w: S.w, h: S.h });
@@ -236,7 +236,7 @@ export function mountBuild(el, o = {}) {
     }
     if (rect && op > 0 && op < 1) lights.push({ m: 2, top: true, a: 1.1 * Math.min(1, (1 - op) * 8), p: [rect.x, scan - 26, 0, rect.x + rect.w, scan - 26, 0, rect.x + rect.w, scan + 26, 0, rect.x, scan + 26, 0] });
     G.frame({ w: W, h: H, vx, vy, t, core: C, n: use.length, flights, lights, clip: rect || { x: 0, y: 0, w: W, h: H }, scan, flat: rect ? f : 0, open: op, fade: 1, few, dense: form === 'cards' ? .9 : f * .55 }); frames += 1; spent += performance.now() - t1;
-    if (target) { if (f >= 1 && op > 0) { target.style.clipPath = op >= 1 ? was : `inset(0 0 ${((1 - op) * 100).toFixed(2)}% 0)`; } } if (seen && op > 0) seen(op);
+    if (target) { if (f >= 1 && op > 0) { target.style.opacity = wasO; target.style.clipPath = op >= 1 ? was : `inset(0 0 ${((1 - op) * 100).toFixed(2)}% 0)`; } } if (seen && op > 0) seen(op);
     words(S, M, f, z0 || gone);
   }
   let said = ''; function words(S, M, f, z) {
@@ -249,12 +249,12 @@ export function mountBuild(el, o = {}) {
   const kick = () => { if (!raf && on && !o.manual && !D.hidden) { last = 0; raf = requestAnimationFrame(loop); } };
   const seenAgain = () => { if (!D.hidden) kick(); }; D.addEventListener('visibilitychange', seenAgain);
   function tick(dt) {
-    if (!on) return; t += dt * fast; if (end === 'wait' && L.every((p) => !p.done || (p.locked && t > p.locked + .14))) { end = 'done'; endAt = t; rect = place(target || rect); if (rect && !sized) page = form === 'page' ? (rect.w > 640 ? [1280, 800] : [390, 844]) : [rect.w, rect.h]; wantFront = 0; hit('done', 0); }
+    if (!on) return; t += dt * fast; if (end === 'wait' && L.every((p) => !p.done || (p.locked && t > p.locked + .14))) { end = 'done'; endAt = t; rect = place(target || rect); if (rect && !sized) page = form === 'page' ? (rect.w > 640 ? [1280, 800] : [390, 844]) : [rect.w, rect.h]; wantFront = 0; hit('done', 0); if (o.onLand) o.onLand(!!rect); }
     try { frame(dt * fast); } catch (e) { if (D.defaultView.console) console.warn('build scene: ' + e.message); finish(true); return; }
     if (end === 'done' && t > endAt + (rect ? TURN + OPEN + .06 : .55)) finish(true); else if (end === 'stop' && t > endAt + FOLD + .05) finish(false);
   }
   const place = (r) => { if (!r) return null; if (r.nodeType === 1) r = r.getBoundingClientRect(); const b = el.getBoundingClientRect(), x = r.x != null ? r.x : r.left, y = r.y != null ? r.y : r.top, w = r.w != null ? r.w : r.width, h = r.h != null ? r.h : r.height; return w > 4 && h > 4 ? { x: x - b.left, y: y - b.top, w, h } : null; };
-  function show() { if (target) { target.style.clipPath = was; target = null; } }
+  function show() { if (target) { target.style.clipPath = was; target.style.opacity = wasO; target = null; } }
   function finish(ok) {
     clearTimeout(over); on = false; cancelAnimationFrame(raf); raf = 0; phase = 'off'; end = null; show(); rect = null; seen = null; L = []; steps = []; said = ''; cap.dataset.on = '0'; if (G) { G.free(); G = null; } if (cv) { cv.remove(); cv = null; } root.remove(); const w = wake; wake = null; if (w) w(ok); if (o.onEnd) o.onEnd(ok);
   }
@@ -277,7 +277,7 @@ export function mountBuild(el, o = {}) {
     },
     step(x) { if (!on) return false; const s = tidy(x, 90); if (s && steps[steps.length - 1] !== s) steps.push(s); kick(); return !!s; },
     done(r, x = {}) {
-      if (!on) { return Promise.resolve(false); } if (end && end !== 'wait') return new Promise((ok) => { const w = wake; wake = (v) => { if (w) w(v); ok(v); }; }); target = r && r.nodeType === 1 ? r : null; rect = target ? null : r || null; seen = typeof x.on === 'function' ? x.on : null; if (target) { was = target.style.clipPath || ''; target.style.clipPath = 'inset(0 0 100% 0)'; }
+      if (!on) { return Promise.resolve(false); } if (end && end !== 'wait') return new Promise((ok) => { const w = wake; wake = (v) => { if (w) w(v); ok(v); }; }); target = r && r.nodeType === 1 ? r : null; rect = target ? null : r || null; seen = typeof x.on === 'function' ? x.on : null; if (target) { was = target.style.clipPath || ''; wasO = target.style.opacity || ''; target.style.opacity = '.002'; }      // unseen, not cut away: what is cut away is not painted, and the light would run over black
       if (D.hidden && !o.manual) { finish(true); return Promise.resolve(true); } for (const p of L) if (!p.done) { p.at = null; } end = 'wait'; kick(); clearTimeout(over); if (!o.manual) over = setTimeout(() => { if (on) finish(true); }, 9000); return new Promise((ok) => { const w = wake; wake = (v) => { if (w) w(v); ok(v); }; });      // a hidden tab or a stalled screen never keeps the page from him
     },
     stop() { if (!on) return Promise.resolve(false); if (end === 'stop') return Promise.resolve(false); if (D.hidden || !G) { finish(false); return Promise.resolve(false); } show(); rect = null; end = 'stop'; endAt = t; hit('fold', 0); kick(); return new Promise((ok) => { const w = wake; wake = (v) => { if (w) w(v); ok(v); }; clearTimeout(over); if (!o.manual) over = setTimeout(() => { if (on) finish(false); }, 2500); }); },
