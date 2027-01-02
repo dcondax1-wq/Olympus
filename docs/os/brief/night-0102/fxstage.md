@@ -25,6 +25,8 @@ New: `renaissance/jarvis-build.{js,css}`, `tests/test_jarvis_build.cjs`. Changed
 `test_jarvis_build.cjs` 76 of 76 (scene 23, computer 24, phone 23, sound 6). october 56/56, october_phone 54/54 (two to-do checks fail now and then on a busy machine, on the old code too), reactor 43/43, look 61/61, holo 46/46, site60 464, say 28/28, say_heard 5/5, w26_j_voice 98, catalog/test_screen 18/18, no_gold / no_greek / theme_switch 3/3. Catalog test_voice J162 and J163 fail; J162 fails the same on the old code, J163 stopped at the time limit there and is not compared.
 The October 7 screen at rest was compared by eye with pictures from before the night, both sizes: the same.
 
+Used on trial join 2 with this branch on top, both sizes: website, deck, business plan, trip, tracker, game, logo; a question halfway; two orders at once; nonsense; offline; 12 requests in a row on the phone size. No page error, no layer or light engine left over. Memory does not grow with films: the page alone goes to 98 MB in 40 seconds on this branch and to 107 MB with every team joined (knowledge loaded while it is quiet).
+
 ## Only his devices can show
 60 frames a second on the iPhone (no graphics chip here: about 7 a second, script 0.5 to 3 ms a frame), how the sounds feel on his speakers, his real voice in the globe.
 
