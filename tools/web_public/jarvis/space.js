@@ -11,6 +11,7 @@ export const SPACE = [
   { id: 'uranus', name: 'Uranus', kind: 'Planet', label: '31,518 miles wide', say: 'It rolls round the Sun lying on its side. One year there takes 84 of ours.', r: 15.8, L: [313.23, .01173], tilt: 98 },
   { id: 'neptune', name: 'Neptune', kind: 'Planet', label: '30,599 miles wide', say: 'The farthest planet, and the windiest: more than 1,200 miles an hour.', r: 15.3, L: [304.88, .00598], tilt: 28 },
   { id: 'pluto', name: 'Pluto', kind: 'Dwarf planet', label: '1,477 miles wide', say: 'Smaller than our Moon. It has counted as a dwarf planet since 2006, and a year there takes 248 of ours.', r: .74, tilt: 60 },
+  { id: 'hole', name: 'Black hole', kind: 'In space', label: 'not even light gets out', say: 'So much mass in so little room that not even light gets out. The glow is gas falling in, and gravity bends its light round the dark, so you see the far side above and below.', r: 0, also: ['black hole', 'black holes', 'blackhole', 'a black hole'] },
 ];
 export const findSpace = (q) => { const s = String(q || '').toLowerCase().replace(/^(?:the )?planet |^the |[?.!]+$| planet$/g, '').trim(); return SPACE.find((x) => x.id === s || (x.also || []).includes(s)) || null; };
 export const where = (id, ms) => { const x = SPACE.find((q) => q.id === id); return x && x.L ? ((x.L[0] + x.L[1] * (ms / 864e5 - 10957.5)) % 360 + 360) % 360 : 0; };
