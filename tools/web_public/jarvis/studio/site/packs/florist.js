@@ -1,6 +1,7 @@
 // Florist: what the page says. Format: README.md
 export default {
   id: 'florist', say: 'flower shop', thing: 'flowers', town: 'Louisville',
+  labels: { svc: 'What we sell' },
   names: ['Stem & Twine Flowers', 'The Green Bucket', 'Wild Side Florals'],
   hero: { h: ['Say it with something that smells good.', 'For the day you nearly forgot.', 'Flowers that look picked, not packed.'],
     sub: 'Bouquets, weddings and funeral flowers in {town}, tied by hand from what came in this morning. Order by noon and it is at the door the same day, with your words on a real card.' },

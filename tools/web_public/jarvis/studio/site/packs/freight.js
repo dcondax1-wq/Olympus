@@ -1,0 +1,68 @@
+// Trucking, courier and delivery: what the page says. Format: README.md
+export default {
+  id: 'freight', say: 'trucking company', thing: 'load', town: 'Memphis',
+  names: ['Long Mile Freight', 'Back Dock Trucking', 'Two Lane Logistics'],
+  hero: { h: ['It was on the truck before lunch.', 'Picked up today. Signed for tomorrow.', 'You know where it is. All day.'],
+    sub: 'Pallets, parts and full loads from {town} to where they are needed. You get a price within the hour, the driver\'s number, and a signature with a photo when it is there.' },
+  go: 'Get a rate', call: 'Call dispatch',
+  strip: ['A rate within the hour', 'You have the driver\'s number', 'Photo and signature', 'Bad news early'],
+  about: { h: 'Late is bad. Silent is worse.',
+    p: ['Every shipper knows the afternoon when nobody can say where the truck is. The customer calls, you call the broker, the broker calls somebody, and at five there is still no answer. That afternoon is the reason we work the way we do.',
+      'You talk to the person who sends the truck. You get the number of the driver. If a tire goes in the middle of nowhere, you hear it from us in ten minutes, together with the new time, so you can make your own call before somebody makes it to you.'] },
+  svc: { h: 'What we carry', p: 'From one box to a full trailer.', list: [
+    { n: 'Same day', t: 'A part that stops a whole line, papers for a closing, a pallet that was forgotten. One van, one stop, straight there.', from: '95', i: 'bolt' },
+    { n: 'Partial loads', t: 'Two to ten pallets that share a truck. You pay for the space you use, and it takes a day longer than a truck of your own.', from: '280', i: 'box' },
+    { n: 'Full truckload', t: 'Your freight, your trailer, nobody else in it. Dock to dock without reloading, which is where things usually break.', from: '750', i: 'truck' },
+    { n: 'Hotshot', t: 'Pickup and trailer for machines, steel and things that do not wait for a big rig. Chained, covered and photographed.', from: '350', i: 'flame' },
+    { n: 'Regular routes', t: 'Same stops, same days, same driver. After two weeks the people at your dock know the name, and that saves half an hour a day.', from: '180', per: 'a day', i: 'calendar' },
+    { n: 'Home delivery', t: 'Furniture and appliances into the room, not to the curb. We call an hour before and take the boxes back with us.', from: '85', i: 'home' }] },
+  steps: { h: 'From your dock to theirs', list: [
+    ['You send five things', 'From, to, when, how heavy, how big. A photo is even faster.'],
+    ['You get a rate and a time', 'Within the hour on a working day. Fuel is in it.'],
+    ['We load and count', 'With your people. What is damaged before, we both sign for before.'],
+    ['Signed, photographed, sent', 'The proof is in your inbox before the driver is out of the gate.']] },
+  why: { h: 'What to ask any carrier', list: [
+    ['Is it your truck?', 'Or does it go to somebody you have never heard of? Both can be fine, and you should know which.'],
+    ['Show me your numbers', 'You can look up every interstate carrier by its DOT number, free, in two minutes. Ask for it.'],
+    ['What is covered?', 'Ask what the cargo insurance pays and what it does not. Have the certificate sent to you.'],
+    ['What costs extra?', 'Waiting, lift gate, weekends. A good rate names them before, and not on the bill.']] },
+  more: [
+    { id: 'fit', type: 'pick', label: 'Which truck?', what: 'Finds the right truck for the load', why: { any: 'Many buyers do not ship every day, and the wrong size costs them twice.' },
+      h: 'Which truck do you need?', p: 'Tap what you have.', list: [
+        ['One box or one part', 'A van, today', 'It leaves when it is loaded, and it makes no other stop.'],
+        ['One to six pallets', 'A partial load', 'You share the truck. Plan one more day and save about half.'],
+        ['Ten to twenty six pallets', 'A full truck', 'From about ten pallets the whole trailer is usually cheaper.'],
+        ['A machine on wheels or tracks', 'Hotshot', 'We need the weight, the length and a photo from the side.'],
+        ['Cold or frozen', 'Ask us first', 'It needs a reefer, and we only say yes when we have one.']] },
+    { id: 'ready', type: 'checks', label: 'Before we load', what: 'Seven things that save an hour at the dock', why: { any: 'Waiting time is the surprise on most freight bills, and this list prevents it.' },
+      h: 'Ready when the truck is', p: 'Seven ticks, and nobody pays for waiting.', list: [
+        ['Weight and size are real', 'Measured with the pallet. Guessed numbers come back as a second bill.'],
+        ['Wrapped down to the wood', 'The film has to hold the boxes to the pallet, and not only to each other.'],
+        ['Labels on two sides', 'With the name of the person at the other end.'],
+        ['A dock, or a lift gate', 'Tell us which, at both ends.'],
+        ['Opening hours of the receiver', 'Also their lunch. And if they want an appointment.'],
+        ['Papers printed', 'Two copies of the bill of lading, one rides along.'],
+        ['A phone number that gets answered', 'Yours and theirs, also at six in the morning.']], end: 'All seven? We are out in twenty minutes.' },
+    { id: 'far', type: 'compare', label: 'How long?', what: 'How far, how long, and how it is usually sent', why: { any: 'It answers the one question that otherwise costs a phone call.' },
+      h: 'How long does it take?', p: 'Normal working days, without storms.', cols: ['Distance', 'Own truck', 'Shared truck'], rows: [
+        ['Up to 250 miles', 'Same day', 'Next day'], ['250 to 550 miles', 'Next day', '2 days'], ['550 to 1,100 miles', '2 days', '3 to 4 days'], ['Coast to coast', '4 to 5 days', '6 to 8 days']] },
+    { id: 'line', type: 'band', label: 'Our rule', what: 'One rule in large letters', why: { any: 'It is the sentence a tired buyer remembers.' }, h: 'You hear it from us before you hear it from your customer.', p: 'That goes for good news too.' }],
+  calc: { h: 'What does a load cost?', p: 'The sum dispatch does in their head.', base: 120, note: 'Example rates with fuel. The market moves every week, so we confirm each one.', fields: [
+    { k: 'per', q: 'How far?', min: 10, max: 2000, step: 10, start: 220, unit: 'miles', rate: 2.4 },
+    { k: 'x', q: 'How much is it?', opts: [['A few boxes', 0.7], ['One to six pallets', 0.85], ['A full trailer', 1.15]] },
+    { k: 'plus', q: 'Also', opts: [['Lift gate', 75], ['Inside delivery', 90], ['Weekend', 120]] }] },
+  gal: { h: 'On the road', caps: [] },
+  area: { h: 'From {town}, both ways', p: 'We are on the road in the whole region every day. Ask for the way back too, half empty trucks make good prices.' },
+  faq: [
+    ['How much does shipping a pallet cost?', 'Regional often between 150 and 400 dollars, depending on weight, distance and how it has to be unloaded. Send us the five things, and you have a number within the hour.'],
+    ['Can I track it?', 'Yes, with a link, and you have the number of the driver. Please let them drive, a text is fine.'],
+    ['What happens if something breaks?', 'Write it on the delivery paper before you sign, and take photos. Send both to us the same day, and we open the claim together.'],
+    ['Do you have insurance?', 'Ask for the certificate and it is in your inbox today, with the limits on it. For very expensive freight we add to it for the trip.'],
+    ['How long can you wait at the dock?', 'The first hour at each end is included in our rates. After that it costs by the half hour, and we tell you before it starts.'],
+    ['Do you drive at night and on weekends?', 'Yes, if it is agreed. Drivers have legal limits on their hours, and we do not bend them for anybody.'],
+    ['I need this each week. Is it cheaper?', 'Almost always. Tell us the route and the days, and you get one price for the month.']],
+  form: { h: 'Get a rate', p: 'Five things, and you have a number within the hour on a working day.', what: ['One load', 'A regular route', 'Same day', 'A machine', 'Home delivery', 'I want to drive for you'], ask: 'From, to, when, how heavy and how big?' },
+  hours: [['Dispatch, Mon to Fri', '6 AM to 7 PM'], ['Saturday', '7 AM to 1 PM'], ['Sunday', 'On the road']],
+  offer: ['The first load', 'Try us with one that matters a little. If we are late without calling, you do not pay for the drive.'],
+  team: ['The one in dispatch', 'The one on the long route', 'The one who knows every dock'],
+};

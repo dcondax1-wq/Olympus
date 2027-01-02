@@ -1,6 +1,7 @@
 // Clothing and sneaker store: what the page says. Format: README.md
 export default {
   id: 'fashion', say: 'clothing and sneaker store', thing: 'clothes', town: 'Los Angeles',
+  labels: { svc: 'What we sell' },
   names: ['Low Sun Supply', 'Third Shift Clothing', 'Side Street Laces'],
   hero: { h: ['Wear it until it falls apart.', 'The jacket people ask about.', 'Dressed in two minutes. Looks like ten.'],
     sub: 'Streetwear, denim and sneakers from our floor in {town}, online and in the store. Real measurements for every piece, photos on normal people, and when a size is gone we say so before you pay.' },
