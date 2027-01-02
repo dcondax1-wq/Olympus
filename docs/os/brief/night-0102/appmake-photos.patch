@@ -1,0 +1,46 @@
+diff --git a/tools/jarvis_deep/make/view.js b/tools/jarvis_deep/make/view.js
+index 6a5e5099e..a95ba3015 100644
+--- a/tools/jarvis_deep/make/view.js
++++ b/tools/jarvis_deep/make/view.js
+@@ -11,11 +11,11 @@
+ import { wrap } from '../../web_public/jarvis/make/frame.js';
+ import { KIT } from './page.js';
+ 
+-const arr = (x) => (Array.isArray(x) ? x : []), MID = '</head><body>', DARK = '#0b0912', MAX = 400000;
++const arr = (x) => (Array.isArray(x) ? x : []), MID = '</head><body>', DARK = '#0b0912', MAX = 4000000;
+ const EMPTY = (() => { const t = wrap('', {}), a = t.indexOf('<style>'), b = t.indexOf(MID, a); return a > 0 && b > a && /Content-Security-Policy/.test(t.slice(0, a)) ? t.slice(0, a) : ''; })();
+ export const LOCKED = !!EMPTY;
+ /** one part through the site's cleaner: no frames, no links to files, no doors out */
+-export function clean(html) { const t = wrap(String(html == null ? '' : html).slice(0, 79000), {}), a = t.indexOf(MID, t.indexOf('<style>')), e = t.lastIndexOf('</body>'); return a > 0 && e > a ? t.slice(a + MID.length, e) : ''; }
++export function clean(html) { const P = [], t = wrap(String(html == null ? '' : html).replace(/"data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]{200,}"/g, (x) => `"data:image/png,jv${P.push(x) - 1}."`).slice(0, 79000), {}), a = t.indexOf(MID, t.indexOf('<style>')), e = t.lastIndexOf('</body>'); return a > 0 && e > a ? t.slice(a + MID.length, e).replace(/"data:image\/png,jv(\d+)\."/g, (z, i) => P[+i] || '""') : ''; }
+ const styleOf = (css) => String(css || '').slice(0, 120000).replace(/<\/?(?:style|script)[^>]*>/gi, '').replace(/<\//g, '<\\/').replace(/@import[^;]*;/gi, '');
+ const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+ /** while a part is being written its text ends anywhere: cut back to the last whole tag, and leave out a script or style that is not finished */
+diff --git a/tools/jarvis_deep/mind/index.js b/tools/jarvis_deep/mind/index.js
+index a6577da4b..be5cafca4 100644
+--- a/tools/jarvis_deep/mind/index.js
++++ b/tools/jarvis_deep/mind/index.js
+@@ -104,12 +104,12 @@ export async function createMind(env) {
+   }
+ 
+   /* ------------------------------------------------------------------ the maker (../make/SEAM.md): "build me ..." starts at once and goes on beside the talk */
+-  let maker = null; try { maker = createMaker({ get sample() { return sample; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, order: orders, now, web: !cfg.computer, measure: env.measure || null }); } catch (e) { maker = null; }
++  let maker = null; try { maker = createMaker({ pics: true, get sample() { return sample; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, order: orders, now, web: !cfg.computer, measure: env.measure || null }); } catch (e) { maker = null; }
+   const openThing = (opt) => { let id = (opt && opt.open) || ''; try { id = id || (env.openThing && env.openThing()) || (ui.thing && ui.thing()) || ''; } catch (e) { /* none */ } if (id) return String(id.id || id); const l = thread.last; return l && l.lane === 'make' && l.thing ? l.thing : ''; };
+   /** his sentence to the maker first. A job = he gets its one line now; the work has its own stop and no question ends it. null = not for the maker */
+   function workshop(q, opt) {
+     if (!maker || !sample) return null; const open = openThing(opt); if (ours(q, !!open)) return null; if (asked && !/^(?:please |now |ok |okay )*(?:make|build|create|design|write)\b/i.test(q)) return null;
+-    let job = null; try { const k = known && known.ok ? known.about(q) : { near: [], more: [] }; job = maker.hear(q, { open, about: [...k.near, ...k.more].slice(0, 12), pictures: arr(opt && opt.images).length }); } catch (e) { return null; } if (!job) return null; asked = null;
++    let job = null; try { const k = known && known.ok ? known.about(q) : { near: [], more: [] }; job = maker.hear(q, { open, about: [...k.near, ...k.more].slice(0, 12), images: arr(opt && opt.images) }); } catch (e) { return null; } if (!job) return null; asked = null;
+     const line = String(job.text || job.said || 'On it.'), key = 'm' + (job.id || now().toString(36)); thread.add({ q, a: line, lane: 'make', open: false, key, thing: (job.thing && job.thing.id) || open || '' });
+     Promise.resolve(job.done).then((d0) => { const d = job.reply || (d0 && !d0.sections ? d0 : {}) || {}, T = (d0 && (d0.sections ? d0 : d0.thing)) || job.thing; if (!d0 && !job.reply) return; thread.patch(key, { thing: (T && T.id) || open || '', a: cut([d.text || line, T ? about(T) : ''].filter(Boolean).join('\n'), 3000) }); panels(); return quiet().then(() => { if (d.say && ui.say && d.error !== 'cancelled' && job.state !== 'stopped') ui.say(d.say); }); }).catch(() => {});
+     return full({ text: line, from: 'Workshop', job, private: false });
+@@ -208,7 +208,7 @@ export async function createMind(env) {
+         if (lists.can && thread.last && thread.last.kind === 'do' && /^(?:undo(?: (?:that|it))?|take (?:that|it) back|put (?:it|that|them) back|no,? undo(?: that)?)[.!]?$/i.test(Q)) return done(Q, { ...lists.undo(), from: 'Your list' });
+         if (W && W.do !== 'event') { asked = null; return await doWrite(Q, W, o, step); }
+         if (!L && !W) { const w = workshop(Q, o); if (w) return w; }
+-      }
++      } else if (q && !calm(Q)) { const w = workshop(Q, o); if (w) return w; }      // with photos: a thing made from them, or a photo for the thing on the screen
+       /* "open Spotify", "look at my screen": his own computer reads his exact words first (../hands/, only in the installed app); null = not for it */
+       const C = calm(Q), H = C && !C.hands ? null : myHands(); if (H && H.hear && !arr(opt.images).length && !asked) {
+         const last = thread.last, h = await Promise.resolve(H.hear(Q, { before: last ? last.q : '', signal: ctl.signal, onStep: step })).catch(() => null); if (ctl.signal.aborted) return E('cancelled', { text: '' });
