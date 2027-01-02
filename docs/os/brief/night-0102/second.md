@@ -25,7 +25,7 @@ Branch `night-0102-second`. All 13 items of scout-brain.md are built. He keeps h
 `renaissance/second-brain.html`, `renaissance/brain/{app,data,forms}.js`, `brain.css`, new `brain/{ask,door,find,read}.js`; `renaissance/os/{notes.js,page.html}`; `jarvis/{obsidian,vault-link}.js`, new `jarvis/extra/second.js`; `tools/{vault_map,obsidian_push}.py`. Addresses: `second-brain.html#n= #s= #q= #area= #form= #week`.
 
 ## Tests
-All green on the last state: test_second_brain 58, test_brain_motion 75, test_brain_life 43 (new), test_brain_ask 48 (new), test_vault_words 26 (new), test_notes_page 65, test_brain_money, test_jarvis_vault 109, test_w26_j-memory 173, test_vault_map, test_obsidian_push 22, test_obsidian_claude 37, test_obsidian_chat, no_gold 9 (its browser part skipped), no_greek_theme, theme_switch.
+All green on the last state: test_second_brain 58, test_brain_motion 75, test_brain_life 45 (new; with no signal, an ended key, a note that is gone), test_brain_ask 48 (new), test_vault_words 26 (new), test_notes_page 65, test_brain_money, test_jarvis_vault 109, test_w26_j-memory 173, test_vault_map, test_obsidian_push 22, test_obsidian_claude 37, test_obsidian_chat, no_gold 9 (its browser part skipped), no_greek_theme, theme_switch.
 
 ## Only his own devices can show
 - Speed on the iPhone: this machine draws in software. `second-brain.html?fps` shows the real pictures a second.
