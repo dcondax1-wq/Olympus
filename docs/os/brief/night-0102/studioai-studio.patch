@@ -1,5 +1,5 @@
 diff --git a/tools/web_public/jarvis/studio/index.js b/tools/web_public/jarvis/studio/index.js
-index e7c8e77..37eb593 100644
+index e7c8e77..c905c52 100644
 --- a/tools/web_public/jarvis/studio/index.js
 +++ b/tools/web_public/jarvis/studio/index.js
 @@ -16,8 +16,8 @@ const MINE = /^(?:show|open|list|see|view|bring up|pull up)(?: me)?(?: all)?(?:
@@ -67,7 +67,7 @@ index e7c8e77..37eb593 100644
 +    const raw = flat(text); if (!raw || raw.length > 4000) return null; const t = bare(raw), e = cur(); let m; if (!smart() && OLD.test(raw) && WEB.test(raw)) await mind();
      if (gone && now() - gone.at < 12e4) { const g = gone; gone = null; if (/^(?:yes|yep|yeah|sure|do it|delete it|go ahead)\b/i.test(raw)) { if (view && open() && store.cur() && store.cur().id === g.id) view.close(); store.drop(g.id); return out(`${g.title} is gone from this device.`); } if (/^(?:no|nope|keep it|cancel|stop)\b/i.test(raw)) return out('Kept.'); }
 -    if (!kinds && /^(?:hey |ok(?:ay)? |jarvis |please |can you |could you )*(?:make|build|create|write|design|draft|plan|generate|give|prepare|draw|i need|i want|put together|do|start)\b/i.test(raw)) await load();
-+    if (!kinds && /^(?:hey |ok(?:ay)? |jarvis |please |can you |could you )*(?:make|build|create|write|design|draft|plan|generate|give|prepare|draw|i need|i want|put together|do|start)\b/i.test(raw)) await load(); if (!writer && /^(?:hey |ok(?:ay)? |jarvis |please |can you |could you )*(?:make|build|create|write|design|draft|generate|prepare|draw|i need|i want|put together|come up with)\b/i.test(raw)) await mind();
++    if (!kinds && /^(?:hey |ok(?:ay)? |jarvis |please |can you |could you )*(?:make|build|create|write|design|draft|plan|generate|give|prepare|draw|i need|i want|put together|come up with|compose|do|start)\b/i.test(raw)) await load(); if (!writer && /^(?:hey |ok(?:ay)? |jarvis |please |can you |could you )*(?:make|build|create|write|design|draft|generate|prepare|draw|i need|i want|put together|come up with|compose)\b/i.test(raw)) await mind();
      if (open() && /^(?:close(?: (?:it|this|that|the (?:site|page|studio|window)))?|go away|hide (?:it|this)|that'?s (?:all|it|enough)|i(?:'m| am) done|done|finished|exit|leave (?:it|this)|back to (?:the )?(?:home|jarvis|orb)(?: ?screen)?)$/i.test(t)) { const n = e ? e.title : 'It'; view.close(); return out(`${n} is kept. Say "open it again" any time.`); }
 -    const again = store.cur() && /^(?:make|build|do|create|design|give me|i (?:want|need))(?: me)? (?:another|a second|one more|a new)(?: (?:one|web ?site|site|page))? (?:for|about) (.+)$/i.exec(t), w = wishOf(again ? `make me a website for ${again[1]}` : raw); if (w) { if (w.K === SITE && !smart()) await mind(); return make(w.K, w.r, again ? `make me a website for ${again[1]}` : raw); }
 +    const again = store.cur() && /^(?:make|build|do|create|design|give me|i (?:want|need))(?: me)? (?:another|a second|one more|a new)(?: (?:one|web ?site|site|page))? (?:for|about) (.+)$/i.exec(t), w = wishOf(again ? `make me a website for ${again[1]}` : raw); if (w) { if (!smart()) await mind(); return make(w.K, w.r, again ? `make me a website for ${again[1]}` : raw); }
