@@ -25,6 +25,7 @@ export function words(s, pack) {
   const put = (x) => (typeof x === 'string' ? x.replace(/\{town\}/g, town).replace(/\{name\}/g, s.name).replace(/\{noun\}/g, noun).replace(/\{Noun\}/g, C.say1).replace(/\{thing\}/g, s.thing || pack.thing || 'work') : Array.isArray(x) ? x.map(put) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'why' && v && typeof v === 'object' && !Array.isArray(v) && 'any' in v ? v : put(v)])) : x);
   const D = put(C), when = (s.facts || {}).when; if (when && /^(?:wedding|party|occasion)$/.test(pack.id)) { D.sub = `${when}. ${D.sub}`; D.strip = [when, ...(D.strip || [])].slice(0, 4); D.hours = (D.hours || []).slice(1); start(D, when); } if (s.len < 0) shorter(D); else if (!(s.len > 0)) fit(D);
   if (s.facts && s.facts.sms) D.call = /^(?:tutor|photographer|realestate|creator|portfolio)$/.test(D.id) ? 'Text me' : 'Text us';
+  if (s.facts && s.facts.top && s.facts.phone) D.strip = [s.facts.phone, ...(D.strip || [])].slice(0, 4);
   if (s.claims) { const L = s.claims, last = D.about.p.length - 1; D.strip = [...L.map((x) => x[1]).filter(Boolean).reverse(), ...(D.strip || [])].slice(0, 4); D.about.p[last] = `${D.about.p[last]} ${L.map((x) => `${x[0]}.`).join(' ')}`; } return D;
 }
 /** he said "4 PM": the example day moves with it, so the page never argues with itself */
@@ -48,6 +49,8 @@ export function palette(s, D) {
 }
 /** what a drawn opening needs when it carries a sentence and not only a name */
 const FIX = {
+  gym: '@media(max-width:819px){.zold .hero h1{text-shadow:0 2px 16px rgba(18,22,40,.6)}}',
+  barber: '@media(max-width:819px){.zold .hero .go.two{background:var(--bg)}}',
   cafe: '.zold .hero .go.two{background:none;border-color:currentColor;color:inherit}@media(max-width:819px){.zold .hero{justify-content:flex-start;background-position:50% calc(100% + 150px);background-size:max(118vw,540px)}.zold .hero::before{content:"";position:absolute;inset:0 0 38%;background:linear-gradient(var(--bg) 84%,transparent)}.zold .hero .w{position:relative}.zold .hero .low{padding-top:18px}}',
   plumber: '@media(max-width:819px){.zold .hero .go.two{background:var(--bg);color:#132a22;border-color:#132a22}}.zold .hero{position:relative}.zold .hero .w{position:relative}@media(max-width:819px){.zold .hero::before{content:"";position:absolute;inset:0 0 44%;background:linear-gradient(var(--bg) 74%,transparent)}}@media(min-width:820px){.zold .hero{color:#132a22;background-position:50% 88%}.zold .hero h1:not([data-fit]){font-size:clamp(36px,3.9vw,60px);max-width:7.4em;padding-top:34px}.zold .hero p{max-width:19em;font-size:18px}}',
 };

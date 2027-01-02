@@ -3,6 +3,7 @@
 **What he can now do, in his words**
 - "Build me a website": a finished 9 to 13 section page at once (name, menu, prices, calculator, questions, hours, form, phone bar), one line of what was assumed, one open question with a pick. Same for 72 trades: "make a website for a plumber / my mexican restaurant / mom's 60th birthday / my online course".
 - Then just talk: "its called Sip", "make it darker", "tacos are 4 dollars", "add a photo booth for 200 a day", "he has been doing it for 30 years", "we close at 11", "take out the calculator", "put the menu first", "I don't like the blue", "the buy link is ...", "undo", "show me my websites", "save it" (one file that works offline).
+- His own day stays his: "i have a dentist appointment tomorrow at 3", "add milk", "make it 5pm" never land on an open page (65 such sentences are in the test).
 - On the page he can tap a part and say what it should be. Blanks (phone, address) are marked and never invented.
 
 **Wire (for the lead)**
@@ -10,9 +11,9 @@
 - `docs/os/brief/night-0102/studioai-studio.patch` of STUDIOAI is **already in this branch: do not apply it again**.
 - PAPERS, STUDIOAI, FXSTAGE, BRAIN, HANDS merged clean with this branch in a trial join (only new files meet).
 
-**Files:** `jarvis/studio/{index,stage,store,shelf,assets}.js`, `studio/site/**` (talk: `read.js edit.js spoken.js color.js`; page: `build.js parts.js css.js code.js dress.js food.js`; one file a trade in `packs/`, how-to in `packs/README.md`), `studio/img/**` (138 pictures), `jarvis/extra/make.js`, rows in `docs/ASSETS_LICENSES.md`.
+**Files:** `jarvis/studio/{index,stage,store,shelf,assets}.js`, `studio/site/**` (talk: `read.js edit.js spoken.js color.js`; page: `build.js parts.js css.js code.js dress.js food.js`; what an owner says about the shop: `daily.js`; one file a trade in `packs/`, how-to in `packs/README.md`), `studio/img/**` (138 pictures), `jarvis/extra/make.js`, rows in `docs/ASSETS_LICENSES.md`.
 
-**Tests:** `test_n0102_studio.mjs` 2,934 ok, `test_n0102_studio.cjs` (browser) 36 ok, `test_n0101_site_edit.mjs` 125/125, `test_jarvis_site60.mjs` 390 ok. On the 3:55 AM trial join of all teams: studio both the same, `papers/test_kinds.mjs` 152, studio AI 94, `test_n0102_brain_make.mjs` 103, all green.
+**Tests:** `test_n0102_studio.mjs` 3,003 ok, `test_n0102_studio.cjs` (browser) 36 ok, `test_n0101_site_edit.mjs` 125/125, `test_jarvis_site60.mjs` 390 ok. On the 3:55 AM trial join of all teams: studio both the same, `papers/test_kinds.mjs` 152, studio AI 94, `test_n0102_brain_make.mjs` 103, all green.
 - **Expect red after the join:** `test_n0102_brain_make_page.cjs` (BRAIN) puts a pretend studio in the page; the real one wins, so its "Here it is" wording fails though the right things are made. Its "no page error" line sees `serviceWorker ... sandboxed`: that is the test browser's own `serviceWorkers: 'block'` inside our closed frame, not the page.
 
 **In progress / next** (STATE.md is the lead's tonight): see the last commit; next = more trades with own photos, his own photos per section.
