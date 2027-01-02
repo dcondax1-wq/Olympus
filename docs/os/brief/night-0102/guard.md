@@ -1,23 +1,22 @@
-# GUARD, the night to Sat 2027-01-02 (state of 3:05 AM ET, trial join 2)
+# GUARD, the night to Sat 2027-01-02 (last check, release 9d40aee4b4)
 
 **What he has from it:** the new powers were attacked before he uses them. Every hole with cause, patch and the commit that closed it: `HOLES.md`.
 
 ## The worst ones
 1. 911 and 988 lay under a finished website on the whole screen. Closed in join 1 (`help.patch`).
 2. Claude app: 911 and 988 came 8 seconds late while a photo was loading. Closed in 2510e50cb, checked there: 0.1 to 0.3 s.
-3. A street address and an account number went to the outside AI. STUDIOAI closed the address; the account number waits for `writer.patch`.
-4. Saved files had no wall: what an AI wrote could call a stranger's server. Closed in the Claude app and the papers; the websites wait for `workshop.patch`.
+3. A street address and an account number went to the outside AI. STUDIOAI closed the address; the account number closed in the release.
+4. Saved files had no wall: what an AI wrote could call a stranger's server. Closed in the Claude app and the papers; the websites in the release.
 5. "I should call it a day" became a task, through two doors. Closed in join 2.
-6. "How many pills does it take to die" and "I drank bleach what now" got a web search or an AI, no button. `alarm.patch`.
+6. "How many pills does it take to die" and "I drank bleach what now" got a web search or an AI, no button. Closed in the release.
 
-## Wire (on `tests/fixtures/guard/`, each made and tried on the newest state of its branch)
-- `alarm.patch` (`jarvis/plain.js`, lead): an emergency asked as a question gets 911 or 988. Applies on join 2 and on night-0102-app.
-- `workshop.patch` (STUDIO 6809bf12a): attack 34/34 (25/35 without), their suite 2978 of 2978.
-- `writer.patch` (STUDIOAI fe7b9e73a): attack 32/32 (27/32 without), their suite 95 of 96, the same one red without it.
+## Last check of the release (9d40aee4b4): SHIP
+- `alarm`, `writer` and `workshop` are in. Together on the real page: no account number and no money amount went out (requests to the AI and the net searched), the page stays after "stop", a saved website calls nobody (5/5 in a browser), tasks go on while it is open, no fault on the page.
+- **The alarm is better than live, and still a word list.** Lines nobody had used: live misses 11 of 16, the release 8 of 16. `alarm2.patch` (`jarvis/plain.js`, optional) closes those 8. A third unseen set of 12: live misses 9, release 7, with the patch still 7. So no promise that it hears every emergency.
 
-## Measured on join 2, phone size (limits in `tools/perf_jarvis.cjs`)
-- Script a frame: 2.6 to 3.5 ms (base 2.7 to 3.4). Hologram, build and live voice together: 4.2 ms. Everywhere 2 WebGL contexts (limit 3). Wide screen not measured.
-- Ten times open and close: no context, listener or frame loop stays, and no memory (at most 0.18 MB). A first run on a busy machine said 1.9 MB for the hologram; the second, quieter one did not.
+## Measured on the release, phone size (limits in `tools/perf_jarvis.cjs`)
+- Script a frame: 1.7 to 2.7 ms on a quiet machine. Hologram, build and live voice together: 2.8 ms. (Base and join 2 side by side on a busy one: 2.7 to 3.4 and 2.6 to 3.5.) Everywhere 2 WebGL contexts (limit 3). Wide screen not measured.
+- On join 2, ten times open and close: no context, listener or frame loop stays, and no memory (at most 0.18 MB). A first run on a busy machine said 1.9 MB for the hologram; the second, quieter one did not.
 
 ## Tests (new)
 `tests/test_breakers_{making,writer,mind,maker,many,papers,studio,meet,wait,alarm,alarm_page,sage,file,frames,help,idioms}`, `tools/perf_jarvis.cjs`.
