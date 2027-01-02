@@ -279,5 +279,16 @@ def main(argv=None) -> int:
     return 0 if ok else 1
 
 
+def run(argv=None) -> int:
+    """main() in turn with the owner's other Claude (tools/two_claudes.py, 2027-01-02): one ship at a time. No second account = plain main()."""
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if not {x.split("=")[0] for x in argv if x.startswith("-")} <= {"--no-tests", "--zip"}:
+        return main(argv)
+    sys.path.insert(0, ROOT)
+    from tools import two_claudes
+    with two_claudes.turn("ship"):
+        return main(argv)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run())

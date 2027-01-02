@@ -253,5 +253,23 @@ def main(argv=None):
     return 0
 
 
+def turn(argv=None) -> int:
+    """main() in turn with the owner's other Claude (tools/two_claudes.py, 2027-01-02): one publish at a time, and never from a checkout that
+    misses what the live site was built from (that would take the other one's pages off again)."""
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if not set(argv) <= {"--owner-asked"}:
+        return main(argv)
+    from tools import two_claudes
+    with two_claudes.turn("publish"):
+        why = two_claudes.behind(ROOT)
+        if why:
+            print(f"[STOP] {why}")
+            return 1
+        rc = main(argv)
+        if rc == 0:
+            two_claudes.published(run("git", "rev-parse", "HEAD", cwd=ROOT).stdout.strip())
+        return rc
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(turn())

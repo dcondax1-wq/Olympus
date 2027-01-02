@@ -156,6 +156,7 @@ AREAS["pc"].append("obsidian_brain")    # night-obsidian 2026-11-20: ZEUS Brain,
 AREAS["pc"].append("vault_map")         # owner 2026-12-30: the private map of all notes for the second brain (tools/vault_map.py). Browser: node tests/test_second_brain.cjs + node tests/test_brain_money.cjs
 AREAS["pc"].append("obsidian_push")     # day-1215-obsidian: ZEUS Brain to the private obsidian-vault repo the iPhone clones + the owner's phone notes back (tools/obsidian_push.py)
 AREAS["pc"].append("obsidian_world")    # day-1220-brain: markets (Scout + hubs), findings, business notes + brain_summary.json (tools/obsidian_world.py)
+AREAS["pc"].append("two_claudes")       # 2027-01-02: the link between the owner's two Claude accounts (tools/two_claudes.py): letters, job claims, one ship / publish at a time
 AREAS["pc"].append("obsidian_claude")   # night-1225: Claude's side of the private vault (tools/obsidian_claude.py) + the new parts in ZEUS Brain (tools/obsidian_parts.py)
 AREAS["pc"].extend(["obsidian_chat", "core_journal", "pocket_private"])     # night-1229: every Claude Code chat -> his private vault (tools/obsidian_chat.py, the hooks), the shared scrub (tools/obsidian_text.py), the journal (core/journal.py). Browser: node tests/test_os_journal.cjs (renaissance/os/journal.js + the Obsidian screen)
 AREAS["pc"].append("tickrec_cs")       # day-ofprogram 2026-11-23: LE_TickRec.cs backfill (mcs + fake history server) + autopilot
