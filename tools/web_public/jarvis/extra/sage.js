@@ -82,7 +82,7 @@ export function createSage(o = {}) {
   let sc = null; const inScene = () => (sc && now() - sc.at < LIVES && sc.miss < 2 ? sc : null);
   function enter(raw) { const s = SCENE.open(raw); if (!s) return null; const same = inScene() && sc.s === s; sc = { s, m: SCENE.mem(s, raw, same ? sc.m : null), at: now(), miss: 0 }; return sc; }
   function scene(raw, t) {
-    const c = inScene(); if (c && t.split(' ').length < 13) { const m = SCENE.mem(c.s, raw, c.m), x = SCENE.on(c.s, raw, m); if (x) { sc = { ...c, m, at: now(), miss: 0 }; heard = { q: raw, text: x, private: true, at: now() }; return give(x, 'scene', { private: true }); } if (t.split(' ').length > 2 && !PASS.test(t)) c.miss++; }
+    const c = inScene(), o = SCENE.open(raw); if (c && t.split(' ').length < 13 && !(o && o !== c.s && o.text)) { const m = SCENE.mem(c.s, raw, c.m), x = SCENE.on(c.s, raw, m); if (x) { sc = { ...c, m, at: now(), miss: 0 }; heard = { q: raw, text: x, private: true, at: now() }; return give(x, 'scene', { private: true }); } if (t.split(' ').length > 2 && !PASS.test(t)) c.miss++; }
     const n = enter(raw), f = n && SCENE.first(n.s, raw, n.m); if (f) { L = null; G.drop(); heard = { q: raw, text: f, private: true, at: now() }; return give(f, 'scene', { private: true }); } const a = SCENE.alone(raw); return a ? give(a, 'scene') : null;
   }
   function read(text, op) {

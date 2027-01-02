@@ -28,6 +28,7 @@ talk([['how much house can i afford making 60k', /\$195,000/], ['what about 80k'
 talk([['i owe 8000 on a card at 24%', /\$160/], ['what if i pay 400 a month', /26 months/], ['what if i pay 150', /does not cover/], ['can i lower the rate', /^Call/]]); talk([['is it worth going to college', null], ['what about trade school', /apprentice/], ['which trade pays the most', /Elevator/]]);
 talk([['what is the stock market', /share/], ['is it gambling', /20 year/], ['why does it go down', /sell than buy/]]); talk([['how far is mars', /./], ['how long would it take to get there', /seven months/]]); talk([['i want to quit smoking', /./], ['i failed twice already', /data/]]);
 talk([['im buying a car', null], ['tell me about dinosaurs in the north', null], ['who won the game last night', null], ['what should i check', null]]);          // two sentences about something else: the scene is over
+talk([['is it worth going to college', null], ['how much house can i afford making 60k', /\$195,000/]]);
 // a dead end of somebody else leaves the open matter on the table
 { const S = createSage({ now: () => clock }); S.hear('how does a mortgage work'); S.hear('blorp the fnord of zing'); S.note('blorp the fnord of zing', { text: 'I do not have that one.', intent: 'no_answer' }); ok(/bank buys/.test((S.hear('simpler') || {}).text), 'dead end keeps the matter', ''); }
 // old matters are over after ten minutes
