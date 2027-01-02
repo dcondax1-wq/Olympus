@@ -104,7 +104,7 @@ export async function createMind(env) {
   }
 
   /* ------------------------------------------------------------------ the maker (../make/SEAM.md): "build me ..." starts at once and goes on beside the talk */
-  let maker = null; try { maker = createMaker({ get sample() { return sample; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, order: orders, now, web: !cfg.computer }); } catch (e) { maker = null; }
+  let maker = null; try { maker = createMaker({ get sample() { return sample; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, order: orders, now, web: !cfg.computer, measure: env.measure || null }); } catch (e) { maker = null; }
   const openThing = (opt) => { let id = (opt && opt.open) || ''; try { id = id || (env.openThing && env.openThing()) || (ui.thing && ui.thing()) || ''; } catch (e) { /* none */ } if (id) return String(id.id || id); const l = thread.last; return l && l.lane === 'make' && l.thing ? l.thing : ''; };
   /** his sentence to the maker first. A job = he gets its one line now; the work has its own stop and no question ends it. null = not for the maker */
   function workshop(q, opt) {
@@ -228,7 +228,7 @@ export async function createMind(env) {
       if (o.mail && o.mail.no) { thread.add({ q: Q, a: o.mail.no, lane: 'own', open: false }); return full({ text: o.mail.no, from: 'Your apps', private: true }); }
       if (r0.lane === 'mail' && bare) { const k = lookOf(Q, now()), a = k ? await doLook(Q, k, step) : null; if (a) return a; }
       draft = null; o.onNote = (t) => { step({ text: `Kept in mind: ${cut(t, 80)}`, kind: 'do' }); panels(); };
-      if (r0.back || /\b(?:page|site|website|deck|slides?|flyer|document|doc|letter|headline|section)\b/i.test(Q)) { const t = bare ? await thingText(o, Q) : null; if (t) o.thing = `${t.about}\n${cut(t.text, 5000)}`; }
+      if ((r0.back && (!r0.fresh || /\b(?:it|this|that|these|those|them)\b/i.test(Q))) || /\b(?:page|site|website|deck|slides?|flyer|document|doc|letter|headline|section)\b/i.test(Q)) { const t = bare ? await thingText(o, Q) : null; if (t) o.thing = `${t.about}\n${cut(t.text, 5000)}`; }
       talking(true); const r = await core.ask(Q, o); if (!draft && /^(?:(?:please|can you|could you|jarvis|help me)[, ]+)*(?:write|draft|compose|reword|answer|reply)\b.*\b(?:e-?mail|mail|reply)\b/i.test(Q) && r.text.length > 60 && apps && apps.list().some((x) => x.id === 'gmail')) r.follow = ['save it as a gmail draft', ...arr(r.follow)].slice(0, 2); if (draft) { const d = draft, body = `To: ${d.to || '(you fill it in)'}\nSubject: ${d.subject}\n\n${d.body}`; draft = null; const y = await confirm({ title: 'Save this as a Gmail draft?', text: body, yes: 'Save draft', no: 'No', edit: true }); if (y !== false) { const e = /^To: (.*)\nSubject: (.*)\n\n([\s\S]*)$/.exec(typeof y === 'string' ? y : body), s = await apps.saveDraft(e ? { to: e[1], subject: e[2], body: e[3], reply: d.reply } : d); r.text += `\n\n${s.msg}`; r.say = s.msg; } }
       return r;
     } catch (e) {
