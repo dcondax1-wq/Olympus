@@ -61,7 +61,8 @@ function inside(DARK) {
   }
   const DO = {
     deck() { toldOf = ''; tell(); },
-    slide(m) { const B = D.body, w = Math.max(1, B.clientWidth), n = m.by ? Math.round(B.scrollLeft / w) + m.by : m.n; B.scrollTo({ left: n * w, behavior: m.now || still() ? 'auto' : 'smooth' }); },
+    /* a soft move can stop halfway when the machine is busy: look again, and put the slide where it belongs */
+    slide(m) { const B = D.body, w = Math.max(1, B.clientWidth), last = Math.max(0, D.querySelectorAll('.slide').length - 1), n = Math.max(0, Math.min(last, m.by ? (goal >= 0 ? goal : Math.round(B.scrollLeft / w)) + m.by : m.n)); goal = n; B.scrollTo({ left: n * w, behavior: m.now || still() ? 'auto' : 'smooth' }); clearTimeout(goalT); goalT = later(() => { goal = -1; if (Math.abs(B.scrollLeft - n * w) > 2) B.scrollTo({ left: n * B.clientWidth, behavior: 'instant' }); }, 700); },
     css(m) { if (!sheet) { sheet = D.createElement('style'); D.head.append(sheet); } if (sheet.textContent !== m.v) sheet.textContent = m.v; D.documentElement.style.removeProperty('background'); D.documentElement.style.removeProperty('color-scheme'); },
     order(m) { order = m.ids; for (const id of order) if (P.has(id)) { const p = P.get(id), L = [p.a, ...kids(p), p.b]; for (const n of L) D.body.append(n); } for (const [id, p] of P) if (order.indexOf(id) < 0) { for (const n of kids(p)) n.remove(); p.a.remove(); p.b.remove(); P.delete(id); } },
     part, go(m) { const p = P.get(m.id); hands = 0; if (D.querySelector('.slide') && p && first(p)) { D.body.scrollTo({ left: first(p).offsetLeft, behavior: still() ? 'auto' : 'smooth' }); return; } roll(p ? first(p) : D.body, m.soft !== false); }, at(m) { W.scrollTo(0, m.y); }, pick(m) { picks = m.on; D.documentElement.style.cursor = picks ? 'crosshair' : ''; if (!picks && lit) { lit.style.outline = ''; lit = null; } },
@@ -77,7 +78,7 @@ function inside(DARK) {
   D.addEventListener('DOMContentLoaded', () => { const w = D.createTreeWalker(D.body, 128); const L = []; while (w.nextNode()) L.push(w.currentNode); for (const c of L) { if (c.data.slice(0, 3) === 'jv:') { const id = c.data.slice(3), b = L.find((x) => x.data === '/jv:' + id); if (b) { P.set(id, { a: c, b }); order.push(id); } } } ready = true; frame(() => frame(() => say({ jv: 'here' }))); later(() => say({ jv: 'here' }), 400); });
   /* the page's own script (page.js KIT: menus, sums, slides) talks to its parent; the locks close that door, so it gets this one, with two words only */
   /* the slide on show; the count is taken from the page as it is now, because slides come in while it is written */
-  let deck = null, toldOf = ''; const tell = () => { if (!deck) return; const of = D.querySelectorAll('.slide').length, x = (+deck.n || 0) + '/' + of; if (x === toldOf) return; toldOf = x; say({ jv: 'slide', n: +deck.n || 0, of, notes: String(deck.notes || '').slice(0, 2000) }); };
+  let deck = null, toldOf = '', goal = -1, goalT = 0; const tell = () => { if (!deck) return; const of = D.querySelectorAll('.slide').length, x = (+deck.n || 0) + '/' + of; if (x === toldOf) return; toldOf = x; say({ jv: 'slide', n: +deck.n || 0, of, notes: String(deck.notes || '').slice(0, 2000) }); };
   Object.defineProperty(W, '__jvp', { configurable: true, value: { postMessage(m) { if (m && m.k === 'slide') { deck = m; tell(); later(tell, 400); } else if (m && m.k === 'inputs' && m.v) { const v = {}; let i = 0; for (const k of Object.keys(m.v)) if (i++ < 80) v[String(k).slice(0, 60)] = +m.v[k] || 0; say({ jv: 'inputs', v }); } } } });
   void ready; void DARK; setInterval(() => say({ jv: 'beat' }), 2000); D.currentScript.remove();
 }
