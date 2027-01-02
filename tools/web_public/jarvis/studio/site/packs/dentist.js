@@ -52,7 +52,7 @@ export default {
     { k: 'x', q: 'What does your insurance pay?', opts: [['I have none', 1], ['About half', 0.5], ['About eighty percent', 0.2]] },
     { k: 'plus', q: 'Also ask about', opts: [['Night guard for grinding', 380], ['Whitening trays for home', 290], ['Fluoride varnish', 40]] }] },
   gal: { h: 'The office, before you come', caps: ['A waiting room with daylight', 'The chair, upright first', 'Your tooth on the screen', 'Shelf with the good headphones', 'Small toothbrush, big job', 'Garden behind the window'] },
-  area: { h: 'Our office in {town}', p: 'Ground floor, no steps, with parking behind the house and a bus stop across the street. If you come with a wheelchair or a stroller, tell us and the wide room is yours.' },
+  area: { h: 'Our office in {town}', p: 'If you come with a wheelchair, a walker or a stroller, tell us when you book and the wide room is yours. And if you are early, the waiting room is quiet and nobody can hear a drill from there.' },
   faq: [
     ['I have not been in years. Will you judge me?', 'No, it is one of the most common sentences we hear. We look at where things are today and what comes first, and nobody does blame.'],
     ['Does a root canal hurt?', 'With good numbing most people feel pressure and not pain. The tooth can be sore for a few days when you bite. What really hurts is usually the week before the treatment.'],

@@ -34,13 +34,13 @@ export default {
         ['Afternoon', [['2:30 PM', 'Snack, often made by the children'], ['3 PM', 'Outside again, water or bikes'], ['4:30 PM', 'Calm games, and pickup until six']]]] },
     { id: 'questions', type: 'checks', label: 'What to ask', what: 'Questions to ask at any daycare visit', why: { any: 'Parents on a tour forget everything, and the daycare that hands them the questions stays in mind.' },
       h: 'Ask these at every daycare', p: 'Here too. Tick the ones where the answer felt good.', list: [
-        ['How many children for each teacher, right now?', 'Count them yourself while you wait.'],
-        ['How long have the teachers been here?', 'Much coming and going is hard on small children.'],
+        ['How many children for each teacher, right now?', 'Count them yourself, and ask how long the teachers have been here.'],
+        
         ['What do you do when a child cries or hits?', 'Listen for words like hold, talk and name it, and not for corner.'],
         ['May I come by without calling?', 'The answer should be yes for parents, at any hour.'],
         ['Who is allowed to pick up, and how do you check?', 'A list, an ID, no exceptions for a friendly face.'],
         ['What happens when a child is sick?', 'Ask for the rule on fever and who calls you.'],
-        ['When were you inspected, and can I read it?', 'The state keeps a report, and a good place shows it without being asked twice.']], end: 'Five good feelings or more? Ask about the waiting list on the spot.' },
+        ['When were you inspected, and can I read it?', 'The state keeps a report, and a good place shows it without being asked twice.']], end: 'Four good feelings or more? Ask about the waiting list on the spot.' },
     { id: 'firstweek', type: 'care', label: 'The first week', what: 'How to make the first week easier', why: { any: 'The week before the start is when parents lie awake, so give them something to do.' },
       h: 'How to make the start easier', p: 'For both of you. Mostly for you.', list: [
         ['Two weeks before', 'Move nap and lunch toward our times, a quarter of an hour every other day.'],

@@ -60,7 +60,7 @@ export default {
     { k: 'x', q: 'Who is coming?', opts: [['Only me', 1], ['Me and one son', 1.75], ['Me and two sons', 2.5]] },
     { k: 'plus', q: 'For the weeks between', opts: [['One clean up between cuts', 15], ['A tin of clay, lasts two months', 10], ['Beard oil', 9]] }] },
   gal: { h: 'From the chair', caps: ['Low fade, natural top', 'Hot towel, eyes closed', 'First haircut, still smiling', 'The line behind the ear', 'Brushes before opening', 'Saturday on the bench'] },
-  area: { h: 'The shop in {town}', p: 'Ground floor, big window, a bench outside when it is warm. There is free parking behind the building after five and all day on Saturday.' },
+  area: { h: 'The shop in {town}', p: 'Ground floor, big window, a bench outside when it is warm. Look for the striped pole, and if every chair is taken you can wait outside with your coffee.' },
   faq: [
     ['Do I need an appointment?', 'It helps, above all on Fridays and Saturdays. Walk-ins sit on the bench and get the next free chair, usually within half an hour on weekdays. The page shows free times for today.'],
     ['How often should I get a haircut?', 'For a fade every two to three weeks, for a normal cut every four to six. When you start pushing it around in the mirror, it is time.'],

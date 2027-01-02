@@ -55,7 +55,7 @@ export default {
     { k: 'rate', q: 'How do you pay?', opts: [['Pass of ten', 17], ['Single classes', 20], ['Student or senior pass', 13.5]] },
     { k: 'plus', q: 'With it', opts: [['Rent a mat each time', 12], ['One private hour', 85], ['Sunday workshop', 38]] }] },
   gal: { h: 'The room', caps: ['Sixteen mats, no mirrors', 'Morning, before anybody talks', 'Blocks, much used', 'The man in the back row', 'Feet up the wall', 'Tea on the bench'] },
-  area: { h: 'Find the studio in {town}', p: 'Upstairs, past the bicycle shop, with a door that is open from fifteen minutes before class. Street parking is easy before nine, and in the evening the lot behind the bakery is free.' },
+  area: { h: 'Find the studio in {town}', p: 'Upstairs, past the bicycle shop, with a door that is open from fifteen minutes before class. If you are new and cannot find it, call, and somebody comes down in socks.' },
   faq: [
     ['I am not flexible. Can I still come?', 'Yes, that is the usual reason to start. Slow flow or the four week course are made for it, and you get blocks that bring the floor closer.'],
     ['What do I need to bring?', 'Clothes you can move in and a bottle of water. Mats, blocks and blankets are here and get wiped after each class.'],

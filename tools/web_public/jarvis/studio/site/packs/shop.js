@@ -35,7 +35,7 @@ export default {
         ['My niece turns seven', 'A game for two to four', 'Ask if she can read yet. Then add a tiny thing she can open first.'],
         ['I forgot, and it is today', 'A gift box, ten minutes', 'Tell us the person while you park. It looks as if you had planned it for weeks.'],
         ['It is for me', 'The good mug', 'You use it every day, so it costs about a cent each time. That is how we explain it to ourselves.']] },
-    { id: 'budget', type: 'compare', label: 'Gifts by price', what: 'Ideas for ten, thirty and sixty dollars', why: { any: 'A number is the one thing a gift buyer does know.' },
+    { id: 'budget', type: 'compare', label: 'Gifts by price', what: 'Ideas from ten to a hundred dollars', why: { any: 'A number is the one thing a gift buyer does know.' },
       h: 'How much would you like to spend?', p: 'A few things that have never come back.', cols: ['For a friend', 'For a couple', 'For a child'], rows: [
         ['About $10', 'Card and a bar of soap', 'Linen towel', 'Pocket puzzle'],
         ['About $30', 'Mug and good tea', 'Serving board', 'Card game and pencils'],
@@ -53,7 +53,7 @@ export default {
     { k: 'x', q: 'How many boxes?', opts: [['One', 1], ['Five, for the team', 4.75], ['Ten, for clients', 9]] },
     { k: 'plus', q: 'And then', opts: [['Bike courier in town', 9], ['Sent by mail', 13], ['Handwritten card', 5]] }] },
   gal: { h: 'On the shelves this week', caps: ['Bowls, none alike', 'The window on a gray day', 'Ribbon drawer', 'A game with no battery', 'Two lamps, warm light', 'Somebody choosing for an hour'] },
-  area: { h: 'Drop in, we are in {town}', p: 'In the row with the bakery and the shoe repair, green door, bell on top. Parking is free for thirty minutes in front, and dogs get a biscuit.' },
+  area: { h: 'Drop in, we are in {town}', p: 'In the row with the bakery and the shoe repair, green door, bell on top. Dogs are welcome and get a biscuit, children get the basket with the wooden animals.' },
   faq: [
     ['Can I return a gift?', 'Yes, within thirty days, if it was not used. With the receipt you get your money back, without one you get store credit, and nobody asks why.'],
     ['Do you wrap things?', 'Always, and it is free. Choose brown paper or the pattern of the month, and tell us if it has to survive a suitcase.'],

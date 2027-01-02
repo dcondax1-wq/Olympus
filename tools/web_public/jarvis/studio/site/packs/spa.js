@@ -53,7 +53,7 @@ export default {
     { k: 'x', q: 'For how many?', opts: [['Just me', 1], ['Two, side by side', 2]] },
     { k: 'plus', q: 'A little more', opts: [['An hour in the sauna', 25], ['Scalp massage, 15 minutes', 20], ['Soup and bread after', 14]] }] },
   gal: { h: 'The rooms', caps: ['Stones in warm water', 'The basket for phones', 'Blankets from the dryer', 'Sauna, small and quiet', 'Tea at the window', 'Two tables, one room'] },
-  area: { h: 'Coming to us in {town}', p: 'In a quiet side street, with four parking spots behind the house and a coat rack for the big jackets. The doorbell is switched off during treatments, so please just walk in.' },
+  area: { h: 'Coming to us in {town}', p: 'In a quiet side street, with a coat rack for the big jackets and slippers in every size. The doorbell is switched off during treatments, so please just walk in.' },
   faq: [
     ['Do I have to take everything off?', 'No, you undress as far as you are comfortable, and many people keep their underwear on. We leave the room while you do it, and you stay under a blanket the entire time.'],
     ['How often should I get a massage?', 'Once a month keeps most people loose, and every two weeks can make sense in a hard season. If you only come twice a year, that is two good days.'],

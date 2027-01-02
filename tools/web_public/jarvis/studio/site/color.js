@@ -27,7 +27,7 @@ export function shade(P, n) {
 }
 /** "make it blue", "navy and orange": the whole palette follows, not only the buttons */
 export function paint(P, a, b) {
-  const A = NAMED[a] || a, B = b ? NAMED[b] || b : '', gray = (c) => hsl(c)[1] < 0.1, dark = lum(P.paper) < 0.12;
+  const plain = /^(?:white|cream|beige|ivory|black|charcoal|gr[ae]y|silver)$/; if (b && plain.test(b) && !plain.test(a)) b = ''; else if (b && plain.test(a) && !plain.test(b)) [a, b] = [b, '']; const A = NAMED[a] || a, B = b ? NAMED[b] || b : '', gray = (c) => hsl(c)[1] < 0.1, dark = lum(P.paper) < 0.12;
   if (dark) { const ac = readable(B || A, P.paper, 4.6); return { ...P, paper: gray(A) ? P.paper : mix(mix(A, '#000000', 0.86), P.paper, 0.3), tint: gray(A) ? P.tint : mix(A, '#000000', 0.78), deep: lum(A) > 0.4 ? mix(A, '#000000', 0.45) : A, dink: '#ffffff', ac, on: on(ac) }; }
   const strong = lum(A) > 0.42 ? mix(A, '#000000', 0.42) : A, ac = readable(B || strong, '#ffffff', 4.6), paper = /^(?:white|black|charcoal|gr[ae]y|silver)$/.test(a) ? '#ffffff' : mix(A, '#ffffff', 0.965), deep = lum(A) > 0.1 ? mix(A, '#05070c', 0.62) : mix(A, '#05070c', 0.15);
   return { ...P, paper, tint: a === 'white' ? '#f4f5f6' : mix(A, '#ffffff', lum(A) > 0.5 ? 0.62 : 0.87), ink: mix(deep, '#000000', 0.35), deep, dink: mix(A, '#ffffff', 0.9), ac, on: on(ac) };

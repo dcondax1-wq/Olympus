@@ -58,7 +58,7 @@ export default {
     { k: 'x', q: 'How much hair do you have?', opts: [['Fine or normal', 1], ['Thick', 1.15], ['Very thick or tight curls', 1.3]] },
     { k: 'plus', q: 'Treat yourself', opts: [['Bond repair', 35], ['Gloss', 55], ['Ten minutes of head massage', 15]] }] },
   gal: { h: 'In daylight, not in filters', caps: ['Honey pieces, soft root', 'Curls, cut dry', 'Bob on a humid day', 'Foils and a good novel', 'Up, with two loose strands', 'Gray, and proud of it'] },
-  area: { h: 'Visit us in {town}', p: 'Five chairs, big north window, a door that stays open when the weather allows it. Parking is on the street, and for color appointments choose the four hour zone.' },
+  area: { h: 'Visit us in {town}', p: 'Five chairs, big north window, a door that stays open when the weather allows it. If you come for color, plan your parking for three hours and not for one.' },
   faq: [
     ['How long does balayage take?', 'Plan four hours with wash, toner and blow-dry, sometimes five for very thick hair. We have outlets, coffee and a quiet corner if you need to work.'],
     ['Do I need a patch test?', 'If you have never colored your hair here, or ever reacted to dye, yes. It takes two minutes, 48 hours before. Allergies can also start after years, so tell us about any itching.'],

@@ -7,7 +7,7 @@ export default {
   go: 'Start free', call: 'See a demo',
   strip: ['Free for three people', 'No card to start', 'Your data, exported anytime', 'Works without signal'],
   about: { h: 'Work does not get lost in big projects. It gets lost in small sentences.',
-    p: ['Can you send me that. I will look into it. We should really fix the door. Ten of those are spoken in every meeting, three are written down, and two weeks later somebody says I thought you had it, and a customer has been waiting the entire time.',
+    p: ['Can you send me that, I will look into it, we should really fix the door. Ten of those are spoken in every meeting, and three are written down. Two weeks later somebody says I thought you had it, and a customer has been waiting the entire time.',
       'We built a place for exactly those sentences, with room for what, who and when and not much else. It takes four seconds to add one, you do not need a course to use it, and if you ignore it for a day, it tells you once, politely.'] },
   svc: { h: 'What it does', p: 'Six things, and a long list of things we left out on purpose.', list: [
     { n: 'Add it in one line', t: 'Type send the quote to the bakery, Anna, Friday, and it knows the task, the person and the day. It works from the keyboard, from your phone, by voice in the car and by forwarding an email.', from: '', i: 'pen' },
@@ -15,7 +15,7 @@ export default {
     { n: 'Hand it over', t: 'Pass a task on with everything that belongs to it, such as the files, the history and the reason. The other person says yes or not me, so nothing is ever dropped between two desks.', from: '', i: 'hand' },
     { n: 'Things that repeat', t: 'The rent, the backup, watering the plant in the hallway. Say every second Tuesday, and it comes back by itself, to the next person in turn if you like.', from: '', i: 'recycle' },
     { n: 'Works offline', t: 'In the basement, in the plane, at the customer in the woods. Write as usual, and it sorts itself out when you are connected again, without asking you which version is the right one.', from: '', i: 'plane' },
-    { n: 'Plays with your tools', t: 'Calendar, email, team chat and spreadsheets, connected in two clicks each. Developers find an open interface with examples that run, and a test account that never expires.', from: '', i: 'code' }] },
+    { n: 'Plays with your tools', t: 'Calendar, email, team chat and spreadsheets, each connected in two clicks and disconnected just as easily. Developers find an open interface with examples that run, and a test account that never expires.', from: '', i: 'code' }] },
   steps: { h: 'Running before your coffee is cold', list: [
     ['Open it', 'In the browser or on the phone, with your email and nothing else.'],
     ['Write down three real things', 'Not test one, test two. Take something that has been annoying you since Monday.'],
@@ -49,15 +49,15 @@ export default {
     { id: 'line', type: 'band', label: 'Why', what: 'The reason for the product, in large type', why: { any: 'One sentence people repeat to a colleague does more than a page of features.' },
       h: 'Nobody forgets on purpose. They just had no place to put it.', p: 'So we made a place, and we try hard to keep it small.' }],
   calc: { h: 'What would it cost your team?', p: 'Count everybody who has to get something done. People who only look are free.', base: 0, per: 'month', note: 'Example prices without tax. Up to three people it costs nothing at all.', fields: [
-    { k: 'per', q: 'How many people?', min: 4, max: 60, step: 1, start: 8, unit: 'people', rate: 8 },
+    { k: 'per', q: 'How many people get things done?', min: 4, max: 60, step: 1, start: 8, unit: 'people', rate: 8 },
     { k: 'rate', q: 'Which plan?', opts: [['Team', 8], ['Company', 15]] },
-    { k: 'x', q: 'How do you pay?', opts: [['Month by month', 1], ['Once a year', 0.8], ['School or charity', 0.5]] },
+    { k: 'x', q: 'How would you like to pay?', opts: [['Month by month', 1], ['Once a year', 0.8], ['School or charity', 0.5]] },
     { k: 'plus', q: 'Help at the start', opts: [['We move your old lists over', 90], ['An hour of training for all', 120]] }] },
   gal: { h: 'What you will see', caps: ['Today, nothing late', 'One line, understood', 'Handed over at 4:12', 'On a tablet by the register', 'Dark, for the late shift', 'Offline in the basement'] },
   area: { h: 'Made in {town}, used anywhere', p: 'It runs in the browser, on phones and tablets, and your board looks the same on all of them. Right now it speaks English and Spanish, and dates follow your country.' },
   faq: [
     ['Is there really a free plan?', 'Yes, for up to three people and without an end date. We earn money when your team grows, so there is no reason to annoy you before that.'],
-    ['What happens to my data?', 'It is encrypted on the way and on the server, and we do not sell it or train anything with it. You can download or delete all of it in the settings.'],
+    ['What happens to my data?', 'It is used to run your board and for nothing else, and we do not sell it. You can download or delete all of it in the settings.'],
     ['Can I import what I have?', 'From a spreadsheet, a text file or the larger task apps, yes. You see a preview first, and one click takes it back if it looks wrong.'],
     ['Do my customers need an account?', 'No, you can share one task by link, and they can answer without signing up. They see only that one thing.'],
     ['How do I cancel?', 'In the settings, in two clicks, with no call and no survey. You keep access until the end of what you paid for, and then you drop to the free plan.'],

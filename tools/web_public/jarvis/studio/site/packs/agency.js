@@ -17,7 +17,7 @@ export default {
     { n: 'Words and pictures', t: 'Texts, photos of your real people, short films from a normal workday, a mail your customers open. We come by for half a day, and that gives you enough for about three months.', from: '900', i: 'camera' },
     { n: 'An hour of honest advice', t: 'You have an offer from somebody else, a logo that divides the office, or a feeling that something is off. We look at it before the call and tell you what we would do, in sixty minutes.', from: '160', per: 'hour', i: 'chat' }] },
   steps: { h: 'How we work together', list: [
-    ['A talk, no slides', 'Thirty minutes. What you do, who pays you, what you already tried. If we are not the right ones, you get a name.'],
+    ['A talk, no slides', 'Thirty minutes about what you do, who pays you and what you already tried. If we are not the right ones, you get a name.'],
     ['We look at the facts', 'Your page, your numbers, three customers. You only need to open the doors for us.'],
     ['You get the plan and the price', 'Two pages, in order of what helps first. You may cross things out.'],
     ['One page every month', 'What we did, what it brought, what comes next. And a call, if you like to hear it better.']] },
@@ -27,14 +27,14 @@ export default {
     ['They say what they do not know', 'Nobody can promise you a place on a search page or a number of sales. We can promise the work, the date, and a straight look at the result.'],
     ['They make fewer things', 'One good page beats five channels with nobody home. We add the second thing when the first one runs without us pushing.']] },
   more: [
-    { id: 'selftest', type: 'checks', label: 'Test your page', what: 'A seven point test of his own website', why: { any: 'An owner who tests his own page for three minutes sees the problem himself, and that is better than any pitch.' },
+    { id: 'selftest', type: 'checks', label: 'Test your page', what: 'A quick test of his own website', why: { any: 'An owner who tests his own page for three minutes sees the problem himself, and that is better than any pitch.' },
       h: 'Test your own website in three minutes', p: 'Take your phone, switch off the Wi-Fi and go to your page. Tick what goes wrong.', list: [
         ['You counted past three before it opened', 'Many people are gone by then, above all the ones in a hurry.'],
         ['A stranger could not say what you do', 'Show the first screen to somebody for five seconds, and then ask.'],
         ['You had to search for the phone number', 'It should be one tap away on each page.'],
         ['There is no price, not even a range', 'People do not ask, they assume it is too much and leave.'],
         ['The pictures show nobody from your company', 'The smiling people with headsets are on ten thousand other pages.'],
-        ['The newest thing on it is two years old', 'Visitors wonder whether you are still in business.'],
+        
         ['You sent yourself a message and nothing came', 'Broken forms are more common than anybody admits.']], end: 'One or two: an afternoon of work. Four or more: that is where your calls are getting lost.' },
     { id: 'whom', type: 'compare', label: 'Who should do it?', what: 'Agency, freelancer, employee or do it yourself', why: { any: 'Everybody weighs this question in private, so put it on the table.' },
       h: 'Agency, freelancer, or somebody of your own?', p: 'We are one of these, so read it with a grain of salt.', cols: ['Costs', 'Good at', 'Gets hard when'], rows: [

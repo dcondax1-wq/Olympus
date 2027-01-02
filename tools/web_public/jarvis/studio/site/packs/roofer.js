@@ -29,11 +29,11 @@ export default {
   more: [
     { id: 'storm', type: 'first', label: 'Leak right now', what: 'What to do while water is coming in', why: { any: 'People with a leak search at night and call whoever helps first.', rain: 'It rains about {rain} days a year in {town}, so the page must help on a wet night.', snow: 'Snow and ice push water under shingles in {town}, often on a weekend.' },
       h: 'Water coming in right now?', p: 'Four things you can do before anybody arrives. Stay off the roof, it is slippery when wet.', list: [
-        ['Catch it and give it a way', 'Bucket under the drip. If the ceiling bulges, put a bucket below and poke a small hole in the lowest point, so it drains there instead of spreading.'],
+        ['Catch it, then let it drain', 'Bucket under the drip. If the ceiling bulges, put a bucket below and poke a small hole in the lowest point, so it drains there instead of spreading.'],
         ['Keep away from wet power', 'If water runs near a lamp or an outlet, switch off that circuit at the panel, as long as you can reach it with dry feet.'],
         ['Move and cover', 'Furniture out of the way, plastic or towels over what cannot move.'],
         ['Take pictures, then call', 'The ceiling, the floor, the yard. Time and date help you later with the insurance.']] },
-    { id: 'signs', type: 'checks', label: 'Seven signs', what: 'A roof check he can do from the ground', why: { any: 'A list to tick keeps people on the page and ends in a call.' },
+    { id: 'signs', type: 'checks', label: 'Seven signs', what: 'A roof check people can do from the ground', why: { any: 'A list to tick keeps people on the page and ends in a call.' },
       h: 'Seven signs you can see from the ground', p: 'Walk once around the house with a cup of coffee. Tick what you find.', list: [
         ['Dark streaks or bald spots', 'The grit on the shingles is wearing off, and sun gets to the layer below.'],
         ['Grit in the gutters', 'A handful after a storm is normal. A lot of it every time means the shingles are aging.'],

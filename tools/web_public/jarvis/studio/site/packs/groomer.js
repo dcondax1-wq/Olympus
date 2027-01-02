@@ -1,6 +1,6 @@
 // Pet groomer: what the page says. Format: README.md
 export default {
-  id: 'groomer', say: 'dog grooming salon', thing: 'coat', town: 'Albuquerque',
+  id: 'groomer', say: 'dog grooming salon', thing: 'coat', town: 'Tucson',
   names: ['Shake Dry Grooming', 'The Patient Brush', 'Burr & Bubbles Pet Salon'],
   hero: { h: ['Your dog has eyes. We found them.', 'Hug the dog again.', 'Clean dog, clean couch, clean car.'],
     sub: 'Baths, haircuts, nails and a lot of patience for dogs and calm cats in {town}. One pet, one table, one groomer from start to finish, and no dog sits in a cage under a hot dryer.' },

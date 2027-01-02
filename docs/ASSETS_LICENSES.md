@@ -144,6 +144,7 @@ and that the whole folder stays inside the size budget (<= 25 MB for the site, <
 | Asset | Author | Source | Licence | Files |
 |---|---|---|---|---|
 | 60-second website pictures: BarberShopChair_01, Camera_01, croissant, cakes, rubber_duck_toy, ornate_mirror_01, modern_arm_chair_01, lightbulb_01, crossfit_gym | Poly Haven | https://polyhaven.com | CC0 | jarvis/site60/img/ |
+| 60-second website car (red, blue, green; treated as the Car Concept model, which our own car demo uses) | Eric Chadwick, Darmstadt Graphics Group GmbH | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept | CC BY 4.0 (changed; credit in the foot of every made site that shows it) | jarvis/site60/img/d-*.webp |
 | 60-second website tulips | own Blender render | this repo | own | jarvis/site60/img/tulips-*.webp |
 | 60-second website and studio fonts (32) | see the file | Google Fonts | OFL 1.1 | jarvis/site60/f/OFL.txt |
 | icons inside made websites (71 drawings, from lucide-static 1.98.0) | Lucide contributors | https://www.npmjs.com/package/lucide-static | ISC | jarvis/studio/site/icons.js |
@@ -183,7 +184,6 @@ Pictures a made website may use (`jarvis/studio/shelf.js`). Only CC0, public dom
 | Construction Blueprint | Burst | https://picography.co/construction-blueprint/ | CC0 | jarvis/studio/img/contractor-1.webp |
 | Saw Blade Tool | Birch Landing Home | https://picography.co/saw-blade-tool/ | CC0 | jarvis/studio/img/contractor-2.webp |
 | Children Toys Background | Birch Landing Home | https://picography.co/children-toys-background/ | CC0 | jarvis/studio/img/daycare-1.webp |
-| Hot Air Balloons | Bonnie Moreland | https://picography.co/hot-air-balloons/ | CC0 | jarvis/studio/img/daycare-4.webp |
 | Apple Slices Organic | Burst | https://picography.co/apple-slices-organic/ | CC0 | jarvis/studio/img/dentist-2.webp |
 | Red & Green Apples | Freestocks.org | https://picography.co/red-green-apples/ | CC0 | jarvis/studio/img/dentist-4.webp |
 | Vintage Car Headlight | Travis Soule | https://picography.co/vintage-car-headlight/ | CC0 | jarvis/studio/img/detailer-6.webp |
@@ -192,7 +192,6 @@ Pictures a made website may use (`jarvis/studio/shelf.js`). Only CC0, public dom
 | Dog Face Pet | Joe deSousa | https://picography.co/dog-face-pet/ | CC0 | jarvis/studio/img/dogs-3.webp |
 | Dog Beagle Pet | Joe deSousa | https://picography.co/dog-beagle-pet/ | CC0 | jarvis/studio/img/dogs-4.webp |
 | Walking Dog Beach | Humphrey Muleba | https://picography.co/walking-dog-beach/ | CC0 | jarvis/studio/img/dogs-5.webp |
-| Sleeping Dog Paws | Dan Gold | https://picography.co/sleeping-dog-paws/ | CC0 | jarvis/studio/img/dogs-6.webp |
 | Brown Dog Animal | Kristin Hardwick | https://picography.co/brown-dog-animal/ | CC0 | jarvis/studio/img/dogs-7.webp |
 | Shiba Inu - Forest Dog Walk | Picography | https://picography.co/shiba-inu-forest-dog-walk/ | CC0 | jarvis/studio/img/dogs-8.webp |
 | Idea | Alex Knight | https://picography.co/idea/ | CC0 | jarvis/studio/img/electrician-1.webp |
@@ -208,7 +207,7 @@ Pictures a made website may use (`jarvis/studio/shelf.js`). Only CC0, public dom
 | Chicken Tacos | Jakub Kapusnak | https://picography.co/chicken-tacos/ | CC0 | jarvis/studio/img/foodtruck-3.webp |
 | Burger Beef Sauce | Jakub Kapusnak | https://picography.co/burger-beef-sauce/ | CC0 | jarvis/studio/img/foodtruck-4.webp |
 | Summer Barbecue | Jakub Kapusnak | https://picography.co/summer-barbecue/ | CC0 | jarvis/studio/img/foodtruck-5.webp |
-| Gym Interior | Humphrey Muleba | https://picography.co/gym-interior/ | CC0 | jarvis/studio/img/gym-1.webp |
+| Gym Interior (maker's name painted out by us) | Humphrey Muleba | https://picography.co/gym-interior/ | CC0 | jarvis/studio/img/gym-1.webp |
 | Fitness Weights Background | Kristin Hardwick | https://picography.co/fitness-weights-background/ | CC0 | jarvis/studio/img/gym-2.webp |
 | Climbing Rope Hands | Burst | https://picography.co/climbing-rope-hands/ | CC0 | jarvis/studio/img/gym-4.webp |
 | Indoor Rock Climber | Burst | https://picography.co/indoor-rock-climber/ | CC0 | jarvis/studio/img/gym-5.webp |
@@ -222,7 +221,6 @@ Pictures a made website may use (`jarvis/studio/shelf.js`). Only CC0, public dom
 | Gas Stove Burner | Tim Sullivan | https://picography.co/gas-stove-burner/ | CC0 | jarvis/studio/img/hvac-4.webp |
 | Campfire Flames | Free Nature Stock | https://picography.co/campfire-flames/ | CC0 | jarvis/studio/img/hvac-6.webp |
 | Patio Furniture Deck | Tarren Bailey | https://picography.co/patio-furniture-outdoor/ | CC0 | jarvis/studio/img/landscaper-5.webp |
-| Green Field Path | Tarren Bailey | https://picography.co/green-field-path/ | CC0 | jarvis/studio/img/landscaper-6.webp |
 | Grass Dew Rain | Free Nature Stock | https://picography.co/grass-dew-rain/ | CC0 | jarvis/studio/img/landscaper-7.webp |
 | Macro Flower Garden | Bernard Spragg | https://picography.co/macro-flower-garden/ | CC0 | jarvis/studio/img/landscaper-8.webp |
 | Chalkboard Chalk Background | Flat Lay Photos | https://picography.co/chalkboard-chalk-background/ | CC0 | jarvis/studio/img/lessons-1.webp |
@@ -236,24 +234,23 @@ Pictures a made website may use (`jarvis/studio/shelf.js`). Only CC0, public dom
 | Speedometer Car Dashboard | Travis Soule | https://picography.co/speedometer-car-dashboard/ | CC0 | jarvis/studio/img/mechanic-6.webp |
 | Highway Road Ahead | Burst | https://picography.co/highway-road-ahead/ | CC0 | jarvis/studio/img/mover-1.webp |
 | Car Road Mountains | Bernard Spragg | https://picography.co/car-road-mountains/ | CC0 | jarvis/studio/img/mover-2.webp |
+| Moving boxes in a sunny room | own Blender render (tonight) | this repo | own | jarvis/studio/img/mover-3.webp |
 | Scenic Mountain Lake | Bernard Spragg | https://picography.co/scenic-mountain-lake/ | CC0 | jarvis/studio/img/nature-1.webp |
 | Snowy Mountains Road | Bernard Spragg | https://picography.co/snowy-mountains-road/ | CC0 | jarvis/studio/img/nature-2.webp |
 | Winding Forest Road | Burst | https://picography.co/winding-forest-road/ | CC0 | jarvis/studio/img/nature-3.webp |
 | Cliff Ocean Waves | Brodie Vissers | https://picography.co/cliff-ocean-waves/ | CC0 | jarvis/studio/img/nature-4.webp |
-| Travel Accessories | Freephotos.cc | https://picography.co/travel-accessories/ | CC0 | jarvis/studio/img/nature-5.webp |
 | Clear Lake & Mountains | Eberhard Grossgasteiger | https://picography.co/clear-lake-mountains/ | CC0 | jarvis/studio/img/nature-6.webp |
 | Man Working at a Desk | Burst | https://picography.co/man-working-at-a-desk/ | CC0 | jarvis/studio/img/office-1.webp |
 | Business Laptop & Plans | Energepic | https://picography.co/business-laptop-plans/ | CC0 | jarvis/studio/img/office-2.webp |
 | Notepad & Pen on Desk | NegativeSpace | https://picography.co/notepad-pen-desk/ | CC0 | jarvis/studio/img/office-3.webp |
 | Tall Building Sky | One Idea LLC | https://picography.co/tall-building-sky/ | CC0 | jarvis/studio/img/office-4.webp |
-| Computer & Calculator | Energepic | https://picography.co/computer-calculator/ | CC0 | jarvis/studio/img/office-5.webp |
-| Skyscraper Architecture Building | Joe deSousa | https://picography.co/skyscraper-architecture-building/ | CC0 | jarvis/studio/img/office-6.webp |
+| Computer & Calculator (maker's name painted out by us) | Energepic | https://picography.co/computer-calculator/ | CC0 | jarvis/studio/img/office-5.webp |
 | Color Swatches Book | Tim Sullivan | https://picography.co/color-swatches-book/ | CC0 | jarvis/studio/img/painter-2.webp |
 | Paintbrush Flat Lay | Birch Landing Home | https://picography.co/paintbrush-flat-lay/ | CC0 | jarvis/studio/img/painter-3.webp |
 | Paint Can Color | Sarah Pflug | https://picography.co/paint-can-color/ | CC0 | jarvis/studio/img/painter-4.webp |
 | Yellow Door and Wall | Burst | https://picography.co/yellow-door-and-wall/ | CC0 | jarvis/studio/img/painter-5.webp |
-| Camera Lens Photography | Kristin Hardwick | https://picography.co/camera-lens-photography/ | CC0 | jarvis/studio/img/photographer-1.webp |
-| Photography Equipment | DoNotErase | https://picography.co/photography-equipment/ | CC0 | jarvis/studio/img/photographer-2.webp |
+| Camera Lens Photography (maker's name painted out by us) | Kristin Hardwick | https://picography.co/camera-lens-photography/ | CC0 | jarvis/studio/img/photographer-1.webp |
+| Photography Equipment (maker's name painted out by us) | DoNotErase | https://picography.co/photography-equipment/ | CC0 | jarvis/studio/img/photographer-2.webp |
 | Stack of Photos | MMT | https://picography.co/stack-photos-polaroid-wood-desk/ | CC0 | jarvis/studio/img/photographer-3.webp |
 | Camera Film | Freestocks.org | https://picography.co/camera-film/ | CC0 | jarvis/studio/img/photographer-4.webp |
 | Camera Lens Closeup | Camera Settings | https://picography.co/camera-lens-closeup/ | CC0 | jarvis/studio/img/photographer-5.webp |
@@ -262,7 +259,6 @@ Pictures a made website may use (`jarvis/studio/shelf.js`). Only CC0, public dom
 | Pasta Cooking | Burst | https://picography.co/pasta-cooking/ | CC0 | jarvis/studio/img/pizza-4.webp |
 | Valves & Dials (the maker's text on the dial painted out by us) | Little Visuals | https://picography.co/valves-dials/ | CC0 | jarvis/studio/img/plumber-5.webp |
 | Vacation Resort Window | Joe deSousa | https://picography.co/vacation-resort-window/ | CC0 | jarvis/studio/img/realestate-1.webp |
-| Brick Building Door | Bernard Spragg | https://picography.co/brick-building-door/ | CC0 | jarvis/studio/img/realestate-2.webp |
 | Balcony Building City | Dan Gold | https://picography.co/balcony-building-city/ | CC0 | jarvis/studio/img/realestate-4.webp |
 | Pouring Wine Glasses | Burst | https://picography.co/pouring-wine-glasses/ | CC0 | jarvis/studio/img/restaurant-1.webp |
 | Steak Potato Restaurant | Picography | https://picography.co/steak-potato-restaurant/ | CC0 | jarvis/studio/img/restaurant-2.webp |
@@ -272,7 +268,6 @@ Pictures a made website may use (`jarvis/studio/shelf.js`). Only CC0, public dom
 | Row Cocktails Bar | Picography | https://picography.co/row-cocktails-bar/ | CC0 | jarvis/studio/img/restaurant-9.webp |
 | Roof Shingle Pattern | Bernard Spragg | https://picography.co/roof-shingle-pattern/ | CC0 | jarvis/studio/img/roofer-4.webp |
 | Fashion Cosmetics Background | Sarah Pflug | https://picography.co/fashion-cosmetics-background/ | CC0 | jarvis/studio/img/salon-1.webp |
-| Makeup Brush Set | Freestocks.org | https://picography.co/makeup-brush-set/ | CC0 | jarvis/studio/img/salon-2.webp |
 | Pink Roses Macro | Tim Sullivan | https://picography.co/pink-roses-macro/ | CC0 | jarvis/studio/img/salon-3.webp |
 | Makeup Bag Cosmetic | Dee Worrall | https://picography.co/makeup-bag-cosmetic/ | CC0 | jarvis/studio/img/salon-4.webp |
 | Top Purse Shoes | Nordwood Themes | https://picography.co/top-purse-shoes/ | CC0 | jarvis/studio/img/shop-1.webp |
@@ -311,7 +306,6 @@ Pictures a made website may use (`jarvis/studio/shelf.js`). Only CC0, public dom
 | NASA photo S84-27031 | NASA | https://images.nasa.gov/details/S84-27031 | public domain (NASA media guidelines; no NASA logo, no endorsement) | jarvis/studio/img/space-1.webp |
 | NASA photo iss054e022823 | NASA | https://images.nasa.gov/details/iss054e022823 | public domain (NASA media guidelines; no NASA logo, no endorsement) | jarvis/studio/img/space-2.webp |
 | NASA photo iss045e013851 | NASA | https://images.nasa.gov/details/iss045e013851 | public domain (NASA media guidelines; no NASA logo, no endorsement) | jarvis/studio/img/space-3.webp |
-| NASA photo iss071e439624 | NASA | https://images.nasa.gov/details/iss071e439624 | public domain (NASA media guidelines; no NASA logo, no endorsement) | jarvis/studio/img/space-7.webp |
 | Garage bay, our render with Poly Haven models and textures (agency/demos/garage/credits.json) | own render / Poly Haven | https://polyhaven.com | CC0 | agency/demos/garage/bay.webp |
 | Water beads, made by us (agency/demos/gloss/credits.json) | own render | this repo | own | agency/demos/gloss/beads.webp |
 | Barber shop, our Blender render with Poly Haven models (list: agency/demos/chair/credits.json) | own render / Poly Haven | https://polyhaven.com | CC0 | agency/demos/chair/img/dark.webp, jarvis/studio/img/barber-2.webp, agency/demos/chair/img/leather.webp, agency/demos/chair/img/steamer.webp, jarvis/studio/img/barber-5.webp |
@@ -327,14 +321,12 @@ Pictures a made website may use (`jarvis/studio/shelf.js`). Only CC0, public dom
 | brown_photostudio_01 (a crop of the 360 scene) | Poly Haven | https://polyhaven.com/a/brown_photostudio_01 | CC0 | agency/f/kit/img/mirror-room-w.webp |
 | brown_photostudio_02 (a crop of the 360 scene) | Poly Haven | https://polyhaven.com/a/brown_photostudio_02 | CC0 | agency/f/kit/img/kitchen-w.webp, agency/f/kit/img/loft-window-w.webp |
 | distribution_board (a crop of the 360 scene) | Poly Haven | https://polyhaven.com/a/distribution_board | CC0 | agency/f/kit/img/old-board-w.webp |
-| kiara_interior (a crop of the 360 scene) | Poly Haven | https://polyhaven.com/a/kiara_interior | CC0 | agency/f/kit/img/wood-kitchen-w.webp |
 | ladybrand_heritage_house (a crop of the 360 scene) | Poly Haven | https://polyhaven.com/a/ladybrand_heritage_house | CC0 | agency/f/kit/img/house-night-w.webp |
 | lebombo (a crop of the 360 scene) | Poly Haven | https://polyhaven.com/a/lebombo | CC0 | agency/f/kit/img/sun-room-w.webp |
-| modern_bathroom (a crop of the 360 scene) | Poly Haven | https://polyhaven.com/a/modern_bathroom | CC0 | jarvis/studio/img/plumber-4.webp |
 | photo_studio_loft_hall (a crop of the 360 scene) | Poly Haven | https://polyhaven.com/a/photo_studio_loft_hall | CC0 | agency/f/kit/img/green-wall-w.webp |
 | studio_garden (a crop of the 360 scene) | Poly Haven | https://polyhaven.com/a/studio_garden | CC0 | agency/f/kit/img/garden-house-w.webp |
 | symmetrical_garden_02 (a crop of the 360 scene) | Poly Haven | https://polyhaven.com/a/symmetrical_garden_02 | CC0 | agency/f/kit/img/lawn-beds-w.webp |
-| warm_restaurant (a crop of the 360 scene) | Poly Haven | https://polyhaven.com/a/warm_restaurant | CC0 | agency/f/kit/img/room-window-w.webp, agency/f/kit/img/room-day-w.webp |
+| warm_restaurant (a crop of the 360 scene) | Poly Haven | https://polyhaven.com/a/warm_restaurant | CC0 | agency/f/kit/img/room-day-w.webp |
 | Roofs and wrenches, our Blender render with Poly Haven models and textures (agency/f/kit/img/credits.json) | own render / Poly Haven | https://polyhaven.com | CC0 | agency/f/kit/img/wrench-w.webp, agency/f/kit/img/roof-storm-w.webp, agency/f/kit/img/roof-clear-p.webp |
 | Bathroom and kitchen pictures, our Blender render (agency/demos_home/pipes.py) with Poly Haven models (agency/demos/pipes/credits.json) | own render / Poly Haven | https://polyhaven.com | CC0 | jarvis/studio/img/cleaner-2.webp, jarvis/studio/img/plumber-1.webp, jarvis/studio/img/plumber-3.webp |
 | Dishes by lantern light, our Blender render (agency/demos_art/restaurant.py) | own render | this repo | own | agency/demos/restaurant/pizza_0.webp, agency/demos/restaurant/pasta_0.webp, agency/demos/restaurant/tiramisu_0.webp |

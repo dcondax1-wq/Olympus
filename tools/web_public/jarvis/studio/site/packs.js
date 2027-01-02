@@ -5,6 +5,7 @@ export const PACKS = [
   ['photographer', /\b(?:photograph\w*|photo studio|headshots?|videograph\w*|film ?maker|wedding (?:photo|video)\w*)\b/],
   ['creator', /\b(?:you ?tube\w*|podcast\w*|twitch|streamer?|streaming channel|tik ?tok\w*|influencer|content creator|newsletter|vlog\w*|my channel|music(?:ian)?|band|dj|rapper|singer|producer|record label|album|author|book launch|novel|comedian)\b/],
   ['portfolio', /\b(?:portfolio|personal (?:web)?(?:site|page|brand)|about me|(?:my )?r[eé]sum[eé]|cv|freelanc\w+|illustrator|graphic designer|ux designer|architect(?:ure)?|interior design\w*|artist|sculptor|writer|copywriter|developer|engineer|myself|for me)\b/],
+  ['nails', /\b(?:nails?|manicur\w*|pedicur\w*|lash(?:es)?|eyelash\w*|brows?|eyebrow\w*)\b(?! gun)/], ['pressure', /\b(?:(?:pressure|power|soft|window|house|gutter) (?:wash\w*|clean\w*))\b/], ['pest', /\b(?:pest\w*|extermin\w*|termites?|bed ?bugs?|mosquito\w*|rodent\w*)\b/], ['locksmith', /\b(?:lock ?smith\w*|locks and keys|garage doors?)\b/], ['dance', /\b(?:danc(?:e|ing)|ballet|martial arts|karate|tae ?kwon ?do|jiu ?jitsu|bjj|judo|cheer(?:leading)?|gymnastics)\b/],
   ['foodtruck', /\bfood ?(?:truck|trailer|cart|stand)s?\b|\btaco truck|\bice cream truck/], ['pizza', /\bpizz\w*/], ['cafe', /\b(?:caf[eé]s?|coffee\w*|espresso|tea (?:house|room|shop)|juice bar|smoothie\w*|boba|bubble tea|roaster\w*)\b/],
   ['bakery', /\b(?:baker(?:y|ies|s)?|cakes?|cupcakes?|pastr(?:y|ies)|donuts?|doughnuts?|bread|cookies?|patisserie|chocolat\w*|candy|ice cream|gelato)\b/],
   ['bar', /\b(?:cocktail\w*|wine bar|pub|brew(?:ery|pub|ing)|sports bar|tavern|lounge|speakeasy|nightclub|night club|distillery|winery|(?<!juice |nail |brow |lash |salad |coffee |snack |boba )bar)\b/],
@@ -32,9 +33,9 @@ export const PACKS = [
   ['hotel', /\b(?:hotels?|motel|bed and breakfast|b&b|hostel|inn|cabins?|glamping|camp ?(?:ground|site)|resort|lodge|guest ?house)\b/], ['travel', /\b(?:travel\w*|tours?|tour guide|boat (?:tours?|rental|charter)|fishing charter\w*|safari|surf\w*|ski\w*|scuba|diving|kayak\w*)\b/],
 ];
 /** the trade in a few words, or '' */
-export const packIn = (s) => { const t = ` ${String(s || '').toLowerCase().replace(/[’]/g, "'")} `; for (const [id, re] of PACKS) if (re.test(t)) return id; return ''; };
+export const packIn = (s) => { const t = ` ${String(s || '').toLowerCase().replace(/[’]/g, "'")} `; for (const [id, re] of PACKS) if (re.test(t)) return /\bswim/.test(t) && /^(?:gym|tutor)$/.test(id) ? 'general' : id === 'shop' && /\brepairs?\b|\b(?:tailor|upholster|cobbler)/.test(t) ? 'general' : id; return ''; };
 /** trades that wear another pack's words and bring their own noun */
-const LIKE = { clinic: 'general', hotel: 'general', travel: 'general' };
+const LIKE = {};
 /** trades shown when he names none: the ones that look strongest, a new one each time */
 export const FIRST = ['roofer', 'cafe', 'landscaper', 'barber', 'restaurant', 'detailer', 'florist', 'plumber', 'gym', 'bakery', 'dogwalk', 'cleaner'];
 const got = new Map();

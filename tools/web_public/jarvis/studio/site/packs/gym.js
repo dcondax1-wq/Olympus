@@ -55,7 +55,7 @@ export default {
     { k: 'x', q: 'Who is training?', opts: [['Just me', 1], ['Two from one home', 1.8], ['Student or over sixty', 0.85]] },
     { k: 'plus', q: 'Useful extras', opts: [['Locker of your own', 12], ['Towel service', 9], ['Monthly check with new plan', 35]] }] },
   gal: { h: 'On the floor', caps: ['Chalk, six in the morning', 'The first clean deadlift', 'Sled on the turf', 'Coffee after class', 'Plates back where they live', 'Noon, and nobody here'] },
-  area: { h: 'Your gym in {town}', p: 'Parking right at the door, bike racks inside, and a side entrance with a code for early birds. Members come from about fifteen minutes around, because nobody drives longer twice a week.' },
+  area: { h: 'Your gym in {town}', p: 'Come in, turn left at the sound of somebody dropping a barbell, and ask at the front for a look around. Members come from about fifteen minutes around, because nobody drives longer twice a week.' },
   faq: [
     ['Do I have to sign a contract?', 'No, every plan runs month to month. Tell us by the twenty fifth and it ends with the month. You can also pause for travel or an injury.'],
     ['I am out of shape. Will I stand out?', 'Look around on a Tuesday: teachers, nurses, a grandfather, two bodybuilders. Everybody is busy with their own set. Most remember their first day well and will show you where the clips are.'],

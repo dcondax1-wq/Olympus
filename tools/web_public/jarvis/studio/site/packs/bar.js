@@ -20,7 +20,7 @@ export default {
     ['Sit anywhere', 'Bar, table, yard. Groups of eight and more can reserve, all others just come.'],
     ['Try before you pick', 'Two tasters are free. Tell us what you drink at home and we start there.'],
     ['One tab, easy to split', 'Leave a card or pay per round. We split it by drinks at the end, without a calculator.'],
-    ['Get home well', 'Leave the car, the lot is open until noon the next day. We call you a ride if you like.']] },
+    ['Get home well', 'Leave the car where it is and come back for it in the morning. We call you a ride if you like.']] },
   why: { h: 'What makes beer taste good', list: [
     ['Clean lines', 'Beer lines are cleaned every two weeks here, because old ones make fresh beer taste like butter or a wet cellar. Ask any bar how often, they should know.'],
     ['Cold, but not frozen', 'Ice cold hides the taste, which is useful only for beer that has none. Lagers come at about forty degrees and dark ones a bit warmer.'],
@@ -47,7 +47,7 @@ export default {
         ['I like white wine', 'Pale ale', 'Grapefruit, dry finish, more perfume than you expect.'],
         ['I want one that is not heavy', 'Porch lager', 'Light does not mean thin. This is what the brewer drinks after work.'],
         ['I am driving', 'The sour with nothing in it', 'Ginger, lemon, foam on top. Refills cost half.']] }],
-  calc: { h: 'What should you plan for a group?', p: 'For a birthday or a goodbye from work. We hold the tables and you set the limit.', base: 50, per: 'visit', note: 'Example prices before tax and tip. Most people drink two and eat more than they planned.', fields: [
+  calc: { h: 'What should you plan for a group?', p: 'For a birthday or a goodbye from work. We hold the tables and you set the limit.', base: 50, per: 'visit', note: 'Example prices, without tax and tip. Most people drink two and eat more than they planned.', fields: [
     { k: 'per', q: 'How many of you are coming?', min: 8, max: 80, step: 1, start: 15, unit: 'people', rate: 15 },
     { k: 'rate', q: 'What is on your tab?', opts: [['Two beers each', 15], ['Beer and snacks', 26], ['Drinks and a burger', 38]] },
     { k: 'x', q: 'Which evening?', opts: [['Tuesday to Thursday', 1], ['Friday or Saturday', 1.1], ['Sunday', 0.95]] },
@@ -56,13 +56,13 @@ export default {
   area: { h: 'How to find us in {town}', p: 'In the old workshop behind the rail line, look for the copper lamp. The bus stops two minutes away, and bikes can stand in the yard overnight.' },
   faq: [
     ['Do I have to be twenty one?', 'To drink, yes, and we ask for an ID from anybody who looks under forty. Children are welcome with their parents until eight in the evening.'],
-    ['Can I reserve a table?', 'For eight people or more, yes, until the evening before. For fewer we keep it open, and there is nearly always a spot by seven.'],
+    ['Can we reserve for a group?', 'For eight people or more, yes, until the evening before. For fewer we keep it open, and there is nearly always a spot by seven.'],
     ['Are dogs allowed?', 'In the yard always, and inside until the kitchen gets busy. Water bowls are by the door, and the dog with the red collar lives here.'],
     ['Do you have something gluten free?', 'Cider, wine and all the cocktails except the ones with malt syrup. Our beer contains barley or wheat, and the fryer is used for everything.'],
     ['Can I take beer home?', 'Yes, in cans filled at the tap while you wait, or in your own clean growler. Keep it cold and dark and drink it within a few days.'],
     ['Do you show games?', 'The big ones, with the sound on in the back room and off at the bar. Ask us before you bring fifteen people in the same shirt.'],
     ['How do I book a tour?', 'For Saturdays at two, with the form below, and groups of eight can choose another day. Wear closed shoes, the floor is wet.']],
-  form: { h: 'Coming with a group?', p: 'Day, time, how many. We write back before the evening rush.', what: ['Table for eight or more', 'A party', 'A brewery tour', 'Play music here', 'Our beer in your bar'], ask: 'What are you celebrating, and who does not drink beer?' },
+  form: { h: 'Coming with a group?', p: 'Day, time, how many. We write back before the evening rush.', what: ['Eight or more of us', 'A party', 'A brewery tour', 'Play music here', 'Our beer in your bar'], ask: 'What are you celebrating, and who does not drink beer?' },
   hours: [['Mon', 'Closed'], ['Tue to Thu', '4 PM to 11 PM'], ['Fri and Sat', '2 PM to 1 AM'], ['Sunday', '1 PM to 9 PM']],
   offer: ['Bring somebody new', 'On Thursdays the first pour of the new batch is free for anybody who has never been here.'],
   team: ['The one who brews', 'The one behind the bar', 'The one who runs the quiz'],

@@ -68,7 +68,7 @@ export default {
     ['What can I deduct as a freelancer?', 'What you need for your work and can prove, such as tools, software, miles, insurance and a room used only as an office. Not your daily lunch and not your normal clothes.'],
     ['I missed the deadline. What now?', 'File as soon as you can, even if you cannot pay. The penalty for not filing is usually much higher than the one for paying late, and payment plans exist.'],
     ['Will I get audited?', 'It is rare for normal returns. Odd round numbers, large losses year after year and missing income raise the chance, and good records take the fear out of it.'],
-    ['Is it safe to send you my documents?', 'Use the upload link, which is encrypted, or bring them by. We never ask for your bank password, and we never ask for papers by text.']],
+    ['Is it safe to send you my documents?', 'Bring them by, or ask us for a safe way to send them before you email anything. We never ask for your bank password, and we never ask for papers by text.']],
   form: { h: 'Tell us what is on the pile', p: 'No numbers and no Social Security number here, please. Only what you do and what you need.', what: ['My own tax return', 'I am self employed', 'My company', 'Monthly books', 'I got a letter', 'Several years are missing'], ask: 'What changed for you this year?' },
   hours: [['Mon to Fri', '9 AM to 5 PM'], ['Saturday', 'February to April, 9 AM to 1 PM'], ['Sunday', 'Closed']],
   offer: ['Look at last year', 'Bring last year\'s return and we read through it in twenty minutes, at no cost. If everything is fine, we say that too.'],

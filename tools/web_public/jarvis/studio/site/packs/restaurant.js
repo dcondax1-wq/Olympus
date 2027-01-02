@@ -51,7 +51,7 @@ export default {
     { k: 'x', q: 'And to drink?', opts: [['Everybody pays their own', 1], ['Wine and beer with dinner', 1.45], ['Wine, beer and a cocktail', 1.7]] },
     { k: 'plus', q: 'For the occasion', opts: [['Cake from our kitchen', 75], ['Flowers on the table', 90], ['Printed menu with a name', 35]] }] },
   gal: { h: 'Around the table', caps: ['Bread at four in the afternoon', 'The bar before service', 'Tart for two', 'Fish, lemon, nothing else', 'The long table, set', 'Last guests, low light'] },
-  area: { h: 'Finding us in {town}', p: 'On a side street with a green awning, two minutes from the main road. Street parking gets easy after seven, and there is a garage around the corner that we can stamp for two hours.' },
+  area: { h: 'Finding us in {town}', p: 'On a side street with a green awning, two minutes from the main road. If you are running late or cannot find us, call, and somebody steps outside and waves.' },
   faq: [
     ['Do I need a reservation?', 'For Friday and Saturday, yes, a week ahead is safe. From Tuesday to Thursday you often get a table on the day. The bar is always for people who just walk in.'],
     ['How late can I order food?', 'The kitchen takes the last orders forty five minutes before we close. After that there is still dessert, cheese and wine.'],

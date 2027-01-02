@@ -47,9 +47,9 @@ export function createStudio(o = {}) {
     if (K === SITE && spec.own && !/^(?:wedding|portfolio|topic|creator)$/.test(spec.pack)) { const no = await may(spec); if (no) return out(`No page for ${spec.name}. ${no}`); }
     const e = store.add(K === SITE ? 'site' : K.id, spec.name || spec.title || K.word || K.id, spec, 'The first version'), t = await show(e, { fresh: true }); if (t && t.title && t.title !== e.title) { e.title = t.title; store.save(); }
     const P = (t && t.plan) || {}, ex = P.extras || [], ask = spec.ask || P.ask, room = store.full() ? ' This device is out of room, so it is gone when you close the page.' : ''; mark(e, spec);
-    const a = spec.assumed || P.assumed || '', two = ex.slice(0, 2).map((x) => `${low(x.what[0]) + x.what.slice(1)}${x.why ? ` (${low(x.why[0]) + String(x.why).slice(1).replace(/\.$/, '')})` : ''}`), name = K === SITE ? spec.name : e.title, many = (P.parts || []).length;
-    const text = [`${name} is up${many > 3 ? `: ${many} parts` : ''}.`, a, ex.length > 2 ? `You did not ask for ${ex.length} things, I added them anyway, like ${two[0]}.` : '', spec.cannot || '', ask ? `${ask.q}${ask.pick ? ` ${ask.pick}` : ''}` : '', room].filter(Boolean).join(' ');
-    const say = [`${name} is up.`, a, ex.length ? `I also added ${low(ex[0].what[0]) + ex[0].what.slice(1)}.` : '', ask ? ask.q : ''].filter(Boolean).join(' ');
+    const a = spec.assumed || P.assumed || '', name = K === SITE ? spec.name : e.title, many = (P.parts || []).length;
+    const F = [...(spec.few || [])], like = ex.length ? `${low(ex[0].what[0]) + ex[0].what.slice(1)}` : ''; if (ex.length > 2) F.push(`added ${ex.length} things you did not ask for, like ${like}`); const all = F.length > 1 ? `${F.slice(0, -1).join(', ')} and ${F[F.length - 1]}` : F[0] || '';
+    const text = [`${name} is up${!spec.few && many > 3 ? `: ${many} parts` : ''}.`, all ? `I ${all}.` : a, spec.cannot || '', ask ? `${ask.q}${ask.pick && K !== SITE ? ` ${ask.pick}` : ''}` : '', room].filter(Boolean).join(' '), say = text;
     if (smart()) write(e, K, spec, P); return out(text, K === SITE ? ['Show me three looks', 'Make it darker', 'What else would you add?'] : [...(K.follow || []), 'Undo'].slice(0, 3), { thing: e.id, say });
   }
   /** his own "never again" list goes first for a real shop's name (core/tools_earn.py shop_may) */
