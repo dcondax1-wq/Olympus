@@ -1,5 +1,5 @@
 diff --git a/tools/web_public/jarvis/studio/index.js b/tools/web_public/jarvis/studio/index.js
-index 7ac9945..5f19875 100644
+index 7ac9945..0ac5222 100644
 --- a/tools/web_public/jarvis/studio/index.js
 +++ b/tools/web_public/jarvis/studio/index.js
 @@ -26,7 +26,7 @@ export function createStudio(o = {}) {
@@ -92,7 +92,7 @@ index 7ac9945..5f19875 100644
      if (x.same) { await show(e, { sec: x.sec }); return out(x.said, [], { thing: e.id }); } picking = null; store.step(e, x.s, x.said, x.s.name); await show(e, { sec: x.sec }); mark(e, x.s); const nx = NEXT[(e.v || 0) % NEXT.length]; return out(`${x.said}${store.full() ? ' This device is out of room, so it is gone when you close the page.' : ''}`, ['Undo', ...nx], { thing: e.id });
    }
    /** what this page is worth: his own price list, never a guess about the market */
-@@ -97,14 +107,17 @@ export function createStudio(o = {}) {
+@@ -97,14 +107,19 @@ export function createStudio(o = {}) {
    const NEXT = [['Show me three looks', 'What else would you add?'], ['Another font', 'Bigger headline'], ['Another color', 'Make it shorter'], ['Other pictures', 'What else would you add?']];
  
    /* ---- what he says */
@@ -100,7 +100,9 @@ index 7ac9945..5f19875 100644
 +  /** "make www.example.com better": with his Google key the writer reads that page first (./ai/index.js readOld); the trade for the first draft comes out of the address */
 +  const OLD = /^(?:hey |ok(?:ay)? |jarvis |please |can you |could you )*(?:re(?:build|do|design|make|write|work)|improve|modernize|update|fix|make|build|here(?:'s| is)|this is|take|look at)\b/i, WEB = /(?:^|\s)(?:https?:\/\/)?(?:www\.)?((?:[a-z0-9-]+\.)+(?:com|net|org|biz|us|co|io|shop|store|info|site|online|pro|de|uk|ca|au))(?:\/\S*)?(?=[\s,.!?]|$)/i;
 +  const old = (t) => { const m = OLD.test(t) && smart() && WEB.exec(t), rest = m ? t.replace(m[0], ' ') : ''; if (!m || /\b(?:calendar|email|mail|task|list|event|reminder|order|account)\b/i.test(rest) || !/\b(?:better|new|newer|nicer|modern|over|again|site|page|web ?site|rebuild|redo|redesign|remake|rework|improve|modernize)\b/i.test(rest)) return null; let w = m[1].split('.').slice(-2)[0].replace(/-/g, ' '); for (const [k, v] of Object.entries({ roof: 'roofer', plumb: 'plumber', barber: 'barber shop', hair: 'hair salon', dent: 'dentist', electric: 'electrician', landscap: 'landscaper', lawn: 'landscaper', baker: 'bakery', cafe: 'cafe', coffee: 'cafe', pizza: 'pizzeria', taco: 'taco truck', clean: 'cleaning company', paint: 'painter', moving: 'moving company', yoga: 'yoga studio', gym: 'gym', tattoo: 'tattoo studio', groom: 'dog groomer', flor: 'florist', tree: 'tree service' })) if (w.includes(k)) { w = v; break; } const R = { bare: false, pack: 'general', noun: '', name: '', own: false, town: '', facts: {}, wishes: [], client: '' }, a = SITE.hears(`build me a website for a ${w}`), b = SITE.hears(`build me a website ${(/\bfor .+$/i.exec(rest) || [''])[0]}`); return b && b.pack ? { ...R, ...b } : a && a.pack ? { ...R, pack: a.pack } : R; };
-+  const wishOf = (t) => { const r = old(t) || SITE.hears(t); if (r) return { K: SITE, r }; for (const k of kinds || []) { let s = null; try { s = k.hears(t); } catch (e) { s = null; } if (s) return { K: k, r: s }; } return null; };
++  /** "a portfolio website" says the same thing twice, and the reader stumbles over it */
++  const plainer = (t) => t.replace(/\b(?:portfolio|personal) (?:web ?)?(?:site|page)\b/i, 'portfolio');
++  const wishOf = (t) => { const r = old(t) || SITE.hears(plainer(t)); if (r) return { K: SITE, r }; for (const k of kinds || []) { let s = null; try { s = k.hears(t); } catch (e) { s = null; } if (s) return { K: k, r: s }; } return null; };
    const QUEST = /^(?:how|what|why|when|who|which|is|are|does|do you|did|can i|should|am|has)\b/i;
    async function hearNow(text) {
      const raw = flat(text); if (!raw || raw.length > 4000) return null; const t = bare(raw), e = cur(); let m;
