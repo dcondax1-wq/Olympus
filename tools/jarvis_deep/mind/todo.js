@@ -3,7 +3,7 @@
  * createTodo({ items() -> [...], add(text, {due, time}) -> t, save(), site() -> [{ what, due }], last(), week(), now(), tz }) -> { do(x) -> { text, say?, follow? }, undo() }
  * Test: tests/test_night0102_appmind_jobs.mjs */
 import { nice, h12, local } from './when.js';
-const arr = (x) => (Array.isArray(x) ? x : []), SMALL = new Set('the a an of to in on my and for with it that this from off'.split(' ')), bag = (s) => (String(s).toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !SMALL.has(w));
+const arr = (x) => (Array.isArray(x) ? x : []), SMALL = new Set('the a an of to in on my and for with it that this from off one thing task item'.split(' ')), bag = (s) => (String(s).toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !SMALL.has(w));
 /** the points of an answer: its numbered or dashed lines, without marks */
 export const points = (text) => String(text || '').replace(/```[\s\S]*?(?:```|$)/g, '').split('\n').map((l) => /^\s*(?:[-*•]|\d{1,2}[.)])\s+(.+)$/.exec(l)).filter(Boolean).map((m) => m[1].replace(/\*\*|__|`/g, '').replace(/\s*\[\d+\]/g, '').trim()).map((s) => (s.length > 120 ? (/^(.{12,110}?)[.:;]\s/.exec(s) || [0, s.slice(0, 117).replace(/\s+\S*$/, '') + '…'])[1] : s.replace(/[.;]$/, ''))).filter((s) => s.length > 2).slice(0, 12);
 
@@ -22,7 +22,7 @@ export function createTodo(o) {
       const T = N.map((p) => o.add(p.text, p)); back = { do: 'add', T }; return { text: `On your list, ${T.length === 1 ? 'one line' : T.length + ' lines'}:\n${T.map((t) => `- ${t.text}${when(t)}`).join('\n')}`, say: T.length === 1 ? `On your list: ${T[0].text}.` : `${T.length} lines are on your list.`, follow: ['undo that'] };
     }
     if (x.do === 'add') {
-      if (!x.text) return { text: 'What shall I put on it?' }; const same = open().find((t) => t.text.toLowerCase() === x.text.toLowerCase() && (t.due || '') === (x.date || '')); if (same) return { text: `That is on your list already: ${same.text}${when(same)}.` };
+      if (!x.text) return { text: 'What shall I put on it?' }; const lq = o.last(); if (lq && lq.q && !/\(/.test(x.text) && x.text.length < 40 && /\b(?:it|that|this|them|him|her)\b$|^(?:do|finish|check|cancel|send) (?:it|that|this|them)\b/i.test(x.text)) x = { ...x, text: `${x.text} (${String(lq.q).replace(/[?.!]+$/, '').slice(0, 70)})` };      // "cancel it" means nothing tomorrow const same = open().find((t) => t.text.toLowerCase() === x.text.toLowerCase() && (t.due || '') === (x.date || '')); if (same) return { text: `That is on your list already: ${same.text}${when(same)}.` };
       const t = o.add(x.text, { due: x.date, time: x.time }); back = { do: 'add', T: [t] }; const s = `On your list: ${t.text}${when(t)}.`; return { text: x.remind ? `${s} This page cannot ring you${x.time ? ' at that hour' : ''}: for a sound, tell Siri or your phone's reminders the same sentence.` : s, say: x.remind ? `${s} I cannot ring you from here.` : s, follow: [] };
     }
     if (x.do === 'done' || x.do === 'drop') {
