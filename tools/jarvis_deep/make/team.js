@@ -33,17 +33,18 @@ export function plan(j, s, base) {
 /** the blanks that really stand in the page */
 export const blanks = (t) => { const m = new Map(); for (const s of t.sections) for (const x of S(s.html).matchAll(/<i class="blank" data-blank="([\w-]+)">([\s\S]*?)<\/i>/g)) if (!m.has(x[1])) m.set(x[1], { id: x[1], label: cut(x[2].replace(/<[^>]+>/g, ''), 48) }); return [...m.values()].slice(0, 20); };
 
-export function createTeam({ sample, measure, now, every } = {}) {
-  const T = now || Date.now, TICK = every == null ? 160 : every; let busy = 0, talk = 0, lim = null; const wait = [];
+/** env is read when it is needed: the page hands over getters that fill up later */
+export function createTeam(env = {}) {
+  const T = env.now || Date.now, TICK = env.every == null ? 160 : env.every, measure = (...a) => (env.measure ? env.measure(...a) : []); let busy = 0, talk = 0, lim = null; const wait = [];
   const room = () => (talk ? 1 : 2), next = () => { while (wait.length && busy < room()) { busy++; wait.shift()(); } };
   const slot = (signal) => new Promise((a, b) => { const go = () => { if (signal.aborted) { busy--; next(); b(err('cancelled')); } else a(); }; if (busy < room()) { busy++; go(); } else { wait.push(go); signal.addEventListener('abort', () => { const i = wait.indexOf(go); if (i >= 0) { wait.splice(i, 1); b(err('cancelled')); } }, { once: true }); } });
   const nap = (ms, signal) => new Promise((a, b) => { const t = setTimeout(a, ms); signal.addEventListener('abort', () => { clearTimeout(t); b(err('cancelled')); }, { once: true }); });
-  const limits = async () => lim || (lim = await Promise.race([Promise.resolve().then(async () => { const s = await sample; return s && s.limits ? s.limits() : {}; }).catch(() => ({})), new Promise((a) => setTimeout(() => a({}), 4000))]) || {});
-  const can = async (what) => { const l = await limits(), w = l.webSearch; return what === 'web' ? !!w && w !== 'unavailable' && w.available !== false : arr(l.modelTiers).includes(what); };
+  const limits = async () => lim || (lim = await Promise.race([Promise.resolve().then(async () => { const s = await env.sample; if (!s) throw 0; return s && s.limits ? s.limits() : {}; }).catch(() => null), new Promise((a) => setTimeout(() => a(null), 4000))]).then((x) => { if (!x) lim = null; return x || {}; }));
+  const can = async (what) => { const l = await limits(), w = l.webSearch; return what === 'web' ? env.web !== false && !!w && w !== 'unavailable' && w.available !== false : arr(l.modelTiers).includes(what); };
 
   /** one call. Counted; capped; a cut answer comes back as what there is; one more try only for a broken line */
   async function call(job, prompt, o = {}) {
-    const ask = await sample; if (!ask) throw err('none'); let tried = 0;
+    const ask = await env.sample; if (!ask) throw err('none'); let tried = 0;
     for (;;) {
       if (job.calls >= job.max + 3) throw err('budget'); await slot(job.signal); let got = ''; job.calls++; if (job.calls > job.max) job.max = job.calls;
       try {
@@ -82,7 +83,7 @@ export function createTeam({ sample, measure, now, every } = {}) {
   }
   /** what is wrong with it, in plain words: measured in the face's closed frame, and claims nobody can back up */
   async function look(job, t, widths) {
-    const out = []; if (measure) { const L = await Promise.race([Promise.resolve().then(() => measure({ ...t, sections: t.sections.map((s) => ({ ...s })) }, widths || [390, 1280])).catch(() => []), new Promise((a) => setTimeout(() => a([]), 15000))]); for (const m of arr(L)) { for (const f of arr(m.faults)) out.push(cut(`${m.width <= 600 ? 'On a phone' : 'On a wide screen'}: ${f}`, 260)); for (const e of arr(m.errors)) { const x = cut(`script error: ${typeof e === 'string' ? e : obj(e).message || ''}`, 300); if (!out.some((y) => y.includes(x.slice(14, 60)))) out.push(x); } } }
+    const out = []; if (env.measure) { const L = await Promise.race([Promise.resolve().then(() => measure({ ...t, sections: t.sections.map((s) => ({ ...s })) }, widths || [390, 1280])).catch(() => []), new Promise((a) => setTimeout(() => a([]), 15000))]); for (const m of arr(L)) { for (const f of arr(m.faults)) out.push(cut(`${m.width <= 600 ? 'On a phone' : 'On a wide screen'}: ${f}`, 260)); for (const e of arr(m.errors)) { const x = cut(`script error: ${typeof e === 'string' ? e : obj(e).message || ''}`, 300); if (!out.some((y) => y.includes(x.slice(14, 60)))) out.push(x); } } }
     return [...new Set(out)].slice(0, 14);
   }
   const claimed = (t) => (SCRIPTED(t.kind) ? [] : t.sections.flatMap((s) => claims(s.html, said(t)).map((c) => `in ${s.id}: claims ${c}; nobody said so`))).slice(0, 8);
