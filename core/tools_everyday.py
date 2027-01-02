@@ -48,7 +48,9 @@ def list_put(ctx, items, list=""):
 @tool("list_read", "What is on one of your lists", ME, "read", {"list": T}, hear=[rf"^(?:what(?:'s| is)|show(?: me)?|read(?: me)?|open)(?: on)? (?:my |the |our )(?P<list>{NOT}[\w ]+?) list$", r"^(?:what|which) lists do i have$"])
 def list_read(ctx, list=""):
     if not list: L = store.find("list", limit=100); return {"say": f"{n_(len(L), 'list')}: " + ", ".join(f"{r['title'].lower()} ({sum(not i['done'] for i in lines(r))})" for r in L) + "." if L else "You have no list yet. Say: put milk on my shopping list.", "items": L}
-    n, r = the(list); L = [i["text"] for i in (r or {"items": []})["items"] if not i["done"]]; return {"say": f"Your {n} list: {', '.join(L)}." if L else f"Your {n} list is empty.", "list": r, "items": [r] if r else []}
+    n, r = the(list); L = [i["text"] for i in (r or {"items": []})["items"] if not i["done"]]
+    todo = [] if L or n != "shopping" else [t["title"] for s in ("doing", "open") for t in store.find("task", scope="real", status=s, limit=50)]          # "add call the bank to my list", then "what is on my list": the shopping list is empty, the to-do list is not (2027-01-02)
+    return {"say": f"Your {n} list: {', '.join(L)}." if L else f"Your {n} list is empty." + (f" To do: {'; '.join(todo[:6])}{f' and {len(todo) - 6} more' if len(todo) > 6 else ''}." if todo else ""), "list": r, "items": [r] if r else []}
 @tool("list_cross", "Take something off a list, or clear it", ME, "write", {"item": T, "list": T}, need=["item"], hear=[rf"^(?:cross|take|remove|check|tick|delete) (?:off )?(?P<item>.+?) (?:off|from) (?:my |the |our )(?P<list>{NOT}[\w ]+?) list$", rf"^(?P<item>clear|empty) (?:my |the |our )(?P<list>{NOT}[\w ]+?) list$", r"^i (?:got|bought) the (?P<item>[\w ,]+)$"])
 def list_cross(ctx, item, list=""):
     flat = lambda x: re.sub(r"[\s-]+", " ", x.lower())          # heard, "gluten-free bread" has no dash

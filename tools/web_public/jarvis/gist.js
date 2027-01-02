@@ -6,7 +6,7 @@
 // The rule: a line is only changed when the thing it points at was really said or shown in this talk. Otherwise null, and everybody else answers as before.
 // It never trades, pays or sends, and it never makes an order out of a "yes" or an "it": a line about his trading world is left alone. Nothing leaves the page, nothing is kept after the talk.
 // Test: node tests/test_n0101_reader_gist.mjs
-import { low, core, DESK } from './ear.js?v=4';
+import { low, core, DESK } from './ear.js?v=5';
 import { english } from './spanish.js?v=1';
 import { PRICES } from './drafts.js?v=2';
 

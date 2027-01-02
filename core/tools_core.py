@@ -101,6 +101,8 @@ def recall(ctx, q, kind=None):
     R = [r for r in [*(store.find("memory", q, limit=60) if kind in (None, "memory") else []), *store.find(kind, q, limit=60, but=("chat", "approval", "mission", "talk", "memory"))] if not (r["kind"] == "memory" and (r.get("state") == "old" or (r.get("until") or "9") < iso(dt.datetime.now())))][:30]; M = [r for r in R if r["kind"] == "memory"]; X = [r for r in R if r["kind"] != "memory"]
     say = " ".join(to_him(m["text"].rstrip(".")) + "." for m in M[:3]) + (f" {len(M) - 3} more in my memory." if len(M) > 3 else "")
     if X: many = f"thing{'s' * (len(X) != 1)}"; say += f" And {len(X)} other {many} about {q}." if M else f"I have {len(X)} {many} about {'you' if q.lower() in ('me', 'myself') else q}, newest first."
+    words = lambda r: str(r.get("text") or r.get("body") or r.get("title") or "").strip().rstrip(".")
+    if X and not M and len(X) < 4 and all(r["kind"] == "note" and 0 < len(words(r)) < 161 for r in X): say = " ".join(to_him(words(r)) + "." for r in X)          # "when does the gym close" after "write down that the gym closes at 9": the line itself, not "I have 1 thing about it" (2027-01-02)
     return {"say": say or f"Nothing saved about {q}.", "items": R}
 
 

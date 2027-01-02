@@ -4,7 +4,7 @@
 //   F.note(text, r)   every line and its answer          F.fresh()   a new talk: nothing said before can be changed by "that"
 // Two hard rules stand here first: an order in slang is refused like any order, and a number that opens his life (social security, card, account, PIN) is never kept.
 // Nothing here trades, pays, sends or asks an AI. Test: node tests/test_first.mjs
-import { low, core } from './ear.js?v=4';
+import { low, core } from './ear.js?v=5';
 
 const flat = (v) => String(v == null ? '' : v).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim(), money = (n) => { const v = Math.round(Math.abs(n) * 100) / 100; return `${n < 0 ? '-' : ''}$${v.toLocaleString('en-US', Number.isInteger(v) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; };
 const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, 'forty five': 45, sixty: 60, ninety: 90 }, W = '(\\d+(?:\\.\\d+)?|' + Object.keys(NUM).sort((a, b) => b.length - a.length).join('|') + ')', num = (x) => (/^\d/.test(x) ? +x : NUM[x]);
