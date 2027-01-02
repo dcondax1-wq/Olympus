@@ -30,7 +30,8 @@ The October SYSTEM CORE panel gets the computer's real numbers (`stats.js`) ever
 
 ## Files
 `guard.js` what stays shut, and the cleaners. `run.js` the only door to programs (eight fixed Mac programs, two on the PC, argument lists, no shell).
-`mac.js` / `win.js` the fixed scripts. `steps.js` the few keys he may press and where. `jobs.js` the jobs and his exact words. `calls.js` CALLS' people book and sentences on this computer. `near.js` app names with a slip. `stats.js` the numbers.
+`mac.js` / `win.js` the fixed scripts. `steps.js` the few keys he may press and where. `jobs.js` the jobs and his exact words. `more.js` (2027-01-02) windows, close, hide, settings pages, newest file, a file by its name, his downloads by day. `index.js` keeps the last order for "try again" and "no, the other one".
+Shared with the site: `jarvis/apps60/routine.js` (several orders in one sentence, his routines) and `jarvis/apps60/sites.js` (300 pages and 40 searches by name); `face/build.py` takes them along by itself. `calls.js` CALLS' people book and sentences on this computer. `near.js` app names with a slip. `stats.js` the numbers.
 `when.js` times in his words. `later.js` timers. `shell.js` icon, window, menu bar, keys, floating. Discord's script comes from CALLS (`jarvis/calls/steps.json`).
 
 ## Facts of the platform that shape it
@@ -39,4 +40,4 @@ The October SYSTEM CORE panel gets the computer's real numbers (`stats.js`) ever
 - On the Mac, keys into another app need Accessibility, music and notes ask once for Automation, a picture of the screen needs Screen Recording.
 - The page cannot read the clipboard and does not try: he pastes.
 
-Tests: `node tests/test_p0101_apphands_{mac,win,guard}.mjs`, `node tests/test_p0101_apphands_page.cjs`.
+Tests: `node tests/test_n0102_hands_app.mjs`, `node tests/test_p0101_apphands_{mac,win,guard}.mjs`, `node tests/test_p0101_apphands_page.cjs`.
