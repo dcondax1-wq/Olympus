@@ -1,38 +1,27 @@
 diff --git a/tools/web_public/jarvis/studio/ai/index.js b/tools/web_public/jarvis/studio/ai/index.js
-index 16f1000b3..11906d8f7 100644
+index 12615a0caf..b580adac20 100644
 --- a/tools/web_public/jarvis/studio/ai/index.js
 +++ b/tools/web_public/jarvis/studio/ai/index.js
-@@ -27,13 +27,16 @@ import { createPhotos, drawn, creditLine } from './photos.js';
+@@ -28,7 +28,7 @@ import { createOurs } from './ours.js'; import { headOf } from './head.js'; impo
  
  const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), FONTS_AT = new URL('../../site60/f/', import.meta.url).href, OUT = { gemini: 65536, openrouter: 32000, groq: 4700 };
- const err = (plain, more) => Object.assign(new Error(plain), { plain, ...(more || {}) }), day = (ms) => new Date(ms).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+ const err = (plain, more) => Object.assign(new Error(plain), { plain, ...(more && more.stopped ? { name: 'AbortError' } : {}), ...(more || {}) }), day = (ms) => new Date(ms).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 -const PHONE = /(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\b\d{3})[\s.-]?\d{3}[\s.-]?\d{4}\b/, MAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/, SECRET = /\b(?:pass ?(?:word|code)|pin|api key|secret(?: key)?)\b\s*(?:is|=|:|are)\s*\S+|\b(?:sk-[\w-]{8,}|gsk_\w{8,}|AIza[\w-]{10,}|AQ\.[\w.-]{20,}|gh[pousr]_\w{10,})|\b\d{3}-\d{2}-\d{4}\b|\b(?:\d{4}[ -]?){3}\d{1,7}\b/gi;
 +const PHONE = /(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\b\d{3})[\s.-]?\d{3}[\s.-]?\d{4}\b/, MAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/, SECRET = /\b(?:pass ?(?:word|code)|pin|api key|secret(?: key)?)\b\s*(?:is|=|:|are)\s*\S+|\b(?:sk-[\w-]{8,}|gsk_\w{8,}|AIza[\w-]{10,}|AQ\.[\w.-]{20,}|gh[pousr]_\w{10,})|\b(?:account|routing|iban|ssn|social security)\b(?:\s+(?:number|no\.?|nr))?\s*(?:is|=|:|#)?\s*[A-Z]{0,2}\d[\d -]{3,}|\b\d{3}-\d{2}-\d{4}\b|\b(?:\d{4}[ -]?){3}\d{1,7}\b/gi;
-+
-+/** a street address, however he writes it; "5 best street food" is none */
-+const NUM = "\\b\\d{1,5}[a-z]? ", NOT1 = "(?!(?:on|in|of|at|for|the|and|or|to|by|from|with|best|new|top|day|days|hour|hours|week|weeks|minute|minutes|year|years|car|cars|stores?|shops?|people)\\b)", STREET = new RegExp(`${NUM}(?:${NOT1}[\\p{L}\\d'.-]+ ){1,3}(?:[Ss]treet|[Ss]t|[Aa]venue|[Aa]ve|[Rr]oad|[Rr]d|[Bb]oulevard|[Bb]lvd|[Ll]ane|[Ll]n|[Hh]ighway|[Hh]wy|[Pp]arkway|[Pp]kwy)\\b(?! (?:food|art|wear|style|fair|market|party|photo|smart|trip|race))|${NUM}(?:\\p{Lu}[\\p{L}'.-]* ){1,3}(?:Drive|Dr|Court|Ct|Place|Pl|Way|Terrace)\\b`, 'u');
  
  /* ------------------------------------------------------------------ his words: what may go out, what stays here */
  const sentence = (spec, text) => String(text || (isObj(spec) && (spec.text || spec.wish || spec.sentence || spec.raw || spec.all)) || '').replace(/\s+/g, ' ').trim().slice(0, 1500);
- /** numbers, mail and street addresses stay on this device: the AI writes {{phone}}, our code fills it in */
--function facts(spec, said) { const s = isObj(spec) ? spec : {}, f = { ...(isObj(s.facts) ? s.facts : {}) }, out = {}; for (const k of ['name', 'phone', 'email', 'address', 'hours', 'town', 'price', 'licence', 'since', 'website']) { const v = f[k] !== undefined ? f[k] : s[k]; if ((typeof v === 'string' && v.trim()) || typeof v === 'number') out[k] = String(v).trim().slice(0, 160); } if (!out.phone) { const m = PHONE.exec(said); if (m) out.phone = m[0].trim(); } if (!out.email) { const m = MAIL.exec(said); if (m) out.email = m[0]; } if (s.named === false) delete out.name; return out; }
--const quiet = (t) => String(t).replace(SECRET, '').replace(new RegExp(MAIL, 'g'), '{{email}}').replace(new RegExp(PHONE, 'g'), '{{phone}}');
-+function facts(spec, said) { const s = isObj(spec) ? spec : {}, f = { ...(isObj(s.facts) ? s.facts : {}) }, out = {}; for (const k of ['name', 'phone', 'email', 'address', 'hours', 'town', 'price', 'licence', 'since', 'website']) { const v = f[k] !== undefined ? f[k] : s[k]; if ((typeof v === 'string' && v.trim()) || typeof v === 'number') out[k] = String(v).trim().slice(0, 160); } if (!out.phone) { const m = PHONE.exec(said); if (m) out.phone = m[0].trim(); } if (!out.email) { const m = MAIL.exec(said); if (m) out.email = m[0]; } if (!out.address) { const m = STREET.exec(said); if (m) out.address = m[0].trim(); } if (s.named === false) delete out.name; return out; }
-+const quiet = (t) => String(t).replace(SECRET, '').replace(new RegExp(MAIL, 'g'), '{{email}}').replace(new RegExp(PHONE, 'g'), '{{phone}}').replace(new RegExp(STREET, 'gu'), '{{address}}');
- function forAi(x, f, d = 0) { if (typeof x === 'string') { let t = quiet(x).slice(0, 800); if (f.address && f.address.length > 5) t = t.split(f.address).join('{{address}}'); return t; } if (typeof x === 'number' || typeof x === 'boolean') return x; if (d > 4) return undefined; if (Array.isArray(x)) return x.slice(0, 30).map((y) => forAi(y, f, d + 1)); if (isObj(x)) { const o = {}; for (const k of Object.keys(x).slice(0, 40)) if (!/^(?:id|at|v|css|html|pics|sections|phone|email|address|ask|seed|key|did|said|assumed|named|mode|set|pal|turn|eng|m0|dayset|mute)$/i.test(k)) { const v = forAi(x[k], f, d + 1); if (v !== undefined && v !== '' && v !== null) o[k] = v; } return o; } return undefined; }
- const tell = (f) => { const o = {}; for (const [k, v] of Object.entries(f)) o[k] = /^(?:phone|email|address)$/.test(k) ? `given, write {{${k}}}` : v; return o; };
- 
-@@ -75,7 +78,7 @@ export function createWriter(o = {}) {
+@@ -91,7 +91,7 @@ export function createWriter(o = {}) {
  
    /** one thing while it is being made: takes raw parts, gives finished ones */
-   function desk({ kind, plan, known, said, onSection, signal, was = null }) {
--    const K = KINDS[kind], parts = new Map(), pics = was ? { ...was.pics } : {}, credits = was ? [...(was.credits || [])] : [], used = new Set(credits.map((c) => c.title)), jobs = [], css = was ? [cssGet(was.css, 'page')] : [kind === 'game' ? 'body{overflow:hidden}[data-sec]{position:relative;padding:0;height:100vh;height:100dvh;overflow:hidden}' : ''], todo = new Map(); let base = was ? was.css : null, mend = was ? cssGet(was.css, 'mend') : '', num = 0, off = false; const wishes = new Map();
-+    const K = KINDS[kind], parts = new Map(), pics = was ? { ...was.pics } : {}, credits = was ? [...(was.credits || [])] : [], used = new Set(credits.map((c) => c.title)), jobs = [], css = was ? [cssGet(was.css, 'page')] : [kind === 'game' ? 'body{overflow:hidden}[data-sec]{position:relative;padding:0;height:100vh;height:100dvh;overflow:hidden}' : ''], todo = new Map(); let base = was ? was.css : null, mend = was ? cssGet(was.css, 'mend') : '', num = 0, off = false; const wishes = new Map(); if (signal) signal.addEventListener('abort', () => { off = true; }, { once: true });          // a photo that lands after "stop" is not shown any more
+   function desk({ kind, plan, known, said, onSection, signal, was = null, mates = [], alias = '' }) {
+-    const K = shaped(KINDS[kind], plan.nature), parts = new Map(), pics = was ? { ...was.pics } : {}, credits = was ? [...(was.credits || [])] : [], used = new Set(credits.map((c) => c.title)), jobs = [], alien = !!was && !/\/\*@look\*\//.test(was.css || ''), css = was ? [alien ? '' : cssGet(was.css, 'page')] : [kind === 'game' ? 'body{overflow:hidden}[data-sec]{position:relative;padding:0;height:100vh;height:100dvh;overflow:hidden}' : ''], todo = new Map(); let base = was ? was.css : null, mend = was && !alien ? cssGet(was.css, 'mend') : '', num = 0, off = false; const wishes = new Map();
++    const K = shaped(KINDS[kind], plan.nature), parts = new Map(), pics = was ? { ...was.pics } : {}, credits = was ? [...(was.credits || [])] : [], used = new Set(credits.map((c) => c.title)), jobs = [], alien = !!was && !/\/\*@look\*\//.test(was.css || ''), css = was ? [alien ? '' : cssGet(was.css, 'page')] : [kind === 'game' ? 'body{overflow:hidden}[data-sec]{position:relative;padding:0;height:100vh;height:100dvh;overflow:hidden}' : ''], todo = new Map(); let base = was ? was.css : null, mend = was && !alien ? cssGet(was.css, 'mend') : '', num = 0, off = false; const wishes = new Map(); if (signal) signal.addEventListener('abort', () => { off = true; }, { once: true });          // a photo that lands after "stop" is not shown any more (GUARD)
      if (was) for (const s of was.sections) parts.set(s.id, s); const ids = () => plan.parts.map((p) => p.id), pageCss = () => mendCss(css.filter(Boolean).join('\n'));
-     const wholeCss = () => (base ? cssSet(cssSet(base, 'page', pageCss()), 'mend', mend) : sheet(plan.look, { fonts: named(pics, plan.look), page: pageCss(), mend }));
+     const wholeCss = () => (alien ? `${base}${pageCss() || mend ? `\n${pageCss()}${mend}` : ''}` : base ? cssSet(cssSet(base, 'page', pageCss()), 'mend', mend) : sheet(plan.look, { fonts: named(pics, plan.look), page: pageCss(), mend }));
      const order = () => plan.parts.filter((p) => parts.has(p.id)).map((p) => parts.get(p.id));
 diff --git a/tools/web_public/jarvis/studio/ai/mend.js b/tools/web_public/jarvis/studio/ai/mend.js
-index 67455203a..68d793aa8 100644
+index c71e436cd5..9f1e62ad02 100644
 --- a/tools/web_public/jarvis/studio/ai/mend.js
 +++ b/tools/web_public/jarvis/studio/ai/mend.js
 @@ -45,9 +45,11 @@ export const count = (html) => { const t = textOf(html); return t ? t.split(' ')
@@ -56,7 +45,7 @@ index 67455203a..68d793aa8 100644
      const id = get(A, 'id'); if (id !== null) { const was = idOf(id) ? id.replace(/\s+/g, '-') : ''; if (!was || used.has(was)) A = del(A, 'id'); else { used.add(was); A = set(A, 'id', was); } }
      if (name === 'a') { let h = (get(A, 'href') || '').trim(); const num = /^tel:/i.test(h) ? digits(h) : '', mail = /^mailto:([^?]*)/i.exec(h);
 diff --git a/tools/web_public/jarvis/studio/ai/photos.js b/tools/web_public/jarvis/studio/ai/photos.js
-index 8c430ddeb..9afc4dca8 100644
+index 8c430ddeb6..9afc4dca84 100644
 --- a/tools/web_public/jarvis/studio/ai/photos.js
 +++ b/tools/web_public/jarvis/studio/ai/photos.js
 @@ -8,7 +8,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
