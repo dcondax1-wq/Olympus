@@ -33,7 +33,7 @@ With a key a hard question gets a second look by another model (12 a day, 25 wit
 
 ## Changed and tested
 `jarvis/{front,chain,agent,brain}.js`, `jarvis/extra/{thread,second,words,index,jobs}.js`, `renaissance/os/jarvis-plus.js`, `core/jobs.py`, `tests/p0101_brain_rig.cjs`, `tests/test_n0102_brain_*`.
-Own: thread 128, words 275, harm 260, private 283, several 90, make 103, second 47, jobs.py 38, make page 18, talk page 28 (34 with a freshly built pocket): 0 bad. Neighbours: front 191/191, agent 269/269, chain 57/57, act 654/0, meaning 161/161, mind key 72/72, mind page 21/21, key page 77/77, private ask 39/39, web private ok, live core 95/95, live endings 128/128, exam kinds 33 of 37 (0 red, 4 known). Four browsers at once make three page suites time out; alone they are green.
+Own: thread 128, words 295, harm 260, private 283, several 90, make 103, second 47, jobs.py 38, make page 18, talk page 28 (34 with a freshly built pocket): 0 bad. Neighbours: front 191/191, agent 269/269, chain 57/57, act 654/0, meaning 161/161, mind key 72/72, mind page 21/21, key page 77/77, private ask 39/39, web private ok, live core 95/95, live endings 128/128, exam kinds 33 of 37 (0 red, 4 known). Four browsers at once make three page suites time out; alone they are green.
 
 ## Only his phone, key or Mac can show, and what did not work
 No real key was ever used: every AI here is a pretend one. Background jobs need a free key or his Mac. His Obsidian vault is not reachable from here.
