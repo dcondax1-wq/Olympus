@@ -196,7 +196,7 @@ export function mem(s, text, old) {
 const say = (a, t, m) => (typeof a === 'function' ? a(t, m || {}) : a) || '';
 /* a day, an hour or somebody by name: that is for his calendar and his memory */
 const FIXED = /\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b\d{1,2}(?::\d\d)? ?(?:am|pm)\b|\bat \d|\b(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]* \d/, NAMED = /\s(?!I\b|I')[A-Z][a-z]{2,}/;
-export function first(s, text, m) { const h = !s.text && HI[s.id]; if (s.text) return say(s.text, text, m); if (!h || !h[0].test(clean(text)) || FIXED.test(clean(text)) || NAMED.test(text)) return ''; return (/^(?:gift|book)$/.test(s.id) && on(s, text, m)) || h[1]; }
+export function first(s, text, m) { const h = !s.text && HI[s.id]; if (s.text) return say(s.text, text, m); if (!h || !h[0].test(clean(text)) || FIXED.test(clean(text)) || NAMED.test(text)) return ''; return (/^(?:gift|book)$/.test(s.id) && on(s, text, m)) || (typeof h[1] === 'function' ? h[1](clean(text)) : h[1]); }
 export function on(s, text, m) { const t = clean(text); if (t.length > 140 || CMD.test(t)) return ''; for (const x of s.ask) if (x[0].test(t)) { const y = say(x[1], text, m); if (y) return y; } return ''; }
 export function alone(text) { const t = clean(text); if (t.length > 120 || CMD.test(t)) return ''; for (const s of SC) for (const x of s.ask) if (x[2] && x[0].test(t)) return say(x[1], text, {}); return ''; }
 /** sentences that are this page's before any other ear */
