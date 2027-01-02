@@ -111,10 +111,10 @@ func drawCard(_ l: Look, _ cv: Canvas, _ f: Facts, _ poster: CGImage?) -> (CGIma
         let o = CGPoint(x: x + ring / 2, y: y + rowH / 2), r = 35 * ring / 80; c.setLineWidth(7 * ring / 80); c.setStrokeColor(white(0.14)); c.addArc(center: o, radius: r, startAngle: 0, endAngle: .pi * 2, clockwise: false); c.strokePath()
         c.saveGState(); c.setLineCap(.round); c.setStrokeColor(l.accent); c.setShadow(offset: .zero, blur: 2 * 5 * ring / 80 * p.k, color: l.accent); c.addArc(center: o, radius: r, startAngle: -.pi / 2, endAngle: -.pi / 2 + .pi * 2 * min(max(part, 0.001), 0.9999), clockwise: false); c.strokePath(); c.restoreGState()
         let tx = x + ring + 18, room = card.maxX - side - tx, up = Pen.box(strut).up; var t = y + (rowH - strut.line! * 2 - big.line!) / 2
-        p.put(a, small, x: tx, base: (t + up).rounded(), room: room); t += strut.line!; p.put(b, big, x: tx, base: (t + Pen.box(big).up).rounded(), room: room); t += big.line!; p.put(d, small, x: tx, base: (t + up).rounded(), room: room); y += rowH + gap
+        p.put(a, small, x: tx, base: (t + up - 0.2).rounded(), room: room); t += strut.line!; p.put(b, big, x: tx, base: (t + Pen.box(big).up - 0.2).rounded(), room: room); t += big.line!; p.put(d, small, x: tx, base: (t + up - 0.2).rounded(), room: room); y += rowH + gap
     }
     row(f.ring, f.head, f.big, f.foot); if let q = f.pay { row(q.ring, "ATLAS first payout", q.big, q.foot) }
     let col = f.next.map { p.width($0.0, small) }.max() ?? 0
-    for (d, t) in f.next { let b = (y + Pen.box(small).up).rounded(); p.put(d, small, x: x, base: b); p.put(t, bold, x: x + col + 14, base: b, room: card.maxX - side - x - col - 14); y += 24.2 }
+    for (d, t) in f.next { let b = (y + Pen.box(small).up - 0.2).rounded(); p.put(d, small, x: x, base: b); p.put(t, bold, x: x + col + 14, base: b, room: card.maxX - side - x - col - 14); y += 24.2 }
     guard let i = p.image else { return nil }; return (i, cv.layer(card.insetBy(dx: -pad, dy: -pad)))
 }

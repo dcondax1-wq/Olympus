@@ -67,7 +67,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         m.removeAllItems(); let n = now
         for l in looks {
             let i = NSMenuItem(title: l.name, action: #selector(pick(_:)), keyEquivalent: ""); i.target = self; i.representedObject = l.id; i.state = l.id == n.id ? .on : .off; i.image = App.thumb(l)
-            let t = NSMutableAttributedString(string: l.name + "\n", attributes: [.font: NSFont.systemFont(ofSize: 14, weight: .semibold)]); t.append(NSAttributedString(string: l.say, attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor])); i.attributedTitle = t; m.addItem(i)
+            let t = NSMutableAttributedString(string: l.name + "\n", attributes: [.font: NSFont.systemFont(ofSize: 14, weight: .semibold)]); t.append(NSAttributedString(string: l.say, attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor])); t.append(NSAttributedString(string: "\n ", attributes: [.font: NSFont.systemFont(ofSize: 9)])); i.attributedTitle = t; m.addItem(i)
         }
         m.addItem(.separator())
         func add(_ t: String, _ s: Selector, _ on: Bool? = nil) { let i = NSMenuItem(title: t, action: s, keyEquivalent: ""); i.target = self; if let o = on { i.state = o ? .on : .off }; m.addItem(i) }

@@ -45,6 +45,6 @@ t "the same line again"; md5 -q "$KEEP/before.plist"; bash -c "$(cat scripts/loo
 t "no internet at start, screen gone and back"; kill "$(pgrep -f 'tool virtual')"; sleep 5; shot h_small_screen; state
 t "back"; bash -c "$(cat scripts/looks/mac/go.sh)" olympus back; echo "back said $?"; sleep 6; prefs > /tmp/after.txt; diff /tmp/before.txt /tmp/after.txt && echo "ALL SETTINGS AS BEFORE"; /tmp/tool now; cat /tmp/before_wall.txt; shot i_back
 ls -d "$KEEP" "$APP" ~/Library/LaunchAgents/$ID.plist ~/Library/Preferences/$ID.plist 2>&1; pgrep -fl "Olympus Looks"; launchctl print "gui/$(id -u)/$ID" 2>&1 | head -2
-t "with the mark a browser sets (to see that the check is on here)"; cp -R "/tmp/b/Olympus Looks.app" /tmp/"Marked Looks.app"; xattr -w com.apple.quarantine "0081;00000000;Safari;" /tmp/"Marked Looks.app"; open /tmp/"Marked Looks.app"; echo "open said $?"; sleep 6; shot j_marked; pgrep -fl "Marked Looks"
+t "with the mark a browser sets (to see that the check is on here)"; cp -R "/tmp/b/Olympus Looks.app" /tmp/"Marked Looks.app"; xattr -w com.apple.quarantine "0081;00000000;Safari;" /tmp/"Marked Looks.app"; (open /tmp/"Marked Looks.app" &) ; sleep 9; shot j_marked; pgrep -fl "Marked Looks"
 ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i looks; t "end"
 true

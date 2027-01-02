@@ -45,7 +45,7 @@ enum Sys {
         if get(g, "AppleInterfaceStyle") as? String != "Dark" || get(g, "AppleInterfaceStyleSwitchesAutomatically") as? Bool == true { sls("SLSSetAppearanceThemeSwitchesAutomatically", false); sls("SLSSetAppearanceThemeLegacy", true); put(g, "AppleInterfaceStyle", "Dark"); put(g, "AppleInterfaceStyleSwitchesAutomatically", nil) }
         put(g, "AppleAccentColor", l.accentNumber); put(g, "AppleHighlightColor", l.highlight); put(g, "AppleAquaColorVariant", 1)
         if major >= 26 { put(g, "AppleIconAppearanceTheme", l.iconStyle); put(g, "AppleIconAppearanceTintColor", l.iconTint == nil ? nil : "Other"); put(g, "AppleIconAppearanceCustomTintColor", l.iconTint) }
-        put(dock, "tilesize", 58); put(dock, "largesize", 94); put(dock, "magnification", true); put(dock, "show-recents", false); flush(); tell()
+        put(dock, "tilesize", 66); put(dock, "largesize", 104); put(dock, "magnification", true); put(dock, "show-recents", false); flush(); tell()
         if major < 26 { Logos.wear(l) }
         let now = (["AppleIconAppearanceTheme", "AppleIconAppearanceTintColor", "AppleIconAppearanceCustomTintColor"].map { (g, $0) } + ["tilesize", "largesize", "magnification", "show-recents"].map { (dock, $0) }).map { "\(get($0.0, $0.1) ?? "-")" }
         if was != now || major < 26 { run("/usr/bin/killall", ["Dock"]) }

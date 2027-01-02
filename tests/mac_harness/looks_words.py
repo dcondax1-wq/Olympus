@@ -3,7 +3,7 @@ import glob, mmap, re, sys, collections
 n = collections.Counter(); ok = re.compile(rb'[\x21-\x7e]+')
 for f in sorted(glob.glob('/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_*')) + glob.glob('/System/Library/ExtensionKit/Extensions/Appearance*.appex/Contents/MacOS/*') + ['/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock', '/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder']:
     if f.endswith(('.map', '.symbols', '.atlas', '.dylddata', '.dyldlinkedit')): continue
-    try: m = mmap.mmap(open(f, 'rb').fileno(), 0, access=mmap.ACCESS_READ)
+    try: h = open(f, 'rb'); m = mmap.mmap(h.fileno(), 0, access=mmap.ACCESS_READ)
     except Exception as e: print('#', f, e); continue
     for w in (b'IconAppearance', b'IconTint', b'AppleIcon', b'TintedDark', b'dock.prefchanged'):
         i = m.find(w)

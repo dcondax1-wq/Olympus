@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        machine: [macos-26, macos-26-intel, macos-15, macos-15-intel, macos-27]
+        machine: [macos-26-intel, macos-26, macos-latest]
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 30
     steps:
@@ -19,7 +19,7 @@ jobs:
         with: { fetch-depth: 1 }
       - name: test
         env: { PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git", LAB: "lab-looks-mac-${{ matrix.machine }}" }
-        run: bash tests/mac_harness/looks_lab.sh
+        run: bash tests/mac_harness/looks_keys.sh
       - name: keep the result
         if: always()
         run: |
