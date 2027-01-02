@@ -1,18 +1,20 @@
 /* JARVIS Deep, his apps (2026-12-25): Gmail, Notion and Google Calendar through his own claude.ai connectors. Each is OFF until he taps Allow.
- * Reads only, plus one Gmail DRAFT that the page saves after he looks at it. Nothing here can send, delete, move or change anything: a tool that
- * is not in CAN is refused before it leaves the page. Arguments are never guessed: the connector's own schema is asked for (describeTool) and a
+ * Reads, plus three things that only ADD and only after he read them and tapped yes (mind/write.js): a Gmail DRAFT, a new private Notion page, a new event in his own calendar
+ * without guests (2027-01-02). Nothing here can send, delete, move or change anything: a tool that is not in CAN is refused before it leaves the page, and a model is never
+ * given a tool that writes. Arguments are never guessed: the connector's own schema is asked for (describeTool) and a
  * tool without one is not offered. What comes back is private: never stored, never in a web search, marked as data for Claude. */
+import { local, utc } from './mind/when.js';
 const arr = (x) => (Array.isArray(x) ? x : []);
 const cut = (s, n) => { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 export const APPS = [
   { id: 'gmail', server: 'Gmail', what: 'Search and read mail. Write a draft you check first. Never sends or deletes.', re: /\b(e-?mails?|gmail|inbox|mail|repl(y|ies)|draft|unread|wrote to me|sent me)\b/i,
     tools: { search_threads: ['mail_search', 'Search his Gmail (Gmail search syntax: from:, subject:, newer_than:7d, is:unread, in:inbox). Previews only: read a thread before you say what a mail says.', 'Searched your mail'], get_thread: ['mail_read', 'Read one Gmail thread in full by its id from mail_search.', 'Read a mail thread'] }, draft: 'create_draft' },
-  { id: 'notion', server: 'Notion', what: 'Search and read your pages, and your calendar events. Changes nothing.', re: /\b(notion|my (notes?|pages?|docs?|calendar|schedule|appointments?|meetings?|day|week|agenda)|calendar|am i (free|busy)|appointments?|meetings?)\b/i,
-    tools: { 'notion-search': ['notion_search', 'Search his Notion pages by keywords.', 'Searched your Notion'], 'notion-fetch': ['notion_read', 'Read one Notion page by the id or URL from notion_search.', 'Read a Notion page'], 'notion-calendar-list-events': ['calendar_events', 'His own calendar events between two times (New York time zone: America/New_York).', 'Looked at your calendar'] } },
+  { id: 'notion', server: 'Notion', what: 'Search and read your pages and your calendar. A new page or event only after you read it and say yes; changes and deletes nothing.', re: /\b(notion|my (notes?|pages?|docs?|calendar|schedule|appointments?|meetings?|day|week|agenda)|calendar|am i (free|busy)|appointments?|meetings?)\b/i,
+    tools: { 'notion-search': ['notion_search', 'Search his Notion pages by keywords.', 'Searched your Notion'], 'notion-fetch': ['notion_read', 'Read one Notion page by the id or URL from notion_search.', 'Read a Notion page'], 'notion-calendar-list-events': ['calendar_events', 'His own calendar events between two times (New York time zone: America/New_York).', 'Looked at your calendar'] }, writes: ['notion-create-pages', 'notion-calendar-create-events'] },
   { id: 'gcal', server: 'Google Calendar', what: 'Read your calendar. Changes nothing.', re: /\b(calendar|schedule|appointments?|meetings?|agenda|am i (free|busy)|my (day|week))\b/i,
     tools: { list_events: ['google_events', 'His Google Calendar events in a time range.', 'Looked at your Google Calendar'], search_events: ['google_events_search', 'Search his Google Calendar events by words.', 'Searched your Google Calendar'] } },
 ];
-const CAN = new Set(APPS.flatMap((a) => Object.keys(a.tools).concat(a.draft || []).map((t) => a.server + '\n' + t)));
+const CAN = new Set(APPS.flatMap((a) => Object.keys(a.tools).concat(a.draft || [], a.writes || []).map((t) => a.server + '\n' + t)));
 export const WHY = {
   needs_reauth: (s) => `Reconnect ${s} in claude.ai Settings, Connectors, then tap Allow again.`, server_not_connected: (s) => `${s} is not connected. Add it in claude.ai Settings, Connectors.`,
   selection_required: (s) => `You have more than one ${s}: choose one when Claude asks, then tap Allow again.`, not_in_manifest: (s) => `${s} is not allowed for this page.`, approval_required: (s) => `${s} needs your OK: tap Allow again and accept.`, consent_required: (s) => `${s} is not allowed for this page.`,
@@ -40,6 +42,15 @@ export function textOf(r) {
   const T = arr(r && r.content).filter((c) => c && c.type === 'text' && c.text).map((c) => c.text).join('\n');
   return T || (r && r.payload != null ? (typeof r.payload === 'string' ? r.payload : JSON.stringify(r.payload)) : '');
 }
+
+/** his events out of whatever a calendar tool sends back -> [{ title, date, time, end }] in his own time zone ('' time = all day; a long one is cut at midnight) */
+export function readEvents(r, tz) {
+  const J = []; for (const t of [r && r.structuredContent, r && r.payload, ...arr(r && r.content).filter((c) => c && c.type === 'text').map((c) => c.text)]) { if (t && typeof t === 'object') J.push(t); else if (typeof t === 'string') { try { J.push(JSON.parse(t)); } catch (e) { const m = /[[{][\s\S]*[\]}]/.exec(t); if (m) try { J.push(JSON.parse(m[0])); } catch (x) { /* plain words: nothing to read */ } } } }
+  const out = [], at = (x) => { const s = typeof x === 'string' ? x : x && (x.dateTime || x.date || x.date_time) || ''; if (!/^\d{4}-\d\d-\d\d/.test(s)) return null; if (/Z$/.test(s)) return local(Date.parse(s), tz); return { date: s.slice(0, 10), time: /T\d\d:\d\d/.test(s) ? s.slice(11, 16) : '' }; };
+  const walk = (x, d) => { if (!x || typeof x !== 'object' || d > 7 || out.length > 300) return; if (Array.isArray(x)) { x.forEach((y) => walk(y, d + 1)); return; } const P = x.period || x, a = at(P.start || P.startTime || P.start_time), z = at(P.end || P.endTime || P.end_time); if (a && (x.summary || x.title || x.name || x.period)) { if (!/^(?:cancell?ed|declined)$/i.test(String(x.status || x.responseStatus || ''))) { const t = cut(x.summary || x.title || x.name || 'Busy', 120); if (!out.some((e) => e.title === t && e.date === a.date && e.time === a.time)) out.push({ title: t, date: a.date, time: a.time, end: a.time ? (z && z.date === a.date && z.time > a.time ? z.time : '23:59') : '' }); } return; } Object.values(x).forEach((y) => walk(y, d + 1)); };
+  J.forEach((x) => walk(x, 0)); return out;
+}
+const NOCAL = /calendar_connection_required|no calendar is connected/i, NOCALTEXT = 'Your Notion has no calendar connected yet (Notion, Settings, Mail and Calendar).';
 
 export function createApps({ mcp, storage, onChange, onDraft }) {
   const KEY = 'jarvis.deep.apps.v1', st = {}, schemas = {};
@@ -109,5 +120,21 @@ export function createApps({ mcp, storage, onChange, onDraft }) {
       const c = e && e.code; return { ok: false, msg: ['server_unavailable', 'upstream_error', 'cancelled', 'response_too_large'].includes(c) ? 'Not sure it was saved. Check your Gmail drafts before you try again.' : c === 'tool_error' ? 'Gmail did not take it. Check the address, or copy the text.' : why(c, a.server) };
     }
   }
-  return { look, allow, off, list, wants, tools, saveDraft, call };
+  /** may this page write that, in an app he switched on or could switch on */
+  const has = (id, tool) => { const a = APPS.find((x) => x.id === id); return !!(a && arr(a.writes).includes(tool) && st[id] && st[id].tools.includes(tool)); };
+  /** his events between two days (the second one not included) -> { events } or { no: the reason in words } ; an unreadable answer is an empty list, and nothing is claimed from it */
+  async function events(from, to, tz) {
+    const a = APPS[1]; if (!st.notion || !st.notion.on || !st.notion.tools.includes('notion-calendar-list-events')) return { events: [], unread: true };
+    try { return { events: readEvents(await call(a, 'notion-calendar-list-events', { timeMin: utc(from, '00:00', tz), timeMax: utc(to, '00:00', tz), timeZone: tz }), tz) }; } catch (e) { return NOCAL.test((e && e.message) || '') ? { events: [], no: NOCALTEXT } : { events: [], unread: true }; }
+  }
+  /** after HIS yes (mind/write.js asks). One try; an unclear end is said, never repeated */
+  async function write(id, tool, input) {
+    const a = APPS.find((x) => x.id === id); if (!has(id, tool) || !st[id].on) return { ok: false, msg: 'That is not allowed here.' };
+    const P = await mcp.describeTool(a.server, tool).then((x) => (x && x.inputSchema && x.inputSchema.properties) || null, () => null); if (!P || Object.keys(input).some((k) => !P[k])) return { ok: false, msg: `${a.server} changed how this works, so I left it alone.` };
+    try { const r = await call(a, tool, input), t = textOf(r); if (r && r.isError) return NOCAL.test(t) ? { ok: false, nocal: NOCALTEXT, msg: NOCALTEXT } : { ok: false, msg: `${a.server} did not take it.` }; const u = /https:\/\/(?:[\w-]+\.)*notion\.(?:so|com|site)\/[^\s"'<>\\)\]}]+/.exec(t); return { ok: true, url: u ? u[0] : '' }; } catch (e) {
+      const c = e && e.code; if (c === 'needs_reauth' || c === 'server_not_connected') { st[id].msg = why(c, a.server); tell(); } if (c === 'blocked_by_policy') { st[id].tools = st[id].tools.filter((t) => t !== tool); tell(); }
+      if (NOCAL.test((e && e.message) || '')) return { ok: false, nocal: NOCALTEXT, msg: NOCALTEXT }; return c === 'tool_error' || c === 'bad_request' || (WHY[c] && c !== 'server_unavailable') ? { ok: false, msg: WHY[c] ? why(c, a.server) : `${a.server} did not take it.` } : { ok: false, unsure: true, msg: '' };      // an unknown end is an unclear one
+    }
+  }
+  return { has, events, write, look, allow, off, list, wants, tools, saveDraft, call };
 }

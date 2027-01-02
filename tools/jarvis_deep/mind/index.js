@@ -1,5 +1,6 @@
 /* JARVIS in the Claude app: the mind behind the face (2027-01-01). The contract with the screen is ../SEAM.md: createMind(env) -> mind. This file joins the parts:
  *   character.js who he is · route.js what kind of question · core.js the answer · polish.js house style, voice · thread.js the talk · memory.js what he knows of him
+ *   jobs.js several jobs in one sentence, todo.js his list, week.js his days, write.js Notion, calendar and drafts after his yes, think.js plan / draft / colder reader and research, when.js days and hours
  *   order.js "add a feature" · first.js danger, trade orders, one plain command · ../desk.js every dashboard · ../apps.js Gmail, Notion, calendar
  * The page has no network: the numbers are the copy taken when it was built. It never trades, sends, pays or deletes. */
 import '../../renaissance/ren-live.js';                                                  // window.REN: the same model every Olympus screen uses
@@ -15,6 +16,13 @@ import { createOrders } from './order.js';
 import { first, picker, calm, still911 } from './first.js';
 import { route, norm, ours } from './route.js';
 import { createMaker } from '../make/index.js';
+import { split as jobsOf, list as listOf, write as writeOf, week as weekOf } from './jobs.js';
+import { createTodo } from './todo.js';
+import { createWrites, words } from './write.js';
+import { withSources } from './think.js';
+import { when, local, plus, nice, isTime } from './when.js';
+import * as WK from './week.js';
+import { clock } from './character.js';
 const arr = (x) => (Array.isArray(x) ? x : []), cut = (s, n) => { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
 const NAMES = { bot: 'Zlarior', agency: 'Mercury' }, LATE = (p, ms, x) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(x), ms))]);
 const SAY = {
@@ -25,7 +33,7 @@ const SAY = {
 
 export async function createMind(env) {
   const now = () => Date.now(), ui = env.ui || {}, cfg = env.cfg || {}, use = (n) => Promise.resolve(env.use(n)).catch(() => null), panels = () => { try { if (ui.panels) ui.panels(); } catch (e) { /* the face's own trouble */ } };
-  let sample = null, mcp = null, db = null, uid = null, known = null, apps = null, SNAP = null, M = null, INDEX = null, FIND = null, KNOW = [], nowQ = null, desk = null, core = null, state = 'off', draft = null, kept = [], todo = [], NEWS = [], KAL = null, DEC = null, BOARD = null, busy = null;
+  let sample = null, mcp = null, db = null, uid = null, known = null, apps = null, SNAP = null, M = null, INDEX = null, FIND = null, KNOW = [], nowQ = null, desk = null, core = null, state = 'off', draft = null, kept = [], todo = [], NEWS = [], KAL = null, DEC = null, BOARD = null, busy = null, WEEK = null, pend = null;
   const pick = picker(Math.floor(now() / 6e4)), R = () => globalThis.REN, et = (t) => { try { const e = R().et(t); return `${e.md} ${e.hm} ET`; } catch (e) { return ''; } };
   const doc = (id) => (db && uid ? db.doc(`data/users/${uid}/${id}`) : null), thread = createThread({ now, save: async (d) => { const x = doc('_thread'); if (x) await x.set(d); } });
   /* one write at a time per list */
@@ -38,7 +46,7 @@ export async function createMind(env) {
   const ageH = () => (SNAP && SNAP.t ? (now() / 1000 - SNAP.t) / 3600 : null), age = () => { const h = ageH(); return h == null ? 'age unknown' : `taken ${et(SNAP.t)}, ${h < 1 ? 'under an hour ago' : h < 48 ? Math.round(h) + ' hours ago' : Math.round(h / 24) + ' days ago'}; not live`; };
   const path = (p) => String(p || '').replace(/^\.?\/+/, '').replace(/\?.*$/, '').replace(/^(\.\.\/)+/, '');
   /** the packet of the model, plus what it leaves out: is trading on, how old the balances are, the accounts beside the first two */
-  const records = async () => { await LATE(data, 9000); if (!M) return ''; if (BOARD == null) BOARD = await beside().catch(() => ''); return [packet(M, R(), NAMES), BOARD].filter(Boolean).join('\n'); };
+  const records = async () => { await LATE(data, 9000); if (!M) return ''; if (BOARD == null) BOARD = await beside().catch(() => ''); return [packet(M, R(), NAMES), BOARD, WEEK && WEEK.days[WEEK.days.length - 1].date >= local(now()).date ? `THE PLAN FOR HIS DAYS, made with you:\n${WK.draw(WEEK)}` : ''].filter(Boolean).join('\n'); };
   async function beside() {
     const r = R(), L = [], B = await file('board/board.json'), A = arr(B && B.accounts).filter((a) => a && a.name && typeof a.balance === 'number' && a.src_t && !a.plan_only), p = nowQ ? await nowQ.ask('is trading paused').catch(() => null) : null;
     if (p && /paused until/.test(p.text || '')) L.push(`Trading now: ${p.text.replace(/\n/g, ' ')} (his own order; a line that says what a bot does on a day describes its rule, not today).`);
@@ -63,13 +71,13 @@ export async function createMind(env) {
   const hands = globalThis.JHANDS ? Promise.resolve() : import('../../jarvis/hands.js').catch(() => null);          // the one list of jobs (BRAIN); the jobs themselves come from ../hands/
   const claude = use('sample').then(async (s) => {
     if (!s) return; await Promise.all([LATE(data, 12000), LATE(hands, 3000)]); sample = s; state = 'claude';
-    core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, records, ready, age, can, extra, hands: () => (calm('') ? null : globalThis.JHANDS || null), confirm, now, nestMs: 70000, web: !cfg.computer, webLink: /^https:\/\/claude\.ai\/[\w\/-]+$/.test(String(cfg.webLink || '')) ? cfg.webLink : '' });
+    core = createCore({ sample: s, get desk() { return desk && desk.pages.length ? desk : null; }, thread, get memory() { return known; }, keep: (x) => (maker && maker.keep ? maker.keep({ kind: 'doc', title: x.title, text: withSources(x.text, x.sources), sources: x.sources }) : null), records, ready, age, can, extra, hands: () => (calm('') ? null : globalThis.JHANDS || null), confirm, now, nestMs: 70000, web: !cfg.computer, webLink: /^https:\/\/claude\.ai\/[\w\/-]+$/.test(String(cfg.webLink || '')) ? cfg.webLink : '' });
     core.limits(); panels();
   });
   const people = Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
     db = d; uid = d && u ? await LATE(Promise.resolve(u.id()).catch(() => null), 12000, null) : null; known = createKnown({ db: uid ? d : null, uid, now }); if (!uid) return;
     const read = async (id) => { const s = await LATE(Promise.resolve(doc(id).get()).catch(() => null), 10000, null); return s && s.exists ? s.data() : null; };
-    const [, t, o, l] = await Promise.all([known.load().catch(() => {}), read('_thread'), read('_orders'), read('_todo')]); thread.load(t); kept = arr(o && o.items).concat(kept).slice(-20); todo = arr(l && l.items).concat(todo).slice(-200); panels();
+    const [, t, o, l, w] = await Promise.all([known.load().catch(() => {}), read('_thread'), read('_orders'), read('_todo'), read('_week')]); if (!WEEK && w && arr(w.days).length && typeof w.line === 'string') WEEK = w; thread.load(t); kept = arr(o && o.items).concat(kept).slice(-20); todo = arr(l && l.items).concat(todo).slice(-200); panels();
   }).catch(() => { known = known || createKnown({ db: null, uid: null }); });
   const connectors = use('mcp').then((m) => { mcp = m; if (!m) return null; let st = null; try { st = globalThis.localStorage; } catch (e) { /* none */ } apps = createApps({ mcp: m, storage: st || { getItem: () => null, setItem() {} }, onChange: panels, onDraft: (d) => { draft = d; } }); return apps.look(); }).catch(() => null);
   let waits = 0, saver = null; use('downloads').then((d) => { saver = d; }); const confirm = (x) => { if (!ui.confirm) return Promise.resolve(false); waits++; return Promise.resolve(ui.confirm(x)).catch(() => false).finally(() => { waits--; }); };
@@ -78,11 +86,11 @@ export async function createMind(env) {
   function can() {
     const J = globalThis.JHANDS, jobs = J ? arr(J.list()) : [], A = apps ? apps.list() : [];
     return [cfg.computer ? 'Answer anything about the world from what you know; explain, write, translate, calculate, code, argue, plan. No web search in this window: the platform shuts it where you may use his computer. His JARVIS on the phone or in the browser has it, and here you can open a search page on his screen.' : 'Answer anything about the world, with a web search when it can have changed; explain, write, translate, calculate, code, argue, plan.', 'Look at pictures he adds (up to 4).', `Read his ${desk ? desk.pages.length : ''} Olympus pages from a copy ${age()}, compare their numbers and draw them.`,
-      A.length ? `Read ${A.map((a) => a.name).join(', ')} when he switched them on here (${A.filter((a) => a.on).map((a) => a.name).join(', ') || 'none is on yet'}); write a Gmail draft he sends himself.` : '', known && known.ok ? 'Remember what he tells you, for the next talks; he can see and delete all of it.' : '', 'Write an order for a new feature or a fix and, on his yes, send it to his builder.',
+      A.length ? `Read ${A.map((a) => a.name).join(', ')} when he switched them on here (${A.filter((a) => a.on).map((a) => a.name).join(', ') || 'none is on yet'}); write a Gmail draft he sends himself.` : '', maker ? 'Make finished things that grow in front of him: a website, a deck, a plan with numbers, a flyer, a letter, a game, a tracker. "Build me a website for a bakery." Then he changes it by talking.' : '', cfg.computer ? '' : 'Deep research: several searches, then a report with numbered sources, kept on his shelf. "Research electric bikes deeply."', 'Plan his days from his list, his calendar and his records: "plan my week"; then "make Tuesday lighter", "put it on my list". Keep his list: "add call the printer to my list", "tick off milk". Several jobs in one sentence.', 'After he has read it and said yes: a new Notion page ("save this to Notion"), a new event in his calendar ("put the dentist on my calendar Friday at 3"). Never a change or a deletion there.', known && known.ok ? 'Remember what he tells you, for the next talks; he can see and delete all of it.' : '', 'Write an order for a new feature or a fix and, on his yes, send it to his builder.',
       jobs.length ? `On this device: ${jobs.slice(0, 24).map((j) => j.name.replace(/_/g, ' ')).join(', ')}.` : 'NOT here: calling people, opening other apps, alarms, or anything on the phone itself. That works in the JARVIS he installs on his Mac or PC and on his Olympus site.', 'Never: trade, arm a bot, send, post, buy or pay.'].filter(Boolean);
   }
   /* his list, as a tool and as a panel */
-  const addTodo = (text, x) => { const t = { id: 't' + now().toString(36) + todo.length, text: cut(text, 200), due: (x && x.due) || '', pri: (x && x.pri) || 0, done: false }; todo.push(t); saveTodo(); panels(); return t; };
+  const addTodo = (text, x) => { const t = { id: 't' + now().toString(36) + todo.length, text: cut(text, 200), due: (x && x.due) || '', ...(x && isTime(x.time) ? { time: x.time } : {}), pri: (x && x.pri) || 0, done: false }; todo.push(t); saveTodo(); panels(); return t; };
   const listTool = { name: 'my_list', label: 'Your list', private: false, description: 'His to-do list on this page. do: "show", "add" (text, optional due YYYY-MM-DD) or "done" (text of the item). Use add / done only when he asked for it in this message.', schema: { type: 'object', properties: { do: { type: 'string', enum: ['show', 'add', 'done'] }, text: { type: 'string' }, due: { type: 'string' } }, required: ['do'] },
     async run(i) { const open = () => todo.filter((t) => !t.done).map((t) => `${t.text}${t.due ? ` (due ${t.due})` : ''}`); if (i.do === 'add' && i.text) { addTodo(i.text, { due: /^\d{4}-\d\d-\d\d$/.test(i.due || '') ? i.due : '' }); return { result: { added: i.text, open: open() }, step: 'Put it on your list', kind: 'do' }; } if (i.do === 'done' && i.text) { const t = todo.find((x) => !x.done && norm(x.text).includes(norm(i.text))); if (!t) throw new Error(`Not on the list. On it: ${open().join('; ') || 'nothing'}`); t.done = true; saveTodo(); panels(); return { result: { done: t.text, open: open() }, step: 'Ticked it off', kind: 'do' }; } return { result: { open: open(), site: arr(DEC && DEC.todo).map((x) => x.what).filter(Boolean) }, step: 'Looked at your list' }; } };
   const extra = (q) => (/\b(?:list|to.?do|todo|tasks?|remind|done|finished|plan|today|tomorrow|priorit\w+)\b/i.test(q) ? [listTool] : []);
@@ -98,14 +106,14 @@ export async function createMind(env) {
 
   /* ------------------------------------------------------------------ the maker (../make/SEAM.md): "build me ..." starts at once and goes on beside the talk */
   let maker = null; try { maker = createMaker({ get sample() { return sample; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, order: orders, now, web: !cfg.computer }); } catch (e) { maker = null; }
-  const openThing = (opt) => { const id = (opt && opt.open) || (ui.thing && ui.thing()) || ''; if (id) return String(id.id || id); const l = thread.last; return l && l.lane === 'make' && l.thing ? l.thing : ''; };
+  const openThing = (opt) => { let id = (opt && opt.open) || ''; try { id = id || (env.openThing && env.openThing()) || (ui.thing && ui.thing()) || ''; } catch (e) { /* none */ } if (id) return String(id.id || id); const l = thread.last; return l && l.lane === 'make' && l.thing ? l.thing : ''; };
   /** his sentence to the maker first. A job = he gets its one line now; the work has its own stop and no question ends it. null = not for the maker */
   function workshop(q, opt) {
     if (!maker || !sample) return null; const open = openThing(opt); if (ours(q, !!open)) return null; if (asked && !/^(?:please |now |ok |okay )*(?:make|build|create|design|write)\b/i.test(q)) return null;
     let job = null; try { const k = known && known.ok ? known.about(q) : { near: [], more: [] }; job = maker.hear(q, { open, about: [...k.near, ...k.more].slice(0, 12), pictures: arr(opt && opt.images).length }); } catch (e) { return null; } if (!job) return null; asked = null;
-    const key = 'm' + (job.id || now().toString(36)); thread.add({ q, a: String(job.said || 'On it.'), lane: 'make', open: false, key, thing: (job.thing && job.thing.id) || open || '' });
-    Promise.resolve(job.done).then((d) => { if (!d) return; const T = d.thing || job.thing; thread.patch(key, { thing: (T && T.id) || open || '', a: cut([d.text || job.said, T ? about(T) : ''].filter(Boolean).join('\n'), 3000) }); panels(); return quiet().then(() => { if (d.say && ui.say && d.error !== 'cancelled' && job.state !== 'stopped') ui.say(d.say); }); }).catch(() => {});
-    return full({ text: String(job.said || 'On it.'), from: 'Workshop', job, private: false });
+    const line = String(job.text || job.said || 'On it.'), key = 'm' + (job.id || now().toString(36)); thread.add({ q, a: line, lane: 'make', open: false, key, thing: (job.thing && job.thing.id) || open || '' });
+    Promise.resolve(job.done).then((d0) => { const d = job.reply || (d0 && !d0.sections ? d0 : {}) || {}, T = (d0 && (d0.sections ? d0 : d0.thing)) || job.thing; if (!d0 && !job.reply) return; thread.patch(key, { thing: (T && T.id) || open || '', a: cut([d.text || line, T ? about(T) : ''].filter(Boolean).join('\n'), 3000) }); panels(); return quiet().then(() => { if (d.say && ui.say && d.error !== 'cancelled' && job.state !== 'stopped') ui.say(d.say); }); }).catch(() => {});
+    return full({ text: line, from: 'Workshop', job, private: false });
   }
   /** a made thing in a few lines, so that "why did you add that" and "what is missing in it" have something to stand on */
   const about = (t) => { const p = (t && t.plan) || {}; return [`[${t.kind || 'thing'}: "${cut(t.title, 90)}", version ${t.v || 1}]`, arr(p.parts).length ? `Parts: ${arr(p.parts).map((x) => x.label).join(', ')}.` : '', arr(p.extras).length ? `Added without being asked: ${arr(p.extras).map((x) => `${x.what} (${x.why})`).join('; ')}.` : '', p.assumed ? `Assumed: ${p.assumed}` : '', arr(p.blanks).length ? `Still blank, his to fill: ${arr(p.blanks).map((x) => x.label || x).join(', ')}.` : ''].filter(Boolean).join('\n'); };
@@ -120,6 +128,45 @@ export async function createMind(env) {
     const F = known.match(o.drop); if (F.length === 1) { await known.remove(F[0].id); return `Forgotten: ${F[0].text}`; } return F.length ? `Which one?\n${F.slice(0, 6).map((x) => '- ' + x.text).join('\n')}` : 'I have nothing about that.';
   }
   /* "I live in ..." style lines are caught by Claude (@@note); "remember that ..." needs no model */
+
+  /* ------------------------------------------------------------------ his list, his days, what he wants written somewhere. `said` = the last turn that said something (not "On your list: ...") */
+  const said = () => thread.all().reverse().find((t) => t.kind !== 'do' && t.lane !== 'make') || null, upcoming = () => (WEEK ? WK.blocks(WEEK).filter((b) => b.date >= local(now()).date) : []);
+  const weekMeant = (q) => { const l = said(); return WEEK && upcoming().length && ((l && l.kind === 'week') || /\b(?:week|days?|plan)\b/i.test(q)) ? upcoming() : null; };
+  let curQ = ''; const lists = createTodo({ items: () => todo, add: (t, x) => addTodo(t, x), save: () => { saveTodo(); panels(); }, site: () => arr(DEC && DEC.todo).filter((x) => x && !(x.until && String(x.until) < new Date().toISOString().slice(0, 10))), last: said, week: () => weekMeant(curQ), now });
+  /** the made thing on the screen, as words; the last answer wins when it came after it */
+  async function thingText(opt, q) { const id = openThing(opt), l = said(); if (!id || !maker || !maker.open || (l && thread.last && thread.last.lane !== 'make' && !/\b(?:page|web ?site|site|deck|slides|flyer|document|doc|letter|resume|invoice|trip|itinerary|business plan)\b/i.test(q))) return null; const t = await Promise.resolve().then(() => maker.open(id)).catch(() => null), T = t && (t.sections ? t : t.thing); return T && arr(T.sections).length ? { id, title: T.title, text: cut(arr(T.sections).map((x) => words(x.html)).filter(Boolean).join('\n\n'), 60000), about: about(T) } : null; }
+  const done = (q, r, x) => { thread.add({ q, a: r.text, lane: 'own', open: false, kind: 'do', ...(r.private ? { priv: true } : {}), ...x }); return full({ from: 'Done here', ...r }); };
+  async function doList(q, x) { await LATE(people, 9000); curQ = q; const r = lists.do(x); if (x.do === 'add' && r && /^On your list/.test(r.text) && !(known && known.ok)) r.text += ' Only while this page is open: open me in the Claude app, signed in, and it stays.'; return done(q, { ...r, from: 'Your list' }); }
+  async function doWrite(q, W, o, step) {
+    if (W.do === 'never') return done(q, { text: W.what === 'calendar' ? 'I do not delete, move or change anything in your calendar. Do that one there yourself; a new event I can put in for you.' : 'I do not change or delete anything in your Notion. I can write you a new page with what you want in it.', from: 'Your rule' });
+    await Promise.all([LATE(connectors, 6000), LATE(people, 4000)]); curQ = q; let calls = 0, first0 = null;
+    const w = createWrites({ apps: () => apps, confirm, now, step, last: said, week: () => weekMeant(q), thing: () => thingText(o, q), json: async (p) => { await LATE(claude, sample ? 0 : 12000); if (!sample) throw { code: 'sampling_disabled' }; calls++; return sample.json(p, { cache: false, signal: o.signal }); } });
+    if (W.do === 'page' && W.ask) { await LATE(claude, sample ? 0 : 12000); if (!core) return E('sampling_disabled'); talking(true); first0 = await core.ask(W.ask, { ...o, hard: false }); if (o.signal.aborted) return E('cancelled', { text: '' }); }
+    const r = W.do === 'event' ? await w.event(q, W) : W.do === 'page' ? await w.page(W.ask ? { title: W.title } : W) : await w.draft(); if (o.signal.aborted) return E('cancelled', { text: '' }); pend = r.ask ? { q, t: now() } : null;
+    const out = done(q, { ...r, from: W.do === 'draft' ? 'Gmail' : W.do === 'page' ? 'Notion' : 'Calendar', calls }); return first0 ? { ...first0, text: `${first0.text}\n\n${r.text}`, say: `${first0.say} ${r.say || r.text}`, links: arr(r.links).concat(first0.links).slice(0, 3) } : out;
+  }
+  async function doWeek(q, x, o, step) {
+    await Promise.all([LATE(data, 9000), LATE(people, 9000)]); if (x.do === 'show') { if (!WEEK) return full({ text: 'There is no plan yet. Say "plan my week" and I make one from your list and what I know.', from: 'Your days', follow: ['plan my week'] }); const t = WK.draw(WEEK); thread.add({ q, a: t, lane: 'own', open: false, kind: 'week', ...(WEEK.priv ? { priv: true } : {}) }); return full({ text: t, say: WK.say(WEEK), from: 'Your days', private: !!WEEK.priv, visual: picture(WEEK), follow: ['put it on my list', 'put it in my calendar'], calls: 0 }); }
+    await Promise.all([LATE(claude, sample ? 0 : 12000), LATE(connectors, 4000)]); if (!sample) return E('sampling_disabled', { text: 'To plan your days I need Claude, and Claude is not open in this view. Open me in the Claude app, signed in.' });
+    const old = x.do === 'edit' ? WEEK : null, days = old ? old.days.map((d) => d.date).filter((d) => d >= local(now()).date) : ((g) => Array.from({ length: g.n }, (_, i) => plus(g.from, i)))(WK.range(x, now())); if (!days.length) return doWeek(q, { do: 'plan', days: 7 }, o, step);
+    let cal = { events: [] }, on = !!(apps && apps.list().some((a) => a.id === 'notion' && a.on)); if (on) { step({ text: 'Looking at your calendar', kind: 'read' }); cal = await apps.events(days[0], plus(days[days.length - 1], 1)); }
+    step({ text: old ? 'Changing the plan' : 'Going through your list and your days', kind: 'think' }); const open = todo.filter((t) => !t.done), k = known && known.ok ? known.about(q) : { near: [], more: [] }, rec = await records().catch(() => ''), last = thread.turns('own').slice(-4).map((t) => `${t.role === 'user' ? 'HIM' : 'JARVIS'}: ${cut(t.content, 900)}`).join('\n');
+    talking(true); const P = WK.check(await sample.json(WK.PROMPT(q, { days, clock: clock(now()), talk: old ? '' : last, old: old ? JSON.stringify({ line: old.line, first: old.first, days: old.days.map((d) => ({ date: d.date, focus: d.focus, blocks: d.blocks })) }) : '', fixed: cal.events.map((e) => `${e.date} ${e.time ? `${e.time}-${e.end}` : 'all day'} ${cut(e.title, 90)}`).join('\n') || (on && !cal.no && !cal.unread ? '(nothing in it on these days)' : ''), list: open.slice(0, 40).map((t) => `- ${t.text}${t.due ? ` (by ${t.due}${t.time ? ' ' + t.time : ''})` : ''}`).join('\n'), site: arr(DEC && DEC.todo).slice(0, 10).map((t) => t && t.what && `- ${cut(t.what, 140)}${t.due ? ` (by ${t.due})` : ''}`).filter(Boolean).join('\n'), news: NEWS.filter((n) => days.includes(n.date) && /high|red|3/i.test(n.impact)).slice(0, 8).map((n) => `${n.date} ${n.time} ${n.title}`).join('\n'), records: cut(rec.replace(/THE PLAN FOR HIS DAYS[\s\S]*$/, ''), 3500), about: [...k.near, ...k.more].slice(0, 24).join('\n') }), { modelTier: 'complex', cache: false, signal: o.signal }), { days, events: cal.events, now: now() });
+    if (!P) throw { code: 'invalid_json' }; WEEK = { ...P, t: now(), ...(cal.events.length ? { priv: true } : {}) }; const d = doc('_week'); if (d && !WEEK.priv) Promise.resolve(d.set(WEEK)).catch(() => {});      // what came from his calendar stays in this visit
+    const text = [WK.draw(WEEK), cal.unread ? 'I could not read your calendar just now, so check it against that.' : ''].filter(Boolean).join('\n\n'); thread.add({ q, a: text, lane: 'own', open: false, kind: 'week', ...(WEEK.priv ? { priv: true } : {}) }); panels();
+    return full({ text, say: WK.say(WEEK), from: 'Your days', private: !!WEEK.priv, visual: picture(WEEK), follow: ['put it on my list', 'put it in my calendar'], calls: 1 });
+  }
+  const picture = (P) => ({ kind: 'week', title: P.days.length === 1 ? nice(P.days[0].date) : `${nice(P.days[0].date)} to ${nice(P.days[P.days.length - 1].date)}`, unit: '', data: { days: P.days }, from: '' });
+  /** several jobs, one after the other, each with its own answer; one that fails says so and the others go on */
+  async function several(P, o) {
+    const T = [], out = { text: '', say: '', sources: [], links: [], steps: [], follow: [], visual: null, private: false, calls: 0, from: '', many: P.length, jobs: [] }, W = o.onWords;
+    for (const p of P) {
+      const head = T.join('\n\n'); let r; try { r = await one(p.q, { ...o, ...(W ? { onWords: (w) => { if (w) W(head ? `${head}\n\n${w}` : w); } } : {}) }); } catch (e) { r = E((e && e.code) || 'upstream_error'); } if (o.signal.aborted) return E('cancelled', { text: '' });
+      const t = r.error ? `"${cut(p.q, 80)}" did not work: ${r.error.text}` : r.text, shift = out.sources.length, cites = /(^|[^\w\]])\[\d{1,2}\]/.test(t) && arr(r.sources).length; T.push(cites && shift ? t.replace(/\[(\d{1,2})\]/g, (m, k) => (+k <= r.sources.length ? `[${+k + shift}]` : m)) : t); out.say += `${out.say ? ' ' : ''}${r.error ? t : r.say || t}`; out.sources.push(...arr(r.sources)); out.links.push(...arr(r.links)); out.steps.push(...arr(r.steps)); out.visual = out.visual || r.visual || null; if (r.private) out.private = true; out.calls += r.calls || 0; if (arr(r.follow).length) out.follow = r.follow; if (r.job) out.jobs.push(r.job); if (r.research) out.research = r.research; if (r.urgent) return r;
+      if (W) W(T.join('\n\n'));
+    }
+    return full({ ...out, text: T.join('\n\n'), links: out.links.slice(0, 3), sources: out.sources.slice(0, 24), from: 'Several things' });
+  }
 
   /* ------------------------------------------------------------------ ask */
   const myHands = () => { try { return (env.hands ? env.hands() : (globalThis.JFACE || {}).hands) || null; } catch (e) { return null; } };
@@ -137,9 +184,24 @@ export async function createMind(env) {
   async function ask0(text, opt) {
     opt = opt || {}; const q = String(text || '').trim(); if (!q && !arr(opt.images).length) return E('empty_completion'); if (busy) busy.abort(); const ctl = (busy = new AbortController()); if (opt.signal) { if (opt.signal.aborted) ctl.abort(); else opt.signal.addEventListener('abort', () => ctl.abort()); }
     const o = { ...opt, signal: ctl.signal }, step = (x) => { try { if (opt.onStep) opt.onStep(x); if (ui.status) ui.status(x.text); } catch (e) { /* the face */ } }; o.onStep = step;
-    const Q = q || 'What is in this picture, and what should I know about it?', quick = first(Q, pick); if (quick) { if (!quick.urgent) thread.add({ q: Q, a: quick.text, lane: 'own', open: false }); return full(quick); } if (opt.onOpen) opt.onOpen();
     try {
-      if (!calm(Q)) { const w = workshop(Q, o); if (w) return w; }
+      const P = !q || arr(opt.images).length || calm(q) || asked ? null : jobsOf(q, now()); if (P && !first(q, pick)) { if (opt.onOpen) opt.onOpen(); return await several(P, o); }
+      return await one(q, o);
+    } finally { if (busy === ctl) busy = null; if (maker && !busy) talking(false); }
+  }
+  /** one thing he wants */
+  async function one(q, opt) {
+    const o = { ...opt }, step = o.onStep, ctl = { signal: o.signal }; let Q = q || 'What is in this picture, and what should I know about it?'; const quick = first(Q, pick); if (quick) { if (!quick.urgent) thread.add({ q: Q, a: quick.text, lane: 'own', open: false }); return full(quick); } if (opt.onOpen) opt.onOpen();
+    try {
+      const bare = !arr(opt.images).length && !calm(Q); let L = null, W = null;
+      if (bare) {
+        if (pend && now() - pend.t < 6e5) { const a = when(Q, now()); if ((a.date || a.time) && Q.split(/\s+/).length < 9 && !/\?$/.test(Q)) Q = `${pend.q} ${Q}`; } pend = null;      // "friday at 3" after "Which day?"
+        const open = openThing(o), mine = !open || /\b(?:my (?:to.?do|list|tasks?)|calendar|notion|gmail|drafts?)\b|^(?:remind|tick|mark)\b/i.test(Q); L = mine ? listOf(Q, now()) : null; W = mine && !L ? writeOf(Q, now()) : null;
+        if (L && !L.remind) { asked = null; return await doList(Q, L); }
+        if (lists.can && thread.last && thread.last.kind === 'do' && /^(?:undo(?: (?:that|it))?|take (?:that|it) back|put (?:it|that|them) back|no,? undo(?: that)?)[.!]?$/i.test(Q)) return done(Q, { ...lists.undo(), from: 'Your list' });
+        if (W && W.do !== 'event') { asked = null; return await doWrite(Q, W, o, step); }
+        if (!L && !W) { const w = workshop(Q, o); if (w) return w; }
+      }
       /* "open Spotify", "look at my screen": his own computer reads his exact words first (../hands/, only in the installed app); null = not for it */
       const C = calm(Q), H = C && !C.hands ? null : myHands(); if (H && H.hear && !arr(opt.images).length && !asked) {
         const last = thread.last, h = await Promise.resolve(H.hear(Q, { before: last ? last.q : '', signal: ctl.signal, onStep: step })).catch(() => null); if (ctl.signal.aborted) return E('cancelled', { text: '' });
@@ -147,15 +209,18 @@ export async function createMind(env) {
         if (h) { thread.add({ q: Q, a: h.text, lane: 'own', open: false, ...(h.private ? { priv: true } : {}) }); return full({ ...h, images: undefined, private: !!h.private }); } o.direct = false;
       }
       const only = H && H.missing ? H.missing(Q) : ''; if (only && !arr(opt.images).length) return full({ text: only, from: 'This device' });
+      if (L) return await doList(Q, L); if (W) { asked = null; return await doWrite(Q, W, o, step); }
+      const K = bare && !openThing(o) ? weekOf(Q) || (WEEK && thread.last && (thread.last.kind === 'week' || (thread.last.kind === 'do' && (said() || {}).kind === 'week')) && WK.EDIT.test(Q) && Q.length < 300 ? { do: 'edit' } : null) : null; if (K) { asked = null; return await doWeek(Q, K, o, step); }
       const mo = memoryOrder(Q); if (mo) { await LATE(people, 9000); const t = await remember(mo); panels(); return full({ text: t, from: 'Memory', private: true }); }
       if (/^(?:jarvis,? )?(?:send (?:it|the order)|yes,? send it)\W*$/i.test(Q) && kept.length) { const s = await orders.offer(kept[kept.length - 1]); return full({ text: s.text, from: 'Order' }); }
       await LATE(claude, sample ? 0 : 12000); if (!sample || !core) { const t = await ready(Q); return t ? full({ text: t, from: 'Records' }) : E('sampling_disabled', { text: 'For this one I need Claude, and Claude is not open in this view. Open me in the Claude app, signed in.' }); }
-      if (!C) { const w = workshop(Q, o); if (w) return w; }                              // Claude came only now
+      if (bare) { const w = workshop(Q, o); if (w) return w; }                              // Claude came only now
       const r0 = route(Q, { last: thread.last, pictures: arr(opt.images).length }); if (asked && r0.lane !== 'order' && (/\?\s*$/.test(Q) || /^(?:what|who|how|why|when|where|which|is|are|do|does|did|can|tell me|show me)\b/i.test(Q))) asked = null;      // he went on to something else
       if ((r0.lane === 'order' || asked) && !arr(opt.images).length) { if (asked && /^(?:never ?mind|forget it|stop|cancel|no)\b/i.test(Q)) asked = null; else if (r0.lane === 'order' || asked) { const r = await order(Q, o, step); thread.add({ q: Q, a: r.text, lane: 'own', open: false }); return full(r); } }
       if (r0.lane === 'mail') o.mail = await mail(Q, step); else await LATE(people, thread.size ? 0 : 1500);
       if (o.mail && o.mail.no) { thread.add({ q: Q, a: o.mail.no, lane: 'own', open: false }); return full({ text: o.mail.no, from: 'Your apps', private: true }); }
       draft = null; o.onNote = (t) => { step({ text: `Kept in mind: ${cut(t, 80)}`, kind: 'do' }); panels(); };
+      if (r0.back || /\b(?:page|site|website|deck|slides?|flyer|document|doc|letter|headline|section)\b/i.test(Q)) { const t = bare ? await thingText(o, Q) : null; if (t) o.thing = `${t.about}\n${cut(t.text, 5000)}`; }
       talking(true); const r = await core.ask(Q, o); if (draft) { const d = draft, body = `To: ${d.to || '(you fill it in)'}\nSubject: ${d.subject}\n\n${d.body}`; draft = null; const y = await confirm({ title: 'Save this as a Gmail draft?', text: body, yes: 'Save draft', no: 'No', edit: true }); if (y !== false) { const e = /^To: (.*)\nSubject: (.*)\n\n([\s\S]*)$/.exec(typeof y === 'string' ? y : body), s = await apps.saveDraft(e ? { to: e[1], subject: e[2], body: e[3], reply: d.reply } : d); r.text += `\n\n${s.msg}`; r.say = s.msg; } }
       return r;
     } catch (e) {
@@ -163,7 +228,7 @@ export async function createMind(env) {
       if (code === 'cancelled') return E('cancelled', { text: '' }); const why = code === 'rate_limited' && e.reason === 'usage_limit' ? 'usage_limit' : code, t = ['refused', 'image_rejected', 'prompt_too_large', 'invalid_json'].includes(code) ? '' : await ready(Q).catch(() => '');
       if (t) return full({ text: t, from: 'Records', follow: [], why: SAY[why] || '' });                         // Claude is away: the page's own exact answer, when there is one
       return E(code, { error: { code, text: SAY[why] || SAY.upstream_error }, text: SAY[why] || SAY.upstream_error });
-    } finally { if (busy === ctl) busy = null; if (maker && !busy) talking(false); }
+    }
   }
   /** his mail, notes, calendar: the app is switched on with one tap in the middle of the question, then the answer goes on */
   async function mail(q, step) {
