@@ -11,10 +11,14 @@
 | "how do taxes work", then "simpler", "give me an example" | the same thing easier, then with numbers |
 | "my landlord wont fix the heat", "a customer wont pay me", "i got a speeding ticket" | the words to send today, then "what are my rights", "he still ignores me" |
 | "i want to start a lawn business", "what should i name my business" | cost, price and month in numbers; five names with a pick |
+| "im thinking about quitting my job to do detailing full time", "i make 800 a month with it now", "i need 2400" | three signs when to go, then the gap in dollars from his own figures |
+| "i have a credit card with 3000 on it", then "what if i pay 300" | what it costs a month, then 12 months and $381 (before: "I do not keep card numbers") |
+| "my insurance is 280 a month is that a lot", "my car needs a 1200 dollar repair" | yes or no against the usual range, then the call to make |
+| "im 24 and i feel behind in life" | a straight answer and one thing for 90 days |
 | "my friend is depressed", "my dad and i dont talk", "i havent slept at all" | something to do tonight, not "tell me more" |
 | "is college worth it", "android or iphone" | a view, why, the other side, one step |
 
-77 talks he can open and stay in with short questions (business, job, home, car, money, people, health, learning), about 54 views, 22 "what is the difference", 14 small businesses in numbers. A talk survives a reload, ends after two sentences about something else, and never takes a line about his own day, list, calendar or trades.
+95 talks he can open and stay in with short questions (business, job, home, car, money, people, health, learning), about 55 views, 22 "what is the difference", 14 small businesses in numbers. A talk survives a reload, ends after two sentences about something else, and never takes a line about his own day, list, calendar or trades.
 
 ## Wire (BRAIN's files, three lines; without them my answers come only as the second sentence; tested together on BRAIN `f9057f34`)
 1. `jarvis/extra/index.js`: `web = soon(() => import('./web.js'))` becomes `web = soon(() => import('./web.js'), () => true)`
@@ -22,10 +26,10 @@
 3. `jarvis/front.js`, in `ask()`, straight after the `try { ... T.note(t, r0, went); } catch (_) { ... }`: `try { if (typeof window !== 'undefined' && window.JSAGE) window.JSAGE.note(t, r0); } catch (_) { /* no matter */ }`
 
 ## Changed files
-New: `jarvis/extra/sage.js`, `jarvis/world/{scenes,scenes2,scenes3,scenes4,openers,differ,views,trades}.js`. Changed: `jarvis/extra/{sums,weigh,web,world}.js`, `jarvis/world/{easy,advice,argue,compare,choices}.js`, `jarvis/knows.js` (a trouble he tells is kept and answered), `jarvis/wit/index.js` ("why is that" behind a fun fact).
+New: `jarvis/extra/sage.js`, `jarvis/world/{scenes,scenes2..7,openers,differ,views,trades}.js`. Changed: `jarvis/extra/{sums,weigh,web,world}.js`, `jarvis/world/{easy,advice,argue,compare,choices}.js`, `jarvis/knows.js` (a trouble he tells is kept and answered), `jarvis/first.js` (a balance on a card is no secret number; card, PIN and account numbers stay shut, 11 wordings tried), `jarvis/wit/index.js` ("why is that" behind a fun fact).
 
 ## Tests
-`tests/night0102/`: know_sage 692, know_sums 29, know_scenes 3,465 (77 open talks x 45 everyday lines of his, none grabbed), know_page 13 on the real page (chain, reload in the middle, two at once, interrupted, nonsense). Older ones unchanged: thread 104, chain 57, follow 33, brain3 354, memory_knows 174, wit_talk 337. Red before me too: human 332/334, reach 431/432, know 88/92.
+`tests/night0102/`: know_sage 801, know_sums 29, know_scenes 4,275 (95 open talks x 45 everyday lines of his, none grabbed), know_page 13 on the real page (chain, reload in the middle, two at once, interrupted, nonsense). Older ones unchanged: thread 104, chain 57, follow 33, brain3 354, memory_knows 174, wit_talk 337. Red before me too: human 332/334, reach 431/432, know 88/92.
 
 ## Only his phone or key can show
 How the first sentence feels on his phone (here 1 to 3 seconds, now and then 7 on this slow machine). With a key the AI answers first and mine only goes on with sums and choices it opened.
