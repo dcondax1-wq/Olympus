@@ -10,5 +10,5 @@ html[data-jb] :is(.jvh .answer, .jvh .mon, #jline, #jsay, .jcore-s, .jcore-b, #t
 /* the layer of the thing that is being made (the studio) waits unseen until the model lies down on its page: until then the room and the core are his */
 html[data-jb="1"] .jst { opacity: 0 !important; pointer-events: none !important; } html[data-jb="land"] .jst { transition: opacity .55s linear; }
 /* its words and buttons come when the page lies there, not under the plates that are still on their way */
-.jst > :is(.hd, .ft) { transition: opacity .35s linear; } @media (min-width: 1000px) { .jst > .pl { transition: opacity .35s linear; } } html[data-jb="land"] .jst > :not(.ar) { opacity: 0; } html[data-jb="land"] .jb-cap { opacity: 0; transition: opacity .18s linear; }
+.jst > :is(.hd, .ft) { transition: opacity .35s linear; } @media (min-width: 1000px) { .jst > .pl { transition: opacity .35s linear; } } html[data-jb] .jst > :not(.ar) { opacity: 0; } html[data-jb="land"] .jb-cap { opacity: 0; transition: opacity .18s linear; }
 @media (prefers-reduced-motion: reduce) { #oct :is(.co, .md, .hd, .ms, .sb, .st) { transition: none; } }

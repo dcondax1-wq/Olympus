@@ -15,7 +15,7 @@ const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)'
 let phase = 'off', live = false; const S = createSounds(), open = () => (live && (!W.JLIVE_TALK || W.JLIVE_TALK.state !== 'opening')) || phase === 'listening' || phase === 'hearing' || (W.__jhud && W.__jhud.state === 'listening');
 const sound = (n, pan) => !open() && S.play(n, false, pan); let lockAt = 0, upN = 0;
 addEventListener('rx:pull', (e) => sound(e.detail === 'in' ? 'apart' : 'back')); addEventListener('jarvis:notice', () => { if (home() && !R.dataset.calm) sound('notice'); });
-addEventListener('rx:holo', () => { const h = room() && room().holo, n = h ? h.cards.length : 0; if (n > upN) sound('show'); else if (n < upN && h.shelf.length) sound('aside'); upN = n; });
+addEventListener('rx:holo', () => { const h = room() && room().holo, n = h ? h.cards.length : 0; if (n > upN) sound(upN ? 'show' : 'open3d'); else if (n < upN && h.shelf.length) sound('aside'); upN = n; });
 
 /* ------------------------------------------------------------------ suit up */
 let run = null, eat = 0, off = false; const skip = () => { const s = room() && room().suit; if (s) s.hurry(); else if (run) off = true; };
@@ -29,7 +29,7 @@ async function suit(asked, up) {                             // up = "wake up": 
    a tap, Escape or a question puts all of it there at once */
 let onA = [], onT = [];
 function online() {
-  ready1(); const wd = innerWidth > innerHeight, seen = (e) => { const b = e.getBoundingClientRect(); return b.width > 20 && b.height > 8 && b.top < innerHeight && b.bottom > 0 ? b : null; }, S1 = ['#oct .hd', '#oct .md', '#oct .co.l > .pn', '#oct .st', '#oct .sb', '#oct .co.r > .pn', '#oct > .pn', '#oct .cm', '.rm-dock'], seenE = new Set(), L = [];
+  ready1(); const wd = innerWidth > innerHeight, seen = (e) => { const b = e.getBoundingClientRect(); return b.width > 20 && b.height > 8 && b.top < innerHeight && b.bottom > 0 ? b : null; }, S1 = ['#oct .hd', '#oct .md', '#oct .co.l > .pn', '#oct .co.l > .sky', '#oct .st', '#oct .sb', '#oct .co.r > .pn', '#oct > .pn', '#oct .cm', '.rm-dock'], seenE = new Set(), L = [];
   for (const q of S1) for (const e of D.querySelectorAll(q)) { const b = !seenE.has(e) && seen(e); if (b && e.animate) { seenE.add(e); L.push([e, b]); } }
   L.forEach(([e, b], i) => { const side = (b.left + b.width / 2) / innerWidth * 2 - 1, at = i * (L.length > 9 ? 80 : 105), dx = wd && Math.abs(side) > .3 ? Math.sign(side) * 46 : 0, dy = dx ? 0 : b.top < innerHeight * .4 ? -22 : 22, was = getComputedStyle(e).translate, rest = was && was !== 'none' ? was : '0px 0px', [x, y = '0px'] = rest.split(' ');
     onA.push(e.animate([{ opacity: 0, translate: `calc(${x} + ${dx}px) calc(${y} + ${dy}px)` }, { opacity: 1, offset: .55 }, { opacity: 1, translate: `${x} ${y}` }], { duration: 430, delay: at, easing: 'cubic-bezier(.16, .84, .3, 1)', fill: 'backwards' })); onT.push(setTimeout(() => sound('online', side * .8), at + 40)); });
