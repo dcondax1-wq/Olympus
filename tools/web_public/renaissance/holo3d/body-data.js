@@ -2,7 +2,7 @@
 // The shapes are in body.bin (PARTS) and heart.bin (HEART), made by tools/make_holo_body.py.
 // out = how far the part moves [x right, y up, z to the viewer] when the body is pulled apart (the body is 2 high).
 
-export const CREDIT = 'BodyParts3D, The Database Center for Life Science, CC BY 4.0';
+export const CREDIT = 'BodyParts3D, Database Center for Life Science, CC BY 4.0';
 
 export const PARTS = {
   skin: { n: 'Skin', sys: 'skin', big: '2 square metres',
