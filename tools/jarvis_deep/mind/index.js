@@ -13,7 +13,8 @@ import { createThread } from './thread.js';
 import { createKnown } from './memory.js';
 import { createOrders } from './order.js';
 import { first, picker, calm, still911 } from './first.js';
-import { route, norm } from './route.js';
+import { route, norm, ours } from './route.js';
+import { createMaker } from '../make/index.js';
 const arr = (x) => (Array.isArray(x) ? x : []), cut = (s, n) => { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
 const NAMES = { bot: 'Zlarior', agency: 'Mercury' }, LATE = (p, ms, x) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(x), ms))]);
 const SAY = {
@@ -71,7 +72,7 @@ export async function createMind(env) {
     const [, t, o, l] = await Promise.all([known.load().catch(() => {}), read('_thread'), read('_orders'), read('_todo')]); thread.load(t); kept = arr(o && o.items).concat(kept).slice(-20); todo = arr(l && l.items).concat(todo).slice(-200); panels();
   }).catch(() => { known = known || createKnown({ db: null, uid: null }); });
   const connectors = use('mcp').then((m) => { mcp = m; if (!m) return null; let st = null; try { st = globalThis.localStorage; } catch (e) { /* none */ } apps = createApps({ mcp: m, storage: st || { getItem: () => null, setItem() {} }, onChange: panels, onDraft: (d) => { draft = d; } }); return apps.look(); }).catch(() => null);
-  let waits = 0; const confirm = (x) => { if (!ui.confirm) return Promise.resolve(false); waits++; return Promise.resolve(ui.confirm(x)).catch(() => false).finally(() => { waits--; }); };
+  let waits = 0, saver = null; use('downloads').then((d) => { saver = d; }); const confirm = (x) => { if (!ui.confirm) return Promise.resolve(false); waits++; return Promise.resolve(ui.confirm(x)).catch(() => false).finally(() => { waits--; }); };
 
   /* ------------------------------------------------------------------ what he can do here, truly, for "what can you do" */
   function can() {
@@ -95,6 +96,21 @@ export async function createMind(env) {
     if (r.question && !asked) { asked = q; return { text: r.question, from: 'Order', follow: [] }; } asked = null; if (opt.onWords) opt.onWords(r.x.text.split('\n\n').slice(0, 1).join('') + '.'); const s = await orders.offer(r.x); return { text: s.sent ? s.text : `${s.text}\n\n${r.x.text}`, say: s.text.replace(/\*\*/g, ''), from: 'Order', follow: [] };
   }
 
+  /* ------------------------------------------------------------------ the maker (../make/SEAM.md): "build me ..." starts at once and goes on beside the talk */
+  let maker = null; try { maker = createMaker({ get sample() { return sample; }, get db() { return db; }, get uid() { return uid; }, get downloads() { return saver; }, order: orders, now, web: !cfg.computer }); } catch (e) { maker = null; }
+  const openThing = (opt) => { const id = (opt && opt.open) || (ui.thing && ui.thing()) || ''; if (id) return String(id.id || id); const l = thread.last; return l && l.lane === 'make' && l.thing ? l.thing : ''; };
+  /** his sentence to the maker first. A job = he gets its one line now; the work has its own stop and no question ends it. null = not for the maker */
+  function workshop(q, opt) {
+    if (!maker || !sample) return null; const open = openThing(opt); if (ours(q, !!open)) return null; if (asked && !/^(?:please |now |ok |okay )*(?:make|build|create|design|write)\b/i.test(q)) return null;
+    let job = null; try { const k = known && known.ok ? known.about(q) : { near: [], more: [] }; job = maker.hear(q, { open, about: [...k.near, ...k.more].slice(0, 12), pictures: arr(opt && opt.images).length }); } catch (e) { return null; } if (!job) return null; asked = null;
+    const key = 'm' + (job.id || now().toString(36)); thread.add({ q, a: String(job.said || 'On it.'), lane: 'make', open: false, key, thing: (job.thing && job.thing.id) || open || '' });
+    Promise.resolve(job.done).then((d) => { if (!d) return; const T = d.thing || job.thing; thread.patch(key, { thing: (T && T.id) || open || '', a: cut([d.text || job.said, T ? about(T) : ''].filter(Boolean).join('\n'), 3000) }); panels(); return quiet().then(() => { if (d.say && ui.say && d.error !== 'cancelled' && job.state !== 'stopped') ui.say(d.say); }); }).catch(() => {});
+    return full({ text: String(job.said || 'On it.'), from: 'Workshop', job, private: false });
+  }
+  /** a made thing in a few lines, so that "why did you add that" and "what is missing in it" have something to stand on */
+  const about = (t) => { const p = (t && t.plan) || {}; return [`[${t.kind || 'thing'}: "${cut(t.title, 90)}", version ${t.v || 1}]`, arr(p.parts).length ? `Parts: ${arr(p.parts).map((x) => x.label).join(', ')}.` : '', arr(p.extras).length ? `Added without being asked: ${arr(p.extras).map((x) => `${x.what} (${x.why})`).join('; ')}.` : '', p.assumed ? `Assumed: ${p.assumed}` : '', arr(p.blanks).length ? `Still blank, his to fill: ${arr(p.blanks).map((x) => x.label || x).join(', ')}.` : ''].filter(Boolean).join('\n'); };
+  const quiet = async () => { for (let i = 0; i < 600 && busy; i++) await new Promise((k) => setTimeout(k, 500)); };          // he is in the middle of something else: the news waits
+
   /* ------------------------------------------------------------------ memory he speaks about */
   async function remember(o) {
     if (!known || !known.ok) return 'I can only keep things when you open me in the Claude app, signed in. Here it is gone when you close the page.';
@@ -117,11 +133,13 @@ export async function createMind(env) {
     if (!r || r.urgent || !calm('') || (r.error && r.error.code === 'cancelled')) return r; const t = (r.error && r.error.text) || r.text;
     return { ...(r.error ? full({ from: 'Now' }) : r), text: `${was.line}\n\n${t}`, say: `${was.line} ${(!r.error && r.say) || t}`, urgent: true, links: was.links.concat(arr(r.links)), follow: ['I am safe', ...arr(r.follow)].slice(0, 2) };
   }
+  const talking = (on) => { try { if (maker) maker.talking(on); } catch (e) { /* the maker's own trouble */ } };
   async function ask0(text, opt) {
     opt = opt || {}; const q = String(text || '').trim(); if (!q && !arr(opt.images).length) return E('empty_completion'); if (busy) busy.abort(); const ctl = (busy = new AbortController()); if (opt.signal) { if (opt.signal.aborted) ctl.abort(); else opt.signal.addEventListener('abort', () => ctl.abort()); }
     const o = { ...opt, signal: ctl.signal }, step = (x) => { try { if (opt.onStep) opt.onStep(x); if (ui.status) ui.status(x.text); } catch (e) { /* the face */ } }; o.onStep = step;
     const Q = q || 'What is in this picture, and what should I know about it?', quick = first(Q, pick); if (quick) { if (!quick.urgent) thread.add({ q: Q, a: quick.text, lane: 'own', open: false }); return full(quick); } if (opt.onOpen) opt.onOpen();
     try {
+      if (!calm(Q)) { const w = workshop(Q, o); if (w) return w; }
       /* "open Spotify", "look at my screen": his own computer reads his exact words first (../hands/, only in the installed app); null = not for it */
       const C = calm(Q), H = C && !C.hands ? null : myHands(); if (H && H.hear && !arr(opt.images).length && !asked) {
         const last = thread.last, h = await Promise.resolve(H.hear(Q, { before: last ? last.q : '', signal: ctl.signal, onStep: step })).catch(() => null); if (ctl.signal.aborted) return E('cancelled', { text: '' });
@@ -132,19 +150,20 @@ export async function createMind(env) {
       const mo = memoryOrder(Q); if (mo) { await LATE(people, 9000); const t = await remember(mo); panels(); return full({ text: t, from: 'Memory', private: true }); }
       if (/^(?:jarvis,? )?(?:send (?:it|the order)|yes,? send it)\W*$/i.test(Q) && kept.length) { const s = await orders.offer(kept[kept.length - 1]); return full({ text: s.text, from: 'Order' }); }
       await LATE(claude, sample ? 0 : 12000); if (!sample || !core) { const t = await ready(Q); return t ? full({ text: t, from: 'Records' }) : E('sampling_disabled', { text: 'For this one I need Claude, and Claude is not open in this view. Open me in the Claude app, signed in.' }); }
+      if (!C) { const w = workshop(Q, o); if (w) return w; }                              // Claude came only now
       const r0 = route(Q, { last: thread.last, pictures: arr(opt.images).length }); if (asked && r0.lane !== 'order' && (/\?\s*$/.test(Q) || /^(?:what|who|how|why|when|where|which|is|are|do|does|did|can|tell me|show me)\b/i.test(Q))) asked = null;      // he went on to something else
       if ((r0.lane === 'order' || asked) && !arr(opt.images).length) { if (asked && /^(?:never ?mind|forget it|stop|cancel|no)\b/i.test(Q)) asked = null; else if (r0.lane === 'order' || asked) { const r = await order(Q, o, step); thread.add({ q: Q, a: r.text, lane: 'own', open: false }); return full(r); } }
       if (r0.lane === 'mail') o.mail = await mail(Q, step); else await LATE(people, thread.size ? 0 : 1500);
       if (o.mail && o.mail.no) { thread.add({ q: Q, a: o.mail.no, lane: 'own', open: false }); return full({ text: o.mail.no, from: 'Your apps', private: true }); }
       draft = null; o.onNote = (t) => { step({ text: `Kept in mind: ${cut(t, 80)}`, kind: 'do' }); panels(); };
-      const r = await core.ask(Q, o); if (draft) { const d = draft, body = `To: ${d.to || '(you fill it in)'}\nSubject: ${d.subject}\n\n${d.body}`; draft = null; const y = await confirm({ title: 'Save this as a Gmail draft?', text: body, yes: 'Save draft', no: 'No', edit: true }); if (y !== false) { const e = /^To: (.*)\nSubject: (.*)\n\n([\s\S]*)$/.exec(typeof y === 'string' ? y : body), s = await apps.saveDraft(e ? { to: e[1], subject: e[2], body: e[3], reply: d.reply } : d); r.text += `\n\n${s.msg}`; r.say = s.msg; } }
+      talking(true); const r = await core.ask(Q, o); if (draft) { const d = draft, body = `To: ${d.to || '(you fill it in)'}\nSubject: ${d.subject}\n\n${d.body}`; draft = null; const y = await confirm({ title: 'Save this as a Gmail draft?', text: body, yes: 'Save draft', no: 'No', edit: true }); if (y !== false) { const e = /^To: (.*)\nSubject: (.*)\n\n([\s\S]*)$/.exec(typeof y === 'string' ? y : body), s = await apps.saveDraft(e ? { to: e[1], subject: e[2], body: e[3], reply: d.reply } : d); r.text += `\n\n${s.msg}`; r.say = s.msg; } }
       return r;
     } catch (e) {
       const code = ctl.signal.aborted ? 'cancelled' : (e && e.code) || 'upstream_error'; if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_removed', 'capability_disabled'].includes(code)) { state = 'records'; panels(); }
       if (code === 'cancelled') return E('cancelled', { text: '' }); const why = code === 'rate_limited' && e.reason === 'usage_limit' ? 'usage_limit' : code, t = ['refused', 'image_rejected', 'prompt_too_large', 'invalid_json'].includes(code) ? '' : await ready(Q).catch(() => '');
       if (t) return full({ text: t, from: 'Records', follow: [], why: SAY[why] || '' });                         // Claude is away: the page's own exact answer, when there is one
       return E(code, { error: { code, text: SAY[why] || SAY.upstream_error }, text: SAY[why] || SAY.upstream_error });
-    } finally { if (busy === ctl) busy = null; }
+    } finally { if (busy === ctl) busy = null; if (maker && !busy) talking(false); }
   }
   /** his mail, notes, calendar: the app is switched on with one tap in the middle of the question, then the answer goes on */
   async function mail(q, step) {
@@ -172,7 +191,7 @@ export async function createMind(env) {
     };
   }
   return {
-    ask, newTopic() { asked = null; thread.clear(); panels(); }, get ready() { return state === 'claude' ? 'claude' : SNAP ? 'records' : 'off'; }, panels: view,
+    maker, ask, newTopic() { asked = null; thread.clear(); panels(); }, get ready() { return state === 'claude' ? 'claude' : SNAP ? 'records' : 'off'; }, panels: view,
     apps: () => (apps ? apps.list().map((a) => ({ ...a, toggle: () => (a.on ? (apps.off(a.id), Promise.resolve(false)) : apps.allow(a.id)) })) : []),
     memory: { get ok() { return !!(known && known.ok); }, list: () => (known ? known.list() : []), add: (t) => known.add(t).then((x) => { panels(); return x; }), remove: (id) => known.remove(id).then(panels), clear: () => known.clear().then(panels) },
     loaded: Promise.all([data, claude, people, connectors]),
