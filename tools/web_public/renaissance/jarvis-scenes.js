@@ -85,6 +85,12 @@ addEventListener('jarvis:money', (e) => { const v = e.detail && e.detail.usd; us
 addEventListener('jarvis:notice', (e) => { const d = e.detail || {}, id = String(d.key || d.id || d.text || ''); if (!/^(bad|alert|high|urgent|must)$/i.test(d.level) || !d.text) return; W1.set(id, String(d.text).slice(0, 160)); warn = W1.get(id); mood(); if (R.dataset.calm) minute(); });
 for (const k of ['jarvis:notice:gone', 'jarvis:notice:heard']) addEventListener(k, (e) => { W1.delete(String((e.detail || {}).id)); warn = [...W1.values()].pop() || ''; mood(); if (R.dataset.calm) minute(); }); setInterval(mood, 6e5); { let n = 0; const w = setInterval(() => { n += 1; if (room()) mood(); if (n > 5) clearInterval(w); }, 2500); }
 
+/* ------------------------------------------------------------------ something is being built (jarvis-build.js, loaded the first time) */
+/* window.JBUILD = { start({ title, kind, parts }), part(id, { label, box }), step(text), done(rect | el) -> Promise, stop() -> Promise, on }. Called only with real progress; before the file is in, the calls wait in their order */
+let BP = null, B0 = null; const bview = () => $('jview') || D.body, builder = () => BP || (BP = import('./jarvis-build.js?v=1').then((m) => (B0 = m.mountBuild(bview(), { sound: (n) => sound(n), still: still() }))).catch(() => { BP = null; return null; }));
+const late = (k) => (...a) => { if (B0) return B0[k](...a); return builder().then((b) => (b ? b[k](...a) : false)); };
+W.JBUILD = { start: late('start'), part: late('part'), step: late('step'), done: late('done'), stop: late('stop'), get on() { return !!(B0 && B0.on); } };
+
 /* ------------------------------------------------------------------ his words */
 const HE = String.raw`^(?:hey |ok |okay )?(?:jarvis[, ]+)?(?:please |can you |could you |now )?`, END = String.raw`(?:[, ]+(?:please|jarvis|sir|now))?[.!?]?$`, rx = (s) => new RegExp(HE + '(?:' + s + ')' + END, 'i');
 const SAY = [
