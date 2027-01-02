@@ -32,6 +32,7 @@ const BOOK = [
   D('no', /\b(?:say no|saying no|turn (?:\w+ )?down|decline|can(?:'t|not) (?:make it|come)|not (?:come|go|going|coming)|cancel)\b/, 'Thank you for asking me. This time I have to say no, I do not have the room for it. I hope it goes well.', 'Thank you for asking. This time it is a no from me.'),
   D('thanks', /\b(?:thank|grateful|appreciate)\b/, 'Thank you for [what they did]. It helped me more than you think: [what it changed]. I will not forget it.', 'Thank you for [what they did]. It helped.'),
   D('invite', /\b(?:invit\w+|come over|come to my)\b/, 'I have people over on [day] at [time], at [place]. I would like you to be there. Can you make it?', '[Day], [time], [place]. Will you come?'),
+  D('offer', /\b(?:make|earn|get) (?:[\w$,]+ ){0,3}(?:money|cash|dollars|bucks)\b|\bside (?:hustle|job|money)\b|\bsell (?:a|my) (?:service|work)\b/, 'Hi [name], this week I do [the work, for example car detailing] in [your area]. [Price], done in [time], at your place. [Day] is still free. Do you want it?', 'Hi [name], [the work] on [day] for [price], at your place. Do you want it?'),
   D('help', /\b(?:help|favou?r)\b/, 'Hey, can I ask you for a favor? I need [one thing], and it takes about [time]. If it does not fit, just say so.', 'Hey, can you help me with [one thing]? About [time].'),
 ];
 const BONES = D('bones', /./, 'Hi, [the one thing you want, in one sentence]. [The reason, in one more.] Does [day] work for you?', 'Hi, can we do [the one thing] on [day]?');

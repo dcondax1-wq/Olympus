@@ -1,0 +1,37 @@
+# BRAIN report (Sat 2027-01-02), branch `night-0102-brain`
+
+## What he can now say
+| Say | What happens |
+|---|---|
+| "build me a website for a bakery", "make me a plan to get fit / to learn spanish" | the workshop hears it first, before any AI or joke, typed or to the live voice. Slow writer: after 20 s "Still on it", and timers and questions go past it |
+| "why that one" · "are you sure" · "make step 2 simpler" · "the other one" · "ok do that" | stands on what was just said, two and three questions deep, with and without a key, also about a made thing. "Ok do that" asks, and only his yes writes the task |
+| "how should I ask my boss for a raise", then "what would you write", then "shorter" | a message he can send, 24 situations (raise, unpaid invoice, first client, price rise, deposit, refund, no, sorry). Brackets where only he knows. Never sent |
+| "what laptop should I buy", then "under 500 dollars" | the part of the answer that fits. It was filed as a $500 expense before |
+| "my flight is at 6 tomorrow morning", then "when should I get up", "remind me two hours before" | worked out from his own words; the reminder still waits for his yes. Kept in this talk only, written down nowhere |
+| "make me a flyer for a yard sale and open instagram", "add eggs to my list, set a timer for 10 minutes and tell me the capital of peru" | every job is done, and one that failed is named |
+| "find out what a food truck costs while I work and tell me later", then "did you finish" | a job beside his day |
+| "can I afford a 400 dollar car", then "what about a 200 dollar one" | his own figures, on the phone, never to the AI |
+| "my girlfriend left me and I feel awful" | an answer, not "Kept." and not a joke |
+
+With a key a hard question gets a second look by another model (12 a day, 25 with two keys, then one call; spoken answers never wait for it). No dead end: what he cannot do ends in an honest line with a search and a Claude link.
+
+## Wire (lead)
+1. New files for the offline list: `jarvis/extra/thread.js`, `jarvis/extra/second.js`, `jarvis/extra/words.js`.
+2. Build the phone pocket from the new `core/jobs.py` (`python tools/pocket_build.py`); until then the phone has the old job rules.
+3. FACE may show `reply.work` and the event `jarvis:step` (`detail.long`) while he works.
+
+## For the other teams
+- **STUDIO** `hear` is one queue: while the writer works, a line that is not its own should return null at once (I go round it with `JSTUDIO.atWork`). "Make the headline shorter" is refused without a key.
+- **PAPERS** "change it to 4 hours" on an invoice is not known. A plan for a habit ("wake up earlier") has no kind; he gets advice instead.
+- **KNOW** "and 15" after "20 percent of 350" gives 20% of 15. "How much can I put in" after Roth is lost.
+- **HANDS** "put my brother's birthday on my calendar for tomorrow" makes the title "Brother's birthday on my calendar". "Play some jazz and dim the lights" looks for a song called that.
+
+## Changed and tested
+`jarvis/{front,chain,agent,brain}.js`, `jarvis/extra/{thread,second,words,index,jobs}.js`, `renaissance/os/jarvis-plus.js`, `core/jobs.py`, `tests/p0101_brain_rig.cjs`, `tests/test_n0102_brain_*`.
+Own: thread 128, words 140, private 283, several 81, make 103, second 47, jobs.py 38, make page 18, talk page 28 (34 with a freshly built pocket): 0 bad. Neighbours: front 191/191, agent 269/269, chain 57/57, act 654/0, meaning 161/161, mind key 72/72, mind page 21/21, key page 77/77, private ask 39/39, web private ok, live core 95/95, live endings 128/128, exam kinds 33 of 37 (0 red, 4 known). Four browsers at once make three page suites time out; alone they are green.
+
+## Only his phone, key or Mac can show, and what did not work
+No real key was ever used: every AI here is a pretend one. Background jobs need a free key or his Mac. His Obsidian vault is not reachable from here.
+- `day-0101p-test1b` has no commit that begins with FINAL, so the task gate is not merged; my edits in `jarvis-plus.js` are small.
+- "every Sunday at 6" = 6 PM. After tax = a 30% rule of thumb. No guessed rephrase buttons. "My budget is 300" stays on the phone with a key (his figure); "under 300 dollars" goes with the question.
+- Offline, "what is <city> known for" is still a dead end with a search link.
