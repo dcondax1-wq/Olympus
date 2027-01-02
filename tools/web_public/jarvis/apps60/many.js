@@ -49,7 +49,9 @@ export function createMany(o) {
     if (!/^(?:text|message) /i.test(L[0]) && !L.some((s) => (mine ? ORDER.test(s) && !/^(?:set|put|note|remind|find|show)\b/i.test(s) : door(s)))) return null; return { steps: L, name: '', far };
   }
 
-  function act(w) { const r = routines.act(w, { refuse: (x) => (no(x) ? 'I do not touch trades. That one is yours.' : '') }); return A(r.text, { say: r.say, follow: r.follow, private: true, intent: 'routine', ...(r.ok ? {} : { ok: false }) }); }
+  function act(w) { const r = routines.act(w, { refuse: (x) => (no(x) ? 'I do not touch trades. That one is yours.' : '') }); seen = null;
+    if (r.go) { const D = r.go.map(door).filter(Boolean); if (D.length) { const o1 = openAll({ name: w.name, own: true }, D, {}, true); return A(`${r.text} ${o1.line} "Forget the ${w.name}" takes it out again.`, { ...o1.x, say: `Kept. ${o1.line}`, private: true, intent: 'routine' }); } }
+    return A(r.text, { say: r.say, follow: r.follow, private: true, intent: 'routine', ...(r.ok ? {} : { ok: false }) }); }
   const shown = (L) => L.filter((d) => d.web).map((d) => ({ href: d.web, label: d.label }));
   /** openings only: inside his tap the first one opens */
   function openAll(p, D0, op, before) {
