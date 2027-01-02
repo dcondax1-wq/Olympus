@@ -233,6 +233,7 @@ export function createConversation(deps) {
   // every ~20 ms of microphone sound
   function sound(pcm, r) {
     rate = r; let s = 0; for (let i = 0; i < pcm.length; i++) s += pcm[i] * pcm[i]; rms = Math.sqrt(s / pcm.length);
+    if (Q.phase !== 'speaking') safe(() => { if (win.JBANDS) win.dispatchEvent(new CustomEvent('jarvis:bands', { detail: { bands: win.JBANDS(pcm, r) } })); });
     const p = Q.phase, ms = (pcm.length / r) * 1000; if (p === 'off' || p === 'starting' || p === 'paused' || p === 'type') return;
     const busy = !hold && (p === 'speaking' || (p === 'thinking' && asking)), aloud = busy && (p === 'speaking' || talker.speaking()); if (busy && (Q.ear === 'phone' ? !canCut() || (noiseOf === turn && noiseN > 1) : d.bargeIn === false)) return;
     const ev = vad.feed(rms, ms, aloud ? (talker.est() ? 0.1 : talker.rms()) : 0, hold && vad.talked() < 500 ? 350 : 0);
