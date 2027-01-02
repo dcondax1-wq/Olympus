@@ -39,10 +39,19 @@ export function createOrders(o) {
     if (r.ok) { await o.keep.drop(x.id); return { text: `It is with your builder now: **${x.title}**. He answers in your Claude Code chat; a ${x.size === 'big' ? 'big one like this takes hours' : x.size === 'medium' ? 'job this size takes an hour or so' : 'small one like this is usually quick'}.`, sent: true }; }
     await o.keep.add(x); return { text: r.unsure ? `I cannot tell whether it arrived: the line went quiet. Look in your Claude Code chat before you send it again. The order waits under Awaiting approval.` : `It is written but not sent. ${r.why} The order waits under Awaiting approval.`, sent: false };
   }
+  /** a finished page for the builder ("put it online"): x = { title, brief, html, page (the page in a small form, see make/online.mjs), blanks }. He sees what goes, only his yes sends it, and it is sent once.
+   * One message of the connector holds 64 KiB, counted in bytes: what is bigger is not cut, it is said */
+  async function page(x) {
+    const body = `ORDER FROM THE OWNER (from JARVIS in the Claude app, ${o.when()}; he saw this page on his screen and said yes to sending it):\n\n${x.brief}\n\nRules that stay: trading stays off; live money, sizes, arming and strategy need his own yes in chat.\n\n${x.page}`, size = new TextEncoder().encode(body).length, left = arr(x.blanks).slice(0, 5).map((b) => b.label).join(', ');
+    if (size > 64000) return { text: `"${cut(x.title, 60)}" is too big for one message to your builder. Save it as a file and give that file to Claude Code.`, sent: false };
+    const yes = await o.confirm({ title: 'Put this online?', text: `"${cut(x.title, 80)}" goes to your builder (Claude Code), the whole page as you see it here.\n\nHe puts it up as a private page and gives you the link in your Claude Code chat. Only after you say so there can others open it.${left ? `\n\nStill blank in it: ${left}.` : ''}`, yes: 'Send it', no: 'Not now' });
+    if (yes === false) return { text: 'Not sent. It stays on your shelf.', sent: false }; const mcp = await o.mcp(), id = o.cfg && o.cfg.trigger; if (!mcp || !id || refused) return { text: `Nothing was sent. ${WHY[refused] || WHY.none} Or save it as a file and give it to Claude Code.`, sent: false };
+    try { await mcp.callTool(SERVER, 'fire_trigger', { trigger_id: id, text: body }, { cache: false }); return { text: `It is with your builder now: **${cut(x.title, 80)}**. The link comes in your Claude Code chat.`, sent: true }; } catch (e) { const c = e && e.code; if (c === 'blocked_by_policy' || c === 'not_in_manifest') refused = c; return { text: ['server_unavailable', 'upstream_error', 'cancelled', 'response_too_large'].includes(c) ? 'I cannot tell whether it arrived: the line went quiet. Look in your Claude Code chat before you send it again.' : `Nothing was sent. ${WHY[c] || 'The builder did not take it this time.'} Or save it as a file and give it to Claude Code.`, sent: false }; }
+  }
   async function make(q, opt) {
     const j = await o.json(ASK(q, await o.context(q)), opt); if (!good(j)) throw { code: 'invalid_json', message: 'no order' };
     const x = { id: 'o' + Math.abs([...(j.title + q)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)).toString(36), title: cut(j.title, 90), size: ['small', 'medium', 'big'].includes(j.size) ? j.size : 'small', text: orderText(j, q), q };
     if (typeof j.ask === 'string' && j.ask.trim().length > 6) return { question: cut(j.ask, 220), x }; return { x };
   }
-  return { make, offer, send, list: () => o.keep.list(), drop: (id) => o.keep.drop(id) };
+  return { make, offer, page, send, list: () => o.keep.list(), drop: (id) => o.keep.drop(id) };
 }
