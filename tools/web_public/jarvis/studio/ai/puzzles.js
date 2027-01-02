@@ -1,0 +1,27 @@
+// PUZZLES, WORKED OUT BY US (STUDIOAI, 2027-01-02): the AI gives words and clues, the grid is never its work, so it always comes out right. The same words and seed give the same grid.
+// Used by ./any.js (draws them) and ./fill.js (counts what found a place). Plain ES2020, no DOM. Test: node tests/test_studio_ai.mjs
+const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const shuffle = (r, L) => { const a = L.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const letters = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+let kept = [];
+/** a crossword out of [[word, clue]]: every word crosses another one, nothing touches that should not. { w, h, cells: { 'x,y': letter }, across: [{ n, x, y, word, clue }], down } */
+export function crossword(items, seed, maxW = 13, maxH = 17) {
+  const W = []; for (const [a, b] of items) { const k = letters(a); if (k.length >= 3 && k.length <= 11 && !W.some((x) => x[0] === k)) W.push([k, b]); } const key = JSON.stringify([W, seed, maxW, maxH]); if (kept[0] === key) return kept[1]; let best = null;          // never by the clock: a slow phone must get the very same grid
+  for (let run = 0; run < 110; run++) {
+    const r = rng(seed + run * 977), tall = [1, 0.4, 1.6, 0][run % 4], tight = [0.6, 0.15, 1.4][run % 3], L = W.map((x) => [x, x[0].length * tall + r() * 6]).sort((a, b) => b[1] - a[1]).map((x) => x[0]), G = {}, put = [], box = [0, 0, 0, 0], at = (x, y) => G[`${x},${y}`];
+    const fits = (w, x, y, d) => { const dx = d ? 0 : 1, dy = d ? 1 : 0; if (at(x - dx, y - dy) || at(x + dx * w.length, y + dy * w.length)) return -1; let n = 0; for (let i = 0; i < w.length; i++) { const cx = x + dx * i, cy = y + dy * i, c = at(cx, cy); if (c) { if (c !== w[i]) return -1; n++; } else if (at(cx + dy, cy + dx) || at(cx - dy, cy - dx)) return -1; } const X0 = Math.min(box[0], x), Y0 = Math.min(box[1], y), X1 = Math.max(box[2], x + dx * (w.length - 1)), Y1 = Math.max(box[3], y + dy * (w.length - 1)); return X1 - X0 >= maxW || Y1 - Y0 >= maxH ? -1 : n * 10 - (X1 - X0 + Y1 - Y0) * tight + r() * 4; };
+    const lay = (w, clue, x, y, d) => { for (let i = 0; i < w.length; i++) G[`${x + (d ? 0 : i)},${y + (d ? i : 0)}`] = w[i]; put.push({ word: w, clue, x, y, d }); box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x + (d ? 0 : w.length - 1)); box[3] = Math.max(box[3], y + (d ? w.length - 1 : 0)); };
+    let rest = L.slice(); if (!rest.length) return null; lay(rest[0][0], rest[0][1], 0, 0, 0); rest = rest.slice(1);
+    for (let pass = 0; pass < 6 && rest.length; pass++) rest = rest.filter(([w, clue]) => { let top = null; for (const k of Object.keys(G)) { const [gx, gy] = k.split(',').map(Number); for (let i = 0; i < w.length; i++) if (w[i] === G[k]) for (const d of [0, 1]) { const x = gx - (d ? 0 : i), y = gy - (d ? i : 0), s = fits(w, x, y, d); if (s > -1 && (!top || s > top[0])) top = [s, x, y, d]; } } if (!top) return true; lay(w, clue, top[1], top[2], top[3]); return false; });
+    if (!best || put.length > best.put.length) best = { put, G, box }; if (best.put.length === W.length) break;
+  }
+  if (!best || best.put.length < 4) return null; const [X, Y, X1, Y1] = best.box, cells = {}, num = {}; for (const [k, c] of Object.entries(best.G)) { const [x, y] = k.split(',').map(Number); cells[`${x - X},${y - Y}`] = c; } const P = best.put.map((p) => ({ ...p, x: p.x - X, y: p.y - Y })).sort((a, b) => a.y - b.y || a.x - b.x); let n = 0; for (const p of P) { const k = `${p.x},${p.y}`; num[k] = num[k] || ++n; p.n = num[k]; }
+  kept = [key, null]; return kept[1] = { w: X1 - X + 1, h: Y1 - Y + 1, cells, num, across: P.filter((p) => !p.d), down: P.filter((p) => p.d) };
+}
+/** a word search: { n, rows: ['ABC..'], words: [{ word, clue, from: [x, y], to: [x, y] }] } */
+export function search(items, seed, n = 12) {
+  const r = rng(seed), W = []; for (const [a, b] of items) { const k = letters(a); if (k.length >= 3 && k.length <= n && !W.some((x) => x[0].includes(k) || k.includes(x[0]))) W.push([k, b]); } const G = Array.from({ length: n }, () => Array(n).fill('')), out = []; W.sort((a, b) => b[0].length - a[0].length);
+  for (const [w, clue] of W) for (let tries = 0; tries < 300; tries++) { const [dx, dy] = [[1, 0], [0, 1], [1, 1], [1, -1]][Math.floor(r() * 4)], x = Math.floor(r() * n), y = Math.floor(r() * n), ex = x + dx * (w.length - 1), ey = y + dy * (w.length - 1); if (ex >= n || ey >= n || ey < 0) continue; if ([...w].some((c, i) => G[y + dy * i][x + dx * i] && G[y + dy * i][x + dx * i] !== c)) continue; [...w].forEach((c, i) => { G[y + dy * i][x + dx * i] = c; }); out.push({ word: w, clue, from: [x, y], to: [ex, ey] }); break; }
+  const fillers = out.map((x) => x.word).join('') || 'ETAOINSHRDLU'; return { n, rows: G.map((row) => row.map((c) => c || fillers[Math.floor(r() * fillers.length)]).join('')), words: out };
+}
+export function bingo(items, seed, cards) { const size = items.length >= 24 ? 5 : items.length >= 16 ? 4 : 3, r = rng(seed); return { size, cards: Array.from({ length: cards }, () => { const L = shuffle(r, items).slice(0, size * size); if (size === 5) L.splice(12, 0, '*'); return L.slice(0, size * size); }) }; }
