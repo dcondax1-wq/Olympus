@@ -25,7 +25,7 @@ import { KIT } from './page.js';
 
 ## For the mind (APPMIND)
 ```js
-const job = maker.hear(text, { open, about, last });     // free. null = not for the maker. Nearly always at once; a promise only when the thing on the screen has to be fetched first. open = id on the screen or null. about = lines he told you of himself (they never go to the web). last = the turn before
+const job = maker.hear(text, { open, about, images });    // at once and free. null = not for the maker. open = id on the screen or null. about = lines he told you of himself (they never go to the web). last = the turn before
 ```
 - Ask it BEFORE the order rule. It never takes "plan my week / day", "research x", "what is a website", "how do I ...", "make a call", jokes, poems, mails, trading.
 - `job.text` = the line to answer with at once. `job.done` -> `thing | null`, never rejects. `job.reply` -> `{ text, say, follow: ['...', '...'], ask, error }` when it is over (also readable without waiting): `text` is for the screen, `say` for the voice (it has the one question in it). `job.do` = make, change, undo, redo, show, shelf, save, online, stop, ask.
@@ -33,6 +33,11 @@ const job = maker.hear(text, { open, about, last });     // free. null = not for
 - A finished long text (deep research) goes on the shelf without a call: `await maker.keep({ title, text, sources })` -> thing (kind doc: Word, PDF, web page).
 - `createMaker(env)` reads `env.sample`, `env.db`, `env.uid`, `env.downloads`, `env.order`, `env.measure`, `env.web` only when it needs them: getters that fill up later are fine. What was made before the database came goes on the shelf when it does.
 - `order`: give `{ page(x) }` of `mind/order.js` (`createOrders(...)`), it shows him everything before anything leaves.
+
+## His photos
+`createMaker({ pics: true })` and `hear(text, { images: [Blob] })`. With an order Claude sees them once, with the plan: photos of the business stand in the page where they belong, a menu or a page of notes is read as the
+source. With a thing open, "add this photo" fills the next photo place without a call, "put this at the top instead of the drawing" is one call. In the thing they are `src="pic:p1"`; what leaves the maker (events, `open`,
+the file) has the real pictures in it, so a part may be some 300,000 letters long. Kept once beside the versions. "Put it online" then asks for the file: a message is too small for photos.
 
 ## Kinds
 site, deck, plan (business plan that counts), doc (letter, resume, report, guide, proposal ...), trip, game, tool, logo, flyer (also menu, card, invitation), sheet (invoice, budget, price list), days (workout, meals, study), quiz.
