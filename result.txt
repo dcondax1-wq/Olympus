@@ -1,0 +1,23 @@
+Microsoft Windows Server 2025 Datacenter 10.0.26100.0, Microsoft Hyper-V Video, 4 processors, screen {X=0,Y=0,Width=1920,Height=1080}
+media: Available, mfplat True, h264 True
+the line took 41 s: Your five new desktops. About two minutes. The screen blinks once. 1 of 3 Pictures, films and logos 2 of 3 Building the program on this PC 3 of 3 Dressing your desktop Windows asks one question now: click Yes. It takes the little arrows off your logos. 23 logos on your desktop and your bar The dock has 12 of your apps Your new desktop is on: Blackout Done. Change the look with Ctrl + Alt + L, or right-click the dock.
+Progman ex 200080
+  SHELLDLL_DefView '' vis True ex 80000 0,0 1920x1080
+  SysListView32 'FolderView' vis True ex 0 0,0 1920x1080
+  SysHeader32 '' vis False ex 0 0,0 0x0
+  OlympusLooksDesk 'Olympus Looks layer' vis True ex 8200000 0,0 1920x1080
+  OlympusLooksDesk 'Olympus Looks film' vis True ex 8080000 0,0 1920x1080
+  WorkerW '' vis True ex 0 0,0 1920x1080
+Progman ex 200080
+  SHELLDLL_DefView '' vis True ex 80000 0,0 1920x1080
+  SysListView32 'FolderView' vis True ex 0 0,0 1920x1080
+  SysHeader32 '' vis False ex 0 0,0 0x0
+  OlympusLooksDesk 'Olympus Looks layer' vis True ex 8080000 0,0 1920x1080
+  OlympusLooksDesk 'Olympus Looks film' vis True ex 8080000 0,0 1920x1080
+  WorkerW '' vis True ex 0 0,0 1920x1080
+film warp: 20.7 % of the processor, private 225 MB, in memory 202 MB
+film memory: 18.7 % of the processor, private 174 MB, in memory 119 MB
+the line took 8 s: Your five new desktops. About two minutes. The screen blinks once. 1 of 3 Pictures, films and logos 2 of 3 Building the program on this PC 3 of 3 Dressing your desktop 23 logos on your desktop and your bar The dock has 12 of your apps Your new desktop is on: Blackout Done. Change the look with Ctrl + Alt + L, or right-click the dock.
+moving off: 0.1 % of the processor, private 84 MB, in memory 3 MB
+PASS dock off: gone
+0 failed
