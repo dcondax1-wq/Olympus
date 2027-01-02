@@ -1,7 +1,7 @@
 // SCENES (KNOW, 2027-01-02): what people ask NEXT. A sentence opens a scene (also when somebody else answers it), and for a few sentences the short questions after it belong there.
 //   open(text) -> scene | null      on(scene, text, mem) -> text | ''      alone(text) -> text | ''      mem(scene, text, old) -> figures he named
 // Row: { id, open, text?, ask: [[words, answer | (text, mem) => answer, 1 = also right without the scene]] }. General facts, no promise, no trade.
-import { payment, usd, norm } from '../extra/sums.js'; import * as BIZ from './trades.js';
+import { payment, usd, norm } from '../extra/sums.js'; import * as BIZ from './trades.js'; import { more, pays } from './scenes2.js'; import { HI } from './openers.js'; import { third } from './scenes3.js'; import { fourth } from './scenes4.js'; import { fifth, living } from './scenes5.js'; import { sixth, bills } from './scenes6.js';
 const r5 = (v) => Math.round(v / 5000) * 5000, big = (v) => usd(v, true);
 /** the year's pay in a sentence: "making 60k", "on 25 an hour" */
 const yearly = (x, mon) => { const t = norm(x), m = /(\d+(?:\.\d+)?)(?: usd)?( (?:an|per|a) hour| (?:a|per) month| (?:a|per) week)?/.exec(t.replace(/\b\d+ (?:years?|%)/g, ' ')); if (!m) return 0; const v = +m[1], p = m[2] || ''; return /hour/.test(p) || v >= 9 && v < 150 ? v * 2080 : /month/.test(p) ? v * 12 : /week/.test(p) ? v * 52 : v >= 12000 ? v : mon && v >= 400 ? v * 12 : 0; };
@@ -39,6 +39,7 @@ const SC = [
   { id: 'delay', open: /\bprocrastinat\w*\b|\bkeep putting (?:it|things|everything) off\b/, ask: [
     [/\b(?:how (?:do|can) i (?:stop|fix|start|change)|what (?:do|should|can) i do)\b/, 'Make the start tiny and stupid: open the file and write one bad line, two minutes on the clock. You do not put off the work, you put off the feeling before it, and that one is gone after two minutes. Phone in the other room.'],
     [/\bwhy\b/, 'Because the thing feels big, unclear or you could fail at it. So cut it until the next step is a move of your hand, not a project.'],
+    [/^(?:(?:its|it is|mostly|just) )?(?:my |the |an? |doing |writing |calling |cleaning |finishing )(?!time\b|day\b)[a-z ]{3,28}$/, (t) => { const w = clean(t).replace(/^(?:(?:its|it is|mostly|just) )/, '').replace(/^my /, 'your '); return `Good, now it has a name: ${w}. Set two minutes and do only the first move of it, the one that needs no thinking: open it, lay it on the table, find the number. Tell me when the two minutes are over. You may stop then, and you probably will not.`; }],
     [/\b(?:tomorrow|later|deadline)\b/, 'Then make a false deadline with a witness: tell somebody you send it to them by six. A promise to another person works better than ten to yourself.']] },
   { id: 'code', open: /\b(?:learn|start with|python or|javascript or|java or)\b.*\b(?:python|javascript|coding|to code|programming|java)\b/, ask: [
     [/\bhow (?:long|fast)\b/, 'Small useful things after about six weeks at an hour a day. Paid work after six to twelve months, if you build things and show them. Nobody pays for finished courses.'],
@@ -48,6 +49,8 @@ const SC = [
   { id: 'cardown', open: /\b(?:my )?car (?:broke down|wont start|died|is dead|stopped)\b/, ask: [
     [/\b(?:what (?:do|should|can) i do|what now|help)\b/, 'First safe: right side, hazards on, out on the side away from traffic. Then the phone: your insurance app and your card often include a free tow. Then the sound: clicking or dim lights is the battery, a strong crank without starting is fuel or spark.'],
     [/\b(?:click\w*|lights)\b/, 'That is the battery, nine times out of ten. Jump it, drive half an hour, and have it tested for free at an auto parts shop.'],
+    [/\b(?:cranks?|cranking|turns over|turning over)\b/, 'Then the battery is fine, and it gets no fuel or no spark. Check the gas first, really. Turn the key to on and listen for two seconds of humming from the back: no hum is the fuel pump. That one goes on the tow truck.'],
+    [/^(?:(?:it does |just |absolutely )?nothing(?: at all| happens)?|no sound|dead|completely dead)$/, 'No sound and no light is an empty battery or a loose cable on it. Open the hood, twist both clamps by hand and push them down hard. Then try once more. If the lights work but nothing turns, try to start it in neutral.'],
     [/\b(?:tow|how much|cost)\b/, 'A tow is about $75 to $150 for the first ten miles. Ask for the price before the hook goes on, and have it brought to a shop you chose, not theirs.'],
     [/\b(?:repair|worth|mechanic|fix)\b/, 'Ask for the price in writing and for the old part back. If the repair costs more than half of what the car is worth, think about selling it as it stands.']] },
   { id: 'business', open: /\b(?:start(?:ing)?|open(?:ing)?|run|build) (?:an? |my |my own |up a )?(?:\w+ ){0,3}(?:business|company|agency|side hustle|service)\b|\bstart (?:detailing|flipping|reselling|mowing|cleaning houses|pressure washing)\b/, ask: [
@@ -71,6 +74,7 @@ const SC = [
   { id: 'moveout', open: /\bmov(?:e|ing) out\b|\bget(?:ting)? my own (?:place|apartment)\b|\bfirst apartment\b/, ask: [
     [/\b(?:what else|budget|other costs|plan for|how much (?:do i need|money|should i (?:save|have))|expect)\b/, 'Power and water $100 to $200, internet $50 to $80, food $300 to $400, renters insurance $15. And once: the deposit, often the last month, and about $1,000 for a bed, pots and the things nobody thinks of. So have three times the rent in the bank on the day you sign.'],
     [/\b(?:what should i (?:check|look)|before i sign|lease|viewing)\b/, 'Water pressure, phone signal in every room, windows that lock, smell under the sink, and the street at ten at night. Film every wall before you carry a box in: that film is your deposit.'],
+    [/\b(?:make|earn|pay)\b.*\d.*\d/, (t) => rentOk(clean(t).replace(/\b(?:it|the place|place|apartment) (?:costs?|is) /, 'rent '))],
     [/\b(?:parents|mom|dad|family)\b/, 'Tell them with a date and a number: "I move in March, I have four months of rent saved." Then it is a plan and not a fight. And ask for dinner on Sundays, they will be fine.']] },
   { id: 'selftax', open: /\btax\w*\b.*\b(?:self employed|1099|freelanc\w+|side (?:hustle|business)|contractor|small business)\b|\b(?:self employed|1099|freelanc\w+|contractor)\b.*\btax\w*\b/, ask: [
     [/\bi (?:made|earned|got|make) \$?\d/, (t) => { const v = +((/(\d+(?:\.\d+)?)/.exec(norm(t)) || [])[1]); return v > 50 ? `Then ${big(v * 0.25)} to ${big(v * 0.3)} of it goes on the tax account today, if that is profit after your costs. What is left, ${big(v * 0.7)} or a bit more, is yours without a bad surprise in spring.` : ''; }],
@@ -106,7 +110,7 @@ const SC = [
     [/\b(?:how much|salary|pay|money|expect)\b/, 'Let them say a number first: "What range did you plan for this?" If they insist, give a range whose low end you would be happy with.'],
     [/\b(?:nervous|scared|freeze|blank|panic)\b/, 'Three things on a card in your pocket: one win, one question, one reason you want it. If you go blank, say "Let me think for a second." That looks calm, not slow.'],
     [/\b(?:after|follow up|thank you|dont hear)\b/, 'A short thank you the same evening with one thing you talked about. If a week goes by, one friendly line asking where they are. After two, look elsewhere and stay polite.']] },
-  { id: 'stuck', open: /\b(?:stuck (?:at|in) (?:my|this|a) (?:\w+ )?(?:job|work)|(?:dead end|going nowhere) (?:at )?(?:job|work)?|hate my job|need a (?:better|new) job)\b/, ask: [
+  { id: 'stuck', open: /\b(?:stuck (?:at|in) (?:my|this|a) (?:\w+ )?(?:job|work)|(?:dead end|going nowhere) (?:at )?(?:my |this )?(?:job|work)|hate my job|need a (?:better|new) job)\b/, ask: [
     [/^(?:(?:so|ok|and) )*(?:what (?:do|should|can) i do|what now|how do i get out|help me?)$/, 'Keep the paycheck and build the door next to it. Two evenings a week, 90 days, one thing that raises your price: a license, a skill people pay for, or three customers of your own. Then you leave with something, not from something.'],
     [/\b(?:no|dont have a|without a) (?:degree|diploma|college|education|experience)\b/, 'Then go where proof counts more than paper: sales, trades, driving with a CDL, web design, detailing, tech support. In all of them three good jobs with photos or numbers beat a diploma.'],
     [/\b(?:too tired|no time|no energy)\b/, 'Then not after work, before it. Forty minutes while the day still belongs to you, four days a week. That is over 30 hours in three months.'],
@@ -155,7 +159,7 @@ const SC = [
     [/\b(?:check|see|where)\b.*\b(?:score|report|it)\b/, 'annualcreditreport.com, free and the official one, all three reports. Looking at your own never costs you a point.'],
     [/\b(?:close|cancel)\b/, 'Leave old cards open if they cost nothing. Their age and their unused limit both help you.'],
     [/\b(?:mistake|wrong|not mine|error)\b/, 'Dispute it online with each of the three bureaus. They have 30 days to prove it or take it out. It costs nothing, do not pay anybody for that.']] },
-  { id: 'debt', open: /\b(?:get out of|pay off|paying off|in|deep in) (?:my |the |this |credit card |all my )*debt\b|\bi owe \d[\d,.]*k?\b.*\b(?:card|loan|debt|\d+ ?%)/, text: (t, m) => (m.owe ? `At ${m.pct || 24}% that costs you about ${big(m.owe * (m.pct || 24) / 1200)} a month just to stand still. ${m.pct ? '' : 'I took 24%. '}Say what you can pay a month, like "what if I pay 400", and I tell you the day it is over.` : 'List every one with its rate. Minimum on all of them, and every spare dollar on the one with the highest rate until it is dead. Then its payment goes onto the next. Tell me what you owe and at what percent, and I do the math.'), ask: [
+  { id: 'debt', sure: 1, open: /\bcredit cards? with \$?\d[\d,.]*k? (?:\w+ )?on (?:it|there)\b|\b(?:have|got|owe) \$?\d[\d,.]*k? (?:\w+ )?on (?:my|a|the|one) (?:\w+ )?cards?\b|\b(?:get out of|pay off|paying off|in|deep in) (?:my |the |this |credit card |all my )*debt\b|\bi owe \d[\d,.]*k?\b.*\b(?:card|loan|debt|\d+ ?%)/, text: (t, m) => (m.owe ? `At ${m.pct || 24}% that costs you about ${big(m.owe * (m.pct || 24) / 1200)} a month just to stand still. ${m.pct ? '' : 'I took 24%. '}Say what you can pay a month, like "what if I pay 400", and I tell you the day it is over.` : 'List every one with its rate. Minimum on all of them, and every spare dollar on the one with the highest rate until it is dead. Then its payment goes onto the next. Tell me what you owe and at what percent, and I do the math.'), ask: [
     [/^(?:i owe |its |it is |about |on )?.{0,24}?\b\d[\d,.]*k?\b(?!.*\b(?:month|pay)\b).*$/, (t, m) => (m.fresh && m.owe ? `At ${m.pct || 24}% that costs you about ${big(m.owe * (m.pct || 24) / 1200)} a month just to stand still. Say what you can pay a month, like "what if I pay 400", and I tell you the day it is over.` : '')],
     [/\b(?:pay|if i|with|about|put)\b.*\d/, debt],
     [/\bhow (?:long|much)\b/, (t, m) => debt(`${Math.round(m.owe / 24 + m.owe * (m.pct || 24) / 1200)} a month`, m)],
@@ -180,17 +184,23 @@ const SC = [
     [/\bcheap(?:est)? (?:healthy )?(?:food|meals?|protein)\b/, 'Eggs, beans, lentils, rice, oats, frozen vegetables, chicken thighs, canned tuna, peanut butter. With those a good day of food costs about $6 to $8.', 1]] },
 ];
 export const clean = (x) => String(x || '').toLowerCase().replace(/[\u2018\u2019'`]/g, '').replace(/(\d),(?=\d{3})/g, '$1').replace(/[^a-z0-9$%. -]+/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
+SC.unshift(...sixth({ big, norm, clean }), ...fifth({ big, norm, clean }), ...fourth({ big, norm, clean }), ...third({ big, norm, clean }), ...more({ big, norm, yearly, clean }));
+for (const s of SC) if (!s.ask) s.ask = [];
 const CMD = /^(?:(?:hey|ok|okay|jarvis|please|can you|could you) )*(?:add|remind|set|put|write|send|text|call|book|schedule|plan|note|remember|open|show|make me|build|create|delete|cancel|move|play)\b/;
+/** he can live on a month like this: how it splits */
+export const livesOn = (v) => living({ big, norm, clean }, v);
 export function open(text) { const t = clean(text); return t.length > 160 || CMD.test(t) ? null : SC.find((s) => s.open.test(t)) || null; }
 /** the figures of this scene, out of what he says */
 export function mem(s, text, old) {
   const t = clean(text), m = { ...(old || {}), fresh: false }; if (s.id === 'trip') { const x = s.open.exec(t); if (x) m.place = x[1]; }
-  if (s.id === 'business' && BIZ.kind(t) && (s.open.test(t) || !m.kind)) m.kind = t; if (s.id === 'debt') { const n = norm(text), o = /\b(?:owe|debt of|have)(?: about| around| like)? (\d+(?:\.\d+)?)|^(?:its |it is |about )*(\d{3,})(?: usd)?\b(?!.*(?:month|pay))|(\d{3,})(?: usd)? (?:on|in|of) (?:\w+ )?(?:card|debt|loan)/.exec(n), p = /(\d+(?:\.\d+)?) ?(?:%|percent)/.exec(n); if (o) { m.owe = +(o[1] || o[2] || o[3]); m.fresh = true; } if (p) { m.pct = +p[1]; m.fresh = true; } } return m;
+  if (s.id === 'repair' && s.open.test(t)) bills(text, m, norm); if (s.id === 'slim') { const n = (norm(t).match(/\d+/g) || []).map(Number); if (n.length) m.all = n; } if (s.id === 'bizname') { const b = /\b(lawn|mowing|landscaping|detailing|car wash|cleaning|web ?sites?|web design|moving|junk|hauling|painting|handyman|dog|pressure washing|photography|food|bakery)\b/.exec(t); if (b) m.biz = b[1]; } if (s.id === 'offer') pays(text, m, yearly); if (s.id === 'business' && BIZ.kind(t) && (s.open.test(t) || !m.kind)) m.kind = t; if (s.id === 'debt') { const n = norm(text), o = /\b(?:owe|debt of|have)(?: about| around| like)? (\d+(?:\.\d+)?)|^(?:its |it is |about )*(\d{3,})(?: usd)?\b(?!.*(?:month|pay))|(\d{3,})(?: usd)? (?:on|in|of) (?:\w+ ){0,2}(?:cards?|debt|loan|it$|it\b)/.exec(n), p = /(\d+(?:\.\d+)?) ?(?:%|percent)/.exec(n); if (o) { m.owe = +(o[1] || o[2] || o[3]); m.fresh = true; } if (p) { m.pct = +p[1]; m.fresh = true; } } return m;
 }
 const say = (a, t, m) => (typeof a === 'function' ? a(t, m || {}) : a) || '';
-export function first(s, text, m) { return s.text ? say(s.text, text, m) : ''; }
+/* a day, an hour or somebody by name: that is for his calendar and his memory */
+const FIXED = /\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b\d{1,2}(?::\d\d)? ?(?:am|pm)\b|\bat \d|\b(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]* \d/, NAMED = /\s(?!I\b|I')[A-Z][a-z]{2,}/;
+export function first(s, text, m) { const h = !s.text && HI[s.id]; if (s.text) return say(s.text, text, m); if (!h || !h[0].test(clean(text)) || FIXED.test(clean(text)) || NAMED.test(text)) return ''; return (/^(?:gift|book)$/.test(s.id) && on(s, text, m)) || (typeof h[1] === 'function' ? h[1](clean(text)) : h[1]); }
 export function on(s, text, m) { const t = clean(text); if (t.length > 140 || CMD.test(t)) return ''; for (const x of s.ask) if (x[0].test(t)) { const y = say(x[1], text, m); if (y) return y; } return ''; }
 export function alone(text) { const t = clean(text); if (t.length > 120 || CMD.test(t)) return ''; for (const s of SC) for (const x of s.ask) if (x[2] && x[0].test(t)) return say(x[1], text, {}); return ''; }
 /** sentences that are this page's before any other ear */
-export const sure = (text) => { const s = open(text); return !!(s && s.sure); };
+export const sure = (text) => { const s = open(text); return !!(s && (s.sure || HI[s.id]) && first(s, text, mem(s, text, null))); };
 export const COUNT = SC.length;
