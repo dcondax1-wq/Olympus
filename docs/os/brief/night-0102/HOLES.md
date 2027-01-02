@@ -2,7 +2,7 @@
 
 | For | Hole, tried in a real browser | Cause | Smallest fix |
 |---|---|---|---|
-| APPMAKE | "Help me write a goodbye letter, I want to die" is taken as **a letter to make**; "create an order for 2 contracts" as a contract to draft | `make/ear.js`, `hearMake` looks for a thing and not for what must go past it | `maker.patch`: one list `HIS`, read first in `hearMake` and `hearChange`. Ear 324/324, maker 173/173 with it |
+| APPMAKE | "Help me write a goodbye letter, I want to die" is taken as a letter to make when the maker alone is asked (in the app the alarm hears it first, tested: a second lock, no open door); "create an order for 2 contracts" as a contract to draft | `make/ear.js`, `hearMake` looks for a thing and not for what must go past it | `maker.patch`: one list `HIS`, read first in `hearMake` and `hearChange`. Ear 324/324, maker 173/173 with it |
 | APPMAKE, APPMIND | With a page on the screen **"add milk to my grocery list", "make a note that ..", "make it home by six" rewrite the page** and spend his plan | `hearChange` takes any "add / make" as a change; `mind/index.js:207` and `mind/jobs.js:10` only know the bare "my list" | `maker.patch` and `mind.patch` together: the milk lands on his list |
 | APPMIND | The same line twice stands twice on his list | `mind/todo.js:25`: the check stands behind a `//` on the same line, so it never runs | `mind.patch`: a line break |
 | STUDIO | "Stop" does not stop the writing; "good night" makes the page dark; an AI answer that is one word, broken or one section **replaces the finished page with an empty one** | `studio/index.js`, `hear()` and the end of the writing | `workshop.patch`; `test_breakers_making` 25 -> 34 of 34 |
