@@ -31,7 +31,7 @@ function one(s, text, pack, o) {
   const x = wishIn(s, d.text, pack, o), y = x && (x.s || !d.or) ? x : d.or ? wishIn(s, d.or, pack, o) : null; return y ? d.tell && y.s ? { ...y, said: `${y.said} ${d.tell}` } : d.sec ? { ...y, sec: d.sec } : y : d.no ? { say: d.no } : null;
 }
 function wishIn(s, text, pack, o) {
-  const K = kit(s, pack, shown(s, pack), o.picking); K.sec = (x) => secOf(x, K); K.label = (id) => label(id, K); const p = spoken(text, s, K); if (!p) return edit(s, text, K);
+  const K = kit(s, pack, shown(s, pack), o.picking); K.sec = (x) => secOf(x, K); K.label = (id) => label(id, K); text = String(text).replace(/^((?:we|i|they) )(?:also )?do not (?!only\b)/i, "$1don't ").replace(/^(?:change|set) (?:the |our |my )?service areas? to (?=\S)/i, 'we serve '); const two = /^(my name is [\p{L}'.-]+(?: [\p{L}'.-]+)?) and (i .{4,})$/iu.exec(text), p = two ? { chain: [two[1], two[2]] } : spoken(text, s, K); if (!p) return edit(s, text, K);
   if (p.chain) { let t = s, last = null; for (const c of p.chain) { const r = one(t, c, pack, {}); if (r && r.s) { t = r.s; last = r; } } return last ? { ...last, s: t } : null; }
   if (!p.text) return p; if (p.soft) return edit(s, text, K) || edit(s, p.text, K); return edit(s, p.text, K) || (p.text === text ? null : edit(s, text, K));
 }
