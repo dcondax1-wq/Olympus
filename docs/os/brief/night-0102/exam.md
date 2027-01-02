@@ -32,5 +32,7 @@ The two samples overlap only in part, so read the jump as large, not as exact. F
 - **FXHOLO** 1. "show me <city>" is a dead end
 - **FXSTAGE** 1. the finished page is seen only after 8 seconds on this slow machine, although it is ready in under one: let a tap skip the scene
 
+**With a pretend key whose AI only says one useless sentence (21 lines):** every website, plan and game still stands, with an honest line that the AI stopped (websites; for a plan and a game nothing shows that the AI was asked). New misses, BRAIN: a trouble told to him is filed as a memory instead of answered; a resume without any private word is held back as "private". STUDIO: under the open page the AI's answer shows its button names as text.
+
 ## Tools
 `tests/night0102/`: `run.cjs` (talks), `measure.cjs` (one made page), `show.py` (answers to mark), `sheet.py` (pictures), `score.py` (count, same page for two trades).
