@@ -108,15 +108,15 @@ const jbTop = () => { const e = D.querySelector('#jh, .rm-top'); return e ? Math
 function jbStage() {
   const w = innerWidth, h = innerHeight, wd = w > h, bar = (D.querySelector('#oct .cm') || $('dock')), b = bar && bar.getBoundingClientRect(), low = b && b.height && b.top > h * .5 && b.top < h ? b.top : h - 70, low2 = W.visualViewport ? Math.min(low, W.visualViewport.height - 8) : low;
   if (wd) { const top = Math.max(28, h * .09), H = Math.max(160, low2 - top - 176), W1 = Math.min(w * .40, 560); return { x: w * .505 + (w * .47 - W1) / 2, y: top, w: W1, h: H }; }
-  const cd = Math.max(104, Math.min(210, h * .205)), top = jbTop() + cd * 1.12 + 34, W1 = Math.min(w * .78, 420); return { x: (w - W1) / 2, y: top, w: W1, h: Math.max(150, low2 - top - 128) };
+  const cd = Math.max(104, Math.min(210, h * .205)), top = jbTop() + cd * 1.12 + 34, W1 = Math.min(w * .78, 420); return { x: (w - W1) / 2, y: top, w: W1, h: Math.max(150, low2 - top - 142) };
 }
 function jbOpen(on) {
-  if (jbw.up === on) return; jbw.up = on; const r = room(); if (on) { if (R.dataset.calm) calm(false); if (R.dataset.war) war(false); if (r && r.dark) r.dark(); R.dataset.jb = '1'; } else delete R.dataset.jb; if (r && r.build) r.build(on ? { top: jbTop() } : null); if (jbw.x) jbw.x.hidden = !on; dispatchEvent(new CustomEvent('jarvis:build', { detail: { on } })); clearInterval(jbw.hum); if (on) { const hum = () => S.hum(!open() && !D.hidden); hum(); jbw.hum = setInterval(hum, 400); } else S.hum(false);
+  if (on && R.dataset.jb === 'land') { R.dataset.jb = '1'; jbw.x.hidden = false; } if (jbw.up === on) return; jbw.up = on; const r = room(); if (on) { if (R.dataset.calm) calm(false); if (R.dataset.war) war(false); if (r && r.dark) r.dark(); R.dataset.jb = '1'; } else delete R.dataset.jb; if (r && r.build) r.build(on ? { top: jbTop() } : null); if (jbw.x) jbw.x.hidden = !on; dispatchEvent(new CustomEvent('jarvis:build', { detail: { on } })); clearInterval(jbw.hum); if (on) { const hum = () => S.hum(!open() && !D.hidden); hum(); jbw.hum = setInterval(hum, 400); } else S.hum(false);
 }
 function jbMount() {
   return jbw.load || (jbw.load = Promise.all([import('./jarvis-build.js?v=1'), new Promise((ok) => { const l = el('link'); l.rel = 'stylesheet'; l.href = new URL('./jarvis-build.css?v=1', import.meta.url).href; l.onload = l.onerror = ok; D.head.append(l); setTimeout(ok, 1500); })]).then(([m]) => {
     jbw.box = el('div'); jbw.box.id = 'jbuild'; D.body.append(jbw.box); jbw.x = el('button', 'jb-x', 'Hide'); jbw.x.type = 'button'; jbw.x.hidden = true; jbw.x.setAttribute('aria-label', 'Hide the building scene. The work goes on'); jbw.x.addEventListener('click', jbHide); D.body.append(jbw.x);
-    jbw.B = m.mountBuild(jbw.box, { still: still(), gl: R.hasAttribute('data-ol') ? false : undefined, sound: (n, p) => sound(n, p), stage: jbStage, from: () => { const r = room(); return r && r.at ? r.at() : null; }, onEnd: () => { if (!jbw.next) jbOpen(false); } }); return jbw.B;
+    jbw.B = m.mountBuild(jbw.box, { still: still(), gl: R.hasAttribute('data-ol') ? false : undefined, sound: (n, p) => sound(n, p), stage: jbStage, from: () => { const r = room(); return r && r.at ? r.at() : null; }, onLand: () => { if (jbw.up) { R.dataset.jb = 'land'; jbw.x.hidden = true; } }, onEnd: () => { if (!jbw.next) jbOpen(false); } }); return jbw.B;
   }).catch(() => { jbw.load = null; return null; }));
 }
 function jbHide() { jbw.mine = -1; if (jbw.B && jbw.B.on) jbw.B.stop(); jbOpen(false); return true; }
