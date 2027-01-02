@@ -36,6 +36,7 @@ export function wish(text, noun, o = {}) {
   if (m) return { pre: m[1].trim(), rest: m[m.length - 1].trim(), all: t };
   if (o.bare === false) return null; if (new RegExp(`^(?:my |the |new )?${N}$`, 'i').test(t) && o.alone) return { pre: '', rest: '', all: t };
   const b = new RegExp(`^(?:a |an |one |\\d+[- ]\\w+ )?((?:(?!\\b(?:for|about|on|to|with|from|of|my|the|called|that|is|was)\\b)[\\w'&$%-]+\\s+){0,2}?)${N}\\b(?:\\s+((?:for|about|on|to|called|named|with|in)\\b.*)|)$`, 'i').exec(t);
+  if (b && o.lone && b[1] && !/^(?:my|the|our|his|her|their|good|nice|great|skipped|done|did|finished|missed|no) /i.test(t)) return { pre: b[1].trim(), rest: (b[2] || '').trim(), all: t };
   return b && (b[2] || /^(?:a|an|one|\d)/i.test(t)) ? { pre: b[1].trim(), rest: (b[2] || '').trim(), all: t } : null;
 }
 const END = '(?= (?:with|in|on|at|for|by|that|which|who|called|named|and (?:make|add|include|give|put)|from|so|because|this|next|tomorrow|over|under|starting|using)\\b|[,.;:]|$)';

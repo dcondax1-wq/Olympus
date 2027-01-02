@@ -52,7 +52,7 @@ function body(x, s, K) {
   if (x.t === 'bars') { const B = bars(f), top = Math.max(...B.map((y) => y[1]), 1e-9); return `${H(f[0])}<div class="bars" role="table" aria-label="${esc(f[0])}, ${esc(f[1])}">${B.map(([a, v]) => `<div role="row"><span role="cell">${T(a)}</span><i><u style="width:${Math.max(0.6, v / top * 100).toFixed(1)}%"></u></i><b role="cell">${num(v, f[1])}</b></div>`).join('')}</div>${f[1] && f[1] !== '$' ? `<p class="small unit">${T(f[1].startsWith('%') || /^[a-z$]/.test(f[1]) ? 'In ' + f[1] : f[1])}</p>` : ''}`; }
   return H(f[0]);
 }
-const label = (x, i) => `${i + 1}. ${(x.f[0] || 'Slide').replace(/[[\]]/g, '').slice(0, 46)}`;
+const label = (x, i) => { const t = (x.f[0] || 'Slide').replace(/[[\]]/g, ''); return `${i + 1}. ${t.length > 44 ? t.slice(0, 44).replace(/\s+\S*$/, '') + ' ...' : t}`; };
 function build(s) {
   const K = skin(s), L = all(s), acc = K.fill, on = inkOn(acc);
   const css = base(K) + `html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{display:block}.sl{position:fixed;inset:0 0 calc(56px + env(safe-area-inset-bottom)) 0;display:none;flex-direction:column;justify-content:center;gap:clamp(18px,3.4vh,44px);padding:clamp(24px,5vmin,76px) clamp(22px,7vw,120px);overflow:hidden auto;scrollbar-width:none;background:var(--bg)}.sl.on{display:flex}.sl>*{flex:none}
