@@ -1,7 +1,7 @@
 // SCENES (KNOW, 2027-01-02): what people ask NEXT. A sentence opens a scene (also when somebody else answers it), and for a few sentences the short questions after it belong there.
 //   open(text) -> scene | null      on(scene, text, mem) -> text | ''      alone(text) -> text | ''      mem(scene, text, old) -> figures he named
 // Row: { id, open, text?, ask: [[words, answer | (text, mem) => answer, 1 = also right without the scene]] }. General facts, no promise, no trade.
-import { payment, usd, norm } from '../extra/sums.js'; import * as BIZ from './trades.js'; import { more, pays } from './scenes2.js'; import { HI } from './openers.js'; import { third } from './scenes3.js'; import { fourth } from './scenes4.js'; import { fifth, living } from './scenes5.js'; import { sixth, bills } from './scenes6.js';
+import { payment, usd, norm } from '../extra/sums.js'; import * as BIZ from './trades.js'; import { more, pays } from './scenes2.js'; import { HI } from './openers.js'; import { third } from './scenes3.js'; import { fourth } from './scenes4.js'; import { fifth, living } from './scenes5.js'; import { sixth, bills } from './scenes6.js'; import { seventh } from './scenes7.js'; import { eighth } from './scenes8.js';
 const r5 = (v) => Math.round(v / 5000) * 5000, big = (v) => usd(v, true);
 /** the year's pay in a sentence: "making 60k", "on 25 an hour" */
 const yearly = (x, mon) => { const t = norm(x), m = /(\d+(?:\.\d+)?)(?: usd)?( (?:an|per|a) hour| (?:a|per) month| (?:a|per) week)?/.exec(t.replace(/\b\d+ (?:years?|%)/g, ' ')); if (!m) return 0; const v = +m[1], p = m[2] || ''; return /hour/.test(p) || v >= 9 && v < 150 ? v * 2080 : /month/.test(p) ? v * 12 : /week/.test(p) ? v * 52 : v >= 12000 ? v : mon && v >= 400 ? v * 12 : 0; };
@@ -184,7 +184,7 @@ const SC = [
     [/\bcheap(?:est)? (?:healthy )?(?:food|meals?|protein)\b/, 'Eggs, beans, lentils, rice, oats, frozen vegetables, chicken thighs, canned tuna, peanut butter. With those a good day of food costs about $6 to $8.', 1]] },
 ];
 export const clean = (x) => String(x || '').toLowerCase().replace(/[\u2018\u2019'`]/g, '').replace(/(\d),(?=\d{3})/g, '$1').replace(/[^a-z0-9$%. -]+/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
-SC.unshift(...sixth({ big, norm, clean }), ...fifth({ big, norm, clean }), ...fourth({ big, norm, clean }), ...third({ big, norm, clean }), ...more({ big, norm, yearly, clean }));
+SC.unshift(...eighth({ big, norm, clean }), ...seventh({ big, norm, clean }), ...sixth({ big, norm, clean }), ...fifth({ big, norm, clean }), ...fourth({ big, norm, clean }), ...third({ big, norm, clean }), ...more({ big, norm, yearly, clean }));
 for (const s of SC) if (!s.ask) s.ask = [];
 const CMD = /^(?:(?:hey|ok|okay|jarvis|please|can you|could you) )*(?:add|remind|set|put|write|send|text|call|book|schedule|plan|note|remember|open|show|make me|build|create|delete|cancel|move|play)\b/;
 /** he can live on a month like this: how it splits */
