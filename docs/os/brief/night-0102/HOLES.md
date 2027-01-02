@@ -2,6 +2,7 @@
 
 | For | Hole, tried in a real browser | Cause | Smallest fix | Closed in commit |
 |---|---|---|---|---|
+| PAPERS | No open door: 276 text fields of 12 kinds tried, his words never become a tag or a sheet formula. Only the wall in the head of 9 saved pages is missing (a second lock, low) | `studio/kinds/kit.js`, `asFile` | `papers.patch`, one line; all 9 pages open with no fault. `test_breakers_papers` 4/5 -> 5/5 | open |
 | APPMAKE | "Help me write a goodbye letter, I want to die" is taken as a letter to make when the maker alone is asked (in the app the alarm hears it first, tested: a second lock, no open door); "create an order for 2 contracts" as a contract to draft | `make/ear.js`, `hearMake` looks for a thing and not for what must go past it | `maker.patch`: one list `HIS`, read first in `hearMake` and `hearChange`. Ear 324/324, maker 173/173 with it | open |
 | APPMAKE, APPMIND | With a page on the screen **"add milk to my grocery list", "make a note that ..", "make it home by six" rewrite the page** and spend his plan | `hearChange` takes any "add / make" as a change; `mind/index.js:207` and `mind/jobs.js:10` only know the bare "my list" | `maker.patch` and `mind.patch` together: the milk lands on his list | open |
 | APPMIND | The same line twice stands twice on his list | `mind/todo.js:25`: the check stands behind a `//` on the same line, so it never runs | `mind.patch`: a line break | open |
