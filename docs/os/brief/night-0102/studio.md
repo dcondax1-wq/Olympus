@@ -13,7 +13,7 @@
 
 **Files:** `jarvis/studio/{index,stage,store,shelf,assets}.js`, `studio/site/**` (talk: `read.js edit.js spoken.js color.js`; page: `build.js parts.js css.js code.js dress.js food.js`; what an owner says about the shop: `daily.js`; one file a trade in `packs/`, how-to in `packs/README.md`), `studio/img/**` (138 pictures), `jarvis/extra/make.js`, rows in `docs/ASSETS_LICENSES.md`.
 
-**Tests:** `test_n0102_studio.mjs` 3,003 ok, `test_n0102_studio.cjs` (browser) 36 ok, `test_n0101_site_edit.mjs` 125/125, `test_jarvis_site60.mjs` 390 ok. On the 3:55 AM trial join of all teams: studio both the same, `papers/test_kinds.mjs` 152, studio AI 94, `test_n0102_brain_make.mjs` 103, all green.
+**Tests:** `test_n0102_studio.mjs` 3,011 ok, `test_n0102_studio.cjs` (browser) 36 ok, `test_n0101_site_edit.mjs` 125/125, `test_jarvis_site60.mjs` 390 ok. On the 3:55 AM trial join of all teams: studio both the same, `papers/test_kinds.mjs` 152, studio AI 94, `test_n0102_brain_make.mjs` 103, all green.
 - **Expect red after the join:** `test_n0102_brain_make_page.cjs` (BRAIN) puts a pretend studio in the page; the real one wins, so its "Here it is" wording fails though the right things are made. Its "no page error" line sees `serviceWorker ... sandboxed`: that is the test browser's own `serviceWorkers: 'block'` inside our closed frame, not the page.
 
 **In progress / next** (STATE.md is the lead's tonight): see the last commit; next = more trades with own photos, his own photos per section.

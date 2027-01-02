@@ -32,7 +32,7 @@ export function createStudio(o = {}) {
     return { ...base, ...t, title: t.title || e.title, pics, id: e.id };
   }
   const stage = async () => { if (o.stage) return (view = view || o.stage); if (!W || !W.document) return null; if (!view) { const m = await import('./stage.js'); view = m.createStage({ W, hear: (t) => api.hear(t), act }); } return view; };
-  async function show(e, x = {}) { last = now(); const t = await full(e); if (!t) return null; seen = t; const v = await stage(); if (v) await v.show(t, { sec: x.sec, fresh: x.fresh, pos: e.pos, steps: e.hist.length, hist: e.hist.map((h) => h.said), looks: x.looks, said: x.said }); return t; }
+  async function show(e, x = {}) { last = now(); const t = await full(e); if (!t) return null; seen = t; const v = await stage(); if (v) await v.show(t, { sec: x.sec, find: x.find, fresh: x.fresh, pos: e.pos, steps: e.hist.length, hist: e.hist.map((h) => h.said), looks: x.looks, said: x.said }); return t; }
   /** what the stage's own buttons ask for */
   async function act(what, a) {
     const e = store.cur(); if (what === 'close') { last = now(); picking = null; return; } if (what === 'at') { at = a; return; } if (!e) return; if (what === 'undo') return api.undo(); if (what === 'redo') return move(e, e.pos + 1); if (what === 'pick') return choose(a); if (what === 'file') return api.file(e.id); if (what === 'say') return api.hear(a); if (what === 'photo') return photo(e, a); if (what === 'version') return move(e, a);
@@ -92,7 +92,7 @@ export function createStudio(o = {}) {
     if (r.do === 'worth') return worth(e);
     if (r.view && view) view.size(r.view);
     const x = r.do === 'surprise' ? SITE.more(h.spec) : r.do === 'trade' ? await SITE.trade(h.spec, r.pack, r.noun) : r; if ((x.need === 'ai' || /one true thing about it/.test(x.said || '')) && smart()) return rewrite(e, t, x.s ? x : null); if (x.say) return out(x.say, x.follow || [], { thing: e.id });
-    if (x.same) { await show(e, { sec: x.sec }); return out(x.said, [], { thing: e.id }); } picking = null; store.step(e, x.s, x.said, x.s.name); await show(e, { sec: x.sec }); mark(e, x.s); const nx = NEXT[(e.v || 0) % NEXT.length]; return out(`${x.said}${store.full() ? ' This device is out of room, so it is gone when you close the page.' : ''}`, ['Undo', ...nx], { thing: e.id });
+    if (x.same) { await show(e, { sec: x.sec }); return out(x.said, [], { thing: e.id }); } picking = null; store.step(e, x.s, x.said, x.s.name); await show(e, { sec: x.sec, find: x.find }); mark(e, x.s); const nx = NEXT[(e.v || 0) % NEXT.length]; return out(`${x.said}${store.full() ? ' This device is out of room, so it is gone when you close the page.' : ''}`, ['Undo', ...nx], { thing: e.id });
   }
   /** what this page is worth: his own price list, never a guess about the market */
   async function worth(e) { const P = (seen && seen.plan) || {}, w = (v) => `$${Number(v).toLocaleString('en-US')}`; let p = null; try { p = (await import('../drafts.js')).PRICES.starter; } catch (err) { p = null; } const L = (P.extras || []).filter((y) => y.id !== 'hero').map((y) => (P.parts || []).find((z) => z.id === y.id)).filter(Boolean)[0]; return out(`${p ? `Your price: ${w(p.setup)} once${p.monthly ? `, ${w(p.monthly)} a month for the care` : ''}. ` : ''}Show it on their own phone with their name on it${L ? ` and open "${L.label}" first, nobody else gives them that` : ''}. Say the price, then wait.`, ['What is missing?', 'Save it'], { thing: e.id }); }
