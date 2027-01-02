@@ -3,7 +3,7 @@
  *   light({ still }) -> L      L.can(visual)   L.body(visual) -> a promise of a body, or null     L.paint([{ c, v, s }], w, h, dpr)     L.pick(x, y)     L.nap() / L.wake()     L.gl = false: no WebGL2, the cards draw points instead
  * A body: holo3d/model.js. Who makes which: BODIES below. A slow machine gets fewer pixels; a lost context = the drawn version stands. */
 import { Light } from './holo3d/gl.js?v=1';
-const BODIES = { place: 'earth', earth: 'earth', route: 'earth', molecule: 'molecule', anatomy: 'anatomy', thing: 'things', planet: 'sky', solar: 'sky', portrait: 'portrait', road: 'road', bars: 'charts', week: 'charts', line: 'charts', split: 'charts', candles: 'charts', timeline: 'road' };
+const BODIES = { place: 'earth', earth: 'earth', route: 'earth', molecule: 'molecule', anatomy: 'anatomy', thing: 'things', planet: 'sky', solar: 'sky', portrait: 'portrait', road: 'road', bars: 'charts', week: 'charts', compare: 'charts', hours: 'charts', weekdays: 'charts', run: 'charts', weather: 'charts', funnel: 'charts', line: 'charts', split: 'charts', candles: 'charts', timeline: 'road' };
 const MAKE = { earth: () => import('./holo3d/earth.js?v=1'), molecule: () => import('./holo3d/molecule.js?v=1'), anatomy: () => import('./holo3d/anatomy.js?v=1'), things: () => import('./holo3d/things.js?v=1'), sky: () => import('./holo3d/sky.js?v=1'), portrait: () => import('./holo3d/portrait.js?v=1'), road: () => import('./holo3d/road.js?v=1'), charts: () => import('./holo3d/charts.js?v=1') };
 export const kinds3 = Object.keys(BODIES);
 const R = document.documentElement;

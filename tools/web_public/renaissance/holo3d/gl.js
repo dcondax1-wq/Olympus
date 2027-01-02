@@ -28,7 +28,7 @@ const ROOM = `
 const vec3 VIO=vec3(.55,.30,1.),ICE=vec3(.72,.86,1.);
 vec3 room(vec3 d){float a=atan(d.x,d.z);float b1=smoothstep(.46,.28,abs(a+.70))*smoothstep(.02,.22,d.y)*smoothstep(.97,.70,d.y);float b2=smoothstep(.34,.16,abs(a-1.30))*smoothstep(-.25,.0,d.y)*smoothstep(.92,.6,d.y);float low=smoothstep(.1,-.9,d.y);return vec3(.010,.007,.022)+VIO*.05*smoothstep(-.6,.5,d.y)+ICE*b1*1.9+mix(VIO,vec3(1),.25)*b2*1.5+VIO*low*.34;}`;
 const SV = HEAD + `in vec3 pos,nor;in vec4 tint;uniform mat4 P,V,M;uniform float hasTint;out vec3 vp,vn,vo;out vec4 vt;void main(){vec4 w=V*(M*vec4(pos,1));vp=w.xyz;vn=mat3(V)*(mat3(M)*nor);vo=pos;vt=mix(vec4(1,1,1,0),tint,hasTint);gl_Position=P*w;}`;
-const SF = HEAD + NOISE + ROOM + `in vec3 vp,vn,vo;in vec4 vt;uniform vec3 col,rim;uniform float glass,alpha,form,emit,rough,hot,seed,dim,cut;uniform vec2 span;out vec4 o;
+const SF = HEAD + NOISE + ROOM + `in vec3 vp,vn,vo;in vec4 vt;uniform vec3 col,rim;uniform float glass,alpha,form,emit,rough,hot,seed,dim,cut,grad;uniform vec2 span;out vec4 o;
 void main(){
   if(cut>-90.&&vo.x*.0+vp.z*.0+vo.z>cut)discard;
   vec3 n=normalize(vn),e=normalize(vec3(0,0,${EYE.toFixed(1)})-vp);bool back=dot(n,e)<0.;if(back)n=-n;float ne=max(dot(n,e),0.),f=pow(1.-ne,3.);
@@ -36,8 +36,8 @@ void main(){
   vec3 c=pow(col*vt.rgb,vec3(2.1)),l1=normalize(vec3(-.50,.78,.62)),l2=normalize(vec3(.72,-.30,.45));
   if(glass>.5){float s=pow(max(dot(reflect(-e,n),l1),0.),60.);vec3 g=pow(rim,vec3(1.6))*(.010+.62*pow(1.-ne,3.2)+hot*.06)*(back?.30:1.)+ICE*s*.30+rim*line*1.0;o=vec4(g*alpha*dim,clamp((g.r+g.g+g.b)*.10,0.,.5)*alpha);return;}
   float d1=max(dot(n,l1),0.),d2=max(dot(n,l2),0.);vec3 h=normalize(l1+e);float s=pow(max(dot(n,h),0.),mix(90.,14.,rough));vec3 r=reflect(-e,n);
-  vec3 k=pow(rim,vec3(1.7));vec3 a=c*(.028+.60*d1*d1+.035*(n.y*.5+.5))+c*VIO*d2*.42+room(r)*mix(c,vec3(1),.10+.5*f)*mix(.55,.10,rough)+vec3(.85,.9,1.)*s*mix(.75,.10,rough)+k*f*(.62+.9*hot)+c*vt.a*2.2+c*emit*1.6+k*hot*.10+rim*line*1.5;
-  o=vec4(a*alpha*dim,alpha);}`;
+  vec3 k=pow(rim,vec3(1.7));vec3 a=c*(.028+.60*d1*d1+.035*(n.y*.5+.5))+c*VIO*d2*.42+room(r)*mix(c,vec3(1),.10+.5*f)*mix(.55,.10,rough)+vec3(.85,.9,1.)*s*mix(.75,.10,rough)+k*f*(.62+.9*hot)+c*vt.a*2.2+c*emit*1.6+k*hot*.10+rim*line*1.2;
+  if(grad>0.){float y=clamp((vo.y-span.x)/max(1e-4,span.y-span.x),0.,1.);a*=mix(1.,mix(.16,1.1,y*(.45+.55*y)),grad);}o=vec4(a*alpha*dim,alpha);}`;
 const LENS = 'uniform vec4 lens;float win(){if(lens.z<=0.)return 1.;vec2 q=abs(gl_FragCoord.xy-lens.xy)/lens.zw;q*=q;return smoothstep(1.,.66,sqrt(sqrt(dot(q*q,vec2(1)))));}';
 const BALL = `uniform vec4 globe;float seen(vec3 p){if(globe.w<=0.)return 1.;vec3 n=(p-globe.xyz)/globe.w;return smoothstep(.0,.16,dot(normalize(n),normalize(vec3(0,0,${EYE.toFixed(1)})-p)));}`;
 const IDF = HEAD + 'uniform float id;out vec4 o;void main(){o=vec4(mod(id,256.)/255.,floor(id/256.)/255.,1.,1.);}';
@@ -75,7 +75,7 @@ export function Light(canvas) {
   const I4 = M4.one();
   /** one lit solid (or glass). o: { m, col, rim, alpha, form, emit, rough, hot, span, seed, dim, glass, cut } */
   G.solid = (g, o = {}) => { if (G.K) { if (o.id === undefined || o.glass) return; idP().use().m('P', G.P).m('V', G.V).m('M', o.m || I4).f('id', o.id + 1); G.depth(true); blend(); g.draw(); return; }
-    const p = solidP().use(), a = o.alpha === undefined ? 1 : o.alpha; if (a <= .004 || o.form <= 0) return; p.m('P', G.P).m('V', G.V).m('M', o.m || I4).f('hasTint', g.tint ? 1 : 0).f('col', ...(o.col || [.5, .4, .8])).f('rim', ...(o.rim || [.62, .40, 1])).f('alpha', a).f('form', o.form === undefined ? 1 : o.form).f('emit', o.emit || 0).f('rough', o.rough === undefined ? .45 : o.rough).f('hot', o.hot || 0).f('span', ...(o.span || [-.5, .5])).f('seed', o.seed || 0).f('dim', o.dim === undefined ? 1 : o.dim).f('glass', o.glass ? 1 : 0).f('cut', o.cut === undefined ? -99 : o.cut); G.depth(true); blend(o.glass ? 'add' : a < .999 ? 'over' : ''); g.draw(); blend(); };
+    const p = solidP().use(), a = o.alpha === undefined ? 1 : o.alpha; if (a <= .004 || o.form <= 0) return; p.m('P', G.P).m('V', G.V).m('M', o.m || I4).f('hasTint', g.tint ? 1 : 0).f('col', ...(o.col || [.5, .4, .8])).f('rim', ...(o.rim || [.62, .40, 1])).f('alpha', a).f('form', o.form === undefined ? 1 : o.form).f('emit', o.emit || 0).f('rough', o.rough === undefined ? .45 : o.rough).f('hot', o.hot || 0).f('span', ...(o.span || [-.5, .5])).f('seed', o.seed || 0).f('dim', o.dim === undefined ? 1 : o.dim).f('glass', o.glass ? 1 : 0).f('cut', o.cut === undefined ? -99 : o.cut).f('grad', o.grad || 0); G.depth(true); blend(o.glass ? 'add' : a < .999 ? 'over' : ''); g.draw(); blend(); };
   /** lines: list of { p: [[x, y, z] ...], c: [r, g, b] | f(k), w } -> { draw({ m, gain, head, tail, spark, wide, test }), free } */
   G.lines = (list) => {
     let n = 0; for (const l of list) n += Math.max(0, l.p.length - 1); const a = new Float32Array(n * 3), b = new Float32Array(n * 3), c = new Float32Array(n * 4), k = new Float32Array(n * 2); let i = 0; for (const l of list) for (let j = 0; j < l.p.length - 1; j++) { a.set(l.p[j], i * 3); b.set(l.p[j + 1], i * 3); const u = j / (l.p.length - 1), C = typeof l.c === 'function' ? l.c(u) : l.c; c.set([C[0], C[1], C[2], l.w || .004], i * 4); k.set([u, (j + 1) / (l.p.length - 1)], i * 2); i++; }
