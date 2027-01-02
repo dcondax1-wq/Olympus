@@ -12,6 +12,7 @@ import { KINDS as DECK } from './deck.js';
 import { KINDS as MONEY } from './money.js';
 import { KINDS as BODY } from './body.js';
 import { KINDS as PRINT } from './print.js';
+import { KINDS as COPY } from './copy.js';
 import { KINDS as WORDS } from './words.js';
 import { KINDS as LEARN } from './learn.js';
 import { KINDS as GOAL } from './goal.js';
@@ -31,10 +32,11 @@ const wrap = (k0) => { const k = { ...k0 }; return (k.w = { ...k0, word: k0.word
   build: (s) => { const b = k.build(s), js = []; return { title: s.title, css: b.css, full: !!(b.full || k.full), sections: b.sections.map((z) => { let h = z.html.replace(SCRIPT, (m, x) => { js.push(x); return ''; }); if (!/^\s*<section\b/.test(h)) h = `<section id="${h.includes(`id="${z.id}"`) ? 'sec-' : ''}${z.id}">${h}</section>`; return { id: z.id, label: z.label, html: h.replace(/^\s*<section\b/, `<section data-sec="${z.id}"`) }; }), js: js.join(';\n') }; },
   files: (s, kept) => { const F = k0.files ? k0.files(typed(s, kept, k0.merge)) : [], seed = kept ? `<script>window.SEED=${JSON.stringify(String(kept)).replace(/</g, '\\u003c')}</script>` : ''; return F.map(({ page, ...f }) => (page && seed ? { ...f, text: f.text.replace('<body>', () => `<body>${seed}`) } : f)); },
   change: (s, t) => { let n = null; const q = String(t || '').trim().slice(0, 600).replace(/^(?:To|For|With|In|On|At|My|The|It|It's|Use|Add|Make|Call|Write|Say|Start|No|Only|Price|Half)\b/, (x) => x.toLowerCase()); if (HIS.test(q) || k.id !== 'checklist' && k.id !== 'week' && /\b(?:to|on|onto|from|off|in) the (?:[\w-]+ )?(?:list|calendar|planner|agenda)\b/i.test(q)) return null; if (q) try { n = k.change(s, q); } catch (e) { n = null; } if (!n && SAME[k.id]) for (const [r, to] of SAME[k.id]) if (r.test(q)) { try { n = k.change(s, q.replace(r, to)); } catch (e) { n = null; } if (n) break; } if (!n) return null; n.did = n.said = String(n.did || 'Done').replace(/[.]?$/, '.'); return told(k, n); } }); };
-export const KINDS = [...GOAL, ...POSTS, ...PLAN, ...LOGO, ...GAMES, ...TRIP, ...DECK, ...MONEY, ...BODY, ...PRINT, ...WORDS, ...LEARN, ...TABLE].map(wrap);
+export const KINDS = [...GOAL, ...COPY, ...POSTS, ...PLAN, ...LOGO, ...GAMES, ...TRIP, ...DECK, ...MONEY, ...BODY, ...PRINT, ...WORDS, ...LEARN, ...TABLE].map(wrap);
 export const kindOf = (id) => KINDS.find((k) => k.id === id) || null;
 /* the way it is really said -> the plain wish */
 const SPOKEN = [
+  [/\bhead[- ]to[- ]head (game)\b/i, 'two player $1'],
   [/^.*\b(?:want|going|trying|love) to go to (.{2,60}?),? (?:(?:so |and |can you |please )*(?:plan (?:it|that|this|the trip|everything)|make (?:me |us )?a plan))\b.*$/i, 'plan a trip to $1'],
   [/^.*\b(?:bored)\b.*\b(?:make|build|give)\b.*\b(?:fun|play|something)\b.*$/i, 'make me a game'],
   [/^(?:please |can you |i (?:need|want|have) to |help me )*invoice (?:my |a |the )?(client|customer|[A-Z][\w' ]{1,40}?) (?:for )?(\$?\d.*)$/i, 'make an invoice for $2 for $1'],

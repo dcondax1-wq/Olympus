@@ -7,6 +7,8 @@
 - Print: flyer, poster, sign, invitation, certificate, coupon, business card, menu.
 - Me: "plan a 5 day trip to Rome", "make me a workout plan", "make me a meal plan for 5 days", "make a habit tracker", "make me a week plan", "make a packing list for a beach trip", "write a resignation letter", "make me a resume", "write a best man speech for Sam", "quiz me on capitals", "make flashcards for Spanish", "make a study plan for my biology exam in 3 weeks".
 - Words: "make 5 instagram posts for a bakery" (picture and caption each, copied by him, nothing is posted), "make a birthday card for my mom", "write a love poem", "write a rap about money".
+- Selling: "write a sales email to a dentist who has no website" (two follow-ups, "less pushy", "shorter"), "write an ad script for a gym", "give me 10 hooks about coffee", "write a refund policy for my shop", "make a price list for a barber", "write a proposal for the corner barbershop, website for 900 plus 60 a month".
+- His limits hold: "plan a weekend in Boston for 2 with 600 total" fits the 600 (careful style first, then fewer days, and it says so). "Plan my week: gym 3 times, 2 hours a day on my business" fills a sheet, his calendar is not touched.
 - Fun: "make me a game" (three games: one for two people on one phone).
 
 **Wire (STUDIO, `studio/index.js`; without these it still works)**
@@ -19,11 +21,13 @@
 
 **His own lists are safe:** with a thing open, words about his list, tasks, calendar, people, music, money or trades never change the page (`HIS` in `kinds/index.js`, 29 sentences against every kind). STUDIO should ask the same before its own `SITE.change`.
 
+**After trial 1:** the wall is first in the head of every saved page (GUARD's papers test 5 of 5); American spelling, feet and miles; all ten points of EXAM answered in my kinds. `drafts.js`: nobody is greeted with his whole sentence, and "less pushy" works. The question and the tap answers are separate already: `spec.ask.q` is the question, `spec.ask.picks` the buttons, `spec.ask.pick` only the spoken line. Do not print `pick` beside the buttons.
+
 **Decided myself:** emails stay with the old letters desk; "plan my week / my day" stays with his Planner; a wish with trading words gets no money plan; prices, rates and names I added are called examples or a guess on the page.
 
 **Files:** `studio/kinds/**` (new), `tests/papers/**` (new). Nothing else changed. `core/tools_personal.py` and `drafts.js` untouched.
 
-**Tests:** `test_kinds.mjs` 142 of 142; `test_ears.mjs` 1024 of 1024 (wishes as he says them, changes, sentences that must not be taken); `fit.cjs` 220 of 220 (320, 402, 768, 1440 wide); `use.cjs` 10 of 10 (typing, reload, offline, two at once); `test_enrich.mjs` 5 of 5. Also driven inside STUDIO's own stage (41c530a0), phone and computer: make, change, undo, no errors.
+**Tests:** `test_kinds.mjs` 152 of 152; `test_ears.mjs` 1199 of 1199 (wishes as he says them, changes, sentences that must not be taken); `fit.cjs` 240 of 240 (320, 402, 768, 1440 wide); `use.cjs` 10 of 10 (typing, reload, offline, two at once); `test_enrich.mjs` 5 of 5. Also driven inside STUDIO's own stage (41c530a0), phone and computer: make, change, undo, no errors.
 
 **Only his phone can show:** the feel of the games under a thumb, saving a file into Files, printing. PowerPoint and Excel files were opened in LibreOffice only.
 

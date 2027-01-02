@@ -304,7 +304,7 @@ Museum of Fine Arts|42.3394|-71.0940|130|a|Monet by the wall|xTue r
 Boston Tea Party ships|42.3522|-71.0513|70|a|Throw the tea yourself|
 Bunker Hill Monument|42.3764|-71.0608|50|m|294 steps|
 USS Constitution|42.3725|-71.0566|60|a|Still a navy ship, since 1797|xMon`),
-  'San Diego': C('san diego', 'United States', 'All year; May and June are often grey', 190, 'Ten minutes from the airport to downtown.', [['Little Italy', 'food and trains'], ['Pacific Beach', 'sand and bars'], ['North Park', 'coffee and beer']], ['fish tacos', 'California burrito', 'craft beer', 'sushi', 'acai bowl'], [['Tijuana', 'another country by tram; take your passport'], ['Julian', 'apple pie in the mountains, an hour by car']], `Balboa Park|32.7341|-117.1446|150|m|Seventeen museums and a Spanish village|
+  'San Diego': C('san diego', 'United States', 'All year; May and June are often gray', 190, 'Ten minutes from the airport to downtown.', [['Little Italy', 'food and trains'], ['Pacific Beach', 'sand and bars'], ['North Park', 'coffee and beer']], ['fish tacos', 'California burrito', 'craft beer', 'sushi', 'acai bowl'], [['Tijuana', 'another country by tram; take your passport'], ['Julian', 'apple pie in the mountains, an hour by car']], `Balboa Park|32.7341|-117.1446|150|m|Seventeen museums and a Spanish village|
 San Diego Zoo|32.7353|-117.1490|240|m|The one others copy|k
 La Jolla Cove|32.8503|-117.2730|100|m|Sea lions sleeping on the steps|
 Torrey Pines|32.9200|-117.2530|120|m|Cliffs, pines, and a beach below|Parking fills by ten
