@@ -18,11 +18,18 @@ function load3d() {
 }
 
 export function createRoom({ field, onTap }) {
-  const host = $('jhud'), ans = $('ans'), stand = $('stand'), view = $('jview'), pre = $('pre'); let room = null, place = 'home', state = 'idle', long = false, kb = 0, nap = false, napT = 0, lv = 0, seen = null;
+  const host = $('jhud'), ans = $('ans'), stand = $('stand'), view = $('jview'), pre = $('pre'); let room = null, place = 'home', state = 'idle', long = false, work = '', kb = 0, nap = false, napT = 0, lv = 0, seen = null;
   const k = () => +getComputedStyle(R).getPropertyValue('--ok') || 1, tall = () => innerHeight >= innerWidth || innerHeight >= 560;
 
+  /* the workshop (workshop.js): while a plan is being made the core hangs over it; then it is small, beside the thing (computer) or in its head (phone) */
+  function workAt(cw, ch) {
+    if (!work) return null; if (PC) { const s = k(), w = (cw / s - 68) / 3.2, d = Math.min(w * s * .62, ch * .27); return { x: (19 + w / 2) * s, y: 84 * s + d * .55, d, o: 0, p: 0, f: .35, c: 0, g: .6 }; }
+    const side = !tall(); if (work === 'scene') { const d = side ? Math.min(ch * .5, cw * .28) : cl(ch * .24, 120, 230); return { x: side ? cw * .17 : cw / 2, y: side ? ch * .42 : 64 + d * .56, d, o: 0, p: 0, f: .5, c: 0, g: .8 }; } return { x: cw - 31, y: 32 + safeTop(), d: 40, o: 0, p: 0, f: 0, c: 0, g: 0 };
+  }
+  const safeTop = () => parseFloat(getComputedStyle(R).getPropertyValue('--st')) || 0;
   /* the core's place for a long answer; every other place is the reactor's own October rule */
   W.JROOM_AT = (T, m, cw, ch) => {
+    const a = workAt(cw, ch); if (a) return a;
     if (!PC && !tall() && (m === 'answer' || m === 'think')) return { x: cw * .18, y: ch * .44, d: Math.min(ch * .6, cw * .3), o: 0, p: 0, f: .6, c: 0, g: .7 };      // a phone on its side: he stands left of the words
     if (m !== 'answer' || !long) return null;
     if (PC) { const s = k(), w = (cw / s - 68) / 3.2; return { x: (19 + w / 2) * s, y: ch * .43, d: Math.min(w * s * .98, ch * .5), o: 1, p: 0, f: .9, c: 0, g: .9 }; }
@@ -30,7 +37,7 @@ export function createRoom({ field, onTap }) {
   };
 
   function put() {                                                       // where the words stand
-    const h = innerHeight, s = k(), st = R.style;
+    const h = innerHeight, s = k(), st = R.style; if (work) { putWork(h, s, st); return; }
     if (PC) {
       const oh = +getComputedStyle(R).getPropertyValue('--oh') || 1, w = (innerWidth / s - 68) / 3.2, mid = innerWidth / s - 2 * (w + 34), foot = (15 + 49 + 14) * s;
       if (place === 'answer' && long) { st.setProperty('--fx', `${(19 + w + 18) * s}px`); st.setProperty('--fr', `${19 * s}px`); st.setProperty('--ft', `${140 * s}px`); }
@@ -47,10 +54,15 @@ export function createRoom({ field, onTap }) {
     if (room) { const low = !PC && tall() && place !== 'home' && !(place === 'answer' && long), head = PC ? h * .15 : 60; R.toggleAttribute('data-plain', low); room.space({ top: Math.round(head), full: low, bottom: Math.round(PC ? 120 : 190) }); }
     else R.toggleAttribute('data-plain', !PC && tall() && place !== 'home' && !(place === 'answer' && long));
   }
+  function putWork(h, s, st) {                                           // the thing takes the wide place; an answer meanwhile stands under the core (computer) or over the lower half (phone)
+    if (PC) { const w = (innerWidth / s - 68) / 3.2, d = Math.min(w * s * .62, h * .27), foot = (15 + 49 + 14) * s, l = (19 + w + 18) * s, t = Math.round(88 * s + d * 1.1); for (const [a, v] of [['--wx', l], ['--wr', 19 * s], ['--wt', 84 * s], ['--wb', foot], ['--wl', 19 * s], ['--ww', w * s], ['--wy', t], ['--fx', 19 * s], ['--fr', innerWidth - (19 + w) * s], ['--ft', t], ['--fb', foot]]) st.setProperty(a, `${Math.round(v)}px`); st.setProperty('--fs', s.toFixed(4)); }
+    else { const dock = $('ask').getBoundingClientRect(), bar = Math.round(h - dock.top + 8 - kb); st.setProperty('--dock', `${bar}px`); for (const [a, v] of [['--wx', 0], ['--wr', 0], ['--wt', 0], ['--wb', bar], ['--fx', 8], ['--fr', 8], ['--ft', Math.round((h - kb) * (tall() ? .46 : .2))], ['--fb', bar + 4]]) st.setProperty(a, `${v}px`); st.setProperty('--fs', Math.max(1, Math.min(1.12, innerWidth / 390)).toFixed(3)); }
+    R.removeAttribute('data-plain'); if (room) room.space({ top: 60, full: false, bottom: 120 });
+  }
   const fits = () => { const s = ans.querySelector('.fa-s') || ans; return s.scrollHeight <= s.clientHeight + 6; };
-  function draw() { host.dataset.state = state; host.dataset.mode = place; R.dataset.jm = place; put(); R.toggleAttribute('data-long', long && place === 'answer' && (PC || tall())); if (room) { try { room.set(state === 'idle' && place === 'answer' ? 'answer' : WORD[state] || 'idle'); } catch (e) { /* the still */ } } wake(); }
+  function draw() { host.dataset.state = state; const jm = work ? 'answer' : place; host.dataset.mode = jm; R.dataset.jm = jm; if (work) { R.dataset.work = work; R.dataset.say = place === 'home' ? '' : place; } else { delete R.dataset.work; delete R.dataset.say; } put(); R.toggleAttribute('data-long', !work && long && place === 'answer' && (PC || tall())); if (room) { try { room.set(state === 'idle' && place === 'answer' ? 'answer' : WORD[state] || 'idle'); } catch (e) { /* the still */ } } wake(); }
   function wake() { clearTimeout(napT); napT = setTimeout(() => { if (state !== 'idle') { wake(); return; } nap = true; run(); }, 75e3); if (nap) { nap = false; run(); } }
-  function run() { if (room) try { if (D.hidden || nap || R.hasAttribute('data-sheet')) room.stop(); else room.start(); } catch (e) { /* its own business */ } }
+  function run() { if (room) try { if (D.hidden || nap || R.hasAttribute('data-sheet') || work === 'full') room.stop(); else room.start(); } catch (e) { /* its own business */ } }
 
   /* the iPhone keeps the page's size and slides it when the keyboard opens: the field is lifted by what it covers */
   const keys = () => { const v = W.visualViewport; if (!v) return; const on = v.scale < 1.05 && innerHeight - v.height > 120 && D.activeElement === field; kb = on ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0; R.classList.toggle('kb', on); R.style.setProperty('--kb', kb + 'px'); R.style.setProperty('--vt', (on ? Math.round(v.offsetTop) : 0) + 'px'); put(); };
@@ -75,7 +87,9 @@ export function createRoom({ field, onTap }) {
     state1(s) { if (s === state) return; state = s; draw(); },
     go(p) { if (p === place) return; place = p; if (p !== 'answer') long = false; if (p !== 'home') scrollTo(0, 0); draw(); ans.dataset.empty = p === 'home' ? '1' : '0'; },
     /** the words grew: still room where they stand? force = it is a long one, seen from its first lines */
-    fit(force) { if (place !== 'answer' || long || !(force || !fits())) return; long = true; stand.animate && !(W.OlyMotion && W.OlyMotion.still) && stand.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); draw(); },
+    fit(force) { if (work || place !== 'answer' || long || !(force || !fits())) return; long = true; stand.animate && !(W.OlyMotion && W.OlyMotion.still) && stand.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); draw(); },
+    /** '' | 'scene' (being planned) | 'show' (the thing stands there) | 'full' (it has the whole screen, the reactor rests) */
+    work(p) { if (p === work) { if (p) put(); return; } work = p; long = false; if (p) scrollTo(0, 0); draw(); run(); }, get working() { return work; }, spot: () => workAt(innerWidth, innerHeight),
     level(v) { lv = v; if (room) try { room.level(v); } catch (e) { /* the still */ } },
     /** a step of his work lights the core up */
     step(text, page) { dispatchEvent(new CustomEvent('jarvis:step', { detail: { text, page: page || '' } })); },

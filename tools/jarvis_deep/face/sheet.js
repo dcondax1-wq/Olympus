@@ -2,16 +2,16 @@
  * Everything of his goes in as text, never as markup. What a place cannot do (a voice, hands-free, an app) is not shown there. */
 const D = document, R = D.documentElement, el = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const btn = (x, c, f) => { const b = el('button', 'fb ' + (c || ''), x); b.type = 'button'; b.addEventListener('click', f); return b; };
-const TABS = [['talks', 'Talks'], ['apps', 'My apps'], ['memory', 'Memory'], ['settings', 'Settings']];
+const TABS = [['talks', 'Talks'], ['made', 'Made'], ['apps', 'My apps'], ['memory', 'Memory'], ['settings', 'Settings']];
 const when = (t) => { try { return new Date(t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
 
-export function createSheets({ mind, voice, hands, talks, onAsk, onOpen, onChange }) {
+export function createSheets({ mind, voice, hands, talks, work, onAsk, onOpen, onChange }) {
   let box = null, back = null, shut = null;
   const close = (v) => { if (!box) return; box.remove(); box = null; R.removeAttribute('data-sheet'); const s = shut; shut = null; if (s) s(v); if (back && back.isConnected) try { back.focus({ preventScroll: true }); } catch (e) { /* gone */ } onOpen && onOpen(false); };
   addEventListener('keydown', (e) => { if (!box) return; if (e.key === 'Escape') { e.stopPropagation(); close(false); return; } if (e.key !== 'Tab') return; const L = [...box.querySelectorAll('button, a[href], input, textarea')].filter((x) => x.offsetParent && !x.disabled); if (!L.length) return; const i = L.indexOf(D.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); L[L.length - 1].focus(); } else if (!e.shiftKey && i === L.length - 1) { e.preventDefault(); L[0].focus(); } }, true);
   function frame(title, tabs, on) {
     if (box) close(false); back = D.activeElement; box = el('div', 'fs'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', title); const p = el('div', 'fs-p'), h = el('div', 'fs-h'), x = el('button', '', '\u00D7'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => close(false)); h.append(el('h2', '', title), x); p.append(h);
-    if (tabs) { const t = el('div', 'fs-t'); for (const [id, n] of TABS) { const b = btn(n, '', () => open(id)); b.setAttribute('aria-pressed', id === on ? 'true' : 'false'); t.append(b); } p.append(t); }
+    if (tabs) { const t = el('div', 'fs-t'); for (const [id, n] of TABS) { if (id === 'made' && !(work && work())) continue; const b = btn(n, '', () => open(id)); b.setAttribute('aria-pressed', id === on ? 'true' : 'false'); t.append(b); } p.append(t); }
     const b = el('div', 'fs-b'); p.append(b); box.append(p); box.addEventListener('pointerdown', (e) => { if (e.target === box && tabs) close(false); }); D.body.append(box); R.setAttribute('data-sheet', ''); onOpen && onOpen(true); p.tabIndex = -1; p.focus({ preventScroll: true }); return b;
   }
   const row = (b, name, line, ...acts) => { const r = el('div', 'fr1'), t = el('div'); t.append(el('b', '', name)); if (line) t.append(el('small', '', line)); r.append(t); const a = el('div'); a.append(...acts.filter(Boolean)); r.append(a); b.append(r); return r; };
@@ -19,6 +19,7 @@ export function createSheets({ mind, voice, hands, talks, onAsk, onOpen, onChang
 
   let at = 'settings';
   const PAGES = {
+    made(b) { const w = work && work(); if (w) w.tiles(b, () => close(false)); else b.append(el('p', '', 'Not here yet.')); },
     async talks(b) {
       const m = mind(), L = m && m.history ? await m.history() : talks.list(); if (m && m.newTopic && L.length) { const f = el('div', 'fs-f'); f.append(btn('New talk', 'on', () => { m.newTopic(); close(false); onAsk({ fresh: 1 }); })); b.append(f); } if (!L.length) { b.append(el('p', '', 'Nothing yet. What you ask stays here, private to you.')); return; }
       for (const t of L.slice(0, 40)) { const r = el('button', 'ft1'); r.type = 'button'; r.append(t.q || t.text || '', el('small', '', `${when(t.t)} \u00B7 ${String(t.a || '').replace(/[*_`#|]/g, '').slice(0, 110)}`)); r.addEventListener('click', () => { close(false); onAsk({ show: t }); }); b.append(r); }
@@ -46,7 +47,7 @@ export function createSheets({ mind, voice, hands, talks, onAsk, onOpen, onChang
       const m = mind(), p = m && m.panels ? m.panels() : null; if (p && p.asof) b.append(el('p', '', ''), el('small', '', `Your records here are a copy. ${/^data/i.test(p.asof) ? p.asof : 'Taken ' + p.asof}.`));
     },
   };
-  async function open(id) { const same = id === 'same'; if (same && !box) return; at = same ? at : PAGES[id] ? id : 'settings'; const y = same && box ? box.querySelector('.fs-b').scrollTop : 0, b = frame(TABS.find((t) => t[0] === at)[1], true, at), mine = at; try { await PAGES[at](b); } catch (e) { if (at === mine) b.append(el('p', '', 'This did not load. Close it and open it again.')); } if (y) b.scrollTop = y; onChange && onChange(); }
+  async function open(id) { const same = id === 'same'; if (same && !box) return; at = same ? at : PAGES[id] ? id : 'settings'; const y = same && box ? box.querySelector('.fs-b').scrollTop : 0, b = frame(at === 'made' ? 'Things I made' : TABS.find((t) => t[0] === at)[1], true, at), mine = at; try { await PAGES[at](b); } catch (e) { if (at === mine) b.append(el('p', '', 'This did not load. Close it and open it again.')); } if (y) b.scrollTop = y; onChange && onChange(); }
 
   /** the question before anything is sent, saved or started: false, or the text as he left it */
   function confirm({ title, text, yes, no, edit }) {
