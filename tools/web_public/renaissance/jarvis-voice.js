@@ -18,6 +18,7 @@ import { wants as rambles, ends, sort, told, keeper, keepIt, card as heapCard } 
 const D = document, $ = (id) => D.getElementById(id), mic = $('mic'), hint = $('vhint'), field = $('q'), answer = $('ansa'), H = () => window.__jhud;
 const el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
 const tell = (name, detail) => dispatchEvent(new CustomEvent('jarvis:' + name, { detail })), SR = window.SpeechRecognition || window.webkitSpeechRecognition, IOS = isIOS(navigator.userAgent, navigator.maxTouchPoints);
+let asked = 0; addEventListener('jarvis:ask', () => { asked += 1; });
 let ask = () => {}, rec = null, last = null, ENDS = null; import('../jarvis/live/endings.js?v=1').then((m) => { ENDS = m; }, () => { /* then a question ends where the phone says so */ });
 export const note = (t) => { hint.textContent = t || ''; hint.hidden = !t; };
 D.head.append(el('style', '', `
@@ -48,9 +49,9 @@ addEventListener('jarvis:saying', (e) => {
 });
 /** say(words, { onsentence, onword, onstart, onend }) and the reactor, the captions, the buttons follow by themselves */
 export function say(words, o) {
-  const x = o || {}, plain = typeof words === 'string'; if (plain) last = { text: words };
-  const h = V.say(words, { ...x, onstart() { if (H() && !rec) H().setState('speaking'); tell('voice', { on: true }); if (x.onstart) x.onstart(); },
-    onend(r) { tell('voice', { on: false }); if (H() && !rec && !V.busy()) H().setState('idle'); if (r.why === 'end') offer(); if (r.why === 'blocked') note(V.waiting() ? 'Tap an empty place and I say it.' : 'Tap once, then ask me again.'); else if (r.why === 'silent') note(x.lang && !/^en/i.test(x.lang) ? 'I speak English out loud. This answer is on the screen.' : V.progress().line ? 'My voice is still loading.' : 'No voice here yet.'); if (x.onend) x.onend(r); } });
+  const x = o || {}, plain = typeof words === 'string', of = asked, old = () => of !== asked && $('ans').dataset.busy === '1'; if (plain) last = { text: words };      // old = these words belong to the question before, and he is already working on the next one: the core goes on thinking (01-02)
+  const h = V.say(words, { ...x, onstart() { if (H() && !rec && !old()) H().setState('speaking'); tell('voice', { on: true }); if (x.onstart) x.onstart(); },
+    onend(r) { tell('voice', { on: false }); if (H() && !rec && !V.busy()) H().setState(old() ? 'thinking' : 'idle'); if (r.why === 'end') offer(); if (r.why === 'blocked') note(V.waiting() ? 'Tap an empty place and I say it.' : 'Tap once, then ask me again.'); else if (r.why === 'silent') note(x.lang && !/^en/i.test(x.lang) ? 'I speak English out loud. This answer is on the screen.' : V.progress().line ? 'My voice is still loading.' : 'No voice here yet.'); if (x.onend) x.onend(r); } });
   return h;
 }
 /* his full voice is 70 MB: asked once, after the first answer he heard in the quick one. "Get your full voice" and the Voice page do the same any time */
